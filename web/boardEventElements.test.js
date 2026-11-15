@@ -4,7 +4,7 @@
  *
  * ★L7(`golden-lint`)은 설계상 WARN 전용이라 `board.event.*` 를 FAIL 로 못 문다(0434 §6-4) → 이 시험이 그 자리다.
  *   금지어 목록은 `plain-words.md` §1-1 줄에서 **읽는다**(손 사본 0 · 줄을 못 찾거나 낱말 8 미만이면 던진다).
- *   뮤턴트: ko 값 하나에 「기운」 을 넣으면 P3 이 빨개진다(P3b 가 같은 판정기에 직접 넣어 확인한다).
+ *   뮤턴트: ko 값 하나에 「기운」 을 넣으면 `boardSurfacePlainWords.test.js` PW2 가 빨개진다(0435 F5 — 옛 P3 의 7 글자 한정은 지웠다 · P3b 가 같은 판정기에 직접 넣어 확인한다).
  *
  * ⚠️ 안 보는 것: 픽셀 · 줄 폭(360 · 390) · 실브라우저 · 실기기 · vi 의 실제 번역(전부 `[VI-TODO]`) · 금지어의 변형형(어간만) ·
  *   저장 기록에서 다시 그리는 길(FX-G 가 `snap.agg` 에 `total` · `majority` 를 더했다 — 그 길의 잠금은 boardEventMajority.test.js G6~G9).
@@ -76,13 +76,10 @@ test('P2 ★글자 = 반입본 RC37-Z 22f — 제목 다섯(원소별) · 구성
   assert.ok(f.includes('6명 중 4명이에요'));
 });
 
-/** 금지어 판정 범위 = EV5 가 바꾼 글자(배지 · 구성 줄 · 제목 다섯). 버튼(「이 결과 저장」 — 「결」 이 「결과」 에 걸린다) · 3종은 이 회차가 안 바꿨다(범위 밖). */
-const SCOPE = EV_KEYS.filter(([k]) => k === 'board.event.badge' || k === 'board.event.composition' || k.startsWith('board.event.title.'));
-
-test('P3 ★전용 잠금 — EV5 가 바꾼 ko 글자 7(배지 · 구성 줄 · 제목 다섯)에 금지어 0 · 오행 이름 0 · 한자 오행 0', () => {
-  assert.equal(SCOPE.length, 7, `범위 ${SCOPE.length} 개 — 7 이어야 한다`);
+/* ★P3(옛 「EV5 가 바꾼 7 글자 한정」 금지어 잠금)은 0435 F5 에서 지웠다 — `web/boardSurfacePlainWords.test.js` PW2 가 **보드 면 i18n 전 키**(`board.*` · `party.*` · `seat.*` · `board.event.*` 전부 포함)에
+ *   같은 §1-1 금지어 + 오행 이름 + 한자 오행을 FAIL 로 문다(면제 낱말은 거기 상수). 7 글자 한정은 `board.event.rounds.1.caption` 에 「기운」 을 넣어도 안 울던 좁은 잣대였다(qa-F I-1). */
+test('P3 ★리프 수 하한 — board.event 리프 16 이상(범위가 줄면 PW2 의 0 매치 방지가 아니라 여기서 먼저 운다)', () => {
   assert.ok(EV_KEYS.length >= 16, `리프 ${EV_KEYS.length}`);
-  for (const [k, v] of SCOPE) assert.deepEqual(hits(String(v)), [], `${k} = 「${v}」 에 금지어/오행 이름`);
 });
 
 test('P3b ★뮤턴트 — 판정기에 「기운」 · 「목(木)」 · 「흐름」 을 넣으면 잡히고 새 글자는 0', () => {

@@ -591,6 +591,86 @@ test('SL5 ★랜덤 판 120 개: 화면 결과가 「카드 하나를 안 연 �
   assert.ok(shown > 0 && hidden > 0, `공허한 표본 shown=${shown} hidden=${hidden}`);
 });
 
+/* ── W-S1(0435 · qa-F 생존 뮤턴트) 공개된 매운맛(villain) 짝 카드도 이어짐에 센다 ───────────────────────────────────────────
+   정의(G-3 문장 「공개된 짝 카드(이름 둘을 단 카드)」 를 글자 그대로): 이어짐 = **공개된** 짝 카드(subjectIds 가 서로 다른 둘)에서 한 사람이 가진 서로 다른 상대 수 · **카드 종류와 톤은 안 가린다**.
+   게이트로 가려진 villain(「넘길게요」)은 공개가 아니라 안 센다. 아래는 구현을 베끼지 않고 **정의대로 다시 계산**하는 자(`ownerByDefinition`)로 화면과 맞춘다.
+   ⛔안 본다: 어느 카드가 봉인되나(큐 순서 = 판 구조로 고정) · 실브라우저 · 대역 DOM. 이 시험은 「villain 을 이어짐에서 빼는」 변조를 잡으려고 있다 — 지금 구현이 우연히 맞아서 초록인 게 아니라 villain 이 **결과를 바꾸는 판**을 일부러 짠다. */
+const ownerByDefinition = (revealed) => {
+  const p = new Map();
+  for (const c of revealed) {
+    const s = c.subjectIds;
+    if (s.length !== 2 || s[0] === s[1]) continue;
+    for (const [x, y] of [[s[0], s[1]], [s[1], s[0]]]) { if (!p.has(x)) p.set(x, new Set()); p.get(x).add(y); }
+  }
+  const max = Math.max(0, ...[...p.values()].map((x) => x.size));
+  const top = [...p.entries()].filter(([, x]) => x.size === max).map(([id]) => id);
+  return max >= 2 && top.length === 1 ? top[0] : null;
+};
+const gateBtn = (el, which) => byClass(el, `board-queue__gate-${which}`)[0];
+const hcTone = (kind, ids, tone) => ({ ...hc(kind, ids), tone });
+/** 큐 순서 = bestMatch(hero) → villain → mvp. 안 연 카드 = mvp(한 사람 카드 · 이어짐에 안 든다). 공개 = a-b · a-c(villain). */
+const villainHand = (tone) => [hc('bestMatch', ['a', 'b']), hcTone('villain', ['a', 'c'], tone), hc('mvp', ['d'])];
+
+test('SL7 ★W-S1 공개된 villain 짝 카드도 이어짐에 센다(톤 무관) — a 가 b(최고 케미) · c(villain)와 이어져 2 → 주인 a · villain 을 빼면 최댓값 1 이라 안 선다', () => {
+  for (const tone of ['spicy', 'positive', 'negative', undefined]) {
+    Q._resetQueueMemoryForTest();
+    const cards = villainHand(tone);
+    // 정의대로: 열린 카드 = 안 연 mvp 를 뺀 둘 → 주인 a(이어짐 2) · villain 을 빼면 null
+    assert.equal(ownerByDefinition(cards.filter((c) => c.kind !== 'mvp')), 'a', `정의(톤 ${tone})`);
+    assert.equal(ownerByDefinition(cards.filter((c) => c.kind === 'bestMatch')), null, '대조: villain 을 빼면 주인이 없다');
+    const el = BoardView(handBoard(cards), lastLabels(), () => {});
+    assert.ok(gateBtn(el, 'accept'), '게이트(villain 이 있다)가 없다');
+    gateBtn(el, 'accept').click();
+    openAllButLast(el);
+    assert.equal(remainingOf(el), 1);
+    const last = lastOf(sealOf(el));
+    assert.equal(last.hidden, false, `공개된 villain(톤 ${tone}) 짝이 이어짐에 안 세어졌다 — a 가 b · c 와 이어져 2 인데 마지막 카드가 안 섰다`);
+    assert.equal(byClass(last, 'board-seal__last-title')[0]._text, 'Alder님 덕분에 완성됐네요');
+  }
+});
+
+test('SL8 ★W-S1 게이트로 가려진 villain 은 안 센다 — 「넘길게요」 면 villain 은 공개가 아니다: 같은 판에서 주인이 사라진다(SL7 대조)', () => {
+  Q._resetQueueMemoryForTest();
+  const cards = villainHand('spicy');
+  const el = BoardView(handBoard(cards), lastLabels(), () => {});
+  gateBtn(el, 'skip').click();
+  // 큐 = bestMatch · mvp 둘 — 하나를 열고 mvp 가 남는다(villain 은 큐에서 빠졌다)
+  openAllButLast(el);
+  assert.equal(remainingOf(el), 1);
+  assert.equal(sealOf(el).hidden, false, '봉인 면은 섰다(대조군)');
+  // 정의: 공개 = bestMatch 하나뿐 → 주인 없음. villain 이 가려졌는데 세어지면 a 가 2 라 마지막 카드가 선다.
+  assert.equal(ownerByDefinition([cards[0]]), null);
+  assert.equal(lastOf(sealOf(el)).hidden, true, '가려진 villain 이 이어짐에 세어졌다(안 연 카드 · 가려진 카드는 안 센다)');
+  for (const n of Object.values(HAND_NAMES)) assert.equal(textOf(lastOf(sealOf(el))).includes(n), false, `안 서는 카드에 이름 ${n}`);
+});
+
+test('SL9 ★W-S1 랜덤 판 120 개(친한친구 · 게이트 수락): 화면 주인 = 정의대로 센 「카드 하나를 안 연 경우」 중 하나 · villain 판 20 이상(⚠️villain 이 주인을 바꾼 판 수는 출력 — 0 이면 이 시험은 W-S1 을 못 본다)', (t) => {
+  let withVillain = 0; let villainMattered = 0; let shown = 0;
+  for (let i = 0; i < 120; i += 1) {
+    const room = { id: `r-seal-vil-${i}`, members: Array.from({ length: 4 + (i % 5) }, (_, j) => ({ id: `v${i}_${j}`, nickname: `Nick${j}`, birth: `19${80 + ((i * 3 + j * 7) % 20)}-0${1 + ((i + j) % 9)}-1${(i + j) % 9}` })) };
+    const board = { ...generateBoard(room, PACK, { closeFriends: true }), aggregate: { shown: false, traitKey: '', n: 0, total: room.members.length, code: 'x' } };
+    const hasV = board.cards.some((c) => c.kind === 'villain');
+    Q._resetQueueMemoryForTest();
+    const el = BoardView(board, lastLabels((id) => `N:${id}`), () => {});
+    const accept = gateBtn(el, 'accept');
+    assert.equal(!!accept, hasV, `${room.id}: 게이트 유무 ≠ villain 유무`);
+    if (accept) accept.click();
+    openAllButLast(el);
+    const last = lastOf(sealOf(el));
+    const owners = new Set(board.cards.map((_, k) => ownerByDefinition(board.cards.filter((__, q) => q !== k))));
+    const ownersNoV = new Set(board.cards.filter((c) => c.kind !== 'villain').map((_, k, arr) => ownerByDefinition(arr.filter((__, q) => q !== k))));
+    const screen = last.hidden ? null : /N:(\S+?)님/.exec(textOf(last))[1];
+    assert.ok(owners.has(screen), `${room.id}: 화면 주인 ${screen} 가 정의대로 센 어떤 경우에도 안 나온다`);
+    if (screen) shown += 1;
+    if (hasV) { withVillain += 1; if (screen && !ownersNoV.has(screen)) villainMattered += 1; }
+  }
+  assert.ok(withVillain >= 20, `villain 이 선 판 ${withVillain} — 공허한 표본`);
+  /* ★못 보는 축(문장으로 잠근다 · 초록을 안전으로 읽지 마라): 엔진이 만든 판에서 villain 이 주인을 바꾼 판은 120 개에서도 2000 개(사본 확대 실측)에서도 0 이었다 — 이 시험은 「villain 을 이어짐에서 빼는」 변조를 못 잡는다.
+   *   그 변조를 잡는 건 손으로 짠 SL7(공개 villain 이 센다) · SL8(가려진 villain 은 안 센다)뿐이다. 이 시험의 일은 villain 이 섞인 실제 엔진 판에서 화면 = 정의를 보이는 것이다. */
+  t.diagnostic(`SL9 villain 판 ${withVillain} · 주인이 선 판 ${shown} · villain 이 주인을 바꾼 판 ${villainMattered}(0 이면 SL7·SL8 이 유일한 잠금)`);
+  assert.ok(shown > 0);
+});
+
 test('SL6 ★소스: boardSeal.js 는 여전히 엔진을 안 부른다(S11) · 엔진 호출은 boardView 가 · 호출부는 seal 스프레드 안에 last 를 넣는다(꺼짐 = 키 없음)', () => {
   assert.match(read('web/boardView.js'), /import\s*\{\s*lastCardOwner\s*\}\s*from\s*'\.\.\/engine\/lastCard\.js'/);
   const app = read('web/app.js');

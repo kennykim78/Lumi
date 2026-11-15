@@ -123,6 +123,10 @@ test('G5 ★F8 — aggregateTexts: majority 참 = A · 거짓 · 없음 = B(옛 
   assert.equal(aggregateTexts({ ...b, majority: false }, t).title, T_B);
   assert.equal(aggregateTexts(b, t).title, T_B, '값이 없는데 「많이」 를 말했다');
   assert.equal(aggregateTexts(b, t).line, aggregateTexts({ ...b, majority: true }, t).line);
+  // ★Q10(0435 · qa-G 생존 뮤턴트) — 참이 **불리언 true 일 때만** A. 참같은 값('true' · 1 · 'yes' · {})과 null 은 B(모르면 B · G4 가 14d 에 한 것과 같은 꼴).
+  //   저장소 조작(손으로 고친 기록)에서만 닿는 입력이라 라이브 등가지만, `=== true` 를 참같음 검사로 바꾼 회귀를 이 줄이 잡는다.
+  for (const m of ['true', 1, 'yes', {}, [], null]) assert.equal(aggregateTexts({ ...b, majority: m }, t).title, T_B, `majority=${JSON.stringify(m)} 는 B 여야 한다(참같은 값을 A 로 읽었다)`);
+  assert.equal(aggregateTexts({ ...b, majority: 0 }, t).title, T_B);
 });
 
 const NAMES = ['Q', 'R', 'T', 'U', 'V', 'W'];
@@ -143,6 +147,14 @@ test('G6 ★저장 길 ① — buildSnapshot(replay) agg = {traitKey, n, total, 
   assert.equal(Object.hasOwn(none, 'agg'), false);
   const off = H.buildSnapshot(room(), boardOf({ shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok', majority: true }), { ...snapOpts, replay: false });
   assert.equal(Object.hasOwn(off, 'agg'), false, '꺼짐 스냅숏에 agg 가 샜다');
+  // ★Q5(0435 · qa-G 생존 뮤턴트) — 방 인원 ≠ 보드 total(늦게 들어온 멤버가 있는 판): 저장 total 은 **보드가 계산한 값**이지 방 인원이 아니다.
+  //   위 세 판은 방 5 · total 5 라 「방 인원에서 파생」 도 같은 값이었다 — 이 판은 방 6 · total 5 로 둘을 가른다(정의: 보드 `aggregate.total` 그대로).
+  const late = H.buildSnapshot(room(6), boardOf({ shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok', majority: true }), snapOpts);
+  assert.equal(late.memberNicknames.length, 6, '전제 — 방은 6 명');
+  assert.equal(late.agg.total, 5, '저장 total 이 방 인원(6)에서 파생됐다 — 보드 total(5)이어야 한다');
+  assert.deepEqual(late.agg, { traitKey: 'wood', n: 3, total: 5, majority: true });
+  const lateB = H.buildSnapshot(room(6), boardOf({ shown: true, traitKey: 'fire', n: 2, total: 4, code: 'ok', majority: false }), snapOpts);
+  assert.deepEqual(lateB.agg, { traitKey: 'fire', n: 2, total: 4, majority: false }, '방 6 · 보드 total 4');
 });
 
 test('G7 ★저장 길 ② 14e — total 은 저장된 값(닉네임 수 아님) · 14d 타일은 majority 참일 때만 · {n:4} + 닉네임 5 = 14d 타일 0 · 모르면(옛 기록) 집계 제목 B + 14d 0', () => {

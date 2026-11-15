@@ -259,6 +259,35 @@ test('L7 member-array order does not change any selection (roster normalized)', 
   }
 });
 
+/* ★★**whoPays 두 번째 사람(`other`) 잠금**(0435 §5 ④ (나) · qa-F 생존 뮤턴트 — `other` 를 건드려도 아무 시험도 안 울었다).
+ *   정의(구현을 베끼지 않고 **규칙을 문장에서** 다시 계산한다): 보드 시드 스트림 `rng(hashSeed('board:' + roomId))` 에서 pickTemplate 이 kind 마다 정확히 한 번씩 소비한다
+ *   (이 픽스처의 팩은 kind 당 템플릿이 하나 — 풀 크기와 무관하게 한 번) — bestMatch · seating 이 앞 두 값을 쓰고, **셋째 값 = payer 인덱스 · 넷째 값 = other 인덱스**
+ *   (roster = id 안정 정렬). other 가 payer 와 같으면(2인 이상) **roster 에서 payer 바로 다음 사람**(끝이면 처음).
+ *   ⚠️ 이 잠금이 안 보는 것: 「stream 의 몇 번째 값을 쓰나」는 위 문장에 **묶여 있다** — 엔진이 앞 카드의 rng 소비 수를 바꾸면(예: 템플릿 선택에 값을 하나 더 씀)
+ *   payer 도 같이 밀려 이 시험이 빨개진다(의도된 연결 · 그때 이 문장을 같이 고친다). 1인 방(페어 0 → whoPays 없음)은 범위 밖. */
+test('L9 whoPays subjects = payer and other re-derived from the board seed stream (collision -> next roster member)', async () => {
+  const { hashSeed, rng } = await import('./seed.js');
+  let collisions = 0; let boards = 0;
+  for (const n of [2, 3, 4, 5, 6, 8, 10]) {
+    for (let i = 0; i < 60; i += 1) {
+      const r = room(n, `r-pay-${n}-${i}`);
+      const roster = rosterOf(r);
+      const rand = rng(hashSeed(`board:${r.id}`));
+      rand(); rand();   // bestMatch, seating template picks (one template per kind -> one draw each)
+      const payer = roster[Math.floor(rand() * roster.length)];
+      let other = roster[Math.floor(rand() * roster.length)];
+      if (other.id === payer.id) { collisions += 1; other = roster[(roster.indexOf(payer) + 1) % roster.length]; }
+      const got = subj(b0(r), 'whoPays');
+      assert.deepEqual(got, [payer.id, other.id], `n=${n} room ${r.id}: whoPays subjects must be [payer, other] from the seed stream`);
+      assert.notEqual(got[0], got[1], `n=${n} room ${r.id}: the two people must differ`);
+      boards += 1;
+    }
+  }
+  // absolute counts: the collision branch must actually be exercised (otherwise the next-member rule is unlocked)
+  assert.equal(boards, 7 * 60);
+  assert.ok(collisions >= 10, `collision branch exercised only ${collisions} times`);
+});
+
 test('L8 golden lint CANNOT see this axis — it reads copy, not selection', async () => {
   /* 조건 2ⓓ. `golden-lint` 는 `chemistry.json` 을 `(kind,tone,situation)` 으로 묶어 **셀 텍스트**를 본다 —
    *   **선정 규칙을 읽는 경로가 없다.** 그래서 선정을 통째로 갈아도 골든은 **0** 이 나온다(`0071` 실측).

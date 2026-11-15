@@ -9,7 +9,9 @@
  *   H4 ★새로고침: 켬 → 보드 → 그 주소로 새로고침 → 서버 true 유지 · villain 유지.
  *   H5 SPICY_INITIAL 상수는 그대로 false(정책 상수 불변).
  *   H6 3 회 원자료 동일.
+ *   H7 ★옛 응답 경합(0435 F3 · qa-F M5) — 첫 폴링 응답을 `page.route` 로 붙잡고 토글 두 번(켬→끔) 뒤 내보내도 토글은 꺼짐 · 서버 false · villain 0(`!spicyTouched &&` 가드를 잠근다 · 3 회 원자료 동일).
  *
+
  * 관측 범위(적는다): Chromium 1종 · 390 · 라이트 · ko · 목 백엔드(tools/dev-server.mjs · 결정론 모드) · 3인 방(호스트 UI + 멤버 둘 API 합류).
  *   안 보는 것: 2인 판에 villain 이 안 서는 이유(SP 관찰 · 원인 미확인 — 이번 범위 아님) · 게스트 화면(폴링 추종) · 실 PHP 서버 · 다크.
  * ⚠️무겁다(브라우저 + 서버). playwright 가 없으면 건너뛴다.
@@ -111,6 +113,97 @@ async function scenario(browser, base, kind) {
   await ctx.close();
   return { kind, before, afterOpen, board, reloaded, errors };
 }
+
+/**
+ * H7 ★옛 응답 경합(qa-F M5 · 0435 F3) — 새로고침 뒤 첫 폴링 응답(서버 true 스냅숏)이 **붙잡힌 채** 호스트가 토글을 켬→끔으로 두 번 누르고,
+ *   그 뒤에 옛 응답이 도착해도 `spicyTouched` 가 로컬을 이기게 한다. 경합은 `page.route` 로 고정한다(타이밍 의존 0).
+ *   `!spicyTouched &&` 가 지워지면 옛 응답이 사람이 끈 토글을 켜짐으로 되돌린다(서버 false · villain 0 은 그대로 — 해는 「표시 ↔ 서버 어긋남」).
+ *   흐름: 대기실에서 켬(서버 true) → 새로고침 → [이어하기](GET #1 = TTL 확인) → GET #2(첫 폴링)를 서버에서 받아 두고 붙잡음 → 토글 두 번 → 서버 false 확인 → 붙잡은 응답을 내보냄 → 보드 열기.
+ */
+async function scenarioStale(browser, base) {
+  const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
+  const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 390, height: 844 }, colorScheme: 'light' }));
+  await fixClock(ctx);
+  await ctx.addInitScript(() => {
+    if (localStorage.getItem('__seeded')) return;
+    localStorage.setItem('__seeded', '1');
+    localStorage.setItem('lumi:anonId', 'anon_fixed_h7');
+    localStorage.setItem('lumi:ageConfirmed', '1');
+    localStorage.setItem('lumi:selfBirth', '1993-05-21'); localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(`${base}/public/index.html#/party`);
+  await page.waitForSelector('[data-act="create"]', { timeout: 15000 });
+  await page.click('[data-act="create"]');
+  await page.waitForSelector('[data-act="toggleSpicy"]', { timeout: 15000, state: 'attached' });
+  const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
+  await join3(base, roomId);
+  await page.click('[data-act="toggleSpicy"]');
+  for (let i = 0; i < 50; i++) { if ((await getRoom(base, roomId)).closeFriends === true) break; await new Promise((r) => setTimeout(r, 100)); }
+  const serverBeforeReload = (await getRoom(base, roomId)).closeFriends;
+
+  let release; const released = new Promise((r) => { release = r; });
+  let held = false; let heldSnapshot = null; let getN = 0;
+  await page.route('**/api/room.php?action=get*', async (route) => {
+    getN += 1;
+    if (!held && getN === 2) {
+      held = true;
+      const resp = await route.fetch();
+      const body = await resp.text();
+      heldSnapshot = JSON.parse(body).closeFriends;
+      await released;
+      await route.fulfill({ response: resp, body });
+    } else { await route.continue(); }
+  });
+  await page.reload();
+  await page.waitForSelector('section button.btn--primary', { timeout: 15000 });
+  await page.click('section button.btn--primary');
+  await page.waitForSelector('[data-act="toggleSpicy"]', { timeout: 15000, state: 'attached' });
+  for (let i = 0; i < 100 && (!held || heldSnapshot === null); i++) await new Promise((r) => setTimeout(r, 50));
+  const ariaAfterReload = await page.getAttribute('[data-act="toggleSpicy"]', 'aria-checked');
+  await page.click('[data-act="toggleSpicy"]');
+  await page.click('[data-act="toggleSpicy"]');
+  const ariaAfterTwoTaps = await page.getAttribute('[data-act="toggleSpicy"]', 'aria-checked');
+  for (let i = 0; i < 50; i++) { if ((await getRoom(base, roomId)).closeFriends === false) break; await new Promise((r) => setTimeout(r, 100)); }
+  const serverAfterTwoTaps = (await getRoom(base, roomId)).closeFriends;
+  release();
+  await page.waitForTimeout(1500);
+  const ariaAfterStaleDelivered = await page.getAttribute('[data-act="toggleSpicy"]', 'aria-checked');
+  await page.waitForFunction(() => { const b = document.querySelector('[data-act="openBoard"]'); return b && !b.disabled; }, null, { timeout: 15000 });
+  await page.click('[data-act="openBoard"]');
+  await page.waitForSelector('[data-kind]', { timeout: 20000, state: 'attached' });
+  await page.waitForTimeout(800);
+  const serverAfterOpen = (await getRoom(base, roomId)).closeFriends;
+  const board = await boardInfo(page);
+  await ctx.close();
+  return { serverBeforeReload, held, heldSnapshot, ariaAfterReload, ariaAfterTwoTaps, serverAfterTwoTaps, ariaAfterStaleDelivered, serverAfterOpen, villainCount: board.villainCount, errors };
+}
+
+test('H7 옛 응답 경합 — 끈 토글을 붙잡힌 옛 true 응답이 못 켠다(서버 false · villain 0) · 3회 원자료 동일', { skip: SKIP, timeout: 600000 }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { child, base } = await startServer();
+  const browser = await chromium.launch();
+  const raws = [];
+  try {
+    for (let i = 0; i < RUNS; i++) raws.push(JSON.stringify(await scenarioStale(browser, base)));
+  } finally { await browser.close(); child.kill(); }
+  t.diagnostic(`H7 원자료 ${raws.length}회 · ${raws[0]}`);
+  assert.equal(new Set(raws).size, 1, 'H7 3회 원자료 동일');
+  const r = JSON.parse(raws[0]);
+  assert.deepEqual(r.errors, [], 'H7 페이지 오류 0');
+  // 전제 — 경합이 실제로 만들어졌다(안 만들어졌으면 아래 단언은 아무것도 못 본다)
+  assert.equal(r.serverBeforeReload, true, 'H7 전제 — 새로고침 전 서버 true');
+  assert.equal(r.held, true, 'H7 전제 — 첫 폴링 GET 을 붙잡았다');
+  assert.equal(r.heldSnapshot, true, 'H7 전제 — 붙잡은 옛 응답의 closeFriends 는 true');
+  assert.equal(r.serverAfterTwoTaps, false, 'H7 전제 — 토글 두 번 뒤 서버 false');
+  // 본 단언
+  assert.equal(r.ariaAfterTwoTaps, 'false', 'H7 두 번 누른 뒤 토글 꺼짐');
+  assert.equal(r.ariaAfterStaleDelivered, 'false', 'H7 옛 응답 도착 뒤에도 토글 꺼짐(spicyTouched 가 로컬을 이긴다)');
+  assert.equal(r.serverAfterOpen, false, 'H7 보드 연 뒤 서버 false');
+  assert.equal(r.villainCount, 0, 'H7 villain 0');
+});
 
 test('H5 SPICY_INITIAL 정책 상수는 그대로 false', () => {
   assert.match(APP, /const SPICY_INITIAL = false;/);
