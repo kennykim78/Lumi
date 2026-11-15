@@ -1,0 +1,119 @@
+/**
+ * FX-F ④ — 생년월일 입력 칸(v1 궁합 입구: 친구 1 · 친구 둘 2 · 소개팅 1)의 히트 높이 < 44 → 보이지 않는 히트만 ≥ 44(외형 diff 0).
+ *   측정 근거(0433 · `_workspace/0433/fxf/hit.mjs`): 실브라우저 360 · 390 에서 input 의 elementFromPoint 연속 구간 높이 = 37(가로 270 · 300).
+ *   뒤로 ‹ 는 같은 방법으로 49 × 48(≥ 44) → **측정으로 닫음**(옛 survey 의 36 은 fixture 마운트 산물). 한국 라이브 경로(v2CoupleDoor 켬)는 82 · 이 칸은 안 나온다 —
+ *   v1 입구는 플래그 꺼짐(VN config) 에서만 나오므로 시험은 `lumi:flagOverrides {"v2CoupleDoor":false}` 로 그 길을 연다.
+ *
+ *   B1 ★히트 높이 ≥ 44 — 네 칸(friendBirth · birthA · birthB · partnerBirth) × 360 · 390.
+ *   B2 ★보이는 박스 불변 — 칸을 감싼 둥근 상자(= 보이는 면)의 rect 와 그 영역 스크린샷 바이트 sha 가 변경 전 값과 같다(외형 diff 0).
+ *   B3 3 회 원자료 동일.
+ *
+ * 관측 범위(적는다): Chromium 1종 · 라이트 · ko · 칸 비어 있음(placeholder 상태 · 포커스 0 → 캐럿 0). 안 보는 것: 입력된 글자 · 포커스 링(outline:none 이 원래) · 다크 · vi · iOS 키보드 · 실기기 손가락.
+ * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+let SKIP = false;
+try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
+
+/** 변경 전(HEAD 9e8ae70) 값 — 보이는 상자 rect(w,h)와 영역 스크린샷 sha. 키 = `폭/역할`. */
+const BASELINE = {
+  '360/friendBirth': { box: [312, 69], sha: 'e786bc35f3f69c10' }, '360/birthA': { box: [312, 69], sha: 'e786bc35f3f69c10' },
+  '360/birthB': { box: [312, 69], sha: '37446df7b3587ac6' }, '360/partnerBirth': { box: [312, 69], sha: 'e786bc35f3f69c10' },
+  '390/friendBirth': { box: [342, 69], sha: '7da1f2fb956f938c' }, '390/birthA': { box: [342, 69], sha: '7da1f2fb956f938c' },
+  '390/birthB': { box: [342, 69], sha: '1d5ae8b946382178' }, '390/partnerBirth': { box: [342, 69], sha: '7da1f2fb956f938c' },
+};
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = normalize(join(ROOT, path));
+    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => { server.off('error', reject); resolve({ server, base: `http://127.0.0.1:${server.address().port}` }); });
+  });
+}
+
+const SEED = { 'lumi:anonId': 'anon_fixed_hit', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1', 'lumi:onboarded': '1',
+  'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
+
+/** 한 칸의 히트 높이 · 보이는 상자 rect · 상자 스크린샷 sha. */
+async function measure(page, role) {
+  const sel = `input[data-role="${role}"]`;
+  await page.locator(sel).scrollIntoViewIfNeeded();
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const m = await page.evaluate((s) => {
+    const el = document.querySelector(s);
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    const owns = (h) => !!h && (h === el || el.contains(h));
+    const cx = Math.round(r.left + r.width / 2); const cy = Math.round(r.top + r.height / 2);
+    let top = cy; while (top > 0 && owns(document.elementFromPoint(cx, top - 1))) top--;
+    let bot = cy; while (bot < innerHeight - 1 && owns(document.elementFromPoint(cx, bot + 1))) bot++;
+    const box = el.parentElement.getBoundingClientRect();
+    return { hitH: bot - top + 1, box: [Math.round(box.width * 100) / 100, Math.round(box.height * 100) / 100] };
+  }, sel);
+  const png = await page.locator(sel).locator('xpath=..').screenshot();
+  return { role, hitH: m.hitH, box: m.box, sha: createHash('sha256').update(png).digest('hex').slice(0, 16) };
+}
+
+async function run(browser, base, width) {
+  const ctx = await browser.newContext({ viewport: { width, height: 844 }, locale: 'ko-KR', colorScheme: 'light', timezoneId: 'Asia/Seoul' });
+  await ctx.clock.setFixedTime(new Date('2026-08-05T09:00:00+09:00'));
+  await ctx.addInitScript((s) => { if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const open = async (hash) => { await page.goto(`${base}/public/index.html${hash}`); await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(700); };
+  const out = [];
+  await open('#/couple?s=bond');
+  await page.waitForSelector('input[data-role="friendBirth"]', { timeout: 15000 });
+  out.push(await measure(page, 'friendBirth'));
+  await page.click('[data-mode="pair"]');
+  await page.waitForSelector('input[data-role="birthA"]', { timeout: 15000 });
+  out.push(await measure(page, 'birthA'));
+  out.push(await measure(page, 'birthB'));
+  await open('#/couple?s=date');
+  await page.waitForSelector('input[data-role="partnerBirth"]', { timeout: 15000 });
+  out.push(await measure(page, 'partnerBirth'));
+  await ctx.close();
+  return { width, out, errors };
+}
+
+test('B1~B3 생년월일 칸 히트 ≥ 44 · 보이는 상자 불변 · 3회 원자료 동일', { skip: SKIP, timeout: 600000 }, async (t) => {
+  const { chromium } = await import('playwright');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  const raws = [];
+  try {
+    for (let i = 0; i < 3; i++) raws.push(JSON.stringify([await run(browser, base, 360), await run(browser, base, 390)]));
+  } finally { await browser.close(); server.close(); }
+  assert.equal(new Set(raws).size, 1, 'B3 3회 원자료 동일');
+  const runs = JSON.parse(raws[0]);
+  t.diagnostic(`관측 ${runs.reduce((n, r) => n + r.out.length, 0)}칸 · RAW ${JSON.stringify(runs.map((r) => r.out.map((o) => [r.width, o.role, o.hitH, o.box.join('x'), o.sha])))}`);
+  for (const r of runs) {
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.out.length, 4, '네 칸');
+    for (const o of r.out) {
+      assert.ok(o.hitH >= 44, `B1 ${r.width} ${o.role} 히트 높이 ${o.hitH} ≥ 44`);
+      const base0 = BASELINE[`${r.width}/${o.role}`];
+      assert.ok(base0, `기준값 없음 ${r.width}/${o.role}`);
+      assert.deepEqual(o.box, base0.box, `B2 ${r.width} ${o.role} 보이는 상자 rect`);
+      assert.equal(o.sha, base0.sha, `B2 ${r.width} ${o.role} 영역 스크린샷 바이트`);
+    }
+  }
+});
