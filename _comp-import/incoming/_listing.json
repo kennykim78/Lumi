@@ -196,6 +196,13 @@
       "etag": "(라이브 etag 없음 — 디자인 MCP 아님)",
       "sha256": "a050fb3b334dcb9323b0d4ce32e9147f4456de4e47233780e2faf8766c24cc1f",
       "fetchedVia": "Codex 로컬 사본(design-codex/r3) — 바이트 = _workspace/0432/codex-r3/r3/RC36-Z-codex-r3.dc.html 그대로 복사(0432 §4-3 · 선례 RC16-D~RC21-I local-copy) · 라이브 etag·list_files 영수증 없음 → 대조 상대는 이 sha256 과 크기뿐 · 판 id 10 = 2a·7e·4a·4e·22c·22d·22f·22h·22i·14b · 개별 판 10 파일 sha256 은 같은 폴더 NOTES.md · preserved-sha256.json"
+    },
+    {
+      "path": "incoming/RC37-Z-codex-r4.dc.html",
+      "size": 2705189,
+      "etag": "(라이브 etag 없음 — 디자인 MCP 아님)",
+      "sha256": "fa074488723a9696fc1f12f1ff34266700498c14d2f5049d747ca5b8d1d8d87f",
+      "fetchedVia": "Codex 로컬 사본(design-codex/r4 · worktree C:\\tmp\\lumi-codex-r4) — 바이트 = 그 폴더 RC37-Z-codex-r4.dc.html 그대로 복사(0434 §6-5 · IM2 독립 검수 9칸 통과 뒤 · 선례 RC36-Z) · 라이브 etag·list_files 영수증 없음 → 대조 상대는 이 sha256 과 크기뿐 · 판 id 3 = 22c·22f·22h · RC36-Z 22c·22h 집계 줄 글자 6·4 자리 + 22f 14d 판(제목 다섯 × 360·390 · 구성 줄 · 캡션 삭제)"
     }
   ]
 }
