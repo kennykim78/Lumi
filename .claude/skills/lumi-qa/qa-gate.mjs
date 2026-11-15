@@ -1190,7 +1190,7 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
    *   같이 있는지 본다. 없으면 FAIL.
    * ⚠️ **이 검사가 보는 것**: `tools/` 의 CLI 출력 문자열. **안 보는 것**: 런타임에 조립된 문장 ·
    *   보고서 산문 · 다른 언어. ★**「목록에 없다」는 「비교 없는 인용이 없다」가 아니다.** */
-  const ratioFiles = ["board-fairness.mjs", "board-selection-diff.mjs", "moodmaker-axis.mjs"];
+  const ratioFiles = ["board-fairness.mjs", "board-selection-diff.mjs", "moodmaker-axis.mjs", "board-aggregate-measure.mjs"];
   const RATIO_RE = /\}×|\}\s*배|toFixed\(2\)\}×/;
   const COMPARATOR = ["전 ", "전→", "→**", "기대값", "비교 없음", "before", "이전"];
   const noBase = [];
