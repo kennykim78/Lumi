@@ -42,9 +42,13 @@ const OFF_SHA_HEAD = '2c7eb486742c8505bd5c37346e196ef1801524c1a7d1c84096aa669831
 
 const WANT = {
   'board.event.badge': '이번 모임 구성',
-  'board.event.count': '나무 기운이 {n}명이에요',
-  'board.event.title': '오늘은 잘 들어주는\n사람이 많은 날',
-  'board.event.caption': '나무 기운이 {n}명 — 숲 같은 판이에요',
+  // EV5(반입본 RC37-Z 22f · 감독 0434 §6-3): 구성 줄 + 제목 다섯 — 옛 count · caption · 단일 title 은 삭제(전용 잠금 = boardEventElements.test.js)
+  'board.event.composition': '{total}명 중 {n}명이에요',
+  'board.event.title.wood': '오늘은 앞장서는\n사람이 많은 날',
+  'board.event.title.fire': '오늘은 분위기를 밝히는\n사람이 많은 날',
+  'board.event.title.earth': '오늘은 든든히 챙기는\n사람이 많은 날',
+  'board.event.title.metal': '오늘은 깔끔히 정리하는\n사람이 많은 날',
+  'board.event.title.water': '오늘은 마음을 잘 읽는\n사람이 많은 날',
   'board.event.save': '이 결과 저장',
   'board.event.continue': '계속하기',
   'board.event.tag': '이벤트',
@@ -117,22 +121,22 @@ test('E3 ★꺼짐(event 키 없음 · undefined · false) 보드 DOM 직렬화 
 });
 
 /* ── 글자 ───────────────────────────────────────────────────────────── */
-test('E4 ★글자 = 반입본 22f · 22g 원문(13) + 감독 문구 2(FX-D) · vi 패리티 [VI-TODO] 15', () => {
+test('E4 ★글자 = 22f(RC37-Z 구성 줄 · 제목 다섯 + RC32-V 배지 · 버튼) · 22g 원문 + 감독 문구 2(FX-D) · vi 패리티 [VI-TODO] 18', () => {
   assert.deepEqual(flat(KO.board.event, 'board.event'), WANT);
   const vi = flat(VI.board.event, 'board.event');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 15);
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 18);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const f = c.slice(c.indexOf('id="22f"'), c.indexOf('id="22g"'));
   const g = c.slice(c.indexOf('id="22g"'), c.indexOf('id="22h"'));
-  for (const s of ['이번 모임 구성', '나무 기운이 4명이에요', '오늘은 잘 들어주는<br>사람이 많은 날', '나무 기운이 4명 — 숲 같은 판이에요', '이 결과 저장', '계속하기']) {
+  for (const s of ['이번 모임 구성', '이 결과 저장', '계속하기']) {
     assert.ok(f.includes(s), `반입본 22f 에 없는 글 — ${s}`);
   }
   for (const s of ['이벤트', '돌아가며<br>한마디', '오늘 제일 웃겼던 순간 하나씩', '다 같이<br>손 들기', '같은 답을 든 사람 찾기', '옆 사람<br>칭찬 한마디', '오른쪽 사람부터 한 바퀴']) {
     assert.ok(g.includes(s), `반입본 22g 에 없는 글 — ${s}`);
   }
-  // 새 글자 키가 이 15(컴프 13 + 감독 문구 2) 말고 board.event 아래에 더 없다.
-  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 15);
+  // 새 글자 키가 이 18(배지 1 + 구성 줄 1 + 제목 5 + 저장 · 남겨 뒀어요 · 가득 · 계속하기 · 이벤트 태그 5 + 3종 6) 말고 board.event 아래에 더 없다.
+  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 18);
 });
 
 /* ── 14d ────────────────────────────────────────────────────────────── */
@@ -141,24 +145,25 @@ test('E5 ★14d: 집계가 뜬 나무 판에서 카드 1장 — 글자 = 22f · 
   const ev = byClass(view, 'board-event');
   assert.equal(ev.length, 1);
   assert.equal(byClass(ev[0], 'board-event__badge')[0]._text, '이번 모임 구성');
-  assert.equal(byClass(ev[0], 'board-event__count')[0]._text, '나무 기운이 4명이에요');
-  assert.equal(byClass(ev[0], 'board-event__title')[0]._text, '오늘은 잘 들어주는\n사람이 많은 날');
-  assert.equal(byClass(ev[0], 'board-event__caption')[0]._text, '나무 기운이 4명 — 숲 같은 판이에요');
+  assert.equal(byClass(ev[0], 'board-event__count')[0]._text, '5명 중 4명이에요');
+  assert.equal(byClass(ev[0], 'board-event__title')[0]._text, '오늘은 앞장서는\n사람이 많은 날');
+  assert.equal(byClass(ev[0], 'board-event__caption').length, 0, '캡션 줄이 남았다(EV5 삭제)');
   assert.equal(byClass(ev[0], 'board-event__save')[0]._text, '이 결과 저장');
   assert.equal(byClass(ev[0], 'board-event__continue')[0]._text, '계속하기');
   const n3 = render(boardFive({ shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok' }), withEvent());
-  assert.equal(byClass(n3, 'board-event__count')[0]._text, '나무 기운이 3명이에요');
+  assert.equal(byClass(n3, 'board-event__count')[0]._text, '5명 중 3명이에요');
 });
 
-test('E6 ★14d 는 컴프에 글자가 있는 나무 판 · 집계가 뜬 판에서만 — 그 밖은 카드 0(짓지 않는다)', async () => {
-  for (const traitKey of ['fire', 'earth', 'metal', 'water']) {
-    assert.equal(byClass(render(boardFive({ shown: true, traitKey, n: 3, total: 5, code: 'ok' }), withEvent()), 'board-event').length, 0, `${traitKey} 에 카드가 섰다`);
+test('E6 ★14d 는 원소 다섯 전부 · 집계가 뜬 판에서만(EV5) — 그 밖(안 뜸 · 없음 · 모르는 원소 · n<2)은 카드 0', async () => {
+  for (const traitKey of ['wood', 'fire', 'earth', 'metal', 'water']) {
+    assert.equal(byClass(render(boardFive({ shown: true, traitKey, n: 3, total: 5, code: 'ok' }), withEvent()), 'board-event').length, 1, `${traitKey} 에 카드가 안 선다`);
   }
   assert.equal(byClass(render(boardFive({ shown: false, traitKey: 'wood', n: 4, total: 5, code: 'x' }), withEvent()), 'board-event').length, 0);
   assert.equal(byClass(render({ ...boardFive(), aggregate: undefined }, withEvent()), 'board-event').length, 0);
   // n 이 2 미만 · 정수가 아니면 카드 모듈이 null(기존 집계 카드는 그 범위에서 스스로 터지므로 모듈을 직접 부른다).
   const EV = await import('./boardEvent.js');
-  for (const n of [1, 0, 2.5, undefined]) assert.equal(EV.createEventCard(t, { shown: true, traitKey: 'wood', n }), null, `n=${n}`);
+  for (const n of [1, 0, 2.5, undefined]) assert.equal(EV.createEventCard(t, { shown: true, traitKey: 'wood', n, total: 5 }), null, `n=${n}`);
+  assert.equal(EV.createEventCard(t, { shown: true, traitKey: 'wind', n: 3, total: 5 }), null, '모르는 원소');
 });
 
 /* ── 14j ────────────────────────────────────────────────────────────── */
@@ -184,10 +189,8 @@ test('E7 ★14j(FX-D ⓖ): 한 장 — 14d 가 선 판에서만 · 「계속하�
   assert.equal(row[0].hidden, false, '계속하기 뒤에도 14j 가 안 보인다');
 });
 
-test('E13 ★14j 노출 = 14d 가 선 판에서만(0411 §4 행 5 「14d+14j 한 몸」) — 14d 안 선 판(비나무 · 집계 안 뜸 · 집계 없음) → 14j DOM 0', () => {
+test('E13 ★14j 노출 = 14d 가 선 판에서만(0411 §4 행 5 「14d+14j 한 몸」) — 14d 안 선 판(집계 안 뜸 · 집계 없음) → 14j DOM 0', () => {
   for (const [name, agg] of [
-    ['fire', { shown: true, traitKey: 'fire', n: 3, total: 5, code: 'ok' }],
-    ['water', { shown: true, traitKey: 'water', n: 3, total: 5, code: 'ok' }],
     ['안 뜸', { shown: false, traitKey: '', n: 0, total: 5, code: 'x' }],
     ['없음', null],
   ]) {
@@ -224,7 +227,8 @@ test('E8 ★이름 누출 0 — 5인 방 이름 다섯 각각이 Event 화면(14
     }
     for (const name of NAMES) assert.equal(dumpAll(root).includes(name), false, `Event 노드 덤프(속성 · 직접 프로퍼티 포함)에 이름 ${name}`);   // FX-C(G-1)
     for (const cls of ['chips', 'board-card__chip', 'board-card__main', 'board-hero']) assert.equal(byClass(root, cls).length, 0, `Event 에 ${cls}`);
-    assert.equal(all.some((n) => /\d+\s*\/\s*\d+|명 중|{[A-Z]}/.test(n._text)), false, '1/N 지목 글자');
+    // EV5: 구성 줄 「{total}명 중 {n}명이에요」 는 판 전체 서술이라 「명 중」 은 더는 지목 글자가 아니다(0434 §6-3) — 「1/N」 꼴 · 자리표시자만 막는다.
+    assert.equal(all.some((n) => /\d+\s*\/\s*\d+|{[A-Z]}/.test(n._text)), false, '1/N 지목 글자');
   }
 });
 

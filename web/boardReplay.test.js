@@ -237,7 +237,7 @@ test('R9 ★카드: 글자 = 22d · 인원 · 열린 시각 · 하이라이트 �
   assert.equal(byClass(tiles[0], 'board-replay__tile-label')[0]._text, '모임 성향');
   assert.equal(byClass(tiles[0], 'board-replay__tile-text')[0]._text, '비슷한 사람이 많이 모였어요');
   assert.equal(byClass(tiles[1], 'board-replay__tile-label')[0]._text, '이번 모임 구성');
-  assert.equal(byClass(tiles[1], 'board-replay__tile-text')[0]._text, '나무 기운이 4명이에요');
+  assert.equal(byClass(tiles[1], 'board-replay__tile-text')[0]._text, '5명 중 4명이에요');
   assert.equal(byClass(card, 'board-replay__ask')[0]._text, '다음에도 이 사람들이랑 같이 볼래요? 저장해 두면 다음 모임을 바로 열 수 있어요.');
   assert.equal(byClass(card, 'board-replay__later')[0]._text, '지금은 괜찮아요');
   assert.equal(byClass(card, 'board-replay__save')[0]._text, '이 멤버 저장');
@@ -252,7 +252,7 @@ test('R9 ★카드: 글자 = 22d · 인원 · 열린 시각 · 하이라이트 �
   assert.ok(snapOf().memberNicknames.some((n) => NAMES.includes(n)));
 });
 
-test('R10 ★카드 분기: 밤이 아니면 「{n}명」 뿐(어젯밤을 지어내지 않는다) · 집계 없음 = 하이라이트 0 · 나무 아님 = 타일 1 · 12시간제', () => {
+test('R10 ★카드 분기: 밤이 아니면 「{n}명」 뿐(어젯밤을 지어내지 않는다) · 집계 없음 = 하이라이트 0 · 원소 다섯 모두 타일 2(EV5) · 인원보다 큰 n = 구성 타일 0 · 12시간제', () => {
   const day = R.createReplayCard(t, snapOf({ openedAt: openedAt(YESTERDAY, 11) }), {});
   assert.equal(byClass(day, 'board-replay__meta')[0]._text, '5명');
   const nine = R.createReplayCard(t, snapOf({ openedAt: openedAt(YESTERDAY, 21) }), {});
@@ -260,7 +260,8 @@ test('R10 ★카드 분기: 밤이 아니면 「{n}명」 뿐(어젯밤을 지�
   const none = R.createReplayCard(t, snapOf({ agg: undefined }), {});
   assert.equal(byClass(none, 'board-replay__tile').length, 0);
   const fire = R.createReplayCard(t, snapOf({ agg: { traitKey: 'fire', n: 3 } }), {});
-  assert.equal(byClass(fire, 'board-replay__tile').length, 1, '컴프에 글자가 없는 원소에 두 번째 타일이 섰다');
+  assert.equal(byClass(fire, 'board-replay__tile').length, 2, 'EV5: 원소 다섯 모두 구성 타일이 선다');
+  assert.equal(byClass(R.createReplayCard(t, snapOf({ agg: { traitKey: 'fire', n: 9 } }), {}), 'board-replay__tile').length, 1, '인원(5)보다 큰 n 에 구성 타일이 섰다(total 을 추측하지 않는다)');
   assert.equal(byClass(R.createReplayCard(t, snapOf({ agg: { traitKey: 'wood', n: 99 } }), {}), 'board-replay__tile').length, 0, '범위 밖 n 에 타일이 섰다(터지지도 않아야 한다)');
 });
 
@@ -339,7 +340,7 @@ test('R14 ★목록: 행 = 그날 대표 문장(집계 제목 · 없으면 「{n
   assert.equal(rows[0].tag, 'a');
   assert.equal(rows[0].getAttribute('href'), `#/history/${encodeURIComponent('a/b')}`);
   // 0432 RB-9 개정: 14d 가 섰던 판(나무 + n≥2)의 행 제목 = 22f Event 제목 · 안 선 판은 집계 제목(web/boardFixedSurface.test.js RB9 가 값 전수를 본다).
-  assert.equal(byClass(rows[0], 'board-replay-row__title')[0]._text, t('board.event.title'));
+  assert.equal(byClass(rows[0], 'board-replay-row__title')[0]._text, t('board.event.title.wood'));
   assert.equal(byClass(rows[0], 'board-replay-row__meta')[0]._text, 'D(2026-08-01) · 케미 보드 · 5명');
   assert.equal(byClass(rows[1], 'board-replay-row__title')[0]._text, '4명 모임');
   assert.equal(byClass(rows[1], 'board-replay-row__meta')[0]._text, 'D(2026-07-26) · 케미 보드 · 4명');

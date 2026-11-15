@@ -4,7 +4,7 @@
  *
  * 규칙(반입본 그대로): **판 전체 서술만** — 이름 칩 줄 없음 · 1/N 지목 없음(빠진 한 사람의 이름이 드러나던 칩 줄을 삭제) ·
  *   빈도 · 확률 · 모집단 표현 없음 · 3종은 **시각 구분 없음**(텍스트만 다르다 · 색 · 아이콘 · 희귀 배지 0) · 매운맛 게이트 밖(일반 · 0415 N5).
- * 14d 는 컴프에 글자가 있는 **나무** 판에서만 선다(다른 원소의 제목 · 캡션은 컴프에 없다 — 짓지 않는다).
+ * 14d 는 **원소 다섯 전부**에서 선다(EV5 · 반입본 RC37-Z 22f · 제목 다섯 + 구성 줄 「{total}명 중 {n}명이에요」 · 캡션 줄 없음 · 보드 면에 오행 이름 0 — 0434 §6-3).
  * ★FX-D(0431 §3 ⓖ) 14j 는 **14d 가 선 판에서만 · 「계속하기」 뒤** 한 장 — 3종 중 판 seed(`board.seed` 읽기만)로 하나(`seed % 3`). 14d 가 안 선 판엔 14j 도 없다(0411 §4 행 5 「한 몸」).
  * ★FX-D(0431 §3 ⓔ) 「이 결과 저장」 = 「이 판을 남겨 두기」: 이 모듈은 호출부가 준 `onSave`(→ 'kept' | 'full')를 한 번 부르고 결과 글자(「남겨 뒀어요」 · 「더 남겨 둘 수 없어요」)로 바꿀 뿐이다.
  * 이 모듈은 보드 · 서버 · 저장에 닿지 않는다(seed 는 읽기만).
@@ -19,8 +19,23 @@ const mk = (tag, cls, text) => {
   return el;
 };
 
-/** 컴프에 글자가 있는 원소(나무)뿐. 그 밖은 카드 0. */
-const EVENT_TRAIT = 'wood';
+/** 원소 다섯 각각의 제목 키(RC37-Z 22f · 리터럴 — 키 사용 감사가 읽는 꼴). 키 이름 = 엔진 `topElementTally` 원소 키 그대로. */
+const EVENT_TITLE_KEY = Object.freeze({
+  wood: 'board.event.title.wood',
+  fire: 'board.event.title.fire',
+  earth: 'board.event.title.earth',
+  metal: 'board.event.title.metal',
+  water: 'board.event.title.water',
+});
+
+/** 14d 가 서는 원소 = 다섯 전부(알려진 원소만 · 모르는 원소는 카드 0). */
+export const isEventTrait = (traitKey) => typeof traitKey === 'string' && Object.hasOwn(EVENT_TITLE_KEY, traitKey);
+
+/** 14d 제목 키(모르는 원소면 터진다 · 폴백 0). */
+export function eventTitleKey(traitKey) {
+  if (!isEventTrait(traitKey)) throw new Error(`board event: unknown element "${traitKey}"`);
+  return EVENT_TITLE_KEY[traitKey];
+}
 
 /** 3종 키 쌍(리터럴 — 키 사용 감사가 읽는 꼴). */
 const ROUND_KEYS = Object.freeze([
@@ -32,19 +47,18 @@ const ROUND_KEYS = Object.freeze([
 /**
  * 14d 카드 — 집계가 뜬 나무 판이고 n 이 2 이상 정수일 때만. 아니면 null.
  * @param {(key: string, vars?: object) => string} t
- * @param {{shown?: boolean, traitKey?: string, n?: number}} agg
+ * @param {{shown?: boolean, traitKey?: string, n?: number, total?: number}} agg
  * @param {{onSave?: () => ('kept'|'full'|void), keepState?: 'kept'|'full'|'open', onContinue?: (el: HTMLElement) => void}} [ctx]
  * @returns {HTMLElement|null}
  */
 export function createEventCard(t, agg, ctx = {}) {
-  if (!agg || agg.shown !== true || agg.traitKey !== EVENT_TRAIT || !Number.isInteger(agg.n) || agg.n < 2) return null;
+  if (!agg || agg.shown !== true || !isEventTrait(agg.traitKey) || !Number.isInteger(agg.n) || agg.n < 2 || !Number.isInteger(agg.total) || agg.total < agg.n) return null;
   const el = mk('section', 'board-event');
   const head = mk('div', 'board-event__head');
-  head.append(mk('span', 'board-event__badge', t('board.event.badge')), mk('span', 'board-event__count', t('board.event.count', { n: agg.n })));
+  head.append(mk('span', 'board-event__badge', t('board.event.badge')), mk('span', 'board-event__count', t('board.event.composition', { total: agg.total, n: agg.n })));
   el.append(
     head,
-    mk('div', 'board-event__title', t('board.event.title')),
-    mk('div', 'board-event__caption', t('board.event.caption', { n: agg.n })),
+    mk('div', 'board-event__title', t(eventTitleKey(agg.traitKey))),
   );
   const actions = mk('div', 'board-event__actions');
   const save = mk('button', 'board-event__save tap', t('board.event.save'));
