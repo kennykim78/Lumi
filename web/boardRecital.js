@@ -111,7 +111,7 @@ export function createRecital(t, pages, ctx = {}) {
   };
   const releaseBackground = () => { for (const s of inerted) s.inert = false; inerted = []; };
   /* ★FX-F ③ D2 — 본문(div) 탭으로 포커스가 body 로 가도 Esc 가 닫도록, **열려 있는 동안만** 문서 단위로도 듣는다(닫히면 뗀다 · 새 글자 0). */
-  const docEsc = (e) => { if (e) closeIt(); };
+  const docEsc = (e) => { if (e && e.key === 'Escape') closeIt(); };
   const docOf = () => { const d = globalThis.document; return d && typeof d.addEventListener === 'function' ? d : null; };
   const closeIt = () => {
     if (el.hidden) return;
