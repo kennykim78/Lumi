@@ -204,3 +204,18 @@ test('A12 ★출력 — 인원마다 제목 A 줄이 있고 같은 줄에 기대
   assert.match(text, /제목 A \d+ · 제목 B \d+ ──/);
   assert.match(text, /제목 갈래의 글자/);
 });
+
+test('A13 ★FX-G 「14d 서는 판」 열 — 전 = 집계 카드가 선 판 전부 · 뒤 = 제목 A 판 정확히(웹 eventStands) · 14d↔제목 B 모순 뒤 0 · 원자료에 stand14d · majority 를 항상 참으로 둔 board(뮤턴트)는 어긋남으로 잡힌다', () => {
+  for (const w of R.rows) {
+    assert.equal(w.standBefore, w.shown, `n=${w.n} 전`);
+    assert.equal(w.standNow, w.major, `n=${w.n} 뒤`);
+    assert.equal(w.contradict, 0, `n=${w.n} 모순`);
+  }
+  assert.equal(R.raw.length, 960);
+  assert.equal(R.raw.filter((x) => x.stand14d === true).length, R.rows.reduce((a, w) => a + w.major, 0));
+  assert.ok(R.raw.every((x) => x.stand14d === (x.agg.majority === true)));
+  assert.match(render(R).join('\n'), /14d\(FX-G · 웹 eventStands\): 서는 판 전 \d+ → 뒤 \d+/);
+  const always = (room, pack, opt) => { const b = generateBoard(room, pack, opt); return { ...b, aggregate: { ...b.aggregate, majority: true } }; };
+  const m = measure({ boards: 20, sizes: [5, 6], board: always });
+  assert.ok(m.rows.every((w) => w.mismatch > 0), '항상 참 board 가 어긋남으로 안 잡혔다');
+});

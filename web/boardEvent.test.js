@@ -69,7 +69,7 @@ const roomFive = () => ({
   id: 'r-event-five',
   members: NAMES.map((nickname, i) => ({ id: `m${i}`, nickname, birth: `199${i}-0${i + 1}-1${i + 1}` })),
 });
-const boardFive = (agg = { shown: true, traitKey: 'wood', n: 4, total: 5, code: 'ok' }) => ({
+const boardFive = (agg = { shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok', majority: true }) => ({   // FX-G: 합법 판 · 엔진 객체처럼 majority 를 든다(옛 {4,5} 는 엔진이 못 내는 판)
   ...generateBoard(roomFive(), PACK, { closeFriends: false }), aggregate: agg,
 });
 const labels = (extra = {}) => ({
@@ -145,25 +145,26 @@ test('E5 ★14d: 집계가 뜬 나무 판에서 카드 1장 — 글자 = 22f · 
   const ev = byClass(view, 'board-event');
   assert.equal(ev.length, 1);
   assert.equal(byClass(ev[0], 'board-event__badge')[0]._text, '이번 모임 구성');
-  assert.equal(byClass(ev[0], 'board-event__count')[0]._text, '5명 중 4명이에요');
+  assert.equal(byClass(ev[0], 'board-event__count')[0]._text, '5명 중 3명이에요');
   assert.equal(byClass(ev[0], 'board-event__title')[0]._text, '오늘은 앞장서는\n사람이 많은 날');
   assert.equal(byClass(ev[0], 'board-event__caption').length, 0, '캡션 줄이 남았다(EV5 삭제)');
   assert.equal(byClass(ev[0], 'board-event__save')[0]._text, '이 결과 저장');
   assert.equal(byClass(ev[0], 'board-event__continue')[0]._text, '계속하기');
-  const n3 = render(boardFive({ shown: true, traitKey: 'wood', n: 3, total: 5, code: 'ok' }), withEvent());
-  assert.equal(byClass(n3, 'board-event__count')[0]._text, '5명 중 3명이에요');
+  // F2(FX-G): 엔진이 못 내는 판(여집합 1 명 · reverse_pointing) 은 majority 가 참이라고 적혀 있어도 14d 0 — 웹이 엔진 aggregateVerdict 를 다시 부른다
+  const n4 = render(boardFive({ shown: true, traitKey: 'wood', n: 4, total: 5, code: 'ok', majority: true }), withEvent());
+  assert.equal(byClass(n4, 'board-event').length, 0, '{4,5} 에 14d 가 섰다');
 });
 
 test('E6 ★14d 는 원소 다섯 전부 · 집계가 뜬 판에서만(EV5) — 그 밖(안 뜸 · 없음 · 모르는 원소 · n<2)은 카드 0', async () => {
   for (const traitKey of ['wood', 'fire', 'earth', 'metal', 'water']) {
-    assert.equal(byClass(render(boardFive({ shown: true, traitKey, n: 3, total: 5, code: 'ok' }), withEvent()), 'board-event').length, 1, `${traitKey} 에 카드가 안 선다`);
+    assert.equal(byClass(render(boardFive({ shown: true, traitKey, n: 3, total: 5, code: 'ok', majority: true }), withEvent()), 'board-event').length, 1, `${traitKey} 에 카드가 안 선다`);
   }
   assert.equal(byClass(render(boardFive({ shown: false, traitKey: 'wood', n: 4, total: 5, code: 'x' }), withEvent()), 'board-event').length, 0);
   assert.equal(byClass(render({ ...boardFive(), aggregate: undefined }, withEvent()), 'board-event').length, 0);
   // n 이 2 미만 · 정수가 아니면 카드 모듈이 null(기존 집계 카드는 그 범위에서 스스로 터지므로 모듈을 직접 부른다).
   const EV = await import('./boardEvent.js');
-  for (const n of [1, 0, 2.5, undefined]) assert.equal(EV.createEventCard(t, { shown: true, traitKey: 'wood', n, total: 5 }), null, `n=${n}`);
-  assert.equal(EV.createEventCard(t, { shown: true, traitKey: 'wind', n: 3, total: 5 }), null, '모르는 원소');
+  for (const n of [1, 0, 2.5, undefined]) assert.equal(EV.createEventCard(t, { shown: true, traitKey: 'wood', n, total: 5, majority: true }), null, `n=${n}`);
+  assert.equal(EV.createEventCard(t, { shown: true, traitKey: 'wind', n: 3, total: 5, majority: true }), null, '모르는 원소');
 });
 
 /* ── 14j ────────────────────────────────────────────────────────────── */

@@ -7,7 +7,7 @@
  *   뮤턴트: ko 값 하나에 「기운」 을 넣으면 P3 이 빨개진다(P3b 가 같은 판정기에 직접 넣어 확인한다).
  *
  * ⚠️ 안 보는 것: 픽셀 · 줄 폭(360 · 390) · 실브라우저 · 실기기 · vi 의 실제 번역(전부 `[VI-TODO]`) · 금지어의 변형형(어간만) ·
- *   저장 기록에서 다시 그리는 길의 `total`(저장 `agg` 는 `{traitKey, n}` 뿐 → 인원 수 = 닉네임 수에서 파생 · 0434 §6 ③ 감독 몫).
+ *   저장 기록에서 다시 그리는 길(FX-G 가 `snap.agg` 에 `total` · `majority` 를 더했다 — 그 길의 잠금은 boardEventMajority.test.js G6~G9).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -113,7 +113,7 @@ test('P5 ★vi 패리티 — 키 집합 동일 · 값 = [VI-TODO] + ko', () => {
 
 test('P6 ★카드가 원소 다섯 전부에서 선다 · 제목 = 그 원소 글자 · 구성 줄 = 「{total}명 중 {n}명이에요」 · 캡션 요소 0', () => {
   for (const el of ELEMENTS) {
-    const card = createEventCard(t, { shown: true, traitKey: el, n: 4, total: 6, code: 'ok' });
+    const card = createEventCard(t, { shown: true, traitKey: el, n: 4, total: 6, code: 'ok', majority: true });
     assert.ok(card, `${el} 판에서 카드가 안 선다`);
     const all = textOf(card);
     assert.ok(all.includes(TITLES[el]), `${el} 제목`);
@@ -125,9 +125,9 @@ test('P6 ★카드가 원소 다섯 전부에서 선다 · 제목 = 그 원소 �
 });
 
 test('P7 ★선 조건 불변 — 집계 안 뜸 · n<2 · 모르는 원소 · total 이 정수 아님/n 보다 작음 = null (새 문턱 0)', () => {
-  assert.equal(createEventCard(t, { shown: false, traitKey: 'fire', n: 4, total: 6 }), null);
-  assert.equal(createEventCard(t, { shown: true, traitKey: 'fire', n: 1, total: 6 }), null);
-  assert.equal(createEventCard(t, { shown: true, traitKey: 'wind', n: 4, total: 6 }), null);
-  assert.equal(createEventCard(t, { shown: true, traitKey: 'fire', n: 4 }), null);
-  assert.equal(createEventCard(t, { shown: true, traitKey: 'fire', n: 4, total: 3 }), null);
+  assert.equal(createEventCard(t, { shown: false, traitKey: 'fire', n: 4, total: 6, majority: true }), null);
+  assert.equal(createEventCard(t, { shown: true, traitKey: 'fire', n: 1, total: 6, majority: true }), null);
+  assert.equal(createEventCard(t, { shown: true, traitKey: 'wind', n: 4, total: 6, majority: true }), null);
+  assert.equal(createEventCard(t, { shown: true, traitKey: 'fire', n: 4, majority: true }), null);
+  assert.equal(createEventCard(t, { shown: true, traitKey: 'fire', n: 4, total: 3, majority: true }), null);
 });

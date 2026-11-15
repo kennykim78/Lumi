@@ -152,7 +152,7 @@ test('K6 ★저장 필드는 기존 스냅숏 그대로 — 남긴 기록에 이
 });
 
 /* ── 카드 버튼 ─────────────────────────────────────────────────────── */
-const AGG = { shown: true, traitKey: 'wood', n: 4, total: 6 };   // EV5: 카드는 total(인원)도 읽는다(구성 줄)
+const AGG = { shown: true, traitKey: 'wood', n: 4, total: 6, majority: true };   // EV5: 카드는 total(인원)도 읽는다(구성 줄)
 const saveBtn = (card) => byClass(card, 'board-event__save')[0];
 
 test('K7 ★버튼 상태 셋 — 열기 전 「이 결과 저장」 · 누르면 onSave 1번 → 「남겨 뒀어요」 + 비활성 · 가득이면 「더 남겨 둘 수 없어요」 + 비활성 · 두 완료 글자는 서로 다르다', () => {

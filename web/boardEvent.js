@@ -7,10 +7,14 @@
  * 14d 는 **원소 다섯 전부**에서 선다(EV5 · 반입본 RC37-Z 22f · 제목 다섯 + 구성 줄 「{total}명 중 {n}명이에요」 · 캡션 줄 없음 · 보드 면에 오행 이름 0 — 0434 §6-3).
  * ★FX-D(0431 §3 ⓖ) 14j 는 **14d 가 선 판에서만 · 「계속하기」 뒤** 한 장 — 3종 중 판 seed(`board.seed` 읽기만)로 하나(`seed % 3`). 14d 가 안 선 판엔 14j 도 없다(0411 §4 행 5 「한 몸」).
  * ★FX-D(0431 §3 ⓔ) 「이 결과 저장」 = 「이 판을 남겨 두기」: 이 모듈은 호출부가 준 `onSave`(→ 'kept' | 'full')를 한 번 부르고 결과 글자(「남겨 뒀어요」 · 「더 남겨 둘 수 없어요」)로 바꿀 뿐이다.
- * 이 모듈은 보드 · 서버 · 저장에 닿지 않는다(seed 는 읽기만).
+ * ★FX-G(0435 §3) 14d 는 **`majority === true` 일 때만** 선다(제목이 「많은 날」 이라 집계 제목 A 와 같은 문장이 닿는 자리 — 2·2·2·2·2 에는 안 선다) ·
+ *   그리고 엔진 `aggregateVerdict` 를 **다시 불러** 여집합(reverse_pointing)을 거른다(웹에 문턱 수 사본 0). 값을 모르면(`majority` · `total` 없음) 14d 0 — 판정은 `eventStands` 한 곳.
+ * 이 모듈은 보드 · 서버 · 저장에 닿지 않는다(seed 는 읽기만 · 엔진은 순수 함수 `aggregateVerdict` 를 부르기만 한다).
  *
  * @module web/boardEvent
  */
+
+import { aggregateVerdict } from '../engine/aggregate.js';
 
 const mk = (tag, cls, text) => {
   const el = document.createElement(tag);
@@ -37,6 +41,17 @@ export function eventTitleKey(traitKey) {
   return EVENT_TITLE_KEY[traitKey];
 }
 
+/**
+ * 14d 가 서는가 — 집계 카드가 서 있고(`shown`) · 알려진 원소 · `majority === true`(참/거짓이 아니면 거짓 · 모르면 안 선다) · `total` 이 정수이고 엔진이 양쪽 ≥ 2 로 인정한 판.
+ * 라이브 보드 객체 · 저장 기록(`snap.agg`) 둘 다 이 한 함수로 가른다(둘이 다른 말을 하지 않게).
+ * @param {{shown?: boolean, traitKey?: string, n?: number, total?: number, majority?: boolean}|null|undefined} agg
+ */
+export function eventStands(agg) {
+  if (!agg || agg.shown !== true || agg.majority !== true || !isEventTrait(agg.traitKey)) return false;
+  if (!Number.isInteger(agg.n) || agg.n < 2 || !Number.isInteger(agg.total) || agg.total < agg.n) return false;
+  return aggregateVerdict(agg.n, agg.total).ok;
+}
+
 /** 3종 키 쌍(리터럴 — 키 사용 감사가 읽는 꼴). */
 const ROUND_KEYS = Object.freeze([
   ['board.event.rounds.1.title', 'board.event.rounds.1.caption'],
@@ -45,14 +60,14 @@ const ROUND_KEYS = Object.freeze([
 ]);
 
 /**
- * 14d 카드 — 집계가 뜬 나무 판이고 n 이 2 이상 정수일 때만. 아니면 null.
+ * 14d 카드 — `eventStands`(집계가 뜬 판 · `majority === true` · 엔진이 인정한 `{n, total}`)일 때만. 아니면 null.
  * @param {(key: string, vars?: object) => string} t
- * @param {{shown?: boolean, traitKey?: string, n?: number, total?: number}} agg
+ * @param {{shown?: boolean, traitKey?: string, n?: number, total?: number, majority?: boolean}} agg
  * @param {{onSave?: () => ('kept'|'full'|void), keepState?: 'kept'|'full'|'open', onContinue?: (el: HTMLElement) => void}} [ctx]
  * @returns {HTMLElement|null}
  */
 export function createEventCard(t, agg, ctx = {}) {
-  if (!agg || agg.shown !== true || !isEventTrait(agg.traitKey) || !Number.isInteger(agg.n) || agg.n < 2 || !Number.isInteger(agg.total) || agg.total < agg.n) return null;
+  if (!eventStands(agg)) return null;
   const el = mk('section', 'board-event');
   const head = mk('div', 'board-event__head');
   head.append(mk('span', 'board-event__badge', t('board.event.badge')), mk('span', 'board-event__count', t('board.event.composition', { total: agg.total, n: agg.n })));

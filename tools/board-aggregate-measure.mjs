@@ -33,6 +33,7 @@ import { peopleFromRaw } from '../engine/person.js';
 import { hashSeed, rng } from '../engine/seed.js';
 import { isMain } from './_is-main.mjs';
 import { PACK } from './board-selection-diff.mjs';
+import { eventStands } from '../web/boardEvent.js';   // FX-G: 14d 가 서는 판 = 웹의 실제 판정 함수(DOM 없이 부른다 · 엔진 aggregateVerdict 를 다시 부른다)
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -169,7 +170,7 @@ export function measure({ boards = BOARDS, sizes = SIZES, board = generateBoard 
       const hist = new Map();
       const shownHist = new Map();
       const share = new Map(ELEMENTS.map((e) => [e, 0]));
-      let shown = 0, mismatch = 0, ge2 = 0, major = 0;
+      let shown = 0, mismatch = 0, ge2 = 0, major = 0, standNow = 0, standBefore = 0, contradict = 0;
       for (let i = 0; i < boards; i += 1) {
         const rawMembers = syntheticMembers(n, i);
         const people = peopleFromRaw(rawMembers);
@@ -183,17 +184,22 @@ export function measure({ boards = BOARDS, sizes = SIZES, board = generateBoard 
         const def = shownByDefinition(c, n);
         const majDef = majorityByDefinition([...by.values()]);
         // 엔진 실물과 정의가 어긋나는 판 — 수(n) · 서는지(shown) · 고른 원소가 최다 그룹 중 하나인지 · 총원
-        if (agg.n !== c || agg.shown !== def || !tops.includes(agg.traitKey) || agg.total !== n || agg.majority !== majDef) mismatch += 1;
+        if (agg.n !== c || agg.shown !== def || !tops.includes(agg.traitKey) || agg.total !== n || agg.majority !== majDef || eventStands(agg) !== majDef) mismatch += 1;   // FX-G: 웹 14d 판정(eventStands)도 정의(제목 A ⇔ 14d)와 같아야 한다 — 판마다 한 번만 센다
         hist.set(c, (hist.get(c) || 0) + 1);
         if (agg.shown) { shown += 1; shownHist.set(c, (shownHist.get(c) || 0) + 1); }
         if (c >= 2) ge2 += 1;
         if (agg.majority === true) major += 1;
-        raw.push({ n, i, counts: ELEMENTS.map((e) => by.get(e) || 0), agg: { shown: agg.shown, traitKey: agg.traitKey, n: agg.n, total: agg.total, code: agg.code, majority: agg.majority } });
+        // FX-G 「14d 서는 판」 — 전(HEAD 규칙 = 집계 카드가 서는 판 전부) · 뒤(웹 eventStands). 모순 = 14d 가 서는데 집계 제목이 B(majority 아님)인 판 — 뒤 규칙에서는 0 이어야 한다.
+        const stands = eventStands(agg);
+        if (agg.shown) standBefore += 1;
+        if (stands) standNow += 1;
+        if (stands && agg.majority !== true) contradict += 1;
+        raw.push({ n, i, stand14d: stands, counts: ELEMENTS.map((e) => by.get(e) || 0), agg: { shown: agg.shown, traitKey: agg.traitKey, n: agg.n, total: agg.total, code: agg.code, majority: agg.majority } });
       }
       const exp = expectedRates(n);
       const shareVals = ELEMENTS.map((e) => share.get(e) / (boards * n));
       rows.push({
-        n, boards, shown, ge2, mismatch, major, expMajorRate: expectedMajority(n),
+        n, boards, shown, ge2, mismatch, major, standNow, standBefore, contradict, expMajorRate: expectedMajority(n),
         hist: [...hist.entries()].sort((a, b) => a[0] - b[0]),
         shownHist: [...shownHist.entries()].sort((a, b) => a[0] - b[0]),
         expShownRate: exp.shown, expGe2Rate: exp.ge2,
@@ -225,6 +231,7 @@ export function render(r) {
     say(`          「둘 이상 같은 원소」 ${String(w.ge2).padStart(3)}/${w.boards} (${pct(w.ge2 / w.boards)}) · 기대값 ${pct(w.expGe2Rate)} · 관측÷기대값 ${ratioText(w.ge2 / w.boards, w.expGe2Rate)}`);
     const expMaj = w.expMajorRate;
     say(`          제목 A(「많이」) ${String(w.major).padStart(3)}/${w.boards} (${pct(w.major / w.boards)}) · 기대값 ${pct(expMaj)} (${(expMaj * w.boards).toFixed(1)} 판) · 관측÷기대값 ${ratioText(w.major / w.boards, expMaj)} · 서는 카드 중 A ${w.shown === 0 ? '카드 0' : pct(w.major / w.shown)} (기대 ${w.expShownRate === 0 ? '카드 0' : pct(expMaj / w.expShownRate)}) · 나머지 B ${w.shown - w.major}`);
+    say(`          14d 서는 판 전(HEAD · 집계 카드가 서는 판 전부) ${String(w.standBefore).padStart(3)}/${w.boards} (${pct(w.standBefore / w.boards)}) → 뒤(majority 에 묶음) ${String(w.standNow).padStart(3)}/${w.boards} (${pct(w.standNow / w.boards)}) · 기대값 ${pct(expMaj)} (${(expMaj * w.boards).toFixed(1)} 판) · 관측÷기대값 ${ratioText(w.standNow / w.boards, expMaj)} · 14d 가 서는데 집계 제목이 B 인 판 전 ${w.shown - w.major} → 뒤 ${w.contradict}`);
     for (const [c, p] of w.expDist) {
       const got = (w.hist.find(([k]) => k === c) || [c, 0])[1];
       const exp = p * w.boards;
@@ -235,6 +242,7 @@ export function render(r) {
   }
   const mm = r.rows.reduce((a, w) => a + w.mismatch, 0);
   say(`  ── 요약(절대수): 판 ${r.rows.length * r.boards} · 엔진↔정의 어긋남 ${mm} · 카드 서는 판 ${r.rows.reduce((a, w) => a + w.shown, 0)} · 제목 A ${r.rows.reduce((a, w) => a + w.major, 0)} · 제목 B ${r.rows.reduce((a, w) => a + w.shown - w.major, 0)} ──`);
+  say(`  ── 14d(FX-G · 웹 eventStands): 서는 판 전 ${r.rows.reduce((a, w) => a + w.standBefore, 0)} → 뒤 ${r.rows.reduce((a, w) => a + w.standNow, 0)} (전체 판 중 ${pct(r.rows.reduce((a, w) => a + w.standNow, 0) / (r.rows.length * r.boards))} · 집계 카드가 선 판 중 ${pct(r.rows.reduce((a, w) => a + w.standNow, 0) / r.rows.reduce((a, w) => a + w.standBefore, 0))}) · 14d↔제목 B 모순 전 ${r.rows.reduce((a, w) => a + w.shown - w.major, 0)} → 뒤 ${r.rows.reduce((a, w) => a + w.contradict, 0)} ──`);
   say('  ⚠️ **안 보는 것**: 실사용 원소 분포(합성 균등) · 문턱이 옳은가(판정 0 — 감독 0434) · 제목 갈래의 글자 · 문구 · 11 명 이상.');
   say('  ⚠️ **판정하지 않는다** — 수와 기대값 옆 비율만 낸다. 「카드가 너무 드물다/잦다」는 감독이 정한다.');
   return lines;
