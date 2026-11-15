@@ -19,7 +19,7 @@
  * ⚠️ **이 도구가 안 보는 것**(관측 대상을 먼저 적는다):
  *   · **실사용 원소 분포를 못 본다** — 합성 생일이라 원소가 균등(각 20%)에 가깝다. 실제 사용자는 가족·친구가 같은 해 출생일 수 있어
  *     쏠린다. 원소 점유율을 출력해 **합성이 균등했는지**만 확인한다(`점유 최소~최대`).
- *   · **문턱이 옳은가를 판정하지 않는다** · **제목 갈래**(원소별 문구)도 안 본다 · **문구**를 안 본다.
+ *   · **문턱이 옳은가를 판정하지 않는다** · **제목 갈래의 글자**(A/B 문구 · 낭독 · 개봉 면)는 안 본다(갈래 **비율**만 낸다) · **문구**를 안 본다.
  *   · n 3~10 밖(11 명 이상)은 안 잰다 · 원소를 일으키는 날짜가 균등한 것(60 갑자 주기)이 기대값의 전제다.
  *   · 기대값은 「원소 균등 독립 배정」 모형이다 — 실제 모임(같은 또래)이 그 모형인지는 **못 본다**.
  *
@@ -64,6 +64,46 @@ export function syntheticMembers(n, i) {
 
 /** 정의대로: 가장 많은 그룹이 둘 이상이고 그 밖도 둘 이상이어야 서는 카드. (엔진 `aggregateVerdict` 를 부르지 않는다.) */
 export const shownByDefinition = (c, n) => c >= 2 && n - c >= 2;
+
+/**
+ * AGG-W — 정의대로: 제목 A(「많이」) = 카드가 서고 · 가장 큰 무리가 **하나뿐**이고 · 그 수 × 2 ≥ 인원. (엔진 `aggregateCard` 를 부르지 않는다.)
+ * @param {number[]} counts 원소별 인원
+ */
+export const majorityByDefinition = (counts) => {
+  const n = counts.reduce((a, b) => a + b, 0);
+  const c = Math.max(...counts);
+  return shownByDefinition(c, n) && counts.filter((k) => k === c).length === 1 && c * 2 >= n;
+};
+
+/** AGG-W 기대값 — 원소 k 가지 균등 독립 배정에서 제목 A 확률(모든 조성을 다중항 확률로 합산 · 정의 `majorityByDefinition`). */
+export function expectedMajority(n, elements = 5) {
+  const fact = (x) => { let f = 1; for (let i = 2; i <= x; i += 1) f *= i; return f; };
+  let p = 0;
+  const walk = (left, slots, acc) => {
+    if (slots === 1) {
+      const counts = [...acc, left];
+      if (majorityByDefinition(counts)) p += fact(n) / counts.reduce((a, c) => a * fact(c), 1);
+      return;
+    }
+    for (let x = 0; x <= left; x += 1) walk(left - x, slots - 1, [...acc, x]);
+  };
+  walk(n, elements, []);
+  return p / (elements ** n);
+}
+
+/** 전수 열거 대조용(시험 전용 규모) — k^n 개 배정을 하나씩 세어 제목 A 확률을 낸다. 다중항 합산(`expectedMajority`)과 **다른 방법**이다. */
+export function bruteMajority(n, elements = 5) {
+  const total = elements ** n;
+  let hit = 0;
+  const counts = new Array(elements);
+  for (let code = 0; code < total; code += 1) {
+    counts.fill(0);
+    let x = code;
+    for (let j = 0; j < n; j += 1) { counts[x % elements] += 1; x = Math.floor(x / elements); }
+    if (majorityByDefinition(counts)) hit += 1;
+  }
+  return hit / total;
+}
 
 /**
  * 기대값 — 원소 k(=5) 가지가 **균등 독립**일 때 n 명 방의 최다 수 분포(확률).
@@ -129,7 +169,7 @@ export function measure({ boards = BOARDS, sizes = SIZES, board = generateBoard 
       const hist = new Map();
       const shownHist = new Map();
       const share = new Map(ELEMENTS.map((e) => [e, 0]));
-      let shown = 0, mismatch = 0, ge2 = 0;
+      let shown = 0, mismatch = 0, ge2 = 0, major = 0;
       for (let i = 0; i < boards; i += 1) {
         const rawMembers = syntheticMembers(n, i);
         const people = peopleFromRaw(rawMembers);
@@ -141,17 +181,19 @@ export function measure({ boards = BOARDS, sizes = SIZES, board = generateBoard 
         const tops = [...by].filter(([, k]) => k === c).map(([e]) => e);
         const agg = b.aggregate;
         const def = shownByDefinition(c, n);
+        const majDef = majorityByDefinition([...by.values()]);
         // 엔진 실물과 정의가 어긋나는 판 — 수(n) · 서는지(shown) · 고른 원소가 최다 그룹 중 하나인지 · 총원
-        if (agg.n !== c || agg.shown !== def || !tops.includes(agg.traitKey) || agg.total !== n) mismatch += 1;
+        if (agg.n !== c || agg.shown !== def || !tops.includes(agg.traitKey) || agg.total !== n || agg.majority !== majDef) mismatch += 1;
         hist.set(c, (hist.get(c) || 0) + 1);
         if (agg.shown) { shown += 1; shownHist.set(c, (shownHist.get(c) || 0) + 1); }
         if (c >= 2) ge2 += 1;
-        raw.push({ n, i, counts: ELEMENTS.map((e) => by.get(e) || 0), agg: { shown: agg.shown, traitKey: agg.traitKey, n: agg.n, total: agg.total, code: agg.code } });
+        if (agg.majority === true) major += 1;
+        raw.push({ n, i, counts: ELEMENTS.map((e) => by.get(e) || 0), agg: { shown: agg.shown, traitKey: agg.traitKey, n: agg.n, total: agg.total, code: agg.code, majority: agg.majority } });
       }
       const exp = expectedRates(n);
       const shareVals = ELEMENTS.map((e) => share.get(e) / (boards * n));
       rows.push({
-        n, boards, shown, ge2, mismatch,
+        n, boards, shown, ge2, mismatch, major, expMajorRate: expectedMajority(n),
         hist: [...hist.entries()].sort((a, b) => a[0] - b[0]),
         shownHist: [...shownHist.entries()].sort((a, b) => a[0] - b[0]),
         expShownRate: exp.shown, expGe2Rate: exp.ge2,
@@ -174,12 +216,15 @@ export function render(r) {
   say(`집계 카드 문턱 측정(AGG-M) — 결정론 ${r.boards} 판 × 인원 ${r.rows[0].n}~${r.rows[r.rows.length - 1].n}`);
   say(`  비결정 소스 ${NONDET.length} 종: 고정 ${fixed} · 미고정 ${NONDET.length - fixed}`);
   for (const x of NONDET) say(`    ${x.fixed ? '[고정]' : '[미고정]'} ${x.src} — ${x.how}`);
+  say('  정의: 제목 A = 카드가 서고 · 가장 큰 무리가 하나뿐 · 그 수 × 2 ≥ 인원(그 밖 = B) · 기대값은 정의대로 다시 센 값(다중항 · 전수 열거 대조)');
   say('  정의: 카드가 선다 = 가장 많은 원소 그룹 ≥ 2 그리고 그 밖 ≥ 2 · 기대값 = 원소 5 가지 균등 독립 배정(다중항으로 다시 센 값 · 엔진 규칙 복제 아님)');
   say('  ── 인원별: 서는 판 / 전체 · 기대값 옆 ──');
   for (const w of r.rows) {
     const obs = w.shown / w.boards;
     say(`   n=${String(w.n).padStart(2)}  카드 서는 판 ${String(w.shown).padStart(3)}/${w.boards} (${pct(obs)}) · 기대값 ${pct(w.expShownRate)} (${(w.expShownRate * w.boards).toFixed(1)} 판) · 관측÷기대값 ${ratioText(obs, w.expShownRate)}`);
     say(`          「둘 이상 같은 원소」 ${String(w.ge2).padStart(3)}/${w.boards} (${pct(w.ge2 / w.boards)}) · 기대값 ${pct(w.expGe2Rate)} · 관측÷기대값 ${ratioText(w.ge2 / w.boards, w.expGe2Rate)}`);
+    const expMaj = w.expMajorRate;
+    say(`          제목 A(「많이」) ${String(w.major).padStart(3)}/${w.boards} (${pct(w.major / w.boards)}) · 기대값 ${pct(expMaj)} (${(expMaj * w.boards).toFixed(1)} 판) · 관측÷기대값 ${ratioText(w.major / w.boards, expMaj)} · 서는 카드 중 A ${w.shown === 0 ? '카드 0' : pct(w.major / w.shown)} (기대 ${w.expShownRate === 0 ? '카드 0' : pct(expMaj / w.expShownRate)}) · 나머지 B ${w.shown - w.major}`);
     for (const [c, p] of w.expDist) {
       const got = (w.hist.find(([k]) => k === c) || [c, 0])[1];
       const exp = p * w.boards;
@@ -189,8 +234,8 @@ export function render(r) {
     say(`          합성 원소 점유 최소~최대 ${pct(w.shareMin)}~${pct(w.shareMax)}(균등 20.0%) · 엔진↔정의 어긋남 ${w.mismatch}판`);
   }
   const mm = r.rows.reduce((a, w) => a + w.mismatch, 0);
-  say(`  ── 요약(절대수): 판 ${r.rows.length * r.boards} · 엔진↔정의 어긋남 ${mm} · 카드 서는 판 ${r.rows.reduce((a, w) => a + w.shown, 0)} ──`);
-  say('  ⚠️ **안 보는 것**: 실사용 원소 분포(합성 균등) · 문턱이 옳은가(판정 0 — 감독 0434) · 제목 갈래 · 문구 · 11 명 이상.');
+  say(`  ── 요약(절대수): 판 ${r.rows.length * r.boards} · 엔진↔정의 어긋남 ${mm} · 카드 서는 판 ${r.rows.reduce((a, w) => a + w.shown, 0)} · 제목 A ${r.rows.reduce((a, w) => a + w.major, 0)} · 제목 B ${r.rows.reduce((a, w) => a + w.shown - w.major, 0)} ──`);
+  say('  ⚠️ **안 보는 것**: 실사용 원소 분포(합성 균등) · 문턱이 옳은가(판정 0 — 감독 0434) · 제목 갈래의 글자 · 문구 · 11 명 이상.');
   say('  ⚠️ **판정하지 않는다** — 수와 기대값 옆 비율만 낸다. 「카드가 너무 드물다/잦다」는 감독이 정한다.');
   return lines;
 }

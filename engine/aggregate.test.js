@@ -58,12 +58,13 @@ test('A4 no trait, no card — never invent a fallback', () => {
 /* 성향 집계 — 최다 오행과 인원. 동률은 **키 순서**로 갈라 멤버 배열 순서와 무관하게 만든다. */
 test('A5 tally picks the most common element; ties resolve by key, not member order', () => {
   const t1 = topElementTally([{ element: 'wood' }, { element: 'wood' }, { element: 'fire' }]);
-  assert.deepEqual(t1, { traitKey: 'wood', n: 2 });
+  assert.deepEqual(t1, { traitKey: 'wood', n: 2, sole: true });
   const tie = [{ element: 'wood' }, { element: 'fire' }];
   assert.deepEqual(topElementTally(tie), topElementTally([...tie].reverse()));
   assert.equal(topElementTally(tie).traitKey, 'fire', 'ties resolve by key order, not member order');
-  assert.deepEqual(topElementTally([{}, {}]), { traitKey: '', n: 0 });
-  assert.deepEqual(topElementTally([]), { traitKey: '', n: 0 });
+  assert.equal(topElementTally(tie).sole, false, 'a tie at the top is not sole');
+  assert.deepEqual(topElementTally([{}, {}]), { traitKey: '', n: 0, sole: false });
+  assert.deepEqual(topElementTally([]), { traitKey: '', n: 0, sole: false });
 });
 
 const room = (n, id) => ({
@@ -187,4 +188,62 @@ test('A9 the aggregate stays OUT of the card array — seed and rng order untouc
     'only the packed kind appears; aggregate is NOT a card');
   assert.equal(b.cards.some((c) => c.kind === 'aggregate'), false,
     'the aggregate must not enter the card array (it would shift rng consumption)');
+});
+
+/* ★★AGG-W ① majority — recomputed from the DEFINITION, never by calling the engine rule twice.
+ *   Definition (order 0434 6-2): the card shows AND exactly one element group has the largest size
+ *   AND largest size * 2 >= headcount. Everything else is false. No Korean, no rng.
+ *   Cells: every composition of total (2..12) into 5 element counts (all 5-tuples summing to total). */
+const FIVE = ['wood', 'fire', 'earth', 'metal', 'water'];
+const compositions = (total) => {
+  const out = [];
+  const go = (i, left, acc) => {
+    if (i === 4) { out.push([...acc, left]); return; }
+    for (let x = 0; x <= left; x++) go(i + 1, left - x, [...acc, x]);
+  };
+  go(0, total, []);
+  return out;
+};
+const membersOf = (counts) => counts.flatMap((c, i) => Array.from({ length: c }, () => ({ element: FIVE[i] })));
+const majorityByDefinition = (counts, total) => {
+  const max = Math.max(...counts);
+  const groupsAtMax = counts.filter((c) => c === max).length;
+  const shown = max >= 2 && total - max >= 2;
+  return shown && groupsAtMax === 1 && max * 2 >= total;
+};
+
+test('A14 majority equals the definition in every composition cell (total 2..12)', () => {
+  let cells = 0, trues = 0;
+  for (let total = 2; total <= 12; total++) {
+    for (const counts of compositions(total)) {
+      const members = shuffleStable(membersOf(counts));
+      const got = aggregateCard(topElementTally(members), total);
+      cells += 1;
+      const want = majorityByDefinition(counts, total);
+      if (want) trues += 1;
+      assert.equal(got.majority, want, `counts=${counts.join(',')} total=${total}`);
+      assert.equal(typeof got.majority, 'boolean');
+      if (!got.shown) assert.equal(got.majority, false, 'majority is false whenever the card is not shown');
+    }
+  }
+  assert.equal(cells, 6182, 'stars and bars: sum over total 2..12 of C(total+4,4)');
+  assert.ok(trues > 0, 'the true side must be exercised');
+});
+
+/* member order must not matter (same reason as A5) */
+function shuffleStable(arr) { return [...arr].reverse(); }
+
+test('A15 majority boundary cells named by hand', () => {
+  const m = (counts) => aggregateCard(topElementTally(membersOf(counts)), counts.reduce((a, b) => a + b, 0)).majority;
+  assert.equal(m([3, 1, 1, 0, 0]), true, '3 of 5 sole largest');
+  assert.equal(m([2, 2, 1, 0, 0]), false, 'two groups tie at the largest');
+  assert.equal(m([2, 1, 1, 1, 1]), false, '2 of 6 is under half');
+  assert.equal(m([2, 1, 1, 1, 0]), false, '2 of 5 sole largest is under half');
+  assert.equal(m([3, 1, 1, 1, 0]), true, '3 of 6 is exactly half and sole');
+  assert.equal(m([4, 2, 0, 0, 0]), true, '4 of 6');
+});
+
+test('A16 majority is absent-safe: a bare tally without the sole flag never claims majority', () => {
+  assert.equal(aggregateCard({ traitKey: 'wood', n: 3 }, 5).majority, false);
+  assert.equal(aggregateCard(null, 5).majority, false);
 });

@@ -157,3 +157,50 @@ test('A9 ★합성 멤버 — 같은 (n, 판) 이면 같다 · 다른 판이면 
   assert.deepEqual(ids, ['m4_7_0', 'm4_7_1', 'm4_7_2', 'm4_7_3']);
   assert.ok(distOf(expectedMax(6)).length >= 4);
 });
+
+/* ── AGG-W — 제목 A(「많이」) 비율 · 기대값 열 ─────────────────────────────────────────────── */
+import { expectedMajority, bruteMajority, majorityByDefinition } from './board-aggregate-measure.mjs';
+
+test('A10 ★A 기대값 = 전수 열거 — n 3~7 에서 다중항 합산이 5^n 배정 전수 세기와 같다 · 4 가지 뮤턴트는 다르다', () => {
+  let differs = 0;
+  for (const n of [3, 4, 5, 6, 7]) {
+    assert.ok(near(expectedMajority(n), bruteMajority(n)), `n=${n} 합산 ${expectedMajority(n)} ≠ 열거 ${bruteMajority(n)}`);
+    if (!near(expectedMajority(n, 4), bruteMajority(n), 1e-6)) differs += 1;
+  }
+  assert.equal(differs, 4, '원소 4 가지 뮤턴트가 n 4~7 에서 안 울렸다(n=3 은 규칙상 두 쪽 다 0 이라 같다 — 4 칸)');
+  assert.ok(expectedMajority(3) === 0, '3 명 방은 카드가 못 서므로 A 확률 0');
+});
+
+test('A10b ★정의 칸 — majorityByDefinition 손 칸 6 개(동수 둘 · 절반 · 절반 미만 · 지목 · 4/6)', () => {
+  assert.equal(majorityByDefinition([3, 1, 1, 0, 0]), true);
+  assert.equal(majorityByDefinition([2, 2, 1, 0, 0]), false);
+  assert.equal(majorityByDefinition([2, 1, 1, 1, 0]), false);
+  assert.equal(majorityByDefinition([3, 1, 1, 1, 0]), true);
+  assert.equal(majorityByDefinition([4, 1, 0, 0, 0]), false, '5 명 중 4 = 나머지 1 명 지목 → 카드 없음');
+  assert.equal(majorityByDefinition([4, 2, 0, 0, 0]), true);
+});
+
+test('A11 ★실측 열 — 인원마다 제목 A 수가 있고 엔진 majority 와 정의가 어긋나는 판 0 · A ≤ 서는 판 · 원자료에 majority 가 든다', () => {
+  for (const w of R.rows) {
+    assert.equal(typeof w.major, 'number', `n=${w.n} major`);
+    assert.ok(w.major <= w.shown, `n=${w.n} A ${w.major} > 서는 판 ${w.shown}`);
+    assert.ok(near(w.expMajorRate, expectedMajority(w.n)));
+  }
+  assert.ok(R.rows.reduce((a, w) => a + w.major, 0) > 0, '제목 A 가 한 번도 안 나왔다');
+  assert.ok(R.raw.every((x) => typeof x.agg.majority === 'boolean'), '원자료 majority 가 불리언이 아니다');
+});
+
+test('A11b ★뮤턴트 — majority 를 뒤집은 board 는 모든 판에서 어긋남으로 잡힌다(자가 시험 가능)', () => {
+  const flip = (room, pack, opt) => { const b = generateBoard(room, pack, opt); return { ...b, aggregate: { ...b.aggregate, majority: !b.aggregate.majority } }; };
+  assert.deepEqual(measure({ boards: 20, sizes: [5, 6], board: flip }).rows.map((w) => w.mismatch), [20, 20]);
+});
+
+test('A12 ★출력 — 인원마다 제목 A 줄이 있고 같은 줄에 기대값 · 관측÷기대값을 둔다 · 요약에 A · B 절대수 · 안 보는 것에 글자를 안 본다고 적는다', () => {
+  const lines = render(R);
+  const aLines = lines.filter((l) => l.includes('제목 A('));
+  assert.equal(aLines.length, 8);
+  for (const l of aLines) assert.match(l, /기대값 .* 관측÷기대값 /);
+  const text = lines.join('\n');
+  assert.match(text, /제목 A \d+ · 제목 B \d+ ──/);
+  assert.match(text, /제목 갈래의 글자/);
+});

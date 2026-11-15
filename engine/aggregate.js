@@ -133,7 +133,9 @@ export function aggregateVerdict(n, total) {
  *
  * ⚠️ 동률이면 **키 오름차순**으로 고른다(멤버 순서 무관 결정론 · rng 미소비).
  * @param {{element?: string}[]} members
- * @returns {{traitKey: string, n: number}} 없으면 `traitKey:''`
+ * ★AGG-W(2026-11-15 · 감독 `0434` §6-2) `sole` = 가장 큰 무리가 **하나뿐**(같은 수의 다른 원소 무리 0). 동률로 고른 판은 false.
+ *   「많이」 제목 갈래(`majority`)의 재료 — 구조만 · 한글 0 · rng 0.
+ * @returns {{traitKey: string, n: number, sole: boolean}} 없으면 `traitKey:''`
  */
 export function topElementTally(members) {
   const counts = new Map();
@@ -142,19 +144,24 @@ export function topElementTally(members) {
     if (typeof e !== 'string' || !e) continue;
     counts.set(e, (counts.get(e) || 0) + 1);
   }
-  let traitKey = '', n = 0;
+  let traitKey = '', n = 0, atMax = 0;
   for (const key of [...counts.keys()].sort()) {
     const c = counts.get(key);
-    if (c > n) { traitKey = key; n = c; }
+    if (c > n) { traitKey = key; n = c; atMax = 1; } else if (c === n) atMax += 1;
   }
-  return { traitKey, n };
+  return { traitKey, n, sole: atMax === 1 };
 }
 
+/**
+ * ★AGG-W `majority`(감독 `0434` §6-2) — 제목 갈래의 구조 값. **참 ⇔ 카드가 서고 · 가장 큰 무리가 하나뿐(`tally.sole === true`)이고 · 그 수 × 2 ≥ 인원.**
+ *   모르면(`sole` 없음) 거짓 — 「많이」 를 근거 없이 말하지 않는다. 낼지 말지(`shown`) 규칙은 **불변**.
+ */
 export function aggregateCard(tally, total) {
   const traitKey = tally && typeof tally.traitKey === 'string' ? tally.traitKey : '';
   const n = tally && Number.isInteger(tally.n) ? tally.n : -1;
   // ★모르면 지어내지 않는다 — 안 내고 **이유를 말한다**.
-  if (!traitKey) return { shown: false, traitKey, n, total, code: 'no_trait' };
+  if (!traitKey) return { shown: false, traitKey, n, total, code: 'no_trait', majority: false };
   const v = aggregateVerdict(n, total);
-  return { shown: v.ok, traitKey, n, total, code: v.code };
+  const majority = v.ok && tally.sole === true && n * 2 >= total;
+  return { shown: v.ok, traitKey, n, total, code: v.code, majority };
 }
