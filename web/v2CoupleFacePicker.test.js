@@ -325,12 +325,18 @@ test('F0 대조군 — 컴프 7e ③ 틀을 찾았다 · 판 글자 = ko 키(새
   assert.ok(bgs[0] === bgs[2] && bgs[1] !== bgs[0], `판의 고른 줄이 둘째가 아니다: ${JSON.stringify(bgs)}`);
 });
 
-test('F1 ★차례 — 질문 → 줄 묶음 → 링크 → 캡션 → 걸음 시작 · 코드 글자 = 판 글자', OPTS, async (t) => {
+/* ★의도된 예외(DS-2b1 ④ · 0432 §3-2 · 0431 §3-2 ④ — 정본 개정 = 반입본 RC36-Z 7e): **차례**. 라이브 컴프 7e ③(`live-Lumi-v2.dc.html`)은 질문 → 줄 → 링크 → 캡션 → 시작이고
+   반입본 RC36-Z 7e 는 질문 → 설명 두 줄 → 선택지 → 시작 → 건너뛰기다. 코드는 반입본 차례를 따른다(감독 수락 `0432 §4` ③ B-5 ④).
+   라이브 컴프는 안 고쳤다(디자인 도구로만 개정 · CLAUDE.md 정본 갈래 ① 「컴프가 마스터」) → 두 차례를 **둘 다 못박는다**(판 = 옛 차례 · 코드 = 새 차례) —
+   라이브 컴프가 개정되면 판 못박음이 울어 이 예외를 해제할 때를 알린다. 이 차례 의존 값(gaps 3)은 F2 의 예외 목록에 같이 올렸다. 새 차례 자체는 `web/b5CoupleOrder.test.js` 가 반입본에서 다시 뽑아 잰다. */
+const CODE_ORDER = Object.freeze(['q', 'caption', 'rows', 'start', 'link']);
+test('F1 ★차례 — 판(라이브 컴프) = 질문 → 줄 묶음 → 링크 → 캡션 → 걸음 시작 · 코드 = 반입본 차례(의도된 예외 1) · 코드 글자 = 판 글자', OPTS, async (t) => {
   const [r] = await walk();
   t.diagnostic(`CODE ${JSON.stringify(r.code)}`);
-  assert.deepEqual(r.comp.order, ['q', 'rows', 'link', 'caption', 'start'], '판 차례가 바뀌었다 — 판 읽기를 다시');
+  assert.deepEqual(r.comp.order, ['q', 'rows', 'link', 'caption', 'start'], '판 차례가 바뀌었다 — 판 읽기를 다시(라이브 컴프가 개정됐다면 DS-2b1 ④ 예외를 해제할 때)');
   assert.equal(r.code.error, null, `코드 고르는 자리를 못 쟀다: ${r.code.error}`);
-  assert.deepEqual(r.code.order, r.comp.order);
+  assert.deepEqual(r.code.order, CODE_ORDER, '코드 차례가 반입본 7e(질문 → 설명 → 선택지 → 시작 → 건너뛰기)가 아니다');
+  assert.notDeepEqual(r.code.order, r.comp.order, '코드 차례가 판과 같아졌다 — 예외가 필요 없어졌다(예외를 지워라)');
   assert.deepEqual(r.code.texts, r.comp.texts);
   assert.deepEqual(r.codeErrors, []);
 });
@@ -342,11 +348,17 @@ test('F1 ★차례 — 질문 → 줄 묶음 → 링크 → 캡션 → 걸음 �
 /* ★의도된 예외 3건 더(DS-2a · 0431 §3-3 · 0432 §3-2 · 정본 = 반입본 RC36-Z 7e): start.size · start.weight · start.h — 판(옛 7e ③)은 17/600 · 높이 59(로즈 위 흰 글자 4.38:1 이지만 「큰 글자」 규칙 이전 값) ·
    코드는 큰 글자 토큰 19/700(`--action-label-on-pastel-*`) · 높이는 줄높이만큼 늘어난다. 판(.dc.html)은 안 고쳤다(재임포트는 반입 행 몫 — 0431 ⓗ 와 같은 처분 · 예외는 정본 개정 판 도착 뒤 해제) →
    **양쪽 값을 F2 끝에서 못박는다**(되돌리는 재임포트 · 코드 복귀 둘 다 잡는다). */
+/* ★의도된 예외 3건 더(DS-2b1 ④ · 정본 = 반입본 RC36-Z 7e): gaps.qToRows · gaps.rowsToLink · gaps.linkToCaption — 이 셋은 **차례에 매달린 값**(질문→줄 · 줄→링크 · 링크→캡션 사이)이다.
+   코드 차례가 바뀌어(F1 의 예외 · 질문 → 설명 → 선택지 → 시작 → 건너뛰기) 같은 이름의 틈이 다른 요소 쌍을 잰다 → 판과 값을 비교할 수 없다. 새 차례의 틈은 반입본 `gap:16` 과
+   코드 `.v2-steps__picker` 의 행 간격을 `web/b5CoupleOrder.test.js` O1 이 따로 잰다(16px). 판(.dc.html)은 안 고쳤다 → 라이브 컴프 개정 뒤 해제. */
 const EXCEPTIONS = Object.freeze([
   { part: 'caption', field: 'color', reason: 'CT-1 행동 안내 글자 대비' },
   { part: 'start', field: 'size', reason: 'DS-2a 큰 글자 19 (RC36-Z 7e)' },
   { part: 'start', field: 'weight', reason: 'DS-2a 큰 글자 700 (RC36-Z 7e)' },
   { part: 'start', field: 'h', reason: 'DS-2a 큰 글자 줄높이' },
+  { part: 'gaps', field: 'qToRows', reason: 'DS-2b1 ④ 차례 의존(RC36-Z 7e 차례)' },
+  { part: 'gaps', field: 'rowsToLink', reason: 'DS-2b1 ④ 차례 의존(RC36-Z 7e 차례)' },
+  { part: 'gaps', field: 'linkToCaption', reason: 'DS-2b1 ④ 차례 의존(RC36-Z 7e 차례)' },
 ]);
 const without = (o, field) => { const { [field]: _drop, ...rest } = o; return rest; };
 
@@ -378,8 +390,24 @@ test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 �
   t.diagnostic(`VALUES compared ${compared} · exceptions ${EXCEPTIONS.length} (${EXCEPTIONS.map((e) => `${e.part}.${e.field}`).join(', ')})`);
 });
 
+/* ★F2 예외 해제 보류(DS-2b1 ⑥ · 0432 §3-2) — 사실 두 개를 값으로 못박는다.
+   ① 반입본 RC36-Z 의 7e 와 같은 id 의 7e 가 **라이브 정본에도 있다**(`canonIdOverlap` — 세기만 한다 · 도구가 처분하지 않는다).
+   ② 반입 선언(`INCOMING_KNOWN`)은 RC36-Z 의 7e 를 **갈음으로 선언하지 않았다**(`supersedes` 에 22c·22d·22f·22h·22i 만 — 7e 없음 · 정본 갈래 ① 「컴프가 마스터」는 라이브 컴프 몫 ·
+   반입 판은 Codex 로컬 사본이라 다음 재임포트가 라이브 7e 를 되돌릴 수 있다).
+   ⇒ F2 의 비교 대상을 반입본으로 바꾸면 **정본 갈래 ① 과 부딪친다** → 예외를 안 지운다(개수 7 + 차례 1). 라이브 컴프가 개정되거나 반입 선언이 7e 를 처분하면 이 시험이 울어 **해제할 때**를 알린다. */
+test('F2z ★F2 예외 해제 보류 — 라이브 정본에 같은 id 7e 가 있고 반입 선언은 7e 를 처분하지 않았다 · 예외 개수 7(+차례 1)', async (t) => {
+  const { canonIdOverlap, knownOf } = await import('../tools/_comp-incoming.mjs');
+  const ov = canonIdOverlap(['7e']);
+  assert.equal(ov.length, 1, '반입 7e 가 라이브 정본에 없다 — 해제 가능한지 다시 읽어라');
+  const k = knownOf('RC36-Z-codex-r3.dc.html');
+  assert.ok(k && k.boards.includes('7e'), '반입본 RC36-Z 에 7e 판이 없다(등재 변경)');
+  assert.deepEqual(Object.keys(k.supersedes || {}).sort(), ['22c', '22d', '22f', '22h', '22i'], '반입 선언이 7e 를 처분했다(또는 선언이 바뀌었다) — F2 예외 해제를 다시 판단');
+  assert.equal(EXCEPTIONS.length, 7);
+  t.diagnostic(`F2 예외 ${EXCEPTIONS.length} + F1 차례 1 = 8 (DS-2a 4 → DS-2b1 ④ +4) · 해제 보류 · canonIdOverlap 7e in ${JSON.stringify(ov[0].in)}`);
+});
+
 test('F2y ★15f 캡션 두 줄 — 판·코드 모두 2 줄(줄높이 × 2) · `<br>` 1 · 줄 = 키 둘 · 줄 사이 공백 0 · 예외 목록 0', OPTS, async () => {
-  assert.deepEqual(EXCEPTIONS.map((e) => `${e.part}.${e.field}`), ['caption.color', 'start.size', 'start.weight', 'start.h'], 'F2x 캡션 높이 예외가 되살아났다 — 15f 는 판과 같은 2 줄이다(허용 예외 = CT-1 caption.color 하나 + DS-2a start 셋)');
+  assert.deepEqual(EXCEPTIONS.map((e) => `${e.part}.${e.field}`), ['caption.color', 'start.size', 'start.weight', 'start.h', 'gaps.qToRows', 'gaps.rowsToLink', 'gaps.linkToCaption'], 'F2x 캡션 높이 예외가 되살아났다 — 15f 는 판과 같은 2 줄이다(허용 예외 = CT-1 caption.color 하나 + DS-2a start 셋 + DS-2b1 ④ gaps 셋 · 차례 예외 1 은 F1)');
   const [r] = await walk();
   const line = parseFloat(r.comp.dress.caption.line);
   assert.equal(parseFloat(r.code.dress.caption.line), line);

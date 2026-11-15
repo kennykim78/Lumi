@@ -662,13 +662,21 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
-      /* ★★**7e ③ 판 꼴**(2026-10-06 · 판정 0334 §2-7 (A) · §3 B3): 질문 → 줄 셋(라디오 점 + 이름) → 글자 링크 → 캡션 → 「걸음 시작」.
+      /* ★★**DS-2b1 ④(2026-11-15 · 0432 §3-2 · 정본 = 반입본 RC36-Z 7e) — 차례 개정:** 질문 → 설명 두 줄(기존 글자 그대로) → 선택지(줄 셋) → 「걸음 시작」 → 건너뛰기.
+         아래 옛 판 꼴(질문 → 줄 → 링크 → 캡션 → 시작)의 **위치만** 바뀐다 — 글자 · 선택 의미 · 기본 선택(`?face=`) · 건너뛰기 동작 불변. 맥락 없는 진입 = 미선택 유지.
+         초점 순서 = 보이는 순서(줄 셋 → 걸음 시작 → 건너뛰기). 라이브 컴프 7e 는 옛 차례 그대로라 `web/v2CoupleFacePicker.test.js` F1 이 의도된 예외로 따로 못박는다.
+         ★★**7e ③ 판 꼴**(2026-10-06 · 판정 0334 §2-7 (A) · §3 B3): 질문 → 줄 셋(라디오 점 + 이름) → 글자 링크 → 캡션 → 「걸음 시작」.
          줄을 누르면 **고르기만** 한다(판 = 고른 줄 하나 · 라디오) · 「걸음 시작」이 고른 면으로 선다 ·
          아무것도 안 고르고 「걸음 시작」 = 고르지 않는 길(막다른 길 0 · 링크와 같은 길) · 링크 = 바로 고르지 않는 길.
          ⛔새 글자 0(i18n 키 그대로) · ⛔면은 여전히 저장하지 않는다(draw 무변경). 잠금 web/v2CoupleFacePicker.test.js. */
       const q = line('v2-steps__face-q', t('v2steps.faceQuestion'));
       q.id = 'v2c-face-q';
       picker.appendChild(q);
+      /* RC23-K 15f — 7e ③ 캡션 두 줄: 「달라져요.」 뒤에서 끊고(`<br>`) 두 줄 사이 공백 0. 키 둘(faceNote1 · faceNote2) · 글자 변경 0. DS-2b1 ④ — 이제 질문 바로 아래. */
+      const note = line('v2-steps__face-note', t('v2steps.faceNote1'));
+      note.appendChild(document.createElement('br'));
+      note.appendChild(document.createTextNode(t('v2steps.faceNote2')));
+      picker.appendChild(note);
       const group = document.createElement('div');
       group.className = 'v2-steps__faces';
       group.setAttribute('role', 'radiogroup');
@@ -697,6 +705,12 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
         group.appendChild(row);
       }
       picker.appendChild(group);
+      const start = document.createElement('button');
+      start.type = 'button';
+      start.className = 'v2-steps__face-start';
+      start.textContent = t('v2steps.faceStart');
+      start.addEventListener('click', () => draw(chosen));  // 안 고르면 null = 고르지 않는 길
+      picker.appendChild(start);
       const skip = document.createElement('button');
       skip.type = 'button';
       skip.className = 'v2-steps__face-skip';
@@ -704,17 +718,6 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       skip.textContent = t('v2steps.faceSkip');
       skip.addEventListener('click', () => draw(null));     // ⛔안 고른 길 — 공용 질문으로 선다
       picker.appendChild(skip);
-      /* RC23-K 15f — 7e ③ 캡션 두 줄: 「달라져요.」 뒤에서 끊고(`<br>`) 두 줄 사이 공백 0. 키 둘(faceNote1 · faceNote2) · 글자 변경 0. */
-      const note = line('v2-steps__face-note', t('v2steps.faceNote1'));
-      note.appendChild(document.createElement('br'));
-      note.appendChild(document.createTextNode(t('v2steps.faceNote2')));
-      picker.appendChild(note);
-      const start = document.createElement('button');
-      start.type = 'button';
-      start.className = 'v2-steps__face-start';
-      start.textContent = t('v2steps.faceStart');
-      start.addEventListener('click', () => draw(chosen));  // 안 고르면 null = 고르지 않는 길
-      picker.appendChild(start);
       /* ★★방 「상대의 오늘 보기 ›」 갔다 돌아왔다(0366 RB · 09장 §2-e 「상대 보기 = 이동」 — 돌아오면 떠난 자리) — 떠날 때 서 있던 면의
          걸음 ① 로 바로 선다(관계 고르기는 건너뛴다 · 머리 뒤로 = 관계 고르기 그대로). 면은 주소 · 저장 · 서버 어디에도 안 갔다(메모리 손). */
       if (resumeFace !== undefined) { draw(resumeFace); return; }
