@@ -189,9 +189,18 @@ test('G8 ★★「오늘과 카드」 — i18n `v2steps.step4Signal` = 판정 03
 
 /* ── ★★걸음 요약 라벨 「걸음 n」(2026-09-28 · `0311 §5` 2-a · 컴프 `4a` 머리 · `4b` ④ 머리) ─────────────
    대조군 = **컴프 파일**(4a·4b 블록의 칸 글자). ⚠️안 보는 것: 그 라벨이 **그 자리**에 섰는지(배선은 `web/v2TodayPairs.test.js`). */
-test('G9 ★★「걸음 n」 — i18n `v2steps.stepName` 을 조립한 글자가 컴프 4a(걸음 1)·4b(걸음 2) 칸에 있다', () => {
-  const src = readFileSync(COMP, 'utf8');
-  const block = (id) => {
+/* ★0433 §3-2 단계 4(F2R) — 4a(v2)는 반입 선언이 **갈음**했다(`canonSupersedes` (live-Lumi-v2, 4a) → RC36-Z) → 정본은 라이브 4a 가 아니라 그 선언이 가리킨 반입본 4a 다
+   (RC36-Z 4a 에 「걸음 1」 칸이 있다 · 4b 는 갈음 아님이라 라이브 그대로). 파일은 선언을 **읽어서** 고른다(경로 하드코딩 0). 선언이 없으면 던진다. */
+async function sourceOf(id) {
+  if (id !== '4a') return readFileSync(COMP, 'utf8');
+  const { INCOMING_KNOWN, incomingPath } = await import('../tools/_comp-incoming.mjs');
+  const hit = INCOMING_KNOWN.filter((k) => (k.canonSupersedes || []).some((x) => x.id === id && x.canon === 'live-Lumi-v2.dc.html'));
+  assert.equal(hit.length, 1, `갈음 선언이 (live-Lumi-v2, ${id}) 를 처분한 항목이 ${hit.length} 개 — 정확히 1 개여야 한다(감독)`);
+  return readFileSync(incomingPath(hit[0].file, ROOT), 'utf8');
+}
+test('G9 ★★「걸음 n」 — i18n `v2steps.stepName` 을 조립한 글자가 컴프 4a(갈음 판 · 걸음 1)·4b(걸음 2) 칸에 있다', async () => {
+  const block = async (id) => {
+    const src = await sourceOf(id);
     const at = src.indexOf(`<div id="${id}"`);
     assert.ok(at > 0, `★컴프에 ${id} 가 없다`);
     const end = src.indexOf('<!--', at + 10);
@@ -200,7 +209,7 @@ test('G9 ★★「걸음 n」 — i18n `v2steps.stepName` 을 조립한 글자�
   assert.equal(typeof I18N.stepName, 'string', '★i18n `v2steps.stepName` 이 없다');
   for (const [id, n] of [['4a', 1], ['4b', 2]]) {
     const cell = I18N.stepName.replace('{n}', String(n));
-    assert.ok(block(id).includes('>' + cell + '<'), `★컴프 ${id} 에 「${cell}」 칸이 없다`);
+    assert.ok((await block(id)).includes('>' + cell + '<'),`★컴프 ${id} 에 「${cell}」 칸이 없다`);
   }
   const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
   assert.ok(typeof vi.stepName === 'string' && vi.stepName.startsWith('[VI-TODO]'), '★vi 패리티(스텁)가 없다');
