@@ -129,10 +129,36 @@ function snapInPage(btnSel) {
   };
 }
 
-async function typeBirth(page, sel, text) {
+/** 안정 신호(고정 대기 대체) — 웹폰트가 다 올라온 뒤(`document.fonts.ready`) 측정 대상 · 탭바 · 접힘 묶음 · 생일 칸의 getBoundingClientRect 가
+ *  연속 3 프레임 같을 때까지 기다린다. ⚠️폰트 로딩 중에 4px(676.69→680.69) 레이아웃 이동이 한 번 일어나고(탐침 `_workspace/0433/Fold/probe-*.json`),
+ *  그 이동은 부하에서 40~240ms 늦게 온다 ⇒ 「프레임 3개 같음」만으론 이동 전 평평한 구간에서 통과하므로 fonts.ready 가 먼저다.
+ *  15000ms 는 못 가라앉을 때 던지는 상한일 뿐(성공 경로 대기 아님). */
+async function settle(page, btnSel) {
+  await page.evaluate((sel) => new Promise((resolve, reject) => {
+    const give = setTimeout(() => reject(new Error(`settle 상한 초과 ${sel}`)), 15000);
+    const shot = () => JSON.stringify([sel, 'nav.tabbar', '[data-role="optFold"]', '#onb-birth, #v2c-target'].map((q) => {
+      const el = document.querySelector(q);
+      if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return [b.top, b.bottom, b.left, b.right];
+    }));
+    document.fonts.ready.then(() => {
+      let prev = null; let same = 0;
+      const tick = () => {
+        const now = shot();
+        same = now === prev ? same + 1 : 0;
+        prev = now;
+        if (same >= 3) { clearTimeout(give); resolve(); } else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }), btnSel);
+}
+
+async function typeBirth(page, sel, text, btnSel) {
   await page.click(sel);
   await page.locator(sel).pressSequentially(text, { delay: 10 });
-  await page.waitForTimeout(200);
+  await settle(page, btnSel);
 }
 
 test('BOARD — 판 값 표는 판 글자에서 온다(머리 수 · 판이 바뀌면 같이 운다)', async () => {
@@ -160,11 +186,11 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
         const vp = `${w}x${h}`;
         const { ctx, page, errors } = await open(browser, base, { w, h, seed: SELF, hash: '#/v2/couple' });
         await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
-        await page.waitForTimeout(300);
+        await settle(page, '.v2-skeleton__go');
         const before = await page.evaluate(snapInPage, '.v2-skeleton__go');
-        await typeBirth(page, '#v2c-target', '1997.07.15');
+        await typeBirth(page, '#v2c-target', '1997.07.15', '.v2-skeleton__go');
         await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
-        await page.waitForTimeout(150);
+        await settle(page, '.v2-skeleton__go');
         const after = await page.evaluate(snapInPage, '.v2-skeleton__go');
         one.a[vp] = { before, after, errors };
         if (w === 360) {
@@ -172,7 +198,7 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
           /* 행이 없으면(ⓑ auto 처럼 저절로 편 판) 누르지 않고 그 사실을 원자료로 남긴다 — 시간 초과가 아니라 어긋난 자리로 운다. */
           const hasRow = await page.locator('[data-act="optRow"][data-row="name"]').count();
           if (hasRow) await page.click('[data-act="optRow"][data-row="name"]');
-          await page.waitForTimeout(100);
+          await settle(page, '.v2-skeleton__go');
           const opened = await page.evaluate(snapInPage, '.v2-skeleton__go');
           const focused = await page.evaluate(() => document.activeElement && document.activeElement.className);
           one.f1 = { rows: opened.rows, nameVisible: opened.nameVisible, hourVisible: opened.hourVisible, focused };
@@ -183,12 +209,12 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
       {
         const { ctx, page, errors } = await open(browser, base, { w: 360, h: 800, seed: SELF, hash: '#/v2/couple' });
         await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
-        await page.waitForTimeout(300);
+        await settle(page, '.v2-skeleton__go');
         await page.click('.birth-picker__opt[data-value="lunar"]');
-        await typeBirth(page, '#v2c-target', BOARD.leapBirth);
+        await typeBirth(page, '#v2c-target', BOARD.leapBirth, '.v2-skeleton__go');
         await page.click('.birth-picker__leap [data-value="unknown"]');
         await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
-        await page.waitForTimeout(150);
+        await settle(page, '.v2-skeleton__go');
         one.d20a = { ...(await page.evaluate(snapInPage, '.v2-skeleton__go')), errors };
         await ctx.close();
       }
@@ -197,13 +223,13 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
         const vp = `${w}x${h}`;
         const { ctx, page, errors } = await open(browser, base, { w, h, seed: FRESH, hash: '#/' });
         await page.locator('[data-act="start"]').waitFor({ state: 'attached', timeout: 20000 });
-        await page.waitForTimeout(300);
+        await settle(page, '[data-act="start"]');
         const keyboard = w === 360 ? await page.evaluate(snapInPage, '[data-act="start"]') : null;
         await page.click('.birth-picker__opt[data-value="lunar"]');
-        await typeBirth(page, '[data-role="birth"]', BOARD.leapBirth);
+        await typeBirth(page, '[data-role="birth"]', BOARD.leapBirth, '[data-act="start"]');
         await page.click('.birth-picker__leap [data-value="unknown"]');
         await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
-        await page.waitForTimeout(150);
+        await settle(page, '[data-act="start"]');
         one.b[vp] = { ...(await page.evaluate(snapInPage, '[data-act="start"]')), keyboardBirthBottom: keyboard ? keyboard.birthBottom : null, errors };
         await ctx.close();
       }
