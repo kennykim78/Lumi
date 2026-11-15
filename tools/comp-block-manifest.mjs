@@ -243,7 +243,7 @@ export const BLOCKS = [
   { art: '4e', anchor: '앱', owner: 'bind' },  // bind app join
   { art: '4e', anchor: '언어', owner: 'bind' },  // bind app
   { art: '4e', anchor: '한국어', owner: 'bind' },  // bind app
-  { art: '4e', anchor: '매운맛 카드 끄기', owner: 'bind' },  // bind
+  { art: '4e', anchor: '매운맛 카드 끄기', owner: 'pending' },  // 2026-11-15 DS-2b1 ⑤: 제품이 「매운맛 카드 보기」 로 먼저 고쳤다(감독 수락 0432 §4 · 반입본 RC36-Z 4e) · v1 정본 컴프는 아직 옛 문구 → ANCHOR_COPY_PENDING 등재(comp-block-coverage.mjs) · 정본 재임포트가 새 문구를 들이면 owner 를 bind 로 되돌리고 앵커를 옮긴다
   { art: '4e', anchor: '데이터', owner: 'bind' },  // bind app join
   { art: '4e', anchor: '내보내기', owner: 'bind' },  // bind
   { art: '4e', anchor: '정보', owner: 'bind' },  // bind app

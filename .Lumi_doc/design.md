@@ -231,6 +231,7 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
   ⛔**반려(Codex 판의 분모 · 해명):** 「/ 100」 · 「오늘 기준 · 1–100」 · 「관계의 좋고 나쁨을 정하는 점수는 아니에요」 — 분모와 해명은 숫자를 성적표로 키운다(제품 철학 「엔터테인먼트 · 운세를 엔진으로」 · v2 슬롯 숫자 점수 금지 09장 §5). 엔진 값 불변 — 숫자 글자 = 엔진 score 그대로. 잠금 = `web/b5ScoreLabel.test.js`.
 - **④ 궁합 순서(관계 고르기 · 7e ③).** **질문 → 설명 두 줄(기존 글자) → 선택지(줄 셋) → 「걸음 시작」 → 「고르지 않고 볼게요」** · 블록 사이 간격 16(`--v2-space-screen-gap`). 초점 순서 = 보이는 순서. 맥락 없는 진입 = 미선택 유지 · 기본 선택(`?face=`) · 줄 = 고르기만 · 건너뛰기 = 고르지 않는 길 — 의미 불변, 위치만.
   ⚠️**두 판의 갈림:** 라이브 컴프 7e ③(`live-Lumi-v2.dc.html`)은 옛 차례(질문 → 줄 → 링크 → 캡션 → 시작)다 — 라이브 컴프는 디자인 도구로만 개정한다(CLAUDE.md 정본 갈래 ①). 코드는 반입본 RC36-Z 7e 차례를 따르고 `web/v2CoupleFacePicker.test.js` F1 · F2 가 갈림을 **의도된 예외**(차례 1 · 차례 의존 틈 3)로 못박는다. 새 차례 잠금 = `web/b5CoupleOrder.test.js`.
+- **⑤ 설정 스위치(4e).** 라벨 **「매운맛 카드 보기」**(켬 = 보임) · 부연 **「끄면 장난스러운 매운맛 카드가 어디서도 나오지 않아요」**(`aria-describedby` 로 스위치에 이어진다 · `role="switch"` · 접근 이름 = 라벨). 저장값 `lumi:spicyOptOut`(`'1'` = 거부 · 키 없음 = 허용)은 **그대로** — 표시만 반전한다(`checked = !spicyOptedOut` · 저장 `setSpicyOptOut(!checked)`). 기존 사용자 설정이 뒤집히면 안 된다 · 최초 렌더 쓰기 0. 옛 키 `settings.spicyOptOut` · `spicyOptOutHint` 는 소비 0 이 되어 ko · vi 에서 함께 지웠다(새 키 `settings.spicyShow` · `spicyShowHint`). 잠금 = `web/b5SpicySwitch.test.js`.
 
 ---
 

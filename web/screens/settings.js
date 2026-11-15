@@ -30,7 +30,7 @@
 //   rows.hour.valueText      string  태어난 시간 라벨(또는 "몰라요" 표시 텍스트)
 //   rows.hour.unset          boolean
 //   rows.language.valueText  string  "한국어" | "Tiếng Việt" (never unset)
-//   spicyOptedOut            boolean 매운맛 카드 끄기 스위치 상태
+//   spicyOptedOut            boolean 저장된 거부 여부(`lumi:spicyOptOut`) — 스위치는 반전 표시(켬 = 보임 = !spicyOptedOut · DS-2b1 ⑤)
 //   version                  string  settings.version {version} 치환값(ENGINE_VERSION)
 // [라벨 GAP: 없음 — settings.* 그룹/행 라벨 전부 기존 i18n 키로 정확 일치]
 //
@@ -40,7 +40,7 @@
 //     ★ 'gender' 행 = 「나」 성별(선택) — 0164 가 지웠다가 0394(판 RC30-T 21d)가 되살렸다(쓰는 곳 = 리포트 대운).
 //     onReportEntry(ev)     21a 「내 리포트 ›」 탭 통지(실 <a href> · 생일 없음 갈래는 호출자가 기본 이동을 막고 생일 슬롯을 연다)
 //                           (슬롯 여닫기·에디터 빌드는 호출자 책임 — 이 모듈은 탭 통지만 한다)
-//     onToggleSpicy(checked:boolean)  매운맛 스위치 change
+//     onToggleSpicy(checked:boolean)  「매운맛 카드 보기」 스위치 change(checked = 보임 — 호출자가 setSpicyOptOut(!checked))
 //     onExport()            내보내기 행 탭(즉시 실행 · 슬롯 없음)
 //   이용약관/개인정보 행 = 실 <a href="#/legal/terms|privacy">(해시 라우팅 · 핸들러 불필요)
 
@@ -123,10 +123,12 @@ export function settingsHtml(ctx) {
     drillRow('language', 'settings.language', rows.language) +
       `<label class="settings-row settings-row--toggle">` +
       `<span class="settings-row__text">` +
-      `<span class="settings-row__label t-body">${t('settings.spicyOptOut')}</span>` +
-      `<span class="settings-row__hint t-caption t-faint">${t('settings.spicyOptOutHint')}</span>` +
+      /* ★DS-2b1 ⑤(0432 §3-2 · 정본 = 반입본 RC36-Z 4e) — 라벨 「매운맛 카드 보기」(켬 = 보임) · 저장값 `lumi:spicyOptOut`('1' = 거부)은 **그대로** — 표시만 반전:
+         checked = !spicyOptedOut · 저장은 app.js 가 setSpicyOptOut(!checked). 최초 렌더 쓰기 0. 잠금 web/b5SpicySwitch.test.js. */
+      `<span class="settings-row__label t-body">${t('settings.spicyShow')}</span>` +
+      `<span class="settings-row__hint t-caption t-faint" id="settings-spicy-hint">${t('settings.spicyShowHint')}</span>` +
       `</span>` +
-      `<input type="checkbox" class="settings-switch" data-act="toggle-spicy" aria-label="${esc(t('settings.spicyOptOut'))}"${c.spicyOptedOut ? ' checked' : ''}>` +
+      `<input type="checkbox" role="switch" class="settings-switch" data-act="toggle-spicy" aria-label="${esc(t('settings.spicyShow'))}" aria-describedby="settings-spicy-hint"${c.spicyOptedOut ? '' : ' checked'}>` +
       `</label>`
   );
 

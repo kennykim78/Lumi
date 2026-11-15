@@ -118,7 +118,11 @@ const I18N_VALUES = [...KEY_INDEX.keys()];
  *   **수락된 교정 표가 앵커를 새 문장으로 인정한다**(아래 `loadCorrections`): 정본 파일은 256 KiB 한도로 다시 쓸 수 없고
  *   (`lumi-design-studio` §4) 「병합 전까지는 `incoming/` 도 정본 ①의 일부」(§38)다. 그래서 이 서랍은 **다시 빈 채**다 —
  *   표가 없는 부류(디자인 수락 전 제품 선행)가 생길 때만 여기에 적는다. */
-export const ANCHOR_COPY_PENDING = [];
+/* ★2026-11-15(DS-2b1 ⑤ · 판정 `0432 §3-2`·`§4`) — 0 → **1**: 제품(설정 스위치)이 4e 라벨을 먼저 고쳤다(「매운맛 카드 끄기」 → 「매운맛 카드 보기」 · 켬 = 보임 · 감독 수락).
+ *   디자인은 반입본 RC36-Z 4e(Codex 로컬 사본)로 받았지만 **v1 정본 컴프(live-Yeona-Redesign 4e)는 아직 옛 문구**다 → 앵커를 옮기지 않고 등재한다
+ *   (옮기면 「컴프가 아직 안 따라왔다」는 사실이 사라진다 · 반입본이 라이브 정본을 갈음하는지는 정본 갈래 ① 몫이라 도구가 처분하지 않는다 — `incomingOverlap` 머리 주석).
+ *   v1 정본 재임포트가 새 문구를 들이면 이 줄을 지우고 앵커(`comp-block-manifest.mjs` 4e)를 새 문구로 옮긴다. */
+export const ANCHOR_COPY_PENDING = [['4e', '매운맛 카드 끄기']];
 
 /**
  * ★수락된 교정 표 — `_comp-import/incoming/RC*-copy.dc.html` 의 「아트보드 · 구 · 신」 행.

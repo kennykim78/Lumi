@@ -23,7 +23,7 @@ catch { /* 스냅샷 부재(CI·타 기계) — 아래 test 들이 보이게 ski
 const LIVE_MISSING = !LIVE;
 const ROWS = LIVE_MISSING ? null : coverage(LIVE);
 
-test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 1 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 2 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { counts, fails } = summarize(ROWS);
   assert.equal(fails.length, 0, fails.join(' / '));
   assert.equal(counts['정규화일치'], 4);
@@ -32,7 +32,8 @@ test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 1 · 합 = 앵커
    *   0 → 2 → 3 → 0 의 마지막 칸이다 — **줄어야 하는 부채였고 실제로 줄었다.**
    *   ⚠️0 이라고 「이 축이 일을 안 한다」는 뜻이 아니다: 아래 뮤테이션이 앵커 하나를 어긋내면 1 이 된다. */
   /* ★0 → 1 (2026-10-26 · `0366 §21` F1): 제품이 앵커를 바꾸면 이쪽만 는다 — 7b(PE) 가 카피동기화 대기로 등재됐다. */
-  assert.equal(counts['미일치'], 1);
+  /* ★1 → 2 (2026-11-15 · DS-2b1 ⑤): 4e 「매운맛 카드 끄기」(제품이 「매운맛 카드 보기」 로 선행 · 감독 수락) 가 카피동기화 대기로 등재됐다 — 7b 와 같은 부류. */
+  assert.equal(counts['미일치'], 2);
   // 네 버킷은 서로소이고 합이 모집단이다(합이 안 맞으면 분류가 틀린 것).
   assert.equal(counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치'], counts['앵커총수']);
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);
@@ -111,7 +112,11 @@ test('카피동기화 대기 0 — 7b 는 교정 표가 인정한다 — 그리�
   /* ★2026-10-31(`0383` 행 CB · (167)) — 1 → **0**, 이유는 「컴프가 따라왔다」가 아니라 「수락된 교정 표가 인정한다」.
    *   서랍이 비었다는 사실만으로는 초록이 못 되도록 아래 둘을 같이 든다: ① 컴프는 **여전히 옛 문장**이다(표가 일을 하고 있다는 증거)
    *   ② 7b 가 `_COPYACCEPTED` 로 **표에서** 인정됐다(표 파일·신 문장까지). 컴프가 따라오는 날 ① 이 빨개져 표 인정을 걷게 한다. */
-  assert.equal(ANCHOR_COPY_PENDING.length, 0);
+  /* ★2026-11-15(DS-2b1 ⑤) — 0 → **1**(4e 「매운맛 카드 끄기」 → 「매운맛 카드 보기」 · 제품 선행). ★**부채가 스스로 운다**: v1 정본 컴프가 새 문구를 따라오는 날
+   *   「옛 문장이 있고 새 문장이 없다」 단언이 빨개져 등재를 지우고 앵커를 옮기게 만든다(서랍이 1 이라는 사실만으로는 초록이 못 된다). */
+  assert.deepEqual(ANCHOR_COPY_PENDING, [['4e', '매운맛 카드 끄기']]);
+  assert.ok(LIVE.includes('매운맛 카드 끄기'), '4e: comp still carries the old label (else the pending entry is moot — move the anchor)');
+  assert.ok(!LIVE.includes('매운맛 카드 보기'), '4e: comp now carries the new label — move the anchor to the new sentence and drop the pending entry');
   assert.ok(LIVE.includes('공유하고 나면 여기에 사람이 쌓여요'), '7b: comp still carries the old copy (else the correction-table acceptance is moot — move the anchor)');
   assert.ok(!LIVE.includes('사람을 추가하면 여기에 모여요'), '7b: comp now carries the new copy — move the anchor to the new sentence');
   const acc = ROWS.filter((r) => r.verdict === '_COPYACCEPTED');
