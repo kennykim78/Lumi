@@ -79,12 +79,12 @@ const SCOPE = Object.freeze([
   '.board-event__save', '.board-event__save:disabled', '.board-event__continue',
   '.board-replay__tile', '.board-replay__tile:last-child:not(:first-child)', '.board-replay__tile-label',
   '.board-replay__tile:last-child:not(:first-child) .board-replay__tile-label', '.board-replay__tile-text',
-  '.board-replay__save', '.board-replay__save:disabled',
+  '.board-replay__save',
   '.board-seal__face', '.board-seal__thumb', '.board-seal__title', '.board-seal__caption',
 ]);
 
-test('FE0 ★관측 범위 — 범위 셀렉터 19 개 전부 base.css 에 규칙이 있다 · 다크 블록이 재선언하는 토큰 수를 찍는다(0 매치 조용한 통과 금지)', () => {
-  assert.equal(SCOPE.length, 19);
+test('FE0 ★관측 범위 — 범위 셀렉터 18 개 전부 base.css 에 규칙이 있다 · 다크 블록이 재선언하는 토큰 수를 찍는다(0 매치 조용한 통과 금지)', () => {
+  assert.equal(SCOPE.length, 18);
   const missing = SCOPE.filter((s) => !RULES.some((r) => r.sels.includes(s)));
   assert.deepEqual(missing, [], `규칙이 없는 범위 셀렉터: ${missing}`);
   assert.ok(DARK_NAMES.size > 40, `다크 재선언 수 ${DARK_NAMES.size}`);

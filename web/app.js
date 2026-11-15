@@ -823,6 +823,9 @@ function renderHome() {
       onSave: () => {
         saveReplayMembers(snap, { anonLabel: t('party.anonymousMember'), selfName: getSelfName() });
         markReplayDismissed(snap.roomId);
+        /* ★FX-F ② D1 (0433 §4-1) — 저장 뒤 홈을 **다시 그린다**(= 새로고침한 홈). 앞 판은 `people`·`warm` 이 렌더 시작에 한 번만 계산돼
+         *   「아직 저장한 사람이 없어요」 가 `lumi:people` 와 모순인 채 남았다. 새 글자 · 새 토스트 0. */
+        wrap.replaceWith(renderHome());
       },
       onLater: (node) => {
         markReplayDismissed(snap.roomId);

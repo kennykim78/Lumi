@@ -1625,7 +1625,6 @@ svg {
 .board-replay__actions > .board-replay__save { min-width: max-content; }
 .board-replay__later { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); }
 .board-replay__save { background: var(--replay-save-bg); border: 0; color: var(--fixed-surface-on-accent); font-size: var(--action-label-on-pastel-size); font-weight: var(--action-label-on-pastel-weight); }
-.board-replay__save:disabled { opacity: 0.55; cursor: default; }
 .board-replay-list { display: flex; flex-direction: column; gap: var(--space-md); }
 .board-replay-list__head { padding-left: var(--space-xs); font-size: var(--type-caption-size); font-weight: 600; color: var(--color-text-soft); }
 .board-replay-row {
