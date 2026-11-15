@@ -225,6 +225,7 @@ import { pairBodyOf, rememberRoomPointer, latestRoomPointer, hasRoomPointer, roo
 import { mountPairHostRoom, resumeRowView, deviceToday, roomGoneView } from './screens/v2-room-view.js';
 /* ★오늘 면 교체(`0321` §4) — `#/today` 껍질 갈래(순수). */
 import { todayShell } from './todayShell.js';
+import { activeTabKey, nextOrigin } from './tabOrigin.js';
 
 /** 2~3초 폴링 주기(lumi-plan-v2 §1.2 B). */
 const POLL_INTERVAL_MS = 2500;
@@ -8342,9 +8343,9 @@ async function buildHistoryReplay(snap) {
  * 접근성: nav[aria-label], 활성 탭 aria-current="page", 터치 타깃 ≥48pt(base.css .tabbar__item).
  * 연령 게이트 통과(proceed) 후 1회 마운트 → 게이트 화면엔 미노출. */
 const TABS = [
-  { key: 'home', route: '#/', labelKey: 'nav.home', match: (p) => p === '/' || p === '' },
-  { key: 'people', route: '#/people', labelKey: 'nav.people', match: (p) => p === '/people' || p.startsWith('/people/') },
-  { key: 'settings', route: '#/settings', labelKey: 'nav.settings', match: (p) => p === '/settings' || p.startsWith('/settings/') },
+  { key: 'home', route: '#/', labelKey: 'nav.home' },
+  { key: 'people', route: '#/people', labelKey: 'nav.people' },
+  { key: 'settings', route: '#/settings', labelKey: 'nav.settings' },
 ];
 
 let _tabbarEl = null;
@@ -8371,13 +8372,22 @@ function mountTabBar() {
   updateTabBar();
 }
 
-/** 현재 해시로 활성 탭 표시(aria-current + is-active). path 만 매칭(쿼리 무시). */
+/* ★B-5 ③ 진입 맥락 탭(`originTab` · web/tabOrigin.js) — 오늘 · 궁합 · 보드 면에서 어느 탭에서 들어왔는지 기억한다.
+ *   저장 = 이 모듈 변수뿐(세션 메모리 · 새로고침하면 사라져 「맥락 없음」 규칙 · 영구/세션 저장 0). */
+let _originTab = null;
+let _prevTabPath = null;
+
+function hashPath() {
+  return ((location.hash || '#/').replace(/^#/, '') || '/').split('?')[0];
+}
+
+/** 현재 해시로 활성 탭 표시(aria-current + is-active). path 만 매칭(쿼리 무시) · 하나만. */
 function updateTabBar() {
   if (!_tabbarEl) return;
-  const path = ((location.hash || '#/').replace(/^#/, '') || '/').split('?')[0];
+  const path = hashPath();
+  const activeKey = activeTabKey(path, _originTab);
   for (const child of _tabbarEl.children) {
-    const tab = TABS.find((x) => x.key === child.dataset.tab);
-    const active = !!(tab && tab.match(path));
+    const active = child.dataset.tab === activeKey;
     if (active) child.setAttribute('aria-current', 'page');
     else child.removeAttribute('aria-current');
     child.classList.toggle('is-active', active);
@@ -8594,8 +8604,11 @@ function mount() {
   if (!root) return;
   runCleanup(); // 직전 화면 정리(폴링 stop 등 — 누수 0)
   flushDropOff(); // 직전 핵심 화면을 완료 없이 이탈했으면 drop_off 발화
+  const here = hashPath();
+  _originTab = nextOrigin(_prevTabPath, here, _originTab); // B-5 ③: 진입 맥락(렌더 전 · 요청된 경로 기준)
   const render = resolve(location.hash);
   root.replaceChildren(render());
+  _prevTabPath = here;
   updateTabBar(); // W1-1: 현재 화면으로 활성 탭 갱신
 }
 
