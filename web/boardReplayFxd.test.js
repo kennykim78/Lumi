@@ -81,7 +81,7 @@ test('R20 ★ⓓ① 22i 행 제목(14d 안 선 판) = 집계 제목 또는 「{n
   assert.equal(KO.history.memberCountTitle, '{count}명 모임');
 });
 
-test('R21 ★ⓗ 22i 빈 상태 안내 · 행 메타 글자색 = --action-help-fg(CT-1 이 22i faint 보다 우선 · 새 색 0) · F2 의도된 예외는 그대로 1 건', () => {
+test('R21 ★ⓗ 22i 빈 상태 안내 · 행 메타 글자색 = --action-help-fg(CT-1 이 22i faint 보다 우선 · 새 색 0) · F2 의도된 예외(caption.color)는 그대로', () => {
   const css = strip(read('public/assets/base.css'));
   const colorOf = (sel) => {
     const m = new RegExp(`(?:^|\\})\\s*${sel.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`, 'm').exec(css);
@@ -95,8 +95,11 @@ test('R21 ★ⓗ 22i 빈 상태 안내 · 행 메타 글자색 = --action-help-f
   const f2 = read('web/v2CoupleFacePicker.test.js');
   const ex = /const EXCEPTIONS = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(f2);
   assert.ok(ex, 'F2 EXCEPTIONS 선언이 없다');
-  assert.equal((ex[1].match(/part:/g) || []).length, 1, 'F2 의도된 예외가 1 건이 아니다');
+  /* ★2026-11-15(DS-2b1 · 0bdcefe 부터 빨강이던 낡은 못박음 정정): 옛 단언 「예외 개수 = 1」 은 DS-2a(예외 4)가 이미 깼는데 그 회차 형제 묶음이 이 파일을 못 돌려 아무도 못 봤다.
+     이 시험이 지키려던 뜻 = 「CT-1 caption.color 예외가 정본 개정 판 도착 전에 지워지지 않는다」. 개수 못박음은 F2 의 주인(`web/v2CoupleFacePicker.test.js` F2z)에게 맡긴다 —
+     같은 수를 두 파일이 베껴 두면 한쪽이 낡는다(이번에 낡았다). */
   assert.match(ex[1], /part: 'caption', field: 'color'/);
+  assert.match(f2, /assert\.equal\(EXCEPTIONS\.length, \d+\)/, 'F2z 가 예외 개수를 값으로 못박아야 한다(개수 못박음의 주인)');
 });
 
 test('R22 ★통 A 토큰 추출 — 22d 「이 멤버 저장」 앰버 리터럴 → --replay-save-bg(컴프 원문과 같은 값 · :root 에만 · 다크 재선언 0) · 소비 = base.css(tokens.css 밖) · 교차 역할 참조 0 · design.md 등재', () => {
