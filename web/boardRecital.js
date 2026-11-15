@@ -110,9 +110,14 @@ export function createRecital(t, pages, ctx = {}) {
     }
   };
   const releaseBackground = () => { for (const s of inerted) s.inert = false; inerted = []; };
+  /* ★FX-F ③ D2 — 본문(div) 탭으로 포커스가 body 로 가도 Esc 가 닫도록, **열려 있는 동안만** 문서 단위로도 듣는다(닫히면 뗀다 · 새 글자 0). */
+  const docEsc = (e) => { if (e) closeIt(); };
+  const docOf = () => { const d = globalThis.document; return d && typeof d.addEventListener === 'function' ? d : null; };
   const closeIt = () => {
     if (el.hidden) return;
     el.hidden = true;
+    const d = docOf();
+    if (d) d.removeEventListener('keydown', docEsc);
     releaseBackground();
     const backTo = returnTo; returnTo = null;
     if (backTo && typeof backTo.focus === 'function') backTo.focus();   // 입구로 포커스 복귀
@@ -129,6 +134,8 @@ export function createRecital(t, pages, ctx = {}) {
       returnTo = from || globalThis.document.activeElement || null;
       el.hidden = false;
       inertBackground();
+      const d = docOf();
+      if (d) d.addEventListener('keydown', docEsc);
       close.focus();   // 포커스를 dialog 안(첫 버튼 「작게 보기」)으로
     },
     close: closeIt,
