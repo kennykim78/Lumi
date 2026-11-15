@@ -27,6 +27,22 @@ export const INCOMING_REL = '_comp-import/incoming';
 /** 라이브 목록 영수증 — `list_files` 결과(크기·etag)를 받은 쪽이 적는다. ⛔등재표 밖에서 `incoming/` 에 있어도 되는 **유일한** 파일. */
 export const LISTING = '_listing.json';
 
+/* ★CN2(2026-11-16 · 감독 `0434 §3-1`) — 갈음 칸 선언의 **근거 줄**(`판정서번호:줄` · 그 판정서의 그 줄이 칸을 고치라고 한 자리 · 예 `0432:102`).
+ *   ⚠️꼴만 본다(`cellBasisCheck`) — 이 도구는 **감독 문서를 읽지 않는다**(읽으면 이 모듈을 import 하는 시험 17 개가 `supervisor-readers` 의 간접 독자 목록(59)에 새로 오른다 ·
+ *   그 목록은 지금 값으로 잠겨 있다). 그 줄이 정말 그 칸을 말하는지는 이 도구가 안 본다(근거는 사람이 읽는 인용이다). */
+const SUP_0432 = '0432';
+const BASIS_LIST = SUP_0432 + ':102'; /* §4-2 1 — 통합본 판마다 「고칠 칸」 목록 */
+const BASIS_BIGTEXT = SUP_0432 + ':85'; /* ② 큰 글자 — 2a · 7e(전폭 단일 버튼) */
+const BASIS_B5_1 = SUP_0432 + ':86'; /* ③ B-5 ① 위계 */
+const BASIS_B5_2 = SUP_0432 + ':87'; /* ③ B-5 ② 라벨 */
+const BASIS_B5_3 = SUP_0432 + ':88'; /* ③ B-5 ③ 탭 */
+const BASIS_B5_4 = SUP_0432 + ':89'; /* ③ B-5 ④ 순서 */
+const BASIS_B5_5 = SUP_0432 + ':90'; /* ③ B-5 ⑤ 스위치 */
+const BASIS_CAPTION = SUP_0432 + ':91'; /* ④ 7e 캡션색 */
+const BASIS_RECITAL = SUP_0432 + ':84'; /* ① 22c 한 장 낭독 */
+const BASIS_ROWRULE = SUP_0432 + ':103'; /* §4-2 2 — 22d · 22f 행 규칙 */
+const BASIS_OPEN = SUP_0432 + ':92'; /* ⑤ 개봉 틀(22h) */
+
 /**
  * ★**등재표** — 여기 없는 파일이 `incoming/` 에 있거나 라이브 목록에 있으면 **터진다**.
  *   `boards`·`copyRows` 는 **도착 판의 절대수**(`audit-r3.txt` · 감독 수락 `0309 §9-3`) — 실측이 다르면 문제로 낸다.
@@ -214,7 +230,7 @@ export const INCOMING_KNOWN = Object.freeze([
    *   ★**같은 판 id 겹침**: RC32-V(22c·22d·22f·22h·22i)의 **고친 통합본**이라 `supersedes`(앞 행 5 는 그대로 두고 센다) ·
    *   RC22-J 14b(토큰 표 7i 이어)와는 **이름만 같은 다른 판**이라 `sameIdOther`.
    *   ★**정본 갈음 선언**(2026-11-15 · 감독 `0433 §3` · Kenny (b) · 총괄 정정 — 14b 는 Kenny 선택 밖이라 뺐다 · 웨이브 F 행 CN) — 라이브 정본과의 겹침은 **(정본 파일, 판 id) 쌍**으로 처분한다(`canonDisposition`):
-   *     · `canonSupersedes` 4 = 2a·4e → `live-Yeona-Redesign`(v1) · 7e·4a → `live-Lumi-v2`(v2) — 그 판 하나만 반입본이 정본 · `sha256` = 갈음된 **라이브 판 구간**(`canonSegments` 정의)
+   *     · `canonSupersedes` 4 = 2a·4e → `live-Yeona-Redesign`(v1) · 7e·4a → `live-Lumi-v2`(v2) — ★**선언된 칸만**(`cells` · CN2 · 0434 §3-1)이 반입본이 정본이다 · `sha256` = 갈음된 **라이브 판 구간**(`canonSegments` 정의)
    *       — 재임포트가 그 구간을 바꾸면 도구가 FAIL(「갈음된 판이 라이브에서 다시 바뀌었다 — 감독」).
    *     · `canonSameIdOther` 3 = 7e·4a ↔ v1(7e 로딩 스켈레톤 · 4a 스플래시) · 4e ↔ v2(궁합 걸음 4 · 이해 — 수정구) — 같은 id 의 **다른** 판.
    *     · `canonPending` 1 = 14b ↔ v1(플립 3박자) — 갈음 아님 · 감독 미처분(수로 찍는다).
@@ -222,12 +238,56 @@ export const INCOMING_KNOWN = Object.freeze([
   Object.freeze({ file: 'RC36-Z-codex-r3.dc.html', req: 'RC36-Z', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['2a', '7e', '4a', '4e', '22c', '22d', '22f', '22h', '22i', '14b']),
     supersedes: Object.freeze({ '22c': 'RC32-V', '22d': 'RC32-V', '22f': 'RC32-V', '22h': 'RC32-V', '22i': 'RC32-V' }),
+    /* ★★**갈음은 칸 단위다**(2026-11-16 · 감독 `0434 §3-1` · CN2) — 반입본 판은 **브리프가 고치라 한 칸**만 정본이고 그 밖 칸의 정본은 갈음 전 판(라이브 판 · 앞 반입 판)이 그대로다.
+     *   `supersedesScope[id]` = `{ cells: [...] }`(칸 목록) 또는 `{ whole: { why } }`(통째 — 명시 선언 · 조용한 기본값 0). 모든 `supersedes` id 가 가져야 한다(없으면 던진다). */
+    supersedesScope: Object.freeze({
+      '22c': Object.freeze({ cells: Object.freeze([
+        Object.freeze({ name: 'entry', needle: 'data-capture="entry-', count: 2, basis: BASIS_RECITAL }),
+        Object.freeze({ name: 'recital', needle: 'data-capture="recital-', count: 2, basis: BASIS_RECITAL }),
+      ]) }),
+      '22d': Object.freeze({ cells: Object.freeze([
+        Object.freeze({ name: 'row-rule', needle: 'data-capture="22d-', count: 2, basis: BASIS_ROWRULE }),
+      ]) }),
+      '22f': Object.freeze({ cells: Object.freeze([
+        Object.freeze({ name: 'default', needle: 'data-capture="22f-default-', count: 2, basis: BASIS_ROWRULE }),
+        Object.freeze({ name: 'kept', needle: 'data-capture="22f-kept-', count: 2, basis: BASIS_ROWRULE }),
+        Object.freeze({ name: 'limit', needle: 'data-capture="22f-limit-', count: 2, basis: BASIS_ROWRULE }),
+      ]) }),
+      '22h': Object.freeze({ cells: Object.freeze([
+        Object.freeze({ name: 'unopened', needle: 'data-capture="unopened-', count: 2, basis: BASIS_OPEN }),
+        Object.freeze({ name: 'opened', needle: 'data-capture="opened-', count: 2, basis: BASIS_OPEN }),
+      ]) }),
+      '22i': Object.freeze({ cells: Object.freeze([
+        Object.freeze({ name: 'history-empty', needle: 'data-capture="history-empty-', count: 2, basis: BASIS_LIST }),
+        Object.freeze({ name: 'history-list', needle: 'data-capture="history-list-', count: 2, basis: BASIS_CAPTION }),
+      ]) }),
+    }),
     sameIdOther: Object.freeze({ '14b': 'RC22-J' }),
+    /* ★갈음 4 = **칸 단위**(`cells` = 브리프가 고치라 한 칸 · 이름 = F2 의 칸 경로 접두 `order`·`caption.color`·`start`·`gaps` 또는 칸 이름 · 셀렉터 = 반입본 판 구간 안 글자 바늘 + 개수).
+     *   소비처는 칸을 **도구에게 묻는다**(`canonCellSource`) — 목록 안 = 반입본 · 목록 밖 = 갈음 전 라이브 판. */
     canonSupersedes: Object.freeze([
-      Object.freeze({ id: '2a', canon: 'live-Yeona-Redesign.dc.html', sha256: '8ec58dd9ca2eca2da4bd82397b1a9bdc286359bb7b9eec5bd73958470ac0953d' }),
-      Object.freeze({ id: '4e', canon: 'live-Yeona-Redesign.dc.html', sha256: 'a8f19c55e3eb4ec95dceb462ba9ce37c9d73edd552289dbcefd5264770e37141' }),
-      Object.freeze({ id: '7e', canon: 'live-Lumi-v2.dc.html', sha256: '6c968b34accddd7529c47877b5736cc54c4fbfbd032798ffb08eaa7aa1178ebc' }),
-      Object.freeze({ id: '4a', canon: 'live-Lumi-v2.dc.html', sha256: 'd0e4b8c7c93f088b00aa31ccc94e587f235281a5eea52f7c880925b6e384b555' }),
+      Object.freeze({ id: '2a', canon: 'live-Yeona-Redesign.dc.html', sha256: '8ec58dd9ca2eca2da4bd82397b1a9bdc286359bb7b9eec5bd73958470ac0953d',
+        cells: Object.freeze([
+          Object.freeze({ name: 'cta', needle: 'btn pastel amber', count: 2, basis: BASIS_BIGTEXT }),
+          Object.freeze({ name: 'advice', needle: 'home-copy', count: 2, basis: BASIS_B5_1 }),
+          Object.freeze({ name: 'label', needle: 'score-label', count: 4, basis: BASIS_B5_2 }),
+          Object.freeze({ name: 'tabs', needle: 'data-tab="home" aria-current="page"', count: 2, basis: BASIS_B5_3 }),
+        ]) }),
+      Object.freeze({ id: '4e', canon: 'live-Yeona-Redesign.dc.html', sha256: 'a8f19c55e3eb4ec95dceb462ba9ce37c9d73edd552289dbcefd5264770e37141',
+        cells: Object.freeze([
+          Object.freeze({ name: 'spicy-switch', needle: '매운맛 카드 보기', count: 8, basis: BASIS_B5_5 }),
+        ]) }),
+      Object.freeze({ id: '7e', canon: 'live-Lumi-v2.dc.html', sha256: '6c968b34accddd7529c47877b5736cc54c4fbfbd032798ffb08eaa7aa1178ebc',
+        cells: Object.freeze([
+          Object.freeze({ name: 'order', needle: 'data-capture="couple-friend-', count: 2, basis: BASIS_B5_4 }),
+          Object.freeze({ name: 'caption.color', needle: 'face-note', count: 4, basis: BASIS_CAPTION }),
+          Object.freeze({ name: 'start', needle: 'data-start', count: 4, basis: BASIS_BIGTEXT }),
+          Object.freeze({ name: 'gaps', needle: 'data-select-form', count: 4, basis: BASIS_B5_4 }),
+        ]) }),
+      Object.freeze({ id: '4a', canon: 'live-Lumi-v2.dc.html', sha256: 'd0e4b8c7c93f088b00aa31ccc94e587f235281a5eea52f7c880925b6e384b555',
+        cells: Object.freeze([
+          Object.freeze({ name: 'step-label', needle: '<p class="label">걸음 1</p>', count: 2, basis: BASIS_B5_1 }),
+        ]) }),
     ]),
     canonSameIdOther: Object.freeze([
       Object.freeze({ id: '7e', canon: 'live-Yeona-Redesign.dc.html' }),
@@ -398,6 +458,138 @@ export const CANON_LEGACY_PENDING = Object.freeze([
 ]);
 
 /**
+ * ★**갈음 칸 선언 읽기**(2026-11-16 · 감독 `0434 §3-1` · CN2) — 갈음 선언(`canonSupersedes` 항목 · `supersedesScope[id]`)은 **판 단위가 아니라 칸 단위**다.
+ *   모양: `{ cells: [{ name, needle, count, basis }] }`(칸 목록) **또는** `{ whole: { why } }`(통째 — 명시 선언) — 둘 다 없거나 둘 다 있으면 **던진다**(조용한 기본값 0).
+ *   · `name` = 칸 이름(소비처가 묻는 경로 접두 — `caption.color` 는 `caption.color` 와 그 아래만 덮는다 · 두 칸 이름이 서로를 덮으면 던진다)
+ *   · `needle` = 반입본 **판 구간 안** 글자 바늘(셀렉터 · 리터럴 부분 문자열) · `count` = 그 구간 안 등장 수(절대수). 0 매치 = **던진다** · 개수가 다르면 문제(반입본이 바뀌었다).
+ *   · `basis` = `판정서번호:줄`(브리프 판정서의 그 칸을 고치라 한 줄 · 예 `0432:102`) — **꼴만** 본다(문서는 안 읽는다 · 꼴이 틀리면 던진다).
+ *   ⚠️안 보는 것: `basis` 줄이 **정말 그 칸을 말하는지**(꼴만 본다) · 바늘이 **그 칸의 요소를 정확히 가리키는지**(글자 바늘이라 같은 글자가 다른 요소에도 있으면 개수만 다르다 — 개수로 잠근다) · 반입본이 그 칸을 **옳게** 그렸는지.
+ * @param {string} where 오류 머리말 · @param {object} decl 선언(항목 또는 scope) · @param {string} boardText 반입본 판 구간 글자 · @param {string} id 판 id · @param {string} root
+ * @returns {{mode:'cells'|'whole', names:string[], hits:Record<string,number>, problems:string[]}}
+ */
+export function checkCellDecl(where, decl, boardText, id, root = ROOT) {
+  const hasCells = Object.hasOwn(decl, 'cells');
+  const hasWhole = Object.hasOwn(decl, 'whole');
+  if (hasCells === hasWhole) throw new Error(where + ' — ' + (hasCells ? '칸 목록(cells)과 통째 선언(whole)이 둘 다 있다' : '칸 목록(cells)도 통째 선언(whole: { why })도 없다 — 갈음은 칸 단위다(0434 §3-1 · 「판 통째」 가 맞으면 그것도 명시 선언)'));
+  if (hasWhole) {
+    if (!(decl.whole && typeof decl.whole.why === 'string' && decl.whole.why.trim())) throw new Error(where + ' — 통째 선언에 사유(whole.why)가 없다');
+    return { mode: 'whole', names: [], hits: {}, problems: [] };
+  }
+  if (!Array.isArray(decl.cells) || decl.cells.length === 0) throw new Error(where + ' — 칸 목록(cells)이 비었다(빈 목록은 통째가 아니다 — 통째면 whole 을 명시하라)');
+  const names = [];
+  const hits = {};
+  const problems = [];
+  for (const c of decl.cells) {
+    const w = where + '.cells[' + JSON.stringify(c && c.name) + ']';
+    if (!c || typeof c.name !== 'string' || !/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(c.name)) throw new Error(w + ' — 칸 이름 꼴이 아니다(영문·숫자·-·_ 과 점)');
+    if (typeof c.needle !== 'string' || !c.needle) throw new Error(w + ' — 셀렉터(needle)가 없다');
+    if (!Number.isInteger(c.count) || c.count < 1) throw new Error(w + ' — count 가 1 이상의 정수가 아니다');
+    cellBasisCheck(w, c.basis);
+    for (const o of names) if (o === c.name || o.startsWith(c.name + '.') || c.name.startsWith(o + '.')) throw new Error(w + ' — 칸 이름이 ' + o + ' 와 서로를 덮는다(모호)');
+    names.push(c.name);
+    const n = String(boardText).split(c.needle).length - 1;
+    if (n === 0) throw new Error(w + ' — 셀렉터가 반입본 판 ' + id + ' 에서 0 매치 — 조용히 통과하지 않는다(바늘 ' + JSON.stringify(c.needle) + ')');
+    hits[c.name] = n;
+    if (n !== c.count) problems.push('갈음 칸 셀렉터 개수 어긋남: 판 ' + id + ' 칸 ' + c.name + ' 선언 ' + c.count + ' ≠ 지금 ' + n + ' — 반입본이 바뀌었다(감독)');
+  }
+  return { mode: 'cells', names, hits, problems };
+}
+
+/** `판정서번호:줄` 근거의 **꼴**만 본다(판정서 번호 4 자리 · 줄 1 이상 정수) — 문서는 안 읽는다(위 SUP_0432 머리 주석). */
+function cellBasisCheck(where, basis) {
+  const m = /^(\d{4}):(\d+)$/.exec(String(basis || ''));
+  if (!m) throw new Error(where + ' — basis 가 `판정서번호:줄`(예 0432:102) 꼴이 아니다');
+  if (Number(m[2]) < 1) throw new Error(where + ' — basis 줄이 1 이상이 아니다');
+}
+
+/** 글자 노드 토큰(한글 든 `>…<` 사이 글자 · 유일) — ⚠️속성 값 글자(aria-label 등) · 그림 · 배치는 안 본다(「글자 노드」 만). */
+export function koTextTokens(html) {
+  return [...new Set([...String(html).matchAll(/>([^<>]*[가-힣][^<>]*)</g)].map((m) => m[1].trim()))];
+}
+
+/** 칸 이름이 소비처가 묻는 경로를 덮는가 — 같은 이름이거나 이름의 하위 경로. */
+const covers = (name, path) => path === name || path.startsWith(name + '.');
+
+/**
+ * ★**칸 판별 — 소비처가 도구에게 묻는다**(2026-11-16 · CN2 · 시험이 반입본 경로를 하드코딩하지 않는다).
+ *   (정본 파일, 판 id, 칸 경로)의 **정본 소스**: 갈음 선언의 칸 목록이 덮으면 `incoming`(반입본 파일) · 못 덮으면 `live`(갈음 전 라이브 판 — 갈음은 칸 단위다) ·
+ *   통째(`whole`) 선언이면 모든 칸이 `incoming` · 그 쌍을 갈음 선언이 안 다루면 `live`(갈음 아님).
+ *   ⛔모르면 던진다: 모르는 정본 파일 · 칸 경로가 빈 문자열 · 같은 쌍을 둘 이상 선언.
+ * @returns {{source:'incoming'|'live', file:string, req:string|null, mode:'cells'|'whole'|'none'}}
+ */
+export function canonCellSource(id, canon, cell, known = INCOMING_KNOWN) {
+  if (!CANON_FILE_TAG[canon]) throw new Error('canonCellSource: 모르는 정본 파일 ' + JSON.stringify(canon));
+  if (typeof cell !== 'string' || !cell) throw new Error('canonCellSource: 칸 경로가 비었다');
+  const hits = [];
+  for (const k of known) for (const d of (k.canonSupersedes || [])) if (d.id === id && d.canon === canon) hits.push({ k, d });
+  if (hits.length > 1) throw new Error('canonCellSource: (' + canon + ', ' + id + ') 갈음 선언이 ' + hits.length + ' 개 — 모호하다');
+  if (!hits.length) return { source: 'live', file: canon, req: null, mode: 'none' };
+  const { k, d } = hits[0];
+  if (Object.hasOwn(d, 'whole')) return { source: 'incoming', file: k.file, req: k.req, mode: 'whole' };
+  if (!Array.isArray(d.cells)) throw new Error('canonCellSource: (' + canon + ', ' + id + ') 선언에 칸 목록도 통째도 없다');
+  return d.cells.some((c) => covers(c.name, cell))
+    ? { source: 'incoming', file: k.file, req: k.req, mode: 'cells' }
+    : { source: 'live', file: canon, req: null, mode: 'cells' };
+}
+
+/**
+ * 반입 ↔ 반입 갈음(`supersedes`)의 칸 판별 — 목록 안 = 뒤 반입본 · 밖 = 앞 반입본(그 판을 가진 파일). ⛔선언 없으면 던진다.
+ * @returns {{source:'incoming'|'older', file:string, req:string, mode:'cells'|'whole'}}
+ */
+export function incomingCellSource(id, cell, known = INCOMING_KNOWN) {
+  if (typeof cell !== 'string' || !cell) throw new Error('incomingCellSource: 칸 경로가 비었다');
+  const hits = known.filter((k) => k.supersedes && Object.hasOwn(k.supersedes, id));
+  if (hits.length !== 1) throw new Error('incomingCellSource: 판 ' + id + ' 를 갈음으로 선언한 항목이 ' + hits.length + ' 개 — 정확히 1 개여야 한다');
+  const k = hits[0];
+  const scope = (k.supersedesScope || {})[id];
+  if (!scope) throw new Error('incomingCellSource: ' + k.req + ' 판 ' + id + ' 의 칸 범위(supersedesScope)가 없다');
+  if (Object.hasOwn(scope, 'whole')) return { source: 'incoming', file: k.file, req: k.req, mode: 'whole' };
+  if (scope.cells.some((c) => covers(c.name, cell))) return { source: 'incoming', file: k.file, req: k.req, mode: 'cells' };
+  const target = [].concat(k.supersedes[id])[0];
+  const older = known.find((x) => x.req === target && x.role === 'boards' && x.boards.includes(id));
+  if (!older) throw new Error('incomingCellSource: 앞 반입 ' + target + ' 에 판 ' + id + ' 가 없다');
+  return { source: 'older', file: older.file, req: older.req, mode: 'cells' };
+}
+
+/**
+ * ★**반입 ↔ 반입 갈음 칸 처분**(CN2) — 모든 `supersedes` id 가 `supersedesScope` 를 가져야 한다(없으면 던진다 · 낡은 scope 도 던진다) ·
+ *   칸 셀렉터는 뒤 반입본 판 구간에서 읽고(0 매치 던짐 · 개수 문제) 앞 판에만 있는 글자를 센다(`oldOnly` — 앞 판 구간 글자 토큰 중 뒤 판에 없는 것 · 칸 밖 정본의 크기).
+ * @param {readonly object[]} known @param {string} root @param {{incoming?:Record<string,string>}} override 시험용 틈(파일 이름 → 글자)
+ * @returns {{pairs:{key:string, older:string, mode:string, cells:number, hits:Record<string,number>, olderTexts:number, newTexts:number, olderOnly:number}[], problems:string[], counts:{pairs:number, cells:number, whole:number, olderOnly:number}}}
+ */
+export function incomingSupersedeScopes(known = INCOMING_KNOWN, root = ROOT, override = {}) {
+  const read = (file) => (override.incoming && Object.hasOwn(override.incoming, file) ? override.incoming[file] : readFileSync(incomingPath(file, root), 'utf8'));
+  const problems = [];
+  const pairs = [];
+  for (const k of known) {
+    const sup = k.supersedes || {};
+    const scopes = k.supersedesScope || {};
+    for (const id of Object.keys(scopes)) if (!Object.hasOwn(sup, id)) throw new Error(k.req + '.supersedesScope[' + id + '] — 갈음 선언(supersedes)에 없는 판이다(낡은 칸 범위)');
+    for (const [id, target] of Object.entries(sup)) {
+      const where = k.req + '.supersedesScope[' + id + ']';
+      if (!Object.hasOwn(scopes, id)) throw new Error(where + ' — 반입 갈음 선언에 칸 범위가 없다(갈음은 칸 단위다 · 통째면 whole 을 명시하라 — 0434 §3-1)');
+      const newSrc = read(k.file);
+      const nsp = v2BoardSpan(newSrc, id);
+      if (!nsp) throw new Error(where + ' — 반입본 ' + k.file + ' 에 판 ' + id + ' 가 없다');
+      const newText = newSrc.slice(nsp.start, nsp.end);
+      const r = checkCellDecl(where, scopes[id], newText, id, root);
+      problems.push(...r.problems);
+      const older = known.find((x) => x.req === [].concat(target)[0] && x.role === 'boards' && x.boards.includes(id));
+      if (!older) throw new Error(where + ' — 앞 반입 ' + target + ' 에 판 ' + id + ' 가 없다');
+      const oldSrc = read(older.file);
+      const osp = v2BoardSpan(oldSrc, id);
+      if (!osp) throw new Error(where + ' — 앞 반입본 ' + older.file + ' 에서 판 ' + id + ' 구간을 못 잘랐다');
+      const oldTokens = koTextTokens(oldSrc.slice(osp.start, osp.end));
+      const newTokens = koTextTokens(newText);
+      pairs.push({ key: older.req + ':' + id, older: older.req, by: k.req, mode: r.mode, cells: r.names.length, hits: r.hits,
+        olderTexts: oldTokens.length, newTexts: newTokens.length, olderOnly: oldTokens.filter((t) => !newTokens.includes(t)).length });
+    }
+  }
+  pairs.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  return { pairs, problems, counts: { pairs: pairs.length, cells: pairs.reduce((s, p) => s + p.cells, 0), whole: pairs.filter((p) => p.mode === 'whole').length, olderOnly: pairs.reduce((s, p) => s + p.olderOnly, 0) } };
+}
+
+/**
  * ★**정본 겹침 처분**(2026-11-15 · 감독 `0433 §3` · Kenny (b) · 웨이브 F 행 CN) — 반입 판이 라이브 정본의 같은 id 판과 겹칠 때 **(정본 파일, 판 id) 쌍**마다 처분을 요구한다.
  *   선언은 `INCOMING_KNOWN` 의 그 요청 항목에 세 갈래(배열 · 항목 `{ id, canon }` · `canon` = 라이브 정본 파일 이름):
  *     · `canonSupersedes: [{ id, canon, sha256 }]` — 그 판 **하나만** 반입본이 정본이다. `sha256` = 갈음된 **라이브 판 구간**(`canonSegments`)의 해시.
@@ -437,9 +629,23 @@ export function canonDisposition(entries, known = INCOMING_KNOWN, root = ROOT, t
       if (!segs[tag].has(d.id)) throw new Error(where + ' — 그 판이 없는 정본 ' + d.canon + ' (판 ' + d.id + ' 시작 줄이 없다)');
       if (kind === 'replaced' && !/^[0-9a-f]{64}$/.test(String(d.sha256 || ''))) throw new Error(where + ' — sha256 형식이 아니다(64자리 소문자 16진)');
       if (kind === 'pending' && !(typeof d.why === 'string' && d.why.trim())) throw new Error(where + ' — 미처분 선언에 사유(why)가 없다');
+      /* ★CN2(0434 §3-1) — 갈음은 칸 단위: 칸 목록(또는 명시 통째)이 없으면 던지고 · 칸 셀렉터는 반입본 판 구간에서 읽는다(0 매치 던짐 · 개수 문제). */
+      let cellInfo = null;
+      if (kind === 'replaced') {
+        const incOver = textOverride.incoming || {};
+        const incSrc = Object.hasOwn(incOver, k.file) ? incOver[k.file] : readFileSync(incomingPath(k.file, root), 'utf8');
+        const sp = v2BoardSpan(incSrc, d.id);
+        if (!sp) throw new Error(where + ' — 반입본 ' + k.file + ' 에 판 ' + d.id + ' 구간이 없다');
+        const incBoard = incSrc.slice(sp.start, sp.end);
+        const cd = checkCellDecl(where, d, incBoard, d.id, root);
+        problems.push(...cd.problems);
+        const liveTokens = koTextTokens(segs[tag].get(d.id).text);
+        const incTokens = koTextTokens(incBoard);
+        cellInfo = { mode: cd.mode, names: cd.names, hits: cd.hits, liveTexts: liveTokens.length, incTexts: incTokens.length, liveOnly: liveTokens.filter((x) => !incTokens.includes(x)).length };
+      }
       const key = k.req + ':' + d.id + '@' + tag;
       if (decls.has(key)) { problems.push(key + ' 가 두 갈래에 선언됐다(또는 두 번 — ' + decls.get(key).kind + ' · ' + kind + ')'); continue; }
-      decls.set(key, { kind, sha256: d.sha256 });
+      decls.set(key, { kind, sha256: d.sha256, cellInfo });
     }
   }
   const legacySet = new Set(legacy);
@@ -450,7 +656,7 @@ export function canonDisposition(entries, known = INCOMING_KNOWN, root = ROOT, t
     const d = decls.get(u.key);
     if (d) {
       if (legacySet.has(u.key)) problems.push(u.key + ' 가 이전 반입 병존 목록과 선언 양쪽에 있다');
-      out[d.kind].push({ ...u, sha256: d.sha256 });
+      out[d.kind].push({ ...u, sha256: d.sha256, ...(d.cellInfo ? { cellInfo: d.cellInfo } : {}) });
     } else if (legacySet.has(u.key)) out.legacy.push(u);
     else {
       undeclared++;
@@ -469,7 +675,10 @@ export function canonDisposition(entries, known = INCOMING_KNOWN, root = ROOT, t
     }
   }
   for (const k of Object.keys(out)) out[k].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  return { ...out, problems, counts: { pairs: universe.length, replaced: out.replaced.length,sameName: out.sameName.length, pending: out.pending.length, legacy: out.legacy.length, undeclared } };
+  /* CN2 — 칸 단위 절대수: 갈음 칸 합 · 통째 판 수 · 갈음 판 구간 글자 노드 중 반입본에 없는(= 칸 밖 정본이 라이브에 남은) 글자 합 */
+  const ci = out.replaced.map((r) => r.cellInfo);
+  return { ...out, problems, counts: { pairs: universe.length, replaced: out.replaced.length,sameName: out.sameName.length, pending: out.pending.length, legacy: out.legacy.length, undeclared,
+    cells: ci.reduce((s, c) => s + c.names.length, 0), whole: ci.filter((c) => c.mode === 'whole').length, liveOnly: ci.reduce((s, c) => s + c.liveOnly, 0) } };
 }
 
 /* ★**구 칸 · 신 칸 문법은 여기 한 곳**이다 — 가리기(`maskCopyOld`)와 읽기(`parseCopyTable`)가 **같은 자**를 쓴다.

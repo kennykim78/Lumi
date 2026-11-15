@@ -2029,3 +2029,213 @@ test('CN7 ★도구 출력 — incomingMatrix FAIL 0 · 한 줄에 처분 절대
   assert.ok(k2.fails.some((f) => /갈음된 판이 라이브에서 다시 바뀌었다 — 감독/.test(f)), JSON.stringify(k2.fails));
   console.log('   CN7 ' + line.slice(line.indexOf('정본 겹침 처분')));
 });
+
+/* ═══ CC — 갈음은 **칸 단위**다(2026-11-16 · 감독 `0434 §3-1` · 웨이브 F 뒤 절반 행 CN2) ═══════════════════════════════════
+ *   CN(`92ca3fc`)의 갈음은 판 통째였다 — 거짓이다. 반입본(RC36-Z) 판은 **브리프가 고치라 한 칸**만 그렸고 그 밖 칸의 정본은 갈음 전 판(라이브 판 · 앞 반입 판)이 그대로다.
+ *   선언은 칸 목록(`cells`) 또는 명시 통째(`whole`) · 칸 셀렉터는 반입본 판 구간 글자 바늘 + 개수 · 근거는 판정서 `경로:줄`. 소비처는 칸을 도구에게 묻는다(`canonCellSource`).
+ *   ★규율: 바늘 개수 · 글자 노드 토큰은 **이 시험이 독립 구현**(indexOf 순회 · `<` 쪼개기)으로 다시 센다 — 도구는 split · 정규식.
+ *   ⚠️이 잣대가 **안 보는 것**: 바늘이 그 칸의 요소를 **정확히** 가리키는지(글자 바늘 — 같은 글자가 다른 요소에도 있으면 개수로만 잠긴다) · 반입본이 칸을 옳게 그렸는지 ·
+ *   글자 노드 수는 한글 든 `>…<` 만(속성 글자 · 그림 · 배치 못 봄). */
+const ccSup = (id, canon) => CNI.knownOf(CN_ZFILE).canonSupersedes.find((d) => d.id === id && d.canon === canon);
+const ccInc = () => readFileSync(incomingPath(CN_ZFILE), 'utf8');
+/** 독립 구현 — 판 여는 태그부터 **다음 판 여는 태그 앞**(없으면 끝)까지. 도구는 `elementEnd`(div 균형). */
+function ccBoard(text, id) {
+  const open = `<div id="${id}" data-screen-label="${id}"`;
+  const at = text.indexOf(open);
+  assert.ok(at >= 0, `ref: 판 ${id} 없음`);
+  assert.equal(text.indexOf(open, at + 1), -1, `ref: 판 ${id} 중복`);
+  /* 끝 = 다음 판 여는 태그 · `</x-dc>` · `<script` 중 가장 이른 것(마지막 판 뒤 파일 꼬리 스크립트의 한글이 판 글자로 새지 않게 — 실측: 22i 가 1 개 새었다) */
+  const tail = text.slice(at + open.length);
+  const cuts = [tail.search(/<div id="[^"]+" data-screen-label="/), tail.indexOf('</x-dc>'), tail.indexOf('<script')].filter((n) => n >= 0);
+  return text.slice(at, cuts.length ? at + open.length + Math.min(...cuts) : text.length);
+}
+const ccCount = (hay, needle) => { let n = 0; for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) n++; return n; };
+/** 독립 구현 — 태그 쪼개기(`<` 로 자르고 각 조각의 첫 `>` 뒤). 도구는 `>…<` 정규식. */
+const ccTokens = (html) => [...new Set(String(html).split('<').slice(1).map((p) => p.slice(p.indexOf('>') + 1).trim()).filter((s) => /[가-힣]/.test(s)))];
+const ccReplaceDecl = (id, canon, next) => cnWith((k) => ({ canonSupersedes: k.canonSupersedes.map((d) => (d.id === id && d.canon === canon ? Object.freeze({ ...next(d) }) : d)) }));
+const ccOmit = (o, key) => { const { [key]: _drop, ...rest } = o; return rest; };
+const ccOverrideInc = (fn) => ({ incoming: { [CN_ZFILE]: fn(ccInc()) } });
+
+test('CC1 ★갈음 칸 절대수 — 정본 갈음 4 = 칸 10 · 바늘 개수 10/10 독립 재계산 · 판 구간 글자 노드 중 반입본에 없는 글자 = 2a 20 · 4a 8 · 4e 18 · 7e 30(합 76)', { skip: CN_MISSING }, () => {
+  const d = CNI.canonDisposition(cnEntries());
+  assert.deepEqual(d.problems, []);
+  const inc = ccInc();
+  let cells = 0; let hitsOk = 0; let liveOnlySum = 0;
+  const per = {};
+  for (const r of d.replaced) {
+    const decl = ccSup(r.id, r.canon);
+    const board = ccBoard(inc, r.id);
+    for (const c of decl.cells) { cells++; if (ccCount(board, c.needle) === c.count) hitsOk++; assert.equal(ccCount(board, c.needle), r.cellInfo.hits[c.name], `${r.key} ${c.name} 개수`); }
+    const live = cnRefSeg(cnLive(r.tag), r.tag, r.id).text;
+    const incTok = ccTokens(board);
+    const liveOnly = ccTokens(live).filter((t) => !incTok.includes(t)).length;
+    assert.equal(r.cellInfo.liveOnly, liveOnly, `${r.key} 라이브에만 있는 글자(독립 재계산)`);
+    per[`${r.id}@${r.tag}`] = liveOnly; liveOnlySum += liveOnly;
+  }
+  assert.equal(cells, 10); assert.equal(hitsOk, cells, '바늘 개수 어긋남');
+  assert.equal(d.counts.cells, cells); assert.equal(d.counts.whole, 0); assert.equal(d.counts.liveOnly, liveOnlySum);
+  assert.deepEqual(per, { '2a@v1': 20, '4a@v2': 8, '4e@v1': 18, '7e@v2': 30 }, '판 구간 글자 노드(독립 재계산) — F2R `boards-size.mjs` 실측과 같다');
+  assert.equal(liveOnlySum, 76);
+  // 판 쌍 수는 칸 단위로 바뀌지 않는다(갈음 4 · 동명이판 3 · 병존 미처분 26 · 33 쌍) — 새로 나오는 수는 칸 10 · 글자 76
+  assert.deepEqual([d.counts.pairs, d.counts.replaced, d.counts.sameName, d.counts.pending + d.counts.legacy], [33, 4, 3, 26]);
+  console.log(`   CC1 정본 갈음 4 판 = 칸 ${cells}(바늘 개수 ${hitsOk}/${cells} 독립 재계산 일치) · 라이브 판에만 남은 글자 ${liveOnlySum}(${JSON.stringify(per)}) · 쌍 33 불변`);
+});
+
+test('CC2 ★칸 판별 — 목록 안 = 반입본 · 목록 밖 = 갈음 전 라이브 판 · 갈음 아닌 쌍 = 라이브 · 모르면 던짐', { skip: CN_MISSING }, () => {
+  const Z = CN_ZFILE;
+  const q = (id, canon, cell) => CNI.canonCellSource(id, canon, cell);
+  // 7e(v2): 목록 = order · caption.color · start · gaps(그리고 그 하위 경로)
+  for (const p of ['order', 'caption.color', 'start', 'start.size', 'start.weight', 'start.h', 'gaps', 'gaps.qToNote', 'gaps.noteToRows']) assert.equal(q('7e', CN_V2, p).file, Z, `7e ${p}`);
+  // 목록 밖(판이 그리지 않았거나 파일 공용 리셋이 값을 만든 칸) = 라이브 판
+  for (const p of ['q.line', 'q.track', 'q.marginTop', 'link.line', 'rows.0.padL', 'rows.0.label.line', 'rows.1.dot.border', 'rowsGap', 'caption.line', 'caption.h', 'caption', 'orders']) {
+    const r = q('7e', CN_V2, p);
+    assert.deepEqual([r.source, r.file], ['live', CN_V2], `7e ${p}`);
+  }
+  assert.equal(q('4a', CN_V2, 'step-label').file, Z);
+  assert.equal(q('4a', CN_V2, 'body').file, CN_V2);
+  assert.equal(q('2a', CN_V1, 'cta').file, Z);
+  assert.equal(q('2a', CN_V1, 'hero').file, CN_V1);
+  assert.equal(q('4e', CN_V1, 'spicy-switch').file, Z);
+  assert.equal(q('4e', CN_V1, 'anchors.내 정보').file, CN_V1);
+  // 갈음 선언이 안 다루는 쌍 = 라이브 그대로(7e 의 v1 판은 동명이판 · 7f 는 반입본이 없다)
+  assert.deepEqual([q('7e', CN_V1, 'order').source, q('7f', CN_V2, 'order').source], ['live', 'live']);
+  assert.throws(() => q('7e', 'live-Other.dc.html', 'order'), /모르는 정본 파일/);
+  assert.throws(() => q('7e', CN_V2, ''), /칸 경로가 비었다/);
+  const dup = [...INCOMING_KNOWN, Object.freeze({ file: 'RC99-Q.dc.html', req: 'RC99-Q', role: 'boards', boards: ['7e'], canonSupersedes: [ccSup('7e', CN_V2)] })];
+  assert.throws(() => CNI.canonCellSource('7e', CN_V2, 'order', dup), /선언이 2 개 — 모호/);
+  // 반입 ↔ 반입 갈음
+  const i = (id, cell) => CNI.incomingCellSource(id, cell);
+  assert.deepEqual([i('22h', 'unopened').source, i('22h', 'opened').file], ['incoming', Z]);
+  const old = i('22h', 'sealed-pair');
+  assert.deepEqual([old.source, old.req, old.file], ['older', 'RC32-V', 'RC32-V-board-fixes.dc.html'], '개봉 둘 상태 밖(마지막 카드 + 봉인 카드 한 쌍) = 앞 반입본(RC32-V)');
+  assert.throws(() => i('22a', 'x'), /정확히 1 개/);
+  assert.throws(() => i('22h', ''), /칸 경로가 비었다/);
+  console.log('   CC2 7e 목록 안 9/9 반입본 · 목록 밖 12/12 라이브 판 · 4a·2a·4e 8/8 · 반입 갈음 22h 안/밖 · 던짐 5');
+});
+
+test('CC3 ★뮤턴트 — 선언 한 줄을 바꾸면 빨강: 칸 목록 없음 · 둘 다 · 사유 없는 통째 · 빈 목록 · 0 매치 · 개수 · 근거 줄 · 겹친 이름', { skip: CN_MISSING }, () => {
+  const E = cnEntries();
+  const base = ccSup('7e', CN_V2);
+  const run = (next) => CNI.canonDisposition(E, ccReplaceDecl('7e', CN_V2, next));
+  const cases = [
+    ['칸 목록도 통째도 없음(CN 의 옛 선언 꼴)', (d) => ccOmit(d, 'cells'), /칸 목록\(cells\)도 통째 선언\(whole: \{ why \}\)도 없다/],
+    ['칸 목록 + 통째 둘 다', (d) => ({ ...d, whole: { why: 'x' } }), /둘 다 있다/],
+    ['통째 사유 없음', (d) => ({ ...ccOmit(d, 'cells'), whole: { why: ' ' } }), /사유\(whole\.why\)가 없다/],
+    ['빈 목록', (d) => ({ ...d, cells: [] }), /비었다/],
+    ['셀렉터 0 매치', (d) => ({ ...d, cells: [{ ...d.cells[0], needle: 'data-capture="없는-프레임-' }] }), /0 매치/],
+    ['count 0', (d) => ({ ...d, cells: [{ ...d.cells[0], count: 0 }] }), /count 가 1 이상의 정수가 아니다/],
+    ['칸 이름 꼴', (d) => ({ ...d, cells: [{ ...d.cells[0], name: 'a b' }] }), /칸 이름 꼴이 아니다/],
+    ['근거 꼴(줄 없음)', (d) => ({ ...d, cells: [{ ...d.cells[0], basis: '0432' }] }), /basis 가 `판정서번호:줄`/],
+    ['근거 꼴(경로)', (d) => ({ ...d, cells: [{ ...d.cells[0], basis: 'README.md:5' }] }), /basis 가 `판정서번호:줄`/],
+    ['근거 줄 0', (d) => ({ ...d, cells: [{ ...d.cells[0], basis: '0432:0' }] }), /1 이상이 아니다/],
+    ['겹친 칸 이름(caption · caption.color)', (d) => ({ ...d, cells: [...d.cells, { ...d.cells[1], name: 'caption' }] }), /서로를 덮는다/],
+  ];
+  for (const [why, next, re] of cases) assert.throws(() => run(next), re, `뮤턴트 「${why}」 가 안 울었다`);
+  // 개수 어긋남 = 던짐이 아니라 문제(반입본이 바뀐 것 — 감독)
+  const off = run((d) => ({ ...d, cells: d.cells.map((c, i) => (i === 0 ? { ...c, count: c.count + 1 } : c)) }));
+  assert.equal(off.problems.length, 1, JSON.stringify(off.problems));
+  assert.match(off.problems[0], /갈음 칸 셀렉터 개수 어긋남: 판 7e 칸 order 선언 3 ≠ 지금 2/);
+  // 명시 통째 = 허용(조용한 기본값이 아니다): 문제 0 · 통째 1 · 모든 칸이 반입본
+  const whole = CNI.canonDisposition(E, ccReplaceDecl('7e', CN_V2, (d) => ({ ...ccOmit(d, 'cells'), whole: { why: '시험 합성 — 통째 선언 허용 경로' } })));
+  assert.deepEqual(whole.problems, []);
+  assert.equal(whole.counts.whole, 1);
+  assert.equal(CNI.canonCellSource('7e', CN_V2, 'q.line', ccReplaceDecl('7e', CN_V2, (d) => ({ ...ccOmit(d, 'cells'), whole: { why: 'x' } }))).file, CN_ZFILE);
+  assert.equal(base.cells.length, 4);
+  console.log(`   CC3 뮤턴트 ${cases.length}/${cases.length} 던짐 + 개수 어긋남 문제 1 + 명시 통째 허용 1(통째 ${whole.counts.whole})`);
+});
+
+test('CC4 ★칸 단위 — 선언된 칸 밖 바이트가 바뀌어도 갈음은 안 흔들림 · 선언된 칸이 바뀌면 FAIL · 갈음된 라이브 판 구간 sha 는 그대로', { skip: CN_MISSING }, () => {
+  const E = cnEntries();
+  // (a) 7e 판 안 칸 밖 글자(머리 「궁합」)를 바꾼다 — 바늘 개수 불변 → 문제 0
+  const outside = CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, ccOverrideInc((t) => {
+    const b = ccBoard(t, '7e'); const at = t.indexOf(b);
+    return t.slice(0, at) + mutate(b, (x) => x.replace('<h2>궁합</h2>', '<h2>궁합 바깥</h2>'), '칸 밖 글자') + t.slice(at + b.length);
+  }));
+  assert.deepEqual(outside.problems, [], '칸 밖 바이트 변경이 갈음을 흔들었다');
+  // (b) 목록 칸(start)의 바늘 하나가 사라진다 — 개수 어긋남 = 문제
+  const inside = CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, ccOverrideInc((t) => {
+    const b = ccBoard(t, '7e'); const at = t.indexOf(b);
+    return t.slice(0, at) + mutate(b, (x) => x.replace(' data-start', ' data-begin'), '칸 안 바늘') + t.slice(at + b.length);
+  }));
+  assert.equal(inside.problems.length, 1, JSON.stringify(inside.problems));
+  assert.match(inside.problems[0], /칸 start 선언 4 ≠ 지금 3/);
+  // (c) 목록 칸의 바늘이 전부 사라진다 — 던짐(조용히 0 이 아니다)
+  assert.throws(() => CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, ccOverrideInc((t) => {
+    const b = ccBoard(t, '4a'); const at = t.indexOf(b);
+    return t.slice(0, at) + mutate(b, (x) => x.split('<p class="label">걸음 1</p>').join('<p class="label">걸음 하나</p>'), '4a 라벨 전부') + t.slice(at + b.length);
+  })), /step-label.*0 매치/);
+  // (d) 갈음된 **라이브** 판 구간은 칸과 무관하게 한 글자라도 바뀌면 FAIL(CN4 와 같다 · 칸 선언이 그 잠금을 풀지 않는다)
+  const live = CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, { v2: cnFlip('v2', '7e', 'middle') });
+  assert.equal(live.problems.filter((p) => /갈음된 판이 라이브에서 다시 바뀌었다 — 감독/.test(p)).length, 1);
+  console.log('   CC4 칸 밖 변경 0 문제 · 칸 안 바늘 1 개 사라짐 1 문제 · 칸 바늘 전부 사라짐 던짐 · 라이브 구간 변경 1 FAIL');
+});
+
+test('CC5 ★반입 ↔ 반입 갈음(RC36-Z → RC32-V)도 칸 단위 — 5/5 칸 범위 · 앞 판에만 남은 글자 6·20·7·9·46(합 88) · 범위 없음 · 낡은 범위 = 던짐', { skip: CN_MISSING }, () => {
+  const s = CNI.incomingSupersedeScopes();
+  assert.deepEqual(s.problems, []);
+  assert.deepEqual(s.pairs.map((p) => p.key), ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i']);
+  const inc = ccInc(); const old = readFileSync(incomingPath('RC32-V-board-fixes.dc.html'), 'utf8');
+  const want = {};
+  for (const p of s.pairs) {
+    const id = p.key.split(':')[1];
+    const nt = ccTokens(ccBoard(inc, id));
+    want[id] = ccTokens(ccBoard(old, id)).filter((t) => !nt.includes(t)).length;
+    assert.equal(p.olderOnly, want[id], `${p.key} 앞 판에만 있는 글자(독립 재계산)`);
+    for (const c of CNI.knownOf(CN_ZFILE).supersedesScope[id].cells) assert.equal(ccCount(ccBoard(inc, id), c.needle), c.count, `${p.key} ${c.name} 개수`);
+  }
+  assert.deepEqual(want, { '22c': 6, '22d': 20, '22f': 7, '22h': 9, '22i': 46 });
+  assert.deepEqual([s.counts.pairs, s.counts.cells, s.counts.whole, s.counts.olderOnly], [5, 10, 0, 88]);
+  const withScope = (fn) => INCOMING_KNOWN.map((k) => (k.file === CN_ZFILE ? Object.freeze({ ...k, ...fn(k) }) : k));
+  assert.throws(() => CNI.incomingSupersedeScopes(withScope((k) => ({ supersedesScope: ccOmit(k.supersedesScope, '22h') }))), /22h 의 칸 범위가 없다|supersedesScope\[22h\]/);
+  assert.throws(() => CNI.incomingSupersedeScopes(withScope((k) => ({ supersedesScope: { ...k.supersedesScope, '22z': { whole: { why: 'x' } } } }))), /낡은 칸 범위/);
+  assert.throws(() => CNI.incomingSupersedeScopes(withScope((k) => ({ supersedesScope: { ...k.supersedesScope, '22h': {} } }))), /칸 목록\(cells\)도 통째/);
+  assert.throws(() => CNI.incomingSupersedeScopes(withScope((k) => ({ supersedesScope: { ...k.supersedesScope, '22h': { cells: [{ ...k.supersedesScope['22h'].cells[0], needle: '없는-바늘-xyz' }] } } }))), /0 매치/);
+  const drift = CNI.incomingSupersedeScopes(INCOMING_KNOWN, ROOT, ccOverrideInc((t) => {
+    const b = ccBoard(t, '22h'); const at = t.indexOf(b);
+    return t.slice(0, at) + mutate(b, (x) => x.replace('data-capture="opened-390"', 'data-capture="opend-390"'), '22h 칸 바늘 하나') + t.slice(at + b.length);
+  }));
+  assert.equal(drift.problems.length, 1, JSON.stringify(drift.problems));
+  // 통째 선언은 명시했을 때만 허용
+  const wholeOk = CNI.incomingSupersedeScopes(withScope((k) => ({ supersedesScope: { ...k.supersedesScope, '22c': { whole: { why: '시험 합성' } } } })));
+  assert.deepEqual([wholeOk.counts.whole, wholeOk.counts.cells], [1, 8]);
+  console.log(`   CC5 반입 갈음 5 = 칸 ${s.counts.cells} · 통째 ${s.counts.whole} · 앞 판에만 남은 글자 ${s.counts.olderOnly}(${JSON.stringify(want)}) · 뮤턴트 던짐 4 + 개수 문제 1 + 명시 통째 1`);
+});
+
+test('CC6 ★도구 출력 — 한 줄에 칸 절대수(정본 갈음 4 = 칸 10 · 글자 76 · 반입 갈음 5 = 칸 10 · 글자 88) · 옛 수 불변 · 칸 어긋남은 matrix FAIL 로 새어 나온다', { skip: CN_MISSING }, async () => {
+  const { overlapLine } = await import('./comp-coverage-matrix.mjs');
+  const im = incomingMatrix();
+  assert.deepEqual(im.fails, []);
+  const line = overlapLine(im);
+  // 옛 수 불변(CN7 이 따로 문다) + 새 수
+  assert.match(line, /갈음 4\(RC36-Z:2a@v1·RC36-Z:4a@v2·RC36-Z:4e@v1·RC36-Z:7e@v2\)/);
+  assert.match(line, /병존 미처분 26\(RC36-Z 14b 1 · 이전 반입 25\)/);
+  assert.match(line, /갈음 칸 단위: 정본 갈음 4 = 칸 10\(2a@v1 4·4a@v2 1·4e@v1 1·7e@v2 4\) · 통째 0 · 라이브 판에만 남은 글자 76\(2a@v1 20·4a@v2 8·4e@v1 18·7e@v2 30\)/);
+  assert.match(line, /반입 갈음 5 = 칸 10\(22c 2·22d 1·22f 3·22h 2·22i 2\) · 통째 0 · 앞 판에만 남은 글자 88\(22c 6·22d 20·22f 7·22h 9·22i 46\)/);
+  const k1 = incomingMatrix(undefined, { textOverride: ccOverrideInc((t) => {
+    const b = ccBoard(t, '7e'); const at = t.indexOf(b);
+    return t.slice(0, at) + mutate(b, (x) => x.replace(' data-start', ' data-begin'), '7e start') + t.slice(at + b.length);
+  }) });
+  assert.ok(k1.fails.some((f) => /^incoming 정본 겹침 — 갈음 칸 셀렉터 개수 어긋남: 판 7e 칸 start/.test(f)), JSON.stringify(k1.fails));
+  const k2 = incomingMatrix(undefined, { scopeOverride: ccOverrideInc((t) => {
+    const b = ccBoard(t, '22i'); const at = t.indexOf(b);
+    return t.slice(0, at) + mutate(b, (x) => x.replace('data-capture="history-list-390"', 'data-capture="hist-list-390"'), '22i 칸') + t.slice(at + b.length);
+  }) });
+  assert.ok(k2.fails.some((f) => /^incoming 갈음 칸 — 갈음 칸 셀렉터 개수 어긋남: 판 22i 칸 history-list/.test(f)), JSON.stringify(k2.fails));
+  console.log('   CC6 ' + line.slice(line.indexOf('갈음 칸 단위')));
+});
+
+test('CC7 ★13g 처분 근거 — 매트릭스 note 에 근거 두 경로(`_workspace/0413/R3v2-design.md:86-87` · 판정 0413)가 **필수 칸**으로 있다(판 파일에 「13g」 글자 0 이라 매핑 13g → 24b·24c 는 감독 문서 근거)', () => {
+  const row = ART_STATUS.find((r) => r.art === '13g');
+  assert.ok(row, '13g 행이 없다');
+  assert.equal(row.status, 'superseded');
+  for (const need of ['`_workspace/0413/R3v2-design.md:86-87`', '판정 0413', '24b', '24c', '판 파일 안에 「13g」 글자는 0']) {
+    assert.ok(row.note.includes(need), `13g note 에 근거 「${need}」 가 없다 — 근거 없는 매트릭스 착지 금지(0434 §5)`);
+  }
+  // ⚠️★**note 의 「판 파일 안에 「13g」 글자는 0」 은 측정이 좁았다**(TBL `bf9a52c`) — 독립 재계산: 파일 전체 2 = 머리 주석(1행 「B8 · 13g 를 v2 두 사람 방 위로 다시 그림」 · 판 밖) 1 + 24c 판 안
+  //   설명 줄(「옛 13g 의 뒤집기는 버린다」) 1. 그러니 「판 자기 선언이 없다」 는 반만 참이다 — 머리 주석은 오히려 13g → 두 사람 방 매핑의 **디자이너 자기 선언에 가장 가깝다**.
+  //   이 시험은 그 수를 **근거로 단언하지 않는다**(note 를 고치면 생성물 `lumi-comp-coverage-matrix.md` 를 다시 써야 하고 그건 이 행(tools·시험만)의 밖이다) — 찍어서 감독에게 넘긴다.
+  const x = readFileSync(incomingPath('RC34-X-pair-reveal.dc.html'), 'utf8');
+  const inBoards = ['24a', '24b', '24c', '24d', '24e', '24f', '24g'].map((id) => { const sp = CNI.v2BoardSpan(x, id); assert.ok(sp, `판 ${id}`); return ccCount(x.slice(sp.start, sp.end), '13g'); });
+  assert.equal(inBoards.length, 7);
+  console.log(`   CC7 「13g」 글자 실측: 판 안 ${inBoards.reduce((a, b) => a + b, 0)}(${inBoards.join(',')}) · 파일 전체 ${ccCount(x, '13g')} — note 문장 「0」 과 다르다(감독 판정 대기) · note 근거 두 경로 필수 칸 5/5`);
+});

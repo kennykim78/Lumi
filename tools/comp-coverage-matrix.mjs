@@ -35,7 +35,7 @@ import { isMain } from './_is-main.mjs';
 // ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
-import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan, incomingOverlap, canonIdOverlap, canonDisposition } from './_comp-incoming.mjs';
+import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan, incomingOverlap, canonIdOverlap, canonDisposition, incomingSupersedeScopes } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -2264,7 +2264,9 @@ export function matrix(live, statusList = ART_STATUS) {
 /* ★`착지`(2026-09-28 · `0309 §9-4 (c)`) = 코드가 이 판을 옮겼고 **DOM 시험이 문다**(캡처 대조는 별 축 · `미대조` 와 다르다). */
 /* ★`superseded`(2026-11-15 · 0433 TBL) = 지어졌지만 **뒤 반입 판이 같은 판 id 를 갈음했다**(`INCOMING_KNOWN.supersedes`) — 정본은 뒤 판이다.
  *   「미구현」 에 두면 한 일이 할 일로 보이고 「착지」 에 두면 정본이 둘로 보인다. 이 상태의 집합은 선언에서 다시 뽑아 묶는다(시험 IN4) — 손으로 안 정한다.
- *   ⚠️라이브 정본 쪽 갈음 넷(2a·4e v1 / 7e·4a v2 · `canonSupersedes`)은 이 상태가 아니다 — 그 행은 정본 순회(`ART_STATUS`/미러)에 있고 처분은 `overlapLine` 의 「갈음 4」 가 든다. */
+ *   ⚠️라이브 정본 쪽 갈음 넷(2a·4e v1 / 7e·4a v2 · `canonSupersedes`)은 이 상태가 아니다 — 그 행은 정본 순회(`ART_STATUS`/미러)에 있고 처분은 `overlapLine` 의 「갈음 4」 가 든다.
+ *   ★★2026-11-16(0434 §3-1 · CN2) — **갈음은 칸 단위다**: 이 상태의 「정본은 뒤 판이다」 는 **`supersedesScope` 칸 목록 안**에서만 참이고 그 밖 칸의 정본은 앞 반입 판(RC32-V)이 그대로다
+ *   (22h 의 「마지막 카드 + 봉인 카드 한 쌍」 · 22d 의 홈 Replay 카드 · 22i 의 진입 후보 ⓐ ⓑ 처럼 뒤 판이 안 그린 칸). 상태 이름은 그대로 두고 범위는 선언이 든다 — 칸 수 · 앞 판에만 남은 글자는 `overlapLine` 이 찍는다. */
 export const INCOMING_STATUSES = Object.freeze(['미구현', '미대조', '비화면', '착지', 'superseded']);
 export const INCOMING_STATUS = Object.freeze({
   /* ★★8a·8b 미구현 → 착지(2026-09-28 · `0309 §9-4 (c)` · 잠금 `web/v2TodayFace.test.js` F4·F5 · 절대수 시험 IN3). */
@@ -2468,6 +2470,9 @@ export function incomingMatrix(status = INCOMING_STATUS, canonOpts = {}) {
   /* ★정본 갈음 선언(2026-11-15 · 0433 CN) — (정본 파일, 판 id) 쌍마다 갈음 · 동명이판 · 병존 미처분 중 하나. 선언 없음 · 갈음된 라이브 판 구간 sha 어긋남 = FAIL. */
   overlap.canonDisp = canonDisposition(entries, canonOpts.known || INCOMING_KNOWN, undefined, textOverride, canonOpts.legacy);
   for (const x of overlap.canonDisp.problems) fails.push(`incoming 정본 겹침 — ${x}`);
+  /* ★CN2(0434 §3-1) — 반입 ↔ 반입 갈음(`supersedes`)도 칸 단위: 모든 갈음 id 가 칸 범위(`supersedesScope`)를 가져야 한다(없으면 던진다 · 칸 셀렉터 개수 어긋남 = FAIL). */
+  overlap.scope = incomingSupersedeScopes(canonOpts.known || INCOMING_KNOWN, undefined, canonOpts.scopeOverride || {});
+  for (const x of overlap.scope.problems) fails.push(`incoming 갈음 칸 — ${x}`);
   return { rows, fails, missingFiles, refs, overlap };
 }
 
@@ -2614,7 +2619,10 @@ export function overlapLine(im) {
     + ` — 정본 겹침 처분 ${cd.counts.pairs} 쌍(정본 파일, 판 id 단위) = 갈음 ${cd.counts.replaced}(${cd.replaced.map((s) => s.key).join('·') || '없음'})`
     + ` · 동명이판 ${cd.counts.sameName}(${cd.sameName.map((s) => s.key).join('·') || '없음'})`
     + ` · 병존 미처분 ${cd.counts.pending + cd.counts.legacy}(${cd.pending.map((p) => `${p.req} ${p.id}`).join('·') || '없음'} ${cd.counts.pending} · 이전 반입 ${cd.counts.legacy})`
-    + ` · 선언 없음 ${cd.counts.undeclared}`;
+    + ` · 선언 없음 ${cd.counts.undeclared}`
+    /* ★CN2(0434 §3-1) — 갈음은 칸 단위: 칸 수 · 통째 · 갈음 전 판에 남은(= 반입본에 없는) 글자 노드. ⚠️글자 노드(한글 든 `>…<`)만 센다 — 속성 글자 · 그림 · 배치는 안 본다. */
+    + ` — 갈음 칸 단위: 정본 갈음 4 = 칸 ${cd.counts.cells}(${cd.replaced.map((r) => `${r.id}@${r.tag} ${r.cellInfo.names.length}`).join('·')}) · 통째 ${cd.counts.whole} · 라이브 판에만 남은 글자 ${cd.counts.liveOnly}(${cd.replaced.map((r) => `${r.id}@${r.tag} ${r.cellInfo.liveOnly}`).join('·')})`
+    + ` · 반입 갈음 ${o.scope.counts.pairs} = 칸 ${o.scope.counts.cells}(${o.scope.pairs.map((p) => `${p.key.split(':')[1]} ${p.cells}`).join('·')}) · 통째 ${o.scope.counts.whole} · 앞 판에만 남은 글자 ${o.scope.counts.olderOnly}(${o.scope.pairs.map((p) => `${p.key.split(':')[1]} ${p.olderOnly}`).join('·')})`;
 }
 
 const ORDER = (a, b) => {
