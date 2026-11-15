@@ -19,7 +19,7 @@
  *
  *   node tools/board-fairness.mjs [--boards=300] [--out]
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { generateBoard } from '../engine/board.js';
@@ -214,6 +214,96 @@ export function measure(boards = 300, sizes = [5, 6, 8]) {
   return { boards, sizes, rows };
 }
 
+/* ══ 마지막 카드 주인 축(2026-11-15 · 감독 0434 §8 행 1 SEAL-TOP) ═══════════════════════════════════════════
+ *
+ * 「마지막 카드의 주인」 = **공개된 짝 카드**에서 서로 다른 상대 수가 **유일하게** 가장 큰 사람(동점 · 최댓값 ≤ 1 이면 카드 없음 ·
+ * 타이브레이크 0). 이 자는 **판을 가로질러** 그 주인이 누구인지(입력 순 자리별) · 얼마나 서는지(서는 비율) · 동점으로 못 서는 판이
+ * 몇인지(절대수)를 **기대값 옆에** 낸다. ★한 판 안의 일이 아니라 **반복하면 같은 자리 사람이 계속 주인이 되나**가 병이다
+ * (`moodMaker` 가 id 앞자리 타이브레이크로 300/300 쏠렸던 실측이 이 축을 세우게 했다).
+ *
+ * ★정의는 **여기서 다시 계산한다**(`engine/lastCard.js` 를 부르지 않는다 — 부르면 같은 코드로 같은 답이라 0 을 잠근다).
+ *   엔진 실물 `board.lastCard` 와 판마다 어긋나는 수를 `mismatch` 로 센다(0 이어야 두 정의가 같다).
+ */
+
+/** 못 보는 축 — 출력에 든다(시험이 문장을 잠근다 · 초록을 안전으로 읽지 않게). */
+export const LAST_CARD_BLIND = Object.freeze([
+  '합성 코호트(결정론 생일 · 고정 인원)다 — 실제 모임의 원소·띠 구성 분포가 아니다. 비율의 절대값이 아니라 기대값 옆 배수가 산출이다.',
+  '감독이 정한 규칙(유일한 최댓값 · 동점 시 카드 없음 · 타이브레이크 0)의 결과를 재는 것이지 규칙이 옳은가를 판정하지 않는다.',
+  '화면의 공개 순서(큐)를 안 본다 — 봉인 제외는 「짝 카드 하나를 안 열었을 때」 주인이 바뀌는 수로만 본다(어느 카드가 봉인되는지는 사람이 연 순서가 정한다).',
+  '문구 · 화면 · 카드가 실제로 서는 때(열린 카드 1장 이상 · 안 연 카드 정확히 1장)를 안 본다 — 그 쪽은 web/boardSeal.test.js 와 실렌더 캡처다.',
+  '「서는 비율」 기대 = whoPays 쌍을 균등 무작위로 가정한 근사다(엔진은 payer 와 other 가 같으면 다음 멤버로 바꾸므로 정확히 균등이 아니다). 판정하지 않는다.',
+]);
+
+/** 실제 한국어 보드 팩(카드 종류가 전부 있다 — 최소 팩엔 missionPair 가 없다). 도구는 파일을 읽어도 된다(엔진이 아니다). */
+export const REAL_PACK = Object.freeze({
+  chemistry: JSON.parse(readFileSync(join(ROOT, 'content', 'ko', 'chemistry.json'), 'utf8')),
+});
+
+/** 정의대로: 짝 카드(서로 다른 두 사람)에서 사람별 서로 다른 상대 집합 → 유일한 최댓값(≥2)이면 그 사람. */
+function lastCardDefinition(cards) {
+  const partners = new Map();
+  const add = (me, other) => {
+    if (!partners.has(me)) partners.set(me, new Set());
+    partners.get(me).add(other);
+  };
+  for (const c of cards) {
+    const s = c.subjectIds;
+    if (!Array.isArray(s) || s.length !== 2 || s[0] === s[1]) continue;
+    add(s[0], s[1]);
+    add(s[1], s[0]);
+  }
+  const max = [...partners.values()].reduce((m, x) => Math.max(m, x.size), 0);
+  const owners = [...partners.entries()].filter(([, x]) => x.size === max).map(([id]) => id);
+  if (max <= 1) return { owner: null, code: 'low' };
+  if (owners.length !== 1) return { owner: null, code: 'tie' };
+  return { owner: owners[0], code: 'ok' };
+}
+export const ownerByDefinition = (cards) => lastCardDefinition(cards).owner;
+
+/**
+ * 인원별 한 줄 — 고정 코호트 · 방 id 만 바뀐다(`measure` 와 같은 방식이라 멤버 구성 효과가 안 섞인다).
+ * @returns {{boards:number,sizes:number[],closeFriends:boolean,rows:object[]}}
+ */
+export function lastCardAxis(boards = 300, sizes = [3, 4, 5, 6, 7, 8, 9, 10], pack = PACK, closeFriends = false) {
+  const rows = [];
+  for (const size of sizes) {
+    const raw = cohort(size, `c${size}_`);
+    const slotOf = new Map(raw.map((m, j) => [m.id, j]));          // 입력 순 자리
+    const row = {
+      size, boards, shown: 0, tie: 0, low: 0, mismatch: 0,
+      ownerBySlot: Array.from({ length: size }, () => 0),
+      slotRatio: [], inBestPair: 0, inBestPairExpected: 0,
+      // 근사 기대 서는 판 수: bestMatch 짝 T 와 whoPays 짝 W(균등 가정)가 **정확히 한 명을 공유**할 확률 4(n-2)/(n(n-1)) · 판 수.
+      expectedShown: closeFriends ? null : boards * (4 * (size - 2)) / (size * (size - 1)),
+      seal: { trials: 0, flips: 0 },
+    };
+    for (let i = 0; i < boards; i += 1) {
+      const b = generateBoard({ id: `fair-${size}-${i}`, members: raw }, pack, { closeFriends });
+      const full = lastCardDefinition(b.cards);
+      // 엔진 실물과의 어긋남(소유자 · 서는지 · 코드).
+      const eng = b.lastCard || {};
+      if (eng.ownerId !== full.owner || eng.shown !== (full.owner !== null) || eng.code !== full.code) row.mismatch += 1;
+      if (full.code === 'ok') {
+        row.shown += 1;
+        row.ownerBySlot[slotOf.get(full.owner)] += 1;
+        const best = b.cards.find((c) => c.kind === 'bestMatch');
+        if (best && best.subjectIds.includes(full.owner)) row.inBestPair += 1;
+      } else row[full.code] += 1;
+      // 봉인 제외: 짝 카드를 하나씩 「안 열었다」고 치고 주인이 바뀌는지.
+      b.cards.forEach((c, k) => {
+        if (!(Array.isArray(c.subjectIds) && c.subjectIds.length === 2 && c.subjectIds[0] !== c.subjectIds[1])) return;
+        row.seal.trials += 1;
+        const without = lastCardDefinition(b.cards.filter((_, q) => q !== k));
+        if (without.owner !== full.owner) row.seal.flips += 1;
+      });
+    }
+    row.slotRatio = row.ownerBySlot.map((c) => (row.shown > 0 ? (c / row.shown) / (1 / row.size) : 0));
+    row.inBestPairExpected = row.shown * 2 / row.size;
+    rows.push(row);
+  }
+  return { boards, sizes, closeFriends, rows };
+}
+
 if (isMain(import.meta.url)) {
   const arg = process.argv.find((a) => a.startsWith('--boards='));
   const boards = arg ? Number(arg.split('=')[1]) : 300;
@@ -282,6 +372,24 @@ if (isMain(import.meta.url)) {
   say('     「안 바뀌었으니 빌려 오면 되지」가 가장 위험한 지름길이라 **가정하지 않고 다시 구한다**.');
   say(`     ★대조군은 ${KINDS.length}종 중 ${control.length}종까지 줄었다(2026-08-21 둘 · 08-22 \`moodMaker\`) —`);
   say('     **0 이 되면 「줄었다」를 받칠 근거가 사라진다.** 그 수를 여기서 눈에 보이게 둔다.');
+
+  /* ★마지막 카드 주인 축 — 300 판 × n 3~10. 기대값 옆 배수 · 동점 판 절대수 · 봉인 제외 · 못 보는 축. */
+  say('  ══ 마지막 카드 주인 축(0434 행 SEAL-TOP) — 공개된 짝 카드의 「서로 다른 상대 수」 유일 최댓값(≥2) · 동점이면 카드 없음 ══');
+  for (const [name, pack, cf] of [['최소 팩(fixture)', PACK, false], ['실제 ko 팩', REAL_PACK, false], ['실제 ko 팩 · 친한친구', REAL_PACK, true]]) {
+    const ax = lastCardAxis(r.boards, [3, 4, 5, 6, 7, 8, 9, 10], pack, cf);
+    say(`   ── ${name} · ${ax.boards}판 × n 3~10 ──`);
+    for (const row of ax.rows) {
+      const pct = (x) => `${((x / row.boards) * 100).toFixed(1)}%`;
+      const exp = row.expectedShown == null ? '근사 기대 —' : `근사 기대 ${row.expectedShown.toFixed(1)}(배수 ${(row.shown / row.expectedShown).toFixed(2)}×)`;
+      say(`     ${String(row.size).padStart(2)}명 서는 판 ${row.shown}/${row.boards}(${pct(row.shown)}) · ${exp}`
+        + ` · 동점으로 못 서는 판 ${row.tie} · 최댓값≤1 ${row.low} · 정의↔엔진 어긋남 ${row.mismatch}`);
+      say(`         주인 자리별(입력 순) ${row.ownerBySlot.join(',')} → 배수(기대 1/n=1.00) ${row.slotRatio.map((x) => x.toFixed(2)).join(',')}`
+        + ` · 최다 ${Math.max(...row.slotRatio).toFixed(2)}× 최소 ${Math.min(...row.slotRatio).toFixed(2)}×`);
+      say(`         주인이 bestMatch 짝 안 ${row.inBestPair}/${row.shown}(기대 균등이면 ${row.inBestPairExpected.toFixed(1)}) · 봉인 제외(짝 카드 하나씩 안 열면 주인이 바뀜) ${row.seal.flips}/${row.seal.trials}`);
+    }
+  }
+  for (const s of LAST_CARD_BLIND) say(`  ⚠️ 못 보는 것(마지막 카드 축): ${s}`);
+  say('  ⚠️ 판정하지 않는다 — 「얼마면 편중인가」는 감독이 정한다(수와 기대값 옆 배수만).');
 
   if (process.argv.includes('--out')) {
     const dir = join(ROOT, '_workspace');

@@ -9,6 +9,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { measure, tieRate, spreadOf, cohort, KINDS, legacyPicks, currentPicks } from './board-fairness.mjs';
+import { lastCardAxis, LAST_CARD_BLIND, REAL_PACK, ownerByDefinition } from './board-fairness.mjs';
+import { generateBoard } from '../engine/board.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { peopleFromRaw } from '../engine/person.js';
 import { allPairs } from '../engine/relationship.js';
 
@@ -152,4 +156,93 @@ test('F7 ★★규율 잠금 — 「바꿔서 아무것도 안 울면 잣대가 
     if (c.breaker.join() !== l.breaker.join() || c.villain.join() !== l.villain.join()) diff += 1;
   }
   assert.ok(diff > 0, '★대조기가 차이를 하나도 못 내면 그건 잣대가 아니다');
+});
+
+/* ══ 마지막 카드 주인 축(0434 SEAL-TOP · §8 행 1) ═══════════════════════════════════════════════════
+ *   300 판 × n 3~10 · 서는 비율 · 주인 = 입력 순 자리별 분포 ÷ 기대 1/n 배수 · 동점 판 절대수 · 봉인 카드 제외.
+ *   ★정의는 여기서 다시 계산한다(`engine/lastCard.js` 를 부르지 않는다 — 부르면 같은 코드로 같은 답이다). */
+const LC_BOARDS = 300;
+
+/** 시험 쪽 독립 정의: 짝 카드에서 서로 다른 상대 수 → 유일 최댓값이고 2 이상이면 그 사람. */
+function lcDefinition(cards) {
+  const p = new Map();
+  for (const c of cards) {
+    const s = c.subjectIds;
+    if (s.length !== 2 || s[0] === s[1]) continue;
+    (p.get(s[0]) || p.set(s[0], new Set()).get(s[0])).add(s[1]);
+    (p.get(s[1]) || p.set(s[1], new Set()).get(s[1])).add(s[0]);
+  }
+  const sizes = [...p.values()].map((x) => x.size);
+  const max = sizes.length ? Math.max(...sizes) : 0;
+  const owners = [...p.entries()].filter(([, x]) => x.size === max).map(([id]) => id);
+  return max >= 2 && owners.length === 1 ? owners[0] : null;
+}
+
+test('F8 ★마지막 카드 축 — 여덟 인원 × 300 판을 재고, 정의 재계산과 엔진 실물이 한 판도 안 어긋난다', () => {
+  for (const [name, pack, cf] of [['fixture', null, false], ['real', REAL_PACK, false], ['real-cf', REAL_PACK, true]]) {
+    const r = lastCardAxis(LC_BOARDS, [3, 4, 5, 6, 7, 8, 9, 10], pack || undefined, cf);
+    assert.deepEqual(r.rows.map((x) => x.size), [3, 4, 5, 6, 7, 8, 9, 10], name);
+    let shownAll = 0;
+    for (const row of r.rows) {
+      assert.equal(row.boards, LC_BOARDS, `${name} ${row.size}: boards`);
+      assert.equal(row.shown + row.tie + row.low, LC_BOARDS, `${name} ${row.size}: 서는 + 동점 + 최댓값≤1 = 300 이어야 한다`);
+      assert.equal(row.mismatch, 0, `${name} ${row.size}: 정의 재계산 ↔ 엔진 board.lastCard 어긋남 ${row.mismatch}`);
+      assert.equal(row.ownerBySlot.reduce((a, b) => a + b, 0), row.shown, `${name} ${row.size}: 자리별 합 = 서는 판 수`);
+      assert.equal(row.ownerBySlot.length, row.size);
+      shownAll += row.shown;
+    }
+    // 대조: 한 팩이 통째로 0 이면 잣대가 죽은 것이다(서는 판이 8 인원 합쳐 하나는 있어야 한다).
+    assert.ok(shownAll > 0, `${name}: 서는 판이 전 인원 합쳐 0 — 잣대가 비었다`);
+  }
+});
+
+test('F9 ★주인 분포를 기대 1/n 옆에 놓는다 — 배수 = (자리 수 ÷ 서는 판) ÷ (1/n) · 합이 맞고 정의대로다', () => {
+  const r = lastCardAxis(LC_BOARDS, [5, 8], REAL_PACK, false);
+  for (const row of r.rows) {
+    assert.ok(row.shown > 0, `${row.size}: 서는 판 0 — 배수를 못 낸다`);
+    const want = row.ownerBySlot.map((c) => (c / row.shown) / (1 / row.size));
+    assert.deepEqual(row.slotRatio, want, `${row.size}: 자리별 배수 정의 어긋남`);
+    // 주인이 bestMatch 페어 안인 판 — 균등이면 2/n 이다. 이 규칙은 그 안에 갇히는 구조인지 **수로** 본다.
+    assert.equal(row.inBestPairExpected, row.shown * 2 / row.size);
+    assert.ok(row.inBestPair >= 0 && row.inBestPair <= row.shown);
+  }
+  // 독립 재계산: 5 인 300 판의 자리별 주인 수를 시험이 직접 센다(도구의 ownerBySlot 을 믿지 않는다 — 자리를 잘못 세는 뮤턴트 E7 이 생존해서 넣었다).
+  const rawFive = cohort(5, 'c5_');
+  const mine = [0, 0, 0, 0, 0];
+  for (let i = 0; i < LC_BOARDS; i += 1) {
+    const o = lcDefinition(generateBoard({ id: `fair-5-${i}`, members: rawFive }, REAL_PACK, { closeFriends: false }).cards);
+    if (o !== null) mine[rawFive.findIndex((m) => m.id === o)] += 1;
+  }
+  assert.deepEqual(r.rows[0].ownerBySlot, mine, '5인 자리별 주인 수가 독립 재계산과 다르다');
+  assert.ok(mine.filter((x) => x > 0).length >= 3, `대조: 자리가 한두 곳뿐이면 자리별 분포 검사가 뜻이 없다 ${mine}`);
+  const raw = cohort(5, 'c5_');
+  let agree = 0;
+  for (let i = 0; i < 60; i += 1) {
+    const b = generateBoard({ id: `fair-5-${i}`, members: raw }, REAL_PACK, { closeFriends: false });
+    const mine = lcDefinition(b.cards);
+    assert.equal(ownerByDefinition(b.cards), mine, `fair-5-${i}`);
+    assert.equal(b.lastCard.ownerId, mine, `fair-5-${i}`);
+    agree += 1;
+  }
+  assert.equal(agree, 60);
+});
+
+test('F10 ★봉인 카드 제외 — 짝 카드 하나를 안 열면 주인이 바뀌는 판 수를 절대수로 낸다(0 이면 제외가 안 보인다)', () => {
+  const r = lastCardAxis(LC_BOARDS, [4, 6, 8], REAL_PACK, true);
+  for (const row of r.rows) {
+    assert.ok(row.seal.trials >= row.shown, `${row.size}: 봉인 시도 수가 서는 판 수보다 적다`);
+    assert.ok(row.seal.flips >= 0 && row.seal.flips <= row.seal.trials);
+    assert.ok(Number.isInteger(row.seal.trials) && Number.isInteger(row.seal.flips));
+  }
+  assert.ok(r.rows.some((x) => x.seal.flips > 0), '짝 카드를 하나 가려도 주인이 한 번도 안 바뀐다 — 봉인 제외가 시험에 안 보인다(잣대 없음)');
+});
+
+test('F11 ★못 보는 축을 문장으로 잠근다 — 도구가 이 사실을 출력에 든다(초록을 안전으로 읽지 않게)', () => {
+  assert.ok(Array.isArray(LAST_CARD_BLIND) && LAST_CARD_BLIND.length >= 4, `못 보는 축 문장 ${LAST_CARD_BLIND && LAST_CARD_BLIND.length}`);
+  const joined = LAST_CARD_BLIND.join('\n');
+  for (const must of ['합성', '정한 규칙', '공개 순서', '판정하지 않는다']) {
+    assert.ok(joined.includes(must), `문장에 「${must}」 가 없다`);
+  }
+  const src = readFileSync(fileURLToPath(new URL('./board-fairness.mjs', import.meta.url)), 'utf8');
+  assert.ok(/LAST_CARD_BLIND\)/.test(src) || /of LAST_CARD_BLIND/.test(src), 'CLI 가 못 보는 문장을 출력하지 않는다');
 });
