@@ -212,11 +212,31 @@ export const INCOMING_KNOWN = Object.freeze([
   /* ★RC36-Z(2026-11-15 · director 수락 `0432 §4-2`·`§4-3` · 웨이브 E 행 5 IM · **Codex 로컬 사본**(design-codex/r3 · 디자인 MCP 아님 · 선례 RC16-D~RC21-I local-copy)) —
    *   판 id 하나당 판 하나로 합친 통합본 10판(2a · 7e · 4a · 4e · 22c · 22d · 22f · 22h · 22i · 14b · 판 파일 하나 · copy 파일 없음). 절대수 = 합본 1,940,352 B · sha256 a050fb3b…c1f.
    *   ★**같은 판 id 겹침**: RC32-V(22c·22d·22f·22h·22i)의 **고친 통합본**이라 `supersedes`(앞 행 5 는 그대로 두고 센다) ·
-   *   RC22-J 14b(토큰 표 7i 이어)와는 **이름만 같은 다른 판**이라 `sameIdOther`. 라이브 정본(v1 `<span id>` 2a·4a·4e·7e·14b)과의 병존은 처분하지 않는다(`canonIdOverlap` 은 세기만). */
+   *   RC22-J 14b(토큰 표 7i 이어)와는 **이름만 같은 다른 판**이라 `sameIdOther`.
+   *   ★**정본 갈음 선언**(2026-11-15 · 감독 `0433 §3` · Kenny (b) · 총괄 정정 — 14b 는 Kenny 선택 밖이라 뺐다 · 웨이브 F 행 CN) — 라이브 정본과의 겹침은 **(정본 파일, 판 id) 쌍**으로 처분한다(`canonDisposition`):
+   *     · `canonSupersedes` 4 = 2a·4e → `live-Yeona-Redesign`(v1) · 7e·4a → `live-Lumi-v2`(v2) — 그 판 하나만 반입본이 정본 · `sha256` = 갈음된 **라이브 판 구간**(`canonSegments` 정의)
+   *       — 재임포트가 그 구간을 바꾸면 도구가 FAIL(「갈음된 판이 라이브에서 다시 바뀌었다 — 감독」).
+   *     · `canonSameIdOther` 3 = 7e·4a ↔ v1(7e 로딩 스켈레톤 · 4a 스플래시) · 4e ↔ v2(궁합 걸음 4 · 이해 — 수정구) — 같은 id 의 **다른** 판.
+   *     · `canonPending` 1 = 14b ↔ v1(플립 3박자) — 갈음 아님 · 감독 미처분(수로 찍는다).
+   *     F2 예외 해제 · 대상 교체 · 매니페스트 4e owner = F2R 몫(이 선언은 그 근거만 놓는다 · 제품 코드 0). */
   Object.freeze({ file: 'RC36-Z-codex-r3.dc.html', req: 'RC36-Z', role: 'boards', canon: 'live-Lumi-v2.dc.html',
     boards: Object.freeze(['2a', '7e', '4a', '4e', '22c', '22d', '22f', '22h', '22i', '14b']),
     supersedes: Object.freeze({ '22c': 'RC32-V', '22d': 'RC32-V', '22f': 'RC32-V', '22h': 'RC32-V', '22i': 'RC32-V' }),
-    sameIdOther: Object.freeze({ '14b': 'RC22-J' }) }),
+    sameIdOther: Object.freeze({ '14b': 'RC22-J' }),
+    canonSupersedes: Object.freeze([
+      Object.freeze({ id: '2a', canon: 'live-Yeona-Redesign.dc.html', sha256: '8ec58dd9ca2eca2da4bd82397b1a9bdc286359bb7b9eec5bd73958470ac0953d' }),
+      Object.freeze({ id: '4e', canon: 'live-Yeona-Redesign.dc.html', sha256: 'a8f19c55e3eb4ec95dceb462ba9ce37c9d73edd552289dbcefd5264770e37141' }),
+      Object.freeze({ id: '7e', canon: 'live-Lumi-v2.dc.html', sha256: '6c968b34accddd7529c47877b5736cc54c4fbfbd032798ffb08eaa7aa1178ebc' }),
+      Object.freeze({ id: '4a', canon: 'live-Lumi-v2.dc.html', sha256: 'd0e4b8c7c93f088b00aa31ccc94e587f235281a5eea52f7c880925b6e384b555' }),
+    ]),
+    canonSameIdOther: Object.freeze([
+      Object.freeze({ id: '7e', canon: 'live-Yeona-Redesign.dc.html' }),
+      Object.freeze({ id: '4a', canon: 'live-Yeona-Redesign.dc.html' }),
+      Object.freeze({ id: '4e', canon: 'live-Lumi-v2.dc.html' }),
+    ]),
+    canonPending: Object.freeze([
+      Object.freeze({ id: '14b', canon: 'live-Yeona-Redesign.dc.html', why: '총괄 정정(0433 위) — Kenny 선택은 7e·2a·4a·4e 뿐 · v1 14b(플립 3박자)는 갈음하지 않는다 · 감독 미처분' }),
+    ]) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -298,23 +318,31 @@ export function assertCanonShape(tag, text) {
   return n;
 }
 
-/**
- * 반입 판 id 가 **라이브 정본**(`live-Yeona-Redesign` v1 `<span id>` 배지 · `live-Lumi-v2` v2 줄 머리 `<div id style=`)에도 있는가 —
- * **세어 찍기만** 한다(처분 0 · 정본 갈래 ①은 「컴프가 마스터」라 도구가 갈음을 정하지 않는다). 정본 파일이 없으면 던진다.
- * @returns {{id:string, in:string[]}[]}
- */
-export function canonIdOverlap(ids, root = ROOT, textOverride = {}) {
+/** 라이브 정본 파일 → 판 꼴 태그(`assertCanonShape` 의 `v1`·`v2`). 여기 없는 파일을 선언이 가리키면 `canonDisposition` 이 던진다. */
+export const CANON_FILE_TAG = Object.freeze({ 'live-Yeona-Redesign.dc.html': 'v1', 'live-Lumi-v2.dc.html': 'v2' });
+
+/** 라이브 정본 둘을 읽고 판 꼴을 단언한다(`canonIdOverlap` · `canonDisposition` 이 **같은 자**를 쓴다 — 두 벌이면 한쪽만 넓어진다). */
+function loadCanon(root, textOverride) {
   /* ★G1(0433 §4-4) — v2 판 시작 신호 = `<div id="X" style=`(라이브 파일을 읽고 정한 꼴 · 줄 머리). 옛 바늘 `<div id data-screen-label>` 은
    *   라이브 v2 에서 0 매치였다(반입본 판 꼴이다) → v2 겹침이 조용히 0. 같은 id 가 v1 · v2 에서 다른 판이라 (정본 파일, 판 id) 쌍으로 센다. */
   const files = [['v1', 'live-Yeona-Redesign.dc.html', (id) => '<span id="' + id + '"'],
     ['v2', 'live-Lumi-v2.dc.html', (id) => '<div id="' + id + '" style=']];
-  const srcs = files.map(([tag, f, open]) => {
+  return files.map(([tag, f, open]) => {
     const p = join(root, '_comp-import', f);
     if (!existsSync(p)) throw new Error('라이브 정본 부재: _comp-import/' + f);
     const text = Object.hasOwn(textOverride, tag) ? textOverride[tag] : readFileSync(p, 'utf8'); /* textOverride = 시험용 틈(정본 글자를 바꿔 끼워 0 매치 경로를 태운다) */
     assertCanonShape(tag, text);
-    return { tag, open, text };
+    return { tag, file: f, open, text };
   });
+}
+
+/**
+ * 반입 판 id 가 **라이브 정본**(`live-Yeona-Redesign` v1 `<span id>` 배지 · `live-Lumi-v2` v2 줄 머리 `<div id style=`)에도 있는가 —
+ * **세어 찍기만** 한다(처분은 `canonDisposition` 이 선언으로 한다 — 이 함수는 계약 불변). 정본 파일이 없으면 던진다.
+ * @returns {{id:string, in:string[]}[]}
+ */
+export function canonIdOverlap(ids, root = ROOT, textOverride = {}) {
+  const srcs = loadCanon(root, textOverride);
   const out = [];
   for (const id of ids) {
     const at = srcs.filter((s) => s.text.includes(s.open(id))).map((s) => s.tag);
@@ -324,6 +352,125 @@ export function canonIdOverlap(ids, root = ROOT, textOverride = {}) {
 }
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
+
+/**
+ * ★**판 구간**(2026-11-15 · 감독 `0433 §3-2` 단계 2 · 라이브 파일을 읽고 정한 정의) — 갈음된 라이브 판의 sha256 을 재는 단위.
+ *   · 판 시작 줄 = v1 `<span id="X"` 가 든 줄(배지 · 한 줄에 둘 이상이면 던진다) · v2 줄 머리 `<div id="X" style=` 가 든 줄(`assertCanonShape` 와 같은 꼴).
+ *   · 구간 = 그 시작 줄의 **줄 머리**부터 **다음 판 시작 줄 직전의 줄 끝**까지(마지막 개행은 뺀다 · 마지막 판은 파일 끝까지). 줄 끝 CRLF 는 LF 로 맞춘 뒤 센다(정규화 1건 — 저장소 줄바꿈 설정이 sha 를 안 흔든다).
+ *   · ⚠️구간은 **다음 판 시작 줄 앞의 군더더기**(다음 판의 `<!-- 주석 -->` · 여는 `<div>`)를 **포함**한다 — 그 줄이 바뀌어도 이 판 sha 가 어긋난다(조용히 놓치는 것보다 시끄러운 쪽 · 감독이 본다).
+ *   · ⛔같은 id 가 둘이거나 시작 줄 수가 `assertCanonShape` 와 다르면 **던진다**(어느 쪽 구간인지 모른다).
+ * @returns {Map<string, {tag:string, id:string, startLine:number, endLine:number, text:string}>} 줄 번호는 1 기준 · endLine 은 구간 마지막 줄
+ */
+export function canonSegments(tag, text) {
+  const norm = String(text).replace(/\r\n/g, '\n');
+  const n = assertCanonShape(tag, norm); /* 0 매치면 던진다 */
+  const re = tag === 'v1' ? /<span id="([^"]+)"/g : /^[ \t]*<div id="([^"]+)" style=/g;
+  const lines = norm.split('\n');
+  const starts = [];
+  lines.forEach((ln, i) => {
+    const ms = [...ln.matchAll(re)];
+    if (ms.length > 1) throw new Error('정본 ' + tag + ' ' + (i + 1) + '줄: 한 줄에 판 시작이 둘(' + ms.map((m) => m[1]).join(', ') + ') — 구간을 못 자른다');
+    if (ms.length) starts.push({ i, id: ms[0][1] });
+  });
+  if (starts.length !== n) throw new Error('정본 ' + tag + ': 시작 줄 ' + starts.length + ' ≠ 판 꼴 ' + n + ' — 구간을 못 자른다');
+  const out = new Map();
+  starts.forEach((s, k) => {
+    if (out.has(s.id)) throw new Error('정본 ' + tag + ' 판 id ' + s.id + ' 가 둘 — 어느 구간인지 모른다');
+    const end = k + 1 < starts.length ? starts[k + 1].i : lines.length;
+    out.set(s.id, { tag, id: s.id, startLine: s.i + 1, endLine: end, text: lines.slice(s.i, end).join('\n') });
+  });
+  return out;
+}
+
+/**
+ * ★**이전 반입 병존**(2026-11-15 · 0433 CN) — 정본 갈음 선언 **이전**에 반입돼 라이브 정본과 id 가 겹치는 (요청, 판, 정본) 쌍 25. **처분하지 않은 채 센다.**
+ *   (RC16-D~RC22-J — 병합 뒤에도 id 가 남았거나 이름만 같은 판. 갈음 선언 대상이 아니다 · 목록은 **닫혀 있다**: 새 반입의 겹침이 여기 없고 선언도 없으면 FAIL.)
+ *   형식 `요청:판@태그`(v1 = live-Yeona-Redesign · v2 = live-Lumi-v2). 겹침이 사라진 쌍이 남아 있으면 「낡은」 문제.
+ */
+export const CANON_LEGACY_PENDING = Object.freeze([
+  'RC16-D:8a@v1', 'RC16-D:8b@v1', 'RC16-D:8c@v1', 'RC16-D:8d@v1', 'RC16-D:8e@v1',
+  'RC17-E:9a@v1', 'RC17-E:9b@v1', 'RC17-E:9c@v1',
+  'RC18-F:10a@v1', 'RC18-F:10b@v1', 'RC18-F:10c@v1',
+  'RC19-G:11a@v1',
+  'RC20-H:12a@v1', 'RC20-H:12b@v1',
+  'RC21-I:13a@v1', 'RC21-I:13b@v1', 'RC21-I:13c@v1', 'RC21-I:13d@v1', 'RC21-I:13e@v1', 'RC21-I:13f@v1',
+  'RC22-J:14a@v1', 'RC22-J:14b@v1', 'RC22-J:14c@v1', 'RC22-J:14d@v1', 'RC22-J:14e@v1',
+]);
+
+/**
+ * ★**정본 겹침 처분**(2026-11-15 · 감독 `0433 §3` · Kenny (b) · 웨이브 F 행 CN) — 반입 판이 라이브 정본의 같은 id 판과 겹칠 때 **(정본 파일, 판 id) 쌍**마다 처분을 요구한다.
+ *   선언은 `INCOMING_KNOWN` 의 그 요청 항목에 세 갈래(배열 · 항목 `{ id, canon }` · `canon` = 라이브 정본 파일 이름):
+ *     · `canonSupersedes: [{ id, canon, sha256 }]` — 그 판 **하나만** 반입본이 정본이다. `sha256` = 갈음된 **라이브 판 구간**(`canonSegments`)의 해시.
+ *       재임포트가 그 구간 바이트를 바꾸면(디자인이 그 판을 다시 고쳤다) FAIL — 「갈음된 판이 라이브에서 다시 바뀌었다 — 감독」.
+ *     · `canonSameIdOther: [{ id, canon }]` — 이름만 같은 **다른 판**(갈음 아님 · 예: 7e 가 v1 에서는 로딩 스켈레톤).
+ *     · `canonPending: [{ id, canon, why }]` — 겹침을 알면서 **처분하지 않는다**(사유 필수 · 감독 미처분).
+ *   ⛔선언 없는 겹침 = 문제(이전 반입 `CANON_LEGACY_PENDING` 25 쌍만 예외 · 닫힌 목록) · ⛔낡은 선언/목록 = 문제 · ⛔한 쌍을 두 갈래에 = 문제.
+ *   ⛔**모르면 던진다**: 모르는 정본 파일 · 그 요청의 판이 아닌 id · 그 판이 없는 정본 · 판 파일 없는 요청 · 형식 틀린 sha256 · why 없는 미처분 · 판 구간을 못 자름.
+ *   ⚠️**안 보는 것**: 판의 그림·배치 · 갈음 판이 코드에 반영됐는가 · 반입본 글자가 정본과 같은가 · 구간 밖(다음 판 시작 줄 앞 군더더기는 포함 — `canonSegments` 머리) ·
+ *   정본 파일이 둘(v1 · v2)뿐이라는 가정(`CANON_FILE_TAG`).
+ * @param {{req:string, boards:string[]}[]} entries 반입 판 파일(요청 · 판 id)
+ * @param {readonly object[]} known `INCOMING_KNOWN`(시험이 합성 표를 넣는다)
+ * @param {string[]} legacy 이전 반입 병존 목록(시험이 넣는다)
+ * @returns {{replaced:object[], sameName:object[], pending:object[], legacy:object[], problems:string[], counts:{pairs:number, replaced:number, sameName:number, pending:number, legacy:number, undeclared:number}}}
+ */
+export function canonDisposition(entries, known = INCOMING_KNOWN, root = ROOT, textOverride = {}, legacy = CANON_LEGACY_PENDING) {
+  const srcs = loadCanon(root, textOverride);
+  const segs = Object.fromEntries(srcs.map((s) => [s.tag, canonSegments(s.tag, s.text)]));
+  const fileOf = Object.fromEntries(srcs.map((s) => [s.tag, s.file]));
+  const reqs = new Map(entries.map((e) => [e.req, e]));
+  /* 쌍 전수 — `canonIdOverlap` 과 같은 바늘(includes)로 센 뒤, 구간을 못 자르는 쌍이 있으면 던진다(센 것과 잰 것이 다르면 조용한 틈이다) */
+  const universe = [];
+  for (const e of entries) for (const id of e.boards) for (const s of srcs) {
+    if (!s.text.includes(s.open(id))) continue;
+    if (!segs[s.tag].has(id)) throw new Error('정본 ' + s.tag + ' 판 ' + id + ' 를 센 바늘로는 보이는데 구간을 못 자른다 — 판 꼴을 다시 읽어라');
+    universe.push({ key: e.req + ':' + id + '@' + s.tag, req: e.req, id, tag: s.tag, canon: s.file });
+  }
+  const problems = [];
+  const decls = new Map();
+  for (const k of known) for (const [field, kind] of [['canonSupersedes', 'replaced'],['canonSameIdOther', 'sameName'], ['canonPending', 'pending']]) {
+    for (const d of (k[field] || [])) {
+      const where = k.req + '.' + field + '[' + d.id + ']';
+      const tag = CANON_FILE_TAG[d.canon];
+      if (!tag) throw new Error(where + ' — 모르는 정본 파일 ' + JSON.stringify(d.canon) + ' (아는 것: ' + Object.keys(CANON_FILE_TAG).join(', ') + ')');
+      if (!reqs.has(k.req)) throw new Error(where + ' — 선언이 있는데 이 요청의 판 파일이 항목에 없다');
+      if (!reqs.get(k.req).boards.includes(d.id)) throw new Error(where + ' — ' + k.req + ' 의 판이 아니다');
+      if (!segs[tag].has(d.id)) throw new Error(where + ' — 그 판이 없는 정본 ' + d.canon + ' (판 ' + d.id + ' 시작 줄이 없다)');
+      if (kind === 'replaced' && !/^[0-9a-f]{64}$/.test(String(d.sha256 || ''))) throw new Error(where + ' — sha256 형식이 아니다(64자리 소문자 16진)');
+      if (kind === 'pending' && !(typeof d.why === 'string' && d.why.trim())) throw new Error(where + ' — 미처분 선언에 사유(why)가 없다');
+      const key = k.req + ':' + d.id + '@' + tag;
+      if (decls.has(key)) { problems.push(key + ' 가 두 갈래에 선언됐다(또는 두 번 — ' + decls.get(key).kind + ' · ' + kind + ')'); continue; }
+      decls.set(key, { kind, sha256: d.sha256 });
+    }
+  }
+  const legacySet = new Set(legacy);
+  const out = { replaced: [], sameName: [], pending: [], legacy: [] };
+  let undeclared = 0;
+  const seen = new Set(universe.map((u) => u.key));
+  for (const u of universe) {
+    const d = decls.get(u.key);
+    if (d) {
+      if (legacySet.has(u.key)) problems.push(u.key + ' 가 이전 반입 병존 목록과 선언 양쪽에 있다');
+      out[d.kind].push({ ...u, sha256: d.sha256 });
+    } else if (legacySet.has(u.key)) out.legacy.push(u);
+    else {
+      undeclared++;
+      problems.push('선언 없는 정본 겹침: ' + u.key + ' — 정본 ' + u.canon + ' 에도 판 ' + u.id + ' 가 있다 — (정본 파일, 판 id) 쌍으로 canonSupersedes · canonSameIdOther · canonPending 중 하나를 ' + u.req + ' 항목에 선언하라');
+    }
+  }
+  for (const key of decls.keys()) if (!seen.has(key)) problems.push('낡은 선언: ' + key + ' — 겹침이 없다');
+  for (const key of legacy) if (!seen.has(key)) problems.push('낡은 이전 반입 병존: ' + key + ' — 겹침이 없다');
+  /* 갈음된 라이브 판 구간 sha — 바뀌었으면 FAIL(감독) */
+  for (const d of out.replaced) {
+    const seg = segs[d.tag].get(d.id);
+    const now = sha(Buffer.from(seg.text, 'utf8'));
+    if (now !== d.sha256) {
+      problems.push('갈음된 판이 라이브에서 다시 바뀌었다 — 감독: ' + d.canon + ' 판 ' + d.id + ' 구간(' + seg.startLine + '~' + seg.endLine + '줄) sha256 선언 ' + d.sha256.slice(0, 12)
+        + '… ≠ 지금 ' + now.slice(0, 12) + '…(' + d.req + ' 반입본이 이 판의 정본이었다 · 디자인이 이 판을 다시 고쳤다 — 갈음을 다시 정하라)');
+    }
+  }
+  for (const k of Object.keys(out)) out[k].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  return { ...out, problems, counts: { pairs: universe.length, replaced: out.replaced.length,sameName: out.sameName.length, pending: out.pending.length, legacy: out.legacy.length, undeclared } };
+}
 
 /* ★**구 칸 · 신 칸 문법은 여기 한 곳**이다 — 가리기(`maskCopyOld`)와 읽기(`parseCopyTable`)가 **같은 자**를 쓴다.
  *   (두 벌이면 한쪽만 넓어진다 · `0078` 의 문법 사본 사고와 같은 형태)

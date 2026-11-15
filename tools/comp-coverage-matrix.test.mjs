@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import {
@@ -1703,4 +1704,183 @@ test('OV3b 정본에서 판 꼴이 0 매치면 던진다 — 조용히 0 금지(
   /* 도구가 실제로 부르는지 — 정본 글자를 옛 꼴로 바꿔 끼우면 canonIdOverlap 자신이 던진다(호출을 지운 뮤턴트 M2 를 문다) */
   assert.throws(() => canonIdOverlap(['7e'], undefined, { v2: '<div id="7e" data-screen-label="7e">' }), /판 꼴 0 매치/);
   assert.throws(() => canonIdOverlap(['7e'], undefined, { v1: '<b id="7e">' }), /판 꼴 0 매치/);
+});
+
+/* ═══ CN — 정본 갈음 선언(2026-11-15 · 감독 `0433 §3-2` 단계 2 · 웨이브 F 행 CN · Kenny (b)) ═══════════════════════════════════
+ *   반입 판이 라이브 정본의 같은 id 판과 겹칠 때, 선언은 **(정본 파일, 판 id) 쌍**이다(같은 id 가 v1 · v2 에서 다른 판 — 7e·4a·4e 실측).
+ *   세 갈래: 갈음(`canonSupersedes` · 라이브 판 구간 sha256 을 박는다) · 동명이판(`canonSameIdOther`) · 병존 미처분(`canonPending` · 사유).
+ *   ★규율(문자열을 구조로 해석하는 코드): 판 구간 자르기는 **이 시험이 독립 구현**(글자 오프셋)으로 다시 센다 — 도구는 줄 단위.
+ *   ★총괄 정정(0433 위): 갈음 4(2a·4e ← v1 · 7e·4a ← v2) · 14b 는 병존 미처분으로 남는다(수로 찍는다).
+ *   ⚠️안 보는 것: 판의 그림·배치 · 갈음 판이 코드에 반영됐는가(F2R 몫) · 반입본 자체가 정본 글자와 같은가. */
+import * as CNI from './_comp-incoming.mjs';
+
+const CN_ZFILE = 'RC36-Z-codex-r3.dc.html';
+const CN_V1 = 'live-Yeona-Redesign.dc.html';
+const CN_V2 = 'live-Lumi-v2.dc.html';
+const CN_MISSING = INC_MISSING || LIVE_MISSING || (!existsSync(join(ROOT, '_comp-import', CN_V2)) && '라이브 v2 부재');
+const cnLive = (tag) => readFileSync(join(ROOT, '_comp-import', tag === 'v1' ? CN_V1 : CN_V2), 'utf8');
+const cnEntries = () => INCOMING_KNOWN.filter((k) => k.role === 'boards')
+  .map((k) => ({ file: k.file, req: k.req, boards: v2Boards(readFileSync(incomingPath(k.file), 'utf8'), k.refs || []).ids }));
+/** 독립 구현 — 글자 오프셋으로 판 시작 줄(v1 `<span id>` 가 든 줄 · v2 줄 머리 `<div id style=`)을 찾고 다음 시작 줄 앞까지(마지막 개행 뺌)를 자른다. */
+function cnRefSeg(text, tag, id) {
+  const re = tag === 'v1' ? /^.*<span id="([^"]+)".*$/gm : /^[ \t]*<div id="([^"]+)" style=.*$/gm;
+  const hits = [...text.matchAll(re)].map((m) => ({ id: m[1], at: m.index }));
+  const k = hits.findIndex((h) => h.id === id);
+  assert.ok(k >= 0, `ref: ${tag} 판 ${id} 없음`);
+  assert.equal(hits.filter((h) => h.id === id).length, 1, `ref: ${tag} 판 ${id} 중복`);
+  const next = k + 1 < hits.length ? hits[k + 1].at : text.length;
+  return { text: text.slice(hits[k].at, next).replace(/\n$/, ''), at: hits[k].at, next };
+}
+const cnSha = (s) => createHash('sha256').update(s).digest('hex');
+const cnWith = (patch) => INCOMING_KNOWN.map((k) => (k.file === CN_ZFILE ? Object.freeze({ ...k, ...patch(k) }) : k));
+const cnDrop = (field, id, canon) => cnWith((k) => ({ [field]: k[field].filter((d) => !(d.id === id && d.canon === canon)) }));
+/** 판 구간 안 글자 하나를 바꾼 정본 사본(구간 첫 글자 · 구간 마지막 줄 · 중간). */
+function cnFlip(tag, id, where) {
+  const text = cnLive(tag);
+  const seg = cnRefSeg(text, tag, id);
+  // first = 시작 줄의 마지막 글자(줄 머리 꼴을 안 깬다) · last = 구간의 마지막 글자 · middle = 가운데
+  const at = where === 'first' ? seg.at + seg.text.indexOf('\n') - 1 : where === 'last' ? seg.at + seg.text.length - 1 : seg.at + Math.floor(seg.text.length / 2);
+  const out = text.slice(0, at) + (text[at] === 'X' ? 'Y' : 'X') + text.slice(at + 1);
+  assert.notEqual(out, text, `고착 — ${tag} ${id} ${where} 변경이 입력을 안 바꿨다`);
+  return out;
+}
+
+test('CN1 ★정본 겹침 처분 절대수 — 갈음 4 · 동명이판 3 · 병존 미처분 26(14b 1 + 이전 반입 25) · 선언 없음 0 · 독립 재계산', { skip: CN_MISSING }, () => {
+  const d = CNI.canonDisposition(cnEntries());
+  assert.deepEqual(d.problems, []);
+  assert.deepEqual(d.replaced.map((x) => x.key).sort(), ['RC36-Z:2a@v1', 'RC36-Z:4a@v2', 'RC36-Z:4e@v1', 'RC36-Z:7e@v2']);
+  assert.deepEqual(d.sameName.map((x) => x.key).sort(), ['RC36-Z:4a@v1', 'RC36-Z:4e@v2', 'RC36-Z:7e@v1']);
+  assert.deepEqual(d.pending.map((x) => x.key), ['RC36-Z:14b@v1']);
+  assert.equal(d.legacy.length, 25);
+  // ★총괄 정정 — 14b 는 갈음에 없다
+  assert.ok(!d.replaced.some((x) => x.id === '14b'));
+  // 독립 재계산 — 판 시작 줄에서 직접 id 를 읽어 (요청, id, 정본) 쌍을 센다(도구의 includes 와 다른 길)
+  const heads = { v1: [...cnLive('v1').matchAll(/^.*<span id="([^"]+)".*$/gm)].map((m) => m[1]),
+    v2: [...cnLive('v2').matchAll(/^[ \t]*<div id="([^"]+)" style=.*$/gm)].map((m) => m[1]) };
+  let pairs = 0;
+  for (const e of cnEntries()) for (const id of e.boards) for (const tag of ['v1', 'v2']) if (heads[tag].includes(id)) pairs++;
+  assert.equal(pairs, 33, '정본 겹침 쌍(요청 · 판 · 정본)');
+  assert.equal(d.counts.pairs, pairs);
+  assert.equal(d.counts.replaced + d.counts.sameName + d.counts.pending + d.counts.legacy, pairs, '쌍 = 갈음 + 동명이판 + 미처분(14b) + 이전 반입');
+  assert.deepEqual([d.counts.replaced, d.counts.sameName, d.counts.pending, d.counts.legacy], [4, 3, 1, 25]);
+  console.log(`   CN1 정본 겹침 쌍 ${pairs} = 갈음 ${d.counts.replaced} · 동명이판 ${d.counts.sameName} · 병존 미처분 ${d.counts.pending + d.counts.legacy}(14b ${d.counts.pending} + 이전 반입 ${d.counts.legacy})`);
+});
+
+test('CN2 ★갈음 선언의 sha256 = 라이브 판 구간을 독립 구현으로 잘라 다시 계산한 값(4/4) · 구간 정의', { skip: CN_MISSING }, () => {
+  const k = CNI.knownOf(CN_ZFILE);
+  assert.equal(k.canonSupersedes.length, 4);
+  const want = [['2a', CN_V1, 'v1'], ['4e', CN_V1, 'v1'], ['7e', CN_V2, 'v2'], ['4a', CN_V2, 'v2']];
+  assert.deepEqual(k.canonSupersedes.map((d) => [d.id, d.canon]).sort(), want.map(([id, c]) => [id, c]).sort());
+  let n = 0;
+  for (const [id, canon, tag] of want) {
+    const d = k.canonSupersedes.find((x) => x.id === id && x.canon === canon);
+    assert.equal(d.sha256, cnSha(cnRefSeg(cnLive(tag), tag, id).text), `${canon} 판 ${id} 구간 sha`);
+    n++;
+  }
+  // 구간 정의 — 도구 쪽 자르기와 독립 구현이 4/4 같은 글자를 자른다
+  for (const [id, , tag] of want) assert.equal(CNI.canonSegments(tag, cnLive(tag)).get(id).text, cnRefSeg(cnLive(tag), tag, id).text);
+  assert.equal(CNI.canonSegments('v1', cnLive('v1')).size, 74);
+  assert.equal(CNI.canonSegments('v2', cnLive('v2')).size, 29);
+  console.log(`   CN2 갈음 sha ${n}/4 일치 · 판 구간 v1 74 · v2 29`);
+});
+
+test('CN3 ★뮤턴트 — 선언 한 줄 지우면 빨강(갈음 4 · 동명이판 3 · 병존 미처분 1 · 전부) — 선언 없는 정본 겹침', { skip: CN_MISSING }, () => {
+  const E = cnEntries();
+  const cases = [
+    ['canonSupersedes', '2a', CN_V1], ['canonSupersedes', '4e', CN_V1], ['canonSupersedes', '7e', CN_V2], ['canonSupersedes', '4a', CN_V2],
+    ['canonSameIdOther', '7e', CN_V1], ['canonSameIdOther', '4a', CN_V1], ['canonSameIdOther', '4e', CN_V2],
+    ['canonPending', '14b', CN_V1],
+  ];
+  for (const [field, id, canon] of cases) {
+    const d = CNI.canonDisposition(E, cnDrop(field, id, canon));
+    const tag = canon === CN_V1 ? 'v1' : 'v2';
+    assert.equal(d.problems.length, 1, `${field} ${id}@${tag} 를 지웠는데 문제 ${d.problems.length}: ${JSON.stringify(d.problems)}`);
+    assert.match(d.problems[0], new RegExp('선언 없는 정본 겹침.*RC36-Z:' + id + '@' + tag));
+  }
+  const none = CNI.canonDisposition(E, cnWith(() => ({ canonSupersedes: [], canonSameIdOther: [], canonPending: [] })));
+  assert.equal(none.problems.length, 8, '선언 전부 지우면 RC36-Z 쌍 8 이 전부 선언 없음');
+  console.log(`   CN3 한 줄씩 지운 뮤턴트 ${cases.length}/${cases.length} 빨강 · 전부 지움 ${none.problems.length}/8`);
+});
+
+test('CN4 ★뮤턴트 — 갈음된 라이브 판 구간이 한 글자라도 바뀌면 FAIL(「갈음된 판이 라이브에서 다시 바뀌었다 — 감독」) · 구간 밖은 안 운다', { skip: CN_MISSING }, () => {
+  const E = cnEntries();
+  let hit = 0;
+  for (const [id, tag] of [['2a', 'v1'], ['4e', 'v1'], ['7e', 'v2'], ['4a', 'v2']]) {
+    for (const where of ['first', 'middle', 'last']) {
+      const d = CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, { [tag]: cnFlip(tag, id, where) });
+      assert.equal(d.problems.length, 1, `${tag} ${id} ${where}: ${JSON.stringify(d.problems)}`);
+      assert.match(d.problems[0], /갈음된 판이 라이브에서 다시 바뀌었다 — 감독/);
+      assert.ok(d.problems[0].includes(id) && d.problems[0].includes(tag === 'v1' ? CN_V1 : CN_V2), d.problems[0]);
+      hit++;
+    }
+  }
+  // 대조군 — 처분이 갈음이 아닌 판(동명이판 · 미처분)이나 구간 밖의 변경은 안 운다(sha 는 갈음된 판 구간만 본다)
+  const quiet = [['v1', '14b', 'middle'], ['v1', '7e', 'middle'], ['v1', '4a', 'middle'], ['v2', '4e', 'middle'], ['v1', '8a', 'middle'], ['v2', '7f', 'middle'], ['v1', '2b', 'first']];
+  for (const [tag, id, where] of quiet) {
+    const d = CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, { [tag]: cnFlip(tag, id, where) });
+    assert.deepEqual(d.problems, [], `${tag} ${id} ${where} 변경은 갈음된 구간 밖인데 울었다`);
+  }
+  // 경계 — 구간 마지막 글자는 이 판 것(울림) · 다음 판 시작 줄 첫 글자는 다음 판 것(안 울림)
+  const seg2a = cnRefSeg(cnLive('v1'), 'v1', '2a');
+  const t = cnLive('v1');
+  const edit = (at) => t.slice(0, at) + (t[at] === 'X' ? 'Y' : 'X') + t.slice(at + 1);
+  assert.equal(CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, { v1: edit(seg2a.next) }).problems.length, 0, '다음 판 시작 줄은 2a 구간이 아니다');
+  assert.equal(CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, { v1: edit(seg2a.next - 2) }).problems.length, 1, '2a 구간 마지막 글자는 2a 구간이다');
+  console.log(`   CN4 구간 안 변경 ${hit}/12 빨강 · 구간 밖·갈음 아닌 판 변경 ${quiet.length}/${quiet.length} 안 움`);
+});
+
+test('CN5 ★모르면 던진다 — 모르는 정본 파일 · 그 판이 없는 정본 · 판 없는 요청 · 형식 틀린 sha · 정본 부재 · 판 id 중복', { skip: CN_MISSING }, () => {
+  const E = cnEntries();
+  const sup = CNI.knownOf(CN_ZFILE).canonSupersedes;
+  const withDecl = (field, list) => cnWith(() => ({ [field]: list }));
+  assert.throws(() => CNI.canonDisposition(E, withDecl('canonSupersedes', [{ ...sup[0], canon: 'live-Other.dc.html' }])), /모르는 정본 파일/);
+  assert.throws(() => CNI.canonDisposition(E, withDecl('canonSameIdOther', [{ id: '2a', canon: CN_V2 }])), /그 판이 없는 정본/);
+  assert.throws(() => CNI.canonDisposition(E, withDecl('canonPending', [{ id: '99z', canon: CN_V1, why: 'x' }])), /RC36-Z 의 판이 아니다/);
+  assert.throws(() => CNI.canonDisposition(E, withDecl('canonSupersedes', [{ ...sup[0], id: '8a' }])), /RC36-Z 의 판이 아니다/);
+  assert.throws(() => CNI.canonDisposition(E.filter((e) => e.req !== 'RC36-Z'), INCOMING_KNOWN), /판 파일이 항목에 없다/);
+  assert.throws(() => CNI.canonDisposition(E, withDecl('canonSupersedes', [{ ...sup[0], sha256: 'abc' }])), /sha256 형식/);
+  assert.throws(() => CNI.canonDisposition(E, withDecl('canonSupersedes', [{ id: '2a', canon: CN_V1 }])), /sha256 형식/);
+  assert.throws(() => CNI.canonDisposition(E, INCOMING_KNOWN, join(ROOT, 'tools')), /라이브 정본 부재/);
+  const dup = cnLive('v2') + '\n    <div id="7e" style="x">\n';
+  assert.throws(() => CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, { v2: dup }), /판 id 7e 가 둘/);
+  // 라이브에서 갈음된 판의 시작 줄이 사라지면(디자인이 그 판을 지웠거나 꼴을 바꿨다) = 그 판이 없는 정본 → 던짐
+  const gone = cnLive('v2').replace('\n    <div id="7e" style=', '\n    <div id="7e-x" style=');
+  assert.notEqual(gone, cnLive('v2'), '고착 — 7e 시작 줄을 못 바꿨다');
+  assert.throws(() => CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, { v2: gone }), /그 판이 없는 정본/);
+  assert.throws(() => CNI.canonSegments('v1', '<span id="a" style="x"></span><span id="b" style="y"></span>\n'), /한 줄에 판 시작이 둘/);
+  assert.throws(() => CNI.canonSegments('v2', '<div id="7e" data-screen-label="7e">'), /판 꼴 0 매치/);
+  // 같은 (판, 정본)을 두 갈래에 선언 = 문제(던짐 아님)
+  const both = CNI.canonDisposition(E, cnWith((k) => ({ canonSameIdOther: [...k.canonSameIdOther, { id: '2a', canon: CN_V1 }] })));
+  assert.ok(both.problems.some((p) => /두 갈래|두 번/.test(p)), JSON.stringify(both.problems));
+  // 낡은 이전 반입 목록 — 겹치지 않는 쌍을 올리면 문제
+  const stale = CNI.canonDisposition(E, INCOMING_KNOWN, ROOT, {}, [...CNI.CANON_LEGACY_PENDING, 'RC16-D:99z@v1']);
+  assert.ok(stale.problems.some((p) => /낡은/.test(p) && p.includes('RC16-D:99z@v1')), JSON.stringify(stale.problems));
+});
+
+test('CN6 ★이전 반입 병존 목록 — 25 쌍 · 닫힌 목록(새 반입의 겹침은 선언 없으면 FAIL)', { skip: CN_MISSING }, () => {
+  assert.equal(CNI.CANON_LEGACY_PENDING.length, 25);
+  assert.equal(new Set(CNI.CANON_LEGACY_PENDING).size, 25);
+  assert.ok(CNI.CANON_LEGACY_PENDING.every((s) => /^RC\d+-[A-Z]:\d+[a-z]@v[12]$/.test(s) && !s.startsWith('RC36-Z:')));
+  // 새 요청이 정본과 겹치는 판을 들고 오면(선언 0) 문제 — 이전 반입 목록은 닫힌 목록이다
+  const E = [...cnEntries(), { file: 'RC99-Q.dc.html', req: 'RC99-Q', boards: ['2a'] }];
+  const known = [...INCOMING_KNOWN, { file: 'RC99-Q.dc.html', req: 'RC99-Q', role: 'boards', boards: ['2a'] }];
+  const d = CNI.canonDisposition(E, known);
+  assert.equal(d.problems.length, 1, JSON.stringify(d.problems));
+  assert.match(d.problems[0], /선언 없는 정본 겹침.*RC99-Q:2a@v1/);
+});
+
+test('CN7 ★도구 출력 — incomingMatrix FAIL 0 · 한 줄에 처분 절대수 · 뮤턴트는 matrix FAIL 로 새어 나온다', { skip: CN_MISSING }, async () => {
+  const { overlapLine } = await import('./comp-coverage-matrix.mjs');
+  const im = incomingMatrix();
+  assert.deepEqual(im.fails, []);
+  const line = overlapLine(im);
+  assert.match(line, /정본 겹침 처분 33 쌍\(정본 파일, 판 id 단위\) = 갈음 4\(RC36-Z:2a@v1·RC36-Z:4a@v2·RC36-Z:4e@v1·RC36-Z:7e@v2\) · 동명이판 3\(/);
+  assert.match(line, /병존 미처분 26\(RC36-Z 14b 1 · 이전 반입 25\)/);
+  assert.match(line, /선언 없음 0/);
+  const k1 = incomingMatrix(undefined, { known: cnDrop('canonSupersedes', '2a', CN_V1) });
+  assert.ok(k1.fails.some((f) => /^incoming 정본 겹침 — 선언 없는 정본 겹침.*RC36-Z:2a@v1/.test(f)), JSON.stringify(k1.fails));
+  assert.match(overlapLine(k1), /선언 없음 1/);
+  const k2 = incomingMatrix(undefined, { textOverride: { v2: cnFlip('v2', '7e', 'middle') } });
+  assert.ok(k2.fails.some((f) => /갈음된 판이 라이브에서 다시 바뀌었다 — 감독/.test(f)), JSON.stringify(k2.fails));
+  console.log('   CN7 ' + line.slice(line.indexOf('정본 겹침 처분')));
 });

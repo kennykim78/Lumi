@@ -35,7 +35,7 @@ import { isMain } from './_is-main.mjs';
 // ★니들을 새로 만들지 않는다 — 요청 대장의 absent 니들을 **반대 방향으로** 재사용한다(지시 0032 조건 1).
 import { REQUESTS, scopedCountOf } from './request-probe.mjs';
 import { SCOPE_CONTRACT, anchorScopes } from './_scope-contract.mjs';
-import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan, incomingOverlap, canonIdOverlap } from './_comp-incoming.mjs';
+import { INCOMING_KNOWN, incomingPath, v2Boards, v2BoardSpan, incomingOverlap, canonIdOverlap, canonDisposition } from './_comp-incoming.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
@@ -2417,7 +2417,7 @@ export const INCOMING_STATUS = Object.freeze({
  * @param {object} status 선언표(시험이 뮤테이션 사본을 넣는다)
  * @returns {{rows:object[], fails:string[], missingFiles:string[]}}
  */
-export function incomingMatrix(status = INCOMING_STATUS) {
+export function incomingMatrix(status = INCOMING_STATUS, canonOpts = {}) {
   const rows = [];
   const fails = [];
   const missingFiles = [];
@@ -2450,7 +2450,11 @@ export function incomingMatrix(status = INCOMING_STATUS) {
     .map((x) => ({ file: x.file, req: x.req, boards: v2Boards(readFileSync(incomingPath(x.file), 'utf8'), x.refs || []).ids }));
   const overlap = incomingOverlap(entries);
   for (const x of overlap.problems) fails.push(`incoming 겹침 — ${x}`);
-  overlap.canon = canonIdOverlap([...new Set(entries.flatMap((e) => e.boards))]);
+  const textOverride = canonOpts.textOverride || {}; /* 시험용 틈(정본 글자 · 선언표를 바꿔 끼운다) */
+  overlap.canon = canonIdOverlap([...new Set(entries.flatMap((e) => e.boards))], undefined, textOverride);
+  /* ★정본 갈음 선언(2026-11-15 · 0433 CN) — (정본 파일, 판 id) 쌍마다 갈음 · 동명이판 · 병존 미처분 중 하나. 선언 없음 · 갈음된 라이브 판 구간 sha 어긋남 = FAIL. */
+  overlap.canonDisp = canonDisposition(entries, canonOpts.known || INCOMING_KNOWN, undefined, textOverride, canonOpts.legacy);
+  for (const x of overlap.canonDisp.problems) fails.push(`incoming 정본 겹침 — ${x}`);
   return { rows, fails, missingFiles, refs, overlap };
 }
 
@@ -2589,9 +2593,15 @@ export function eBucketLine(rows, im) {
 /** incoming 판 id 겹침 한 줄 — 갈음 · 동명이판 · 라이브 정본과의 병존을 **각각 절대수로**(처분은 선언이 한다 · 정본 병존은 세기만). */
 export function overlapLine(im) {
   const o = im.overlap;
+  const cd = o.canonDisp;
+  if (!cd) throw new Error('overlapLine: 정본 겹침 처분(canonDisp)이 없다 — incomingMatrix 가 안 채웠다');
   return `incoming 겹침 판 id ${o.overlaps.length}(고유 id ${new Set(im.rows.map((r) => r.art)).size} ← 판 ${im.rows.length}) = 갈음 ${o.superseded.length}`
     + `(${o.superseded.map((s) => `${s.key}←${s.by}`).join('·') || '없음'}) · 동명이판 ${o.sameName.length}(${o.sameName.map((s) => `${s.id}:${s.reqs.join('≠')}`).join('·') || '없음'})`
-    + ` · 라이브 정본 id 와 병존 ${o.canon.length}(${o.canon.map((c) => `${c.id}[${c.in.join('+')}]`).join('·') || '없음'}) — 병존은 세기만 하고 처분하지 않는다(정본 ① 「컴프가 마스터」)`;
+    + ` · 라이브 정본 id 와 병존 ${o.canon.length}(${o.canon.map((c) => `${c.id}[${c.in.join('+')}]`).join('·') || '없음'})`
+    + ` — 정본 겹침 처분 ${cd.counts.pairs} 쌍(정본 파일, 판 id 단위) = 갈음 ${cd.counts.replaced}(${cd.replaced.map((s) => s.key).join('·') || '없음'})`
+    + ` · 동명이판 ${cd.counts.sameName}(${cd.sameName.map((s) => s.key).join('·') || '없음'})`
+    + ` · 병존 미처분 ${cd.counts.pending + cd.counts.legacy}(${cd.pending.map((p) => `${p.req} ${p.id}`).join('·') || '없음'} ${cd.counts.pending} · 이전 반입 ${cd.counts.legacy})`
+    + ` · 선언 없음 ${cd.counts.undeclared}`;
 }
 
 const ORDER = (a, b) => {
