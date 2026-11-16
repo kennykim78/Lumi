@@ -85,6 +85,12 @@ export const BITTEN_ELSEWHERE = Object.freeze([
     why: '`for (const k of m.seen.keys()) assert.ok(k in PACK)` — 닿은 통의 내용이 팩 키인지 문다(자가 키를 만들지 않았다)' },
   { file: 'tools/measure/0226-guard.test.mjs', expr: 's.split2Big.length + s.split2Small.length', bites: 'A9',
     why: '`ghosts`·`mine` 이라는 **다른 이름**으로 `split2Big`·`split2Small` 의 내용을 `deepEqual` 로 문다' },
+  /* ★2026-11-16(웨이브 G 첫 판 · SEAL-TOP `6b70bda`·`0bed52c` 가 만든 합) — 둘 다 **읽고 ⓒ 로 판정**했다.
+     통 이름 일치(`tied`·`low`·`tie`)로는 안 보이지만 **두 통 모두 판 단위 정의 재계산에 물려 있다**(합만 닫는 게 아니다). */
+  { file: 'engine/lastCard.test.js', expr: 'tied + low', bites: '바로 위 `assert.deepEqual(b.lastCard, want, …)` + L1 의 `.code` 단언(`low`·`tie`)',
+    why: '`tied`·`low` 는 `want.code`(= `byDefinition` — 엔진과 독립 재계산)로만 세어지고, **같은 루프 위 줄이 판마다 엔진 `b.lastCard`(code 포함) = `want` 를 `deepEqual`** 로 문다 — 한 판이 tie↔low 로 뒤바뀌면 그 판에서 먼저 운다 · 손 사례는 L1 이 `low`·`tie` 를 따로 못 박는다' },
+  { file: 'tools/board-fairness.test.mjs', expr: 'row.shown + row.tie + row.low', bites: '바로 다음 줄 `row.mismatch === 0` (+ `ownerBySlot` 합 = `row.shown`)',
+    why: '`row.tie`·`row.low` 는 정의 재계산 `full.code` 로 세어지고, `mismatch` 가 **판마다 엔진 `eng.code !== full.code`**(owner·shown 포함)를 센다 — 그 수를 다음 줄이 0 으로 문다 · ⚠️통별 절대수는 안 박는다(분포 값이 아니라 정의 일치를 잠근다)' },
 ]);
 
 /**

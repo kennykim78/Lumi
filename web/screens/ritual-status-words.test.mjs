@@ -47,9 +47,13 @@ export const ALLOWED = ['context-stage.js'];
  *   이 시험이 「이름 규약이 아니라 매트릭스가 기준」이라고 스스로 적어 둔 그 자리다. 분류는 맞다: 13h 는 리추얼 표면(13a~13h)이다.
  *   넣은 뒤 **그 파일이 상태 문구 검사에 실제로 든다**(`STATUS_WORDS`·`STATUS_KEYS` 0 히트 — 소스·i18n `v2revisit.*` 값 둘 다 실측 0).
  *   ⚠️안 보는 것: 글롭을 넓혔다고 **다른** 리추얼 계열 신규 이름까지 자동으로 집는 건 아니다 — 대조(아래)가 그걸 계속 잡는다. */
+/* ★2026-11-16(웨이브 G 첫 판 고침) — **`v2-room-reveal-view` 를 글롭에 넣었다.** `13g`(3·2·1 동시 플립)가 매트릭스에서 미구현 → 착지(`0c41c39`·`bf9a52c` · 상태 superseded · impl `v2-room-reveal-view.js`)로
+ *   바뀌어 대조가 「글롭이 못 집는다」로 정확히 울었다. 분류는 맞다: 13g 는 리추얼 표면(13a~13h)이다. 넣은 뒤 **그 파일이 상태 문구 검사에 실제로 든다**
+ *   (소스 `STATUS_WORDS`·`STATUS_KEYS` 0 히트 · 쓰는 i18n `v2room.revealWait·revealBoth·revealSolo` 값 ko 3건 실측 0 — 허용 목록은 늘리지 않았다).
+ *   ⚠️글롭은 **그 한 파일**만 집는다 — `v2-room-*` 전체로 안 넓힌 것은 나머지(`v2-room.js`·`v2-room-view.js`)가 매트릭스의 리추얼 착지가 아니라서다. */
 function ritualFiles() {
   return readdirSync(HERE)
-    .filter((f) => /^(ritual-.*|context-stage|room-.*|v2-revisit-.*)\.js$/.test(f))
+    .filter((f) => /^(ritual-.*|context-stage|room-.*|v2-revisit-.*|v2-room-reveal-view)\.js$/.test(f))
     .sort();
 }
 
