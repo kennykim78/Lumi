@@ -1517,7 +1517,7 @@ svg {
 .board-event__badge {
   font-size: var(--type-caption-size);
   font-weight: 700;
-  color: var(--state-accept-fg);
+  color: var(--action-help-fg-on-light); /* K-038 ①(FX-L) 라벨 글자 대비 ≥4.5 · 바탕 파스텔 불변 */
   background: var(--state-accept-bg);
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
@@ -1532,7 +1532,7 @@ svg {
   word-break: keep-all;
   color: var(--fixed-surface-ink);
 }
-.board-event__caption { font-size: var(--type-caption-size); line-height: 1.6; color: var(--state-accept-fg); }
+.board-event__caption { font-size: var(--type-caption-size); line-height: 1.6; color: var(--action-help-fg-on-light); /* K-038 ①(FX-L) */ }
 .board-event__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--space-xs); } /* 행 규칙 · 간격 10 = comp-literal RC36-Z 22f */
 .board-event__save,
 .board-event__continue {
@@ -1566,7 +1566,7 @@ svg {
   align-self: flex-start;
   font-size: var(--type-caption-size);
   font-weight: 700;
-  color: var(--state-accept-fg);
+  color: var(--action-help-fg-on-light); /* K-038 ①(FX-L) */
   background: var(--state-accept-bg);
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-pill);
@@ -1603,8 +1603,8 @@ svg {
   border-radius: var(--radius-row);
 }
 .board-replay__tile:last-child:not(:first-child) { background: var(--state-accept-bg); }
-.board-replay__tile-label { font-size: var(--type-caption-size); font-weight: 700; color: var(--fixed-surface-label); }
-.board-replay__tile:last-child:not(:first-child) .board-replay__tile-label { color: var(--state-accept-fg); }
+.board-replay__tile-label { font-size: var(--type-caption-size); font-weight: 700; color: var(--action-help-fg-on-light); } /* K-038 ①(FX-L) · 타일 둘 다 고정 파스텔 바탕 */
+.board-replay__tile:last-child:not(:first-child) .board-replay__tile-label { color: var(--action-help-fg-on-light); }
 .board-replay__tile-text { font-size: var(--type-body-size); font-weight: 600; line-height: 1.45; word-break: keep-all; color: var(--fixed-surface-ink); }
 .board-replay__ask { font-size: var(--type-body-size); line-height: 1.65; color: var(--color-text-muted); word-break: keep-all; }
 /* 행 규칙(DS-2a · 시안 규칙 절 2.20 · 0432 §3-2) — 버튼 안 글자 줄바꿈 0 · 한 줄에 안 들어가면 세로 두 줄(DOM 순서 그대로) · comp-literal RC36-Z 22d 간격 10 */

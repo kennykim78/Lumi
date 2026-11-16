@@ -131,7 +131,12 @@ test('FE3 ★출처 — 6 값이 컴프 RC32-V 22d · 22f · 22h 구간에 리�
 });
 
 test('FE4 ★소비 — 6 역할 토큰이 tokens.css 밖 css(base.css)에서 쓰인다(token-usage 가 tokens.css 안 소비를 못 센다)', () => {
-  for (const name of Object.keys(FIXED)) assert.ok(new RegExp(`var\\(${name}\\)`).test(BASE), `${name} 소비 0`);
+  /* FX-L(K-038 ①): 타일 라벨 「모임 성향」 이 `--fixed-surface-label`(대비 3.21) 에서 `--action-help-fg-on-light` 로 옮겨 소비처가 0 이 됐다.
+     토큰 정의는 design.md §2.19 등재라 지우지 않고(삭제는 디자인 경로) 소비 단언만 면제한다 — 면제는 이 한 이름뿐(개수 단언). */
+  const UNCONSUMED = ['--fixed-surface-label'];
+  assert.equal(UNCONSUMED.length, 1);
+  for (const name of Object.keys(FIXED).filter((n) => !UNCONSUMED.includes(n))) assert.ok(new RegExp(`var\\(${name}\\)`).test(BASE), `${name} 소비 0`);
+  for (const name of UNCONSUMED) assert.equal(new RegExp(`var\\(${name}\\)`).test(BASE), false, `${name} 이 다시 소비된다 — 면제를 풀어라`);
 });
 
 test('FE5 ★RB-6 · RB-8 ① 안내 글자 — 완료 상태 글자는 help-fg 계열(바탕이 테마 추종이면 --action-help-fg · 고정이면 -on-light) · 「지난 모임 ›」 · 14j 회차 캡션', () => {
