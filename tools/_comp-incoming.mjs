@@ -559,6 +559,9 @@ function cellBasisCheck(where, basis) {
   if (Number(m[2]) < 1) throw new Error(where + ' — basis 줄이 1 이상이 아니다');
 }
 
+/** HTML 주석(`<!-- … -->`)을 걷는다 — 글자 노드를 셀 때 주석 안 글자가 새지 않게(0435 TBL2). 닫히지 않은 주석은 그대로 둔다(모르면 건드리지 않는다). */
+export const stripHtmlComments = (html) => String(html).replace(/<!--[\s\S]*?-->/g, '');
+
 /** 글자 노드 토큰(한글 든 `>…<` 사이 글자 · 유일) — ⚠️속성 값 글자(aria-label 등) · 그림 · 배치는 안 본다(「글자 노드」 만). */
 export function koTextTokens(html) {
   return [...new Set([...String(html).matchAll(/>([^<>]*[가-힣][^<>]*)</g)].map((m) => m[1].trim()))];
@@ -647,8 +650,13 @@ export function incomingSupersedeScopes(known = INCOMING_KNOWN, root = ROOT, ove
       if (!osp) throw new Error(where + ' — 앞 반입본 ' + older.file + ' 에서 판 ' + id + ' 구간을 못 잘랐다');
       const r = checkCellDecl(where, scopes[id], newText, id, root, oldSrc.slice(osp.start, osp.end));   /* 0435 F4 — 칸 이름 ↔ 바늘 묶기(앞 판 구간 글자를 같이 준다) */
       problems.push(...r.problems);
-      const oldTokens = koTextTokens(oldSrc.slice(osp.start, osp.end));
-      const newTokens = koTextTokens(newText);
+      /* ★0435 TBL2(§5 ②) — 칸이냐 통째냐는 **도구가 잰다**: 앞 판에만 있는 글자(주석 밖 글자 노드)가 0 이면 뒤 판이 앞 판을 통째로 덮은 것(= whole) · 1 이상이면 그 글자의 정본이 앞 판에 남는다(= 칸).
+       *   주석(`<!-- … -->`)은 걷고 센다 — 주석 안 `>글자<` 꼴이 글자 노드로 새면 0 이어야 할 칸이 1 이 된다. ⚠️안 보는 것: 글자 노드뿐(속성 글자 · 그림 · 배치 못 봄). */
+      const oldTokens = koTextTokens(stripHtmlComments(oldSrc.slice(osp.start, osp.end)));
+      const newTokens = koTextTokens(stripHtmlComments(newText));
+      const olderOnlyN = oldTokens.filter((t) => !newTokens.includes(t)).length;
+      if (r.mode === 'cells' && olderOnlyN === 0) problems.push('갈음 범위 어긋남: 판 ' + id + ' (' + older.req + '←' + k.req + ') 칸 선언인데 앞 판에만 있는 글자가 0 — 뒤 판이 앞 판 글자를 전부 가졌다 · 통째(whole: { why })로 적어라(0435 §5 ②)');
+      if (r.mode === 'whole' && olderOnlyN > 0) problems.push('갈음 범위 어긋남: 판 ' + id + ' (' + older.req + '←' + k.req + ') 통째 선언인데 앞 판에만 있는 글자 ' + olderOnlyN + ' — 그 글자의 정본이 없다 · 칸 목록(cells)으로 적어라(0435 §5 ②)');
       /* ★IM2 — 갈음된 **앞 반입 판 구간** sha256(선택 · `olderSha256`): 있으면 앞 판이 다시 바뀌었는지 본다(감독). 꼴이 64 hex 가 아니면 던진다. 없으면 안 본다(`shaChecked` 거짓 · 출력에 센다). */
       let shaChecked = false;
       if (Object.hasOwn(scopes[id], 'olderSha256')) {
@@ -659,7 +667,7 @@ export function incomingSupersedeScopes(known = INCOMING_KNOWN, root = ROOT, ove
         shaChecked = true;
       }
       pairs.push({ key: older.req + ':' + id, older: older.req, by: k.req, mode: r.mode, cells: r.names.length, hits: r.hits, shaChecked, bound: r.bound, removed: r.removed,
-        olderTexts: oldTokens.length, newTexts: newTokens.length, olderOnly: oldTokens.filter((t) => !newTokens.includes(t)).length });
+        olderTexts: oldTokens.length, newTexts: newTokens.length, olderOnly: olderOnlyN });
     }
   }
   pairs.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
