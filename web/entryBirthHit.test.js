@@ -6,6 +6,7 @@
  *
  *   B1 ★히트 높이 ≥ 44 — 네 칸(friendBirth · birthA · birthB · partnerBirth) × 360 · 390.
  *   B2 ★보이는 박스 불변 — 칸을 감싼 둥근 상자(= 보이는 면)의 rect 와 그 영역 스크린샷 바이트 sha 가 변경 전 값과 같다(외형 diff 0).
+ *       ※ sha 는 기록 플랫폼(win32)에서만 단언 · 그 밖은 건너뛰고 diagnostic 으로 말한다(rect 는 전 플랫폼).
  *   B3 3 회 원자료 동일.
  *
  *   B1b 패딩 면을 실제로 눌러 칸에 포커스가 가는지(칸 자체 높이는 v1 판 37 — I6 / 상자는 label · 외형 0).
@@ -32,6 +33,13 @@ const BASELINE = {
   '390/friendBirth': { box: [342, 69], sha: '7da1f2fb956f938c' }, '390/birthA': { box: [342, 69], sha: '7da1f2fb956f938c' },
   '390/birthB': { box: [342, 69], sha: '1d5ae8b946382178' }, '390/partnerBirth': { box: [342, 69], sha: '7da1f2fb956f938c' },
 };
+
+/** ★sha 기준값은 Windows(win32) Chromium 에서 기록됐다(defffab). 다른 플랫폼(CI = Linux)은 글자 래스터라이즈가 달라 같은 면도 바이트가 다르다
+ *  (CI run 43824449637 — rect 는 일치 · sha 만 다름). 그래서 sha 단언은 기록 플랫폼에서만 건다 · 본체인 rect(box) 불변은 모든 플랫폼에서 건다.
+ *  LUMI_SHA_PLATFORM 은 시험 안 주입(다른 플랫폼 경로를 이 PC 에서 시험하기 위함 · 제품 코드 아님). */
+const SHA_BASELINE_PLATFORM = 'win32';
+const PLATFORM_KEY = process.env.LUMI_SHA_PLATFORM || process.platform;
+const SHA_ENFORCED = PLATFORM_KEY === SHA_BASELINE_PLATFORM;
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 function serve() {
@@ -124,6 +132,7 @@ test('B1~B3 생년월일 칸 히트 ≥ 44 · 보이는 상자 불변 · 3회 �
   assert.equal(new Set(raws).size, 1, `B3 3회 원자료 동일 ${raws.join(' | ')}`);
   const runs = JSON.parse(raws[0]);
   t.diagnostic(`관측 ${runs.reduce((n, r) => n + r.out.length, 0)}칸 · RAW ${JSON.stringify(runs.map((r) => r.out.map((o) => [r.width, o.role, o.hitH, o.box.join('x'), o.sha])))}`);
+  let shaSkipped = 0;
   for (const r of runs) {
     assert.deepEqual(r.errors, []);
     assert.equal(r.out.length, 4, '네 칸');
@@ -133,7 +142,12 @@ test('B1~B3 생년월일 칸 히트 ≥ 44 · 보이는 상자 불변 · 3회 �
       const base0 = BASELINE[`${r.width}/${o.role}`];
       assert.ok(base0, `기준값 없음 ${r.width}/${o.role}`);
       assert.deepEqual(o.box, base0.box, `B2 ${r.width} ${o.role} 보이는 상자 rect`);
-      assert.equal(o.sha, base0.sha, `B2 ${r.width} ${o.role} 영역 스크린샷 바이트`);
+      if (SHA_ENFORCED) assert.equal(o.sha, base0.sha, `B2 ${r.width} ${o.role} 영역 스크린샷 바이트`);
+      else shaSkipped++;
     }
   }
+  /* 건너뛴 사실을 말한다(조용히 빼지 않는다) — 이 칸들은 rect(box)만 잠겼고 픽셀 바이트는 안 봤다. */
+  t.diagnostic(SHA_ENFORCED
+    ? `B2 sha 단언 ${runs.reduce((n, r) => n + r.out.length, 0)}칸 적용 · 플랫폼 ${PLATFORM_KEY}`
+    : `B2 sha 단언 건너뜀 ${shaSkipped}칸 · 플랫폼 ${PLATFORM_KEY} ≠ 기준 기록 플랫폼 ${SHA_BASELINE_PLATFORM} — 못 보는 축: 이 플랫폼의 픽셀 바이트(폰트 래스터라이즈가 달라 기준값이 안 맞는다) · rect 불변(box deepEqual)은 그대로 단언`);
 });
