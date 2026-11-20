@@ -5,8 +5,8 @@ seq:        0437
 선행:        0436 행 F · REPORT.md 2026-11-21 00:3x 머리 절 · 원자료 `C:/tmp/lumi-gopen/_workspace/0436/`
 발신:        2026-11-21T01:38+0900
               ↳ 잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-21T01:38+0900` · main `git rev-parse --short HEAD` = `9c818fe`(status clean) · 가지 워크트리 `C:/tmp/lumi-gopen` HEAD = `efeb62f`(`git branch --contains efeb62f` = `g-open-board` 뿐) · `git ls-remote origin refs/heads/main` = `d7b636b416e3…`(main 은 판정서 도착 커밋 `9c818fe` 하나가 아직 안 올라감 · 이 판정과 무관)
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0438 — FX-JOIN · FX-SEAL 수락(전수 fail 0 조건) · C2 「DOM 0」 은 0438 §3-1 「보임 0 · 눌림 0」 으로 정정
 다음보고:     0438
 읽은시각:     —
 자리:        .Lumi_doc/supervisor/
