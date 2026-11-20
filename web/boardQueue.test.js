@@ -49,7 +49,7 @@ const render = (board, labels) => BoardView(board, labels, () => {});
 const fixture = (name) => fixtureBoards().find((f) => f.name === name).board;
 
 /* ── 플래그 ─────────────────────────────────────────────────────────── */
-test('Q1 ★플래그 boardQueue — 기본 false · KR · VN 설정에 안 넣는다(켜기 0) · 오버라이드 없이는 꺼짐', () => {
+test('Q1 ★플래그 boardQueue — 기본 false · KR 켬(true) · VN 은 키 0 · 오버라이드 없이는 꺼짐', () => {
   _resetFlags();
   assert.equal(flag('boardQueue'), false);
   _setFlagsForTest({});

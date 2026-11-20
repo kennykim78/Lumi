@@ -84,7 +84,7 @@ const render = (board, lb) => BoardView(board, lb, () => {});
 const textOf = (n) => walk(n).map((x) => x._text).join('|');
 
 /* ── 플래그 · 꺼짐 ───────────────────────────────────────────────────── */
-test('E1 ★플래그 boardEvent — 기본 false · KR · VN 설정에 안 넣는다(켜기 0)', () => {
+test('E1 ★플래그 boardEvent — 기본 false · KR 켬(true) · VN 은 키 0', () => {
   _resetFlags();
   assert.equal(flag('boardEvent'), false);
   _setFlagsForTest({});

@@ -87,7 +87,7 @@ const uninstallStorage = () => { delete globalThis.localStorage; };
 const histOf = (roomId, over = {}) => ({ roomId, date: '2026-11-14', memberNicknames: NAMES.slice(), topPairs: [], closeFriends: false, ...over });
 
 /* ── 플래그 · 꺼짐 ───────────────────────────────────────────────────── */
-test('S1 ★플래그 boardSeal — 기본 false · KR · VN 설정에 안 넣는다(켜기 0)', () => {
+test('S1 ★플래그 boardSeal — 기본 false · KR 켬(true) · VN 은 키 0', () => {
   _resetFlags();
   assert.equal(flag('boardSeal'), false);
   _setFlagsForTest({});

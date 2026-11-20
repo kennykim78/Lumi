@@ -84,7 +84,7 @@ function installStorage() {
 const uninstallStorage = () => { delete globalThis.localStorage; };
 
 /* ── 플래그 · 꺼짐 ───────────────────────────────────────────────────── */
-test('R1 ★플래그 boardReplay — 기본 false · KR · VN 설정에 안 넣는다(켜기 0)', () => {
+test('R1 ★플래그 boardReplay — 기본 false · KR 켬(true) · VN 은 키 0', () => {
   _resetFlags();
   assert.equal(flag('boardReplay'), false);
   _setFlagsForTest({});
