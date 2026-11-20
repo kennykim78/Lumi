@@ -30,6 +30,7 @@
  *
  *   node tools/round-walk.mjs            # 표 + 멈춘 자리
  *   node tools/round-walk.mjs --json     # 기계 판독
+ *   node tools/round-walk.mjs --board-on # 보드 4 플래그 켜진 길(핀 0 · 큐 화면 「하나 열기」를 다 눌러 연 뒤 걷는다) — 기본은 꺼짐 핀 기준선
  */
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -49,6 +50,9 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
  *   `listen` 뒤 `address().port` 로 읽는다). 값은 `base()` 가 쓴다. */
 let PORT = 0;
 const VIEWPORT = { width: 430, height: 932 };
+/** ★보드 4 플래그 모드 — 기본(꺼짐 기준선) = 시드에 `lumi:flagOverrides` 로 보드 넷을 false 로 핀 · `--board-on`(또는 `LUMI_RW_BOARD_ON=1`) = **핀 없음**(kr config 가 켠 길 그대로 · 큐 화면을 걷는다). */
+export const QUEUE_CLICKS = new Map(); // 판 id → 호스트/본인 화면에서 「하나 열기」 누른 횟수(켜짐 모드만 채운다)
+export const BOARD_ON = (process.argv || []).includes('--board-on') || process.env.LUMI_RW_BOARD_ON === '1';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -277,15 +281,15 @@ function startServer() {
 }
 
 const base = () => `http://127.0.0.1:${PORT}`;
-const seed = (page, i = 0) => page.addInitScript(([b, n]) => {
+const seed = (page, i = 0) => page.addInitScript(([b, n, on]) => {
   try {
     localStorage.setItem('lumi:selfBirth', b);
     localStorage.setItem('lumi:selfName', n);
     localStorage.setItem('lumi:ageConfirmed', '1');
     localStorage.setItem('lumi:anonId', 'walk-anon-0001');   // ★시드 안정(궁합 시드가 여기 의존)
-    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false })); // 기준선 = 보드 플래그 꺼짐 고정(BOARD_OFF 참조)
+    if (!on) localStorage.setItem('lumi:flagOverrides', JSON.stringify({ boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false })); // 기준선 = 보드 플래그 꺼짐 고정(BOARD_OFF 참조) · 켜짐 모드는 핀 0
   } catch { /* 스토리지 미가용이면 온보딩을 그냥 통과시킨다 */ }
-}, [BIRTHS[i], NAMES[i]]);
+}, [BIRTHS[i], NAMES[i], BOARD_ON]);
 
 /**
  * ★**기다린 시간을 항상 남긴다**(지시 `0170` — 타임아웃·재시도는 **안 건드린다**).
@@ -595,7 +599,8 @@ async function walk(browser, round, opt = {}) {
     done.push('개시');
 
     /* ── ⑤ 판 — 보드가 그려졌나 ── */
-    const board = await seesLoc(page.locator('.board-card, .board-roles').first(), '.board-card, .board-roles', 6000);
+    const BSEL = BOARD_ON ? '.board-card, .board-roles, .board-queue' : '.board-card, .board-roles';
+    const board = await seesLoc(page.locator(BSEL).first(), BSEL, 6000);
     if (!board) {
       stop('판', '안이어짐', '보드 카드가 안 그려진다');
       return { ...round, done, stopAt, stopKind, stopWhy, errors, at: await snap(page) };
@@ -603,6 +608,7 @@ async function walk(browser, round, opt = {}) {
     done.push('판');
 
     /* ── ⑥ 카드 — 카드가 몇 장인가(1장 이상) ── */
+    QUEUE_CLICKS.set(round.id, await openQueueAll(page));
     const cards = await page.locator('.board-card').count();
     if (cards < 1) {
       stop('카드', '안이어짐', '보드는 떴는데 카드가 0장이다');
@@ -820,7 +826,7 @@ async function walkHost(browser, round, opt = {}) {
     /* ── ⑤⑥ 판·카드 ──
      *   ⚠️ 소프트잠금은 **보드 카드가 아니다** — 2인 궁합 결과(축 막대·점수)다.
      *   ★같은 걸음 이름 아래 **다른 산출물**을 센다. 그 사실을 여기 적는다. */
-    const boardSel = soft ? '.result-view' : '.board-card, .board-roles';
+    const boardSel = soft ? '.result-view' : (BOARD_ON ? '.board-card, .board-roles, .board-queue' : '.board-card, .board-roles');
     const board = await seesLoc(page.locator(boardSel).first(), boardSel, 8000);
     if (!board) { stop('판', '안이어짐', '호스트 화면에 결과가 안 그려진다'); return out(); }
     done.push('판');
@@ -831,7 +837,7 @@ async function walkHost(browser, round, opt = {}) {
         const rv = document.querySelector('.result-view');
         return rv ? rv.querySelectorAll(':scope > *').length : 0;
       })
-      : await page.locator('.board-card').count();
+      : (QUEUE_CLICKS.set(round.id, await openQueueAll(page)), await page.locator('.board-card').count());
     if (cards < 1) { stop('카드', '안이어짐', '결과는 떴는데 내용이 0개다'); return out({ cards }); }
     done.push('카드');
 
@@ -869,7 +875,7 @@ async function walkHost(browser, round, opt = {}) {
        *   ⚠️`0319 §5`(B) 판별을 **안 건다** — 여기 거짓은 멈춤이 아니라 「자동 추종 ↔ 직접 열기」 갈래다
        *   (늦게 따라와도 아래 직접 열기가 받는다 · `GUEST_FOLLOW_MS` 가 그 갈래의 뜻을 정한다). */
       const t0 = Date.now();
-      const guestSees = await guest.locator('.board-card, .board-roles').first()
+      const guestSees = await guest.locator(BOARD_ON ? '.board-card, .board-roles, .board-queue' : '.board-card, .board-roles').first()
         .waitFor({ state: 'visible', timeout: GUEST_FOLLOW_MS }).then(() => true).catch(() => false);
       const waited = Date.now() - t0;
       if (!guestSees) {
@@ -879,6 +885,7 @@ async function walkHost(browser, round, opt = {}) {
             `[교차] 호스트가 열었는데 게스트가 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 안에 결과에 못 닿는다`);
           return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) });
         }
+        await openQueueAll(guest);
         const after = await seesLoc(guest.locator('.board-card').first(), '.board-card', 6000);
         if (!after) {
           stop('결과·보관', '안이어짐', '[교차] 게스트가 직접 열어도 보드가 안 그려진다');
@@ -921,10 +928,28 @@ async function walkHost(browser, round, opt = {}) {
  * ⚠️상대 몫을 서버 호출로 흉내내는 판: `두사람·호스트` · `두사람·상대보기왕복`(손님 합류 = `room.php?action=join`) · `두사람·손님`(방 만들기 = `action=create`).
  *   두 기기가 **모두 브라우저**인 판은 `★두사람·교차` · `두사람·재입장`뿐이다.
  * ═════════════════════════════════════════════════════════════════════════════════════════════════ */
-/* ★보드 네 플래그(G-open 가지가 kr 설정을 true 로 켠다)는 이 기준선 판에서 **꺼짐으로 고정**한다 — 켜진 길(큐 화면 `.board-queue` · 카드 0 에서 시작)은
- *   G-open 두 판 몫이다(옛 셀렉터 `.board-card` 가 못 잡는다). **켜진 길을 이 판이 안 걷는다는 사실**을 여기 적는다. */
+/* ★보드 네 플래그(G-open 가지가 kr 설정을 true 로 켠다) — **기본 모드(기준선)는 꺼짐으로 고정**한다(핀).
+ *   `--board-on`(`BOARD_ON`) 모드는 **핀을 넣지 않는다** — config 가 켠 길 그대로이고, 보드는 카드 0 에서 시작하는 큐 화면(`.board-queue`)이라
+ *   `openQueueAll`(「하나 열기」 `.board-queue__open` 을 다 열릴 때까지 누른다 · 게이트가 있으면 「받는다」 먼저)로 연 뒤 옛 카드 걸음이 이어진다. */
 const BOARD_OFF = { boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false };
-const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, ...BOARD_OFF });
+const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, ...(BOARD_ON ? {} : BOARD_OFF) });
+
+/** 큐 화면이 서 있으면 「하나 열기」를 다 열릴 때까지 누른다(게이트 `.board-queue__gate-accept` 가 있으면 먼저 받는다). 누른 횟수를 돌려준다 · 큐가 없으면 0(꺼짐 길과 2인 소프트잠금은 그대로). */
+async function openQueueAll(page) {
+  if (!BOARD_ON) return 0;
+  const q = page.locator('.board-queue').first();
+  if (!(await q.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false))) return 0;
+  const accept = page.locator('.board-queue__gate-accept:visible').first();
+  if (await accept.count()) await accept.click({ timeout: 2000 }).catch(() => {});
+  const openBtn = page.locator('.board-queue__open').first();
+  let n = 0;
+  for (let guard = 0; guard < 60; guard += 1) {
+    if (!(await openBtn.isVisible().catch(() => false)) || !(await openBtn.isEnabled().catch(() => false))) break;
+    await openBtn.click({ timeout: 2000 }).catch(() => {});
+    n += 1;
+  }
+  return n;
+}
 const ROOM_LINK_SEL = 'a[href="#/v2/room"]';
 const GUEST_BIRTH_DIGITS = BIRTHS[1].replace(/-/g, '');
 /** 접힌 행(부르는 이름 · 태어난 시)을 먼저 누른다 — `web/v2*.test.js` 의 `OPEN_FOLD` 와 같은 손(여기선 편 행 수를 돌려준다). */
@@ -1234,6 +1259,7 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
         + `  [${STEPS.map((s) => (r.done.includes(s) ? '●' : '○')).join('')}]`
         + (r.stopAt ? `  멈춤 **${r.stopAt}** · ${r.stopKind} — ${r.stopWhy}` : `  끝까지 · 카드 ${r.cards}장`));
       if (r.stopAt && r.at) console.log(`       화면: ${r.at.slice(0, 150)}`);
+      if (BOARD_ON && QUEUE_CLICKS.has(r.id)) console.log(`       👁 큐 「하나 열기」 누름 ${QUEUE_CLICKS.get(r.id)}회`);
       if (r.errors.length) console.log(`       ⚠️ 콘솔 오류 ${r.errors.length}: ${r.errors[0].slice(0, 90)}`);
       for (const o of (r.observe || [])) console.log(`       👁 관측 ${o.name}: ${o.value}`);
     }
