@@ -25,7 +25,7 @@ const mk = (tag, cls, text) => {
  * 봉인 카드 + 「오늘은 여기까지」. 서는 때 = 열린 카드가 1장 이상이고 안 연 카드가 정확히 1장(컴프 글자가 「하나」 — 다른 수의 글자는 없다).
  * @param {(key: string, vars?: object) => string} t
  * @param {{sealed?: boolean, onSeal?: (n: number) => void, onUnseal?: () => void, last?: {nameOf: (id: string) => string}}} [ctx] `sealed` = 이 방이 이미 봉인돼 있다(재진입 복원 — 호출부가 저장된 기록에서 읽어 넘긴다). 카드 메모리만으론 라우트를 나가면 사라진다. `last` = S-1 마지막 카드(없으면 노드째 안 만든다).
- * @returns {{el: HTMLElement, update: (state: {remaining: () => number, openedCount: () => number}, extra?: {last?: {shown: boolean, ownerId: string|null}}) => void}}
+ * @returns {{el: HTMLElement, update: (state: {remaining: () => number, openedCount: () => number}, extra?: {last?: {shown: boolean, ownerId: string|null}}) => void, isSealed: () => boolean}}
  */
 export function createSealCard(t, ctx = {}) {
   const el = mk('section', 'board-seal');
@@ -74,12 +74,14 @@ export function createSealCard(t, ctx = {}) {
       lastEl.hidden = !name;
     }
     // 봉인한 뒤 마지막 카드를 열었다 = 봉인을 거둔다(한 번).
+    // ★FX-SEAL(판정 0437 §4-2) 뒤로 **UI 는 여기에 안 닿는다** — 봉인한 순간 큐 판이 「다 연」 상태가 되어 열기를 안 받는다(boardSeal.test SX2 잠금).
+    //   함수는 지우지 않았다(판정 그대로) — 봉인 전 시절 기기 메모리(다 연 큐 + 봉인 기록)가 들어오면 이 길이 헛 봉인을 거둔다.
     if (sealed && remaining === 0) {
       sealed = false;
       if (typeof ctx.onUnseal === 'function') ctx.onUnseal();
     }
   };
-  return { el, update };
+  return { el, update, isSealed: () => sealed };
 }
 
 /**

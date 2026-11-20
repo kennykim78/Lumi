@@ -176,7 +176,7 @@ test('S5 ★카드는 「열린 카드 1장 이상 · 안 연 카드 정확히 1
   assert.equal(unit.el.hidden, false);
 });
 
-test('S6 ★「오늘은 여기까지」 = onSeal(안 연 수 1) 정확히 1번 후 비활성 · 봉인 뒤 마지막을 열면 onUnseal 정확히 1번 · 봉인 없이 열면 onUnseal 0', () => {
+test('S6 ★「오늘은 여기까지」 = onSeal(안 연 수 1) 정확히 1번 후 비활성 · 봉인 뒤 열기 단추는 비활성(FX-SEAL · 0437 — 전엔 마지막이 열리며 onUnseal 1번) · 봉인 없이 열면 onUnseal 0', () => {
   const log = [];
   const el = BoardView(sixBoard(), onLabels({ onSeal: (n) => log.push(['seal', n]), onUnseal: () => log.push(['unseal']) }), () => {});
   openUntilRemaining(el, 1);
@@ -184,15 +184,17 @@ test('S6 ★「오늘은 여기까지」 = onSeal(안 연 수 1) 정확히 1번 
   done.click(); done.click();
   assert.deepEqual(log, [['seal', 1]]);
   assert.equal(done.disabled, true);
+  assert.equal(openBtnOf(el).disabled, true, '봉인 뒤에도 열기 단추가 눌린다');
   openBtnOf(el).click();
-  assert.deepEqual(log, [['seal', 1], ['unseal']]);
+  assert.equal(remainingOf(el), 1, '봉인한 장이 열렸다');
+  assert.deepEqual(log, [['seal', 1]], '봉인 뒤 UI 가 해제 길에 닿았다');
   const log2 = [];
   const el2 = BoardView(sixBoard(), onLabels({ onSeal: () => log2.push('seal'), onUnseal: () => log2.push('unseal') }), () => {});
   openUntilRemaining(el2, 0);
   assert.deepEqual(log2, [], '봉인 안 했는데 호출이 났다');
 });
 
-test('S13 ★재진입(D-C2 · qa-C) — 봉인 기록이 있는 방으로 다시 들어오면 카드가 「이미 봉인」으로 선다: 버튼 비활성 · 다시 눌러도 onSeal 0 · 마지막을 열면 onUnseal 정확히 1번(헛 봉인 0)', () => {
+test('S13 ★재진입(D-C2 · qa-C) — 봉인 기록이 있는 방으로 다시 들어오면 카드가 「이미 봉인」으로 선다: 버튼 비활성 · 다시 눌러도 onSeal 0 · 열기 단추도 비활성이라 봉인이 남는다(FX-SEAL · 0437 — 전엔 마지막을 열면 봉인이 풀렸다)', () => {
   const { m } = installStorage();
   try {
     H.clearHistory();
@@ -215,9 +217,10 @@ test('S13 ★재진입(D-C2 · qa-C) — 봉인 기록이 있는 방으로 다�
     assert.equal(byClass(card, 'board-seal__done')[0].disabled, true, '재진입했더니 「오늘은 여기까지」가 다시 눌린다');
     byClass(card, 'board-seal__done')[0].click();
     assert.deepEqual(H.getHistory(roomId).seal, { n: 1, at: 1000 }, '비활성 버튼 재클릭이 봉인을 다시 썼다');
+    assert.equal(openBtnOf(el).disabled, true, '이미 봉인된 방인데 열기 단추가 눌린다');
     openBtnOf(el).click();
-    assert.equal(remainingOf(el), 0);
-    assert.equal('seal' in H.getHistory(roomId), false, '다 열었는데 헛 봉인이 남았다');
+    assert.equal(remainingOf(el), 1, '이미 봉인된 방에서 봉인한 장이 열렸다');
+    assert.deepEqual(H.getHistory(roomId).seal, { n: 1, at: 1000 }, '재진입 뒤 봉인이 사라졌다');
     assert.ok(m.get('lumi:history'), '대조군 실패 — 기록 키가 사라졌다');
     // 봉인 기록이 없던 방은 재진입해도 카드가 새로(눌릴 수 있게) 선다 — 대조군.
     H.saveHistory(histOf('r-seal-fresh'));
@@ -452,6 +455,68 @@ test('S17 ★개봉 틀 CSS — 새 클래스는 R6d 표지 블록 안 · 토큰
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(block), false);
   assert.equal((block.match(/1px dashed/g) || []).length, 1, '점선 틀이 둘이 됐다(재사용이 아니다)');
   assert.match(block, /\.board-seal__done,\s*\.board-seal__release\s*\{[^}]*min-height:\s*48px/);
+});
+
+/* ── ★FX-SEAL(판정 0437 §4-2 · §5 C2) — 봉인한 순간 큐 판 = 이미 있는 「다 연」 상태 ─────────────────────
+   결함: 봉인 뒤에도 큐 판이 「2단계/3 · 하나 열기 · 1개 남았어요」 활성으로 남았고, 누르면 봉인 카드가 「다음 모임에서 열려요」라 한 그 장이
+   지금 열리며 봉인이 풀렸다(한 화면이 두 말). 정본 22h · 14f 에는 그 상태가 없다.
+   ★정의(구현을 안 베낀다): 「다 연」 상태 = **같은 판을 봉인 없이 끝까지 연 큐 판**의 모습이다 — 그걸 따로 그려 칸별로 비교한다.
+     비교 칸 = 단계 글자 · 막 셋의 클래스 · 「카드 열기」 막 채움 · 더미/열기 단추/남은 수의 hidden · 열기 단추 disabled · 마무리 구역(qWrap) hidden 목록.
+     ⚠️비교에서 뺀 칸 2(세고 적는다): 더미 배지 숫자 · 남은 수 글자(둘 다 hidden 노드 안 · 봉인 판은 1 · 다 연 판은 0 — 숨은 글자다).
+   ⛔안 본다: 실브라우저 · CSS · 캡처(그건 _workspace/0437 4 칸) · 봉인 카드 자신의 모양(S5 · S6 몫). */
+const panelShape = (el) => {
+  const one = (c) => byClass(el, c)[0];
+  return {
+    step: one('board-queue__step')._text,
+    acts: byClass(el, 'board-queue__act').map((a) => a.className),
+    fill: byClass(el, 'board-queue__act')[1].style._p['--board-queue-fill'],
+    stackHidden: one('board-queue__stack').hidden,
+    openHidden: openBtnOf(el).hidden,
+    openDisabled: openBtnOf(el).disabled,
+    remainingHidden: one('board-queue__remaining').hidden,
+    wrapHidden: byClass(el, 'board-queue__wrap').map((n) => n.hidden),
+  };
+};
+const doneShape = () => { Q._resetQueueMemoryForTest(); const el = BoardView(sixBoard(), onLabels(null), () => {}); openUntilRemaining(el, 0); return panelShape(el); };
+
+test('SX1 ★FX-SEAL — 「오늘은 여기까지」를 누른 순간 큐 판 = 봉인 없이 다 연 판과 같은 모습(3단계 · 열기 단추 숨김 · 남은 수 숨김 · 마무리 구역 섬)', () => {
+  const want = doneShape();
+  assert.equal(want.step, t('board.queue.step', { n: 3 }), '대조군 실패 — 다 연 판이 3단계가 아니다');
+  assert.equal(want.openHidden, true, '대조군 실패 — 다 연 판에 열기 단추가 보인다');
+  Q._resetQueueMemoryForTest();
+  const el = BoardView(sixBoard(), onLabels({ onSeal() {}, onUnseal() {} }), () => {});
+  openUntilRemaining(el, 1);
+  const before = panelShape(el);
+  assert.equal(before.openHidden, false, '대조군 실패 — 봉인 전인데 열기 단추가 숨었다');
+  assert.notDeepEqual(before, want, '대조군 실패 — 봉인 전 판이 이미 다 연 모습이다(이 비교가 공허하다)');
+  byClass(sealOf(el), 'board-seal__done')[0].click();
+  assert.deepEqual(panelShape(el), want, '봉인했는데 큐 판이 「다 연」 상태가 아니다');
+  assert.equal(sealOf(el).hidden, false, '봉인 카드가 사라졌다(봉인 면은 남아야 한다)');
+  const items = byClass(el, 'board-queue__item');
+  assert.equal(items.filter((n) => !n.hidden).length, items.length - 1, '봉인된 한 장이 열렸다(또는 열린 장이 닫혔다)');
+});
+
+test('SX2 ★FX-SEAL — 봉인 뒤 UI 에서 해제 길(onUnseal)에 안 닿는다: 열기 단추를 억지로 눌러도 안 열림 · onUnseal 0 · 재진입(이미 봉인) 판도 처음부터 다 연 모습', () => {
+  const log = [];
+  Q._resetQueueMemoryForTest();
+  const el = BoardView(sixBoard(), onLabels({ onSeal: (n) => log.push(['seal', n]), onUnseal: () => log.push(['unseal']) }), () => {});
+  openUntilRemaining(el, 1);
+  byClass(sealOf(el), 'board-seal__done')[0].click();
+  const btn = openBtnOf(el);
+  for (let i = 0; i < 3; i += 1) for (const fn of btn.listeners.click || []) fn({ type: 'click' });   // disabled · hidden 을 건너뛴 억지 호출
+  assert.equal(remainingOf(el), 1, '봉인한 장이 열렸다');
+  assert.deepEqual(log, [['seal', 1]], 'UI 가 해제 길에 닿았다');
+  // 재진입 — 같은 문서 · 큐 기억 복원 · 기록에 봉인이 있다(sealed: true)
+  const re = BoardView(sixBoard(), onLabels({ sealed: true, onSeal: (n) => log.push(['seal', n]), onUnseal: () => log.push(['unseal']) }), () => {});
+  assert.equal(remainingOf(re), 1, '재진입 대조군 실패 — 큐가 복원되지 않았다');
+  assert.deepEqual(panelShape(re), doneShape(), '이미 봉인된 방으로 다시 들어왔는데 큐 판이 「다 연」 상태가 아니다');
+  assert.deepEqual(log, [['seal', 1]]);
+  // 해제 함수 자체는 지우지 않았다 — 모듈 단위로는 그대로 산다(봉인 상태에서 안 연 수 0 을 받으면 onUnseal 정확히 1번).
+  const ulog = [];
+  const unit = S.createSealCard(t, { sealed: true, onUnseal: () => ulog.push('unseal') });
+  unit.update({ remaining: () => 0, openedCount: () => 6 });
+  unit.update({ remaining: () => 0, openedCount: () => 6 });
+  assert.deepEqual(ulog, ['unseal'], '해제 함수가 사라졌거나 두 번 불린다');
 });
 
 /* ── S-1 마지막 카드(0434 §6-1 · SEAL-TOP · 컴프 RC32-V 22h 위 카드 「오늘 모임은 결국 {이름}님 덕분에 완성됐네요」) ─────────────────────

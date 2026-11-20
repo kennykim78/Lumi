@@ -780,7 +780,11 @@ export function BoardView(board, labels, onShare) {
     const echo = (Number.isInteger(board && board.seed) && board.roomId != null)
       ? createEcho(t, board, labels.motion || {}) : null;
     /* ★R6d(행 8 · 플래그 `boardSeal`) — `labels.seal` 이 있을 때만 봉인 카드(안 연 카드 하나 · 「오늘은 여기까지」). 꺼짐 = 키가 아예 없어 이 줄이 안 돈다(바이트 동일). 판 전체 대상 · 이름 0. */
-    const seal = labels.seal ? createSealCard(t, labels.seal) : null;
+    /* ★FX-SEAL(판정 0437 §4-2) — 봉인한 순간 다시 동기화해 큐 판 · 마무리 구역을 「다 연」 상태로 그린다(호출부 onSeal 은 그대로 먼저 · 새 글자 0). */
+    const seal = labels.seal
+      ? createSealCard(t, { ...labels.seal, onSeal: (n) => { if (typeof labels.seal.onSeal === 'function') labels.seal.onSeal(n); sync(); } })
+      : null;
+    const sealedNow = () => !!(seal && seal.isSealed());
     const sync = () => {
       for (const it of qItems) {
         const shown = state.isShown(it.id);
@@ -792,7 +796,7 @@ export function BoardView(board, labels, onShare) {
           if (echo) echo.onReveal();
         }
       }
-      for (const n of qWrap) n.hidden = state.act() !== 3;
+      for (const n of qWrap) n.hidden = state.act() !== 3 && !sealedNow();
       if (panel) panel.update();
       /* ★S-1(0434 SEAL-TOP) 마지막 카드의 주인 — **공개된 카드만** 모아 엔진 순수 함수로 다시 센다(안 연 카드 = 봉인될 카드는 안 센다 · 집계 카드는 엔진 카드가 아니라 `card` 가 null).
        *   게이트로 가려진 카드(villain 「넘길게요」)도 isShown 이 거짓이라 안 센다. 계산은 엔진 · 이 줄은 모으기만 한다(타이브레이크 0 · rng 0). */
@@ -806,7 +810,7 @@ export function BoardView(board, labels, onShare) {
       try { relCard = renderAggregateCard({ shown: true, traitKey: rel.agg.traitKey, n: rel.agg.n, total: rel.agg.total, majority: rel.agg.majority }, t); } catch { relCard = null; }
       if (relCard) qSlot.appendChild(createReleasedSeal(t, { card: relCard, onOpen: rel.onOpen }).el);
     }
-    panel = createQueuePanel(t, state, { memberCount, onChange: sync });
+    panel = createQueuePanel(t, state, { memberCount, onChange: sync, ...(seal ? { isClosed: sealedNow } : {}) });
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
     if (seal) qSlot.appendChild(seal.el);

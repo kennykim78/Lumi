@@ -88,7 +88,9 @@ const mk = (tag, cls, text) => {
  * 큐 패널(막 프로그레스 · 덮인 더미 · 게이트 · 하나 열기 · 남은 개수). 상태가 바뀌면 `update()`.
  * @param {(key: string, vars?: object) => string} t
  * @param {ReturnType<typeof createQueueState>} state
- * @param {{memberCount: number, onChange: () => void}} ctx
+ * @param {{memberCount: number, onChange: () => void, isClosed?: () => boolean}} ctx `isClosed` = 이 판이 봉인됐다(★FX-SEAL · 판정 0437 §4-2) —
+ *   참이면 남은 카드가 있어도 **이미 있는 「다 연」 상태**(3단계 마무리 · 열기 단추 숨김+비활성 · 남은 수 숨김 · 채움 끝)로 그리고 열기를 받지 않는다.
+ *   새 글자 · 새 클래스 0(act 3 의 기존 모습 그대로). 없으면 예전 그대로.
  * @returns {{el: HTMLElement, update: () => void}}
  */
 export function createQueuePanel(t, state, ctx) {
@@ -150,14 +152,16 @@ export function createQueuePanel(t, state, ctx) {
 
   const openBtn = mk('button', 'btn btn--primary btn--block tap board-queue__open', t('board.queue.openOne'));
   openBtn.type = 'button';
-  openBtn.addEventListener('click', () => { if (state.openNext() != null) ctx.onChange(); });
+  const closed = () => typeof ctx.isClosed === 'function' && ctx.isClosed() === true;
+  openBtn.addEventListener('click', () => { if (closed()) return; if (state.openNext() != null) ctx.onChange(); });
   el.appendChild(openBtn);
   const remaining = mk('p', 'board-queue__remaining t-caption t-faint');
   remaining.setAttribute('aria-live', 'polite');
   el.appendChild(remaining);
 
   const update = () => {
-    const act = state.act();
+    const isClosed = closed();
+    const act = isClosed ? 3 : state.act();
     const total = state.total();
     step.textContent = t('board.queue.step', { n: act });
     actEls.forEach((a, i) => {
@@ -165,7 +169,7 @@ export function createQueuePanel(t, state, ctx) {
       a.className = `board-queue__act board-queue__act--${mode}`;
     });
     // 「카드 열기」 막의 채움 = 열린 비율(막대만 · 숫자 % 글자 0).
-    const ratio = total === 0 ? 1 : state.openedCount() / total;
+    const ratio = isClosed || total === 0 ? 1 : state.openedCount() / total;
     actEls[1].style.setProperty('--board-queue-fill', `${Math.round(ratio * 100)}%`);
     badge.textContent = String(state.remaining());
     title.textContent = t('board.queue.title', { count: total });
@@ -173,7 +177,7 @@ export function createQueuePanel(t, state, ctx) {
     stack.hidden = act === 3;
     openBtn.hidden = act === 3;
     remaining.hidden = act === 3;
-    openBtn.disabled = !state.canOpen();
+    openBtn.disabled = isClosed || !state.canOpen();
     if (skipBtn) {
       skipBtn.setAttribute('aria-pressed', String(state.gate === 'skipped'));
       acceptBtn.setAttribute('aria-pressed', String(state.gate === 'accepted'));
