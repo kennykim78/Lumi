@@ -469,7 +469,7 @@ const panelShape = (el) => {
   return {
     step: one('board-queue__step')._text,
     acts: byClass(el, 'board-queue__act').map((a) => a.className),
-    fill: byClass(el, 'board-queue__act')[1].style._p['--board-queue-fill'],
+    fill: Object.entries(byClass(el, 'board-queue__act')[1].style._p).find(([k]) => k === '--board-queue-fill')?.[1],
     stackHidden: one('board-queue__stack').hidden,
     openHidden: openBtnOf(el).hidden,
     openDisabled: openBtnOf(el).disabled,
