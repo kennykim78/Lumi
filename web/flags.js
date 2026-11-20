@@ -73,23 +73,23 @@ const DEFAULT_FLAGS = Object.freeze({
    *   가리는 것 = pick 요청 · 대기 폴러 · picked 키 읽기 · 걸음 ② 화면 둘. 꺼짐 = 두 사람 방 · 파티 방 요청 본문 · 화면 바이트 동일. */
   v2PairReveal: false,
   /* ★2026-11-14(R4-14a · 판정 `0429` §4 행 8 · `0415` §2-1 · 판 live `14a`) — **옛 파티 보드**(`#/party → #/board`)의 3막 · 프로그레스 · Secret Queue · 게이트.
-   *   **기본 false** · 국가 설정(`locale/kr` · `locale/vn`)에 **넣지 않는다**(설정 미로드 폴백도 false · 설정 파일도 없음) — KR 도 꺼짐.
-   *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
+   *   **코드 기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(가지 `g-open-board` 커밋 `4ee00c0` · 넷 묶음) · vn = 키 없음 — 되돌리기 = kr 의 이 키 삭제.
+   *   브라우저 1대 덮어쓰기 = `lumi:flagOverrides`(시험 기준선 고정에도 쓴다).
    *   꺼짐 = 보드 화면 · 요청 본문 바이트 동일(호출부가 labels 에 `queue` 키를 안 넣는다). `#/v2/*` 표면에는 안 붙는다. */
   boardQueue: false,
   /* ★2026-11-14(R6b · 판정 `0430` §4-3 행 6 · `0411` §4 행 5 · 판 반입본 22f=14d · 22g=14j) — **옛 파티 보드**의 Event 카드(이번 모임 구성) + Event 3종(진행 이벤트).
-   *   **기본 false** · 국가 설정(`locale/kr` · `locale/vn`)에 **넣지 않는다**(설정 미로드 폴백도 false · 설정 파일도 없음) — KR 도 꺼짐.
-   *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
+   *   **코드 기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(가지 `g-open-board` 커밋 `4ee00c0` · 넷 묶음) · vn = 키 없음 — 되돌리기 = kr 의 이 키 삭제.
+   *   브라우저 1대 덮어쓰기 = `lumi:flagOverrides`(시험 기준선 고정에도 쓴다).
    *   꺼짐 = 보드 화면 · 요청 본문 바이트 동일(호출부가 labels 에 `event` 키를 안 넣는다). 매운맛 게이트 적용 0(0415 N5 · 22g 주석). */
   boardEvent: false,
   /* ★2026-11-14(R6c · 판정 `0430` §4-3 행 7 · `0411` §4 행 6 · 판 반입본 22d=14e · 22i=14i · 진입 = `0421` §3 항 5 ⓑ) — **옛 파티 보드** 다음날 홈 Replay 카드 + 히스토리 목록(사람 탭 머리 「지난 모임 ›」).
-   *   **기본 false** · 국가 설정(`locale/kr` · `locale/vn`)에 **넣지 않는다**(설정 미로드 폴백도 false · 설정 파일도 없음) — KR 도 꺼짐.
-   *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
+   *   **코드 기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(가지 `g-open-board` 커밋 `4ee00c0` · 넷 묶음) · vn = 키 없음 — 되돌리기 = kr 의 이 키 삭제.
+   *   브라우저 1대 덮어쓰기 = `lumi:flagOverrides`(시험 기준선 고정에도 쓴다).
    *   꺼짐 = 보드 화면 · 요청 본문 · 스냅샷 바이트 동일(호출부가 `replay` · `replayRow` · `historyEntry` 키를 **아예 안 넣고** 목록 라우트는 열리지 않는다). */
   boardReplay: false,
   /* ★2026-11-14(R6d · 판정 `0430` §4-3 행 8 · `0411` §4 행 7 · 판 반입본 22h=14f) — **옛 파티 보드** 봉인 카드(「카드 하나는 안 열었어요」 · 「오늘은 여기까지」).
-   *   **기본 false** · 국가 설정(`locale/kr` · `locale/vn`)에 **넣지 않는다** — KR 도 꺼짐. 큐(`boardQueue`)가 서 있는 판에서만 의미가 있다(안 연 카드 = 큐 개념).
-   *   켜는 길 = `lumi:flagOverrides` 한 곳(브라우저 1대) · 켜는 커밋은 G-open 몫(이 웨이브 켜기 0).
+   *   **코드 기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(가지 `g-open-board` 커밋 `4ee00c0` · 넷 묶음) · vn = 키 없음 — 되돌리기 = kr 의 이 키 삭제. 큐(`boardQueue`)가 서 있는 판에서만 의미가 있다(안 연 카드 = 큐 개념).
+   *   브라우저 1대 덮어쓰기 = `lumi:flagOverrides`(시험 기준선 고정에도 쓴다).
    *   꺼짐 = 보드 화면 · 요청 본문 · 스냅샷 바이트 동일(호출부가 `seal` 키를 **아예 안 넣고** 개봉 호출도 안 한다). 호스트 기기 로컬(`lumi:history`)만 · 서버 0. */
   boardSeal: false,
 });
