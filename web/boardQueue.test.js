@@ -54,10 +54,9 @@ test('Q1 ★플래그 boardQueue — 기본 false · KR · VN 설정에 안 넣�
   assert.equal(flag('boardQueue'), false);
   _setFlagsForTest({});
   assert.equal(flag('boardQueue'), false);
-  for (const c of ['kr', 'vn']) {
-    const cfg = JSON.parse(read(`locale/${c}/config.json`));
-    assert.equal(Object.hasOwn(cfg.features || {}, 'boardQueue'), false, `${c} 설정에 boardQueue 가 들어왔다 — 켜기는 이 웨이브 몫이 아니다`);
-  }
+  /* ★G-open 가지(0436): kr 설정만 true · vn 은 키 0 · 코드 기본값은 false 그대로. */
+  assert.equal(JSON.parse(read('locale/kr/config.json')).features.boardQueue, true, 'kr 설정에 boardQueue: true 가 없다');
+  assert.equal(Object.hasOwn(JSON.parse(read('locale/vn/config.json')).features || {}, 'boardQueue'), false, 'vn 설정에 boardQueue 가 들어왔다');
   const src = read('web/flags.js');
   assert.match(src, /boardQueue:\s*false,/, 'DEFAULT_FLAGS 에 boardQueue: false 가 없다');
   assert.equal(/boardQueue:\s*true/.test(src), false);

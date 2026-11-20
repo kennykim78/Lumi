@@ -15,6 +15,10 @@
     "discoveryWhyEnabled": false,
     "v2Share": true,
     "v2CoupleDoor": true,
-    "v2Revisit": false
+    "v2Revisit": false,
+    "boardQueue": true,
+    "boardEvent": true,
+    "boardReplay": true,
+    "boardSeal": true
   }
 }

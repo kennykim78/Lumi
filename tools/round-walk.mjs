@@ -283,6 +283,7 @@ const seed = (page, i = 0) => page.addInitScript(([b, n]) => {
     localStorage.setItem('lumi:selfName', n);
     localStorage.setItem('lumi:ageConfirmed', '1');
     localStorage.setItem('lumi:anonId', 'walk-anon-0001');   // ★시드 안정(궁합 시드가 여기 의존)
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false })); // 기준선 = 보드 플래그 꺼짐 고정(BOARD_OFF 참조)
   } catch { /* 스토리지 미가용이면 온보딩을 그냥 통과시킨다 */ }
 }, [BIRTHS[i], NAMES[i]]);
 
@@ -920,7 +921,10 @@ async function walkHost(browser, round, opt = {}) {
  * ⚠️상대 몫을 서버 호출로 흉내내는 판: `두사람·호스트` · `두사람·상대보기왕복`(손님 합류 = `room.php?action=join`) · `두사람·손님`(방 만들기 = `action=create`).
  *   두 기기가 **모두 브라우저**인 판은 `★두사람·교차` · `두사람·재입장`뿐이다.
  * ═════════════════════════════════════════════════════════════════════════════════════════════════ */
-const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true });
+/* ★보드 네 플래그(G-open 가지가 kr 설정을 true 로 켠다)는 이 기준선 판에서 **꺼짐으로 고정**한다 — 켜진 길(큐 화면 `.board-queue` · 카드 0 에서 시작)은
+ *   G-open 두 판 몫이다(옛 셀렉터 `.board-card` 가 못 잡는다). **켜진 길을 이 판이 안 걷는다는 사실**을 여기 적는다. */
+const BOARD_OFF = { boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false };
+const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, ...BOARD_OFF });
 const ROOM_LINK_SEL = 'a[href="#/v2/room"]';
 const GUEST_BIRTH_DIGITS = BIRTHS[1].replace(/-/g, '');
 /** 접힌 행(부르는 이름 · 태어난 시)을 먼저 누른다 — `web/v2*.test.js` 의 `OPEN_FOLD` 와 같은 손(여기선 편 행 수를 돌려준다). */
