@@ -28,7 +28,7 @@ import {
   forgetActiveRoom,
 } from './roomClient.js';
 import { startPolling } from './poller.js';
-import { flag } from './flags.js';
+import { flag, loadFlags } from './flags.js';
 import { loadEnginePack, loadDiscoveryPack } from './contentClient.js';
 // CW-C W-B: 발견 경험 블록(C-2 왜? · C-6 내일 예고). 게스트 보드는 host(app.js)와 **대칭**으로
 //   같은 헬퍼·같은 근거(combo)·같은 salt 를 쓴다 — 두 표면의 문구가 갈리지 않게.
@@ -1129,7 +1129,12 @@ function renderV2Join(root, roomId, room, init = null) {
 }
 
 export async function boot() {
-  await initI18n();
+  /* ★0437 FX-JOIN — 호스트(app.js boot)와 **대칭**: 나라는 initI18n 의 동기 앞부분에서 정해지므로 플래그 읽기를 나란히 띄우고
+   *   둘 다 기다린 뒤 그린다. 전엔 손님 기기의 flag() 가 전부 코드 기본값이었다(보드 넷 · v2Share · discoveryWhyEnabled …).
+   *   config 는 연령 하한(primeGuestMinAge)과 한 약속을 나눠 쓴다(요청 1 회) · 실패/3 초 초과 = 기본값 폴백(flags.js). */
+  const i18nReady = initI18n();
+  const flagsReady = loadFlags(getCountry());
+  await Promise.all([i18nReady, flagsReady]);
   primeGuestMinAge(); // (180) 나라가 정해진 직후 하한을 미리 읽는다(제출 때 기다림 0 · 실패 = 폴백 · throw 0)
   document.documentElement.lang = getLanguage();
   trackSessionStart({ language: getLanguage(), via: 'web_join' });
