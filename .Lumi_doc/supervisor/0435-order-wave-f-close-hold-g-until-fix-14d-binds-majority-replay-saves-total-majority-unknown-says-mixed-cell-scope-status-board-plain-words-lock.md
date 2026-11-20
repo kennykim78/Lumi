@@ -5,8 +5,8 @@ seq:        0435
 선행:        0434
 발신:        2026-11-16T06:50+0900
               ↳ ★잰 방법: director 셸 `date '+%Y-%m-%dT%H:%M%z'` = `2026-11-16T06:05+0900`(측정 · 집필 뒤 발신 06:50) · `git rev-parse --short HEAD` = `c50617f` · `git ls-remote origin refs/heads/main` 앞 12 = `a9cddd694133` · `git log --oneline refs/remotes/origin/main..HEAD` = 30 줄 · `git status --porcelain` = 0 줄 · 번호 = `0434` 의 `다음보고: 0435` · `ls .Lumi_doc/supervisor` 의 `0435` 시작 파일 = 0 · `git worktree list` = 3 줄 · `git log --oneline a9cddd6..HEAD` = 30 줄
-상태:        열림
-닫힘사유:     —
+상태:        닫힘
+닫힘사유:     0436 이 닫음 — FX-G · qa-G · LK2 `e0a72f4` · TBL2 `83ebd0c` · FX-L `a754ee2` · G-fix `1a39855` · G 두 판(3719 / fail 0 · qa 40/0/9/3 @`1a39855`) · CI-fix `d7b636b` · push(origin = `d7b636b`) · RB-R3 56/56 × 3 수락 · §7 K5 = 0436 에서도 아직(config 길 미보행 · §7 남은 칸 → RB-R4)
 다음보고:     0436
 읽은시각:     —
 ---
