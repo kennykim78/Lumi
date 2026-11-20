@@ -52,6 +52,11 @@ let PORT = 0;
 const VIEWPORT = { width: 430, height: 932 };
 /** ★보드 4 플래그 모드 — 기본(꺼짐 기준선) = 시드에 `lumi:flagOverrides` 로 보드 넷을 false 로 핀 · `--board-on`(또는 `LUMI_RW_BOARD_ON=1`) = **핀 없음**(kr config 가 켠 길 그대로 · 큐 화면을 걷는다). */
 export const QUEUE_CLICKS = new Map(); // 판 id → 호스트/본인 화면에서 「하나 열기」 누른 횟수(켜짐 모드만 채운다)
+/** ★켠 길 단언 — 켜짐 모드의 5인 판은 큐 화면 「하나 열기」를 **한 번 이상** 눌러야 한다. 0 이면 큐가 안 떴는데 옛 카드 걸음으로 조용히 통과한 것이다(`cc888ca` 의 구멍 · 정의대로 판정한다). 꺼짐 모드 · 2인 방 · 소프트잠금은 보지 않는다(그 사실이 이 함수의 관측 범위). 이유 문자열 또는 null. */
+export function queueOpenVerdict({ boardOn, soft = false, people = 0, clicks = 0 }) {
+  if (!boardOn || soft || people < 5) return null;
+  return clicks >= 1 ? null : '켜짐 모드인데 큐 「하나 열기」 누름이 0 — 큐 화면이 안 떴다(옛 카드 걸음으로 조용히 통과 금지)';
+}
 export const BOARD_ON = (process.argv || []).includes('--board-on') || process.env.LUMI_RW_BOARD_ON === '1';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -609,6 +614,10 @@ async function walk(browser, round, opt = {}) {
 
     /* ── ⑥ 카드 — 카드가 몇 장인가(1장 이상) ── */
     QUEUE_CLICKS.set(round.id, await openQueueAll(page));
+    {
+      const qv = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: QUEUE_CLICKS.get(round.id) });
+      if (qv) { stop('카드', '안이어짐', qv); return { ...round, done, stopAt, stopKind, stopWhy, errors, cards: 0 }; }
+    }
     const cards = await page.locator('.board-card').count();
     if (cards < 1) {
       stop('카드', '안이어짐', '보드는 떴는데 카드가 0장이다');
@@ -838,6 +847,10 @@ async function walkHost(browser, round, opt = {}) {
         return rv ? rv.querySelectorAll(':scope > *').length : 0;
       })
       : (QUEUE_CLICKS.set(round.id, await openQueueAll(page)), await page.locator('.board-card').count());
+    if (!soft) {
+      const qv = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: QUEUE_CLICKS.get(round.id) });
+      if (qv) { stop('카드', '안이어짐', qv); return out({ cards }); }
+    }
     if (cards < 1) { stop('카드', '안이어짐', '결과는 떴는데 내용이 0개다'); return out({ cards }); }
     done.push('카드');
 

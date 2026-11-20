@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { STEPS, STOP_KINDS, ROUNDS, REPLACED_ROUNDS, walkOne, roundLevel, NOT_WALKED,
-  POLL_WAIT_MS, GUEST_FOLLOW_MS, NEEDS_SERVER_FIELD, roundHeadline,
+  POLL_WAIT_MS, GUEST_FOLLOW_MS, queueOpenVerdict, BOARD_ON, QUEUE_CLICKS, NEEDS_SERVER_FIELD, roundHeadline,
   reportSeeTimings, seeFirst, SEE_KINDS, SEE_CEIL_MS, BOOT_CEIL_MS, SEE_TIMINGS } from './round-walk.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -264,3 +264,36 @@ test('RW10 ★★뮤테이션 — 두 사람 방: 대조군 완주 · 옛 「혼
     assert.match(mu2.stopWhy, /해금/, '★멈춤 이름이 「해금」이어야 한다');
     assert.deepEqual(mu2.done, ['진입', '합류', '대기']);
   });
+
+test('RW11 ★★켠 길 단언 — 켜짐 모드 5인 판은 큐 누름 0 이면 터진다(--board-on 이 큐 없이 조용히 통과하던 구멍)', () => {
+  /* 정의대로: 켜짐 ∧ 소프트잠금 아님 ∧ 5인 이상 ∧ 누름 0 ⇒ 이유 문자열. 그 밖은 null. */
+  const base = { boardOn: true, soft: false, people: 5 };
+  assert.match(queueOpenVerdict({ ...base, clicks: 0 }), /누름이 0/, '★누름 0 이면 이유가 나와야 한다');
+  assert.equal(queueOpenVerdict({ ...base, clicks: 1 }), null);
+  assert.equal(queueOpenVerdict({ ...base, clicks: 10 }), null);
+  /* ★관측 범위(안 보는 것을 문장으로 잠근다): 꺼짐 모드 · 2인 방 · 소프트잠금은 판정하지 않는다. */
+  assert.equal(queueOpenVerdict({ ...base, boardOn: false, clicks: 0 }), null, '꺼짐 모드는 큐가 없는 게 정상');
+  assert.equal(queueOpenVerdict({ ...base, people: 2, clicks: 0 }), null, '2인 방은 이 단언 밖');
+  assert.equal(queueOpenVerdict({ ...base, soft: true, clicks: 0 }), null, '소프트잠금은 보드가 아니다');
+  assert.equal(typeof BOARD_ON, 'boolean');
+  assert.ok(QUEUE_CLICKS instanceof Map);
+});
+
+test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있고 핀은 켜짐 모드에서만 빠진다(뮤테이션 대조 포함)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(join(ROOT, 'tools', 'round-walk.mjs'), 'utf8');
+  const uses = (s) => (s.match(/const qv = queueOpenVerdict\(\{/g) || []).length;
+  assert.equal(uses(src), 2, '★호출 둘(본인/게스트 걸음 · 호스트 걸음) — 하나라도 빠지면 조용히 통과한다');
+  /* 뮤테이션: 호출 하나를 지운 사본은 이 센서가 잡아야 한다(무작동 방지로 바뀐 사실부터 단언). */
+  const mut = src.replace(/const qv = queueOpenVerdict\(\{[^}]*\}\);/, 'const qv = null;');
+  assert.notEqual(mut, src, '뮤테이션이 적용되지 않았다(무작동)');
+  assert.equal(uses(mut), 1, '뮤테이션 사본은 호출 수가 1 이라 위 단언이 울어야 한다');
+  /* 핀: 꺼짐 기본에서만 BOARD_OFF 를 합친다 · 켜짐은 합치지 않는다. */
+  const PIN = '...(BOARD_ON ? {} : BOARD_OFF)';
+  assert.ok(src.includes(PIN), '핀 뒤집힘(켜짐에서 핀이 박히거나 꺼짐에서 빠짐)');
+  const flipped = src.replace(PIN, '...(BOARD_ON ? BOARD_OFF : {})');
+  assert.notEqual(flipped, src);
+  assert.equal(flipped.includes(PIN), false, '핀 뒤집기 사본은 위 단언이 울어야 한다');
+  /* 누름 루프: 한도가 있고 0 이 아니다. */
+  assert.ok(src.includes('for (let guard = 0; guard < 60; guard += 1)'));
+});
