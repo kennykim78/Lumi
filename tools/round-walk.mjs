@@ -51,8 +51,8 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let PORT = 0;
 const VIEWPORT = { width: 430, height: 932 };
 /** ★보드 4 플래그 모드 — 기본(꺼짐 기준선) = 시드에 `lumi:flagOverrides` 로 보드 넷을 false 로 핀 · `--board-on`(또는 `LUMI_RW_BOARD_ON=1`) = **핀 없음**(kr config 가 켠 길 그대로 · 큐 화면을 걷는다). */
-export const QUEUE_CLICKS = new Map(); // 판 id → 호스트/본인 화면에서 「하나 열기」 누른 횟수(켜짐 모드만 채운다)
-/** ★켠 길 단언 — 켜짐 모드의 5인 판은 큐 화면 「하나 열기」를 **한 번 이상** 눌러야 한다. 0 이면 큐가 안 떴는데 옛 카드 걸음으로 조용히 통과한 것이다(`cc888ca` 의 구멍 · 정의대로 판정한다). 꺼짐 모드 · 2인 방 · 소프트잠금은 보지 않는다(그 사실이 이 함수의 관측 범위). 이유 문자열 또는 null. */
+export const QUEUE_CLICKS = new Map(); // 판 id → 호스트/본인 화면의 {clicks: 「하나 열기」 누른 횟수, items: 같은 페이지 큐 항목 수}(openQueueAll 반환값 · 꺼짐 모드는 0/0)
+/** ★켠 길 단언 — 켜짐 모드의 5인 판은 큐 화면 「하나 열기」를 **항목 수만큼(전부)** 눌러야 한다(누름 0 · 일부만은 FAIL). 0 이면 큐가 안 떴는데 옛 카드 걸음으로 조용히 통과한 것이다(`cc888ca` 의 구멍 · 정의대로 판정한다). 꺼짐 모드 · 2인 방 · 소프트잠금은 보지 않는다(그 사실이 이 함수의 관측 범위). 이유 문자열 또는 null. */
 export const QUEUE_ITEM_FLOOR = 10; // 5인 판 큐 항목 하한(관측: 카드 종류별 한 장 · 5인 친한친구 꺼짐 10 · 켬/집계 카드 11~12 — qa3 1000판). 5인 미만은 단언 밖.
 export function queueOpenVerdict({ boardOn, soft = false, people = 0, clicks = 0, items = 0 }) {
   /* ★G4(0438 11:3x · qa3 정정): 기대 누름 수 = **같은 큐의 항목 수 전부**(`.board-queue__item` — 인원 n(n-1)/2 가 아니다: 카드 종류별 한 장 · 집계·악당 여부로 10~12). 0 은 큐가 안 떴고, 항목보다 적게 눌렀으면 일부만 열린 판이다(실례 on2_2 누름 3 이 `>=1` 로 초록이었다). 항목이 하한 미만이면 큐가 덜 그려진 것이다. */
@@ -955,7 +955,7 @@ async function walkHost(browser, round, opt = {}) {
 const BOARD_OFF = { boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false };
 const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, ...(BOARD_ON ? {} : BOARD_OFF) });
 
-/** 큐 화면이 서 있으면 「하나 열기」를 다 열릴 때까지 누른다(게이트 `.board-queue__gate-accept` 가 있으면 먼저 받는다). 누른 횟수를 돌려준다 · 큐가 없으면 0(꺼짐 길과 2인 소프트잠금은 그대로). */
+/** 큐 화면이 서 있으면 「하나 열기」를 다 열릴 때까지 누른다(게이트 `.board-queue__gate-accept` 가 있으면 먼저 받는다). {clicks, items} 를 돌려준다 · 큐가 없으면 0/0(꺼짐 길과 2인 소프트잠금은 그대로). */
 async function openQueueAll(page) {
   if (!BOARD_ON) return { clicks: 0, items: 0 };
   const q = page.locator('.board-queue').first();
