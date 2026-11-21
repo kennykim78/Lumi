@@ -285,6 +285,27 @@ test('RW11 ★★켠 길 단언 — 켜짐 모드 5인 판은 큐 누름 0 이�
   assert.ok(QUEUE_CLICKS instanceof Map);
 });
 
+test('RW13 ★★0440 흔들림 보강 — 굳은 인원 단언(②)과 로스터 대기(①)와 뮤테이션 대조', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(join(ROOT, 'tools', 'round-walk.mjs'), 'utf8');
+  const base = { boardOn: true, soft: false, people: 5, clicks: 10, items: 10 };
+  /* ②: 항목 수 하한 10 은 3·4명 보드도 통과시킨다 — 머리 인원이 방 인원과 다르면 FAIL. */
+  assert.equal(queueOpenVerdict({ ...base, viewing: 5 }), null);
+  for (const bad of [2, 3, 4]) assert.match(queueOpenVerdict({ ...base, viewing: bad }), new RegExp(`${bad}명으로 굳었다`), `${bad}명 보드는 FAIL`);
+  assert.match(queueOpenVerdict({ ...base, viewing: null }), /못 읽었다/, '머리를 못 읽으면 통과가 아니다');
+  assert.equal(queueOpenVerdict({ ...base, boardOn: false, viewing: 2 }), null, '꺼짐 모드는 이 단언 밖');
+  assert.equal(queueOpenVerdict({ ...base, people: 6, viewing: 6, clicks: 11, items: 11 }), null);
+  /* 관측 범위 문장: viewing 을 안 넘기면(단위시험 전용) 인원은 안 잰다 — 실제 호출은 openQueueAll 반환값으로 항상 넘긴다. */
+  assert.equal(queueOpenVerdict(base), null, 'viewing 미전달은 인원 단언 밖(그 사실을 잠근다)');
+  assert.ok(src.includes('viewing };') && src.includes('명이 함께 보는 중'), 'openQueueAll 이 viewing 을 돌려준다');
+  /* ①: 코드 모드 손님이 개시 전에 로스터가 다 찰 때까지 기다린다 — 뮤테이션(대기 줄 제거)은 이 소스 잠금이 울어야 한다. */
+  const WAIT = "(document.body.innerText || '').includes(`${n}명 합류`), round.people, { timeout: POLL_WAIT_MS }";
+  assert.ok(src.includes(WAIT), '①: 로스터 대기가 있다');
+  const mut = src.replace(WAIT, "true, round.people, { timeout: 1 }");
+  assert.notEqual(mut, src, '뮤테이션이 적용되지 않았다(무작동)');
+  assert.equal(mut.includes(WAIT), false, '뮤테이션 사본은 위 잠금이 울어야 한다');
+});
+
 test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있고 핀은 켜짐 모드에서만 빠진다(뮤테이션 대조 포함)', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(join(ROOT, 'tools', 'round-walk.mjs'), 'utf8');
@@ -323,14 +344,14 @@ test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있�
   assert.equal((src.match(/QUEUE_CLICKS\.set\(/g) || []).length, 2, 'QUEUE_CLICKS 는 openQueueAll 결과로만 두 곳에서 채운다(위조 자리 추가 금지)');
   assert.equal((src.match(/QUEUE_CLICKS\.set\(round\.id, await openQueueAll\(page\)\)/g) || []).length, 2, '채우는 값은 실제 openQueueAll 반환값');
   /* G4: 판정이 \`>=1\` 로 되돌아가지 않았다. */
-  assert.ok(code.includes('return clicks === items ? null'), 'G4: 누름 수 = 같은 큐 항목 수');
+  assert.ok(code.includes('if (clicks !== items) return'), 'G4: 누름 수 = 같은 큐 항목 수');
   // ★M9(qa5): 그 한 줄을 **줄 전체**로 집는다 — 줄 끝 슬래시 두 개 주석·같은 줄 블록 주석으로 가린 변조도 못 지나간다.
-  const ITEM_LINE = /^\s*return \{ clicks: n, items: await page\.locator\('\.board-queue__item'\)\.count\(\) \};\s*$/m;
+  const ITEM_LINE = /^\s*return \{ clicks: n, items: await page\.locator\('\.board-queue__item'\)\.count\(\), viewing \};\s*$/m;
   assert.ok(ITEM_LINE.test(src), 'G4: 항목 수는 같은 큐 DOM 에서 센다(인원 공식 아님) — 그 줄이 주석 없이 정확히 한 줄이어야 한다(M9)');
   assert.equal(/\(people \* \(people - 1\)\) \/ 2/.test(code), false, 'G4: 인원 짝 수 공식(qa3: 6인에서 틀림) 복귀 금지');
   assert.equal(/clicks >= 1/.test(code), false, 'G4: 옛 clicks>=1 단언 금지');
   /* M9 뮤턴트(qa4): 실제 항목 세기를 `items: n` 으로 바꾸고 옛 문자열을 주석으로만 남긴 사본 — 주석을 지운 코드에서는 위 단언이 울어야 한다. */
-  const REAL = "return { clicks: n, items: await page.locator('.board-queue__item').count() };";
+  const REAL = "return { clicks: n, items: await page.locator('.board-queue__item').count(), viewing };";
   for (const [name, repl] of [
     ['M9 줄 끝 //', `return { clicks: n, items: n }; // ${REAL}`],
     ['M9b 같은 줄 /* */', `/* ${REAL} */ return { clicks: n, items: n };`],

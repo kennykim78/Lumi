@@ -54,12 +54,16 @@ const VIEWPORT = { width: 430, height: 932 };
 export const QUEUE_CLICKS = new Map(); // 판 id → 호스트/본인 화면의 {clicks: 「하나 열기」 누른 횟수, items: 같은 페이지 큐 항목 수}(openQueueAll 반환값 · 꺼짐 모드는 0/0)
 /** ★켠 길 단언 — 켜짐 모드의 5인 판은 큐 화면 「하나 열기」를 **항목 수만큼(전부)** 눌러야 한다(누름 0 · 일부만은 FAIL). 0 이면 큐가 안 떴는데 옛 카드 걸음으로 조용히 통과한 것이다(`cc888ca` 의 구멍 · 정의대로 판정한다). 꺼짐 모드 · 2인 방 · 소프트잠금은 보지 않는다(그 사실이 이 함수의 관측 범위). 이유 문자열 또는 null. */
 export const QUEUE_ITEM_FLOOR = 10; // 5인 판 큐 항목 하한(관측: 카드 종류별 한 장 · 5인 친한친구 꺼짐 10 · 켬/집계 카드 11~12 — qa3 1000판). 5인 미만은 단언 밖.
-export function queueOpenVerdict({ boardOn, soft = false, people = 0, clicks = 0, items = 0 }) {
+export function queueOpenVerdict({ boardOn, soft = false, people = 0, clicks = 0, items = 0, viewing }) {
   /* ★G4(0438 11:3x · qa3 정정): 기대 누름 수 = **같은 큐의 항목 수 전부**(`.board-queue__item` — 인원 n(n-1)/2 가 아니다: 카드 종류별 한 장 · 집계·악당 여부로 10~12). 0 은 큐가 안 떴고, 항목보다 적게 눌렀으면 일부만 열린 판이다(실례 on2_2 누름 3 이 `>=1` 로 초록이었다). 항목이 하한 미만이면 큐가 덜 그려진 것이다. */
   if (!boardOn || soft || people < 5) return null;
   if (clicks === 0) return '켜짐 모드인데 큐 「하나 열기」 누름이 0 — 큐 화면이 안 떴다(옛 카드 걸음으로 조용히 통과 금지)';
   if (items < QUEUE_ITEM_FLOOR) return `켜짐 모드인데 큐 항목이 ${items}개뿐 — 5인 판 하한 ${QUEUE_ITEM_FLOOR} 미만(큐가 덜 그려졌다)`;
-  return clicks === items ? null : `켜짐 모드인데 큐 「하나 열기」 누름이 ${clicks} — 항목 ${items} 전부 열려야 한다(일부만 열린 판은 통과가 아니다)`;
+  if (clicks !== items) return `켜짐 모드인데 큐 「하나 열기」 누름이 ${clicks} — 항목 ${items} 전부 열려야 한다(일부만 열린 판은 통과가 아니다)`;
+  /* ★0440 흔들림 보강②: 보드는 누른 순간의 로스터로 굳는다 — 항목 수 하한 10 은 3·4명 보드도 통과시키므로(관측이 재려는 것보다 좁다) 보드 머리 「N명이 함께 보는 중」 = round.people 을 단언한다. viewing 이 undefined 면 호출자가 안 넘긴 것(단위시험 전용 · openQueueAll 반환값에는 항상 들어 있다 — RW12 가 잠근다) · null 이면 머리를 못 읽은 것 = FAIL. */
+  if (viewing === undefined) return null;
+  if (viewing === null) return '켜짐 모드인데 보드 머리 「N명이 함께 보는 중」 을 못 읽었다(인원을 못 재면 통과가 아니다)';
+  return viewing === people ? null : `보드가 ${viewing}명으로 굳었다 — 방은 ${people}명이다(로스터가 다 차기 전에 「보드 열기」를 눌렀다)`;
 }
 export const BOARD_ON = (process.argv || []).includes('--board-on') || process.env.LUMI_RW_BOARD_ON === '1';
 const MIME = {
@@ -590,6 +594,11 @@ async function walk(browser, round, opt = {}) {
     }
     done.push('대기');
 
+    /* ★0440 흔들림 보강①: 보드는 「보드 열기」를 누른 순간의 로스터로 굳고(`web/join.js` `openBoard()` → `stopGuestPoll()`) 손님은 나머지 인원이 서버에 들어간 직후 84~332ms 안에 누른다 — 대기실 「N명 합류」 가 round.people 이 될 때까지 기다린 뒤 누른다(상한 POLL_WAIT_MS · 못 차도 멈추지 않는다: 굳은 인원은 queueOpenVerdict 가 잰다). */
+    if (round.people >= 3 && kind === 'party') {
+      await page.waitForFunction((n) => (document.body.innerText || '').includes(`${n}명 합류`), round.people, { timeout: POLL_WAIT_MS }).catch(() => {});
+    }
+
     /* ── ★페어(2인)는 여기서 게스트의 몫이 끝난다 ── */
     if (kind === 'pair') {
       stop('개시', '역할밖',
@@ -978,7 +987,9 @@ async function openQueueAll(page) {
   /* ★누른 횟수 ≠ 열린 횟수(qa R6 G2) — 열기 전 항목도 DOM 에 `.board-queue__item` 으로 숨어 있다. 보이는 항목이 0 이면 눌렀어도 0 으로 센다. */
   if (n > 0 && (await page.locator('.board-queue__item:visible').count()) < 1) return { clicks: 0, items: 0 };
   /* ★항목 수 = 같은 큐 DOM 의 `.board-queue__item` 전부(숨은 것 포함) — 기대 누름 수의 정의(판정은 queueOpenVerdict). */
-  return { clicks: n, items: await page.locator('.board-queue__item').count() };
+  /* ★0440: 굳은 인원 = 보드 머리 「N명이 함께 보는 중」(못 읽으면 null). */
+  const viewing = await page.evaluate(() => { const m = new RegExp('(\\d+)명이 함께 보는 중').exec(document.body.innerText || ''); return m ? Number(m[1]) : null; }).catch(() => null);
+  return { clicks: n, items: await page.locator('.board-queue__item').count(), viewing };
 }
 const ROOM_LINK_SEL = 'a[href="#/v2/room"]';
 const GUEST_BIRTH_DIGITS = BIRTHS[1].replace(/-/g, '');
