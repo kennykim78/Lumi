@@ -898,7 +898,8 @@ async function walkHost(browser, round, opt = {}) {
             `[교차] 호스트가 열었는데 게스트가 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 안에 결과에 못 닿는다`);
           return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) });
         }
-        await openQueueAll(guest);
+        const gq = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: await openQueueAll(guest) });
+        if (gq) { stop('결과·보관', '안이어짐', `[교차·게스트 직접 열기] ${gq}`); return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) }); }
         const after = await seesLoc(guest.locator('.board-card').first(), '.board-card', 6000);
         if (!after) {
           stop('결과·보관', '안이어짐', '[교차] 게스트가 직접 열어도 보드가 안 그려진다');
@@ -907,6 +908,9 @@ async function walkHost(browser, round, opt = {}) {
         return { ...round, done, stopAt: null, stopKind: null, stopWhy: '', errors, cards,
           guestWaitedMs: waited, guestOpenedSelf: true, at: await snap(page) };
       }
+      /* ★G1(qa R6 · 0438 11:1x) — 폴링으로 자동 추종한 게스트도 켜짐 모드면 **큐 화면을 거쳐야** 한다(config 늦은 손님이 큐 없이 전체 보드를 그리는 길 = R5-X2 와 같은 축). 큐 누름 0 이면 FAIL. */
+      const gqf = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: await openQueueAll(guest) });
+      if (gqf) { stop('결과·보관', '안이어짐', `[교차·게스트 자동 추종] ${gqf}`); return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) }); }
       return { ...round, done, stopAt: null, stopKind: null, stopWhy: '', errors, cards,
         guestWaitedMs: waited, guestOpenedSelf: false, at: await snap(page) };
     }
@@ -957,7 +961,13 @@ async function openQueueAll(page) {
   const openBtn = page.locator('.board-queue__open').first();
   let n = 0;
   for (let guard = 0; guard < 60; guard += 1) {
-    if (!(await openBtn.isVisible().catch(() => false)) || !(await openBtn.isEnabled().catch(() => false))) break;
+    /* ★대기 조건 명시(0438 11:1x · run2 첫 판 누름 3 의 원인 닫기): 눌린 직후 단추가 잠깐 안 보이거나 비활성인 순간(다음 항목 그리기·폴링 재그리기)에
+     *   곧바로 break 하면 도중에 끝난다 — 보이고 활성이 될 때까지 최대 1.5초 기다린 뒤에도 아니면(= 정말 다 열림) 끝낸다. */
+    const ready = await openBtn.waitFor({ state: 'visible', timeout: 1500 }).then(() => true).catch(() => false);
+    if (!ready || !(await openBtn.isEnabled().catch(() => false))) {
+      await page.waitForTimeout(300);
+      if (!(await openBtn.isVisible().catch(() => false)) || !(await openBtn.isEnabled().catch(() => false))) break;
+    }
     await openBtn.click({ timeout: 2000 }).catch(() => {});
     n += 1;
   }

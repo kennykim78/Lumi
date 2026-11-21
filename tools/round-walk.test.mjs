@@ -301,5 +301,9 @@ test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있�
   assert.equal(src.replace("if (!on) localStorage.setItem('lumi:flagOverrides'", "if (on) localStorage.setItem('lumi:flagOverrides'").includes("if (!on) localStorage.setItem('lumi:flagOverrides'"), false);
   assert.equal((src.match(/people: round\.people, clicks: QUEUE_CLICKS\.get\(round\.id\)/g) || []).length, 2, 'M3·M5: 두 호출이 판의 인원·실제 누름 수를 넘긴다');
   assert.ok(src.includes(".board-queue__item:visible"), 'G2: 누름이 아니라 보이는 항목으로 센다');
+  /* G1(0438 11:1x) — 교차 판 게스트 쪽(자동 추종 · 직접 열기) 두 길에도 같은 단언이 걸린다. */
+  assert.equal((src.match(/queueOpenVerdict\(\{ boardOn: BOARD_ON, people: round\.people, clicks: await openQueueAll\(guest\) \}\)/g) || []).length, 2, 'G1: 게스트 두 길');
+  /* run2 첫 판 누름 3 — 단추가 잠깐 안 보이는 순간에 바로 끝내지 않는 명시적 대기. */
+  assert.ok(src.includes("openBtn.waitFor({ state: 'visible', timeout: 1500 })"), '대기 조건 명시');
   assert.ok(/if \(qv\) \{ stop\('카드', '안이어짐', qv\);/.test(src), 'M1: 판정이 멈춤으로 이어진다');
 });
