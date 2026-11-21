@@ -324,7 +324,7 @@ test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있�
   assert.equal((src.match(/QUEUE_CLICKS\.set\(round\.id, await openQueueAll\(page\)\)/g) || []).length, 2, '채우는 값은 실제 openQueueAll 반환값');
   /* G4: 판정이 \`>=1\` 로 되돌아가지 않았다. */
   assert.ok(code.includes('return clicks === items ? null'), 'G4: 누름 수 = 같은 큐 항목 수');
-  /* ★M9(qa5): 그 한 줄을 **줄 전체**로 집는다 — 줄 끝 `//`·같은 줄 `/* */` 로 가린 변조도 못 지나간다. */
+  // ★M9(qa5): 그 한 줄을 **줄 전체**로 집는다 — 줄 끝 슬래시 두 개 주석·같은 줄 블록 주석으로 가린 변조도 못 지나간다.
   const ITEM_LINE = /^\s*return \{ clicks: n, items: await page\.locator\('\.board-queue__item'\)\.count\(\) \};\s*$/m;
   assert.ok(ITEM_LINE.test(src), 'G4: 항목 수는 같은 큐 DOM 에서 센다(인원 공식 아님) — 그 줄이 주석 없이 정확히 한 줄이어야 한다(M9)');
   assert.equal(/\(people \* \(people - 1\)\) \/ 2/.test(code), false, 'G4: 인원 짝 수 공식(qa3: 6인에서 틀림) 복귀 금지');
