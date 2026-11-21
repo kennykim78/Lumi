@@ -961,6 +961,8 @@ async function openQueueAll(page) {
     await openBtn.click({ timeout: 2000 }).catch(() => {});
     n += 1;
   }
+  /* ★누른 횟수 ≠ 열린 횟수(qa R6 G2) — 열기 전 항목도 DOM 에 `.board-queue__item` 으로 숨어 있다. 보이는 항목이 0 이면 눌렀어도 0 으로 센다. */
+  if (n > 0 && (await page.locator('.board-queue__item:visible').count()) < 1) return 0;
   return n;
 }
 const ROOM_LINK_SEL = 'a[href="#/v2/room"]';

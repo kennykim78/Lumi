@@ -296,4 +296,10 @@ test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있�
   assert.equal(flipped.includes(PIN), false, '핀 뒤집기 사본은 위 단언이 울어야 한다');
   /* 누름 루프: 한도가 있고 0 이 아니다. */
   assert.ok(src.includes('for (let guard = 0; guard < 60; guard += 1)'));
+  /* qa R6 G3 — 5인 판이 실제로 쓰는 시드 핀(`if (!on)`)과 호출 인자·보이는 항목 확인을 같은 방식으로 잠근다. */
+  assert.ok(src.includes("if (!on) localStorage.setItem('lumi:flagOverrides'"), 'M2: 시드 핀 방향(켜짐 모드는 핀 0)');
+  assert.equal(src.replace("if (!on) localStorage.setItem('lumi:flagOverrides'", "if (on) localStorage.setItem('lumi:flagOverrides'").includes("if (!on) localStorage.setItem('lumi:flagOverrides'"), false);
+  assert.equal((src.match(/people: round\.people, clicks: QUEUE_CLICKS\.get\(round\.id\)/g) || []).length, 2, 'M3·M5: 두 호출이 판의 인원·실제 누름 수를 넘긴다');
+  assert.ok(src.includes(".board-queue__item:visible"), 'G2: 누름이 아니라 보이는 항목으로 센다');
+  assert.ok(/if \(qv\) \{ stop\('카드', '안이어짐', qv\);/.test(src), 'M1: 판정이 멈춤으로 이어진다');
 });
