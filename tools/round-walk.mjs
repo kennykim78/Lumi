@@ -53,16 +53,13 @@ const VIEWPORT = { width: 430, height: 932 };
 /** ★보드 4 플래그 모드 — 기본(꺼짐 기준선) = 시드에 `lumi:flagOverrides` 로 보드 넷을 false 로 핀 · `--board-on`(또는 `LUMI_RW_BOARD_ON=1`) = **핀 없음**(kr config 가 켠 길 그대로 · 큐 화면을 걷는다). */
 export const QUEUE_CLICKS = new Map(); // 판 id → 호스트/본인 화면에서 「하나 열기」 누른 횟수(켜짐 모드만 채운다)
 /** ★켠 길 단언 — 켜짐 모드의 5인 판은 큐 화면 「하나 열기」를 **한 번 이상** 눌러야 한다. 0 이면 큐가 안 떴는데 옛 카드 걸음으로 조용히 통과한 것이다(`cc888ca` 의 구멍 · 정의대로 판정한다). 꺼짐 모드 · 2인 방 · 소프트잠금은 보지 않는다(그 사실이 이 함수의 관측 범위). 이유 문자열 또는 null. */
-export function expectedQueueClicks(people) {
-  /* ★기대 누름 수 — 5인 판의 큐 항목 = 두 사람 짝 수 n(n-1)/2 (5인 ⇒ 10). 정의대로 센다(관측값을 베끼지 않는다). 5명 미만은 이 단언 밖이라 0. */
-  return people >= 5 ? (people * (people - 1)) / 2 : 0;
-}
-export function queueOpenVerdict({ boardOn, soft = false, people = 0, clicks = 0 }) {
-  /* ★G4(0438 11:3x): 누름 수가 기대와 **정확히** 같아야 한다 — 0 은 큐가 안 떴고, 1 이상이라도 모자라면 일부만 열린 판이다(실례 on2_2 누름 3 이 `>=1` 로 초록이었다). */
+export const QUEUE_ITEM_FLOOR = 10; // 5인 판 큐 항목 하한(관측: 카드 종류별 한 장 · 5인 친한친구 꺼짐 10 · 켬/집계 카드 11~12 — qa3 1000판). 5인 미만은 단언 밖.
+export function queueOpenVerdict({ boardOn, soft = false, people = 0, clicks = 0, items = 0 }) {
+  /* ★G4(0438 11:3x · qa3 정정): 기대 누름 수 = **같은 큐의 항목 수 전부**(`.board-queue__item` — 인원 n(n-1)/2 가 아니다: 카드 종류별 한 장 · 집계·악당 여부로 10~12). 0 은 큐가 안 떴고, 항목보다 적게 눌렀으면 일부만 열린 판이다(실례 on2_2 누름 3 이 `>=1` 로 초록이었다). 항목이 하한 미만이면 큐가 덜 그려진 것이다. */
   if (!boardOn || soft || people < 5) return null;
   if (clicks === 0) return '켜짐 모드인데 큐 「하나 열기」 누름이 0 — 큐 화면이 안 떴다(옛 카드 걸음으로 조용히 통과 금지)';
-  const want = expectedQueueClicks(people);
-  return clicks === want ? null : `켜짐 모드인데 큐 「하나 열기」 누름이 ${clicks} — 기대 ${want}(일부만 열린 판은 통과가 아니다)`;
+  if (items < QUEUE_ITEM_FLOOR) return `켜짐 모드인데 큐 항목이 ${items}개뿐 — 5인 판 하한 ${QUEUE_ITEM_FLOOR} 미만(큐가 덜 그려졌다)`;
+  return clicks === items ? null : `켜짐 모드인데 큐 「하나 열기」 누름이 ${clicks} — 항목 ${items} 전부 열려야 한다(일부만 열린 판은 통과가 아니다)`;
 }
 export const BOARD_ON = (process.argv || []).includes('--board-on') || process.env.LUMI_RW_BOARD_ON === '1';
 const MIME = {
@@ -622,7 +619,7 @@ async function walk(browser, round, opt = {}) {
     /* ── ⑥ 카드 — 카드가 몇 장인가(1장 이상) ── */
     QUEUE_CLICKS.set(round.id, await openQueueAll(page));
     {
-      const qv = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: QUEUE_CLICKS.get(round.id) });
+      const qv = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, ...QUEUE_CLICKS.get(round.id) });
       if (qv) { stop('카드', '안이어짐', qv); return { ...round, done, stopAt, stopKind, stopWhy, errors, cards: 0 }; }
     }
     const cards = await page.locator('.board-card').count();
@@ -855,7 +852,7 @@ async function walkHost(browser, round, opt = {}) {
       })
       : (QUEUE_CLICKS.set(round.id, await openQueueAll(page)), await page.locator('.board-card').count());
     if (!soft) {
-      const qv = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: QUEUE_CLICKS.get(round.id) });
+      const qv = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, ...QUEUE_CLICKS.get(round.id) });
       if (qv) { stop('카드', '안이어짐', qv); return out({ cards }); }
     }
     if (cards < 1) { stop('카드', '안이어짐', '결과는 떴는데 내용이 0개다'); return out({ cards }); }
@@ -905,7 +902,7 @@ async function walkHost(browser, round, opt = {}) {
             `[교차] 호스트가 열었는데 게스트가 ${Math.round(GUEST_FOLLOW_MS / 1000)}초 안에 결과에 못 닿는다`);
           return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) });
         }
-        const gq = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: await openQueueAll(guest) });
+        const gq = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, ...(await openQueueAll(guest)) });
         if (gq) { stop('결과·보관', '안이어짐', `[교차·게스트 직접 열기] ${gq}`); return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) }); }
         const after = await seesLoc(guest.locator('.board-card').first(), '.board-card', 6000);
         if (!after) {
@@ -916,7 +913,7 @@ async function walkHost(browser, round, opt = {}) {
           guestWaitedMs: waited, guestOpenedSelf: true, at: await snap(page) };
       }
       /* ★G1(qa R6 · 0438 11:1x) — 폴링으로 자동 추종한 게스트도 켜짐 모드면 **큐 화면을 거쳐야** 한다(config 늦은 손님이 큐 없이 전체 보드를 그리는 길 = R5-X2 와 같은 축). 큐 누름 0 이면 FAIL. */
-      const gqf = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, clicks: await openQueueAll(guest) });
+      const gqf = queueOpenVerdict({ boardOn: BOARD_ON, people: round.people, ...(await openQueueAll(guest)) });
       if (gqf) { stop('결과·보관', '안이어짐', `[교차·게스트 자동 추종] ${gqf}`); return out({ cards, guestWaitedMs: waited, guestAt: await snap(guest) }); }
       return { ...round, done, stopAt: null, stopKind: null, stopWhy: '', errors, cards,
         guestWaitedMs: waited, guestOpenedSelf: false, at: await snap(page) };
@@ -960,9 +957,9 @@ const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, ...(BOARD_O
 
 /** 큐 화면이 서 있으면 「하나 열기」를 다 열릴 때까지 누른다(게이트 `.board-queue__gate-accept` 가 있으면 먼저 받는다). 누른 횟수를 돌려준다 · 큐가 없으면 0(꺼짐 길과 2인 소프트잠금은 그대로). */
 async function openQueueAll(page) {
-  if (!BOARD_ON) return 0;
+  if (!BOARD_ON) return { clicks: 0, items: 0 };
   const q = page.locator('.board-queue').first();
-  if (!(await q.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false))) return 0;
+  if (!(await q.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false))) return { clicks: 0, items: 0 };
   const accept = page.locator('.board-queue__gate-accept:visible').first();
   if (await accept.count()) await accept.click({ timeout: 2000 }).catch(() => {});
   const openBtn = page.locator('.board-queue__open').first();
@@ -979,8 +976,9 @@ async function openQueueAll(page) {
     n += 1;
   }
   /* ★누른 횟수 ≠ 열린 횟수(qa R6 G2) — 열기 전 항목도 DOM 에 `.board-queue__item` 으로 숨어 있다. 보이는 항목이 0 이면 눌렀어도 0 으로 센다. */
-  if (n > 0 && (await page.locator('.board-queue__item:visible').count()) < 1) return 0;
-  return n;
+  if (n > 0 && (await page.locator('.board-queue__item:visible').count()) < 1) return { clicks: 0, items: 0 };
+  /* ★항목 수 = 같은 큐 DOM 의 `.board-queue__item` 전부(숨은 것 포함) — 기대 누름 수의 정의(판정은 queueOpenVerdict). */
+  return { clicks: n, items: await page.locator('.board-queue__item').count() };
 }
 const ROOM_LINK_SEL = 'a[href="#/v2/room"]';
 const GUEST_BIRTH_DIGITS = BIRTHS[1].replace(/-/g, '');
@@ -1291,7 +1289,7 @@ if (process.argv[1] && process.argv[1].endsWith('round-walk.mjs')) {
         + `  [${STEPS.map((s) => (r.done.includes(s) ? '●' : '○')).join('')}]`
         + (r.stopAt ? `  멈춤 **${r.stopAt}** · ${r.stopKind} — ${r.stopWhy}` : `  끝까지 · 카드 ${r.cards}장`));
       if (r.stopAt && r.at) console.log(`       화면: ${r.at.slice(0, 150)}`);
-      if (BOARD_ON && QUEUE_CLICKS.has(r.id)) console.log(`       👁 큐 「하나 열기」 누름 ${QUEUE_CLICKS.get(r.id)}회`);
+      if (BOARD_ON && QUEUE_CLICKS.has(r.id)) console.log(`       👁 큐 「하나 열기」 누름 ${QUEUE_CLICKS.get(r.id).clicks}회 / 항목 ${QUEUE_CLICKS.get(r.id).items}`);
       if (r.errors.length) console.log(`       ⚠️ 콘솔 오류 ${r.errors.length}: ${r.errors[0].slice(0, 90)}`);
       for (const o of (r.observe || [])) console.log(`       👁 관측 ${o.name}: ${o.value}`);
     }
