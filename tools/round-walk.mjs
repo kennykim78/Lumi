@@ -53,9 +53,16 @@ const VIEWPORT = { width: 430, height: 932 };
 /** ★보드 4 플래그 모드 — 기본(꺼짐 기준선) = 시드에 `lumi:flagOverrides` 로 보드 넷을 false 로 핀 · `--board-on`(또는 `LUMI_RW_BOARD_ON=1`) = **핀 없음**(kr config 가 켠 길 그대로 · 큐 화면을 걷는다). */
 export const QUEUE_CLICKS = new Map(); // 판 id → 호스트/본인 화면에서 「하나 열기」 누른 횟수(켜짐 모드만 채운다)
 /** ★켠 길 단언 — 켜짐 모드의 5인 판은 큐 화면 「하나 열기」를 **한 번 이상** 눌러야 한다. 0 이면 큐가 안 떴는데 옛 카드 걸음으로 조용히 통과한 것이다(`cc888ca` 의 구멍 · 정의대로 판정한다). 꺼짐 모드 · 2인 방 · 소프트잠금은 보지 않는다(그 사실이 이 함수의 관측 범위). 이유 문자열 또는 null. */
+export function expectedQueueClicks(people) {
+  /* ★기대 누름 수 — 5인 판의 큐 항목 = 두 사람 짝 수 n(n-1)/2 (5인 ⇒ 10). 정의대로 센다(관측값을 베끼지 않는다). 5명 미만은 이 단언 밖이라 0. */
+  return people >= 5 ? (people * (people - 1)) / 2 : 0;
+}
 export function queueOpenVerdict({ boardOn, soft = false, people = 0, clicks = 0 }) {
+  /* ★G4(0438 11:3x): 누름 수가 기대와 **정확히** 같아야 한다 — 0 은 큐가 안 떴고, 1 이상이라도 모자라면 일부만 열린 판이다(실례 on2_2 누름 3 이 `>=1` 로 초록이었다). */
   if (!boardOn || soft || people < 5) return null;
-  return clicks >= 1 ? null : '켜짐 모드인데 큐 「하나 열기」 누름이 0 — 큐 화면이 안 떴다(옛 카드 걸음으로 조용히 통과 금지)';
+  if (clicks === 0) return '켜짐 모드인데 큐 「하나 열기」 누름이 0 — 큐 화면이 안 떴다(옛 카드 걸음으로 조용히 통과 금지)';
+  const want = expectedQueueClicks(people);
+  return clicks === want ? null : `켜짐 모드인데 큐 「하나 열기」 누름이 ${clicks} — 기대 ${want}(일부만 열린 판은 통과가 아니다)`;
 }
 export const BOARD_ON = (process.argv || []).includes('--board-on') || process.env.LUMI_RW_BOARD_ON === '1';
 const MIME = {
