@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { STEPS, STOP_KINDS, ROUNDS, REPLACED_ROUNDS, walkOne, roundLevel, NOT_WALKED,
-  POLL_WAIT_MS, GUEST_FOLLOW_MS, NEEDS_SERVER_FIELD, roundHeadline,
+  POLL_WAIT_MS, GUEST_FOLLOW_MS, queueOpenVerdict, QUEUE_ITEM_FLOOR, BOARD_ON, QUEUE_CLICKS, NEEDS_SERVER_FIELD, roundHeadline,
   reportSeeTimings, seeFirst, SEE_KINDS, SEE_CEIL_MS, BOOT_CEIL_MS, SEE_TIMINGS } from './round-walk.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -264,3 +264,80 @@ test('RW10 ★★뮤테이션 — 두 사람 방: 대조군 완주 · 옛 「혼
     assert.match(mu2.stopWhy, /해금/, '★멈춤 이름이 「해금」이어야 한다');
     assert.deepEqual(mu2.done, ['진입', '합류', '대기']);
   });
+
+test('RW11 ★★켠 길 단언 — 켜짐 모드 5인 판은 큐 누름 0 이거나 항목 수보다 적으면 터진다(--board-on 이 큐 없이 조용히 통과하던 구멍)', () => {
+  /* 정의대로: 켜짐 ∧ 소프트잠금 아님 ∧ 5인 이상 ∧ 누름 0 ⇒ 이유 문자열. 그 밖은 null(누름 = 항목 수면 null · 일부만 누르면 이유 문자열). */
+  const base = { boardOn: true, soft: false, people: 5 };
+  assert.match(queueOpenVerdict({ ...base, clicks: 0, items: 10 }), /누름이 0/, '★누름 0 이면 이유가 나와야 한다');
+  /* ★G4(qa3 정정): 기대 누름 수 = 같은 큐의 항목 수 전부(인원 n(n-1)/2 아님 · 5인 친한친구 꺼짐 10 · 켬/집계 카드 11~12). 일부만 열린 판은 FAIL — 이전 `clicks>=1` 은 on2_2 누름 3 을 초록으로 통과시켰다. */
+  assert.equal(QUEUE_ITEM_FLOOR, 10);
+  for (const bad of [1, 3, 9]) assert.match(queueOpenVerdict({ ...base, clicks: bad, items: 10 }), /항목 10 전부/, `10항목 판에 누름 ${bad} 는 FAIL`);
+  for (const bad of [1, 10]) assert.match(queueOpenVerdict({ ...base, clicks: bad, items: 11 }), /항목 11 전부/, `11항목 판에 누름 ${bad} 는 FAIL`);
+  assert.equal(queueOpenVerdict({ ...base, clicks: 10, items: 10 }), null);
+  assert.equal(queueOpenVerdict({ ...base, clicks: 11, items: 11 }), null, '★11항목 정상 판은 오탐 FAIL 이면 안 된다(qa3 잠복 결함)');
+  assert.equal(queueOpenVerdict({ ...base, people: 6, clicks: 11, items: 11 }), null, '6인 11항목 정상');
+  assert.match(queueOpenVerdict({ ...base, clicks: 9, items: 9 }), /하한 10/, '큐가 덜 그려진 판(항목 9)은 FAIL');
+  /* ★관측 범위(안 보는 것을 문장으로 잠근다): 꺼짐 모드 · 2인 방 · 소프트잠금은 판정하지 않는다. */
+  assert.equal(queueOpenVerdict({ ...base, boardOn: false, clicks: 0 }), null, '꺼짐 모드는 큐가 없는 게 정상');
+  assert.equal(queueOpenVerdict({ ...base, people: 2, clicks: 0 }), null, '2인 방은 이 단언 밖');
+  assert.equal(queueOpenVerdict({ ...base, soft: true, clicks: 0 }), null, '소프트잠금은 보드가 아니다');
+  assert.equal(typeof BOARD_ON, 'boolean');
+  assert.ok(QUEUE_CLICKS instanceof Map);
+});
+
+test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있고 핀은 켜짐 모드에서만 빠진다(뮤테이션 대조 포함)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(join(ROOT, 'tools', 'round-walk.mjs'), 'utf8');
+  /* ★M9(qa4): 문자열 잠금이 주석 줄에 걸려 통과하지 않게, G4 단언은 주석을 지운 코드(`code`)에 건다. 전줄 주석(`//`·`*`·`/*` 시작)과 같은 줄 안 `/* … */` 만 지운다 — 문자열 속 `//` 는 건드리지 않는다. */
+  const code = src.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n').replace(/\/\*.*?\*\//g, '');
+  const uses = (s) => (s.match(/const qv = queueOpenVerdict\(\{/g) || []).length;
+  assert.equal(uses(src), 2, '★호출 둘(본인/게스트 걸음 · 호스트 걸음) — 하나라도 빠지면 조용히 통과한다');
+  /* 뮤테이션: 호출 하나를 지운 사본은 이 센서가 잡아야 한다(무작동 방지로 바뀐 사실부터 단언). */
+  const mut = src.replace(/const qv = queueOpenVerdict\(\{[^}]*\}\);/, 'const qv = null;');
+  assert.notEqual(mut, src, '뮤테이션이 적용되지 않았다(무작동)');
+  assert.equal(uses(mut), 1, '뮤테이션 사본은 호출 수가 1 이라 위 단언이 울어야 한다');
+  /* 핀: 꺼짐 기본에서만 BOARD_OFF 를 합친다 · 켜짐은 합치지 않는다. */
+  const PIN = '...(BOARD_ON ? {} : BOARD_OFF)';
+  assert.ok(src.includes(PIN), '핀 뒤집힘(켜짐에서 핀이 박히거나 꺼짐에서 빠짐)');
+  const flipped = src.replace(PIN, '...(BOARD_ON ? BOARD_OFF : {})');
+  assert.notEqual(flipped, src);
+  assert.equal(flipped.includes(PIN), false, '핀 뒤집기 사본은 위 단언이 울어야 한다');
+  /* 누름 루프: 한도가 있고 0 이 아니다. */
+  assert.ok(src.includes('for (let guard = 0; guard < 60; guard += 1)'));
+  /* qa R6 G3 — 5인 판이 실제로 쓰는 시드 핀(`if (!on)`)과 호출 인자·보이는 항목 확인을 같은 방식으로 잠근다. */
+  assert.ok(src.includes("if (!on) localStorage.setItem('lumi:flagOverrides'"), 'M2: 시드 핀 방향(켜짐 모드는 핀 0)');
+  assert.equal(src.replace("if (!on) localStorage.setItem('lumi:flagOverrides'", "if (on) localStorage.setItem('lumi:flagOverrides'").includes("if (!on) localStorage.setItem('lumi:flagOverrides'"), false);
+  assert.equal((src.match(/people: round\.people, \.\.\.QUEUE_CLICKS\.get\(round\.id\) \}/g) || []).length, 2, 'M3·M5: 두 호출이 판의 인원·실제 누름/항목 수를 넘긴다');
+  assert.ok(src.includes(".board-queue__item:visible"), 'G2: 누름이 아니라 보이는 항목으로 센다');
+  /* G1(0438 11:1x) — 교차 판 게스트 쪽(자동 추종 · 직접 열기) 두 길에도 같은 단언이 걸린다. */
+  assert.equal((src.match(/queueOpenVerdict\(\{ boardOn: BOARD_ON, people: round\.people, \.\.\.\(await openQueueAll\(guest\)\) \}\)/g) || []).length, 2, 'G1: 게스트 두 길');
+  /* run2 첫 판 누름 3 — 단추가 잠깐 안 보이는 순간에 바로 끝내지 않는 명시적 대기. */
+  assert.ok(src.includes("openBtn.waitFor({ state: 'visible', timeout: 1500 })"), '대기 조건 명시');
+  assert.ok(/if \(qv\) \{ stop\('카드', '안이어짐', qv\);/.test(src), 'M1: 판정이 멈춤으로 이어진다');
+  /* 0438 11:3x — 「큐 없음 → 0」 자리(:958 계열)는 판정이 0 으로 읽는 유일한 입구다. 1 로 바꾸면 G1·호스트 단언이 같이 죽는다(뮤턴트 놓침 9 중 하나) — 두 return 0 과 누름 위조 금지를 같은 방식으로 잠근다. */
+  const NOQ = ".waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false))) return { clicks: 0, items: 0 };";
+  assert.ok(src.includes(NOQ), '큐 없음 → 0 입구가 그대로여야 한다');
+  assert.equal(src.replace(NOQ, NOQ.replace('clicks: 0, items: 0', 'clicks: 1, items: 1')).includes(NOQ), false, '뮤턴트(1/1)는 위 단언이 울어야 한다');
+  assert.ok(src.includes('if (!BOARD_ON) return { clicks: 0, items: 0 };'), '꺼짐 모드는 0 을 돌려준다');
+  assert.ok(src.includes("if (n > 0 && (await page.locator('.board-queue__item:visible').count()) < 1) return { clicks: 0, items: 0 };"), '눌렀어도 보이는 항목 0 이면 0');
+  assert.equal((src.match(/QUEUE_CLICKS\.set\(/g) || []).length, 2, 'QUEUE_CLICKS 는 openQueueAll 결과로만 두 곳에서 채운다(위조 자리 추가 금지)');
+  assert.equal((src.match(/QUEUE_CLICKS\.set\(round\.id, await openQueueAll\(page\)\)/g) || []).length, 2, '채우는 값은 실제 openQueueAll 반환값');
+  /* G4: 판정이 \`>=1\` 로 되돌아가지 않았다. */
+  assert.ok(code.includes('return clicks === items ? null'), 'G4: 누름 수 = 같은 큐 항목 수');
+  // ★M9(qa5): 그 한 줄을 **줄 전체**로 집는다 — 줄 끝 슬래시 두 개 주석·같은 줄 블록 주석으로 가린 변조도 못 지나간다.
+  const ITEM_LINE = /^\s*return \{ clicks: n, items: await page\.locator\('\.board-queue__item'\)\.count\(\) \};\s*$/m;
+  assert.ok(ITEM_LINE.test(src), 'G4: 항목 수는 같은 큐 DOM 에서 센다(인원 공식 아님) — 그 줄이 주석 없이 정확히 한 줄이어야 한다(M9)');
+  assert.equal(/\(people \* \(people - 1\)\) \/ 2/.test(code), false, 'G4: 인원 짝 수 공식(qa3: 6인에서 틀림) 복귀 금지');
+  assert.equal(/clicks >= 1/.test(code), false, 'G4: 옛 clicks>=1 단언 금지');
+  /* M9 뮤턴트(qa4): 실제 항목 세기를 `items: n` 으로 바꾸고 옛 문자열을 주석으로만 남긴 사본 — 주석을 지운 코드에서는 위 단언이 울어야 한다. */
+  const REAL = "return { clicks: n, items: await page.locator('.board-queue__item').count() };";
+  for (const [name, repl] of [
+    ['M9 줄 끝 //', `return { clicks: n, items: n }; // ${REAL}`],
+    ['M9b 같은 줄 /* */', `/* ${REAL} */ return { clicks: n, items: n };`],
+    ['M9c 윗줄 //', `// ${REAL}\n  return { clicks: n, items: n };`],
+  ]) {
+    const mut = src.replace(REAL, repl);
+    assert.notEqual(mut, src, `${name}: 사본이 바뀌어야 한다`);
+    assert.equal(ITEM_LINE.test(mut), false, `${name}: 뮤턴트는 위 줄 단언이 울어야 한다`);
+  }
+});

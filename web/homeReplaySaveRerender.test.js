@@ -81,7 +81,7 @@ async function scenario(browser, base, { width, which, flagOn = true }) {
     localStorage.setItem('lumi:people', JSON.stringify(people));
     localStorage.setItem('lumi:history', JSON.stringify(hist));
     localStorage.setItem('lumi:flagOverrides', JSON.stringify(flags));
-  }, { people: PEOPLE, hist: HIST, flags: flagOn ? { boardReplay: true } : {} });
+  }, { people: PEOPLE, hist: HIST, flags: { boardReplay: flagOn } });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

@@ -87,15 +87,14 @@ const uninstallStorage = () => { delete globalThis.localStorage; };
 const histOf = (roomId, over = {}) => ({ roomId, date: '2026-11-14', memberNicknames: NAMES.slice(), topPairs: [], closeFriends: false, ...over });
 
 /* ── 플래그 · 꺼짐 ───────────────────────────────────────────────────── */
-test('S1 ★플래그 boardSeal — 기본 false · KR · VN 설정에 안 넣는다(켜기 0)', () => {
+test('S1 ★플래그 boardSeal — 기본 false · KR 켬(true) · VN 은 키 0', () => {
   _resetFlags();
   assert.equal(flag('boardSeal'), false);
   _setFlagsForTest({});
   assert.equal(flag('boardSeal'), false);
-  for (const c of ['kr', 'vn']) {
-    const cfg = JSON.parse(read(`locale/${c}/config.json`));
-    assert.equal(Object.hasOwn(cfg.features || {}, 'boardSeal'), false, `${c} 설정에 boardSeal 이 들어왔다`);
-  }
+  /* ★G-open 가지(0436): kr 설정만 true · vn 은 키 0 · 코드 기본값은 false 그대로. */
+  assert.equal(JSON.parse(read('locale/kr/config.json')).features.boardSeal, true, 'kr 설정에 boardSeal: true 가 없다');
+  assert.equal(Object.hasOwn(JSON.parse(read('locale/vn/config.json')).features || {}, 'boardSeal'), false, 'vn 설정에 boardSeal 이 들어왔다');
   const src = read('web/flags.js');
   assert.match(src, /boardSeal:\s*false,/);
   assert.equal(/boardSeal:\s*true/.test(src), false);
