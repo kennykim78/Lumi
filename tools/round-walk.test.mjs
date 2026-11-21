@@ -324,12 +324,20 @@ test('RW12 ★★소스 잠금 — 단언이 두 걸음에 실제로 걸려 있�
   assert.equal((src.match(/QUEUE_CLICKS\.set\(round\.id, await openQueueAll\(page\)\)/g) || []).length, 2, '채우는 값은 실제 openQueueAll 반환값');
   /* G4: 판정이 \`>=1\` 로 되돌아가지 않았다. */
   assert.ok(code.includes('return clicks === items ? null'), 'G4: 누름 수 = 같은 큐 항목 수');
-  assert.ok(code.includes("return { clicks: n, items: await page.locator('.board-queue__item').count() }"), 'G4: 항목 수는 같은 큐 DOM 에서 센다(인원 공식 아님) — 주석 속 문자열은 인정하지 않는다(M9)');
+  /* ★M9(qa5): 그 한 줄을 **줄 전체**로 집는다 — 줄 끝 `//`·같은 줄 `/* */` 로 가린 변조도 못 지나간다. */
+  const ITEM_LINE = /^\s*return \{ clicks: n, items: await page\.locator\('\.board-queue__item'\)\.count\(\) \};\s*$/m;
+  assert.ok(ITEM_LINE.test(src), 'G4: 항목 수는 같은 큐 DOM 에서 센다(인원 공식 아님) — 그 줄이 주석 없이 정확히 한 줄이어야 한다(M9)');
   assert.equal(/\(people \* \(people - 1\)\) \/ 2/.test(code), false, 'G4: 인원 짝 수 공식(qa3: 6인에서 틀림) 복귀 금지');
   assert.equal(/clicks >= 1/.test(code), false, 'G4: 옛 clicks>=1 단언 금지');
   /* M9 뮤턴트(qa4): 실제 항목 세기를 `items: n` 으로 바꾸고 옛 문자열을 주석으로만 남긴 사본 — 주석을 지운 코드에서는 위 단언이 울어야 한다. */
-  const m9 = src.replace("return { clicks: n, items: await page.locator('.board-queue__item').count() }", "/* return { clicks: n, items: await page.locator('.board-queue__item').count() } */ return { clicks: n, items: n }");
-  assert.notEqual(m9, src);
-  const m9code = m9.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n').replace(/\/\*.*?\*\//g, '');
-  assert.equal(m9code.includes("return { clicks: n, items: await page.locator('.board-queue__item').count() }"), false, 'M9: 주석에 남긴 문자열은 코드로 안 친다');
+  const REAL = "return { clicks: n, items: await page.locator('.board-queue__item').count() };";
+  for (const [name, repl] of [
+    ['M9 줄 끝 //', `return { clicks: n, items: n }; // ${REAL}`],
+    ['M9b 같은 줄 /* */', `/* ${REAL} */ return { clicks: n, items: n };`],
+    ['M9c 윗줄 //', `// ${REAL}\n  return { clicks: n, items: n };`],
+  ]) {
+    const mut = src.replace(REAL, repl);
+    assert.notEqual(mut, src, `${name}: 사본이 바뀌어야 한다`);
+    assert.equal(ITEM_LINE.test(mut), false, `${name}: 뮤턴트는 위 줄 단언이 울어야 한다`);
+  }
 });
