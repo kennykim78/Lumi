@@ -13,7 +13,7 @@ import { buildSeated, seatStep, DIR } from './0238-pack-seat.mjs';
 import { report as voiceReport, LABEL_EXEMPT, REGISTERED_SHAPES } from './0238-voice.mjs';
 import { patchRows } from './0242-pack-patch.mjs';
 import { amendRows, keyAmendRows, diskHandoff } from './0295-pack-amend.mjs';
-import { keyMoves } from './0253-pack-seat.mjs';
+import { keyMoves, translateKeyAmendAddr } from './0253-pack-seat.mjs';
 import { markupIn } from './0222-order-copy.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 
@@ -152,7 +152,9 @@ test('T10 ★결정론 + ★★**`0238` 이 앉힌 115 는 디스크에 그대�
   /* ★★**주장이 또 좁아졌다**(2026-09-24 · `0301 §3` 쉬운 말 교체) — 그 판정이 **키 표**로
      오늘 면 문장을 갈았다. ⛔지우지 않고 **한 통 더** 판다 · 등재는 **발주 파싱**에서 온다(사본 0).
      ⚠️키 표는 **새 키 공간**이라 옛 키를 `0253` 옮김표로 옮겨서 대야 한다(자리 공간이 다르다). */
-  const keyAmended = new Set(keyAmendRows().map((r) => r.key));
+  /* ★0440(2026-11-22) — 0332 때 0240-seat:176 만 옮겼고 여기는 날것이었다(주석과 코드가 어긋났다) ·
+     날것은 엉뚱한 칸 6(.29·30·32·33·35·37)을 면제하고 .38 을 놓쳤다 · 실측 _workspace/0443-ux/probe-0238-t10.txt */
+  const keyAmended = new Set(translateKeyAmendAddr(keyAmendRows()).map((r) => r.key));
   for (const s of SEAT.seated) {
     if (patched.has(s.key)) { handed += 1; continue; }
     if (amended.has(s.key)) { handed95 += 1; continue; }
