@@ -962,7 +962,7 @@ async function walkHost(browser, round, opt = {}) {
  *   `--board-on`(`BOARD_ON`) 모드는 **핀을 넣지 않는다** — config 가 켠 길 그대로이고, 보드는 카드 0 에서 시작하는 큐 화면(`.board-queue`)이라
  *   `openQueueAll`(「하나 열기」 `.board-queue__open` 을 다 열릴 때까지 누른다 · 게이트가 있으면 「받는다」 먼저)로 연 뒤 옛 카드 걸음이 이어진다. */
 const BOARD_OFF = { boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false };
-const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, ...(BOARD_ON ? {} : BOARD_OFF) });
+const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, v2PairReveal: false /* 2026-11-23 kr 설정이 켜짐 — 이 걸음은 「다음」이 바로 보이는 꺼짐 기준선(켜짐 면은 v2RoomPickBrowser BR2~4) */, ...(BOARD_ON ? {} : BOARD_OFF) });
 
 /** 큐 화면이 서 있으면 「하나 열기」를 다 열릴 때까지 누른다(게이트 `.board-queue__gate-accept` 가 있으면 먼저 받는다). {clicks, items} 를 돌려준다 · 큐가 없으면 0/0(꺼짐 길과 2인 소프트잠금은 그대로). */
 async function openQueueAll(page) {

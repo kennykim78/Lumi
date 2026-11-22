@@ -420,3 +420,13 @@ test('CL13 i18n — v2room 새 키 3 (revealWait · revealBoth · revealSolo) ·
   assert.ok(comp.includes('{상대 이름}님도 골랐어요') && KO.v2room.revealBoth === '{name}님도 골랐어요');
   assert.ok(comp.includes('>혼자 먼저 열기<') && KO.v2room.revealSolo === '혼자 먼저 열기');
 });
+
+test('CL14 ★플래그 — 코드 기본 false · kr 설정 true(2026-11-23 로컬 커밋 · push 는 K4 뒤) · vn 켜지 않음', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const flagsSrc = readFileSync(join(root, 'web/flags.js'), 'utf8');
+  assert.match(flagsSrc, /v2PairReveal:\s*false,/, '코드 기본이 false 가 아니다');
+  const kr = JSON.parse(readFileSync(join(root, 'locale/kr/config.json'), 'utf8'));
+  assert.equal(kr.features.v2PairReveal, true, 'kr 설정이 true 가 아니다');
+  const vn = JSON.parse(readFileSync(join(root, 'locale/vn/config.json'), 'utf8'));
+  assert.notEqual(vn.features?.v2PairReveal, true, 'vn 은 켜지 않는다');
+});

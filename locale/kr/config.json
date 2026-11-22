@@ -19,6 +19,7 @@
     "boardQueue": true,
     "boardEvent": true,
     "boardReplay": true,
-    "boardSeal": true
+    "boardSeal": true,
+    "v2PairReveal": true
   }
 }

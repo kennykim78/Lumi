@@ -112,7 +112,7 @@ const stepTwo = (page) => page.evaluate(() => {
 });
 
 test('BR1 플래그 꺼짐 — 두 기기 걸음 ②: pick 요청 0 · 뒷면 · 상태 줄 · 혼자 열기 0 · 카드 바로 앞면(지금 화면 그대로)', OPTS, () => withEnv(true, async (env) => {
-  const { H, G } = await seat(env, {});
+  const { H, G } = await seat(env, { v2PairReveal: false }); // 2026-11-23: kr 설정이 켜졌으므로 꺼짐 기준선은 명시로 고정
   try {
     for (const d of [H, G]) {
       await toStepTwo(d);

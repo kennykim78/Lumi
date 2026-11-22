@@ -335,7 +335,7 @@ async function serve() {
 
 const HOST_SEED = {
   'lumi:anonId': 'anon_fixed_0364dr', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', 'lumi:selfBirthHour': '10',
-  'lumi:flagOverrides': J({ v2CoupleDoor: true }),
+  'lumi:flagOverrides': J({ v2CoupleDoor: true, v2PairReveal: false }), // 2026-11-23 kr 설정 켜짐 → 이 시험의 기준선은 꺼짐 고정
 };
 
 /** 0366 L1 — 호스트 기기 = 그 방의 포인터를 가진 기기(포인터 없는 기기가 앱 방 주소를 열면 손님 길로 간다). */
@@ -386,7 +386,7 @@ async function apiRoom(base, guestName) {
 
 test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스트 · 포커스 · 맨 위) · R4 · R5 · R6 · 공유층 같음 · PNG', OPTS, () => withEnv(async () => {
   const H = await device(HOST_SEED);
-  const G = await device({ 'lumi:anonId': 'anon_guest_0364dr' });
+  const G = await device({ 'lumi:anonId': 'anon_guest_0364dr', 'lumi:flagOverrides': J({ v2PairReveal: false }) });
   try {
     await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
     await H.page.waitForSelector('[data-room-state="half"]');
