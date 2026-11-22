@@ -119,6 +119,12 @@ export const ROUND_ALLOW = [
   //  ★③의 처방이 좋았다 — **비교를 SELECT 안으로 넣어 시간대를 아무도 안 읽게** 만들었다.
   //    ★★**고치는 가장 좋은 방법은 그 축을 없애는 것이다.**
   //   ④ `0364` `api/room.php` · `sql/schema.sql` · `sql/migrate.sql`(두 사람 방 칸 셋) — 열림 `0364` → **닫힘 `0366`**
+  // ⑤ `0439` 12-K — R3v2-구현 S(12-S · 0417 §6): `api/room.php` `pick` · `get` 의 `picked` · `sql/schema.sql` · `sql/migrate.sql` 한 줄(추가만).
+  //    Kenny 승인 = 총괄 ORDERS 11/22 09:0x(서버배포 = 12-S·K4 사슬 전체) · 09:3x(12-K 열기 · 여는 손 = 감독).
+  //    닫힘 = 12-S qa VERIFIED → 12-C(감독이 지운다 · 표본 되돌림). since `0438` · 늦어도 `0440` 안 지우면 G9 가 `0441` 에 운다.
+  { re: /(^|[\\/])(api[\\/]room\.php|sql[\\/](schema|migrate)\.sql)$/,
+    why: '0439 12-K 두 사람 방 pick/picked 서버 델타(추가만) — room.php · schema.sql · migrate.sql 세 파일만',
+    since: '0438' },
 ];
 
 /** 이 경로가 한시 예외에 드는가. **`DENY_PATHS` 보다 먼저** 본다. */
