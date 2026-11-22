@@ -22,6 +22,10 @@
  *   · Cafe24 실서버(MariaDB 판 · 시간대 · 프록시) — 로컬 XAMPP MariaDB 10.4 · php 8.2 만.
  *   · 동시 합류 경합(FOR UPDATE 직렬화) — 요청은 하나씩 보낸다.
  *   · 클라(web/roomClient.js · join.js)가 이 키를 읽는 길 — DR 몫.
+ *   · ⚠️(C1 · 12-S `9113fdc`) 끝의 「P. pick」 6 검사(P1~P6)는 NEW(작업 트리 api/room.php)를 실제 php 서버 + 실제 MariaDB 로 부른다 —
+ *     0→1 · 재 pick 200 멱등 · 파티 not_pair 400 · 다른 방 id 404 · 만료 410 · picked 칸 없는 DB(42S22 → 400 unknown_action · get 키 부재).
+ *     **알려진 약점 S1 · 범위 밖:** 같은 방의 남의 memberId(get 에 공개된 id)로 pick 하는 갈래는 서버가 가르지 않는다 — 이 하네스는 그것을
+ *     보지도 단언하지도 않는다(그 갈래가 어떻게 되는지는 이 초록이 말해 주지 않는다). P6 은 이 판 DB 의 picked 칸을 잠깐 지웠다 되돌린다(값 리셋).
  *   · ±1 일 경계(자정 직전 · 시간대가 다른 DB) — 로컬 DB 시계 = 이 기기 시계.
  *   · ⚠️(0366 OF · qa-DBM F2) 「연결 바뀜」 사유는 지금 안 난다 — `conn` 은 reader 가 시작에 한 번만 읽는다 → 이 사유는 도달 불가. 이름은 지우지 않았다.
  *     실제 끊김은 「질의 오류 … gone away」 로 잡힌다(qa-DBM 4c 실증). 동작 손 0.
@@ -134,6 +138,7 @@ const LIMITS = [
   '동시 합류 경합 안 봄(요청 직렬)',
   '클라 소비 안 봄(DR 몫)',
   '±1 일 경계 · 시간대가 다른 DB 안 봄(로컬 DB 시계 = 이 기기 시계)',
+  '12-S pick: 같은 방의 남의 memberId 로 pick 하는 갈래는 안 본다(알려진 약점 S1 · 범위 밖 · 단언 0)',
 ];
 
 const NEW_ROOT = process.env.LUMI_HARNESS_NEW_ROOT ? normalize(process.env.LUMI_HARNESS_NEW_ROOT) : ROOT;
@@ -823,6 +828,87 @@ async function main() {
       + ' || party ' + rPartyFull.status + ' ' + rPartyFull.text + ' | join ' + jPartyFull.status + ' ' + jPartyFull.text
       + ' || half ' + rHalf.status + ' ' + rHalf.text + ' || rwQueries ' + w10a + '→' + w10b + ' sigSame=' + (s10a === s10b)
       + ' || inside resolve ' + rInside.status + ' join ' + jInside.status + ' ' + jInside.text + ' guest=' + (fPairGuest.body && fPairGuest.body.memberId));
+
+  /* ── P. pick(12-S · 9113fdc) — 두 사람 방 「골랐다」 한 비트. 실제 php 내장 서버(NEW) + 실제 MariaDB 로 부른다 ──
+   *   12-S qa 가 못 본 축 = PHP 런타임(rowCount 갈래 · 400/404/410 · 42S22 폴백). 시험 RP1~RP6 은 소스 글자 잠금이다.
+   *   ★알려진 약점 S1 · 범위 밖(단언하지 않는다): 서버는 「그 memberId 가 그 roomId 의 구성원인가」만 본다 —
+   *     같은 방의 남의 memberId(get 응답에 공개된 id)로 pick 하면 상대 비트가 1 이 된다(설계 `_workspace/0413/R3v2-design.md` §S1 · 기기 비밀 토큰은 범위 밖).
+   *     「자기 id 로만 pick」은 클라(web/roomClient.js pickBody)에서만 지켜진다. 이 하네스는 그 갈래를 보지도 단언하지도 않는다.
+   *   읽기는 mq(prepared · 측정기 연결) — 불능이면 다음 check 가 INVALID. */
+  raw('\n### P. pick(12-S)');
+  const pickedOf = (mid) => mq('SELECT picked FROM members WHERE id = ?', DBNAME, [hexId(mid)]).out;
+  const pickSig = (mids) => mids.map(pickedOf).join(',');
+  const pkRoom = await api(NEW_PORT, 'create', { kind: 'pair', birth: '1990-11-03', nickname: '픽호스트', day: today });
+  const pkGet0 = await api(NEW_PORT, 'get', { roomId: pkRoom.body.roomId });
+  const pkHost = pkGet0.body.hostId;
+  const pkJoin = await api(NEW_PORT, 'join', { roomId: pkRoom.body.roomId, birth: '1992-02-02', nickname: '픽손님' });
+  const pkGuest = pkJoin.body.memberId;
+  const pkGetA = await api(NEW_PORT, 'get', { roomId: pkRoom.body.roomId });
+  const pickedMap = (g) => (g.body && g.body.members || []).map((m) => m.id + '=' + m.picked).sort().join(',');
+  const pkBeforeSig = pickSig([pkHost, pkGuest]);
+  // P1 — 0→1: 호스트만 pick → 응답 · get 모두 호스트 true · 손님 false · DB 직접 1,0
+  const pk1 = await api(NEW_PORT, 'pick', { roomId: pkRoom.body.roomId, memberId: pkHost });
+  const pkGetB = await api(NEW_PORT, 'get', { roomId: pkRoom.body.roomId });
+  const pk1Map = (pk1.body && pk1.body.members || []).map((m) => m.id + '=' + m.picked).sort().join(',');
+  const pk1Dep = pkRoom.status === 200 && pkJoin.status === 200 && !!pkHost && !!pkGuest && pkHost !== pkGuest; // 픽스처가 안 서면 아래는 공허
+  check('P1 pair 방 pick 0→1 — 시작 get 둘 다 false(DB 0,0) · pick 200 응답 키 [roomId,members] · 멤버 키 [id,picked] · 호스트만 true · 이후 get 이 반영 · DB 1,0',
+    pk1Dep && pickedMap(pkGetA) === [pkHost + '=false', pkGuest + '=false'].sort().join(',') && pkBeforeSig === '0,0'
+      && pk1.status === 200 && keys(pk1.body) === 'roomId,members' && pk1.body.roomId === pkRoom.body.roomId
+      && pk1.body.members.length === 2 && pk1.body.members.every((m) => keys(m) === 'id,picked' && typeof m.picked === 'boolean')
+      && pk1Map === [pkHost + '=true', pkGuest + '=false'].sort().join(',')
+      && pkGetB.status === 200 && pickedMap(pkGetB) === pk1Map && pkGetB.body.members.every((m) => typeof m.picked === 'boolean')
+      && pickSig([pkHost, pkGuest]) === '1,0',
+    'fixture=' + pk1Dep + ' before=' + pkBeforeSig + ' | pick ' + pk1.status + ' ' + pk1.text + ' | get ' + pickedMap(pkGetB) + ' | db=' + pickSig([pkHost, pkGuest]));
+  // P2 — 이미 1 인 멤버 재 pick = UPDATE 영향행 0 → 존재 확인 → 200 · 값 그대로(되돌림 · 토글 없음) · 손님은 여전히 0
+  const pk2 = await api(NEW_PORT, 'pick', { roomId: pkRoom.body.roomId, memberId: pkHost });
+  const pk2b = await api(NEW_PORT, 'pick', { roomId: pkRoom.body.roomId, memberId: pkHost });
+  const pk2Map = (pk2b.body && pk2b.body.members || []).map((m) => m.id + '=' + m.picked).sort().join(',');
+  check('P2 이미 1 인 멤버 재 pick(2회) → 200 · 응답 값 그대로 true(되돌림 0 · 토글 0) · 손님 false 유지 · DB 1,0',
+    pk1Dep && pk1.status === 200 && pk2.status === 200 && pk2b.status === 200 && pk2Map === pk1Map && pk2.text === pk2b.text && pickSig([pkHost, pkGuest]) === '1,0',
+    'pick#2 ' + pk2.status + ' ' + pk2.text + ' | pick#3 ' + pk2b.status + ' | db=' + pickSig([pkHost, pkGuest]));
+  // P3 — 파티 방(pair 아님) → 400 not_pair · 파티 get 에 picked 키 없음 · DB 0
+  const pkParty = await api(NEW_PORT, 'create', { kind: 'party', birth: '1990-11-03', nickname: '픽파티' });
+  const pkPartyGet = await api(NEW_PORT, 'get', { roomId: pkParty.body.roomId });
+  const pkPartyHost = pkPartyGet.body.hostId;
+  const pk3 = await api(NEW_PORT, 'pick', { roomId: pkParty.body.roomId, memberId: pkPartyHost });
+  const pkPartyGet2 = await api(NEW_PORT, 'get', { roomId: pkParty.body.roomId });
+  check('P3 파티 방 pick → 400 not_pair · 파티 get 멤버에 picked 키 없음(전 · 후) · DB picked 0',
+    pkParty.status === 200 && !!pkPartyHost && pk3.status === 400 && pk3.body && pk3.body.error === 'not_pair'
+      && pkPartyGet.body.members.every((m) => !('picked' in m)) && pkPartyGet2.body.members.every((m) => !('picked' in m)) && pickedOf(pkPartyHost) === '0',
+    'pick ' + pk3.status + ' ' + pk3.text + ' | db=' + pickedOf(pkPartyHost));
+  // P4 — 다른 방의 memberId · 없는 memberId → 404 room_not_found · 그 방의 비트 불변 · 입력 누락 400. (★같은 방의 남의 memberId 는 S1 — 단언 0)
+  const pkOther = await api(NEW_PORT, 'create', { kind: 'pair', birth: '1988-08-08', nickname: '다른방', day: today });
+  const pkOtherHost = (await api(NEW_PORT, 'get', { roomId: pkOther.body.roomId })).body.hostId;
+  const pk4a = await api(NEW_PORT, 'pick', { roomId: pkRoom.body.roomId, memberId: pkOtherHost }); // 다른 방 멤버를 이 방 id 로
+  const pk4b = await api(NEW_PORT, 'pick', { roomId: pkRoom.body.roomId, memberId: 'ffffffffffffffffffffffff' }); // 아무 방에도 없는 id
+  const pk4c = await api(NEW_PORT, 'pick', { roomId: pkRoom.body.roomId });
+  const pk4d = await api(NEW_PORT, 'pick', { roomId: 'nope', memberId: pkHost });
+  check('P4 다른 방 memberId · 없는 memberId → 404 room_not_found(그 멤버 비트 0 그대로) · memberId 누락 400 missing_fields · 없는 방 404 (같은 방의 남의 id = 알려진 약점 S1 · 범위 밖 · 단언 0)',
+    pkOther.status === 200 && !!pkOtherHost && pk4a.status === 404 && pk4a.body && pk4a.body.error === 'room_not_found'
+      && pk4b.status === 404 && pk4b.body && pk4b.body.error === 'room_not_found' && pickedOf(pkOtherHost) === '0' && pickSig([pkHost, pkGuest]) === '1,0'
+      && pk4c.status === 400 && pk4c.body && pk4c.body.error === 'missing_fields' && pk4d.status === 404 && pk4d.body && pk4d.body.error === 'room_not_found',
+    'otherRoomId ' + pk4a.status + ' ' + pk4a.text + ' | ghost ' + pk4b.status + ' | noMember ' + pk4c.status + ' ' + pk4c.text + ' | noRoom ' + pk4d.status + ' | otherDb=' + pickedOf(pkOtherHost));
+  // P5 — 만료된 방 → 410 room_expired(SQL 시계) · 비트 불변. 만료는 DB 에서 expires_at 을 과거로 — pick 이 그 방을 지우기 전에 읽는다.
+  const pkExp = await api(NEW_PORT, 'create', { kind: 'pair', birth: '1985-05-05', nickname: '만료픽', day: today });
+  const pkExpHost = (await api(NEW_PORT, 'get', { roomId: pkExp.body.roomId })).body.hostId;
+  const pkExpMk = mysql("UPDATE rooms SET expires_at = NOW() - INTERVAL 1 HOUR WHERE id = '" + hexId(pkExp.body.roomId) + "';");
+  const pkExpBefore = pickedOf(pkExpHost);
+  const pk5 = await api(NEW_PORT, 'pick', { roomId: pkExp.body.roomId, memberId: pkExpHost });
+  check('P5 만료된 방 pick → 410 room_expired(픽스처: expires_at 을 1 시간 전으로 · 시작 비트 0)',
+    pkExp.status === 200 && !!pkExpHost && pkExpMk.code === 0 && pkExpBefore === '0' && pk5.status === 410 && pk5.body && pk5.body.error === 'room_expired',
+    'pick ' + pk5.status + ' ' + pk5.text + ' | mk code=' + pkExpMk.code + ' ' + pkExpMk.err + ' | before=' + pkExpBefore);
+  // P6 — picked 칸 없는 DB(42S22): 칸을 지우고(이 판 DB 만 · 끝에 되돌림) pick → 400 unknown_action(옛 서버 꼴) · get 200 · picked 키 없음 · hour/cal/day 키는 그대로
+  const pk6Drop = mysql('ALTER TABLE members DROP COLUMN picked;');
+  const pk6Gone = mq("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='" + DBNAME + "' AND table_name='members' AND column_name='picked';").out;
+  const pk6 = await api(NEW_PORT, 'pick', { roomId: pkRoom.body.roomId, memberId: pkHost });
+  const pk6g = await api(NEW_PORT, 'get', { roomId: pkRoom.body.roomId });
+  const pk6Add = mysql('ALTER TABLE members ADD COLUMN picked TINYINT(1) NOT NULL DEFAULT 0;'); // 되돌림(값은 0 으로 리셋 — 이 뒤에 picked 를 읽는 검사 0)
+  const pk6Back = mq("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='" + DBNAME + "' AND table_name='members' AND column_name='picked';").out;
+  check('P6 picked 칸 없는 DB(42S22) → pick 400 unknown_action · get 200 인데 members[].picked 키 없음 · day/hour/cal 키는 있음 · (칸 되돌림 확인)',
+    pk6Drop.code === 0 && pk6Gone === '0' && pk6.status === 400 && pk6.body && pk6.body.error === 'unknown_action'
+      && pk6g.status === 200 && pk6g.body.members.length === 2 && pk6g.body.members.every((m) => !('picked' in m) && 'hour' in m && 'cal' in m) && 'day' in pk6g.body
+      && pk6Add.code === 0 && pk6Back === '1',
+    'drop code=' + pk6Drop.code + ' gone=' + pk6Gone + ' | pick ' + pk6.status + ' ' + pk6.text + ' | get ' + pk6g.status + ' memberKeys=' + keys(pk6g.body.members && pk6g.body.members[0]) + ' | readd code=' + pk6Add.code + ' back=' + pk6Back);
 }
 
 /** 단일 판 — 원자료 보기용. exit 는 게이트가 아니다(0364 §16-3) — 게이트는 --bundle 의 판정 한 줄. */
