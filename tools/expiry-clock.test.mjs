@@ -97,9 +97,15 @@ test('EC2 ★만료 판정은 SQL 안에서 한다(room.php 가 그 모양을 �
   const src = SRC.get('api/room.php');
   assert.ok(src, 'api/room.php 를 못 읽었다 — 이 잠금의 좌표가 깨졌다');
   const sqlGate = (src.match(/expires_at\s*<\s*NOW\(\)\s*\)\s*AS\s+is_expired/g) || []).length;
-  assert.equal(sqlGate, 3,
-    `방을 코드·id 로 찾는 세 갈래(join code · join roomId · resolve code) 중 ${sqlGate}개만 SQL 로 만료를 판정한다 — `
+  /* 12-S 의도된 갱신: 3 → 4 — 넷째 = `room_pick` 의 방 조회(roomId · SQL 시계 · join 과 같은 꼴). 제자리 확인은 아래 pickGate. */
+  assert.equal(sqlGate, 4,
+    `방을 코드·id 로 찾는 네 갈래(join code · join roomId · resolve code · pick roomId) 중 ${sqlGate}개만 SQL 로 만료를 판정한다 — `
     + '한쪽만 고치면 **그 갈래로 들어온 사람에게는 옛 버그 그대로**다');
+  const pickAt = src.indexOf('function room_pick');
+  assert.ok(pickAt >= 0, 'function room_pick 을 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  const pickRest = src.slice(pickAt + 'function room_pick'.length);
+  const pickBody = pickRest.slice(0, Math.max(0, pickRest.search(/\bfunction\s+\w+/)) || undefined);
+  assert.equal((pickBody.match(/expires_at\s*<\s*NOW\(\)\s*\)\s*AS\s+is_expired/g) || []).length, 1, 'room_pick 몸 안 SQL 만료 판정이 1회가 아니다');
   assert.match(src, /\(int\)\s*\$room\['is_expired'\]\s*===\s*1/,
     '만료 컬럼을 읽어 판정하는 자리가 없다 — 컬럼만 뽑고 안 쓰면 게이트가 사라진 것이다');
   /* ⓑ 합이 맞는 것과 제자리에 담긴 것은 다른 축(0364 §20-3) — resolve 몸 안에 각 1 회.

@@ -66,3 +66,7 @@ ALTER TABLE rooms
 ALTER TABLE members ADD COLUMN IF NOT EXISTS hour TINYINT NULL;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS cal VARCHAR(24) NULL;
 ALTER TABLE rooms ADD COLUMN IF NOT EXISTS day CHAR(10) NULL;
+
+-- 12-S(판정 0417 D3 · 설계 R3v2-design §2): 두 사람 방 「카드를 골랐다」 한 비트. 칸 추가만 · 기존 행 0(회귀 0) · 파괴 0.
+--   0→1 한 방향(room.php pick 이 리터럴 1 만 쓴다) · 시각 칸 · 자동 갱신 칸 0 · 방 TTL 만료 때 CASCADE 로 행째 삭제.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS picked TINYINT(1) NOT NULL DEFAULT 0;

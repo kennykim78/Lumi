@@ -44,7 +44,8 @@ test('C ★현행 sql/*.sql 은 그대로 통과 — FAIL 0 · 파일 3 · 문�
   const want = readdirSync(join(ROOT, 'sql')).filter((f) => f.endsWith('.sql')).length;
   assert.equal(rep.files.length, want, '훑은 파일 수 ≠ sql/*.sql 수');
   assert.deepEqual(rep.fails, [], '현행에서 FAIL: ' + JSON.stringify(rep.fails));
-  assert.ok(rep.nStmts >= 12 && rep.nStmts <= 16, '문장 ' + rep.nStmts + ' 이 예상 폭 12..16 밖');
+  /* 12-S 의도된 갱신: 폭 12..16 → 13..17 — migrate.sql 에 ALTER ... ADD COLUMN IF NOT EXISTS picked 한 문장이 늘었다(+1 · 이동 폭 그대로). */
+  assert.ok(rep.nStmts >= 13 && rep.nStmts <= 17, '문장 ' + rep.nStmts + ' 이 예상 폭 13..17 밖');
   const per = Object.fromEntries(rep.files.map((f) => [f.file, f.statements.length]));
   assert.ok(per['sql/schema.sql'] >= 6 && per['sql/schema.sql'] <= 8, 'schema 문장 ' + per['sql/schema.sql']);
   const creates = rep.files.find((f) => f.file === 'sql/schema.sql').statements.filter((s) => s.verb === 'CREATE').length;

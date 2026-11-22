@@ -187,6 +187,8 @@ rooms.engine_version VARCHAR(16)   ← 표시·감사용
 ★**보드는 이미 대비가 반쯤 돼 있다** — `computeBoard` 의 memo 키가
 `board:<roomId>:<정렬 id>:<cf>` 라 **저장본 해시를 넣을 자리가 한 칸**이다.
 
+★**핀 밖 칸 하나 — `members.picked`**(K-034 · 판정 `0413` · 설계 `_workspace/0413/R3v2-design.md`): `TINYINT(1) NOT NULL DEFAULT 0` · 두 사람 방(`kind='pair'`)에서만 읽고 쓴다 · 쓰기 = `pick` 액션의 `SET picked = 1` 하나(`0→1` 한 방향 · 되돌리는 길 0) · ⛔시각 칸 · `ON UPDATE` · `picked_at` 0 · 방 TTL 로 행째 지워진다(CASCADE) · ★**저장된 답이 아니다** — 트레이스 · `relation` · 보드 · 핀(`traces_json`)의 입력 0, 갈래 = 10장 §3 「골랐다 여부」(ⓒ 진행도) · `get` 에는 `$hasPairCols` ∧ 칸 있음일 때만 `members[].picked:boolean` 으로 실리고 그 밖은 키 부재(옛 서버 꼴).
+
 ⚠️**마이그레이션 주의**: `rooms.kind` 때가 그랬듯 `CREATE TABLE IF NOT EXISTS` 는 **기존 배포에 no-op** 이다
 (`sql/schema.sql:25~28` 이 그 사고를 적어 뒀다) ⇒ ★**`sql/migrate.sql` 에 `ADD COLUMN IF NOT EXISTS` 로 같이 넣는다.**
 

@@ -7,8 +7,8 @@
  *   · ⛔안 본다 — 진짜 `api/room.php`(12-S · 사람 손 뒤에 온다 · 서버 정적 RP1~RP6 은 그때 같은 파일에 든다) ·
  *     PHP 실행 · DB · Cafe24 접근 로그 · 클라 쪽 phase(→ `web/v2RoomPick.test.js`).
  *
- * 스위치: `LUMI_MOCK_PICK=1` 일 때만 켜진다(기본 꺼짐 = 지금과 바이트 같음). 그래서 MK 대부분은 켠 채로 돌고,
- *   MK6 은 꺼진 채(옛 서버)로 돈다. 환경 변수는 단언마다 읽는다(목이 호출 때 읽으므로).
+ * 스위치(12-S 갱신): 목은 **기본 켜짐**이고 `LUMI_MOCK_NO_PICK=1` 이 옛 서버 흉내다(12-M 의 옵트인 `LUMI_MOCK_PICK` 은 지웠다).
+ *   MK 대부분은 켠 채로 돌고 MK5 앞 판 · MK6 은 꺼진 채(옛 서버)로 돈다. 환경 변수는 단언마다 읽는다(목이 호출 때 읽으므로).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,8 +39,13 @@ const keys = (o) => Object.keys(o).sort().join(',');
 
 /** 켠 채로 도는 한 단언. */
 async function withPick(fn) {
-  process.env.LUMI_MOCK_PICK = '1';
-  try { return await fn(); } finally { delete process.env.LUMI_MOCK_PICK; }
+  delete process.env.LUMI_MOCK_NO_PICK; // 12-S: 기본 켜짐 — 스위치는 「끄는」 쪽만 남았다
+  return fn();
+}
+/** 옛 서버 흉내(12-S: LUMI_MOCK_NO_PICK=1) — get 의 picked 키 부재 + pick 400 unknown_action. */
+async function withOff(fn) {
+  process.env.LUMI_MOCK_NO_PICK = '1';
+  try { return await fn(); } finally { delete process.env.LUMI_MOCK_NO_PICK; }
 }
 
 /** 두 사람 방 하나 + 게스트 합류. 호스트 id = hostId · 게스트 id = join 응답. */
@@ -139,11 +144,12 @@ test('MK4 pick 응답 키 집합 = {roomId, members} · 구성원 키 = {id, pic
 }));
 
 test('MK5 get 키 — 두 사람 방 구성원 키 = 앞 판 ∪ {picked} · 파티 방 get 은 꺼짐 판과 같다 · v1 꼴(day 없음)에도 picked 없음', async () => {
-  // 앞 판(스위치 꺼짐)
-  const offPair = await pairRoom();
-  const offGet = await offPair.get();
-  const offParty = await pairRoom('party');
-  const offPartyGet = await offParty.get();
+  // 앞 판(옛 서버 흉내 LUMI_MOCK_NO_PICK=1)
+  let offGet; let offPartyGet;
+  await withOff(async () => {
+    offGet = await (await pairRoom()).get();
+    offPartyGet = await (await pairRoom('party')).get();
+  });
   await withPick(async () => {
     const r = await pairRoom();
     const g = await r.get();
@@ -163,14 +169,16 @@ test('MK5 get 키 — 두 사람 방 구성원 키 = 앞 판 ∪ {picked} · 파
   });
 });
 
-test('MK6 옛 서버 흉내(스위치 꺼짐) — picked 키 0 · pick = 400 unknown_action', async () => {
-  delete process.env.LUMI_MOCK_PICK;
-  const r = await pairRoom();
-  const g = await r.get();
-  for (const m of g.members) assert.ok(!('picked' in m), '꺼진 판 get 에 picked 가 있다');
-  const out = await call('pick', { roomId: r.roomId, memberId: r.hostId });
-  assert.equal(out.status, 400);
-  assert.equal(out.body.error, 'unknown_action');
+test('MK6 옛 서버 흉내(LUMI_MOCK_NO_PICK=1) — picked 키 0 · pick = 400 unknown_action', async () => {
+  let r;
+  await withOff(async () => {
+    r = await pairRoom();
+    const g = await r.get();
+    for (const m of g.members) assert.ok(!('picked' in m), '꺼진 판 get 에 picked 가 있다');
+    const out = await call('pick', { roomId: r.roomId, memberId: r.hostId });
+    assert.equal(out.status, 400);
+    assert.equal(out.body.error, 'unknown_action');
+  });
   // 꺼진 채 pick 이 상태를 만들지 않았다 — 켜 보면 둘 다 false
   await withPick(async () => {
     const on = await r.get();

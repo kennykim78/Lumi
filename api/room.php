@@ -46,6 +46,9 @@ switch ($action) {
     case 'resolve': // 0364 §18 DB4 — code → roomId 읽기 길(쓰기 0). 파일 끝.
         room_resolve();
         break;
+    case 'pick': // 12-S — 두 사람 방 「골랐다」 한 비트(0→1 한 방향 · 몸 {roomId, memberId} 만). room_update 뒤.
+        room_pick();
+        break;
     default:
         json_out(['error' => 'unknown_action', 'message' => 'action 은 create|join|get|update'], 400);
 }
@@ -485,18 +488,33 @@ function room_get(): void
      *   파티 방은 members 에서 hour · cal 을 읽지도 않는다 ⇒ 파티 get = 부모(7522425) 바이트(ttl 제외). */
     $isPair = ($room['kind'] === 'pair');
     $hasMemberCols = false;
+    $hasPicked = false;
     $rows = null;
     if ($isPair) {
         try {
-            $st = db()->prepare('SELECT id, nickname, birth, hour, cal FROM members WHERE room_id = ? ORDER BY created_at ASC');
+            $st = db()->prepare('SELECT id, nickname, birth, hour, cal, picked FROM members WHERE room_id = ? ORDER BY created_at ASC');
             $st->execute([$roomId]);
             $rows = $st->fetchAll();
             $hasMemberCols = true;
+            $hasPicked = true;
         } catch (PDOException $e) {
-            // members.hour/cal 없는 서버(42S22) **일 때만** 옛 칸으로 — 그 밖 예외는 error_log + 500(0364 §15 LOW-1).
+            // members.picked(12-S) 만 없는 서버(42S22) → hour/cal 까지만 읽는다 — picked 키는 아예 안 싣는다(옛 서버 꼴).
+            // 그 밖 예외는 error_log + 500. 정상 서버 = 질의 1회 그대로.
             if (!is_missing_column($e)) {
                 error_log('[lumi] db_error: ' . $e->getMessage());
                 json_out(['error' => 'db_error'], 500);
+            }
+            try {
+                $st = db()->prepare('SELECT id, nickname, birth, hour, cal FROM members WHERE room_id = ? ORDER BY created_at ASC');
+                $st->execute([$roomId]);
+                $rows = $st->fetchAll();
+                $hasMemberCols = true;
+            } catch (PDOException $e) {
+                // members.hour/cal 없는 서버(42S22) **일 때만** 옛 칸으로 — 그 밖 예외는 error_log + 500(0364 §15 LOW-1).
+                if (!is_missing_column($e)) {
+                    error_log('[lumi] db_error: ' . $e->getMessage());
+                    json_out(['error' => 'db_error'], 500);
+                }
             }
         }
     }
@@ -509,9 +527,12 @@ function room_get(): void
     /* ★세 키는 두 사람 방 ∧ rooms.day ∧ members 칸 둘 다 있을 때만 싣는다 —
      *   하나라도 없으면 셋 다 **아예 안 싣는다**(옛 꼴 · 클라 DR 은 pair 에서 키 부재 = 옛 서버로 읽는다 · 0364 DR 덧 ③⑨). */
     $hasPairCols = $isPair && $hasDay && $hasMemberCols;
+    /* ★12-S — members[].picked 는 위 셋(두 사람 방 · day · hour/cal)이 다 있고 **picked 칸도 있을 때만**.
+     *   하나라도 아니면 키 자체가 없다(null 도 아니다) — 클라는 키 부재를 「서버가 비트를 모른다」로 읽는다. 파티 방 get = 바이트 무변. */
+    $withPicked = $hasPairCols && $hasPicked;
 
     // Person shape 의 PHP 소유 부분집합(zodiac·element 는 클라 engine 이 birth 에서 파생).
-    $members = array_map(static function (array $m) use ($hasPairCols): array {
+    $members = array_map(static function (array $m) use ($hasPairCols, $withPicked): array {
         $e = [
             'id'       => $m['id'],
             'nickname' => $m['nickname'],
@@ -520,6 +541,9 @@ function room_get(): void
         if ($hasPairCols) {
             $e['hour'] = $m['hour'] === null ? null : (int) $m['hour'];
             $e['cal']  = $m['cal'];
+        }
+        if ($withPicked) {
+            $e['picked'] = (bool) $m['picked'];
         }
         return $e;
     }, $rows);
@@ -612,6 +636,68 @@ function room_update(): void
     }
 
     json_out(['roomId' => $roomId, 'closeFriends' => (bool) $flag, 'openedAt' => $openedAtMs]);
+}
+
+/**
+ * pick(12-S · 판정 0417 D3 · 설계 R3v2-design §2): 두 사람 방 「카드를 골랐다」 **한 비트**. 0→1 한 방향.
+ * 몸 `{roomId, memberId}` **만** 읽는다(쿼리 · 폼 폴백 0 — 쿼리에 memberId 가 실리면 접근 로그 요청 줄에 남는다). 값(picked)은 몸에 없다 —
+ *   쓰기는 **리터럴 1** 하나라 「0 으로 되돌리기」를 요청이 표현할 길이 없다. 시각 저장 0(칸도 없다) · 레이트리밋 통 0 · error_log 에 id 0.
+ * 응답 = {roomId, members:[{id, picked}]} 정확히(생일 · 이름 · 시 · 음력 · 날 0 — 이미 get 으로 공개된 id 와 비트뿐).
+ * 오류: 400 missing_fields → 404 room_not_found → 410 room_expired(SQL 시계) → 400 not_pair(★새 문자열 1) → 404 room_not_found(그 방에 그 memberId 없음)
+ *   · members.picked 칸 없는 DB(42S22) → 400 unknown_action(옛 서버와 같은 응답 — 클라 갈래 하나).
+ */
+function room_pick(): void
+{
+    $raw = file_get_contents('php://input');
+    $decoded = $raw ? json_decode($raw, true) : null;
+    $body = is_array($decoded) ? $decoded : [];
+    $scalar = static function ($v): ?string {
+        return ((is_string($v) || is_int($v) || is_float($v)) && (string) $v !== '') ? (string) $v : null;
+    };
+    $roomId   = $scalar($body['roomId'] ?? null);
+    $memberId = $scalar($body['memberId'] ?? null);
+    if ($roomId === null || $memberId === null) {
+        json_out(['error' => 'missing_fields'], 400);
+    }
+
+    // 만료 비교는 SQL 안(join 과 같은 꼴 · 시간대 사고 0126 — PHP 시계로 비교 금지).
+    $room = q('SELECT id, kind, (expires_at < NOW()) AS is_expired FROM rooms WHERE id = ?', [$roomId])->fetch();
+    if (!$room) {
+        json_out(['error' => 'room_not_found'], 404);
+    }
+    if ((int) $room['is_expired'] === 1) {
+        cleanup_expired_rooms();
+        json_out(['error' => 'room_expired'], 410);
+    }
+    if ($room['kind'] !== 'pair') {
+        json_out(['error' => 'not_pair'], 400);
+    }
+
+    try {
+        $st = db()->prepare('UPDATE members SET picked = 1 WHERE id = ? AND room_id = ?');
+        $st->execute([$memberId, $room['id']]);
+        if ($st->rowCount() === 0) {
+            // 이미 1 이면 영향행 0 — 「없음(404)」과 「이미 참(200 멱등)」을 존재 확인으로 가른다(멤버 존재 여부를 따로 알리지 않는다).
+            $has = q('SELECT 1 FROM members WHERE id = ? AND room_id = ?', [$memberId, $room['id']])->fetch();
+            if (!$has) {
+                json_out(['error' => 'room_not_found'], 404);
+            }
+        }
+        $st = db()->prepare('SELECT id, picked FROM members WHERE room_id = ? ORDER BY created_at ASC');
+        $st->execute([$room['id']]);
+        $rows = $st->fetchAll();
+    } catch (PDOException $e) {
+        if (is_missing_column($e)) {
+            json_out(['error' => 'unknown_action', 'message' => 'action 은 create|join|get|update'], 400);
+        }
+        error_log('[lumi] db_error: ' . $e->getMessage());
+        json_out(['error' => 'db_error'], 500);
+    }
+
+    json_out([
+        'roomId'  => $room['id'],
+        'members' => array_map(static fn (array $m): array => ['id' => $m['id'], 'picked' => (bool) $m['picked']], $rows),
+    ]);
 }
 
 /**

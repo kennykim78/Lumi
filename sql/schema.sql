@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS members (
   created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   hour        TINYINT NULL,                     -- 0364: 태어난 시 0..23 · NULL = 모름/안 보냄(방 TTL 로 같이 삭제)
   cal         VARCHAR(24) NULL,                 -- 0364: NULL = 양력 · 'lunar:YYYY-MM-DD:leap|normal|unknown'
+  picked      TINYINT(1) NOT NULL DEFAULT 0,    -- 12-S: 두 사람 방 「골랐다」 한 비트(0→1 한 방향 · 시각 칸 없음 · 방 TTL 로 같이 삭제)
   PRIMARY KEY (id),
   KEY idx_room (room_id),                       -- get(roomId) 로스터 조회
   CONSTRAINT fk_members_room

@@ -62,10 +62,10 @@ export const MOCK_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MOCK_HOUR_RE = /^\d{1,2}$/;
 const noPairCols = () => process.env.LUMI_MOCK_NO_PAIR_COLS === '1';
 
-/* 12-M — 「카드를 골랐다」 한 비트(pick 액션 + get 의 members[].picked). **옵트인**: LUMI_MOCK_PICK=1 일 때만 켜진다
- *   (기본 꺼짐 = 지금과 바이트 같음 · 방 칸 잠금 PC4 · PC5 · PC9 무변경). 진짜 room.php 는 12-S(사람 손 뒤)에 온다.
- *   칸 없는 DB 흉내(LUMI_MOCK_NO_PAIR_COLS=1)에서도 꺼진다(v1 꼴 = picked 없음). 저장은 구성원 객체의 불리언 하나뿐 — 시각 0. */
-const pickOn = () => process.env.LUMI_MOCK_PICK === '1' && !noPairCols();
+/* 「카드를 골랐다」 한 비트(pick 액션 + get 의 members[].picked). 12-S 부터 **기본 켜짐**(진짜 room.php 와 같다 — 12-M 때는 옵트인
+ *   `LUMI_MOCK_PICK=1` 이었고 그 스위치는 12-S 에서 지웠다). ★옛 서버 흉내 = `LUMI_MOCK_NO_PICK=1` — get 의 picked 키 부재 + pick 은 400 unknown_action
+ *   (응답 두 곳 다 끈다). 칸 없는 DB 흉내(LUMI_MOCK_NO_PAIR_COLS=1)에서도 꺼진다(v1 꼴 = picked 없음). 저장은 구성원 객체의 불리언 하나뿐 — 시각 0. */
+const pickOn = () => process.env.LUMI_MOCK_NO_PICK !== '1' && !noPairCols();
 
 /** hour — 0..23 정수(정수값 수 · 숫자 문자열 포함) → 수 · 그 밖(bool 포함) → null. 400 없음. */
 function parseHour(v) {

@@ -155,7 +155,7 @@ test('PC5 ★옛 DB 꼴(LUMI_MOCK_NO_PAIR_COLS=1) — 세 키가 아예 없다 �
     assert.equal(made.status, 200, '옛 DB 에서 새 클라 몸이 200 이 아니다: ' + JSON.stringify(made.body));
     const got = await call('get', { roomId: made.body.roomId });
     const top = new Set(php.top); top.delete('day');
-    const mem = new Set(php.member); mem.delete('hour'); mem.delete('cal');
+    const mem = new Set(php.member); mem.delete('hour'); mem.delete('cal'); mem.delete('picked'); // 12-S 의도된 갱신: picked 도 칸 있는 꼴 전용
     assert.equal(sortedKeys(Object.keys(got.body)), sortedKeys(top));
     assert.equal(sortedKeys(Object.keys(got.body.members[0])), sortedKeys(mem));
   } finally {
@@ -245,7 +245,7 @@ test('PC9 ★파티 get 키 = room.php 에서 세 키만 뺀 것(두 사람 방 
   const p = await call('create', { kind: 'party', birth: '1990-11-03', nickname: '예나', hour: 7 });
   const pg = (await call('get', { roomId: p.body.roomId })).body;
   const top = new Set(php.top); top.delete('day');
-  const mem = new Set(php.member); mem.delete('hour'); mem.delete('cal');
+  const mem = new Set(php.member); mem.delete('hour'); mem.delete('cal'); mem.delete('picked'); // 12-S 의도된 갱신: 파티 get = picked 도 0
   assert.equal(sortedKeys(Object.keys(pg)), sortedKeys(top));
   assert.equal(sortedKeys(Object.keys(pg.members[0])), sortedKeys(mem));
 });
@@ -253,7 +253,9 @@ test('PC9 ★파티 get 키 = room.php 에서 세 키만 뺀 것(두 사람 방 
 /* ── room.php 정적 잠금(0364 §15 DB2) — ⛔ 안 본다: 실행. 실측은 수동 하네스(INVALID 수 포함) 원자료 ── */
 test('PC10 room.php — 재합류 UPDATE 0 · get 두 catch 는 is_missing_column 을 부른다 · input_hour 는 cast 앞 범위', () => {
   const src = stripPhpComments(read('api/room.php'));
-  assert.equal((src.match(/UPDATE\s+members/gi) || []).length, 0, "room.php 에 'UPDATE members' 가 있다(재합류 쓰기 · MED-2)");
+  /* 12-S 의도된 갱신 — 재합류 쓰기(MED-2)는 여전히 0 이고, `UPDATE members` 는 pick 의 리터럴 한 문장뿐(RP4 가 그 문장을 글자로 잠근다). */
+  const updMembers = (src.match(/UPDATE\s+members[^'"]*/gi) || []).map((s) => s.replace(/\s+/g, ' ').trim());
+  assert.deepEqual(updMembers, ['UPDATE members SET picked = 1 WHERE id = ? AND room_id = ?'], "room.php 의 'UPDATE members' 가 pick 한 문장이 아니다(재합류 쓰기 · MED-2)");
   // get 본문의 catch (PDOException) 마다 is_missing_column 이 그 catch 안에 있다.
   const i = src.indexOf('function room_get(');
   const j = src.indexOf('function room_update(');
@@ -865,4 +867,99 @@ test('PC20 ★측정기 결과 파일 → 값 · 불능 이름(빈 내용 · JSO
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+/* ══ 12-S — 「골랐다」 한 비트(members.picked · room.php pick · get 의 picked) 서버 정적 잠금 RP1~RP6 ══
+ * 설계 정본 `_workspace/0413/R3v2-design.md` §6-2 · 판정 `0417` §6 행 12-S.
+ *
+ * ⚠️이 묶음이 보는 것 / 안 보는 것(상위 조항): 본다 = migrate.sql · schema.sql · room.php **소스 글자**(+ 목 get 키와의 대조).
+ *   ⛔안 본다 = PHP 실행 · DB · 실서버 · Cafe24 접근 로그 — 초록을 「서버가 맞게 돈다」로 읽지 마라(실행 실측 = 수동 하네스
+ *   `tools/room-pair-cols-harness.mjs` — 이 회차는 DB 접속 금지라 `pick` 검사를 하네스에 못 넣고 못 돌렸다 · 「칸 있고 액션 없는 서버」
+ *   꼴도 못 만든다). 정규식이라 같은 글자를 주석 아닌 곳에 심어 속일 수 있다(주석은 걷고 본다).
+ */
+const PICK_COL_LINE = 'ALTER TABLE members ADD COLUMN IF NOT EXISTS picked TINYINT(1) NOT NULL DEFAULT 0';
+const PICK_WRITE_SQL = 'UPDATE members SET picked = 1 WHERE id = ? AND room_id = ?';
+/** `function <name>(` 부터 다음 최상위 function 앞까지(주석 걷은 소스에서). 못 찾으면 던진다. */
+const fnSlice = (src, name) => {
+  const i = src.indexOf('function ' + name + '(');
+  assert.ok(i > 0, name + ' 를 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  const j = src.indexOf('\nfunction ', i + 10);
+  return src.slice(i, j < 0 ? undefined : j);
+};
+
+test('RP1 migrate.sql — picked 칸 한 문장(정확히) · members 에 시각 칸 · ON UPDATE · picked_at 추가 0', () => {
+  const st = statements(read('sql/migrate.sql'));
+  const hit = st.filter((s) => s.toUpperCase() === PICK_COL_LINE.toUpperCase());
+  assert.equal(hit.length, 1, 'migrate.sql 에 picked 문장이 ' + hit.length + '개');
+  assert.equal((stripSqlComments(read('sql/migrate.sql')).match(/\bpicked\b/gi) || []).length, 1, 'picked 가 그 한 문장 밖에도 나온다');
+  for (const s of st.filter((x) => /^ALTER TABLE members\b/i.test(x))) {
+    assert.ok(!/\b(DATETIME|TIMESTAMP|DATE|TIME)\b|ON UPDATE|picked_at/i.test(s), 'members 에 시각성 칸/ON UPDATE: ' + s);
+  }
+  assert.ok(!/picked_at/i.test(read('sql/migrate.sql') + read('sql/schema.sql')), 'picked_at 이 어딘가에 있다');
+});
+
+test('RP2 schema.sql — CREATE members 에 같은 칸 · 같은 타입 · 시각 칸 추가 0(created_at 하나뿐)', () => {
+  const body = createBody(read('sql/schema.sql'), 'members');
+  assert.match(body, /(^|, )picked TINYINT\(1\) NOT NULL DEFAULT 0(,|$)/i, 'schema.sql members 에 picked TINYINT(1) NOT NULL DEFAULT 0 없음');
+  assert.equal((body.match(/\b(DATETIME|TIMESTAMP)\b/gi) || []).length, 1, 'members 의 시각 칸이 created_at 하나가 아니다');
+  assert.ok(!/ON UPDATE/i.test(body), 'members 에 ON UPDATE');
+});
+
+test('RP3 get 키 — room.php 소스 get 이 picked 를 낸다 · 목(기본 켜짐)과 같다 · 옛 서버 흉내(NO_PICK)는 picked 만 뺀 것', async () => {
+  const php = phpGetKeys();
+  assert.ok(php.member.has('picked') && !php.top.has('picked'), 'room.php get 멤버 키에 picked 가 없다: ' + sortedKeys(php.member));
+  const mk = () => call('create', { kind: 'pair', birth: '1990-11-03', nickname: '예나', hour: 7, cal: null, day: localToday() });
+  const made = await mk();
+  const got = await call('get', { roomId: made.body.roomId });
+  assert.equal(sortedKeys(Object.keys(got.body.members[0])), sortedKeys(php.member), '기본 켜짐 목 ↔ room.php 멤버 키');
+  process.env.LUMI_MOCK_NO_PICK = '1';
+  try {
+    const m2 = await mk();
+    const g2 = await call('get', { roomId: m2.body.roomId });
+    const mem = new Set(php.member); mem.delete('picked');
+    assert.equal(sortedKeys(Object.keys(g2.body.members[0])), sortedKeys(mem), 'NO_PICK 목 ↔ room.php(picked 뺀) 멤버 키');
+    assert.equal(sortedKeys(Object.keys(g2.body)), sortedKeys(php.top), 'NO_PICK 최상위 키는 그대로');
+    const p = await call('pick', { roomId: m2.body.roomId, memberId: m2.body.memberId });
+    assert.deepEqual([p.status, p.body.error], [400, 'unknown_action']);
+  } finally { delete process.env.LUMI_MOCK_NO_PICK; }
+});
+
+test('RP4 room_pick — rate_limit 0 · error_log 에 id 0 · SET picked = 1 리터럴 하나 · 파일 전체 picked 쓰기 SQL 하나 · 쿼리/폼 읽기 0', () => {
+  const src = stripPhpComments(read('api/room.php'));
+  const fn = fnSlice(src, 'room_pick');
+  assert.ok(!/rate_limit\(/.test(fn), 'room_pick 이 rate_limit 을 부른다(통이 IP · 시간 창을 DB 에 남긴다)');
+  for (const m of fn.matchAll(/error_log\([^;]*;/g)) assert.ok(!/\$(memberId|roomId|body|room|me)\b|\bmemberId\b|\broomId\b/.test(m[0]), 'error_log 에 id: ' + m[0]);
+  assert.equal((fn.match(/UPDATE members SET picked = 1 WHERE id = \? AND room_id = \?/g) || []).length, 1, 'SET picked = 1 리터럴 문장이 정확히 하나가 아니다');
+  const sqlWrites = [...src.matchAll(/'((?:UPDATE|INSERT|REPLACE)[^']*)'/g)].map((m) => m[1]).filter((s) => /\bpicked\b/.test(s));
+  assert.deepEqual(sqlWrites, [PICK_WRITE_SQL], 'picked 를 쓰는 SQL: ' + JSON.stringify(sqlWrites));
+  assert.ok(!/picked\s*=\s*\?/.test(src), 'picked 를 바인딩으로 쓴다(값을 요청이 정한다)');
+  assert.ok(!/\$_(GET|POST|REQUEST)\b|\binput\(|raw_input\(|input_bool\(/.test(fn), 'room_pick 이 쿼리/폼/폴백 읽기를 쓴다(몸 전용이어야)');
+  // ⚠️stripPhpComments 가 `php://input` 의 `//` 부터를 줄 주석으로 걷는다(기존 한계) — 그래서 `php:` 앞까지만 본다.
+  assert.match(fn, /file_get_contents\('php:/, 'room_pick 이 몸(php://input)을 안 읽는다');
+  assert.match(read('api/room.php'), /function room_pick\(\): void\s*\{\s*\$raw = file_get_contents\('php:\/\/input'\);/, 'room_pick 첫 줄이 몸 읽기가 아니다');
+});
+
+test('RP5 room_pick — 파티 방 not_pair · 만료 비교는 SQL 안 · strtotime 0 · 오류 문자열 순서 · 칸 없음 = unknown_action · 라우터', () => {
+  const src = stripPhpComments(read('api/room.php'));
+  const fn = fnSlice(src, 'room_pick');
+  assert.match(fn, /'error' => 'not_pair'\], 400/, 'not_pair 400 이 없다');
+  assert.match(fn, /expires_at < NOW\(\)/, '만료 비교가 SQL 안이 아니다');
+  assert.ok(!/strtotime/.test(fn), 'strtotime 으로 만료를 비교한다(시간대 사고 0126)');
+  const order = ['missing_fields', 'room_not_found', 'room_expired', 'not_pair'].map((k) => fn.indexOf("'" + k + "'"));
+  assert.ok(order.every((x) => x > 0) && order.slice(1).every((x, i) => x > order[i]), '오류 순서(missing_fields → 404 → 410 → not_pair): ' + order);
+  assert.match(fn, /unknown_action/, '칸 없는 DB 가 unknown_action 으로 안 떨어진다');
+  assert.match(fn, /is_missing_column\(\$e\)/, '칸 없음 판정이 is_missing_column 이 아니다');
+  assert.match(src, /case 'pick':\s*room_pick\(\);/, '라우터에 pick 이 없다');
+});
+
+test('RP6 room_get — picked 싣기는 두 사람 방 ∧ 칸 셋 있음 조건 안 · 칸 없음 폴백이 is_missing_column 을 부른다', () => {
+  const fn = fnSlice(stripPhpComments(read('api/room.php')), 'room_get');
+  assert.match(fn, /\$hasPairCols = \$isPair && \$hasDay && \$hasMemberCols;/, 'hasPairCols 정의가 바뀌었다');
+  assert.match(fn, /\$withPicked = \$hasPairCols && \$hasPicked;/, 'picked 싣기 조건이 hasPairCols 에 안 걸린다');
+  assert.match(fn, /if \(\$withPicked\) \{\s*\$e\['picked'\] = \(bool\) \$m\['picked'\];\s*\}/, 'picked 가 조건 안에서 (bool) 로 실리지 않는다');
+  assert.equal((fn.match(/\$e\['picked'\]/g) || []).length, 1, 'picked 싣는 자리가 하나가 아니다');
+  const catches = [...fn.matchAll(/catch \(PDOException \$e\) \{/g)];
+  assert.ok(catches.length >= 3, 'picked 칸 없음 폴백 catch 가 없다(' + catches.length + ')');
+  for (const m of catches) assert.match(fn.slice(m.index, m.index + 400), /is_missing_column\(\$e\)/, '거르지 않는 catch');
+  assert.match(fn, /SELECT id, nickname, birth, hour, cal, picked FROM members/, 'picked 를 읽는 질의가 없다');
 });

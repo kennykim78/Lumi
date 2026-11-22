@@ -31,7 +31,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
 let PICK_DELAY_MS = 0;   // BR5 — pick 응답을 늦춘다(0 = 지금까지와 같다)
 async function withEnv(pick, fn) {
-  if (pick) process.env.LUMI_MOCK_PICK = '1'; else delete process.env.LUMI_MOCK_PICK;
+  if (pick) delete process.env.LUMI_MOCK_NO_PICK; else process.env.LUMI_MOCK_NO_PICK = '1'; // 12-S: 목 기본 켜짐 · 끔 = LUMI_MOCK_NO_PICK
   const { handleMockApi } = await import('../tools/mock-api.mjs');
   const server = createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://x');
@@ -46,7 +46,7 @@ async function withEnv(pick, fn) {
   });
   const base = await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`)));
   const browser = await (await import('playwright')).chromium.launch();
-  try { return await fn({ base, browser }); } finally { delete process.env.LUMI_MOCK_PICK; await browser.close(); server.close(); }
+  try { return await fn({ base, browser }); } finally { delete process.env.LUMI_MOCK_NO_PICK; await browser.close(); server.close(); }
 }
 async function device(env, seed) {
   const ctx = await env.browser.newContext({ viewport: { width: 430, height: 932 }, locale: 'ko-KR' });
