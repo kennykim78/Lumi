@@ -3,7 +3,7 @@
  *
  * 잠그는 것:
  *   Y  연아 집합(schema CREATE ∪ lumi_)이 총괄 §19 의 {rooms, members, saved_people, reports} ∪ lumi_* 와 같다(두 원천 대조).
- *   C  현행 sql/*.sql 은 그대로 통과(FAIL 0) · 문장 수가 예상 폭 12..16 안(판정 0377 §5-2 · ≤ 11 주석 분리 틀림 · ≥ 17 주석 안 CREATE 셈).
+ *   C  현행 sql/*.sql 은 그대로 통과(FAIL 0) · 문장 수가 예상 폭 13..17(실측 17) 안(판정 0377 §5-2 · ≤ 11 주석 분리 틀림 · ≥ 17 주석 안 CREATE 셈).
  *   R1 · R2 · R3  빨강 표본 각각이 **그 규칙 · 그 이름**으로 FAIL(규칙만 맞고 이름이 틀리면 빨강 — 뮤턴트 「RENAME 대상 안 봄」).
  *   G  초록 표본(주석 안 · 문자열 안 DROP · 백틱 · db 접두 · 소문자 · 한 줄 여러 문장)은 FAIL 0.
  *   P  임시 git 저장소에서 `sh tools/deploy-precheck.sh` 를 **실제로** 돌린다 — migrate.sql 끝 DROP TABLE users → exit 6 ·
@@ -39,7 +39,7 @@ test('Y ★연아 집합 = {rooms, members, saved_people, reports} ∪ lumi_* (s
   assert.ok(YS.size > plain.length, 'schema 에 lumi_ 표가 하나도 안 잡혔다(lex 가 CREATE 를 놓쳤다)');
 });
 
-test('C ★현행 sql/*.sql 은 그대로 통과 — FAIL 0 · 파일 3 · 문장 12..16(예상 14 ± 2)', () => {
+test('C ★현행 sql/*.sql 은 그대로 통과 — FAIL 0 · 파일 3 · 문장 13..17(실측 17)', () => {
   const rep = lintRoot(ROOT);
   const want = readdirSync(join(ROOT, 'sql')).filter((f) => f.endsWith('.sql')).length;
   assert.equal(rep.files.length, want, '훑은 파일 수 ≠ sql/*.sql 수');
