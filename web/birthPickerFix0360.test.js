@@ -341,7 +341,7 @@ function walkOnboarding() {
       await birth.waitFor({ state: 'visible', timeout: 20000 });
       const count = () => page.evaluate(() => {
         const vis = (e) => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
-        const inline = [...document.querySelectorAll('.feedback-field-error')].filter(vis).map((e) => e.textContent.trim());
+        const inline = [...document.querySelectorAll('.feedback-field-error')].filter(vis).map((e) => (e.querySelector('.feedback-field-error__msg') || e).textContent.trim()); // 0443 — 글 칸만(앞 아이콘 ! 제외)
         const notes = [...document.querySelectorAll('.onboarding-profile > .form-note')].filter((e) => !e.hidden && vis(e)).map((e) => e.textContent.trim());
         return { inline, notes, total: inline.length + notes.length };
       });
@@ -372,16 +372,20 @@ function walkOnboarding() {
   return walkedD5;
 }
 
-test('D5 시작하기 — 보이는 오류 문장 1 (인라인 갈래는 노트 0 · 빈칸/덜 적음은 노트만)', { skip: SKIP }, async () => {
+test('D5 시작하기 — 보이는 오류 문장 1 (0443 UX #14 — 빈칸/덜 적음도 칸 바로 아래 인라인 · 노트 0)', { skip: SKIP }, async () => {
   const o = await walkOnboarding();
   assert.deepEqual(o.errors, []);
   for (const [name, c] of Object.entries(o.cases)) {
     assert.equal(c.total, 1, `${name} 보이는 오류 문장 ${c.total} ${JSON.stringify(c)}`);
   }
-  assert.equal(o.cases.empty.notes.length, 1, '빈칸은 노트가 말한다');
-  assert.equal(o.cases.incomplete.notes.length, 1, '덜 적음은 인라인이 없어 노트가 말한다');
+  /* 0443 UX #14 — 빈칸 · 덜 적음도 다른 생일 오류와 같은 자리(칸 바로 아래 · fieldError)·같은 꼴. 화면 맨 아래 회색 노트는 더 이상 서지 않는다. */
+  assert.equal(o.cases.empty.notes.length, 0, '빈칸 오류는 인라인(노트 0)');
+  assert.deepEqual(o.cases.empty.inline, [KO.onboarding.birthRequired], '빈칸 인라인 글 = onboarding.birthRequired');
+  assert.equal(o.cases.incomplete.notes.length, 0, '덜 적음 오류는 인라인(노트 0)');
   // 0364 O2T — 노트 글 잠금(app 7659 onboarding): 덜 적음 = birth.fillAll (옛 birth.invalid 로 되돌리면 빨강)
-  assert.deepEqual(o.cases.incomplete.notes, [KO.birth.fillAll], '덜 적음 노트 글 = birth.fillAll');
+  assert.deepEqual(o.cases.incomplete.inline, [KO.birth.fillAll], '덜 적음 인라인 글 = birth.fillAll');
+  /* 0443 UX #15 — 1995.02.30 = 「그해 2월은 28일까지만 있어요」(틀린 곳을 말한다 · 월별 일수·윤년은 daysInMonth 재사용) */
+  assert.deepEqual(o.cases.solarNoDay.inline, [KO.birth.invalidDay.replace('{year}', '1995').replace('{month}', '2').replace('{days}', '28')], '없는 날 인라인 글');
   for (const k of ['solarNoDay', 'future', 'lunarInvalid', 'lunarRange']) {
     assert.equal(o.cases[k].notes.length, 0, `${k} 인라인 갈래인데 노트가 섰다`);
     assert.equal(o.cases[k].inline.length, 1, `${k} 인라인 ${o.cases[k].inline.length}`);
@@ -391,4 +395,5 @@ test('D5 시작하기 — 보이는 오류 문장 1 (인라인 갈래는 노트 
 test('D5 생일 칸에 글자가 오면 아래 노트는 걷힌다', { skip: SKIP }, async () => {
   const o = await walkOnboarding();
   assert.equal(o.noteHiddenOnInput.notes.length, 0, JSON.stringify(o.noteHiddenOnInput));
+  assert.equal(o.noteHiddenOnInput.inline.length, 0, '0443 #14 — 글자가 오면 빈칸 인라인도 걷힌다: ' + JSON.stringify(o.noteHiddenOnInput));
 });

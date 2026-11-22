@@ -366,7 +366,7 @@ export function BirthPicker(opts = {}) {
       if (r.status === 'lunarOutOfRange') { fieldError(input, calLabels.lunarOutOfRange); return 'error'; }
       if (r.status !== 'ok') { fieldError(input, null); return 'none'; }
       const lr = labels.invalid ? birthReason(r.birth, { asOf }) : 'ok';
-      if (lr !== 'ok') { fieldError(input, birthErrorLabel(labels, lr)); return 'error'; } // C199 — 사유별 글자
+      if (lr !== 'ok') { fieldError(input, birthErrorLabel(labels, lr, r.birth)); return 'error'; } // C199 — 사유별 글자
       fieldError(input, null);
       return 'ok';
     }
@@ -378,7 +378,7 @@ export function BirthPicker(opts = {}) {
       return 'none';
     }
     const reason = labels.invalid ? birthReason(iso, { asOf }) : 'ok';
-    if (reason !== 'ok') { fieldError(input, birthErrorLabel(labels, reason)); return 'error'; } // C199 — 사유별 글자(invalid · future · underMin)
+    if (reason !== 'ok') { fieldError(input, birthErrorLabel(labels, reason, iso)); return 'error'; } // C199 — 사유별 글자(invalid · future · underMin) · 0443 #15 없는 날은 그 달 일수까지 말한다
     fieldError(input, null);
     return 'ok';
   }

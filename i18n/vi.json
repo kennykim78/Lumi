@@ -534,7 +534,8 @@
       "6": "T7"
     },
     "lunarDateLabel": "[VI-TODO] 음력 {date}",
-    "leapMonthMark": "[VI-TODO] (윤달)"
+    "leapMonthMark": "[VI-TODO] (윤달)",
+    "invalidDay": "[VI-TODO] {year}년 {month}월은 {days}일까지만 있어요"
   },
   "saju": {
     "hourPrompt": "[VI-TODO] Biết giờ sinh sẽ hoàn thiện tứ trụ",
@@ -652,7 +653,8 @@
     "roomNickname": "Tên gọi trong phòng này",
     "defaultNickname": "Tên mặc định",
     "hostTtlHint": "Chủ phòng cũng cùng vào bảng hợp gu · phòng sẽ biến mất sau 6 giờ",
-    "codeInput": "Nhập mã"
+    "codeInput": "Nhập mã",
+    "newRoomCta": "[VI-TODO] 새 방 만들기"
   },
   "result": {
     "share": "[VI-TODO] 공유",
@@ -813,7 +815,8 @@
       "title": "Xếp hạng hợp gu",
       "rank": "Hạng {n}",
       "empty": "Chưa có cặp nào để xếp hạng"
-    }
+    },
+    "noRoom": "[VI-TODO] 진행 중인 방이 없어요. 새 방을 만들어 보세요"
   },
   "seat": {
     "title": "Gợi ý chỗ ngồi",
@@ -863,6 +866,9 @@
       "title": "Đã hoàn thành độ hợp gu!",
       "body": "Đã cùng {name} hoàn thành độ hợp gu",
       "note": "Kết quả sẽ hiện trên màn hình của đối phương"
+    },
+    "gone": {
+      "body": "[VI-TODO] 친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요."
     }
   },
   "signal": {
@@ -1226,7 +1232,8 @@
     "deleteConfirm": "[VI-TODO] 이 사람을 삭제할까요? 되돌릴 수 없어요",
     "deleteConfirmYes": "[VI-TODO] 삭제할게요",
     "zodiacHint": "[VI-TODO] 생년을 알면 띠 케미가 열려요",
-    "sparkToday": "[VI-TODO] 오늘"
+    "sparkToday": "[VI-TODO] 오늘",
+    "todayScore": "[VI-TODO] {score}점"
   },
   "settings": {
     "title": "Cài đặt",

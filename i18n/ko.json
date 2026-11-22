@@ -12,7 +12,7 @@
     "cta": "시작하기",
     "trust": "입력한 정보는 이 기기에만 저장돼요",
     "tooYoung": "Yeona는 만 {age}세 이상만 이용할 수 있어요",
-    "birthRequired": "생년월일을 넣어주세요",
+    "birthRequired": "생년월일을 넣어 주세요",
     "nameRow": "부르는 이름",
     "hourRow": "태어난 시",
     "hourUnknownValue": "몰라요",
@@ -102,7 +102,7 @@
     "more": "더보기",
     "subtitle": "오늘 당신과 가장 잘 맞는 사람",
     "nudgeOne": "한 명 더 저장하면 매일 케미 순위가 열려요",
-    "needSelf": "오늘의 운세를 먼저 보면 매일 케미 순위가 열려요",
+    "needSelf": "내 생일을 먼저 넣고 사람을 2명 이상 저장하면 매일 케미 순위가 열려요",
     "cheer": "오늘은 {name}, 결이 좋아요"
   },
   "install": {
@@ -306,7 +306,7 @@
     "elementBalanceSub": "오늘 내 안의 기운 분포예요",
     "meetEmpty": "사람을 저장하면 오늘 가장 잘 맞는 사람을 알려드려요",
     "directionPlace": "오늘 좋은 방향과 장소",
-    "needBirth": "생년월일을 넣어주세요",
+    "needBirth": "생년월일을 넣어 주세요",
     "empty": "오늘의 흐름을 준비하지 못했어요",
     "timeline": "시간대별 컨디션",
     "saju": "사주 오행",
@@ -399,7 +399,7 @@
     "bondHeadline": "오늘 제일 웃길 사람",
     "reveal": "케미 보기",
     "again": "다시 해보기",
-    "needBoth": "두 사람의 생년월일을 모두 넣어주세요",
+    "needBoth": "두 사람의 생년월일을 모두 넣어 주세요",
     "scoreLabel": "케미 점수",
     "noLine": "오늘은 둘만의 흐름을 천천히 느껴보세요",
     "thirdParty": "다른 두 사람 케미 보기",
@@ -504,7 +504,7 @@
   },
   "birth": {
     "label": "생년월일",
-    "hint": "예) 1996-04-12",
+    "hint": "예) 1996.04.12",
     "hintFormat": "YYYY.MM.DD",
     "nickname": "부를 이름",
     "nicknameHint": "닉네임 (선택)",
@@ -534,17 +534,18 @@
       "6": "토"
     },
     "lunarDateLabel": "음력 {date}",
-    "leapMonthMark": "(윤달)"
+    "leapMonthMark": "(윤달)",
+    "invalidDay": "{year}년 {month}월은 {days}일까지만 있어요"
   },
   "saju": {
     "hourPrompt": "태어난 시를 알면 4주 사주가 완성돼요",
-    "fourPillars": "생시까지 반영한 4주 사주",
+    "fourPillars": "태어난 시까지 반영한 4주 사주",
     "hourUnknown": "모름",
-    "hourEdit": "생시 수정",
+    "hourEdit": "태어난 시 수정",
     "detailTitle": "상세 사주 오행",
     "dayPillarBasis": "일주 기준",
     "compareNow": "지금(3주)",
-    "compareWithHour": "생시 넣으면(4주)",
+    "compareWithHour": "태어난 시 넣으면(4주)",
     "hourOptions": [
       "자시 (23–01시)",
       "축시 (01–03시)",
@@ -571,7 +572,7 @@
     "saved": "저장했어요",
     "shared": "공유했어요",
     "reconnected": "연결이 다시 안정됐어요",
-    "birthFormat": "생년월일을 YYYY.MM.DD 형식으로 넣어주세요",
+    "birthFormat": "생년월일을 YYYY.MM.DD 형식으로 넣어 주세요",
     "birthFuture": "오늘 이후 날짜는 넣을 수 없어요",
     "birthTooYoung": "만 10세 이상만 이용할 수 있어요",
     "nicknameTitle": "표시할 이름",
@@ -632,7 +633,7 @@
     "rosterTitle": "지금 모인 사람",
     "rosterCount": "{count}명 합류",
     "waitingMembers": "친구들이 들어오길 기다리는 중…",
-    "createFailed": "방을 만들지 못했어요. 잠시 후 다시 시도해주세요",
+    "createFailed": "방을 만들지 못했어요. 잠시 후 다시 시도해 주세요",
     "openBoard": "케미 보드 열기",
     "reopen": "보드 다시 열기",
     "needTwo": "두 명 이상 모이면 보드를 열 수 있어요",
@@ -652,7 +653,8 @@
     "roomNickname": "이 방에서 부를 이름",
     "defaultNickname": "기본 이름",
     "hostTtlHint": "호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요",
-    "codeInput": "코드 입력"
+    "codeInput": "코드 입력",
+    "newRoomCta": "새 방 만들기"
   },
   "result": {
     "share": "공유",
@@ -813,7 +815,8 @@
       "title": "케미 순위",
       "rank": "{n}위",
       "empty": "아직 순위를 매길 페어가 없어요"
-    }
+    },
+    "noRoom": "진행 중인 방이 없어요. 새 방을 만들어 보세요"
   },
   "seat": {
     "title": "추천 자리 배치",
@@ -830,16 +833,16 @@
     "submit": "합류하기",
     "joined": "합류 완료!",
     "waiting": "곧 케미 보드가 열려요. 잠시만 기다려주세요",
-    "needCode": "참여 코드를 입력해주세요",
-    "failed": "합류하지 못했어요. 코드를 확인해주세요",
+    "needCode": "참여 코드를 입력해 주세요",
+    "failed": "합류하지 못했어요. 코드를 확인해 주세요",
     "appBridge": "내 오늘 케미 보러 가기",
     "privacyNote": "생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요",
     "error": {
       "roomFull": "방 인원이 가득 찼어요",
       "notFound": "방을 찾을 수 없어요",
-      "expired": "방이 만료됐어요. 새 코드를 받아주세요",
+      "expired": "방이 만료됐어요. 새 코드를 받아 주세요",
       "invalidBirth": "생년월일을 확인해 주세요",
-      "network": "연결이 불안정해요. 잠시 후 다시 시도해주세요"
+      "network": "연결이 불안정해요. 잠시 후 다시 시도해 주세요"
     },
     "mode": {
       "aria": "합류 방식",
@@ -863,6 +866,9 @@
       "title": "케미를 완성했어요!",
       "body": "{name}님과의 케미를 함께 완성했어요",
       "note": "결과는 상대의 화면에서 열려요"
+    },
+    "gone": {
+      "body": "친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요."
     }
   },
   "signal": {
@@ -977,9 +983,9 @@
       "l1": "이름·성향 메모",
       "l2": "생년 → 띠 케미",
       "l3": "월·일 → 잘 맞는 5가지",
-      "l4": "생시 → 사주 정밀",
-      "addHour": "생시를 더하면 사주가 정밀해져요",
-      "hourSave": "생시 저장"
+      "l4": "태어난 시 → 사주 정밀",
+      "addHour": "태어난 시를 더하면 사주가 정밀해져요",
+      "hourSave": "태어난 시 저장"
     },
     "tags": {
       "title": "성향 메모",
@@ -1050,7 +1056,7 @@
     "notFoundTitle": "카드를 찾을 수 없어요",
     "notFoundBody": "링크가 만료됐거나 잘못된 주소예요. 공유 링크는 7일 뒤에 사라져요.",
     "busyTitle": "잠시만요",
-    "busyBody": "지금은 요청이 많아요. 조금 뒤에 다시 열어주세요.",
+    "busyBody": "지금은 요청이 많아요. 조금 뒤에 다시 열어 주세요.",
     "errorTitle": "카드를 열지 못했어요",
     "errorBody": "네트워크 상태를 확인하고 다시 시도해 주세요.",
     "home": "yeona 시작하기"
@@ -1069,7 +1075,7 @@
     "paid": "리포트가 준비됐어요",
     "placeholder": "리포트 내용은 곧 준비됩니다",
     "locked": "결제하면 전체 리포트를 볼 수 있어요",
-    "error": "결제를 완료하지 못했어요. 잠시 후 다시 시도해주세요",
+    "error": "결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요",
     "restore": "구매 내역 불러오기",
     "deviceNoticeBinding": "리포트는 이 기기에 저장돼요 · 기기를 바꾸면 다시 열 수 없어요",
     "section": {
@@ -1127,7 +1133,7 @@
     "preview": {
       "title": "리포트에 담기는 내용",
       "hint": "열다섯 갈래로 두 사람 관계를 깊이 있게 풀어드려요",
-      "hourNote": "생시를 입력해 시주 정밀 분석이 포함돼요",
+      "hourNote": "태어난 시를 입력해 시주 정밀 분석이 포함돼요",
       "lockedTeaser": "결제하면 전체 내용을 볼 수 있어요",
       "itemPhases": "연애·친구·일로 본 우리"
     },
@@ -1203,7 +1209,7 @@
     "todayScore": "케미 {score}",
     "scoreLabel": "오늘의 케미",
     "scoreName": "오늘의 케미 {score}",
-    "todayEmpty": "사람을 저장하면 매일 케미 순위가 열려요",
+    "todayEmpty": "내 생일을 넣고 사람을 2명 이상 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요",
     "oneSaved": "한 명을 저장했어요",
     "addMoreCta": "한 명 더 저장하기"
   },
@@ -1226,7 +1232,8 @@
     "deleteConfirm": "이 사람을 삭제할까요? 되돌릴 수 없어요",
     "deleteConfirmYes": "삭제할게요",
     "zodiacHint": "생년을 알면 띠 케미가 열려요",
-    "sparkToday": "오늘"
+    "sparkToday": "오늘",
+    "todayScore": "{score}점"
   },
   "settings": {
     "title": "설정",
@@ -1257,12 +1264,12 @@
     "selfBirthSaved": "생년월일을 저장했어요",
     "deleteData": "내 데이터 삭제",
     "deleteHint": "저장한 사람과 기록이 모두 지워져요",
-    "deleteConfirm": "정말 삭제할까요? 되돌릴 수 없어요",
+    "deleteConfirm": "저장한 사람과 기록이 모두 지워져요. 되돌릴 수 없어요",
     "deleteConfirmYes": "모두 삭제",
     "exportData": "내보내기",
     "exportHint": "이 기기에 저장된 내 데이터를 JSON 파일로 내려받아요 · 서버로 보내지 않아요",
     "exportDone": "데이터 파일을 내려받았어요",
-    "exportFailed": "지금은 내보내지 못했어요. 잠시 후 다시 시도해주세요",
+    "exportFailed": "지금은 내보내지 못했어요. 잠시 후 다시 시도해 주세요",
     "terms": "이용약관",
     "version": "yeona {version}",
     "privacy": "개인정보처리방침"
@@ -1271,7 +1278,7 @@
     "privacyTitle": "개인정보처리방침",
     "termsTitle": "이용약관",
     "updatedAt": "최종 수정일",
-    "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해주세요"
+    "unavailable": "지금은 방침 내용을 불러오지 못했어요. 잠시 후 다시 확인해 주세요"
   },
   "ageGate": {
     "title": "잠깐, 나이를 확인해요",

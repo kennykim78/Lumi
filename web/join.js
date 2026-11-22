@@ -338,8 +338,10 @@ function renderRoomGone(root, roomId, errorCode) {
   wrap.appendChild(
     el('h1', 't-h1', t(expired ? 'join.error.expired' : 'join.error.notFound'))
   );
-  // 왜 사라졌는지 맥락(정책 강점: 방은 6시간 뒤 자동 파기).
+  // 왜 사라졌는지 맥락(정책 강점: 방은 6시간 뒤 자동 파기 · §D P0 A3 — policy-notices 등재 렌더 지점).
   wrap.appendChild(el('p', 't-body-relaxed t-muted', t('party.ttlNotice')));
+  // 다음 행동(0443 UX #2 · #21 · 총괄 판정 (a)): 방의 정체 + 새 링크 요청 — 고지와 별도 문단(TTL 문장은 위 고지가 담당).
+  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.gone.body')));
 
   // 1차 복구: 다시 합류 폼(딥링크 유지 → 새 코드로 재합류 · join 실패도 폼 note 로 안내됨).
   const retry = el('button', 'btn btn--primary btn--block tap', t('common.retry'));

@@ -124,7 +124,7 @@ const BASE_CASES = Object.freeze([
 ]);
 /* 없는 날 · 미래 = v1 짝 판정(§16-2 2) — 궁합 · 그 사람 보기만(보드 · 방 손님 판정 손 0). 칸이 꽉 찼으니(maxLength) 걷기는 지우기 한 번. */
 const PAIR_CASES = Object.freeze([
-  Object.freeze({ id: 'noday', value: '19950230', want: KO.birth.invalid, clear: ['End', 'Backspace'] }),
+  Object.freeze({ id: 'noday', value: '19950230', want: KO.birth.invalidDay.replace('{year}', '1995').replace('{month}', '2').replace('{days}', '28'), clear: ['End', 'Backspace'] }),
   /* C199(판정 0400 §6) — 미래는 제 문장 birth.future(옛 birth.invalid 의 「(미래 날짜는…)」 꼬리가 갈라져 나갔다) · 없는 날은 그대로 birth.invalid. */
   Object.freeze({ id: 'future', value: '20990101', want: KO.birth.future, clear: ['End', 'Backspace'] }),
 ]);

@@ -29,6 +29,7 @@
 import { t } from '../i18nClient.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
 import { birthErrorLabels } from '../ui/birthField.js';
+import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 import { foldOptional, textFieldValue } from '../ui/OptionalFold.js';
 
 /**
@@ -187,7 +188,7 @@ function hideDockBehindKeyboard(container) {
  * @param {object} ctx onboardingHtml ctx 계약
  * @param {{onStart?:Function}} [handlers]
  * @returns {{read: () => {birth:string, entry:{text:string,cal:string,leap:(boolean|null)}, name:string, hour:string},
- *   focusBirth: () => void, validateBirth: () => string}}
+ *   focusBirth: () => void, validateBirth: () => string, showBirthError: (message:string) => void}}
  */
 export function mountOnboarding(container, ctx, handlers = {}) {
   container.innerHTML = onboardingHtml(ctx);
@@ -247,6 +248,11 @@ export function mountOnboarding(container, ctx, handlers = {}) {
     /** 생일 칸을 다시 검사해 인라인 오류 줄을 세운다(음력 오류 두 줄 · 피커 소유). */
     validateBirth() {
       return picker ? picker.validate() : 'none';
+    },
+    /** 0443 UX #14 — 빈칸·덜 적음 오류도 다른 생일 오류와 같은 자리(칸 바로 아래)·같은 꼴(fieldError)로 세운다. */
+    showBirthError(message) {
+      fieldError(birthEl, message);
+      revealFieldError(birthEl);
     },
   };
 }

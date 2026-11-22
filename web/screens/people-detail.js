@@ -60,7 +60,7 @@ function signalBody(signal, copyLabel) {
     return (
       '<div style="display:flex;align-items:center;justify-content:space-between;">' +
       `<span style="font-size:14px;color:var(--color-text-muted);">${t('personDetail.todaySignal')}</span>` +
-      `<div style="display:flex;align-items:baseline;gap:7px;"><span style="width:9px;height:9px;border-radius:50%;background:${bandFg(s.band)};"></span><span style="font-size:36px;font-weight:300;line-height:1;">${esc(s.score)}</span></div>` +
+      `<div style="display:flex;align-items:baseline;gap:7px;"><span style="width:9px;height:9px;border-radius:50%;background:${bandFg(s.band)};"></span><span style="font-size:36px;font-weight:300;line-height:1;">${esc(t('personDetail.todayScore', { score: s.score }))}</span></div>` +
       '</div>' +
       (s.ment
         ? `<div style="background:var(--token-good-bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;"><span style="font-size:14px;flex:1;line-height:1.5;">${esc(s.ment)}</span><button data-act="copy" class="tap-hit" style="border:1px solid var(--people-detail-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;cursor:pointer;flex:none;">${esc(copyLabel)}</button></div>`

@@ -92,6 +92,21 @@ export function birthReason(iso, opts = {}) {
   return 'ok';
 }
 
+/**
+ * 0443 UX #15 — 「없는 날」 중 월은 맞는데 일이 그 달 일수를 넘는 경우(2월 31일 · 4월 31일 · 평년 2월 29일)만 틀린 곳을 알려 준다.
+ * 월별 일수·윤년은 기존 daysInMonth 재사용(새 계산 0). 그 밖 invalid(월 13 · 연도 하한 · 형식)는 null → 옛 한 문장.
+ * @param {string} iso 'YYYY-MM-DD'
+ * @returns {{year:number, month:number, days:number}|null}
+ */
+export function birthInvalidDayInfo(iso) {
+  const s = String(iso == null ? '' : iso);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const [y, m, d] = s.split('-').map(Number);
+  if (y < MIN_BIRTH_YEAR || m < 1 || m > 12) return null;
+  const days = daysInMonth(y, m);
+  return days && d > days ? { year: y, month: m, days } : null;
+}
+
 /** 사유 → i18n 키(한 곳 · C199). 「나」 길의 나이 미달(tooYoung)은 여기 오지 않는다 — 그 길의 기존 나이 문장. */
 const BIRTH_ERROR_KEY = Object.freeze({
   invalid: 'birth.invalid',
@@ -121,6 +136,7 @@ export function birthErrorLabels(t, opts = {}) {
   const selfMinAge = opts.selfMinAge;
   return {
     invalid: t(birthErrorKey('invalid')),
+    invalidDay: ({ year, month, days }) => t('birth.invalidDay', { year, month, days }), // 0443 #15 — 선택 라벨(없어도 옛 invalid 로 떨어진다)
     future: t(birthErrorKey('future')),
     underMin: typeof selfMinAge === 'function'
       ? () => t('onboarding.tooYoung', { age: selfMinAge() })
@@ -134,8 +150,12 @@ export function birthErrorLabels(t, opts = {}) {
  * @param {'invalid'|'future'|'underMin'} reason
  * @returns {string}
  */
-export function birthErrorLabel(labels, reason) {
+export function birthErrorLabel(labels, reason, iso) {
   birthErrorKey(reason); // 모르는 사유(ok 등)는 던진다
+  if (reason === 'invalid' && iso && labels && typeof labels.invalidDay === 'function') {
+    const info = birthInvalidDayInfo(iso); // 0443 #15 — 「그 달은 N일까지만 있어요」
+    if (info) return labels.invalidDay(info);
+  }
   const l = labels ? labels[reason] : null;
   return typeof l === 'function' ? l() : l;
 }

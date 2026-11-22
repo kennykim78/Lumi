@@ -5722,8 +5722,8 @@ function renderBoardRoute() {
   if (!active || !active.roomId) {
     // 손잡이 없음 = 이 기기에 진행 중인 방이 없다. 안내 한 줄 + 파티 입구(막다른 길 금지).
     wrap.appendChild(screenHeader(t('board.title'), 'party'));
-    wrap.appendChild(el('p', 't-body t-muted', t('party.resumeExpired')));
-    const back = el('a', 'btn btn--primary btn--block tap', t('party.title'));
+    wrap.appendChild(el('p', 't-body t-muted', t('board.noRoom')));
+    const back = el('a', 'btn btn--primary btn--block tap', t('party.newRoomCta'));
     back.href = '#/party';
     wrap.appendChild(back);
     return wrap;
@@ -7813,8 +7813,8 @@ function renderOnboardingProfile(root, minAge, onDone) {
     const v = form.read(); // { birth(원문), entry({text,cal,leap}), name, hour }
     const raw = (v.birth || '').trim();
     if (!raw) {
-      showNote(t('onboarding.birthRequired'));
-      form.focusBirth(); // 막다른 길 방지 — 필수 필드로 포커스
+      note.hidden = true;
+      form.showBirthError(t('onboarding.birthRequired')); // 0443 UX #14 — 칸 바로 아래 인라인(다른 생일 오류와 같은 자리·같은 꼴) · 포커스는 거기서
       return;
     }
     /* ★달력 갈래를 아는 읽기 하나(0360 §10-5) — 양력 = 옛 온보딩 정규화와 같은 값(digitsToISO) ·
@@ -7833,7 +7833,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
       /* 0360 §13 D5 — 생일 칸에 인라인 오류가 서는 갈래(양력 없는 날 · 미래)는 아래 노트 0 · 인라인만(한 자리에 한 피드백).
          양력이 8 자리 덜 찼으면(birth 없음) 인라인이 없으므로 노트가 말한다(막다른 길 방지). */
       if (birth && form.validateBirth() === 'error') note.hidden = true;
-      else showNote(t(birth ? birthErrorKey(verdict) : 'birth.fillAll')); // 0364 O2 — 덜 적음 = 한 문장 · C199 사유별
+      else { note.hidden = true; form.showBirthError(t(birth ? birthErrorKey(verdict) : 'birth.fillAll')); } // 0364 O2 — 덜 적음 = 한 문장 · C199 사유별 · 0443 #14 인라인
       form.focusBirth();
       return;
     }

@@ -85,6 +85,67 @@ test('JG4 — `room_full` 에는 되돌아갈 길이 있다(그리고 사라짐 
     '★`room_full` 을 사라짐 화면으로 보내면 **거짓말**이다 — 방은 있고 자리가 없을 뿐이다');
 });
 
+/* ★★**JG6 — 사라짐 화면의 문단 구조를 실행해서 잰다**(0443 UX A · qa N1).
+ *   JG3 은 키가 **소스에 있나**만 봐서 두 문단의 개수·순서·합침·중복·본문 삭제를 하나도 못 봤다
+ *   (사본 변형 5종 전부 초록 · 실측). ⇒ `renderRoomGone` 함수 본문을 **이 소스에서 잘라 실제로 돌리고**
+ *   (구간 = `function renderRoomGone` ~ `function memberInitial` · 비면 터진다), 최소 DOM 스텁에 그려진
+ *   자식 목록을 **리터럴 기대값**과 비교한다.
+ *   ⚠️**보는 것 / 안 보는 것**: 본다 — 자식 순서·태그·문구(ko 팩 값). 안 본다 — 클래스·스타일·실브라우저
+ *   렌더·vi 팩(키 패리티는 `lumi-contract` 소관) · 두 버튼의 클릭 동작. 함수가 이 구간 밖 이름을 새로
+ *   쓰면 ReferenceError 로 터진다(모르면 터진다 — 스텁으로 덮지 않는다). */
+function runRoomGone(errorCode) {
+  const from = SRC.indexOf('function renderRoomGone(');
+  assert.ok(from > 0, 'renderRoomGone 을 못 찾았다 — 이 잠금의 좌표가 깨졌다');
+  const to = SRC.indexOf('function memberInitial', from);
+  assert.ok(to > from, '구간 끝을 시작 뒤에서 못 찾았다 — 빈 구간은 무엇이든 통과시킨다');
+  const elFrom = SRC.indexOf('function el(tag, className, text) {');
+  assert.ok(elFrom > 0, 'el() 헬퍼를 못 찾았다');
+  const elTo = SRC.indexOf('\n}\n', elFrom);
+  assert.ok(elTo > elFrom, 'el() 헬퍼 끝을 못 찾았다');
+  const src = SRC.slice(elFrom, elTo + 2) + '\n' + SRC.slice(from, to);
+  const mk = (tag) => ({
+    tag, className: '', textContent: undefined, children: [], href: undefined, type: undefined,
+    appendChild(n) { this.children.push(n); return n; },
+    addEventListener() {},
+    replaceChildren(...ns) { this.children = ns; },
+  });
+  const documentStub = { createElement: mk };
+  const lookup = (key) => {
+    const v = key.split('.').reduce((n, p) => (n == null ? undefined : n[p]), KO);
+    assert.equal(typeof v, 'string', `${key} 가 ko 팩에 없다`);
+    return v;
+  };
+  // eslint-disable-next-line no-new-func
+  const factory = new Function('document', 't', 'renderForm', 'appUrlFor',
+    '"use strict";\n' + src + '\nreturn renderRoomGone;');
+  const fn = factory(documentStub, lookup, () => {}, (h) => 'app' + h);
+  const root = mk('div');
+  fn(root, 'ROOM1', errorCode);
+  assert.equal(root.children.length, 1, '루트에 section 하나가 아니다');
+  return root.children[0].children;
+}
+
+/* 리터럴 기대값 — 구현에서 복사하지 않고 정본 구조(h1 → 고지 p → 다음 행동 p → 버튼 → 홈 링크)를 손으로 적었다. */
+const TTL_LITERAL = '이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요';
+const BODY_LITERAL = '친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요.';
+
+for (const [code, h1Key] of [['room_expired', 'join.error.expired'], ['room_not_found', 'join.error.notFound']]) {
+  test(`JG6 — 사라짐 화면(${code}): h1 뒤 정확히 두 문단 — 고지 다음 행동, 합침·중복·삭제 0`, () => {
+    const kids = runRoomGone(code);
+    assert.deepEqual(kids.map((n) => n.tag), ['h1', 'p', 'p', 'button', 'a'],
+      '자식 순서/개수가 정본(h1 · p · p · button · a)이 아니다 — 문단이 빠졌거나 합쳐졌거나 늘었다');
+    assert.equal(kids[0].textContent, KO.join.error[h1Key.split('.')[2]], 'h1 문구가 에러 코드와 안 맞는다');
+    assert.equal(kids[1].textContent, TTL_LITERAL, '첫 문단은 6시간 고지(party.ttlNotice) 그대로여야 한다');
+    assert.equal(kids[2].textContent, BODY_LITERAL, '둘째 문단은 다음 행동(join.gone.body) 그대로여야 한다');
+    assert.ok(!kids[2].textContent.includes('6시간'), '둘째 문단에 6시간 문장이 있다 — 고지 중복');
+    assert.equal(kids.filter((n) => typeof n.textContent === 'string' && n.textContent.includes('6시간')).length, 1,
+      '6시간 고지는 화면에 정확히 한 번');
+    // 리터럴이 팩과 어긋나면(팩 문구 개정) 여기서 먼저 운다 — 구조 결함과 문구 개정을 가른다.
+    assert.equal(KO.party.ttlNotice, TTL_LITERAL, 'ko party.ttlNotice 문구가 바뀌었다 — 리터럴을 같이 고쳐라');
+    assert.equal(KO.join.gone.body, BODY_LITERAL, 'ko join.gone.body 문구가 바뀌었다 — 리터럴을 같이 고쳐라');
+  });
+}
+
 /* ★폼 모듈이 그 길을 **실제로 낼 수 있나** — 문구 슬롯만 있고 링크 슬롯이 없으면 위 단언은 공허하다. */
 test('JG5 — 폼에 빠져나갈 길 슬롯이 있고, 안 주면 안 보인다(회귀 0)', () => {
   const form = readFileSync(pjoin(ROOT, 'web/screens/join-form.js'), 'utf8');

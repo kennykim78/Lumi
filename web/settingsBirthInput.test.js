@@ -57,7 +57,7 @@ const REJECTS = [
      설정 = 「나」 칸 → 하한 미달은 기존 나이 문장 onboarding.tooYoung{age: KR 13}(T6a 와 같은 하한) · 미래 = birth.future. */
   ['2027.01.01', KO.birth.future], // 미래
   ['2026.08.05', KO.onboarding.tooYoung.replace('{age}', '13')], // 오늘(만 10세 미만 · 「나」)
-  ['1990.02.31', KO.birth.invalid], // 달력에 없는 날
+  ['1990.02.31', KO.birth.invalidDay.replace('{year}', '1990').replace('{month}', '2').replace('{days}', '28')], // 달력에 없는 날 — 0443 UX #15 틀린 곳을 말한다(그해 2월 28일까지)
   ['2020.01.01', KO.onboarding.tooYoung.replace('{age}', '13')], // 만 10세 미만(「나」)
   ['1990.05', KO.birth.fillAll], // 덜 적음 — 0364 O2: 빈칸 · 덜 적음 = 한 문장(birth.fillAll)
   ['', KO.today.needBirth], // 빈 값
