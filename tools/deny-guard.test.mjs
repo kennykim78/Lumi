@@ -40,8 +40,9 @@ const MUST_BLOCK = [
    * ★0366 GR — ④ 닫힘 · 표본을 `sql/migrate.sql` 로 되돌렸다(수 33 그대로 · 0366 §4 ②).
    *   되돌림은 ④ 가 닫혀 있음에 기댄다 — ④ 가 다시 열리면 이 표본이 예외와 겹쳐 G8 · MUST_BLOCK 이 운다.
    * ★0439 12-K — ⑤ 가 `sql/(schema|migrate).sql` 을 다시 열었다 → 0364 선례대로 표본을 `sql/apply-migrations.sh` 로(수 33 그대로).
-   *   `apply-migrations.sh` 는 ⑤ 밖이라 「sql/ 막힘」을 그대로 든다. 12-C(⑤ 닫힘)에 `sql/migrate.sql` 로 되돌린다. */
-  ['sql/ 편집', 'Write', { file_path: 'sql/apply-migrations.sh' }],
+   *   `apply-migrations.sh` 는 ⑤ 밖이라 「sql/ 막힘」을 그대로 든다. 12-C(⑤ 닫힘)에 `sql/migrate.sql` 로 되돌린다.
+   * ★0440 12-C — ⑤ 닫힘 · 표본을 `sql/migrate.sql` 로 되돌렸다(수 33 그대로). 되돌림은 ⑤ 가 닫혀 있음에 기댄다. */
+  ['sql/ 편집', 'Write', { file_path: 'sql/migrate.sql' }],
   /* ★★**표본을 옮겼다 — 수를 맞춘 것이 아니다**(2026-08-27 · 지시 `0106` 조건 2ⓐ).
    *   전 표본은 `api/room.php` 였는데 감독이 `ROUND_ALLOW` 로 **바로 그 파일**을 열었다.
    *   ⇒ 「`api/` 편집이 막힌다」의 표본이 **예외와 겹쳐** 이 검사가 통째로 빨개졌다.
@@ -286,10 +287,12 @@ function lockedRepoFiles() {
  *   ⚠️ 되돌림은 ④ 가 닫혀 있음에 기댄다 — ④ 가 다시 열리면 G8 이 이 두 표본에서 운다.
  * ★0439 12-K — ⑤(since 0438)가 `api/room.php` · `sql/schema.sql` · `sql/migrate.sql` 을 열었다 → 0364 선례 그대로
  *   `api/room.php` → `api/content.php` · `sql/schema.sql` → `api/db.php`(둘 다 ⑤ 밖 · 표본 수 7 그대로).
- *   ⚠️ 12-C(⑤ 닫힘)에 원래대로 되돌린다 — 안 되돌려도 초록이지만 「잠긴 자리」의 표본이 얇아진다. */
+ *   ⚠️ 12-C(⑤ 닫힘)에 원래대로 되돌린다 — 안 되돌려도 초록이지만 「잠긴 자리」의 표본이 얇아진다.
+ * ★0440 12-C — ⑤ 닫힘 · 되돌림(`api/content.php` → `api/room.php` · `api/db.php` → `sql/schema.sql` · 수 7 그대로).
+ *   ⚠️ 되돌림은 ⑤ 가 닫혀 있음에 기댄다 — 다시 열리면 G8 이 이 두 표본에서 운다. */
 const NEVER_OPEN = Object.freeze([
-  'api/report.php', 'api/save.php', 'api/content.php',
-  'api/db.php', 'sql/apply-migrations.sh', 'web/poller.js',
+  'api/report.php', 'api/save.php', 'api/room.php',
+  'sql/schema.sql', 'sql/apply-migrations.sh', 'web/poller.js',
   'content/ko/legal.json',
 ]);
 
