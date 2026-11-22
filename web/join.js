@@ -343,10 +343,18 @@ function renderRoomGone(root, roomId, errorCode) {
   // 다음 행동(0443 UX #2 · #21 · 총괄 판정 (a)): 방의 정체 + 새 링크 요청 — 고지와 별도 문단(TTL 문장은 위 고지가 담당).
   wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.gone.body')));
 
-  // 1차 복구: 다시 합류 폼(딥링크 유지 → 새 코드로 재합류 · join 실패도 폼 note 로 안내됨).
-  const retry = el('button', 'btn btn--primary btn--block tap', t('common.retry'));
+  // 1차 복구(0442 C-2): 코드로 들어가기 — 죽은 방에 다시 붙지 않는다. 판 상태 리셋 · 주소의 room 제거 · 코드 칸 폼.
+  const retry = el('button', 'btn btn--primary btn--block tap', t('join.mode.code'));
   retry.type = 'button';
-  retry.addEventListener('click', () => renderForm(root, roomId));
+  retry.addEventListener('click', () => {
+    resetPassState();   // _passMode 가 pass 로 남으면 roomId 없는 폼이 돌려 쓰기로 그려진다
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('room');
+      history.replaceState(null, '', u);
+    } catch { /* 주소 정리 실패는 폼 진입을 막지 않는다 */ }
+    renderForm(root, null);
+  });
   wrap.appendChild(retry);
 
   // 2차 복구: 앱 본체 홈(바이럴 종착점이 이탈로 끝나지 않게).
