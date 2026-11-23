@@ -297,6 +297,20 @@ export const PROMISE_INSTRUMENTS = [
   { id: 'room-card-no-send', needle: '두 사람 방에서 고른 카드는 서버로 보내지 않고 그 기기에만 남습니다', claim: '두 사람 방 카드는 서버로 안 보낸다',
     instrument: 'web/v2Room.test.js', measurable: true,
     note: '`B1` 덧 `PR2`(카드 장면 손질 뒤 /api/ 호출 = room.php create·join·get 밖 0 · 몸 키 ⊆ ROOM_BODY_KEYS)' },
+  /* ── 두 사람 방 「골랐다」 한 비트(K-035 · legal v9 · 커밋 `82b166f` · Kenny 승인 · 판정 `0446`) ──────
+   * 잣대 = `tools/room-pair-cols.test.mjs` RP1~RP6(12-S 서버 정적 잠금 · sql + room.php **소스 글자**).
+   * ⛔안 본다: PHP 실행 · DB · 실서버(그 파일 머리 그대로) · 「6시간 동안」의 시계(= `room-6h` 자 `tools/expiry-clock.test.mjs` 를 빌린다 —
+   *   members 는 rooms 에 `ON DELETE CASCADE` · 이 표식은 그 사슬을 안 문다) · 비트가 서는 **사건**이 「카드를 골랐다」와 같은 뜻인지(`0417` 덧 · 화면 글자 몫).
+   * ⚠️`room-card-no-send`(위)의 「고른 카드는 서버로 보내지 않고」는 이제 「카드 **내용**」으로 읽힌다 — 비트는 이 두 줄이 든다. */
+  { id: 'room-picked-bit', needle: '카드를 골랐는지 여부(예/아니오)만 방 유효기간(6시간) 동안 서버에 남습니다', claim: '두 사람 방은 「골랐다」 예/아니오 한 비트만 서버에 남긴다',
+    instrument: 'tools/room-pair-cols.test.mjs', measurable: true,
+    note: '`RP1`(migrate 에 picked 문장 정확히 하나 · `TINYINT(1) NOT NULL DEFAULT 0`) · `RP2`(schema 같은 칸) · `RP4`(쓰기 SQL = `SET picked = 1` 리터럴 하나 · 0→1 한 방향) · `RP5`(파티 방 `not_pair`).'
+      + ' ⚠️「6시간 동안」은 이 자가 안 잰다(위 주석)' },
+  { id: 'room-picked-no-card-no-time', needle: '어떤 카드를 골랐는지는 남지 않으며, 고른 시각도 따로 저장하지 않습니다', claim: '어떤 카드인지 · 고른 시각은 서버에 안 남는다',
+    instrument: 'tools/room-pair-cols.test.mjs', measurable: true,
+    note: '시각 = `RP1`(members ALTER 에 시각성 칸 · ON UPDATE · `picked_at` 0) · `RP2`(members 시각 칸 = created_at 하나 · ON UPDATE 0).'
+      + ' 카드 = `RP4`(picked 를 바인딩으로 안 쓴다 · 쓰기 SQL 이 picked 하나뿐). 클라 몸 `{roomId, memberId}` 정확히는 `web/v2RoomPick.test.js` `CL2`(instrument 는 한 파일이라 note 로 병기).'
+      + ' ⚠️안 본다: 접근 로그 · `created_at` 이 합류 시각이라 「고른 시각」과 갈린다는 것(RP2 는 칸 수만 센다)' },
   /* ── 공유 링크(`0332 §3 A1` · 2026-10-01) ──────────────────────────────
    * ⚠️★이 다섯 줄의 잣대는 **시험이 아니라 약속을 지키는 코드 자체**(`api/share.php`)다 — 공유 링크를
    *   실행해서 재는 시험이 없다(`api/` 잠김 · 실서버 행 수는 `true-for-now` `share-ttl-lazy` 가 「모른다」로 든다).
@@ -408,6 +422,9 @@ export const PROMISE_PROBES = Object.freeze({
   'room-card-record': /PR1 \$\{dn\} 기기 상대 생일이 lumi:action:couple: 키 이름 밖/,
   'room-card-delete': /DD3e ★clearActions 뒤 localStorage/,
   'room-card-no-send': /PR2 \$\{dn\} 기기 손질 뒤 방 셋 밖 호출/,
+  // K-035 비트(`0446`) — 자가 sql·room.php 소스 글자 잠금이라 **그 잠금 상수·단언 문장**을 박는다(언급보다 좁다).
+  'room-picked-bit': /const PICK_COL_LINE = 'ALTER TABLE members ADD COLUMN IF NOT EXISTS picked TINYINT\(1\) NOT NULL DEFAULT 0';[\s\S]*SET picked = 1 리터럴 문장이 정확히 하나가 아니다/,
+  'room-picked-no-card-no-time': /'picked_at 이 어딘가에 있다'[\s\S]*picked 를 바인딩으로 쓴다\(값을 요청이 정한다\)/,
   'delete-local': /clearAllLocal/,
   'delete-server-now': /action=delete|ownerId/,
   'no-sale': /origin|출처|제3자/,
@@ -433,7 +450,8 @@ export function countPolicySentences(legal) {
 }
 
 /** 등재가 방침을 따라잡고 있는지의 기준선. ★방침이 늘면 이 수를 **같이** 올려야 한다. */
-export const PROMISE_SENTENCE_BASELINE = 28;
+export const PROMISE_SENTENCE_BASELINE = 30;
+// ★28 → 30(K-035 · legal v9 · 2026-11-23 · 커밋 `82b166f` · 판정 `0446`) — §4 두 사람 방 「골랐다」 비트 두 문장이 **+2**(기계가 센 수). 등재 `room-picked-bit` · `room-picked-no-card-no-time`(잰다 · `tools/room-pair-cols.test.mjs`).
 // ★27 → 28(K-031 · 2026-11-03 · 커밋 `9180df3`) — §1 (8) 성별(선택) 한 문장이 **+1**(기계가 센 수). 등재 `gender-device-only`(잴 자 없음).
 // ★24 → 27(K-023-a ① · 2026-10-27 · 0366 §25) — 두 사람 방 세 문장이 **+3**(기계가 센 수): §1 (7) 둘(상대 입력은 방 계산에 · 카드 기록에 상대 생일) + §4 한 문장(카드는 서버로 안 보낸다). 합쳐진 덩어리 없음.
 // ★23 → 24(K-013 Q1 · 2026-10-07) — 1번 (7) 두 문장이 **+1**: 앞 문장이 (6) 끝 「…등).」 뒤에 붙어 한 덩어리(위 22→23 과 같은 까닭).
