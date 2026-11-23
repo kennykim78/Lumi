@@ -328,6 +328,47 @@ export const INCOMING_KNOWN = Object.freeze([
         Object.freeze({ name: 'aggregate-line', needle: '셋이 분위기를 밝히는 편이에요', count: 4, basis: BASIS_AGG_LINE }),
       ]) }),
     }) }),
+  /* ★RC38-UX(2026-11-23 · director 조건부 수락 `0443 §3` · R-38a · **로컬 사본**(`_workspace/design/RC38-UX/src` · 디자인 MCP 쓰기 중단 · 선례 RC36-Z · RC37-Z)) —
+   *   **새 판 id 25a · 25b · 25c**(오늘 끝 · 홈 오늘 타일 · …) 라서 갈음 아님 — `supersedes` 0 · 칸 목록 0. 판 파일 하나 + copy 파일 하나.
+   *   절대수 = today-end 50,260 B · sha256 ed453aab…117c / copy(r3) 12,499 B · sha256 a07ea71e…8bbf.
+   *   copy 파일 = 글자 표(r2 · 0444 §2 · 판마다 `data-artboard` 한 줄 · `data-key` 는 둘째 속성(사람이 읽는 칸 · 파서는 안 본다) · 새 키 셋 = `data-role="new-key"` 줄(교정 행 아님) ·
+   *   교정 24 줄 = 확정 36 칸을 (키, 판) 마다 한 줄로 묶은 것 · 4f IN 구획 「모름」 8칸은 표 밖 각주(0445 §2) · `parseCopyTable` 경로 · 판 바이트 손 0).
+   *   25d person-week 는 r3(sha256 2959c137…8d91 · R-38b 에서 등재 · 아래). 화면(코드) 반영 = C-7 · C-12 몫. */
+  Object.freeze({ file: 'RC38-UX-today-end.dc.html', req: 'RC38-UX', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['25a', '25b', '25c']) }),
+  /* 25d person-week r3(R-38b · sha256 2959c137…8d91 · 16,421 B · 요일 줄 13 · r2 592bcea5…d21a 에 판 주석 한 줄만 더함). copy(글자 표)는 0444 판정 (a) — 디자이너 r2(판마다 data-artboard 한 줄 꼴) · R-38a-2 에서 등재. */
+  Object.freeze({ file: 'RC38-UX-person-week.dc.html', req: 'RC38-UX', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['25d']) }),
+  /* ★RC38-UX copy r3(R-38a-2 · 0445 §3 · sha256 a07ea71e…8bbf · 12,499 B · r2 는 61e2f45d…2f08 — 앞 주석의 「…2ff2」는 전사 오류) — 교정 24 줄(`data-role="new-key"` 3 줄은 줄 아님). 대상 판 = `_workspace/design/RC38-UX/board-list.md` 「대상 파일」 열.
+   *   v1 정본 판 = `<span id>` 배지 ⇒ `idShape:'v1badge'`. 같은 판 id 5a 는 줄 이름으로 가른다: v2 `'5a 자리 이름'`(앞머리 5a 가 판 id) · v1 `'5a'`. 4f(IN 구획 · 판 아님)는 줄 없음. */
+  Object.freeze({ file: 'RC38-UX-copy.dc.html', req: 'RC38-UX', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 24,
+    rowTargets: Object.freeze({
+      '5a 자리 이름': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+      '5a': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지' }),
+      '8b': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html' }),
+      '8d': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html' }),
+      '9b': Object.freeze({ target: 'incoming/RC17-E-steps.dc.html' }),
+      '10c': Object.freeze({ target: 'incoming/RC18-F-steps.dc.html' }),
+      '16a': Object.freeze({ target: 'incoming/RC24-L-share.dc.html' }),
+      '16e': Object.freeze({ target: 'incoming/RC24-L-share.dc.html' }),
+      '23a': Object.freeze({ target: 'incoming/RC33-W-today-revisit.dc.html' }),
+      '23b': Object.freeze({ target: 'incoming/RC33-W-today-revisit.dc.html' }),
+      '23c': Object.freeze({ target: 'incoming/RC33-W-today-revisit.dc.html' }),
+      '5a-2': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지' }),
+      '6a': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지' }),
+      '4b': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지' }),
+      '8a': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지' }),
+      '7c': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지' }),
+      '1d': Object.freeze({ target: 'live-Yeona-Redesign.dc.html', idShape: 'v1badge', idShapeWhy: 'v1 정본 판 = `<span id>` 배지' }),
+      '18a': Object.freeze({ target: 'incoming/RC25-N-settings-birth.dc.html' }),
+      '18b': Object.freeze({ target: 'incoming/RC25-N-settings-birth.dc.html' }),
+      '21a': Object.freeze({ target: 'incoming/RC30-T-entries.dc.html' }),
+      '21d': Object.freeze({ target: 'incoming/RC30-T-entries.dc.html' }),
+      '20c': Object.freeze({ target: 'incoming/RC31-U-folded-value.dc.html' }),
+      '6b': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
+      '8e': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html' }),
+    }) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);

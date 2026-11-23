@@ -1,0 +1,161 @@
+<!-- REQ:RC38-UX brief:_workspace/design/RC38-UX/brief.md author:lumi-designer · v1 · 25d = live 4d · 21c 이어 판(사람 상세 「지난 7일 케미」 요일 줄 muted · 13(r2 · 0443 §2) + 근거 한 줄) · 폭 360 · 390 · 새 값 0 · 새 슬롯 0 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --color-bg:#FBFAF7;--color-surface:#FFFFFF;--color-border:#ECE8E1;--color-border-strong:#DED9D0;
+    --color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-faint:#A6A199;--color-primary:#5A6BC4;--color-on-primary:#FFFFFF;
+    --token-good-fg:#4F9A86;--token-good-bg:#E3F1EC;--palette-rose:#A9647A;
+    --type-caption-size:13px;--type-caption-line:18px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--color-primary);text-decoration:none;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;background:#5A6BC4;}
+  .rp{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#8C877F;background:#F6F4EF;border:1px dashed #DED9D0;padding:2px 9px;border-radius:999px;}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .ab{display:flex;flex-direction:column;gap:14px;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nt{max-width:980px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .nt b{color:#6E6A63;}
+  .box{max-width:980px;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:20px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;}
+  .boxh{font-size:12.5px;font-weight:700;color:#C9843F;letter-spacing:.03em;}
+  .boxb{font-size:12.5px;color:#6E6A63;line-height:1.65;}
+  /* 사람 상세 = 4d · 21c 꼴 */
+  .ph{flex:none;background:var(--color-bg);border:1px solid var(--color-border-strong);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:var(--color-text);}
+  .dh{padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;}
+  .db{padding:12px 24px 28px;display:flex;flex-direction:column;gap:20px;}
+  .bav{width:56px;height:56px;border-radius:50%;background:var(--token-good-bg);color:var(--token-good-fg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;}
+  .tc{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;}
+  .act{background:var(--token-good-bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+  .cpy{border:1px solid var(--token-good-bg);background:var(--color-surface);color:var(--token-good-fg);font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;flex:none;}
+  .lk{display:flex;align-items:center;min-height:44px;margin:-4px -4px -8px;padding:0 4px;font-size:13px;font-weight:600;color:var(--palette-rose);}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--token-good-fg);}
+  .pill2{display:flex;gap:12px;}
+  .pp{flex:1;font-size:15px;font-weight:600;padding:15px;border-radius:999px;text-align:center;}
+  .pp.p{background:var(--color-primary);color:var(--color-on-primary);}
+  .pp.s{background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);}
+  .wk{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;}
+  .wkh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  /* 요일 줄 · 옛(4d) / 새(25d) */
+  .dys0{display:flex;justify-content:space-between;font-size:10px;color:var(--color-text-faint);margin-top:8px;}
+  .dys{display:flex;justify-content:space-between;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);margin-top:8px;}
+  .dyt{color:var(--token-good-fg);font-weight:600;}
+  .bas{margin-top:10px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);}
+</style>
+</helmet>
+
+<section id="turn-25d" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#C9843F;letter-spacing:0.04em;margin-bottom:10px;">RC38-UX · v1 · 사람 상세 「지난 7일 케미」 · 새 값 0 · 새 슬롯 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#25d">25d</a></h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">360 · 390 + 비교용 지금(4d) 360. 430 은 390 과 같은 규칙이라 그리지 않았다. 점수 · 선 · 「이번 주 상승세」 는 4d 그대로(새 점수 0).</div>
+  </div>
+
+  <!-- 25d -->
+  <div id="25d" data-screen-label="25d" class="ab">
+    <div class="hd"><span class="bd">25d</span><span class="rp">live 4d · 21c 이어 판 · v1 사람 상세</span><span class="ht">요일 줄 faint 10 → muted 13 · 그래프 아래 근거 한 줄</span></div>
+    <div class="row">
+      <div class="col"><div class="fl">지금(4d 그대로 · 비교용) · 360</div>
+        <div class="ph" data-vp="25d-old-360" style="width:360px;">
+          <div class="dh"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">사람</span><span style="font-size:18px;color:var(--color-text-faint);">⋯</span></div>
+          <div class="db">
+            <div style="display:flex;align-items:center;gap:14px;"><div class="bav">민</div><div><div style="font-size:22px;font-weight:600;">민수</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">친구 · 말띠</div></div></div>
+            <div class="wk">
+              <div class="wkh"><span style="font-size:15px;font-weight:600;">지난 7일 케미</span><span style="font-size:12.5px;color:var(--token-good-fg);font-weight:600;">이번 주 상승세</span></div>
+              <svg width="100%" height="76" viewBox="0 0 340 76" preserveAspectRatio="none" style="overflow:visible;"><polyline points="20,47 70,50 120,41 170,32 220,35 270,25 320,14" fill="none" stroke="#4F9A86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="47" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="70" cy="50" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="120" cy="41" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="170" cy="32" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="220" cy="35" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="270" cy="25" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="320" cy="14" r="5" fill="#4F9A86"/><text x="320" y="8" font-size="10" fill="#4F9A86" text-anchor="middle" font-weight="700" font-family="Noto Sans KR">82</text></svg>
+              <div class="dys0" data-role="days"><span>목</span><span>금</span><span>토</span><span>일</span><span>월</span><span>화</span><span class="dyt">오늘</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col"><div class="fl">바뀜 · 360</div>
+        <div class="ph" data-vp="25d-360" style="width:360px;">
+          <div class="dh"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">사람</span><span style="font-size:18px;color:var(--color-text-faint);">⋯</span></div>
+          <div class="db">
+            <div style="display:flex;align-items:center;gap:14px;"><div class="bav">민</div><div><div style="font-size:22px;font-weight:600;">민수</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">친구 · 말띠</div></div></div>
+            <div class="tc">
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:14px;color:var(--color-text-muted);">오늘 이 사람과</span><div style="display:flex;align-items:baseline;gap:7px;"><span class="dot"></span><span style="font-size:36px;font-weight:300;line-height:1;">82</span></div></div>
+              <div class="act"><span style="font-size:14px;flex:1;line-height:1.5;">커피 한잔 하자고 먼저 연락해봐요</span><span class="cpy">복사</span></div>
+              <span class="lk">민수의 오늘 보기 ›</span>
+            </div>
+            <div class="wk">
+              <div class="wkh"><span style="font-size:15px;font-weight:600;">지난 7일 케미</span><span style="font-size:12.5px;color:var(--token-good-fg);font-weight:600;">이번 주 상승세</span></div>
+              <svg width="100%" height="76" viewBox="0 0 340 76" preserveAspectRatio="none" style="overflow:visible;"><polyline points="20,47 70,50 120,41 170,32 220,35 270,25 320,14" fill="none" stroke="#4F9A86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="47" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="70" cy="50" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="120" cy="41" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="170" cy="32" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="220" cy="35" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="270" cy="25" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="320" cy="14" r="5" fill="#4F9A86"/><text x="320" y="8" font-size="10" fill="#4F9A86" text-anchor="middle" font-weight="700" font-family="Noto Sans KR">82</text></svg>
+              <div class="dys" data-role="days"><span>목</span><span>금</span><span>토</span><span>일</span><span>월</span><span>화</span><span class="dyt">오늘</span></div>
+              <div class="bas" data-role="basis">저장하기 전 날도 생일로 계산했어요</div>
+            </div>
+            <div class="pill2"><span class="pp p">궁합 보기</span><span class="pp s">리포트 보기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col"><div class="fl">바뀜 · 390</div>
+        <div class="ph" data-vp="25d-390" style="width:390px;">
+          <div class="dh"><span style="font-size:24px;color:var(--color-text-muted);line-height:1;">‹</span><span style="font-size:13px;color:var(--color-text-muted);">사람</span><span style="font-size:18px;color:var(--color-text-faint);">⋯</span></div>
+          <div class="db">
+            <div style="display:flex;align-items:center;gap:14px;"><div class="bav">민</div><div><div style="font-size:22px;font-weight:600;">민수</div><div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">친구 · 말띠</div></div></div>
+            <div class="tc">
+              <div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:14px;color:var(--color-text-muted);">오늘 이 사람과</span><div style="display:flex;align-items:baseline;gap:7px;"><span class="dot"></span><span style="font-size:36px;font-weight:300;line-height:1;">82</span></div></div>
+              <div class="act"><span style="font-size:14px;flex:1;line-height:1.5;">커피 한잔 하자고 먼저 연락해봐요</span><span class="cpy">복사</span></div>
+              <span class="lk">민수의 오늘 보기 ›</span>
+            </div>
+            <div class="wk">
+              <div class="wkh"><span style="font-size:15px;font-weight:600;">지난 7일 케미</span><span style="font-size:12.5px;color:var(--token-good-fg);font-weight:600;">이번 주 상승세</span></div>
+              <svg width="100%" height="76" viewBox="0 0 340 76" preserveAspectRatio="none" style="overflow:visible;"><polyline points="20,47 70,50 120,41 170,32 220,35 270,25 320,14" fill="none" stroke="#4F9A86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="47" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="70" cy="50" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="120" cy="41" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="170" cy="32" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="220" cy="35" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="270" cy="25" r="3" fill="#FFFFFF" stroke="#4F9A86" stroke-width="2"/><circle cx="320" cy="14" r="5" fill="#4F9A86"/><text x="320" y="8" font-size="10" fill="#4F9A86" text-anchor="middle" font-weight="700" font-family="Noto Sans KR">82</text></svg>
+              <div class="dys" data-role="days"><span>목</span><span>금</span><span>토</span><span>일</span><span>월</span><span>화</span><span class="dyt">오늘</span></div>
+              <div class="bas" data-role="basis">저장하기 전 날도 생일로 계산했어요</div>
+            </div>
+            <div class="pill2"><span class="pp p">궁합 보기</span><span class="pp s">리포트 보기</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="box"><div class="boxh">잰 값</div><div class="boxb" data-role="m" data-for="25d">(재는 중)</div></div>
+    <div class="nt"><b>요일 줄</b> = 글자 색 --color-text-faint(#A6A199 · 대비 약 2.5:1) → <b>--color-text-muted</b>(대비 5.15:1 · 새 색 0 · 선례 K-038 ①) · 크기 10 → <b>13</b>(--type-caption-size · 0443 §2) · 줄 높이 --type-caption-line 18. r2: 브리프의 12 는 v1 글자 토큰 밖 값(브리프 오기 · 0443 §0 E2)이라 t-caption 으로 고쳤다.</div>
+    <div class="nt">끝 칸 「오늘」(personDetail.sparkToday) = 지금처럼 --token-good-fg · 600 그대로. 요일 여섯 + 오늘 — 오늘이 일요일이면 「일」 자리가 「오늘」 이다(결함 아님).</div>
+    <div class="nt"><b>근거 한 줄</b> personDetail.sparkBasis 「저장하기 전 날도 생일로 계산했어요」 = 요일 줄 <b>바로 아래</b>(사이 10) · t-caption(--type-caption-size 13 / --type-caption-line 18) · --color-text-muted · 왼쪽 맞춤. 추세 캡션 「이번 주 상승세」 는 카드 머리 오른쪽에 그대로 있다 — 그래서 「추세 캡션 위 / 아래」 가 아니라 그래프 · 요일 줄 아래 한 자리로 정했다(선 → 요일 → 근거 순으로 읽혀 「이 값이 어디서 왔나」 에 바로 답한다).</div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const run = () => {
+      const out = [];
+      document.querySelectorAll('[data-screen-label="25d"] [data-vp]').forEach((f) => {
+        const d = f.querySelector('[data-role="days"]');
+        const first = d.querySelector('span');
+        const cs = getComputedStyle(first);
+        const sp = Array.from(d.querySelectorAll('span'));
+        const tops = new Set(sp.map((s) => Math.round(s.getBoundingClientRect().top)));
+        const b = f.querySelector('[data-role="basis"]');
+        let bl = '';
+        if (b) { bl = ' · 근거 줄 ' + Math.round(b.getBoundingClientRect().height / parseFloat(getComputedStyle(b).lineHeight)) + '줄'; }
+        out.push(f.getAttribute('data-vp') + ' · 요일 ' + cs.fontSize + ' ' + cs.color + ' · 한 줄 ' + (tops.size === 1 ? '예' : '아니오') + bl);
+      });
+      const m = document.querySelector('[data-role="m"][data-for="25d"]');
+      if (m) m.textContent = out.join('  |  ');
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>

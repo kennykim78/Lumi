@@ -179,11 +179,13 @@ const mutate = (html, needle, repl) => {
 const withRC28 = (html) => loadCorrections().map((t) => (t.file === 'RC28-R-copy.dc.html' ? parseCorrectionTable(t.file, html) : t));
 const failsFor = (tables) => summarize(coverage(LIVE, tables)).fails;
 
-test('교정 표 읽기 절대수 — 파일 7 · 줄 50 · 키 10 · 인정 1 · 비소비 49', SKIP_TBL, () => {
+/* ★2026-11-23 R-38a-2: RC38-UX-copy 등재로 파일 7→8 · 행 표 5→6 · 줄 50→74(r3 = +24 · 판마다 한 줄 · new-key 3 줄은 줄 아님) ·
+ *   아트보드 키 10→19(+9 = ART_MIRROR 키 줄: 5a(v1) · 8b · 8d · 4b · 8a · 7c · 1d · 6b · 8e — 정의대로 다시 셈 · v2 줄 「5a 자리 이름」 은 키 밖) · 인정 1 그대로 · 비소비 49→73(+24 · 새 줄은 구 칸이 앵커 문장이 아니거나 v1 자가 안 읽는 v2 판). */
+test('교정 표 읽기 절대수 — 파일 8 · 줄 74 · 키 19 · 인정 1 · 비소비 73', SKIP_TBL, () => {
   const { corrections: c } = summarize(ROWS);
   assert.deepEqual(
     { files: c.files, kinds: c.byKind, rows: c.rows, keyRows: c.keyRows, accepted: c.accepted, unconsumed: c.unconsumed, keys: c.acceptedKeys },
-    { files: 7, kinds: { rows: 5, 'new-only': 1, 'no-table': 1 }, rows: 50, keyRows: 10, accepted: 1, unconsumed: 49,
+    { files: 8, kinds: { rows: 6, 'new-only': 1, 'no-table': 1 }, rows: 74, keyRows: 19, accepted: 1, unconsumed: 73,
       keys: ['7b|공유하고 나면 여기에 사람이 쌓여요'] },
   );
 });

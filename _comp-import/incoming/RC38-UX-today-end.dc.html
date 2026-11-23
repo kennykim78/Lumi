@@ -1,0 +1,384 @@
+<!-- REQ:RC38-UX brief:_workspace/design/RC38-UX/brief.md author:lumi-designer · v2 · 25a = 16a 이어 판(④ 머리 카드 뺌 · 공유하기 아래 맺음 줄 + 홈으로) · 25b = 2a · 2a-2 이어 판(홈 「오늘」 타일 봤음 표시) · 25c = 10c 이어 판(③ 뽑은 뒤 세로 쌓기) · 폭 360 · 390 · 새 값 0 · 새 슬롯 0 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --v2-surface-page:#FBFAF7;--v2-surface-tint:linear-gradient(180deg,#F9E8D6 0,rgba(249,232,214,0) 200px);--v2-surface-card:#FFFFFF;--v2-surface-sunken:#F6F4EF;--v2-surface-muted:#F1EEE8;
+    --v2-ink-primary:#2B2A28;--v2-ink-secondary:#6E6A63;--v2-ink-tertiary:#8C877F;--v2-ink-muted:#A6A199;--v2-ink-faint:#C4BFB6;
+    --v2-line-subtle:#ECE8E1;--v2-line-divider:#F0ECE5;--v2-step-track-empty:#E4DFD6;--v2-step-track-filled:#C9843F;
+    --v2-cta-bg:#C9843F;--v2-cta-fg:#FFFFFF;--v2-accent-ink:#8A5A34;--v2-signal-label:#96835F;--v2-interp:#5A6BC4;--v2-precision-ink:#5D5680;
+    --ritual-accent:#7C74A8;--v2-tarot-card-line:1.5px solid #7C74A8;--v2-lumi-tile:linear-gradient(160deg,#EFEBF8 0%,#DCD5F0 100%);--v2-lumi-face-line:#D3CBEA;--v2-lumi-tile-line:1px dashed rgba(124,116,168,.35);
+    --color-bg:#FBFAF7;--color-border-strong:#DED9D0;--color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-soft:#8C877F;--color-text-faint:#A6A199;--color-primary:#5A6BC4;
+    --palette-sage:#5C8168;--palette-sage-tint:#EDF3EE;--palette-rose:#A9647A;--situation-bored:#EDEAF7;
+    --type-body-size:15px;--type-body-line:24px;--type-caption-size:13px;--type-caption-line:18px;
+    --slot-ink:#7C74A8;--slot-bg:#F1EFF7;--slot-border:#CFC8E4;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#E7E4DD;-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--color-primary);text-decoration:none;}
+  a:hover{color:var(--color-text);}
+  button{font-family:inherit;}
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#FBFAF7;padding:3px 9px;border-radius:999px;background:#96835F;}
+  .bd.tr3{background:#7C74A8;}
+  .bd.hm{background:#4F9A86;}
+  .rp{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#8C877F;background:#F6F4EF;border:1px dashed #DED9D0;padding:2px 9px;border-radius:999px;}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ht{font-size:14px;color:#6E6A63;font-weight:500;}
+  .ab{display:flex;flex-direction:column;gap:14px;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:#8C877F;}
+  .nt{max-width:980px;font-size:12px;color:#A6A199;line-height:1.6;}
+  .nt b{color:#6E6A63;}
+  .box{max-width:980px;background:#F6F4EF;border:1px dashed #DED9D0;border-radius:20px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;}
+  .boxh{font-size:12.5px;font-weight:700;color:#C9843F;letter-spacing:.03em;}
+  .boxb{font-size:12.5px;color:#6E6A63;line-height:1.65;}
+  /* 오늘 면 틀 = 16a · 23a 와 같은 꼴 */
+  .fr{flex:none;position:relative;background:var(--v2-surface-tint),var(--v2-surface-page);border:1px solid var(--color-border-strong);border-radius:34px;padding:26px 24px 28px;display:flex;flex-direction:column;gap:16px;color:var(--v2-ink-primary);}
+  .fr.g14{gap:14px;}
+  .pb{display:flex;gap:5px;}
+  .pbo{flex:1;height:3px;border-radius:999px;background:var(--v2-step-track-filled);}
+  .pbe{flex:1;height:3px;border-radius:999px;background:var(--v2-step-track-empty);}
+  .sc{display:flex;align-items:center;gap:9px;background:var(--v2-surface-sunken);border:1px solid var(--v2-line-subtle);border-radius:18px;padding:11px 14px;}
+  .scl{font-size:11.5px;font-weight:700;color:var(--v2-ink-muted);flex:none;}
+  .scn{font-size:11px;color:var(--v2-ink-faint);flex:none;}
+  .sum{background:var(--v2-surface-sunken);border:1px solid var(--v2-line-subtle);border-radius:18px;padding:13px 15px;display:flex;align-items:center;gap:10px;}
+  .suml{font-size:12px;font-weight:700;color:var(--v2-ink-muted);flex:none;}
+  .sums{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9A93B8;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fin{background:var(--v2-surface-card);border:1.5px solid var(--v2-cta-bg);border-radius:26px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;}
+  .lb4{font-size:12px;font-weight:700;color:var(--v2-signal-label);letter-spacing:.02em;}
+  .slf{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:12px;padding:16px 14px;line-height:1.7;}
+  .sig{background:var(--v2-surface-card);border:1px solid var(--v2-line-subtle);border-radius:24px;padding:20px 16px;display:flex;flex-direction:column;gap:14px;}
+  .sgh{display:flex;align-items:center;gap:8px;}
+  .dot{width:7px;height:7px;border-radius:50%;}
+  .sls{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:10px;padding:10px 12px;line-height:1.6;}
+  .hr{height:1px;background:var(--v2-line-divider);}
+  .c3r{display:flex;gap:9px;}
+  .c3{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;}
+  .c3l{font-size:11.5px;font-weight:700;color:var(--v2-ink-tertiary);}
+  .c3b{width:100%;height:72px;border-radius:15px;background:var(--v2-surface-card);border:var(--v2-tarot-card-line);display:flex;align-items:center;justify-content:center;padding:8px;}
+  .c3s{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:7px;padding:3px 6px;text-align:center;}
+  .shb{width:100%;min-height:56px;background:var(--v2-surface-card);border:1.5px solid var(--v2-cta-bg);color:var(--v2-accent-ink);font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;}
+  .cta{width:100%;min-height:56px;background:var(--v2-cta-bg);border:none;color:var(--v2-cta-fg);font-size:17px;font-weight:600;padding:17px;border-radius:20px;cursor:pointer;}
+  /* 25a 새 두 줄 */
+  .dl{font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text-muted);text-align:center;}
+  .hl{align-self:center;min-height:44px;min-width:88px;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:15px;font-weight:600;color:var(--v2-accent-ink);text-decoration:none;}
+  .hl:hover{color:var(--v2-accent-ink);}
+  /* 회수 카드 = 23a 그대로 */
+  .seam{height:1px;background:var(--v2-line-subtle);margin:4px 0;}
+  .rv{background:var(--v2-surface-card);border:1px solid var(--v2-line-subtle);border-radius:24px;padding:20px 16px;display:flex;flex-direction:column;gap:16px;}
+  .rvs{font-size:15.5px;font-weight:600;line-height:1.55;background:var(--v2-surface-sunken);border-radius:12px;padding:12px 14px;}
+  .rvq{font-size:16px;font-weight:600;line-height:1.5;}
+  .hd3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .hb{min-height:64px;background:var(--v2-surface-card);border:1px solid var(--v2-line-subtle);border-radius:16px;padding:12px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+  .hg{font-size:19px;color:var(--v2-ink-tertiary);line-height:1;}
+  .ht3{font-size:12px;color:var(--v2-ink-secondary);font-weight:600;line-height:1.4;white-space:nowrap;}
+  .rvn{font-size:12px;color:var(--v2-ink-muted);text-align:center;}
+  /* 25c 타로 뽑기 전 = 10c 그대로 */
+  .q26{font-size:26px;font-weight:600;line-height:1.4;letter-spacing:-0.03em;margin-top:6px;}
+  .q20{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:-0.02em;}
+  .sq26{font-family:ui-monospace,Menlo,monospace;font-size:20px;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:10px;padding:4px 10px;}
+  .sq20{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:9px;padding:3px 9px;}
+  .bk3{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 0;}
+  .bk{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .bkc{width:100%;height:150px;border-radius:16px;background:var(--v2-lumi-tile);border:1px solid var(--v2-lumi-face-line);position:relative;box-shadow:0 6px 16px rgba(124,116,168,.14);}
+  .bkc span{position:absolute;inset:8px;border-radius:11px;border:var(--v2-lumi-tile-line);}
+  /* 25c 뽑은 뒤 세로 쌓기 */
+  .tst{display:flex;flex-direction:column;gap:10px;}
+  .trw{background:var(--v2-surface-card);border:var(--v2-tarot-card-line);border-radius:15px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;}
+  .trh{display:flex;align-items:center;gap:10px;}
+  .trp{font-size:11.5px;font-weight:700;color:var(--v2-ink-tertiary);flex:none;min-width:36px;}
+  .trn{font-size:16px;font-weight:600;color:var(--v2-ink-primary);flex:1;min-width:0;}
+  .trns{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:7px;padding:2px 7px;}
+  .chu{flex:none;font-size:10.5px;font-weight:700;color:var(--v2-precision-ink);background:var(--slot-bg);border:1px solid var(--slot-border);border-radius:999px;padding:2px 8px;}
+  .chr{flex:none;font-size:10.5px;font-weight:700;color:var(--v2-ink-tertiary);background:var(--v2-surface-muted);border:1px solid var(--color-border-strong);border-radius:999px;padding:2px 8px;}
+  .tri{font-size:14px;line-height:1.6;color:var(--v2-ink-primary);word-break:keep-all;}
+  .tris{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--slot-ink);background:var(--slot-bg);border:1px dashed var(--slot-border);border-radius:9px;padding:8px 10px;line-height:1.5;}
+  .sp{flex:1;}
+  .fold{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--palette-rose);pointer-events:none;}
+  .fold span{position:absolute;right:10px;top:-17px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--palette-rose);background:var(--color-bg);padding:0 4px;}
+  /* 25b 홈 = 2a-2 꼴 */
+  .vp{position:relative;flex:none;background:var(--color-bg);border:1px solid var(--color-border-strong);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;color:var(--color-text);}
+  .cut{font-size:11px;color:#C4BFB6;text-align:center;padding:4px 0 18px;}
+  .tl{position:relative;border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;color:inherit;}
+  .tln{font-size:12.5px;font-weight:600;}
+  .tdc{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-6px;}
+  .tdt{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);white-space:nowrap;}
+  .tdm{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--palette-sage-tint);color:var(--palette-sage);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1;}
+</style>
+</helmet>
+
+<section id="turn-25" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:980px;">
+    <div style="font-size:13px;font-weight:700;color:#C9843F;letter-spacing:0.04em;margin-bottom:10px;">RC38-UX · v2 · UX 검수 C 묶음 · 걸음 ④ 끝 · 홈 「오늘」 봤음 · 타로 ③ 세로 · 새 값 0 · 새 슬롯 0</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:#2B2A28;"><a href="#25a">25a</a> · <a href="#25b">25b</a> · <a href="#25c">25c</a></h2>
+    <div style="font-size:15px;color:#6E6A63;line-height:1.7;">판마다 360 · 390. 430 은 390 과 같은 규칙이라 그리지 않았다(폭만 넓어진다). 사람 상세 <span style="font-family:ui-monospace,Menlo,monospace;">25d</span> 는 RC38-UX-person-week · 글자 교정은 RC38-UX-copy.</div>
+    <div style="font-size:12.5px;color:#A6A199;line-height:1.6;margin-top:8px;">각주 · 옆 여백 24(--space-xl · 앱 거터)로 그렸다 — 23a 의 18 과 다르다(실앱 캡처 m390 은 24). 타로 자리 이름 셋째 칸은 이 판부터 「앞으로」(글자 표 step.position-cardName.3).</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:64px;">
+
+    <!-- 25a -->
+    <div id="25a" data-screen-label="25a" class="ab">
+      <div class="hd"><span class="bd">25a</span><span class="rp">16a 이어 판 · v2 오늘 걸음 ④</span><span class="ht">머리 카드 뺌 · 공유하기 아래 맺음 한 줄 + 「홈으로」</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">④ 끝 · 360</div>
+          <div class="fr" data-vp="25a-360" style="width:360px;">
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div>
+            <div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div>
+            <div class="sig"><div class="sgh"><span class="dot" style="background:var(--v2-cta-bg);"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:var(--v2-interp);"></span><span class="lb4" style="color:var(--v2-interp);">풀이</span></div><div class="sls">{interp}</div></div>
+            <div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">앞으로</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div>
+            <button class="shb" data-role="share">공유하기</button>
+            <div class="dl" data-role="doneLine">오늘은 여기까지예요</div>
+            <a href="#" class="hl" data-role="goHome">홈으로</a>
+          </div>
+        </div>
+        <div class="col"><div class="fl">④ 끝 · 390</div>
+          <div class="fr" data-vp="25a-390" style="width:390px;">
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div>
+            <div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div>
+            <div class="sig"><div class="sgh"><span class="dot" style="background:var(--v2-cta-bg);"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:var(--v2-interp);"></span><span class="lb4" style="color:var(--v2-interp);">풀이</span></div><div class="sls">{interp}</div></div>
+            <div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">앞으로</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div>
+            <button class="shb" data-role="share">공유하기</button>
+            <div class="dl" data-role="doneLine">오늘은 여기까지예요</div>
+            <a href="#" class="hl" data-role="goHome">홈으로</a>
+          </div>
+        </div>
+        <div class="col"><div class="fl">다시 열기(23a 회수 카드 선 때) · 360</div>
+          <div class="fr" data-vp="25a-re-360" style="width:360px;">
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div>
+            <div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div>
+            <div class="sig"><div class="sgh"><span class="dot" style="background:var(--v2-cta-bg);"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:var(--v2-interp);"></span><span class="lb4" style="color:var(--v2-interp);">풀이</span></div><div class="sls">{interp}</div></div>
+            <div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">앞으로</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div>
+            <div class="seam" data-role="seam"></div>
+            <div class="rv" data-role="revisit"><div class="rvs">서두르면 오히려 한 번 더 돌아가게 돼요</div><div class="rvq">오늘, 이 말이 생각났나요?</div><div class="hd3"><button class="hb"><span class="hg">○</span><span class="ht3">생각났어요</span></button><button class="hb"><span class="hg">△</span><span class="ht3">조금</span></button><button class="hb"><span class="hg">×</span><span class="ht3">오늘은 아니에요</span></button></div><div class="rvn">한 번 누르면 끝이에요. 이유는 안 물어봐요</div></div>
+            <button class="shb" data-role="share">공유하기</button>
+            <div class="dl" data-role="doneLine">오늘은 여기까지예요</div>
+            <a href="#" class="hl" data-role="goHome">홈으로</a>
+          </div>
+        </div>
+        <div class="col"><div class="fl">다시 열기(23a 회수 카드 선 때) · 390</div>
+          <div class="fr" data-vp="25a-re-390" style="width:390px;">
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span></div>
+            <div class="fin"><div class="lb4">오늘 한 문장</div><div class="slf">{final}</div></div>
+            <div class="sig"><div class="sgh"><span class="dot" style="background:var(--v2-cta-bg);"></span><span class="lb4">오늘과 카드</span></div><div class="sls">{signal}</div><div class="hr"></div><div class="sgh"><span class="dot" style="background:var(--v2-interp);"></span><span class="lb4" style="color:var(--v2-interp);">풀이</span></div><div class="sls">{interp}</div></div>
+            <div class="c3r"><span class="c3"><span class="c3l">지금</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">움직임</span><span class="c3b"><span class="c3s">{cardName}</span></span></span><span class="c3"><span class="c3l">앞으로</span><span class="c3b"><span class="c3s">{cardName}</span></span></span></div>
+            <div class="seam" data-role="seam"></div>
+            <div class="rv" data-role="revisit"><div class="rvs">서두르면 오히려 한 번 더 돌아가게 돼요</div><div class="rvq">오늘, 이 말이 생각났나요?</div><div class="hd3"><button class="hb"><span class="hg">○</span><span class="ht3">생각났어요</span></button><button class="hb"><span class="hg">△</span><span class="ht3">조금</span></button><button class="hb"><span class="hg">×</span><span class="ht3">오늘은 아니에요</span></button></div><div class="rvn">한 번 누르면 끝이에요. 이유는 안 물어봐요</div></div>
+            <button class="shb" data-role="share">공유하기</button>
+            <div class="dl" data-role="doneLine">오늘은 여기까지예요</div>
+            <a href="#" class="hl" data-role="goHome">홈으로</a>
+          </div>
+        </div>
+      </div>
+      <div class="box"><div class="boxh">잰 값</div><div class="boxb" data-role="m" data-for="25a">(재는 중)</div></div>
+      <div class="nt"><b>머리 카드(「걸음 4 / 4」 알약 칸) 0</b> — ④ 에서만 뺀다. 진행은 위 막대(네 칸 다 참 · --v2-step-track-filled)가 이미 말한다. 빈 자리를 문장으로 메우지 않는다. ①~③ 의 머리 카드는 그대로.</div>
+      <div class="nt">차례 = 진행 막대 → 오늘 한 문장 → 오늘과 카드 → 작은 카드 셋 → 공유하기(16a 꼴 그대로) → 맺음 한 줄 → 홈으로 · 사이 16(16a 리듬 · --space-lg).</div>
+      <div class="nt">맺음 한 줄 = v2steps.doneLine 「오늘은 여기까지예요」 · t-body(--type-body-size 15 / --type-body-line 24) · --color-text-muted · 가운데. 홈으로 = common.goHome 「홈으로」 · 버튼 아님 · 밑줄 없는 글자 링크 · 15 / 600 · --v2-accent-ink(공유하기 글자와 같은 잉크) · 누르는 자리 높이 44 · 폭 88 이상 · 가운데.</div>
+      <div class="nt"><b>다시 열기</b>(같은 날 ④ 를 마친 면을 다시 엶 · 23a 회수 카드가 섬): 회수 카드 → 공유하기 → 맺음 한 줄 → 홈으로. 기본안 「회수 카드 아래」 그대로 — 지금 코드 차례(작은 카드 셋 → 회수 카드 → 공유하기)를 바꾸지 않고 그 끝에 두 줄을 더한다. 23b · 23c 가 서는 날도 같은 자리. 답한 뒤(「기억해 둘게요」 로 접힘)도 같은 자리.</div>
+    </div>
+
+    <!-- 25b -->
+    <div id="25b" data-screen-label="25b" class="ab">
+      <div class="hd"><span class="bd hm">25b</span><span class="rp">2a · 2a-2 이어 판 · v1 홈</span><span class="ht">「오늘은 어떤 걸 볼까요?」 줄 — 「오늘」 타일 하나만 봤음 표시</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">그날 ④ 에 닿음 · 360</div>
+          <div class="vp" data-vp="25b-360" style="width:360px;">
+            <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:14px;color:#6E6A63;">민수님, 수요일이에요</span>
+              <span style="font-size:17px;font-weight:600;letter-spacing:-0.02em;color:#2B2A28;display:inline-flex;align-items:center;">ye<span style="width:10px;height:10px;margin:0 1px;border-radius:50%;border:1.5px solid #2B2A28;box-shadow:inset -2.6px 0 0 #2B2A28;display:inline-block;"></span>na</span>
+            </div>
+            <div style="padding:20px 24px 0;display:flex;flex-direction:column;gap:26px;">
+              <div style="background:linear-gradient(140deg,#FBECD9,#F5DCC0);border:1px solid #EBD3B4;border-radius:26px;padding:22px;position:relative;overflow:hidden;">
+                <div style="display:flex;align-items:center;gap:16px;"><span style="width:66px;height:66px;flex:none;display:flex;align-items:center;justify-content:center;"><span style="position:relative;width:60px;height:60px;display:inline-block;"><span style="position:absolute;left:3px;top:3px;width:54px;height:54px;border-radius:50%;background:repeating-conic-gradient(#E3A878 0deg 14deg,transparent 14deg 45deg);"></span><span style="position:absolute;left:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#EBB585;"></span><span style="position:absolute;left:21px;top:25px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:34px;top:25px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:24px;top:30px;width:12px;height:7px;border-bottom:2.5px solid #8A5A34;border-radius:0 0 12px 12px;"></span></span></span>
+                  <div style="flex:1;"><div style="font-size:12px;color:#B0803F;font-weight:700;letter-spacing:0.03em;margin-bottom:4px;">다같이 · 지금 인기</div><div style="font-size:23px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;">케미 보드</div><div style="font-size:13px;color:#8A6A3C;margin-top:5px;line-height:1.5;">방을 만들고 코드·QR로 친구들을 불러요</div></div></div>
+                <div style="margin-top:18px;display:flex;align-items:center;gap:10px;"><span style="flex:1;background:#C9843F;color:#fff;text-align:center;font-size:15px;font-weight:600;padding:13px;border-radius:999px;">방 만들기</span><span style="background:#FFFFFF;color:#B0803F;font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid #EBD3B4;">코드 입력</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="font-size:14px;color:#6E6A63;padding-left:2px;">오늘은 어떤 걸 볼까요?</div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;" data-role="tiles">
+                  <a href="#" class="tl" data-role="today-tile" style="background:var(--situation-bored);">
+                    <span class="tdm" data-role="done-mark" aria-hidden="true">✓</span>
+                    <span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;right:0;top:0;width:7px;height:7px;background:#C9A14B;border-radius:2px;transform:rotate(45deg);"></span><span style="position:absolute;left:4px;top:6px;width:34px;height:34px;border-radius:50%;background:#C6BAE7;"></span><span style="position:absolute;left:13px;top:20px;width:6px;height:4px;border-bottom:2px solid #5B5570;border-radius:0 0 8px 8px;"></span><span style="position:absolute;left:24px;top:20px;width:6px;height:4px;border-bottom:2px solid #5B5570;border-radius:0 0 8px 8px;"></span><span style="position:absolute;left:10px;top:25px;width:6px;height:3px;border-radius:50%;background:#E7ADC3;"></span><span style="position:absolute;left:28px;top:25px;width:6px;height:3px;border-radius:50%;background:#E7ADC3;"></span><span style="position:absolute;left:18px;top:26px;width:6px;height:4px;border-bottom:2px solid #5B5570;border-radius:0 0 8px 8px;"></span></span>
+                    <span class="tdc"><span class="tln">오늘</span><span class="tdt" data-role="todayDone">오늘 봤어요</span></span>
+                  </a>
+                  <a href="#" class="tl" style="background:#E6F0E2;"><span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;left:3px;top:17px;width:38px;height:20px;border-radius:12px;background:#B7D1AB;"></span><span style="position:absolute;left:6px;top:10px;width:18px;height:18px;border-radius:50%;background:#B7D1AB;"></span><span style="position:absolute;left:21px;top:8px;width:20px;height:20px;border-radius:50%;background:#B7D1AB;"></span><span style="position:absolute;left:15px;top:21px;width:4px;height:4px;border-radius:50%;background:#4A5942;"></span><span style="position:absolute;left:26px;top:21px;width:4px;height:4px;border-radius:50%;background:#4A5942;"></span><span style="position:absolute;left:19px;top:25px;width:8px;height:4px;border-bottom:2px solid #4A5942;border-radius:0 0 8px 8px;"></span></span><span class="tln">친구</span></a>
+                  <a href="#" class="tl" style="background:#F8E3EA;"><span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;left:17px;top:0;width:5px;height:5px;border-radius:50%;background:#D98BA6;"></span><span style="position:absolute;left:21px;top:0;width:5px;height:5px;border-radius:50%;background:#D98BA6;"></span><span style="position:absolute;left:19px;top:3px;width:5px;height:5px;background:#D98BA6;transform:rotate(45deg);"></span><span style="position:absolute;left:5px;top:9px;width:33px;height:33px;border-radius:50%;background:#EBACC2;"></span><span style="position:absolute;left:14px;top:22px;width:4px;height:4px;border-radius:50%;background:#8A4A5C;"></span><span style="position:absolute;left:26px;top:22px;width:4px;height:4px;border-radius:50%;background:#8A4A5C;"></span><span style="position:absolute;left:18px;top:29px;width:7px;height:4px;border-bottom:2px solid #8A4A5C;border-radius:0 0 8px 8px;"></span></span><span class="tln">소개팅</span></a>
+                  <a href="#" class="tl" style="background:#E5E8F1;"><span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;left:21px;top:1px;width:2px;height:7px;background:#9AA3BD;"></span><span style="position:absolute;left:18px;top:0;width:7px;height:7px;border-radius:50%;background:#C9A14B;"></span><span style="position:absolute;left:6px;top:9px;width:32px;height:32px;border-radius:11px;background:#ABB4CB;"></span><span style="position:absolute;left:15px;top:21px;width:4px;height:4px;border-radius:50%;background:#3E465C;"></span><span style="position:absolute;left:26px;top:21px;width:4px;height:4px;border-radius:50%;background:#3E465C;"></span><span style="position:absolute;left:18px;top:29px;width:9px;height:2px;border-radius:2px;background:#3E465C;"></span></span><span class="tln">회의</span></a>
+                </div>
+              </div>
+              <div class="cut">… 아래는 2a 그대로 …</div>
+            </div>
+          </div>
+        </div>
+        <div class="col"><div class="fl">그날 ④ 에 닿음 · 390</div>
+          <div class="vp" data-vp="25b-390" style="width:390px;">
+            <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:14px;color:#6E6A63;">민수님, 수요일이에요</span>
+              <span style="font-size:17px;font-weight:600;letter-spacing:-0.02em;color:#2B2A28;display:inline-flex;align-items:center;">ye<span style="width:10px;height:10px;margin:0 1px;border-radius:50%;border:1.5px solid #2B2A28;box-shadow:inset -2.6px 0 0 #2B2A28;display:inline-block;"></span>na</span>
+            </div>
+            <div style="padding:20px 24px 0;display:flex;flex-direction:column;gap:26px;">
+              <div style="background:linear-gradient(140deg,#FBECD9,#F5DCC0);border:1px solid #EBD3B4;border-radius:26px;padding:22px;position:relative;overflow:hidden;">
+                <div style="display:flex;align-items:center;gap:16px;"><span style="width:66px;height:66px;flex:none;display:flex;align-items:center;justify-content:center;"><span style="position:relative;width:60px;height:60px;display:inline-block;"><span style="position:absolute;left:3px;top:3px;width:54px;height:54px;border-radius:50%;background:repeating-conic-gradient(#E3A878 0deg 14deg,transparent 14deg 45deg);"></span><span style="position:absolute;left:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#EBB585;"></span><span style="position:absolute;left:21px;top:25px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:34px;top:25px;width:5px;height:5px;border-radius:50%;background:#8A5A34;"></span><span style="position:absolute;left:24px;top:30px;width:12px;height:7px;border-bottom:2.5px solid #8A5A34;border-radius:0 0 12px 12px;"></span></span></span>
+                  <div style="flex:1;"><div style="font-size:12px;color:#B0803F;font-weight:700;letter-spacing:0.03em;margin-bottom:4px;">다같이 · 지금 인기</div><div style="font-size:23px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;">케미 보드</div><div style="font-size:13px;color:#8A6A3C;margin-top:5px;line-height:1.5;">방을 만들고 코드·QR로 친구들을 불러요</div></div></div>
+                <div style="margin-top:18px;display:flex;align-items:center;gap:10px;"><span style="flex:1;background:#C9843F;color:#fff;text-align:center;font-size:15px;font-weight:600;padding:13px;border-radius:999px;">방 만들기</span><span style="background:#FFFFFF;color:#B0803F;font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid #EBD3B4;">코드 입력</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="font-size:14px;color:#6E6A63;padding-left:2px;">오늘은 어떤 걸 볼까요?</div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;" data-role="tiles">
+                  <a href="#" class="tl" data-role="today-tile" style="background:var(--situation-bored);">
+                    <span class="tdm" data-role="done-mark" aria-hidden="true">✓</span>
+                    <span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;right:0;top:0;width:7px;height:7px;background:#C9A14B;border-radius:2px;transform:rotate(45deg);"></span><span style="position:absolute;left:4px;top:6px;width:34px;height:34px;border-radius:50%;background:#C6BAE7;"></span><span style="position:absolute;left:13px;top:20px;width:6px;height:4px;border-bottom:2px solid #5B5570;border-radius:0 0 8px 8px;"></span><span style="position:absolute;left:24px;top:20px;width:6px;height:4px;border-bottom:2px solid #5B5570;border-radius:0 0 8px 8px;"></span><span style="position:absolute;left:10px;top:25px;width:6px;height:3px;border-radius:50%;background:#E7ADC3;"></span><span style="position:absolute;left:28px;top:25px;width:6px;height:3px;border-radius:50%;background:#E7ADC3;"></span><span style="position:absolute;left:18px;top:26px;width:6px;height:4px;border-bottom:2px solid #5B5570;border-radius:0 0 8px 8px;"></span></span>
+                    <span class="tdc"><span class="tln">오늘</span><span class="tdt" data-role="todayDone">오늘 봤어요</span></span>
+                  </a>
+                  <a href="#" class="tl" style="background:#E6F0E2;"><span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;left:3px;top:17px;width:38px;height:20px;border-radius:12px;background:#B7D1AB;"></span><span style="position:absolute;left:6px;top:10px;width:18px;height:18px;border-radius:50%;background:#B7D1AB;"></span><span style="position:absolute;left:21px;top:8px;width:20px;height:20px;border-radius:50%;background:#B7D1AB;"></span><span style="position:absolute;left:15px;top:21px;width:4px;height:4px;border-radius:50%;background:#4A5942;"></span><span style="position:absolute;left:26px;top:21px;width:4px;height:4px;border-radius:50%;background:#4A5942;"></span><span style="position:absolute;left:19px;top:25px;width:8px;height:4px;border-bottom:2px solid #4A5942;border-radius:0 0 8px 8px;"></span></span><span class="tln">친구</span></a>
+                  <a href="#" class="tl" style="background:#F8E3EA;"><span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;left:17px;top:0;width:5px;height:5px;border-radius:50%;background:#D98BA6;"></span><span style="position:absolute;left:21px;top:0;width:5px;height:5px;border-radius:50%;background:#D98BA6;"></span><span style="position:absolute;left:19px;top:3px;width:5px;height:5px;background:#D98BA6;transform:rotate(45deg);"></span><span style="position:absolute;left:5px;top:9px;width:33px;height:33px;border-radius:50%;background:#EBACC2;"></span><span style="position:absolute;left:14px;top:22px;width:4px;height:4px;border-radius:50%;background:#8A4A5C;"></span><span style="position:absolute;left:26px;top:22px;width:4px;height:4px;border-radius:50%;background:#8A4A5C;"></span><span style="position:absolute;left:18px;top:29px;width:7px;height:4px;border-bottom:2px solid #8A4A5C;border-radius:0 0 8px 8px;"></span></span><span class="tln">소개팅</span></a>
+                  <a href="#" class="tl" style="background:#E5E8F1;"><span style="position:relative;width:44px;height:44px;flex:none;display:inline-block;"><span style="position:absolute;left:21px;top:1px;width:2px;height:7px;background:#9AA3BD;"></span><span style="position:absolute;left:18px;top:0;width:7px;height:7px;border-radius:50%;background:#C9A14B;"></span><span style="position:absolute;left:6px;top:9px;width:32px;height:32px;border-radius:11px;background:#ABB4CB;"></span><span style="position:absolute;left:15px;top:21px;width:4px;height:4px;border-radius:50%;background:#3E465C;"></span><span style="position:absolute;left:26px;top:21px;width:4px;height:4px;border-radius:50%;background:#3E465C;"></span><span style="position:absolute;left:18px;top:29px;width:9px;height:2px;border-radius:2px;background:#3E465C;"></span></span><span class="tln">회의</span></a>
+                </div>
+              </div>
+              <div class="cut">… 아래는 2a 그대로 …</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="box"><div class="boxh">잰 값</div><div class="boxb" data-role="m" data-for="25b">(재는 중)</div></div>
+      <div class="nt"><b>조건</b> — 그날 오늘 면 걸음 ④ 에 닿았다(코드가 이미 저장하는 그날 장면 진행값 · 새 저장 0). 날이 바뀌면 사라진다(다음 날 아침 = 2a 그대로). 회사(?s=work) · 생일 없는 오늘 면 길도 같은 「오늘」 타일이면 같은 규칙 — 조건은 「그날 ④ 에 닿음」 하나.</div>
+      <div class="nt"><b>표시</b> = 타일 왼쪽 위 작은 원 16 · ✓(--palette-sage 글자 · --palette-sage-tint 바탕 = 23a 「기억해 둘게요」 완료 표시와 같은 색 짝) + 「오늘」 아래 보조 글자 home.todayDone 「오늘 봤어요」(t-caption = --type-caption-size 13 / --type-caption-line 18 · --color-text-muted). 오른쪽 위가 아니라 왼쪽 위인 까닭 = 오른쪽 위에는 달 얼굴의 금빛 마름모가 이미 있다(겹침 0). ✓ 는 읽어 주기 숨김(글자가 같은 뜻을 말한다).</div>
+      <div class="nt">「오늘」 타일 높이만 보조 글자 한 줄(18 − 위로 당김 6 = 12)만큼 늘고, 같은 줄 타일 넷은 격자가 같은 높이로 맞춘다 — 친구 · 소개팅 · 회의 타일의 그림 · 글자 · 색 · 표시는 0 변화(높이만 줄을 따른다). ⛔한 문장 {final} 미리보기 0 — 다시 여는 이유는 23a 회수 카드다.</div>
+    </div>
+
+    <!-- 25c -->
+    <div id="25c" data-screen-label="25c" class="ab">
+      <div class="hd"><span class="bd tr3">25c</span><span class="rp">10c 이어 판 · v2 오늘 걸음 ③ 타로</span><span class="ht">뽑기 전 = 10c 그대로(가로 셋) · 뽑은 뒤 = 자리 셋을 위아래로</span></div>
+      <div class="row">
+        <div class="col"><div class="fl">뽑기 전 · 360 · 10c 그대로</div>
+          <div class="fr" data-vp="25c-pre-360" style="width:360px;min-height:695px;">
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbe"></span></div>
+            <div class="sc"><span class="scl">타로</span><span class="sp"></span><span class="scn">걸음 3 / 4</span></div>
+            <div class="sum"><span class="suml">걸음 2</span><span class="sums">{instrument} · {interp}</span></div>
+            <div class="q26"><span class="sq26">{q3}</span></div>
+            <div class="bk3"><span class="bk"><span class="bkc"><span></span></span></span><span class="bk"><span class="bkc"><span></span></span></span><span class="bk"><span class="bkc"><span></span></span></span></div>
+            <button class="cta">뽑기</button>
+          </div>
+        </div>
+        <div class="col"><div class="fl">뽑은 뒤 · 자리표시 · 360</div>
+          <div class="fr g14" data-vp="25c-slot-360" style="width:360px;min-height:695px;">
+            <div class="fold" data-role="fold" style="top:695px;"><span>첫 화면 끝 695</span></div>
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbe"></span></div>
+            <div class="sc"><span class="scl">타로</span><span class="sp"></span><span class="scn">걸음 3 / 4</span></div>
+            <div class="q20"><span class="sq20">{q3}</span></div>
+            <div class="tst">
+              <div class="trw"><div class="trh"><span class="trp">지금</span><span class="trn"><span class="trns">{cardName}</span></span><span class="chu">정방향</span></div><div class="tris">{interp}</div></div>
+              <div class="trw"><div class="trh"><span class="trp">움직임</span><span class="trn"><span class="trns">{cardName}</span></span><span class="chr">역방향</span></div><div class="tris">{interp}</div></div>
+              <div class="trw"><div class="trh"><span class="trp">앞으로</span><span class="trn"><span class="trns">{cardName}</span></span><span class="chu">정방향</span></div><div class="tris">{interp}</div></div>
+            </div>
+            <div class="sp"></div>
+            <button class="cta" data-role="next">다음</button>
+          </div>
+        </div>
+        <div class="col"><div class="fl">뽑은 뒤 · 실값(27자 · 최장 45자 · 44자) · 360</div>
+          <div class="fr g14" data-vp="25c-real-360" style="width:360px;min-height:695px;">
+            <div class="fold" data-role="fold" style="top:695px;"><span>첫 화면 끝 695</span></div>
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbe"></span></div>
+            <div class="sc"><span class="scl">타로</span><span class="sp"></span><span class="scn">걸음 3 / 4</span></div>
+            <div class="q20"><span class="sq20">{q3}</span></div>
+            <div class="tst">
+              <div class="trw"><div class="trh"><span class="trp">지금</span><span class="trn">교황</span><span class="chu">정방향</span></div><div class="tri">먼저 간 사람이 있는 자리예요. 물어보면 빨라져요.</div></div>
+              <div class="trw"><div class="trh"><span class="trp">움직임</span><span class="trn">정의</span><span class="chu">정방향</span></div><div class="tri">주고받은 것을 공평하게 따져 볼 일이 있어요. 한쪽으로 기울면 그만큼 티가 나요.</div></div>
+              <div class="trw"><div class="trh"><span class="trp">앞으로</span><span class="trn">전차</span><span class="chr">역방향</span></div><div class="tri">애쓰고는 있는데 어디로 가는지가 분명하지 않아요. 속도를 줄이면 방향이 보여요.</div></div>
+            </div>
+            <div class="sp"></div>
+            <button class="cta" data-role="next">다음</button>
+          </div>
+        </div>
+        <div class="col"><div class="fl">뽑은 뒤 · 실값 · 390</div>
+          <div class="fr g14" data-vp="25c-real-390" style="width:390px;min-height:739px;">
+            <div class="fold" data-role="fold" style="top:739px;"><span>첫 화면 끝 739</span></div>
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbe"></span></div>
+            <div class="sc"><span class="scl">타로</span><span class="sp"></span><span class="scn">걸음 3 / 4</span></div>
+            <div class="q20"><span class="sq20">{q3}</span></div>
+            <div class="tst">
+              <div class="trw"><div class="trh"><span class="trp">지금</span><span class="trn">교황</span><span class="chu">정방향</span></div><div class="tri">먼저 간 사람이 있는 자리예요. 물어보면 빨라져요.</div></div>
+              <div class="trw"><div class="trh"><span class="trp">움직임</span><span class="trn">정의</span><span class="chu">정방향</span></div><div class="tri">주고받은 것을 공평하게 따져 볼 일이 있어요. 한쪽으로 기울면 그만큼 티가 나요.</div></div>
+              <div class="trw"><div class="trh"><span class="trp">앞으로</span><span class="trn">전차</span><span class="chr">역방향</span></div><div class="tri">애쓰고는 있는데 어디로 가는지가 분명하지 않아요. 속도를 줄이면 방향이 보여요.</div></div>
+            </div>
+            <div class="sp"></div>
+            <button class="cta" data-role="next">다음</button>
+          </div>
+        </div>
+        <div class="col"><div class="fl">뽑기 전 · 390 · 10c 그대로</div>
+          <div class="fr" data-vp="25c-pre-390" style="width:390px;min-height:739px;">
+            <div class="pb"><span class="pbo"></span><span class="pbo"></span><span class="pbo"></span><span class="pbe"></span></div>
+            <div class="sc"><span class="scl">타로</span><span class="sp"></span><span class="scn">걸음 3 / 4</span></div>
+            <div class="sum"><span class="suml">걸음 2</span><span class="sums">{instrument} · {interp}</span></div>
+            <div class="q26"><span class="sq26">{q3}</span></div>
+            <div class="bk3"><span class="bk"><span class="bkc"><span></span></span></span><span class="bk"><span class="bkc"><span></span></span></span><span class="bk"><span class="bkc"><span></span></span></span></div>
+            <button class="cta">뽑기</button>
+          </div>
+        </div>
+      </div>
+      <div class="box"><div class="boxh">잰 값</div><div class="boxb" data-role="m" data-for="25c">(재는 중)</div></div>
+      <div class="nt"><b>뽑기 전 = 10c 그대로</b>(가로 셋 · 고르는 동작은 나란해야 한다) — 폭만 360 · 390. <b>뽑은 뒤 = 위아래로</b>: 자리 하나 = 카드 한 장 꼴 틀(--v2-tarot-card-line 1.5 · 둥글기 15 = 10c 카드 틀) 안에 한 줄(자리 이름 11.5 / 700 --v2-ink-tertiary · 카드 이름 16 / 600 --v2-ink-primary · 정 / 역 칩 = 10c 칩 그대로) + 그 아래 해석 전폭(--v2-text-body-size 14 / --v2-text-body-line 1.6 · --v2-ink-primary · 왼쪽 맞춤). 자리 사이 10 · 틀 안쪽 14 / 16.</div>
+      <div class="nt">실값 = 10c 각주 27자(지금 · 교황 정방향) + 팩 최장(content/ko/_v2/tarot.json 걸음 ③ 해석 150 줄 중 최장 45자 = 정의 정방향 · 다음 44자 = 전차 역방향 — 디자이너가 직접 잼 · 작업 트랙이 다시 잴 것). 카드 이름 최장 = 「운명의 수레바퀴」 8자 — 한 줄에 칩과 같이 들어간다(잰 값 참조).</div>
+      <div class="nt"><b>첫 화면 끝</b>(장밋빛 점선) = 기기 높이 − 앱 머리 「오늘」 줄 약 48 − 탭바 57(실앱 캡처 m390 실측) · 360 × 800 → 695 · 390 × 844 → 739. 판은 진행 막대부터 그렸다. 「다음」 이 점선 아래면 <b>스크롤</b>(줄여서 밀어 넣지 않는다 — 읽히는 것이 먼저). 큰 「다음」 = v2steps.next 맨 아래 그대로. 카드 그림 0(범위 밖 · 0442 §2 #12).</div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const lines = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    const run = () => {
+      const put = (k, t) => { const m = document.querySelector('[data-role="m"][data-for="' + k + '"]'); if (m) m.textContent = t; };
+      const a = [];
+      document.querySelectorAll('[data-screen-label="25a"] [data-vp]').forEach((f) => {
+        const h = f.querySelector('[data-role="goHome"]').getBoundingClientRect();
+        const s = f.querySelector('[data-role="share"]').getBoundingClientRect();
+        const d = f.querySelector('[data-role="doneLine"]').getBoundingClientRect();
+        a.push(f.getAttribute('data-vp') + ' · 머리 카드 ' + f.querySelectorAll('.sc').length + ' · 홈으로 누르는 자리 ' + Math.round(h.width) + '×' + Math.round(h.height) + ' · 공유하기→맺음 ' + Math.round(d.top - s.bottom) + ' · 맺음→홈으로 ' + Math.round(h.top - d.bottom) + ' · 맺음 줄 ' + lines(f.querySelector('[data-role="doneLine"]')));
+      });
+      put('25a', a.join('  |  '));
+      const b = [];
+      document.querySelectorAll('[data-screen-label="25b"] [data-vp]').forEach((f) => {
+        const tile = f.querySelector('[data-role="today-tile"]');
+        const t = f.querySelector('[data-role="todayDone"]');
+        const tr = tile.getBoundingClientRect(); const xr = t.getBoundingClientRect();
+        const inner = tile.clientWidth - 8;
+        const out = xr.left < tr.left || xr.right > tr.right;
+        const hs = Array.from(f.querySelectorAll('[data-role="tiles"] > a')).map((x) => Math.round(x.getBoundingClientRect().height));
+        b.push(f.getAttribute('data-vp') + ' · 타일 폭 ' + Math.round(tr.width) + ' · 글자 폭 ' + xr.width.toFixed(1) + ' (안쪽 ' + inner + ') · ' + lines(t) + '줄 · 타일 밖 넘침 ' + (out ? '있음' : '0') + ' · 타일 높이 ' + hs.join(' / ') + ' · 표시 수 ' + f.querySelectorAll('[data-role="done-mark"]').length);
+      });
+      put('25b', b.join('  |  '));
+      const c = [];
+      document.querySelectorAll('[data-screen-label="25c"] [data-vp]').forEach((f) => {
+        const tri = Array.from(f.querySelectorAll('.tri,.tris'));
+        if (!tri.length) { c.push(f.getAttribute('data-vp') + ' · 카드 가로 셋 ' + f.querySelectorAll('.bk').length); return; }
+        const fold = f.querySelector('[data-role="fold"]');
+        const btn = f.querySelector('[data-role="next"]').getBoundingClientRect();
+        const fy = fold.getBoundingClientRect().top;
+        const heads = Array.from(f.querySelectorAll('.trh')).map((x) => Math.round(x.getBoundingClientRect().height));
+        c.push(f.getAttribute('data-vp') + ' · 해석 줄 ' + tri.map(lines).join(' / ') + ' · 머리 줄 높이 ' + heads.join(' / ') + ' · 「다음」 아래 끝 ' + Math.round(btn.bottom - f.getBoundingClientRect().top) + ' vs 첫 화면 끝 ' + Math.round(fy - f.getBoundingClientRect().top) + ' → ' + (btn.bottom > fy ? '스크롤' : '첫 화면 안'));
+      });
+      put('25c', c.join('  |  '));
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>
