@@ -353,7 +353,10 @@ test('SE2 ★시 모름 = saju.hourUnknown(흐린 unset) · 손 안 댄 빈 칸 
   const c = await coupleLike();
   const unknownText = c.m.t('saju.hourUnknown');
   assert.equal(unknownText, KO.saju.hourUnknown);
-  assert.notEqual(unknownText, KO.onboarding.hourUnknownValue, '대조군 — 두 「모름」 글자가 달라야 키 오용을 가른다');
+  /* ★2026-11-23(RC38-UX 글자 표) — saju.hourUnknown 「모름」 → 「몰라요」 로 칸 단추 대답(onboarding.hourUnknownValue)과 **같은 글자**가 됐다.
+   *   옛 대조군(「두 글자가 달라야 키 오용을 가른다」)은 ko 에서 더는 못 선다 → 같다는 사실을 단언으로 바꾸고, 아래 MU-SS8 의
+   *   글자 비교는 ko 에서 **키 오용을 못 가른다**(실측: 상대 칸 값 함수 키를 바꿔 써도 SE2 는 초록) → 키 구분 대조군은 SE2b(정적 · 소스 키 이름)로 옮겼다. */
+  assert.equal(unknownText, KO.onboarding.hourUnknownValue, '대조군 — RC38-UX 뒤 두 「몰라요」 는 같은 글자다(달라지면 이 주석과 옛 대조군을 되살려라)');
   /* 빈 칸(손 안 댐) — 값 0(MU-SS9(0396)). */
   assert.equal(c.hour.foldValue(), null, 'MU-SS9(0396) — 손 안 댄 빈 시 칸에 값을 냈다');
   assert.equal(valueOf(rowOf(c.f, 'hour')), null, 'MU-SS9(0396) — 빈 칸 행에 값이 섰다');
@@ -372,6 +375,58 @@ test('SE2 ★시 모름 = saju.hourUnknown(흐린 unset) · 손 안 댄 빈 칸 
   assert.deepEqual(ov('name', { value: '  SY ' }), { text: 'SY' }, '온보딩 이름 = 사용자 값 그대로(앞뒤 공백만 뺌)');
   assert.equal(ov('name', { value: '' }), null);
   note(`# SE2 모름 = 「${unknownText}」(saju.hourUnknown · unset) · 빈 칸 값 0 · 온보딩 3상태 · 시진 표기 멈춤`);
+});
+
+/**
+ * SE2b ★(qa d · 2026-11-23) SE2 대조군 복원 — 글자가 같아져(둘 다 「몰라요」) 렌더 글자로는 키 오용을 못 가른다.
+ *   그래서 **소스에서 키 이름**을 단언한다: 두 화면 각각 ① 접힌 행 값 함수 = saju.hourUnknown 만 · onboarding.hourUnknownValue 0
+ *   ② 칸 단추 대답 = onboarding.hourUnknownValue 만 · saju.hourUnknown 0. 주석은 빼고 본다(말하는 줄 ≠ 하는 줄).
+ *   뮤테이션 자가 대조: 값 함수의 키를 바꿔 쓴 소스(두 화면 각각)를 같은 검사기에 넣으면 빨강이어야 한다 — 검사기가 안 울면 이 시험이 실패한다.
+ *   ★못 보는 축: 키를 변수로 조립해 부르면(t(k)) 이 검사는 못 본다 — 그때는 「키 0 개」로 빨강이 나니 조용히 통과하지는 않는다.
+ */
+test('SE2b ★시 모름 키 구분(정적) — 값 함수 = saju.hourUnknown · 칸 단추 = onboarding.hourUnknownValue · 두 화면 · 바꿔 쓰면 빨강', () => {
+  const onb = stripComments(rd('web/screens/onboarding.js'), 'onboarding.js');
+  const cs = stripComments(rd('web/screens/v2-couple-steps.js'), 'v2-couple-steps.js');
+  const VAL = "t('saju.hourUnknown')";
+  const BTN = "t('onboarding.hourUnknownValue')";
+  const count = (s, n) => s.split(n).length - 1;
+  /** [시작 표지, 끝 표지] 사이 — 둘 다 정확히 찾아야 한다(못 찾으면 던짐 · 조용한 빈 구간 금지). */
+  const between = (src, from, to) => {
+    const i = src.indexOf(from);
+    assert.ok(i >= 0, `구간 시작 없음: ${from}`);
+    assert.equal(src.indexOf(from, i + 1), -1, `구간 시작이 둘 이상: ${from}`);
+    const j = src.indexOf(to, i);
+    assert.ok(j > i, `구간 끝 없음: ${to}`);
+    return src.slice(i, j);
+  };
+  const regions = (o, c) => ({
+    'onboarding 값 함수(onbFoldValue)': [between(o, 'export function onbFoldValue', '\n}\n'), 'value'],
+    'onboarding 칸 단추(시 select 「몰라요」 보기)': [between(o, "{ value: 'unknown', label:", '}'), 'button'],
+    '상대 칸 값 함수(hourCell foldValue)': [between(c, 'const foldValue = () => {', '\n  };'), 'value'],
+    '상대 칸 단추(.v2-couple__hour-unknown)': [between(c, 'unknown.textContent =', ';'), 'button'],
+  });
+  const check = (o, c) => {
+    const bad = [];
+    for (const [name, [body, kind]] of Object.entries(regions(o, c))) {
+      const [want, never] = kind === 'value' ? [VAL, BTN] : [BTN, VAL];
+      if (count(body, want) !== 1) bad.push(`${name}: ${want} ${count(body, want)}/1`);
+      if (count(body, never) !== 0) bad.push(`${name}: ${never} ${count(body, never)}/0`);
+    }
+    return bad;
+  };
+  assert.deepEqual(check(onb, cs), [], '현행 소스가 키를 바꿔 쓴다');
+  /* 뮤테이션 자가 대조 — 값 함수 안의 키를 칸 단추 키로(화면마다 정확히 1 곳) 바꾸면 그 화면이 빨개져야 한다. */
+  const swapIn = (src, from, to) => {
+    const i = src.indexOf(from); const j = src.indexOf(to, i);
+    const body = src.slice(i, j);
+    assert.equal(count(body, VAL), 1, `뮤턴트 치환 대상이 정확히 1 곳이 아니다: ${from}`);
+    return src.slice(0, i) + body.replace(VAL, BTN) + src.slice(j);
+  };
+  const mOnb = check(swapIn(onb, 'export function onbFoldValue', '\n}\n'), cs);
+  const mCs = check(onb, swapIn(cs, 'const foldValue = () => {', '\n  };'));
+  assert.ok(mOnb.length >= 1 && mOnb.every((b) => b.startsWith('onboarding 값 함수')), `뮤턴트(온보딩)를 못 잡았다: ${JSON.stringify(mOnb)}`);
+  assert.ok(mCs.length >= 1 && mCs.every((b) => b.startsWith('상대 칸 값 함수')), `뮤턴트(상대 칸)를 못 잡았다: ${JSON.stringify(mCs)}`);
+  note(`# SE2b 키 구분 4 구간 · 현행 위반 0 · 뮤턴트 온보딩 ${mOnb.length} · 상대 칸 ${mCs.length} 빨강`);
 });
 
 test('SE3 ★값 색 = 판 .rv · .rv.un 선언과 같다(정본에서 다시 읽음) · 행 높이를 늘리는 선언 0 · 값 칸은 행 안(새 행 · 새 묶음 0)', async () => {

@@ -49,6 +49,8 @@
 //     dateLabel   string  날짜("6월 28일")
 //     scoreLabel  string  케미 점수 표기(예: t('people.todayScore',{score:88}) = "케미 88")
 //                         (이 모듈이 " · "로 dateLabel/scoreLabel 접합 — 순수 구두점, 텍스트 아님)
+//   todayDone     boolean  (판 RC38-UX 25b) 그날 오늘 면 걸음 ④ 에 닿았나 — true 면 「오늘」(bored) 타일 하나만 ✓ + home.todayDone.
+//                          false/미지정 = 바이트 동일. 만드는 쪽 = app.js homeTodayDone(그날 장면 진행값 · 새 저장 0).
 //   resumeRow     null | HTMLElement  (0366 RO · 판 2a-2) 19f 다시 열기 행 노드 — 있으면 mountHome 이 본문 묶음 첫 자식으로 끼운다.
 //                          homeHtml 문자열에는 안 든다(없을 때 바이트 동일). 만드는 쪽 = app.js homeResumeRow(플래그 ∧ 살아 있는 포인터).
 // [라벨 GAP: 없음] — 전 라벨이 기존 키 정확 일치(party.title/intro/create, home.board.eyebrow/
@@ -244,14 +246,29 @@ export function homeHtml(ctx) {
   const people = Array.isArray(c.dailyPeople) ? c.dailyPeople : null;
   const recent = c.recentMeetup || null;
 
+  /* ★판 RC38-UX 25b(0442 §2 C-7) — 「오늘」(bored) 타일 **하나만** 봤음 표시. 조건 = 그날 오늘 면 걸음 ④ 에 닿음(호출부가
+     그날 장면 진행값으로 채운다 · 새 저장 0). 꺼짐 = 바이트 동일. 표시 = 왼쪽 위 원 16 · ✓(v2revisit.glyphDone · 읽어 주기 숨김) ·
+     sage 짝(23a 완료 표시와 같은 색) + 「오늘」 아래 보조 글자 home.todayDone(t-caption · muted). ⛔말줄임 · nowrap 0 — 두 줄이면
+     격자(기본 stretch)가 타일 넷을 같이 키운다. 다른 타일은 0 변화. */
+  const todayDone = c.todayDone === true;
   const tilesHtml = tiles
-    .map(
-      (s) =>
-        `<button type="button" class="act-reset" data-act="category" data-situation="${esc(s)}" style="background:var(--situation-${s});border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;">` +
+    .map((s) => {
+      const done = todayDone && s === 'bored';
+      return (
+        `<button type="button" class="act-reset" data-act="category" data-situation="${esc(s)}" style="background:var(--situation-${s});border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;${done ? 'position:relative;' : ''}">` +
+        (done
+          ? `<span data-role="done-mark" aria-hidden="true" style="position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--palette-sage-tint);color:var(--palette-sage);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1;">${t('v2revisit.glyphDone')}</span>`
+          : '') +
         (TILE_ICON[s] || '') +
-        `<span style="font-size:12.5px;font-weight:600;">${t('home.tile.' + s)}</span>` +
+        (done
+          ? '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-6px;">' +
+            `<span style="font-size:12.5px;font-weight:600;">${t('home.tile.' + s)}</span>` +
+            `<span data-role="todayDone" style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t('home.todayDone')}</span>` +
+            '</span>'
+          : `<span style="font-size:12.5px;font-weight:600;">${t('home.tile.' + s)}</span>`) +
         '</button>'
-    )
+      );
+    })
     .join('\n              ');
 
   const peopleBody = people

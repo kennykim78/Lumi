@@ -344,6 +344,50 @@
   border: 1px solid var(--v2-line-default);
 }
 
+/* ── ★★뽑은 뒤 세로 쌓기 — 판 RC38-UX `25c`(10c 이어 판 · 0442 §2 C-7) · 오늘 면만(`--stack` · 궁합 면 무접촉) ──────────
+   자리 하나 = 카드 틀 하나(10c 카드 틀 = --v2-tarot-card-line · 둥글기 15) · 자리 사이 10 · 틀 안쪽 14 / 16 · 안 간격 8.
+   머리 줄 = 자리 이름(11.5 / 700 · ink-tertiary · 최소 36) · 카드 이름(16 / 600 · ink-primary · 남는 폭) · 정/역 칩(위 10c 알약 그대로).
+   해석 = 전폭 · 14 / 1.6 · ink-primary · 왼쪽 맞춤 · keep-all. 뽑기 전 뒷면 셋(.v2-step__backs)은 가로 그대로. */
+.v2-step__deck--stack { flex-direction: column; gap: var(--v2-gap-10); }
+.v2-step__deck--stack .v2-step__slot {
+  flex: none;
+  align-items: stretch;
+  gap: var(--v2-gap-8);
+  padding: var(--v2-gap-14) var(--v2-gap-16);
+  border-radius: 15px;                           /* 10c 카드 틀 반경(.v2-step__face · 작은 카드와 같은 값) */
+  background: var(--v2-surface-card);
+  border: var(--v2-tarot-card-line);
+}
+.v2-step__slot-head { display: flex; align-items: center; gap: var(--v2-gap-10); }
+.v2-step__deck--stack .v2-step__position {
+  margin: 0;
+  flex: none;
+  min-width: 36px;                               /* 25c 자리 이름 칸 최소 폭 */
+  text-align: left;
+  font-size: var(--v2-text-badge-size);
+  line-height: 1.4;
+  font-weight: var(--v2-text-badge-weight);
+  color: var(--v2-ink-tertiary);
+}
+.v2-step__deck--stack .v2-step__card {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: var(--v2-text-option-size);
+  line-height: 1.4;
+  font-weight: var(--v2-text-option-weight);
+  color: var(--v2-ink-primary);
+}
+.v2-step__deck--stack .v2-step__upright,
+.v2-step__deck--stack .v2-step__reversed { flex: none; }
+.v2-step__deck--stack .v2-step__mean {
+  text-align: left;
+  font-size: var(--v2-text-body-size);
+  line-height: var(--v2-text-body-line);
+  color: var(--v2-ink-primary);
+}
+
 /* ── ★★카드 뒷면 셋(2026-09-28 · `0311 §5` 2-c · §3 8-3 · 컴프 5a ①) — 뽑기 전에만 · 글자 0 ─────────────
    바탕 lumi-tile · 선 lumi-face-line · 그림자 shadow-lumi-s · 안쪽 점선 lumi-tile-line(안쪽 8 · 반경 11) — 표 이름 그대로.
    반경 16 · 높이 150 은 컴프 5a ① 값(표에 이름 없음 → 0312 목록). */
@@ -718,6 +762,32 @@
 }
 .v2-share-btn[hidden] { display: none; }
 .v2-share-btn[aria-busy="true"] { cursor: progress; }
+
+/* ── 맺음 한 줄 + 「홈으로」 — 판 RC38-UX 25a(0442 §2 C-7) · 공유하기 아래(걸음 칸 flex 사이 16 = 16a 리듬) ──────────
+   맺음 = t-body(--type-body-size / --type-body-line) · --color-text-muted · 가운데.
+   홈으로 = 버튼 아님 · 밑줄 없는 글자 링크 · body 크기 / 600 · --v2-accent-ink(공유하기 글자와 같은 잉크) · 누르는 자리 44 × 88 이상 · 가운데. */
+.v2-step__done-line {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.v2-step__home-link {
+  align-self: center;
+  min-height: var(--v2-control-h-min);
+  min-width: 88px;                               /* 25a 누르는 자리 폭 하한 */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--v2-gap-12);
+  font-size: var(--type-body-size);
+  font-weight: var(--v2-text-option-weight);
+  color: var(--v2-accent-ink);
+  text-decoration: none;
+}
+.v2-step__home-link:hover { color: var(--v2-accent-ink); }
 .v2-share-btn--couple {
   margin: var(--v2-gap-16) 0 0;
   border-color: var(--v2-compat-accent);

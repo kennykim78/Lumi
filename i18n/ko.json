@@ -80,6 +80,7 @@
       "date": "소개팅",
       "work": "회의"
     },
+    "todayDone": "오늘 봤어요",
     "recentSection": "지난 모임",
     "savedSection": "저장한 사람",
     "emptyRecent": "모임이 끝나면 여기 기록이 남아요",
@@ -101,7 +102,7 @@
     "title": "오늘의 사람",
     "more": "더보기",
     "subtitle": "오늘 당신과 가장 잘 맞는 사람",
-    "nudgeOne": "한 명 더 저장하면 매일 케미 순위가 열려요",
+    "nudgeOne": "한 명 더 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요",
     "needSelf": "내 생일을 먼저 넣고 사람을 2명 이상 저장하면 매일 케미 순위가 열려요",
     "cheer": "오늘은 {name}, 결이 좋아요"
   },
@@ -120,6 +121,7 @@
   },
   "v2steps": {
     "title": "오늘",
+    "doneLine": "오늘은 여기까지예요",
     "packMissing": "지금은 불러올 수 없어요",
     "toStep2": "걸음 2로",
     "instrumentLabel": "오늘의 도구",
@@ -232,7 +234,7 @@
       "hour": "시각",
       "place": "곳",
       "calendar": "달력",
-      "unknown": "모름"
+      "unknown": "몰라요"
     },
     "reportCalendarValue": {
       "solar": "양력",
@@ -506,7 +508,7 @@
     "label": "생년월일",
     "hint": "예) 1996.04.12",
     "hintFormat": "YYYY.MM.DD",
-    "nickname": "부를 이름",
+    "nickname": "부르는 이름",
     "nicknameHint": "닉네임 (선택)",
     "invalid": "생년월일을 확인해 주세요",
     "future": "오늘 이후 날짜는 넣을 수 없어요",
@@ -540,7 +542,7 @@
   "saju": {
     "hourPrompt": "태어난 시를 알면 4주 사주가 완성돼요",
     "fourPillars": "태어난 시까지 반영한 4주 사주",
-    "hourUnknown": "모름",
+    "hourUnknown": "몰라요",
     "hourEdit": "태어난 시 수정",
     "detailTitle": "상세 사주 오행",
     "dayPillarBasis": "일주 기준",
@@ -650,7 +652,7 @@
     "ttlNotice": "이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요",
     "myBirthBadge": "내 생일",
     "boardTitle": "다같이 케미 보드",
-    "roomNickname": "이 방에서 부를 이름",
+    "roomNickname": "이 방에서 부르는 이름",
     "defaultNickname": "기본 이름",
     "hostTtlHint": "호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요",
     "codeInput": "코드 입력",
@@ -1233,6 +1235,7 @@
     "deleteConfirmYes": "삭제할게요",
     "zodiacHint": "생년을 알면 띠 케미가 열려요",
     "sparkToday": "오늘",
+    "sparkBasis": "저장하기 전 날도 생일로 계산했어요",
     "todayScore": "{score}점"
   },
   "settings": {

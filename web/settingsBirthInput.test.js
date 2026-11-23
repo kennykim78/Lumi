@@ -294,17 +294,31 @@ test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML 
     writeFileSync(process.env.B7_DUMP, `${JSON.stringify({ others: r.others, otherRows: r.otherRows }, null, 1)}\n`);
   }
   assert.deepEqual(Object.keys(PARENT_EXPECT.others), OTHER_ROWS, '고정본 행 목록');
+  /* ★2026-11-23(RC38-UX 글자 표 · saju.hourUnknown 「모름」 → 「몰라요」) — 고정본은 부모 커밋 바이트 그대로 두고 **의도된 글자 차이를 목록으로** 적용한다
+   *   (고정본을 고치면 「부모 그대로」가 사라진다). 차이 1 개 · 적용 자리는 정확히 1 곳이어야 한다(0 곳 = 조용한 무작동). */
+  const COPY_DELTA = [['hour', '<option value="unknown">모름</option>', '<option value="unknown">몰라요</option>']];
+  const expectOf = (k) => COPY_DELTA.filter(([dk]) => dk === k).reduce((s, [, from, to]) => {
+    assert.equal(s.split(from).length - 1, 1, `${k} 고정본에 글자 차이 자리가 정확히 1 곳이 아니다: ${from}`);
+    return s.replace(from, to);
+  }, PARENT_EXPECT.others[k]);
+  t.diagnostic(`T5 의도된 글자 차이 ${COPY_DELTA.length}(${COPY_DELTA.map(([k]) => k)})`);
   for (const k of OTHER_ROWS) {
     assert.ok(r.others[k].length > 0, `${k} 편집기가 안 섰다`);
     assert.ok(!r.others[k].includes('birth-picker'), `${k} 편집기에 피커가 샜다`);
-    assert.equal(r.others[k], PARENT_EXPECT.others[k], `${k} 편집기 outerHTML 이 부모 커밋과 다르다`);
+    assert.equal(r.others[k], expectOf(k), `${k} 편집기 outerHTML 이 부모 커밋(+ 의도된 글자 차이)과 다르다`);
   }
   /* ★기준선 갱신(판정 0397 §2-3 · T-B) — 행 버튼 비교는 **「옛 4행 그대로 + 의도된 차이 1 행(성별)」** 로 센다.
    *  성별 행을 비교에서 빼면 「통과」가 아무것도 안 보장한다 → 예외 목록을 적고 개수를 단언한다(예외 1).
    *  뮤턴트: 성별 라벨 한 글자 바꿈(MU-T5) · 옛 4행 중 하나 바꿈 = 빨강. */
-  const parentRows = PARENT_EXPECT.otherRows.split('\n');
-  const nowRows = r.otherRows.split('\n');
   const rowKey = (h) => (/data-row="([^"]+)"/.exec(h) || [])[1];
+  /* ★2026-11-23(RC38-UX · saju.hourUnknown) — 시 행 값 「모름」 → 「몰라요」 도 같은 의도된 글자 차이다(고정본 시 행 1 곳 · 성별 행은 고정본에 없는 추가 행이라 아래 정규식이 따로 본다). */
+  const ROW_DELTA = [['hour', 'settings-row__value--unset">모름<', 'settings-row__value--unset">몰라요<']];
+  const parentRows = PARENT_EXPECT.otherRows.split('\n').map((h) => ROW_DELTA.filter(([k]) => k === rowKey(h)).reduce((s, [, from, to]) => {
+    assert.equal(s.split(from).length - 1, 1, `${rowKey(h)} 행 고정본에 글자 차이 자리가 정확히 1 곳이 아니다`);
+    return s.replace(from, to);
+  }, h));
+  assert.equal(parentRows.filter((h) => rowKey(h) === 'hour').length, 1, '고정본에 시 행이 정확히 1 개가 아니다(행 글자 차이 무작동 방지)');
+  const nowRows = r.otherRows.split('\n');
   const INTENDED_ADDED = ['gender'];
   const added = nowRows.filter((h) => !parentRows.includes(h));
   const removed = parentRows.filter((h) => !nowRows.includes(h));
@@ -315,6 +329,7 @@ test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML 
   assert.equal(nowRows.length, parentRows.length + INTENDED_ADDED.length, '행 수 = 옛 4 + 의도 1');
   const g = added[0];
   assert.ok(/class="settings-row__label t-body">성별 <span class="t-faint">\(선택\)<\/span><\/span>/.test(g), `성별 행 라벨 글자가 사양과 다르다 ${g}`);
-  assert.ok(/aria-expanded="false"/.test(g) && /settings-row__value--unset">모름</.test(g), `성별 행 접힘·모름 값이 사양과 다르다 ${g}`);
+  /* ★2026-11-23(RC38-UX 21d) — 성별 「안 넣음」 값은 saju.hourUnknown 을 같이 쓴다(app.js 「같은 키」) → 「모름」 → 「몰라요」. */
+  assert.ok(/aria-expanded="false"/.test(g) && /settings-row__value--unset">몰라요</.test(g), `성별 행 접힘·몰라요 값이 사양과 다르다 ${g}`);
   assert.equal(nowRows.findIndex((h) => rowKey(h) === 'gender'), 2, '성별 행 자리 = 시 다음 · 언어 앞');
 });

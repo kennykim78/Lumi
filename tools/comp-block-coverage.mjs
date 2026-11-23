@@ -320,6 +320,99 @@ function importersOf(rel) {
   return out;
 }
 const SRC_CACHE = new Map();
+/**
+ * ★시험 전용 — 소스 바이트를 잠깐 갈아 끼우고 fn 을 돈 뒤 되돌린다(뮤테이션 잠금용 · 디스크 손 0).
+ *   덮을 경로가 디스크에 없으면 던진다(없는 파일을 덮으면 뮤턴트가 아무것도 안 바꾼다 = 조용한 무작동).
+ */
+export function __withSources(overrides, fn) {
+  const saved = new Map();
+  for (const [p, body] of Object.entries(overrides)) {
+    if (!existsSync(join(ROOT, p))) throw new Error(`__withSources: 없는 소스 ${p}`);
+    saved.set(p, SRC_CACHE.has(p) ? SRC_CACHE.get(p) : undefined);
+    SRC_CACHE.set(p, body);
+  }
+  IMPORTERS.clear();
+  try { return fn(); } finally {
+    for (const [p, v] of saved) { if (v === undefined) SRC_CACHE.delete(p); else SRC_CACHE.set(p, v); }
+    IMPORTERS.clear();
+  }
+}
+/**
+ * ★2026-11-23(qa M12) — JS 주석을 뺀 소스. 렌더 확인은 **하는 줄**만 본다 — 주석은 **말하는 줄**이다.
+ *   실측 구멍: onboarding.js 머리 주석의 「부르는 이름」 글자 때문에 `t('onboarding.nameRow')` 를 다른 키로 바꿔도 4b 가 초록이었다.
+ *   문자열(' " `) · 템플릿 `${…}` 중첩 · 정규식 리터럴 안의 `//`·`/*` 는 주석이 아니다(문자 단위 상태기계).
+ *   ★모르면 터진다: 문자열·템플릿·블록 주석·정규식이 파일 끝까지 안 닫히면 던진다(조용히 반쪽 소스로 판정하지 않는다).
+ *   블록 주석은 줄바꿈만 남긴다(줄 수 보존).
+ */
+export function stripJsComments(src, name = '(src)') {
+  let out = '';
+  const stack = [];          // 'tpl' | 'code' — 템플릿 안 `${` 로 들어간 코드는 'code'(brace 깊이 동반)
+  let braces = [];
+  let i = 0;
+  let last = '';             // 마지막 의미 있는 코드 문자(정규식/나눗셈 가르기)
+  let lastWord = '';
+  const regexAfter = /[(,=:[!&|?{};+\-*%<>~^]/;
+  const KW = new Set(['return', 'typeof', 'case', 'do', 'else', 'in', 'of', 'new', 'delete', 'void', 'throw', 'yield', 'await']);
+  const n = src.length;
+  const inTpl = () => stack[stack.length - 1] === 'tpl';
+  while (i < n) {
+    const ch = src[i];
+    if (inTpl()) {
+      if (ch === '\\') { out += src.slice(i, i + 2); i += 2; continue; }
+      if (ch === '`') { stack.pop(); out += ch; i += 1; last = '`'; lastWord = ''; continue; }
+      if (ch === '$' && src[i + 1] === '{') { stack.push('code'); braces.push(0); out += '${'; i += 2; last = '{'; lastWord = ''; continue; }
+      out += ch; i += 1; continue;
+    }
+    if (ch === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i += 1; continue; }
+    if (ch === '/' && src[i + 1] === '*') {
+      const end = src.indexOf('*/', i + 2);
+      if (end < 0) throw new Error(`stripJsComments: ${name} 블록 주석이 안 닫힌다(@${i})`);
+      out += src.slice(i, end + 2).replace(/[^\n]/g, '');
+      i = end + 2; continue;
+    }
+    if (ch === '\'' || ch === '"') {
+      let j = i + 1;
+      while (j < n && src[j] !== ch) { if (src[j] === '\\') j += 1; if (src[j] === '\n') throw new Error(`stripJsComments: ${name} 문자열이 줄을 넘는다(@${i})`); j += 1; }
+      if (j >= n) throw new Error(`stripJsComments: ${name} 문자열이 안 닫힌다(@${i})`);
+      out += src.slice(i, j + 1); i = j + 1; last = ch; lastWord = ''; continue;
+    }
+    if (ch === '`') { stack.push('tpl'); out += ch; i += 1; continue; }
+    if (ch === '/' && (last === '' || regexAfter.test(last) || KW.has(lastWord))) {
+      let j = i + 1, cls = false;
+      while (j < n) {
+        const c = src[j];
+        if (c === '\\') { j += 2; continue; }
+        if (c === '\n') throw new Error(`stripJsComments: ${name} 정규식이 줄을 넘는다(@${i})`);
+        if (c === '[') cls = true; else if (c === ']') cls = false; else if (c === '/' && !cls) break;
+        j += 1;
+      }
+      if (j >= n) throw new Error(`stripJsComments: ${name} 정규식이 안 닫힌다(@${i})`);
+      j += 1; while (j < n && /[a-z]/.test(src[j])) j += 1;
+      out += src.slice(i, j); i = j; last = '/'; lastWord = ''; continue;
+    }
+    if (stack.length && stack[stack.length - 1] === 'code') {
+      if (ch === '{') braces[braces.length - 1] += 1;
+      else if (ch === '}') {
+        if (braces[braces.length - 1] === 0) { stack.pop(); braces.pop(); out += ch; i += 1; last = ''; continue; }
+        braces[braces.length - 1] -= 1;
+      }
+    }
+    if (/[A-Za-z_$0-9]/.test(ch)) {
+      let j = i; while (j < n && /[A-Za-z_$0-9]/.test(src[j])) j += 1;
+      lastWord = src.slice(i, j); last = 'w'; out += lastWord; i = j; continue;
+    }
+    if (!/\s/.test(ch)) { last = ch; lastWord = ''; }
+    out += ch; i += 1;
+  }
+  if (stack.length) throw new Error(`stripJsComments: ${name} 템플릿/\${} 가 안 닫힌다`);
+  return out;
+}
+const CODE_CACHE = new Map();
+function readCode(p) {
+  const raw = readSrc(p);
+  if (!CODE_CACHE.has(p) || CODE_CACHE.get(p)[0] !== raw) CODE_CACHE.set(p, [raw, stripJsComments(raw, p)]);
+  return CODE_CACHE.get(p)[1];
+}
 function readSrc(p) {
   if (!SRC_CACHE.has(p)) SRC_CACHE.set(p, existsSync(join(ROOT, p)) ? readFileSync(join(ROOT, p), 'utf8') : '');
   return SRC_CACHE.get(p);
@@ -363,13 +456,20 @@ function callSpans(src, name) {
  *   → 조건을 죈다: 그 키의 `t()` 호출이 **src 의 export 를 호출하는 인자 안**에 있어야 한다.
  *   (`ReportView({ … coachLabels: { weekLabel: t('…') } … })` — 중첩은 괄호 짝맞춤으로 처리.)
  */
-function renderedBy(srcPath, anchor) {
-  if (has(readSrc(srcPath), anchor)) return 'direct';
+function renderedBy(srcPath, anchor, codeOnly = false) {
+  /* ★2026-11-23(qa M12) — codeOnly 면 주석을 뺀 소스로 본다(readCode). 주석 글자로 「그린다」가 되던 구멍(4b)을 닫는다.
+   *   ⚠️범위를 **교정 표 인정 앵커의 신 문장 확인**으로만 좁혔다. 전 앵커에 켜면(실측 2026-11-23) 행 904 중 (art,앵커) 61 묶음의 판정이
+   *   바뀌고(direct → unverifiable 36 · direct → indirect 19 · BLOCK-PARTIAL 신규 3 · DECLARED-NOT-RENDERED 3(unverifiable 에서 2 · direct 에서 1))
+   *   FAIL 0 → 7 이 된다
+   *   — 예: 1d 「가지면 좋을 생각」 은 소스에 **주석으로만** 있다. 그건 이 회차 밖의 부채라 감독 판정으로 넘겼다.
+   *   ★못 보는 축: 인정 앵커가 아닌 앵커의 렌더 확인은 여전히 주석 글자로 통과할 수 있다. */
+  const read = codeOnly ? readCode : readSrc;
+  if (has(read(srcPath), anchor)) return 'direct';
   const names = exportsOf(srcPath);
   if (!names.length) return false;
   let weak = false;
   for (const m of importersOf(srcPath)) {
-    const b = readSrc(m);
+    const b = read(m);
     if (!has(b, anchor)) continue;
     const spans = names.flatMap((n) => callSpans(b, n));
     if (!spans.length) continue;
@@ -501,7 +601,10 @@ export function coverage(live, corrections = loadCorrections()) {
         //   `templateKeys()` 가 **전체 일치**로 푼다. 그걸 안 세면 "미일치"가 부풀어 오독을 부른다
         //   (첫 측정에서 3으로 나왔는데 그중 2건이 이 형태였다).
         const exact = I18N_VALUES.some((v) => v === a.anchor) || templateKeys(a.anchor).length > 0;
-        const loose = !exact && !normHit && I18N_VALUES.some((v) => v.includes(a.anchor));
+        /* ★2026-11-23(RC38-UX 글자 표 · 7c) — 교정 표가 인정한 앵커는 **느슨으로 세지 않는다.** 옛 문장이 i18n 에서 사라졌고
+         *   인정 근거는 표(구 → 신)다. 신 문장이 옛 문장을 접두로 품는 교정(「…열려요」 → 「…열려요 · 생일을 넣은 사람만…」)이
+         *   부분 문자열로 「있다」가 되면 같은 앵커가 미일치(교정 대기)와 느슨(부채) 두 축에 갈려 들어간다 — 인정 = 미일치 축이다. */
+        const loose = !exact && !normHit && !isCopyCovered(art, a.anchor) && I18N_VALUES.some((v) => v.includes(a.anchor));
         rows.push({
           art, anchor: a.anchor, owner: a.owner, verdict: '_MATCH',
           sample: exact ? 'exact' : normHit ? 'norm' : loose ? 'loose' : 'none',
@@ -532,7 +635,21 @@ export function coverage(live, corrections = loadCorrections()) {
     for (const a of found) {
       const srcs = sourcesFor(a, mirrorPath);
       const bodies = srcs.filter((p) => existsSync(join(ROOT, p))).map((p) => readFileSync(join(ROOT, p), 'utf8'));
-      const how = srcs.filter((p) => existsSync(join(ROOT, p))).map((p) => renderedBy(p, a.anchor)).find(Boolean);
+      /* ★2026-11-23(RC38-UX 글자 표 · 5a · 8a) — 교정 표가 인정한 앵커는 **신 문장**을 그리는지 본다. 옛 문장은 i18n 에 없어
+       *   키로는 못 찾는다. ⚠️신 문장으로 바꾸는 것만으로는 주석 구멍이 안 닫혔다 — onboarding.js 머리 주석에 **신 문장** 글자가 있어
+       *   4b 가 주석으로 통과했다(qa M12 · 시험 m-comment). 그 구멍은 renderedBy 가 주석 뺀 소스(readCode)를 보게 해서 닫았다.
+       *   신 문장이 둘 이상(표 여러 줄)이어도 acceptedFor 가 같은 신 문장임을 이미 강제한다. */
+      const drawn = isCopyCovered(art, a.anchor) && acceptedFor(art, a.anchor)
+        ? [...new Set(acceptedFor(art, a.anchor).map((r) => r.neu))]
+        : [a.anchor];
+      const accepted = isCopyCovered(art, a.anchor) && !!acceptedFor(art, a.anchor);
+      /* ★2026-11-23(qa M12) — 인정 앵커는 **주석 뺀 소스**로 보고, 'unverifiable' 을 렌더로 치지 않는다.
+       *   실측 두 길: ① onboarding.js 머리 주석의 「부르는 이름」 ② app.js 가 같은 값의 다른 키(`birth.nickname`)를 갖고
+       *   mountOnboarding 을 부르기만 해도(인자 밖) 'unverifiable'(참 같은 문자열)이 나와 렌더로 셌다. 인정 행은 `_COPYACCEPTED` 로
+       *   적히므로 그 'unverifiable' 은 UNVERIFIABLE_BASELINE 계수에도 안 잡혀 **완전히 안 보였다**. 시험 m-comment 가 잠근다. */
+      const how = srcs.filter((p) => existsSync(join(ROOT, p)))
+        .flatMap((p) => drawn.map((d) => renderedBy(p, d, accepted)))
+        .find((h) => (accepted ? h === 'direct' || h === 'indirect' : Boolean(h)));
       const rendered = !!how;
       let verdict = 'OK';
       if (a.owner === 'app' && rendered) {

@@ -201,15 +201,17 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
         return {
           n: bs.length, inStep4: !!(b && b.parentElement && b.parentElement.classList.contains('v2-step--4')),
           prev: b && b.previousElementSibling ? b.previousElementSibling.className : null,
-          last: !!(b && b.parentElement && b.parentElement.lastElementChild === b),
+          /* ★판 RC38-UX 25a — 공유 아래 = 맺음 한 줄 → 홈으로(둘 다 data-role). 옛 「공유가 마지막」 → 「공유 뒤 꼬리 = 이 둘」. */
+          after: (() => { const o = []; let n = b ? b.nextElementSibling : null; while (n) { o.push(n.getAttribute('data-role')); n = n.nextElementSibling; } return o; })(),
           text: b ? b.textContent : null, subject: b ? b.getAttribute('data-subject') : null, style: b ? b.getAttribute('style') : 'x',
           final: (document.querySelector('.v2-step--4 .v2-step__final') || {}).textContent || '',
           visible: !!(b && b.offsetParent),
         };
       });
-      t.diagnostic(`[F2] 오늘 — 버튼 ${place.n} · ④ 안 ${place.inStep4} · 앞 형제 ${place.prev} · 마지막 ${place.last}`);
+      t.diagnostic(`[F2] 오늘 — 버튼 ${place.n} · ④ 안 ${place.inStep4} · 앞 형제 ${place.prev} · 뒤 ${JSON.stringify(place.after)}`);
       assert.equal(place.n, 1);
-      assert.ok(place.inStep4 && place.last && place.visible);
+      assert.ok(place.inStep4 && place.visible);
+      assert.deepEqual(place.after, ['doneLine', 'goHome'], '★25a: 공유 뒤 꼬리가 맺음 한 줄 → 홈으로가 아니다');
       assert.equal(place.prev, 'v2-step__mini-deck');
       assert.equal(place.text, KO.common.share);
       assert.equal(place.subject, 'meta');

@@ -322,10 +322,9 @@ test('F4 ★★주사위 걸음 ② 두 상태(컴프 `8a`) — 굴리기 전 �
   assert.deepEqual(got.pre3.buttons, [ko.v2steps.drawCta], '★걸음 ③ 뽑기 전 버튼이 「뽑기」 하나가 아니다');
 });
 
-test('F5 ★★걸음 ④(컴프 `8b`) — ③ 과 **다른 화면** · 머리 카드 왼쪽 0 · 한 문장 · 오늘과 카드 · 카드 셋 · 버튼 = KR 공유 하나 · 숫자 0', OPTS, async (t) => {
+test('F5 ★★걸음 ④(컴프 `8b` · 25a) — ③ 과 **다른 화면** · 머리 카드 0 ·한 문장 · 오늘과 카드 · 카드 셋 · 버튼 = KR 공유 하나 · 숫자 0', OPTS, async (t) => {
   const { SAMPLES, seen } = await walk();
   const label4 = orderedStep4Label();
-  const count4 = ko.v2steps.stepCount.replace('{n}', '4').replace('{total}', '4');
   const sig = packRows('{signal}').filter((r) => r.name.includes('오늘 ④'));
   const itp = packRows('{interp}').filter((r) => r.name.includes('오늘 ④'));
   const fin = packRows('{final}');
@@ -340,10 +339,8 @@ test('F5 ★★걸음 ④(컴프 `8b`) — ③ 과 **다른 화면** · 머리 �
     assert.ok(f, `${s.instrument}: 걸음 ④ 를 못 들었다`);
     // ③ 과 다른 화면
     assert.deepEqual(f.visibleSteps, [4], `★${s.instrument}: 걸음 ④ 에 보이는 걸음이 ${f.visibleSteps} — ④ 하나여야 한다`);
-    // 머리 카드 — 걸음 수 하나(왼쪽 요소 0 · 빈 칸 0)
-    assert.equal(got.head4.count, 1, `★${s.instrument}: 걸음 ④ 머리 알약이 한 덩어리가 아니다`);
-    assert.deepEqual(got.head4.parts.map((p) => [p.text, p.visible]), [[count4, true]],
-      `★${s.instrument}: 걸음 ④ 머리 카드 = 「걸음 4 / 4」 하나여야 한다 — ${JSON.stringify(got.head4.parts)}`);
+    // 머리 카드 — ★판 RC38-UX 25a(0442 §2 C-7)로 걸음 ④ 머리 카드 자체가 없다(끝 화면에 진행 표시 0). 옛 「걸음 4 / 4」 알약 하나 → 0.
+    assert.equal(got.head4.count, 0, `★${s.instrument}: 걸음 ④ 에 머리 알약이 남아 있다(25a = 0)`);
     // 버튼 = KR 설정의 공유 하나(꺼지면 0) · 점수 0 · 숫자 0(머리 걸음 수 밖)
     assert.deepEqual(f.buttons, STEP4_BUTTONS, `★${s.instrument}: 걸음 ④ 버튼 ${JSON.stringify(f.buttons)} ≠ ${JSON.stringify(STEP4_BUTTONS)}`);
     assert.equal(f.scoreNodes, 0, `★${s.instrument}: 걸음 ④ 에 점수 배지가 있다`);

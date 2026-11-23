@@ -192,7 +192,7 @@ import { clearRitual, getRitual, setRitual } from './ritualStore.js';
 import { clearPartnerHours } from './partnerHour.js';
 import { clearCallNames } from './callName.js';
 /* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */
-import { clearActions } from './actionStore.js';
+import { clearActions, readAction } from './actionStore.js';
 import { clearPlans } from './planStore.js';
 /* ★v2 궁합 면 상대 보기 왕복의 연 자리(상대 칸 값 = 제3자 생일 · 메모리) — 삭제가 같이 놓는다(0334 B4). */
 import { dropCoupleScene, holdCoupleScene } from './v2CoupleHold.js';
@@ -756,6 +756,21 @@ function placeholderScreen(titleKey, bodyKey) {
 
 /* ── 화면들 ─────────────────────────────────────────────────────── */
 
+/**
+ * 판 RC38-UX 25b(0442 §2 C-7) — 홈 「오늘」 타일 봤음 표시의 조건: 그날 오늘 면 걸음 ④ 에 닿았나.
+ * ★새 저장 0 — 오늘 면이 걸음마다 이미 남기는 그날 장면 진행값(`lumi:action:today:<date>` · progress.step)을 읽기만 한다.
+ *   도장은 기본(selfStamp) — 오늘 면 setScene 과 같은 도장이다. 날이 바뀌면 키가 달라 저절로 사라진다(시계 판단 0).
+ * 막히면 false(표시 0 = 2a 그대로).
+ */
+function homeTodayDone() {
+  try {
+    const progress = readAction('today', todayStr()).progress;
+    return Number(progress && progress.step) === 4;
+  } catch {
+    return false;
+  }
+}
+
 /** 0366 RO — 홈 19f 다시 열기 행 노드(없으면 null). 꺼짐 · 포인터 0 · 만료 = null → 홈 바이트 그대로. 매 그리기마다 새 노드(마운트가 innerHTML 을 갈아 끼운다). */
 function homeResumeRow() {
   if (flag(COUPLE_DOOR_FLAG) !== true) return null;
@@ -852,6 +867,8 @@ function renderHome() {
         recentMeetup: recentMeetupCtx(),
         // 0366 RO(판 2a-2): 문 배선(renderV2DoorRoute)과 같은 조건 — 플래그 켜짐 ∧ 살아 있는 방 포인터일 때만 19f 행 노드(읽기만 · 새 글자 0).
         resumeRow: homeResumeRow(),
+        // RC38-UX 25b: 「오늘」 타일 봤음 표시 — 그날 장면 진행값 step 4(새 저장 0).
+        todayDone: homeTodayDone(),
       },
       {
         onCreateRoom: () => {

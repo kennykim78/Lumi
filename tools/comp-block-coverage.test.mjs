@@ -7,13 +7,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import {
   coverage, summarize, LOOSE_ANCHOR_KNOWN, LOOSE_ANCHOR_MAX, ANCHOR_COPY_PENDING,
   ANCHOR_NORMALIZERS, normalizedMatch, NORMALIZED_EXACT_MAX,
-  parseCorrectionTable, loadCorrections, CORRECTION_DIR,
+  parseCorrectionTable, loadCorrections, CORRECTION_DIR, __withSources, stripJsComments,
 } from './comp-block-coverage.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -33,7 +33,10 @@ test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 2 · 합 = 앵커
    *   ⚠️0 이라고 「이 축이 일을 안 한다」는 뜻이 아니다: 아래 뮤테이션이 앵커 하나를 어긋내면 1 이 된다. */
   /* ★0 → 1 (2026-10-26 · `0366 §21` F1): 제품이 앵커를 바꾸면 이쪽만 는다 — 7b(PE) 가 카피동기화 대기로 등재됐다. */
   /* ★1 → 2 (2026-11-15 · DS-2b1 ⑤): 4e 「매운맛 카드 끄기」(제품이 「매운맛 카드 보기」 로 선행 · 감독 수락) 가 카피동기화 대기로 등재됐다 — 7b 와 같은 부류. */
-  assert.equal(counts['미일치'], 2);
+  /* ★2 → 6 (2026-11-23 · RC38-UX 글자 표): 제품이 교정 표를 따라 넷을 바꿨다(5a·4b 「부를 이름」 · 8a 「이 방에서 부를 이름」 ·
+   *   7c 「…열려요」 → 「…열려요 · 생일을 넣은 사람만…」) — 넷 다 표가 인정한다(_COPYACCEPTED). 7c 는 신 문장이 옛 문장을 품어
+   *   부분 문자열로는 「있다」지만 인정 앵커는 느슨으로 세지 않는다(아래 m-loose). */
+  assert.equal(counts['미일치'], 6);
   // 네 버킷은 서로소이고 합이 모집단이다(합이 안 맞으면 분류가 틀린 것).
   assert.equal(counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치'], counts['앵커총수']);
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);
@@ -120,8 +123,18 @@ test('카피동기화 대기 0 — 7b 는 교정 표가 인정한다 — 그리�
   assert.ok(LIVE.includes('공유하고 나면 여기에 사람이 쌓여요'), '7b: comp still carries the old copy (else the correction-table acceptance is moot — move the anchor)');
   assert.ok(!LIVE.includes('사람을 추가하면 여기에 모여요'), '7b: comp now carries the new copy — move the anchor to the new sentence');
   const acc = ROWS.filter((r) => r.verdict === '_COPYACCEPTED');
-  assert.deepEqual(acc.map((r) => `${r.art}|${r.anchor}|${r.sample}`),
-    ['7b|공유하고 나면 여기에 사람이 쌓여요|RC28-R-copy.dc.html → "사람을 추가하면 여기에 모여요"']);
+  /* ★2026-11-23(RC38-UX 글자 표) — 1 → 5. 같은 두 단언을 새 넷에도 든다: 컴프는 **여전히 옛 문장**이고 새 문장은 없다(8a · 7c).
+   *   5a·4b 의 새 문장 「부르는 이름」 은 컴프에 이미 1 곳 있다(v2 판 글자) — 그래서 그 둘은 「옛 문장이 있다」만 든다. */
+  assert.deepEqual(acc.map((r) => `${r.art}|${r.anchor}|${r.sample}`), [
+    '7b|공유하고 나면 여기에 사람이 쌓여요|RC28-R-copy.dc.html → "사람을 추가하면 여기에 모여요"',
+    '7c|한 명 더 저장하면 매일 케미 순위가 열려요|RC38-UX-copy.dc.html → "한 명 더 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요"',
+    '5a|부를 이름|RC38-UX-copy.dc.html → "부르는 이름"',
+    '8a|이 방에서 부를 이름|RC38-UX-copy.dc.html → "이 방에서 부르는 이름"',
+    '4b|부를 이름|RC38-UX-copy.dc.html → "부르는 이름"',
+  ]);
+  assert.ok(LIVE.includes('부를 이름'), '5a/4b: comp still carries the old label');
+  assert.ok(LIVE.includes('이 방에서 부를 이름') && !LIVE.includes('이 방에서 부르는 이름'), '8a: comp caught up — move the anchor');
+  assert.ok(!LIVE.includes('생일을 넣은 사람만 순위에 들어가요'), '7c: comp caught up — move the anchor');
   for (const s of ['내 리포트', '오늘 이 사람', '오늘 친구 케미']) {
     assert.ok(LIVE.includes(s), `comp must carry the synced copy: ${s}`);
   }
@@ -181,13 +194,94 @@ const failsFor = (tables) => summarize(coverage(LIVE, tables)).fails;
 
 /* ★2026-11-23 R-38a-2: RC38-UX-copy 등재로 파일 7→8 · 행 표 5→6 · 줄 50→74(r3 = +24 · 판마다 한 줄 · new-key 3 줄은 줄 아님) ·
  *   아트보드 키 10→19(+9 = ART_MIRROR 키 줄: 5a(v1) · 8b · 8d · 4b · 8a · 7c · 1d · 6b · 8e — 정의대로 다시 셈 · v2 줄 「5a 자리 이름」 은 키 밖) · 인정 1 그대로 · 비소비 49→73(+24 · 새 줄은 구 칸이 앵커 문장이 아니거나 v1 자가 안 읽는 v2 판). */
-test('교정 표 읽기 절대수 — 파일 8 · 줄 74 · 키 19 · 인정 1 · 비소비 73', SKIP_TBL, () => {
+/* ★2026-11-23(RC38-UX 글자 표 구현) — 인정 1 → 5 · 비소비 73 → 69(+4 = 7c · 5a · 8a · 4b 줄이 이제 소비된다 · 제품이 신 문장을 들였다). */
+test('교정 표 읽기 절대수 — 파일 8 · 줄 74 · 키 19 · 인정 5 · 비소비 69', SKIP_TBL, () => {
   const { corrections: c } = summarize(ROWS);
   assert.deepEqual(
     { files: c.files, kinds: c.byKind, rows: c.rows, keyRows: c.keyRows, accepted: c.accepted, unconsumed: c.unconsumed, keys: c.acceptedKeys },
-    { files: 8, kinds: { rows: 6, 'new-only': 1, 'no-table': 1 }, rows: 74, keyRows: 19, accepted: 1, unconsumed: 73,
-      keys: ['7b|공유하고 나면 여기에 사람이 쌓여요'] },
+    { files: 8, kinds: { rows: 6, 'new-only': 1, 'no-table': 1 }, rows: 74, keyRows: 19, accepted: 5, unconsumed: 69,
+      keys: ['7b|공유하고 나면 여기에 사람이 쌓여요', '7c|한 명 더 저장하면 매일 케미 순위가 열려요', '5a|부를 이름', '8a|이 방에서 부를 이름', '4b|부를 이름'] },
   );
+});
+
+/**
+ * ★2026-11-23(RC38-UX 글자 표) — 인정 앵커의 두 축 뮤테이션 잠금. 표 바이트가 아니라 **읽은 행 객체**를 바꾼다(파서는 위 시험들이 잠근다).
+ *   · m-render: 인정 앵커의 렌더 확인은 **신 문장**으로 한다 — 5a 신 문장을 join-form.js 가 안 그리는 i18n 문장으로 바꾸면 5a 가 빨개진다.
+ *     (고치기 전 자는 옛 문장으로 렌더를 봐서 원본 표에서 5a·8a 가 DECLARED-NOT-RENDERED 였다 — 그 빨강이 이 시험의 「전」이다.)
+ *   · m-loose: 인정이 느슨을 덮는 근거가 **표**인지 — 7c 줄을 표에서 빼면 7c 가 「느슨 매칭 미등재」로 돌아온다.
+ *   ★(qa M12 로 정정) 첫 판은 「4b 는 간접 판정이라 못 잠근다」고 적었는데 틀렸다 — 실제 길은 ① onboarding.js 주석 글자 ② app.js 의
+ *     같은 값 다른 키 + 인자 밖 호출 = 'unverifiable' 를 렌더로 센 것이었다. 둘 다 닫고 아래 m-comment 로 잠갔다.
+ */
+const RC38UX = 'RC38-UX-copy.dc.html';
+const editRC38 = (fn) => loadCorrections().map((t) => (t.file === RC38UX ? { ...t, rows: fn(t.rows.map((r) => ({ ...r }))) } : t));
+
+test('m-render — 5a 인정 앵커의 신 문장을 소스가 안 그리는 문장으로 바꾸면 DECLARED-NOT-RENDERED', SKIP_TBL, () => {
+  let n = 0;
+  const bad = editRC38((rows) => rows.map((r) => (r.art === '5a' && r.old === '부를 이름' ? (n += 1, { ...r, neu: '사람을 추가하면 여기에 모여요' }) : r)));
+  assert.equal(n, 1, '뮤턴트 치환 대상이 정확히 1 줄이 아니다');
+  const fails = failsFor(bad);
+  assert.deepEqual(fails, ['5a "부를 이름" — bind 선언인데 그 소스에 없다']);
+});
+
+test('m-loose — 7c 줄을 표에서 빼면 7c 가 느슨 미등재로 돌아온다(인정이 느슨을 덮는 근거 = 표)', SKIP_TBL, () => {
+  let n = 0;
+  const bad = editRC38((rows) => rows.filter((r) => (r.art === '7c' && r.old === '한 명 더 저장하면 매일 케미 순위가 열려요' ? (n += 1, false) : true)));
+  assert.equal(n, 1, '뮤턴트 제거 대상이 정확히 1 줄이 아니다');
+  const fails = failsFor(bad);
+  assert.equal(fails.length, 1, fails.join(' / '));
+  assert.ok(fails[0].startsWith('느슨 매칭 미등재 1건 — 7c|한 명 더 저장하면'), fails[0]);
+});
+
+/**
+ * ★2026-11-23(qa M12) — 4b 구멍 잠금. onboarding.js 머리 **주석**에 신 문장 「부르는 이름」 글자가 있어서
+ *   `t('onboarding.nameRow')` 를 다른 키로 바꿔도 렌더 확인이 주석 글자로 통과했다(고치기 전 이 시험 = 빨강).
+ *   → 렌더 확인은 주석을 뺀 소스로 본다. 뮤턴트는 실제 onboarding.js 바이트에서 두 곳을 바꾼다(정확히 2 곳 단언).
+ *   양성 대조: 원본 소스에서 4b 는 FAIL 0(위 베이스라인 · 아래 첫 단언).
+ */
+const ONB = 'web/screens/onboarding.js';
+test('m-comment — onboarding.js 의 t(\'onboarding.nameRow\') 를 다른 키로 바꾸면 4b 가 DECLARED-NOT-RENDERED (주석 글자로 통과 금지)', SKIP_TBL, () => {
+  assert.equal(summarize(ROWS).fails.length, 0, '양성 대조가 먼저 초록이어야 한다');
+  const src = readFileSync(join(ROOT, ONB), 'utf8');
+  const needle = "t('onboarding.nameRow')";
+  assert.equal(src.split(needle).length - 1, 2, '뮤턴트 치환 대상이 정확히 2 곳이 아니다');
+  const bad = src.split(needle).join("t('onboarding.hourRow')");
+  const fails = __withSources({ [ONB]: bad }, () => summarize(coverage(LIVE)).fails);
+  assert.ok(fails.includes('4b "부를 이름" — bind 선언인데 그 소스에 없다'), fails.join(' / ') || '(FAIL 0 — 주석 글자로 통과했다)');
+});
+
+/** stripJsComments — 문자열을 구조로 해석하는 새 코드라 규율 1~4: 형태별 단언 · 모르면 던짐 · 전수 절대수. */
+test('stripJsComments — 주석만 뺀다(문자열 · 템플릿 ${} · 정규식 안의 // /* 는 남긴다) · 안 닫히면 던진다', () => {
+  const s = [
+    "const a = 'x // y'; // 줄 주석 부르는 이름",
+    '/* 블록\n주석 */ const b = "/* 아님 */";',
+    'const c = `t ${f(/* 안 */ 1)} // 남는다`;',
+    'const d = /https?:\\/\\/[^/]*/g; const e = x / 2; // 끝',
+  ].join('\n');
+  const out = stripJsComments(s);
+  assert.equal(out, [
+    "const a = 'x // y'; ",
+    '\n const b = "/* 아님 */";',
+    'const c = `t ${f( 1)} // 남는다`;',
+    'const d = /https?:\\/\\/[^/]*/g; const e = x / 2; ',
+  ].join('\n'));
+  assert.ok(!out.includes('부르는 이름'));
+  assert.equal(out.split('\n').length, s.split('\n').length, '줄 수 보존');
+  for (const bad of ['/* 안 닫힘', "const a = 'x", 'const t = `a ${b', 'const r = (/ab']) assert.throws(() => stripJsComments(bad), /stripJsComments/);
+});
+
+test('stripJsComments 전수 — web/ JS 소스 전부가 던지지 않고 줄 수를 지킨다(절대수)', () => {
+  const files = ['web/app.js', 'web/join.js', 'web/boardView.js',
+    ...['screens', 'ui'].flatMap((d) => readdirSync(join(ROOT, 'web', d)).filter((f) => f.endsWith('.js') && !f.includes('.static.') && !f.includes('.test.')).map((f) => `web/${d}/${f}`))];
+  let ok = 0;
+  for (const f of files) {
+    const raw = readFileSync(join(ROOT, f), 'utf8');
+    const out = stripJsComments(raw, f);
+    assert.equal(out.split('\n').length, raw.split('\n').length, f);
+    ok += 1;
+  }
+  assert.equal(ok, files.length);
+  assert.ok(files.length >= 50, `대상 ${files.length} — 너무 적다(목록이 비었나)`);
+  console.log(`stripJsComments 전수 ${ok}/${files.length}`);
 });
 
 test('양성 대조 — 원본 표에서 7b 는 FAIL 0 으로 인정된다', SKIP_TBL, () => {
@@ -214,7 +308,10 @@ test('m-extra — 표에 없는 구 문장(표의 구 칸이 앵커와 다름)�
   const bad = mutate(RC28, OLD7B, '<div class="c" data-old="1">표에 없는 구 문장</div>');
   const fails = failsFor(withRC28(bad));
   assert.ok(fails.some((f) => f.startsWith('7b ') && f.includes('공유하고 나면')), fails.join(' / '));
-  assert.equal(summarize(coverage(LIVE, withRC28(bad))).corrections.accepted, 0);
+  /* ★2026-11-23: 0 → 「7b 가 인정 목록에 없다」(RC38-UX 넷이 따로 인정되므로 총수 0 은 더는 7b 를 뜻하지 않는다). */
+  const acc = summarize(coverage(LIVE, withRC28(bad))).corrections;
+  assert.equal(acc.accepted, 4);
+  assert.ok(!acc.acceptedKeys.some((k) => k.startsWith('7b|')), acc.acceptedKeys.join(' · '));
 });
 
 test('m-extra(신) — 신 문장이 제품 i18n 에 없으면 이유를 따로 낸다', SKIP_TBL, () => {

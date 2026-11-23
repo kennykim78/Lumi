@@ -259,8 +259,16 @@ test('W7 ★★0311 새 줄 이름 == 판정·컴프·장 글자(문서를 읽�
   const labels = q31[0].split('·').map((s) => s.trim());
   assert.equal(labels.length, 4, '★3b-1 라벨이 넷이 아니다');
   assert.deepEqual([KO.reportInput.birth, KO.reportInput.hour, KO.reportInput.place, KO.reportInput.calendar], labels, '★받은 것 줄 라벨이 판정 3b-1 과 다르다');
-  assert.ok(q31.includes(KO.reportInput.unknown), '★「모름」이 판정 3b-1 에 없다');
-  for (const w of [...labels, KO.reportInput.unknown]) assert.ok(inComp(w), `★컴프 8e 에 요소 글자 「${w}」 가 없다`);
+  /* ★2026-11-23(RC38-UX 글자 표 · 0445) — 「모름」 → 「몰라요」. 판정 3b-1 과 컴프 8e 는 **여전히 옛 글자**이고, 새 글자의 근거는
+   *   수락된 교정 표 행(8e · v2steps.reportInput.unknown · 구 → 신)이다 — 그 표를 **이 시험이 직접** 읽는다(문서가 대조군). */
+  const OLD_UNKNOWN = '모름';
+  assert.ok(q31.includes(OLD_UNKNOWN), '★「모름」이 판정 3b-1 에 없다');
+  const RC38 = read('_comp-import/incoming/RC38-UX-copy.dc.html');
+  const row8e = RC38.split('<div data-artboard="8e" data-key="v2steps.reportInput.unknown"')[1];
+  assert.ok(row8e, '★RC38-UX 교정 표에 8e reportInput.unknown 행이 없다');
+  const cell = (flag) => row8e.split(`data-${flag}="1">`)[1].split('<')[0].trim();
+  assert.deepEqual([cell('old'), cell('new')], [OLD_UNKNOWN, KO.reportInput.unknown], '★reportInput.unknown 이 교정 표 8e 행(구 → 신)과 다르다');
+  for (const w of [...labels, OLD_UNKNOWN]) assert.ok(inComp(w), `★컴프 8e 에 요소 글자 「${w}」 가 없다`);
   /* 3b-3 — 모르는 것 칩 둘(컴프 8e ②). */
   const q33 = quotesOnRow('| 3b-3 ');
   assert.deepEqual([KO.reportUnknown.hour, KO.reportUnknown.place], q33, '★모르는 것 칩이 판정 3b-3 과 다르다');

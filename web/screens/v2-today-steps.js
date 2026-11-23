@@ -637,15 +637,16 @@ export function renderV2TodaySteps(person, when) {
     s3.appendChild(backs);
 
     /* ── ★★걸음 ④ — **따로 선 화면**(2026-09-28 · 컴프 8b · 0309 §9-4 c · §1 ⓕ) ───────────────
-       위계: 걸음 칸 → 머리 카드(「걸음 4 / 4」 하나 · ⛔왼쪽 요소 0 — 8b 가 일부러 비웠다 · §8-5) →
-       「오늘 한 문장」 카드 → 반응 카드(「오늘과 카드」 · 「풀이」) → 작은 카드 셋(되돌아보기 · 버튼 아님).
-       ⛔버튼 0 · 뒤로 0 · 점수 0(끝 걸음 · 걸음은 되돌리지 않는다 · 0300). 값은 openCards 가 채운다. */
+       위계: 걸음 칸 → 「오늘 한 문장」 카드 → 반응 카드(「오늘과 카드」 · 「풀이」) → 작은 카드 셋(되돌아보기 · 버튼 아님)
+       → (다시 열기 한 장) → 공유하기 → 맺음 한 줄 → 「홈으로」 글자 링크(판 RC38-UX 25a).
+       ★★머리 카드(「걸음 4 / 4」 알약)는 ④ 에서 뺐다(2026-11-23 · 판 25a · 0442 §2) — 왼쪽이 빈 알약이 「로딩이 덜 된 칸」으로 읽혔다.
+         진행은 위 걸음 칸(네 칸 다 참)이 이미 말한다 · ⛔빈 자리를 새 글자로 메우지 않는다 · ①~③ 머리 카드는 그대로.
+       ⛔뒤로 0 · 점수 0(끝 걸음 · 걸음은 되돌리지 않는다 · 0300). 값은 openCards 가 채운다. */
     const s4 = document.createElement('div');
     s4.className = 'v2-step v2-step--4';
     s4.setAttribute('data-step', '4');
     s4.hidden = true;
     s4.appendChild(stepBar(4));
-    s4.appendChild(headCard(line('t-caption v2-step__count', stepCountText(4, 4))));
 
     /**
      * ★★**걸음마다 한 장 — 앞 걸음은 내려간다**(2026-09-23 · `0299 §2-1` · 컴프 `4a`~`4d`·`5a`·`8a`·`8b`).
@@ -700,23 +701,25 @@ export function renderV2TodaySteps(person, when) {
       /* ★★**카드 세 장은 한 줄에 선다**(컴프 `5a-1`) — 자리 라벨 위 · 카드 상자 · 방향 배지.
          ⛔글자를 더하거나 빼지 않는다: 자리 · 이름 · (역방향일 때만) 배지 — **차례도 그대로**다.
          바뀐 것은 **묶음**뿐이다(셋이 형제로 흩어져 있던 것을 카드마다 한 상자로). */
+      /* ★★**뽑은 뒤 = 자리 셋을 위아래로**(2026-11-23 · 판 RC38-UX `25c` · 0442 §2 C-7) — 앞 판(5a-1 · 10c)은 가로 셋이라
+         해석이 약 100px 폭에 다섯 줄로 접혔다. 한 자리 = 카드 틀 하나: 머리 줄(자리 이름 · 카드 이름 · 정/역 칩) + 그 아래 해석 전폭.
+         ⛔글자를 더하거나 빼지 않는다(자리 · 이름 · 칩 · 뜻 — 차례 그대로) · 뽑기 전 뒷면 셋(10c)은 그대로 가로다(위 backs). */
       const deck = document.createElement('div');
-      deck.className = 'v2-step__deck';
+      deck.className = 'v2-step__deck v2-step__deck--stack';
       for (const c of stepThreeTexts(pack, tarotPack, full)) {
         const slot = document.createElement('div');
         slot.className = 'v2-step__slot';
-        slot.appendChild(line('t-caption v2-step__position', c.position));
-        const face = document.createElement('div');
-        face.className = 'v2-step__face';
-        face.appendChild(line('t-h2 v2-step__card', c.cardName));
+        const head = document.createElement('div');
+        head.className = 'v2-step__slot-head';
+        head.appendChild(line('t-caption v2-step__position', c.position));
+        head.appendChild(line('v2-step__card', c.cardName));
         /* ★★**정방향도 알약으로 적는다**(2026-09-28 · `0311 §5` 2-c · T3 · 컴프 5a ② 「정방향」·「역방향」 두 상태).
-           ⚠️앞 판은 역방향만 알약이 섰다 — 정방향 카드가 「상태가 없다」로 읽혔다.
-           글자: 역방향 = v2steps.reversed · 정방향 = i18n tarot.upright(있던 키 · 같은 5a 글자 · ⛔새 키 0). */
-        if (c.reversed) face.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
-        else face.appendChild(line('v2-step__upright', t('tarot.upright')));
-        slot.appendChild(face);
-        /* ★카드 **아래** 뜻 한 줄(컴프 `10c` 뽑은 뒤 · `0313 §11-2`) — 「뜻」 라벨 글자 0 · 조합 한 줄 0. */
-        slot.appendChild(line('t-caption v2-step__mean', c.meaning));
+           글자: 역방향 = v2steps.reversed · 정방향 = i18n tarot.upright(있던 키 · ⛔새 키 0). */
+        if (c.reversed) head.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
+        else head.appendChild(line('v2-step__upright', t('tarot.upright')));
+        slot.appendChild(head);
+        /* ★머리 줄 **아래** 뜻 전폭(25c `.tri` · 「뜻」 라벨 글자 0 · 조합 한 줄 0). */
+        slot.appendChild(line('v2-step__mean', c.meaning));
         deck.appendChild(slot);
       }
       s3.appendChild(deck);
@@ -761,6 +764,17 @@ export function renderV2TodaySteps(person, when) {
          넘기는 것 = 화면에 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜(when · 탭 시각 아님). */
       const shareBtn = v2ShareButton('today', f.final, when);
       if (shareBtn) s4.appendChild(shareBtn);
+      /* ★★맺음 한 줄 + 「홈으로」(판 RC38-UX 25a · 0442 §2 C-7) — 공유하기 **아래**(공유 꺼짐이면 작은 카드 셋 · 회수 카드 아래 그대로).
+         글자 = v2steps.doneLine · common.goHome(있던 키) · 링크는 버튼이 아니라 밑줄 없는 글자 링크(#/ = 홈 라우트). */
+      const doneLine = line('t-body v2-step__done-line', t('v2steps.doneLine'));
+      doneLine.setAttribute('data-role', 'doneLine');
+      s4.appendChild(doneLine);
+      const goHome = document.createElement('a');
+      goHome.className = 'v2-step__home-link';
+      goHome.setAttribute('href', '#/');
+      goHome.setAttribute('data-role', 'goHome');
+      goHome.textContent = t('common.goHome');
+      s4.appendChild(goHome);
       draw.hidden = true;
       /* ★뽑은 뒤 걸음 2 요약 줄은 내려간다(5a ② 에 없다) — 머리 알약은 「타로」 하나만 남는다.
          ⚠️최소 DOM 판(`0278-walk`)의 대역에는 removeChild 가 없다 — 그 판은 숨김으로 같은 뜻을 든다. */

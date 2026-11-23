@@ -80,6 +80,7 @@
       "date": "[VI-TODO] 소개팅",
       "work": "[VI-TODO] 회의"
     },
+    "todayDone": "[VI-TODO] Đã xem hôm nay",
     "recentSection": "Buổi gặp trước",
     "savedSection": "Người đã lưu",
     "emptyRecent": "[VI-TODO] Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
@@ -101,7 +102,7 @@
     "title": "[VI-TODO] Người của hôm nay",
     "more": "[VI-TODO] 더보기",
     "subtitle": "[VI-TODO] Người hợp với bạn nhất hôm nay",
-    "nudgeOne": "[VI-TODO] Lưu thêm một người để mở bảng xếp hạng hợp cạ mỗi ngày",
+    "nudgeOne": "[VI-TODO] Lưu thêm một người để mở bảng xếp hạng hợp cạ mỗi ngày · Chỉ người đã nhập ngày sinh mới được xếp hạng",
     "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp cạ mỗi ngày",
     "cheer": "Hôm nay bạn hợp với {name}"
   },
@@ -120,6 +121,7 @@
   },
   "v2steps": {
     "title": "[VI-TODO] Hôm nay",
+    "doneLine": "[VI-TODO] Hôm nay đến đây thôi",
     "packMissing": "[VI-TODO] Hiện chưa tải được",
     "toStep2": "[VI-TODO] Sang bước 2",
     "instrumentLabel": "[VI-TODO] Công cụ hôm nay",
@@ -1233,6 +1235,7 @@
     "deleteConfirmYes": "[VI-TODO] 삭제할게요",
     "zodiacHint": "[VI-TODO] 생년을 알면 띠 케미가 열려요",
     "sparkToday": "[VI-TODO] 오늘",
+    "sparkBasis": "[VI-TODO] Những ngày trước khi lưu cũng được tính theo ngày sinh",
     "todayScore": "[VI-TODO] {score}점"
   },
   "settings": {

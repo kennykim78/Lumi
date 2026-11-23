@@ -70,7 +70,8 @@ test('G2 ★그 토큰이 `tokens-v2.css` 에 **선언돼 있다**(읽는 쪽만
 
 test('G3 ★뮤테이션 — 앞 판의 날값을 되돌린 사본에서 **운다**(공허한 초록 금지)', () => {
   const now = readFileSync(CSS_PATH, 'utf8');
-  const back = now.replace('border: var(--v2-tarot-card-line);', 'border: 1.5px solid rgba(124, 116, 168, 1);');
+  /* ★2026-11-23(RC38-UX 25c) — 같은 선언이 `.v2-step__deck--stack .v2-step__slot` 에도 생겨 첫 일치가 그쪽으로 갔다 → **face 규칙 줄을 통째로** 집는다. */
+  const back = now.replace('.v2-step__face { border: var(--v2-tarot-card-line); }', '.v2-step__face { border: 1.5px solid rgba(124, 116, 168, 1); }');
   assert.notEqual(back, now, '고착 — 뮤테이션이 입력을 안 바꿨다');
   const face = audit(back).find((r) => r.sel === '.v2-step__face');
   assert.equal(face.viaToken, 0);
