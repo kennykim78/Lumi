@@ -92,16 +92,19 @@ function curiousLink(curious) {
 /* 7일 케미 스파크라인 카드(comp 그대로) — svgMarkup 은 기존 web/ui/charts.js sparkline() 출력 재사용.
  * ★ comp 배지("이번 주 상승세")에 대응하는 짧은 배지 카피는 기존 콘텐츠에 없음 — 대신 기존
  * personDetail.sparkGrowing/sparkResting 서사 문장(브랜드 가이드 §5 상승/하락 직설 회피 · 이미
- * "하락"을 "숨 고르기"로 순화한 기존 카피)을 차트 아래 캡션으로 재사용(발명 0 · 배지 미이식). */
+ * "하락"을 "숨 고르기"로 순화한 기존 카피)을 차트 아래 캡션으로 재사용(발명 0 · 배지 미이식).
+ * ★25d(반입본 RC38-UX-person-week r3 · 판정 0443 §2 · 0444 §4) — 요일 줄 faint 10 → muted · --type-caption-size(13) /
+ *   --type-caption-line(판 .dys) · 요일 줄 바로 아래 근거 한 줄 personDetail.sparkBasis(판 .bas · 사이 10 · t-caption · muted). */
 function sparkCard(spark) {
   if (!spark) return '';
   return (
     '<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;">' +
     `<div style="font-size:15px;font-weight:600;margin-bottom:6px;">${t('personDetail.sparkTitle')}</div>` +
     `<div class="chart-holder">${spark.svgMarkup || ''}</div>` +
-    `<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--color-text-faint);margin-top:8px;">${(spark.weekdayLabels || [])
+    `<div data-role="days" style="display:flex;justify-content:space-between;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);margin-top:8px;">${(spark.weekdayLabels || [])
       .map((d) => `<span>${esc(d)}</span>`)
       .join('')}${spark.todayLabel ? `<span style="color:var(--token-good-fg);font-weight:600;">${esc(spark.todayLabel)}</span>` : ''}</div>` +
+    `<div data-role="basis" style="margin-top:10px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${esc(t('personDetail.sparkBasis'))}</div>` +
     (spark.trendCaption
       ? `<div style="font-size:12.5px;color:var(--color-text-muted);margin-top:10px;line-height:1.5;">${esc(spark.trendCaption)}</div>`
       : '') +
