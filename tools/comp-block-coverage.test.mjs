@@ -23,7 +23,7 @@ catch { /* 스냅샷 부재(CI·타 기계) — 아래 test 들이 보이게 ski
 const LIVE_MISSING = !LIVE;
 const ROWS = LIVE_MISSING ? null : coverage(LIVE);
 
-test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 2 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 6 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { counts, fails } = summarize(ROWS);
   assert.equal(fails.length, 0, fails.join(' / '));
   assert.equal(counts['정규화일치'], 4);

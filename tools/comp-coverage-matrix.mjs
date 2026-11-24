@@ -2434,10 +2434,10 @@ export const INCOMING_STATUS = Object.freeze({
   'RC37-Z:22f': { status: '착지', impl: 'web/boardEvent.js', note: '[0435 TBL2 착지 근거: c50617f(EV5 · 14d 제목 다섯 원소 + 구성 줄 「{total}명 중 {n}명이에요」 + 캡션 삭제 · `web/boardEvent.js` eventTitleKey · isEventTrait · 서는 조건 total 정수 · n 이하) + 1b8e639(FX-G ⓐ · 14d 는 majority===true 일 때만 선다 · eventStands 한 곳) · 잠금 `web/boardEventElements.test.js`(8 · 금지어 · 오행 이름 0 · 뮤턴트 · 옛 키 사용처 0 · vi 패리티 · 원소 다섯 카드) · `web/boardEvent.test.js` · 플래그 boardEvent 꺼짐] 22f 14d 판 개정(제목 다섯 × 360·390 = 프레임 10 · 구성 줄 「{total}명 중 {n}명이에요」 · 캡션 줄 삭제 · 0434 §6-3) · RC36-Z:22f 의 14d 판 칸만 갈음' },
   'RC37-Z:22h': { status: '미구현', impl: '', note: '22h 집계 줄 글자(개봉 전 · 후 4 자리 · 0434 §6-3) · RC36-Z:22h 의 집계 줄 칸만 갈음 · 구현 대기(EV5 · AGG-W)' },
   /* ★RC38-UX(2026-11-23 · 0443 §3 · R-38a 반입) — 새 판 25a~25c(25d person-week r3 · R-38b). 셋 다 코드 0 = 미구현 · 구현 = C-7 · C-12. */
-  'RC38-UX:25a': { status: '미구현', impl: '', note: '걸음 ④ 끝(16a 이어 판) — 머리 카드 0 · 진행 막대 4/4 · 공유하기 아래 「오늘은 여기까지예요」(새 키 v2steps.doneLine) + 「홈으로」 글자 링크 · 23a 위에서도 같은 둘 · 구현 대기(C-7)' },
-  'RC38-UX:25b': { status: '미구현', impl: '', note: '홈 「오늘」 타일 봤음 표시(2a · 2a-2 이어 판) — 「오늘 봤어요」(새 키 home.todayDone) + 표시 · 다른 타일 변화 0 · 구현 대기(C-7 · C-12)' },
-  'RC38-UX:25d': { status: '미구현', impl: '', note: '사람 상세 「지난 7일 케미」 요일 줄 muted 13(--type-caption-size · 0443 §2) + 그래프 아래 근거 한 줄(21c 이어 판 · 4d) · 구현 대기(C-12 · R-38b r2)' },
-  'RC38-UX:25c': { status: '미구현', impl: '', note: '타로 걸음 ③ 뽑은 뒤 세로 쌓기(10c 이어 판) · 구현 대기(C-7)' },
+  'RC38-UX:25a': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '[2026-11-25 착지 근거: 2b11fb7(묶음 C WIP · 새 키 v2steps.doneLine · 잠금 `web/rc38uxTodayEnd.test.js` · `web/v2SmallScreenStructure.test.js`)] 걸음 ④ 끝(16a 이어 판) — 머리 카드 0 · 진행 막대 4/4 · 공유하기 아래 「오늘은 여기까지예요」(새 키 v2steps.doneLine) + 「홈으로」 글자 링크 · 23a 위에서도 같은 둘' },
+  'RC38-UX:25b': { status: '착지', impl: 'web/screens/home.js', note: '[2026-11-25 착지 근거: 2b11fb7(묶음 C WIP · 새 키 home.todayDone · 잠금 `web/rc38uxTodayEnd.test.js`)] 홈 「오늘」 타일 봤음 표시(2a · 2a-2 이어 판) — 「오늘 봤어요」(새 키 home.todayDone) + 표시 · 다른 타일 변화 0' },
+  'RC38-UX:25d': { status: '착지', impl: 'web/screens/people-detail.js', note: '[2026-11-25 착지 근거: 69c2e6f + 5468bf4(25d WIP · 새 키 personDetail.sparkBasis · 잠금 `web/rc38uxPersonWeek.test.js` P1~P5·P3b · Opus qa = 반입본 r3 값 대조 전 칸 일치 · 추세 캡션 위치는 0443 §4 범위 밖)] 사람 상세 「지난 7일 케미」 요일 줄 muted 13(--type-caption-size · 0443 §2) + 그래프 아래 근거 한 줄(21c 이어 판 · 4d)' },
+  'RC38-UX:25c': { status: '착지', impl: 'web/screens/v2-today-steps.js', note: '[2026-11-25 착지 근거: 2b11fb7(묶음 C WIP · 타로 걸음 ③ 세로 쌓기 · `public/assets/v2-today.css` · 잠금 `web/rc38uxTodayEnd.test.js`)] 타로 걸음 ③ 뽑은 뒤 세로 쌓기(10c 이어 판)' },
 });
 
 /**

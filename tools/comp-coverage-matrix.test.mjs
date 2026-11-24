@@ -1465,8 +1465,8 @@ const IM_SUPERSEDED_3 = ['RC36-Z:22c', 'RC36-Z:22f', 'RC36-Z:22h'];
 /** ★0435 TBL2(§5 ②) — `superseded` = **통째 갈음 전용**. 칸 단위로 갈음된 8행(RC32-V 5 + RC36-Z 3)은 원래 상태(착지 · 미구현)로 돌아간다:
  *   RC32-V 5 + RC36-Z 22c · 22f = 착지(구현은 선 적이 있다 — 근거 TBL_PROOF 그대로) · RC36-Z:22h = 미구현(개봉 전 상태만 섰다 — TBL 의 원래 상태) · RC37-Z:22f = EV5 로 착지. */
 const TBL2_BACK_LANDED_7 = ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i', 'RC36-Z:22c', 'RC36-Z:22f'];
-const TBL2_LANDED_NOW = [...TBL_OLD_LANDED_48, ...TBL_LANDED_29, 'RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i', 'RC37-Z:22f'].sort();
-test('IN3 ★incoming 상태별 절대수 — 착지 83 · 미대조 3 · 비화면 7 · superseded(통째) 0 · 미구현 7 (0433 TBL → 0434 IM2 → 0435 TBL2 → 0443 R-38a: 75·8·4 → 83·0·4 → 83·0·7)', { skip: INC_MISSING }, () => {
+const TBL2_LANDED_NOW = [...TBL_OLD_LANDED_48, ...TBL_LANDED_29, 'RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i', 'RC37-Z:22f', 'RC38-UX:25a', 'RC38-UX:25b', 'RC38-UX:25c', 'RC38-UX:25d'].sort();
+test('IN3 ★incoming 상태별 절대수 — 착지 87 · 미대조 3 · 비화면 7 · superseded(통째) 0 · 미구현 4 (0433 TBL → 0434 IM2 → 0435 TBL2 → 0443 R-38a: 75·8·4 → 83·0·4 → 83·0·7)', { skip: INC_MISSING }, () => {
   const m = incomingMatrix();
   const by = (s) => m.rows.filter((r) => r.status === s).map((r) => r.key).sort();
   assert.equal(m.rows.length, 101, '★incoming 판 =RC38-UX 4(0443 R-38a·R-38b · 25a~25d) + RC37-Z 3(0434 IM2) + RC36-Z 10(0432 §4-3 IM) + RC32-V 9 + RC34-X 7(0427 · 0425 §5 커밋 2) + RC33-W 3(0427 · 0425 §5) + RC31-U 2(0396 §3 RI) + RC29-S 2 + RC30-T 4(0394 §3-1 R3) + RC28-R 1(0366 §18-2 RX · 2a-2) + RC16-D 6 + RC17-E 4 + RC18-F 3 + RC19-G 1 + RC20-H 2 + RC21-I 6 + RC22-J 5 + RC23-K 6(0336 §9-4 R0) + RC24-L 6(0352 §10-4 D3) + RC25-M 4(0360 §10-10) + RC25-N 2(0360 §14-4) + RC26-P 9(0362 §13-5) + RC27-Q 2(0364 §19-2)');
@@ -1475,17 +1475,17 @@ test('IN3 ★incoming 상태별 절대수 — 착지 83 · 미대조 3 · 비화
   assert.deepEqual(by('미대조'), ['RC16-D:8d', 'RC16-D:8e', 'RC26-P:19b-2']);
   assert.deepEqual(by('비화면'), ['RC16-D:8c', 'RC21-I:13f', 'RC22-J:14a', 'RC22-J:14b', 'RC22-J:14c', 'RC22-J:14d', 'RC22-J:14e']);
   assert.deepEqual(by('superseded'), [], '★통째 갈음 선언(whole)이 0 이라 superseded 는 0 이다(0435 §5 ②) — 칸 갈음 8행은 원래 상태');
-  assert.deepEqual(by('미구현'), ['RC36-Z:22h', 'RC36-Z:7e', 'RC37-Z:22c', 'RC37-Z:22h', 'RC38-UX:25a', 'RC38-UX:25b', 'RC38-UX:25c', 'RC38-UX:25d']);
+  assert.deepEqual(by('미구현'), ['RC36-Z:22h', 'RC36-Z:7e', 'RC37-Z:22c', 'RC37-Z:22h']);
   // 절대수를 정의대로 다시 센다 — 판 97 = 착지 + 미대조 + 비화면 + superseded + 미구현(다섯 상태 밖 0)
   assert.equal(TBL_OLD_LANDED_48.length, 48);
   assert.equal(TBL_LANDED_29.length, 29);
   assert.equal(TBL2_BACK_LANDED_7.length, 7);
   assert.equal(new Set([...TBL_OLD_LANDED_48, ...TBL_LANDED_29]).size, 77, '★옛 48 · TBL 29 가 겹친다');
-  assert.equal(new Set(TBL2_LANDED_NOW).size, 83, '★착지 목록에 겹침이 있다');
-  assert.equal(by('착지').length, 83);
+  assert.equal(new Set(TBL2_LANDED_NOW).size, 87, '★착지 목록에 겹침이 있다');
+  assert.equal(by('착지').length, 87);
   assert.equal(by('미대조').length, 3);
   assert.equal(by('superseded').length, 0);
-  assert.equal(by('미구현').length, 8);
+  assert.equal(by('미구현').length, 4);
   assert.equal(by('착지').length + by('미대조').length + by('비화면').length + by('superseded').length + by('미구현').length, m.rows.length, '★다른 상태가 끼었다 — 합이 판 수와 다르다');
   for (const r of m.rows.filter((x) => x.status !== '미구현')) {
     assert.ok(existsSync(join(ROOT, r.impl)), `${r.key} ${r.status}인데 impl 이 없다`);
@@ -1545,6 +1545,11 @@ const TBL_PROOF = {
   /* ★0435 TBL2 — RC37-Z:22f 가 미구현 → 착지(EV5 `c50617f` 이 14d 제목 다섯 · 구성 줄 · 캡션 삭제를 지었고 FX-G `1b8e639` 가 서는 조건(`majority`)을 묶었다 · 잠금 `web/boardEventElements.test.js`).
    *   RC36-Z:22h 는 이 표에서 빠진다 — 미구현으로 돌아가(0435 §5 ②: 칸 갈음 행은 원래 상태) impl 이 비므로 근거를 대지 않는다(4317c7f 는 행 note 에 그대로). */
   'RC37-Z:22f': { impl: 'web/boardEvent.js', hashes: ['c50617f', '1b8e639'] },
+  /* ★2026-11-25 RC38-UX 25a~25d 착지(0443 R-38a·R-38b) — 근거는 WIP 커밋(2b11fb7 · 69c2e6f). WIP 를 amend/rebase 하면 해시가 바뀌므로 그때 이 표와 행 note 를 같이 고친다. */
+  'RC38-UX:25a': { impl: 'web/screens/v2-today-steps.js', hashes: ['2b11fb7'] },
+  'RC38-UX:25b': { impl: 'web/screens/home.js', hashes: ['2b11fb7'] },
+  'RC38-UX:25c': { impl: 'web/screens/v2-today-steps.js', hashes: ['2b11fb7'] },
+  'RC38-UX:25d': { impl: 'web/screens/people-detail.js', hashes: ['69c2e6f'] },
 };
 const TBL_SUPERSEDED_5 = ['RC32-V:22c', 'RC32-V:22d', 'RC32-V:22f', 'RC32-V:22h', 'RC32-V:22i'];
 const GIT_MEMO = new Map();   // 같은 인자는 한 번만 — 뮤테이션 사본이 같은 해시를 반복해 물어 git 프로세스가 수백 번 떴다(180 s)
@@ -1678,11 +1683,11 @@ test('IN4b ★갈음 범위(칸/통째)를 도구가 재서 정한다 — 앞 �
   t.diagnostic(`IN4b 앞 판 전용 글자(주석 밖) 8 짝 합 ${Object.values(per).reduce((n, x) => n + x, 0)} · 뮤턴트 A B 문제 · C 주석 무시`);
 });
 
-test('IN6 ★처분 절대수 한 줄 — 판 101 = 착지 83 · 미대조 3 · 비화면 7 · superseded(통째) 0 · 미구현 8 · 갈음 짝 11 · 칸 갈음 행 8 = 칸 15 · CLI 에 정확히 1 번 (0435 TBL2 · 이전 75·8·4 → 83·0·4)', { skip: INC_MISSING }, async () => {
+test('IN6 ★처분 절대수 한 줄 — 판 101 = 착지 87 · 미대조 3 · 비화면 7 · superseded(통째) 0 · 미구현 4 · 갈음 짝 11 · 칸 갈음 행 8 = 칸 15 · CLI 에 정확히 1 번 (0435 TBL2 · 이전 75·8·4 → 83·0·4)', { skip: INC_MISSING }, async () => {
   const { dispositionLine } = await import('./comp-coverage-matrix.mjs');
   const im = incomingMatrix();
   const line = dispositionLine(im);
-  assert.equal(line, 'incoming 처분 — 판 101 = 착지 83 · 미대조 3 · 비화면 7 · superseded(통째 갈음) 0 · 미구현 8 (합 101) · 갈음 짝 11 · 칸 갈음 행 8 = 칸 15 · 통째 갈음 행 0');
+  assert.equal(line, 'incoming 처분 — 판 101 = 착지 87 · 미대조 3 · 비화면 7 · superseded(통째 갈음) 0 · 미구현 4 (합 101) · 갈음 짝 11 · 칸 갈음 행 8 = 칸 15 · 통째 갈음 행 0');
   // 정의대로 다시 센다 — 같은 줄을 상태표가 아니라 갈음 선언 + 행 상태에서 따로 짠다
   const pairs = tbl2Pairs();
   const st = (s) => im.rows.filter((r) => r.status === s).length;
@@ -1742,10 +1747,10 @@ test('IN7 ★RC36-Z:4e ⑤ 칸(spicy-switch) 판별 소비처 ≥ 1 — 판별�
 test('IN5 ★TBL 근거 잠금 — 움직인 36행(TBL 34 + TBL2 RC37-Z:22f 1 + 미대조 19b-2 1) = 해시 실재 · impl 접촉 · 시험 파일 인용 · 근거 없는 착지 뮤테이션이 운다', { skip: INC_MISSING }, (t) => {
   const m = incomingMatrix();
   const moved = m.rows.filter((r) => TBL_PROOF[r.key]);
-  assert.equal(Object.keys(TBL_PROOF).length, 36, '근거 표가 36(TBL 34 + TBL2 RC37-Z:22f 1 + 19b-2 1 — RC36-Z:22h 는 미구현 복귀로 빠졌다)이 아니다');
-  assert.equal(moved.length, 36, '근거 표의 행이 incoming 에 36 다 있어야 한다');
+  assert.equal(Object.keys(TBL_PROOF).length, 40, '근거 표가 40(TBL 34 + TBL2 RC37-Z:22f 1 + 19b-2 1 + RC38-UX 25a~25d 4 — RC36-Z:22h 는 미구현 복귀로 빠졌다)이 아니다');
+  assert.equal(moved.length, 40, '근거 표의 행이 incoming 에 40 다 있어야 한다');
   assert.deepEqual(moved.map((r) => r.key).sort(),
-    [...TBL_LANDED_29, ...TBL_SUPERSEDED_5, 'RC37-Z:22f', 'RC26-P:19b-2'].sort(), '근거 표 ↔ IN3 목록이 어긋난다');
+    [...TBL_LANDED_29, ...TBL_SUPERSEDED_5, 'RC37-Z:22f', 'RC26-P:19b-2', 'RC38-UX:25a', 'RC38-UX:25b', 'RC38-UX:25c', 'RC38-UX:25d'].sort(), '근거 표 ↔ IN3 목록이 어긋난다');
   const base = tblProofProblems(m.rows, GIT_OK);
   assert.deepEqual(base, [], `근거 문제: ${base.join(' / ')}`);
   const lands = m.rows.filter((r) => r.status === '착지' || r.status === 'superseded').length;
@@ -2555,7 +2560,7 @@ test('IM5 ★매트릭스 — RC37-Z 세 판 = 22f 착지(EV5 · 0435 TBL2) · 2
   const by = (s) => im.rows.filter((r) => r.status === s).map((r) => r.key).sort();
   assert.equal(im.rows.length, 101);
   assert.deepEqual(['RC37-Z:22c', 'RC37-Z:22f', 'RC37-Z:22h'].map((k) => im.rows.find((r) => r.key === k) && im.rows.find((r) => r.key === k).status), ['미구현', '착지', '미구현']);
-  assert.deepEqual(by('미구현'), ['RC36-Z:22h', 'RC36-Z:7e', 'RC37-Z:22c', 'RC37-Z:22h', 'RC38-UX:25a', 'RC38-UX:25b', 'RC38-UX:25c', 'RC38-UX:25d']);
+  assert.deepEqual(by('미구현'), ['RC36-Z:22h', 'RC36-Z:7e', 'RC37-Z:22c', 'RC37-Z:22h']);
   assert.deepEqual(by('superseded'), [], '통째 갈음 0 → superseded 0(0435 §5 ②)');
   assert.deepEqual(['RC36-Z:22c', 'RC36-Z:22f', 'RC36-Z:22h'].map((k) => im.rows.find((r) => r.key === k).status), ['착지', '착지', '미구현']);
   const line = overlapLine(im);
