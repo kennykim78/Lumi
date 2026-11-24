@@ -98,6 +98,30 @@ test('P3 ★근거 한 줄 = 요일 줄 바로 다음 · 사이 10 · t-caption 
   }
 });
 
+test('P3b ★근거 글자는 t() 를 통과한다 — 사전 값을 바꾸면 렌더가 따라 바뀐다(한글 하드코딩 우회 = M7 잡음)', async () => {
+  const SENTINEL = '__sparkBasis-sentinel__';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const res = await realFetch(url);
+    if (!res.ok || !String(url).endsWith('/i18n/ko.json')) return res;
+    const dict = await res.json();
+    dict.personDetail.sparkBasis = SENTINEL;
+    return { ok: true, status: 200, json: async () => dict };
+  };
+  try {
+    await initI18n('ko');
+    assert.equal(t('personDetail.sparkBasis'), SENTINEL, '사전 교체가 적용되지 않았다(하네스 무작동)');
+    const { after } = daysRow(peopleDetailHtml(ctxWith(SPARK)));
+    const m = after.match(/^<div([^>]*)>([^<]*)<\/div>/);
+    assert.ok(m, '근거 줄이 없다');
+    assert.equal(m[2], SENTINEL, '★근거 글자가 t() 를 우회한다(하드코딩)');
+    assert.ok(!after.includes(BASIS_KO), '★한글 원문이 사전과 무관하게 남아 있다');
+  } finally {
+    globalThis.fetch = realFetch;
+    await initI18n('ko');
+  }
+});
+
 test('P4 스파크 카드가 없으면 근거 한 줄도 없다', () => {
   const html = peopleDetailHtml(ctxWith(null));
   assert.ok(!html.includes('data-role="basis"'));
