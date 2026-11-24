@@ -9,6 +9,30 @@
  */
 import { lockScroll, trapFocus, backGuard } from './_overlay.js';
 
+/** 시트 위쪽 이 높이(px) 안(그랩바+제목 띠)에서 시작한 아래 스와이프만 닫기로 센다. */
+export const SWIPE_HANDLE_PX = 64;
+
+/** 순수 판정 — 터치 시작 y 가 시트 상단 띠 안인가. 값을 모르면 false(모르면 닫지 않는다).
+ *  scrollTop>0 이면 화면 위 64px 은 그랩바가 아니라 스크롤된 본문이다 → false(시트 자체가 스크롤 컨테이너). */
+export function swipeStartsOnHandle(touchY, sheetTop, scrollTop = 0) {
+  if (typeof touchY !== 'number' || typeof sheetTop !== 'number' || !Number.isFinite(touchY) || !Number.isFinite(sheetTop)) return false;
+  if (typeof scrollTop !== 'number' || !Number.isFinite(scrollTop) || scrollTop > 0) return false;
+  const d = touchY - sheetTop;
+  return d >= 0 && d < SWIPE_HANDLE_PX;
+}
+
+/** 아래 스와이프 닫기 연결 — 시험이 가짜 sheet 로 연결부(touchstart→판정→touchmove→close)를 직접 본다. */
+export function attachSwipeClose(sheet, close) {
+  let startY = null;
+  sheet.addEventListener('touchstart', (e) => {
+    const y = e.touches[0].clientY;
+    startY = swipeStartsOnHandle(y, sheet.getBoundingClientRect().top, sheet.scrollTop) ? y : null;
+  }, { passive: true });
+  sheet.addEventListener('touchmove', (e) => {
+    if (startY != null && e.touches[0].clientY - startY > 70) { startY = null; close('swipe'); }
+  }, { passive: true });
+}
+
 export function bottomSheet({ title, content, onClose } = {}) {
   const scrim = document.createElement('div');
   scrim.className = 'feedback-scrim';
@@ -63,12 +87,8 @@ export function bottomSheet({ title, content, onClose } = {}) {
   scrim.addEventListener('click', (e) => { if (e.target === scrim) close('scrim'); });
   sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close('esc'); } });
 
-  // swipe-down to close (touch)
-  let startY = null;
-  sheet.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
-  sheet.addEventListener('touchmove', (e) => {
-    if (startY != null && e.touches[0].clientY - startY > 70) { startY = null; close('swipe'); }
-  }, { passive: true });
+  // swipe-down to close (touch) — 손잡이 띠(그랩바·제목)·맨 위 스크롤에서 시작한 것만(0443 #16)
+  attachSwipeClose(sheet, close);
 
   requestAnimationFrame(() => { scrim.classList.add('is-open'); sheet.classList.add('is-open'); });
   releaseTrap = trapFocus(sheet);

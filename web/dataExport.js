@@ -31,10 +31,20 @@ function safeStorage() {
  * @returns {Record<string,string>}
  */
 export function collectLocalData() {
+  return readLocalData().data;
+}
+
+/**
+ * 수집 + 「읽기 자체가 됐는가」. ok=false(저장소 차단·순회 실패)와 ok=true·빈 객체(읽었더니 비어 있음)를
+ * 구분한다 — 내보내기가 못 읽은 것을 빈 파일 성공으로 둔갑시키지 않게.
+ * @returns {{ ok: boolean, data: Record<string,string> }}
+ */
+function readLocalData() {
   const store = safeStorage();
   /** @type {Record<string,string>} */
   const data = {};
-  if (!store) return data;
+  if (!store) return { ok: false, data };
+  let ok = true;
   try {
     for (let i = 0; i < store.length; i++) {
       const k = store.key(i);
@@ -48,9 +58,10 @@ export function collectLocalData() {
       }
     }
   } catch {
-    /* 전체 실패 → 빈 객체(throw 0) */
+    /* 전체 실패 → throw 0 · ok=false(내보내기는 실패로 처리) */
+    ok = false;
   }
-  return data;
+  return { ok, data };
 }
 
 /** 파일명용 날짜 YYYYMMDD(표시용 · 결정론 무관 · 로컬 시각). */
@@ -69,10 +80,12 @@ export function exportLocalData() {
   if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
     return false;
   }
+  const read = readLocalData();
+  if (!read.ok) return false; // 못 읽음 ≠ 비어 있음 — 빈 파일을 성공으로 내려주지 않는다(0443 #18)
   const payload = {
     app: 'yeona',
     exportedAt: new Date().toISOString(),
-    data: collectLocalData(),
+    data: read.data,
   };
   const json = JSON.stringify(payload, null, 2);
   try {
