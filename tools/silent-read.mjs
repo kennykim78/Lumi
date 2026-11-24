@@ -228,6 +228,10 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
   { at: 'web/guestTooYoungBranch.test.js', why: '**의도** — 스캐너 대조군이 템플릿 보간 꼴을 **소스 글자로** 적었다'
       + '(`salt-shape.mjs`·`leadBlock.test.js` 와 같은 계열 · 보간하면 대조군이 성립 안 한다). '
       + '148~157줄 10건 전부 `stripJs` 입력 문자열' },
+  /* ★등재 하나 늘었다(2026-11-24 · 재개 전수 S7 · WIP `2b11fb7` 가 들인 `stripJsComments`). **읽고** 더한다:
+   *   363줄 `out += '${'` 는 템플릿 리터럴 안에서 보간 시작 글자를 **출력에 그대로 옮기는** 스캐너 상태기계의 한 줄이다(보간할 값이 없다). */
+  { at: 'tools/comp-block-coverage.mjs', why: '**의도** — `stripJsComments` 상태기계가 템플릿 보간 시작 글자를 '
+      + '**출력에 글자 그대로 옮긴다**(`comp-mirror-gen.mjs` 와 같은 계열 · 보간할 값 0 · 363줄 한 건)' },
 ]);
 
 /* 줄 번호 — **자르지 않고 센다.** 앞 판은 `src.slice(0,i).split('\n').length` 라
