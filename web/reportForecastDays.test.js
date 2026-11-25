@@ -4,7 +4,8 @@
  * 칸 = 기준일 + i 의 요일(`birth.weekday.*`). 첫 칸은 기준일이 오늘일 때만 「오늘」. 기준일 없으면 줄 생략.
  * 현재점 노드도 같은 조건(첫 점 = 오늘)에서만 찍는다.
  * 보는 것: 순수 계산 · sparkline 노드 자리 · 실렌더(첫 열람 · 자정 넘긴 재열람 · 기준일 없는 기록 · KST · KO/VI · 칸-점 정렬).
- * 안 보는 것: 색 값 · 글꼴이 다른 기기의 라벨 겹침 · 이번 주/이번 달 예보 문단.
+ * 글자 겹침 = 320·390px 에서 글자 상자가 칸 안 · 이웃 틈 4px 이상 · 줄 수.
+ * 안 보는 것: 색 값 · 글꼴이 다른 기기 · 이번 주/이번 달 예보 문단.
  * ⚠️실렌더는 playwright 가 없으면 건너뛴다.
  */
 import test from 'node:test';
@@ -85,7 +86,22 @@ const probe = (page) => page.evaluate(() => {
     return Math.abs((r.left + r.width / 2) - (sr.left + sr.width * ((12 + 36 * i) / 240)));
   });
   const dot = svg.querySelector('circle');
+  /* 글자 상자(칸 상자가 아니라) — 칸을 넘친 폭 · 이웃 글자와의 가장 좁은 틈 · 칸별 줄 수. */
+  const ink = spans.map((s) => {
+    const range = document.createRange();
+    range.selectNodeContents(s);
+    const rects = [...range.getClientRects()];
+    return {
+      left: Math.min(...rects.map((r) => r.left)),
+      right: Math.max(...rects.map((r) => r.right)),
+      lines: new Set(rects.map((r) => Math.round(r.top))).size,
+      cell: s.getBoundingClientRect().width,
+    };
+  });
   return {
+    spill: ink.length ? Math.max(...ink.map((x) => x.right - x.left - x.cell)) : 0,
+    minGap: ink.length ? Math.min(...ink.slice(1).map((x, i) => x.left - ink[i].right)) : 0,
+    lines: ink.map((x) => x.lines),
     labels: spans.map((s) => s.textContent),
     today: spans.map((s) => s.hasAttribute('data-today')),
     maxOffset: offsets.length ? Math.max(...offsets) : 0,
@@ -93,12 +109,12 @@ const probe = (page) => page.evaluate(() => {
   };
 });
 
-async function walk(lang) {
+async function walk(lang, width = 390) {
   const { chromium } = await import('playwright');
   const { server, base } = await serve();
   const browser = await chromium.launch();
   try {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Seoul' });
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, timezoneId: 'Asia/Seoul' });
     await ctx.addInitScript((seed) => {
       if (sessionStorage.getItem('seeded')) return;
       sessionStorage.setItem('seeded', '1');
@@ -147,8 +163,14 @@ async function walk(lang) {
 }
 
 for (const [lang, d, todayWord] of [['ko', KO, KO.today.title], ['vi', VI, VI.today.title]]) {
-  test(`실렌더 ${lang}: 첫 열람 · 자정 넘김 · 같은 날 · 기준일 없음`, { skip: SKIP, timeout: 120000 }, async () => {
-    const r = await walk(lang);
+  for (const width of [320, 390]) test(`실렌더 ${lang} ${width}px: 첫 열람 · 자정 넘김 · 같은 날 · 기준일 없음 · 글자 겹침 0`, { skip: SKIP, timeout: 120000 }, async () => {
+    const r = await walk(lang, width);
+    for (const view of [r.first, r.nextDay, r.sameDay]) {
+      assert.ok(view.spill <= 0.5, `글자가 칸을 ${view.spill}px 넘친다`);
+      assert.ok(view.minGap >= 4, `이웃 글자 틈 ${view.minGap}px`);
+    }
+    // ko 는 모두 한 줄 · vi 는 두 낱말인 「오늘」만 두 줄.
+    assert.deepEqual(r.first.lines, lang === 'ko' ? [1, 1, 1, 1, 1, 1, 1] : [2, 1, 1, 1, 1, 1, 1]);
     const week = [3, 4, 5, 6, 0, 1, 2].map((i) => d.birth.weekday[i]);
     const withToday = [todayWord, ...week.slice(1)];
     assert.deepEqual(r.first.labels, withToday);

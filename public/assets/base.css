@@ -3334,11 +3334,13 @@ body.has-tabbar .install-banner {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   width: 105%;
   margin-left: -2.5%;
-  white-space: nowrap;
 }
+/* 칸(약 36px)보다 긴 두 낱말 라벨(vi 「오늘」)은 칸 안에서 낱말 경계로 두 줄 — 옆 칸에 붙지 않게. */
 .report-view__forecast-days > span {
   display: flex;
   justify-content: center;
+  text-align: center;
+  word-break: keep-all;
 }
 .report-view__forecast-days > [data-today] {
   color: var(--color-primary);
