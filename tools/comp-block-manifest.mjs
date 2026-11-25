@@ -58,7 +58,7 @@ export const BLOCKS = [
   { art: '1d', anchor: '오행 밸런스', owner: 'bind' },
   { art: '1d', anchor: '오늘 만나면 좋을 사람', owner: 'app' },
   { art: '1d', anchor: '오늘 좋은 방향과 장소', owner: 'bind' },
-  { art: '1d', anchor: '가지면 좋을 생각', owner: 'app' },
+  { art: '1d', anchor: '가지면 좋을 생각', owner: 'bind' },
   { art: '1d', anchor: '오늘의 럭키', owner: 'app' },
   // REQ-7 — 컴프가 `COMP-PENDING … 정식 편입 대기(기본 접힘)` 라고 스스로 표시했던 블록.
   //   ★ 2026-08-06 RC6-1 반영으로 컴프가 그 표식을 지웠다(`REQ-7 · 기본 접힘` 만 남음) →
@@ -208,7 +208,6 @@ export const BLOCKS = [
   // ── 5c history-detail.static.js
   { art: '5c', anchor: '지난 모임', owner: 'bind' },  // bind app join
   { art: '5c', anchor: '함께한 사람', owner: 'bind' },  // bind
-  { art: '5c', anchor: '수', owner: 'bind' },  // bind app join
   { art: '5c', anchor: '그날의 케미', owner: 'bind' },  // bind
   { art: '5c', anchor: '좋아요', owner: 'app' },  // app ·2회
   { art: '5c', anchor: '무난해요', owner: 'app' },  // app
@@ -256,7 +255,7 @@ export const BLOCKS = [
   { art: '6f', anchor: '오늘 이 사람', owner: 'bind' },  // bind app · RC14 동기화(`0208`)
   { art: '6f', anchor: '오늘 컨디션', owner: 'bind' },  // bind app
   { art: '6f', anchor: '다가가기 좋은 타이밍', owner: 'bind' },  // bind app
-  { art: '6f', anchor: '오늘은', owner: 'bind', src: 'web/ui/discovery.js' },
+  { art: '6f', anchor: '오늘은', owner: 'bind' },
   { art: '6f', anchor: '나와의 케미 보기', owner: 'bind' },  // bind app
 
   // ── 8d dating-entry.static.js
@@ -357,9 +356,7 @@ export const BLOCKS = [
   { art: ['2a', '7a'], anchor: '회의', owner: 'bind', src: 'web/screens/home.js' },
   { art: '2a', anchor: '민수님, 수요일이에요', owner: 'bind', src: 'web/screens/home.js' },   // home.greeting 템플릿
   { art: '7a', anchor: '토요일, 오늘도 반가워요', owner: 'bind', src: 'web/screens/home.js' },  // home.greetingAnon 템플릿
-  { art: '2a', anchor: '수', owner: 'bind', src: 'web/screens/home.js' },  // 요일 칩 — 7a 는 '토'라 공유 불가
   { art: ['2a', '7a'], anchor: '지난 모임', owner: 'bind', src: 'web/screens/home.js' },
-  { art: ['2a', '7a'], anchor: '사람', owner: 'bind', src: 'web/screens/home.js' },
   { art: '2a', anchor: '오늘의 사람', owner: 'bind', src: 'web/screens/home.js' },
   { art: '7a', anchor: '아직 저장한 사람이 없어요', owner: 'bind', src: 'web/screens/home.js' },
   { art: '7a', anchor: '내 생일 넣기', owner: 'bind', src: 'web/screens/home.js' },
@@ -385,7 +382,6 @@ export const BLOCKS = [
   { art: '3d', anchor: '모임', owner: 'bind', src: 'web/boardView.js' },
   { art: '3d', anchor: '공유', owner: 'bind', src: 'web/boardView.js' },
   { art: '3d', anchor: '오늘의 케미 1위', owner: 'bind', src: 'web/boardView.js' },
-  { art: '3d', anchor: '수', owner: 'bind', src: 'web/boardView.js' },
   { art: '3d', anchor: '분위기 메이커', owner: 'bind', src: 'web/boardView.js' },
 
   // 1e 유료 리포트 코치 — app.js·ReportView.js 둘 다 변함 → 말단 규칙으로 ReportView.js.

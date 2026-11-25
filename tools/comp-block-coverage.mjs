@@ -224,6 +224,17 @@ export const LOOSE_ANCHOR_KNOWN = [
 export const LOOSE_ANCHOR_MAX = 1;
 
 /**
+ * ★의도적 차이(총괄 2026-11-25 결정) — [아트보드, 앵커, 컴프에는 있고 제품에는 없는 글자].
+ *   이 앵커는 확인 강도(직접·간접·판정불가 = 「구현됨」)에 **세지 않고** `의도차이` 로 따로 센다. 나머지 축(선언·소스·블록 미완)은 그대로 돈다.
+ *   컴프에서 그 글자가 사라지거나 앵커 선언이 없어지면 `INTENDED-STALE` 로 FAIL. ⚠️못 보는 축: 제품이 나중에 그 글자를 그리게 돼도 모른다.
+ */
+export const INTENDED_DIFF = [
+  ['5a', '참여 코드', '수정'],   // 생일 칸의 「수정」 표시
+  ['1e', '리포트', '리포트'],    // 상단 가시 제목
+];
+export const INTENDED_DIFF_MAX = 2;
+
+/**
  * 정규화 규칙 적용 — 맞으면 규칙 이름, 아니면 null.
  * @param {string} a 앵커  @param {string[]} neighbors 컴프에서 **바로 뒤에 오는** 텍스트 노드들
  */
@@ -562,6 +573,12 @@ export function coverage(live, corrections = loadCorrections()) {
 
     const html = extractArtboard(live, art);
     const toks = textTokens(html);
+    for (const [x, anchor, label] of INTENDED_DIFF) {
+      if (x !== art) continue;
+      if (!declared.some((b) => b.anchor === anchor) || !toks.some((k) => k.t === label)) {
+        rows.push({ art, anchor, owner: '-', verdict: 'INTENDED-STALE', sample: label });
+      }
+    }
     const anchors = declared.map((b) => {
       const i = html.indexOf(`>${b.anchor}`) >= 0 ? html.indexOf(`>${b.anchor}`) : html.indexOf(b.anchor);
       return { ...b, at: i };
@@ -662,6 +679,7 @@ export function coverage(live, corrections = loadCorrections()) {
         for (const r of hit) consumed.add(r);
         rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_COPYACCEPTED', sample: `${hit[0].file} → "${hit[0].neu}"` });
       }
+      else if (INTENDED_DIFF.some(([x, t]) => x === art && t === a.anchor)) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_INTENDED' });
       else if (rendered) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_HOW', sample: how });
       if (a.owner === 'pending' && bodies.length === 0) {
         // pending 은 bind·app 어디에도 없어야 한다.
@@ -724,7 +742,7 @@ export const UNVERIFIABLE_BASELINE = 12;
  * ★그리고 **객체를 이 배열에서 만든다** — 목록과 실물이 갈라지면 계약이 장식이 된다.
  */
 export const SUMMARY_KEYS = Object.freeze(['bind', 'app', 'pending', '미분류', '앵커소실', '앵커총수',
-  '직접', '간접', '판정불가', '카피동기화대기', '정확일치', '정규화일치', '느슨일치', '미일치']);
+  '직접', '간접', '판정불가', '카피동기화대기', '의도차이', '정확일치', '정규화일치', '느슨일치', '미일치']);
 
 export function summarize(rows) {
   // 앵커소실은 **미분류와 별개 카운터**다 — 두 수치가 섞이면 원인이 안 갈린다.
@@ -743,6 +761,12 @@ export function summarize(rows) {
     // 확인 강도는 **따로** 센다 — 간접(=caller 에 키가 있고 src 를 import)은 bind↔app 뒤집기를 못 잡는다.
     if (r.verdict === '_MATCH') { c[{ exact: '정확일치', norm: '정규화일치', loose: '느슨일치', none: '미일치' }[r.sample]] += 1; continue; }
     if (r.verdict === '_COPYPENDING') { c['카피동기화대기'] += 1; continue; }
+    if (r.verdict === '_INTENDED') { c['의도차이'] += 1; continue; }
+    // 앵커 행이 아니라 등재 자체의 점검 — 앵커 카운트에 넣지 않는다.
+    if (r.verdict === 'INTENDED-STALE') {
+      fails.push(`${r.art} 의도적 차이 등재가 낡았다: 앵커 "${r.anchor}" · 컴프 글자 "${r.sample}" — 선언이나 컴프 글자가 없다`);
+      continue;
+    }
     if (r.verdict === '_HOW') { c[{ direct: '직접', indirect: '간접', unverifiable: '판정불가' }[r.sample]] += 1; continue; }
     // BLOCK-PARTIAL 은 앵커 행이 아니라 **추가 소견**이라 앵커 카운트에 넣지 않는다(이중 계수 방지).
     if (r.verdict !== 'BLOCK-PARTIAL') { c['앵커총수'] += 1; if (r.owner in c) c[r.owner] += 1; }
@@ -782,6 +806,9 @@ export function summarize(rows) {
   }
   if (LOOSE_ANCHOR_KNOWN.length > LOOSE_ANCHOR_MAX) {
     fails.push(`느슨 등재 ${LOOSE_ANCHOR_KNOWN.length} > 상한 ${LOOSE_ANCHOR_MAX} — 예외는 줄어야 하는 부채다`);
+  }
+  if (INTENDED_DIFF.length > INTENDED_DIFF_MAX) {
+    fails.push(`의도적 차이 등재 ${INTENDED_DIFF.length} > 상한 ${INTENDED_DIFF_MAX} — 총괄 결정 없이 늘리지 마라`);
   }
   if (c['판정불가'] > UNVERIFIABLE_BASELINE) {
     fails.push(`판정불가 ${c['판정불가']} > 상한 ${UNVERIFIABLE_BASELINE} —`
@@ -843,7 +870,8 @@ if (isMain(import.meta.url)) {
     + `  ※ 지금 같은 집합이어도 **정의가 다르다**(합치지 않는다)`);
   console.log(`확인 강도 — 직접 ${counts['직접']} / 간접 ${counts['간접']}(호출 인자 안에서 확인)`
     + ` / **판정불가 ${counts['판정불가']}/${UNVERIFIABLE_BASELINE}(상한)**(변수로 조립해 넘김 — 정적으로 못 따라간다 · 근거는 뮤테이션 귀속)`
-    + ` · 카피동기화 대기 ${counts['카피동기화대기']}/${ANCHOR_COPY_PENDING.length}(컴프 미동기화 · RC 대기)`);
+    + ` · 카피동기화 대기 ${counts['카피동기화대기']}/${ANCHOR_COPY_PENDING.length}(컴프 미동기화 · RC 대기)`
+    + ` · 의도적 차이 ${counts['의도차이']}/${INTENDED_DIFF_MAX}(총괄 결정 · 「구현됨」에서 뺌)`);
   console.log(`교정 표 읽기 — 파일 ${corrections.files}(행 표 ${corrections.byKind.rows} · 신만 ${corrections.byKind['new-only']} · 표지 없음 ${corrections.byKind['no-table']})`
     + ` · 줄 ${corrections.rows}(아트보드 키 ${corrections.keyRows}) · 인정 ${corrections.accepted}(${corrections.acceptedKeys.join(' · ') || '-'})`
     + ` · 비소비 ${corrections.unconsumed}(구 칸이 선언 앵커 문장이 아닌 줄 — 걸음·슬롯·설명·이미 합쳐진 줄)`);

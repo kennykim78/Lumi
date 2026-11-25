@@ -42,6 +42,19 @@ test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 6 · 합 = 앵커
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);
 });
 
+/** 의도적 차이(총괄 2026-11-25) — 둘은 확인 강도에 안 세고 따로 센다 · 컴프에서 그 글자가 사라지면 등재가 낡았다고 운다. */
+test('의도적 차이 2 — 「구현됨」에 안 세고, 컴프 글자가 사라지면 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+  const { counts } = summarize(ROWS);
+  assert.equal(counts['의도차이'], 2);
+  for (const key of ['5a|참여 코드', '1e|리포트']) {
+    assert.equal(ROWS.filter((r) => r.verdict === '_HOW' && `${r.art}|${r.anchor}` === key).length, 0, `${key} 가 구현으로 세어졌다`);
+  }
+  const needle = 'margin-left:auto;">수정</span>';
+  assert.ok(LIVE.includes(needle), '뮤턴트 치환 대상이 없다');
+  const { fails } = summarize(coverage(LIVE.split(needle).join('margin-left:auto;">고치기</span>')));
+  assert.ok(fails.some((f) => f.startsWith('5a 의도적 차이 등재가 낡았다')), fails.join(' / ') || '(FAIL 0)');
+});
+
 /**
  * ★ 정규화 규칙별 뮤테이션 — 규칙 하나를 끄면 **그 건이 느슨으로 떨어져야** 한다.
  * 규칙이 아무것도 안 하고 있으면 여기서 드러난다.
