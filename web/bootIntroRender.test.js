@@ -302,16 +302,22 @@ async function fontsHeldPaint(label, { mutate = null, waitMs = 60000 } = {}) {
   let release;
   const held = new Promise((ok) => { release = ok; });
   let asked = 0;
+  let markAsked;
+  const requested = new Promise((ok) => { markAsked = ok; });
   const d = await open({
     route: async (p) => {
       if (mutate) await mutate(p);
-      await p.route('**/assets/fonts.css', async (r) => { asked += 1; await held; await r.continue().catch(() => {}); });
+      await p.route('**/assets/fonts.css', async (r) => { asked += 1; markAsked(); await held; await r.continue().catch(() => {}); });
     },
     waitUntil: 'commit', // 차단형 변조는 쥔 동안 load 가 안 온다 — 이동을 load 에 걸지 않는다
   });
   try {
     await d.page.waitForFunction(() => window.__c1b && window.__c1b.fcp != null, null, { timeout: waitMs })
       .catch(() => bad.push(`${label}: fonts.css 를 쥔 동안 첫 칠 0 — 렌더가 글꼴을 기다린다`));
+    // 첫 칠이 글꼴 요청 도착보다 먼저 관측될 수 있다 — 요청을 기다린 뒤에 「쥔 것 0」을 판정한다.
+    let timer;
+    await Promise.race([requested, new Promise((ok) => { timer = setTimeout(ok, 15000); })]);
+    clearTimeout(timer);
     if (asked < 1) bad.push(`${label}: fonts.css 요청 0 — 쥔 것이 없다`);
     release();
     if (!bad.length) {
