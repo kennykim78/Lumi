@@ -3630,7 +3630,10 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
     )
   );
   const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
-    relationAxes(selfP, partnerP, ctx, { 'relation-axes': axesPack || {} }, situation)
+    unmaskSelf(
+      relationAxes(maskSelf(selfP, reportNameLabels(), { mine: true }), partnerP, ctx, { 'relation-axes': axesPack || {} }, situation),
+      reportNameLabels()
+    )
   );
   if (situation === 'bond') {
     // P11 W4 친목 소프트잠금 해금 = renderCouple 직접입력과 동일 우정 프레이밍(케미 카드/5축 연애 렌즈 미사용).
@@ -3775,11 +3778,13 @@ async function revealCoupleEntry({
   const lensSituation = resolveChapterSituation(situation, chapter);
   // WAVE B: 캐시 키·엔진 인자에 situation 반영 → 기본 경로와 동일 결정론(오상황 캐시 방지).
   //   ★ R3: 캐시 키에도 챕터가 실린 lensSituation 을 쓴다(누락 시 챕터가 죽은 컨트롤이 된다).
+  // A 가 이 기기의 나면 닉네임은 코드가 준 「나」 — 표식으로 넣고 결과에서 되돌린다(제3자 A·상대 B 는 그대로).
+  const mineA = maskSelf(pa, reportNameLabels(), { mine: true });
   const pairwise = memo(`couple:${sortedKey}:${ctx}:${lensSituation || ''}`, () =>
-    generatePairwise(pa, pb, ctx, enginePack, lensSituation)
+    unmaskSelf(generatePairwise(mineA, pb, ctx, enginePack, lensSituation), reportNameLabels())
   );
   const rax = memo(`relaxes:${sortedKey}:${ctx}:${lensSituation || ''}`, () =>
-    relationAxes(pa, pb, ctx, { 'relation-axes': axesPack || {} }, lensSituation)
+    unmaskSelf(relationAxes(mineA, pb, ctx, { 'relation-axes': axesPack || {} }, lensSituation), reportNameLabels())
   );
 
   /* ⛔`premiumEnabled` 를 안 읽는다(지시 `0202`) — 리포트는 최종이고 결제 게이트가 없다.

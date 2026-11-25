@@ -66,10 +66,12 @@ export function nameAnswers(answers, pair, { selfId, selfLabel, otherLabel, pron
     .map((p) => [p.id, isSelfId(p.id, selfId) ? SELF_SLOT : otherLabel]);
   // 코드가 내 닉네임으로 대명사를 넣고 계산한 옛 답. 상대 이름이 그 글자로 끝나면 누구 것인지 모르니 둔다.
   const bare = !!(a && a.nickname === pronoun && !String((b && b.nickname) || '').endsWith(pronoun));
-  if (bare) swaps.push([`${pronoun}이/가`, `${SELF_SLOT}이/가`]);
-  if (!swaps.length) return answers;
+  if (!swaps.length && !bare) return answers;
+  // 앞이 글자·숫자면 다른 낱말(「유나이/가」)이다 — 낱말 머리의 대명사만(뒤보기 정규식 없이).
+  const head = bare ? new RegExp(`(^|[^\\p{L}\\p{N}])${pronoun}이/가`, 'gu') : null;
   return mapStrings(answers, (text) => {
-    const out = swaps.reduce((s, [from, to]) => s.split(from).join(to), text);
+    let out = swaps.reduce((s, [from, to]) => s.split(from).join(to), text);
+    if (head) out = out.replace(head, (_, before) => `${before}${SELF_SLOT}이/가`);
     return fillSelfSlot(out, bare ? pronoun : selfLabel);
   });
 }

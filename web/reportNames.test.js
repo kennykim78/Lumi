@@ -54,6 +54,11 @@ test('저장 답: 코드가 준 「나」가 pair 에 남은 옛 기록 — 상�
   // 내 자리가 「나」가 아니면 손대지 않는다.
   assert.equal(nameAnswers(answers, { a: { id: 'x', nickname: '김 나' }, b: { id: 'p2', nickname: 'SY' } }, L), answers);
 });
+test('저장 답: 「나」로 끝나는 다른 낱말(유나이/가 · 김 나 아닌 붙은 글자)은 안 바꾼다', () => {
+  const pair = { a: { id: 'p:1993-05-21:', nickname: '나' }, b: { id: 'p2', nickname: 'SY' } };
+  const header = '유나이/가 먼저, 2나이/가, J.na나이/가 · 나이/가 뒤 · (나이/가) 나이/가';
+  assert.equal(nameAnswers({ header }, pair, L).header, '유나이/가 먼저, 2나이/가, J.na나이/가 · 내가 뒤 · (내가) 내가');
+});
 test('짧은 id 는 건드리지 않는다', () => {
   const answers = { report: { header: 'banana' } };
   assert.equal(nameAnswers(answers, { a: { id: 'a' } }, L), answers);
