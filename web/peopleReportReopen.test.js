@@ -38,7 +38,9 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
 /** HEAD(이 고침 전) 두 독립 실측에서 바이트 동일을 확인한 B·C 상자 해시(§위 docstring). */
 /* 2026-11-25 갱신(옛 eaad7ca1…): 옛 상자는 본문에 self id(anon_…) 21곳이 박힌 결함 상태였다. 새 상자와의 차이 =
    그 자리의 「나」/「내가」 치환뿐(HEAD 워크트리 대조 · 노드 340 동수 · 남은 anon_ 0). */
-const HEAD_BC_BOX_SHA256 = '56fd9c87a04d5db9303b167ac5b4aa35b7db5602be2d038de3fb7982779156b4';
+/* 2026-11-25 갱신 2(옛 56fd9c87…): 추이 그래프에 요일 줄(.report-view__forecast-days-wrap)이 붙고 현재점이 첫 점(오늘)으로 옮겼다.
+   새 상자에서 그 줄을 빼고 점을 마지막 점으로 되돌리면 옛 해시와 바이트 동일(실측) = 차이는 그 둘뿐. */
+const HEAD_BC_BOX_SHA256 = '0344b6fc31fdd30e841b729d593f2015bb62537a8196a64c13c5a12476e3d16e';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',

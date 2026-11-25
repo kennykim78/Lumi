@@ -3323,6 +3323,27 @@ body.has-tabbar .install-banner {
   max-width: 100%;
   height: auto;
 }
+/* 리포트 추이 요일 줄 — sparkline(viewBox 240 · 점 x = 12 + 36i)의 점 아래에 칸 중심을 맞춘다(7칸 = 252/240). */
+.report-view__forecast-days-wrap {
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+}
+.report-view__forecast-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 105%;
+  margin-left: -2.5%;
+  white-space: nowrap;
+}
+.report-view__forecast-days > span {
+  display: flex;
+  justify-content: center;
+}
+.report-view__forecast-days > [data-today] {
+  color: var(--color-primary);
+  font-weight: 600;
+}
 /* 밴드 상태 도트(🟢🟡🔴) — 색 단독 금지: 항상 숫자·밴드 라벨과 병기(호출부 aria-label). */
 .band-dot {
   font-size: var(--type-body-size);

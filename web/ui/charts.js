@@ -221,11 +221,12 @@ function catmullRomPath(pts) {
  * @param {Array<{value:number, label?:string}>} o.points  value 0~100
  * @param {string} o.ariaLabel
  * @param {boolean} [o.highlightLast=true]  현재점(마지막) primary 노드 강조
+ * @param {number|null} [o.highlightIndex=null]  주어지면 그 점에 노드(highlightLast 대신)
  * @param {number} [o.width=240]  ≥96
  * @param {number} [o.height=64]  ≥40
  * @returns {string} SVG
  */
-export function sparkline({ points, ariaLabel, highlightLast = true, width = 240, height = 64 } = {}) {
+export function sparkline({ points, ariaLabel, highlightLast = true, highlightIndex = null, width = 240, height = 64 } = {}) {
   const list = (Array.isArray(points) ? points : [])
     .filter((p) => p && Number.isFinite(Number(p.value)));
   const W = Math.max(96, width);
@@ -272,10 +273,10 @@ export function sparkline({ points, ariaLabel, highlightLast = true, width = 240
   // 최고/최저만 수치(동일 인덱스면 1개).
   const labels = hiIdx === loIdx ? valueText(hiIdx) : valueText(hiIdx) + valueText(loIdx);
 
-  // 현재점(마지막) primary 노드.
-  const cur = pts[pts.length - 1];
-  const node = highlightLast
-    ? `<circle cx="${cur.x}" cy="${cur.y}" r="3" fill="var(--color-primary)"/>`
+  // 현재점(기본 = 마지막 · highlightIndex 우선) primary 노드.
+  const cur = pts[highlightIndex == null ? pts.length - 1 : highlightIndex];
+  const node = cur && (highlightIndex != null || highlightLast)
+    ?`<circle cx="${cur.x}" cy="${cur.y}" r="3" fill="var(--color-primary)"/>`
     : '';
 
   return svgRoot({ w: W, h: H, ariaLabel, body: line + labels + node });

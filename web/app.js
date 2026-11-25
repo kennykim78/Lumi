@@ -44,6 +44,7 @@ import { installErrorReporting } from './errorReport.js';
 // SituationCard(구 홈 카드 컴포넌트)는 P5 홈 리디자인(situationTile 인라인)으로 미사용 —
 // 컴포넌트 파일은 보존(다른 진입/RN 전환 seam), app.js 에선 import 제거(dead import 방지).
 import { Mascot, mascotForSituation } from './ui/mascot.js';
+import { forecastDays } from './dateUtil.js';
 import { enableDeferredFonts, takeStaticIntro, splashRemainingMs, introVisibleMs } from './bootIntro.js';
 import { navIcon } from './ui/navIcon.js';
 // F2: 구조 글리프(자물쇠·새싹) 인라인 SVG — 남은 UI 이모지 이식(표시 계층만·엔진 무관).
@@ -4996,7 +4997,7 @@ async function reportResult(pair, opts) {
   const when = todayStr();
   const answers = computeReportAnswers(pair, pack, when);
   const pinned = pair && pair.a && pair.b ? { answers: JSON.parse(JSON.stringify(answers)), when } : null;
-  const view = renderReportAnswers(answers, pair, meta, opts, language);
+  const view = renderReportAnswers(answers, pair, meta, { ...opts, when }, language);
   // 신규 생성 caller(reportCta)가 첫 표시 때 pinReportOnce 에 meta·답·when 을 그대로 실어 저장 → 재열람은 이것만 그린다.
   view.__reportMeta = meta || null;
   view.__reportPin = pinned;
@@ -5057,7 +5058,8 @@ function reportNameLabels() {
  * @param {{report: object, forecastPoints: Array<{value:number}>, weekAction: string}} answers
  * @param {{b?: {nickname?: string}, situation?: string}|null} pair 표시명·상황만 읽는다(원시 pair 레코드여도 된다)
  * @param {object|null} meta O7 버전 스탬프(재열람 = 생성 당시 meta · null = 없음)
- * @param {{eyebrow?:string, archiveMode?:boolean}} [opts] eyebrow = TL;DR 아이브로 교체 · archiveMode = 재열람(5그룹 펼침 · 컴프 6h)
+ * @param {{eyebrow?:string, archiveMode?:boolean, when?:string}} [opts] eyebrow = TL;DR 아이브로 교체 · archiveMode = 재열람(5그룹 펼침 · 컴프 6h)
+ *   · when = 답의 기준일(추이 요일 줄 · 없는 옛 기록은 줄 생략)
  * @param {string} language 콘텐츠 로케일
  * @returns {HTMLElement}
  */
@@ -5182,6 +5184,9 @@ function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
       forecastAria: t('report.chart.forecastAria'),
     },
     forecastPoints,
+    // 요일 줄 = 기준일부터 7일(총괄 2026-11-25 결정 · 컴프 1e 의 「과거 6일→오늘」과 다름: 점이 기준일 뒤 7일 예보다).
+    forecastDays: forecastDays(opts && opts.when, todayStr())
+      .map((d) => ({ today: d.today, label: d.today ? t('today.title') : t(`birth.weekday.${d.dow}`) })),
     // P4a 코치 히어로 페어 마스코트(콤프 1e) — self='moon'(나/오늘 브랜드), target=상황 마스코트
     //   (bond→cloud·date→heart·work→block·party→sun · 부재→bond 폴백). kind 문자열만 전달 →
     //   ReportView 는 신원/PII 미인지, 마스코트만 렌더. 라벨/캡션은 t()(비PII·하드코딩 0).
@@ -5370,7 +5375,7 @@ function renderReportArchive() {
   // 라우트 마운트 뒤에 붙인다(예전 비동기 렌더와 같은 순서 — 계측 정리 체인이 라우트에 걸린다).
   Promise.resolve().then(() => {
     const view = renderReportAnswers(answers, rawPair, latest.meta || null,
-      { eyebrow: archiveEyebrow, archiveMode: true }, getLanguage());
+      { eyebrow: archiveEyebrow, archiveMode: true, when: latest.when }, getLanguage());
     view.setAttribute('data-pin', 'stored');
     bodySlot.replaceChildren(view);
     // 로드 중 라우트를 떠났으면 계측 배선 생략(스크롤 리스너 누수 0).

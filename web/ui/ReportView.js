@@ -44,6 +44,7 @@
  * @param {Record<string,string>} [opts.groupLabels]  섹션 그룹 제목(overview·strengths·phases·advice·forecast)
  * @param {object} [opts.chartLabels]  차트 라벨(breakdownAria·elementTitle·elementAria·elementLabels·forecastTitle·forecastAria)
  * @param {Array<{value:number}>} [opts.forecastPoints]  forecast 스파크라인 시리즈(app.js 결정론 재계산)
+ * @param {Array<{label:string, today:boolean}>} [opts.forecastDays]  점마다의 요일 칸(없으면 줄 생략)
  * @param {string} [opts.versionStamp]  O7 결과 버전 각주(하단·작게). 빈 문자열 → 미표시
  * @param {{self:string, target:string, selfLabel?:string, targetLabel?:string, caption?:string}} [opts.heroMascots]
  *   P4a 코치 TL;DR 히어로 페어 마스코트 — self/target=MASCOT_KINDS 문자열(신원/PII 미인지·kind만).
@@ -92,6 +93,7 @@ export function ReportView(opts) {
     groupLabels = {},
     chartLabels = {},
     forecastPoints,
+    forecastDays = [],
     versionStamp = '',
     locale = 'ko',
     heroMascots = null,
@@ -552,8 +554,30 @@ export function ReportView(opts) {
     for (const p of pts) { if (p.value > hi) hi = p.value; if (p.value < lo) lo = p.value; }
     const aria = (chartLabels.forecastAria || '')
       .replace('{hi}', Math.round(hi)).replace('{lo}', Math.round(lo));
-    sec.appendChild(chartHolder(sparkline({ points: pts, ariaLabel: aria })));
+    // 요일 줄 = 기준일부터 7일(기준일 없으면 생략). 현재점 노드는 첫 칸이 「오늘」일 때만 — 마지막 점은 6일 뒤다.
+    const days = Array.isArray(forecastDays) && forecastDays.length === pts.length ? forecastDays : [];
+    const todayAt = days.findIndex((d) => d.today);
+    sec.appendChild(chartHolder(sparkline({
+      points: pts, ariaLabel: aria, highlightLast: false, highlightIndex: todayAt >= 0 ? todayAt : null,
+    })));
+    if (days.length) sec.appendChild(forecastDaysNode(days));
     return sec;
+  }
+
+  // 스파크라인 점 아래 7칸(폭·간격 = base.css .report-view__forecast-days).
+  function forecastDaysNode(days) {
+    const wrap = document.createElement('div');
+    wrap.className = 'report-view__forecast-days-wrap';
+    const row = document.createElement('div');
+    row.className = 'report-view__forecast-days t-caption t-muted';
+    for (const d of days) {
+      const cell = document.createElement('span');
+      if (d.today) cell.setAttribute('data-today', 'true');
+      cell.textContent = d.label;
+      row.appendChild(cell);
+    }
+    wrap.appendChild(row);
+    return wrap;
   }
 
   // 렌즈 focus(love/friend/work) 국면 헤더에만 "핵심" 배지 1개.

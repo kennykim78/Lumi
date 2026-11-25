@@ -45,6 +45,20 @@ export function tomorrowOf(dateStr) {
   return shiftDate(dateStr, 1);
 }
 
+/**
+ * 리포트 추이 7점의 요일 칸 — 기준일부터 7일. 순수(오늘은 주입) · 글자는 만들지 않는다.
+ * @param {string} when 리포트 기준일 'YYYY-MM-DD'(없거나 형식 위반 → [])
+ * @param {string} today 오늘 'YYYY-MM-DD'
+ * @returns {Array<{dow:number, today:boolean}>} dow 0=일 · today 는 첫 칸이고 기준일 = 오늘일 때만
+ */
+export function forecastDays(when, today) {
+  if (!ISO_DATE.test(String(when || ''))) return [];
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = shiftDate(when, i);
+    return { dow: new Date(`${date}T00:00:00Z`).getUTCDay(), today: i === 0 && date === today };
+  });
+}
+
 /* ══ 모임 시각 어림 표현 (2026-08-24 · 지시 `0086` 조건 1 · 정본 `14e`) ══════════════
  *
  * ★**「받는데 안 쓴다」였다** — `rooms.created_at` 이 `api/room.php` 에서 `createdAt`(ms epoch)로

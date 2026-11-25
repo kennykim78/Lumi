@@ -397,6 +397,8 @@ export const BLOCKS = [
   { art: '1e', anchor: '복사', owner: 'bind', src: 'web/ui/ActionMentCard.js' },
   { art: '1e', anchor: '총평', owner: 'bind', src: 'web/ui/ReportView.js' },
   { art: '1e', anchor: '이번 주·이번 달 예보', owner: 'bind', src: 'web/ui/ReportView.js' },
+  // 요일 줄 처분(총괄 2026-11-25): 컴프는 「과거 6일→오늘」, 화면은 「리포트 기준일부터 7일」(그래프 점 = 기준일 뒤 7일 예보).
+  //   첫 칸만 기준일 = 오늘일 때 「오늘」. 아래 요일·「오늘」 앵커는 날짜에 따라 달라지는 bind 값이다.
   { art: '1e', anchor: '목', owner: 'bind', src: 'web/ui/ReportView.js' },
   { art: '1e', anchor: '금', owner: 'bind', src: 'web/ui/ReportView.js' },
   { art: '1e', anchor: '토', owner: 'bind', src: 'web/ui/ReportView.js' },
