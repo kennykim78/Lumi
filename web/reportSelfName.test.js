@@ -86,12 +86,47 @@ async function walk() {
       delete list[0].pair.b.nickname;
       list[0].pair.b.nickname = 'SY';
       list[0].answers.report.sections[0].text = `${anon}은/는 SY와/과 잘 맞아요`;
+      list[0].answers.report.sections[1].text = `${anon}이/가 먼저 웃어요`;
       localStorage.setItem('lumi:reports', JSON.stringify(list));
     }, ANON);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2500);
     const legacy = await appText(page);
     return { first, stored, archive, legacy, errors };
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+/** 상대 닉네임이 「…나」인 리포트 — 상대 자리는 「…나가」 그대로, 내 자리만 「내가」. */
+async function walkPartner(nickname) {
+  const { chromium } = await import('playwright');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Seoul', locale: 'ko-KR' });
+    const people = JSON.stringify([{ id: 'p2', nickname, birth: '1994-03-02', relation: 'date' }]);
+    await ctx.addInitScript((seed) => {
+      for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    }, { ...SEED, 'lumi:people': people });
+    const page = await ctx.newPage();
+    await page.clock.setFixedTime(new Date('2026-09-30T09:00:00+09:00'));
+    await page.goto(`${base}/public/index.html#/people/p2`, { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-act="report"]').first().waitFor({ state: 'visible', timeout: 20000 });
+    await page.locator('[data-act="report"]').first().click();
+    await page.waitForTimeout(1500);
+    const first = await appText(page);
+    // 그날 뽑힌 문장에 상대 주격이 없을 수 있어, 저장 답에 한 줄 심고 보관함에서 본다.
+    await page.evaluate((name) => {
+      const list = JSON.parse(localStorage.getItem('lumi:reports'));
+      list[0].answers.report.sections[0].text = `${name}이/가 웃어요`;
+      localStorage.setItem('lumi:reports', JSON.stringify(list));
+    }, nickname);
+    await page.goto(`${base}/public/index.html#/report`, { waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(2500);
+    return { first, archive: await appText(page) };
   } finally {
     await browser.close();
     server.close();
@@ -121,6 +156,16 @@ test('고치기 전 저장 기록 — 렌더 때 표시명으로 바뀌고 조�
   const r = await all();
   assert.equal(leak(r.legacy.html), null);
   assert.ok(r.legacy.text.includes('나는 SY와 잘 맞아요'), r.legacy.text.slice(0, 600));
+  assert.ok(r.legacy.text.includes('내가 먼저 웃어요'), r.legacy.text.slice(0, 900));
+});
+test('상대 닉네임 「김 나」 — 「김 내가」 0 · 「김 나가」 유지 · 표식 글자 누출 0', OPTS, async () => {
+  const r = await walkPartner('김 나');
+  assert.ok(r.first.text.length > 500, `리포트가 안 열렸다(${r.first.text.length}자)`);
+  for (const view of [r.first, r.archive]) {
+    assert.ok(!view.html.includes('김 내가'), (view.html.match(/.{0,30}김 내가.{0,20}/) || [''])[0]);
+    assert.ok(!view.html.includes(String.fromCharCode(0xe000)));
+  }
+  assert.ok(r.archive.text.includes('김 나가 웃어요'), r.archive.text.slice(0, 900));
 });
 test('이름을 안 적은 내 리포트 — 「나가 」가 아니라 「내가 」', OPTS, async () => {
   const r = await all();

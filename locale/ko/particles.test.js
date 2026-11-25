@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveParticles, hasJongseong } from './particles.js';
+import { resolveParticles, hasJongseong, fillSelfSlot, SELF_SLOT } from './particles.js';
 
 test('hasJongseong: 받침 있음/없음', () => {
   assert.equal(hasJongseong('훈'), true); // 받침 ㄴ
@@ -132,11 +132,16 @@ test('null/undefined 안전', () => {
   assert.equal(resolveParticles(undefined), undefined);
 });
 
-test('홀로 선 「나」+이/가 → 「내가」 (이름 안 적은 내 리포트)', () => {
-  assert.equal(resolveParticles('나이/가 먼저 물어 보세요'), '내가 먼저 물어 보세요');
-  assert.equal(resolveParticles('오늘은 나이/가, 내일은 SY이/가'), '오늘은 내가, 내일은 SY가');
-  // 「나」로 끝나는 이름은 그대로.
-  assert.equal(resolveParticles('유나이/가 웃어요'), '유나가 웃어요');
-  assert.equal(resolveParticles('Ana나이/가'), 'Ana나가');
+test('이름 글자는 대명사로 바꾸지 않는다 — 「김 나」「2나」「J.나」「나」', () => {
+  for (const name of ['김 나', '2나', 'J.나', '나', '유나', 'Ana나']) {
+    assert.equal(resolveParticles(`${name}이/가 웃어요`), `${name}가 웃어요`);
+  }
   assert.equal(resolveParticles('나은/는 나와/과 나의'), '나는 나와 나의');
+});
+
+test('코드가 준 대명사 자리(SELF_SLOT)만 「내가」', () => {
+  assert.equal(resolveParticles(fillSelfSlot(`${SELF_SLOT}이/가 먼저, 나이/가 다음`, '나')), '내가 먼저, 나가 다음');
+  assert.equal(resolveParticles(fillSelfSlot(`${SELF_SLOT}은/는 ${SELF_SLOT}이/가`, '나')), '나는 내가');
+  // 저장한 이름이 있으면 그 이름 그대로.
+  assert.equal(resolveParticles(fillSelfSlot(`${SELF_SLOT}이/가`, '지훈')), '지훈이');
 });

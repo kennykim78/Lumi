@@ -47,8 +47,23 @@ const PAIRS = {
 // 마커 하나 바로 앞의 글자를 캡처. \(이\)랑 · \(으\)로 는 괄호 이스케이프.
 const MARKER_RE = /(.)(은\/는|이\/가|을\/를|와\/과|\(이\)랑|\(으\)로|아\/야)/g;
 
-// 대명사 「나」+주격은 「내가」. 앞이 글자면 이름(유나·Ana나)이라 건드리지 않는다.
-const SELF_SUBJECT_RE = /(^|[^\p{L}])나이\/가/gu;
+/**
+ * 「코드가 준 내 대명사」 자리 표식(사용자 글자가 아닌 사설 영역 문자 U+E000). 글자만 보면 대명사 「나」와
+ * 이름(「김 나」·상대 닉네임 「나」)을 못 가른다 — 이름을 넣는 쪽이 이 표식으로 넣고 바로 `fillSelfSlot` 로 되돌린다.
+ */
+export const SELF_SLOT = String.fromCharCode(0xe000);
+
+/**
+ * 표식을 표시명으로 되돌린다. 표시명이 대명사 「나」이고 주격이면 「내가」.
+ * @param {string} text
+ * @param {string} label 내 표시명
+ * @returns {string}
+ */
+export function fillSelfSlot(text, label) {
+  const s = String(text);
+  const subject = label === '나' ? s.split(`${SELF_SLOT}이/가`).join('내가') : s;
+  return subject.split(SELF_SLOT).join(label);
+}
 
 /**
  * 텍스트 안의 조사쌍 마커를 직전 글자 받침에 맞게 해소한다.
@@ -58,7 +73,7 @@ const SELF_SUBJECT_RE = /(^|[^\p{L}])나이\/가/gu;
  */
 export function resolveParticles(text) {
   if (text == null) return text;
-  return String(text).replace(SELF_SUBJECT_RE, '$1내가').replace(MARKER_RE, (_m, prev, marker) => {
+  return String(text).replace(MARKER_RE,(_m, prev, marker) => {
     const forms = PAIRS[marker];
     if (!forms) return prev + marker; // 안전: 미지원 마커는 원문 보존
     const [withJong, withoutJong] = forms;

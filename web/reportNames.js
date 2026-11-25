@@ -3,27 +3,49 @@
  *
  * 엔진 `fillTemplate` 은 닉네임이 없으면 id 를 문장에 박는다. 내 Person 은 닉네임이 없고 id 가 `anon_<uuid>` 다.
  * 계산 전에 닉네임을 채우고(id 불변 = 시드·pairKey 불변), 이미 저장된 답은 그릴 때 바꾼다(저장본은 안 고친다).
+ * 「내가」는 코드가 대명사를 준 내 자리에만 — 그 자리는 표식(`SELF_SLOT`)으로 넣고 결과에서 되돌린다.
  * @module web/reportNames
  */
+import { SELF_SLOT, fillSelfSlot } from '../locale/ko/particles.js';
 
-/**
- * 닉네임 없는 사람의 표시명을 고른다. `anon_` id 는 내 id 뿐이다(저장소를 비우기 전의 옛 id 포함).
- * @param {{id: string}} p
- * @param {{selfId: string, selfLabel: string, otherLabel: string}} labels
- */
-function labelFor(p, { selfId, selfLabel, otherLabel }) {
-  return p.id === selfId || String(p.id).startsWith('anon_') ? selfLabel : otherLabel;
+/** `anon_` id 는 내 id 뿐이다(저장소를 비우기 전의 옛 id 포함). */
+function isSelfId(id, selfId) {
+  return id === selfId || String(id).startsWith('anon_');
+}
+
+/** 객체·배열 속 모든 문자열에 fn 을 먹인 사본. */
+function mapStrings(v, fn) {
+  if (typeof v === 'string') return fn(v);
+  if (Array.isArray(v)) return v.map((x) => mapStrings(x, fn));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mapStrings(x, fn)]));
+  return v;
 }
 
 /**
- * 엔진에 넘길 사본 — 닉네임 없는 쪽만 채운다.
+ * 엔진에 넘길 사본. 닉네임 없는 나 = 표식 · 닉네임 없는 상대 = 익명. id 불변.
+ * `mine`(호출부가 내 자리라고 아는 쪽)은 코드가 닉네임으로 대명사를 넣어 둔 경우도 표식으로 바꾼다.
+ * ⚠️엔진 결과는 반드시 `unmaskSelf` 를 거친다.
  * @template {{id: string, nickname?: string}} P
  * @param {P} p
- * @param {{selfId: string, selfLabel: string, otherLabel: string}} labels
+ * @param {{selfId: string, selfLabel: string, otherLabel: string, pronoun: string}} labels
+ * @param {{mine?: boolean}} [opts]
  * @returns {P}
  */
-export function named(p, labels) {
-  return !p || p.nickname ? p : { ...p, nickname: labelFor(p, labels) };
+export function maskSelf(p, { selfId, selfLabel, otherLabel, pronoun }, { mine = false } = {}) {
+  if (!p) return p;
+  if (!p.nickname) return { ...p, nickname: isSelfId(p.id, selfId) ? SELF_SLOT : otherLabel };
+  return mine && p.nickname === pronoun && selfLabel === pronoun ? { ...p, nickname: SELF_SLOT } : p;
+}
+
+/**
+ * 엔진 결과의 표식을 내 표시명으로 되돌린 사본.
+ * @template T
+ * @param {T} result
+ * @param {{selfLabel: string}} labels
+ * @returns {T}
+ */
+export function unmaskSelf(result, { selfLabel }) {
+  return mapStrings(result, (s) => fillSelfSlot(s, selfLabel));
 }
 
 /**
@@ -32,20 +54,22 @@ export function named(p, labels) {
  * @template T
  * @param {T} answers
  * @param {{a?: object, b?: object}|null} pair
- * @param {{selfId: string, selfLabel: string, otherLabel: string}} labels
+ * @param {{selfId: string, selfLabel: string, otherLabel: string, pronoun: string}} labels
  * @returns {T}
  */
-export function nameAnswers(answers, pair, labels) {
-  // 짧은 id 는 보통 낱말과 겹칠 수 있어 건드리지 않는다.
-  const swaps = [pair && pair.a, pair && pair.b]
+export function nameAnswers(answers, pair, { selfId, selfLabel, otherLabel, pronoun }) {
+  const a = pair && pair.a;
+  const b = pair && pair.b;
+  // [찾을 글자, 넣을 글자]. 짧은 id 는 보통 낱말과 겹칠 수 있어 건드리지 않는다.
+  const swaps = [a, b]
     .filter((p) => p && !p.nickname && typeof p.id === 'string' && p.id.length >= 8)
-    .map((p) => [p.id, labelFor(p, labels)]);
+    .map((p) => [p.id, isSelfId(p.id, selfId) ? SELF_SLOT : otherLabel]);
+  // 코드가 내 닉네임으로 대명사를 넣고 계산한 옛 답. 상대 이름이 그 글자로 끝나면 누구 것인지 모르니 둔다.
+  const bare = !!(a && a.nickname === pronoun && !String((b && b.nickname) || '').endsWith(pronoun));
+  if (bare) swaps.push([`${pronoun}이/가`, `${SELF_SLOT}이/가`]);
   if (!swaps.length) return answers;
-  const walk = (v) => {
-    if (typeof v === 'string') return swaps.reduce((s, [id, label]) => s.split(id).join(label), v);
-    if (Array.isArray(v)) return v.map(walk);
-    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
-    return v;
-  };
-  return walk(answers);
+  return mapStrings(answers, (text) => {
+    const out = swaps.reduce((s, [from, to]) => s.split(from).join(to), text);
+    return fillSelfSlot(out, bare ? pronoun : selfLabel);
+  });
 }

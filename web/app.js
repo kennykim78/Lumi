@@ -101,7 +101,7 @@ import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signa
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';
-import { named, nameAnswers } from './reportNames.js';
+import { maskSelf, unmaskSelf, nameAnswers } from './reportNames.js';
 /* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
 import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
@@ -3623,7 +3623,11 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
   const sortedKey = [selfP.id, partnerP.id].sort().join('|');
   // WAVE B: 소프트잠금 해금도 situation 반영(캐시 키·엔진 인자) — renderCouple 과 동일 차등.
   const pairwise = memo(`couple:${sortedKey}:${ctx}:${situation || ''}`, () =>
-    generatePairwise(selfP, partnerP, ctx, enginePack, situation)
+    // 호스트 = 이 기기의 나 — 코드가 닉네임으로 준 「나」의 주격은 「내가」(표식 → 되돌림).
+    unmaskSelf(
+      generatePairwise(maskSelf(selfP, reportNameLabels(), { mine: true }), partnerP, ctx, enginePack, situation),
+      reportNameLabels()
+    )
   );
   const rax = memo(`relaxes:${sortedKey}:${ctx}:${situation || ''}`, () =>
     relationAxes(selfP, partnerP, ctx, { 'relation-axes': axesPack || {} }, situation)
@@ -5031,7 +5035,10 @@ function computeReportAnswers(pair, pack, when) {
   const situation = pair && pair.situation;
   const report =
     a && b
-      ? generateReport(named(a, reportNameLabels()), named(b, reportNameLabels()), pair.ctx, { report: pack }, undefined, situation)
+      ? unmaskSelf(
+          generateReport(maskSelf(a, reportNameLabels(), { mine: true }), maskSelf(b, reportNameLabels()), pair.ctx, { report: pack }, undefined, situation),
+          reportNameLabels()
+        )
       : { score: 0, band: 'mid', sections: [] };
   // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수(결정론·엔진 순수 · 기준일 = when).
   const forecastPoints = a && b ? forecastPointsFor(a, b, when) : [];
@@ -5053,7 +5060,7 @@ function computeReportAnswers(pair, pack, when) {
 
 /** 닉네임 없는 사람의 리포트 표시명(내 쪽 = 저장한 이름 또는 「나」). 시드·pairKey 에는 흐르지 않는다. */
 function reportNameLabels() {
-  return { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous') };
+  return { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous'), pronoun: t('me') };
 }
 
 /**
