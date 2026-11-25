@@ -44,6 +44,7 @@ import { installErrorReporting } from './errorReport.js';
 // SituationCard(구 홈 카드 컴포넌트)는 P5 홈 리디자인(situationTile 인라인)으로 미사용 —
 // 컴포넌트 파일은 보존(다른 진입/RN 전환 seam), app.js 에선 import 제거(dead import 방지).
 import { Mascot, mascotForSituation } from './ui/mascot.js';
+import { enableDeferredFonts, takeStaticIntro, splashRemainingMs, introVisibleMs } from './bootIntro.js';
 import { navIcon } from './ui/navIcon.js';
 // F2: 구조 글리프(자물쇠·새싹) 인라인 SVG — 남은 UI 이모지 이식(표시 계층만·엔진 무관).
 import { sectionIcon } from './ui/sectionIcon.js';
@@ -7744,6 +7745,39 @@ function emptyIllustration() {
  */
 function showSplash(root) {
   return new Promise((resolve) => {
+    let reduce = false;
+    try {
+      reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      reduce = false;
+    }
+    // C-1b A안: index.html 이 #app 에 정적 달(96px · 글자 0)을 이미 칠했으면 **그 노드를 그대로 이어받는다**
+    //   — 옮기지 않고(앵커 고정) 다시 페이드하지 않고(달 노드엔 애니메이션 0) 1.2초를 처음부터 다시 세지 않는다.
+    //   남은 대기가 있으면 같은 자리에 별·로고·태그라인만 겹쳐 띄운다(옛 스플래시 흐름과 같은 좌표 · base.css .c1b-intro__copy).
+    //   남은 대기 0(느린 회선) · reduced-motion = 글자 0 · 곧바로 다음 단계(폼이 replaceChildren 로 갈음).
+    const intro = takeStaticIntro(root);
+    if (intro) {
+      const remaining = reduce ? 0 : splashRemainingMs(1200, introVisibleMs(typeof performance === 'object' ? performance : null));
+      if (remaining <= 0) {
+        resolve();
+        return;
+      }
+      const layer = el('div', 'c1b-intro__layer');
+      for (let i = 1; i <= 3; i += 1) {
+        const star = el('span', 'onboarding-splash__star onboarding-splash__star--' + i);
+        star.setAttribute('aria-hidden', 'true');
+        layer.appendChild(star);
+      }
+      const copy = el('div', 'c1b-intro__copy');
+      copy.appendChild(yeonaWordmark('yeona-logo--xl onboarding-splash__logo'));
+      copy.appendChild(el('p', 'onboarding-splash__tagline t-body t-muted', t('app.splashTagline')));
+      layer.appendChild(copy);
+      intro.appendChild(layer);
+      // 장식 덩어리(aria-hidden)에 글자가 들어왔으니 낭독기에 열어 준다 — 달은 SVG 자체가 aria-hidden 이라 그대로 숨는다.
+      intro.removeAttribute('aria-hidden');
+      setTimeout(resolve, remaining);
+      return;
+    }
     const wrap = el('section', 'onboarding-splash stack');
     // 배경 장식 별 3개(마름모 · 컴프 4a :39-41). 색=band/token 토큰(gold/mauve/green), 인라인 hex 0.
     // 장식이므로 aria-hidden. 절대 위치는 CSS(--star-* modifier)로.
@@ -7758,12 +7792,6 @@ function showSplash(root) {
     wrap.appendChild(yeonaWordmark('yeona-logo--xl onboarding-splash__logo'));
     wrap.appendChild(el('p', 'onboarding-splash__tagline t-body t-muted', t('app.splashTagline')));
     root.replaceChildren(wrap);
-    let reduce = false;
-    try {
-      reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch {
-      reduce = false;
-    }
     if (reduce) {
       resolve();
       return;
@@ -8662,6 +8690,7 @@ function mountViewportNotice() {
 }
 
 export async function boot() {
+  enableDeferredFonts(document); // C-1b: fonts.css 는 media=print 로 비차단 적재 — 실리면 켠다(인라인 onload 0 · CSP)
   /* (205b) 설정 읽기를 i18n 과 나란히 시작한다(판정 `0402 §3-2` ②) — 빈 화면 = 둘 중 늦은 쪽(합이 아니다).
    *   이 순서가 맞는 이유: getCountry() 는 initI18n 의 첫 await 전 동기 구간에서 정해진다(i18nClient.js · configReadOnce.test.js B1 이 문다). */
   const i18nReady = initI18n(); // navigator.language 자동 감지

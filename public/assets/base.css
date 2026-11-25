@@ -3676,6 +3676,50 @@ body.has-tabbar .install-banner {
   }
 }
 
+/* ── C-1b 첫 인트로 A안 — index.html 정적 #app 달(96px · 글자 0 · 정지) ──────────
+ * 근거 = _workspace/design/C1b-intro/NOTES.md · a.html:15-16. 옛 스플래시(.onboarding-splash 82vh 세로 가운데 흐름)에서
+ * 달이 서던 자리와 같은 좌표에 **절대 앵커**로 박는다 — 41vh 는 82vh 상자의 가운데 · 94px = 흐름 높이(달 96 + md + 로고 44 + md + 태그 24) 의 절반.
+ * 앱이 이어받을 때(web/app.js showSplash) 달 노드는 그대로 두고 .c1b-intro__layer(별·로고·태그라인)만 겹쳐 띄운다
+ * → 달 이동 0 · 달 재페이드 0(애니메이션은 layer 에만). 색 = 토큰(mascot.js SHAPES.moon 의 var) · hex 0.
+ * 시험 = web/bootIntro.test.js I4(이 규칙 문자열) · web/bootIntroRender.test.js(실렌더 좌표). */
+.c1b-intro {
+  position: relative;
+  min-height: 82vh;
+  pointer-events: none;
+}
+.c1b-intro__anchor {
+  position: absolute;
+  left: 50%;
+  top: calc(41vh - 94px);
+  width: 96px;
+  height: 96px;
+  transform: translateX(-50%);
+}
+.c1b-intro__anchor .mascot {
+  display: block;
+}
+.c1b-intro__layer {
+  position: absolute;
+  inset: 0;
+}
+.c1b-intro__copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(41vh - 94px + 96px + var(--space-md));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .c1b-intro__layer {
+    animation: lumi-splash-fade 600ms ease both;
+  }
+}
+/* ── C-1b 끝 ── */
+
 /* ── P8 온보딩 내 정보 — 생년월일이 주인공(hero) + 선택 정보 접기 ─────────────
  * person-group 첫 필드(=생년월일)를 크게(높이·글자). 이름/접힌 성별·생시는 기본 크기. */
 .onboarding-profile .person-group > .field:first-of-type .input {
