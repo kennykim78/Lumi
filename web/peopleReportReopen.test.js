@@ -40,7 +40,9 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
    그 자리의 「나」/「내가」 치환뿐(HEAD 워크트리 대조 · 노드 340 동수 · 남은 anon_ 0). */
 /* 2026-11-25 갱신 2(옛 56fd9c87…): 추이 그래프에 요일 줄(.report-view__forecast-days-wrap)이 붙고 현재점이 첫 점(오늘)으로 옮겼다.
    새 상자에서 그 줄을 빼고 점을 마지막 점으로 되돌리면 옛 해시와 바이트 동일(실측) = 차이는 그 둘뿐. */
-const HEAD_BC_BOX_SHA256 = '0344b6fc31fdd30e841b729d593f2015bb62537a8196a64c13c5a12476e3d16e';
+/* 2026-11-26 갱신 3(옛 0344b6fc…): 아카이브 총평(.report-view__hero)에서 TL;DR 요약과 겹치던 첫 문장이 빠졌고, 정렬 막대 5칸의
+   fill 이 --token-{good,mid,caution}-bg → --chart-bar-{good,mid,caution} 이 됐다. 새 상자에서 그 둘을 되돌리면 옛 해시와 바이트 동일(실측). */
+const HEAD_BC_BOX_SHA256 = '44cb2c6ffe86eff7286af66b9a9d5c4bcdca4062732606fc55359dc6a176a9d3';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',
