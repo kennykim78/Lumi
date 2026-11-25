@@ -36,7 +36,9 @@ let SKIP = false;
 try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
 
 /** HEAD(이 고침 전) 두 독립 실측에서 바이트 동일을 확인한 B·C 상자 해시(§위 docstring). */
-const HEAD_BC_BOX_SHA256 = 'eaad7ca13386182ae5c2d8877e3c96abe642df41b57a78634664f4017907fc6d';
+/* 2026-11-25 갱신(옛 eaad7ca1…): 옛 상자는 본문에 self id(anon_…) 21곳이 박힌 결함 상태였다. 새 상자와의 차이 =
+   그 자리의 「나」/「내가」 치환뿐(HEAD 워크트리 대조 · 노드 340 동수 · 남은 anon_ 0). */
+const HEAD_BC_BOX_SHA256 = '56fd9c87a04d5db9303b167ac5b4aa35b7db5602be2d038de3fb7982779156b4';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',

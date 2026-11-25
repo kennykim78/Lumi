@@ -100,6 +100,7 @@ import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signa
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';
+import { named, nameAnswers } from './reportNames.js';
 /* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
 import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
@@ -5024,7 +5025,7 @@ function computeReportAnswers(pair, pack, when) {
   const situation = pair && pair.situation;
   const report =
     a && b
-      ? generateReport(a, b, pair.ctx, { report: pack }, undefined, situation)
+      ? generateReport(named(a, reportNameLabels()), named(b, reportNameLabels()), pair.ctx, { report: pack }, undefined, situation)
       : { score: 0, band: 'mid', sections: [] };
   // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수(결정론·엔진 순수 · 기준일 = when).
   const forecastPoints = a && b ? forecastPointsFor(a, b, when) : [];
@@ -5044,6 +5045,11 @@ function computeReportAnswers(pair, pack, when) {
   return { report, forecastPoints, weekAction };
 }
 
+/** 닉네임 없는 사람의 리포트 표시명(내 쪽 = 저장한 이름 또는 「나」). 시드·pairKey 에는 흐르지 않는다. */
+function reportNameLabels() {
+  return { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous') };
+}
+
 /**
  * ★0324 「옷」을 입혀 그린다 — 저장된(또는 방금 계산한) 답만 읽는다. ⛔엔진·결정론 픽 호출 0.
  * 「옷」(얼리지 않는 것): `t()` 라벨 전부 · 조사 해소(`applyLocaleText`) · 슬롯 라벨(`resolveSlots` + `t`) ·
@@ -5055,7 +5061,9 @@ function computeReportAnswers(pair, pack, when) {
  * @param {string} language 콘텐츠 로케일
  * @returns {HTMLElement}
  */
-function renderReportAnswers(answers, pair, meta, opts, language) {
+function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
+  // 닉네임 없이 저장된 답은 문장에 id 가 박혀 있다 — 조사 해소 전에 표시명으로 바꾼다.
+  const answers = nameAnswers(storedOrFresh, pair, reportNameLabels());
   const report = answers.report;
   const b = pair && pair.b;
   const situation = pair && pair.situation;

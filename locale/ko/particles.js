@@ -47,6 +47,9 @@ const PAIRS = {
 // 마커 하나 바로 앞의 글자를 캡처. \(이\)랑 · \(으\)로 는 괄호 이스케이프.
 const MARKER_RE = /(.)(은\/는|이\/가|을\/를|와\/과|\(이\)랑|\(으\)로|아\/야)/g;
 
+// 대명사 「나」+주격은 「내가」. 앞이 글자면 이름(유나·Ana나)이라 건드리지 않는다.
+const SELF_SUBJECT_RE = /(^|[^\p{L}])나이\/가/gu;
+
 /**
  * 텍스트 안의 조사쌍 마커를 직전 글자 받침에 맞게 해소한다.
  * 마커가 없으면 원문을 그대로 반환. 여러 마커가 있어도 각각 독립 판정.
@@ -55,7 +58,7 @@ const MARKER_RE = /(.)(은\/는|이\/가|을\/를|와\/과|\(이\)랑|\(으\)로
  */
 export function resolveParticles(text) {
   if (text == null) return text;
-  return String(text).replace(MARKER_RE, (_m, prev, marker) => {
+  return String(text).replace(SELF_SUBJECT_RE, '$1내가').replace(MARKER_RE, (_m, prev, marker) => {
     const forms = PAIRS[marker];
     if (!forms) return prev + marker; // 안전: 미지원 마커는 원문 보존
     const [withJong, withoutJong] = forms;

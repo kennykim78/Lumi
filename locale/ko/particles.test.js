@@ -131,3 +131,12 @@ test('null/undefined 안전', () => {
   assert.equal(resolveParticles(null), null);
   assert.equal(resolveParticles(undefined), undefined);
 });
+
+test('홀로 선 「나」+이/가 → 「내가」 (이름 안 적은 내 리포트)', () => {
+  assert.equal(resolveParticles('나이/가 먼저 물어 보세요'), '내가 먼저 물어 보세요');
+  assert.equal(resolveParticles('오늘은 나이/가, 내일은 SY이/가'), '오늘은 내가, 내일은 SY가');
+  // 「나」로 끝나는 이름은 그대로.
+  assert.equal(resolveParticles('유나이/가 웃어요'), '유나가 웃어요');
+  assert.equal(resolveParticles('Ana나이/가'), 'Ana나가');
+  assert.equal(resolveParticles('나은/는 나와/과 나의'), '나는 나와 나의');
+});
