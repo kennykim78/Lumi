@@ -5,7 +5,7 @@
  *  - 순수: 입력(숫자·키·라벨) → SVG **문자열** 반환. 문서/노드 생성 0, Math.random/Date.now 0(결정론).
  *  - 불변 #1·#2: 여기엔 한글·t()·엔진 구조 키(samhap 등)를 넣지 않는다. 모든 노출 문자열(라벨·aria)은
  *    호출자가 로케일 해소해 인자로 전달한다. 방향(up/flat/down)만 구조 신호로 받는다.
- *  - 색은 design.md 토큰 CSS 변수만(인라인 hex 금지): var(--token-*-fg/bg)·var(--trend-*-color)·
+ *  - 색은 design.md 토큰 CSS 변수만(인라인 hex 금지): var(--token-*-fg/bg)·var(--chart-bar-*)·var(--trend-*-color)·
  *    var(--color-primary)·var(--color-border)·var(--color-text)·var(--color-text-muted).
  *  - 접근성(계약 5): 모든 <svg> role="img" + aria-label(호출자 제공). 색 단독 의미전달 금지 →
  *    값마다 수치 또는 방향 기호(▲■▼)를 <text>로 병기.
@@ -57,7 +57,7 @@ function polar(cx, cy, r, angleDeg) {
 const DIR_RANK = { up: 0, flat: 1, down: 2 };
 const DIR_SYMBOL = { up: '▲', flat: '■', down: '▼' };
 const DIR_LEN = { up: 1, flat: 0.6, down: 0.35 }; // 방향 3계단 고정 비율
-const DIR_BG = { up: '--token-good-bg', flat: '--token-mid-bg', down: '--token-caution-bg' };
+const DIR_BG = { up: '--chart-bar-good', flat: '--chart-bar-mid', down: '--chart-bar-caution' };
 const DIR_FG = { up: '--token-good-fg', flat: '--trend-flat-color', down: '--token-caution-fg' };
 
 function normDir(d) {
@@ -99,7 +99,7 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
     const symX = P + trackW + 8;
     const labX = symX + 16;
 
-    // 트랙(중립 외곽) + 방향 막대(band bg 채움).
+    // 트랙(중립 외곽) + 방향 막대(--chart-bar-* 채움: 라이트 band bg · 다크 band fg).
     const track = `<rect x="${P}" y="${barY}" width="${trackW}" height="${barH}" rx="${barH / 2}" `
       + `fill="none" stroke="var(--color-border)" stroke-width="1"/>`;
     const bar = `<rect x="${P}" y="${barY}" width="${barW}" height="${barH}" rx="${barH / 2}" `

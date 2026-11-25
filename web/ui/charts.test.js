@@ -73,7 +73,7 @@ test('sortedBars: 행 수 = items 수 · keyLabel 각주', () => {
     ariaLabel: 'x',
   });
   // 막대(방향 색 채움 rect)는 행당 1개.
-  const bars = svg.match(/fill="var\(--token-(good|mid|caution)-bg\)"/g) || [];
+  const bars = svg.match(/fill="var\(--chart-bar-(good|mid|caution)\)"/g) || [];
   assert.equal(bars.length, 2, '행당 방향 막대 1개');
   assert.ok(svg.includes('삼합'), 'keyLabel 각주 병기');
 });

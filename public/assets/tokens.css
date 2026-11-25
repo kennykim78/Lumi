@@ -43,6 +43,10 @@
   --token-mid-bg: #F6EFDD;
   --token-caution-fg: #B98BB0;
   --token-caution-bg: #F2E8F0;
+  /* 정렬 막대 채움 전용 역할(charts.js sortedBars). 라이트 = band bg · 다크 두 블록 = band fg(새 색 0). */
+  --chart-bar-good: var(--token-good-bg);
+  --chart-bar-mid: var(--token-mid-bg);
+  --chart-bar-caution: var(--token-caution-bg);
 
   /* ── §2.17 글자 역할 토큰 2개(CT-1 · Kenny 2026-11-14) ────────────
      행동 안내 글자 · 삭제 진입 글자만. 장식·데이터(--token-caution-fg · band · --color-text-faint)는 불변.
@@ -401,6 +405,10 @@
     --token-mid-bg: var(--color-surface-alt);
     --token-caution-fg: #D8AFD0;
     --token-caution-bg: var(--color-surface-alt);
+    /* 막대는 bg 가 바탕에 묻힌다 → 같은 band 의 fg. */
+    --chart-bar-good: var(--token-good-fg);
+    --chart-bar-mid: var(--token-mid-fg);
+    --chart-bar-caution: var(--token-caution-fg);
     /* §2.17 다크 = 같은 역할의 기존 다크 토큰(새 색 0). */
     --action-help-fg: var(--color-text-muted);
     --action-destructive-fg: var(--token-caution-fg);
@@ -512,6 +520,9 @@
   --token-mid-bg: var(--color-surface-alt);
   --token-caution-fg: #D8AFD0;
   --token-caution-bg: var(--color-surface-alt);
+  --chart-bar-good: var(--token-good-fg);
+  --chart-bar-mid: var(--token-mid-fg);
+  --chart-bar-caution: var(--token-caution-fg);
   /* §2.17 다크 = 같은 역할의 기존 다크 토큰(새 색 0). */
   --action-help-fg: var(--color-text-muted);
   --action-destructive-fg: var(--token-caution-fg);

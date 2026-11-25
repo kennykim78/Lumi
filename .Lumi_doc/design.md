@@ -176,6 +176,7 @@ LUMI는 전통적인 "신비롭고 복잡한 운세앱"의 외형을 **철저히
 - **다크 없는 면 위 글자 = 라이트 고정(FX-C · D-C1):** v2 면(`.v2-steps` · `.v2-report`)은 바탕이 다크를 따르지 않는다(`tokens-v2.css` 다크 블록 0). 그 안에서는 `--action-help-fg` 를 `--action-help-fg-on-light`(`#6E6A63` · `:root` 에만 · 새 색 0)로 면 범위 재선언한다 — OS 다크에서도 5.15:1(안 하면 `#9A958C` 2.85:1). 바탕이 다크를 따르는 v1 면은 위 표 그대로. 잠금 = `web/actionHelpTokens.test.js` T8.
 - **대비 계산(출처):** Codex 1회차(`_workspace/0430/codex-design/r1/NOTES.md` · `contrast.json`) + PM 재계산(상대휘도 정의: 채널 s≤0.04045 → s/12.92, 아니면 ((s+0.055)/1.055)^2.4 · L=0.2126R+0.7152G+0.0722B · (L밝+0.05)/(L어두+0.05)). 시안 = `_workspace/0430/codex-design/r1/ct.html`.
 - 정의 = `public/assets/tokens.css` `:root` + 다크 두 블록. 잠금 = `web/actionHelpTokens.test.js`.
+- **정렬 막대 채움 토큰:** `--chart-bar-good/mid/caution`(`charts.js` `sortedBars` 전속) = 라이트 `var(--token-*-bg)` · 다크 두 블록 `var(--token-*-fg)`(다크의 `*-bg` 는 `surface-alt` 폴백이라 막대가 안 보인다 · 새 색 0). 잠금 = `web/ui/chartBarTokens.test.js`.
 
 ### 2.18 Replay 카드 컴포넌트 토큰 ★ FX-D (0431 행 2 · 통 A)
 
