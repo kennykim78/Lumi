@@ -16,7 +16,7 @@
  *   R1 재방문(생일 저장) 홈 · R2 딥링크 #/settings · R3 게스트 #/party/:id → 정적 인트로가 사라지고 인계 글자 0 · 온보딩 폼 0.
  *   J1 ★app.js 실패 → 달이 A 기하(내용 상자 가운데 · top = 패딩 + 41vh − 94)에 남고 문서 글자 0.
  *   F1 fonts.css 실패 → 폼이 서고 글자가 그려진다(높이 > 0 · Noto 면 적재 0 = 시스템 폴백).
- *   F2 ★fonts.css 3초 지연 → FCP < 3000(렌더 차단 0).
+ *   F2 ★fonts.css 응답을 쥔 채 첫 칠이 온다(렌더 차단 0 · 순서 판정 · 차단형 변조는 빨강).
  *   S1 옛 캐시 HTML(#app 빈 꼴) + 새 app.js → 옛 스플래시로 폼까지(오류 0) · S2 새 HTML + 인트로 규칙 없는 옛 base.css → 폼까지(오류 0).
  *
  * ⚠️이 자가 못 보는 것: 실기기·Safari·카카오 인앱 · 실서버 CSP 헤더 · 느린 회선 절대 시각(측정은 `_workspace/c1b-impl/` 일회성) ·
@@ -112,7 +112,7 @@ async function withEnv(fn) {
   ENV = { base, browser };
   try { return await fn(); } finally { ENV = null; await browser.close(); server.close(); }
 }
-async function open({ seed = null, width = 390, height = 844, locale = 'ko-KR', colorScheme = 'light', reducedMotion = 'no-preference', hash = '', route = null } = {}) {
+async function open({ seed = null, width = 390, height = 844, locale = 'ko-KR', colorScheme = 'light', reducedMotion = 'no-preference', hash = '', route = null, waitUntil = 'load' } = {}) {
   const ctx = await ENV.browser.newContext({ viewport: { width, height }, locale, colorScheme, reducedMotion });
   await ctx.addInitScript((s) => {
     if (sessionStorage.getItem('__seeded')) return;
@@ -126,7 +126,7 @@ async function open({ seed = null, width = 390, height = 844, locale = 'ko-KR', 
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
   if (route) await route(page);
-  await page.goto(`${ENV.base}/public/index.html${hash}`);
+  await page.goto(`${ENV.base}/public/index.html${hash}`, { waitUntil });
   return { ctx, page, errors };
 }
 const data = (page) => page.evaluate(() => window.__c1b);
@@ -291,6 +291,53 @@ test('J1 ★app.js 실패 — 달이 A 기하에 남고 글자 0', OPTS, async (
   });
 });
 
+/**
+ * F2 판정 = **순서**(절대 ms 문턱 0). fonts.css 응답을 시험이 쥐고 있고, 첫 칠이 확인된 뒤에야 푼다 —
+ * 쥔 동안 칠했으면 렌더 차단이 아니다. 차단형이면 풀기 전에는 첫 칠이 영영 없다.
+ * 옛 판정(3초 지연 · FCP < 3000)은 FCP 가 app.js 적재를 따라가 전수 부하에서 5824 로 빨개졌다(2026-11-26).
+ * 대기 상한은 「안 온다」를 끊는 용도라 넉넉히 둔다(성능 문턱 아님). 어긋난 칸 목록을 돌려준다.
+ */
+async function fontsHeldPaint(label, { mutate = null, waitMs = 60000 } = {}) {
+  const bad = [];
+  let release;
+  const held = new Promise((ok) => { release = ok; });
+  let asked = 0;
+  const d = await open({
+    route: async (p) => {
+      if (mutate) await mutate(p);
+      await p.route('**/assets/fonts.css', async (r) => { asked += 1; await held; await r.continue().catch(() => {}); });
+    },
+    waitUntil: 'commit', // 차단형 변조는 쥔 동안 load 가 안 온다 — 이동을 load 에 걸지 않는다
+  });
+  try {
+    await d.page.waitForFunction(() => window.__c1b && window.__c1b.fcp != null, null, { timeout: waitMs })
+      .catch(() => bad.push(`${label}: fonts.css 를 쥔 동안 첫 칠 0 — 렌더가 글꼴을 기다린다`));
+    if (asked < 1) bad.push(`${label}: fonts.css 요청 0 — 쥔 것이 없다`);
+    release();
+    if (!bad.length) {
+      await d.page.waitForFunction(() => { const l = document.querySelector('link[href*="fonts.css"]'); return l && l.media === 'all'; }, null, { timeout: 15000 })
+        .catch(() => bad.push(`${label}: 적재 뒤에도 media 가 all 이 아니다`));
+    }
+  } finally {
+    release();
+    await d.ctx.close();
+  }
+  return bad;
+}
+
+test('F2 변조 ★fonts.css 를 차단형으로 되돌리면 순서 판정이 빨개진다', OPTS, async () => {
+  const html = await readFile(join(ROOT, 'public/index.html'), 'utf8');
+  const blocking = html.replace(' media="print" />', ' />');
+  assert.notEqual(blocking, html, '변조가 아무것도 안 바꿨다');
+  await withEnv(async () => {
+    const bad = await fontsHeldPaint('MU', {
+      mutate: (p) => p.route('**/public/index.html', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: blocking })),
+      waitMs: 8000,
+    });
+    assert.deepEqual(bad, ['MU: fonts.css 를 쥔 동안 첫 칠 0 — 렌더가 글꼴을 기다린다']);
+  });
+});
+
 test('F1·F2 ★fonts.css — 실패해도 읽힌다 · 늦어도 첫 칠을 안 막는다', OPTS, async () => {
   await withEnv(async () => {
     const bad = [];
@@ -310,16 +357,7 @@ test('F1·F2 ★fonts.css — 실패해도 읽힌다 · 늦어도 첫 칠을 안
     } finally {
       await f1.ctx.close();
     }
-    const f2 = await open({ route: (p) => p.route('**/assets/fonts.css', async (r) => { await new Promise((ok) => setTimeout(ok, 3000)); await r.continue(); }) });
-    try {
-      await f2.page.waitForFunction(() => window.__c1b && window.__c1b.fcp != null, null, { timeout: 15000 });
-      const fcp = (await data(f2.page)).fcp;
-      if (!(fcp < 3000)) bad.push(`F2: FCP ${fcp} — fonts.css 를 기다렸다`);
-      const media = await f2.page.evaluate(() => { const l = document.querySelector('link[href*="fonts.css"]'); return l && l.media; });
-      await f2.page.waitForFunction(() => { const l = document.querySelector('link[href*="fonts.css"]'); return l && l.media === 'all'; }, null, { timeout: 15000 }).catch(() => bad.push(`F2: 적재 뒤에도 media=${media}`));
-    } finally {
-      await f2.ctx.close();
-    }
+    bad.push(...(await fontsHeldPaint('F2')));
     assert.deepEqual(bad, []);
   });
 });
