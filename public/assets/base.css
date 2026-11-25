@@ -645,11 +645,11 @@ svg {
 }
 
 /* ── ReportView P9 — 15섹션(hero·breakdown·phases·dialog·hourHabit·numPair·forecast) ── */
-/* hero: 서두 큰 총평 — 넓은 여백·본문보다 큰 리드. */
+/* hero: 총평의 나머지 문장 — 본문 리드(body-relaxed) · 넓은 여백. */
 .report-view__hero {
-  font-size: var(--type-h1-size);
-  line-height: var(--type-h1-line);
-  font-weight: var(--type-h1-weight);
+  font-size: var(--type-body-relaxed-size);
+  line-height: var(--type-body-relaxed-line);
+  font-weight: var(--type-body-relaxed-weight);
   color: var(--color-text);
   padding: var(--space-lg) 0;
 }

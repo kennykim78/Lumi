@@ -301,6 +301,20 @@ test('F2: 구 리포트(신규 필드 전무) 하위호환 — 크래시 0·4섹
   assert.equal(byClass(view, 'report-view__hero').length, 0, 'hero 없음');
 });
 
+test('총평: TL;DR 이 보인 첫 문장은 아카이브 총평에서 빠진다 — 남은 문장 없으면 노드 없음 · 글자 유실 0', () => {
+  const textOf = (view, cls) => byClass(view, cls).map((n) => allText(n).trim());
+  for (const [first, rest] of [
+    ['첫 문장이에요.', '둘째 문장이에요. 셋째 문장이죠!'],
+    ['한 문장뿐이에요.', ''],
+    ['마침표 없는 총평', ''],
+  ]) {
+    const hero = rest ? `${first} ${rest}` : first;
+    const view = ReportView({ ...OPTS, report: { score: 70, hero, sections: [], reasons: [{ axis: 'element', text: '근거예요.' }] } });
+    assert.deepEqual(textOf(view, 'report-tldr__summary'), [first], hero);
+    assert.deepEqual(textOf(view, 'report-view__hero'), rest ? [rest] : [], hero);
+  }
+});
+
 test('2b: 렌즈 콜아웃 — situation 있으면 최상단 렌즈+focus phase 배지, 없으면 미렌더', () => {
   const a = personFromRaw({ id: 'p:a', birth: '1990-03-21', nickname: '민수' });
   const b = personFromRaw({ id: 'p:b', birth: '1993-07-11', nickname: '지연' });

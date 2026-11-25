@@ -268,7 +268,7 @@ export function ReportView(opts) {
     tldr.appendChild(row);
   }
 
-  // 요약 문단(콤프 1e · 16px) = hero 총평 첫 문장(한 줄 평결). 아카이브 총평 그룹은 전문 보존.
+  // 요약 문단(콤프 1e · 16px) = hero 총평 첫 문장(한 줄 평결). 아카이브 총평 그룹은 나머지 문장(heroNode).
   if (report.hero) {
     const summary = document.createElement('p');
     summary.className = 'report-tldr__summary t-body-relaxed';
@@ -527,13 +527,15 @@ export function ReportView(opts) {
     return rBlock;
   }
 
-  // ── hero 노드(아카이브 · 큰 총평 전문) ───────────────────────────────────
+  // ── hero 노드(아카이브 · 총평의 나머지) ──────────────────────────────────
+  //   첫 문장은 TL;DR 요약이 이미 보였다 → 그 뒤만. 남는 문장이 없으면 노드 없음.
   function heroNode() {
-    if (!report.hero) return null;
+    const rest = String(report.hero || '').trim().slice(firstSentence(report.hero).length).trim();
+    if (!rest) return null;
     const heroBlock = document.createElement('div');
     heroBlock.className = 'report-view__hero';
     heroBlock.id = `${uid}-hero`;
-    heroBlock.textContent = report.hero;
+    heroBlock.textContent = rest;
     return heroBlock;
   }
 
@@ -594,7 +596,7 @@ export function ReportView(opts) {
 
   /* 그룹 조립(콤프 1e 접힌 섹션 그룹) — 5그룹 · 총평·시간의 흐름 기본 펼침 · 나머지 접힘.
    *   그룹 KEY(=GROUP_ICON/data-group·계측 SSOT)는 보존, LABEL/내용만 콤프 매핑으로 재배치:
-   *     overview → 총평(hero 전문)                        · report-overview(문서)
+   *     overview → 총평(hero 둘째 문장부터)               · report-overview(문서)
    *     phases   → 시간의 흐름(스파크라인 + 주/달 예보)    · report-timeline(오름 점)
    *     strengths→ 다섯 신호(breakdown 5축 + 오행 + 근거)  · report-signals(점 격자)
    *     advice   → 대화 가이드(조언 + 추천/피할 말)        · report-dialog(말풍선)
