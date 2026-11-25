@@ -258,6 +258,27 @@ test('W3-1: 실팩 전 경로 — 코치 TL;DR + 5그룹 아카이브 + 차트 3
   assert.ok(allText(callout[0]).includes(weekAction), '콜아웃 복사 문장 = 이번 주 행동');
 });
 
+test('오행 그림 aria: 라벨 치환 뒤 조사 해소 — ko 만(금과 · 화와)', () => {
+  const a = personFromRaw({ id: 'p:a', birth: '1990-03-21', nickname: '민수' });
+  const b = personFromRaw({ id: 'p:b', birth: '1993-07-11', nickname: '지연' });
+  const report = buildDisplay(generateReport(a, b, 'smoke', { report: pack }));
+  const ariaOf = (first, locale, template) => {
+    const view = ReportView({
+      ...OPTS,
+      locale,
+      report,
+      chartLabels: { elementAria: template, elementLabels: { ...elementLabelsOf(report), a: first, b: '목' } },
+    });
+    const holder = byClass(view, 'report-view__element')[0].children.find((c) => c.className === 'chart-holder');
+    return holder.innerHTML.match(/aria-label="([^"]*)"/)[1];
+  };
+  const template = tr('report.chart.elementAria');
+  assert.match(ariaOf('금', 'ko', template), /A 금과 B 목의/);
+  assert.match(ariaOf('화', 'ko', template), /A 화와 B 목의/);
+  // ko 가 아니면 해소기가 돌지 않는다(글자 그대로).
+  assert.equal(ariaOf('Kim', 'vi', 'A {a}와/과 B {b}'), 'A Kim와/과 B 목');
+});
+
 test('F2: 생시 미제공 → hourHabit 섹션 미표시(하위호환)', () => {
   const a = personFromRaw({ id: 'p:a', birth: '1990-03-21', nickname: '민수' });
   const b = personFromRaw({ id: 'p:b', birth: '1993-07-11', nickname: '지연' });

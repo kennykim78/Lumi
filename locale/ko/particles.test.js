@@ -58,6 +58,12 @@ test('(으)로: 받침 → 으로, 무받침 → 로', () => {
   assert.equal(resolveParticles('철수(으)로'), '철수로');
 });
 
+test('(으)로: ㄹ 받침은 「로」 (서울로 · 하늘로) · 다른 마커는 ㄹ 도 받침 있음', () => {
+  assert.equal(resolveParticles('서울(으)로'), '서울로');
+  assert.equal(resolveParticles('하늘(으)로'), '하늘로');
+  assert.equal(resolveParticles('하늘은/는 하늘이/가 하늘을/를 하늘와/과'), '하늘은 하늘이 하늘을 하늘과');
+});
+
 test('영문 이름 "Kevin"+이/가 → 기본(무받침) 가', () => {
   assert.equal(resolveParticles('Kevin이/가'), 'Kevin가');
 });

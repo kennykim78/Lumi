@@ -1155,7 +1155,7 @@
     "chart": {
       "breakdownAria": "다섯 갈래 기여 방향 요약 — 끌어올림 {up}, 무난 {flat}, 조심 {down}",
       "elementTitle": "두 사람의 오행 흐름",
-      "elementAria": "A {a}와 B {b}의 오행 관계 방향 다이어그램",
+      "elementAria": "A {a}와/과 B {b}의 오행 관계 방향 다이어그램",
       "forecastTitle": "앞으로 7일 케미 점수",
       "forecastAria": "다가오는 7일 케미 점수 곡선 — 최고 {hi}, 최저 {lo}"
     },

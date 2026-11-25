@@ -118,9 +118,9 @@
   { "id": "c_missionRole_spicy_02", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}이/가 오늘 30분 동안 모두의 이름 뒤에 '님' 붙여 부르기." },
   { "id": "c_missionRole_spicy_03", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "{A}이/가 다음 게임의 벌칙을 즉석에서 하나 만들어 발표하기." },
 
-  { "id": "c_bestMatch_pos_12", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}는 한 명이 웃으면 다른 한 명도 따라 웃는, 거울 같은 짝이에요." },
+  { "id": "c_bestMatch_pos_12", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}은/는 한 명이 웃으면 다른 한 명도 따라 웃는, 거울 같은 짝이에요." },
   { "id": "c_bestMatch_pos_13", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}은/는 오늘 유독 편한 짝. 무슨 얘길 꺼내도 자연스럽게 받아주는 사이예요." },
-  { "id": "c_bestMatch_pos_14", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "오늘 {A}와/과 {B}는 대화가 잘 붙어요. 서로의 말끝을 다정하게 이어받아요." },
+  { "id": "c_bestMatch_pos_14", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "오늘 {A}와/과 {B}은/는 대화가 잘 붙어요. 서로의 말끝을 다정하게 이어받아요." },
   { "id": "c_bestMatch_pos_15", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}(이)랑 {B}, 오늘은 결이 딱 맞아요. 긴 설명 없이도 마음이 통하는 조합이에요." },
   { "id": "c_bestMatch_pos_16", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}이/가 이야기를 열면 {B}이/가 곱게 받아요. 오늘 이 둘 곁이 따뜻한 자리예요." },
 

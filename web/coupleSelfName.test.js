@@ -41,8 +41,8 @@ export function fillTemplate(tpl, a, b) {
 }
 `;
 
-/* 축 문장 팩은 지금 조사 표식 없이 「{A}이 」를 쓴다 ⇒ 축 계산 길의 가림을 볼 수 없다. 표식을 단 팩으로 갈아 본다. */
-const AXES = readFileSync(join(ROOT, 'content/ko/relation-axes.json'), 'utf8').replace(/\{([AB])\}이 /g, '{$1}이/가 ');
+/* 축 문장 팩(조사쌍 표식 포함)을 실물 그대로 준다 — 축 계산 길의 가림을 본다. */
+const AXES = readFileSync(join(ROOT, 'content/ko/relation-axes.json'), 'utf8');
 
 function serve() {
   const server = createServer(async (req, res) => {

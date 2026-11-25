@@ -77,7 +77,9 @@ export function resolveParticles(text) {
     const forms = PAIRS[marker];
     if (!forms) return prev + marker; // 안전: 미지원 마커는 원문 보존
     const [withJong, withoutJong] = forms;
-    return prev + (hasJongseong(prev) ? withJong : withoutJong);
+    // (으)로 만 ㄹ 받침(종성 번호 8)이 무받침처럼 「로」를 받는다.
+    const rieulRo = marker === '(으)로' && hasJongseong(prev) && (prev.charCodeAt(0) - 0xac00) % 28 === 8;
+    return prev + (hasJongseong(prev) && !rieulRo ? withJong : withoutJong);
   });
 }
 

@@ -60,6 +60,7 @@ import { Mascot } from './mascot.js';
 import { ActionMentCard } from './ActionMentCard.js';
 // F2: 접기 그룹 아이콘을 이모지 → 컴프 톤 구조 글리프(인라인 SVG)로 이식(표시 계층만).
 import { sectionIcon } from './sectionIcon.js';
+import { applyLocaleText } from '../localeText.js';
 
 /* P5→F2 코치 접기 그룹 아이콘(구조 글리프 · 번역 대상 아님 · aria-hidden).
  * 이모지(🌤🌿🌗💬🗓) → sectionIcon 도형: 총평=문서·강약=다섯신호·국면=시간흐름·대화=말풍선·예보=기록(책갈피). */
@@ -459,8 +460,9 @@ export function ReportView(opts) {
       h.textContent = chartLabels.elementTitle;
       sec.appendChild(h);
     }
-    const aria = (chartLabels.elementAria || '')
-      .replace('{a}', elabels.a || '').replace('{b}', elabels.b || '');
+    // 라벨(오행)을 넣은 뒤에 조사를 고른다 — ko 만(applyLocaleText).
+    const aria = applyLocaleText((chartLabels.elementAria || '')
+      .replace('{a}', elabels.a || '').replace('{b}', elabels.b || ''), locale);
     sec.appendChild(chartHolder(elementDiagram({
       aToB: eRel.aToB,
       bToA: eRel.bToA,

@@ -1,6 +1,6 @@
 {
   "fortune": 8,
-  "chemistry": 4,
+  "chemistry": 5,
   "actions": 1,
   "lucky": 2,
   "party": 2,
@@ -16,7 +16,7 @@
   "starsign": 1,
   "zodiac": 3,
   "tarot": 2,
-  "relation-axes": 4,
+  "relation-axes": 5,
   "numerology": 6,
   "scenario": 14,
   "lead": 3,
