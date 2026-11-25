@@ -19,7 +19,7 @@
 #   덤프 옵션 = --single-transaction --skip-lock-tables --no-tablespaces --default-character-set=utf8mb4
 #     (공유 계정에 PROCESS · LOCK 권한이 없을 수 있다 — 미확인 · 첫 실행이 잰다).
 #
-# 비번: config 에서 읽어 umask 077 + mktemp 로 만든 [client] 옵션 파일에만 쓴다(셸 내장 printf 로 — 외부 명령 인자 0).
+# 비번: config 에서 읽어 umask 077 + noclobber(set -C)로 새로 만든(서버에 mktemp 없음 · 2026-11-25 실측) [client] 옵션 파일에만 쓴다(셸 내장 printf 로 — 외부 명령 인자 0).
 #   mysqldump · mysql **둘 다** --defaults-extra-file=<그 파일>(첫 옵션이어야 한다) · 비번 인자 0 · trap 으로 지운다.
 #   (옛 주석 「비번은 인자로만 전달(로그 미노출)」 은 거짓이었다 — 명령 인자는 같은 서버의 ps 에 보인다.)
 #
@@ -48,7 +48,7 @@ done
 [ -f "$SQL" ] || { echo "migrate.sql not found: $SQL" >&2; exit 1; }
 
 # 필요한 명령 — 하나라도 없으면 아무것도 안 한다(덤프 없이 migrate 0).
-for cmd in mysql mysqldump gzip mktemp date grep sed chmod mkdir rm; do
+for cmd in mysql mysqldump gzip date grep sed chmod mkdir rm; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "✗ 필요한 명령이 없다: $cmd — 덤프 못 함 · migrate 안 함" >&2; exit 2; }
 done
 
@@ -99,7 +99,9 @@ trap 'exit 143' TERM
 # [client] 옵션 파일 — 값은 큰따옴표로 감싸고 그 안의 백슬래시 · 큰따옴표만 백슬래시로 막는다
 #   (# · 공백이 든 비번도 그대로). printf 는 셸 내장이라 비번이 어떤 프로세스 인자에도 안 실린다.
 optval() { printf '%s' "$1" | sed 's/[\\"]/\\&/g'; }
-OPT=$(mktemp "$BK/.client.XXXXXX")
+newfile() { ( set -C; : > "$1" ) 2>/dev/null || { echo "✗ 임시 파일을 새로 못 만든다: $1 — migrate 안 함" >&2; exit 3; }; }
+newfile "$BK/.client.$$"
+OPT="$BK/.client.$$"
 chmod 600 "$OPT"
 {
   printf '[client]\n'
@@ -111,7 +113,8 @@ chmod 600 "$OPT"
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 GZ="$BK/$STAMP-$REV.sql.gz"
 [ ! -e "$GZ" ] || { echo "✗ 같은 이름 백업이 이미 있다: $GZ — migrate 안 함" >&2; exit 3; }
-RAW=$(mktemp "$BK/.dump.XXXXXX")
+newfile "$BK/.dump.$$"
+RAW="$BK/.dump.$$"
 if ! mysqldump --defaults-extra-file="$OPT" --single-transaction --skip-lock-tables --no-tablespaces --default-character-set=utf8mb4 "$DB" "$@" > "$RAW"; then
   echo "✗ 덤프 실패(mysqldump) — migrate 안 함" >&2
   exit 3
