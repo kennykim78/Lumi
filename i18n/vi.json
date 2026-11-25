@@ -671,7 +671,7 @@
     "friend": {
       "todoTitle": "[VI-TODO] 오늘 친구와 함께하면 좋을 것",
       "cta": "[VI-TODO] {name}도 불러서 같이 확인하기",
-      "reportCta": "[VI-TODO] {name}와/과의 관계 리포트 보기"
+      "reportCta": "[VI-TODO] {name} 관계 리포트 보기"
     },
     "work": {
       "headline": "[VI-TODO] 오늘 회의,\n{name}님 옆이 답이에요",
@@ -1068,7 +1068,7 @@
     "subtitle": "Phân tích sâu dòng chảy giữa hai người",
     "friend": {
       "title": "[VI-TODO] 친구와의 관계 리포트",
-      "hero": "[VI-TODO] {name}와/과 나, 우정 리포트",
+      "hero": "[VI-TODO] {name}, 나 — 우정 리포트",
       "subtitle": "[VI-TODO] 오래 볼 사이인지, 어떤 결이 잘 맞는지 친구 관점으로 풀어드려요"
     },
     "cta": "Nhận báo cáo",
