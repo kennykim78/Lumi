@@ -1565,6 +1565,11 @@ function sajuDetailCard(birth, pack) {
 
   // 생시 인라인(톤 테두리 · 커서 없음) — HourSelect 재사용. 변경 시 setSelfBirthHour → 카드 즉시 재렌더.
   const hourWrap = el('div', 'saju-hour-select--tone stack--tight');
+  // 상시 라벨 — select 의 안내 글자(「…(선택)」)는 값을 고르면 사라진다.
+  const hourLabel = el('div', 't-label', `${t('onboarding.hourRow')} `);
+  hourLabel.setAttribute('data-role', 'saju-hour-label');
+  hourLabel.appendChild(el('span', 't-muted', t('common.optional')));
+  hourWrap.appendChild(hourLabel);
   hourWrap.appendChild(el('div', 't-caption t-muted', t('saju.hourPrompt')));
   const hs = HourSelect({
     label: t('birth.hourLabel'),
