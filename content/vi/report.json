@@ -1,70 +1,70 @@
 {
   "summary": {
     "good": [
-      "[VI-TODO] {A}와/과 {B} — bản tóm tắt quan hệ (dòng khí tương sinh, giọng ấm áp).",
-      "[VI-TODO] {A}이/가 {B} — đoạn tóm tắt thứ hai cho dải tốt.",
-      "[VI-TODO] {A}(이)랑 {B} — đoạn tóm tắt thứ ba cho dải tốt."
+      "[VI-TODO] {A} và {B} — bản tóm tắt quan hệ (dòng khí tương sinh, giọng ấm áp).",
+      "[VI-TODO] {A} và {B} — đoạn tóm tắt thứ hai cho dải tốt.",
+      "[VI-TODO] {A} và {B} — đoạn tóm tắt thứ ba cho dải tốt."
     ],
     "mid": [
-      "[VI-TODO] {A}와/과 {B} — bản tóm tắt cho dải trung bình.",
-      "[VI-TODO] {A}이/가 {B} — đoạn tóm tắt thứ hai cho dải trung bình.",
-      "[VI-TODO] {A}(이)랑 {B} — đoạn tóm tắt thứ ba cho dải trung bình."
+      "[VI-TODO] {A} và {B} — bản tóm tắt cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — đoạn tóm tắt thứ hai cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — đoạn tóm tắt thứ ba cho dải trung bình."
     ],
     "caution": [
-      "[VI-TODO] {A}와/과 {B} — bản tóm tắt cho dải cần thận trọng.",
-      "[VI-TODO] {A}이/가 {B} — đoạn tóm tắt thứ hai cho dải thận trọng.",
-      "[VI-TODO] {A}(이)랑 {B} — đoạn tóm tắt thứ ba cho dải thận trọng."
+      "[VI-TODO] {A} và {B} — bản tóm tắt cho dải cần thận trọng.",
+      "[VI-TODO] {A} và {B} — đoạn tóm tắt thứ hai cho dải thận trọng.",
+      "[VI-TODO] {A} và {B} — đoạn tóm tắt thứ ba cho dải thận trọng."
     ]
   },
   "strengths": {
     "good": [
-      "[VI-TODO] {A}와/과 {B} — điểm mạnh cho dải tốt.",
-      "[VI-TODO] {A}이/가 {B} — điểm mạnh thứ hai cho dải tốt.",
-      "[VI-TODO] {A}(이)랑 {B} — điểm mạnh thứ ba cho dải tốt."
+      "[VI-TODO] {A} và {B} — điểm mạnh cho dải tốt.",
+      "[VI-TODO] {A} và {B} — điểm mạnh thứ hai cho dải tốt.",
+      "[VI-TODO] {A} và {B} — điểm mạnh thứ ba cho dải tốt."
     ],
     "mid": [
-      "[VI-TODO] {A}와/과 {B} — điểm mạnh cho dải trung bình.",
-      "[VI-TODO] {A}이/가 {B} — điểm mạnh thứ hai cho dải trung bình.",
-      "[VI-TODO] {A}(이)랑 {B} — điểm mạnh thứ ba cho dải trung bình."
+      "[VI-TODO] {A} và {B} — điểm mạnh cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — điểm mạnh thứ hai cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — điểm mạnh thứ ba cho dải trung bình."
     ],
     "caution": [
-      "[VI-TODO] {A}와/과 {B} — điểm mạnh cho dải thận trọng.",
-      "[VI-TODO] {A}이/가 {B} — điểm mạnh thứ hai cho dải thận trọng.",
-      "[VI-TODO] {A}(이)랑 {B} — điểm mạnh thứ ba cho dải thận trọng."
+      "[VI-TODO] {A} và {B} — điểm mạnh cho dải thận trọng.",
+      "[VI-TODO] {A} và {B} — điểm mạnh thứ hai cho dải thận trọng.",
+      "[VI-TODO] {A} và {B} — điểm mạnh thứ ba cho dải thận trọng."
     ]
   },
   "frictions": {
     "good": [
-      "[VI-TODO] {A}와/과 {B} — điểm va chạm cho dải tốt.",
-      "[VI-TODO] {A}이/가 {B} — điểm va chạm thứ hai cho dải tốt.",
-      "[VI-TODO] {A}(이)랑 {B} — điểm va chạm thứ ba cho dải tốt."
+      "[VI-TODO] {A} và {B} — điểm va chạm cho dải tốt.",
+      "[VI-TODO] {A} và {B} — điểm va chạm thứ hai cho dải tốt.",
+      "[VI-TODO] {A} và {B} — điểm va chạm thứ ba cho dải tốt."
     ],
     "mid": [
-      "[VI-TODO] {A}와/과 {B} — điểm va chạm cho dải trung bình.",
-      "[VI-TODO] {A}이/가 {B} — điểm va chạm thứ hai cho dải trung bình.",
-      "[VI-TODO] {A}(이)랑 {B} — điểm va chạm thứ ba cho dải trung bình."
+      "[VI-TODO] {A} và {B} — điểm va chạm cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — điểm va chạm thứ hai cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — điểm va chạm thứ ba cho dải trung bình."
     ],
     "caution": [
-      "[VI-TODO] {A}와/과 {B} — điểm va chạm cho dải thận trọng.",
-      "[VI-TODO] {A}이/가 {B} — điểm va chạm thứ hai cho dải thận trọng.",
-      "[VI-TODO] {A}(이)랑 {B} — điểm va chạm thứ ba cho dải thận trọng."
+      "[VI-TODO] {A} và {B} — điểm va chạm cho dải thận trọng.",
+      "[VI-TODO] {A} và {B} — điểm va chạm thứ hai cho dải thận trọng.",
+      "[VI-TODO] {A} và {B} — điểm va chạm thứ ba cho dải thận trọng."
     ]
   },
   "advice": {
     "good": [
-      "[VI-TODO] {A}와/과 {B} — lời khuyên cho dải tốt.",
-      "[VI-TODO] {A}이/가 {B} — lời khuyên thứ hai cho dải tốt.",
-      "[VI-TODO] {A}(이)랑 {B} — lời khuyên thứ ba cho dải tốt."
+      "[VI-TODO] {A} và {B} — lời khuyên cho dải tốt.",
+      "[VI-TODO] {A} và {B} — lời khuyên thứ hai cho dải tốt.",
+      "[VI-TODO] {A} và {B} — lời khuyên thứ ba cho dải tốt."
     ],
     "mid": [
-      "[VI-TODO] {A}와/과 {B} — lời khuyên cho dải trung bình.",
-      "[VI-TODO] {A}이/가 {B} — lời khuyên thứ hai cho dải trung bình.",
-      "[VI-TODO] {A}(이)랑 {B} — lời khuyên thứ ba cho dải trung bình."
+      "[VI-TODO] {A} và {B} — lời khuyên cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — lời khuyên thứ hai cho dải trung bình.",
+      "[VI-TODO] {A} và {B} — lời khuyên thứ ba cho dải trung bình."
     ],
     "caution": [
-      "[VI-TODO] {A}와/과 {B} — lời khuyên cho dải thận trọng.",
-      "[VI-TODO] {A}이/가 {B} — lời khuyên thứ hai cho dải thận trọng.",
-      "[VI-TODO] {A}(이)랑 {B} — lời khuyên thứ ba cho dải thận trọng."
+      "[VI-TODO] {A} và {B} — lời khuyên cho dải thận trọng.",
+      "[VI-TODO] {A} và {B} — lời khuyên thứ hai cho dải thận trọng.",
+      "[VI-TODO] {A} và {B} — lời khuyên thứ ba cho dải thận trọng."
     ]
   },
   "reasons": {

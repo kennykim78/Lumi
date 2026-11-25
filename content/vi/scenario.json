@@ -55,7 +55,7 @@
         "copy": "[VI-TODO] Bạn khỏe không?"
       },
       {
-        "line": "[VI-TODO] {A}(이)랑 커피 한잔 제안",
+        "line": "[VI-TODO] {A} 커피 한잔 제안",
         "copy": "[VI-TODO] đi cà phê không?"
       },
       {
@@ -63,7 +63,7 @@
         "copy": "[VI-TODO] có gì vui không?"
       },
       {
-        "line": "[VI-TODO] {A}와/과 조만간 보자 인사",
+        "line": "[VI-TODO] {A} 조만간 보자 인사",
         "copy": "[VI-TODO] sớm gặp nhau nhé"
       },
       {
@@ -103,7 +103,7 @@
         "copy": "[VI-TODO] Việc này làm thế này nhé"
       },
       {
-        "line": "[VI-TODO] {A}(이)랑 우선순위 맞추기",
+        "line": "[VI-TODO] {A} 우선순위 맞추기",
         "copy": "[VI-TODO] Cùng chốt thứ tự ưu tiên"
       },
       {
@@ -111,7 +111,7 @@
         "copy": "[VI-TODO] Tôi nghĩ cách này đúng"
       },
       {
-        "line": "[VI-TODO] {A}와/과 오늘 안에 결론 내기",
+        "line": "[VI-TODO] {A} 오늘 안에 결론 내기",
         "copy": "[VI-TODO] Chốt kết luận hôm nay"
       },
       {
@@ -365,7 +365,7 @@
         "copy": "[VI-TODO] Lâu rồi, đi chơi nhé"
       },
       {
-        "line": "[VI-TODO] {A}(이)랑 주말 약속 잡기",
+        "line": "[VI-TODO] {A} 주말 약속 잡기",
         "copy": "[VI-TODO] Cuối tuần làm gì không?"
       },
       {
@@ -373,7 +373,7 @@
         "copy": "[VI-TODO] Rảnh thì ra chơi nhé"
       },
       {
-        "line": "[VI-TODO] {A}와/과 맛집 같이 가자",
+        "line": "[VI-TODO] {A} 맛집 같이 가자",
         "copy": "[VI-TODO] Tìm được quán ngon, đi cùng nha"
       },
       {
