@@ -1,7 +1,7 @@
 /**
  * 41번 — 상세 사주 카드의 생시 칸: 값을 고르면 「(선택)」과 라벨이 사라지던 것.
- * 칸의 안내 글자는 select placeholder 뿐이라, 상시 라벨(onboarding.hourRow + common.optional)을 붙인다(새 키 0).
- * 보는 것: 실렌더에서 고르기 전 · 시진 고른 뒤 · 「몰라요」 뒤에 라벨이 보인다 · KO/VI([VI-TODO] 그대로).
+ * 고르기 전엔 select 안내 글자 하나, 고른 뒤엔 라벨(onboarding.hourRow + common.optional) 하나(새 키 0 · 겹침 0).
+ * 보는 것: 실렌더에서 고르기 전(라벨 없음) · 시진 고른 뒤 · 「몰라요」 뒤(라벨 보임) · KO/VI([VI-TODO] 그대로).
  * 안 보는 것: 라벨의 색·간격 값 · 온보딩/설정의 생시 칸 · 호출 길이 없는 sajuHourFooter.
  * ⚠️playwright 가 없으면 건너뛴다.
  */
@@ -73,7 +73,9 @@ for (const lang of ['ko', 'vi']) {
         const r = await probe(page);
         assert.deepEqual(r, { text: want, shown: true, mutedText: d.common.optional, value });
       };
-      await check('');
+      // 고르기 전: 라벨 없음 · 「…(선택)」은 select 에 보이는 안내 글자 하나뿐.
+      assert.deepEqual(await probe(page), { text: null, shown: false, mutedText: null, value: '' });
+      assert.equal(await select.locator('option:checked').textContent(), d.birth.hourLabel);
       const hour = await select.locator('option').nth(2).getAttribute('value');
       await select.selectOption(hour); // 카드가 통째로 다시 그려진다
       await page.locator('details.today-fold').evaluate((el) => { el.open = true; });
