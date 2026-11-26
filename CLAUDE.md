@@ -3,7 +3,7 @@
 운세를 엔진으로 쓰는 **관계 엔터테인먼트** 웹앱. 한국 = QA·안정화, 베트남 = 첫 성장 시장. 1인 개발, 목표는 MLP.
 스택: **웹 먼저(Cafe24 PHP) → 네이티브(RN) 나중.** 엔진은 포터블 JS, PHP(`api/`)는 방·저장·콘텐츠 서빙만. 파티는 PHP REST + 2~3초 폴링(WebSocket·Firestore ❌). 배포 docroot = repo 루트.
 
-> 11/27 분리본. **[총괄] 확인 전까지 정본 = `CLAUDE.md.bak_1126`**(옛판 전문). 대조표 = `docs/rules/CLAUDE_MD_MAP_1126.md`.
+> 11/27 분리본. **정본 = 이 파일 + `docs/rules/`**([총괄] 11/27 승인 · 옛판 보존 `CLAUDE.md.bak_1126`). 대조표 = `docs/rules/CLAUDE_MD_MAP_1126.md`.
 
 ## ★ 읽을 규칙 (아래 요약은 전문을 대신하지 않는다 — 해당 일을 시작하기 전에 그 파일을 읽는다)
 
