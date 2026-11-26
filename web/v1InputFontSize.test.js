@@ -82,31 +82,37 @@ const resumeCouple = (s) => ({ 'lumi:resume:couple': JSON.stringify({ mode: 'par
 const ACTIONS = {
   pickers: async (page) => {
     for (let i = 0; i < 6; i++) {
-      const n = await page.evaluate(() => {
-        const ts = [...document.querySelectorAll('.birth-picker__toggle')].filter((b) => b.offsetParent !== null && b.getAttribute('aria-expanded') !== 'true');
-        if (!ts.length) return 0;
-        ts[0].click();
-        return ts.length;
-      });
-      if (!n) break;
-      await page.waitForTimeout(150);
+      const toggle = await page.evaluateHandle(() => [...document.querySelectorAll('.birth-picker__toggle')]
+        .find((b) => b.offsetParent !== null && b.getAttribute('aria-expanded') !== 'true') || null);
+      try {
+        if (!toggle.asElement()) break;
+        await toggle.evaluate((b) => b.click());
+        // 누른 바로 그 피커의 펼침 상태와 패널을 기다린다.
+        await page.waitForFunction((b) => b.isConnected && b.getAttribute('aria-expanded') === 'true'
+          && b.closest('.birth-picker').querySelector('.birth-picker__panel').hidden === false, toggle);
+      } finally { await toggle.dispose(); }
     }
   },
   /* 0394 SS — 온보딩 선택 칸이 접힌 두 행으로 선다(판 RC29-S 20b) · 행을 눌러 칸을 편 뒤 잰다(칸 · 높이 전수는 그대로). */
   optRows: async (page) => {
     await page.evaluate(() => { for (const r of [...document.querySelectorAll('[data-act="optRow"]')]) r.click(); });
-    await page.waitForTimeout(150);
+    await page.locator('#onb-name').waitFor({ state: 'visible' });
+    await page.locator('#onb-hour').waitFor({ state: 'visible' });
   },
   settingsRows: async (page) => {
     const n = await page.evaluate(() => document.querySelectorAll('[data-act="row"]').length);
     for (let i = 0; i < n; i++) {
       await page.evaluate((k) => { const r = document.querySelectorAll('[data-act="row"]')[k]; if (r && r.getAttribute('aria-expanded') !== 'true') r.click(); }, i);
-      await page.waitForTimeout(150);
+      await page.waitForFunction((k) => {
+        const row = document.querySelectorAll('[data-act="row"]')[k];
+        const slot = row && document.querySelector(`[data-slot="${row.dataset.row}"]`);
+        return row?.getAttribute('aria-expanded') === 'true' && slot && !slot.hidden && slot.dataset.built === '1';
+      }, i);
     }
   },
   peopleAdd: async (page) => {
-    await page.evaluate(() => { const b = document.querySelector('[data-act="add"]'); if (b) b.click(); });
-    await page.waitForTimeout(400);
+    await page.locator('[data-act="add"]').click();
+    await page.locator('.feedback-sheet__body .person-group input.input').first().waitFor({ state: 'visible' });
   },
   mountSaveRows: async (page) => {
     await page.evaluate(async () => {
@@ -117,27 +123,37 @@ const ACTIONS = {
     });
   },
   partyNick: async (page) => {
-    await page.evaluate(() => { const b = document.querySelector('[data-act="editNickname"]'); if (b) b.click(); });
-    await page.waitForTimeout(400);
+    await page.locator('[data-act="editNickname"]').click();
+    await page.locator('.feedback-sheet__body input.birth-field').waitFor({ state: 'visible' });
   },
 };
 
 const SCENARIOS = [
-  { id: 'onboarding', url: '/public/index.html#/', seed: 'none', acts: ['pickers', 'optRows'] },
-  { id: 'people+add', url: '/public/index.html#/people', seed: 'people', acts: ['peopleAdd', 'pickers'] },
-  { id: 'party nickname sheet', url: '/public/index.html#/party', seed: 'self', acts: ['partyNick'] },
-  { id: 'settings rows', url: '/public/index.html#/settings', seed: 'people', acts: ['settingsRows', 'pickers'] },
+  { id: 'onboarding', ready: '#onb-birth', url: '/public/index.html#/', seed: 'none', acts: ['pickers', 'optRows'] },
+  { id: 'people+add', ready: 'input[data-act="search"]', url: '/public/index.html#/people', seed: 'people', acts: ['peopleAdd', 'pickers'] },
+  { id: 'party nickname sheet', ready: '[data-act="editNickname"]', url: '/public/index.html#/party', seed: 'self', acts: ['partyNick'] },
+  { id: 'settings rows', ready: '[data-act="row"][data-row="birth"]', url: '/public/index.html#/settings', seed: 'people', acts: ['settingsRows', 'pickers'] },
   { id: 'result couple date', url: '/public/index.html#/couple?s=date&r=1', seed: 'self', session: resumeCouple('date'), ready: 'select.save-row-card__select', acts: [] },
   { id: 'result couple bond', url: '/public/index.html#/couple?s=bond&r=1', seed: 'self', session: resumeCouple('bond'), ready: 'select.save-row-card__select', acts: [] },
-  { id: 'party save rows (static mount)', url: '/public/index.html#/legal/terms', seed: 'self', acts: ['mountSaveRows'] },
-  { id: 'join.html', url: '/public/join.html', seed: 'none', acts: ['pickers'] },
+  { id: 'party save rows (static mount)', ready: '#app section.stack--tight h2', url: '/public/index.html#/legal/terms', seed: 'self', acts: ['mountSaveRows'] },
+  { id: 'join.html', ready: 'input[data-role="birth"]', url: '/public/join.html', seed: 'none', acts: ['pickers'] },
   /* 0358 W3 — 글꼴 전수(I5) 때문에 더한 라우트 넷. ★I5 만 쓰는 것이 아니다 — 같은 걸음을 I0 · I1 · I6 도 돈다(모든 시나리오가 한 walk 를 공유).
    *   (옛 `famOnly` 표지는 읽는 곳이 0 이라 뺐다 · 0358 W3 qa 조건 2) */
-  { id: 'fam couple date', url: '/public/index.html#/couple?s=date', seed: 'self', acts: ['pickers'] },
-  { id: 'fam couple bond', url: '/public/index.html#/couple?s=bond', seed: 'self', acts: ['pickers'] },
-  { id: 'fam curious', url: '/public/index.html#/curious', seed: 'people', acts: ['pickers'] },
-  { id: 'fam people/p_lock1', url: '/public/index.html#/people/p_lock1', seed: 'people', acts: [] },
+  { id: 'fam couple date', ready: 'input[data-role="partnerBirth"]', url: '/public/index.html#/couple?s=date', seed: 'self', acts: ['pickers'] },
+  { id: 'fam couple bond', ready: 'input[data-role="friendBirth"]', url: '/public/index.html#/couple?s=bond', seed: 'self', acts: ['pickers'] },
+  { id: 'fam curious', ready: '.person-group input.input', url: '/public/index.html#/curious', seed: 'people', acts: ['pickers'] },
+  { id: 'fam people/p_lock1', ready: '[data-act="couple"]', url: '/public/index.html#/people/p_lock1', seed: 'people', acts: [] },
 ];
+
+/** 화면/액션 DOM 생성 뒤 호출: 늦게 주입된 CSS도 적용될 때까지 기다린다. */
+async function waitForStyles(page) {
+  await page.waitForFunction(() => {
+    const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
+    return ['tokens.css', 'base.css', 'fonts.css'].every((name) => links.some((l) => new URL(l.href).pathname.endsWith('/' + name)))
+      && links.every((l) => l.sheet && !l.disabled && (!l.media || matchMedia(l.media).matches));
+  });
+  await page.evaluate(async () => { await document.fonts.ready; });
+}
 
 /** 페이지 안 — 확대 대상 칸 전부(보이는 것 + 숨은 DOM)의 계산 글자 · 출처 대조군 · 토큰 해석값. */
 async function collectInPage() {
@@ -208,37 +224,48 @@ async function collectInPage() {
 let walked = null;
 function walk() {
   walked ||= (async () => {
-    const { chromium } = await import('playwright');
-    const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
-    const { server, base } = await serve();
-    const browser = await chromium.launch();
-    const out = [];
+    let phase = '브라우저·정적 시험 준비';
     try {
-      for (const sc of SCENARIOS) {
-        const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
-        await fixClock(ctx);
-        await ctx.addInitScript(({ seed, session }) => {
-          localStorage.clear();
-          for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
-          if (session && !sessionStorage.getItem('v1fs-seeded')) { sessionStorage.setItem('v1fs-seeded', '1'); for (const [k, v] of Object.entries(session)) sessionStorage.setItem(k, v); }
-        }, { seed: SEEDS[sc.seed], session: sc.session || null });
-        const page = await ctx.newPage();
-        page.setDefaultTimeout(15000);
-        const errors = [];
-        page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
-        await page.goto(`${base}${sc.url}`, { waitUntil: 'networkidle', timeout: 30000 });
-        const rendered = await page.locator(sc.ready || 'h1, h2, form, input').filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false);
-        await page.waitForTimeout(500);
-        for (const a of sc.acts) await ACTIONS[a](page);
-        await page.waitForTimeout(250);
-        const r = await page.evaluate(collectInPage);
-        out.push({ id: sc.id, errors, rendered, ...r });
-        await ctx.close();
+      const { chromium } = await import('playwright');
+      const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
+      const { server, base } = await serve();
+      let browser;
+      const out = [];
+      try {
+        browser = await chromium.launch();
+        for (const sc of SCENARIOS) {
+          phase = `${sc.id}: 열기`;
+          const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
+          try {
+            await fixClock(ctx);
+            await ctx.addInitScript(({ seed, session }) => {
+              localStorage.clear();
+              for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+              if (session && !sessionStorage.getItem('v1fs-seeded')) { sessionStorage.setItem('v1fs-seeded', '1'); for (const [k, v] of Object.entries(session)) sessionStorage.setItem(k, v); }
+            }, { seed: SEEDS[sc.seed], session: sc.session || null });
+            const page = await ctx.newPage();
+            page.setDefaultTimeout(15000);
+            const errors = [];
+            page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+            await page.goto(`${base}${sc.url}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+            await page.locator(sc.ready).first().waitFor({ state: 'visible', timeout: 8000 });
+            await waitForStyles(page);
+            for (const a of sc.acts) {
+              phase = `${sc.id}: ${a}`;
+              await ACTIONS[a](page);
+            }
+            phase = `${sc.id}: CSS·글꼴·측정`;
+            await waitForStyles(page);
+            const r = await page.evaluate(collectInPage);
+            out.push({ id: sc.id, errors, rendered: true, ...r });
+          } finally { await ctx.close(); }
+        }
+        return out;
+      } finally {
+        try { await browser?.close(); } finally { await new Promise((resolve, reject) => server.close((e) => e ? reject(e) : resolve())); }
       }
-      return out;
-    } finally {
-      await browser.close();
-      server.close();
+    } catch (cause) {
+      throw new Error(`공통 준비 실패 [v1InputFontSize: ${phase}] — I0~I6이 공유한 한 번의 측정 실패(재실행 없음): ${cause.message}`, { cause });
     }
   })();
   return walked;

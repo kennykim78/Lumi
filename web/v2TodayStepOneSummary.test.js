@@ -10,7 +10,7 @@
  *      그리고 같은 판 ③전 걸음 2 요약 줄 = 줄 수 1. (430px 만 재면 여유 0.5px 로 한 줄이라 접힘이 한 번도 안 돈다 · `0315 §11-2` 1)
  *
  * ★대조군: 풀이 글자는 **디스크 팩**(`content/ko/_v2/step.json`)에서 따로 읽는다. 줄 수는 글자 노드의 Range 조각(줄 상자) 수로 센다.
- * ⚠️안 보는 것: 기기 글꼴(시험 브라우저의 기본 산세리프) · 360·430 밖의 폭 · 다크 · vi · 다른 걸음 요약 줄(③전 걸음 2 하나만).
+ * ⚠️안 보는 것: 실제 기기 글꼴(시험은 앱 CSS·웹 글꼴 준비 뒤 측정) · 360·430 밖의 폭 · 다크 · vi · 다른 걸음 요약 줄(③전 걸음 2 하나만).
  * ⚠️무겁다(브라우저). playwright 가 없으면 **건너뛴다**. 서버는 `listen(0)`.
  */
 import test from 'node:test';
@@ -95,21 +95,55 @@ const MEASURE = (sel) => {
   return { text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth, lines, split };
 };
 
+/** 화면이 붙인 CSS 적용 뒤, 그 CSS가 요청한 글꼴과 레이아웃을 기다린다. */
+async function waitForStyles(page) {
+  await page.waitForFunction(() => {
+    const names = ['tokens.css', 'base.css', 'fonts.css', 'tokens-v2.css', 'v2-today.css'];
+    const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
+    return names.every((name) => links.some((l) => new URL(l.href).pathname.endsWith('/' + name)
+      && l.sheet && !l.disabled && (!l.media || matchMedia(l.media).matches)))
+      && links.every((l) => l.sheet && !l.disabled && (!l.media || matchMedia(l.media).matches));
+  });
+  await page.evaluate(async () => { await document.fonts.ready; });
+}
+
 async function open(browser, base, sample, width) {
   const ctx = await browser.newContext({ viewport: { width, height: 932 }, locale: 'ko-KR' });
-  const page = await ctx.newPage();
-  page.setDefaultTimeout(20000);
-  await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));
-  await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
-  await page.locator('#onb-birth').waitFor({ state: 'visible' });
-  await page.locator('#onb-birth').click();
-  await page.locator('#onb-birth').type(sample.birth.replace(/-/g, ''), { delay: 10 });
-  await page.locator('[data-act="start"]').click();
-  await page.waitForTimeout(400);
-  await page.goto(`${base}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
-  await page.locator('[data-instrument]').first().waitFor({ state: 'attached' });
-  await page.waitForTimeout(250);
-  return { ctx, page };
+  let opened = false;
+  try {
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(20000);
+    await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));
+    await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#onb-birth').waitFor({ state: 'visible' });
+    await page.locator('#onb-birth').click();
+    await page.locator('#onb-birth').type(sample.birth.replace(/-/g, ''), { delay: 10 });
+    await page.locator('[data-act="start"]').click();
+    // 이번 표본 저장 + 환영 화면 완료 + 라우팅 활성화(탭바 생성)를 기다린다.
+    await page.waitForFunction((birth) => localStorage.getItem('lumi:selfBirth') === birth
+      && localStorage.getItem('lumi:ageConfirmed') === '1'
+      && !document.querySelector('#onb-birth, .onboarding-splash') && document.querySelector('nav.tabbar'), sample.birth);
+    await page.goto(`${base}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(({ sel, text }) => {
+      const el = document.querySelector(sel);
+      const steps = [...document.querySelectorAll('[data-instrument] > .v2-step')];
+      return location.hash === '#/v2/today' && steps.length === 4
+        && steps.every((s) => s.hidden === (s.dataset.step !== '1')) && el?.textContent === text;
+    }, { sel: STEP1, text: interpOf(sample.strength) });
+    await waitForStyles(page);
+    opened = true;
+    return { ctx, page };
+  } finally {
+    if (!opened) await ctx.close();
+  }
+}
+
+/** 이전 걸음의 DOM도 남으므로 네 걸음의 hidden 상태를 함께 확인한다. */
+async function waitForStep(page, step) {
+  await page.waitForFunction((at) => {
+    const steps = [...document.querySelectorAll('[data-instrument] > .v2-step')];
+    return steps.length === 4 && steps.every((s) => s.hidden === (s.dataset.step !== String(at)));
+  }, step);
 }
 
 const STEP1 = '.v2-step--1 > .v2-step__head > .v2-step__summary';
@@ -118,42 +152,58 @@ const STEP3 = '.v2-step--3 > .v2-step__head > .v2-step__summary';
 let walked = null;
 function walkAll() {
   walked ||= (async () => {
-    const { chromium } = await import('playwright');
-    const { server, base } = await serve();
-    const browser = await chromium.launch();
+    let phase = '브라우저·정적 시험 준비';
     try {
-      const at430 = [];
-      for (const s of ON_SCREEN) {
-        const { ctx, page } = await open(browser, base, s, 430);
-        try { at430.push({ ...s, m: await page.evaluate(MEASURE, STEP1) }); } finally { await ctx.close(); }
-      }
-      const { ctx, page } = await open(browser, base, LONGEST, 360);
-      let at360;
+      const { chromium } = await import('playwright');
+      const { server, base } = await serve();
+      let browser;
       try {
-        const one = await page.evaluate(MEASURE, STEP1);
-        /* ③전 — 사람의 입력만(다음 → 행동 → 주사위면 「다음」). */
-        await page.locator('.v2-step__next').click();
-        await page.waitForTimeout(200);
-        await page.locator('.v2-step__act').click();
-        await page.waitForTimeout(250);
-        const to3 = page.locator('.v2-step__to3');
-        if (await to3.count() && await to3.isVisible()) { await to3.click(); await page.waitForTimeout(200); }
-        const pre3 = await page.evaluate((sel) => {
-          const el = document.querySelector(sel);
-          if (!el || !el.offsetParent) return null;
-          const r = document.createRange();
-          r.selectNodeContents(el);
-          const lines = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
-          const h = el.getBoundingClientRect().height;
-          const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2;
-          return { text: el.textContent, lines, boxLines: Math.round(h / lh), white: getComputedStyle(el).whiteSpace };
-        }, STEP3);
-        at360 = { one, pre3 };
-      } finally { await ctx.close(); }
-      return { at430, at360 };
-    } finally {
-      await browser.close();
-      server.close();
+        browser = await chromium.launch();
+        const at430 = [];
+        for (const s of ON_SCREEN) {
+          phase = `430px ${s.strength}`;
+          const { ctx, page } = await open(browser, base, s, 430);
+          try { at430.push({ ...s, m: await page.evaluate(MEASURE, STEP1) }); } finally { await ctx.close(); }
+        }
+        phase = `360px ${LONGEST.strength}`;
+        const { ctx, page } = await open(browser, base, LONGEST, 360);
+        let at360;
+        try {
+          const one = await page.evaluate(MEASURE, STEP1);
+          /* ③전 — 사람의 입력만(다음 → 행동 → 네 도구 모두 「다음」). */
+          await page.locator('.v2-step__next').click();
+          await waitForStep(page, 2);
+          await page.locator('.v2-step__act').click();
+          await page.waitForFunction((sel) => {
+            const reaction = document.querySelector('.v2-step--2 .v2-step__reaction');
+            const act = document.querySelector('.v2-step--2 .v2-step__act');
+            const next = document.querySelector('.v2-step__to3');
+            return reaction && !reaction.hidden && act?.hidden && next && !next.hidden
+              && document.querySelector(sel)?.textContent.trim();
+          }, STEP3);
+          const to3 = page.locator('.v2-step__to3');
+          await to3.click();
+          await waitForStep(page, 3);
+          await page.locator(STEP3).waitFor({ state: 'visible' });
+          await waitForStyles(page);
+          const pre3 = await page.evaluate((sel) => {
+            const el = document.querySelector(sel);
+            if (!el || !el.offsetParent) return null;
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            const lines = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+            const h = el.getBoundingClientRect().height;
+            const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2;
+            return { text: el.textContent, lines, boxLines: Math.round(h / lh), white: getComputedStyle(el).whiteSpace };
+          }, STEP3);
+          at360 = { one, pre3 };
+        } finally { await ctx.close(); }
+        return { at430, at360 };
+      } finally {
+        try { await browser?.close(); } finally { await new Promise((resolve, reject) => server.close((e) => e ? reject(e) : resolve())); }
+      }
+    } catch (cause) {
+      throw new Error(`공통 준비 실패 [v2TodayStepOneSummary: ${phase}] — M1/M2가 공유한 한 번의 측정 실패(재실행 없음): ${cause.message}`, { cause });
     }
   })();
   return walked;

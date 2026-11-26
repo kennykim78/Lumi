@@ -159,22 +159,28 @@ function cellInPage() {
 async function openCouple(browser, base, seed) {
   const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
   const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
-  await fixClock(ctx);
-  /* ★처음 한 번만 심는다 — 새로 고침 뒤에는 저장소가 남아야 「다시 채우기」를 잰다. */
-  await ctx.addInitScript((s) => {
-    if (sessionStorage.getItem('__0332d5r')) return;
-    sessionStorage.setItem('__0332d5r', '1');
-    localStorage.clear();
-    for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
-  }, seed);
-  const page = await ctx.newPage();
-  page.setDefaultTimeout(15000);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
-  await page.goto(base + '/public/index.html#/v2/couple', { waitUntil: 'domcontentloaded' });
-  await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
-  await page.evaluate(OPEN_FOLD);
-  return { ctx, page, errors };
+  let opened = false;
+  try {
+    await fixClock(ctx);
+    /* ★처음 한 번만 심는다 — 새로 고침 뒤에는 저장소가 남아야 「다시 채우기」를 잰다. */
+    await ctx.addInitScript((s) => {
+      if (sessionStorage.getItem('__0332d5r')) return;
+      sessionStorage.setItem('__0332d5r', '1');
+      localStorage.clear();
+      for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+    }, seed);
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
+    await page.goto(base + '/public/index.html#/v2/couple', { waitUntil: 'domcontentloaded' });
+    await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+    await page.evaluate(OPEN_FOLD);
+    opened = true;
+    return { ctx, page, errors };
+  } finally {
+    if (!opened) await ctx.close();
+  }
 }
 
 async function typeBirth(page, birth) {
@@ -189,62 +195,70 @@ const SEED = { 'lumi:anonId': 'anon_fixed_0332d5r', 'lumi:ageConfirmed': '1', 'l
 let walked = null;
 function walk() {
   walked ||= (async () => {
-    const { chromium } = await import('playwright');
-    const { server, base } = await serve();
-    const browser = await chromium.launch();
+    let phase = '브라우저·정적 시험 준비';
     try {
-      const out = {};
-      /* R1 — 저장 → 새로 고침 → 같은 생일 · 다른 생일 · 같은 생일 다시. */
-      {
-        const { ctx, page, errors } = await openCouple(browser, base, SEED);
-        try {
-          await typeBirth(page, TARGET);
-          await page.locator('#v2c-target-hour').selectOption(String(HOUR));
-          await page.locator('.v2-skeleton__go').click();
-          await page.locator('.v2-steps__picker [data-face="none"]').waitFor({ state: 'visible', timeout: 20000 });
-          out.savedStore = (await page.evaluate(cellInPage)).store;
-          await page.reload({ waitUntil: 'domcontentloaded' });
-          await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
-          await page.evaluate(OPEN_FOLD);
-          out.fresh = await page.evaluate(cellInPage);
-          await typeBirth(page, TARGET);
-          out.same = await page.evaluate(cellInPage);
-          await typeBirth(page, OTHER);
-          out.other = await page.evaluate(cellInPage);
-          await typeBirth(page, TARGET);
-          out.again = await page.evaluate(cellInPage);
-          out.r1Errors = errors;
-        } finally { await ctx.close(); }
+      const { chromium } = await import('playwright');
+      const { server, base } = await serve();
+      let browser;
+      try {
+        browser = await chromium.launch();
+        const out = {};
+        phase = 'R1';
+        /* R1 — 저장 → 새로 고침 → 같은 생일 · 다른 생일 · 같은 생일 다시. */
+        {
+          const { ctx, page, errors } = await openCouple(browser, base, SEED);
+          try {
+            await typeBirth(page, TARGET);
+            await page.locator('#v2c-target-hour').selectOption(String(HOUR));
+            await page.locator('.v2-skeleton__go').click();
+            await page.locator('.v2-steps__picker [data-face="none"]').waitFor({ state: 'visible', timeout: 20000 });
+            out.savedStore = (await page.evaluate(cellInPage)).store;
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+            await page.evaluate(OPEN_FOLD);
+            out.fresh = await page.evaluate(cellInPage);
+            await typeBirth(page, TARGET);
+            out.same = await page.evaluate(cellInPage);
+            await typeBirth(page, OTHER);
+            out.other = await page.evaluate(cellInPage);
+            await typeBirth(page, TARGET);
+            out.again = await page.evaluate(cellInPage);
+            out.r1Errors = errors;
+          } finally { await ctx.close(); }
+        }
+        phase = 'R2';
+        /* R2 — 빈 저장소에서 생일만 넣는다. */
+        {
+          const { ctx, page, errors } = await openCouple(browser, base, SEED);
+          try {
+            out.emptyBefore = await page.evaluate(cellInPage);
+            await typeBirth(page, TARGET);
+            out.emptyAfter = await page.evaluate(cellInPage);
+            out.r2Errors = errors;
+          } finally { await ctx.close(); }
+        }
+        phase = 'R3';
+        /* R3 — 저장된 시가 있는 생일이라도 사람이 먼저 정한 것은 그대로. */
+        {
+          const stored = { ...SEED, [partnerHourKey(TARGET)]: String(HOUR) };
+          const { ctx, page, errors } = await openCouple(browser, base, stored);
+          try {
+            await page.locator('#v2c-target-hour').selectOption('9');
+            await typeBirth(page, TARGET);
+            out.manual = await page.evaluate(cellInPage);
+            await page.locator('.v2-couple__hour-unknown').click();
+            await typeBirth(page, OTHER);
+            await typeBirth(page, TARGET);
+            out.unknown = await page.evaluate(cellInPage);
+            out.r3Errors = errors;
+          } finally { await ctx.close(); }
+        }
+        return out;
+      } finally {
+        try { await browser?.close(); } finally { await new Promise((resolve, reject) => server.close((e) => e ? reject(e) : resolve())); }
       }
-      /* R2 — 빈 저장소에서 생일만 넣는다. */
-      {
-        const { ctx, page, errors } = await openCouple(browser, base, SEED);
-        try {
-          out.emptyBefore = await page.evaluate(cellInPage);
-          await typeBirth(page, TARGET);
-          out.emptyAfter = await page.evaluate(cellInPage);
-          out.r2Errors = errors;
-        } finally { await ctx.close(); }
-      }
-      /* R3 — 저장된 시가 있는 생일이라도 사람이 먼저 정한 것은 그대로. */
-      {
-        const stored = { ...SEED, [partnerHourKey(TARGET)]: String(HOUR) };
-        const { ctx, page, errors } = await openCouple(browser, base, stored);
-        try {
-          await page.locator('#v2c-target-hour').selectOption('9');
-          await typeBirth(page, TARGET);
-          out.manual = await page.evaluate(cellInPage);
-          await page.locator('.v2-couple__hour-unknown').click();
-          await typeBirth(page, OTHER);
-          await typeBirth(page, TARGET);
-          out.unknown = await page.evaluate(cellInPage);
-          out.r3Errors = errors;
-        } finally { await ctx.close(); }
-      }
-      return out;
-    } finally {
-      await browser.close();
-      server.close();
+    } catch (cause) {
+      throw new Error(`공통 준비 실패 [v2CoupleHourRefill: ${phase}] — R1/R2/R3가 공유한 한 번의 측정 실패(재실행 없음): ${cause.message}`, { cause });
     }
   })();
   return walked;
