@@ -57,7 +57,8 @@ function polar(cx, cy, r, angleDeg) {
 const DIR_RANK = { up: 0, flat: 1, down: 2 };
 const DIR_SYMBOL = { up: '▲', flat: '■', down: '▼' };
 const DIR_LEN = { up: 1, flat: 0.6, down: 0.35 }; // 방향 3계단 고정 비율
-const DIR_BG = { up: '--chart-bar-good', flat: '--chart-bar-mid', down: '--chart-bar-caution' };
+// 채움은 var(…) 전체를 글자 그대로 적는다 — tools/token-usage.mjs 가 조립된 이름은 소비로 못 본다.
+const DIR_FILL = { up: 'var(--chart-bar-good)', flat: 'var(--chart-bar-mid)', down: 'var(--chart-bar-caution)' };
 const DIR_FG = { up: '--token-good-fg', flat: '--trend-flat-color', down: '--token-caution-fg' };
 
 function normDir(d) {
@@ -103,7 +104,7 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
     const track = `<rect x="${P}" y="${barY}" width="${trackW}" height="${barH}" rx="${barH / 2}" `
       + `fill="none" stroke="var(--color-border)" stroke-width="1"/>`;
     const bar = `<rect x="${P}" y="${barY}" width="${barW}" height="${barH}" rx="${barH / 2}" `
-      + `fill="var(${DIR_BG[dir]})"/>`;
+      + `fill="${DIR_FILL[dir]}"/>`;
     // 방향 기호(색+기호 병기).
     const sym = `<text x="${symX}" y="${n(cy)}" font-size="13" dominant-baseline="middle" `
       + `fill="var(${DIR_FG[dir]})">${DIR_SYMBOL[dir]}</text>`;
