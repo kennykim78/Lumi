@@ -1,0 +1,48 @@
+<!-- 스택·제약·폴더·구현 순서 · 2026-11-27 옛 CLAUDE.md(CLAUDE.md.bak_1126)에서 줄 범위 1~17, 31~60 를 그대로 옮김. 본문의 상대 경로는 저장소 루트 기준. -->
+
+# LUMI (루미)
+
+**"운세를 엔진으로 쓰는 관계 엔터테인먼트 플랫폼(Relationship Experience Platform)."** Forest·Finch·MUJI·Apple 감성의 매일 열고 싶은 라이프스타일 앱. 결정론 운세 엔진(오행 상생상극·간지) 위에 관계(2인 궁합·N:N 케미 보드) 엔터테인먼트를 얹는다. 한국=QA·안정화, 베트남=첫 성장 시장. **국가 레이어(Country Layer)를 처음부터** 깔아 베트남 확장을 콘텐츠 교체 수준으로. 1인 개발, 목표는 MVP가 아니라 **MLP**(코어 완성도).
+
+## ★ 스택 결정 (확정): 웹 먼저(Cafe24 PHP) → 네이티브 나중
+
+- **Phase 0/1 = Cafe24 PHP 웹앱**으로 빠르게 검증(제로 인스톨 = 파티 바이럴 최적). 리텐션·수익화 단계에서 **React Native 네이티브 추가**.
+- **엔진은 PHP가 아니라 JS로 작성** → 브라우저 실행, 나중에 RN으로 **그대로 포팅**. **PHP(`api/`)는 방·저장·콘텐츠 서빙만 하는 얇은 백엔드.**
+- **파티 멀티플레이어: Firestore 아님 → PHP REST + 2~3초 폴링**(Cafe24 WebSocket 미지원). 방 TTL은 cron/lazy cleanup.
+- **광고: 검증기엔 생략**(또는 AdSense). 공유율·저장률이 핵심 KPI. 유료 = 관계 리포트(Cafe24 PG). AdMob은 네이티브 단계.
+- **마이그레이션 경계:** 네이티브 전환 시 `engine/`·`content/`·`i18n/`·`api/`를 **그대로 재사용**, `web/`만 RN UI로 교체. 추가되는 건 푸시·AdMob·스토어 래핑뿐.
+
+- **아키텍처·시장 전략(상위):** `.Lumi_doc/lumi-architecture-v4.md`
+- **구현 착수 단일 진실원(현행):** `.Lumi_doc/lumi-plan-v2.md` — 웹 우선·B0~B8·마이그레이션 경계. **이 문서가 v1을 대체.**
+- **디자인 단일 진실원:** `.Lumi_doc/design.md` — 모든 색/타입/간격/컴포넌트 토큰. **모든 UI 작업은 여기에만.** 토큰은 `public/assets`(CSS 변수/토큰 모듈)에 정의하고 전 UI가 참조(인라인 hex 금지). 국가 리스킨은 `locale/{country}` theme.
+- 참고: `.Lumi_doc/lumi-plan-v1.md`·`fortune-app-spec.md`·`lumi-direction-v3-relationship.md`·경쟁조사.
+
+## 스택 / 제약
+
+- **클라이언트(웹, Phase 0/1):** HTML/CSS/**Vanilla JS**(경량) — `public/`(document root)·`web/`(클라 JS 모듈). 무설치 합류 `public/join.html`.
+- **엔진:** **포터블 JS**(`engine/*.js`) — 브라우저 실행, 국가·로케일·플랫폼 무관. 데일리·궁합·보드는 **클라이언트에서 계산**(백엔드 불필요).
+- **백엔드:** **Cafe24 PHP + MySQL**(`api/`) — 얇게: `room.php`(방 create·join·get 폴링)·`save.php`(사람·히스토리)·`report.php`(유료 리포트·PG)·`content.php`(콘텐츠 JSON 서빙)·`db.php`. `cron/cleanup.php`(방 TTL). 스키마 `sql/schema.sql`.
+- **방(멀티):** PHP REST + **2~3초 폴링**(WebSocket 미지원). TTL cron/lazy.
+- **i18n:** 키 기반 `i18n/{ko,vi}.json` + `content/{locale}` 도메인 분리. **country/language를 처음부터**(콘텐츠 로케일 ≠ 분석/규제/달력 라우팅).
+- **분석:** Firebase Web / **GA4** 이벤트(공유율·저장률 최우선). **광고: 검증기엔 생략.**
+- **네이티브(나중):** React Native + Expo, 동일 엔진 JS 포팅, expo-notifications·AdMob·인앱결제 추가.
+- ⚠️ Cafe24: WebSocket·cron 제약·트래픽 한계 → 검증엔 무관, 베트남 성장기엔 이전/CDN 검토.
+- **배포 docroot = repo 루트**(public/만 분리 ❌). web/·engine/·i18n/·content/ 가 같은 docroot 아래 정적 서빙돼야 클라 fetch가 동작. 진입 `/`→`/public/index.html`(루트 `index.php` 리다이렉트). 클라 경로는 `import.meta.url` 기준 해석(문서 깊이 무관). (B1 qa gap#1)
+- **법적/정책:** 타깃 13세+ · 익명·무로그인(VN PDPL 강제로그인 금지) · 방 TTL 정리. **제3자(저장된 사람) 데이터 최소화·결과 비공개 기본·당사자 노출 금지.** 매운맛 카드 친한친구 모드 한정·민감속성 금지·옵트아웃. VN: Decree 342/356·띠 현지화(KR 토끼/VN 고양이).
+
+## 폴더 구조 (웹 우선 — `lumi-plan-v2.md` §1.3)
+
+```
+public/   웹 프론트(Cafe24 document root): index.html · join.html(무설치 합류) · assets/(css·img·design.md 토큰)
+web/      클라이언트 JS 모듈: app.js(라우팅·화면) · ui/(SituationCard·ChemistryCard·BoardCard·ShareCard…) · i18nClient.js
+engine/   ★ 포터블 JS(웹→RN 동일)·국가무관: seed·element·zodiac·fortune·relationship·board·types.d.ts
+api/      ★ PHP 얇은 백엔드: room·save·report·content·db.php
+content/  ★ 로케일별 네이티브 집필: ko/·vi/ {fortune,relationship,party,chemistry,actions,lucky,push}.json
+i18n/     UI 문자열 키: ko.json·vi.json      locale/  zodiac·calendar·theme·config (country별)
+cron/cleanup.php (방 TTL)    sql/schema.sql (rooms·members·saved_people·reports)
+```
+> 네이티브 전환 시 `engine/`·`content/`·`i18n/`·`api/` 그대로 재사용, `web/`만 RN UI로 교체.
+
+## 구현 순서 (웹 우선·러버블 코어 우선 — `lumi-plan-v2.md` §9)
+
+B0(병렬·비개발: 케미카드 SNS 검증) · **B1 스캐폴딩**(Cafe24 PHP+MySQL+웹 스켈레톤+engine JS 모듈+i18n/content 도메인 분리+country/language+GA4+방 TTL) · **B2 엔진**(JS, 더미 팩 유닛테스트, UI와 병렬) · **B3 ★러버블 코어: 케미 보드 루프**(2인 궁합+파티 api/room 폴링+무설치 web join+보드+공유카드, 실제 모임 QA) · B4 솔로+상황 진입 · B5 분석 계측+결제 골격 · B6 사람(결과 누적)+디자인 폴리시 · B7 Stage2 한국 공개 · B8 Stage3 베트남(엔진 0수정) · **마이그레이션 경계: 네이티브 전환**.

@@ -33,6 +33,9 @@ const push = (p) => { if (existsSync(p) && statSync(p).isFile()) targets.push(p)
 push(join(ROOT, 'CLAUDE.md'));
 const docs = join(ROOT, 'docs');
 if (existsSync(docs)) for (const f of readdirSync(docs)) push(join(docs, f));
+/* 2026-11-27 — CLAUDE.md 본문이 docs/rules/ 로 갈렸다. 대조표(CLAUDE_MD_MAP_*)는 그 줄의 인용이라 뺀다(1파일). */
+const rules = join(docs, 'rules');
+if (existsSync(rules)) for (const f of readdirSync(rules)) if (!f.startsWith('CLAUDE_MD_MAP_')) push(join(rules, f));
 for (const f of readdirSync(join(ROOT, 'tools'))) {
   if (/^comp-.*\.mjs$/.test(f)) push(join(ROOT, 'tools', f));
 }

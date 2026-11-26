@@ -28,6 +28,7 @@ _docs/
 _quarantine/
 .github/
 CLAUDE.md
+CLAUDE.md.bak_*
 .mcp.json
 package.json
 package-lock.json
