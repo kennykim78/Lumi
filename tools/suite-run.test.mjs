@@ -133,6 +133,32 @@ test('S6 — splitArgs 이름 표(순수): 값 받는 플래그의 분리형 값
   for (const [inp, f, p] of rows) assert.deepEqual(splitArgs(inp), { flags: f, positional: p }, JSON.stringify(inp));
 });
 
+test('S12a — 자동 목록은 동시 수를 붙인다: 최대 3 · Node 기본값 이하 · 하한 1(순수)', async () => {
+  const { autoConcurrencyFlag } = await import('./_suite-files.mjs');
+  for (const [cores, want] of [[1, 1], [2, 1], [3, 2], [4, 3], [8, 3]]) {
+    for (const args of [[], ['--test-only'], ['--test-name-pattern', 'X']]) {
+      assert.equal(autoConcurrencyFlag(args, cores), `--test-concurrency=${want}`);
+    }
+  }
+});
+
+test('S12b — 사용자 동시 수는 =형·분리형 모두 그대로(순수)', async () => {
+  const { autoConcurrencyFlag, splitArgs, VALUE_FLAGS } = await import('./_suite-files.mjs');
+  assert.ok(VALUE_FLAGS.has('--test-concurrency'));
+  for (const args of [['--test-concurrency=5'], ['--test-concurrency', '5'], ['--test-only', '--test-concurrency', '5']]) {
+    assert.deepEqual(splitArgs(args), { flags: args, positional: [] });
+    assert.equal(autoConcurrencyFlag(args, 8), null);
+  }
+  assert.equal(autoConcurrencyFlag(['--test-name-pattern', '--test-concurrency=5'], 8), '--test-concurrency=3', '다른 플래그의 값을 사용자 동시 수로 오독했다');
+});
+
+test('S12c — 위치 인자가 있으면 동시 수를 붙이지 않는다(순수)', async () => {
+  const { autoConcurrencyFlag } = await import('./_suite-files.mjs');
+  for (const args of [['a.test.mjs'], ['--test-only', 'tools/*.test.mjs'], ['--', '--weird.test.mjs'], ['--test-concurrency', '5', 'a.test.mjs']]) {
+    assert.equal(autoConcurrencyFlag(args, 8), null, JSON.stringify(args));
+  }
+});
+
 /* ★`0340 §3 L1 ⓑ` — 「모르면 터진다」: VALUE_FLAGS 밖 플래그 뒤에 파일도 글롭도 아닌 값이 오면, 그 값은 위치 인자(목록)가 아니라
  *   모르는 플래그의 값일 가능성이 크다 → 조용히 위치 인자로 읽어 ignored 사본을 다시 돌리지 않고 **던진다**(0338 qa-t3-b gap). */
 test('S7 — ★모르는 값 플래그: 플래그 뒤 값이 파일·글롭이 아니면 후보로 잡는다(순수)', async () => {

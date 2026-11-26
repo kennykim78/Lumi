@@ -67,7 +67,7 @@ async function serve() {
 const SEEDED = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', 'lumi:selfBirthHour': '10' };
 
 /** 페이지 안 표본기 — 문서 해석 전에 심는다. 판정은 노드 쪽(여기는 자료만). */
-function sampler() {
+function sampler({ captureCopy = false } = {}) {
   const S = (window.__c1b = { samples: [], firstFrame: null, firstMoon: null, touched: null, formAt: null, copySeen: false, splashSeen: false, fcp: null });
   let nextId = 0;
   try {
@@ -84,6 +84,15 @@ function sampler() {
     const pristine = !first || (first.classList.contains('c1b-intro') && app.childElementCount === 1 && !document.querySelector('.c1b-intro__copy'));
     if (!pristine && S.touched == null) S.touched = now;
     if (S.formAt == null && document.querySelector('.onboarding-profile')) S.formAt = now;
+    if (captureCopy && !S.copySnapshot) {
+      const copy = document.querySelector('.c1b-intro__copy');
+      if (copy) {
+        // index.html의 일반 CSS 뒤 app.js 모듈이 묶음을 삽입한다. rect 읽기가 레이아웃을 확정하므로 rAF 대기 불필요.
+        const rect = (e) => { const b = e && e.getBoundingClientRect(); return b && { x: b.x, y: b.y, w: b.width, h: b.height }; };
+        const tag = copy.querySelector('.onboarding-splash__tagline');
+        S.copySnapshot = { moon: rect(app.querySelector('.mascot--moon')), logo: rect(copy.querySelector('.onboarding-splash__logo')), tag: rect(tag), text: tag && tag.textContent };
+      }
+    }
   };
   new MutationObserver(state).observe(document, { childList: true, subtree: true });
   const tick = () => {
@@ -112,7 +121,7 @@ async function withEnv(fn) {
   ENV = { base, browser };
   try { return await fn(); } finally { ENV = null; await browser.close(); server.close(); }
 }
-async function open({ seed = null, width = 390, height = 844, locale = 'ko-KR', colorScheme = 'light', reducedMotion = 'no-preference', hash = '', route = null, waitUntil = 'load' } = {}) {
+async function open({ seed = null, width = 390, height = 844, locale = 'ko-KR', colorScheme = 'light', reducedMotion = 'no-preference', hash = '', route = null, waitUntil = 'load', captureCopy = false } = {}) {
   const ctx = await ENV.browser.newContext({ viewport: { width, height }, locale, colorScheme, reducedMotion });
   await ctx.addInitScript((s) => {
     if (sessionStorage.getItem('__seeded')) return;
@@ -120,7 +129,7 @@ async function open({ seed = null, width = 390, height = 844, locale = 'ko-KR', 
     if (s) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
     sessionStorage.setItem('__seeded', '1');
   }, seed);
-  await ctx.addInitScript(sampler);
+  await ctx.addInitScript(sampler, { captureCopy });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   const errors = [];
@@ -211,16 +220,14 @@ test('P4 인계 글자 자리 = 옛 스플래시 흐름(달 + 96 + 12) · 그 �
     const bad = [];
     for (const [label, locale, dict] of [['KO', 'ko-KR', TAG.ko], ['VI', 'vi-VN', TAG.vi]]) {
       // 남은 대기(> 0) 동안 인계 글자가 선다 — 로컬 첫 로드는 FCP 뒤 몇백 ms 안에 앱이 손을 대므로 창이 남는다(없으면 FAIL 로 알린다).
-      const d = await open({ locale });
+      const d = await open({ locale, captureCopy: true });
       try {
-        await d.page.waitForSelector('.c1b-intro__copy', { state: 'attached', timeout: 15000 });
-        await d.page.waitForTimeout(50); // 자리는 페이드와 무관(opacity 만 움직인다) — 폼 전환 전에 잰다
-        const g = await d.page.evaluate(() => {
-          const r = (s) => { const e = document.querySelector(s); const b = e && e.getBoundingClientRect(); return b && { x: b.x, y: b.y, w: b.width, h: b.height }; };
-          const tag = document.querySelector('.c1b-intro__copy .onboarding-splash__tagline');
-          return { moon: r('#app .mascot--moon'), logo: r('.c1b-intro__copy .onboarding-splash__logo'), tag: r('.c1b-intro__copy .onboarding-splash__tagline'), text: tag && tag.textContent, form: !!document.querySelector('.onboarding-profile') };
-        });
-        if (g.form) { bad.push(`${label}: 재기 전에 폼으로 넘어갔다(측정 불가)`); continue; }
+        await d.page.waitForFunction(() => window.__c1b.copySnapshot || window.__c1b.formAt != null, null, { timeout: 15000 })
+          .catch((e) => { if (e.name !== 'TimeoutError') throw e; });
+        const S = await data(d.page);
+        const g = S.copySnapshot;
+        if (!g) { bad.push(`${label}: 인계 snapshot 안 생김(copyAt ${S.copyAt ?? '없음'}, formAt ${S.formAt ?? '없음'}, fcp ${S.fcp ?? '없음'})`); continue; }
+        if (!g.moon || !g.logo || !g.tag) { bad.push(`${label}: 인계 snapshot 기하 누락 ${JSON.stringify(g)}`); continue; }
         if (Math.abs(g.logo.y - (g.moon.y + 96 + 12)) > 0.5) bad.push(`${label}: 로고 top ${g.logo.y} ≠ 달 ${g.moon.y} + 108`);
         if (Math.abs(g.tag.y - (g.logo.y + g.logo.h + 12)) > 0.5) bad.push(`${label}: 태그 top ${g.tag.y} ≠ 로고 끝 + 12`);
         if (Math.abs((g.logo.x + g.logo.w / 2) - (g.moon.x + 48)) > 0.5) bad.push(`${label}: 로고 가운데 어긋남`);

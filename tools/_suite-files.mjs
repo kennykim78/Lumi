@@ -53,6 +53,19 @@ export function splitArgs(args) {
   return { flags, positional };
 }
 
+/** 자동 목록에만 기본 동시 수를 붙인다(명시한 값·위치 인자는 그대로). */
+export function autoConcurrencyFlag(args, parallelism) {
+  const { flags, positional } = splitArgs(args);
+  if (positional.length > 0) return null;
+  for (let i = 0; i < flags.length; i++) {
+    const flag = flags[i];
+    if (flag === '--test-concurrency' || flag.startsWith('--test-concurrency=')) return null;
+    if (!flag.includes('=') && VALUE_FLAGS.has(flag)) i++;
+  }
+  // 실측 77파일·8코어: 동시 7→3, timeout 4→0, loop max 13010→676ms, CPU 96→94%, 1110→1133s, 실패 16→0.
+  return `--test-concurrency=${Math.max(1, Math.min(3, parallelism - 1))}`;
+}
+
 /**
  * ★`0340 §3 L1 ⓑ` 「모르면 터진다」 — VALUE_FLAGS 밖의 `--flag value` 후보를 모은다.
  * 플래그(`=` 없음 · 표 밖) 바로 뒤 인자가 플래그가 아니고, 실제 파일(`exists`)도 글롭 글자(`* ? [ ] { }`)도 아니면

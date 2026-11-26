@@ -6,9 +6,10 @@
  * 조상(래퍼) 하나라도 죽으면 자기 자식 나무를 PID 로 끝내고 잠금을 풀고 종료 76(`0346 §3 T1` · `tools/_proc-tree.mjs`).
  */
 import { spawn } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { tryAcquire, overlapMessage, OVERLAP_EXIT, lockFile, pidAlive } from './_suite-lock.mjs';
 import { readProcTable, readProcTableAsync, ancestorChain, rereadReport, chainText, killTree, REREAD } from './_proc-tree.mjs';
-import { suiteFiles, splitArgs, unknownFlagValueSuspects } from './_suite-files.mjs';
+import { suiteFiles, splitArgs, unknownFlagValueSuspects, autoConcurrencyFlag } from './_suite-files.mjs';
 
 const kind = process.env.LUMI_SUITE_LOCK_KIND || 'suite';
 const lock = tryAcquire({ kind });
@@ -54,7 +55,9 @@ if (positional.length > 0) {
   const len = files.reduce((n, f) => n + f.length + 3, 0);
   if (len > 30000) { release(); console.error(`★명령줄이 너무 길다(${len}자) — 목록을 나눠 돌리는 길이 필요하다`); process.exit(1); }
   if (files.length === 0) { release(); console.error('★돌릴 시험이 0개다 — 조용히 통과하지 않는다'); process.exit(1); }
-  args = [...flags, ...files];
+  const concurrency = autoConcurrencyFlag(argv, availableParallelism());
+  if (concurrency) console.error(`ℹ 자동 목록 기본 동시 실행 ${concurrency}`);
+  args = [...flags, ...(concurrency ? [concurrency] : []), ...files];
 }
 
 /* ★`0346 §3 T1` 고아 방지 — 0344 G″ 에서 래퍼(파이프의 읽는 쪽)가 600 s 한도에 죽었는데 바로 위 부모 `cmd.exe` 는 살아 있어서,
