@@ -50,7 +50,14 @@ export const POLICY_NOTICES = [
   {
     key: 'party.ttlNotice',
     why: '§D P0 A3 — 방 6시간 자동 삭제 고지(게스트 합류·호스트 대기실)',
-    sites: ['web/join.js', 'web/screens/join-form.js', 'web/screens/room-waiting.js'],
+    sites: ['web/screens/join-form.js', 'web/screens/room-waiting.js'],
+  },
+  // RC39 5a-r1(11/28): 없는 방·만료 화면(join.js)과 코드 없는 합류 폼은 일반 TTL 문장으로 갈렸다.
+  //   고지 자리를 줄이지 않고 새 키로 옮겨 지킨다.
+  {
+    key: 'join.ttlGeneral',
+    why: '§D P0 A3 — 방 6시간 자동 삭제 고지(방을 모르는 손님: 사라진 방 · 코드 없는 합류)',
+    sites: ['web/join.js', 'web/screens/join-form.js'],
   },
   {
     key: 'party.hostTtlHint',

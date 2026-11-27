@@ -113,7 +113,8 @@ test('P1 ★돌려 쓰기에는 코드 필드가 **없다**(정본 5a-2 「코�
 
 test('P2 세그먼트 넷이 전부 `t()` 경유다 — 리터럴 0(불변 #2)', () => {
   const html = joinFormHtml({ mode: 'pass', ordinal: 2, showModes: true });
-  for (const k of ['join.mode.code', 'join.mode.codeHint', 'join.mode.pass', 'join.mode.passHint']) {
+  // RC39 5a-r1: 기기 세그먼트만 새 키. 사라짐 화면의 join.mode.code는 보존한다.
+  for (const k of ['join.mode.device', 'join.mode.codeHint', 'join.mode.pass', 'join.mode.passHint']) {
     assert.ok(html.includes(tr(k)), `${k} 가 안 보인다`);
     assert.notEqual(tr(k), k, `${k}: i18n 키가 비었다`);
   }

@@ -842,6 +842,7 @@
     "intro": "Nhập ngày sinh để cùng vào bảng hợp gu",
     "codeInput": "Mã tham gia",
     "codeHint": "6 ký tự do chủ phòng cung cấp",
+    "ttlGeneral": "[VI-TODO] Phòng sẽ hết hạn sau 6 giờ kể từ khi tạo.",
     "submit": "Tham gia",
     "joined": "Đã tham gia!",
     "waiting": "Bảng hợp gu sắp mở. Vui lòng đợi một chút",
@@ -859,6 +860,7 @@
     "mode": {
       "aria": "Cách tham gia",
       "code": "Vào bằng mã",
+      "device": "[VI-TODO] Tham gia trên thiết bị của tôi",
       "codeHint": "Mỗi người dùng máy của mình",
       "pass": "Chuyền tay máy này",
       "passHint": "Đang ngồi cùng một chỗ"

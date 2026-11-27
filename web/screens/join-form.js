@@ -84,15 +84,14 @@ function modeSegment(mode) {
    *   ★**동적 키는 화면에는 보이고 우리 자에는 안 보인다** — 이번 회차의 축과 같은 계열이다
    *   (「있다」와 「닿는다」의 사촌: **닿는데 우리가 못 본다**). ⇒ 네 키를 **그대로 적는다.** */
   const cell = (id, on, label, hint) => `<button type="button" data-act="mode" data-mode="${id}" aria-pressed="${on}"
-      style="flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-      border:none;cursor:pointer;border-radius:14px;padding:8px 6px;background:${on ? 'var(--color-surface)' : 'transparent'};
-      box-shadow:${on ? '0 1px 3px rgba(0,0,0,0.06)' : 'none'};">
-      <span style="font-size:14.5px;font-weight:600;color:${on ? 'var(--color-text)' : 'var(--color-text-faint)'};">${label}</span>
-      <span style="font-size:11.5px;color:var(--color-text-faint);">${hint}</span>
+      style="flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      border:1px solid ${on ? 'var(--color-border)' : 'transparent'};cursor:pointer;border-radius:14px;padding:8px 6px;background:${on ? 'var(--color-surface)' : 'transparent'};">
+      <span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:${on ? 'var(--color-text)' : 'var(--color-text-muted)'};">${label}</span>
+      <span style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${hint}</span>
     </button>`;
   return `<div data-role="modes" role="group" aria-label="${esc(t('join.mode.aria'))}"
       style="display:flex;gap:4px;background:var(--color-surface-sunken);border-radius:16px;padding:4px;">
-      ${cell('code', mode !== 'pass', t('join.mode.code'), t('join.mode.codeHint'))}${
+      ${cell('code', mode !== 'pass', t('join.mode.device'), t('join.mode.codeHint'))}${
   cell('pass', mode === 'pass', t('join.mode.pass'), t('join.mode.passHint'))}
     </div>`;
 }
@@ -105,12 +104,11 @@ export function joinFormHtml(ctx) {
   const showCode = !pass && (c.showCodeInput || c.code);
   // 코드: 수동입력 or 딥링크 표시.
   const codeField = c.showCodeInput
-    ? `<div style="background:var(--color-surface);border:1.5px solid var(--color-border);border-radius:18px;padding:16px 20px;">
-        <input data-role="code" inputmode="numeric" autocomplete="off" aria-label="${esc(t('join.codeInput'))}" placeholder="${esc(t('join.codeHint'))}" style="width:100%;border:none;background:transparent;font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:500;letter-spacing:0.12em;text-align:center;color:var(--color-text);outline:none;">
+    ? `<div data-field="code">
+        <input class="join-form__code" data-role="code" inputmode="numeric" autocomplete="off" aria-label="${esc(t('join.codeInput'))}" aria-describedby="join-code-hint" placeholder="">
+        <div class="join-form__code-hint" data-role="codeHint" id="join-code-hint">${esc(t('join.codeHint'))}</div>
       </div>`
-    : `<div style="background:var(--color-surface);border:1.5px solid var(--color-border);border-radius:18px;padding:16px 20px;display:flex;justify-content:center;gap:12px;">
-        <span style="font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:500;letter-spacing:0.12em;color:var(--color-text);">${esc(c.code)}</span>
-      </div>`;
+    : `<div class="join-form__code">${esc(c.code)}</div>`;
   return `<div class="join-form" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div class="join-form__header">
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
@@ -119,7 +117,7 @@ export function joinFormHtml(ctx) {
           </div>
         </div>
         <div class="join-form__body">
-          <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--color-text-faint);text-align:center;"><span style="width:5px;height:5px;border-radius:50%;background:var(--element-earth);flex:none;"></span>${t('party.ttlNotice')}</div>
+          <div class="join-form__ttl"><span aria-hidden="true"></span>${c.showCodeInput && !pass ? t('join.ttlGeneral') : t('party.ttlNotice')}</div>
           ${/* ★★2026-08-26 회차 중 수정 — 첫 판은 `c.showModes || c.mode` 였다.
               `mode` 는 호출부가 **늘 넘긴다**(기본 `'code'`)라 **`showModes` 가 무시됐고**,
               방을 모르는 상태(코드 수동 입력)에서도 「이 기기를 돌려 쓰기」가 떴다.
@@ -171,6 +169,7 @@ export function joinFormHtml(ctx) {
             <div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t('join.privacyNote')}</div>
             <button data-act="join" class="join-form__submit">${pass ? t('join.pass.submit') : t('join.submit')}</button>
             ${pass ? `<button data-act="pass-done" style="width:100%;min-height:48px;background:transparent;border:none;color:var(--color-text-muted);font-size:14px;padding:6px;cursor:pointer;">${t('join.pass.done')}</button>` : ''}
+            ${c.showCodeInput && !pass ? `<a class="join-form__home" href="index.html#/">${t('common.goHome')}</a>` : ''}
           </div>
         </div>
       </div>`;
@@ -189,6 +188,14 @@ export function mountJoinForm(container, ctx, handlers = {}) {
   const birthInput = q('[data-role="birth"]');
   const nickInput = q('[data-role="nick"]');
   const codeInput = q('[data-role="code"]'); // 수동입력 모드만 존재
+  const codeHint = q('[data-role="codeHint"]');
+  if (codeInput) codeInput.addEventListener('input', () => {
+    fieldError(codeInput, null);
+    if (codeHint) {
+      codeHint.hidden = false;
+      codeInput.setAttribute('aria-describedby', codeHint.id);
+    }
+  });
   const note = q('[data-role="note"]');
   const joinBtn = q('[data-act="join"]');
   let busy = false;
@@ -262,6 +269,13 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       a.textContent = escape.label;
       slot.appendChild(a);
       slot.hidden = false;
+    },
+    /** 5a-r1: 코드 안내를 같은 자리의 필드 오류로 교체한다. */
+    showCodeError: (msg) => {
+      if (!codeInput) return;
+      if (codeHint) codeHint.hidden = true;
+      fieldError(codeInput, msg);
+      revealFieldError(codeInput);
     },
     /** RC39 2-14 — 필드 오류는 생일 바로 아래, 일반 서버 오류는 showError에 남긴다. */
     showBirthError: (msg) => {

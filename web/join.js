@@ -340,7 +340,7 @@ function renderRoomGone(root, roomId, errorCode) {
     el('h1', 't-h1', t(expired ? 'join.error.expired' : 'join.error.notFound'))
   );
   // 왜 사라졌는지 맥락(정책 강점: 방은 6시간 뒤 자동 파기 · §D P0 A3 — policy-notices 등재 렌더 지점).
-  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('party.ttlNotice')));
+  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.ttlGeneral')));
   // 다음 행동(0443 UX #2 · #21 · 총괄 판정 (a)): 방의 정체 + 새 링크 요청 — 고지와 별도 문단(TTL 문장은 위 고지가 담당).
   wrap.appendChild(el('p', 't-body-relaxed t-muted', t('join.gone.body')));
 
@@ -746,6 +746,7 @@ let _passOrdinal = 2;   // 「(N번째 사람)」 — 호스트가 1번이므로
  *   ⚠️ 서버에 **보내는 것이 없다** — `getRoom` 한 번 **읽을** 뿐이다(조건 3ⓒ 「서버 0」의 뜻).
  */
 let _roomSpicy = false;
+let _roomCode = '';
 
 /**
  * ★**딥링크 방을 부팅에서 이미 읽었나**(0124 조건 2).
@@ -761,6 +762,7 @@ export function resetPassState() {
   _passMode = 'code';
   _passOrdinal = 2;
   _roomSpicy = false;   // ★고지 상태도 판과 함께 사라진다(잔여 0)
+  _roomCode = '';
 }
 
 /** 지금 상태(읽기 전용) — 테스트가 「어디에 사는가」를 확인할 수 있게. */
@@ -825,7 +827,7 @@ function renderForm(root, roomId) {
     // ★`pass` 는 코드 필드 자체가 없다 — 세그먼트는 **딥링크로 방을 아는 때만** 뜬다
     //   (코드도 모르는데 「이 기기를 돌려 쓰기」를 고르면 넣을 방이 없다).
     { showCodeInput: !roomId, max: todayStr(), selfMinAge: guestMinAgeNow, // C199 — 손님 본인 칸 나이 문장
-      mode: _passMode, showModes: !!roomId, ordinal: _passOrdinal, spicy: _roomSpicy },
+      code: roomId ? _roomCode : '', mode: _passMode, showModes: !!roomId, ordinal: _passOrdinal, spicy: _roomSpicy },
     {
       onMode: (m) => {
         if (m === _passMode) return;
@@ -835,7 +837,7 @@ function renderForm(root, roomId) {
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
       onPassDone: () => { resetPassState(); renderJoined(root, roomId); },
       onJoin: async ({ code, birth: b, nickname, valid }) => {
-        if (!roomId && !code) return void form.showError(t('join.needCode'));
+        if (!roomId && !code) return void form.showCodeError(t('join.needCode'));
         if (!b) return void form.showBirthError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(guestBirthErrorText(b))); // C199
         form.busy(true);
@@ -1077,6 +1079,7 @@ async function probeRoomThenRender(root, roomId) {
   /* ★두 사람 방 v2 → 19b 폼(v1 폼 0 · 같은 get 한 번 · 요청 수 그대로). */
   if (isV2Room(room)) return void renderV2Join(root, roomId, room);
   if (plan.spicy) _roomSpicy = true;
+  _roomCode = room && !isError(room) && typeof room.code === 'string' ? room.code : '';
   renderForm(root, roomId);
 }
 

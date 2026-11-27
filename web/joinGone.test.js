@@ -128,7 +128,8 @@ function runRoomGone(errorCode) {
 }
 
 /* 리터럴 기대값 — 구현에서 복사하지 않고 정본 구조(h1 → 고지 p → 다음 행동 p → 버튼 → 홈 링크)를 손으로 적었다. */
-const TTL_LITERAL = '이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요';
+// RC39 5a-r1: 없는 방/만료는 일반 TTL. 두 문단과 복구 동작 잠금은 그대로 유지.
+const TTL_LITERAL = '방은 만든 뒤 6시간이 지나면 사라져요.';
 const BODY_LITERAL = '친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요.';
 
 for (const [code, h1Key] of [['room_expired', 'join.error.expired'], ['room_not_found', 'join.error.notFound']]) {
@@ -137,13 +138,13 @@ for (const [code, h1Key] of [['room_expired', 'join.error.expired'], ['room_not_
     assert.deepEqual(kids.map((n) => n.tag), ['h1', 'p', 'p', 'button', 'a'],
       '자식 순서/개수가 정본(h1 · p · p · button · a)이 아니다 — 문단이 빠졌거나 합쳐졌거나 늘었다');
     assert.equal(kids[0].textContent, KO.join.error[h1Key.split('.')[2]], 'h1 문구가 에러 코드와 안 맞는다');
-    assert.equal(kids[1].textContent, TTL_LITERAL, '첫 문단은 6시간 고지(party.ttlNotice) 그대로여야 한다');
+    assert.equal(kids[1].textContent, TTL_LITERAL, '첫 문단은 일반 6시간 고지(join.ttlGeneral)여야 한다');
     assert.equal(kids[2].textContent, BODY_LITERAL, '둘째 문단은 다음 행동(join.gone.body) 그대로여야 한다');
     assert.ok(!kids[2].textContent.includes('6시간'), '둘째 문단에 6시간 문장이 있다 — 고지 중복');
     assert.equal(kids.filter((n) => typeof n.textContent === 'string' && n.textContent.includes('6시간')).length, 1,
       '6시간 고지는 화면에 정확히 한 번');
     // 리터럴이 팩과 어긋나면(팩 문구 개정) 여기서 먼저 운다 — 구조 결함과 문구 개정을 가른다.
-    assert.equal(KO.party.ttlNotice, TTL_LITERAL, 'ko party.ttlNotice 문구가 바뀌었다 — 리터럴을 같이 고쳐라');
+    assert.equal(KO.join.ttlGeneral, TTL_LITERAL, 'ko join.ttlGeneral 문구가 바뀌었다 — 리터럴을 같이 고쳐라');
     assert.equal(KO.join.gone.body, BODY_LITERAL, 'ko join.gone.body 문구가 바뀌었다 — 리터럴을 같이 고쳐라');
   });
 }

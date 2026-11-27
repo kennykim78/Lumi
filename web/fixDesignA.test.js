@@ -80,7 +80,10 @@ test('2-14 합류 빈칸/미완성: 생일 바로 아래 오류, 코드/서버 �
   const input = page.locator('[data-role="birth"]');
   const submit = page.locator('[data-act="join"]');
   await submit.click();
-  assert.equal(await page.locator('[data-role="note"]').textContent(), KO.join.needCode);
+  // RC39 5a-r1: 코드 누락은 코드 바로 아래 fieldError, 생일/서버 오류 구분은 유지.
+  assert.equal(await page.locator('[data-field="code"] .feedback-field-error__msg').textContent(), KO.join.needCode);
+  assert.equal(await page.locator('[data-role="codeHint"]').isHidden(), true);
+  assert.equal(await page.locator('[data-role="note"]').isHidden(), true);
   await page.locator('[data-role="code"]').fill('123456');
   const before = api.length;
   for (const value of ['', '1990.05']) {
