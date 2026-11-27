@@ -128,6 +128,11 @@ function lookup(dict, key) {
   return key.split('.').reduce((node, part) => (node == null ? undefined : node[part]), dict);
 }
 
+/** RC39: 빈 사전을 성공으로 삼키지 않는다. 선택 사전 또는 KO 폴백의 실제 문자열을 확인한다. */
+export function isI18nReady() {
+  return [_dict, _fallbackDict].some(dict => typeof lookup(dict, 'common.retry') === 'string' && lookup(dict, 'common.retry').length > 0);
+}
+
 /**
  * t('home.question') → 문자열. 누락 시 폴백 사전(ko) → 그래도 없으면 key 자체.
  * 두 번째 인자로 {A:'민수'} 치환(콘텐츠 템플릿 seam, // B3).

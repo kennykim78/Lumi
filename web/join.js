@@ -7,7 +7,7 @@
  *
  * ★ 엔진 재구현 금지 — index(app.js)와 동일 경로로 같은 engine/ 모듈을 import(포팅 경계).
  */
-import { initI18n, t, getLanguage, getCountry } from './i18nClient.js';
+import { initI18n, isI18nReady, t, getLanguage, getCountry } from './i18nClient.js';
 import {
   trackSessionStart,
   trackRoomJoin,
@@ -1155,12 +1155,14 @@ export async function boot() {
   const i18nReady = initI18n();
   const flagsReady = loadFlags(getCountry());
   await Promise.all([i18nReady, flagsReady]);
+  if (!isI18nReady()) { if (window.__boot) window.__boot.fail(); return; }
   primeGuestMinAge(); // (180) 나라가 정해진 직후 하한을 미리 읽는다(제출 때 기다림 0 · 실패 = 폴백 · throw 0)
   document.documentElement.lang = getLanguage();
   trackSessionStart({ language: getLanguage(), via: 'web_join' });
   const root = document.getElementById('app');
   if (!root) return;
   // W4-3: 완성 초대 딥링크가 있으면 완성 랜딩(당사자 생일 입력) — room 합류보다 우선.
+  if (window.__boot && !window.__boot.ready()) return;
   const complete = parseCompletePayload();
   if (complete) {
     renderComplete(root, complete);
@@ -1193,5 +1195,5 @@ export async function boot() {
 }
 
 if (typeof document !== 'undefined' && document.getElementById('app')) {
-  boot();
+  boot().catch(() => { if (window.__boot) window.__boot.fail(); });
 }

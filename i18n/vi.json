@@ -1,4 +1,8 @@
 {
+  "boot": {
+    "loadFailed": "[VI-TODO] Không tải được màn hình.",
+    "jsRequired": "[VI-TODO] Vui lòng bật JavaScript để sử dụng dịch vụ."
+  },
   "app": {
     "name": "Yeona",
     "tagline": "Vận hôm nay, hợp gu chúng mình",

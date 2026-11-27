@@ -2,7 +2,7 @@
  * yeona feedback 계층 2 — 토스트 (완료 확인·비차단 알림). design.md §10.
  * 하단 자동 소멸(2.5s)·탭바 위·큐잉(중첩 금지)·aria-live. 문구는 호출부 t() 주입(하드코딩 0).
  * ★ 컴프 9a 정식화(2026-07-20): 차콜 카드(--color-text bg / --color-bg 글자)·radius-md·보더 없음·
- *   탭바 위 16px(bottom 88px)·세이지 체크 아이콘·1행 고정. COMP-PENDING 해제.
+ *   탭바 위 16px(bottom 88px)·세이지 체크 아이콘. RC39 16e-r1: 두 줄까지, 두 줄은 4초.
  *
  * @example toast(t('feedback.copied'))
  * @example toast(t('feedback.saved'), { action: { label: t('feedback.undo'), onAct: undo } })
@@ -66,11 +66,14 @@ function pump() {
     b.textContent = opts.action.label;
     b.addEventListener('click', () => { try { opts.action.onAct && opts.action.onAct(); } finally { dismiss(); } });
     item.appendChild(b);
+    item.classList.add('feedback-toast--action');
   }
 
   h.appendChild(item);
   requestAnimationFrame(() => { if (!removed) item.classList.add('is-open'); });
-  timer = setTimeout(dismiss, Number(opts.duration) || 2500);
+  const lineHeight = parseFloat(getComputedStyle(msg).lineHeight);
+  const lines = Math.round(msg.getBoundingClientRect().height / lineHeight);
+  timer = setTimeout(dismiss, Number(opts.duration) || (lines >= 2 ? 4000 : 2500));
 }
 
 /**

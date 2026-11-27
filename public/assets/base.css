@@ -232,6 +232,8 @@ svg {
   color: var(--color-text);
   border: var(--border-hairline);
 }
+/* RC39 7e-r1: 이 판의 재시도 테두리 참조만 개정한다. */
+.v2-steps [data-act="v2-pack-retry"] { border-color: var(--color-text-soft); }
 
 /* ── Band chip — 색 + 숫자 병행(색만으로 의미 전달 금지) ───────── */
 .band {
@@ -4196,9 +4198,9 @@ body.has-tabbar .install-banner {
   .feedback-toast-host { max-width: 398px; } /* PC 앱 프레임 430px - 좌우 16px */
 }
 .feedback-toast {
-  pointer-events: auto;
+  pointer-events: none;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-md);
   background-color: var(--color-text); /* 차콜 */
   color: var(--color-bg);
@@ -4212,16 +4214,23 @@ body.has-tabbar .install-banner {
 }
 .feedback-toast.is-open { opacity: 1; transform: translateY(0); }
 .feedback-toast.is-leaving { opacity: 0; transform: translateY(8px); }
-/* 1행 고정(컴프 캡션) — 넘치면 말줄임 */
+.feedback-toast--action { pointer-events: auto; }
+/* RC39 16e-r1: 두 줄까지. */
 .feedback-toast__msg {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 /* 세이지 체크 원(장식) — 원 + 체크는 의사요소로 구성(컴프 22px) */
 .feedback-toast__icon {
+  margin-top: 1px;
   position: relative;
   flex: none;
   width: 22px;

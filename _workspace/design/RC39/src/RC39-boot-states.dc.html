@@ -1,0 +1,338 @@
+<!-- REQ:RC39 brief:_workspace/design/RC39/brief.md author:lumi-designer · v2(검토 261127_1957 ①②③ 반영) · QA2-BOOT-01 · 4a-r1 첫 진입 정상·지연·실패·JS 꺼짐 · 7e-r1 오늘 콘텐츠 실패 · 폭 390 · 360 · 새 색 0 · 새 문구 2(boot.loadFailed · boot.jsRequired) · 자리표시 0 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --color-bg:#FBFAF7;--color-surface:#FFFFFF;--color-surface-sunken:#F6F4EF;--color-border:#ECE8E1;--color-border-strong:#DED9D0;
+    --color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-soft:#8C877F;--color-text-faint:#A6A199;
+    --color-primary:#5A6BC4;--palette-violet:#6B62A0;--home-hero-cta-bg:#C9843F;
+    --mascot-moon-body:#C6BAE7;--mascot-moon-ink:#5B5570;--mascot-moon-cheek:#E7ADC3;--mascot-star:#C9A14B;
+    --v2-surface-page:#FBFAF7;--v2-surface-tint:linear-gradient(180deg,#F9E8D6 0,rgba(249,232,214,0) 200px);--v2-accent-ink:#8A5A34;--v2-ink-muted:#A6A199;
+    --type-h2-size:22px;--type-h2-line:28px;--type-body-size:15px;--type-body-line:24px;
+    --type-label-size:14px;--type-label-line:18px;--type-caption-size:13px;--type-caption-line:18px;
+    --radius-lg:20px;--radius-frame:34px;--radius-pill:999px;
+    --space-sm:8px;--space-md:12px;--space-lg:16px;--space-xl:24px;--space-2xl:32px;
+  }
+  /* 다크 = tokens.css 다크 블록 값 그대로(C1b-A 다크와 같은 바탕) */
+  .dk{--color-bg:#15171A;--color-surface:#1E2125;--color-border:#2E333A;--color-text-soft:#837F77;--color-text:#ECEAE6;--color-text-muted:#9A958C;--mascot-star:#E3C57E;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-border-strong);-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--color-primary);text-decoration:none;}
+  a:hover{color:var(--palette-violet);}
+  /* 판 크롬(아트보드 밖) */
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-bg);padding:3px 9px;border-radius:var(--radius-pill);background:var(--home-hero-cta-bg);}
+  .rp{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-text-soft);background:var(--color-surface-sunken);border:1px dashed var(--color-border-strong);padding:2px 9px;border-radius:var(--radius-pill);}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ht{font-size:14px;color:var(--color-text-muted);font-weight:500;}
+  .ab{display:flex;flex-direction:column;gap:14px;margin-bottom:56px;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:var(--color-text-soft);}
+  .box{max-width:1180px;background:var(--color-surface);border:1px solid var(--color-border-strong);border-radius:var(--radius-lg);padding:16px 20px;display:flex;flex-direction:column;gap:6px;}
+  .boxh{font-size:12.5px;font-weight:700;color:var(--home-hero-cta-bg);letter-spacing:.03em;}
+  .boxb{font-size:12.5px;color:var(--color-text-muted);line-height:1.7;}
+  .boxb b{color:var(--color-text);}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;}
+  .tb{border-collapse:collapse;font-size:12.5px;line-height:1.6;color:var(--color-text);}
+  .tb th,.tb td{border:1px solid var(--color-border);padding:6px 10px;text-align:left;vertical-align:top;}
+  .tb th{background:var(--color-surface-sunken);color:var(--color-text-soft);font-weight:700;}
+  /* ── 첫 진입 판(4a-r1) = 외부 CSS·웹폰트·문구 파일 없이 그려지는 꼴. 글꼴은 시스템 글꼴만 ── */
+  .bf{position:relative;flex:none;background:var(--color-bg);border:1px solid var(--color-border-strong);border-radius:var(--radius-frame);overflow:hidden;color:var(--color-text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  .mn{position:absolute;left:50%;width:96px;height:96px;transform:translateX(-50%);}
+  .mn svg{display:block;overflow:visible;}
+  .bx{position:absolute;left:24px;right:24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;}
+  .bt{margin:0;font-size:var(--type-h2-size);line-height:var(--type-h2-line);font-weight:600;letter-spacing:-0.02em;text-wrap:balance;word-break:keep-all;}
+  .bc{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);}
+  .bj{font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text);text-wrap:balance;word-break:keep-all;max-width:300px;}
+  .bj.vi{color:var(--color-text-muted);}
+  .gb{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:120px;padding:0 var(--space-xl);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-text-soft);font-size:var(--type-label-size);font-weight:500;font-family:inherit;}
+  /* ── 오늘 면 콘텐츠 실패(7e-r1) = 앱 CSS 가 산 상태 · v2 면 ── */
+  .vf{position:relative;flex:none;background:var(--v2-surface-tint),var(--v2-surface-page);border:1px solid var(--color-border-strong);border-radius:var(--radius-frame);overflow:hidden;color:var(--color-text);display:flex;flex-direction:column;}
+  .vb{flex:1;padding:26px 24px 0;display:flex;flex-direction:column;}
+  .vh{margin:0 0 14px;font-size:12px;line-height:34px;font-weight:700;letter-spacing:.02em;color:var(--v2-ink-muted);}
+  .vm{margin-bottom:var(--space-lg);font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text);word-break:keep-all;}
+  .vr{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-bottom:var(--space-lg);line-height:var(--type-body-line);border-radius:var(--radius-pill);background:var(--color-surface);border:1px solid var(--color-text-soft);color:var(--color-text);font-size:var(--type-label-size);font-weight:500;}
+  .hl{align-self:center;min-height:48px;min-width:88px;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:var(--type-body-size);font-weight:600;color:var(--v2-accent-ink);}
+  .tbar{height:57px;flex:none;background:var(--color-surface);border-top:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-around;}
+  .ti{width:22px;height:22px;border-radius:50%;background:var(--color-border-strong);}
+  .src{margin:6px 0 0;padding:12px 14px;background:var(--color-surface-sunken);border-radius:var(--space-sm);font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.55;color:var(--color-text);white-space:pre-wrap;overflow-wrap:anywhere;}
+</style>
+</helmet>
+
+<section id="turn-rc39-boot" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:1180px;">
+    <div style="font-size:13px;font-weight:700;color:var(--home-hero-cta-bg);letter-spacing:0.04em;margin-bottom:10px;">RC39 · QA2-BOOT-01 · 첫 진입 지연·실패 · 오늘 콘텐츠 실패 · Codex #1 · #7 · 4-1 · 4-2 · 4-5 · 4-6 · 4-12</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:var(--color-text);"><a href="#4a-r1">4a-r1</a> · <a href="#7e-r1">7e-r1</a></h2>
+    <div style="font-size:15px;color:var(--color-text-muted);line-height:1.7;">정상 인트로(C-1b A 안 · 96 달 · 글자 0)는 손대지 않았다. 달이 같은 자리에 머문 채 그 아래에만 안내가 붙는다 — 지연(8초)에는 「불러오는 중…」 + 다시 시도, 실패에는 제목 + 다시 시도, JS 가 꺼졌으면 한 줄 안내. 이 판은 앱 CSS·웹폰트·문구 파일 없이 그려지는 꼴이라 시스템 글꼴로 그렸다. 앱·문구 사전·화면 틀은 섰는데 오늘 콘텐츠만 못 받은 경우는 7e-r1 에서 기존 다시 시도 아래 「홈으로」를 더했다.</div>
+  </div>
+
+  <!-- 4a-r1 -->
+  <div id="4a-r1" data-screen-label="4a-r1" class="ab">
+    <div class="hd"><span class="bd">4a-r1</span><span class="rp">4a 스플래시 · C1b-A 이어 판</span><span class="ht">첫 진입 — 정상 · 장기 지연 · 실패(ko · vi · 다크) · JS 꺼짐</span></div>
+    <div class="row">
+
+      <div class="col"><div class="fl">① 정상 · 0~8초 · 390 (C1b-A 그대로)</div>
+        <div class="bf" data-vp="boot-normal-390" style="width:390px;height:760px;">
+          <div class="mn" style="top:250px;"><svg viewBox="0 0 54 54" width="96" height="96" aria-hidden="true" focusable="false"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" style="fill:var(--mascot-star);"></rect><circle cx="26" cy="28" r="21" style="fill:var(--mascot-moon-body);"></circle><path d="M16 25 Q20 30 24 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><path d="M30 25 Q34 30 38 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><ellipse cx="15.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><ellipse cx="38.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><path d="M22 33 Q26 38 30 33" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path></svg></div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">② 장기 지연 · 8초 지나도 앱이 안 섰다 · 390</div>
+        <div class="bf" data-vp="boot-slow-390" style="width:390px;height:760px;">
+          <div class="mn" style="top:250px;"><svg viewBox="0 0 54 54" width="96" height="96" aria-hidden="true" focusable="false"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" style="fill:var(--mascot-star);"></rect><circle cx="26" cy="28" r="21" style="fill:var(--mascot-moon-body);"></circle><path d="M16 25 Q20 30 24 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><path d="M30 25 Q34 30 38 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><ellipse cx="15.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><ellipse cx="38.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><path d="M22 33 Q26 38 30 33" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path></svg></div>
+          <div class="bx" style="top:362px;" role="status">
+            <div class="bc">불러오는 중…</div>
+            <div class="gb" data-role="tap">다시 시도</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">③ 실패 · ko · 390</div>
+        <div class="bf" data-vp="boot-fail-390" style="width:390px;height:760px;">
+          <div class="mn" style="top:250px;"><svg viewBox="0 0 54 54" width="96" height="96" aria-hidden="true" focusable="false"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" style="fill:var(--mascot-star);"></rect><circle cx="26" cy="28" r="21" style="fill:var(--mascot-moon-body);"></circle><path d="M16 25 Q20 30 24 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><path d="M30 25 Q34 30 38 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><ellipse cx="15.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><ellipse cx="38.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><path d="M22 33 Q26 38 30 33" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path></svg></div>
+          <div class="bx" style="top:362px;" role="alert">
+            <h1 class="bt">화면을 불러오지 못했어요</h1>
+            <div class="gb" data-role="tap">다시 시도</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">④ 실패 · vi · 390</div>
+        <div class="bf" data-vp="boot-fail-vi-390" style="width:390px;height:760px;">
+          <div class="mn" style="top:250px;"><svg viewBox="0 0 54 54" width="96" height="96" aria-hidden="true" focusable="false"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" style="fill:var(--mascot-star);"></rect><circle cx="26" cy="28" r="21" style="fill:var(--mascot-moon-body);"></circle><path d="M16 25 Q20 30 24 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><path d="M30 25 Q34 30 38 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><ellipse cx="15.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><ellipse cx="38.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><path d="M22 33 Q26 38 30 33" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path></svg></div>
+          <div class="bx" style="top:362px;" role="alert" lang="vi">
+            <h1 class="bt">[VI-TODO] Không tải được màn hình.</h1>
+            <div class="gb" data-role="tap">Thử lại</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">④ 실패 · vi · 360(작은 화면 · 높이 640)</div>
+        <div class="bf" data-vp="boot-fail-vi-360" style="width:360px;height:640px;">
+          <div class="mn" style="top:200px;"><svg viewBox="0 0 54 54" width="96" height="96" aria-hidden="true" focusable="false"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" style="fill:var(--mascot-star);"></rect><circle cx="26" cy="28" r="21" style="fill:var(--mascot-moon-body);"></circle><path d="M16 25 Q20 30 24 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><path d="M30 25 Q34 30 38 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><ellipse cx="15.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><ellipse cx="38.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><path d="M22 33 Q26 38 30 33" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path></svg></div>
+          <div class="bx" style="top:312px;" role="alert" lang="vi">
+            <h1 class="bt">[VI-TODO] Không tải được màn hình.</h1>
+            <div class="gb" data-role="tap">Thử lại</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑤ JS 꺼짐 · 두 언어 함께 · 390 (그림 · 실제 &lt;noscript&gt; 는 아래 조각)</div>
+        <div class="bf" data-vp="boot-nojs-390" style="width:390px;height:760px;">
+          <div class="mn" style="top:250px;"><svg viewBox="0 0 54 54" width="96" height="96" aria-hidden="true" focusable="false"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" style="fill:var(--mascot-star);"></rect><circle cx="26" cy="28" r="21" style="fill:var(--mascot-moon-body);"></circle><path d="M16 25 Q20 30 24 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><path d="M30 25 Q34 30 38 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><ellipse cx="15.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><ellipse cx="38.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><path d="M22 33 Q26 38 30 33" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path></svg></div>
+          <div class="bx" style="top:362px;gap:12px;">
+            <div class="bj">이 서비스를 이용하려면 JavaScript를 켜 주세요.</div>
+            <div class="bj vi" lang="vi">[VI-TODO] Vui lòng bật JavaScript để sử dụng dịch vụ.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">③ 실패 · 다크 · 390</div>
+        <div class="bf dk" data-vp="boot-fail-dark-390" style="width:390px;height:760px;">
+          <div class="mn" style="top:250px;"><svg viewBox="0 0 54 54" width="96" height="96" aria-hidden="true" focusable="false"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" style="fill:var(--mascot-star);"></rect><circle cx="26" cy="28" r="21" style="fill:var(--mascot-moon-body);"></circle><path d="M16 25 Q20 30 24 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><path d="M30 25 Q34 30 38 25" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path><ellipse cx="15.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><ellipse cx="38.5" cy="33" rx="3.5" ry="2" style="fill:var(--mascot-moon-cheek);"></ellipse><path d="M22 33 Q26 38 30 33" fill="none" style="stroke:var(--mascot-moon-ink);" stroke-width="2" stroke-linecap="round"></path></svg></div>
+          <div class="bx" style="top:362px;" role="alert">
+            <h1 class="bt">화면을 불러오지 못했어요</h1>
+            <div class="gb" data-role="tap">다시 시도</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="box"><div class="boxh">잰 값(렌더 뒤 자동)</div><div class="boxb mono" data-role="m" data-for="4a-r1">(재는 중)</div></div>
+    <div class="box"><div class="boxh">상태 → 판 · 무엇이 부르나</div><div class="boxb">
+      <table class="tb">
+        <thead><tr><th>상태(QA 항목)</th><th>판</th><th>부르는 것(구현)</th></tr></thead>
+        <tbody>
+          <tr><td>정상 로딩 · 0~8초</td><td>4a-r1 ①</td><td>public/index.html 정적 C1b(지금 그대로) · 글자 0 · 합류(public/join.html)는 지금 정적 달이 없다</td></tr>
+          <tr><td>장기 지연(4-1 · 4-2 합류 링크)</td><td>4a-r1 ②</td><td>문서 요청 시작 8초까지 준비 신호(__boot.ready)가 없으면 · .c1b-intro 유무로 판정하지 않는다(첫 방문 스플래시가 그 달을 이어 쓴다)</td></tr>
+          <tr><td>JS 실패 · app.js 모듈 실패(Codex #1)</td><td>4a-r1 ③</td><td>app.js·join.js script error · boot() 거부(__boot.fail) · 신호가 없으면 <b>총 20초</b>(8초 안내 + 12초)</td></tr>
+          <tr><td>기본 CSS 실패(4-5)</td><td>4a-r1 ③</td><td>tokens.css · base.css stylesheet error — 즉시 ③ · 앱 화면은 그리지 않는다</td></tr>
+          <tr><td>사전(문구 파일) 실패(Codex #7)</td><td>4a-r1 ③</td><td>지금은 {} 로 삼켜져 거부가 안 난다(web/i18nClient.js:134-136) — 사전이 비었는지 <b>직접 확인</b>해 __boot.fail()</td></tr>
+          <tr><td>오프라인 첫 진입(4-12)</td><td>앱 모듈·사전·화면 틀 준비 전 = 4a-r1 ③ · 준비 후 팩만 실패 = 7e-r1</td><td>sw.js 는 index.html·tokens.css·base.css 만 담는다(JS·사전 없음) — CSS 가 있다고 7e 가 되지 않는다. HTML 도 캐시에 없으면 브라우저 오류 화면(이 판 밖)</td></tr>
+          <tr><td>JS 꺼짐</td><td>4a-r1 ⑤</td><td>실제 &lt;noscript&gt;(아래 조각) — 언어를 고를 JS 가 없으니 ko · vi 두 줄을 함께</td></tr>
+          <tr><td>오늘 콘텐츠 실패(4-6)</td><td>7e-r1</td><td>v2-today-steps 팩 로드 실패(지금 줄 + 다시 시도 자리)</td></tr>
+        </tbody>
+      </table>
+    </div></div>
+    <div class="box"><div class="boxh">구현 메모 · 4a-r1</div><div class="boxb">
+      <b>원칙</b>: ① 의 #app 안(.c1b-intro)은 바뀌는 것 0. 달은 움직이지 않고, 지연·실패 안내만 #app <b>바깥 형제</b>(#boot-guard)에 붙는다.<br>
+      <b>상속 금지</b>: 인트로의 aria-hidden="true" · pointer-events:none 은 장식(달) 전용이다. 안내·버튼은 .c1b-intro 의 자식이 아니며 두 속성을 <b>상속하지 않는다</b>(읽히고 눌려야 한다).<br>
+      <b>의존 0</b>: 아래 두 조각만으로 그려진다 — 외부 CSS · 웹폰트 · 문구 파일 · support.js 0 · 시스템 글꼴. (이 시안 파일 자체의 support.js · Google Fonts 는 디자인 도구용이고 제품에 가지 않는다.) head 조각은 tokens.css · base.css 링크 <b>앞</b>에 두어, 파일이 오면 뒤의 정본 값이 이기고 안 오면 조각 값이 남는다. 색 = tokens.css · 글자 = i18n/ko.json · vi.json 에서 빌드가 생성(손 입력 0). 조각 속 hex 는 생성물이며 최신성 시험으로 잠근다.<br>
+      <b>시간</b>: 문서 요청 시작 기준. <b>8초</b> = ② 안내, 그 뒤 12초 = <b>총 20초</b>에 ③. 오류 신호는 즉시 ③.<br>
+      <b>준비 신호</b>: boot()(web/app.js · web/join.js)가 사전·플래그를 기다린 뒤, <b>첫 화면을 그리기 직전</b>(온보딩 포함)에 if (window.__boot &amp;&amp; !window.__boot.ready()) return; — 사전이 비었으면 그 전에 __boot.fail(); return;(키 원문 0 · ko 폴백만 있어도 준비로 본다). boot() 호출은 .catch 로 __boot.fail(). ready() 가 false = 이미 오류 신호로 끝났으니 그리지 않는다. 전역 unhandledrejection 은 판정에 쓰지 않는다(부팅과 무관한 거부로 오탐).<br>
+      <b>타이머 해제</b>: ready() · fail() 은 두 타이머와 error 리스너를 해제한다. ready() 는 DOMContentLoaded 리스너와 #boot-guard 노드까지 걷는다. <b>시간으로만</b> ③ 이 뜬 뒤 늦게 ready() 가 오면 안내를 걷고 앱을 그린다(회복). <b>오류 신호</b>의 ③ 은 끝 상태(다시 시도 = location.reload()).<br>
+      <b>치수</b>: 달 = C1b 자리(96×96). 안내 묶음 top = calc(41vh + 50px)(= .app 위 여백 32 + 달 아래 끝 41vh + 2 + 16) · 좌우 24 · 가운데 · 사이 16. 제목 22/28 · 600 · -0.02em. 지연 글 13/18 · --color-text-muted. 다시 시도 48 · 폭 120 이상 · 가로 안쪽 24 · pill · surface · 1px · 14/500. JS 안내 15/24 · 최대 폭 300 · 사이 12 · vi 는 muted. ② = role="status", ③ = role="alert". 포커스는 옮기지 않는다.<br>
+      <b>토큰 개정 제안</b>(③): 이 판의 다시 시도 <b>테두리 참조만</b> --color-border → <b>--color-text-soft</b>. 전역 --color-border 값은 불변. 대비(바깥 bg / 안쪽 surface): 라이트 1.17 / 1.22 → <b>3.42 / 3.57</b> · 다크 text-soft #837F77 <b>4.50 / 4.05</b>(비문자 3:1 통과). 7e-r1 의 다시 시도에도 같은 참조를 쓴다.<br>
+      <b>잠금 시험과의 관계</b>: web/bootIntro.test.js <b>I1</b>(:54 · #app 안 = 장식 하나 · 글자 0) — 조각이 #app 바깥이라 <b>그대로 통과해야 한다</b>. <b>I2</b>(:71 · 인라인 on*= 0 · style= 0 · &lt;style&gt; 0) — on*= · style= 0 은 유지, &lt;style&gt; 금지는 <b>개정 필요</b>: 생성물 #boot-guard-style 하나만 허용하고 생성기 산출과 글자 대조(noscript 도 그 클래스를 써서 둘째 style 없음). <b>J1</b>(web/bootIntroRender.test.js:273 · app.js 실패 때 글자 0) — 새 안내와 <b>직접 충돌, 개정 필요</b>: 달 기하 단언은 유지, 글자는 boot.loadFailed + common.retry 만. 그 밖에 public/index.html 을 잠그는 시험은 전수 확인 전.<br>
+      <b>CSP</b>: 지금 저장소에서 CSP 헤더·meta 를 찾지 못했다. 도입하면 인라인 script · style 은 hash 허용이 필요하다(배포 응답 헤더는 미확인).<br>
+      <b>한계</b>: tokens.css · base.css · config.js 응답이 <b>실패가 아니라 멈추면</b> 브라우저가 첫 칠을 막아 8 · 20초 안내도 못 보인다. 이번 조각 범위 밖(링크 적재 방식 변경이 필요).<br>
+      <b>360</b>: 높이 640 기준 달 top 200 · 묶음 top 312. vi 제목은 표지까지 넣어 잰 값 참조 · 가로 넘침 0.
+    </div></div>
+    <div class="box"><div class="boxh">독립 인라인 조각 · head (외부 CSS 링크보다 앞)</div><pre class="src" data-role="frag-head">&lt;!-- boot-guard:head · 생성물(색 = tokens.css · 글자 = i18n/ko.json·vi.json) · 손 편집 0 · 외부 CSS 링크보다 앞 --&gt;
+&lt;style id="boot-guard-style"&gt;
+:root{--color-bg:#FBFAF7;--color-surface:#FFFFFF;--color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-soft:#8C877F;--mascot-moon-body:#C6BAE7;--mascot-moon-ink:#5B5570;--mascot-moon-cheek:#E7ADC3;--mascot-star:#C9A14B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--color-bg:#15171A;--color-surface:#1E2125;--color-text:#ECEAE6;--color-text-muted:#9A958C;--color-text-soft:#837F77;--mascot-star:#E3C57E}}
+[data-theme="dark"]{--color-bg:#15171A;--color-surface:#1E2125;--color-text:#ECEAE6;--color-text-muted:#9A958C;--color-text-soft:#837F77;--mascot-star:#E3C57E}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.app{box-sizing:border-box;max-width:480px;margin:0 auto;padding:32px 24px;min-height:100vh}
+.c1b-intro{position:relative;min-height:82vh;pointer-events:none}
+.c1b-intro__anchor{position:absolute;left:50%;top:calc(41vh - 94px);width:96px;height:96px;transform:translateX(-50%)}
+.c1b-intro__anchor svg{display:block}
+.bg-box{position:absolute;left:24px;right:24px;top:calc(41vh + 50px);max-width:432px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.bg-box[hidden]{display:none}
+.bg-title{margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance}
+.bg-note{margin:0;font-size:13px;line-height:18px;color:var(--color-text-muted)}
+.bg-retry{box-sizing:border-box;min-height:48px;min-width:120px;padding:0 24px;border-radius:999px;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-text-soft);font-family:inherit;font-size:14px;line-height:18px;font-weight:500;cursor:pointer}
+.bg-js{margin:0;max-width:300px;font-size:15px;line-height:24px;word-break:keep-all;text-wrap:balance}
+.bg-js:lang(vi){color:var(--color-text-muted)}
+.bg-nojs{gap:12px}
+html[data-boot="fail"] #app&gt;:not(.c1b-intro){display:none}
+&lt;/style&gt;
+&lt;script id="boot-guard-script"&gt;
+(function (w, d) {
+  var T = {
+    ko: { loading: '불러오는 중…', retry: '다시 시도', failed: '화면을 불러오지 못했어요' },
+    vi: { loading: 'Đang tải…', retry: 'Thử lại', failed: '[VI-TODO] Không tải được màn hình.' }
+  };
+  var lang = null, shown = '', hard = false, done = false, t1, t2;
+  try { lang = localStorage.getItem('lumi:lang'); } catch (e) {}
+  if (!T[lang]) lang = String(navigator.language || '').toLowerCase().split('-')[0] === 'vi' ? 'vi' : 'ko';
+  function node(tag, cls, text) { var n = d.createElement(tag); n.className = cls; n.textContent = text; return n; }
+  function paint() {
+    var box = d.getElementById('boot-guard');
+    if (!box || !shown || done) return;
+    var fail = shown === 'fail';
+    var btn = node('button', 'bg-retry', T[lang].retry);
+    btn.type = 'button';
+    btn.addEventListener('click', function () { w.location.reload(); });
+    box.lang = lang;
+    box.setAttribute('role', fail ? 'alert' : 'status');
+    box.textContent = '';
+    box.hidden = false;
+    box.appendChild(fail ? node('h1', 'bg-title', T[lang].failed) : node('p', 'bg-note', T[lang].loading));
+    box.appendChild(btn);
+  }
+  function show(kind) { if (done || shown === kind) return; shown = kind; paint(); }
+  function release() { clearTimeout(t1); clearTimeout(t2); w.removeEventListener('error', onError, true); }
+  function fail() {
+    if (done || hard) return;
+    hard = true;
+    release();
+    d.documentElement.setAttribute('data-boot', 'fail');
+    show('fail');
+  }
+  function ready() {
+    if (hard) return false;
+    done = true;
+    release();
+    d.removeEventListener('DOMContentLoaded', paint);
+    var box = d.getElementById('boot-guard');
+    if (box) box.parentNode.removeChild(box);
+    return true;
+  }
+  function onError(e) {
+    var n = e.target;
+    if (!n || !n.tagName) return;
+    var script = n.tagName === 'SCRIPT' &amp;&amp; /\/web\/(app|join)\.js(\?|$)/.test(n.src);
+    var style = n.tagName === 'LINK' &amp;&amp; n.rel === 'stylesheet' &amp;&amp; /\/assets\/(tokens|base)\.css(\?|$)/.test(n.href);
+    if (script || style) fail();
+  }
+  w.addEventListener('error', onError, true);
+  d.addEventListener('DOMContentLoaded', paint);
+  var since = w.performance &amp;&amp; w.performance.now ? w.performance.now() : 0;
+  t1 = setTimeout(function () { show('slow'); }, Math.max(0, 8000 - since));
+  t2 = setTimeout(function () { show('fail'); }, Math.max(0, 20000 - since));
+  w.__boot = { ready: ready, fail: fail };
+})(window, document);
+&lt;/script&gt;</pre></div>
+    <div class="box"><div class="boxh">독립 인라인 조각 · body (#app 다음 형제 · 실제 noscript)</div><pre class="src" data-role="frag-body">&lt;!-- boot-guard:body · #app 의 바로 다음 형제(안에 넣지 않는다) --&gt;
+&lt;div id="boot-guard" class="bg-box" hidden&gt;&lt;/div&gt;
+&lt;noscript&gt;
+  &lt;div class="bg-box bg-nojs"&gt;
+    &lt;p class="bg-js" lang="ko"&gt;이 서비스를 이용하려면 JavaScript를 켜 주세요.&lt;/p&gt;
+    &lt;p class="bg-js" lang="vi"&gt;[VI-TODO] Vui lòng bật JavaScript để sử dụng dịch vụ.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/noscript&gt;</pre></div>
+  </div>
+
+  <!-- 7e-r1 -->
+  <div id="7e-r1" data-screen-label="7e-r1" class="ab">
+    <div class="hd"><span class="bd">7e-r1</span><span class="rp">7e 로딩 · 4-6 지금 화면 이어 판</span><span class="ht">오늘 면 콘텐츠 실패 — 다시 시도 아래 홈으로</span></div>
+    <div class="row">
+
+      <div class="col"><div class="fl">① 콘텐츠 실패 · ko · 390</div>
+        <div class="vf" data-vp="pack-fail-390" style="width:390px;height:760px;">
+          <div class="vb">
+            <h1 class="vh">오늘</h1>
+            <div class="vm" role="alert">지금은 불러올 수 없어요</div>
+            <div class="vr" data-role="tap">다시 시도</div>
+            <a href="#" class="hl" data-role="tap">홈으로</a>
+          </div>
+          <div class="tbar"><span class="ti"></span><span class="ti"></span><span class="ti"></span></div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">① 콘텐츠 실패 · vi · 360</div>
+        <div class="vf" data-vp="pack-fail-vi-360" style="width:360px;height:640px;" lang="vi">
+          <div class="vb">
+            <h1 class="vh">[VI-TODO] Hôm nay</h1>
+            <div class="vm" role="alert">[VI-TODO] Hiện chưa tải được</div>
+            <div class="vr" data-role="tap">Thử lại</div>
+            <a href="#" class="hl" data-role="tap">Về trang chủ</a>
+          </div>
+          <div class="tbar"><span class="ti"></span><span class="ti"></span><span class="ti"></span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="box"><div class="boxh">잰 값(렌더 뒤 자동)</div><div class="boxb mono" data-role="m" data-for="7e-r1">(재는 중)</div></div>
+    <div class="box"><div class="boxh">구현 메모 · 7e-r1</div><div class="boxb">
+      <b>바뀌는 것 둘</b>: ① web/screens/v2-today-steps.js 팩 실패 가지에 「홈으로」를 다시 시도 아래에 더한다. ② 다시 시도 테두리 참조만 --color-text-soft(토큰 개정 제안 · .v2-steps [data-act="v2-pack-retry"] 로 좁힌다 · v1 토큰을 쓰므로 규칙은 base.css 쪽).<br>
+      <b>지금 실제 값(390 실렌더에서 잰 것 · 그대로 둔다)</b>: .v2-steps 안쪽 26 / 24 · 머리 「오늘」 <b>12px / 700</b> · 줄 높이 34 · 자간 .02em · <b>--v2-ink-muted</b> · 아래 14 · packMissing 15/24 · 400 · 사이 16 · 다시 시도 높이 48 · 14/24 · 500 · 테두리 1px --color-border(→ 위 제안) · 탭바 높이 57. 머리 글자 대비는 2.46:1 로 낮지만 이번 범위 밖이라 바꾸지 않았다.<br>
+      <b>홈으로(새)</b> = common.goHome · 25a 홈으로와 같은 꼴(밑줄 없는 글자 링크 · 15/600 · --v2-accent-ink · 가운데) · 누르는 자리 <b>48</b>(25a 현행은 --v2-control-h-min 44) · 폭 88 이상 · 다시 시도와 사이 16. 누르면 #/ 로.<br>
+      <b>알림</b>: packMissing 줄에 role="alert"(지금 없음). 다시 시도 뒤 다시 실패하면 같은 줄을 새로 그려 다시 읽히게 한다.<br>
+      <b>vi</b>: v2steps.title · v2steps.packMissing 은 i18n 값 그대로([VI-TODO] 표지 포함 · 화면에도 보인다) · common.retry 「Thử lại」 · common.goHome 「Về trang chủ」. 새 문구 0.
+    </div></div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const run = () => {
+      ['4a-r1', '7e-r1'].forEach((id) => {
+        const out = [];
+        document.querySelectorAll('[data-screen-label="' + id + '"] [data-vp]').forEach((f) => {
+          const fr = f.getBoundingClientRect();
+          const over = f.scrollWidth > f.clientWidth + 1 ? '넘침' : '넘침 0';
+          const taps = Array.from(f.querySelectorAll('[data-role="tap"]'));
+          const small = taps.filter((t) => t.getBoundingClientRect().height < 47.5).length;
+          let lines = '';
+          const t = f.querySelector('.bt, .bj, .vm');
+          if (t) lines = ' · 글 ' + Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)) + '줄';
+          out.push(f.getAttribute('data-vp') + ' · ' + Math.round(fr.width) + 'x' + Math.round(fr.height) + ' · ' + over + ' · 48 미만 ' + small + '/' + taps.length + lines);
+        });
+        const m = document.querySelector('[data-role="m"][data-for="' + id + '"]');
+        if (m) m.textContent = out.join('  |  ');
+      });
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>

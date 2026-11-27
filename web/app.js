@@ -7,7 +7,7 @@
  *
  * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.
  */
-import { initI18n, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';
+import { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';
 import {
   isAgeConfirmed,
   confirmAge,
@@ -8837,12 +8837,12 @@ export async function boot() {
   const i18nReady = initI18n(); // navigator.language 자동 감지
   const flagsReady = loadFlags(getCountry()); // O1: country 기능 플래그 1회 로드·캐시(실패=안전 기본값 · 한 약속 = 온보딩 getMinAge 도 같은 요청)
   await Promise.all([i18nReady, flagsReady]);
+  if (!isI18nReady()) { if (window.__boot) window.__boot.fail(); return; }
   /* ★2026-09-02(지시 0148 조건 2) — **테스트 전용 스위치**. `?test=premium` 이면 이 브라우저에서만
    *   유료 리포트 화면이 열린다(`?test=off` 로 해제). ⚠️`locale/kr/config.json` 은 **안 건드린다** —
    *   그 파일은 배포되고, 켠 채로 오픈되면 결제 퍼널이 실사용자에게 산다. 나가는 것은 게이트가 문다. */
   applyFlagOverrides(typeof location !== 'undefined' ? location.search : '');
   document.documentElement.lang = getLanguage();
-  mountViewportNotice(); // W8-1: 넓은 뷰포트 안내(모바일 미노출)
   const savedCount = listPeople().length;
   setSavedCountProperty(savedCount); // T6: 북극성 KPI 사용자 속성(이벤트보다 먼저)
   trackSessionStart({ language: getLanguage() }); // §8: 부팅 시 1회만
@@ -8873,6 +8873,8 @@ export async function boot() {
   //     온보딩·게이트를 건너뛰고 바로 홈으로(getSelfBirth || isAgeConfirmed). 신규(생일 없음·
   //     미동의)이고 게스트 딥링크도 아니면 온보딩 실행. 최소연령은 locale config(하드코딩 금지).
   const needsOnboarding = !getSelfBirth() && !isAgeConfirmed() && !isGuestDeepLink;
+  if (window.__boot && !window.__boot.ready()) return;
+  mountViewportNotice(); // W8-1: 준비 승인 뒤에만 넓은 뷰포트 안내(모바일 미노출)
   if (needsOnboarding) {
     const root = document.getElementById('app');
     if (root) {
@@ -8887,5 +8889,5 @@ export async function boot() {
 
 // 정적 진입(index.html <script type="module">). 테스트 import 시엔 자동 부팅 방지.
 if (typeof document !== 'undefined' && document.getElementById('app')) {
-  boot();
+  boot().catch(() => { if (window.__boot) window.__boot.fail(); });
 }
