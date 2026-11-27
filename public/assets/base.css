@@ -4177,9 +4177,12 @@ body.has-tabbar .install-banner {
 /* 계층 2 — 토스트 (컴프 9a: 차콜 카드 · radius 16 · 보더 없음 · 탭바 위 16px · 1행 고정) */
 .feedback-toast-host {
   position: fixed;
-  /* 컴프 좌우 16px */
-  left: var(--space-lg);
-  right: var(--space-lg);
+  /* 컴프 9a: 앱 프레임 내부 좌우 16px(모바일 최대 480px). */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: calc(100% - 2 * var(--space-lg));
+  max-width: 448px;
   /* 컴프 bottom 88px = 탭바 72px + 여백 16px */
   bottom: calc(72px + var(--space-lg) + env(safe-area-inset-bottom, 0px));
   z-index: 80;
@@ -4188,6 +4191,9 @@ body.has-tabbar .install-banner {
   align-items: stretch;
   gap: var(--space-sm);
   pointer-events: none;
+}
+@media (min-width: 600px) {
+  .feedback-toast-host { max-width: 398px; } /* PC 앱 프레임 430px - 좌우 16px */
 }
 .feedback-toast {
   pointer-events: auto;

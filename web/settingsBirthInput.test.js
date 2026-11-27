@@ -21,6 +21,8 @@ import { dirname, join, normalize, extname } from 'node:path';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
+// RC39: 설치된 브라우저로도 같은 단언을 실행한다. 기본 실행은 기존 Chromium 유지.
+const BROWSER_OPTIONS = process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {};
 
 let SKIP = false;
 try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
@@ -71,8 +73,8 @@ function walk() {
   walked ||= (async () => {
     const { chromium } = await import('playwright');
     const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
-    const { server, base } = await serve();
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(BROWSER_OPTIONS);
+    const { server, base } = await serve().catch(async error => { await browser.close(); throw error; });
     try {
       const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
       await fixClock(ctx);
@@ -169,8 +171,8 @@ function walkMinAge(lang, cases) {
     const { chromium } = await import('playwright');
     const { fixedContextOptions, fixClock, FIXED_DATE } = await import('../tools/harness-clock.mjs');
     FIXED_DATE_V = FIXED_DATE;
-    const { server, base } = await serve();
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(BROWSER_OPTIONS);
+    const { server, base } = await serve().catch(async error => { await browser.close(); throw error; });
     try {
       const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
       await fixClock(ctx);
@@ -197,7 +199,8 @@ function walkMinAge(lang, cases) {
         await page.evaluate((v) => localStorage.setItem('lumi:selfBirth', v), SEED_BIRTH);
         await text.fill(dot(iso));
         await save.click();
-        out.push({ iso, stored: await page.evaluate(() => localStorage.getItem('lumi:selfBirth')), note: (await note.textContent()).trim() });
+        out.push({ iso, stored: await page.evaluate(() => localStorage.getItem('lumi:selfBirth')), note: (await note.textContent()).trim(),
+          noteHidden: await note.isHidden(), inline: await slot.locator('.feedback-field-error__msg').allTextContents() });
       }
       await ctx.close();
       return { errors, out };
@@ -222,9 +225,14 @@ test('T6a ★설정 KR 하한 13 — 정확 13세 통과 · 하루 모자라면 
   assert.deepEqual(kr.errors, []);
   assert.equal(kr.out[0].stored, b.ok, 'KR 만 13세 정확이 거절됐다');
   assert.equal(kr.out[0].note, KO.settings.selfBirthSaved);
+  assert.equal(kr.out[0].noteHidden, false);
+  assert.deepEqual(kr.out[0].inline, []);
   assert.equal(kr.out[1].stored, SEED_BIRTH, 'KR 만 12세가 저장됐다');
-  assert.equal(kr.out[1].note, tooYoungText(KO, 13));
-  assert.notEqual(kr.out[1].note, KO.feedback.birthTooYoung, '거짓 문구(만 10세) 회귀');
+  // RC39 5-5: 거부 문구는 동일하며 표시 위치만 하단 note → 생일 인라인.
+  assert.equal(kr.out[1].noteHidden, true);
+  assert.equal(kr.out[1].note, '');
+  assert.deepEqual(kr.out[1].inline, [tooYoungText(KO, 13)]);
+  assert.notEqual(kr.out[1].inline[0], KO.feedback.birthTooYoung, '거짓 문구(만 10세) 회귀');
 });
 
 test('T6b ★설정 VN 하한 16(lumi:lang=vi) — 2010.08.05 통과 · 2010.08.06·2013.08.05 거절 · 문구 vi onboarding.tooYoung{age:16}', { skip: SKIP }, async () => {
@@ -236,9 +244,13 @@ test('T6b ★설정 VN 하한 16(lumi:lang=vi) — 2010.08.05 통과 · 2010.08.
   assert.deepEqual(vn.errors, []);
   assert.equal(vn.out[0].stored, b.ok, 'VN 만 16세 정확이 거절됐다');
   assert.equal(vn.out[0].note, VI.settings.selfBirthSaved);
+  assert.equal(vn.out[0].noteHidden, false);
+  assert.deepEqual(vn.out[0].inline, []);
   for (const i of [1, 2]) {
     assert.equal(vn.out[i].stored, SEED_BIRTH, `VN ${vn.out[i].iso} 가 저장됐다`);
-    assert.equal(vn.out[i].note, tooYoungText(VI, 16), `VN ${vn.out[i].iso} 거절 문구`);
+    assert.equal(vn.out[i].noteHidden, true);
+    assert.equal(vn.out[i].note, '');
+    assert.deepEqual(vn.out[i].inline, [tooYoungText(VI, 16)], `VN ${vn.out[i].iso} 거절 문구`);
   }
 });
 
@@ -274,17 +286,10 @@ test('T4 ★미래 → birth.future · 오늘·만 10세 미만 → onboarding.t
   for (const [i, x] of r.rejects.entries()) {
     assert.equal(x.bad, REJECTS[i][0]);
     assert.equal(x.stored, '1992-03-14', `'${x.bad}' 가 저장을 바꿨다`);
-    /* 0360 §13 D5 — 한 자리에 한 피드백: 인라인 오류가 서는 갈래(미래·없는 날·만 10세 미만)는 칸 아래 인라인만(노트 0) ·
-       덜 적음/빈 값은 인라인이 없어 노트가 말한다. 거부 문구는 어느 쪽이든 REJECTS 의 문장 하나. */
-    const inlineCase = ['2027.01.01', '2026.08.05', '1990.02.31', '2020.01.01'].includes(x.bad);
-    if (inlineCase) {
-      assert.equal(x.noteHidden, true, `'${x.bad}' 인라인이 서는데 노트도 섰다`);
-      assert.deepEqual(x.inline, [REJECTS[i][1]], `'${x.bad}' 인라인 거부 문구`);
-    } else {
-      assert.equal(x.noteHidden, false, `'${x.bad}' 노트가 안 섰다`);
-      assert.equal(x.note, REJECTS[i][1], `'${x.bad}' 거부 문구`);
-      assert.deepEqual(x.inline, [], `'${x.bad}' 인라인이 같이 섰다`);
-    }
+    // RC39 5-5: 빈칸·미완성까지 인라인 한 곳. REJECTS 문구와 저장값 단언은 그대로.
+    assert.equal(x.noteHidden, true, `'${x.bad}' 인라인이 서는데 노트도 섰다`);
+    assert.equal(x.note, '', `'${x.bad}' 하단 note 잔상 0`);
+    assert.deepEqual(x.inline, [REJECTS[i][1]], `'${x.bad}' 인라인 거부 문구`);
   }
 });
 

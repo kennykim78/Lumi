@@ -47,7 +47,7 @@ export function ritualPickHtml(ctx) {
   return `<div data-subject="self" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
     <div style="background:linear-gradient(var(--situation-bored),rgba(237,234,247,0));padding:26px 24px 10px;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <button type="button" data-act="back" aria-label="${esc(t('common.back'))}"
+        <button type="button" class="tap-hit" data-act="back" aria-label="${esc(t('common.back'))}"
           style="background:none;border:none;padding:0;font-size:24px;line-height:1;color:var(--color-text-muted);cursor:pointer;">‹</button>
         <span style="font-size:13px;color:var(--ritual-accent);font-weight:600;">${esc(t('ritual.today'))}</span>
         <span style="width:18px;"></span>

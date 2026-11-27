@@ -31,6 +31,7 @@
 import { t } from '../i18nClient.js';
 import { formatBirthDigits, digitsToISO, isEligibleBirth, selfBirthVerdict, birthErrorLabels } from '../ui/birthField.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
+import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 
 /** 생년월일 선택 패널 라벨(불변 #2 — BirthPicker 는 리터럴 0 이라 t() 주입 필수). */
 function birthPickerLabels(ctx) {
@@ -263,13 +264,19 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       slot.appendChild(a);
       slot.hidden = false;
     },
-    /**
-     * 0361 L1 — 칸을 다시 검사해 피커 인라인 오류가 서면 true(그 갈래는 폼 노트 0 · 한 자리에 한 피드백).
-     * 인라인이 안 서는 갈래(빈칸 · 덜 적음)는 false → 호출부가 노트로 말한다.
-     */
+    /** RC39 2-14 — 필드 오류는 생일 바로 아래, 일반 서버 오류는 showError에 남긴다. */
+    showBirthError: (msg) => {
+      if (note) { note.hidden = true; note.textContent = ''; }
+      const slot = q('[data-role="note-escape"]');
+      if (slot) { slot.replaceChildren(); slot.hidden = true; }
+      fieldError(birthInput, msg);
+      revealFieldError(birthInput);
+    },
+    /** 피커의 구체 오류 문구를 유지하고 제출 시 오류 칸을 보여 준다. */
     birthInlineUp: () => {
       const up = !!picker && picker.validate() === 'error';
       if (up && note) { note.hidden = true; note.textContent = ''; }
+      if (up) revealFieldError(birthInput);
       return up;
     },
     busy: (b) => {

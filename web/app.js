@@ -63,6 +63,7 @@ import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
 import { bottomSheet } from './ui/feedback/bottomSheet.js';
 import { toast, clearToasts } from './ui/feedback/toast.js';
+import { fieldError, revealFieldError } from './ui/feedback/fieldError.js';
 // ★2026-08-26(지시 0098 조건 2ⓐ) — 파괴적 액션 확인. `design.md §10` 이 요구하는데
 //   `0097` 도달 축이 **호출부 0**(`9c`)으로 잡았다. 이 수입이 그 자리를 잇는다.
 import { confirmDialog } from './ui/feedback/confirmDialog.js';
@@ -7456,13 +7457,20 @@ function settingsBuildEditor(rowKey, moduleEl) {
     /* 0361 L2 — 생일 칸에 글자가 오면 아래 노트는 걷힌다(온보딩 input 리스너와 같은 꼴 · 다시 저장하면 새로 선다). */
     const numericField = input.el.querySelector('input[inputmode="numeric"]');
     if (numericField) numericField.addEventListener('input', () => { note.hidden = true; note.textContent = ''; });
+    // RC39 5-5 — 모든 거부는 같은 입력 아래에, 성공 note는 별도로 유지한다.
+    const showBirthError = (message) => {
+      note.hidden = true;
+      note.textContent = '';
+      if (message) fieldError(numericField, message);
+      revealFieldError(numericField);
+    };
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
     saveBtn.type = 'button';
     saveBtn.addEventListener('click', async () => {
       const read = readSelfBirthEntry(input.readEntry()); // 달력 갈래를 아는 읽기 하나(§10-5)
       if (read.status === 'lunarInvalid' || read.status === 'lunarOutOfRange') {
-        note.hidden = true;
         input.validate(); // 음력 오류 두 줄 = 칸 바로 아래 인라인(온보딩과 같은 꼴)
+        showBirthError();
         return;
       }
       const birth = read.status === 'ok' ? read.birth : '';
@@ -7470,20 +7478,20 @@ function settingsBuildEditor(rowKey, moduleEl) {
       //   빈 칸 → today.needBirth · 무언가 적혔는데 못 쓰는 값(미래·오늘·없는 날) → birth.invalid · 덜 적음 → birth.fillAll(0364 O2) · 국가 하한(KR 13·VN 16) 미달 → onboarding.tooYoung(아래 0336 A5)
       //   (renderToday·couple 과 같은 갈래 · 컴프 10 「연령 미달은 인라인 문구 birth.invalid」 · 새 문구 0).
       const typed = (input.el.querySelector('input[inputmode="numeric"]') || {}).value || '';
-      if (!birth && !typed.trim()) { note.hidden = false; note.textContent = t('today.needBirth'); return; }
+      if (!birth && !typed.trim()) { showBirthError(t('today.needBirth')); return; }
       // 0336 A5 — 온보딩과 같은 연령 상수(getMinAge: KR 13·VN 16)·같은 판정(selfBirthVerdict). 미달 문구 = onboarding.tooYoung({age}) — 온보딩과 같은 키(고정 만 10세 문구는 실제 하한과 달라 거짓).
       if (minAge == null) await minAgeReady;
       const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid';
       if (verdict === 'tooYoung') {
-        /* C199 — 하한(10) 미달은 칸 인라인이 이미 같은 나이 문장을 세웠다 → 노트 0(한 자리에 한 피드백) · 10~나라 하한은 인라인 0 → 노트. */
-        if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
-        note.hidden = false; note.textContent = t('onboarding.tooYoung', { age: minAge }); return;
+        if (input.validate() === 'error') { showBirthError(); return; }
+        showBirthError(t('onboarding.tooYoung', { age: minAge })); return;
       }
       if (verdict !== 'ok') {
-        /* 0360 §13 D5 — 인라인 오류가 선 갈래는 노트 0(한 자리에 한 피드백) · 덜 적음(birth 없음)은 노트가 말한다. */
-        if (birth && input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; }
-        note.hidden = false; note.textContent = t(birth ? birthErrorKey(verdict) : 'birth.fillAll'); return; // 0364 O2 · C199 사유별(invalid · future)
+        // 피커의 구체적인 사유 문구를 보존하고 미완성도 같은 자리에서 알린다.
+        if (birth && input.validate() === 'error') { showBirthError(); return; }
+        showBirthError(t(birth ? birthErrorKey(verdict) : 'birth.fillAll')); return;
       }
+      fieldError(numericField, null);
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
@@ -8273,7 +8281,7 @@ function renderNotFound() {
 function renderPrivacyPolicy() {
   const wrap = el('section', 'stack--loose stack');
 
-  const back = el('a', 't-caption t-muted', t('common.back'));
+  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));
   back.href = '#/settings';
   wrap.appendChild(back);
 
@@ -8335,7 +8343,7 @@ async function renderPrivacyBody(slot) {
 function renderTerms() {
   const wrap = el('section', 'stack--loose stack');
 
-  const back = el('a', 't-caption t-muted', t('common.back'));
+  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));
   back.href = '#/settings';
   wrap.appendChild(back);
 

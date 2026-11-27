@@ -826,7 +826,7 @@ function renderForm(root, roomId) {
       onPassDone: () => { resetPassState(); renderJoined(root, roomId); },
       onJoin: async ({ code, birth: b, nickname, valid }) => {
         if (!roomId && !code) return void form.showError(t('join.needCode'));
-        if (!b) return void form.showError(t('birth.fillAll'));
+        if (!b) return void form.showBirthError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(guestBirthErrorText(b))); // C199
         form.busy(true);
         /* ★(180) E1 — 나라 하한 문(코드 길 resolve · 링크 길 join 둘 다의 앞 · 요청 0). 기다리는 동안 단추는 잠겨 있다(두 번 탭 0). */

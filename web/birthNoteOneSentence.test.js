@@ -111,7 +111,8 @@ async function visState(page) {
     const vis = (e) => !!e && !e.hidden && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
     const errs = [...document.querySelectorAll('.feedback-field-error')].filter(vis).map((e) => e.textContent.trim());
     const notes = [...document.querySelectorAll('.form-note, [data-role="note"]')].filter((e) => vis(e) && e.textContent.trim()).map((e) => e.textContent.trim());
-    return { errs: errs.length, notes: notes.length, noteText: notes };
+    const errText = [...document.querySelectorAll('.feedback-field-error')].filter(vis).map((e) => (e.querySelector('.feedback-field-error__msg') || e).textContent.trim());
+    return { errs: errs.length, notes: notes.length, noteText: notes, errText };
   });
 }
 
@@ -257,6 +258,8 @@ function walk() {
 }
 
 const sentences = (c) => c.errs + c.notes;
+/* RC39(2-14 · 5-5 · 컴프 17c) — 합류·설정은 덜 적음·빈칸도 칸 바로 아래 인라인 1 (노트 0). 나머지 자리는 노트 그대로. */
+const INLINE_SITES = ['join', 'settings'];
 
 test('S0 자리 12/12 — 전부 띄워졌고 pageerror 0', { skip: SKIP, timeout: 300000 }, async () => {
   const r = await walk();
@@ -303,7 +306,8 @@ test('S2 덜 적음 199502 · 빈칸 → 노트 1 (인라인 0) — 한 문장',
     for (const k of ['less 199502', 'empty']) {
       const c = v.cases[k];
       // 단추가 잠겨 있는 자리(호스트 · 소프트 게이트)는 제출 자체가 안 서므로 문장 ≤ 1 만 잠근다.
-      if (!c || sentences(c) > 1 || c.errs !== 0) bad.push(`${name} ${k} ${JSON.stringify(c)}`);
+      const ok = !!c && (INLINE_SITES.includes(name) ? c.errs === 1 && c.notes === 0 : sentences(c) <= 1 && c.errs === 0);
+      if (!ok) bad.push(`${name} ${k} ${JSON.stringify(c)}`);
     }
   }
   assert.deepEqual(bad, []);
@@ -311,8 +315,11 @@ test('S2 덜 적음 199502 · 빈칸 → 노트 1 (인라인 0) — 한 문장',
 
 test('S2b 노트가 서는 자리 수(잠긴 단추 제외)를 절대수로 — 덜 적음에서 노트 1 인 자리 ≥ 10/12', { skip: SKIP, timeout: 300000 }, async () => {
   const r = await walk();
-  const up = Object.entries(r.sites).filter(([, v]) => v.cases['less 199502'] && v.cases['less 199502'].notes === 1).map(([k]) => k);
-  assert.ok(up.length >= 10, `노트 1 자리 ${up.length}/12: ${up.join(',')}`);
+  const up = Object.entries(r.sites).filter(([k, v]) => {
+    const c = v.cases['less 199502'];
+    return !!c && (INLINE_SITES.includes(k) ? c.errs === 1 && c.notes === 0 : c.notes === 1);
+  }).map(([k]) => k);
+  assert.ok(up.length >= 10, `문장 1 자리 ${up.length}/12: ${up.join(',')}`);
 });
 
 /* 0364 O2T — 노트 글 잠금(qa-O2 D1: 9 자리 중 8 이 되돌려도 초록이었다). 덜 적음 · 빈칸 갈래의 보이는 글 = birth.fillAll.
@@ -344,7 +351,9 @@ test('S2c ★덜 적음 · 빈칸 노트 글 = 자리별 기대 키(fillAll 8 �
     const want = NOTE_TEXT[name];
     for (const [k, key] of [['less 199502', 'less'], ['empty', 'empty']]) {
       const c = v.cases[k];
-      if (!c || JSON.stringify(c.noteText) !== JSON.stringify(want[key])) bad.push(`${name} ${k} ${JSON.stringify(c && c.noteText)} != ${JSON.stringify(want[key])}`);
+      const inline = INLINE_SITES.includes(name);
+      const got = c && (inline ? c.errText : c.noteText);
+      if (!c || (inline && c.notes !== 0) || JSON.stringify(got) !== JSON.stringify(want[key])) bad.push(`${name} ${k} ${JSON.stringify(got)} != ${JSON.stringify(want[key])}`);
     }
   }
   assert.deepEqual(bad, []);
@@ -355,7 +364,7 @@ test('S3 노트가 선 뒤 칸 입력 → 노트 0', { skip: SKIP, timeout: 3000
   const bad = [];
   for (const [name, v] of Object.entries(r.sites)) {
     const c = v.cases['typed after note'];
-    if (!c || c.notes !== 0) bad.push(`${name} ${JSON.stringify(c)}`);
+    if (!c || c.notes !== 0 || (INLINE_SITES.includes(name) && c.errs !== 0)) bad.push(`${name} ${JSON.stringify(c)}`);
   }
   assert.deepEqual(bad, []);
 });
