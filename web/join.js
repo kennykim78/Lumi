@@ -56,6 +56,7 @@ import { getMinAge, fallbackMinAge } from './settingsStore.js';
 import { mountJoinForm } from './screens/join-form.js';
 import { mountJoinPair } from './screens/join-pair.js';
 import { mountJoinWaiting } from './screens/join-waiting.js';
+import { toPartyRosterMembers } from './ui/partyRoster.js';
 /* ★두 사람 방 v2(판정 0364 §3 DR · 판 RC26-P 19b · 19c · 19g) — 표지 = kind pair ∧ 방의 날(0362 §10-2 G5 A).
  *   방의 날이 없는 pair 방(v1 소프트잠금 · 옛 서버)은 앞 판 그대로 v1 길이다. */
 import { isV2Room, roomShapeOf, peopleOfRoom, pairBodyOf } from './screens/v2-room.js';
@@ -373,22 +374,14 @@ function memberInitial(name) {
 
 /**
  * R3 step4: 폴링 로스터 → join-waiting 모듈 ctx.members shape 로 파생.
- *   name = 닉네임 또는 익명 폴백(party.title · guestRoster 정합) · isHost/isMe = id 대조(표시만).
+ *   name = 닉네임 또는 익명 폴백(party.anonymousMember) · isHost/isMe = id 대조(표시만).
  * @param {Array} members 폴링 room.members
  * @param {string|null} hostId 방장 memberId
  * @param {string|null} meId 이 게스트의 memberId(recallMember)
  * @returns {Array<{initial,name,isHost,isMe}>}
  */
 function toWaitingMembers(members, hostId, meId) {
-  return (Array.isArray(members) ? members : []).map((m) => {
-    const name = (m && m.nickname) || t('party.title');
-    return {
-      initial: memberInitial(name),
-      name,
-      isHost: !!(hostId && m && m.id === hostId),
-      isMe: !!(meId && m && m.id === meId),
-    };
-  });
+  return toPartyRosterMembers(members, hostId, meId);
 }
 
 /**
@@ -403,11 +396,17 @@ function renderJoined(root, roomId) {
   // 판별 중 짧은 대기 안내(막다른 길 방지). 판별 후 즉시 적절한 UI 로 교체.
   const wait = el('section', 'stack--loose stack');
   wait.appendChild(el('h1', 't-h1', t('join.joined')));
-  wait.appendChild(el('p', 't-body-relaxed t-muted', t('join.waiting')));
+  wait.appendChild(el('p', 't-body-relaxed t-muted', t('common.loading')));
   root.replaceChildren(wait);
 
   getRoom(roomId)
     .then((room) => {
+      if (isRoomGone(room)) {
+        forgetMember(roomId);
+        forgetActiveRoom();
+        renderRoomGone(root, roomId, room.error);
+        return;
+      }
       /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */
       if (room && !isError(room) && isV2Room(room)) {
         renderV2Guest(root, roomId, recallMember(roomId));
@@ -416,7 +415,7 @@ function renderJoined(root, roomId) {
       if (room && !isError(room) && room.kind === 'pair') {
         renderJoinedPair(root, roomId, room);
       } else {
-        renderJoinedParty(root, roomId);
+        renderJoinedParty(root, roomId, room);
       }
     })
     .catch(() => renderJoinedParty(root, roomId));
@@ -455,7 +454,7 @@ function renderJoinedPair(root, roomId, room) {
  * @param {HTMLElement} root
  * @param {string} roomId 합류한 방 id(폴링·보드 ctx)
  */
-function renderJoinedParty(root, roomId) {
+function renderJoinedParty(root, roomId, initialRoom = null) {
   const wrap = el('section', 'stack--loose stack');
 
   // O5: 연결 불안정 배너(파티=네트워크 필수). 폴링 N회 실패 시 노출·재시도(poke)·복구 시 자동 재개.
@@ -483,7 +482,8 @@ function renderJoinedParty(root, roomId) {
 
   root.replaceChildren(wrap);
 
-  let latestRoom = { id: roomId, members: [] };
+  let hasRoster = !!initialRoom && !isError(initialRoom) && Array.isArray(initialRoom.members);
+  let latestRoom = hasRoster ? initialRoom : { id: roomId, members: [] };
   let boardOpen = false;
   const meId = recallMember(roomId);
 
@@ -498,6 +498,7 @@ function renderJoinedParty(root, roomId) {
         members: toWaitingMembers(latestRoom.members, latestRoom.hostId, meId),
         count: (latestRoom.members || []).length,
         waiting: !boardOpen,
+        loading: !hasRoster,
       },
       { onOpenBoard: goToBoard, onAppBridge: appBridge }
     );
@@ -529,7 +530,14 @@ function renderJoinedParty(root, roomId) {
   if (typeof window !== 'undefined') window.addEventListener('hashchange', onHashChange);
 
   stopGuestPoll();
-  _guestPoll = startPolling(() => getRoom(roomId), {
+  _guestPoll = startPolling(async () => {
+    const room = await getRoom(roomId);
+    // HTTP 오류도 첫 get 실패다. 가짜 0명으로 바꾸지 않고 기존 백오프·재시도 배너를 쓴다.
+    if (!isRoomGone(room) && (!room || isError(room) || !Array.isArray(room.members))) {
+      throw new Error('join: roster unavailable');
+    }
+    return room;
+  }, {
     intervalMs: POLL_INTERVAL_MS,
     onUpdate: (room) => {
       // 폴링 성공 = 네트워크 도달 → 불안정 배너 해제(자동 재개).
@@ -545,6 +553,7 @@ function renderJoinedParty(root, roomId) {
         return;
       }
       if (!room || isError(room) || !Array.isArray(room.members)) return;
+      hasRoster = true;
       latestRoom = room;
       if (!boardOpen) renderWaiting();
       /* ★★★0104 조건 1 — **게스트가 스스로 따라온다.**
@@ -568,7 +577,8 @@ function renderJoinedParty(root, roomId) {
     },
     // 폴링 throw(오프라인/불안정망) N회 연속 → 안내 배너(폴러는 백오프하며 계속 재시도).
     onError: (_err, failCount) => {
-      if (failCount >= OFFLINE_FAIL_THRESHOLD) connBanner.show();
+      // 로스터가 아직 없으면 완료 디스패처의 첫 get 실패 1회도 포함한다.
+      if (failCount + (hasRoster ? 0 : 1) >= OFFLINE_FAIL_THRESHOLD) connBanner.show();
     },
   });
 
@@ -710,7 +720,7 @@ function renderJoinedParty(root, roomId) {
     shareSlot.appendChild(bridgeBtn);
   }
 
-  // 초기 로스터(합류 직후 폴링 전 · 자기 자신만 · 컴프 헤더·본체다리 즉시 노출).
+  // 첫 get을 받았으면 그 스냅샷, 아직 못 받았으면 로딩(가짜 인원/행 0).
   renderWaiting();
 
   // 문서 언로드 시 폴링 정리(누수 0).

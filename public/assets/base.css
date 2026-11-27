@@ -4743,3 +4743,37 @@ body.has-tabbar .install-banner {
 .ritual-wait-dot { animation: ritual-wait-pulse 1.6s ease-in-out infinite; }
 @keyframes ritual-wait-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ritual-wait-dot { animation: none; opacity: .7; } }
+
+/* RC39 B4 13j/14h: 정본 구현 메모의 치수. 프라이버시 안내 순서는 PM 결정으로 버튼 위 유지. */
+.join-form__header { background: linear-gradient(var(--situation-party), transparent); padding: 28px 24px 4px; }
+.join-form__sun { position: relative; width: 64px; height: 64px; display: inline-block; }
+.join-form__sun svg { width: 100%; height: 100%; }
+.join-form__body { padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+.join-form__label { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: 500; color: var(--color-text-muted); margin-bottom: 8px; }
+.join-form__birth { display: flex; flex-direction: column; justify-content: center; background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: var(--radius-row); min-height: 64px; padding: 7px 20px; }
+.join-form__birth:focus-within { border-color: var(--color-primary); }
+.join-form__birth:has([aria-invalid="true"]) { border-color: var(--color-text-muted); }
+.join-form__name { display: flex; align-items: center; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-row); min-height: 56px; padding: 3px 20px; }
+/* 13j-r1은 입력 자체를 48로 그리지 않았다. 입력 줄 높이는 유지하고 label 상자(64/56) 전체가 초점을 받는다. */
+.join-form [data-role="code"] { min-height: 48px; }
+.join-form [data-role="birth"]::placeholder, .join-form [data-role="nick"]::placeholder { color: var(--color-text-muted); opacity: 1; }
+.join-form .birth-picker__toggle { min-height: 48px; font-size: var(--type-label-size); font-weight: 500; }
+.join-form__submit { width: 100%; min-height: 56px; background: var(--color-primary); border: 1px solid transparent; color: var(--color-on-primary); font-size: 16px; font-weight: 600; padding: 17px; border-radius: var(--radius-pill); cursor: pointer; }
+.join-form__submit:disabled { background: var(--color-surface-sunken); color: var(--color-text-muted); border-color: var(--color-border); cursor: default; }
+.party-roster { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.party-roster__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.party-roster__count, .party-roster__host { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text); background: var(--situation-party); border-radius: var(--radius-pill); font-weight: 600; flex: none; }
+.party-roster__count { padding: 3px 10px; }
+.party-roster__host { padding: 2px 9px; }
+.party-roster__me { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text); font-weight: 600; flex: none; }
+.party-roster__list { display: flex; flex-direction: column; gap: 4px; }
+.party-roster__row, .party-roster__waiting { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.party-roster__avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; flex: none; }
+.party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.party-roster__name--anonymous { color: var(--color-text-muted); font-weight: 500; }
+@media (max-width: 360px) {
+  .join-form__header { padding: 22px 20px 4px; }
+  .join-form__sun { width: 56px; height: 56px; }
+  .join-form__body { padding-left: 20px; padding-right: 20px; }
+  .party-roster { padding: 16px; }
+}

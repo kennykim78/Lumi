@@ -13,8 +13,9 @@
 //
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
 //   members  Array<{initial,name,isHost,isMe}>  현재 로스터(poller get 결과)
-//   count    number   합류 인원(미지정 시 members.length)
+//   count    number   호환 인자. 표시 인원은 항상 members.length(RC39 B4).
 //   waiting  boolean  아직 합류 중인 사람 있으면 펄스 행 노출(기본 true)
+//   loading  boolean  첫 get 전에는 인원/로스터 대신 common.loading(기본 false)
 //
 // mountJoinWaiting(container, ctx, handlers): innerHTML → data-act 배선.
 //   handlers = { onOpenBoard, onAppBridge }. 여기선 호출만.
@@ -23,41 +24,17 @@
 // ⚠️ i18n 갭(step4/i18n-agent 가 ko·vi 동시 추가): party.hostBadge = "호스트"
 
 import { t } from '../i18nClient.js';
-
-/* ── HTML 이스케이프(값 XSS 가드) ── */
-function esc(v) {
-  return String(v == null ? '' : v)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-/* 아바타 팔레트(컴프 색 순환 · 토큰만). */
-const AVATARS = [
-  { bg: 'var(--token-mid-bg)', fg: 'var(--element-earth)' },
-  { bg: 'var(--token-good-bg)', fg: 'var(--element-wood)' },
-  { bg: 'var(--token-caution-bg)', fg: 'var(--token-caution-fg)' },
-  { bg: 'var(--situation-bored)', fg: 'var(--illus-number-label)' },
-];
+import { partyRosterRow } from '../ui/partyRoster.js';
 
 /** 로스터 한 행(호스트 배지 · "나" 배지). */
 function joinRosterRow(m, i) {
-  const av = AVATARS[i % AVATARS.length];
-  let badge = '';
-  if (m && m.isHost) {
-    badge = ` <span style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:4px;">${t('party.hostBadge')}</span>`;
-  } else if (m && m.isMe) {
-    badge = ` <span style="font-size:12px;color:var(--element-wood);font-weight:600;margin-left:2px;">${t('me')}</span>`;
-  }
-  return `<div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:${av.bg};color:${av.fg};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;">${esc(m && m.initial)}</div><span style="font-size:15px;font-weight:500;flex:1;">${esc(m && m.name)}${badge}</span></div>`;
+  return partyRosterRow(m, i, { host: t('party.hostBadge'), me: t('me') });
 }
 
 /** 아직 합류 중 펄스 행 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */
-const waitingRow = () => `<div style="display:flex;align-items:center;gap:12px;"><div style="width:40px;height:40px;border-radius:50%;background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;gap:2.5px;">
+const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><div style="width:38px;height:38px;flex:none;border-radius:50%;background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;gap:2.5px;">
                 <span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite;"></span><span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite .2s;"></span><span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite .4s;"></span>
-              </div><span style="font-size:14px;color:var(--color-text-faint);flex:1;">${t('party.waitingMembers')}</span></div>`;
+              </div><span style="font-size:14px;line-height:18px;color:var(--color-text-muted);flex:1;">${t('party.waitingMembers')}</span></div>`;
 
 /**
  * 컴프 join-waiting(게스트 합류 대기) 아트보드 마크업.
@@ -67,7 +44,7 @@ const waitingRow = () => `<div style="display:flex;align-items:center;gap:12px;"
 export function joinWaitingHtml(ctx) {
   const c = ctx || {};
   const members = Array.isArray(c.members) ? c.members : [];
-  const count = c.count != null ? c.count : members.length;
+  const count = members.length;
   const waiting = c.waiting !== false;
   const roster = members.map(joinRosterRow).join('') + (waiting ? waitingRow() : '');
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
@@ -76,10 +53,10 @@ export function joinWaitingHtml(ctx) {
           <div style="text-align:center;"><div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="width:20px;height:20px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;"><span style="width:8px;height:4px;border-left:2px solid var(--color-on-primary);border-bottom:2px solid var(--color-on-primary);transform:rotate(-45deg);margin-top:-2px;"></span></span><h1 style="font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('join.joined')}</h1></div><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('join.waiting')}</div></div>
         </div>
         <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;">
-          <div style="background:var(--color-surface);border-radius:20px;padding:18px 20px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:3px 10px;border-radius:999px;font-weight:600;">${t('party.rosterCount', { count })}</span></div>
-            <div style="display:flex;flex-direction:column;gap:12px;">${roster}</div>
-          </div>
+          ${c.loading ? `<div role="status" class="t-caption t-muted">${t('common.loading')}</div>` : `<div class="party-roster" data-role="roster">
+            <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span class="party-roster__count" data-role="rosterCount">${t('party.rosterCount', { count })}</span></div>
+            <div class="party-roster__list">${roster}</div>
+          </div>`}
           <!-- ★★0156 조건 5ⓔ(감독 판정: **게스트는 「따라간다」가 맞다**) — 호스트가 열면 폴링이
                스스로 보드를 연다(실측 1.4초). 그래서 이 버튼은 **주 동선이 아니라 탈출구**다:
                자동 추종이 안 왔을 때만 쓰는 자리 ⇒ **가득 찬 원색 → 조용한 테두리**로 낮춘다.

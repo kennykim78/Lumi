@@ -84,7 +84,7 @@ function modeSegment(mode) {
    *   ★**동적 키는 화면에는 보이고 우리 자에는 안 보인다** — 이번 회차의 축과 같은 계열이다
    *   (「있다」와 「닿는다」의 사촌: **닿는데 우리가 못 본다**). ⇒ 네 키를 **그대로 적는다.** */
   const cell = (id, on, label, hint) => `<button type="button" data-act="mode" data-mode="${id}" aria-pressed="${on}"
-      style="flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      style="flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
       border:none;cursor:pointer;border-radius:14px;padding:8px 6px;background:${on ? 'var(--color-surface)' : 'transparent'};
       box-shadow:${on ? '0 1px 3px rgba(0,0,0,0.06)' : 'none'};">
       <span style="font-size:14.5px;font-weight:600;color:${on ? 'var(--color-text)' : 'var(--color-text-faint)'};">${label}</span>
@@ -111,15 +111,14 @@ export function joinFormHtml(ctx) {
     : `<div style="background:var(--color-surface);border:1.5px solid var(--color-border);border-radius:18px;padding:16px 20px;display:flex;justify-content:center;gap:12px;">
         <span style="font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:500;letter-spacing:0.12em;color:var(--color-text);">${esc(c.code)}</span>
       </div>`;
-  return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:16px 24px 6px;">
-          <div style="display:flex;justify-content:center;margin-bottom:8px;"><span style="display:inline-flex;align-items:center;gap:7px;background:var(--color-surface);border-radius:999px;padding:6px 13px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--color-text-muted);"><span style="width:11px;height:6px;border:1.6px solid var(--element-earth);border-radius:99px;transform:rotate(-40deg);display:inline-block;"></span>yeona.app/join</span></div>
+  return `<div class="join-form" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+        <div class="join-form__header">
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
-            <span style="position:relative;width:64px;height:64px;display:inline-block;">${SUN_SVG}</span>
-            <div style="text-align:center;"><h1 style="font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('join.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${pass ? t('join.pass.intro') : t('join.intro')}</div>${pass ? `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('join.pass.localOnly')}</div>` : ''}</div>
+            <span class="join-form__sun">${SUN_SVG}</span>
+            <div style="text-align:center;"><h1 style="font-size:var(--type-h1-size);line-height:var(--type-h1-line);font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('join.title')}</h1><div style="font-size:var(--type-body-size);color:var(--color-text-muted);line-height:var(--type-body-line);">${pass ? t('join.pass.intro') : t('join.intro')}</div>${pass ? `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('join.pass.localOnly')}</div>` : ''}</div>
           </div>
         </div>
-        <div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:18px;">
+        <div class="join-form__body">
           <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--color-text-faint);text-align:center;"><span style="width:5px;height:5px;border-radius:50%;background:var(--element-earth);flex:none;"></span>${t('party.ttlNotice')}</div>
           ${/* ★★2026-08-26 회차 중 수정 — 첫 판은 `c.showModes || c.mode` 였다.
               `mode` 는 호출부가 **늘 넘긴다**(기본 `'code'`)라 **`showModes` 가 무시됐고**,
@@ -136,21 +135,21 @@ export function joinFormHtml(ctx) {
               : ''
           }
           <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('birth.label')}</div>
-            <div style="background:var(--color-surface);border:1.5px solid var(--color-primary);border-radius:18px;padding:18px 20px;">
-              <input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="birth" placeholder="YYYY.MM.DD" aria-label="${esc(t('birth.label'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:30px;font-weight:300;letter-spacing:0.02em;color:var(--color-text);padding:0;">
-            </div>
+            <div class="join-form__label">${t('birth.label')}</div>
+            <label class="join-form__birth">
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="birth" placeholder="${esc(t('birth.hintFormat'))}" aria-label="${esc(t('birth.label'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:30px;font-weight:300;letter-spacing:0.02em;color:var(--color-text);padding:0;">
+            </label>
             <div data-birth-picker="birth"></div>
           </div>
           <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('birth.nickname')} <span style="color:var(--color-text-faint);">${
+            <div class="join-form__label">${pass ? `${t('birth.nickname')} <span style="color:var(--color-text-soft);">${
   /* ★**틀이다** — 「(2번째 사람)」의 2 는 **순번**이고 방마다·차례마다 다르다.
    *   리터럴로 박으면 `template-literal` 축이 말한 그 오독이 된다(컴프의 값을 값으로 읽기). */
-  pass ? t('join.pass.ordinal').replace('{n}', String(c.ordinal || 2)) : t('common.optional')
-}</span></div>
-            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 20px;">
-              <input data-role="nick" autocomplete="off" aria-label="${esc(t('birth.nickname'))}" placeholder="${esc(t('birth.nicknameShort'))}" style="width:100%;border:none;background:transparent;font-size:var(--type-input-size);color:var(--color-text);outline:none;">
-            </div>
+  t('join.pass.ordinal').replace('{n}', String(c.ordinal || 2))
+}</span>` : t('join.nameOptional')}</div>
+            <label class="join-form__name">
+              <input data-role="nick" autocomplete="off" aria-label="${esc(t('birth.nickname'))}" placeholder="${esc(t('join.nameExample'))}" style="width:100%;border:none;background:transparent;font-size:var(--type-input-size);line-height:var(--type-input-line);color:var(--color-text);outline:none;">
+            </label>
           </div>
           ${
   /* ★★2026-08-26(지시 `0098` 조건 3) — **매운맛 고지**. 정본 `5a`·`5a-2` 둘 다에 있다.
@@ -167,11 +166,11 @@ export function joinFormHtml(ctx) {
     : ''
 }
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
-            <div data-role="note" style="font-size:12px;color:var(--token-caution-fg);text-align:center;" hidden></div>
+            <div data-role="note" style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;" hidden></div>
             <div data-role="note-escape" style="text-align:center;" hidden></div>
-            <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('join.privacyNote')}</div>
-            <button data-act="join" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${pass ? t('join.pass.submit') : t('join.submit')}</button>
-            ${pass ? `<button data-act="pass-done" style="width:100%;background:transparent;border:none;color:var(--color-text-muted);font-size:14px;padding:6px;cursor:pointer;">${t('join.pass.done')}</button>` : ''}
+            <div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t('join.privacyNote')}</div>
+            <button data-act="join" class="join-form__submit">${pass ? t('join.pass.submit') : t('join.submit')}</button>
+            ${pass ? `<button data-act="pass-done" style="width:100%;min-height:48px;background:transparent;border:none;color:var(--color-text-muted);font-size:14px;padding:6px;cursor:pointer;">${t('join.pass.done')}</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -281,6 +280,7 @@ export function mountJoinForm(container, ctx, handlers = {}) {
     },
     busy: (b) => {
       busy = !!b;
+      if (joinBtn) joinBtn.setAttribute('aria-busy', String(busy));
       syncJoinDisabled();
     },
     /**

@@ -15,7 +15,7 @@
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
 //   code     string   참여 코드 표시 (예 "482619")
 //   members  Array<{initial,name,isHost}>  현재 로스터(poller get 결과)
-//   count    number   합류 인원(미지정 시 members.length)
+//   count    number   호환 인자. 표시 인원은 항상 members.length(RC39 B4).
 //   summon   {zodiac,element}  호스트 최고 케미(summon.line 슬롯 · 미지정 시 소환 카드 생략)
 //
 // mountRoomWaiting(container, ctx, handlers): innerHTML → data-act 배선(이벤트 위임).
@@ -31,6 +31,7 @@
 // ⚠️ i18n 갭(step4/i18n-agent 가 ko·vi 동시 추가): party.hostBadge = "호스트"
 
 import { t } from '../i18nClient.js';
+import { partyRosterRow } from '../ui/partyRoster.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -42,21 +43,9 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
-/* 아바타 팔레트(컴프 색 순환 · 토큰만). host 행은 index 0(태=mid/earth). */
-const AVATARS = [
-  { bg: 'var(--token-mid-bg)', fg: 'var(--element-earth)' },
-  { bg: 'var(--token-good-bg)', fg: 'var(--element-wood)' },
-  { bg: 'var(--token-caution-bg)', fg: 'var(--token-caution-fg)' },
-  { bg: 'var(--situation-bored)', fg: 'var(--illus-number-label)' },
-];
-
 /** 로스터 한 행(아바타 + 이름 + 호스트 배지). */
 function roomRosterRow(m, i) {
-  const av = AVATARS[i % AVATARS.length];
-  const badge = m && m.isHost
-    ? ` <span style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:4px;">${t('party.hostBadge')}</span>`
-    : '';
-  return `<div style="display:flex;align-items:center;gap:12px;"><div style="width:38px;height:38px;border-radius:50%;background:${av.bg};color:${av.fg};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;">${esc(m && m.initial)}</div><span style="font-size:15px;font-weight:500;flex:1;">${esc(m && m.name)}${badge}</span></div>`;
+  return partyRosterRow(m, i, { host: t('party.hostBadge') });
 }
 
 /** 태양 마스코트(소환 카드용 · 컴프 verbatim). */
@@ -84,7 +73,7 @@ function summonBlockHtml(summon) {
 export function roomWaitingHtml(ctx) {
   const c = ctx || {};
   const members = Array.isArray(c.members) ? c.members : [];
-  const count = c.count != null ? c.count : members.length;
+  const count = members.length;
   const roster = members.map(roomRosterRow).join('');
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;">
@@ -95,9 +84,9 @@ export function roomWaitingHtml(ctx) {
             <button data-act="shareInvite" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
             <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>
           </div>
-          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:18px 20px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" style="font-size:12px;color:var(--color-text-muted);background:var(--situation-party);padding:3px 10px;border-radius:999px;font-weight:600;">${t('party.rosterCount', { count })}</span></div>
-            <div data-region="roster" style="display:flex;flex-direction:column;gap:12px;">${roster}</div>
+          <div class="party-roster" data-role="roster">
+            <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" data-role="rosterCount" class="party-roster__count">${t('party.rosterCount', { count })}</span></div>
+            <div data-region="roster" class="party-roster__list">${roster}</div>
           </div>
           <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
           <button data-act="openBoard" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
@@ -146,7 +135,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
     /** 반응 영역(로스터·카운트·소환)만 패치 — 셸/토글/QR/버튼 불변. */
     update(next = {}) {
       const members = Array.isArray(next.members) ? next.members : [];
-      const count = next.count != null ? next.count : members.length;
+      const count = members.length;
       if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('');
       if (countBadge) countBadge.textContent = t('party.rosterCount', { count });
       if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);

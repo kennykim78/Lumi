@@ -91,6 +91,7 @@ import { mountDatingEntry } from './screens/dating-entry.js';
 import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.js';
 import { mountRoomCreate } from './screens/room-create.js';
 import { mountRoomWaiting } from './screens/room-waiting.js';
+import { toPartyRosterMembers } from './ui/partyRoster.js';
 // R3 step4 — 소프트잠금(컴프 6c 반쪽 결과 · 6d 해금 결과) 바인드 모듈. startSoftLock/softRevealFull 이 mount.
 import { mountRoomSolo } from './screens/room-solo.js';
 import { mountRoomUnlock } from './screens/room-unlock.js';
@@ -6195,9 +6196,9 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
        *   ⇒ 이제 **라우트를 바꾼다**(`#/board`). 그리는 것은 그 라우트가 한다 —
        *   ★그래야 **뒤로 가기가 대기실로 돌아오고**, 그 주소로 **새로고침해도 보드가 뜬다**. */
       onOpenBoard: () => { location.hash = '#/board'; },
-      // FP-V2 소환: 첫 멤버(host)를 Person 파생해 최고 케미 유형 소환 카드 공유(host birth 있을 때만 노출).
+      // FP-V2 소환: hostId에 맞는 멤버를 Person 파생(host birth 있을 때만 노출).
       onSummon: () => {
-        const first = latestRoom.members && latestRoom.members[0];
+        const first = latestRoom.members?.find(m => m && m.id === latestRoom.hostId);
         if (!first || !first.birth) return;
         shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait');
       },
@@ -6230,13 +6231,10 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         }
       }
       // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).
-      const rosterMembers = room.members.map((m, i) => {
-        const name = m && m.nickname ? m.nickname : t('party.anonymousMember');
-        return { initial: name.trim().charAt(0), name, isHost: i === 0 };
-      });
+      const rosterMembers = toPartyRosterMembers(room.members, room.hostId);
       // 소환 line(호스트 최고 케미 zodiac/element 표시 라벨) — host birth 있을 때만. 없으면 소환 카드 생략.
       let summon = null;
-      const host = room.members[0];
+      const host = room.members.find(m => m && m.id === room.hostId);
       if (host && host.birth) {
         const type = summonTypeOf(peopleFromRaw([host])[0]);
         summon = { zodiac: t('zodiac.' + type.zodiac), element: t('element.' + type.element) };
