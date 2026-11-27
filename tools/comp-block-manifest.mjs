@@ -35,6 +35,9 @@
  *
  * src (선택) — bind 소스 경로를 명시한다. 부재 시 `<미러>.static.js → <미러>.js` 규약을 쓴다.
  *   컴포넌트가 `web/ui/` 에 사는 경우(ConnectionBanner 등) 규약이 깨지므로 여기서 지정한다.
+ * supersededBy (선택) — 구 블록을 대체한 정본 디자인 파일 경로. bind 에만 허용한다.
+ *   owner/src 는 실제 렌더러 그대로다. 이 앵커 구간의 구 미러↔바인드 스타일 대조만 제외하며,
+ *   미러↔컴프·앵커/렌더 커버리지는 유지한다. 새 정본의 스타일은 별도 테스트로 잠근다.
  *
  * art — 문자열 하나 · **`'*'`(전역, `except: [...]` 로 제외)** · 또는 아트보드 배열.
  *   ★ 전역 형태를 만들되 탭바에는 **안 썼다.** 재보니 탭바가 있는 아트보드는 **68개 중 6개**
@@ -51,7 +54,7 @@
  *     목업이 바뀌면 ANCHOR-STALE 로 터진다(= 조용히 넘어가지 않는다는 뜻).
  */
 
-/** @type {Array<{art:string, anchor:string, owner:'bind'|'app'|'pending'}>} */
+/** @type {Array<{art:string|string[], anchor:string, owner:'bind'|'app'|'pending', src?:string, supersededBy?:string}>} */
 export const BLOCKS = [
   // ── 1d 오늘 ──────────────────────────────────────────────────────────
   { art: '1d', anchor: '오늘', owner: 'bind' },
@@ -184,8 +187,8 @@ export const BLOCKS = [
   { art: '6b', anchor: '참여 코드', owner: 'bind' },  // bind app join
   { art: '6b', anchor: '초대 링크 공유', owner: 'bind' },  // bind app
   { art: '6b', anchor: '친구에게 링크·코드·QR을 공유해 초대하세요', owner: 'bind' },  // bind app
-  { art: '6b', anchor: '지금 모인 사람', owner: 'bind' },  // bind app
-  { art: '6b', anchor: '호스트', owner: 'bind' },  // bind app join
+  { art: '6b', anchor: '지금 모인 사람', owner: 'bind', supersededBy: '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html' },
+  { art: '6b', anchor: '호스트', owner: 'bind', src: 'web/ui/partyRoster.js', supersededBy: '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html' },
   { art: '6b', anchor: '친한친구 모드', owner: 'bind' },  // bind app
   { art: '6b', anchor: '켜면 장난스러운 매운맛 카드가 추가돼요', owner: 'bind' },  // bind
   { art: '6b', anchor: '케미 보드 열기', owner: 'bind' },  // bind app join

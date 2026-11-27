@@ -23,6 +23,14 @@ catch { /* 스냅샷 부재(CI·타 기계) — 아래 test 들이 보이게 ski
 const LIVE_MISSING = !LIVE;
 const ROWS = LIVE_MISSING ? null : coverage(LIVE);
 
+test('B4: 구 스타일 대조 제외 후에도 로스터 제목/호스트의 렌더 소스는 검사한다', { skip: LIVE_MISSING }, () => {
+  for (const anchor of ['지금 모인 사람', '호스트']) {
+    assert.ok(ROWS.some(r => r.art === '6b' && r.anchor === anchor && r.owner === 'bind' && r.verdict === 'OK'));
+  }
+  const rows = __withSources({ 'web/ui/partyRoster.js': '' }, () => coverage(LIVE));
+  assert.ok(rows.some(r => r.art === '6b' && r.anchor === '호스트' && r.verdict === 'DECLARED-NOT-RENDERED'));
+});
+
 test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 6 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { counts, fails } = summarize(ROWS);
   assert.equal(fails.length, 0, fails.join(' / '));

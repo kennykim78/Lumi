@@ -14,10 +14,67 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { extractArtboard, mapRows, MARGIN_WARN, artboardIds } from './comp-mirror-diff.mjs';
+import { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind, applyBindDeclarationExceptions } from './comp-mirror-diff.mjs';
+import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const LIVE_PATH = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
+
+test('B4: 6b 로스터 두 앵커만 신 정본으로 대체 — 나머지 선언은 전부 대조', () => {
+  const anchors = BLOCKS.filter(b => appliesTo(b, '6b'));
+  assert.deepEqual(BLOCKS.filter(b => b.supersededBy).map(b => [b.art, b.anchor, b.owner, b.supersededBy]),
+    ['지금 모인 사람', '호스트'].map(anchor => ['6b', anchor, 'bind', '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html']));
+  assert.equal(anchors.find(b => b.anchor === '호스트').src, 'web/ui/partyRoster.js');
+  const path = 'web/screens/room-waiting.static.js';
+  const html = mirrorHtml(readFileSync(join(ROOT, path), 'utf8'));
+  const tokens = loadTokens(readFileSync(join(ROOT, 'public/assets/tokens.css'), 'utf8'));
+  const start = html.indexOf('<!-- 로스터 -->'), end = html.indexOf('<!-- 친한친구 토글 -->');
+  assert.ok(start > 0 && end > start);
+  const scoped = bindOwnedHtml(html, anchors, 'web/screens/room-waiting.js');
+  assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end), tokens));
+  // 소환 캡션 선언은 추출에 남고, PM이 승인한 선언 예외에서만 해소된다.
+  assert.ok(declarations(scoped, tokens).includes('color:#96835F'));
+  assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors),
+    { onlyLive: [], onlyMirror: [] });
+  const old = anchors.map(({ supersededBy, src, ...a }) => a);
+  assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 15);
+});
+
+test('6b 선언 예외: 미러 color:#96835F 한 건만 소비하고 다른 차이는 보존', () => {
+  const diff = {
+    onlyLive: ['color:#96835F', 'color:#96835F', 'color:#123456', 'background:#96835F', 'padding:9px'],
+    onlyMirror: ['color:#96835F', 'color:#654321', 'gap:7px'],
+  };
+  const before = structuredClone(diff);
+  assert.deepEqual(applyBindDeclarationExceptions('6b', diff), {
+    onlyLive: diff.onlyLive.slice(1), onlyMirror: diff.onlyMirror,
+  });
+  assert.deepEqual(diff, before, '입력 불일치 목록을 변형하지 않는다');
+  for (const art of ['6c', '6d', '6b-2', undefined]) {
+    assert.deepEqual(applyBindDeclarationExceptions(art, diff), before, `${art}: 예외 적용 금지`);
+  }
+});
+
+test('6b 선언 예외: 대상 불일치 소멸·색 변경·반대 방향은 stale 실패', () => {
+  for (const diff of [
+    { onlyLive: [], onlyMirror: [] },
+    { onlyLive: ['color:#968360'], onlyMirror: [] },
+    { onlyLive: ['padding:9px'], onlyMirror: ['color:#96835F'] },
+  ]) assert.throws(() => applyBindDeclarationExceptions('6b', diff), /stale declaration exception: 6b mirror color:#96835F/);
+});
+
+test('B4: supersededBy는 소유/src를 바꾸지 않고 해당 구간만 제외하며 정본 부재는 실패', () => {
+  const canon = '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html';
+  const html = '<div style="padding:1px"><p style="gap:2px">A</p><p style="gap:3px">B</p><p style="gap:4px">C</p></div>';
+  const anchors = ['A', 'B', 'C'].map(anchor => ({ anchor, owner: 'bind' }));
+  const scoped = bindOwnedHtml(html, anchors.map(a => a.anchor === 'B' ? { ...a, supersededBy: canon } : a), 'screen.js');
+  assert.match(scoped, /padding:1px/); assert.match(scoped, /gap:2px/); assert.match(scoped, /gap:4px/);
+  assert.doesNotMatch(scoped, /gap:3px/);
+  assert.doesNotMatch(bindOwnedHtml(html, anchors.map(a => a.anchor === 'B' ? { ...a, src: 'other.js' } : a), 'screen.js'), /gap:3px/);
+  for (const invalid of [{ owner: 'app', supersededBy: canon }, { owner: 'bind', supersededBy: '' }, { owner: 'bind', supersededBy: 'missing.dc.html' }]) {
+    assert.throws(() => bindOwnedHtml(html, [{ anchor: 'B', ...invalid }], 'screen.js'), /supersededBy/);
+  }
+});
 
 let live = '';
 try { live = readFileSync(LIVE_PATH, 'utf8'); } catch { /* 임포트 미보유 환경(CI)에서는 스킵 */ }

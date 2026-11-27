@@ -354,11 +354,18 @@ const INTERP = /\$\{[^}]*\}/g;
  *   (실측으로 잡았다 — 원래 "dating 캡션 층 2건"으로 세던 것 중 하나가 이 오귀속이었다).
  *
  * @param {string} html 미러 HTML
- * @param {Array<{anchor:string, owner:string, src?:string}>} anchors 이 아트보드의 매니페스트 엔트리
+ * @param {Array<{anchor:string, owner:string, src?:string, supersededBy?:string}>} anchors 이 아트보드의 매니페스트 엔트리
  * @param {string} bindPath 지금 대조 중인 바인드 모듈 — 이 모듈 소유 구간만 남긴다
  * @returns {string|null} 해당 모듈 소유 구간만 이은 HTML · 앵커를 하나도 못 찾으면 null(스코프 포기)
  */
 export function bindOwnedHtml(html, anchors, bindPath) {
+  for (const a of anchors) {
+    if (!Object.hasOwn(a, 'supersededBy')) continue;
+    if (a.owner !== 'bind' || typeof a.supersededBy !== 'string' || !a.supersededBy
+      || !existsSync(join(ROOT, a.supersededBy))) {
+      throw new Error(`supersededBy 정본 부재/잘못된 선언: ${a.anchor}`);
+    }
+  }
   const found = anchors
     .map((a) => {
       const i = html.indexOf(`>${a.anchor}`) >= 0 ? html.indexOf(`>${a.anchor}`) : html.indexOf(a.anchor);
@@ -390,7 +397,8 @@ export function bindOwnedHtml(html, anchors, bindPath) {
   if (!found.length) return null;
   const parts = [];
   const norm = (p) => String(p).split('\\').join('/');
-  const mine = (a) => a.owner === 'bind' && (!bindPath || !a.src || norm(a.src) === norm(bindPath));
+  const mine = (a) => a.owner === 'bind' && !a.supersededBy
+    && (!bindPath || !a.src || norm(a.src) === norm(bindPath));
   for (let k = 0; k < found.length; k += 1) {
     if (!mine(found[k])) continue;
     parts.push(html.slice(found[k].at, k + 1 < found.length ? found[k + 1].at : html.length));
@@ -398,6 +406,19 @@ export function bindOwnedHtml(html, anchors, bindPath) {
   // 첫 앵커 앞(문서 셸 · 배경 래퍼)은 어느 블록도 아니지만 **bind 가 그리는 껍데기**다 → 포함.
   parts.unshift(html.slice(0, found[0].at));
   return parts.join('');
+}
+
+/** 선언 예외는 방향·값 하나만 소비한다. 더 이상 차이가 없으면 stale로 실패한다. */
+export function applyBindDeclarationExceptions(art, diff) {
+  if (art !== '6b') return diff;
+  // PM 2026-11-28: 소환 캡션은 2026-07(52d2d72)부터 --color-text-muted였다.
+  // 구 로스터의 보간 color가 속성 전체를 제외해 차이를 가렸다. #96835F 복원은
+  // --situation-party 대비를 4.49:1 → 3.07:1로 낮추며 B4도 이 배경에서 폐기했다.
+  // 제품은 유지하고 소환 카드 색은 다음 디자인 패스에서 재검토한다.
+  const declaration = 'color:#96835F';
+  const index = diff.onlyLive.indexOf(declaration); // compareBind의 onlyLive = 미러 측
+  if (index < 0) throw new Error(`stale declaration exception: ${art} mirror ${declaration}`);
+  return { ...diff, onlyLive: diff.onlyLive.filter((_, i) => i !== index) };
 }
 
 export function compareBind(mirrorPath, bindPath, tokens, anchors) {
@@ -433,7 +454,10 @@ export function compareBind(mirrorPath, bindPath, tokens, anchors) {
   //   둔갑한다(실측). 반복 횟수는 정적 소스로 알 수 없으니 애초에 재지 않는다.
   //   (개수 축은 라이브↔미러 대조에서만 유효하다 — 양쪽 다 펼쳐 쓴 정적 마크업이므로.)
   const uniq = (a) => [...new Set(a.filter(keep))];
-  return diffDecls(uniq(mirror), uniq(bindRaw));
+  const diff = diffDecls(uniq(mirror), uniq(bindRaw));
+  const art = PAIRS.find(([, path]) => path === mirrorPath
+    && path.replace('.static.js', '.js') === bindPath)?.[0];
+  return applyBindDeclarationExceptions(art, diff);
 }
 
 /**

@@ -16,6 +16,41 @@ const dict = lang => JSON.parse(readFileSync(resolve(ROOT, `i18n/${lang}.json`),
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 mkdirSync(OUT, { recursive: true });
 
+test('B4 로스터 스타일 잠금: base.css 카드·행·배지가 로컬 14h-r1 정본과 일치', () => {
+  const design = readFileSync(resolve(ROOT, '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html'), 'utf8');
+  const css = readFileSync(resolve(ROOT, 'public/assets/base.css'), 'utf8');
+  const start = css.indexOf('.party-roster {');
+  assert.ok(start >= 0);
+  const rosterCss = css.slice(start, css.indexOf('@media (max-width: 360px)', start));
+  const rule = (source, selector) => {
+    const props = {};
+    for (const [, selectors, body] of source.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!selectors.trim().split(',').map(s => s.trim()).includes(selector)) continue;
+      for (const decl of body.split(';').filter(s => s.trim())) {
+        const i = decl.indexOf(':');
+        props[decl.slice(0, i).trim()] = decl.slice(i + 1).trim();
+      }
+    }
+    assert.ok(Object.keys(props).length, selector);
+    return props;
+  };
+  for (const [impl, canon] of [
+    ['', '.rc'], ['__head', '.rch'], ['__count', '.cnt'], ['__host', '.hb'],
+    ['__list', '.rl'], ['__row', '.rr'], ['__avatar', '.av'], ['__name', '.nm'], ['__name--anonymous', '.nm.anon'],
+  ]) assert.deepEqual(rule(rosterCss, '.party-roster' + impl), rule(design, canon), canon);
+  assert.equal(rule(rosterCss, '.party-roster').padding, '18px 20px');
+  assert.equal(rule(rosterCss, '.party-roster__row')['min-height'], '48px');
+  assert.equal(rule(rosterCss, '.party-roster__name')['font-size'], '16px');
+  assert.equal(rule(rosterCss, '.party-roster__host').padding, '2px 9px');
+  assert.equal(rule(rosterCss, '.party-roster__count').color, 'var(--color-text)');
+  assert.match(css.slice(css.indexOf('@media (max-width: 360px)', start)), /\.party-roster\s*\{\s*padding:\s*16px;/);
+});
+
+test('B4 PM 판정: 소환 캡션은 --color-text-muted 유지', () => {
+  const src = readFileSync(resolve(ROOT, 'web/screens/room-waiting.js'), 'utf8');
+  assert.match(src, /<div style="font-size:12px;color:var\(--color-text-muted\);margin-top:2px;">\$\{t\('summon\.line',/);
+});
+
 async function session(t, { lang = 'ko', path = '/__b4', api = async route => route.fulfill({ json: {} }) } = {}) {
   const previous = { TEMP: process.env.TEMP, TMP: process.env.TMP };
   process.env.TEMP = OUT; process.env.TMP = OUT;
@@ -123,7 +158,7 @@ test('B4-2 공통 로스터: 원래 이름 폴백·ID 호스트·0명·긴 이�
       await page.setViewportSize({ width, height: 844 });
       const result = await page.evaluate(async () => {
         const { toPartyRosterMembers } = await import('/web/ui/partyRoster.js');
-        const raw = [{ id: 'guest', nickname: '  ', birth: '1997-02-28', zodiac: 'LEAK' }, { id: 'host', nickname: '김수한무거북이와두루미삼천갑자', birth: '1990-01-01' }, { id: 'third', nickname: '<img src=x onerror=alert(1)>', age: 36 }];
+        const raw = [{ id: 'guest', nickname: '  ', birth: '1997-02-28', zodiac: 'LEAK' }, { id: 'host', nickname: '김수한무거북이와두루미삼천갑자', birth: '1990-01-01' }, { id: 'third', nickname: '<img src=x onerror=this.dataset.xss=1>', age: 36 }];
         const members = toPartyRosterMembers(raw, 'host', 'guest');
         const surface = document.querySelector('#surface');
         const samples = [];
@@ -148,7 +183,8 @@ test('B4-2 공통 로스터: 원래 이름 폴백·ID 호스트·0명·긴 이�
         assert.ok(sample.measurements[0].every(row => row.height >= 48 && row.ellipsis === 'ellipsis'));
         assert.equal(sample.countColor, 'rgb(43, 42, 40)'); assert.equal(sample.badgeColor, sample.countColor);
         assert.ok(sample.text.includes(d.party.rosterCount.replace('{count}', '3')));
-        assert.doesNotMatch(sample.html, /1997|1990|LEAK|onerror=alert\(1\)>/);
+        assert.doesNotMatch(sample.html, /1997|1990|LEAK|<img\b/i);
+        assert.match(sample.html, /&lt;img src=x onerror=this\.dataset\.xss=1&gt;/);
         assert.equal(sample.overflow, false);
       }
       assert.ok(result.empty.includes(d.party.rosterCount.replace('{count}', '0')));

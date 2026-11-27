@@ -3461,3 +3461,11 @@ R1 이후 이 세션에서 한 일: 파서 대장 · `isMain` 17곳 · CI 공백
   직접 → **판정불가**(9 → 10 · 상한 12 그대로). 화면 확인은 `web/curiousTimingBody.test.js`.
 - **의도적 차이 2(총괄 2026-11-25 결정)** — `5a` 생일 칸 「수정」 표시 · `1e` 상단 제목 「리포트」. 직접 270 → 268.
 - 구현 48 · 제외 4 의 근거는 `tools/comp-block-evidence.test.mjs`.
+
+## 2026-11-28 · RC39 B4 로스터 정본 교체와 6b 대조 범위
+
+- 총괄 판정: 업로드 보류 중에는 로컬 `RC39-B4-birth-roster.dc.html`(13j-r1 / 14h-r1)이 정본이다. 구 6b의 「지금 모인 사람」·「호스트」 두 구간만 `supersededBy`로 구 미러↔바인드 스타일 대조에서 제외한다. owner는 실제 렌더러인 bind를 유지하고 호스트 행 src는 `web/ui/partyRoster.js`로 명시한다. 미러 원문·화면 전체 예외·게이트 스캔은 변경하지 않는다.
+- 대체 잠금: `web/rc39B4.test.js`가 `base.css`의 카드/헤더/인원/호스트 배지/목록/행/아바타/이름 값을 로컬 정본과 대조한다. comp 테스트는 두 구간 밖의 모든 선언 보존, 정본 부재 실패, 렌더 소스 유실 검출을 잠근다.
+- 사전 유실 16개: `border-radius:20px`, `padding:18px 20px`, `justify-content:space-between`, `margin-bottom:14px`, `color:#96835F`, `padding:3px 10px`, `width:38px`, `height:38px`, `background:#F6EFDD`, `justify-content:center`, `padding:2px 8px`, `margin-left:4px`, `background:#E3F1EC`, `color:#4F9A86`, `background:#F2E8F0`, `color:#B98BB0`.
+- **로스터 밖 차이 1개 유지**: `color:#96835F`는 소환 카드 설명에도 있다(미러 `--party-muted-text` ↔ 구현 `--color-text-muted`). 로스터 제외로 15개만 해소된다. 이 색 차이의 정본 판정은 미확인으로 보고하며 숨기거나 옛 인라인 값을 복원하지 않는다.
+- 2026-11-28 후속 PM 판정: 제품 캡션 `--color-text-muted` 유지(2026-07 · 52d2d72부터 존재, 구 로스터 보간 color의 속성 전체 제외로 가려짐); #96835F 복원은 --situation-party 대비 4.49:1→3.07:1이며 B4도 폐기한 색이므로 다음 디자인 패스로 이관. 6b 미러 측 `color:#96835F` 한 선언만 명시적 예외로 소비하고 다른 불일치는 보존, 대상 소멸은 stale 실패로 잠근다.
