@@ -424,14 +424,14 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
 
   const nameField = document.createElement('div');
   nameField.className = 'v2-room__field';
-  nameField.appendChild(line('v2-room__field-label', t('onboarding.nameRow')));
+  nameField.appendChild(line('v2-room__field-label', t('join.nameOptional')));
   const name = document.createElement('input');
   name.id = 'v2r-guest-name';
   name.type = 'text';
   name.maxLength = NAME_MAX;
   name.className = 'v2-skeleton__name-input';
-  name.placeholder = t('onboarding.namePlaceholder');
-  name.setAttribute('aria-label', t('onboarding.nameRow'));
+  name.placeholder = t('join.nameExample');
+  name.setAttribute('aria-label', t('join.nameOptional'));
   nameField.appendChild(name);
   root.appendChild(nameField);
 

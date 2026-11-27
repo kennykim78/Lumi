@@ -133,7 +133,8 @@ test('TL2 E1(v1 합류 폼 코드 길) — 만 5 세 「나」 → onboarding.to
     await page.waitForSelector('[data-role="code"]');
     await page.fill('[data-role="code"]', room.code);
     await page.fill('[data-role="birth"]', BIRTH5.replace(/-/g, ''));
-    await page.click('[data-act="join"]');
+    // 묶음 나 2차: 미달 입력 즉시 잠기며, 기존 나이 문장은 클릭 없이 보여야 한다.
+    assert.equal(await page.locator('[data-act="join"]').isDisabled(), true);
     await expectSentence(page, errors, 'E1');
   } finally { await ctx.close(); }
 });

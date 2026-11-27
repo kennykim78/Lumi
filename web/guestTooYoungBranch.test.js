@@ -8,7 +8,7 @@
  *       인라인 'error' 를 먼저 세워 호출이 막히고, 만 10~12 는 valid 참이라 이 함수에 안 온다(guestAgeNote 몫). 그래서 실렌더 대신 함수 단위로 잠근다.
  *   GT2 구조: 본문에 tooYoung 삼항 + onboarding.tooYoung + {age: minAge} 가 있다(소스 형태 잠금 · 문장 바꿈 N2 도 GT1 이 잡음).
  *   GT3 E1 실렌더 / GT4 E3 실렌더 — 만 11 세(시계 고정 2026-08-05 · 2015-03-02) 손님: 인라인 0 · 노트에 `onboarding.tooYoung`{KR 13}
- *       (guestAgeNote 의 tooYoung 갈래 — N1 이 이 갈래를 지우면 빨강).
+ *       (GT3은 join-form 입력 즉시 비활성/안내, GT4는 guestAgeNote의 제출 시 tooYoung 갈래).
  *
  * ⚠️ 안 보는 것: E2(v2 손님 폼) · vi/VN 16 · 실서버 · 소스 추출은 정규식(GT1 이 추출 실패를 던진다).
  *   실렌더는 브라우저(playwright 없으면 건너뜀). 하네스 꼴 = birthTooYoungRender.test.js.
@@ -248,7 +248,8 @@ after(async () => {
       await page.waitForSelector('[data-role="code"]');
       await page.fill('[data-role="code"]', room.code);
       await page.fill('[data-role="birth"]', BIRTH11.replace(/-/g, ''));
-      await page.click('[data-act="join"]');
+      // 묶음 나 2차: 입력 즉시 잠김 + 기존 나라 하한 안내. 문구/중복 검증은 유지.
+      assert.equal(await page.locator('[data-act="join"]').isDisabled(), true);
       await expect11(page, errors, 'E1');
     } finally { await ctx.close(); }
   });

@@ -552,6 +552,13 @@ export function renderV2TodaySteps(person, when) {
         }
         react.appendChild(row);
         for (const note of r.precisionNotes || []) react.appendChild(line('t-caption v2-step__precision', note));
+        if (!r.pillars.hour) {
+          const settings = document.createElement('a');
+          settings.className = 'v2-step__home-link';
+          settings.setAttribute('href', '#/settings');
+          settings.textContent = t('saju.hourSettingsCta');
+          react.appendChild(settings);
+        }
       }
       /* ⛔수정구는 위에서 이미 짝지어 세웠다 — 두 번 세우면 같은 글자가 두 자리에 선다. */
       if (!paired) {

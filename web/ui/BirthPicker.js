@@ -464,7 +464,9 @@ export function BirthPicker(opts = {}) {
         else state.d = parts.d >= 1 && parts.d <= max ? parts.d : null;
       }
     }
-    yearSel.value = state.y ? String(state.y) : ''; // 목록 밖 해(음력 1938 등)면 select 는 빈 자리로 선다
+    yearSel.value = state.y ? String(state.y) : '';
+    // 목록 밖 해(음력 1938 등)면 선택이 사라져 빈칸이 된다 — '' 를 다시 넣어 「연」 안내를 고른다. 입력값·연도 범위는 그대로.
+    if (yearSel.value === '') yearSel.value = '';
     monthSel.value = state.m ? String(state.m) : '';
     renderGrid();
     renderLeap();

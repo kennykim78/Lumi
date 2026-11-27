@@ -96,7 +96,8 @@
     "replayCta": "[VI-TODO] Xem lại hôm nay?",
     "todayLabel": "[VI-TODO] Hợp cạ hôm nay",
     "snapshotOnly": "[VI-TODO] Ghi chép hôm đó",
-    "replayEmpty": "[VI-TODO] Nếu có người đã lưu, bạn có thể xem lại độ hợp hôm nay"
+    "replayEmpty": "[VI-TODO] Nếu có người đã lưu, bạn có thể xem lại độ hợp hôm nay",
+    "notFound": "Không có buổi gặp này trên thiết bị. Hãy xem danh sách buổi gặp trước nhé"
   },
   "dailyPeople": {
     "title": "[VI-TODO] Người của hôm nay",
@@ -513,7 +514,7 @@
     "invalid": "[VI-TODO] Hãy kiểm tra lại ngày sinh",
     "future": "[VI-TODO] 오늘 이후 날짜는 넣을 수 없어요",
     "underMin": "[VI-TODO] 만 {age}세 이상만 넣을 수 있어요",
-    "fillAll": "Vui lòng nhập đầy đủ ngày sinh",
+    "fillAll": "Nhập đủ 8 chữ số, bắt đầu bằng năm 4 chữ số (ví dụ: 1968.03.21)",
     "hourLabel": "[VI-TODO] Giờ sinh (tùy chọn)",
     "nicknameShort": "Biệt danh",
     "yearLabel": "Năm",
@@ -561,7 +562,8 @@
       "[VI-TODO] Dậu (17–19h)",
       "[VI-TODO] Tuất (19–21h)",
       "[VI-TODO] Hợi (21–23h)"
-    ]
+    ],
+    "hourSettingsCta": "Thêm giờ sinh trong Cài đặt"
   },
   "feedback": {
     "confirm": "Xác nhận",
@@ -572,6 +574,9 @@
     "retry": "Thử lại",
     "copied": "Đã sao chép",
     "saved": "Đã lưu",
+    "imageDownloaded": "Đã tải ảnh. Hãy gửi ảnh vào chat nhé",
+    "selfNameCleared": "Bạn đã để trống tên. Trên màn hình sẽ hiển thị là ‘{name}’",
+    "localDataDeleted": "Đã xóa dữ liệu trên máy này",
     "shared": "Đã chia sẻ",
     "reconnected": "Kết nối đã ổn định trở lại",
     "birthFormat": "Nhập ngày sinh theo dạng YYYY.MM.DD",
@@ -818,7 +823,8 @@
       "rank": "Hạng {n}",
       "empty": "Chưa có cặp nào để xếp hạng"
     },
-    "noRoom": "[VI-TODO] 진행 중인 방이 없어요. 새 방을 만들어 보세요"
+    "noRoom": "[VI-TODO] 진행 중인 방이 없어요. 새 방을 만들어 보세요",
+    "savePeopleTitle": "Lưu người cùng tham gia"
   },
   "seat": {
     "title": "Gợi ý chỗ ngồi",
@@ -871,7 +877,9 @@
     },
     "gone": {
       "body": "[VI-TODO] 친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요."
-    }
+    },
+    "nameExample": "Ví dụ: Linh",
+    "nameOptional": "Tên gọi (tuỳ chọn)"
   },
   "signal": {
     "action": {
@@ -1049,7 +1057,8 @@
       "4": "[VI-TODO] 조율이 필요한 사이",
       "5": "[VI-TODO] 부딪히기 쉬운 사이",
       "6": "[VI-TODO] 천천히 알아갈 사이"
-    }
+    },
+    "resultCta": "Chia sẻ kết quả"
   },
   "landing": {
     "fromSender": "[VI-TODO] 친구가 보낸 카드예요. 표시명·점수·등급만 담겨 있어요.",
@@ -1173,8 +1182,9 @@
     "archive": {
       "empty": "[VI-TODO] Chưa có báo cáo nào được mở",
       "stale": "[VI-TODO] Không thể dựng lại báo cáo trên thiết bị này",
-      "emptyHint": "[VI-TODO] Báo cáo mối quan hệ bạn đã mở sẽ được lưu tại đây.",
-      "notKept": "[VI-TODO] Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên."
+      "emptyHint": "Chọn một người rồi mở báo cáo trong mục hợp nhau để xem lại tại đây. Lịch sử cũ không chuyển sang thiết bị khác.",
+      "notKept": "[VI-TODO] Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên.",
+      "peopleCta": "Xem danh sách người"
     },
     "version": {
       "stamp": "[VI-TODO] Phiên bản tạo · engine {engine} · report pack {report}"
@@ -1213,7 +1223,8 @@
     "scoreName": "[VI-TODO] Độ hợp hôm nay {score}",
     "todayEmpty": "Lưu vài người để mỗi ngày mở bảng xếp hạng hợp nhau",
     "oneSaved": "Bạn đã lưu một người",
-    "addMoreCta": "Lưu thêm một người"
+    "addMoreCta": "Lưu thêm một người",
+    "todayEmptyWithBirth": "Lưu từ 2 người để xem xếp hạng hợp nhau mỗi ngày · Chỉ người có ngày sinh mới được xếp hạng"
   },
   "personDetail": {
     "title": "[VI-TODO] 사람 카드",
@@ -1231,7 +1242,7 @@
     "coupleLink": "[VI-TODO] 이 사람과 궁합 보기",
     "sparkGrowing": "Dạo này nhịp của hai người đang lên",
     "sparkResting": "Một tuần lắng lại, rồi sẽ ấm lên",
-    "deleteConfirm": "[VI-TODO] 이 사람을 삭제할까요? 되돌릴 수 없어요",
+    "deleteConfirm": "Bạn muốn xóa ‘{name}’? Không thể hoàn tác",
     "deleteConfirmYes": "[VI-TODO] 삭제할게요",
     "zodiacHint": "[VI-TODO] 생년을 알면 띠 케미가 열려요",
     "sparkToday": "[VI-TODO] 오늘",
@@ -1267,7 +1278,7 @@
     "selfBirthSaved": "[VI-TODO] Đã lưu ngày sinh",
     "deleteData": "[VI-TODO] Xóa dữ liệu của tôi",
     "deleteHint": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",
-    "deleteConfirm": "[VI-TODO] Bạn chắc chắn muốn xóa? Không thể hoàn tác",
+    "deleteConfirm": "Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác",
     "deleteConfirmYes": "[VI-TODO] Xóa tất cả",
     "exportData": "[VI-TODO] Xuất dữ liệu",
     "exportHint": "[VI-TODO] Tải dữ liệu lưu trên thiết bị này thành tệp JSON · không gửi lên máy chủ",

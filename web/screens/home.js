@@ -92,7 +92,8 @@ function coldHeadline(c) {
   return coldSavedOne(c) ? t('people.oneSaved') : t('people.empty');
 }
 function coldSubline(c) {
-  return coldSavedOne(c) ? t('dailyPeople.nudgeOne') : t('people.todayEmpty');
+  return coldSavedOne(c) ? t('dailyPeople.nudgeOne')
+    : c.coldNeedsSelf === true ? t('people.todayEmpty') : t('people.todayEmptyWithBirth');
 }
 
 function coldCta(c) {

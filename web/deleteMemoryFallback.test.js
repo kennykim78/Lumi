@@ -196,6 +196,13 @@ async function oneRun(browser, base) {
   const memAfter = await page.evaluate(memoryInPage, arg);
 
   /* 같은 「나」로 다시 선다(삭제가 생일을 지웠다) · ⛔다시 읽기 0. */
+  /* 삭제 직후에는 온보딩만 열린다(주소 이동 차단) — 사용자처럼 마치고 들어간다. */
+  const [year, month, day] = SAMPLE.me.birth.split('-').map(Number);
+  await page.locator('.birth-picker__year').selectOption(String(year));
+  await page.locator('.birth-picker__month').selectOption(String(month));
+  await page.locator(`[data-day="${day}"]`).click();
+  await page.locator('[data-act="start"]').click();
+  await page.locator('.tabbar').waitFor();
   await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); }, seed);
   await enterCouple(page);
   /* 다시 들어온 뒤 사람 목록·지난 모임 화면도 한 번씩 연다(그 길이 폴백을 되살리지 않는지). */

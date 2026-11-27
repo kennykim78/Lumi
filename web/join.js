@@ -255,7 +255,7 @@ function guestShareSection(displayBoard, roomId) {
   return ShareCard({
     canvas,
     title: t('share.title'),
-    cta: t('share.cta'),
+    cta: t('share.resultCta'),
     download: t('share.download'),
     onShare,
     onDownload,

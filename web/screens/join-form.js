@@ -29,7 +29,7 @@
 //   ★`reset()` — **넣은 값을 화면에서 지운다**(「넣은 값은 다음 사람에게 안 보여요」의 실행).
 
 import { t } from '../i18nClient.js';
-import { formatBirthDigits, digitsToISO, isEligibleBirth, birthErrorLabels } from '../ui/birthField.js';
+import { formatBirthDigits, digitsToISO, isEligibleBirth, selfBirthVerdict, birthErrorLabels } from '../ui/birthField.js';
 import { mountBirthPicker } from '../ui/BirthPicker.js';
 
 /** 생년월일 선택 패널 라벨(불변 #2 — BirthPicker 는 리터럴 0 이라 t() 주입 필수). */
@@ -191,21 +191,36 @@ export function mountJoinForm(container, ctx, handlers = {}) {
   const codeInput = q('[data-role="code"]'); // 수동입력 모드만 존재
   const note = q('[data-role="note"]');
   const joinBtn = q('[data-act="join"]');
+  let busy = false;
+  // 제출 시 사용하는 나이 판정으로 버튼 상태만 동기화한다. 빈칸·불완전 입력의 오류 안내는 유지.
+  const syncJoinDisabled = () => {
+    const birth = birthInput ? digitsToISO(birthInput.value) : '';
+    const young = !!birth && selfBirthVerdict(birth, ctx.selfMinAge()) === 'tooYoung';
+    if (joinBtn) joinBtn.disabled = busy || young;
+    return { birth, young };
+  };
 
   // datepicker 제거(PC·모바일) → 숫자 키패드 직접 기입. input 이벤트에서 'YYYY.MM.DD' 자동 포맷.
   let picker = null;
   if (birthInput) {
     birthInput.addEventListener('input', () => {
       birthInput.value = formatBirthDigits(birthInput.value);
+      const { birth, young } = syncJoinDisabled();
       // 0361 L1 — 칸 입력 때 아래 노트는 걷힌다(빠져나갈 길이 떠 있는 서버 오류 노트는 그대로).
       const slot = q('[data-role="note-escape"]');
       if (note && (!slot || slot.hidden)) { note.hidden = true; note.textContent = ''; }
+      // 달력 하한(10세)은 넘지만 나라 하한 미달이면, 기존 제출 시 나이 안내를 입력 때 보여 준다.
+      if (note && young && isEligibleBirth(birth, { minAge: 10 })) {
+        note.textContent = t('onboarding.tooYoung', { age: ctx.selfMinAge() });
+        note.hidden = false;
+      }
     });
     // 연·월 select + 일 그리드 패널을 자리표에 주입(컴프 카드 마크업 무수정 · D2).
     picker = mountBirthPicker(q('[data-birth-picker="birth"]'), {
       input: birthInput,
       labels: birthPickerLabels(ctx),
     });
+    syncJoinDisabled();
   }
 
   const api = {
@@ -258,7 +273,8 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       return up;
     },
     busy: (b) => {
-      if (joinBtn) joinBtn.disabled = !!b;
+      busy = !!b;
+      syncJoinDisabled();
     },
     /**
      * ★★**넣은 값을 화면에서 지운다**(정본 `5a-2` 「넣은 값은 다음 사람에게 안 보여요」).

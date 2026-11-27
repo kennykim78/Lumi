@@ -10,6 +10,7 @@
 let host = null;
 const queue = [];
 let showing = false;
+let cancelCurrent = null;
 
 function ensureHost() {
   if (host && document.body.contains(host)) return host;
@@ -41,10 +42,21 @@ function pump() {
   item.appendChild(msg);
 
   let timer;
+  let leaveTimer;
+  let removed = false;
+  const remove = () => {
+    if (removed) return;
+    removed = true;
+    clearTimeout(timer);
+    clearTimeout(leaveTimer);
+    item.remove();
+  };
+  cancelCurrent = remove;
   const dismiss = () => {
+    if (removed || leaveTimer) return;
     clearTimeout(timer);
     item.classList.add('is-leaving');
-    setTimeout(() => { item.remove(); showing = false; pump(); }, 200);
+    leaveTimer = setTimeout(() => { remove(); cancelCurrent = null; showing = false; pump(); }, 200);
   };
 
   if (opts.action && opts.action.label) {
@@ -57,7 +69,7 @@ function pump() {
   }
 
   h.appendChild(item);
-  requestAnimationFrame(() => item.classList.add('is-open'));
+  requestAnimationFrame(() => { if (!removed) item.classList.add('is-open'); });
   timer = setTimeout(dismiss, Number(opts.duration) || 2500);
 }
 
@@ -68,4 +80,12 @@ function pump() {
 export function toast(message, opts = {}) {
   queue.push({ message: String(message == null ? '' : message), opts: opts || {} });
   pump();
+}
+
+/** 화면 전환 시 이전 화면의 알림과 예약된 알림을 함께 걷는다. */
+export function clearToasts() {
+  queue.length = 0;
+  if (cancelCurrent) cancelCurrent();
+  cancelCurrent = null;
+  showing = false;
 }

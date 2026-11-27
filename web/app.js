@@ -62,7 +62,7 @@ import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
 import { bottomSheet } from './ui/feedback/bottomSheet.js';
-import { toast } from './ui/feedback/toast.js';
+import { toast, clearToasts } from './ui/feedback/toast.js';
 // ★2026-08-26(지시 0098 조건 2ⓐ) — 파괴적 액션 확인. `design.md §10` 이 요구하는데
 //   `0097` 도달 축이 **호출부 0**(`9c`)으로 잡았다. 이 수입이 그 자리를 잇는다.
 import { confirmDialog } from './ui/feedback/confirmDialog.js';
@@ -5356,6 +5356,9 @@ function renderReportArchive() {
       wrap.appendChild(el('p', 't-body-relaxed t-muted', note));
       wrap.appendChild(el('p', 't-caption t-faint', t('report.archive.emptyHint')));
     }
+    const people = el('a', 'btn btn--ghost btn--block tap', t('report.archive.peopleCta'));
+    people.setAttribute('href', '#/people');
+    wrap.appendChild(people);
     const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
     home.setAttribute('href', '#/');
     wrap.appendChild(home);
@@ -5719,6 +5722,8 @@ async function shareReconveneCard(hostPerson, roomId) {
     shareText: t('party.reconveneHeadline'),
   });
   if (result === 'shared' || result === 'downloaded') track('reconvene_share_done', { surface: 'board' });
+  if (result === 'shared') toast(t('feedback.shared'));
+  else if (result === 'downloaded') toast(t('feedback.imageDownloaded'));
 }
 
 /**
@@ -5777,6 +5782,11 @@ function renderBoardRoute() {
     const back = el('a', 'btn btn--primary btn--block tap', t('party.newRoomCta'));
     back.href = '#/party';
     wrap.appendChild(back);
+    const join = el('a', 'btn btn--ghost btn--block tap', t('party.codeInput'));
+    join.href = 'join.html';
+    const history = el('a', 'btn btn--ghost btn--block tap', t('history.detailTitle'));
+    history.href = '#/history';
+    wrap.append(join, history);
     return wrap;
   }
   // 대기실과 같은 마운트를 쓰되 **바로 연다** — 첫 폴링으로 로스터를 받는 순간 보드가 뜬다.
@@ -6306,10 +6316,10 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     // ★ 저장(불변 #5): 보드 멤버별 저장 액션(부산물·선택적). 멤버 birth·nickname 재사용.
     //   birth 있는 멤버만(호스트/게스트 입력 있음). 제3자 최소·비공개(닉네임만 표시).
     const savePeopleSection = el('section', 'stack--tight stack');
-    savePeopleSection.appendChild(el('h2', 't-h2', t('home.savedSection')));
+    savePeopleSection.appendChild(el('h2', 't-h2', t('board.savePeopleTitle')));
     let sawSavable = false;
     for (const m of latestRoom.members || []) {
-      if (m && m.birth) {
+      if (m && m.birth && m.id !== latestRoom.hostId) {
         sawSavable = true;
         savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth }, 'party', 'party'));
       }
@@ -6847,16 +6857,19 @@ function personDeleteSection(id) {
   section.appendChild(btn);
 
   btn.addEventListener('click', async () => {
+    const name = getPerson(id)?.nickname || t('people.anonymous');
+    const body = t('personDetail.deleteConfirm', { name });
     const ok = await confirmDialog({
       title: t('people.delete'),
-      body: t('personDetail.deleteConfirm'),
+      body,
       confirmLabel: t('personDetail.deleteConfirmYes'),
       cancelLabel: t('common.cancel'),
       destructive: true,
     });
     if (!ok) return;                 // 취소·ESC·백·딤 — 아무 일도 안 일어난다
     deletePerson(id);                // 로컬 진실원 삭제(서버 전파 포함) → 목록 복귀.
-    location.hash = '#/people';
+    history.replaceState(null, '', '#/people');
+    mount();
     // ★서버 쪽 결과를 **본다**(0128 조건 2) — 화면은 먼저 넘기고, 실패했을 때만 말한다.
     await reportDeleteSync();
   });
@@ -7137,10 +7150,14 @@ function personHourUpgrade(person, onDone) {
   box.appendChild(hourCtl.el);
   const btn = el('button', 'btn btn--ghost tap', t('signal.ladder.hourSave'));
   btn.type = 'button';
+  const syncHourSave = () => { btn.disabled = typeof hourCtl.read() !== 'number'; };
+  hourCtl.el.addEventListener('change', syncHourSave);
+  syncHourSave();
   btn.addEventListener('click', () => {
     const h = hourCtl.read();
-    // 숫자면 저장, 모름/미선택이면 제거(3주 폴백). ★ 로컬 전용 — bestEffortSync 미호출.
-    setPersonLocalFields(person.id, { birthHour: typeof h === 'number' ? h : null });
+    if (typeof h !== 'number') return;
+    // 생시 추가 자리: 고른 숫자만 저장. ★ 로컬 전용 — bestEffortSync 미호출.
+    setPersonLocalFields(person.id, { birthHour: h });
     onDone();
   });
   box.appendChild(btn);
@@ -7494,7 +7511,8 @@ function settingsBuildEditor(rowKey, moduleEl) {
     saveBtn.addEventListener('click', () => {
       const v = input.value.trim();
       setSelfName(v && v !== t('me') ? v : null);
-      note.hidden = false; note.textContent = t('settings.selfNameSaved');
+      note.hidden = false;
+      note.textContent = t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') });
       refresh();
     });
     box.append(saveBtn, note);
@@ -7607,8 +7625,8 @@ function settingsBuildEditor(rowKey, moduleEl) {
     for (const p of listPeople()) {
       if (p && p.id) deletePerson(p.id);
     }
-    clearAllLocal();
-    location.hash = '#/';
+    const cleared = clearAllLocal();
+    await restartAfterDataDeletion(cleared);
     // ★「서버에서도 즉시 삭제됩니다」의 **결과**를 본다(0128 조건 2). 실패했을 때만 말한다.
     await reportDeleteSync();
   });
@@ -7629,6 +7647,40 @@ function settingsBirthLabel(b) {
   if (!b) return null;
   const [y, m, d] = String(b).split('-');
   return y && m && d ? `${y}. ${m}. ${d}` : b;
+}
+
+let _onboardingAfterDelete = false;
+
+/** 삭제 뒤에는 부팅 때와 같은 정보 입력을 마칠 때까지 이전 화면을 열지 않는다. */
+async function restartAfterDataDeletion(cleared) {
+  _onboardingAfterDelete = true;
+  runCleanup();
+  flushDropOff();
+  clearToasts();
+  history.replaceState(null, '', '#/');
+  if (_tabbarEl) _tabbarEl.remove();
+  _tabbarEl = null;
+  document.body.classList.remove('has-tabbar');
+  _originTab = null;
+  _prevTabPath = null;
+  const root = document.getElementById('app');
+  const minAge = await getMinAge(getCountry());
+  renderOnboardingProfile(root, minAge, () => {
+    _onboardingAfterDelete = false;
+    history.replaceState(null, '', '#/');
+    markOnboardedThisSession();
+    mountTabBar();
+    mount();
+    window.scrollTo(0, 0);
+  });
+  window.scrollTo(0, 0);
+  if (cleared) toast(t('feedback.localDataDeleted'));
+  else toast(t('error.generic'), {
+    action: {
+      label: t('common.retry'),
+      onAct: () => restartAfterDataDeletion(clearAllLocal()),
+    },
+  });
 }
 
 /**
@@ -7696,6 +7748,7 @@ function clearAllLocal() {
   dropCoupleScene();
   // ★0336 §2-4 엔진 결과 memo — 지운 사람의 생일에서 나온 계산 결과가 메모리에 남지 않게(early return 앞).
   invalidateEngineCache();
+  let cleared = true;
   let store = null;
   try {
     store = typeof localStorage !== 'undefined' ? localStorage : null;
@@ -7711,7 +7764,7 @@ function clearAllLocal() {
     }
     for (const k of keys) store.removeItem(k);
   } catch {
-    /* 삭제 실패는 무음(부분 삭제라도 진행) */
+    cleared = false;
   }
   /* ★★2026-08-28(지시 `0114` 조건 2) — **세션 저장소도 지운다.**
    *   실측: 「내 데이터 삭제」 뒤 `localStorage` 는 8키 → **0** 인데
@@ -7729,8 +7782,9 @@ function clearAllLocal() {
     }
     for (const k of skeys) sess.removeItem(k);
   } catch {
-    /* 위와 같다 — 부분 삭제라도 진행 */
+    cleared = false;
   }
+  return cleared;
 }
 
 // (W6-1) 구 연령 동의 게이트 renderAgeGate 는 온보딩(renderOnboardingProfile)의 생년 기반
@@ -8391,7 +8445,12 @@ function renderHistory(roomId) {
   if (!snap) {
     // W7-3: 직접 진입·리로드·TTL 소멸로 스냅샷 부재 → 막다른 길 방지. 홈 링크 1개(다음 행동).
     wrap.appendChild(screenHeader(t('history.detailTitle')));
-    wrap.appendChild(el('p', 't-body-relaxed t-muted', t('home.emptyRecent')));
+    wrap.appendChild(el('p', 't-body-relaxed t-muted', roomId ? t('history.notFound') : t('home.emptyRecent')));
+    if (roomId) {
+      const list = el('a', 'btn btn--ghost btn--block tap', t('history.detailTitle'));
+      list.setAttribute('href', '#/history');
+      wrap.appendChild(list);
+    }
     const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
     home.setAttribute('href', '#/');
     wrap.appendChild(home);
@@ -8736,8 +8795,10 @@ function installHomeDayRefresh() {
 }
 
 function mount() {
+  if (_onboardingAfterDelete) return;
   const root = document.getElementById('app');
   if (!root) return;
+  clearToasts();
   runCleanup(); // 직전 화면 정리(폴링 stop 등 — 누수 0)
   flushDropOff(); // 직전 핵심 화면을 완료 없이 이탈했으면 drop_off 발화
   const here = hashPath();

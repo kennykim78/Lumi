@@ -192,6 +192,7 @@ async function cell(c, t) {
       await page.waitForSelector('[data-role="code"]');
       const { digits, today } = await birthDigits(page, age, c.shift);
       await page.fill('[data-role="code"]', room.code);
+      armed = true; // E1은 입력 즉시 잠기므로 생일 입력 때부터 요청 0을 관측한다.
       await page.fill('[data-role="birth"]', digits);
       submit = { sel: '[data-act="join"]', digits, today };
     } else if (c.entry === 'E2') {
@@ -210,7 +211,9 @@ async function cell(c, t) {
     }
     if (c.clock) assert.equal(submit.today, c.clock, '장치 오류: 고정 판인데 페이지 시계가 고정일이 아니다');
     armed = true;
-    await page.click(submit.sel);
+    // E1은 미달 입력 즉시 비활성. 문구·요청 0·멤버 0 검증은 아래에서 그대로 유지한다.
+    if (c.entry === 'E1' && c.shift === 1) assert.equal(await page.locator(submit.sel).isDisabled(), true);
+    else await page.click(submit.sel);
     await release(c.config);
     const blocked = c.shift === 1;
     const want = tooYoung(c.lang);
