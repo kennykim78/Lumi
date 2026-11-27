@@ -19,6 +19,34 @@
 
 import { apiUrl } from './apiBase.js';
 
+const REQUEST_TIMEOUT_MS = 18000;
+
+/** fetch와 본문 읽기 전체에 제한시간을 둔다. 취소 API가 없어도 호출자는 실패로 돌아온다. */
+async function request(url, init, action) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`network_error: ${action}`));
+      if (controller) controller.abort();
+    }, REQUEST_TIMEOUT_MS);
+  });
+  const response = (async () => {
+    let res;
+    try {
+      res = await fetch(url, controller ? { ...init, signal: controller.signal } : init);
+    } catch (e) {
+      throw new Error(`network_error: ${action}`, { cause: e });
+    }
+    return parseJson(res, action);
+  })();
+  try {
+    return await Promise.race([response, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * room.php URL. apiBase(배포 seam) 경유 — 미설정 시 이 모듈(/web/roomClient.js)
  * 기준 상대 해석(→ /api/room.php, docroot=repo 루트 전제, 회귀 0).
@@ -60,18 +88,12 @@ export function setRoomFlags(opts = {}) {
  * @throws {Error} 네트워크 실패 또는 JSON 파싱 불가 시에만
  */
 async function post(action, body) {
-  let res;
-  try {
-    res = await fetch(endpoint(action), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(body),
-      cache: 'no-cache',
-    });
-  } catch (e) {
-    throw new Error(`network_error: ${action}`, { cause: e });
-  }
-  return parseJson(res, action);
+  return request(endpoint(action), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(body),
+    cache: 'no-cache',
+  }, action);
 }
 
 /**
@@ -84,13 +106,7 @@ async function post(action, body) {
 async function get(action, params) {
   const url = endpoint(action);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  let res;
-  try {
-    res = await fetch(url, { method: 'GET', cache: 'no-cache' });
-  } catch (e) {
-    throw new Error(`network_error: ${action}`, { cause: e });
-  }
-  return parseJson(res, action);
+  return request(url, { method: 'GET', cache: 'no-cache' }, action);
 }
 
 /**

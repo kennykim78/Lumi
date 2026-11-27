@@ -655,14 +655,22 @@ export function renderV2TodaySteps(person, when) {
      *   8b 가 ④ 를 따로 그렸으므로 ③ 에서 ④ 로 가는 손이 필요하다 ⇒ **「다음」**(v2steps.next · 8a 에 이미 있는 글자).
      *   ⚠️그 손 자체는 컴프 5a ② 에 **그려져 있지 않다** — 보고 감독자리로 올린다(새 글자 0 · 모양은 주 버튼 그대로).
      *
-     * ⛔`hidden` 만 만진다.
+     * 사용자 전환만 제목으로 포커스를 옮긴다. 첫 그리기·복원은 그대로 둔다.
      */
     const STEPS = [s1, s2, s3, s4];
     /* ★다시 열기(판 RC33-W 23a) — finalSeen = ④ 에 선 그날 {final} · reopenedAtFour = ④ 에서 멈춘 면을 다시 열었다. */
     let finalSeen = '';
     let reopenedAtFour = false;
-    const showStep = (n) => {
+    const showStep = (n, userAction = false) => {
       STEPS.forEach((el, i) => { el.hidden = (i + 1) !== n; });
+      if (userAction) {
+        const heading = STEPS[n - 1].querySelector('.t-h2');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.style.outline = 'none';
+          heading.focus({ preventScroll: true });
+        }
+      }
       if (n === 4 && finalSeen) v2RevisitMark(when, finalSeen);   // ④ 에 닿았다 = 그날 문장을 봤다(플래그 꺼짐이면 쓰기 0)
       /* ★진행도(ⓒ)를 남긴다 — 10장 §1 「걸음 ②까지 봤다」 · §3 「그날 · 장면 복원용」. */
       try { setScene('today', when, { progress: { step: n } }); } catch { /* 저장이 막혀도 화면은 선다 */ }
@@ -675,7 +683,7 @@ export function renderV2TodaySteps(person, when) {
       b.className = `btn btn--primary ${cls}`;
       b.hidden = true;
       b.textContent = t('v2steps.next');
-      b.addEventListener('click', () => { showStep(to); });
+      b.addEventListener('click', () => { showStep(to, true); });
       return b;
     };
     const to3 = nextButton('v2-step__to3', 3);          // ② 반응 → ③ 뽑기 전(네 도구 · 컴프 8a 부품)
@@ -788,7 +796,7 @@ export function renderV2TodaySteps(person, when) {
       /* ★도장은 **이 화면이 그리는 사람**이다(`0290` §2-② · (104)) — ⛔저장소의 「나」를 따로 읽지 않는다. */
       const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person, person.cal));
       openCards(picks);
-      showStep(3);                                  // ★걸음 ② 가 내려간다
+      showStep(3);                                  // 같은 걸음에서 카드만 연다(포커스 이동 없음)
     });
     s2.appendChild(to3);                                // ★반응 카드 아래 「다음」(네 도구 · 8a 부품)
     s3.appendChild(draw);                               // ★뽑기 전 = 걸음 ③ 화면(컴프 4b~4d ④ · 5a ①)
@@ -804,7 +812,7 @@ export function renderV2TodaySteps(person, when) {
     next.type = 'button';
     next.className = 'btn btn--primary v2-step__next';
     next.textContent = t('v2steps.toStep2');
-    next.addEventListener('click', () => { showStep(2); });
+    next.addEventListener('click', () => { showStep(2, true); });
     s1.appendChild(next);
 
     /* ── ★새로고침 복원 — 그날 멈춘 걸음으로(`0299 §2-2` · 10장 §1 ⓒ·§3) ─────────────

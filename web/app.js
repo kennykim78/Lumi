@@ -794,6 +794,7 @@ function homeResumeRow() {
  * 쪼개지 않음). ★ 불변 #4(상황 진입)·#5(사람은 결과의 부산물) 유지.
  */
 function renderHome() {
+  _homeRenderedDate = todayStr();
   const wrap = el('section', 'stack--loose stack');
 
   const moduleEl = el('div');
@@ -5805,12 +5806,13 @@ function renderPartyResume() {
   wrap.append(resumeBtn, newBtn, note, slot);
 
   resumeBtn.addEventListener('click', async () => {
+    if (resumeBtn.disabled) return;
     resumeBtn.disabled = true;
     newBtn.disabled = true;
     note.hidden = true;
-    // TTL 만료·삭제 확인: getRoom 에러 → 명시 클리어 후 새 폼(암묵 재사용 금지 규율).
+    // 실제 API의 명시적 소멸 코드만 방을 버린다. 통신 실패는 같은 자리에서 재시도한다.
     const room = await getRoom(active.roomId).catch(() => ({ error: 'network' }));
-    if (isError(room) || !room || !Array.isArray(room.members)) {
+    if (isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired')) {
       clearActiveParty();
       note.hidden = false;
       note.textContent = t('party.resumeExpired');
@@ -5818,6 +5820,13 @@ function renderPartyResume() {
       newBtn.hidden = true;
       // 만료 → 곧바로 생성 폼으로 교체(막다른 길 방지).
       wrap.replaceWith(renderPartyCreate());
+      return;
+    }
+    if (isError(room) || !room || !Array.isArray(room.members)) {
+      note.hidden = false;
+      note.textContent = t('join.error.network');
+      resumeBtn.disabled = false;
+      newBtn.disabled = false;
       return;
     }
     // 유효 → 선택 UI 감추고 같은 방으로 호스트 UI 재마운트(폴링 재개).
@@ -5869,7 +5878,10 @@ function renderPartyCreateComp() {
   let roomNickname = selfRealName(); // 방 별명 — 적어 둔 이름이 기본값(없으면 '')
   const hostName = roomNickname;     // ★보여 주는 값 = 보내는 값
 
+  let creating = false;
   const create = async () => {
+    if (creating) return;
+    creating = true;
     note.hidden = true;
     const res = await createRoom({
       country: getCountry(),
@@ -5880,6 +5892,7 @@ function renderPartyCreateComp() {
     }).catch(() => ({ error: 'network' }));
 
     if (isError(res) || !res || !res.code || !res.roomId) {
+      creating = false;
       note.hidden = false;
       note.textContent =
         isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');
@@ -5940,9 +5953,7 @@ function renderPartyCreateComp() {
           },
         });
       },
-      onCreate: () => {
-        create();
-      },
+      onCreate: create,
       onJoinCode: () => {
         location.href = new URL('join.html', location.href).toString();
       },
@@ -6031,14 +6042,16 @@ function renderPartyCreate() {
   wrap.appendChild(slot);
 
   // 생일 입력 여부로 "방 만들기" soft gate 갱신(저인풋: 닉네임은 선택). 칩 모드는 SSOT 생일로 항상 활성.
+  let creating = false;
   const syncGate = () => {
-    cta.disabled = !readHost().birth;
+    cta.disabled = creating || !readHost().birth;
   };
   if (hostInput) hostInput.el.addEventListener('input', syncGate);
   if (hostInput) hostInput.el.addEventListener('input', () => { note.hidden = true; }); // 0361 L1 — 칸 입력 때 노트 숨김
   syncGate();
 
   cta.addEventListener('click', async () => {
+    if (creating) return;
     const host = readHost();
     if (!host.birth) {
       syncGate();
@@ -6051,9 +6064,20 @@ function renderPartyCreate() {
       note.textContent = t(birthNoteKey(host.birth)); // C199 — 사유별
       return;
     }
+    creating = true;
+    syncGate();
     if (hostInput) { // Q2-207 / K-032 — 폼 모드의 「나」 생일 = 나라 하한(KR 13 · VN 16). 칩 모드 생일은 저장 때 이미 검증됐다.
-      const ageNote = await selfAgeNote(host.birth);
-      if (ageNote) { note.hidden = false; note.textContent = ageNote; return; }
+      let ageNote;
+      try {
+        ageNote = await selfAgeNote(host.birth);
+      } catch {
+        creating = false;
+        syncGate();
+        note.hidden = false;
+        note.textContent = t('party.createFailed');
+        return;
+      }
+      if (ageNote) { creating = false; syncGate(); note.hidden = false; note.textContent = ageNote; return; }
     }
     note.hidden = true;
     cta.disabled = true;
@@ -6064,9 +6088,10 @@ function renderPartyCreate() {
       nickname: host.nickname,
       kind: 'party', // W7-1 ②: 모임 방(상한 12 · 게스트가 파티 로스터/보드 UI 로 착지)
     }).catch(() => ({ error: 'network' }));
-    cta.disabled = false;
 
     if (isError(res) || !res || !res.code || !res.roomId) {
+      creating = false;
+      syncGate();
       note.hidden = false;
       // 429 rate-limit → 재시도 안내(성공 진행 금지). 그 외는 일반 실패 문구.
       note.textContent =
@@ -8693,6 +8718,23 @@ function resolve(hash) {
   }
 }
 
+let _homeRenderedDate = null;
+let _homeDayRefreshInstalled = false;
+
+function installHomeDayRefresh() {
+  if (_homeDayRefreshInstalled) return;
+  _homeDayRefreshInstalled = true;
+  const refresh = () => {
+    if (document.visibilityState !== 'visible' || hashPath() !== '/') return;
+    if (!_homeRenderedDate || _homeRenderedDate === todayStr()) return;
+    const editing = document.querySelectorAll('input, textarea, select, [contenteditable="true"], [role="dialog"], dialog[open]');
+    if (Array.from(editing).some(node => node.getClientRects().length > 0)) return;
+    mount();
+  };
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('focus', refresh);
+}
+
 function mount() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -8749,6 +8791,7 @@ export async function boot() {
   const proceed = () => {
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
+    installHomeDayRefresh();
     mount();
   };
 

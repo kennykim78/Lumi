@@ -27,11 +27,21 @@ class El {
   constructor(tag) {
     this.tag = tag; this.children = []; this.attrs = {}; this._text = ''; this._listeners = {};
     this.className = ''; this.hidden = false; this.type = '';
+    this.style = {};
   }
   set textContent(v) { this._text = v == null ? '' : String(v); }
   get textContent() { return this._text; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
+  querySelector(selector) {
+    if (selector !== '.t-h2') throw new Error(`unsupported selector: ${selector}`);
+    for (const child of this.children) {
+      const hit = child.find(n => n.className.split(' ').includes('t-h2'));
+      if (hit) return hit;
+    }
+    return null;
+  }
+  focus(options) { document.activeElement = this; this.focusOptions = options; }
   addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
   appendChild(n) { this.children.push(n); return n; }
   append(...n) { this.children.push(...n); }
