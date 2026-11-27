@@ -81,7 +81,7 @@ export function v2ShareButton(kind, sentence, date) {
       deps.render(canvas, built, labels);
       const result = await deps.share(canvas, { fileName: FILE_NAME[kind] });
       if (result === 'shared') deps.toast(t('feedback.shared'));
-      else if (result === 'downloaded') deps.toast(t('feedback.saved'));
+      else if (result === 'downloaded') deps.toast(t('feedback.imageDownloaded'));
     } catch {
       /* 화면에 던진 글자를 띄우지 않는다(OPEN-1 (113) ⓑ · 불변 #2) — 버튼만 다시 살린다. */
     } finally {

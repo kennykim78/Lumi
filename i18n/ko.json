@@ -1,4 +1,8 @@
 {
+  "boot": {
+    "loadFailed": "화면을 불러오지 못했어요",
+    "jsRequired": "이 서비스를 이용하려면 JavaScript를 켜 주세요."
+  },
   "app": {
     "name": "Yeona",
     "tagline": "오늘의 흐름, 우리의 케미",

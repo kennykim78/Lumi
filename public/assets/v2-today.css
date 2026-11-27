@@ -788,6 +788,12 @@
   text-decoration: none;
 }
 .v2-step__home-link:hover { color: var(--v2-accent-ink); }
+/* RC39 16e-r1: 홈에만 예약 공간. 설정 링크는 기존 치수를 유지한다. */
+.v2-step__home-link[data-role="goHome"] {
+  min-height: 48px;
+  margin-bottom: var(--space-3xl);
+}
+.v2-pack-home { min-height: 48px; }
 .v2-share-btn--couple {
   margin: var(--v2-gap-16) 0 0;
   border-color: var(--v2-compat-accent);

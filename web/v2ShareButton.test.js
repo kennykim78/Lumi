@@ -3,7 +3,7 @@
  *
  *   S1 ★플래그 — 국가 설정 kr = true(0354 F · K-018 ①) · vn = false · 코드 기본(폴백) false · 꺼지면 버튼 null(DOM 0) · 켜면 하나.
  *   S2 꼴 — `<button type="button" class="v2-share-btn[ v2-share-btn--couple]" data-role="share" data-subject="meta">` · 글자 = t('common.share') · 인라인 스타일 0.
- *   S3 ★흐름 — build → render → share(canvas, {fileName}) · shared = 토스트 feedback.shared · downloaded = feedback.saved · cancelled = 토스트 0 ·
+ *   S3 ★흐름 — build → render → share(canvas, {fileName}) · shared = 토스트 feedback.shared · downloaded = feedback.imageDownloaded · cancelled = 토스트 0 ·
  *      share 두 번째 인자 열쇠 = fileName 하나(⛔shareTitle · shareText 0).
  *   S4 ★일하는 동안 disabled + aria-busy · 두 번째 누름은 무시(조립 1 회) · 끝나면 둘 다 풀림.
  *   S5 ★실패 — 렌더/공유가 던져도 토스트 0 · 버튼 글자 그대로 · 버튼 다시 살아남 · 문서에 글자 0 추가.
@@ -110,7 +110,7 @@ test('S2 꼴 — 버튼 · 클래스 하나(+궁합 수식) · data-role · data
 
 test('S3 흐름 — shared / downloaded / cancelled 토스트 · share 인자 = fileName 하나', async () => {
   on();
-  for (const [result, toastWant] of [['shared', ['feedback.shared']], ['downloaded', ['feedback.saved']], ['cancelled', []]]) {
+  for (const [result, toastWant] of [['shared', ['feedback.shared']], ['downloaded', ['feedback.imageDownloaded']], ['cancelled', []]]) {
     for (const kind of ['today', 'couple']) {
       const log = spies(result);
       const btn = v2ShareButton(kind, '그날의 한 문장', DATE);

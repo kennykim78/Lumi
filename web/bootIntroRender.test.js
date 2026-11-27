@@ -14,7 +14,7 @@
  *   다크 = 같은 단계 body 배경이 밝음과 다르다(배경 값 자체는 토큰·리스킨 소관 · 여기서 안 잰다).
  * 그 밖 경로:
  *   R1 재방문(생일 저장) 홈 · R2 딥링크 #/settings · R3 게스트 #/party/:id → 정적 인트로가 사라지고 인계 글자 0 · 온보딩 폼 0.
- *   J1 ★app.js 실패 → 달이 A 기하(내용 상자 가운데 · top = 패딩 + 41vh − 94)에 남고 문서 글자 0.
+ *   J1 ★app.js 실패 → 달이 A 기하(내용 상자 가운데 · top = 패딩 + 41vh − 94)에 남고 글자는 boot.loadFailed + common.retry 만(RC39).
  *   F1 fonts.css 실패 → 폼이 서고 글자가 그려진다(높이 > 0 · Noto 면 적재 0 = 시스템 폴백).
  *   F2 ★fonts.css 응답을 쥔 채 첫 칠이 온다(렌더 차단 0 · 순서 판정 · 차단형 변조는 빨강).
  *   S1 옛 캐시 HTML(#app 빈 꼴) + 새 app.js → 옛 스플래시로 폼까지(오류 0) · S2 새 HTML + 인트로 규칙 없는 옛 base.css → 폼까지(오류 0).
@@ -270,7 +270,7 @@ test('R1~R3 재방문 · 딥링크 · 게스트 — 정적 인트로가 사라�
   });
 });
 
-test('J1 ★app.js 실패 — 달이 A 기하에 남고 글자 0', OPTS, async () => {
+test('J1 ★app.js 실패 — 달이 A 기하에 남고 글자는 실패 제목·재시도만(RC39)', OPTS, async () => {
   await withEnv(async () => {
     const bad = [];
     for (const [w, h, cs] of [[390, 844, 'light'], [1280, 800, 'dark']]) {
@@ -289,7 +289,7 @@ test('J1 ★app.js 실패 — 달이 A 기하에 남고 글자 0', OPTS, async (
         if (!g.moon) { bad.push(`${w}: 달 없음`); continue; }
         if (Math.abs(g.moon.x - g.ex) > 0.5 || Math.abs(g.moon.y - g.ey) > 0.5) bad.push(`${w}: 달 (${g.moon.x},${g.moon.y}) ≠ A (${g.ex},${g.ey})`);
         if (g.moon.w !== 96 || g.moon.h !== 96) bad.push(`${w}: 달 크기 ${g.moon.w}×${g.moon.h}`);
-        if (g.text !== '') bad.push(`${w}: 문서 글자 ${JSON.stringify(g.text.slice(0, 40))}`);
+        if (g.text !== `${KO.boot.loadFailed}\n${KO.common.retry}`) bad.push(`${w}: 문서 글자 ${JSON.stringify(g.text.slice(0, 80))}`);
       } finally {
         await d.ctx.close();
       }

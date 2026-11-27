@@ -147,7 +147,9 @@ test('T8 ★v2 면(다크 없는 바탕) 위 안내 글자는 다크 미디어�
   for (const [n, css] of [['tokens-v2', V2], ['v2-couple', V2COUPLE], ['v2-today', strip(read('public/assets/v2-today.css'))], ['v2-report', strip(read('public/assets/v2-report.css'))], ['v2-board', strip(read('public/assets/v2-board.css'))]]) {
     assert.equal(/prefers-color-scheme|data-theme/.test(css), false, `${n}.css 에 다크 블록이 생겼다 — 전제 변경, T8 재검토`);
   }
-  assert.equal(/data-theme/.test(read('public/index.html')), false, 'index.html 에 data-theme 이 생겼다');
+  // RC39 개정 — 생성된 부팅 style 의 토큰 선택자(`[data-theme="dark"]`)는 속성을 세우지 않는다. 그 블록 하나만 빼고 본다(내용 = bootIntro I2 가 생성기와 대조).
+  const page = read('public/index.html').replace(/<style id="boot-guard-style">[\s\S]*?<\/style>/, '');
+  assert.equal(/data-theme/.test(page), false, 'index.html 에 data-theme 이 생겼다');
   assert.equal(Object.keys(AUDIT).length, 9, '점검표 9자리');
   assert.ok(Object.values(AUDIT).some((k) => k === 'fixed-light') && Object.values(AUDIT).some((k) => k === 'mixed'));
   const pageBg = decl(blocks(V2, ':root')[0], '--v2-surface-page');

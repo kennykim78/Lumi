@@ -4,7 +4,7 @@
  *
  *   I1 ★`public/index.html` 의 `#app` 안 = 장식 한 덩어리(`.c1b-intro` · aria-hidden) · 글자 0 · 그 안 SVG =
  *      `Mascot({ kind: 'moon', size: 96 })` 가 만드는 것과 **같은 속성 · 같은 도형 문자열**(사본 표류 0 · 새 그림 0).
- *   I2 ★CSP — index.html 에 인라인 이벤트 속성(`on*=`) 0 · `style=` 속성 0 · 인라인 `<style>` 0 · `#app` 안 hex 0.
+ *   I2 ★RC39 4a-r1: on*=·style= 금지 유지. 생성물 #boot-guard-style 하나만 허용·생성기와 바이트 대조.
  *   I3 ★fonts.css 는 렌더를 막지 않는다 — 그 링크 하나 · `media="print"` · id 로 집힘 · `onload` 없음.
  *   I4 ★base.css 의 인트로 규칙 = A 기하(82vh 상자 · 앵커 top `41vh - 94px` · 96px) · hex 0 · 이 규칙을 담은
  *      base.css 의 `?v=` 가 옛 값(20261115c)이 아니다(캐시 무효화 규율 — index.html 주석 :46-50).
@@ -68,14 +68,18 @@ test('I1 ★#app 안 = 장식 하나 · 글자 0 · SVG = Mascot(moon, 96) 와 �
   assert.equal(m[2], want.inner, '★정적 달 도형이 web/ui/mascot.js moon 과 다르다(새 그림 0 · 사본 표류 0)');
 });
 
-test('I2 ★CSP — 인라인 이벤트 속성 0 · style 속성 0 · 인라인 <style> 0 · #app 안 hex 0', () => {
+test('I2 ★RC39 — 인라인 이벤트·style 속성 0 · 생성 style 하나만 허용 · #app 안 hex 0', async () => {
   const tags = HTML_CODE.match(/<[a-zA-Z][^>]*>/g) || [];
   assert.ok(tags.length > 20, '태그 모집단이 비었다');
   const onAttr = tags.filter((t) => /\son[a-z]+\s*=/i.test(t));
   assert.deepEqual(onAttr, [], '★인라인 on*= 속성이 있다(엄격 CSP 에서 죽는다)');
   const styleAttr = tags.filter((t) => /\sstyle\s*=/i.test(t));
   assert.deepEqual(styleAttr, [], '★style= 속성이 있다');
-  assert.ok(!/<style[\s>]/i.test(HTML_CODE), '★인라인 <style> 이 있다');
+  const styles = HTML_CODE.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || [];
+  assert.equal(styles.length, 1, 'RC39 생성 style 하나만 허용');
+  const { generate } = await import('../tools/boot-guard-gen.mjs');
+  const expected = generate().head.match(/<style\b[^>]*>[\s\S]*?<\/style>/)[0];
+  assert.equal(styles[0].replace(/\r\n/g, '\n'), expected.replace(/\r\n/g, '\n'));
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(appInner()), '★#app 안에 hex 색이 있다(토큰만)');
 });
 

@@ -4,7 +4,7 @@
  *   F1 ★플래그 꺼짐(오버라이드 false = VN 설정 · 폴백과 같은 꼴 · 0354 F: KR 설정은 이제 true) —오늘 ④ · 궁합 ⓒ 끝까지 가도 `.v2-share-btn` 0.
  *   F2 ★오늘 켬(KR 설정 그대로 · 오버라이드 0) —버튼 1 · 자리 = `.v2-step--4` 안 작은 카드 셋 줄 **다음 형제** · 글자 = ko common.share ·
  *      누르면 조립 인자 = `{final, date}` 두 칸 · final = 화면 「오늘 한 문장」 글자 · ★date = 그 면이 그린 날(자정 넘겨 눌러도 그날) ·
- *      카드 1080×1920 · 그린 글자 = 라벨(ko finalLabel) · 문장 줄(이으면 final) · 날짜 · CTA · ye · na 뿐 · 토스트 = ko feedback.saved ·
+ *      카드 1080×1920 · 그린 글자 = 라벨(ko finalLabel) · 문장 줄(이으면 final) · 날짜 · CTA · ye · na 뿐 · 토스트 = ko feedback.imageDownloaded ·
  *      gtag / dataLayer 0 회(D4-4).
  *   F3 ★더블탭 — 일하는 동안 disabled + aria-busy · 두 번 눌러도 조립 1 회 · 끝나면 풀림.
  *   F4 ★궁합 켬 — ⓐ · ⓑ 에 버튼 DOM 0 · ⓒ 에 1 · 자리 = 「나의 오늘」 배지 줄 다음 형제 · 같은 날 다시 열어 바로 ⓒ 여도 1.
@@ -233,7 +233,7 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       assert.deepEqual(s.cards[0].opts, ['fileName']);
       assertCardText(s.fill, KO.v2steps.finalLabel, place.final.trim());
       assert.equal(s.fill.at(-4), '2026년 1월 2일', '카드 날짜가 그 면의 날이 아니다(자정 넘김)');
-      assert.equal(toastText, KO.feedback.saved);
+      assert.equal(toastText, KO.feedback.imageDownloaded);
       assert.equal(s.gtag, 0);
       assert.equal(s.dataLayerDelta, 0);
 
