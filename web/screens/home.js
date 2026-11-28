@@ -106,7 +106,7 @@ function coldCta(c) {
       : t('people.addFirstCta');
   return (
     `<button type="button" class="act-reset" data-act="${act}" style="background:var(--color-primary);color:var(--color-on-primary);` +
-    `font-size:14px;font-weight:600;padding:11px 22px;border-radius:999px;cursor:pointer;">${label}</button>`
+    `font-size:14px;font-weight:600;padding:11px 22px;min-height:48px;border-radius:999px;cursor:pointer;">${label}</button>`
   );
 }
 
@@ -258,15 +258,15 @@ export function homeHtml(ctx) {
       return (
         `<button type="button" class="act-reset" data-act="category" data-situation="${esc(s)}" style="background:var(--situation-${s});border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;${done ? 'position:relative;' : ''}">` +
         (done
-          ? `<span data-role="done-mark" aria-hidden="true" style="position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--palette-sage-tint);color:var(--palette-sage);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1;">${t('v2revisit.glyphDone')}</span>`
+          ? `<span data-role="done-mark" aria-hidden="true" style="position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--palette-sage-tint);color:var(--palette-sage);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1;">${t('v2revisit.glyphDone')}</span>`
           : '') +
         (TILE_ICON[s] || '') +
         (done
           ? '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-6px;">' +
-            `<span style="font-size:12.5px;font-weight:600;">${t('home.tile.' + s)}</span>` +
+            `<span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:var(--color-text);">${t('home.tile.' + s)}</span>` +
             `<span data-role="todayDone" style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t('home.todayDone')}</span>` +
             '</span>'
-          : `<span style="font-size:12.5px;font-weight:600;">${t('home.tile.' + s)}</span>`) +
+          : `<span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:var(--color-text);">${t('home.tile.' + s)}</span>`) +
         '</button>'
       );
     })
@@ -275,7 +275,7 @@ export function homeHtml(ctx) {
   const peopleBody = people
     ? '<div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;">' +
       `<span style="font-size:16px;font-weight:600;">${t('dailyPeople.title')}</span>` +
-      `<button type="button" class="act-reset tap-hit" data-act="morePeople" style="font-size:13px;color:var(--color-text-faint);cursor:pointer;">${t('dailyPeople.more')} ›</button>` +
+      `<button type="button" class="act-reset tap-hit" data-act="morePeople" style="font-size:var(--type-label-size);line-height:var(--type-label-line);color:var(--action-help-fg);cursor:pointer;">${t('dailyPeople.more')} ›</button>` +
       '</div>' +
       /* DS-2b1 ② — 점수 칸 묶음의 공통 라벨 한 줄(카드마다 긴 라벨 0 · 분모 · 해명 0 · design.md 2.21). 카드의 접근 이름은 「오늘의 케미 {score}」. */
       `<div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--action-help-fg);padding:0 2px;">${t('people.scoreLabel')}</div>` +
@@ -292,7 +292,7 @@ export function homeHtml(ctx) {
     : `<div style="font-size:16px;font-weight:600;padding:0 2px;">${t('people.todayTitle')}</div>` +
       '<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">' +
       coldPeopleIllustration() +
-      `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${coldHeadline(c)}<br><span style="font-size:12.5px;color:var(--color-text-faint);">${coldSubline(c)}</span></div>` +
+      `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${coldHeadline(c)}<br><span style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${coldSubline(c)}</span></div>` +
       coldCta(c) +
       '</div>';
 
@@ -302,7 +302,7 @@ export function homeHtml(ctx) {
       `<div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(recent.title)}</div><div style="font-size:12.5px;color:var(--color-text-faint);margin-top:2px;">${esc(recent.dateLabel)} · ${esc(recent.scoreLabel)}</div></div>` +
       '<span style="color:var(--color-text-faint);font-size:18px;">›</span>' +
       '</button>'
-    : `<div style="background:var(--color-surface-alt);border-radius:16px;padding:16px 18px;font-size:13px;color:var(--color-text-faint);">${t('home.emptyRecent')}</div>`;
+    : `<div style="background:var(--color-surface-alt);border-radius:16px;padding:16px 18px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${t('home.emptyRecent')}</div>`;
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;align-items:center;">
@@ -325,8 +325,8 @@ export function homeHtml(ctx) {
               </div>
             </div>
             <div style="margin-top:18px;display:flex;align-items:center;gap:10px;">
-              <button type="button" class="act-reset" data-act="createRoom" style="flex:1;background:var(--home-hero-cta-bg);color:var(--color-on-primary);text-align:center;font-size:var(--action-label-on-pastel-size);font-weight:var(--action-label-on-pastel-weight);padding:13px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
-              <button type="button" class="act-reset" data-act="enterCode" style="background:var(--color-surface);color:var(--color-accent-warm);font-size:14px;font-weight:600;padding:13px 18px;border-radius:999px;border:1px solid var(--home-hero-border);cursor:pointer;">${t('home.board.enterCode')}</button>
+              <button type="button" class="act-reset" data-act="createRoom" style="flex:1;background:var(--home-hero-cta-bg);color:var(--color-on-primary);text-align:center;font-size:var(--action-label-on-pastel-size);font-weight:var(--action-label-on-pastel-weight);padding:13px;min-height:48px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
+              <button type="button" class="act-reset" data-act="enterCode" style="background:var(--color-surface);color:var(--color-text);font-size:14px;font-weight:600;padding:13px 18px;min-height:48px;border-radius:999px;border:1px solid var(--home-hero-border);cursor:pointer;">${t('home.board.enterCode')}</button>
             </div>
           </div>
 

@@ -3280,7 +3280,7 @@ html:has(.onboarding-profile .onb-dock) {
   gap: 6px; /* 컴프 4c/4e 네비 리듬 */
   min-height: 56px;
   padding: var(--space-xs) 0;
-  color: var(--color-text-faint); /* 컴프: 비활성 = faint */
+  color: var(--color-text-muted); /* RC39 2a-r2 공용 탭 라벨 */
   text-decoration: none;
 }
 /* 라인아트 SVG 아이콘(navIcon). 정사각 박스에 preserveAspectRatio meet 로 비율 보존 배치. */
@@ -3296,7 +3296,7 @@ html:has(.onboarding-profile .onb-dock) {
   height: 100%;
 }
 .tabbar__label {
-  font-size: 11px; /* 컴프 라벨 11px */
+  font-size: var(--type-caption-size); /* RC39 2a-r2 13px */
   line-height: var(--type-caption-line);
   font-weight: var(--type-label-weight);
 }

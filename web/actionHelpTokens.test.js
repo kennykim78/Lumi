@@ -182,17 +182,22 @@ test('T4 ★적용 자리가 토큰을 참조한다 — 안내 8선택자(base 7
   assert.equal(decl(del[0], 'color'), `var(${DEST})`, '설정 「내 데이터 삭제」 라벨');
 });
 
-test('T5 ★제외 자리는 faint 그대로 — 로딩 캡션 · 에이브로우 · 플레이스홀더 · 비활성 · 꺾쇠 · 탭바 · 그룹 제목 · 사람 상세 삭제(caution)', () => {
+test('T5 ★제외 자리는 faint 그대로 — 로딩 캡션 · 에이브로우 · 플레이스홀더 · 비활성 · 꺾쇠 · 그룹 제목 · 사람 상세 삭제(caution); 탭바는 muted', () => {
   const keepFaint = ['.skeleton__caption', '.mood-header__eyebrow'];
   for (const s of keepFaint) {
     const bs = blocks(BASE, s).map((b) => decl(b, 'color')).filter(Boolean);
     assert.deepEqual(bs, ['var(--color-text-faint)'], `${s} 는 faint 로 남아야 한다`);
   }
-  for (const s of ['.input::placeholder', '.people-search::placeholder', '.birth-picker__day:disabled', '.settings-row__chevron', '.settings-row__value--unset', '.settings-group__title', '.tabbar__item', '.profile-row__chevron', '.ad-slot__label', '.roster__waiting']) {
+  for (const s of ['.input::placeholder', '.people-search::placeholder', '.birth-picker__day:disabled', '.settings-row__chevron', '.settings-row__value--unset', '.settings-group__title', '.profile-row__chevron', '.ad-slot__label', '.roster__waiting']) {
     const bs = blocks(BASE, s);
     assert.ok(bs.length >= 1, `${s} 규칙이 없다`);
     assert.ok(bs.every((b) => decl(b, 'color') !== `var(${HELP})`), `${s} 가 안내 토큰을 쓰면 안 된다(제외 자리)`);
   }
+  // RC39 QA2-HOME-TYPE 감독 승인: 탭만 목록에서 이동. 안내 토큰 금지는 유지하고 muted 를 명시 잠금.
+  const tab = blocks(BASE, '.tabbar__item');
+  assert.equal(tab.length, 1);
+  assert.equal(decl(tab[0], 'color'), 'var(--color-text-muted)', '탭바 미선택 글자');
+  assert.ok(tab.every(b => !/--action-help[\w-]*/.test(b)), '탭바는 안내 토큰을 쓰지 않는다');
   const pd = blocks(BASE, '.person-delete-btn');
   assert.equal(decl(pd[0], 'color'), 'var(--token-caution-fg)', '사람 상세 삭제는 이번 범위 밖(caution 그대로)');
 });
