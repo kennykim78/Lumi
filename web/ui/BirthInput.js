@@ -30,6 +30,7 @@ import { BirthPicker } from './BirthPicker.js';
  * @param {object} [opts.pickerLabels]  패널 라벨 묶음(t() 주입 · 불변 #2). 미전달 시 라벨 없는 패널.
  * @param {'auto'|'collapsible'} [opts.pickerOpen='auto']  패널 여닫이 꼴. 기본 = 옛 꼴(접힘 · 칸 포커스/줄로 펼침).
  *   'collapsible' = 「나」 생일 칸 안 B(RC25-M · 설정 4e 가 온보딩과 같은 꼴 · 판정 0360 O1).
+ * @param {boolean} [opts.pickerFoldOnDone=false] auto에서 유효한 날 입력 뒤 접기. RC40 사람 추가만 사용.
  * @param {object|null} [opts.calendar]  「나」 생일 칸만 — BirthPicker calendar 옵션(양력·음력 · 윤달). 미전달 = 음력 칸 0(회귀 0).
  *   ⚠️주면 read().birth 는 달력 갈래를 아는 읽기(calendar.lunar.readBirthEntry)로 낸다 — 음력 칸을 digitsToISO 로 읽지 않는다(0360 §10-5).
  * @returns {{ el: HTMLElement, read: () => {birth:string, nickname:string, hour:(number|null)},
@@ -54,6 +55,7 @@ export function BirthInput({
   showPicker = true,
   pickerLabels = null,
   pickerOpen = 'auto',
+  pickerFoldOnDone = false,
   calendar = null,
 }) {
   const group = document.createElement('div');
@@ -96,7 +98,7 @@ export function BirthInput({
   // read()/isValid() 읽기 경로는 그대로다(회귀 0). 기본 접힘(open:'auto') — 긴 폼 세로 길이 보호.
   let picker = null;
   if (showPicker) {
-    picker = BirthPicker({ input: birthInput, open: pickerOpen, labels: pickerLabels || {}, calendar });
+    picker = BirthPicker({ input: birthInput, open: pickerOpen, foldOnDone: pickerFoldOnDone, labels: pickerLabels || {}, calendar });
     group.appendChild(picker.el);
   }
 

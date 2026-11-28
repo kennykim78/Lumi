@@ -1,6 +1,7 @@
 /**
  * A11Y-2 잠금 — Codex 점검 2번 · 웨이브 E 행 5(0430 §4-4 D2): 보이는 박스는 그대로 두고 **보이지 않는 히트 영역만** ≥44 로.
- *   대상(지시 4곳 + 같은 꼴): 사람 「+」(38) · 필터 칩(42) · 홈 「더보기」(24) · 입구/방 만들기 「수정」(24 × 5 화면).
+ *   대상: 필터 칩(42) · 홈 「더보기」(24) · 입구/방 만들기 「수정」(24 × 5 화면).
+ *   RC40 정본 RC40-people-add.dc.html:27·71·74: 사람 헤더 2곳만 보이는 라벨·48px 버튼으로 개정(T2a). 나머지 8곳은 기존 잠금 유지.
  *
  * ⚠️이 시험은 **대역(문자열 + CSS 텍스트)** 이다 — 실제 히트 박스는 못 잰다. 본 판정은 실브라우저(Playwright 360·390)다:
  *   _workspace/0431/a11y2/survey.mjs(전/후 계산 스타일·rect diff · elementFromPoint 히트 폭/높이 · 이웃 겹침).
@@ -15,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 globalThis.document = {};
-const { initI18n } = await import('./i18nClient.js');
+const { initI18n, t } = await import('./i18nClient.js');
 await initI18n('ko');
 const { homeHtml } = await import('./screens/home.js');
 const { peopleListHtml } = await import('./screens/people-list.js');
@@ -37,7 +38,11 @@ function actTags(html) {
     let a;
     ATTR.lastIndex = 0;
     while ((a = ATTR.exec(m[2]))) attrs.set(a[1], a[2] ?? a[3] ?? a[4] ?? '');
-    if (attrs.has('data-act')) out.push({ tag: m[1].toLowerCase(), attrs });
+    if (attrs.has('data-act')) {
+      const tag = m[1].toLowerCase();
+      const rest = html.slice(m.index + m[0].length);
+      out.push({ tag, attrs, inner: rest.slice(0, rest.indexOf(`</${tag}>`)) });
+    }
   }
   return out;
 }
@@ -55,8 +60,10 @@ const fx = {
   'work-entry': workEntryHtml(ent),
   'room-create': roomCreateHtml({ hostName: 'n', hostInitial: 'n', hostBirth: 'b' }),
 };
-/** 확장 대상 data-act — 화면마다 기대 개수(절대수). 홈 더보기 1 · 사람 「+」 2(목록·0명) · filter 2 · 수정 5 = 10. */
+/** 기존 10자리 = 히트만 확장 8 + RC40 보이는 라벨 버튼 2(T2a). 0명 본문 CTA는 기존대로 별도. */
 const TARGETS = ['morePeople', 'add', 'filter', 'editInfo'];
+const PEOPLE_HEADERS = ['people 목록', 'people 0명'];
+const isPeopleHeaderAdd = (k, e) => PEOPLE_HEADERS.includes(k) && e.attrs.get('data-act') === 'add' && classes(e).includes('people-list__add');
 
 test('T1 관측 대상 — 원문 data-act= 개수 == 토크나이즈 수(화면마다)', (t) => {
   let total = 0;
@@ -69,31 +76,53 @@ test('T1 관측 대상 — 원문 data-act= 개수 == 토크나이즈 수(화면
   t.diagnostic(`A11Y-2 관측: 화면 ${Object.keys(fx).length} · data-act ${total}`);
 });
 
-test('T2 확장 대상(더보기·사람 「+」·필터·수정)은 tap-hit 을 단다 — 절대수 출력', (t) => {
+test('T2 기존 8곳(더보기·필터·수정)은 tap-hit 을 단다 — 절대수 출력', (t) => {
   const bad = [];
   let n = 0;
   for (const [k, html] of Object.entries(fx)) {
     for (const e of actTags(html)) {
       const act = e.attrs.get('data-act');
       if (!TARGETS.includes(act) || e.tag !== 'button') continue;
-      /* 0명 화면의 큰 CTA(add · 패딩 14/28 · 48+)는 38×38 「+」가 아니다 — aria-label 이 있는 「+」만 대상 */
+      // RC40 헤더는 T2a로 정확히 잠근다. 0명 본문 CTA는 원래 확장 대상 밖이다.
+      if (isPeopleHeaderAdd(k, e)) continue;
       if (act === 'add' && !e.attrs.has('aria-label')) continue;
       n++;
       if (!classes(e).includes('tap-hit')) bad.push(`${k}:${act} tap-hit 없음`);
     }
   }
   t.diagnostic(`A11Y-2 확장 대상 ${n}자리 · 미달 ${bad.length}`);
-  assert.equal(n, 10, '기대 자리 수(홈 더보기 1 · 사람 「+」 2(목록·0명) · 필터 2 · 수정 5) — 화면 추가 시 갱신');
+  assert.equal(n, 8, '기존 8자리(홈 더보기 1 · 필터 2 · 수정 5); RC40 헤더 2자리는 T2a');
   assert.deepEqual(bad, []);
 });
 
-test('T3 보이는 박스를 키우지 않는다 — 확장 대상에 .tap(박스 48)·인라인 min-width/min-height 0', () => {
+test('T2a RC40 헤더 정확히 2곳 = 네이티브 리셋·보이는 기존 라벨·48px primary 버튼', () => {
+  for (const [k, count] of [['people 목록', 1], ['people 0명', 2]]) {
+    const adds = actTags(fx[k]).filter(e => e.attrs.get('data-act') === 'add');
+    assert.equal(adds.length, count, `${k}: 헤더 1 + 기존 본문 CTA 수`);
+    const e = adds[0];
+    assert.equal(e.tag, 'button', k);
+    assert.deepEqual([...e.attrs], [
+      ['type', 'button'], ['class', 'act-reset btn btn--primary people-list__add tap'], ['data-act', 'add'],
+    ], `${k}: aria-label/인라인/role/tabindex/tap-hit 없이 정확한 헤더 속성`);
+    assert.equal(e.inner, t('people.addLabel'), `${k}: + 대신 보이는 기존 라벨`);
+    assert.equal(actTags(fx[k]).filter(e => isPeopleHeaderAdd(k, e)).length, 1, `${k}: 헤더 정확히 1곳`);
+  }
+  const rule = CSS.match(/\.people-list__add,\s*\.people-add-sheet \.btn\s*\{([^}]*)\}/);
+  assert.ok(rule, 'RC40 헤더 크기 규칙');
+  assert.match(rule[1], /min-width:\s*48px;/);
+  assert.match(rule[1], /min-height:\s*48px;/);
+  assert.match(rule[1], /font-size:\s*var\(--type-label-size\);/);
+  assert.match(rule[1], /line-height:\s*var\(--type-label-line\);/);
+});
+
+test('T3 RC40 헤더 2곳 외 보이는 박스를 키우지 않는다 — .tap·인라인 min-width/min-height 0', () => {
   const bad = [];
   for (const [k, html] of Object.entries(fx)) {
     const re = /<button\b[^>]*data-act="(?:morePeople|add|filter|editInfo)"[^>]*>/g;
     let m;
     while ((m = re.exec(html))) {
       const tag = m[0];
+      if (PEOPLE_HEADERS.includes(k) && tag === '<button type="button" class="act-reset btn btn--primary people-list__add tap" data-act="add">') continue; // T2a의 정확한 두 태그만
       if (/class="[^"]*\btap\b(?!-)/.test(tag)) bad.push(`${k}: .tap 박스 확장`);
       if (/min-(?:width|height)\s*:/.test(tag)) bad.push(`${k}: 인라인 min-size`);
       if (/margin\s*:\s*-|padding\s*:\s*[^;"]*\b\d{2,}px/.test(tag) && /tap-hit/.test(tag) && /margin\s*:\s*-/.test(tag)) bad.push(`${k}: 음수 마진 확장`);

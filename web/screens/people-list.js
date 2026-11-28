@@ -28,7 +28,7 @@
 //                   생일 없으면 null(점수 배지 생략).
 // [라벨: 전부 EXACT 기존 i18n 키 — 라벨 GAP 없음]
 //   title              t('nav.people')             "사람" (컴프 h1과 바이트 일치)
-//   addAriaLabel       t('people.addLabel')         "사람 추가" ("+" 버튼 aria-label)
+//   addAriaLabel       t('people.addLabel')         보이는 사람 추가 버튼
 //   searchPlaceholder  t('people.searchPlaceholder')"이름으로 검색"
 //   emptyLabel         t('people.empty')            "아직 저장한 사람이 없어요" (hasAnyPeople=false)
 //   emptyHint          t('people.placeholder')       "사람을 추가하면 여기에 모여요" (7b 삽화 아래 서브카피 · 0366 PE · RC28-R 교정 표)
@@ -171,9 +171,9 @@ export function peopleListHtml(ctx) {
 
   return `      <div data-subject="meta" style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="padding:34px 24px 0;display:flex;flex-direction:column;gap:18px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('nav.people')}</h1>
-            <button type="button" class="act-reset tap-hit" data-act="add" aria-label="${esc(t('people.addLabel'))}" style="width:38px;height:38px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;cursor:pointer;">+</button>
+          <div class="people-header">
+            <h1 class="t-h2">${t('nav.people')}</h1>
+            <button type="button" class="act-reset btn btn--primary people-list__add tap" data-act="add">${esc(t('people.addLabel'))}</button>
           </div>
           ${
             showControls
@@ -201,7 +201,7 @@ export function mountPeopleList(container, ctx, handlers = {}) {
   container.innerHTML = peopleListHtml(ctx);
 
   if (typeof handlers.onAdd === 'function') {
-    // 7b 빈 상태에서는 헤더 "+" 아이콘 + CTA 버튼 2곳 모두 data-act="add" (둘 다 같은 동작).
+    // 7b 빈 상태에서는 헤더 라벨 + CTA 버튼 2곳 모두 data-act="add" (둘 다 같은 동작).
     container.querySelectorAll('[data-act="add"]').forEach((elx) => {
       elx.addEventListener('click', handlers.onAdd);
     });

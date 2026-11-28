@@ -4480,6 +4480,95 @@ body.has-tabbar .install-banner {
 .feedback-sheet__title { margin-bottom: var(--space-md); }
 .feedback-sheet__body { display: flex; flex-direction: column; gap: var(--space-md); }
 
+/* RC40 QA2-PEOPLE-ADD-01: 정본 .sheet/.sheet-title/.sheet-scroll/.dock. 다른 시트는 그대로. */
+.people-list__add,
+.people-add-sheet .btn {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  white-space: normal;
+  overflow-wrap: break-word;
+  padding: var(--space-sm) var(--space-xl);
+  flex-shrink: 0;
+}
+.people-list__add { flex: 0 1 auto; }
+/* RC40: 지난 모임 링크가 헤더 버튼을 감싼 경우에도 긴 vi 라벨을 화면 안에 둔다. */
+.people-header > .board-replay-entry-wrap {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.people-add-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 80dvh;
+  overflow: hidden;
+  padding: 0;
+  border-top: var(--border-hairline);
+}
+.people-add-sheet > .feedback-sheet__grab { display: none; }
+.people-add-sheet > .feedback-sheet__body {
+  min-height: 0;
+  gap: 0;
+}
+.people-add-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.people-add__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  flex: none;
+}
+.people-add__header .btn { padding: var(--space-sm); }
+.people-add__scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--space-lg) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.people-add__scroll > * { flex-shrink: 0; }
+.people-add__scroll .person-group { gap: var(--space-lg); }
+.people-add__scroll .field { gap: var(--space-sm); }
+.people-add__scroll .field__label {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  color: var(--color-text-muted);
+}
+.people-add__scroll .roster__list { flex-direction: column; align-items: stretch; }
+.people-add__scroll .birth-picker__toggle {
+  align-self: stretch;
+  width: 100%;
+  min-width: 48px;
+  min-height: 48px;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-pill);
+  padding: var(--space-sm) var(--space-xl);
+}
+.people-add__dock {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+  border-top: var(--border-hairline);
+  background: var(--color-surface);
+  flex: none;
+}
+.people-add__dock .btn { flex: 1; min-width: 0; }
+.people-add__dock .btn--primary { flex: 2; }
+
 /* 계층 4 — 확인 다이얼로그 (컴프 9c: 중앙 280px 카드 · 중앙 정렬 · 라일락 아이콘 원) */
 .feedback-dialog {
   width: 100%;

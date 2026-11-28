@@ -6667,10 +6667,17 @@ function personInitial(name) {
  * @returns {HTMLElement}
  */
 function peopleAddForm(onDone, opts = {}) {
-  const section = el('section', 'stack--tight stack');
-  // 시트 안에서는 제목을 시트 크롬(feedback-sheet__title)이 소유 → 폼 자체 h2 는 생략(중복 제목 방지).
-  if (!opts.omitHeading) section.appendChild(el('h2', 't-h2', t('people.addTitle')));
-  section.appendChild(el('p', 't-caption t-muted', t('people.addHint')));
+  const section = el('section', 'people-add-form');
+  const header = el('header', 'people-add__header');
+  const title = el('h2', 't-h2', t('people.addTitle'));
+  title.id = 'people-add-title';
+  const closeBtn = el('button', 'btn btn--ghost tap', t('common.close'));
+  closeBtn.type = 'button';
+  closeBtn.addEventListener('click', () => { if (typeof onDone === 'function') onDone(); });
+  header.append(title, closeBtn);
+  const scroll = el('div', 'people-add__scroll');
+  section.append(header, scroll);
+  scroll.appendChild(el('p', 't-caption t-muted', t('people.addHint')));
 
   // 사다리 폼: 이름 + (선택)생년월일 + (선택)생시. birth 없어도 이름만으로 저장(L1).
   const input = BirthInput({
@@ -6686,10 +6693,16 @@ function peopleAddForm(onDone, opts = {}) {
     hourUnknownLabel: t('saju.hourUnknown'),
     hourOptions: buildHourOptions(),
     pickerLabels: buildBirthPickerLabels(),
+    pickerFoldOnDone: true,
   });
-  section.appendChild(input.el);
-  // 생시 입력 유도(L4 문법 · 설정과 동일 카피).
-  section.appendChild(el('p', 't-caption t-faint', t('saju.hourPrompt')));
+  // RC40: 이름 우선은 이 호출부만. 공용 BirthInput의 기본 DOM/읽기 순서는 유지한다.
+  const nicknameField = input.el.querySelector('input:not([inputmode])').closest('label');
+  input.el.prepend(nicknameField);
+  const hourSelect = input.el.querySelector('select:not(.birth-picker__year):not(.birth-picker__month)');
+  const hourField = hourSelect.closest('label');
+  hourField.prepend(el('span', 'field__label', t('birth.hourLabel')));
+  hourSelect.options[0].textContent = t('saju.hourUnknown'); // 표시만: 미선택 값 ''/readHour null은 그대로.
+  scroll.appendChild(input.el);
 
   // relation 셀렉트 — ★ family 없음(기존 ENUM 만). 기본 friend.
   const relField = el('label', 'field');
@@ -6702,13 +6715,13 @@ function peopleAddForm(onDone, opts = {}) {
     relSelect.appendChild(o);
   }
   relField.appendChild(relSelect);
-  section.appendChild(relField);
+  scroll.appendChild(relField);
 
   // L1 성향 태그(로컬 전용) — 신규 사람이라 로컬 Set 수집 후 저장 시 setPersonLocalFields.
   const selectedTags = new Set();
   const tagsWrap = el('section', 'stack--tight stack');
   tagsWrap.appendChild(el('span', 'field__label', t('signal.tags.title')));
-  tagsWrap.appendChild(el('p', 't-caption t-faint', t('signal.tags.note')));
+  tagsWrap.appendChild(el('p', 't-caption t-muted', t('signal.tags.note')));
   const chips = el('div', 'roster__list');
   for (const tag of PERSON_TAGS) {
     const chip = el('button', 'btn btn--ghost tap', t('signal.tag.' + tag));
@@ -6728,21 +6741,22 @@ function peopleAddForm(onDone, opts = {}) {
     chips.appendChild(chip);
   }
   tagsWrap.appendChild(chips);
-  section.appendChild(tagsWrap);
+  scroll.appendChild(tagsWrap);
 
   const note = el('p', 'form-note');
   note.hidden = true;
   input.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
-  section.appendChild(note);
+  scroll.appendChild(note);
 
   const saveBtn = el('button', 'btn btn--primary btn--block tap', t('people.addSave'));
   saveBtn.type = 'button';
-  section.appendChild(saveBtn);
 
   const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
   cancelBtn.type = 'button';
   cancelBtn.addEventListener('click', () => { if (typeof onDone === 'function') onDone(); });
-  section.appendChild(cancelBtn);
+  const dock = el('footer', 'people-add__dock');
+  dock.append(cancelBtn, saveBtn);
+  section.appendChild(dock);
 
   saveBtn.addEventListener('click', () => {
     const { birth, nickname } = input.read();
@@ -6791,17 +6805,23 @@ function peopleAddForm(onDone, opts = {}) {
  */
 function openAddPersonSheet() {
   let savedId = null;
-  return bottomSheet({
-    title: t('people.addTitle'),
-    content: (close) =>
-      peopleAddForm(() => close('done'), {
-        omitHeading: true,
+  let form;
+  const controller = bottomSheet({
+    content: (close) => {
+      form = peopleAddForm(() => close('done'), {
         onSaved: (saved) => { savedId = saved.id; }, // 이동은 onClose 로 연기(backGuard history.back 경합 방지)
-      }),
+      });
+      return form;
+    },
     onClose: () => {
       if (savedId) location.hash = `#/people/${encodeURIComponent(savedId)}`;
     },
   });
+  // 공용 시트의 배선(딤/뒤로/ESC/트랩)은 그대로 쓰고, RC40의 내부 스크롤만 범위화한다.
+  const sheet = form.closest('.feedback-sheet');
+  sheet.classList.add('people-add-sheet');
+  sheet.setAttribute('aria-labelledby', 'people-add-title');
+  return controller;
 }
 
 /* ── W4-1 사람 상세 대시보드 (#/people/:id) + W4-2 입력 해상도 사다리 ─────────
