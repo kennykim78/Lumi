@@ -1,7 +1,7 @@
 /**
  * DS-2a 라이브 화면 둘(2a 홈 「방 만들기」 · 7e 「걸음 시작」) — ② 큰 글자 잠금. 22d · 22f(플래그 꺼진 면)는 web/actionLabelLarge.test.js.
  * 관측 범위(적는다): home.js · v2-couple.css 소스 텍스트를 읽는 정적 시험 — 렌더 · 줄바꿈은 안 본다(실렌더 = _workspace/0432/ds2a/ds2a.mjs).
- * ★대상 절대수 5 = 22d · 22f · 2a · 7e · 8a-r1 (D8 · 8a-r1 = RC39 ROOM-STATE 「만들기」). 대상 밖(15/600 유지) 둘은 actionLabelLarge D3 가 든다.
+ * ★대상 절대수 6 = 22d · 22f · 2a · 7e 시작/주사위 · 8a-r1. RC39 7e-r2 주사위만 추가.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,13 +47,13 @@ test('D7 7e 「걸음 시작」(.v2-steps__face-start · 라이브) = 큰 글자
   assert.equal(decl.get('font-weight'), BIG_WEIGHT);
 });
 
-test('D8 대상 절대수 — 큰 글자 소비처 5(22d · 22f · 2a · 7e · 8a-r1) · 대상 밖 흰 버튼 2', () => {
+test('D8 대상 절대수 — 큰 글자 소비처 6(22d · 22f · 2a · 7e 시작/주사위 · 8a-r1) · 대상 밖 흰 버튼 2', () => {
   const uses = [
     ...BASE.matchAll(/([^{}@][^{}]*)\{[^{}]*var\(--action-label-on-pastel-size\)[^{}]*\}/g),
     ...V2C.matchAll(/([^{}@][^{}]*)\{[^{}]*var\(--action-label-on-pastel-size\)[^{}]*\}/g),
   ].map((m) => m[1].trim());
   const inl = (HOME.match(/var\(--action-label-on-pastel-size\)/g) || []).length;
-  assert.deepEqual(uses.sort(), ['.board-event__continue', '.board-replay__save', '.room-create__submit', '.v2-steps__face-start']);
+  assert.deepEqual(uses.sort(), ['.board-event__continue', '.board-replay__save', '.room-create__submit', '.v2-steps--couple .v2-step__act--dice', '.v2-steps__face-start']);
   assert.equal(inl, 1);
-  assert.equal(uses.length + inl, 5);
+  assert.equal(uses.length + inl, 6);
 });

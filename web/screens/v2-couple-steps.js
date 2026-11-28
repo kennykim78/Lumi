@@ -543,6 +543,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   const head = document.createElement('div');
   head.className = 'v2-steps__head';
   const back = backButton();
+  back.classList.add('tap-hit');
   head.appendChild(back);
   head.appendChild(line('t-h2 v2-steps__title', t('v2steps.coupleTitle')));
   /* ★방 칩(판 RC26-P 19c · 19e · 19h) — 「궁합」 바로 뒤 · 면 칩은 오른쪽 끝 그대로(setHeadChip). 규칙 ⑧ = 옷(v2-couple.css). */
@@ -672,10 +673,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       const q = line('v2-steps__face-q', t('v2steps.faceQuestion'));
       q.id = 'v2c-face-q';
       picker.appendChild(q);
-      /* RC23-K 15f — 7e ③ 캡션 두 줄: 「달라져요.」 뒤에서 끊고(`<br>`) 두 줄 사이 공백 0. 키 둘(faceNote1 · faceNote2) · 글자 변경 0. DS-2b1 ④ — 이제 질문 바로 아래. */
+      /* RC39 7e-r2 — 질문 아래 첫 설명만 남긴다. */
       const note = line('v2-steps__face-note', t('v2steps.faceNote1'));
-      note.appendChild(document.createElement('br'));
-      note.appendChild(document.createTextNode(t('v2steps.faceNote2')));
       picker.appendChild(note);
       const group = document.createElement('div');
       group.className = 'v2-steps__faces';
@@ -708,12 +707,12 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       const start = document.createElement('button');
       start.type = 'button';
       start.className = 'v2-steps__face-start';
-      start.textContent = t('v2steps.faceStart');
+      start.textContent = t('v2steps.coupleStart');
       start.addEventListener('click', () => draw(chosen));  // 안 고르면 null = 고르지 않는 길
       picker.appendChild(start);
       const skip = document.createElement('button');
       skip.type = 'button';
-      skip.className = 'v2-steps__face-skip';
+      skip.className = 'v2-steps__face-skip tap-hit';
       skip.setAttribute('data-face', 'none');
       skip.textContent = t('v2steps.faceSkip');
       skip.addEventListener('click', () => draw(null));     // ⛔안 고른 길 — 공용 질문으로 선다
@@ -1220,13 +1219,16 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     }
     let die = null;
     let roll = null;
+    let diceHint = null;
     if (rollGate) {
       die = coupleDiceShape('idle');
       s.appendChild(die);
+      diceHint = line('v2-step__dice-hint', t('v2steps.coupleDiceHint'));
+      s.appendChild(diceHint);
       roll = document.createElement('button');
       roll.type = 'button';
-      roll.className = 'btn btn--primary v2-step__act';
-      roll.textContent = t('v2steps.actDice');              // ★7e ④ 「굴리기」 — 오늘 면 주사위와 같은 키(새 글자 0)
+      roll.className = 'btn btn--primary v2-step__act v2-step__act--dice';
+      roll.textContent = t('v2steps.coupleDice');
       s.appendChild(roll);
     }
     /* ★긴장·흐름은 카드 자리다(09장 §1 · 위치 `aToB`·`bToA`) — 08장이 `pair-2` 시드를 박아 섰다.
@@ -1261,6 +1263,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         if (stepLabel) stepLabel.hidden = false;
         bodyLine.hidden = false;
         roll.hidden = true;
+        diceHint.hidden = true;
         s.setAttribute('data-rolled', '1');
         const nx = s.querySelector(':scope > .v2-step__next');
         if (nx) nx.hidden = false;

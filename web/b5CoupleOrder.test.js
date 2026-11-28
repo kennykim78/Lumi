@@ -167,7 +167,8 @@ test('O0 대조군 — 반입본 7e 에서 순서를 다시 뽑는다(0 매치 �
   assert.equal(c.gap, '16', '반입본 7e 블록 사이 간격');
   const i = COMP.indexOf('<div id="7e"');
   const sec = COMP.slice(i, i + 60000);
-  assert.ok(sec.includes('>오늘은 어떤 관계로 볼까요?</h1>') && sec.includes(`${KO.faceNote1}<br>${KO.faceNote2}`) && sec.includes('data-skip>고르지 않고 볼게요</button>'), '반입본 글자 ≠ 기대');
+  // RC39 7e-r2 이전 판은 순서의 역사 대조군. 둘째 줄 삭제를 이 판에 소급하지 않는다.
+  assert.ok(sec.includes('>오늘은 어떤 관계로 볼까요?</h1>') && sec.includes(`${KO.faceNote1}<br>오늘 하루는 그대로예요.`) && sec.includes('data-skip>고르지 않고 볼게요</button>'), '반입본 글자 ≠ 기대');
   assert.equal(KO.faceQuestion, '오늘은 어떤 관계로 볼까요?');
   assert.equal(KO.faceSkip, '고르지 않고 볼게요');
 });
@@ -186,15 +187,15 @@ test('O1 ★실렌더 360 · 390 — 차례 = 반입본 차례 · 세로 위치 
   }
 });
 
-test('O2 글자 불변 — 질문 · 설명 두 줄 · 줄 셋 · 걸음 시작 · 건너뛰기 = ko 키 그대로', OPTS, async () => {
+test('O2 RC39 7e-r2 — 질문 · 설명 한 줄 · 줄 셋 · 궁합 시작 · 건너뛰기 = ko 키', OPTS, async () => {
   const [r] = await walk();
   const m = r.w390.m;
   assert.equal(m.texts.q, KO.faceQuestion);
   assert.deepEqual(m.texts.rows, [KO.faceFriend, KO.faceLover, KO.faceWork]);
-  assert.equal(m.texts.start, KO.faceStart);
+  assert.equal(m.texts.start, KO.coupleStart);
   assert.equal(m.texts.skip, KO.faceSkip);
-  assert.equal(m.note.br, 1);
-  assert.deepEqual(m.note.lines, [KO.faceNote1, KO.faceNote2]);
+  assert.equal(m.note.br, 0);
+  assert.deepEqual(m.note.lines, [KO.faceNote1]);
 });
 
 test('O3 ★의미 불변 — 맥락 없음 = 미선택 · ?face=friend = 친구 미리 선택 · 줄 = 고르기만 · 건너뛰기 = 바로 걸음', OPTS, async () => {

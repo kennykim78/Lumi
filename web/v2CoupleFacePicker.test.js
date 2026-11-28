@@ -312,6 +312,14 @@ async function onePath(browser, base, how) {
 
 async function oneRun(browser, base) {
   const run = { new: {}, live: null, code: {} };
+  // RC39 7e-r2가 바꾼 캡션 높이는 새 정본에서 직접 잰다. 나머지 칸의 정본 선택은 유지.
+  const rc = await browser.newContext();
+  const rp = await rc.newPage();
+  await rp.goto(`${base}/_workspace/design/RC39/src/RC39-couple.dc.html`);
+  run.rc39 = await rp.locator('[data-vp="face-none-390"] .fn').evaluate(n => ({
+    height: Math.round(n.getBoundingClientRect().height * 100) / 100, text: n.textContent,
+  }));
+  await rc.close();
   /* 반입본 7e — 한 페이지에서 폭 390 · 360 프레임을 차례로 잰다. */
   const nctx = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
   const npage = await nctx.newPage();
@@ -385,6 +393,10 @@ function measureAll(r) {
   for (const [c, d] of [...PAIRS.incoming, ...PAIRS.live]) assert.deepEqual([...maps[d].keys()], [...maps[c].keys()], `${c} ↔ ${d} 칸 목록이 다르다(구조가 달라졌다)`);
   const diffs = []; const compared = { incoming: 0, live: 0 }; const outOfScope = [];
   for (const p of maps['code-390'].keys()) {
+    if (p === 'caption.h') {
+      for (const w of CODE_WIDTHS) assert.equal(maps[`code-${w}`].get(p), r.rc39.height, `RC39 캡션 높이 ${w}`);
+      continue;
+    }
     const src = SRC(p).source;
     for (const [c, d] of PAIRS[src]) {
       compared[src] += 1;
@@ -406,7 +418,7 @@ test('F0 대조군 — 반입본 7e ③ · 라이브 7e ③ 틀을 찾았다 · 
     assert.equal(m.error, null, `${name} 7e ③ 대조군이 썩었다: ${m.error}`);
     assert.deepEqual(m.texts, {
       q: KO.faceQuestion, rows: [KO.faceFriend, KO.faceLover, KO.faceWork], link: KO.faceSkip,
-      caption: (KO.faceNote1 + KO.faceNote2).replace(/\s+/g, ''), start: KO.faceStart,
+      caption: (KO.faceNote1 + '오늘 하루는 그대로예요.').replace(/\s+/g, ''), start: KO.faceStart,
     }, `${name} 글자`);
     /* 판 프레임의 「고른 줄」 — 반입본(couple-friend) = 첫째(친구) · 라이브 7e ③ = 둘째(연인) 하나. 코드도 같은 줄을 고른 판과 잰다(CODE_FACE). */
     const bgs = m.dress.rows.map((x) => x.bg);
@@ -419,6 +431,8 @@ test('F0 대조군 — 반입본 7e ③ · 라이브 7e ③ 틀을 찾았다 · 
    목록에서 차례가 빠져 라이브로 풀리면 라이브 7e ③(질문 → 줄 → 링크 → 캡션 → 시작)과 재므로 코드와 갈려 빨개진다(뮤턴트 대조).
    차례 자체를 다른 시험이 따로 잰다: `web/b5CoupleOrder.test.js`(반입본 텍스트에서 다시 뽑아 360 · 390 실렌더). */
 const WANT_ORDER = Object.freeze(['q', 'caption', 'rows', 'start', 'link']);
+// RC39에서 개정한 두 글자 칸은 새 정본 잠금(rc39Couple7eR2 C1/C2)이 직접 대조한다.
+const rc39Texts = old => ({ ...old, caption: KO.faceNote1.replace(/\s+/g, ''), start: KO.coupleStart });
 test('F1 ★차례 — 차례 칸의 정본 소스 쪽 판 = 코드 = 질문 → 설명 → 선택지 → 시작 → 건너뛰기 · 코드 글자 = 판 글자', OPTS, async (t) => {
   const [r] = await walk();
   t.diagnostic(`CODE390 ${JSON.stringify(r.code[390])}`);
@@ -429,12 +443,12 @@ test('F1 ★차례 — 차례 칸의 정본 소스 쪽 판 = 코드 = 질문 →
       assert.equal(r.new[w].error, null, `판을 못 쟀다(${w}): ${r.new[w].error}`);
       assert.deepEqual(r.new[w].order, WANT_ORDER, `판 차례가 바뀌었다(${w}) — 판 읽기를 다시(감독)`);
       assert.deepEqual(r.code[w].order, r.new[w].order, `코드 차례 ≠ 판 차례(${w})`);
-      assert.deepEqual(r.code[w].texts, r.new[w].texts);
+      assert.deepEqual(r.code[w].texts, rc39Texts(r.new[w].texts));
     }
   } else {
     /* 차례 칸이 반입본 목록에서 빠졌다 = 라이브 7e ③ 이 정본 — 코드가 그 차례를 따라야 한다(안 따르면 이 단언이 운다). */
     assert.deepEqual(r.code[LIVE_WIDTH].order, r.live.order, `차례 칸의 정본이 ${o.file}(라이브)인데 코드 차례 ≠ 라이브 차례`);
-    assert.deepEqual(r.code[LIVE_WIDTH].texts, r.live.texts);
+    assert.deepEqual(r.code[LIVE_WIDTH].texts, rc39Texts(r.live.texts));
   }
   for (const w of CODE_WIDTHS) assert.deepEqual(r.codeErrors[w], [], `pageerror(${w})`);
 });
@@ -448,7 +462,7 @@ test('F2 ★값 — 질문 · 줄 · 라디오 점 · 링크 · 캡션(높이 �
   const m = measureAll(r);
   assert.deepEqual(m.diffs, [], '정본 소스 판과 다른 칸이 있다 — 코드 결함인지 판 결함인지 적어 감독에게(지어서 맞추지 않는다 · 목록에 칸을 옮겨 초록 만들기 0)');
   assert.ok(m.compared.incoming > 0 && m.compared.live > 0, `한쪽 정본 소스가 0 칸이다: ${JSON.stringify(m.compared)}`);
-  t.diagnostic(`VALUES 칸 ${m.paths} 중 반입본 쪽 ${m.compared.incoming / NEW_WIDTHS.length}칸 × ${NEW_WIDTHS.length} 폭 = ${m.compared.incoming} 비교 · 라이브 쪽 ${m.compared.live}칸 × 1 폭 = ${m.compared.live} 비교 · 예외 0 · 반입본이 그리지 않은 칸(비교 대상 밖) ${m.outOfScope.length}`);
+  t.diagnostic(`VALUES 칸 ${m.paths} 중 반입본 쪽 ${m.compared.incoming / NEW_WIDTHS.length}칸 × ${NEW_WIDTHS.length} 폭 = ${m.compared.incoming} 비교 · 라이브 쪽 ${m.compared.live}칸 × 1 폭 = ${m.compared.live} 비교 · 별도 RC39 캡션 높이 1칸 × ${CODE_WIDTHS.length}폭 비교 · 예외 0 · 반입본이 그리지 않은 칸(비교 대상 밖) ${m.outOfScope.length}`);
 });
 
 /* ★F2n — 비교 대상 밖 칸. 근거(`0434 §3-2`): 반입본 7e 는 파일 공용 `<style>`(h1{font-size:26px;line-height:34px} · h1,h2,h3,p,figure{margin:0} · body{font:15px/1.6 …})을 쓰는 10 판 중 하나이고,
@@ -525,35 +539,31 @@ test('F2z ★갈음 선언이 7e 를 칸 단위로 처분했다 · 비교 판 = 
   t.diagnostic(`갈음 선언이 7e 를 칸 단위로 처분했다(${k.req} · sha ${rep[0].sha256.slice(0, 12)}… · 칸 ${rep[0].cellInfo.names.length} = ${rep[0].cellInfo.names.join('·')} · 라이브 판에만 남은 글자 ${rep[0].cellInfo.liveOnly}) · 반입본 폭 ${NEW_WIDTHS.join('·')} · 라이브 폭 ${LIVE_WIDTH} · 예외 0`);
 });
 
-test('F2y ★15f 캡션 두 줄 — 판·코드 모두 2 줄(줄높이 × 2) · `<br>` 1 · 줄 = 키 둘 · 줄 사이 공백 0', OPTS, async () => {
+test('F2y RC39 캡션 한 줄 — 새 판 높이·첫 문장·br 0, 옛 판 두 줄은 역사 대조군', OPTS, async () => {
   const [r] = await walk();
-  /* 캡션 줄 구조 칸(`caption.line` · `caption.h`)은 목록 밖 = 라이브 7e ③ 430 이 정본이다(15f). 반입본 390 · 360 도 같은 두 줄인지 함께 본다. */
+  /* RC39가 캡션 높이·문구를 갈음했다. 줄높이는 그대로, 옛 판 두 줄은 역사 대조군으로 보존. */
   const line = parseFloat(r.live.dress.caption.line);
   assert.equal(parseFloat(r.code[LIVE_WIDTH].dress.caption.line), line);
   assert.ok(Math.abs(r.live.dress.caption.h - 2 * line) < 0.6, `라이브 캡션이 2 줄이 아니다: ${r.live.dress.caption.h}`);
-  for (const w of CODE_WIDTHS) assert.ok(Math.abs(r.code[w].dress.caption.h - 2 * parseFloat(r.code[w].dress.caption.line)) < 0.6, `코드 캡션이 2 줄이 아니다(${w}): ${r.code[w].dress.caption.h}`);
+  assert.equal(r.rc39.text, KO.faceNote1);
+  for (const w of CODE_WIDTHS) assert.equal(r.code[w].dress.caption.h, r.rc39.height, `새 판 캡션 높이 ${w}`);
   for (const w of NEW_WIDTHS) assert.ok(Math.abs(r.new[w].dress.caption.h - 2 * parseFloat(r.new[w].dress.caption.line)) < 0.6, `반입본 캡션이 2 줄이 아니다(${w}): ${r.new[w].dress.caption.h}`);
   for (const w of CODE_WIDTHS) {
-    assert.equal(r.code[w].captionLines.br, 1, `코드 캡션 \`<br>\` 수(${w})`);
-    assert.deepEqual(r.code[w].captionLines.lines, [KO.faceNote1, KO.faceNote2], `코드 캡션 줄 ≠ 키 둘(${w})`);
-    assert.equal(r.code[w].captionLines.raw, KO.faceNote1 + KO.faceNote2, `두 줄 사이에 공백이 끼었다(${w})`);
+    assert.equal(r.code[w].captionLines.br, 0, `코드 캡션 br 수(${w})`);
+    assert.deepEqual(r.code[w].captionLines.lines, [KO.faceNote1], `코드 캡션 첫 줄(${w})`);
+    assert.equal(r.code[w].captionLines.raw, KO.faceNote1);
   }
   for (const m of [r.live, r.new[390], r.new[360]]) {
     assert.equal(m.captionLines.br, 1, '판 캡션 `<br>` 수');
-    assert.deepEqual(m.captionLines.lines, [KO.faceNote1, KO.faceNote2], '판 캡션 줄 ≠ 키 둘(판이 바뀌었다)');
+    assert.deepEqual(m.captionLines.lines, [KO.faceNote1, '오늘 하루는 그대로예요.'], '옛 판 대조군 변조');
   }
 });
 
-test('F6 ★15f 글자 변경 0 — faceNote1 + 「 」 + faceNote2 = 옛 faceNote 바이트 동일(ko · vi) · 옛 키 0', () => {
-  const OLD_KO = '고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.';
-  const OLD_VI = '[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn. Cả ngày vẫn giữ nguyên.';
+test('F6 RC39 첫 설명 보존(ko·vi) · faceNote2/옛 faceNote 삭제', () => {
   const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
-  assert.equal(`${KO.faceNote1} ${KO.faceNote2}`, OLD_KO);
-  /* ★G3 — 두 줄 모두 [VI-TODO] 표지가 붙는다(번역 대기). 표지를 벗겨 합친 글자 = 옛 값(표지 벗김) 바이트 동일. */
-  const strip = (s) => s.replace(/\[VI-TODO\] ?/g, '');
-  assert.ok(VI.faceNote1.startsWith('[VI-TODO]') && VI.faceNote2.startsWith('[VI-TODO]'), 'vi 두 줄 모두 [VI-TODO] 표지');
-  assert.equal(`${strip(VI.faceNote1)} ${strip(VI.faceNote2)}`, strip(OLD_VI));
-  assert.ok(KO.faceNote1.endsWith('달라져요.') && !KO.faceNote2.startsWith(' ') && !KO.faceNote1.endsWith(' '), '줄바꿈 자리 = 「달라져요.」 뒤');
+  assert.equal(KO.faceNote1, '고른 관계에 따라 첫 질문이 달라져요.');
+  assert.equal(VI.faceNote1, '[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn.');
+  assert.ok(!('faceNote2' in KO) && !('faceNote2' in VI));
   assert.ok(!('faceNote' in KO) && !('faceNote' in VI), '옛 키 faceNote 가 남아 있다');
 });
 

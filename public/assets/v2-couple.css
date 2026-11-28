@@ -112,6 +112,18 @@
 .v2-steps--couple .v2-step__act,
 .v2-steps--couple .v2-step__draw,
 .v2-steps--couple .v2-skeleton__go, .v2-steps--curious .v2-skeleton__go { background: var(--v2-compat-accent); }
+/* RC39 7e-r2 — 주사위 버튼만 큰 글자. 다음·수정구는 각 판의 글자 크기를 유지한다. */
+.v2-steps--couple .v2-step__act--dice {
+  font-size: var(--action-label-on-pastel-size);
+  font-weight: var(--action-label-on-pastel-weight);
+}
+.v2-step__dice-hint {
+  margin: 0;
+  font-size: var(--v2-text-body-size);
+  line-height: var(--v2-text-body-line);
+  color: var(--action-help-fg);
+  text-align: center;
+}
 .v2-steps--couple .v2-skeleton__target-input, .v2-steps--curious .v2-skeleton__target-input { border-color: var(--v2-compat-accent); } /* ★상대 보기 직접 진입 폼 = 7e ① 같은 강조(0336 §2-2 ③ · 새 값 0) */
 /* ★상대 칸 자리표시 색(`0329 §3` B7 · 컴프 `7e` ① · 「YYYY.MM.DD」·「상대」) = 표 `ink-placeholder` — 앞 판은 생년월일 칸이
    글자 없는 빈 상자였고 이름 칸 자리 글자는 v1 셸의 자리표시 색을 탔다. opacity 1 = 브라우저 기본 흐림을 걷는 값(새 값 아님).

@@ -49,7 +49,7 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
 
 /** ★명세 키 — ⛔글자는 여기 없다(키 값과 컴프가 따로 대조된다). */
 export const LABEL_KEY = 'v2steps.coupleStepLabel.attract';
-const ROLL_KEY = 'v2steps.actDice';
+const ROLL_KEY = 'v2steps.coupleDice'; // RC39 7e-r2 전용 키. 주사위 옷은 기존 판 그대로.
 const NEXT_KEY = 'v2steps.next';
 const LINK_KEY = 'v2steps.curiousEnter';
 const ME_KEY = 'v2steps.myToday';
@@ -394,7 +394,8 @@ test('R0 ★대조군·글꼴 — 13b 라벨 1·{attract} 1·{interp} 0·가름�
 test('R1 ★굴리기 전 = 7e ④ — 주사위·마름모 옷 · 「굴리기」 = 컴프 = ko · 라벨·본문·「다음」 0 · 카드 둘', { skip: SKIP }, async () => {
   const r = await walk();
   const c = r.comp.before;
-  assert.equal(keyValue(KO, ROLL_KEY), c.button, `ko ${ROLL_KEY} ≠ 7e ④ 주 버튼`);
+  assert.equal(keyValue(KO, 'v2steps.actDice'), c.button, '옛 7e ④ 대조군·오늘 면 공용 글자 보존');
+  assert.equal(keyValue(KO, ROLL_KEY), '주사위 굴리기');
   for (const [name, v] of withAttract(r)) {
     const m = v.before;
     assert.ok(m.step, `${name} 걸음 ① 이 안 보인다`);
@@ -407,7 +408,7 @@ test('R1 ★굴리기 전 = 7e ④ — 주사위·마름모 옷 · 「굴리기�
     const { col: _4, row: _5, ...cgem } = c.pips[0];
     assert.deepEqual(gem, cgem, `${name} 마름모 ≠ 7e ④`);
     assert.equal(m.rollVisible, true, `${name} 「굴리기」 안 보임`);
-    assert.equal(m.rollText, c.button, `${name} 주 버튼 글자 ≠ 7e ④`);
+    assert.equal(m.rollText, keyValue(KO, ROLL_KEY), `${name} 주 버튼 글자 ≠ RC39 7e-r2`);
     assert.equal(m.labels, 0, `${name} 굴리기 전 라벨 ${m.labels}`);
     assert.equal(m.bodyVisible, false, `${name} 굴리기 전 {attract} 보임`);
     assert.equal(m.nextVisible, false, `${name} 굴리기 전 「다음」 보임`);
