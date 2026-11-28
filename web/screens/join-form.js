@@ -52,6 +52,7 @@ function birthPickerLabels(ctx) {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
+    pickYearMonthFirst: t('birth.pickYearMonthFirst'),
     ...birthErrorLabels(t, { selfMinAge }),
   };
 }

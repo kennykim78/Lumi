@@ -65,6 +65,7 @@ function birthPickerLabels(ctx) {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
+    pickYearMonthFirst: t('birth.pickYearMonthFirst'),
     ...birthErrorLabels(t, { selfMinAge }),
   };
 }
@@ -110,7 +111,7 @@ export function onboardingHtml(ctx) {
     .join('');
 
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="padding:40px 24px 28px;display:flex;flex-direction:column;gap:22px;">
+        <div class="onb-content" style="display:flex;flex-direction:column;gap:22px;">
           <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${t('onboarding.title')}</h1>
           <div class="onb-birth">
             <label class="onb-birth__label" for="onb-birth">${t('birth.label')}</label>

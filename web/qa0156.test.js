@@ -50,19 +50,24 @@ test('Q3 ★온보딩 검증 문구를 **보이는 자리로 끌어온다**(360�
 });
 
 /* ── QA-013 · 연/월 전에도 빈 화면이 아니다 ──────────────────────────── */
-test('Q4 ★연/월 전 날짜 격자가 **비어 있지 않다**(자리 표시 31칸)', () => {
+// RC39 17c-r2는 31칸 대신 안내를 명시한다. 임의 기본값 금지 계약은 그대로 유지.
+test('Q4 ★연/월 전 안내를 세우고 격자·요일을 숨긴다(17c-r2)', () => {
   const src = read('web/ui/BirthPicker.js');
-  assert.match(src, /birth-picker__day--pending/, '자리 표시 셀이 사라졌다 — 다시 빈 격자가 된다');
-  assert.match(src, /for \(let d = 1; d <= 31; d \+= 1\)/, '자리 표시 개수 계약이 바뀌었다');
+  assert.match(src, /pending\.setAttribute\('role', 'note'\)/);
+  assert.match(src, /pendingText\.textContent = labels\.pickYearMonthFirst/);
+  assert.match(src, /pending\.hidden = !!\(state\.y && state\.m\)/);
+  assert.match(src, /grid\.hidden = !pending\.hidden/);
+  assert.match(src, /weekdays\.hidden = !pending\.hidden \|\| lunarMode\(\)/);
   // ★기본값을 넣지 않는다 — 생년월일에 임의 기본값은 「안 고른 값이 제출」로 이어진다.
   // ★자리 표시 **분기 안**만 본다 — 바깥의 select 핸들러는 당연히 state 를 쓴다(자를 좁게 잡는다).
   const gi = src.indexOf('if (!state.y || !state.m) {');
   const pendingBlock = src.slice(gi, src.indexOf('return;', gi));
   assert.ok(gi > 0, '자리 표시 분기를 못 찾았다');
+  assert.doesNotMatch(pendingBlock, /pendingCells\(/, '연/월 전 31칸 복원 금지');
   assert.doesNotMatch(pendingBlock, /state\.y\s*=|state\.m\s*=/,
     '★격자를 채우려고 연/월에 기본값을 넣었다 — 그건 사용자가 안 고른 값이다');
   const css = read('public/assets/base.css');
-  assert.match(css, /\.birth-picker__day--pending/, '자리 표시 스타일이 없다');
+  assert.match(css, /\.birth-picker__pending \{/, '안내 칸 스타일이 없다');
 });
 
 /* ── 조건 5ⓒ · 「몇 명부터」는 **한 곳**에 있다 ──────────────────────── */

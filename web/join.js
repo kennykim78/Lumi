@@ -127,6 +127,7 @@ function buildBirthPickerLabels() {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
+    pickYearMonthFirst: t('birth.pickYearMonthFirst'),
     ...birthErrorLabels(t, { selfMinAge: guestMinAgeNow }), // C199 — 손님 본인 칸(「나」): 하한 미달 = 기존 나이 문장
   };
 }

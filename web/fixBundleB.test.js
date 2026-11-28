@@ -191,7 +191,8 @@ test('B 5-15 저장소 삭제 실패는 성공이라고 말하지 않고 재시�
   assert.equal(await page.evaluate(() => localStorage.getItem('lumi:selfBirth')), null);
 });
 
-for (const width of [390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후 온보딩·스크롤·안내·뒤로`, async t => {
+// RC39 17c-r2 상태⑪: 360도 같은 삭제 직후 계약을 확인한다(기존 단언 유지).
+for (const width of [360, 390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후 온보딩·스크롤·안내·뒤로`, async t => {
   const { page } = await session(t, width);
   await page.locator('[data-row="delete"]').click();
   await page.locator('[data-slot="delete"] button').click();

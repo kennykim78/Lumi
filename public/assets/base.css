@@ -579,9 +579,23 @@ svg {
   background-color: var(--color-bg);
   border-top: var(--border-hairline);
 }
-/* 내용 아래 여백 140 = 묶음 높이만큼 비워 마지막 줄(개인정보처리방침 링크 포함)이 묶음에 안 가린다(판 20b .scr). */
+/* RC39 17c-r2 / 20b: 독 높이 + 안전 영역, 초점/펼친 줄도 같은 여백으로 굴린다. */
 .onboarding-profile:has(.onb-dock) {
-  padding-bottom: 140px; /* comp-literal 20b .scr */
+  padding-bottom: calc(140px + env(safe-area-inset-bottom));
+}
+html:has(.onboarding-profile .onb-dock) {
+  scroll-padding-bottom: calc(140px + env(safe-area-inset-bottom));
+}
+.onb-content {
+  padding: 28px 24px 24px; /* comp-literal 17c-r2 .ob */
+}
+@media (max-width: 360px) {
+  .onb-content {
+    padding: 22px 20px 24px; /* comp-literal 17c-r2 360 */
+  }
+}
+.onb-birth > input[aria-invalid='true'] {
+  border-color: var(--color-text-muted) !important; /* 17c-r2: 기존 인라인 primary보다 우선 */
 }
 .onb-birth > .feedback-field-error {
   margin-top: -5px; /* comp-literal 17c-4 .fe(위 −5) */
@@ -610,8 +624,8 @@ svg {
   gap: 10px; /* comp-literal 15e · 10b .sels */
 }
 .birth-picker__selects .input {
-  min-height: 44px;
-  height: 44px; /* comp-literal 15e .sel */
+  min-height: 48px;
+  height: 48px; /* comp-literal 17c-r2 / 15e */
   padding: 0 14px; /* comp-literal 15e .sel */
   border-radius: 12px; /* comp-literal 15e .sel(반경 12 · 토큰 없음) */
   flex: 1 1 0;
@@ -637,9 +651,36 @@ svg {
 }
 .birth-picker__weekday {
   text-align: center;
-  font-size: 12px; /* comp-literal 15e .wd(12 · 토큰 없음) */
-  line-height: 20px; /* comp-literal 15e .wd(높이 20) */
-  color: var(--color-text-faint);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+}
+.birth-picker__pending {
+  min-height: 120px; /* comp-literal 17c-r2 .msg */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  background: var(--color-surface-sunken);
+  border-radius: 12px; /* comp-literal 17c-r2 .msg, select와 같음 */
+  padding: var(--space-lg);
+  text-align: center;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--color-text);
+}
+.birth-picker__pending-icon {
+  width: 28px; /* comp-literal 17c-r2 .msg i */
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--report-icon-lilac-bg);
+  font-size: var(--type-label-size);
+  font-weight: 700;
+  color: var(--color-text);
 }
 .birth-picker__weekdays[hidden] {
   display: none; /* 음력 달 = 요일 줄 없음(17c) */

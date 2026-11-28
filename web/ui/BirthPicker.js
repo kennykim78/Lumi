@@ -105,7 +105,7 @@ function makeTrack(groupLabel, options, onPick) {
  *     year?:string, month?:string, day?:string,
  *     yearValue?:string, monthValue?:string, dayAria?:string,
  *     weekdays?:string[], openCta?:string, closeCta?:string,
- *     panelAria?:string, invalid?:string, future?:string, underMin?:string|(() => string)
+ *     panelAria?:string, pickYearMonthFirst?:string, invalid?:string, future?:string, underMin?:string|(() => string)
  *   },
  *   calendar?: {
  *     table: object, lunar: {readBirthEntry, lunarMonthView, LUNAR_YEARS}, cal?: 'solar'|'lunar', leap?: boolean|null,
@@ -165,7 +165,17 @@ export function BirthPicker(opts = {}) {
   const grid = document.createElement('div');
   grid.className = 'birth-picker__grid';
 
-  panel.append(selects, weekdays, grid);
+  const pending = document.createElement('div');
+  pending.className = 'birth-picker__pending';
+  pending.setAttribute('role', 'note');
+  const pendingIcon = document.createElement('span');
+  pendingIcon.className = 'birth-picker__pending-icon';
+  pendingIcon.setAttribute('aria-hidden', 'true');
+  pendingIcon.textContent = '!';
+  const pendingText = document.createElement('span');
+  pendingText.textContent = labels.pickYearMonthFirst == null ? '' : String(labels.pickYearMonthFirst);
+  pending.append(pendingIcon, pendingText);
+  panel.append(selects, pending, weekdays, grid);
 
   // ── 상태 ────────────────────────────────────────────────────────
   /** @type {{y:number|null,m:number|null,d:number|null}} */
@@ -301,15 +311,11 @@ export function BirthPicker(opts = {}) {
 
   function renderGrid() {
     grid.replaceChildren();
-    /* 음력 달 = 요일 머리 줄 없음(양력 요일과 짝이 안 맞는다 · 17c 노트). */
-    weekdays.hidden = lunarMode();
-    /* ★★QA-013(2026-09-02 · 지시 0156 조건 1ⓒ) — **연/월 전에는 격자가 통째로 비었다.**
-     *   요일 머리만 있고 아래가 **빈 화면**이라, 사용자는 「고장」으로 읽는다(실측: `if (!y || !m) return`).
-     *   ⇒ **날짜 자리를 미리 그린다**(비활성 · 31칸). 무엇이 채워질 자리인지 **모양으로** 말한다.
-     *   ⚠️★**기본값을 넣지 않는다** — 생년월일에 임의 기본값을 넣으면 **안 고른 값이 제출**될 수 있다.
-     *   ⚠️**새 문구 0** — 숫자와 비활성 상태만 쓴다(스크린리더에는 안 읽힌다 · `aria-hidden`). */
+    /* RC39 17c-r2: 양·음력 모두 연/월 전에는 안내 하나. 임의 날짜 기본값은 넣지 않는다. */
+    pending.hidden = !!(state.y && state.m);
+    grid.hidden = !pending.hidden;
+    weekdays.hidden = !pending.hidden || lunarMode();
     if (!state.y || !state.m) {
-      pendingCells();
       return;
     }
     if (lunarMode()) {

@@ -80,8 +80,11 @@ const FOLD_SRC = stripComments(rd('web/ui/OptionalFold.js'), 'OptionalFold.js');
 test('SA1 ★MU-QA1 — 온보딩 호스트가 묶음 높이만큼 아래 여백을 비운다(140 · 판 20b .scr)', () => {
   const host = rulesFor(BASE, '.onboarding-profile:has(.onb-dock)');
   assert.equal(host.length, 1, `호스트 규칙 개수 ${host.length} (정확히 1)`);
-  const pb = px(host[0].decl['padding-bottom']);
-  assert.notEqual(pb, null, `padding-bottom 이 px 값이어야 한다: ${host[0].decl['padding-bottom']}`);
+  /* RC39 17c-r2: 여백 = 140 + 안전 영역. 정확히 이 꼴만 허용한다(바탕 140 이 줄면 빨강). */
+  const raw = host[0].decl['padding-bottom'];
+  const m = /^calc\((\d+px) \+ env\(safe-area-inset-bottom\)\)$/.exec(String(raw || ''));
+  assert.ok(m, `padding-bottom 이 calc(Npx + 안전 영역) 꼴이어야 한다: ${raw}`);
+  const pb = px(m[1]);
   assert.equal(pb, 140, `여백 = 판 20b .scr 140 (MU-QA1: 제거/축소하면 빨강): ${pb}`);
   /* 하한 근거(구현을 베끼지 않는다): 묶음 안 여백 위 12 + 아래 20 + 사이 14 + 버튼 안 여백 17×2 = 80 — 이보다 작은 여백이면 어떤 글자 높이에서도 가린다. */
   assert.ok(pb >= 12 + 20 + 14 + 34, `여백 ${pb} < 묶음 고정 높이 하한 80`);
@@ -164,7 +167,9 @@ test('SC3 그릇 사이 간격 — couple: .opt-fold gap = 폼 사이 토큰(16)
   const onb = rd('web/screens/onboarding.js');
   const inl = onb.match(/fold\.el\.style\.cssText = 'display:flex;flex-direction:column;gap:(\d+)px;'/);
   assert.ok(inl && inl[1] === '22', `온보딩 그릇 인라인 gap ${inl && inl[1]}`);
-  assert.match(onb, /padding:40px 24px 28px;display:flex;flex-direction:column;gap:22px;/, '온보딩 내용 사이 22(판 20b .scr)');
+  /* RC39 17c-r2: 내용 여백은 인라인에서 .onb-content 로 옮겼다(360 변형이 필요) — 사이 22 는 인라인 그대로. */
+  assert.match(onb, /class="onb-content" style="display:flex;flex-direction:column;gap:22px;"/, '온보딩 내용 사이 22(판 20b .scr)');
+  assert.deepEqual(rulesFor(BASE, '.onb-content').map((r) => r.decl.padding), ['28px 24px 24px', '22px 20px 24px'], '판 17c-r2 .ob 여백(기본 · 360)');
   note('# SC3 couple 그릇 사이 16(=폼 사이) · 온보딩 22 · 인라인 gap:22px 두 곳 = 등재 (198)');
 });
 

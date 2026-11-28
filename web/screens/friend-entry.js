@@ -37,6 +37,7 @@ function birthPickerLabels() {
     openCta: t('birth.pickerOpen'),
     closeCta: t('birth.pickerClose'),
     panelAria: t('birth.pickerAria'),
+    pickYearMonthFirst: t('birth.pickYearMonthFirst'),
     ...birthErrorLabels(t), // C199 — 친구 칸: invalid · future · underMin(만 10)
   };
 }

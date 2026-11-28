@@ -532,6 +532,7 @@
     "pickerOpen": "달력으로 고르기",
     "pickerClose": "접기",
     "pickerAria": "생년월일 선택",
+    "pickYearMonthFirst": "먼저 연도와 월을 골라 주세요.",
     "dayAria": "{y}년 {m}월 {d}일",
     "weekday": {
       "0": "일",

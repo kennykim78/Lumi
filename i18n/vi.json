@@ -532,6 +532,7 @@
     "pickerOpen": "Chọn từ lịch",
     "pickerClose": "Thu gọn",
     "pickerAria": "Chọn ngày sinh",
+    "pickYearMonthFirst": "[VI-TODO] Hãy chọn năm và tháng trước.",
     "dayAria": "Ngày {d} tháng {m} năm {y}",
     "weekday": {
       "0": "CN",

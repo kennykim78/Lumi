@@ -296,7 +296,8 @@ test('R1 plan B — opens expanded · collapses on a valid date · start is on s
     assert.deepEqual(s.errors, [], `${tag} pageerror`);
     assert.equal(s.initial.panel, true, `${tag} 처음 펼침(10c)`);
     assert.equal(s.initial.toggle, null, `${tag} 펼친 동안 「접기」 줄 없음`);
-    assert.equal(s.initial.weekdays, true);
+    // RC39 17c-r2: 연/월 전에는 안내를 세우고 양력 요일 줄도 숨긴다.
+    assert.equal(s.initial.weekdays, false);
     assert.deepEqual(s.initial.cal, CAL('true', 'false'), `${tag} 기본 = 양력`);
     assert.equal(s.initial.calGroup, KO.onboarding.calendarGroup);
     assert.equal(s.after.panel, false, `${tag} 8 자리 유효 → 접힘`);
