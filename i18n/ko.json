@@ -631,6 +631,7 @@
     "placeholder": "케미 보드는 곧 준비됩니다",
     "intro": "방을 만들고 코드나 QR로 친구들을 불러요",
     "create": "방 만들기",
+    "creating": "방을 만들고 있어요",
     "hostLabel": "나 (호스트)",
     "hostBadge": "호스트",
     "hostBirthLabel": "내 생년월일",

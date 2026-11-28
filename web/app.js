@@ -5869,9 +5869,6 @@ function renderPartyCreateComp() {
   const wrap = el('section', 'stack--loose stack');
   const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 방 만들기 → .app 거터 탈출
   wrap.appendChild(formHost);
-  const note = el('p', 'form-note');
-  note.hidden = true;
-  wrap.appendChild(note);
   const slot = el('div', 'stack--loose stack');
   wrap.appendChild(slot);
 
@@ -5891,10 +5888,12 @@ function renderPartyCreateComp() {
   const hostName = roomNickname;     // ★보여 주는 값 = 보내는 값
 
   let creating = false;
+  let createError = '';
   const create = async () => {
     if (creating) return;
     creating = true;
-    note.hidden = true;
+    createError = '';
+    renderCreateForm();
     const res = await createRoom({
       country: getCountry(),
       locale: getLanguage(),
@@ -5905,9 +5904,9 @@ function renderPartyCreateComp() {
 
     if (isError(res) || !res || !res.code || !res.roomId) {
       creating = false;
-      note.hidden = false;
-      note.textContent =
+      createError =
         isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');
+      renderCreateForm();
       return;
     }
     setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]
@@ -5922,7 +5921,7 @@ function renderPartyCreateComp() {
   const renderCreateForm = () => mountRoomCreate(
     formHost,
     { hostInitial: (roomNickname || '').trim().charAt(0), hostName: roomNickname,
-      hostBirth: selfBirth.replace(/-/g, '. ') },
+      hostBirth: selfBirth.replace(/-/g, '. '), creating, error: createError },
     {
       onBack: () => {
         location.hash = '#/';
@@ -6152,11 +6151,9 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     retryLabel: t('offline.retry'),
     onRetry: () => handle.poke(),
   });
-  const openNote = el('p', 'form-note');
-  openNote.textContent = t('party.needTwo');
   const boardSlot = el('div', 'stack');
 
-  slot.replaceChildren(connBanner.el, moduleHost, openNote, boardSlot);
+  slot.replaceChildren(connBanner.el, moduleHost, boardSlot);
 
   // ★ T3 매운맛 전역 옵트아웃: 토글 UI 자체를 숨겨 villain 진입 차단(spicyOn=false 유지 → villain 제외).
   const spicyOptedOut = isSpicyOptedOut();
@@ -6205,6 +6202,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     }
   );
 
+  const openNote = roomWaiting.gateNote;
   // 실 QR 주입: 모듈 플레이스홀더 SVG 제거 후 canvas 렌더(A3 6시간 TTL 안내는 모듈 셸에 포함).
   if (roomWaiting.qrHost) {
     roomWaiting.qrHost.replaceChildren();
@@ -6213,7 +6211,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     renderQrTo(roomWaiting.qrHost, joinUrlFor(roomId));
   }
   if (spicyOptedOut && roomWaiting.toggleEl) roomWaiting.toggleEl.hidden = true;
-  roomWaiting.openBtn.disabled = true; // 보드 열기 게이트(2인+ 도달 전 비활성).
+  roomWaiting.setGate(false);
 
   // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).
   const handle = startPolling(() => getRoom(roomId), {
@@ -6243,8 +6241,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       const enough = room.members.length >= MIN_BOARD_MEMBERS;
       // 보드가 아직 안 열렸을 때만 게이트 상태 반영.
       if (!boardOpen) {
-        roomWaiting.openBtn.disabled = !enough;
-        openNote.hidden = enough;
+        roomWaiting.setGate(enough);
       }
       /* ★2026-09-02(0154 조건 1ⓒ) — **보드 주소로 바로 들어온 경우**(새로고침·앞으로가기·공유 복귀).
        *   로스터를 한 번 받아야 보드를 계산할 수 있으므로 **첫 폴링 결과에서** 연다.

@@ -631,6 +631,7 @@
     "placeholder": "Bảng hợp gu sắp ra mắt",
     "intro": "Tạo phòng rồi mời bạn bè bằng mã hoặc QR",
     "create": "Tạo phòng",
+    "creating": "[VI-TODO] Đang tạo phòng…",
     "hostLabel": "Tôi (chủ phòng)",
     "hostBadge": "[VI-TODO] Chủ phòng",
     "hostBirthLabel": "Ngày sinh của tôi",

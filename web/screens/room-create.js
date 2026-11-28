@@ -41,15 +41,15 @@ function esc(v) {
 export function roomCreateHtml(ctx) {
   const c = ctx || {};
   const nickname = c.hostName != null && c.hostName !== '' ? esc(c.hostName) : t('birth.nicknameShort');
-  return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:30px 24px 8px;">
+  return `<div class="room-create" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+        <div class="room-create__head" style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:30px 24px 8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--party-muted-text);font-weight:600;">${t('party.title')}</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:60px;height:60px;flex:none;display:inline-block;"><svg viewBox="0 0 54 54" width="60" height="60" role="img" aria-hidden="true"><line x1="27" y1="10.5" x2="27" y2="3" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="15.33" x2="43.97" y2="10.03" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="43.5" y1="27" x2="51" y2="27" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="38.67" y1="38.67" x2="43.97" y2="43.97" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="27" y1="43.5" x2="27" y2="51" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="38.67" x2="10.03" y2="43.97" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="10.5" y1="27" x2="3" y2="27" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><line x1="15.33" y1="15.33" x2="10.03" y2="10.03" stroke="var(--mascot-sun-ray)" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="27" r="16" fill="var(--mascot-sun-body)"/><circle cx="21.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><circle cx="32.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><ellipse cx="19" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><ellipse cx="35" cy="30" rx="3" ry="2" fill="var(--mascot-sun-cheek)"/><path d="M22 27 Q27 33 32 27" fill="none" stroke="var(--mascot-sun-ink)" stroke-width="2" stroke-linecap="round"/></svg></span>
             <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('party.boardTitle')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('party.intro')}</div></div>
           </div>
         </div>
-        <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
+        <div class="room-create__body" style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('settings.myInfo')}</div>
             <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;">
@@ -62,9 +62,10 @@ export function roomCreateHtml(ctx) {
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('party.roomNickname')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
             <button type="button" data-act="editNickname" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;width:100%;box-sizing:border-box;background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 20px;display:flex;align-items:center;cursor:pointer;"><span style="font-size:16px;flex:1;">${nickname}</span><span style="font-size:13px;color:var(--color-text-faint);">${t('party.defaultNickname')}</span></button>
           </div>
-          <div style="font-size:12px;color:var(--color-text-faint);text-align:center;line-height:1.5;">${t('party.hostTtlHint')}</div>
-          <button data-act="create" style="width:100%;background:var(--home-hero-cta-bg);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
-          <button data-act="joinCode" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:14px;border-radius:999px;cursor:pointer;">${t('party.codeInput')}</button>
+          <div class="room-create__hint">${t('party.hostTtlHint')}</div>
+          <button data-act="create" class="room-create__submit" aria-busy="${c.creating ? 'true' : 'false'}" ${c.creating ? 'disabled' : ''}>${c.creating ? '<span class="room-state-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}<span role="status" aria-live="polite">${c.creating ? t('party.creating') : t('party.create')}</span></button>
+          <div data-role="createStatus" class="room-create__status" role="status" ${c.error ? '' : 'hidden'}><span class="room-create__error-icon" aria-hidden="true">!</span><span>${esc(c.error)}</span></div>
+          <button data-act="joinCode" class="room-create__join" ${c.creating ? 'disabled' : ''} style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:14px;border-radius:999px;cursor:pointer;">${t('party.codeInput')}</button>
         </div>
       </div>`;
 }

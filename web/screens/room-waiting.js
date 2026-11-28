@@ -75,22 +75,25 @@ export function roomWaitingHtml(ctx) {
   const members = Array.isArray(c.members) ? c.members : [];
   const count = members.length;
   const roster = members.map(roomRosterRow).join('');
-  return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;">
+  return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+        <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;">
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
-            <div style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
+            <div data-role="roomCode" class="room-waiting__code" style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
             <div data-region="qr" style="background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;">${QR_SVG}</div>
-            <button data-act="shareInvite" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
-            <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>
+            <button data-act="shareInvite" class="room-waiting__share" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
+            <div class="room-waiting__hint" style="text-align:center;">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>
           </div>
           <div class="party-roster" data-role="roster">
             <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" data-role="rosterCount" class="party-roster__count">${t('party.rosterCount', { count })}</span></div>
             <div data-region="roster" class="party-roster__list">${roster}</div>
           </div>
           <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
-          <button data-act="openBoard" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
           <div data-region="summon">${summonBlockHtml(c.summon)}</div>
+        </div>
+        <div class="room-waiting__dock" data-alone="${count < 2}">
+          <p id="room-waiting-need-two" data-role="needTwo" class="room-waiting__reason" role="status" aria-live="polite" ${count >= 2 ? 'hidden' : ''}>${t('party.needTwo')}</p>
+          <button type="button" data-act="openBoard" class="room-waiting__open" aria-disabled="${count < 2}" ${count < 2 ? 'aria-describedby="room-waiting-need-two"' : ''} style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
         </div>
       </div>`;
 }
@@ -110,6 +113,16 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   const summonHost = q('[data-region="summon"]');
   const qrHost = q('[data-region="qr"]');
   const openBtn = q('[data-act="openBoard"]');
+  const gateNote = q('[data-role="needTwo"]');
+  const dock = q('.room-waiting__dock');
+  const setGate = (enough) => {
+    openBtn.setAttribute('aria-disabled', enough ? 'false' : 'true');
+    gateNote.hidden = enough;
+    dock.dataset.alone = String(!enough);
+    if (enough) openBtn.removeAttribute('aria-describedby');
+    else openBtn.setAttribute('aria-describedby', gateNote.id);
+  };
+  setGate((ctx?.members || []).length >= 2);
   const toggleEl = q('[data-act="toggleSpicy"]');
   const knob = toggleEl ? toggleEl.querySelector('[data-role="knob"]') : null;
   const track = toggleEl ? toggleEl.querySelector('[data-role="track"]') : null;
@@ -124,6 +137,13 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   container.addEventListener('click', (e) => {
     const act = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if (!act || !container.contains(act)) return;
+    if (act === openBtn && openBtn.getAttribute('aria-disabled') === 'true') {
+      e.preventDefault();
+      gateNote.hidden = false;
+      gateNote.setAttribute('tabindex', '-1');
+      gateNote.focus({ preventScroll: true });
+      return;
+    }
     const fn = map[act.getAttribute('data-act')];
     if (typeof fn === 'function') fn();
   });
@@ -131,11 +151,14 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   return {
     qrHost,
     openBtn,
+    gateNote,
+    setGate,
     toggleEl,
     /** 반응 영역(로스터·카운트·소환)만 패치 — 셸/토글/QR/버튼 불변. */
     update(next = {}) {
       const members = Array.isArray(next.members) ? next.members : [];
       const count = members.length;
+      setGate(count >= 2);
       if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('');
       if (countBadge) countBadge.textContent = t('party.rosterCount', { count });
       if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);
