@@ -36,10 +36,12 @@ function clamp(v, lo, hi) {
 }
 
 /** 루트 <svg> 래퍼 — role/aria/viewBox 일괄. */
-function svgRoot({ w, h, ariaLabel, body }) {
+function svgRoot({ w, h, ariaLabel, body, stretch = false }) {
   return (
     `<svg xmlns="${NS}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" `
-    + `role="img" aria-label="${esc(ariaLabel)}" class="lumi-chart">${body}</svg>`
+    + `role="img" aria-label="${esc(ariaLabel)}" class="lumi-chart"`
+    + (stretch ? ` preserveAspectRatio="none" style="display:block;width:100%;height:${h}px;"` : '')
+    + `>${body}</svg>`
   );
 }
 
@@ -225,9 +227,10 @@ function catmullRomPath(pts) {
  * @param {number|null} [o.highlightIndex=null]  주어지면 그 점에 노드(highlightLast 대신)
  * @param {number} [o.width=240]  ≥96
  * @param {number} [o.height=64]  ≥40
+ * @param {boolean} [o.labelRails=false]  RC40 people detail: separate max/min caption rails
  * @returns {string} SVG
  */
-export function sparkline({ points, ariaLabel, highlightLast = true, highlightIndex = null, width = 240, height = 64 } = {}) {
+export function sparkline({ points, ariaLabel, highlightLast = true, highlightIndex = null, width = 240, height = 64, labelRails = false } = {}) {
   const list = (Array.isArray(points) ? points : [])
     .filter((p) => p && Number.isFinite(Number(p.value)));
   const W = Math.max(96, width);
@@ -279,6 +282,26 @@ export function sparkline({ points, ariaLabel, highlightLast = true, highlightIn
   const node = cur && (highlightIndex != null || highlightLast)
     ?`<circle cx="${cur.x}" cy="${cur.y}" r="3" fill="var(--color-primary)"/>`
     : '';
+
+  if (labelRails) {
+    // RC40: keep the plot/curve/node unchanged; DOM fitting belongs to the screen mount.
+    const rail = (kind, idx) => {
+      const p = idx == null ? null : pts[idx];
+      const label = p
+        ? `<span data-extreme="${kind}" data-x="${p.x}" style="position:absolute;left:${n(p.x / W * 100)}%;transform:translateX(-50%);font-variant-numeric:tabular-nums;white-space:nowrap;">${p.v}</span>`
+        : '';
+      return `<div data-rail="${kind}" aria-hidden="true" style="position:relative;height:var(--type-caption-line);font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${label}</div>`;
+    };
+    const leader = (kind, idx) => {
+      const p = pts[idx];
+      return `<path data-leader="${kind}" d="M ${p.x} ${n(p.y + (kind === 'max' ? -4 : 4))} V ${kind === 'max' ? 4 : H - 4}" `
+        + 'stroke="var(--color-border-strong)" stroke-width="1" fill="none"/>';
+    };
+    const leaders = leader('max', hiIdx) + (hiIdx === loIdx ? '' : leader('min', loIdx));
+    const plot = svgRoot({ w: W, h: H, ariaLabel, body: leaders + line + node, stretch: true });
+    return '<div class="sparkline-rails" style="width:100%;">'
+      + rail('max', hiIdx) + plot + rail('min', hiIdx === loIdx ? null : loIdx) + '</div>';
+  }
 
   return svgRoot({ w: W, h: H, ariaLabel, body: line + labels + node });
 }

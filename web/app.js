@@ -7068,7 +7068,7 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
     const values = points.map((p) => p.value);
     const hi = values.length ? Math.max(...values) : 0;
     const lo = values.length ? Math.min(...values) : 0;
-    const svgMarkup = sparkline({ points, ariaLabel: t('personDetail.sparkAria', { hi, lo }), highlightLast: true });
+    const svgMarkup = sparkline({ points, ariaLabel: t('personDetail.sparkAria', { hi, lo }), highlightLast: true, labelRails: true });
     const days = t('home.weekdays'); // 일=index0 전체 요일명 — 첫 글자만 사용(comp 컴팩트 라벨)
     const base = new Date(`${date}T00:00:00`);
     const weekdayLabels = [];

@@ -185,6 +185,60 @@ export function peopleDetailHtml(ctx) {
 `;
 }
 
+/* RC40 QA2-GRAPH-25d-R1: 레일 글자 폭은 실제 레이아웃에서만 알 수 있다.
+ * 순수 charts.js는 마크업만 만들고, 이 화면이 경계 clamp/리더 충돌을 소유한다.
+ * ResizeObserver는 연결/폭/글꼴 변화를 다시 재며 제거된 그래프는 관측 해제한다. */
+function fitSparklineRails(container) {
+  const graph = container.querySelector('.sparkline-rails');
+  if (!graph) return;
+  const svg = graph.querySelector('svg');
+  const curve = svg.querySelector('path[stroke="var(--color-primary)"]');
+  const labels = [...graph.querySelectorAll('[data-extreme]')];
+  let wasConnected = false;
+  const fit = () => {
+    if (!graph.isConnected) {
+      if (wasConnected) observer.disconnect();
+      return;
+    }
+    wasConnected = true;
+    const bounds = graph.getBoundingClientRect();
+    const width = bounds.width;
+    if (!width) return;
+    for (const label of labels) {
+      const halfWidth = label.getBoundingClientRect().width / 2;
+      const x = Number(label.dataset.x) / svg.viewBox.baseVal.width * width;
+      label.style.left = `${Math.max(halfWidth, Math.min(x, width - halfWidth))}px`;
+      // Noto의 Range 상자는 18px 줄보다 클 수 있다. 실제 글자 상자도 그림 안에 둔다.
+      label.style.top = '0px';
+      const range = container.ownerDocument.createRange();
+      range.selectNodeContents(label);
+      const ink = range.getBoundingClientRect();
+      label.style.top = `${Math.max(0, bounds.top - ink.top) - Math.max(0, ink.bottom - bounds.bottom)}px`;
+    }
+    for (const leader of graph.querySelectorAll('[data-leader]')) {
+      const length = leader.getTotalLength();
+      // SVG의 실제 stroke 영역으로 판정한다(제어점/직선 근사로 곡선을 대체하지 않는다).
+      const steps = Math.max(1, Math.ceil(length / .25));
+      let collision = false;
+      for (let i = 0; curve && i <= steps; i++) {
+        const point = leader.getPointAtLength(length * i / steps);
+        // 수직 리더의 중심뿐 아니라 1px stroke 양쪽 끝도 포함한다.
+        const hit = [-.5, 0, .5].some(dx => curve.isPointInStroke({ x: point.x + dx, y: point.y }));
+        if (hit) {
+          collision = true;
+          break;
+        }
+      }
+      leader.style.display = collision ? 'none' : '';
+    }
+  };
+  const observer = new ResizeObserver(fit);
+  observer.observe(graph);
+  labels.forEach(label => observer.observe(label));
+  fit();
+  container.ownerDocument.fonts.ready.then(fit);
+}
+
 /**
  * 컨테이너에 렌더 + 핸들러 배선.
  * @param {HTMLElement} container
@@ -193,6 +247,7 @@ export function peopleDetailHtml(ctx) {
  */
 export function mountPeopleDetail(container, ctx, handlers = {}) {
   container.innerHTML = peopleDetailHtml(ctx);
+  fitSparklineRails(container);
 
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
