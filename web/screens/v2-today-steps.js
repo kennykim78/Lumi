@@ -409,7 +409,7 @@ function line(cls, value) {
  */
 export function renderV2TodaySteps(person, when) {
   const root = document.createElement('section');
-  root.className = 'v2-steps';
+  root.className = 'v2-steps v2-steps--today';
   root.setAttribute('data-subject', 'self');            // 주어 격자 — 오늘 면은 1인칭
   ensureV2Styles();                                     // ★v2 전용 옷(토큰 + 오늘 면)
 
@@ -467,7 +467,7 @@ export function renderV2TodaySteps(person, when) {
        ⛔컴프 도구 카드 아래 「오늘 무엇으로 볼지는 이미 정해져 있습니다 …」 는 옮기지 않았다(습니다체 설명 줄 · 새 i18n 키 · 보고 감독자리). */
     /* ★★요약 값 = **풀이 하나**(2026-09-29 · `0315 §2-2` N1 · `§11-3 3` · 컴프 `11a` · RC19-G 수락) — 앞 판은 「{q1} · {interp}」 한 줄
          말줄임이라 걸음 ① 의 유일한 결과(풀이)가 **어디서도 끝까지 안 읽혔다**. `{q1}` 은 오늘 면에 답할 자리가 없는 물음이다.
-         두 줄 허용은 이 걸음의 요약 값 노드만(`v2-today.css` · ③전 걸음 2 요약 줄은 한 줄 말줄임 그대로 · 잠금 `v2TodayStepOneSummary`). */
+         두 줄 허용은 이 걸음의 요약 값 노드만(`v2-today.css` · RC40: 오늘 면 요약 줄은 모두 줄바꿈 · 잠금 `v2TodayStepOneSummary`). */
     s1.appendChild(headCard(
       line('t-caption v2-step__label', stepNameText(1)),
       line('t-caption v2-step__summary v2-step__summary--lead', summaryText([stepOneInterp(pack, trace)])),   // DS-2b1 ① — 첫 해석 = type.h1 (design.md 2.21)
@@ -495,7 +495,7 @@ export function renderV2TodaySteps(person, when) {
     ));
     s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
     /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0` · 주사위는 `8a` 굴리기 전) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다. */
-    let shapeNow = toolShape(texts.instrument, 'idle');
+    const shapeNow = toolShape(texts.instrument, 'idle');
     /* ★★**네 도구 모두 반응 뒤 손은 「다음」 하나다**(2026-09-28 · `0311 §5` 2-b · T2 · §3 8-2) — {q3}·뽑기는
        걸음 ③ 화면(따로 선 뽑기 전)에 선다. ⚠️앞 판은 주사위만 그랬고(컴프 8a) 셋은 걸음 표시 2/4 인 채로
        ② 화면에서 「뽑기」를 눌렀다(`0311 §2-1` T2). 넘김 손 = 8a 와 같은 부품(브리프 RC17-E `9a`).
@@ -573,20 +573,8 @@ export function renderV2TodaySteps(person, when) {
         react.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
         react.appendChild(line('t-body v2-step__interp', r.interp));
       }
-      /* ★★**행동 뒤 도구 그림**(컴프 `4b-2`·`4c-2`) — 걸음 ② 그림을 **그 자리에서** 갈아 끼운다.
-         ⛔새 자리를 만들지 않는다(컴프도 같은 자리에서 모양만 바뀐다). */
-      /* ⚠️복원 경로가 이 손을 **다시 누를 수 있다**(`act.click()`) ⇒ 지금 선 그림을 들고 있다가 간다.
-         ⛔앞 판 변수를 그대로 쓰면 두 번째에 「자식이 아니다」로 터진다. */
-      const acted = toolShape(texts.instrument, 'acted');
-      /* ★★펜듈럼 기울기 = 배지와 **같은 값**(0309 §3 2 · 09장 §3 「기울기는 그 부호다」) — 옷이 회전으로 푼다. */
-      if (acted && r.badge) acted.setAttribute('data-tilt', r.badge);
-      /* ⚠️★**바꿔 끼울 손이 없는 문서가 있다** — 최소 DOM 판(`0278-walk`)의 대역에는 `replaceChild` 가 없다.
-         그 판은 **흐름만** 재고 그림은 안 본다(그림은 진짜 브라우저 판이 캡처로 든다).
-         ⛔조용히 지나가는 것이 아니라 **못 바꾼다는 사실**을 조건으로 적는다. */
-      if (acted && shapeNow && typeof s2.replaceChild === 'function') {
-        s2.replaceChild(acted, shapeNow);
-        shapeNow = acted;
-      }
+      // RC40 QA2-TODAY-02: remove decoration only; restore uses this same handler.
+      if (shapeNow && shapeNow.parentNode === s2) s2.removeChild(shapeNow);
       react.hidden = false;
       act.hidden = true;
       to3.hidden = false;                               // ★네 도구 모두 — 반응 카드 아래 「다음」 하나(8a 부품)

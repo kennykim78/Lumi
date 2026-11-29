@@ -2,7 +2,7 @@
  * 오늘 면(v2 · 문 뒤 라우트) 옷 셋 잠금 — ★판정 `0309 §3` 2 의 수락 셋을 **진짜 브라우저**로 잰다.
  *
  *   ① 도구 넷 × 걸음 ②·③ 머리 카드 — **한 덩어리 알약 안에** 글자가 다 있고 빈 칸이 0 이다(DOM 텍스트).
- *   ② 펜듈럼 표본 +1 하나 · −1 하나 — 추의 computed transform 회전 부호 = `today.favor` 부호.
+ *   ② RC40 펜듈럼 표본 +1 하나 · −1 하나 — 그림 DOM 0 · 반응 배지 부호 = today.favor 부호.
  *      ⛔같은 부호 둘로 초록 금지 — 두 표본의 부호가 **서로 다른지**부터 단언한다.
  *   ③ 걸음 ③ **뽑기 전** 상태 — `{q3}` 문장과 「뽑기」가 보인다(09장 §3 배치: 걸음 ③ = `{q3}`).
  *
@@ -11,7 +11,7 @@
  * ★**걸음은 사람의 입력으로만 간다** — `0282-browser-walk` 를 그대로 타고 `onStep` 으로 듣기만 한다.
  *
  * ⚠️★**이 자가 안 보는 것**: 색·크기·여백(사람이 캡처로 본다) · vi(스텁) · 다른 면 ·
- *   회전의 **크기**(부호만 잰다 — 12deg 는 컴프 4b ② 값).
+ *   RC40은 회전 그림을 제거하므로 부호는 반응 배지에서 검증한다.
  *   ★★2026-09-28 · `0309 §9-4 (c)` — 컴프 `8a`(주사위 ② 두 상태)·`8b`(걸음 ④ 따로 선 화면)를 F4·F5 가 문다.
  * ⚠️무겁다(브라우저 다섯 판). playwright 가 없으면 **건너뛴다** — 러너가 건너뛴 사실을 찍는다.
  */
@@ -201,7 +201,10 @@ function walk() {
         }
         if (name === '3-step2-reaction') {
           got.pre = await visibleState(page);
-          if (inst === 'pendulum') got.tilt = await pendulumSign(page);
+          if (inst === 'pendulum') {
+            got.tilt = await pendulumSign(page);
+            got.badge = await page.locator('.v2-step--2 .v2-step__badge').getAttribute('data-tilt');
+          }
           if (inst === 'dice') {
             got.diceActed = await diceShape(page);
             got.react2 = await reactionCard(page, '.v2-step--2 .v2-step__reaction');
@@ -260,16 +263,16 @@ test('F1 ★머리 카드 — 도구 넷 × 걸음 ②·③ · 알약 한 덩어
   assert.equal(heads, 8, '도구 넷 × 걸음 둘 = 8 을 다 안 쟀다');
 });
 
-test('F2 ★펜듈럼 기울기 = favor 부호 — +1·−1 표본 각각(⛔같은 부호 둘 금지)', OPTS, async () => {
+test('F2 RC40 — 펜듈럼 장식 DOM 0 · 반응 배지 = favor 부호(+1·−1)', OPTS, async () => {
   const { samples, seen } = await walk();
   const pend = samples.filter((s) => s.instrument === 'pendulum').map((s) => {
     const fav = Math.sign(judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, {}).today.favor.value);
-    return { when: s.when, fav, tilt: (seen.get(`pendulum@${s.when}`) || {}).tilt };
+    return { when: s.when, fav, tilt: (seen.get(`pendulum@${s.when}`) || {}).tilt, badge: (seen.get(`pendulum@${s.when}`) || {}).badge };
   });
   assert.deepEqual(pend.map((p) => p.fav).sort(), [-1, 1], `★펜듈럼 표본이 +1·−1 한 쌍이 아니다 — ${JSON.stringify(pend)}`);
   for (const p of pend) {
-    assert.ok(p.tilt && p.tilt.found, `펜듈럼 ${p.when}: 추를 못 찾았다`);
-    assert.equal(p.tilt.sign, p.fav, `★펜듈럼 ${p.when}: 회전 부호 ${p.tilt.sign}(${p.tilt.tf}) ≠ favor ${p.fav}`);
+    assert.deepEqual(p.tilt, { found: false }, 'RC40: acted decoration removed');
+    assert.equal(p.badge, p.fav > 0 ? 'yes' : 'no', 'RC40: result sign retained');
   }
 });
 
@@ -294,7 +297,7 @@ test('F3 ★걸음 ③ 뽑기 전 — {q3} 문장과 「뽑기」가 보인다(�
    ⚠️안 보는 것: 색·크기(캡처 `_workspace/0309/screens-8/`) · 주사위 눈의 **수가 값을 싣는가**(컴프가 그린 장식이다 —
    `{flow}` 는 지지 12 갈래라 눈 1~6 과 짝이 없다 · 눈은 그림이고 값은 반응 카드가 든다). */
 
-test('F4 ★★주사위 걸음 ② 두 상태(컴프 `8a`) — 굴리기 전 눈 셋 · 굴린 뒤 눈 다섯 + 반응 카드 「오늘 운」·「풀이」 + 「다음」', OPTS, async () => {
+test('F4 RC40 — 주사위 행동 전 눈 셋 · 행동 후 장식 DOM 0 · 반응 결과와 다음 유지', OPTS, async () => {
   const { SAMPLES, seen } = await walk();
   const s = SAMPLES.find((x) => x.instrument === 'dice');
   const got = seen.get(`dice@${s.when}`);
@@ -304,8 +307,7 @@ test('F4 ★★주사위 걸음 ② 두 상태(컴프 `8a`) — 굴리기 전 �
     `★굴리기 전 그림이 컴프 8a 와 다르다 — ${JSON.stringify(got.diceIdle)}`);
   assert.deepEqual(got.idle.buttons, [ko.v2steps.actDice], '★굴리기 전 버튼이 「굴리기」 하나가 아니다');
   // 굴린 뒤
-  assert.deepEqual(got.diceActed, [{ variant: 'acted', pips: 5, text: '', hidden: 'true', visible: true }],
-    `★굴린 뒤 그림이 컴프 8a 와 다르다 — ${JSON.stringify(got.diceActed)}`);
+  assert.deepEqual(got.diceActed, [], 'RC40: decoration removed; reaction below retains the result');
   assert.deepEqual(got.pre.buttons, [ko.v2steps.next], `★굴린 뒤 버튼이 「${ko.v2steps.next}」 하나가 아니다 — ${got.pre.buttons}`);
   const q3 = packValue('{q3}', 'today');
   assert.equal(got.pre.texts.includes(q3), false, '★굴린 뒤(걸음 ②)에 {q3} 가 섰다 — 컴프 8a 에는 없다');

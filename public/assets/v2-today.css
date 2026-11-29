@@ -934,3 +934,72 @@
   line-height: 1.55;
   letter-spacing: -0.015em;
 }
+
+/* RC40 QA2-TODAY-02 · 구현 메모. 오늘 면만 적용(공용 부품/궁합/홈 불변). */
+.v2-steps--today { padding: var(--space-xl); overflow-wrap: break-word; }
+.v2-steps--today .v2-steps__body,
+.v2-steps--today .v2-step { gap: var(--space-lg); min-width: 0; }
+.v2-steps--today .v2-step__head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  border-radius: var(--radius-row);
+  padding: var(--space-md) var(--space-lg);
+}
+.v2-steps--today .v2-step__head > .v2-step__count { margin-left: 0; }
+.v2-steps--today .v2-step__summary {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  height: auto;
+  max-height: none;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+.v2-steps--today .v2-step__instrument,
+.v2-steps--today .v2-step__badge,
+.v2-steps--today .v2-step__summary-badge,
+.v2-steps--today .v2-step--2 .v2-step__signal,
+.v2-steps--today .v2-step--2 .v2-step__interp,
+.v2-steps--today .v2-step__pillar-value {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+.v2-steps--today .v2-step__summary-badge { white-space: normal; }
+.v2-steps--today .v2-step__label,
+.v2-steps--today .v2-step__head > .v2-step__label,
+.v2-steps--today .v2-step__count,
+.v2-steps--today .v2-step--2 .v2-step__signal-label,
+.v2-steps--today .v2-step--2 .v2-step__signal-frame,
+.v2-steps--today .v2-step--2 .v2-step__signal-outer,
+.v2-steps--today .v2-step--2 .v2-step__badge-frame,
+.v2-steps--today .v2-step--2 .v2-step__interp-label,
+.v2-steps--today .v2-step__pillar-label,
+.v2-steps--today .v2-step__precision {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--color-text-muted);
+  white-space: normal;
+}
+.v2-steps--today .v2-step--2 .v2-step__reaction {
+  border-radius: var(--radius-row);
+  padding: var(--space-lg);
+}
+.v2-steps--today .v2-step__pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.v2-steps--today :is(.v2-step__next, .v2-step__act, .v2-step__draw, .v2-step__to3, .v2-step__to4, .v2-step__home-link) {
+  min-width: 48px;
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-xl);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  white-space: normal;
+  overflow-wrap: break-word;
+  position: static;
+  flex-shrink: 0;
+}

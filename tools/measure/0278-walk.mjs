@@ -47,8 +47,13 @@ class El {
   }
   focus(options) { document.activeElement = this; this.focusOptions = options; }
   addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
-  appendChild(n) { this.children.push(n); return n; }
-  append(...n) { this.children.push(...n); }
+  appendChild(n) { this.children.push(n); n.parentNode = this; return n; }
+  append(...n) { for (const child of n) this.appendChild(child); }
+  removeChild(n) {
+    const at = this.children.indexOf(n);
+    if (at < 0) throw new Error('removeChild: not a child');
+    this.children.splice(at, 1); n.parentNode = null; return n;
+  }
   /** ★사람의 클릭 — 하네스가 상태를 만지지 않고 **핸들러를 부른다**. */
   click() {
     const fns = this._listeners.click || [];

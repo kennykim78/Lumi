@@ -3,11 +3,11 @@
  *
  * ★한 줄: 걸음 ① 풀이(`{interp}` · strength 로 갈린다)는 걸음 ① 의 **유일한 결과**인데 머리 요약 줄
  *   「{q1} · {interp}」 한 줄 말줄임에 잘려 **어디서도 끝까지 안 읽혔다**. ⇒ 요약 줄 값 = 풀이 하나 · 말줄임 0 ·
- *   두 줄 허용(`keep-all` · 라벨 윗줄 정렬). ③전 걸음 2 요약 줄은 **한 줄 말줄임 그대로**(규칙이 새지 않았나).
+ *   두 줄 허용(`keep-all` · 라벨 윗줄 정렬). RC40은 ③전 걸음 2 요약도 줄 수 상한 없이 전부 표시한다.
  *
  *   M1 430px × strength 넷(balanced·strong·uncertain·weak) — 값 == 팩 풀이 · `scrollWidth ≤ clientWidth`.
  *   M2 ★**두 줄 경로를 실제로 태운다** — 360px · 가장 긴 풀이(26자) → 줄 수 2 · 넘침 0 · 낱말 안 끊김 0 ·
- *      그리고 같은 판 ③전 걸음 2 요약 줄 = 줄 수 1. (430px 만 재면 여유 0.5px 로 한 줄이라 접힘이 한 번도 안 돈다 · `0315 §11-2` 1)
+ *      같은 판 ③전 요약은 자연 줄바꿈 + 모든 줄 높이 + 넘침 0(RC40).
  *
  * ★대조군: 풀이 글자는 **디스크 팩**(`content/ko/_v2/step.json`)에서 따로 읽는다. 줄 수는 글자 노드의 Range 조각(줄 상자) 수로 센다.
  * ⚠️안 보는 것: 실제 기기 글꼴(시험은 앱 CSS·웹 글꼴 준비 뒤 측정) · 360·430 밖의 폭 · 다크 · vi · 다른 걸음 요약 줄(③전 걸음 2 하나만).
@@ -194,7 +194,7 @@ function walkAll() {
             const lines = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
             const h = el.getBoundingClientRect().height;
             const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2;
-            return { text: el.textContent, lines, boxLines: Math.round(h / lh), white: getComputedStyle(el).whiteSpace };
+            return { text: el.textContent, lines, boxLines: Math.round(h / lh), white: getComputedStyle(el).whiteSpace, overflow: el.scrollWidth > el.clientWidth, fullHeight: h >= lines * lh - 1 };
           }, STEP3);
           at360 = { one, pre3 };
         } finally { await ctx.close(); }
@@ -231,7 +231,7 @@ test('M1 ★★430px · strength 넷(balanced·strong·uncertain·weak) — 걸�
   assert.deepEqual(bad, [], `★걸음 ① 요약 줄 ${bad.length}/${at430.length}`);
 });
 
-test('M2 ★★360px · 26자 풀이 — 줄 수 2 · 넘침 0 · 낱말 안 끊김 0 · ③전 걸음 2 요약 줄 = 줄 수 1', OPTS, async () => {
+test('M2 RC40 — 360px 첫 풀이 두 줄 유지 · ③전 요약 자연 줄바꿈/전체 높이/넘침 0', OPTS, async () => {
   const { at360: { one, pre3 } } = await walkAll();
   const bad = [];
   if (!one) bad.push('걸음 ① 요약 줄이 없다');
@@ -242,6 +242,11 @@ test('M2 ★★360px · 26자 풀이 — 줄 수 2 · 넘침 0 · 낱말 안 끊
     if (one.split.length) bad.push(`낱말 안에서 끊김 ${one.split.join('·')}`);
   }
   if (!pre3) bad.push('③전 걸음 2 요약 줄이 안 보인다');
-  else if (pre3.lines !== 1 || pre3.boxLines !== 1) bad.push(`③전 걸음 2 요약 줄 줄 수 ${pre3.lines}/${pre3.boxLines}(1 이어야 한다 · white-space ${pre3.white})`);
+  else {
+    assert.equal(pre3.white, 'normal');
+    assert.equal(pre3.overflow, false);
+    assert.equal(pre3.fullHeight, true);
+    assert.equal(pre3.lines, pre3.boxLines);
+  }
   assert.deepEqual(bad, [], `★두 줄 경로 ${bad.length}`);
 });

@@ -5,7 +5,7 @@
  *   H0 대조군 — 토큰이 있다(type-h1 26/34/600 · type-body 15/24) · 공용 summary 토큰 12.5px · 컴프 반입본(RC36-Z 2a · 4a)에서 같은 값을 다시 뽑는다(0 매치 금지).
  *   H1 홈 사람 카드 조언 줄 = `var(--type-body-size)` · `var(--type-body-line)` (옛 12.5px · 1.45 0).
  *   H2 ★실렌더 360 · 390 — 오늘 첫 걸음 첫 해석 계산값 26px/34px/600 · 글자 = 팩 풀이(기존 문장 그대로) · 넘침 0 · 라벨이 해석 위 · 첫 걸음 도구 액션 0 · 걸음 구조 4.
- *   H3 ★소비처 한정 — 걸음 ③전 요약 줄 계산값은 공용 summary 토큰(12.5px) 그대로.
+ *   H3 RC40 — 걸음 ③전 요약 15/24. 공용 summary 토큰 12.5px 잠금(H0)은 유지.
  *
  * 관측 범위(적는다): H1 은 `homeHtml` 문자열(인라인 스타일)만 본다 — 실렌더 15px 는 캡처 하네스가 잰다. H2·H3 은 Chromium 1종 · 한 표본(balanced · 1980-01-02 · 시계 고정 날) ·
  *   라이트 · ko. 안 보는 것: 다크 · vi · 실기기 글꼴 · 다른 strength 풀이의 줄 수(M-시험이 잰다).
@@ -163,9 +163,10 @@ test('H2 ★실렌더 360 · 390 — 오늘 첫 걸음 첫 해석 26/34/600 · �
   }
 });
 
-test('H3 ★소비처 한정 — 걸음 ③전 요약 줄은 공용 summary 토큰(12.5px) 그대로', OPTS, async () => {
+test('H3 RC40 — 오늘 걸음 ③전 요약 15/24 · 공용 토큰은 H0에서 불변', OPTS, async () => {
   const r = await walkAll();
   assert.ok(r.pre3, '③전 걸음 2 요약 줄이 안 보인다');
-  assert.equal(r.pre3.size, '12.5px');
+  assert.equal(r.pre3.size, '15px');
+  assert.equal(r.pre3.line, '24px');
   assert.notEqual(r.pre3.weight, '600');
 });
