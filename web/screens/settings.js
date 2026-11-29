@@ -207,11 +207,12 @@ export function mountSettings(container, ctx, handlers = {}) {
  *   칩 꼴 = 7e 칩(셋 같은 폭 · 사이 8 · 반경 14 · 위아래 13 · 15px) · 고른 칩 = 설정 주 색 --color-primary 채움 + 흰 글자 + 1.5 테두리 + 600.
  *   ⛔장밋빛 0(장밋빛 = 궁합 면 색). 「몰라요」 = 값 없음(안 넣음과 같은 값).
  * @param {'F'|'M'|null} selected 지금 고른 값
+ * @param {boolean} unknownPicked 이번 편집에서 몰라요를 직접 눌렀는지(영속 상태 아님)
  * @returns {string}
  */
-export function genderEditorHtml(selected) {
+export function genderEditorHtml(selected, unknownPicked = false) {
   const chip = (c) => {
-    const on = c.value === selected && c.value !== null;
+    const on = c.value === selected && (c.value !== null || unknownPicked);
     const look = on
       ? 'background:var(--color-primary);color:var(--color-on-primary);border:1.5px solid var(--color-primary);font-weight:600;'
       : 'background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);';

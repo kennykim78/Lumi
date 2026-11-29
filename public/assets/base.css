@@ -3036,6 +3036,43 @@ html:has(.onboarding-profile .onb-dock) {
   border-top: 1px solid var(--color-border);
 }
 
+/* RC40 QA2-SETTINGS-EDIT-01: 설정 안에만 적용. 공유 입력/칩과 삭제 슬롯은 그대로. */
+.settings-edit .settings-row[aria-expanded="true"] .settings-row__chevron {
+  transform: rotate(90deg);
+}
+.settings-edit .settings-row[aria-expanded="true"] .settings-row__value {
+  color: var(--color-text);
+}
+.settings-edit .settings-row__value--unset,
+.settings-edit .settings-row[aria-expanded="true"] .settings-row__value--unset {
+  color: var(--color-text-muted);
+}
+.settings-edit .settings-row__value {
+  max-width: 50%;
+  overflow-wrap: anywhere;
+}
+.settings-edit .settings-row[data-row]:not([data-row="delete"]) :is(.settings-row__label, .settings-row__value) {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+}
+.settings-edit .settings-editor__actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+.settings-edit .settings-editor__actions > .btn {
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--space-sm);
+}
+.settings-edit :is([data-slot="name"], [data-slot="birth"], [data-slot="hour"], [data-slot="gender"], [data-slot="language"]) :is(.btn, input, select, [data-gender]) {
+  min-height: 48px;
+  min-width: 48px;
+}
+.settings-edit .settings-editor__actions > .btn {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+}
+
 /* ── V6-3b People 상세 상단 내비(comp 4d) — ‹ 뒤로 + 중앙 라벨 ── */
 .detail-nav {
   display: flex;

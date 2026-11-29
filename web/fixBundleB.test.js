@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BEFORE = process.env.B1_BEFORE === '1';
-const OUT = resolve(ROOT, BEFORE ? '_workspace/qa2-1127/fix-b1-before/run' : '_workspace/qa2-1127/fix-b1-browser');
+const OUT = process.env.RC40_SETTINGS_OUT ? resolve(ROOT, process.env.RC40_SETTINGS_OUT, 'existing-b') : resolve(ROOT, BEFORE ? '_workspace/qa2-1127/fix-b1-before/run' : '_workspace/qa2-1127/fix-b1-browser');
 const KO = JSON.parse(readFileSync(resolve(ROOT, 'i18n/ko.json'), 'utf8'));
 const APP = readFileSync(resolve(ROOT, BEFORE ? '_workspace/qa2-1127/fix-b1-before/app.js.txt' : 'web/app.js'), 'utf8');
 const VI = JSON.parse(readFileSync(resolve(ROOT, 'i18n/vi.json'), 'utf8'));
@@ -126,7 +126,7 @@ test('B 5-4 이름을 비우면 기존 저장 규칙 유지 + 기본 표시 안�
   const { page } = await session(t);
   await page.locator('[data-row="name"]').click();
   await page.locator('[data-slot="name"] input').fill('   ');
-  await page.locator('[data-slot="name"] button').click();
+  await page.locator('[data-slot="name"]').getByRole('button', { name: KO.common.save, exact: true }).click(); // RC40 취소 버튼과 구분
   const state = await snap(page, 'name');
   assert.equal(await page.evaluate(() => localStorage.getItem('lumi:selfName')), null);
   assert.match(state.text, /이름을 비웠어요/);

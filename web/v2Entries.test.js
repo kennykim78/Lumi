@@ -440,8 +440,9 @@ test('EN19 ★(QX4) 성별 저장은 **고른 칩 값**을 쓴다 — 여성/남
     const inner = { listeners: {}, innerHTML: '', addEventListener(t, f) { inner.listeners[t] = f; }, querySelector: () => null };
     let made = 0;
     const el = () => { made += 1; return made === 1 ? { appendChild() {} } : inner; };
-    const fn = new Function('rowKey', 'el', 'getSelfGender', 'setSelfGender', 'genderEditorHtml', 'refresh', `${blk}`);
-    fn('gender', el, () => initial, (v) => saved.push(v), () => '', () => {});
+    // RC40: 저장값 snapshot을 받는다. 칩→setter F/M/null 다섯 행동 단언은 유지한다.
+    const fn = new Function('rowKey', 'el', 'snapshot', 'setSelfGender', 'genderEditorHtml', 'refresh', `${blk}`);
+    fn('gender', el, { value: initial }, (v) => saved.push(v), () => '', () => {});
     const click = (matches, attr) => ({ target: { closest: (sel) => (matches(sel) ? { getAttribute: () => attr, focus() {} } : null) } });
     if (chipValue !== undefined) inner.listeners.click(click((s) => s === '[data-gender]', chipValue));
     inner.listeners.click(click((s) => s === '[data-act="gender-save"]', null));

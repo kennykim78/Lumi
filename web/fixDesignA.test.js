@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const OUT = resolve(ROOT, '_workspace/design/RC39', process.env.A_PHASE === 'red' ? 'a-red' : 'a-green');
+const OUT = process.env.RC40_SETTINGS_OUT ? resolve(ROOT, process.env.RC40_SETTINGS_OUT, 'existing-a') : resolve(ROOT, '_workspace/design/RC39', process.env.A_PHASE === 'red' ? 'a-red' : 'a-green');
 const KO = JSON.parse(readFileSync(resolve(ROOT, 'i18n/ko.json'), 'utf8'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 mkdirSync(OUT, { recursive: true });
@@ -174,7 +174,7 @@ test('5-5 설정 생일: 빈칸/미완성/미래/없는 날/국가 하한 전부
   await page.locator('[data-row="birth"]').click();
   const slot = page.locator('[data-slot="birth"]');
   const input = slot.locator('input[inputmode="numeric"]');
-  const save = slot.locator('button.btn--ghost');
+  const save = slot.getByRole('button', { name: KO.common.save, exact: true }); // RC40 취소/저장 두 버튼
   const before = api.length;
   const cases = [['', KO.today.needBirth], ['1990.05', KO.birth.fillAll], ['2027.01.01', KO.birth.future],
     ['1990.02.31', KO.birth.invalidDay.replace('{year}', '1990').replace('{month}', '2').replace('{days}', '28')],

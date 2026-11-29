@@ -7343,7 +7343,7 @@ function personMeetupsSection(person) {
  *   편집기 슬롯(입력 중인 폼)까지 통째로 사라진다(입력값 유실 회귀 방지). */
 function renderSettings() {
   const wrap = el('section', 'stack--loose stack');
-  const moduleEl = el('div');
+  const moduleEl = el('div', 'settings-edit');
   wrap.appendChild(moduleEl);
 
   const buildCtx = () => ({
@@ -7394,11 +7394,11 @@ function settingsRowValue(rowKey) {
     return typeof h === 'number' ? { valueText: settingsHourLabel(h) } : { valueText: t('saju.hourUnknown'), unset: true };
   }
   if (rowKey === 'gender') {
-    /* ★21d — 안 넣음 · 몰라요 = 「모름」(태어난 시 행과 같은 흐린 값 · 같은 키). */
+    /* RC40: null의 표시 = 미설정. 명시적 몰라요는 이번 draft에서만 구별한다. */
     const g = getSelfGender();
     if (g === 'F') return { valueText: t('settings.genderFemale') };
     if (g === 'M') return { valueText: t('settings.genderMale') };
-    return { valueText: t('saju.hourUnknown'), unset: true };
+    return { valueText: t('settings.notSet'), unset: true };
   }
   if (rowKey === 'language') {
     return { valueText: t(getLanguage() === 'vi' ? 'settings.langVi' : 'settings.langKo') };
@@ -7426,13 +7426,27 @@ function openSettingsRow(moduleEl, rowKey) {
   if (row && typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
 }
 
-/* 슬롯 행 탭 → 편집기 여닫기(최초 오픈 시 1회 빌드 · 원본 settingsDrilldownRow 규약 그대로). */
+/* RC40: 저장형 슬롯은 열 때 저장값 snapshot, 취소/재탭은 원복. 삭제의 기존 수명은 유지한다. */
 function onSettingsRowTap(moduleEl, rowKey) {
   const row = moduleEl.querySelector(`[data-row="${rowKey}"]`);
   const slot = moduleEl.querySelector(`[data-slot="${rowKey}"]`);
   if (!slot) return;
   const open = slot.hidden;
-  if (open && !slot.dataset.built) {
+  const cancellable = ['birth', 'name', 'hour', 'gender'].includes(rowKey);
+  if (cancellable) {
+    const snapshot = open ? undefined : slot.firstElementChild.settingsSnapshot;
+    const editor = settingsBuildEditor(rowKey, moduleEl, snapshot);
+    const save = editor.querySelector('button.btn--ghost');
+    const actions = el('div', 'settings-editor__actions');
+    const cancel = el('button', 'btn btn--ghost tap', t('common.cancel'));
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => onSettingsRowTap(moduleEl, rowKey));
+    save.before(actions);
+    actions.append(cancel, save);
+    slot.replaceChildren(editor);
+    slot.dataset.built = '1';
+    if (open) settingsRowRefresh(moduleEl, rowKey);
+  } else if (open && !slot.dataset.built) {
     slot.appendChild(settingsBuildEditor(rowKey, moduleEl));
     slot.dataset.built = '1';
   }
@@ -7441,16 +7455,23 @@ function onSettingsRowTap(moduleEl, rowKey) {
 }
 
 /* 슬롯별 편집기 UI(원본 buildEditor 바디 그대로 · refresh()→settingsRowRefresh 부분 갱신). */
-function settingsBuildEditor(rowKey, moduleEl) {
+function settingsBuildEditor(rowKey, moduleEl, saved) {
   const refresh = () => settingsRowRefresh(moduleEl, rowKey);
+  const snapshot = saved || (
+    rowKey === 'birth' ? { birth: getSelfBirth(), meta: getSelfBirthCal() } :
+    rowKey === 'name' ? { value: getSelfName() } :
+    rowKey === 'hour' ? { value: getSelfBirthHour() } :
+    rowKey === 'gender' ? { value: getSelfGender() } : null
+  );
 
   if (rowKey === 'birth') {
     const box = el('div', 'stack--tight stack');
+    box.settingsSnapshot = snapshot;
     box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
     // 표준 생년월일 입력(텍스트 SoT + 자체 피커) — 네이티브 date 금지(0334 §3 B7). 저장값은 같은 'YYYY-MM-DD'.
     // ★온보딩 4b 와 같은 칸(W6 · 판정 0360 O1 ④) — 양력·음력 고르기 · 음력 달 · 윤달 줄 · 안 B 여닫이.
     //   다시 열 때 = 음력 메타의 **음력 날짜 글자** · 음력 골라짐 · 윤달 답 복원(C9 · §10-5) — 양력 사용자는 옛 프리필 그대로.
-    const restore = entryFromMeta(getSelfBirthCal(), getSelfBirth() || '');
+    const restore = entryFromMeta(snapshot.meta, snapshot.birth || '');
     const calendar = selfBirthCalendar(restore);
     // 국가별 최소연령은 편집기를 세울 때 미리 읽는다 → 저장 탭은 동기 그대로(준비 전 탭만 한 번 기다림).
     //   C199 — 칸(피커 라벨)보다 먼저 선언한다: 피커가 「나」 하한 미달 문장을 그릴 때 이 값을 읽는다.
@@ -7462,7 +7483,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       birthHint: t('birth.hint'),
       showNickname: false,
       max: todayStr(),
-      value: calendar ? restore.text : (getSelfBirth() || ''),
+      value: calendar ? restore.text : (snapshot.birth || ''),
       pickerLabels: buildBirthPickerLabels({ selfMinAge: () => (minAge != null ? minAge : fallbackMinAge(getCountry())) }), // C199 — 「나」 칸: 하한 미달 = 기존 나이 문장
       pickerOpen: 'collapsible',
       calendar,
@@ -7497,6 +7518,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       if (!birth && !typed.trim()) { showBirthError(t('today.needBirth')); return; }
       // 0336 A5 — 온보딩과 같은 연령 상수(getMinAge: KR 13·VN 16)·같은 판정(selfBirthVerdict). 미달 문구 = onboarding.tooYoung({age}) — 온보딩과 같은 키(고정 만 10세 문구는 실제 하한과 달라 거짓).
       if (minAge == null) await minAgeReady;
+      if (!saveBtn.isConnected) return; // 대기 중 취소/재탭으로 버린 편집기는 저장하지 않는다.
       const verdict = birth ? selfBirthVerdict(birth, minAge) : 'invalid';
       if (verdict === 'tooYoung') {
         if (input.validate() === 'error') { showBirthError(); return; }
@@ -7510,6 +7532,8 @@ function settingsBuildEditor(rowKey, moduleEl) {
       fieldError(numericField, null);
       getSoloUser(birth, { language: getLanguage(), country: getCountry(), today: todayStr() });
       setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
+      snapshot.birth = birth;
+      snapshot.meta = read.meta;
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
       refresh();
     });
@@ -7519,15 +7543,18 @@ function settingsBuildEditor(rowKey, moduleEl) {
 
   if (rowKey === 'name') {
     const box = el('div', 'stack--tight stack');
-    box.appendChild(el('p', 't-caption t-muted', t('settings.selfNameHint')));
+    box.settingsSnapshot = snapshot;
+    const field = el('label', 'field');
+    field.appendChild(el('span', 'field__label', t('settings.rowName')));
     const input = el('input', 'input');
     input.type = 'text';
     input.autocomplete = 'off';
     input.setAttribute('aria-label', t('settings.rowName'));
     input.placeholder = t('me');
-    const cur = getSelfName();
+    const cur = snapshot.value;
     if (cur && cur !== 'skip') input.value = cur;
-    box.appendChild(input);
+    field.appendChild(input);
+    box.append(field, el('p', 't-caption t-muted', t('settings.selfNameHint')));
     const note = el('p', 'form-note');
     note.hidden = true;
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
@@ -7535,6 +7562,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
     saveBtn.addEventListener('click', () => {
       const v = input.value.trim();
       setSelfName(v && v !== t('me') ? v : null);
+      snapshot.value = v && v !== t('me') ? v : null;
       note.hidden = false;
       note.textContent = t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') });
       refresh();
@@ -7545,12 +7573,13 @@ function settingsBuildEditor(rowKey, moduleEl) {
 
   if (rowKey === 'hour') {
     const box = el('div', 'stack--tight stack');
+    box.settingsSnapshot = snapshot;
     box.appendChild(el('p', 't-caption t-muted', t('saju.hourPrompt')));
     const hourCtl = HourSelect({
       label: t('settings.selfHour'),
       unknownLabel: t('saju.hourUnknown'),
       options: buildHourOptions(),
-      value: getSelfBirthHour(),
+      value: snapshot.value,
     });
     box.appendChild(hourCtl.el);
     const note = el('p', 'form-note');
@@ -7559,6 +7588,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
     saveBtn.type = 'button';
     saveBtn.addEventListener('click', () => {
       setSelfBirthHour(hourCtl.read());
+      snapshot.value = hourCtl.read();
       note.hidden = false; note.textContent = t('settings.selfBirthSaved');
       refresh();
     });
@@ -7570,9 +7600,17 @@ function settingsBuildEditor(rowKey, moduleEl) {
     /* ★21d 성별(선택) 슬롯(판 RC30-T · 0394 §2-2) — 칩을 고르고 「저장하기」. ⛔이 기기 lumi: 키 하나 · 서버 0.
        칩 = 고르기만(저장 전) · 「몰라요」 = 값 없음(안 넣음과 같은 값 · 대운 = 성별 없음 판). */
     const box = el('div', 'stack--tight stack');
-    let picked = getSelfGender();
+    box.settingsSnapshot = snapshot;
+    let picked = snapshot.value;
+    let unknownPicked = false;
     const inner = el('div', 'stack--tight stack');
-    const draw = () => { inner.innerHTML = genderEditorHtml(picked); };
+    const draw = () => {
+      const group = inner.querySelector('[role="radiogroup"]');
+      if (!group) { inner.innerHTML = genderEditorHtml(picked, unknownPicked); return; }
+      const next = el('div');
+      next.innerHTML = genderEditorHtml(picked, unknownPicked);
+      group.replaceWith(next.querySelector('[role="radiogroup"]'));
+    };
     draw();
     inner.addEventListener('click', (ev) => {
       const target = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
@@ -7580,6 +7618,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       if (chip) {
         const v = chip.getAttribute('data-gender');
         picked = v === 'F' || v === 'M' ? v : null;
+        unknownPicked = v === '';
         draw();
         const again = inner.querySelector(`[data-gender="${picked || ''}"]`);
         if (again) again.focus();
@@ -7587,6 +7626,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       }
       if (target && target.closest('[data-act="gender-save"]')) {
         setSelfGender(picked);
+        snapshot.value = picked;
         refresh();
       }
     });
@@ -7617,6 +7657,7 @@ function settingsBuildEditor(rowKey, moduleEl) {
       }
     });
     field.appendChild(select);
+    field.appendChild(el('p', 't-caption t-muted', t('settings.languageImmediate')));
     return field;
   }
 
