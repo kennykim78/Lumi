@@ -6,7 +6,7 @@
  *   T3 피커(연 select + 월 select + 일 칸) 로 고른 날 → 저장 → 같은 ISO.
  *   T4 미래 → `birth.future` · 오늘·만 10세 미만 → `onboarding.tooYoung`{13}(「나」 칸 · C199) · 달력에 없는 날 → `birth.invalid`(전부 인라인) · 덜 적음 → `birth.fillAll`(0364 O2) ·
  *      빈 값만 `today.needBirth` · 저장값 불변 (0334 B7 qa: 값이 보이는데 「넣어주세요」는 틀린 말이었다).
- *   T5 다른 행(이름·생시·언어·삭제)의 편집기·행 outerHTML 이 **부모 커밋 고정본**과 바이트 같다
+ *   T5 다른 행(이름·생시·언어·삭제)의 편집기·행 outerHTML = **부모 커밋 고정본** + 명시된 RC40 차이 각 1회
  *      (`settingsBirthInput.parent-rows.json` · 덤프는 `B7_DUMP` 가 있으면 파일로). 뮤테이션 M4(이름 placeholder 'MUT') = 빨강.
  *
  * ⚠️ 안 보는 것: 생일 외 행의 픽셀 · vi · 실제 모바일 키패드. 무겁다(브라우저) — playwright 없으면 건너뛴다.
@@ -18,6 +18,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { walkSettingsDelete } from '../tools/harness-settings-delete.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -142,6 +143,7 @@ function walk() {
       // T5 다른 행 DOM
       const others = {};
       for (const k of OTHER_ROWS) {
+        if (k === 'delete') { others[k] = await walkSettingsDelete(page); continue; }
         await page.locator(`[data-row="${k}"]`).click();
         others[k] = await page.locator(`[data-slot="${k}"]`).evaluate((s) => s.outerHTML);
       }
@@ -293,7 +295,7 @@ test('T4 ★미래 → birth.future · 오늘·만 10세 미만 → onboarding.t
   }
 });
 
-test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML = 부모 커밋 그대로 + 의도된 차이 성별 1 행(예외 1)', { skip: SKIP }, async (t) => {
+test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이 각 1회 · 성별 추가 1행 · 삭제는 빈 숨김/바로 확인', { skip: SKIP }, async (t) => {
   const r = await walk();
   if (process.env.B7_DUMP) {
     writeFileSync(process.env.B7_DUMP, `${JSON.stringify({ others: r.others, otherRows: r.otherRows }, null, 1)}\n`);
@@ -302,7 +304,7 @@ test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML 
   /* ★2026-11-23(RC38-UX 글자 표 · saju.hourUnknown 「모름」 → 「몰라요」) — 고정본은 부모 커밋 바이트 그대로 두고 **의도된 글자 차이를 목록으로** 적용한다
    *   (고정본을 고치면 「부모 그대로」가 사라진다). 차이 1 개 · 적용 자리는 정확히 1 곳이어야 한다(0 곳 = 조용한 무작동). */
   const COPY_DELTA = [['hour', '<option value="unknown">모름</option>', '<option value="unknown">몰라요</option>']];
-  // RC40 정본 :74~75: 부모 고정본은 보존. 의도된 구조 차이 5곳만 정확히 1회씩 적용한다.
+  // RC40 SETTINGS-EDIT 5곳 + DELETE 1곳. 부모 고정본은 보존하고 각각 정확히 1회 적용한다.
   const oldSave = `<button class="btn btn--ghost tap" type="button">${KO.common.save}</button>`;
   const actions = `<div class="settings-editor__actions"><button class="btn btn--ghost tap" type="button">${KO.common.cancel}</button>${oldSave}</div>`;
   const EDIT_DELTA = [
@@ -311,6 +313,7 @@ test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML 
     ['name', `placeholder="${KO.me}">`, `placeholder="${KO.me}"></label><p class="t-caption t-muted">${KO.settings.selfNameHint}</p>`],
     ['hour', oldSave, actions],
     ['language', '</select></label>', `</select><p class="t-caption t-muted">${KO.settings.languageImmediate}</p></label>`],
+    ['delete', `<div data-slot="delete" class="settings-editor" data-built="1"><div class="stack--tight stack"><button class="btn btn--primary btn--block tap" type="button">${KO.settings.deleteData}</button></div></div>`, '<div data-slot="delete" class="settings-editor" hidden=""></div>'],
   ];
   const expectOf = (k) => COPY_DELTA.filter(([dk]) => dk === k).reduce((s, [, from, to]) => {
     assert.equal(s.split(from).length - 1, 1, `${k} 고정본에 글자 차이 자리가 정확히 1 곳이 아니다: ${from}`);
@@ -319,8 +322,9 @@ test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML 
     assert.equal(s.split(from).length - 1, 1, `${k} RC40 구조 차이 자리 1/1`);
     return s.replace(from, to);
   }, PARENT_EXPECT.others[k]));
-  assert.equal(EDIT_DELTA.length, 5);
-  t.diagnostic('RC40 구조 차이 5(name label/안내 순서/행동, hour 행동, language 안내); 삭제 슬롯 차이 0');
+  assert.equal(EDIT_DELTA.length, 6);
+  assert.equal(EDIT_DELTA.filter(([k]) => k === 'delete').length, 1);
+  t.diagnostic('RC40 편집 차이 5 + 삭제 슬롯 → 빈 숨김 차이 1; 각 고정본에 정확히 1회 적용');
   t.diagnostic(`T5 의도된 글자 차이 ${COPY_DELTA.length}(${COPY_DELTA.map(([k]) => k)})`);
   for (const k of OTHER_ROWS) {
     assert.ok(r.others[k].length > 0, `${k} 편집기가 안 섰다`);
@@ -331,13 +335,18 @@ test('T5 ★다른 행(이름·생시·언어·삭제) 편집기·행 outerHTML 
    *  성별 행을 비교에서 빼면 「통과」가 아무것도 안 보장한다 → 예외 목록을 적고 개수를 단언한다(예외 1).
    *  뮤턴트: 성별 라벨 한 글자 바꿈(MU-T5) · 옛 4행 중 하나 바꿈 = 빨강. */
   const rowKey = (h) => (/data-row="([^"]+)"/.exec(h) || [])[1];
-  /* ★2026-11-23(RC38-UX · saju.hourUnknown) — 시 행 값 「모름」 → 「몰라요」 도 같은 의도된 글자 차이다(고정본 시 행 1 곳 · 성별 행은 고정본에 없는 추가 행이라 아래 정규식이 따로 본다). */
-  const ROW_DELTA = [['hour', 'settings-row__value--unset">모름<', 'settings-row__value--unset">몰라요<']];
+  /* RC38 시 행 글자 1곳 + RC40 DELETE 행 접힘 1곳. 부모는 삭제 슬롯을 열어 true였고 지금은 확인 중에도 false다. */
+  const ROW_DELTA = [
+    ['hour', 'settings-row__value--unset">모름<', 'settings-row__value--unset">몰라요<'],
+    ['delete', 'aria-expanded="true"', 'aria-expanded="false"'],
+  ];
+  assert.equal(ROW_DELTA.length, 2);
   const parentRows = PARENT_EXPECT.otherRows.split('\n').map((h) => ROW_DELTA.filter(([k]) => k === rowKey(h)).reduce((s, [, from, to]) => {
     assert.equal(s.split(from).length - 1, 1, `${rowKey(h)} 행 고정본에 글자 차이 자리가 정확히 1 곳이 아니다`);
     return s.replace(from, to);
   }, h));
   assert.equal(parentRows.filter((h) => rowKey(h) === 'hour').length, 1, '고정본에 시 행이 정확히 1 개가 아니다(행 글자 차이 무작동 방지)');
+  assert.equal(parentRows.filter((h) => rowKey(h) === 'delete').length, 1, '고정본 삭제 행 차이도 정확히 1회 적용');
   const nowRows = r.otherRows.split('\n');
   const INTENDED_ADDED = ['gender'];
   const added = nowRows.filter((h) => !parentRows.includes(h));

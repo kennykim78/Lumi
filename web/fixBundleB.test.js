@@ -137,7 +137,7 @@ test('B 5-9 삭제 확인에 실제 대상 이름 표시, 취소는 보존', asy
   const { page } = await session(t);
   await go(page, '#/people/p1');
   await page.locator('.person-delete-btn').click();
-  const body = await page.locator('.feedback-dialog__body').innerText();
+  const body = await page.locator('.feedback-dialog__title').innerText(); // RC40 대상 문장을 제목으로 전사
   await page.getByRole('button', { name: KO.common.cancel, exact: true }).click();
   await page.locator('[role="dialog"]').waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lumi:people')).length), 1);
@@ -181,7 +181,6 @@ test('B 5-15 저장소 삭제 실패는 성공이라고 말하지 않고 재시�
     };
   });
   await page.locator('[data-row="delete"]').click();
-  await page.locator('[data-slot="delete"] button').click();
   await page.getByRole('button', { name: KO.settings.deleteConfirmYes, exact: true }).click();
   await page.locator('.onboarding-profile').waitFor();
   assert.ok(!(await page.locator('.feedback-toast').innerText()).includes(KO.feedback.localDataDeleted));
@@ -195,7 +194,6 @@ test('B 5-15 저장소 삭제 실패는 성공이라고 말하지 않고 재시�
 for (const width of [360, 390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후 온보딩·스크롤·안내·뒤로`, async t => {
   const { page } = await session(t, width);
   await page.locator('[data-row="delete"]').click();
-  await page.locator('[data-slot="delete"] button').click();
   const confirmBody = await page.locator('.feedback-dialog__body').innerText();
   await page.getByRole('button', { name: KO.settings.deleteConfirmYes, exact: true }).click();
   await page.locator('[role="dialog"]').waitFor({ state: 'detached' });
@@ -224,7 +222,6 @@ for (const width of [360, 390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후
   assert.equal(await page.evaluate(() => localStorage.getItem('lumi:selfBirth')), '1990-05-17');
   // 재입력 후 다시 삭제해 새로고침까지 같은 온보딩으로 이어지는지 본다.
   await page.locator('[data-row="delete"]').click();
-  await page.locator('[data-slot="delete"] button').click();
   await page.getByRole('button', { name: KO.settings.deleteConfirmYes, exact: true }).click();
   await page.locator('.onboarding-profile').waitFor();
   await page.reload();

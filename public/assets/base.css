@@ -4683,6 +4683,43 @@ body.has-tabbar .install-banner {
   border: none;
 }
 
+/* RC40 QA2-DELETE-9c-R1: 두 삭제 확인에만 적용. 토큰/기본 확인창은 불변. */
+.feedback-dialog--delete {
+  width: calc(100% - 2 * var(--space-lg));
+  max-height: 80%;
+  overflow: auto;
+  box-shadow: none;
+}
+.feedback-dialog--delete > * { flex-shrink: 0; max-width: 100%; }
+.feedback-dialog--delete .feedback-dialog__title {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line);
+  overflow-wrap: anywhere;
+}
+.feedback-dialog--delete .feedback-dialog__body {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.feedback-dialog--delete .feedback-dialog__actions {
+  gap: var(--space-sm);
+  margin-top: 0;
+}
+.feedback-dialog--delete .feedback-dialog__actions .btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: var(--space-sm);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.feedback-dialog--delete .feedback-dialog__cancel {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
 /* 계층 1 — 인라인 필드 에러(라일락 톤 캡션) */
 .feedback-field-error {
   display: flex;

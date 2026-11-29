@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { walkSettingsDelete } from '../tools/harness-settings-delete.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 let SKIP = false;
@@ -127,15 +128,15 @@ test('E4 slot padding 12/18/18 unchanged', { skip: SKIP }, async () => {
 });
 
 /* ───────────────────────── 0362 S — 잠금 넓힘 ─────────────────────────
- *   F1 360 폭 · F2 다크(prefers-color-scheme) · F3 언어(vi) · F4 언어/삭제 편집 슬롯 · F5 윤달 3 열 트랙.
- *   ⚠️삭제 슬롯은 같은 .settings-editor 라 흰 바탕 + 위 1px = 의도된 번짐(0362 §2-2 3 G3) — 여기서는 「같은 바탕·같은 패딩」만 잠그고 모양은 안 본다.
+ *   F1 360 폭 · F2 다크(prefers-color-scheme) · F3 언어(vi) · F4 언어 슬롯/삭제 바로 확인 · F5 윤달 3 열 트랙.
+ *   RC40 DELETE: 삭제 자리의 빈 숨김/행 탭 후 비표시/확인창/취소를 각 변형에서 잠근다. 남은 슬롯의 모양 단언은 그대로.
  *   ⚠️여전히 안 보는 것: 픽셀 · 삭제 확인 다이얼로그 본문 · 윤달 3 열의 글자 · 시계 고정 2026-08-05 밖. */
 const VARIANTS = {
   narrow: { width: 360, scheme: 'light', lang: 'ko' },
   dark: { width: 390, scheme: 'dark', lang: 'ko' },
   vi: { width: 390, scheme: 'light', lang: 'vi' },
 };
-const SLOT_KEYS = ['birth', 'name', 'hour', 'language', 'delete'];
+const SLOT_KEYS = ['birth', 'name', 'hour', 'language'];
 const variantCache = {};
 function walkVariant(name) {
   variantCache[name] ||= (async () => {
@@ -181,6 +182,7 @@ function walkVariant(name) {
           };
         }, key);
       }
+      out.deleteSlot = await walkSettingsDelete(page);
       // 윤달 3 열 — 생일 슬롯을 다시 열어 음력 1995 · 8월(윤8월 있는 달)로 맞춘다.
       if (!(await page.locator('[data-slot="birth"]').isVisible())) await page.locator('[data-row="birth"]').click(); // 행은 토글 — 이미 열려 있으면 누르지 않는다
       await page.locator('[data-slot="birth"]').waitFor({ state: 'visible' });
@@ -221,6 +223,7 @@ function walkVariant(name) {
 
 function assertSlotLook(r, label, expectTrack = true) {
   assert.deepEqual(r.errors, [], `${label} pageerror`);
+  assert.equal(r.deleteSlot, '<div data-slot="delete" class="settings-editor" hidden=""></div>', `${label} 삭제 자리 빈 숨김`);
   for (const k of SLOT_KEYS) {
     const s = r.slots[k];
     assert.equal(s.cls.includes('settings-editor'), true, `${label} ${k} 클래스`);
@@ -240,24 +243,25 @@ function assertSlotLook(r, label, expectTrack = true) {
   }
 }
 
-test('F1 360 폭: 슬롯 5종(생일·이름·생시·언어·삭제) 바탕/테두리/패딩/넘침 없음', { skip: SKIP }, async () => {
+test('F1 360 폭: 남은 슬롯 4종 바탕/테두리/패딩/넘침 없음 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
   assertSlotLook(await walkVariant('narrow'), '360');
 });
 
-test('F2 다크: 슬롯 5종 바탕 = 다크 surface · 라이트 값과 다르다(스킴이 실제로 먹었다)', { skip: SKIP }, async () => {
+test('F2 다크: 슬롯 4종 바탕 = 다크 surface · 라이트 값과 다름 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
   const d = await walkVariant('dark');
   assertSlotLook(d, 'dark');
   const l = await walkVariant('narrow');
   assert.notEqual(d.slots.birth.surface, l.slots.birth.surface, '다크가 라이트와 같은 surface — prefers-color-scheme 무작동');
 });
 
-test('F3 언어 vi: 슬롯 5종 같은 바탕·패딩(글자가 길어도 넘치지 않는다)', { skip: SKIP }, async () => {
+test('F3 언어 vi: 슬롯 4종 같은 바탕·패딩/넘침 없음 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
   assertSlotLook(await walkVariant("vi"), "vi", false);
 });
 
-test('F4 삭제·언어 슬롯은 생일 슬롯과 같은 .settings-editor 바탕·위 선(의도된 번짐)', { skip: SKIP }, async () => {
+test('F4 언어 슬롯은 생일과 같은 바탕·위 선 · 삭제는 빈 숨김/행 한 번으로 확인창', { skip: SKIP }, async () => {
   const r = await walkVariant('narrow');
-  for (const k of ['language', 'delete']) {
+  assert.equal(r.deleteSlot, '<div data-slot="delete" class="settings-editor" hidden=""></div>');
+  for (const k of ['language']) {
     assert.equal(r.slots[k].bg, r.slots.birth.bg, k);
     assert.equal(r.slots[k].btc, r.slots.birth.btc, k);
     assert.equal(r.slots[k].trackBg, null, `${k} 슬롯엔 트랙 판이 없다`);

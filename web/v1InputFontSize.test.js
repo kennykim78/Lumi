@@ -31,6 +31,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { strictKeys } from '../tools/_strict-keys.mjs';
+import { walkSettingsDelete } from '../tools/harness-settings-delete.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
@@ -100,14 +101,16 @@ const ACTIONS = {
     await page.locator('#onb-hour').waitFor({ state: 'visible' });
   },
   settingsRows: async (page) => {
-    const n = await page.evaluate(() => document.querySelectorAll('[data-act="row"]').length);
-    for (let i = 0; i < n; i++) {
-      await page.evaluate((k) => { const r = document.querySelectorAll('[data-act="row"]')[k]; if (r && r.getAttribute('aria-expanded') !== 'true') r.click(); }, i);
+    const keys = await page.locator('[data-act="row"]').evaluateAll(rows => rows.map(r => r.dataset.row));
+    assert.deepEqual(keys, ['birth', 'name', 'hour', 'gender', 'language', 'delete'], '설정 전 행을 실제로 걷는다');
+    for (const key of keys) {
+      if (key === 'delete') { await walkSettingsDelete(page); continue; }
+      await page.evaluate((k) => { const r = document.querySelector(`[data-row="${k}"]`); if (r && r.getAttribute('aria-expanded') !== 'true') r.click(); }, key);
       await page.waitForFunction((k) => {
-        const row = document.querySelectorAll('[data-act="row"]')[k];
+        const row = document.querySelector(`[data-row="${k}"]`);
         const slot = row && document.querySelector(`[data-slot="${row.dataset.row}"]`);
         return row?.getAttribute('aria-expanded') === 'true' && slot && !slot.hidden && slot.dataset.built === '1';
-      }, i);
+      }, key);
     }
   },
   peopleAdd: async (page) => {

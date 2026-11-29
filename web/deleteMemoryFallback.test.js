@@ -143,9 +143,7 @@ async function deleteMyData(page) {
   const row = page.locator('[data-row="delete"]');
   await row.first().waitFor({ state: 'visible', timeout: 20000 });
   await row.first().click();
-  const open = page.locator('[data-slot="delete"] button.btn--primary');
-  await open.first().waitFor({ state: 'visible' });
-  await open.first().click();
+  // RC40: 삭제 행 1회로 확인창. 메모리 잔존/복원 단언은 그대로 유지한다.
   const yes = page.locator('[role="dialog"] button, [role="alertdialog"] button').filter({ hasText: CONFIRM_YES });
   await yes.first().waitFor({ state: 'visible' });
   await yes.first().click();

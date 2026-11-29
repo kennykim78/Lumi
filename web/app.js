@@ -6877,11 +6877,11 @@ function personDeleteSection(id) {
     const name = getPerson(id)?.nickname || t('people.anonymous');
     const body = t('personDetail.deleteConfirm', { name });
     const ok = await confirmDialog({
-      title: t('people.delete'),
-      body,
+      title: body,
       confirmLabel: t('personDetail.deleteConfirmYes'),
       cancelLabel: t('common.cancel'),
       destructive: true,
+      appearance: 'delete',
     });
     if (!ok) return;                 // 취소·ESC·백·딤 — 아무 일도 안 일어난다
     deletePerson(id);                // 로컬 진실원 삭제(서버 전파 포함) → 목록 복귀.
@@ -7426,8 +7426,9 @@ function openSettingsRow(moduleEl, rowKey) {
   if (row && typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
 }
 
-/* RC40: 저장형 슬롯은 열 때 저장값 snapshot, 취소/재탭은 원복. 삭제의 기존 수명은 유지한다. */
+/* RC40: 저장형 슬롯은 snapshot 원복. 삭제 행은 슬롯을 펼치지 않고 바로 확인한다. */
 function onSettingsRowTap(moduleEl, rowKey) {
+  if (rowKey === 'delete') { confirmSettingsDeletion(); return; }
   const row = moduleEl.querySelector(`[data-row="${rowKey}"]`);
   const slot = moduleEl.querySelector(`[data-slot="${rowKey}"]`);
   if (!slot) return;
@@ -7661,41 +7662,26 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     return field;
   }
 
-  /* rowKey === 'delete' — ★2026-08-26(지시 `0098` 조건 2ⓐ) **인라인 2단계 상자 → `confirmDialog`**.
-   *   `design.md §10` 의 파괴적 액션 규율을 이 자리도 같은 그릇으로 받는다(두 자리 중 둘째).
-   *   ⚠️ 접힘 행은 그대로 둔다 — 행을 열면 **다이얼로그가 뜨고**, 어느 쪽으로 끝나든 행을 닫는다. */
-  const box = el('div', 'stack--tight stack');
-  const collapse = () => {
-    const slot = moduleEl.querySelector('[data-slot="delete"]');
-    const row = moduleEl.querySelector('[data-row="delete"]');
-    if (slot) slot.hidden = true;
-    if (row) row.setAttribute('aria-expanded', 'false');
-  };
-  /* ★여는 버튼은 **행 이름**을 쓴다(`settings.deleteData`). 첫 판은 여기에도 `deleteConfirmYes`
-   *   (「모두 삭제」)를 썼는데 그러면 **같은 말이 화면과 다이얼로그에 두 번** 뜨고,
-   *   ★「확정 라벨이 다이얼로그 밖에 있다」가 되어 `D2` 가 울었다 — **잠금이 제 일을 했다.**
-   *   ⚠️ 인라인 안내문도 뺐다 — **다이얼로그 본문이 같은 문장을 든다**(두 번 말하지 않는다). */
-  const openBtn = el('button', 'btn btn--primary btn--block tap', t('settings.deleteData'));
-  openBtn.type = 'button';
-  box.appendChild(openBtn);
-  openBtn.addEventListener('click', async () => {
-    const ok = await confirmDialog({
-      title: t('settings.deleteData'),
-      body: t('settings.deleteConfirm'),
-      confirmLabel: t('settings.deleteConfirmYes'),
-      cancelLabel: t('common.cancel'),
-      destructive: true,
-    });
-    if (!ok) { collapse(); return; }   // 취소·ESC·백·딤 — 아무것도 안 지운다
-    for (const p of listPeople()) {
-      if (p && p.id) deletePerson(p.id);
-    }
-    const cleared = clearAllLocal();
-    await restartAfterDataDeletion(cleared);
-    // ★「서버에서도 즉시 삭제됩니다」의 **결과**를 본다(0128 조건 2). 실패했을 때만 말한다.
-    await reportDeleteSync();
+}
+
+/* RC40: 기기 전체 삭제 행에서 바로 확인. 삭제 본문·확정 뒤 실행 순서는 기존 그대로. */
+async function confirmSettingsDeletion() {
+  const ok = await confirmDialog({
+    title: t('settings.deleteData'),
+    body: t('settings.deleteConfirm'),
+    confirmLabel: t('settings.deleteConfirmYes'),
+    cancelLabel: t('common.cancel'),
+    destructive: true,
+    appearance: 'delete',
   });
-  return box;
+  if (!ok) return;                  // 취소·ESC·백·딤 — 아무것도 안 지운다
+  for (const p of listPeople()) {
+    if (p && p.id) deletePerson(p.id);
+  }
+  const cleared = clearAllLocal();
+  await restartAfterDataDeletion(cleared);
+  // ★「서버에서도 즉시 삭제됩니다」의 **결과**를 본다(0128 조건 2). 실패했을 때만 말한다.
+  await reportDeleteSync();
 }
 
 /* 태어난 시(0..23) → 시진 라벨(간지 시지 블록). 숫자 아니면 "몰라요". 표시 전용(엔진 무접촉). */

@@ -7,18 +7,20 @@
  *   ★ 아이콘 원 bg(--situation-bored)와 파괴 버튼 fill(--color-destructive)은 서로 다른 토큰이다
  *     — 컴프에서 연라벤더는 아이콘 원 배경 전용이고, 버튼 fill 은 진라일락이다(단순 치환 금지).
  *
- * @param {{title?:string, body?:string, confirmLabel:string, cancelLabel:string, destructive?:boolean}} opts
+ * RC40 삭제 두 호출은 appearance=delete: 기존 ghost 확정·sunken 취소, 긴 문장 스크롤.
+ * 기본 appearance의 9c 모양·해제 계약은 유지한다.
+ * @param {{title?:string, body?:string, confirmLabel:string, cancelLabel:string, destructive?:boolean, appearance?:string}} opts
  * @returns {Promise<boolean>} 확인=true / 취소·ESC·백·딤=false
  */
 import { lockScroll, trapFocus, backGuard } from './_overlay.js';
 
-export function confirmDialog({ title, body, confirmLabel, cancelLabel, destructive = false } = {}) {
+export function confirmDialog({ title, body, confirmLabel, cancelLabel, destructive = false, appearance } = {}) {
   return new Promise((resolve) => {
     const scrim = document.createElement('div');
     scrim.className = 'feedback-scrim feedback-scrim--center';
 
     const card = document.createElement('div');
-    card.className = 'feedback-dialog';
+    card.className = 'feedback-dialog' + (appearance === 'delete' ? ' feedback-dialog--delete' : '');
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-modal', 'true');
 
@@ -57,7 +59,7 @@ export function confirmDialog({ title, body, confirmLabel, cancelLabel, destruct
 
     const confirm = document.createElement('button');
     confirm.type = 'button';
-    confirm.className = 'btn tap feedback-dialog__confirm' + (destructive ? ' feedback-dialog__confirm--destructive' : ' btn--primary');
+    confirm.className = 'btn tap feedback-dialog__confirm' + (appearance === 'delete' ? ' btn--ghost' : destructive ? ' feedback-dialog__confirm--destructive' : ' btn--primary');
     confirm.textContent = confirmLabel || '';
 
     actions.appendChild(cancel);
