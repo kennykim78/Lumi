@@ -738,6 +738,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
  *   ⚠️ 합류 자체(생일)는 **방으로 간다** — 그건 케미 계산에 필요하고 `join.privacyNote` 가 말한다.
  *   여기서 「안 남는다」는 것은 **이 기기가 남의 값을 들고 있지 않는다**는 뜻이다.
  * ★그래서 순번도 **여기 있고**, 앞사람 생일·이름은 **어디에도 안 담는다**(폼이 지워지면 끝).
+ * pass 모드 = 메모리만 · code 모드 본인 값 = 같은 탭 1회 넘김(0449).
  */
 let _passMode = 'code';
 let _passOrdinal = 2;   // 「(N번째 사람)」 — 호스트가 1번이므로 돌려 쓰기의 첫 손님은 2번째다
@@ -904,6 +905,11 @@ function renderForm(root, roomId) {
          *   코드로 들어온 게스트는 리로드 뒤 **방을 못 찾았다**(`0107` §D 실측).
          *   ⚠️돌려 쓰기(`plan.advance`)는 위에서 이미 `return` 해 여기 안 온다 — `rememberMember` 와 같은 게이트다. */
         rememberActiveRoom(res.roomId);
+        // 0449 §5-4: afterJoinPlan('code') 성공만. 이 v1 폼은 양력 전용(digitsToISO),
+        // 음력·윤달을 받는 v2 폼은 이 길에 오지 않는다. 제출 저장 없이 같은 탭 폼 표시만.
+        try {
+          sessionStorage.setItem('lumi:joinSelfPrefill', JSON.stringify({ birth: b, nickname, cal: 'solar' }));
+        } catch { /* 저장소 차단 = 기존 빈 폼으로 진행 */ }
         renderJoined(root, res.roomId);
       },
     }

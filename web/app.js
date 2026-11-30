@@ -3046,10 +3046,13 @@ function renderToday() {
     wrap.appendChild(note);
   } else {
     // no-self 폴백: 무드 헤더(달)+생일 입력 폼+CTA. 온보딩 통과 시엔 도달 안 함(데이터삭제 등 edge).
+    const prefill = _joinSelfPrefill;
+    _joinSelfPrefill = null;
     wrap.appendChild(moodHeader(situation || 'bored', { title: t('today.title') }));
     wrap.appendChild(el('p', 't-body t-muted', t(isWork ? 'today.introWork' : 'today.intro')));
     input = BirthInput({
       groupLabel: '',
+      value: prefill ? prefill.birth : '', // 0449: 표시만 · 기존 doReveal/getSoloUser 때 저장.
       birthLabel: t('birth.label'),
       birthHint: t('birth.hint'),
       showNickname: false,
@@ -7974,7 +7977,27 @@ function showSplash(root) {
  * @param {number} minAge 이 country 최소연령
  * @param {() => void} onDone 완료 콜백(라우팅 활성화·홈 mount)
  */
+// 0449 §5-4: join.js와 키 계약. 오늘 진입에서만 소비하고 폼 마운트까지 메모리에 둔다.
+let _joinSelfPrefill = null;
+function takeJoinSelfPrefill() {
+  try {
+    const key = 'lumi:joinSelfPrefill';
+    // 이미 본인이 있으면 값은 읽지도 않는다. 다른 진입에서도 잔여를 지운다.
+    if (getSelfBirth()) { sessionStorage.removeItem(key); return null; }
+    if ((location.hash || '').split('?')[0] !== '#/today') return null;
+    const raw = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key); // 파싱/렌더보다 먼저 지움: 새로고침으로 재사용 0.
+    const value = JSON.parse(raw);
+    // 이 회차의 발신 폼은 양력만. 알 수 없는 달력 꼴은 양력으로 바꿔 넣지 않는다.
+    if (!value || value.cal !== 'solar' || typeof value.birth !== 'string'
+      || !/^\d{4}-\d{2}-\d{2}$/.test(value.birth) || !isEligibleBirth(value.birth, { minAge: 10 })) return null;
+    return { birth: value.birth, nickname: typeof value.nickname === 'string' ? value.nickname : '' };
+  } catch { return null; } // 저장소 차단/깨진 값 = 기존 빈 폼.
+}
+
 function renderOnboardingProfile(root, minAge, onDone) {
+  const prefill = _joinSelfPrefill;
+  _joinSelfPrefill = null;
   // R3 step4: 컴프 4b(내 정보) 바인드 모듈에 위임. host 가 컨트롤·값·게이트를 소유하고,
   //   모듈은 마크업+data-act(display 행 + › 편집) 배선만. 편집=기존 컨트롤을 리빌 슬롯에 노출
   //   (BirthInput·이름·성별·HourSelect 재사용·강요 0·불변 #5) → 완료 시 재마운트로 display 동기화.
@@ -8077,14 +8100,14 @@ function renderOnboardingProfile(root, minAge, onDone) {
     showWelcome(root, onDone);
   }
 
-  // 컴프 4b 직접 입력 폼 마운트(값 읽기 = form.read()). 프리필 0(첫 실행 · 강요 0).
+  // 컴프 4b 직접 입력 폼 마운트. 같은 탭 code 합류 값만 표시(수정·비움 자유 · 저장 0).
   const form = mountOnboarding(
     moduleEl,
     {
-      birth: '', name: '', hour: '',
+      birth: prefill ? isoToDisplay(prefill.birth) : '', name: prefill ? prefill.nickname : '', hour: '',
       minAge, // C199 — 「나」 칸 하한 미달 = 기존 나이 문장(onboarding.tooYoung)
       hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })),
-      calendar: selfBirthCalendar(), // 음력 · 윤달(표 있는 나라만 · 0360 O1)
+      calendar: selfBirthCalendar(prefill ? { cal: 'solar' } : null), // 원래 양력 그대로 · 추정 변환 0
     },
     { onStart }
   );
@@ -8926,6 +8949,7 @@ export async function boot() {
   //     온보딩·게이트를 건너뛰고 바로 홈으로(getSelfBirth || isAgeConfirmed). 신규(생일 없음·
   //     미동의)이고 게스트 딥링크도 아니면 온보딩 실행. 최소연령은 locale config(하드코딩 금지).
   const needsOnboarding = !getSelfBirth() && !isAgeConfirmed() && !isGuestDeepLink;
+  _joinSelfPrefill = takeJoinSelfPrefill();
   if (window.__boot && !window.__boot.ready()) return;
   mountViewportNotice(); // W8-1: 준비 승인 뒤에만 넓은 뷰포트 안내(모바일 미노출)
   if (needsOnboarding) {
