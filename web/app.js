@@ -7977,14 +7977,15 @@ function showSplash(root) {
  * @param {number} minAge 이 country 최소연령
  * @param {() => void} onDone 완료 콜백(라우팅 활성화·홈 mount)
  */
-// 0449 §5-4: join.js와 키 계약. 오늘 진입에서만 소비하고 폼 마운트까지 메모리에 둔다.
+// 0449 §5-4: join.js와 키 계약. 매 부팅에 키를 지우고 오늘 진입 값만 폼 마운트까지 메모리에 둔다.
 let _joinSelfPrefill = null;
 function takeJoinSelfPrefill() {
   try {
     const key = 'lumi:joinSelfPrefill';
     // 이미 본인이 있으면 값은 읽지도 않는다. 다른 진입에서도 잔여를 지운다.
-    if (getSelfBirth()) { sessionStorage.removeItem(key); return null; }
-    if ((location.hash || '').split('?')[0] !== '#/today') return null;
+    if (getSelfBirth() || (location.hash || '').split('?')[0] !== '#/today') {
+      sessionStorage.removeItem(key); return null;
+    }
     const raw = sessionStorage.getItem(key);
     sessionStorage.removeItem(key); // 파싱/렌더보다 먼저 지움: 새로고침으로 재사용 0.
     const value = JSON.parse(raw);

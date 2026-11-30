@@ -51,7 +51,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
   const observations = {};
   t.after(() => writeFileSync(OUT + 'observations.json', JSON.stringify(observations, null, 2) + '\n'));
 
-  async function session({ own = false, ageConfirmed = false, block = false } = {}) {
+  async function session({ own = false, ageConfirmed = false, block = false, joinGate = null } = {}) {
     const context = await browser.newContext(fixedContextOptions({
       viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce',
     }));
@@ -62,12 +62,13 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
       closeFriends: false, members: [{ id: 'm_host', birth: '1985-03-02', nickname: '방장' }],
     };
     const requests = [];
-    await context.route('**/api/room.php?*', route => {
+    await context.route('**/api/room.php?*', async route => {
       const action = new URL(route.request().url()).searchParams.get('action');
       requests.push(action);
       if (action === 'resolve') return route.fulfill({ json: { roomId: room.id } });
       if (action === 'join') {
         const body = route.request().postDataJSON();
+        if (joinGate) await joinGate();
         room.members.push({ id: 'm_guest', birth: body.birth, nickname: body.nickname });
         return route.fulfill({ json: { roomId: room.id, memberId: 'm_guest' } });
       }
@@ -207,6 +208,55 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
       assert.equal(form.local['lumi:selfName'], '원래 이름');
       privateBeforeSubmit(form); observations.existing = form;
     } finally { await s.context.close(); }
+  });
+  await t.test('보정 A: 오늘 아닌 index 부팅도 키 삭제 · 다음 오늘 새 문서는 빈 칸', async t => {
+    for (const hash of ['', '#/settings']) {
+      await t.test(hash || '해시 없음', async () => {
+        const s = await session();
+        try {
+          const join = await joined(s);
+          assert.equal(JSON.parse(join.handoff).birth, BIRTH, 'code 합류 넘김 존재');
+          await s.page.goto(BASE + '/public/index.html' + hash);
+          await s.page.locator('#onb-birth').waitFor();
+          const first = await s.page.evaluate(snapshot);
+          assert.equal(first.handoff, null, '오늘 아닌 부팅 직후 키 0');
+          assert.equal(first.birth, ''); assert.equal(first.name, '');
+          assert.equal(first.audit.filter(row => row.key === KEY && row.method === 'getItem').length, 0, '오늘 아닌 진입은 값 읽기 0');
+          assert.equal(first.audit.filter(row => row.key === KEY && row.method === 'removeItem').length, 1, '오늘 아닌 진입도 키 삭제');
+          // 쿼리를 달리해 해시만 바꾸는 이동이 아닌 새 문서 부팅을 보장한다.
+          await s.page.goto(BASE + '/public/index.html?prefill-reentry=1#/today');
+          await s.page.locator('#onb-birth').waitFor();
+          const next = await s.page.evaluate(snapshot);
+          assert.equal(next.birth, ''); assert.equal(next.name, ''); assert.equal(next.handoff, null);
+          assert.deepEqual(s.errors, [], 'pageerror 0');
+          privateBeforeSubmit(first); privateBeforeSubmit(next);
+          observations[hash || 'noHash'] = { first, next };
+        } finally { await s.context.close(); }
+      });
+    }
+  });
+  await t.test('보정 B: 딥링크 code 요청 대기 중 pass 선택 → 옛 응답의 넘김 setItem 0', async () => {
+    let release, requested;
+    const responseGate = new Promise(resolve => { release = resolve; });
+    const requestStarted = new Promise(resolve => { requested = resolve; });
+    const s = await session({ joinGate: async () => { requested(); await responseGate; } });
+    try {
+      await s.page.goto(BASE + '/public/join.html?room=r_0449_prefill');
+      await s.page.locator('[data-role="birth"]').fill('1990.05.17');
+      await s.page.locator('[data-role="nick"]').fill(NAME);
+      await s.page.locator('[data-act="join"]').click();
+      await requestStarted;
+      await s.page.locator('[data-act="mode"][data-mode="pass"]').click();
+      assert.equal(await s.page.locator('[data-role="birth"]').inputValue(), '', '응답 전에 pass 폼으로 전환');
+      release();
+      await s.page.getByRole('button', { name: KO.join.appBridge, exact: true }).waitFor();
+      const join = await s.page.evaluate(snapshot);
+      assert.equal(s.requests.filter(action => action === 'join').length, 1, '합류 요청 한 번');
+      assert.equal(join.audit.filter(row => row.store === 'session' && row.method === 'setItem' && row.key === KEY).length, 0, '지금 pass면 넘김 setItem 0');
+      assert.equal(join.handoff, null);
+      assert.deepEqual(s.errors, [], 'pageerror 0');
+      privateBeforeSubmit(join); observations.modeChanged = join;
+    } finally { release(); await s.context.close(); }
   });
   await t.test('경계: 딥링크 code/옛 연령 동의도 BirthInput value로 한 번 · 저장소 차단은 빈 폼', async () => {
     for (const block of [false, true]) {

@@ -908,7 +908,10 @@ function renderForm(root, roomId) {
         // 0449 §5-4: afterJoinPlan('code') 성공만. 이 v1 폼은 양력 전용(digitsToISO),
         // 음력·윤달을 받는 v2 폼은 이 길에 오지 않는다. 제출 저장 없이 같은 탭 폼 표시만.
         try {
-          sessionStorage.setItem('lumi:joinSelfPrefill', JSON.stringify({ birth: b, nickname, cal: 'solar' }));
+          // 요청 대기 중 pass로 바뀌었으면 앞 폼의 본인 값을 넘기지 않는다.
+          if (_passMode !== 'pass') {
+            sessionStorage.setItem('lumi:joinSelfPrefill', JSON.stringify({ birth: b, nickname, cal: 'solar' }));
+          }
         } catch { /* 저장소 차단 = 기존 빈 폼으로 진행 */ }
         renderJoined(root, res.roomId);
       },
