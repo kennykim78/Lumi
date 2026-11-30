@@ -61,6 +61,7 @@ import { SaveRowCard } from './ui/SaveRowCard.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
+import { personSparkTrendKey } from './personSparkTrend.js';
 import { bottomSheet } from './ui/feedback/bottomSheet.js';
 import { toast, clearToasts } from './ui/feedback/toast.js';
 import { fieldError, revealFieldError } from './ui/feedback/fieldError.js';
@@ -7077,10 +7078,10 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
       const name = Array.isArray(days) ? days[d.getDay()] : '';
       weekdayLabels.push(name ? name.charAt(0) : '');
     }
-    const rising = values.length >= 2 && values[values.length - 1] >= values[0];
+    const trendKey = personSparkTrendKey(values);
     spark = {
       svgMarkup,
-      trendCaption: values.length >= 2 ? t(rising ? 'personDetail.sparkGrowing' : 'personDetail.sparkResting') : '',
+      trendCaption: trendKey ? t(trendKey) : '',
       weekdayLabels,
       todayLabel: t('personDetail.sparkToday'),
       hi,
