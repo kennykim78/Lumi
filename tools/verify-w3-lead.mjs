@@ -49,7 +49,7 @@ const seedFor = (s) => {
   const seed = {
     'lumi:anonId': 'anon_fixed_harness',
     'lumi:selfBirth': s.birth,
-    'lumi:selfName': '민수',
+    'lumi:selfName': '예시',
     'lumi:selfGender': 'male',
     'lumi:ageConfirmed': '1',
   };

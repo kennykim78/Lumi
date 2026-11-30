@@ -10,7 +10,7 @@
 
 - **제품:** 결정론 운세 엔진 위에 관계(2인 궁합·N:N 케미 보드) 엔터테인먼트를 얹은 라이프스타일 웹앱. 한국=QA, 베트남=첫 성장 시장.
 - **스택:** 웹 우선(무빌드 Vanilla ESM + **포터블 JS 엔진** + 얇은 Cafe24 PHP + MySQL). 네이티브(RN)는 나중.
-- **배포:** **하이브리드 라이브** — 프론트 Vercel(`lumi-three-pi.vercel.app`), 백엔드 Cafe24(`wemeetshop.mycafe24.com/lumi`), edurun과 서버·DB 공유(충돌 0). 실브라우저 E2E 통과.
+- **배포:** **하이브리드 라이브** — 프론트 Vercel(`lumi-three-pi.vercel.app`), 백엔드 Cafe24(`<ssh-host>/<app>`), edurun과 서버·DB 공유(충돌 0). 실브라우저 E2E 통과.
 - **진척:** **B0~B6 + 심화트랙 A~D 완료.** 현재 **B6↔B7 사이**(한국 출시 준비). B8(베트남)은 코드는 준비됐고 **콘텐츠(vi) 미완**으로 블록.
 - **테스트:** 엔진 ~90 유닛테스트 통과. lumi-qa 게이트 0 FAIL.
 - **최대 리스크 3:** ① report 생성 레이트리밋 미구현(D3, 유료 공개 전 필수) ② 실 PG 서명·금액 검증 미배선(fail-closed 상태) ③ vi 콘텐츠 스텁(VN 출시 블록).
@@ -44,7 +44,7 @@ sql/      MySQL 스키마 — (배포 시 DB에만 적용, 웹 미서빙)
 
 **배포 토폴로지 (하이브리드):**
 - 프론트(정적 전부) → **Vercel**(CDN·git push 자동배포). `vercel.json` buildCommand가 `public/config.js`(apiBase) 자동 생성.
-- 백엔드(api·cron·content) → **Cafe24 `~/www/lumi/`** 서브폴더. 클라는 `apiBase=https://wemeetshop.mycafe24.com/lumi` 경유로 CORS fetch.
+- 백엔드(api·cron·content) → **Cafe24 `~/<deploy-dir>/`** 서브폴더. 클라는 `apiBase=https://<ssh-host>/<app>` 경유로 CORS fetch.
 - 정적 대용량은 CDN이 흡수 → Cafe24 트래픽 예산은 가벼운 API JSON만 소비(런웨이↑, 프론트/백 독립 확장). 상세 §9.
 
 ---
@@ -171,7 +171,7 @@ localStorage(`lumi:people`)가 진실원, 결과 화면에서만 부산물로 ap
 ## 9. 배포 현황 (하이브리드 — 라이브)
 
 - **프론트:** Vercel `https://lumi-three-pi.vercel.app` — 정적 전부 서빙(web/engine/content/i18n 실파일, SPA fallback 없음), `config.js` apiBase 자동생성 확인.
-- **백엔드:** Cafe24 `https://wemeetshop.mycafe24.com/lumi` — api·content·cron·.htaccess·index.php, 공유 `wemeetshop` MariaDB(edurun과 테이블 무충돌), config.local.php 웹루트 보호(403), CORS 화이트리스트.
+- **백엔드:** Cafe24 `https://<ssh-host>/<app>` — api·content·cron·.htaccess·index.php, 공유 `<db-name>` MariaDB(edurun과 테이블 무충돌), config.local.php 웹루트 보호(403), CORS 화이트리스트.
 - **검증:** SSH 실배포 스모크 GREEN + **실 Chromium E2E 통과**(Vercel origin→방 생성/조회 cross-origin 200, 콘솔 에러 0, 홈 렌더).
 - **회귀 0:** apiBase 빈값이면 상대경로(로컬/Docker/Cafe24 단독) 그대로.
 - 절차/충돌회피 상세: [docs/DEPLOY-hybrid.md](DEPLOY-hybrid.md).

@@ -78,7 +78,7 @@ test('G2 ★접근자는 **새 키 하나**에만 닿고 · 옛 키는 계속 �
 });
 
 test('G3 ★지우는 함수가 **실제로** 지운다(선언이 아니라 동작)', async () => {
-  const map = new Map([['lumi:selfGender', 'female'], ['lumi:selfBirth', '1993-05-21']]);
+  const map = new Map([['lumi:selfGender', 'female'], ['lumi:selfBirth', '1990-01-01']]);
   globalThis.localStorage = {
     getItem: (k) => (map.has(k) ? map.get(k) : null),
     setItem: (k, v) => { map.set(k, String(v)); },
@@ -87,7 +87,7 @@ test('G3 ★지우는 함수가 **실제로** 지운다(선언이 아니라 동�
   const { purgeSelfGender } = await import('./identity.js');
   purgeSelfGender();
   assert.equal(map.has('lumi:selfGender'), false, '성별 값이 그대로 남아 있다');
-  assert.equal(map.get('lumi:selfBirth'), '1993-05-21', '★엉뚱한 키까지 지웠다 — 지울 것만 지워야 한다');
+  assert.equal(map.get('lumi:selfBirth'), '1990-01-01', '★엉뚱한 키까지 지웠다 — 지울 것만 지워야 한다');
 });
 
 test('G4 ★라벨이 0 이다 — 두 로케일 모두', () => {

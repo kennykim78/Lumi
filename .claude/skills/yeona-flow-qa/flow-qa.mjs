@@ -38,7 +38,7 @@ const PORT = 4199;
 const VIEWPORT = { width: 430, height: 932 };
 const argBase = (() => { const i = process.argv.indexOf('--base'); return i !== -1 ? process.argv[i + 1] : null; })();
 const JSON_OUT = process.argv.includes('--json');
-const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
+const SEED = { birth: '1990-01-01', name: '예시', ageConfirmed: '1' };
 // R6b: '#/report'(구매 리포트 아카이브 · 컴프 6h) 추가 — 시드에 구매 이력이 없으므로
 //   이 순회는 **이력 0 폴백**(안내 + 홈 링크) 경로를 검사한다(막다른 길 0 확인).
 // ★0154: '#/board'(케미 보드 · 컴프 3d) 추가 — 보드가 **화면이 됐다**(대기실 아래 덧붙이기 → 라우트).

@@ -37,7 +37,7 @@ beforeEach(() => {
 
 test('AN1 ★익명 id 는 **입력에서 파생되지 않는다**(넣어도 안 바뀐다)', () => {
   const before = getAnonId();
-  globalThis.localStorage.setItem('lumi:selfBirth', '1993-05-21');
+  globalThis.localStorage.setItem('lumi:selfBirth', '1990-01-01');
   setSelfName('김하늘');
   setSelfBirthHour(9);   // ★성별을 없앤 뒤(0164) 이 축을 대신 넣는 입력
   const after = getAnonId();
@@ -84,7 +84,7 @@ function withStubs(stubs, fn) {
 }
 
 function fillInputs() {
-  globalThis.localStorage.setItem('lumi:selfBirth', '1993-05-21');
+  globalThis.localStorage.setItem('lumi:selfBirth', '1990-01-01');
   setSelfName('김하늘');
   setSelfBirthHour(9);
 }
@@ -95,7 +95,7 @@ test('AN4 ★모양이 식별정보를 안 담는다(anon_ 접두 · 입력 조�
     fillInputs();
     const id = getAnonId();
     assert.equal(id, `anon_${FIXED_UUID}`, `익명 id 가 생성기 값과 다르다(입력이 섞였다?): ${id}`);
-    for (const piece of ['1993', '0521', '05-21', '김하늘']) {
+    for (const piece of ['1990', '0101', '01-01', '김하늘']) {
       assert.ok(!id.includes(piece), `익명 id(${id}) 에 입력 조각이 들어 있다: ${piece}`);
     }
   });

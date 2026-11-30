@@ -42,12 +42,13 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
    새 상자에서 그 줄을 빼고 점을 마지막 점으로 되돌리면 옛 해시와 바이트 동일(실측) = 차이는 그 둘뿐. */
 /* 2026-11-26 갱신 3(옛 0344b6fc…): 아카이브 총평(.report-view__hero)에서 TL;DR 요약과 겹치던 첫 문장이 빠졌고, 정렬 막대 5칸의
    fill 이 --token-{good,mid,caution}-bg → --chart-bar-{good,mid,caution} 이 됐다. 새 상자에서 그 둘을 되돌리면 옛 해시와 바이트 동일(실측). */
-const HEAD_BC_BOX_SHA256 = '44cb2c6ffe86eff7286af66b9a9d5c4bcdca4062732606fc55359dc6a176a9d3';
+/* 2026-11-30 갱신 4(옛 44cb2c6f…): 시드 생일을 예시값으로 바꿨다. HEAD 사본에서 옛 생일 = 옛 해시, 예시 생일 = 아래 새 해시(실측). */
+const HEAD_BC_BOX_SHA256 = '6624c3a079a078deef9883f44ec4b8a284521f46768e3337ff4c484c9d6ab79c';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',
   'lumi:ageConfirmed': '1',
-  'lumi:selfBirth': '1993-05-21',
+  'lumi:selfBirth': '1990-01-01',
   'lumi:people': JSON.stringify([{ id: 'p2', nickname: 'SY', birth: '1994-03-02', relation: 'date' }]),
 };
 

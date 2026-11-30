@@ -2,7 +2,7 @@
 
 > **작업지시서:** `.Lumi_doc/lumi-workorder-v6.md` §V6-6 · 실행 2026-07-13
 > **SSOT 컴프:** `_comp-import/live-Yeona-Redesign.dc.html` — **라이브 재임포트(claude-design MCP `931f4ef6…`)**, 265,036B / **35 아트보드**. Jul 11 스냅샷(262,147B) 대비 **화면 증감 0**, 유일 변경 = **1e(유료 리포트)에 collapsed rows 3줄 추가** + BOM 제거.
-> **캡처:** `_workspace/v66-captures/comp-<id>.png`(35 전량) · `_workspace/v66-captures/impl-<id>.png`(대응 라우트) — 430px·seed(민수 1993-05-21 + 저장 3인).
+> **캡처:** `_workspace/v66-captures/comp-<id>.png`(35 전량) · `_workspace/v66-captures/impl-<id>.png`(대응 라우트) — 430px·seed(예시 1990-01-01 예시값 + 저장 3인).
 > **구조 백본:** `_workspace/v66_coverage_matrix.md`(architect 231줄 전수 대조).
 
 ---

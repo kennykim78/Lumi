@@ -54,7 +54,7 @@ const T8 = '2026-10-08T09:00:00+09:00';
 const SEED = {
   'lumi:anonId': 'anon_fixed_0324',
   'lumi:ageConfirmed': '1',
-  'lumi:selfBirth': '1993-05-21',
+  'lumi:selfBirth': '1990-01-01',
   'lumi:people': JSON.stringify([{ id: 'p2', nickname: 'SY', birth: '1994-03-02', relation: 'date' }]),
 };
 const SPIES = ['generateReport', 'generatePairwise', 'forecastPointsFor', 'pickSeededLine'];

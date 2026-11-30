@@ -81,7 +81,7 @@ verdict 요지 그대로:
 
 ## 4. PQ′ — 프로덕 두 사람 방 걸음 ①~④ (`_workspace/0368/PQ/verdict.txt` 전문 읽음)
 
-- 평결(verdict 그대로): **걸음 넷 양쪽 통과 · 멈춤 0**(0368 §7-4 PQ′ 두 칸 둘 다 안 걸림). 하네스 `_workspace/0368/PQ/pq.mjs`(바탕 0366 pq.mjs) · **2회차 exit 0**. 프로덕 `https://lumi-three-pi.vercel.app/public/index.html` · api = `wemeetshop.mycafe24.com/lumi/api/room.php`.
+- 평결(verdict 그대로): **걸음 넷 양쪽 통과 · 멈춤 0**(0368 §7-4 PQ′ 두 칸 둘 다 안 걸림). 하네스 `_workspace/0368/PQ/pq.mjs`(바탕 0366 pq.mjs) · **2회차 exit 0**. 프로덕 `https://lumi-three-pi.vercel.app/public/index.html` · api = `<ssh-host>/<app>/api/room.php`.
 - **1회차는 하네스 결함**(`run1-harness-fail/`): 게스트 음력 1995-02-20 은 윤달 해가 아니라 윤달 줄이 hidden 인데 하네스가 「아니요」 단추를 무조건 눌러 30 s 시간초과(두 폭). `probe-leap.mjs`(읽기 전용)로 윤달 줄 hidden · 양력/음력 단추 2 실측. 제품 결함 아님. 그 회차 서버 쓰기 = create 2 · join 0(방 둘은 합류 없이 TTL 6 h 로 사라짐). 고친 줄 1(보일 때만 누름) · 재시도 로직 0.
 - 입력: 호스트 = 음력 1998-05-10 평달 · 시 22 · 이름 피큐호스트(서버로 안 감: create nickname `""`) · 게스트 = 음력 1995-02-20 · 시 14 · 이름 피큐손님.
 - 서버 호출(2회차): create 2 · join 2 · get 폴링 · 그 밖 api 0 · `save.php` 가로챔 0 · 비 2xx 0. create 몸 `cal=lunar:1998-05-10:normal hour=22 day=2026-10-29` · join 몸 `cal=lunar:1995-02-20:normal hour=14`.

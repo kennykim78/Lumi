@@ -260,7 +260,7 @@ async function browserPass({ locale = 'ko' } = {}) {
 
   const SEED = {
     'lumi:anonId': 'anon_fixed_harness',
-    'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수',
+    'lumi:selfBirth': '1990-01-01', 'lumi:selfName': '예시',
     'lumi:selfGender': 'male', 'lumi:selfBirthHour': '9', 'lumi:ageConfirmed': '1',
     'lumi:people': JSON.stringify([
       { id: 'p1', nickname: '지훈', birth: '1995-08-15', relation: 'friend' },

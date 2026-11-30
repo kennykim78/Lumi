@@ -55,7 +55,7 @@ const PEOPLE = [
   { id: 'p2', nickname: '나래', birth: '1991-11-20', relation: 'partner' },
   { id: 'p3', nickname: '다솜', birth: '1988-07-09', relation: 'work' },
 ];
-const HIST = [{ roomId: 'seed-replay-1', date: '2026-08-05', memberNicknames: ['가온', '나래', '다솜', '민수', '마루'], topPairs: [], closeFriends: false, openedAt: Date.parse(DAY1), agg: { traitKey: 'wood', n: 4 } }];
+const HIST = [{ roomId: 'seed-replay-1', date: '2026-08-05', memberNicknames: ['가온', '나래', '다솜', '예시', '마루'], topPairs: [], closeFriends: false, openedAt: Date.parse(DAY1), agg: { traitKey: 'wood', n: 4 } }];
 
 /** 글자가 500ms 동안 안 바뀔 때까지(비동기 사람 순위 재그림 대기) — 마지막 값을 돌려준다. */
 async function settledText(page) {
@@ -76,7 +76,7 @@ async function scenario(browser, base, { width, which, flagOn = true }) {
     if (localStorage.getItem('__seeded')) return;
     localStorage.setItem('__seeded', '1');
     localStorage.setItem('lumi:anonId', 'anon_fixed_d1');
-    localStorage.setItem('lumi:selfBirth', '1993-05-21'); localStorage.setItem('lumi:selfName', '민수'); localStorage.setItem('lumi:selfGender', 'male');
+    localStorage.setItem('lumi:selfBirth', '1990-01-01'); localStorage.setItem('lumi:selfName', '예시'); localStorage.setItem('lumi:selfGender', 'male');
     localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:onboarded', '1');
     localStorage.setItem('lumi:people', JSON.stringify(people));
     localStorage.setItem('lumi:history', JSON.stringify(hist));

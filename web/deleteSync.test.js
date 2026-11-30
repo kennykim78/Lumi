@@ -63,7 +63,7 @@ beforeEach(async () => {
 
 /** 사람 하나 저장하고 지운다 → 그 삭제의 동기 결과. */
 async function deleteOne() {
-  const p = savePerson({ nickname: '지훈', birth: '1993-05-21' });
+  const p = savePerson({ nickname: '지훈', birth: '1990-01-01' });
   globalThis.fetch.calls.length = 0;        // create 호출은 세지 않는다
   const removed = deletePerson(p.id);
   return { removed, sync: await flushDeleteSync() };

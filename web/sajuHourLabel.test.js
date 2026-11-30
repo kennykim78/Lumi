@@ -60,7 +60,7 @@ for (const lang of ['ko', 'vi']) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Seoul' });
       await ctx.addInitScript((seed) => {
         for (const k of Object.keys(seed)) localStorage.setItem(k, seed[k]);
-      }, { 'lumi:anonId': 'anon_fixed_saju', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1993-05-21', 'lumi:lang': lang });
+      }, { 'lumi:anonId': 'anon_fixed_saju', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-01-01', 'lumi:lang': lang });
       await ctx.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
       const page = await ctx.newPage();
       await page.goto(`${base}/public/index.html#/today?s=party`);

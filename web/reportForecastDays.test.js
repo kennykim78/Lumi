@@ -51,7 +51,7 @@ test('sparkline: highlightIndex 가 주어지면 그 점에 노드', () => {
 const SEED = {
   'lumi:anonId': 'anon_fixed_days',
   'lumi:ageConfirmed': '1',
-  'lumi:selfBirth': '1993-05-21',
+  'lumi:selfBirth': '1990-01-01',
   'lumi:people': JSON.stringify([{ id: 'p2', nickname: 'SY', birth: '1994-03-02', relation: 'date' }]),
 };
 const MIME = {

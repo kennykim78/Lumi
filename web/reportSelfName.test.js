@@ -20,7 +20,7 @@ const ANON = 'anon_11111111-2222-3333-4444-555555555555';
 const SEED = {
   'lumi:anonId': ANON,
   'lumi:ageConfirmed': '1',
-  'lumi:selfBirth': '1993-05-21',
+  'lumi:selfBirth': '1990-06-06', // 예시값 — 「내가 」 문장이 뽑히는 생일이어야 마지막 시험이 비지 않는다
   'lumi:people': JSON.stringify([{ id: 'p2', nickname: 'SY', birth: '1994-03-02', relation: 'date' }]),
 };
 const MIME = {

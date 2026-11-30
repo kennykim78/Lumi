@@ -19,7 +19,7 @@ test('이름 없는 본인만 「내가」 — 옛 anon id 포함 · id 불변',
   assert.equal(maskSelf({ id: 'anon_now-0000' }, L).id, 'anon_now-0000');
 });
 test('코드가 닉네임으로 준 「나」(내 자리)도 「내가」', () => {
-  assert.equal(shown({ id: 'p:1993-05-21:', nickname: '나' }, { id: 'p2', nickname: 'SY' }), '내가 먼저, SY가 다음. 나는');
+  assert.equal(shown({ id: 'p:1990-01-01:', nickname: '나' }, { id: 'p2', nickname: 'SY' }), '내가 먼저, SY가 다음. 나는');
 });
 test('상대 닉네임 「나」·「김 나」·「2나」·「J.나」는 「…나가」 그대로', () => {
   for (const name of ['나', '김 나', '2나', 'J.나']) {
@@ -46,7 +46,7 @@ test('저장 답: 중첩 문자열의 id 를 바꾸고 원본은 안 고친다 �
 });
 test('저장 답: 코드가 준 「나」가 pair 에 남은 옛 기록 — 상대 이름이 「나」로 끝나지 않을 때만', () => {
   const answers = { report: { header: '나이/가 먼저' } };
-  const a = { id: 'p:1993-05-21:', nickname: '나' };
+  const a = { id: 'p:1990-01-01:', nickname: '나' };
   assert.equal(nameAnswers(answers, { a, b: { id: 'p2', nickname: 'SY' } }, L).report.header, '내가 먼저');
   for (const name of ['나', '김 나']) {
     assert.equal(nameAnswers(answers, { a, b: { id: 'p2', nickname: name } }, L), answers);
@@ -55,7 +55,7 @@ test('저장 답: 코드가 준 「나」가 pair 에 남은 옛 기록 — 상�
   assert.equal(nameAnswers(answers, { a: { id: 'x', nickname: '김 나' }, b: { id: 'p2', nickname: 'SY' } }, L), answers);
 });
 test('저장 답: 「나」로 끝나는 다른 낱말(유나이/가 · 김 나 아닌 붙은 글자)은 안 바꾼다', () => {
-  const pair = { a: { id: 'p:1993-05-21:', nickname: '나' }, b: { id: 'p2', nickname: 'SY' } };
+  const pair = { a: { id: 'p:1990-01-01:', nickname: '나' }, b: { id: 'p2', nickname: 'SY' } };
   const header = '유나이/가 먼저, 2나이/가, J.na나이/가 · 나이/가 뒤 · (나이/가) 나이/가';
   assert.equal(nameAnswers({ header }, pair, L).header, '유나이/가 먼저, 2나이/가, J.na나이/가 · 내가 뒤 · (내가) 내가');
 });

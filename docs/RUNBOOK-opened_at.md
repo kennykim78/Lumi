@@ -45,12 +45,12 @@ SSH 로 들어가 파일을 먹인다:
 
 ```sh
 # 로컬에서 파일만 올린다(배포 아님 — 이 한 파일)
-scp -i ~/.ssh/wemeetshop_key_20260930.pem sql/migrate-opened_at.sql \
-    wemeetshop@wemeetshop.mycafe24.com:~/www/lumi/sql/
+scp -i <key-dir>/<ssh-key>.pem sql/migrate-opened_at.sql \
+    <ssh-user>@<ssh-host>:~/<deploy-dir>/sql/
 
 # 서버에서 실행 (DB 이름·계정은 서버의 api/config.local.php 에 있다)
-ssh -i ~/.ssh/wemeetshop_key_20260930.pem wemeetshop@wemeetshop.mycafe24.com \
-    'mysql -u <user> -p<password> <dbname> < ~/www/lumi/sql/migrate-opened_at.sql'
+ssh -i <key-dir>/<ssh-key>.pem <ssh-user>@<ssh-host> \
+    'mysql -u <user> -p<password> <dbname> < ~/<deploy-dir>/sql/migrate-opened_at.sql'
 ```
 
 ⚠️**비밀번호를 이 문서에 적지 않는다** — 서버의 `api/config.local.php` 에서 읽는다.

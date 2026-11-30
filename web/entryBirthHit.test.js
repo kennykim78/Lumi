@@ -58,7 +58,7 @@ function serve() {
   });
 }
 
-const SEED = { 'lumi:anonId': 'anon_fixed_hit', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1', 'lumi:onboarded': '1',
+const SEED = { 'lumi:anonId': 'anon_fixed_hit', 'lumi:selfBirth': '1990-01-01', 'lumi:selfName': '예시', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1', 'lumi:onboarded': '1',
   'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
 
 /** 한 칸의 히트 높이 · 보이는 상자 rect · 상자 스크린샷 sha. */

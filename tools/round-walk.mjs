@@ -256,8 +256,8 @@ export const POLL_WAIT_MS = 3500;      // 로스터가 폴링으로 차기를 �
 export const GUEST_FOLLOW_MS = Number(process.env.LUMI_GUEST_FOLLOW_MS || 12000);
 
 /** 결정론 생일 — `Math.random` 0(하네스는 재현돼야 인용할 수 있다). */
-const BIRTHS = ['1993-05-21', '1990-11-03', '1988-02-17', '1995-08-09', '1991-04-25', '1997-03-15'];
-const NAMES = ['민수', '예나', '지훈', '소라', '현우', '태호'];
+const BIRTHS = ['1990-01-01','1990-11-03', '1988-02-17', '1995-08-09', '1991-04-25', '1997-03-15'];
+const NAMES = ['예시','예나', '지훈', '소라', '현우', '태호'];
 
 function startServer() {
   const server = createServer(async (req, res) => {

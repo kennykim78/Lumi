@@ -39,8 +39,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 
 const BASE_SEED = {
   'lumi:anonId': 'anon_fixed_harness',
-  'lumi:selfBirth': '1993-05-21',
-  'lumi:selfName': '민수',
+  'lumi:selfBirth': '1990-01-01',
+  'lumi:selfName': '예시',
   'lumi:ageConfirmed': '1',
   'lumi:people': JSON.stringify([
     { id: 'p1', nickname: '지훈', birth: '1995-08-15', relation: 'friend' },
@@ -83,13 +83,13 @@ export const CHOICES = Object.freeze([
 
   { id: '이름(오늘 결과)', where: 'web/app.js setSelfName',
     route: '#/today', clicks: ['오늘의 나 보기', '고르지 않고 바로 보기'],
-    a: { 'lumi:selfName': '민수' }, b: { 'lumi:selfName': '가나다' } },
+    a: { 'lumi:selfName': '예시' }, b: { 'lumi:selfName': '가나다' } },
   { id: '이름(홈)', where: '홈 인사 헤더의 「나」 이름',
     route: '#/',
-    a: { 'lumi:selfName': '민수' }, b: { 'lumi:selfName': '가나다' } },
+    a: { 'lumi:selfName': '예시' }, b: { 'lumi:selfName': '가나다' } },
   { id: '이름(설정)', where: 'settings 부르는 이름 행',
     route: '#/settings',
-    a: { 'lumi:selfName': '민수' }, b: { 'lumi:selfName': '가나다' } },
+    a: { 'lumi:selfName': '예시' }, b: { 'lumi:selfName': '가나다' } },
 
   { id: '상황(오늘↔회사)', where: '홈 상황 타일(불변 #4)',
     route: '#/today', clicks: ['오늘의 나 보기', '고르지 않고 바로 보기'],
@@ -104,7 +104,7 @@ export const CHOICES = Object.freeze([
 
   { id: '생년월일', where: '내 정보 — 결정론 시드의 축(대조군)',
     route: '#/today', clicks: ['오늘의 나 보기', '고르지 않고 바로 보기'],
-    a: { 'lumi:selfBirth': '1993-05-21' }, b: { 'lumi:selfBirth': '1979-02-03' } },
+    a: { 'lumi:selfBirth': '1990-01-01' }, b: { 'lumi:selfBirth': '1979-02-03' } },
 ]);
 
 function startServer() {

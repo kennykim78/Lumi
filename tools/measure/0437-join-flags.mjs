@@ -183,7 +183,7 @@ const seoulToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seou
 
 const HOST = { birth: '1990-03-14', nickname: '가온' };
 const MEMBERS = [{ birth: '1991-07-02', nickname: '나래' }, { birth: '1988-11-23', nickname: '다솜' }];
-const GUEST = { birthDots: '1993.05.21', nickname: '마루' };
+const GUEST = { birthDots: '1990.01.01', nickname: '마루' };
 const BOARD4 = ['boardQueue', 'boardEvent', 'boardReplay', 'boardSeal'];
 export const STEPS = ['C', 'X', 'G', 'P', 'Q', 'V', 'PB'];
 

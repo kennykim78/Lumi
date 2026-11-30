@@ -55,7 +55,7 @@ test('PC1 ★「닉네임(선택) — 입력하지 않아도 이용할 수 있�
   const room = await callMock('create', { kind: 'party', birth: '1990-11-03', nickname: '예나' });
   assert.equal(room.status, 200, '방 생성이 안 됐다 — 이 잠금의 전제가 깨졌다');
   /* ★닉네임을 **아예 안 보낸다**(빈 문자열이 아니라 부재). */
-  const joined = await callMock('join', { roomId: room.json.roomId, birth: '1993-05-21' });
+  const joined = await callMock('join', { roomId: room.json.roomId, birth: '1990-01-01' });
   assert.equal(joined.status, 200,
     `닉네임 없이 합류가 ${joined.status} 로 막혔다 — 방침이 「입력하지 않아도 이용할 수 있습니다」라고 말한다`);
   assert.ok(joined.json.memberId, '합류는 됐는데 멤버가 안 생겼다');
@@ -92,7 +92,7 @@ test('PC2 ★「계정·전화번호·실명 등을 수집하지 않으며 로�
 });
 
 test('PC3 ★「기기를 변경하거나 저장소를 초기화하면 저장한 사람이 새 기기로 이전되지 않습니다」', () => {
-  savePerson({ nickname: '지훈', birth: '1993-05-21' });
+  savePerson({ nickname: '지훈', birth: '1990-01-01' });
   assert.equal(listPeople().length, 1, '저장이 안 됐다 — 전제가 깨졌다');
   const before = getAnonId();
   globalThis.localStorage = makeStorage();      // 새 기기 흉내(저장소 초기화)

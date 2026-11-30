@@ -37,8 +37,8 @@ const OUT = arg('out', join(ROOT, '_workspace', '0326', 'b9'));
 const BUDGET = 2500;
 const CEIL = 20000;
 const TEXT = '모임에 합류하기';
-const SELF_BIRTH = '1993-05-21';
-const SEED = { 'lumi:selfBirth': SELF_BIRTH, 'lumi:selfName': '민수', 'lumi:ageConfirmed': '1', 'lumi:anonId': 'walk-anon-0001' };
+const SELF_BIRTH = '1990-01-01';
+const SEED = { 'lumi:selfBirth': SELF_BIRTH, 'lumi:selfName': '예시', 'lumi:ageConfirmed': '1', 'lumi:anonId': 'walk-anon-0001' };
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',

@@ -23,7 +23,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const TOTAL_MS = Number(arg('--timeout-ms', '600000'));
 const T0 = Date.now();
 const log = (m) => console.error(`[${((Date.now() - T0) / 1000).toFixed(1)}s] ${m}`);
-const SEED = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1993-05-21', 'lumi:selfBirthHour': '9' };
+const SEED = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-01-01', 'lumi:selfBirthHour': '9' };
 const TARGETS = [
   { id: 'today', url: '/public/index.html#/today' },
   { id: 'people', url: '/public/index.html#/people' },

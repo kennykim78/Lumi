@@ -26,7 +26,7 @@ import { dirname, join, normalize } from 'node:path';
 import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harness-clock.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5218, BASE = `http://127.0.0.1:${PORT}`;
-const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1' };
+const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1990-01-01', 'lumi:selfName': '예시', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1' };
 const pack = JSON.parse(readFileSync(join(ROOT, 'content', 'ko', 'scenario.json'), 'utf8'));
 const cells = pack.work.ment.map((c) => c.copy);
 const dev = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], {

@@ -23,7 +23,7 @@ seq:        0151
 
 | 걸음 | 시각(KST) | 실측 |
 |---|---|---|
-| 서버 접속 | 15:26:14 | ✅ `~/lumi_config` 있음 · `~/www/lumi/api/config.local.php` **없음**(⇒ 사본 뜰 대상 자체가 없다) |
+| 서버 접속 | 15:26:14 | ✅ `~/lumi_config` 있음 · `~/<deploy-dir>/api/config.local.php` **없음**(⇒ 사본 뜰 대상 자체가 없다) |
 | `php -l`(스테이징 `.new`) | 15:27 | ✅ `No syntax errors` · 배열 `keys=cors_allowed_origins n_origins=1` |
 | 활성화 | 15:28 | 1,598 B |
 | ★**프리플라이트** | **15:28:37** | ★**`Access-Control-Allow-Origin: https://lumi-three-pi.vercel.app` + `Vary: Origin` + Methods/Headers/Max-Age** |
@@ -101,7 +101,7 @@ CP2 둘이 **실제로 require 하는가**(안 부르면 「한 곳」은 공허
 ### ★올릴 것
 
 ㊻ **`ROUND_ALLOW` 한 줄을 내가 넣었다 — 추인하거나 지워라**(2회차 뒤 `G9` 가 운다).
-㊼ **서버 임시 파일의 소멸 조건** — 정본이 배포되는 순간 `rm ~/www/lumi/api/config.local.php`.
+㊼ **서버 임시 파일의 소멸 조건** — 정본이 배포되는 순간 `rm ~/<deploy-dir>/api/config.local.php`.
 ㊽ **`input()` 3벌 중 하나가 이미 갈라져 있다**(안 고쳤다 · 금지 범위 밖).
 ㊾ **`copy-census` 가 `.php` 를 원리적으로 안 본다** — 사본 전수 도구의 사각.
 
@@ -149,7 +149,7 @@ CP2 둘이 **실제로 require 하는가**(안 부르면 「한 곳」은 공허
 | 「단일 진실원」 주장 줄 | **74** | grep(범위: `api·web·engine·tools·locale` · `*.test.*` 제외) |
 | PHP 사본 계열 / 이미 갈라진 것 | **3 / 2** | 함수 본문 정규화 md5 |
 | 실브라우저 하네스 | **18** · 교차 오리진 **0** | `grep -rln "from 'playwright'"` + 각 머리말 |
-| 실서버 검사 / 자동 | **2 / 1** | `grep -rln "wemeetshop\|mycafe24"` − 배포 스크립트 |
+| 실서버 검사 / 자동 | **2 / 1** | `grep -rln "<ssh-user>\|<ssh-host>"` − 배포 스크립트 |
 | `Origin` 보내는 자리 | **1** | `grep -rn "Origin"`(문서 오탐 제외) |
 | 게이트 | **37 PASS · 0 FAIL · 6 WARN · 3 SKIP** · 테스트 **1,364**(+4) | `npm run qa` → `_workspace/0150/final-gates.txt`(15:48:51) |
 
@@ -170,10 +170,10 @@ CP2 둘이 **실제로 require 하는가**(안 부르면 「한 곳」은 공허
 ### A-1. 절차와 실측
 
 `0148 §2-c` 의 ⓐ~ⓖ 를 그대로 밟았다. **ⓑ(사본 먼저)** 는 **대상이 없어서 생략**했다 —
-`~/www/lumi/api/config.local.php` 가 **부재**임을 그 자리에서 확인했고(15:26:14), 그래서 **되돌리기 = 지우기**다:
+`~/<deploy-dir>/api/config.local.php` 가 **부재**임을 그 자리에서 확인했고(15:26:14), 그래서 **되돌리기 = 지우기**다:
 
 ```
-rm ~/www/lumi/api/config.local.php      # 되돌리는 명령(그 파일이 없던 상태로 정확히 복귀)
+rm ~/<deploy-dir>/api/config.local.php      # 되돌리는 명령(그 파일이 없던 상태로 정확히 복귀)
 ```
 
 ⚠️★**내용은 안 적는다**(ⓖ). 적을 수 있는 것만 적는다 — 그 파일은 **`cors_allowed_origins` 키 하나**뿐이고

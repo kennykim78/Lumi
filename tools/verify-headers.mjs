@@ -27,7 +27,7 @@ import { fixedContextOptions, fixClock, clockBanner, FIXED_DATE } from './harnes
 import { expectShell } from './_today-shell-guard.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = 5204, BASE = `http://127.0.0.1:${PORT}`;
-const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1993-05-21', 'lumi:selfName': '민수', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1',
+const SEED = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': '1990-01-01', 'lumi:selfName': '예시', 'lumi:selfGender': 'male', 'lumi:ageConfirmed': '1',
   'lumi:people': JSON.stringify([{ id: 'p1', nickname: '지훈', birth: '1995-08-15', relation: 'friend' }]) };
 const dev = spawn(process.execPath, [join(ROOT, 'tools', 'dev-server.mjs'), '--port', String(PORT)], {
     // 목 API 결정론 — 멤버 id 가 궁합 시드에 들어가 무작위면 측정값이 실행마다 달라진다(하네스 전용).

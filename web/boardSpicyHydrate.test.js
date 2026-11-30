@@ -76,7 +76,7 @@ async function scenario(browser, base, kind) {
     localStorage.setItem('__seeded', '1');
     localStorage.setItem('lumi:anonId', 'anon_fixed_hydrate');
     localStorage.setItem('lumi:ageConfirmed', '1');
-    localStorage.setItem('lumi:selfBirth', '1993-05-21'); localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
+    localStorage.setItem('lumi:selfBirth', '1990-01-01'); localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
     if (optout) localStorage.setItem('lumi:spicyOptOut', '1');
   }, { optout: kind === 'optout' });
   const page = await ctx.newPage();
@@ -129,7 +129,7 @@ async function scenarioStale(browser, base) {
     localStorage.setItem('__seeded', '1');
     localStorage.setItem('lumi:anonId', 'anon_fixed_h7');
     localStorage.setItem('lumi:ageConfirmed', '1');
-    localStorage.setItem('lumi:selfBirth', '1993-05-21'); localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
+    localStorage.setItem('lumi:selfBirth', '1990-01-01'); localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
   });
   const page = await ctx.newPage();
   const errors = [];

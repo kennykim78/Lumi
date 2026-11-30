@@ -32,12 +32,12 @@ count=1 · exact_match_vercel=YES · entry0: len=32 scheme=https host=lumi-three
 | 파일 | config 후보 | 그래서 어디를 보나 | 찾나 |
 |---|---|---|---|
 | `api/db.php:57-59` | `../../../lumi_config` · `../../lumi_config` · `api/` | `~/lumi_config` | ✅**찾는다** |
-| `sql/apply-migrations.sh:26` | `$DIR/../../lumi_config` (DIR=`~/www/lumi`) | `~/lumi_config` | ✅**찾는다** |
-| ⛔`api/cors.php:40` | `__DIR__/../../lumi_config` (DIR=`~/www/lumi/api`) | **`~/www/lumi_config`** | ⛔**없다** |
+| `sql/apply-migrations.sh:26` | `$DIR/../../lumi_config` (DIR=`~/<deploy-dir>`) | `~/lumi_config` | ✅**찾는다** |
+| ⛔`api/cors.php:40` | `__DIR__/../../lumi_config` (DIR=`~/<deploy-dir>/api`) | **`~/<deploy-dir>_config`** | ⛔**없다** |
 
-`~/www/lumi_config` 는 **존재하지 않는다**(실측 `ls`). cors.php 의 두 번째 후보 `api/config.local.php` 도 **없다**.
+`~/<deploy-dir>_config` 는 **존재하지 않는다**(실측 `ls`). cors.php 의 두 번째 후보 `api/config.local.php` 도 **없다**.
 ⇒ cors.php 는 조용히 baseline(`https://localhost`)으로 떨어지고 **ACAO 를 한 번도 안 보낸다.**
-★**상대 깊이를 다른 기준 디렉터리에서 베꼈다** — `~/www/lumi` 기준의 `../../` 를 `api/` 안으로 옮겨 적었다.
+★**상대 깊이를 다른 기준 디렉터리에서 베꼈다** — `~/<deploy-dir>` 기준의 `../../` 를 `api/` 안으로 옮겨 적었다.
 그리고 **주석은 「db.php 와 동일 규칙을 쓰되」라고 적혀 있다**(cors.php:31). ★**적어 둔 것과 코드가 다르다.**
 
 ⛔**여기서 내 손이 막혔다** — 이 실행 환경의 권한 분류기가 **서버로 파일을 쓰는 행위(scp·ssh 리다이렉트)를 거부**했다.
@@ -185,9 +185,9 @@ Kenny 가 본 판에서 주입 **0**일 확률이 87.5~92.5%(판 단위 실측).
 
 `vercel.json buildCommand` → `public/config.js` 를 **빌드가 만든다**(저장소엔 없다 · `.gitignore:6`).
 실측 — `curl https://lumi-three-pi.vercel.app/public/config.js` → **200 · 89 B**:
-`window.LUMI_CONFIG={apiBase:'https://wemeetshop.mycafe24.com/lumi',gaId:'…'};`
+`window.LUMI_CONFIG={apiBase:'https://<ssh-host>/<app>',gaId:'…'};`
 `web/apiBase.js apiUrl()` 이 `apiBase + 'api/room.php'` 로 붙이고 `web/roomClient.js endpoint()` 가 `?action=create` 를 단다
-⇒ **`https://wemeetshop.mycafe24.com/lumi/api/room.php?action=create`** — Kenny 콘솔의 그 URL 과 **같다**.
+⇒ **`https://<ssh-host>/<app>/api/room.php?action=create`** — Kenny 콘솔의 그 URL 과 **같다**.
 
 ### A-2. 후보 여섯 — 무엇으로 배제했나(ⓑ)
 
@@ -207,7 +207,7 @@ Kenny 가 본 판에서 주입 **0**일 확률이 87.5~92.5%(판 단위 실측).
 
 ```php
 // api/cors.php:40  (현재)
-$outside = __DIR__ . '/../../lumi_config/config.local.php';     // → ~/www/lumi_config  (없다)
+$outside = __DIR__ . '/../../lumi_config/config.local.php';     // → ~/<deploy-dir>_config  (없다)
 // 필요한 것: db.php lumi_config_path() 와 같은 후보 셋. 최소 수정은 한 줄 추가 —
 $home    = __DIR__ . '/../../../lumi_config/config.local.php';  // → ~/lumi_config      (있다)
 ```
@@ -223,7 +223,7 @@ $home    = __DIR__ . '/../../../lumi_config/config.local.php';  // → ~/lumi_co
 **ⓕ-2 저장소 밖에 사는 값 — 5계열**(⚠️**세기만 한다 · 값 0**)
 ① 서버 `config.local.php`(DB 접속 + CORS 화이트리스트) ② Vercel 빌드가 만드는 `public/config.js`(apiBase·gaId)
 ③ Vercel 환경변수 `LUMI_API_BASE`·`LUMI_GA_ID` ④ GitHub Secret `CAFE24_SSH_KEY` + repo var `CAFE24_DEPLOY_ENABLED`·`LUMI_API_ORIGIN`
-⑤ 로컬 SSH 키 파일(경로만: `~/.ssh/cafe24_hevoca.pem`).
+⑤ 로컬 SSH 키 파일(경로만: `~/.ssh/<ssh-key>.pem`).
 ★**①②는 「없으면 조용히 폴백」이다** — 그래서 부재가 초록으로 보인다. ③④⑤는 없으면 즉시 실패한다(시끄러운 쪽).
 
 **ⓕ-3 이름** — 아래 문장이 이 채널이 다시 열릴 때 첫 줄로 읽을 것이다.
@@ -271,18 +271,18 @@ $home    = __DIR__ . '/../../../lumi_config/config.local.php';  // → ~/lumi_co
 
 ### B-4. ⛔**못 한 것 — 서버 한 줄**(권한 차단)
 
-`§2-c` 절차 ⓐ(닿는지)는 통과했다: `ssh` 접속 OK · 서버 시각 `Wed Sep 2 13:35:50 KST 2026` · `~/lumi_config` 와 `~/www/lumi` 둘 다 존재.
+`§2-c` 절차 ⓐ(닿는지)는 통과했다: `ssh` 접속 OK · 서버 시각 `Wed Sep 2 13:35:50 KST 2026` · `~/lumi_config` 와 `~/<deploy-dir>` 둘 다 존재.
 ⓑ 이후로 못 갔다 — **이 환경이 원격 쓰기(scp/ssh 리다이렉트)를 거부**했다. ⇒ **서버 파일 변경 0 · 사본 0 · DB 명령 0.**
 
 ★**필요한 것은 이 한 줄이다**(cors.php 가 보는 **두 번째** 후보에 CORS 키만 두는 shim · **DB 자격증명 없음**):
 
 ```sh
-ssh -i ~/.ssh/cafe24_hevoca.pem wemeetshop@wemeetshop.mycafe24.com \
+ssh -i ~/.ssh/<ssh-key>.pem <ssh-user>@<ssh-host> \
   "printf '%s\n' '<?php' '// 0148 shim — cors.php 경로 후보가 한 층 짧아 ~/lumi_config 를 못 본다.' \
    'return [' \"  'cors_allowed_origins' => ['https://lumi-three-pi.vercel.app'],\" '];' \
-   > ~/www/lumi/api/config.local.php && /usr/local/php/bin/php -l ~/www/lumi/api/config.local.php"
+   > ~/<deploy-dir>/api/config.local.php && /usr/local/php/bin/php -l ~/<deploy-dir>/api/config.local.php"
 ```
-**되돌리기** — `ssh … "rm ~/www/lumi/api/config.local.php"`.
+**되돌리기** — `ssh … "rm ~/<deploy-dir>/api/config.local.php"`.
 **확인** — `sh tools/smoke.sh`(세 줄 다 ✓ 여야 한다).
 ⚠️**왜 안전한가**: `db.php`·`apply-migrations.sh` 는 **`~/lumi_config` 를 먼저 본다**(후보 순서 실측) → 이 파일을 **안 읽는다**. 비밀 0 · 배포가 안 나른다 · 지우면 끝.
 ★**그러나 이건 임시다** — `~/www` 로테이션(2026-07-14 장애의 그 축)에 **같이 사라지는 자리**다. 정본 수정은 §A-3.

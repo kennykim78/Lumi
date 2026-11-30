@@ -135,7 +135,7 @@ test('실앱 배선 + 6사례 × ko/vi × 360/390 × N=3 실렌더 상자 / 정�
         await context.clock.setFixedTime(new Date('2026-11-29T09:00:00+09:00'));
         await context.addInitScript(lang => {
           localStorage.setItem('lumi:anonId', 'rc40-graph-fixed'); localStorage.setItem('lumi:ageConfirmed', '1');
-          localStorage.setItem('lumi:selfBirth', '1993-05-21'); localStorage.setItem('lumi:lang', lang);
+          localStorage.setItem('lumi:selfBirth', '1990-01-01'); localStorage.setItem('lumi:lang', lang);
           localStorage.setItem('lumi:people', JSON.stringify([{ id: 'graph-p2', nickname: 'R1', birth: '1994-03-02', relation: 'date' }]));
         }, lang);
         await fileRoutes(context);

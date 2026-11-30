@@ -72,7 +72,7 @@ const SURFACES = [
 const SEED = {
   'lumi:anonId': 'anon_fixed_harness',
   'lumi:selfBirth': '1988-01-15',
-  'lumi:selfName': '민수',
+  'lumi:selfName': '예시',
   'lumi:selfGender': 'male',
   'lumi:ageConfirmed': '1',
 };

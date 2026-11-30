@@ -60,8 +60,8 @@ export const PEOPLE = Object.freeze([
 ]);
 export const SEED = Object.freeze({
   'lumi:anonId': 'anon_fixed_harness',
-  'lumi:selfBirth': '1993-05-21',
-  'lumi:selfName': '민수',
+  'lumi:selfBirth': '1990-01-01',
+  'lumi:selfName': '예시',
   'lumi:selfGender': 'male',
   'lumi:selfBirthHour': '9',
   'lumi:ageConfirmed': '1',

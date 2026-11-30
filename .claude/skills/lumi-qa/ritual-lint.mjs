@@ -77,7 +77,7 @@ try { LEAD = await import(LEAD_MODULE_URL.href); } catch (e) { LEAD = null; LEAD
 export const RARE_SLOTS = [];
 
 /** 시뮬레이션 격자 — 고정. 난수 0이라 N회 돌려도 같은 값이 나온다. */
-export const SIM_BIRTHS = ['1990-01-15', '1993-05-21', '1995-08-15', '1988-11-03', '2001-02-28'];
+export const SIM_BIRTHS = ['1990-01-15', '1990-01-01', '1995-08-15', '1988-11-03', '2001-02-28'];
 export const SIM_DAYS = 90;                    // 고정 날짜 범위(2026-01-01 부터)
 export const SIM_START = '2026-01-01';
 

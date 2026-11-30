@@ -191,7 +191,7 @@ Kenny자리:    없음(이 보고는 Kenny 에게 새로 올릴 것이 없다 �
 ### 5-8. K-006 서버 배포 실행 결과 — `KENNY.md` 결정 표에 행이 없다
 
 - **무엇**: `KENNY.md`의 "열린 질문" 절은 아직 K-006 을 "조건부 블로킹 — 재개 신호 받음"으로 적고 있는데, 실제로는 Kenny 가 Q1=①·Q2=①로 답했고 메인이 배포를 **실행까지 끝냈다**(아래 실행 요약). `KENNY.md`는 감독 소유 파일이라 코드 트랙이 못 고친다 — 그래서 이 보고에 실행 결과를 적어 director 가 결정 표(K-009·K-008처럼 "결정" 행)로 옮기도록 올린다.
-- **실행 요약**(메인 PowerShell · HEAD `0ea0e27` 당시 · 작업 트리 변경 0 상태에서 실행 — 본 턴은 director 가 전달받은 문장을 재진술하는 것이지 SSH 를 다시 열어 재확인하지 않았다(§4 못 본 것)): M1 두 회차 fail 0·qa-gate FAIL 0(`_workspace/0330/m1/`) → M2 재측정 9/9·1·1·있음/없음(가드 블락 0·`_workspace/0330/m2/`) → M4 exit 0·34(api6·content26·cron1·sql1) → `npm run deploy`(업로드+migrate 적용) → smoke① 3/3 → `mv ~/www/lumi/api/config.local.php ~/lumi_config/tmp-20261001.php`(GONE_FROM_WEB 확인) → smoke② 3/3. edurun 쪽 그 시각 Cafe24 작업 0 을 Kenny 가 확인. Q2 legal 문장은 다음 화면 push 때 별도로 묻기로 보류.
+- **실행 요약**(메인 PowerShell · HEAD `0ea0e27` 당시 · 작업 트리 변경 0 상태에서 실행 — 본 턴은 director 가 전달받은 문장을 재진술하는 것이지 SSH 를 다시 열어 재확인하지 않았다(§4 못 본 것)): M1 두 회차 fail 0·qa-gate FAIL 0(`_workspace/0330/m1/`) → M2 재측정 9/9·1·1·있음/없음(가드 블락 0·`_workspace/0330/m2/`) → M4 exit 0·34(api6·content26·cron1·sql1) → `npm run deploy`(업로드+migrate 적용) → smoke① 3/3 → `mv ~/<deploy-dir>/api/config.local.php ~/lumi_config/tmp-20261001.php`(GONE_FROM_WEB 확인) → smoke② 3/3. edurun 쪽 그 시각 Cafe24 작업 0 을 Kenny 가 확인. Q2 legal 문장은 다음 화면 push 때 별도로 묻기로 보류.
 - **확인한 파일**: `C:\Users\godvi\AppData\Local\Temp\claude\...\scratchpad\wave-0329-0330-summary.md`(메인 작성 — 이 보고가 재검증한 것은 커밋 해시·숫자뿐이고, SSH 실행 로그 자체는 **메인의 1차 보고를 그대로 재진술**한다. 범위 표기: 원 SSH 세션 로그 파일 경로는 이 보고가 못 봤다).
 - **필요한 결정**: `KENNY.md` K-006 행을 "완료"로 옮기고 열린 질문에서 내리는 것 — director 가 직접 쓴다(코드 트랙 권한 밖).
 - **예상 폭**: 문서 변경 **1곳**(KENNY.md) — 코드 변경 0.

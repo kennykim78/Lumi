@@ -23,7 +23,7 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
 const SEED = {
   'lumi:anonId': 'anon_11111111-2222-3333-4444-555555555555',
   'lumi:ageConfirmed': '1',
-  'lumi:selfBirth': '1993-05-21',
+  'lumi:selfBirth': '1990-01-01',
 };
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -86,7 +86,7 @@ async function walk({ situation, partner, soft }) {
           ? { roomId: 'r1', code: '123456', memberId: 'm_host' }
           : {
             roomId: 'r1', code: '123456', hostId: 'm_host', kind: 'pair', status: 'open',
-            members: [{ id: 'm_host', birth: '1993-05-21', nickname: '' }, { id: soft, birth: partner, nickname: 'SY' }],
+            members: [{ id: 'm_host', birth: '1990-01-01', nickname: '' }, { id: soft, birth: partner, nickname: 'SY' }],
           };
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify(room) });
       });

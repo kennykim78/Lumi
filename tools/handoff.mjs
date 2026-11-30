@@ -50,9 +50,9 @@ const MIME = {
 };
 
 // 시드 프로필(온보딩 게이트 우회 · 결정론 예시 데이터). 실제 사용자 데이터 아님.
-const SEED = { birth: '1993-05-21', name: '민수', ageConfirmed: '1' };
+const SEED = { birth: '1990-01-01', name: '예시', ageConfirmed: '1' };
 // --reveal 시 폼에 채울 예시 생일(표시 'YYYY.MM.DD' — 숫자 입력 자동포맷 규약). 실제 데이터 아님.
-const REVEAL_BIRTHS = { self: '1993.05.21', target: '1995.08.15', second: '1991.03.09' };
+const REVEAL_BIRTHS = { self: '1990.01.01', target: '1995.08.15', second: '1991.03.09' };
 
 function startServer() {
   const server = createServer(async (req, res) => {

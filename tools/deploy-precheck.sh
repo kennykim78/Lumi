@@ -96,7 +96,7 @@ else
 fi
 
 # ── ①′ 공유 DB 린트(0377 (181) · 서버판 유무와 무관하게 늘 돈다 · 건너뛰기 0) ──────
-# 왜: wemeetshop DB 하나를 연아·해보카·도란이 같이 쓴다 — sql/*.sql 에 남의 표 이름 · 연아 표 파괴 ·
+# 왜: <db-name> DB 하나를 연아·해보카·도란이 같이 쓴다 — sql/*.sql 에 남의 표 이름 · 연아 표 파괴 ·
 #   못 읽는 구문이 있으면 싣기 전에 멈춘다(규칙 = tools/sql-shared-db-lint.mjs 머리). 서버엔 node 가 없어 여기서 돈다.
 # ⛔우회 장치(환경 변수 · 플래그 · 「경고만」 모드) 없음 — 정당한 파괴가 필요하면 Kenny 결정(ORDERS §20 ③).
 if ! command -v node >/dev/null 2>&1; then

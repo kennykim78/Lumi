@@ -67,7 +67,7 @@ const key = (k) => k.split('.').reduce((o, p) => (o == null ? undefined : o[p]),
 const ROW_NAME = `${key('onboarding.nameRow')} ${key('common.optional')}`;
 const ROW_HOUR = `${key('onboarding.hourRow')} ${key('common.optional')}`;
 
-const SELF = { 'lumi:anonId': 'anon_fixed_0394ss', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1993-05-21', 'lumi:selfBirthHour': '9', 'lumi:flagOverrides': J({ v2CoupleDoor: true }) };
+const SELF = { 'lumi:anonId': 'anon_fixed_0394ss', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-01-01', 'lumi:selfBirthHour': '9', 'lumi:flagOverrides': J({ v2CoupleDoor: true }) };
 const FRESH = { 'lumi:anonId': 'anon_fixed_0394ss' };
 
 /** 판 값(RC29-S · 판 틀 위 끝 기준). 20b = 판 머리 수(창 − 21).

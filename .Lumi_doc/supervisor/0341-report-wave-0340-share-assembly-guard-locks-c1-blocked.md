@@ -69,7 +69,7 @@ qa 칸 규칙(0339 그대로): **파일로 남은 판정 문구**만 옮긴다. 
 - **e-couple-entry**: text fs **26**(vis) · select 16(vis false) · select 16(vis false) · 일 격자 `cols 7` · `dayCount 31` · 높이 `[48]` · 폭 `[51]`
 - **f-settings-age**: `inputFs 16` · 문구 「Yeona는 만 13세 이상만 이용할 수 있어요」(hidden false)
 - **errors(pageerror)**: 여섯 화면 모두 `[]`
-- **blocked(중단한 비-GET)**: **15** — GA POST 14(`google-analytics.com/g/collect` · `google.com/g/collect` 쌍) + `https://wemeetshop.mycafe24.com/lumi/api/save.php` POST **1**(d-people-search · 시험이 심은 사람의 백업 호출 · 서버에 안 닿음). 서버 쓰기 **0**.
+- **blocked(중단한 비-GET)**: **15** — GA POST 14(`google-analytics.com/g/collect` · `google.com/g/collect` 쌍) + `https://<ssh-host>/<app>/api/save.php` POST **1**(d-people-search · 시험이 심은 사람의 백업 호출 · 서버에 안 닿음). 서버 쓰기 **0**.
 
 첫 실행은 실패(온보딩 피커가 이미 열려 접기 클릭 시간 초과 · 궁합 입력은 연·월 고르기 전이라 일 칸 0)해 스크립트를 고쳐 다시 돌렸다. 위 수치는 재실행판이다. `run.log` 는 실패판이라 참조 금지.
 
