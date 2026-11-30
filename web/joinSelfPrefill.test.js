@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { fileRoutes, BASE } from './rc40TodayHarness.js';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 const OUT = fileURLToPath(new URL('../_workspace/0449-codex/r4-tests/', import.meta.url));
 const KO = JSON.parse(readFileSync(new URL('../i18n/ko.json', import.meta.url), 'utf8'));
@@ -143,7 +144,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
     const writes = result.audit.filter(row => row.store === 'local' && row.method === 'setItem' && row.key === 'lumi:selfBirth');
     assert.equal(writes.length, 1, '제출 시 생일 저장 한 번');
     assert.ok(writes[0].stack.includes('getSoloUser'), '기존 getSoloUser 저장 길');
-    assert.equal(result.local['lumi:selfBirth'], '1991-06-18');
+    assert.equal(strictKeys(result.local, Object.keys(result.local), 'joinSelfPrefill: submit.local')['lumi:selfBirth'], '1991-06-18');
     assert.equal(result.local['lumi:selfName'], '고친 이름');
     return result;
   }
@@ -204,7 +205,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
       await joined(s); const form = await today(s, { own: true });
       assert.equal(form.birth, null); assert.equal(form.handoff, null);
       assert.equal(form.audit.filter(row => row.key === KEY && row.method === 'getItem').length, 0);
-      assert.equal(form.local['lumi:selfBirth'], '1985-03-02');
+      assert.equal(strictKeys(form.local, Object.keys(form.local), 'joinSelfPrefill: existing.local')['lumi:selfBirth'], '1985-03-02');
       assert.equal(form.local['lumi:selfName'], '원래 이름');
       privateBeforeSubmit(form); observations.existing = form;
     } finally { await s.context.close(); }

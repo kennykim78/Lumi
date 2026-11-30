@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock, FIXED_DATE } from '../tools/harness-clock.mjs';
 import { fileRoutes, ready, BASE } from './rc40TodayHarness.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 const OUT = fileURLToPath(new URL('../_workspace/0449-codex/r3-tests/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
@@ -138,7 +139,11 @@ test('(b) 걸음 4 완료 + picked 있음: ritual 13c 결과와 다시 보기 �
   assert.equal(await page.locator('[data-act="pick"]').count(), 0, '재선택 0');
   assert.ok((await page.locator('#app').textContent()).includes(card.name));
   // 팩 캐시는 렌더가 정상으로 채운다 — 잠그는 것은 고른 리추얼 값이다(§5-3 (b) 「13c 결과 그대로」).
-  assert.equal((await page.evaluate(stored)).local['lumi:ritual'], before.local['lumi:ritual']);
+  const after = await page.evaluate(stored);
+  assert.equal(
+    strictKeys(after.local, Object.keys(after.local), 'ritualTodayDone: after.local')['lumi:ritual'],
+    strictKeys(before.local, Object.keys(before.local), 'ritualTodayDone: before.local')['lumi:ritual'],
+  );
   await capture(page, 'b-done', { card: card.id });
   await page.locator('[data-act="reopen"]').click();
   assert.ok((await page.locator('#app').textContent()).includes(card.name));
