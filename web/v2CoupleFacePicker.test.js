@@ -315,7 +315,7 @@ async function oneRun(browser, base) {
   // RC39 7e-r2가 바꾼 캡션 높이는 새 정본에서 직접 잰다. 나머지 칸의 정본 선택은 유지.
   const rc = await browser.newContext();
   const rp = await rc.newPage();
-  await rp.goto(`${base}/_workspace/design/RC39/src/RC39-couple.dc.html`);
+  await rp.goto(`${base}/tests/fixtures/design/RC39/RC39-couple.dc.html`);
   run.rc39 = await rp.locator('[data-vp="face-none-390"] .fn').evaluate(n => ({
     height: Math.round(n.getBoundingClientRect().height * 100) / 100, text: n.textContent,
   }));

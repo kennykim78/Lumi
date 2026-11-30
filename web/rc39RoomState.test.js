@@ -204,7 +204,7 @@ test('ROOM-4 실제 호스트 함수: 첫 로딩부터 aria 잠금, 기존 2500m
 });
 
 test('ROOM-5 정본 CSS 대조: 8a 모든 상태의 색·글자·터치, ko/vi 360/390/1280', async t => {
-  const canon = readFileSync(resolve(ROOT, '_workspace/design/RC39/src/RC39-room-states.dc.html'), 'utf8'), raw = [];
+  const canon = readFileSync(resolve(ROOT, 'tests/fixtures/design/RC39/RC39-room-states.dc.html'), 'utf8'), raw = [];
   for (const lang of ['ko', 'vi']) {
     const { page } = await session(t, lang), runs = [];
     await page.evaluate(canon => {
@@ -255,7 +255,7 @@ test('ROOM-5 정본 CSS 대조: 8a 모든 상태의 색·글자·터치, ko/vi 3
 
 test('ROOM-6 6b·5b 정본 계산 스타일·PC 독 폭·생성 진행 status·판독기 관측', async t => {
   const { page } = await session(t, 'ko');
-  const canon = readFileSync(resolve(ROOT, '_workspace/design/RC39/src/RC39-room-states.dc.html'), 'utf8');
+  const canon = readFileSync(resolve(ROOT, 'tests/fixtures/design/RC39/RC39-room-states.dc.html'), 'utf8');
   const { extractMarkupBlocks, findMismatches } = await import('../tools/markup-wellformed.mjs');
   for (const file of ['room-create','room-waiting','join-waiting']) {
     const blocks = extractMarkupBlocks(readFileSync(resolve(ROOT, `web/screens/${file}.js`), 'utf8'));

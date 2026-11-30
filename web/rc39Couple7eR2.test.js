@@ -53,7 +53,7 @@ async function session(t, lang, width) {
       window.draw();
     </script></body></html>` });
     const file = resolve(ROOT, '.' + decodeURIComponent(u.pathname));
-    if (!file.startsWith(ROOT) || !['public','web','engine','i18n','content','locale','_workspace'].includes(file.slice(ROOT.length).split(sep)[0])) return route.abort();
+    if (!file.startsWith(ROOT) || !['public','web','engine','i18n','content','locale','tests'].includes(file.slice(ROOT.length).split(sep)[0])) return route.abort();
     const mime = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.woff2':'font/woff2' };
     try { return route.fulfill({ body: readFileSync(file), contentType: mime[extname(file)] || 'application/octet-stream' }); }
     catch { return route.fulfill({ status: 404, body: '' }); }
@@ -91,7 +91,7 @@ test('C2 실제 화면: 선택·굴리기·복원/없음, 정본 글자·옷, ko
   for (const lang of ['ko','vi']) for (const width of [360,390]) {
     const { page, context } = await session(t, lang, width), d = dict(lang), runs = [];
     const comp = await context.newPage();
-    await comp.goto('http://yeona.test/_workspace/design/RC39/src/RC39-couple.dc.html');
+    await comp.goto('http://yeona.test/tests/fixtures/design/RC39/RC39-couple.dc.html');
     const vp = lang === 'ko' ? 'face-none-390' : 'face-chosen-vi-360';
     const cv = lang === 'ko' ? 'roll-idle-390' : 'roll-idle-vi-360';
     const compStart = await measure(comp, `[data-vp="${vp}"] .st`);

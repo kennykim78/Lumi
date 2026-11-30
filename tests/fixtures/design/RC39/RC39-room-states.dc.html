@@ -1,0 +1,346 @@
+<!-- REQ:RC39 brief:_workspace/design/RC39/brief.md + 분류 결과 QA2-ROOM-STATE-01 author:lumi-designer · v1 · 8a-r1 방 만들기 상태 · 6b-r1 호스트 대기실 · 5b-r1 손님 대기 · 폭 390 · 360 · 새 색 0 · 새 문구 1(vi 검수 전) · 방 닫기 그리지 않음 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --color-bg:#FBFAF7;--color-surface:#FFFFFF;--color-surface-sunken:#F6F4EF;--color-border:#ECE8E1;--color-border-strong:#DED9D0;
+    --color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-soft:#8C877F;--color-text-faint:#A6A199;--color-text-disabled:#CFC8BC;
+    --color-primary:#5A6BC4;--color-on-primary:#FFFFFF;
+    --situation-party:#F9E8D6;--home-hero-cta-bg:#C9843F;--report-icon-lilac-bg:#EDEAF7;
+    --token-mid-fg:#C9A14B;--token-mid-bg:#F6EFDD;--token-good-fg:#4F9A86;--token-good-bg:#E3F1EC;
+    --palette-violet:#6B62A0;--palette-violet-tint:#F1EEF9;--palette-sage:#5C8168;--palette-sage-tint:#EDF3EE;--palette-rose:#A9647A;--palette-rose-tint:#FAEDEF;
+    --mascot-sun-body:#EBB585;--mascot-sun-ray:#E3A878;--mascot-sun-ink:#8A5A34;--mascot-sun-cheek:#E39A6A;
+    --type-h1-size:26px;--type-h1-line:34px;--type-h2-size:22px;--type-h2-line:28px;
+    --type-body-size:15px;--type-body-line:24px;--type-input-size:16px;--type-input-line:24px;
+    --type-label-size:14px;--type-label-line:18px;--type-caption-size:13px;--type-caption-line:18px;
+    --radius-row:18px;--radius-lg:20px;--radius-frame:34px;--radius-pill:999px;
+    --color-surface-alt:#F3F1EC;--token-caution-fg:#B98BB0;--token-caution-bg:#F2E8F0;--friend-gender-unset-ring:#C4BFB6;
+    --type-body-relaxed-size:15px;--type-body-relaxed-line:26px;
+    --space-xs:4px;--space-sm:8px;--space-md:12px;--space-lg:16px;--space-xl:24px;--space-2xl:32px;--space-3xl:48px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-border-strong);-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--color-primary);text-decoration:none;}
+  a:hover{color:var(--palette-violet);}
+  /* 판 크롬(아트보드 밖) */
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-bg);padding:3px 9px;border-radius:var(--radius-pill);background:var(--home-hero-cta-bg);}
+  .rp{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-text-soft);background:var(--color-surface-sunken);border:1px dashed var(--color-border-strong);padding:2px 9px;border-radius:var(--radius-pill);}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ht{font-size:14px;color:var(--color-text-muted);font-weight:500;}
+  .ab{display:flex;flex-direction:column;gap:14px;margin-bottom:56px;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:var(--color-text-soft);}
+  .box{max-width:1180px;background:var(--color-surface);border:1px solid var(--color-border-strong);border-radius:var(--radius-lg);padding:16px 20px;display:flex;flex-direction:column;gap:6px;}
+  .boxh{font-size:12.5px;font-weight:700;color:var(--home-hero-cta-bg);letter-spacing:.03em;}
+  .boxb{font-size:12.5px;color:var(--color-text-muted);line-height:1.7;}
+  .boxb b{color:var(--color-text);}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;}
+  /* 폰 */
+  .ph{flex:none;background:var(--color-bg);border:1px solid var(--color-border-strong);border-radius:var(--radius-frame);overflow:hidden;display:flex;flex-direction:column;color:var(--color-text);}
+  .top{background:linear-gradient(var(--situation-party),transparent);padding:28px 24px 4px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
+  .h1{font-size:var(--type-h1-size);line-height:var(--type-h1-line);font-weight:600;letter-spacing:-0.02em;margin:0;}
+  .h2{font-size:var(--type-h2-size);line-height:var(--type-h2-line);font-weight:600;letter-spacing:-0.02em;margin:0;}
+  .sub{font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text-muted);text-wrap:pretty;}
+  .bdy{padding:20px 24px 28px;display:flex;flex-direction:column;gap:20px;}
+  .lb{font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:500;color:var(--color-text-muted);margin-bottom:8px;}
+  .lb .op{color:var(--color-text-soft);font-weight:400;}
+  .bin{background:var(--color-surface);border:1.5px solid var(--color-border);border-radius:var(--radius-row);min-height:64px;padding:14px 20px;display:flex;align-items:center;}
+  .bin.on{border-color:var(--color-primary);}
+  .bin.er{border-color:var(--color-text-muted);flex-direction:column;align-items:flex-start;justify-content:center;}
+  .bv{font-size:30px;font-weight:300;letter-spacing:.02em;line-height:1.2;}
+  .bv.ph0{color:var(--color-text-muted);}
+  .pk{display:flex;align-items:center;min-height:48px;margin-top:2px;font-size:var(--type-label-size);font-weight:500;color:var(--color-primary);}
+  .nin{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-row);min-height:56px;padding:0 20px;display:flex;align-items:center;font-size:var(--type-input-size);line-height:var(--type-input-line);color:var(--color-text-muted);}
+  .fe{display:flex;align-items:flex-start;gap:6px;margin-top:var(--space-xs);font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);}
+  .fei{flex:none;width:15px;height:15px;margin-top:1.5px;border-radius:50%;background:var(--report-icon-lilac-bg);color:var(--color-text);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+  .cta{width:100%;min-height:56px;background:var(--color-primary);color:var(--color-on-primary);border:none;border-radius:var(--radius-pill);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .pv{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;text-wrap:pretty;}
+  /* 로스터 = 6b 로스터 카드 꼴 · 소스 배지 0 */
+  .rc{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
+  .rch{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .rct{font-size:var(--type-body-size);font-weight:600;}
+  .cnt{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text);background:var(--situation-party);padding:3px 10px;border-radius:var(--radius-pill);font-weight:600;flex:none;}
+  .rl{display:flex;flex-direction:column;gap:4px;}
+  .rr{display:flex;align-items:center;gap:12px;min-height:48px;}
+  .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex:none;}
+  .av.a1{background:var(--token-mid-bg);color:var(--token-mid-fg);}
+  .av.a2{background:var(--palette-violet-tint);color:var(--palette-violet);}
+  .av.a3{background:var(--palette-sage-tint);color:var(--palette-sage);}
+  .av.a4{background:var(--palette-rose-tint);color:var(--palette-rose);}
+  .av.a5{background:var(--color-surface-sunken);color:var(--color-text-soft);}
+  .nm{font-size:16px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nm.anon{color:var(--color-text-muted);font-weight:500;}
+  .hb{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text);background:var(--situation-party);padding:2px 9px;border-radius:var(--radius-pill);font-weight:600;flex:none;}
+  .wt{display:flex;align-items:center;gap:12px;min-height:48px;font-size:var(--type-label-size);line-height:var(--type-label-line);color:var(--color-text-muted);}
+  .wd{width:38px;height:38px;border-radius:50%;flex:none;background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;gap:2.5px;}
+  .wd i{width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);}
+  .me{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);font-weight:600;flex:none;}
+  /* 상태 */
+  .cta.off{background:var(--color-surface-sunken);color:var(--color-text-muted);border:1px solid var(--color-border);}
+  .note{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;text-wrap:pretty;}
+  .gh{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 var(--space-xl);border-radius:var(--radius-pill);background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:var(--type-label-size);font-weight:500;}
+  .pri{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 var(--space-xl);border-radius:var(--radius-pill);background:var(--color-primary);color:var(--color-on-primary);font-size:var(--type-label-size);font-weight:500;}
+  .wb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:var(--radius-pill);background:var(--color-surface);font-size:15px;font-weight:600;}
+  .wb.q{border:1px solid var(--color-border);color:var(--color-text-muted);}
+  .cb{background:var(--token-caution-bg);border:1px solid var(--token-caution-fg);border-radius:var(--radius-lg);padding:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-sm);}
+  .cbr{display:flex;align-items:flex-start;gap:var(--space-sm);font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--token-caution-fg);}
+  .cbi{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--token-caution-fg);color:var(--color-bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+  .cb .gh{width:auto;align-self:flex-start;}
+  .gone{padding:32px 24px 40px;display:flex;flex-direction:column;gap:var(--space-xl);}
+  .rx{font-size:var(--type-body-relaxed-size);line-height:var(--type-body-relaxed-line);color:var(--color-text-muted);margin:0;text-wrap:pretty;}
+  :root{--element-wood:#4F9A86;--color-accent-warm:#B0803F;--action-label-on-pastel-size:19px;--action-label-on-pastel-weight:700;}
+  .ph{word-break:keep-all;}
+  .nw{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;color:var(--palette-violet);background:var(--palette-violet-tint);border:1px dashed var(--palette-violet);padding:1px 7px;border-radius:var(--radius-pill);}
+  /* 8a 방 만들기 아래쪽 */
+  .ctw{width:100%;min-height:56px;border:none;border-radius:var(--radius-pill);background:var(--home-hero-cta-bg);color:var(--color-on-primary);font-size:var(--action-label-on-pastel-size);font-weight:var(--action-label-on-pastel-weight);display:flex;align-items:center;justify-content:center;}
+  .ctw.off{background:var(--color-surface-sunken);color:var(--color-text-muted);border:1px solid var(--color-border);font-size:var(--type-input-size);font-weight:600;}
+  .wb2{width:100%;min-height:52px;border-radius:var(--radius-pill);background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .wb2.off{background:var(--color-surface-sunken);color:var(--color-text-muted);}
+  .stt{display:flex;align-items:flex-start;gap:10px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-row);padding:12px 16px;font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text);}
+  .stt .fei{width:20px;height:20px;margin-top:2px;font-size:12px;}
+  .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-row);padding:14px 18px;display:flex;align-items:center;gap:13px;}
+  .ini{width:40px;height:40px;border-radius:50%;background:var(--token-mid-bg);color:var(--home-hero-cta-bg);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;}
+  .hnt{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;text-wrap:pretty;}
+  /* 6b 호스트 대기실 · 한 화면(844) 안에 독 고정 */
+  .vp{position:relative;overflow:hidden;}
+  .scr{padding:20px 24px 0;display:flex;flex-direction:column;gap:16px;}
+  .codec{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .cl{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);}
+  .cv{font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:300;letter-spacing:.16em;line-height:1.1;}
+  .qr{width:132px;height:132px;border:1px solid var(--color-border);border-radius:var(--radius-row);padding:14px;background:var(--color-surface);}
+  .qr i{display:block;width:100%;height:100%;background:repeating-conic-gradient(var(--color-text) 0 25%,var(--color-surface) 0 50%) 0 0/13px 13px;opacity:.85;}
+  .shr{width:100%;min-height:48px;border-radius:var(--radius-pill);border:1px solid var(--color-border);background:var(--color-surface);font-size:var(--type-label-size);font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .dock{position:absolute;left:0;right:0;bottom:56px;background:var(--color-bg);border-top:1px solid var(--color-border);padding:12px 24px 16px;display:flex;flex-direction:column;gap:8px;}
+  .tbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--color-surface);border-top:1px solid var(--color-border);display:flex;}
+  .tbar span{flex:1;display:flex;align-items:center;justify-content:center;font-size:var(--type-caption-size);color:var(--color-text-muted);}
+  .tbar span.on{color:var(--color-text);font-weight:600;}
+  .cta.ind{background:var(--color-primary);}
+  /* 5b 손님 */
+  .chk{width:20px;height:20px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+  .chk i{width:8px;height:4px;border-left:2px solid var(--color-on-primary);border-bottom:2px solid var(--color-on-primary);transform:rotate(-45deg);margin-top:-2px;}
+  .wst{display:flex;align-items:center;gap:12px;min-height:48px;background:var(--color-surface-alt);border-radius:var(--radius-row);padding:8px 16px;font-size:var(--type-label-size);line-height:var(--type-label-line);color:var(--color-text);}
+  .wst .wd{width:30px;height:30px;background:var(--color-surface);}
+
+</style>
+</helmet>
+<section id="turn-rc39-room" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:1180px;">
+    <div style="font-size:13px;font-weight:700;color:var(--home-hero-cta-bg);letter-spacing:0.04em;margin-bottom:10px;">RC39 · QA2-ROOM-STATE · 8a-r1 방 만들기 상태 · 6b-r1 호스트 대기실 · 5b-r1 손님 대기</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:var(--color-text);"><a href="#8a-r1">8a-r1</a> · <a href="#6b-r1">6b-r1</a> · <a href="#5b-r1">5b-r1</a></h2>
+    <div style="font-size:15px;color:var(--color-text-muted);line-height:1.7;">방을 만드는 동안 · 실패 · 너무 빠름이 화면에 보이지 않던 것(실패 문구가 「코드 입력」 아래 멀리 떴다)을 <b>만들기 버튼 바로 아래 상태 칸</b>으로 모았다. 호스트 대기실의 「케미 보드 열기」는 혼자일 때도 파랗게 살아 보였고 이유(party.needTwo)는 탭바 아래 멀리 있었다 — <b>아래 고정 독</b>에 버튼과 이유를 붙이고, 잠긴 버튼은 13j-r1 의 off 꼴을 쓴다. 손님 대기는 「곧 열려요」를 상태 줄로 세웠다. 흐린 안내(12 faint)는 13/18 보조색으로 올렸다. 방 닫기 · 13k 는 그리지 않는다.</div>
+  </div>
+
+  <!-- ===== 8a-r1 ===== -->
+  <div id="8a-r1" data-screen-label="8a-r1" class="ab">
+    <div class="hd"><span class="bd">8a-r1</span><span class="rp">8a 개정 · 방 만들기 아래쪽만</span><span class="ht">기본 · 만드는 중 · 실패 · 너무 빠름 · vi 360</span></div>
+    <div class="fl">위쪽(머리 · 마스코트 · 제목 · 내 정보 · 부르는 이름)은 현행 8a 그대로라 줄여 그렸다 — 바뀌는 것은 안내 줄과 버튼 둘, 그 사이 상태 칸이다.</div>
+    <div class="row">
+
+      <div class="col"><div class="fl">① 기본 · 390</div>
+        <div class="ph" data-vp="create-idle-390" style="width:390px;">
+          <div class="top"><span style="width:56px;height:56px;display:inline-block;flex:none;"><svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span><h1 class="h1">다같이 케미 보드</h1><div class="sub">방을 만들고 코드나 QR로 친구들을 불러요</div></div>
+          <div class="bdy">
+            <div><div class="lb">내 정보</div><div class="card"><div class="ini">민</div><div style="flex:1;"><div style="font-size:15px;font-weight:600;">민아 <span class="hb">호스트</span></div><div class="cl">1994. 07. 22</div></div></div></div>
+            <div class="hnt" data-role="hostTtlHint">호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요</div>
+            <div class="ctw" data-role="tap">방 만들기</div>
+            <div class="wb2" data-role="tap">코드 입력</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">② 만드는 중 · 390 <span class="nw">새 문구 · vi 검수 전</span></div>
+        <div class="ph" data-vp="create-busy-390" style="width:390px;">
+          <div class="top"><span style="width:56px;height:56px;display:inline-block;flex:none;"><svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span><h1 class="h1">다같이 케미 보드</h1><div class="sub">방을 만들고 코드나 QR로 친구들을 불러요</div></div>
+          <div class="bdy">
+            <div><div class="lb">내 정보</div><div class="card"><div class="ini">민</div><div style="flex:1;"><div style="font-size:15px;font-weight:600;">민아 <span class="hb">호스트</span></div><div class="cl">1994. 07. 22</div></div></div></div>
+            <div class="hnt">호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요</div>
+            <div class="ctw off" data-role="tap" aria-busy="true"><span class="wd" style="width:30px;height:30px;background:transparent;margin-right:6px;"><i></i><i></i><i></i></span>방을 만들고 있어요</div>
+            <div class="wb2 off" data-role="tap">코드 입력</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">③ 실패 · 390(같은 버튼으로 다시)</div>
+        <div class="ph" data-vp="create-failed-390" style="width:390px;">
+          <div class="top"><span style="width:56px;height:56px;display:inline-block;flex:none;"><svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span><h1 class="h1">다같이 케미 보드</h1><div class="sub">방을 만들고 코드나 QR로 친구들을 불러요</div></div>
+          <div class="bdy">
+            <div><div class="lb">내 정보</div><div class="card"><div class="ini">민</div><div style="flex:1;"><div style="font-size:15px;font-weight:600;">민아 <span class="hb">호스트</span></div><div class="cl">1994. 07. 22</div></div></div></div>
+            <div class="hnt">호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요</div>
+            <div class="ctw" data-role="tap">방 만들기</div>
+            <div class="stt" role="status" data-role="createNote"><span class="fei">!</span><span>방을 만들지 못했어요. 잠시 후 다시 시도해 주세요</span></div>
+            <div class="wb2" data-role="tap">코드 입력</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">④ 너무 빠름 · vi · 360</div>
+        <div class="ph" data-vp="create-rate-vi-360" style="width:360px;" lang="vi">
+          <div class="top" style="padding:22px 20px 4px;"><span style="width:56px;height:56px;display:inline-block;flex:none;"><svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span><h1 class="h1">Bảng hợp gu</h1><div class="sub">Tạo phòng rồi mời bạn bè bằng mã hoặc QR</div></div>
+          <div class="bdy" style="padding:20px 20px 28px;">
+            <div class="hnt">Chủ phòng cũng cùng vào bảng hợp gu · phòng sẽ biến mất sau 6 giờ</div>
+            <div class="ctw" data-role="tap">Tạo phòng</div>
+            <div class="stt" role="status"><span class="fei">!</span><span>[VI-TODO] Khoan đã, bạn thao tác hơi nhanh. Vui lòng thử lại sau giây lát.</span></div>
+            <div class="wb2" data-role="tap">Nhập mã</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑤ 만드는 중 · vi · 360 <span class="nw">새 문구 · vi 검수 전</span></div>
+        <div class="ph" data-vp="create-busy-vi-360" style="width:360px;" lang="vi">
+          <div class="bdy" style="padding:20px 20px 28px;">
+            <div class="ctw off" data-role="tap" aria-busy="true"><span class="wd" style="width:30px;height:30px;background:transparent;margin-right:6px;"><i></i><i></i><i></i></span>[VI-TODO] Đang tạo phòng…</div>
+            <div class="wb2 off" data-role="tap">Nhập mã</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="box"><div class="boxh">실측 · 8a-r1 (캡처 스크립트가 잰 값을 옮겨 적음)</div><div class="boxb mono" data-role="m" data-for="8a-r1">create-idle-390 · 390x502 · 가로 넘침 0 · 48 미만 0/2 · 말줄임 0<br>create-busy-390 · 390x502 · 가로 넘침 0 · 48 미만 0/2 · 말줄임 0<br>create-failed-390 · 390x596 · 가로 넘침 0 · 48 미만 0/2 · 말줄임 0<br>create-rate-vi-360 · 360x516 · 가로 넘침 0 · 48 미만 0/2 · 말줄임 0<br>create-busy-vi-360 · 360x178 · 가로 넘침 0 · 48 미만 0/2 · 말줄임 0</div></div>
+    <div class="box"><div class="boxh">구현 메모 · 8a-r1</div><div class="boxb">
+      <b>안내 줄(web/screens/room-create.js:65 party.hostTtlHint)</b>: 12 · --color-text-faint(2.57:1) → <b>--type-caption 13/18 · --color-text-muted</b>(5.15:1 · 바탕 --color-bg). 가운데 정렬 · 줄바꿈 keep-all 그대로.<br>
+      <b>만들기 버튼(room-create.js:66)</b>: 바탕 --home-hero-cta-bg 그대로. 흰 글자 대비가 3.06:1 이라 큰 글자 기준만 넘는다 → 글자를 <b>--action-label-on-pastel-size/weight 19/700</b>(기존 토큰 · 큰 글자 3:1 충족)으로, min-height 56(현행 padding 17 + 16 줄 ≈ 54). <b>만드는 중</b> = 13j-r1 의 off 꼴(--color-surface-sunken · --color-text-muted · 1px --color-border · 16/600) + 점 셋(.wd i · --friend-gender-unset-ring) + <b>새 문구 party.creating</b>(키 이름 제안) ko 「방을 만들고 있어요」 · vi 「Đang tạo phòng…」([VI-TODO]) · aria-busy="true" · disabled. 같은 동안 「코드 입력」도 disabled(--color-surface-sunken · muted). 지연(응답 늦음)은 따로 그리지 않는다 — 18초 제한(커밋 b1daf5e)까지 ② 그대로, 넘으면 ③.<br>
+      <b>실패 · 너무 빠름 상태 칸</b>: 지금 web/app.js:5910 · :6089 · :6111 의 p.form-note 가 맨 아래(코드 입력 밑)에 뜬다 → <b>만들기 버튼 바로 다음 형제</b>로 옮기고 role="status". 꼴 = --color-surface · 1px --color-border · --radius-row 18 · 안쪽 12/16 · 사이 10 · 글자 --type-body 15/24 --color-text · 앞 원 20 = .feedback-field-error 의 원(--report-icon-lilac-bg · 글자 --color-text) 키운 것. 빨강 0. 글자 = 기존 party.createFailed · error.rateLimited 그대로(새 문구 0). 다시 시도 = 같은 「방 만들기」 버튼(따로 버튼 없음). 다음 누름에서 상태 칸을 숨긴다.<br>
+      <b>코드 입력 버튼(room-create.js:67)</b>: 현행 15/600 · padding 14 → min-height 52 로만 고정(48 이상). 색 그대로.<br>
+      <b>360</b>: 좌우 24 → 20 · 머리 위 28 → 22. vi 상태 칸은 세 줄로 접힌다(말줄임 0).<br>
+      <b>깨질 수 있는 잠금 시험</b>: web/fixBundleA.test.js:150(note.textContent === 'party.createFailed' — 문구는 같으니 note 를 찾는 방식이 자리 이동을 따라가면 통과) · web/a11yKeyboardActions.test.js:68(room-waiting 마크업 스냅) · 컴프 미러 대조 시험(room-create 마크업이 컴프 8a 와 같다는 잠금 — 상태 칸이 새로 붙는다).
+    </div></div>
+  </div>
+
+  <!-- ===== 6b-r1 ===== -->
+  <div id="6b-r1" data-screen-label="6b-r1" class="ab">
+    <div class="hd"><span class="bd">6b-r1</span><span class="rp">6b 개정 · 아래 독</span><span class="ht">호스트 대기실 — 혼자 · 둘 이상 · 긴 로스터 · vi 360</span></div>
+    <div class="fl">한 화면 높이(844 · 탭바 56)로 그렸다. 독은 탭바 위에 붙어 스크롤해도 남는다. 소환 카드 · 친한친구 토글은 독 위 스크롤 안쪽(현행 순서 그대로).</div>
+    <div class="row">
+
+      <div class="col"><div class="fl">⑥ 혼자(호스트만) · 390 · 잠김 + 이유</div>
+        <div class="ph vp" data-vp="host-alone-390" style="width:390px;height:844px;">
+          <div class="scr">
+            <div class="codec"><div class="cl">참여 코드</div><div class="cv">482619</div><div class="qr"><i></i></div><div class="shr" data-role="tap">초대 링크 공유</div><div class="hnt">친구에게 링크·코드·QR을 공유해 초대하세요<br>이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</div></div>
+            <div class="rc"><div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">1명 합류</span></div>
+              <div class="rl"><div class="rr"><span class="av a1">민</span><span class="nm">민아</span><span class="hb">호스트</span></div><div class="wt"><span class="wd"><i></i><i></i><i></i></span>친구들이 들어오길 기다리는 중…</div></div></div>
+          </div>
+          <div class="dock"><div class="note" id="need2" data-role="needTwo">두 명 이상 모이면 보드를 열 수 있어요</div><div class="cta off" data-role="tap" aria-disabled="true" aria-describedby="need2">케미 보드 열기</div></div>
+          <div class="tbar"><span>홈</span><span class="on">사람</span><span>설정</span></div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑦ 둘 이상 · 390 · 열림(이유 줄 사라짐)</div>
+        <div class="ph vp" data-vp="host-ready-390" style="width:390px;height:844px;">
+          <div class="scr">
+            <div class="codec"><div class="cl">참여 코드</div><div class="cv">482619</div><div class="qr"><i></i></div><div class="shr" data-role="tap">초대 링크 공유</div><div class="hnt">친구에게 링크·코드·QR을 공유해 초대하세요<br>이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</div></div>
+            <div class="rc"><div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">3명 합류</span></div>
+              <div class="rl"><div class="rr"><span class="av a1">민</span><span class="nm">민아</span><span class="hb">호스트</span></div><div class="rr"><span class="av a2">태</span><span class="nm">태호</span></div><div class="rr"><span class="av a3">예</span><span class="nm">예나</span></div></div></div>
+          </div>
+          <div class="dock"><div class="cta" data-role="tap">케미 보드 열기</div></div>
+          <div class="tbar"><span>홈</span><span class="on">사람</span><span>설정</span></div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑧ 긴 로스터 8명 · 390 · 스크롤 끝</div>
+        <div class="ph vp" data-vp="host-long-390" style="width:390px;height:844px;">
+          <div class="scr" style="margin-top:-250px;">
+            <div class="rc"><div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">8명 합류</span></div>
+              <div class="rl"><div class="rr"><span class="av a1">민</span><span class="nm">민아</span><span class="hb">호스트</span></div><div class="rr"><span class="av a2">태</span><span class="nm">태호</span></div><div class="rr"><span class="av a3">예</span><span class="nm">예나</span></div><div class="rr"><span class="av a4">수</span><span class="nm">민수</span></div><div class="rr"><span class="av a2">지</span><span class="nm">지우</span></div><div class="rr"><span class="av a3">하</span><span class="nm">하린</span></div><div class="rr"><span class="av a4">도</span><span class="nm">도윤</span></div><div class="rr"><span class="av a5">?</span><span class="nm anon">이름 없는 친구</span></div></div></div>
+            <div class="card" style="justify-content:space-between;"><div><div style="font-size:15px;font-weight:600;">친한친구 모드</div><div class="cl">켜면 장난스러운 매운맛 카드가 추가돼요</div></div></div>
+            <div style="height:154px;"></div>
+          </div>
+          <div class="dock"><div class="cta" data-role="tap">케미 보드 열기</div></div>
+          <div class="tbar"><span>홈</span><span class="on">사람</span><span>설정</span></div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑨ 혼자 · vi · 360</div>
+        <div class="ph vp" data-vp="host-alone-vi-360" style="width:360px;height:740px;" lang="vi">
+          <div class="scr" style="padding:20px 20px 0;">
+            <div class="codec"><div class="cl">Mã tham gia</div><div class="cv" style="font-size:36px;">482619</div><div class="shr" data-role="tap">Chia sẻ link mời</div><div class="hnt">Chia sẻ link, mã hoặc QR để mời bạn bè<br>Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư</div></div>
+            <div class="rc"><div class="rch"><span class="rct">Đang có mặt</span><span class="cnt">1 người đã vào</span></div><div class="rl"><div class="rr"><span class="av a1">M</span><span class="nm">Minh Anh</span><span class="hb">[VI-TODO] Chủ phòng</span></div></div></div>
+          </div>
+          <div class="dock" style="padding:12px 20px 16px;"><div class="note" data-role="needTwo">Cần ít nhất hai người để mở bảng</div><div class="cta off" data-role="tap" aria-disabled="true">Mở bảng hợp gu</div></div>
+          <div class="tbar"><span>Trang chủ</span><span class="on">Người</span><span>Cài đặt</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="box"><div class="boxh">실측 · 6b-r1 (캡처 스크립트가 잰 값을 옮겨 적음)</div><div class="boxb mono" data-role="m" data-for="6b-r1">host-alone-390 · 390x844 · 가로 넘침 0 · 48 미만 0/3 · 말줄임 0<br>host-ready-390 · 390x844 · 가로 넘침 0 · 48 미만 0/5 · 말줄임 0<br>host-long-390 · 390x844 · 가로 넘침 0 · 48 미만 0/9 · 말줄임 0<br>host-alone-vi-360 · 360x740 · 가로 넘침 1 · 48 미만 0/3 · 말줄임 1</div></div>
+    <div class="box"><div class="boxh">구현 메모 · 6b-r1</div><div class="boxb">
+      <b>아래 독(새 부품 · 색 0)</b>: room-waiting.js:92 의 openBoard 버튼을 스크롤 안쪽에서 꺼내 <b>탭바 바로 위 고정 독</b>에 둔다 — position:sticky(bottom = 탭바 56 + safe-area) 또는 fixed · 바탕 --color-bg · 위 1px --color-border · 안쪽 12/24/16(360 은 12/20/16) · 사이 8. 버튼 = .cta(min-height 56 · --color-primary · 16/600). 스크롤 안쪽 끝에 독 높이만큼 여백(혼자 ≈ 110 · 둘 이상 ≈ 84)을 둬서 소환 카드 · 친한친구 토글이 독에 덮이지 않게 한다(⑧).<br>
+      <b>혼자일 때</b>: 지금 web/app.js:6155–6159 의 p.form-note(party.needTwo)가 moduleHost 뒤 · 탭바 아래 멀리 떴고 버튼은 disabled 인데 꼴은 살아 있었다(QA P5-m390-20). → 이유 줄을 <b>독 안 버튼 바로 위</b>로 옮기고(--type-caption 13/18 · --color-text-muted · 가운데), 버튼은 <b>13j-r1 off 꼴</b>(--color-surface-sunken · --color-text-muted · 1px --color-border). disabled 대신 aria-disabled="true" + aria-describedby=이유 줄 — 눌러도 이유가 읽힌다. 둘 이상이면 이유 줄을 지운다(hidden). 기준 수 = 기존 MIN_BOARD_MEMBERS(web/join.js:569 와 같은 값).<br>
+      <b>코드 카드 안 안내(room-waiting.js:85)</b>: 12 faint → <b>--type-caption 13/18 · --color-text-muted</b>. 공유 버튼(:84) padding 12 → min-height 48 · --type-label 14 · 600.<br>
+      <b>탭바</b>: 이 판은 RC39-home-type 의 13/18 라벨 제안으로 그렸다 — 그 결정이 안 나면 현행 탭바 그대로.<br>
+      <b>360 · vi</b>: 코드 글자 40 → 36. 로스터 카운트 칩 「1 người đã vào」 한 줄 유지. 호스트 칩 vi 는 사전에 이미 [VI-TODO] 표시가 붙어 있다(i18n/vi.json:631) — 그 접두 때문에 360 에서 이름이 말줄임된다(실측 1 · 「Chủ phòng」만이면 들어간다). 이름은 .nm 말줄임 그대로, 칩은 줄지 않는다(flex:none).<br>
+      <b>깨질 수 있는 잠금 시험</b>: web/a11yKeyboardActions.test.js:68 · :142 · :143(room-waiting 마크업 · 토글 role) · web/rc39B4.test.js(작업 중 새 파일 · room-waiting 로스터를 잰다 — 독 이동 뒤 다시 확인) · 컴프 미러 대조(6b 순서 openBoard → summon 이 바뀐다).
+    </div></div>
+  </div>
+
+  <!-- ===== 5b-r1 ===== -->
+  <div id="5b-r1" data-screen-label="5b-r1" class="ab">
+    <div class="hd"><span class="bd">5b-r1</span><span class="rp">5b 개정 · 상태 줄</span><span class="ht">손님 대기 — 자동 대기 · 수동 진입 · vi 360</span></div>
+    <div class="row">
+
+      <div class="col"><div class="fl">⑩ 기다리는 중 · 390</div>
+        <div class="ph" data-vp="guest-wait-390" style="width:390px;">
+          <div class="bdy" style="padding:28px 24px 28px;">
+            <div style="text-align:center;"><div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:6px;"><span class="chk"><i></i></span><h1 class="h1" style="font-size:24px;">합류 완료!</h1></div></div>
+            <div class="wst" role="status" aria-live="polite"><span class="wd"><i></i><i></i><i></i></span><span>곧 케미 보드가 열려요. 잠시만 기다려주세요</span></div>
+            <div class="rc"><div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">3명 합류</span></div>
+              <div class="rl"><div class="rr"><span class="av a1">민</span><span class="nm">민아</span><span class="hb">호스트</span></div><div class="rr"><span class="av a2">태</span><span class="nm">태호</span><span class="me">나</span></div><div class="rr"><span class="av a3">예</span><span class="nm">예나</span></div></div></div>
+            <div class="wb2" data-role="tap" style="color:var(--color-text-muted);">케미 보드 열기</div>
+            <div class="wb2" data-role="tap" style="border-color:transparent;">내 오늘 케미 보러 가기</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑪ 기다리는 중 · vi · 360</div>
+        <div class="ph" data-vp="guest-wait-vi-360" style="width:360px;" lang="vi">
+          <div class="bdy" style="padding:22px 20px 28px;">
+            <div style="text-align:center;"><div style="display:inline-flex;align-items:center;gap:8px;"><span class="chk"><i></i></span><h1 class="h1" style="font-size:24px;">Đã tham gia!</h1></div></div>
+            <div class="wst" role="status"><span class="wd"><i></i><i></i><i></i></span><span>Bảng hợp gu sắp mở. Vui lòng đợi một chút</span></div>
+            <div class="wb2" data-role="tap" style="color:var(--color-text-muted);">Mở bảng hợp gu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑫ 수동 진입 · 390(보드가 열렸는데 자동으로 못 따라간 경우)</div>
+        <div class="ph" data-vp="guest-manual-390" style="width:390px;">
+          <div class="bdy" style="padding:28px 24px 28px;">
+            <div style="text-align:center;"><div style="display:inline-flex;align-items:center;gap:8px;"><span class="chk"><i></i></span><h1 class="h1" style="font-size:24px;">합류 완료!</h1></div></div>
+            <div class="rc"><div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">3명 합류</span></div>
+              <div class="rl"><div class="rr"><span class="av a1">민</span><span class="nm">민아</span><span class="hb">호스트</span></div><div class="rr"><span class="av a2">태</span><span class="nm">태호</span><span class="me">나</span></div><div class="rr"><span class="av a3">예</span><span class="nm">예나</span></div></div></div>
+            <div class="cta" data-role="tap">케미 보드 열기</div>
+            <div class="wb2" data-role="tap" style="border-color:transparent;">내 오늘 케미 보러 가기</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="box"><div class="boxh">실측 · 5b-r1 (캡처 스크립트가 잰 값을 옮겨 적음)</div><div class="boxb mono" data-role="m" data-for="5b-r1">guest-wait-390 · 390x559 · 가로 넘침 0 · 48 미만 0/5 · 말줄임 0<br>guest-wait-vi-360 · 360x231 · 가로 넘침 0 · 48 미만 0/1 · 말줄임 0<br>guest-manual-390 · 390x489 · 가로 넘침 0 · 48 미만 0/5 · 말줄임 0</div></div>
+    <div class="box"><div class="boxh">구현 메모 · 5b-r1</div><div class="boxb">
+      <b>상태 줄(web/screens/join-waiting.js:53)</b>: 제목 밑 14 muted 한 줄로 있던 join.waiting 을 <b>상태 줄</b>로 세운다 — min-height 48 · --color-surface-alt · --radius-row 18 · 안쪽 8/16 · 사이 12 · 점 셋 원 30(--color-surface · 점 --friend-gender-unset-ring) · 글자 --type-label 14/18 --color-text · role="status" aria-live="polite". 글자 = 기존 join.waiting(새 문구 0). 호스트가 열면 지금처럼 자동으로 따라간다(web/join.js:569 openedAt) — 이 줄은 그 순간 사라진다.<br>
+      <b>손님 「케미 보드 열기」(:64)</b>: 현행 조용한 외곽선(--color-surface · 1px --color-border · muted · 15/600) 그대로, min-height 52 로만 고정. 「내 오늘 케미 보러 가기」(:65)도 min-height 52.<br>
+      <b>수동 진입(⑫)</b>: 폴링이 openedAt 을 받았는데 자동 이동이 일어나지 않은 경우(백그라운드 탭 · 이동 실패)에만, 상태 줄을 걷고 「케미 보드 열기」를 .cta(--color-primary · min-height 56)로 올린다. 문구 0 추가. ★이 갈래가 지금 코드에 있는지(자동 이동 실패를 아는 신호가 있는지)는 구현 쪽 확인 필요 — 없으면 ⑫ 는 그리지 않은 것으로 친다.<br>
+      <b>깨질 수 있는 잠금 시험</b>: web/joinWaitingI18n.test.js:27 · :30(waiting=true/false 로 대기 줄 유무를 잰다 — 상태 줄도 같은 플래그로 그리면 통과) · web/qa0156.test.js:126(join-waiting.js 원문을 읽는 잠금 — 바뀐 마크업에 맞춰 다시 확인) · 컴프 미러 대조(제목 밑 줄이 상태 줄로 바뀜).
+    </div></div>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

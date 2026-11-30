@@ -17,7 +17,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 mkdirSync(OUT, { recursive: true });
 
 test('B4 로스터 스타일 잠금: base.css 카드·행·배지가 로컬 14h-r1 정본과 일치', () => {
-  const design = readFileSync(resolve(ROOT, '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html'), 'utf8');
+  const design = readFileSync(resolve(ROOT, 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html'), 'utf8');
   const css = readFileSync(resolve(ROOT, 'public/assets/base.css'), 'utf8');
   const start = css.indexOf('.party-roster {');
   assert.ok(start >= 0);

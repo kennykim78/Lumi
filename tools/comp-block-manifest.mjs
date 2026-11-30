@@ -187,8 +187,8 @@ export const BLOCKS = [
   { art: '6b', anchor: '참여 코드', owner: 'bind' },  // bind app join
   { art: '6b', anchor: '초대 링크 공유', owner: 'bind' },  // bind app
   { art: '6b', anchor: '친구에게 링크·코드·QR을 공유해 초대하세요', owner: 'bind' },  // bind app
-  { art: '6b', anchor: '지금 모인 사람', owner: 'bind', supersededBy: '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html' },
-  { art: '6b', anchor: '호스트', owner: 'bind', src: 'web/ui/partyRoster.js', supersededBy: '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html' },
+  { art: '6b', anchor: '지금 모인 사람', owner: 'bind', supersededBy: 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html' },
+  { art: '6b', anchor: '호스트', owner: 'bind', src: 'web/ui/partyRoster.js', supersededBy: 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html' },
   { art: '6b', anchor: '친한친구 모드', owner: 'bind' },  // bind app
   { art: '6b', anchor: '켜면 장난스러운 매운맛 카드가 추가돼요', owner: 'bind' },  // bind
   { art: '6b', anchor: '케미 보드 열기', owner: 'bind' },  // bind app join

@@ -23,7 +23,7 @@ const LIVE_PATH = join(ROOT, '_comp-import', 'live-Yeona-Redesign.dc.html');
 test('B4: 6b 로스터 두 앵커만 신 정본으로 대체 — 나머지 선언은 전부 대조', () => {
   const anchors = BLOCKS.filter(b => appliesTo(b, '6b'));
   assert.deepEqual(BLOCKS.filter(b => b.supersededBy).map(b => [b.art, b.anchor, b.owner, b.supersededBy]),
-    ['지금 모인 사람', '호스트'].map(anchor => ['6b', anchor, 'bind', '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html']));
+    ['지금 모인 사람', '호스트'].map(anchor => ['6b', anchor, 'bind', 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html']));
   assert.equal(anchors.find(b => b.anchor === '호스트').src, 'web/ui/partyRoster.js');
   const path = 'web/screens/room-waiting.static.js';
   const html = mirrorHtml(readFileSync(join(ROOT, path), 'utf8'));
@@ -64,7 +64,7 @@ test('6b 선언 예외: 대상 불일치 소멸·색 변경·반대 방향은 st
 });
 
 test('B4: supersededBy는 소유/src를 바꾸지 않고 해당 구간만 제외하며 정본 부재는 실패', () => {
-  const canon = '_workspace/design/RC39/src/RC39-B4-birth-roster.dc.html';
+  const canon = 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html';
   const html = '<div style="padding:1px"><p style="gap:2px">A</p><p style="gap:3px">B</p><p style="gap:4px">C</p></div>';
   const anchors = ['A', 'B', 'C'].map(anchor => ({ anchor, owner: 'bind' }));
   const scoped = bindOwnedHtml(html, anchors.map(a => a.anchor === 'B' ? { ...a, supersededBy: canon } : a), 'screen.js');

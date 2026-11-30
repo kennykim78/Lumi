@@ -1,0 +1,624 @@
+<!-- REQ:RC39 brief:_workspace/design/RC39/brief.md author:lumi-designer · v2 · 13j-r1 생일 단일 합류 · 14h-r1 소스 배지 없는 로스터 · 폭 390 · 360 · 새 색 0 · 새 문구 0 · 자리표시 0 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --color-bg:#FBFAF7;--color-surface:#FFFFFF;--color-surface-sunken:#F6F4EF;--color-border:#ECE8E1;--color-border-strong:#DED9D0;
+    --color-text:#2B2A28;--color-text-muted:#6E6A63;--color-text-soft:#8C877F;--color-text-faint:#A6A199;--color-text-disabled:#CFC8BC;
+    --color-primary:#5A6BC4;--color-on-primary:#FFFFFF;
+    --situation-party:#F9E8D6;--home-hero-cta-bg:#C9843F;--report-icon-lilac-bg:#EDEAF7;
+    --token-mid-fg:#C9A14B;--token-mid-bg:#F6EFDD;--token-good-fg:#4F9A86;--token-good-bg:#E3F1EC;
+    --palette-violet:#6B62A0;--palette-violet-tint:#F1EEF9;--palette-sage:#5C8168;--palette-sage-tint:#EDF3EE;--palette-rose:#A9647A;--palette-rose-tint:#FAEDEF;
+    --mascot-sun-body:#EBB585;--mascot-sun-ray:#E3A878;--mascot-sun-ink:#8A5A34;--mascot-sun-cheek:#E39A6A;
+    --type-h1-size:26px;--type-h1-line:34px;--type-h2-size:22px;--type-h2-line:28px;
+    --type-body-size:15px;--type-body-line:24px;--type-input-size:16px;--type-input-line:24px;
+    --type-label-size:14px;--type-label-line:18px;--type-caption-size:13px;--type-caption-line:18px;
+    --radius-row:18px;--radius-lg:20px;--radius-frame:34px;--radius-pill:999px;
+    --color-surface-alt:#F3F1EC;--token-caution-fg:#B98BB0;--token-caution-bg:#F2E8F0;--friend-gender-unset-ring:#C4BFB6;
+    --type-body-relaxed-size:15px;--type-body-relaxed-line:26px;
+    --space-xs:4px;--space-sm:8px;--space-md:12px;--space-lg:16px;--space-xl:24px;--space-2xl:32px;--space-3xl:48px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--color-border-strong);-webkit-font-smoothing:antialiased;font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  a{color:var(--color-primary);text-decoration:none;}
+  a:hover{color:var(--palette-violet);}
+  /* 판 크롬(아트보드 밖) */
+  .bd{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-bg);padding:3px 9px;border-radius:var(--radius-pill);background:var(--home-hero-cta-bg);}
+  .rp{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--color-text-soft);background:var(--color-surface-sunken);border:1px dashed var(--color-border-strong);padding:2px 9px;border-radius:var(--radius-pill);}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ht{font-size:14px;color:var(--color-text-muted);font-weight:500;}
+  .ab{display:flex;flex-direction:column;gap:14px;margin-bottom:56px;}
+  .row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;}
+  .col{display:flex;flex-direction:column;gap:9px;}
+  .fl{font-size:12px;font-weight:700;color:var(--color-text-soft);}
+  .box{max-width:1180px;background:var(--color-surface);border:1px solid var(--color-border-strong);border-radius:var(--radius-lg);padding:16px 20px;display:flex;flex-direction:column;gap:6px;}
+  .boxh{font-size:12.5px;font-weight:700;color:var(--home-hero-cta-bg);letter-spacing:.03em;}
+  .boxb{font-size:12.5px;color:var(--color-text-muted);line-height:1.7;}
+  .boxb b{color:var(--color-text);}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;}
+  /* 폰 */
+  .ph{flex:none;background:var(--color-bg);border:1px solid var(--color-border-strong);border-radius:var(--radius-frame);overflow:hidden;display:flex;flex-direction:column;color:var(--color-text);}
+  .top{background:linear-gradient(var(--situation-party),transparent);padding:28px 24px 4px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
+  .h1{font-size:var(--type-h1-size);line-height:var(--type-h1-line);font-weight:600;letter-spacing:-0.02em;margin:0;}
+  .h2{font-size:var(--type-h2-size);line-height:var(--type-h2-line);font-weight:600;letter-spacing:-0.02em;margin:0;}
+  .sub{font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text-muted);text-wrap:pretty;}
+  .bdy{padding:20px 24px 28px;display:flex;flex-direction:column;gap:20px;}
+  .lb{font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:500;color:var(--color-text-muted);margin-bottom:8px;}
+  .lb .op{color:var(--color-text-soft);font-weight:400;}
+  .bin{background:var(--color-surface);border:1.5px solid var(--color-border);border-radius:var(--radius-row);min-height:64px;padding:14px 20px;display:flex;align-items:center;}
+  .bin.on{border-color:var(--color-primary);}
+  .bin.er{border-color:var(--color-text-muted);flex-direction:column;align-items:flex-start;justify-content:center;}
+  .bv{font-size:30px;font-weight:300;letter-spacing:.02em;line-height:1.2;}
+  .bv.ph0{color:var(--color-text-muted);}
+  .pk{display:flex;align-items:center;min-height:48px;margin-top:2px;font-size:var(--type-label-size);font-weight:500;color:var(--color-primary);}
+  .nin{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-row);min-height:56px;padding:0 20px;display:flex;align-items:center;font-size:var(--type-input-size);line-height:var(--type-input-line);color:var(--color-text-muted);}
+  .fe{display:flex;align-items:flex-start;gap:6px;margin-top:var(--space-xs);font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);}
+  .fei{flex:none;width:15px;height:15px;margin-top:1.5px;border-radius:50%;background:var(--report-icon-lilac-bg);color:var(--color-text);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+  .cta{width:100%;min-height:56px;background:var(--color-primary);color:var(--color-on-primary);border:none;border-radius:var(--radius-pill);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .pv{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;text-wrap:pretty;}
+  /* 로스터 = 6b 로스터 카드 꼴 · 소스 배지 0 */
+  .rc{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
+  .rch{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .rct{font-size:var(--type-body-size);font-weight:600;}
+  .cnt{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text);background:var(--situation-party);padding:3px 10px;border-radius:var(--radius-pill);font-weight:600;flex:none;}
+  .rl{display:flex;flex-direction:column;gap:4px;}
+  .rr{display:flex;align-items:center;gap:12px;min-height:48px;}
+  .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex:none;}
+  .av.a1{background:var(--token-mid-bg);color:var(--token-mid-fg);}
+  .av.a2{background:var(--palette-violet-tint);color:var(--palette-violet);}
+  .av.a3{background:var(--palette-sage-tint);color:var(--palette-sage);}
+  .av.a4{background:var(--palette-rose-tint);color:var(--palette-rose);}
+  .av.a5{background:var(--color-surface-sunken);color:var(--color-text-soft);}
+  .nm{font-size:16px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nm.anon{color:var(--color-text-muted);font-weight:500;}
+  .hb{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text);background:var(--situation-party);padding:2px 9px;border-radius:var(--radius-pill);font-weight:600;flex:none;}
+  .wt{display:flex;align-items:center;gap:12px;min-height:48px;font-size:var(--type-label-size);line-height:var(--type-label-line);color:var(--color-text-muted);}
+  .wd{width:38px;height:38px;border-radius:50%;flex:none;background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;gap:2.5px;}
+  .wd i{width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);}
+  .me{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);font-weight:600;flex:none;}
+  /* 상태 */
+  .cta.off{background:var(--color-surface-sunken);color:var(--color-text-muted);border:1px solid var(--color-border);}
+  .note{font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;text-wrap:pretty;}
+  .gh{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 var(--space-xl);border-radius:var(--radius-pill);background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:var(--type-label-size);font-weight:500;}
+  .pri{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 var(--space-xl);border-radius:var(--radius-pill);background:var(--color-primary);color:var(--color-on-primary);font-size:var(--type-label-size);font-weight:500;}
+  .wb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:var(--radius-pill);background:var(--color-surface);font-size:15px;font-weight:600;}
+  .wb.q{border:1px solid var(--color-border);color:var(--color-text-muted);}
+  .cb{background:var(--token-caution-bg);border:1px solid var(--token-caution-fg);border-radius:var(--radius-lg);padding:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-sm);}
+  .cbr{display:flex;align-items:flex-start;gap:var(--space-sm);font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--token-caution-fg);}
+  .cbi{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--token-caution-fg);color:var(--color-bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+  .cb .gh{width:auto;align-self:flex-start;}
+  .gone{padding:32px 24px 40px;display:flex;flex-direction:column;gap:var(--space-xl);}
+  .rx{font-size:var(--type-body-relaxed-size);line-height:var(--type-body-relaxed-line);color:var(--color-text-muted);margin:0;text-wrap:pretty;}
+</style>
+</helmet>
+
+<section id="turn-rc39-b4" style="padding:56px 64px 40px;min-width:max-content;">
+  <div style="margin-bottom:36px;max-width:1180px;">
+    <div style="font-size:13px;font-weight:700;color:var(--home-hero-cta-bg);letter-spacing:0.04em;margin-bottom:10px;">RC39 · B4 · 13j-r1 생일 단일 합류 · 14h-r1 로스터 · K-036 ① 생일만 · 13k 폐기</div>
+    <h2 style="font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px;color:var(--color-text);"><a href="#13j-r1">13j-r1</a> · <a href="#14h-r1">14h-r1</a></h2>
+    <div style="font-size:15px;color:var(--color-text-muted);line-height:1.7;">옛 13j 의 「참여 방식 4소스」 고르기 카드 넷과 「이걸로 들어가기」를 지우고, 생년월일 한 칸으로 들어오는 단일 흐름으로 바꿨다. 옛 14h 의 소스 배지(생일 · 띠 · 취향 · 캐릭터)를 모두 지우고 6b 로스터 카드 꼴로 맞췄다. 로스터에 생일 원문 0. 코드 칸 · 합류 방식 세그먼트는 RC39-join(5a-r1) 묶음이라 여기서 그리지 않았다.</div>
+  </div>
+
+  <!-- 13j-r1 -->
+  <div id="13j-r1" data-screen-label="13j-r1" class="ab">
+    <div class="hd"><span class="bd">13j-r1</span><span class="rp">옛 13j 대체 · 5a 머리 꼴</span><span class="ht">생일 단일 합류 — 빈 칸 · 입력 중 · 오류 · 완료</span></div>
+    <div class="row">
+
+      <div class="col"><div class="fl">① 빈 칸 · 390</div>
+        <div class="ph" data-vp="13j-empty-390" style="width:390px;">
+          <div class="top">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin" data-role="birth"><span class="bv ph0">YYYY.MM.DD</span></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="cta" data-role="tap">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">② 입력 중(유효) · 390</div>
+        <div class="ph" data-vp="13j-valid-390" style="width:390px;">
+          <div class="top">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin on" data-role="birth"><span class="bv">1997.03.15</span></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="cta" data-role="tap">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">③ 오류(잘못된 날짜) · 390</div>
+        <div class="ph" data-vp="13j-error-390" style="width:390px;">
+          <div class="top">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin er" data-role="birth"><span class="bv">1997.02.30</span><div class="fe" data-role="fieldError"><span class="fei" aria-hidden="true">!</span><span>1997년 2월은 28일까지만 있어요</span></div></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="cta" data-role="tap">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">③ 오류 · 360(작은 화면)</div>
+        <div class="ph" data-vp="13j-error-360" style="width:360px;">
+          <div class="top" style="padding-top:22px;gap:10px;">
+            <span style="width:56px;height:56px;display:inline-block;"><svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy" style="padding:18px 20px 24px;">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin er" data-role="birth"><span class="bv">1997.02.30</span><div class="fe" data-role="fieldError"><span class="fei" aria-hidden="true">!</span><span>1997년 2월은 28일까지만 있어요</span></div></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="cta" data-role="tap">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="fl">상태 A · 합류 폼(보내는 중 · 연령 미달 · 통신 실패 · 가득 참)</div>
+    <div class="row">
+
+      <div class="col"><div class="fl">⑤ 보내는 중 · 390</div>
+        <div class="ph" data-vp="13j-sending-390" style="width:390px;">
+          <div class="top">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin" data-role="birth"><span class="bv">1997.03.15</span></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="cta off" data-role="tap" aria-disabled="true">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑥ 연령 미달(비활성) · 390</div>
+        <div class="ph" data-vp="13j-young-390" style="width:390px;">
+          <div class="top">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin" data-role="birth"><span class="bv">2015.05.05</span></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="note" data-role="note">Yeona는 만 13세 이상만 이용할 수 있어요</div>
+            <div class="cta off" data-role="tap" aria-disabled="true">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑦ 통신 실패 · 390</div>
+        <div class="ph" data-vp="13j-network-390" style="width:390px;">
+          <div class="top">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin" data-role="birth"><span class="bv">1997.03.15</span></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="note" data-role="note">연결이 불안정해요. 잠시 후 다시 시도해 주세요</div>
+            <div class="cta" data-role="tap">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑧ 가득 참 · 390</div>
+        <div class="ph" data-vp="13j-full-390" style="width:390px;">
+          <div class="top">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin" data-role="birth"><span class="bv">1997.03.15</span></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="note" data-role="note">방 인원이 가득 찼어요</div>
+            <div data-role="note-escape"><div class="gh" data-role="tap">홈으로</div></div>
+            <div class="cta" data-role="tap">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑧ 가득 참(작은 화면) · 360</div>
+        <div class="ph" data-vp="13j-full-360" style="width:360px;">
+          <div class="top" style="padding-top:22px;gap:10px;">
+            <span style="width:56px;height:56px;display:inline-block;"><svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">모임에 합류하기</h1>
+            <div class="sub">생년월일을 넣으면 케미 보드에 함께해요</div>
+          </div>
+          <div class="bdy" style="padding:18px 20px 24px;">
+            <div>
+              <div class="lb">생년월일</div>
+              <div class="bin" data-role="birth"><span class="bv">1997.03.15</span></div>
+              <div class="pk" data-role="tap">달력으로 고르기</div>
+            </div>
+            <div>
+              <div class="lb">부르는 이름 <span class="op">(선택)</span></div>
+              <div class="nin" data-role="tap">예) 민아</div>
+            </div>
+            <div class="note" data-role="note">방 인원이 가득 찼어요</div>
+            <div data-role="note-escape"><div class="gh" data-role="tap">홈으로</div></div>
+            <div class="cta" data-role="tap">합류하기</div>
+            <div class="pv">생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="fl">상태 B · 만료 / 없는 방(폼을 통째로 바꾼다)</div>
+    <div class="row">
+
+      <div class="col"><div class="fl">⑨ 만료 · 390</div>
+        <div class="ph" data-vp="13j-expired-390" style="width:390px;">
+          <div class="gone">
+            <h1 class="h1">방이 만료됐어요. 새 코드를 받아 주세요</h1>
+            <p class="rx">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</p>
+            <p class="rx">친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요.</p>
+            <div class="pri" data-role="tap">코드로 들어가기</div>
+            <div class="gh" data-role="tap">홈으로</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑨ 만료(작은 화면) · 360</div>
+        <div class="ph" data-vp="13j-expired-360" style="width:360px;">
+          <div class="gone" style="padding:28px 20px 32px;">
+            <h1 class="h1">방이 만료됐어요. 새 코드를 받아 주세요</h1>
+            <p class="rx">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</p>
+            <p class="rx">친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요.</p>
+            <div class="pri" data-role="tap">코드로 들어가기</div>
+            <div class="gh" data-role="tap">홈으로</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑩ 없는 방 · 390</div>
+        <div class="ph" data-vp="13j-notfound-390" style="width:390px;">
+          <div class="gone">
+            <h1 class="h1">방을 찾을 수 없어요</h1>
+            <p class="rx">이 방은 6시간 뒤 자동으로 사라져요 · 프라이버시를 위해 짧게만 열려요</p>
+            <p class="rx">친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요.</p>
+            <div class="pri" data-role="tap">코드로 들어가기</div>
+            <div class="gh" data-role="tap">홈으로</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="fl">상태 C · 합류 뒤 첫 get(join 응답에는 로스터가 없다) → 성공</div>
+    <div class="row">
+
+      <div class="col"><div class="fl">⑪ 첫 get 대기 · 390</div>
+        <div class="ph" data-vp="13j-get-wait-390" style="width:390px;">
+          <div class="top" style="padding-bottom:8px;">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">합류 완료!</h1>
+            <div class="sub">곧 케미 보드가 열려요. 잠시만 기다려주세요</div>
+          </div>
+          <div class="bdy">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span></div>
+              <div class="rl"><div class="wt" data-role="loading">불러오는 중…</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑫ 첫 get 실패(연속 3회) · 390</div>
+        <div class="ph" data-vp="13j-get-fail-390" style="width:390px;">
+          <div style="padding:16px 24px 0;">
+            <div class="cb" role="status" data-role="connBanner">
+              <div class="cbr"><span class="cbi" aria-hidden="true">!</span><span>연결이 불안정해요. 다시 연결을 시도하는 중이에요</span></div>
+              <div class="gh" data-role="tap">다시 시도</div>
+            </div>
+          </div>
+          <div class="top" style="padding-bottom:8px;">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">합류 완료!</h1>
+            <div class="sub">곧 케미 보드가 열려요. 잠시만 기다려주세요</div>
+          </div>
+          <div class="bdy">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span></div>
+              <div class="rl"><div class="wt" data-role="loading">불러오는 중…</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">⑫ 첫 get 실패(작은 화면) · 360</div>
+        <div class="ph" data-vp="13j-get-fail-360" style="width:360px;">
+          <div style="padding:16px 20px 0;">
+            <div class="cb" role="status" data-role="connBanner">
+              <div class="cbr"><span class="cbi" aria-hidden="true">!</span><span>연결이 불안정해요. 다시 연결을 시도하는 중이에요</span></div>
+              <div class="gh" data-role="tap">다시 시도</div>
+            </div>
+          </div>
+          <div class="top" style="padding-top:22px;gap:10px;">
+            <span style="width:56px;height:56px;display:inline-block;"><svg viewBox="0 0 54 54" width="56" height="56" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">합류 완료!</h1>
+            <div class="sub">곧 케미 보드가 열려요. 잠시만 기다려주세요</div>
+          </div>
+          <div class="bdy" style="padding:18px 20px 24px;">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span></div>
+              <div class="rl"><div class="wt" data-role="loading">불러오는 중…</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">④ 첫 get 성공 · 이름 없이 합류한 「나」 · 390</div>
+        <div class="ph" data-vp="13j-done-390" style="width:390px;">
+          <div class="top" style="padding-bottom:8px;">
+            <span style="width:64px;height:64px;display:inline-block;"><svg viewBox="0 0 54 54" width="64" height="64" aria-hidden="true"><g style="stroke:var(--mascot-sun-ray);" stroke-width="2.6" stroke-linecap="round"><line x1="27" y1="10.5" x2="27" y2="3"></line><line x1="38.67" y1="15.33" x2="43.97" y2="10.03"></line><line x1="43.5" y1="27" x2="51" y2="27"></line><line x1="38.67" y1="38.67" x2="43.97" y2="43.97"></line><line x1="27" y1="43.5" x2="27" y2="51"></line><line x1="15.33" y1="38.67" x2="10.03" y2="43.97"></line><line x1="10.5" y1="27" x2="3" y2="27"></line><line x1="15.33" y1="15.33" x2="10.03" y2="10.03"></line></g><circle cx="27" cy="27" r="16" style="fill:var(--mascot-sun-body);"></circle><circle cx="21.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><circle cx="32.25" cy="24.25" r="2.25" style="fill:var(--mascot-sun-ink);"></circle><ellipse cx="19" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><ellipse cx="35" cy="30" rx="3" ry="2" style="fill:var(--mascot-sun-cheek);"></ellipse><path d="M22 27 Q27 33 32 27" fill="none" style="stroke:var(--mascot-sun-ink);" stroke-width="2" stroke-linecap="round"></path></svg></span>
+            <h1 class="h1">합류 완료!</h1>
+            <div class="sub">곧 케미 보드가 열려요. 잠시만 기다려주세요</div>
+          </div>
+          <div class="bdy">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">3명 합류</span></div>
+              <div class="rl">
+                <div class="rr"><span class="av a1" aria-hidden="true">태</span><span class="nm">태호</span><span class="hb">호스트</span></div>
+                <div class="rr"><span class="av a2" aria-hidden="true">민</span><span class="nm">민수</span></div>
+                <div class="rr"><span class="av a5" aria-hidden="true">·</span><span class="nm anon">이름 없는 친구</span><span class="me">나</span></div>
+                <div class="wt" data-role="waitingRow"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span>친구들이 들어오길 기다리는 중…</span></div>
+              </div>
+            </div>
+            <div class="wb q" data-role="tap">케미 보드 열기</div>
+            <div class="wb" data-role="tap">내 오늘 케미 보러 가기</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="box"><div class="boxh">잰 값(렌더 뒤 자동)</div><div class="boxb mono" data-role="m" data-for="13j-r1">(재는 중)</div></div>
+    <div class="box"><div class="boxh">구현 메모 · 13j-r1</div><div class="boxb">
+      <b>지운 것</b>: 옛 13j 의 h1 「어떻게 참여할래요?」 · 부제 · 2×2 소스 카드 4장(생일로 · 띠로 · 취향으로 · 이름 받아서) · 「방에서는 어떤 방식으로 들어왔는지 서로 보여요」 · 「이걸로 들어가기」. 13k(취향 시트) 로 가는 연결 0. 새 문구 0.<br>
+      <b>순서</b>: 머리(해 마스코트 64 · h1 · 부제) → 생년월일 칸 → 「달력으로 고르기」 → 부르는 이름(선택) → 합류하기 → 프라이버시 한 줄. 코드 칸 · 합류 방식 세그먼트가 붙는 자리는 머리와 생년월일 칸 사이(RC39-join 5a-r1 에서 정한다).<br>
+      <b>문구 키(기존 그대로)</b>: join.title · join.intro · birth.label · birth.hintFormat(자리 글자) · birth.pickerOpen · join.nameOptional · join.nameExample(자리 글자) · join.submit · join.privacyNote · 오류 birth.invalidDay 외(아래 표) · 완료 join.joined · join.waiting · 로스터 party.rosterTitle · party.rosterCount · party.hostBadge.<br>
+      <b>치수 · 토큰</b>: h1 = --type-h1-size/line 26/34 · 600. 부제 = --type-body-size/line 15/24 · --color-text-muted. 칸 라벨 = --type-label-size/line 14/18 · 500 · --color-text-muted(옛 13px → 14). 생년월일 칸 min-height 64 · radius --radius-row 18 · 테두리 1.5 --color-border, 초점 --color-primary, 오류 --color-text-muted(빨강 0). 값 30/300(5a 그대로), 자리 글자(생일 · 이름 둘 다) <b>--color-text-muted</b>(흰 바탕 5.38:1). 옛 안 --color-text-disabled 1.66:1 · 현행 --color-text-faint 2.57:1 은 쓰지 않는다. 적용 범위 = join-form 의 두 입력의 ::placeholder 만(전역 .app input::placeholder 는 그대로). 이름 칸 min-height 56 · 글자 --type-input-size 16/24. 「달력으로 고르기」 줄 min-height 48 · 14 · 500 · --color-primary. 합류하기 min-height 56 · --radius-pill · --color-primary / --color-on-primary(4.84:1). 프라이버시 한 줄 = --type-caption 13/18 · --color-text-muted(5.15:1 · 옛 faint 2.46:1 에서 올림). 오류 = 공통 부품 fieldError <b>그대로</b>(.feedback-field-error · 입력 바로 다음 형제 · 칸 상자 안 · margin-top --space-xs <b>4</b> · gap 6 · 13/18 muted · 동그라미 15 --situation-bored). B4 한정 CSS 0. 옛 안의 「8」은 틀린 값이었다.<br>
+      <b>360</b>: 머리 위 여백 28 → 22, 마스코트 64 → 56, 좌우 24 → 20. 이 밖은 390 과 같다. 가로 넘침 0(잰 값 참조).<br>
+      <b>사용 키 변경(새 문구 0)</b>: 이름 라벨 birth.nickname + common.optional → join.nameOptional(ko 보이는 글자 같음) · 이름 자리글자 birth.nicknameShort 「닉네임」 → join.nameExample 「예) 민아」 · 생일 자리글자 리터럴 'YYYY.MM.DD' → birth.hintFormat. aria-label(birth.nickname · birth.label)은 그대로. <b>pass 모드의 라벨은 현행 그대로</b>(birth.nickname + join.pass.ordinal).<br>
+      <b>생일 오류(필드 · data-role="birth" 의 다음 형제)</b>: 기존 판정 · 기존 호출 그대로(BirthPicker.validate → birthErrorLabel · showBirthError).
+      <table style="border-collapse:collapse;margin:6px 0 10px;"><tr><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">경우</th><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">키</th><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">ko 값</th></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">없는 날(1997.02.30)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">birth.invalidDay {year}{month}{days}</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">1997년 2월은 28일까지만 있어요 · <b>vi 는 [VI-TODO] 한국어 그대로</b></td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">그 밖 형식 오류(월 13 · 연도 하한)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">birth.invalid</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">생년월일을 확인해 주세요</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">미래 날짜</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">birth.future</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">오늘 이후 날짜는 넣을 수 없어요</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">빈칸 · 8자리 미만으로 제출</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">birth.fillAll</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">태어난 해 4자리부터 8자리를 넣어 주세요 (예: 1968.03.21)</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">위젯 하한(만 10) 미만</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">onboarding.tooYoung {age}</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">Yeona는 만 13세 이상만 이용할 수 있어요</td></tr></table>
+      join.error.invalidBirth 는 <b>서버</b>가 invalid_birth 를 돌려준 때의 노트(data-role="note")에만 쓴다.<br>
+      <b>상태표</b>(note · note-escape 는 합류하기 버튼 바로 위 · note = 13/18 · --color-text-muted · 가운데. 현행 12px --token-caution-fg 는 바탕 대비 2.73:1 이라 바꾼다. 프라이버시 한 줄은 이 시안대로 버튼 아래 — 현행은 버튼 위라 순서 변경이다):
+      <table style="border-collapse:collapse;margin:6px 0 10px;"><tr><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">상태</th><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">조건</th><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">마크업 요소</th><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">키</th><th style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">토큰 · 복구</th></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑤ 보내는 중</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">form.busy(true)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">button[data-act="join"][disabled] · aria-busy="true"(추가)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">join.submit(글자 안 바꾼다)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">[disabled] = 바탕 --color-surface-sunken · 글자 --color-text-muted(4.89:1) · 1px --color-border · cursor default. 현행은 disabled 모양이 없어 눌린 것을 알 수 없다. 입력값 유지</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑥ 연령 미달</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">만 10 이상 · 나라 하한(KR 13 · VN 16) 미만</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">[data-role="note"] + button[disabled]</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">onboarding.tooYoung {age}</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑤와 같은 disabled. 생일을 고치면 풀린다(syncJoinDisabled)</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑦ 통신 실패</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">res.error=network(그 밖: rate_limited · invalid_birth · 미매핑)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">[data-role="note"] · 버튼 다시 활성</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">join.error.network (error.rateLimited · join.error.invalidBirth · join.failed)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">다시 시도 = 합류하기를 다시 누름. 값 유지. 별도 재시도 버튼 0</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑧ 가득 참</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">res.error=room_full</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">[data-role="note"] + [data-role="note-escape"] > a.btn.btn--ghost.btn--block.tap</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">join.error.roomFull · common.goHome</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">폼 유지(방은 살아 있다). href = appUrlFor("#/") · 48</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑨ 만료</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">room_expired · expired</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">renderRoomGone: h1.t-h1 + p.t-body-relaxed.t-muted ×2 + button.btn--primary.btn--block + a.btn--ghost.btn--block</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">join.error.expired · party.ttlNotice · join.gone.body · join.mode.code · common.goHome</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">현행 부품 그대로(코드 변경 0). 간격 --space-xl. join.gone.body vi 는 [VI-TODO]</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑩ 없는 방</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">room_not_found · notFound</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑨와 같음</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">h1 만 join.error.notFound</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑨와 같음</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑪ 첫 get 대기</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">join 성공 뒤 · 첫 get 성공 전</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">대기 머리(join-waiting 머리) + 로스터 카드[제목 + 한 줄] · 인원 칩 0 · 행 0 · 버튼 0</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">join.joined · join.waiting · party.rosterTitle · common.loading</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">예시 이름 0. 현행 renderJoinedParty 는 첫 성공 전 moduleEl 이 비어 있다 — 이 모양을 먼저 mount. 버튼은 2인 전엔 눌러도 일이 없으므로 안 낸다</td></tr><tr><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">⑫ 첫 get 실패</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">폴링 throw 연속 3회(OFFLINE_FAIL_THRESHOLD)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">ConnectionBanner(.card.conn-banner) 를 ⑪ 위에</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">offline.partyUnstable · offline.retry(= poller.poke)</td><td style="border:1px solid var(--color-border);padding:6px 9px;vertical-align:top;text-align:left;">기존 부품 그대로. 폴러는 계속 재시도 · 성공하면 배너 hide 후 ④. 성공 뒤의 실패는 마지막 로스터를 남기고 배너만. offline.* vi 는 [VI-TODO]</td></tr></table>
+      <b>완료 적용 범위</b>: 14h-r1 로스터는 <b>party 합류에서만</b>. pair = renderJoinedPair · v2 두 사람 방 = renderV2Guest 로 따로 간다. <b>pass(돌려 쓰기)</b> = 성공하면 값을 지우고 <b>다음 사람 입력으로 복귀</b>(완료 화면 0 · rememberMember 0), 「다 됐다」(join.pass.done) 뒤에 대기 화면.<br>
+      <b>완료(④)</b>: 첫 get 성공 뒤에만 로스터를 그린다. 아래에 <b>수동 보드 열기</b>(button[data-act="openBoard"] · party.openBoard · 흰 바탕 + 1px --color-border · --color-text-muted) 유지, 그 아래 button[data-act="appBridge"] · join.appBridge 유지. 자동 전환은 room.openedAt 이 있고 members ≥ 2 일 때만 — openedAt 을 안 주는 서버에서는 수동 버튼이 유일한 길이다.<br>
+      <b>이 시안에 안 그렸지만 지우면 안 되는 것</b>: party.ttlNotice · 합류 방식 세그먼트(data-role="modes") · 코드 칸 · 매운맛 고지 · pass-done 버튼.
+    </div></div>
+  </div>
+
+  <!-- 14h-r1 -->
+  <div id="14h-r1" data-screen-label="14h-r1" class="ab">
+    <div class="hd"><span class="bd">14h-r1</span><span class="rp">옛 14h 대체 · 6b 로스터 카드 꼴</span><span class="ht">소스 배지 0 · 생일 원문 0 — 1명 · 2명 · 여러 명(긴 이름 · 이름 없는 친구)</span></div>
+    <div class="row">
+
+      <div class="col"><div class="fl">⓪ 0명 · 390</div>
+        <div class="ph" data-vp="14h-zero-390" style="width:390px;">
+          <div class="bdy" style="padding:24px;">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">0명 합류</span></div>
+              <div class="rl"><div class="wt" data-role="waitingRow"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span>친구들이 들어오길 기다리는 중…</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">호스트 행 없음(호스트가 생일을 안 넣음) · 390</div>
+        <div class="ph" data-vp="14h-nohost-390" style="width:390px;">
+          <div class="bdy" style="padding:24px;">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">2명 합류</span></div>
+              <div class="rl">
+                <div class="rr"><span class="av a1" aria-hidden="true">민</span><span class="nm">민수</span></div>
+                <div class="rr"><span class="av a5" aria-hidden="true">·</span><span class="nm anon">이름 없는 친구</span><span class="me">나</span></div>
+                <div class="wt" data-role="waitingRow"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span>친구들이 들어오길 기다리는 중…</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">① 1명(호스트만) · 390</div>
+        <div class="ph" data-vp="14h-one-390" style="width:390px;">
+          <div class="bdy" style="padding:24px;">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">1명 합류</span></div>
+              <div class="rl">
+                <div class="rr"><span class="av a1" aria-hidden="true">태</span><span class="nm">태호</span><span class="hb">호스트</span></div>
+                <div class="wt" data-role="waitingRow"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span>친구들이 들어오길 기다리는 중…</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">② 2명 · 390</div>
+        <div class="ph" data-vp="14h-two-390" style="width:390px;">
+          <div class="bdy" style="padding:24px;">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">2명 합류</span></div>
+              <div class="rl">
+                <div class="rr"><span class="av a1" aria-hidden="true">태</span><span class="nm">태호</span><span class="hb">호스트</span></div>
+                <div class="rr"><span class="av a2" aria-hidden="true">민</span><span class="nm">민수</span></div>
+                <div class="wt" data-role="waitingRow"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span>친구들이 들어오길 기다리는 중…</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">③ 여러 명 · 긴 이름 · 긴 이름의 호스트 · 390</div>
+        <div class="ph" data-vp="14h-many-390" style="width:390px;">
+          <div class="bdy" style="padding:24px;">
+            <div class="rc" data-role="roster">
+              <div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">5명 합류</span></div>
+              <div class="rl">
+                <div class="rr"><span class="av a1" aria-hidden="true">김</span><span class="nm">김수한무거북이와두루미삼천갑자</span><span class="hb">호스트</span></div>
+                <div class="rr"><span class="av a2" aria-hidden="true">민</span><span class="nm">민수</span></div>
+                <div class="rr"><span class="av a3" aria-hidden="true">지</span><span class="nm">지훈</span></div>
+                <div class="rr"><span class="av a4" aria-hidden="true">한</span><span class="nm">한여름 불꽃 같은 우리 예나</span></div>
+                <div class="rr"><span class="av a5" aria-hidden="true">·</span><span class="nm anon">이름 없는 친구</span></div>
+                <div class="wt" data-role="waitingRow"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span>친구들이 들어오길 기다리는 중…</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col"><div class="fl">③ 여러 명 · 360(작은 화면)</div>
+        <div class="ph" data-vp="14h-many-360" style="width:360px;">
+          <div class="bdy" style="padding:20px;">
+            <div class="rc" data-role="roster" style="padding:16px 16px;">
+              <div class="rch"><span class="rct">지금 모인 사람</span><span class="cnt">5명 합류</span></div>
+              <div class="rl">
+                <div class="rr"><span class="av a1" aria-hidden="true">김</span><span class="nm">김수한무거북이와두루미삼천갑자</span><span class="hb">호스트</span></div>
+                <div class="rr"><span class="av a2" aria-hidden="true">민</span><span class="nm">민수</span></div>
+                <div class="rr"><span class="av a3" aria-hidden="true">지</span><span class="nm">지훈</span></div>
+                <div class="rr"><span class="av a4" aria-hidden="true">한</span><span class="nm">한여름 불꽃 같은 우리 예나</span></div>
+                <div class="rr"><span class="av a5" aria-hidden="true">·</span><span class="nm anon">이름 없는 친구</span></div>
+                <div class="wt" data-role="waitingRow"><span class="wd" aria-hidden="true"><i></i><i></i><i></i></span><span>친구들이 들어오길 기다리는 중…</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="box"><div class="boxh">잰 값(렌더 뒤 자동)</div><div class="boxb mono" data-role="m" data-for="14h-r1">(재는 중)</div></div>
+    <div class="box"><div class="boxh">구현 메모 · 14h-r1</div><div class="boxb">
+      <b>지운 것</b>: 옛 14h 의 행 오른쪽 소스 배지 5개(🔥 생일 · 🐯 띠 · 🌸 취향 · 🎭 캐릭터) · 바닥 「네 가지 다 같은 판에서 굴러가요」 · 머리 「함께 있는 사람 5명」 + 「코드 482619」(코드는 대기실 코드 카드가 이미 보인다). 새 문구 0.<br>
+      <b>보이는 것</b>: 아바타 머리글자 · 부르는 이름 · 호스트 배지뿐. <b>생년월일 · 띠 · 별자리 · 나이 등 생일에서 나온 값 0</b>(join.privacyNote 「다른 사람에겐 이름·점수만」 과 맞춘다).<br>
+      <b>문구 키(기존)</b>: party.rosterTitle · party.rosterCount {count} · party.hostBadge · party.anonymousMember(빈 이름) · me(「나」 배지) · party.waitingMembers(게스트 대기 화면에서 보드가 열리기 전 <b>인원과 무관하게 항상</b> 마지막 줄 · waiting:true — 현행 그대로. 호스트 대기실은 현행대로 이 줄 없음).<br>
+      <b>치수 · 토큰</b>: 카드 = --color-surface · 1px --color-border · --radius-lg 20 · 안쪽 18/20(360 은 16/16). 행 min-height 48 · 사이 4 · 아바타 38 원. 이름 16/600 · --color-text · 한 줄 말줄임(text-overflow:ellipsis · min-width:0) — 호스트 배지는 줄지 않는다(flex:none). 빈 이름 = party.anonymousMember · 500 · --color-text-muted · 아바타 「·」 + --color-surface-sunken.<br>
+      <b>무명 폴백 통일(호스트 · 게스트 같게)</b>: blank = !String(m.nickname ?? '').trim(). 표시명 = blank ? t('party.anonymousMember') : nickname. 아바타 글자 = <b>원래 nickname</b> 으로 정한다(blank 면 「·」, 폴백 문장의 첫 글자를 쓰지 않는다). 바꿀 곳: join.js toWaitingMembers(현행 party.title → 「케미 보드 / 케」) · app.js 호스트 로스터(현행 「이」).<br>
+      <b>호스트 판정</b>: isHost = !!room.hostId && m.id === room.hostId (app.js 의 i === 0 을 버린다 · 소환 줄의 members[0] 도 같은 find 로). <b>0명 · 호스트 행 없음 허용</b>(서버는 호스트 생일이 없으면 멤버를 안 만든다). 인원 = members.length — 호스트를 더하지 않는다.<br>
+      <b>「나」 배지</b>: m.id === meId 이고 호스트가 아닐 때만(호스트 배지 우선 · 현행 else-if). 13/18 · 600 · --color-text-muted(현행 --element-wood 흰 바탕 3.33:1).<br>
+      <b>대기 줄 치수</b>: 38 원 --color-surface-alt + 점 3개 4px --friend-gender-unset-ring(펄스는 현행 yeonaPulse) · 글자 14/18 --color-text-muted.<br>
+      <b>호스트 배지 · 인원 칩 색(바뀜)</b>: 글자 --party-muted-text(#96835F) → <b>--color-text</b> · 바탕 --situation-party 그대로 · 크기 12 → --type-caption-size 13/18. 대비 3.07:1 → 11.98:1. (--color-text-muted 는 4.49:1 로 4.5 에 못 미쳐 쓰지 않았다.)<br>
+      <b>아바타 색</b>: 이름 있는 행은 순서대로 --token-mid-bg/fg · --palette-violet(-tint) · --palette-sage(-tint) · --palette-rose(-tint) 순환, 빈 이름 = --color-surface-sunken / --color-text-soft(6b 꼴 · 현행 join-waiting · room-waiting 의 AVATARS 배열과 다르다).<br>
+      <b>아바타 대비(실측값)</b>: mid 2.11 · violet 4.73 · sage 3.89 · rose 3.85 · 무명 3.25 (:1). violet 만 4.5 이상이다. 머리글자를 대비 대상에서 뺀 근거는 <b>바로 옆 이름의 첫 글자를 되풀이하는 장식</b>이라는 판단이다(정보는 이름이 전달: 14.34:1 · 무명 5.38:1). aria-hidden 은 화면 낭독기의 중복 읽기를 막는 것일 뿐 대비 면제 근거가 아니다.
+    </div></div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+  componentDidMount() {
+    const run = () => {
+      ['13j-r1', '14h-r1'].forEach((id) => {
+        const out = [];
+        document.querySelectorAll('[data-screen-label="' + id + '"] [data-vp]').forEach((f) => {
+          const over = f.scrollWidth > f.clientWidth + 1 ? '넘침' : '넘침 0';
+          const taps = Array.from(f.querySelectorAll('[data-role="tap"], .rr'));
+          const small = taps.filter((t) => t.getBoundingClientRect().height < 47.5).length;
+          let ell = '';
+          const nms = Array.from(f.querySelectorAll('.nm'));
+          if (nms.length) ell = ' · 말줄임 ' + nms.filter((n) => n.scrollWidth > n.clientWidth).length + '행';
+          out.push(f.getAttribute('data-vp') + ' · ' + Math.round(f.getBoundingClientRect().width) + 'x' + Math.round(f.getBoundingClientRect().height) + ' · ' + over + ' · 48 미만 ' + small + ell);
+        });
+        const m = document.querySelector('[data-role="m"][data-for="' + id + '"]');
+        if (m) m.textContent = out.join('  |  ');
+      });
+    };
+    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    ready.then(() => requestAnimationFrame(run));
+  }
+}
+</script>
+</body>
+</html>

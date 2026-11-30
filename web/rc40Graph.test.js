@@ -21,7 +21,7 @@ const CASES = {
   ends: [96, 70, 60, 55, 54, 52, 48],
   reverse: [37, 48, 59, 62, 65, 69, 73],
 };
-const DESIGN = await readFile(new URL('../_workspace/design/RC40/src/RC40-graph.dc.html', import.meta.url), 'utf8');
+const DESIGN = await readFile(new URL('../tests/fixtures/design/RC40/RC40-graph.dc.html', import.meta.url), 'utf8');
 
 test('기본 호출(리포트 포함) 6사례 × 노드 3상태 = 변경 전 SVG 18/18 바이트 동일', () => {
   const outputs = Object.values(CASES).flatMap(values => [
