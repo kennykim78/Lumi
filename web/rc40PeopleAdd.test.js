@@ -39,7 +39,8 @@ async function open(browser, width=390, lang='ko', empty=false) {
   const page=await context.newPage();
   page.setDefaultTimeout(10000);
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://people.test/public/index.html#/people',{waitUntil:'domcontentloaded'});
+  // 0449 §5-6: 동시 3 에서도 goto 시한 초과 — page.goto 만 30초(단언 시한 그대로)
+  await page.goto('http://people.test/public/index.html#/people',{waitUntil:'domcontentloaded', timeout: 30000});
   await page.locator('[data-act="add"]').first().waitFor();
   await page.evaluate(()=>document.fonts.ready);
   return {context,page,requests,errors};

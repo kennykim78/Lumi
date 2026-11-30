@@ -114,7 +114,8 @@ function walk() {
         await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* 차단 */ } }, seed);
         const page = await ctx.newPage();
         await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));
-        await page.goto(`http://127.0.0.1:${port}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+        // 0449 §5-6: 동시 3 에서도 goto 시한 초과 — page.goto 만 30초(단언 시한 그대로)
+        await page.goto(`http://127.0.0.1:${port}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         const input = page.locator('#v2c-target');
         await input.waitFor({ state: 'visible', timeout: 20000 });
         await input.click();

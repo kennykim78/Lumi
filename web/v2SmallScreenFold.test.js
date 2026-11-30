@@ -97,7 +97,8 @@ async function open(browser, base, { w, h, seed, hash }) {
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
-  await page.goto(`${base}/public/index.html${hash}`, { waitUntil: 'domcontentloaded' });
+  // 0449 §5-6: 동시 3 에서도 goto 시한 초과 — page.goto 만 30초(단언 시한 그대로)
+  await page.goto(`${base}/public/index.html${hash}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   return { ctx, page, errors };
 }
 

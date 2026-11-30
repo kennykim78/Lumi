@@ -208,6 +208,7 @@ async function walk(browser, base, s) {
   page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
   const needles = SIGNAL_NEEDLES.map((n) => ({ key: n.key, text: n.text }));
   try {
+    // 0449 §5-6: 동시 3 에서도 goto 시한 초과 — page.goto 만 30초(단언 시한 그대로)
     await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
     await page.locator('#v2c-target').click();

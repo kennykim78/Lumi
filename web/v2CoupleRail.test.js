@@ -157,7 +157,8 @@ function walk() {
       for (const [board, file] of [['7e', 'live-Lumi-v2.dc.html'], ['12b', 'incoming/RC20-H-couple.dc.html'], ['13a', 'incoming/RC21-I-couple.dc.html']]) {
         const cctx = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
         const cpage = await cctx.newPage();
-        await cpage.goto(`${base}/_comp-import/${file}`, { waitUntil: 'load' });
+        // 0449 §5-6: 동시 3 에서도 goto 시한 초과 — page.goto 만 30초(단언 시한 그대로)
+        await cpage.goto(`${base}/_comp-import/${file}`, { waitUntil: 'load', timeout: 30000 });
         await cpage.evaluate(() => document.fonts.ready);
         comp[board] = await cpage.evaluate(compRailsInPage, board);
         await cctx.close();
@@ -178,7 +179,7 @@ function walk() {
         page.setDefaultTimeout(15000);
         const errors = [];
         page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
-        await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+        await page.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
         const fonts = await page.evaluate(fontsInPage);    // ★글꼴 적재 대기(공유 몸)
         const states = [];
