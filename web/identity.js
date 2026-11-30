@@ -180,10 +180,12 @@ export function getSoloUser(birth, opts = {}) {
 function setSelfBirth(birth) {
   if (!birth) return;
   _memorySelfBirth = birth;
+  _selfBirthPending = true;
   const store = safeStorage();
   if (!store) return;
   try {
     store.setItem(SELF_BIRTH_KEY, birth);
+    _selfBirthPending = false;
   } catch {
     /* 메모리 폴백 유지 */
   }
@@ -191,6 +193,8 @@ function setSelfBirth(birth) {
 
 /** localStorage 차단 시 프로세스 수명 self-birth 폴백. */
 let _memorySelfBirth = null;
+/** 저장 실패한 최신 생일은 옛 저장값보다 우선한다. 성공/메모리 초기화 때 해제. */
+let _selfBirthPending = false;
 /** localStorage 차단 시 프로세스 수명 self-hour 폴백('0'..'23'|'unknown'|null). */
 let _memorySelfHour = null;
 /** localStorage 차단 시 프로세스 수명 self-name 폴백(문자열|'skip'|null). */
@@ -336,14 +340,14 @@ export function getSelfBirthHour() {
  * @returns {string|null} 'YYYY-MM-DD' 또는 null
  */
 export function getSelfBirth() {
-  const store = safeStorage();
-  if (store) {
-    try {
-      const b = store.getItem(SELF_BIRTH_KEY);
+  if (_selfBirthPending) return _memorySelfBirth;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const b = localStorage.getItem(SELF_BIRTH_KEY);
       if (b) return b;
-    } catch {
-      /* fallthrough */
     }
+  } catch {
+    /* 읽기 차단 → 메모리 폴백(쓰기 탐침 없음) */
   }
   return _memorySelfBirth;
 }
@@ -410,6 +414,7 @@ export function getSelfBirthCal() {
  */
 export function clearSelfMemory() {
   _memorySelfBirth = null;
+  _selfBirthPending = false;
   _memorySelfHour = null;
   _memorySelfName = null;
   _memorySelfCal = null;
