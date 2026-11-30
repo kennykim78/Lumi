@@ -175,7 +175,12 @@ export function setScene(face, when, patch, pairId = null, self = selfStamp()) {
   if (!patch || typeof patch !== 'object') throw new TypeError('actionStore: patch must be an object');
   if ('picks' in patch) throw new TypeError('actionStore: picks goes through setPicksOnce (10 §2 first-choice-fixed)');
   const cur = readAction(face, when, pairId, self);
-  writeRaw(face, when, { ...cur, ...patch, [STAMP_FIELD]: self }, pairId);
+  const next = { ...cur, ...patch, [STAMP_FIELD]: self };
+  const key = actionKey(face, when, pairId);
+  const store = safeStorage();
+  const raw = store ? store.getItem(key) : _memory.get(key);
+  // 복원 때 같은 장면을 다시 앉혀도 레코드 쓰기는 없다(탐침은 기존 규약 그대로).
+  if (JSON.stringify(next) !== raw) writeRaw(face, when, next, pairId);
   return readAction(face, when, pairId, self);
 }
 
