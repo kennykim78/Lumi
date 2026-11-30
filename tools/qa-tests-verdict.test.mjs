@@ -3,7 +3,7 @@
  *   T1 오류 모양 → 타임아웃 판별(실측 모양 · 보험 분기 · 상한 전 신호는 실패) ·
  *   T2 TIMEOUT 은 FAIL + 「TIMEOUT Ns (판정 불가)」 — 「개수 미추출」과 갈린다 ·
  *   T3 **실제 execSync** 를 짧은 상한으로 넘겨 끝까지 판정(이 기계 · 이 node 의 진짜 모양) ·
- *   T4 상한 = 2400s 기본 · `LUMI_QA_TEST_TIMEOUT_MS` · 못 읽으면 터진다 ·
+ *   T4 상한 = 3600s 기본 ·`LUMI_QA_TEST_TIMEOUT_MS` · 못 읽으면 터진다 ·
  *   T5 duration_ms 는 매 판정에 찍힌다 · 기존 PASS/0개/개수 미추출 판정 보존 ·
  *   T6 qa-gate 가 이 판정을 실제로 부른다(옛 인라인 판정 · 600000 상한이 남아 있지 않다).
  * 오류 모양 원자료: `_workspace/0332/qa-timeout/probe-timeout.raw.txt`(node v24.7.0 · win32).
@@ -58,11 +58,11 @@ test('T3 ★실제 execSync 상한 초과 → TIMEOUT 판정(이 기계의 진�
   assert.match(v.detail, /^TIMEOUT 2s \(판정 불가\)/);
 });
 
-test('T4 상한 = 2400s 기본 · 환경변수 · 못 읽으면 터진다', () => {
-  assert.equal(DEFAULT_TESTS_TIMEOUT_MS, 2400000);
+test('T4 상한 = 3600s 기본 · 환경변수 · 못 읽으면 터진다', () => {
+  assert.equal(DEFAULT_TESTS_TIMEOUT_MS, 3600000);
   assert.equal(TESTS_TIMEOUT_ENV, 'LUMI_QA_TEST_TIMEOUT_MS');
-  assert.equal(testsTimeoutMs({}), 2400000);
-  assert.equal(testsTimeoutMs({ LUMI_QA_TEST_TIMEOUT_MS: '' }), 2400000);
+  assert.equal(testsTimeoutMs({}), 3600000);
+  assert.equal(testsTimeoutMs({ LUMI_QA_TEST_TIMEOUT_MS: '' }), 3600000);
   assert.equal(testsTimeoutMs({ LUMI_QA_TEST_TIMEOUT_MS: '900000' }), 900000);
   for (const bad of ['abc', '0', '-5', '1.5', '12s']) {
     assert.throws(() => testsTimeoutMs({ LUMI_QA_TEST_TIMEOUT_MS: bad }), /양의 정수/, `조용히 기본값으로 채웠다: ${bad}`);
