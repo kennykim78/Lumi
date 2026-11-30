@@ -303,12 +303,13 @@ test('FV6 ★N5·N9 ⑥ⓐ 온보딩 값 함수 — 이름 = 이름 칸 · 시 =
   note('# FV6ⓐ 온보딩 값 함수 직접 호출 2 + 호출부 원천 2 (name→nameEl · hour→hourEl)');
 });
 
-test('FV6b ★도달 불가 잠금 ⑥ⓑ 온보딩 prefill 은 이름 · 시 둘 다 \'\' — 이게 바뀌면 온보딩 시 값 표기 결정이 다시 선다(0397 §2-6 · G) (뮤턴트: app.js 프리필 name 에 값)', () => {
+test('FV6b ★시 잠금 ⑥ⓑ 온보딩 birth·name 은 합류 프리필 · hour 는 계속 \'\' (뮤턴트: app.js 프리필 식 변경 · hour 에 값)', () => {
+  // 0449 §5-4: birth·name 은 합류 프리필 · hour 는 계속 '' (총괄 12/01 05:3x 승인)
   const app = stripComments(rd('web/app.js'), 'app.js');
   const at = app.indexOf('mountOnboarding(\n');
   assert.ok(at >= 0, 'mountOnboarding 호출을 못 찾았다');
   const ctx = app.slice(at, app.indexOf('{ onStart }', at));
-  assert.match(ctx, /birth:\s*'',\s*name:\s*'',\s*hour:\s*''/, '★이게 바뀌면 온보딩 시 값 표기(`saju.hourOptions`(「진시 (07–09시)」) ≠ 판 「9시」) 결정이 다시 선다 — 0397 §2-6');
+  assert.match(ctx, /birth:\s*prefill\s*\?\s*isoToDisplay\(prefill\.birth\)\s*:\s*'',\s*name:\s*prefill\s*\?\s*prefill\.nickname\s*:\s*'',\s*hour:\s*'',/, '★이게 바뀌면 온보딩 시 값 표기(`saju.hourOptions`(「진시 (07–09시)」) ≠ 판 「9시」) 결정이 다시 선다 — 0397 §2-6');
   assert.equal((app.match(/mountOnboarding\(/g) || []).length, 1, '호출부가 둘 이상 — 또 다른 프리필 길이 생겼다');
-  note('# FV6b 온보딩 prefill birth \'\' · name \'\' · hour \'\' (호출부 1)');
+  note('# FV6b 온보딩 합류 프리필 birth = prefill ? isoToDisplay(prefill.birth) : \'\' · name = prefill ? prefill.nickname : \'\' · hour \'\' 잠금 (호출부 1)');
 });
