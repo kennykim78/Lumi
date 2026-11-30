@@ -1723,6 +1723,8 @@ function tarotFoldCard(birth, date, pack) {
  */
 function ritualFoldCard(date, ritualPack, onGo) {
   const done = getRitual(date);
+  // 0449 §5-3: 걸음 ④ 를 마친 날, 고른 리추얼이 없으면 기존 타로로 폴백한다.
+  if (homeTodayDone() && !(getRitual(todayStr())?.picked)) return null;
   // ★D-R2-1 조건 1 이행(2026-08-11) — **「fold 타로가 빠진 자리 처분」**.
   //   원문은 「대체」였는데 첫 구현이 **덧씌움**(뽑은 날만)이라 **안 뽑은 날 그 자리가 비어 있었다**.
   //   그래서 `#/ritual` 진입점이 **0** 이었다(라우트만 있고 사용자는 못 갔다 · 표 ㉑).
@@ -8667,6 +8669,11 @@ function parseQuery(queryStr) {
  * 팩 404 → `#/today` 로 되돌린다(막다른 길 0).
  */
 function renderRitual(q) {
+  // 0449 §5-3: 같은 날 카드 둘 금지. 이미 고른 리추얼은 13c 로 다시 볼 수 있다.
+  if (homeTodayDone() && !(getRitual(todayStr())?.picked)) {
+    history.replaceState(null, '', '#/today');
+    return resolve('#/today')();
+  }
   const wrap = el('div', 'screen');
   const date = todayStr();
   const birth = getSelfBirth() || getAnonId();
