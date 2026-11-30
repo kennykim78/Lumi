@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const OUT = resolve(ROOT, '_workspace/design/RC39', process.env.JOIN_PHASE === 'red' ? 'join-red' : 'join-green');
+const OUT = process.env.RC40_SETTINGS_OUT ? resolve(ROOT, process.env.RC40_SETTINGS_OUT, 'existing-join') : resolve(ROOT, '_workspace/design/RC39', process.env.JOIN_PHASE === 'red' ? 'join-red' : 'join-green');
 const dict = lang => JSON.parse(readFileSync(resolve(ROOT, `i18n/${lang}.json`), 'utf8'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 mkdirSync(OUT, { recursive: true });

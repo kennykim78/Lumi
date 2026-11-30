@@ -3393,11 +3393,8 @@ body.has-tabbar .install-banner {
 /* ── W8-1 뷰포트 가드 안내 — 넓은 뷰포트에서만 표시(모바일 미노출) ─────── */
 .viewport-notice {
   display: none; /* 모바일 기본: 미노출. 넓은 뷰포트 미디어쿼리에서만 block. */
-  position: fixed;
-  top: var(--space-md);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 30;
+  width: fit-content;
+  margin: 0 auto var(--space-md);
   padding: var(--space-xs) var(--space-md);
   background-color: var(--color-surface);
   border: var(--border-hairline);
@@ -3410,19 +3407,32 @@ body.has-tabbar .install-banner {
 
 /* ── W8-1 뷰포트 가드 — 태블릿/PC: 모바일 프레임 중앙 + 주변 배경 ────────
  * 별도 데스크톱 레이아웃 제작 금지(비목표): 프레임 강조 + 안내 1줄만.
- * 480px 미만은 전부 모바일(회귀 0) — 이 규칙은 넓은 뷰포트에서만 발화. */
+ * 600px 미만은 전부 모바일(회귀 0) — 이 규칙은 넓은 뷰포트에서만 발화. */
 @media (min-width: 600px) {
   /* 주변 배경 = surface-alt 톤차이 → 오프화이트 프레임(bg)이 뜬다. */
   body {
     background-color: var(--color-surface-alt);
+  }
+  /* RC40 유지안: 안내는 앱 앞 일반 흐름. 상단 margin collapse 없이 문서와 함께 스크롤. */
+  body:has(> .viewport-notice) {
+    padding-top: var(--space-md);
   }
   .app {
     max-width: 430px;
     background-color: var(--color-bg);
     /* 프레임 외곽 = border-strong(컴프 폰 프레임·카드 hairline 보다 진함). */
     border-inline: var(--border-hairline-width) solid var(--color-border-strong);
-    /* 상단에 안내 pill 공간 확보(겹침 방지). */
-    padding-top: calc(var(--space-2xl) + var(--space-2xl));
+  }
+  .viewport-notice + .app {
+    /* 13/18 한 줄 + padding 4/12 + hairline + 위/아래 12. 안내 없는 join/부트는 100vh 유지.
+     * PM: window 스크롤 계약 보존 — height/overflow로 앱 내부 스크롤을 만들지 않는다. */
+    min-height: calc(100vh - var(--type-caption-line) - 2 * var(--space-xs) - 2 * var(--border-hairline-width) - 2 * var(--space-md));
+  }
+  /* RC40 부트 인계: 안내가 생겨도 초기 달/글자는 부트 좌표를 유지한다.
+   * 음수 여백으로 초기 화면의 흐름 높이도 보존. 폼/완료 환영에는 적용하지 않는다. */
+  .viewport-notice + .app > .c1b-intro,
+  .viewport-notice + .app > .onboarding-splash:has(> .mascot--moon) {
+    margin-top: calc(0px - var(--type-caption-line) - 2 * var(--space-xs) - 2 * var(--border-hairline-width) - 2 * var(--space-md));
   }
   /* 하단 크롬(탭바·배너)도 프레임 폭에 정합. */
   .tabbar,
@@ -5118,9 +5128,6 @@ body.has-tabbar .install-banner {
 .join-form__code[aria-invalid="true"] { border-color: var(--color-text-muted); }
 .join-form__code-hint { margin-top: var(--space-xs); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-muted); }
 .join-form__home { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 var(--space-xl); border-radius: var(--radius-pill); background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); font-size: var(--type-label-size); font-weight: 500; }
-@media (min-width: 600px) {
-  .app:has(.join-form) { padding-top: var(--space-2xl); }
-}
 .party-roster { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
 .party-roster__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .party-roster__count, .party-roster__host { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text); background: var(--situation-party); border-radius: var(--radius-pill); font-weight: 600; flex: none; }

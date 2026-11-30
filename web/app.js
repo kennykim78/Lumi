@@ -8872,7 +8872,7 @@ function mountViewportNotice() {
   if (document.querySelector('.viewport-notice')) return; // 1회만
   const note = el('p', 'viewport-notice t-caption', t('viewport.notice'));
   note.setAttribute('role', 'note');
-  document.body.appendChild(note);
+  document.body.insertBefore(note, document.getElementById('app'));
 }
 
 export async function boot() {
