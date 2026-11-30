@@ -72,7 +72,8 @@ export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
 /* ★`0366 §18-3`(2026-10-26) — 표 하나 키 · 지금 · 새 글자 · step 한 셀 · 파서 무변경(`step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1`). */
 /* ★`0440 §3-4`(2026-11-22) — 표 하나 키 · 지금 · 새 글자 · step 네 셀 · 첫 줄 = 0332 핀 주소 .53(디스크 .38) · 파서 무변경. */
 /* ★`0447 §3`(2026-11-24) — 표 하나 키 · 지금 · 새 글자 · step 한 셀(`step.position-cardName.3` 「다음」→「앞으로」 · 0445 §1) · 핀 주소 = 디스크 키(밀림 0) · 파서 무변경. */
-export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360', '0364', '0366', '0440', '0447']);
+/* 0449 §3 · cross 총평 4 셀 · 지금 · 새 글자 · 파서 무변경 */
+export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360', '0364', '0366', '0440', '0447', '0449']);
 
 /**
  * ★★**더할 키를 내는 발주 — 차례대로**(2026-10-20 · `0364 §11-4`).
@@ -167,6 +168,11 @@ export const KEY_AMEND_NOT_PACK = Object.freeze({
   '0313': Object.freeze([
     Object.freeze({ head: 'v2steps.crystalFrame', why: 'i18n 틀(층 슬롯 {layer}) — 팩 아님 · web 이 LAYER_KEY 로 채운다' }),
     Object.freeze({ head: '도구 이름 넷', why: '09장 154행 글자 — 팩 아님 · i18n 키' }),
+  ]),
+  // 0449 §4 두 줄은 i18n 문장으로 팩 밖에서 처리한다(행 1 범위 제외 · 파서 무변경).
+  '0449': Object.freeze([
+    Object.freeze({ head: 'personDetail.sparkGrowing', why: '0449 §4 i18n 캡션 — 팩 아님' }),
+    Object.freeze({ head: 'personDetail.sparkResting', why: '0449 §4 i18n 캡션 — 팩 아님' }),
   ]),
 });
 

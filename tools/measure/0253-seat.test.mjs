@@ -181,7 +181,8 @@ test('Z3 ★★항등 **395 = 395 + 0** · 걸음 예산 **207** 는 지금 장�
      다섯 줄이 이름이 지금 장에 없는데도 옛 키(`step.signal-interp.18~22`)로 통과해 **보드 렌즈 2 {signal}** 자리를
      먼저 덮었고, 그 자리를 진짜 줄(옛 `33~37` → 지금 `18~22`)이 다시 덮었다(최종 값이 맞은 것은 줄 차례 덕).
      번역기가 그 다섯을 **버리고 센다**(`R.keyDropped` · Z7) ⇒ 겹침 12 · 자리(`keyPlaces`)는 그대로(같은 다섯 자리였다). */
-  assert.equal(R.keyAmended.length - R.keyPlaces, 12, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 12 가 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
+  /* ★**12 → 16**(`0449 §3` · 총괄 12/01 승인) — `step.final.5`~`.8` 네 셀을 다시 갈았고 넷 다 `0301` 이 간 자리다(겹침 +4). */
+  assert.equal(R.keyAmended.length - R.keyPlaces, 16, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 16 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
   assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
   assert.equal(R.seatedAmended, 1, `★앉은 자리 가운데 키 표가 덮은 것이 1 이 아니다 — ${R.seatedAmended}`);
