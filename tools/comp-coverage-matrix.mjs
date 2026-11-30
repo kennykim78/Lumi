@@ -114,8 +114,8 @@ export const ART_STATUS = [
       + ' 잠금 `web/v2RoomPick.test.js` CL1~CL13 · `web/v2RoomPickBrowser.test.js` BR1~BR4 · `tools/room-pick.test.mjs` MK1~MK9. ⚠️플래그 `v2PairReveal` 기본 꺼짐(KR 도 꺼짐) · 실서버 `api/room.php` 는 한시 예외(12-K · 12-S) 뒤라 **이 구현은 목 백엔드에서만 돈다** · RC34-X 판 파일 안에 「13g」 글자는 2건이다(독립 재계산 · 파일 전체: 1행 머리 주석 「B8 · 13g 를 v2 두 사람 방 위로 다시 그림」 = 판 밖 · 24c 판 안 설명 줄 「옛 13g 의 뒤집기는 버린다」) — 13g → 24b · 24c 매핑의 주 근거는 감독 문서 0413 §3 이고 머리 주석은 디자이너 자기 선언에 가장 가까운 보강이다 · 픽셀 비교 아님 · 실렌더 캡처 360·390·430 은 웨이브 G 몫' },
   { art: '13h', status: 'superseded', impl: 'web/screens/v2-revisit-card.js', arrived: '2026-07-28', note: 'R5 L4 Reflection — 저녁 회수(답 3종 · 1탭 종결). ★0428 §5 R5-23a 착지: 컴프 정본은 갈음 판 RC33-W 23a(회수 · 묻기 · 답한 뒤)이고 이 옛 판은 「저녁」 글자 · 시계 가르기가 있어 그대로 옮기지 않았다(09장 §2-g 정정). 선언 부패 FAIL(제품이 이 판 문구 5건을 그린다 · 상한 2)이 미구현을 막았고, 뜻으로는 23a 갈음이라 superseded 로 둔다(0428 qa D3 · 미이식 = 구현은 있으나 미러만 없는 것과 다르다). 플래그 v2Revisit 꺼짐' },
   { art: '13i', status: 'superseded', impl: 'web/screens/v2-revisit-card.js', arrived: '2026-07-28', note: 'R5 — 주간 회고 · 30일 변화 서사. ★0429 §3-1 RV5: 컴프 정본은 갈음 판 RC33-W 23b(주간 · 수락 0423) · 23c(30일 · 수락 0425)이고 반입 e77a512 · 착지 247a10f · 31b2f5e. 13h 선례(f226809)와 같은 꼴 — 플래그 v2Revisit 이 꺼져 있어도 구현이 섰고 갈음 판이 정본이면 superseded 다' },
-  { art: '13j', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 보드 2차 — 참여 4소스' },
-  { art: '13k', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — 취향 입력 시트' },
+  { art: '13j', status: '구현됨', impl: 'web/screens/join-form.js', arrived: '2026-07-28', note: '0449 §5-5 착지 · b2b22e5 · 생일 하나로만 참여. 구현 `web/screens/join-form.js` · `web/screens/join-waiting.js` · `web/screens/room-waiting.js` · `web/ui/partyRoster.js` · 잠금 `web/rc39B4.test.js`' },
+  { art: '13k', status: 'superseded', impl: 'web/screens/join-form.js', arrived: '2026-07-28', note: 'K-036 ①(생일 하나로만 · 총괄 11/27) — 취향 소스 폐기' },
   { art: '14a', status: '구현됨', impl: 'web/boardQueue.js', arrived: '2026-07-28',
     note: 'R4 보드 1차 — 3막 · 프로그레스 · Secret Queue. ★0429 §4 행 8 R4-14a 착지: 옛 파티 보드 `web/boardView.js` 가 `labels.queue` 가 있을 때만 `web/boardQueue.js` 의 큐 패널을 세운다'
       + '(플래그 `boardQueue` 기본 꺼짐 · KR · VN 설정 미기재 · 켜기 0 · 꺼짐 = 보드 DOM 직렬화 sha 가 HEAD 와 같다). 잠금 `web/boardQueue.test.js` Q1~Q13 — 큐 상태 두 값(전부 덮음 · 전부 엶)에서 '
@@ -201,7 +201,7 @@ export const ART_STATUS = [
     note: 'R4 — 낭독 모드(우상단 "작게 보기" 토글). ★0429 §4 행 11 R4-14g 착지(22c 포함): 옛 파티 보드 큐 경로(`labels.queue`)에서 열린 집계 카드 탭이 `web/boardRecital.js` 의 전면 낭독 면을 연다'
       + '(46 / 24 / 20px · 한 화면 한 카드 · 판 전체 서술인 집계 카드만 — 멤버 이름 0 · 1/N 지목 0 · 전면 탭 1회 = 다음 카드 · 「작게 보기」)'
       + '(플래그 `boardQueue` 기본 꺼짐 · 켜기 0 · 새 ko 키 3). 잠금 `web/boardRecital.test.js` R1~R7. 픽셀 비교 아님 · 글자 크기 · 색은 토큰이 없어 기존 토큰으로 대신 · 입장 글자는 컴프에 없어 집계 카드 탭 · 실렌더 캡처 360 · 390 은 웨이브 G 몫' },
-  { art: '14h', status: '미구현', impl: '', arrived: '2026-07-28', note: 'R6 — 로스터 · 소스 배지' },
+  { art: '14h', status: '구현됨', impl: 'web/ui/partyRoster.js', arrived: '2026-07-28', note: '0449 §5-5 착지 · b2b22e5 · 생일 하나로만 로스터. 구현 `web/screens/join-form.js` · `web/screens/join-waiting.js` · `web/screens/room-waiting.js` · `web/ui/partyRoster.js` · 잠금 `web/rc39B4.test.js`' },
   // 2026-08-05 재임포트로 **도착**(turn-16 · +10,627B). 15 계열은 폐기로 결번 — 컴프가 머리말에 명시.
   { art: '14i', status: '구현됨', impl: 'web/boardReplay.js', arrived: '2026-08-05',
     note: 'R6 — Replay 히스토리 목록 행(권유 톤 없음) · 14e 의 대기분. ★0430 §4-3 행 7 R6c 착지(22i 포함 · 14e 와 한 몸): 같은 플래그 `boardReplay` · 목록 `#/history`(방 id 없음 · 켬일 때만) · 행 = 그날 대표 문장(집계 제목 · 없으면 「{n}명 모임」) + 「{날짜} · 케미 보드 · {n}명」 · 행 전체가 링크 · 저장 CTA 0 · 빈 상태'

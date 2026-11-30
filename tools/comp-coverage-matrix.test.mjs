@@ -102,10 +102,11 @@ test('베이스라인 — 아트보드 74 · FAIL 0 · 상태 개수 절대수',
     /* ★2026-11-15 `0433` 웨이브 F 행 6 TBL — 13g 가 **미구현 → superseded**(12-M 이 K-034 ② 로 두 사람 방 공개 순간 3 · 2 · 1 을 지었고 그 판이 RC34-X 24b · 24c 다 ·
      *   795c9f7 · 24b696e · 0c41c39 · e0985da · 감독 근거 `0413 §3` 「옛 2인 방(13f) 판을 옮기는 게 아니라 v2 두 사람 방 위에 다시 그린다」 + `_workspace/0413/R3v2-design.md:86-87` 13g ⓐ=waiting · ⓑ=both).
      *   ⇒ 미구현 4 → 3 {13j 13k 14h — K-036 답 대기 · 코드 0} · superseded 3 → 4(미러 32 · 구현됨(선언) 11 · 미이식 23 · 비화면 1 불변 · 42 행 → 합 불변). */
-    { '구현됨(미러)': 32, '구현됨(선언)': 11, 미이식: 23, 미구현: 3, superseded: 4, 비화면: 1 },
+    // 0449 §5-5 · b2b22e5(13j·14h 착지) · K-036(13k 폐기): E 3→0 · 선언 11→13 · superseded 4→5.
+    { '구현됨(미러)': 32, '구현됨(선언)': 13, 미이식: 23, 미구현: 0, superseded: 5, 비화면: 1 },
   );
   /* ★TBL 잠금 — 남은 E 버킷 셋의 이름을 **목록으로** 못박는다(수만 박으면 「13g 가 돌아오고 13j 가 나갔다」를 못 본다). 남은 셋이 구현 0 이라는 것은 이 시험이 **못 본다**(선언 부패 FAIL 의 증거 상한만 문다 — 코드가 생기면 그게 울린다). */
-  assert.deepEqual(rows.filter((r) => r.status === '미구현').map((r) => r.art).sort(), ['13j', '13k', '14h'], '★E 버킷 목록');
+  assert.deepEqual(rows.filter((r) => r.status === '미구현').map((r) => r.art).sort(), [], '★E 버킷 목록');   // 0450(총괄 12/01 07:3x 승인) — 셋이 떠나 빈 목록
   const r13g = rows.find((r) => r.art === '13g');
   assert.equal(r13g.status, 'superseded', '★13g 는 12-M 이 지었다(RC34-X 24b · 24c)');
   assert.equal(r13g.bind, 'web/screens/v2-room-reveal-view.js');
@@ -114,7 +115,7 @@ test('베이스라인 — 아트보드 74 · FAIL 0 · 상태 개수 절대수',
   /* ★2026-11-13 `0428 §5` R5-23a — 13h 가 컴프 갈음 판 23a 로 **착지**(선언 부패 FAIL 이 미구현을 막았다 · 증거 5 > 상한 2) ⇒ 미구현 15 → 14.
    * ★0428 qa D3 — 13h 는 미이식(구현은 있으나 미러만 없다)이 아니라 갈음이라 `superseded` ⇒ 미이식 24 → 23 · superseded 1 → 2(E 14 불변).
    * ★0429 RV5 — 13i 가 23b · 23c 갈음으로 superseded ⇒ 미구현 14 → 13 · superseded 2 → 3(미이식 23 불변). */
-  assert.equal(c['구현됨(미러)'] + c['구현됨(선언)'], 43,   // ★R6d — 14f 착지(선언 쪽 +1 · 위 합계 객체 32 + 11)
+  assert.equal(c['구현됨(미러)'] + c['구현됨(선언)'], 45,   // ★0450 — 13j · 14h 착지(위 합계 객체 32 + 13) · R6d — 14f 착지
     '★합이 38 → 40 — 14d · 14j 착지(R6b · 미러가 아니라 선언 쪽이 늘었다)');
   assert.equal(rows.filter((r) => r.status === '미등재').length, 0);
 });
@@ -141,9 +142,12 @@ test('M2 신규 아트보드 도착 → 미등재 FAIL (사고 재현)', { skip:
 /** M3 — '미구현' 선언인데 impl 이 붙어 있다(선언 자체가 모순). */
 test('M3 미구현 + impl → 선언 모순 FAIL', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   // ★대상은 **지금 미구현인** 아트보드여야 한다 — 13a 는 W3 에서 미이식으로 올라갔다(고정 id 금지).
-  const target = ART_STATUS.find((x) => x.status === '미구현');
+  // 0450 — E 버킷이 비었으므로 모순 선언 한 줄을 합성한다(단언은 그대로).
+  const fixture = ART_STATUS.some((x) => x.status === '미구현') ? ART_STATUS
+    : ART_STATUS.map((x) => (x.art === '13k' ? { ...x, status: '미구현', impl: '' } : x));
+  const target = fixture.find((x) => x.status === '미구현');
   assert.ok(target, '미구현이 0 이면 이 뮤테이션은 성립하지 않는다 — 검사를 지워라');
-  const mutated = ART_STATUS.map((s) => (s.art === target.art ? { ...s, impl: 'web/app.js' } : s));
+  const mutated = fixture.map((s) => (s.art === target.art ? { ...s, impl: 'web/app.js' } : s));
   const { fails } = matrix(LIVE, mutated);
   assert.equal(fails.filter((f) => f.includes(target.art) && f.includes('선언 모순')).length, 1, fails.join(' / '));
 });
@@ -193,9 +197,9 @@ test('M8 미구현 20개의 증거 최대치가 상한 이하 — 자동분류 �
   //   즉 이 숫자 갱신은 "테스트를 맞춘 것"이 아니라 **검사가 일을 한 결과**다.
   // ★2026-08-22 — `14c-2`(빈 자리 카드) 도착으로 **15 → 16**. `5b-2` 는 `미이식`이라 여기 안 들어온다.
   // W3 13a·13b·13c·13e + R3 13f 착지(20→15) · 0076 도착 +1(16) · ★0078 `14c-2` 배선 −1(15)
-  assert.equal(e.length, 3);   // ★0433 TBL — 13g 갈음(12-M · RC34-X 24b · 24c) 4 → 3 {13j 13k 14h} · ★0430 행 8 R6d — 14f 착지 5 → 4 ·★0430 행 7 R6c — 14e · 14i 착지 7 → 5 · ★0430 행 6 R6b — 14d · 14j 착지 9 → 7 · ★0429 행 11 — 14g 착지 10 → 9 · ★2026-11-13 R5-23a — 13h 착지 15 → 14 · ★0429 RV5 — 13i 갈음(superseded) 14 → 13 · ★0429 행 8 — 14a 착지 13 → 12 · ★0429 행 9 · 10 — 14b · 14c 착지 12 → 10
+  assert.equal(e.length, 0);   // 0449 §5-5 · b2b22e5 · K-036: 13j·13k·14h 가 E를 떠났다(3→0).
   const max =Math.max(...e.map((r) => r.hits));
-  assert.equal(max, 2);
+  assert.equal(max, -Infinity);   // 0450 — 빈 집합의 최대치. 상한 검출력은 아래 13d 되돌림이 잰다.
   assert.ok(max <= E_EVIDENCE_MAX, `실측 최대 ${max} > 상한 ${E_EVIDENCE_MAX}`);
   // ★ 착지한 13d 는 여전히 상한 위다 — 되돌려 놓으면 다시 터진다(검출력이 살아 있다는 증명).
   const back = mutate(ART_STATUS, (a) => a.map((s) => (s.art === '13d' ? { ...s, status: '미구현', impl: '' } : s)), 'M6 13d 선언 부패');
@@ -411,12 +415,12 @@ test('R6 웨이브 배정이 E버킷을 전부 덮는가 — 미배정 0 · 착�
   const e = rows.filter((r) => r.status === '미구현').map((r) => r.art);
   // ★2026-08-22 — `14c-2`(빈 자리 카드) 도착으로 **15 → 16**. `5b-2` 는 `미이식`이라 여기 안 들어온다.
   // W3 13a·13b·13c·13e + R3 13f 착지(20→15) · 0076 도착 +1(16) · ★0078 `14c-2` 배선 −1(15)
-  assert.equal(e.length, 3);   // ★0433 TBL — 13g 갈음(12-M · RC34-X 24b · 24c) 4 → 3 {13j 13k 14h} · ★0430 행 8 R6d — 14f 착지 5 → 4 ·★0430 행 7 R6c — 14e · 14i 착지 7 → 5 · ★0430 행 6 R6b — 14d · 14j 착지 9 → 7 · ★0429 행 11 — 14g 착지 10 → 9 · ★2026-11-13 R5-23a — 13h 착지 15 → 14 · ★0429 RV5 — 13i 갈음(superseded) 14 → 13 · ★0429 행 8 — 14a 착지 13 → 12 · ★0429 행 9 · 10 — 14b · 14c 착지 12 → 10
+  assert.equal(e.length, 0);   // ★0450 — 3 → 0(13j · 14h 착지 · 13k 폐기) · ★0433 TBL — 13g 갈음(12-M · RC34-X 24b · 24c) 4 → 3 {13j 13k 14h} · ★0430 행 8 R6d — 14f 착지 5 → 4 ·★0430 행 7 R6c — 14e · 14i 착지 7 → 5 · ★0430 행 6 R6b — 14d · 14j 착지 9 → 7 · ★0429 행 11 — 14g 착지 10 → 9 · ★2026-11-13 R5-23a — 13h 착지 15 → 14 · ★0429 RV5 — 13i 갈음(superseded) 14 → 13 · ★0429 행 8 — 14a 착지 13 → 12 · ★0429 행 9 · 10 — 14b · 14c 착지 12 → 10
   assert.deepEqual(e.filter((a) => !assigned.has(a)), [], '배정 없는 E버킷 아트보드 = 0');
   const landed = [...assigned].filter((a) => !e.includes(a));
   // ★2026-08-22 — `14c-2` 가 **착지분에 합류**(빈 자리 카드 배선 · 지시 0078 조건 1ⓓ).
   //   ★E 를 떠난 행은 아래 루프가 **바인드 실재**를 확인한다 — 「선언만 고치고 안 만든 것」을 가른다.
-  assert.deepEqual(landed, ['13d', '13a', '13b', '13c', '13e', '13f', '13g', '14a', '14b', '14c', '14c-2', '14g', '13h', '13i', '14d', '14e', '14f', '14i', '14j'],   // ★0430 행 8 R6d — 14f 합류(봉인 · impl 실재 · R6 선언 순서 — 14e 다음 · 14i 앞) · ★0430 행 7 R6c — 14e · 14i 합류(Replay · impl 실재 · R6 선언 순서) · ★0430 행 6 R6b — 14d · 14j 합류(Event · impl 실재 · R6 선언 순서) · ★0429 행 11 — 14g 합류(낭독 · impl 실재 · R4 선언 순서) · ★0429 행 9 · 10 — 14b · 14c 합류(플립 · Echo · impl 실재 · R4 선언 순서) · ★0429 행 8 — 14a 합류(큐 · impl 실재) · ★2026-11-13 R5-23a — 13h 합류(갈음 판 23a 착지 · impl 실재) · ★0429 RV5 — 13i 합류(갈음 판 23b · 23c · impl 실재)
+  assert.deepEqual(landed, ['13d', '13a', '13b', '13c', '13e', '13f', '13g', '14a', '14b', '14c', '14c-2', '14g', '13h', '13i', '13j', '13k', '14h', '14d', '14e', '14f', '14i', '14j'],   // ★0450 — 13j · 14h 착지(b2b22e5) · 13k 폐기(K-036) ·★0430 행 8 R6d — 14f 합류(봉인 · impl 실재 · R6 선언 순서 — 14e 다음 · 14i 앞) · ★0430 행 7 R6c — 14e · 14i 합류(Replay · impl 실재 · R6 선언 순서) · ★0430 행 6 R6b — 14d · 14j 합류(Event · impl 실재 · R6 선언 순서) · ★0429 행 11 — 14g 합류(낭독 · impl 실재 · R4 선언 순서) · ★0429 행 9 · 10 — 14b · 14c 합류(플립 · Echo · impl 실재 · R4 선언 순서) · ★0429 행 8 — 14a 합류(큐 · impl 실재) · ★2026-11-13 R5-23a — 13h 합류(갈음 판 23a 착지 · impl 실재) · ★0429 RV5 — 13i 합류(갈음 판 23b · 23c · impl 실재)
     `착지분 ${landed.length}건 — 늘어나면 여기 같이 적는다`);
   for (const a of landed) {
     const r = byArt.get(a);
@@ -875,16 +879,16 @@ test('X3 `구현됨` 이 두 출처를 갈라 센다(표 ⑩ 재발 처방)', { 
   /* ★2026-11-14 — **6 → 8.** `14d` · `14j`(Event · R6b · `web/boardEvent.js`)도 **미러 없이 선언**으로 올렸다. */
   /* ★2026-11-14 — **8 → 10.** `14e` · `14i`(Replay · R6c · `web/boardReplay.js`)도 **미러 없이 선언**으로 올렸다. */
   /* ★2026-11-14 — **10 → 11.** `14f`(봉인 · R6d · `web/boardSeal.js`)도 **미러 없이 선언**으로 올렸다. */
-  assert.equal(c['구현됨(선언)'], 11, '미러 없이 선언으로 구현됨인 행 — `14c-2`(첫) · `5a-2`(둘째) · `14a`(셋째) · `14b`(넷째) · `14c`(다섯째) · `14g`(여섯째) · `14d`(일곱째) · `14j`(여덟째) · `14e`(아홉째) · `14i`(열째) · `14f`(열한째)');
+  assert.equal(c['구현됨(선언)'], 13,'미러 없이 선언으로 구현됨인 행 — `14c-2`(첫) · `5a-2`(둘째) · `14a`(셋째) · `14b`(넷째) · `14c`(다섯째) · `14g`(여섯째) · `14d`(일곱째) · `14j`(여덟째) · `14e`(아홉째) · `14i`(열째) · `14f`(열한째)');
   assert.deepEqual(rows.filter((r) => r.status === '구현됨(선언)').map((r) => r.art).sort(),
-    ['14a', '14b', '14c', '14c-2', '14d', '14e', '14f', '14g', '14i', '14j', '5a-2'].sort(),
+    ['13j', '14a', '14b', '14c', '14c-2', '14d', '14e', '14f', '14g', '14h', '14i', '14j', '5a-2'].sort(),
     '★어느 행인지 이름으로 박는다 — 수만 보면 다른 행으로 바뀌어도 모른다');
   assert.ok(!('구현됨' in c), '옛 이름이 남아 있으면 두 출처가 다시 뭉친다');
   // ★선언으로 `구현됨` 을 적으면 **다른 값**으로 잡힌다(0039 의 32→33 이 이제 갈린다).
   const mutated = ART_STATUS.map((s) => (s.art === '13f' ? { ...s, status: '구현됨' } : s));
   const c2 = counts(matrix(LIVE, mutated).rows);
   assert.equal(c2['구현됨(미러)'], 32, '미러 실측은 안 움직인다');
-  assert.equal(c2['구현됨(선언)'], 12, '선언은 선언 칸으로 간다(`14c-2`·`5a-2`·`14a`·`14b`·`14c`·`14g`·`14d`·`14j`·`14e`·`14i`·`14f` + 뮤테이션한 `13f`)');
+  assert.equal(c2['구현됨(선언)'], 14, '선언은 선언 칸으로 간다(`14c-2`·`5a-2`·`14a`·`14b`·`14c`·`14g`·`14d`·`14j`·`14e`·`14i`·`14f`·`13j`·`14h` + 뮤테이션한 `13f`)');   // ★0450 — 11 → 13 + 1
   // 13f 는 승격 안 함(조건 3ⓓ)
   assert.equal(rows.find((r) => r.art === '13f').status, '미이식');
 });
@@ -1795,11 +1799,12 @@ test('T1a E 버킷 범위 줄 — 순수 함수 · 세 수는 입력에서 계�
   assert.equal(eBucketLine([], { rows: [] }), 'E 버킷 = 라이브 아트보드 0 중 미구현 0 · incoming 판 0 는 E 버킷 밖');
 });
 
-test('T1b 현재 값 74 · 3 · 101 가 CLI 출력에 한 줄로 찍힌다(0433 TBL: E 4 → 3 · 0434 IM2: incoming 94 → 97)', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
+test('T1b 현재 값 74 · 0 · 101가 CLI 출력에 한 줄로 찍힌다(0433 TBL: E 4 → 3 · 0434 IM2: incoming 94 → 97)', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, async () => {
   const { eBucketLine } = await import('./comp-coverage-matrix.mjs');
   const { rows } = matrix(LIVE);
   const line = eBucketLine(rows, incomingMatrix());
-  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 3 · incoming 판 101 는 E 버킷 밖');
+  // 0449 §5-5 · b2b22e5 · K-036: 옛 판 E 절대수 3→0(incoming 은 그대로).
+  assert.equal(line, 'E 버킷 = 라이브 아트보드 74 중 미구현 0 · incoming 판 101 는 E 버킷 밖');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'comp-coverage-matrix.mjs')], { encoding: 'utf8', cwd: ROOT });
   const hits = r.stdout.split('\n').filter((l) => l === line);
