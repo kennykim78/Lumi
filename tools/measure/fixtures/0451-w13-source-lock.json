@@ -1,0 +1,50 @@
+[
+  {
+    "file": "web/boardView.js",
+    "beforeSha256": "b2fbfc2da965dea92a99fd481f2ee478c869045497d0b8c5969215e358d0ee97",
+    "reverse": [
+      [
+        "  if (!queueOn) wrap.appendChild(wrapIntro);\n\n  /* R6b 이벤트 시작 */",
+        "  /* R6b 이벤트 시작 */"
+      ],
+      [
+        "  if (queueOn) putWrap(wrap, wrapIntro);",
+        "  putWrap(wrap, wrapIntro);"
+      ],
+      [
+        "  wrap.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));\n\n  const queueOn = !!labels.queue;",
+        "  const queueOn = !!labels.queue;"
+      ],
+      [
+        "  return node;\n}\n\n/**\n * 보드 섹션",
+        "  node.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));\n  return node;\n}\n\n/**\n * 보드 섹션"
+      ],
+      [
+        "  return card;\n}\n\n/** 카드 하나",
+        "  main.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));\n  return card;\n}\n\n/** 카드 하나"
+      ]
+    ]
+  },
+  {
+    "file": "web/boardEvent.js",
+    "beforeSha256": "29562c409f06b86633977863efbc2d6711eaa459b0a43e37c922f6ab67bfe1e5",
+    "reverse": [
+      [
+        "  el.append(mk('p', 't-body board-event__continue-help', t('board.event.continueHelp')), saveHelp);",
+        "  el.append(saveHelp, mk('p', 't-body board-event__continue-help', t('board.event.continueHelp')));"
+      ],
+      [
+        "    save.disabled = true;   // 한 번만 — 눌린 뒤 비활성\n    saveHelp.hidden = true;",
+        "    save.disabled = true;   // 한 번만 — 눌린 뒤 비활성"
+      ],
+      [
+        "    saveHelp.hidden = true;\n    save.textContent = t(state === 'full' ? 'board.event.keepFull' : 'board.event.kept');",
+        "    save.textContent = t(state === 'full' ? 'board.event.keepFull' : 'board.event.kept');"
+      ],
+      [
+        "  const saveHelp = mk('p', 't-body board-event__help board-event__save-help', t('board.event.help'));\n  el.append(saveHelp, mk('p', 't-body board-event__continue-help', t('board.event.continueHelp')));",
+        "  el.append(mk('p', 't-body board-event__help', t('board.event.help')));"
+      ]
+    ]
+  }
+]

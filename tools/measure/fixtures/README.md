@@ -100,3 +100,12 @@
 | `0451-w12-copy.json` | W12 R8 P2-1·P2-2 | 승인 전후 사슬·문구·360px 화면·행동 보존 | 손·시작 상태 대조 | `0451-w12-copy.test.mjs` / `0451-w12-render.test.mjs` |
 | `0451-w12-source-lock.json` | W12 R8 P2-1·P2-2 | 승인 전후 사슬·문구·360px 화면·행동 보존 | 손·시작 상태 대조 | `0451-w12-copy.test.mjs` / `0451-w12-render.test.mjs` |
 | `0451-w12-baseline-reductions.json` | W12 R8 P2-1·P2-2 | 승인 전후 사슬·문구·360px 화면·행동 보존 | 손·시작 상태 대조 | `0451-w12-copy.test.mjs` / `0451-w12-render.test.mjs` |
+
+## W13 R13 표시 수정
+
+| 파일 | 범위 | 검증 | 출처 | 관련 시험 |
+|---|---|---|---|---|
+| `0451-w13-before.json` | W13 공통 안내·저장 상태·마무리·빈 카드 | 전후 사슬·360px·행동 불변 | R13·시작 상태 | `0451-w13-copy.test.mjs` / `0451-w13-render.test.mjs` |
+| `0451-w13-copy.json` | W13 공통 안내·저장 상태·마무리·빈 카드 | 전후 사슬·360px·행동 불변 | R13·시작 상태 | `0451-w13-copy.test.mjs` / `0451-w13-render.test.mjs` |
+| `0451-w13-source-lock.json` | W13 공통 안내·저장 상태·마무리·빈 카드 | 전후 사슬·360px·행동 불변 | R13·시작 상태 | `0451-w13-copy.test.mjs` / `0451-w13-render.test.mjs` |
+| `0451-w13-baseline-reductions.json` | W13 공통 안내·저장 상태·마무리·빈 카드 | 전후 사슬·360px·행동 불변 | R13·시작 상태 | `0451-w13-copy.test.mjs` / `0451-w13-render.test.mjs` |

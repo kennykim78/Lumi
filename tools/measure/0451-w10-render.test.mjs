@@ -7,7 +7,7 @@ import {fixedContextOptions,fixClock} from '../harness-clock.mjs';
 const app=readFileSync(new URL('../../web/app.js',import.meta.url),'utf8');
 const source=name=>{const start=app.indexOf('function '+name+'('),end=app.indexOf('\n}',start);assert.ok(start>0&&end>start);return app.slice(start,end+2);};
 test('W10 360/430px: 환영 클릭·해시 보존, 보드 전 경로 설명·마무리·낭독·저장·지난 기록',async()=>{
- const browser=await launchFileBrowser(),observations=[],dir='_workspace/0451-copy/w10-screens';mkdirSync(dir,{recursive:true});
+ const browser=await launchFileBrowser(),observations=[],dir=process.env.W13_W10_SCREENS||'_workspace/0451-copy/w10-screens';mkdirSync(dir,{recursive:true});
  try{for(const width of [360,430]){
   const ctx=await browser.newContext(fixedContextOptions({viewport:{width,height:640},reducedMotion:'reduce'}));await fixClock(ctx);
   await ctx.addInitScript(()=>{for(const [k,v]of Object.entries({'lumi:anonId':'anon_fixed_harness','lumi:selfBirth':'1990-01-01','lumi:ageConfirmed':'1'}))localStorage.setItem(k,v);});
@@ -54,7 +54,7 @@ test('W10 360/430px: 환영 클릭·해시 보존, 보드 전 경로 설명·마
    observations.push(result);writeFileSync(dir+'/observations.json',JSON.stringify(observations,null,2)+'\n');await page.screenshot({path:dir+`/${scene}-${width}.png`,fullPage:scene!=='recital'});
    assert.equal(result.overflow,false,scene+' '+width+' 가로 넘침');assert.ok(result.helps.every(h=>!h.overflow),scene+' 설명 넘침');
    if(scene.startsWith('welcome')){assert.equal(result.before,0);assert.equal(result.done,1);assert.equal(result.hash,result.originalHash);assert.match(result.text,/다음 화면으로 이동해요/);assert.doesNotMatch(result.text,/홈 화면으로 이동/);}
-   else{assert.equal(result.initialWrapHidden,true);assert.equal(result.wrapHidden,false);assert.equal(result.cardHelps,result.cardCount);assert.equal(result.boardUnchanged,true);}
+   else{assert.equal(result.initialWrapHidden,true);assert.equal(result.wrapHidden,false);assert.equal(result.cardHelps,1);assert.equal(result.boardUnchanged,true);}
    if(scene==='recital'){assert.equal(result.recitalPages,1);assert.equal(result.recitalVisible,true);}
    if(scene==='event'){assert.equal(result.saveBelow,true);assert.equal(result.saved,1);}
    if(scene==='released'){assert.equal(result.released,1);assert.equal(result.releasedCardVisible,true);assert.match(result.releaseHelp,/저장된 기록/);}

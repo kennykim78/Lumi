@@ -1,4 +1,5 @@
 // W10: 승인 전후표를 검증하고 W8 완료 상태로 되돌리는 시험 전용 사슬.
+import {beforeW13BoardDOM} from './0451-w13-copy.mjs';
 import {beforeW12Copy} from './0451-w12-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -37,7 +38,7 @@ export function buildW10(before=read('tools/measure/fixtures/0451-w10-before.jso
 }
 // 기존 고정 SHA를 버리지 않는다. 승인된 새 노드와 안내만 검증 후 역변환한다.
 export function beforeW10BoardDOM(serialized){
- const data=JSON.parse(serialized);let removed=0;
+ const data=JSON.parse(beforeW13BoardDOM(serialized));let removed=0;
  const expected=key=>w10Rows.find(r=>r.key===key)?.after;
  function visit(node){
   if(node.c.split(' ').includes('board-wrap-intro')){

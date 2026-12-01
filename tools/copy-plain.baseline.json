@@ -4726,6 +4726,16 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/report/groupHelp/forecast",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/continueHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/emptySlot/ruleTitle",
+      "exact": true
     }
   ],
   "files": {
@@ -13263,7 +13273,8 @@
       "/report/groupHelp/strengths": "sentence",
       "/report/groupHelp/phases": "sentence",
       "/report/groupHelp/advice": "sentence",
-      "/report/groupHelp/forecast": "sentence"
+      "/report/groupHelp/forecast": "sentence",
+      "/board/event/continueHelp": "sentence"
     }
   },
   "violations": [

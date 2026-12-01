@@ -75,12 +75,14 @@ export function createEventCard(t, agg, ctx = {}) {
     head,
     mk('div', 'board-event__title', t(eventTitleKey(agg.traitKey))),
   );
-  el.append(mk('p', 't-body board-event__help', t('board.event.help')));
+  const saveHelp = mk('p', 't-body board-event__help board-event__save-help', t('board.event.help'));
+  el.append(mk('p', 't-body board-event__continue-help', t('board.event.continueHelp')), saveHelp);
   const actions = mk('div', 'board-event__actions');
   const save = mk('button', 'board-event__save tap', t('board.event.save'));
   save.type = 'button';
   /** 완료 상태 — 글자를 바꾸고 비활성(한 번만). 가득 = 다른 글자. */
   const settle = (state) => {
+    saveHelp.hidden = true;
     save.textContent = t(state === 'full' ? 'board.event.keepFull' : 'board.event.kept');
     save.disabled = true;
   };
@@ -88,6 +90,7 @@ export function createEventCard(t, agg, ctx = {}) {
   save.addEventListener('click', () => {
     if (save.disabled) return;
     save.disabled = true;   // 한 번만 — 눌린 뒤 비활성
+    saveHelp.hidden = true;
     const result = typeof ctx.onSave === 'function' ? ctx.onSave() : undefined;
     settle(result === 'full' ? 'full' : 'kept');
   });

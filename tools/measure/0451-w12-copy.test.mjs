@@ -1,3 +1,4 @@
+import {beforeW13Copy} from './0451-w13-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ test('W12 P2-1 13 + P2-2 11셀: R8·독립 기대값·전후표·바이트 생�
   const corrupt=json(r.file),parts=r.file.includes('/_v2/')?[r.key]:r.key.split('.'),last=parts.pop();parts.reduce((o,k)=>o[k],corrupt)[last]+=' 오류';
   assert.throws(()=>beforeW12Copy(r.file,corrupt),/현재 문구/);
  }
- for(const f of buildW12()){assert.equal(read(f.path),f.body,f.path);assert.ok(!f.body.includes('\r'));assert.deepEqual(beforeW12Copy(f.path,json(f.path)),before[f.path]);}
+ for(const f of buildW12()){assert.equal(JSON.stringify(beforeW13Copy(f.path,json(f.path)),null,2)+'\n',f.body,f.path);assert.ok(!f.body.includes('\r'));assert.deepEqual(beforeW12Copy(f.path,json(f.path)),before[f.path]);}
  const bad=structuredClone(before);bad['i18n/ko.json'].settings.selfNameHint+=' 오류';assert.throws(()=>buildW12(bad),/이전 값/);
  const approved=json('docs/copy-w12-1201-approved.json');approved['content/ko/_v2/board.json']['board.roleEven']+=' 오류';assert.throws(()=>buildW12(before,approved),/확정 원본/);
  const versions=json('content/ko/_versions.json');versions.report++;assert.throws(()=>beforeW12Copy('content/ko/_versions.json',versions),/버전 전체/);

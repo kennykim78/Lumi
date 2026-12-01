@@ -448,7 +448,6 @@ function chemiHero(best, top, tc, t) {
     if (chips.childElementCount > 0) main.appendChild(chips);
   }
 
-  main.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
   return card;
 }
 
@@ -567,7 +566,6 @@ function renderBoardCard(card, board, labelOf, t, onShare) {
     reasons,
     onShareTap: typeof onShare === 'function' ? (c) => onShare(board, c) : undefined,
   });
-  node.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
   return node;
 }
 
@@ -629,6 +627,8 @@ export function BoardView(board, labels, onShare) {
   /* ★R4-14a(0429 §4 행 8 · 플래그 `boardQueue`) — `labels.queue` 가 있을 때만 큐가 선다. 호출부가 플래그 꺼짐이면 그 키를 **아예 안 넣으므로**
    *   아래 `put*` 은 전부 예전의 `wrap.appendChild` 그대로다(꺼짐 = DOM 바이트 동일 · 시험 Q2). 큐 상태는 이 함수 안 로컬이다 —
    *   `board` 도 시드도 서버도 안 건드린다(렌즈 선택 · 0415 §2-1). */
+  wrap.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
+
   const queueOn = !!labels.queue;
   const qItems = [];   // 덮이는 카드(열리는 순서 = 등록 순서)
   let aggNode = null;  // 열린 집계 카드(낭독 모드 입장 면 · R4-14g)
@@ -675,7 +675,7 @@ export function BoardView(board, labels, onShare) {
   wrapTitle.className = 't-h2';
   wrapTitle.textContent = t('board.wrapTitle');
   wrapIntro.append(wrapTitle, copyHelp('board.wrapHelp', t('board.wrapHelp')));
-  putWrap(wrap, wrapIntro);
+  if (queueOn) putWrap(wrap, wrapIntro);
 
   // 자리 추천(seating ring · 모임 전속) — bestMatch 직후(콤프 순서). labels.seating 주입 시에만.
   //   V6-4c: 최고 케미 이웃 페어(seatingPlan 인접 최고 점수)를 강조·동적 캡션(콤프 "{A}·{B} 이웃…").
@@ -750,6 +750,8 @@ export function BoardView(board, labels, onShare) {
     }
     wrap.appendChild(grid);
   }
+
+  if (!queueOn) wrap.appendChild(wrapIntro);
 
   /* R6b 이벤트 시작 */
   /* ★R6b(0430 §4-3 행 6 · 플래그 `boardEvent`) — `labels.event` 가 있을 때만 Event 14d(나무 판 구성) + 14j(3종)가 선다.

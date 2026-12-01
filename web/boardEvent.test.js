@@ -15,6 +15,7 @@
  *     「이 결과 저장」이 이미 자동 저장된 히스토리를 다시 쓸 뿐이라는 제품 의미(컴프에 저장 대상 · 완료 상태 없음).
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
+import {afterW13Copy,w13Rows} from '../tools/measure/0451-w13-copy.mjs';
 import {beforeW10BoardDOM,afterW10Copy,w10Rows} from '../tools/measure/0451-w10-copy.mjs';
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -63,7 +64,7 @@ const WANT = {
   'board.event.kept': '남겨 뒀어요',
   'board.event.keepFull': '더 남겨 둘 수 없어요',
 };
-const CURRENT_WANT = {...Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW10Copy('i18n/ko.json',key,value)])), ...Object.fromEntries(w10Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,r.after]))};
+const CURRENT_WANT = {...Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW10Copy('i18n/ko.json',key,value)])), ...Object.fromEntries(w10Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,afterW13Copy(r.key,r.after)])), ...Object.fromEntries(w13Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,r.after]))};
 const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? flat(v, `${p}.${k}`, out) : (out[`${p}.${k}`] = v)); return out; };
 
 const NAMES = ['Quentin', 'Rosalind', 'Tobias', 'Ursula', 'Vivian'];
@@ -126,7 +127,7 @@ test('E4 ★글자 = 22f(RC37-Z 구성 줄 · 제목 다섯 + RC32-V 배지 · �
   assert.deepEqual(flat(KO.board.event, 'board.event'), CURRENT_WANT);
   const vi = flat(VI.board.event, 'board.event');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(CURRENT_WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 19);
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 20);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const f = c.slice(c.indexOf('id="22f"'), c.indexOf('id="22g"'));
   const g = c.slice(c.indexOf('id="22g"'), c.indexOf('id="22h"'));
@@ -137,7 +138,7 @@ test('E4 ★글자 = 22f(RC37-Z 구성 줄 · 제목 다섯 + RC32-V 배지 · �
     assert.ok(g.includes(s), `반입본 22g 에 없는 글 — ${s}`);
   }
   // 새 글자 키가 이 18(배지 1 + 구성 줄 1 + 제목 5 + 저장 · 남겨 뒀어요 · 가득 · 계속하기 · 이벤트 태그 5 + 3종 6) 말고 board.event 아래에 더 없다.
-  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 19);
+  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 20);
 });
 
 /* ── 14d ────────────────────────────────────────────────────────────── */

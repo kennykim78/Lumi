@@ -9,6 +9,7 @@
  *   있는 카드와 클래스가 다르다. **안 보는 것**: 픽셀·색·실브라우저 배치(배포 스모크).
  */
 import { test } from 'node:test';
+import {afterW13Copy} from '../tools/measure/0451-w13-copy.mjs';
 import {afterW10Copy} from '../tools/measure/0451-w10-copy.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -252,8 +253,8 @@ test('E7 ★0429 행 7 — 빈 자리 카드 상태 셋 = 반입본 22e 원문 �
   // ① 원문 그대로(반입본 `RC32-V` 22e ② · ③ 의 텍스트 노드) — 정의는 컴프가 가졌고 여기선 그것을 못 박는다.
   assert.equal(ko.board.emptySlot.minTitle, '{label} 카드는 {n}명부터 볼 수 있어요');
   assert.equal(ko.board.emptySlot.minHint, afterW10Copy('i18n/ko.json','board.emptySlot.minHint','지금은 {members}명이에요'));
-  assert.equal(ko.board.emptySlot.ruleTitle, '아직 어느 한쪽으로 기울지 않았어요');
-  assert.equal(ko.board.emptySlot.ruleHint, afterW10Copy('i18n/ko.json','board.emptySlot.ruleHint','기울면 그때 보여드려요'));
+  assert.equal(ko.board.emptySlot.ruleTitle, afterW13Copy('board.emptySlot.ruleTitle','아직 어느 한쪽으로 기울지 않았어요'));
+  assert.equal(ko.board.emptySlot.ruleHint, afterW13Copy('board.emptySlot.ruleHint',afterW10Copy('i18n/ko.json','board.emptySlot.ruleHint','기울면 그때 보여드려요')));
   // ② 조사 갈래 글자 0 — `은/는` 류 마커가 이 객체 어디에도 없다(키 5개 전부).
   for (const [k, v] of Object.entries(ko.board.emptySlot)) {
     for (const marker of ['은/는', '이/가', '을/를', '와/과']) {
@@ -276,7 +277,7 @@ test('E7 ★0429 행 7 — 빈 자리 카드 상태 셋 = 반입본 22e 원문 �
   assert.equal(slotText(render(board), 'moodMaker'), slotText(bare, 'moodMaker'));
   assert.ok(slotText(render(board), 'moodMaker').endsWith(
     `${tr('card.moodMaker')} 카드는 3명부터 볼 수 있어요 | ${afterW10Copy('i18n/ko.json','board.emptySlot.minHint','지금은 {members}명이에요').replace('{members}','2')}`), '인원 미달 판 화면 문장');
-  assert.ok(slotText(render(board), 'aggregate').endsWith('아직 어느 한쪽으로 기울지 않았어요 | '+afterW10Copy('i18n/ko.json','board.emptySlot.ruleHint','기울면 그때 보여드려요')),
+  assert.ok(slotText(render(board), 'aggregate').endsWith(afterW13Copy('board.emptySlot.ruleTitle','아직 어느 한쪽으로 기울지 않았어요')+' | '+afterW13Copy('board.emptySlot.ruleHint',afterW10Copy('i18n/ko.json','board.emptySlot.ruleHint','기울면 그때 보여드려요'))),
     '분포 규칙 판 화면 문장');
 });
 

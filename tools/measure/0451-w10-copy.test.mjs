@@ -44,7 +44,7 @@ test('W10 공통/최고 카드 설명 1회, 집계/마무리 조건, 낭독 한 
  for(const hero of [true,false])for(const sealed of [false,true]){
   _resetQueueMemoryForTest();let shares=0;const labels={...offLabels(t),queue:true,seal:{sealed}};if(!hero)delete labels.topChemi;
   const root=BoardView(base,labels,()=>shares++),help=walk(root).filter(n=>n.attrs['data-copy-help']==='board.cardHelp');
-  assert.equal(help.length,base.cards.length);assert.ok(help.every(n=>n._text===ko.board.cardHelp&&n.children.length===0));
+  assert.equal(help.length,1);assert.ok(help.every(n=>n._text===ko.board.cardHelp&&n.children.length===0));
   const intro=byClass(root,'board-wrap-intro')[0];assert.equal(intro.hidden,!sealed);assert.equal(intro.children[0]._text,ko.board.wrapTitle);
   if(!sealed){const open=byClass(root,'board-queue__open')[0];for(let i=0;i<30&&intro.hidden;i++)open.click();assert.equal(intro.hidden,false);}
   assert.equal(byClass(root,'board-card--aggregate')[0].children.filter(n=>n.attrs['data-copy-help']==='board.aggregate.help').length,1);

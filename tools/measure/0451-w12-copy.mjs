@@ -1,4 +1,5 @@
 // R8 P2-1·P2-2 확정값을 검증한 뒤 W10 완료 상태로 역변환한다.
+import {beforeW13Copy,beforeW13Source} from './0451-w13-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -12,7 +13,7 @@ export function afterW12Copy(key,oldText){
  assert.equal(oldText,r.before,'W12 이전 글자 사슬: '+key);return r.after;
 }
 export function beforeW12Copy(file,value){
- const copy=structuredClone(value);
+ const copy=beforeW13Copy(file,value);
  if(file==='content/ko/_versions.json'){assert.deepEqual(copy,before[file],'W12 버전 전체 불변');return copy;}
  for(const r of w12Rows.filter(r=>r.file===file||(file==='i18n/vi.json'&&r.file==='i18n/ko.json'))){
   const p=path(file,r.key),last=p.pop(),parent=p.reduce((o,k)=>o?.[k],copy);
@@ -36,6 +37,7 @@ export function buildW12(input=before,approved=json('docs/copy-w12-1201-approved
  return Object.entries(out).map(([path,v])=>({path,body:JSON.stringify(v,null,2)+'\n'}));
 }
 export function beforeW12Source(file,source){
+ source=beforeW13Source(file,source);
  const lock=json('tools/measure/fixtures/0451-w12-source-lock.json').find(r=>r.file===file);if(!lock)return source;
  for(const [after,before]of lock.reverse){assert.equal(source.split(after).length,2,'W12 소스 조각: '+file);source=source.replace(after,before);}
  assert.equal(createHash('sha256').update(source.replaceAll('\r\n','\n')).digest('hex'),lock.beforeSha256,'W12 계산·시드·전송 보존: '+file);return source;

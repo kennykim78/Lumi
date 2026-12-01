@@ -1,0 +1,38 @@
+[
+  {
+    "file": "i18n/ko.json",
+    "key": "board.event.help",
+    "pointer": "/board/event/help",
+    "before": "모인 사람들의 사주에서 공통된 특징을 살펴봐요. 기록을 남기려면 아래의 저장 버튼을 눌러요. 「계속하기」를 누르면 함께할 활동 하나가 나와요.",
+    "after": "기록을 남기려면 아래의 저장 버튼을 눌러요.",
+    "viBefore": "[VI-TODO] 모인 사람들의 사주에서 공통된 특징을 살펴봐요. 기록을 남기려면 아래의 저장 버튼을 눌러요. 「계속하기」를 누르면 함께할 활동 하나가 나와요.",
+    "viAfter": "[VI-TODO] 기록을 남기려면 아래의 저장 버튼을 눌러요."
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "board.event.continueHelp",
+    "pointer": "/board/event/continueHelp",
+    "before": null,
+    "after": "모인 사람들의 사주에서 공통된 특징을 살펴봐요. 「계속하기」를 누르면 함께할 활동 하나가 나와요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 모인 사람들의 사주에서 공통된 특징을 살펴봐요. 「계속하기」를 누르면 함께할 활동 하나가 나와요."
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "board.emptySlot.ruleTitle",
+    "pointer": "/board/emptySlot/ruleTitle",
+    "before": "아직 어느 한쪽으로 기울지 않았어요",
+    "after": "모임 성향 카드를 표시하지 않았어요",
+    "viBefore": "[VI-TODO] 아직 어느 한쪽으로 기울지 않았어요",
+    "viAfter": "[VI-TODO] 모임 성향 카드를 표시하지 않았어요"
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "board.emptySlot.ruleHint",
+    "pointer": "/board/emptySlot/ruleHint",
+    "before": "현재 모인 사람들로는 이 카드를 고를 조건이 되지 않아요. 다른 카드부터 함께 읽어봐요.",
+    "after": "같은 성향인 사람이나 다른 성향인 사람이 너무 적으면 표시하지 않아요. 성향 정보가 없을 때도 표시하지 않아요. 다른 카드를 보며 계속해요.",
+    "viBefore": "[VI-TODO] 현재 모인 사람들로는 이 카드를 고를 조건이 되지 않아요. 다른 카드부터 함께 읽어봐요.",
+    "viAfter": "[VI-TODO] 같은 성향인 사람이나 다른 성향인 사람이 너무 적으면 표시하지 않아요. 성향 정보가 없을 때도 표시하지 않아요. 다른 카드를 보며 계속해요."
+  }
+]

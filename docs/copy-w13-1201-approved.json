@@ -1,0 +1,8 @@
+{
+  "i18n/ko.json": {
+    "board.event.help": "기록을 남기려면 아래의 저장 버튼을 눌러요.",
+    "board.event.continueHelp": "모인 사람들의 사주에서 공통된 특징을 살펴봐요. 「계속하기」를 누르면 함께할 활동 하나가 나와요.",
+    "board.emptySlot.ruleTitle": "모임 성향 카드를 표시하지 않았어요",
+    "board.emptySlot.ruleHint": "같은 성향인 사람이나 다른 성향인 사람이 너무 적으면 표시하지 않아요. 성향 정보가 없을 때도 표시하지 않아요. 다른 카드를 보며 계속해요."
+  }
+}
