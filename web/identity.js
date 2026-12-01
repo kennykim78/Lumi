@@ -352,16 +352,18 @@ export function getSelfBirthHour() {
  * @returns {string|null} 'YYYY-MM-DD' 또는 null
  */
 export function getSelfBirth() {
+  const stored = peekStoredBirth();
   if (_selfBirthPending) {
-    const now = peekStoredBirth();
-    if (_selfBirthBase === undefined || now === undefined || now === _selfBirthBase) return _memorySelfBirth;
+    if (stored === undefined) return _memorySelfBirth;
+    // 실패 때 못 읽었으면 첫 정상 읽기가 기준이다.
+    if (_selfBirthBase === undefined) _selfBirthBase = stored;
+    if (stored === _selfBirthBase) return _memorySelfBirth;
     // 다른 탭의 저장·삭제가 저장 못 한 옛 입력보다 새것이다.
     _selfBirthPending = false;
-    _memorySelfBirth = now;
   }
-  // 읽혔는데 없으면 「삭제」다. 못 읽을 때만 메모리 폴백(쓰기 탐침 없음).
-  const stored = peekStoredBirth();
-  return stored === undefined ? _memorySelfBirth : stored || null;
+  // 읽은 값이 정본이다(없음 = 삭제). 못 읽을 때만 마지막으로 안 값.
+  if (stored !== undefined) _memorySelfBirth = stored || null;
+  return _memorySelfBirth;
 }
 
 /**

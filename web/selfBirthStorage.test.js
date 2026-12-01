@@ -121,6 +121,34 @@ test('0450 B7 a deletion after adopting another tab value does not bring that va
   }
 });
 
+test('0450 B8 a seen deletion stays deleted when reading starts to throw', () => {
+  const store = storage({ failBirth: true });
+  withStorage(store, () => {
+    getSoloUser(NEW);
+    store.map.set(KEY, '2001-01-09');
+    assert.equal(getSelfBirth(), '2001-01-09');
+    store.map.delete(KEY);
+    assert.equal(getSelfBirth(), null);
+    store.getItem = () => { throw new Error('blocked'); };
+    assert.equal(getSelfBirth(), null);
+  });
+});
+
+test('0450 B9 when the stored value was unreadable at failure, changes after the first good read still win', () => {
+  const store = storage({ failBirth: true });
+  const real = store.getItem;
+  withStorage(store, () => {
+    store.getItem = () => { throw new Error('blocked'); };
+    getSoloUser(NEW);
+    store.getItem = real;
+    assert.equal(getSelfBirth(), NEW);
+    store.map.set(KEY, '2001-01-09');
+    assert.equal(getSelfBirth(), '2001-01-09');
+    store.map.delete(KEY);
+    assert.equal(getSelfBirth(), null);
+  });
+});
+
 test('0450 B5 successful writes release pending priority and keep later storage edits visible', () => {
   const failed = storage({ failBirth: true });
   withStorage(failed, () => {
