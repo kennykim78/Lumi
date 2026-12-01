@@ -1,3 +1,6 @@
+import { coupleRows } from '../tools/measure/0451-couple-copy-expectations.mjs';
+/* 컴프 라벨 글자 → 확정 문구(0451 W2 전후표). 걸음 라벨 키 4개만 본다. */
+const afterLabel = (k) => { const t = k.startsWith('label:') ? k.slice(6) : null; const r = t && coupleRows.find((x) => /^v2steps.coupleStepLabel./.test(x.key) && x.before === t); return r ? `label:${r.after}` : k; };
 /**
  * 궁합 걸음 **흰 카드 틀** 잠금 — ★판정 `0334 §2-4`(RULES 19) · §3 B5 · 컴프 RC21-I `13b` ①(라벨 + {attract}) · `13a` ② · `13c` ③ · `13d` ⓒ ④
  *   · 안쪽 18/20 = 표 `space-card-s`(RC22-J 14a · 7i 이어 판).
@@ -295,7 +298,7 @@ test('W3 ★카드 안 차례 = 컴프(가름선 정규화) · ① 굴리기 전
     const c = r.comp[step].card;
     const m = r.code[step].card;
     /* 컴프 라벨 글자 = 코드 라벨 글자(판 글자 = ko 키 · v2CoupleStepLabel L1) · 슬롯 수 = 같은 수. */
-    assert.deepEqual(m.inner, c.inner, `${step}(${BOARD_OF[step]}) 카드 안 차례`);
+    assert.deepEqual(m.inner, c.inner.map(afterLabel), `${step}(${BOARD_OF[step]}) 카드 안 차례`);
   }
   assert.equal(r.before.attract.card, null, '① 굴리기 전에 흰 카드가 보인다(7e ④ 는 카드 0)');
   assert.ok(!r.before.attract.order.includes('card'), '① 굴리기 전 차례에 카드');

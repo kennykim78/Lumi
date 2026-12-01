@@ -287,6 +287,7 @@ test('D7 ★상대 보기 칸 v2cur-target — 19970715 → 1997.07.15 · 보기
     await page.locator('#onb-birth').waitFor({ state: 'visible' });
     await page.locator('#onb-birth').type('19900517', { delay: 10 });
     await page.locator('[data-act="start"]').click();
+    await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
     await page.waitForTimeout(400);
     await page.goto(`${base}/public/index.html#/v2/curious`, { waitUntil: 'domcontentloaded' });
     await page.locator('#v2cur-target').waitFor({ state: 'visible' });

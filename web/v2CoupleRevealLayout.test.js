@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 걸음 ④ 이해 — **{story} 자리 · 배지 줄 8f** 잠금 — ★판정 `0332 §9-1` D4 · `§9` 네 자리 결정 2 · `§10-1` 기준 ①②
  *   · 컴프 RC21-I `13d` ⓒ(r2) · RC16-D `8f`(배지 줄).
@@ -31,6 +32,7 @@ import { dirname, join, normalize, extname } from 'node:path';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 const LABEL = KO.v2steps.myToday;
+const COMP_LABEL = '나의 오늘';   // 컴프(13d·8f) 글자 = 확정 문구(0451 W2) 이전 판. 코드 라벨과는 전후표로만 잇는다
 const COUPLE_COMP = 'incoming/RC21-I-couple.dc.html';
 const TODAY_COMP = 'incoming/RC16-D-today-steps.dc.html';
 
@@ -203,7 +205,7 @@ function walk() {
       };
       await cpage.goto(`${base}/_comp-import/${TODAY_COMP}`, { waitUntil: 'load' });
       await cpage.evaluate(() => document.fonts.ready);
-      comp.badge8f = await cpage.evaluate(badgeStyleInPage, { sel: '8f', mode: 'comp8f', label: LABEL });
+      comp.badge8f = await cpage.evaluate(badgeStyleInPage, { sel: '8f', mode: 'comp8f', label: COMP_LABEL });
       await cctx.close();
 
       const code = {};
@@ -285,7 +287,7 @@ test('R0 ★대조군·글꼴 — 컴프 13d ⓒ 차례 · 배지 줄 카드 밖
   assert.equal(c.scoreRows, 1, `컴프 13d 배지 줄 ${c.scoreRows}`);
   assert.equal(c.rowAfterCard, true, '컴프 13d 배지 줄이 카드 다음 형제가 아니다');
   assert.equal(c.rowInCard, false, '컴프 13d 배지 줄이 카드 안이다');
-  assert.equal(c.rowText, `${LABEL}{score}`.replace(/\s+/g, ''), '컴프 13d 배지 줄 글자');
+  assert.equal(c.rowText, `${COMP_LABEL}{score}`.replace(/\s+/g, ''), '컴프 13d 배지 줄 글자');
   assert.equal(r.comp.badge13d.error, undefined, `컴프 13d ${r.comp.badge13d.error}`);
   assert.equal(r.comp.badge8f.error, undefined, `컴프 8f ${r.comp.badge8f.error}`);
   const { row: r13, ...s13 } = r.comp.badge13d;
@@ -322,8 +324,8 @@ test('R1 ★{story} 자리 — 이해 → {understand} → {story} → 풀이 �
 
 test('R2 ★배지 줄 = 카드 밖 「나의 오늘」 + {score} — 앞 형제 = 이해 걸음 · 라벨 1 · 줄 글자 = 라벨 + 배지 · 카드 → 줄 사이 = 컴프', OPTS, async () => {
   const r = await walk();
-  assert.equal(LABEL, r.comp.badge13d.label.text, 'ko v2steps.myToday ≠ 컴프 13d 라벨');
-  assert.equal(LABEL, r.comp.badge8f.label.text, 'ko v2steps.myToday ≠ 컴프 8f 라벨');
+  assert.equal(LABEL, afterCoupleCopy('v2steps.myToday', r.comp.badge13d.label.text), 'ko v2steps.myToday ≠ 컴프 13d 라벨');
+  assert.equal(LABEL, afterCoupleCopy('v2steps.myToday', r.comp.badge8f.label.text), 'ko v2steps.myToday ≠ 컴프 8f 라벨');
   for (const [name, v] of Object.entries(r.code)) {
     const c = v.card;
     /* 제외 하나(셈 머리) — 걸음 ① 카드 틀 라벨: 문서에 0 또는 1 · 걸음 ④ 에선 안 보인다. */
@@ -355,7 +357,7 @@ test('R3 ★배지 줄 옷 = 컴프 13d ⓒ — 점 · 라벨 · 알약 · 줄 �
     if (!HAS_BADGE[name]) continue;
     const b = v.badge;
     assert.deepEqual({ ...b.dot, content: null }, { ...comp.dot, content: null }, `${name} 점`);
-    assert.deepEqual(b.label, comp.label, `${name} 라벨 옷`);
+    assert.deepEqual({ ...b.label, text: null }, { ...comp.label, text: null }, `${name} 라벨 옷`);
     assert.deepEqual(b.pill, comp.pill, `${name} 알약 옷`);
     assert.deepEqual(
       { justify: b.row.justify, align: b.row.align, gap: b.row.gap, widthEqCard: b.row.widthEqCard },

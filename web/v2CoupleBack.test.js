@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 · 상대 보기 **걸음 흐름** 잠금 — ★판정 `0311 §5` 5 · §3 4-4 · 새 1 · 새 2 · 컴프 `7e`·`7f`.
  *
@@ -46,7 +47,7 @@ const FIXED = (() => {
 const TO_COUPLE = (() => {
   const all = [...compBlock('7f', '7f2').matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
   assert.equal(all.length, 1, `★컴프 7f 버튼 ${all.length}`);
-  return all[0];
+  return afterCoupleCopy('v2steps.curiousBack', all[0]);   // 컴프 글자 → 확정 문구(0451 W2)
 })();
 const COUPLE_HASH = DOORS.find((d) => d.id === 'couple').hash;
 
@@ -87,6 +88,7 @@ async function onboard(page, base) {
   await page.locator('[data-act="optRow"][data-row="hour"]').click();   // 0394 SS — 접힌 「태어난 시 (선택)」 행을 편다(판 RC29-S 20b)
   await page.locator('#onb-hour').selectOption(String(SELF.hour));
   await page.locator('[data-act="start"]').click();
+  await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
   await page.waitForTimeout(400);
 }
 

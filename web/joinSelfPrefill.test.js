@@ -139,6 +139,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
     await page.locator('[data-act="optRow"][data-row="name"]').click();
     await page.locator('#onb-name').fill('고친 이름');
     await page.locator('[data-act="start"]').click();
+    await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
     await page.locator('.v2-step').first().waitFor();
     const result = await page.evaluate(snapshot);
     const writes = result.audit.filter(row => row.store === 'local' && row.method === 'setItem' && row.key === 'lumi:selfBirth');

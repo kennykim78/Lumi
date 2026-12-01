@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 걸음 ① **굴린 뒤** 잠금 — ★판정 `0332 §9-1` D3 · §9 네 자리 결정 1 · 컴프 RC21-I `13b`(굴린 뒤) · 정본 `7e` ④(굴리기 전).
  *
@@ -432,7 +433,7 @@ test('R2 ★굴린 뒤 주사위 = 13b — 몸 옷 · 눈 다섯 자리·크기�
 test('R3 ★굴린 뒤 라벨 「끌림」 + {attract} — 글자 = ko = 컴프 · 바로 다음 = 본문 · 옷 = 컴프 · 풀이 0', { skip: SKIP }, async () => {
   const r = await walk();
   const c = r.comp.after.label;
-  assert.equal(keyValue(KO, LABEL_KEY), c.text, `ko ${LABEL_KEY} ≠ 13b 라벨`);
+  assert.equal(keyValue(KO, LABEL_KEY), afterCoupleCopy(LABEL_KEY, c.text), `ko ${LABEL_KEY} ≠ 13b 라벨`);
   const vi = keyValue(VI, LABEL_KEY);
   assert.equal(typeof vi, 'string', `vi ${LABEL_KEY} 없음`);
   assert.ok(vi.startsWith('[VI-TODO]'), `vi ${LABEL_KEY} 가 [VI-TODO] 스텁이 아니다`);
@@ -441,7 +442,7 @@ test('R3 ★굴린 뒤 라벨 「끌림」 + {attract} — 글자 = ko = 컴프 
     const m = v.after;
     const want = expected(SAMPLES[name]);
     assert.equal(m.labels, 1, `${name} 굴린 뒤 라벨 ${m.labels}`);
-    assert.equal(m.label.text, c.text, `${name} 라벨 글자`);
+    assert.equal(m.label.text, afterCoupleCopy(LABEL_KEY, c.text), `${name} 라벨 글자`);
     assert.equal(m.label.next, 't-body v2-step__body', `${name} 라벨 다음이 본문이 아니다(${m.label.next})`);
     assert.equal(m.bodyVisible, true, `${name} {attract} 안 보임`);
     assert.equal(m.bodyText, want.attract, `${name} {attract} 글자 ≠ 팩 ${want.attractKey}`);
@@ -460,8 +461,8 @@ test('R4 ★두 카드 — 굴리기 전·뒤 둘 · {signal0} = 그 사람 팩 
   const curious = DOORS.find((d) => d.id === 'couple/curious').hash;
   for (const k of ['before', 'after']) {
     const c = r.comp[k];
-    assert.equal(c.cards[0].label.text, keyValue(KO, ME_KEY), `컴프 ${k} 왼쪽 라벨 ≠ ko ${ME_KEY}`);
-    assert.equal(c.cards[1].label.text, keyValue(KO, THEM_KEY).replace('{name}', '{상대 이름}'), `컴프 ${k} 오른쪽 라벨`);
+    assert.equal(keyValue(KO, ME_KEY), afterCoupleCopy(ME_KEY, c.cards[0].label.text), `컴프 ${k} 왼쪽 라벨 ≠ ko ${ME_KEY}`);
+    assert.equal(afterCoupleCopy(THEM_KEY, c.cards[1].label.text.replace('{상대 이름}', '{name}')).replace('{name}', '{상대 이름}'), keyValue(KO, THEM_KEY).replace('{name}', '{상대 이름}'), `컴프 ${k} 오른쪽 라벨`);
     assert.equal(c.cards[0].link, null, `컴프 ${k} 왼쪽 링크 — 대조군 전제`);
     assert.equal(c.cards[1].link.text, keyValue(KO, LINK_KEY), `컴프 ${k} 링크 ≠ ko ${LINK_KEY}`);
     for (const [name, v] of withAttract(r)) {

@@ -1,5 +1,6 @@
 import { FILE_BASE, launchFileBrowser } from '../tools/measure/0451-browser-files.mjs';
 import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
+import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
 /**
  * 궁합 면 ③ 관계 고르기 — **판 꼴** 잠금 — ★판정 `0334 §2-7` (A) · §3 B3 · `0433 §3-2` 단계 3(F2R) · `0434 §3-1~§3-2`(F2R2 · 갈음은 칸 단위).
  *   ★★**갈음은 칸 단위다**(정본 갈래 ① · 0434): 반입본 7e 는 브리프가 고치라 한 칸(차례 · 캡션색 · 시작 · 사이)만 정본이고, 그 밖 칸(질문 · 줄 · 링크 · 캡션 나머지)의 정본은
@@ -550,7 +551,7 @@ test('F2y RC39 캡션 한 줄 — 새 판 높이·첫 문장·br 0, 옛 판 두 
   const line = parseFloat(r.live.dress.caption.line);
   assert.equal(parseFloat(r.code[LIVE_WIDTH].dress.caption.line), line);
   assert.ok(Math.abs(r.live.dress.caption.h - 2 * line) < 0.6, `라이브 캡션이 2 줄이 아니다: ${r.live.dress.caption.h}`);
-  assert.equal(afterCoupleCopy('v2steps.faceNote1', r.rc39.text), KO.faceNote1);
+  assert.equal(afterW6Copy('v2steps.faceNote1', afterCoupleCopy('v2steps.faceNote1', r.rc39.text)), KO.faceNote1);
   for (const w of CODE_WIDTHS) assert.equal(r.code[w].dress.caption.h, r.code[w].captionNaturalHeight, `새 문구 전체 높이 ${w}`);
   for (const w of NEW_WIDTHS) assert.ok(Math.abs(r.new[w].dress.caption.h - 2 * parseFloat(r.new[w].dress.caption.line)) < 0.6, `반입본 캡션이 2 줄이 아니다(${w}): ${r.new[w].dress.caption.h}`);
   for (const w of CODE_WIDTHS) {
@@ -567,7 +568,7 @@ test('F2y RC39 캡션 한 줄 — 새 판 높이·첫 문장·br 0, 옛 판 두 
 
 test('F6 RC39 첫 설명 보존(ko·vi) · faceNote2/옛 faceNote 삭제', () => {
   const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
-  assert.equal(KO.faceNote1, afterCoupleCopy('v2steps.faceNote1', '고른 관계에 따라 첫 질문이 달라져요.'));
+  assert.equal(KO.faceNote1, afterW6Copy('v2steps.faceNote1', afterCoupleCopy('v2steps.faceNote1', '고른 관계에 따라 첫 질문이 달라져요.')));
   assert.equal(VI.faceNote1, '[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn.');
   assert.ok(!('faceNote2' in KO) && !('faceNote2' in VI));
   assert.ok(!('faceNote' in KO) && !('faceNote' in VI), '옛 키 faceNote 가 남아 있다');

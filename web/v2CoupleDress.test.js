@@ -88,6 +88,7 @@ async function onboard(page, base) {
   await page.locator('[data-act="optRow"][data-row="hour"]').click();   // 0394 SS — 접힌 「태어난 시 (선택)」 행을 편다(판 RC29-S 20b)
   await page.locator('#onb-hour').selectOption(String(SELF.hour));
   await page.locator('[data-act="start"]').click();
+  await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
   await page.waitForTimeout(400);
 }
 

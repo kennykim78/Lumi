@@ -46,7 +46,7 @@ const POS_OF = Object.freeze({ tension: 'aToB', flow: 'bToA' });
 
 /** ★주는 쪽 = 자리 글자 머리(07장 §1-b). 모르는 머리면 던진다. */
 export function giverOfPosition(text) {
-  if (/^그 사람이 /.test(text)) return 'them';
+  if (/^(그 사람이|상대가) /.test(text)) return 'them';   // 0451 W2 확정 문구: 「그 사람이 나에게」→「상대가 나에게」
   if (/^내가 /.test(text)) return 'me';
   throw new Error(`자리 글자 머리를 모른다: 「${text}」`);
 }

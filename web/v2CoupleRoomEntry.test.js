@@ -1,3 +1,4 @@
+import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
 import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * v2 궁합 상대 칸의 「두 사람 방」 진입 손잡이 잠금 — ★판정 `0364 §17-7` DR3 · 판 RC27-Q 19i · 19i-2(반입 2/2 · 7e-ref 손 0).
@@ -143,7 +144,7 @@ test('a ★켜짐 ∧ 방 밖 → 손잡이 하나(href = ROOM_HASH · 쿼리 0)
     const f = await d.page.evaluate(entryFactsInPage, ROOM_HASH);
     assert.equal(f.error, undefined);
     assert.equal(KO.v2room.openCta, afterCoupleCopy('v2room.openCta', '초대 링크로 같이 보기'), '★키 글자 = 지시 그대로');
-    assert.equal(KO.v2room.openHint, afterCoupleCopy('v2room.openHint', '상대 생일을 몰라도 같이 볼 수 있어요'), '★키 글자 = 지시 그대로');
+    assert.equal(KO.v2room.openHint, afterW8Copy('i18n/ko.json', 'v2room.openHint', afterCoupleCopy('v2room.openHint', '상대 생일을 몰라도 같이 볼 수 있어요')), '★키 글자 = 지시 그대로');
     assert.equal(f.linkCount, 1, '★a[href=ROOM_HASH] 1');
     assert.equal(f.anyRoomHref, 1, '★방 주소로 가는 링크는 그 하나뿐(쿼리 0)');
     assert.equal(f.href, ROOM_HASH);
