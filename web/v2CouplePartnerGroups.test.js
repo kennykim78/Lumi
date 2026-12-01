@@ -219,8 +219,9 @@ test('G1~G3 ★상대 칸 묶음 = 판 7e ① (머리 → h1 · 묶음 사이 ·
         t.diagnostic(`코드 ${tag} ${J(m)}`);
         for (const x of mismatches(m, comp)) names.push(`${tag} ${x}`);
         if (on) {
-          if (m.entryPrev !== 'birthGroup') names.push(`${tag} entryPrev ${m.entryPrev}`);
-          if (m.entryNext !== 'nameGroup') names.push(`${tag} entryNext ${m.entryNext}`);
+          /* 0451③ F4 — 손잡이는 「다음」 아래(폼 맨 끝) */
+          if (m.entryPrev !== 'v2-skeleton__go') names.push(`${tag} entryPrev ${m.entryPrev}`);
+          if (m.entryNext !== null) names.push(`${tag} entryNext ${m.entryNext}`);
         }
       }
     }

@@ -182,14 +182,14 @@ test('SC4 접힘 기본 = 모두 접힘(hidden) · 펼침 지점 1 · 호출부 
 });
 
 /* ──────────────── SD — ⑤ RoomEntry 아래 요소 수는 정확한 수 ──────────────── */
-test('SD1 ★MU-RE1 — v2CoupleRoomEntry 의 「아래 요소 수」 단언은 `=== 3` 정확한 수 + 이유 주석(`>=` 완화 0)', () => {
+test('SD1 ★MU-RE1 — v2CoupleRoomEntry 의 「아래 요소 수」 단언은 `=== 0` 정확한 수(0451③ F4 — 손잡이가 「다음」 아래) + 이유 주석(`>=` 완화 0)', () => {
   const src = rd('web/v2CoupleRoomEntry.test.js');
   const code = stripComments(src, 'RoomEntry.test');
   assert.ok(!/s\.below\.length\s*>=/.test(code), '`>=` 완화가 남아 있다');
   const eq = code.match(/s\.below\.length\s*===\s*\d+/g) || [];
   assert.equal(eq.length, 1, `정확한 수 단언 ${eq.length}/1`);
-  assert.match(eq[0], /===\s*3$/);
-  assert.match(src, /접힘 그릇 1 · 저장 안내 1 · 「다음」 1 = 3/, '3 의 이유 주석');
+  assert.match(eq[0], /===\s*0$/);
+  assert.match(src, /옛 3 = 접힘 그릇 · 저장 안내 · 「다음」/, '0 의 이유 주석(옛 3 의 유래)');
 });
 
 /* ──────────────── SE — ④ (194) 판 왔다 → 값 보임(RC31-U 20c · 20d · 판정 0396 §2-3) ──────────────── */

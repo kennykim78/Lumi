@@ -154,11 +154,9 @@ test('a ★켜짐 ∧ 방 밖 → 손잡이 하나(href = ROOM_HASH · 쿼리 0)
     assert.ok(f.noteBeforeLink, '★캡션 바로 뒤가 손잡이(사이 0)');
     assert.equal(f.wrapSubject, 'link', '★flow-qa 주어 격자 = link');
     assert.ok(f.linkIsAnchor);
-    assert.match(f.prevCls, /v2-couple__field/, `★바로 앞 = 생년월일 묶음(0366 (153)): ${f.prevCls}`);
-    assert.match(f.prevLastCls, /birth-picker/, `★그 묶음의 끝 = 달력 피커 el: ${f.prevLastCls}`);
-    /* 0394 SS — 부르는 이름 · 태어난 시 묶음은 접힘 그릇(opt-fold · 판 RC29-S 20a ⓐ) 안으로 옮겨졌다 · 손잡이 바로 뒤 = 그 그릇. */
-    assert.match(f.nextCls, /opt-fold/, `★바로 뒤 = 선택 칸 접힘 그릇(0394 20a · 그 안 첫 묶음 = 부르는 이름): ${f.nextCls}`);
-    assert.match(f.nextFirstCls, /v2-skeleton__name-label/, `★그 묶음의 첫 = 부르는 이름 라벨: ${f.nextFirstCls}`);
+    /* 0451③ F4 — 초대 안내 묶음은 「다음」 아래(폼 맨 끝)로 옮겼다 · 바로 앞 = 「다음」, 바로 뒤 = 없음. */
+    assert.match(f.prevCls, /v2-skeleton__go/, `★바로 앞 = 「다음」(0451③ F4): ${f.prevCls}`);
+    assert.equal(f.nextCls, null, `★바로 뒤 = 없음(폼 맨 끝 · 0451③ F4): ${f.nextCls}`);
     assert.deepEqual(d.errors, [], 'pageerror');
     await d.ctx.close();
   });
@@ -175,8 +173,7 @@ test('b ★켜짐 ∧ 생일 여덟 자리를 친 뒤에도 그대로(19i-2)', {
     assert.equal(after.linkCount, 1);
     assert.equal(after.linkText, KO.v2room.openCta);
     assert.equal(after.noteText, KO.v2room.openHint);
-    assert.match(after.prevCls, /v2-couple__field/);
-    assert.match(after.prevLastCls, /birth-picker/);
+    assert.match(after.prevCls, /v2-skeleton__go/);
     assert.deepEqual(after.cls, before.cls, '★칸을 채워도 폼 자식 순서가 같다');
     assert.deepEqual(d.errors, [], 'pageerror');
     await d.ctx.close();
@@ -332,8 +329,11 @@ for (const [w, h] of [[360, 800], [430, 932]]) {
     /* 0394 SS · 0395 T — 정확한 수: 손잡이 아래 폼 직계 = 접힘 그릇 1 · 저장 안내 1 · 「다음」 1 = 3.
        (앞 판 4 = 이름 묶음 · 시 묶음 · 안내 · 다음 — 이름 · 시가 접힘 그릇 하나(opt-fold)로 합쳐져 4→3. `>= 3` 완화는 반려: 그릇이 둘로 쪼개지거나 요소가 새도 못 잡는다.)
        잠금: web/v2SmallScreenStructure.test.js SD1. 실행: 브라우저(이 파일 f). */
-    assert.ok(s.below.length === 3, `★아래 요소 수 ${s.below.length} (접힘 그릇 1 · 저장 안내 1 · 「다음」 1 = 3)`);
+    /* 0451③ F4 — 손잡이는 「다음」 아래(폼 맨 끝)라 그 아래 폼 직계 = 0 (옛 3 = 접힘 그릇 · 저장 안내 · 「다음」). 「다음」 은 위 요소라 차이 0 으로 위 검사가 문다. */
+    assert.ok(s.below.length === 0, `★아래 요소 수 ${s.below.length} (손잡이가 폼 맨 끝 = 0)`);
     assert.ok(s.tabH > 0, '★탭바가 없어 첫 화면 끝이 창 높이 그대로다(대조군 깨짐)');
-    assert.ok(s.wrapBottom <= s.firstScreenEnd, `★묶음 아래 끝 ${s.wrapBottom} > 첫 화면 끝 ${s.firstScreenEnd} (게이트 · 멈춤 보고)`);
+    /* 0451③ F4 — 묶음은 「다음」 아래라 첫 화면 밖이 의도 · 지킬 것은 켜짐 = 꺼짐(안내 묶음이 「다음」 을 밀지 않음). */
+    /* 절대 첫 화면 대조는 SmallScreenFold 가 문다(이 파일 꺼짐 기준선도 360 에서 이미 첫 화면을 넘는다). */
+    assert.equal(s.goBottomOn, s.goBottomOff, '★안내 묶음이 「다음」 위치를 바꾸면 안 된다');
   });
 }
