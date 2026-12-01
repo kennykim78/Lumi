@@ -101,8 +101,7 @@ export function historyHtml(ctx) {
     : Array.isArray(replay.rows) && replay.rows.length > 0
       ? `<div style="background:var(--color-surface);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:16px;">
               ${replay.rows.map(replayRow).join('\n              ')}
-            </div>
-            <div style="font-size:12px;color:var(--history-note-fg);margin-top:12px;line-height:1.5;">${esc(t('history.replayEmpty'))}</div>`
+            </div>`
       : `<p style="font-size:13px;color:var(--color-text-faint);">${esc(replay.emptyLabel || t('history.replayEmpty'))}</p>`;
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">

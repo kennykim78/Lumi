@@ -64,7 +64,8 @@ test('W14 360px: 오늘 시각 안내·설정 본문 크기·묶음 설명 접�
       assert.equal(g.help,mode==='archive'&&g.id==='phases'?ko['report.groupHelp.phasesReview']:ko['report.groupHelp.'+g.id],mode+' '+g.id);
       if(!g.open)assert.equal(g.moreVisible,false,'접힘에서는 목적 한 문장만');
      }
-     assert.deepEqual(result.opened,result.collapsed.map(g=>ko['report.groupHelpMore.'+g.id]),'펼친 본문의 나머지 설명');
+     // 재열람의 기간 묶음은 「함께할 일정」 설명을 내지 않는다(지난 날짜 기준 결과).
+     assert.deepEqual(result.opened,result.collapsed.map(g=>mode==='archive'&&g.id==='phases'?undefined:ko['report.groupHelpMore.'+g.id]),'펼친 본문의 나머지 설명');
      await shot('report-groups-'+mode);
     }
    }

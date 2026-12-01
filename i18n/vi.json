@@ -107,7 +107,7 @@
     "snapshotOnly": "[VI-TODO] Ghi chép hôm đó",
     "replayEmpty": "[VI-TODO] 그날의 두 사람 이름과 생일을 저장하면 비교할 수 있어요",
     "notFound": "Không có buổi gặp này trên thiết bị. Hãy xem danh sách buổi gặp trước nhé",
-    "detailHelp": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 그날 표시된 두 사람의 이름과 생일이 필요해요. 둘 다 저장돼 있으면 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요."
+    "detailHelp": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 비교하려는 두 사람의 이름과 생일이 필요해요. 둘 다 저장돼 있으면 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요."
   },
   "dailyPeople": {
     "title": "[VI-TODO] Người của hôm nay",
@@ -275,7 +275,7 @@
       "natal": "[VI-TODO] 생일 정보로 해석한 타고난 성향이에요. 실제 성격을 확정하는 내용은 아니에요. 내 경험과 맞는 점을 골라 참고해요.",
       "judgment": "[VI-TODO] 사주를 어떤 기준으로 풀이했는지 설명해요. 균형이나 태어난 계절 등 기준에 따라 해석이 달라져요. 사용한 기준과 알 수 없었던 이유를 확인해요.",
       "flow": "[VI-TODO] 기준일을 포함한 여러 기간의 운세를 살펴봐요. 입력한 정보에 따라 더 긴 기간의 운세도 나와요. 지금 계획과 관련 있는 기간부터 읽어요.",
-      "today": "[VI-TODO] 리포트에 적힌 기준일의 운을 살펴보는 항목이에요. 오늘 날짜와 기준일이 같은지 먼저 확인해요. 실제 상황에 맞는 조언만 참고해요.",
+      "today": "[VI-TODO] 리포트에 적힌 기준일의 운을 살펴보는 항목이에요. 실제 상황에 맞는 조언만 참고해요.",
       "tarot": "[VI-TODO] 이 리포트에 남아 있는 카드와 풀이예요. 카드를 새로 뽑는 화면은 아니에요. 기억하고 싶은 문장 하나를 골라봐요.",
       "final": "[VI-TODO] 사주와 카드의 풀이를 함께 정리했어요. 두 풀이가 다르면 각각의 이야기를 비교해봐요. 지금 상황에 맞는 제안 하나만 참고해도 좋아요.",
       "precision": "[VI-TODO] 정보가 없거나 하나로 정할 수 없는 부분을 모았어요. 빈칸은 나쁜 결과라는 뜻이 아니에요. 확인할 수 있는 정보만 설정에서 보완해요.",
@@ -869,9 +869,9 @@
     },
     "noRoom": "[VI-TODO] 진행 중인 방이 없어요. 새 방을 만들어 보세요",
     "savePeopleTitle": "Lưu người cùng tham gia",
-    "cardHelp": "[VI-TODO] 이 모임의 생일 정보로 만든 궁합 카드예요. 실제 성격이나 관계를 확정하는 뜻은 아니에요. 맞는 점과 다른 점을 함께 이야기해 봐요.",
+    "cardHelp": "[VI-TODO] 이 모임에서 함께 보는 카드예요. 실제 성격이나 관계를 확정하는 뜻은 아니에요. 맞는 점과 다른 점을 함께 이야기해 봐요.",
     "wrapTitle": "[VI-TODO] 이제 모임을 마무리해요",
-    "wrapHelp": "[VI-TODO] 오늘 본 카드에서 기억에 남는 이야기를 나눠요. 아래에 나온 순위나 추천 자리를 참고해요. 공유 버튼이 보이면 결과를 보낼 수 있어요."
+    "wrapHelp": "[VI-TODO] 오늘 본 카드에서 기억에 남는 이야기를 나눠요. 이 화면에 나온 순위나 추천 자리를 참고해요. 공유 버튼이 보이면 결과를 보낼 수 있어요."
   },
   "seat": {
     "title": "Gợi ý chỗ ngồi",
@@ -1154,7 +1154,9 @@
       "forecastMonth": "[VI-TODO] Dòng chảy tháng này",
       "hourHabit": "[VI-TODO] Thói quen quan hệ theo giờ sinh",
       "numPair": "[VI-TODO] Con số cuộc đời của hai người",
-      "numPairCaption": "[VI-TODO] 생명수(Life Path)로 본 두 사람"
+      "numPairCaption": "[VI-TODO] 생명수(Life Path)로 본 두 사람",
+      "forecastWeekReview": "[VI-TODO] 기준일 주의 예보",
+      "forecastMonthReview": "[VI-TODO] 기준일 달의 예보"
     },
     "reasons": {
       "title": "[VI-TODO] Căn cứ từ năm góc nhìn"
@@ -1202,7 +1204,8 @@
       "eyebrow": "[VI-TODO] Huấn luyện tuần này · {target}",
       "weekLabel": "[VI-TODO] Hành động tuần này",
       "pairCaption": "Tôi × {target}",
-      "progressAria": "[VI-TODO] 관계 점수 {score}점 (100점 만점)"
+      "progressAria": "[VI-TODO] 관계 점수 {score}점 (100점 만점)",
+      "weekLabelReview": "[VI-TODO] 기준일 주의 행동"
     },
     "group": {
       "overview": "[VI-TODO] 관계의 특징을 살펴봐요",

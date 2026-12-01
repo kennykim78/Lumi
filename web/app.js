@@ -5177,7 +5177,7 @@ function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
     reasonsTitle: t('report.reasons.title'),
     reasonLabel: (axis) => t('relaxes.' + axis),
     empty: t('report.placeholder'),
-    labels: reportSectionLabels(),
+    labels: reportSectionLabels(!!(opts && opts.archiveMode)),
     dialogLabels: { recommend: t('report.dialog.recommend'), avoid: t('report.dialog.avoid') },
     breakdownDirLabel: (dir) => t(REPORT_BREAKDOWN_DIR_KEY[dir] || REPORT_BREAKDOWN_DIR_KEY.flat),
     hourBadge: t('report.hourHabit.badge'),
@@ -5192,7 +5192,7 @@ function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
     //   서버/GA4 미유입). 상대 닉네임 부재 → 익명 라벨 폴백.
     coachLabels: {
       eyebrow: (opts && opts.eyebrow) || t('report.coach.eyebrow', { target: reportTargetName }),
-      weekLabel: t('report.coach.weekLabel'), // 콜아웃 라벨("이번 주 행동")
+      weekLabel: (opts && opts.archiveMode) ? t('report.coach.weekLabelReview') : t('report.coach.weekLabel'), // 콜아웃 라벨("이번 주 행동")
       weekAction: weekActionText, // 콜아웃 본문 = 짧은 명령문(부재 시 ReportView 가 기존 폴백)
       progressAria: t('report.coach.progressAria'), // 1e TL;DR progress bar aria(색만 의미전달 금지)
       // 콜아웃 [복사] — 무료 플로우와 동일 복사 라벨(signal.action.*) 재사용(category:'report_coach_send').
@@ -5569,15 +5569,15 @@ function instrumentReportView(view, params) {
 }
 
 /* 신규 섹션 제목 맵 — 정적 리터럴 t() 키(계약 정적 검증 가능). */
-function reportSectionLabels() {
+function reportSectionLabels(archive = false) {
   return {
     breakdown: t('report.section.breakdown'),
     phaseLove: t('report.section.phaseLove'),
     phaseFriend: t('report.section.phaseFriend'),
     phaseWork: t('report.section.phaseWork'),
     dialog: t('report.section.dialog'),
-    forecastWeek: t('report.section.forecastWeek'),
-    forecastMonth: t('report.section.forecastMonth'),
+    forecastWeek: archive ? t('report.section.forecastWeekReview') : t('report.section.forecastWeek'),
+    forecastMonth: archive ? t('report.section.forecastMonthReview') : t('report.section.forecastMonth'),
     hourHabit: t('report.section.hourHabit'),
     numPair: t('report.section.numPair'),
     numPairCaption: t('report.section.numPairCaption'),

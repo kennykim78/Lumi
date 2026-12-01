@@ -411,7 +411,7 @@ export function ReportView(opts) {
     d.appendChild(s);
     const body = document.createElement('div');
     body.className = 'report-group__body stack--loose stack';
-    if (groupHelpMore[key]) {
+    if (groupHelpMore[key] && !(archiveMode && groupHelpArchive[key])) {
       const more = document.createElement('p');
       more.className = 'report-group__more t-body-relaxed t-muted';
       more.textContent = groupHelpMore[key];

@@ -1,5 +1,5 @@
 // W13 표시 수정과 문구를 검증하고 W12 완료 상태로 되돌리는 시험 전용 사슬.
-import {beforeW14Copy,beforeW14Source} from './0451-w14-copy.mjs';
+import {w14Rows,beforeW14Copy,beforeW14Source} from './0451-w14-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -29,6 +29,6 @@ export function beforeW13Source(file,source){
 }
 export function beforeW13BoardDOM(serialized){
  const data=JSON.parse(serialized);
- function visit(n){for(const r of w13Rows.filter(r=>r.key.startsWith('board.emptySlot.')))if(n.tx===r.after)n.tx=r.before;for(const child of n.k)visit(child);}
+ function visit(n){for(const r of w14Rows.filter(r=>r.key.startsWith('board.')))if(n.tx===r.after)n.tx=r.before;for(const r of w13Rows.filter(r=>r.key.startsWith('board.emptySlot.')))if(n.tx===r.after)n.tx=r.before;for(const child of n.k)visit(child);}
  for(const row of data)visit(row.dom);return JSON.stringify(data);
 }

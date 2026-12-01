@@ -4744,6 +4744,21 @@
     },
     {
       "file": "i18n/ko.json",
+      "keyPrefix": "/report/section/forecastWeekReview",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/section/forecastMonthReview",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/coach/weekLabelReview",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
       "keyPrefix": "/history/replayEmpty",
       "exact": true
     },
@@ -13386,6 +13401,9 @@
       "/report/groupHelp/forecast": "sentence",
       "/board/event/continueHelp": "sentence",
       "/saju/hourPromptInstant": "sentence",
+      "/report/section/forecastWeekReview": "label",
+      "/report/section/forecastMonthReview": "label",
+      "/report/coach/weekLabelReview": "label",
       "/report/groupHelp/phasesReview": "sentence",
       "/report/groupHelpMore/overview": "sentence",
       "/report/groupHelpMore/strengths": "sentence",

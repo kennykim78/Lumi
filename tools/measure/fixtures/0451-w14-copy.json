@@ -13,9 +13,54 @@
     "key": "history.detailHelp",
     "pointer": "/history/detailHelp",
     "before": "저장된 지난 모임의 결과를 보여드려요. 생일이 저장된 사람은 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요.",
-    "after": "저장된 지난 모임의 결과를 보여드려요. 그날 표시된 두 사람의 이름과 생일이 필요해요. 둘 다 저장돼 있으면 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요.",
+    "after": "저장된 지난 모임의 결과를 보여드려요. 비교하려는 두 사람의 이름과 생일이 필요해요. 둘 다 저장돼 있으면 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요.",
     "viBefore": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 생일이 저장된 사람은 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요.",
-    "viAfter": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 그날 표시된 두 사람의 이름과 생일이 필요해요. 둘 다 저장돼 있으면 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요."
+    "viAfter": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 비교하려는 두 사람의 이름과 생일이 필요해요. 둘 다 저장돼 있으면 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요."
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "board.cardHelp",
+    "pointer": "/board/cardHelp",
+    "before": "이 모임의 생일 정보로 만든 궁합 카드예요. 실제 성격이나 관계를 확정하는 뜻은 아니에요. 맞는 점과 다른 점을 함께 이야기해 봐요.",
+    "after": "이 모임에서 함께 보는 카드예요. 실제 성격이나 관계를 확정하는 뜻은 아니에요. 맞는 점과 다른 점을 함께 이야기해 봐요.",
+    "viBefore": "[VI-TODO] 이 모임의 생일 정보로 만든 궁합 카드예요. 실제 성격이나 관계를 확정하는 뜻은 아니에요. 맞는 점과 다른 점을 함께 이야기해 봐요.",
+    "viAfter": "[VI-TODO] 이 모임에서 함께 보는 카드예요. 실제 성격이나 관계를 확정하는 뜻은 아니에요. 맞는 점과 다른 점을 함께 이야기해 봐요."
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "board.wrapHelp",
+    "pointer": "/board/wrapHelp",
+    "before": "오늘 본 카드에서 기억에 남는 이야기를 나눠요. 아래에 나온 순위나 추천 자리를 참고해요. 공유 버튼이 보이면 결과를 보낼 수 있어요.",
+    "after": "오늘 본 카드에서 기억에 남는 이야기를 나눠요. 이 화면에 나온 순위나 추천 자리를 참고해요. 공유 버튼이 보이면 결과를 보낼 수 있어요.",
+    "viBefore": "[VI-TODO] 오늘 본 카드에서 기억에 남는 이야기를 나눠요. 아래에 나온 순위나 추천 자리를 참고해요. 공유 버튼이 보이면 결과를 보낼 수 있어요.",
+    "viAfter": "[VI-TODO] 오늘 본 카드에서 기억에 남는 이야기를 나눠요. 이 화면에 나온 순위나 추천 자리를 참고해요. 공유 버튼이 보이면 결과를 보낼 수 있어요."
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "report.section.forecastWeekReview",
+    "pointer": "/report/section/forecastWeekReview",
+    "before": null,
+    "after": "기준일 주의 예보",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 기준일 주의 예보"
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "report.section.forecastMonthReview",
+    "pointer": "/report/section/forecastMonthReview",
+    "before": null,
+    "after": "기준일 달의 예보",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 기준일 달의 예보"
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "report.coach.weekLabelReview",
+    "pointer": "/report/coach/weekLabelReview",
+    "before": null,
+    "after": "기준일 주의 행동",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 기준일 주의 행동"
   },
   {
     "file": "i18n/ko.json",
@@ -202,9 +247,9 @@
     "key": "v2steps.reportHelp.today",
     "pointer": "/v2steps/reportHelp/today",
     "before": null,
-    "after": "리포트에 적힌 기준일의 운을 살펴보는 항목이에요. 오늘 날짜와 기준일이 같은지 먼저 확인해요. 실제 상황에 맞는 조언만 참고해요.",
+    "after": "리포트에 적힌 기준일의 운을 살펴보는 항목이에요. 실제 상황에 맞는 조언만 참고해요.",
     "viBefore": null,
-    "viAfter": "[VI-TODO] 리포트에 적힌 기준일의 운을 살펴보는 항목이에요. 오늘 날짜와 기준일이 같은지 먼저 확인해요. 실제 상황에 맞는 조언만 참고해요."
+    "viAfter": "[VI-TODO] 리포트에 적힌 기준일의 운을 살펴보는 항목이에요. 실제 상황에 맞는 조언만 참고해요."
   },
   {
     "file": "i18n/ko.json",

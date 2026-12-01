@@ -185,7 +185,9 @@ export function savePinOnce(person, when, trace, meta = {}) {
 export function openReport(person, when, deps = {}) {
   const found = readPin(person, when);
   if (found) {
-    return { trace: found.trace, pin: found, fresh: false, saved: true, reason: null, engineCalls: 0 };
+    // 저장소가 막혀 있으면 찾은 핀은 메모리 사본이다 — 저장됐다고 말하지 않는다.
+    const durable = !!safeStorage();
+    return { trace: found.trace, pin: found, fresh: false, saved: durable, reason: durable ? null : 'storage blocked', engineCalls: 0 };
   }
   const judge = deps.judge;
   if (typeof judge !== 'function') throw new TypeError('v2ReportPin: openReport needs a judge to make the first pin');

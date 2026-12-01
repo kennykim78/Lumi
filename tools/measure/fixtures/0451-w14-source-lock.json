@@ -12,6 +12,26 @@
         "hourWrap.appendChild(el('div', 't-caption t-muted', t('saju.hourPrompt')));"
       ],
       [
+        "    forecastMonth: archive ? t('report.section.forecastMonthReview') : t('report.section.forecastMonth'),",
+        "    forecastMonth: t('report.section.forecastMonth'),"
+      ],
+      [
+        "    forecastWeek: archive ? t('report.section.forecastWeekReview') : t('report.section.forecastWeek'),",
+        "    forecastWeek: t('report.section.forecastWeek'),"
+      ],
+      [
+        "function reportSectionLabels(archive = false) {",
+        "function reportSectionLabels() {"
+      ],
+      [
+        "    labels: reportSectionLabels(!!(opts && opts.archiveMode)),",
+        "    labels: reportSectionLabels(),"
+      ],
+      [
+        "weekLabel: (opts && opts.archiveMode) ? t('report.coach.weekLabelReview') : t('report.coach.weekLabel'), // 콜아웃 라벨",
+        "weekLabel: t('report.coach.weekLabel'), // 콜아웃 라벨"
+      ],
+      [
         "    field.appendChild(el('p', 't-body-relaxed t-muted', t('settings.languageImmediate')));",
         "    field.appendChild(el('p', 't-caption t-muted', t('settings.languageImmediate')));"
       ],
@@ -38,7 +58,7 @@
     "beforeSha256": "d83d860afaca03d3270f65bd8a507239365a96b8ae71a458408ae187cabb694c",
     "reverse": [
       [
-        "    if (groupHelpMore[key]) {\n      const more = document.createElement('p');\n      more.className = 'report-group__more t-body-relaxed t-muted';\n      more.textContent = groupHelpMore[key];\n      body.appendChild(more);\n    }\n    body.append(...kids);\n    d.appendChild(body);",
+        "    if (groupHelpMore[key] && !(archiveMode && groupHelpArchive[key])) {\n      const more = document.createElement('p');\n      more.className = 'report-group__more t-body-relaxed t-muted';\n      more.textContent = groupHelpMore[key];\n      body.appendChild(more);\n    }\n    body.append(...kids);\n    d.appendChild(body);",
         "    body.append(...kids);\n    d.appendChild(body);"
       ],
       [
@@ -48,6 +68,16 @@
       [
         "    groupHelp = {},\n    groupHelpArchive = {},\n    groupHelpMore = {},\n",
         "    groupHelp = {},\n"
+      ]
+    ]
+  },
+  {
+    "file": "web/screens/history-detail.js",
+    "beforeSha256": "a9abf0ba9f5b869b576a507b81ed72029f2cfb969281d8b5bca7b88811b46652",
+    "reverse": [
+      [
+        "            </div>`",
+        "            </div>\n            <div style=\"font-size:12px;color:var(--history-note-fg);margin-top:12px;line-height:1.5;\">${esc(t('history.replayEmpty'))}</div>`"
       ]
     ]
   },
