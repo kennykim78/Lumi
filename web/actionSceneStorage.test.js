@@ -59,6 +59,21 @@ test('0450 A2 changed values write; self changes invalidate old picks and persis
   });
 });
 
+test('0450 A4 a throwing comparison read does not stop the changed scene from being saved', () => {
+  withStorage(false, ({ map }) => {
+    setScene('today', DAY, { progress: { step: 1 } }, null, A);
+    const real = globalThis.localStorage.getItem;
+    let reads = 0;
+    // 1번째 = readAction, 2번째 = 같은 장면 비교 읽기.
+    globalThis.localStorage.getItem = (key) => {
+      if (key === KEY && (reads += 1) === 2) throw new Error('flaky');
+      return real(key);
+    };
+    setScene('today', DAY, { progress: { step: 2 } }, null, A);
+    assert.deepEqual(JSON.parse(map.get(KEY)).progress, { step: 2 });
+  });
+});
+
 test('0450 A3 blocked storage keeps the memory scene through identical patches and self changes', () => {
   withStorage(true, () => {
     setPicksOnce('today', DAY, { now: 3 }, null, A);

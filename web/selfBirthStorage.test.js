@@ -91,6 +91,23 @@ test('0450 B4 getItem throws or localStorage access throws: memory fallback and 
   });
 });
 
+test('0450 B6 another tab saving or deleting after a failed write wins over the pending value', () => {
+  const THIRD = '2001-01-09';
+  for (const options of [{ failBirth: true }, { full: true }]) {
+    for (const other of [THIRD, null]) {
+      const store = storage(options);
+      withStorage(store, () => {
+        getSoloUser(NEW);
+        assert.equal(getSelfBirth(), NEW);
+        if (other === null) store.map.delete(KEY);
+        else store.map.set(KEY, other);
+        assert.equal(getSelfBirth(), other);
+        assert.equal(getSelfBirth(), other);
+      });
+    }
+  }
+});
+
 test('0450 B5 successful writes release pending priority and keep later storage edits visible', () => {
   const failed = storage({ failBirth: true });
   withStorage(failed, () => {

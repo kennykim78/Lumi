@@ -178,7 +178,9 @@ export function setScene(face, when, patch, pairId = null, self = selfStamp()) {
   const next = { ...cur, ...patch, [STAMP_FIELD]: self };
   const key = actionKey(face, when, pairId);
   const store = safeStorage();
-  const raw = store ? store.getItem(key) : _memory.get(key);
+  // 비교용 읽기가 던져도 저장은 막지 않는다(못 읽었으면 「다르다」).
+  let raw;
+  try { raw = store ? store.getItem(key) : _memory.get(key); } catch { raw = undefined; }
   // 복원 때 같은 장면을 다시 앉혀도 레코드 쓰기는 없다(탐침은 기존 규약 그대로).
   if (JSON.stringify(next) !== raw) writeRaw(face, when, next, pairId);
   return readAction(face, when, pairId, self);

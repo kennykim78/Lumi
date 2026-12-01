@@ -181,6 +181,7 @@ function setSelfBirth(birth) {
   if (!birth) return;
   _memorySelfBirth = birth;
   _selfBirthPending = true;
+  _selfBirthBase = peekStoredBirth();
   const store = safeStorage();
   if (!store) return;
   try {
@@ -195,6 +196,17 @@ function setSelfBirth(birth) {
 let _memorySelfBirth = null;
 /** 저장 실패한 최신 생일은 옛 저장값보다 우선한다. 성공/메모리 초기화 때 해제. */
 let _selfBirthPending = false;
+/** 저장 실패 때 저장소에 있던 값. 이 값이 달라지면 다른 탭이 바꾼·지운 것이다(undefined = 못 읽음). */
+let _selfBirthBase;
+/** 쓰기 없는 저장값 읽기. 없으면 null · 접근/읽기 실패면 undefined. */
+function peekStoredBirth() {
+  try {
+    if (typeof localStorage !== 'undefined') return localStorage.getItem(SELF_BIRTH_KEY);
+  } catch {
+    /* 읽기 차단 */
+  }
+  return undefined;
+}
 /** localStorage 차단 시 프로세스 수명 self-hour 폴백('0'..'23'|'unknown'|null). */
 let _memorySelfHour = null;
 /** localStorage 차단 시 프로세스 수명 self-name 폴백(문자열|'skip'|null). */
@@ -340,7 +352,13 @@ export function getSelfBirthHour() {
  * @returns {string|null} 'YYYY-MM-DD' 또는 null
  */
 export function getSelfBirth() {
-  if (_selfBirthPending) return _memorySelfBirth;
+  if (_selfBirthPending) {
+    const now = peekStoredBirth();
+    if (_selfBirthBase === undefined || now === undefined || now === _selfBirthBase) return _memorySelfBirth;
+    // 다른 탭의 저장·삭제가 저장 못 한 옛 입력보다 새것이다.
+    _selfBirthPending = false;
+    _memorySelfBirth = now;
+  }
   try {
     if (typeof localStorage !== 'undefined') {
       const b = localStorage.getItem(SELF_BIRTH_KEY);
