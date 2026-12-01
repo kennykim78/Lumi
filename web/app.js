@@ -5200,6 +5200,13 @@ function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
       copiedLabel: t('signal.action.copied'),
       copyAriaLabel: t('signal.action.copyAria'),
     },
+    groupHelp: {
+      overview: t('report.groupHelp.overview'),
+      strengths: t('report.groupHelp.strengths'),
+      phases: t('report.groupHelp.phases'),
+      advice: t('report.groupHelp.advice'),
+      forecast: t('report.groupHelp.forecast'),
+    },
     groupLabels: {
       overview: t('report.group.overview'),
       strengths: t('report.group.strengths'),
@@ -7613,6 +7620,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
        칩 = 고르기만(저장 전) · 「몰라요」 = 값 없음(안 넣음과 같은 값 · 대운 = 성별 없음 판). */
     const box = el('div', 'stack--tight stack');
     box.settingsSnapshot = snapshot;
+    box.appendChild(el('p', 't-caption t-muted settings-gender-help', t('settings.genderHelp')));
     let picked = snapshot.value;
     let unknownPicked = false;
     const inner = el('div', 'stack--tight stack');

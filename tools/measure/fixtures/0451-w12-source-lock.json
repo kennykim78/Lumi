@@ -1,0 +1,68 @@
+[
+  {
+    "file": "web/screens/v2-board-lenses.js",
+    "beforeSha256": "603e984374e2e894e8149adf47e7d11fbd1dd250dbb61716b044e6d20d58a699",
+    "reverse": [
+      [
+        "  const text = row.lens === 'watch' && watch.length > 1\n    ? t('v2steps.boardWatchManyHelp')\n    : row.body || standsNotText(row, boardPack);",
+        "  const text = row.body || standsNotText(row, boardPack);"
+      ],
+      [
+        "      out.appendChild(line('t-h2 v2-board__ask', t('v2steps.boardAsk')));\n      out.appendChild(line('t-body v2-board__lens-help', t('v2steps.boardLensHelp')));",
+        "      out.appendChild(line('t-h2 v2-board__ask', t('v2steps.boardAsk')));"
+      ],
+      [
+        "  form.className = 'v2-skeleton__target';\n  form.appendChild(line('t-body v2-board__input-help', t('v2steps.boardInputHelp')));",
+        "  form.className = 'v2-skeleton__target';"
+      ]
+    ]
+  },
+  {
+    "file": "web/screens/history-detail.js",
+    "beforeSha256": "57d7d8881e35bb4aabc0c7aff26ed083481dfcd5aef103c3cf47bb796c1a064b",
+    "reverse": [
+      [
+        "        <div style=\"padding:20px 24px 24px;display:flex;flex-direction:column;gap:18px;\">\n          <p class=\"t-body history-detail__help\">${esc(t('history.detailHelp'))}</p>",
+        "        <div style=\"padding:20px 24px 24px;display:flex;flex-direction:column;gap:18px;\">"
+      ]
+    ]
+  },
+  {
+    "file": "web/app.js",
+    "beforeSha256": "6716bab4c92e909ea62f33ce33dfd8760d5977cf1b25856d2b49aad6fea2981d",
+    "reverse": [
+      [
+        "    box.appendChild(el('p', 't-caption t-muted settings-gender-help', t('settings.genderHelp')));\n    let picked = snapshot.value;\n    let unknownPicked = false;",
+        "    let picked = snapshot.value;\n    let unknownPicked = false;"
+      ],
+      [
+        "    groupHelp: {\n      overview: t('report.groupHelp.overview'),\n      strengths: t('report.groupHelp.strengths'),\n      phases: t('report.groupHelp.phases'),\n      advice: t('report.groupHelp.advice'),\n      forecast: t('report.groupHelp.forecast'),\n    },\n    groupLabels: {",
+        "    groupLabels: {"
+      ]
+    ]
+  },
+  {
+    "file": "web/ui/ReportView.js",
+    "beforeSha256": "1f069a38bc0e384b6d69fd0b8d15825f7b904011d41b537fbb669254a70806db",
+    "reverse": [
+      [
+        "    s.appendChild(titleSpan);\n    if (groupHelp[key]) {\n      s.classList.add('report-group__summary--help');\n      const help = document.createElement('span');\n      help.className = 'report-group__help t-body-relaxed';\n      help.textContent = groupHelp[key];\n      s.appendChild(help);\n    }\n    d.appendChild(s);",
+        "    s.appendChild(titleSpan);\n    d.appendChild(s);"
+      ],
+      [
+        "    groupLabels = {},\n    groupHelp = {},",
+        "    groupLabels = {},"
+      ]
+    ]
+  },
+  {
+    "file": "public/assets/base.css",
+    "beforeSha256": "2eb496fa502180f79678e688d578528c473d48c766af95e440849012cef44303",
+    "reverse": [
+      [
+        "/* W12: 접힌 그룹에서도 제목 아래 설명을 읽을 수 있다. */\n.report-group__summary--help {\n  display: grid;\n  grid-template-columns: auto auto minmax(0, 1fr);\n  row-gap: var(--space-sm);\n}\n.report-group__help {\n  grid-column: 3;\n  color: var(--color-text-muted);\n  font-weight: 400;\n  line-height: var(--type-body-relaxed-line);\n}\n.report-group__summary::-webkit-details-marker {",
+        ".report-group__summary::-webkit-details-marker {"
+      ]
+    ]
+  }
+]

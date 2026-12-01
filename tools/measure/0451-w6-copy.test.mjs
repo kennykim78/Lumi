@@ -1,5 +1,6 @@
 import {beforeW8Copy,w8Reductions} from './0451-w8-copy.mjs';
 import {afterW10Copy,w10Reductions} from './0451-w10-copy.mjs';
+import {w12Reductions} from './0451-w12-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -26,7 +27,7 @@ test('W6 모든 셀 exact strict·위반 0, 기준선 감소 사슬, 위반 주�
  const b=loadBaseline(),docs=readDocuments(),result=audit(docs,b);
  assert.equal(result.ok,true,JSON.stringify({errors:result.errors,regressions:result.regressions}));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
- assert.equal(b.violations.length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
+ assert.equal(b.violations.length+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
  assert.ok(w6Reductions.every(r=>r.after===0));
  for(const r of w6Rows)assert.ok(b.strict.some(s=>s.file===r.file&&s.keyPrefix===r.pointer&&s.exact),r.key);
  docs.find(d=>d.file==='i18n/ko.json').value.flow.birthGateBody='운·카드 → 물결 '+ '가'.repeat(46);

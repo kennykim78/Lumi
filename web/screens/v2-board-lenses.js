@@ -279,6 +279,7 @@ export function renderV2BoardLenses(person, when) {
      앞 판이 「다음 회차 몫」이라 글자만 두던 것이다. ⚠️칸의 옷(회색 묶음 카드 · 2/6 세기)은 안 옮겼다(보고 목록). */
   const form = document.createElement('div');
   form.className = 'v2-skeleton__target';
+  form.appendChild(line('t-body v2-board__input-help', t('v2steps.boardInputHelp')));
   form.appendChild(line('t-caption v2-board__me', `${t('v2steps.boardMe')} · ${t('v2steps.boardMeNote')}`));
   /* ★★**인원을 늘리고 줄인다**(2026-09-28 · 0309 §3 4 — 얼굴 수 = 구성원 수 · 2~5) —
      7g ① 의 빼기(−) · 「+ 한 사람 더」. 글자는 둘 다 이미 있다(7h 확정 · 새 글자 0).
@@ -396,6 +397,7 @@ export function renderV2BoardLenses(person, when) {
          ⚠️앞 판은 세 렌즈를 질문 제목으로 **전부 쌓았다** — 렌즈 ② 제목 「그 관계에서…」가 렌즈 ① 쌍을 가리키는
          것처럼 읽혔다(B1). ⇒ 쌓은 세 카드는 **지웠다** · 질문 글자(`{q}`)는 값으로만 남는다. */
       out.appendChild(line('t-h2 v2-board__ask', t('v2steps.boardAsk')));
+      out.appendChild(line('t-body v2-board__lens-help', t('v2steps.boardLensHelp')));
 
       /* ★★**얼굴 줄**(컴프 7g ②~⑦) — 강조 = **고른 렌즈의 쌍**(7g ③ 「나 · 사람 3」 · ④ 「사람 3 · 사람 5」).
          처음 = 렌즈 ① 이라 처음 강조는 렌즈 ① 쌍 그대로다(0309 §1 ⓑ) · 쌍이 없는 렌즈는 강조 0(7g ⑤~⑦). */
@@ -501,7 +503,9 @@ function lensCard(row, label, boardPack, watch) {
 
   /* ★차 0 = 「기울지 않았다」(팩 `board.roleEven` · 컴프 7g ⑥) — 역할 값은 여전히 **안 선다**.
      ★윤달 몰라요 나 = 같은 자리에 사유 문장(0393 C (135) · 새 꼴 0) — 글자 고르기는 standsNotText 하나. */
-  const text = row.body || standsNotText(row, boardPack);
+  const text = row.lens === 'watch' && watch.length > 1
+    ? t('v2steps.boardWatchManyHelp')
+    : row.body || standsNotText(row, boardPack);
   if (typeof text === 'string') card.appendChild(line('t-body v2-step__body', text));
 
   /* ★★신호·해석(09장 §2-e · 라벨 = 7g 「두 사람 운」·「풀이」) — ⚠️그 렌즈가 안 서면 둘 다 안 선다(규약 7). */

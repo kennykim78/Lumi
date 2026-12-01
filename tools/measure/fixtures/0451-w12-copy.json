@@ -1,0 +1,236 @@
+[
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "history.detailHelp",
+    "pointer": "/history/detailHelp",
+    "before": null,
+    "after": "저장된 지난 모임의 결과를 보여드려요. 생일이 저장된 사람은 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 생일이 저장된 사람은 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "v2steps.boardTitle",
+    "pointer": "/v2steps/boardTitle",
+    "before": "오늘의 관계",
+    "after": "여러 관계를 살펴봐요",
+    "viBefore": "[VI-TODO] Quan hệ hôm nay",
+    "viAfter": "[VI-TODO] 여러 관계를 살펴봐요"
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "v2steps.boardInputHelp",
+    "pointer": "/v2steps/boardInputHelp",
+    "before": null,
+    "after": "나와 함께 살펴볼 사람들의 생일을 입력해요. 내 생일은 저장된 정보를 사용해요. 상대는 한 명부터 네 명까지 넣을 수 있어요. 입력을 마치면 「관계 보기」를 눌러요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 나와 함께 살펴볼 사람들의 생일을 입력해요. 내 생일은 저장된 정보를 사용해요. 상대는 한 명부터 네 명까지 넣을 수 있어요. 입력을 마치면 「관계 보기」를 눌러요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "v2steps.boardLensHelp",
+    "pointer": "/v2steps/boardLensHelp",
+    "before": null,
+    "after": "먼저 볼 관계와 서로의 사주로 본 궁합을 나눠 봐요. 주의가 필요한 관계도 따로 살펴볼 수 있어요. 항목을 바꿔도 입력한 사람은 그대로예요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 먼저 볼 관계와 서로의 사주로 본 궁합을 나눠 봐요. 주의가 필요한 관계도 따로 살펴볼 수 있어요. 항목을 바꿔도 입력한 사람은 그대로예요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "v2steps.boardWatchManyHelp",
+    "pointer": "/v2steps/boardWatchManyHelp",
+    "before": null,
+    "after": "사주 풀이에서 주의가 필요한 관계가 여러 쌍 나왔어요. 이 화면에는 각 쌍의 이름을 표시하지 않아요. 함께 정할 일이 있다면 각자의 생각을 직접 확인해요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 사주 풀이에서 주의가 필요한 관계가 여러 쌍 나왔어요. 이 화면에는 각 쌍의 이름을 표시하지 않아요. 함께 정할 일이 있다면 각자의 생각을 직접 확인해요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "settings.selfBirthHint",
+    "pointer": "/settings/selfBirthHint",
+    "before": "오늘의 케미 계산에 쓰는 내 생일이에요",
+    "after": "오늘의 운과 궁합에 사용하는 내 생일이에요. 날짜와 달력을 확인한 뒤 저장해요. 이후 새로 계산하는 풀이에 반영돼요.",
+    "viBefore": "[VI-TODO] Ngày sinh dùng để tính độ hợp hôm nay",
+    "viAfter": "[VI-TODO] 오늘의 운과 궁합에 사용하는 내 생일이에요. 날짜와 달력을 확인한 뒤 저장해요. 이후 새로 계산하는 풀이에 반영돼요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "settings.selfNameHint",
+    "pointer": "/settings/selfNameHint",
+    "before": "화면에 표시되는 이름이에요 · 이 기기에만 저장돼요",
+    "after": "화면에서 나를 부를 이름이에요. 이 기기에 저장되며, 비우면 「나」로 표시해요. 이름을 확인한 뒤 저장해요.",
+    "viBefore": "[VI-TODO] 화면에 표시되는 이름이에요 · 이 기기에만 저장돼요",
+    "viAfter": "[VI-TODO] 화면에서 나를 부를 이름이에요. 이 기기에 저장되며, 비우면 「나」로 표시해요. 이름을 확인한 뒤 저장해요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "saju.hourPrompt",
+    "pointer": "/saju/hourPrompt",
+    "before": "태어난 시를 알면 4주 사주가 완성돼요",
+    "after": "태어난 시를 알면 그 정보까지 사주에 반영해요. 아는 시각을 고른 뒤 저장해요. 모르면 「몰라요」를 선택해도 돼요.",
+    "viBefore": "[VI-TODO] Biết giờ sinh sẽ hoàn thiện tứ trụ",
+    "viAfter": "[VI-TODO] 태어난 시를 알면 그 정보까지 사주에 반영해요. 아는 시각을 고른 뒤 저장해요. 모르면 「몰라요」를 선택해도 돼요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "settings.genderHelp",
+    "pointer": "/settings/genderHelp",
+    "before": null,
+    "after": "사주에서 10년 단위의 운세를 계산할 때 쓰는 정보예요. 입력하고 싶지 않으면 「몰라요」를 골라요. 선택을 바꿨다면 저장해요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 사주에서 10년 단위의 운세를 계산할 때 쓰는 정보예요. 입력하고 싶지 않으면 「몰라요」를 골라요. 선택을 바꿨다면 저장해요."
+  },
+  {
+    "group": "P2-1",
+    "file": "i18n/ko.json",
+    "key": "settings.languageImmediate",
+    "pointer": "/settings/languageImmediate",
+    "before": "고르면 바로 적용돼요.",
+    "after": "화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.",
+    "viBefore": "[VI-TODO] Lựa chọn được áp dụng ngay.",
+    "viAfter": "[VI-TODO] 화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요."
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.group.overview",
+    "pointer": "/report/group/overview",
+    "before": "총평",
+    "after": "관계의 특징을 살펴봐요",
+    "viBefore": "[VI-TODO] Tổng kết",
+    "viAfter": "[VI-TODO] 관계의 특징을 살펴봐요"
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.group.strengths",
+    "pointer": "/report/group/strengths",
+    "before": "점수의 근거",
+    "after": "점수의 근거를 살펴봐요",
+    "viBefore": "[VI-TODO] Năm tín hiệu",
+    "viAfter": "[VI-TODO] 점수의 근거를 살펴봐요"
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.group.phases",
+    "pointer": "/report/group/phases",
+    "before": "이번 주·이번 달 예보",
+    "after": "기간별 궁합을 살펴봐요",
+    "viBefore": "[VI-TODO] Dòng thời gian",
+    "viAfter": "[VI-TODO] 기간별 궁합을 살펴봐요"
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.group.advice",
+    "pointer": "/report/group/advice",
+    "before": "대화 가이드",
+    "after": "대화할 때 참고해요",
+    "viBefore": "[VI-TODO] Hướng dẫn đối thoại",
+    "viAfter": "[VI-TODO] 대화할 때 참고해요"
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.group.forecast",
+    "pointer": "/report/group/forecast",
+    "before": "더 깊이 읽기",
+    "after": "관계를 자세히 살펴봐요",
+    "viBefore": "[VI-TODO] Ghi chép",
+    "viAfter": "[VI-TODO] 관계를 자세히 살펴봐요"
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.groupHelp.overview",
+    "pointer": "/report/groupHelp/overview",
+    "before": null,
+    "after": "두 사람의 관계를 요약한 내용이에요. 잘 맞는 점과 서로 다른 점을 함께 살펴봐요. 실제 경험과 맞는 부분부터 참고해요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 두 사람의 관계를 요약한 내용이에요. 잘 맞는 점과 서로 다른 점을 함께 살펴봐요. 실제 경험과 맞는 부분부터 참고해요."
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.groupHelp.strengths",
+    "pointer": "/report/groupHelp/strengths",
+    "before": null,
+    "after": "궁합 점수에 반영된 항목을 살펴볼 수 있어요. 항목마다 어떤 점을 설명하는지 비교해봐요. 점수가 실제 관계의 좋고 나쁨을 확정하지는 않아요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 궁합 점수에 반영된 항목을 살펴볼 수 있어요. 항목마다 어떤 점을 설명하는지 비교해봐요. 점수가 실제 관계의 좋고 나쁨을 확정하지는 않아요."
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.groupHelp.phases",
+    "pointer": "/report/groupHelp/phases",
+    "before": null,
+    "after": "이번 주와 이번 달의 관계 풀이를 보여드려요. 함께할 일정을 생각하며 참고해봐요. 실제 약속은 서로의 일정과 의사를 확인해 정해요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 이번 주와 이번 달의 관계 풀이를 보여드려요. 함께할 일정을 생각하며 참고해봐요. 실제 약속은 서로의 일정과 의사를 확인해 정해요."
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.groupHelp.advice",
+    "pointer": "/report/groupHelp/advice",
+    "before": null,
+    "after": "대화할 때 참고할 조언과 표현을 모았어요. 지금 상황에 맞는 제안 하나를 골라봐요. 그대로 쓰기 어렵다면 내 말투로 바꿔도 좋아요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 대화할 때 참고할 조언과 표현을 모았어요. 지금 상황에 맞는 제안 하나를 골라봐요. 그대로 쓰기 어렵다면 내 말투로 바꿔도 좋아요."
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.groupHelp.forecast",
+    "pointer": "/report/groupHelp/forecast",
+    "before": null,
+    "after": "두 사람의 관계를 여러 관점에서 더 살펴봐요. 궁금한 항목부터 펼쳐 읽어요. 모르는 정보에 해당하는 내용은 나오지 않을 수 있어요.",
+    "viBefore": null,
+    "viAfter": "[VI-TODO] 두 사람의 관계를 여러 관점에서 더 살펴봐요. 궁금한 항목부터 펼쳐 읽어요. 모르는 정보에 해당하는 내용은 나오지 않을 수 있어요."
+  },
+  {
+    "group": "P2-2",
+    "file": "i18n/ko.json",
+    "key": "report.placeholder",
+    "pointer": "/report/placeholder",
+    "before": "리포트를 표시하지 못했어요. 잠시 후 화면을 다시 열어 확인해요.",
+    "after": "리포트를 표시하지 못했어요. 잠시 후 화면을 다시 열어 확인해요.",
+    "viBefore": "Nội dung báo cáo sắp ra mắt",
+    "viAfter": "Nội dung báo cáo sắp ra mắt"
+  },
+  {
+    "group": "P2-1",
+    "file": "content/ko/_v2/board.json",
+    "key": "board.roleEven",
+    "pointer": "/board.roleEven",
+    "before": "내 사주로 본 궁합과 상대 사주로 본 궁합이 같아요.",
+    "after": "내 사주와 상대 사주를 기준으로 본 궁합이 같게 나왔어요. 실제 마음이나 기여가 같다는 뜻은 아니에요. 함께할 일에서 서로 편한 역할을 이야기해 봐요."
+  },
+  {
+    "group": "P2-1",
+    "file": "content/ko/_v2/board.json",
+    "key": "board.roleLeapUnknown",
+    "pointer": "/board.roleLeapUnknown",
+    "before": "내 음력 생일의 윤달 여부를 몰라 궁합을 비교하기 어려워요.",
+    "after": "내 음력 생일의 윤달 여부를 몰라 궁합을 비교하기 어려워요. 윤달 여부를 알게 되면 내 생일 정보를 수정해요. 지금은 확인할 수 있는 다른 항목을 볼 수 있어요."
+  },
+  {
+    "group": "P2-1",
+    "file": "content/ko/_v2/board.json",
+    "key": "board.roleUnavailable",
+    "pointer": "/board.roleUnavailable",
+    "before": "입력한 정보로는 서로의 사주로 본 궁합을 비교하기 어려워요.",
+    "after": "입력한 정보로는 서로의 사주를 기준으로 궁합을 비교하기 어려워요. 궁합이 나쁘다는 뜻은 아니에요. 생일 정보를 확인하거나 다른 항목을 살펴봐요."
+  }
+]

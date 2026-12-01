@@ -1,6 +1,7 @@
 import { beforeW6Copy, afterW6Copy, w6Reductions } from './0451-w6-copy.mjs';
 import {afterW8Copy,w8Reductions} from './0451-w8-copy.mjs';
 import {w10Reductions} from './0451-w10-copy.mjs';
+import {w12Reductions} from './0451-w12-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -41,7 +42,7 @@ test('W4 strict 470키·위반 0·기준선 감소; 위반 주입 검출',()=>{
  const baseline=loadBaseline(),docs=readDocuments(),result=audit(docs,baseline);
  assert.equal(result.ok,true,JSON.stringify(result.regressions));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
- assert.equal(baseline.violations.length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
+ assert.equal(baseline.violations.length+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
  const reductions=json('tools/measure/fixtures/0451-w4-baseline-reductions.json');
  assert.equal(reductions.length,195);assert.ok(reductions.every(r=>r.after===0));
  for(const r of w4Rows){

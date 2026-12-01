@@ -114,6 +114,7 @@ export function historyHtml(ctx) {
           </div>
         </div>
         <div style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:18px;">
+          <p class="t-body history-detail__help">${esc(t('history.detailHelp'))}</p>
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:12px;">${t('history.membersLabel')}</div>
             <div style="display:flex;gap:16px;flex-wrap:wrap;">

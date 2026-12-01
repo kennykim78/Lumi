@@ -4626,6 +4626,106 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/board/seal/releasedHelp",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/history/detailHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardInputHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardLensHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardWatchManyHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/settings/selfBirthHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/settings/selfNameHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/saju/hourPrompt",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/settings/genderHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/settings/languageImmediate",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/group/overview",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/group/strengths",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/group/phases",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/group/advice",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/group/forecast",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelp/overview",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelp/strengths",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelp/phases",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelp/advice",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelp/forecast",
+      "exact": true
     }
   ],
   "files": {
@@ -13153,7 +13253,17 @@
       "/board/event/help": "sentence",
       "/board/wrapTitle": "sentence",
       "/board/wrapHelp": "sentence",
-      "/board/seal/releasedHelp": "sentence"
+      "/board/seal/releasedHelp": "sentence",
+      "/history/detailHelp": "sentence",
+      "/v2steps/boardInputHelp": "sentence",
+      "/v2steps/boardLensHelp": "sentence",
+      "/v2steps/boardWatchManyHelp": "sentence",
+      "/settings/genderHelp": "sentence",
+      "/report/groupHelp/overview": "sentence",
+      "/report/groupHelp/strengths": "sentence",
+      "/report/groupHelp/phases": "sentence",
+      "/report/groupHelp/advice": "sentence",
+      "/report/groupHelp/forecast": "sentence"
     }
   },
   "violations": [
@@ -27313,12 +27423,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/report/group/phases",
-      "rule": "dot",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/report/chart/breakdownAria",
       "rule": "metaphor",
       "count": 1
@@ -27410,12 +27514,6 @@
     {
       "file": "i18n/ko.json",
       "key": "/personDetail/meetupsEmpty",
-      "rule": "dot",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/settings/selfNameHint",
       "rule": "dot",
       "count": 1
     },

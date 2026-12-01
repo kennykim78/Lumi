@@ -1,4 +1,5 @@
 // W10: 승인 전후표를 검증하고 W8 완료 상태로 되돌리는 시험 전용 사슬.
+import {beforeW12Copy} from './0451-w12-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
@@ -9,7 +10,7 @@ export function afterW10Copy(file,key,oldText){
  assert.equal(oldText,r.before,'W10 이전 글자 사슬: '+key);return r.after;
 }
 export function beforeW10Copy(file,value){
- const copy=structuredClone(value);
+ const copy=beforeW12Copy(file,value);
  if(file==='content/ko/_versions.json'){
   assert.deepEqual(copy,read('tools/measure/fixtures/0451-w10-before.json').versions,'W10 버전 전체 불변');return copy;
  }

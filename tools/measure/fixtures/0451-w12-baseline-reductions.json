@@ -1,0 +1,18 @@
+[
+  {
+    "file": "i18n/ko.json",
+    "key": "/report/group/phases",
+    "rule": "dot",
+    "count": 1,
+    "before": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/settings/selfNameHint",
+    "rule": "dot",
+    "count": 1,
+    "before": 1,
+    "after": 0
+  }
+]

@@ -31,7 +31,7 @@ const PREFIXES = ['board', 'party', 'seat'];
 /** 면제 낱말(일상어 — 어간 「결」 · 「마디」 가 걸린다). 시험 안 상수. */
 const EXEMPT = ['결과', '결국', '한마디', '결정', '연결', '결제', '한결'];
 /** 사람이 보는 낱말 → 걸려도 되는 키(정확한 목록). */
-const HUMAN = { 사이: ['board.queue.gate.accept', 'board.queue.gate.body'] };
+const HUMAN = { 사이: ['board.queue.gate.accept'] };
 const ELEMENT_NAMES = ['목(木)', '화(火)', '토(土)', '금(金)', '수(水)'];
 const HANJA = /[木火土金水]/;
 

@@ -106,7 +106,8 @@
     "todayLabel": "[VI-TODO] Hợp cạ hôm nay",
     "snapshotOnly": "[VI-TODO] Ghi chép hôm đó",
     "replayEmpty": "[VI-TODO] Nếu có người đã lưu, bạn có thể xem lại độ hợp hôm nay",
-    "notFound": "Không có buổi gặp này trên thiết bị. Hãy xem danh sách buổi gặp trước nhé"
+    "notFound": "Không có buổi gặp này trên thiết bị. Hãy xem danh sách buổi gặp trước nhé",
+    "detailHelp": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 생일이 저장된 사람은 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요."
   },
   "dailyPeople": {
     "title": "[VI-TODO] Người của hôm nay",
@@ -210,7 +211,7 @@
     "boardRemove": "−",
     "boardNameHelp": "[VI-TODO] Tên gọi là tuỳ chọn · tối đa 6 ký tự · chỉ lưu trên máy này · để trống thì gọi theo thứ tự nhập",
     "boardRoleCta": "[VI-TODO] Vai của tôi trong quan hệ này?",
-    "boardTitle": "[VI-TODO] Quan hệ hôm nay",
+    "boardTitle": "[VI-TODO] 여러 관계를 살펴봐요",
     "boardStart": "[VI-TODO] Xem quan hệ",
     "boardAsk": "[VI-TODO] Bạn muốn biết điều gì?",
     "boardLensPair": "[VI-TODO] Hôm nay quan hệ nào chuyển động trước nhất?",
@@ -261,7 +262,10 @@
       "stage": "[VI-TODO] Thập nhị vận"
     },
     "coupleTargetHelp": "[VI-TODO] 상대의 생일로 두 사람의 궁합을 살펴봐요. 생일을 입력하고 「다음」을 눌러요. 이름과 태어난 시는 아는 만큼만 추가해요.",
-    "curiousTargetHelp": "[VI-TODO] 이 사람의 생일로 오늘의 운을 살펴봐요. 실제 기분이나 현재 상황을 확인하는 기능은 아니에요. 생일을 입력하고 「다음」을 눌러요."
+    "curiousTargetHelp": "[VI-TODO] 이 사람의 생일로 오늘의 운을 살펴봐요. 실제 기분이나 현재 상황을 확인하는 기능은 아니에요. 생일을 입력하고 「다음」을 눌러요.",
+    "boardInputHelp": "[VI-TODO] 나와 함께 살펴볼 사람들의 생일을 입력해요. 내 생일은 저장된 정보를 사용해요. 상대는 한 명부터 네 명까지 넣을 수 있어요. 입력을 마치면 「관계 보기」를 눌러요.",
+    "boardLensHelp": "[VI-TODO] 먼저 볼 관계와 서로의 사주로 본 궁합을 나눠 봐요. 주의가 필요한 관계도 따로 살펴볼 수 있어요. 항목을 바꿔도 입력한 사람은 그대로예요.",
+    "boardWatchManyHelp": "[VI-TODO] 사주 풀이에서 주의가 필요한 관계가 여러 쌍 나왔어요. 이 화면에는 각 쌍의 이름을 표시하지 않아요. 함께 정할 일이 있다면 각자의 생각을 직접 확인해요."
   },
   "v2revisit": {
     "askQuestion": "[VI-TODO] 오늘, 이 말이 생각났나요?",
@@ -558,7 +562,7 @@
     "invalidDay": "[VI-TODO] {year}년 {month}월은 {days}일까지만 있어요"
   },
   "saju": {
-    "hourPrompt": "[VI-TODO] Biết giờ sinh sẽ hoàn thiện tứ trụ",
+    "hourPrompt": "[VI-TODO] 태어난 시를 알면 그 정보까지 사주에 반영해요. 아는 시각을 고른 뒤 저장해요. 모르면 「몰라요」를 선택해도 돼요.",
     "fourPillars": "[VI-TODO] Tứ trụ có giờ sinh",
     "hourUnknown": "[VI-TODO] Không rõ",
     "hourEdit": "[VI-TODO] Sửa giờ sinh",
@@ -1183,11 +1187,11 @@
       "progressAria": "[VI-TODO] 관계 점수 {score}점 (100점 만점)"
     },
     "group": {
-      "overview": "[VI-TODO] Tổng kết",
-      "strengths": "[VI-TODO] Năm tín hiệu",
-      "phases": "[VI-TODO] Dòng thời gian",
-      "advice": "[VI-TODO] Hướng dẫn đối thoại",
-      "forecast": "[VI-TODO] Ghi chép"
+      "overview": "[VI-TODO] 관계의 특징을 살펴봐요",
+      "strengths": "[VI-TODO] 점수의 근거를 살펴봐요",
+      "phases": "[VI-TODO] 기간별 궁합을 살펴봐요",
+      "advice": "[VI-TODO] 대화할 때 참고해요",
+      "forecast": "[VI-TODO] 관계를 자세히 살펴봐요"
     },
     "chart": {
       "breakdownAria": "[VI-TODO] Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}",
@@ -1216,6 +1220,13 @@
     },
     "version": {
       "stamp": "[VI-TODO] Phiên bản tạo · engine {engine} · report pack {report}"
+    },
+    "groupHelp": {
+      "overview": "[VI-TODO] 두 사람의 관계를 요약한 내용이에요. 잘 맞는 점과 서로 다른 점을 함께 살펴봐요. 실제 경험과 맞는 부분부터 참고해요.",
+      "strengths": "[VI-TODO] 궁합 점수에 반영된 항목을 살펴볼 수 있어요. 항목마다 어떤 점을 설명하는지 비교해봐요. 점수가 실제 관계의 좋고 나쁨을 확정하지는 않아요.",
+      "phases": "[VI-TODO] 이번 주와 이번 달의 관계 풀이를 보여드려요. 함께할 일정을 생각하며 참고해봐요. 실제 약속은 서로의 일정과 의사를 확인해 정해요.",
+      "advice": "[VI-TODO] 대화할 때 참고할 조언과 표현을 모았어요. 지금 상황에 맞는 제안 하나를 골라봐요. 그대로 쓰기 어렵다면 내 말투로 바꿔도 좋아요.",
+      "forecast": "[VI-TODO] 두 사람의 관계를 여러 관점에서 더 살펴봐요. 궁금한 항목부터 펼쳐 읽어요. 모르는 정보에 해당하는 내용은 나오지 않을 수 있어요."
     }
   },
   "save": {
@@ -1290,10 +1301,10 @@
     "rowGender": "[VI-TODO] Giới tính",
     "genderFemale": "[VI-TODO] Nữ",
     "genderMale": "[VI-TODO] Nam",
-    "selfNameHint": "[VI-TODO] 화면에 표시되는 이름이에요 · 이 기기에만 저장돼요",
+    "selfNameHint": "[VI-TODO] 화면에서 나를 부를 이름이에요. 이 기기에 저장되며, 비우면 「나」로 표시해요. 이름을 확인한 뒤 저장해요.",
     "selfNameSaved": "[VI-TODO] 이름을 저장했어요",
     "language": "Ngôn ngữ",
-    "languageImmediate": "[VI-TODO] Lựa chọn được áp dụng ngay.",
+    "languageImmediate": "[VI-TODO] 화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.",
     "langKo": "한국어",
     "langVi": "Tiếng Việt",
     "country": "Quốc gia",
@@ -1302,7 +1313,7 @@
     "spicyShow": "[VI-TODO] Hiện thẻ cay",
     "spicyShowHint": "[VI-TODO] Tắt để không hiện thẻ trêu đùa cay ở bất kỳ đâu",
     "selfBirth": "[VI-TODO] Ngày sinh của tôi",
-    "selfBirthHint": "[VI-TODO] Ngày sinh dùng để tính độ hợp hôm nay",
+    "selfBirthHint": "[VI-TODO] 오늘의 운과 궁합에 사용하는 내 생일이에요. 날짜와 달력을 확인한 뒤 저장해요. 이후 새로 계산하는 풀이에 반영돼요.",
     "selfHour": "[VI-TODO] Giờ sinh (tùy chọn)",
     "selfBirthSaved": "[VI-TODO] Đã lưu ngày sinh",
     "deleteData": "[VI-TODO] Xóa dữ liệu của tôi",
@@ -1315,7 +1326,8 @@
     "exportFailed": "[VI-TODO] Hiện chưa xuất được. Vui lòng thử lại sau",
     "terms": "[VI-TODO] Điều khoản sử dụng",
     "version": "yeona {version}",
-    "privacy": "[VI-TODO] Chính sách quyền riêng tư"
+    "privacy": "[VI-TODO] Chính sách quyền riêng tư",
+    "genderHelp": "[VI-TODO] 사주에서 10년 단위의 운세를 계산할 때 쓰는 정보예요. 입력하고 싶지 않으면 「몰라요」를 골라요. 선택을 바꿨다면 저장해요."
   },
   "legal": {
     "privacyTitle": "[VI-TODO] Chính sách quyền riêng tư",
