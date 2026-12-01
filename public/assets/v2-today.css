@@ -1003,3 +1003,14 @@
   position: static;
   flex-shrink: 0;
 }
+
+/* W1: 긴 셀은 첫 문장 제목과 본문을 분리한다. 말줄임 없이 전부 표시한다. */
+.v2-steps--today .v2-step__copy-title { margin: 0; }
+.v2-steps--today .v2-step__copy-detail {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: 400;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

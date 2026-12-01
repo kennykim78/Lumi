@@ -1,0 +1,40 @@
+{
+  "schema": {
+    "content/ko/_v2/step.json": "1c79669d745a031f9f6ce9c4121ccc687014df11b80285c40dbb7cb50e044998",
+    "content/ko/_v2/tarot.json": "27da4f1dc68aafadb078e850b3d3a84784de2ee05c036d15dc77f5467cf7dce3",
+    "i18n/ko.json": "577d5cdfab68eb01fc0c1cedc41eb66e8895b232f04c109acdc00b1db6123884"
+  },
+  "untouched": {
+    "content/ko/_v2/step.json": "b5d176f203fc2ae98236d945535525b47782ee3e888412710da084a1c6c3de9b",
+    "content/ko/_v2/tarot.json": "750b10ac54ee029e1c2f2127ef0f995de20773312f744d8eb563e6a78ecf329e",
+    "i18n/ko.json": "63da40bea7dfc6137113634f4a4b1ff340978c2097050c79e17c5e012f94295b"
+  },
+  "versions": {
+    "fortune": 8,
+    "chemistry": 5,
+    "actions": 1,
+    "lucky": 2,
+    "party": 2,
+    "relationship": 1,
+    "push": 1,
+    "report": 9,
+    "timeline": 3,
+    "delta": 1,
+    "daily-people": 4,
+    "discovery": 5,
+    "legal": 9,
+    "saju": 4,
+    "starsign": 1,
+    "zodiac": 3,
+    "tarot": 2,
+    "relation-axes": 5,
+    "numerology": 6,
+    "scenario": 14,
+    "lead": 3,
+    "ritual": 1
+  },
+  "protected": {
+    "engine": "a9f4a87e122c240872292e6d118bd4bb9dceb1be481e5c779427b167f0967f06",
+    ".Lumi_doc": "b77c8aa40ccaf06a128b58f0680c7ccc9966a8bb0990b45a4978ec54d7ee1c99"
+  }
+}

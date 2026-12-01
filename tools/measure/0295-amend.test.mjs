@@ -1,3 +1,4 @@
+import { afterTodayCopy } from './0451-today-copy-expectations.mjs';
 /**
  * 0295 조건 ① 잠금 — ★**뒤 발주가 앞 발주를 대체한다**(`0295 §1`).
  *
@@ -74,7 +75,7 @@ test('A1 — ★**바뀐 자리는 하나 · 사슬은 발주 수만큼**(`0295 
 
 test('A2 — ★상수 ⑩: 디스크 팩의 `{q_pend}` == **사슬 끝** 판정 파일의 표 글자(따로 읽어 대조)', () => {
   const want = glyphFromOrderFile();
-  assert.equal(diskStep()[PACK_KEY], want);
+  assert.equal(diskStep()[PACK_KEY], afterTodayCopy(PACK_KEY, want));
   /* ★대조군 — 옛 글자는 **더 이상 어디에도 없다**(덮였다는 것을 값으로 낸다). */
   assert.notEqual(want, build0242().step[stepKeys()[42]]);
   /* ★★사슬 가운데 발주의 글자도 **지금 값이 아니다** — 뒤가 이겼다는 것을 값으로 낸다. */
@@ -250,7 +251,7 @@ test('A13 — ★`0315 §4` 표: 팩 여섯 키 바이트 == 표 「새 글자�
   const handed = eye.filter(([k]) => later.has(k));
   assert.deepEqual(handed.map(([k]) => k), ['step.signal-interp.54'], '★0317 로 넘어간 0315 §4 자리가 달라졌다');
   const now13 = toNowMap(eye.map(([k]) => k));
-  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => step[now13.get(k)] !== v).map(([k, v]) => `${k}: 팩 「${step[now13.get(k)]}」 ≠ 표 「${v}」`);
+  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => step[now13.get(k)] !== afterTodayCopy(now13.get(k), v)).map(([k, v]) => `${k}: 팩 「${step[now13.get(k)]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0315 §4 와 다르다 ${bad.length}/${eye.length - handed.length}`);
 });
 
@@ -265,7 +266,7 @@ test('A14 — ★`0315 §12-1` 표: tarot 여섯 키 바이트 == 표 「새 글
   const parsed = keyAmendRows(['0315']).filter((r) => r.key.startsWith('tarot.'));
   assert.deepEqual(parsed.map((r) => [r.key, r.text]), eye, '★파서가 읽은 줄이 제 눈과 다르다');
   const tarot = JSON.parse(readFileSync(join(DIR, 'tarot.json'), 'utf8'));
-  const bad = eye.filter(([k, v]) => tarot[k] !== v).map(([k, v]) => `${k}: 팩 「${tarot[k]}」 ≠ 표 「${v}」`);
+  const bad = eye.filter(([k, v]) => tarot[k] !== afterTodayCopy(k, v)).map(([k, v]) => `${k}: 팩 「${tarot[k]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0315 §12-1 과 다르다 ${bad.length}/6`);
 });
 
@@ -290,6 +291,7 @@ test('A15 — ★`_v2` 셀에 golden forbid·ought 0 (+ 사본 한 칸 뮤테이
   assert.equal(now.files, 5, `★\`_v2\` 파일 5 를 읽어야 한다 — ${now.files}`);
   assert.deepEqual(now.rows.map((f) => `${f.where} ${f.id} ⟨${f.text}⟩`), [], `★\`_v2\` 규범 단정 ${now.rows.length}`);
 
+  // W1 실행기는 TEMP/TMP를 작업 폴더로 한정한다. 일반 실행은 OS 임시 폴더를 쓴다.
   const tmp = mkdtempSync(join(tmpdir(), 'v2-norm-'));
   try {
     for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json'))) {
@@ -303,6 +305,8 @@ test('A15 — ★`_v2` 셀에 golden forbid·ought 0 (+ 사본 한 칸 뮤테이
     assert.deepEqual(mut.rows.map((f) => `${f.id} ⟨${f.text}⟩`), ['forbid ⟨잊지 마세요⟩'],
       '★뮤테이션 한 칸이 그 글자로 안 운다(자가 `_v2` 를 안 본다)');
   } finally {
+    const allowed = join(tmpdir(), 'v2-norm-');
+    assert.ok(tmp.startsWith(allowed), '임시 경로가 작업 폴더 밖이다');
     rmSync(tmp, { recursive: true, force: true });
   }
 });
@@ -333,7 +337,7 @@ test('A16 — ★`0317 §4` 표: 마흔하나 키 바이트 == 표 「새 글자
   const handed = eye.filter(([k]) => later.has(k));
   assert.deepEqual(handed.map(([k]) => k), ['step.signal-interp.54'], '★0319 로 넘어간 0317 §4 자리가 달라졌다');
   const now16 = toNowMap(eye.map(([k]) => k));
-  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => packs[k.split('.')[0]][now16.get(k)] !== v).map(([k, v]) => `${k}: 팩 「${packs[k.split('.')[0]][now16.get(k)]}」 ≠ 표 「${v}」`);
+  const bad = eye.filter(([k]) => !later.has(k)).filter(([k, v]) => packs[k.split('.')[0]][now16.get(k)] !== afterTodayCopy(now16.get(k), v)).map(([k, v]) => `${k}: 팩 「${packs[k.split('.')[0]][now16.get(k)]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0317 §4 와 다르다 ${bad.length}/${eye.length - handed.length}`);
 });
 
@@ -379,7 +383,7 @@ test('A18 — ★`0319 §4` 표: 여섯 키 바이트 == 표 「새 글자」(�
   const packs = {};
   const packOf = (k) => (packs[k.split('.')[0]] ||= JSON.parse(readFileSync(join(DIR, `${k.split('.')[0]}.json`), 'utf8')));
   const now18 = toNowMap(eye.map(([k]) => k));
-  const bad = eye.filter(([k, v]) => packOf(k)[now18.get(k)] !== v).map(([k, v]) => `${k}: 팩 「${packOf(k)[now18.get(k)]}」 ≠ 표 「${v}」`);
+  const bad = eye.filter(([k, v]) => packOf(k)[now18.get(k)] !== afterTodayCopy(now18.get(k), v)).map(([k, v]) => `${k}: 팩 「${packOf(k)[now18.get(k)]}」 ≠ 표 「${v}」`);
   assert.deepEqual(bad, [], `★디스크 팩이 0319 §4 와 다르다 ${bad.length}/${eye.length}`);
 });
 

@@ -28,7 +28,7 @@ import { duplicatePairs, plain, DIR } from './0242-pack-patch.mjs';
    **뒤 발주가 대체**한다. ⛔`0242` 를 직접 부르지 않는다 — 부르면 정정이 **건너뛰어진다**. */
 import {
   buildAmended as build0295, amendLines, bare, keyAmendRows, applyKeyAmend, KEY_AMEND_ORDERS,
-  routeKeyAmend, pickQuote, keyAddRows, applyKeyAdd, KEY_ADD_ORDERS,
+  routeKeyAmend, pickQuote, keyAddRows, applyKeyAdd, KEY_ADD_ORDERS, CURRENT_KEY_ORDERS,
 } from './0295-pack-amend.mjs';
 import { liveMeaningKeys } from './0226-pack-skeleton.mjs';
 import { orderPath, stepKeys as oldStepKeys } from './0238-order-copy.mjs';
@@ -324,6 +324,11 @@ export function splitKeyAmendAddr(rows, from = CHAPTER09_BEFORE_0332, retired = 
   const dropped = [];
   for (const r of rows) {
     if (!String(r.key).startsWith('step.')) { kept.push(r); continue; }
+    if (CURRENT_KEY_ORDERS.includes(r.order)) {
+      if (!curKeys.includes(r.key)) die(`현재 키 공간에 없는 정정 키 — ${r.key}`);
+      kept.push(r);
+      continue;
+    }
     const idx = preKeys.indexOf(r.key);
     if (idx < 0) die(`키 표의 걸음 키가 핀(${from === CHAPTER09_BEFORE_0332 ? '0332' : '주어진 장'}) 공간에 없다 — ${r.key}(발주 ${r.order ?? '?'})`);
     const name = preTable[idx].name;

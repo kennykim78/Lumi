@@ -20,6 +20,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { sentences, complete, LIMIT } from '../tools/copy-plain.mjs';
 import { INTERP_STEP1_BY_STRENGTH } from './v2StepKeys.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -92,7 +93,10 @@ const MEASURE = (sel) => {
       at += w.length + 1;
     }
   }
-  return { text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth, lines, split };
+  const style = getComputedStyle(el);
+  const lineHeight = parseFloat(style.lineHeight);
+  const boxLines = Math.round(el.clientHeight / lineHeight);
+  return { text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth, lines, split, boxLines, fullHeight: el.scrollHeight <= el.clientHeight + 1 };
 };
 
 /** 화면이 붙인 CSS 적용 뒤, 그 CSS가 요청한 글꼴과 레이아웃을 기다린다. */
@@ -211,11 +215,16 @@ function walkAll() {
 
 const OPTS = { skip: SKIP, timeout: 240000 };
 
-test('M0 ★대조군 — strength 넷의 풀이가 팩에 있고 · 가장 긴 것이 28자', () => {
+test('M0 ★대조군 — strength 넷의 풀이가 팩에 있고 · 각 문장이 45자 이하 완결문', () => {
   for (const s of SAMPLES) assert.equal(typeof interpOf(s.strength), 'string', `팩에 ${s.strength} 풀이가 없다`);
   /* ★26 → **28**(2026-09-29 · `0317 §4-2`) — `step.signal-interp.43`(balanced) 글자가 바뀌었다
      (「힘이 알맞으니 무리하지 않고 하던 대로 하면 돼요.」). 가장 긴 것은 여전히 balanced · M2(360px 두 줄)가 새 글자로 잰다. */
-  assert.equal([...interpOf(LONGEST.strength)].length, 28, `★가장 긴 풀이 ${LONGEST.strength} 가 28자가 아니다`);
+  // W1: 셀 28자 잠금 대신 40자 안팎 문장과 2문장 안내를 검출한다.
+  for (const s of SAMPLES) {
+    const parts = sentences(interpOf(s.strength));
+    assert.equal(parts.length, 2);
+    for (const p of parts) { assert.ok(complete(p), p); assert.ok([...p].length <= LIMIT, p); }
+  }
 });
 
 test('M1 ★★430px · strength 넷(balanced·strong·uncertain·weak) — 걸음 ① 요약 값 == 풀이 · 넘침 0', OPTS, async () => {
@@ -237,7 +246,8 @@ test('M2 RC40 — 360px 첫 풀이 두 줄 유지 · ③전 요약 자연 줄바
   if (!one) bad.push('걸음 ① 요약 줄이 없다');
   else {
     if (one.text !== interpOf(LONGEST.strength)) bad.push(`값 「${one.text}」 ≠ 풀이`);
-    if (one.lines !== 2) bad.push(`줄 수 ${one.lines}(2 여야 한다)`);
+    if (one.lines < 2) bad.push(`긴 설명의 줄바꿈이 없다: ${one.lines}`);
+    if (one.lines !== one.boxLines || !one.fullHeight) bad.push('설명 높이가 전체 문장을 수용하지 못한다');
     if (one.sw > one.cw) bad.push(`넘침 ${one.sw} > ${one.cw}`);
     if (one.split.length) bad.push(`낱말 안에서 끊김 ${one.split.join('·')}`);
   }

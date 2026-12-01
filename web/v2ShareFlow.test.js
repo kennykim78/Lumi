@@ -17,6 +17,7 @@
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
 import test from 'node:test';
+import { todayShareSentence } from './v2Share.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -226,12 +227,12 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       const s = await readSpies(page);
       t.diagnostic(`[F2] 조립 인자 ${s.args.join(' | ')} · 카드 ${JSON.stringify(s.cards)} · fillText ${s.fill.length} · gtag ${s.gtag} · dataLayer +${s.dataLayerDelta} · 토스트 「${toastText}」`);
       assert.equal(s.args.length, 1);
-      assert.deepEqual(JSON.parse(s.args[0]), [{ final: place.final.trim(), date: TODAY_DAY }]);
+      assert.deepEqual(JSON.parse(s.args[0]), [{ final: todayShareSentence(place.final.trim()), date: TODAY_DAY }]);
       assert.equal(s.cards.length, 1);
       assert.equal(s.cards[0].w, 1080);
       assert.equal(s.cards[0].h, 1920);
       assert.deepEqual(s.cards[0].opts, ['fileName']);
-      assertCardText(s.fill, KO.v2steps.finalLabel, place.final.trim());
+      assertCardText(s.fill, KO.v2steps.finalLabel, todayShareSentence(place.final.trim()));
       assert.equal(s.fill.at(-4), '2026년 1월 2일', '카드 날짜가 그 면의 날이 아니다(자정 넘김)');
       assert.equal(toastText, KO.feedback.imageDownloaded);
       assert.equal(s.gtag, 0);

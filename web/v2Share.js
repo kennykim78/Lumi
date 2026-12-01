@@ -27,6 +27,14 @@ const COUPLE_LABEL_KEY = 'v2steps.coupleShareLabel';
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const PLACEHOLDER = /\{[^{}]*\}/;
 
+/** W1: 화면 결론의 첫 완결문을 공유용 행동 요약으로 분리한다. 임의 글자 자르기 금지. */
+export function todayShareSentence(final) {
+  checkSentence(final, 'final');
+  const first = /^(.+?[.!?])(?:\s|$)/u.exec(final.trim());
+  if (!first || [...first[1]].length > 45) throw new Error('v2Share: invalid today summary');
+  return first[1];
+}
+
 function checkSentence(sentence, slot) {
   if (typeof sentence !== 'string' || sentence.trim() === '') {
     throw new Error(`v2Share: ${slot} 가 빈 글자이거나 문자열이 아니다`);

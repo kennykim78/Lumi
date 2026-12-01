@@ -73,7 +73,12 @@ export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
 /* ★`0440 §3-4`(2026-11-22) — 표 하나 키 · 지금 · 새 글자 · step 네 셀 · 첫 줄 = 0332 핀 주소 .53(디스크 .38) · 파서 무변경. */
 /* ★`0447 §3`(2026-11-24) — 표 하나 키 · 지금 · 새 글자 · step 한 셀(`step.position-cardName.3` 「다음」→「앞으로」 · 0445 §1) · 핀 주소 = 디스크 키(밀림 0) · 파서 무변경. */
 /* 0449 §3 · cross 총평 4 셀 · 지금 · 새 글자 · 파서 무변경 */
-export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360', '0364', '0366', '0440', '0447', '0449']);
+// W1은 .Lumi_doc 불변 지시로 docs의 정정표를 사용한다. 현재 키 공간임을 명시한다.
+export const CURRENT_KEY_ORDERS = Object.freeze(['0451-today']);
+export const keyAmendPath = (seq) => seq === '0451-today'
+  ? new URL('../../docs/copy-today-1201-amend.md', import.meta.url)
+  : orderPath(seq);
+export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360', '0364', '0366', '0440', '0447', '0449', '0451-today']);
 
 /**
  * ★★**더할 키를 내는 발주 — 차례대로**(2026-10-20 · `0364 §11-4`).
@@ -378,7 +383,7 @@ export function keyAmendRows(orders = KEY_AMEND_ORDERS) {
     const skip = notPack.length
       ? (key) => { const x = notPack.find((n) => key.startsWith(n.head)); if (!x) return false; hit.set(x.head, hit.get(x.head) + 1); return true; }
       : null;
-    const tables = keyAmendTables(readFileSync(orderPath(seq), 'utf8'), skip);
+    const tables = keyAmendTables(readFileSync(keyAmendPath(seq), 'utf8'), skip);
     if (!tables.length) die(`발주 ${seq} 에서 키 표(\`키 · 새 글자\`)를 못 찾았다`);
     for (const [head, n] of hit) if (n !== 1) die(`★팩 밖 줄 「${head}」 이 발주 ${seq} 표에 ${n} 번 있다(1 이어야 한다 · 썩은 예외 또는 겹침)`);
     const rows = tables.flatMap((t) => t.rows);

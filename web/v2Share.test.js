@@ -176,7 +176,8 @@ function walkFiles(dir, acc = []) {
 /* ★예외(세고 적는다 · 시험 1): `web/v2ShareFlow.test.js` — 브라우저 판에서 진짜 조립 함수를 감싸 인자를 적으려고
  *   페이지 안에서 동적 import 한다(제품 경로 아님). 제품 importer 는 여전히 버튼 모듈 하나다.
  *   ⚠️0352 D4 첫 전수에서 이 줄이 빠져 ⑦ 이 울었다 — 그 시험 파일을 쓰기 전에 ⑦ 만 돌렸다. */
-const ALLOWED_IMPORTERS = ['web/screens/v2-share-button.js', 'web/v2ShareFlow.test.js'];
+// W1: 오늘 화면은 표시된 결론에서 공유 요약만 추출한다. 조립 호출자는 여전히 버튼 하나다.
+const ALLOWED_IMPORTERS = ['web/screens/v2-share-button.js', 'web/screens/v2-today-steps.js', 'web/v2ShareCard.test.js', 'web/v2ShareFlow.test.js'];
 
 test('D0-2 ⑦ import — web/ · public/ 에서 v2Share 를 부르는 파일 = 버튼 모듈 하나뿐(D4-3)', (t) => {
   const SELF = new Set(['web/v2Share.js', 'web/v2Share.test.js']);

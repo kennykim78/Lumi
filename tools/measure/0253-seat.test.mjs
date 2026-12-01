@@ -174,7 +174,7 @@ test('Z3 ★★항등 **395 = 395 + 0** · 걸음 예산 **207** 는 지금 장�
   const FROZEN_ORDERS = ['0301', '0303', '0309', '0313', '0315', '0317', '0319'];
   const placeOfRow = (a) => `${a.file}|${a.key}`;
   const oldPlaces = new Set(R.keyAmended.filter((a) => FROZEN_ORDERS.includes(a.order)).map(placeOfRow));
-  const newPlaces = new Set(R.keyAmended.filter((a) => !FROZEN_ORDERS.includes(a.order)).map(placeOfRow).filter((p) => !oldPlaces.has(p)));
+  const newPlaces = new Set(R.keyAmended.filter((a) => !FROZEN_ORDERS.includes(a.order)).map(placeOfRow).filter((p) => !oldPlaces.has(p) && !R.seated.some((a) => p === `step.json|${a.key}`)));
   assert.ok(newPlaces.size >= 1, '★0319 이후 발주가 새로 간 자리가 0 — 이 관계 줄이 공허하다');
   assert.equal(R.same, 186 - newPlaces.size, `★그 밖 바이트 동일이 186 − (0319 이후 새 자리 ${newPlaces.size}) 가 아니다 — ${R.same}`);
   /* ★★**17 → 12**(2026-10-01 · `0332 §3` B3 qa) — 17 중 5 는 **거짓 겹침**이었다: `0303` 의 「궁합 흐름 {signal}」
@@ -182,10 +182,11 @@ test('Z3 ★★항등 **395 = 395 + 0** · 걸음 예산 **207** 는 지금 장�
      먼저 덮었고, 그 자리를 진짜 줄(옛 `33~37` → 지금 `18~22`)이 다시 덮었다(최종 값이 맞은 것은 줄 차례 덕).
      번역기가 그 다섯을 **버리고 센다**(`R.keyDropped` · Z7) ⇒ 겹침 12 · 자리(`keyPlaces`)는 그대로(같은 다섯 자리였다). */
   /* ★**12 → 16**(`0449 §3` · 총괄 12/01 승인) — `step.final.5`~`.8` 네 셀을 다시 갈았고 넷 다 `0301` 이 간 자리다(겹침 +4). */
-  assert.equal(R.keyAmended.length - R.keyPlaces, 16, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 16 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
+  // W1: 정정 109셀 중 기존 정정과 겹치는 78셀. 16 + 78 = 94. 전체 키 항등은 유지한다.
+  assert.equal(R.keyAmended.length - R.keyPlaces, 94, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 94 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
   assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
-  assert.equal(R.seatedAmended, 1, `★앉은 자리 가운데 키 표가 덮은 것이 1 이 아니다 — ${R.seatedAmended}`);
+  assert.equal(R.seatedAmended, 3, `★앉은 자리 가운데 키 표가 덮은 것이 3 이 아니다 — ${R.seatedAmended}`);
   /* ★★더한 키(`0364 §11-4` 「더할 키」 표)는 옛 값이 없다 — 항등의 넷째 변(키 표가 덮은 것은 키 표 쪽에서 한 번만). */
   assert.deepEqual(R.keyAdded.map((a) => a.key), ['report.r_calendar.3', 'report.r_judgment.leap'], '★더한 키가 0364 §11-4 표와 다르다');
   assert.equal(R.keyAddedFresh, R.keyAdded.length, '★더한 키를 키 표가 덮었다 — 이 회차엔 없어야 한다');
@@ -311,13 +312,13 @@ test('Z7 ★★번역기는 이름이 지금 장에 없는 줄을 **버리고 �
   const pre = nameAt(CHAPTER09_BEFORE_0332);
   const cur = nameAt();
   const curNames = new Set(cur.values());
-  const wantDropped = rows.filter((r) => pre.has(r.key) && !curNames.has(pre.get(r.key)));
+  const wantDropped = rows.filter((r) => r.order !== '0451-today' && pre.has(r.key) && !curNames.has(pre.get(r.key)));
   assert.ok(wantDropped.length > 0, '★지금 장에 없는 이름의 키 표 줄이 0 — 이 시험이 공허하다(대조군 사라짐)');
   assert.deepEqual(dropped.map((d) => d.src), wantDropped.map((r) => r.key), '★버린 줄이 다시 잰 것과 다르다');
   for (const d of dropped) assert.ok(retired.has(d.name), `★버린 줄이 장이 내린 갈래가 아니다 — ${d.name}`);
   assert.equal(kept.length + dropped.length, rows.length, '★들어간 줄 = 남긴 줄 + 버린 줄 이 안 닫힌다');
   /* ★★남긴 걸음 줄은 **옛 이름 == 새 자리 이름** — 옛 키로 통과하면(앞 판) 여기서 운다. */
-  const bad = kept.filter((r) => r.src.startsWith('step.') && cur.get(r.key) !== pre.get(r.src))
+  const bad = kept.filter((r) => r.src.startsWith('step.') && cur.get(r.key) !== (r.order === '0451-today' ? cur : pre).get(r.src))
     .map((r) => `${r.order} ${r.src} 「${pre.get(r.src)}」 → ${r.key} 「${cur.get(r.key)}」`);
   assert.deepEqual(bad, [], '★남긴 줄이 다른 이름의 자리로 갔다');
   /* ★생성기가 같은 다섯을 버렸고 README·반환값에 센다(Z6 이 디스크 README 를 문다). */

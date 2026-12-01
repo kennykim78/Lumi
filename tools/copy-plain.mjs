@@ -7,6 +7,7 @@
  * 라벨은 ending/length만 면제한다. dot/arrow/metaphor는 모든 표시 문자열에 적용한다.
  * 기준선은 파일×키×규칙별 발생 횟수 상한. 감소는 통과하며 자동 갱신하지 않는다.
  * strict: [{file, keyPrefix: '/step.final.'}] 또는 파일 전체 {file, keyPrefix: ''}.
+ * exact: true이면 키 전체가 일치해야 한다(.1이 .10까지 검사하는 범위 누출 방지).
  * strict에 맞는 키는 기준선과 관계없이 위반 0. 빈 매치/메타데이터만 매치하면 실패한다.
  * 못 보는 것: JS 조립/변수 치환 결과, 저장된 옛 문구, JSON 밖 콘텐츠, 실제 화면 도달,
  * 사전 밖 비유와 문맥에 따른 비유/일상어 구분, 한국어 문법의 의미적 완결성.
@@ -97,7 +98,8 @@ export function validateBaseline(b) {
   for (const s of b.strict) {
     const id = JSON.stringify(s);
     if (!record(s) || !own(b.files, s.file) || typeof s.keyPrefix !== 'string'
-        || (s.keyPrefix !== '' && !s.keyPrefix.startsWith('/')) || scopes.has(id)) fail('strict 목록 오류');
+        || (s.keyPrefix !== '' && !s.keyPrefix.startsWith('/'))
+        || (s.exact !== undefined && typeof s.exact !== 'boolean') || scopes.has(id)) fail('strict 목록 오류');
     scopes.add(id);
   }
 }
@@ -161,7 +163,7 @@ export function audit(documents, baseline) {
       if (cls.kind !== 'sentence') exemptions.push({ file, key: row.key, class: id, why: cls.why });
       if (cls.kind === 'metadata') continue;
       const strict = baseline.strict.reduce((yes, scope, i) => {
-        if (scope.file === file && row.key.startsWith(scope.keyPrefix)) { strictMatches[i]++; return true; }
+        if (scope.file === file && (scope.exact ? row.key === scope.keyPrefix : row.key.startsWith(scope.keyPrefix))) { strictMatches[i]++; return true; }
         return yes;
       }, false);
       for (const hit of inspect(row.value, cls.kind, baseline.lexicon)) findings.push({ file, key: row.key, text: row.value, strict, ...hit });

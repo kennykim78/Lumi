@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { changes } from './0451-today-copy-expectations.mjs';
+import { leaves, audit, readDocuments, loadBaseline, sentences, complete } from '../copy-plain.mjs';
+import { keyAmendRows, applyKeyAmend } from './0295-pack-amend.mjs';
+import { splitKeyAmendAddr } from './0253-pack-seat.mjs';
+import { todayShareSentence } from '../../web/v2Share.js';
+import { stepFourTexts, summaryText } from '../../web/screens/v2-today-steps.js';
+import { FINAL_BY_AGREE_BAND } from '../../web/v2StepKeys.js';
+import { MAJORS } from '../../engine/tarot2/ontology.js';
+import { themeFor } from '../../engine/tarot2/spread.js';
+const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const json = (p) => JSON.parse(read(p));
+const before = json('tools/measure/fixtures/0451-today-before.json');
+const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
+const step = json('content/ko/_v2/step.json');
+
+test('W1 범위: step 65 + 타로 44 + i18n 5; 나머지 키·값·배열 차례 불변', () => {
+  assert.equal(changes.length, 114);
+  for (const [file, count] of [['content/ko/_v2/step.json',65],['content/ko/_v2/tarot.json',44],['i18n/ko.json',5]]) {
+    const rows = changes.filter(r=>r.file===file);
+    assert.equal(rows.length,count);
+    const now = leaves(json(file));
+    assert.equal(hash(now.map(r=>[r.key,r.type])),before.schema[file],file);
+    const changed = new Map(rows.map(r=>[file==='i18n/ko.json'?'/v2steps/'+r.key.slice(8):'/'+r.key,r]));
+    assert.equal(hash(now.filter(r=>!changed.has(r.key))),before.untouched[file],`${file} 범위 밖 값`);
+    for(const r of now.filter(r=>changed.has(r.key)))assert.equal(r.value,changed.get(r.key).after,r.key);
+  }
+  const picked = MAJORS.flatMap(card=>['up','rev'].map(o=>`tarot.${card.id}.${o}.${themeFor(card,'today').axis}`));
+  assert.deepEqual(changes.filter(r=>r.file.endsWith('/tarot.json')).map(r=>r.key).sort(),picked.sort());
+});
+
+test('W1 결론 14셀: 같은 비교 범위, 중립/미정 분기, 보장 표현 0', () => {
+  let count=0;
+  for (const [agree,bands] of Object.entries(FINAL_BY_AGREE_BAND)) for (const [band,key] of Object.entries(bands)) {
+    const copy=stepFourTexts(step,{today:{favor:band==='null'?null:{band}},final:{agree}});
+    assert.equal(copy.final,step[key]);
+    assert.ok(copy.final.includes('오늘 운과 ‘움직임’, ‘앞으로’의 원소 관계를 비교해요.'),key);
+    assert.equal(sentences(copy.final).length,3);
+    assert.ok(!/모두 좋아|그대로 믿|무엇을 고르든|잘 풀려/.test(copy.final+copy.interp),key);
+    assert.ok(copy.interp.includes('불이나 물 같은 분류예요.'));
+    if(band==='neutral'||band==='null')assert.match(copy.final,/판단하지 않아요/);
+    else if(agree==='open')assert.match(copy.final,/관계는 중립이에요/);
+    count++;
+  }
+  assert.equal(count,14);
+});
+
+test('W1 소유권: 독립 전후표 == 정정 원본 == 디스크; 잘못된 현재 키/옛 값은 차단', () => {
+  const rows=keyAmendRows(['0451-today']);
+  const expected=changes.filter(r=>r.file!=='i18n/ko.json');
+  assert.deepEqual(rows.map(r=>[r.key,r.was,r.text]),expected.map(r=>[r.key,r.before,r.after]));
+  assert.deepEqual(splitKeyAmendAddr(rows).kept,rows);
+  assert.throws(()=>splitKeyAmendAddr([{key:'step.missing.1',order:'0451-today'}]),/현재 키 공간/);
+  for(const r of rows) {
+    assert.equal(json(expected.find(x=>x.key===r.key).file)[r.key],r.text);
+    assert.throws(()=>applyKeyAmend({[r.key]:'다른 옛 문장입니다.'},[r]),/지금/);
+  }
+});
+
+test('W1 strict: 재작성 전 셀과 유지한 자리 라벨 3셀을 정확히 검사하며 회귀 검출', () => {
+  const b=loadBaseline(), docs=readDocuments();
+  const current=audit(docs,b);
+  assert.equal(current.ok,true);
+  for(const r of changes) {
+    const key=r.file==='i18n/ko.json'?'/v2steps/'+r.key.slice(8):'/'+r.key;
+    assert.ok(b.strict.some(s=>s.file===r.file&&s.keyPrefix===key&&s.exact===true),key);
+    assert.ok(!b.violations.some(v=>v.file===r.file&&v.key===key));
+  }
+  docs.find(d=>d.file==='content/ko/_v2/step.json').value['step.final.2']='운·카드 → 모두 좋은 날';
+  const bad=audit(docs,b);
+  assert.ok(bad.regressions.some(r=>r.key==='/step.final.2'&&r.rule==='ending'));
+  assert.ok(bad.regressions.some(r=>r.key==='/step.final.2'&&r.rule==='dot'));
+});
+
+test('W1 공유: 첫 완결문만 사용; 화면 원문에 존재; 긴 문장/자리표시 차단', () => {
+  for(const [key,text] of Object.entries(step).filter(([k])=>k.startsWith('step.final.'))) {
+    const short=todayShareSentence(text);
+    assert.ok(text.startsWith(short+' '),key); assert.ok(complete(short),key);
+    assert.ok([...short].length<=25,key); assert.equal(sentences(short).length,1);
+  }
+  for(const bad of ['', '완결문 없음', '{name}에게 물어봐요.', '가'.repeat(46)+'요.'])assert.throws(()=>todayShareSentence(bad));
+  assert.equal(summaryText(['제목','확인해요.']), '제목\n확인해요.');
+});
+
+test('W1 보호: 엔진과 .Lumi_doc 파일 해시 불변; 버전 키 차례 유지', () => {
+  for(const [dir,expected] of Object.entries(before.protected)) {
+    const rows=[];
+    const walk=(p)=>{for(const entry of readdirSync(new URL('../../'+p+'/',import.meta.url),{withFileTypes:true})) {
+      const path=p+'/'+entry.name;
+      if(entry.isDirectory())walk(path);
+      else rows.push([path,createHash('sha256').update(readFileSync(new URL('../../'+path,import.meta.url))).digest('hex')]);
+    }};
+    walk(dir);
+    assert.equal(hash(rows.sort(([a],[b])=>a.localeCompare(b,'en'))),expected,dir);
+  }
+  const old=before.versions,now=json('content/ko/_versions.json');
+  assert.deepEqual(Object.keys(now),Object.keys(old));
+  for(const k of Object.keys(old))assert.equal(now[k],old[k]+(k==='tarot'?1:0),k);
+});

@@ -32,6 +32,18 @@ const mutations = {
   metaphor: '물결이 보여요.',
   length: `${'가'.repeat(44)}해요.`,
 };
+
+test('strict exact: .1과 .10을 구분하되 지정 키의 회귀는 검출한다', () => {
+  const f = fixture({ 'copy.1': '확인해요.', 'copy.10': '준비 완료' }, { '/copy.1': 'sentence', '/copy.10': 'sentence' });
+  pin(f);
+  f.baseline.strict = [{ file: FILE, keyPrefix: '/copy.1', exact: true }];
+  assert.equal(run(f).ok, true);
+  assert.deepEqual(run(f).strictMatches, [1]);
+  f.documents[0].value['copy.1'] = '확인 완료';
+  assert.equal(run(f).ok, false);
+  f.baseline.strict[0].exact = 'true';
+  assert.throws(() => run(f), /strict 목록 오류/);
+});
 for (const rule of RULES) test(`${rule}: 정상 → 위반 주입 → 복구`, () => {
   const f = fixture();
   assert.equal(run(f).ok, true);

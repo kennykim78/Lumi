@@ -1,3 +1,4 @@
+import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
 /**
  * RC38-UX 잠금 — UX 검수 C 묶음 C-7 · C-12 · 글자 표(판정 `0442` §2 · §3 · `0443` · 브리프 `_workspace/design/RC38-UX/brief.md`).
  *
@@ -104,12 +105,12 @@ test('T1 ★글자 표 여섯 줄(i18n 다섯 + 팩 하나) + 새 키 셋 — ko
   let n = 0;
   for (const [key, where, want] of COPY) {
     if (where !== 'ko') continue;
-    assert.equal(dig(KO, key), want, `ko ${key}`);
+    assert.equal(dig(KO, key), afterTodayCopy(key, want), `ko ${key}`);
     assert.equal(typeof dig(VI, key), 'string', `vi ${key} 키가 없다`);
     n += 1;
   }
   for (const [key, want] of NEW_KEYS) {
-    assert.equal(dig(KO, key), want, `ko ${key}`);
+    assert.equal(dig(KO, key), afterTodayCopy(key, want), `ko ${key}`);
     const v = dig(VI, key);
     assert.equal(typeof v, 'string', `vi ${key} 키가 없다`);
     assert.ok(v.startsWith('[VI-TODO]'), `vi ${key} 에 [VI-TODO] 표지가 없다 — '${v}'`);

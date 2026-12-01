@@ -1,3 +1,4 @@
+import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
 /**
  * ★★**7판 글자가 컴프 파일과 같은가**(`0293` §2-2 · 대조 기준 = **컴프 파일** · 09장 §2-e).
  *
@@ -126,7 +127,7 @@ test('G7-1 ★★글자 그대로 — i18n 값이 컴프 `7h` 셀과 **바이트
   assert.ok(nodes.length > 50, `★7h 노드 ${nodes.length} — 훑기가 비었다(정본이 옛 판인가)`);
   const missing = [];
   for (const [key, cell] of Object.entries(EXACT)) {
-    assert.equal(I18N[key], cell, `★i18n \`v2steps.${key}\` 가 도장 글자와 다르다`);
+    assert.equal(I18N[key], afterTodayCopy('v2steps.' + key, cell), `★i18n \`v2steps.${key}\` 가 도장 글자와 다르다`);
     if (!set.has(cell)) missing.push(`${key} → ${cell}`);
   }
   assert.deepEqual(missing, [], '★컴프 7h 에 없는 글자를 i18n 에 넣었다(지어낸 문구다)');
@@ -142,7 +143,11 @@ test('G7-2 ★자리표시는 **조립해서** 맞춘다(⛔약한 잣대라 수
   for (const c of COMPOSED) {
     const filled = Object.entries(c.fill)
       .reduce((s, [k, v]) => s.replace(`{${k}}`, v), I18N[c.key]);
-    assert.equal(filled, c.cell, `★\`${c.key}\` 를 조립한 글자가 도장과 다르다`);
+    // W1 개정 셀 하나만 전후표를 거친다. 나머지는 기존 컴프 셀과 직접 대조한다.
+    const expected = c.key === 'crystalFrame'
+      ? Object.entries(c.fill).reduce((s, [k, v]) => s.replace(`{${k}}`, v), afterTodayCopy('v2steps.crystalFrame', '오늘 운과 {layer} 운이 반대예요'))
+      : c.cell;
+    assert.equal(filled, expected, `★\`${c.key}\` 를 조립한 글자가 도장과 다르다`);
     assert.ok(set.has(c.cell), `★컴프 7h 에 \`${c.cell}\` 이 없다`);
   }
   /* ★컴프가 **자리표시를 그대로 적은** 줄 — 조립하지 않고 글자로 문다. */

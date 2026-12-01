@@ -50,6 +50,7 @@ import {
 } from '../v2StepKeys.js';
 import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { v2ShareButton } from './v2-share-button.js';
+import { todayShareSentence } from '../v2Share.js';
 import { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';
 
 /** 음력 칸 — 라우트가 `v2PersonOf` 로 실은 것만 `judgeToday` 로 넘긴다(`engine/plan.js planFor` 와 같은 칸 · 11장 §2 input 행). */
@@ -131,7 +132,7 @@ const INSTRUMENT_NAME_KEY = Object.freeze({
 
 /** ★요약 줄 값 — 조각을 「 · 」로 잇는다(컴프 `4a` 「{q1} · {interp}」 · `4c` ④ 「{instrument} · {revealed} · {interp}」). */
 export function summaryText(parts) {
-  return parts.filter((p) => typeof p === 'string' && p).join(' · ');
+  return parts.filter((p) => typeof p === 'string' && p).join('\n');
 }
 
 /**
@@ -400,6 +401,19 @@ function line(cls, value) {
   return p;
 }
 
+// W1: 기존 셀의 첫 문장을 제목으로, 나머지를 설명으로 표시한다. 키와 문장 차례는 유지한다.
+function explainedLine(cls, value) {
+  const at = value.indexOf('. ');
+  if (at < 0) return line(cls, value);
+  const block = document.createElement('div');
+  block.className = cls;
+  const title = line('v2-step__copy-title', value.slice(0, at + 1));
+  const detail = line('t-body v2-step__copy-detail', value.slice(at + 1));
+  block.appendChild(title);
+  block.appendChild(detail);
+  return block;
+}
+
 /**
  * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
  *
@@ -493,7 +507,7 @@ export function renderV2TodaySteps(person, when) {
       line('t-body v2-step__instrument', texts.step2.instrument),
       line('t-caption v2-step__count', stepCountText(2, 4)),
     ));
-    s2.appendChild(line('t-h2 v2-step__q', texts.step2.q));
+    s2.appendChild(explainedLine('t-h2 v2-step__q', texts.step2.q));
     /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0` · 주사위는 `8a` 굴리기 전) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다. */
     const shapeNow = toolShape(texts.instrument, 'idle');
     /* ★★**네 도구 모두 반응 뒤 손은 「다음」 하나다**(2026-09-28 · `0311 §5` 2-b · T2 · §3 8-2) — {q3}·뽑기는
@@ -622,7 +636,7 @@ export function renderV2TodaySteps(person, when) {
     let summaryBadged = false;
     s3.appendChild(summaryHead);
     /* ★{q3} — 컴프 5a 두 프레임 모두 머리 아래에 선다(09장 §3 배치: 걸음 ③ = {q3}). */
-    s3.appendChild(line('t-h2 v2-step__q', texts.step3.q));
+    s3.appendChild(explainedLine('t-h2 v2-step__q', texts.step3.q));
     /* ★★**카드 뒷면 셋**(2026-09-28 · `0311 §5` 2-c · §3 8-3 · 컴프 5a ①) — 뽑기 전에만 선다 · 글자 0 · 장식(aria-hidden).
        ⚠️5a ① 는 뒷면 아래 자리 이름(지금·움직임·다음)을 적었다 — **옮기지 않았다**: 카드가 없는 자리의 이름은
        「라벨만 있고 값이 없다」(0311 새 잠금)가 된다. 자리 이름은 뽑은 뒤 앞면 위에 선다(5a ②) · 보고 감독자리. */
@@ -742,7 +756,7 @@ export function renderV2TodaySteps(person, when) {
       const finalCard = document.createElement('div');
       finalCard.className = 'v2-step__final-card';
       finalCard.appendChild(line('t-caption v2-step__final-label', t('v2steps.finalLabel')));
-      finalCard.appendChild(line('t-h2 v2-step__final', f.final));
+      finalCard.appendChild(explainedLine('t-h2 v2-step__final', f.final));
       s4.appendChild(finalCard);
       /* 컴프 8b ② 반응 카드 — 걸음 ② 와 같은 틀(라벨 · 값 · 라벨 · 값). 위 줄 라벨 = 「오늘과 카드」(0309 §8-3). */
       const card4 = document.createElement('div');
@@ -773,7 +787,7 @@ export function renderV2TodaySteps(person, when) {
       if (revisit) s4.appendChild(revisit);
       /* ★★공유 버튼(판 RC24-L 16a · 0352 §10-5 D4-3) — 작은 카드 셋 줄 **다음 형제**(같은 사이) · 플래그 꺼지면 DOM 0.
          넘기는 것 = 화면에 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜(when · 탭 시각 아님). */
-      const shareBtn = v2ShareButton('today', f.final, when);
+      const shareBtn = v2ShareButton('today', todayShareSentence(f.final), when);
       if (shareBtn) s4.appendChild(shareBtn);
       /* ★★맺음 한 줄 + 「홈으로」(판 RC38-UX 25a · 0442 §2 C-7) — 공유하기 **아래**(공유 꺼짐이면 작은 카드 셋 · 회수 카드 아래 그대로).
          글자 = v2steps.doneLine · common.goHome(있던 키) · 링크는 버튼이 아니라 밑줄 없는 글자 링크(#/ = 홈 라우트). */

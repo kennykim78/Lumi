@@ -24,6 +24,7 @@ import { dirname, join, normalize } from 'node:path';
 import {
   CARD, parseTintStart, readCardColors, shareDateLabel, layoutV2ShareCard, renderV2ShareCard, wrapKeepAll,
 } from './v2ShareCard.js';
+import { todayShareSentence } from './v2Share.js';
 import * as capture from './capture.js';
 import { FINAL_BY_AGREE_BAND } from './v2StepKeys.js';
 import { STORY_BY_BAND } from './v2CoupleKeys.js';
@@ -195,7 +196,14 @@ test('K4 문장 19 전수 — 오늘 {final} 14 · 궁합 {story} 5 · 전부 58
   assert.equal(stories.length, 5);
   const rows = [...finals, ...stories].map((k) => {
     if (typeof pack[k] !== 'string') throw new Error(`pack key missing ${k}`);
-    return { k, n: [...pack[k]].length };
+    const sentence = finals.includes(k) ? todayShareSentence(pack[k]) : pack[k];
+    if (finals.includes(k)) {
+      const { ctx } = fakeCanvas();
+      const layout = layoutV2ShareCard(ctx, { sentence }, { label: 'L', cta: 'C', date: 'D' }, 'f');
+      assert.ok(layout.lines.length <= 4, k);
+      assert.ok(pack[k].startsWith(sentence + ' '), '공유 문장이 화면에 있어야 한다');
+    }
+    return { k, n: [...sentence].length };
   });
   const over = rows.filter((r) => r.n > 58);
   const max = Math.max(...rows.map((r) => r.n));
