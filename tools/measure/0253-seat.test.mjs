@@ -183,8 +183,12 @@ test('Z3 ★★항등 **395 = 395 + 0** · 걸음 예산 **207** 는 지금 장�
      먼저 덮었고, 그 자리를 진짜 줄(옛 `33~37` → 지금 `18~22`)이 다시 덮었다(최종 값이 맞은 것은 줄 차례 덕).
      번역기가 그 다섯을 **버리고 센다**(`R.keyDropped` · Z7) ⇒ 겹침 12 · 자리(`keyPlaces`)는 그대로(같은 다섯 자리였다). */
   /* ★**12 → 16**(`0449 §3` · 총괄 12/01 승인) — `step.final.5`~`.8` 네 셀을 다시 갈았고 넷 다 `0301` 이 간 자리다(겹침 +4). */
-  // W1: 16 + 78 = 94. W2 겹침 82개로 176, W3의 기존 자리 91개를 더해 267. 키 항등은 유지한다.
-  assert.equal(R.keyAmended.length - R.keyPlaces, 267, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 267 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
+  // W1: 16 + 78 = 94. W2 +82, W3 +91 =267. W8 끌림 4셀 재정정으로 271. 기존 267을 따로 복원한다.
+  const w8 = R.keyAmended.filter(a=>a.order==='0451-w8');
+  assert.deepEqual(w8.map(a=>a.key), [1,2,3,4].map(n=>'step.attract-tension-flow_couple-understand-story.'+n));
+  for(const a of w8)assert.ok(R.keyAmended.some(old=>old.order!=='0451-w8'&&old.file===a.file&&old.key===a.key));
+  assert.equal(R.keyAmended.length - R.keyPlaces - w8.length, 267, 'W8 이전 겹침 사슬 보존');
+  assert.equal(R.keyAmended.length - R.keyPlaces, 271, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 271 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
   assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
   assert.equal(R.seatedAmended, 6, `★앉은 자리 가운데 키 표가 덮은 것이 6 이 아니다 — ${R.seatedAmended}`);

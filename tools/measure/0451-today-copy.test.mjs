@@ -3,10 +3,11 @@ import { afterW3Copy } from './0451-w3-copy-expectations.mjs';
 import { beforeCoupleCopy } from './0451-couple-copy-expectations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdirSync, mkdtempSync, writeFileSync, renameSync } from 'node:fs';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { changes } from './0451-today-copy-expectations.mjs';
-import { leaves, audit, readDocuments, loadBaseline, sentences, complete } from '../copy-plain.mjs';
+import { ROOT, leaves, audit, readDocuments, loadBaseline, sentences, complete } from '../copy-plain.mjs';
 import { keyAmendRows, applyKeyAmend } from './0295-pack-amend.mjs';
 import { splitKeyAmendAddr } from './0253-pack-seat.mjs';
 import { todayShareSentence } from '../../web/v2Share.js';
@@ -19,6 +20,22 @@ const json = (p) => JSON.parse(read(p));
 const before = json('tools/measure/fixtures/0451-today-before.json');
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const step = json('content/ko/_v2/step.json');
+
+function protectedHash(dir, root = ROOT) {
+  const rows = [];
+  const walk = (p) => {
+    for (const entry of readdirSync(join(root, p), { withFileTypes: true })) {
+      const path = p + '/' + entry.name;
+      // 이 위치의 하위 디렉터리만 */ 무시 대상이다. README·.gitignore와 다른 원본은 유지한다.
+      if (p === '.Lumi_doc/design-handoff' && entry.isDirectory()) continue;
+      if (entry.isSymbolicLink()) throw new Error('보호 범위의 심볼릭 링크: ' + path);
+      if (entry.isDirectory()) walk(path);
+      else rows.push([path, createHash('sha256').update(readFileSync(join(root, path))).digest('hex')]);
+    }
+  };
+  walk(dir);
+  return hash(rows.sort(([a], [b]) => a.localeCompare(b, 'en')));
+}
 
 test('W1 범위: step 65 + 타로 44 + i18n 5; 나머지 키·값·배열 차례 불변', () => {
   assert.equal(changes.length, 114);
@@ -72,6 +89,10 @@ test('W1 strict: 재작성 전 셀과 유지한 자리 라벨 3셀을 정확히 
     assert.ok(b.strict.some(s=>s.file===r.file&&s.keyPrefix===key&&s.exact===true),key);
     assert.ok(!b.violations.some(v=>v.file===r.file&&v.key===key));
   }
+  for (const seat of [1, 2, 3]) {
+    const key = '/step.position-cardName.' + seat;
+    assert.ok(b.strict.some((s) => s.file === 'content/ko/_v2/step.json' && s.keyPrefix === key && s.exact === true), key);
+  }
   docs.find(d=>d.file==='content/ko/_v2/step.json').value['step.final.2']='운·카드 → 모두 좋은 날';
   const bad=audit(docs,b);
   assert.ok(bad.regressions.some(r=>r.key==='/step.final.2'&&r.rule==='ending'));
@@ -88,18 +109,40 @@ test('W1 공유: 첫 완결문만 사용; 화면 원문에 존재; 긴 문장/�
   assert.equal(summaryText(['제목','확인해요.']), '제목\n확인해요.');
 });
 
-test('W1 보호: 엔진과 .Lumi_doc 파일 해시 불변; 버전 키 차례 유지', () => {
+test('W1 보호: 엔진과 .Lumi_doc 원본 파일 해시 불변', () => {
   for(const [dir,expected] of Object.entries(before.protected)) {
-    const rows=[];
-    const walk=(p)=>{for(const entry of readdirSync(new URL('../../'+p+'/',import.meta.url),{withFileTypes:true})) {
-      const path=p+'/'+entry.name;
-      if(entry.isDirectory())walk(path);
-      else rows.push([path,createHash('sha256').update(readFileSync(new URL('../../'+path,import.meta.url))).digest('hex')]);
-    }};
-    walk(dir);
-    assert.equal(hash(rows.sort(([a],[b])=>a.localeCompare(b,'en'))),expected,dir);
+    assert.equal(protectedHash(dir),expected,dir);
   }
+});
+
+test('W1 보호: 버전 키 차례 유지', () => {
   const old=before.versions,now=beforeW4Versions(json('content/ko/_versions.json'));
   assert.deepEqual(Object.keys(now),Object.keys(old));
   for(const k of Object.keys(old))assert.equal(now[k],old[k]+(k==='tarot'?3:0),k);
+});
+
+test('W9 보호 범위: 무시된 handoff 추가는 통과, 원본 추가·변조·삭제는 검출', () => {
+  const base = join(ROOT, '_workspace/0451-copy');
+  mkdirSync(base, { recursive: true });
+  const root = mkdtempSync(join(base, 'w9-protected-'));
+  const originals = ['.Lumi_doc/source.md', '.Lumi_doc/design-handoff/README.md', '.Lumi_doc/design-handoff/.gitignore', '.Lumi_doc/spec-v2/design-handoff/source.md'];
+  for (const file of originals) {
+    mkdirSync(join(root, file, '..'), { recursive: true });
+    writeFileSync(join(root, file), 'original\n');
+  }
+  const beforeHash = protectedHash('.Lumi_doc', root);
+  mkdirSync(join(root, '.Lumi_doc/design-handoff/screen/nested'), { recursive: true });
+  writeFileSync(join(root, '.Lumi_doc/design-handoff/screen/nested/comp.html'), 'artifact\n');
+  assert.equal(protectedHash('.Lumi_doc', root), beforeHash);
+  for (const file of originals) {
+    writeFileSync(join(root, file), 'changed\n');
+    assert.notEqual(protectedHash('.Lumi_doc', root), beforeHash, file);
+    writeFileSync(join(root, file), 'original\n');
+    const absent = join(root, 'removed-original');
+    renameSync(join(root, file), absent);
+    assert.notEqual(protectedHash('.Lumi_doc', root), beforeHash, file);
+    renameSync(absent, join(root, file));
+  }
+  writeFileSync(join(root, '.Lumi_doc/design-handoff/new-source.md'), 'new original\n');
+  assert.notEqual(protectedHash('.Lumi_doc', root), beforeHash);
 });

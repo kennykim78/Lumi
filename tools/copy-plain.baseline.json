@@ -4411,6 +4411,116 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/discovery/context/changeHelp",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/pass/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/pass/localOnly",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/spicy/body",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/waiting",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/readyHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/error/roomFull",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/pair/body",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/join/pair/note",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/complete/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/complete/successBody",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/queue/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/queue/hint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/queue/gate/body",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/seal/caption",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/seal/releasedTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/seal/releasedOpen",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/replay/emptyHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/placeholder",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/signal/wheel/status/balanced",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/signal/wheel/status/mixed",
+      "exact": true
     }
   ],
   "files": {
@@ -12930,7 +13040,8 @@
       "/v2steps/curiousTargetHelp": "sentence",
       "/ritual/resultHelp": "sentence",
       "/couple/unlockedHelp": "sentence",
-      "/discovery/context/changeHelp": "sentence"
+      "/discovery/context/changeHelp": "sentence",
+      "/join/readyHelp": "sentence"
     }
   },
   "violations": [
@@ -26796,12 +26907,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/board/queue/hint",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/board/queue/gate/accept",
       "rule": "metaphor",
       "count": 1
@@ -26886,12 +26991,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/join/pass/intro",
-      "rule": "dot",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/signal/wheel/title",
       "rule": "metaphor",
       "count": 1
@@ -26901,18 +27000,6 @@
       "key": "/signal/wheel/aria",
       "rule": "metaphor",
       "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/signal/wheel/status/balanced",
-      "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/signal/wheel/status/mixed",
-      "rule": "metaphor",
-      "count": 2
     },
     {
       "file": "i18n/ko.json",

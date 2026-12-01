@@ -9,6 +9,7 @@
  *     `villain` 하나뿐이라는 사실(엔진 카드에 tone 이 없다 — 미션 카드의 spicy 템플릿은 못 가른다) · 실제 모임 · vi 문구(전부 [VI-TODO]).
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
+import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -266,7 +267,7 @@ test('Q12 ★새 ko 키는 정확히 13 · vi 패리티 13 전부 [VI-TODO] · �
     'board.queue.openOne': '하나 열기', 'board.queue.remaining': '{count}개 남았어요',
     'board.queue.head': '케미 보드 · {count}명', 'board.queue.step': '{n}단계 / 3',
   };
-  assert.deepEqual(Object.fromEntries(flat), want);
+  assert.deepEqual(Object.fromEntries(flat), Object.fromEntries(Object.entries(want).map(([key,value])=>[key,afterW8Copy('i18n/ko.json',key,value)])));
   const comp = read('_comp-import/live-Yeona-Redesign.dc.html');
   const sect = comp.slice(comp.indexOf('id="14a"'), comp.indexOf('id="14b"'));
   for (const text of ['모이기', '카드 열기', '마무리', '하나씩 뒤집으면서 봐요. 순서는 마음대로', '친한 친구끼리만 열어요',

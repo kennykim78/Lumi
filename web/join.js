@@ -500,6 +500,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
         count: (latestRoom.members || []).length,
         waiting: !boardOpen,
         loading: !hasRoster,
+        canOpenBoard: hasRoster && latestRoom.members.length >= MIN_BOARD_MEMBERS,
       },
       { onOpenBoard: goToBoard, onAppBridge: appBridge }
     );

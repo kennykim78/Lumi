@@ -14,6 +14,7 @@
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  *   ★「다음 모임 개봉」은 **기기 시계 의존**이다 — 시험은 가짜 시계(주입한 ms)로만 결정론이다. 실제 시각으로는 재현되지 않는다.
  */
+import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -127,7 +128,7 @@ test('S3 ★꺼짐 = 보드 DOM 직렬화 sha = OFF_SHA_HEAD · 큐만 켠 판�
 
 /* ── 글자 ───────────────────────────────────────────────────────────── */
 test('S4 ★글자 = 반입본 22h 원문(앞 셋 = RC32-V · 개봉 둘 = RC36-Z r3) · ko 키 5(새 2) · vi 패리티 [VI-TODO] 5 · 개봉 글자에 「봉인」 낱말 0', () => {
-  assert.deepEqual(flat(KO.board.seal, 'board.seal'), WANT);
+  assert.deepEqual(flat(KO.board.seal, 'board.seal'), Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW8Copy('i18n/ko.json',key,value)])));
   const vi = flat(VI.board.seal, 'board.seal');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
   assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 8);
@@ -162,7 +163,7 @@ test('S5 ★카드는 「열린 카드 1장 이상 · 안 연 카드 정확히 1
   assert.equal(remainingOf(el), 1);
   assert.equal(card.hidden, false, '안 연 카드가 하나인데 안 선다');
   assert.equal(byClass(card, 'board-seal__title')[0]._text, '카드 하나는 안 열었어요');
-  assert.equal(byClass(card, 'board-seal__caption')[0]._text, '다음 모임에서 열려요');
+  assert.equal(byClass(card, 'board-seal__caption')[0]._text, afterW8Copy('i18n/ko.json','board.seal.caption','다음 모임에서 열려요'));
   assert.equal(byClass(card, 'board-seal__done')[0]._text, '오늘은 여기까지');
   openBtnOf(el).click();
   assert.equal(remainingOf(el), 0);
@@ -392,11 +393,11 @@ test('S14 ★개봉 둘 상태 — 안 연 틀(점선 틀 재사용 · 글자 �
   assert.ok(rel, '개봉 틀이 안 선다');
   const face = byClass(rel, 'board-seal__face')[0];
   assert.ok(face, '22h 봉인 카드의 점선 틀(board-seal__face)을 재사용하지 않았다');
-  assert.equal(byClass(face, 'board-seal__title')[0]._text, '지난 모임에서 안 연 카드가 있어요');
+  assert.equal(byClass(face, 'board-seal__title')[0]._text, afterW8Copy('i18n/ko.json','board.seal.releasedTitle','지난 모임에서 안 연 카드가 있어요'));
   assert.equal(byClass(face, 'board-seal__caption').length, 0, '컴프 22h unopened 에 없는 부연 줄');
   const btn = byClass(rel, 'board-seal__release')[0];
   assert.equal(btn.tag, 'button');
-  assert.equal(btn._text, '지금 열어 보기');
+  assert.equal(btn._text, afterW8Copy('i18n/ko.json','board.seal.releasedOpen','지금 열어 보기'));
   const card = byClass(rel, 'board-seal__released-card')[0];
   assert.equal(card.hidden, true, '열기 전에 카드가 보인다');
   assert.equal(face.hidden, false);

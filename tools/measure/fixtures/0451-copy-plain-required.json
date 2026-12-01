@@ -1,0 +1,4317 @@
+{
+  "version": 1,
+  "note": "W9: 시작 기준선에서 최초 1회 동결. 자동 재생성 금지. 필수 strict와 대상 파일의 축소는 독립 검토 대상.",
+  "files": [
+    "content/ko/_v2/board.json",
+    "content/ko/_v2/ganji.json",
+    "content/ko/_v2/report.json",
+    "content/ko/_v2/step.json",
+    "content/ko/_v2/tarot.json",
+    "content/ko/_versions.json",
+    "content/ko/actions.json",
+    "content/ko/chemistry.json",
+    "content/ko/daily-people.json",
+    "content/ko/delta.json",
+    "content/ko/discovery.json",
+    "content/ko/fortune.json",
+    "content/ko/lead.json",
+    "content/ko/legal.json",
+    "content/ko/lucky.json",
+    "content/ko/numerology.json",
+    "content/ko/party.json",
+    "content/ko/push.json",
+    "content/ko/relation-axes.json",
+    "content/ko/relationship.json",
+    "content/ko/report.json",
+    "content/ko/ritual.json",
+    "content/ko/saju.json",
+    "content/ko/scenario.json",
+    "content/ko/starsign.json",
+    "content/ko/tarot.json",
+    "content/ko/timeline.json",
+    "content/ko/zodiac.json",
+    "i18n/ko.json"
+  ],
+  "strict": [
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.final.14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.invite-instrument.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_pend-q_crystal-q_almanac.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_pend-q_crystal-q_almanac.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_pend-q_crystal-q_almanac.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.28",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.29",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.30",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.31",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.32",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.33",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.34",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.35",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.36",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.70",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.37",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.39",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.flow.12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.revealed.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.revealed.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.revealed.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.revealed.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.pillar_y-pillar_m-pillar_d-pillar_h.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.pillar_y-pillar_m-pillar_d-pillar_h.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.pillar_y-pillar_m-pillar_d-pillar_h.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.pillar_y-pillar_m-pillar_d-pillar_h.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.precisionNote-fillLater.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.precisionNote-fillLater.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.fool.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.fool.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.empress.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.empress.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.chariot.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.chariot.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.wheel.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.wheel.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hanged_man.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hanged_man.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.death.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.death.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.temperance.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.temperance.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.tower.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.tower.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.sun.up.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.sun.rev.self",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.judgement.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.judgement.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.world.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.world.rev.core",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/doneLine",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/packMissing",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/actPendulumBusy",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/crystalFrame",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.position-cardName.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.position-cardName.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.position-cardName.3",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/finalLabel",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.16",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.17",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.18",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.19",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.20",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.21",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.22",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.24",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.40",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.41",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.42",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.43",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.44",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.45",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.46",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.47",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.48",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.49",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.50",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.51",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.52",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.53",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.54",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.position-cardName.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.position-cardName.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.16",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.16",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.17",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.55",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.56",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.57",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.58",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.59",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.18",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.19",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.20",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.21",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.22",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.60",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.61",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.62",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.63",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.64",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.24",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.25",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.26",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.27",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.65",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.66",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.67",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.68",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.69",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.pairNone",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.roleEven",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.roleLeapUnknown",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.roleUnavailable",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.death.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.death.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.empress.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.empress.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.temperance.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.temperance.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.chariot.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.chariot.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.tower.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.tower.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.wheel.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.wheel.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.world.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.world.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.fool.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.fool.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.sun.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.sun.rev.core",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/stepCount",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/stepName",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/mergeProgress",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/attract",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/tension",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/flow",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/understand",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleShareLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleNullMe",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleNullThem",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleNullBoth",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/targetTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/nameHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/storageNote",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceQuestion",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceNote1",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceStart",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStart",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleDiceHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceSkip",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/myToday",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/theirToday",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/curiousLine",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/curiousBack",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardMeNote",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardNameHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardRoleCta",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardAsk",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardLensPair",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardLensWatch",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardSignalLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/inviteQ",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/locked",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/waiting",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/headChip",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/joinQ",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/joinSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/unlocked",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/resumeQ",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/gone",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/cantOpen",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/dayFrameMe",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/dayFrameThem",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/openHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/openCta",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/revealWait",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/revealBoth",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/revealSolo",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/party/ttlNotice",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/offline/partyUnstable",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reviewCards",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/4/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/5/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/6/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/7/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/8/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/9/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/10/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/11/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/12/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/13/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/14/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/15/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/saju/16/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/numerology/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/numerology/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/numerology/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/numerology/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/numerology/4/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/numerology/5/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/numerology/6/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/starsign/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/starsign/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/starsign/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/starsign/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/starsign/4/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/element/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/element/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/element/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/element/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/hero/element/4/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/birthdayNear/14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/monthStart/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/monthStart/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/monthStart/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/weekend/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/weekend/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/personalDayPivot/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/personalDayPivot/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/elementStrong/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/rule/elementStrong/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/saju/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/saju/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/saju/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/saju/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/saju/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/numerology/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/numerology/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/numerology/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/numerology/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/numerology/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/starsign/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/starsign/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/starsign/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/starsign/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/starsign/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/element/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/element/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/element/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/element/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identity/element/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/identityHour/saju/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/saju/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/saju/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/saju/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/numerology/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/numerology/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/numerology/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/starsign/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/starsign/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/starsign/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/element/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/element/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/lead.json",
+      "keyPrefix": "/line/context/element/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/93/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/93/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/94/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/94/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/95/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/95/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/96/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/96/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/97/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/97/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/98/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/98/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/183/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/183/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/184/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/184/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/185/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/185/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/186/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/186/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/187/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/187/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/188/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/188/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/189/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/189/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/190/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/190/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/99/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/99/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/100/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/100/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/101/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/101/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/102/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/102/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/103/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/103/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/104/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/104/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/191/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/191/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/192/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/192/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/193/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/193/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/194/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/194/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/195/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/195/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/196/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/196/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/197/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/197/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/198/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/198/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/105/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/105/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/106/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/106/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/107/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/107/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/108/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/108/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/109/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/109/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/110/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/110/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/199/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/199/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/200/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/200/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/201/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/201/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/202/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/202/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/203/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/203/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/204/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/204/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/205/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/205/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/206/observe",
+      "exact": true
+    },
+    {
+      "file": "content/ko/fortune.json",
+      "keyPrefix": "/206/advise",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/0/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/1/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/2/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/3/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/4/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/5/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/6/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/7/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/8/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/9/chip",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/mindset/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/0/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/1/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/2/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/3/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/4/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/5/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/6/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/7/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/0/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/1/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/2/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/3/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/4/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/5/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/6/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/ment/7/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDo/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoid/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/boss/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/present/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/present/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/present/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/present/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/collab/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/collab/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/collab/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/collab/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/decide/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/decide/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/decide/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/decide/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/focus/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/focus/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/focus/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workDoFocus/focus/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/present/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/present/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/present/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/present/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/collab/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/collab/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/collab/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/collab/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/decide/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/decide/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/decide/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/decide/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/focus/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/focus/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/focus/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workAvoidFocus/focus/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/0/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/1/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/2/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/3/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/4/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/5/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/6/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/7/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/0/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/1/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/2/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/3/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/0/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/1/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/2/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/3/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/0/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/1/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/2/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/3/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/0/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/1/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/2/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/3/copy",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/4/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/5/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/6/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/7/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/8/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/9/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/10/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/11/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/12/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/rising/13/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/4/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/5/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/6/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/7/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/8/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/9/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/10/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/11/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/12/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/steady/13/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/4/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/5/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/6/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/7/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/8/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/9/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/10/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/11/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/12/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/recent/falling/13/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/wood/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/wood/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/wood/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/wood/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/fire/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/fire/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/fire/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/fire/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/earth/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/earth/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/earth/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/earth/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/metal/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/metal/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/metal/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/metal/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/water/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/water/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/water/2/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/tomorrow/water/3/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/push.json",
+      "keyPrefix": "/morning/up",
+      "exact": true
+    },
+    {
+      "file": "content/ko/push.json",
+      "keyPrefix": "/evening/up",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2revisit/weekLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2revisit/monthLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2revisit/monthFirst",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2revisit/monthLast",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/introWork",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/selfPrefillNote",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/hourNote",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/result/work/headline",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/result/work/headlineEmpty",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/result/work/rankTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/result/work/rankEmpty",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/result/work/avoidLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/result/work/bossLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/workTip",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/workHeadline",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/scenario/focus/present",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/scenario/focus/collab",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/scenario/focus/decide",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/scenario/focus/focus",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/discovery/context/hint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/discovery/tomorrow/prefix",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/0/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/1/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/2/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/3/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/4/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/5/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/6/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/7/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/8/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/place/9/detail",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/direction/east",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/direction/west",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/direction/south",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/direction/north",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/bored/direction/center",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/0/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/1/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/2/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/3/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/4/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/5/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/6/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/ment/7/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/0/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/1/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/2/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/present/3/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/0/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/1/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/2/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/collab/3/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/0/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/1/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/2/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/decide/3/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/0/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/1/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/2/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/mentFocus/focus/3/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/good/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/mid/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/coworkerLine/caution/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/good/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/mid/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/work/workLuckLine/caution/7",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/welcomeSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/birthGateTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/birthGateBody",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorBody",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorToday",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorCouple",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorCurious",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorReport",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorBoard",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/leapCaption",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/calendarHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/nameHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/hourHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/home/categoryHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/today/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/work/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/entryHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/workEntryHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/hourHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/stage/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/stage/sub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/titleBond",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/introBond",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/introDate",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/friend/pairTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/friend/pairSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/date/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/discovery/chapter/hint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleTargetHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/curiousTargetHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/needSelf",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/headerSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/ritual/pickSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/ritual/sameBack",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/ritual/resultHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/locked",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/unlockedHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/discovery/context/changeHelp",
+      "exact": true
+    }
+  ]
+}

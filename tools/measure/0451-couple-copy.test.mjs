@@ -1,3 +1,4 @@
+import {w8Reductions} from './0451-w8-copy.mjs';
 import { w6Reductions } from './0451-w6-copy.mjs';
 import { beforeW4Versions } from './0451-w4-copy.mjs';
 import { beforeW3Copy, afterW3Copy } from './0451-w3-copy-expectations.mjs';
@@ -64,7 +65,7 @@ test('W2 strict: 전 범위 정확 일치, 위반 0, 전문 표현 0, 위반 주
  const reduced=json('tools/measure/fixtures/0451-w4-baseline-reductions.json');
  assert.equal(reduced.length,195);
  assert.ok(reduced.every(r=>r.after===0));
- assert.equal(baseline.violations.length+reduced.length+w6Reductions.length,2594);
+ assert.equal(baseline.violations.length+reduced.length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2594);
  for(const r of coupleRows.filter(r=>!r.protectedW1)) {
   assert.ok(baseline.strict.some(s=>s.file===r.file&&s.keyPrefix===pointer(r)&&s.exact),r.key);
   assert.ok(!baseline.violations.some(v=>v.file===r.file&&v.key===pointer(r)),r.key);

@@ -8,6 +8,8 @@
 
 | 파일 | 주인 자 | 무엇 | 손/생성 | 지키는 잠금 |
 |---|---|---|---|---|
+| `0451-copy-plain-required.json` | `tools/copy-plain.mjs` | W9 독립 필수 strict 주소·대상 파일 하한. 필수 ⊆ 현재이며 기준선에서 함께 삭제해도 FAIL | W9 시작 기준선에서 1회 동결, 자동 재생성 금지 | `0451-copy-plain-gate.test.mjs` G8/G10/G13 |
+| `0451-copy-plain-ceilings.json` | `tools/copy-plain.mjs` | W9 파일·키·규칙별 허용 횟수 잠금 상한. 현재 ≤ 상한, 미등재 상한 0 | W9 시작 기준선에서 1회 동결, 자동 재생성 금지 | `0451-copy-plain-gate.test.mjs` G9/G11/G12/G13 |
 | `0451-couple-before.json` | `tools/measure/0451-couple-copy.test.mjs` | W2 정정 전 키/타입과 범위 밖 값의 해시 및 이전 상태 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-couple-copy.json` | `tools/measure/0451-couple-copy.test.mjs` | W2 독립 전후표와 W1 보호 여부. couple-copy-expectations가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-today-before.json` | `tools/measure/0451-today-copy.test.mjs` | W1 정정 전 키/타입과 범위 밖 값의 해시 및 이전 상태 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-today-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
@@ -16,6 +18,9 @@
 | `0451-w3-copy.json` | `tools/measure/0451-w3-copy.test.mjs` | W3 독립 문구 전후표. w3-copy-expectations가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-w3-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-w3-source-hashes.json` | `tools/measure/0451-couple-copy.test.mjs` | W3 화면 JS/CSS 정정 전후 소스 해시. W2 원본 보호 시험이 후속 변경을 구분할 때 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-w4-baseline-reductions.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 기준선 감소 목록: 파일/키/규칙별 이전 횟수와 이후 횟수 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w8-before.json` | `tools/measure/0451-w8-copy.test.mjs` | W8 직전 6파일·버전 | 시작 파일 복사 | 범위 밖·배열·버전 보존 |
+| `0451-w8-copy.json` | `tools/measure/0451-w8-copy.test.mjs` | P0-1/R9 독립 전후표 | 제안 원문과 현 파일 대조 | 확정본·생성·변조 검출 |
+| `0451-w8-baseline-reductions.json` | `tools/measure/0451-w8-copy.test.mjs` | 기준선 감소 사슬 | 이전 허용과 현 검출 대조 | 허용 증가 0 |
 | `0451-w6-before.json` | `tools/measure/0451-w6-copy.test.mjs` | R8 반영 전 한국어 전체 사전과 팩 버전 | W6 시작 상태 파일 복사 | W6 범위 밖·버전 불변 |
 | `0451-w6-copy.json` | `tools/measure/0451-w6-copy.test.mjs` | R8 선택 묶음 독립 전후표 | R8 ②와 이전 파일을 대조 | W6 원본·생성·변조 거부 |
 | `0451-w6-baseline-reductions.json` | `tools/measure/0451-w6-copy.test.mjs` | W6 기준선 감소 사슬 | 이전 위반과 현재 검출 대조 | W2/W4 기준선 수 보존 |

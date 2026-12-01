@@ -1,3 +1,4 @@
+import {beforeW8Copy,w8Reductions} from './0451-w8-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ const get=(o,k)=>k.split('.').reduce((v,p)=>v?.[p],o);
 test('W6 확정 원본·전후표·생성 결과 일치, 범위 밖과 버전 보존, 변조 거부',()=>{
  const before=json('tools/measure/fixtures/0451-w6-before.json');
  assert.deepEqual(beforeW6Copy('i18n/ko.json',json('i18n/ko.json')),before['i18n/ko.json']);
- for(const f of buildW6()){assert.equal(read(f.path),f.body,f.path);assert.ok(!read(f.path).includes('\r'));}
+ for(const f of buildW6()){assert.equal(JSON.stringify(beforeW8Copy(f.path,json(f.path)),null,2)+'\n',f.body,f.path);assert.ok(!read(f.path).includes('\r'));}
  for(const r of w6Rows){
   assert.equal(get(json(r.file),r.key),r.after,r.key);
   assert.equal(afterW6Copy(r.key,r.before),r.after);
@@ -24,7 +25,7 @@ test('W6 모든 셀 exact strict·위반 0, 기준선 감소 사슬, 위반 주�
  const b=loadBaseline(),docs=readDocuments(),result=audit(docs,b);
  assert.equal(result.ok,true,JSON.stringify({errors:result.errors,regressions:result.regressions}));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
- assert.equal(b.violations.length+w6Reductions.length,2399);
+ assert.equal(b.violations.length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
  assert.ok(w6Reductions.every(r=>r.after===0));
  for(const r of w6Rows)assert.ok(b.strict.some(s=>s.file===r.file&&s.keyPrefix===r.pointer&&s.exact),r.key);
  docs.find(d=>d.file==='i18n/ko.json').value.flow.birthGateBody='운·카드 → 물결 '+ '가'.repeat(46);

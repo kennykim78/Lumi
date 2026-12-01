@@ -9,6 +9,8 @@
  * strict: [{file, keyPrefix: '/step.final.'}] 또는 파일 전체 {file, keyPrefix: ''}.
  * exact: true이면 키 전체가 일치해야 한다(.1이 .10까지 검사하는 범위 누출 방지).
  * strict에 맞는 키는 기준선과 관계없이 위반 0. 빈 매치/메타데이터만 매치하면 실패한다.
+ * 독립 잠금: 필수 strict/파일은 부분집합, 파일×키×규칙 허용 횟수는 상한 이하.
+ * 잠금은 measure/fixtures/0451-copy-plain-{required,ceilings}.json. 자동 갱신하지 않는다.
  * 못 보는 것: JS 조립/변수 치환 결과, 저장된 옛 문구, JSON 밖 콘텐츠, 실제 화면 도달,
  * 사전 밖 비유와 문맥에 따른 비유/일상어 구분, 한국어 문법의 의미적 완결성.
  * 문장 경계는 ICU 한국어 Segmenter + 줄바꿈. 글자 수는 NFC 코드포인트 수이며
@@ -61,6 +63,53 @@ export function readDocuments(root = ROOT) {
 
 export function loadBaseline() {
   return JSON.parse(readFileSync(join(ROOT, 'tools/copy-plain.baseline.json'), 'utf8'));
+}
+
+export function loadLocks() {
+  const read = (name) => JSON.parse(readFileSync(join(ROOT, `tools/measure/fixtures/0451-copy-plain-${name}.json`), 'utf8'));
+  return { required: read('required'), ceilings: read('ceilings') };
+}
+
+const scopeIdentity = (s) => JSON.stringify([s.file, s.keyPrefix, s.exact === true]);
+
+/** 기준선과 별개인 잠금. 누락·손상은 검사 불가, 유효한 잠금 위반은 FAIL이다. */
+export function lockErrors(baseline, locks) {
+  const { required, ceilings } = locks ?? {};
+  if (!record(required) || required.version !== 1 || !Array.isArray(required.files) || !required.files.length
+      || !Array.isArray(required.strict) || !required.strict.length
+      || !record(ceilings) || ceilings.version !== 1 || !Array.isArray(ceilings.violations)) fail('독립 잠금 형식 오류');
+  const files = new Set(required.files);
+  if (files.size !== required.files.length || required.files.some((file) => typeof file !== 'string'
+      || !/^(?:content\/ko\/.+\.json|i18n\/ko\.json)$/.test(file) || file.includes('..'))) fail('필수 파일 잠금 오류');
+  const scopes = new Set();
+  for (const scope of required.strict) {
+    if (!record(scope) || !files.has(scope.file) || typeof scope.keyPrefix !== 'string'
+        || (scope.keyPrefix !== '' && !scope.keyPrefix.startsWith('/'))
+        || (scope.exact !== undefined && typeof scope.exact !== 'boolean')
+        || scopes.has(scopeIdentity(scope))) fail('필수 strict 잠금 오류');
+    scopes.add(scopeIdentity(scope));
+  }
+  const caps = new Map();
+  for (const row of ceilings.violations) {
+    if (!record(row) || !files.has(row.file) || typeof row.key !== 'string'
+        || (row.key !== '' && !row.key.startsWith('/')) || !RULES.includes(row.rule)
+        || !Number.isSafeInteger(row.count) || row.count < 1
+        || caps.has(identity(row.file, row.key, row.rule))) fail('허용 상한 잠금 오류');
+    caps.set(identity(row.file, row.key, row.rule), row.count);
+  }
+  const errors = [];
+  const actual = new Set(baseline.strict.map(scopeIdentity));
+  for (const scope of required.strict) if (!actual.has(scopeIdentity(scope))) {
+    errors.push({ ...scope, error: '필수 strict 누락' });
+  }
+  for (const file of required.files) if (!own(baseline.files, file)) {
+    errors.push({ file, error: '필수 대상 파일 누락' });
+  }
+  for (const row of baseline.violations) {
+    const cap = caps.get(identity(row.file, row.key, row.rule)) ?? 0;
+    if (row.count > cap) errors.push({ ...row, cap, error: '허용 횟수 잠금 상한 초과' });
+  }
+  return errors;
 }
 
 export function validateBaseline(b) {
@@ -134,7 +183,17 @@ export function inspect(text, kind, lexicon) {
   return result.sort((a, b) => RULES.indexOf(a.rule) - RULES.indexOf(b.rule));
 }
 
-export function audit(documents, baseline) {
+export function audit(documents, baseline, locks = loadLocks()) {
+  validateBaseline(baseline);
+  const errors = lockErrors(baseline, locks);
+  const result = auditDocuments(documents, baseline);
+  result.errors.unshift(...errors);
+  result.ok = result.ok && errors.length === 0;
+  return result;
+}
+
+/** 합성 단위 시험용 문구 판정. CLI/제품 검사는 독립 잠금을 포함한 audit만 사용한다. */
+export function auditDocuments(documents, baseline) {
   validateBaseline(baseline);
   const errors = [];
   const findings = [];

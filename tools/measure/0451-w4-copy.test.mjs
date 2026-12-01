@@ -1,4 +1,5 @@
 import { beforeW6Copy, afterW6Copy, w6Reductions } from './0451-w6-copy.mjs';
+import {afterW8Copy,w8Reductions} from './0451-w8-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ test('W4 470셀: R5 297 + R6 173 정확 일치; 범위 밖·메타데이터·배
  }
  for(const r of w4Rows){
   assert.ok(read('docs/copy-w4-1201-amend.md').includes(`| ${r.round} | ${r.file} | ${r.key} | ${r.before.replaceAll('\n','<br>')} | ${r.after.replaceAll('\n','<br>')} |`),r.key+' 정정표');
-  const {parent,last}=copyParent(json(r.file),r.key);assert.equal(parent[last],r.file==='i18n/ko.json'?afterW6Copy(r.key,r.after):r.after,r.key);
+  const {parent,last}=copyParent(json(r.file),r.key);assert.equal(parent[last],afterW8Copy(r.file,r.key,r.file==='i18n/ko.json'?afterW6Copy(r.key,r.after):r.after),r.key);
   assert.equal(afterW4Copy(r.file,r.key,r.before),r.after);
   assert.throws(()=>afterW4Copy(r.file,r.key,'틀린 이전 값'),/사슬/);
   const corrupt=json(r.file),target=copyParent(corrupt,r.key);target.parent[target.last]+=' 오류';
@@ -39,7 +40,7 @@ test('W4 strict 470키·위반 0·기준선 감소; 위반 주입 검출',()=>{
  const baseline=loadBaseline(),docs=readDocuments(),result=audit(docs,baseline);
  assert.equal(result.ok,true,JSON.stringify(result.regressions));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
- assert.equal(baseline.violations.length+w6Reductions.length,2399);
+ assert.equal(baseline.violations.length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
  const reductions=json('tools/measure/fixtures/0451-w4-baseline-reductions.json');
  assert.equal(reductions.length,195);assert.ok(reductions.every(r=>r.after===0));
  for(const r of w4Rows){

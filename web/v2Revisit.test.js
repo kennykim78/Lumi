@@ -1,4 +1,5 @@
 import { beforeW4Copy, afterW4Copy } from '../tools/measure/0451-w4-copy.mjs';
+import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
 /**
  * v2 오늘 면 「다시 열기」 — 회수 · 회고 잠금. 판정 `0428 §5` R5 · 장 09 §2-g · 10장 §3 · 컴프 `RC33-W` 23a · 23b · 23c.
  *
@@ -492,7 +493,7 @@ test('B4 ★글자 — 주간 새 키 셋(weekLabel · quote · glyphEmpty)이 �
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(ko).sort(), '키 패리티');
   const comp = read('_comp-import/incoming/RC33-W-today-revisit.dc.html');
   assert.ok(comp.includes(oldKo.weekLabel), '컴프 23b 라벨과 다르다');
-  assert.equal(ko.weekLabel, afterW4Copy('i18n/ko.json', 'v2revisit.weekLabel', oldKo.weekLabel));
+  assert.equal(ko.weekLabel, afterW8Copy('i18n/ko.json', 'v2revisit.weekLabel', afterW4Copy('i18n/ko.json', 'v2revisit.weekLabel', oldKo.weekLabel)));
   assert.ok(comp.includes(ko.quote.replace('{text}', '먼저 묻지 않아도 알아지는 게 있어요')), '컴프 23b 따옴표 꼴과 다르다');
   assert.ok(comp.includes(`<span class="wc em">${ko.glyphEmpty}</span>`), '컴프 23b 빈 날 기호와 다르다');
   assert.ok(Object.keys(ko).length >= 13 && ['weekLabel', 'quote', 'glyphEmpty'].every((k) => k in ko), '★23b 새 키 셋이 있어야 한다');

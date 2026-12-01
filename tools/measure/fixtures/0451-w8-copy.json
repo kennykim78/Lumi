@@ -1,0 +1,407 @@
+[
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "v2room.openHint",
+    "pointer": "/v2room/openHint",
+    "before": "초대받은 사람이 자기 생일을 직접 입력해요.",
+    "after": "내 생일과 입력한 시각을 서버로 보내요. 함께 궁합을 볼 방을 만들어요. 초대받은 사람이 자기 생일을 직접 입력해요.",
+    "proposed": "내 생일과 입력한 시각을 서버로 보내요. 함께 궁합을 볼 방을 만들어요. 초대받은 사람이 자기 생일을 직접 입력해요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.title",
+    "pointer": "/join/title",
+    "before": "모임에 합류하기",
+    "after": "초대받은 모임에 참여해요",
+    "proposed": "초대받은 모임에 참여해요"
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.intro",
+    "pointer": "/join/intro",
+    "before": "생년월일을 넣으면 케미 보드에 함께해요",
+    "after": "초대받은 모임에서 궁합 카드를 함께 봐요. 생일을 입력하고 「합류하기」를 눌러요. 입력한 생일과 이름은 서버로 보내요. 코드 칸이 보이면 받은 6자리 코드도 입력해요.",
+    "proposed": "초대받은 모임에서 궁합 카드를 함께 봐요. 생일을 입력하고 「합류하기」를 눌러요. 입력한 생일과 이름은 서버로 보내요. 코드 칸이 보이면 받은 6자리 코드도 입력해요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.pass.intro",
+    "pointer": "/join/pass/intro",
+    "before": "한 사람씩 돌아가며 넣어요 · 넣은 값은 다음 사람에게 안 보여요",
+    "after": "한 사람씩 생일을 입력해 같은 모임에 합류해요. 입력을 마친 사람은 「다음 사람에게 넘기기」를 눌러요.",
+    "proposed": "한 사람씩 생일을 입력해 같은 모임에 합류해요. 입력을 마친 사람은 「다음 사람에게 넘기기」를 눌러요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.pass.localOnly",
+    "pointer": "/join/pass/localOnly",
+    "before": "이 기기에만 남고, 판이 끝나면 지워져요",
+    "after": "입력한 생일과 이름은 서버로 보내요. 합류가 끝나면 앞사람의 입력란은 비워져요.",
+    "proposed": "입력한 생일과 이름은 서버로 보내요. 합류가 끝나면 앞사람의 입력란은 비워져요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.spicy.body",
+    "pointer": "/join/spicy/body",
+    "before": "조금 짓궂은 질문이 섞여요. 빼 달라고 하면 나에게는 순한 카드만 와요 — 방에는 그대로 들어갑니다.",
+    "after": "이 방에서는 장난스러운 내용의 카드도 볼 수 있어요. 불편한 내용은 읽거나 따라 하지 않아도 돼요. 이 입력 화면에서는 해당 카드를 끌 수 없어요.",
+    "proposed": "이 방에서는 장난스러운 내용의 카드도 볼 수 있어요. 불편한 내용은 읽거나 따라 하지 않아도 돼요. 이 입력 화면에서는 해당 카드를 끌 수 없어요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.waiting",
+    "pointer": "/join/waiting",
+    "before": "곧 케미 보드가 열려요. 잠시만 기다려주세요",
+    "after": "모임에 합류했어요. 두 명 이상이면 「케미 보드 열기」를 눌러요.",
+    "proposed": "모임에 합류했어요. 두 명 이상이면 「케미 보드 열기」를 눌러요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.readyHelp",
+    "pointer": "/join/readyHelp",
+    "before": null,
+    "after": "이 모임의 궁합 카드 화면을 다시 열 수 있어요. 「케미 보드 열기」를 누르면 카드 화면으로 돌아가요.",
+    "proposed": "이 모임의 궁합 카드 화면을 다시 열 수 있어요. 「케미 보드 열기」를 누르면 카드 화면으로 돌아가요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.error.roomFull",
+    "pointer": "/join/error/roomFull",
+    "before": "방 인원이 가득 찼어요",
+    "after": "이 방은 참여할 수 있는 인원이 가득 찼어요. 초대한 사람에게 다른 방의 링크를 받아요.",
+    "proposed": "이 방은 참여할 수 있는 인원이 가득 찼어요. 초대한 사람에게 다른 방의 링크를 받아요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.pair.body",
+    "pointer": "/join/pair/body",
+    "before": "{name}님과의 케미를 함께 완성했어요",
+    "after": "{name}님과의 궁합에 쓸 내 입력을 마쳤어요. 결과는 상대의 화면에서 확인할 수 있어요.",
+    "proposed": "{name}님과의 궁합에 쓸 내 입력을 마쳤어요. 결과는 상대의 화면에서 확인할 수 있어요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "join.pair.note",
+    "pointer": "/join/pair/note",
+    "before": "결과는 상대의 화면에서 열려요",
+    "after": "함께 보고 있다면 상대 화면을 확인해요. 내 입력은 끝났으니 이 화면은 닫아도 돼요.",
+    "proposed": "함께 보고 있다면 상대 화면을 확인해요. 내 입력은 끝났으니 이 화면은 닫아도 돼요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "v2room.joinSub",
+    "pointer": "/v2room/joinSub",
+    "before": "입력한 생일로 두 사람의 궁합을 계산해요.",
+    "after": "내 생일과 초대한 사람의 생일로 궁합을 봐요. 생일을 입력하고 「들어가기」를 눌러요. 생일과 추가로 입력한 정보를 서버로 보내요. 합류한 뒤 서로의 화면에서 궁합을 시작해요.",
+    "proposed": "내 생일과 초대한 사람의 생일로 궁합을 봐요. 생일을 입력하고 「들어가기」를 눌러요. 생일과 추가로 입력한 정보를 서버로 보내요. 합류한 뒤 서로의 화면에서 궁합을 시작해요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "complete.intro",
+    "pointer": "/complete/intro",
+    "before": "생일만 입력하면 완성돼요. 다른 정보는 필요 없어요.",
+    "after": "입력한 생일을 서버로 보내요. 초대한 사람이 저장한 내 정보에 추가해요. 두 사람의 궁합을 계산할 때 사용할 수 있어요. 확인한 뒤 「생일 입력하고 완성」을 눌러요.",
+    "proposed": "입력한 생일을 서버로 보내요. 초대한 사람이 저장한 내 정보에 추가해요. 두 사람의 궁합을 계산할 때 사용할 수 있어요. 확인한 뒤 「생일 입력하고 완성」을 눌러요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "complete.successBody",
+    "pointer": "/complete/successBody",
+    "before": "고마워요. 이 화면은 닫아도 돼요.",
+    "after": "초대한 사람이 저장한 내 정보에 생일을 추가했어요. 입력을 마쳤으니 이 화면은 닫아도 돼요.",
+    "proposed": "초대한 사람이 저장한 내 정보에 생일을 추가했어요. 입력을 마쳤으니 이 화면은 닫아도 돼요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "board.queue.title",
+    "pointer": "/board/queue/title",
+    "before": "오늘 이 모임에 비밀이 {count}개 있어요",
+    "after": "카드 {count}개를 차례로 열어요",
+    "proposed": "카드 {count}개를 차례로 열어요"
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "board.queue.hint",
+    "pointer": "/board/queue/hint",
+    "before": "하나씩 뒤집으면서 봐요. 순서는 마음대로",
+    "after": "「하나 열기」를 누르면 정해진 순서로 카드가 열려요. 나온 이야기를 함께 읽고 다음 카드를 열어요. 결과는 대화거리로 가볍게 참고해요.",
+    "proposed": "「하나 열기」를 누르면 정해진 순서로 카드가 열려요. 나온 이야기를 함께 읽고 다음 카드를 열어요. 결과는 대화거리로 가볍게 참고해요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "board.queue.gate.body",
+    "pointer": "/board/queue/gate/body",
+    "before": "서로 편한 사이에서만 켜 주세요. 특정 사람을 콕 집는 이야기는 나오지 않아요.",
+    "after": "장난스러운 카드를 포함할지 함께 정해요. 포함하려면 아래의 동의 버튼을 눌러요. 빼려면 「오늘은 넘길게요」를 눌러요.",
+    "proposed": "장난스러운 카드를 포함할지 함께 정해요. 포함하려면 「우리 그런 사이예요」를 눌러요. 빼려면 「오늘은 넘길게요」를 눌러요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "board.seal.caption",
+    "pointer": "/board/seal/caption",
+    "before": "다음 모임에서 열려요",
+    "after": "남은 한 장을 열지 않고 모임을 마무리할 수 있어요. 그러려면 「오늘은 여기까지」를 눌러요. 계속 보고 싶으면 「하나 열기」를 눌러요.",
+    "proposed": "남은 한 장을 열지 않고 모임을 마무리할 수 있어요. 그러려면 「오늘은 여기까지」를 눌러요. 계속 보고 싶으면 「하나 열기」를 눌러요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "board.seal.releasedTitle",
+    "pointer": "/board/seal/releasedTitle",
+    "before": "지난 모임에서 안 연 카드가 있어요",
+    "after": "지난 모임의 성향을 다시 봐요",
+    "proposed": "지난 모임의 성향을 다시 봐요"
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "board.seal.releasedOpen",
+    "pointer": "/board/seal/releasedOpen",
+    "before": "지금 열어 보기",
+    "after": "모임 성향을 다시 봐요",
+    "proposed": "모임 성향을 다시 봐요"
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "board.replay.emptyHint",
+    "pointer": "/board/replay/emptyHint",
+    "before": "함께한 모임이 여기 하나씩 쌓여요",
+    "after": "저장된 모임 기록이 생기면 여기서 다시 봐요. 새 모임을 만들거나 받은 코드로 참여해요.",
+    "proposed": "저장된 모임 기록이 생기면 여기서 다시 봐요. 새 모임을 만들거나 받은 코드로 참여해요."
+  },
+  {
+    "group": "P0-1",
+    "file": "i18n/ko.json",
+    "key": "report.placeholder",
+    "pointer": "/report/placeholder",
+    "before": "리포트 내용은 곧 준비됩니다",
+    "after": "리포트를 표시하지 못했어요. 잠시 후 화면을 다시 열어 확인해요.",
+    "proposed": "리포트를 표시하지 못했어요. 잠시 후 화면을 다시 열어 확인해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/discovery.json",
+    "key": "recent.steady[11].text",
+    "pointer": "/recent/steady/11/text",
+    "before": "결과는 앞선 일주일의 평균과 비슷하게 나왔어요. 해야 할 일은 실제 일정에 맞춰 정해요.",
+    "after": "결과는 앞선 일주일의 평균과 비슷하게 나왔어요. 할 일은 실제 일정에 맞춰 정해요.",
+    "proposed": "결과는 앞선 일주일의 평균과 비슷하게 나왔어요. 할 일은 실제 일정에 맞춰 정해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/discovery.json",
+    "key": "tomorrow.earth[2].text",
+    "pointer": "/tomorrow/earth/2/text",
+    "before": "끝내야 할 일에 필요한 시간을 넉넉히 정해요.",
+    "after": "마무리할 일에 필요한 시간을 넉넉히 정해요.",
+    "proposed": "마무리할 일에 필요한 시간을 넉넉히 정해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/discovery.json",
+    "key": "recent.rising[2].text",
+    "pointer": "/recent/rising/2/text",
+    "before": "운세를 계산해 보니 앞선 일주일 평균보다 높게 나왔어요.",
+    "after": "운세를 계산해 보니 오늘 점수는 앞선 일주일 평균보다 높은 편이에요.",
+    "proposed": "운세를 계산해 보니 오늘 점수는 앞선 일주일 평균보다 높은 편이에요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/discovery.json",
+    "key": "recent.falling[2].text",
+    "pointer": "/recent/falling/2/text",
+    "before": "운세를 계산해 보니 앞선 일주일 평균보다 낮게 나왔어요.",
+    "after": "운세를 계산해 보니 오늘 점수는 앞선 일주일 평균보다 낮은 편이에요.",
+    "proposed": "운세를 계산해 보니 오늘 점수는 앞선 일주일 평균보다 낮은 편이에요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.ment[1].line",
+    "pointer": "/work/ment/1/line",
+    "before": "{A}에게 먼저 해야 할 일을 물어봐요. 서로의 마감을 확인하고 순서를 정해요.",
+    "after": "먼저 할 일을 {A}에게 물어봐요. 서로의 마감을 확인하고 순서를 정해요.",
+    "proposed": "먼저 할 일을 {A}에게 물어봐요. 서로의 마감을 확인하고 순서를 정해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.ment[2].line",
+    "pointer": "/work/ment/2/line",
+    "before": "{A}에게 결정할 때 필요한 근거를 물어봐요. 확인한 정보로 선택지를 비교해요.",
+    "after": "결정할 때 필요한 근거를 {A}에게 물어봐요. 확인한 정보로 선택지를 비교해요.",
+    "proposed": "결정할 때 필요한 근거를 {A}에게 물어봐요. 확인한 정보로 선택지를 비교해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.ment[3].line",
+    "pointer": "/work/ment/3/line",
+    "before": "{A}에게 오늘 정할 내용을 확인해요. 더 알아볼 일이 있다면 답할 시간을 정해요.",
+    "after": "오늘 정할 내용을 {A}에게 확인해요. 더 알아볼 일이 있다면 답할 시간을 정해요.",
+    "proposed": "오늘 정할 내용을 {A}에게 확인해요. 더 알아볼 일이 있다면 답할 시간을 정해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.ment[4].line",
+    "pointer": "/work/ment/4/line",
+    "before": "{A}에게 내가 맡을 수 있는 부분을 말해요. 서로 맡을 일과 마감을 확인해요.",
+    "after": "내가 맡을 수 있는 부분을 {A}에게 말해요. 서로 맡을 일과 마감을 확인해요.",
+    "proposed": "내가 맡을 수 있는 부분을 {A}에게 말해요. 서로 맡을 일과 마감을 확인해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.ment[5].line",
+    "pointer": "/work/ment/5/line",
+    "before": "{A}에게 가능한 일정을 물어봐요. 함께 할 날짜와 시간을 정해요.",
+    "after": "가능한 일정을 {A}에게 물어봐요. 함께 할 날짜와 시간을 정해요.",
+    "proposed": "가능한 일정을 {A}에게 물어봐요. 함께 할 날짜와 시간을 정해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.ment[6].line",
+    "pointer": "/work/ment/6/line",
+    "before": "{A}에게 정리한 방법을 설명해요. 빠진 내용이나 고칠 부분이 있는지 물어봐요.",
+    "after": "정리한 방법을 {A}에게 설명해요. 빠진 내용이나 고칠 부분이 있는지 물어봐요.",
+    "proposed": "정리한 방법을 {A}에게 설명해요. 빠진 내용이나 고칠 부분이 있는지 물어봐요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.coworkerLine.mid[0]",
+    "pointer": "/work/coworkerLine/mid/0",
+    "before": "동료와 각자 맡은 일을 확인해요. 함께 정해야 할 내용만 따로 이야기해요.",
+    "after": "동료와 각자 맡은 일을 확인해요. 함께 정할 내용만 따로 이야기해요.",
+    "proposed": "동료와 각자 맡은 일을 확인해요. 함께 정할 내용만 따로 이야기해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "work.workLuckLine.mid[2]",
+    "pointer": "/work/workLuckLine/mid/2",
+    "before": "서두르기 전에 해야 할 일을 정확히 정해요. 필요한 조건과 마감을 다시 확인해요.",
+    "after": "서두르기 전에 할 일을 정확히 정해요. 필요한 조건과 마감을 다시 확인해요.",
+    "proposed": "서두르기 전에 할 일을 정확히 정해요. 필요한 조건과 마감을 다시 확인해요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/scenario.json",
+    "key": "bored.place[2].detail",
+    "pointer": "/bored/place/2/detail",
+    "before": "가까운 공원이나 산책로를 천천히 걸어 봐요. 잠깐 멈춰 주변 소리를 들어 봐요.",
+    "after": "가까운 공원이나 산책로를 천천히 걸어 봐요. 잠깐 멈춰 주변 소리에 귀를 기울여요.",
+    "proposed": "가까운 공원이나 산책로를 천천히 걸어 봐요. 잠깐 멈춰 주변 소리에 귀를 기울여요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/lead.json",
+    "key": "line.rule.elementStrong[0]",
+    "pointer": "/line/rule/elementStrong/0",
+    "before": "사주 글자는 나무, 불, 흙, 금속, 물로 나눠요. 그중 가장 많은 종류가 오늘 날짜의 분류와 같아요.",
+    "after": "사주 글자는 나무, 불, 흙, 금속, 물로 나눠요. 태어난 시각을 빼고 세었을 때 가장 많은 종류가 오늘 날짜의 분류와 같아요.",
+    "proposed": "사주 글자는 나무, 불, 흙, 금속, 물로 나눠요. 태어난 시각을 빼고 세었을 때 가장 많은 종류가 오늘 날짜의 분류와 같아요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/lead.json",
+    "key": "line.rule.elementStrong[1]",
+    "pointer": "/line/rule/elementStrong/1",
+    "before": "오늘 날짜를 나무, 불, 흙, 금속, 물 중 하나로 분류해요. 생년월일로 구한 사주에서 가장 많은 종류와 같아요.",
+    "after": "오늘 날짜를 나무, 불, 흙, 금속, 물 중 하나로 분류해요. 태어난 시각을 빼고 생년월일만으로 구한 사주에서 가장 많은 종류와 같아요.",
+    "proposed": "오늘 날짜를 나무, 불, 흙, 금속, 물 중 하나로 분류해요. 태어난 시각을 빼고 생년월일만으로 구한 사주에서 가장 많은 종류와 같아요."
+  },
+  {
+    "group": "R9",
+    "file": "i18n/ko.json",
+    "key": "result.work.avoidLabel",
+    "pointer": "/result/work/avoidLabel",
+    "before": "이런 행동은 피해요",
+    "after": "일할 때 주의할 점",
+    "proposed": "일할 때 주의할 점"
+  },
+  {
+    "group": "R9",
+    "file": "i18n/ko.json",
+    "key": "signal.wheel.status.balanced",
+    "pointer": "/signal/wheel/status/balanced",
+    "before": "오늘은 기운이 고르게 안정적이에요",
+    "after": "사주에서 다섯 종류가 고르게 나타나요.",
+    "proposed": "사주에서 다섯 종류가 고르게 나타나요."
+  },
+  {
+    "group": "R9",
+    "file": "i18n/ko.json",
+    "key": "signal.wheel.status.mixed",
+    "pointer": "/signal/wheel/status/mixed",
+    "before": "여러 기운이 적당히 섞여 흐르는 날이에요",
+    "after": "사주에서 여러 종류가 섞여 나타나요.",
+    "proposed": "사주에서 여러 종류가 섞여 나타나요."
+  },
+  {
+    "group": "R9",
+    "file": "i18n/ko.json",
+    "key": "v2revisit.weekLabel",
+    "pointer": "/v2revisit/weekLabel",
+    "before": "오늘을 포함한 일주일 동안의 답을 확인해요. 마지막으로 ‘생각났어요’를 누른 문장이에요.",
+    "after": "오늘을 포함한 일주일의 답을 왼쪽부터 오래된 순서로 봐요. ○는 생각났어요, △는 조금, ×는 오늘은 아니에요를 뜻해요. 작은 점은 답하지 않은 날이에요. 이 기간에 마지막으로 ○를 누른 문장을 다시 읽어요.",
+    "proposed": "오늘을 포함한 일주일의 답이에요(왼쪽부터 오래된 날). ○ 생각났어요 / △ 조금 / × 오늘은 아니에요 / · 답 없음. 이 기간에 마지막으로 ○를 누른 문장을 다시 읽어요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/_v2/step.json",
+    "key": "step.attract-tension-flow_couple-understand-story.1",
+    "pointer": "/step.attract-tension-flow_couple-understand-story.1",
+    "before": "사주 풀이로 보면 나를 돕는 부분이 상대에게 둘 다 있어요. 함께 해보고 싶은 일을 하나 말해봐요.",
+    "after": "사주 풀이에서는 나무, 불, 흙, 금속, 물 중 나를 돕는 종류를 찾아요. 상대 사주에는 주로 돕는 종류와 추가로 돕는 종류가 모두 있어요. 함께 해보고 싶은 일을 하나 말해봐요.",
+    "proposed": "사주 풀이에서는 나무·불·흙·금속·물 중 나를 돕는 종류를 찾아요. 상대 사주에는 주로 돕는 종류와 추가로 돕는 종류가 모두 있어요. 함께 해보고 싶은 일을 하나 말해봐요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/_v2/step.json",
+    "key": "step.attract-tension-flow_couple-understand-story.2",
+    "pointer": "/step.attract-tension-flow_couple-understand-story.2",
+    "before": "사주 풀이로 보면 나를 주로 돕는 부분이 상대에게 있어요. 서로 부탁하고 싶은 일을 하나씩 말해봐요.",
+    "after": "사주 풀이에서는 나무, 불, 흙, 금속, 물 중 나를 돕는 종류를 찾아요. 상대 사주에는 주로 돕는 종류가 있어요. 서로 부탁하고 싶은 일을 하나씩 말해봐요.",
+    "proposed": "사주 풀이에서는 나무·불·흙·금속·물 중 나를 돕는 종류를 찾아요. 상대 사주에는 주로 돕는 종류가 있어요. 서로 부탁하고 싶은 일을 하나씩 말해봐요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/_v2/step.json",
+    "key": "step.attract-tension-flow_couple-understand-story.3",
+    "pointer": "/step.attract-tension-flow_couple-understand-story.3",
+    "before": "사주 풀이로 보면 나를 추가로 돕는 부분이 상대에게 있어요. 함께할 수 있는 작은 일을 찾아봐요.",
+    "after": "사주 풀이에서는 나무, 불, 흙, 금속, 물 중 나를 돕는 종류를 찾아요. 상대 사주에는 추가로 돕는 종류가 있어요. 함께할 수 있는 작은 일을 찾아봐요.",
+    "proposed": "사주 풀이에서는 나무·불·흙·금속·물 중 나를 돕는 종류를 찾아요. 상대 사주에는 추가로 돕는 종류가 있어요. 함께할 수 있는 작은 일을 찾아봐요."
+  },
+  {
+    "group": "R9",
+    "file": "content/ko/_v2/step.json",
+    "key": "step.attract-tension-flow_couple-understand-story.4",
+    "pointer": "/step.attract-tension-flow_couple-understand-story.4",
+    "before": "사주 풀이로 보면 나를 돕는 두 부분이 상대에게 없어요. 서로 좋아하는 일을 대화로 알아봐요.",
+    "after": "사주 풀이에서는 나무, 불, 흙, 금속, 물 중 나를 돕는 종류를 찾아요. 상대 사주에는 주로 돕는 종류와 추가로 돕는 종류가 모두 없어요. 서로 좋아하는 일을 대화로 알아봐요.",
+    "proposed": "사주 풀이에서는 나무·불·흙·금속·물 중 나를 돕는 종류를 찾아요. 상대 사주에는 주로 돕는 종류와 추가로 돕는 종류가 모두 없어요. 서로 좋아하는 일을 대화로 알아봐요."
+  }
+]

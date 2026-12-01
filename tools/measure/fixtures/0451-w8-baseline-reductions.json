@@ -1,0 +1,30 @@
+[
+  {
+    "file": "i18n/ko.json",
+    "key": "/board/queue/hint",
+    "rule": "ending",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/join/pass/intro",
+    "rule": "dot",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/signal/wheel/status/balanced",
+    "rule": "metaphor",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/signal/wheel/status/mixed",
+    "rule": "metaphor",
+    "count": 2,
+    "after": 0
+  }
+]

@@ -1,3 +1,4 @@
+import {beforeW8Copy} from './0451-w8-copy.mjs';
 // R8 변경을 검증하고 W4 완료 상태로 역산한다. 기존 기대값을 재생성하지 않는다.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ export function afterW6Copy(key,oldText){
  assert.equal(oldText,row.before,'W6 이전 글자 사슬: '+key);return row.after;
 }
 export function beforeW6Copy(file,value){
- const copy=structuredClone(value);
+ const copy=beforeW8Copy(file,value);
  for(const r of w6Rows.filter(r=>r.file===file)){
   const path=r.key.split('.'),last=path.pop();const parent=path.reduce((o,k)=>o?.[k],copy);
   assert.equal(parent?.[last],r.after,'W6 현재 문구 불일치: '+r.key);

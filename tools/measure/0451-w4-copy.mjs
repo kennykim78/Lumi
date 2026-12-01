@@ -1,3 +1,4 @@
+import {beforeW8Versions} from './0451-w8-copy.mjs';
 import { beforeW6Copy } from './0451-w6-copy.mjs';
 // W4 v1 문구 정정 생성기. 읽기만 하며 원본·이전 값·주소를 검증한다.
 import assert from 'node:assert/strict';
@@ -48,7 +49,8 @@ export function buildW4(before=read('tools/measure/fixtures/0451-w4-before.json'
  files.push({path:'content/ko/_versions.json',body:JSON.stringify(versions,null,2)+'\n'});
  return {files,changedPacks:[...changedPacks]};
 }
-export function beforeW4Versions(now){
+export function beforeW4Versions(current){
+ const now=beforeW8Versions(current);
  const before=read('tools/measure/fixtures/0451-w4-before.json').versions;
  const expected=JSON.parse(buildW4().files.find(f=>f.path==='content/ko/_versions.json').body);
  assert.deepEqual(Object.keys(now),Object.keys(before),'W4 버전 키 차례');

@@ -899,7 +899,8 @@
       "body": "[VI-TODO] 친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요."
     },
     "nameExample": "Ví dụ: Linh",
-    "nameOptional": "Tên gọi (tuỳ chọn)"
+    "nameOptional": "Tên gọi (tuỳ chọn)",
+    "readyHelp": "[VI-TODO] 이 모임의 궁합 카드 화면을 다시 열 수 있어요. 「케미 보드 열기」를 누르면 카드 화면으로 돌아가요."
   },
   "signal": {
     "action": {

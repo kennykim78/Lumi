@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, RULES, LIMIT, readDocuments, loadBaseline, leaves, sentences, complete, inspect, audit, validateBaseline } from './copy-plain.mjs';
+import { ROOT, RULES, LIMIT, readDocuments, loadBaseline, leaves, sentences, complete, inspect, audit, auditDocuments, validateBaseline } from './copy-plain.mjs';
 
 const source = loadBaseline();
 const FILE = 'content/ko/example.json';
@@ -20,7 +20,8 @@ function fixture(value = { copy: '오늘 할 일을 정해요.' }, classes = { '
     strict: [], files: { [FILE]: classes }, violations: [],
   } };
 }
-function run(f) { return audit(f.documents, f.baseline); }
+// 합성 입력은 문구 알고리즘만 검사한다. 독립 잠금은 0451-copy-plain-gate 시험에서 변조한다.
+function run(f) { return auditDocuments(f.documents, f.baseline); }
 function pin(f) {
   f.baseline.violations = run(f).findings.map(({ file, key, rule, count }) => ({ file, key, rule, count }));
 }
@@ -171,7 +172,7 @@ test('strict는 기준선보다 우선, 미매치/메타데이터 전용 범위 
 
 test('입력 누락/손상 기준선/중복 기준선은 조용히 통과하지 않는다', () => {
   const f = fixture();
-  assert.equal(audit([], f.baseline).ok, false);
+  assert.equal(auditDocuments([], f.baseline).ok, false);
   for (const mutate of [
     (b) => { b.version = 2; }, (b) => { b.lexicon = []; },
     (b) => { b.files[FILE]['/copy'] = 'guess'; },
@@ -200,7 +201,7 @@ test('CLI 실제 종료 코드: 통과 0 / 위반 주입 1 / 미지원 옵션 2'
   assert.equal(good.status, 0, good.stderr);
   assert.equal(JSON.parse(good.stdout).ok, true);
   const f = fixture({ copy: mutations.arrow });
-  const inline = `import {audit} from ${JSON.stringify(pathToFileURL(cli).href)};const f=${JSON.stringify(f)};process.exitCode=audit(f.documents,f.baseline).ok?0:1;`;
+  const inline = `import {auditDocuments} from ${JSON.stringify(pathToFileURL(cli).href)};const f=${JSON.stringify(f)};process.exitCode=auditDocuments(f.documents,f.baseline).ok?0:1;`;
   const bad = spawnSync(process.execPath, ['--input-type=module', '-e', inline], { encoding: 'utf8' });
   assert.equal(bad.status, 1, bad.stderr);
   const invalid = spawnSync(process.execPath, [cli, '--pin'], { encoding: 'utf8' });
