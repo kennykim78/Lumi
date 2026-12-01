@@ -1,0 +1,92 @@
+[
+  {
+    "file": "web/boardView.js",
+    "beforeSha256": "fac3d7ce26ea93bf5eb4826c1e27354abf78dead719d4d6a20490dd11de57330",
+    "reverse": [
+      [
+        "  main.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));\n",
+        ""
+      ],
+      [
+        "function copyHelp(key, text) {\n  const node = document.createElement('p');\n  node.className = 't-body t-muted board-copy-help';\n  node.setAttribute('data-copy-help', key);\n  node.textContent = text;\n  return node;\n}\n\n",
+        ""
+      ],
+      [
+        "  el.appendChild(copyHelp('board.aggregate.help', t('board.aggregate.help')));\n",
+        ""
+      ],
+      [
+        "  const node = BoardCard({",
+        "  return BoardCard({"
+      ],
+      [
+        "  node.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));\n  return node;\n",
+        ""
+      ],
+      [
+        "  const wrapIntro = document.createElement('section');\n  wrapIntro.className = 'stack stack--tight board-wrap-intro';\n  const wrapTitle = document.createElement('h2');\n  wrapTitle.className = 't-h2';\n  wrapTitle.textContent = t('board.wrapTitle');\n  wrapIntro.append(wrapTitle, copyHelp('board.wrapHelp', t('board.wrapHelp')));\n  putWrap(wrap, wrapIntro);\n\n",
+        ""
+      ]
+    ]
+  },
+  {
+    "file": "web/boardRecital.js",
+    "beforeSha256": "491ff709ab09471c884e7911293fa71dd4e403353e4c4dd789541b569911dc67",
+    "reverse": [
+      [
+        "  foot.append(mk('p', 't-body board-recital__help', t('board.recital.help')), mk('p', 'board-recital__end', t('board.recital.end')), back);",
+        "  foot.append(mk('p', 'board-recital__end', t('board.recital.end')), back);"
+      ]
+    ]
+  },
+  {
+    "file": "web/boardEvent.js",
+    "beforeSha256": "2c44f10ce00446c36a40c488c48a91142c6352a1dc5d4420fb51ee157b7b9fd3",
+    "reverse": [
+      [
+        "  el.append(mk('p', 't-body board-event__help', t('board.event.help')));\n",
+        ""
+      ]
+    ]
+  },
+  {
+    "file": "web/boardSeal.js",
+    "beforeSha256": "0ec1c00620aa5d6de68c87ad209960b451144cbdf08cf3e26a224630afbd8141",
+    "reverse": [
+      [
+        "  body.append(mk('div', 'board-seal__title', t('board.seal.releasedTitle')), mk('p', 't-body board-seal__help', t('board.seal.releasedHelp')));",
+        "  body.append(mk('div', 'board-seal__title', t('board.seal.releasedTitle')));"
+      ]
+    ]
+  },
+  {
+    "file": "web/app.js",
+    "beforeSha256": "6716bab4c92e909ea62f33ce33dfd8760d5977cf1b25856d2b49aad6fea2981d",
+    "reverse": []
+  },
+  {
+    "file": "web/join.js",
+    "beforeSha256": "2ae25ac2b9bb6e6b0e8bf1497cc6fc542990ccd56f83856befe354eb029215ba",
+    "reverse": []
+  },
+  {
+    "file": "web/boardQueue.js",
+    "beforeSha256": "1bd44fa8db64830fdca2661fb77b24ea64d3a49790896dfdc22c6f6376ffc5b5",
+    "reverse": []
+  },
+  {
+    "file": "web/boardFlip.js",
+    "beforeSha256": "5ed3e460a588af9d3c97c5d5107fa9413179908cd5b8191ed96dee0b8ca8bcb7",
+    "reverse": []
+  },
+  {
+    "file": "web/roomClient.js",
+    "beforeSha256": "ccc88aa4c90fa058d3dcc6bfd92fd269f465cea82d3397a49eebbfed84945ae2",
+    "reverse": []
+  },
+  {
+    "file": "web/history.js",
+    "beforeSha256": "a8d5105adf94548de4b7db0bc67d7600d582430e61b34a4e64e45afc9636275f",
+    "reverse": []
+  }
+]

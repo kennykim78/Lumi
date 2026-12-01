@@ -9,6 +9,7 @@
  * ⚠️ 안 보는 것: 픽셀 · 줄 폭(360 · 390) · 실브라우저 · 실기기 · vi 의 실제 번역(전부 `[VI-TODO]`) · 금지어의 변형형(어간만) ·
  *   저장 기록에서 다시 그리는 길(FX-G 가 `snap.agg` 에 `total` · `majority` 를 더했다 — 그 길의 잠금은 boardEventMajority.test.js G6~G9).
  */
+import {afterW10Copy} from '../tools/measure/0451-w10-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -68,7 +69,7 @@ test('P1 ★금지어는 plain-words.md §1-1 에서 읽는다 — 8 개 이상 
 });
 
 test('P2 ★글자 = 반입본 RC37-Z 22f — 제목 다섯(원소별) · 구성 줄 · 반입본 글자에도 그대로 있다', () => {
-  assert.deepEqual(EV.title, TITLES);
+  assert.deepEqual(EV.title, Object.fromEntries(Object.entries(TITLES).map(([key,value])=>[key,afterW10Copy('i18n/ko.json','board.event.title.'+key,value)])));
   assert.equal(EV.composition, '{total}명 중 {n}명이에요');
   const c = read('_comp-import/incoming/RC37-Z-codex-r4.dc.html');
   const f = c.slice(c.indexOf('id="22f"'));
@@ -113,7 +114,7 @@ test('P6 ★카드가 원소 다섯 전부에서 선다 · 제목 = 그 원소 �
     const card = createEventCard(t, { shown: true, traitKey: el, n: 4, total: 6, code: 'ok', majority: true });
     assert.ok(card, `${el} 판에서 카드가 안 선다`);
     const all = textOf(card);
-    assert.ok(all.includes(TITLES[el]), `${el} 제목`);
+    assert.ok(all.includes(afterW10Copy('i18n/ko.json','board.event.title.'+el,TITLES[el])), `${el} 제목`);
     assert.ok(all.includes('6명 중 4명이에요'), `${el} 구성 줄`);
     assert.equal(walk(card).some((x) => /caption/.test(String(x.className || ''))), false, `${el} 캡션 요소`);
     const shown = [...walk(card)].filter((x) => /board-event__(badge|count|title)$/.test(String(x.className || ''))).map((x) => x._text).join('|');

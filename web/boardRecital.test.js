@@ -10,6 +10,7 @@
  *   ★초록을 안전으로 읽지 마라 — 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
 import test, { beforeEach } from 'node:test';
+import {w10Rows} from '../tools/measure/0451-w10-copy.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -59,10 +60,10 @@ const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (type
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
 test('R1 ★글자 = 반입본 RC36-Z r3 22c 원문 · ko 6 키(새 4 · hint 삭제) · vi 패리티 [VI-TODO] 6', () => {
-  assert.deepEqual(flat(KO.board.recital, 'board.recital'), WANT);
+  assert.deepEqual(flat(KO.board.recital, 'board.recital'), {...WANT,'board.recital.help':w10Rows.find(r=>r.key==='board.recital.help').after});
   const vi = flat(VI.board.recital, 'board.recital');
-  assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 6);
+  assert.deepEqual(Object.keys(vi).sort(), [...Object.keys(WANT),'board.recital.help'].sort());
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 7);
   const c = read('_comp-import/incoming/RC36-Z-codex-r3.dc.html');
   const a = c.indexOf('data-screen-label="22c"'); const b = c.indexOf('data-screen-label="22d"');
   assert.ok(a > 0 && b > a, '반입본 22c 구간을 못 찾았다');

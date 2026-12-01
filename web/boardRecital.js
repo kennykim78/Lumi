@@ -93,7 +93,7 @@ export function createRecital(t, pages, ctx = {}) {
   const foot = mk('div', 'board-recital__foot');
   const back = mk('button', 'board-recital__back tap', t('board.recital.back'));
   back.type = 'button';
-  foot.append(mk('p', 'board-recital__end', t('board.recital.end')), back);
+  foot.append(mk('p', 't-body board-recital__help', t('board.recital.help')), mk('p', 'board-recital__end', t('board.recital.end')), back);
 
   el.append(top, body, foot);
 

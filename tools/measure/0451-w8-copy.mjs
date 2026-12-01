@@ -1,4 +1,5 @@
 // W8 원본·기대값 사슬. 현재값을 검증한 뒤 W6 완료 상태로 역산한다.
+import {beforeW10Copy} from './0451-w10-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
@@ -9,7 +10,8 @@ export function afterW8Copy(file,key,oldText){
  const r=w8Rows.find(r=>r.file===file&&r.key===key);if(!r)return oldText;
  assert.equal(oldText,r.before,'W8 이전 글자 사슬: '+key);return r.after;
 }
-export function beforeW8Versions(now){
+export function beforeW8Versions(current){
+ const now=beforeW10Copy('content/ko/_versions.json',current);
  const before=read('tools/measure/fixtures/0451-w8-before.json').versions,expected=structuredClone(before);
  for(const key of ['discovery','scenario','lead'])expected[key]++;
  assert.deepEqual(Object.keys(now),Object.keys(before),'W8 버전 키 차례');
@@ -17,7 +19,7 @@ export function beforeW8Versions(now){
 }
 export function beforeW8Copy(file,value){
  if(file==='content/ko/_versions.json')return beforeW8Versions(value);
- const copy=structuredClone(value);
+ const copy=beforeW10Copy(file,value);
  if(file==='i18n/vi.json'){
   assert.equal(copy.join.readyHelp,'[VI-TODO] '+w8Rows.find(r=>r.key==='join.readyHelp').after,'W8 vi 신규 문구');
   delete copy.join.readyHelp;return copy;

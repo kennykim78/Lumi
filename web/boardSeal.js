@@ -98,7 +98,7 @@ export function createReleasedSeal(t, ctx) {
   const thumb = mk('span', 'board-seal__thumb');
   thumb.setAttribute('aria-hidden', 'true');
   const body = mk('div', 'board-seal__body');
-  body.append(mk('div', 'board-seal__title', t('board.seal.releasedTitle')));
+  body.append(mk('div', 'board-seal__title', t('board.seal.releasedTitle')), mk('p', 't-body board-seal__help', t('board.seal.releasedHelp')));
   const face = mk('div', 'board-seal__face');
   face.append(thumb, body);
   const open = mk('button', 'board-seal__release tap', t('board.seal.releasedOpen'));

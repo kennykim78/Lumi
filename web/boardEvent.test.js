@@ -15,6 +15,7 @@
  *     「이 결과 저장」이 이미 자동 저장된 히스토리를 다시 쓸 뿐이라는 제품 의미(컴프에 저장 대상 · 완료 상태 없음).
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
+import {beforeW10BoardDOM,afterW10Copy,w10Rows} from '../tools/measure/0451-w10-copy.mjs';
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -62,6 +63,7 @@ const WANT = {
   'board.event.kept': '남겨 뒀어요',
   'board.event.keepFull': '더 남겨 둘 수 없어요',
 };
+const CURRENT_WANT = {...Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW10Copy('i18n/ko.json',key,value)])), ...Object.fromEntries(w10Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,r.after]))};
 const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? flat(v, `${p}.${k}`, out) : (out[`${p}.${k}`] = v)); return out; };
 
 const NAMES = ['Quentin', 'Rosalind', 'Tobias', 'Ursula', 'Vivian'];
@@ -109,22 +111,22 @@ test('E2 ★꺼짐: 호출부 두 곳은 플래그가 꺼지면 labels 에 event
 test('E3 ★꺼짐(event 키 없음 · undefined · false) 보드 DOM 직렬화 = OFF_SHA_HEAD(boardQueue.test.js 와 같은 값)', async () => {
   assert.ok(read('web/boardQueue.test.js').includes(`OFF_SHA_HEAD = '${OFF_SHA_HEAD}'`), 'boardQueue.test.js 의 sha 와 어긋났다');
   const off = await renderBoardOff(pathToFileURL(join(ROOT, 'web/boardView.js')).href, KO);
-  assert.equal(await sha(off), OFF_SHA_HEAD);
+  assert.equal(await sha(beforeW10BoardDOM(off)), OFF_SHA_HEAD);
   for (const e of [undefined, false, null]) {
     const same = JSON.stringify(fixtureBoards().map(({ name, board }) => ({
       name, dom: serialize(BoardView(board, { ...offLabels(t), event: e }, () => {})),
     })));
-    assert.equal(await sha(same), OFF_SHA_HEAD, `event=${e} 이 꺼짐과 다르다`);
+    assert.equal(await sha(beforeW10BoardDOM(same)), OFF_SHA_HEAD, `event=${e} 이 꺼짐과 다르다`);
   }
   assert.equal(byClass(render(boardFive(), labels()), 'board-event').length, 0);
 });
 
 /* ── 글자 ───────────────────────────────────────────────────────────── */
 test('E4 ★글자 = 22f(RC37-Z 구성 줄 · 제목 다섯 + RC32-V 배지 · 버튼) · 22g 원문 + 감독 문구 2(FX-D) · vi 패리티 [VI-TODO] 18', () => {
-  assert.deepEqual(flat(KO.board.event, 'board.event'), WANT);
+  assert.deepEqual(flat(KO.board.event, 'board.event'), CURRENT_WANT);
   const vi = flat(VI.board.event, 'board.event');
-  assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 18);
+  assert.deepEqual(Object.keys(vi).sort(), Object.keys(CURRENT_WANT).sort());
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 19);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const f = c.slice(c.indexOf('id="22f"'), c.indexOf('id="22g"'));
   const g = c.slice(c.indexOf('id="22g"'), c.indexOf('id="22h"'));
@@ -135,7 +137,7 @@ test('E4 ★글자 = 22f(RC37-Z 구성 줄 · 제목 다섯 + RC32-V 배지 · �
     assert.ok(g.includes(s), `반입본 22g 에 없는 글 — ${s}`);
   }
   // 새 글자 키가 이 18(배지 1 + 구성 줄 1 + 제목 5 + 저장 · 남겨 뒀어요 · 가득 · 계속하기 · 이벤트 태그 5 + 3종 6) 말고 board.event 아래에 더 없다.
-  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 18);
+  assert.equal(Object.keys(flat(KO.board.event, 'board.event')).length, 19);
 });
 
 /* ── 14d ────────────────────────────────────────────────────────────── */
@@ -145,7 +147,7 @@ test('E5 ★14d: 집계가 뜬 나무 판에서 카드 1장 — 글자 = 22f · 
   assert.equal(ev.length, 1);
   assert.equal(byClass(ev[0], 'board-event__badge')[0]._text, '이번 모임 구성');
   assert.equal(byClass(ev[0], 'board-event__count')[0]._text, '5명 중 3명이에요');
-  assert.equal(byClass(ev[0], 'board-event__title')[0]._text, '오늘은 앞장서는\n사람이 많은 날');
+  assert.equal(byClass(ev[0], 'board-event__title')[0]._text, CURRENT_WANT['board.event.title.wood']);
   assert.equal(byClass(ev[0], 'board-event__caption').length, 0, '캡션 줄이 남았다(EV5 삭제)');
   assert.equal(byClass(ev[0], 'board-event__save')[0]._text, '이 결과 저장');
   assert.equal(byClass(ev[0], 'board-event__continue')[0]._text, '계속하기');
@@ -168,7 +170,7 @@ test('E6 ★14d 는 원소 다섯 전부 · 집계가 뜬 판에서만(EV5) — 
 
 /* ── 14j ────────────────────────────────────────────────────────────── */
 /** 3종 글자(반입본 22g) — 판 seed 로 하나가 고른다(FX-D · 0431 §3 ⓖ). */
-const ROUND_WANT = [1, 2, 3].map((i) => [WANT[`board.event.rounds.${i}.title`], WANT[`board.event.rounds.${i}.caption`]]);
+const ROUND_WANT = [1, 2, 3].map((i) => [CURRENT_WANT[`board.event.rounds.${i}.title`], CURRENT_WANT[`board.event.rounds.${i}.caption`]]);
 
 test('E7 ★14j(FX-D ⓖ): 한 장 — 14d 가 선 판에서만 · 「계속하기」 뒤에야 보인다 · 3종 중 판 seed 로 하나(seed % 3) · 글자 = 22g · 배지 「이벤트」 · 시각 변형 클래스 0', () => {
   const board = boardFive();

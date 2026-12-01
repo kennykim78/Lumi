@@ -1,0 +1,23 @@
+[
+  {
+    "file": "i18n/ko.json",
+    "key": "/board/event/rounds/1/caption",
+    "rule": "ending",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/board/event/rounds/2/caption",
+    "rule": "ending",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/board/event/rounds/3/caption",
+    "rule": "ending",
+    "count": 1,
+    "after": 0
+  }
+]

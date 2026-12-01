@@ -448,6 +448,7 @@ function chemiHero(best, top, tc, t) {
     if (chips.childElementCount > 0) main.appendChild(chips);
   }
 
+  main.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
   return card;
 }
 
@@ -525,6 +526,14 @@ function renderEmptySlotCard(kind, labelOf, t, ctx = {}) {
  *   규칙은 **낼지 말지**만 정하고, 못 내면 **빈 자리 카드**가 그 자리를 지킨다.
  * ⚠️ 문구 전량 `t()` 경유(불변 #2).
  */
+function copyHelp(key, text) {
+  const node = document.createElement('p');
+  node.className = 't-body t-muted board-copy-help';
+  node.setAttribute('data-copy-help', key);
+  node.textContent = text;
+  return node;
+}
+
 function renderAggregateCard(agg, t) {
   const text = aggregateTexts(agg, t);   // 글자 해소 = web/boardAggregateText.js(낭독 모드와 한 곳 · 범위 밖이면 터진다)
   const el = document.createElement('div');
@@ -544,6 +553,7 @@ function renderAggregateCard(agg, t) {
   line.textContent = text.line;
   el.appendChild(title);
   el.appendChild(line);
+  el.appendChild(copyHelp('board.aggregate.help', t('board.aggregate.help')));
   return el;
 }
 
@@ -551,12 +561,14 @@ function renderBoardCard(card, board, labelOf, t, onShare) {
   const reasons = Array.isArray(card.reasons)
     ? card.reasons.map((r) => t('badge.' + r.axis + '.' + r.key))
     : undefined;
-  return BoardCard({
+  const node = BoardCard({
     card,
     title: labelOf(card.kind),
     reasons,
     onShareTap: typeof onShare === 'function' ? (c) => onShare(board, c) : undefined,
   });
+  node.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
+  return node;
 }
 
 /**
@@ -656,6 +668,14 @@ export function BoardView(board, labels, onShare) {
     }
     putItem(wrap, hero, false, best);
   }
+
+  const wrapIntro = document.createElement('section');
+  wrapIntro.className = 'stack stack--tight board-wrap-intro';
+  const wrapTitle = document.createElement('h2');
+  wrapTitle.className = 't-h2';
+  wrapTitle.textContent = t('board.wrapTitle');
+  wrapIntro.append(wrapTitle, copyHelp('board.wrapHelp', t('board.wrapHelp')));
+  putWrap(wrap, wrapIntro);
 
   // 자리 추천(seating ring · 모임 전속) — bestMatch 직후(콤프 순서). labels.seating 주입 시에만.
   //   V6-4c: 최고 케미 이웃 페어(seatingPlan 인접 최고 점수)를 강조·동적 캡션(콤프 "{A}·{B} 이웃…").

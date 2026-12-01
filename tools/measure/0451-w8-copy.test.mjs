@@ -1,3 +1,4 @@
+import {beforeW10Copy} from './0451-w10-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
@@ -13,7 +14,7 @@ test('W8 P0-1 22 + R9 23: 원문·확정본·전후표·생성 일치, 범위 �
  assert.equal(w8Rows.filter(r=>r.before===null).length,1);
  const before=json('tools/measure/fixtures/0451-w8-before.json');
  for(const f of buildW8()){
-  assert.equal(read(f.path),f.body,f.path);assert.ok(!f.body.includes('\r'));
+  assert.equal(JSON.stringify(beforeW10Copy(f.path,json(f.path)),null,2)+'\n',f.body,f.path);assert.ok(!f.body.includes('\r'));
   assert.deepEqual(beforeW8Copy(f.path,json(f.path)),before[f.path==='content/ko/_versions.json'?'versions':f.path],f.path+' 범위 밖');
  }
  const proposed=json('docs/copy-w8-1201-proposed.json');

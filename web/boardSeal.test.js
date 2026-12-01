@@ -15,6 +15,7 @@
  *   ★「다음 모임 개봉」은 **기기 시계 의존**이다 — 시험은 가짜 시계(주입한 ms)로만 결정론이다. 실제 시각으로는 재현되지 않는다.
  */
 import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
+import {beforeW10BoardDOM,afterW10Copy,w10Rows} from '../tools/measure/0451-w10-copy.mjs';
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -116,7 +117,7 @@ test('S2 ★꺼짐: 호출부는 플래그가 꺼지면 labels 에 seal 키를 �
 test('S3 ★꺼짐 = 보드 DOM 직렬화 sha = OFF_SHA_HEAD · 큐만 켠 판에 봉인 노드 0 · 꺼짐 스냅샷 키 집합 5', async () => {
   assert.ok(read('web/boardQueue.test.js').includes(`OFF_SHA_HEAD = '${OFF_SHA_HEAD}'`), 'boardQueue.test.js 의 sha 와 어긋났다');
   const off = await renderBoardOff(pathToFileURL(join(ROOT, 'web/boardView.js')).href, KO);
-  assert.equal(await sha(off), OFF_SHA_HEAD);
+  assert.equal(await sha(beforeW10BoardDOM(off)), OFF_SHA_HEAD);
   installFakeDom();
   for (const seal of [undefined, null, false]) {
     const el = BoardView(sixBoard(), { ...offLabels(t), queue: true, seal }, () => {});
@@ -128,10 +129,10 @@ test('S3 ★꺼짐 = 보드 DOM 직렬화 sha = OFF_SHA_HEAD · 큐만 켠 판�
 
 /* ── 글자 ───────────────────────────────────────────────────────────── */
 test('S4 ★글자 = 반입본 22h 원문(앞 셋 = RC32-V · 개봉 둘 = RC36-Z r3) · ko 키 5(새 2) · vi 패리티 [VI-TODO] 5 · 개봉 글자에 「봉인」 낱말 0', () => {
-  assert.deepEqual(flat(KO.board.seal, 'board.seal'), Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW8Copy('i18n/ko.json',key,value)])));
+  assert.deepEqual(flat(KO.board.seal, 'board.seal'), {...Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW8Copy('i18n/ko.json',key,value)])), 'board.seal.releasedHelp':w10Rows.find(r=>r.key==='board.seal.releasedHelp').after});
   const vi = flat(VI.board.seal, 'board.seal');
-  assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
-  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 8);
+  assert.deepEqual(Object.keys(vi).sort(), [...Object.keys(WANT),'board.seal.releasedHelp'].sort());
+  assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 9);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const h = c.slice(c.indexOf('id="22h"'), c.indexOf('id="22i"'));
   for (const k of ['board.seal.title', 'board.seal.caption', 'board.seal.done', 'board.seal.lastKicker', 'board.seal.lastCaption']) assert.ok(h.includes(WANT[k]), `RC32-V 22h 에 없는 글 — ${WANT[k]}`);

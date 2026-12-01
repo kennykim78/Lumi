@@ -12,6 +12,8 @@
  *     실제 `clearAllLocal` 실행(app.js 는 DOM 이 필요해 못 부른다 — 그 함수가 `clearHistory`·`clearPeople` 을 early return 앞에서 부르는 소스 구조 + 두 함수를 직접 부른 결과만 본다).
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
+import {beforeW10BoardDOM,afterW10Copy,w10Rows} from '../tools/measure/0451-w10-copy.mjs';
+import {afterW8Copy} from '../tools/measure/0451-w8-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -115,7 +117,7 @@ test('R2 ★꺼짐: 호출부는 플래그가 꺼지면 키를 아예 안 넣는
 test('R3 ★꺼짐 = 보드 DOM 직렬화 sha = OFF_SHA_HEAD · 꺼짐 스냅샷 바이트 = 키 집합 5(openedAt · agg 0)', async () => {
   assert.ok(read('web/boardQueue.test.js').includes(`OFF_SHA_HEAD = '${OFF_SHA_HEAD}'`), 'boardQueue.test.js 의 sha 와 어긋났다');
   const off = await renderBoardOff(pathToFileURL(join(ROOT, 'web/boardView.js')).href, KO);
-  assert.equal(await sha(off), OFF_SHA_HEAD);
+  assert.equal(await sha(beforeW10BoardDOM(off)), OFF_SHA_HEAD);
   const snap = H.buildSnapshot(room(), boardOf(AGG_WOOD), { date: TODAY, closeFriends: false, anonymousLabel: '익명' });
   assert.deepEqual(Object.keys(snap), ['roomId', 'date', 'memberNicknames', 'topPairs', 'closeFriends']);
   for (const r of [undefined, false, null, 0, 'true']) {
@@ -126,7 +128,7 @@ test('R3 ★꺼짐 = 보드 DOM 직렬화 sha = OFF_SHA_HEAD · 꺼짐 스냅샷
 
 /* ── 글자 ───────────────────────────────────────────────────────────── */
 test('R4 ★글자 = 반입본 22d · 22i 원문 · 새 ko 키 11 · vi 패리티 [VI-TODO] 11 · board.replay 아래 더 없다', () => {
-  assert.deepEqual(flat(KO.board.replay, 'board.replay'), WANT);
+  assert.deepEqual(flat(KO.board.replay, 'board.replay'), Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW8Copy('i18n/ko.json',key,value)])));
   const vi = flat(VI.board.replay, 'board.replay');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
   assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 11);
@@ -351,7 +353,7 @@ test('R14 ★목록: 행 = 그날 대표 문장(집계 제목 · 없으면 「{n
   const empty = R.createReplayList(t, [], { dateLabel: (d) => d });
   assert.equal(byClass(empty, 'board-replay-row').length, 0);
   assert.equal(byClass(empty, 'board-replay-empty__title')[0]._text, '아직 다시 볼 모임이 없어요');
-  assert.equal(byClass(empty, 'board-replay-empty__hint')[0]._text, '함께한 모임이 여기 하나씩 쌓여요');
+  assert.equal(byClass(empty, 'board-replay-empty__hint')[0]._text, afterW8Copy('i18n/ko.json','board.replay.emptyHint','함께한 모임이 여기 하나씩 쌓여요'));
 });
 
 /* ── 진입 · 배치 ────────────────────────────────────────────────────── */

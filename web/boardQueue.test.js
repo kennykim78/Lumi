@@ -10,6 +10,7 @@
  *   ★초록을 안전으로 읽지 마라 — 이 파일은 대역 DOM 이다. 화면은 웨이브 G 실렌더 캡처로만 본다.
  */
 import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
+import {beforeW10BoardDOM,afterW10Copy,w10Rows} from '../tools/measure/0451-w10-copy.mjs';
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -67,7 +68,7 @@ test('Q1 ★플래그 boardQueue — 기본 false · KR 켬(true) · VN 은 키 
 /* ── 꺼짐 = 바이트 동일 ───────────────────────────────────────────────── */
 test('Q2 ★꺼짐(queue 키 없음) 보드 DOM 직렬화 = HEAD 사본의 sha · queue 가 false/undefined 여도 같다', async () => {
   const off = await renderBoardOff(pathToFileURL(join(ROOT, 'web/boardView.js')).href, KO);
-  assert.equal(await sha(off), OFF_SHA_HEAD, '꺼짐 보드가 HEAD 와 바이트가 다르다');
+  assert.equal(await sha(beforeW10BoardDOM(off)), OFF_SHA_HEAD, '꺼짐 보드가 HEAD 와 바이트가 다르다');
   // 이 고정 보드가 분기를 실제로 지난다(좁은 관측 방지): 집계 카드 · 빈 자리 · villain · 좌석 · 랭킹 · 공유.
   for (const needle of ['board-card--aggregate', 'board-card--empty', 'villain', 'seating-ring', 'today-card__lucky-row', 'btn--primary']) {
     assert.ok(off.includes(needle), `고정 보드가 ${needle} 를 지나지 않는다`);
@@ -76,7 +77,7 @@ test('Q2 ★꺼짐(queue 키 없음) 보드 DOM 직렬화 = HEAD 사본의 sha �
     const same = JSON.stringify(fixtureBoards().map(({ name, board }) => ({
       name, dom: serialize(BoardView(board, { ...offLabels(t), queue: q }, () => {})),
     })));
-    assert.equal(await sha(same), OFF_SHA_HEAD, `queue=${q} 이 꺼짐과 다르다`);
+    assert.equal(await sha(beforeW10BoardDOM(same)), OFF_SHA_HEAD, `queue=${q} 이 꺼짐과 다르다`);
   }
 });
 

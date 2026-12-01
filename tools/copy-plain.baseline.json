@@ -4521,6 +4521,111 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/signal/wheel/status/mixed",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/cardHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/aggregate/help",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/recital/help",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/help",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/title/wood",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/title/fire",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/title/earth",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/title/metal",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/title/water",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/rounds/1/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/rounds/1/caption",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/rounds/2/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/rounds/2/caption",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/rounds/3/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/event/rounds/3/caption",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/wrapTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/wrapHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/emptySlot/minHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/emptySlot/ruleHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/emptySlot/hint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/board/seal/releasedHelp",
+      "exact": true
     }
   ],
   "files": {
@@ -13041,7 +13146,14 @@
       "/ritual/resultHelp": "sentence",
       "/couple/unlockedHelp": "sentence",
       "/discovery/context/changeHelp": "sentence",
-      "/join/readyHelp": "sentence"
+      "/join/readyHelp": "sentence",
+      "/board/cardHelp": "sentence",
+      "/board/aggregate/help": "sentence",
+      "/board/recital/help": "sentence",
+      "/board/event/help": "sentence",
+      "/board/wrapTitle": "sentence",
+      "/board/wrapHelp": "sentence",
+      "/board/seal/releasedHelp": "sentence"
     }
   },
   "violations": [
@@ -26927,24 +27039,6 @@
       "file": "i18n/ko.json",
       "key": "/board/event/save",
       "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/board/event/rounds/1/caption",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/board/event/rounds/2/caption",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/board/event/rounds/3/caption",
-      "rule": "ending",
       "count": 1
     },
     {

@@ -75,6 +75,7 @@ export function createEventCard(t, agg, ctx = {}) {
     head,
     mk('div', 'board-event__title', t(eventTitleKey(agg.traitKey))),
   );
+  el.append(mk('p', 't-body board-event__help', t('board.event.help')));
   const actions = mk('div', 'board-event__actions');
   const save = mk('button', 'board-event__save tap', t('board.event.save'));
   save.type = 'button';
