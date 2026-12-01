@@ -108,6 +108,19 @@ test('0450 B6 another tab saving or deleting after a failed write wins over the 
   }
 });
 
+test('0450 B7 a deletion after adopting another tab value does not bring that value back', () => {
+  for (const options of [{ failBirth: true }, { full: true }]) {
+    const store = storage(options);
+    withStorage(store, () => {
+      getSoloUser(NEW);
+      store.map.set(KEY, '2001-01-09');
+      assert.equal(getSelfBirth(), '2001-01-09');
+      store.map.delete(KEY);
+      assert.equal(getSelfBirth(), null);
+    });
+  }
+});
+
 test('0450 B5 successful writes release pending priority and keep later storage edits visible', () => {
   const failed = storage({ failBirth: true });
   withStorage(failed, () => {

@@ -359,15 +359,9 @@ export function getSelfBirth() {
     _selfBirthPending = false;
     _memorySelfBirth = now;
   }
-  try {
-    if (typeof localStorage !== 'undefined') {
-      const b = localStorage.getItem(SELF_BIRTH_KEY);
-      if (b) return b;
-    }
-  } catch {
-    /* 읽기 차단 → 메모리 폴백(쓰기 탐침 없음) */
-  }
-  return _memorySelfBirth;
+  // 읽혔는데 없으면 「삭제」다. 못 읽을 때만 메모리 폴백(쓰기 탐침 없음).
+  const stored = peekStoredBirth();
+  return stored === undefined ? _memorySelfBirth : stored || null;
 }
 
 /**
