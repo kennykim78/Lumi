@@ -429,6 +429,7 @@ export function getSelfBirthCal() {
 export function clearSelfMemory() {
   _memorySelfBirth = null;
   _selfBirthPending = false;
+  _selfBirthBase = undefined;
   _memorySelfHour = null;
   _memorySelfName = null;
   _memorySelfCal = null;
