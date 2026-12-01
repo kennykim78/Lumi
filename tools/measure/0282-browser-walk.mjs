@@ -212,6 +212,12 @@ async function walkOne(browser, base, sample, opts = {}) {
     if (!await start.isVisible()) return stop(0, '온보딩 시작 버튼이 **안 보인다**');
     await start.click();
     await page.waitForTimeout(400);
+    /* 0451③ 환영 안내는 「다음」을 눌러야 넘어간다 — 보이면 누른다. */
+    const welcomeNext = page.getByRole('button', { name: '다음', exact: true });
+    if (await welcomeNext.first().isVisible().catch(() => false)) {
+      await welcomeNext.first().click();
+      await page.waitForTimeout(300);
+    }
 
     /* ── 문 뒤 라우트로 — ⚠️링크가 없어서 주소로 간다(사양 · `0275` ■2). ─────────── */
     await timedGoto(page, `${base}/public/index.html#/v2/today`, "#/v2/today", gotoLog);

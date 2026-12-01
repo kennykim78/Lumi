@@ -113,6 +113,7 @@ async function open(browser, base, sample, width) {
     await page.locator('#onb-birth').click();
     await page.locator('#onb-birth').type(sample.birth.replace(/-/g, ''), { delay: 10 });
     await page.locator('[data-act="start"]').click();
+    await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
     // 이번 표본 저장 + 환영 화면 완료 + 라우팅 활성화(탭바 생성)를 기다린다.
     await page.waitForFunction((birth) => localStorage.getItem('lumi:selfBirth') === birth
       && localStorage.getItem('lumi:ageConfirmed') === '1'

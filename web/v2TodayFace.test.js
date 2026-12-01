@@ -231,6 +231,13 @@ function walk() {
 
 const OPTS = { skip: SKIP, timeout: 240000 };
 
+/** 0451③ 설명체 — 값에 「. 」가 있으면 화면이 첫 문장(제목)과 나머지(본문) 두 줄로 세운다(`explainedLine`). 둘 다 보여야 보인 것이다. */
+function hasExplained(texts, value) {
+  if (texts.includes(value)) return true;
+  const at = value.indexOf('. ');
+  return at >= 0 && texts.includes(value.slice(0, at + 1).trim()) && texts.includes(value.slice(at + 1).trim());
+}
+
 test('F0 다섯 판 완주 — 못 걸으면 아래 셋은 뜻이 없다', OPTS, async () => {
   const { rows } = await walk();
   assert.equal(rows.length, 5);
@@ -286,7 +293,7 @@ test('F3 ★걸음 ③ 뽑기 전 — {q3} 문장과 「뽑기」가 보인다(�
     /* ★★뽑기 전은 네 도구 모두 **걸음 ③ 화면**이다(2026-09-28 · `0311 §5` 2-b — 앞 판은 주사위만 · 컴프 `8a` 「다음」 → 4b~4d ④). */
     const pre = got.pre3;
     assert.ok(pre, `${s.instrument}: 뽑기 전 상태를 못 들었다`);
-    assert.ok(pre.texts.includes(q3), `★${s.instrument}: 뽑기 전에 {q3} 가 안 보인다`);
+    assert.ok(hasExplained(pre.texts, q3), `★${s.instrument}: 뽑기 전에 {q3} 가 안 보인다`);
     assert.ok(pre.buttons.includes(drawCta), `★${s.instrument}: 뽑기 전에 「${drawCta}」가 안 보인다`);
     checked += 1;
   }
@@ -310,7 +317,7 @@ test('F4 RC40 — 주사위 행동 전 눈 셋 · 행동 후 장식 DOM 0 · 반
   assert.deepEqual(got.diceActed, [], 'RC40: decoration removed; reaction below retains the result');
   assert.deepEqual(got.pre.buttons, [ko.v2steps.next], `★굴린 뒤 버튼이 「${ko.v2steps.next}」 하나가 아니다 — ${got.pre.buttons}`);
   const q3 = packValue('{q3}', 'today');
-  assert.equal(got.pre.texts.includes(q3), false, '★굴린 뒤(걸음 ②)에 {q3} 가 섰다 — 컴프 8a 에는 없다');
+  assert.equal(hasExplained(got.pre.texts, q3), false, '★굴린 뒤(걸음 ②)에 {q3} 가 섰다 — 컴프 8a 에는 없다');
   // 반응 카드 = 7b ③(「오늘 운」 {flow} · 「풀이」 {interp})
   const trace = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, {});
   const flow = packValue('{flow}', `지지 ${trace.flow.day.pillar.branch}`);

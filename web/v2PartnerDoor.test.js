@@ -276,7 +276,10 @@ test('PA ★걸음 ① 「상대의 오늘 보기 ›」 → 폼 0 · 제목에 
     assert.equal(r.cur.signal, r.card, `${k} ★상대 보기 한 줄 ≠ 걸음 ① 오른쪽 카드 한 줄(같은 사람 · 같은 날)`);
     assert.equal(r.cur.backVisible, true, `${k} 「궁합 걸음으로」 가 안 보인다`);
     assert.equal(r.cur.hash.includes(TARGET.replace(/-/g, '')) || r.cur.hash.includes(TARGET), false, `${k} ★주소에 상대 생일(${r.cur.hash})`);
-    assert.deepEqual(r.reqsInCurious, [], `${k} ★문 왕복 동안 요청 ${JSON.stringify(r.reqsInCurious)}`);
+    /* 0451③ 문 화면에 제목·안내 글자가 늘어 글꼴 조각(unicode-range 부분집합) 하나가 처음 내려받힌다 — 정적 글꼴 파일은 데이터 요청이 아니다.
+       이 단언의 뜻(생일·이름이 어디로도 안 나간다)은 글꼴 밖 요청 0 으로 그대로 지킨다. */
+    const dataReqs = r.reqsInCurious.filter((u) => !/^\/public\/assets\/fonts\/[^?]+\.woff2$/.test(String(u)));
+    assert.deepEqual(dataReqs, [], `${k} ★문 왕복 동안 요청 ${JSON.stringify(r.reqsInCurious)}`);
   }
 });
 

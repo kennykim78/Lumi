@@ -175,7 +175,7 @@ test('B2 3-12 만세력의 원문 다음에 기존 설정 링크 제공', async 
   await root.locator('.v2-step__next:visible').first().click();
   await root.locator('.v2-step__act:visible').first().click();
   await root.locator('.v2-step__precision').waitFor();
-  assert.match(await root.locator('.v2-step__precision').innerText(),/때가 비어/);
+  assert.match(await root.locator('.v2-step__precision').innerText(),/시각에 해당하는 칸은 비워 두었어요/); // 0451③ 설명체 문구(옛: 「때가 비어」)
   assert.equal(await root.getByRole('link',{name:'설정에서 태어난 시 넣기'}).getAttribute('href'),'#/settings');
   await evidence(page,'almanac-settings');
 });

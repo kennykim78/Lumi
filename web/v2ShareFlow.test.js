@@ -331,7 +331,26 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       t.diagnostic(`[F5] 제외 바늘 ${dropped.length}: ${[...new Set(dropped)].join(' · ')}(한 글자)`);
       const needles = [...new Set([...fixed, ...fromDom])];
       const blob = `${s.args.join('\n')}\n${s.fill.join('\n')}`;
-      const hits = needles.filter((n) => blob.includes(n));
+      /* 0451③ 설명체 story 는 「사주 풀이에서는 …」처럼 라벨 낱말(「풀이」)을 본문에 쓴다. story 는 팩의 공유 문장이라 유출이 아니다 —
+         **일반 라벨 바늘**만 story 를 뺀 나머지(인자의 다른 칸 · 카드 라벨 글자)에서 찾는다. 이름·생일·화면에서 읽은 바늘은 전체 blob 그대로. */
+      const LABEL_NEEDLES = new Set([KO.v2steps.faceLover, KO.v2steps.myToday, KO.v2steps.interpLabel]);
+      /* story 는 인자의 한 칸(JSON)이고, 카드에서는 여러 줄 fillText 로 쪼개 그린다 — 칸과 줄 조각(8자 이상 · story 의 부분 문자열)을 뺀다. */
+      const argsNoStory = s.args.map((a) => { try { return JSON.stringify(JSON.parse(a).map(({ story, ...rest }) => rest)); } catch { return a; } });
+      const fillNoStory = (() => {
+        const norm = (x) => String(x).replace(/\s+/g, '');
+        const target = norm(atC.story);
+        for (let i = 0; i < s.fill.length; i += 1) {
+          let acc = '';
+          for (let j = i; j < s.fill.length; j += 1) {
+            acc += norm(s.fill[j]);
+            if (acc === target) return [...s.fill.slice(0, i), ...s.fill.slice(j + 1)];   // story 를 이룬 연속 줄 묶음만 뺀다
+            if (!target.startsWith(acc)) break;
+          }
+        }
+        return s.fill;   // 묶음을 못 찾으면 아무것도 안 뺀다(= 옛 판정 그대로 · 조용히 약해지지 않는다)
+      })();
+      const blobNoStory = `${argsNoStory.join('\n')}\n${fillNoStory.join('\n')}`;
+      const hits = needles.filter((n) => (LABEL_NEEDLES.has(n) ? blobNoStory : blob).includes(n));
       const seen = Object.fromEntries(Object.entries(atC.needles).map(([k, v]) => [k, v.length]));
       t.diagnostic(`[F5] 바늘 ${needles.length}(입력 ${fixed.length} + 화면 ${fromDom.length} · 칸별 ${JSON.stringify(seen)}) · 인자+fillText 에 걸린 것 ${hits.length}${hits.length ? ': ' + hits.join(' · ') : ''}`);
       assert.ok(atC.needles.understand.length >= 1 && atC.needles.interp.length >= 1 && atC.needles.score.length >= 1

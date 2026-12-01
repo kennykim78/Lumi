@@ -710,7 +710,8 @@ test('B5 플래그 — 꺼짐 = notFound · 문 행 0 · 켜짐 + 포인터 = �
   try {
     await B.page.goto(`${ENV.base}/public/index.html#/v2`);
     await B.page.waitForSelector('[data-role="resume"]');
-    const first = await B.page.evaluate(() => document.querySelector('.v2-door').children[1].getAttribute('data-role'));
+    /* 0451③ 문 위에 제목·안내 문단이 섰다 — 「맨 위 행」 = 목록(.v2-door__list) 바로 앞 형제. */
+    const first = await B.page.evaluate(() => document.querySelector('.v2-door__list').previousElementSibling.getAttribute('data-role'));
     assert.equal(first, 'resume', '★다시 열기 행이 목록 맨 위가 아니다');
     assert.equal(await B.page.$$eval('[data-role="resume"]', (n) => n.length), 1);
     assert.ok((await B.page.$eval('.v2-room__resume-go', (a) => a.getAttribute('href'))).endsWith('id=abc'));

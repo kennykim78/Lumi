@@ -303,14 +303,19 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
   assert.deepEqual(Object.keys(PARENT_EXPECT.others), OTHER_ROWS, '고정본 행 목록');
   /* ★2026-11-23(RC38-UX 글자 표 · saju.hourUnknown 「모름」 → 「몰라요」) — 고정본은 부모 커밋 바이트 그대로 두고 **의도된 글자 차이를 목록으로** 적용한다
    *   (고정본을 고치면 「부모 그대로」가 사라진다). 차이 1 개 · 적용 자리는 정확히 1 곳이어야 한다(0 곳 = 조용한 무작동). */
-  const COPY_DELTA = [['hour', '<option value="unknown">모름</option>', '<option value="unknown">몰라요</option>']];
+  const COPY_DELTA = [
+    ['hour', '<option value="unknown">모름</option>', '<option value="unknown">몰라요</option>'],
+    /* 0451③ 설명체 — 옛 안내 한 줄(t-caption · 「…4주 사주가 완성돼요」)이 설명 문단(t-body-relaxed)으로 바뀌었다. */
+    ['hour', '<p class="t-caption t-muted">태어난 시를 알면 4주 사주가 완성돼요</p>', `<p class="t-body-relaxed t-muted">${KO.settings.hourPrompt}</p>`],
+  ];
   // RC40 SETTINGS-EDIT 5곳 + DELETE 1곳. 부모 고정본은 보존하고 각각 정확히 1회 적용한다.
   const oldSave = `<button class="btn btn--ghost tap" type="button">${KO.common.save}</button>`;
   const actions = `<div class="settings-editor__actions"><button class="btn btn--ghost tap" type="button">${KO.common.cancel}</button>${oldSave}</div>`;
   const EDIT_DELTA = [
     ['name', oldSave, actions],
-    ['name', `<p class="t-caption t-muted">${KO.settings.selfNameHint}</p><input`, `<label class="field"><span class="field__label">${KO.settings.rowName}</span><input`],
-    ['name', `placeholder="${KO.me}">`, `placeholder="${KO.me}"></label><p class="t-caption t-muted">${KO.settings.selfNameHint}</p>`],
+    /* 0451③ — 부모 고정본의 안내 글자는 옛 판(「화면에 표시되는 이름이에요 · …」)이다. 찾는 쪽만 옛 글자로, 바꿔 넣는 쪽은 새 팩 글자(KO)다. */
+    ['name', '<p class="t-caption t-muted">화면에 표시되는 이름이에요 · 이 기기에만 저장돼요</p><input', `<label class="field"><span class="field__label">${KO.settings.rowName}</span><input`],
+    ['name', `placeholder="${KO.me}">`, `placeholder="${KO.me}"></label><p class="t-body-relaxed t-muted">${KO.settings.selfNameHint}</p>`],
     ['hour', oldSave, actions],
     ['language', '</select></label>', `</select><p class="t-caption t-muted">${KO.settings.languageImmediate}</p></label>`],
     ['delete', `<div data-slot="delete" class="settings-editor" data-built="1"><div class="stack--tight stack"><button class="btn btn--primary btn--block tap" type="button">${KO.settings.deleteData}</button></div></div>`, '<div data-slot="delete" class="settings-editor" hidden=""></div>'],

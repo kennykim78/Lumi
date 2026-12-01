@@ -206,8 +206,8 @@ test('SE2 생일/생시 공통 원복, 성별 null 미선택→몰라요→null 
 });
 
 test('SE3 언어 안내 ko/vi · 버튼 0 · 선택 즉시 저장/reload · 360/390',async()=>{
-  assert.equal(dict.ko.settings.languageImmediate,'고르면 바로 적용돼요.');
-  assert.equal(dict.vi.settings.languageImmediate,'[VI-TODO] Lựa chọn được áp dụng ngay.');
+  assert.equal(dict.ko.settings.languageImmediate,'화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.'); // 0451③ 설명체
+  assert.equal(dict.vi.settings.languageImmediate,'[VI-TODO] 화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.'); // 0451③ vi 도 임시 표지 + 설명체
   const browser=await launch();
   const rounds=[];
   try { for(const width of [360,390]) for(let n=0;n<3;n++) {

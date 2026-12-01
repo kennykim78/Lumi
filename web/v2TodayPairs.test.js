@@ -206,6 +206,13 @@ function walk() {
 
 const OPTS = { skip: SKIP, timeout: 240000 };
 
+/** 0451③ 설명체 — 값에 「. 」가 있으면 화면이 첫 문장(제목)과 나머지(본문) 두 줄로 세운다(`explainedLine`). 둘 다 보여야 보인 것이다. */
+function hasExplained(texts, value) {
+  if (texts.includes(value)) return true;
+  const at = value.indexOf('. ');
+  return at >= 0 && texts.includes(value.slice(0, at + 1).trim()) && texts.includes(value.slice(at + 1).trim());
+}
+
 test('L0 네 판 완주 — 못 걸으면 잠금이 뜻이 없다', OPTS, async (t) => {
   const { rows } = await walk();
   /* ★판마다 goto 판별 줄(`0323 §6-B ③` · RW 가족) — 부하에서 `page.goto` 가 넘치면 「늦음/안 보임」이 여기 선다.
@@ -250,14 +257,14 @@ test('A2 ★★걸음 ③ 뽑기 전이 따로 선다 — 네 도구 · 걸음 �
     assert.deepEqual(s.screen.countTexts, [count3], `★${at}: 보이는 걸음 수 글자가 「${count3}」 하나가 아니다`);
     assert.equal(s.screen.summaries.length, 1, `★${at}: 걸음 2 요약 줄이 ${s.screen.summaries.length}`);
     assert.ok(s.screen.summaries[0].value, `★${at}: 걸음 2 요약 줄 값이 비었다`);
-    assert.ok(s.screen.leaves.includes(q3), `★${at}: {q3} 가 안 보인다`);
+    assert.ok(hasExplained(s.screen.leaves, q3), `★${at}: {q3} 가 안 보인다`);
     assert.deepEqual(s.screen.buttons, [draw], `★${at}: 버튼이 「뽑기」 하나가 아니다`);
   }
   const react = seen.filter((s) => s.state === '②반응');
   assert.equal(react.length, 4, '② 반응을 네 도구에서 다 못 봤다');
   for (const s of react) {
     assert.deepEqual(s.screen.buttons, [ko.next], `★${s.instrument} ② 반응: 버튼이 「${ko.next}」 하나가 아니다 — ${s.screen.buttons}`);
-    assert.equal(s.screen.leaves.includes(q3), false, `★${s.instrument} ② 반응: {q3} 가 ② 화면에 섰다`);
+    assert.equal(hasExplained(s.screen.leaves, q3), false, `★${s.instrument} ② 반응: {q3} 가 ② 화면에 섰다`);
     assert.deepEqual(s.screen.bar, [{ filled: 2, total: 4 }], `★${s.instrument} ② 반응: 걸음 칸이 2/4 가 아니다`);
   }
   /* 뽑은 뒤(③후) 요약 줄은 내려간다(5a ②). */
@@ -346,7 +353,8 @@ test('A6 ★★③전 걸음 2 요약 줄 첫 조각 = 도구 이름(09장 154�
   for (const s of pre) {
     const v = s.screen.summaries[0] && s.screen.summaries[0].value;
     assert.ok(v, `★${s.instrument}: 요약 줄 값이 없다`);
-    assert.equal(v.split(' · ')[0], NAME[s.instrument], `★${s.instrument}: 요약 줄 첫 조각이 도구 이름 「${NAME[s.instrument]}」 이 아니다 — 「${v}」`);
+    /* 0451③ 요약 조각은 줄바꿈으로 잇는다(`summaryText`) — 글자 모음에선 공백으로 접힌다. 첫 조각 = 이름 뒤에 공백(또는 끝). */
+    assert.equal(v === NAME[s.instrument] || v.startsWith(`${NAME[s.instrument]} `) ? NAME[s.instrument] : v.split(' · ')[0], NAME[s.instrument], `★${s.instrument}: 요약 줄 첫 조각이 도구 이름 「${NAME[s.instrument]}」 이 아니다 — 「${v}」`);
     for (const sen of sentences) assert.equal(v.includes(sen), false, `★${s.instrument}: 요약 줄에 도구 문장이 섰다 — 「${sen}」`);
   }
 });
