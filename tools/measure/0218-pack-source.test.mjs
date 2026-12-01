@@ -41,7 +41,17 @@ export function sourceBlobs() {
     .map((n) => ({ what: `supervisor/${n}`, src: readFileSync(join(SUP, n), 'utf8') }));
   const packs = readdirSync(OLD).filter((n) => n.endsWith('.json'))
     .map((n) => ({ what: `content/ko/${n}`, src: readFileSync(join(OLD, n), 'utf8') }));
-  return [...orders, ...packs];
+  /* ③ **0451③ 확정 문구**(총괄 승인 2026-12-02) — `docs/copy-*` 의 확정문 JSON 과, 전후표 md 의
+     **마지막 칸(고친 뒤)** 만. 전후표의 앞 칸(옛 글자)은 출처로 치지 않는다. */
+  const approved = readdirSync(join(ROOT, 'docs')).filter((n) => /^copy-.*((approved|resolutions)\.json|amend\.md)$/.test(n))
+    .map((n) => {
+      const src = readFileSync(join(ROOT, 'docs', n), 'utf8');
+      if (!n.endsWith('.md')) return { what: `docs/${n}`, src };
+      const after = src.split('\n').filter((l) => l.startsWith('|'))
+        .map((l) => l.replace(/\|\s*$/, '').split('|').pop().trim().replace(/^`|`$/g, ''));
+      return { what: `docs/${n}`, src: after.join('\n') };
+    });
+  return [...orders, ...packs, ...approved];
 }
 
 /** JSON 안의 문장은 `"` 로 감싸여 이스케이프될 수 있다 — 두 모양을 다 본다. */
@@ -77,8 +87,10 @@ test('S3 — 출처 둘이 **둘 다 실제로 쓰인다**(한쪽만 쓰이면 �
   const blobs = sourceBlobs();
   const vals = newPackValues();
   const from = vals.map((v) => inSource(v.text, blobs)).filter(Boolean);
-  const kinds = new Set(from.map((b) => (b.what.startsWith('supervisor/') ? '발주' : '옛 팩')));
-  assert.deepEqual([...kinds].sort(), ['발주', '옛 팩'],
+  const kinds = new Set(from.map((b) => (b.what.startsWith('supervisor/') ? '발주'
+    : b.what.startsWith('docs/') ? '확정 문구' : '옛 팩')));
+  // 0451③ 이 옛 팩에서 옮겨 온 문장을 전부 다시 써서, 지금 쓰이는 출처는 발주와 확정 문구 둘이다.
+  assert.deepEqual([...kinds].sort(), ['발주', '확정 문구'],
     `출처가 한 종류뿐이다(${[...kinds].join(',')}) — 다른 축은 아직 안 잼`);
 });
 

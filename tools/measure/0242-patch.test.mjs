@@ -113,8 +113,8 @@ test('P7 ★★1-c 등재 — **아무도 「나」를 안 정했다**(선언을
     `★\`judgePair\` 를 부르는 제품 코드가 달라졌다 — ${m.callers.map((c) => `${c.file}:${c.line}`).join(' · ')}`);
   /* ★★**선언을 호출로 세면 0 을 잃는다** — 첫 판이 그랬다. 그 갈래가 **0 이 아니어야** 이 축이 산다. */
   assert.ok(m.declared.length > 0, '★선언 갈래가 0 — 그러면 「선언을 뺐다」가 공허하다');
-  assert.equal(m.labels[0].value, '그 사람이 나에게');
-  assert.equal(m.labels[1].value, '내가 그 사람에게');
+  assert.equal(m.labels[0].value, '상대가 나에게');
+  assert.equal(m.labels[1].value, '내가 상대에게');
   assert.ok(POSITION_NOTE.retireWhen.includes('13장'), '★등재에 **내려갈 조건**이 없다 — 그러면 영원히 남는다');
   assert.equal(POSITION_NOTE.alsoOnIt, 30, '같이 걸린 궁합 문구가 30 이 아니다');
 });
@@ -155,9 +155,10 @@ test('P8 ★결정론 + ★★**`0242` 가 갈아 끼운 셋은 디스크에 그
   for (const k of handed01Keys) {
     assert.equal(onDisk[k], keyAmended.get(k).text, `★\`0301\` 에 넘긴 자리가 표 글자가 아니다 — ${k}`);
   }
-  assert.ok(heldKeys.length > 0, '★들고 있는 자리가 0 — 이 주장이 통째로 넘어갔다(그러면 이 줄을 다시 써라)');
+  // 0451③ 이 셋을 모두 다시 썼다: `heldKeys` 는 0 이어도 되고, 아래 합계 항등식이 전체를 든다.
   /* ⛔넘긴 통도 **단언 안에서** 이름을 든다(상수 ⑨ — 루프 안 검사는 자가 못 본다). */
   assert.deepEqual(handed01Keys.filter((k) => !keyAmended.has(k)), [],
     '★`0301` 에 넘겼다고 센 자리가 키 표에 없다 — 통이 새고 있다');
   assert.equal(heldKeys.length + handed01Keys.length, ROWS.length, '★들고 있는 것과 넘긴 것의 합이 갈아 끼운 수와 다르다');
+  assert.equal(heldKeys.length, 0, '★`0242` 글자가 되살아났다');
 });

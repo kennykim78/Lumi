@@ -27,6 +27,8 @@ test('W6 모든 셀 exact strict·위반 0, 기준선 감소 사슬, 위반 주�
  const b=loadBaseline(),docs=readDocuments(),result=audit(docs,b);
  assert.equal(result.ok,true,JSON.stringify({errors:result.errors,regressions:result.regressions}));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
+ // 합계만 보면 통끼리 뒤바뀌어도 모른다: 통마다 따로 못 박는다.
+ assert.equal(b.violations.length,2385);assert.equal(w12Reductions.filter(r=>r.after===0).length,2);assert.equal(w10Reductions.filter(r=>r.after===0).length,3);assert.equal(w8Reductions.filter(r=>r.after===0).length,4);assert.equal(w6Reductions.length,5);
  assert.equal(b.violations.length+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
  assert.ok(w6Reductions.every(r=>r.after===0));
  for(const r of w6Rows)assert.ok(b.strict.some(s=>s.file===r.file&&s.keyPrefix===r.pointer&&s.exact),r.key);

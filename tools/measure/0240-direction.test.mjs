@@ -107,10 +107,10 @@ test('D8 ★★`{position}` 자리의 방향은 **등재가 아니라 팩 값에
   const sites = siteCheck();
   const pos = sites.find((s) => s.jsonKey);
   assert.ok(pos, '★JSON 키로 묻는 자리가 없다 — 문자열로 찾으면 두 자리를 못 가른다');
-  assert.equal(pos.value, '그 사람이 나에게');
+  assert.equal(pos.value, '상대가 나에게');
   assert.equal(pos.says, '상대→나');
   /* ★**옛 글자는 사라진 게 아니라 이웃 자리로 갔다** — 그래서 니들이 아니라 키로 묻는다. */
   const step = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
-  assert.equal(step['step.position-cardName.5'], '내가 그 사람에게',
+  assert.equal(step['step.position-cardName.5'], '내가 상대에게',
     '★`bToA` 자리가 옛 글자를 안 받았다 — 두 라벨은 **맞바꾼 것**이다');
 });

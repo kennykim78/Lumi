@@ -277,7 +277,7 @@ export function siteCheck(sites = SITES) {
       const value = has ? obj[s.jsonKey] : null;
       /* ★★**방향을 등재에서 안 읽고 값에서 읽는다** — 라벨이 바뀌면 이 자리의 판정도 **따라 바뀌어야** 한다.
        *   ⛔`says` 를 손으로 박아 두면 팩을 도로 뒤집어도 **초록인 채**로 남는다(사본이 썩는다). */
-      const says = value === '그 사람이 나에게' ? '상대→나' : (value === '내가 그 사람에게' ? '나→상대' : null);
+      const says = value === '상대가 나에게' ? '상대→나' : (value === '내가 상대에게' ? '나→상대' : null);
       return { ...s, found: has && says !== null, line: has ? s.jsonKey : null, value, says: says || s.says };
     }
     const idx = body.split('\n').findIndex((l) => l.includes(s.needle));

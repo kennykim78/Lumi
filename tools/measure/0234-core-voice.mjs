@@ -137,7 +137,9 @@ export function predicateRisk(list = rows()) {
    (이 자는 보고서 `left` 로 찍는다 · 시험은 등재 ⊆ 후보만 든다). */
 /* ★★**새 등재 둘**(2026-09-29 · `0319 §3 2` — 감독이 읽고 뺐다) — 둘 다 첫 마디가 **서술어**로 끝난다
    (체언 종결 아님 · 오독 없음 · 짧아서 길이 잣대에 걸렸을 뿐). 옛 두 줄 기록(`READ_OUT_RETIRED_0317`)은 그대로 둔다. */
-export const READ_OUT = Object.freeze([
+// 0451③ 이 core 44 를 다시 써서 아래 두 등재는 후보가 아니게 됐다 — 기록으로만 둔다(아무도 안 읽는다).
+export const READ_OUT = Object.freeze([]);
+const READ_OUT_RETIRED_0451 = Object.freeze([
   {
     key: 'tarot.emperor.up.core',
     why: '「기준이 분명해요.」 — 서술어로 끝난다(형용사 `분명하다` + `요` · 체언 종결 아님) ⇒ ¬A 가 **맞다**(오독 아님). '

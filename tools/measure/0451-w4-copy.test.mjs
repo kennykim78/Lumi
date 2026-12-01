@@ -42,6 +42,8 @@ test('W4 strict 470키·위반 0·기준선 감소; 위반 주입 검출',()=>{
  const baseline=loadBaseline(),docs=readDocuments(),result=audit(docs,baseline);
  assert.equal(result.ok,true,JSON.stringify(result.regressions));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
+ // 합계만 보면 통끼리 뒤바뀌어도 모른다: 통마다 따로 못 박는다.
+ assert.equal(baseline.violations.length,2385);assert.equal(w12Reductions.filter(r=>r.after===0).length,2);assert.equal(w10Reductions.filter(r=>r.after===0).length,3);assert.equal(w8Reductions.filter(r=>r.after===0).length,4);assert.equal(w6Reductions.length,5);
  assert.equal(baseline.violations.length+w12Reductions.filter(r=>r.after===0).length+w10Reductions.filter(r=>r.after===0).length+w6Reductions.length+w8Reductions.filter(r=>r.after===0).length,2399);
  const reductions=json('tools/measure/fixtures/0451-w4-baseline-reductions.json');
  assert.equal(reductions.length,195);assert.ok(reductions.every(r=>r.after===0));

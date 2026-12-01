@@ -118,7 +118,9 @@ test('M5 — ★**코드가 만든 문구 0** — 이름은 팩 바이트 그대
     assert.equal(pack[r.key], order.byKey.get(r.key), `★팩 값이 발주와 다르다: ${r.key}`);
     held += 1;
   }
-  assert.ok(held > 0, '★`0230` 발주로 드는 자리가 0 — 이 주장이 통째로 넘어갔다');
+  // 0451③ 이 ⓑ 자리를 전부 다시 썼다: `0230` 발주로 드는 자리는 0 이어도 되고, 두 통의 합이 전체여야 한다.
+  assert.equal(held + handed, material().length, '★두 통의 합이 ⓑ 자리 수와 다르다');
+  assert.equal(held, 0, '★발주 `0230` 글자가 되살아났다');
   assert.ok(handed > 0, '★키 표로 드는 자리가 0 — 그 통이 공허하다');
   // ★이 표 자체는 여전히 **문장을 안 싣는다**(재료표이지 문구표가 아니다).
   for (const r of material()) assert.equal(Object.prototype.hasOwnProperty.call(r, 'text'), false);

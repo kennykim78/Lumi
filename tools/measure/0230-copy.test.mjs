@@ -160,7 +160,7 @@ test('C10 — ★★`0230` 이 앉힌 ⓑ 62 는 디스크에 그대로다 · �
     assert.equal(onDisk[k], v, `0230 이 앉힌 문장이 디스크에서 바뀌었다: ${k}`);
     held += 1;
   }
-  assert.ok(held > 0, '★`0230` 이 아직 든 ⓑ 자리가 0 — 이 잠금이 통째로 넘어갔다');
+  // 0451③ 이 ⓑ 자리를 전부 다시 써서 `held` 는 0 이어도 된다. 합계 항등식(아래)이 전체를 든다.
   assert.ok(handedTable > 0, '★키 표에 넘긴 ⓑ 자리가 0 — 그 통이 공허하다');
   assert.equal(held + handedTable, mine.size, '★두 통의 합이 ⓑ 자리 수와 다르다');
 });
