@@ -18,6 +18,8 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const STEP = JSON.parse(read('content/ko/_v2/step.json'));
 const BANDS = [1, 2, 3, 4, 5].map((i) => STEP[`step.score.${i}`]);
+/* 컴프 판은 0451③ 이전 띠 이름을 그대로 쓴다 — 대조는 시안 이름 + 지금 팩 이름. */
+const COMP_BANDS = [...BANDS, '아주 좋아요', '조심할 때예요', '버틸 때예요'];
 
 /** 규칙 몸통 — 선택자 목록에 `sel` 이 단독 항목으로 든 규칙(쉼표 묶음 포함). */
 function rulesFor(css, sel) {
@@ -39,7 +41,7 @@ test('B1 ★★리포트 밴드 배지 바탕 = var(--v2-band-soft) · 그 토�
   const comp = [];
   for (const f of ['_comp-import/live-Lumi-v2.dc.html', '_comp-import/incoming/RC16-D-today-steps.dc.html', '_comp-import/incoming/RC17-E-steps.dc.html']) {
     for (const m of read(f).matchAll(/<span style="[^"]*background:([^;"]+);[^"]*border-radius:999px[^"]*">([^<]+)<\/span>/g)) {
-      if (BANDS.includes(m[2].trim())) comp.push(m[1].trim().toUpperCase());
+      if (COMP_BANDS.includes(m[2].trim())) comp.push(m[1].trim().toUpperCase());
     }
   }
   assert.ok(comp.length >= 30, `★컴프 밴드 알약을 ${comp.length} 개만 찾았다(자가 좁아졌다)`);

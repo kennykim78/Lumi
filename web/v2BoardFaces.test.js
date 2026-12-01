@@ -107,6 +107,8 @@ async function walkOne(browser, base, sample) {
     await page.locator('[data-act="optRow"][data-row="hour"]').click();   // 0394 SS — 접힌 「태어난 시 (선택)」 행을 편다(판 RC29-S 20b)
     await page.locator('#onb-hour').selectOption(String(SELF.hour));
     await page.locator('[data-act="start"]').click();
+    /* 0451③ 환영 안내는 「다음」을 눌러야 홈으로 넘어간다. */
+    await page.getByRole('button', { name: '다음', exact: true }).click();
     await page.waitForTimeout(400);
 
     await page.goto(url('#/v2/board'), { waitUntil: 'domcontentloaded' });

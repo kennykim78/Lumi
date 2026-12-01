@@ -200,6 +200,8 @@ async function oneRun(browser, base) {
   await page.locator('.birth-picker__month').selectOption(String(month));
   await page.locator(`[data-day="${day}"]`).click();
   await page.locator('[data-act="start"]').click();
+  /* 0451③ 환영 안내는 「다음」을 눌러야 홈으로 넘어간다. */
+  await page.getByRole('button', { name: '다음', exact: true }).click();
   await page.locator('.tabbar').waitFor();
   await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); }, seed);
   await enterCouple(page);
