@@ -51,6 +51,12 @@ test('W3 정정표 == 전후표 == 생성 결과 == 디스크; 옛 값 변조 �
  for(const f of buildSeated().files)assert.equal(read('content/ko/_v2/'+f.path),f.body);
 });
 
+/* [총괄] 12/02 03:3x — 430px 3줄 상한(0329) 때문에 타로 core 18칸만 확정 4문장 중 일부를 남겼다(새 문장 0).
+ *   두 문장 조합이 안 들어간 2칸은 한 문장. 목록 밖 타로는 그대로 4문장이다. */
+const shortened=new Map([
+ ...['empress.up','empress.rev','chariot.up','wheel.up','wheel.rev','hanged_man.up','hanged_man.rev','death.up','death.rev','temperance.up','temperance.rev','tower.up','judgement.up','judgement.rev','world.up','world.rev'].map(k=>[`tarot.${k}.core`,2]),
+ ...['chariot.rev','tower.rev'].map(k=>[`tarot.${k}.core`,1]),
+]);
 test('W3 strict 새 라벨 포함 93셀 위반 0; 문장 38자/타로 4문장; 회귀 주입 검출',()=>{
  const baseline=loadBaseline(),docs=readDocuments(),result=audit(docs,baseline);
  assert.equal(result.ok,true,JSON.stringify(result.regressions));
@@ -59,7 +65,7 @@ test('W3 strict 새 라벨 포함 93셀 위반 0; 문장 38자/타로 4문장; �
   assert.ok(baseline.strict.some(s=>s.file===r.file&&s.keyPrefix===pointer&&s.exact));
   assert.equal(result.findings.filter(f=>f.file===r.file&&f.key===pointer).length,0,r.key);
   for(const sentence of sentences(r.after))assert.ok([...sentence].length<=38,r.key);
-  if(r.key.startsWith('tarot.'))assert.equal(sentences(r.after).length,4,r.key);
+  if(r.key.startsWith('tarot.'))assert.equal(sentences(r.after).length,shortened.get(r.key)??4,r.key);
  }
  docs.find(d=>d.file==='i18n/ko.json').value.v2steps.reviewCards='카드 → 물결';
  assert.ok(audit(docs,baseline).regressions.some(r=>r.key==='/v2steps/reviewCards'&&r.rule==='arrow'));
