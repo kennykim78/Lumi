@@ -804,7 +804,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      서는 조건 = 플래그 켜짐 ∧ 방 밖(방 안 상대 칸에는 0) · 생일 칸 상태와 무관하게 늘 선다(19i-2 · 상태 분기 0).
      자리 = 생년월일 묶음(칸 + 달력 피커 el) 바로 뒤 · 부르는 이름 칸 바로 앞. ⛔배치 규칙 · 저장 안내 · 「다음」 무변경. */
   if (!room && flag(COUPLE_DOOR_FLAG) === true) {
-    (birthPicker ? birthPicker.el : birthInput).after(roomEntryEl());
+    form.appendChild(roomEntryEl());   // 0451③ F4 — 「다음」 아래(첫 화면 밖)로 옮김 · 문구 0 변경(총괄 04:5x ②)
   }
   /* ★★상대 칸 묶음(판정 0366 §2-2 (153) · 정본 7e ①) — 판은 라벨 + 상자를 한 묶음으로 싸서 묶음 안 9 · 묶음 사이 16 이다.
      앞 판은 라벨 · 칸 · 피커가 폼의 한 층 형제라 묶음 경계도 9 였다(사이 숫자만 바꾸면 묶음 안까지 16 = 판과 또 다름) ⇒ 구조로 싼다.

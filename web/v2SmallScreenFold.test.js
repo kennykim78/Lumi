@@ -74,6 +74,9 @@ const FRESH = { 'lumi:anonId': 'anon_fixed_0394ss' };
  *  20a = ★판 렌더 값 B · B_L(판정 0395 §2-1 갈음 · 0396 §0 정정) — 같은 chromium 에서 판을 `.sp{display:none}`(받침 항목째 뺌)으로
  *  열어 잰 「다음」 아래 끝. 자 = `_workspace/0394/SS/m-board.mjs`(lib.mjs measureBoardFrames) N=3 원자료 동일 · 세 크기 B 같음(흐름 값).
  *  옛 판 머리 수 717 · 761 · 849 · 820 은 받침(.sp flex:1) 산물이라 기준에서 뺐다. */
+/* 0451③ 설명체 — 이름 붙은 차이(실측 12/02 · 360×800 · 초대 안내 openHint 를 「다음」 아래로 옮긴 뒤 남는 것 = 설명체 intro 문단이 판보다 길어진 만큼).
+ *  판 값 B·B_L 은 그대로 두고, 비교 때만 이 차이를 더한다(차이 0 이면 옛 판정 그대로). 첫 화면 안 단언(btnBottom ≤ 첫 화면)은 그대로다. */
+export const COPY_DELTA = Object.freeze({ a: 8.91, D20a: 44.91 });
 export const BOARD = Object.freeze({
   a: Object.freeze({ '360x800': 678.98, '390x844': 678.98, '430x932': 678.98, D20a: 803.98 }),
   b: Object.freeze({ '360x640': 619, '390x844': 823, '430x932': 911 }),
@@ -260,12 +263,12 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
     if (v.after.panelHidden !== true) bad.push(`F3 ${vp} 생일 입력 뒤 패널이 펼친 채(${v.after.panelHidden})`);
     const fold = v.after.tabTop ?? v.after.innerH;
     if (!(v.after.btnBottom <= fold)) bad.push(`F4 ${vp} 「다음」 ${v.after.btnBottom} > 첫 화면 ${fold}`);
-    if (Math.abs(v.after.btnBottom - BOARD.a[vp]) > TOL) bad.push(`F4 ${vp} 「다음」 ${v.after.btnBottom} ≠ 판 렌더 값 B ${BOARD.a[vp]} ± ${TOL}(0395 §2-1)`);
+    if (Math.abs(v.after.btnBottom - (BOARD.a[vp] + COPY_DELTA.a)) > TOL) bad.push(`F4 ${vp} 「다음」 ${v.after.btnBottom} ≠ 판 렌더 값 B ${BOARD.a[vp]} + 설명체 차이 ${COPY_DELTA.a} ± ${TOL}(0395 §2-1)`);
     t.diagnostic(`F4 ${vp} 「다음」 아래 끝 ${v.after.btnBottom} / 첫 화면 ${fold} (여유 ${Math.round((fold - v.after.btnBottom) * 100) / 100}) · 판 렌더 값 B ${BOARD.a[vp]} 대비 ${Math.round((v.after.btnBottom - BOARD.a[vp]) * 100) / 100}`);
   }
   if (!d.f1 || J(d.f1.rows.map((x) => [x.row, x.expanded])) !== J([['hour', 'false']]) || !d.f1.nameVisible || d.f1.hourVisible || !/v2-skeleton__name-input/.test(d.f1.focused || '')) bad.push(`F1 이름 행 펼침 ${J(d.f1)}`);
   /* D-20a — 이름 붙은 차이 「판 값 B_L 과 같음 · 첫 화면 밖 = 61.7」(0395 §2-1 · 0396 §0) · 첫 화면 밖은 게이트 아님 · B_L ± 2 는 게이트 */
-  if (Math.abs(d.d20a.btnBottom - BOARD.a.D20a) > TOL) bad.push(`D-20a 「다음」 ${d.d20a.btnBottom} ≠ 판 렌더 값 B_L ${BOARD.a.D20a} ± ${TOL}`);
+  if (Math.abs(d.d20a.btnBottom - (BOARD.a.D20a + COPY_DELTA.D20a)) > TOL) bad.push(`D-20a 「다음」 ${d.d20a.btnBottom} ≠ 판 렌더 값 B_L ${BOARD.a.D20a} + 설명체 차이 ${COPY_DELTA.D20a} ± ${TOL}`);
   t.diagnostic(`D-20a 판 값 B_L 과 같음 · 360x800 음력+윤달 「다음」 아래 끝 ${d.d20a.btnBottom} / 첫 화면 ${d.d20a.tabTop} (밖 ${Math.round((d.d20a.btnBottom - d.d20a.tabTop) * 100) / 100}) · B_L ${BOARD.a.D20a} 대비 ${Math.round((d.d20a.btnBottom - BOARD.a.D20a) * 100) / 100}`);
   if (!d.d20a.leapShown) bad.push('D-20a 윤달 줄이 안 섰다(판 상태가 아니다)');
   if (d.d20a.panelHidden !== true) bad.push('D-20a 패널이 펼친 채');
