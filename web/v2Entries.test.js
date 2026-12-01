@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * v2 면 입구 셋 + 「나」 성별 칸 잠금 — 판정 0394 §3-3 EN · 판 RC30-T(21a · 21b · 21c · 21c-go · 21d).
  *
@@ -276,7 +277,7 @@ test('EN14 ★새 키 넷 — ko/vi 짝 · 판정 글자 그대로', () => {
   };
   /* vi = 키 짝용 초안(B8 현지 검수 대상) — 이웃 키와 같은 초안 표지 「[VI-TODO] 」 를 단다. */
   for (const [k, [ko, vi]] of Object.entries(WANT)) {
-    assert.equal(at(KO, k), ko, `★ko ${k}`);
+    assert.equal(at(KO, k), afterCoupleCopy(k, ko), `★ko ${k}`);
     assert.equal(at(VI, k), `[VI-TODO] ${vi}`, `★vi ${k}`);
   }
   /* 다시 쓴 기존 키(새 글자 0) — 있는지만. */

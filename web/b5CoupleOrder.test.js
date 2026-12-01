@@ -1,3 +1,5 @@
+import { FILE_BASE, launchFileBrowser } from '../tools/measure/0451-browser-files.mjs';
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * DS-2b1 ④ B-5 궁합 순서(0432 §3-2 · 0431 §3-2 ④ · 정본 = 반입본 RC36-Z 7e) — 관계 고르기(7e ③)의 순서:
  *   **질문 → 설명 두 줄(기존 글자 그대로) → 선택지 → 걸음 시작 → 건너뛰기.**
@@ -18,8 +20,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 
@@ -61,21 +61,7 @@ function compOrder() {
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
-function serve() {
-  const server = createServer(async (req, res) => {
-    const path = decodeURIComponent((req.url || '/').split('?')[0]);
-    const file = normalize(join(ROOT, path));
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
-    let body;
-    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
-    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-    res.end(body);
-  });
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => { server.off('error', reject); resolve({ server, base: `http://127.0.0.1:${server.address().port}` }); });
-  });
-}
+
 
 /** 고르는 자리(보이는 `.v2-steps__picker`) 한 판 — 차례 · 세로 위치 · 글자 · 선택 상태 · 초점 순서. */
 function measure() {
@@ -143,8 +129,8 @@ let walked = null;
 function walk() {
   walked ||= (async () => {
     const { chromium } = await import('playwright');
-    const { server, base } = await serve();
-    const browser = await chromium.launch();
+    const base = FILE_BASE;
+    const browser = await launchFileBrowser();
     try {
       const runs = [];
       for (let i = 0; i < RUNS; i += 1) {
@@ -153,11 +139,13 @@ function walk() {
         runs.push(run);
       }
       return runs;
-    } finally { await browser.close(); server.close(); }
+    } finally { await browser.close();  }
   })();
   return walked;
 }
 const OPTS = { skip: SKIP, timeout: 400000 };
+
+const OLD_KO = beforeCoupleCopy('i18n/ko.json', JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'))).v2steps;
 
 test('O0 대조군 — 반입본 7e 에서 순서를 다시 뽑는다(0 매치 금지) · 글자 = ko 키', () => {
   assert.ok(COMP.length > 1000, `${COMP_PATH} 없음`);
@@ -168,9 +156,9 @@ test('O0 대조군 — 반입본 7e 에서 순서를 다시 뽑는다(0 매치 �
   const i = COMP.indexOf('<div id="7e"');
   const sec = COMP.slice(i, i + 60000);
   // RC39 7e-r2 이전 판은 순서의 역사 대조군. 둘째 줄 삭제를 이 판에 소급하지 않는다.
-  assert.ok(sec.includes('>오늘은 어떤 관계로 볼까요?</h1>') && sec.includes(`${KO.faceNote1}<br>오늘 하루는 그대로예요.`) && sec.includes('data-skip>고르지 않고 볼게요</button>'), '반입본 글자 ≠ 기대');
-  assert.equal(KO.faceQuestion, '오늘은 어떤 관계로 볼까요?');
-  assert.equal(KO.faceSkip, '고르지 않고 볼게요');
+  assert.ok(sec.includes('>오늘은 어떤 관계로 볼까요?</h1>') && sec.includes(`${OLD_KO.faceNote1}<br>오늘 하루는 그대로예요.`) && sec.includes('data-skip>고르지 않고 볼게요</button>'), '반입본 글자 ≠ 기대');
+  assert.equal(KO.faceQuestion, afterCoupleCopy('v2steps.faceQuestion', '오늘은 어떤 관계로 볼까요?'));
+  assert.equal(KO.faceSkip, afterCoupleCopy('v2steps.faceSkip', '고르지 않고 볼게요'));
 });
 
 test('O1 ★실렌더 360 · 390 — 차례 = 반입본 차례 · 세로 위치 증가 · 초점 순서 · 가로 넘침 0', OPTS, async () => {

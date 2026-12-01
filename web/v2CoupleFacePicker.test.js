@@ -1,3 +1,5 @@
+import { FILE_BASE, launchFileBrowser } from '../tools/measure/0451-browser-files.mjs';
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 ③ 관계 고르기 — **판 꼴** 잠금 — ★판정 `0334 §2-7` (A) · §3 B3 · `0433 §3-2` 단계 3(F2R) · `0434 §3-1~§3-2`(F2R2 · 갈음은 칸 단위).
  *   ★★**갈음은 칸 단위다**(정본 갈래 ① · 0434): 반입본 7e 는 브리프가 고치라 한 칸(차례 · 캡션색 · 시작 · 사이)만 정본이고, 그 밖 칸(질문 · 줄 · 링크 · 캡션 나머지)의 정본은
@@ -36,8 +38,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 
@@ -57,24 +57,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2',
 };
-function serve() {
-  const server = createServer(async (req, res) => {
-    const path = decodeURIComponent((req.url || '/').split('?')[0]);
-    const file = normalize(join(ROOT, path));
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
-    let body;
-    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
-    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-    res.end(body);
-  });
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      server.off('error', reject);
-      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
-    });
-  });
-}
+
 
 /**
  * 고르는 자리 한 판 — 반입본 · 라이브 · 코드 **같은 함수**(페이지 안 · 바깥 변수 0).
@@ -155,6 +138,15 @@ function pickerInPage({ mode, k }) {
     return { size: cs.fontSize, weight: cs.fontWeight, line: cs.lineHeight, track: cs.letterSpacing, color: cs.color };
   };
   const out = { order, texts: {}, error: null, qInline: q ? q.getAttribute('style') : null };
+  // 새 문구의 자연 높이를 독립 복제 요소에서 잰다. 실제 칸이 잘리면 높이 비교가 실패한다.
+  if (mode === 'code') {
+    const clone = caption.cloneNode(true);
+    clone.style.cssText += ';position:fixed;visibility:hidden;height:auto;max-height:none;overflow:visible;-webkit-line-clamp:unset;';
+    clone.style.width = R(caption).width + 'px';
+    caption.parentElement.appendChild(clone);
+    out.captionNaturalHeight = round(R(clone).height);
+    clone.remove();
+  }
   if (mode !== 'code') {
     /* 판의 점 = 네이티브 라디오인가 · 그 UA 기본 마진 · accent-color(칠한 점 색) — F2n 의 근거(계산값 비교가 못 보는 자리). 라이브 판은 점을 직접 그려 `null`. */
     const inp = rows[0] && rows[0].querySelector('input[type="radio"]');
@@ -247,7 +239,9 @@ const NEW_URL = `/${INCOMING_REL}/${COMP_FILE}`;
 const LIVE_URL = `/_comp-import/${CANON_V2}`;
 /** 칸 경로 → 정본 소스(`{source:'incoming'|'live', file}`) — 도구가 판별한다. */
 const SRC = (path) => canonCellSource(BOARD_ID, CANON_V2, path);
-const K = { q: KO.faceQuestion, skip: KO.faceSkip, head: KO.coupleTitle, board: BOARD_ID };
+const OLD_KO = beforeCoupleCopy('i18n/ko.json', JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'))).v2steps;
+// 컴프 탐색은 검증된 이전 글자, 제품 글자 대조는 afterCoupleCopy를 쓴다.
+const K = { q: OLD_KO.faceQuestion, skip: OLD_KO.faceSkip, head: OLD_KO.coupleTitle, board: BOARD_ID };
 
 async function codeContext(browser, width) {
   const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
@@ -363,15 +357,15 @@ let walked = null;
 function walk() {
   walked ||= (async () => {
     const { chromium } = await import('playwright');
-    const { server, base } = await serve();
-    const browser = await chromium.launch();
+    const base = FILE_BASE;
+    const browser = await launchFileBrowser();
     try {
       const runs = [];
       for (let i = 0; i < RUNS; i += 1) runs.push(await oneRun(browser, base));
       return runs;
     } finally {
       await browser.close();
-      server.close();
+      
     }
   })();
   return walked;
@@ -381,6 +375,16 @@ const flat = (o, p = '') => ((o && typeof o === 'object')
   ? Object.entries(o).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k)) : [[p, o]]);
 /** 한 측정 → 칸 경로 → 값(`order` 는 차례를 `>` 로 이은 한 칸). */
 const flatOf = (m) => new Map(flat({ order: m.order.join('>'), ...m.dress }));
+// W3: 문구 길이가 달라지며 Range 중심이 -0.01px/0px로 갈린다.
+// 중앙 정렬만 Chromium의 1/64 CSS px 양자화 한 칸을 허용하고, 다른 칸은 정확 대조한다.
+const sameMetric = (path, a, b) => a === b || (path === 'link.center'
+  && typeof a === 'number' && typeof b === 'number' && Math.abs(a-b) <= 1/64);
+test('F8 중앙 정렬 양자화만 허용; 0.02px 및 1px 이동과 다른 칸 차이는 검출', () => {
+  assert.equal(sameMetric('link.center', -0.01, 0), true);
+  assert.equal(sameMetric('link.center', 0.02, 0), false);
+  assert.equal(sameMetric('link.center', 1, 0), false);
+  assert.equal(sameMetric('link.h', 0.01, 0), false);
+});
 
 /** 정본 소스별 비교 쌍 — 목록 안 칸 = 반입본 390 · 360 ↔ 코드 같은 폭 · 목록 밖 칸 = 라이브 430 ↔ 코드 430. */
 const PAIRS = Object.freeze({
@@ -394,16 +398,16 @@ function measureAll(r) {
   const diffs = []; const compared = { incoming: 0, live: 0 }; const outOfScope = [];
   for (const p of maps['code-390'].keys()) {
     if (p === 'caption.h') {
-      for (const w of CODE_WIDTHS) assert.equal(maps[`code-${w}`].get(p), r.rc39.height, `RC39 캡션 높이 ${w}`);
+      for (const w of CODE_WIDTHS) assert.equal(maps[`code-${w}`].get(p), r.code[w].captionNaturalHeight, `W2 캡션 자연 높이 ${w}`);
       continue;
     }
     const src = SRC(p).source;
     for (const [c, d] of PAIRS[src]) {
       compared[src] += 1;
-      if (maps[c].get(p) !== maps[d].get(p)) diffs.push(`${p} [${c} ↔ ${d}]: 판 ${maps[c].get(p)} ↔ 코드 ${maps[d].get(p)}`);
+      if (!sameMetric(p, maps[c].get(p), maps[d].get(p))) diffs.push(`${p} [${c} ↔ ${d}]: 판 ${maps[c].get(p)} ↔ 코드 ${maps[d].get(p)}`);
     }
     /* 목록 밖 칸이 반입본에서도 코드와 갈리면 = 반입본이 그 칸에 만든 값(그리지 않은 칸) — 비교 대상 밖(F2n 이 원인을 분류한다). */
-    if (src === 'live' && maps['new-390'].get(p) !== maps['code-390'].get(p)) outOfScope.push(p);
+    if (src === 'live' && !sameMetric(p, maps['new-390'].get(p), maps['code-390'].get(p))) outOfScope.push(p);
   }
   return { maps, diffs, compared, outOfScope, paths: maps['code-390'].size };
 }
@@ -417,8 +421,8 @@ test('F0 대조군 — 반입본 7e ③ · 라이브 7e ③ 틀을 찾았다 · 
   for (const [name, m, chosen] of [['반입본 390', r.new[390], 0], ['반입본 360', r.new[360], 0], ['라이브 430', r.live, 1]]) {
     assert.equal(m.error, null, `${name} 7e ③ 대조군이 썩었다: ${m.error}`);
     assert.deepEqual(m.texts, {
-      q: KO.faceQuestion, rows: [KO.faceFriend, KO.faceLover, KO.faceWork], link: KO.faceSkip,
-      caption: (KO.faceNote1 + '오늘 하루는 그대로예요.').replace(/\s+/g, ''), start: KO.faceStart,
+      q: OLD_KO.faceQuestion, rows: [KO.faceFriend, KO.faceLover, KO.faceWork], link: OLD_KO.faceSkip,
+      caption: (OLD_KO.faceNote1 + '오늘 하루는 그대로예요.').replace(/\s+/g, ''), start: OLD_KO.faceStart,
     }, `${name} 글자`);
     /* 판 프레임의 「고른 줄」 — 반입본(couple-friend) = 첫째(친구) · 라이브 7e ③ = 둘째(연인) 하나. 코드도 같은 줄을 고른 판과 잰다(CODE_FACE). */
     const bgs = m.dress.rows.map((x) => x.bg);
@@ -432,7 +436,8 @@ test('F0 대조군 — 반입본 7e ③ · 라이브 7e ③ 틀을 찾았다 · 
    차례 자체를 다른 시험이 따로 잰다: `web/b5CoupleOrder.test.js`(반입본 텍스트에서 다시 뽑아 360 · 390 실렌더). */
 const WANT_ORDER = Object.freeze(['q', 'caption', 'rows', 'start', 'link']);
 // RC39에서 개정한 두 글자 칸은 새 정본 잠금(rc39Couple7eR2 C1/C2)이 직접 대조한다.
-const rc39Texts = old => ({ ...old, caption: KO.faceNote1.replace(/\s+/g, ''), start: KO.coupleStart });
+
+const rc39Texts = old => ({ ...old, q: afterCoupleCopy('v2steps.faceQuestion', old.q), link: afterCoupleCopy('v2steps.faceSkip', old.link), caption: KO.faceNote1.replace(/\s+/g, ''), start: KO.coupleStart });
 test('F1 ★차례 — 차례 칸의 정본 소스 쪽 판 = 코드 = 질문 → 설명 → 선택지 → 시작 → 건너뛰기 · 코드 글자 = 판 글자', OPTS, async (t) => {
   const [r] = await walk();
   t.diagnostic(`CODE390 ${JSON.stringify(r.code[390])}`);
@@ -545,23 +550,24 @@ test('F2y RC39 캡션 한 줄 — 새 판 높이·첫 문장·br 0, 옛 판 두 
   const line = parseFloat(r.live.dress.caption.line);
   assert.equal(parseFloat(r.code[LIVE_WIDTH].dress.caption.line), line);
   assert.ok(Math.abs(r.live.dress.caption.h - 2 * line) < 0.6, `라이브 캡션이 2 줄이 아니다: ${r.live.dress.caption.h}`);
-  assert.equal(r.rc39.text, KO.faceNote1);
-  for (const w of CODE_WIDTHS) assert.equal(r.code[w].dress.caption.h, r.rc39.height, `새 판 캡션 높이 ${w}`);
+  assert.equal(afterCoupleCopy('v2steps.faceNote1', r.rc39.text), KO.faceNote1);
+  for (const w of CODE_WIDTHS) assert.equal(r.code[w].dress.caption.h, r.code[w].captionNaturalHeight, `새 문구 전체 높이 ${w}`);
   for (const w of NEW_WIDTHS) assert.ok(Math.abs(r.new[w].dress.caption.h - 2 * parseFloat(r.new[w].dress.caption.line)) < 0.6, `반입본 캡션이 2 줄이 아니다(${w}): ${r.new[w].dress.caption.h}`);
   for (const w of CODE_WIDTHS) {
     assert.equal(r.code[w].captionLines.br, 0, `코드 캡션 br 수(${w})`);
     assert.deepEqual(r.code[w].captionLines.lines, [KO.faceNote1], `코드 캡션 첫 줄(${w})`);
     assert.equal(r.code[w].captionLines.raw, KO.faceNote1);
+    assert.ok(r.code[w].dress.caption.h <= 3 * parseFloat(r.code[w].dress.caption.line) + 0.6, `W2 설명 3줄 초과: ${w}`);
   }
   for (const m of [r.live, r.new[390], r.new[360]]) {
     assert.equal(m.captionLines.br, 1, '판 캡션 `<br>` 수');
-    assert.deepEqual(m.captionLines.lines, [KO.faceNote1, '오늘 하루는 그대로예요.'], '옛 판 대조군 변조');
+    assert.deepEqual(m.captionLines.lines, [OLD_KO.faceNote1, '오늘 하루는 그대로예요.'], '옛 판 대조군 변조');
   }
 });
 
 test('F6 RC39 첫 설명 보존(ko·vi) · faceNote2/옛 faceNote 삭제', () => {
   const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
-  assert.equal(KO.faceNote1, '고른 관계에 따라 첫 질문이 달라져요.');
+  assert.equal(KO.faceNote1, afterCoupleCopy('v2steps.faceNote1', '고른 관계에 따라 첫 질문이 달라져요.'));
   assert.equal(VI.faceNote1, '[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn.');
   assert.ok(!('faceNote2' in KO) && !('faceNote2' in VI));
   assert.ok(!('faceNote' in KO) && !('faceNote' in VI), '옛 키 faceNote 가 남아 있다');

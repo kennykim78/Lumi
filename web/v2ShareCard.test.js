@@ -188,7 +188,7 @@ test('K3 궁합 물들임 = --v2-compat-tint = 판 16d 시작색(단색 변수)'
   assert.equal(tokenValue('--v2-compat-tint').toLowerCase(), boardTintStart('couple').toLowerCase());
 });
 
-test('K4 문장 19 전수 — 오늘 {final} 14 · 궁합 {story} 5 · 전부 58 자 이하', (t) => {
+test('K4 문장 19 전수 — 오늘 {final} 14 · 궁합 {story} 5 · 전부 40 자 이하', (t) => {
   const pack = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
   const finals = [...new Set(Object.values(FINAL_BY_AGREE_BAND).flatMap((row) => Object.values(row)))];
   const stories = [...new Set(Object.values(STORY_BY_BAND))];
@@ -197,17 +197,17 @@ test('K4 문장 19 전수 — 오늘 {final} 14 · 궁합 {story} 5 · 전부 58
   const rows = [...finals, ...stories].map((k) => {
     if (typeof pack[k] !== 'string') throw new Error(`pack key missing ${k}`);
     const sentence = finals.includes(k) ? todayShareSentence(pack[k]) : pack[k];
-    if (finals.includes(k)) {
+    {
       const { ctx } = fakeCanvas();
       const layout = layoutV2ShareCard(ctx, { sentence }, { label: 'L', cta: 'C', date: 'D' }, 'f');
       assert.ok(layout.lines.length <= 4, k);
-      assert.ok(pack[k].startsWith(sentence + ' '), '공유 문장이 화면에 있어야 한다');
+      assert.ok(finals.includes(k) ? pack[k].startsWith(sentence + ' ') : pack[k] === sentence, '공유 문장이 화면에 있어야 한다');
     }
     return { k, n: [...sentence].length };
   });
-  const over = rows.filter((r) => r.n > 58);
+  const over = rows.filter((r) => r.n > 40);
   const max = Math.max(...rows.map((r) => r.n));
-  t.diagnostic(`[K4] 문장 ${rows.length} · 최장 ${max}자(${rows.filter((r) => r.n === max).map((r) => r.k).join(' · ')}) · 58 초과 ${over.length}`);
+  t.diagnostic(`[K4] 문장 ${rows.length} · 최장 ${max}자(${rows.filter((r) => r.n === max).map((r) => r.k).join(' · ')}) · 40 초과 ${over.length}`);
   assert.equal(rows.length, 19);
   assert.deepEqual(over, []);
 });

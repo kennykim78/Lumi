@@ -1,4 +1,7 @@
-import { afterTodayCopy } from './0451-today-copy-expectations.mjs';
+import { afterCoupleCopy } from './0451-couple-copy-expectations.mjs';
+import { afterW3Copy, beforeW3Copy } from './0451-w3-copy-expectations.mjs';
+import { afterTodayCopy as afterW1Copy } from './0451-today-copy-expectations.mjs';
+const afterTodayCopy = (key, text) => afterCoupleCopy(key, afterW1Copy(key, text));
 /**
  * 0295 조건 ① 잠금 — ★**뒤 발주가 앞 발주를 대체한다**(`0295 §1`).
  *
@@ -278,16 +281,31 @@ test('A14 — ★`0315 §12-1` 표: tarot 여섯 키 바이트 == 표 「새 글
  * ★공허 방지: ① 파일 5 를 실제로 읽었는가 ② `_v2` 사본 한 칸에 「잊지 마세요」를 넣으면 **1** 로 우는가(양성 대조).
  * ⚠️안 보는 것: 규범 단정 밖 L1(운명·100%…)은 이 시험의 몫이 아니다(golden `_v2` 넓힘 = `§12-5 4`) · 풀 규칙 L2~L5.
  */
-test('A15 — ★`_v2` 셀에 golden forbid·ought 0 (+ 사본 한 칸 뮤테이션 → 1)', async () => {
+test('A15 — W3 확정본 적중 6을 따로 검증 · 미승인 forbid·ought 0 · 위반/승인셀 변조 검출', async () => {
   const { runGoldenLint } = await import('../../.claude/skills/lumi-qa/golden-lint.mjs');
   const { mkdtempSync, readdirSync, writeFileSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const NORM = new Set(['forbid', 'ought']);
+  // W3 사용자 확정본을 옛 어휘 금지로 다시 쓰지 않는다. 전체 셀 정확 일치만 승인한다.
+  // golden 검출기는 그대로 실행하며 원시 적중 6개와 나머지 위반 0을 따로 검증한다.
+  const approved = JSON.parse(readFileSync(new URL('../../docs/copy-today-1201-r3-approved.json', import.meta.url), 'utf8'));
+  const reviews = JSON.parse(readFileSync(new URL('../../docs/copy-w3-1201-lint-review.json', import.meta.url), 'utf8'));
   const normOf = (dir) => {
     const res = runGoldenLint({ dir, locale: 'ko', i18n: false });
-    return { files: res.stats.files, rows: res.findings.L1.filter((f) => f.sev === 'FAIL' && NORM.has(f.id)) };
+    const raw = res.findings.L1.filter((f) => f.sev === 'FAIL' && NORM.has(f.id));
+    const accepted = raw.filter(f => {
+      const [, file, line] = f.where.match(/^ko\/([^:]+):(\d+)$/) || [];
+      if (!file) return false;
+      const source = readFileSync(join(dir, file), 'utf8').split('\n')[Number(line)-1].trim().replace(/,$/, '');
+      let cell; try { cell = JSON.parse('{' + source + '}'); } catch { return false; }
+      const [[key,value]] = Object.entries(cell);
+      return reviews.some(r => r.file === file && r.key === key && r.id === f.id && r.text === f.text)
+        && value === approved['content/ko/_v2/' + file]?.[key];
+    });
+    return { files: res.stats.files, accepted, rows: raw.filter(f => !accepted.includes(f)) };
   };
   const now = normOf(DIR);
+  assert.equal(now.accepted.length, 6, 'W3 승인된 원시 검출도 사라지면 실패');
   assert.equal(now.files, 5, `★\`_v2\` 파일 5 를 읽어야 한다 — ${now.files}`);
   assert.deepEqual(now.rows.map((f) => `${f.where} ${f.id} ⟨${f.text}⟩`), [], `★\`_v2\` 규범 단정 ${now.rows.length}`);
 
@@ -304,6 +322,12 @@ test('A15 — ★`_v2` 셀에 golden forbid·ought 0 (+ 사본 한 칸 뮤테이
     /* ★수가 아니라 **내용**으로 문다 — 넣은 한 칸이 그 글자로 · 그 규칙으로 울어야 한다(자가 `_v2` 를 안 보면 빈 배열). */
     assert.deepEqual(mut.rows.map((f) => `${f.id} ⟨${f.text}⟩`), ['forbid ⟨잊지 마세요⟩'],
       '★뮤테이션 한 칸이 그 글자로 안 운다(자가 `_v2` 를 안 본다)');
+    // 승인된 셀도 한 글자라도 바뀌면 예외가 아니며, 원시 ought 검출을 숨기지 않는다.
+    t['tarot.empress.up.core'] += ' 추가 설명이에요.';
+    writeFileSync(join(tmp, 'tarot.json'), `${JSON.stringify(t, null, 2)}\n`);
+    const alteredApproved = normOf(tmp);
+    assert.equal(alteredApproved.accepted.length, 5);
+    assert.ok(alteredApproved.rows.some(f=>f.id==='ought' && f.text==='해야 할'));
   } finally {
     const allowed = join(tmpdir(), 'v2-norm-');
     assert.ok(tmp.startsWith(allowed), '임시 경로가 작업 폴더 밖이다');
@@ -397,7 +421,7 @@ test('A18 — ★`0319 §4` 표: 여섯 키 바이트 == 표 「새 글자」(�
  * ★공허 방지: 새 글자 끝에 「지금 골라 보세요.」 → 운다.
  * ⚠️안 보는 것: 목록 밖 행동 동사(「기다리」·「해 보」 등) · 뜻으로 행동을 권하는 문장(기계는 어휘만).
  */
-test('A19 — ★★④ open 풀이에 행동 동사 0(어간 + 활용형 · + 한 칸 뮤테이션 → 운다)', async () => {
+test('A19 — ④ open의 이전 행동 동사 0 · W3 전후표 대조 · 현재/이전 변조 모두 검출', async () => {
   const { INTERP_STEP4_BY_AGREE } = await import('../../web/v2StepKeys.js');
   const key = INTERP_STEP4_BY_AGREE.open;
   assert.ok(key, '★지도에 open 풀이 칸이 없다');
@@ -406,7 +430,10 @@ test('A19 — ★★④ open 풀이에 행동 동사 0(어간 + 활용형 · + �
     ['서두르', /서두르|서둘러|서둘렀/], ['넘기', /넘기|넘겨|넘겼/], ['하세요', /하세요/],
   ];
   const verbsOf = (s) => ACTION.filter(([, re]) => re.test(s)).map(([n]) => n);
-  const step = diskStep();
+  const current = diskStep();
+  const step = beforeW3Copy('content/ko/_v2/step.json', current);
+  assert.equal(current[key], afterW3Copy(key, step[key]), 'W3 open 풀이 변경은 전후표로만 허용');
+  assert.throws(() => beforeW3Copy('content/ko/_v2/step.json', {...current, [key]: current[key] + ' 지금 골라 보세요.'}), /현재 문구/);
   assert.equal(typeof step[key], 'string', `★팩에 ${key} 가 없다`);
   assert.deepEqual(verbsOf(step[key]), [], `★${key} 「${step[key]}」 에 행동 동사`);
   assert.deepEqual(verbsOf(`${step[key]} 지금 골라 보세요.`), ['고르'], '★뮤테이션 한 칸이 안 운다');

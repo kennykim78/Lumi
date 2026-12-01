@@ -1,0 +1,10 @@
+{
+  "web/screens/v2-today-steps.js": {
+    "before": "a4d20157db9d6275047c941601d7019b0301e65f6a842ad774554f4ad3be7d4b",
+    "after": "d6fac6ae38b8d57383354275225801f440fc5d082504b7ebf2696e41d4d116ef"
+  },
+  "public/assets/v2-today.css": {
+    "before": "ce2aa55eb5edb3ecef008ef07797454703b919a97bdbbc366d32cba615db5756",
+    "after": "880cde0185ed20e2c07f83a1644930507991c103d1e2a42e65cfbf89b32c1330"
+  }
+}

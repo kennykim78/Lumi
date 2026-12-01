@@ -15,6 +15,7 @@
  *   사본**에서 옛 주소로 직접 찾는다(⛔코드 상수 `COUPLE_INTERP` 옛 값을 다시 쓰지 않는다 — 리터럴
  *   55·60·65 는 09장 §1 걸음 차례로 고정된 값이지 지도를 베낀 것이 아니다).
  */
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,7 +57,7 @@ test('L1 ★★팩 대조 — 이사 전 옛 주소(55·60·65) 글자 == 지금
     const nowKey = COUPLE_INTERP[x.step][x.band];
     const nowText = PACK_AFTER[nowKey];
     assert.equal(typeof nowText, 'string', `지금 팩에 ${nowKey} 가 없다`);
-    assert.equal(nowText, x.text, `★${x.step}·${x.band} — 이사 전 「${x.text}」 ≠ 지금 「${nowText}」(${nowKey})`);
+    assert.equal(nowText, afterCoupleCopy(nowKey, x.text), `★${x.step}·${x.band} — 이사 전 「${x.text}」 ≠ 지금 「${nowText}」(${nowKey})`);
   }
 });
 
@@ -128,7 +129,7 @@ test('L3 ★★DOM 재료(`coupleStepTexts`) — ②③④ 의 `interp` 가 이�
       const cell = `${r.step}:${r.band}`;
       const want = BEFORE_BY_CELL.get(cell);
       assert.equal(typeof want, 'string', `★대조군에 ${cell} 이 없다 — L0 범위 밖`);
-      assert.equal(r.interp, want, `★${cell} — 렌더 「${r.interp}」 ≠ 이사 전 「${want}」`);
+      assert.equal(r.interp, afterCoupleCopy(COUPLE_INTERP[r.step][r.band], want), `★${cell} — 렌더 「${r.interp}」 ≠ 이사 전 「${want}」`);
       seen.add(cell);
     }
   }

@@ -1,3 +1,4 @@
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 보드 면 **7g 모양** 잠금 — ★판정 `0311 §5` 4 · §3 4-5 · 컴프 `7g` ②~⑦.
  *
@@ -230,11 +231,11 @@ test('L2 ★★글자 = 컴프 7g — 버튼 셋(차례까지) · 제목 · 라�
   const c = comp7g();
   const got = await walkAll();
   for (const [id, g] of Object.entries(got)) {
-    assert.deepEqual(g.first.buttons.map((b) => b.text), c.buttons, `★${id}: 버튼 글자가 7g 와 다르다`);
-    assert.deepEqual(g.first.titles, c.title, `★${id}: 제목이 7g 와 다르다`);
+    assert.deepEqual(g.first.buttons.map((b) => b.text), c.buttons.map((text,i)=>afterCoupleCopy(['v2steps.boardLensPair','v2steps.boardRoleCta','v2steps.boardLensWatch'][i],text)), `★${id}: 버튼 글자가 7g 와 다르다`);
+    assert.deepEqual(g.first.titles, c.title.map(text=>afterCoupleCopy('v2steps.boardAsk',text)), `★${id}: 제목이 7g 와 다르다`);
   }
   /* ★라벨은 **선 렌즈**에서만 선다 — n5 렌즈 ① 은 선다(쌍 (1,4)). */
-  assert.deepEqual(got.n5.first.labels, c.labels, '★n5 렌즈 ① 라벨이 7g 「두 사람 운」·「풀이」가 아니다');
+  assert.deepEqual(got.n5.first.labels, c.labels.map(text=>text==='두 사람 운'?afterCoupleCopy('v2steps.boardSignalLabel',text):text), '★n5 렌즈 ① 라벨이 7g 「두 사람 운」·「풀이」가 아니다');
   assert.ok(got.n5.first.signal && got.n5.first.interp, '★n5 렌즈 ① 두 줄의 값이 비었다(라벨만 있고 값이 없다)');
 });
 

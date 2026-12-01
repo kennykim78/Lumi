@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * v2 보드 렌즈 ② × 윤달 「몰라요」 ∧ 두 후보인 나 — **사유 문장으로 갈음**(판정 `0393 §2-4` C (135) · `0394 §3-3` BD 행).
  *
@@ -36,7 +37,8 @@ const WHEN = '2026-10-15';
 const pad = (n) => String(n).padStart(2, '0');
 
 /* ★대조군 = 판정서 낫표(화면 밖) — ⛔글자를 시험에 베껴 적지 않는다. */
-const REASON = pickQuote(readFileSync(orderPath('0393'), 'utf8'), '이어진 관계는 볼 수 없어요');
+const OLD_REASON = pickQuote(readFileSync(orderPath('0393'), 'utf8'), '이어진 관계는 볼 수 없어요');
+const REASON = afterCoupleCopy('board.roleLeapUnknown', OLD_REASON);
 const EVEN = BOARD[KEYS.BOARD_ROLE_EVEN];
 if (typeof EVEN !== 'string') throw new Error(`board 팩에 ${KEYS.BOARD_ROLE_EVEN} 키가 없다 — 개명/누락(모르면 터진다)`);
 
@@ -70,7 +72,7 @@ const cardText = (row) => {
 };
 
 test('LR0 대조군 — 판정서 낫표가 섰고 「기울지 않았다」와 다르다', () => {
-  assert.ok(REASON.startsWith('윤달 생일인지 몰라서'), REASON);
+  assert.ok(OLD_REASON.startsWith('윤달 생일인지 몰라서'), REASON);
   assert.notEqual(REASON, EVEN);
   assert.equal(TWO.length, 959);
 });

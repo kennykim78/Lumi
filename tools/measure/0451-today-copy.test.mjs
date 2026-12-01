@@ -1,3 +1,5 @@
+import { afterW3Copy } from './0451-w3-copy-expectations.mjs';
+import { beforeCoupleCopy } from './0451-couple-copy-expectations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -22,7 +24,7 @@ test('W1 범위: step 65 + 타로 44 + i18n 5; 나머지 키·값·배열 차례
   for (const [file, count] of [['content/ko/_v2/step.json',65],['content/ko/_v2/tarot.json',44],['i18n/ko.json',5]]) {
     const rows = changes.filter(r=>r.file===file);
     assert.equal(rows.length,count);
-    const now = leaves(json(file));
+    const now = leaves(beforeCoupleCopy(file, json(file)));
     assert.equal(hash(now.map(r=>[r.key,r.type])),before.schema[file],file);
     const changed = new Map(rows.map(r=>[file==='i18n/ko.json'?'/v2steps/'+r.key.slice(8):'/'+r.key,r]));
     assert.equal(hash(now.filter(r=>!changed.has(r.key))),before.untouched[file],`${file} 범위 밖 값`);
@@ -37,12 +39,12 @@ test('W1 결론 14셀: 같은 비교 범위, 중립/미정 분기, 보장 표현
   for (const [agree,bands] of Object.entries(FINAL_BY_AGREE_BAND)) for (const [band,key] of Object.entries(bands)) {
     const copy=stepFourTexts(step,{today:{favor:band==='null'?null:{band}},final:{agree}});
     assert.equal(copy.final,step[key]);
-    assert.ok(copy.final.includes('오늘 운과 ‘움직임’, ‘앞으로’의 원소 관계를 비교해요.'),key);
-    assert.equal(sentences(copy.final).length,3);
+    assert.match(copy.final,/오늘 운과 (?:이 두 카드|둘째, 셋째 카드)의 궁합만/,key);
+    assert.equal(sentences(copy.final).length,5);
     assert.ok(!/모두 좋아|그대로 믿|무엇을 고르든|잘 풀려/.test(copy.final+copy.interp),key);
-    assert.ok(copy.interp.includes('불이나 물 같은 분류예요.'));
-    if(band==='neutral'||band==='null')assert.match(copy.final,/판단하지 않아요/);
-    else if(agree==='open')assert.match(copy.final,/관계는 중립이에요/);
+    assert.match(copy.interp,/불이나 물 같은 분류/);
+    if(band==='neutral'||band==='null')assert.match(copy.final,/정하지 않아요|알 수 없어요/);
+    else if(agree==='open')assert.match(copy.final,/좋지도 나쁘지도 않아요/);
     count++;
   }
   assert.equal(count,14);
@@ -55,7 +57,7 @@ test('W1 소유권: 독립 전후표 == 정정 원본 == 디스크; 잘못된 �
   assert.deepEqual(splitKeyAmendAddr(rows).kept,rows);
   assert.throws(()=>splitKeyAmendAddr([{key:'step.missing.1',order:'0451-today'}]),/현재 키 공간/);
   for(const r of rows) {
-    assert.equal(json(expected.find(x=>x.key===r.key).file)[r.key],r.text);
+    assert.equal(json(expected.find(x=>x.key===r.key).file)[r.key],afterW3Copy(r.key,r.text));
     assert.throws(()=>applyKeyAmend({[r.key]:'다른 옛 문장입니다.'},[r]),/지금/);
   }
 });
@@ -79,7 +81,7 @@ test('W1 공유: 첫 완결문만 사용; 화면 원문에 존재; 긴 문장/�
   for(const [key,text] of Object.entries(step).filter(([k])=>k.startsWith('step.final.'))) {
     const short=todayShareSentence(text);
     assert.ok(text.startsWith(short+' '),key); assert.ok(complete(short),key);
-    assert.ok([...short].length<=25,key); assert.equal(sentences(short).length,1);
+    assert.ok([...short].length<=32,key); assert.equal(sentences(short).length,1);
   }
   for(const bad of ['', '완결문 없음', '{name}에게 물어봐요.', '가'.repeat(46)+'요.'])assert.throws(()=>todayShareSentence(bad));
   assert.equal(summaryText(['제목','확인해요.']), '제목\n확인해요.');
@@ -98,5 +100,5 @@ test('W1 보호: 엔진과 .Lumi_doc 파일 해시 불변; 버전 키 차례 유
   }
   const old=before.versions,now=json('content/ko/_versions.json');
   assert.deepEqual(Object.keys(now),Object.keys(old));
-  for(const k of Object.keys(old))assert.equal(now[k],old[k]+(k==='tarot'?1:0),k);
+  for(const k of Object.keys(old))assert.equal(now[k],old[k]+(k==='tarot'?3:0),k);
 });

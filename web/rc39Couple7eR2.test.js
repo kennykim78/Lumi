@@ -1,3 +1,4 @@
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /** RC39 COUPLE-7e-R1 / 7e-r2. 파일 응답만, 외부 요청·서버·DB 0.
  * 관측: 실제 화면 함수/팩, 선택 전후·굴리기 전후·복원·끌림 없음, ko/vi 360/390,
  * 정본 새 문구/버튼·안내 옷, 48px 히트·넘침. 날짜/anonId 고정, 원자료 3회 비교.
@@ -15,7 +16,6 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = resolve(ROOT, '_workspace/design/RC39/couple7e', process.env.COUPLE_PHASE === 'red' ? 'red' : 'green');
 const read = f => readFileSync(resolve(ROOT, f), 'utf8');
 const dict = lang => JSON.parse(read(`i18n/${lang}.json`)).v2steps;
-mkdirSync(OUT, { recursive: true });
 
 test('C1 정본 새 키 3개·vi 표지, faceNote2 삭제·공용 키 보존', () => {
   for (const [lang, expected] of Object.entries({
@@ -23,10 +23,10 @@ test('C1 정본 새 키 3개·vi 표지, faceNote2 삭제·공용 키 보존', (
     vi: ['[VI-TODO] Bắt đầu xem độ hợp nhau', '[VI-TODO] Gieo xúc xắc', '[VI-TODO] Gieo xúc xắc để xem sức hút giữa hai người.'],
   })) {
     const d = dict(lang);
-    assert.deepEqual([d.coupleStart, d.coupleDice, d.coupleDiceHint], expected);
+    assert.deepEqual([d.coupleStart, d.coupleDice, d.coupleDiceHint], lang === 'ko' ? expected.map((text,i)=>afterCoupleCopy(['v2steps.coupleStart','v2steps.coupleDice','v2steps.coupleDiceHint'][i],text)) : expected);
     assert.equal('faceNote2' in d, false);
     assert.equal(d.actDice, lang === 'ko' ? '굴리기' : '[VI-TODO] Gieo');
-    assert.equal(d.faceStart, lang === 'ko' ? '걸음 시작' : '[VI-TODO] Bắt đầu bước');
+    assert.equal(d.faceStart, lang === 'ko' ? afterCoupleCopy('v2steps.faceStart', '걸음 시작') : '[VI-TODO] Bắt đầu bước');
   }
   const source = read('web/screens/v2-couple-steps.js');
   assert.doesNotMatch(source, /t\('v2steps\.(?:faceStart|faceNote2|actDice)'\)/);
@@ -36,6 +36,7 @@ test('C1 정본 새 키 3개·vi 표지, faceNote2 삭제·공용 키 보존', (
 async function session(t, lang, width) {
   const previous = { TEMP: process.env.TEMP, TMP: process.env.TMP };
   process.env.TEMP = OUT; process.env.TMP = OUT;
+  mkdirSync(OUT, { recursive: true });
   let browser;
   try { browser = await chromium.launch({ headless: true, downloadsPath: OUT }); }
   finally { for (const [k, v] of Object.entries(previous)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
@@ -97,6 +98,10 @@ test('C2 실제 화면: 선택·굴리기·복원/없음, 정본 글자·옷, ko
     const compStart = await measure(comp, `[data-vp="${vp}"] .st`);
     const compRoll = await measure(comp, `[data-vp="${cv}"] .st`);
     const compHint = await measure(comp, `[data-vp="${cv}"] .dh`);
+    if (lang === 'ko') {
+      compStart.text = afterCoupleCopy('v2steps.coupleStart', compStart.text);
+      compHint.text = afterCoupleCopy('v2steps.coupleDiceHint', compHint.text);
+    }
     for (let run = 0; run < 3; run++) {
       await page.goto('http://yeona.test/__couple');
       await page.locator('.v2-steps__face-start').waitFor();

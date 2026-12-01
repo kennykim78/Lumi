@@ -1,3 +1,4 @@
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * v2 두 사람 방 클라이언트(플래그 v2CoupleDoor 꺼짐) — 판정 `0364 §3 DR` = `0362 §12-7` + `§13-2 규칙 ⑧` + `0364 §15-8 덧 ⑤~⑩`
  *   장 = 09장 §2-f(R1~R6) · 판 = RC26-P r1 수락본(etag 1792411049853332 · 19a~19h).
@@ -267,13 +268,13 @@ test('N9 i18n 20 키 — ko · vi(vi = [VI-TODO]) · 장 §2-f 목록(15) + 0364
   assert.equal(J(Object.keys(VI.v2room).sort()), J([...want].sort()), '★vi v2room 키 집합');
   assert.ok(!('retry' in KO.v2room), '★삭제된 v2room.retry 가 있다');
   for (const k of want) assert.ok(VI.v2room[k].startsWith('[VI-TODO]'), `★vi ${k} 가 스텁이 아니다`);
-  assert.equal(KO.v2room.dayFrameMe, '그날의 나');
-  assert.equal(KO.v2room.dayFrameThem, '그날의 {name}');
-  assert.equal(KO.v2room.headChip, '함께 보는 방 · {name}');
+  assert.equal(KO.v2room.dayFrameMe, afterCoupleCopy('v2room.dayFrameMe', '그날의 나'));
+  assert.equal(KO.v2room.dayFrameThem, afterCoupleCopy('v2room.dayFrameThem', '그날의 {name}'));
+  assert.equal(KO.v2room.headChip, afterCoupleCopy('v2room.headChip', '함께 보는 방 · {name}'));
   /* 장 §2-f 의 글자와 같다(장이 따옴표로 적은 다섯). */
   const ch = readFileSync(join(ROOT, '.Lumi_doc/spec-v2/09-domain-experience-projection.md'), 'utf8');
   for (const k of ['locked', 'headChip', 'cantOpen', 'dayChip', 'dayFrameMe', 'dayFrameThem']) {
-    assert.ok(ch.includes(`v2room.${k}`) && ch.includes(KO.v2room[k]), `★장 §2-f 글자와 다르다: ${k}`);
+    assert.ok(ch.includes(`v2room.${k}`) && ch.includes(beforeCoupleCopy('i18n/ko.json', KO).v2room[k]), `★장 §2-f 글자와 다르다: ${k}`);
   }
 });
 
@@ -433,16 +434,19 @@ test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스�
     assert.ok(hit.onButton, '★토스트가 「걸음 시작」 탭을 가로챈다');
     assert.ok((await text(H.page, '[data-role="roomChip"]'))[0].includes('가나'), '★호스트 방 칩 = 게스트 이름');
     assert.equal(await H.page.$eval('[data-role="roomChip"]', (n) => n.textContent), KO.v2room.headChip.replace('{name}', '가나'));
-    /* 「· 」 끝 빈칸이 그림에 남는가 — 같은 칸에서 끝 빈칸을 뺀 사본보다 넓어야 한다(플렉스가 빈칸을 접으면 같다). */
+    /* 칩 글자 칸의 끝 빈칸이 그림에 남는가 — 지금 ko 문구엔 이름 옆 빈칸이 없어 같은 칸에 시험 글자 둘을 넣어 잰다(플렉스가 접으면 같다). */
     const kept = await H.page.$eval('[data-role="roomChip"] .v2-room__chip-pre', (pre) => {
-      const clone = pre.cloneNode(false);
-      clone.textContent = pre.textContent.trimEnd();
-      pre.parentNode.insertBefore(clone, pre);
-      const w = [pre.getBoundingClientRect().width, clone.getBoundingClientRect().width];
-      clone.remove();
+      const w = ['· ', '·'].map((t) => {
+        const probe = pre.cloneNode(false);
+        probe.textContent = t;
+        pre.parentNode.insertBefore(probe, pre);
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        return width;
+      });
       return w;
     });
-    assert.ok(kept[0] > kept[1] + 1, `★방 칩 「· 」 뒤 빈칸이 접혔다(${kept})`);
+    assert.ok(kept[0] > kept[1] + 1, `★방 칩 글자 칸 끝 빈칸이 접혔다(${kept})`);
 
     /* 두 기기 걸음 시작(고르지 않는 길) → 공유층 = 이해 밴드 · 카드 둘(같은 쌍 덱). */
     for (const D2 of [H, G]) await D2.page.click('.v2-steps__face-start');

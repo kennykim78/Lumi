@@ -716,13 +716,1134 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/v2steps/finalLabel",
       "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.16",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.17",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.18",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.19",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.20",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.21",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.22",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.attract-tension-flow_couple-understand-story.24",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.40",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.41",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.42",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.43",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.44",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.45",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.46",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.47",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.48",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.49",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.50",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.51",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.52",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.53",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.54",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.position-cardName.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.position-cardName.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.score.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.12",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal0.16",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.q1-q2-q3.6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.boardPair-boardRole-boardWatch.5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.14",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.16",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.17",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.55",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.56",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.57",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.58",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.59",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.18",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.19",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.20",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.21",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.22",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.60",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.61",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.62",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.63",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.64",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.24",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.25",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.26",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.27",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.65",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.66",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.67",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.68",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.signal-interp.69",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.pairNone",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.roleEven",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.roleLeapUnknown",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/board.json",
+      "keyPrefix": "/board.roleUnavailable",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.death.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.death.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.empress.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.empress.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.temperance.up.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.temperance.rev.love",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.chariot.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.chariot.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.devil.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hierophant.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.justice.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.tower.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.tower.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.wheel.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.wheel.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.world.up.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.world.rev.work",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.fool.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.fool.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.magician.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.high_priestess.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.emperor.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.lovers.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.strength.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.hermit.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.star.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.moon.rev.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.sun.up.core",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/tarot.json",
+      "keyPrefix": "/tarot.sun.rev.core",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/stepCount",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/stepName",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/mergeProgress",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/attract",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/tension",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/flow",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStepLabel/understand",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleShareLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleNullMe",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleNullThem",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleNullBoth",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/targetTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/nameHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/storageNote",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceQuestion",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceNote1",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceStart",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleStart",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleDiceHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/faceSkip",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/myToday",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/theirToday",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/curiousLine",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/curiousBack",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardMeNote",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardNameHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardRoleCta",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardAsk",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardLensPair",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardLensWatch",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/boardSignalLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/inviteQ",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/locked",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/waiting",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/headChip",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/joinQ",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/joinSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/unlocked",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/resumeQ",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/gone",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/cantOpen",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/dayFrameMe",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/dayFrameThem",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/openHint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/openCta",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/revealWait",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/revealBoth",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2room/revealSolo",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/party/ttlNotice",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/offline/partyUnstable",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reviewCards",
+      "exact": true
     }
   ],
   "files": {
     "content/ko/_v2/board.json": {
       "/board.pairNone": "sentence",
       "/board.roleEven": "sentence",
-      "/board.roleLeapUnknown": "sentence"
+      "/board.roleLeapUnknown": "sentence",
+      "/board.roleUnavailable": "sentence"
     },
     "content/ko/_v2/ganji.json": {
       "/ganji.stem.0": "label",
@@ -9211,7 +10332,8 @@
       "/v2room/openCta": "label",
       "/v2room/revealWait": "sentence",
       "/v2room/revealBoth": "sentence",
-      "/v2room/revealSolo": "label"
+      "/v2room/revealSolo": "label",
+      "/v2steps/reviewCards": "label"
     }
   },
   "violations": [
@@ -23983,30 +25105,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/v2steps/coupleNullMe",
-      "rule": "length",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/v2steps/coupleNullThem",
-      "rule": "length",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/v2steps/boardNameHelp",
-      "rule": "dot",
-      "count": 3
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/v2steps/boardNameHelp",
-      "rule": "length",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/v2revisit/glyphEmpty",
       "rule": "dot",
       "count": 1
@@ -24249,12 +25347,6 @@
       "file": "i18n/ko.json",
       "key": "/party/shareText",
       "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/party/ttlNotice",
-      "rule": "dot",
       "count": 1
     },
     {
@@ -24807,12 +25899,6 @@
       "file": "i18n/ko.json",
       "key": "/stage/chip/meet",
       "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/v2room/headChip",
-      "rule": "dot",
       "count": 1
     }
   ]

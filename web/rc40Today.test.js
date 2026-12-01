@@ -79,7 +79,7 @@ test('T1 네 도구 행동 후 장식 DOM 0 · 결과 보존 · 복원 N=3 · 48
       assert.ok(summary.sum.text.includes(expected.interp));
       if(expected.signal)assert.ok(summary.sum.text.includes(expected.signal));
       if(expected.pillarValues?.day)assert.ok(summary.sum.text.includes(expected.pillarValues.day));
-      assert.equal(summary.sum.css.white,'normal');assert.equal(summary.sum.css.overflow,'visible');assert.equal(summary.sum.css.clamp,'none');assert.equal(summary.sum.fits,true);assert.equal(summary.overflow,0);assert.equal(summary.sum.css.size,'15px');assert.equal(summary.sum.css.line,'24px');
+      assert.equal(summary.sum.css.white,'pre-line');assert.equal(summary.sum.css.overflow,'visible');assert.equal(summary.sum.css.clamp,'none');assert.equal(summary.sum.fits,true);assert.equal(summary.overflow,0);assert.equal(summary.sum.css.size,'15px');assert.equal(summary.sum.css.line,'24px');
       await artifact(page,`${sample.instrument}-${lang}-${width}-long`,summary);
       await page.reload();await ready(page,3);assert.equal((await page.evaluate(measure)).sum.text,summary.sum.text);
       rows.push({sample,width,lang,rounds,summary});assert.deepEqual(errors,[]);

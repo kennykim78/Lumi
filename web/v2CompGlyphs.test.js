@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
 /**
  * ★★**7판 글자가 컴프 파일과 같은가**(`0293` §2-2 · 대조 기준 = **컴프 파일** · 09장 §2-e).
@@ -127,12 +128,12 @@ test('G7-1 ★★글자 그대로 — i18n 값이 컴프 `7h` 셀과 **바이트
   assert.ok(nodes.length > 50, `★7h 노드 ${nodes.length} — 훑기가 비었다(정본이 옛 판인가)`);
   const missing = [];
   for (const [key, cell] of Object.entries(EXACT)) {
-    assert.equal(I18N[key], afterTodayCopy('v2steps.' + key, cell), `★i18n \`v2steps.${key}\` 가 도장 글자와 다르다`);
+    assert.equal(I18N[key], afterCoupleCopy('v2steps.' + key, afterTodayCopy('v2steps.' + key, cell)), `★i18n \`v2steps.${key}\` 가 도장 글자와 다르다`);
     if (!set.has(cell)) missing.push(`${key} → ${cell}`);
   }
   assert.deepEqual(missing, [], '★컴프 7h 에 없는 글자를 i18n 에 넣었다(지어낸 문구다)');
   /* RC39 7e-r2가 둘째 줄을 삭제. 7h의 옛 문장은 역사 대조군으로 잠근다. */
-  assert.equal(I18N.faceNote1, '고른 관계에 따라 첫 질문이 달라져요.');
+  assert.equal(I18N.faceNote1, afterCoupleCopy('v2steps.faceNote1', '고른 관계에 따라 첫 질문이 달라져요.'));
   assert.ok(!('faceNote2' in I18N));
   assert.ok(!('faceNote' in I18N), '옛 키 faceNote 가 남아 있다');
   assert.ok(set.has('고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.'), '옛 7h 대조군 변조');
@@ -156,7 +157,7 @@ test('G7-2 ★자리표시는 **조립해서** 맞춘다(⛔약한 잣대라 수
   /* ★자리표시 이름이 **다른** 둘 — 컴프는 사람 말(`{상대 이름}`·`N`), 코드는 `{name}`·`{n}`.
      ⇒ **자리표시를 뺀 나머지**까지만 본다(그 사실을 여기 적는다). */
   assert.ok(set.has('{상대 이름}의 오늘'), '★컴프에 상대 틀 라벨이 없다');
-  assert.equal(I18N.theirToday.replace('{name}', '{상대 이름}'), '{상대 이름}의 오늘');
+  assert.equal(I18N.theirToday, afterCoupleCopy('v2steps.theirToday', '{name}의 오늘'));
   assert.ok([...set].some((c) => c.startsWith('사람 N')), '★컴프에 「사람 N」 자리 글자가 없다');
   assert.equal(I18N.boardPerson.replace('{n}', 'N'), '사람 N');
 });
@@ -213,7 +214,9 @@ test('G9 ★★「걸음 n」 — i18n `v2steps.stepName` 을 조립한 글자�
   };
   assert.equal(typeof I18N.stepName, 'string', '★i18n `v2steps.stepName` 이 없다');
   for (const [id, n] of [['4a', 1], ['4b', 2]]) {
-    const cell = I18N.stepName.replace('{n}', String(n));
+    const oldTemplate = '걸음 {n}';
+    assert.equal(I18N.stepName, afterCoupleCopy('v2steps.stepName', oldTemplate));
+    const cell = oldTemplate.replace('{n}', String(n));
     assert.ok((await block(id)).includes('>' + cell + '<'),`★컴프 ${id} 에 「${cell}」 칸이 없다`);
   }
   const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;

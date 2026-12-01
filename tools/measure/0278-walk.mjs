@@ -33,8 +33,8 @@ class El {
     this.className = ''; this.hidden = false; this.type = '';
     this.style = {};
   }
-  set textContent(v) { this._text = v == null ? '' : String(v); }
-  get textContent() { return this._text; }
+  set textContent(v) { this._text = v == null ? '' : String(v); this.children = []; }
+  get textContent() { return this._text + this.children.map(c => c.textContent).join(''); }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
   querySelector(selector) {

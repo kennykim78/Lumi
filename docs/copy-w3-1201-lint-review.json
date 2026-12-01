@@ -1,0 +1,8 @@
+[
+  {"file":"step.json","key":"step.flow.12","id":"ought","text":"해야 할","reason":"R3 확정본: 기존 할 일을 적는 행동 안내"},
+  {"file":"step.json","key":"step.final.4","id":"ought","text":"해야 할","reason":"R3 확정본: 일정을 줄이는 행동 안내"},
+  {"file":"tarot.json","key":"tarot.empress.up.core","id":"ought","text":"해야 할","reason":"R3 확정본: 할 일을 줄여 휴식을 확보"},
+  {"file":"tarot.json","key":"tarot.empress.rev.core","id":"ought","text":"해야 할","reason":"R3 확정본: 자신의 일정과 쉴 시간 확인"},
+  {"file":"tarot.json","key":"tarot.sun.rev.self","id":"ought","text":"해야 할","reason":"R3 확정본: 남은 일과 마친 일의 구분"},
+  {"file":"tarot.json","key":"tarot.temperance.rev.core","id":"ought","text":"바꿔야 한다","reason":"R3 확정본: 약속 변경 시 연락하는 조건문"}
+]

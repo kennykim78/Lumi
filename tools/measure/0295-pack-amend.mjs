@@ -74,11 +74,11 @@ export const AMEND_ORDERS = Object.freeze(['0295', '0297']);
 /* ★`0447 §3`(2026-11-24) — 표 하나 키 · 지금 · 새 글자 · step 한 셀(`step.position-cardName.3` 「다음」→「앞으로」 · 0445 §1) · 핀 주소 = 디스크 키(밀림 0) · 파서 무변경. */
 /* 0449 §3 · cross 총평 4 셀 · 지금 · 새 글자 · 파서 무변경 */
 // W1은 .Lumi_doc 불변 지시로 docs의 정정표를 사용한다. 현재 키 공간임을 명시한다.
-export const CURRENT_KEY_ORDERS = Object.freeze(['0451-today']);
+export const CURRENT_KEY_ORDERS = Object.freeze(['0451-today', '0451-couple', '0451-w3']);
 export const keyAmendPath = (seq) => seq === '0451-today'
   ? new URL('../../docs/copy-today-1201-amend.md', import.meta.url)
-  : orderPath(seq);
-export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360', '0364', '0366', '0440', '0447', '0449', '0451-today']);
+  : seq === '0451-w3' ? new URL('../../docs/copy-today-1201-r3-amend.md', import.meta.url) : seq === '0451-couple' ? new URL('../../docs/copy-couple-1201-amend.md', import.meta.url) : orderPath(seq);
+export const KEY_AMEND_ORDERS = Object.freeze(['0301', '0303', '0309', '0313', '0315', '0317', '0319', '0342', '0360', '0364', '0366', '0440', '0447', '0449', '0451-today', '0451-couple', '0451-w3']);
 
 /**
  * ★★**더할 키를 내는 발주 — 차례대로**(2026-10-20 · `0364 §11-4`).

@@ -484,7 +484,7 @@ export function renderV2TodaySteps(person, when) {
          두 줄 허용은 이 걸음의 요약 값 노드만(`v2-today.css` · RC40: 오늘 면 요약 줄은 모두 줄바꿈 · 잠금 `v2TodayStepOneSummary`). */
     s1.appendChild(headCard(
       line('t-caption v2-step__label', stepNameText(1)),
-      line('t-caption v2-step__summary v2-step__summary--lead', summaryText([stepOneInterp(pack, trace)])),   // DS-2b1 ① — 첫 해석 = type.h1 (design.md 2.21)
+      explainedLine('t-caption v2-step__summary v2-step__summary--lead', summaryText([stepOneInterp(pack, trace)])),
     ));
     s1.appendChild(line('t-h2 v2-step__invite', texts.step1.invite));
     const tool = document.createElement('div');
@@ -731,7 +731,8 @@ export function renderV2TodaySteps(person, when) {
          ⛔글자를 더하거나 빼지 않는다(자리 · 이름 · 칩 · 뜻 — 차례 그대로) · 뽑기 전 뒷면 셋(10c)은 그대로 가로다(위 backs). */
       const deck = document.createElement('div');
       deck.className = 'v2-step__deck v2-step__deck--stack';
-      for (const c of stepThreeTexts(pack, tarotPack, full)) {
+      const drawnTexts = stepThreeTexts(pack, tarotPack, full);
+      for (const c of drawnTexts) {
         const slot = document.createElement('div');
         slot.className = 'v2-step__slot';
         const head = document.createElement('div');
@@ -766,10 +767,10 @@ export function renderV2TodaySteps(person, when) {
       card4.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
       card4.appendChild(line('t-body v2-step__interp', f.interp));
       s4.appendChild(card4);
-      /* 컴프 8b ③ 작은 카드 셋 — 자리 이름 위 · 카드 이름 상자(되돌아보기 · ⛔버튼 아님 · 방향 배지 없음). */
+      /* W3: 컴프 8b의 작은 카드 셋을 유지하고, 이미 뽑은 뜻과 정/역을 다시 펼친다. */
       const mini = document.createElement('div');
       mini.className = 'v2-step__mini-deck';
-      for (const c of stepThreeTexts(pack, tarotPack, full)) {
+      for (const c of drawnTexts) {
         const m = document.createElement('div');
         m.className = 'v2-step__mini';
         m.appendChild(line('t-caption v2-step__position', c.position));
@@ -779,6 +780,22 @@ export function renderV2TodaySteps(person, when) {
         m.appendChild(box);
         mini.appendChild(m);
       }
+      const review = document.createElement('details');
+      review.className = 'v2-step__card-review';
+      const reviewLabel = document.createElement('summary');
+      reviewLabel.textContent = t('v2steps.reviewCards');
+      review.appendChild(reviewLabel);
+      for (const c of drawnTexts) {
+        const item = document.createElement('div');
+        item.className = 'v2-step__review-card';
+        item.appendChild(line('t-caption v2-step__position', c.position));
+        item.appendChild(line('t-body v2-step__review-name', c.cardName));
+        item.appendChild(line(c.reversed ? 'v2-step__reversed' : 'v2-step__upright',
+          c.reversed ? t('v2steps.reversed') : t('tarot.upright')));
+        item.appendChild(line('v2-step__mean', c.meaning));
+        review.appendChild(item);
+      }
+      mini.appendChild(review);
       s4.appendChild(mini);
       /* ★★다시 열기 한 장(판 RC33-W 23a · 판정 0428 §5 R5) — 작은 카드 셋 **바로 아래**(걸음 아님 · 새 슬롯 0).
          새로 뽑은 직후(fresh)에는 서지 않고 그날 문장만 남긴다 · 플래그 꺼짐 = DOM 0 · 저장 0. */

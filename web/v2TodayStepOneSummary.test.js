@@ -1,3 +1,4 @@
+import { FILE_BASE, launchFileBrowser } from '../tools/measure/0451-browser-files.mjs';
 /**
  * 걸음 ① 요약 줄 잠금 — 판정 `0315 §2-2` N1 · `§5 4` · `§11-3 3`(컴프 `11a` · RC19-G 수락).
  *
@@ -16,8 +17,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { sentences, complete, LIMIT } from '../tools/copy-plain.mjs';
@@ -51,37 +50,27 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.webmanifest': 'application/manifest+json' };
 
-function serve() {
-  const server = createServer(async (req, res) => {
-    const path = decodeURIComponent((req.url || '/').split('?')[0]);
-    const file = normalize(join(ROOT, path));
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
-    let body;
-    try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
-    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-    res.end(body);
-  });
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      server.off('error', reject);
-      resolve({ server, base: `http://127.0.0.1:${server.address().port}` });
-    });
-  });
-}
+
 
 /** 요약 줄 한 노드의 잰 값 — 글자 · 넘침 · 줄 수(Range 줄 상자) · 낱말마다 줄 상자 수. */
 const MEASURE = (sel) => {
   const el = document.querySelector(sel);
   if (!el) return null;
-  const node = el.firstChild;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
   const tops = (range) => new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
   let lines = 0;
   const split = [];
-  if (node && node.nodeType === 3) {
+  if (nodes.length) {
     const all = document.createRange();
     all.selectNodeContents(el);
-    lines = tops(all);
+    // 블록 요소의 상자는 줄이 아니다. 제목·본문의 텍스트 줄 상자만 센다.
+    lines = new Set(nodes.flatMap(node => {
+      const r = document.createRange(); r.selectNodeContents(node);
+      return [...r.getClientRects()].filter(x=>x.width>0).map(x=>Math.round(x.top));
+    })).size;
+    for (const node of nodes) {
     let at = 0;
     for (const w of node.textContent.split(' ')) {
       if (w) {
@@ -92,10 +81,11 @@ const MEASURE = (sel) => {
       }
       at += w.length + 1;
     }
+    }
   }
   const style = getComputedStyle(el);
   const lineHeight = parseFloat(style.lineHeight);
-  const boxLines = Math.round(el.clientHeight / lineHeight);
+  const boxLines = nodes.reduce((sum, node) => sum + Math.round(node.parentElement.clientHeight / parseFloat(getComputedStyle(node.parentElement).lineHeight)), 0);
   return { text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth, lines, split, boxLines, fullHeight: el.scrollHeight <= el.clientHeight + 1 };
 };
 
@@ -159,10 +149,10 @@ function walkAll() {
     let phase = '브라우저·정적 시험 준비';
     try {
       const { chromium } = await import('playwright');
-      const { server, base } = await serve();
+      const base = FILE_BASE;
       let browser;
       try {
-        browser = await chromium.launch();
+        browser = await launchFileBrowser();
         const at430 = [];
         for (const s of ON_SCREEN) {
           phase = `430px ${s.strength}`;
@@ -204,7 +194,7 @@ function walkAll() {
         } finally { await ctx.close(); }
         return { at430, at360 };
       } finally {
-        try { await browser?.close(); } finally { await new Promise((resolve, reject) => server.close((e) => e ? reject(e) : resolve())); }
+        await browser?.close();
       }
     } catch (cause) {
       throw new Error(`공통 준비 실패 [v2TodayStepOneSummary: ${phase}] — M1/M2가 공유한 한 번의 측정 실패(재실행 없음): ${cause.message}`, { cause });
@@ -253,7 +243,7 @@ test('M2 RC40 — 360px 첫 풀이 두 줄 유지 · ③전 요약 자연 줄바
   }
   if (!pre3) bad.push('③전 걸음 2 요약 줄이 안 보인다');
   else {
-    assert.equal(pre3.white, 'normal');
+    assert.equal(pre3.white, 'pre-line');
     assert.equal(pre3.overflow, false);
     assert.equal(pre3.fullHeight, true);
     assert.equal(pre3.lines, pre3.boxLines);

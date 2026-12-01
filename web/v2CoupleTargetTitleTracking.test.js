@@ -1,3 +1,4 @@
+import { beforeCoupleCopy, afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 상대 칸 제목 「상대를 알려 주세요」 자간 잠금 — ★판정 `0336 §2-6` 결정 4(c) · §3 A8 · RULES 19 ② · 컴프 `7e` ①.
  *
@@ -21,6 +22,8 @@ import { dirname, join, normalize, extname } from 'node:path';
 const ROOT = normalize(process.env.LUMI_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 const TITLE = KO.v2steps.targetTitle;
+const COMP_TITLE = beforeCoupleCopy('i18n/ko.json', KO).v2steps.targetTitle;
+assert.equal(TITLE, afterCoupleCopy('v2steps.targetTitle', COMP_TITLE));
 
 let SKIP = false;
 try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌더 검사 불가'; }
@@ -81,7 +84,7 @@ function walk() {
       const cpage = await cctx.newPage();
       await cpage.goto(`${base}/_comp-import/live-Lumi-v2.dc.html`, { waitUntil: 'load', timeout: 45000 });
       await cpage.evaluate(() => document.fonts.ready);
-      const comp = await cpage.evaluate(compTitleInPage, TITLE);
+      const comp = await cpage.evaluate(compTitleInPage, COMP_TITLE);
       await cctx.close();
 
       const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));

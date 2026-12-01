@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 **널 걸음** 잠금 — ★판정 `0328 §4-1` · 09장 §2-a 규약 7 「널이 슬롯을 지우면 걸음이 안 선다」.
  *
@@ -98,9 +99,9 @@ test('N2 ★안내 한 줄은 strength.band 로 고른다 · 상대 쪽이면 pr
 });
 
 test('N3 ★글자 셋 = 판정서 글자 그대로 · vi 패리티 [VI-TODO]', () => {
-  assert.equal(KO.v2steps.coupleNullMe, ORDER_SENTENCES.me);
-  assert.equal(KO.v2steps.coupleNullThem, ORDER_SENTENCES.them);
-  assert.equal(KO.v2steps.coupleNullBoth, ORDER_SENTENCES.both);
+  assert.equal(KO.v2steps.coupleNullMe, afterCoupleCopy('v2steps.coupleNullMe', ORDER_SENTENCES.me));
+  assert.equal(KO.v2steps.coupleNullThem, afterCoupleCopy('v2steps.coupleNullThem', ORDER_SENTENCES.them));
+  assert.equal(KO.v2steps.coupleNullBoth, afterCoupleCopy('v2steps.coupleNullBoth', ORDER_SENTENCES.both));
   for (const k of ['coupleNullMe', 'coupleNullThem', 'coupleNullBoth']) {
     assert.equal(typeof VI.v2steps[k], 'string', `vi ${k} 없음`);
     assert.ok(VI.v2steps[k].startsWith('[VI-TODO]'), `vi ${k} 표지`);
@@ -244,7 +245,7 @@ function walkAll() {
 
 test('N4 ★★실렌더 — 표본 셋 pageerror 0 · 선 걸음 = 번호 칸 · 안내 한 줄 · 둘 다 = 뒤로 가기', { skip: SKIP }, async () => {
   const w = await walkAll();
-  const expectNote = { onlyA: ORDER_SENTENCES.me, onlyB: ORDER_SENTENCES.them, both: ORDER_SENTENCES.both };
+  const expectNote = { onlyA: afterCoupleCopy('v2steps.coupleNullMe', ORDER_SENTENCES.me), onlyB: afterCoupleCopy('v2steps.coupleNullThem', ORDER_SENTENCES.them), both: afterCoupleCopy('v2steps.coupleNullBoth', ORDER_SENTENCES.both) };
   const expectPrecision = { onlyA: [], onlyB: [PACK[PRECISION_BIRTHTIME]], both: [PACK[PRECISION_BIRTHTIME]] };
   for (const [name, r] of Object.entries(w)) {
     assert.deepEqual(r.errors, [], `${name}: pageerror`);

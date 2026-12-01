@@ -1,3 +1,4 @@
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * v2 궁합 상대 칸의 「두 사람 방」 진입 손잡이 잠금 — ★판정 `0364 §17-7` DR3 · 판 RC27-Q 19i · 19i-2(반입 2/2 · 7e-ref 손 0).
  *   장 = 09장 §2-f · 플래그 `v2CoupleDoor`(꺼짐 = 손잡이 0 = HEAD 바이트 동일).
@@ -141,8 +142,8 @@ test('a ★켜짐 ∧ 방 밖 → 손잡이 하나(href = ROOM_HASH · 쿼리 0)
     await openCouple(d);
     const f = await d.page.evaluate(entryFactsInPage, ROOM_HASH);
     assert.equal(f.error, undefined);
-    assert.equal(KO.v2room.openCta, '초대 링크로 같이 보기', '★키 글자 = 지시 그대로');
-    assert.equal(KO.v2room.openHint, '상대 생일을 몰라도 같이 볼 수 있어요', '★키 글자 = 지시 그대로');
+    assert.equal(KO.v2room.openCta, afterCoupleCopy('v2room.openCta', '초대 링크로 같이 보기'), '★키 글자 = 지시 그대로');
+    assert.equal(KO.v2room.openHint, afterCoupleCopy('v2room.openHint', '상대 생일을 몰라도 같이 볼 수 있어요'), '★키 글자 = 지시 그대로');
     assert.equal(f.linkCount, 1, '★a[href=ROOM_HASH] 1');
     assert.equal(f.anyRoomHref, 1, '★방 주소로 가는 링크는 그 하나뿐(쿼리 0)');
     assert.equal(f.href, ROOM_HASH);
@@ -252,10 +253,10 @@ test('e i18n — v2room 20 키(17 + 12-M 셋) · ko 글자 그대로 · vi = "[V
   assert.equal(J(Object.keys(VI.v2room).sort()), J(Object.keys(KO.v2room).sort()), '★vi v2room 키 집합 = ko');
   for (const k of ['openHint', 'openCta']) {
     assert.equal(typeof KO.v2room[k], 'string', `ko ${k}`);
-    assert.equal(VI.v2room[k], `[VI-TODO] ${KO.v2room[k]}`, `vi ${k} 꼴`);
+    assert.equal(VI.v2room[k], `[VI-TODO] ${beforeCoupleCopy('i18n/ko.json', KO).v2room[k]}`, `vi ${k} 꼴`);
   }
-  assert.equal(KO.v2room.openHint, '상대 생일을 몰라도 같이 볼 수 있어요');
-  assert.equal(KO.v2room.openCta, '초대 링크로 같이 보기');
+  assert.equal(KO.v2room.openHint, afterCoupleCopy('v2room.openHint', '상대 생일을 몰라도 같이 볼 수 있어요'));
+  assert.equal(KO.v2room.openCta, afterCoupleCopy('v2room.openCta', '초대 링크로 같이 보기'));
 });
 
 /* ── f ★실렌더 ── */

@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 걸음 ②③④ **라벨 두 짝** 잠금 — ★판정 `0332 §9-1` D2 · `§2-1` ③(감독 글자) · 컴프 RC21-I `13a`(②) · `13c`(③) · `13d` ⓒ(④).
  *
@@ -296,7 +297,7 @@ test('L1 ★글자·출처 — 걸음 라벨 = ko 키 = 컴프 · 풀이 = inter
   const r = await walk();
   for (const step of Object.keys(WANT_KEY)) {
     const p = compPair(r, step);
-    assert.equal(keyValue(KO, WANT_KEY[step]), p.stepLabel.text, `ko ${WANT_KEY[step]} ≠ 컴프 ${BOARD_OF[step]} 라벨`);
+    assert.equal(keyValue(KO, WANT_KEY[step]), afterCoupleCopy(WANT_KEY[step], p.stepLabel.text), `ko ${WANT_KEY[step]} ≠ 컴프 ${BOARD_OF[step]} 라벨`);
     assert.equal(keyValue(KO, INTERP_KEY), p.interpLabel.text, `ko ${INTERP_KEY} ≠ 컴프 ${BOARD_OF[step]} 둘째 라벨`);
     const vi = keyValue(VI, WANT_KEY[step]);
     assert.equal(typeof vi, 'string', `vi ${WANT_KEY[step]} 없음`);

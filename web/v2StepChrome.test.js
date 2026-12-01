@@ -1,3 +1,4 @@
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * ko `v2steps.*` UI 글자 잠금 — ★**컴프가 그린 글자와 바이트 동일한가**(판정 `0277` ■1).
  *
@@ -62,7 +63,9 @@ test('C1 ★★승인된 글자가 **컴프에 단독 노드로** 있고 ko i18n
 
 test('C2 ★걸음 표시는 **틀**이다 — 숫자만 갈아 끼운다(컴프 「걸음 2 / 4」)', () => {
   /* 감독 §1: `걸음 {n} / {total}` ← 컴프의 「걸음 2 / 4」를 틀로. `{n}`·`{total}` 은 **숫자만**. */
-  const tpl = ko('v2steps.stepCount');
+  const current = ko('v2steps.stepCount');
+  const tpl = beforeCoupleCopy('i18n/ko.json', JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'))).v2steps.stepCount;
+  assert.equal(current, afterCoupleCopy('v2steps.stepCount', tpl));
   assert.equal(tpl, '걸음 {n} / {total}');
   const filled = tpl.replace('{n}', '2').replace('{total}', '4');
   assert.ok(compTextNodes().has(filled),

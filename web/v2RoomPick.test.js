@@ -1,3 +1,4 @@
+import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 두 사람 방 「카드를 골랐다」 한 비트 — 클라 잠금(12-M · 설계 R3v2-design §6-3 CL1~CL13 · 장 09 §2-f 0428 정정).
  *
@@ -412,13 +413,13 @@ test('CL13 i18n — v2room 새 키 3 (revealWait · revealBoth · revealSolo) ·
   assert.equal(J(Object.keys(KO.v2room).sort()), J(Object.keys(VI.v2room).sort()));
   for (const k of NEW) {
     assert.ok(typeof KO.v2room[k] === 'string' && KO.v2room[k].length > 0, `ko ${k}`);
-    assert.equal(VI.v2room[k], `[VI-TODO] ${KO.v2room[k]}`, `vi ${k}`);
+    assert.equal(VI.v2room[k], `[VI-TODO] ${beforeCoupleCopy('i18n/ko.json', KO).v2room[k]}`, `vi ${k}`);
   }
   // 컴프 RC34-X 의 글자와 글자 그대로(주석이 아니라 본문 상태 줄 · 버튼)
   const comp = read('_comp-import/incoming/RC34-X-pair-reveal.dc.html');
-  assert.ok(comp.includes('{상대 이름}님이 고르면 같이 열어요') && KO.v2room.revealWait === '{name}님이 고르면 같이 열어요');
-  assert.ok(comp.includes('{상대 이름}님도 골랐어요') && KO.v2room.revealBoth === '{name}님도 골랐어요');
-  assert.ok(comp.includes('>혼자 먼저 열기<') && KO.v2room.revealSolo === '혼자 먼저 열기');
+  assert.ok(comp.includes('{상대 이름}님이 고르면 같이 열어요') && KO.v2room.revealWait === afterCoupleCopy('v2room.revealWait', '{name}님이 고르면 같이 열어요'));
+  assert.ok(comp.includes('{상대 이름}님도 골랐어요') && KO.v2room.revealBoth === afterCoupleCopy('v2room.revealBoth', '{name}님도 골랐어요'));
+  assert.ok(comp.includes('>혼자 먼저 열기<') && KO.v2room.revealSolo === afterCoupleCopy('v2room.revealSolo', '혼자 먼저 열기'));
 });
 
 test('CL14 ★플래그 — 코드 기본 false · kr 설정 true(2026-11-23 로컬 커밋 · push 는 K4 뒤) · vn 켜지 않음', () => {

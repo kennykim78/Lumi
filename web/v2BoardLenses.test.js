@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 보드 면 뼈대 잠금 — ★**가볍게**(`0278` §4 꼬리 · 판정 `0282` §3).
  *
@@ -245,11 +246,11 @@ test('D10 ★★후보 0 문구 — 팩 = 장 = 발주 **셋이 같다**(장이 
      ⛔글자를 시험에 베껴 적지 않는다(표에서 읽고 장에서 읽는다). */
   const table = new Map(keyAmendRows().map((r) => [r.key, r.text]));
   assert.ok(table.has(BOARD_PAIR_NONE), '★키 표에 후보 0 줄이 없다 — 이 시험이 공허하다');
-  assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], table.get(BOARD_PAIR_NONE), '★팩 글자가 키 표와 다르다');
+  assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], afterCoupleCopy(BOARD_PAIR_NONE, table.get(BOARD_PAIR_NONE)), '★팩 글자가 키 표와 다르다');
   const ch09 = readFileSync(join(ROOT, '.Lumi_doc/spec-v2/09-domain-experience-projection.md'), 'utf8');
   const quoted = (ch09.match(/「(오늘 먼저 움직이는 [^」]*없어요\.)」/) || [])[1];
   assert.ok(quoted, '★09장에서 후보 0 문구를 못 찾았다 — 장이 또 움직였다');
-  assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], quoted, '★팩 글자가 장과 다르다');
+  assert.equal(BOARD_PACK_JSON[BOARD_PAIR_NONE], afterCoupleCopy(BOARD_PAIR_NONE, quoted), '★팩 글자가 장과 다르다');
   /* ★**장에 남은 옛 어휘를 센다** — 「사이」가 아니라 **그 두 문장의 옛 철자**만 본다
      (⛔「사이」 전수를 세면 일상 용법까지 먹어 수가 뜻을 잃는다 · `plain-words` 가 같은 말을 한다). */
   /* ⚠️둘째 자리는 굵게(`**이 사이**에서는`)라 **별표가 글자 사이에 끼어 있다** — 별표를 떼고 센다
@@ -263,12 +264,12 @@ test('D10 ★★후보 0 문구 — 팩 = 장 = 발주 **셋이 같다**(장이 
     `★장의 옛 어휘가 줄었다 — ${stale} · 핀 ${CH09_STALE_PIN} 을 내려라(⛔면제 목록 0 · 수 하나다)`);
   /* ★★**보드 팩이 한 줄에서 두 줄이 됐다**(`0303 §2` 3 — 렌즈 ② 「기울지 않았다」).
      ⛔키 이름도 글자도 시험에 베껴 적지 않는다 — **발주 산문에서 낫표를 집어** 값으로 맞댄다. */
-  const lensEven = pickQuote(readFileSync(orderPath('0303'), 'utf8'), '기울지 않았어요');
+  const lensEven = afterCoupleCopy('board.roleEven', pickQuote(readFileSync(orderPath('0303'), 'utf8'), '기울지 않았어요'));
   /* ★★**두 줄에서 세 줄이 됐다**(2026-11-02 · `0393 §2-4` C (135) — 렌즈 ② 윤달 몰라요 사유 문장).
      셋째 줄 글자는 0393 낫표와 맞댄다(값 잠금은 `web/v2BoardLeapReason.test.js` LR1~LR3). */
-  const leapReason = pickQuote(readFileSync(orderPath('0393'), 'utf8'), '이어진 관계는 볼 수 없어요');
+  const leapReason = afterCoupleCopy('board.roleLeapUnknown', pickQuote(readFileSync(orderPath('0393'), 'utf8'), '이어진 관계는 볼 수 없어요'));
   const keys = Object.keys(BOARD_PACK_JSON).sort();
-  assert.equal(keys.length, 3, `★보드 팩 줄이 셋이 아니다 — ${keys.join(', ')}`);
+  assert.equal(keys.length, 4, `★보드 팩 줄이 넷이 아니다 — ${keys.join(', ')}`);
   assert.ok(keys.includes(BOARD_PAIR_NONE), '★후보 0 줄이 사라졌다');
   const rest = keys.filter((k) => k !== BOARD_PAIR_NONE);
   const evenKeys = rest.filter((k) => BOARD_PACK_JSON[k] === lensEven);

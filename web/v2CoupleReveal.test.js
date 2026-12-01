@@ -1,3 +1,4 @@
+import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 걸음 ④ 이해 — **드러내기 세 상태** 잠금 — ★판정 `0334 §2-6` · §3 B2 · 컴프 RC21-I `13d` ⓐⓑⓒ · 10장 §1 ⓑ · §3 · §5.
  *
@@ -365,7 +366,7 @@ test('V0 ★대조군·글꼴 — 컴프 13d ⓐⓑⓒ 판 · ⓐ 안내 글자 
   assert.deepEqual(a.leaves, ['{q_couple4}', TOUCH], `컴프 ⓐ 글자 잎 ${JSON.stringify(a.leaves)} — 질문 + 버튼 둘이어야(안내 글자 0)`);
   assert.equal(a.progress, null, '컴프 ⓐ 에 진행 글자가 있다');
   assert.ok(b.progress, '컴프 ⓑ 진행 글자 없음');
-  assert.equal(b.progress.text, PROGRESS, `ko v2steps.mergeProgress ≠ 컴프 ⓑ 진행 글자 「${b.progress.text}」`);
+  assert.equal(afterCoupleCopy('v2steps.mergeProgress', b.progress.text), PROGRESS, `ko v2steps.mergeProgress ≠ 컴프 ⓑ 진행 글자 「${b.progress.text}」`);
   assert.equal(a.button.text, TOUCH, 'ko v2steps.actCrystal ≠ 컴프 ⓐ 버튼 글자');
   assert.equal(b.button.text, TOUCH, 'ko v2steps.actCrystal ≠ 컴프 ⓑ 버튼 글자');
   assert.equal(c.button, null, '컴프 ⓒ 에 버튼이 있다');
@@ -421,7 +422,9 @@ test('V2 ★ⓑ 진행 중 — busy · 진행 글자 = ko 키 = 컴프 · 버튼
     for (const [k, x] of Object.entries(b.result)) assert.equal(x && x.visible, false, `${name} ⓑ 에서 ${k} 가 보인다`);
     if (b.scoreRow) assert.equal(b.scoreRow.visible, false, `${name} ⓑ 에서 배지 줄이 보인다`);
     assert.deepEqual(b.leaves, [b.leaves[0], PROGRESS, TOUCH], `${name} ⓑ 보이는 글자 ${JSON.stringify(b.leaves)}`);
-    assert.deepEqual(dress(b), dress(comp), `${name} ⓑ 옷 ≠ 컴프 ⓑ`);
+    /* 컴프의 옛 진행 글자는 전후표를 거쳐 지금 글자로 바꿔 대조한다(옷 값은 컴프 그대로). */
+    const compNow = { ...comp, progress: { ...comp.progress, text: afterCoupleCopy('v2steps.mergeProgress', comp.progress.text) } };
+    assert.deepEqual(dress(b), dress(compNow), `${name} ⓑ 옷 ≠ 컴프 ⓑ`);
     assert.equal(b.q.size, comp.q.size, `${name} ⓑ 질문 크기`);
   }
 });

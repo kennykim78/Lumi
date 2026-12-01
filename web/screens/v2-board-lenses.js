@@ -141,12 +141,10 @@ export function boardLensTexts(pack, pairs, boardPack = null, me = 0) {
       /* ★**장이 답한 둘**(09장 §4 꼬리): **차가 정확히 0 이면 문장이 서지 않는다** ·
          **내가 낀 쌍이 없으면**(n = 1) 그건 보드가 아니다. ⇒ 임시가 아니라 **규칙대로 안 서는 것**이다.
          ⚠️★`noTopPair` 는 이제 **안 난다**(후보 0 이어도 내가 낀 쌍은 있다 · `0288`). */
-      /* ★★윤달 몰라요 두 후보인 **나**는 차 0 이 아니라 사유 문장(0393 C (135)) — ⛔`value === null` 로 가르지 않는다:
-         절입일 · 시 없음(나든 상대든)도 방향 null 을 낸다(qa-BD 반려 · 288 셀). ⇒ **나에게 birthCandidates 가 있다**는
-         입력 사실(`allPairs` 가 단 `leapUnknownOf`)로만 사유가 선다 · 그 밖 null 은 앞 판 문장(차 0) 그대로. */
+      /* W2: 차이 0만 동점이다. 값이 없으면 입력 사실에 맞춰 윤달 사유 또는 판정 불가를 안내한다. */
       if (!role.role) {
         const meLeap = !!mine.pair && Array.isArray(mine.pair.leapUnknownOf) && mine.pair.leapUnknownOf.includes(me);
-        row.standsNot = !mine.pair ? 'noPairWithMe' : (meLeap ? 'leapUnknown' : 'zeroDifference');
+        row.standsNot = !mine.pair ? 'noPairWithMe' : (role.value === 0 ? 'zeroDifference' : (meLeap ? 'leapUnknown' : 'unavailable'));
         return row;
       }
       row.body = pick(BOARD_ROLE[role.role]);
@@ -451,7 +449,7 @@ function markPicked(faces, pair) {
 }
 
 /** ★안 서는 렌즈 ② 가 드는 한 문장의 팩 키 — 차 0 은 기울지 않았다 · 윤달 몰라요 나는 사유(0393 C (135)). */
-const STANDS_NOT_KEY = Object.freeze({ zeroDifference: BOARD_ROLE_EVEN, leapUnknown: BOARD_ROLE_LEAP_UNKNOWN });
+const STANDS_NOT_KEY = Object.freeze({ zeroDifference: BOARD_ROLE_EVEN, leapUnknown: BOARD_ROLE_LEAP_UNKNOWN, unavailable: 'board.roleUnavailable' });
 
 /**
  * ★안 서는 렌즈가 카드에 드는 확정 문장 — ⛔DOM 없음(시험이 이 함수를 바로 잰다 · 화면 lensCard 가 같은 함수를 부른다).

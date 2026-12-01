@@ -90,7 +90,12 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
      ★step **206 → 207** · report **36 → 38**(2026-10-20 · 09장 §2 :75 · `0364 §11`) — `{daeun}` 행 끝 leap-unknown 한 칸
      (`step.daeun.9`) + 리포트 `r_calendar.3` · `r_judgment.leap` ⇒ 슬롯 합 392 → **395**. */
   /* ★board **2 → 3**(2026-11-02 · `0393 §2-4` C (135)) — 보드 렌즈 ② 윤달 몰라요 사유 문장 한 줄(손으로 앉힌 팩 · 슬롯 예산 밖 그대로). */
-  const want = { step: 207, report: 38, tarot: 150, ganji: 44, board: 3 };
+  // W2: 판정 불가를 동점과 구분하는 board.roleUnavailable 1키 추가(독립 전후표).
+  const added = JSON.parse(readFileSync(new URL('../tools/measure/fixtures/0451-couple-copy.json', import.meta.url), 'utf8'))
+    .filter(r=>r.file==='content/ko/_v2/board.json' && r.before===null);
+  assert.deepEqual(added.map(r=>r.key), ['board.roleUnavailable']);
+  assert.equal(readFromDisk('board')[added[0].key], added[0].after);
+  const want = { step: 207, report: 38, tarot: 150, ganji: 44, board: 3 + added.length };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
   let nonSlot = 0;
@@ -110,7 +115,7 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
     else nonSlot += Object.keys(pack).length;
   }
   assert.equal(total, 395, 'total v2 slot key count moved from 395 — re-read the pack README and 09/08장');
-  assert.equal(nonSlot, 47, '슬롯 밖 팩 수가 움직였다 — 04장 이름 표 44(간지 22 + 십성 10 + 십이운성 12) + 09장 보드 문구 3');
+  assert.equal(nonSlot, 47 + added.length, '슬롯 밖 팩 수 — 간지 44 + 기존 보드 3 + W2 판정 불가 1');
 });
 
 test('V3 ★unknown name or locale throws — it does not fall back to something plausible', () => {

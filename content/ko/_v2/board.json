@@ -1,5 +1,6 @@
 {
-  "board.pairNone": "오늘 먼저 움직이는 관계는 없어요.",
-  "board.roleEven": "오늘 이 관계는 어느 한쪽으로 기울지 않았어요.",
-  "board.roleLeapUnknown": "윤달 생일인지 몰라서 나와 이어진 관계는 볼 수 없어요."
+  "board.pairNone": "사주로 먼저 살펴볼 관계를 고르지 못했어요. 연락할 일이 있는 사람부터 떠올려봐요.",
+  "board.roleEven": "내 사주로 본 궁합과 상대 사주로 본 궁합이 같아요.",
+  "board.roleLeapUnknown": "내 음력 생일의 윤달 여부를 몰라 궁합을 비교하기 어려워요.",
+  "board.roleUnavailable": "입력한 정보로는 서로의 사주로 본 궁합을 비교하기 어려워요."
 }
