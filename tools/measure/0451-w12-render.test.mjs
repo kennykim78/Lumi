@@ -28,7 +28,8 @@ test('W12 360px: P2-1 입력·렌즈·주의 0/1/여럿·역할 3종·기록·�
    assert.equal(result.overflow,false,scene+' 가로 넘침');assert.ok(result.nodes.length>0,scene+' 설명 누락');assert.ok(result.nodes.every(n=>!n.overflow&&n.left>=-1&&n.right<=361),scene+' 설명 잘림');
    if(expected)for(const text of expected)assert.ok(result.text.includes(text),scene+' 정확 문구: '+text);return result;
   }
-  const ko=approved['i18n/ko.json'];
+  // W14 가 고친 칸은 W14 확정 문구를 기대한다(묶음 설명은 접힘 한 문장 + 펼친 본문으로 나뉨).
+  const ko={...approved['i18n/ko.json'],...JSON.parse(read('docs/copy-w14-1201-approved.json'))['i18n/ko.json']};
   for(const [row,key]of [['birth','settings.selfBirthHint'],['name','settings.selfNameHint'],['hour','saju.hourPrompt'],['gender','settings.genderHelp'],['language','settings.languageImmediate']]){
    await page.locator(`[data-row="${row}"]`).click();const slot=page.locator(`[data-slot="${row}"]`);await slot.waitFor({state:'visible'});
    await observe('settings-'+row,`[data-slot="${row}"] p`,[ko[key]]);
@@ -78,7 +79,7 @@ test('W12 360px: P2-1 입력·렌즈·주의 0/1/여럿·역할 3종·기록·�
     return {groups:groups.map(g=>g.dataset.group),helps:root.querySelectorAll('summary > .report-group__help').length,unchanged:JSON.stringify(report)===before};
    },{mode,groupHelp});assert.equal(result.unchanged,true);
    if(mode==='empty'){assert.equal(result.helps,0);assert.deepEqual(result.groups,[]);}
-   else{assert.equal(result.helps,5);assert.deepEqual(result.groups.toSorted(),['advice','forecast','overview','phases','strengths']);const measured=await observe('report-'+mode,'.report-group__help',Object.keys(ko).filter(k=>k.startsWith('report.groupHelp.')).map(k=>ko[k]));assert.ok(measured.bodyFont>0&&measured.nodes.every(n=>n.font===measured.bodyFont),'제목과 구분되는 기존 본문 크기');}
+   else{assert.equal(result.helps,5);assert.deepEqual(result.groups.toSorted(),['advice','forecast','overview','phases','strengths']);const measured=await observe('report-'+mode,'.report-group__help',['overview','strengths','phases','advice','forecast'].map(k=>ko['report.groupHelp.'+k]));assert.ok(measured.bodyFont>0&&measured.nodes.every(n=>n.font===measured.bodyFont),'제목과 구분되는 기존 본문 크기');}
   }
   const safe=await page.evaluate(async()=>{const {ReportView}=await import('/web/ui/ReportView.js');const value='<img src=x onerror=alert(1)>';const view=ReportView({report:{hero:'첫 문장이에요. 다음 본문이에요.'},title:'제목',groupHelp:{overview:value}});const help=view.querySelector('.report-group__help');return {text:help.textContent,children:help.children.length};});assert.equal(safe.text,'<img src=x onerror=alert(1)>');assert.equal(safe.children,0);
   assert.deepEqual(errors,[]);await context.close();

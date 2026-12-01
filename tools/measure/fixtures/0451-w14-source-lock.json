@@ -1,0 +1,78 @@
+[
+  {
+    "file": "web/app.js",
+    "beforeSha256": "f15831bb1e27676682b233a8c4e5be22cec1b7c576aaa977c6fe31128ddfbe0a",
+    "reverse": [
+      [
+        "      forecast: t('report.groupHelp.forecast'),\n    },\n    groupHelpArchive: { phases: t('report.groupHelp.phasesReview') },\n    groupHelpMore: {\n      overview: t('report.groupHelpMore.overview'),\n      strengths: t('report.groupHelpMore.strengths'),\n      phases: t('report.groupHelpMore.phases'),\n      advice: t('report.groupHelpMore.advice'),\n      forecast: t('report.groupHelpMore.forecast'),\n    },\n",
+        "      forecast: t('report.groupHelp.forecast'),\n    },\n"
+      ],
+      [
+        "hourWrap.appendChild(el('div', 't-caption t-muted', t('saju.hourPromptInstant')));",
+        "hourWrap.appendChild(el('div', 't-caption t-muted', t('saju.hourPrompt')));"
+      ],
+      [
+        "    field.appendChild(el('p', 't-body-relaxed t-muted', t('settings.languageImmediate')));",
+        "    field.appendChild(el('p', 't-caption t-muted', t('settings.languageImmediate')));"
+      ],
+      [
+        "    box.appendChild(el('p', 't-body-relaxed t-muted settings-gender-help', t('settings.genderHelp')));",
+        "    box.appendChild(el('p', 't-caption t-muted settings-gender-help', t('settings.genderHelp')));"
+      ],
+      [
+        "    box.appendChild(el('p', 't-body-relaxed t-muted', t('saju.hourPrompt')));\n    const hourCtl",
+        "    box.appendChild(el('p', 't-caption t-muted', t('saju.hourPrompt')));\n    const hourCtl"
+      ],
+      [
+        "    box.append(field, el('p', 't-body-relaxed t-muted', t('settings.selfNameHint')));",
+        "    box.append(field, el('p', 't-caption t-muted', t('settings.selfNameHint')));"
+      ],
+      [
+        "    box.appendChild(el('p', 't-body-relaxed t-muted', t('settings.selfBirthHint')));",
+        "    box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));"
+      ]
+    ]
+  },
+  {
+    "file": "web/ui/ReportView.js",
+    "beforeSha256": "d83d860afaca03d3270f65bd8a507239365a96b8ae71a458408ae187cabb694c",
+    "reverse": [
+      [
+        "    if (groupHelpMore[key]) {\n      const more = document.createElement('p');\n      more.className = 'report-group__more t-body-relaxed t-muted';\n      more.textContent = groupHelpMore[key];\n      body.appendChild(more);\n    }\n    body.append(...kids);\n    d.appendChild(body);",
+        "    body.append(...kids);\n    d.appendChild(body);"
+      ],
+      [
+        "      help.textContent = (archiveMode && groupHelpArchive[key]) || groupHelp[key];\n",
+        "      help.textContent = groupHelp[key];\n"
+      ],
+      [
+        "    groupHelp = {},\n    groupHelpArchive = {},\n    groupHelpMore = {},\n",
+        "    groupHelp = {},\n"
+      ]
+    ]
+  },
+  {
+    "file": "web/screens/v2-report-sections.js",
+    "beforeSha256": "4e2aa86e5b031ca141bcfa8266a38c93258226b40d2843f71d8e8443d32672df",
+    "reverse": [
+      [
+        "/**\n * 층 설명(0451③ P2-3) — 서는 층에만. 머리 줄이 없는 두 층(head · pin)은 제목 한 줄을 따로 둔다.\n * 저장에 실패했으면 pin 층은 저장 설명 대신 실패 설명을 낸다.\n */\nfunction layerHelp(id, saved) {\n  const out = [];\n  if (id === 'head') out.push(node('h2', 'v2-report__title', t('v2steps.reportTitle')));\n  if (id === 'pin') out.push(node('h2', 'v2-report__title', t('v2steps.reportPinTitle')));\n  const key = id === 'pin' && !saved ? 'unsaved' : id;\n  out.push(node('p', 'v2-report__help', t(`v2steps.reportHelp.${key}`)));\n  return out;\n}\n\nfunction layerHead(id) {",
+        "function layerHead(id) {"
+      ],
+      [
+        "      if (LAYER_HEAD.includes(s.id)) sec.appendChild(layerHead(s.id));\n      sec.append(...layerHelp(s.id, opened.saved));\n",
+        "      if (LAYER_HEAD.includes(s.id)) sec.appendChild(layerHead(s.id));\n"
+      ]
+    ]
+  },
+  {
+    "file": "public/assets/v2-report.css",
+    "beforeSha256": "bdd5d9bddfb5b0d68fbb58a12185d178639d17988b5f079a8f39a2ecd48456f4",
+    "reverse": [
+      [
+        "/* 층 설명(0451③ P2-3) — 본문 크기 · 보조 먹색. */\n.v2-report__title {\n  margin: 0;\n  font-size: var(--v2-text-body-size);\n  line-height: var(--v2-text-body-line);\n  color: var(--v2-ink-primary);\n}\n.v2-report__help {\n  margin: 0;\n  font-size: var(--v2-text-body-size);\n  line-height: var(--v2-text-body-line);\n  color: var(--v2-ink-tertiary);\n}\n\n/* ★한 문장 층만 **인디고 테두리**다",
+        "/* ★한 문장 층만 **인디고 테두리**다"
+      ]
+    ]
+  }
+]

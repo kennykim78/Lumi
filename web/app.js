@@ -1577,7 +1577,7 @@ function sajuDetailCard(birth, pack) {
     hourLabel.appendChild(el('span', 't-muted', t('common.optional')));
     hourWrap.appendChild(hourLabel);
   }
-  hourWrap.appendChild(el('div', 't-caption t-muted', t('saju.hourPrompt')));
+  hourWrap.appendChild(el('div', 't-caption t-muted', t('saju.hourPromptInstant')));
   const hs = HourSelect({
     label: t('birth.hourLabel'),
     unknownLabel: t('saju.hourUnknown'),
@@ -5207,6 +5207,14 @@ function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
       advice: t('report.groupHelp.advice'),
       forecast: t('report.groupHelp.forecast'),
     },
+    groupHelpArchive: { phases: t('report.groupHelp.phasesReview') },
+    groupHelpMore: {
+      overview: t('report.groupHelpMore.overview'),
+      strengths: t('report.groupHelpMore.strengths'),
+      phases: t('report.groupHelpMore.phases'),
+      advice: t('report.groupHelpMore.advice'),
+      forecast: t('report.groupHelpMore.forecast'),
+    },
     groupLabels: {
       overview: t('report.group.overview'),
       strengths: t('report.group.strengths'),
@@ -7486,7 +7494,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
   if (rowKey === 'birth') {
     const box = el('div', 'stack--tight stack');
     box.settingsSnapshot = snapshot;
-    box.appendChild(el('p', 't-caption t-muted', t('settings.selfBirthHint')));
+    box.appendChild(el('p', 't-body-relaxed t-muted', t('settings.selfBirthHint')));
     // 표준 생년월일 입력(텍스트 SoT + 자체 피커) — 네이티브 date 금지(0334 §3 B7). 저장값은 같은 'YYYY-MM-DD'.
     // ★온보딩 4b 와 같은 칸(W6 · 판정 0360 O1 ④) — 양력·음력 고르기 · 음력 달 · 윤달 줄 · 안 B 여닫이.
     //   다시 열 때 = 음력 메타의 **음력 날짜 글자** · 음력 골라짐 · 윤달 답 복원(C9 · §10-5) — 양력 사용자는 옛 프리필 그대로.
@@ -7573,7 +7581,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     const cur = snapshot.value;
     if (cur && cur !== 'skip') input.value = cur;
     field.appendChild(input);
-    box.append(field, el('p', 't-caption t-muted', t('settings.selfNameHint')));
+    box.append(field, el('p', 't-body-relaxed t-muted', t('settings.selfNameHint')));
     const note = el('p', 'form-note');
     note.hidden = true;
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
@@ -7593,7 +7601,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
   if (rowKey === 'hour') {
     const box = el('div', 'stack--tight stack');
     box.settingsSnapshot = snapshot;
-    box.appendChild(el('p', 't-caption t-muted', t('saju.hourPrompt')));
+    box.appendChild(el('p', 't-body-relaxed t-muted', t('saju.hourPrompt')));
     const hourCtl = HourSelect({
       label: t('settings.selfHour'),
       unknownLabel: t('saju.hourUnknown'),
@@ -7620,7 +7628,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
        칩 = 고르기만(저장 전) · 「몰라요」 = 값 없음(안 넣음과 같은 값 · 대운 = 성별 없음 판). */
     const box = el('div', 'stack--tight stack');
     box.settingsSnapshot = snapshot;
-    box.appendChild(el('p', 't-caption t-muted settings-gender-help', t('settings.genderHelp')));
+    box.appendChild(el('p', 't-body-relaxed t-muted settings-gender-help', t('settings.genderHelp')));
     let picked = snapshot.value;
     let unknownPicked = false;
     const inner = el('div', 'stack--tight stack');
@@ -7677,7 +7685,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       }
     });
     field.appendChild(select);
-    field.appendChild(el('p', 't-caption t-muted', t('settings.languageImmediate')));
+    field.appendChild(el('p', 't-body-relaxed t-muted', t('settings.languageImmediate')));
     return field;
   }
 

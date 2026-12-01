@@ -93,6 +93,8 @@ export function ReportView(opts) {
     coachLabels = {},
     groupLabels = {},
     groupHelp = {},
+    groupHelpArchive = {},
+    groupHelpMore = {},
     chartLabels = {},
     forecastPoints,
     forecastDays = [],
@@ -403,12 +405,18 @@ export function ReportView(opts) {
       s.classList.add('report-group__summary--help');
       const help = document.createElement('span');
       help.className = 'report-group__help t-body-relaxed';
-      help.textContent = groupHelp[key];
+      help.textContent = (archiveMode && groupHelpArchive[key]) || groupHelp[key];
       s.appendChild(help);
     }
     d.appendChild(s);
     const body = document.createElement('div');
     body.className = 'report-group__body stack--loose stack';
+    if (groupHelpMore[key]) {
+      const more = document.createElement('p');
+      more.className = 'report-group__more t-body-relaxed t-muted';
+      more.textContent = groupHelpMore[key];
+      body.appendChild(more);
+    }
     body.append(...kids);
     d.appendChild(body);
     return d;

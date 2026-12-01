@@ -222,6 +222,7 @@ export function renderV2ReportSections(person, when) {
       /* ★★층 머리 줄(0309 §2-2 · 컴프 6a~6c · RC16-D 8e) — **이름 한 줄**. ⛔층 번호 0(없는 층이 빈 번호로 드러난다)
          · ⛔오른쪽 mono 슬롯 이름 0(컴프 주석이다). 머리·핀 층은 머리 줄이 **없다**(카드가 곧 머리 · 한 줄). */
       if (LAYER_HEAD.includes(s.id)) sec.appendChild(layerHead(s.id));
+      sec.append(...layerHelp(s.id, opened.saved));
       for (const l of s.lines) {
         sec.appendChild(line('t-body v2-report__line', l.text));
         /* ★못 채운 자리표시는 **이름을 세어** 표지로 낸다(⛔간지 이름을 지어내지 않는다). */
@@ -280,6 +281,19 @@ function packText(pack, key) {
   const v = pack && pack[key];
   if (typeof v !== 'string' || !v) throw new Error(`v2-report-sections: pack key missing '${key}'`);
   return v;
+}
+
+/**
+ * 층 설명(0451③ P2-3) — 서는 층에만. 머리 줄이 없는 두 층(head · pin)은 제목 한 줄을 따로 둔다.
+ * 저장에 실패했으면 pin 층은 저장 설명 대신 실패 설명을 낸다.
+ */
+function layerHelp(id, saved) {
+  const out = [];
+  if (id === 'head') out.push(node('h2', 'v2-report__title', t('v2steps.reportTitle')));
+  if (id === 'pin') out.push(node('h2', 'v2-report__title', t('v2steps.reportPinTitle')));
+  const key = id === 'pin' && !saved ? 'unsaved' : id;
+  out.push(node('p', 'v2-report__help', t(`v2steps.reportHelp.${key}`)));
+  return out;
 }
 
 function layerHead(id) {

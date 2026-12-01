@@ -109,3 +109,12 @@
 | `0451-w13-copy.json` | W13 공통 안내·저장 상태·마무리·빈 카드 | 전후 사슬·360px·행동 불변 | R13·시작 상태 | `0451-w13-copy.test.mjs` / `0451-w13-render.test.mjs` |
 | `0451-w13-source-lock.json` | W13 공통 안내·저장 상태·마무리·빈 카드 | 전후 사슬·360px·행동 불변 | R13·시작 상태 | `0451-w13-copy.test.mjs` / `0451-w13-render.test.mjs` |
 | `0451-w13-baseline-reductions.json` | W13 공통 안내·저장 상태·마무리·빈 카드 | 전후 사슬·360px·행동 불변 | R13·시작 상태 | `0451-w13-copy.test.mjs` / `0451-w13-render.test.mjs` |
+
+## W14 R14 지적·v2 리포트 설명
+
+| 파일 | 범위 | 검증 | 출처 | 관련 시험 |
+|---|---|---|---|---|
+| `0451-w14-before.json` | W14 저장·재열람·비교 조건 안내와 리포트 층 설명 | 전후 사슬·strict·소스 잠금 | R14·R8 P2-3·시작 상태 | `0451-w14-copy.test.mjs` |
+| `0451-w14-copy.json` | W14 저장·재열람·비교 조건 안내와 리포트 층 설명 | 전후 사슬·strict·소스 잠금 | R14·R8 P2-3·시작 상태 | `0451-w14-copy.test.mjs` |
+| `0451-w14-source-lock.json` | W14 저장·재열람·비교 조건 안내와 리포트 층 설명 | 전후 사슬·strict·소스 잠금 | R14·R8 P2-3·시작 상태 | `0451-w14-copy.test.mjs` |
+| `0451-w14-baseline-reductions.json` | W14 저장·재열람·비교 조건 안내와 리포트 층 설명 | 전후 사슬·strict·소스 잠금 | R14·R8 P2-3·시작 상태 | `0451-w14-copy.test.mjs` |

@@ -4736,6 +4736,116 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/board/emptySlot/ruleTitle",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/saju/hourPromptInstant",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/history/replayEmpty",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelp/phasesReview",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelpMore/overview",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelpMore/strengths",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelpMore/phases",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelpMore/advice",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/report/groupHelpMore/forecast",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportPinTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/head",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/input",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/calendar",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/natal",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/judgment",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/flow",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/today",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/tarot",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/final",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/precision",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/pin",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportHelp/unsaved",
+      "exact": true
     }
   ],
   "files": {
@@ -13274,7 +13384,28 @@
       "/report/groupHelp/phases": "sentence",
       "/report/groupHelp/advice": "sentence",
       "/report/groupHelp/forecast": "sentence",
-      "/board/event/continueHelp": "sentence"
+      "/board/event/continueHelp": "sentence",
+      "/saju/hourPromptInstant": "sentence",
+      "/report/groupHelp/phasesReview": "sentence",
+      "/report/groupHelpMore/overview": "sentence",
+      "/report/groupHelpMore/strengths": "sentence",
+      "/report/groupHelpMore/phases": "sentence",
+      "/report/groupHelpMore/advice": "sentence",
+      "/report/groupHelpMore/forecast": "sentence",
+      "/v2steps/reportTitle": "sentence",
+      "/v2steps/reportPinTitle": "sentence",
+      "/v2steps/reportHelp/head": "sentence",
+      "/v2steps/reportHelp/input": "sentence",
+      "/v2steps/reportHelp/calendar": "sentence",
+      "/v2steps/reportHelp/natal": "sentence",
+      "/v2steps/reportHelp/judgment": "sentence",
+      "/v2steps/reportHelp/flow": "sentence",
+      "/v2steps/reportHelp/today": "sentence",
+      "/v2steps/reportHelp/tarot": "sentence",
+      "/v2steps/reportHelp/final": "sentence",
+      "/v2steps/reportHelp/precision": "sentence",
+      "/v2steps/reportHelp/pin": "sentence",
+      "/v2steps/reportHelp/unsaved": "sentence"
     }
   },
   "violations": [

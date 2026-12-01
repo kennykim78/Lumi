@@ -1,4 +1,5 @@
 // W13 표시 수정과 문구를 검증하고 W12 완료 상태로 되돌리는 시험 전용 사슬.
+import {beforeW14Copy,beforeW14Source} from './0451-w14-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -8,7 +9,7 @@ export const w13Reductions=json('tools/measure/fixtures/0451-w13-baseline-reduct
 const before=json('tools/measure/fixtures/0451-w13-before.json');
 export function afterW13Copy(key,oldText){const r=w13Rows.find(r=>r.key===key);if(!r)return oldText;assert.equal(oldText,r.before,'W13 이전 문구 사슬: '+key);return r.after;}
 export function beforeW13Copy(file,value){
- const copy=structuredClone(value);
+ const copy=beforeW14Copy(file,value);
  if(file==='content/ko/_versions.json'){assert.deepEqual(copy,before[file],'W13 버전 전체 불변');return copy;}
  if(!['i18n/ko.json','i18n/vi.json'].includes(file))return copy;
  for(const r of w13Rows){const p=r.key.split('.'),k=p.pop(),parent=p.reduce((o,k)=>o?.[k],copy),vi=file==='i18n/vi.json';assert.equal(parent?.[k]??null,vi?r.viAfter:r.after,'W13 현재 문구: '+r.key);const old=vi?r.viBefore:r.before;if(old===null)delete parent[k];else parent[k]=old;}
@@ -21,6 +22,7 @@ export function buildW13(input=before,approved=json('docs/copy-w13-1201-approved
  return Object.entries(out).map(([path,value])=>({path,body:JSON.stringify(value,null,2)+'\n'}));
 }
 export function beforeW13Source(file,source){
+ source=beforeW14Source(file,source);
  const row=json('tools/measure/fixtures/0451-w13-source-lock.json').find(r=>r.file===file);if(!row)return source;
  for(const [after,before]of row.reverse){assert.equal(source.split(after).length,2,'W13 소스 조각: '+file);source=source.replace(after,before);}
  assert.equal(createHash('sha256').update(source.replaceAll('\r\n','\n')).digest('hex'),row.beforeSha256,'W13 계산·시드·전송·저장 보존: '+file);return source;

@@ -1,0 +1,42 @@
+// W14 안내 수정과 문구를 검증하고 W13 완료 상태로 되돌리는 시험 전용 사슬.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
+export const w14Rows=json('tools/measure/fixtures/0451-w14-copy.json');
+export const w14Reductions=json('tools/measure/fixtures/0451-w14-baseline-reductions.json');
+const before=json('tools/measure/fixtures/0451-w14-before.json');
+export function beforeW14Copy(file,value){
+ const copy=structuredClone(value);
+ if(!['i18n/ko.json','i18n/vi.json'].includes(file))return copy;
+ for(const r of w14Rows){
+  const p=r.key.split('.'),k=p.pop(),parent=p.reduce((o,k)=>o?.[k],copy),vi=file==='i18n/vi.json';
+  assert.equal(parent?.[k]??null,vi?r.viAfter:r.after,'W14 현재 문구: '+r.key);
+  const old=vi?r.viBefore:r.before;
+  if(old===null)delete parent[k];else parent[k]=old;
+ }
+ // 새 키만 담던 묶음은 지운다(W13 완료 상태에는 없었다).
+ for(const group of ['report.groupHelpMore','v2steps.reportHelp']){
+  const p=group.split('.'),k=p.pop(),parent=p.reduce((o,k)=>o?.[k],copy);
+  if(parent?.[k]&&!Object.keys(parent[k]).length)delete parent[k];
+ }
+ return copy;
+}
+export function buildW14(input=before,approved=json('docs/copy-w14-1201-approved.json')){
+ assert.deepEqual(Object.entries(approved['i18n/ko.json']),w14Rows.map(r=>[r.key,r.after]),'W14 확정 원본');
+ const out=structuredClone(input);
+ for(const r of w14Rows)for(const file of ['i18n/ko.json','i18n/vi.json']){
+  const p=r.key.split('.'),k=p.pop(),parent=p.reduce((o,k)=>o[k]??={},out[file]),vi=file==='i18n/vi.json',old=vi?r.viBefore:r.before,after=vi?r.viAfter:r.after;
+  assert.equal(parent[k]??null,old,'W14 이전 값');
+  if(old!==null)assert.deepEqual([...old.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]),[...after.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]),'W14 자리표시자');
+  parent[k]=after;
+ }
+ return Object.entries(out).map(([path,value])=>({path,body:JSON.stringify(value,null,2)+'\n'}));
+}
+export function beforeW14Source(file,source){
+ const row=json('tools/measure/fixtures/0451-w14-source-lock.json').find(r=>r.file===file);if(!row)return source;
+ source=source.replaceAll('\r\n','\n');
+ for(const [after,previous]of row.reverse){assert.equal(source.split(after).length,2,'W14 소스 조각: '+file);source=source.replace(after,()=>previous);}
+ assert.equal(createHash('sha256').update(source).digest('hex'),row.beforeSha256,'W14 계산·시드·전송 보존(저장 동작 포함): '+file);
+ return source;
+}

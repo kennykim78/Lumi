@@ -64,11 +64,18 @@ test('EN2 ★21a-0 생일 없음 = 생일 행 슬롯을 연다 — ⛔「홈으�
 });
 
 test('EN3 ⛔리포트 라우트 자체의 생일 없음 판(딥링크)은 그대로 — 「홈으로」 한 손잡이', () => {
-  const app = read('web/app.js');
-  const i = app.indexOf('function renderV2ReportRoute()');
-  const body = app.slice(i, app.indexOf('\n}\n', i));
-  assert.match(body, /if \(!birth\) \{\s*const wrap = el\('section', 'stack'\);\s*const home = el\('a', 'btn btn--ghost btn--block tap', t\('common\.goHome'\)\);\s*home\.setAttribute\('href', '#\/'\);/,
+  const app = read('web/app.js').replaceAll('\r\n', '\n');
+  const fnBody = (head) => {
+    const i = app.indexOf(head);
+    assert.ok(i >= 0, head);
+    return app.slice(i, app.indexOf('\n}\n', i));
+  };
+  assert.match(fnBody('function renderV2ReportRoute()'), /if \(!birth\) return renderBirthGate\(\);/,
     '★라우트의 생일 없음 판이 바뀌었다(0394 §2-4 ⛔)');
+  /* 0451③ R8: 생일 없는 경로의 공통 안내(제목·설명이 더해짐). 손잡이는 여전히 「홈으로」 하나. */
+  const gate = fnBody('function renderBirthGate()');
+  assert.match(gate, /const home = el\('a', 'btn btn--ghost btn--block tap', t\('common\.goHome'\)\);\s*home\.setAttribute\('href', '#\/'\);/);
+  assert.equal([...gate.matchAll(/el\('(a|button|input|select)'|Button\(/g)].length, 1, '★손잡이가 하나가 아니다');
 });
 
 /* ── 21b 보드 입구 ───────────────────────────────────────────────── */
@@ -442,8 +449,8 @@ test('EN19 ★(QX4) 성별 저장은 **고른 칩 값**을 쓴다 — 여성/남
     let made = 0;
     const el = () => { made += 1; return made === 1 ? { appendChild() {} } : inner; };
     // RC40: 저장값 snapshot을 받는다. 칩→setter F/M/null 다섯 행동 단언은 유지한다.
-    const fn = new Function('rowKey', 'el', 'snapshot', 'setSelfGender', 'genderEditorHtml', 'refresh', `${blk}`);
-    fn('gender', el, { value: initial }, (v) => saved.push(v), () => '', () => {});
+    const fn = new Function('rowKey', 'el', 'snapshot', 'setSelfGender', 'genderEditorHtml', 'refresh', 't', `${blk}`);
+    fn('gender', el, { value: initial }, (v) => saved.push(v), () => '', () => {}, (k) => k);
     const click = (matches, attr) => ({ target: { closest: (sel) => (matches(sel) ? { getAttribute: () => attr, focus() {} } : null) } });
     if (chipValue !== undefined) inner.listeners.click(click((s) => s === '[data-gender]', chipValue));
     inner.listeners.click(click((s) => s === '[data-act="gender-save"]', null));
