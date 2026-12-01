@@ -306,7 +306,7 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
   const COPY_DELTA = [
     ['hour', '<option value="unknown">모름</option>', '<option value="unknown">몰라요</option>'],
     /* 0451③ 설명체 — 옛 안내 한 줄(t-caption · 「…4주 사주가 완성돼요」)이 설명 문단(t-body-relaxed)으로 바뀌었다. */
-    ['hour', '<p class="t-caption t-muted">태어난 시를 알면 4주 사주가 완성돼요</p>', `<p class="t-body-relaxed t-muted">${KO.settings.hourPrompt}</p>`],
+    ['hour', '<p class="t-caption t-muted">태어난 시를 알면 4주 사주가 완성돼요</p>', `<p class="t-body-relaxed t-muted">${KO.saju.hourPrompt}</p>`],
   ];
   // RC40 SETTINGS-EDIT 5곳 + DELETE 1곳. 부모 고정본은 보존하고 각각 정확히 1회 적용한다.
   const oldSave = `<button class="btn btn--ghost tap" type="button">${KO.common.save}</button>`;
@@ -317,7 +317,7 @@ test('T5 ★다른 행 outerHTML = 부모 고정본 + RC40 편집·삭제 차이
     ['name', '<p class="t-caption t-muted">화면에 표시되는 이름이에요 · 이 기기에만 저장돼요</p><input', `<label class="field"><span class="field__label">${KO.settings.rowName}</span><input`],
     ['name', `placeholder="${KO.me}">`, `placeholder="${KO.me}"></label><p class="t-body-relaxed t-muted">${KO.settings.selfNameHint}</p>`],
     ['hour', oldSave, actions],
-    ['language', '</select></label>', `</select><p class="t-caption t-muted">${KO.settings.languageImmediate}</p></label>`],
+    ['language', '</select></label>', `</select><p class="t-body-relaxed t-muted">${KO.settings.languageImmediate}</p></label>`],
     ['delete', `<div data-slot="delete" class="settings-editor" data-built="1"><div class="stack--tight stack"><button class="btn btn--primary btn--block tap" type="button">${KO.settings.deleteData}</button></div></div>`, '<div data-slot="delete" class="settings-editor" hidden=""></div>'],
   ];
   const expectOf = (k) => COPY_DELTA.filter(([dk]) => dk === k).reduce((s, [, from, to]) => {
