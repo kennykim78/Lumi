@@ -268,12 +268,12 @@
     "glyphSome": "△",
     "glyphNo": "×",
     "glyphDone": "✓",
-    "weekLabel": "이번 주 마지막으로 ○를 누른 문장",
+    "weekLabel": "오늘을 포함한 일주일 동안의 답을 확인해요. 마지막으로 ‘생각났어요’를 누른 문장이에요.",
     "quote": "\"{text}\"",
     "glyphEmpty": "·",
-    "monthLabel": "다시 보는 두 문장",
-    "monthFirst": "처음 {o}를 누른 문장",
-    "monthLast": "마지막으로 {o}를 누른 문장"
+    "monthLabel": "오늘을 포함한 삼십 일 동안의 답을 확인해요. ‘생각났어요’를 누른 두 문장을 다시 읽어요.",
+    "monthFirst": "이 기간에 처음 {o}를 눌러 기억났다고 답한 문장이에요.",
+    "monthLast": "이 기간에 마지막으로 {o}를 눌러 기억났다고 답한 문장이에요."
   },
   "situation": {
     "bored": "심심해요",
@@ -301,8 +301,8 @@
     "title": "오늘",
     "reveal": "오늘의 나 보기",
     "placeholder": "오늘 화면은 곧 준비됩니다",
-    "intro": "생년월일을 넣으면 오늘의 흐름을 볼 수 있어요",
-    "introWork": "오늘 업무 흐름을 중심으로 짚어드려요",
+    "intro": "생년월일을 입력하면 오늘 운세를 볼 수 있어요.",
+    "introWork": "오늘 회사에서 할 일과 주의할 일을 안내해요.",
     "action": "오늘의 행동",
     "lucky": "오늘의 행운",
     "luckyColors": "행운의 색",
@@ -328,11 +328,11 @@
     "tarot": "오늘의 타로",
     "numerology": "수비학",
     "workTipTitle": "오늘의 한 마디",
-    "workTip": "서두르기보다 하나씩 매듭짓는 하루로 두세요",
+    "workTip": "오늘 할 일을 하나씩 마무리해요.",
     "share": "오늘 결과 공유하기",
     "shareTitle": "오늘의 나",
     "shareSub": "오늘 나랑 잘 맞는 케미예요",
-    "workHeadline": "오늘, 현명하게 결정하는 날",
+    "workHeadline": "오늘 회사에서 할 일을 정해 봐요.",
     "slot": {
       "morning": "아침",
       "afternoon": "오후",
@@ -506,10 +506,10 @@
       }
     },
     "focus": {
-      "present": "발표·보고",
-      "collab": "협업·회의",
-      "decide": "결정·판단",
-      "focus": "집중 작업"
+      "present": "발표와 보고를 해요",
+      "collab": "함께 일하거나 회의해요",
+      "decide": "결정할 일을 살펴요",
+      "focus": "한 가지 일에 집중해요"
     }
   },
   "birth": {
@@ -688,13 +688,13 @@
       "reportCta": "{name}와/과의 관계 리포트 보기"
     },
     "work": {
-      "headline": "오늘 회의,\n{name}님 옆이 답이에요",
-      "headlineEmpty": "오늘, 현명하게 결정하는 날",
-      "rankTitle": "동료 케미 랭킹",
-      "rankEmpty": "함께 일하는 사람을 저장하면 오늘 케미가 여기 쌓여요",
+      "headline": "저장된 동료 중 오늘 궁합 점수가 가장 높아요.\n{name}님의 결과를 확인해요.",
+      "headlineEmpty": "오늘 회사에서 할 일을 정해 봐요.",
+      "rankTitle": "동료별 궁합 점수를 비교해요.",
+      "rankEmpty": "함께 일하는 사람을 저장하면 궁합 점수를 보여 줘요.",
       "doLabel": "오늘 할 일",
-      "avoidLabel": "오늘 아껴둘 것",
-      "bossLabel": "상사 시그널"
+      "avoidLabel": "이런 행동은 피해요",
+      "bossLabel": "상사와 이야기할 때 참고해요"
     },
     "dating": {
       "headline": "오늘은 먼저\n말 걸기 좋은 날",
@@ -1365,7 +1365,7 @@
   "discovery": {
     "context": {
       "title": "오늘은 어떤 하루예요?",
-      "hint": "고르면 오늘 흐름을 그 결에 맞춰 읽어드려요 · 안 골라도 괜찮아요",
+      "hint": "오늘 상황을 고르면 운세 결과에 반영해요. 고르지 않고 넘어가도 괜찮아요.",
       "chip": {
         "meet": "사람을 많이 만나요",
         "alone": "혼자 보내요",
@@ -1394,7 +1394,7 @@
       "closing": "그래서 오늘만 읽히는 신호예요."
     },
     "tomorrow": {
-      "prefix": "오늘은 여기까지."
+      "prefix": "내일 할 일을 생각하며 읽어 봐요."
     },
     "anchor": {
       "caption": "오늘 이 문장을 기억해 두세요"
@@ -1402,9 +1402,9 @@
   },
   "entry": {
     "reveal": "함께 케미 보기",
-    "selfPrefillNote": "저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요",
+    "selfPrefillNote": "저장된 내 정보로 운세를 봐요. 바꾸려면 수정을 눌러요.",
     "hourTitle": "태어난 시",
-    "hourNote": "태어난 시를 알면 4주 사주가 완성돼요",
+    "hourNote": "태어난 시각을 알면 사주 풀이에 함께 반영해요.",
     "pickSaved": "저장된 사람에서 불러오기",
     "today": {
       "title": "오늘의 나"

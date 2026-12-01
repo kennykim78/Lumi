@@ -16,7 +16,7 @@
  *   node .claude/skills/lumi-qa/qa-gate.mjs --fast     # skip tests (scans + lint)
  *   node .claude/skills/lumi-qa/qa-gate.mjs --json
  */
-import { execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1074,6 +1074,29 @@ const DATA_ACT_RE = /<([a-zA-Z][\w-]*)([^>]*?data-act="([^"]+)"[^>]*?)>/g;
       out.split(NEWLINE).slice(-14).join(NEWLINE));
   }
 }
+
+// COPY_PLAIN_AXIS_BEGIN
+// 8-a4. 한국어 금지 패턴 — strict 위반/기준선 초과/검사 불가는 모두 차단한다.
+// 판정은 CLI 종료 코드뿐이다. 출력 문구를 판정으로 읽거나 FAST에서 생략하지 않는다.
+{
+  const scope = "content/ko 전체(_v2 포함) + i18n/ko.json; 미확인: 화면 도달/JS 조립/변수 치환/저장된 옛 문구/JSON 밖 콘텐츠/사전 밖 비유/의미적 완결성";
+  try {
+    const r = spawnSync(process.execPath, [join(ROOT, "tools", "copy-plain.mjs")], {
+      cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+      timeout: 30000, maxBuffer: 16 * 1024 * 1024, windowsHide: true,
+    });
+    const ok = r.status === 0 && !r.error && !r.signal;
+    const reason = ok ? "strict 위반 0 · 기준선 증가 없음"
+      : r.status === 1 ? "검사 실패(strict 위반/기준선 초과 또는 입력·실행 오류)"
+        : "검사 불가";
+    add(ok ? "PASS" : "FAIL", "copy plain",
+      `${reason} · exit=${r.status ?? "없음"} · ${scope}`,
+      ok ? "" : tail(`${r.stdout || ""}\n${r.stderr || ""}\n${r.error?.message || r.signal || ""}`));
+  } catch (e) {
+    add("FAIL", "copy plain", `검사 불가 · ${scope}`, e.message);
+  }
+}
+// COPY_PLAIN_AXIS_END
 
 // 8-b. DS 번들 ↔ 09·11장 표 (지시 `0208` 조건 3) — ★**공유 넷의 정본이 저장소로 왔다.**
 //   앞으로 「디자인 파일이 정본 · 09장이 받아 적음」이 아니라 **`design-system/` 번들이 정본이고

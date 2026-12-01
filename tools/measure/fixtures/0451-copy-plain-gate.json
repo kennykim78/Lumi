@@ -1,0 +1,29 @@
+{
+  "documents": {
+    "content/ko/example.json": {
+      "copy": "친구·동료와 이야기해요.",
+      "strict": "오늘 할 일을 정해요."
+    },
+    "i18n/ko.json": { "copy": "확인해요." }
+  },
+  "baseline": {
+    "version": 1,
+    "classes": {
+      "sentence": { "kind": "sentence", "type": "string", "why": "합성 문장" }
+    },
+    "lexicon": [
+      { "id": "wave", "pattern": "물결", "comment": "합성 입력의 금지 비유" }
+    ],
+    "strict": [
+      { "file": "content/ko/example.json", "keyPrefix": "/strict", "exact": true }
+    ],
+    "files": {
+      "content/ko/example.json": { "/copy": "sentence", "/strict": "sentence" },
+      "i18n/ko.json": { "/copy": "sentence" }
+    },
+    "violations": [
+      { "file": "content/ko/example.json", "key": "/copy", "rule": "dot", "count": 1 },
+      { "file": "content/ko/example.json", "key": "/strict", "rule": "dot", "count": 1 }
+    ]
+  }
+}

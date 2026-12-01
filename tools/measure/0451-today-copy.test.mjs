@@ -1,3 +1,4 @@
+import { beforeW4Versions } from './0451-w4-copy.mjs';
 import { afterW3Copy } from './0451-w3-copy-expectations.mjs';
 import { beforeCoupleCopy } from './0451-couple-copy-expectations.mjs';
 import test from 'node:test';
@@ -98,7 +99,7 @@ test('W1 보호: 엔진과 .Lumi_doc 파일 해시 불변; 버전 키 차례 유
     walk(dir);
     assert.equal(hash(rows.sort(([a],[b])=>a.localeCompare(b,'en'))),expected,dir);
   }
-  const old=before.versions,now=json('content/ko/_versions.json');
+  const old=before.versions,now=beforeW4Versions(json('content/ko/_versions.json'));
   assert.deepEqual(Object.keys(now),Object.keys(old));
   for(const k of Object.keys(old))assert.equal(now[k],old[k]+(k==='tarot'?3:0),k);
 });

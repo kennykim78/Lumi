@@ -1,3 +1,4 @@
+import { beforeW4Copy, afterW4Copy } from '../tools/measure/0451-w4-copy.mjs';
 /**
  * v2 오늘 면 「다시 열기」 — 회수 · 회고 잠금. 판정 `0428 §5` R5 · 장 09 §2-g · 10장 §3 · 컴프 `RC33-W` 23a · 23b · 23c.
  *
@@ -28,7 +29,7 @@ class El {
     this.style = {};
   }
   set textContent(v) { this._text = v == null ? '' : String(v); this.children = []; }
-  get textContent() { return this._text; }
+  get textContent() { return this._text + this.children.map(c => c.textContent).join(''); }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
   querySelector(selector) {
@@ -357,6 +358,7 @@ test('A11 ★시계 0 — 회수 파일이 시각(시 · 분)·벽시계를 읽�
 
 test('A12 ★글자 — 새 키는 i18n 에만(ko · vi 같은 키 집합) · 화면 파일에 한글 0 · 인라인 hex 0 · 컴프 글자와 바이트 같다', () => {
   const ko = JSON.parse(read('i18n/ko.json')).v2revisit;
+  const oldKo = beforeW4Copy('i18n/ko.json', JSON.parse(read('i18n/ko.json'))).v2revisit;
   const vi = JSON.parse(read('i18n/vi.json')).v2revisit;
   assert.ok(ko && vi, 'v2revisit 묶음이 ko · vi 둘 다 있어야 한다');
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(ko).sort(), '키 패리티');
@@ -483,12 +485,14 @@ test('B3 ★렌더 — 주간 한 장: 라벨 · 따옴표 문장 · 7칸(숫자
   assert.equal(listJournal().filter((e) => e.kind === 'revisit' && e.answer).length, 2, '읽기만 — 답이 늘지 않는다');
 });
 
-test('B4 ★글자 — 주간 새 키 셋(weekLabel · quote · glyphEmpty)이 컴프 23b 와 바이트 같다 · 키 수 13', () => {
+test('B4 ★글자 — 주간 새 키 셋(weekLabel · quote · glyphEmpty)이 원본 컴프 23b → W4 전후표와 같다 · 키 수 13', () => {
   const ko = JSON.parse(read('i18n/ko.json')).v2revisit;
+  const oldKo = beforeW4Copy('i18n/ko.json', JSON.parse(read('i18n/ko.json'))).v2revisit;
   const vi = JSON.parse(read('i18n/vi.json')).v2revisit;
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(ko).sort(), '키 패리티');
   const comp = read('_comp-import/incoming/RC33-W-today-revisit.dc.html');
-  assert.ok(comp.includes(ko.weekLabel), '컴프 23b 라벨과 다르다');
+  assert.ok(comp.includes(oldKo.weekLabel), '컴프 23b 라벨과 다르다');
+  assert.equal(ko.weekLabel, afterW4Copy('i18n/ko.json', 'v2revisit.weekLabel', oldKo.weekLabel));
   assert.ok(comp.includes(ko.quote.replace('{text}', '먼저 묻지 않아도 알아지는 게 있어요')), '컴프 23b 따옴표 꼴과 다르다');
   assert.ok(comp.includes(`<span class="wc em">${ko.glyphEmpty}</span>`), '컴프 23b 빈 날 기호와 다르다');
   assert.ok(Object.keys(ko).length >= 13 && ['weekLabel', 'quote', 'glyphEmpty'].every((k) => k in ko), '★23b 새 키 셋이 있어야 한다');
@@ -609,20 +613,35 @@ test('C4 ★렌더 — 30일째여도 ○ 날 하나뿐이면 30일 판이 아�
   assert.ok(!textsOf(c).includes(t('v2revisit.monthLabel')));
 });
 
-test('C5 ★글자 — 30일 새 키 셋(monthLabel · monthFirst · monthLast)이 컴프 23c 와 바이트 같다 · 키 수 16 · 91일째 뒤 30일 판 코드 경로 없음', () => {
+test('C5 ★글자 — 30일 새 키 셋(monthLabel · monthFirst · monthLast)이 원본 컴프 23c → W4 전후표와 같다 · 키 수 16 · 91일째 뒤 30일 판 코드 경로 없음', () => {
   const ko = JSON.parse(read('i18n/ko.json')).v2revisit;
+  const oldKo = beforeW4Copy('i18n/ko.json', JSON.parse(read('i18n/ko.json'))).v2revisit;
   const vi = JSON.parse(read('i18n/vi.json')).v2revisit;
   assert.deepEqual(Object.keys(vi).sort(), Object.keys(ko).sort(), '키 패리티');
   const comp = read('_comp-import/incoming/RC33-W-today-revisit.dc.html');
-  assert.ok(comp.includes(ko.monthLabel), '컴프 23c 라벨과 다르다');
+  assert.ok(comp.includes(oldKo.monthLabel), '컴프 23c 라벨과 다르다');
+  assert.equal(ko.monthLabel, afterW4Copy('i18n/ko.json', 'v2revisit.monthLabel', oldKo.monthLabel));
   const bold = `<span style="font-weight:700;">${ko.glyphYes}</span>`;
-  assert.ok(comp.includes(ko.monthFirst.replace('{o}', bold)), '컴프 23c 「처음」 줄과 다르다');
-  assert.ok(comp.includes(ko.monthLast.replace('{o}', bold)), '컴프 23c 「마지막」 줄과 다르다');
+  assert.ok(comp.includes(oldKo.monthFirst.replace('{o}', bold)), '컴프 23c 「처음」 줄과 다르다');
+  assert.ok(comp.includes(oldKo.monthLast.replace('{o}', bold)), '컴프 23c 「마지막」 줄과 다르다');
+  for(const key of ['monthFirst','monthLast'])assert.equal(ko[key],afterW4Copy('i18n/ko.json','v2revisit.'+key,oldKo[key]));
   /* 문장 본문 — 반입본 23c .tws 두 칸을 한 칸씩 읽어, 화면이 그리는 글자(따옴표 없는 그대로)와 같은지 대조한다. */
   const tws = comp.split('class="tws">').slice(1).map((x) => x.slice(0, x.indexOf('</div>')));
   assert.equal(tws.length, 2, '컴프 23c .tws 두 칸');
   assert.deepEqual(tws, ['"괜찮을까요"보다 먼저 물어봐도 돼요', '"해볼게요"라고 먼저 말해 보세요'], '컴프 23c 문장 두 칸 글자');
   assert.equal(Object.keys(ko).length, 16, '★새 키 수 = 23a 10 + 23b 3 + 23c 3');
-  /* 기간 낱말 · 축 · 태그 이동 서사가 글자에 없다(09장 §2-g 금지). */
-  for (const k of ['monthLabel', 'monthFirst', 'monthLast']) assert.ok(!/한 달|최근|망설임|결정|변화|성장/.test(ko[k]), `${k} 에 금지 낱말`);
+  /* R6는 실제 선택 기간을 설명한다. 옛 컴프의 기간·이동 서사 금지 검사도 유지하고, 새 문구는 승인 원문과 정확히 대조한다. */
+  for (const k of ['monthLabel', 'monthFirst', 'monthLast']) assert.ok(!/한 달|최근|망설임|결정|변화|성장/.test(oldKo[k]), `${k} 옛 컴프 금지 낱말`);
+});
+
+test('W4 회수 설명: 기간·기호 뜻 정확히 보존, 변조한 컴프/현재 값 거부',()=>{
+ const current=JSON.parse(read('i18n/ko.json'));
+ assert.match(current.v2revisit.weekLabel,/오늘을 포함한 일주일/);
+ assert.match(current.v2revisit.monthLabel,/오늘을 포함한 삼십 일/);
+ for(const key of ['weekLabel','monthLabel','monthFirst','monthLast']){
+  assert.doesNotMatch(current.v2revisit[key],/변화|성장|망설임|결정|→|%/);
+  assert.throws(()=>afterW4Copy('i18n/ko.json','v2revisit.'+key,'변조한 컴프'),/사슬/);
+  const bad=structuredClone(current);bad.v2revisit[key]+=' 오류';
+  assert.throws(()=>beforeW4Copy('i18n/ko.json',bad),/현재 문구/);
+ }
 });

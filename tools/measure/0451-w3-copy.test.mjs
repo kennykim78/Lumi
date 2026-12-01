@@ -1,3 +1,4 @@
+import { beforeW4Versions } from './0451-w4-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -24,7 +25,7 @@ test('W3 R3 90셀 정확 반영 + 공통 2 + 새 라벨 1; W2 포함 범위 밖�
   if(row.file==='i18n/ko.json')corrupt.v2steps[row.key.split('.')[1]]+=' 오류';else corrupt[row.key]+=' 오류';
   assert.throws(()=>beforeW3Copy(row.file,corrupt),/현재 문구/);
  }
- const versions=json('content/ko/_versions.json');
+ const versions=beforeW4Versions(json('content/ko/_versions.json'));
  assert.deepEqual(Object.keys(versions),Object.keys(before.versions));
  for(const [key,value]of Object.entries(before.versions))assert.equal(versions[key],value+(key==='tarot'?1:0));
 });

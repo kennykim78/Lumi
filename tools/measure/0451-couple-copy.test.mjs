@@ -1,3 +1,4 @@
+import { beforeW4Versions } from './0451-w4-copy.mjs';
 import { beforeW3Copy, afterW3Copy } from './0451-w3-copy-expectations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,7 +59,11 @@ test('W2 생성: 독립 전후표 == 정정표 == 생성 결과 == 디스크; �
 test('W2 strict: 전 범위 정확 일치, 위반 0, 전문 표현 0, 위반 주입은 검출',()=>{
  const baseline=loadBaseline(),docs=readDocuments();
  assert.equal(audit(docs,baseline).ok,true);
- assert.equal(baseline.violations.length,2594);
+ // W4의 감소 195행을 독립 기록으로 검증해 W2 당시 2594를 보존한다.
+ const reduced=json('tools/measure/fixtures/0451-w4-baseline-reductions.json');
+ assert.equal(reduced.length,195);
+ assert.ok(reduced.every(r=>r.after===0));
+ assert.equal(baseline.violations.length+reduced.length,2594);
  for(const r of coupleRows.filter(r=>!r.protectedW1)) {
   assert.ok(baseline.strict.some(s=>s.file===r.file&&s.keyPrefix===pointer(r)&&s.exact),r.key);
   assert.ok(!baseline.violations.some(v=>v.file===r.file&&v.key===pointer(r)),r.key);
@@ -87,7 +92,7 @@ test('W2 보호: 엔진·시드·덱·기준 컴프·오늘 화면/공유 원본
   if(changed)assert.equal(changed.before,expected,p+' W2→W3 이전 소스');
   assert.equal(createHash('sha256').update(readFileSync(new URL('../../'+p,import.meta.url))).digest('hex'),changed?.after??expected,p);
  }
- const now=json('content/ko/_versions.json');
+ const now=beforeW4Versions(json('content/ko/_versions.json'));
  assert.deepEqual(Object.keys(now),Object.keys(before.versions));
  for(const [key,value] of Object.entries(before.versions))assert.equal(now[key],value+(key==='tarot'?2:0),key);
 });

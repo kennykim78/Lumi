@@ -45,7 +45,7 @@ function walk(dir, skip = [], base = ROOT) {
   return out;
 }
 
-test('베이스라인 — 분모 32 · 선언 18 · 미선언 14 · 뒤집힘 1', () => {
+test('베이스라인 — 분모 33 · 선언 19 · 미선언 14 · 뒤집힘 1', () => {
   const rows = inventory();
   const req = rows.filter((r) => REQUIRES_BLINDSPOT.includes(r.kind));
   // +1 = tools/lead-sim.mjs(2026-08-09 · 만들면서 한계를 출력에 적음)
@@ -58,8 +58,9 @@ test('베이스라인 — 분모 32 · 선언 18 · 미선언 14 · 뒤집힘 1'
   //      앞은 **제품에 쓰는 자 전수**(한계를 헤더와 `report()` 양쪽에), 뒤는 **`plan` 픽스처**(한계를 `LIMITS` 한 상수에서).
   //      ⛔미선언 상한 14 는 **안 밀렸다** — 새 자 둘 다 선언 쪽으로 들어갔다(30→32 · 16→18).
   //      ⚠️같은 회차에 `tools/_pack-write-gate.mjs` 가 **인프라**로 등재됐지만 그건 분모 밖이다(아래 시험이 든다).
-  assert.equal(req.length, 32);
-  assert.equal(req.filter((r) => r.선언).length, 18);
+  // +1 = tools/copy-plain.mjs(0451 W5 · 헤더에 관측 범위와 못 보는 것 선언). 상한은 그대로다.
+  assert.equal(req.length, 33);
+  assert.equal(req.filter((r) => r.선언).length, 19);
   assert.equal(req.filter((r) => !r.선언).length, UNDECLARED_MAX);
   assert.equal(rows.filter((r) => r.뒤집힘).length, FLIPPED_MAX);
 });
@@ -68,6 +69,13 @@ test('선언 경로가 전부 실재한다 — "모르면 터진다"', () => {
   for (const [p] of TOOLS) {
     assert.ok(existsSync(join(ROOT, p.replaceAll('/', sep))), `경로 부재: ${p}`);
   }
+});
+
+test('copy-plain은 한계를 선언한 상시검사로 정확히 한 번 등재된다', () => {
+  const rows = inventory().filter((r) => r.path === 'tools/copy-plain.mjs');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].kind, '상시검사');
+  assert.equal(rows[0].선언, true);
 });
 
 test('종류는 목록 안 · 분모는 상시검사+일회성검증만', () => {

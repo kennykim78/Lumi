@@ -71,6 +71,7 @@ export const TOOLS = [
   ['tools/runtime-compose.mjs', '상시검사'],
   ['tools/retap-audit.mjs', '상시검사'],
   ['tools/check-inventory.mjs', '상시검사'],
+  ['tools/copy-plain.mjs', '상시검사'],  // 0451 W5 — strict/기준선 초과 및 검사 불가를 qa-gate에서 차단
   ['tools/strip-strings.mjs', '상시검사'],  // qa-gate purity 판별 헬퍼(2026-08-09 · 양방향 뮤테이션 잠금)
   ['.claude/skills/lumi-qa/golden-lint.mjs', '상시검사'],
   ['.claude/skills/lumi-qa/policy-notices.mjs', '상시검사'],

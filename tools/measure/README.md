@@ -64,6 +64,11 @@ tools/measure/<회차>-<이름>.mjs
 
 | 자 | 무엇을 재나 | 인용한 보고 |
 |---|---|---|
+| `0451-browser-files.mjs` | 브라우저 시험의 요청을 로컬 파일 응답으로 연결하는 보조 모듈. 서버 listen 없이 파일/API 대체 응답을 제공한다. 이 행은 등재이며 브라우저 검증은 별도다 | `0451` |
+| `0451-couple-copy-expectations.mjs` | W2 독립 문구 전후표와 W3 정정을 잇는 시험 보조 모듈. 이전 값과 현재 값이 다르면 단언 실패 | `0451` |
+| `0451-today-copy-expectations.mjs` | W1 독립 문구 전후표를 읽고 이전 문구와 실제 변경을 확인하는 시험 보조 모듈 | `0451` |
+| `0451-w3-copy-expectations.mjs` | W3 독립 전후표를 읽고 W4 역변환 뒤 W3 이전 상태를 복원하는 시험 보조 모듈 | `0451` |
+| `0451-w4-copy.mjs` | W4 v1 문구 정정 생성/역변환 모듈. 주소·이전 값·확정 원본을 검증하고 생성 결과를 반환한다 | `0451` |
 | `0334-untagged-commits.mjs` | ★**꼬리표 없는 코드 커밋**(`0334 §3 D2` · qa WARN 전용 · 차단 아님) — 앵커 = `.Lumi_doc/supervisor/NNNN-report-*.md` 를 추가한 커밋, ★창(`0336 A6` · 결정 6) = **최신에서 앵커 3 개 앞(0335 도착 뒤 기준 「두 개 이전」)부터 누적**..HEAD(`--since <hash>` 로 직접) · `web/`·`public/`·`content/`·`i18n/`·`engine/` 을 건드린 비머지 커밋 중 제목에 `[live]`·`[tool]`·`[doc]`·`[door]` 가 없는 것의 절대수+목록. 앵커 없음·`--since` 못 찾음·git 실패는 **「확인 불가」 WARN**(`gateVerdict` · count null · 조용한 0 금지 · FAIL 경로 0). 안 보는 것: 태그가 맞는 뜻인지·경로 밖 커밋·창 앞 커밋 | `0334` · `0336` |
 | `0329-couple-meaning-linecap.mjs` | ★★**궁합 카드 틀 전 셀 뜻 줄 수**(`0329 §3` B3 · 거터 고침(B1) 뒤 실측 · 실브라우저) — 도달 집합 = 면(`none`·`friend`·`lover`·`work`) × 카드 22 × 정역 2 × 자리(② `tension`·③ `flow`) = **352**(자리는 뜻 축을 안 가른다 · 과제 지시대로 전수) · 축은 `engine/tarot2/spread.js themeFor` 를 **그대로 불러** 얻는다(재구현 0 · `judgePair`/날짜 탐색 없이 `card.meaning[정역][축]`) · 틀은 `web/screens/v2-couple-steps.js` 의 **내보낸** `cardPair()` 를 실제 `#/v2/couple` 진입이 그린 ancestor 사슬 안에서 그대로 불러 합성 카드로 그린다 · 글꼴 커버리지는 `web/v2FontProbe.js`(= M4 와 같은 몸)로 칸마다 확인(모자라면 던진다) · 줄 수는 같은 Range client-rect 식(`createRange().selectNodeContents` → `getClientRects()` 반올림 `top` 집합 크기) · **430 이 판정**(줄 분포·줄==3·줄>3 절대수) · **360 은 참고만**(분포만) · 실측(0329 B3): 430 분포 `{1:26,2:304,3:22}` · 줄>3 **0**(`KNOWN_OVER_CAP` 빈 집합과 일치) · 360 분포 `{2:40,3:224,4:88}`(참고) | `0329 §3` |
 | `0326-join-latency.mjs` | ★**「모임에 합류하기」 단독 N=10**(`0323 §6-B ⑨` · 게이트 밖 · 목 백엔드 · 실브라우저) — join.html?room= 진입마다 `dcl`·`boot`(networkidle · round-walk `boot()` 정의)·`see`(boot 뒤 → 보임 = round-walk 예산 2500 구간)·`total` · p50·p95(nearest-rank)·max · 판정 한 줄 `see p95 < 2500 → 「부하」 · 아니면 「백로그」` · 상한 20000(안보임은 세어 찍는다) · 원자료 = `<out>/runs.txt` + `summary.json` · 고정 상태 8 · ⚠️**안 보는 것**: 실서버 · 게이트 안 병렬 부하 · 합류 뒤 걸음 | `0327` |
@@ -235,6 +240,12 @@ tools/measure/<회차>-<이름>.mjs
 
 | 잠금 | 무엇을 든다 | 회차 |
 |---|---|---|
+| `0451-w4-render.test.mjs` | W4 회사 문구 24셀과 회수 주간/월간 카드의 로컬 브라우저 렌더 잠금. 360/430px, 3회 관측. W5는 등재만 확인하고 이 시험은 미실행 | `0451` |
+| `0451-copy-plain-gate.test.mjs` | **상시** — 실제 게이트 블록과 검사기 사본의 종료 코드 판정. 정상/복구 PASS, strict 위반·기준선 초과·검사 불가 FAIL, fast 유지, 거짓 출력·실행 오류·신호 차단, 이름 어긋남·strip-strings 호환 | `_workspace/0451-copy/report-w5.md` |
+| `0451-couple-copy.test.mjs` | W2 확정 문구/보호 범위/키·타입·차례와 strict 검사 잠금 | `0451` |
+| `0451-today-copy.test.mjs` | W1 문구 전후표/범위 밖 불변/팩·i18n 키와 문구 검사 잠금 | `0451` |
+| `0451-w3-copy.test.mjs` | W3 R3 확정 문구/공통 안내/보류 키 처분과 이전 상태 복원 잠금 | `0451` |
+| `0451-w4-copy.test.mjs` | W4 확정 문구/생성 결과/범위 밖 불변/주소·값 변조 거부와 기준선 감소 잠금 | `0451` |
 | `0372-workspace-prune.test.mjs` | ★**상시** — 자는 `tools/workspace-prune.mjs`(README §8-b 15 · 기본 목록만 · `--apply` 는 이 시험이 **안 돈다**) · 픽스처 나무(`fixtures/0372-workspace-prune-tree.json` → 저장소 **밖** git 저장소로 세움) · 명세가 나무를 빠짐없이 가름(W0) · ★**수락 뮤턴트 셋**: keep 경로 지움 → W1 · 인용된 폴더 지움 → W2 · 최근 둘 지움 → W3 · 지울 목록 전체 = 명세(W4) · CLI 커버리지 절대수 + 픽스처 나무 전후 같음(W5) · 쓰기 API 는 APPLY 구간 안만(W6) · 멈춤 검사 합성 입력(W7 · F 의 인용·코드 호출·링크까지) · 묘비·매니페스트 글자(W8) · ★qa-WT gap 닫음: 링크·정션 대상 남김(W10) · 인용 0 폴더의 코드 호출 10 MB 파일(W11 · G1) · `applyGuard`·`decide` 순수 + 배선(W12) · `applyOps` 순서 = 기록이 rm 앞 · B sha256 · B 묘비(W13 · G3) — 실행기 고리는 안 돈다 · ★**하네스 등재**: 도구가 `tools/` 직하라 `0224-name-mismatch` 범위 밖 → `mismatches()` 를 이 시험이 직접 대고 · `strip-strings` 두 함수 무예외(W9). 실저장소 `_workspace` 목록은 안 본다(매 회차 바뀜) | `0372 §7 WT` |
 | `0334-untagged-commits.test.mjs` | ★**상시** — 합성 저장소로 태그 4종 인정·앵커 없으면 던짐·앵커 이후/다섯 경로/무표만 세기·무표 하나 더하면 정확히 +1 뮤테이션 · ★`0336 A6` W1~W5: 기본 창 = 앵커 3 개 앞(옛 창 back 0 은 양성 대조) · `--since` · 앵커 부족 `short` 표기 · PASS/WARN 판정 · **확인 불가 WARN 4 경로**(앵커 없음·모르는 since·git 아님·폴더 없음 → count null). 실저장소 절대수는 안 본다(매 커밋 바뀜) | `0334` · `0336` |
 | `0329-couple-meaning-linecap.test.mjs` | ★**상시** — L1 도달 집합 352·키 겹침 0·모르는 자리는 던진다(모르는 **면**은 엔진이 조용히 `today` 폴백으로 떨어진다 — 기존 동작·engine/ 밖) · L2 430 실렌더 pageerror 0·글꼴 커버리지 0 결함·분포 절대수 · ★★**L3 양방향 — 줄>3 집합 == `KNOWN_OVER_CAP`**(새로 넘쳐도 · 고쳐져도 운다 · 빈 집합이어도 선다) · L4 360 참고(판정 대상 아님) · ★**L5 뮤테이션**: 1~2 줄 칸 하나를 늘이면 실제로 넘치고(양성 대조 먼저) 대조가 운다 · ★**L6 뮤테이션**: `KNOWN_OVER_CAP` 한 칸 제거(비어있으면 가짜 칸 추가)에 대조가 운다 · ★**qa 구멍 넷 닫음**: L2·L4 칸마다 **그려진 글꼴**(CDP `CSS.getPlatformFontsForNode` · 런 전부 Noto custom — mutF·mutH 를 문다) · L7 상한 경계(3 줄 안 넘침 · 4 줄 넘침) · L8 종료 코드(INVALID 2 · 불일치 1 · 실제 프로세스) · L9 그려진 글꼴 판정 순수 | `0329 §3` |

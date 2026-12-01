@@ -8,6 +8,17 @@
 
 | 파일 | 주인 자 | 무엇 | 손/생성 | 지키는 잠금 |
 |---|---|---|---|---|
+| `0451-couple-before.json` | `tools/measure/0451-couple-copy.test.mjs` | W2 정정 전 키/타입과 범위 밖 값의 해시 및 이전 상태 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-couple-copy.json` | `tools/measure/0451-couple-copy.test.mjs` | W2 독립 전후표와 W1 보호 여부. couple-copy-expectations가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-today-before.json` | `tools/measure/0451-today-copy.test.mjs` | W1 정정 전 키/타입과 범위 밖 값의 해시 및 이전 상태 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-today-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-today-copy.json` | `tools/measure/0451-today-copy.test.mjs` | W1 독립 문구 전후표. today-copy-expectations가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-today-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w3-before.json` | `tools/measure/0451-w3-copy.test.mjs` | W3 정정 전 제품 JSON과 버전 대조 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-w3-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w3-copy.json` | `tools/measure/0451-w3-copy.test.mjs` | W3 독립 문구 전후표. w3-copy-expectations가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-w3-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w3-source-hashes.json` | `tools/measure/0451-couple-copy.test.mjs` | W3 화면 JS/CSS 정정 전후 소스 해시. W2 원본 보호 시험이 후속 변경을 구분할 때 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w4-baseline-reductions.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 기준선 감소 목록: 파일/키/규칙별 이전 횟수와 이후 횟수 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w4-before.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 정정 전 제품 JSON과 버전 대조 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w4-copy.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 독립 문구 전후표와 주소/JSON Pointer. w4-copy가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-copy-plain-gate.json` | `tools/measure/0451-copy-plain-gate.test.mjs` | 합성 한국어 2파일과 기준선. 정상/기준선 초과/기준선 안 strict 위반/손상 입력을 실제 검사기 사본과 실제 게이트 블록으로 비교한다. 제품 문구나 실제 기준선의 사본이 아니다 | **손** | G1~G4 — 종료 코드 0/1/2와 PASS/FAIL, 검사기 부재 FAIL |
 | ⚠️`0301-plain-words-pin.json` | `tools/measure/0301-plain-words.mjs`(`PIN`) | ★**톱니의 핀** — 금지어가 든 v2 팩 문장 수 하나(+ 오늘 면 몫). ⛔**면제 목록이 아니다** — 「이 셀은 봐준다」가 없고 **줄어드는 수 하나**뿐이다(늘면 빨강 · 줄면 내리라고 말한다) | **생성**(`--pin`) | `0301-plain-words`(qa 게이트 `plain words` 채널) |
 | ⚠️`0305-plain-words-v1-pin.json` | `tools/measure/0301-plain-words.mjs`(`V1_PIN`) | ★**v1 팩 톱니의 핀** — 금지어가 든 `content/ko/*.json` 문장 수 하나(`0305 §2` 1 · `0303 §1-ⓓ`). ⛔**이 축은 글자를 안 고친다** — v1 라우트를 v2 로 바꾸는 회차에 고치고, 그때까지는 **늘지만 않게** 한다 · ⛔면제 목록 0 | **생성**(`--v1 --pin`) | `0301-plain-words --v1`(qa 게이트 `plain words v1` 채널) |
 | ⚠️`0297-today-glyphs-before.json` | `tools/measure/0297-today-glyphs.mjs`(`BASELINE`) | ★**옷 입히기 전** 오늘 면 화면 글자 — 도구 넷 × 걸음마다 **보이는 글자**를 모아 이은 sha256. 「옷만 입혔다」를 값으로 말하는 **대조군**이다 · ⛔`_workspace/` 가 아니라 여기 둔다(거긴 **지우는 손**이 지나간다) | **생성**(`--save` · 브라우저가 걸어서 뜬다) | `0297-today-glyphs`(인자 없이 돌리면 전후를 댄다) |
