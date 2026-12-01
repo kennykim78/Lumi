@@ -349,7 +349,10 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
         }
         return s.fill;   // 묶음을 못 찾으면 아무것도 안 뺀다(= 옛 판정 그대로 · 조용히 약해지지 않는다)
       })();
-      const blobNoStory = `${argsNoStory.join('\n')}\n${fillNoStory.join('\n')}`;
+      /* 카드 고정 제목(i18n coupleShareLabel 「두 사람의 궁합 풀이」)은 라벨 낱말을 쓰는 팩 고정 문구다 — 정확히 같은 그 줄만 뺀다. */
+      const TITLE_LINE = KO.coupleShareLabel ?? Object.values(KO).map((v) => v && v.coupleShareLabel).find(Boolean);
+      assert.ok(TITLE_LINE, '카드 제목 문구를 못 찾았다 — 조용히 약해지지 않는다');
+      const blobNoStory = `${argsNoStory.join('\n')}\n${fillNoStory.filter((x) => x !== TITLE_LINE).join('\n')}`;
       const hits = needles.filter((n) => (LABEL_NEEDLES.has(n) ? blobNoStory : blob).includes(n));
       const seen = Object.fromEntries(Object.entries(atC.needles).map(([k, v]) => [k, v.length]));
       t.diagnostic(`[F5] 바늘 ${needles.length}(입력 ${fixed.length} + 화면 ${fromDom.length} · 칸별 ${JSON.stringify(seen)}) · 인자+fillText 에 걸린 것 ${hits.length}${hits.length ? ': ' + hits.join(' · ') : ''}`);
