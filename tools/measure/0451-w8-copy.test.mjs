@@ -33,9 +33,9 @@ test('W8 P0-1 22 + R9 23: 원문·확정본·전후표·생성 일치, 범위 �
  for(const file of ['content/ko/discovery.json','content/ko/scenario.json','content/ko/lead.json','content/ko/_v2/step.json'])assert.deepEqual(leaves(json(file)).map(r=>[r.key,r.type]),leaves(before[file]).map(r=>[r.key,r.type]));
 });
 test('W8 생성 팩 정정 사슬 4셀: 기존 생성기로 재생성 일치·틀린 이전값 검출',()=>{
- const rows=keyAmendRows(['0451-w8']),expected=w8Rows.filter(r=>r.file.includes('/_v2/'));
- assert.equal(rows.length,4);assert.deepEqual(rows.map(r=>[r.key,r.was,r.text]),expected.map(r=>[r.key,r.before,r.after]));
- for(const r of rows)assert.throws(()=>applyKeyAmend({[r.key]:'오류'},[r]),/지금/);
+ const amends=keyAmendRows(['0451-w8']),expected=w8Rows.filter(r=>r.file.includes('/_v2/'));
+ assert.equal(amends.length,4);assert.deepEqual(amends.map(r=>[r.key,r.was,r.text]),expected.map(r=>[r.key,r.before,r.after]));
+ for(const r of amends)assert.throws(()=>applyKeyAmend({[r.key]:'오류'},[r]),/지금/);
  for(const f of buildSeated().files)assert.equal(read('content/ko/_v2/'+f.path),f.body,f.path);
 });
 test('W8 45셀 exact strict·위반 0·기준선 감소 4행·위반 주입 검출',()=>{
@@ -57,10 +57,10 @@ test('W8 연결: 로스터 최소 인원과 loading, ready 설명, 주간·회�
  assert.ok(read('web/screens/v2-revisit-card.js').includes("t('v2revisit.weekLabel')"));
 });
 test('W8 R9 골든: W4 동일 470셀·93묶음 L1/L2/L3 0',()=>{
- const rows=json('tools/measure/fixtures/0451-w4-copy.json'),before=json('tools/measure/fixtures/0451-w4-before.json'),groups={};
- for(const r of rows){let pool=r.round+'|'+r.file+'|'+r.key.replace(/\[\d+\]/g,'[]');if(r.file.endsWith('/fortune.json'))pool+='|'+before[r.file][Number(r.key.match(/^\[(\d+)\]/)[1])].band;(groups[pool]??=[]).push(get(json(r.file),r));}
+ const cells=json('tools/measure/fixtures/0451-w4-copy.json'),before=json('tools/measure/fixtures/0451-w4-before.json'),groups={};
+ for(const r of cells){let pool=r.round+'|'+r.file+'|'+r.key.replace(/\[\d+\]/g,'[]');if(r.file.endsWith('/fortune.json'))pool+='|'+before[r.file][Number(r.key.match(/^\[(\d+)\]/)[1])].band;(groups[pool]??=[]).push(get(json(r.file),r));}
  const dir='_workspace/0451-copy/w8-golden';mkdirSync(dir,{recursive:true});writeFileSync(dir+'/w8.json',JSON.stringify(groups,null,2)+'\n');
- assert.equal(rows.length,470);assert.equal(Object.keys(groups).length,93);
+ assert.equal(cells.length,470);assert.equal(Object.keys(groups).length,93);
  const result=runGoldenLint({dir,only:'w8.json',i18n:null});writeFileSync(dir+'/result.json',JSON.stringify(result,null,2)+'\n');
  for(const rule of ['L1','L2','L3'])assert.deepEqual(result.findings[rule],[],rule);
 });

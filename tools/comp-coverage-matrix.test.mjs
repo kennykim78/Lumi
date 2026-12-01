@@ -1368,7 +1368,8 @@ test('J5 ★실측 잠금 — 넓혀서 늘어난 자리는 셋이고 상태 이
    *   ⇒ 감독 예상 「가」(**미이식 → 구현됨 3 이상**)는 **반증**이다. 눈먼 자리는 실재했지만
    *   **판정을 가를 수 없는 자리에 있었다** — E버킷 장에는 애초에 i18n 값이 없어서(안 만든 화면이라)
    *   쪼개졌든 아니든 맞을 것이 없다. ★**눈먼 자리의 크기와 그 자리가 판정에 닿는지는 다른 축이다.** */
-  assert.deepEqual(moved.sort(), [['1d', 1], ['4b', 2], ['8b', 1]].sort());
+  // 2026-12-02 (0451③): 4b 2 → 1 — onboarding.title no longer matches the split comp headline.
+  assert.deepEqual(moved.sort(), [['1d', 1], ['4b', 1], ['8b', 1]].sort());
   for (const [art] of moved) {
     assert.equal(rows.find((r) => r.art === art).status, '구현됨(미러)',
       '넓힘이 상태를 움직였다면 전후 표를 다시 내고 사유를 하나씩 적어라');

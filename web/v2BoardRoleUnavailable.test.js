@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { boardLensTexts, standsNotText } from './screens/v2-board-lenses.js';
 import { roleOf } from './v2BoardKeys.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 const read = name => JSON.parse(readFileSync(new URL('../content/ko/_v2/' + name + '.json', import.meta.url), 'utf8'));
 const step = read('step');
-const board = read('board');
+const rawBoard = read('board');
+const board = strictKeys(rawBoard, Object.keys(rawBoard), 'v2BoardRoleUnavailable.board');
 const favor = value => value === null ? null : { value, band: 'good' };
 const pair = (a, b, leapUnknownOf = []) => ({ i: 0, j: 1, leapUnknownOf, relation: {
   directional: { aToB: favor(a), bToA: favor(b) },

@@ -277,6 +277,8 @@ export const BLOCKS = [
   { art: '4d', anchor: '사람', owner: 'bind' },  // bind app
   { art: '4d', anchor: '오늘 이 사람과', owner: 'bind' },  // bind app
   { art: '4d', anchor: '복사', owner: 'bind' },  // bind app
+  // 0451③: couple.coupleStart now has the same text as this comp button; people-detail draws people.coupleLink instead.
+  { art: '4d', anchor: '궁합 보기', owner: 'pending' },
   { art: '4d', anchor: '지난 7일 케미', owner: 'bind' },  // bind app
   { art: '4d', anchor: '목', owner: 'bind' },  // bind app
   { art: '4d', anchor: '금', owner: 'bind' },  // bind app join

@@ -32,7 +32,7 @@ const SETTINGS = 'web/screens/settings.js';
 const BOARD = 'web/boardView.js';
 
 const pair = (app, out, line) => [[APP, app], [out, line]];
-const WEEK = pair("weekLabel: t('report.coach.weekLabel')", REPORT, 'coachLabels.weekLabel');
+const WEEK = pair("weekLabel: (opts && opts.archiveMode) ? t('report.coach.weekLabelReview') : t('report.coach.weekLabel'),", REPORT, 'coachLabels.weekLabel');
 const COPY = [[APP, "copyLabel: t('signal.action.copy')"], [REPORT, 'copyLabel: coachLabels.copyLabel'], [REPORT, 'ActionMentCard(']];
 const OVERVIEW = pair("overview: t('report.group.overview')", REPORT, "group('overview', groupLabels.overview");
 const ADVICE = pair("advice: t('report.group.advice')", REPORT, "group('advice', groupLabels.advice");

@@ -13,7 +13,7 @@ import { dirname, join, normalize } from 'node:path';
 import {
   coverage, summarize, LOOSE_ANCHOR_KNOWN, LOOSE_ANCHOR_MAX, ANCHOR_COPY_PENDING,
   ANCHOR_NORMALIZERS, normalizedMatch, NORMALIZED_EXACT_MAX,
-  parseCorrectionTable, loadCorrections, CORRECTION_DIR, __withSources, stripJsComments,
+  parseCorrectionTable, loadCorrections, CORRECTION_DIR, __withSources, stripJsComments, COPY_0451_ANCHORS,
 } from './comp-block-coverage.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -31,10 +31,10 @@ test('B4: 구 스타일 대조 제외 후에도 로스터 제목/호스트의 �
   assert.ok(rows.some(r => r.art === '6b' && r.anchor === '호스트' && r.verdict === 'DECLARED-NOT-RENDERED'));
 });
 
-test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 6 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
+test('베이스라인 — 정규화 3 · 느슨 1 · 미일치 39 · 합 = 앵커총수 · FAIL 0', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
   const { counts, fails } = summarize(ROWS);
   assert.equal(fails.length, 0, fails.join(' / '));
-  assert.equal(counts['정규화일치'], 4);
+  assert.equal(counts['정규화일치'], 3); // 0451③: 4b 「먼저,」 join 상대 문장이 바뀌어 4 → 3
   assert.equal(counts['느슨일치'], 1);
   /* ★3 → 0 (2026-09-08 · `0208` 재임포트): RC14 로 컴프가 세 문구를 따라왔고 앵커를 새 문구로 옮겼다.
    *   0 → 2 → 3 → 0 의 마지막 칸이다 — **줄어야 하는 부채였고 실제로 줄었다.**
@@ -44,7 +44,8 @@ test('베이스라인 — 정규화 4 · 느슨 1 · 미일치 6 · 합 = 앵커
   /* ★2 → 6 (2026-11-23 · RC38-UX 글자 표): 제품이 교정 표를 따라 넷을 바꿨다(5a·4b 「부를 이름」 · 8a 「이 방에서 부를 이름」 ·
    *   7c 「…열려요」 → 「…열려요 · 생일을 넣은 사람만…」) — 넷 다 표가 인정한다(_COPYACCEPTED). 7c 는 신 문장이 옛 문장을 품어
    *   부분 문자열로는 「있다」지만 인정 앵커는 느슨으로 세지 않는다(아래 m-loose). */
-  assert.equal(counts['미일치'], 6);
+  // 6 → 39 (2026-12-02 · 0451③): 확정 문구가 컴프보다 먼저 바뀐 앵커 33 줄(COPY_0451_ANCHORS)이 더해졌다.
+  assert.equal(counts['미일치'], 39);
   // 네 버킷은 서로소이고 합이 모집단이다(합이 안 맞으면 분류가 틀린 것).
   assert.equal(counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치'], counts['앵커총수']);
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);
@@ -71,7 +72,7 @@ const NORM_CASES = [
   ['slot', '관계 리포트 보기', []],
   ['line', '오늘은 먼저', []],
   ['ellipsis', '불러오는 중', []],
-  ['join', '먼저,', ['당신을 알려주세요']],
+  ['join', '내', ['생일을 입력해요']], // = onboarding.title
 ];
 for (const [rule, anchor, neighbors] of NORM_CASES) {
   test(`정규화 ${rule} — 켜면 일치 · 끄면 미일치(뮤테이션)`, { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
@@ -93,7 +94,7 @@ for (const [rule, anchor, neighbors] of NORM_CASES) {
  * **비대상이 구제되지 않는가**까지 봐야 과잉 규칙을 잡는다. 한 방향만 잠그면 못 잡는다.
  */
 test('join 은 1e 를 구제하지 않는다 — 부채 세탁 금지', { skip: LIVE_MISSING && '컴프 스냅샷 부재(_comp-import/ = .gitignore) — 검사 불가' }, () => {
-  assert.equal(normalizedMatch('먼저,', ['당신을 알려주세요']), 'join');
+  assert.equal(normalizedMatch('내', ['생일을 입력해요']), 'join');
   assert.equal(normalizedMatch('리포트', ['공유']), null);
 });
 
@@ -143,7 +144,7 @@ test('카피동기화 대기 0 — 7b 는 교정 표가 인정한다 — 그리�
   assert.ok(!LIVE.includes('매운맛 카드 보기'), '4e: comp now carries the new label — move the anchor to the new sentence and drop the pending entry');
   assert.ok(LIVE.includes('공유하고 나면 여기에 사람이 쌓여요'), '7b: comp still carries the old copy (else the correction-table acceptance is moot — move the anchor)');
   assert.ok(!LIVE.includes('사람을 추가하면 여기에 모여요'), '7b: comp now carries the new copy — move the anchor to the new sentence');
-  const acc = ROWS.filter((r) => r.verdict === '_COPYACCEPTED');
+  const acc = ROWS.filter((r) => r.verdict === '_COPYACCEPTED' && !r.sample.startsWith('0451③'));
   /* ★2026-11-23(RC38-UX 글자 표) — 1 → 5. 같은 두 단언을 새 넷에도 든다: 컴프는 **여전히 옛 문장**이고 새 문장은 없다(8a · 7c).
    *   5a·4b 의 새 문장 「부르는 이름」 은 컴프에 이미 1 곳 있다(v2 판 글자) — 그래서 그 둘은 「옛 문장이 있다」만 든다. */
   assert.deepEqual(acc.map((r) => `${r.art}|${r.anchor}|${r.sample}`), [
@@ -175,6 +176,13 @@ test('카피동기화 대기 0 — 7b 는 교정 표가 인정한다 — 그리�
   assert.equal(count(LIVE, '오늘 온도'), 2, 'the two registered leftovers, no more');
   assert.equal(count(uiLayer, '오늘 온도'), 1, 'comment stripped -> only the section-description badge is left');
   assert.ok(/3장 구조 \(오늘 온도/.test(uiLayer), 'the surviving one is the section-description badge, not an artboard');
+});
+
+test('0451③ 대응표 — 줄마다 소비되고, 컴프는 아직 옛 문장이다', { skip: LIVE_MISSING && '컴프 스냅샷 부재 — 검사 불가' }, () => {
+  const used = ROWS.filter((r) => r.verdict === '_COPYACCEPTED' && r.sample.startsWith('0451③'));
+  assert.deepEqual(used.map((r) => `${r.art}|${r.anchor}`).sort(), COPY_0451_ANCHORS.map(([art, old]) => `${art}|${old}`).sort());
+  const text = LIVE.replace(/<[^>]*>/g, ' ');
+  for (const [art, old] of COPY_0451_ANCHORS) assert.ok(text.includes(old), `${art} 컴프에 옛 문장이 없다 — 따라왔으면 줄을 지우고 앵커를 옮겨라: ${old}`);
 });
 
 /**
@@ -218,8 +226,9 @@ const failsFor = (tables) => summarize(coverage(LIVE, tables)).fails;
 /* ★2026-11-23(RC38-UX 글자 표 구현) — 인정 1 → 5 · 비소비 73 → 69(+4 = 7c · 5a · 8a · 4b 줄이 이제 소비된다 · 제품이 신 문장을 들였다). */
 test('교정 표 읽기 절대수 — 파일 8 · 줄 74 · 키 19 · 인정 5 · 비소비 69', SKIP_TBL, () => {
   const { corrections: c } = summarize(ROWS);
+  const from0451 = new Set(COPY_0451_ANCHORS.map(([art, old]) => `${art}|${old}`));
   assert.deepEqual(
-    { files: c.files, kinds: c.byKind, rows: c.rows, keyRows: c.keyRows, accepted: c.accepted, unconsumed: c.unconsumed, keys: c.acceptedKeys },
+    { files: c.files, kinds: c.byKind, rows: c.rows, keyRows: c.keyRows, accepted: c.accepted, unconsumed: c.unconsumed, keys: c.acceptedKeys.filter((k) => !from0451.has(k)) },
     { files: 8, kinds: { rows: 6, 'new-only': 1, 'no-table': 1 }, rows: 74, keyRows: 19, accepted: 5, unconsumed: 69,
       keys: ['7b|공유하고 나면 여기에 사람이 쌓여요', '7c|한 명 더 저장하면 매일 케미 순위가 열려요', '5a|부를 이름', '8a|이 방에서 부를 이름', '4b|부를 이름'] },
   );

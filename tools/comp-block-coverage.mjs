@@ -167,6 +167,47 @@ export function parseCorrectionTable(name, html) {
   return { file: name, kind: 'rows', rows };
 }
 
+/**
+ * 0451③ 확정 문구 — [아트보드, 컴프의 옛 문장(앵커), 제품의 새 문장]. 총괄 12/02: ③ 확정 문구는 새 출처로 등재한다.
+ * 컴프가 아직 옛 문장이라 RC 교정 표와 같은 방식으로 「새 문장을 그리는가」를 본다. 새 문장이 i18n 에서 바뀌면 FAIL.
+ * 컴프가 새 문장을 들여오면 그 줄을 지우고 매니페스트 앵커를 옮긴다(시험이 운다).
+ */
+export const COPY_0451_ANCHORS = [
+  ['6h', '총평', '관계의 특징을 살펴봐요'], // report.group.overview
+  ['6h', '이번 주·이번 달 예보', '기간별 궁합을 살펴봐요'], // report.group.phases
+  ['6h', '대화 가이드', '대화할 때 참고해요'], // report.group.advice
+  ['6h', '더 깊이 읽기', '관계를 자세히 살펴봐요'], // report.group.forecast
+  ['6c', '정확한 결과는 상대가 생년월일을 넣으면 열려요', '지금은 내 정보로 볼 수 있는 내용만 나와요. 상대가 생일을 입력하면 두 사람의 궁합이 열려요.'], // couple.locked
+  ['3b', '동료 케미 랭킹', '동료별 궁합 점수를 비교해요.'], // result.work.rankTitle
+  ['3b', '오늘 아껴둘 것', '일할 때 주의할 점'], // result.work.avoidLabel
+  ['3b', '상사 시그널', '상사와 이야기할 때 참고해요'], // result.work.bossLabel
+  ['6e', '결과는 상대의 화면에서 열려요', '함께 보고 있다면 상대 화면을 확인해요. 내 입력은 끝났으니 이 화면은 닫아도 돼요.'], // join.pair.note
+  ['5a', '모임에 합류하기', '초대받은 모임에 참여해요'], // join.title
+  ['6f', '그 사람의 하루를 살짝 들여다봐요', '입력한 생일을 바탕으로 본 운세 풀이예요. 대화를 시작할 때 참고하되 실제 상황은 직접 물어봐요.'], // curious.headerSub
+  ['8d', '설레는 오늘의 케미', '만날 사람과 궁합을 봐요'], // entry.date.title
+  ['8d', '설레는 오늘, 두 사람의 케미를 확인해요', '두 사람의 생일로 만남에 참고할 궁합을 살펴봐요. 상대 생일을 입력하면 두 사람의 결과를 봐요. 모르면 「혼자 시작하기」로 내 결과부터 봐요.'], // couple.introDate
+  ['8b', '생년월일을 넣으면 오늘의 흐름을 볼 수 있어요', '생년월일을 입력하면 오늘 운세를 볼 수 있어요.'], // today.intro
+  ['8b', '태어난 시를 알면 4주 사주가 완성돼요', '태어난 시를 알면 그 정보까지 사주에 반영해요. 아는 시각을 고른 뒤 저장해요. 모르면 「몰라요」를 선택해도 돼요.'], // saju.hourPrompt
+  ['8b', '저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요', '저장된 내 정보로 운세를 봐요. 바꾸려면 수정을 눌러요.'], // entry.selfPrefillNote
+  ['8e', '오늘, 회사에서의 나', '회사 운세를 살펴봐요'], // entry.work.title
+  ['8e', '오늘 업무 흐름을 중심으로 짚어드려요', '오늘 회사에서 할 일과 주의할 일을 안내해요.'], // today.introWork
+  ['8e', '발표·보고', '발표와 보고를 해요'], // scenario.focus.present
+  ['8e', '협업·회의', '함께 일하거나 회의해요'], // scenario.focus.collab
+  ['8e', '결정·판단', '결정할 일을 살펴요'], // scenario.focus.decide
+  ['8e', '집중 작업', '한 가지 일에 집중해요'], // scenario.focus.focus
+  ['8e', '저장된 내 정보로 바로 봐요 · 수정에서 바꿀 수 있어요', '저장된 내 정보로 운세를 봐요. 바꾸려면 수정을 눌러요.'], // entry.selfPrefillNote
+  ['8c', '오늘 친구 케미', '친구 궁합을 살펴봐요'], // couple.titleBond
+  ['8c', '친구와 오늘 얼마나 잘 맞는지 함께 볼까요?', '나와 친구의 생일로 오늘의 궁합을 살펴봐요. 친구 생일을 입력하면 두 사람의 결과를 봐요. 생일을 모르면 「혼자 시작하기」로 초대해요.'], // couple.introBond
+  ['4b', '먼저,', '내 생일을 입력해요'], // onboarding.title
+  ['7d', '연결이 불안정해요. 다시 연결을 시도하는 중이에요', '연결이 불안정해요. 다시 연결을 시도하고 있어요.'], // offline.partyUnstable
+  ['1e', '총평', '관계의 특징을 살펴봐요'], // report.group.overview
+  ['1e', '이번 주·이번 달 예보', '기간별 궁합을 살펴봐요'], // report.group.phases
+  ['1e', '대화 가이드', '대화할 때 참고해요'], // report.group.advice
+  ['1e', '더 깊이 읽기', '관계를 자세히 살펴봐요'], // report.group.forecast
+  ['6h', '점수의 근거', '점수의 근거를 살펴봐요'], // report.group.strengths
+  ['1e', '점수의 근거', '점수의 근거를 살펴봐요'], // report.group.strengths
+];
+
 /** 디렉터리가 없으면 던진다 — 「표 0 개」는 「표가 없다」가 아니라 「못 읽었다」일 수 있다. */
 export function loadCorrections(dir = CORRECTION_DIR) {
   if (!existsSync(dir)) throw new Error(`교정 표 디렉터리 없음: ${dir}`);
@@ -538,11 +579,13 @@ function sourcesFor(entry, mirrorPath) {
 export function coverage(live, corrections = loadCorrections()) {
   const rows = [];
   const allCorr = corrections.flatMap((t) => t.rows);
+  const approved0451 = COPY_0451_ANCHORS.map(([art, old, neu]) => ({ art, old, neu, file: '0451③' }));
   const consumed = new Set();   // 소비된 교정 행(객체)
   /** 수락 여부 — pending 서랍 ∪ 교정 표(구 = 앵커 · 신 = 제품 i18n 실재 · 앵커는 이미 i18n 에 없음). */
   const acceptedFor = (art, anchor) => {
     if (I18N_VALUES.includes(anchor)) return null;   // 제품이 아직 그 문장이면 교정 대상이 아니다
-    const hit = allCorr.filter((r) => r.art === art && r.old === anchor);
+    const rc = allCorr.filter((r) => r.art === art && r.old === anchor);
+    const hit = rc.length ? rc : approved0451.filter((r) => r.art === art && r.old === anchor);
     if (!hit.length) return null;
     if (new Set(hit.map((r) => r.neu)).size > 1) {
       throw new Error(`교정 표 모순: ${art} "${anchor}" 의 신 문장이 ${hit.length} 행에서 갈린다 — ${hit.map((r) => `${r.file}:"${r.neu}"`).join(' · ')}`);
@@ -659,7 +702,9 @@ export function coverage(live, corrections = loadCorrections()) {
       const drawn = isCopyCovered(art, a.anchor) && acceptedFor(art, a.anchor)
         ? [...new Set(acceptedFor(art, a.anchor).map((r) => r.neu))]
         : [a.anchor];
-      const accepted = isCopyCovered(art, a.anchor) && !!acceptedFor(art, a.anchor);
+      // 0451③ rows keep the same evidence strength as the original anchor; the stricter rule is for RC tables.
+      const accepted = isCopyCovered(art, a.anchor) && !!acceptedFor(art, a.anchor)
+        && acceptedFor(art, a.anchor)[0].file !== '0451③';
       /* ★2026-11-23(qa M12) — 인정 앵커는 **주석 뺀 소스**로 보고, 'unverifiable' 을 렌더로 치지 않는다.
        *   실측 두 길: ① onboarding.js 머리 주석의 「부르는 이름」 ② app.js 가 같은 값의 다른 키(`birth.nickname`)를 갖고
        *   mountOnboarding 을 부르기만 해도(인자 밖) 'unverifiable'(참 같은 문자열)이 나와 렌더로 셌다. 인정 행은 `_COPYACCEPTED` 로
@@ -714,7 +759,7 @@ export function coverage(live, corrections = loadCorrections()) {
   rows.push({ verdict: '_CORR_STATS', stats: {
     files: corrections.length,
     byKind: Object.fromEntries(['rows', 'new-only', 'no-table'].map((k) => [k, corrections.filter((t) => t.kind === k).length])),
-    rows: allCorr.length, keyRows: keyRows.length, accepted: consumed.size, unconsumed: allCorr.length - consumed.size,
+    rows: allCorr.length, keyRows: keyRows.length, accepted: allCorr.filter((r) => consumed.has(r)).length, unconsumed: allCorr.filter((r) => !consumed.has(r)).length,
   } });
   return rows;
 }

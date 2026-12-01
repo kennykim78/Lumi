@@ -23,6 +23,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { generateBoard } from '../engine/board.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import {
   installFakeDom, byClass, walk, serialize, sha, fixtureBoards, offLabels, renderBoardOff, PACK, makeT, dumpAll,
 } from './boardQueueHarness.js';
@@ -64,7 +65,8 @@ const WANT = {
   'board.event.kept': '남겨 뒀어요',
   'board.event.keepFull': '더 남겨 둘 수 없어요',
 };
-const CURRENT_WANT = {...Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW10Copy('i18n/ko.json',key,value)])), ...Object.fromEntries(w10Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,afterW13Copy(r.key,r.after)])), ...Object.fromEntries(w13Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,r.after]))};
+const RAW_WANT = {...Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW10Copy('i18n/ko.json',key,value)])), ...Object.fromEntries(w10Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,afterW13Copy(r.key,r.after)])), ...Object.fromEntries(w13Rows.filter(r=>r.key.startsWith('board.event.')&&r.before===null).map(r=>[r.key,r.after]))};
+const CURRENT_WANT = strictKeys(RAW_WANT, Object.keys(RAW_WANT), 'boardEvent.CURRENT_WANT');
 const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? flat(v, `${p}.${k}`, out) : (out[`${p}.${k}`] = v)); return out; };
 
 const NAMES = ['Quentin', 'Rosalind', 'Tobias', 'Ursula', 'Vivian'];

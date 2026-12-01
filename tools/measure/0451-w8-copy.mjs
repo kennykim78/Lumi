@@ -1,6 +1,7 @@
 // W8 원본·기대값 사슬. 현재값을 검증한 뒤 W6 완료 상태로 역산한다.
 import {beforeW10Copy} from './0451-w10-copy.mjs';
 import assert from 'node:assert/strict';
+import {strictKeys} from '../_strict-keys.mjs';
 import {readFileSync} from 'node:fs';
 const read=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 export const w8Rows=read('tools/measure/fixtures/0451-w8-copy.json');
@@ -34,7 +35,7 @@ export function beforeW8Copy(file,value){
 export function buildW8(before=read('tools/measure/fixtures/0451-w8-before.json'),approved=read('docs/copy-w8-1201-approved.json')){
  const cells=Object.entries(approved).flatMap(([file,values])=>Object.entries(values).map(([key,after])=>({file,key,after})));
  assert.deepEqual(cells,w8Rows.toSorted((a,b)=>Object.keys(approved).indexOf(a.file)-Object.keys(approved).indexOf(b.file)).map(({file,key,after})=>({file,key,after})),'W8 확정 원본과 기대값');
- const values=structuredClone(before);
+ const values=strictKeys(structuredClone(before),Object.keys(before),'0451-w8-copy.values');
  for(const r of w8Rows){
   const parts=w8Path(r.file,r.key),last=parts.pop();let parent=values[r.file];for(const p of parts)parent=parent[p]??={};
   assert.equal(parent[last]??null,r.before,'W8 이전 값: '+r.key);

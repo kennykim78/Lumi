@@ -1,6 +1,7 @@
 import {beforeW8Copy} from './0451-w8-copy.mjs';
 // R8 변경을 검증하고 W4 완료 상태로 역산한다. 기존 기대값을 재생성하지 않는다.
 import assert from 'node:assert/strict';
+import {strictKeys} from '../_strict-keys.mjs';
 import {readFileSync} from 'node:fs';
 const read=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 export const w6Rows=read('tools/measure/fixtures/0451-w6-copy.json');
@@ -24,7 +25,7 @@ export function beforeW6Copy(file,value){
 export function buildW6(before=read('tools/measure/fixtures/0451-w6-before.json'),approved=read('docs/copy-w6-1201-r8-approved.json')){
  const cells=Object.entries(approved).flatMap(([file,values])=>Object.entries(values).map(([key,after])=>({file,key,after})));
  assert.deepEqual(cells,w6Rows.map(({file,key,after})=>({file,key,after})),'W6 확정 원본과 기대값');
- const values=structuredClone(before);
+ const values=strictKeys(structuredClone(before),Object.keys(before),'0451-w6-copy.values');
  for(const r of w6Rows){
   const path=r.key.split('.'),last=path.pop();let parent=values[r.file];for(const part of path)parent=parent[part]??={};
   assert.equal(parent[last]??null,r.before,'W6 이전 값: '+r.key);

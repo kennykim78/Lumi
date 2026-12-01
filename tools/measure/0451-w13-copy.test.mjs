@@ -21,6 +21,6 @@ test('W13 exact strict·위반 0·허용 증가 0·다섯 규칙 변조 검출',
  const bad=audit(docs,b);for(const rule of ['ending','dot','arrow','metaphor','length'])assert.ok(bad.regressions.some(r=>r.key==='/board/event/continueHelp'&&r.rule===rule),rule);
 });
 test('W13 소스 역변환: 표시 조각 이외 계산·시드·전송·저장 동작 불변',()=>{
- const rows=json('tools/measure/fixtures/0451-w13-source-lock.json');assert.equal(rows.length,2);
- for(const {file}of rows){assert.ok(beforeW13Source(file,read(file)));assert.throws(()=>beforeW13Source(file,read(file)+'\n// altered'),/계산·시드·전송·저장 보존/);}
+ const locks=json('tools/measure/fixtures/0451-w13-source-lock.json');assert.equal(locks.length,2);
+ for(const {file}of locks){assert.ok(beforeW13Source(file,read(file)));assert.throws(()=>beforeW13Source(file,read(file)+'\n// altered'),/계산·시드·전송·저장 보존/);}
 });

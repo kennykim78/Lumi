@@ -83,10 +83,10 @@ test('W2 strict: 전 범위 정확 일치, 위반 0, 전문 표현 0, 위반 주
 test('W2 타로 선택: 관계 22/업무 20/공통 38 확정본; W1 공유 core 18 보존',()=>{
  const picked=new Set();
  for(const face of ['friend','lover','work'])for(const card of MAJORS)for(const o of ['up','rev'])picked.add(`tarot.${card.id}.${o}.${themeFor(card,face).axis}`);
- const rows=coupleRows.filter(r=>r.file.endsWith('/tarot.json'));
- assert.deepEqual(rows.map(r=>r.key).sort(),[...picked].sort());
- assert.deepEqual(['love','work','core'].map(a=>rows.filter(r=>r.key.endsWith('.'+a)).length),[22,20,38]);
- assert.equal(rows.filter(r=>r.protectedW1).length,18);
+ const tarotCells=coupleRows.filter(r=>r.file.endsWith('/tarot.json'));
+ assert.deepEqual(tarotCells.map(r=>r.key).sort(),[...picked].sort());
+ assert.deepEqual(['love','work','core'].map(a=>tarotCells.filter(r=>r.key.endsWith('.'+a)).length),[22,20,38]);
+ assert.equal(tarotCells.filter(r=>r.protectedW1).length,18);
 });
 
 test('W2 보호: 엔진·시드·덱·기준 컴프·오늘 화면/공유 원본 불변; 버전은 tarot만 +1',()=>{

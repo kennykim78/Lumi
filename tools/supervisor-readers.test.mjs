@@ -145,6 +145,10 @@ const EXPECTED_INDIRECT = [
   'tools/measure/0295-amend.test.mjs',
   'tools/measure/0301-plain-words.test.mjs',
   'tools/measure/0334-untagged-commits.test.mjs',
+  'tools/measure/0451-couple-copy.test.mjs',
+  'tools/measure/0451-today-copy.test.mjs',
+  'tools/measure/0451-w3-copy.test.mjs',
+  'tools/measure/0451-w8-copy.test.mjs',
   'tools/mitigation-audit.test.mjs',
   'tools/order-conflict.test.mjs',
   'tools/pending-audit.test.mjs',
@@ -169,7 +173,7 @@ test('R6 ★직접 독자 시험 목록이 지금 값과 같다 — 새 독자�
 
 test('R7 ★간접 독자(상한) 목록이 지금 값과 같다', () => {
   assert.deepEqual(diff(names('indirect'), EXPECTED_INDIRECT), { 새로: [], 사라짐: [] });
-  assert.equal(names('indirect').length, 59, `간접 독자 개수 ${names('indirect').length}`);
+  assert.equal(names('indirect').length, 63, `간접 독자 개수 ${names('indirect').length}`);
 });
 
 test('R8 토큰화가 끝까지 코드 상태로 돌아왔다(못 해석한 파일 0) — 아니면 목록이 조용히 얇다', () => {
@@ -187,6 +191,6 @@ test('R9 예외 목록(REVIEWED_NOT_DIRECT)은 세고, 전부 스캐너가 실�
 test('R10 출력이 못 보는 것을 다 찍는다(초록을 안전으로 오독하지 않게)', () => {
   const out = formatReport(live);
   for (const s of NOT_SEEN) assert.ok(out.includes(s), `못 보는 것이 출력에서 빠졌다: ${s}`);
-  assert.ok(out.includes('직접 10 · 간접(상한) 59 · 합 69'), '요약 줄의 개수');
+  assert.ok(out.includes('직접 10 · 간접(상한) 63 · 합 73'), '요약 줄의 개수');
   assert.ok(out.includes('검토 후 직접에서 뺀 파일(예외) 2개'));
 });

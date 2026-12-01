@@ -9,8 +9,8 @@ import {installFakeDom,byClass,walk,makeT,fixtureBoards,offLabels,serialize} fro
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
 test('W10 행동 잠금: 설명 노드만 역변환하면 UI 원본 해시 복원, 환영·라우팅·큐·전송·저장 원본 불변',()=>{
  const hash=s=>createHash('sha256').update(s).digest('hex');
- const rows=json('tools/measure/fixtures/0451-w10-source-lock.json');assert.equal(rows.length,10);
- for(const row of rows){let source=beforeW12Source(row.file,read(row.file));for(const [after,before]of row.reverse){assert.equal(source.split(after).length,2,row.file+' 변경 조각');source=source.replace(after,before);}assert.ok([source,source.replaceAll('\n','\r\n')].some(s=>hash(s)===row.beforeSha256),row.file+' 동작 변경');}
+ const locks=json('tools/measure/fixtures/0451-w10-source-lock.json');assert.equal(locks.length,10);
+ for(const row of locks){let source=beforeW12Source(row.file,read(row.file));for(const [after,before]of row.reverse){assert.equal(source.split(after).length,2,row.file+' 변경 조각');source=source.replace(after,before);}assert.ok([source,source.replaceAll('\n','\r\n')].some(s=>hash(s)===row.beforeSha256),row.file+' 동작 변경');}
 });
 test('W10 환영 1 + P1-3 21셀: 독립 기대값·전후표·생성·범위 밖·버전·자리표시자·vi',()=>{
  assert.deepEqual(['환영','P1-3'].map(g=>w10Rows.filter(r=>r.group===g).length),[1,21]);assert.equal(w10Rows.filter(r=>r.before===null).length,7);

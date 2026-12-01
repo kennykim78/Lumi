@@ -2,6 +2,7 @@
 import {beforeW13BoardDOM} from './0451-w13-copy.mjs';
 import {beforeW12Copy} from './0451-w12-copy.mjs';
 import assert from 'node:assert/strict';
+import {strictKeys} from '../_strict-keys.mjs';
 import {readFileSync} from 'node:fs';
 const read=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 export const w10Rows=read('tools/measure/fixtures/0451-w10-copy.json');
@@ -25,7 +26,8 @@ export function beforeW10Copy(file,value){
  return copy;
 }
 export function buildW10(before=read('tools/measure/fixtures/0451-w10-before.json'),approved=read('docs/copy-w10-1201-approved.json')){
- assert.deepEqual(Object.entries(approved['i18n/ko.json']),w10Rows.map(r=>[r.key,r.after]),'W10 확정 원본');
+ const cells=strictKeys(approved,Object.keys(approved),'0451-w10-copy.approved');
+ assert.deepEqual(Object.entries(cells['i18n/ko.json']),w10Rows.map(r=>[r.key,r.after]),'W10 확정 원본');
  const values=structuredClone(before);
  for(const r of w10Rows)for(const file of ['i18n/ko.json','i18n/vi.json']){
   const parts=r.key.split('.'),last=parts.pop();let parent=values[file];for(const p of parts)parent=parent[p]??={};

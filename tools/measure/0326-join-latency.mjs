@@ -36,7 +36,7 @@ const N = Number(arg('n', '10'));
 const OUT = arg('out', join(ROOT, '_workspace', '0326', 'b9'));
 const BUDGET = 2500;
 const CEIL = 20000;
-const TEXT = '모임에 합류하기';
+const TEXT = '초대받은 모임에 참여해요'; // = join.title (0451③)
 const SELF_BIRTH = '1990-01-01';
 const SEED = { 'lumi:selfBirth': SELF_BIRTH, 'lumi:selfName': '예시', 'lumi:ageConfirmed': '1', 'lumi:anonId': 'walk-anon-0001' };
 

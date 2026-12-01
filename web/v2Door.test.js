@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
 import { DOORS, doorHashes } from './screens/v2-door.js';
 import { SKELETON_TEMPS } from './skeletonTemp.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const APP = readFileSync(join(ROOT, 'web/app.js'), 'utf8');
@@ -83,7 +84,8 @@ test('V5 R8 승인 제목·설명·목적지로 표지를 대체하고 임시 �
   for (const suffix of ['Title','Body','Today','Couple','Curious','Report','Board']) {
     assert.ok(DOOR.includes('flow.door' + suffix));
   }
-  const approved = JSON.parse(readFileSync(join(ROOT, 'docs/copy-w6-1201-r8-approved.json'),'utf8'));
+  const raw = JSON.parse(readFileSync(join(ROOT, 'docs/copy-w6-1201-r8-approved.json'),'utf8'));
+  const approved = strictKeys(raw, Object.keys(raw), 'v2Door.approved');
   const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'),'utf8'));
   for (const [key,value] of Object.entries(approved['i18n/ko.json']).filter(([key])=>key.startsWith('flow.door'))) {
     assert.equal(ko.flow[key.slice(5)], value);

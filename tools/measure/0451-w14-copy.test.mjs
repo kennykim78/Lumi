@@ -17,6 +17,6 @@ test('W14 strict 위반·허용 증가 0',()=>{
  for(const r of w14Rows){assert.ok(b.strict.some(s=>s.file===r.file&&s.keyPrefix===r.pointer&&s.exact),r.key);assert.ok(!b.violations.some(v=>v.file===r.file&&v.key===r.pointer),r.key);}
 });
 test('W14 소스 역변환: 표시 조각 이외 계산·시드·전송·저장 동작 불변',()=>{
- const rows=json('tools/measure/fixtures/0451-w14-source-lock.json');assert.equal(rows.length,5);
- for(const {file}of rows){assert.ok(beforeW14Source(file,read(file)));assert.throws(()=>beforeW14Source(file,read(file)+'\n// altered'),/W14 소스 조각|계산·시드·전송 보존/);}
+ const locks=json('tools/measure/fixtures/0451-w14-source-lock.json');assert.equal(locks.length,5);
+ for(const {file}of locks){assert.ok(beforeW14Source(file,read(file)));assert.throws(()=>beforeW14Source(file,read(file)+'\n// altered'),/W14 소스 조각|계산·시드·전송 보존/);}
 });

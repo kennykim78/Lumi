@@ -542,7 +542,7 @@ async function walk(browser, round, opt = {}) {
      *   **하네스의 결함이었다.** 두 형태가 다르다는 사실 자체가 이 회차의 관측 하나다. */
     await page.goto(`${base()}/public/join.html?room=${room.roomId}`, { waitUntil: 'domcontentloaded' });
     await boot(page, '게스트 join.html');
-    if (!(await sees(page, '모임에 합류하기'))) {
+    if (!(await sees(page, '초대받은 모임에 참여해요'))) { // = join.title (0451③)
       stop('진입', '화면없음', '합류 폼이 안 뜬다');
       return { ...round, done, stopAt, stopKind, stopWhy, errors, at: await snap(page) };
     }
@@ -753,7 +753,7 @@ async function walkHost(browser, round, opt = {}) {
       guest.on('pageerror', (e) => errors.push(`[guest] ${String(e && e.message)}`));
       await seed(guest, 1);
       await guest.goto(`${base()}/public/join.html`, { waitUntil: 'domcontentloaded' });
-      if (!(await sees(guest, '모임에 합류하기', 5000))) {
+      if (!(await sees(guest, '초대받은 모임에 참여해요', 5000))) {
         stop('합류', '안이어짐', '[교차] 게스트 합류 폼이 안 뜬다');
         return out({ guestAt: await snap(guest) });
       }

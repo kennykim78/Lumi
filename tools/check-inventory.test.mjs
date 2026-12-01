@@ -72,10 +72,10 @@ test('선언 경로가 전부 실재한다 — "모르면 터진다"', () => {
 });
 
 test('copy-plain은 한계를 선언한 상시검사로 정확히 한 번 등재된다', () => {
-  const rows = inventory().filter((r) => r.path === 'tools/copy-plain.mjs');
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].kind, '상시검사');
-  assert.equal(rows[0].선언, true);
+  const listed = inventory().filter((r) => r.path === 'tools/copy-plain.mjs');
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].kind, '상시검사');
+  assert.equal(listed[0].선언, true);
 });
 
 test('종류는 목록 안 · 분모는 상시검사+일회성검증만', () => {
