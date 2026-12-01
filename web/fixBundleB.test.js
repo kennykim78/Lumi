@@ -203,10 +203,10 @@ for (const width of [360, 390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후
   await page.waitForTimeout(150);
   const back = await snap(page, `delete-back-${width}`);
   await t.test('5-14 범위', () => assert.match(confirmBody, /생일/));
-  await t.test('즉시 온보딩', () => assert.match(after.text, /먼저, 당신을 알려주세요/));
+  await t.test('즉시 온보딩', () => assert.match(after.text, /내 생일을 입력해요/));
   await t.test('상단', () => assert.equal(after.scrollY, 0));
   await t.test('완료 안내', () => assert.ok(after.toast.some(x => /이 기기의 데이터를 지웠어요$/.test(x.trim()))));
-  await t.test('뒤로 가도 온보딩', () => assert.match(back.text, /먼저, 당신을 알려주세요/));
+  await t.test('뒤로 가도 온보딩', () => assert.match(back.text, /내 생일을 입력해요/));
   await t.test('설정 미노출', async () => {
     assert.equal(await page.locator('#app > .onboarding-profile').count(), 1);
     assert.equal(await page.locator('.tabbar').count(), 0);
@@ -215,6 +215,7 @@ for (const width of [360, 390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후
   await page.locator('.birth-picker__month').selectOption('5');
   await page.locator('[data-day="17"]').click();
   await page.locator('[data-act="start"]').click();
+  await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
   await page.locator('.tabbar').waitFor();
   assert.equal(await page.evaluate(() => location.hash), '#/');
   await page.locator('nav a[href="#/settings"]').click();
@@ -225,5 +226,5 @@ for (const width of [360, 390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후
   await page.getByRole('button', { name: KO.settings.deleteConfirmYes, exact: true }).click();
   await page.locator('.onboarding-profile').waitFor();
   await page.reload();
-  await page.getByText('먼저, 당신을 알려주세요', { exact: true }).waitFor();
+  await page.getByText('내 생일을 입력해요', { exact: true }).waitFor();
 });

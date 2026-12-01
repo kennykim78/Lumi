@@ -133,7 +133,9 @@ async function startAndLand(page) {
   const saved = await page.waitForFunction(() => !!localStorage.getItem('lumi:selfBirth'), null, { timeout: 5000 }).then(() => true, () => false);
   const stored = await page.evaluate(() => ({ birth: localStorage.getItem('lumi:selfBirth'), cal: localStorage.getItem('lumi:selfBirthCal'),
     keys: Object.keys(localStorage).filter((k) => k.startsWith('lumi:')).sort() }));
-  await page.waitForTimeout(1500); // 환영 → 홈
+  const next = page.getByRole('button', { name: '다음', exact: true }); // 0451③ 환영 안내는 눌러야 홈으로 간다
+  if (saved) await next.click();
+  await page.waitForTimeout(300);
   await page.evaluate(() => { location.hash = '#/today'; });
   const landed = await page.locator('.v2-steps').first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
   return { stored, landed, saved };

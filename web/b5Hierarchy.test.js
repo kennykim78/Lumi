@@ -106,6 +106,7 @@ async function open(browser, base, width) {
   await page.locator('#onb-birth').click();
   await page.locator('#onb-birth').type(BIRTH.replace(/-/g, ''), { delay: 10 });
   await page.locator('[data-act="start"]').click();
+  await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
   await page.waitForTimeout(400);
   await page.goto(`${base}/public/index.html#/v2/today`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-instrument]').first().waitFor({ state: 'attached' });

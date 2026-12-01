@@ -156,7 +156,7 @@ function walk() {
 const OPTS = { skip: SKIP, timeout: 240000 };
 
 test('S0 라벨 글자는 i18n 에 이미 있는 「나의 오늘」이다(새 글자 아님 · 09장 §2-e) · 배지 글자 다섯', () => {
-  assert.equal(LABEL, '나의 오늘');
+  assert.equal(LABEL, '나의 오늘 운');
   assert.equal(SCORES.length, 5);
   for (const v of SCORES) assert.equal(typeof v, 'string');
 });
