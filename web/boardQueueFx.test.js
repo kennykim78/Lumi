@@ -283,7 +283,7 @@ test('FX11 ★D-B4(4) → DS-1 낭독 dialog 의 이름 · 이름 없는 버튼 
   const buttons = walk(rec).filter((n) => n.tag === 'button');
   assert.equal(buttons.length, 2, '낭독 안 버튼은 「작게 보기」 · 「보드로 돌아가기」 둘뿐이다');
   for (const b of buttons) assert.ok(nameOf(b).trim() !== '', `이름 없는 버튼 ${b.className}`);
-  assert.deepEqual(Object.keys(KO.board.recital).sort(), ['back', 'close', 'end', 'enter', 'enterName', 'label'], 'board.recital 키가 다르다');
+  assert.deepEqual(Object.keys(KO.board.recital).sort(), ['back', 'close', 'end', 'enter', 'enterName', 'help', 'label'], 'board.recital 키가 다르다');
 });
 
 test('FX11b ★DS-1 「보드로 돌아가기」도 입구로 포커스를 돌려준다 · 열면 포커스가 dialog 안 첫 버튼(작게 보기)', () => {

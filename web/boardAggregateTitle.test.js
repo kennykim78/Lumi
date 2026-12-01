@@ -76,7 +76,7 @@ test('W2 ★새 글자는 §6-3 표 그대로 — 집계 줄 다섯 + 제목 둘
   });
   assert.equal(AGG.title, '비슷한 사람이 많이 모였어요');
   assert.equal(AGG.titleMixed, '여러 성향이 섞인 모임이에요');
-  assert.equal(AGG_KEYS.length, 17, `board.aggregate.* 리프 ${AGG_KEYS.length} — 라벨 1 · 제목 2 · 줄 5 · 수 9`);
+  assert.equal(AGG_KEYS.length, 18, `board.aggregate.* 리프 ${AGG_KEYS.length} — 라벨 1 · 제목 2 · 줄 5 · 수 9 · 안내 1(0451③)`);
 });
 
 test('W3 ★전용 잠금 — board.aggregate.* ko 17 값 전부에 금지어 0 · 오행 이름(목(木) 화(火) 토(土) 금(金) 수(水)) 0 · 한자 오행 0', () => {

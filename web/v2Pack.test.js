@@ -94,7 +94,8 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
   const added = JSON.parse(readFileSync(new URL('../tools/measure/fixtures/0451-couple-copy.json', import.meta.url), 'utf8'))
     .filter(r=>r.file==='content/ko/_v2/board.json' && r.before===null);
   assert.deepEqual(added.map(r=>r.key), ['board.roleUnavailable']);
-  assert.equal(readFromDisk('board')[added[0].key], added[0].after);
+  // 0451③ 검토 지적 반영으로 뒤 회차가 이 줄을 다시 썼다.
+  assert.equal(readFromDisk('board')[added[0].key], '입력한 정보로는 서로의 사주를 기준으로 궁합을 비교하기 어려워요. 궁합이 나쁘다는 뜻은 아니에요. 생일 정보를 확인하거나 다른 항목을 살펴봐요.');
   const want = { step: 207, report: 38, tarot: 150, ganji: 44, board: 3 + added.length };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;

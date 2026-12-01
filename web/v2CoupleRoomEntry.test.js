@@ -255,7 +255,8 @@ test('e i18n — v2room 20 키(17 + 12-M 셋) · ko 글자 그대로 · vi = "[V
     assert.equal(typeof KO.v2room[k], 'string', `ko ${k}`);
     assert.equal(VI.v2room[k], `[VI-TODO] ${beforeCoupleCopy('i18n/ko.json', KO).v2room[k]}`, `vi ${k} 꼴`);
   }
-  assert.equal(KO.v2room.openHint, afterCoupleCopy('v2room.openHint', '상대 생일을 몰라도 같이 볼 수 있어요'));
+  // 0451③ 전송 안내: 뒤 회차가 openHint 를 다시 바꿨다.
+  assert.equal(KO.v2room.openHint, '내 생일과 입력한 시각을 서버로 보내요. 함께 궁합을 볼 방을 만들어요. 초대받은 사람이 자기 생일을 직접 입력해요.');
   assert.equal(KO.v2room.openCta, afterCoupleCopy('v2room.openCta', '초대 링크로 같이 보기'));
 });
 
