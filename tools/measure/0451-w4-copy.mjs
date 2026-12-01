@@ -1,3 +1,4 @@
+import { beforeW6Copy } from './0451-w6-copy.mjs';
 // W4 v1 문구 정정 생성기. 읽기만 하며 원본·이전 값·주소를 검증한다.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -21,7 +22,7 @@ export function afterW4Copy(file,key,oldText){
  return r.after;
 }
 export function beforeW4Copy(file,value){
- const copy=structuredClone(value);
+ const copy=beforeW6Copy(file,value);
  for(const r of w4Rows.filter(r=>r.file===file)){
   const {parent,last}=copyParent(copy,r.key);
   assert.equal(parent[last],r.after,'W4 현재 문구 불일치: '+r.key);parent[last]=r.before;

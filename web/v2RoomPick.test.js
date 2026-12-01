@@ -1,4 +1,6 @@
-import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
+import { afterCoupleCopy as afterW2Copy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
+import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
+const afterCoupleCopy = (key, value) => afterW6Copy(key, afterW2Copy(key, value));
 /**
  * 두 사람 방 「카드를 골랐다」 한 비트 — 클라 잠금(12-M · 설계 R3v2-design §6-3 CL1~CL13 · 장 09 §2-f 0428 정정).
  *

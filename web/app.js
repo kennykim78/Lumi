@@ -3000,15 +3000,19 @@ function renderToday() {
     toast(t('discovery.context.changed'));
     doReveal(lastFocusTags);
   };
-  const contextSwitchBlock = () =>
-    buildContextSwitch({
+  const contextSwitchBlock = () => {
+    const block = el('div', 'stack');
+    block.appendChild(el('p', 't-body t-muted', t('discovery.context.changeHelp')));
+    block.appendChild(buildContextSwitch({
       prefixLabel: t('discovery.context.prefix'),
       currentLabel: contextLabel(contextChip),
       changeLabel: t('discovery.context.change'),
       chips: contextChipDefs(),
       selected: contextChip || '',
       onSelect: changeContext,
-    });
+    }));
+    return block;
+  };
 
   // ── 진입 폼 ─────────────────────────────────────────────────
   // R3(V6-6 배선): self 프로필이 있으면 컴프충실 진입 모듈 사용 — 회사(work)=work-entry(8e·focus-chip),
@@ -3050,6 +3054,7 @@ function renderToday() {
     _joinSelfPrefill = null;
     wrap.appendChild(moodHeader(situation || 'bored', { title: t('today.title') }));
     wrap.appendChild(el('p', 't-body t-muted', t(isWork ? 'today.introWork' : 'today.intro')));
+    wrap.appendChild(el('p', 't-body t-muted', t(isWork ? 'today.workEntryHelp' : 'today.entryHelp')));
     input = BirthInput({
       groupLabel: '',
       value: prefill ? prefill.birth : '', // 0449: 표시만 · 기존 doReveal/getSoloUser 때 저장.
@@ -8097,7 +8102,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
     const nm = (v.name || '').trim();
     if (nm && nm !== t('me')) setSelfName(nm);
     confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
-    // P8 완료: Finch식 환영 마이크로 카피 1줄(부드러운 페이드) → 홈. reduced-motion 시 즉시.
+    // R8: 환영 안내를 읽고 다음 버튼으로 홈에 들어간다.
     showWelcome(root, onDone);
   }
 
@@ -8118,7 +8123,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
 
 /**
  * P8 온보딩 완료 환영 — 부드러운 달·구름 일러스트 + 환영 한 줄(Finch 톤) 후 홈으로.
- * prefers-reduced-motion 시 지연 없이 즉시 onDone(진행감은 유지·강제 대기 0).
+ * R8: 모션 설정과 무관하게 다음 버튼을 눌렀을 때만 onDone.
  * @param {HTMLElement} root #app
  * @param {() => void} onDone 완료 콜백(홈 mount)
  */
@@ -8129,17 +8134,10 @@ function showWelcome(root, onDone) {
   // 어휘 직관성(§4): 제목은 일상어, 비유("결")는 캡션 층으로 강등 — 기존 캡션 클래스 재사용.
   wrap.appendChild(el('p', 't-body t-muted', t('onboarding.welcomeSub')));
   root.replaceChildren(wrap);
-  let reduce = false;
-  try {
-    reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    reduce = false;
-  }
-  if (reduce) {
-    onDone();
-    return;
-  }
-  setTimeout(onDone, 1300);
+  const next = el('button', 'btn btn--primary btn--block tap', t('common.next'));
+  next.type = 'button';
+  next.addEventListener('click', onDone, { once: true });
+  wrap.appendChild(next);
 }
 
 /**
@@ -8176,16 +8174,20 @@ function bleedV2Face(node) {
  * ⛔도구를 여기서 안 고른다 — `planStore.readPlan()` 이 **한 자리에서** 정한다(10장 §7-2).
  * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.
  */
+/** R8: 생일 없는 다섯 경로의 공통 안내. 계산·저장 없이 홈으로 연결한다. */
+function renderBirthGate() {
+  const wrap = el('section', 'stack');
+  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));
+  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));
+  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+  home.setAttribute('href', '#/');
+  wrap.appendChild(home);
+  return wrap;
+}
+
 function renderV2TodayStepsRoute() {
   const birth = getSelfBirth();
-  if (!birth) {
-    const wrap = el('section', 'stack');
-    wrap.appendChild(screenHeader(t('v2steps.title')));
-    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
-    home.setAttribute('href', '#/');
-    wrap.appendChild(home);
-    return wrap;
-  }
+  if (!birth) return renderBirthGate();
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
@@ -8200,14 +8202,7 @@ function renderV2TodayStepsRoute() {
  */
 function renderV2CoupleStepsRoute(queryStr = '') {
   const birth = getSelfBirth();
-  if (!birth) {
-    /* ⛔막다른 길 대신 홈 링크 — 오늘 면과 같은 꼴(면 제목 글자가 없어 `v2steps.title` 을 안 빌린다). */
-    const wrap = el('section', 'stack');
-    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
-    home.setAttribute('href', '#/');
-    wrap.appendChild(home);
-    return wrap;
-  }
+  if (!birth) return renderBirthGate();
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* ★주소 쿼리(판정 `0362 §9-4` D-a) — ?face=friend|lover = 관계 고르기에서 미리 골라 둠 · ?p=<저장 id> = 상대 주입
@@ -8258,13 +8253,7 @@ function renderV2RoomRoute(queryStr = '') {
     return wrap;
   }
   const birth = getSelfBirth();
-  if (!birth) {
-    const wrap = el('section', 'stack');
-    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
-    home.setAttribute('href', '#/');
-    wrap.appendChild(home);
-    return wrap;
-  }
+  if (!birth) return renderBirthGate();
   const slot = el('div', 'v2-room__slot');
   const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)
   const open = (roomId) => {
@@ -8302,13 +8291,7 @@ function renderV2RoomRoute(queryStr = '') {
  *   ⛔아래 생일 없음 판(「홈으로」)은 딥링크용으로 그대로 — 설정 입구는 생일 없으면 이리 안 오고 생일 슬롯을 연다(0394 §2-4). */
 function renderV2ReportRoute() {
   const birth = getSelfBirth();
-  if (!birth) {
-    const wrap = el('section', 'stack');
-    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
-    home.setAttribute('href', '#/');
-    wrap.appendChild(home);
-    return wrap;
-  }
+  if (!birth) return renderBirthGate();
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
@@ -8321,13 +8304,7 @@ function renderV2ReportRoute() {
 /** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. 입구 = 사람 탭 「오늘의 관계 ›」(0394 · 판 21b) + 문. 나를 **0 번**으로 넣는다. */
 function renderV2BoardRoute() {
   const birth = getSelfBirth();
-  if (!birth) {
-    const wrap = el('section', 'stack');
-    const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
-    home.setAttribute('href', '#/');
-    wrap.appendChild(home);
-    return wrap;
-  }
+  if (!birth) return renderBirthGate();
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */

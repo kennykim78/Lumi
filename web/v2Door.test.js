@@ -76,9 +76,16 @@ test('V4 ★「상대 보기」는 **경로**로 선다 — 면이 아니다(`02
   assert.equal(path[0].hash, '#/v2/curious', '★경로의 주소가 달라졌다');
 });
 
-test('V5 ★임시 하나가 목록에 있고 화면에 표지로 서 있다', () => {
+test('V5 R8 승인 제목·설명·목적지로 표지를 대체하고 임시 목록도 내린다', () => {
   const door = SKELETON_TEMPS.filter((t) => t.face === 'door');
-  assert.equal(door.length, 1, `★문의 임시가 ${door.length} — 제목·라벨을 **하나로** 센다`);
-  assert.ok(DOOR.includes(door[0].id), `★${door[0].id}: 목록에 있는데 화면에 표지가 없다`);
-  assert.match(door[0].why, /실측/, '★「팩에 면 이름이 없다」를 **재지 않고** 적었다');
+  assert.equal(door.length, 0);
+  assert.doesNotMatch(DOOR, /mark\('doorLabels'/);
+  for (const suffix of ['Title','Body','Today','Couple','Curious','Report','Board']) {
+    assert.ok(DOOR.includes('flow.door' + suffix));
+  }
+  const approved = JSON.parse(readFileSync(join(ROOT, 'docs/copy-w6-1201-r8-approved.json'),'utf8'));
+  const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'),'utf8'));
+  for (const [key,value] of Object.entries(approved['i18n/ko.json']).filter(([key])=>key.startsWith('flow.door'))) {
+    assert.equal(ko.flow[key.slice(5)], value);
+  }
 });

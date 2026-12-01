@@ -15,7 +15,7 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
-import { SKELETON_ATTR, mark } from './v2-skeleton-bits.js';
+import { t } from '../i18nClient.js';
 
 /**
  * ★문 자신의 주소 — 문 뒤의 면이 「뒤로」 돌아올 곳(0309 §3 4 · 보드 면 뒤로 가는 손).
@@ -45,15 +45,23 @@ export const DOORS = Object.freeze([
  */
 export function renderV2Door() {
   const root = document.createElement('section');
-  root.className = 'v2-door';
+  root.className = 'v2-door stack';
   /* 주어 격자 — 이 장은 **길잡이**이지 누구의 이야기도 아니다(meta). */
   root.setAttribute('data-subject', 'meta');
 
   /* ★제목도 링크 라벨도 글자가 없다 ⇒ 하나로 센다(`doorLabels`). */
-  root.appendChild(mark('doorLabels', 'v2Door'));
+  const title = document.createElement('h1');
+  title.className = 't-h2';
+  title.textContent = t('flow.doorTitle');
+  root.appendChild(title);
+  const help = document.createElement('p');
+  help.className = 't-body t-muted';
+  help.textContent = t('flow.doorBody');
+  root.appendChild(help);
+  const labelKeys = { today: 'flow.doorToday', couple: 'flow.doorCouple', 'couple/curious': 'flow.doorCurious', report: 'flow.doorReport', board: 'flow.doorBoard' };
 
   const list = document.createElement('nav');
-  list.className = 'v2-door__list';
+  list.className = 'v2-door__list stack';
   for (const d of DOORS) {
     const a = document.createElement('a');
     a.className = 'btn btn--ghost btn--block tap v2-door__link';
@@ -61,14 +69,14 @@ export function renderV2Door() {
     a.setAttribute(DOOR_LINK_ATTR, d.id);
     if (d.path) a.setAttribute('data-door-path', '1');
     /* ★라벨 = **라우트 이름 그대로**(표지지 문구가 아니다 · 0278 §4 · 0284 §3). */
-    a.appendChild(mark('doorLabels', d.id));
+    a.textContent = t(labelKeys[d.id]);
     list.appendChild(a);
   }
   root.appendChild(list);
 
   /* ⚠️문 뒤라는 사실을 화면이 **말하지 않는다** — 말하려면 글자가 필요하고 그건 새 문구다.
      대신 속성으로 든다(자·하네스가 읽는다 · 사용자에게는 안 보인다). */
-  root.setAttribute(SKELETON_ATTR, 'doorLabels');
+  // R8 approved labels replace the temporary markers.
   return root;
 }
 

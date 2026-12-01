@@ -766,7 +766,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     const targetHour = savePartnerHour(targetBirth, hour.value());
     /* ★★음력 윤달 「몰라요」 ∧ 두 후보면 후보를 싣는다(partnerOf · 0364 덧 ①) · 그 밖 = {birth} · {birth, hour}(앞 판 꼴). */
     begin(partnerOf({ birth: targetBirth, hour: targetHour, meta: read.meta }, calOpt ? calOpt.table : null), labels);
-  }, (text) => readPartnerBirth(text).birth);   // ★이름 다시 채우기 읽개 = 제출과 같은 읽기(0364 §12-8 · 피커가 이 뒤에 서므로 늦게 묶는다)
+  }, (text) => readPartnerBirth(text).birth, 'v2steps.coupleTargetHelp');   // ★이름 다시 채우기 읽개 = 제출과 같은 읽기(0364 §12-8 · 피커가 이 뒤에 서므로 늦게 묶는다)
   /* ★★상대 칸 자리표시(2026-10-01 · 판정 0329 §3 B7 · 0328 §5-B 2 · §2 S6 · 컴프 7e 첫 판) — 앞 판은 생년월일 칸이
      **빈 상자**였다. 글자는 i18n 의 생년월일 꼴 키(온보딩과 같은 키 · 새 글자 0) · 색은 옷(v2-couple.css 의 placeholder 토큰).
      ⛔공용 targetForm 은 안 바꾼다(상대 보기 면의 같은 칸은 이 회차 밖). 잠금: web/v2CouplePartnerCell.test.js C1·C2. */

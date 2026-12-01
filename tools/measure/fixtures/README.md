@@ -16,6 +16,9 @@
 | `0451-w3-copy.json` | `tools/measure/0451-w3-copy.test.mjs` | W3 독립 문구 전후표. w3-copy-expectations가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-w3-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-w3-source-hashes.json` | `tools/measure/0451-couple-copy.test.mjs` | W3 화면 JS/CSS 정정 전후 소스 해시. W2 원본 보호 시험이 후속 변경을 구분할 때 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-w4-baseline-reductions.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 기준선 감소 목록: 파일/키/규칙별 이전 횟수와 이후 횟수 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0451-w6-before.json` | `tools/measure/0451-w6-copy.test.mjs` | R8 반영 전 한국어 전체 사전과 팩 버전 | W6 시작 상태 파일 복사 | W6 범위 밖·버전 불변 |
+| `0451-w6-copy.json` | `tools/measure/0451-w6-copy.test.mjs` | R8 선택 묶음 독립 전후표 | R8 ②와 이전 파일을 대조 | W6 원본·생성·변조 거부 |
+| `0451-w6-baseline-reductions.json` | `tools/measure/0451-w6-copy.test.mjs` | W6 기준선 감소 사슬 | 이전 위반과 현재 검출 대조 | W2/W4 기준선 수 보존 |
 | `0451-w4-before.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 정정 전 제품 JSON과 버전 대조 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-w4-copy.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 독립 문구 전후표와 주소/JSON Pointer. w4-copy가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-copy-plain-gate.json` | `tools/measure/0451-copy-plain-gate.test.mjs` | 합성 한국어 2파일과 기준선. 정상/기준선 초과/기준선 안 strict 위반/손상 입력을 실제 검사기 사본과 실제 게이트 블록으로 비교한다. 제품 문구나 실제 기준선의 사본이 아니다 | **손** | G1~G4 — 종료 코드 0/1/2와 PASS/FAIL, 검사기 부재 FAIL |

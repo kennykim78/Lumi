@@ -170,7 +170,7 @@ export function renderV2CuriousSteps(when) {
     const name = saveCallName(birth, rawName) || t('v2steps.namePlaceholder');
     /* ★그 사람의 오늘 — ⛔이 폼은 생시를 **안 받는다**(제3자 미수집 · 07장 §4 「제3자는 항상 시주가 없다」). */
     show({ birth, when }, name);
-  });
+  }, undefined, 'v2steps.curiousTargetHelp');
   /* ★생년월일 칸 자리 글자 = 7e ① 상대 칸과 같은 키(판정 0336 §2-2 ③ · 새 글자 0 · 색은 이미 같은 표 값 — 0332 §2-10 G1). */
   form.querySelector('.v2-skeleton__target-input').placeholder = t('birth.hintFormat');
   form.querySelector('.v2-skeleton__target-input').addEventListener('input', () => { form.hideBirthNote(); });

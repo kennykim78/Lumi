@@ -1,4 +1,6 @@
-import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
+import { afterCoupleCopy as afterW2Copy } from '../tools/measure/0451-couple-copy-expectations.mjs';
+import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
+const afterCoupleCopy = (key, value) => afterW6Copy(key, afterW2Copy(key, value));
 import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
 /**
  * ★★**7판 글자가 컴프 파일과 같은가**(`0293` §2-2 · 대조 기준 = **컴프 파일** · 09장 §2-e).

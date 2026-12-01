@@ -43,7 +43,7 @@ export function todayEntryHtml(ctx) {
           <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('today.title')}</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:60px;height:60px;flex:none;display:inline-block;"><svg viewBox="0 0 54 54" width="60" height="60" role="img" aria-hidden="true"><rect x="46" y="0" width="8" height="8" rx="1.5" transform="rotate(45 50 4)" fill="var(--mascot-star)"/><circle cx="26" cy="28" r="21" fill="var(--mascot-moon-body)"/><path d="M16 25 Q20 30 24 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><path d="M30 25 Q34 30 38 25" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/><ellipse cx="15.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><ellipse cx="38.5" cy="33" rx="3.5" ry="2" fill="var(--mascot-moon-cheek)"/><path d="M22 33 Q26 38 30 33" fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2" stroke-linecap="round"/></svg></span>
-            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('entry.today.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('today.intro')}</div></div>
+            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('entry.today.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('today.intro')}</div><p class="t-body t-muted" data-copy-help="today.entryHelp">${esc(t('today.entryHelp'))}</p></div>
           </div>
         </div>
         <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
@@ -56,7 +56,7 @@ export function todayEntryHtml(ctx) {
             </div>
           </div>
           <button type="button" class="act-reset" data-act="addHour" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;">
-            <div style="flex:1;"><div style="font-size:14px;font-weight:500;">${t('entry.hourTitle')} <span style="color:var(--color-text-faint);font-weight:400;">${t('common.optional')}</span></div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('entry.hourNote')}</div></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:500;">${t('entry.hourTitle')} <span style="color:var(--color-text-faint);font-weight:400;">${t('common.optional')}</span></div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('entry.hourNote')}</div><p class="t-body t-muted" data-copy-help="entry.hourHelp">${esc(t('entry.hourHelp'))}</p></div>
             <span style="font-size:13px;color:var(--color-primary);font-weight:600;">${t('common.add')}</span>
           </button>
           <div data-slot="context"></div>

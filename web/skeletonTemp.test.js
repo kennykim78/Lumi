@@ -59,8 +59,8 @@ test('K1 ★임시 수 — 늘면 알고 줄면 안다(⛔조용히 안 움직�
      ★**남은 둘은 성질이 다르다**: `doorLabels` = 입구 컴프 0(감독이 그리면 내려간다) ·
        `reportPrecision` = 09장이 미지 다섯을 **트레이스 필드로** 안 적었다(규칙 몫).
      ⇒ ★**감독 예상(`0295 §4`)이 「5 → 2」였고 같다.** */
-  assert.equal(tempCount(), 2, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
-  assert.deepEqual([...tempCountByFace().entries()], [['door', 1], ['report', 1]]);
+  assert.equal(tempCount(), 1, `★임시 수가 ${tempCount()} — 목록과 이 줄을 같이 고쳐라`);
+  assert.deepEqual([...tempCountByFace().entries()], [['report', 1]]);
   /* ★★**보드 면도 임시가 0 이 됐다** — 남은 둘은 문과 리포트뿐이다. */
   assert.equal(tempCountByFace().has('board'), false, '★보드 면에 임시가 남았다');
   /* ★★**today·couple 면에 임시가 0 이다** — 그 면들은 글자가 다 왔다(7판 7b~7f). */

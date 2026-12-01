@@ -1,0 +1,37 @@
+[
+  {
+    "file": "i18n/ko.json",
+    "key": "/onboarding/welcomeSub",
+    "rule": "metaphor",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/curious/intro",
+    "rule": "metaphor",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/curious/needSelf",
+    "rule": "metaphor",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/discovery/chapter/hint",
+    "rule": "metaphor",
+    "count": 1,
+    "after": 0
+  },
+  {
+    "file": "i18n/ko.json",
+    "key": "/ritual/pickSub",
+    "rule": "ending",
+    "count": 1,
+    "after": 0
+  }
+]

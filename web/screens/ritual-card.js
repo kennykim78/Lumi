@@ -38,6 +38,7 @@ export function ritualCardHtml(ctx) {
       <div style="text-align:center;">
         <h1 style="font-size:22px;font-weight:600;margin:0;line-height:1.45;letter-spacing:-0.02em;">${esc(c.line)}</h1>
       </div>
+      <p class="t-body t-muted" data-copy-help="ritual.resultHelp">${esc(t('ritual.resultHelp'))}</p>
       <div style="width:100%;display:flex;gap:10px;">
         <button type="button" data-act="continue" style="flex:1;background:var(--ritual-accent);border:none;
           color:var(--color-on-primary);font-size:15px;font-weight:600;padding:14px;

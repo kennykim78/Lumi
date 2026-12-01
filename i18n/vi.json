@@ -33,7 +33,11 @@
     "leapYes": "[VI-TODO] 윤달이에요",
     "leapUnknown": "[VI-TODO] 몰라요",
     "lunarInvalid": "[VI-TODO] 그해 음력에는 없는 날짜예요. 다시 확인해 주세요.",
-    "lunarOutOfRange": "[VI-TODO] 음력은 1940~2030년 생일만 바꿀 수 있어요. 양력 생일로 넣어 주세요."
+    "lunarOutOfRange": "[VI-TODO] 음력은 1940~2030년 생일만 바꿀 수 있어요. 양력 생일로 넣어 주세요.",
+    "intro": "[VI-TODO] 생일로 오늘 운세와 관계 풀이를 보여드려요. 생일을 입력하고 「시작하기」를 눌러요. 이름과 태어난 시각은 비워도 괜찮아요.",
+    "calendarHelp": "[VI-TODO] 입력할 생일이 양력인지 음력인지 골라요. 음력을 골랐다면 음력 생일을 그대로 입력해요.",
+    "nameHelp": "[VI-TODO] 화면에서 나를 부를 이름을 입력해요. 비우면 「나」로 표시해요.",
+    "hourHelp": "[VI-TODO] 태어난 시각을 알면 사주 풀이에 함께 반영해요. 모르면 비워두거나 「몰라요」를 골라도 돼요."
   },
   "common": {
     "next": "Tiếp",
@@ -90,7 +94,8 @@
     "emptyRecent": "[VI-TODO] Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
     "emptySaved": "Chưa lưu người nào",
     "selfSaved": "Đã lưu thông tin của bạn",
-    "editSelf": "Sửa"
+    "editSelf": "Sửa",
+    "categoryHelp": "[VI-TODO] 오늘 운세나 궁금한 관계를 골라요. 친구와 소개팅에서는 두 사람의 궁합을 봐요. 회의에서는 회사 생활에 참고할 운세를 봐요."
   },
   "history": {
     "detailTitle": "[VI-TODO] Buổi gặp trước",
@@ -254,7 +259,9 @@
     "reportNatalRow": {
       "tenGod": "[VI-TODO] Thập thần",
       "stage": "[VI-TODO] Thập nhị vận"
-    }
+    },
+    "coupleTargetHelp": "[VI-TODO] 상대의 생일로 두 사람의 궁합을 살펴봐요. 생일을 입력하고 「다음」을 눌러요. 이름과 태어난 시는 아는 만큼만 추가해요.",
+    "curiousTargetHelp": "[VI-TODO] 이 사람의 생일로 오늘의 운을 살펴봐요. 실제 기분이나 현재 상황을 확인하는 기능은 아니에요. 생일을 입력하고 「다음」을 눌러요."
   },
   "v2revisit": {
     "askQuestion": "[VI-TODO] 오늘, 이 말이 생각났나요?",
@@ -337,7 +344,9 @@
       "afternoon": "Buổi chiều",
       "evening": "Buổi tối",
       "night": "Đêm"
-    }
+    },
+    "entryHelp": "[VI-TODO] 내 정보를 확인하거나 생일을 입력해요. 입력을 마치면 아래 버튼으로 운세를 열어요.",
+    "workEntryHelp": "[VI-TODO] 내 정보를 확인하거나 생일을 입력해요. 관심 항목이 보이면 하나를 고를 수 있어요. 고르지 않아도 아래 버튼으로 결과를 볼 수 있어요."
   },
   "domain": {
     "overall": "Vận chung",
@@ -420,7 +429,8 @@
     "waitingPartner": "Đang đợi người kia vào…",
     "unlocked": "Độ hợp của hai người đã hoàn thành!",
     "unlockedNotice": "[VI-TODO] 상대가 들어왔어요 · 결과가 완성됐어요",
-    "pickSaved": "Trong số người đã lưu"
+    "pickSaved": "Trong số người đã lưu",
+    "unlockedHelp": "[VI-TODO] 상대가 합류해 두 사람의 궁합이 완성됐어요. 잘 맞는 점과 참고할 대화 제안을 함께 읽어봐요. 마음에 드는 제안 하나로 이야기를 시작해도 좋아요."
   },
   "curious": {
     "title": "Tò mò về người ấy",
@@ -1373,7 +1383,8 @@
       "prefix": "Hôm nay",
       "none": "Chưa chọn",
       "change": "Đổi",
-      "changed": "Hoàn cảnh đã đổi rồi, cùng xem lại nhé"
+      "changed": "Hoàn cảnh đã đổi rồi, cùng xem lại nhé",
+      "changeHelp": "[VI-TODO] 오늘 상황과 가까운 항목을 골라요. 바꾸면 그 상황에 맞춰 운세를 다시 보여드려요."
     },
     "chapter": {
       "title": "Hai bạn đang ở đoạn nào?",
@@ -1435,7 +1446,8 @@
       "title": "Dòng chảy công việc hôm nay",
       "focusLabel": "Điều bạn đang bận tâm hôm nay",
       "reveal": "Xem dòng chảy công việc"
-    }
+    },
+    "hourHelp": "[VI-TODO] 모르면 추가하지 않고 운세를 봐도 괜찮아요."
   },
   "ritual": {
     "cardAria": "[VI-TODO] {n}번째 카드",
@@ -1462,7 +1474,8 @@
     "thisOne": "[VI-TODO] 이걸로",
     "today": "[VI-TODO] 오늘",
     "tomorrowAgain": "[VI-TODO] 다시 뽑기는 내일부터",
-    "tomorrowOpens": "[VI-TODO] 내일 새 카드가 열려요"
+    "tomorrowOpens": "[VI-TODO] 내일 새 카드가 열려요",
+    "resultHelp": "[VI-TODO] 오늘 고른 카드의 문장이에요. 내 하루에 적용해 보고 싶은 행동 하나를 떠올려봐요. 「이어서 보기」를 누르면 오늘 화면으로 이동해요."
   },
   "stage": {
     "chip": {
@@ -1496,5 +1509,16 @@
     "revealWait": "[VI-TODO] {name}님이 고르면 같이 열어요",
     "revealBoth": "[VI-TODO] {name}님도 골랐어요",
     "revealSolo": "[VI-TODO] 혼자 먼저 열기"
+  },
+  "flow": {
+    "birthGateTitle": "[VI-TODO] 내 생일 정보가 필요해요",
+    "birthGateBody": "[VI-TODO] 이 내용을 보려면 내 생일 정보가 필요해요. 홈으로 돌아가 설정에서 생일을 입력해요. 입력을 마친 뒤 다시 열어요.",
+    "doorTitle": "[VI-TODO] 보고 싶은 내용을 골라요",
+    "doorBody": "[VI-TODO] 내 운세를 보거나 두 사람의 궁합을 살펴봐요. 상대의 오늘 운세와 여러 사람의 관계도 볼 수 있어요. 자세한 내 사주 풀이가 궁금하면 리포트를 골라요.",
+    "doorToday": "[VI-TODO] 오늘 운세를 봐요",
+    "doorCouple": "[VI-TODO] 두 사람의 궁합을 봐요",
+    "doorCurious": "[VI-TODO] 상대의 오늘 운세를 봐요",
+    "doorReport": "[VI-TODO] 내 사주 풀이를 읽어요",
+    "doorBoard": "[VI-TODO] 여러 사람의 관계를 봐요"
   }
 }

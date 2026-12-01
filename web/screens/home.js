@@ -333,6 +333,7 @@ export function homeHtml(ctx) {
           <!-- category grid -->
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="font-size:14px;color:var(--color-text-muted);padding-left:2px;">${t('home.categoryQuestion')}</div>
+            <p class="t-body t-muted" data-copy-help="home.categoryHelp">${esc(t('home.categoryHelp'))}</p>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
               ${tilesHtml}
             </div>

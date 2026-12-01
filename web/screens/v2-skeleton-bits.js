@@ -78,7 +78,7 @@ export function mark(id, slot) {
  *   (둘째 인자 = **부르는 이름** · ⛔계산 인자와 **자리가 다르다** · 03장)
  * @param {(text:string)=>string} [readBirth] 이름 다시 채우기의 생일 읽개(wireNameRefill 셋째 인자) · 없으면 digitsToISO
  */
-export function targetForm(inputId, onGo, readBirth) {
+export function targetForm(inputId, onGo, readBirth, helpKey) {
   const form = document.createElement('div');
   form.className = 'v2-skeleton__target';
   /* ★★**글자가 왔다**(2026-09-23 · 0293 · 7판 7e) — 제목 · 생년월일 · 부르는 이름 · 다음 · 저장 안내.
@@ -86,6 +86,7 @@ export function targetForm(inputId, onGo, readBirth) {
      ⛔한글을 여기 안 적는다 — 전부 t(v2steps.*) 이고, 그 값이 컴프 7h 와 같은지는
      web/v2CompGlyphs.test.js 가 문다. ⚠️상호작용은 여전히 가장 단순한 한 가지다(칸 둘 + 버튼 하나). */
   form.appendChild(line('t-h2 v2-skeleton__target-title', t('v2steps.targetTitle')));
+  if (helpKey) form.appendChild(line('t-body t-muted v2-skeleton__target-help', t(helpKey)));
   form.appendChild(line('t-caption v2-skeleton__target-label', t('v2steps.birthLabel')));
   const input = document.createElement('input');
   input.id = inputId;

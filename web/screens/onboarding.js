@@ -112,21 +112,25 @@ export function onboardingHtml(ctx) {
 
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div class="onb-content" style="display:flex;flex-direction:column;gap:22px;">
-          <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${t('onboarding.title')}</h1>
+          <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${esc(t('onboarding.title'))}</h1>
+          <p class="t-body t-muted" data-copy-help="onboarding.intro">${esc(t('onboarding.intro'))}</p>
           <div class="onb-birth">
             <label class="onb-birth__label" for="onb-birth">${t('birth.label')}</label>
             <input id="onb-birth" data-role="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10"
               value="${esc(c.birth)}" placeholder="${t('birth.hintFormat')}"
               style="${TEXT_INPUT}border:1.5px solid var(--color-primary);padding:18px 20px;font-size:30px;line-height:1.3;font-weight:300;letter-spacing:0.02em;">
             <div data-birth-picker="birth"></div>
+            ${c.calendar ? `<p class="t-body t-muted" data-copy-help="onboarding.calendarHelp">${esc(t('onboarding.calendarHelp'))}</p>` : ''}
           </div>
           <div data-block="name">
+            <p class="t-body t-muted" data-copy-help="onboarding.nameHelp">${esc(t('onboarding.nameHelp'))}</p>
             <label style="${FIELD_LABEL}display:block;" for="onb-name">${t('onboarding.nameRow')}</label>
             <input id="onb-name" data-role="name" type="text" autocomplete="off" maxlength="20"
               value="${esc(c.name)}" placeholder="${t('onboarding.namePlaceholder')}"
               style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);">
           </div>
           <div data-block="hour">
+            <p class="t-body t-muted" data-copy-help="onboarding.hourHelp">${esc(t('onboarding.hourHelp'))}</p>
             <label style="${FIELD_LABEL}display:block;" for="onb-hour">${t('onboarding.hourRow')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></label>
             <select id="onb-hour" data-role="hour"
               style="${TEXT_INPUT}border:1px solid var(--color-border);padding:16px 18px;font-size:var(--type-input-size);line-height:var(--type-input-line);height:58px;min-height:48px;cursor:pointer;">

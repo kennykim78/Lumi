@@ -4186,6 +4186,231 @@
       "file": "content/ko/scenario.json",
       "keyPrefix": "/work/workLuckLine/caution/7",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/welcomeSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/birthGateTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/birthGateBody",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorBody",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorToday",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorCouple",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorCurious",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorReport",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/flow/doorBoard",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/leapCaption",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/calendarHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/nameHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/onboarding/hourHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/home/categoryHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/today/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/work/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/entryHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/workEntryHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/hourHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/stage/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/stage/sub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/titleBond",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/introBond",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/introDate",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/friend/pairTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/friend/pairSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/entry/date/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/discovery/chapter/hint",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/coupleTargetHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/curiousTargetHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/needSelf",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/intro",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/headerSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/ritual/pickSub",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/ritual/sameBack",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/ritual/resultHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/locked",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/unlockedHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/discovery/context/changeHelp",
+      "exact": true
     }
   ],
   "files": {
@@ -12683,7 +12908,29 @@
       "/v2room/revealWait": "sentence",
       "/v2room/revealBoth": "sentence",
       "/v2room/revealSolo": "label",
-      "/v2steps/reviewCards": "label"
+      "/v2steps/reviewCards": "label",
+      "/flow/birthGateTitle": "sentence",
+      "/flow/birthGateBody": "sentence",
+      "/flow/doorTitle": "sentence",
+      "/flow/doorBody": "sentence",
+      "/flow/doorToday": "sentence",
+      "/flow/doorCouple": "sentence",
+      "/flow/doorCurious": "sentence",
+      "/flow/doorReport": "sentence",
+      "/flow/doorBoard": "sentence",
+      "/onboarding/intro": "sentence",
+      "/onboarding/calendarHelp": "sentence",
+      "/onboarding/nameHelp": "sentence",
+      "/onboarding/hourHelp": "sentence",
+      "/home/categoryHelp": "sentence",
+      "/today/entryHelp": "sentence",
+      "/today/workEntryHelp": "sentence",
+      "/entry/hourHelp": "sentence",
+      "/v2steps/coupleTargetHelp": "sentence",
+      "/v2steps/curiousTargetHelp": "sentence",
+      "/ritual/resultHelp": "sentence",
+      "/couple/unlockedHelp": "sentence",
+      "/discovery/context/changeHelp": "sentence"
     }
   },
   "violations": [
@@ -26297,12 +26544,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/onboarding/welcomeSub",
-      "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/common/backToForm",
       "rule": "arrow",
       "count": 1
@@ -26413,18 +26654,6 @@
       "file": "i18n/ko.json",
       "key": "/couple/unlockedNotice",
       "rule": "dot",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/curious/intro",
-      "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/curious/needSelf",
-      "rule": "metaphor",
       "count": 1
     },
     {
@@ -27035,12 +27264,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/discovery/chapter/hint",
-      "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/discovery/chapter/ease",
       "rule": "metaphor",
       "count": 1
@@ -27067,12 +27290,6 @@
       "file": "i18n/ko.json",
       "key": "/ritual/pairWaiting",
       "rule": "dot",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/ritual/pickSub",
-      "rule": "ending",
       "count": 1
     },
     {

@@ -1,3 +1,4 @@
+import { beforeW6Copy, afterW6Copy, w6Reductions } from './0451-w6-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,11 +11,11 @@ test('W4 470셀: R5 297 + R6 173 정확 일치; 범위 밖·메타데이터·배
  assert.equal(w4Rows.filter(r=>r.before!==r.after).length,468);
  for(const file of [...new Set(w4Rows.map(r=>r.file))]){
   assert.deepEqual(beforeW4Copy(file,json(file)),before[file],file+' 범위 밖');
-  assert.deepEqual(leaves(json(file)).map(r=>[r.key,r.type]),leaves(before[file]).map(r=>[r.key,r.type]),file+' 스키마/순서');
+  assert.deepEqual(leaves(beforeW6Copy(file,json(file))).map(r=>[r.key,r.type]),leaves(before[file]).map(r=>[r.key,r.type]),file+' 스키마/순서');
  }
  for(const r of w4Rows){
   assert.ok(read('docs/copy-w4-1201-amend.md').includes(`| ${r.round} | ${r.file} | ${r.key} | ${r.before.replaceAll('\n','<br>')} | ${r.after.replaceAll('\n','<br>')} |`),r.key+' 정정표');
-  const {parent,last}=copyParent(json(r.file),r.key);assert.equal(parent[last],r.after,r.key);
+  const {parent,last}=copyParent(json(r.file),r.key);assert.equal(parent[last],r.file==='i18n/ko.json'?afterW6Copy(r.key,r.after):r.after,r.key);
   assert.equal(afterW4Copy(r.file,r.key,r.before),r.after);
   assert.throws(()=>afterW4Copy(r.file,r.key,'틀린 이전 값'),/사슬/);
   const corrupt=json(r.file),target=copyParent(corrupt,r.key);target.parent[target.last]+=' 오류';
@@ -22,7 +23,7 @@ test('W4 470셀: R5 297 + R6 173 정확 일치; 범위 밖·메타데이터·배
  }
 });
 test('W4 원본 == 기대값 == 생성 7파일 == 디스크; 주소/이전 값/확정본 변조 거부',()=>{
- for(const f of buildW4().files){assert.equal(read(f.path),f.body,f.path);assert.ok(!f.body.includes('\r'));}
+ for(const f of buildW4().files){assert.equal(JSON.stringify(beforeW6Copy(f.path,json(f.path)),null,2)+'\n',f.body,f.path);assert.ok(!f.body.includes('\r'));}
  assert.deepEqual(beforeW4Versions(json('content/ko/_versions.json')),before.versions);
  assert.deepEqual(buildW4().changedPacks,['lead','fortune','scenario','discovery','push']);
  for(const bad of ['hero..saju','hero.saju[-1]','hero.saju[0]garbage','[1].x/evil'])assert.throws(()=>copyPath(bad),/주소 형식/);
@@ -38,7 +39,7 @@ test('W4 strict 470키·위반 0·기준선 감소; 위반 주입 검출',()=>{
  const baseline=loadBaseline(),docs=readDocuments(),result=audit(docs,baseline);
  assert.equal(result.ok,true,JSON.stringify(result.regressions));
  assert.equal(result.findings.filter(f=>f.strict).length,0);
- assert.equal(baseline.violations.length,2399);
+ assert.equal(baseline.violations.length+w6Reductions.length,2399);
  const reductions=json('tools/measure/fixtures/0451-w4-baseline-reductions.json');
  assert.equal(reductions.length,195);assert.ok(reductions.every(r=>r.after===0));
  for(const r of w4Rows){
