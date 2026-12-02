@@ -53,8 +53,13 @@ export function splitArgs(args) {
   return { flags, positional };
 }
 
-/** 자동 목록에만 기본 동시 수를 붙인다(명시한 값·위치 인자는 그대로). */
-export function autoConcurrencyFlag(args, parallelism) {
+/**
+ * 자동 목록에만 기본 동시 수를 붙인다(명시한 값·위치 인자는 그대로).
+ * ★`LUMI_SUITE_CONCURRENCY`(양의 정수) 가 있으면 상한을 그 값으로 바꾼다 — 게이트가 `npm test` 를 인자 없이 부르므로
+ *   게이트 안의 브라우저 시험 시한 초과(12/3 게이트 2회 연속 38/1)를 환경으로 낮춰 재는 문이다. 시험·시한은 건드리지 않는다.
+ *   못 읽는 값(0·음수·소수·글자)은 기본으로 채우지 않고 던진다(「모르면 터진다」). 코어 수보다 크게 줘도 코어-1 이 상한이다.
+ */
+export function autoConcurrencyFlag(args, parallelism, env = process.env) {
   const { flags, positional } = splitArgs(args);
   if (positional.length > 0) return null;
   for (let i = 0; i < flags.length; i++) {
@@ -63,7 +68,13 @@ export function autoConcurrencyFlag(args, parallelism) {
     if (!flag.includes('=') && VALUE_FLAGS.has(flag)) i++;
   }
   // 실측 77파일·8코어: 동시 7→3, timeout 4→0, loop max 13010→676ms, CPU 96→94%, 1110→1133s, 실패 16→0.
-  return `--test-concurrency=${Math.max(1, Math.min(3, parallelism - 1))}`;
+  const raw = env.LUMI_SUITE_CONCURRENCY;
+  let cap = 3;
+  if (raw !== undefined && raw !== '') {
+    cap = Number(raw);
+    if (!Number.isInteger(cap) || cap <= 0) throw new Error(`LUMI_SUITE_CONCURRENCY=${JSON.stringify(raw)} — 양의 정수가 아니다`);
+  }
+  return `--test-concurrency=${Math.max(1, Math.min(cap, parallelism - 1))}`;
 }
 
 /**

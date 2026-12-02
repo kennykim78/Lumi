@@ -142,6 +142,19 @@ test('S12a — 자동 목록은 동시 수를 붙인다: 최대 3 · Node 기본
   }
 });
 
+test('S12a2 — LUMI_SUITE_CONCURRENCY 는 상한을 바꾸고(코어-1 이 천장) 못 읽는 값은 던진다(순수)', async () => {
+  const { autoConcurrencyFlag } = await import('./_suite-files.mjs');
+  assert.equal(autoConcurrencyFlag([], 8, { LUMI_SUITE_CONCURRENCY: '2' }), '--test-concurrency=2');
+  assert.equal(autoConcurrencyFlag([], 8, { LUMI_SUITE_CONCURRENCY: '1' }), '--test-concurrency=1');
+  assert.equal(autoConcurrencyFlag([], 3, { LUMI_SUITE_CONCURRENCY: '7' }), '--test-concurrency=2');
+  assert.equal(autoConcurrencyFlag([], 8, { LUMI_SUITE_CONCURRENCY: '' }), '--test-concurrency=3');
+  assert.equal(autoConcurrencyFlag([], 8, {}), '--test-concurrency=3');
+  assert.equal(autoConcurrencyFlag(['--test-concurrency=5'], 8, { LUMI_SUITE_CONCURRENCY: '2' }), null, '명시한 값이 환경보다 앞선다');
+  for (const bad of ['0', '-1', '1.5', 'abc']) {
+    assert.throws(() => autoConcurrencyFlag([], 8, { LUMI_SUITE_CONCURRENCY: bad }), /양의 정수/, bad);
+  }
+});
+
 test('S12b — 사용자 동시 수는 =형·분리형 모두 그대로(순수)', async () => {
   const { autoConcurrencyFlag, splitArgs, VALUE_FLAGS } = await import('./_suite-files.mjs');
   assert.ok(VALUE_FLAGS.has('--test-concurrency'));
