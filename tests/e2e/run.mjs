@@ -113,6 +113,8 @@ try {
     await page.waitForSelector('[data-role="birth"]', { timeout: 10000 }); // 내 정보 폼(numeric 텍스트)
     await page.locator('[data-role="birth"]').first().fill('1996.04.12');
     await page.locator('[data-act="start"]').first().click(); // 시작하기 → 저장·confirmAge
+    // 0451③ — 시작 직후 환영 화면(「다음」 하나)이 먼저 선다. 그 「다음」을 눌러야 홈이 열린다.
+    await page.getByRole('button', { name: '다음', exact: true }).click({ timeout: 10000 });
     await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 }); // 홈 렌더(케미 보드 CTA · 온보딩 종료)
     // 궁합 진입 → 친목(bond) 엔트리 모듈(friend-entry.js): 내 정보 카드(재입력 0) + 친구 생일 단일 입력.
     //   무상황 #/couple = mapRelationToLens → bond, self 보유 → renderCoupleEntry('bond').
