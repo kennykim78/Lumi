@@ -97,6 +97,7 @@
 | 파일 | 범위 | 검증 | 출처 | 관련 시험 |
 |---|---|---|---|---|
 | `0451-w12-before.json` | W12 R8 P2-1·P2-2 | 승인 전후 사슬·문구·360px 화면·행동 보존 | 손·시작 상태 대조 | `0451-w12-copy.test.mjs` / `0451-w12-render.test.mjs` |
+| `0451-r8-steps.md` | W12 R8 확정 문구(P2-1·P2-2) | `_workspace/`(무시 경로)의 R8 확정문 사본 — CI 에서도 읽히게 | 손으로 고친 정본 아님 · 문구 변경은 승인 사슬로 | `0451-w12-copy.test.mjs` |
 | `0451-w12-copy.json` | W12 R8 P2-1·P2-2 | 승인 전후 사슬·문구·360px 화면·행동 보존 | 손·시작 상태 대조 | `0451-w12-copy.test.mjs` / `0451-w12-render.test.mjs` |
 | `0451-w12-source-lock.json` | W12 R8 P2-1·P2-2 | 승인 전후 사슬·문구·360px 화면·행동 보존 | 손·시작 상태 대조 | `0451-w12-copy.test.mjs` / `0451-w12-render.test.mjs` |
 | `0451-w12-baseline-reductions.json` | W12 R8 P2-1·P2-2 | 승인 전후 사슬·문구·360px 화면·행동 보존 | 손·시작 상태 대조 | `0451-w12-copy.test.mjs` / `0451-w12-render.test.mjs` |
