@@ -34,6 +34,9 @@ export const V2_PACKS = Object.freeze(['step', 'report', 'tarot', 'ganji', 'boar
 /** ★로케일 — 실측으로 `ko` 하나다(`content/vi/_v2/` **없다**). 늘면 여기를 같이 연다. */
 export const V2_LOCALES = Object.freeze(['ko']);
 
+/** fetch와 본문 읽기 전체의 제한시간. 시험에서는 가짜 시계로 진행한다. */
+export const V2_PACK_TIMEOUT_MS = 18000;
+
 /** 같은 팩 재요청 방지(Promise 캐시). ⛔`localStorage` 아님 — 프로세스 수명뿐. */
 let _cache = new Map();
 
@@ -66,15 +69,31 @@ export function loadV2Pack(name, locale = 'ko') {
   const key = `${locale}/${name}`;
   if (_cache.has(key)) return _cache.get(key);
   const p = (async () => {
+    let timer;
     try {
-      const res = await fetch(url, { cache: 'no-cache' });
-      if (!res.ok) return null;
-      const json = await res.json();
-      /* ⛔꼴이 평평한 맵이 아니면 **없는 것으로 친다** — 반쪽 팩을 위로 올리지 않는다. */
-      if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-      return json;
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error('v2Pack: timeout'));
+          if (controller) controller.abort();
+        }, V2_PACK_TIMEOUT_MS);
+      });
+      const response = (async () => {
+        const res = await fetch(url, {
+          cache: 'no-cache',
+          ...(controller ? { signal: controller.signal } : {}),
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        /* ⛔꼴이 평평한 맵이 아니면 **없는 것으로 친다** — 반쪽 팩을 위로 올리지 않는다. */
+        if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
+        return json;
+      })();
+      return await Promise.race([response, timeout]);
     } catch {
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   })();
   _cache.set(key, p);

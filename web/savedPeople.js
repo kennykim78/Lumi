@@ -37,6 +37,8 @@ export const PERSON_TAGS = ['cheerful', 'calm', 'meticulous', 'active', 'warm'];
 
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryPeople = null;
+/** 저장소 접근은 가능하지만 사람 목록 쓰기에 실패하면 메모리가 최신 목록이다. */
+let _peopleWriteFailed = false;
 
 /**
  * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.
@@ -59,6 +61,7 @@ function safeStorage() {
  * @returns {SavedPerson[]}
  */
 function readAll() {
+  if (_peopleWriteFailed) return _memoryPeople;
   const store = safeStorage();
   if (!store) {
     if (!_memoryPeople) _memoryPeople = [];
@@ -87,9 +90,11 @@ function writeAll(list) {
   }
   try {
     store.setItem(PEOPLE_KEY, JSON.stringify(list));
+    _peopleWriteFailed = false;
   } catch {
     // 저장 실패(quota 등) → 메모리 폴백으로 전환.
     _memoryPeople = list;
+    _peopleWriteFailed = true;
   }
 }
 
@@ -102,6 +107,7 @@ function writeAll(list) {
  */
 export function clearPeople() {
   _memoryPeople = null;
+  _peopleWriteFailed = false;
   const store = safeStorage();
   if (!store) return;
   try {
@@ -394,6 +400,9 @@ export function deletePerson(id) {
  * 실패(네트워크·파싱)는 throw 하지 않고 { error } 로 반환(호출부가 graceful 처리).
  * ★ 프라이버시: 초대 페이로드는 ownerId·personId(·token) 만 — 태그·닉네임·birth 미전송. */
 
+/** 응답을 소비하는 POST의 fetch·본문 읽기 제한시간. 시험에서는 가짜 시계로 진행한다. */
+export const POST_ACTION_TIMEOUT_MS = 18000;
+
 /**
  * 응답을 소비하는 POST(throw 0). 성공/HTTP에러 body 를 그대로 반환, 네트워크/파싱 실패는 { error }.
  * @param {string} action invite|upgrade|list
@@ -402,22 +411,35 @@ export function deletePerson(id) {
  */
 async function postAction(action, body) {
   if (typeof fetch !== 'function') return { error: 'network' };
-  let res;
+  let timer;
   try {
-    res = await fetch(endpoint(action), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(body),
-      cache: 'no-cache',
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('network'));
+        if (controller) controller.abort();
+      }, POST_ACTION_TIMEOUT_MS);
     });
+    const response = (async () => {
+      const res = await fetch(endpoint(action), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(body),
+        cache: 'no-cache',
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      try {
+        const data = await res.json();
+        return data && typeof data === 'object' ? data : { error: 'bad_response' };
+      } catch {
+        return { error: 'bad_response' };
+      }
+    })();
+    return await Promise.race([response, timeout]);
   } catch {
     return { error: 'network' };
-  }
-  try {
-    const data = await res.json();
-    return data && typeof data === 'object' ? data : { error: 'bad_response' };
-  } catch {
-    return { error: 'bad_response' };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
