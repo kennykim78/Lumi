@@ -137,7 +137,7 @@ test('S12a — 자동 목록은 동시 수를 붙인다: 최대 3 · Node 기본
   const { autoConcurrencyFlag } = await import('./_suite-files.mjs');
   for (const [cores, want] of [[1, 1], [2, 1], [3, 2], [4, 3], [8, 3]]) {
     for (const args of [[], ['--test-only'], ['--test-name-pattern', 'X']]) {
-      assert.equal(autoConcurrencyFlag(args, cores), `--test-concurrency=${want}`);
+      assert.equal(autoConcurrencyFlag(args, cores, {}), `--test-concurrency=${want}`);
     }
   }
 });
@@ -162,7 +162,7 @@ test('S12b — 사용자 동시 수는 =형·분리형 모두 그대로(순수)'
     assert.deepEqual(splitArgs(args), { flags: args, positional: [] });
     assert.equal(autoConcurrencyFlag(args, 8), null);
   }
-  assert.equal(autoConcurrencyFlag(['--test-name-pattern', '--test-concurrency=5'], 8), '--test-concurrency=3', '다른 플래그의 값을 사용자 동시 수로 오독했다');
+  assert.equal(autoConcurrencyFlag(['--test-name-pattern', '--test-concurrency=5'], 8, {}), '--test-concurrency=3','다른 플래그의 값을 사용자 동시 수로 오독했다');
 });
 
 test('S12c — 위치 인자가 있으면 동시 수를 붙이지 않는다(순수)', async () => {
