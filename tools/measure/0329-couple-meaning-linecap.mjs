@@ -157,7 +157,10 @@ function serve() {
 export async function measureViewport(cells, viewport) {
   /* playwright 는 쓸 때 부른다 — 없으면 여기서 던져 `main()` 의 INVALID(2)로 간다(import 시점 1 이 아니라). */
   const { chromium } = await import('playwright');
-  const browser = await chromium.launch();
+  /* ★힌팅 끔 — Linux 헤드리스(CI)는 기본 힌팅이 글자 폭을 정수로 올려 3줄 칸 22 개가 4줄로 넘어간다
+     (12/02 실측: 같은 코드·같은 글꼴, Docker playwright:noble 은 3줄 58·4줄 22 · 이 인자를 주면 3줄 80·4줄 0 =
+     Windows 로컬과 같다). 줄 수의 잣대를 기계 간에 같게 하려고 끈다(윈도는 무시). */
+  const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
   const srv = await serve();
   try {
     const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: viewport, height: 1400 } }));

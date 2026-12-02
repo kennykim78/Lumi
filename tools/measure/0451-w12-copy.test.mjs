@@ -7,7 +7,7 @@ import {audit,loadBaseline,readDocuments} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
 test('W12 P2-1 13 + P2-2 11셀: R8·독립 기대값·전후표·바이트 생성·범위 밖·vi·버전 보존',()=>{
  assert.deepEqual(['P2-1','P2-2'].map(g=>w12Rows.filter(r=>r.group===g).length),[13,11]);
- const r8=JSON.parse(read('_workspace/0451-copy/r8-steps.md').match(/```json\s*([\s\S]*?)```/)[1]);
+ const r8=JSON.parse(read('tools/measure/fixtures/0451-r8-steps.md').match(/```json\s*([\s\S]*?)```/)[1]);
  const before=json('tools/measure/fixtures/0451-w12-before.json');
  for(const r of w12Rows){
   assert.equal(r.after,r8[r.file][r.key],r.key+' R8 확정문');assert.equal(afterW12Copy(r.key,r.before),r.after);
