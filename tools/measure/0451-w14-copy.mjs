@@ -33,9 +33,19 @@ export function buildW14(input=before,approved=json('docs/copy-w14-1201-approved
  }
  return Object.entries(out).map(([path,value])=>({path,body:JSON.stringify(value,null,2)+'\n'}));
 }
+/* W14 뒤의 동작 변경(흐름 QA 3회차 #3·#9 · `2896006`) 되돌림 — [지금 조각, 앞 조각]. 조각마다 정확히 1번이 아니면 던진다. */
+const AFTER_W14={'web/app.js':[
+ ["    cancel.addEventListener('click', () => {\n      onSettingsRowTap(moduleEl, rowKey);\n      if (row) row.focus({ preventScroll: true });\n    });\n","    cancel.addEventListener('click', () => onSettingsRowTap(moduleEl, rowKey));\n"],
+ ["  if (!birth) return renderBirthGate();\n  const date = todayStr();\n  _todayRendered = { hash: location.hash, date };\n","  if (!birth) return renderBirthGate();\n"],
+ ["getSelfBirthCal() }), date));\n","getSelfBirthCal() }), todayStr()));\n"],
+ ["let _homeRenderedDate = null;\nlet _todayRendered = null;\n","let _homeRenderedDate = null;\n"],
+ ["    if (document.visibilityState !== 'visible') return;\n    const renderedDate = hashPath() === '/' ? _homeRenderedDate\n      : (_todayRendered && _todayRendered.hash === location.hash ? _todayRendered.date : null);\n    if (!renderedDate || renderedDate === todayStr()) return;\n","    if (document.visibilityState !== 'visible' || hashPath() !== '/') return;\n    if (!_homeRenderedDate || _homeRenderedDate === todayStr()) return;\n"],
+ ["  _todayRendered = null;\n  root.replaceChildren(render());\n","  root.replaceChildren(render());\n"],
+]};
 export function beforeW14Source(file,source){
  const row=json('tools/measure/fixtures/0451-w14-source-lock.json').find(r=>r.file===file);if(!row)return source;
  source=source.replaceAll('\r\n','\n');
+ for(const [after,previous]of AFTER_W14[file]??[]){assert.equal(source.split(after).length,2,'W14 뒤 변경 조각: '+file);source=source.replace(after,()=>previous);}
  for(const [after,previous]of row.reverse){assert.equal(source.split(after).length,2,'W14 소스 조각: '+file);source=source.replace(after,()=>previous);}
  assert.equal(createHash('sha256').update(source).digest('hex'),row.beforeSha256,'W14 계산·시드·전송 보존(저장 동작 포함): '+file);
  return source;
