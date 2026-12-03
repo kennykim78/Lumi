@@ -7467,7 +7467,10 @@ function onSettingsRowTap(moduleEl, rowKey) {
     const actions = el('div', 'settings-editor__actions');
     const cancel = el('button', 'btn btn--ghost tap', t('common.cancel'));
     cancel.type = 'button';
-    cancel.addEventListener('click', () => onSettingsRowTap(moduleEl, rowKey));
+    cancel.addEventListener('click', () => {
+      onSettingsRowTap(moduleEl, rowKey);
+      if (row) row.focus({ preventScroll: true });
+    });
     save.before(actions);
     actions.append(cancel, save);
     slot.replaceChildren(editor);
@@ -8204,10 +8207,12 @@ function renderBirthGate() {
 function renderV2TodayStepsRoute() {
   const birth = getSelfBirth();
   if (!birth) return renderBirthGate();
+  const date = todayStr();
+  _todayRendered = { hash: location.hash, date };
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
-  return bleedV2Face(renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr()));
+  return bleedV2Face(renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date));
 }
 
 /**
@@ -8854,14 +8859,17 @@ function resolve(hash) {
 }
 
 let _homeRenderedDate = null;
+let _todayRendered = null;
 let _homeDayRefreshInstalled = false;
 
 function installHomeDayRefresh() {
   if (_homeDayRefreshInstalled) return;
   _homeDayRefreshInstalled = true;
   const refresh = () => {
-    if (document.visibilityState !== 'visible' || hashPath() !== '/') return;
-    if (!_homeRenderedDate || _homeRenderedDate === todayStr()) return;
+    if (document.visibilityState !== 'visible') return;
+    const renderedDate = hashPath() === '/' ? _homeRenderedDate
+      : (_todayRendered && _todayRendered.hash === location.hash ? _todayRendered.date : null);
+    if (!renderedDate || renderedDate === todayStr()) return;
     const editing = document.querySelectorAll('input, textarea, select, [contenteditable="true"], [role="dialog"], dialog[open]');
     if (Array.from(editing).some(node => node.getClientRects().length > 0)) return;
     mount();
@@ -8880,6 +8888,7 @@ function mount() {
   const here = hashPath();
   _originTab = nextOrigin(_prevTabPath, here, _originTab); // B-5 ③: 진입 맥락(렌더 전 · 요청된 경로 기준)
   const render = resolve(location.hash);
+  _todayRendered = null;
   root.replaceChildren(render());
   _prevTabPath = here;
   updateTabBar(); // W1-1: 현재 화면으로 활성 탭 갱신

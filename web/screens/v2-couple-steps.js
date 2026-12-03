@@ -46,7 +46,7 @@ import { saveCallName, callNameOf } from '../callName.js';
 /* ★상대의 태어난 시 — **기기 안에만** · 시 단위 0..23 · 계산 자리는 judgePair 의 상대 hour 하나(0332 §9-1 D5 · 13e). */
 import { savePartnerHour, partnerHourOf, normalizeHour, HOURS } from '../partnerHour.js';
 import { POSITION_KEYS, cardNameKey, PRECISION_BIRTHTIME, ACTION_LABEL_KEY } from '../v2StepKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar, NAME_MAX } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, mark, targetForm, backButton, ensureV2Styles, stepBar, NAME_MAX, focusStepHeading } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 상대 칸에서 돌아갈 문의 주소 — 문이 든다(보드와 같다). */
 import { DOOR_HASH, DOORS } from './v2-door.js';
 /* ★걸음 ① 두 카드의 {signal0} — 「상대 보기」와 **같은 함수**(같은 슬롯 · 다른 트레이스 · 09장 §2-e · 13b 주석). */
@@ -1372,6 +1372,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       next.hidden = true;
       if (revealEnter && i + 1 === revealIdx) revealEnter();   // ★12-M — 카드가 처음 서는 걸음이 보이는 순간
       onStep(i + 2, nodes.length);
+      focusStepHeading(nodes[i + 1].querySelector('.v2-step__q'));
     });
     s.appendChild(next);
   });

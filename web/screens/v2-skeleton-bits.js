@@ -12,6 +12,13 @@ import { digitsToISO, formatBirthDigits } from '../ui/birthField.js';
 import { callNameOf } from '../callName.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 
+export function focusStepHeading(heading) {
+  if (!heading) return;
+  heading.setAttribute('tabindex', '-1');
+  heading.style.outline = 'none';
+  heading.focus({ preventScroll: true });
+}
+
 /**
  * ★★부르는 이름 다시 채우기 — 이름 칸이 있는 곳 전부(궁합 · 상대 보기 · 보드)가 이 한 손을 쓴다(판정 0336 §2-2 ② · 0334 §3 A3 꼴).
  *   생년월일 칸이 여덟 자리가 되면 그 생일로 저장된 이름을 읽어 이름 칸이 **비었거나 다시 채운 값**일 때만 채운다.
