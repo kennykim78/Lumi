@@ -132,7 +132,7 @@ function walkAll() {
             await page.locator('.v2-step__act').click();
             await page.waitForTimeout(250);
             const to3 = page.locator('.v2-step__to3');
-            if (await to3.count() && await to3.isVisible()) { await to3.click(); await page.waitForTimeout(200); }
+            await to3.click();
             out.pre3 = await page.evaluate(() => {
               const el = document.querySelector('.v2-step--3 > .v2-step__head > .v2-step__summary');
               if (!el || !el.offsetParent) return null;

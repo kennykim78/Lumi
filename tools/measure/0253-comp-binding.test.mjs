@@ -133,7 +133,7 @@ test('CB4 ★09장 슬롯만 센다 — 걸음 슬롯 = 09장 §2 제목의 수 
    *   ★2026-11-15(`0432 §4-3` · RC36-Z · 웨이브 E 행 5 IM) — 통합본 열 판(2a·7e·4a·4e·22c·22d·22f·22h·22i·14b) 도착으로 84 → 94(★판 수 — 겹친 id 6 은 갈음 5 · 동명이판 1 로 처분돼 있고 이 축은 파일별 판 수를 센다).
    *   ★2026-11-16(`0434 §8` 행 5 · RC37-Z · IM2) — Codex 4회차 판 셋(22c·22f·22h · RC36-Z 를 칸 단위로 갈음)이 도착해 94 → 97(★판 수 — 갈음 직접 짝 5 → 8 · 겹침 id 6 · 고유 id 88 불변). */
   assert.equal(M.routeAxis.line, `라우트 축 = 정본 파일 판 ${M.boards.length} · incoming 판 ${nBoards} 안 봄`);
-  assert.equal(M.routeAxis.incomingUnseen, 101, '★라우트 축이 안 보는 incoming 판이 101 가 아니다(0443 R-38a·R-38b: RC38-UX 25a~25d 4판 · 97 → 101) — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
+  assert.equal(M.routeAxis.incomingUnseen, 127, '★라우트 축이 안 보는 incoming 판이 127 가 아니다(0455 RC41 26판 추가 101 → 127; 0443 R-38a·R-38b: RC38-UX 25a~25d 4판 · 97 → 101) — 새 incoming 이 왔거나 좁힘 문장이 틀렸다');
   t.diagnostic(M.seatLine);
   t.diagnostic(M.routeAxis.line);
 });

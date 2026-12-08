@@ -281,6 +281,196 @@
       "precision": "[VI-TODO] 정보가 없거나 하나로 정할 수 없는 부분을 모았어요. 빈칸은 나쁜 결과라는 뜻이 아니에요. 확인할 수 있는 정보만 설정에서 보완해요.",
       "pin": "[VI-TODO] 저장된 리포트는 당시 계산한 내용으로 보여드려요. 현재 정보로 새로 계산한 결과와 다를 수 있어요.",
       "unsaved": "[VI-TODO] 이번 리포트를 이 기기에 저장하지 못했어요. 화면을 닫으면 지금 내용이 남지 않을 수 있어요."
+    },
+    "rc41": {
+      "title": "Hôm nay",
+      "step": "Bước {n} / 4",
+      "oneLine": "Một câu cho hôm nay",
+      "basis": "Nội dung dựa trên ngày sinh và ngày hôm nay.",
+      "toDice": "Đi gieo xúc xắc",
+      "diceTitle": "Bạn hãy tự gieo xúc xắc",
+      "diceHelp": "Hãy kéo rồi thả xúc xắc, hoặc nhấn giữ rồi thả.",
+      "roll": "Gieo xúc xắc",
+      "hold": "Bạn đang nhấn giữ. Thả tay để gieo.",
+      "rolling": "Xúc xắc đang lăn.",
+      "diceResult": "Mặt con giáp {animal} đã xuất hiện.",
+      "meaning": "Ý nghĩa được hiểu như sau",
+      "doToday": "Việc bạn có thể thử hôm nay",
+      "toCards": "Đi chọn bài",
+      "tarotTitle": "Hãy chọn bài cho hôm nay",
+      "shuffle": "Đang xáo bài.",
+      "chooseNow": "Hãy chọn một lá bài cho tình huống hiện tại của bạn.",
+      "chooseMove": "Hãy chọn một lá bài để xem việc nên làm hôm nay.",
+      "chooseNext": "Hãy chọn một lá bài cho điều cần xem xét tiếp theo.",
+      "fixedHelp": "Bạn không thể đổi những lá bài đã chọn hôm nay.",
+      "picked": "Bạn đã chọn {n} trong ba lá bài.",
+      "pickedAll": "Bạn đã chọn đủ ba lá bài. Mở lá đầu tiên.",
+      "position": {
+        "now": "Hiện tại",
+        "move": "Hành động",
+        "next": "Tiếp theo"
+      },
+      "empty": "Bạn chưa chọn bài.",
+      "back": "Chọn lá bài úp số {n}",
+      "chosenBack": "Mặt sau lá bài đã chọn cho vị trí {position}",
+      "pickLive": "Đã đặt bài vào vị trí {position}. Bạn đã chọn {n} trong ba lá bài.",
+      "reading": "Lá bài đã chọn {n} / 3",
+      "pictureLabel": "Có gì trong hình",
+      "cardMeaning": "Ý nghĩa của lá bài",
+      "forMe": "Dành cho bạn hôm nay",
+      "nextCard": "Lá bài tiếp theo",
+      "next": "Tiếp tục",
+      "upright": "Xuôi",
+      "reversed": "Ngược",
+      "tool": {
+        "pendulum": "Hôm nay hãy xem con lắc",
+        "crystal": "Hôm nay hãy xem quả cầu pha lê",
+        "almanac": "Hôm nay hãy xem lịch tứ trụ"
+      },
+      "toolHelp": "Hãy nhấn giữ hình rồi thả tay.",
+      "toolHold": "Bạn đang nhấn giữ. Thả tay để xem kết quả.",
+      "toolAction": {
+        "pendulum": "Xem con lắc",
+        "crystal": "Xem quả cầu pha lê",
+        "almanac": "Mở lịch tứ trụ"
+      },
+      "together": "Đã xem cùng mặt con giáp {animal} và các lá bài {card1}, {card2}, {card3}.",
+      "why": "Nội dung được đọc như thế nào",
+      "whyBody": "Nội dung dựa trên ngày sinh và ngày hôm nay được đọc cùng các lá bài bạn chọn.",
+      "todayCards": "Những lá bài bạn chọn hôm nay",
+      "revisit": "Bạn có thể xem lại các lá bài và nội dung đã đọc hôm nay.",
+      "readAgain": "Đọc lại nội dung hôm nay",
+      "home": "Về trang chủ",
+      "animal": {
+        "0": "Tý",
+        "1": "Sửu",
+        "2": "Dần",
+        "3": "Mão",
+        "4": "Thìn",
+        "5": "Tỵ",
+        "6": "Ngọ",
+        "7": "Mùi",
+        "8": "Thân",
+        "9": "Dậu",
+        "10": "Tuất",
+        "11": "Hợi"
+      },
+      "leadSample": "Vận hôm nay phù hợp để tiếp tục việc đang làm.",
+      "deckLabel": "Bảy lá bài",
+      "dieLabel": "Xúc xắc mười hai mặt",
+      "dieResultLabel": "Xúc xắc mười hai mặt với mặt con giáp {animal}",
+      "cards": {
+        "fool": {
+          "picture": "Trong lá bài này có hình một người đứng bên mép vực và một con chó trắng bên cạnh.",
+          "upright": "Lá bài này thường có nghĩa là việc bắt đầu điều mới.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc thiếu chuẩn bị hoặc bắt đầu quá vội."
+        },
+        "magician": {
+          "picture": "Trong lá bài này có hình một người giơ gậy bằng một tay và chỉ xuống bằng tay kia.",
+          "upright": "Lá bài này thường có nghĩa là việc dùng khả năng và công cụ sẵn có để hành động.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc lên kế hoạch nhiều nhưng hành động chưa đủ."
+        },
+        "high_priestess": {
+          "picture": "Trong lá bài này có hình một người ngồi giữa hai cột và cầm một cuộn giấy.",
+          "upright": "Lá bài này thường có nghĩa là việc bình tĩnh lắng nghe suy nghĩ của mình.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc khó phân biệt cảm giác với sự thật."
+        },
+        "empress": {
+          "picture": "Trong lá bài này có hình một người đội vương miện có hình sao và ngồi trước ruộng lúa mì.",
+          "upright": "Lá bài này thường có nghĩa là việc chăm sóc bản thân và nuôi dưỡng những điều quanh mình.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc chăm lo cho người khác mà quên bản thân."
+        },
+        "emperor": {
+          "picture": "Trong lá bài này có hình một người đội vương miện và ngồi trên ghế có hình đầu cừu.",
+          "upright": "Lá bài này thường có nghĩa là việc xác định rõ quy tắc và trách nhiệm.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc khăng khăng làm theo ý mình hoặc kiểm soát quá mức."
+        },
+        "hierophant": {
+          "picture": "Trong lá bài này có hình một người mặc áo đỏ ngồi trước hai người và giơ một tay lên.",
+          "upright": "Lá bài này thường có nghĩa là việc làm theo quy tắc quen thuộc hoặc phương pháp đã học.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc xem lại quy tắc quen thuộc có còn phù hợp hay không."
+        },
+        "lovers": {
+          "picture": "Trong lá bài này có hình một thiên thần dang cánh phía trên hai người.",
+          "upright": "Lá bài này thường có nghĩa là sự lựa chọn quan trọng và sự đồng thuận.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc khó đồng thuận hoặc lựa chọn vì khác quan điểm."
+        },
+        "chariot": {
+          "picture": "Trong lá bài này có hình một người đứng trên cỗ xe phía sau một nhân sư đen và một nhân sư trắng.",
+          "upright": "Lá bài này thường có nghĩa là việc đặt mục tiêu và chủ động tiến lên.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc đi sai hướng hoặc quá vội vàng."
+        },
+        "strength": {
+          "picture": "Trong lá bài này có hình một người đặt hai tay lên miệng sư tử.",
+          "upright": "Lá bài này thường có nghĩa là khả năng bình tĩnh điều chỉnh cảm xúc.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc thiếu tự tin hoặc liên tục kìm nén cảm xúc."
+        },
+        "hermit": {
+          "picture": "Trong lá bài này có hình một người mặc áo xám đứng cầm đèn và gậy.",
+          "upright": "Lá bài này thường có nghĩa là thời gian suy nghĩ một mình để tìm câu trả lời.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc cố tự giải quyết mà không tìm sự giúp đỡ."
+        },
+        "wheel": {
+          "picture": "Trong lá bài này có hình một bánh xe lớn với những hình động vật xung quanh.",
+          "upright": "Lá bài này thường có nghĩa là sự thay đổi hoàn cảnh và những chu kỳ lặp lại.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc thay đổi chậm hoặc không diễn ra như mong muốn."
+        },
+        "justice": {
+          "picture": "Trong lá bài này có hình một người cầm kiếm bằng một tay và cân bằng tay kia.",
+          "upright": "Lá bài này thường có nghĩa là việc kiểm tra sự thật và đánh giá công bằng.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc thiếu thông tin hoặc đánh giá không công bằng."
+        },
+        "hanged_man": {
+          "picture": "Trong lá bài này có hình một người treo ngược với một chân buộc vào cây.",
+          "upright": "Lá bài này thường có nghĩa là việc tạm dừng và nhìn theo cách khác.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc trì hoãn mà chưa xem xét lý do mình dừng lại."
+        },
+        "death": {
+          "picture": "Trong lá bài này có hình một bộ xương cưỡi ngựa trắng và cầm cờ đen.",
+          "upright": "Lá bài này thường có nghĩa là việc kết thúc một giai đoạn và đón nhận thay đổi.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc chưa buông bỏ điều cần kết thúc hoặc trì hoãn thay đổi."
+        },
+        "temperance": {
+          "picture": "Trong lá bài này có hình một người có cánh rót nước giữa hai chiếc cốc.",
+          "upright": "Lá bài này thường có nghĩa là việc điều chỉnh những điều khác nhau cho hài hòa.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc mất cân bằng do thiên lệch hoặc quá sức."
+        },
+        "devil": {
+          "picture": "Trong lá bài này có hình hai người đeo xích ở cổ phía dưới một sinh vật có sừng.",
+          "upright": "Lá bài này thường có nghĩa là việc bị ràng buộc bởi thói quen hoặc sự lệ thuộc.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc cố thoát khỏi thói quen hoặc sự lệ thuộc."
+        },
+        "tower": {
+          "picture": "Trong lá bài này có hình một tòa tháp bị sét đánh và hai người rơi xuống hai bên.",
+          "upright": "Lá bài này thường có nghĩa là việc lập lại kế hoạch sau thay đổi bất ngờ.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc sửa vấn đề đã thấy hoặc cố tránh thay đổi."
+        },
+        "star": {
+          "picture": "Trong lá bài này có hình một người đổ nước xuống hồ và mặt đất dưới bầu trời có sao.",
+          "upright": "Lá bài này thường có nghĩa là hy vọng hồi phục và sự chuẩn bị bình tĩnh.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc giảm hy vọng hoặc cảm thấy mục tiêu quá xa."
+        },
+        "moon": {
+          "picture": "Trong lá bài này có hình một con chó, một con sói và một con tôm càng bò ra khỏi nước dưới mặt trăng.",
+          "upright": "Lá bài này thường có nghĩa là việc lo lắng hoặc bối rối vì thông tin chưa rõ.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc nhận ra hiểu lầm và kiểm tra sự thật."
+        },
+        "sun": {
+          "picture": "Trong lá bài này có hình một em bé cưỡi ngựa trắng và cầm cờ đỏ dưới mặt trời lớn.",
+          "upright": "Lá bài này thường có nghĩa là việc cảm thấy vui và thể hiện bản thân rõ ràng.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc chưa công nhận niềm vui hoặc thành quả của mình."
+        },
+        "judgement": {
+          "picture": "Trong lá bài này có hình một thiên thần thổi kèn và những người đứng dậy từ quan tài, giơ hai tay lên.",
+          "upright": "Lá bài này thường có nghĩa là việc nhìn lại chuyện đã qua và đưa ra quyết định mới.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc tự trách lựa chọn cũ hoặc trì hoãn quyết định."
+        },
+        "world": {
+          "picture": "Trong lá bài này có hình một người cầm hai cây gậy bên trong vòng lá hình bầu dục.",
+          "upright": "Lá bài này thường có nghĩa là việc hoàn thành một giai đoạn và nhìn lại thành quả.",
+          "reversed": "Khi xuất hiện ngược, lá bài này được hiểu là việc còn phần chưa hoàn tất hoặc trì hoãn kết thúc."
+        }
+      }
     }
   },
   "v2revisit": {

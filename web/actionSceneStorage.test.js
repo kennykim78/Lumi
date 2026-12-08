@@ -1,4 +1,5 @@
-/** 0450 3: 같은 장면의 재저장 0 · 변경/도장/폴백 계약 잠금. */
+/** 0450 3: 같은 장면의 재저장 0 · 변경/도장/폴백 계약 잠금.
+ * RC41 adds selection:null to scenes without partial card choices; other fields stay locked. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setScene, setPicksOnce, readAction, actionKey, _resetMemory } from './actionStore.js';
@@ -49,11 +50,11 @@ test('0450 A2 changed values write; self changes invalidate old picks and persis
     setScene('today', DAY, PATCH, null, A);
     writes.length = 0;
     const changed = setScene('today', DAY, { progress: { step: 3 } }, null, A);
-    assert.deepEqual(changed, { picks: { now: 3 }, tool: null, progress: { step: 3 } });
+    assert.deepEqual(changed, { picks: { now: 3 }, tool: null, progress: { step: 3 }, selection: null });
     assert.deepEqual(writes.filter(key => key.startsWith('lumi:action:')), [KEY]);
     writes.length = 0;
     const other = setScene('today', DAY, { progress: { step: 3 } }, null, B);
-    assert.deepEqual(other, { picks: null, tool: null, progress: { step: 3 } });
+    assert.deepEqual(other, { picks: null, tool: null, progress: { step: 3 }, selection: null });
     assert.equal(JSON.parse(map.get(KEY))[STAMP_FIELD], B);
     assert.deepEqual(writes.filter(key => key.startsWith('lumi:action:')), [KEY]);
   });
@@ -78,10 +79,10 @@ test('0450 A3 blocked storage keeps the memory scene through identical patches a
   withStorage(true, () => {
     setPicksOnce('today', DAY, { now: 3 }, null, A);
     const first = setScene('today', DAY, PATCH, null, A);
-    assert.deepEqual(first, { picks: { now: 3 }, tool: null, progress: { step: 4 } });
+    assert.deepEqual(first, { picks: { now: 3 }, tool: null, progress: { step: 4 }, selection: null });
     assert.deepEqual(setScene('today', DAY, PATCH, null, A), first);
     assert.deepEqual(setScene('today', DAY, { tool: { rolled: true } }, null, A), { ...first, tool: { rolled: true } });
     assert.deepEqual(readAction('today', DAY, null, A).progress, PATCH.progress);
-    assert.deepEqual(setScene('today', DAY, PATCH, null, B), { picks: null, tool: null, progress: { step: 4 } });
+    assert.deepEqual(setScene('today', DAY, PATCH, null, B), { picks: null, tool: null, progress: { step: 4 }, selection: null });
   });
 });

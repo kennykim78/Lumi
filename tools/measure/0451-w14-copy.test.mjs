@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {beforeRC41Copy} from './0455-rc41-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {w14Rows,beforeW14Copy,buildW14,beforeW14Source} from './0451-w14-copy.mjs';
@@ -7,7 +8,7 @@ const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>J
 test('W14 생성 바이트·범위 밖·자리표시자·vi 보존',()=>{
  assert.equal(w14Rows.length,33);
  const before=json('tools/measure/fixtures/0451-w14-before.json');
- for(const f of buildW14()){assert.equal(read(f.path),f.body,f.path);assert.ok(!f.body.includes('\r'));assert.deepEqual(beforeW14Copy(f.path,json(f.path)),before[f.path]);}
+ for(const f of buildW14()){assert.equal(JSON.stringify(beforeRC41Copy(f.path,json(f.path)),null,2)+'\n',f.body,f.path);assert.ok(!f.body.includes('\r'));assert.deepEqual(beforeW14Copy(f.path,json(f.path)),before[f.path]);}
  const bad=structuredClone(before);bad['i18n/ko.json'].history.detailHelp+=' 오류';assert.throws(()=>buildW14(bad),/이전 값/);
  const corrupt=json('i18n/ko.json');corrupt.history.detailHelp+=' 오류';assert.throws(()=>beforeW14Copy('i18n/ko.json',corrupt),/현재 문구/);
 });

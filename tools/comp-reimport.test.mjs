@@ -473,7 +473,7 @@ test('R15 ★incoming 파일은 **새 export 가 아니다** — 디렉터리째
   }
 });
 
-test('R16 ★incoming 회계 — 라이브 영수증과 바이트 동일 · 판·교정 줄 절대수', { skip: INC_MISSING }, async () => {
+test('R16 ★incoming 회계 — 출처별 영수증과 바이트 동일 · 판·교정 줄 절대수', { skip: INC_MISSING }, async () => {
   const inc = await import('./_comp-incoming.mjs');
   const a = inc.incomingAudit();
   assert.deepEqual(a.problems, []);
@@ -484,6 +484,14 @@ test('R16 ★incoming 회계 — 라이브 영수증과 바이트 동일 · 판�
   console.log('   incoming 파일 ' + a.rows.length + ' · 판 ' + boards.length + '(' + boards.join('·') + ') · 교정 줄 ' + copy);
   assert.equal(boards.length, inc.INCOMING_KNOWN.flatMap((k) => k.boards || []).length);
   assert.equal(copy, inc.INCOMING_KNOWN.reduce((n, k) => n + (k.copyRows || 0), 0));
+  const rc41 = a.rows.filter((r) => r.req === 'RC41');
+  assert.equal(rc41.length, 2, 'RC41 화면과 문구 두 파일');
+  assert.deepEqual(rc41.map((r) => r.receiptSource), ['local-design-snapshot', 'local-design-snapshot']);
+  for (const r of rc41) {
+    assert.equal(r.liveSha, null, '로컬 반입본을 원격 동일로 오인하지 않는다');
+    assert.equal(r.etag, null, '원격 etag 미확인');
+    assert.equal(r.sha, r.receiptSha, r.file + ' 로컬 승인 반입 바이트 잠금');
+  }
 });
 
 test('R16-b ★뮤테이션 — 모르는 파일 · 바이트 어긋남 · 영수증 없음 · 교정 줄 모양 어긋남을 각각 잡는다', async () => {
@@ -494,14 +502,17 @@ test('R16-b ★뮤테이션 — 모르는 파일 · 바이트 어긋남 · 영�
     const root = mkdtempSync(join(tmpdir(), 'ci-incoming-'));
     const dir = join(root, inc.INCOMING_REL);
     mkdirSync(dir, { recursive: true });
-    for (const [f, t] of Object.entries(files)) writeFileSync(join(dir, f), t, 'utf8');
+    for (const [f, t] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, f)), { recursive: true });
+      writeFileSync(join(dir, f), t, 'utf8');
+    }
     if (listing) writeFileSync(join(dir, inc.LISTING), JSON.stringify(listing), 'utf8');
     return root;
   };
   /* ★2026-09-28(`0311 §12-4 2`) — 합성 뿌리는 **등재 전부**를 든다. 옛 판은 첫 두 파일(`[kb, kc]`)만 들어서
    *   RC17-E 가 등재되자 대조군이 「라이브 목록에 없다」 넷으로 빨개졌다(등재가 늘면 대조군이 먼저 깨진다 — 옳게 운 것). */
   const [kb, kc] = inc.INCOMING_KNOWN;
-  const boardsOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + k.boards.map((id) => '\n    <!-- ' + id + ' -->\n    <div id="' + id + '" data-screen-label="' + id + '"></div>').join('') + (k.refs || []).map((r) => '\n    <div id="' + r + '" data-screen-label="' + r + '"></div>').join('');
+  const boardsOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + k.boards.map((id) => '\n    <!-- ' + id + ' -->\n    <div id="' + id + '" data-screen-label="' + id + '">' + (k.req === 'RC41' ? '<span class="bd">' + id + '</span>' : '') + '</div>').join('') + (k.refs || []).map((r) => '\n    <div id="' + r + '" data-screen-label="' + r + '"></div>').join('');
   const row = (i) => '<div data-artboard="a' + i + '" style="display:contents;"><div>a</div><div data-old="1">o' + i + '</div><div data-new="1">n' + i + '</div></div>';
   const copyOf = (k) => '<!-- REQ:' + k.req + ' x -->\n' + Array.from({ length: k.copyRows }, (_, i) => row(i)).join('\n');
   const size = (t) => Buffer.byteLength(t, 'utf8');
@@ -521,6 +532,8 @@ test('R16-b ★뮤테이션 — 모르는 파일 · 바이트 어긋남 · 영�
     }
     const stray = mk({ ...all, 'X-extra.dc.html': 'x' }, listing(all)); roots.push(stray);
     assert.throws(() => inc.incomingAudit(stray), /모르는 파일/);
+    const nested = mk({ ...all, 'RC41/unknown.dc.html': 'x' }, listing(all)); roots.push(nested);
+    assert.throws(() => inc.incomingAudit(nested), /모르는 파일.*RC41\/unknown/);
     const bad = mk(all, listing(all, { [kb.file]: 1 })); roots.push(bad);
     assert.ok(inc.incomingAudit(bad).problems.some((p) => /바이트/.test(p)), '바이트가 라이브와 다르면 문제로 낸다');
     // ★뮤테이션 — 영수증 sha256 이 다르면(크기는 같다) 문다 · 영수증에 sha256 이 없으면 안 댄 것으로 남는다.
@@ -540,6 +553,31 @@ test('R16-b ★뮤테이션 — 모르는 파일 · 바이트 어긋남 · 영�
     assert.notEqual(broken, copy);
     assert.throws(() => inc.parseCopyTable(broken), /신 0/);
   } finally { for (const r of roots) rmSync(r, { recursive: true, force: true }); }
+});
+
+test('R16-c RC41 요청 판 — 26/26, 라벨·배지·중복·미지 문법을 누락 없이 문다', async () => {
+  const inc = await import('./_comp-incoming.mjs');
+  const k = inc.INCOMING_KNOWN.find((x) => x.req === 'RC41' && x.role === 'boards');
+  const src = readFileSync(inc.incomingPath(k.file), 'utf8');
+  const observed = inc.v2Boards(src);
+  assert.equal(observed.ids.length, 26);
+  assert.deepEqual(observed.ids, k.boards);
+  assert.deepEqual(observed.problems, []);
+  const header = '<!-- REQ:RC41 x -->\n';
+  const board = '<div id="RC41-01" data-screen-label="RC41-01"><span class="bd">RC41-01</span></div>';
+  assert.deepEqual(inc.v2Boards(header + board).problems, []);
+  for (const bad of [
+    board.replace('data-screen-label="RC41-01"', 'data-screen-label="RC41-02"'),
+    board.replace('<span class="bd">RC41-01</span>', ''),
+    board.replace('<span class="bd">RC41-01', '<span class="bd">RC41-02'),
+    board + board,
+    board.replaceAll('RC41-01', 'unknown-01'),
+    '',
+  ]) assert.ok(inc.v2Boards(header + bad).problems.length, '변조가 조용히 통과했다');
+  // 구형 판의 주석은 여전히 필수다. RC41 헤더만 붙여 구형 판을 면제할 수 없다.
+  const old = '<div id="8a" data-screen-label="8a"></div>';
+  assert.ok(inc.v2Boards(old).problems.some((x) => x.includes('판 주석')));
+  assert.ok(inc.v2Boards(header + old).problems.length);
 });
 
 test('R17 ★copy 교정 표 = 카피 비교의 **예외 목록** — 수를 세고 정본에 대 본다', { skip: MISSING || INC_MISSING }, async () => {

@@ -1,3 +1,4 @@
+import { browserTodayDriver, walkTodayCards } from '../tools/_today-walk.mjs';
 /** 0449 §5-3: 실제 앱/Chromium, 파일 응답만 사용(서버 접속 0). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,7 +58,7 @@ async function finishToday(page) {
   await page.locator('.v2-step__next').click(); await ready(page, 2);
   await page.locator('.v2-step__act').click();
   await page.locator('.v2-step__to3').click(); await ready(page, 3);
-  await page.locator('.v2-step__draw').click();
+  await walkTodayCards(browserTodayDriver(page));
   await page.locator('.v2-step__to4').click(); await ready(page, 4);
 }
 

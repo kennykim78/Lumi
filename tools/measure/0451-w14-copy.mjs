@@ -1,13 +1,15 @@
 // W14 안내 수정과 문구를 검증하고 W13 완료 상태로 되돌리는 시험 전용 사슬.
+import {beforeRC41Copy} from './0455-rc41-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {strictKeys} from '../_strict-keys.mjs';
 const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 export const w14Rows=json('tools/measure/fixtures/0451-w14-copy.json');
 export const w14Reductions=json('tools/measure/fixtures/0451-w14-baseline-reductions.json');
 const before=json('tools/measure/fixtures/0451-w14-before.json');
 export function beforeW14Copy(file,value){
- const copy=structuredClone(value);
+ const copy=beforeRC41Copy(file,value);
  if(!['i18n/ko.json','i18n/vi.json'].includes(file))return copy;
  for(const r of w14Rows){
   const p=r.key.split('.'),k=p.pop(),parent=p.reduce((o,k)=>o?.[k],copy),vi=file==='i18n/vi.json';
@@ -23,7 +25,8 @@ export function beforeW14Copy(file,value){
  return copy;
 }
 export function buildW14(input=before,approved=json('docs/copy-w14-1201-approved.json')){
- assert.deepEqual(Object.entries(approved['i18n/ko.json']),w14Rows.map(r=>[r.key,r.after]),'W14 확정 원본');
+ const approvedFiles=strictKeys(approved,['i18n/ko.json'],'W14 승인 파일');
+ assert.deepEqual(Object.entries(approvedFiles['i18n/ko.json']),w14Rows.map(r=>[r.key,r.after]),'W14 확정 원본');
  const out=structuredClone(input);
  for(const r of w14Rows)for(const file of ['i18n/ko.json','i18n/vi.json']){
   const p=r.key.split('.'),k=p.pop(),parent=p.reduce((o,k)=>o[k]??={},out[file]),vi=file==='i18n/vi.json',old=vi?r.viBefore:r.before,after=vi?r.viAfter:r.after;

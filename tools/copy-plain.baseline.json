@@ -4861,6 +4861,676 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/v2steps/reportHelp/unsaved",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/title",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/step",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/oneLine",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/basis",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/toDice",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/diceTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/diceHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/roll",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/hold",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/rolling",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/diceResult",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/meaning",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/doToday",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/toCards",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/tarotTitle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/shuffle",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/chooseNow",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/chooseMove",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/chooseNext",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/fixedHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/picked",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/pickedAll",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/position/now",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/position/move",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/position/next",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/empty",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/back",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/chosenBack",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/pickLive",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/reading",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/pictureLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cardMeaning",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/forMe",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/nextCard",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/next",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/tool/pendulum",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/tool/crystal",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/tool/almanac",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/toolHelp",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/toolHold",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/toolAction/pendulum",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/toolAction/crystal",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/toolAction/almanac",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/together",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/why",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/whyBody",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/todayCards",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/revisit",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/readAgain",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/home",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/0",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/1",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/2",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/3",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/4",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/5",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/6",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/7",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/8",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/9",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/10",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/animal/11",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/leadSample",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/deckLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/dieLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/dieResultLabel",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/fool/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/fool/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/fool/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/magician/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/magician/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/magician/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/high_priestess/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/high_priestess/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/high_priestess/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/empress/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/empress/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/empress/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/emperor/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/emperor/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/emperor/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hierophant/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hierophant/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hierophant/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/lovers/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/lovers/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/lovers/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/chariot/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/chariot/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/chariot/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/strength/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/strength/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/strength/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hermit/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hermit/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hermit/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/wheel/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/wheel/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/wheel/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/justice/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/justice/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/justice/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hanged_man/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hanged_man/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/hanged_man/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/death/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/death/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/death/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/temperance/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/temperance/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/temperance/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/devil/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/devil/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/devil/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/tower/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/tower/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/tower/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/star/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/star/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/star/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/moon/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/moon/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/moon/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/sun/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/sun/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/sun/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/judgement/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/judgement/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/judgement/reversed",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/world/picture",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/world/upright",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/rc41/cards/world/reversed",
+      "exact": true
     }
   ],
   "files": {
@@ -13423,7 +14093,141 @@
       "/v2steps/reportHelp/final": "sentence",
       "/v2steps/reportHelp/precision": "sentence",
       "/v2steps/reportHelp/pin": "sentence",
-      "/v2steps/reportHelp/unsaved": "sentence"
+      "/v2steps/reportHelp/unsaved": "sentence",
+      "/v2steps/rc41/title": "label",
+      "/v2steps/rc41/step": "label",
+      "/v2steps/rc41/oneLine": "label",
+      "/v2steps/rc41/basis": "sentence",
+      "/v2steps/rc41/toDice": "label",
+      "/v2steps/rc41/diceTitle": "label",
+      "/v2steps/rc41/diceHelp": "sentence",
+      "/v2steps/rc41/roll": "label",
+      "/v2steps/rc41/hold": "sentence",
+      "/v2steps/rc41/rolling": "sentence",
+      "/v2steps/rc41/diceResult": "sentence",
+      "/v2steps/rc41/meaning": "label",
+      "/v2steps/rc41/doToday": "label",
+      "/v2steps/rc41/toCards": "label",
+      "/v2steps/rc41/tarotTitle": "label",
+      "/v2steps/rc41/shuffle": "sentence",
+      "/v2steps/rc41/chooseNow": "sentence",
+      "/v2steps/rc41/chooseMove": "sentence",
+      "/v2steps/rc41/chooseNext": "sentence",
+      "/v2steps/rc41/fixedHelp": "sentence",
+      "/v2steps/rc41/picked": "sentence",
+      "/v2steps/rc41/pickedAll": "sentence",
+      "/v2steps/rc41/position/now": "label",
+      "/v2steps/rc41/position/move": "label",
+      "/v2steps/rc41/position/next": "label",
+      "/v2steps/rc41/empty": "sentence",
+      "/v2steps/rc41/back": "label",
+      "/v2steps/rc41/chosenBack": "label",
+      "/v2steps/rc41/pickLive": "sentence",
+      "/v2steps/rc41/reading": "label",
+      "/v2steps/rc41/pictureLabel": "label",
+      "/v2steps/rc41/cardMeaning": "label",
+      "/v2steps/rc41/forMe": "label",
+      "/v2steps/rc41/nextCard": "label",
+      "/v2steps/rc41/next": "label",
+      "/v2steps/rc41/upright": "label",
+      "/v2steps/rc41/reversed": "label",
+      "/v2steps/rc41/tool/pendulum": "label",
+      "/v2steps/rc41/tool/crystal": "label",
+      "/v2steps/rc41/tool/almanac": "label",
+      "/v2steps/rc41/toolHelp": "sentence",
+      "/v2steps/rc41/toolHold": "sentence",
+      "/v2steps/rc41/toolAction/pendulum": "label",
+      "/v2steps/rc41/toolAction/crystal": "label",
+      "/v2steps/rc41/toolAction/almanac": "label",
+      "/v2steps/rc41/together": "sentence",
+      "/v2steps/rc41/why": "label",
+      "/v2steps/rc41/whyBody": "sentence",
+      "/v2steps/rc41/todayCards": "label",
+      "/v2steps/rc41/revisit": "sentence",
+      "/v2steps/rc41/readAgain": "label",
+      "/v2steps/rc41/home": "label",
+      "/v2steps/rc41/animal/0": "label",
+      "/v2steps/rc41/animal/1": "label",
+      "/v2steps/rc41/animal/2": "label",
+      "/v2steps/rc41/animal/3": "label",
+      "/v2steps/rc41/animal/4": "label",
+      "/v2steps/rc41/animal/5": "label",
+      "/v2steps/rc41/animal/6": "label",
+      "/v2steps/rc41/animal/7": "label",
+      "/v2steps/rc41/animal/8": "label",
+      "/v2steps/rc41/animal/9": "label",
+      "/v2steps/rc41/animal/10": "label",
+      "/v2steps/rc41/animal/11": "label",
+      "/v2steps/rc41/leadSample": "sentence",
+      "/v2steps/rc41/deckLabel": "label",
+      "/v2steps/rc41/dieLabel": "label",
+      "/v2steps/rc41/dieResultLabel": "label",
+      "/v2steps/rc41/cards/fool/picture": "sentence",
+      "/v2steps/rc41/cards/fool/upright": "sentence",
+      "/v2steps/rc41/cards/fool/reversed": "sentence",
+      "/v2steps/rc41/cards/magician/picture": "sentence",
+      "/v2steps/rc41/cards/magician/upright": "sentence",
+      "/v2steps/rc41/cards/magician/reversed": "sentence",
+      "/v2steps/rc41/cards/high_priestess/picture": "sentence",
+      "/v2steps/rc41/cards/high_priestess/upright": "sentence",
+      "/v2steps/rc41/cards/high_priestess/reversed": "sentence",
+      "/v2steps/rc41/cards/empress/picture": "sentence",
+      "/v2steps/rc41/cards/empress/upright": "sentence",
+      "/v2steps/rc41/cards/empress/reversed": "sentence",
+      "/v2steps/rc41/cards/emperor/picture": "sentence",
+      "/v2steps/rc41/cards/emperor/upright": "sentence",
+      "/v2steps/rc41/cards/emperor/reversed": "sentence",
+      "/v2steps/rc41/cards/hierophant/picture": "sentence",
+      "/v2steps/rc41/cards/hierophant/upright": "sentence",
+      "/v2steps/rc41/cards/hierophant/reversed": "sentence",
+      "/v2steps/rc41/cards/lovers/picture": "sentence",
+      "/v2steps/rc41/cards/lovers/upright": "sentence",
+      "/v2steps/rc41/cards/lovers/reversed": "sentence",
+      "/v2steps/rc41/cards/chariot/picture": "sentence",
+      "/v2steps/rc41/cards/chariot/upright": "sentence",
+      "/v2steps/rc41/cards/chariot/reversed": "sentence",
+      "/v2steps/rc41/cards/strength/picture": "sentence",
+      "/v2steps/rc41/cards/strength/upright": "sentence",
+      "/v2steps/rc41/cards/strength/reversed": "sentence",
+      "/v2steps/rc41/cards/hermit/picture": "sentence",
+      "/v2steps/rc41/cards/hermit/upright": "sentence",
+      "/v2steps/rc41/cards/hermit/reversed": "sentence",
+      "/v2steps/rc41/cards/wheel/picture": "sentence",
+      "/v2steps/rc41/cards/wheel/upright": "sentence",
+      "/v2steps/rc41/cards/wheel/reversed": "sentence",
+      "/v2steps/rc41/cards/justice/picture": "sentence",
+      "/v2steps/rc41/cards/justice/upright": "sentence",
+      "/v2steps/rc41/cards/justice/reversed": "sentence",
+      "/v2steps/rc41/cards/hanged_man/picture": "sentence",
+      "/v2steps/rc41/cards/hanged_man/upright": "sentence",
+      "/v2steps/rc41/cards/hanged_man/reversed": "sentence",
+      "/v2steps/rc41/cards/death/picture": "sentence",
+      "/v2steps/rc41/cards/death/upright": "sentence",
+      "/v2steps/rc41/cards/death/reversed": "sentence",
+      "/v2steps/rc41/cards/temperance/picture": "sentence",
+      "/v2steps/rc41/cards/temperance/upright": "sentence",
+      "/v2steps/rc41/cards/temperance/reversed": "sentence",
+      "/v2steps/rc41/cards/devil/picture": "sentence",
+      "/v2steps/rc41/cards/devil/upright": "sentence",
+      "/v2steps/rc41/cards/devil/reversed": "sentence",
+      "/v2steps/rc41/cards/tower/picture": "sentence",
+      "/v2steps/rc41/cards/tower/upright": "sentence",
+      "/v2steps/rc41/cards/tower/reversed": "sentence",
+      "/v2steps/rc41/cards/star/picture": "sentence",
+      "/v2steps/rc41/cards/star/upright": "sentence",
+      "/v2steps/rc41/cards/star/reversed": "sentence",
+      "/v2steps/rc41/cards/moon/picture": "sentence",
+      "/v2steps/rc41/cards/moon/upright": "sentence",
+      "/v2steps/rc41/cards/moon/reversed": "sentence",
+      "/v2steps/rc41/cards/sun/picture": "sentence",
+      "/v2steps/rc41/cards/sun/upright": "sentence",
+      "/v2steps/rc41/cards/sun/reversed": "sentence",
+      "/v2steps/rc41/cards/judgement/picture": "sentence",
+      "/v2steps/rc41/cards/judgement/upright": "sentence",
+      "/v2steps/rc41/cards/judgement/reversed": "sentence",
+      "/v2steps/rc41/cards/world/picture": "sentence",
+      "/v2steps/rc41/cards/world/upright": "sentence",
+      "/v2steps/rc41/cards/world/reversed": "sentence"
     }
   },
   "violations": [

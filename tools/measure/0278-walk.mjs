@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { miniTodayDriver, walkTodayCards } from '../_today-walk.mjs';
 /**
  * 0278 — ★**완주 하네스**(오늘 면 · 도구 넷). 판정 `0278` §3.
  *
@@ -116,6 +117,9 @@ export const TODAY_STEPS = Object.freeze(['① 첫 신호', '② 도구', '③ �
  *   ⛔돌려주는 줄의 꼴은 안 바꾼다(W1~W4 · 완주 표 그대로).
  */
 export async function walkToday(sample, sink = null) {
+  // Each sample starts in a fresh in-memory session; only clicks populate its scene.
+  const actions = await import('../../web/actionStore.js');
+  actions._resetMemory();
   /* ⛔속성 이름을 글자로 안 적는다 — **화면이 선언한 상수를 수입한다**(silent-read 규약). */
   const { renderV2TodaySteps, INSTRUMENT_ATTR } = await import('../../web/screens/v2-today-steps.js');
   const person = { birth: sample.birth, hour: sample.hour };
@@ -136,28 +140,16 @@ export async function walkToday(sample, sink = null) {
   const act = root.find((n) => n.className && n.className.includes('v2-step__act'));
   if (!act || !act.click()) return { ...sample, reached: 2, stop: '걸음 ② 행동 버튼이 없거나 안 눌린다' };
 
-  const react = root.find((n) => n.className === 'v2-step__reaction');
-  if (!react || react.hidden) return { ...sample, reached: 2, stop: '걸음 ② 반응이 안 열린다' };
-
-  /* ── 걸음 ③ 타로 — ★**뽑기를 실제로 누른다**(자리가 있는 것으로는 안 센다) ─────────
-     ⚠️앞 판은 `.v2-step--3` 이 **있는지**만 봤다. 걸음 ③ 이 배선되자 그 노드는 **숨은 채로도 존재**해서
-     ⛔**누르지 않고 4/4 가 나왔다**(거짓 완주). ⇒ 「보이나 + 내용이 찼나」까지 본다(`OPEN-1 §6`). */
-  /* ★★주사위는 반응 뒤 「다음」이 먼저다(2026-09-28 · 컴프 `8a` 굴린 뒤) — 있으면 **누른다**(사람의 입력).
-     ⚠️다른 셋은 이 손이 숨어 있다(반응 자리에 뽑기가 선다 · 컴프 `4b`~`4d` ④). */
-  const has = (n, cls) => typeof n.className === 'string' && n.className.split(' ').includes(cls);
-  const to3 = root.find((n) => has(n, 'v2-step__to3'));
-  if (to3 && !to3.hidden && !to3.click()) return { ...sample, reached: 2, stop: '걸음 ②→③ 「다음」이 안 눌린다' };
-  const draw = root.find((n) => n.className && n.className.includes('v2-step__draw'));
-  if (!draw || draw.hidden) return { ...sample, reached: 2, stop: '걸음 ③ 뽑기 버튼이 없거나 숨어 있다' };
-  if (!draw.click()) return { ...sample, reached: 2, stop: '걸음 ③ 뽑기 버튼이 안 눌린다' };
-
-  const s3 = root.find((n) => n.className && n.className.includes('v2-step--3'));
-  if (!s3 || s3.hidden) return { ...sample, reached: 2, stop: '걸음 ③ 이 안 열린다(뽑기 뒤에도 숨어 있다)' };
-  const cards = s3.all((n) => n.className && n.className.includes('v2-step__card'));
-  if (cards.length !== 3) {
-    return { ...sample, reached: 3, stop: `걸음 ③ 카드가 ${cards.length} 장(셋이어야 한다)` };
-  }
-  if (cards.some((c) => !c.textContent)) return { ...sample, reached: 3, stop: '걸음 ③ 카드 이름이 비었다' };
+  const driver = miniTodayDriver(root);
+  await driver.click('v2-step__to3');
+  const s3 = root.find(n => n.className?.split(' ').includes('v2-step--3'));
+  const has = (n, cls) => n.className?.split(' ').includes(cls);
+  if (!s3 || s3.hidden) return { ...sample, reached: 2, stop: '걸음 ③이 안 열린다' };
+  await walkTodayCards(driver, { onRead: () => {
+    const reader = s3.find(n => has(n, 'rc41-reader'));
+    if (!reader.find(n => has(n, 'rc41-name'))?.textContent || !reader.find(n => has(n, 'v2-step__mean'))?.textContent)
+      throw new Error('RC41 card name/meaning missing');
+  } });
 
   /* ── 걸음 ④ 결론 — ★따로 선 끝 화면(컴프 `8b`) · ③ 의 「다음」을 **누른다**. 한 문장과 ④ 신호가 **찼나**.
      ⚠️`{score}` 는 오늘 면에 없다(09장 §2 `{score}` 면 = couple · `8b` 점수 0) — 앞 판은 배지를 물었다. */

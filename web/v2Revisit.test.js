@@ -11,7 +11,7 @@ import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
  * ⚠️★이 잠금이 **안 보는 것**: 진짜 브라우저의 모양(옷 · 손잡이 44px · 접힘 그림) · 시계(이 파일은 시각을 읽지 않는다 — 소스 검사 R4 가 읽는 코드 0 만 본다) ·
  *   서버(이 면은 서버를 안 부른다 — fetch 가짜가 api 호출 0 만 본다) · 방(두 사람 방 · 보드)과 옛 `#/ritual` 갈래(이 면에 안 붙인다 — todayShell 이 가른다).
  */
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +43,8 @@ class El {
   }
   focus(options) { document.activeElement = this; this.focusOptions = options; }
   addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
-  appendChild(n) { this.children.push(n); n.parent = this; return n; }
+  appendChild(n) { this.children.push(n); n.parent = this; n.parentNode = this; return n; }
+  removeChild(n) { const i = this.children.indexOf(n); if (i < 0) throw new Error('not a child'); this.children.splice(i, 1); n.parent = null; n.parentNode = null; return n; }
   append(...n) { for (const c of n) this.appendChild(typeof c === 'string' ? Object.assign(new El('#text'), { _text: c }) : c); }
   replaceChildren(...n) { this.children = []; this.append(...n); }
   replaceWith(n) { const p = this.parent; if (!p) return; const i = p.children.indexOf(this); p.children[i] = n; n.parent = p; }
@@ -194,10 +195,22 @@ async function mount(when, person = PERSON) {
 }
 /** ① → ④ 까지 눌러 걷는다(새로 뽑는 길 = fresh). 이미 뽑은 날이면 복원 길이라 누를 손이 없다. */
 function walkToFour(root) {
-  for (const cls of ['v2-step__next', 'v2-step__act', 'v2-step__to3', 'v2-step__draw', 'v2-step__to4']) {
-    const b = root.find((n) => has(n, cls) && !n.hidden);
-    if (b) b.click();
-  }
+  // RC41 replaces automatic draw with three explicit picks and sequential readings.
+  // Advance the real handlers' timers; this still does not observe browser animation.
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    for (const cls of ['v2-step__next', 'v2-step__act', 'v2-step__to3',
+      'rc41-pick', 'rc41-pick', 'rc41-pick', 'rc41-next-card', 'rc41-next-card', 'v2-step__to4']) {
+      const b = root.find((n) => has(n, cls) && !n.hidden);
+      if (b) {
+        assert.equal(Boolean(b.disabled), false, `${cls} remains disabled`);
+        b.click();
+        mock.timers.tick(10000);
+        mock.timers.tick(10000);
+      }
+    }
+    assert.equal(root.find((n) => has(n, 'v2-step--4')).hidden, false, 'RC41 walk did not reach step four');
+  } finally { mock.timers.reset(); }
 }
 const finalOf = (root) => root.find((n) => has(n, 'v2-step__final')).textContent;
 const card = (root) => root.find((n) => ROLE(n, 'revisit'));

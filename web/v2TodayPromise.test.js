@@ -102,8 +102,11 @@ test('P1 ★★펜듈럼 상태 넷(① 초대 · ② · ②반응 · ③전) �
   const act = root.find((n) => has(n, 'v2-step__act'));
   assert.ok(act && act.click(), '② 행동 버튼이 없거나 안 눌린다');
   states.push({ name: '②반응', texts: textsOf(root) });
-  const draw = root.find((n) => has(n, 'v2-step__draw'));
-  assert.ok(draw && !draw.hidden, '③전 — 뽑기 버튼이 안 섰다(③전 상태가 아니다)');
+  // RC41: the old automatic draw CTA is replaced by seven accessible choices.
+  const toCards = root.find((n) => has(n, 'v2-step__to3'));
+  assert.ok(toCards && !toCards.hidden && toCards.click(), '② → ③ 카드 선택 문이 안 열렸다');
+  assert.equal(root.find((n) => has(n, 'v2-step--3')).hidden, false);
+  assert.equal(root.all((n) => has(n, 'rc41-pick')).length, 7, '③전 — 뒷면 일곱 장이 안 섰다');
   states.push({ name: '③전', texts: textsOf(root) });
 
   /* ★양성 대조 — 초대 글자(디스크 팩)가 ① 화면에 **있다**(없으면 이 자는 0 을 잠근다). */

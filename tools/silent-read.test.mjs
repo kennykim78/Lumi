@@ -88,11 +88,12 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
    *   (`DAEUN_REASON`)를 **수입해서** `DAEUN_REASON['leap-unknown']`·`STEP['step.daeun.9']` 로 색인한다(dfedc64).
    *   ⛔늘어난 것 자체는 결함이 아니고, **껍데기를 씌웠다**: 둘 다 `strictKeys(…, Object.keys(원본), …)` 라
    *   없는 키를 읽으면 터진다(그래서 위 `risk === 0` 이 초록이다). */
-  /* 2026-12-02 (0451③): 문구 대응표를 키로 색인하는 파일 여섯이 늘었다 — 전부 `strictKeys` 껍데기를 씌웠다(risk 0). */
+  /* 2026-12-02 (0451③): 문구 대응표를 키로 색인하는 파일 여섯이 늘었다 — 전부 `strictKeys` 껍데기를 씌웠다(risk 0).
+   * 2026-12-08 (0455): W14 승인 파일 색인에도 strictKeys를 씌웠다. 누락·초과 키 모두 실패한다. */
   assert.deepEqual(owners,
     ['.claude/skills/lumi-qa/qa-gate.mjs', 'tools/hold-gate-material.mjs',
       'tools/measure/0238-voice.mjs', 'tools/measure/0303-compare.mjs',
-      'tools/measure/0451-w10-copy.mjs', 'tools/measure/0451-w6-copy.mjs', 'tools/measure/0451-w8-copy.mjs',
+      'tools/measure/0451-w10-copy.mjs', 'tools/measure/0451-w14-copy.mjs', 'tools/measure/0451-w6-copy.mjs', 'tools/measure/0451-w8-copy.mjs',
       'web/boardEvent.test.js', 'web/v2BoardRoleUnavailable.test.js', 'web/v2Door.test.js',
       'web/v1InputFontSize.test.js', 'web/v2CoupleKeys.test.js', 'web/v2ReportLeapUnknown.test.js',
       'web/v2TodayPromise.test.js'].sort(),

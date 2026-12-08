@@ -26,14 +26,14 @@ const measure=()=>{
   const summary=q('.v2-step__summary'), reaction=q('.v2-step__reaction');
   let sum=null;
   if(summary){const r=document.createRange();r.selectNodeContents(summary);const rects=[...r.getClientRects()].filter(b=>b.width);const box=summary.getBoundingClientRect();sum={text:summary.textContent,lines:new Set(rects.map(b=>b.top)).size,css:css(summary),fits:rects.every(b=>b.right<=box.right+.5&&b.bottom<=box.bottom+.5),width:summary.clientWidth,height:box.height};}
-  const buttons=[...step.querySelectorAll('button,a')].filter(e=>e.getClientRects().length).map(e=>{const b=e.getBoundingClientRect();return {text:e.textContent,width:b.width,height:b.height,css:css(e)};});
+  const buttons=[...step.querySelectorAll('button,a')].filter(e=>e.getClientRects().length).map(e=>{const b=e.getBoundingClientRect();return {text:e.textContent,tool:e.classList.contains('rc41-tool-surface'),width:b.width,height:b.height,css:css(e)};});
   const next=q('.v2-step__to3');
-  return {viewport:{width:innerWidth,height:innerHeight},at:step.dataset.step,instrument:document.querySelector('[data-instrument]').dataset.instrument,shapes:step.querySelectorAll('.v2-shape').length,aux:[...step.querySelectorAll('.v2-step__head > .v2-step__label,.v2-step__count')].map(css),
+  return {viewport:{width:innerWidth,height:innerHeight},at:step.dataset.step,instrument:document.querySelector('[data-instrument]').dataset.instrument,shapes:step.querySelectorAll('.v2-shape').length,dice:step.querySelectorAll('.rc41-die').length,dieFace:q('.rc41-die-face')?.textContent??null,aux:[...step.querySelectorAll('.v2-step__head > .v2-step__label,.v2-step__count')].map(css),
     overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),head:css(q('.v2-step__head')),root:css(document.querySelector('.v2-steps')),step:css(step),sum,buttons,
     reaction:reaction?{text:reaction.textContent,css:css(reaction),children:[...reaction.children].map(e=>[e.className,e.textContent,css(e)]),pillars:[...reaction.querySelectorAll('.v2-step__pillar')].map(e=>e.textContent),grid:reaction.querySelector('.v2-step__pillars')?getComputedStyle(reaction.querySelector('.v2-step__pillars')).display:null}:null,
     nextAfter:next?reaction.nextElementSibling===next:null,scene:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('lumi:action:today:')||k.startsWith('lumi:plan:today:')).sort().map(k=>[k,JSON.parse(localStorage.getItem(k))]))};
 };
-test('T1 네 도구 행동 후 장식 DOM 0 · 결과 보존 · 복원 N=3 · 48px/타입/치수/스크롤 · 요약 전체',async()=>{
+test('T1 RC41 주사위 결과 면 유지 · 나머지 장식 DOM 0 · 결과 보존 · 복원 N=3 · 48px/타입/치수/스크롤 · 요약 전체',async()=>{
   const browser=await chromium.launch();
   const rows=[];
   try {for(const sample of SAMPLES)for(const width of [390,360])for(const lang of ['ko','vi']){
@@ -41,14 +41,18 @@ test('T1 네 도구 행동 후 장식 DOM 0 · 결과 보존 · 복원 N=3 · 48
     try {
       await page.locator('.v2-step__next').click();await ready(page,2);
       const before=await page.evaluate(measure);
-      assert.equal(before.shapes,1);assert.equal(before.instrument,sample.instrument);
+      assert.equal(before.shapes,sample.instrument==='dice'?0:1);assert.equal(before.dice,sample.instrument==='dice'?1:0);assert.equal(before.instrument,sample.instrument);
       await artifact(page,`${sample.instrument}-${lang}-${width}-before`,before);
       await page.locator('.v2-step__act').click();
+      // RC41's dice result appears after the roll and staged copy reveal.
+      await page.locator('.v2-step__to3').waitFor({state:'visible'});
       const after=await page.evaluate(measure);
       await artifact(page,`${sample.instrument}-${lang}-${width}-after`,after);
       assert.equal(after.shapes,0,'행동 뒤 장식은 DOM에서 제거');
+      assert.equal(after.dice,sample.instrument==='dice'?1:0,'RC41 주사위 결과 면은 남는다');
       assert.equal(after.nextAfter,true,'반응 카드 다음에 같은 흐름의 다음');
       const expected=stepTwoReaction(pack,judgeToday({birth:sample.birth,hour:sample.hour,when:sample.when},{}),sample.instrument,ganji);
+      if(sample.instrument==='dice')assert.equal(after.dieFace,dict[lang].v2steps.rc41.animal[judgeToday({birth:sample.birth,hour:sample.hour,when:sample.when},{}).flow.day.pillar.branch]);
       assert.ok(after.reaction.text.includes(expected.interp));
       if(expected.signal)assert.ok(after.reaction.text.includes(expected.signal));
       if(expected.badge)assert.ok(after.reaction.text.includes(dict[lang].v2steps[expected.badge==='yes'?'badgeYes':'badgeNo']));
@@ -61,7 +65,7 @@ test('T1 네 도구 행동 후 장식 DOM 0 · 결과 보존 · 복원 N=3 · 48
       for(const m of [before,after]){
         assert.equal(m.overflow,0);assert.equal(m.head.radius,'18px');assert.equal(m.head.padding,'12px 16px');assert.equal(m.root.padding,'24px');assert.equal(m.step.gap,'16px');
         for(const c of m.aux){assert.equal(c.size,'13px');assert.equal(c.line,'18px');}
-        for(const b of m.buttons){assert.ok(b.width>=48&&b.height>=48,JSON.stringify(b));assert.equal(b.css.size,'14px');assert.equal(b.css.line,'18px');assert.equal(b.css.position,'static');}
+        for(const b of m.buttons){assert.ok(b.width>=48&&b.height>=48,JSON.stringify(b));if(!b.tool){assert.equal(b.css.size,'14px');assert.equal(b.css.line,'18px');assert.equal(b.css.position,'static');}}
       }
       assert.equal(after.reaction.css.radius,'18px');assert.equal(after.reaction.css.padding,'16px');
       const muted=await page.locator('.v2-step__count').first().evaluate(e=>getComputedStyle(e).color);

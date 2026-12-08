@@ -37,7 +37,10 @@ import { judgeToday } from '../../engine/judge.js';
 import { deckOrder } from '../../engine/tarot2/spread.js';
 /* ★진행도(ⓒ)는 **장이 적어 둔 칸**이다(10장 §1 표: 「걸음 ②까지 봤다」 = 화면 상태 · `actionState` 만 ·
    §3: 「그날 · **장면 복원용**」) ⇒ ⛔새 저장 자리를 짓는 것이 아니라 **있는 칸을 채우는 일**이다. */
-import { setPicksOnce, setScene, readAction } from '../actionStore.js';
+import { setScene, readAction, appendTodayPick } from '../actionStore.js';
+import { CARD_COPY_KEYS } from '../rc41CopyKeys.js';
+import { selectionView, readingView, cardImage, rc41Text, RC41_POSITION_KEYS } from '../rc41Cards.js';
+import { bindToolGesture, diceShape, diceFaceSequence } from '../rc41Tool.js';
 import { stampOf } from '../selfStamp.js';
 /* ★옷은 **v2 면에서만** 읽힌다 — ⛔`index.html` 에 심으면 v1 도 받는다(`0303 §6` v1 무접촉). */
 import { ensureV2Styles, stepBar } from './v2-skeleton-bits.js';
@@ -55,6 +58,21 @@ import { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';
 
 /** 음력 칸 — 라우트가 `v2PersonOf` 로 실은 것만 `judgeToday` 로 넘긴다(`engine/plan.js planFor` 와 같은 칸 · 11장 §2 input 행). */
 const LUNAR_KEYS = Object.freeze(['calendar', 'leapMonth', 'lunarDate', 'birthCandidates']);
+const DICE_ANIMAL_KEYS = Object.freeze([
+  'v2steps.rc41.animal.0','v2steps.rc41.animal.1','v2steps.rc41.animal.2','v2steps.rc41.animal.3',
+  'v2steps.rc41.animal.4','v2steps.rc41.animal.5','v2steps.rc41.animal.6','v2steps.rc41.animal.7',
+  'v2steps.rc41.animal.8','v2steps.rc41.animal.9','v2steps.rc41.animal.10','v2steps.rc41.animal.11',
+]);
+function diceAnimal(branch) {
+  if (!Number.isInteger(branch) || branch < 0 || branch > 11) throw new TypeError('RC41: branch must be 0..11');
+  return t(DICE_ANIMAL_KEYS[branch]);
+}
+const TOOL_TITLE_KEYS = Object.freeze({
+  pendulum: 'v2steps.rc41.tool.pendulum', crystal: 'v2steps.rc41.tool.crystal', almanac: 'v2steps.rc41.tool.almanac',
+});
+const TOOL_ACTION_KEYS = Object.freeze({
+  pendulum: 'v2steps.rc41.toolAction.pendulum', crystal: 'v2steps.rc41.toolAction.crystal', almanac: 'v2steps.rc41.toolAction.almanac',
+});
 
 /** 사람 → `judgeToday` 입력 — 양력 사용자는 옛 `{birth, hour, when}` 그대로(음력 칸이 없다). */
 function judgeInput(person, when) {
@@ -507,14 +525,27 @@ export function renderV2TodaySteps(person, when) {
       line('t-body v2-step__instrument', texts.step2.instrument),
       line('t-caption v2-step__count', stepCountText(2, 4)),
     ));
-    s2.appendChild(explainedLine('t-h2 v2-step__q', texts.step2.q));
+    s2.appendChild(line('t-h2 v2-step__q', t(texts.instrument === 'dice' ? 'v2steps.rc41.diceTitle' : TOOL_TITLE_KEYS[texts.instrument])));
     /* ★★**도구 그림**(컴프 `4b-0`·`4c-0`·`4d-0` · 주사위는 `8a` 굴리기 전) — 질문 아래 · 버튼 위, 컴프 그대로의 자리다. */
-    const shapeNow = toolShape(texts.instrument, 'idle');
+    const isDice = texts.instrument === 'dice';
+    const die = isDice ? diceShape() : null;
+    const shapeNow = isDice ? die.die : toolShape(texts.instrument, 'idle');
+    const surface = document.createElement('button');
+    surface.type = 'button'; surface.className = 'rc41-tool-surface';
+    surface.setAttribute('aria-label', t(isDice ? 'v2steps.rc41.dieLabel' : TOOL_ACTION_KEYS[texts.instrument]));
+    surface.setAttribute('data-drag', isDice ? 'true' : 'false');
+    if (shapeNow) surface.appendChild(shapeNow);
+    const toolHelp = line('t-body rc41-tool-help', t(isDice ? 'v2steps.rc41.diceHelp' : 'v2steps.rc41.toolHelp'));
+    const toolLive = line('t-caption rc41-tool-status', '');
+    toolLive.setAttribute('role', 'status'); toolLive.setAttribute('aria-live', 'polite');
+
     /* ★★**네 도구 모두 반응 뒤 손은 「다음」 하나다**(2026-09-28 · `0311 §5` 2-b · T2 · §3 8-2) — {q3}·뽑기는
        걸음 ③ 화면(따로 선 뽑기 전)에 선다. ⚠️앞 판은 주사위만 그랬고(컴프 8a) 셋은 걸음 표시 2/4 인 채로
        ② 화면에서 「뽑기」를 눌렀다(`0311 §2-1` T2). 넘김 손 = 8a 와 같은 부품(브리프 RC17-E `9a`).
        ⛔반응 카드는 건드리지 않는다(`0311 §10-1` — 펜듈럼 정본 = 7c ③ 배지 경로) — 그 **아래**에 「다음」만 단다. */
-    if (shapeNow) s2.appendChild(shapeNow);
+    if (shapeNow) s2.appendChild(surface);
+    s2.appendChild(toolHelp);
+    s2.appendChild(toolLive);
 
     /* ★걸음 ② 행동 → 반응(0277 ■3 · 컴프 4b~4d 의 ②③). 글자는 컴프 · 값은 트레이스. */
     const react = document.createElement('div');
@@ -523,8 +554,12 @@ export function renderV2TodaySteps(person, when) {
     const act = document.createElement('button');
     act.type = 'button';
     act.className = 'btn btn--primary v2-step__act';
-    act.textContent = t(ACTION_LABEL_KEY[texts.instrument]);
-    act.addEventListener('click', () => {
+    act.textContent = t(isDice ? 'v2steps.rc41.roll' : TOOL_ACTION_KEYS[texts.instrument]);
+    let toolOpened = false;
+    let toolBusy = false;
+    const revealTool = (restoring = false) => {
+      if (toolOpened) return;
+      toolOpened = true;
       const r = stepTwoReaction(pack, trace, texts.instrument, ganjiPack);
       if (r.band) react.setAttribute('data-band', r.band);   // ⛔favor null 날은 밴드가 없다(문자열 「null」 금지)
       if (r.badge) {
@@ -541,7 +576,27 @@ export function renderV2TodaySteps(person, when) {
          ⇒ 겉(오늘) = **풀이** · 속(그 층) = **신호**(장 138: 「값은 속 줄에 한 번」).
          ⛔새 글자 0 · 사라진 글자 0 — **자리만** 바꿨다. 그래서 수정구의 글자 **차례**가 바뀐다. */
       let paired = false;
-      if (r.signal) {
+      if (isDice) {
+        const result = rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(trace.flow.day.pillar.branch) });
+        react.appendChild(line('t-body rc41-dice-result', result));
+        const meaning = document.createElement('div');
+        meaning.appendChild(line('t-caption', t('v2steps.rc41.meaning')));
+        meaning.appendChild(line('t-body v2-step__signal', r.signal));
+        const action = document.createElement('div');
+        action.appendChild(line('t-caption', t('v2steps.rc41.doToday')));
+        action.appendChild(line('t-body v2-step__interp', r.interp));
+        meaning.hidden = !restoring; action.hidden = !restoring;
+        meaning.className = 'rc41-result-part'; action.className = 'rc41-result-part';
+        react.appendChild(meaning); react.appendChild(action);
+        if (!restoring) {
+          setTimeout(() => { meaning.hidden = false; }, 400);
+          setTimeout(() => { action.hidden = false; to3.hidden = false; }, 900);
+        }
+        paired = true;
+        die.face.textContent = diceAnimal(trace.flow.day.pillar.branch);
+        surface.setAttribute('aria-label', rc41Text('v2steps.rc41.dieResultLabel', { animal: diceAnimal(trace.flow.day.pillar.branch) }));
+        toolLive.textContent = restoring ? '' : result;
+      } else if (r.signal) {
         if (r.revealedLayer) {
           for (const l of crystalReactionLines(r)) react.appendChild(line(l.cls, l.text));
           paired = true;
@@ -588,10 +643,15 @@ export function renderV2TodaySteps(person, when) {
         react.appendChild(line('t-body v2-step__interp', r.interp));
       }
       // RC40 QA2-TODAY-02: remove decoration only; restore uses this same handler.
-      if (shapeNow && shapeNow.parentNode === s2) s2.removeChild(shapeNow);
+      if (!isDice && surface.parentNode === s2) s2.removeChild(surface);
+      surface.disabled = true;
+      surface.setAttribute('aria-busy', 'false');
+      surface.setAttribute('data-rolling', 'false');
+      toolHelp.hidden = true;
+      toolBusy = false;
       react.hidden = false;
       act.hidden = true;
-      to3.hidden = false;                               // ★네 도구 모두 — 반응 카드 아래 「다음」 하나(8a 부품)
+      to3.hidden = isDice && !restoring;                               // ★네 도구 모두 — 반응 카드 아래 「다음」 하나(8a 부품)
       /* ★★걸음 ③ 뽑기 전 화면의 **걸음 2 요약 줄**(컴프 4b~4d ④ 머리) — 값 = 도구 문장 · (신호) · 풀이 (+ 펜듈럼 배지).
          조각은 컴프 그대로다: 4c ④ 「{instrument} · {revealed} · {interp}」 · 4d ④ 「{instrument} · {pillar_d} · {interp}」 ·
          4b ④ 「{instrument} · {interp}」 + 배지. 주사위는 수정구와 같은 꼴(신호 = {flow}). */
@@ -609,11 +669,29 @@ export function renderV2TodaySteps(person, when) {
         summaryBadged = true;
       }
       /* ⚠️복원 경로는 카드를 **먼저** 열고 이 손을 누른다 — 이미 뽑았으면 뽑기를 되살리지 않는다. */
-      if (!cardsOpen) draw.hidden = false;              // 걸음 ③ 뽑기 전 화면의 문(화면은 「다음」이 연다)
+      // RC41: card seats are already mounted; tool actions never auto-pick.              // 걸음 ③ 뽑기 전 화면의 문(화면은 「다음」이 연다)
       /* ★도구 결과(ⓑ)를 남긴다 — 10장 §1 「이미 정해진 판단을 **여는 방식**」 ·
          저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
-      try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }); } catch { /* 막혀도 선다 */ }
+      try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }, null, stampOf(person, person.cal)); } catch { /* 막혀도 선다 */ }
+    };
+    const runTool = () => {
+      if (toolBusy || toolOpened) return;
+      if (!isDice) { revealTool(); return; }
+      toolBusy = true; act.disabled = true; surface.disabled = true;
+      surface.setAttribute('aria-busy', 'true'); surface.setAttribute('data-rolling', 'true');
+      toolLive.textContent = t('v2steps.rc41.rolling');
+      const sequence = diceFaceSequence(trace.flow.day.pillar.branch);
+      const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) sequence.slice(0,-1).forEach((face,i) => {
+        setTimeout(() => { die.face.textContent = diceAnimal(face); }, i * (1000 / 12));
+      });
+      setTimeout(() => { revealTool(); }, 1000);
+    };
+    bindToolGesture(surface, {
+      allowDrag: isDice, onAction: runTool,
+      onState: held => { if (!toolBusy && !toolOpened) toolLive.textContent = held ? t(isDice ? 'v2steps.rc41.hold' : 'v2steps.rc41.toolHold') : ''; },
     });
+    act.addEventListener('click', runTool);
     s2.appendChild(act);
     s2.appendChild(react);
     body.appendChild(s2);
@@ -636,21 +714,12 @@ export function renderV2TodaySteps(person, when) {
     let summaryBadged = false;
     s3.appendChild(summaryHead);
     /* ★{q3} — 컴프 5a 두 프레임 모두 머리 아래에 선다(09장 §3 배치: 걸음 ③ = {q3}). */
-    s3.appendChild(explainedLine('t-h2 v2-step__q', texts.step3.q));
+    s3.appendChild(line('t-h2 v2-step__q', t('v2steps.rc41.tarotTitle')));
     /* ★★**카드 뒷면 셋**(2026-09-28 · `0311 §5` 2-c · §3 8-3 · 컴프 5a ①) — 뽑기 전에만 선다 · 글자 0 · 장식(aria-hidden).
        ⚠️5a ① 는 뒷면 아래 자리 이름(지금·움직임·다음)을 적었다 — **옮기지 않았다**: 카드가 없는 자리의 이름은
        「라벨만 있고 값이 없다」(0311 새 잠금)가 된다. 자리 이름은 뽑은 뒤 앞면 위에 선다(5a ②) · 보고 감독자리. */
     const backs = document.createElement('div');
-    backs.className = 'v2-step__backs';
-    backs.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 3; i += 1) {
-      const b = document.createElement('div');
-      b.className = 'v2-step__back';
-      const inner = document.createElement('div');
-      inner.className = 'v2-step__back-inner';
-      b.appendChild(inner);
-      backs.appendChild(b);
-    }
+    backs.className = 'rc41-pick-area';
     s3.appendChild(backs);
 
     /* ── ★★걸음 ④ — **따로 선 화면**(2026-09-28 · 컴프 8b · 0309 §9-4 c · §1 ⓕ) ───────────────
@@ -690,7 +759,7 @@ export function renderV2TodaySteps(person, when) {
       }
       if (n === 4 && finalSeen) v2RevisitMark(when, finalSeen);   // ④ 에 닿았다 = 그날 문장을 봤다(플래그 꺼짐이면 쓰기 0)
       /* ★진행도(ⓒ)를 남긴다 — 10장 §1 「걸음 ②까지 봤다」 · §3 「그날 · 장면 복원용」. */
-      try { setScene('today', when, { progress: { step: n } }); } catch { /* 저장이 막혀도 화면은 선다 */ }
+      try { setScene('today', when, { progress: { step: n, ...(n === 3 ? { card: Number(readAction('today', when, null, stampOf(person, person.cal)).progress?.card) || 0 } : {}) } }, null, stampOf(person, person.cal)); } catch { /* 저장이 막혀도 화면은 선다 */ }
     };
 
     /* ★걸음 사이 손 둘 — 글자는 「다음」(8a 버튼 · 7h 도장 v2steps.next) · 모양은 주 버튼. */
@@ -703,23 +772,17 @@ export function renderV2TodaySteps(person, when) {
       b.addEventListener('click', () => { showStep(to, true); });
       return b;
     };
-    const to3 = nextButton('v2-step__to3', 3);          // ② 반응 → ③ 뽑기 전(네 도구 · 컴프 8a 부품)
+    const to3 = nextButton('v2-step__to3', 3);
+    to3.textContent = t('v2steps.rc41.toCards');          // ② 반응 → ③ 뽑기 전(네 도구 · 컴프 8a 부품)
     const to4 = nextButton('v2-step__to4', 4);          // ③ 카드 연 뒤 → ④(컴프 8b)
 
     /* ★카드는 **사용자가 고른다**(액션 ⓐ). 뽑기 = 그 선택을 넣는 자리이고,
        ⛔첫 선택은 고정이라 두 번째는 문을 못 넘는다(actionStore 가 든다 · 10장 §2). */
-    const draw = document.createElement('button');
-    draw.type = 'button';
-    draw.className = 'btn btn--primary v2-step__draw';
-    draw.hidden = true;
-    draw.textContent = t('v2steps.drawCta');
-    /* ★★앞 판의 「② 반응 자리 {q3}」(q3pre)는 내렸다(2026-09-28 · `0311 §5` 2-b) — {q3} 는 걸음 ③ 화면 머리 아래 한 곳에만 선다. */
-    /**
-     * 걸음 ③·④ 를 채운다 — ★**뽑기에서도, 새로고침 복원에서도 같은 길**을 탄다.
-     * ⛔두 벌로 그리면 「복원한 장면」과 「방금 그린 장면」이 조용히 갈린다.
-     */
+    // RC41: seven explicit choices replace the automatic draw action.
     let cardsOpen = false;                              // 카드를 이미 열었나(뽑기·복원 공통 · 뽑기 되살림 막기)
-    const openCards = (picks) => {
+    let drawnTexts = [];
+    const openCards = (picks, animate = false) => {
+      if (cardsOpen) return;
       cardsOpen = true;
       const full = judgeToday(judgeInput(person, when),
         { tarot: { spread: picks.spread, picks: picks.cards } });
@@ -731,32 +794,37 @@ export function renderV2TodaySteps(person, when) {
          ⛔글자를 더하거나 빼지 않는다(자리 · 이름 · 칩 · 뜻 — 차례 그대로) · 뽑기 전 뒷면 셋(10c)은 그대로 가로다(위 backs). */
       const deck = document.createElement('div');
       deck.className = 'v2-step__deck v2-step__deck--stack';
-      const drawnTexts = stepThreeTexts(pack, tarotPack, full);
-      for (const c of drawnTexts) {
-        const slot = document.createElement('div');
-        slot.className = 'v2-step__slot';
-        const head = document.createElement('div');
-        head.className = 'v2-step__slot-head';
-        head.appendChild(line('t-caption v2-step__position', c.position));
-        head.appendChild(line('v2-step__card', c.cardName));
-        /* ★★**정방향도 알약으로 적는다**(2026-09-28 · `0311 §5` 2-c · T3 · 컴프 5a ② 「정방향」·「역방향」 두 상태).
-           글자: 역방향 = v2steps.reversed · 정방향 = i18n tarot.upright(있던 키 · ⛔새 키 0). */
-        if (c.reversed) head.appendChild(line('v2-step__reversed', t('v2steps.reversed')));
-        else head.appendChild(line('v2-step__upright', t('tarot.upright')));
-        slot.appendChild(head);
-        /* ★머리 줄 **아래** 뜻 전폭(25c `.tri` · 「뜻」 라벨 글자 0 · 조합 한 줄 0). */
-        slot.appendChild(line('v2-step__mean', c.meaning));
-        deck.appendChild(slot);
-      }
+      drawnTexts = stepThreeTexts(pack, tarotPack, full).map((c,i) => ({
+        ...c, cardId: full.tarot.positions[i].card.id,
+        position: t(RC41_POSITION_KEYS[i]),
+      }));
+      const savedProgress = readAction('today', when, null, stampOf(person, person.cal)).progress;
+      let readingIndex = Math.min(2, Math.max(0, Number(savedProgress && savedProgress.card) || 0));
+      const readCard = (index, moving) => {
+        readingIndex = index;
+        while (deck.children.length) deck.removeChild(deck.children[0]);
+        to4.hidden = true;
+        const reader = readingView(drawnTexts, index, {
+          animate: moving,
+          onNext: () => readCard(readingIndex + 1, true),
+          onReady: () => { if (readingIndex === 2) to4.hidden = false; },
+        });
+        deck.appendChild(reader);
+        if (moving) {
+          const heading = reader.querySelector('.t-h2');
+          heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true });
+        }
+        try { setScene('today', when, { progress: { step: 3, card: index } }, null, stampOf(person, person.cal)); } catch { /* session remains usable */ }
+      };
       s3.appendChild(deck);
       s3.appendChild(to4);
-      to4.hidden = false;                                // ★③ → ④ 손(카드를 연 뒤에만)
+      readCard(readingIndex, animate);
       const f = stepFourTexts(pack, full);
       s4.setAttribute('data-agree', f.agree);
       /* 컴프 8b ① 「오늘 한 문장」 카드. */
       const finalCard = document.createElement('div');
       finalCard.className = 'v2-step__final-card';
-      finalCard.appendChild(line('t-caption v2-step__final-label', t('v2steps.finalLabel')));
+      finalCard.appendChild(line('t-caption v2-step__final-label', t('v2steps.rc41.oneLine')));
       finalCard.appendChild(explainedLine('t-h2 v2-step__final', f.final));
       s4.appendChild(finalCard);
       /* 컴프 8b ② 반응 카드 — 걸음 ② 와 같은 틀(라벨 · 값 · 라벨 · 값). 위 줄 라벨 = 「오늘과 카드」(0309 §8-3). */
@@ -766,24 +834,35 @@ export function renderV2TodaySteps(person, when) {
       card4.appendChild(line('t-body v2-step__signal', f.signal));
       card4.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
       card4.appendChild(line('t-body v2-step__interp', f.interp));
-      s4.appendChild(card4);
+      const why = document.createElement('details');
+      why.className = 'rc41-why';
+      const whyLabel = document.createElement('summary');
+      whyLabel.textContent = t('v2steps.rc41.why');
+      why.appendChild(whyLabel);
+      why.appendChild(line('t-body', t('v2steps.rc41.whyBody')));
+      why.appendChild(card4);
+      if (texts.instrument === 'dice') {
+        s4.appendChild(line('t-body rc41-together', rc41Text('v2steps.rc41.together', {
+          animal: diceAnimal(trace.flow.day.pillar.branch),
+          card1: drawnTexts[0].cardName, card2: drawnTexts[1].cardName, card3: drawnTexts[2].cardName,
+        })));
+      }
       /* W3: 컴프 8b의 작은 카드 셋을 유지하고, 이미 뽑은 뜻과 정/역을 다시 펼친다. */
       const mini = document.createElement('div');
       mini.className = 'v2-step__mini-deck';
       for (const c of drawnTexts) {
         const m = document.createElement('div');
         m.className = 'v2-step__mini';
+        m.appendChild(cardImage(c.cardId, t(CARD_COPY_KEYS[c.cardId].picture), c.reversed));
         m.appendChild(line('t-caption v2-step__position', c.position));
-        const box = document.createElement('div');
-        box.className = 'v2-step__mini-face';
-        box.appendChild(line('v2-step__mini-name', c.cardName));
-        m.appendChild(box);
+        m.appendChild(line('t-caption v2-step__mini-name', c.cardName));
+        m.appendChild(line('t-caption rc41-orientation', t(c.reversed ? 'v2steps.rc41.reversed' : 'v2steps.rc41.upright')));
         mini.appendChild(m);
       }
       const review = document.createElement('details');
       review.className = 'v2-step__card-review';
       const reviewLabel = document.createElement('summary');
-      reviewLabel.textContent = t('v2steps.reviewCards');
+      reviewLabel.textContent = t('v2steps.rc41.readAgain');
       review.appendChild(reviewLabel);
       for (const c of drawnTexts) {
         const item = document.createElement('div');
@@ -791,12 +870,15 @@ export function renderV2TodaySteps(person, when) {
         item.appendChild(line('t-caption v2-step__position', c.position));
         item.appendChild(line('t-body v2-step__review-name', c.cardName));
         item.appendChild(line(c.reversed ? 'v2-step__reversed' : 'v2-step__upright',
-          c.reversed ? t('v2steps.reversed') : t('tarot.upright')));
+          c.reversed ? t('v2steps.rc41.reversed') : t('v2steps.rc41.upright')));
         item.appendChild(line('v2-step__mean', c.meaning));
         review.appendChild(item);
       }
       mini.appendChild(review);
       s4.appendChild(mini);
+      s4.appendChild(line('t-caption', t('v2steps.rc41.doToday')));
+      s4.appendChild(line('t-body rc41-do-today', drawnTexts[1].meaning));
+      s4.appendChild(why);
       /* ★★다시 열기 한 장(판 RC33-W 23a · 판정 0428 §5 R5) — 작은 카드 셋 **바로 아래**(걸음 아님 · 새 슬롯 0).
          새로 뽑은 직후(fresh)에는 서지 않고 그날 문장만 남긴다 · 플래그 꺼짐 = DOM 0 · 저장 0. */
       finalSeen = f.final;
@@ -817,7 +899,7 @@ export function renderV2TodaySteps(person, when) {
       goHome.setAttribute('data-role', 'goHome');
       goHome.textContent = t('common.goHome');
       s4.appendChild(goHome);
-      draw.hidden = true;
+      while (backs.children.length) backs.removeChild(backs.children[0]);
       /* ★뽑은 뒤 걸음 2 요약 줄은 내려간다(5a ② 에 없다) — 머리 알약은 「타로」 하나만 남는다.
          ⚠️최소 DOM 판(`0278-walk`)의 대역에는 removeChild 가 없다 — 그 판은 숨김으로 같은 뜻을 든다. */
       if (typeof s3.removeChild === 'function' && summaryHead.parentNode === s3) s3.removeChild(summaryHead);
@@ -825,15 +907,21 @@ export function renderV2TodaySteps(person, when) {
       backs.hidden = true;                               // 뒷면은 앞면으로 넘어간다(5a ① → ②)
     };
 
-    draw.addEventListener('click', () => {
-      const chosen = pickThree(person, when);           // 사용자의 세 장(자리마다 하나)
-      /* ★도장은 **이 화면이 그리는 사람**이다(`0290` §2-② · (104)) — ⛔저장소의 「나」를 따로 읽지 않는다. */
-      const { picks } = setPicksOnce('today', when, { spread: SPREAD, cards: chosen }, null, stampOf(person, person.cal));
-      openCards(picks);
-      showStep(3);                                  // 같은 걸음에서 카드만 연다(포커스 이동 없음)
-    });
-    s2.appendChild(to3);                                // ★반응 카드 아래 「다음」(네 도구 · 8a 부품)
-    s3.appendChild(draw);                               // ★뽑기 전 = 걸음 ③ 화면(컴프 4b~4d ④ · 5a ①)
+    let localSelection = { slots: [], cards: [] };
+    const chooseCard = (slot) => {
+      if (cardsOpen) return { picks: true };
+      let state;
+      try { state = appendTodayPick(person, when, slot); }
+      catch {
+        if (!localSelection.slots.includes(slot)) {
+          localSelection = { slots: [...localSelection.slots, slot], cards: [...localSelection.cards, deckOrder(personIdOf(person), when)[slot]] };
+        }
+        state = { selection: localSelection, picks: localSelection.cards.length === 3 ? { spread: SPREAD, cards: localSelection.cards } : null };
+      }
+      localSelection = state.selection || localSelection;
+      return state;
+    };
+    s2.appendChild(to3);
     body.appendChild(s3);
     body.appendChild(s4);
 
@@ -855,8 +943,29 @@ export function renderV2TodaySteps(person, when) {
     const saved = readAction('today', when, null, stampOf(person, person.cal));
     const at = Number(saved.progress && saved.progress.step);
     reopenedAtFour = at === 4;                          // 「④ 를 마치고 다시 연 것」 — 다시 열기 한 장의 유일한 조건(시계 0)
-    if (saved.picks) openCards(saved.picks);            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
-    if (saved.tool && saved.tool.opened) act.click();   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
+    if (saved.picks) {
+      openCards(saved.picks);
+      if (reopenedAtFour) {
+        const revisit = document.createElement('div'); revisit.className = 'rc41-revisit';
+        revisit.appendChild(line('t-caption', t('v2steps.rc41.todayCards')));
+        const images = document.createElement('div'); images.className = 'v2-step__mini-deck';
+        for (const c of drawnTexts) images.appendChild(cardImage(c.cardId, t(CARD_COPY_KEYS[c.cardId].picture), c.reversed));
+        revisit.appendChild(images);
+        revisit.appendChild(line('t-body', t('v2steps.rc41.revisit')));
+        // First on the revisited final screen, after the progress bar.
+        const rest = [...s4.children];
+        while (s4.children.length) s4.removeChild(s4.children[0]);
+        s4.appendChild(rest.shift()); s4.appendChild(revisit);
+        for (const child of rest) s4.appendChild(child);
+      }
+    } else {
+      localSelection = saved.selection || localSelection;
+      backs.appendChild(selectionView(localSelection, chooseCard, picks => {
+        openCards(picks, true);
+        showStep(3);
+      }));
+    }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
+    if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
   });
   mountSteps();

@@ -22,7 +22,8 @@
  * @module web/actionStore
  */
 import { dayIndex } from '../engine/element.js';
-import { selfStamp, isMine, STAMP_FIELD } from './selfStamp.js';
+import { selfStamp, stampOf, isMine, STAMP_FIELD } from './selfStamp.js';
+import { deckOrder } from '../engine/tarot2/spread.js';
 
 /** 키 앞자리 — `lumi:action:<face>:<date>`(10장 §3). */
 export const KEY_PREFIX = 'lumi:action';
@@ -107,7 +108,9 @@ export function sweep(today) {
 /** 날것 읽기 — 없거나 깨졌으면 `null`. ⛔깨진 값을 고쳐 쓰지 않는다(버린다). */
 function readRaw(key) {
   const store = safeStorage();
-  const raw = store ? store.getItem(key) : _memory.get(key);
+  let raw;
+  try { raw = _memory.has(key) ? _memory.get(key) : store ? store.getItem(key) : null; }
+  catch { raw = _memory.get(key); }
   if (raw == null) return null;
   try {
     const v = JSON.parse(raw);
@@ -122,7 +125,7 @@ function writeRaw(face, when, state, pairId = null) {
   const raw = JSON.stringify(state);
   const store = safeStorage();
   if (store) {
-    try { store.setItem(actionKey(face, when, pairId), raw); return; } catch { /* 용량 초과 → 폴백 */ }
+    try { store.setItem(actionKey(face, when, pairId), raw); _memory.delete(actionKey(face, when, pairId)); return; } catch { /* 용량 초과 → 폴백 */ }
   }
   _memory.set(actionKey(face, when, pairId), raw);
 }
@@ -146,7 +149,23 @@ export function readAction(face, when, pairId = null, self = selfStamp()) {
     picks: v && v.picks ? v.picks : null,
     tool: v && v.tool ? v.tool : null,
     progress: v && v.progress ? v.progress : null,
+    ...(face === 'today' ? { selection: v && v.selection ? v.selection : null } : {}),
   };
+}
+
+/** RC41: the first seven seats use the unchanged engine order. Only append, never replace. */
+export function appendTodayPick(person, when, slot) {
+  if (!Number.isInteger(slot) || slot < 0 || slot > 6) throw new TypeError('actionStore: slot must be 0..6');
+  const self = stampOf(person, person.cal);
+  const cur = readAction('today', when, null, self);
+  if (cur.picks) return cur;
+  const selection = cur.selection || { slots: [], cards: [] };
+  if (selection.slots.includes(slot)) return cur;
+  const order = deckOrder(`p:${person.birth}`, when);
+  const next = { slots: [...selection.slots, slot], cards: [...selection.cards, order[slot]] };
+  writeRaw('today', when, { ...cur, selection: next, [STAMP_FIELD]: self });
+  if (next.cards.length === 3) setPicksOnce('today', when, { spread: 'today-3', cards: next.cards }, null, self);
+  return readAction('today', when, null, self);
 }
 
 /**
@@ -174,6 +193,7 @@ export function setPicksOnce(face, when, picks, pairId = null, self = selfStamp(
 export function setScene(face, when, patch, pairId = null, self = selfStamp()) {
   if (!patch || typeof patch !== 'object') throw new TypeError('actionStore: patch must be an object');
   if ('picks' in patch) throw new TypeError('actionStore: picks goes through setPicksOnce (10 §2 first-choice-fixed)');
+  if ('selection' in patch) throw new TypeError('actionStore: selection goes through appendTodayPick');
   const cur = readAction(face, when, pairId, self);
   const next = { ...cur, ...patch, [STAMP_FIELD]: self };
   const key = actionKey(face, when, pairId);

@@ -1,3 +1,4 @@
+import { miniTodayDriver, enterTodayCards, walkTodayCards } from '../tools/_today-walk.mjs';
 import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
 /**
  * RC38-UX 잠금 — UX 검수 C 묶음 C-7 · C-12 · 글자 표(판정 `0442` §2 · §3 · `0443` · 브리프 `_workspace/design/RC38-UX/brief.md`).
@@ -32,7 +33,7 @@ class El {
     this.style = {};
   }
   set textContent(v) { this._text = v == null ? '' : String(v); this.children = []; }
-  get textContent() { return this._text; }
+  get textContent() { return this._text + this.children.map(c => c.textContent).join(''); }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
   querySelector(selector) {
@@ -45,8 +46,9 @@ class El {
   }
   focus(options) { document.activeElement = this; this.focusOptions = options; }
   addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
-  appendChild(n) { this.children.push(n); n.parent = this; return n; }
+  appendChild(n) { this.children.push(n); n.parent = this; n.parentNode = this; return n; }
   append(...n) { for (const c of n) this.appendChild(typeof c === 'string' ? Object.assign(new El('#text'), { _text: c }) : c); }
+  removeChild(n) { const i = this.children.indexOf(n); assert.ok(i >= 0); this.children.splice(i, 1); n.parent = n.parentNode = null; return n; }
   replaceChildren(...n) { this.children = []; this.append(...n); }
   replaceWith(n) { const p = this.parent; if (!p) return; const i = p.children.indexOf(this); p.children[i] = n; n.parent = p; }
   click() { for (const fn of this._listeners.click || []) fn({ type: 'click' }); }
@@ -139,11 +141,11 @@ async function mount(when) {
   await new Promise((r) => setTimeout(r, 0));
   return root;
 }
-function walkToFour(root) {
-  for (const cls of ['v2-step__next', 'v2-step__act', 'v2-step__to3', 'v2-step__draw', 'v2-step__to4']) {
-    const b = root.find((n) => has(n, cls) && !n.hidden);
-    if (b) b.click();
-  }
+async function walkToFour(root) {
+  const driver = miniTodayDriver(root);
+  await enterTodayCards(driver);
+  await walkTodayCards(driver);
+  await driver.click('v2-step__to4');
 }
 const stepEl = (root, n) => root.find((x) => has(x, `v2-step--${n}`));
 /** ④ 의 끝 차례 — 작은 카드 셋 뒤 형제들의 이름. */
@@ -159,12 +161,12 @@ test('T3 ★25a 걸음 ④ — 머리 카드 0 · 공유 → 맺음 한 줄 → 
   freshStart({ [V2_SHARE_FLAG]: true, [REVISIT_FLAG]: true });
   const when = '2026-11-02';
   const first = await mount(when);
-  walkToFour(first);
+  await walkToFour(first);
   const s4 = stepEl(first, 4);
   assert.ok(s4 && !s4.hidden, '④ 에 못 닿았다');
   assert.equal(s4.all((n) => has(n, 'v2-step__head')).length, 0, '★④ 에 머리 카드가 남았다');
   assert.equal(s4.all((n) => has(n, 'v2-step__count')).length, 0, '★④ 에 「걸음 4 / 4」 가 남았다');
-  assert.deepEqual(tailOf(s4), ['share', 'doneLine', 'goHome'], '★공유 아래 차례');
+  assert.deepEqual(tailOf(s4), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'share', 'doneLine', 'goHome'], '★공유 아래 차례');
   const done = s4.find((n) => ROLE(n, 'doneLine'));
   assert.equal(done.textContent, t('v2steps.doneLine'));
   assert.ok(has(done, 't-body'), '맺음 한 줄 = t-body');
@@ -176,44 +178,36 @@ test('T3 ★25a 걸음 ④ — 머리 카드 0 · 공유 → 맺음 한 줄 → 
   /* 다시 열기 — 회수 카드가 선 날: 회수 → 공유 → 맺음 → 홈으로 */
   const again = await mount(when);
   const s4b = stepEl(again, 4);
-  assert.deepEqual(tailOf(s4b), ['revisit', 'share', 'doneLine', 'goHome'], '★다시 열기 차례');
+  assert.deepEqual(tailOf(s4b), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'revisit', 'share', 'doneLine', 'goHome'], '★다시 열기 차례');
 
   /* 공유 꺼짐 — 맺음 · 홈으로는 작은 카드 셋 바로 뒤에 그대로 선다 */
   freshStart({ [V2_SHARE_FLAG]: false, [REVISIT_FLAG]: false });
   const off = await mount('2026-11-03');
-  walkToFour(off);
-  assert.deepEqual(tailOf(stepEl(off, 4)), ['doneLine', 'goHome'], '공유 꺼짐 차례');
+  await walkToFour(off);
+  assert.deepEqual(tailOf(stepEl(off, 4)), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'doneLine', 'goHome'], '공유 꺼짐 차례');
 });
 
-test('T4 ★25c 걸음 ③ — 뽑기 전 뒷면 셋(10c 그대로) · 뽑은 뒤 세로 셋(자리 · 이름 · 칩 한 줄 + 해석 전폭)', async () => {
+test('T4 RC41 — 일곱 뒷면에서 셋 선택 · 자리별 한 장씩 그림·이름·정역·해석', async () => {
   freshStart({ [V2_SHARE_FLAG]: false, [REVISIT_FLAG]: false });
   const root = await mount('2026-11-04');
-  for (const cls of ['v2-step__next', 'v2-step__act', 'v2-step__to3']) root.find((n) => has(n, cls) && !n.hidden).click();
+  const driver = miniTodayDriver(root);
+  await enterTodayCards(driver);
   const s3 = stepEl(root, 3);
-  const backs = s3.find((n) => has(n, 'v2-step__backs'));
-  assert.equal(backs.children.length, 3, '뽑기 전 뒷면 셋');
-  assert.equal(backs.hidden, false);
-  assert.equal(s3.all((n) => has(n, 'v2-step__deck')).length, 0, '뽑기 전엔 카드 앞면 0');
-  s3.find((n) => has(n, 'v2-step__draw')).click();
-  const deck = s3.find((n) => has(n, 'v2-step__deck'));
-  assert.ok(has(deck, 'v2-step__deck--stack'), '★뽑은 뒤 = 세로 쌓기 꼴');
-  assert.equal(deck.children.length, 3);
+  assert.equal(s3.all(n => has(n, 'rc41-pick')).length, 7);
+  assert.equal(s3.all(n => has(n, 'rc41-card-image')).length, 0);
   const positions = [];
-  for (const row of deck.children) {
-    assert.ok(has(row, 'v2-step__slot'));
-    assert.equal(row.children.length, 2, '한 자리 = 머리 줄 + 해석');
-    const [head, mean] = row.children;
-    assert.ok(has(head, 'v2-step__slot-head'), '머리 줄');
-    const parts = head.children.map((c) => c.className.split(' ').find((x) => x.startsWith('v2-step__')));
-    assert.equal(parts.length, 3);
-    assert.equal(parts[0], 'v2-step__position');
-    assert.equal(parts[1], 'v2-step__card');
-    assert.ok(['v2-step__upright', 'v2-step__reversed'].includes(parts[2]), `칩 — ${parts[2]}`);
-    assert.ok(has(mean, 'v2-step__mean') && mean.textContent.length > 0, '해석 전폭');
-    positions.push(head.children[0].textContent);
-  }
-  assert.deepEqual(positions, ['지금', '움직임', '앞으로']);
-  assert.equal(backs.hidden, true, '뽑은 뒤 뒷면은 내려간다');
+  await walkTodayCards(driver, { onRead: () => {
+    const reader = s3.find(n => has(n, 'rc41-reader'));
+    assert.equal(s3.all(n => has(n, 'rc41-reader')).length, 1);
+    assert.equal(reader.all(n => has(n, 'rc41-card-image')).length, 1);
+    for (const cls of ['rc41-name', 'rc41-picture', 'rc41-ordinary', 'v2-step__mean'])
+      assert.ok(reader.find(n => has(n, cls)).textContent.length > 0, cls);
+    const name = reader.find(n => has(n, 'rc41-name')).textContent;
+    assert.ok(name.endsWith(KO.v2steps.rc41.upright) || name.endsWith(KO.v2steps.rc41.reversed));
+    positions.push(reader.find(n => has(n, 'rc41-read-title')).textContent);
+  } });
+  assert.deepEqual(positions, Object.values(KO.v2steps.rc41.position));
+  assert.equal(s3.all(n => has(n, 'rc41-pick')).length, 0);
 });
 
 /* ══ T5 홈 ══ */
@@ -245,7 +239,7 @@ test('T5b ★조건 = 그날 장면 진행값 step 4(새 저장 0) — 걸어서
   const when = '2026-11-05';
   assert.notEqual(Number((readAction('today', when).progress || {}).step), 4, '걷기 전');
   const root = await mount(when);
-  walkToFour(root);
+  await walkToFour(root);
   assert.equal(Number((readAction('today', when).progress || {}).step), 4, '★기본 도장(selfStamp)으로 ④ 진행값이 읽혀야 홈이 같은 값을 본다');
   const app = read('web/app.js');
   const m = app.match(/todayDone:\s*([^\n]+)/);

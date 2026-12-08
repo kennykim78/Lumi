@@ -264,12 +264,29 @@ test('A3/A4 실제 DOM: 합류 입력·버튼 복구와 홈의 입력/대화상�
   } finally { await browser.close(); }
 });
 
-test('A5b 같은 걸음에서 카드 뽑기는 걸음 전환 포커스를 요청하지 않는다', () => {
-  const draw = el('button'), calls = [];
-  const code = between(steps, "    draw.addEventListener('click', () => {", '    s2.appendChild(to3);');
-  new Function('draw', 'pickThree', 'person', 'when', 'setPicksOnce', 'SPREAD', 'stampOf', 'openCards', 'showStep', code)(
-    draw, () => [], {}, '2026-11-27', () => ({ picks: [] }), 'spread', () => null, () => {}, (...args) => calls.push(args));
-  click(draw); assert.deepEqual(calls, [[3]]);
+test('A5b RC41 선택 중 다음 뒷면으로 포커스 · 읽기 전환은 카드 제목으로', async () => {
+  const { installEnv, SAMPLES } = await import('../tools/measure/0278-walk.mjs');
+  const { miniTodayDriver, enterTodayCards, walkTodayCards } = await import('../tools/_today-walk.mjs');
+  const { renderV2TodaySteps } = await import('./screens/v2-today-steps.js');
+  const { _resetMemory } = await import('./actionStore.js');
+  const { initI18n } = await import('./i18nClient.js');
+  installEnv(); _resetMemory(); await initI18n('ko');
+  const sample = SAMPLES[0];
+  const root = renderV2TodaySteps({birth: sample.birth, hour: sample.hour}, sample.when);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const driver = miniTodayDriver(root);
+  await enterTodayCards(driver);
+  await walkTodayCards(driver, { onPick: index => {
+    if (index < 2) {
+      assert.equal(document.activeElement.getAttribute('data-slot'), String(index + 1));
+      assert.deepEqual(document.activeElement.focusOptions, {preventScroll:true});
+    }
+  }, onRead: index => {
+    const active = document.activeElement;
+    assert.ok(active.className.includes('rc41-read-title'));
+    assert.equal(active.parentNode.getAttribute('data-index'), String(index));
+    assert.deepEqual(active.focusOptions, {preventScroll:true});
+  } });
 });
 
 test('A5 오늘 걸음: 클릭만 제목으로 focus, 복원 0, preventScroll·윤곽선 불변 (Chromium N=3)', async () => {

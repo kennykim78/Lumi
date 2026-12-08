@@ -50,11 +50,13 @@ test('W4 ★★완주는 **누른 뒤에만** 난다 — 노드가 있다고 ✅
      앞 판 하네스가 **뽑기를 안 누르고 4/4** 를 냈다(거짓 완주 · `OPEN-1 §6` 이 경고한 그 유인).
      ⇒ 이 잠금은 그 구멍을 **닫힌 채로** 둔다: 숨김 상태와 내용까지 봐야 ✅ 다. */
   const src = readFileSync(new URL('./0278-walk.mjs', import.meta.url), 'utf8');
-  assert.match(src, /v2-step__draw/, '★뽑기 버튼을 안 찾는다 — 누르지 않고 완주가 난다');
-  assert.match(src, /draw\.click\(\)/, '★뽑기를 **누르지** 않는다');
-  assert.match(src, /s3\.hidden/, '★걸음 ③ 의 **숨김 상태**를 안 본다(존재만 보면 거짓 완주)');
-  assert.match(src, /s4\.hidden/, '★걸음 ④ 의 숨김 상태를 안 본다');
-  assert.match(src, /cards\.length !== 3/, '★카드 **셋**을 안 센다');
+  const shared = readFileSync(new URL('../_today-walk.mjs', import.meta.url), 'utf8');
+  assert.match(src, /walkTodayCards\(driver/);
+  assert.match(shared, /driver\.click\('rc41-pick', slot\)/, '실제 자리 버튼을 눌러야 한다');
+  assert.match(shared, /assert\.equal\(slots\.length, 3\)/);
+  assert.match(shared, /await driver\.ready\(index\)/);
+  assert.match(src, /s3\.hidden/);
+  assert.match(src, /s4\.hidden/);
 });
 
 /**
@@ -73,7 +75,7 @@ test('W5 ★★걸음 ④ — 「오늘 한 문장」 카드가 반응 카드보
   /** 판정 — 자식 목록에서 두 카드가 **각각 하나뿐**이고 한 문장이 앞인가. 모르면(없거나 둘) 던진다. */
   const finalFirst = (kids) => {
     const fi = kids.flatMap((c, i) => (has(c, 'v2-step__final-card') ? [i] : []));
-    const ri = kids.flatMap((c, i) => (has(c, 'v2-step__reaction') ? [i] : []));
+    const ri = kids.flatMap((c, i) => (has(c, 'rc41-why') && c.all(n => has(n, 'v2-step__reaction')).length === 1 ? [i] : []));
     if (fi.length !== 1 || ri.length !== 1) throw new Error(`★두 카드가 하나씩이 아니다 — 한 문장 ${fi.length} · 반응 ${ri.length}`);
     return fi[0] < ri[0];
   };

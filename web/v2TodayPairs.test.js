@@ -1,4 +1,6 @@
 /**
+ * RC41 개정: 네 도구 × 12상태. 선택한 뒷면/이미지는 접근 이름을 값으로 읽는다.
+ * 버튼 내부 글자는 버튼 계약으로 검증하고, 세 종류의 결함 주입으로 짝 검사가 살아 있음을 확인한다.
  * ★★오늘 면 「라벨만 있고 값이 없다」 잠금 — 판정 `0311 §5-2` 새 잠금(진짜 브라우저).
  *
  * ★**한 줄**: 도구 넷 × 걸음 넷(①·②·②반응·③전·③후·④)의 **보이는** 화면에서
@@ -58,7 +60,7 @@ function slotValues(slot, names = null) {
 /** 라벨 어휘 — 디스크에서만 뜬다. */
 function labelVocabulary() {
   const layers = [ko.layerToday, ko.layerMonth, ko.layerYear, ko.layerDaeun];
-  const out = new Set([ko.instrumentLabel, ko.interpLabel, ko.finalLabel, ko.step4Signal, ko.crystalOuter, ko.signalLabel]);
+  const out = new Set([ko.instrumentLabel, ko.interpLabel, ko.rc41.oneLine, ko.step4Signal, ko.crystalOuter, ko.signalLabel]);
   for (const l of layers) {
     out.add(ko.layerSignal.replace('{layer}', l));
     out.add(ko.crystalInner.replace('{layer}', l));
@@ -66,7 +68,8 @@ function labelVocabulary() {
   /* 「걸음 n」 요약 라벨(컴프 4a · 4b ④) — i18n 에 있을 때만(없으면 그 노드도 없다). */
   if (typeof ko.stepName === 'string') for (let n = 1; n <= 4; n += 1) out.add(ko.stepName.replace('{n}', String(n)));
   for (const s of ['{pillar_y}', '{pillar_m}', '{pillar_d}', '{pillar_h}']) for (const v of slotValues(s)) out.add(v);
-  for (const v of slotValues('{position}', ['now', 'motion', 'next'])) out.add(v);
+  for (const v of Object.values(ko.rc41.position)) out.add(v);
+  for (const key of ['meaning','doToday','pictureLabel','cardMeaning','forMe']) out.add(ko.rc41[key]);
   for (const v of out) assert.equal(typeof v, 'string', '★라벨 어휘에 빈 칸이 있다');
   return [...out];
 }
@@ -94,14 +97,16 @@ function measureInPage({ labels, counts, groupHeads }) {
   const prevVis = (el) => { let n = el.previousElementSibling; while (n && !vis(n)) n = n.previousElementSibling; return n; };
   const all = [...root.querySelectorAll('*')].filter(vis);
   const bad = [];
-  let pairs = 0; let group = 0; let decoSkipped = 0;
+  let pairs = 0; let group = 0; let decoSkipped = 0; let namedImages = 0;
   /* ⛔버튼 글자는 라벨이 아니다 — 「다음」(자리 이름 `next`)과 「다음」(넘김 손)이 같은 글자다. */
   const isLabel = (el) => leaf(el) && el.tagName !== 'BUTTON' && !el.closest('button') && LABELS.has(txt(el));
   const hasValue = (lab) => {
     const n = nextVis(lab);
     if (!n) return false;
     const v = txt(n);
-    return !!v && !LABELS.has(v) && !COUNTS.has(v);
+    const image = n.matches('img[alt],[role=img][aria-label]') ? n : n.querySelector('img[alt],[role=img][aria-label]');
+    const namedImage = image && vis(image) && (image.getAttribute('alt') || image.getAttribute('aria-label'))?.trim();
+    return !!namedImage || (!!v && !LABELS.has(v) && !COUNTS.has(v));
   };
   for (const el of all) {
     if (hiddenDeco(el)) continue;
@@ -112,7 +117,7 @@ function measureInPage({ labels, counts, groupHeads }) {
       bad.push({ kind: 'label-no-value', text: txt(el), next: n ? txt(n) : null });
       continue;
     }
-    if (leaf(el) && el.tagName !== 'BUTTON' && [...txt(el)].length === 1) {
+    if (leaf(el) && !el.closest('button') && [...txt(el)].length === 1) {
       const p = prevVis(el);
       if (!(p && isLabel(p))) bad.push({ kind: 'bare-one-letter', text: txt(el) });
     }
@@ -131,10 +136,13 @@ function measureInPage({ labels, counts, groupHeads }) {
     /* 걸음 칸(네 칸 표시)의 칸 — 컴프 4a 가 그린 글자 없는 장식이다. 부모가 같은 크기 형제 넷을 든다. */
     const sibs = el.parentElement ? [...el.parentElement.children] : [];
     const isBarCell = sibs.length === 4 && sibs.every((s) => !txt(s) && s.getBoundingClientRect().height <= 4);
+    // RC41 named images/back faces are content, not empty boxes; unnamed images still fail.
+    const image = el.closest('img[alt],[role=img][aria-label]');
+    if (image && (image.getAttribute('alt') || image.getAttribute('aria-label'))?.trim()) { namedImages += 1; continue; }
     if (hiddenDeco(el) || isBarCell) { decoSkipped += 1; continue; }
     bad.push({ kind: 'empty-box', tag: el.tagName.toLowerCase(), w: Math.round(r.width), h: Math.round(r.height) });
   }
-  return { bad, pairs, group, decoSkipped };
+  return { bad, pairs, group, decoSkipped, namedImages };
 }
 
 /**
@@ -161,9 +169,16 @@ function screenFacts({ stepName2, counts, cardLabels = [] }) {
     summaries,
     buttons: [...document.querySelectorAll('.v2-steps button')].filter(vis).map(txt),
     leaves: leaves.map(txt),
-    /* 걸음 칸 밖 aria-hidden 무리 중 **크기 있는 자식 셋**을 든 것 — 카드 뒷면 줄(5a ①) 후보. */
-    backRows: step ? [...step.querySelectorAll('[aria-hidden="true"]')].filter((e) => vis(e) && e.children.length === 3
-      && [...e.children].every((c) => c.getBoundingClientRect().height > 40)).length : 0,
+    actions: [...document.querySelectorAll('.v2-steps button')].filter(e => vis(e) && !e.disabled).map(txt),
+    picks: [...document.querySelectorAll('.rc41-pick')].filter(vis).map(e=>({slot:e.dataset.slot,label:e.getAttribute('aria-label')})),
+    reading: (() => {
+      const r = document.querySelector('.rc41-reader');
+      if (!r || !vis(r)) return null;
+      return {index:Number(r.dataset.index),name:txt(r.querySelector('.rc41-name')),
+        reversed:r.querySelector('img').dataset.reversed==='true',meaning:txt(r.querySelector('.v2-step__mean')),
+        picture:txt(r.querySelector('.rc41-picture')),ordinary:txt(r.querySelector('.rc41-ordinary')),
+        images:r.querySelectorAll('img').length,position:txt(r.querySelector('.rc41-read-title'))};
+    })(),
     /* 라벨 잎의 **부모 카드** 안쪽 여백(계산값) — 걸음 ④ 「오늘 한 문장」 카드 ↔ 반응 카드(8-4). */
     cardPadding: Object.fromEntries(cardLabels.map((l) => {
       const lab = leaves.find((e) => txt(e) === l);
@@ -174,7 +189,9 @@ function screenFacts({ stepName2, counts, cardLabels = [] }) {
 
 const STATES = Object.freeze({
   '1-step1': '①', '2-step2': '②', '3-step2-reaction': '②반응',
-  '3p-step3-pre': '③전', '4-step3': '③후', '5-step4': '④',
+  '3p-step3-pre': '③전', '3p-pick-1':'③선택1', '3p-pick-2':'③선택2',
+  '4-step3-card-0':'③읽기1', '4-step3-card-1':'③읽기2', '4-step3-card-2':'③읽기3',
+  '4-step3': '③후', '5-step4': '④', '5-step4-why':'④근거',
 });
 
 let walked = null;
@@ -188,6 +205,7 @@ function walk() {
        「풀이」 라벨을 뺐으므로 예외 목록을 비운다(비워 둔 채 남기면 다음에 같은 꼴이 조용히 통과한다 — 목록은 빈 것으로 든다). */
     const groupHeads = [];
     const seen = [];
+    const controls = [];
     const rows = await browserWalk(SAMPLES, {
       shots: false,
       outDir: mkdtempSync(join(tmpdir(), 'v2pairs-')),
@@ -195,11 +213,32 @@ function walk() {
         if (!STATES[name]) return;
         const inst = await page.locator('[data-instrument]').first().getAttribute('data-instrument');
         const got = await page.evaluate(measureInPage, { labels, counts, groupHeads });
-        const screen = await page.evaluate(screenFacts, { stepName2: ko.stepName.replace('{n}', '2'), counts, cardLabels: [ko.finalLabel, ko.step4Signal] });
+        if (inst === 'dice' && name === '3p-step3-pre') {
+          // Observe defects through the same meter, then remove only the injected node.
+          for (const kind of ['bare-one-letter', 'empty-box', 'label-no-value']) {
+            await page.evaluate(({kind, label}) => {
+              const control = document.createElement('div'); control.id = 'rc41-pair-control';
+              if (kind === 'bare-one-letter') control.textContent = 'X';
+              if (kind === 'empty-box') {
+                control.setAttribute('role','img');
+                control.style.cssText = 'width:50px;height:50px;border:1px solid currentColor';
+              }
+              if (kind === 'label-no-value') {
+                const p = document.createElement('p'); p.textContent = label; control.append(p);
+              }
+              document.querySelector('.v2-step--3').append(control);
+            }, {kind, label:ko.rc41.forMe});
+            try {
+              const mutated = await page.evaluate(measureInPage, {labels, counts, groupHeads});
+              controls.push({kind, detected:mutated.bad.some(b=>b.kind===kind)});
+            } finally { await page.locator('#rc41-pair-control').evaluate(el=>el.remove()); }
+          }
+        }
+        const screen = await page.evaluate(screenFacts, { stepName2: ko.stepName.replace('{n}', '2'), counts, cardLabels: [ko.rc41.oneLine, ko.step4Signal] });
         seen.push({ instrument: inst, state: STATES[name], ...got, screen });
       },
     });
-    return { SAMPLES, rows, seen };
+    return { SAMPLES, rows, seen, controls };
   })();
   return walked;
 }
@@ -224,7 +263,8 @@ test('L0 네 판 완주 — 못 걸으면 잠금이 뜻이 없다', OPTS, async 
 });
 
 test('L1 ★★라벨만 있고 값이 없다 0 · 라벨 없는 한 글자 0 · 빈 상자 0 — 도구 넷 × 걸음 넷', OPTS, async (t) => {
-  const { seen } = await walk();
+  const { seen, controls } = await walk();
+  assert.deepEqual(controls, ['bare-one-letter','empty-box','label-no-value'].map(kind=>({kind,detected:true})));
   const bad = seen.flatMap((s) => s.bad.map((b) => ({ at: `${s.instrument} ${s.state}`, ...b })));
   const tools = new Set(seen.map((s) => s.instrument));
   const states = new Set(seen.map((s) => s.state));
@@ -233,20 +273,22 @@ test('L1 ★★라벨만 있고 값이 없다 0 · 라벨 없는 한 글자 0 ·
     + ` · 장식 제외(예외) ${seen.reduce((a, s) => a + s.decoSkipped, 0)}`);
   t.diagnostic(`우는 자리 ${bad.length}: ${JSON.stringify(bad)}`);
   assert.equal(tools.size, 4, '★도구 넷을 다 안 쟀다');
-  for (const st of ['①', '②', '②반응', '③전', '③후', '④']) assert.ok(states.has(st), `★걸음 상태 ${st} 를 안 쟀다`);
+  for (const st of Object.values(STATES)) assert.ok(states.has(st), `★걸음 상태 ${st} 를 안 쟀다`);
+  assert.equal(seen.length, 4 * Object.keys(STATES).length, '네 도구의 선택·읽기·접힘/펼침 전수');
+  t.diagnostic(`접근 이름 있는 이미지/뒷면 ${seen.reduce((n,s)=>n+s.namedImages,0)} · 버튼 내부 문자 제외`);
   assert.deepEqual(bad, [], `★라벨↔값 짝이 깨진 자리 ${bad.length}`);
 });
 
 /* ── ★★수락 2-b(`0311 §5` · T2 · §3 8-2) — 뽑기는 **따로 선 걸음 ③ 화면**에서만 · 네 도구 ─────────────
    「뽑기」가 보이는 화면 = 걸음 ③ 하나 · 걸음 칸 3/4 · 보이는 걸음 수 글자 = 「걸음 3 / 4」 뿐 · 「걸음 2」 요약 줄 1(값 있음).
    ② 반응 화면 = 버튼 「다음」 하나 · {q3}·「뽑기」 0. ⛔한 도구로 초록 금지 — 넷 다 잰다. */
-test('A2 ★★걸음 ③ 뽑기 전이 따로 선다 — 네 도구 · 걸음 표시 3 / 4 · 걸음 2 요약 줄 1 · ② 반응 뒤 「다음」', OPTS, async () => {
+test('A2 RC41 — 별도 걸음 ③ 일곱 선택지 · 3/4 · 요약 · ② 반응 뒤 카드 고르기', OPTS, async () => {
   const { seen } = await walk();
-  const draw = ko.drawCta;
+  const draw = ['1','2','3','4','5','6','7'];
   const count3 = ko.stepCount.replace('{n}', '3').replace('{total}', '4');
-  const q3 = slotValues('{q3}', ['today'])[0];
+  const q3 = ko.rc41.tarotTitle;
   assert.equal(typeof q3, 'string', '재료표에서 {q3} · today 를 못 집었다');
-  const withDraw = seen.filter((s) => s.screen.buttons.includes(draw));
+  const withDraw = seen.filter((s) => s.state === '③전');
   assert.deepEqual([...new Set(withDraw.map((s) => s.instrument))].sort(), ['almanac', 'crystal', 'dice', 'pendulum'],
     '★「뽑기」가 선 화면을 네 도구에서 다 못 봤다');
   for (const s of withDraw) {
@@ -258,12 +300,13 @@ test('A2 ★★걸음 ③ 뽑기 전이 따로 선다 — 네 도구 · 걸음 �
     assert.equal(s.screen.summaries.length, 1, `★${at}: 걸음 2 요약 줄이 ${s.screen.summaries.length}`);
     assert.ok(s.screen.summaries[0].value, `★${at}: 걸음 2 요약 줄 값이 비었다`);
     assert.ok(hasExplained(s.screen.leaves, q3), `★${at}: {q3} 가 안 보인다`);
-    assert.deepEqual(s.screen.buttons, [draw], `★${at}: 버튼이 「뽑기」 하나가 아니다`);
+    assert.deepEqual(s.screen.picks, Array.from({length:7},(_,i)=>({slot:String(i),label:ko.rc41.back.replace('{n}',String(i+1))})));
+    assert.deepEqual(s.screen.buttons, draw, `★${at}: 버튼이 「뽑기」 하나가 아니다`);
   }
   const react = seen.filter((s) => s.state === '②반응');
   assert.equal(react.length, 4, '② 반응을 네 도구에서 다 못 봤다');
   for (const s of react) {
-    assert.deepEqual(s.screen.buttons, [ko.next], `★${s.instrument} ② 반응: 버튼이 「${ko.next}」 하나가 아니다 — ${s.screen.buttons}`);
+    assert.deepEqual(s.screen.actions, [ko.rc41.toCards], `★${s.instrument} ② 반응: 버튼이 「${ko.next}」 하나가 아니다 — ${s.screen.buttons}`);
     assert.equal(hasExplained(s.screen.leaves, q3), false, `★${s.instrument} ② 반응: {q3} 가 ② 화면에 섰다`);
     assert.deepEqual(s.screen.bar, [{ filled: 2, total: 4 }], `★${s.instrument} ② 반응: 걸음 칸이 2/4 가 아니다`);
   }
@@ -277,32 +320,36 @@ test('A2 ★★걸음 ③ 뽑기 전이 따로 선다 — 네 도구 · 걸음 �
    기대 방향은 **엔진**에서 따로 다시 계산한다(덱 순서 + judgeToday · 화면 함수 0). ⛔한 표본으로 초록 금지 —
    정·역 섞인 판 하나 이상 · 전부 정방향 판 하나 이상이 표본에 있는지부터 단언한다.
    뽑기 전 = 카드 뒷면 셋(aria-hidden 줄 1) · 뽑은 뒤 = 뒷면 0 · 「다음」(③→④) 유지. */
-test('A3 ★★방향 알약 3(정방향도) · 뒷면 셋 · ③→④ 「다음」 — 섞인 표본 + 전부 정방향 표본', OPTS, async (t) => {
+test('A3 RC41 — 세 장을 각각 읽고 정역·그림·자리 검증 · 마지막에만 ④로', OPTS, async (t) => {
   const { SAMPLES, seen } = await walk();
   const { judgeToday } = await import('../engine/judge.js');
   const { deckOrder } = await import('../engine/tarot2/spread.js');
-  const koAll = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-  const UP = koAll.tarot.upright;
-  const REV = ko.reversed;
   const kinds = [];
-  for (const s of SAMPLES) {
-    const cards = deckOrder(`p:${s.birth}`, s.when).slice(0, 3);
-    const tr = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, { tarot: { spread: 'today-3', picks: cards } });
-    const want = tr.tarot.positions.map((p) => (p.reversed ? REV : UP));
-    kinds.push(want.every((w) => w === UP) ? 'allUp' : (want.some((w) => w === UP) ? 'mixed' : 'allRev'));
-    const after = seen.find((x) => x.instrument === s.instrument && x.state === '③후');
-    const before = seen.find((x) => x.instrument === s.instrument && x.state === '③전');
-    assert.ok(after && before, `${s.instrument}: ③ 전·후를 못 들었다`);
-    const pills = after.screen.leaves.filter((l) => l === UP || l === REV);
-    assert.equal(pills.length, 3, `★${s.instrument}: 방향 알약이 ${pills.length} — 3 이어야 한다`);
-    assert.deepEqual(pills, want, `★${s.instrument}: 방향 알약이 엔진의 정·역과 다르다`);
-    assert.equal(before.screen.backRows, 1, `★${s.instrument}: 뽑기 전 카드 뒷면 줄이 ${before.screen.backRows}`);
-    assert.equal(after.screen.backRows, 0, `★${s.instrument}: 뽑은 뒤에도 뒷면이 남았다`);
-    assert.deepEqual(after.screen.buttons, [ko.next], `★${s.instrument}: 뽑은 뒤 버튼이 「${ko.next}」 하나가 아니다`);
+  let checked = 0;
+  for (const sample of SAMPLES) {
+    const picks = deckOrder(`p:${sample.birth}`, sample.when).slice(0,3);
+    const trace = judgeToday({birth:sample.birth,hour:sample.hour,when:sample.when}, {tarot:{spread:'today-3',picks}});
+    const reversals = trace.tarot.positions.map(p=>p.reversed);
+    kinds.push(reversals.every(v=>!v) ? 'allUp' : reversals.some(v=>!v) ? 'mixed' : 'allRev');
+    for (const [index, position] of trace.tarot.positions.entries()) {
+      const row = seen.find(s=>s.instrument===sample.instrument && s.state===`③읽기${index+1}`);
+      assert.ok(row, `${sample.instrument}: reading ${index+1} missing`);
+      const read = row.screen.reading;
+      assert.equal(read.index,index); assert.equal(read.images,1);
+      assert.equal(read.reversed,position.reversed);
+      assert.equal(read.position,Object.values(ko.rc41.position)[index]);
+      const copy = ko.rc41.cards[position.card.id];
+      assert.equal(read.name,`${JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/tarot.json'), 'utf8'))[`tarot.${position.card.id}.display.name`]} ${position.reversed ? ko.rc41.reversed : ko.rc41.upright}`);
+      assert.equal(read.picture,copy.picture);
+      assert.equal(read.ordinary,position.reversed ? copy.reversed : copy.upright);
+      assert.deepEqual(row.screen.actions,[index<2 ? ko.rc41.nextCard : ko.next]);
+      assert.equal(row.screen.picks.length,0);
+      checked++;
+    }
   }
-  t.diagnostic(`표본 방향: ${SAMPLES.map((s, i) => `${s.instrument}=${kinds[i]}`).join(' · ')}`);
-  assert.ok(kinds.includes('mixed'), '★정·역 섞인 표본이 없다(한 표본으로 초록 금지)');
-  assert.ok(kinds.includes('allUp'), '★전부 정방향 표본이 없다(정방향 알약을 못 잰다)');
+  assert.equal(checked,12);
+  t.diagnostic(`방향 표본 ${kinds.join(',')}`);
+  assert.ok(kinds.includes('mixed')); assert.ok(kinds.includes('allUp'));
 });
 
 /* ── ★★D5 카드 뜻(`0313 §2` · §5 2-c · 09장 §2 46행 · 컴프 `10c` 뽑은 뒤) — 카드마다 뜻 한 줄 ─────────────
@@ -320,16 +367,16 @@ test('A5 ★★걸음 ③ 뽑은 뒤 카드마다 뜻 한 줄 — 네 도구 × 
   for (const s of SAMPLES) {
     const picks = deckOrder(`p:${s.birth}`, s.when).slice(0, 3);
     const tr = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, { tarot: { spread: 'today-3', picks } });
-    const after = seen.find((x) => x.instrument === s.instrument && x.state === '③후');
-    assert.ok(after, `${s.instrument}: ③후를 못 들었다`);
-    for (const p of tr.tarot.positions) {
+    for (const [index,p] of tr.tarot.positions.entries()) {
+      const after = seen.find(x=>x.instrument===s.instrument && x.state===`③읽기${index+1}`);
+      assert.ok(after, `${s.instrument}: card ${index+1} missing`);
+      assert.equal(after.screen.leaves.includes('뜻'), false, '뜻 라벨 0');
       cards += 1;
       const mean = tarot[p.meaningKey];
       assert.equal(typeof mean, 'string', `★팩에 뜻이 없다 — ${p.meaningKey}`);
       assert.notEqual(mean, tarot[`tarot.${p.card.id}.display.head`], `★${p.meaningKey}: 뜻이 display.head 와 같다`);
       if (!after.screen.leaves.includes(mean)) missing.push(`${s.instrument} ${p.id} ${p.meaningKey}`);
     }
-    assert.equal(after.screen.leaves.includes('뜻'), false, `★${s.instrument}: 「뜻」 라벨 글자가 섰다(새 글자 금지)`);
   }
   t.diagnostic(`카드 ${cards} · 뜻 없는 카드 ${missing.length}: ${missing.join(' | ')}`);
   assert.equal(cards, SAMPLES.length * 3, '★카드 수가 표본 × 3 이 아니다');
@@ -363,11 +410,11 @@ test('A6 ★★③전 걸음 2 요약 줄 첫 조각 = 도구 이름(09장 154�
    계산값으로 잰다(토큰 이름이 아니라 **화면에 선 여백**). 앞 판은 26/22(space-screen)였다. */
 test('A4 ★★걸음 ④ 한 문장 카드 여백 = 반응 카드 여백 — 네 도구', OPTS, async () => {
   const { seen } = await walk();
-  const four = seen.filter((s) => s.state === '④');
+  const four = seen.filter((s) => s.state === '④근거');
   assert.equal(four.length, 4, '걸음 ④ 를 네 도구에서 다 못 봤다');
   for (const s of four) {
     const p = s.screen.cardPadding;
-    assert.ok(p[ko.finalLabel] && p[ko.step4Signal], `${s.instrument}: 두 카드를 못 찾았다 — ${JSON.stringify(p)}`);
-    assert.equal(p[ko.finalLabel], p[ko.step4Signal], `★${s.instrument}: 한 문장 카드 여백 ${p[ko.finalLabel]} ≠ 반응 카드 ${p[ko.step4Signal]}`);
+    assert.ok(p[ko.rc41.oneLine] && p[ko.step4Signal], `${s.instrument}: 두 카드를 못 찾았다 — ${JSON.stringify(p)}`);
+    assert.equal(p[ko.rc41.oneLine], p[ko.step4Signal], `★${s.instrument}: 한 문장 카드 여백 ${p[ko.rc41.oneLine]} ≠ 반응 카드 ${p[ko.step4Signal]}`);
   }
 });

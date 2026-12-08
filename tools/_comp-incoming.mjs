@@ -369,6 +369,15 @@ export const INCOMING_KNOWN = Object.freeze([
       '6b': Object.freeze({ target: 'live-Lumi-v2.dc.html' }),
       '8e': Object.freeze({ target: 'incoming/RC16-D-today-steps.dc.html' }),
     }) }),
+  // RC41은 로컬 승인 반입본이다. 영수증 source로 원격 목록과 구별하며 라이브 etag는 미확인이다.
+  // 26 상태 × 360/390. copy는 새 문구 표/22장 해설이며 구→신 교정 행은 0이다.
+  Object.freeze({ file: 'RC41/RC41-today-consult.dc.html', req: 'RC41', role: 'boards', canon: 'live-Lumi-v2.dc.html',
+    boards: Object.freeze(['RC41-01', 'RC41-02', 'RC41-03', 'RC41-04', 'RC41-05', 'RC41-06',
+      'RC41-07', 'RC41-08', 'RC41-09', 'RC41-10', 'RC41-11', 'RC41-12', 'RC41-13', 'RC41-14',
+      'RC41-15', 'RC41-16', 'RC41-17', 'RC41-18', 'RC41-19', 'RC41-20', 'RC41-21', 'RC41-22',
+      'RC41-23', 'RC41-24', 'RC41-25', 'RC41-26']) }),
+  Object.freeze({ file: 'RC41/RC41-copy.dc.html', req: 'RC41', role: 'copy', canon: 'live-Lumi-v2.dc.html',
+    copyRows: 0, rowTargets: Object.freeze({}) }),
 ]);
 
 export const incomingPath = (file, root = ROOT) => join(root, INCOMING_REL, file);
@@ -876,6 +885,9 @@ export function maskCopyOld(src) {
  */
 export function v2Boards(src, refs = []) {
   const text = String(src);
+  // RC41은 판 주석 대신 판 머리의 bd 배지를 가진 요청 번호 형식이다.
+  // 헤더가 선언한 형식에만 적용한다. 구형 판의 주석 검증은 그대로 남긴다.
+  if (text.startsWith('<!-- REQ:RC41 ')) return requestBoards(text, refs);
   const re = new RegExp('<div id="(' + ARTBOARD_ID_BODY + ')" data-screen-label="([^"]*)"', 'g');
   const ids = [...text.matchAll(re)].map((m) => ({ id: m[1], label: m[2] }));
   const divIds = (text.match(/<div id="[^"]*" data-screen-label=/g) || []).length;
@@ -904,6 +916,25 @@ export function v2Boards(src, refs = []) {
   if (comments !== ids.length) problems.push('판 주석 ' + comments + ' ≠ 판 ' + ids.length + ' — 주석 없는 판이나 판 없는 주석이 있다');
   for (const b of ids) if (b.id !== b.label) problems.push('판 id ' + b.id + ' ≠ 라벨 ' + b.label);
   return { ids: ids.map((b) => b.id), refs: validRefs, divIds, comments, problems };
+}
+
+/** RC41 요청 판: 화면 라벨 전부를 읽고 id·라벨·배지·중복을 각각 대조한다. */
+function requestBoards(text, refs) {
+  if (refs.length) throw new Error('RC41 요청 판은 대조 판 선언을 받지 않는다');
+  const opens = divOpens(text).filter((o) => o.attrs.has('data-screen-label'));
+  const problems = [], ids = [];
+  for (const o of opens) {
+    const id = o.attrs.get('id'), label = o.attrs.get('data-screen-label');
+    if (!/^RC41-\d{2}$/.test(id || '')) problems.push('요청 판 id 문법 밖: ' + id);
+    if (id !== label) problems.push('판 id ' + id + ' ≠ 라벨 ' + label);
+    if (ids.includes(id)) problems.push('중복 요청 판: ' + id);
+    ids.push(id);
+    const segment = text.slice(o.start, elementEnd(text, o.start));
+    const badges = [...segment.matchAll(/<span class="bd">([^<]*)<\/span>/g)].map((m) => m[1]);
+    if (badges.length !== 1 || badges[0] !== id) problems.push('요청 판 ' + id + ' 배지 불일치: ' + badges.join(','));
+  }
+  if (!ids.length) problems.push('RC41 요청 판 0 — 형식이 바뀌었거나 판이 없다');
+  return { ids, refs: [], divIds: opens.length, comments: 0, badges: ids.length, problems };
 }
 
 /**
@@ -958,7 +989,14 @@ export function parseCopyTable(src) {
 export function localFiles(root = ROOT) {
   const dir = join(root, INCOMING_REL);
   if (!existsSync(dir)) return null;
-  return readdirSync(dir).filter((f) => f !== LISTING).sort();
+  const walk = (rel = '') => readdirSync(join(dir, rel), { withFileTypes: true }).flatMap((e) => {
+    const name = rel ? rel + '/' + e.name : e.name;
+    if (!rel && name === LISTING) return [];
+    if (!e.isDirectory()) return [name];
+    const children = walk(name);
+    return children.length ? children : [name + '/']; // 빈 미등록 폴더도 숨기지 않는다.
+  });
+  return walk().sort();
 }
 
 /** 라이브 목록 영수증. 없으면 `null`. */
@@ -997,7 +1035,8 @@ export function incomingAudit(root = ROOT) {
     const src = buf.toString('utf8');
     const row = { file: k.file, req: k.req, role: k.role, canon: k.canon,
       bytes: buf.length, liveBytes: e.size, etag: e.etag, sha: sha(buf),
-      liveSha: e.sha256 || null, fetchedVia: e.fetchedVia || null };
+      liveSha: e.source === 'local-design-snapshot' ? null : e.sha256 || null,
+      receiptSha: e.sha256 || null, receiptSource: e.source || 'remote-listing', fetchedVia: e.fetchedVia || null };
     if (buf.length !== e.size) problems.push('`' + k.file + '` 바이트 ' + buf.length + ' ≠ 라이브 ' + e.size + ' — 조립이 틀렸다(쓰지 마라)');
     /* ★영수증에 sha256 이 있으면 그것까지 댄다(RC17-E 부터 · 원격 serve 원문과 IDENTICAL 로 잰 값) —
      *   크기만 같고 글자가 다른 조립을 크기 자는 못 본다. 영수증에 없으면 「안 댔다」로 남는다(`liveSha: null`). */

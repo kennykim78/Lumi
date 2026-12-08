@@ -264,7 +264,14 @@ test('RS1 리포트 — 다섯 표본(뽑음 넷 · 안 뽑음 하나) 날글자
 test('RS2 오늘 — 도구 넷 × 걸음 날글자 0 · 넷 다 걸음 ④ 까지 닿았다', OPTS, async (tc) => {
   const w = (await walk()).filter((r) => r.face === 'today-walk');
   for (const r of w) tc.diagnostic(`[today] ${r.sample} ${r.state}${r.stop ? ` · 멈춤 ${r.stop}` : ''}`);
-  await judgeFace(tc, 'today', 4 * 5);
+  await judgeFace(tc, 'today', 4 * 12);
+  const states = ['1-step1','2-step2','3-step2-reaction','3p-step3-pre','3p-pick-1','3p-pick-2',
+    '4-step3-card-0','4-step3-card-1','4-step3-card-2','4-step3','5-step4-why','5-step4'];
+  const all = (await walk()).filter(r => r.face === 'today');
+  assert.equal(all.length, 48);
+  assert.equal(w.length, 4);
+  for (const tool of ['dice','pendulum','crystal','almanac'])
+    assert.deepEqual(all.filter(r=>r.sample===tool).map(r=>r.state).sort(), [...states].sort());
   assert.deepEqual(w.filter((r) => r.state !== 'reached 4').map((r) => r.sample), [], '★오늘 걷기가 끝까지 안 갔다 — 안 읽은 걸음이 있다');
 });
 test('RS3 궁합 — 친구 면 칸 · 면 고르기 · 걸음 ①~④ 날글자 0', OPTS, async (tc) => judgeFace(tc, 'couple', 6));

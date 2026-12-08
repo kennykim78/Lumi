@@ -1,0 +1,38 @@
+[
+  {
+    "id": "p:1990-05-17",
+    "when": "2026-01-01",
+    "deck": "[\"high_priestess\",\"wheel\",\"fool\",\"hanged_man\",\"empress\",\"emperor\",\"hierophant\",\"chariot\",\"hermit\",\"tower\",\"strength\",\"justice\",\"judgement\",\"moon\",\"sun\",\"devil\",\"death\",\"star\",\"world\",\"lovers\",\"temperance\",\"magician\"]",
+    "reversed": "[true,true,true,true,false,true,false,true,true,false,true,false,true,false,true,true,true,true,true,false,true,true,true,false,false,true,false,true,false,false,true,false,false,true,true,true,false,true,false,false,false,false,false,false,true,false,false,true,true,true,false,true,true,true,true,false,true,true,false,false,false,false,true,true,true,true]"
+  },
+  {
+    "id": "p:1990-05-17",
+    "when": "2026-01-02",
+    "deck": "[\"hierophant\",\"magician\",\"high_priestess\",\"lovers\",\"devil\",\"star\",\"emperor\",\"empress\",\"world\",\"temperance\",\"hanged_man\",\"moon\",\"sun\",\"wheel\",\"fool\",\"death\",\"chariot\",\"tower\",\"strength\",\"judgement\",\"hermit\",\"justice\"]",
+    "reversed": "[true,false,true,false,true,false,false,false,true,true,true,true,false,true,true,false,true,false,true,true,true,false,true,true,false,true,true,false,false,false,false,true,false,true,false,false,true,false,true,false,false,false,false,true,true,true,true,true,true,true,false,true,false,true,true,false,true,true,true,false,true,false,false,false,false,false]"
+  },
+  {
+    "id": "p:1990-05-17",
+    "when": "2026-12-08",
+    "deck": "[\"moon\",\"wheel\",\"lovers\",\"strength\",\"hierophant\",\"high_priestess\",\"star\",\"magician\",\"fool\",\"death\",\"chariot\",\"tower\",\"emperor\",\"empress\",\"devil\",\"judgement\",\"temperance\",\"justice\",\"hanged_man\",\"hermit\",\"world\",\"sun\"]",
+    "reversed": "[true,true,true,false,true,false,false,false,false,true,false,true,false,false,false,true,false,true,false,false,false,false,false,false,true,false,true,true,true,false,true,false,true,false,false,true,true,false,true,true,false,true,false,false,true,false,true,false,true,false,true,false,false,true,true,true,false,true,false,false,true,true,false,false,false,false]"
+  },
+  {
+    "id": "p:1985-12-24",
+    "when": "2026-01-01",
+    "deck": "[\"magician\",\"emperor\",\"world\",\"chariot\",\"devil\",\"empress\",\"moon\",\"lovers\",\"hanged_man\",\"death\",\"strength\",\"temperance\",\"hierophant\",\"justice\",\"fool\",\"tower\",\"wheel\",\"sun\",\"high_priestess\",\"judgement\",\"star\",\"hermit\"]",
+    "reversed": "[false,true,false,false,true,true,false,false,false,true,false,true,true,true,true,false,false,false,true,true,true,false,false,false,false,false,true,false,true,false,false,false,false,true,false,true,true,true,true,false,true,true,true,false,false,true,false,false,false,false,false,true,true,true,false,true,true,true,false,false,true,true,true,true,false,true]"
+  },
+  {
+    "id": "p:1985-12-24",
+    "when": "2026-01-02",
+    "deck": "[\"world\",\"death\",\"tower\",\"justice\",\"sun\",\"moon\",\"wheel\",\"emperor\",\"judgement\",\"fool\",\"magician\",\"chariot\",\"high_priestess\",\"hierophant\",\"strength\",\"hermit\",\"temperance\",\"devil\",\"lovers\",\"empress\",\"hanged_man\",\"star\"]",
+    "reversed": "[true,true,false,false,true,true,false,true,false,false,true,true,true,true,false,false,true,true,true,true,false,false,true,true,true,false,false,false,false,false,true,false,true,true,true,true,false,true,false,false,true,false,false,false,false,false,false,false,true,false,true,true,true,false,true,true,false,false,true,false,true,false,true,false,false,true]"
+  },
+  {
+    "id": "p:1985-12-24",
+    "when": "2026-12-08",
+    "deck": "[\"moon\",\"emperor\",\"sun\",\"magician\",\"strength\",\"world\",\"judgement\",\"tower\",\"fool\",\"hermit\",\"high_priestess\",\"devil\",\"lovers\",\"wheel\",\"star\",\"temperance\",\"justice\",\"empress\",\"death\",\"hierophant\",\"chariot\",\"hanged_man\"]",
+    "reversed": "[false,true,true,true,true,false,false,true,true,false,true,false,true,true,false,true,false,true,true,false,true,true,false,false,true,true,true,false,true,false,false,true,false,true,true,false,false,true,true,false,true,true,false,false,false,false,true,true,false,true,false,false,false,true,false,true,true,false,true,true,true,false,true,true,false,false]"
+  }
+]

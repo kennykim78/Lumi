@@ -1,3 +1,4 @@
+import { browserTodayDriver, walkTodayCards } from '../tools/_today-walk.mjs';
 /** RC39 BOOT/SHARE: 파일 응답만 사용. 날짜·anonId 고정, 실측 원자료 3회 동일.
  * 실서버/DB/CSP 응답·실기기 공유 시트·90px 초과 토스트는 미관측.
  */
@@ -196,8 +197,8 @@ async function todayEnd(page) {
   await page.locator('[data-instrument]').first().waitFor();
   await page.locator('.v2-step__next').first().click();
   await page.locator('.v2-step--2 .v2-step__act').first().click();
-  if (await page.locator('.v2-step__to3:visible').count()) await page.locator('.v2-step__to3').first().click();
-  await page.locator('.v2-step__draw:visible').first().click();
+  await page.locator('.v2-step__to3').first().click();
+  await walkTodayCards(browserTodayDriver(page));
   await page.locator('.v2-step__to4:visible').first().click();
   await page.locator('.v2-step--4').waitFor({ state: 'visible' });
 }

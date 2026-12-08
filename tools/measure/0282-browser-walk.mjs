@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { browserTodayDriver, walkTodayCards } from '../_today-walk.mjs';
 /**
  * 0282 §2 — ★**눈**. 진짜 브라우저로 오늘 면 도구 넷 × 걸음 ①~④ 를 한 판씩 걷는다.
  *
@@ -248,7 +249,7 @@ async function walkOne(browser, base, sample, opts = {}) {
     /* 걸음 ② 행동 → 반응 */
     if (!await visible(page, '.v2-step__act')) return stop(2, '걸음 ② 행동 버튼이 **안 보인다**');
     await page.locator('.v2-step__act').click();
-    await page.waitForTimeout(200);
+    await page.locator('.v2-step__to3').waitFor({ state: 'visible' });
     if (!await visible(page, '.v2-step__reaction')) return stop(2, '걸음 ② 반응이 안 열린다');
     await shot('3-step2-reaction', '.v2-step__reaction');
 
@@ -262,14 +263,13 @@ async function walkOne(browser, base, sample, opts = {}) {
       await shot('3p-step3-pre', '.v2-step--3');
     }
 
-    /* 걸음 ③ 뽑기 → 카드 셋 */
-    if (!await visible(page, '.v2-step__draw')) return stop(2, '걸음 ③ 뽑기 버튼이 **안 보인다**');
-    await page.locator('.v2-step__draw').click();
-    await page.waitForTimeout(300);
-    const bad3 = await onlyStep(page, 3);
-    if (bad3) return stop(2, bad3);
-    const cards = await page.locator('.v2-step--3 .v2-step__card').count();
-    if (cards !== 3) return stop(3, `걸음 ③ 카드가 ${cards} 장(셋이어야 한다)`);
+    await walkTodayCards(browserTodayDriver(page), {
+      onPick: async index => { if (index < 2) await shot(`3p-pick-${index + 1}`, '.v2-step--3'); },
+      onRead: async index => {
+        if (index === 2) await opts.onStep?.(page, '4-step3-card-2'); // 4-step3 captures this same frame once.
+        else await shot(`4-step3-card-${index}`, '.v2-step--3');
+      },
+    });
     await shot('4-step3', '.v2-step--3');
 
     /* 걸음 ④ 결론 — ★따로 선 끝 화면(컴프 `8b`) · ③ 의 「다음」으로 간다 */
@@ -278,11 +278,14 @@ async function walkOne(browser, base, sample, opts = {}) {
     await page.waitForTimeout(200);
     const bad4 = await onlyStep(page, 4);
     if (bad4) return stop(3, bad4);
+    await page.locator('.rc41-why > summary').click();
+    await shot('5-step4-why', '.v2-step--4');
     const finalText = (await page.locator('.v2-step--4 .v2-step__final').first().textContent() || '').trim();
     /* ★`{score}` 는 오늘 면에 없다(09장 §2 `{score}` 면 = couple · `8b` 점수 0) — 대신 ④ 신호를 묻는다. */
     const signalText = (await page.locator('.v2-step--4 .v2-step__signal').first().textContent() || '').trim();
     if (!finalText) return stop(3, '걸음 ④ 한 문장이 비었다');
     if (!signalText) return stop(3, '걸음 ④ 신호(오늘과 카드)가 비었다');
+    await page.locator('.rc41-why > summary').click();
     await shot('5-step4', '.v2-step--4');
 
     /* ★★**새로고침하면 그날 멈춘 걸음으로**(2026-09-23 · `0299 §2-2` · 10장 §1 ⓒ·§3 「장면 복원용」).

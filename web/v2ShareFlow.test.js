@@ -1,3 +1,4 @@
+import { browserTodayDriver, walkTodayCards } from '../tools/_today-walk.mjs';
 /**
  * v2 공유 버튼 실렌더 잠금 — 판정 `0352 §10-5 D4-3` ⓐ~ⓒ · `D4-4`(브라우저 · 430 · 시계·anonId·생일 고정).
  *
@@ -98,8 +99,8 @@ async function walkToday(page, base) {
   await page.locator('.v2-step__next').first().click();
   await page.locator('.v2-step--2 .v2-step__act').first().click();
   await page.waitForTimeout(150);
-  if (await page.locator('.v2-step__to3:visible').count()) await page.locator('.v2-step__to3').first().click();
-  await page.locator('.v2-step__draw:visible').first().click();
+  await page.locator('.v2-step__to3').first().click();
+  await walkTodayCards(browserTodayDriver(page));
   await page.locator('.v2-step__to4:visible').first().click();
   await page.locator('.v2-step--4').first().waitFor({ state: 'visible' });
 }
@@ -213,7 +214,7 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       assert.equal(place.n, 1);
       assert.ok(place.inStep4 && place.visible);
       assert.deepEqual(place.after, ['doneLine', 'goHome'], '★25a: 공유 뒤 꼬리가 맺음 한 줄 → 홈으로가 아니다');
-      assert.equal(place.prev, 'v2-step__mini-deck');
+      assert.equal(place.prev, 'rc41-why');
       assert.equal(place.text, KO.common.share);
       assert.equal(place.subject, 'meta');
       assert.equal(place.style, null);
