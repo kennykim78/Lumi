@@ -21,6 +21,9 @@ const before = json('tools/measure/fixtures/0451-today-before.json');
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const step = json('content/ko/_v2/step.json');
 
+// 계속 쓰는 문서 둘은 원본 보호 대상이 아니다: 감독의 질문·결정 장부(KENNY) · 매트릭스(생성물 · tools/comp-coverage-matrix.test.mjs 가 지킨다).
+const LIVING_DOCS = new Set(['supervisor/KENNY.md', 'lumi-comp-coverage-matrix.md'].map((p) => '.Lumi_doc/' + p));
+
 function protectedHash(dir, root = ROOT) {
   const rows = [];
   const walk = (p) => {
@@ -28,6 +31,7 @@ function protectedHash(dir, root = ROOT) {
       const path = p + '/' + entry.name;
       // 이 위치의 하위 디렉터리만 */ 무시 대상이다. README·.gitignore와 다른 원본은 유지한다.
       if (p === '.Lumi_doc/design-handoff' && entry.isDirectory()) continue;
+      if (LIVING_DOCS.has(path)) continue;
       if (entry.isSymbolicLink()) throw new Error('보호 범위의 심볼릭 링크: ' + path);
       if (entry.isDirectory()) walk(path);
       else rows.push([path, createHash('sha256').update(readFileSync(join(root, path))).digest('hex')]);
