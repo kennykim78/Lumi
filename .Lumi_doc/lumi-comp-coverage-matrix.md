@@ -21,80 +21,80 @@
 
 | 아트보드 | 상태 | 도착 | 계약 검토 | 미러 | 바인드/구현 | 앵커 | 증거(일치/라벨/텍스트) | 비고 |
 |---|---|---|---|---|---|---|---|---|
-| `1d` | 구현됨(미러) | — | 미검토 | `today.static.js` | `screens/today.js` | 7 | 35/35/67 | — |
-| `1e` | 구현됨(미러) | — | 미검토 | `report-coach.static.js` | `ui/ReportView.js` | 17 | 16/16/26 | — |
+| `1d` | 구현됨(미러) | — | 미검토 | `today.static.js` | `screens/today.js` | 7 | 34/34/67 | — |
+| `1e` | 구현됨(미러) | — | 미검토 | `report-coach.static.js` | `ui/ReportView.js` | 17 | 11/11/26 | — |
 | `2a` | 구현됨(미러) | — | 미검토 | `home-warm.static.js` | `screens/home.js` | 15 | 15/15/28 | — |
 | `2b` | 비화면 | — | 미검토 | — | `ui/mascot.js` | — | 0/0/15 | 마스코트·폼 일러스트 사양 시트 — 화면이 아니다 |
 | `3a` | 구현됨(미러) | — | 미검토 | `friend.static.js` | `screens/friend.js` | 8 | 9/9/24 | — |
-| `3b` | 구현됨(미러) | — | 미검토 | `work.static.js` | `screens/work.js` | 8 | 8/8/22 | — |
+| `3b` | 구현됨(미러) | — | 미검토 | `work.static.js` | `screens/work.js` | 8 | 5/5/22 | — |
 | `3c` | 구현됨(미러) | — | 미검토 | `dating.static.js` | `screens/dating.js` | 10 | 20/20/28 | — |
 | `3d` | 구현됨(미러) | — | 미검토 | `board.static.js` | `boardView.js` | 4 | 5/5/21 | — |
 | `4a` | 구현됨(미러) | — | 미검토 | `splash.static.js` | — | 1 | 1/1/1 | — |
-| `4b` | 구현됨(미러) | — | 미검토 | `onboarding-info.static.js` | `screens/onboarding.js` | 8 | 11/11/14 | — |
+| `4b` | 구현됨(미러) | — | 미검토 | `onboarding-info.static.js` | `screens/onboarding.js` | 8 | 10/10/14 | — |
 | `4c` | 구현됨(미러) | — | 미검토 | `people-list.static.js` | `screens/people-list.js` | 8 | 9/9/19 | — |
-| `4d` | 구현됨(미러) | — | 미검토 | `people-detail.static.js` | `screens/people-detail.js` | 13 | 13/13/28 | — |
+| `4d` | 구현됨(미러) | — | 미검토 | `people-detail.static.js` | `screens/people-detail.js` | 14 | 14/14/28 | — |
 | `4e` | 구현됨(미러) | — | 미검토 | `settings.static.js` | `screens/settings.js` | 16 | 17/17/21 | — |
 | `4f` | 미이식 | — | 미검토 | — | `capture.js` | — | 2/2/4 | 9:16 공유카드 — 캔버스 렌더라 DOM 미러가 원리적으로 불가 |
-| `5a` | 구현됨(미러) | — | 미검토 | `join-form.static.js` | `screens/join-form.js` | 5 | 15/15/20 | — |
-| `5a-2` | 구현됨(선언) | 2026-08-26 | 미검토 | — | `screens/join-form.js` | — | 14/14/20 | RC16 ① 신규 프레임(아트보드 73 → 74) — `5a` 합류 폼의 **「이 기기를 돌려 쓰기」 변형**. ★**배선 2026-08-26**(지시 0096 조건 3 · Kenny 「둘 다」): `joinFormHtml` 에 `mode:"code"|"pass"` 를 넣고 **폼 안 2분할 세그먼트**로 오간다(앞 단계 0 · 새 라우트 0). `pass` = 코드 필드 없음 · 순번 `join.pass.ordinal`(**틀** `{n}`) · CTA `다음 사람에게 넘기기` · 두 고지. ★**뒤의 둘은 동작이라 테스트가 든다**(`web/joinPass.test.js` P1~P9): `reset()` 이 앞사람 값을 지우고(P6), 폼이 **브라우저 저장소를 안 쓰며**(P7 스파이), 돌려 쓰기는 `rememberMember` 를 **안 부른다**(P8 — 세션 키는 「이 기기가 누구인가」인데 방금 그 사람은 이 기기의 정체가 아니다). ⚠️**남은 것 하나 — 매운맛 고지 블록**(`이 방은 매운맛 카드를 씁니다`·`좋아요, 같이 할게요`·`나는 빼 주세요`). **`5a` 도 안 그린다**(RC13 미구현 델타 4 · 미러 결손 `5a(8)`)이라 **두 방식 패리티는 성립**하지만, 개인 옵트아웃은 **멤버 단위 상태**가 필요하고 그 자리는 `sql/`·`api/` 뿐이다(이번 회차 **편집 금지**). 게다가 `0076` 이 「옵트아웃이 지목을 만든다」를 **감독 미결**로 세워 뒀다 — 제품 정책을 내가 지어내지 않는다 |
+| `5a` | 구현됨(미러) | — | 미검토 | `join-form.static.js` | `screens/join-form.js` | 5 | 12/12/20 | — |
+| `5a-2` | 구현됨(선언) | 2026-08-26 | 미검토 | — | `screens/join-form.js` | — | 10/10/20 | RC16 ① 신규 프레임(아트보드 73 → 74) — `5a` 합류 폼의 **「이 기기를 돌려 쓰기」 변형**. ★**배선 2026-08-26**(지시 0096 조건 3 · Kenny 「둘 다」): `joinFormHtml` 에 `mode:"code"|"pass"` 를 넣고 **폼 안 2분할 세그먼트**로 오간다(앞 단계 0 · 새 라우트 0). `pass` = 코드 필드 없음 · 순번 `join.pass.ordinal`(**틀** `{n}`) · CTA `다음 사람에게 넘기기` · 두 고지. ★**뒤의 둘은 동작이라 테스트가 든다**(`web/joinPass.test.js` P1~P9): `reset()` 이 앞사람 값을 지우고(P6), 폼이 **브라우저 저장소를 안 쓰며**(P7 스파이), 돌려 쓰기는 `rememberMember` 를 **안 부른다**(P8 — 세션 키는 「이 기기가 누구인가」인데 방금 그 사람은 이 기기의 정체가 아니다). ⚠️**남은 것 하나 — 매운맛 고지 블록**(`이 방은 매운맛 카드를 씁니다`·`좋아요, 같이 할게요`·`나는 빼 주세요`). **`5a` 도 안 그린다**(RC13 미구현 델타 4 · 미러 결손 `5a(8)`)이라 **두 방식 패리티는 성립**하지만, 개인 옵트아웃은 **멤버 단위 상태**가 필요하고 그 자리는 `sql/`·`api/` 뿐이다(이번 회차 **편집 금지**). 게다가 `0076` 이 「옵트아웃이 지목을 만든다」를 **감독 미결**로 세워 뒀다 — 제품 정책을 내가 지어내지 않는다 |
 | `5b` | 구현됨(미러) | — | 미검토 | `join-waiting.static.js` | `screens/join-waiting.js` | 6 | 6/6/20 | — |
 | `5b-2` | 미이식 | 2026-08-22 | 미검토 | — | `screens/join-waiting.js` | — | 6/6/20 | RC13 ③ 예측 자리 — `5b` 대기 로스터의 **매운맛 「빠져 있음」 변형**. ★**기반 6/8 은 이미 그린다**(합류 완료 · 곧 케미 보드가 열려요 · 잠시만 기다려주세요 · 친구들이 들어오는 중 · 케미 보드 열기 · 내 오늘 케미 보러 가기 — 실측). ⚠️**미구현 델타 2**: 「매운맛 카드 — 나는 빠져 있어요」·「다시 참여할 수 있어요」 — 조건 5 가 `web/` 편집을 조건 4 로 한정해 **이번엔 안 그렸다**. ★예측 `R3`·`R4` 는 도구가 **「없다」로 찍었지만 실제로는 있었다**(하이픈 문법 · 보고 §1) |
 | `5c` | 구현됨(미러) | — | 미검토 | `history-detail.static.js` | `screens/history-detail.js` | 9 | 10/10/27 | — |
 | `6a` | superseded | — | 미검토 | — | `screens/room-create.js` | — | 10/10/12 | → 8a 가 정본(방 TTL 고지·수정 링크·호스트 배지가 8a 에만 있다) · **컴프 미표시 = RC5-1 미반영 · 우리 선언 근거** |
 | `6b` | 구현됨(미러) | — | 미검토 | `room-waiting.static.js` | `screens/room-waiting.js` | 9 | 9/9/18 | — |
-| `6c` | 구현됨(미러) | — | 미검토 | `room-solo.static.js` | `screens/room-solo.js` | 9 | 9/9/10 | — |
+| `6c` | 구현됨(미러) | — | 미검토 | `room-solo.static.js` | `screens/room-solo.js` | 9 | 8/8/10 | — |
 | `6d` | 구현됨(미러) | — | 미검토 | `room-unlock.static.js` | `screens/room-unlock.js` | 14 | 14/14/17 | — |
-| `6e` | 구현됨(미러) | — | 미검토 | `join-pair.static.js` | `screens/join-pair.js` | 2 | 2/2/3 | — |
-| `6f` | 구현됨(미러) | — | 미검토 | `curious-result.static.js` | `screens/curious-result.js` | 8 | 8/8/20 | — |
+| `6e` | 구현됨(미러) | — | 미검토 | `join-pair.static.js` | `screens/join-pair.js` | 2 | 1/1/3 | — |
+| `6f` | 구현됨(미러) | — | 미검토 | `curious-result.static.js` | `screens/curious-result.js` | 8 | 7/7/20 | — |
 | `6g` | 구현됨(미러) | — | 미검토 | `report-preview.static.js` | `screens/report-preview.js` | 12 | 12/12/16 | — |
-| `6h` | 구현됨(미러) | — | 미검토 | `report-archive.static.js` | `ui/ReportView.js` | 13 | 13/13/31 | — |
+| `6h` | 구현됨(미러) | — | 미검토 | `report-archive.static.js` | `ui/ReportView.js` | 13 | 8/8/31 | — |
 | `6i` | 미이식 | — | 미검토 | — | `screens/share-sheet.js` | — | 7/7/12 | 공유 시트 |
 | `7a` | 구현됨(미러) | — | 미검토 | `home-cold.static.js` | `screens/home.js` | 17 | 17/17/20 | — |
 | `7b` | 구현됨(미러) | — | 미검토 | `people-empty.static.js` | `screens/people-list.js` | 11 | 10/10/11 | — |
 | `7c` | 구현됨(미러) | — | 미검토 | `daily-people-empty.static.js` | `screens/home.js` | 4 | 3/3/6 | — |
-| `7d` | 구현됨(미러) | — | 미검토 | `connection-banner.static.js` | `ui/ConnectionBanner.js` | 2 | 2/2/3 | — |
+| `7d` | 구현됨(미러) | — | 미검토 | `connection-banner.static.js` | `ui/ConnectionBanner.js` | 2 | 1/1/3 | — |
 | `7e` | 구현됨(미러) | — | 미검토 | `loading-skeleton.static.js` | — | 1 | 1/1/1 | — |
 | `8a` | 구현됨(미러) | — | 미검토 | `room-create.static.js` | `screens/room-create.js` | 12 | 11/11/14 | — |
-| `8b` | 구현됨(미러) | — | 미검토 | `today-entry.static.js` | `screens/today-entry.js` | 11 | 12/12/13 | — |
-| `8c` | 구현됨(미러) | — | 미검토 | `friend-entry.static.js` | `screens/friend-entry.js` | 14 | 14/14/16 | — |
-| `8c2` | 미이식 | — | 미검토 | — | `screens/friend-entry.js` | — | 9/9/11 | 친구 진입 · **친구와 친구** 모드(친구 A×B) — 8c 의 두 번째 상태 |
-| `8d` | 구현됨(미러) | — | 미검토 | `dating-entry.static.js` | `screens/dating-entry.js` | 10 | 11/11/13 | — |
-| `8e` | 구현됨(미러) | — | 미검토 | `work-entry.static.js` | `screens/work-entry.js` | 13 | 13/13/15 | — |
+| `8b` | 구현됨(미러) | — | 미검토 | `today-entry.static.js` | `screens/today-entry.js` | 11 | 9/9/13 | — |
+| `8c` | 구현됨(미러) | — | 미검토 | `friend-entry.static.js` | `screens/friend-entry.js` | 14 | 12/12/16 | — |
+| `8c2` | 미이식 | — | 미검토 | — | `screens/friend-entry.js` | — | 7/7/11 | 친구 진입 · **친구와 친구** 모드(친구 A×B) — 8c 의 두 번째 상태 |
+| `8d` | 구현됨(미러) | — | 미검토 | `dating-entry.static.js` | `screens/dating-entry.js` | 10 | 9/9/13 | — |
+| `8e` | 구현됨(미러) | — | 미검토 | `work-entry.static.js` | `screens/work-entry.js` | 13 | 6/6/15 | — |
 | `9a` | 미이식 | — | 미검토 | — | `ui/feedback/toast.js` | — | 1/1/1 | 토스트(피드백 계층) |
 | `9b` | 미이식 | — | 미검토 | — | `ui/feedback/bottomSheet.js` | — | 3/3/11 | 바텀시트 — 사람 저장 |
 | `9c` | 미이식 | — | 미검토 | — | `ui/feedback/confirmDialog.js` | — | 2/2/5 | 확인 다이얼로그 — 파괴적 액션 |
 | `10a` | 미이식 | — | 미검토 | — | `ui/BirthPicker.js` | — | 2/2/2 | 생년월일 · 접힘 |
 | `10b` | 미이식 | — | 미검토 | — | `ui/BirthPicker.js` | — | 9/9/11 | 생년월일 · 패널 펼침 |
 | `10c` | 미이식 | — | 미검토 | — | `ui/BirthPicker.js` | — | 8/8/11 | 온보딩 생일 패널 |
-| `11a` | 미이식 | — | 미검토 | — | `context.js` | — | 6/7/7 | Context 칩(CW-C C-3) |
-| `11b` | 미이식 | — | 미검토 | — | `chapter.js` | — | 4/7/7 | 챕터 렌즈 5단(CW-C C-5) — 5단 라벨은 콘텐츠 팩이라 i18n 증거가 2/7 |
+| `11a` | 미이식 | — | 미검토 | — | `context.js` | — | 6/6/7 | Context 칩(CW-C C-3) |
+| `11b` | 미이식 | — | 미검토 | — | `chapter.js` | — | 3/6/7 | 챕터 렌즈 5단(CW-C C-5) — 5단 라벨은 콘텐츠 팩이라 i18n 증거가 2/7 |
 | `11c` | 미이식 | — | 미검토 | — | `ui/discovery.js` | — | 6/6/11 | 왜 이렇게 나왔나요 접기(C-2) |
 | `11d` | 미이식 | — | 미검토 | — | `ui/discovery.js` | — | 0/0/1 | 내일 예고(C-6) — 문구가 콘텐츠 팩이라 i18n 증거 0 |
 | `11e` | 미이식 | — | 미검토 | — | `ui/discovery.js` | — | 1/1/3 | 앵커 문장(C-6) |
 | `12a` | 미이식 | — | 미검토 | — | `recentMemory.js` | — | 0/0/4 | 재계산 기억 · 점 있음(C-4) — 본문이 콘텐츠 팩이라 i18n 증거 0 |
 | `12b` | 미이식 | — | 미검토 | — | `recentMemory.js` | — | 0/0/2 | 재계산 기억 · 미니(C-4) |
-| `13a` | 미이식 | 2026-07-28 | 통과 | — | `screens/ritual-pick.js` | — | 7/7/7 | R2 오늘 리추얼 — 카드 고르기. W3 구현(비복원 추출 `web/ritualDeck.js` · 라우트 `#/ritual`). **의도된 델타**: 스킵 버튼 추가(충돌① 판정 · 컴프에 없음). 상태 승격은 캡처 승인 후 |
+| `13a` | 미이식 | 2026-07-28 | 통과 | — | `screens/ritual-pick.js` | — | 5/5/7 | R2 오늘 리추얼 — 카드 고르기. W3 구현(비복원 추출 `web/ritualDeck.js` · 라우트 `#/ritual`). **의도된 델타**: 스킵 버튼 추가(충돌① 판정 · 컴프에 없음). 상태 승격은 캡처 승인 후 |
 | `13b` | 미이식 | 2026-07-28 | 통과 | — | `screens/ritual-card.js` | — | 2/2/9 | R2 — 결과. W3 구현. **의도된 델타**: CTA 1개("이 카드 저장"=R5 이관 · 충돌④ 판정) · 3D 플립 없음(컴프 reduced-motion 규정 채택). 상태 승격은 캡처 승인 후 |
 | `13c` | 미이식 | 2026-07-28 | 통과 | — | `screens/ritual-done.js` | — | 5/5/8 | R2 — 재방문·재선택 불가. W3 구현. **재시도 버튼 없음**(컴프 주석 원문). 충돌 ①② 는 컴프가 이미 교정해 소멸(자정 규약·시각 미표시). 상태 승격은 캡처 승인 후 |
 | `13d` | 미이식 | 2026-07-28 | 통과(테스트 고정) | — | `leadBlock.js` | — | 5/5/10 | R1 L1 리드 로테이션 — eyebrow **4종** + 이유 1줄(2026-08-07 컴프가 5→4 축소 · 카드=보류) · **W3 C3 에서 1d 삽입 완료**(`web/ui/leadBadge.js` 칩 + `web/leadBlock.js` 조립 + `web/screens/today.js` 배치) · 상태 승격은 캡처 승인 후 |
-| `13e` | 미이식 | 2026-07-28 | 통과 | — | `screens/context-stage.js` | — | 6/7/7 | R2 — 결과 직전 질문 스테이지. W3 구현(진입 8b 칩의 **승격** · 신규 표면 0). 칩 2택(`alone`=스킵과 중복이라 미표시·정의는 보존)·지연 없음. 상태 승격은 캡처 승인 후 |
+| `13e` | 미이식 | 2026-07-28 | 통과 | — | `screens/context-stage.js` | — | 4/5/7 | R2 — 결과 직전 질문 스테이지. W3 구현(진입 8b 칩의 **승격** · 신규 표면 0). 칩 2택(`alone`=스킵과 중복이라 미표시·정의는 보존)·지연 없음. 상태 승격은 캡처 승인 후 |
 | `13f` | 미이식 | 2026-07-28 | 통과 | — | `screens/room-ritual-wait.js` | — | 5/5/9 | R3 — 두 사람의 카드·상대 대기. 지시 0009 조건 1 착지(**서버 무접촉** — 결정 B 로 slot 미전송 · 상대 카드 미표시). 13a 축 재사용(`room-ritual-wait.test.mjs` 5 test · 새 검사 0). 상태 승격은 캡처 승인 후 |
 | `13g` | superseded | 2026-07-28 | 통과 | — | `screens/v2-room-reveal-view.js` | — | 0/0/2 | R3 — 3·2·1 동시 플립. ★0433 TBL: K-034 ②(2026-11-10 · 판정 0413 · 「13g 를 v2 두 사람 방 위에 다시 그린다 — 옛 2인 방(13f 소프트잠금) 판을 옮기는 게 아니다」)로 오픈 전 구현에 들어갔고, 12-M(R3v2-구현 M)이 그 판을 지었다: 서버 무접촉 「골랐다」 한 비트 계약 795c9f7 · 공개 문(3 · 2 · 1 = 이 기기 타이머 · 서버 시각 0) + 걸음 ② 입구 24b696e · 매트릭스 0c41c39 · 늦은 pick 응답 e0985da. 정본 판 = 갈음 판 RC34-X 24b(waiting · 13g ⓐ) · 24c(both 3 · 2 · 1 · 13g ⓑ) — 근거 `_workspace/0413/R3v2-design.md:86-87`(13g ⓐ = waiting · ⓑ = both · ⓓ 「13g 화면(B8 재임포트 뒤)」) · 판정 0413 §4 「E 버킷 기대값 = 0(13g 포함)」. 13h 선례(superseded)와 같은 꼴. 잠금 `web/v2RoomPick.test.js` CL1~CL13 · `web/v2RoomPickBrowser.test.js` BR1~BR4 · `tools/room-pick.test.mjs` MK1~MK9. ⚠️플래그 `v2PairReveal` 기본 꺼짐(KR 도 꺼짐) · 실서버 `api/room.php` 는 한시 예외(12-K · 12-S) 뒤라 **이 구현은 목 백엔드에서만 돈다** · RC34-X 판 파일 안에 「13g」 글자는 2건이다(독립 재계산 · 파일 전체: 1행 머리 주석 「B8 · 13g 를 v2 두 사람 방 위로 다시 그림」 = 판 밖 · 24c 판 안 설명 줄 「옛 13g 의 뒤집기는 버린다」) — 13g → 24b · 24c 매핑의 주 근거는 감독 문서 0413 §3 이고 머리 주석은 디자이너 자기 선언에 가장 가까운 보강이다 · 픽셀 비교 아님 · 실렌더 캡처 360·390·430 은 웨이브 G 몫 |
 | `13h` | superseded | 2026-07-28 | 통과 | — | `screens/v2-revisit-card.js` | — | 5/5/10 | R5 L4 Reflection — 저녁 회수(답 3종 · 1탭 종결). ★0428 §5 R5-23a 착지: 컴프 정본은 갈음 판 RC33-W 23a(회수 · 묻기 · 답한 뒤)이고 이 옛 판은 「저녁」 글자 · 시계 가르기가 있어 그대로 옮기지 않았다(09장 §2-g 정정). 선언 부패 FAIL(제품이 이 판 문구 5건을 그린다 · 상한 2)이 미구현을 막았고, 뜻으로는 23a 갈음이라 superseded 로 둔다(0428 qa D3 · 미이식 = 구현은 있으나 미러만 없는 것과 다르다). 플래그 v2Revisit 꺼짐 |
 | `13i` | superseded | 2026-07-28 | 통과 | — | `screens/v2-revisit-card.js` | — | 0/0/10 | R5 — 주간 회고 · 30일 변화 서사. ★0429 §3-1 RV5: 컴프 정본은 갈음 판 RC33-W 23b(주간 · 수락 0423) · 23c(30일 · 수락 0425)이고 반입 e77a512 · 착지 247a10f · 31b2f5e. 13h 선례(f226809)와 같은 꼴 — 플래그 v2Revisit 이 꺼져 있어도 구현이 섰고 갈음 판이 정본이면 superseded 다 |
 | `13j` | 구현됨(선언) | 2026-07-28 | 통과 | — | `screens/join-form.js` | — | 0/0/12 | 0449 §5-5 착지 · b2b22e5 · 생일 하나로만 참여. 구현 `web/screens/join-form.js` · `web/screens/join-waiting.js` · `web/screens/room-waiting.js` · `web/ui/partyRoster.js` · 잠금 `web/rc39B4.test.js` |
 | `13k` | superseded | 2026-07-28 | 통과 | — | `screens/join-form.js` | — | 0/0/21 | K-036 ①(생일 하나로만 · 총괄 11/27) — 취향 소스 폐기 |
-| `14a` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardQueue.js` | — | 9/9/13 | R4 보드 1차 — 3막 · 프로그레스 · Secret Queue. ★0429 §4 행 8 R4-14a 착지: 옛 파티 보드 `web/boardView.js` 가 `labels.queue` 가 있을 때만 `web/boardQueue.js` 의 큐 패널을 세운다(플래그 `boardQueue` 기본 꺼짐 · KR · VN 설정 미기재 · 켜기 0 · 꺼짐 = 보드 DOM 직렬화 sha 가 HEAD 와 같다). 잠금 `web/boardQueue.test.js` Q1~Q13 — 큐 상태 두 값(전부 덮음 · 전부 엶)에서 generateBoard · computeBoard 산출 바이트 동일 · 요청 0 · 저장 0 · 게이트는 기존 closeFriends · spicyOptOut 가 만든 villain 카드만 가린다 · 예측(G-2) 0 · 서버 새 칸 0. 픽셀 비교 아님 · 실렌더 캡처 360 · 390 은 웨이브 G 몫(CSS 막대 · 색 · 폭은 이 선언이 안 본다) |
+| `14a` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardQueue.js` | — | 7/7/13 | R4 보드 1차 — 3막 · 프로그레스 · Secret Queue. ★0429 §4 행 8 R4-14a 착지: 옛 파티 보드 `web/boardView.js` 가 `labels.queue` 가 있을 때만 `web/boardQueue.js` 의 큐 패널을 세운다(플래그 `boardQueue` 기본 꺼짐 · KR · VN 설정 미기재 · 켜기 0 · 꺼짐 = 보드 DOM 직렬화 sha 가 HEAD 와 같다). 잠금 `web/boardQueue.test.js` Q1~Q13 — 큐 상태 두 값(전부 덮음 · 전부 엶)에서 generateBoard · computeBoard 산출 바이트 동일 · 요청 0 · 저장 0 · 게이트는 기존 closeFriends · spicyOptOut 가 만든 villain 카드만 가린다 · 예측(G-2) 0 · 서버 새 칸 0. 픽셀 비교 아님 · 실렌더 캡처 360 · 390 은 웨이브 G 몫(CSS 막대 · 색 · 폭은 이 선언이 안 본다) |
 | `14b` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardFlip.js` | — | 0/0/3 | R4 — 플립 3박자(모션 사양). ★0429 §4 행 9 R4-14b 착지(22a 환호 박자 포함): 옛 파티 보드 `web/boardView.js` 의 큐 경로(`labels.queue`)가 새로 열린 카드에 `web/boardFlip.js` 의 3박자(0.6 / 0.4 / 0.5 s · 색종이 6 · reduced-motion 은 박자 유지 + 180ms 크로스페이드)를 건다(플래그 `boardQueue` 기본 꺼짐 · 켜기 0 · 새 ko 키 0). 잠금 `web/boardFlip.test.js` F1~F9. 픽셀 비교 아님 · 색종이 색(반입본 #E4C55E · #D9564C)은 토큰이 없어 기존 토큰으로 대신 · 실렌더 캡처 360 · 390 은 웨이브 G 몫 |
 | `14c` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardEcho.js` | — | 1/1/6 | R4 — Echo 캡션. ★0429 §4 행 10 R4-14c 착지(22b 풀 셋 포함): 옛 파티 보드 큐 경로가 `web/boardEcho.js` 의 한 줄을 세운다(공개 3~5 s 뒤 · 판마다 1 · 탭 소멸 · 다음 카드 소멸 · 풀 선택 = 기존 `board.seed` 의 순수 함수)(플래그 `boardQueue` 기본 꺼짐 · 켜기 0 · 새 ko 키 4). 잠금 `web/boardEcho.test.js` E1~E10. 픽셀 비교 아님 · 실렌더 캡처 360 · 390 은 웨이브 G 몫 |
-| `14c-2` | 구현됨(선언) | 2026-08-22 | 통과 | — | `boardView.js` | — | 2/2/5 | ★**예측 밖 도착** — 빈 자리 카드(「오늘은 이 카드가 없어요」/「빠진 사람이 많은 날엔 건너뛰어요」). ⚠️ 감독은 이것을 **RC14 발신 대기**(Kenny)로 적었는데 **디자인이 먼저 그려 보냈고 내용이 같았다** — `0078 §1ⓒ` 로 **RC14 발신 취소**. ★**두 트랙이 독립적으로 같은 답에 도달한 것은 그 답이 자연스럽다는 교차 증거다.** ★★**규칙과 화면이 같은 사건의 두 얼굴이다**: 후보 풀 하한(`tools/aggregate-card-rule.mjs` `canShowPointingCard`)이 「후보가 모자라면 안 낸다」이고, **그때 사용자가 보는 것이 이 장**이다. 2026-08-22 배선 — `engine/board.js` 가 `skipped:[{kind,reason:"no_candidates"}]` 를 내고 `boardView.renderEmptySlotCard` 가 그 자리를 지킨다(유닛 `web/boardEmptySlot.test.js` E1~E5). ⚠️ **팩 부재로 없는 카드에는 안 뜬다** — 그건 콘텐츠 문제라 조용히 넘기는 게 맞다(`E4` 가 잠근다) |
+| `14c-2` | 구현됨(선언) | 2026-08-22 | 통과 | — | `boardView.js` | — | 1/1/5 | ★**예측 밖 도착** — 빈 자리 카드(「오늘은 이 카드가 없어요」/「빠진 사람이 많은 날엔 건너뛰어요」). ⚠️ 감독은 이것을 **RC14 발신 대기**(Kenny)로 적었는데 **디자인이 먼저 그려 보냈고 내용이 같았다** — `0078 §1ⓒ` 로 **RC14 발신 취소**. ★**두 트랙이 독립적으로 같은 답에 도달한 것은 그 답이 자연스럽다는 교차 증거다.** ★★**규칙과 화면이 같은 사건의 두 얼굴이다**: 후보 풀 하한(`tools/aggregate-card-rule.mjs` `canShowPointingCard`)이 「후보가 모자라면 안 낸다」이고, **그때 사용자가 보는 것이 이 장**이다. 2026-08-22 배선 — `engine/board.js` 가 `skipped:[{kind,reason:"no_candidates"}]` 를 내고 `boardView.renderEmptySlotCard` 가 그 자리를 지킨다(유닛 `web/boardEmptySlot.test.js` E1~E5). ⚠️ **팩 부재로 없는 카드에는 안 뜬다** — 그건 콘텐츠 문제라 조용히 넘기는 게 맞다(`E4` 가 잠근다) |
 | `14d` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardEvent.js` | — | 2/2/12 | R6 — Event(틀 1 + 내용 교체) · 3종 변형은 14j 로 도착. ★0430 §4-3 행 6 R6b 착지(22f 포함 · 14j 와 한 몸): 옛 파티 보드(`labels.event`)에서 집계가 뜬 **나무** 판에 「이번 모임 구성」 카드 1장(판 전체 서술만 — 이름 칩 줄 0 · 1/N 지목 0 · 「계속하기」 = 카드 닫기 · 「이 결과 저장」 = 호출부의 기존 T4 스냅샷 재기록) · 다른 원소 4종은 컴프에 글자가 없어 카드 0(짓지 않는다)(플래그 `boardEvent` 기본 꺼짐 · 켜기 0 · 새 ko 키 13 · 14j 와 합산). 잠금 `web/boardEvent.test.js` E1~E12. 픽셀 비교 아님 · 컴프 색 · 그라데이션 · 반경은 토큰이 없어 기존 토큰으로 대신 · 실렌더 캡처 360 · 390 은 웨이브 G 몫 |
 | `14e` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardReplay.js` | — | 5/5/12 | R6 — Replay 홈 버전 · 히스토리 행은 14i 로 도착. ★0430 §4-3 행 7 R6c 착지(22d 포함 · 14i 와 한 몸): 홈(`#/`)에서 **어제** 연 모임이 있으면 인사 머리 아래 · 케미 보드 위에 카드 1장(제목 · 인원 · 밤이면 「어젯밤 N시쯤」 · 하이라이트 최대 2장 = 집계 제목 + 나무 판 구성 n명 · 저장 제안은 본문 자연문 · 「이 멤버 저장」 = 저장 필드 {id, nickname, birth 빈값} 이름 외 0 · 서버 요청 0 · 「지금은 괜찮아요」 = 그 방 다시 안 세움) · 22d 둘째 타일 「다섯이 다 다른 걸 골랐어요」 는 취향 픽 조합 규칙이 없어 **짓지 않았다**(통 B 후보) · 모션 규정 없음(14b 박자 미적용)(플래그 `boardReplay` 기본 꺼짐 · 켜기 0 · 새 ko 키 11 · 14i 와 합산). 잠금 `web/boardReplay.test.js` R1~R18. 픽셀 비교 아님 · 컴프 색 · 타일 면 · 그라데이션은 토큰이 없어 기존 토큰으로 대신 · 실렌더 캡처 360 · 390 은 웨이브 G 몫 |
-| `14f` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardSeal.js` | — | 3/3/6 | R6 — Completion · 봉인(2026-08-19 지시 0048 §1 감독 판정으로 R4→R6 · 동결 :188 G-3). ★0430 §4-3 행 8 R6d 착지(22h 포함): 옛 파티 보드 큐 경로(`labels.queue`)에서 열린 카드가 1장 이상이고 안 연 카드가 정확히 1장일 때 점선 봉인 카드(「카드 하나는 안 열었어요」 · 「다음 모임에서 열려요」) + 「오늘은 여기까지」 — **판 전체 대상**(이름 · 멤버 지목 · 1/N 0 · 콜백 인자에도 이름 0) · 누르면 호스트 기기 로컬 `lumi:history` 방 기록 안 seal {n, at}(새 키 0 · 서버 0 · 데이터 삭제가 지움) · 마지막을 열면 거둔다 · 「다음 모임 개봉」 = 다른 방 · 봉인 시각보다 늦은 기기 시계일 때 releasedAt 표지(**기기 시계 의존** · 시험은 가짜 시계 주입 · 개봉 뒤 화면은 컴프에 글자가 없어 안 그렸다 — 통 B 후보) · 22h 위 카드(「… 덕분에 완성됐네요」 — 사람 이름 하나로 마침)는 한 사람을 지목하므로 **만들지 않았다** · 모션 규정 없음(14b 박자 미적용)(플래그 `boardSeal` 기본 꺼짐 · 켜기 0 · 새 ko 키 3). 잠금 `web/boardSeal.test.js` S1~S12. 픽셀 비교 아님 · 컴프 색 · 점선 · 그라데이션은 토큰이 없어 기존 토큰으로 대신 · 실렌더 캡처 360 · 390 은 웨이브 G 몫 |
+| `14f` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardSeal.js` | — | 2/2/6 | R6 — Completion · 봉인(2026-08-19 지시 0048 §1 감독 판정으로 R4→R6 · 동결 :188 G-3). ★0430 §4-3 행 8 R6d 착지(22h 포함): 옛 파티 보드 큐 경로(`labels.queue`)에서 열린 카드가 1장 이상이고 안 연 카드가 정확히 1장일 때 점선 봉인 카드(「카드 하나는 안 열었어요」 · 「다음 모임에서 열려요」) + 「오늘은 여기까지」 — **판 전체 대상**(이름 · 멤버 지목 · 1/N 0 · 콜백 인자에도 이름 0) · 누르면 호스트 기기 로컬 `lumi:history` 방 기록 안 seal {n, at}(새 키 0 · 서버 0 · 데이터 삭제가 지움) · 마지막을 열면 거둔다 · 「다음 모임 개봉」 = 다른 방 · 봉인 시각보다 늦은 기기 시계일 때 releasedAt 표지(**기기 시계 의존** · 시험은 가짜 시계 주입 · 개봉 뒤 화면은 컴프에 글자가 없어 안 그렸다 — 통 B 후보) · 22h 위 카드(「… 덕분에 완성됐네요」 — 사람 이름 하나로 마침)는 한 사람을 지목하므로 **만들지 않았다** · 모션 규정 없음(14b 박자 미적용)(플래그 `boardSeal` 기본 꺼짐 · 켜기 0 · 새 ko 키 3). 잠금 `web/boardSeal.test.js` S1~S12. 픽셀 비교 아님 · 컴프 색 · 점선 · 그라데이션은 토큰이 없어 기존 토큰으로 대신 · 실렌더 캡처 360 · 390 은 웨이브 G 몫 |
 | `14g` | 구현됨(선언) | 2026-07-28 | 통과 | — | `boardRecital.js` | — | 1/1/7 | R4 — 낭독 모드(우상단 "작게 보기" 토글). ★0429 §4 행 11 R4-14g 착지(22c 포함): 옛 파티 보드 큐 경로(`labels.queue`)에서 열린 집계 카드 탭이 `web/boardRecital.js` 의 전면 낭독 면을 연다(46 / 24 / 20px · 한 화면 한 카드 · 판 전체 서술인 집계 카드만 — 멤버 이름 0 · 1/N 지목 0 · 전면 탭 1회 = 다음 카드 · 「작게 보기」)(플래그 `boardQueue` 기본 꺼짐 · 켜기 0 · 새 ko 키 3). 잠금 `web/boardRecital.test.js` R1~R7. 픽셀 비교 아님 · 글자 크기 · 색은 토큰이 없어 기존 토큰으로 대신 · 입장 글자는 컴프에 없어 집계 카드 탭 · 실렌더 캡처 360 · 390 은 웨이브 G 몫 |
 | `14h` | 구현됨(선언) | 2026-07-28 | **충돌** | — | `ui/partyRoster.js` | — | 2/2/18 | 0449 §5-5 착지 · b2b22e5 · 생일 하나로만 로스터. 구현 `web/screens/join-form.js` · `web/screens/join-waiting.js` · `web/screens/room-waiting.js` · `web/ui/partyRoster.js` · 잠금 `web/rc39B4.test.js` |
 | `14i` | 구현됨(선언) | 2026-08-05 | 통과 | — | `boardReplay.js` | — | 1/1/7 | R6 — Replay 히스토리 목록 행(권유 톤 없음) · 14e 의 대기분. ★0430 §4-3 행 7 R6c 착지(22i 포함 · 14e 와 한 몸): 같은 플래그 `boardReplay` · 목록 `#/history`(방 id 없음 · 켬일 때만) · 행 = 그날 대표 문장(집계 제목 · 없으면 「{n}명 모임」) + 「{날짜} · 케미 보드 · {n}명」 · 행 전체가 링크 · 저장 CTA 0 · 빈 상태 · **진입 = 0421 §3 항 5 ⓑ 사람 탭 머리 「지난 모임 ›」**(ⓐ 홈 카드 아래 링크는 채택 안 함) · 영구 보존 = 로컬 `lumi:history`(서버 0 · 데이터 삭제가 지움). 0421 §9 「22i 행 제목 「오늘은 …」 직시어」 는 감독 회차 후보라 Event 제목을 행 제목으로 쓰지 않았다 · 잠금 `web/boardReplay.test.js` R6 · R7 · R14 · R15. 픽셀 비교 아님 · 실렌더 캡처는 웨이브 G 몫 |
-| `14j` | 구현됨(선언) | 2026-08-05 | 통과 | — | `boardEvent.js` | — | 2/2/10 | R6 — Event 카드 3종(같은 틀 · 문구만 교체) · 14d 의 대기분. ★0430 §4-3 행 6 R6b 착지(22g 포함 · 14d 와 한 몸): 같은 플래그 `boardEvent` · 같은 틀 3장(「이벤트」 배지 · 일상어 제목 · 하단 캡션 · 시각 변형 클래스 0) · 매운맛 게이트 적용 0(0415 SP N5 + 반입본 22g 주석 「세 카드 모두 매운맛 게이트 밖」). 잠금 `web/boardEvent.test.js` E7 · E8. 픽셀 비교 아님 · 실렌더 캡처는 웨이브 G 몫 |
+| `14j` | 구현됨(선언) | 2026-08-05 | 통과 | — | `boardEvent.js` | — | 1/1/10 | R6 — Event 카드 3종(같은 틀 · 문구만 교체) · 14d 의 대기분. ★0430 §4-3 행 6 R6b 착지(22g 포함 · 14d 와 한 몸): 같은 플래그 `boardEvent` · 같은 틀 3장(「이벤트」 배지 · 일상어 제목 · 하단 캡션 · 시각 변형 클래스 0) · 매운맛 게이트 적용 0(0415 SP N5 + 반입본 22g 주석 「세 카드 모두 매운맛 게이트 밖」). 잠금 `web/boardEvent.test.js` E7 · E8. 픽셀 비교 아님 · 실렌더 캡처는 웨이브 G 몫 |
 
 **FAIL 0.**
 
