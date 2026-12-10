@@ -227,17 +227,17 @@
     },
     {
       "path": "incoming/RC41/RC41-today-consult.dc.html",
-      "size": 851295,
+      "size": 851130,
       "etag": null,
-      "sha256": "2d18842136fa63769a88056139bb3b106494f32835569a496cd21a6e9534559b",
+      "sha256": "81a156c45f8f9fa849d271d3770a71b104659a4247f8719564b600e331f76708",
       "source": "local-design-snapshot",
       "fetchedVia": "2026-12-08 RC41 승인 로컬 반입본의 현재 바이트 잠금. 원격 목록·etag·현재 라이브 동일성은 미확인. 화면은 _workspace/design/RC41/upload/project/incoming 사본과 바이트 동일. 문구 표는 이후 문구 수선을 포함한 현재 정본."
     },
     {
       "path": "incoming/RC41/RC41-copy.dc.html",
-      "size": 820394,
+      "size": 820052,
       "etag": null,
-      "sha256": "facae6ef1a5db7d16b3d3c8f4e950d50b2b199ae1feeb2cf5179388eefbfb661",
+      "sha256": "f8998fa3b5bf915815f321d230bb302dcd46e6798ad0ec05ddca6b949babf5ba",
       "source": "local-design-snapshot",
       "fetchedVia": "2026-12-08 RC41 승인 로컬 반입본의 현재 바이트 잠금. 원격 목록·etag·현재 라이브 동일성은 미확인. 화면은 _workspace/design/RC41/upload/project/incoming 사본과 바이트 동일. 문구 표는 이후 문구 수선을 포함한 현재 정본."
     }
