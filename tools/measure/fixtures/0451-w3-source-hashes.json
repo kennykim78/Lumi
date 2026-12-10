@@ -1,7 +1,11 @@
 {
   "web/screens/v2-today-steps.js": {
     "before": "a4d20157db9d6275047c941601d7019b0301e65f6a842ad774554f4ad3be7d4b",
-    "after": "2f1284f00659b0f9e6204b47b7f2e33dd950262c31170e3623d2fb8ce1e211e2"
+    "after": "63581cd493395e8b160fd48facc3710f2233bdbb497274be271d7c3638698789"
+  },
+  "_comp-import/incoming/_listing.json": {
+    "before": "ba224833c232ee80b4dc9a41a6913fa2caf748daeef0dd6d73e463472ce72ccc",
+    "after": "7c1d7b146caa2660272c47b7f29281d63eb8e93084570218aff149eec018e11f"
   },
   "public/assets/v2-today.css": {
     "before": "ce2aa55eb5edb3ecef008ef07797454703b919a97bdbbc366d32cba615db5756",
