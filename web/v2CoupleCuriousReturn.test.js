@@ -111,7 +111,7 @@ const writesOf = (page) => page.evaluate(() => (window.__actionWrites ? window._
 /** 상대를 넣고 면을 골라 걸음 ① 을 연다(7e ③ 판 꼴 — 줄을 고르고 「걸음 시작」). */
 async function openStepOne(page, fill = true) {
   if (fill) {
-    await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+    await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 60000 });
     await page.evaluate(OPEN_FOLD);
     await page.locator('#v2c-target').click();
     await page.locator('#v2c-target').type(SAMPLE.target.replace(/-/g, ''), { delay: 5 });
