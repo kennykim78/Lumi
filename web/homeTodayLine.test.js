@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { todayLineBand, TODAY_LINE_BANDS } from './homeTodayLine.js';
+import { judgeToday } from '../engine/judge.js';
+
+const person = { birth: '1990-05-17', hour: 9 };
+
+test('HT1 밴드 = 오늘 면이 읽는 값과 같은 함수 · 같은 입력 (날짜 격자 366일)', () => {
+  const seen = new Set();
+  for (let i = 0; i < 366; i += 1) {
+    const d = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    const favor = judgeToday({ birth: person.birth, hour: person.hour, when: d }, {}).today.favor;
+    const got = todayLineBand(person, d);
+    assert.equal(got, favor ? favor.band : null, d);
+    if (got) assert.ok(TODAY_LINE_BANDS.includes(got), d);
+    seen.add(got);
+  }
+  assert.ok(seen.size >= 2, '격자에서 밴드가 한 가지뿐이면 이 시험은 아무것도 못 잰다');
+});
+
+test('HT2 생일이 없으면 null · 던지지 않는다', () => {
+  for (const p of [null, undefined, {}, { birth: '' }, { birth: 5 }]) assert.equal(todayLineBand(p, '2026-12-11'), null);
+});
+
+test('HT3 시계 0 — when 없으면 엔진이 던진다(조용히 오늘로 떨어지지 않는다)', () => {
+  assert.throws(() => todayLineBand(person, undefined), TypeError);
+});
+
+test('HT4 모듈은 시드·시계·DOM 을 부르지 않는다', () => {
+  const src = fs.readFileSync(new URL('./homeTodayLine.js', import.meta.url), 'utf8')
+    .split('\n').filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join('\n');
+  assert.ok(!/hashSeed|Date\.now|new Date\(|document\.|localStorage/.test(src));
+});
