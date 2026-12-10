@@ -1,0 +1,27 @@
+// 21번(안내 글 줄이기) 뒤의 현재 문구를 검증하고 RC41 완료 상태로 돌리는 시험 전용 사슬.
+// 등록한 13키의 현재 값이 fixture 의 after 와 정확히 같을 때만 before 로 되돌린다.
+// 다르면(부분 누락·다른 문구) 거부한다. 제품 파일에는 쓰지 않는다. vi 는 바꾸지 않았으므로 ko 만 본다.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+export const copy21Rows=JSON.parse(readFileSync(new URL('./fixtures/0456-copy21.json',import.meta.url),'utf8'));
+
+// 앞으로 가는 사슬의 끝: 앞 회차가 만든 글자가 21번 이전 값과 같으면 21번 이후 값으로 옮긴다(다르면 그대로).
+export function afterCopy21(key,text){
+ const r=copy21Rows.find(r=>r.key===key);
+ if(!r)return text;
+ // 등록된 키는 before(앞 회차가 만든 글자) 아니면 after(이미 21번 뒤)여야 한다. 다르면 조용히 통과시키지 않고 터진다.
+ assert.ok(text===r.before||text===r.after,'21번 앞으로 가기 — 등록된 키의 값이 before 도 after 도 아니다: '+key);
+ return r.after;
+}
+
+export function beforeCopy21(file,value){
+ const copy=structuredClone(value);
+ if(file!=='i18n/ko.json')return copy;
+ for(const r of copy21Rows){
+  const p=r.key.split('.'),k=p.pop(),parent=p.reduce((o,x)=>o?.[x],copy);
+  // 앞 회차 시험이 이미 역변환한 값(= before)도 받는다. 현재 값은 after 이거나 before 여야 한다.
+  assert.ok(parent&&(parent[k]===r.after||parent[k]===r.before),'21번 현재 문구: '+r.key);
+  parent[k]=r.before;
+ }
+ return copy;
+}

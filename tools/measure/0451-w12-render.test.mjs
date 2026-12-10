@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {launchFileBrowser,FILE_BASE} from './0451-browser-files.mjs';
+import {afterCopy21} from './0456-copy21-copy.mjs';
 import {fixedContextOptions,fixClock} from '../harness-clock.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const approved=JSON.parse(read('docs/copy-w12-1201-approved.json'));
@@ -44,7 +45,7 @@ test('W12 360px: P2-1 입력·렌즈·주의 0/1/여럿·역할 3종·기록·�
    document.querySelector('.tabbar')?.setAttribute('hidden','');
    await Promise.all([...document.querySelectorAll('link[data-v2-style]')].map(l=>l.sheet?Promise.resolve():new Promise(r=>{l.onload=r;l.onerror=r;})));
   });
-  await observe('board-input','.v2-board__input-help',[ko['v2steps.boardInputHelp']]);
+  await observe('board-input','.v2-board__input-help',[afterCopy21('v2steps.boardInputHelp',ko['v2steps.boardInputHelp'])]);
   assert.equal(await page.locator('.v2-steps__title').textContent(),ko['v2steps.boardTitle']);
   await page.locator('#v2b-member1').fill('1990.01.15');await page.locator('#v2b-member2').fill('1989.04.21');await page.locator('#v2b-name1').fill('긴 이름의 친구 한 사람');
   const nameLimit=await page.locator('#v2b-name1').getAttribute('maxlength'),savedInput=await page.locator('#v2b-name1').inputValue();assert.equal(savedInput,'긴 이름의 친구 한 사람'.slice(0,Number(nameLimit)),'기존 이름 길이 제한');
@@ -69,7 +70,7 @@ test('W12 360px: P2-1 입력·렌즈·주의 0/1/여럿·역할 3종·기록·�
   await page.evaluate(async()=>{
    const {historyHtml}=await import('/web/screens/history-detail.js');const root=document.querySelector('#app');root.innerHTML=historyHtml({header:{title:'3명 모임',subtitle:'2026년 11월 30일'},members:[{name:'긴 이름의 친구',initial:'친',band:'good'}],pairs:[{rank:1,names:'나와 친구',band:'good',bandLabel:'좋아요',score:80}],replay:{rows:[{names:'나와 친구',thenLabel:'그날',thenScore:80,nowScore:75,band:'good',arrow:'↓',line:'오늘도 대화해 봐요.'}]}});
   });
-  await observe('history','.history-detail__help',[ko['history.detailHelp']]);
+  await observe('history','.history-detail__help',[afterCopy21('history.detailHelp',ko['history.detailHelp'])]);
   for(const mode of ['collapsed','open','empty']){
    const result=await page.evaluate(async({mode,groupHelp})=>{
     const {ReportView}=await import('/web/ui/ReportView.js'),{t}=await import('/web/i18nClient.js');

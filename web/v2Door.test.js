@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import { afterCopy21 } from '../tools/measure/0456-copy21-copy.mjs';
 import { DOORS, doorHashes } from './screens/v2-door.js';
 import { SKELETON_TEMPS } from './skeletonTemp.js';
 import { strictKeys } from '../tools/_strict-keys.mjs';
@@ -88,6 +89,6 @@ test('V5 R8 승인 제목·설명·목적지로 표지를 대체하고 임시 �
   const approved = strictKeys(raw, Object.keys(raw), 'v2Door.approved');
   const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'),'utf8'));
   for (const [key,value] of Object.entries(approved['i18n/ko.json']).filter(([key])=>key.startsWith('flow.door'))) {
-    assert.equal(ko.flow[key.slice(5)], value);
+    assert.equal(ko.flow[key.slice(5)], afterCopy21(key, value));
   }
 });

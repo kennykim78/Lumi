@@ -53,7 +53,7 @@ test('W10 360/430px: 환영 클릭·해시 보존, 보드 전 경로 설명·마
    },{scene,helpers:['el','emptyIllustration'].map(source).join('\n'),welcome:source('showWelcome')});
    observations.push(result);writeFileSync(dir+'/observations.json',JSON.stringify(observations,null,2)+'\n');await page.screenshot({path:dir+`/${scene}-${width}.png`,fullPage:scene!=='recital'});
    assert.equal(result.overflow,false,scene+' '+width+' 가로 넘침');assert.ok(result.helps.every(h=>!h.overflow),scene+' 설명 넘침');
-   if(scene.startsWith('welcome')){assert.equal(result.before,0);assert.equal(result.done,1);assert.equal(result.hash,result.originalHash);assert.match(result.text,/다음 화면으로 이동해요/);assert.doesNotMatch(result.text,/홈 화면으로 이동/);}
+   if(scene.startsWith('welcome')){assert.equal(result.before,0);assert.equal(result.done,1);assert.equal(result.hash,result.originalHash);assert.match(result.text,/보고 싶은 내용을 볼 준비를 마쳤어요/);assert.doesNotMatch(result.text,/홈 화면으로 이동/);}
    else{assert.equal(result.initialWrapHidden,true);assert.equal(result.wrapHidden,false);assert.equal(result.cardHelps,1);assert.equal(result.boardUnchanged,true);}
    if(scene==='recital'){assert.equal(result.recitalPages,1);assert.equal(result.recitalVisible,true);}
    if(scene==='event'){assert.equal(result.saveBelow,true);assert.equal(result.saved,1);}

@@ -1,5 +1,6 @@
 import { afterCoupleCopy as afterW2Copy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
+import { afterCopy21 } from '../tools/measure/0456-copy21-copy.mjs';
 const afterCoupleCopy = (key, value) => afterW6Copy(key, afterW2Copy(key, value));
 import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
 /**
@@ -135,7 +136,7 @@ test('G7-1 ★★글자 그대로 — i18n 값이 컴프 `7h` 셀과 **바이트
   }
   assert.deepEqual(missing, [], '★컴프 7h 에 없는 글자를 i18n 에 넣었다(지어낸 문구다)');
   /* RC39 7e-r2가 둘째 줄을 삭제. 7h의 옛 문장은 역사 대조군으로 잠근다. */
-  assert.equal(I18N.faceNote1, afterCoupleCopy('v2steps.faceNote1', '고른 관계에 따라 첫 질문이 달라져요.'));
+  assert.equal(I18N.faceNote1, afterCopy21('v2steps.faceNote1', afterCoupleCopy('v2steps.faceNote1', '고른 관계에 따라 첫 질문이 달라져요.')));
   assert.ok(!('faceNote2' in I18N));
   assert.ok(!('faceNote' in I18N), '옛 키 faceNote 가 남아 있다');
   assert.ok(set.has('고른 관계에 따라 첫 질문이 달라져요. 오늘 하루는 그대로예요.'), '옛 7h 대조군 변조');

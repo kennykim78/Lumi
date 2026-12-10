@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {copy21Rows,beforeCopy21,afterCopy21} from './0456-copy21-copy.mjs';
+const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
+const get=(o,key)=>key.split('.').reduce((a,k)=>a?.[k],o);
+const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
+
+test('21번: 13키 현재 값이 fixture after 와 같고, 역변환은 before 로 돌린다',()=>{
+ assert.equal(copy21Rows.length,13);
+ const ko=json('i18n/ko.json'),vi=json('i18n/vi.json');
+ for(const r of copy21Rows){
+  assert.equal(get(ko,r.key),r.after,r.key);
+  assert.notEqual(r.before,r.after,r.key);
+  assert.ok(typeof get(vi,r.key)==='string','vi 키는 그대로 있다: '+r.key);
+  assert.deepEqual(holders(r.after),holders(r.before),'자리표시자 보존: '+r.key);
+  assert.equal(afterCopy21(r.key,r.before),r.after);
+  assert.equal(afterCopy21(r.key,r.after),r.after,'이미 after 면 그대로');
+  assert.throws(()=>afterCopy21(r.key,'다른 글'),/before 도 after 도 아니다/,'등록 키의 낯선 값은 터진다: '+r.key);
+ }
+ assert.equal(afterCopy21('no.such.key','다른 글'),'다른 글','등록 밖 키는 그대로');
+ const back=beforeCopy21('i18n/ko.json',ko);
+ for(const r of copy21Rows)assert.equal(get(back,r.key),r.before,r.key);
+ assert.deepEqual(beforeCopy21('i18n/vi.json',vi),vi,'vi 는 바꾸지 않았다');
+});
+
+test('21번: 변조·다른 문구는 거부하고, 정해 둔 키 밖은 그대로 둔다',()=>{
+ const ko=json('i18n/ko.json'),bad=structuredClone(ko);
+ const r=copy21Rows[0],p=r.key.split('.'),k=p.pop();p.reduce((o,x)=>o[x],bad)[k]+=' 오류';
+ assert.throws(()=>beforeCopy21('i18n/ko.json',bad),/21번 현재 문구/);
+ const back=beforeCopy21('i18n/ko.json',ko),keys=new Set(copy21Rows.map(r=>r.key));
+ const flat=(o,path='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,path+k+'.'):[[path+k,v]]);
+ for(const [key,v] of flat(ko))if(!keys.has(key))assert.equal(get(back,key),v,'범위 밖 보존: '+key);
+});

@@ -24,6 +24,13 @@ const step = json('content/ko/_v2/step.json');
 // 계속 쓰는 문서 둘은 원본 보호 대상이 아니다: 감독의 질문·결정 장부(KENNY) · 매트릭스(생성물 · tools/comp-coverage-matrix.test.mjs 가 지킨다).
 const LIVING_DOCS = new Set(['supervisor/KENNY.md', 'lumi-comp-coverage-matrix.md'].map((p) => '.Lumi_doc/' + p));
 
+// 0451(21번) 이후 도착하는 새 판정서(.Lumi_doc/supervisor/ 바로 아래 NNNN-order|report-*.md, 번호 ≥ 0451)는 원본이 아니라 새로 쌓이는 장부다.
+// 이미 보호하는(0450 이하) 판정서를 고치거나 지우면 지금처럼 빨강이다. 해시를 갱신하는 방식은 도착마다 다시 빨개져 택하지 않는다.
+const isNewVerdict = (path) => {
+  const m = /^\.Lumi_doc\/supervisor\/(\d{4})-(order|report)-[^/]+\.md$/.exec(path);
+  return !!m && Number(m[1]) >= 451;
+};
+
 function protectedHash(dir, root = ROOT) {
   const rows = [];
   const walk = (p) => {
@@ -32,6 +39,7 @@ function protectedHash(dir, root = ROOT) {
       // 이 위치의 하위 디렉터리만 */ 무시 대상이다. README·.gitignore와 다른 원본은 유지한다.
       if (p === '.Lumi_doc/design-handoff' && entry.isDirectory()) continue;
       if (LIVING_DOCS.has(path)) continue;
+      if (isNewVerdict(path)) continue;
       if (entry.isSymbolicLink()) throw new Error('보호 범위의 심볼릭 링크: ' + path);
       if (entry.isDirectory()) walk(path);
       else rows.push([path, createHash('sha256').update(readFileSync(join(root, path))).digest('hex')]);

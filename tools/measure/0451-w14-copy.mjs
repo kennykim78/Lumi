@@ -1,5 +1,6 @@
 // W14 안내 수정과 문구를 검증하고 W13 완료 상태로 되돌리는 시험 전용 사슬.
 import {beforeRC41Copy} from './0455-rc41-copy.mjs';
+import {beforeCopy21} from './0456-copy21-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -9,7 +10,7 @@ export const w14Rows=json('tools/measure/fixtures/0451-w14-copy.json');
 export const w14Reductions=json('tools/measure/fixtures/0451-w14-baseline-reductions.json');
 const before=json('tools/measure/fixtures/0451-w14-before.json');
 export function beforeW14Copy(file,value){
- const copy=beforeRC41Copy(file,value);
+ const copy=beforeRC41Copy(file,beforeCopy21(file,value));
  if(!['i18n/ko.json','i18n/vi.json'].includes(file))return copy;
  for(const r of w14Rows){
   const p=r.key.split('.'),k=p.pop(),parent=p.reduce((o,k)=>o?.[k],copy),vi=file==='i18n/vi.json';

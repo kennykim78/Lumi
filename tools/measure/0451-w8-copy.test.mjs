@@ -2,6 +2,7 @@ import {beforeW10Copy} from './0451-w10-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {afterCopy21} from './0456-copy21-copy.mjs';
 import {w8Rows,w8Reductions,w8Path,afterW8Copy,beforeW8Copy,buildW8,beforeW8Versions} from './0451-w8-copy.mjs';
 import {audit,readDocuments,loadBaseline,leaves} from '../copy-plain.mjs';
 import {buildSeated} from './0253-pack-seat.mjs';
@@ -20,7 +21,7 @@ test('W8 P0-1 22 + R9 23: 원문·확정본·전후표·생성 일치, 범위 �
  const proposed=json('docs/copy-w8-1201-proposed.json');
  for(const r of w8Rows){
   assert.equal(r.proposed,r.group==='R9'?proposed.R9[r.file][r.key]:proposed['P0-1'][r.key]);
-  assert.equal(get(json(r.file),r),r.after,r.key);
+  assert.equal(get(json(r.file),r),r.file==='i18n/ko.json'?afterCopy21(r.key,r.after):r.after,r.key);
   assert.equal(afterW8Copy(r.file,r.key,r.before),r.after);
   assert.throws(()=>afterW8Copy(r.file,r.key,'오류'),/사슬/);
   assert.ok(read('docs/copy-w8-1201-amend.md').includes(`| ${r.group} | ${r.file} | ${r.key} | ${r.before??'(신규)'} | ${r.after} |`));

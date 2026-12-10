@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {beforeRC41Copy,rc41Copy} from './0455-rc41-copy.mjs';
+import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {beforeW14Copy,buildW14} from './0451-w14-copy.mjs';
 import {leaves,loadBaseline,loadLocks,lockErrors,inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
@@ -23,7 +24,7 @@ test('RC41 ko/vi 각 134키: 독립 시안과 정확 일치, W14 이전 값과 �
   assert.equal(read(file),JSON.stringify(current,null,2)+'\n',file+' 현재 생성 바이트·LF');
   assert.equal(leaves(rc41Copy[locale]).length,134);
   assert.deepEqual(leaves(current.v2steps.rc41),leaves(rc41Copy[locale]),file+' 필수 시안 키·값·차례');
-  const restored=beforeRC41Copy(file,current),expected=JSON.parse(buildW14().find(f=>f.path===file).body);
+  const restored=beforeRC41Copy(file,beforeCopy21(file,current)),expected=JSON.parse(buildW14().find(f=>f.path===file).body);
   assert.deepEqual(restored,expected,file+' RC41 밖 보존');
   assert.deepEqual(current,snapshot,'원본을 바꾸지 않는다');
   assert.deepEqual(beforeRC41Copy(file,restored),restored,'앞 회차 역변환 입력 유지');
