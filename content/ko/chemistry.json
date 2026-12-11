@@ -3,7 +3,7 @@
   { "id": "c_bestMatch_pos_02", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}, 오늘의 케미 1등. 눈만 마주쳐도 웃음이 터지는 조합이에요." },
   { "id": "c_bestMatch_pos_03", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}(이)랑 {B}은/는 오늘 텐션이 딱 맞아요. 둘이 붙여 놓으면 자리가 산다." },
   { "id": "c_bestMatch_pos_04", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "오늘의 골든 페어 {A} & {B}. 한 명이 던지면 한 명이 받는 찰떡 리듬." },
-  { "id": "c_bestMatch_pos_05", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}은/는 결이 잘 맞는 사이. 오늘은 솔직하게 말해도 잘 통해요." },
+  { "id": "c_bestMatch_pos_05", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}은/는 편하게 이야기를 나눠 보세요. 나누고 싶은 이야기를 솔직하게 말해 보세요." },
   { "id": "c_bestMatch_pos_06", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}이/가 물을 대면 {B}이/가 싹을 틔우는 조합. 서로를 자라게 하는 짝이에요." },
   { "id": "c_bestMatch_pos_07", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}, 불이 붙으면 온기가 오래가는 사이. 오늘 이 둘 곁이 따뜻해요." },
   { "id": "c_bestMatch_pos_08", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}이/가 바람이라면 {B}은/는 나무. 나란히 있으면 자연스럽게 흔들리며 통하는 사이." },
@@ -13,7 +13,7 @@
   { "id": "c_seating_pos_02", "kind": "seating", "tone": "positive", "situation": "party", "template": "{A} 옆에 {B}을/를 앉히면 정답. 둘 사이 대화가 자리 전체로 번져요." },
   { "id": "c_seating_pos_03", "kind": "seating", "tone": "positive", "situation": "party", "template": "오늘의 명당은 {A}와/과 {B} 사이. 여기 앉는 사람이 제일 재밌는 자리." },
   { "id": "c_seating_pos_04", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}을/를 가운데로. 이 둘이 축이 되면 모임이 안 식어요." },
-  { "id": "c_seating_pos_05", "kind": "seating", "tone": "positive", "situation": "party", "template": "{A}이/가 불이라면 {B}은/는 바람. 나란히 앉히면 자리 온도가 딱 알맞게 올라와요." },
+  { "id": "c_seating_pos_05", "kind": "seating", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}은/는 나란히 앉아 보세요. 서로 이야기할 시간을 가져 보세요." },
   { "id": "c_seating_pos_06", "kind": "seating", "tone": "positive", "situation": "party", "template": "{A} 왼쪽에 {B}. 서로의 빈자리를 자연스레 채우는 배치라 대화가 흘러요." },
   { "id": "c_seating_pos_07", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}을/를 창가 쪽으로. 조용히 통하는 둘이라 옆자리까지 편안해져요." },
   { "id": "c_seating_pos_08", "kind": "seating", "tone": "positive", "situation": "party", "template": "{A}(이)랑 {B}, 등지지 말고 마주 보게. 시선이 닿는 순간 자리가 한 톤 밝아져요." },
@@ -25,7 +25,7 @@
   { "id": "c_whoPays_pos_05", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "오늘은 {A}이/가 물처럼 넉넉하게 흘려보낼 차례. {B}이/가 그 마음 오래 기억해 둬요." },
   { "id": "c_whoPays_pos_06", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "재물 기운이 {A}에게 모이는 날. 오늘 한 번 크게 쏘면 {B}이/가 다음을 이어받아요." },
   { "id": "c_whoPays_pos_07", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "오늘 계산의 주역은 {A}. {B}와/과 반씩 나눠도 마음은 두 배로 남아요." },
-  { "id": "c_whoPays_pos_08", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "먼저 손 내미는 사람은 {A}. {B}이/가 다음 자리를 예약해 두면 흐름이 순해져요." },
+  { "id": "c_whoPays_pos_08", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "{A}님이 먼저 다음 모임을 제안해 보세요. {B}님은 장소를 예약해 보세요." },
 
   { "id": "c_mvp_pos_01", "kind": "mvp", "tone": "positive", "situation": "party", "template": "오늘의 MVP는 {A}. 누구랑 붙여 놔도 대화를 살려내는 분위기 메이커." },
   { "id": "c_mvp_pos_02", "kind": "mvp", "tone": "positive", "situation": "party", "template": "{A}이/가 오늘의 중심. 이 사람 주변으로 사람이 모이는 자리예요." },
@@ -34,7 +34,7 @@
   { "id": "c_mvp_pos_05", "kind": "mvp", "tone": "positive", "situation": "party", "template": "{A}은/는 오늘 자리의 뿌리 같은 사람. 다들 이 사람 곁에서 기운을 얻어 가요." },
   { "id": "c_mvp_pos_06", "kind": "mvp", "tone": "positive", "situation": "party", "template": "물 흐르듯 모두를 이어 주는 {A}. 오늘 케미의 물길이 이 사람에게서 시작돼요." },
   { "id": "c_mvp_pos_07", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "말수는 많지 않아도 자리를 데우는 {A}. 오늘의 조용한 주인공이에요." },
-  { "id": "c_mvp_pos_08", "kind": "mvp", "tone": "positive", "situation": "party", "template": "누구와 있어도 불꽃이 튀는 {A}. 오늘 이 사람이 자리의 온도를 정해요." },
+  { "id": "c_mvp_pos_08", "kind": "mvp", "tone": "positive", "situation": "party", "template": "{A}님을 오늘 모임을 즐겁게 할 사람으로 추천해요. 함께 이야기할 주제를 골라 보세요." },
 
   { "id": "c_game_pos_01", "kind": "game", "tone": "positive", "situation": "party", "template": "첫 게임은 {A}이/가 시작! 판을 여는 데 이 사람만한 사람이 없어요." },
   { "id": "c_game_pos_02", "kind": "game", "tone": "positive", "situation": "party", "template": "게임 진행은 {A}에게 맡기세요. 룰 설명부터 텐션까지 책임집니다." },
@@ -42,7 +42,7 @@
   { "id": "c_game_pos_04", "kind": "game", "tone": "positive", "situation": "meetup", "template": "분위기 스타트는 {A}이/가. 가벼운 한마디로 판을 여는 역할 당첨." },
   { "id": "c_game_pos_05", "kind": "game", "tone": "positive", "situation": "party", "template": "불씨 던지는 역할은 {A}에게. 이 사람 한마디면 자리에 불이 붙어요." },
   { "id": "c_game_pos_06", "kind": "game", "tone": "positive", "situation": "party", "template": "오늘 룰렛 돌리는 손은 {A}. 걸리는 사람마다 이야기가 터지는 손맛이에요." },
-  { "id": "c_game_pos_07", "kind": "game", "tone": "positive", "situation": "meetup", "template": "첫 질문은 {A}이/가 던져요. 흐름을 트는 물꼬 역할이 오늘 이 사람 몫." },
+  { "id": "c_game_pos_07", "kind": "game", "tone": "positive", "situation": "meetup", "template": "{A}님이 먼저 질문해 보세요. 다른 사람들도 대화에 참여하도록 도와주세요." },
   { "id": "c_game_pos_08", "kind": "game", "tone": "positive", "situation": "party", "template": "판을 흔드는 건 {A}. 조용하던 자리도 이 사람 손에서 살아나요." },
 
   { "id": "c_leader_pos_01", "kind": "leader", "tone": "positive", "situation": "party", "template": "오늘의 리더는 {A}. 다음 장소도 이 사람이 정하면 다들 따라와요." },
@@ -66,7 +66,7 @@
   { "id": "c_moodMaker_pos_01", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "오늘의 분위기 메이커는 {A}. 한 사람과의 케미가 유독 강해서, 그 짝만 만나면 자리가 확 살아나요." },
   { "id": "c_moodMaker_pos_02", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "{A}이/가 뜨면 텐션이 올라가요. 특정 짝과 붙으면 불꽃이 튀듯 자리가 달아오르는 오늘의 분위기 담당." },
   { "id": "c_moodMaker_pos_03", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "오늘 웃음 스위치는 {A}. 최고의 짝을 만나면 폭발하는 케미로 자리 전체를 들썩이게 만들어요." },
-  { "id": "c_moodMaker_pos_04", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}은/는 오늘 자리의 온도를 올리는 사람. 결이 맞는 짝과 만나면 조용하던 모임도 금세 환해져요." },
+  { "id": "c_moodMaker_pos_04", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}님을 모임 분위기를 좋게 할 사람으로 추천해요. 다른 사람에게 먼저 말을 걸어 보세요." },
   { "id": "c_moodMaker_pos_05", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "분위기가 처질 때 꺼내는 카드, {A}. 딱 맞는 짝 하나만 있으면 자리를 통째로 살려내는 오늘의 활력소." },
 
   { "id": "c_breaker_pos_01", "kind": "breaker", "tone": "positive", "situation": "party", "template": "잠깐 쉬어 가는 타이밍은 {A}에게. 오늘은 한 발 물러서서 자리를 관찰하는 여유가 오히려 매력이에요." },
@@ -76,7 +76,7 @@
   { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "쉼표 같은 사람 {A}. 오늘은 큰 케미보다 잔잔한 존재감으로 자리에 균형을 더해 줘요." },
 
   { "id": "c_bestMatch_pos_10", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "meetup", "template": "오늘 이 모임에서 가장 편한 짝은 {A}와/과 {B}. 오래 못 봤어도 어제 만난 듯 대화가 이어져요." },
-  { "id": "c_bestMatch_pos_11", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}이/가 운을 떼면 {B}이/가 자연스레 받는 사이. 오늘 모임의 흐름은 이 둘에게서 시작돼요." },
+  { "id": "c_bestMatch_pos_11", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}이/가 먼저 이야기를 꺼내 보세요. {B}이/가 그 말을 끝까지 들어 주면 좋아요." },
 
   { "id": "c_seating_pos_09", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}을/를 한 테이블로 모아보세요. 이 둘이 붙으면 모임 전체가 편안해져요." },
   { "id": "c_seating_pos_10", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "{A} 곁에 {B} 자리를 두면 오늘의 대화가 끊기지 않아요. 조용한 사람도 이 근처면 말문이 트여요." },
@@ -93,7 +93,7 @@
   { "id": "c_leader_pos_09", "kind": "leader", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 방향은 {A}에게 맡겨보세요. 다음 만남 날짜까지 자연스럽게 정리해 주는 사람이에요." },
 
   { "id": "c_moodMaker_pos_06", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 온기 담당은 {A}. 마음 맞는 한 사람만 곁에 있으면 자리가 금세 따뜻해져요." },
-  { "id": "c_moodMaker_pos_07", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}이/가 웃으면 모임도 함께 풀려요. 결이 맞는 짝을 만나면 조용하던 자리에 생기가 돌아요." },
+  { "id": "c_moodMaker_pos_07", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}님이 다른 사람에게 먼저 웃으며 인사해 보세요. 편안하게 이야기할 수 있도록 도와주세요." },
   { "id": "c_moodMaker_pos_08", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "분위기가 처질 때 {A}을/를 찾으세요. 딱 맞는 짝 하나면 오늘 모임을 통째로 살려내는 활력소예요." },
 
   { "id": "c_breaker_pos_06", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 쉼표는 {A}. 서두르지 않고 천천히 스며드는 사람이라 뒤로 갈수록 편안해져요." },
@@ -121,7 +121,7 @@
   { "id": "c_bestMatch_pos_12", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}와/과 {B}은/는 한 명이 웃으면 다른 한 명도 따라 웃는, 거울 같은 짝이에요." },
   { "id": "c_bestMatch_pos_13", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}은/는 오늘 유독 편한 짝. 무슨 얘길 꺼내도 자연스럽게 받아주는 사이예요." },
   { "id": "c_bestMatch_pos_14", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "오늘 {A}와/과 {B}은/는 대화가 잘 붙어요. 서로의 말끝을 다정하게 이어받아요." },
-  { "id": "c_bestMatch_pos_15", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}(이)랑 {B}, 오늘은 결이 딱 맞아요. 긴 설명 없이도 마음이 통하는 조합이에요." },
+  { "id": "c_bestMatch_pos_15", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}은/는 서로 공감하는 이야기를 나눠 보세요. 이해하기 어려운 말은 뜻을 물어보세요." },
   { "id": "c_bestMatch_pos_16", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}이/가 이야기를 열면 {B}이/가 곱게 받아요. 오늘 이 둘 곁이 따뜻한 자리예요." },
 
   { "id": "c_seating_pos_11", "kind": "seating", "tone": "positive", "situation": "party", "template": "오늘 자리 배치의 정답은 {A}와/과 {B}을/를 붙여 앉히기. 이 둘 사이에서 대화가 사방으로 번져요." },
@@ -162,12 +162,12 @@
 
   { "id": "c_moodMaker_pos_09", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "오늘 텐션의 방아쇠는 {A}. 마음 맞는 짝 하나면 자리를 통째로 들었다 놨다 해요." },
   { "id": "c_moodMaker_pos_10", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "{A}이/가 등장하면 공기가 바뀌어요. 최고의 짝과 붙는 순간 케미가 폭죽처럼 터지는 사람." },
-  { "id": "c_moodMaker_pos_11", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "오늘 웃음보 담당 {A}. 결이 맞는 상대만 만나면 순식간에 자리를 달궈요." },
+  { "id": "c_moodMaker_pos_11", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "{A}님을 모임 분위기를 좋게 할 사람으로 추천해요. 다 함께 즐길 이야기를 꺼내 보세요." },
   { "id": "c_moodMaker_pos_12", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "조용하던 판을 뒤집는 {A}. 딱 맞는 짝 하나가 있으면 텐션이 천장을 뚫어요." },
-  { "id": "c_moodMaker_pos_13", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "오늘 모임에 볕이 드는 건 {A} 덕분. 통하는 사람 곁에서 조용히 온도를 올려주는 역할이에요." },
+  { "id": "c_moodMaker_pos_13", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}님을 모임 분위기를 편안하게 할 사람으로 추천해요. 말이 적은 사람의 이야기도 들어 주세요." },
   { "id": "c_moodMaker_pos_14", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}이/가 한마디 건네면 어색함이 스르르 녹아요. 잘 맞는 짝과 함께면 자리가 한결 밝아지죠." },
   { "id": "c_moodMaker_pos_15", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "오늘 모임의 미소 담당 {A}. 편한 상대 하나만 있으면 분위기를 살살 데워가는 사람이에요." },
-  { "id": "c_moodMaker_pos_16", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "가라앉은 자리를 끌어올리는 {A}. 결이 맞는 짝을 만나면 잔잔하게, 그러나 확실하게 자리를 살려요." },
+  { "id": "c_moodMaker_pos_16", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "{A}님을 모임의 대화를 도울 사람으로 추천해요. 대화가 줄어들면 새로운 주제를 꺼내 보세요." },
 
   { "id": "c_breaker_pos_09", "kind": "breaker", "tone": "positive", "situation": "party", "template": "오늘의 완급 조절은 {A} 몫. 들뜬 분위기 사이에서 슬쩍 브레이크를 잡아주는 사람이에요." },
   { "id": "c_breaker_pos_10", "kind": "breaker", "tone": "positive", "situation": "party", "template": "다들 달릴 때 한 템포 늦추는 {A}. 그 여유가 오늘 자리에 안정감을 더해줘요." },

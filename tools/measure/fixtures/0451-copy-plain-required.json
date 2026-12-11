@@ -5272,6 +5272,186 @@
       "file": "content/ko/ritual.json",
       "keyPrefix": "/cards/10/lines/0",
       "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/wood/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/wood/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/fire/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/fire/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/earth/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/earth/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/metal/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/metal/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/metal/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/water/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/water/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/dominant/water/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/saju.json",
+      "keyPrefix": "/lacking/water/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/numerology.json",
+      "keyPrefix": "/personalDay/1/lines/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/numerology.json",
+      "keyPrefix": "/personalDay/8/lines/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/grade/date/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/grade/date/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/grade/bond/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/grade/bond/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/dateTempCaption/warm/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/dateTempCaption/spark/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/dateTempCaption/easy/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/relation-axes.json",
+      "keyPrefix": "/dateTempCaption/easy/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/4/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/68/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/101/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/13/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/24/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/32/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/39/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/60/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/79/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/136/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/138/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/141/template",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/share/placeholder",
+      "exact": true
     }
   ]
 }

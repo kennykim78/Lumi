@@ -1,0 +1,274 @@
+{
+ "rows": [
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.wood[3]",
+   "before": "목(木)의 생기가 도드라져요. 주변에 활기를 나눠주는 씩씩한 결이 있습니다.",
+   "after": "사주에서 목의 비중이 큰 편이에요. 새로운 일을 적극적으로 시작하는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.wood[4]",
+   "before": "목(木)의 곧은 결이 강해요. 굽히지 않고 자기 뜻을 밀고 나가는 힘이 있습니다.",
+   "after": "사주에서 목의 비중이 큰 편이에요. 자신의 뜻을 꾸준히 실천하는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.fire[3]",
+   "before": "타오르는 화(火)의 결이 뚜렷해요. 좋아하는 것에 마음을 아낌없이 쏟는 사람입니다.",
+   "after": "사주에서 화의 비중이 큰 편이에요. 좋아하는 일에 적극적으로 참여하는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.fire[6]",
+   "before": "화(火)가 우세한 사주예요. 열정을 나누며 사람들에게 힘을 불어넣는 결이 있습니다.",
+   "after": "사주에서 화의 비중이 큰 편이에요. 사람들을 격려하는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.earth[2]",
+   "before": "토(土)의 넉넉함이 도드라져요. 서두르지 않고 오래 가는 신뢰를 쌓는 결이죠.",
+   "after": "사주에서 토의 비중이 큰 편이에요. 서두르지 않고 꾸준히 관계를 유지하는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.earth[6]",
+   "before": "토(土)가 우세한 사주예요. 약속을 지키고 신뢰를 쌓는 데 남다른 결이 있습니다.",
+   "after": "사주에서 토의 비중이 큰 편이에요. 약속을 잘 지키는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.metal[1]",
+   "before": "금(金)이 넉넉한 사주예요. 판단이 또렷하고 맺고 끊음이 야무진 결이죠.",
+   "after": "사주에서 금의 비중이 큰 편이에요. 판단을 분명히 하고 일을 마무리하는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.metal[2]",
+   "before": "금(金)의 단단함이 도드라져요. 흔들리지 않는 기준으로 자기 길을 지키는 결이죠.",
+   "after": "사주에서 금의 비중이 큰 편이에요. 자신이 정한 기준을 지키는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.metal[7]",
+   "before": "금(金)의 단단함이 도드라져요. 원칙 앞에서 쉽게 타협하지 않는 결이 있죠.",
+   "after": "사주에서 금의 비중이 큰 편이에요. 원칙을 쉽게 바꾸지 않는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.water[1]",
+   "before": "수(水)가 넉넉한 사주예요. 흐름을 타는 지혜와 깊이가 있습니다.",
+   "after": "사주에서 수의 비중이 큰 편이에요. 상황에 맞춰 방법을 바꾸는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.water[2]",
+   "before": "수(水)의 깊이가 도드라져요. 말수는 적어도 속으로 많은 것을 헤아리는 결이죠.",
+   "after": "사주에서 수의 비중이 큰 편이에요. 말하기 전에 여러 가지를 생각하는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "dominant.water[6]",
+   "before": "수(水)가 우세한 사주예요. 사람과 상황의 결을 섬세하게 읽어내는 감각이 있습니다.",
+   "after": "사주에서 수의 비중이 큰 편이에요. 사람과 상황을 자세히 살피는 성향으로 풀이해요."
+  },
+  {
+   "file": "content/ko/saju.json",
+   "key": "lacking.water[1]",
+   "before": "수(水)가 조금 부족해요. 서두르기보다 흐름에 맡기는 여유가 도움이 돼요.",
+   "after": "사주에서 수의 비중이 작은 편이에요. 오늘은 서두르지 말고 생각할 시간을 가져 보세요."
+  },
+  {
+   "file": "content/ko/numerology.json",
+   "key": "personalDay.1.lines[0]",
+   "before": "새 일을 여는 데 좋은 하루예요. 먼저 첫발을 떼면 흐름이 열려요.",
+   "after": "숫자로 본 오늘 운세에서는 새 일을 시작하길 권해요. 미뤄 둔 일 하나를 시작해 보세요."
+  },
+  {
+   "file": "content/ko/numerology.json",
+   "key": "personalDay.8.lines[1]",
+   "before": "큰 그림을 그리기에 좋은 흐름이에요.",
+   "after": "숫자로 본 오늘 운세에서는 앞으로의 계획을 세우길 권해요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "grade.date[2]",
+   "before": "괜찮은 흐름이에요. 부담 없이 다가가면 좋은 인연으로 이어질 수 있어요.",
+   "after": "오늘 궁합은 좋은 편이에요. 상대의 뜻을 확인하며 천천히 다가가 보세요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "grade.date[6]",
+   "before": "지금은 마음의 결이 다른 곳을 향해 있어요. 성급한 고백은 미루는 게 나아요.",
+   "after": "오늘 궁합에서는 서두르지 않기를 권해요. 마음을 고백하기 전에 상대의 뜻을 살펴보세요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "grade.bond[4]",
+   "before": "결이 달라 티격태격할 수 있어요. 그래도 그 다름이 재미가 되기도 해요.",
+   "after": "오늘 궁합에서는 의견 차이에 주의하길 권해요. 서로 생각이 다르면 이유를 물어보세요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "grade.bond[5]",
+   "before": "가끔 부딪히기 쉬운 흐름이에요. 서로의 예민한 지점을 피해가 보세요.",
+   "after": "오늘 궁합에서는 말할 때 주의하길 권해요. 상대가 불편해하는 이야기는 피하세요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "dateTempCaption.warm[0]",
+   "before": "서로 편안한 결이에요",
+   "after": "오행으로 본 궁합이 좋은 편이에요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "dateTempCaption.spark[0]",
+   "before": "살짝 밀고 당기는 결이에요",
+   "after": "오행 풀이에서는 서로의 차이를 존중하길 권해요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "dateTempCaption.easy[0]",
+   "before": "비슷한 결이라 통해요",
+   "after": "두 사람의 오행이 같아요."
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "key": "dateTempCaption.easy[2]",
+   "before": "편안함이 오래가는 결이에요",
+   "after": "같은 오행의 성향을 참고해 서로를 이해해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[4].template",
+   "before": "{A}와/과 {B}은/는 결이 잘 맞는 사이. 오늘은 솔직하게 말해도 잘 통해요.",
+   "after": "{A}와/과 {B}은/는 편하게 이야기를 나눠 보세요. 나누고 싶은 이야기를 솔직하게 말해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[68].template",
+   "before": "{A}이/가 운을 떼면 {B}이/가 자연스레 받는 사이. 오늘 모임의 흐름은 이 둘에게서 시작돼요.",
+   "after": "{A}이/가 먼저 이야기를 꺼내 보세요. {B}이/가 그 말을 끝까지 들어 주면 좋아요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[101].template",
+   "before": "{A}(이)랑 {B}, 오늘은 결이 딱 맞아요. 긴 설명 없이도 마음이 통하는 조합이에요.",
+   "after": "{A}와/과 {B}은/는 서로 공감하는 이야기를 나눠 보세요. 이해하기 어려운 말은 뜻을 물어보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[13].template",
+   "before": "{A}이/가 불이라면 {B}은/는 바람. 나란히 앉히면 자리 온도가 딱 알맞게 올라와요.",
+   "after": "{A}와/과 {B}은/는 나란히 앉아 보세요. 서로 이야기할 시간을 가져 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[24].template",
+   "before": "먼저 손 내미는 사람은 {A}. {B}이/가 다음 자리를 예약해 두면 흐름이 순해져요.",
+   "after": "{A}님이 먼저 다음 모임을 제안해 보세요. {B}님은 장소를 예약해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[32].template",
+   "before": "누구와 있어도 불꽃이 튀는 {A}. 오늘 이 사람이 자리의 온도를 정해요.",
+   "after": "{A}님을 오늘 모임을 즐겁게 할 사람으로 추천해요. 함께 이야기할 주제를 골라 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[39].template",
+   "before": "첫 질문은 {A}이/가 던져요. 흐름을 트는 물꼬 역할이 오늘 이 사람 몫.",
+   "after": "{A}님이 먼저 질문해 보세요. 다른 사람들도 대화에 참여하도록 도와주세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[60].template",
+   "before": "{A}은/는 오늘 자리의 온도를 올리는 사람. 결이 맞는 짝과 만나면 조용하던 모임도 금세 환해져요.",
+   "after": "{A}님을 모임 분위기를 좋게 할 사람으로 추천해요. 다른 사람에게 먼저 말을 걸어 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[79].template",
+   "before": "{A}이/가 웃으면 모임도 함께 풀려요. 결이 맞는 짝을 만나면 조용하던 자리에 생기가 돌아요.",
+   "after": "{A}님이 다른 사람에게 먼저 웃으며 인사해 보세요. 편안하게 이야기할 수 있도록 도와주세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[136].template",
+   "before": "오늘 웃음보 담당 {A}. 결이 맞는 상대만 만나면 순식간에 자리를 달궈요.",
+   "after": "{A}님을 모임 분위기를 좋게 할 사람으로 추천해요. 다 함께 즐길 이야기를 꺼내 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[138].template",
+   "before": "오늘 모임에 볕이 드는 건 {A} 덕분. 통하는 사람 곁에서 조용히 온도를 올려주는 역할이에요.",
+   "after": "{A}님을 모임 분위기를 편안하게 할 사람으로 추천해요. 말이 적은 사람의 이야기도 들어 주세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[141].template",
+   "before": "가라앉은 자리를 끌어올리는 {A}. 결이 맞는 짝을 만나면 잔잔하게, 그러나 확실하게 자리를 살려요.",
+   "after": "{A}님을 모임의 대화를 도울 사람으로 추천해요. 대화가 줄어들면 새로운 주제를 꺼내 보세요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "share.placeholder",
+   "before": "공유 카드는 곧 준비됩니다",
+   "after": "공유할 결과가 아직 없어요. 궁합이나 케미 보드에서 결과를 만든 뒤 공유할 수 있어요."
+  }
+ ],
+ "versions": [
+  {
+   "file": "content/ko/_versions.json",
+   "key": "saju",
+   "before": 4,
+   "after": 5
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "numerology",
+   "before": 6,
+   "after": 7
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "relation-axes",
+   "before": 5,
+   "after": 6
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "chemistry",
+   "before": 5,
+   "after": 6
+  }
+ ],
+ "preserve": [
+  {
+   "file": "content/ko/saju.json",
+   "count": 68,
+   "sha256": "b57f34c0c915d392282d62a4dea6da99860f5a36ade497be0098337c2aa7dd37"
+  },
+  {
+   "file": "content/ko/numerology.json",
+   "count": 131,
+   "sha256": "749163f18f8ff898e71772475bed793e601368a3b424fb85301b1722c93908e3"
+  },
+  {
+   "file": "content/ko/relation-axes.json",
+   "count": 186,
+   "sha256": "64e83016ee81f57a8a2f01211bc2764ec2c137096b80d51a19dd66fd7cea78f8"
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "count": 888,
+   "sha256": "cb317000e8f332ac974d7937138c3a9effd6e02560e940820c86040b7126dd9a"
+  },
+  {
+   "file": "i18n/ko.json",
+   "count": 1359,
+   "sha256": "cb8e237e790a23de50eaf7f281c37171e18bf168c09aa1dd985717c4a8a108c9"
+  }
+ ],
+ "overlaps": []
+}

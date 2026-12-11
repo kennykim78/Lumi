@@ -1,6 +1,6 @@
 {
   "fortune": 9,
-  "chemistry": 5,
+  "chemistry": 6,
   "actions": 1,
   "lucky": 2,
   "party": 2,
@@ -12,12 +12,12 @@
   "daily-people": 5,
   "discovery": 8,
   "legal": 9,
-  "saju": 4,
+  "saju": 5,
   "starsign": 1,
   "zodiac": 3,
   "tarot": 6,
-  "relation-axes": 5,
-  "numerology": 6,
+  "relation-axes": 6,
+  "numerology": 7,
   "scenario": 19,
   "lead": 5,
   "ritual": 2
