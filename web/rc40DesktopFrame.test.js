@@ -281,7 +281,10 @@ test('DF8 full bleed 실제 라우트·짧은 실제 화면·viewport 전면/sti
         await page.evaluate(hash=>{window.__oldRoot=document.getElementById('app').firstElementChild;location.hash=hash;},hash);
         await page.waitForFunction(()=>document.getElementById('app').firstElementChild!==window.__oldRoot);
         await page.waitForLoadState('networkidle'); // pack 비동기 렌더 완료 뒤 N3 기하 비교.
-        await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>scrollTo(0,0));
+        await page.evaluate(()=>document.fonts.ready);
+        // networkidle 뒤에도 pack 비동기 렌더로 높이가 한 번 더 바뀔 수 있다(52↔2378 흔들림) — 문서 높이가 연속 6프레임 같을 때까지 기다린다(상한 5초).
+        await page.evaluate(()=>new Promise(ok=>{let last=-1,same=0;const t0=performance.now();const tick=()=>{const h=document.documentElement.scrollHeight+'/'+[...document.querySelectorAll('#app .screen-bleed')].map(e=>e.getBoundingClientRect().height).join(',');same=h===last?same+1:0;last=h;if(same>=6||performance.now()-t0>5000)ok();else requestAnimationFrame(tick);};tick();}));
+        await page.evaluate(()=>scrollTo(0,0));
         const m=await measure(page);frame(m);assert.equal(m.note.top,12);
         const bleeds=await page.locator('#app .screen-bleed').evaluateAll(nodes=>nodes.map(e=>{
           const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height};
