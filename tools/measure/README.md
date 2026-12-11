@@ -25,6 +25,8 @@
 | `0470-copy113g-copy.test.mjs` | 136행 수·섹션별 수·버전·구조 보존 지문·45자 이하·자리표시자 전후 동일·strict 136건 등재·왕복/낯선 값 던짐·사슬 0470→0469→0468→11-3d/e→…→11-1(report 12→11→10→9)·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3g fixture |
 | `0471-copy113h-copy.mjs` | 11-3h — 리포트 팩 report.json 의 phases 159칸(love 53·friend 54·work 52) + numPair 59칸(resonance 14·harmony 15·tension 15·master 15) = 218칸 전후 행 + beforeCopy113h(현재 값 → 0470 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 1(report 12→13) + 대상 밖 값 보존 지문. 점수 구간이 오행 상생·상극·별자리·띠의 합을 보장하지 않고 생명수 홀짝·마스터수 분류가 성격·성과를 뜻하지 않는다는 사실대로 교정. phases.love.good.intro[0]·numPair.resonance.intro[0](0468 소유)·phases.work.mid.action[3]·phases.work.caution.action[5](유지)는 제외. | 11-3h fixture |
 | `0471-copy113h-copy.test.mjs` | 218행 수·섹션별 수·버전·구조 보존 지문·45자 이하·자리표시자 전후 동일·strict 218건 등재·왕복/낯선 값 던짐·사슬 0471→0470→0469→0468→11-3d/e→…→11-1(report 13→12→11→10→9)·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3h fixture |
+| `0472-copy113i-copy.mjs` | 11-3i — 리포트 팩 report.json 의 dialog 89칸(recommend·avoid 의 good·mid·caution) + dialogWhen 59칸(삼합·육합·aFeedsB·bFeedsA·tension) = 148칸 전후 행 + beforeCopy113i(현재 값 → 0471 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 1(report 13→14) + 대상 밖 값 보존 지문. 삼합·육합·오행 상생 방향·별자리 대립 분류가 실제 대화 효과·성격·관계 지속을 보장하지 않는다는 사실대로 교정. when 조건은 불변. | 11-3i fixture |
+| `0472-copy113i-copy.test.mjs` | 148행 수·섹션별 수·버전·구조 보존 지문(when 조건 불변)·45자 이하·자리표시자 전후 동일·strict 148건 등재·왕복/낯선 값 던짐·사슬 0472→0471→0470→0469→0468→11-3d/e→…→11-1(report 14→13→12→11→10→9)·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3i fixture |
 | `0466-copy113c-copy.test.mjs` | 7칸 파일별 수·버전 3(fortune·zodiac 불변)·보존 지문·타로 같은 줄 name/keywords·리추얼 id/lines 8·45자 이하·strict 7건 등재·왕복/낯선 값 던짐·사슬 11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3c fixture |
 
 > 규칙(`0198 §1-①` · 감독 판정): ★**보고서가 인용하는 수의 스크립트는 여기 커밋되어 있어야 한다.**

@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {copy113f2Rows,copy113f2Versions,copy113f2Preserve,copy113f2Overlaps,afterCopy113f2,beforeCopy113f2,getAt113f2,parts113f2,preservedLeaves113f2} from './0469-copy113f2-copy.mjs';
 import {beforeCopy113g} from './0470-copy113g-copy.mjs';
 import {beforeCopy113h} from './0471-copy113h-copy.mjs';
+import {beforeCopy113i} from './0472-copy113i-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -42,7 +43,7 @@ test('11-3f Q1: 121행 = summary 9·strengths 10·frictions 11·advice 11·hero 
 
 test('11-3f Q2: 팩 버전 report 10→11 · 그 밖은 불변',()=>{
  assert.deepEqual(copy113f2Versions.map(v=>[v.key,v.before,v.after]),[['report',10,11]]);
- const v=beforeCopy113g(VER,beforeCopy113h(VER,json(VER)));/* 11-3h(0471 · report 12→13)와 11-3g(0470 · report 11→12)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
+ const v=beforeCopy113g(VER,beforeCopy113h(VER,beforeCopy113i(VER,json(VER))));/* 11-3i(0472 · report 13→14)와 11-3h(0471 · report 12→13)와 11-3g(0470 · report 11→12)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  assert.equal(v.report,11);
  const back=beforeCopy113f2(VER,v);
  assert.equal(back.report,10);
@@ -51,7 +52,7 @@ test('11-3f Q2: 팩 버전 report 10→11 · 그 밖은 불변',()=>{
 });
 
 test('11-3f Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 배열 길이 동일',()=>{
- const cur=beforeCopy113g(RP,beforeCopy113h(RP,json(RP))),back=beforeCopy113f2(RP,cur);/* 0471 의 218칸과 0470 의 136칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
+ const cur=beforeCopy113g(RP,beforeCopy113h(RP,beforeCopy113i(RP,json(RP)))),back=beforeCopy113f2(RP,cur);/* 0472 의 148칸과 0471 의 218칸과 0470 의 136칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
  const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
  assert.deepEqual(Object.keys(a),Object.keys(b),'키 목록·차례');
  const mine=mineKeys(RP);

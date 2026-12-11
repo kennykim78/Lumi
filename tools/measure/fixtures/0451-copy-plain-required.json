@@ -8017,6 +8017,746 @@
       "file": "content/ko/report.json",
       "keyPrefix": "/numPair/master/action/4",
       "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/mid/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/caution/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/good/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/mid/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/avoid/caution/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/recommend/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/recommend/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/recommend/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/recommend/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/recommend/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/avoid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/avoid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/avoid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/avoid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/avoid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/avoid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/recommend/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/recommend/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/recommend/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/recommend/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/recommend/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/recommend/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/avoid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/avoid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/avoid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/avoid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/avoid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/1/avoid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/recommend/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/recommend/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/recommend/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/recommend/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/recommend/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/recommend/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/avoid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/avoid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/avoid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/avoid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/avoid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/2/avoid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/recommend/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/recommend/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/recommend/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/recommend/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/recommend/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/recommend/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/avoid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/avoid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/avoid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/avoid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/avoid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/3/avoid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/recommend/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/recommend/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/recommend/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/recommend/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/recommend/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/recommend/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/avoid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/avoid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/avoid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/avoid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/avoid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/4/avoid/action/1",
+      "exact": true
     }
   ]
 }
