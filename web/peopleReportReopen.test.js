@@ -49,7 +49,9 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
    차이 = 그 한 칸뿐: 새 상자를 파일로 덤프해 그 문구만 옛 값(fixture 0464-copy113b 의 after → before)으로 되돌리면 sha256 이 옛 해시 0ac55f54… 와 같다(실측). */
 /* 2026-12-11 갱신 7(옛 5f75fcff…): 11-3f 첫 조각 — 상자 안 리포트 문구 세 칸이 바뀌었다(weekAction.mid[4] 한 줄 · frictions.mid[0] · dialogWhen[0].recommend.intro[0] 본문).
    차이 = 그 세 칸뿐: HEAD 의 report.json·_versions.json 으로 같은 시험을 돌려 옛 상자를 덤프하고 새 상자와 줄 단위로 대면 다른 줄이 정확히 그 세 줄이다(실측 · 옛 상자 해시 == 옛 해시). */
-const HEAD_BC_BOX_SHA256 = '63c7cf6e0c2d340e4c9b33bd822860a45a452c2fb630b58ef7752bd64751f4d3';
+/* 2026-12-12 갱신 8(옛 63c7cf6e…): 11-3f 나머지(0469) — 상자 안 리포트 문구 여덟 칸이 바뀌었다(summary.mid[0] · strengths.mid[3] · advice.mid[0] · breakdown.lead[12] · breakdown.synth[11] · hero.mid.intro[2] · hero.mid.core[0] · hero.mid.action[3]).
+   차이 = 그 여덟 칸뿐: HEAD 의 report.json·_versions.json 으로 같은 시험을 돌려 옛 상자를 덤프하니 해시가 옛 해시 63c7cf6e… 와 같았고(실측), 옛·새 상자를 줄 단위로 대면 다른 줄이 정확히 그 칸을 담은 6줄이다(총평 요약 · hero · 점수 해설 구간 · advice · summary · strengths). */
+const HEAD_BC_BOX_SHA256 = 'aeb976bc7c1d7c12e34a10e8bda978b99f573a42a621cdc5972cf01c3f1d3154';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',

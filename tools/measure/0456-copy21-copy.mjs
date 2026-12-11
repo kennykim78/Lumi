@@ -9,6 +9,7 @@ import {beforeCopy113b} from './0464-copy113b-copy.mjs';
 import {beforeCopy113c} from './0466-copy113c-copy.mjs';
 import {beforeCopy113de} from './0467-copy113de-copy.mjs';
 import {beforeCopy113f} from './0468-copy113f-copy.mjs';
+import {beforeCopy113f2} from './0469-copy113f2-copy.mjs';
 export const copy21Rows=JSON.parse(readFileSync(new URL('./fixtures/0456-copy21.json',import.meta.url),'utf8'));
 
 // 앞으로 가는 사슬의 끝: 앞 회차가 만든 글자가 21번 이전 값과 같으면 21번 이후 값으로 옮긴다(다르면 그대로).
@@ -21,7 +22,7 @@ export function afterCopy21(key,text){
 }
 
 export function beforeCopy21(file,value){
- value=beforeCopy11(file,beforeCopy112(file,beforeCopy113b(file,beforeCopy113c(file,beforeCopy113de(file,beforeCopy113f(file,value)))))); // 11-3f(0468 · report 10→9 · report.json 38칸)를 맨 먼저, 11-3d/e(0467 · saju 5→4 · numerology 7→6 · relation-axes 6→5 · chemistry 6→5 · i18n share.placeholder)를 맨 먼저, 11-3c(0466 · timeline 4→3 · tarot 6→5 · ritual 2→1), 11-3b(0464 · 19→18), 그다음 11-2(0463 · 18→17), 11번(0462) — 되돌리기 사슬의 머리. content 파일은 여기서 before 로, i18n 은 그대로 지나간다.
+ value=beforeCopy11(file,beforeCopy112(file,beforeCopy113b(file,beforeCopy113c(file,beforeCopy113de(file,beforeCopy113f(file,beforeCopy113f2(file,value))))))); // 11-3f 나머지(0469 · report 11→10 · report.json 121칸)를 맨 먼저, 11-3f(0468 · report 10→9 · report.json 38칸)를 맨 먼저, 11-3d/e(0467 · saju 5→4 · numerology 7→6 · relation-axes 6→5 · chemistry 6→5 · i18n share.placeholder)를 맨 먼저, 11-3c(0466 · timeline 4→3 · tarot 6→5 · ritual 2→1), 11-3b(0464 · 19→18), 그다음 11-2(0463 · 18→17), 11번(0462) — 되돌리기 사슬의 머리. content 파일은 여기서 before 로, i18n 은 그대로 지나간다.
  const copy=structuredClone(value);
  if(file!=='i18n/ko.json')return copy;
  for(const r of copy21Rows){
