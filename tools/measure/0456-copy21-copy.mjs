@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {beforeCopy11} from './0462-copy11-copy.mjs';
+import {beforeCopy112} from './0463-copy112-copy.mjs';
 export const copy21Rows=JSON.parse(readFileSync(new URL('./fixtures/0456-copy21.json',import.meta.url),'utf8'));
 
 // 앞으로 가는 사슬의 끝: 앞 회차가 만든 글자가 21번 이전 값과 같으면 21번 이후 값으로 옮긴다(다르면 그대로).
@@ -16,7 +17,7 @@ export function afterCopy21(key,text){
 }
 
 export function beforeCopy21(file,value){
- value=beforeCopy11(file,value); // 11번(0462) — 되돌리기 사슬의 머리. content 파일은 여기서 before 로, i18n 은 그대로 지나간다.
+ value=beforeCopy11(file,beforeCopy112(file,value)); // 11-2(0463 · 18→17) 를 먼저 되돌린 뒤 11번(0462) — 되돌리기 사슬의 머리. content 파일은 여기서 before 로, i18n 은 그대로 지나간다.
  const copy=structuredClone(value);
  if(file!=='i18n/ko.json')return copy;
  for(const r of copy21Rows){

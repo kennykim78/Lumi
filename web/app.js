@@ -2370,6 +2370,12 @@ function pickMentField(cell, order) {
   return '';
 }
 
+/* 문장 속 상대 이름 — 닉네임이 비었거나 공백이면 「이 사람」(i18n). 표시·복사 전용이며 저장 닉네임·Person·ID·캐시키에는 쓰지 않는다. */
+function sentencePersonName(nickname) {
+  if (getLanguage() !== 'ko') return nickname || t('people.anonymous');
+  return (typeof nickname === 'string' ? nickname.trim() : '') || t('people.sentenceSubject');
+}
+
 function resolveMentText(text, name) {
   return applyLocaleText(fillMentName(text, name), getLanguage());
 }
@@ -2614,8 +2620,8 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
     traitCards,
     todoTitle: t('result.friend.todoTitle'),
     todoBody,
-    ment: mentCell ? resolveMentText(pickMentField(mentCell, ['line', 'copy']), partnerName || t('people.anonymous')) : '',
-    _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), partnerName || t('people.anonymous')) : '',
+    ment: mentCell ? resolveMentText(pickMentField(mentCell, ['line', 'copy']), sentencePersonName(partnerName)) : '',
+    _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), sentencePersonName(partnerName)) : '',
     copyLabel: t('signal.action.copyLong'),
     ctaLabel: t('result.friend.cta', { name: partnerName }),
     // 컴프 3a 관계 리포트 CTA(인라인 티저 대체) — 조사 해소(와/과)는 화면 직전 로케일 처리.
@@ -3569,7 +3575,7 @@ async function bondFriendshipSections({ score, sortedKey, ctx, rax, partnerName,
   if (todoLine) out.push(scenarioTextSection('scenario.sec.friendTodo', todoLine));
   // 행동 카드(계약 3-③ · 친구=논다): friend.ment 셀 + 상대 표시명(실명은 화면·복사만 · 서버 미전송).
   //   O6 파일럿: signals 있으면 friend.mentWhen 교차 신호 조건 셀 픽(격리 스트림), 미매치·부재 → base(freeze).
-  const action = actionMentSection('friend', scenarioPack, partnerName || t('people.anonymous'), hashSeed('ment:friend:' + sortedKey + ':' + ctx), signals);
+  const action = actionMentSection('friend', scenarioPack, sentencePersonName(partnerName), hashSeed('ment:friend:' + sortedKey + ':' + ctx), signals);
   if (action) out.push(action);
   // v7 E-3(§A) V3: 소환 teaser(내 육합 최고 케미 유형 = 주어 "나(단독)") 제거. 관계 결과 화면의 주어는
   //   "나×상대" 하나다. 부수 효과로 직접입력 bond(friend.js)와 소프트잠금 해금 bond 의 블록 구성이 일치.
@@ -4830,12 +4836,12 @@ async function showCuriousResult(targetRaw, fromSaved, resultSlot, markResult, r
       header: {
         avatarInitial: personInitial(displayName),
         // 표시명만 노출(내부 id·생년 미노출 — PersonCard 규약).
-        name: t('curious.headerName', { name: displayName }),
+        name: t('curious.headerName', { name: sentencePersonName(raw.nickname) }),
         sub: t('curious.headerSub'),
         band, // 타깃 **본인**의 솔로 밴드(관계 밴드 아님) — 아바타 톤 전용(숫자 미표시)
       },
       privacyNote: t('curious.privacyNote'),
-      temp: { title: t('curious.tempTitle'), body: resolveMentText(tempBody, displayName) },
+      temp: { title: t('curious.tempTitle'), body: resolveMentText(tempBody, sentencePersonName(raw.nickname)) },
       flow: { title: t('curious.flowTitle'), body: applyLocaleText(flowBody, language) },
       timing: { title: t('curious.timingTitle'), body: applyLocaleText(timingBody, language) },
       ctaLabel: t('curious.toCouple'),
@@ -7084,7 +7090,7 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
     const scenarioPack = await loadScenarioPack(getLanguage());
     const seed = hashSeed(`persondetail:${sortedKey}:${date}`);
     const cell = actionMentCellFor(cat, scenarioPack, seed);
-    const ment = cell ? resolveMentText(cell.line, displayName) : '';
+    const ment = cell ? resolveMentText(cell.line, sentencePersonName(fresh.nickname)) : '';
     signal = { tier: 'full', score: pw.score, band: pw.band, ment };
   }
 

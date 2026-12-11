@@ -13804,6 +13804,7 @@
       "/people/title": "label",
       "/people/placeholder": "sentence",
       "/people/anonymous": "label",
+      "/people/sentenceSubject": "label",
       "/people/delete": "label",
       "/people/addLabel": "label",
       "/people/addTitle": "label",

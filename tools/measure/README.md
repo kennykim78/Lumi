@@ -10,6 +10,8 @@
 | `0456-copy21-copy.test.mjs` | 13키·역변환·앞으로 가기·변조 거부. 실제 렌더와 50대 첫 사용자 이해도는 관측 밖. | 21번 fixture |
 | `0462-copy11-copy.mjs` | 11번 첫 조각 — content/ko/scenario.json 65칸과 `_versions.json` scenario 16→17 을 before/after 와 대조해 되돌리기(beforeCopy11 · 사슬 머리 = beforeCopy21 첫 줄)·앞으로 가기(afterCopy11). 다른 값이면 거부하며 제품에는 쓰지 않는다. | 11번 fixture |
 | `0462-copy11-copy.test.mjs` | 65칸·길이/차례 불변·friend.ment 첫 문장/copy 바이트 동일·{A} 0·어휘 0/45자/「니다」 0·엄격 거부·버전·겹침 0. 실제 렌더·화면 줄바꿈·50대 첫 사용자 이해도는 관측 밖. | 11번 fixture |
+| `0463-copy112-copy.mjs` | 11-2 — 이름 없는 상대의 문장 주어. scenario.json 조건 풀 friend.mentWhen 6칸 · i18n 3키(새 키 people.sentenceSubject 는 되돌릴 때 삭제) · `_versions.json` scenario 17→18 을 before/after 와 대조해 되돌리기(beforeCopy112 · 사슬 머리 = beforeCopy21 첫 줄 → 0462 → …)·앞으로 가기(afterCopy112)·web/app.js 7조각 되돌림(beforeCopy112Source · W14 소스 잠금 앞에 선다). 다른 값이면 거부하며 제품에는 쓰지 않는다. | 11-2 fixture |
+| `0463-copy112-copy.test.mjs` | 9행·mentWhen 길이/when 불변·「{A}와/과」 1회·해요체/어휘 0/45자·문장 주어(빈 값·공백·받침·실제 「이름 없음」·vi)·기본 8칸+조건 5칸 조사 표식 잔존 0·미매치 폴백·사슬 18→17→16·소스 7조각·겹침 0. 실제 렌더(390px)·vi·50대 첫 사용자 이해도는 관측 밖. | 11-2 fixture |
 
 > 규칙(`0198 §1-①` · 감독 판정): ★**보고서가 인용하는 수의 스크립트는 여기 커밋되어 있어야 한다.**
 > `_workspace/` 는 **산출물 전용**(md · json · png · txt)이고 `.gitignore` 에 있다 —

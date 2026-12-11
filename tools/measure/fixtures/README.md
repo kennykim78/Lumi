@@ -121,3 +121,4 @@
 | `0451-w14-baseline-reductions.json` | W14 저장·재열람·비교 조건 안내와 리포트 층 설명 | 전후 사슬·strict·소스 잠금 | R14·R8 P2-3·시작 상태 | `0451-w14-copy.test.mjs` |
 | `0456-copy21.json` | 21번 — 화면 문구 13키 쉬운 설명체 전후(key·before·after) | 전후 사슬·키 13 고정 | Kenny 12/08 실화면 검토(K-040) | `0456-copy21-copy.test.mjs` |
 | `0462-copy11.json` | 11번 첫 조각 — 상대 운세·사람 상세 문구 65칸 전후(file·key·before·after) + 버전 16→17 + 겹침 목록(빈 배열) | 전후 사슬·행 65 고정 | 0453 판정서 §4(감독 확정 문구) | `0462-copy11-copy.test.mjs` |
+| `0463-copy112.json` | 11-2 — 이름 없는 상대 문장 주어: friend.mentWhen 6칸 + i18n 3키(새 키 before=null) 전후(file·key·before·after) + 버전 17→18 + 겹침 목록(빈 배열) | 전후 사슬·행 9 고정 | 11-2 판정서(Codex 12/11 0801) | `0463-copy112-copy.test.mjs` |
