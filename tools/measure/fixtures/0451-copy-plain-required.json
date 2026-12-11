@@ -5452,6 +5452,196 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/share/placeholder",
       "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/summary/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/summary/good/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/strengths/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/frictions/mid/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/advice/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hero/good/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialog/recommend/good/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/dialogWhen/0/recommend/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/observe/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/good/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/mid/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/weekAction/caution/7",
+      "exact": true
     }
   ]
 }

@@ -19,7 +19,7 @@ test('W12 P2-1 13 + P2-2 11셀: R8·독립 기대값·전후표·바이트 생�
  for(const f of buildW12()){assert.equal(JSON.stringify(beforeW13Copy(f.path,json(f.path)),null,2)+'\n',f.body,f.path);assert.ok(!f.body.includes('\r'));assert.deepEqual(beforeW12Copy(f.path,json(f.path)),before[f.path]);}
  const bad=structuredClone(before);bad['i18n/ko.json'].settings.selfNameHint+=' 오류';assert.throws(()=>buildW12(bad),/이전 값/);
  const approved=json('docs/copy-w12-1201-approved.json');approved['content/ko/_v2/board.json']['board.roleEven']+=' 오류';assert.throws(()=>buildW12(before,approved),/확정 원본/);
- const versions=json('content/ko/_versions.json');versions.report++;assert.throws(()=>beforeW12Copy('content/ko/_versions.json',versions),/버전 전체/);
+ const versions=json('content/ko/_versions.json');versions.report++;assert.throws(()=>beforeW12Copy('content/ko/_versions.json',versions),/버전 전체|11-3f 현재 버전/);/* 11-3f(report 9→10)가 사슬 머리라 낯선 report 값은 그 층이 먼저 던진다 */
 });
 test('W12 strict 정확 등록·위반 0·허용 감소 2행·다섯 규칙 변조 검출',()=>{
  const b=loadBaseline(),docs=readDocuments(),r=audit(docs,b);assert.equal(r.ok,true,JSON.stringify(r));assert.equal(r.findings.filter(f=>f.strict).length,0);

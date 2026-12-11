@@ -47,7 +47,9 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
    summary 클래스 --help 가 붙었다. 차이 = 그것뿐: 옛 64c880d 사본 재측정값이 옛 해시와 같고, 새 상자에서 그 문구·클래스만 되돌리면 바이트가 옛 해시와 같다(실측). */
 /* 2026-12-11 갱신 6(옛 0ac55f54…): 11-3b 문구 — 상자 안 오행 줄 제목 「오행의 흐름」(i18n relaxes.element)이 「오행으로 본 관계를 살펴봐요.」로 바뀌었다.
    차이 = 그 한 칸뿐: 새 상자를 파일로 덤프해 그 문구만 옛 값(fixture 0464-copy113b 의 after → before)으로 되돌리면 sha256 이 옛 해시 0ac55f54… 와 같다(실측). */
-const HEAD_BC_BOX_SHA256 = '5f75fcff16a65eab64a994088782376ca0294a4c93111564838a9150894f65d3';
+/* 2026-12-11 갱신 7(옛 5f75fcff…): 11-3f 첫 조각 — 상자 안 리포트 문구 세 칸이 바뀌었다(weekAction.mid[4] 한 줄 · frictions.mid[0] · dialogWhen[0].recommend.intro[0] 본문).
+   차이 = 그 세 칸뿐: HEAD 의 report.json·_versions.json 으로 같은 시험을 돌려 옛 상자를 덤프하고 새 상자와 줄 단위로 대면 다른 줄이 정확히 그 세 줄이다(실측 · 옛 상자 해시 == 옛 해시). */
+const HEAD_BC_BOX_SHA256 = '63c7cf6e0c2d340e4c9b33bd822860a45a452c2fb630b58ef7752bd64751f4d3';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',

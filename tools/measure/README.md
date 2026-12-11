@@ -17,6 +17,8 @@
 | `0466-copy113c-copy.mjs` | 11-3c — 화면에 쓰이는 비운세 문구 7칸(timeline 3·tarot 2·ritual 2) 전후 행 + beforeCopy113c(현재 값 → 11-3b 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 3 + 대상 밖 값 보존 지문. fortune 50칸·zodiac 2칸은 화면에 안 쓰여 제외. | 11-3c fixture |
 | `0467-copy113de-copy.mjs` | 11-3d/e — 화면에 쓰이는 사주·숫자·궁합 축·케미 문구 35칸(saju 13·numerology 2·relation-axes 8·chemistry 12) + i18n share.placeholder 1칸 = 36행 전후 + beforeCopy113de(현재 값 → 11-3c 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 4 + 대상 밖 값 보존 지문. fortune 47칸·suri·죽은 문구·폴백 11칸은 제외. | 11-3d/e fixture |
 | `0467-copy113de-copy.test.mjs` | 36행 파일별 수·버전 4(fortune 불변)·판정서 SHA 4개 하드코딩 대조·chemistry id/kind/surface·자리표시자 전후 동일·45자 이하·strict 36건 등재·왕복/낯선 값 던짐·사슬 11-3d/e→11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3d/e fixture |
+| `0468-copy113f-copy.mjs` | 11-3f 첫 조각 — 리포트 팩 report.json 의 화면에 쓰이는 38칸(본문 14 + weekAction 24) 전후 행 + beforeCopy113f(현재 값 → 11-3d/e 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 1(report 9→10) + 대상 밖 값 보존 지문. breakdown.lead[0]·reasons.zodiac.samhap[0]·lens.work·reasons.element.neutral·dialogWhen[].when 은 제외. | 11-3f fixture |
+| `0468-copy113f-copy.test.mjs` | 38행 수·버전·구조 보존 지문·45자 이하·자리표시자 전후 동일·strict 38건 등재·왕복/낯선 값 던짐·사슬 11-3f→11-3d/e→…→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3f fixture |
 | `0466-copy113c-copy.test.mjs` | 7칸 파일별 수·버전 3(fortune·zodiac 불변)·보존 지문·타로 같은 줄 name/keywords·리추얼 id/lines 8·45자 이하·strict 7건 등재·왕복/낯선 값 던짐·사슬 11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3c fixture |
 
 > 규칙(`0198 §1-①` · 감독 판정): ★**보고서가 인용하는 수의 스크립트는 여기 커밋되어 있어야 한다.**
