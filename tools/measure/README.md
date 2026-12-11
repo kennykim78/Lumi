@@ -21,6 +21,8 @@
 | `0468-copy113f-copy.test.mjs` | 38행 수·버전·구조 보존 지문·45자 이하·자리표시자 전후 동일·strict 38건 등재·왕복/낯선 값 던짐·사슬 11-3f→11-3d/e→…→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3f fixture |
 | `0469-copy113f2-copy.mjs` | 11-3f 나머지 — 리포트 팩 report.json 의 화면에 쓰이는 121칸(summary 9·strengths 10·frictions 11·advice 11·hero 49·breakdown 30·reasons.zodiac.samhap[0] 1) 전후 행 + beforeCopy113f2(현재 값 → 0468 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 1(report 10→11) + 대상 밖 값 보존 지문. breakdown.lead[0]·samhap[0] 은 점수 설명 사실관계 교정. lens.work·reasons.element.neutral·dialogWhen[].when 은 제외. | 11-3f 나머지 fixture |
 | `0469-copy113f2-copy.test.mjs` | 121행 수·섹션별 수·버전·구조 보존 지문·45자 이하·자리표시자 전후 동일·strict 121건 등재·왕복/낯선 값 던짐·사슬 0469→0468→11-3d/e→…→11-1(report 11→10→9)·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3f 나머지 fixture |
+| `0470-copy113g-copy.mjs` | 11-3g — 리포트 팩 report.json 의 reasons 62칸(zodiac 17·element 15·saju 12·star 12·tarot 6) + hourHabit 74칸(wood 14·fire 15·earth 15·metal 15·water 15) 전후 행 + beforeCopy113g(현재 값 → 0469 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 1(report 11→12) + 대상 밖 값 보존 지문. 삼합·육합·충·형·해·오행 상생상극·사주 보완·별자리 원소·타로 방향 34칸은 점수·등급 계산에 쓰이지 않는다는 사실대로 교정. reasons.element.neutral[0..2]·lens.work·dialogWhen[].when·samhap[0](0469 소유)·hourHabit.wood.intro[0](0468 소유)는 제외. | 11-3g fixture |
+| `0470-copy113g-copy.test.mjs` | 136행 수·섹션별 수·버전·구조 보존 지문·45자 이하·자리표시자 전후 동일·strict 136건 등재·왕복/낯선 값 던짐·사슬 0470→0469→0468→11-3d/e→…→11-1(report 12→11→10→9)·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3g fixture |
 | `0466-copy113c-copy.test.mjs` | 7칸 파일별 수·버전 3(fortune·zodiac 불변)·보존 지문·타로 같은 줄 name/keywords·리추얼 id/lines 8·45자 이하·strict 7건 등재·왕복/낯선 값 던짐·사슬 11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3c fixture |
 
 > 규칙(`0198 §1-①` · 감독 판정): ★**보고서가 인용하는 수의 스크립트는 여기 커밋되어 있어야 한다.**

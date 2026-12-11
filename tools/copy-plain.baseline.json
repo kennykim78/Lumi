@@ -6796,6 +6796,686 @@
       "file": "content/ko/report.json",
       "keyPrefix": "/breakdown/synth/14",
       "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/samhap/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/samhap/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/yukhap/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/yukhap/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/yukhap/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/chung/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/chung/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/chung/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/hyung/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/hyung/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/hyung/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/hae/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/hae/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/hae/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/none/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/none/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/zodiac/none/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/aFeedsB/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/aFeedsB/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/aFeedsB/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/bFeedsA/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/bFeedsA/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/bFeedsA/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/aControlsB/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/aControlsB/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/aControlsB/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/bControlsA/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/bControlsA/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/bControlsA/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/same/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/same/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/element/same/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/complement/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/complement/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/complement/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/partialComplement/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/partialComplement/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/partialComplement/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/amplify/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/amplify/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/amplify/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/neutral/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/neutral/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/saju/neutral/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/same/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/same/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/same/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/synergy/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/synergy/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/synergy/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/tension/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/tension/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/tension/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/neutral/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/neutral/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/star/neutral/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/tarot/upright/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/tarot/upright/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/tarot/upright/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/tarot/reversed/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/tarot/reversed/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/reasons/tarot/reversed/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/wood/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/fire/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/earth/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/metal/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hourHabit/water/action/4",
+      "exact": true
     }
   ],
   "files": {
