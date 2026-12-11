@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {beforeCopy112} from './0463-copy112-copy.mjs';
+import {beforeCopy113b} from './0464-copy113b-copy.mjs';
 import {copy11Rows,copy11Version,copy11Overlaps,afterCopy11,beforeCopy11,getAt} from './0462-copy11-copy.mjs';
 const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
@@ -19,7 +20,7 @@ test('11번 N1: 65칸 · 현재 값 == after · 버전 17 · 안 바뀐 칸 0',(
   assert.equal(getAt(sc,r.key),r.after,r.key);
   assert.notEqual(r.before,r.after,r.key);
  }
- assert.equal(beforeCopy112(copy11Version.file,json(copy11Version.file))[copy11Version.key],17,'11-2(18)를 되돌린 값이 11번의 17');
+ assert.equal(beforeCopy112(copy11Version.file,beforeCopy113b(copy11Version.file,json(copy11Version.file)))[copy11Version.key],17,'11-2(18)를 되돌린 값이 11번의 17');
  assert.deepEqual([copy11Version.before,copy11Version.after],[16,17]);
 });
 
@@ -82,7 +83,7 @@ test('11번 N7: beforeCopy11 — scenario 는 before 로 · 버전은 17→16 ·
  assert.deepEqual(beforeCopy11(SC,back),back,'이미 before 여도 받는다');
  const bad=structuredClone(sc);bad.curious.temp.good[0]+=' 오류';
  assert.throws(()=>beforeCopy11(SC,bad),/11번 현재 문구/);
- const v=beforeCopy112(copy11Version.file,json(copy11Version.file)),vb=beforeCopy11(copy11Version.file,v); // 11-2 를 먼저 되돌린 17
+ const v=beforeCopy112(copy11Version.file,beforeCopy113b(copy11Version.file,json(copy11Version.file))),vb=beforeCopy11(copy11Version.file,v); // 11-2 를 먼저 되돌린 17
  assert.equal(vb[copy11Version.key],16);
  assert.deepEqual({...vb,[copy11Version.key]:17},v,'버전 한 칸만 다르다');
  assert.throws(()=>beforeCopy11(copy11Version.file,{...v,[copy11Version.key]:18}),/11번 현재 버전/);

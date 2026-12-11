@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {copy21Rows,beforeCopy21,afterCopy21} from './0456-copy21-copy.mjs';
 import {copy112Rows} from './0463-copy112-copy.mjs';
+import {copy113bRows} from './0464-copy113b-copy.mjs';
 const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 const get=(o,key)=>key.split('.').reduce((a,k)=>a?.[k],o);
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
@@ -29,7 +30,7 @@ test('21번: 변조·다른 문구는 거부하고, 정해 둔 키 밖은 그대
  const ko=json('i18n/ko.json'),bad=structuredClone(ko);
  const r=copy21Rows[0],p=r.key.split('.'),k=p.pop();p.reduce((o,x)=>o[x],bad)[k]+=' 오류';
  assert.throws(()=>beforeCopy21('i18n/ko.json',bad),/21번 현재 문구/);
- const back=beforeCopy21('i18n/ko.json',ko),keys=new Set([...copy21Rows.map(r=>r.key),...copy112Rows.filter(r=>r.file==='i18n/ko.json').map(r=>r.key)]); // 사슬 머리의 11-2(0463) i18n 3키도 되돌려진다
+ const back=beforeCopy21('i18n/ko.json',ko),keys=new Set([...copy21Rows.map(r=>r.key),...copy112Rows.filter(r=>r.file==='i18n/ko.json').map(r=>r.key),...copy113bRows.filter(r=>r.file==='i18n/ko.json').map(r=>r.key)]); // 사슬 머리의 11-2(0463) i18n 3키·11-3b(0464) i18n 11키도 되돌려진다
  const flat=(o,path='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,path+k+'.'):[[path+k,v]]);
  for(const [key,v] of flat(ko))if(!keys.has(key))assert.equal(get(back,key),v,'범위 밖 보존: '+key);
 });

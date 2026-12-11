@@ -4982,6 +4982,261 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/v2steps/rc41/cards/world/reversed",
       "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/app/tagline",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/dailyPeople/cheer",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/today/empty",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/couple/noLine",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/curious/flowHeader",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/relaxes/element",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/scenario/sec/flow",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/relation/same",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/signal/zodiacHarmony/samhap",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/17",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/25",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/partner/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/partner/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/partner/15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/partner/30",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/partner/35",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/partner/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/work/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/group/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/friend/27",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/18",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/27",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/18",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/27",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/rising/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/rising/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/falling/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyHigh/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyLow/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyLow/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/whyOnly/hour/base/1/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/discovery.json",
+      "keyPrefix": "/whyOnly/combo/base/0/text",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/good/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/good/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/mid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/mid/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/mid/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/mid/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/caution/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/caution/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/caution/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/caution/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/index/caution/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/neutral/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/neutral/7",
+      "exact": true
     }
   ]
 }

@@ -1,0 +1,337 @@
+{
+ "rows": [
+  {
+   "file": "i18n/ko.json",
+   "key": "app.tagline",
+   "before": "오늘의 흐름, 우리의 케미",
+   "after": "오늘 운세와 서로의 궁합을 살펴봐요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "dailyPeople.cheer",
+   "before": "오늘은 {name}, 결이 좋아요",
+   "after": "오늘 풀이에서 {name}님과의 궁합이 좋아요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "today.empty",
+   "before": "오늘의 흐름을 준비하지 못했어요",
+   "after": "오늘 운세를 준비하지 못했어요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "couple.noLine",
+   "before": "오늘은 둘만의 흐름을 천천히 느껴보세요",
+   "after": "오늘은 두 사람이 함께할 일을 천천히 정해 보세요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "curious.flowHeader",
+   "before": "오늘의 흐름",
+   "after": "오늘 운세를 살펴봐요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "relaxes.element",
+   "before": "오행의 흐름",
+   "after": "오행으로 본 관계를 살펴봐요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "scenario.sec.flow",
+   "before": "오늘의 흐름",
+   "after": "오늘 운세를 살펴봐요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "relation.same",
+   "before": "결이 닮았어요",
+   "after": "두 사람의 오행이 같아요."
+  },
+  {
+   "file": "i18n/ko.json",
+   "key": "signal.zodiacHarmony.samhap",
+   "before": "삼합 — 결이 자연스럽게 맞는 든든한 조합이에요",
+   "after": "띠로 본 궁합에서 잘 맞는 조합인 삼합에 해당해요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[17]",
+   "before": "요즘 못 나눈 이야기를 꺼내기 좋은 흐름이에요",
+   "after": "요즘 나누지 못했던 이야기를 꺼내 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[25]",
+   "before": "잠깐 들르는 정도가 딱 알맞은 온도예요",
+   "after": "잠깐 만나 안부를 나눠 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.partner[1]",
+   "before": "오늘 데이트 제안하기 좋은 흐름이에요",
+   "after": "오늘 함께 만나자고 제안해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.partner[2]",
+   "before": "오늘은 둘의 온도가 잘 맞아요",
+   "after": "오늘 궁합에서는 두 사람이 잘 맞는 편이에요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.partner[15]",
+   "before": "지금은 마음을 그대로 꺼내도 괜찮은 온도예요",
+   "after": "지금 느끼는 마음을 솔직하게 말해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.partner[30]",
+   "before": "웃음이 늘어나는 온도라 시간이 금방 갑니다",
+   "after": "함께 웃을 수 있는 일을 해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.partner[35]",
+   "before": "지금은 무얼 함께해도 결이 잘 맞는 구간이에요",
+   "after": "두 사람이 함께하고 싶은 일을 골라 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.partner[38]",
+   "before": "달라진 건 사이가 아니라 마음의 온도란 걸 알게 될 수도",
+   "after": "서로에게 느끼는 마음이 달라졌는지 이야기해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.work[5]",
+   "before": "오늘 피드백 주고받기 좋은 흐름이에요",
+   "after": "오늘 서로의 업무에 대한 의견을 나눠 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.group[5]",
+   "before": "오늘 단체 약속 잡기 좋은 흐름이에요",
+   "after": "오늘 함께 모일 날짜를 정해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.friend[27]",
+   "before": "슬쩍 근황만 물어봐도 충분한 흐름이에요",
+   "after": "요즘 어떻게 지내는지 물어보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[18]",
+   "before": "생각보다 짧은 안부가 딱 알맞은 온도예요",
+   "after": "오늘은 짧게 안부를 전해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[27]",
+   "before": "슬쩍 진행 상황만 물어봐도 충분한 흐름이에요",
+   "after": "일이 얼마나 진행됐는지 물어보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[18]",
+   "before": "생각보다 짧은 모임이 딱 알맞은 온도예요",
+   "after": "오늘 모임은 짧게 가져 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[27]",
+   "before": "슬쩍 근황만 나눠도 충분한 흐름이에요",
+   "after": "서로 요즘 어떻게 지내는지 이야기해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[7]",
+   "before": "오늘은 흐름이 잔잔해요. 내일 연락 각",
+   "after": "오늘 연락이 망설여지면 내일 해도 괜찮아요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[11]",
+   "before": "오늘은 흐름이 어긋나요. 약속은 다음에",
+   "after": "오늘 약속이 부담스러우면 다른 날로 정해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[1]",
+   "before": "오늘은 결이 살짝 엇갈려요. 내일이 더 좋아요",
+   "after": "오늘 의견이 다르다면 시간을 두고 이야기해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[6]",
+   "before": "오늘은 쿨다운, 내일 온도가 올라와요",
+   "after": "오늘은 잠시 쉬고 내일 다시 이야기해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[7]",
+   "before": "오늘은 흐름이 잔잔해요. 내일 모여봐요",
+   "after": "오늘 모이기 어렵다면 내일 만나자고 제안해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[11]",
+   "before": "오늘은 흐름이 어긋나요. 다음에 모여요",
+   "after": "오늘 모임이 부담스럽다면 다음에 만나도 괜찮아요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "rising[2]",
+   "before": "어제 데워둔 온도가 오늘 딱 올라왔어요",
+   "after": "지난 모임 때보다 오늘 궁합 점수가 높아요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "rising[3]",
+   "before": "흐름이 이쪽으로 왔네요. 오늘 먼저 말 걸어봐요",
+   "after": "궁합 점수가 올랐어요. 오늘 먼저 말을 걸어 보세요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "falling[3]",
+   "before": "오늘은 템포를 늦춰도 괜찮아요. 흐름은 또 와요",
+   "after": "지난 모임 때보다 오늘 궁합 점수가 낮아요. 서두르지 않아도 괜찮아요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyHigh[4]",
+   "before": "든든한 온도가 유지돼요. 오늘 한 마디 더해봐요",
+   "after": "지난 모임 때와 점수가 비슷해요. 오늘 궁합은 좋은 편이에요. 한마디 더 건네 보세요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyLow[0]",
+   "before": "서두를 것 없어요. 흐름은 다시 돌아와요",
+   "after": "궁합 점수가 비슷해요. 서두르지 않아도 괜찮아요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyLow[5]",
+   "before": "지금은 쉬어가는 구간. 흐름을 믿어봐요",
+   "after": "궁합 점수에 큰 차이가 없어요. 오늘은 쉬어 가도 괜찮아요."
+  },
+  {
+   "file": "content/ko/discovery.json",
+   "key": "whyOnly.hour.base[1].text",
+   "before": "시각이 같아도 어제와 오늘은 온도가 다릅니다.",
+   "after": "같은 시각이어도 날짜에 따라 운세 풀이가 달라져요."
+  },
+  {
+   "file": "content/ko/discovery.json",
+   "key": "whyOnly.combo.base[0].text",
+   "before": "모인 사람이 같아도 날짜가 바뀌면 온도가 달라집니다.",
+   "after": "같은 사람들이 모여도 날짜에 따라 궁합 풀이가 달라져요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.good[2]",
+   "before": "서로의 장난과 진심이 편하게 오가는 흐름. 오래 봐 온 사이라면 더 깊어지는 하루예요.",
+   "after": "오늘 궁합에서는 편하게 이야기 나누기를 권해요. 오래 알고 지낸 친구라면 솔직한 마음도 전해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.good[4]",
+   "before": "오늘은 이 친구와 뭘 해도 즐거운 흐름이에요. 가벼운 제안 하나에도 신나게 맞장구가 오가는 날입니다.",
+   "after": "오늘 궁합에서는 친구와 함께 시간을 보내기를 권해요. 같이 하고 싶은 일을 제안해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.mid[1]",
+   "before": "적당한 거리에서 서로를 존중하기 좋은 흐름. 오늘은 무리해서 맞추기보다 각자의 리듬을 지켜요.",
+   "after": "오늘 궁합에서는 서로의 생활을 존중하기를 권해요. 무리해서 일정을 맞추지 않아도 괜찮아요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.mid[6]",
+   "before": "무리해서 맞추기보다 각자의 리듬을 지키기 좋은 흐름. 오늘은 편한 거리에서 곁을 지켜요.",
+   "after": "오늘 궁합에서는 각자의 속도를 존중하기를 권해요. 서로 부담스럽지 않은 방법으로 안부를 전해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.mid[8]",
+   "before": "오늘은 먼저 연락하면 딱 그만큼 답이 오는 흐름. 기대를 살짝 내려놓으면 마음이 편해져요.",
+   "after": "오늘 궁합에서는 답을 재촉하지 않기를 권해요. 먼저 연락하더라도 여유를 두고 기다려 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.mid[9]",
+   "before": "잔잔하지만 결이 나쁘지 않은 하루. 오늘은 서로의 근황을 가볍게 나누는 것만으로 좋습니다.",
+   "after": "오늘 궁합에서는 안부를 나누기를 권해요. 서로 요즘 어떻게 지내는지 물어보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.caution[0]",
+   "before": "오늘은 사소한 말이 어긋나기 쉬운 흐름이에요. 농담도 한 박자 살펴 건네는 편이 좋습니다.",
+   "after": "오늘 궁합에서는 말할 때 주의하기를 권해요. 농담하기 전에 상대가 불편해할지 생각해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.caution[3]",
+   "before": "괜한 오해가 생기기 쉬운 흐름. 마음이 상했다면 담아 두지 말고 가볍게 풀어 보세요.",
+   "after": "오늘 궁합에서는 서로 오해하지 않도록 주의하기를 권해요. 마음이 상했다면 어떤 말이 불편했는지 이야기해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.caution[4]",
+   "before": "오늘은 서로 컨디션이 엇갈리기 쉬운 흐름이에요. 무리한 약속보다 각자 쉬어가는 편이 서로에게 좋습니다.",
+   "after": "오늘 궁합에서는 서로의 몸 상태를 살피기를 권해요. 피곤하다면 무리해서 만나지 말고 각자 쉬어 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.caution[6]",
+   "before": "괜한 오해가 스미기 쉬운 흐름이에요. 마음에 걸리는 게 있다면 담아두지 말고 가볍게 풀어보세요.",
+   "after": "오늘 궁합에서는 상대의 뜻을 확인하기를 권해요. 마음에 걸리는 말이 있다면 무슨 뜻인지 물어보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.index.caution[9]",
+   "before": "기대가 어긋나기 쉬운 흐름이니 눈높이를 살짝 낮춰보세요. 오늘은 있는 그대로를 받아주는 게 답입니다.",
+   "after": "오늘 궁합에서는 상대에게 무리하게 요구하지 않기를 권해요. 바라는 대로 행동하지 않아도 상대의 사정을 들어 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.neutral[3]",
+   "before": "결이 잘 맞는 친구 사이예요. 오늘은 특별한 이유 없이도 곁에 있어 주는 것만으로 충분합니다.",
+   "after": "오늘은 특별한 일이 없어도 친구와 함께해 보세요. 서로에게 시간을 내주는 것만으로도 괜찮아요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.neutral[7]",
+   "before": "결이 잘 맞는 친구라는 것만으로 충분한 하루예요. 오늘은 특별한 이유 없이 곁을 지켜줘도 좋습니다.",
+   "after": "오늘은 특별한 이유 없이 친구에게 연락해 보세요. 만나기 어렵다면 안부만 전해도 괜찮아요."
+  }
+ ],
+ "versions": [
+  {
+   "file": "content/ko/_versions.json",
+   "key": "daily-people",
+   "before": 4,
+   "after": 5
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "delta",
+   "before": 1,
+   "after": 2
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "discovery",
+   "before": 7,
+   "after": 8
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "scenario",
+   "before": 18,
+   "after": 19
+  }
+ ],
+ "overlaps": []
+}

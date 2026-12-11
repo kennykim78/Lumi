@@ -122,3 +122,4 @@
 | `0456-copy21.json` | 21번 — 화면 문구 13키 쉬운 설명체 전후(key·before·after) | 전후 사슬·키 13 고정 | Kenny 12/08 실화면 검토(K-040) | `0456-copy21-copy.test.mjs` |
 | `0462-copy11.json` | 11번 첫 조각 — 상대 운세·사람 상세 문구 65칸 전후(file·key·before·after) + 버전 16→17 + 겹침 목록(빈 배열) | 전후 사슬·행 65 고정 | 0453 판정서 §4(감독 확정 문구) | `0462-copy11-copy.test.mjs` |
 | `0463-copy112.json` | 11-2 — 이름 없는 상대 문장 주어: friend.mentWhen 6칸 + i18n 3키(새 키 before=null) 전후(file·key·before·after) + 버전 17→18 + 겹침 목록(빈 배열) | 전후 사슬·행 9 고정 | 11-2 판정서(Codex 12/11 0801) | `0463-copy112-copy.test.mjs` |
+| `0464-copy113b.json` | 11-3b — 문구 51칸 전후(file·key·before·after; 컴프 앵커 2키 save.rowHint·signal.dateTemp.title 은 보류) + 팩 버전 4(daily-people 4→5·delta 1→2·discovery 7→8·scenario 18→19) + 겹침 목록(빈 배열) | 전후 사슬·행 51 고정 | 11-3b 판정서(261211_1328_judge113b) | `0464-copy113b-copy.test.mjs` |

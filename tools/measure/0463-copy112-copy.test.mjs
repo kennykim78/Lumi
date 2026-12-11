@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {copy112Rows,copy112Version,copy112Overlaps,afterCopy112,beforeCopy112,beforeCopy112Source,COPY112_SOURCE,getAt112} from './0463-copy112-copy.mjs';
 import {copy11Rows} from './0462-copy11-copy.mjs';
+import {beforeCopy113b} from './0464-copy113b-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {resolveParticles} from '../../locale/ko/particles.js';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -34,7 +35,7 @@ test('11-2 M1: 행 9칸(조건 5칸 line + copy 1 + i18n 3) · 현재 값 == aft
   assert.notEqual(r.before,r.after,r.key);
  }
  assert.equal(copy112Rows.filter(r=>r.before===null).map(r=>r.key).join(),'people.sentenceSubject');
- assert.equal(json(VER)[copy112Version.key],18);
+ assert.equal(beforeCopy113b(VER,json(VER))[copy112Version.key],18,'11-3b(19)를 되돌린 값이 11-2 의 18');
  assert.deepEqual([copy112Version.before,copy112Version.after],[17,18]);
 });
 
@@ -132,7 +133,7 @@ test('11-2 M7: beforeCopy112 — 되돌림 · 이미 before 도 받는다 · 낯
  assert.deepEqual(beforeCopy112(I18N,kb),kb,'이미 before 여도 받는다(삭제된 새 키 포함)');
  const bad2=structuredClone(ko);bad2.curious.saveNudge+=' 오류';
  assert.throws(()=>beforeCopy112(I18N,bad2),/11-2 현재 문구/);
- const v=json(VER),vb=beforeCopy112(VER,v);
+ const v=beforeCopy113b(VER,json(VER)),vb=beforeCopy112(VER,v); // 11-3b 를 먼저 되돌린 18
  assert.equal(vb[copy112Version.key],17);
  assert.deepEqual({...vb,[copy112Version.key]:18},v,'버전 한 칸만 다르다');
  assert.throws(()=>beforeCopy112(VER,{...v,[copy112Version.key]:19}),/11-2 현재 버전/);
