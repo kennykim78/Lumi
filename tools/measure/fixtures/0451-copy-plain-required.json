@@ -6927,6 +6927,1096 @@
       "file": "content/ko/report.json",
       "keyPrefix": "/hourHabit/water/action/4",
       "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/good/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/mid/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/love/caution/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/good/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/mid/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/friend/caution/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/good/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/mid/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/intro/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/core/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/phases/work/caution/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/resonance/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/harmony/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/tension/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/intro/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/intro/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/intro/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/intro/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/intro/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/core/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/core/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/core/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/core/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/core/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/action/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/action/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/action/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/numPair/master/action/4",
+      "exact": true
     }
   ]
 }

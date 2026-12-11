@@ -53,7 +53,9 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
    차이 = 그 여덟 칸뿐: HEAD 의 report.json·_versions.json 으로 같은 시험을 돌려 옛 상자를 덤프하니 해시가 옛 해시 63c7cf6e… 와 같았고(실측), 옛·새 상자를 줄 단위로 대면 다른 줄이 정확히 그 칸을 담은 6줄이다(총평 요약 · hero · 점수 해설 구간 · advice · summary · strengths). */
 /* 2026-12-12 갱신 9(옛 aeb976bc…): 11-3g(0470) — 상자 안 리포트 문구 다섯 칸이 바뀌었다(reasons.zodiac.samhap[1] · reasons.element.same[0] · reasons.saju.neutral[1] · reasons.star.synergy[2] · reasons.tarot.upright[0]).
    차이 = 그 다섯 칸뿐: HEAD 의 report.json·_versions.json 으로 같은 시험을 돌려 옛 상자를 덤프하니 해시가 옛 해시 aeb976bc… 와 같았고(실측), 옛·새 상자를 `>` 뒤 조각 460개로 대면 다른 조각이 정확히 8개다(3줄 요약 3조각 + 본문 5조각 — 앞 세 칸은 요약과 본문 양쪽에 쓰인다). */
-const HEAD_BC_BOX_SHA256 = '701637fd457e114c15dba4d03fffdfd58ad0df27bddfa94b851dd8ab10900e3f';
+/* 2026-12-12 갱신 10(옛 701637fd…): 11-3h(0471) — 상자 안 리포트 문구 열두 칸이 바뀌었다(phases.love.mid.intro[1]·core[5]·action[5] · phases.friend.mid.intro[3]·core[4]·action[5] · phases.work.mid.intro[4]·core[5]·action[0] · numPair.harmony.intro[3]·core[4]·action[2]).
+   차이 = 그 열두 칸뿐: HEAD 의 report.json·_versions.json 으로 같은 시험을 돌려 옛 상자를 덤프하니 해시가 옛 해시 701637fd… 와 같았고(실측), 옛·새 상자를 `>` 뒤 조각 460개로 대면 다른 조각이 정확히 4개다(연애·친구·업무·생명수 본문 각 1조각 — 칸 셋씩이 한 조각에 모인다). */
+const HEAD_BC_BOX_SHA256 = '56110d6bfb57ec457f0d5df68cd22fee3d9d56ca35c2551890741f8686953633';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',

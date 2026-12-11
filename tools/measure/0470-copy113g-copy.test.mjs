@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {copy113gRows,copy113gVersions,copy113gPreserve,copy113gOverlaps,afterCopy113g,beforeCopy113g,getAt113g,parts113g,preservedLeaves113g} from './0470-copy113g-copy.mjs';
+import {beforeCopy113h} from './0471-copy113h-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -40,7 +41,7 @@ test('11-3g Q1: 136행 = reasons.zodiac 17·element 15·saju 12·star 12·tarot 
 
 test('11-3g Q2: 팩 버전 report 11→12 · 그 밖은 불변',()=>{
  assert.deepEqual(copy113gVersions.map(v=>[v.key,v.before,v.after]),[['report',11,12]]);
- const v=json(VER);
+ const v=beforeCopy113h(VER,json(VER));/* 11-3h(0471 · report 12→13)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  assert.equal(v.report,12);
  const back=beforeCopy113g(VER,v);
  assert.equal(back.report,11);
@@ -49,7 +50,7 @@ test('11-3g Q2: 팩 버전 report 11→12 · 그 밖은 불변',()=>{
 });
 
 test('11-3g Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 배열 길이 동일',()=>{
- const cur=json(RP),back=beforeCopy113g(RP,cur);
+ const cur=beforeCopy113h(RP,json(RP)),back=beforeCopy113g(RP,cur);/* 0471 의 218칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
  const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
  assert.deepEqual(Object.keys(a),Object.keys(b),'키 목록·차례');
  const mine=mineKeys(RP);
