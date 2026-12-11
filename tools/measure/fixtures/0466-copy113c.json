@@ -1,0 +1,84 @@
+{
+ "rows": [
+  {
+   "file": "content/ko/timeline.json",
+   "key": "morning.good[4]",
+   "before": "이른 시간부터 흐름이 순한 아침입니다. 오늘 가장 중요한 일을 이 맑은 기운에 맡겨보세요.",
+   "after": "아침에는 오늘 가장 중요한 일을 먼저 해 보세요. 몸 상태에 맞춰 시작하면 돼요."
+  },
+  {
+   "file": "content/ko/timeline.json",
+   "key": "afternoon.good[2]",
+   "before": "흐름을 탄 오후입니다. 벌여둔 일을 하나씩 진도 내기 좋습니다.",
+   "after": "오후에는 시작해 둔 일을 차례로 해 보세요. 끝낼 수 있는 부분부터 마무리하세요."
+  },
+  {
+   "file": "content/ko/timeline.json",
+   "key": "evening.good[1]",
+   "before": "관계의 온도가 따뜻해지는 저녁입니다. 가까운 사람에게 안부를 전해보세요.",
+   "after": "저녁에는 가까운 사람에게 안부를 전해 보세요. 오늘 어떻게 지냈는지 물어보세요."
+  },
+  {
+   "file": "content/ko/tarot.json",
+   "key": "cards.wheel.upright",
+   "before": "흐름이 바뀌는 날. 변화를 기회로 삼으세요.",
+   "after": "이 카드는 변화를 뜻해요. 상황이 달라지면 새로 할 수 있는 일을 찾아보세요."
+  },
+  {
+   "file": "content/ko/tarot.json",
+   "key": "cards.wheel.reversed",
+   "before": "뜻대로 안 돼도 곧 흐름이 돌아옵니다.",
+   "after": "이 카드는 뜻대로 되지 않을 때 서두르지 말라는 조언이에요. 바꿀 수 있는 일부터 살펴보세요."
+  },
+  {
+   "file": "content/ko/ritual.json",
+   "key": "cards[10].name",
+   "before": "흐름이 바뀌는 날",
+   "after": "오늘은 변화에 적응해 봐요."
+  },
+  {
+   "file": "content/ko/ritual.json",
+   "key": "cards[10].lines[0]",
+   "before": "이유 없이 기분이 도는 건 흐름 쪽일 수 있어요",
+   "after": "기분이 달라졌다면 잠시 쉬어 보세요. 이유를 바로 알지 못해도 괜찮아요."
+  }
+ ],
+ "versions": [
+  {
+   "file": "content/ko/_versions.json",
+   "key": "timeline",
+   "before": 3,
+   "after": 4
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "tarot",
+   "before": 5,
+   "after": 6
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "ritual",
+   "before": 1,
+   "after": 2
+  }
+ ],
+ "preserve": [
+  {
+   "file": "content/ko/timeline.json",
+   "count": 117,
+   "sha256": "2d7eed16747f8115b96bcb4638fc4962bd71308d588a22bf3b313ac51ed2138b"
+  },
+  {
+   "file": "content/ko/tarot.json",
+   "count": 109,
+   "sha256": "105143c144ec5f11c46b146f462af3c4315c8f41d31dc313cfe653655ca0653b"
+  },
+  {
+   "file": "content/ko/ritual.json",
+   "count": 252,
+   "sha256": "236f5ae4f57c8ad12d7cffd9f9b14ce42fbb2cc95411b4488b29a9d2f12b726c"
+  }
+ ],
+ "overlaps": []
+}

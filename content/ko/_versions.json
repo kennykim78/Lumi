@@ -7,7 +7,7 @@
   "relationship": 1,
   "push": 2,
   "report": 9,
-  "timeline": 3,
+  "timeline": 4,
   "delta": 2,
   "daily-people": 5,
   "discovery": 8,
@@ -15,10 +15,10 @@
   "saju": 4,
   "starsign": 1,
   "zodiac": 3,
-  "tarot": 5,
+  "tarot": 6,
   "relation-axes": 5,
   "numerology": 6,
   "scenario": 19,
   "lead": 5,
-  "ritual": 1
+  "ritual": 2
 }

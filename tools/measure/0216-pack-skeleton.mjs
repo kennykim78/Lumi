@@ -28,6 +28,7 @@ import { rowsOf } from './0214-copy-budget.mjs';
 import { CHAPTER09_BEFORE_0253 } from './0253-chapter-pin.mjs';
 import { CONFIRMED_C } from './0210-tarot-keymap.mjs';
 import { orderCopy } from './0216-order-copy.mjs';
+import { beforeCopy113c } from './0466-copy113c-copy.mjs';
 import { writeOrExit, noBasisOrContinue } from '../_pack-write-gate.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -57,7 +58,8 @@ export function buildSkeleton(stage = 'full') {
 
   /* 타로 220 — 뜻 176(core 44 + 면 축 132) + 표시 44. */
   const tarot = {};
-  const old = JSON.parse(readFileSync(join(ROOT, 'content', 'ko', 'tarot.json'), 'utf8')).cards;
+  /* 이식 원본은 11-3c(0466) 이전의 옛 팩이다 — 11-3c 가 옛 tarot.json wheel 2칸을 쉬운 설명체로 바꿨으므로 되돌려 읽는다(이식 결과·생성물 바이트 불변). */
+  const old = beforeCopy113c('content/ko/tarot.json', JSON.parse(readFileSync(join(ROOT, 'content', 'ko', 'tarot.json'), 'utf8'))).cards;
   const ritual = JSON.parse(readFileSync(join(ROOT, 'content', 'ko', 'ritual.json'), 'utf8')).cards;
   const orthodox = new Map(ritual.map((c) => [c.id, c.orthodox]));
   for (const card of MAJORS) {

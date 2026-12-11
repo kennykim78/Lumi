@@ -5237,6 +5237,41 @@
       "file": "content/ko/scenario.json",
       "keyPrefix": "/friend/neutral/7",
       "exact": true
+    },
+    {
+      "file": "content/ko/timeline.json",
+      "keyPrefix": "/morning/good/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/timeline.json",
+      "keyPrefix": "/afternoon/good/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/timeline.json",
+      "keyPrefix": "/evening/good/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/tarot.json",
+      "keyPrefix": "/cards/wheel/upright",
+      "exact": true
+    },
+    {
+      "file": "content/ko/tarot.json",
+      "keyPrefix": "/cards/wheel/reversed",
+      "exact": true
+    },
+    {
+      "file": "content/ko/ritual.json",
+      "keyPrefix": "/cards/10/name",
+      "exact": true
+    },
+    {
+      "file": "content/ko/ritual.json",
+      "keyPrefix": "/cards/10/lines/0",
+      "exact": true
     }
   ]
 }

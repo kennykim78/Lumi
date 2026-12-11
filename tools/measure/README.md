@@ -14,6 +14,8 @@
 | `0463-copy112-copy.test.mjs` | 9행·mentWhen 길이/when 불변·「{A}와/과」 1회·해요체/어휘 0/45자·문장 주어(빈 값·공백·받침·실제 「이름 없음」·vi)·기본 8칸+조건 5칸 조사 표식 잔존 0·미매치 폴백·사슬 18→17→16·소스 7조각·겹침 0. 실제 렌더(390px)·vi·50대 첫 사용자 이해도는 관측 밖. | 11-2 fixture |
 | `0464-copy113b-copy.mjs` | 11-3b — 문구 51칸(i18n 9·daily-people 21·delta 6·discovery 2·scenario 13) 전후 행 + beforeCopy113b(현재 값 → 11-2 값 되돌리기 · 낯선 값은 던짐) + 팩 버전 4. | 11-3b fixture |
 | `0464-copy113b-copy.test.mjs` | 51칸 파일별 수·버전 4·구조(길이 40/6/5/10·id/tags/reason)·45자 이하·자리표시자·strict 51건 등재·왕복/낯선 값 던짐·사슬 19→18→17→16·겹침 0. 실제 렌더·vi·이해도는 관측 밖(렌더 시험 미작성). | 11-3b fixture |
+| `0466-copy113c-copy.mjs` | 11-3c — 화면에 쓰이는 비운세 문구 7칸(timeline 3·tarot 2·ritual 2) 전후 행 + beforeCopy113c(현재 값 → 11-3b 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 3 + 대상 밖 값 보존 지문. fortune 50칸·zodiac 2칸은 화면에 안 쓰여 제외. | 11-3c fixture |
+| `0466-copy113c-copy.test.mjs` | 7칸 파일별 수·버전 3(fortune·zodiac 불변)·보존 지문·타로 같은 줄 name/keywords·리추얼 id/lines 8·45자 이하·strict 7건 등재·왕복/낯선 값 던짐·사슬 11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3c fixture |
 
 > 규칙(`0198 §1-①` · 감독 판정): ★**보고서가 인용하는 수의 스크립트는 여기 커밋되어 있어야 한다.**
 > `_workspace/` 는 **산출물 전용**(md · json · png · txt)이고 `.gitignore` 에 있다 —
