@@ -9306,6 +9306,561 @@
       "file": "content/ko/report.json",
       "keyPrefix": "/dialogWhen/4/avoid/action/1",
       "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/summary/caution/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/strengths/mid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hero/good/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hero/mid/action/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hero/mid/action/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/hero/caution/action/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/observe/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/observe/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/observe/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/observe/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/observe/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/advise/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/advise/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/advise/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/advise/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/advise/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/good/advise/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/observe/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/observe/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/observe/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/observe/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/observe/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/observe/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/advise/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/advise/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/advise/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/advise/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/advise/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/mid/advise/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/observe/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/observe/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/observe/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/observe/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/observe/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/observe/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/advise/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/advise/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/advise/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/advise/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/advise/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/week/caution/advise/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/observe/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/observe/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/observe/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/observe/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/observe/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/observe/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/advise/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/advise/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/advise/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/advise/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/advise/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/good/advise/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/observe/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/observe/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/observe/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/observe/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/observe/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/observe/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/advise/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/advise/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/advise/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/advise/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/advise/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/mid/advise/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/observe/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/observe/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/observe/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/observe/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/observe/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/observe/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/advise/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/advise/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/advise/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/advise/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/advise/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/forecast/month/caution/advise/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/good/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/good/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/good/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/good/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/good/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/mid/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/mid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/mid/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/mid/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/mid/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/mid/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/caution/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/caution/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/caution/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/caution/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/caution/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/bond/caution/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/good/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/good/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/good/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/good/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/good/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/mid/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/mid/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/mid/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/mid/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/mid/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/mid/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/caution/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/caution/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/caution/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/caution/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/caution/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/report.json",
+      "keyPrefix": "/lens/date/caution/5",
+      "exact": true
     }
   ],
   "files": {

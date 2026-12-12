@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {copy113iRows,copy113iVersions,copy113iPreserve,copy113iOverlaps,afterCopy113i,beforeCopy113i,getAt113i,parts113i,preservedLeaves113i} from './0472-copy113i-copy.mjs';
 import {beforeCopy113h} from './0471-copy113h-copy.mjs';
+import {beforeCopy113j} from './0473-copy113j-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -41,7 +42,7 @@ test('11-3i Q1: 148행 = dialog 89(recommend·avoid 의 good·mid·caution)·dia
 
 test('11-3i Q2: 팩 버전 report 13→14 · 그 밖은 불변',()=>{
  assert.deepEqual(copy113iVersions.map(v=>[v.key,v.before,v.after]),[['report',13,14]]);
- const v=json(VER);
+ const v=beforeCopy113j(VER,json(VER));/* 11-3j(0473 · report 14→15)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  assert.equal(v.report,14);
  const back=beforeCopy113i(VER,v);
  assert.equal(back.report,13);
@@ -50,7 +51,7 @@ test('11-3i Q2: 팩 버전 report 13→14 · 그 밖은 불변',()=>{
 });
 
 test('11-3i Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 배열 길이 동일',()=>{
- const cur=json(RP),back=beforeCopy113i(RP,cur);
+ const cur=beforeCopy113j(RP,json(RP)),back=beforeCopy113i(RP,cur);/* 0473 의 111칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
  const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
  assert.deepEqual(Object.keys(a),Object.keys(b),'키 목록·차례');
  const mine=mineKeys(RP);
@@ -98,7 +99,7 @@ test('11-3i Q6: strict — 148칸 모두 baseline.strict 와 필수 잠금(requi
 });
 
 test('11-3i Q7: beforeCopy113i — 되돌림 · 이미 before 도 받는다 · 낯선 값·낯선 버전은 터진다 · 다른 파일은 복사본',()=>{
- const cur=json(RP),back=beforeCopy113i(RP,cur);
+ const cur=beforeCopy113j(RP,json(RP)),back=beforeCopy113i(RP,cur);/* 0473 의 111칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
  for(const r of copy113iRows)assert.equal(getAt113i(back,r.key),r.before,r.key);
  assert.deepEqual(beforeCopy113i(RP,back),back,'이미 before 여도 받는다');
  assert.notEqual(back,cur);
