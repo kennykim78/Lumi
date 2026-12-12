@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {copy113mRows,copy113mVersions,copy113mPreserve,copy113mOverlaps,copy113mExcluded,afterCopy113m,beforeCopy113m,getAt113m,parts113m,preservedLeaves113m} from './0478-copy113m-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
+import {beforeCopy113o} from './0480-copy113o-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
@@ -43,7 +44,7 @@ test('11-3m R2: 팩 버전 daily-people 5→6 · scenario 19→20 · delta 2→3
 
 test('11-3m R3: 구조 보존 — 키 차례 동일 · 대상 밖 값은 바이트 그대로(잎 지문)',()=>{
  for(const f of FILES){
-  const cur=json(f),back=beforeCopy113m(f,cur);
+  const cur=beforeCopy113o(f,json(f)),back=beforeCopy113m(f,cur);/* 0480 이 다시 간 report.r_input.1 을 먼저 되돌려 이 층 직후 상태를 본다 */
   const paths=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'?v:0);
   assert.equal(paths(cur),paths(back),'키·배열 길이·차례 '+f);
   const fp=copy113mPreserve.find(p=>p.file===f);

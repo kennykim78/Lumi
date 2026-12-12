@@ -10587,6 +10587,21 @@
       "file": "content/ko/chemistry.json",
       "keyPrefix": "/146/template",
       "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_input.1",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportReceived/birth",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportReceived/hour",
+      "exact": true
     }
   ]
 }

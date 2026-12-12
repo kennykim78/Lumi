@@ -1,0 +1,55 @@
+{
+ "rows": [
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_input.1",
+   "before": "받은 것은 이만큼이에요 — {받은 항목}. 모른다고 하신 것은 모르는 채로 두었어요.",
+   "after": "입력 내용을 확인했어요. {받은 항목} 모른다고 하신 정보는 임의로 채우지 않았어요."
+  }
+ ],
+ "versions": [],
+ "added": [
+  {
+   "file": "i18n/ko.json",
+   "parent": "v2steps",
+   "key": "reportReceived",
+   "value": {
+    "birth": "생일은 {date} 날짜로 입력했어요.",
+    "hour": "태어난 시각은 {hour} 시간대로 입력했어요."
+   }
+  },
+  {
+   "file": "i18n/vi.json",
+   "parent": "v2steps",
+   "key": "reportReceived",
+   "value": {
+    "birth": "[VI-TODO] 생일은 {date} 날짜로 입력했어요.",
+    "hour": "[VI-TODO] 태어난 시각은 {hour} 시간대로 입력했어요."
+   }
+  }
+ ],
+ "preserve": [
+  {
+   "file": "content/ko/_v2/report.json",
+   "count": 37,
+   "sha256": "3f4731d113d6c05174ba4d8e67e509498b9b1cca76d880ad1773f2a52918b897"
+  }
+ ],
+ "overlaps": [],
+ "source": {
+  "web/screens/v2-report-sections.js": [
+   [
+    " * ★11-3o — 라벨 나열이 아니라 **완결 문장**을 공백으로 잇는다(i18n `v2steps.reportReceived`).\n *   생시 이름은 `saju.hourOptions` 의 12 시진 = 사람이 **고른 그 목록**이다.\n",
+    " * ⛔새 문구 0 — 라벨은 **이미 있는 키**를 쓴다(`birth.label` · `onboarding.hourRow` ·\n *   생시 이름은 `saju.hourOptions` 의 12 시진 = 사람이 **고른 그 목록**이다).\n"
+   ],
+   [
+    "  const got = [t('v2steps.reportReceived.birth', { date: birthShown(trace) })];\n",
+    "  const got = [`${t('birth.label')} ${birthShown(trace)}`];\n"
+   ],
+   [
+    "  if (name) got.push(t('v2steps.reportReceived.hour', { hour: name }));\n  return got.join(' ');\n",
+    "  if (name) got.push(`${t('onboarding.hourRow')} ${name}`);\n  return got.join(' · ');\n"
+   ]
+  ]
+ }
+}

@@ -5,6 +5,7 @@ import {copy21Rows,beforeCopy21,afterCopy21} from './0456-copy21-copy.mjs';
 import {copy112Rows} from './0463-copy112-copy.mjs';
 import {copy113bRows} from './0464-copy113b-copy.mjs';
 import {copy113deRows} from './0467-copy113de-copy.mjs';
+import {beforeCopy113o} from './0480-copy113o-copy.mjs';
 const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 const get=(o,key)=>key.split('.').reduce((a,k)=>a?.[k],o);
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
@@ -24,7 +25,7 @@ test('21번: 13키 현재 값이 fixture after 와 같고, 역변환은 before �
  assert.equal(afterCopy21('no.such.key','다른 글'),'다른 글','등록 밖 키는 그대로');
  const back=beforeCopy21('i18n/ko.json',ko);
  for(const r of copy21Rows)assert.equal(get(back,r.key),r.before,r.key);
- assert.deepEqual(beforeCopy21('i18n/vi.json',vi),vi,'vi 는 바꾸지 않았다');
+ assert.deepEqual(beforeCopy21('i18n/vi.json',vi),beforeCopy113o('i18n/vi.json',vi),'vi 는 바꾸지 않았다(11-3o 가 더한 새 묶음만 걷힌다)');
 });
 
 test('21번: 변조·다른 문구는 거부하고, 정해 둔 키 밖은 그대로 둔다',()=>{
@@ -33,5 +34,5 @@ test('21번: 변조·다른 문구는 거부하고, 정해 둔 키 밖은 그대
  assert.throws(()=>beforeCopy21('i18n/ko.json',bad),/21번 현재 문구/);
  const back=beforeCopy21('i18n/ko.json',ko),keys=new Set([...copy21Rows.map(r=>r.key),...copy112Rows.filter(r=>r.file==='i18n/ko.json').map(r=>r.key),...copy113bRows.filter(r=>r.file==='i18n/ko.json').map(r=>r.key),...copy113deRows.filter(r=>r.file==='i18n/ko.json').map(r=>r.key)]); // 사슬 머리의 11-2(0463) i18n 3키·11-3b(0464) i18n 11키·11-3d/e(0467) i18n 1키도 되돌려진다
  const flat=(o,path='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,path+k+'.'):[[path+k,v]]);
- for(const [key,v] of flat(ko))if(!keys.has(key))assert.equal(get(back,key),v,'범위 밖 보존: '+key);
+ for(const [key,v] of flat(beforeCopy113o('i18n/ko.json',ko)))if(!keys.has(key))assert.equal(get(back,key),v,'범위 밖 보존: '+key);
 });

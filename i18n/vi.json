@@ -249,6 +249,10 @@
       "calendar": "[VI-TODO] Lịch",
       "unknown": "[VI-TODO] Không rõ"
     },
+    "reportReceived": {
+      "birth": "[VI-TODO] 생일은 {date} 날짜로 입력했어요.",
+      "hour": "[VI-TODO] 태어난 시각은 {hour} 시간대로 입력했어요."
+    },
     "reportCalendarValue": {
       "solar": "[VI-TODO] Dương lịch",
       "lunar": "[VI-TODO] Âm lịch"

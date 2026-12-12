@@ -6,6 +6,7 @@ import {copy113deRows,copy113deVersions,copy113dePreserve,copy113deOverlaps,afte
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {beforeCopy113l} from './0477-copy113l-copy.mjs';
 import {beforeCopy113n} from './0479-copy113n-copy.mjs';
+import {beforeCopy113o} from './0480-copy113o-copy.mjs';
 import {copy113cRows} from './0466-copy113c-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -56,7 +57,7 @@ test('11-3d/e Q2: 팩 버전 4칸 saju 4→5 · numerology 6→7 · relation-axe
 
 test('11-3d/e Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 판정서 SHA 4개와 같다 · 배열 길이·chemistry id/kind/surface',()=>{
  for(const file of [SJ,NU,RA,CH,I18N]){
-  const cur=beforeCopy113l(file,beforeCopy113n(file,json(file))),back=beforeCopy113de(file,cur);/* 0477 의 144칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
+  const cur=beforeCopy113l(file,beforeCopy113n(file,beforeCopy113o(file,json(file)))),back=/* 0480 의 i18n 새 묶음도 먼저 걷는다 */beforeCopy113de(file,cur);/* 0477 의 144칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
   const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
   assert.deepEqual(Object.keys(a),Object.keys(b),file+' 키 목록·차례');
   const mine=mineKeys(file);

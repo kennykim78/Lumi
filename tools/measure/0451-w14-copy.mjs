@@ -2,6 +2,7 @@
 import {beforeRC41Copy} from './0455-rc41-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {beforeCopy112Source} from './0463-copy112-copy.mjs';
+import {beforeCopy113oSource} from './0480-copy113o-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -49,7 +50,7 @@ const AFTER_W14={'web/app.js':[
 ]};
 export function beforeW14Source(file,source){
  const row=json('tools/measure/fixtures/0451-w14-source-lock.json').find(r=>r.file===file);if(!row)return source;
- source=beforeCopy112Source(file,source.replaceAll('\r\n','\n')); // 11-2(0463) 소스 변경을 먼저 되돌린 뒤 기존 W14 잠금에 연결한다
+ source=beforeCopy112Source(file,beforeCopy113oSource(file,source.replaceAll('\r\n','\n'))); // 11-3o(0480)·11-2(0463) 소스 변경을 새 것부터 되돌린 뒤 기존 W14 잠금에 연결한다
  for(const [after,previous]of AFTER_W14[file]??[]){assert.equal(source.split(after).length,2,'W14 뒤 변경 조각: '+file);source=source.replace(after,()=>previous);}
  for(const [after,previous]of row.reverse){assert.equal(source.split(after).length,2,'W14 소스 조각: '+file);source=source.replace(after,()=>previous);}
  assert.equal(createHash('sha256').update(source).digest('hex'),row.beforeSha256,'W14 계산·시드·전송 보존(저장 동작 포함): '+file);

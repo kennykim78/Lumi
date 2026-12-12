@@ -102,17 +102,17 @@ export function reportTexts(pack, trace, ganjiPack = null, elementLabel = undefi
 /**
  * ★**받은 것** — `{받은 항목}` 자리에 들어갈 글자(09장 §2-d `{r_input}` 「받은 것을 그대로」).
  *
- * ⛔새 문구 0 — 라벨은 **이미 있는 키**를 쓴다(`birth.label` · `onboarding.hourRow` ·
- *   생시 이름은 `saju.hourOptions` 의 12 시진 = 사람이 **고른 그 목록**이다).
+ * ★11-3o — 라벨 나열이 아니라 **완결 문장**을 공백으로 잇는다(i18n `v2steps.reportReceived`).
+ *   생시 이름은 `saju.hourOptions` 의 12 시진 = 사람이 **고른 그 목록**이다.
  * ⛔안 받은 것은 **안 적는다** — 「모른다고 한 것」은 `{r_precision}` 이 맡는다(같은 말을 두 곳에서 안 한다).
  * ⚠️시진 번호는 엔진 규약 `((h+1)>>1)%12` 로 낸다 — 라벨 차례가 그 차례다(`web/app.js HOUR_BRANCH_VALUES`).
  */
 export function receivedText(trace) {
-  const got = [`${t('birth.label')} ${birthShown(trace)}`];
+  const got = [t('v2steps.reportReceived.birth', { date: birthShown(trace) })];
   const name = hourName(trace.input.birthTime);
   /* ⛔이름을 못 찾으면 **번호를 쓰지 않는다** — 그 자리는 비워 두고 자가 세게 둔다(조용한 오답 금지). */
-  if (name) got.push(`${t('onboarding.hourRow')} ${name}`);
-  return got.join(' · ');
+  if (name) got.push(t('v2steps.reportReceived.hour', { hour: name }));
+  return got.join(' ');
 }
 
 /**

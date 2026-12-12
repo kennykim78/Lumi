@@ -11136,6 +11136,21 @@
       "file": "content/ko/chemistry.json",
       "keyPrefix": "/146/template",
       "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_input.1",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportReceived/birth",
+      "exact": true
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/v2steps/reportReceived/hour",
+      "exact": true
     }
   ],
   "files": {
@@ -18678,6 +18693,8 @@
       "/v2steps/reportInput/place": "label",
       "/v2steps/reportInput/calendar": "label",
       "/v2steps/reportInput/unknown": "label",
+      "/v2steps/reportReceived/birth": "sentence",
+      "/v2steps/reportReceived/hour": "sentence",
       "/v2steps/reportCalendarValue/solar": "label",
       "/v2steps/reportCalendarValue/lunar": "label",
       "/v2steps/reportUnknown/hour": "label",
