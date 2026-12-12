@@ -7,6 +7,7 @@ import {beforeCopy113f2} from './0469-copy113f2-copy.mjs';
 import {beforeCopy113g} from './0470-copy113g-copy.mjs';
 import {beforeCopy113h} from './0471-copy113h-copy.mjs';
 import {beforeCopy113j} from './0473-copy113j-copy.mjs';
+import {beforeCopy113k} from './0474-copy113k-copy.mjs';
 import {beforeCopy113i} from './0472-copy113i-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
@@ -29,7 +30,7 @@ test('11-3f Q1: 38행 = 본문 14 + weekAction 24 · 현재 값 == after · befo
  for(const r of copy113fRows){
   assert.equal(r.file,RP);
   assert.ok(!seen.has(r.key),'키 중복: '+r.key);seen.add(r.key);
-  assert.equal(getAt113f(json(r.file),r.key),r.after,r.key);
+  assert.equal(getAt113f(beforeCopy113k(r.file,json(r.file)),r.key),r.after,r.key);/* 11-3k(0474)가 numPair.resonance.intro[0] 을 다시 고쳤으니 먼저 되돌려 비교한다 */
   assert.notEqual(r.before,r.after,r.key);
   assert.equal(typeof r.before,'string',r.key);
   assert.ok(!EXCLUDED.some(x=>r.key.startsWith(x)),'제외 칸: '+r.key);
@@ -42,7 +43,7 @@ test('11-3f Q1: 38행 = 본문 14 + weekAction 24 · 현재 값 == after · befo
 
 test('11-3f Q2: 팩 버전 report 9→10 · 그 밖은 불변',()=>{
  assert.deepEqual(copy113fVersions.map(v=>[v.key,v.before,v.after]),[['report',9,10]]);
- const v=beforeCopy113f2(VER,beforeCopy113g(VER,beforeCopy113h(VER,beforeCopy113i(VER,beforeCopy113j(VER,json(VER))))));/* 11-3j(0473 · report 14→15)와 11-3i(0472 · report 13→14)와 11-3h(0471 · report 12→13)와 11-3g(0470 · report 11→12)와 11-3f 나머지(0469 · report 10→11)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
+ const v=beforeCopy113f2(VER,beforeCopy113g(VER,beforeCopy113h(VER,beforeCopy113i(VER,beforeCopy113j(VER,beforeCopy113k(VER,json(VER)))))));/* 11-3j(0473 · report 14→15)와 11-3i(0472 · report 13→14)와 11-3h(0471 · report 12→13)와 11-3g(0470 · report 11→12)와 11-3f 나머지(0469 · report 10→11)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  assert.equal(v.report,10);
  const back=beforeCopy113f(VER,v);
  assert.equal(back.report,9);
@@ -51,7 +52,7 @@ test('11-3f Q2: 팩 버전 report 9→10 · 그 밖은 불변',()=>{
 });
 
 test('11-3f Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 배열 길이 동일',()=>{
- const cur=beforeCopy113f2(RP,beforeCopy113g(RP,beforeCopy113h(RP,beforeCopy113i(RP,beforeCopy113j(RP,json(RP)))))),back=beforeCopy113f(RP,cur);/* 0473 의 111칸과 0472 의 148칸과 0471 의 218칸과 0470 의 136칸과 0469 의 121칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
+ const cur=beforeCopy113f2(RP,beforeCopy113g(RP,beforeCopy113h(RP,beforeCopy113i(RP,beforeCopy113j(RP,beforeCopy113k(RP,json(RP))))))),back=beforeCopy113f(RP,cur);/* 0473 의 111칸과 0472 의 148칸과 0471 의 218칸과 0470 의 136칸과 0469 의 121칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
  const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
  assert.deepEqual(Object.keys(a),Object.keys(b),'키 목록·차례');
  const mine=mineKeys(RP);
@@ -90,13 +91,13 @@ test('11-3f Q6: strict — 38칸 모두 baseline.strict 와 필수 잠금(requir
  }
  for(const r of copy113fRows){
   const p=pointer(r.key).split('/').slice(1).map(x=>x.replaceAll('~1','/').replaceAll('~0','~'));
-  assert.equal(p.reduce((a,x)=>a?.[x],json(r.file)),r.after,'포인터 도달: '+r.key);
+  assert.equal(p.reduce((a,x)=>a?.[x],beforeCopy113k(r.file,json(r.file))),r.after,'포인터 도달: '+r.key);
   assert.ok(plain.files[r.file][pointer(r.key)],'분류 등재: '+r.key);
  }
 });
 
 test('11-3f Q7: beforeCopy113f — 되돌림 · 이미 before 도 받는다 · 낯선 값·낯선 버전은 터진다 · 다른 파일은 복사본',()=>{
- const cur=json(RP),back=beforeCopy113f(RP,cur);
+ const cur=beforeCopy113k(RP,json(RP)),back=beforeCopy113f(RP,cur);/* 11-3k(0474)가 numPair.resonance.intro[0] 을 다시 고쳤으니 먼저 되돌려 이 층 직후 상태를 본다 */
  for(const r of copy113fRows)assert.equal(getAt113f(back,r.key),r.before,r.key);
  assert.deepEqual(beforeCopy113f(RP,back),back,'이미 before 여도 받는다');
  assert.notEqual(back,cur);

@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {copy113hRows,copy113hVersions,copy113hPreserve,copy113hOverlaps,afterCopy113h,beforeCopy113h,getAt113h,parts113h,preservedLeaves113h} from './0471-copy113h-copy.mjs';
 import {beforeCopy113j} from './0473-copy113j-copy.mjs';
+import {beforeCopy113k} from './0474-copy113k-copy.mjs';
 import {beforeCopy113i} from './0472-copy113i-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
@@ -40,7 +41,7 @@ test('11-3h Q1: 218행 = phases.love 53·friend 54·work 52·numPair.resonance 1
 
 test('11-3h Q2: 팩 버전 report 12→13 · 그 밖은 불변',()=>{
  assert.deepEqual(copy113hVersions.map(v=>[v.key,v.before,v.after]),[['report',12,13]]);
- const v=beforeCopy113i(VER,beforeCopy113j(VER,json(VER)));/* 11-3j(0473 · report 14→15)와 11-3i(0472 · report 13→14)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
+ const v=beforeCopy113i(VER,beforeCopy113j(VER,beforeCopy113k(VER,json(VER))));/* 11-3j(0473 · report 14→15)와 11-3i(0472 · report 13→14)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  assert.equal(v.report,13);
  const back=beforeCopy113h(VER,v);
  assert.equal(back.report,12);
@@ -49,7 +50,7 @@ test('11-3h Q2: 팩 버전 report 12→13 · 그 밖은 불변',()=>{
 });
 
 test('11-3h Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 배열 길이 동일',()=>{
- const cur=beforeCopy113i(RP,beforeCopy113j(RP,json(RP))),back=beforeCopy113h(RP,cur);/* 0473 의 111칸과 0472 의 148칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
+ const cur=beforeCopy113i(RP,beforeCopy113j(RP,beforeCopy113k(RP,json(RP)))),back=beforeCopy113h(RP,cur);/* 0473 의 111칸과 0472 의 148칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
  const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
  assert.deepEqual(Object.keys(a),Object.keys(b),'키 목록·차례');
  const mine=mineKeys(RP);

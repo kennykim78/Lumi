@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {copy113jRows,copy113jVersions,copy113jPreserve,copy113jOverlaps,afterCopy113j,beforeCopy113j,getAt113j,parts113j,preservedLeaves113j} from './0473-copy113j-copy.mjs';
 import {beforeCopy113i} from './0472-copy113i-copy.mjs';
+import {beforeCopy113k} from './0474-copy113k-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -40,7 +41,7 @@ test('11-3j Q1: 111행 = forecast 71(week 35·month 36)·lens 34(bond 17·date 1
 
 test('11-3j Q2: 팩 버전 report 14→15 · 그 밖은 불변',()=>{
  assert.deepEqual(copy113jVersions.map(v=>[v.key,v.before,v.after]),[['report',14,15]]);
- const v=json(VER);
+ const v=beforeCopy113k(VER,json(VER));/* 11-3k(0474 · report 15→16)가 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  assert.equal(v.report,15);
  const back=beforeCopy113j(VER,v);
  assert.equal(back.report,14);
@@ -49,7 +50,7 @@ test('11-3j Q2: 팩 버전 report 14→15 · 그 밖은 불변',()=>{
 });
 
 test('11-3j Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 배열 길이 동일',()=>{
- const cur=json(RP),back=beforeCopy113j(RP,cur);
+ const cur=beforeCopy113k(RP,json(RP)),back=beforeCopy113j(RP,cur);/* 0474 의 1칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
  const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
  assert.deepEqual(Object.keys(a),Object.keys(b),'키 목록·차례');
  const mine=mineKeys(RP);

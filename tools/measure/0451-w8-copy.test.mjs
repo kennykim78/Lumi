@@ -30,7 +30,7 @@ test('W8 P0-1 22 + R9 23: 원문·확정본·전후표·생성 일치, 범위 �
  }
  const wrong=structuredClone(before);wrong['i18n/ko.json'].join.title+=' 오류';assert.throws(()=>buildW8(wrong),/이전 값/);
  const approved=json('docs/copy-w8-1201-approved.json');approved['i18n/ko.json']['join.title']+=' 오류';assert.throws(()=>buildW8(before,approved),/확정 원본/);
- const versions=json('content/ko/_versions.json');versions.report++;assert.throws(()=>beforeW8Versions(versions),/버전 전체|11-3j 현재 버전/);/* 11-3j(report 14→15)가 사슬 머리라 낯선 report 값은 그 층이 먼저 던진다 */
+ const versions=json('content/ko/_versions.json');versions.report++;assert.throws(()=>beforeW8Versions(versions),/버전 전체|11-3k 현재 버전/);/* 11-3k(report 15→16)가 사슬 머리라 낯선 report 값은 그 층이 먼저 던진다 */
  for(const file of ['content/ko/discovery.json','content/ko/scenario.json','content/ko/lead.json','content/ko/_v2/step.json'])assert.deepEqual(leaves(json(file)).map(r=>[r.key,r.type]),leaves(before[file]).map(r=>[r.key,r.type]));
 });
 test('W8 생성 팩 정정 사슬 4셀: 기존 생성기로 재생성 일치·틀린 이전값 검출',()=>{
