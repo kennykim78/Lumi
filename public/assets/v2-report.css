@@ -42,6 +42,7 @@
   line-height: var(--v2-text-body-line);
   color: var(--v2-ink-primary);
 }
+.v2-report__date { white-space: nowrap; }
 
 /* 층 설명(0451③ P2-3) — 본문 크기 · 보조 먹색. */
 .v2-report__title {

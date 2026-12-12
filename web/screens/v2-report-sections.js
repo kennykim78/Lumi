@@ -181,6 +181,21 @@ export function openReportOf(person, when, deps = {}) {
   });
 }
 
+/* 날짜(YYYY-MM-DD)는 좁은 화면에서 하이픈 자리에서 갈린다 — 날짜만 한 덩어리로 묶는다(글자는 그대로). */
+function keepDates(p) {
+  const parts = p.textContent.split(/([0-9]{4}-[0-9]{2}-[0-9]{2})/);
+  if (parts.length === 1) return p;
+  p.textContent = '';
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) { p.append(part); return; }
+    const date = document.createElement('span');
+    date.className = 'v2-report__date';
+    date.textContent = part;
+    p.append(date);
+  });
+  return p;
+}
+
 /**
  * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
  *
@@ -224,7 +239,7 @@ export function renderV2ReportSections(person, when) {
       if (LAYER_HEAD.includes(s.id)) sec.appendChild(layerHead(s.id));
       sec.append(...layerHelp(s.id, opened.saved));
       for (const l of s.lines) {
-        sec.appendChild(line('t-body v2-report__line', l.text));
+        sec.appendChild(keepDates(line('t-body v2-report__line', l.text)));
         /* ★못 채운 자리표시는 **이름을 세어** 표지로 낸다(⛔간지 이름을 지어내지 않는다). */
         for (const name of l.unfilled) sec.appendChild(mark('reportFills', name));
       }

@@ -48,9 +48,34 @@ const AFTER_W14={'web/app.js':[
  ["    if (document.visibilityState !== 'visible') return;\n    const renderedDate = hashPath() === '/' ? _homeRenderedDate\n      : (_todayRendered && _todayRendered.hash === location.hash ? _todayRendered.date : null);\n    if (!renderedDate || renderedDate === todayStr()) return;\n","    if (document.visibilityState !== 'visible' || hashPath() !== '/') return;\n    if (!_homeRenderedDate || _homeRenderedDate === todayStr()) return;\n"],
  ["  _todayRendered = null;\n  root.replaceChildren(render());\n","  root.replaceChildren(render());\n"],
 ]};
+/* 리포트 날짜 줄바꿈 수정(12/13) 되돌림 — [지금 조각, 앞 조각]. 가장 새 것이라 먼저 되돌린다. */
+const DATE_WRAP={
+ 'web/screens/v2-report-sections.js':[
+  [`/* 날짜(YYYY-MM-DD)는 좁은 화면에서 하이픈 자리에서 갈린다 — 날짜만 한 덩어리로 묶는다(글자는 그대로). */
+function keepDates(p) {
+  const parts = p.textContent.split(/([0-9]{4}-[0-9]{2}-[0-9]{2})/);
+  if (parts.length === 1) return p;
+  p.textContent = '';
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) { p.append(part); return; }
+    const date = document.createElement('span');
+    date.className = 'v2-report__date';
+    date.textContent = part;
+    p.append(date);
+  });
+  return p;
+}
+
+`,''],
+  ["keepDates(line('t-body v2-report__line', l.text))","line('t-body v2-report__line', l.text)"],
+ ],
+ 'public/assets/v2-report.css':[['.v2-report__date { white-space: nowrap; }\n','']],
+};
 export function beforeW14Source(file,source){
  const row=json('tools/measure/fixtures/0451-w14-source-lock.json').find(r=>r.file===file);if(!row)return source;
- source=beforeCopy112Source(file,beforeCopy113oSource(file,source.replaceAll('\r\n','\n'))); // 11-3o(0480)·11-2(0463) 소스 변경을 새 것부터 되돌린 뒤 기존 W14 잠금에 연결한다
+ source=source.replaceAll('\r\n','\n');
+ for(const [after,previous]of DATE_WRAP[file]??[]){assert.equal(source.split(after).length,2,'리포트 날짜 조각: '+file);source=source.replace(after,()=>previous);}
+ source=beforeCopy112Source(file,beforeCopy113oSource(file,source)); // 11-3o(0480)·11-2(0463) 소스 변경을 새 것부터 되돌린 뒤 기존 W14 잠금에 연결한다
  for(const [after,previous]of AFTER_W14[file]??[]){assert.equal(source.split(after).length,2,'W14 뒤 변경 조각: '+file);source=source.replace(after,()=>previous);}
  for(const [after,previous]of row.reverse){assert.equal(source.split(after).length,2,'W14 소스 조각: '+file);source=source.replace(after,()=>previous);}
  assert.equal(createHash('sha256').update(source).digest('hex'),row.beforeSha256,'W14 계산·시드·전송 보존(저장 동작 포함): '+file);

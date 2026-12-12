@@ -89,6 +89,19 @@ test('W14 360px: 오늘 시각 안내·설정 본문 크기·묶음 설명 접�
    assert.ok(!report.sections.some(s=>s.id==='relation'),'없는 층은 만들지 않는다');
    seen[blocked?'unsaved':'saved']=report.sections.map(s=>s.id);
    await shot('v2-report-'+(blocked?'unsaved':'saved'));
+   const size=page.viewportSize();await page.setViewportSize({width:320,height:size.height});
+   const dates=await page.evaluate(()=>[...document.querySelectorAll('.v2-report__line')].flatMap(p=>{
+    const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];let text='';
+    while(walk.nextNode()){nodes.push([walk.currentNode,text.length]);text+=walk.currentNode.textContent;}
+    const at=i=>{const [n,from]=nodes.findLast(([,f])=>f<=i);return [n,i-from];};
+    return [...text.matchAll(/[0-9]{4}-[0-9]{2}-[0-9]{2}/g)].map(m=>{
+     const r=document.createRange(),[end,offset]=at(m.index+m[0].length-1);r.setStart(...at(m.index));r.setEnd(end,offset+1);
+     return {date:m[0],lines:new Set([...r.getClientRects()].map(c=>Math.round(c.top))).size};
+    });
+   }));
+   assert.ok(dates.length>=2,'날짜가 든 문장');
+   assert.deepEqual(dates.filter(d=>d.lines!==1),[],'320px 에서 날짜가 두 줄로 갈리지 않는다');
+   await page.setViewportSize(size);
    assert.deepEqual(errors,[]);await context.close();
   }
   writeFileSync(DIR+'/observations.json',JSON.stringify(seen,null,2)+'\n');
