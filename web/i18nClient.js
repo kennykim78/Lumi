@@ -8,6 +8,8 @@
  * 불변 #2: 모든 노출 문자열은 t() 경유. 화면 코드에 리터럴 금지.
  */
 
+import { honorificTail } from '../locale/ko/particles.js';
+
 const SUPPORTED_LOCALES = ['ko', 'vi'];
 const FALLBACK_LOCALE = 'ko';
 
@@ -142,7 +144,10 @@ export function t(key, vars) {
   if (val === undefined) val = lookup(_fallbackDict, key); // vi 누락 → ko
   if (val === undefined) return key; // 최후 폴백: 키 노출(누락 가시화)
   if (vars && typeof val === 'string') {
-    val = val.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? String(vars[name]) : m));
+    // 자리표시 뒤의 「님」까지 함께 집는다 — 값이 「님」으로 끝나면 문장 쪽 「님」을 뗀다(vi 의 [VI-TODO] 문장도 같은 꼴).
+    val = val.replace(/\{(\w+)\}(님?)/g, (m, name, nim) =>
+      name in vars ? String(vars[name]) + honorificTail(vars[name], nim) : m,
+    );
   }
   return val;
 }

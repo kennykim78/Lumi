@@ -30,6 +30,7 @@
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
 import { t } from '../i18nClient.js';
+import { honorificTail } from '../../locale/ko/particles.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
@@ -228,7 +229,7 @@ export function roomChipEl(name) {
     nm.textContent = name;
     chip.appendChild(pre);
     chip.appendChild(nm);
-    const tail = tpl.slice(at + slot.length);
+    const tail = honorificTail(name, tpl.slice(at + slot.length));
     if (tail) {
       const post = document.createElement('span');
       post.className = 'v2-room__chip-pre';

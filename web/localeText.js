@@ -16,11 +16,11 @@
  * @module web/localeText
  */
 
-import { resolveParticles } from '../locale/ko/particles.js';
+import { resolveParticles, dropDoubleHonorific } from '../locale/ko/particles.js';
 
 /**
  * 로케일에 맞춰 표시 텍스트를 후처리한다.
- *   locale === 'ko' → resolveParticles(조사쌍 해소), 그 외 → 원문 그대로.
+ *   locale === 'ko' → resolveParticles(조사쌍 해소) + 겹친 「님」 제거, 그 외 → 원문 그대로.
  * 빈/널 입력은 안전 통과(호출부 방어 불필요).
  * @param {string} text 엔진/콘텐츠가 만든 표시 문자열(조사쌍 마커 포함 가능)
  * @param {string} locale 콘텐츠 로케일(i18nClient.getLanguage())
@@ -28,7 +28,7 @@ import { resolveParticles } from '../locale/ko/particles.js';
  */
 export function applyLocaleText(text, locale) {
   if (text == null) return text;
-  if (locale === 'ko') return resolveParticles(text);
+  if (locale === 'ko') return dropDoubleHonorific(resolveParticles(text));
   return text;
 }
 

@@ -83,4 +83,26 @@ export function resolveParticles(text) {
   });
 }
 
+/**
+ * 「님」 중복 제거(표시 전용) — 저장한 이름이 「팀장님」처럼 「님」으로 끝나면 문장의 `{name}님` 이 「팀장님님」이 된다.
+ * 저장된 이름·시드·캐시키는 건드리지 않는다. 뒤따르는 조사는 원래 「님」에 맞춰 쓴 글자라 그대로 맞는다.
+ *
+ * `honorificTail` = 치환 자리를 아는 곳(i18n `t()` · 방 머리 칩)용: 이름 뒤에 올 문장 조각에서 겹치는 「님」을 뗀다.
+ * @param {unknown} name 자리에 넣는 값
+ * @param {string} tail 자리표시 바로 뒤 글자
+ * @returns {string}
+ */
+export function honorificTail(name, tail) {
+  return String(name).endsWith('님') && tail.startsWith('님') ? tail.slice(1) : tail;
+}
+
+/**
+ * 이미 채워진 문장(엔진 `fillTemplate` 결과)용 — 자리를 알 수 없어 겹친 「님」을 하나로 줄인다.
+ * @param {string} text
+ * @returns {string}
+ */
+export function dropDoubleHonorific(text) {
+  return String(text).replace(/님(?=님)/g, '');
+}
+
 export default resolveParticles;
