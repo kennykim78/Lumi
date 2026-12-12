@@ -61,7 +61,7 @@ function pairRow(p) {
   return (
     '<div style="display:flex;align-items:center;gap:12px;">' +
     `<span style="font-size:12px;color:var(--color-text-faint);font-weight:600;width:16px;">${esc(p.rank)}</span>` +
-    `<span style="font-size:14px;flex:1;">${esc(p.names)}</span>` +
+    `<span style="font-size:14px;flex:1;min-width:0;overflow-wrap:anywhere;">${esc(p.names)}</span>` +
     `<span style="font-size:11px;color:${bandFg(p.band)};background:${bandBg(p.band)};padding:2px 9px;border-radius:999px;font-weight:600;">${esc(p.bandLabel)}</span>` +
     `<div style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(p.band)};"></span><span style="font-size:20px;font-weight:300;width:30px;text-align:right;">${esc(p.score)}</span></div>` +
     '</div>'
@@ -72,7 +72,7 @@ function replayRow(r) {
   return (
     '<div style="display:flex;flex-direction:column;gap:12px;">' +
     '<div style="display:flex;align-items:center;gap:12px;">' +
-    `<span style="font-size:14px;font-weight:600;flex:1;">${esc(r.names)}</span>` +
+    `<span style="font-size:14px;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere;">${esc(r.names)}</span>` +
     `<span style="font-size:13px;color:var(--color-text-faint);">${esc(r.thenLabel)}</span>` +
     '<span style="color:var(--color-text-faint);font-size:13px;">→</span>' +
     `<div style="display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:${bandFg(r.band)};"></span><span style="font-size:20px;font-weight:300;">${esc(r.nowScore)}</span>${r.arrow ? `<span style="color:${bandFg(r.band)};font-size:14px;font-weight:700;">${esc(r.arrow)}</span>` : ''}</div>` +
