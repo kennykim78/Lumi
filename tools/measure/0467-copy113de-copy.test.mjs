@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {copy113deRows,copy113deVersions,copy113dePreserve,copy113deOverlaps,afterCopy113de,beforeCopy113de,getAt113de,parts113de,preservedLeaves113de} from './0467-copy113de-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
+import {beforeCopy113l} from './0477-copy113l-copy.mjs';
 import {copy113cRows} from './0466-copy113c-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -42,7 +43,7 @@ test('11-3d/e Q1: 36행 = saju 13 + numerology 2 + relation-axes 8 + chemistry 1
 
 test('11-3d/e Q2: 팩 버전 4칸 saju 4→5 · numerology 6→7 · relation-axes 5→6 · chemistry 5→6 · fortune 등 그 밖은 불변',()=>{
  assert.deepEqual(copy113deVersions.map(v=>[v.key,v.before,v.after]),[['saju',4,5],['numerology',6,7],['relation-axes',5,6],['chemistry',5,6]]);
- const v=json(VER);
+ const v=beforeCopy113l(VER,json(VER));/* 11-3l(0477 · chemistry 6→7)이 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  for(const x of copy113deVersions)assert.equal(v[x.key],x.after,x.key);
  const back=beforeCopy113de(VER,v);
  for(const x of copy113deVersions)assert.equal(back[x.key],x.before,x.key);
@@ -54,7 +55,7 @@ test('11-3d/e Q2: 팩 버전 4칸 saju 4→5 · numerology 6→7 · relation-axe
 
 test('11-3d/e Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 판정서 SHA 4개와 같다 · 배열 길이·chemistry id/kind/surface',()=>{
  for(const file of [SJ,NU,RA,CH,I18N]){
-  const cur=json(file),back=beforeCopy113de(file,cur);
+  const cur=beforeCopy113l(file,json(file)),back=beforeCopy113de(file,cur);/* 0477 의 144칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
   const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
   assert.deepEqual(Object.keys(a),Object.keys(b),file+' 키 목록·차례');
   const mine=mineKeys(file);
@@ -66,7 +67,7 @@ test('11-3d/e Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 �
   assert.equal(sha(old),fp.sha256,file+' 보존 지문(되돌린 값 — 전후가 같다)');
   if(JUDGE[file]){assert.equal(fp.sha256,JUDGE[file][0],file+' 판정서 SHA');assert.equal(fp.count,JUDGE[file][1],file+' 판정서 잎 수');}
  }
- const ch=json(CH),chb=beforeCopy113de(CH,ch);
+ const ch=beforeCopy113l(CH,json(CH)),chb=beforeCopy113de(CH,ch);
  assert.equal(ch.length,chb.length);
  ch.forEach((c,i)=>{for(const k of ['id','kind','surface','tone','situation'])assert.equal(c[k],chb[i][k],i+' '+k);});
  for(const i of [4,68,101])assert.equal(ch[i].surface,'both','궁합 3칸은 surface both');
