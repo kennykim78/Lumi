@@ -5,6 +5,7 @@ import {copy113bRows,copy113bVersions,copy113bOverlaps,afterCopy113b,beforeCopy1
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {copy112Rows} from './0463-copy112-copy.mjs';
 import {copy11Rows} from './0462-copy11-copy.mjs';
+import {beforeCopy113m} from './0478-copy113m-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
@@ -33,7 +34,7 @@ test('11-3b P1: 51칸 = i18n 9 + daily-people 21 + delta 6 + discovery 2 + scena
 
 test('11-3b P2: 팩 버전 4칸 daily-people 4→5 · delta 1→2 · discovery 7→8 · scenario 18→19 · 그 밖 버전은 불변',()=>{
  assert.deepEqual(copy113bVersions.map(v=>[v.key,v.before,v.after]),[['daily-people',4,5],['delta',1,2],['discovery',7,8],['scenario',18,19]]);
- const v=json(VER);
+ const v=beforeCopy113m(VER,json(VER));/* 11-3m(0478)의 버전 3칸을 먼저 되돌린 값 */
  for(const x of copy113bVersions)assert.equal(v[x.key],x.after,x.key);
  const back=beforeCopy113b(VER,v);
  for(const x of copy113bVersions)assert.equal(back[x.key],x.before,x.key);

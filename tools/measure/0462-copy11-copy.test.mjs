@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {beforeCopy112} from './0463-copy112-copy.mjs';
 import {beforeCopy113b} from './0464-copy113b-copy.mjs';
+import {beforeCopy113m} from './0478-copy113m-copy.mjs';
 import {copy11Rows,copy11Version,copy11Overlaps,afterCopy11,beforeCopy11,getAt} from './0462-copy11-copy.mjs';
 const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
@@ -12,7 +13,7 @@ const LEX=plain.lexicon.map(e=>new RegExp(e.pattern,'u'));
 
 test('11번 N1: 65칸 · 현재 값 == after · 버전 17 · 안 바뀐 칸 0',()=>{
  assert.equal(copy11Rows.length,65);
- const sc=json(SC);
+ const sc=beforeCopy113m(SC,json(SC));/* 11-3m(0478 · friend.ment line 5칸·copy 7)을 먼저 되돌린 값 */
  const seen=new Set();
  for(const r of copy11Rows){
   assert.equal(r.file,SC);
@@ -20,12 +21,12 @@ test('11번 N1: 65칸 · 현재 값 == after · 버전 17 · 안 바뀐 칸 0',(
   assert.equal(getAt(sc,r.key),r.after,r.key);
   assert.notEqual(r.before,r.after,r.key);
  }
- assert.equal(beforeCopy112(copy11Version.file,beforeCopy113b(copy11Version.file,json(copy11Version.file)))[copy11Version.key],17,'11-2(18)를 되돌린 값이 11번의 17');
+ assert.equal(beforeCopy112(copy11Version.file,beforeCopy113b(copy11Version.file,beforeCopy113m(copy11Version.file,json(copy11Version.file))))[copy11Version.key],17,'11-2(18)를 되돌린 값이 11번의 17');
  assert.deepEqual([copy11Version.before,copy11Version.after],[16,17]);
 });
 
 test('11번 N2: 배열 길이·차례 불변(시드 불변) — 등록 밖 칸은 바이트 그대로',()=>{
- const sc=json(SC),back=beforeCopy11(SC,sc);
+ const sc=beforeCopy113m(SC,json(SC)),back=beforeCopy11(SC,sc);
  for(const r of copy11Rows){const pool=r.key.replace(/\[\d+\](\.line)?$/,'');assert.equal(getAt(sc,pool).length,getAt(back,pool).length,pool);}
  const flat=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,p+k+'.'):[[p+k,v]]);
  const keys=new Set(copy11Rows.map(r=>r.key.replace(/\[(\d+)\]/g,'.$1')));
@@ -35,7 +36,7 @@ test('11번 N2: 배열 길이·차례 불변(시드 불변) — 등록 밖 칸�
 });
 
 test('11번 N3: friend.ment — 첫 문장·따옴표·copy·표시는 before 와 바이트 동일, 둘째 문장만 바뀜',()=>{
- const sc=json(SC),back=beforeCopy11(SC,sc);
+ const sc=beforeCopy113m(SC,json(SC)),back=beforeCopy11(SC,sc);
  for(let i=0;i<8;i+=1){
   const now=sc.friend.ment[i],old=back.friend.ment[i];
   const cut=s=>s.slice(0,s.lastIndexOf('. ')+2);
@@ -78,12 +79,12 @@ test('11번 N6: afterCopy11 — before → after · after → after · 낯선 �
 });
 
 test('11번 N7: beforeCopy11 — scenario 는 before 로 · 버전은 17→16 · 낯선 값·18 은 터진다 · 다른 파일은 복사본',()=>{
- const sc=json(SC),back=beforeCopy11(SC,sc);
+ const sc=beforeCopy113m(SC,json(SC)),back=beforeCopy11(SC,sc);
  for(const r of copy11Rows)assert.equal(getAt(back,r.key),r.before,r.key);
  assert.deepEqual(beforeCopy11(SC,back),back,'이미 before 여도 받는다');
  const bad=structuredClone(sc);bad.curious.temp.good[0]+=' 오류';
  assert.throws(()=>beforeCopy11(SC,bad),/11번 현재 문구/);
- const v=beforeCopy112(copy11Version.file,beforeCopy113b(copy11Version.file,json(copy11Version.file))),vb=beforeCopy11(copy11Version.file,v); // 11-2 를 먼저 되돌린 17
+ const v=beforeCopy112(copy11Version.file,beforeCopy113b(copy11Version.file,beforeCopy113m(copy11Version.file,json(copy11Version.file)))),vb=beforeCopy11(copy11Version.file,v); // 11-2 를 먼저 되돌린 17
  assert.equal(vb[copy11Version.key],16);
  assert.deepEqual({...vb,[copy11Version.key]:17},v,'버전 한 칸만 다르다');
  assert.throws(()=>beforeCopy11(copy11Version.file,{...v,[copy11Version.key]:18}),/11번 현재 버전/);

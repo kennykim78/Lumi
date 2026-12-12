@@ -187,8 +187,13 @@ test('Z3 ★★항등 **395 = 395 + 0** · 걸음 예산 **207** 는 지금 장�
   const w8 = R.keyAmended.filter(a=>a.order==='0451-w8');
   assert.deepEqual(w8.map(a=>a.key), [1,2,3,4].map(n=>'step.attract-tension-flow_couple-understand-story.'+n));
   for(const a of w8)assert.ok(R.keyAmended.some(old=>old.order!=='0451-w8'&&old.file===a.file&&old.key===a.key));
-  assert.equal(R.keyAmended.length - R.keyPlaces - w8.length, 267, 'W8 이전 겹침 사슬 보존');
-  assert.equal(R.keyAmended.length - R.keyPlaces, 271, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 271 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
+  // 0478(11-3m): 리포트·걸음 8줄. 일곱은 앞 표(0301·0303·0309)가 이미 간 자리, report.r_pin.1 하나가 새 자리다(겹침 +7).
+  const m = R.keyAmended.filter(a=>a.order==='0478');
+  assert.equal(m.length, 8);
+  const before478 = m.filter(a=>R.keyAmended.some(old=>old.order!=='0478'&&old.file===a.file&&old.key===a.key));
+  assert.deepEqual(m.filter(a=>!before478.includes(a)).map(a=>a.key), ['report.r_pin.1']);
+  assert.equal(R.keyAmended.length - R.keyPlaces - w8.length - before478.length, 267, 'W8 이전 겹침 사슬 보존');
+  assert.equal(R.keyAmended.length - R.keyPlaces, 278, `★키 표 사슬 겹침(같은 자리 두 번 이상 갈음)이 278 이 아니다 — ${R.keyAmended.length - R.keyPlaces}`);
   assert.ok(R.keyAmended.length > 0, '★키 표로 갈린 자리가 0 — 그러면 아래 항등이 옛 꼴로 돌아간 것이다');
   assert.ok(R.handAmended.length > 0, '★손 팩으로 내려간 정정이 0 — 그 통이 공허하다');
   assert.equal(R.seatedAmended, 6, `★앉은 자리 가운데 키 표가 덮은 것이 6 이 아니다 — ${R.seatedAmended}`);

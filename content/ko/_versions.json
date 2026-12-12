@@ -8,8 +8,8 @@
   "push": 2,
   "report": 16,
   "timeline": 4,
-  "delta": 2,
-  "daily-people": 5,
+  "delta": 3,
+  "daily-people": 6,
   "discovery": 8,
   "legal": 9,
   "saju": 5,
@@ -18,7 +18,7 @@
   "tarot": 6,
   "relation-axes": 6,
   "numerology": 7,
-  "scenario": 19,
+  "scenario": 20,
   "lead": 5,
   "ritual": 2
 }

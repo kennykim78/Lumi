@@ -1,0 +1,683 @@
+{
+ "rows": [
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[2]",
+   "before": "오늘 안부 한 줄 보내기 딱 좋은 날",
+   "after": "오늘 이 친구에게 짧게 안부를 전해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[9]",
+   "before": "오늘은 함께 웃을 일이 많은 사이예요",
+   "after": "이 친구와 최근에 재미있었던 일을 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[15]",
+   "before": "지금은 무슨 얘길 꺼내도 잘 받아 줄 사이예요",
+   "after": "이야기하고 싶은 일이 있다면 먼저 들어 줄 수 있는지 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[20]",
+   "before": "오히려 계획 없이 만나야 잘 풀리는 사이예요",
+   "after": "만나고 싶다면 서로 가능한 시간을 먼저 확인해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[22]",
+   "before": "말보다 같이 걷는 시간이 잘 통하는 날",
+   "after": "함께 산책할지 이 친구에게 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[28]",
+   "before": "의외로 이 친구가 오늘 하루를 바꿔 줄지도",
+   "after": "오늘 이 친구와 해 보고 싶은 일을 하나 제안해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[32]",
+   "before": "하루가 끝날 즈음 걸려 오는 전화가 반가운 사이",
+   "after": "저녁에 통화하고 싶다면 먼저 괜찮은 시간을 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.friend[38]",
+   "before": "달라진 건 거리가 아니라 마음이란 걸 알게 될 수도",
+   "after": "예전과 다르게 느껴진다면 요즘 어떻게 지내는지 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.partner[23]",
+   "before": "문득 이 사람 앞에서 마음이 놓인 걸 알아차리는 날",
+   "after": "함께 있을 때 편안했던 순간이 있다면 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.work[0]",
+   "before": "오늘 회의는 이 사람 옆자리가 답",
+   "after": "회의 전에 이 동료와 확인할 내용을 정리해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.work[15]",
+   "before": "지금은 어려운 부탁도 편하게 건넬 수 있는 사이예요",
+   "after": "부탁할 일이 있다면 필요한 도움과 기한을 설명해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.work[20]",
+   "before": "오히려 각자 하던 일을 합칠수록 빨라지는 조합",
+   "after": "함께 처리할 일이 있다면 각자 맡을 부분을 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.work[38]",
+   "before": "달라진 건 업무가 아니라 태도란 걸 알게 될 수도",
+   "after": "일하는 방식이 달라졌다면 이유를 직접 확인해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.group[20]",
+   "before": "오히려 편을 자주 바꿀수록 재미가 커지는 판",
+   "after": "팀을 바꿔 보고 싶다면 참여한 사람들에게 먼저 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.group[22]",
+   "before": "말보다 함께 먹는 시간이 사이를 붙여 줍니다",
+   "after": "함께 식사하려면 서로 가능한 시간을 먼저 확인합니다."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.group[23]",
+   "before": "문득 이 모임이 편해진 걸 알아차리게 되는 날",
+   "after": "모임에서 편했던 점이 있다면 함께 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.group[34]",
+   "before": "가끔은 정해진 순서 없이 흘러가는 편이 좋아요",
+   "after": "순서를 정하지 않고 진행하고 싶다면 먼저 의견을 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "good.group[38]",
+   "before": "달라진 건 사람이 아니라 자리 배치란 걸 알게 될 수도",
+   "after": "자리를 바꾸고 싶다면 다른 사람들의 의견을 먼저 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.friend[6]",
+   "before": "오늘은 각자 할 일 하며 여유롭게",
+   "after": "각자 할 일이 있다면 마친 뒤 연락해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.friend[10]",
+   "before": "오늘은 굳이 만나지 않아도 편한 사이",
+   "after": "오늘 만나기 어렵다면 안부만 전해도 괜찮아요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.friend[23]",
+   "before": "문득 이 사이가 편해진 걸 알아차리게 되는 날",
+   "after": "이 친구와 편하게 이야기했던 일을 떠올려 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.friend[30]",
+   "before": "웃음이 크진 않아도 편안하게 이어지는 사이",
+   "after": "특별한 이야기가 없어도 요즘 어떻게 지내는지 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.friend[37]",
+   "before": "이 사이가 왜 편한지 오늘에서야 알아차리게 돼요",
+   "after": "이 친구에게 고마웠던 일이 있다면 말해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.friend[38]",
+   "before": "달라진 건 마음이 아니라 속도란 걸 알게 될 수도",
+   "after": "답장이 늦다면 이유를 짐작하기보다 기다려 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[0]",
+   "before": "짧은 안부 한 줄이 오늘의 적정선",
+   "after": "길게 이야기하기 어렵다면 짧게 안부를 전해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[2]",
+   "before": "오늘 무리한 이벤트보다 편한 대화",
+   "after": "특별한 행사를 준비하기 부담스럽다면 편하게 대화해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[10]",
+   "before": "오늘은 무던하게 곁을 지키는 날",
+   "after": "오늘 어떻게 지냈는지 묻고 이야기를 들어 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[23]",
+   "before": "문득 이 관계가 안정된 걸 알아차리게 되는 날",
+   "after": "함께 지내며 편했던 점과 불편했던 점을 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[30]",
+   "before": "웃음이 크진 않아도 편안하게 흘러가는 사이",
+   "after": "특별한 일이 없어도 오늘 있었던 일을 나눠 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[32]",
+   "before": "하루가 끝날 즈음 짧은 인사면 충분한 날",
+   "after": "저녁에 길게 대화하기 어렵다면 짧게 인사를 전해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.partner[38]",
+   "before": "달라진 건 애정이 아니라 리듬이란 걸 알게 될 수도",
+   "after": "연락하는 횟수가 달라졌다면 요즘 일정을 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[0]",
+   "before": "오늘은 필요한 소통만 깔끔하게",
+   "after": "업무에 필요한 내용을 짧고 분명하게 전해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[2]",
+   "before": "오늘은 각자 진도 내며 협업은 가볍게",
+   "after": "각자 진행할 일과 함께 확인할 일을 나누어 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[3]",
+   "before": "오늘 요점만 주고받기 좋은 날",
+   "after": "오늘 전달할 내용의 요점을 먼저 정리해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[4]",
+   "before": "오늘은 무리한 회의보다 메모 공유",
+   "after": "회의를 잡기 어렵다면 확인할 내용을 메모로 공유해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[10]",
+   "before": "오늘은 각자 몫을 담담히 해내는 날",
+   "after": "각자 맡은 일의 진행 상황을 확인해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[35]",
+   "before": "지금은 기대를 낮추고 각자 몫만 챙기기 좋은 구간",
+   "after": "함께 할 일이 부담스럽다면 맡을 범위부터 다시 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.work[38]",
+   "before": "달라진 건 사이가 아니라 업무량이란 걸 알게 될 수도",
+   "after": "대화할 시간이 줄었다면 업무 일정을 먼저 확인해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[2]",
+   "before": "오늘은 무리한 자리보다 소규모로",
+   "after": "큰 모임이 부담스럽다면 적은 인원으로 만날지 의논해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[11]",
+   "before": "오늘 안부 인사만으로도 반가운 날",
+   "after": "모이기 어렵다면 짧게 안부를 전해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[23]",
+   "before": "문득 이 모임이 익숙해진 걸 알아차리게 되는 날",
+   "after": "모임에서 함께 하고 싶은 일을 하나 제안해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[30]",
+   "before": "웃음이 크진 않아도 편안하게 흘러가는 자리",
+   "after": "특별한 활동이 없어도 서로의 근황을 나눠 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[35]",
+   "before": "지금은 기대를 낮추고 편하게 즐기기 좋은 구간",
+   "after": "준비가 부담스럽다면 활동을 줄일지 함께 의논해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "mid.group[38]",
+   "before": "달라진 건 사람이 아니라 분위기란 걸 알게 될 수도",
+   "after": "모임이 예전과 다르게 느껴진다면 참여한 사람들의 의견을 들어 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[0]",
+   "before": "오늘은 각자의 하루, 내일 몰아서 수다",
+   "after": "오늘 바쁘다면 다음에 이야기할 시간을 함께 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[3]",
+   "before": "오늘은 짧게, 긴 얘기는 다음에",
+   "after": "길게 이야기하기 어렵다면 다음에 대화할 시간을 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[8]",
+   "before": "오늘은 서로 바쁘니 연락은 내일 몰아서",
+   "after": "서로 바쁜지 먼저 확인하고 연락할 시간을 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[13]",
+   "before": "가끔은 만나지 않는 편이 사이를 지켜 줍니다",
+   "after": "피곤하다면 만나는 날짜를 조정해도 됩니다."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[23]",
+   "before": "문득 서로 지쳐 있었다는 걸 알아차리게 되는 날",
+   "after": "피곤한지 먼저 물어보고 만날지 함께 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.friend[38]",
+   "before": "달라진 건 마음이 아니라 타이밍이란 걸 알게 될 수도",
+   "after": "연락이 뜸해졌다면 대화하기 편한 시간을 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[2]",
+   "before": "오늘은 각자 시간, 내일 함께 시간",
+   "after": "혼자 쉬고 싶다면 말하고 함께할 시간은 따로 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[3]",
+   "before": "오늘은 무리한 약속보다 다음을 기약",
+   "after": "오늘 만나기 어렵다면 서로 가능한 다른 날짜를 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[4]",
+   "before": "오늘은 짧은 안부만, 긴 대화는 내일",
+   "after": "오늘 대화할 여유가 없다면 안부를 전하고 다음 시간을 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[8]",
+   "before": "오늘은 예민할 수 있으니 대화는 내일로",
+   "after": "대화가 불편하게 느껴진다면 잠시 쉬었다가 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[9]",
+   "before": "오늘 무리한 약속보다 각자 시간을",
+   "after": "약속이 부담스럽다면 각자 쉴 시간이 필요한지 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[10]",
+   "before": "오늘은 짧은 안부만, 깊은 얘기는 다음에",
+   "after": "중요한 이야기는 서로 시간을 낼 수 있을 때 나눠 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[23]",
+   "before": "문득 둘 다 지쳐 있었다는 걸 알아차리게 되는 날",
+   "after": "서로 피곤한지 물어보고 오늘 할 일을 조정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.partner[38]",
+   "before": "달라진 건 애정이 아니라 타이밍이란 걸 알게 될 수도",
+   "after": "약속이 자꾸 미뤄진다면 가능한 날짜를 직접 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[3]",
+   "before": "오늘은 각자 진행, 협업은 내일로",
+   "after": "함께 처리할 시간을 내기 어렵다면 각자 할 일부터 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[5]",
+   "before": "오늘은 무리한 회의보다 다음 기회로",
+   "after": "회의 준비가 부족하다면 필요한 준비와 일정을 다시 확인해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[6]",
+   "before": "오늘은 간단히, 깊은 논의는 내일",
+   "after": "오늘은 필요한 내용을 먼저 전하고 자세한 논의 시간을 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[10]",
+   "before": "오늘은 각자 진행하고 협업은 다음에",
+   "after": "각자 진행할 일을 확인하고 함께 검토할 시간을 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[19]",
+   "before": "최근에는 자주 부딪혔다면 오늘은 사이를 두세요",
+   "after": "최근 의견이 자주 달랐다면 잠시 쉬고 다시 이야기해 보세요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[23]",
+   "before": "문득 둘 다 여유가 없었다는 걸 알아차리게 되는 날",
+   "after": "서로 맡은 일과 남은 시간을 확인해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[25]",
+   "before": "잠깐 사이를 두면 내일 협업이 수월해져요",
+   "after": "의견이 맞지 않는다면 다시 논의할 시간을 함께 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.work[38]",
+   "before": "달라진 건 태도가 아니라 업무량이란 걸 알게 될 수도",
+   "after": "동료의 반응이 달라졌다면 이유를 짐작하기보다 직접 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[2]",
+   "before": "오늘은 약속을 가볍게, 큰 자리는 다음에",
+   "after": "큰 모임이 부담스럽다면 규모를 줄일지 함께 의논해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[4]",
+   "before": "오늘은 무리한 자리보다 다음 기회로",
+   "after": "오늘 모이기 어렵다면 가능한 다른 날짜를 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[5]",
+   "before": "오늘은 짧게, 긴 모임은 내일로",
+   "after": "길게 모이기 어렵다면 마칠 시간을 먼저 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[9]",
+   "before": "오늘 무리한 모임보다 각자의 하루로",
+   "after": "모임이 부담스럽다면 참석 여부를 편하게 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[10]",
+   "before": "오늘은 짧게 보고 긴 모임은 내일로",
+   "after": "짧게 만날지 먼저 의논하고 다음 모임은 따로 정해 봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[13]",
+   "before": "가끔은 모이지 않는 편이 사이를 지켜 줍니다",
+   "after": "쉬고 싶은 사람이 있다면 모임 날짜를 조정해도 됩니다."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[23]",
+   "before": "문득 다들 지쳐 있었다는 걸 알아차리게 되는 날",
+   "after": "참여한 사람들이 피곤한지 먼저 물어봐요."
+  },
+  {
+   "file": "content/ko/daily-people.json",
+   "key": "caution.group[38]",
+   "before": "달라진 건 사이가 아니라 컨디션이란 걸 알게 될 수도",
+   "after": "모임이 불편하게 느껴진다면 그 이유를 함께 이야기해 봐요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[2].line",
+   "before": "{A}에게 \"나 심심한데 나올래?\"라고 툭 던져보세요. 오늘은 격식 없이 편하게 만나는 게 서로에게 좋아요.",
+   "after": "{A}에게 \"나 심심한데 나올래?\"라고 물어보세요. 만날지는 서로의 일정을 확인한 뒤 정해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[4].line",
+   "before": "{A}에게 \"오늘 저녁에 시간 돼?\"라고 물어보세요. 오늘은 갑자기 정한 만남이 더 즐거운 추억이 될 수 있어요.",
+   "after": "{A}에게 \"오늘 저녁에 시간 돼?\"라고 물어보세요. 시간이 맞으면 무엇을 함께 할지 정해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[6].line",
+   "before": "{A}에게 \"새로 생긴 데 같이 가볼래?\"라고 제안해보세요. 새로운 곳에 함께 가 보면 오늘이 특별해질 수 있어요.",
+   "after": "{A}에게 \"새로 생긴 데 같이 가볼래?\"라고 제안해 보세요. 함께 가고 싶은 곳인지 먼저 물어보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[7].copy",
+   "before": "조만간 한번 뭉치자",
+   "after": "조만간 한번 만나자"
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "rising[0]",
+   "before": "어제보다 오늘이 더 좋아요. 지금이 연락 각!",
+   "after": "지난 모임 때보다 오늘 궁합 점수가 높아요. 연락하고 싶다면 짧게 안부를 전해 봐요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "rising[5]",
+   "before": "오늘은 타이밍이 맞아떨어져요. 가볍게 안부 한 줄",
+   "after": "지난 모임 때보다 오늘 궁합 점수가 높아요. 대화하고 싶다면 가능한 시간을 물어봐요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "falling[0]",
+   "before": "어제가 피크였네요. 오늘은 살짝 쿨다운",
+   "after": "지난 모임 때보다 오늘 궁합 점수가 낮아요. 실제로 어떻게 지내는지는 직접 확인해 봐요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "falling[2]",
+   "before": "어제 충분히 좋았으니 오늘은 각자 충전",
+   "after": "지난 모임 때보다 오늘 궁합 점수가 낮아요. 피곤하다면 잠시 쉬어도 괜찮아요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "falling[4]",
+   "before": "잠깐 숨 고르는 날. 무리해서 붙일 필요 없어요",
+   "after": "오늘 대화하기 부담스럽다면 잠시 쉬어도 괜찮아요. 바로 연락하려고 무리하지 않아도 돼요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyHigh[1]",
+   "before": "안정적으로 잘 맞아요. 오늘은 자연스럽게",
+   "after": "지난 모임 때와 오늘의 궁합 점수가 비슷해요. 오늘 계산된 궁합 점수는 높은 편이에요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyHigh[2]",
+   "before": "높은 케미가 계속돼요. 오늘도 부담 없이",
+   "after": "지난 모임 때와 오늘의 궁합 점수가 비슷해요. 오늘 궁합 점수는 높은 편이에요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyHigh[3]",
+   "before": "변함없이 좋은 사이. 오늘도 흐르는 대로",
+   "after": "지난 모임 때와 오늘의 궁합 점수가 비슷해요. 점수가 실제 관계의 변화를 알려주지는 않아요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyLow[1]",
+   "before": "오늘도 잔잔한 날. 천천히 가도 괜찮아요",
+   "after": "지난 모임 때와 오늘의 궁합 점수가 비슷해요. 약속은 서로의 일정을 보고 정해도 괜찮아요."
+  },
+  {
+   "file": "content/ko/delta.json",
+   "key": "steadyLow[3]",
+   "before": "무리하지 말고 각자의 하루. 때가 오면 올라와요",
+   "after": "지난 모임 때와 오늘의 궁합 점수가 비슷해요. 다음 점수가 오를지는 알 수 없어요."
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_judgment.eokbu",
+   "before": "타고난 힘의 세기를 먼저 재고, 넘치면 덜고 모자라면 채우는 방식(억부)으로 봤어요.",
+   "after": "사주에서 나를 돕는 요소와 나를 약하게 하는 요소를 비교했어요. 그 결과에 따라 균형을 맞출 오행을 골랐어요. 이 방식을 억부라고 해요."
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_judgment.johu",
+   "before": "태어난 달이 춥고 더운 정도를 먼저 보고, 그 균형을 맞추는 방식(조후)으로 봤어요.",
+   "after": "태어난 달을 사주의 계절 기준으로 살폈어요. 부족한 오행을 보완하는 조후 방식으로 봤어요."
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_natal.1",
+   "before": "일간은 {dayStem}이고, 오행 분포와 십성·십이운성은 아래에 적었어요.",
+   "after": "사주에서 나를 나타내는 일간은 {dayStem}에 해당해요. 아래에는 다섯 오행의 개수를 적었어요. 십성과 십이운성은 사주 해석에 쓰는 분류예요. 이 두 분류의 계산 결과도 아래에 적었어요."
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_pin.1",
+   "before": "이 리포트는 그때의 계산 그대로예요. 엔진 {engineVersion} · {savedAt} 기준입니다.",
+   "after": "계산 결과는 저장할 때와 같아요. 계산에 사용한 엔진 판은 {engineVersion}입니다. 저장된 기준 날짜는 {savedAt}입니다."
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_final.open",
+   "before": "사주와 카드 가운데 한쪽이 좋다·조심하다를 가리키지 않았어요. 둘을 억지로 맞추지 않았어요.",
+   "after": "사주와 카드 중 적어도 하나는 좋음이나 주의에 해당하지 않았어요. 두 결과가 일치하는지는 판단하지 않았어요."
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_flow.1",
+   "before": "지금 10년 운(대운)은 {pillar}예요. {startAge}세부터 {endAge}세까지예요.",
+   "after": "10년 단위로 보는 운을 대운이라고 해요. 리포트 기준일의 대운은 {pillar}에 해당해요. {startAge}세부터 {endAge}세까지예요."
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_judgment.jeonwang-strong",
+   "before": "한쪽 오행이 거의 전부라, 거스르지 않고 그쪽을 밀어 주는 방식(전왕)으로 봤어요.",
+   "after": "사주에서 나를 나타내는 오행이 강한 것으로 계산됐어요. 그 오행을 약하게 하는 요소는 계산에 없었어요. 강한 오행을 따르는 전왕 방식으로 봤어요."
+  },
+  {
+   "file": "content/ko/_v2/step.json",
+   "key": "step.daeun.7",
+   "before": "태어난 때를 모르면 10년 운을 정할 수 없어요. 올해·이번 달·오늘 운은 그대로 봤어요.",
+   "after": "태어난 시각이 없어 기준일의 대운을 정하지 못했어요. 대운은 10년 단위로 보는 운이에요. 해당 연도와 달과 날짜의 운은 따로 계산했어요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[3].line",
+   "before": "{A}와/과 \"맛집 발견했는데 같이 가자\"라고 꼬셔보세요. 함께 놀 핑계가 하나 있으면 더 가까워질 수 있어요.",
+   "after": "{A}에게 \"맛집 발견했는데 같이 가자\"라고 제안해 보세요. 실제로 가고 싶은 음식점이 있을 때 말해 보세요."
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[7].line",
+   "before": "{A}와/과 \"조만간 한번 뭉치자\"라고 약속을 걸어보세요. 가볍게 약속을 잡아 두면 오래 가까이 지낼 수 있어요.",
+   "after": "{A}에게 \"조만간 한번 만나자\"라고 제안해 보세요. 만날 날짜는 서로의 일정을 확인한 뒤 정해 보세요."
+  }
+ ],
+ "versions": [
+  {
+   "file": "content/ko/_versions.json",
+   "key": "daily-people",
+   "before": 5,
+   "after": 6
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "scenario",
+   "before": 19,
+   "after": 20
+  },
+  {
+   "file": "content/ko/_versions.json",
+   "key": "delta",
+   "before": 2,
+   "after": 3
+  }
+ ],
+ "preserve": [
+  {
+   "file": "content/ko/daily-people.json",
+   "count": 407,
+   "sha256": "2201f6fb6889809f49e0f83669e7227714d99155c148f43a477cd61e0b1ef8a1"
+  },
+  {
+   "file": "content/ko/delta.json",
+   "count": 15,
+   "sha256": "fd46b1ab4eaebcb7eda2b871f71aae423602693991bf7298e0404c424b0d6fbf"
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "count": 382,
+   "sha256": "e879526b25396e1220df224738a269ec69d2f10e90fdcc089d0c50b28679be62"
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "count": 31,
+   "sha256": "4a5eb8f5040872699c17176bcb2791dbfc17754b4154477c376a080e434afa2b"
+  },
+  {
+   "file": "content/ko/_v2/step.json",
+   "count": 206,
+   "sha256": "4890833cfe25d0f166b901ea3007272fd294019b3935eef84353ad33397f539b"
+  }
+ ],
+ "overlaps": [
+  "0462-copy11.json content/ko/scenario.json#friend.ment[2].line",
+  "0462-copy11.json content/ko/scenario.json#friend.ment[3].line",
+  "0462-copy11.json content/ko/scenario.json#friend.ment[4].line",
+  "0462-copy11.json content/ko/scenario.json#friend.ment[6].line",
+  "0462-copy11.json content/ko/scenario.json#friend.ment[7].line"
+ ],
+ "excluded": [
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[2].line",
+   "rules": [
+    "ending"
+   ]
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[4].line",
+   "rules": [
+    "ending"
+   ]
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[6].line",
+   "rules": [
+    "ending"
+   ]
+  },
+  {
+   "file": "content/ko/scenario.json",
+   "key": "friend.ment[7].copy",
+   "rules": [
+    "ending"
+   ]
+  },
+  {
+   "file": "content/ko/_v2/report.json",
+   "key": "report.r_flow.1",
+   "rules": [
+    "length"
+   ]
+  }
+ ]
+}

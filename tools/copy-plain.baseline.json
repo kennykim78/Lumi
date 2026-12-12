@@ -10581,6 +10581,471 @@
       "file": "content/ko/chemistry.json",
       "keyPrefix": "/97/template",
       "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/20",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/22",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/28",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/32",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/friend/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/partner/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/work/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/work/15",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/work/20",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/work/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/group/20",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/group/22",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/group/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/group/34",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/good/group/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/friend/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/friend/10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/friend/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/friend/30",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/friend/37",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/friend/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/30",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/32",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/partner/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/35",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/work/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/11",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/30",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/35",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/mid/group/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/friend/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/8",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/partner/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/6",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/19",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/25",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/work/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/9",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/10",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/13",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/23",
+      "exact": true
+    },
+    {
+      "file": "content/ko/daily-people.json",
+      "keyPrefix": "/caution/group/38",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/rising/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/rising/5",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/falling/0",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/falling/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/falling/4",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyHigh/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyHigh/2",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyHigh/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyLow/1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/delta.json",
+      "keyPrefix": "/steadyLow/3",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_judgment.eokbu",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_judgment.johu",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_natal.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_pin.1",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_final.open",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/report.json",
+      "keyPrefix": "/report.r_judgment.jeonwang-strong",
+      "exact": true
+    },
+    {
+      "file": "content/ko/_v2/step.json",
+      "keyPrefix": "/step.daeun.7",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/ment/3/line",
+      "exact": true
+    },
+    {
+      "file": "content/ko/scenario.json",
+      "keyPrefix": "/friend/ment/7/line",
+      "exact": true
     }
   ],
   "files": {

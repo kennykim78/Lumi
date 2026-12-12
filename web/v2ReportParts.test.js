@@ -462,8 +462,8 @@ test('P9 ★★리포트 카드 방향 알약 — 카드마다 하나(정방향�
 test('P5 ★★0311 3-b · §11-2 2 — 대운 한 줄(남성이라면·여성이라면 0 · 성별 모름 알약 0) · 빈 알약 0 · 간지 열 0 · 이유 한 줄 · 받은 것 넷 · 모르는 것 칩 · 십성/십이운성 줄 이름', OPTS, async (tc) => {
   const rows = await walk();
   const V2 = KO.v2steps;
-  /* 이유 갈래 → 팩 문장이 **말하는 것**(성별 · 태어난 때 · 첫). */
-  const REASON_WORD = { 'gender-unknown': '성별', 'hour-unknown': '태어난 때', 'before-first': '첫' };
+  /* 이유 갈래 → 팩 문장이 **말하는 것**(성별 · 태어난 시각 · 첫). 11-3m(0478)이 step.daeun.7 의 「태어난 때」를 「태어난 시각」으로 풀어 썼다. */
+  const REASON_WORD = { 'gender-unknown': '성별', 'hour-unknown': '태어난 시각', 'before-first': '첫' };
   const stat = [];
   for (const r of rows) {
     const t = r.trace;

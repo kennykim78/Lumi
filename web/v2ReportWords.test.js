@@ -20,6 +20,7 @@ import { dirname, join, normalize } from 'node:path';
 import { SIPSEONG_KEYS } from '../engine/sipseong.js';
 import { TWELVE_STAGE_KEYS } from '../engine/twelveStages.js';
 import { check as josa } from '../tools/measure/0301-josa.mjs';
+import { beforeCopy113m } from '../tools/measure/0478-copy113m-copy.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -99,12 +100,14 @@ test('W1 ★★리포트 팩 13문장 == 판정 0309 §2-3 「바꿀 글자」 �
   assert.deepEqual(Object.keys(LATER), ['report.r_precision.gender'], '★0313 이 다시 간 리포트 줄이 그 하나가 아니다');
   const bad = [];
   let later = 0;
+  /* 11-3m(0478)이 뒤에 다시 간 줄은 그 층을 되돌린 값으로 0309·0313 사슬과 댄다(현재 값은 0478 시험이 문다). */
+  const was = beforeCopy113m('content/ko/_v2/report.json', REPORT);
   for (const r of rows) {
     assert.ok(r.key in REPORT, `★리포트 팩에 없는 키 — ${r.key}`);
     assert.notEqual(r.now, r.next, `★표가 같은 글자를 적었다 — ${r.key}`);
     const want = r.key in LATER ? LATER[r.key] : r.next;
     if (r.key in LATER) { later += 1; assert.notEqual(want, r.next, `★0313 글자가 0309 와 같다 — ${r.key}`); }
-    if (REPORT[r.key] !== want) bad.push(`${r.key}: 팩 「${REPORT[r.key]}」 ≠ 표 「${want}」`);
+    if (was[r.key] !== want) bad.push(`${r.key}: 팩 「${was[r.key]}」 ≠ 표 「${want}」`);
   }
   assert.equal(later, 1, '★사슬 끝 대조가 한 줄이 아니다');
   assert.deepEqual(bad, [], `★팩이 표와 다르다 ${bad.length}/13`);
