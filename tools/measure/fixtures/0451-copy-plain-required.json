@@ -10497,6 +10497,96 @@
       "file": "content/ko/scenario.json",
       "keyPrefix": "/friend/ment/7/line",
       "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/17/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/34/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/69/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/70/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/71/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/75/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/77/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/80/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/100/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/102/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/105/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/108/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/110/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/118/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/123/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/133/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/145/template",
+      "exact": true
+    },
+    {
+      "file": "content/ko/chemistry.json",
+      "keyPrefix": "/146/template",
+      "exact": true
     }
   ]
 }

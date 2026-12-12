@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {copy113deRows,copy113deVersions,copy113dePreserve,copy113deOverlaps,afterCopy113de,beforeCopy113de,getAt113de,parts113de,preservedLeaves113de} from './0467-copy113de-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {beforeCopy113l} from './0477-copy113l-copy.mjs';
+import {beforeCopy113n} from './0479-copy113n-copy.mjs';
 import {copy113cRows} from './0466-copy113c-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -28,7 +29,7 @@ test('11-3d/e Q1: 36행 = saju 13 + numerology 2 + relation-axes 8 + chemistry 1
  for(const r of copy113deRows){
   per[r.file]=(per[r.file]??0)+1;
   const k=r.file+'#'+r.key;assert.ok(!seen.has(k),'키 중복: '+k);seen.add(k);
-  assert.equal(getAt113de(json(r.file),r.key),r.after,r.key);
+  assert.equal(getAt113de(beforeCopy113n(r.file,json(r.file)),r.key),r.after,r.key);/* 11-3n(0479)이 다시 간 5칸은 그 층을 먼저 되돌린다 */
   assert.notEqual(r.before,r.after,r.key);
   assert.equal(typeof r.before,'string',r.key);
  }
@@ -43,7 +44,7 @@ test('11-3d/e Q1: 36행 = saju 13 + numerology 2 + relation-axes 8 + chemistry 1
 
 test('11-3d/e Q2: 팩 버전 4칸 saju 4→5 · numerology 6→7 · relation-axes 5→6 · chemistry 5→6 · fortune 등 그 밖은 불변',()=>{
  assert.deepEqual(copy113deVersions.map(v=>[v.key,v.before,v.after]),[['saju',4,5],['numerology',6,7],['relation-axes',5,6],['chemistry',5,6]]);
- const v=beforeCopy113l(VER,json(VER));/* 11-3l(0477 · chemistry 6→7)이 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
+ const v=beforeCopy113l(VER,beforeCopy113n(VER,json(VER)));/* 11-3l(0477 · chemistry 6→7)이 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  for(const x of copy113deVersions)assert.equal(v[x.key],x.after,x.key);
  const back=beforeCopy113de(VER,v);
  for(const x of copy113deVersions)assert.equal(back[x.key],x.before,x.key);
@@ -55,7 +56,7 @@ test('11-3d/e Q2: 팩 버전 4칸 saju 4→5 · numerology 6→7 · relation-axe
 
 test('11-3d/e Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 지문) · 판정서 SHA 4개와 같다 · 배열 길이·chemistry id/kind/surface',()=>{
  for(const file of [SJ,NU,RA,CH,I18N]){
-  const cur=beforeCopy113l(file,json(file)),back=beforeCopy113de(file,cur);/* 0477 의 144칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
+  const cur=beforeCopy113l(file,beforeCopy113n(file,json(file))),back=beforeCopy113de(file,cur);/* 0477 의 144칸을 먼저 되돌려 이 층 직후 상태에서 지문을 잰다 */
   const a=Object.fromEntries(flat(cur)),b=Object.fromEntries(flat(back));
   assert.deepEqual(Object.keys(a),Object.keys(b),file+' 키 목록·차례');
   const mine=mineKeys(file);
@@ -67,7 +68,7 @@ test('11-3d/e Q3: 구조 보존 — 대상 밖 값은 바이트 그대로(잎 �
   assert.equal(sha(old),fp.sha256,file+' 보존 지문(되돌린 값 — 전후가 같다)');
   if(JUDGE[file]){assert.equal(fp.sha256,JUDGE[file][0],file+' 판정서 SHA');assert.equal(fp.count,JUDGE[file][1],file+' 판정서 잎 수');}
  }
- const ch=beforeCopy113l(CH,json(CH)),chb=beforeCopy113de(CH,ch);
+ const ch=beforeCopy113l(CH,beforeCopy113n(CH,json(CH))),chb=beforeCopy113de(CH,ch);
  assert.equal(ch.length,chb.length);
  ch.forEach((c,i)=>{for(const k of ['id','kind','surface','tone','situation'])assert.equal(c[k],chb[i][k],i+' '+k);});
  for(const i of [4,68,101])assert.equal(ch[i].surface,'both','궁합 3칸은 surface both');
@@ -104,14 +105,14 @@ test('11-3d/e Q6: strict — 36칸 모두 baseline.strict 와 필수 잠금(requ
  }
  for(const r of copy113deRows){
   const p=pointer(r.key).split('/').slice(1).map(x=>x.replaceAll('~1','/').replaceAll('~0','~'));
-  assert.equal(p.reduce((a,x)=>a?.[x],json(r.file)),r.after,'포인터 도달: '+r.key);
+  assert.equal(p.reduce((a,x)=>a?.[x],beforeCopy113n(r.file,json(r.file))),r.after,'포인터 도달: '+r.key);
   assert.ok(plain.files[r.file][pointer(r.key)],'분류 등재: '+r.key);
  }
 });
 
 test('11-3d/e Q7: beforeCopy113de — 되돌림 · 이미 before 도 받는다 · 낯선 값·낯선 버전은 터진다 · 다른 파일은 복사본',()=>{
  for(const file of [SJ,NU,RA,CH,I18N]){
-  const cur=json(file),back=beforeCopy113de(file,cur);
+  const cur=beforeCopy113n(file,json(file)),back=beforeCopy113de(file,cur);
   for(const r of copy113deRows.filter(r=>r.file===file))assert.equal(getAt113de(back,r.key),r.before,r.key);
   assert.deepEqual(beforeCopy113de(file,back),back,'이미 before 여도 받는다 '+file);
   assert.notEqual(back,cur);
@@ -122,7 +123,7 @@ test('11-3d/e Q7: beforeCopy113de — 되돌림 · 이미 before 도 받는다 �
  assert.throws(()=>beforeCopy113de(NU,b2),/11-3d\/e 현재 문구/);
  const ra=json(RA),b3=structuredClone(ra);b3.dateTempCaption.warm[0]+=' 오류';
  assert.throws(()=>beforeCopy113de(RA,b3),/11-3d\/e 현재 문구/);
- const ch=json(CH),b4=structuredClone(ch);b4[4].template+=' 오류';
+ const ch=beforeCopy113n(CH,json(CH)),b4=structuredClone(ch);b4[4].template+=' 오류';
  assert.throws(()=>beforeCopy113de(CH,b4),/11-3d\/e 현재 문구/);
  const ko=json(I18N),b5=structuredClone(ko);b5.share.placeholder+=' 오류';
  assert.throws(()=>beforeCopy113de(I18N,b5),/11-3d\/e 현재 문구/);

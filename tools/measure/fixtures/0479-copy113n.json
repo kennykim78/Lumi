@@ -1,0 +1,164 @@
+{
+ "rows": [
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[17].template",
+   "before": "오늘 계산은 {A}이/가 쏘고, {B}이/가 다음 차를 책임지면 딱이에요.",
+   "after": "{A}님과 {B}님은 비용을 어떻게 나눌지 함께 정해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[32].template",
+   "before": "{A}님을 오늘 모임을 즐겁게 할 사람으로 추천해요. 함께 이야기할 주제를 골라 보세요.",
+   "after": "{A}님은 함께 이야기할 주제를 하나 제안해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[34].template",
+   "before": "게임 진행은 {A}에게 맡기세요. 룰 설명부터 텐션까지 책임집니다.",
+   "after": "{A}님은 괜찮다면 게임 진행을 맡아 보세요. 시작하기 전에 규칙을 설명해 주세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[60].template",
+   "before": "{A}님을 모임 분위기를 좋게 할 사람으로 추천해요. 다른 사람에게 먼저 말을 걸어 보세요.",
+   "after": "{A}님은 다른 사람에게 먼저 말을 걸어 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[69].template",
+   "before": "{A}와/과 {B}을/를 한 테이블로 모아보세요. 이 둘이 붙으면 모임 전체가 편안해져요.",
+   "after": "{A}님과 {B}님은 같은 테이블에 앉아 보세요. 서로 나누고 싶은 이야기를 물어보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[70].template",
+   "before": "{A} 곁에 {B} 자리를 두면 오늘의 대화가 끊기지 않아요. 조용한 사람도 이 근처면 말문이 트여요.",
+   "after": "{A}님과 {B}님은 옆자리에 앉아 보세요. 함께 앉은 사람에게도 말을 걸어 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[71].template",
+   "before": "오늘 첫 잔값은 {A}이/가, 마무리는 {B}이/가 맡으면 마음이 골고루 남아요.",
+   "after": "{A}님과 {B}님은 각자 낼 금액을 함께 정해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[75].template",
+   "before": "오늘 첫 화제는 {A}이/가 꺼내보세요. 가벼운 질문 하나로 모임의 물꼬를 트는 역할이에요.",
+   "after": "{A}님은 먼저 이야기할 주제를 제안해 보세요. 다른 사람에게 가벼운 질문을 해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[77].template",
+   "before": "오늘 모임의 방향은 {A}에게 맡겨보세요. 다음 만남 날짜까지 자연스럽게 정리해 주는 사람이에요.",
+   "after": "{A}님은 다음 모임 날짜를 물어보세요. 참석할 사람들이 가능한 날을 함께 찾아보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[80].template",
+   "before": "분위기가 처질 때 {A}을/를 찾으세요. 딱 맞는 짝 하나면 오늘 모임을 통째로 살려내는 활력소예요.",
+   "after": "{A}님은 대화가 줄어들면 새 주제를 제안해 보세요. 다른 사람에게 의견을 물어보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[100].template",
+   "before": "오늘 {A}와/과 {B}은/는 대화가 잘 붙어요. 서로의 말끝을 다정하게 이어받아요.",
+   "after": "{A}님과 {B}님은 서로 하고 싶은 이야기를 나눠 보세요. 상대가 말할 때 끝까지 들어 주세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[102].template",
+   "before": "{A}이/가 이야기를 열면 {B}이/가 곱게 받아요. 오늘 이 둘 곁이 따뜻한 자리예요.",
+   "after": "{A}님은 먼저 하고 싶은 이야기를 해 보세요. {B}님은 들으면서 궁금한 점을 물어보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[105].template",
+   "before": "{A}와/과 {B}을/를 나란히 앉혀보세요. 조곤조곤 이어지는 둘의 대화가 옆자리까지 편안하게 해요.",
+   "after": "{A}님과 {B}님은 나란히 앉아 보세요. 옆에 앉은 사람에게도 함께 이야기하자고 권해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[108].template",
+   "before": "{A} 옆자리는 {B}에게 양보하세요. 둘이 붙으면 조용하던 테이블에 이야기가 돌아요.",
+   "after": "{A}님과 {B}님은 옆자리에 앉아 보세요. 함께 이야기하고 싶은 주제를 물어보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[110].template",
+   "before": "지갑 타이밍은 {A}에게 왔어요. {B}은/는 다음 자리를 책임지기로 손 걸어요.",
+   "after": "{A}님과 {B}님은 비용을 나누는 방법을 의논해 보세요. 부담되는 금액이면 편하게 말해도 괜찮아요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[118].template",
+   "before": "{A}이/가 있어 오늘 자리가 훈훈해요. 사람과 사람을 잇는 오늘의 연결고리예요.",
+   "after": "{A}님은 아직 이야기하지 못한 사람에게 인사해 보세요. 서로 소개하는 시간을 가져 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[123].template",
+   "before": "오늘 첫 화제는 {A}이/가 던져보세요. 가벼운 질문 하나로 모임의 물꼬를 터요.",
+   "after": "{A}님은 먼저 이야기하고 싶은 주제를 꺼내 보세요. 다른 사람에게도 생각을 물어보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[133].template",
+   "before": "정하기 어려울 땐 {A}의 감을 믿어봐요. 자리를 든든하게 받쳐주는 오늘의 중심이에요.",
+   "after": "{A}님은 정할 일이 있으면 다른 사람의 의견을 물어보세요. 들은 의견을 정리해서 말해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[136].template",
+   "before": "{A}님을 모임 분위기를 좋게 할 사람으로 추천해요. 다 함께 즐길 이야기를 꺼내 보세요.",
+   "after": "{A}님은 다 함께 이야기할 주제를 제안해 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[138].template",
+   "before": "{A}님을 모임 분위기를 편안하게 할 사람으로 추천해요. 말이 적은 사람의 이야기도 들어 주세요.",
+   "after": "{A}님은 말이 적은 사람에게도 의견을 물어보세요. 대답하고 싶지 않으면 기다려 주세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[141].template",
+   "before": "{A}님을 모임의 대화를 도울 사람으로 추천해요. 대화가 줄어들면 새로운 주제를 꺼내 보세요.",
+   "after": "{A}님은 대화가 줄어들면 새로운 주제를 꺼내 보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[145].template",
+   "before": "숨 고르는 타이밍은 {A}에게 맡기세요. 한 발 떨어져 지켜보는 눈이 오늘은 큰 힘이에요.",
+   "after": "{A}님은 잠깐 쉬고 싶은 사람이 있는지 물어보세요."
+  },
+  {
+   "file": "content/ko/chemistry.json",
+   "key": "[146].template",
+   "before": "오늘 모임의 완급은 {A}이/가 잡아요. 이야기가 몰아칠 때 슬며시 쉼표를 찍어주는 사람이에요.",
+   "after": "{A}님은 이야기가 길어지면 잠깐 쉴지 물어보세요."
+  }
+ ],
+ "versions": [
+  {
+   "file": "content/ko/_versions.json",
+   "key": "chemistry",
+   "before": 7,
+   "after": 8
+  }
+ ],
+ "preserve": [
+  {
+   "file": "content/ko/chemistry.json",
+   "count": 877,
+   "sha256": "600e3d9a2c5f79ab8990427a6a11bf118288576abcc56b4d45bd066ff87e6d3c"
+  }
+ ],
+ "overlaps": [
+  "0467-copy113de.json content/ko/chemistry.json#[32].template",
+  "0467-copy113de.json content/ko/chemistry.json#[60].template",
+  "0467-copy113de.json content/ko/chemistry.json#[136].template",
+  "0467-copy113de.json content/ko/chemistry.json#[138].template",
+  "0467-copy113de.json content/ko/chemistry.json#[141].template"
+ ]
+}

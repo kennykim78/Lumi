@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {copy113lRows,copy113lVersions,copy113lPreserve,copy113lOverlaps,afterCopy113l,beforeCopy113l,getAt113l,parts113l,preservedLeaves113l} from './0477-copy113l-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
+import {beforeCopy113n} from './0479-copy113n-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
@@ -35,7 +36,7 @@ test('11-3l Q1: 144행(일반 130 + spicy 14) · kind 별 수 · 현재 값 == a
 
 test('11-3l Q2: 팩 버전 chemistry 6→7 · 그 밖은 불변',()=>{
  assert.deepEqual(copy113lVersions.map(v=>[v.key,v.before,v.after]),[['chemistry',6,7]]);
- const v=json(VER);
+ const v=beforeCopy113n(VER,json(VER));/* 11-3n(0479 · chemistry 7→8)이 사슬 머리라 먼저 되돌려 이 층 직후 상태를 본다 */
  assert.equal(v.chemistry,7);
  const back=beforeCopy113l(VER,v);
  assert.equal(back.chemistry,6);
@@ -44,7 +45,7 @@ test('11-3l Q2: 팩 버전 chemistry 6→7 · 그 밖은 불변',()=>{
 });
 
 test('11-3l Q3: 구조 보존 — 배열 174 · 대상 밖 값은 바이트 그대로(잎 지문) · 키 차례 동일',()=>{
- const cur=json(CH),back=beforeCopy113l(CH,cur);
+ const cur=beforeCopy113n(CH,json(CH)),back=beforeCopy113l(CH,cur);/* 0479 의 23칸을 먼저 되돌려 지문을 잰다 */
  assert.equal(cur.length,174);assert.equal(back.length,174);
  const mine=new Set(copy113lRows.map(indexOf));
  cur.forEach((c,i)=>{
