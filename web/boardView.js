@@ -570,13 +570,14 @@ function renderBoardCard(card, board, labelOf, t, onShare) {
 }
 
 /* 시안(design-1213) — 2열 칸은 320 폭에서 한글 7자 남짓이라, 긴 이름이 하나라도 있으면 1열로 편다.
- *   한글 · 한자 = 1, 영문 · 숫자 = 0.6 으로 어림해 6 이상이면 긴 이름. 이름 리졸버가 없으면 2열 그대로. */
-const LONG_NAME_WEIGHT = 6;
+ *   한글 · 한자 = 5, 영문 · 숫자 = 3 으로 어림해 30 이상(한글 6자 · 영문 10자)이면 긴 이름. 정수로 세는 것은 0.6 을
+ *   10번 더하면 6 에 못 미치기 때문. 이름 리졸버가 없으면 2열 그대로. */
+const LONG_NAME_WEIGHT = 30;
 function hasLongName(board, labels) {
   const nameOf = (labels.seating || labels.topChemi || labels.ranking || {}).nameOf;
   const ids = (board && board.seatingPlan) || [];
   if (typeof nameOf !== 'function') return false;
-  return ids.some((id) => [...String(nameOf(id) || '')].reduce((sum, ch) => sum + (ch.charCodeAt(0) < 128 ? 0.6 : 1), 0) >= LONG_NAME_WEIGHT);
+  return ids.some((id) => [...String(nameOf(id) || '')].reduce((sum, ch) => sum + (ch.charCodeAt(0) < 128 ? 3 : 5), 0) >= LONG_NAME_WEIGHT);
 }
 
 /**
