@@ -595,6 +595,8 @@ export function renderV2TodaySteps(person, when) {
         paired = true;
         die.face.textContent = diceAnimal(trace.flow.day.pillar.branch);
         surface.setAttribute('aria-label', rc41Text('v2steps.rc41.dieResultLabel', { animal: diceAnimal(trace.flow.day.pillar.branch) }));
+        /* 결과 문장은 카드에 한 번만 보인다 — 이 줄은 낭독용으로만 남긴다. */
+        toolLive.className += ' sr-only';
         toolLive.textContent = restoring ? '' : result;
       } else if (r.signal) {
         if (r.revealedLayer) {

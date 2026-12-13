@@ -1087,7 +1087,12 @@
 .v2-steps--today .rc41-card-image[data-reversed="true"] { transform: rotate(180deg); }
 .v2-steps--today .rc41-why { border-radius: var(--radius-lg); background: var(--color-surface); padding: var(--space-lg); }
 .v2-steps--today .rc41-why > summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-size: var(--type-label-size); }
-.v2-steps--today .rc41-next-card { min-height: 48px; min-width: 48px; white-space: normal; }
+/* 「다음 카드」는 옆 주 버튼과 같은 옷 — 공용 버튼 규칙에 묶지 않는다(그 규칙은 오늘 면 밖도 쓴다). */
+.v2-steps--today .rc41-next-card {
+  width: 100%; min-height: 48px; min-width: 48px; padding: var(--space-sm) var(--space-xl); white-space: normal;
+  border: none; border-radius: var(--v2-radius-cta); background: var(--v2-cta-bg); color: var(--v2-cta-fg);
+  font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--v2-text-cta-weight);
+}
 .v2-steps--today .rc41-tool-surface {
   width: 100%; min-height: 48px; border: var(--border-hairline); border-radius: var(--radius-lg);
   background: var(--color-surface); padding: var(--space-md); display: flex; justify-content: center;

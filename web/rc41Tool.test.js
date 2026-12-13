@@ -30,3 +30,12 @@ test('B: the twelve displayed faces end on exactly branch 0..11; no random sourc
     assert.equal(first.at(-1),branch);assert.ok(first.every(n=>Number.isInteger(n)&&n>=0&&n<12));
   }}finally{Math.random=previous;}
 });
+
+// 소스 모양만 본다. 화면의 색·낭독 동작은 캡처(_workspace/0485)가 본 것이다.
+test('주사위 결과 문장은 카드에만 보이고, 「다음 카드」는 v2 주 버튼 색을 쓴다', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.match(read('./screens/v2-today-steps.js'), /toolLive\.className \+= ' sr-only';\s*toolLive\.textContent = restoring/);
+  const rule = read('../public/assets/v2-today.css').match(/\.v2-steps--today \.rc41-next-card \{[^}]*\}/)[0];
+  assert.ok(rule.includes('background: var(--v2-cta-bg);'));
+});
