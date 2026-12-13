@@ -1501,7 +1501,7 @@
     "person": "저장하기",
     "saved": "저장됨",
     "relationLabel": "관계",
-    "rowHint": "저장해두면 매일 흐름을 볼 수 있어요"
+    "rowHint": "저장하면 이 사람과의 오늘 케미를 날마다 볼 수 있어요."
   },
   "personRelation": {
     "friend": "친구",
