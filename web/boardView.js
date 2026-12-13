@@ -569,6 +569,16 @@ function renderBoardCard(card, board, labelOf, t, onShare) {
   return node;
 }
 
+/* 시안(design-1213) — 2열 칸은 320 폭에서 한글 7자 남짓이라, 긴 이름이 하나라도 있으면 1열로 편다.
+ *   한글 · 한자 = 1, 영문 · 숫자 = 0.6 으로 어림해 6 이상이면 긴 이름. 이름 리졸버가 없으면 2열 그대로. */
+const LONG_NAME_WEIGHT = 6;
+function hasLongName(board, labels) {
+  const nameOf = (labels.seating || labels.topChemi || labels.ranking || {}).nameOf;
+  const ids = (board && board.seatingPlan) || [];
+  if (typeof nameOf !== 'function') return false;
+  return ids.some((id) => [...String(nameOf(id) || '')].reduce((sum, ch) => sum + (ch.charCodeAt(0) < 128 ? 0.6 : 1), 0) >= LONG_NAME_WEIGHT);
+}
+
 /**
  * 보드 섹션 렌더. V6-1 콤프 3d 재배치: (무드 헤더)→오늘의 케미 1위 강조 카드→자리 추천(seating ring)
  * →나머지 역할 카드→(랭킹)→전체 공유. 카드 kind SSOT·공유 라벨·onShareTap 경로 무변경(표시 재배치만).
@@ -729,7 +739,7 @@ export function BoardView(board, labels, onShare) {
   const agg = board && board.aggregate;
   if (rest.length > 0 || emptySlots.length > 0 || agg) {
     const grid = document.createElement('div');
-    grid.className = 'board-roles';
+    grid.className = hasLongName(board, labels) ? 'board-roles board-roles--single' : 'board-roles';
     if (agg) {
       if (agg.shown) {
         aggNode = renderAggregateCard(agg, t);
