@@ -53,6 +53,8 @@
 //                          false/미지정 = 바이트 동일. 만드는 쪽 = app.js homeTodayDone(그날 장면 진행값 · 새 저장 0).
 //   resumeRow     null | HTMLElement  (0366 RO · 판 2a-2) 19f 다시 열기 행 노드 — 있으면 mountHome 이 본문 묶음 첫 자식으로 끼운다.
 //                          homeHtml 문자열에는 안 든다(없을 때 바이트 동일). 만드는 쪽 = app.js homeResumeRow(플래그 ∧ 살아 있는 포인터).
+//   todayLine     null | 'good'|'smooth'|'neutral'|'caution'|'hard'  (RC42 시안) 인사 아래 「오늘 내 운」 한 줄의 밴드.
+//                          null/미지정 = 바이트 동일. 만드는 쪽 = app.js homeTodayLine.
 // [라벨 GAP: 없음] — 전 라벨이 기존 키 정확 일치(party.title/intro/create, home.board.eyebrow/
 //   enterCode, home.categoryQuestion, home.tile.*, home.recentSection/emptyRecent, dailyPeople.title/
 //   more, people.empty/todayEmpty, people.addFirstCta, curious.selfGateCta, app.name).
@@ -314,9 +316,11 @@ export function homeHtml(ctx) {
     : `<div style="background:var(--color-surface-alt);border-radius:16px;padding:16px 18px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${t('home.emptyRecent')}</div>`;
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
-        <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;align-items:center;">
+        <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;${c.todayLine ? 'align-items:flex-start;gap:var(--space-md)' : 'align-items:center'};">
           ${headerSparkles()}
-          <span style="font-size:14px;color:var(--color-text-muted);">${esc(c.greeting)}</span>
+          ${c.todayLine
+    ? `<div style="display:flex;flex-direction:column;gap:var(--space-xs);min-width:0;"><span style="font-size:14px;color:var(--color-text-muted);">${esc(c.greeting)}</span><p style="margin:0;font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text);word-break:keep-all;overflow-wrap:break-word;">${esc(t(`home.todayLine.${c.todayLine}`))}</p></div>`
+    : `<span style="font-size:14px;color:var(--color-text-muted);">${esc(c.greeting)}</span>`}
           ${wordmark()}
         </div>
         <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:26px;">
