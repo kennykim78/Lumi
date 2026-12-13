@@ -16,20 +16,18 @@ export function bindToolGesture(surface, { allowDrag = false, onAction, onState 
   };
   surface.addEventListener('pointerdown', event => {
     if (event.button !== 0 || event.isPrimary === false || surface.disabled || press) return;
-    press={id:event.pointerId,at:event.timeStamp,x:event.clientX,y:event.clientY,moved:false};
+    press={id:event.pointerId,x:event.clientX,y:event.clientY};
     if(typeof surface.setPointerCapture === 'function')surface.setPointerCapture(event.pointerId);
     surface.setAttribute('data-held','true'); onState(true);
   });
   surface.addEventListener('pointermove', event => {
     if(!press || press.id !== event.pointerId || !allowDrag)return;
     const x=event.clientX-press.x,y=event.clientY-press.y;
-    press.moved ||= Math.hypot(x,y)>=16;
     if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)surface.style.transform=`translate(${x}px,${y}px)`;
   });
   surface.addEventListener('pointerup', event => {
     if(!press || press.id !== event.pointerId)return;
-    const run=event.timeStamp-press.at>=600 || (allowDrag && press.moved);
-    reset(); if(run && !surface.disabled)onAction();
+    reset(); if(!surface.disabled)onAction();           // 톡 누름·길게 누름·끌어 놓기 모두 실행(취소는 pointercancel·Escape)
   });
   surface.addEventListener('pointercancel',reset);
   surface.addEventListener('lostpointercapture',()=>{if(press)reset();});

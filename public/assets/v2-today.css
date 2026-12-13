@@ -1115,7 +1115,13 @@
 @keyframes rc41-tension { from { transform: scale(1); } to { transform: scale(1.06); } }
 @keyframes rc41-turn { 0%,100% { transform: scale(1.06) rotateY(0deg); } 50% { transform: scale(1.06) rotateY(62deg); } }
 @keyframes rc41-settle { from { transform: scale(1.06); } to { transform: scale(1); } }
-@keyframes rc41-roll { 0%,100% { transform: rotate(0deg) translateX(0) scale(1); } 60% { transform: rotate(62deg) translateX(16px) scale(1.06); } }
+@keyframes rc41-roll {
+  0% { transform: rotate(0deg) translate(0, 0) scale(1); }
+  25% { transform: rotate(270deg) translate(16px, -16px) scale(1.06); }
+  50% { transform: rotate(540deg) translate(0, 0) scale(1); }
+  75% { transform: rotate(660deg) translate(-12px, -8px) scale(1.04); }
+  100% { transform: rotate(720deg) translate(0, 0) scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   .v2-steps--today .rc41-selection[data-selected="0"] .rc41-pick { animation: rc41-fade 180ms ease both; }
   .v2-steps--today .rc41-seven[data-clearing="true"] { animation: rc41-fade-out 180ms ease both; }
