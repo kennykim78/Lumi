@@ -18605,6 +18605,8 @@
       "/install/close": "label",
       "/viewport/notice": "sentence",
       "/v2steps/title": "label",
+      "/v2steps/calendarAdd": "label",
+      "/v2steps/calendarTitle": "label",
       "/v2steps/doneLine": "sentence",
       "/v2steps/packMissing": "sentence",
       "/v2steps/toStep2": "label",

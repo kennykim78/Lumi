@@ -159,6 +159,8 @@
   },
   "v2steps": {
     "title": "[VI-TODO] Hôm nay",
+    "calendarAdd": "[VI-TODO] Thêm vào lịch để xem lại ngày mai",
+    "calendarTitle": "[VI-TODO] Xem lại lời đọc trên Yeona",
     "doneLine": "[VI-TODO] Hôm nay đến đây thôi",
     "packMissing": "[VI-TODO] Hiện chưa tải được",
     "toStep2": "[VI-TODO] Sang bước 2",

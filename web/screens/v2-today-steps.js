@@ -55,6 +55,7 @@ import {
 import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { v2ShareButton } from './v2-share-button.js';
 import { todayShareSentence } from '../v2Share.js';
+import { v2CalendarButton } from '../v2Calendar.js';
 import { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';
 
 /** 음력 칸 — 라우트가 `v2PersonOf` 로 실은 것만 `judgeToday` 로 넘긴다(`engine/plan.js planFor` 와 같은 칸 · 11장 §2 input 행). */
@@ -901,6 +902,8 @@ export function renderV2TodaySteps(person, when) {
       /* 내일 예고 한 줄(컴프 11d) — 옛 결과 화면에 있던 것을 v2 에도. 날짜 = 이 면이 그린 plan 의 날(when). */
       const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
       if (tomorrow) { tomorrow.setAttribute('data-role', 'tomorrow'); s4.appendChild(tomorrow); }
+      const calendarBtn = v2CalendarButton(when);   // 플래그 v2Calendar 꺼짐 = null
+      if (calendarBtn) s4.appendChild(calendarBtn);
       const goHome = document.createElement('a');
       goHome.className = 'v2-step__home-link';
       goHome.setAttribute('href', '#/');

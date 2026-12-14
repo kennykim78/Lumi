@@ -1,8 +1,8 @@
 {
   "web/screens/v2-today-steps.js": {
     "before": "a4d20157db9d6275047c941601d7019b0301e65f6a842ad774554f4ad3be7d4b",
-    "after": "ae73222ef8027612be111aa063b9d799040c06af8afa423ea9350bb426c73bec",
-    "note": "12/15 ㊽ 1번 — 맺음 한 줄 뒤에 「내일 예고」 한 줄(한국어). 이전 after d102b262…"
+    "after": "a0e8be1f5aba0b79bd6aebf684a178a8a09b09c79c3229e39d52b8fad4b39901",
+    "note": "12/15 ㊽ 1번 「내일 예고」 · 2번 달력 버튼(플래그 v2Calendar 꺼짐). 이전 after d102b262…"
   },
   "_comp-import/incoming/_listing.json": {
     "before": "ba224833c232ee80b4dc9a41a6913fa2caf748daeef0dd6d73e463472ce72ccc",
@@ -10,6 +10,7 @@
   },
   "public/assets/v2-today.css": {
     "before": "ce2aa55eb5edb3ecef008ef07797454703b919a97bdbbc366d32cba615db5756",
-    "after": "d75a89287a729355477bd3219963d142d84556964664fe8cc02a9fda3c888b65"
+    "after": "45cae25130782beadc98448ae0148d13fa16331c1c56e23e0cafb9d87975d12c",
+    "note": "12/15 ㊽ 2번 — 공유 버튼 규칙에 .v2-cal-btn 선택자만 더함. 이전 after d75a8928…"
   }
 }
