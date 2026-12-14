@@ -261,7 +261,7 @@ export const POLICY_SCAN = Object.freeze({
 export const PROMISE_INSTRUMENTS = [
   { id: 'collect-minimal', needle: '최소한의 정보만', claim: '최소한의 정보만 수집한다',
     instrument: null, measurable: false, note: '「최소한」의 기준이 문안에 없다 — 잴 대상이 없다' },
-  { id: 'birth-use', needle: '운세·궁합·케미 계산에 사용', claim: '생년월일은 계산에 쓴다',
+  { id: 'birth-use', needle: '운세·궁합·모임 궁합 계산에 사용', claim: '생년월일은 계산에 쓴다',
     instrument: 'engine/fortune.test.js', measurable: true },
   { id: 'nickname-optional', needle: '입력하지 않아도 이용할 수 있습니다', claim: '닉네임 없이도 이용 가능',
     instrument: 'web/policyClaims.test.js', measurable: true, note: '★`0132` 신설(`PC1` — 목 백엔드에 닉네임 없이 join)' },

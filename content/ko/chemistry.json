@@ -1,8 +1,8 @@
 [
-  { "id": "c_bestMatch_pos_01", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님이 이번 모임의 케미 1등이에요. 마주 앉아 이야기를 나눠 보세요." },
-  { "id": "c_bestMatch_pos_02", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님이 이번 모임의 케미 1등이에요. 서로에게 먼저 인사해 보세요." },
+  { "id": "c_bestMatch_pos_01", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님이 이번 모임의 궁합 1등이에요. 마주 앉아 이야기를 나눠 보세요." },
+  { "id": "c_bestMatch_pos_02", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님이 이번 모임의 궁합 1등이에요. 서로에게 먼저 인사해 보세요." },
   { "id": "c_bestMatch_pos_03", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님은 함께 하고 싶은 일을 말해 보세요. 두 사람이 모두 좋아하는 것을 찾아보세요." },
-  { "id": "c_bestMatch_pos_04", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님이 이번 모임의 케미 1등이에요. 한 사람씩 번갈아 이야기해 보세요." },
+  { "id": "c_bestMatch_pos_04", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님이 이번 모임의 궁합 1등이에요. 한 사람씩 번갈아 이야기해 보세요." },
   { "id": "c_bestMatch_pos_05", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}와/과 {B}은/는 편하게 이야기를 나눠 보세요. 나누고 싶은 이야기를 솔직하게 말해 보세요." },
   { "id": "c_bestMatch_pos_06", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}님은 {B}님에게 도움이 필요한 일을 물어보세요. 서로 도울 수 있는 일을 찾아보세요." },
   { "id": "c_bestMatch_pos_07", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "{A}님과 {B}님은 최근에 즐거웠던 일을 나눠 보세요. 상대의 이야기도 끝까지 들어 주세요." },
@@ -27,13 +27,13 @@
   { "id": "c_whoPays_pos_07", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "{A}님을 계산 담당으로 뽑았어요. {B}님과 반씩 낼지 의논해 보세요." },
   { "id": "c_whoPays_pos_08", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "{A}님이 먼저 다음 모임을 제안해 보세요. {B}님은 장소를 예약해 보세요." },
 
-  { "id": "c_mvp_pos_01", "kind": "mvp", "tone": "positive", "situation": "party", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 함께 이야기할 주제를 골라 보세요." },
-  { "id": "c_mvp_pos_02", "kind": "mvp", "tone": "positive", "situation": "party", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람에게 먼저 인사해 보세요." },
-  { "id": "c_mvp_pos_03", "kind": "mvp", "tone": "positive", "situation": "party", "template": "{A}님은 다른 사람과의 케미 점수 합이 가장 높아요. 이번 모임의 MVP로 뽑혔어요." },
-  { "id": "c_mvp_pos_04", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 모두에게 함께 이야기하자고 제안해 보세요." },
-  { "id": "c_mvp_pos_05", "kind": "mvp", "tone": "positive", "situation": "party", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람의 근황을 물어보세요." },
-  { "id": "c_mvp_pos_06", "kind": "mvp", "tone": "positive", "situation": "party", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 서로 처음 만난 사람들을 소개해 주세요." },
-  { "id": "c_mvp_pos_07", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 편한 만큼 이야기에 참여해 보세요." },
+  { "id": "c_mvp_pos_01", "kind": "mvp", "tone": "positive", "situation": "party", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 함께 이야기할 주제를 골라 보세요." },
+  { "id": "c_mvp_pos_02", "kind": "mvp", "tone": "positive", "situation": "party", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람에게 먼저 인사해 보세요." },
+  { "id": "c_mvp_pos_03", "kind": "mvp", "tone": "positive", "situation": "party", "template": "{A}님은 다른 사람과의 궁합 점수 합이 가장 높아요. 이번 모임의 MVP로 뽑혔어요." },
+  { "id": "c_mvp_pos_04", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 모두에게 함께 이야기하자고 제안해 보세요." },
+  { "id": "c_mvp_pos_05", "kind": "mvp", "tone": "positive", "situation": "party", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람의 근황을 물어보세요." },
+  { "id": "c_mvp_pos_06", "kind": "mvp", "tone": "positive", "situation": "party", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 서로 처음 만난 사람들을 소개해 주세요." },
+  { "id": "c_mvp_pos_07", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 편한 만큼 이야기에 참여해 보세요." },
   { "id": "c_mvp_pos_08", "kind": "mvp", "tone": "positive", "situation": "party", "template": "{A}님은 함께 이야기할 주제를 하나 제안해 보세요." },
 
   { "id": "c_game_pos_01", "kind": "game", "tone": "positive", "situation": "party", "template": "{A}님이 첫 게임을 시작해 보세요. 모두가 아는 간단한 게임을 골라 보세요." },
@@ -75,7 +75,7 @@
   { "id": "c_breaker_pos_04", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "{A}님이 쉬는 시간 담당을 맡아 보세요. 물이나 음료가 필요한지 물어보세요." },
   { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "{A}님이 쉬는 시간 담당을 맡아 보세요. 다음 활동 전에 잠깐 쉴지 물어보세요." },
 
-  { "id": "c_bestMatch_pos_10", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "meetup", "template": "{A}님과 {B}님이 이번 모임의 케미 1등이에요. 서로의 근황부터 물어보세요." },
+  { "id": "c_bestMatch_pos_10", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "meetup", "template": "{A}님과 {B}님이 이번 모임의 궁합 1등이에요. 서로의 근황부터 물어보세요." },
   { "id": "c_bestMatch_pos_11", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "{A}이/가 먼저 이야기를 꺼내 보세요. {B}이/가 그 말을 끝까지 들어 주면 좋아요." },
 
   { "id": "c_seating_pos_09", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "{A}님과 {B}님은 같은 테이블에 앉아 보세요. 서로 나누고 싶은 이야기를 물어보세요." },
@@ -84,8 +84,8 @@
   { "id": "c_whoPays_pos_09", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "{A}님과 {B}님은 각자 낼 금액을 함께 정해 보세요." },
   { "id": "c_whoPays_pos_10", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "{A}님은 계산 방법을 함께 정해 보세요. {B}님은 다음 모임 장소를 알아봐 주세요." },
 
-  { "id": "c_mvp_pos_09", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람의 이야기도 들어 주세요." },
-  { "id": "c_mvp_pos_10", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 서로 이름을 소개하는 시간을 제안해 보세요." },
+  { "id": "c_mvp_pos_09", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람의 이야기도 들어 주세요." },
+  { "id": "c_mvp_pos_10", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 서로 이름을 소개하는 시간을 제안해 보세요." },
 
   { "id": "c_game_pos_09", "kind": "game", "tone": "positive", "situation": "meetup", "template": "{A}님은 먼저 이야기할 주제를 제안해 보세요. 다른 사람에게 가벼운 질문을 해 보세요." },
   { "id": "c_game_pos_10", "kind": "game", "tone": "positive", "situation": "meetup", "template": "이야기가 끊기면 {A}님이 새 질문을 해 보세요. 모두가 편하게 답할 수 있는 질문을 골라 주세요." },
@@ -138,12 +138,12 @@
   { "id": "c_whoPays_pos_15", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "{A}님을 계산 담당으로 뽑았어요. {B}님과 각자 낼 금액을 먼저 정해 보세요." },
   { "id": "c_whoPays_pos_16", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "{A}님은 계산을 맡을지 정해 보세요. {B}님은 다음 모임 예약을 맡을지 정해 보세요." },
 
-  { "id": "c_mvp_pos_11", "kind": "mvp", "tone": "positive", "situation": "party", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 다 함께 나눌 이야기를 하나 골라 보세요." },
-  { "id": "c_mvp_pos_12", "kind": "mvp", "tone": "positive", "situation": "party", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 최근에 재미있었던 일을 이야기해 보세요." },
-  { "id": "c_mvp_pos_13", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람에게도 의견을 물어보세요." },
+  { "id": "c_mvp_pos_11", "kind": "mvp", "tone": "positive", "situation": "party", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 다 함께 나눌 이야기를 하나 골라 보세요." },
+  { "id": "c_mvp_pos_12", "kind": "mvp", "tone": "positive", "situation": "party", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 최근에 재미있었던 일을 이야기해 보세요." },
+  { "id": "c_mvp_pos_13", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 다른 사람에게도 의견을 물어보세요." },
   { "id": "c_mvp_pos_14", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "{A}님은 아직 이야기하지 못한 사람에게 인사해 보세요. 서로 소개하는 시간을 가져 보세요." },
-  { "id": "c_mvp_pos_15", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 말하고 싶은 이야기를 편하게 나눠 보세요." },
-  { "id": "c_mvp_pos_16", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "케미 점수의 합이 가장 높은 {A}님이 MVP예요. 모두에게 함께 즐길 일을 물어보세요." },
+  { "id": "c_mvp_pos_15", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 말하고 싶은 이야기를 편하게 나눠 보세요." },
+  { "id": "c_mvp_pos_16", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "궁합 점수의 합이 가장 높은 {A}님이 MVP예요. 모두에게 함께 즐길 일을 물어보세요." },
 
   { "id": "c_game_pos_11", "kind": "game", "tone": "positive", "situation": "party", "template": "{A}님이 첫 게임을 시작해 보세요. 게임 규칙을 먼저 설명해 주세요." },
   { "id": "c_game_pos_12", "kind": "game", "tone": "positive", "situation": "party", "template": "{A}님이 게임에서 할 재미있는 행동을 제안해 보세요. 참여할 사람들이 모두 괜찮다고 하면 정해 주세요." },

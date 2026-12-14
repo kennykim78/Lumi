@@ -101,9 +101,9 @@
     "detailTitle": "지난 모임",
     "memberCountTitle": "{count}명 모임",
     "membersLabel": "함께한 사람",
-    "topPairsLabel": "그날의 케미",
+    "topPairsLabel": "그날의 궁합",
     "replayCta": "오늘 다시 보면?",
-    "todayLabel": "오늘 케미",
+    "todayLabel": "오늘 궁합",
     "snapshotOnly": "그날의 기록",
     "replayEmpty": "그날의 두 사람 이름과 생일을 저장하면 비교할 수 있어요",
     "notFound": "이 기기에 해당 모임 기록이 없어요. 지난 모임 목록을 확인해 주세요",
@@ -113,13 +113,13 @@
     "title": "오늘의 사람",
     "more": "더보기",
     "subtitle": "오늘 당신과 가장 잘 맞는 사람",
-    "nudgeOne": "한 명 더 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요",
-    "needSelf": "내 생일을 먼저 넣고 사람을 2명 이상 저장하면 매일 케미 순위가 열려요",
+    "nudgeOne": "한 명 더 저장하면 매일 궁합 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요",
+    "needSelf": "내 생일을 먼저 넣고 사람을 2명 이상 저장하면 매일 궁합 순위가 열려요",
     "cheer": "오늘 풀이에서 {name}님과의 궁합이 좋아요."
   },
   "install": {
     "title": "홈 화면에 Yeona 추가",
-    "body": "매일 여는 오늘의 케미, 앱처럼 빠르게",
+    "body": "매일 여는 오늘의 궁합, 앱처럼 빠르게",
     "cta": "추가",
     "dismiss": "나중에",
     "iosTitle": "홈 화면에 추가하기",
@@ -503,7 +503,7 @@
     "date": "소개팅",
     "work": "회사에서",
     "boredHint": "오늘의 나와 연결해요",
-    "bondHint": "친구랑 케미 맞춰봐요",
+    "bondHint": "친구랑 궁합 맞춰봐요",
     "partyHint": "다같이 신나게 놀아요",
     "dateHint": "설레는 그 사람에게",
     "workHint": "오늘 현명하게 결정해요",
@@ -516,7 +516,7 @@
     "workEyebrow": "회의 전",
     "workVerb": "오늘의 자리",
     "partyEyebrow": "다같이",
-    "partyVerb": "케미 보드 열기"
+    "partyVerb": "모임 궁합 열기"
   },
   "today": {
     "title": "오늘",
@@ -552,7 +552,7 @@
     "workTip": "오늘 할 일을 하나씩 마무리해요.",
     "share": "오늘 결과 공유하기",
     "shareTitle": "오늘의 나",
-    "shareSub": "오늘 나랑 잘 맞는 케미예요",
+    "shareSub": "오늘 나랑 잘 맞는 궁합이에요",
     "workHeadline": "오늘 회사에서 할 일을 정해 봐요.",
     "slot": {
       "morning": "아침",
@@ -622,7 +622,7 @@
     "intro": "두 사람의 생일로 오늘의 궁합을 살펴봐요. 함께할 때 참고할 점과 대화 제안을 보여드려요. 생일을 입력한 뒤 아래 버튼으로 결과를 열어요.",
     "introBond": "나와 친구의 생일로 오늘의 궁합을 살펴봐요. 친구 생일을 입력하면 두 사람의 결과를 봐요. 생일을 모르면 「혼자 시작하기」로 초대해요.",
     "introDate": "두 사람의 생일로 궁합을 봐요. 상대 생일을 모르면 내 결과부터 볼 수 있어요.",
-    "dateTip": "케미를 본 뒤 오늘 대화거리로 자연스럽게 이어보세요",
+    "dateTip": "궁합을 본 뒤 오늘 대화거리로 자연스럽게 이어보세요",
     "dateFirstTitle": "첫 문장 추천",
     "dateFirstLine": "주말엔 보통 뭐 하면서 쉬세요?",
     "personA": "첫 번째 사람",
@@ -630,19 +630,19 @@
     "partnerBond": "친구",
     "partnerDate": "그 사람",
     "bondHeadline": "오늘 제일 웃길 사람",
-    "reveal": "케미 보기",
+    "reveal": "궁합 보기",
     "again": "다시 해보기",
     "needBoth": "두 사람의 생년월일을 모두 넣어 주세요",
-    "scoreLabel": "케미 점수",
+    "scoreLabel": "궁합 점수",
     "noLine": "오늘은 두 사람이 함께할 일을 천천히 정해 보세요.",
-    "thirdParty": "다른 두 사람 케미 보기",
-    "thirdPartyHint": "나 대신 다른 두 사람의 케미를 봐요",
+    "thirdParty": "다른 두 사람 궁합 보기",
+    "thirdPartyHint": "나 대신 다른 두 사람의 궁합을 봐요",
     "softStart": "혼자 시작하기",
-    "halfResult": "먼저 내 케미부터 볼게요",
+    "halfResult": "먼저 내 궁합부터 볼게요",
     "locked": "지금은 내 정보로 볼 수 있는 내용만 나와요. 상대가 생일을 입력하면 두 사람의 궁합이 열려요.",
     "inviteHint": "이 링크·코드를 상대에게 보내면 함께 완성돼요",
     "waitingPartner": "상대가 들어오길 기다리는 중…",
-    "unlocked": "둘의 케미가 완성됐어요!",
+    "unlocked": "둘의 궁합이 완성됐어요!",
     "unlockedNotice": "상대가 들어왔어요 · 결과가 완성됐어요",
     "pickSaved": "저장한 사람 중에서",
     "unlockedHelp": "상대가 합류했으니 두 사람의 궁합과 대화 제안을 함께 읽어봐요."
@@ -666,20 +666,20 @@
     "tempTitle": "오늘 이 사람",
     "flowTitle": "오늘 컨디션",
     "timingTitle": "다가가기 좋은 타이밍",
-    "toCouple": "나와의 케미 보기",
-    "footerNote": "관계 이야기는 나와의 케미에서 이어져요",
+    "toCouple": "나와의 궁합 보기",
+    "footerNote": "관계 이야기는 나와의 궁합에서 이어져요",
     "saveNudge": "이 사람을 저장하면 매일 운세를 볼 수 있어요.",
     "todayEntry": "그 사람, 오늘 어때?",
     "peopleEntry": "오늘 어떤지 보기"
   },
   "summon": {
     "title": "나랑 제일 잘 맞는 사람",
-    "line": "너와 최고 케미는 {zodiac}띠 · {element}의 기운",
+    "line": "너와 최고 궁합은 {zodiac}띠 · {element}의 기운",
     "tailParty": "너네 모임에 있어?",
     "cta": "이 사람 찾아보기",
     "waitCta": "아직 안 온 친구 소환하기",
-    "selfType": "오늘 나의 케미 유형",
-    "selfLead": "너와 최고 케미는",
+    "selfType": "오늘 나의 궁합 유형",
+    "selfLead": "너와 최고 궁합은",
     "selfTail": "{zodiac}띠 · {element}의 기운"
   },
   "relaxes": {
@@ -706,7 +706,7 @@
       "workDo": "오늘 하면 좋을 일",
       "workAvoid": "피하면 좋을 일",
       "boss": "상사와의 예측",
-      "coworker": "동료 케미 지수",
+      "coworker": "동료 궁합 지수",
       "workLuck": "업무운 지수",
       "friendIndex": "우정 지수",
       "trait": "성향 궁합",
@@ -719,7 +719,7 @@
       "north": "북쪽",
       "center": "중앙"
     },
-    "coworkerAria": "동료 케미 지수",
+    "coworkerAria": "동료 궁합 지수",
     "workLuckAria": "업무운 지수",
     "boss": {
       "rel": {
@@ -852,30 +852,30 @@
     "neutral": "담백한 사이"
   },
   "party": {
-    "title": "케미 보드",
+    "title": "모임 궁합",
     "host": "내가 방 만들기",
     "join": "코드로 합류하기",
     "joining": "방에 들어가는 중…",
     "redirecting": "합류 화면으로 이동 중…",
-    "placeholder": "케미 보드는 곧 준비됩니다",
+    "placeholder": "모임 궁합은 곧 준비됩니다",
     "intro": "방을 만들고 코드나 QR로 친구들을 불러요",
     "create": "방 만들기",
     "creating": "방을 만들고 있어요",
     "hostLabel": "나 (호스트)",
     "hostBadge": "호스트",
     "hostBirthLabel": "내 생년월일",
-    "hostBirthHint": "호스트인 나도 케미 보드에 함께해요",
+    "hostBirthHint": "호스트인 나도 모임 궁합에 함께해요",
     "codeLabel": "참여 코드",
     "qrHint": "친구에게 링크·코드·QR을 공유해 초대하세요",
     "shareLink": "초대 링크 공유",
     "linkCopied": "링크가 복사됐어요",
-    "shareText": "케미 보드에 함께해요! 링크로 바로 합류",
+    "shareText": "모임 궁합에 함께해요! 링크로 바로 합류",
     "haveCode": "이미 코드를 받았나요?",
     "rosterTitle": "지금 모인 사람",
     "rosterCount": "{count}명 합류",
     "waitingMembers": "친구들이 들어오길 기다리는 중…",
     "createFailed": "방을 만들지 못했어요. 잠시 후 다시 시도해 주세요",
-    "openBoard": "케미 보드 열기",
+    "openBoard": "모임 궁합 열기",
     "reopen": "보드 다시 열기",
     "needTwo": "두 명 이상 모이면 보드를 열 수 있어요",
     "closeFriends": "친한친구 모드",
@@ -890,10 +890,10 @@
     "resumeExpired": "이전 모임이 만료됐어요. 새로 시작해요",
     "ttlNotice": "방은 만든 뒤 6시간이 지나면 닫혀요. 필요한 결과는 닫히기 전에 확인해요.",
     "myBirthBadge": "내 생일",
-    "boardTitle": "다같이 케미 보드",
+    "boardTitle": "모임 궁합",
     "roomNickname": "이 방에서 부르는 이름",
     "defaultNickname": "기본 이름",
-    "hostTtlHint": "호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요",
+    "hostTtlHint": "호스트인 나도 모임 궁합에 함께해요 · 방은 6시간 뒤 사라져요",
     "codeInput": "코드 입력",
     "newRoomCta": "새 방 만들기"
   },
@@ -923,18 +923,18 @@
     },
     "dating": {
       "headline": "오늘은 먼저\n말 걸기 좋은 날",
-      "scoreCaption": "오늘의 케미 점수",
+      "scoreCaption": "오늘의 궁합 점수",
       "reportCta": "자세한 리포트 보기"
     }
   },
   "board": {
-    "title": "케미 보드",
-    "topChemi": "오늘의 케미 1위",
+    "title": "모임 궁합",
+    "topChemi": "오늘의 궁합 1위",
     "shareAll": "전체 공유하기",
     "viewingCount": "{count}명이 함께 보는 중",
     "empty": "아직 보여줄 카드가 없어요",
     "queue": {
-      "head": "케미 보드 · {count}명",
+      "head": "모임 궁합 · {count}명",
       "step": "{n}단계 / 3",
       "act": {
         "gather": "모이기",
@@ -1010,7 +1010,7 @@
       "save": "이 멤버 저장",
       "entry": "지난 모임 ›",
       "listHead": "지난 모임",
-      "rowMeta": "{date} · 케미 보드 · {n}명",
+      "rowMeta": "{date} · 모임 궁합 · {n}명",
       "emptyTitle": "아직 다시 볼 모임이 없어요",
       "emptyHint": "저장된 모임 기록이 생기면 여기서 다시 봐요. 새 모임을 만들거나 받은 코드로 참여해요."
     },
@@ -1058,7 +1058,7 @@
       "help": "모인 사람들의 정보를 함께 살펴봤어요. 모두가 같은 성격이라는 뜻은 아니에요. 각자 공감하는 점이 있는지 이야기해 봐요."
     },
     "ranking": {
-      "title": "케미 순위",
+      "title": "궁합 순위",
       "rank": "{n}위",
       "empty": "아직 순위를 매길 페어가 없어요"
     },
@@ -1083,11 +1083,11 @@
     "ttlGeneral": "방은 만든 뒤 6시간이 지나면 사라져요.",
     "submit": "합류하기",
     "joined": "합류 완료!",
-    "waiting": "모임에 합류했어요. 두 명 이상이면 「케미 보드 열기」를 눌러요.",
+    "waiting": "모임에 합류했어요. 두 명 이상이면 「모임 궁합 열기」를 눌러요.",
     "needCode": "참여 코드를 입력해 주세요",
     "failed": "합류하지 못했어요. 코드를 확인해 주세요",
-    "appBridge": "내 오늘 케미 보러 가기",
-    "privacyNote": "생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요",
+    "appBridge": "내 오늘 궁합 보러 가기",
+    "privacyNote": "생년월일은 궁합 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요",
     "error": {
       "roomFull": "이 방은 참여할 수 있는 인원이 가득 찼어요. 초대한 사람에게 다른 방의 링크를 받아요.",
       "notFound": "방을 찾을 수 없어요",
@@ -1115,16 +1115,16 @@
       "done": "다 넣었어요"
     },
     "pair": {
-      "title": "케미를 완성했어요!",
+      "title": "궁합을 완성했어요!",
       "body": "{name}님과의 궁합에 쓸 내 입력을 마쳤어요. 결과는 상대의 화면에서 확인할 수 있어요.",
       "note": "함께 보고 있다면 상대 화면을 확인해요. 내 입력은 끝났으니 이 화면은 닫아도 돼요."
     },
     "gone": {
-      "body": "친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요."
+      "body": "친구들과 모임 궁합을 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요."
     },
     "nameExample": "예) 민아",
     "nameOptional": "부르는 이름 (선택)",
-    "readyHelp": "이 모임의 궁합 카드 화면을 다시 열 수 있어요. 「케미 보드 열기」를 누르면 카드 화면으로 돌아가요."
+    "readyHelp": "이 모임의 궁합 카드 화면을 다시 열 수 있어요. 「모임 궁합 열기」를 누르면 카드 화면으로 돌아가요."
   },
   "signal": {
     "action": {
@@ -1160,10 +1160,10 @@
     },
     "friend": {
       "bars": "티키타카 신호",
-      "traits": "성향 케미"
+      "traits": "성향 궁합"
     },
     "bond": {
-      "cta": "우정 케미 보기"
+      "cta": "우정 궁합 보기"
     },
     "date": {
       "cta": "설렘 시그널 보기"
@@ -1183,8 +1183,8 @@
       }
     },
     "coworker": {
-      "rankTitle": "오늘 동료 케미",
-      "empty": "함께 일하는 사람을 저장하면 오늘의 동료 케미 순위를 볼 수 있어요"
+      "rankTitle": "오늘 동료 궁합",
+      "empty": "함께 일하는 사람을 저장하면 오늘의 동료 궁합 순위를 볼 수 있어요"
     },
     "seating": {
       "aria": "원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
@@ -1221,22 +1221,22 @@
       "cta": "리포트에서 전부 열어보기"
     },
     "zodiacHarmony": {
-      "title": "띠 케미",
+      "title": "띠 궁합",
       "samhap": "띠로 본 궁합에서 잘 맞는 조합인 삼합에 해당해요.",
       "yukhap": "육합 — 서로 은근히 끌어당기는 짝이에요",
       "chung": "충 — 부딪히는 만큼 서로를 흔들어 깨우는 사이예요",
       "hyung": "형 — 긴장이 자극이 되기도 하는 관계예요",
       "hae": "해 — 오해가 생기기 쉬우니 대화로 풀어가요",
-      "none": "담백하게 무난한 띠 케미예요"
+      "none": "담백하게 무난한 띠 궁합이에요"
     },
     "ladder": {
       "title": "얼마나 알고 있나요",
       "badge": "{n}/4 단계",
-      "hint": "정보를 더할수록 더 깊은 케미가 열려요",
+      "hint": "정보를 더할수록 더 깊은 궁합이 열려요",
       "unlocked": "열림",
       "locked": "잠김",
       "l1": "이름·성향 메모",
-      "l2": "생년 → 띠 케미",
+      "l2": "생년 → 띠 궁합",
       "l3": "월·일 → 잘 맞는 5가지",
       "l4": "태어난 시 → 사주 정밀",
       "addHour": "태어난 시를 더하면 사주가 정밀해져요",
@@ -1244,7 +1244,7 @@
     },
     "tags": {
       "title": "성향 메모",
-      "note": "이 기기에만 저장돼요 · 케미 계산에는 쓰이지 않아요"
+      "note": "이 기기에만 저장돼요 · 궁합 계산에는 쓰이지 않아요"
     },
     "tag": {
       "cheerful": "유쾌한",
@@ -1259,14 +1259,14 @@
       "button": "완성 링크 만들기",
       "failed": "링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.",
       "shareLabel": "링크 공유",
-      "shareTitle": "케미 완성하기",
-      "shareText": "생일을 입력하면 우리 케미가 열려요.",
+      "shareTitle": "궁합 완성하기",
+      "shareText": "생일을 입력하면 우리 궁합이 열려요.",
       "copied": "복사됨",
       "qrHint": "상대 기기에서 링크를 열거나 QR을 스캔하면 돼요."
     }
   },
   "complete": {
-    "title": "누군가 당신과의 케미를 완성하려 해요",
+    "title": "누군가 당신과의 궁합을 완성하려 해요",
     "intro": "입력한 생일은 서버로 보내 초대한 사람이 저장한 내 정보에 추가해요. 이 정보는 두 사람의 궁합 계산에 쓸 수 있어요.",
     "submit": "생일 입력하고 완성",
     "successTitle": "완성됐어요",
@@ -1279,18 +1279,18 @@
     "cta": "우리도 해보기",
     "brand": "Yeona",
     "download": "이미지 저장",
-    "placeholder": "공유할 결과가 아직 없어요. 궁합이나 케미 보드에서 결과를 만든 뒤 공유할 수 있어요.",
+    "placeholder": "공유할 결과가 아직 없어요. 두 사람 궁합이나 모임 궁합에서 결과를 만든 뒤 공유할 수 있어요.",
     "backHome": "홈으로 돌아가기",
     "failed": "이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.",
     "sheet": {
       "pair": "{a} × {b}",
       "linkWith": "{link} · {pair}",
-      "cardCta": "우리 케미가 궁금하다면",
+      "cardCta": "우리 궁합이 궁금하다면",
       "cardCtaAction": "나도 보기 →",
       "linkPending": "링크를 만드는 중…",
       "copyLink": "링크 복사",
       "saveImage": "카드 이미지 저장",
-      "privacy": "링크를 열면 '나도 우리 케미 보기' 화면으로 이어져요. 리포트 본문·생년월일·상세 점수는 담기지 않고, 상대는 표시명·점수·등급만 봐요.",
+      "privacy": "링크를 열면 '나도 우리 궁합 보기' 화면으로 이어져요. 리포트 본문·생년월일·상세 점수는 담기지 않고, 상대는 표시명·점수·등급만 봐요.",
       "linkFailed": "링크를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.",
       "linkRateLimited": "잠시 뒤에 다시 만들어 주세요."
     },
@@ -1307,7 +1307,7 @@
   },
   "landing": {
     "fromSender": "친구가 보낸 카드예요. 표시명·점수·등급만 담겨 있어요.",
-    "cta": "나도 우리 케미 보기",
+    "cta": "나도 우리 궁합 보기",
     "loading": "카드를 여는 중…",
     "notFoundTitle": "카드를 찾을 수 없어요",
     "notFoundBody": "링크가 만료됐거나 잘못된 주소예요. 공유 링크는 7일 뒤에 사라져요.",
@@ -1413,8 +1413,8 @@
       "breakdownAria": "다섯 갈래 기여 방향 요약 — 끌어올림 {up}, 무난 {flat}, 조심 {down}",
       "elementTitle": "두 사람의 오행 흐름",
       "elementAria": "A {a}와/과 B {b}의 오행 관계 방향 다이어그램",
-      "forecastTitle": "앞으로 7일 케미 점수",
-      "forecastAria": "다가오는 7일 케미 점수 곡선 — 최고 {hi}, 최저 {lo}"
+      "forecastTitle": "앞으로 7일 궁합 점수",
+      "forecastAria": "다가오는 7일 궁합 점수 곡선 — 최고 {hi}, 최저 {lo}"
     },
     "elementRel": {
       "generate": "북돋는 흐름",
@@ -1473,7 +1473,7 @@
     "delete": "삭제",
     "addLabel": "사람 추가",
     "addTitle": "사람 추가",
-    "addHint": "이름만 적어도 되고, 생년월일을 더하면 케미를 볼 수 있어요",
+    "addHint": "이름만 적어도 되고, 생년월일을 더하면 궁합을 볼 수 있어요",
     "addSave": "추가하기",
     "addNeedInput": "이름이나 생년월일 중 하나는 넣어 주세요",
     "addFirstCta": "첫 사람 저장하기",
@@ -1482,13 +1482,13 @@
     "filterAll": "전체",
     "filterEmpty": "해당하는 사람이 없어요",
     "todayTitle": "오늘 잘 맞는 사람",
-    "todayScore": "케미 {score}",
-    "scoreLabel": "오늘의 케미",
-    "scoreName": "오늘의 케미 {score}",
-    "todayEmpty": "내 생일을 넣고 사람을 2명 이상 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요",
+    "todayScore": "궁합 {score}",
+    "scoreLabel": "오늘의 궁합",
+    "scoreName": "오늘의 궁합 {score}",
+    "todayEmpty": "내 생일을 넣고 사람을 2명 이상 저장하면 매일 궁합 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요",
     "oneSaved": "한 명을 저장했어요",
     "addMoreCta": "한 명 더 저장하기",
-    "todayEmptyWithBirth": "사람을 2명 이상 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요"
+    "todayEmptyWithBirth": "사람을 2명 이상 저장하면 매일 궁합 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요"
   },
   "personDetail": {
     "title": "사람 카드",
@@ -1498,17 +1498,17 @@
     "todaySignal": "오늘 이 사람과",
     "needBirthForSignal": "생년월일을 더하면 오늘 신호를 볼 수 있어요",
     "lockedMoreSignals": "월·일을 더하면 다섯 신호가 열려요",
-    "sparkTitle": "지난 7일 케미",
-    "sparkAria": "지난 7일 케미 추이 · 최고 {hi}, 최저 {lo}",
+    "sparkTitle": "지난 7일 궁합",
+    "sparkAria": "지난 7일 궁합 추이 · 최고 {hi}, 최저 {lo}",
     "meetupsTitle": "함께한 모임",
-    "meetupsEmpty": "아직 함께한 모임이 없어요 · 케미 보드에서 만나면 여기에 쌓여요",
+    "meetupsEmpty": "아직 함께한 모임이 없어요 · 모임 궁합에서 만나면 여기에 쌓여요",
     "linksTitle": "더 보기",
     "coupleLink": "이 사람과 궁합 보기",
-    "sparkGrowing": "오늘 케미는 지난 6일 평균 이상이에요",
-    "sparkResting": "오늘 케미는 지난 6일 평균보다 낮아요. 내일 다시 봐요",
+    "sparkGrowing": "오늘 궁합은 지난 6일 평균 이상이에요",
+    "sparkResting": "오늘 궁합은 지난 6일 평균보다 낮아요. 내일 다시 봐요",
     "deleteConfirm": "‘{name}’님을 삭제할까요? 되돌릴 수 없어요",
     "deleteConfirmYes": "삭제할게요",
-    "zodiacHint": "생년을 알면 띠 케미가 열려요",
+    "zodiacHint": "생년을 알면 띠 궁합이 열려요",
     "sparkToday": "오늘",
     "sparkBasis": "저장하기 전 날도 생일로 계산했어요",
     "todayScore": "{score}점"
@@ -1568,7 +1568,7 @@
     "blocked": "조금 더 자란 뒤에 다시 만나요"
   },
   "card": {
-    "bestMatch": "최고의 케미",
+    "bestMatch": "최고의 궁합",
     "villain": "오늘의 빌런",
     "whoPays": "오늘 술값은",
     "seating": "자리 배치",
@@ -1656,7 +1656,7 @@
     }
   },
   "entry": {
-    "reveal": "함께 케미 보기",
+    "reveal": "함께 궁합 보기",
     "selfPrefillNote": "저장된 내 정보로 운세를 봐요. 바꾸려면 수정을 눌러요.",
     "hourTitle": "태어난 시",
     "hourNote": "태어난 시각을 알면 사주 풀이에 함께 반영해요.",
@@ -1670,12 +1670,12 @@
       "selfBadge": "나",
       "friendBadge": "친",
       "friendBirth": "친구 생년월일",
-      "soloNote": "혼자 시작하면 내 케미부터 보고, 친구는 링크로 초대해요",
+      "soloNote": "혼자 시작하면 내 궁합부터 보고, 친구는 링크로 초대해요",
       "pairTitle": "두 친구의 궁합을 봐요",
       "pairSub": "내 정보 대신 두 친구의 생일을 각각 입력해 궁합을 봐요.",
       "pairBirthA": "친구 A 생년월일",
       "pairBirthB": "친구 B 생년월일",
-      "pairReveal": "두 친구 케미 보기",
+      "pairReveal": "두 친구 궁합 보기",
       "pairNote": "두 친구의 생년월일은 저장되지 않아요",
       "aLabel": "A",
       "bLabel": "B"
@@ -1684,7 +1684,7 @@
       "tag": "소개팅",
       "title": "만날 사람과 궁합을 봐요",
       "partnerBirth": "상대 생년월일",
-      "soloNote": "먼저 내 케미부터 보고, 상대는 링크로 초대할 수 있어요"
+      "soloNote": "먼저 내 궁합부터 보고, 상대는 링크로 초대할 수 있어요"
     },
     "work": {
       "tag": "회의",

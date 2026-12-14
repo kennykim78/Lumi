@@ -130,7 +130,7 @@ function runRoomGone(errorCode) {
 /* 리터럴 기대값 — 구현에서 복사하지 않고 정본 구조(h1 → 고지 p → 다음 행동 p → 버튼 → 홈 링크)를 손으로 적었다. */
 // RC39 5a-r1: 없는 방/만료는 일반 TTL. 두 문단과 복구 동작 잠금은 그대로 유지.
 const TTL_LITERAL = '방은 만든 뒤 6시간이 지나면 사라져요.';
-const BODY_LITERAL = '친구들과 케미를 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요.';
+const BODY_LITERAL = '친구들과 모임 궁합을 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요.';
 
 for (const [code, h1Key] of [['room_expired', 'join.error.expired'], ['room_not_found', 'join.error.notFound']]) {
   test(`JG6 — 사라짐 화면(${code}): h1 뒤 정확히 두 문단 — 고지 다음 행동, 합침·중복·삭제 0`, () => {

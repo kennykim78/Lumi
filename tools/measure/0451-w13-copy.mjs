@@ -1,5 +1,6 @@
 // W13 표시 수정과 문구를 검증하고 W12 완료 상태로 되돌리는 시험 전용 사슬.
 import {afterCopy21} from './0456-copy21-copy.mjs';
+import {beforeMeetupNameBoardDOM} from './0481-meetupname-copy.mjs';
 import {strictKeys} from '../_strict-keys.mjs';
 import {w14Rows,beforeW14Copy,beforeW14Source} from './0451-w14-copy.mjs';
 import assert from 'node:assert/strict';
@@ -30,7 +31,7 @@ export function beforeW13Source(file,source){
  assert.equal(createHash('sha256').update(source.replaceAll('\r\n','\n')).digest('hex'),row.beforeSha256,'W13 계산·시드·전송·저장 보존: '+file);return source;
 }
 export function beforeW13BoardDOM(serialized){
- const data=JSON.parse(serialized);
+ const data=JSON.parse(beforeMeetupNameBoardDOM(serialized));// 0481 이 사슬 머리라 먼저 되돌린다
  function visit(n){for(const r of w14Rows.filter(r=>r.key.startsWith('board.')))if(n.tx===r.after)n.tx=r.before;for(const r of w13Rows.filter(r=>r.key.startsWith('board.emptySlot.')))if(n.tx===r.after)n.tx=r.before;for(const child of n.k)visit(child);}
  for(const row of data)visit(row.dom);return JSON.stringify(data);
 }

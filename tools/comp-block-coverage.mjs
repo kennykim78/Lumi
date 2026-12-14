@@ -208,6 +208,42 @@ export const COPY_0451_ANCHORS = [
   ['1e', '점수의 근거', '점수의 근거를 살펴봐요'], // report.group.strengths
 ];
 
+/**
+ * 0481 「케미」 → 「모임 궁합」·「궁합」 (Kenny 확정 · 2026-12-14) — 0451③ 와 같은 꼴의 [아트보드, 컴프의 옛 문장, 제품의 새 문장].
+ * 컴프가 새 문장을 들여오면 그 줄을 지우고 매니페스트 앵커를 옮긴다(시험이 운다).
+ */
+export const COPY_0481_ANCHORS = [
+  ['6c', '먼저 내 케미부터 볼게요', '먼저 내 궁합부터 볼게요'], // couple.halfResult
+  ['6c', '오늘 나의 케미 유형', '오늘 나의 궁합 유형'], // summon.selfType
+  ['6c', '너와 최고 케미는', '너와 최고 궁합은'], // summon.selfLead
+  ['6d', '둘의 케미가 완성됐어요!', '둘의 궁합이 완성됐어요!'], // couple.unlocked
+  ['6b', '케미 보드 열기', '모임 궁합 열기'], // party.openBoard
+  ['6e', '케미를 완성했어요!', '궁합을 완성했어요!'], // join.pair.title
+  ['5c', '그날의 케미', '그날의 궁합'], // history.topPairsLabel
+  ['5b', '케미 보드 열기', '모임 궁합 열기'], // party.openBoard
+  ['5b', '내 오늘 케미 보러 가기', '내 오늘 궁합 보러 가기'], // join.appBridge
+  ['5a', '생년월일은 케미 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요', '생년월일은 궁합 계산에만 쓰고, 다른 사람에겐 이름·점수만 보여요'], // join.privacyNote
+  ['6f', '나와의 케미 보기', '나와의 궁합 보기'], // curious.toCouple
+  ['8d', '함께 케미 보기', '함께 궁합 보기'], // entry.reveal
+  ['8d', '먼저 내 케미부터 보고, 상대는 링크로 초대할 수 있어요', '먼저 내 궁합부터 보고, 상대는 링크로 초대할 수 있어요'], // entry.date.soloNote
+  ['4d', '지난 7일 케미', '지난 7일 궁합'], // personDetail.sparkTitle
+  ['4d', '띠 케미', '띠 궁합'], // signal.zodiacHarmony.title
+  ['8a', '케미 보드', '모임 궁합'], // party.title
+  ['8a', '다같이 케미 보드', '모임 궁합'], // party.boardTitle
+  ['8a', '호스트인 나도 케미 보드에 함께해요 · 방은 6시간 뒤 사라져요', '호스트인 나도 모임 궁합에 함께해요 · 방은 6시간 뒤 사라져요'], // party.hostTtlHint
+  ['3c', '오늘의 케미 점수', '오늘의 궁합 점수'], // result.dating.scoreCaption
+  ['8c', '함께 케미 보기', '함께 궁합 보기'], // entry.reveal
+  ['8c', '혼자 시작하면 내 케미부터 보고, 친구는 링크로 초대해요', '혼자 시작하면 내 궁합부터 보고, 친구는 링크로 초대해요'], // entry.friend.soloNote
+  ['2a', '케미 보드', '모임 궁합'], // board.title
+  ['7a', '케미 보드', '모임 궁합'], // board.title
+  ['3d', '오늘의 케미 1위', '오늘의 궁합 1위'], // board.topChemi
+];
+/** 0481 — 앞서 승인한 새 문장이 다시 바뀐 것. 근거(교정 표 줄)는 그대로 두고 「제품이 그릴 문장」만 옮긴다. */
+export const COPY_0481_RENAMES = new Map([
+  ['한 명 더 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요', '한 명 더 저장하면 매일 궁합 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요'], // dailyPeople.nudgeOne
+]);
+const neuOf = (r) => COPY_0481_RENAMES.get(r.neu) ?? r.neu;
+
 /** 디렉터리가 없으면 던진다 — 「표 0 개」는 「표가 없다」가 아니라 「못 읽었다」일 수 있다. */
 export function loadCorrections(dir = CORRECTION_DIR) {
   if (!existsSync(dir)) throw new Error(`교정 표 디렉터리 없음: ${dir}`);
@@ -580,20 +616,21 @@ export function coverage(live, corrections = loadCorrections()) {
   const rows = [];
   const allCorr = corrections.flatMap((t) => t.rows);
   const approved0451 = COPY_0451_ANCHORS.map(([art, old, neu]) => ({ art, old, neu, file: '0451③' }));
+  const approved0481 = COPY_0481_ANCHORS.map(([art, old, neu]) => ({ art, old, neu, file: '0481' }));
   const consumed = new Set();   // 소비된 교정 행(객체)
   /** 수락 여부 — pending 서랍 ∪ 교정 표(구 = 앵커 · 신 = 제품 i18n 실재 · 앵커는 이미 i18n 에 없음). */
   const acceptedFor = (art, anchor) => {
     if (I18N_VALUES.includes(anchor)) return null;   // 제품이 아직 그 문장이면 교정 대상이 아니다
     const rc = allCorr.filter((r) => r.art === art && r.old === anchor);
-    const hit = rc.length ? rc : approved0451.filter((r) => r.art === art && r.old === anchor);
+    const hit = rc.length ? rc : [...approved0451, ...approved0481].filter((r) => r.art === art && r.old === anchor);
     if (!hit.length) return null;
-    if (new Set(hit.map((r) => r.neu)).size > 1) {
+    if (new Set(hit.map(neuOf)).size > 1) {
       throw new Error(`교정 표 모순: ${art} "${anchor}" 의 신 문장이 ${hit.length} 행에서 갈린다 — ${hit.map((r) => `${r.file}:"${r.neu}"`).join(' · ')}`);
     }
     return hit;
   };
   const isCopyCovered = (art, anchor) => ANCHOR_COPY_PENDING.some(([a, t]) => a === art && t === anchor)
-    || (acceptedFor(art, anchor) || []).some((r) => I18N_VALUES.includes(r.neu));
+    || (acceptedFor(art, anchor) || []).some((r) => I18N_VALUES.includes(neuOf(r)));
   for (const [art, mirrorPath] of Object.entries(ART_MIRROR)) {
     const declared = BLOCKS.filter((b) => appliesTo(b, art));
     // ★ SOURCE-MISSING 은 **앵커 유무와 무관**하게 먼저 판정한다.
@@ -640,7 +677,7 @@ export function coverage(live, corrections = loadCorrections()) {
         rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'ANCHOR-NOT-IN-I18N' });
         // 표는 이 앵커를 안다(구 = 앵커) — 그런데 신 문장이 제품에 없다 = 제품이 안 따라왔거나 표가 틀렸다. 이유를 따로 낸다.
         const hit = acceptedFor(art, a.anchor);
-        if (hit) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'CORRECTION-NEW-NOT-IN-I18N', sample: `${hit[0].file}: "${hit[0].neu}"` });
+        if (hit) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: 'CORRECTION-NEW-NOT-IN-I18N', sample: `${hit[0].file}: "${neuOf(hit[0])}"` });
       }
       /**
        * ★ 매칭 **강도**를 따로 센다(2026-08-06).
@@ -700,11 +737,11 @@ export function coverage(live, corrections = loadCorrections()) {
        *   4b 가 주석으로 통과했다(qa M12 · 시험 m-comment). 그 구멍은 renderedBy 가 주석 뺀 소스(readCode)를 보게 해서 닫았다.
        *   신 문장이 둘 이상(표 여러 줄)이어도 acceptedFor 가 같은 신 문장임을 이미 강제한다. */
       const drawn = isCopyCovered(art, a.anchor) && acceptedFor(art, a.anchor)
-        ? [...new Set(acceptedFor(art, a.anchor).map((r) => r.neu))]
+        ? [...new Set(acceptedFor(art, a.anchor).map(neuOf))]
         : [a.anchor];
       // 0451③ rows keep the same evidence strength as the original anchor; the stricter rule is for RC tables.
       const accepted = isCopyCovered(art, a.anchor) && !!acceptedFor(art, a.anchor)
-        && acceptedFor(art, a.anchor)[0].file !== '0451③';
+        && !['0451③', '0481'].includes(acceptedFor(art, a.anchor)[0].file);
       /* ★2026-11-23(qa M12) — 인정 앵커는 **주석 뺀 소스**로 보고, 'unverifiable' 을 렌더로 치지 않는다.
        *   실측 두 길: ① onboarding.js 머리 주석의 「부르는 이름」 ② app.js 가 같은 값의 다른 키(`birth.nickname`)를 갖고
        *   mountOnboarding 을 부르기만 해도(인자 밖) 'unverifiable'(참 같은 문자열)이 나와 렌더로 셌다. 인정 행은 `_COPYACCEPTED` 로
@@ -722,7 +759,7 @@ export function coverage(live, corrections = loadCorrections()) {
       else if (isCopyCovered(art, a.anchor)) {
         const hit = acceptedFor(art, a.anchor);
         for (const r of hit) consumed.add(r);
-        rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_COPYACCEPTED', sample: `${hit[0].file} → "${hit[0].neu}"` });
+        rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_COPYACCEPTED', sample: `${hit[0].file} → "${neuOf(hit[0])}"` });
       }
       else if (INTENDED_DIFF.some(([x, t]) => x === art && t === a.anchor)) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_INTENDED' });
       else if (rendered) rows.push({ art, anchor: a.anchor, owner: a.owner, verdict: '_HOW', sample: how });

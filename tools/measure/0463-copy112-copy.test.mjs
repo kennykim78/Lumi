@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {beforeMeetupName} from './0481-meetupname-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {copy112Rows,copy112Version,copy112Overlaps,afterCopy112,beforeCopy112,beforeCopy112Source,COPY112_SOURCE,getAt112} from './0463-copy112-copy.mjs';
@@ -8,7 +9,9 @@ import {beforeCopy113m} from './0478-copy113m-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {resolveParticles} from '../../locale/ko/particles.js';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
-const json=p=>JSON.parse(read(p));
+// 0481(「케미」→「모임 궁합」·「궁합」)이 사슬 머리라 먼저 되돌려, 이 층과 그 아래 층이 만든 상태를 본다.
+const rawJson=p=>JSON.parse(read(p));
+const json=p=>beforeMeetupName(p,rawJson(p));
 const SC='content/ko/scenario.json',I18N='i18n/ko.json',VER='content/ko/_versions.json',APP='web/app.js';
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
 const plain=json('tools/copy-plain.baseline.json');

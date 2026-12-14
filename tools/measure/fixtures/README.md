@@ -135,4 +135,5 @@
 | `0478-copy113m.json` | 11-3m — 98칸 전후(file·key·before·after) + 팩 버전 3(daily-people 5→6 · scenario 19→20 · delta 2→3) + 대상 밖 값 보존 지문 + 겹침 5(0462) + strict 제외 5칸(사유 규칙) | 0478 층의 정본(되돌리기·현재 값 대조) | 판정서(261212_1747_judge-daily) | `0478-copy113m-copy.test.mjs` |
 | `0479-copy113n.json` | 11-3n — chemistry.json 23칸 전후(file·key·before·after) + 팩 버전 1(chemistry 7→8) + 대상 밖 값 보존 지문 + 겹침 5(0467) | 0479 층의 정본(되돌리기·현재 값 대조) | 판정서(261212_2117_judge-chem30) | `0479-copy113n-copy.test.mjs` |
 | `0480-copy113o.json` | 11-3o — report.r_input.1 전후 1행 + i18n 새 묶음(ko·vi) + 대상 밖 값 보존 지문 | 0480 층의 정본(되돌리기·현재 값 대조) | 판정서(261212_1747_judge-daily) | `0480-copy113o-copy.test.mjs` |
+| `0481-meetupname.json` | 「모임 궁합」 이름 바꾸기 — 176칸 전후(file·path·before·after) + 팩 버전 7 + 대상 밖 값 보존 지문 | 0481 층의 정본(되돌리기·현재 값 대조) | Kenny 확정 이름 | `0481-meetupname-copy.test.mjs` |
 | `0466-copy113c.json` | 11-3c — 문구 7칸 전후(file·key·before·after; timeline 3·tarot 2·ritual 2) + 팩 버전 3(timeline 3→4·tarot 5→6·ritual 1→2) + 대상 밖 값 보존 지문(file·count·sha256) + 겹침 목록(빈 배열) | 전후 사슬·행 7 고정 | 11-3c 판정서(261211_1650_judge113c) | `0466-copy113c-copy.test.mjs` |

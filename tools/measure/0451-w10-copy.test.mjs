@@ -27,7 +27,7 @@ test('W10 환영 1 + P1-3 21셀: 독립 기대값·전후표·생성·범위 밖
  }
  const bad=structuredClone(before);bad['i18n/ko.json'].onboarding.welcomeSub+=' 오류';assert.throws(()=>buildW10(bad),/이전 값/);
  const approved=json('docs/copy-w10-1201-approved.json');approved['i18n/ko.json']['board.cardHelp']+=' 오류';assert.throws(()=>buildW10(before,approved),/확정 원본/);
- const version=json('content/ko/_versions.json');version.party++;assert.throws(()=>beforeW10Copy('content/ko/_versions.json',version),/버전 전체/);
+ const version=json('content/ko/_versions.json');version.fortune++;/* 0481 이 party 를 먼저 판정하므로 그 밖의 팩으로 「버전 전체 불변」을 잰다 */assert.throws(()=>beforeW10Copy('content/ko/_versions.json',version),/버전 전체/);
 });
 test('W10 exact strict·위반 0·기준선 3행 감소·검출 변조 유지',()=>{
  const b=loadBaseline(),docs=readDocuments(),result=audit(docs,b);

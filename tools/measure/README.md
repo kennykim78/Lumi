@@ -35,10 +35,12 @@
 | `0478-copy113m-copy.mjs` | 11-3m — 홈 사람 한 줄(daily-people 74)·friend.ment 6칸·점수 변화 문구(delta 10)·_v2 리포트 7·걸음 1 = 98칸 전후 행 + beforeCopy113m(현재 값 → 0477 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 3(daily-people·scenario·delta) + 대상 밖 값 보존 지문. 0462 의 friend.ment line 5칸과 겹친다. report.r_input.1 은 슬롯 조립 수정이 필요해 제외. friend.ment[3].line 은 판정서(261212_1747_judge-daily)가 예시 글 없이 권고만 적어 직접 썼다. | 11-3m fixture |
 | `0479-copy113n-copy.mjs` | 11-3n — 케미 팩 chemistry.json 의 template 23칸(사실 문제 20 + 설명체 3) 전후 행 + beforeCopy113n(현재 값 → 0478 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞) + 팩 버전 1(chemistry 7→8) + 대상 밖 값 보존 지문. 판정서(261212_2117_judge-chem30) 의 고칠 문장 그대로. 0467 의 5칸(32·60·136·138·141)과 겹친다. | 11-3n fixture |
 | `0480-copy113o-copy.mjs` | 11-3o — _v2 report.json report.r_input.1 1칸 전후 + i18n ko·vi 새 묶음 v2steps.reportReceived + beforeCopy113o(0479 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞). 팩 버전 변화 0(_v2 는 _versions.json 밖). 판정서(261212_1747_judge-daily) 의 고칠 문장 그대로. | 11-3o fixture |
+| `0481-meetupname-copy.mjs` | 그룹 기능 화면 이름 「모임 궁합」(두 사람은 「궁합」) — i18n ko·vi·콘텐츠 팩 176칸 전후 + 팩 버전 7 + beforeMeetupName(0480 직후 값 되돌리기 · 낯선 값은 던짐 · 사슬 맨 앞)·afterMeetupName. 키·저장 값 변화 0. | 0481 fixture |
 | `0477-copy113l-copy.test.mjs` | 144행 수·kind 별 수·버전·배열 174·구조 보존 지문·45자 이하·자리표시자 전후 동일·spicy 14칸 거절/동의 여지·strict 144건 등재·왕복/낯선 값 던짐·사슬 0477→…→0467(chemistry 7→6→5)·겹침 0. 실제 렌더·이름 치환 조합·좁은 화면·이해도는 관측 밖. | 11-3l fixture |
 | `0478-copy113m-copy.test.mjs` | 98행 파일별 수·버전 3·구조 보존 지문·문장 규칙(제외 5칸은 적힌 규칙만 적중)·자리표시자 전후 동일·friend.ment 따옴표 == copy·strict 93칸 등재/제외 5칸 0·왕복/낯선 값 던짐·사슬·겹침 5. 실제 렌더·이름 치환 조합·좁은 화면·이해도는 관측 밖. | 11-3m fixture |
 | `0479-copy113n-copy.test.mjs` | 23행 수·kind 별 수·버전·배열 174·구조 보존 지문·45자 이하·자리표시자 전후 동일·strict 23건 등재·왕복/낯선 값 던짐·사슬 0479→…→0467(chemistry 8→7→6→5)·겹침 5. 실제 렌더·이름 치환 조합·좁은 화면·이해도는 관측 밖. | 11-3n fixture |
 | `0480-copy113o-copy.test.mjs` | 1칸·i18n 두 문장·대상 밖 지문·strict 3건·되돌림/낯선 값 던짐 + 「받은 것」 조립 결과(생일만·생일+시각·음력 윤달 모름 · 가운뎃점 0 · 남은 자리표시 0). 실브라우저 줄바꿈·좁은 화면·이해도는 관측 밖. | 11-3o fixture |
+| `0481-meetupname-copy.test.mjs` | 현재 값·자리표시자·옛 낱말 0·대상 밖 지문·팩 버전·되돌림/낯선 값 던짐. 화면 줄바꿈·베트남어 자연스러움은 관측 밖. | 0481 fixture |
 | `0466-copy113c-copy.test.mjs` | 7칸 파일별 수·버전 3(fortune·zodiac 불변)·보존 지문·타로 같은 줄 name/keywords·리추얼 id/lines 8·45자 이하·strict 7건 등재·왕복/낯선 값 던짐·사슬 11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3c fixture |
 
 > 규칙(`0198 §1-①` · 감독 판정): ★**보고서가 인용하는 수의 스크립트는 여기 커밋되어 있어야 한다.**

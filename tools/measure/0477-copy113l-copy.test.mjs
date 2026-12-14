@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {beforeMeetupName} from './0481-meetupname-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -7,7 +8,9 @@ import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {beforeCopy113n} from './0479-copy113n-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
-const json=p=>JSON.parse(read(p));
+// 0481(「케미」→「모임 궁합」·「궁합」)이 사슬 머리라 먼저 되돌려, 이 층과 그 아래 층이 만든 상태를 본다.
+const rawJson=p=>JSON.parse(read(p));
+const json=p=>beforeMeetupName(p,rawJson(p));
 const VER='content/ko/_versions.json',CH='content/ko/chemistry.json';
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
 const plain=json('tools/copy-plain.baseline.json');

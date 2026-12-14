@@ -1,7 +1,7 @@
 /**
- * DS-2b1 ② B-5 숫자(0432 §3-2 · 0431 §3-2 ② · 정본 = 반입본 RC36-Z 2a) — 숫자 옆 「오늘의 케미」 **라벨만** 채택.
+ * DS-2b1 ② B-5 숫자(0432 §3-2 · 0431 §3-2 ② · 정본 = 반입본 RC36-Z 2a) — 숫자 옆 「오늘의 궁합」 **라벨만** 채택.
  *   · 라벨 = 섹션/그룹에 **공통 한 줄**(홈 「오늘의 사람」 카드 묶음 · 사람 목록 묶음) · 행/카드마다 긴 라벨 0.
- *   · 접근 이름 = 「오늘의 케미 {score}」(`people.scoreName` · `t()` 이름 보간) — 점수 칸이 `role="img"` + `aria-label`.
+ *   · 접근 이름 = 「오늘의 궁합 {score}」(`people.scoreName` · `t()` 이름 보간) — 점수 칸이 `role="img"` + `aria-label`.
  *   · ⛔반려(분모 · 해명은 숫자를 성적표로 키운다): 「/ 100」 · 「오늘 기준 · 1–100」 · 「관계의 좋고 나쁨을 정하는 점수는 아니에요」 — **어디에도 없다**(마크업 · ko · vi).
  *   · 엔진 값 불변 — 숫자 글자 = ctx 의 score 그대로.
  *
@@ -31,7 +31,7 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
 
-const LABEL = '오늘의 케미';
+const LABEL = '오늘의 궁합';
 const BANNED = ['/ 100', '/100', '오늘 기준', '1–100', '1-100', '정하는 점수는 아니에요', '좋고 나쁨'];
 const count = (s, sub) => s.split(sub).length - 1;
 
@@ -45,35 +45,35 @@ const list = (scores) => peopleListHtml({ hasAnyPeople: true, filters: [{ value:
 
 test('S0 키 — ko 두 키 글자 · vi 패리티 · 반려 글자가 ko · vi 값 어디에도 없다', () => {
   assert.equal(KO.people.scoreLabel, LABEL);
-  assert.equal(KO.people.scoreName, '오늘의 케미 {score}');
+  assert.equal(KO.people.scoreName, '오늘의 궁합 {score}');
   assert.equal(typeof VI.people.scoreLabel, 'string');
   assert.equal(typeof VI.people.scoreName, 'string');
   assert.ok(VI.people.scoreName.includes('{score}'), 'vi 접근 이름에 {score} 보간이 없다');
   const flat = (o, out = []) => { for (const v of Object.values(o)) { if (v && typeof v === 'object') flat(v, out); else if (typeof v === 'string') out.push(v); } return out; };
   const hits = [...flat(KO), ...flat(VI)].filter((v) => BANNED.some((b) => v.includes(b)));
   assert.deepEqual(hits, [], `반려 글자가 i18n 값에 있다: ${hits.join(' | ')}`);
-  assert.equal(t('people.scoreName', { score: 42 }), '오늘의 케미 42', '이름 보간');
+  assert.equal(t('people.scoreName', { score: 42 }), '오늘의 궁합 42', '이름 보간');
 });
 
 test('S1 홈 — 공통 라벨 줄 정확히 1 · 카드마다 접근 이름 · 라벨 = 안내 글자 토큰 · 숫자 = score', () => {
   const h = home();
-  const labelLines = [...h.matchAll(/<div style="([^"]*)">오늘의 케미<\/div>/g)];
+  const labelLines = [...h.matchAll(/<div style="([^"]*)">오늘의 궁합<\/div>/g)];
   assert.equal(labelLines.length, 1, `공통 라벨 줄이 ${labelLines.length} 개(1 이어야 한다)`);
   assert.match(labelLines[0][1], /color:var\(--action-help-fg\)/, '라벨이 안내 글자 토큰이 아니다');
-  assert.equal(count(h, 'aria-label="오늘의 케미 88"'), 1);
-  assert.equal(count(h, 'aria-label="오늘의 케미 71"'), 1);
-  assert.equal(count(h, 'role="img" aria-label="오늘의 케미 '), 2, '점수 칸 role=img 수');
-  assert.ok(h.indexOf('>오늘의 케미</div>') < h.indexOf('data-act="person"'), '라벨 줄이 카드 묶음 앞이 아니다');
+  assert.equal(count(h, 'aria-label="오늘의 궁합 88"'), 1);
+  assert.equal(count(h, 'aria-label="오늘의 궁합 71"'), 1);
+  assert.equal(count(h, 'role="img" aria-label="오늘의 궁합 '), 2, '점수 칸 role=img 수');
+  assert.ok(h.indexOf('>오늘의 궁합</div>') < h.indexOf('data-act="person"'), '라벨 줄이 카드 묶음 앞이 아니다');
   assert.match(h, /line-height:1;">88<\/span>/, '숫자 글자 = score 88');
   assert.match(h, /line-height:1;">71<\/span>/, '숫자 글자 = score 71');
 });
 
 test('S2 사람 목록 — 점수 있는 행에만 접근 이름 · 공통 라벨 줄 1 · 점수 0 행이면 라벨 0', () => {
   const l = list([80, null, 62]);
-  assert.equal(count(l, 'aria-label="오늘의 케미 80"'), 1);
-  assert.equal(count(l, 'aria-label="오늘의 케미 62"'), 1);
-  assert.equal(count(l, 'role="img" aria-label="오늘의 케미 '), 2, '점수 없는 행에 role=img 가 섰다');
-  const labelLines = [...l.matchAll(/<div style="([^"]*)">오늘의 케미<\/div>/g)];
+  assert.equal(count(l, 'aria-label="오늘의 궁합 80"'), 1);
+  assert.equal(count(l, 'aria-label="오늘의 궁합 62"'), 1);
+  assert.equal(count(l, 'role="img" aria-label="오늘의 궁합 '), 2, '점수 없는 행에 role=img 가 섰다');
+  const labelLines = [...l.matchAll(/<div style="([^"]*)">오늘의 궁합<\/div>/g)];
   assert.equal(labelLines.length, 1, `공통 라벨 줄 ${labelLines.length}`);
   assert.match(labelLines[0][1], /color:var\(--action-help-fg\)/);
   assert.match(l, /font-weight:300;">80<\/span>/, '숫자 글자 = score 80');

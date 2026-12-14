@@ -1,7 +1,7 @@
 {
   "name": "Yeona",
   "short_name": "Yeona",
-  "description": "오늘의 흐름, 우리의 케미",
+  "description": "오늘의 흐름, 우리의 궁합",
   "lang": "ko",
   "start_url": "/public/index.html",
   "scope": "/",
