@@ -31,7 +31,8 @@ const PACK = read('step');
 const ALT = read(ALT_PACK);
 
 const Q_KEYS = [...Object.values(Q_COUPLE), ...Object.values(Q_FIRST_BY_FACE)];
-const BODY_KEYS = [];
+const BODY_KEYS = [ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND, UNDERSTAND_BY_BAND, STORY_BY_BAND,
+  COUPLE_INTERP.tension, COUPLE_INTERP.flow, COUPLE_INTERP.understand].flatMap((m) => Object.values(m));
 /** 칸마다 다른 표현 수 — 질문 2(3일 주기) · 판정 문장 6(7일 주기). */
 const EXTRA = new Map([...Q_KEYS.map((k) => [k, 2]), ...BODY_KEYS.map((k) => [k, 6])]);
 const linesOf = (key) => [PACK[key], ...Array.from({ length: EXTRA.get(key) || 0 }, (_, i) => ALT[altKey(key, i + 1)])];
@@ -107,8 +108,10 @@ test('RT3 ★같은 두 사람 · 같은 판정 — 후보 수만큼의 날 동�
     }
   }
   assert.ok(windows > 0, '본 창이 0 이다');
-  /* 주기 값 잠금 — 질문 3일. */
+  /* 주기 값 잠금 — 질문 3일 · 본문 7일(요구 = 같은 판정이면 7일 동안 반복 0). */
   for (const key of Q_KEYS) assert.equal(linesOf(key).length, 3, key);
+  assert.equal(new Set(BODY_KEYS).size, 39, '본문 칸 수');
+  for (const key of BODY_KEYS) assert.equal(linesOf(key).length, 7, key);
   tc.diagnostic(`본 날짜 창 ${windows}`);
 });
 

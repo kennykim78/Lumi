@@ -33,6 +33,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { judgePair } from '../engine/judge.js';
+import { pairDeckId } from '../engine/tarot2/spread.js';
+import { rotateLine } from './v2CoupleRotate.js';
 import { FIXED_DATE } from '../tools/harness-clock.mjs';
 import { attractKeyOf } from './screens/v2-couple-steps.js';
 import { ATTRACT } from './v2CoupleKeys.js';
@@ -42,6 +44,8 @@ const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+/* 2026-12-14 (f) — 본문은 날마다 다른 표현이 선다. 기대 글자도 같은 날·같은 두 사람 값으로 고른다. */
+const ALT = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/couplealt.json'), 'utf8'));
 const COMP_13B = 'incoming/RC21-I-couple.dc.html';
 const COMP_7E = 'live-Lumi-v2.dc.html';
 
@@ -99,7 +103,8 @@ function expected(s) {
   const sup = p.relation.natal.aToB;
   return {
     attractKey: sup ? attractKeyOf(sup) : null,
-    attract: sup ? PACK[ATTRACT[attractKeyOf(sup)]] : null,
+    attract: sup ? rotateLine(PACK[ATTRACT[attractKeyOf(sup)]], ATTRACT[attractKeyOf(sup)],
+      { alt: ALT, pairId: pairDeckId(`p:${s.me.birth}`, `p:${s.target}`), date: FIXED_DATE }) : null,
     signal0: { me: PACK[signal0KeyOf(p.a)], them: PACK[signal0KeyOf(p.b)] },
   };
 }

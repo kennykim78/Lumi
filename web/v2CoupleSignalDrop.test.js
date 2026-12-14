@@ -33,11 +33,15 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
 import { judgePair } from '../engine/judge.js';
+import { pairDeckId } from '../engine/tarot2/spread.js';
+import { rotateLine } from './v2CoupleRotate.js';
 import { COUPLE_INTERP, COUPLE_BANDS } from './v2CoupleKeys.js';
 import { fontsInPage } from './v2FontProbe.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+/* 2026-12-14 (f) — {interp} 는 날마다 다른 표현이 선다. 기대 글자도 같은 날·같은 두 사람 값으로 고른다. */
+const ALT = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/couplealt.json'), 'utf8'));
 const RETIRED = JSON.parse(readFileSync(join(ROOT, '.Lumi_doc/retired/0288-step-keys.json'), 'utf8'));
 const SCREEN_REL = '/web/screens/v2-couple-steps.js';
 const SCREEN_SRC = readFileSync(join(ROOT, 'web/screens/v2-couple-steps.js'), 'utf8');
@@ -146,7 +150,9 @@ test('P0-b ★보존 바늘 15 가 칸마다 하나 · 비지 않고 · 겹치�
     assert.equal(typeof PACK[key], 'string', `팩에 ${key} 가 없다`);
     assert.ok(PACK[key].length > 0, `${key} interp 글자가 비어 있다`);
     /* interp 가 바늘을 품으면 「signal 0」 판정이 interp 때문에 거짓 빨강이 된다 — 미리 막는다. */
-    for (const n of SIGNAL_NEEDLES) assert.ok(!PACK[key].includes(n.text), `${key} interp 가 ${n.key} 를 품는다`);
+    const lines = [PACK[key], ...Object.entries(ALT).filter(([k]) => k.startsWith(`couplealt.${key}.`)).map(([, v]) => v)];
+    assert.equal(lines.length, 7, `${key} 다른 표현 수`);
+    for (const n of SIGNAL_NEEDLES) for (const t of lines) assert.ok(!t.includes(n.text), `${key} interp 가 ${n.key} 를 품는다`);
   }
   /* ★「모르면 던진다」 — 꼴이 다른 줄 · 모르는 걸음 · 같은 칸 두 번은 운다. */
   assert.throws(() => retiredSignalNeedles([{ 슬롯: '{signal}', 갈래: '{signal} 궁합 긴장 good', 글자: 'x' }]), /꼴을 모른다/);
@@ -286,7 +292,10 @@ export function signalDropProblems(w, bands) {
     }
     if (!x.hasInterp) p.push(`${x.step}: {interp} 가 사라졌다(회귀) — 이 걸음은 내리는 축이 아니다`);
     else {
-      const want = PACK[COUPLE_INTERP[x.step][bands[x.step]]];
+      const key = COUPLE_INTERP[x.step][bands[x.step]];
+      const [meBirth, target] = w.sample.split('×');
+      const want = rotateLine(PACK[key], key,
+        { alt: ALT, pairId: pairDeckId(`p:${meBirth}`, `p:${target}`), date: WHEN });
       if (x.interpText !== want) p.push(`${x.step}: {interp} 글자 「${x.interpText}」 ≠ 팩 「${want}」`);
     }
   }

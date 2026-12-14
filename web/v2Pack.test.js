@@ -98,7 +98,7 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
   assert.equal(readFromDisk('board')[added[0].key], '입력한 정보로는 서로의 사주를 기준으로 궁합을 비교하기 어려워요. 궁합이 나쁘다는 뜻은 아니에요. 생일 정보를 확인하거나 다른 항목을 살펴봐요.');
   /* ★couplealt(2026-12-14 · design_1213b (f)) — 궁합 면 문장의 다른 표현. 손으로 앉힌 팩 · 슬롯 예산 밖.
      질문 7 칸 × 2 = 14. */
-  const ALT_COUNT = 14;
+  const ALT_COUNT = 248;
   const want = { step: 207, report: 38, tarot: 150, ganji: 44, board: 3 + added.length, couplealt: ALT_COUNT };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
