@@ -247,11 +247,11 @@ test('F1 360 폭: 남은 슬롯 4종 바탕/테두리/패딩/넘침 없음 · �
   assertSlotLook(await walkVariant('narrow'), '360');
 });
 
-test('F2 다크: 슬롯 4종 바탕 = 다크 surface · 라이트 값과 다름 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
+test('F2 다크 설정 기기(2026-12-14 늘 밝게): 슬롯 4종 바탕 = 밝은 surface 그대로 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {
   const d = await walkVariant('dark');
   assertSlotLook(d, 'dark');
   const l = await walkVariant('narrow');
-  assert.notEqual(d.slots.birth.surface, l.slots.birth.surface, '다크가 라이트와 같은 surface — prefers-color-scheme 무작동');
+  assert.equal(d.slots.birth.surface, l.slots.birth.surface, '다크 설정에서 surface 가 어두워졌다');
 });
 
 test('F3 언어 vi: 슬롯 4종 같은 바탕·패딩/넘침 없음 · 삭제 빈 숨김/바로 확인', { skip: SKIP }, async () => {

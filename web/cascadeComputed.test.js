@@ -88,6 +88,7 @@ async function measure(scheme, width) {
         });
       };
       return {
+        prefersDark: matchMedia('(prefers-color-scheme: dark)').matches,
         scope: scope.map(([n, s]) => [n, colors(s)]),
         control: control.map(([n, s]) => [n, colors(s)]),
         rows: { replay: rowOf('#rp .board-replay__actions'), event: rowOf('#ev .board-event__actions') },
@@ -125,10 +126,12 @@ test('CC1 ★F4 — 범위 요소 18 개의 계산된 색(면 · 테두리 5 · 
   assert.deepEqual(bad, [], `다크에서 달라지는 계산값:\n${bad.join('\n')}`);
 });
 
-test('CC1b 대조군 — 테마를 따르는 면 둘은 다크에서 **달라진다**(안 달라지면 이 시험의 다크가 안 켜졌다 = CC1 은 공허)', OPTS, async () => {
+test('CC1b ★2026-12-14 늘 밝게 — 다크 흉내는 켜져 있는데(matchMedia) 테마를 따르던 면 둘도 **밝음과 같다**', OPTS, async () => {
   const { light, dark } = await all();
+  assert.equal(dark.prefersDark, true, '다크 흉내가 안 켜졌다 = 이 비교는 공허');
+  assert.equal(light.prefersDark, false);
   for (let i = 0; i < CONTROL_EL.length; i++) {
-    assert.notEqual(light.control[i][1].backgroundColor, dark.control[i][1].backgroundColor, `${CONTROL_EL[i][0]} 바탕이 다크에서 그대로다`);
+    assert.equal(dark.control[i][1].backgroundColor, light.control[i][1].backgroundColor, `${CONTROL_EL[i][0]} 바탕이 다크에서 달라졌다`);
   }
 });
 

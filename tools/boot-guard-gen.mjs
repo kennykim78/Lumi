@@ -47,6 +47,12 @@ export function generate({ design = read('_workspace/design/RC39/src/RC39-boot-s
     });
     css = css.replace(target[0], target[0].replace(target[1], next));
   }
+  // 2026-12-14 늘 밝게: tokens.css 와 같이 다크 두 규칙을 `@media not all` 로 감싸 꺼 둔다.
+  const darkStart = one(css, /@media[^{\n]*prefers-color-scheme[^{\n]*\{/g, 'dark media').index;
+  const darkAttr = one(css, /(?:^|\n)\[data-theme="dark"\]\{[^}]*\}/g, 'dark attr');
+  const darkEnd = darkAttr.index + darkAttr[0].length;
+  if (darkEnd <= darkStart) throw new Error('dark rules: unexpected order');
+  css = `${css.slice(0, darkStart)}@media not all{\n${css.slice(darkStart, darkEnd)}\n}${css.slice(darkEnd)}`;
   const table = {};
   for (const [lang, dict] of Object.entries({ ko, vi })) {
     table[lang] = { loading: copy(dict, 'common.loading'), retry: copy(dict, 'common.retry'), failed: copy(dict, 'boot.loadFailed') };

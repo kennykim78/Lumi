@@ -133,8 +133,9 @@ test('DF1 1280 light/dark · ko/vi · 긴 이름 편집 상/중/하 window 스�
           await page.evaluate(y=>scrollTo(0,y),y);
           const m=await measure(page);observed.push(m);
           frame(m);assert.equal(m.note.top+m.scroll.y,12);assert.equal(m.scroll.y,y);
-          assert.equal(m.noteStyle.bg,theme==='dark'?'rgb(30, 33, 37)':'rgb(255, 255, 255)');
-          assert.equal(m.noteStyle.color,theme==='dark'?'rgb(154, 149, 140)':'rgb(110, 106, 99)');
+          // 2026-12-14 늘 밝게: 어두운 설정 기기에서도 안내 띠는 밝은 값이다.
+          assert.equal(m.noteStyle.bg,'rgb(255, 255, 255)');
+          assert.equal(m.noteStyle.color,'rgb(110, 106, 99)');
           assert.equal(m.tab.bottom,844);assert.equal(m.tab.width,430);
           if(label==='bottom')assert.ok(m.note.bottom<0,'안내가 문서와 함께 뷰 밖으로 올라간다');
           await shot(page,`1280-${theme}-${lang}-${label}`,n);

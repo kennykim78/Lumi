@@ -11,7 +11,7 @@
  *   P4 인계 글자(.c1b-intro__copy)가 섰다면 로고 top = 달 top + 96 + 12 · 태그라인 = 그 언어 i18n `app.splashTagline`
  *      (옛 스플래시 흐름과 같은 자리 · HEAD 실측 390×844 달 284.03 · 로고 392.03 · 태그 448.03).
  *   P5 지연·reduced-motion = 인계 글자 0(남은 대기 0 → 곧바로 폼).
- *   다크 = 같은 단계 body 배경이 밝음과 다르다(배경 값 자체는 토큰·리스킨 소관 · 여기서 안 잰다).
+ *   다크 = 같은 단계 body 배경이 밝음과 같다(2026-12-14 늘 밝게 ·배경 값 자체는 토큰·리스킨 소관 · 여기서 안 잰다).
  * 그 밖 경로:
  *   R1 재방문(생일 저장) 홈 · R2 딥링크 #/settings · R3 게스트 #/party/:id → 정적 인트로가 사라지고 인계 글자 0 · 온보딩 폼 0.
  *   J1 ★app.js 실패 → 달이 A 기하(내용 상자 가운데 · top = 패딩 + 41vh − 94)에 남고 글자는 boot.loadFailed + common.retry 만(RC39).
@@ -198,14 +198,14 @@ test('P1~P5 ★첫 방문 인계 — 달 한 노드 · 이동 0 · 재페이드 
       if (r.S.copySeen) copyCases += 1;
       if (r.S.paintedBeforeApp) paintedFirst += 1;
       if (label === 'KO 1280 다크') {
-        // 다크 = 같은 단계(폼 선 뒤) body 배경이 밝음과 다르다 — 배경 값 자체는 이 작업이 정하지 않는다(토큰·리스킨 소관).
+        // 2026-12-14 늘 밝게: 다크 설정 기기에서도 같은 단계(폼 선 뒤) body 배경이 밝음과 같다.
         const bgOf = (p) => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
         const darkBg = await bgOf(r.d.page);
         const light = await open({ width: 1280, height: 800 });
         await light.page.waitForSelector('.onboarding-profile', { state: 'attached' });
         const lightBg = await bgOf(light.page);
         await light.ctx.close();
-        if (darkBg === lightBg) bad.push(`다크: 밝음과 같은 배경 ${darkBg}`);
+        if (darkBg !== lightBg) bad.push(`다크: 밝음과 다른 배경 ${darkBg} ≠ ${lightBg}`);
       }
       if (r.d.errors.length) bad.push(`${label}: 페이지 오류 ${r.d.errors.join(' | ')}`);
       await r.d.ctx.close();

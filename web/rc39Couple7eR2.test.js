@@ -199,9 +199,11 @@ test('C3 5c 배경 교체 조건: 기존 토큰의 라이트/자동·수동 다�
   assert.equal(at('light','--report-dialog-do-bg','--mascot-cloud-ink').background, 'rgb(230, 240, 226)');
   assert.ok(at('light','--report-icon-lilac-bg','--history-note-fg').contrast < 4.5);
   for (const mode of ['auto-dark','manual-dark']) {
-    assert.equal(at(mode,'--report-dialog-do-bg','--mascot-cloud-ink').background, 'rgb(38, 42, 47)');
-    assert.ok(at(mode,'--report-dialog-do-bg','--mascot-cloud-ink').contrast < 4.5);
-    assert.ok(at(mode,'--situation-bond','--mascot-cloud-ink').contrast < 4.5);
+    // 2026-12-14 늘 밝게: 시스템 다크도 data-theme=dark 도 밝음과 같은 계산값.
+    for (const [bg, fg] of [['--report-dialog-do-bg','--mascot-cloud-ink'], ['--situation-bond','--mascot-cloud-ink']]) {
+      assert.equal(at(mode,bg,fg).background, at('light',bg,fg).background);
+      assert.equal(at(mode,bg,fg).color, at('light',bg,fg).color);
+    }
   }
   const source = read('web/screens/history-detail.js');
   assert.ok(source.includes('background:var(--color-surface-alt);border-radius:20px;padding:20px;'));
