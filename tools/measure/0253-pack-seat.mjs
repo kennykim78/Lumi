@@ -84,6 +84,7 @@ const RETIRED_FILE = '0288-step-keys.json';
 export const HAND_SEATED = Object.freeze([
   Object.freeze({ file: 'ganji.json', why: '04장 **간지 표기** 스물둘(천간 10 · 지지 12) — 감독 승인 글자 · 생성기 산출이 아니다' }),
   Object.freeze({ file: 'board.json', why: '09장 §4 **후보 0 문구** 한 줄 — 감독 승인 글자 · 생성기 산출이 아니다' }),
+  Object.freeze({ file: 'couplealt.json', why: '궁합 화면 문장 번갈아 고르기의 **다른 표현**(design_1213b (f)) — 전후표 docs/copy-couplealt-1214.md · 생성기 산출이 아니다' }),
 ]);
 const isHandSeated = (p) => HAND_SEATED.some((h) => h.file === p);
 

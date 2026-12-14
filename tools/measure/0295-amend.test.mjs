@@ -307,7 +307,8 @@ test('A15 — W3 확정본 적중 5를 따로 검증 · 미승인 forbid·ought 
   const now = normOf(DIR);
   /* 0451③ — temperance.rev.core 는 설명체 재작성(2123789)으로 「바꿔야 한다」가 사라져 6→5. 대장(copy-w3-1201-lint-review.json)에서도 그 줄을 뺐다. */
   assert.equal(now.accepted.length, 5, 'W3 승인된 원시 검출도 사라지면 실패');
-  assert.equal(now.files, 5, `★\`_v2\` 파일 5 를 읽어야 한다 — ${now.files}`);
+  // 2026-12-14 — `couplealt.json` 이 더해져 5→6(새 팩도 같은 golden 자를 받는다).
+  assert.equal(now.files, 6, `★\`_v2\` 파일 6 을 읽어야 한다 — ${now.files}`);
   assert.deepEqual(now.rows.map((f) => `${f.where} ${f.id} ⟨${f.text}⟩`), [], `★\`_v2\` 규범 단정 ${now.rows.length}`);
 
   // W1 실행기는 TEMP/TMP를 작업 폴더로 한정한다. 일반 실행은 OS 임시 폴더를 쓴다.

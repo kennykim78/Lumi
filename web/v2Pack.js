@@ -29,7 +29,9 @@
 /* ★`board` 가 늘었다(2026-09-22 · `0286` §1-ⓒ) — 09장 §4 가 「후보 0 인 날의 렌즈 ①」에
    **한 문장을 승인**했다(감독 문구 · 바이트 동일 잠금 `web/v2BoardLenses.test.js`).
    ⛔걸음 팩(`step`)에 안 넣었다: 그 팩은 **재료표가 주소를 정하는** 자리이고 이 문장은 §4 소관이다. */
-export const V2_PACKS = Object.freeze(['step', 'report', 'tarot', 'ganji', 'board']);
+/* ★`couplealt` 가 늘었다(2026-12-14 · design_1213b (f)) — 궁합 면 문장의 다른 표현(손으로 앉힌 팩 · 슬롯 예산 밖 ·
+   키 = couplealt.<걸음 팩 키>.<n>). 원래 문장은 `step` 팩에 그대로 있고 `web/v2CoupleRotate.js` 가 날마다 하나를 고른다. */
+export const V2_PACKS = Object.freeze(['step', 'report', 'tarot', 'ganji', 'board', 'couplealt']);
 
 /** ★로케일 — 실측으로 `ko` 하나다(`content/vi/_v2/` **없다**). 늘면 여기를 같이 연다. */
 export const V2_LOCALES = Object.freeze(['ko']);

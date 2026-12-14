@@ -69,7 +69,15 @@ test('S1 — 새 팩의 **모든 문장**이 발주 또는 옛 팩 안에 **바�
      `0286` 간지 표기도 04장). ⛔넓히는 것은 **그 한 파일**뿐이고 **그 한 장**뿐이다 — 다른 팩 문장은
      여전히 발주·옛 팩에서만 찾는다(04장의 긴 산문이 다른 팩 문장의 출처 노릇을 하지 않게). */
   const ch04 = { what: 'spec-v2/04', src: readFileSync(join(ROOT, '.Lumi_doc', 'spec-v2', '04-natal-data-model.md'), 'utf8') };
-  const orphan = vals.filter((v) => !inSource(v.text, v.file === 'ganji.json' ? [...blobs, ch04] : blobs));
+  /* ★궁합 화면의 다른 표현 팩 `couplealt.json`(2026-12-14 · design_1213b (f))의 출처는 전후표 한 장의
+     **마지막 칸**이다. ⛔넓히는 것은 그 한 파일 · 그 한 장뿐 — 다른 팩은 이 표를 출처로 못 쓴다. */
+  const altDoc = {
+    what: 'docs/copy-couplealt-1214.md',
+    src: readFileSync(join(ROOT, 'docs', 'copy-couplealt-1214.md'), 'utf8').split('\n').filter((l) => l.startsWith('|'))
+      .map((l) => l.replace(/\|\s*$/, '').split('|').pop().trim()).join('\n'),
+  };
+  const extra = { 'ganji.json': ch04, 'couplealt.json': altDoc };
+  const orphan = vals.filter((v) => !inSource(v.text, extra[v.file] ? [...blobs, extra[v.file]] : blobs));
   assert.deepEqual(orphan.map((v) => `${v.key} — ${v.text.slice(0, 30)}`), [],
     '출처 없는 문장이 팩에 있다 — 코드가 문구를 만들었거나, 옮기다 글자가 바뀌었다');
 });

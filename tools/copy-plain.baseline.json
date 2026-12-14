@@ -11151,6 +11151,10 @@
       "file": "i18n/ko.json",
       "keyPrefix": "/v2steps/reportReceived/hour",
       "exact": true
+    },
+    {
+      "file": "content/ko/_v2/couplealt.json",
+      "keyPrefix": ""
     }
   ],
   "files": {
@@ -19864,6 +19868,22 @@
       "/v2steps/rc41/cards/world/picture": "sentence",
       "/v2steps/rc41/cards/world/upright": "sentence",
       "/v2steps/rc41/cards/world/reversed": "sentence"
+    },
+    "content/ko/_v2/couplealt.json": {
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1.1": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1.2": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.2.1": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.2.2": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.3.1": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.3.2": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.4.1": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.4.2": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.5.1": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.5.2": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.6.1": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.6.2": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.7.1": "sentence",
+      "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.7.2": "sentence"
     }
   },
   "violations": [

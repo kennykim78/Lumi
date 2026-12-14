@@ -60,6 +60,8 @@ import {
   COUPLE_STEPS, COUPLE_FACES, Q_COUPLE, Q_FIRST_BY_FACE, ATTRACT, TENSION_BY_BAND, FLOW_COUPLE_BY_BAND,
   UNDERSTAND_BY_BAND, STORY_BY_BAND, COUPLE_INTERP, SCORE_BY_BAND,
 } from '../v2CoupleKeys.js';
+/* ★같은 판정의 문장을 날마다 번갈아 고른다(2026-12-14 (f) · 화면 층 · 엔진 시드 무접촉). */
+import { ALT_PACK, rotateLine } from '../v2CoupleRotate.js';
 import { v2ShareButton } from './v2-share-button.js';
 /* ★두 사람 방 진입 손잡이(0364 DR3 · 판 RC27-Q 19i) — 플래그 + 방 주소. v2-room.js 는 이 파일의 partnerOf 를 불러 서로 물린다 →
    ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */
@@ -118,8 +120,10 @@ export function understandBand(directional) {
  *
  * @param {Record<string,string>} pack loadV2Pack('step') 결과
  * @param {{natal:object, directional:object, current:object}} relation `judgePair(...).relation`
+ * @param {{alt:object|null, pairId:string, date:string}|null} [rotation] 날마다 번갈아 서는 다른 표현
+ *   (web/v2CoupleRotate.js · 2026-12-14 (f)). null 이면 팩의 원래 문장. 배지({score})는 번갈지 않는다.
  */
-export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null, face = null) {
+export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null, face = null, rotation = null) {
   if (!pack || typeof pack !== 'object') throw new TypeError('v2-couple-steps: pack is required');
   const pick = (key) => {
     const v = pack[key];
@@ -127,6 +131,7 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
     if (typeof v !== 'string') throw new Error(`v2-couple-steps: pack key missing '${key}'`);
     return v;
   };
+  const say = (key) => rotateLine(pick(key), key, rotation);
 
   /* ★★**여는 층이 null 인 걸음은 서지 않는다**(2026-09-30 · 판정 0328 §4-1 · 09장 §2-a 규약 7).
      앞 판은 null 에서 **걸음 전체를 던져** 화면이 뒤로·제목 두 줄만 남았다(막다른 길).
@@ -146,10 +151,10 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
 
   const band = { attract: null, tension: tensionBand, flow: flowBand, understand };
   const body = {
-    attract: has('attract') ? pick(ATTRACT[attractKeyOf(relation.natal.aToB)]) : null,
-    tension: has('tension') ? pick(TENSION_BY_BAND[tensionBand]) : null,
-    flow: has('flow') ? pick(FLOW_COUPLE_BY_BAND[flowBand]) : null,
-    understand: has('understand') ? pick(UNDERSTAND_BY_BAND[understand]) : null,
+    attract: has('attract') ? say(ATTRACT[attractKeyOf(relation.natal.aToB)]) : null,
+    tension: has('tension') ? say(TENSION_BY_BAND[tensionBand]) : null,
+    flow: has('flow') ? say(FLOW_COUPLE_BY_BAND[flowBand]) : null,
+    understand: has('understand') ? say(UNDERSTAND_BY_BAND[understand]) : null,
   };
 
   return stood.map((step, i) => ({
@@ -162,15 +167,15 @@ export function coupleStepTexts(pack, relation, cards = null, myFavorBand = null
        ① 이 질문 슬롯 ② 카드 뜻 축(08장 §5 `FACE_AXES` · `work` → work · `friend`·`lover`·`couple` → love · 빗나가면 core).
        ②는 여기가 아니라 **트레이스**가 든다(`cards` 의 `meaning` = `positions[].meaningKey` · 화면이 면을 `judgePair` 에 넘긴다).
        ⛔이 함수의 나머지 값(밴드·본문·신호·해석·배지)은 `face` 를 안 본다. */
-    q: step === 'attract' && face ? pick(Q_FIRST_BY_FACE[face]) : pick(Q_COUPLE[step]),
+    q: step === 'attract' && face ? say(Q_FIRST_BY_FACE[face]) : say(Q_COUPLE[step]),
     body: body[step],
     /* ★★**끌림에는 신호·해석이 서지 않는다**(09장 §2-a 규약 5 꼬리 · `0284`) — 임시가 아니라 **규칙**이다.
        그 걸음의 내용은 `{q_couple1}` + `{attract}` 뿐이다. ⇒ 앞 회차의 표지(`attractBand`)가 내려갔다.
        ★★**`{signal}` 은 궁합 걸음 전체에서 지운다**(2026-10-01 · `0332 §3` B3) — `{interp}` 가 같은 밴드
        갈래를 들어 빼도 잃는 층이 없다(09장 §2-e · 층 표로 확인). `COUPLE_SIGNAL` 지도·팩 키 둘 다 걷었다. */
-    interp: COUPLE_INTERP[step] ? pick(COUPLE_INTERP[step][band[step]]) : null,
+    interp: COUPLE_INTERP[step] ? say(COUPLE_INTERP[step][band[step]]) : null,
     /* ★이해 걸음만 `{story}` 가 따라붙는다(09장 §1 — 합류 걸음). */
-    story: step === 'understand' ? pick(STORY_BY_BAND[understand]) : null,
+    story: step === 'understand' ? say(STORY_BY_BAND[understand]) : null,
     /* ★긴장 = 위치 `aToB` · 흐름 = 위치 `bToA`(09장 §1 「카드 위치가 방향」). 없으면 `null`. */
     card: cards ? cards[CARD_POSITION_OF[step]] || null : null,
     /* ★★`{score}` 배지 — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ) · 자리는 **합류 걸음 뒤**(규약 8).
@@ -586,7 +591,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     const targetBirth = them.birth;
     current = them;                                     // ★「상대의 오늘 보기 ›」가 넘길 상대(메모리만 · 0336 §2-2 ①)
     currentName = labels.them;
-    Promise.all([loadV2Pack(PACK), loadV2Pack('tarot')]).then(([pack, tarotPack]) => {
+    Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(ALT_PACK)]).then(([pack, tarotPack, altPack]) => {
+      /* ★다른 표현 팩을 못 실은 날은 원래 문장이 선다(rotateLine — alt null). 걸음 팩 · 타로 팩은 앞 판 그대로 필수. */
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
          앞 판은 관계 고르기·걸음 위에 상대 칸이 그대로 남았다(컴프 7e ①→③→④ 는 다른 장). 뒤로 가면 되돌린다(입력 보존). */
@@ -659,7 +665,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           },
         };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
-          cardTexts(pack, tarotPack, paired.tarot), myBand, face), labels, setRail, todays, scene,
+          cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when }), labels, setRail, todays, scene,
           room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null } : {});
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */

@@ -145,8 +145,10 @@ test('G2 — ★생성기는 **결정론**이다 · 디스크는 ★**이제 `02
      ★★**둘은 예외이고 그 둘을 적는다**(2026-09-22 · `0286` §1-ⓑ·ⓒ · 실행 규칙 5 「예외는 세고 적는다」):
        `ganji.json` — 04장 **간지 표기**(천간 10 + 지지 12) · `board.json` — 09장 §4 **후보 0 문구** 한 줄.
      ⇒ 둘 다 **생성기 산출이 아니다**(이 뼈대는 슬롯 팩 셋만 만든다) · **손으로 앉힌 팩**이고
-       감독 승인 글자다. ⛔목록을 비우지 않는다 — **셋째가 생기면 여기가 운다**. */
-  const HAND_SEATED = ['board.json', 'ganji.json'];
+       감독 승인 글자다. ⛔목록을 비우지 않는다 — **셋째가 생기면 여기가 운다**.
+     ★셋째 = `couplealt.json`(2026-12-14 · design_1213b (f)) — 궁합 화면의 다른 표현 팩. 손으로 앉혔고
+       출처는 `docs/copy-couplealt-1214.md`(`0218-pack-source` 가 든다). 넷째가 생기면 여기가 운다. */
+  const HAND_SEATED = ['board.json', 'couplealt.json', 'ganji.json'];
   assert.deepEqual(readdirSync(DIR).filter((p) => !files.some((f) => f.path === p)).sort(), HAND_SEATED,
     '★`_v2` 에 뼈대에도 없고 등재에도 없는 파일이 있다 — 누가 앉혔나(⛔목록만 늘리지 마라)');
 });

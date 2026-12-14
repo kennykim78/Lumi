@@ -96,7 +96,10 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
   assert.deepEqual(added.map(r=>r.key), ['board.roleUnavailable']);
   // 0451③ 검토 지적 반영으로 뒤 회차가 이 줄을 다시 썼다.
   assert.equal(readFromDisk('board')[added[0].key], '입력한 정보로는 서로의 사주를 기준으로 궁합을 비교하기 어려워요. 궁합이 나쁘다는 뜻은 아니에요. 생일 정보를 확인하거나 다른 항목을 살펴봐요.');
-  const want = { step: 207, report: 38, tarot: 150, ganji: 44, board: 3 + added.length };
+  /* ★couplealt(2026-12-14 · design_1213b (f)) — 궁합 면 문장의 다른 표현. 손으로 앉힌 팩 · 슬롯 예산 밖.
+     질문 7 칸 × 2 = 14. */
+  const ALT_COUNT = 14;
+  const want = { step: 207, report: 38, tarot: 150, ganji: 44, board: 3 + added.length, couplealt: ALT_COUNT };
   const SLOT_PACKS = ['step', 'report', 'tarot'];
   let total = 0;
   let nonSlot = 0;
@@ -116,7 +119,7 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
     else nonSlot += Object.keys(pack).length;
   }
   assert.equal(total, 395, 'total v2 slot key count moved from 395 — re-read the pack README and 09/08장');
-  assert.equal(nonSlot, 47 + added.length, '슬롯 밖 팩 수 — 간지 44 + 기존 보드 3 + W2 판정 불가 1');
+  assert.equal(nonSlot, 47 + added.length + ALT_COUNT, '슬롯 밖 팩 수 — 간지 44 + 기존 보드 3 + W2 판정 불가 1 + 궁합 다른 표현');
 });
 
 test('V3 ★unknown name or locale throws — it does not fall back to something plausible', () => {
@@ -126,7 +129,7 @@ test('V3 ★unknown name or locale throws — it does not fall back to something
   assert.throws(() => loadV2Pack('README'), /unknown pack/);        // 같은 폴더지만 팩이 아니다
   assert.deepEqual([...V2_LOCALES], ['ko']);
   /* ★둘이 늘었다(`0286`) — `ganji` 는 04장 간지 표기 · `board` 는 09장 §4 후보 0 문구. */
-  assert.deepEqual([...V2_PACKS], ['step', 'report', 'tarot', 'ganji', 'board']);
+  assert.deepEqual([...V2_PACKS], ['step', 'report', 'tarot', 'ganji', 'board', 'couplealt']);
 });
 
 test('V4 the built path is exactly content/<locale>/_v2/<name>.json', () => {
