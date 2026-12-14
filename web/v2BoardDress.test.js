@@ -82,6 +82,7 @@ const blend = (fg, bg, a) => ({ r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g
 
 async function walkOne(browser, base, n) {
   const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, locale: 'ko-KR' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const url = (hash) => `${base}/public/index.html${hash}`;

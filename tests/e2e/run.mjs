@@ -89,6 +89,7 @@ try {
   //     이제 게이트는 온보딩(연령 통합)으로 대체 — 내 정보 폼은 생일 입력 1개(numeric 텍스트).)
   {
     const ctx = await browser.newContext(); // 저장소 비어 있음 = 최초 진입(온보딩)
+    await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch {} }); // 첫 소개 3장은 전용 시험이 본다
     const page = await newPageWithErrors(ctx, errors);
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
     // 스플래시(≤1.2s) → 내 정보 온보딩(생일 입력 정확히 1개 노출 = 내 정보 화면).
@@ -108,6 +109,7 @@ try {
   // ── C) 온보딩 완료 → 홈 → 궁합 "나" 칩(W6-1·W6-2): 내 정보 저장 후 재입력 요구 0.
   {
     const ctx = await browser.newContext(); // 저장소 비어 있음 = 온보딩
+    await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch {} });
     const page = await newPageWithErrors(ctx, errors);
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
     await page.waitForSelector('[data-role="birth"]', { timeout: 10000 }); // 내 정보 폼(numeric 텍스트)

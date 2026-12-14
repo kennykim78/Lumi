@@ -95,6 +95,7 @@ function serve() {
 /** 한 판 — 온보딩(손) → 보드 → 인원 맞추기(+ / −) → 생일·이름 타이핑 → 「관계 보기」 → 읽기 → 뒤로 둘. */
 async function walkOne(browser, base, sample) {
   const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, locale: 'ko-KR' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const url =(hash) => `${base}/public/index.html${hash}`;

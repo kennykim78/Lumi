@@ -183,6 +183,10 @@ async function walkOne(browser, base, sample, opts = {}) {
     /* ── 온보딩 — ⛔저장소 주입 0. 생일을 **타이핑**한다(사람의 입력). ───────────── */
     const birth = page.locator('#onb-birth');
     try {
+      /* 첫 소개 3장이 먼저 서면 사람처럼 「건너뛰기」를 누른다(저장소 주입 0 그대로). */
+      const skipIntro = page.locator('[data-act="intro-skip"]');
+      await birth.or(skipIntro).waitFor({ state: 'visible', timeout: 20000 });
+      if (await skipIntro.isVisible()) await skipIntro.click();
       await birth.waitFor({ state: 'visible', timeout: 20000 });
     } catch {
       return stop(0, '온보딩 생년월일 칸이 **안 보인다**(20초)');

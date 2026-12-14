@@ -130,6 +130,7 @@ async function open({ seed = null, width = 390, height = 844, locale = 'ko-KR', 
     sessionStorage.setItem('__seeded', '1');
   }, seed);
   await ctx.addInitScript(sampler, { captureCopy });
+  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   const errors = [];

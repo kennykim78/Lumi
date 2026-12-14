@@ -95,6 +95,7 @@ function walk() {
     const out = { errors: [] };
     try {
       const ctx = await browser.newContext({ viewport: { width: 430, height: 900 }, reducedMotion: 'reduce' });
+      await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
       const page = await ctx.newPage();
       page.setDefaultTimeout(15000);
       page.on('pageerror', (e) => out.errors.push(String(e.message).split('\n')[0]));
@@ -333,6 +334,7 @@ function walkOnboarding() {
         localStorage.clear();
         localStorage.setItem('lumi:anonId', 'anon_fixed_d5');
       });
+      await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
       const page = await ctx.newPage();
       page.setDefaultTimeout(15000);
       page.on('pageerror', (e) => out.errors.push(String(e.message).split('\n')[0]));

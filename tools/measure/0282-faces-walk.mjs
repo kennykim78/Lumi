@@ -81,6 +81,10 @@ const url = (hash) => `${BASE}/public/index.html${hash}`;
 async function passOnboarding(page) {
   await page.clock.setFixedTime(new Date(`${SELF.when}T09:00:00`));
   await page.goto(url('#/'), { waitUntil: 'domcontentloaded' });
+  /* 첫 소개 3장이 먼저 서면 사람처럼 「건너뛰기」를 누른다(저장소 주입 0 그대로). */
+  const skipIntro = page.locator('[data-act="intro-skip"]');
+  await page.locator('#onb-birth').or(skipIntro).waitFor({ state: 'visible', timeout: 20000 });
+  if (await skipIntro.isVisible()) await skipIntro.click();
   await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('#onb-birth').click();
   await page.locator('#onb-birth').type(SELF.birth.replace(/-/g, ''), { delay: 10 });

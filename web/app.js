@@ -87,6 +87,7 @@ import { mountCurious } from './screens/curious-result.js';
 // R3 step4 — 온보딩(컴프 4b) 바인드 모듈. host(renderOnboardingProfile)가 컨트롤·값·13+ 게이트를
 //   소유하고, 모듈은 마크업+data-act(display 행 + › 편집) 배선만.
 import { mountOnboarding } from './screens/onboarding.js';
+import { showIntro, introSeen } from './screens/intro.js';
 // R3 step4 — 진입 폼(컴프 8c/8c2/8d/room-create) 바인드 모듈. 라우터가 mount + 핸들러 주입.
 import { mountDatingEntry } from './screens/dating-entry.js';
 import { mountFriendEntry, mountFriendEntryPair } from './screens/friend-entry.js';
@@ -8173,6 +8174,7 @@ function showWelcome(root, onDone) {
 async function runOnboarding(root) {
   const minAge = await getMinAge(getCountry());
   await showSplash(root);
+  if (flag('introCards') && !introSeen()) await showIntro(root); // 첫 소개 3장(한 번만 · 건너뛰기) — 생일·나이 순서는 뒤 그대로
   await new Promise((resolve) => renderOnboardingProfile(root, minAge, resolve));
 }
 

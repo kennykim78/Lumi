@@ -246,6 +246,7 @@ function walk() {
               for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
               if (session && !sessionStorage.getItem('v1fs-seeded')) { sessionStorage.setItem('v1fs-seeded', '1'); for (const [k, v] of Object.entries(session)) sessionStorage.setItem(k, v); }
             }, { seed: SEEDS[sc.seed], session: sc.session || null });
+            await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
             const page = await ctx.newPage();
             page.setDefaultTimeout(15000);
             const errors = [];

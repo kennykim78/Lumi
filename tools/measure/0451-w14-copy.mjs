@@ -41,6 +41,8 @@ export function buildW14(input=before,approved=json('docs/copy-w14-1201-approved
 }
 /* W14 뒤의 동작 변경(흐름 QA 3회차 #3·#9 · `2896006`) 되돌림 — [지금 조각, 앞 조각]. 조각마다 정확히 1번이 아니면 던진다. */
 const AFTER_W14={'web/app.js':[
+ ["import { showIntro, introSeen } from './screens/intro.js';\n",''],
+ ["  if (flag('introCards') && !introSeen()) await showIntro(root); // 첫 소개 3장(한 번만 · 건너뛰기) — 생일·나이 순서는 뒤 그대로\n",''],
  ["    cancel.addEventListener('click', () => {\n      onSettingsRowTap(moduleEl, rowKey);\n      if (row) row.focus({ preventScroll: true });\n    });\n","    cancel.addEventListener('click', () => onSettingsRowTap(moduleEl, rowKey));\n"],
  ["  if (!birth) return renderBirthGate();\n  const date = todayStr();\n  _todayRendered = { hash: location.hash, date };\n","  if (!birth) return renderBirthGate();\n"],
  ["getSelfBirthCal() }), date));\n","getSelfBirthCal() }), todayStr()));\n"],

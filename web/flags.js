@@ -72,6 +72,8 @@ const DEFAULT_FLAGS = Object.freeze({
    *   브라우저 1대 덮어쓰기 = `lumi:flagOverrides`(`?test=` 별칭 0).
    *   가리는 것 = pick 요청 · 대기 폴러 · picked 키 읽기 · 걸음 ② 화면 둘. 꺼짐 = 두 사람 방 · 파티 방 요청 본문 · 화면 바이트 동일. */
   v2PairReveal: false,
+  /* 2026-12-14 첫 소개 3장(시안 design_1213b (a)) — 생일 입력 앞에 한 번만. 코드 기본 false · kr = true · vn = 키 없음(vi 문장 번역 전). */
+  introCards: false,
   /* ★2026-11-14(R4-14a · 판정 `0429` §4 행 8 · `0415` §2-1 · 판 live `14a`) — **옛 파티 보드**(`#/party → #/board`)의 3막 · 프로그레스 · Secret Queue · 게이트.
    *   **코드 기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(가지 `g-open-board2` 커밋 `6d22322` · 넷 묶음) · vn = 키 없음 — 되돌리기 = kr 의 이 키 삭제.
    *   브라우저 1대 덮어쓰기 = `lumi:flagOverrides`(시험 기준선 고정에도 쓴다).

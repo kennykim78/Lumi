@@ -77,6 +77,7 @@ async function open(browser,{width=1280,height=844,theme='light',lang='ko',path=
     new MutationObserver(sample).observe(document,{childList:true,subtree:true});
     const tick=()=>{sample();if(!s.done)requestAnimationFrame(tick);};requestAnimationFrame(tick);
   });
+  await context.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 전용 시험이 본다
   const page=await context.newPage();page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(45000);
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://desktop.test'+path,{waitUntil:hold?'commit':'load',timeout:45000});

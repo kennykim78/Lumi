@@ -88,6 +88,7 @@ function walk() {
             localStorage.clear();
             for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
           }, host.seed);
+          await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 전용 시험이 본다
           const page = await ctx.newPage();
           page.setDefaultTimeout(15000);
           const errors = [];

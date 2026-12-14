@@ -194,6 +194,7 @@ export const FACE_STYLES = Object.freeze({
   couple: 'v2-couple.css',
   board: 'v2-board.css',
   report: 'v2-report.css',
+  intro: 'v2-intro.css',
 });
 /**
  * ★★**면 머리 공용 층**(2026-09-28 · `0311 §3 4-3`) — 뒤로 단추 + 면 이름 규칙 한 벌. 보드 · 궁합(상대 보기 포함)이 받는다.

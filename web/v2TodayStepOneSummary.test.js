@@ -105,6 +105,7 @@ async function open(browser, base, sample, width) {
   const ctx = await browser.newContext({ viewport: { width, height: 932 }, locale: 'ko-KR' });
   let opened = false;
   try {
+    await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));
