@@ -574,6 +574,8 @@
   margin: var(--v2-gap-16) 0 0;
 }
 .v2-step__score-row[hidden] { display: none; }
+/* 내일 예고(12/15) — 걸음 줄은 block 이라 사이가 없다 · 공유 버튼과 같은 위 여백. 틀의 옷은 base.css `.tomorrow-note`. */
+.v2-steps--couple .v2-steps__steps > .tomorrow-note { margin: var(--v2-gap-16) 0 var(--space-3xl); }
 .v2-step__score-row::before {
   content: '';
   width: var(--v2-size-dot);

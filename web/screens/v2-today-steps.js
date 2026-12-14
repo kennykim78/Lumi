@@ -29,8 +29,9 @@
 //   crystalFrame — 겉/속 두 줄이 섰다: 겉 오늘의 결 / 속 그 층의 결 · 구 안은 글자 0.
 //   ⇒ 글자는 전부 i18n v2steps 에 있고, 그 값이 컴프 7h 와 같은지는 web/v2CompGlyphs.test.js 가 문다.
 
-import { t } from '../i18nClient.js';
-import { loadV2Pack } from '../v2Pack.js';
+import { t, getLanguage } from '../i18nClient.js';
+import { tomorrowNoteFor } from '../discoveryBlocks.js';
+import { loadV2Pack, loadTomorrowPack } from '../v2Pack.js';
 import { readPlan } from '../planStore.js';
 import { pendulumTilt } from '../../engine/plan.js';
 import { judgeToday } from '../../engine/judge.js';
@@ -454,7 +455,9 @@ export function renderV2TodaySteps(person, when) {
   body.className = 'v2-steps__body';
   root.appendChild(body);
 
-  const mountSteps = () => Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(GANJI_PACK)]).then(([pack, tarotPack, ganjiPack]) => {
+  const mountSteps = () => Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(GANJI_PACK),
+    /* 내일 예고 문장 팩 — 한국어만. 못 실으면 그 한 줄만 빠진다. */
+    getLanguage() === 'ko' ? loadTomorrowPack() : null]).then(([pack, tarotPack, ganjiPack, discoveryPack]) => {
     if (!pack || !tarotPack || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
       const missing = line('t-body', t('v2steps.packMissing'));
       missing.setAttribute('role', 'alert');
@@ -895,6 +898,9 @@ export function renderV2TodaySteps(person, when) {
       const doneLine = line('t-body v2-step__done-line', t('v2steps.doneLine'));
       doneLine.setAttribute('data-role', 'doneLine');
       s4.appendChild(doneLine);
+      /* 내일 예고 한 줄(컴프 11d) — 옛 결과 화면에 있던 것을 v2 에도. 날짜 = 이 면이 그린 plan 의 날(when). */
+      const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
+      if (tomorrow) { tomorrow.setAttribute('data-role', 'tomorrow'); s4.appendChild(tomorrow); }
       const goHome = document.createElement('a');
       goHome.className = 'v2-step__home-link';
       goHome.setAttribute('href', '#/');

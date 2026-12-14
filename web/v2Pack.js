@@ -69,6 +69,20 @@ export function v2PackUrl(name, locale = 'ko') {
 export function loadV2Pack(name, locale = 'ko') {
   const url = v2PackUrl(name, locale);          // ★먼저 던진다 — 캐시에 쓰레기를 안 남긴다
   const key = `${locale}/${name}`;
+  return cached(key, url);
+}
+
+/**
+ * 내일 예고 문장 팩(`content/ko/discovery.json`) — v2 화면용. 한국어만.
+ * `contentClient` 를 안 쓰는 까닭: 그 길은 팩을 `localStorage` 에 남기는데, v2 화면은 새 저장 키를 만들지 않는다.
+ * @returns {Promise<object|null>}
+ */
+export function loadTomorrowPack() {
+  return cached('ko/discovery', new URL('../content/ko/discovery.json', import.meta.url));
+}
+
+/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
+function cached(key, url) {
   if (_cache.has(key)) return _cache.get(key);
   const p = (async () => {
     let timer;

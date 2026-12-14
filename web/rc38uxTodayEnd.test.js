@@ -166,7 +166,9 @@ test('T3 ★25a 걸음 ④ — 머리 카드 0 · 공유 → 맺음 한 줄 → 
   assert.ok(s4 && !s4.hidden, '④ 에 못 닿았다');
   assert.equal(s4.all((n) => has(n, 'v2-step__head')).length, 0, '★④ 에 머리 카드가 남았다');
   assert.equal(s4.all((n) => has(n, 'v2-step__count')).length, 0, '★④ 에 「걸음 4 / 4」 가 남았다');
-  assert.deepEqual(tailOf(s4), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'share', 'doneLine', 'goHome'], '★공유 아래 차례');
+  /* 12/15 ㊽ 1번 — 맺음 한 줄과 홈으로 사이에 「내일 예고」 한 줄(한국어). */
+  assert.deepEqual(tailOf(s4), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'share', 'doneLine', 'tomorrow', 'goHome'], '★공유 아래 차례');
+  assert.ok(s4.find((n) => ROLE(n, 'tomorrow')).all((n) => has(n, 'tomorrow-note__text'))[0].textContent.startsWith('내일 '), '내일 예고 글자');
   const done = s4.find((n) => ROLE(n, 'doneLine'));
   assert.equal(done.textContent, t('v2steps.doneLine'));
   assert.ok(has(done, 't-body'), '맺음 한 줄 = t-body');
@@ -178,13 +180,13 @@ test('T3 ★25a 걸음 ④ — 머리 카드 0 · 공유 → 맺음 한 줄 → 
   /* 다시 열기 — 회수 카드가 선 날: 회수 → 공유 → 맺음 → 홈으로 */
   const again = await mount(when);
   const s4b = stepEl(again, 4);
-  assert.deepEqual(tailOf(s4b), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'revisit', 'share', 'doneLine', 'goHome'], '★다시 열기 차례');
+  assert.deepEqual(tailOf(s4b), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'revisit', 'share', 'doneLine', 'tomorrow', 'goHome'], '★다시 열기 차례');
 
   /* 공유 꺼짐 — 맺음 · 홈으로는 작은 카드 셋 바로 뒤에 그대로 선다 */
   freshStart({ [V2_SHARE_FLAG]: false, [REVISIT_FLAG]: false });
   const off = await mount('2026-11-03');
   await walkToFour(off);
-  assert.deepEqual(tailOf(stepEl(off, 4)), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'doneLine', 'goHome'], '공유 꺼짐 차례');
+  assert.deepEqual(tailOf(stepEl(off, 4)), ['t-caption', 't-body rc41-do-today', 'rc41-why', 'doneLine', 'tomorrow', 'goHome'], '공유 꺼짐 차례');
 });
 
 test('T4 RC41 — 일곱 뒷면에서 셋 선택 · 자리별 한 장씩 그림·이름·정역·해석', async () => {

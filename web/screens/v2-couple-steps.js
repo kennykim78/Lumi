@@ -29,9 +29,10 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
-import { t } from '../i18nClient.js';
+import { t, getLanguage } from '../i18nClient.js';
+import { tomorrowNoteFor } from '../discoveryBlocks.js';
 import { honorificTail } from '../../locale/ko/particles.js';
-import { loadV2Pack } from '../v2Pack.js';
+import { loadV2Pack, loadTomorrowPack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
@@ -591,7 +592,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     const targetBirth = them.birth;
     current = them;                                     // ★「상대의 오늘 보기 ›」가 넘길 상대(메모리만 · 0336 §2-2 ①)
     currentName = labels.them;
-    Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(ALT_PACK)]).then(([pack, tarotPack, altPack]) => {
+    Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(ALT_PACK),
+      /* 내일 예고 문장 팩 — 한국어만 · 두 사람 방 안에서는 안 쓴다. 못 실으면 그 한 줄만 빠진다. */
+      !room && getLanguage() === 'ko' ? loadTomorrowPack() : null]).then(([pack, tarotPack, altPack, discoveryPack]) => {
       /* ★다른 표현 팩을 못 실은 날은 원래 문장이 선다(rotateLine — alt null). 걸음 팩 · 타로 팩은 앞 판 그대로 필수. */
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
@@ -666,7 +669,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
         };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when }), labels, setRail, todays, scene,
-          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null } : {});
+          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
+            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) });
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -1164,6 +1168,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
   onStep(1, rows.length);
   /** 걸음 → 그 걸음 **뒤에 붙는 줄**(카드 밖) — 걸음이 열릴 때 같이 연다. */
   const tails = new Map();
+  /* 내일 예고 한 줄 — 마지막 걸음의 꼬리. 배지 줄과 같은 규칙으로 숨고 열린다. */
+  const tomorrow = extra.tomorrow || null;
+  let lastNode = null;
+  const syncTomorrow = () => { if (tomorrow && lastNode) tomorrow.hidden = tailHidden(lastNode); };
   /** 걸음 → ⓒ 끝 공유 버튼(판 RC24-L 16b · 0352 §10-5 D4-3) — 배지 줄과 **같이** 숨고 같이 열린다 · ⓐⓑ 엔 DOM 0. */
   const shares = new Map();
   const nodes = rows.map((r) => {
@@ -1316,6 +1324,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         touch.disabled = false;
         s.setAttribute(REVEAL_ATTR, 'done');
         if (tails.has(s)) tails.get(s).hidden = tailHidden(s);
+        syncTomorrow();
         /* ★★공유 버튼 — ⓒ 에서만 짓는다(「나의 오늘」 배지 줄 **다음 형제** · 판 16b) · 플래그 꺼지면 DOM 0.
            넘기는 것 = 이 칸이 이미 보인 {story} 한 문장 + 이 면이 그린 날 — 상대 · 면 · {understand} · 풀이 · 배지는 안 넘긴다. */
         if (!shares.has(s) && r.story) {
@@ -1339,6 +1348,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       });
     }
     host.appendChild(s);
+    if (r.n === rows.length) lastNode = s;
     /* ★★이해 걸음 뒤의 배지 `{score}` — **A(나)의 오늘 favor**(09장 §2 48행 · `0286` §1-ⓕ).
        ⇒ 앞 회차의 표지(`coupleScore`)가 내려갔다. ⛔숫자 0 — 밴드 낱말뿐이다(헌법 제8조).
        ★★틀 라벨 「나의 오늘」이 앞에 선다(`0309 §3-5`·§8-1 · 컴프 8f = C4 ④ 틀 + 배지 줄) — 라벨이 없으면
@@ -1356,6 +1366,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     }
     return s;
   });
+
+  /* 내일 예고 — 걸음 · 배지 줄 뒤 맨 끝(공유 버튼은 나중에 이 줄 앞에 끼워진다). */
+  if (tomorrow && nodes.length) host.appendChild(tomorrow);
+  syncTomorrow();
 
   /* ★12-M(판 RC34-X 24b~24d) — 카드가 **처음 서는** 걸음(보통 ② 긴장)의 입구에 공개 문을 입힌다. 공개 문이 없으면 이 블록은 0(바이트 동일).
      enter 는 그 걸음이 보이는 순간 한 번 — 앞 걸음 「다음」 이 부른다(첫 걸음이면 바로). */
@@ -1378,6 +1392,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       if (shares.has(nodes[i + 1])) shares.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
       next.hidden = true;
       if (revealEnter && i + 1 === revealIdx) revealEnter();   // ★12-M — 카드가 처음 서는 걸음이 보이는 순간
+      syncTomorrow();
       onStep(i + 2, nodes.length);
       focusStepHeading(nodes[i + 1].querySelector('.v2-step__q'));
     });

@@ -1,7 +1,8 @@
 {
   "web/screens/v2-today-steps.js": {
     "before": "a4d20157db9d6275047c941601d7019b0301e65f6a842ad774554f4ad3be7d4b",
-    "after": "d102b26220b4eae1bb192ca7e0e63435f60815a46c32a5cb8349f0b37ffdc01a"
+    "after": "ae73222ef8027612be111aa063b9d799040c06af8afa423ea9350bb426c73bec",
+    "note": "12/15 ㊽ 1번 — 맺음 한 줄 뒤에 「내일 예고」 한 줄(한국어). 이전 after d102b262…"
   },
   "_comp-import/incoming/_listing.json": {
     "before": "ba224833c232ee80b4dc9a41a6913fa2caf748daeef0dd6d73e463472ce72ccc",

@@ -213,7 +213,8 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       t.diagnostic(`[F2] 오늘 — 버튼 ${place.n} · ④ 안 ${place.inStep4} · 앞 형제 ${place.prev} · 뒤 ${JSON.stringify(place.after)}`);
       assert.equal(place.n, 1);
       assert.ok(place.inStep4 && place.visible);
-      assert.deepEqual(place.after, ['doneLine', 'goHome'], '★25a: 공유 뒤 꼬리가 맺음 한 줄 → 홈으로가 아니다');
+      /* 12/15 ㊽ 1번 — 맺음 한 줄 뒤에 「내일 예고」가 선다. */
+      assert.deepEqual(place.after, ['doneLine', 'tomorrow', 'goHome'], '★25a: 공유 뒤 꼬리가 맺음 한 줄 → 내일 예고 → 홈으로가 아니다');
       assert.equal(place.prev, 'rc41-why');
       assert.equal(place.text, KO.common.share);
       assert.equal(place.subject, 'meta');
@@ -271,6 +272,10 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       const { ctx, page, errors } = await newPage(browser, { flagOn: true, time: `${TODAY_DAY}T09:00:00+09:00` });
       assert.ok(await walkCoupleToUnderstand(page, base), '궁합 이해 걸음에 못 닿았다');
       const atA = await page.locator('.v2-share-btn').count();
+      /* 12/15 ㊽ 1번 — 「내일 예고」는 결과가 드러나기 전에는 숨고, 드러나면 맨 끝(공유 뒤)에 보인다. */
+      const tomorrow = page.locator('.v2-steps__steps > .tomorrow-note');
+      assert.equal(await tomorrow.count(), 1);
+      assert.equal(await tomorrow.isVisible(), false, 'ⓐ 에 내일 예고가 보인다');
       await page.locator('[data-couple-step="understand"] .v2-step__act').click();
       const atB = await page.evaluate(() => ({
         state: document.querySelector('[data-couple-step="understand"]').getAttribute('data-reveal'),
@@ -300,6 +305,8 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       assert.equal(atA, 0);
       assert.equal(atB.state, 'busy');
       assert.equal(atB.n, 0);
+      assert.equal(await tomorrow.isVisible(), true, 'ⓒ 에 내일 예고가 안 보인다');
+      assert.equal(await page.evaluate(() => document.querySelector('.v2-share-btn').nextElementSibling.classList.contains('tomorrow-note')), true, '공유 뒤가 내일 예고가 아니다');
       assert.equal(atC.n, 1);
       assert.ok(atC.visible);
       assert.equal(atC.prev, 'v2-step__score-row');
