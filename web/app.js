@@ -816,7 +816,11 @@ function renderHome() {
   const people = listPeople();
   const self = getSelfPerson();
   const warm = people.length >= 2 && !!self;
-  const categoryTiles = SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);
+  // 플래그 v2Category4 — 아래 네 칸을 네 분류(오늘의 운 · 회사와 학교 · 한 사람 · 모임)로. 꺼지면 앞 판 그대로.
+  const fourCategories = flag('v2Category4') === true;
+  const categoryTiles = fourCategories
+    ? ['bored', 'work', 'date', 'party']
+    : SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);
 
   const greetingText = () => {
     const name = getSelfName(); // null(미질문) | 'skip' | 문자열(이름)
@@ -864,6 +868,7 @@ function renderHome() {
         warm,
         greeting: greetingText(),
         categoryTiles,
+        fourCategories,
         dailyPeople,
         // v7 E-1(§C-1·C-2): 콜드 CTA 분기 — self 생일이 있으면(온보딩 완료 = 기본) "첫 사람 저장하기",
         //   없을 때만(레거시 온보딩 우회·데이터 삭제 직후) 생일 게이트. 이미 준 생일 재요구 0.
@@ -887,6 +892,13 @@ function renderHome() {
           location.href = new URL('join.html', location.href).toString(); // 무설치 합류 코드 폼
         },
         onSelectCategory: (situation) => {
+          // 「한 사람 궁합」은 친구·연인을 미리 정하지 않는다 — 궁합 문을 면 없이 연다.
+          if (fourCategories && situation === 'date' && flag(COUPLE_DOOR_FLAG) === true) {
+            trackSituationSelect(situation);
+            _situation = null;
+            location.hash = coupleDoorHash();
+            return;
+          }
           const s = SITUATIONS.find((x) => x.situation === situation);
           if (s) situationOnSelect(s)();
         },
@@ -3037,12 +3049,25 @@ function renderToday() {
     const goHome = () => { location.hash = '#/'; };
     const goSettings = () => { location.hash = '#/settings'; };
     if (isWork) {
-      mountWorkEntry(formHost, entryCtx, {
+      const mountWork = (drawers) => mountWorkEntry(formHost, { ...entryCtx, drawers }, {
         onBack: goHome,
         onEditInfo: goSettings,
         onSelectFocus: () => {}, // 선택 시점엔 결과가 없음(표시 토글은 모듈 소유) — 소비는 onSubmit
         onSubmit: (tags) => doReveal(tags), // 8e: focus 태그를 결과 픽·섹션 순서로 소비
       });
+      // 플래그 v2Category4 — 서랍 속 문장은 결과 화면이 고르는 것과 같은 함수·같은 날짜로 뽑는다.
+      if (flag('v2Category4') === true) {
+        loadScenarioPack(getLanguage()).then((scenarioPack) => {
+          const person = { birth: getSelfBirth() };
+          const date = todayStr();
+          mountWork(['present', 'collab', 'decide', 'focus'].map((key) => {
+            const picked = pickWorkFocusContent(person, date, scenarioPack, workFocusKey([key]));
+            return { key, doText: picked.workDo, avoidText: picked.workAvoid };
+          }));
+        }, () => mountWork(null));
+      } else {
+        mountWork(null);
+      }
     } else {
       mountTodayEntry(formHost, entryCtx, {
         onBack: goHome,

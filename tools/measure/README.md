@@ -43,6 +43,7 @@
 | `0481-meetupname-copy.test.mjs` | 현재 값·자리표시자·옛 낱말 0·대상 밖 지문·팩 버전·되돌림/낯선 값 던짐. 화면 줄바꿈·베트남어 자연스러움은 관측 밖. | 0481 fixture |
 | `0482-intro-copy.mjs` | 첫 소개 3장이 더한 i18n 묶음 `intro`(ko·vi) — beforeIntroCards(묶음 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 0482 fixture |
 | `0482-intro-copy.test.mjs` | 현재 글자 == 등록 · 되돌림 · 두 번 되돌려도 같다 · 낯선 값 던짐. 화면·베트남어 번역은 관측 밖. | 0482 fixture |
+| `0484-category4-copy.mjs` | 네 분류 홈·서랍이 더한 i18n 10칸(ko·vi `home.four*` · `scenario.drawer`) — beforeCategory4(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0483-calendar-copy.mjs` | 달력 버튼이 더한 i18n 2칸(ko·vi `v2steps.calendar*`) — beforeCalendar(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0466-copy113c-copy.test.mjs` | 7칸 파일별 수·버전 3(fortune·zodiac 불변)·보존 지문·타로 같은 줄 name/keywords·리추얼 id/lines 8·45자 이하·strict 7건 등재·왕복/낯선 값 던짐·사슬 11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3c fixture |
 

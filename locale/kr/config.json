@@ -15,6 +15,7 @@
     "discoveryWhyEnabled": false,
     "v2Share": true,
     "v2Calendar": false,
+    "v2Category4": false,
     "v2CoupleDoor": true,
     "v2Revisit": true,
     "boardQueue": true,

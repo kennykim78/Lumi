@@ -41,6 +41,12 @@ export function buildW14(input=before,approved=json('docs/copy-w14-1201-approved
 }
 /* W14 뒤의 동작 변경(흐름 QA 3회차 #3·#9 · `2896006`) 되돌림 — [지금 조각, 앞 조각]. 조각마다 정확히 1번이 아니면 던진다. */
 const AFTER_W14={'web/app.js':[
+ /* 12/15 design_1215 첫 조각(플래그 v2Category4) — 홈 네 칸 · 회사 서랍 */
+ ["  // 플래그 v2Category4 — 아래 네 칸을 네 분류(오늘의 운 · 회사와 학교 · 한 사람 · 모임)로. 꺼지면 앞 판 그대로.\n  const fourCategories = flag('v2Category4') === true;\n  const categoryTiles = fourCategories\n    ? ['bored', 'work', 'date', 'party']\n    : SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);\n","  const categoryTiles = SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);\n"],
+ ["        categoryTiles,\n        fourCategories,\n","        categoryTiles,\n"],
+ ["          // 「한 사람 궁합」은 친구·연인을 미리 정하지 않는다 — 궁합 문을 면 없이 연다.\n          if (fourCategories && situation === 'date' && flag(COUPLE_DOOR_FLAG) === true) {\n            trackSituationSelect(situation);\n            _situation = null;\n            location.hash = coupleDoorHash();\n            return;\n          }\n",''],
+ ["      const mountWork = (drawers) => mountWorkEntry(formHost, { ...entryCtx, drawers }, {\n","      mountWorkEntry(formHost, entryCtx, {\n"],
+ ["      // 플래그 v2Category4 — 서랍 속 문장은 결과 화면이 고르는 것과 같은 함수·같은 날짜로 뽑는다.\n      if (flag('v2Category4') === true) {\n        loadScenarioPack(getLanguage()).then((scenarioPack) => {\n          const person = { birth: getSelfBirth() };\n          const date = todayStr();\n          mountWork(['present', 'collab', 'decide', 'focus'].map((key) => {\n            const picked = pickWorkFocusContent(person, date, scenarioPack, workFocusKey([key]));\n            return { key, doText: picked.workDo, avoidText: picked.workAvoid };\n          }));\n        }, () => mountWork(null));\n      } else {\n        mountWork(null);\n      }\n",''],
  ["import { showIntro, introSeen } from './screens/intro.js';\n",''],
  ["  if (flag('introCards') && !introSeen()) await showIntro(root); // 첫 소개 3장(한 번만 · 건너뛰기) — 생일·나이 순서는 뒤 그대로\n",''],
  ["    cancel.addEventListener('click', () => {\n      onSettingsRowTap(moduleEl, rowKey);\n      if (row) row.focus({ preventScroll: true });\n    });\n","    cancel.addEventListener('click', () => onSettingsRowTap(moduleEl, rowKey));\n"],

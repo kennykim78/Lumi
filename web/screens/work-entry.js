@@ -40,6 +40,30 @@ const FOCUS_CHIPS = [
 const CHIP_ON = 'background:var(--situation-work);border:1.5px solid var(--color-primary);color:var(--color-text);font-size:13px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;';
 const CHIP_OFF = 'background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:13px;padding:9px 14px;border-radius:999px;cursor:pointer;';
 
+/* 서랍(플래그 v2Category4 · design_1215) — ctx.drawers 가 있을 때만 그린다. 서랍 하나 = 업무 태그 하나. */
+const DRAWER_TONE = { present: 'work', collab: 'bond', decide: 'bored', focus: 'date' };
+
+function drawerNote(label, text) {
+  return `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 16px;"><strong style="display:block;font-size:14px;margin-bottom:4px;">${label}</strong><p style="margin:0;font-size:14px;line-height:1.6;">${esc(text)}</p></div>`;
+}
+
+function drawersHtml(drawers) {
+  const rows = drawers.map((d) => {
+    const chip = FOCUS_CHIPS.find((ch) => ch.key === d.key);
+    return `<div data-drawer="${esc(d.key)}">
+              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:16px 20px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});cursor:pointer;"><span style="font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
+              <div id="drawer-${esc(d.key)}" data-role="inside" hidden>
+                <div style="display:flex;flex-direction:column;gap:8px;padding:10px 0 2px;">
+                  ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}
+                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}
+                  <button type="button" class="act-reset" data-more="${esc(d.key)}" style="min-height:52px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;font-weight:600;text-align:center;cursor:pointer;">${t('scenario.drawer.more')}</button>
+                </div>
+              </div>
+            </div>`;
+  }).join('');
+  return `<div data-role="drawers" style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:26px;background:linear-gradient(var(--home-hero-grad-start),var(--home-hero-grad-end));">${rows}</div>`;
+}
+
 /**
  * 컴프 work-entry(업무 진입 · work) 아트보드 마크업.
  * @param {object} ctx ctx 계약 참조
@@ -52,12 +76,23 @@ export function workEntryHtml(ctx) {
     (ch) =>
       `<span data-focus="${ch.key}" role="button" aria-pressed="false" style="${CHIP_OFF}">${t(ch.labelKey)}</span>`
   ).join('');
+  const drawers = Array.isArray(c.drawers) && c.drawers.length ? c.drawers : null;
+  const title = drawers ? t('scenario.drawer.title') : t('entry.work.title');
+  const helpKey = drawers ? 'scenario.drawer.help' : 'today.workEntryHelp';
+  const intro = drawers ? '' : `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('today.introWork')}</div>`;
+  const body = drawers
+    ? drawersHtml(drawers)
+    : `<div>
+            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">${t('entry.work.focusLabel')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
+            <div data-role="chips" style="display:flex;flex-wrap:wrap;gap:8px;">${chips}</div>
+          </div>
+          <button data-act="submit" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('entry.work.reveal')}</button>`;
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-work),rgba(229,232,241,0));padding:30px 24px 8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('entry.work.tag')}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${drawers ? t('home.four.work') : t('entry.work.tag')}</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:58px;height:58px;flex:none;display:inline-block;"><svg viewBox="0 0 54 54" width="58" height="58" role="img" aria-hidden="true"><rect x="26" y="2" width="2" height="8" fill="var(--mascot-block-body)"/><circle cx="27" cy="4" r="4" fill="var(--mascot-star)"/><rect x="8" y="11" width="38" height="38" rx="13" fill="var(--mascot-block-body)"/><circle cx="20.5" cy="27.5" r="2.5" fill="var(--mascot-block-ink)"/><circle cx="33.5" cy="27.5" r="2.5" fill="var(--mascot-block-ink)"/><rect x="22" y="35" width="10" height="2" rx="1" fill="var(--mascot-block-ink)"/></svg></span>
-            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${t('entry.work.title')}</h1><div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('today.introWork')}</div><p class="t-body t-muted" data-copy-help="today.workEntryHelp">${esc(t('today.workEntryHelp'))}</p></div>
+            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${title}</h1>${intro}<p class="t-body t-muted" data-copy-help="${helpKey}">${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p></div>
           </div>
         </div>
         <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
@@ -69,11 +104,7 @@ export function workEntryHtml(ctx) {
               <button type="button" class="act-reset tap-hit" data-act="editInfo" style="font-size:13px;color:var(--color-primary);font-weight:600;cursor:pointer;">${t('common.edit')}</button>
             </div>
           </div>
-          <div>
-            <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">${t('entry.work.focusLabel')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
-            <div data-role="chips" style="display:flex;flex-wrap:wrap;gap:8px;">${chips}</div>
-          </div>
-          <button data-act="submit" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('entry.work.reveal')}</button>
+          ${body}
           <div style="font-size:12px;color:var(--color-text-faint);text-align:center;">${t('entry.selfPrefillNote')}</div>
         </div>
       </div>`;
@@ -102,6 +133,23 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
   };
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="editInfo"]', handlers.onEditInfo);
+
+  // 서랍 — 한 번에 하나만 열린다. 「자세한 결과 보기」는 그 태그로 기존 제출 길을 탄다.
+  const drawers = container.querySelectorAll('[data-drawer]');
+  drawers.forEach((drawer) => {
+    const face = drawer.querySelector('[data-role="face"]');
+    face.addEventListener('click', () => {
+      const open = face.getAttribute('aria-expanded') !== 'true';
+      drawers.forEach((other) => {
+        const on = open && other === drawer;
+        other.querySelector('[data-role="face"]').setAttribute('aria-expanded', on ? 'true' : 'false');
+        other.querySelector('[data-role="inside"]').hidden = !on;
+      });
+    });
+    drawer.querySelector('[data-more]').addEventListener('click', () => {
+      if (typeof handlers.onSubmit === 'function') handlers.onSubmit([drawer.getAttribute('data-drawer')]);
+    });
+  });
 
   const chips = container.querySelectorAll('[data-focus]');
   chips.forEach((chip) => {

@@ -203,6 +203,11 @@ const TILE_ICON = {
     '<span style="position:absolute;left:26px;top:21px;width:4px;height:4px;border-radius:50%;background:var(--mascot-block-ink);"></span>' +
     '<span style="position:absolute;left:18px;top:29px;width:9px;height:2px;border-radius:2px;background:var(--mascot-block-ink);"></span>' +
     '</span>',
+  /* 플래그 v2Category4 의 「모임 궁합」 칸 — 위 카드의 해 그림을 44px 로 줄여 쓴다(새 그림 0). */
+  party:
+    '<span style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;">' +
+    '<span style="flex:none;display:inline-block;transform:scale(.73);">' + sunMascot60() + '</span>' +
+    '</span>',
 };
 
 /* 콜드 스타트 "저장 0명" 삽화 2종(달+구름 · 컴프 raw <svg> verbatim, fill/stroke만 토큰화). */
@@ -252,6 +257,10 @@ export function homeHtml(ctx) {
      sage 짝(23a 완료 표시와 같은 색) + 「오늘」 아래 보조 글자 home.todayDone(t-caption · muted). ⛔말줄임 · nowrap 0 — 두 줄이면
      격자(기본 stretch)가 타일 넷을 같이 키운다. 다른 타일은 0 변화. */
   const todayDone = c.todayDone === true;
+  const four = c.fourCategories === true; // 플래그 v2Category4 — 칸 이름과 안내 한 줄만 바꾼다
+  const tileKey = (s) => (four ? 'home.four.' : 'home.tile.') + s;
+  const helpKey = four ? 'home.fourHelp' : 'home.categoryHelp';
+  const center = four ? 'text-align:center;' : ''; // 두 줄로 넘어가는 칸 이름도 가운데
   const tilesHtml = tiles
     .map((s) => {
       const done = todayDone && s === 'bored';
@@ -263,10 +272,10 @@ export function homeHtml(ctx) {
         (TILE_ICON[s] || '') +
         (done
           ? '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-6px;">' +
-            `<span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:var(--color-text);">${t('home.tile.' + s)}</span>` +
+            `<span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:var(--color-text);${center}">${t(tileKey(s))}</span>` +
             `<span data-role="todayDone" style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t('home.todayDone')}</span>` +
             '</span>'
-          : `<span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:var(--color-text);">${t('home.tile.' + s)}</span>`) +
+          : `<span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:var(--color-text);${center}">${t(tileKey(s))}</span>`) +
         '</button>'
       );
     })
@@ -333,7 +342,7 @@ export function homeHtml(ctx) {
           <!-- category grid -->
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="font-size:14px;color:var(--color-text-muted);padding-left:2px;">${t('home.categoryQuestion')}</div>
-            <p class="t-body t-muted" data-copy-help="home.categoryHelp">${esc(t('home.categoryHelp'))}</p>
+            <p class="t-body t-muted" data-copy-help="${helpKey}">${four ? esc(t('home.fourHelp')) : esc(t('home.categoryHelp'))}</p>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
               ${tilesHtml}
             </div>

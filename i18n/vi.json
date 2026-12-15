@@ -122,7 +122,14 @@
     "emptySaved": "Chưa lưu người nào",
     "selfSaved": "Đã lưu thông tin của bạn",
     "editSelf": "Sửa",
-    "categoryHelp": "[VI-TODO] 오늘 운세나 궁금한 관계를 골라요. 친구와 소개팅에서는 두 사람의 궁합을 봐요. 회의에서는 회사 생활에 참고할 운세를 봐요."
+    "categoryHelp": "[VI-TODO] 오늘 운세나 궁금한 관계를 골라요. 친구와 소개팅에서는 두 사람의 궁합을 봐요. 회의에서는 회사 생활에 참고할 운세를 봐요.",
+    "four": {
+      "bored": "[VI-TODO] Vận hôm nay",
+      "work": "[VI-TODO] Công việc và học tập",
+      "date": "[VI-TODO] Hợp với một người",
+      "party": "[VI-TODO] Hợp cả nhóm"
+    },
+    "fourHelp": "[VI-TODO] Muốn biết hôm nay của mình thì xem vận, muốn biết mối quan hệ thì chọn xem độ hợp."
   },
   "history": {
     "detailTitle": "[VI-TODO] Buổi gặp trước",
@@ -718,6 +725,13 @@
     "tarot": "Tarot mối quan hệ"
   },
   "scenario": {
+    "drawer": {
+      "title": "[VI-TODO] Mở ngăn kéo hôm nay",
+      "help": "[VI-TODO] Mở một ngăn kéo để xem việc nên làm và điều cần cẩn thận.",
+      "doLabel": "[VI-TODO] Việc nên làm",
+      "avoidLabel": "[VI-TODO] Điều cần cẩn thận",
+      "more": "[VI-TODO] Xem kết quả chi tiết"
+    },
     "bored": {
       "title": "Hôm nay rảnh rỗi, hãy dành thời gian thế này"
     },
