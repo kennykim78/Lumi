@@ -41,6 +41,23 @@ export function buildW14(input=before,approved=json('docs/copy-w14-1201-approved
 }
 /* W14 뒤의 동작 변경(흐름 QA 3회차 #3·#9 · `2896006`) 되돌림 — [지금 조각, 앞 조각]. 조각마다 정확히 1번이 아니면 던진다. */
 const AFTER_W14={'web/app.js':[
+ /* 12/16 design_1213 시안 3-a — 홈 인사 아래 「오늘 내 운」 한 줄(이 시안이 더한 app.js 세 조각) */
+ ["        // RC42 시안: 인사 아래 「오늘 내 운」 한 줄(누르는 자리 아님).\n        todayLine: homeTodayLine(),\n",''],
+ [`/** RC42 시안 — 홈 「오늘 내 운」 한 줄의 밴드. 입력은 오늘 면(renderV2TodayStepsRoute)과 같다. 생일이 없거나 못 읽으면 null(줄 없음). */
+function homeTodayLine() {
+  try {
+    const birth = getSelfBirth();
+    if (!birth) return null;
+    const rawHour = getSelfBirthHour();
+    const hour = typeof rawHour === 'number' ? rawHour : undefined;
+    return todayLineBand(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr());
+  } catch {
+    return null;
+  }
+}
+
+`,''],
+ ["import { todayLineBand } from './homeTodayLine.js';\n",''],
  /* 12/15 design_1215 첫 조각(플래그 v2Category4) — 홈 네 칸 · 회사 서랍 */
  ["  // 플래그 v2Category4 — 아래 네 칸을 네 분류(오늘의 운 · 회사와 학교 · 한 사람 · 모임)로. 꺼지면 앞 판 그대로.\n  const fourCategories = flag('v2Category4') === true;\n  const categoryTiles = fourCategories\n    ? ['bored', 'work', 'date', 'party']\n    : SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);\n","  const categoryTiles = SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);\n"],
  ["        categoryTiles,\n        fourCategories,\n","        categoryTiles,\n"],
@@ -79,7 +96,29 @@ function keepDates(p) {
  ],
  'public/assets/v2-report.css':[['.v2-report__date { white-space: nowrap; }\n','']],
 };
+/* 12/16 design_1213 시안 4 — 긴 이름 모임은 역할 카드 1열(boardView.js · base.css). W14 잠금 행이 없는 파일이라 행 검사 앞에서 되돌린다. */
+const AFTER_1213={
+ 'web/boardView.js':[
+  ["grid.className = hasLongName(board, labels) ? 'board-roles board-roles--single' : 'board-roles';","grid.className = 'board-roles';"],
+  [`/* 시안(design-1213) — 2열 칸은 320 폭에서 한글 7자 남짓이라, 긴 이름이 하나라도 있으면 1열로 편다.
+ *   한글 · 한자 = 5, 영문 · 숫자 = 3 으로 어림해 30 이상(한글 6자 · 영문 10자)이면 긴 이름. 정수로 세는 것은 0.6 을
+ *   10번 더하면 6 에 못 미치기 때문. 이름 리졸버가 없으면 2열 그대로. */
+const LONG_NAME_WEIGHT = 30;
+function hasLongName(board, labels) {
+  const nameOf = (labels.seating || labels.topChemi || labels.ranking || {}).nameOf;
+  const ids = (board && board.seatingPlan) || [];
+  if (typeof nameOf !== 'function') return false;
+  return ids.some((id) => [...String(nameOf(id) || '')].reduce((sum, ch) => sum + (ch.charCodeAt(0) < 128 ? 3 : 5), 0) >= LONG_NAME_WEIGHT);
+}
+
+`,''],
+ ],
+ 'public/assets/base.css':[
+  ["/* 긴 이름이 있는 모임 — 낱말 중간에서 끊기지 않게 1열(boardView.js hasLongName). */\n.board-roles--single { grid-template-columns: minmax(0, 1fr); }\n",''],
+ ],
+};
 export function beforeW14Source(file,source){
+ if(AFTER_1213[file]){source=source.replaceAll('\r\n','\n');for(const [after,previous]of AFTER_1213[file]){assert.equal(source.split(after).length,2,'1213 뒤 변경 조각: '+file);source=source.replace(after,()=>previous);}}
  const row=json('tools/measure/fixtures/0451-w14-source-lock.json').find(r=>r.file===file);if(!row)return source;
  source=source.replaceAll('\r\n','\n');
  for(const [after,previous]of DATE_WRAP[file]??[]){assert.equal(source.split(after).length,2,'리포트 날짜 조각: '+file);source=source.replace(after,()=>previous);}

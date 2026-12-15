@@ -112,7 +112,7 @@
     "todayLine": {
       "good": "[VI-TODO] 오늘 운은 새로운 일을 시작하기 좋은 편이에요.",
       "smooth": "[VI-TODO] 오늘 운은 하던 일을 이어 가기 좋은 편이에요.",
-      "neutral": "[VI-TODO] 오늘 운은 좋고 나쁨이 크지 않은 편이에요.",
+      "neutral": "[VI-TODO] 오늘 운은 평소와 크게 다르지 않은 편이에요.",
       "caution": "[VI-TODO] 오늘 운은 서두르지 않고 한 번 더 확인하면 좋은 편이에요.",
       "hard": "[VI-TODO] 오늘 운은 무리하지 않고 꼭 필요한 일부터 하면 좋은 편이에요."
     },
@@ -1507,7 +1507,7 @@
     "person": "Lưu lại",
     "saved": "Đã lưu",
     "relationLabel": "Quan hệ",
-    "rowHint": "[VI-TODO] 저장하면 이 사람과의 오늘 케미를 날마다 볼 수 있어요."
+    "rowHint": "[VI-TODO] 저장하면 이 사람과의 오늘 궁합을 날마다 볼 수 있어요."
   },
   "personRelation": {
     "friend": "Bạn bè",

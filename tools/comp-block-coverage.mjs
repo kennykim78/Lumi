@@ -238,6 +238,17 @@ export const COPY_0481_ANCHORS = [
   ['7a', '케미 보드', '모임 궁합'], // board.title
   ['3d', '오늘의 케미 1위', '오늘의 궁합 1위'], // board.topChemi
 ];
+/**
+ * 1213 design_1213 시안 4건(총괄 12/16 승인) — 제품이 컴프보다 먼저 바꾼 문장. 0481 과 같은 꼴의 [아트보드, 컴프의 옛 문장, 제품의 새 문장].
+ * 컴프가 새 문장을 들여오면 그 줄을 지우고 매니페스트 앵커를 옮긴다(시험이 운다).
+ */
+export const COPY_1213_ANCHORS = [
+  ['3a', '저장해두면 매일 흐름을 볼 수 있어요', '저장하면 이 사람과의 오늘 궁합을 날마다 볼 수 있어요.'], // save.rowHint
+  ['3c', '저장해두면 매일 흐름을 볼 수 있어요', '저장하면 이 사람과의 오늘 궁합을 날마다 볼 수 있어요.'], // save.rowHint
+  ['3c', '오늘의 온도', '두 사람의 분위기'], // signal.dateTemp.title
+  ['2a', '다같이 · 지금 인기', '여럿이 함께 봐요'], // home.board.eyebrow
+  ['7a', '다같이 · 지금 인기', '여럿이 함께 봐요'], // home.board.eyebrow
+];
 /** 0481 — 앞서 승인한 새 문장이 다시 바뀐 것. 근거(교정 표 줄)는 그대로 두고 「제품이 그릴 문장」만 옮긴다. */
 export const COPY_0481_RENAMES = new Map([
   ['한 명 더 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요', '한 명 더 저장하면 매일 궁합 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요'], // dailyPeople.nudgeOne
@@ -617,12 +628,13 @@ export function coverage(live, corrections = loadCorrections()) {
   const allCorr = corrections.flatMap((t) => t.rows);
   const approved0451 = COPY_0451_ANCHORS.map(([art, old, neu]) => ({ art, old, neu, file: '0451③' }));
   const approved0481 = COPY_0481_ANCHORS.map(([art, old, neu]) => ({ art, old, neu, file: '0481' }));
+  const approved1213 = COPY_1213_ANCHORS.map(([art, old, neu]) => ({ art, old, neu, file: '1213' }));
   const consumed = new Set();   // 소비된 교정 행(객체)
   /** 수락 여부 — pending 서랍 ∪ 교정 표(구 = 앵커 · 신 = 제품 i18n 실재 · 앵커는 이미 i18n 에 없음). */
   const acceptedFor = (art, anchor) => {
     if (I18N_VALUES.includes(anchor)) return null;   // 제품이 아직 그 문장이면 교정 대상이 아니다
     const rc = allCorr.filter((r) => r.art === art && r.old === anchor);
-    const hit = rc.length ? rc : [...approved0451, ...approved0481].filter((r) => r.art === art && r.old === anchor);
+    const hit = rc.length ? rc : [...approved0451, ...approved0481, ...approved1213].filter((r) => r.art === art && r.old === anchor);
     if (!hit.length) return null;
     if (new Set(hit.map(neuOf)).size > 1) {
       throw new Error(`교정 표 모순: ${art} "${anchor}" 의 신 문장이 ${hit.length} 행에서 갈린다 — ${hit.map((r) => `${r.file}:"${r.neu}"`).join(' · ')}`);
@@ -741,7 +753,7 @@ export function coverage(live, corrections = loadCorrections()) {
         : [a.anchor];
       // 0451③ rows keep the same evidence strength as the original anchor; the stricter rule is for RC tables.
       const accepted = isCopyCovered(art, a.anchor) && !!acceptedFor(art, a.anchor)
-        && !['0451③', '0481'].includes(acceptedFor(art, a.anchor)[0].file);
+        && !['0451③', '0481', '1213'].includes(acceptedFor(art, a.anchor)[0].file);
       /* ★2026-11-23(qa M12) — 인정 앵커는 **주석 뺀 소스**로 보고, 'unverifiable' 을 렌더로 치지 않는다.
        *   실측 두 길: ① onboarding.js 머리 주석의 「부르는 이름」 ② app.js 가 같은 값의 다른 키(`birth.nickname`)를 갖고
        *   mountOnboarding 을 부르기만 해도(인자 밖) 'unverifiable'(참 같은 문자열)이 나와 렌더로 셌다. 인정 행은 `_COPYACCEPTED` 로

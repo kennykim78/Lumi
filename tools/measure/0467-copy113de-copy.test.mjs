@@ -3,6 +3,7 @@ import {beforeMeetupName} from './0481-meetupname-copy.mjs';
 import {beforeIntroCards} from './0482-intro-copy.mjs';
 import {beforeCalendar} from './0483-calendar-copy.mjs';
 import {beforeCalendarSaved} from './0485-calendar-saved-copy.mjs';
+import {beforeDesign1213} from './0486-design1213-copy.mjs';
 import {beforeCategory4} from './0484-category4-copy.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -17,7 +18,7 @@ import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 // 0481(「케미」→「모임 궁합」·「궁합」)이 사슬 머리라 먼저 되돌려, 이 층과 그 아래 층이 만든 상태를 본다.
 const rawJson=p=>JSON.parse(read(p));
-const json=p=>beforeMeetupName(p,beforeIntroCards(p,beforeCalendar(p,beforeCategory4(p,beforeCalendarSaved(p,rawJson(p)))))); // 0483(달력 버튼) → 0482(첫 소개) 순으로 되돌린다.
+const json=p=>beforeMeetupName(p,beforeIntroCards(p,beforeCalendar(p,beforeCategory4(p,beforeCalendarSaved(p,beforeDesign1213(p,rawJson(p))))))); // 0483(달력 버튼) → 0482(첫 소개) 순으로 되돌린다.
 const VER='content/ko/_versions.json',I18N='i18n/ko.json';
 const SJ='content/ko/saju.json',NU='content/ko/numerology.json',RA='content/ko/relation-axes.json',CH='content/ko/chemistry.json';
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
