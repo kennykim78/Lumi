@@ -22,6 +22,7 @@ import {beforeCopy113o} from './0480-copy113o-copy.mjs';
 import {beforeMeetupName,afterMeetupName} from './0481-meetupname-copy.mjs';
 import {beforeIntroCards} from './0482-intro-copy.mjs';
 import {beforeCalendar} from './0483-calendar-copy.mjs';
+import {beforeCalendarSaved} from './0485-calendar-saved-copy.mjs';
 import {beforeCategory4} from './0484-category4-copy.mjs';
 export const copy21Rows=JSON.parse(readFileSync(new URL('./fixtures/0456-copy21.json',import.meta.url),'utf8'));
 
@@ -36,6 +37,7 @@ export function afterCopy21(key,text){
 }
 
 export function beforeCopy21(file,value){
+ value=beforeCalendarSaved(file,value); // 0485(달력 알림 1칸) — 사슬의 새 머리.
  value=beforeCategory4(file,value); // 0484(네 분류·서랍)가 사슬의 새 머리 — 가장 먼저 되돌린다.
  value=beforeCalendar(file,value); // 0483(달력 버튼 2칸).
  value=beforeIntroCards(file,value); // 0482(첫 소개 3장).

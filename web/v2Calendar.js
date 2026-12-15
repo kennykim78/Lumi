@@ -102,7 +102,7 @@ export function v2CalendarButton(date) {
   btn.addEventListener('click', () => {
     const ics = buildIcs({ date, title: t('v2steps.calendarTitle'), url: location.origin + location.pathname });
     download(ics);
-    toast(t('feedback.saved'));
+    toast(t('v2steps.calendarSaved'));
   });
   return btn;
 }

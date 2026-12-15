@@ -18617,6 +18617,7 @@
       "/scenario/drawer/more": "label",
       "/v2steps/calendarAdd": "label",
       "/v2steps/calendarTitle": "label",
+      "/v2steps/calendarSaved": "sentence",
       "/v2steps/doneLine": "sentence",
       "/v2steps/packMissing": "sentence",
       "/v2steps/toStep2": "label",

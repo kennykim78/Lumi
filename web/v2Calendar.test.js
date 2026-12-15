@@ -58,6 +58,6 @@ test('C4 날짜나 제목이 없으면 파일 0 · 문구 키는 ko · vi 둘 �
   assert.equal(buildIcs({ date: '2026-12-15', title: '', now: NOW }), null);
   for (const c of ['ko', 'vi']) {
     const v = json(`i18n/${c}.json`).v2steps;
-    assert.ok(v.calendarAdd && v.calendarTitle, c);
+    assert.ok(v.calendarAdd && v.calendarTitle && v.calendarSaved, c);
   }
 });
