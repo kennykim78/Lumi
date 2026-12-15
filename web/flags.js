@@ -58,8 +58,8 @@ const DEFAULT_FLAGS = Object.freeze({
    *   **기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(0354 F · K-018 ①) · vn = false.
    *   시험은 `lumi:flagOverrides` 로 브라우저 1대에서만 켠다(⛔`?test=` 별칭 없음 — URL 로 못 켠다). */
   v2Share: false,
-  /* 12/15 ㊽ 2번 — 「내일 다시 보기」 달력 파일(.ics) 버튼(오늘 면 끝 · web/v2Calendar.js). 코드 기본 false · kr/vn 설정 false.
-   *   켜기는 아침 보고에서 정한다. 꺼지면 DOM 0. */
+  /* 12/15 ㊽ 2번 — 「내일 다시 보기」 달력 파일(.ics) 버튼(오늘 면 끝 · web/v2Calendar.js). 코드 기본 false · vn 설정 false.
+   *   kr 설정은 12/15 10:4x Kenny 답으로 켰다(VN 은 베트남어 문장이 초안이라 끔). 꺼지면 DOM 0. */
   v2Calendar: false,
   /* 12/15 design_1215(Kenny 답 · 총괄 12/15 09:0x) — 홈 아래 네 칸을 네 분류(오늘의 운 · 회사와 학교 · 한 사람 궁합 · 모임 궁합)로
    *   바꾸고 회사 입구를 「오늘의 서랍 열기」로 그린다. 코드 기본 false · kr/vn 설정 false. 꺼지면 앞 판 글자 그대로. */

@@ -11,11 +11,11 @@ import { flag, parseFeatures, _resetFlags, _setFlagsForTest } from './flags.js';
 const json = (p) => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const NOW = new Date('2026-12-15T01:02:03.456Z');
 
-test('C1 플래그 — 코드 기본 · kr · vn 모두 꺼짐 · 꺼지면 버튼 null', () => {
+test('C1 플래그 — 코드 기본 · vn 꺼짐 · kr 켜짐 · 꺼지면 버튼 null', () => {
   _resetFlags();
   assert.equal(flag(V2_CALENDAR_FLAG), false);
   assert.equal(parseFeatures({}).v2Calendar, false);
-  for (const c of ['kr', 'vn']) assert.equal(json(`locale/${c}/config.json`).features.v2Calendar, false, c);
+  for (const [c, on] of [['kr', true], ['vn', false]]) assert.equal(json(`locale/${c}/config.json`).features.v2Calendar, on, c);
   assert.equal(v2CalendarButton('2026-12-15'), null);
 });
 

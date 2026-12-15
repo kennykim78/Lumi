@@ -214,7 +214,9 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       assert.equal(place.n, 1);
       assert.ok(place.inStep4 && place.visible);
       /* 12/15 ㊽ 1번 — 맺음 한 줄 뒤에 「내일 예고」가 선다. */
-      assert.deepEqual(place.after, ['doneLine', 'tomorrow', 'goHome'], '★25a: 공유 뒤 꼬리가 맺음 한 줄 → 내일 예고 → 홈으로가 아니다');
+      /* 12/15 10:4x — KR 설정에서 v2Calendar 를 켜면 「달력에 넣기」가 예고와 홈 링크 사이에 선다. */
+      const calendarTail = JSON.parse(readFileSync(join(ROOT, 'locale/kr/config.json'), 'utf8')).features.v2Calendar === true ? ['calendar'] : [];
+      assert.deepEqual(place.after, ['doneLine', 'tomorrow', ...calendarTail, 'goHome'], '★25a: 공유 뒤 꼬리가 맺음 한 줄 → 내일 예고 → 홈으로가 아니다');
       assert.equal(place.prev, 'rc41-why');
       assert.equal(place.text, KO.common.share);
       assert.equal(place.subject, 'meta');

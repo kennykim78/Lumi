@@ -37,7 +37,11 @@ const pack = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'ut
 const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
 /* 걸음 ④ 버튼 기대값 — KR 설정 파일에서 읽는다(베낀 값 0 · 0354 F 가 v2Share 를 켰다 · 끄면 [] 로 돌아간다). */
 const krFeatures = JSON.parse(readFileSync(join(ROOT, 'locale/kr/config.json'), 'utf8')).features;
-const STEP4_BUTTONS = krFeatures.v2Share === true ? [ko.common.share] : [];
+/* 12/15 10:4x — KR 에서 「달력에 넣기」(v2Calendar)를 켰다. 공유 아래에 선다(끄면 빠진다). */
+const STEP4_BUTTONS = [
+  ...(krFeatures.v2Share === true ? [ko.common.share] : []),
+  ...(krFeatures.v2Calendar === true ? [ko.v2steps.calendarAdd] : []),
+];
 
 /** ⛔지도(v2StepKeys)를 안 거치고 재료표에서 키를 다시 계산한다. */
 function packValue(slot, ends) {
