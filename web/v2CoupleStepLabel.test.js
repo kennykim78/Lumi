@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 걸음 ②③④ **라벨 두 짝** 잠금 — ★판정 `0332 §9-1` D2 · `§2-1` ③(감독 글자) · 컴프 RC21-I `13a`(②) · `13c`(③) · `13d` ⓒ(④).
@@ -33,7 +34,7 @@ import { dirname, join, normalize, extname } from 'node:path';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
 const COMP_FILE = 'incoming/RC21-I-couple.dc.html';
 
 let SKIP = false;

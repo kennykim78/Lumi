@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 **널 걸음** 잠금 — ★판정 `0328 §4-1` · 09장 §2-a 규약 7 「널이 슬롯을 지우면 걸음이 안 선다」.
@@ -33,7 +34,7 @@ import * as screen from './screens/v2-couple-steps.js';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
 
 const WHEN = '2026-08-05';
 const SAMPLES = Object.freeze({

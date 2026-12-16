@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterW8Copy } from '../tools/measure/0451-w8-copy.mjs';
 import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
@@ -33,7 +34,7 @@ const OPEN_FOLD = () => { for (const r of [...document.querySelectorAll('[data-a
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
 const OUT = join(ROOT, '_workspace/0364/DR3');
 const J = (x) => JSON.stringify(x);
 

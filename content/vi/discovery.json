@@ -5,13 +5,13 @@
       "saw": [
         {
           "id": "d-saw-el-1",
-          "text": "[VI-TODO]"
+          "text": "Trong ngũ hành tính theo ngày hôm nay, hành {ELEMENT} chiếm phần lớn nhất."
         }
       ],
       "read": [
         {
           "id": "d-read-el-1",
-          "text": "[VI-TODO]"
+          "text": "Hành này được diễn giải theo hướng ổn định và hoàn tất công việc, nên lời gợi ý tập trung vào việc đang làm thay vì mở rộng thêm."
         }
       ]
     },
@@ -19,13 +19,13 @@
       "saw": [
         {
           "id": "d-saw-dt-1",
-          "text": "[VI-TODO]"
+          "text": "Theo cách tính của Yeona, hôm nay là thời điểm phù hợp để nghỉ một chút trong tuần."
         }
       ],
       "read": [
         {
           "id": "d-read-dt-1",
-          "text": "[VI-TODO]"
+          "text": "Vì vậy, lời diễn giải gợi ý xem lại những việc đang làm thay vì bắt đầu thêm việc mới."
         }
       ]
     },
@@ -108,19 +108,19 @@
     "rising": [
       {
         "id": "d-rec-up-1",
-        "text": "[VI-TODO]"
+        "text": "Điểm vận hôm nay cao hơn điểm trung bình của bảy ngày trước."
       }
     ],
     "steady": [
       {
         "id": "d-rec-mid-1",
-        "text": "[VI-TODO]"
+        "text": "Điểm vận hôm nay gần bằng điểm trung bình của bảy ngày trước."
       }
     ],
     "falling": [
       {
         "id": "d-rec-down-1",
-        "text": "[VI-TODO]"
+        "text": "Điểm vận hôm nay thấp hơn điểm trung bình của bảy ngày trước."
       }
     ]
   },
@@ -128,31 +128,31 @@
     "wood": [
       {
         "id": "d-tmr-wood-1",
-        "text": "[VI-TODO]"
+        "text": "Hãy chọn một việc mới mà bạn muốn thử vào ngày mai."
       }
     ],
     "fire": [
       {
         "id": "d-tmr-fire-1",
-        "text": "[VI-TODO]"
+        "text": "Hãy nghĩ xem ngày mai bạn muốn chủ động liên lạc với ai."
       }
     ],
     "earth": [
       {
         "id": "d-tmr-earth-1",
-        "text": "[VI-TODO]"
+        "text": "Hãy ghi theo thứ tự những việc sẽ làm tiếp vào ngày mai."
       }
     ],
     "metal": [
       {
         "id": "d-tmr-metal-1",
-        "text": "[VI-TODO]"
+        "text": "Hãy chọn trước những việc bạn có thể hoàn tất vào ngày mai."
       }
     ],
     "water": [
       {
         "id": "d-tmr-water-1",
-        "text": "[VI-TODO]"
+        "text": "Hãy dành chút thời gian suy nghĩ trước khi lên kế hoạch cho ngày mai."
       }
     ]
   }

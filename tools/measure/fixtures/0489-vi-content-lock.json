@@ -1,0 +1,609 @@
+{
+  "counts": {
+    "scenario.json": 383,
+    "ritual.json": 198,
+    "report.json": 90,
+    "relation-axes.json": 116,
+    "lead.json": 91,
+    "chemistry.json": 81,
+    "tarot.json": 88,
+    "daily-people.json": 24,
+    "delta.json": 24,
+    "discovery.json": 12,
+    "numerology.json": 27,
+    "party.json": 6,
+    "relationship.json": 15,
+    "saju.json": 10,
+    "starsign.json": 12,
+    "timeline.json": 36,
+    "zodiac.json": 12
+  },
+  "versions": [
+    {
+      "key": "scenario",
+      "before": 12,
+      "after": 13
+    },
+    {
+      "key": "ritual",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "key": "report",
+      "before": 7,
+      "after": 8
+    },
+    {
+      "key": "relation-axes",
+      "before": 3,
+      "after": 4
+    },
+    {
+      "key": "lead",
+      "before": 4,
+      "after": 5
+    },
+    {
+      "key": "chemistry",
+      "before": 3,
+      "after": 4
+    },
+    {
+      "key": "tarot",
+      "before": 2,
+      "after": 3
+    },
+    {
+      "key": "daily-people",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "key": "delta",
+      "before": 2,
+      "after": 3
+    },
+    {
+      "key": "discovery",
+      "before": 3,
+      "after": 4
+    },
+    {
+      "key": "numerology",
+      "before": 2,
+      "after": 3
+    },
+    {
+      "key": "party",
+      "before": 3,
+      "after": 4
+    },
+    {
+      "key": "relationship",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "key": "saju",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "key": "starsign",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "key": "timeline",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "key": "zodiac",
+      "before": 1,
+      "after": 2
+    }
+  ],
+  "manifest": {
+    "before": {
+      "_comment": "Registry of accepted [VI-TODO] untranslated vi content cells (B8 debt). Array-level granularity (append-only growth does not add paths). contract.mjs --content-strict FAILS if a vi [VI-TODO] cell path is not registered here — forcing every untranslated cell to be declared (blocks silent untranslated release). Remove an entry when the cell is translated (no [VI-TODO] left).",
+      "cells": {
+        "chemistry.json": [
+          ""
+        ],
+        "daily-people.json": [
+          "caution.friend",
+          "caution.group",
+          "caution.partner",
+          "caution.work",
+          "good.friend",
+          "good.group",
+          "good.partner",
+          "good.work",
+          "mid.friend",
+          "mid.group",
+          "mid.partner",
+          "mid.work"
+        ],
+        "delta.json": [
+          "falling",
+          "rising",
+          "steadyHigh",
+          "steadyLow"
+        ],
+        "discovery.json": [
+          "recent.falling",
+          "recent.rising",
+          "recent.steady",
+          "tomorrow.earth",
+          "tomorrow.fire",
+          "tomorrow.metal",
+          "tomorrow.water",
+          "tomorrow.wood",
+          "why.date.read",
+          "why.date.saw",
+          "why.element.read",
+          "why.element.saw"
+        ],
+        "legal.json": [
+          "privacy.intro",
+          "privacy.reviewNotice",
+          "privacy.sections",
+          "terms.intro",
+          "terms.reviewNotice",
+          "terms.sections"
+        ],
+        "numerology.json": [
+          "personalDay.1.label",
+          "personalDay.1.lines",
+          "personalDay.2.label",
+          "personalDay.2.lines",
+          "personalDay.3.label",
+          "personalDay.3.lines",
+          "personalDay.4.label",
+          "personalDay.4.lines",
+          "personalDay.5.label",
+          "personalDay.5.lines",
+          "personalDay.6.label",
+          "personalDay.6.lines",
+          "personalDay.7.label",
+          "personalDay.7.lines",
+          "personalDay.8.label",
+          "personalDay.8.lines",
+          "personalDay.9.label",
+          "personalDay.9.lines"
+        ],
+        "party.json": [
+          "intro",
+          "outro"
+        ],
+        "relation-axes.json": [
+          "dateTemp.aControlsB",
+          "dateTemp.aFeedsB",
+          "dateTemp.bControlsA",
+          "dateTemp.bFeedsA",
+          "dateTemp.neutral",
+          "dateTemp.same",
+          "dateTempCaption.calm",
+          "dateTempCaption.easy",
+          "dateTempCaption.spark",
+          "dateTempCaption.warm",
+          "element.aControlsB",
+          "element.aFeedsB",
+          "element.bControlsA",
+          "element.bFeedsA",
+          "element.neutral",
+          "element.same",
+          "grade.bond",
+          "grade.date",
+          "grade.default",
+          "grade.work",
+          "saju.amplify",
+          "saju.complement",
+          "saju.neutral",
+          "saju.partialComplement",
+          "star.neutral",
+          "star.same",
+          "star.synergy",
+          "star.tension",
+          "tarot.reversed",
+          "tarot.upright",
+          "zodiac.chung",
+          "zodiac.hae",
+          "zodiac.hyung",
+          "zodiac.none",
+          "zodiac.samhap",
+          "zodiac.yukhap"
+        ],
+        "relationship.json": [
+          "caution",
+          "good",
+          "mid"
+        ],
+        "report.json": [
+          "advice.caution",
+          "advice.good",
+          "advice.mid",
+          "dialogWhen",
+          "frictions.caution",
+          "frictions.good",
+          "frictions.mid",
+          "strengths.caution",
+          "strengths.good",
+          "strengths.mid",
+          "summary.caution",
+          "summary.good",
+          "summary.mid",
+          "weekAction.caution",
+          "weekAction.good",
+          "weekAction.mid"
+        ],
+        "saju.json": [
+          "dominant.earth",
+          "dominant.fire",
+          "dominant.metal",
+          "dominant.water",
+          "dominant.wood",
+          "lacking.earth",
+          "lacking.fire",
+          "lacking.metal",
+          "lacking.water",
+          "lacking.wood"
+        ],
+        "scenario.json": [
+          "bored.direction.center",
+          "bored.direction.east",
+          "bored.direction.north",
+          "bored.direction.south",
+          "bored.direction.west",
+          "bored.ment",
+          "bored.mindset",
+          "bored.place",
+          "curious.approach.afternoon",
+          "curious.approach.evening",
+          "curious.approach.morning",
+          "curious.approach.night",
+          "curious.flow.afternoon",
+          "curious.flow.evening",
+          "curious.flow.morning",
+          "curious.flow.night",
+          "curious.temp.caution",
+          "curious.temp.good",
+          "curious.temp.mid",
+          "friend.index.caution",
+          "friend.index.good",
+          "friend.index.mid",
+          "friend.ment",
+          "friend.mentWhen",
+          "friend.neutral",
+          "friend.todo",
+          "friend.trait",
+          "work.boss",
+          "work.coworkerLine.caution",
+          "work.coworkerLine.good",
+          "work.coworkerLine.mid",
+          "work.ment",
+          "work.mentFocus.collab",
+          "work.mentFocus.decide",
+          "work.mentFocus.focus",
+          "work.mentFocus.present",
+          "work.workAvoid",
+          "work.workAvoidFocus.collab",
+          "work.workAvoidFocus.decide",
+          "work.workAvoidFocus.focus",
+          "work.workAvoidFocus.present",
+          "work.workDo",
+          "work.workDoFocus.collab",
+          "work.workDoFocus.decide",
+          "work.workDoFocus.focus",
+          "work.workDoFocus.present",
+          "work.workLuckLine.caution",
+          "work.workLuckLine.good",
+          "work.workLuckLine.mid"
+        ],
+        "starsign.json": [
+          "signs.aquarius",
+          "signs.aries",
+          "signs.cancer",
+          "signs.capricorn",
+          "signs.gemini",
+          "signs.leo",
+          "signs.libra",
+          "signs.pisces",
+          "signs.sagittarius",
+          "signs.scorpio",
+          "signs.taurus",
+          "signs.virgo"
+        ],
+        "tarot.json": [
+          "cards.chariot.reversed",
+          "cards.chariot.upright",
+          "cards.death.reversed",
+          "cards.death.upright",
+          "cards.devil.reversed",
+          "cards.devil.upright",
+          "cards.emperor.reversed",
+          "cards.emperor.upright",
+          "cards.empress.reversed",
+          "cards.empress.upright",
+          "cards.fool.reversed",
+          "cards.fool.upright",
+          "cards.hanged_man.reversed",
+          "cards.hanged_man.upright",
+          "cards.hermit.reversed",
+          "cards.hermit.upright",
+          "cards.hierophant.reversed",
+          "cards.hierophant.upright",
+          "cards.high_priestess.reversed",
+          "cards.high_priestess.upright",
+          "cards.judgement.reversed",
+          "cards.judgement.upright",
+          "cards.justice.reversed",
+          "cards.justice.upright",
+          "cards.lovers.reversed",
+          "cards.lovers.upright",
+          "cards.magician.reversed",
+          "cards.magician.upright",
+          "cards.moon.reversed",
+          "cards.moon.upright",
+          "cards.star.reversed",
+          "cards.star.upright",
+          "cards.strength.reversed",
+          "cards.strength.upright",
+          "cards.sun.reversed",
+          "cards.sun.upright",
+          "cards.temperance.reversed",
+          "cards.temperance.upright",
+          "cards.tower.reversed",
+          "cards.tower.upright",
+          "cards.wheel.reversed",
+          "cards.wheel.upright",
+          "cards.world.reversed",
+          "cards.world.upright",
+          "cards.chariot.keywords",
+          "cards.death.keywords",
+          "cards.devil.keywords",
+          "cards.emperor.keywords",
+          "cards.empress.keywords",
+          "cards.fool.keywords",
+          "cards.hanged_man.keywords",
+          "cards.hermit.keywords",
+          "cards.hierophant.keywords",
+          "cards.high_priestess.keywords",
+          "cards.judgement.keywords",
+          "cards.justice.keywords",
+          "cards.lovers.keywords",
+          "cards.magician.keywords",
+          "cards.moon.keywords",
+          "cards.star.keywords",
+          "cards.strength.keywords",
+          "cards.sun.keywords",
+          "cards.temperance.keywords",
+          "cards.tower.keywords",
+          "cards.wheel.keywords",
+          "cards.world.keywords"
+        ],
+        "timeline.json": [
+          "afternoon.caution",
+          "afternoon.good",
+          "afternoon.mid",
+          "evening.caution",
+          "evening.good",
+          "evening.mid",
+          "morning.caution",
+          "morning.good",
+          "morning.mid",
+          "night.caution",
+          "night.good",
+          "night.mid"
+        ],
+        "zodiac.json": [
+          "animals.0",
+          "animals.1",
+          "animals.10",
+          "animals.11",
+          "animals.2",
+          "animals.3",
+          "animals.4",
+          "animals.5",
+          "animals.6",
+          "animals.7",
+          "animals.8",
+          "animals.9"
+        ],
+        "lead.json": [
+          "hero.element",
+          "hero.numerology",
+          "hero.saju",
+          "hero.starsign",
+          "line.context.element",
+          "line.context.numerology",
+          "line.context.saju",
+          "line.context.starsign",
+          "line.identity.element",
+          "line.identity.numerology",
+          "line.identity.saju",
+          "line.identity.starsign",
+          "line.identityHour.saju",
+          "line.rule.birthdayNear",
+          "line.rule.elementStrong",
+          "line.rule.monthStart",
+          "line.rule.personalDayPivot",
+          "line.rule.weekend"
+        ],
+        "ritual.json": [
+          "cards"
+        ]
+      },
+      "_priority": [
+        "PRIORITY(2026-07-29): scenario.json work.ment[].copy — 오래 클립보드 전용이었으나 컴프 3b(행 콜아웃) 정합으로 **화면 표시로 승격**됐다. 미번역 시 사용자에게 직접 보이므로 B8 재번역 대기열에서 등급 상향. 8셀 중 4셀은 마커 단독이라 현재 표시 계층이 카드 자체를 숨긴다(app.js pickMentField) — 번역되면 카드가 되살아난다.",
+        "OBSERVATION(2026-07-29 · 작업 아님·기록): work.ment 는 vi 에서 `line` 이 한국어 플레이스홀더 미러(`[VI-TODO] {A}에게 진행 방향 정리해 말하기`)인데 `copy` 는 실제 베트남어(`Việc này làm thế này nhé`)였다 — **필드마다 번역 상태가 다르다.** bored·friend 의 line 도 같은 상태일 가능성이 있으므로, B8 재번역 때 '어느 필드가 실제 대상 언어인가'를 **필드별로** 확인할 것. 지금은 손대지 않는다.",
+        "RETRANSLATE(2026-07-29): scenario.json work.ment[2].copy · [6].copy — ko 를 의견형/질문형에서 **directive** 로 재집필했다(`방향은 이걸로 정하죠` · `정리는 이렇게 갑시다`). vi 대응 셀은 스텁 마커를 유지하되 기존 베트남어(`Tôi nghĩ cách này đúng` = 의견형)가 **구 ko 톤의 번역**이라 재번역 시 directive 로 맞춰야 한다. 표시 슬롯(3b 행 콜아웃)이라 톤이 화면에 직접 드러난다."
+      ]
+    },
+    "after": {
+      "_comment": "Registry of accepted [VI-TODO] untranslated vi content cells (B8 debt). Array-level granularity (append-only growth does not add paths). contract.mjs --content-strict FAILS if a vi [VI-TODO] cell path is not registered here — forcing every untranslated cell to be declared (blocks silent untranslated release). Remove an entry when the cell is translated (no [VI-TODO] left).",
+      "cells": {
+        "legal.json": [
+          "privacy.intro",
+          "privacy.reviewNotice",
+          "privacy.sections",
+          "terms.intro",
+          "terms.reviewNotice",
+          "terms.sections"
+        ]
+      },
+      "_priority": []
+    }
+  },
+  "files": {
+    "actions.json": {
+      "beforeSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "beforeJsonSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "afterSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "chemistry.json": {
+      "beforeSha256": "e29f025168847dc22a5aca633197703df56e8ee1c93a96e3b60c6bdbcfb4ba89",
+      "beforeJsonSha256": "077d844868174a15dfd71e9d483a9b40994f381cb3594f8a2d13755374d20178",
+      "afterSha256": "7e4da48d3bd25dfeaf2cc999074cf6107437cacca4e8497583dbdf6a5f9fed47"
+    },
+    "daily-people.json": {
+      "beforeSha256": "c7c938a527d1dd71d2250a2e6b1f2e320b3b456e7a3daa2a6449c58eea0f8801",
+      "beforeJsonSha256": "a9f10a098d2083bfce8478c3cb6872ed77fc398669e49a4db51b395c362bb780",
+      "afterSha256": "052888ab9ae4ef97a81e0c81b90933694add23cd0c1a478b19508d3c7905a4d3"
+    },
+    "delta.json": {
+      "beforeSha256": "c785ab229eeaa48b7cf0cc3413a5128c804deaa726a5daf6367aa2c2df53e19a",
+      "beforeJsonSha256": "771877f87f08a06b90e97894e284b5b9a2eb2f1e099ab2a1afb192eef5534646",
+      "afterSha256": "c4cfb3138a378aaf313a50aad2f9075270a46c275146d4ca4736288e2608ebe7"
+    },
+    "discovery.json": {
+      "beforeSha256": "3bd8f0d7c4b128b0f01887983bda65fd6b2aca0ac388b98e988aa09a6cb4e22c",
+      "beforeJsonSha256": "e4d2e59daabb5d69e1da111a6c0273a1ef1b9101ef8ba9e33454d3ded3b0a977",
+      "afterSha256": "926063c3bd2b6bec0e495c085aa0d3ccee7dbb67826c22eed95aac8d10cf223c"
+    },
+    "fortune.json": {
+      "beforeSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "beforeJsonSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "afterSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "lead.json": {
+      "beforeSha256": "cd9fa8b815f9a36b00b908159917c6277328bf1095ec6ab02bb461d4638cf0d4",
+      "beforeJsonSha256": "5f16249be8c6c04381e6489f515c6a9839e893e05eed60cbf2d6077748035b02",
+      "afterSha256": "169a7da9117514cb6ad2b85e215455c1153de51cfd5b6a5538b760bdd363ec86"
+    },
+    "legal.json": {
+      "beforeSha256": "1c6e833dd3163cd262798bc8469bd5177129a315b86d9d12955068e86ce1e648",
+      "beforeJsonSha256": "88f43fa1e7160a74d7aa7e2a57495c9c8c584c238e6c23d092658ca924364721",
+      "afterSha256": "1c6e833dd3163cd262798bc8469bd5177129a315b86d9d12955068e86ce1e648"
+    },
+    "lucky.json": {
+      "beforeSha256": "3b3fa2b02d916bf3e3e3f8bfe2844923d5195a07f3987d6219c6dd8efbf667d7",
+      "beforeJsonSha256": "b6376ddca00ef375c6a08ad3612600b52aa850785a496488faf8f2820d291ac4",
+      "afterSha256": "3b3fa2b02d916bf3e3e3f8bfe2844923d5195a07f3987d6219c6dd8efbf667d7"
+    },
+    "numerology.json": {
+      "beforeSha256": "104ba4152dfbe384b11c87db6c4b746e2eb84b4f00d5edbf281bc03cd730a90e",
+      "beforeJsonSha256": "30a4a73aa6ed015a81d400b1d55a0cdf5cdb476acf5f1e005351d64065512eb4",
+      "afterSha256": "02b59104c3a24dc47afeb5f3bca974bb5ff431b2f01e7f284031682671512529"
+    },
+    "party.json": {
+      "beforeSha256": "28adcebf04869d91f159efc61dcfb00a167fde6e860b16a7a43895cc7277845e",
+      "beforeJsonSha256": "8d0121b3f41d5121573a077bc668191c7479e8cd4e2f0e99803d8abc5b1cccc5",
+      "afterSha256": "0a0ed1b54bf7599c14ad16ec3a7e998bb47145491af2d9944d24c41347dd0e62"
+    },
+    "push.json": {
+      "beforeSha256": "d1017e89015fd65f6dc02a693b2c1f9b9c04af5ff1d8f671561b995906739030",
+      "beforeJsonSha256": "ba8df72453e4b12a4ff97c322381f6061dffa9241e68d92e4eb3655178ae5968",
+      "afterSha256": "d1017e89015fd65f6dc02a693b2c1f9b9c04af5ff1d8f671561b995906739030"
+    },
+    "relation-axes.json": {
+      "beforeSha256": "ba12ebf8dd4c11c4bd80f973ff20d0e91830a25f835c4b3e784407e87cc313f0",
+      "beforeJsonSha256": "88af39c685c1f072cf07a7bf3ca4792f3bab1e19011c12a0cc859176f62a37d8",
+      "afterSha256": "84d4a6eb6c4c778fdd9c12dc8fa377bbb6f6b42765672e72b8761cdaa4ebbf44"
+    },
+    "relationship.json": {
+      "beforeSha256": "431d36eec9c83274f64b459f950f445355be7ad36383f0239915c55105606c88",
+      "beforeJsonSha256": "623a2171ad5fe8a42f3b5fd0b31f63c68e36490a6a76345e9030a1da45546896",
+      "afterSha256": "4dfe6b85ea812ff39e4142329597988848df335d226257886e8db5265b2456ee"
+    },
+    "report.json": {
+      "beforeSha256": "b140a5d61ee28cad766f25939129671f3f48fd71b6fe16c84ef4186fe6c97de9",
+      "beforeJsonSha256": "5c04711acdded9175f63411d84601d0fc118fb8869c92931af919fff84fdcd23",
+      "afterSha256": "14c5fed71cdd84785810c7d9ae6e9d96ed8c0e4533794c11a1ed0cf009af22ea"
+    },
+    "ritual.json": {
+      "beforeSha256": "e078ace90498236bee06a3fafba9ffeb26aaa7290faa460e06283fde0ca85075",
+      "beforeJsonSha256": "90386148d2af0bbc8f13cb81da3559f587ef1b5f6f34ad49b69ffe826578e227",
+      "afterSha256": "cd2c3b3a0b2d2225e0e9dde554bfa2836d1f13838a781a134da02c7055d2658a"
+    },
+    "saju.json": {
+      "beforeSha256": "a505e3915454865dd7dc0f798b12a54c06d22bb461c93d122ecdaba25afb96a4",
+      "beforeJsonSha256": "4055f09937969a61732e6856868a5c3cfc85c77b848169e7142e688d946caca6",
+      "afterSha256": "c306e296f2e4278f109c0e736b0c5d6a53769c60ec881beeb9513c9458bf8e39"
+    },
+    "scenario.json": {
+      "beforeSha256": "cb8ea74a3ff9b140dc961492ef8bd96d8edf91c30a5fa37f4aed97de198530b8",
+      "beforeJsonSha256": "13714a4fa58108040c84913373ff15eb65b963c7b0b60d20ddc6c0d71f05b489",
+      "afterSha256": "e2c5e408afb4faf4b03f8a6b0a253e2c6a6954059d5fb60e340ee36012fb903b"
+    },
+    "starsign.json": {
+      "beforeSha256": "a0e3bba517f1406d65afb218ac9adc802644f67c30257e1d0856d3ddb4f68340",
+      "beforeJsonSha256": "e303ef9d64c431e54bb2594d0ab469e2d84c54941036a92f34838ef943d9b9fa",
+      "afterSha256": "6b2dd8542108c261175d1ae6afa320d66fc5327bf83f3ce17e24bb4b92797d40"
+    },
+    "tarot.json": {
+      "beforeSha256": "0774b86820b5d918aee3604bd94155e5f278406d2266a3a2a1f4817216b47084",
+      "beforeJsonSha256": "fc36d431270d3d928de2456c604808b010dadbc0a320d65ebc6702c59625ac4e",
+      "afterSha256": "188b2347a080d505b801e118f6f2d2845fe9a45f1bd39dd3108bef27cc5ad563"
+    },
+    "timeline.json": {
+      "beforeSha256": "9d171096e4bd13cb74d87572dc0108d439abe9703d81b8c77f5317c60196a625",
+      "beforeJsonSha256": "62d8bfda121390bfc0a6def7d2c32ac12330a7635015b15894c5cb10c17e9d95",
+      "afterSha256": "a5167df7d02c98ebb79f2187f605de8ece1fbfe9b607c9dc997c54df09bae881"
+    },
+    "zodiac.json": {
+      "beforeSha256": "fdedae421cbc0f128da400da214795dd949f43bbce41c746bde3cae4a94b9f3f",
+      "beforeJsonSha256": "86280489930fd95ab9c6e3c4e9a64038f23f5f06e484ca92c0ea91d53e0e554c",
+      "afterSha256": "24bd0b71d55a4ebb39981a7f3a27e13e7f3d76bda7652171e9871ae6413444d5"
+    },
+    "_todo-manifest.json": {
+      "beforeSha256": "73fd3e035a1755e2ad9191a15995ec8979bc800cd47e854c4eab4234696ee28e",
+      "beforeJsonSha256": "37fef9cb13946c85196fb986bee4a7e82eeee9d0af6ed25b4113480cf4c5d255",
+      "afterSha256": "e4262c4f375a84eea07165a86325b63d5dfaa5823e5fbaed95e2886febfd9f25"
+    },
+    "_versions.json": {
+      "beforeSha256": "6500a68a4625ee5c1a23d8d0c730a5c1b04f21b5a6bfc58c9f084ac13dfe55e4",
+      "beforeJsonSha256": "701444b8ede6041e9b38c10017c76a4229b711f47e13bedb2998e39f8e7b2d29",
+      "afterSha256": "762c61ae21e2efb6ee93972a0bd641c3fb0cddd3253d01a581831e921321d13f"
+    }
+  },
+  "sources": {
+    "content/ko/actions.json": "f81734fc995af2a1f6780a2b1a767cf7c0eedcec2263c17f94d5b856d703d9a5",
+    "content/ko/chemistry.json": "6552766f61ab361af6a026ba60dba0d8d9d67de46171ef8eba61d9044fbbd567",
+    "content/ko/daily-people.json": "07b6c29289aaef286416cb2ce0952d1b5cf4f8ef1c2d6f705b5b7a56709963a6",
+    "content/ko/delta.json": "5e0d062f4ecc752fc0381590d07f6f6e5bdd12a9eb8cd306a2b9a6c700cb6673",
+    "content/ko/discovery.json": "59a49f0c19782dac58a9dedc831aa1c2eaf8ec9c3757a1dda3c6921070380ccf",
+    "content/ko/fortune.json": "72bbd1f06301e5c5d9bc076b10c3cb672d185709b19b8b91145d52c25b962281",
+    "content/ko/lead.json": "5e7560586665f66d23f755f3d7184b62ce8c4cbac969cb178d5a6a7d28224999",
+    "content/ko/legal.json": "8ec3102a751807879aea2de62a4415eb3de9c13e587a6427f8b89e02e512216a",
+    "content/ko/lucky.json": "e00e8d14e0f6a33423a13fe685b3dfcb545309463144f6b2b42cc7d94ff73184",
+    "content/ko/numerology.json": "c66880a327167cfe84ef60ae3ac2bcee2f0111aeb8664ad41c0bebbc7c6537f1",
+    "content/ko/party.json": "bd3fe7dea0b6fc95000cc8d12522f34239f5a1da4f7a5a7fb850caa9eb1497b0",
+    "content/ko/push.json": "38d23ce0b83ecfd6fa25d9da6d623d9ab54d18b5f516146c311c3ccde80552a5",
+    "content/ko/relation-axes.json": "a343ee02bf9fde510d3ab76ab952412e4223165c975307a0352c321a67318235",
+    "content/ko/relationship.json": "b33c9bea59c88610809f95ee711bff1fe2c7bde2004d7ad9f38730cf3fd429d1",
+    "content/ko/report.json": "027f8b9a554c7328a8e619b1cdae54a87735a186647619725e18216b9c35abfb",
+    "content/ko/ritual.json": "974d48b65d09d86b1ba01cf897684530df41d397c0766b8029660e9a14cb3580",
+    "content/ko/saju.json": "393a96e442b63395dcaabcd94426449c0d86b2725bc1ccdd1c59b1c0be96b1d4",
+    "content/ko/scenario.json": "9bd420f61534935ecf45bb8cc2ac22320ff3cd08307d8d4fb0fb12c274182ace",
+    "content/ko/starsign.json": "9303110b173cd524471a701c8f4d2f902c81f4d21fe3f0747581264d314cf757",
+    "content/ko/tarot.json": "1c0ea2b7673c5d57944a4805e5ba3ca92c35594f91f5a236996ff60f0678a3a5",
+    "content/ko/timeline.json": "91bd7589c23653353bdc2f4f843d61834d89db117d7a443d23ad4da032eee2ff",
+    "content/ko/zodiac.json": "6e2524bb8fd1f4ec6167bdb92fef426dbf938e5f0e587057f450887196b95170",
+    "content/ko/_versions.json": "25da5dc98d5d8665a9156444de8ce4a0e1260210085451c197b6751aff15248f",
+    "i18n/vi.json": "fe6f30568305ce3ab636268f67563b8f4e65175d964b6bd8fcd3dac10f2b6d3d",
+    "i18n/ko.json": "84aa1a95c015cae94c5bc50a68ff30815a8d8c9091056295fc932b95f349f969"
+  }
+}

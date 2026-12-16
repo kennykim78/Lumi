@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * 옛 파티 보드 「Echo 캡션 22b」 잠금(0429 §4 행 10 · R4-14c · 같은 플래그 boardQueue).
  *
@@ -19,7 +20,7 @@ import { installFakeDom, byClass, walk, makeT, fixtureBoards, offLabels } from '
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
-const VI = JSON.parse(read('i18n/vi.json'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const t = makeT(KO);
 
 installFakeDom();

@@ -2,6 +2,7 @@
 // 되돌리기 사슬: 0486(이 층) → 0485 → 0484 → … 바꾼 칸은 옛 값으로, 새로 더한 칸(home.todayLine)은 지운다.
 // 엄격: 새 칸이 있으면 등록한 새 글자와 똑같아야 한다. 아니면 터진다. 새 칸이 아직 없으면(옛 상태) 그대로 통과한다.
 import assert from 'node:assert/strict';
+import {beforeViFillIfCurrent} from './0488-vi-fill-copy.mjs';
 
 const VI='[VI-TODO] ';
 const T={
@@ -20,6 +21,7 @@ const pre=file=>file==='i18n/vi.json'?VI:'';
 export const design1213Files=['i18n/ko.json','i18n/vi.json'];
 
 export function beforeDesign1213(file,value){
+ value=beforeViFillIfCurrent(file,value); // 0488 번역을 먼저 되돌리고 기존 잠금은 유지한다.
  if(!design1213Files.includes(file)||value?.home?.todayLine===undefined)return value;
  const p=pre(file),copy=structuredClone(value);
  assert.equal(copy.home.board.eyebrow,p+T.eyebrow[1],'0486 현재 문구 eyebrow: '+file);

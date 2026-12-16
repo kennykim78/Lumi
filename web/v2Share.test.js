@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * `web/v2Share.js` 잠금 — ★**공유 카드에 사람이 새어 나갈 손이 없는가**(판정 `0340 §3 D0-2` · `0338 §9-3` 지금 2).
@@ -92,7 +93,7 @@ test('D4-1 궁합 라벨 키 — ko = copy 표 새 글자 · vi = [VI-TODO] 표�
   const want = cells[1];
   const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-  const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+  const vi = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
   const key = buildV2CoupleShare({ story: STORY, date: DATE }).labelKey;
   t.diagnostic(`[D4-1] copy 표 새 글자 「${want}」 · ko 「${get(ko, key)}」 · vi 「${get(vi, key)}」`);
   assert.equal(get(ko, key), afterCoupleCopy(key, want));

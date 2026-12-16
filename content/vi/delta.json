@@ -1,35 +1,35 @@
 {
   "version": 1,
   "rising": [
-    "[VI-TODO] Hôm nay tốt hơn hôm qua. Nhắn tin ngay đi!",
-    "[VI-TODO] Độ hợp đang lên. Hôm nay tiến một bước nhé",
-    "[VI-TODO] Nhiệt độ hôm qua giờ đã lên đúng lúc",
-    "[VI-TODO] Dòng chảy về phía này rồi. Hôm nay chủ động bắt chuyện",
-    "[VI-TODO] Dư âm hôm qua trở lại thành tín hiệu tốt",
-    "[VI-TODO] Hôm nay đúng thời điểm. Gửi một lời hỏi thăm nhẹ"
+    "Điểm độ hợp hôm nay cao hơn lần tụ họp trước. Nếu muốn liên lạc, hãy gửi một lời hỏi thăm ngắn.",
+    "Điểm độ hợp đang tăng. Hôm nay, hãy thử chủ động trò chuyện với người ấy.",
+    "Điểm độ hợp hôm nay cao hơn lần tụ họp trước.",
+    "Điểm độ hợp đã tăng. Hôm nay, hãy thử bắt chuyện trước.",
+    "Cảm nhận còn lại từ hôm qua có thể giúp cuộc trò chuyện hôm nay dễ chịu hơn.",
+    "Điểm độ hợp hôm nay cao hơn lần tụ họp trước. Nếu muốn trò chuyện, hãy hỏi khi nào người ấy rảnh."
   ],
   "falling": [
-    "[VI-TODO] Hôm qua là đỉnh rồi. Hôm nay hạ nhiệt chút",
-    "[VI-TODO] Độ hợp như sóng. Hôm nay cứ để nhẹ nhàng trôi",
-    "[VI-TODO] Hôm qua đủ tốt rồi, hôm nay ai nấy nạp năng lượng",
-    "[VI-TODO] Hôm nay chậm lại cũng được. Dòng chảy sẽ quay lại",
-    "[VI-TODO] Ngày nghỉ lấy hơi. Không cần cố ép lại gần",
-    "[VI-TODO] Hôm nay chừa khoảng trống. Mai lại gần nhau"
+    "Điểm độ hợp hôm nay thấp hơn lần tụ họp trước. Muốn biết người ấy thực sự đang thế nào, hãy hỏi trực tiếp.",
+    "Điểm độ hợp có thể thay đổi. Hôm nay, hãy cứ trò chuyện nhẹ nhàng.",
+    "Điểm độ hợp hôm nay thấp hơn lần tụ họp trước. Nếu mệt, bạn có thể nghỉ một lát.",
+    "Điểm độ hợp hôm nay thấp hơn lần tụ họp trước. Bạn không cần vội.",
+    "Nếu hôm nay thấy ngại trò chuyện, bạn có thể nghỉ một chút. Không cần cố liên lạc ngay.",
+    "Hôm nay, hãy dành cho nhau chút thời gian riêng. Ngày mai có thể thử liên lạc lại."
   ],
   "steadyHigh": [
-    "[VI-TODO] Cặp này hợp đều đặn. Hôm nay vẫn thoải mái",
-    "[VI-TODO] Ổn định và ăn ý. Hôm nay cứ tự nhiên",
-    "[VI-TODO] Độ hợp cao vẫn tiếp diễn. Hôm nay không áp lực",
-    "[VI-TODO] Tình cảm không đổi. Hôm nay cứ thuận dòng",
-    "[VI-TODO] Nhiệt độ vững vàng. Hôm nay thêm một câu nhé",
-    "[VI-TODO] Hôm nay vẫn hợp. Cứ thư thả tiếp tục"
+    "Điểm độ hợp của hai bạn vẫn khá cao. Hôm nay, hãy cứ trò chuyện thoải mái.",
+    "Điểm độ hợp hôm nay gần bằng lần tụ họp trước. Điểm tính được hôm nay ở mức khá cao.",
+    "Điểm độ hợp hôm nay gần bằng lần tụ họp trước và vẫn ở mức khá cao.",
+    "Điểm độ hợp hôm nay gần bằng lần tụ họp trước. Điểm số không cho biết mối quan hệ thực tế đã thay đổi thế nào.",
+    "Điểm gần bằng lần tụ họp trước và độ hợp hôm nay ở mức khá tốt. Hãy thử nói thêm đôi lời với nhau.",
+    "Điểm độ hợp hôm nay vẫn khá tốt. Hãy tiếp tục trò chuyện một cách thoải mái."
   ],
   "steadyLow": [
-    "[VI-TODO] Không cần vội. Dòng chảy sẽ quay lại",
-    "[VI-TODO] Hôm nay vẫn êm. Chậm rãi cũng không sao",
-    "[VI-TODO] Độ hợp như sóng, giờ chỉ đang ở đoạn thấp",
-    "[VI-TODO] Đừng ép, ai nấy một ngày. Đúng lúc sẽ lên lại",
-    "[VI-TODO] Hôm nay giữ khoảng cách cho thoải mái. Chờ con sóng sau",
-    "[VI-TODO] Giờ là đoạn nghỉ. Hãy tin vào dòng chảy"
+    "Điểm độ hợp gần như không đổi. Bạn không cần vội.",
+    "Điểm độ hợp hôm nay gần bằng lần tụ họp trước. Hai bạn có thể xem lịch của nhau rồi mới hẹn.",
+    "Điểm độ hợp có thể thay đổi. Hiện tại, điểm đang ở mức thấp.",
+    "Điểm độ hợp hôm nay gần bằng lần tụ họp trước. Không thể biết điểm lần sau có tăng hay không.",
+    "Nếu hôm nay thấy cần thời gian riêng, hãy để lần khác trò chuyện tiếp.",
+    "Điểm độ hợp không chênh lệch nhiều. Hôm nay, bạn có thể dành thời gian nghỉ."
   ]
 }

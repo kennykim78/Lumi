@@ -1,95 +1,592 @@
 [
-  { "id": "c_bestMatch_pos_01", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "[VI-TODO] Cặp hợp nhất hôm nay là {A} và {B}." },
-  { "id": "c_bestMatch_pos_02", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} — cặp ăn ý số 1 hôm nay." },
-  { "id": "c_bestMatch_pos_03", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} có nhịp điệu rất hợp hôm nay." },
-  { "id": "c_bestMatch_pos_04", "kind": "bestMatch", "surface": "board", "tone": "positive", "situation": "party", "template": "[VI-TODO] Cặp vàng hôm nay: {A} & {B}." },
-  { "id": "c_bestMatch_pos_05", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} và {B} rất hiểu nhau, hôm nay nói thẳng cũng hợp." },
-  { "id": "c_bestMatch_pos_06", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} tưới nước thì {B} nảy mầm — cặp cùng nhau lớn lên hôm nay." },
-  { "id": "c_bestMatch_pos_07", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B}, khi bén lửa thì hơi ấm giữ rất lâu." },
-  { "id": "c_bestMatch_pos_08", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} là gió, {B} là cây — bên nhau là tự nhiên hòa hợp." },
-  { "id": "c_bestMatch_pos_09", "kind": "bestMatch", "surface": "both", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} hiểu nhau không cần lời, hôm nay chỉ cần liếc mắt là hiểu." },
-
-  { "id": "c_seating_pos_01", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] Xếp {A} và {B} ngồi đối diện nhau." },
-  { "id": "c_seating_pos_02", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] Đặt {B} cạnh {A} là chuẩn." },
-  { "id": "c_seating_pos_03", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] Chỗ đẹp nhất là giữa {A} và {B}." },
-  { "id": "c_seating_pos_04", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Đặt {A} và {B} ở trung tâm." },
-  { "id": "c_seating_pos_05", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} là lửa, {B} là gió — ngồi cạnh nhau thì nhiệt của bàn vừa đủ ấm." },
-  { "id": "c_seating_pos_06", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] {B} bên trái {A} — hai người lấp chỗ trống cho nhau, câu chuyện tự chảy." },
-  { "id": "c_seating_pos_07", "kind": "seating", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Xếp {A} và {B} phía cửa sổ — cặp hợp lặng lẽ này khiến chỗ bên cạnh cũng dễ chịu." },
-  { "id": "c_seating_pos_08", "kind": "seating", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} nên ngồi đối diện — vừa chạm mắt là bàn sáng lên một tông." },
-
-  { "id": "c_whoPays_pos_01", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Hôm nay {A} mời, {B} lo lượt sau." },
-  { "id": "c_whoPays_pos_02", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người mở ví hôm nay là {A}, {B} trả lại bằng ly cà phê." },
-  { "id": "c_whoPays_pos_03", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Vận mời hôm nay thuộc về {A}, {B} đáp lại bằng không khí vui." },
-  { "id": "c_whoPays_pos_04", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Nhân vật chính ở quầy tính tiền là {A}, {B} đứng cạnh hỗ trợ." },
-  { "id": "c_whoPays_pos_05", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Hôm nay đến lượt {A} rộng rãi như nước, {B} nhớ lấy tấm lòng ấy." },
-  { "id": "c_whoPays_pos_06", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Vận tài tụ về {A} hôm nay — mời một lần lớn thì {B} sẽ nối tiếp lần sau." },
-  { "id": "c_whoPays_pos_07", "kind": "whoPays", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Nhân vật chính của hóa đơn hôm nay là {A}, chia đôi với {B} nhưng tình cảm nhân đôi." },
-  { "id": "c_whoPays_pos_08", "kind": "whoPays", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người chìa tay trước là {A}, {B} đặt chỗ cho buổi sau thì mọi thứ suôn sẻ." },
-
-  { "id": "c_mvp_pos_01", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] MVP hôm nay là {A}." },
-  { "id": "c_mvp_pos_02", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} là trung tâm hôm nay." },
-  { "id": "c_mvp_pos_03", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] Tổng điểm hợp cao nhất: {A}." },
-  { "id": "c_mvp_pos_04", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Chất keo của buổi gặp hôm nay là {A}." },
-  { "id": "c_mvp_pos_05", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} như cái rễ của bàn hôm nay — ai cạnh cũng thấy được tiếp thêm năng lượng." },
-  { "id": "c_mvp_pos_06", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} nối mọi người như dòng nước — nguồn hợp hôm nay bắt đầu từ người này." },
-  { "id": "c_mvp_pos_07", "kind": "mvp", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Ít nói nhưng làm ấm cả bàn — {A} là nhân vật chính thầm lặng hôm nay." },
-  { "id": "c_mvp_pos_08", "kind": "mvp", "tone": "positive", "situation": "party", "template": "[VI-TODO] Ở cạnh ai cũng bén lửa — hôm nay {A} định nhiệt độ của cả bàn." },
-
-  { "id": "c_game_pos_01", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] Trò chơi đầu tiên do {A} bắt đầu!" },
-  { "id": "c_game_pos_02", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] Giao phần dẫn trò cho {A}." },
-  { "id": "c_game_pos_03", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] MC hôm nay là {A}." },
-  { "id": "c_game_pos_04", "kind": "game", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Người khởi động không khí là {A}." },
-  { "id": "c_game_pos_05", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người tung mồi lửa là {A} — chỉ một câu là cả bàn bùng lên." },
-  { "id": "c_game_pos_06", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] Tay quay vòng quay hôm nay là {A} — trúng ai là chuyện nổ ra ở người đó." },
-  { "id": "c_game_pos_07", "kind": "game", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Câu hỏi đầu tiên do {A} tung ra — vai trò khơi dòng là của người này." },
-  { "id": "c_game_pos_08", "kind": "game", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người khuấy động cả bàn là {A} — chỗ đang trầm cũng sống lại trong tay người này." },
-
-  { "id": "c_leader_pos_01", "kind": "leader", "tone": "positive", "situation": "party", "template": "[VI-TODO] Thủ lĩnh hôm nay là {A}." },
-  { "id": "c_leader_pos_02", "kind": "leader", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Người điều phối hôm nay là {A}." },
-  { "id": "c_leader_pos_03", "kind": "leader", "tone": "positive", "situation": "party", "template": "[VI-TODO] Khí dẫn dắt hôm nay thuộc về {A} — vững như núi nên ai cũng yên tâm theo." },
-  { "id": "c_leader_pos_04", "kind": "leader", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người gom lại không khí đang tản là {A} — như khơi dòng nước, dẫn mọi người về một hướng." },
-  { "id": "c_leader_pos_05", "kind": "leader", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Người cầm lái hôm nay là {A} — không cần lớn tiếng vẫn tự nhiên dẫn dắt cả bàn." },
-  { "id": "c_leader_pos_06", "kind": "leader", "tone": "positive", "situation": "party", "template": "[VI-TODO] Khi khó quyết, cứ hỏi {A} — người này định hướng thì buổi họp trôi không chệch." },
-  { "id": "c_leader_pos_07", "kind": "leader", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Trục chính của bàn hôm nay là {A} — kiểu dẫn dắt bằng cách vỗ về bên cạnh hơn là đi trước." },
-  { "id": "c_leader_pos_08", "kind": "leader", "tone": "positive", "situation": "party", "template": "[VI-TODO] Chặng sau, giờ giấc, chỗ ngồi cứ để {A} quyết — hôm nay tin vào trực giác của người này." },
-
-  { "id": "c_villain_spicy_01", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Nhân vật quậy hôm nay là {A}, cạnh {B}." },
-  { "id": "c_villain_spicy_02", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} phụ trách trêu chọc, {B} là mục tiêu." },
-  { "id": "c_villain_spicy_03", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Người gây 'sự cố' hôm nay là {A}, {B} lo dọn dẹp." },
-  { "id": "c_villain_spicy_04", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} và {B} phụ trách đấu khẩu vui hôm nay." },
-  { "id": "c_villain_spicy_05", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Người châm lửa cho bàn hôm nay là {A}, {B} quạt thêm thì cười gấp đôi." },
-  { "id": "c_villain_spicy_06", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Khoảnh khắc {B} đỡ được câu đùa của {A} là cảnh đỉnh nhất của bàn hôm nay." },
-  { "id": "c_villain_spicy_07", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Người lật kèo hôm nay là {A}, vẻ mặt ngớ người của {B} đã thấy trước rồi." },
-  { "id": "c_villain_spicy_08", "kind": "villain", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Hôm nay {A} không có ý định ngồi yên, {B} giả vờ can rồi cùng cười." },
-
-  { "id": "c_moodMaker_pos_01", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người tạo không khí hôm nay là {A} — cặp ăn ý nhất khiến cả bàn bừng lên." },
-  { "id": "c_moodMaker_pos_02", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} xuất hiện là năng lượng tăng — gặp đúng người hợp thì bàn nóng lên ngay." },
-  { "id": "c_moodMaker_pos_03", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Công tắc tiếng cười hôm nay là {A} — gặp cặp hợp nhất là khuấy động cả bàn." },
-  { "id": "c_moodMaker_pos_04", "kind": "moodMaker", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} là người nâng nhiệt của bàn — gặp người hợp gu thì buổi gặp sáng hẳn." },
-  { "id": "c_moodMaker_pos_05", "kind": "moodMaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Khi không khí chùng xuống, cứ gọi {A} — chỉ cần một cặp hợp là cả bàn sống lại." },
-
-  { "id": "c_breaker_pos_01", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Nhịp nghỉ hôm nay giao cho {A} — lùi một bước quan sát lại chính là nét duyên." },
-  { "id": "c_breaker_pos_02", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người phụ trách giờ giải lao là {A} — giữ nhịp riêng, làm điểm cân bằng vững cho bàn." },
-  { "id": "c_breaker_pos_03", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] Khi mọi người sôi lên, {A} chậm một nhịp — tạo khoảng thở cho cả bàn." },
-  { "id": "c_breaker_pos_04", "kind": "breaker", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] Hôm nay {A} thong thả như ly cà phê — thấm dần nên càng về sau càng dễ chịu." },
-  { "id": "c_breaker_pos_05", "kind": "breaker", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} như dấu phẩy — hôm nay góp sự cân bằng bằng hiện diện lặng lẽ thay vì bùng nổ." },
-
-  { "id": "c_missionPair_pos_01", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "[VI-TODO] Nhiệm vụ! {A} và {B} nói một từ về ấn tượng đầu tiên của nhau." },
-  { "id": "c_missionPair_pos_02", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B}, mỗi người kể một khoảnh khắc biết ơn nhau." },
-  { "id": "c_missionPair_pos_03", "kind": "missionPair", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} đặt cho {B} một câu hỏi tò mò hôm nay, {B} trả lời tùy ý." },
-  { "id": "c_missionPair_pos_04", "kind": "missionPair", "tone": "positive", "situation": "party", "template": "[VI-TODO] {A} và {B} cùng nghĩ một câu chúc cụng ly cho lượt tới." },
-
-  { "id": "c_missionPair_spicy_01", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Nhiệm vụ! {A} nhấp ngụm đầu tiên từ ly của {B}, {B} cười và nhường." },
-  { "id": "c_missionPair_spicy_02", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} và {B} nhìn nhau 3 giây, ai cười trước thì chọn dáng chụp ảnh kế tiếp." },
-  { "id": "c_missionPair_spicy_03", "kind": "missionPair", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} đặt biệt danh tại chỗ cho {B}, hôm nay {B} được gọi bằng tên đó." },
-
-  { "id": "c_missionRole_pos_01", "kind": "missionRole", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người chụp ảnh nhóm hôm nay là {A}, mỗi bàn giữ một tấm." },
-  { "id": "c_missionRole_pos_02", "kind": "missionRole", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} là người giữ nhịp thời gian, câu chuyện dài thì khéo chuyển sang chủ đề mới." },
-  { "id": "c_missionRole_pos_03", "kind": "missionRole", "tone": "positive", "situation": "party", "template": "[VI-TODO] Người giữ không khí hôm nay là {A}, chủ động bắt chuyện với người mới đến." },
-  { "id": "c_missionRole_pos_04", "kind": "missionRole", "tone": "positive", "situation": "meetup", "template": "[VI-TODO] {A} phụ trách ghi chép, lưu lại một câu nói hay của buổi gặp." },
-
-  { "id": "c_missionRole_spicy_01", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Nhiệm vụ! {A} tự chọn một món ăn kèm (hoặc món) cho lượt tới, không nhận phản đối." },
-  { "id": "c_missionRole_spicy_02", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] Trong 30 phút, {A} thêm chữ 'sếp' trước tên mọi người khi gọi." },
-  { "id": "c_missionRole_spicy_03", "kind": "missionRole", "tone": "spicy", "situation": "party", "persona": "general", "template": "[VI-TODO] {A} nghĩ ngay tại chỗ một hình phạt cho trò chơi kế tiếp và công bố." }
+  {
+    "id": "c_bestMatch_pos_01",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} có điểm độ hợp cao nhất trong buổi tụ họp này. Hãy thử ngồi đối diện và trò chuyện."
+  },
+  {
+    "id": "c_bestMatch_pos_02",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} có điểm độ hợp cao nhất trong buổi tụ họp này. Hãy chủ động chào nhau nhé."
+  },
+  {
+    "id": "c_bestMatch_pos_03",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy nói về điều muốn làm cùng nhau. Thử tìm một việc cả hai đều thích."
+  },
+  {
+    "id": "c_bestMatch_pos_04",
+    "kind": "bestMatch",
+    "surface": "board",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} có điểm độ hợp cao nhất trong buổi tụ họp này. Hãy lần lượt chia sẻ câu chuyện của mình."
+  },
+  {
+    "id": "c_bestMatch_pos_05",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} và {B} hãy trò chuyện thoải mái. Cứ thật lòng nói về điều mình muốn chia sẻ."
+  },
+  {
+    "id": "c_bestMatch_pos_06",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy hỏi {B} có việc gì cần giúp không. Thử tìm việc hai người có thể giúp nhau."
+  },
+  {
+    "id": "c_bestMatch_pos_07",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy kể một chuyện vui gần đây. Nhớ nghe người kia kể hết nhé."
+  },
+  {
+    "id": "c_bestMatch_pos_08",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy hỏi gần đây {B} thích điều gì. Thử tìm điểm chung giữa hai người."
+  },
+  {
+    "id": "c_bestMatch_pos_09",
+    "kind": "bestMatch",
+    "surface": "both",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy nói rõ điều mình muốn. Nếu chưa hiểu ý người kia, cứ hỏi trực tiếp."
+  },
+  {
+    "id": "c_seating_pos_01",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy thử ngồi đối diện nhau. Cùng chọn một chủ đề muốn trò chuyện."
+  },
+  {
+    "id": "c_seating_pos_02",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{B} hãy thử ngồi cạnh {A}. Hai người cũng có thể mời người khác cùng trò chuyện."
+  },
+  {
+    "id": "c_seating_pos_03",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Hãy thử ngồi gần {A} và {B}. Bạn có thể đề nghị cùng trò chuyện với hai người."
+  },
+  {
+    "id": "c_seating_pos_04",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} và {B} hãy thử ngồi ở giữa. Chủ động chào cả những người ngồi hai bên nhé."
+  },
+  {
+    "id": "c_seating_pos_05",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy thử ngồi cạnh nhau. Dành một chút thời gian trò chuyện nhé."
+  },
+  {
+    "id": "c_seating_pos_06",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{B} hãy thử ngồi bên trái {A}. Trước tiên, xem cả hai có thấy thoải mái với chỗ ngồi không."
+  },
+  {
+    "id": "c_seating_pos_07",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "Nếu có chỗ gần cửa sổ, {A} và {B} hãy thử ngồi đó. Có thể đổi nếu chỗ khác thoải mái hơn."
+  },
+  {
+    "id": "c_seating_pos_08",
+    "kind": "seating",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy thử ngồi sao cho nhìn thấy nhau. Cứ giữ tư thế thoải mái khi trò chuyện."
+  },
+  {
+    "id": "c_whoPays_pos_01",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy cùng bàn cách chia chi phí."
+  },
+  {
+    "id": "c_whoPays_pos_02",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} được chọn làm người phụ trách thanh toán. Hãy bàn với {B} cách chia chi phí."
+  },
+  {
+    "id": "c_whoPays_pos_03",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} được chọn làm người phụ trách thanh toán. {B} hãy kiểm tra phần tiền cùng góp."
+  },
+  {
+    "id": "c_whoPays_pos_04",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} được chọn làm người phụ trách thanh toán. {B} hãy cùng kiểm tra số tiền cần trả."
+  },
+  {
+    "id": "c_whoPays_pos_05",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} được chọn làm người phụ trách thanh toán. Hãy cùng {B} thống nhất trước mức tiền phù hợp với cả hai."
+  },
+  {
+    "id": "c_whoPays_pos_06",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} được chọn làm người phụ trách thanh toán. Có thể chia sẻ chi phí với {B}."
+  },
+  {
+    "id": "c_whoPays_pos_07",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} được chọn làm người phụ trách thanh toán. Hãy hỏi {B} xem có muốn chia đôi không."
+  },
+  {
+    "id": "c_whoPays_pos_08",
+    "kind": "whoPays",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử đề nghị lần tụ họp tiếp theo. {B} có thể giúp đặt chỗ."
+  },
+  {
+    "id": "c_mvp_pos_01",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Hãy chọn một chủ đề để cùng trò chuyện."
+  },
+  {
+    "id": "c_mvp_pos_02",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Hãy chủ động chào mọi người."
+  },
+  {
+    "id": "c_mvp_pos_03",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} có tổng điểm độ hợp với những người khác cao nhất nên được chọn là người nổi bật của buổi tụ họp này."
+  },
+  {
+    "id": "c_mvp_pos_04",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Hãy thử mời mọi người cùng trò chuyện."
+  },
+  {
+    "id": "c_mvp_pos_05",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Hãy hỏi thăm gần đây mọi người thế nào."
+  },
+  {
+    "id": "c_mvp_pos_06",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Hãy giúp những người lần đầu gặp nhau làm quen."
+  },
+  {
+    "id": "c_mvp_pos_07",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Cứ tham gia trò chuyện theo mức mình thấy thoải mái."
+  },
+  {
+    "id": "c_mvp_pos_08",
+    "kind": "mvp",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy đề nghị một chủ đề để cùng trò chuyện."
+  },
+  {
+    "id": "c_game_pos_01",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử bắt đầu trò chơi đầu tiên. Chọn một trò đơn giản mà mọi người đều biết nhé."
+  },
+  {
+    "id": "c_game_pos_02",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Nếu thấy thoải mái, {A} hãy thử phụ trách trò chơi. Giải thích luật chơi trước khi bắt đầu nhé."
+  },
+  {
+    "id": "c_game_pos_03",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử phụ trách trò chơi. Cùng những người tham gia thống nhất luật chơi nhé."
+  },
+  {
+    "id": "c_game_pos_04",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} được chọn làm người bắt đầu trò chơi. Hãy hỏi mọi người muốn chơi trò gì."
+  },
+  {
+    "id": "c_game_pos_05",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy đề nghị trò chơi đầu tiên. Bắt đầu cùng những người muốn tham gia nhé."
+  },
+  {
+    "id": "c_game_pos_06",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử phụ trách trò chơi vòng quay. Cùng kiểm tra luật chơi trước khi bắt đầu nhé."
+  },
+  {
+    "id": "c_game_pos_07",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy thử đặt câu hỏi trước. Giúp những người khác cùng tham gia trò chuyện nhé."
+  },
+  {
+    "id": "c_game_pos_08",
+    "kind": "game",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy chọn một trò chơi chung. Hỏi xem những người khác có muốn tham gia không."
+  },
+  {
+    "id": "c_leader_pos_01",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử điều phối buổi tụ họp. Nghe ý kiến mọi người trước khi chọn địa điểm tiếp theo nhé."
+  },
+  {
+    "id": "c_leader_pos_02",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy thử điều phối buổi tụ họp. Khi di chuyển, báo cho mọi người biết chỗ tập trung nhé."
+  },
+  {
+    "id": "c_leader_pos_03",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử điều phối buổi tụ họp. Cùng bàn xem tiếp theo sẽ làm gì nhé."
+  },
+  {
+    "id": "c_leader_pos_04",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử điều phối buổi tụ họp. Nếu ý kiến khác nhau, hãy lần lượt nghe từng người."
+  },
+  {
+    "id": "c_leader_pos_05",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy thử điều phối buổi tụ họp. Báo cho mọi người biết thứ tự hoạt động đã chọn nhé."
+  },
+  {
+    "id": "c_leader_pos_06",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Khi khó quyết định, {A} hãy thử tổng hợp ý kiến. Kiểm tra xem mọi người có đồng ý không nhé."
+  },
+  {
+    "id": "c_leader_pos_07",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy thử điều phối buổi tụ họp. Hỏi cả những người chưa nói ý kiến nhé."
+  },
+  {
+    "id": "c_leader_pos_08",
+    "kind": "leader",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy đề nghị địa điểm tiếp theo. Cùng thống nhất giờ di chuyển nhé."
+  },
+  {
+    "id": "c_villain_spicy_01",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử đóng vai kẻ phản diện hài hước. Cùng {B} nghĩ ra một lời chào ngộ nghĩnh cho nhân vật. Không thích thì có thể bỏ qua."
+  },
+  {
+    "id": "c_villain_spicy_02",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử đóng vai kẻ phản diện hài hước. Cùng {B} diễn một cảnh ngắn vui vẻ, tránh trêu chọc nhau. Không thích thì có thể bỏ qua."
+  },
+  {
+    "id": "c_villain_spicy_03",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử đóng vai kẻ phản diện hài hước. Cùng {B} nghĩ ra một kế hoạch ngớ ngẩn cho nhân vật. Không thích thì có thể bỏ qua."
+  },
+  {
+    "id": "c_villain_spicy_04",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} và {B} hãy thử đóng vai kẻ phản diện hài hước. Chỉ diễn một cảnh ngắn khi cả hai đều muốn."
+  },
+  {
+    "id": "c_villain_spicy_05",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử đóng vai kẻ phản diện hài hước. Cùng {B} nghĩ ra một câu khẩu hiệu buồn cười cho nhân vật. Không thích thì có thể bỏ qua."
+  },
+  {
+    "id": "c_villain_spicy_06",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử đóng vai kẻ phản diện hài hước. Cùng {B} lần lượt nói mỗi người một câu thoại. Không thích thì có thể bỏ qua."
+  },
+  {
+    "id": "c_villain_spicy_07",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử đóng vai kẻ phản diện hài hước. Cùng {B} nghĩ ra câu chuyện nhân vật ấy làm việc tốt. Không thích thì có thể bỏ qua."
+  },
+  {
+    "id": "c_villain_spicy_08",
+    "kind": "villain",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử đóng vai kẻ phản diện hài hước. Chỉ diễn cùng {B} khi cả hai đều muốn."
+  },
+  {
+    "id": "c_moodMaker_pos_01",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử giúp buổi tụ họp vui hơn. Chọn một chủ đề để mọi người cùng trò chuyện nhé."
+  },
+  {
+    "id": "c_moodMaker_pos_02",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử giúp buổi tụ họp vui hơn. Hỏi mọi người muốn cùng làm gì nhé."
+  },
+  {
+    "id": "c_moodMaker_pos_03",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử giúp buổi tụ họp vui hơn. Kể một chuyện vui gần đây nhé."
+  },
+  {
+    "id": "c_moodMaker_pos_04",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy thử chủ động bắt chuyện với người khác."
+  },
+  {
+    "id": "c_moodMaker_pos_05",
+    "kind": "moodMaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử giúp buổi tụ họp vui hơn. Nếu mọi người ít nói dần, hãy đề nghị chủ đề mới."
+  },
+  {
+    "id": "c_breaker_pos_01",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử phụ trách giờ nghỉ. Hỏi xem mọi người có muốn nghỉ một lát không."
+  },
+  {
+    "id": "c_breaker_pos_02",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử phụ trách giờ nghỉ. Kiểm tra xem có ai muốn nghỉ không nhé."
+  },
+  {
+    "id": "c_breaker_pos_03",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử phụ trách giờ nghỉ. Nếu hoạt động kéo dài, hãy đề nghị nghỉ một lát."
+  },
+  {
+    "id": "c_breaker_pos_04",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy thử phụ trách giờ nghỉ. Hỏi xem mọi người có cần nước hay đồ uống không."
+  },
+  {
+    "id": "c_breaker_pos_05",
+    "kind": "breaker",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử phụ trách giờ nghỉ. Hỏi xem mọi người có muốn nghỉ trước hoạt động tiếp theo không."
+  },
+  {
+    "id": "c_missionPair_pos_01",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} có điểm độ hợp cao nhất trong buổi tụ họp này. Trước tiên, hãy hỏi thăm gần đây mỗi người thế nào."
+  },
+  {
+    "id": "c_missionPair_pos_02",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} hãy thử mở lời trước. {B} có thể lắng nghe cho đến khi người kia nói hết."
+  },
+  {
+    "id": "c_missionPair_pos_03",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} và {B} hãy thử ngồi cùng bàn. Hỏi nhau muốn chia sẻ chuyện gì nhé."
+  },
+  {
+    "id": "c_missionPair_pos_04",
+    "kind": "missionPair",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} và {B} hãy thử ngồi cạnh nhau. Bắt chuyện cả với những người ngồi cùng nhé."
+  },
+  {
+    "id": "c_missionPair_spicy_01",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} và {B} hãy cùng thống nhất mỗi người sẽ chuẩn bị phần nào cho buổi tụ họp."
+  },
+  {
+    "id": "c_missionPair_spicy_02",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy cùng mọi người thống nhất phần việc chuẩn bị. {B} có thể tìm địa điểm cho lần tụ họp sau."
+  },
+  {
+    "id": "c_missionPair_spicy_03",
+    "kind": "missionPair",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Hãy lắng nghe cả câu chuyện của người khác nhé."
+  },
+  {
+    "id": "c_missionRole_pos_01",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "{A} là người nổi bật của buổi tụ họp vì có tổng điểm độ hợp cao nhất. Hãy đề nghị mọi người lần lượt giới thiệu tên."
+  },
+  {
+    "id": "c_missionRole_pos_02",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy thử đề nghị chủ đề trước. Bạn có thể đặt một câu hỏi nhẹ nhàng cho người khác."
+  },
+  {
+    "id": "c_missionRole_pos_03",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "party",
+    "template": "Nếu cuộc trò chuyện ngừng lại, {A} hãy thử đặt câu hỏi mới. Chọn câu mà mọi người đều thấy thoải mái khi trả lời nhé."
+  },
+  {
+    "id": "c_missionRole_pos_04",
+    "kind": "missionRole",
+    "tone": "positive",
+    "situation": "meetup",
+    "template": "{A} hãy hỏi về ngày tụ họp tiếp theo. Cùng tìm ngày mà những người tham gia đều rảnh nhé."
+  },
+  {
+    "id": "c_missionRole_spicy_01",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử chủ động chào người khác. Bạn cũng có thể hỏi thăm gần đây họ thế nào."
+  },
+  {
+    "id": "c_missionRole_spicy_02",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "{A} hãy thử mỉm cười chào người khác trước. Giúp mọi người cảm thấy thoải mái khi trò chuyện nhé."
+  },
+  {
+    "id": "c_missionRole_spicy_03",
+    "kind": "missionRole",
+    "tone": "spicy",
+    "situation": "party",
+    "persona": "general",
+    "template": "Nếu mọi người ít nói dần, {A} hãy thử đề nghị chủ đề mới. Hỏi ý kiến những người khác nhé."
+  }
 ]

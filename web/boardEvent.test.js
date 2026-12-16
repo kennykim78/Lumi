@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * 옛 파티 보드 「Event 카드 14d(=22f) + Event 3종 14j(=22g)」 잠금(0430 §4-3 행 6 · R6b · 0411 §4 행 5 · 0415 N5).
  *
@@ -31,7 +32,7 @@ import {
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
-const VI = JSON.parse(read('i18n/vi.json'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const t = makeT(KO);
 
 installFakeDom();

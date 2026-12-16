@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { FILE_BASE, launchFileBrowser } from '../tools/measure/0451-browser-files.mjs';
 import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
@@ -568,7 +569,7 @@ test('F2y RC39 캡션 한 줄 — 새 판 높이·첫 문장·br 0, 옛 판 두 
 });
 
 test('F6 RC39 첫 설명 보존(ko·vi) · faceNote2/옛 faceNote 삭제', () => {
-  const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
+  const VI = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'))).v2steps;
   assert.equal(KO.faceNote1, afterCopy21('v2steps.faceNote1', afterW6Copy('v2steps.faceNote1', afterCoupleCopy('v2steps.faceNote1', '고른 관계에 따라 첫 질문이 달라져요.'))));
   assert.equal(VI.faceNote1, '[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn.');
   assert.ok(!('faceNote2' in KO) && !('faceNote2' in VI));

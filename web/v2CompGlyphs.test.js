@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy as afterW2Copy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
 import { afterCopy21 } from '../tools/measure/0456-copy21-copy.mjs';
@@ -193,7 +194,7 @@ test('G8 ★★「오늘과 카드」 — i18n `v2steps.step4Signal` = 판정 03
   const eightB = inc.slice(at, end);
   assert.ok(eightB.includes('>' + decided + '<'), `★컴프 8b 에 「${decided}」 칸이 없다`);
   assert.equal(I18N.step4Signal, decided, '★i18n `v2steps.step4Signal` 이 감독 결정 글자와 다르다');
-  const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
+  const vi = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'))).v2steps;
   assert.ok(typeof vi.step4Signal === 'string' && vi.step4Signal.startsWith('[VI-TODO]'), '★vi 패리티(스텁)가 없다');
 });
 
@@ -222,6 +223,6 @@ test('G9 ★★「걸음 n」 — i18n `v2steps.stepName` 을 조립한 글자�
     const cell = oldTemplate.replace('{n}', String(n));
     assert.ok((await block(id)).includes('>' + cell + '<'),`★컴프 ${id} 에 「${cell}」 칸이 없다`);
   }
-  const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')).v2steps;
+  const vi = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'))).v2steps;
   assert.ok(typeof vi.stepName === 'string' && vi.stepName.startsWith('[VI-TODO]'), '★vi 패리티(스텁)가 없다');
 });

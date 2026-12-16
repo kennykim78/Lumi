@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * **EV5 전용 잠금**(감독 0434 §6-3 · §6-4 · 반입본 RC37-Z 22f) — 14d 「이번 모임 구성」 카드의 제목 다섯(원소별) · 구성 줄 「{total}명 중 {n}명이에요」 ·
  * 캡션 삭제 · 옛 키 `board.event.count`·`caption` 삭제 · 원소 다섯 모두에서 카드가 선다(`EVENT_TRAIT` → 다섯) · 금지어/오행 이름 0.
@@ -20,7 +21,7 @@ import { installFakeDom, walk, makeT } from './boardQueueHarness.js';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
-const VI = JSON.parse(read('i18n/vi.json'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const PLAIN = read('.Lumi_doc/spec-v2/plain-words.md');
 const t = makeT(KO);
 

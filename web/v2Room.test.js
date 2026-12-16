@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * v2 두 사람 방 클라이언트(플래그 v2CoupleDoor 꺼짐) — 판정 `0364 §3 DR` = `0362 §12-7` + `§13-2 규칙 ⑧` + `0364 §15-8 덧 ⑤~⑩`
@@ -51,7 +52,7 @@ import * as R from './screens/v2-room.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
 const OUT = join(ROOT, '_workspace/0364/DR');
 const J = (x) => JSON.stringify(x);
 const D = '2026-10-23';

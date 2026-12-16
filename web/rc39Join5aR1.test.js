@@ -3,6 +3,7 @@
  * 미관측: 실서버/DB, 네이티브 키보드, 번역 검수. PNG는 치수/동반 원자료만 비교.
  */
 import test from 'node:test';
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
@@ -58,7 +59,7 @@ test('JOIN-1 정본 신규 키 둘과 기존 복구 버튼 문구를 ko/vi 그�
     ['ko', '내 기기에서 합류하기', '방은 만든 뒤 6시간이 지나면 사라져요.'],
     ['vi', '[VI-TODO] Tham gia trên thiết bị của tôi', '[VI-TODO] Phòng sẽ hết hạn sau 6 giờ kể từ khi tạo.'],
   ]) {
-    const d = dict(lang);
+    const d = beforeViFill(`i18n/${lang}.json`, dict(lang));
     assert.equal(d.join.mode.device, device);
     assert.equal(d.join.ttlGeneral, ttl);
     assert.equal(d.join.mode.code, lang === 'ko' ? '코드로 들어가기' : 'Vào bằng mã');

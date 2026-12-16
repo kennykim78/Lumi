@@ -18,6 +18,11 @@
 | `0451-w3-copy.json` | `tools/measure/0451-w3-copy.test.mjs` | W3 독립 문구 전후표. w3-copy-expectations가 함께 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-w3-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-w3-source-hashes.json` | `tools/measure/0451-couple-copy.test.mjs` | W3 화면 JS/CSS 정정 전후 소스 해시. W2 원본 보호 시험이 후속 변경을 구분할 때 읽는다 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
 | `0451-w4-baseline-reductions.json` | `tools/measure/0451-w4-copy.test.mjs` | W4 기준선 감소 목록: 파일/키/규칙별 이전 횟수와 이후 횟수 | 병행 작업 산출(생성 경위 미확인) | `0451-w4-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |
+| `0488-vi-fill.json` | `tools/measure/0488-vi-fill-copy.mjs` | i18n/vi.json 번역 전후표 | 0488 번역 회차 | 역변환 |
+| `0488-vi-fill-lock.json` | `tools/measure/0488-vi-fill-copy.test.mjs` | i18n/vi.json 미번역 키 번역 전후 잠금 | 0488 번역 회차 · 검토 반영 때 갱신 | 범위 밖 값·자리표시자 보존 |
+| `0489-vi-content-lock.json` | `tools/measure/0489-vi-content-copy.mjs` | content/vi 번역 파일 해시 잠금 | 0489 번역 회차 | 법률 칸·범위 밖 값 보존 |
+| `0489-vi-content-fill.json` | `tools/measure/0489-vi-content-copy.mjs` | content/vi 1225칸 번역 전후표 | 0489 번역 회차 | 역변환 |
+| `0489-vi-content-translations.json` | `tools/measure/0489-vi-content-work.mjs` | 번역 자료 | 0489 번역 회차 | 생성 재현 |
 | `0451-w10-source-lock.json` | `tools/measure/0451-w10-copy.test.mjs` | UI 설명 추가 역변환·행동 원본 해시 | 시작 해시와 검토된 변경 조각 | 계산·시드·전송·환영 동작 불변 |
 | `0451-w10-before.json` | `tools/measure/0451-w10-copy.test.mjs` | W10 직전 i18n·버전 | 시작 파일 복사 | 범위 밖·버전 보존 |
 | `0451-w10-copy.json` | `tools/measure/0451-w10-copy.test.mjs` | 환영/P1-3 독립 전후표 | R8·R12와 현 파일 대조 | 확정본·변조 검출 |

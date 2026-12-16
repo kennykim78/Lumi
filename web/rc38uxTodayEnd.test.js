@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { miniTodayDriver, enterTodayCards, walkTodayCards } from '../tools/_today-walk.mjs';
 import { afterTodayCopy } from '../tools/measure/0451-today-copy-expectations.mjs';
 /**
@@ -22,7 +23,7 @@ import { dirname, join, normalize } from 'node:path';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
-const VI = JSON.parse(read('i18n/vi.json'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const dig = (o, path) => path.split('.').reduce((a, k) => (a && Object.prototype.hasOwnProperty.call(a, k) ? a[k] : undefined), o);
 
 /* ── 최소 DOM(`web/v2Revisit.test.js` 와 같은 꼴) ── */

@@ -1,22 +1,70 @@
 {
   "morning": {
-    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+    "good": [
+      "Buổi sáng có thể khá dễ chịu. Khi thấy sẵn sàng, hãy thử làm việc quan trọng trước.",
+      "Nếu thức dậy thấy nhẹ nhõm, hãy thử bắt đầu việc đầu tiên bạn đã hoãn lại.",
+      "Buổi sáng có thể giúp bạn thấy hào hứng hơn. Hãy nghĩ trước về điều muốn làm hôm nay."
+    ],
+    "mid": [
+      "Buổi sáng có vẻ yên tĩnh. Hãy cứ từ tốn làm theo thứ tự quen thuộc.",
+      "Buổi sáng bình thường cũng có thể dễ chịu. Hãy chọn một việc sẽ làm hôm nay.",
+      "Nếu thức dậy như thường lệ, bạn có thể tiếp tục nếp sinh hoạt buổi sáng để thấy ổn định hơn."
+    ],
+    "caution": [
+      "Nếu thấy bận tâm ngay từ sáng, hãy thử bắt đầu ngày mới chậm hơn một chút.",
+      "Nếu lúc bắt đầu chưa thuận lợi, hãy dành thêm thời gian thay vì vội vàng.",
+      "Nếu buổi sáng chưa thấy sẵn sàng, hãy cân nhắc chuyển việc nặng sang buổi chiều."
+    ]
   },
   "afternoon": {
-    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+    "good": [
+      "Buổi chiều có thể dễ tập trung hơn. Hãy thử làm một việc khó vào lúc này.",
+      "Buổi chiều có thể thuận tiện để trao đổi với mọi người. Hãy liên lạc về những việc cần thiết hôm nay.",
+      "Buổi chiều, hãy lần lượt làm tiếp những việc đã bắt đầu. Phần nào có thể hoàn tất thì làm xong trước."
+    ],
+    "mid": [
+      "Buổi chiều có vẻ khá bình thường. Hãy thử sắp xếp lại từng việc đang làm.",
+      "Nếu đang tập trung được, hãy chú ý làm đúng thay vì làm nhanh.",
+      "Một buổi chiều ít việc bất ngờ có thể phù hợp để hoàn tất một việc nhỏ."
+    ],
+    "caution": [
+      "Nếu trao đổi chưa rõ vào buổi chiều, hãy xác nhận lại việc quan trọng bằng tin nhắn hoặc văn bản.",
+      "Nếu buổi chiều dễ mất tập trung, hãy chọn một việc ưu tiên để làm.",
+      "Nếu bắt đầu thấy mệt vào buổi chiều, hãy nghỉ ngắn rồi làm tiếp."
+    ]
   },
   "evening": {
-    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+    "good": [
+      "Buổi tối, hãy dành thời gian kết thúc công việc trong ngày. Thử nhớ lại một việc mình đã làm tốt.",
+      "Buổi tối, hãy hỏi thăm một người thân thiết. Bạn có thể hỏi hôm nay người ấy thế nào.",
+      "Nếu buổi tối thấy thoải mái, hãy thử hẹn lại cuộc gặp đã hoãn."
+    ],
+    "mid": [
+      "Buổi tối có vẻ yên tĩnh. Hãy nhẹ nhàng thu xếp những việc đang làm.",
+      "Một buổi tối bình thường cũng là dịp để hỏi thăm người quen.",
+      "Nếu buổi tối không có gì gấp, chỉ cần hoàn tất việc trong ngày là đủ."
+    ],
+    "caution": [
+      "Nếu buổi tối thấy cảm xúc ảnh hưởng nhiều, hãy cân nhắc để chuyện quan trọng đến ngày mai.",
+      "Nếu dễ buồn vì một lời nhỏ, hãy nghỉ một chút trước khi trả lời.",
+      "Nếu mệt đến mức giọng nói thiếu nhẹ nhàng, tối nay hãy thử lắng nghe nhiều hơn."
+    ]
   },
   "night": {
-    "good": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "mid": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"],
-    "caution": ["[VI-TODO]", "[VI-TODO]", "[VI-TODO]"]
+    "good": [
+      "Đêm nay, hãy dành thời gian nghỉ ngơi thoải mái. Bạn có thể tạm dừng nghĩ về công việc trong ngày.",
+      "Khi đêm xuống và thấy bình tĩnh hơn, hãy nhớ lại một điều đáng biết ơn hôm nay.",
+      "Nếu ban đêm suy nghĩ rõ ràng hơn, hãy yên tĩnh xem ngày mai muốn làm gì."
+    ],
+    "mid": [
+      "Đêm nay, bạn có thể kết thúc công việc sớm và nghỉ ngơi.",
+      "Một đêm yên tĩnh có thể chỉ cần một cốc nước ấm để thư giãn.",
+      "Đêm nay, hãy thử dọn chỗ ngủ gọn gàng để nghỉ ngơi và chuẩn bị cho ngày mai."
+    ],
+    "caution": [
+      "Nếu ban đêm nghĩ ngợi nhiều, hãy để những điều băn khoăn đến sáng mai rồi xem lại.",
+      "Nếu trước khi ngủ còn bồn chồn, hãy thử ngừng xem màn hình và nghỉ ngơi.",
+      "Nếu đến tối muộn vẫn còn mệt, hôm nay bạn có thể đi ngủ sớm hơn."
+    ]
   }
 }

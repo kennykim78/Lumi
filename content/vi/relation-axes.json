@@ -1,206 +1,206 @@
 {
   "grade": {
     "default": [
-      "[VI-TODO] tier 0",
-      "[VI-TODO] tier 1",
-      "[VI-TODO] tier 2",
-      "[VI-TODO] tier 3",
-      "[VI-TODO] tier 4",
-      "[VI-TODO] tier 5",
-      "[VI-TODO] tier 6"
+      "Kết quả cho thấy mức độ hợp rất cao. Hai bạn có thể tìm thấy nhiều điểm phù hợp với nhau.",
+      "Kết quả cho thấy hai bạn rất hợp nhau. Ở bên nhau có thể khá tự nhiên và thoải mái.",
+      "Độ hợp ở mức tốt. Điều chỉnh một chút theo nhau có thể giúp hai bạn duy trì sự thoải mái.",
+      "Độ hợp ở mức vừa phải. Càng tìm hiểu, hai bạn càng có dịp nhận ra điểm tốt của nhau.",
+      "Hai bạn có một số khác biệt nên có thể cần tìm cách phối hợp. Thừa nhận khác biệt cũng là dịp học hỏi nhau.",
+      "Nếu ý kiến dễ khác nhau, hãy thử nói nhẹ nhàng hơn. Điều đó có thể giúp cuộc trò chuyện dễ chịu.",
+      "Lúc này, hai bạn có thể chưa phối hợp thuận lợi. Cứ từ tốn và dành thời gian cho nhau."
     ],
     "date": [
-      "[VI-TODO] date tier 0",
-      "[VI-TODO] date tier 1",
-      "[VI-TODO] date tier 2",
-      "[VI-TODO] date tier 3",
-      "[VI-TODO] date tier 4",
-      "[VI-TODO] date tier 5",
-      "[VI-TODO] date tier 6"
+      "Hai bạn có thể vừa thấy hồi hộp vừa dễ trò chuyện. Hôm nay, bạn có thể thử chia sẻ cảm xúc nhiều hơn một chút.",
+      "Kết quả gợi ý một buổi hẹn khá vui và thoải mái. Hai bạn có thể dễ thống nhất cách dành thời gian cùng nhau.",
+      "Độ hợp hôm nay ở mức khá tốt. Hãy hỏi rõ ý người ấy và từ từ tìm hiểu nhau.",
+      "Hai bạn vẫn đang tìm hiểu nhau. Một câu hỏi có thể giúp hiểu nhau thêm.",
+      "Hai bạn có thể còn ngại ngùng hơn là háo hức. Cứ từ tốn, theo mức cả hai thấy thoải mái.",
+      "Nếu hôm nay khó chọn lúc phù hợp để trò chuyện, hãy chỉ trao đổi nhẹ nhàng.",
+      "Lời diễn giải độ hợp hôm nay gợi ý từ tốn. Trước khi bày tỏ tình cảm, hãy tìm hiểu ý của người ấy."
     ],
     "work": [
-      "[VI-TODO] work tier 0",
-      "[VI-TODO] work tier 1",
-      "[VI-TODO] work tier 2",
-      "[VI-TODO] work tier 3",
-      "[VI-TODO] work tier 4",
-      "[VI-TODO] work tier 5",
-      "[VI-TODO] work tier 6"
+      "Hai bạn có thể phối hợp rất tốt trong công việc. Cùng chia sẻ trách nhiệm có thể giúp việc lớn dễ làm hơn.",
+      "Hai bạn có vẻ hợp khi làm việc chung. Phân rõ vai trò có thể giúp phối hợp thuận lợi.",
+      "Hai bạn có thể hợp tác khá ổn. Tôn trọng cách làm của nhau có thể giúp cải thiện kết quả.",
+      "Hai bạn vẫn đang tìm cách phối hợp. Trao đổi thường xuyên có thể giúp hiểu nhau hơn.",
+      "Cách làm việc khác nhau có thể gây bất đồng. Hãy thử phân rõ phần việc của từng người.",
+      "Nếu hôm nay có nhiều ý kiến khác nhau, hãy đợi bình tĩnh rồi mới thống nhất kết luận.",
+      "Lúc này, mỗi người tập trung vào phần việc riêng có thể thuận tiện hơn. Hãy dành cho nhau không gian làm việc."
     ],
     "bond": [
-      "[VI-TODO] bond tier 0",
-      "[VI-TODO] bond tier 1",
-      "[VI-TODO] bond tier 2",
-      "[VI-TODO] bond tier 3",
-      "[VI-TODO] bond tier 4",
-      "[VI-TODO] bond tier 5",
-      "[VI-TODO] bond tier 6"
+      "Hai bạn có thể trở thành những người bạn rất thân. Đây là cơ hội để trân trọng tình bạn ấy.",
+      "Ở bên nhau, hai bạn có thể có nhiều chuyện vui. Cùng chăm sóc tình bạn có thể giúp duy trì lâu dài.",
+      "Hai bạn có vẻ thoải mái khi làm bạn. Không cần quá cố gắng để hòa hợp.",
+      "Lúc đầu có thể còn ngại, nhưng có thêm thời gian cùng nhau sẽ giúp hai bạn tìm hiểu nhau hơn.",
+      "Lời diễn giải độ hợp hôm nay gợi ý chú ý đến khác biệt ý kiến. Nếu nghĩ khác nhau, hãy hỏi lý do.",
+      "Lời diễn giải độ hợp hôm nay gợi ý cân nhắc cách nói. Hãy chọn chủ đề mà người kia thấy thoải mái.",
+      "Lúc này, hai bạn có thể chưa gần gũi. Giữ mức liên lạc cả hai thấy thoải mái cũng được."
     ]
   },
   "zodiac": {
     "samhap": [
-      "[VI-TODO] samhap 1",
-      "[VI-TODO] samhap 2",
-      "[VI-TODO] samhap 3"
+      "Con giáp của {A} và {B} thuộc nhóm tam hợp, tức nhóm ba con giáp được xem là hợp nhau trong cách luận truyền thống. Đây là một nhóm được đánh giá khá cao về độ hợp.",
+      "Hai con giáp thuộc nhóm tam hợp. Cách luận này gợi ý hai người có thể hỗ trợ những điểm còn thiếu của nhau và cùng tiến bộ.",
+      "Hai con giáp được xếp vào nhóm tam hợp. Trong lời diễn giải, điều này thiên về hỗ trợ nhau trong công việc và quan hệ."
     ],
     "yukhap": [
-      "[VI-TODO] yukhap 1",
-      "[VI-TODO] yukhap 2",
-      "[VI-TODO] yukhap 3"
+      "Con giáp của {A} và {B} tạo thành lục hợp, tức một cặp được xem là hợp nhau trong cách luận truyền thống.",
+      "Hai con giáp tạo thành lục hợp. Lời diễn giải gợi ý sự gần gũi và thoải mái khi trò chuyện với nhau.",
+      "Hai con giáp tạo thành lục hợp. Cách luận này gợi ý hai người có thể thấy muốn tìm hiểu nhau."
     ],
     "chung": [
-      "[VI-TODO] chung 1",
-      "[VI-TODO] chung 2",
-      "[VI-TODO] chung 3"
+      "Con giáp của {A} và {B} được xếp là xung, tức cặp đối nhau trong cách luận truyền thống. Khác biệt có thể gây bất đồng nhưng cũng tạo dịp học hỏi.",
+      "Hai con giáp thuộc cặp xung. Nếu có căng thẳng, hai bạn có thể dùng dịp trao đổi để hiểu và hỗ trợ nhau tốt hơn.",
+      "Hai con giáp thuộc cặp xung. Hãy tôn trọng khác biệt và tìm điều có thể học từ nhau."
     ],
     "hyung": [
-      "[VI-TODO] hyung 1",
-      "[VI-TODO] hyung 2",
-      "[VI-TODO] hyung 3"
+      "Con giáp của {A} và {B} được xếp vào quan hệ tương hình trong cách luận truyền thống. Lời gợi ý là chú ý cách nói khi hai người đã thân thiết.",
+      "Hai con giáp thuộc quan hệ tương hình. Nếu có điều nhỏ khiến bạn bận tâm, hãy tôn trọng không gian riêng của nhau.",
+      "Hai con giáp thuộc quan hệ tương hình. Cư xử chu đáo có thể giúp hai bạn xây dựng sự tin tưởng."
     ],
     "hae": [
-      "[VI-TODO] hae 1",
-      "[VI-TODO] hae 2",
-      "[VI-TODO] hae 3"
+      "Con giáp của {A} và {B} được xếp vào quan hệ tương hại trong cách luận truyền thống. Lời gợi ý là hỏi trực tiếp thay vì tự đoán ý nhau.",
+      "Hai con giáp thuộc quan hệ tương hại. Nếu có hiểu lầm nhỏ, hãy thử trao đổi để làm rõ trong ngày.",
+      "Hai con giáp thuộc quan hệ tương hại. Thường xuyên hỏi rõ cảm nhận của nhau có thể giúp giảm hiểu lầm."
     ],
     "none": [
-      "[VI-TODO] none 1",
-      "[VI-TODO] none 2",
-      "[VI-TODO] none 3"
+      "Con giáp của {A} và {B} không thuộc cặp hợp hay xung đặc biệt. Hai bạn có thể thoải mái tìm hiểu con người thực tế của nhau.",
+      "Hai con giáp không có quan hệ hợp hay xung nổi bật. Cách hai bạn đối xử với nhau vẫn giúp xây dựng mối quan hệ.",
+      "Quan hệ giữa hai con giáp ở mức bình thường. Thời gian hai bạn dành cho nhau có ý nghĩa hơn việc chỉ dựa vào độ hợp đã tính."
     ]
   },
   "element": {
     "aFeedsB": [
-      "[VI-TODO] {A} feeds {B} 1",
-      "[VI-TODO] {A} feeds {B} 2",
-      "[VI-TODO] {A} feeds {B} 3"
+      "Trong ngũ hành, {A} tương sinh với {B}, nghĩa là được diễn giải theo hướng hỗ trợ. Khi {A} giúp đỡ, {B} có thể có thêm điều kiện phát triển.",
+      "Theo ngũ hành, {A} được diễn giải là hỗ trợ {B}. Nếu {A} chủ động hướng dẫn, {B} có thể thấy vững tin hơn.",
+      "Quan hệ ngũ hành được diễn giải theo hướng {A} hỗ trợ {B}. Sự quan tâm của {A} có thể giúp ích cho {B}."
     ],
     "bFeedsA": [
-      "[VI-TODO] {B} feeds {A} 1",
-      "[VI-TODO] {B} feeds {A} 2",
-      "[VI-TODO] {B} feeds {A} 3"
+      "Trong ngũ hành, {B} tương sinh với {A}, nghĩa là được diễn giải theo hướng hỗ trợ. Khi {B} giúp đỡ, {A} có thể phát huy khả năng hơn.",
+      "Theo ngũ hành, {B} được diễn giải là hỗ trợ {A}. Nếu {B} động viên, {A} có thể thấy vững tin hơn.",
+      "Quan hệ ngũ hành được diễn giải theo hướng {B} hỗ trợ {A}. Sự quan tâm của {B} có thể giúp ích nhiều cho {A}."
     ],
     "aControlsB": [
-      "[VI-TODO] {A} controls {B} 1",
-      "[VI-TODO] {A} controls {B} 2",
-      "[VI-TODO] {A} controls {B} 3"
+      "Trong ngũ hành, {A} khắc {B}, tức quan hệ tương khắc trong cách phân loại. Nếu {A} giảm yêu cầu một chút, hai người có thể thoải mái hơn.",
+      "Quan hệ ngũ hành được diễn giải theo hướng {A} khắc {B}. Nếu {A} dẫn dắt, hãy tôn trọng nhịp độ của {B} để phối hợp cân bằng hơn.",
+      "Theo ngũ hành, {A} khắc {B}. Nếu có căng thẳng, cách hướng dẫn nhẹ nhàng của {A} có thể giúp ích."
     ],
     "bControlsA": [
-      "[VI-TODO] {B} controls {A} 1",
-      "[VI-TODO] {B} controls {A} 2",
-      "[VI-TODO] {B} controls {A} 3"
+      "Trong ngũ hành, {B} khắc {A}, tức quan hệ tương khắc trong cách phân loại. Nếu {B} nhường một chút, hai người có thể dễ trao đổi hơn.",
+      "Quan hệ ngũ hành được diễn giải theo hướng {B} khắc {A}. Nếu {B} dẫn dắt, hãy chú ý cảm nhận của {A} để phối hợp cân bằng hơn.",
+      "Theo ngũ hành, {B} khắc {A}. Nếu có căng thẳng, sự quan tâm của {B} có thể giúp xây dựng quan hệ."
     ],
     "same": [
-      "[VI-TODO] {A} {B} same 1",
-      "[VI-TODO] {A} {B} same 2",
-      "[VI-TODO] {A} {B} same 3"
+      "{A} và {B} cùng hành trong ngũ hành. Lời diễn giải gợi ý nhiều điểm tương đồng, nhưng cũng nên chú ý khi cả hai đều giữ ý mình.",
+      "Hai người cùng hành, được gọi là tỷ hòa. Cách luận này gợi ý sự tương đồng và cảm giác dễ hiểu nhau.",
+      "Cùng hành được diễn giải theo hướng dễ hiểu nhau. Nếu cả hai đều chưa muốn nhường, một người có thể thử linh hoạt hơn."
     ],
     "neutral": [
-      "[VI-TODO] {A} {B} neutral 1",
-      "[VI-TODO] {A} {B} neutral 2",
-      "[VI-TODO] {A} {B} neutral 3"
+      "Trong ngũ hành, {A} và {B} được xếp vào quan hệ trung tính. Việc xây dựng quan hệ tùy vào cách hai người cùng cố gắng.",
+      "Hai hành không có quan hệ tương sinh hay tương khắc rõ rệt trong cách tính này. Hai bạn có thể thoải mái tìm hiểu nhau.",
+      "Quan hệ ngũ hành ở mức trung tính. Lời diễn giải thiên về sự cân bằng, không nhấn mạnh sức hút hay bất đồng."
     ]
   },
   "saju": {
     "complement": [
-      "[VI-TODO] {A} {B} complement 1",
-      "[VI-TODO] {A} {B} complement 2",
-      "[VI-TODO] {A} {B} complement 3"
+      "Trong cách tính tứ trụ, ngũ hành của {A} và {B} bổ sung cho nhau. Hành ít ở người này có ở người kia nên được xếp vào nhóm bổ trợ đầy đủ.",
+      "Khi xem chung tứ trụ, hai người có các hành bổ sung cho phần còn thiếu của nhau. Cách luận này đánh giá đó là sự bổ trợ tốt.",
+      "Ngũ hành trong tứ trụ được xếp vào nhóm bổ trợ đầy đủ. Lời gợi ý là hỗ trợ nhau ở những việc mỗi người chưa thành thạo."
     ],
     "partialComplement": [
-      "[VI-TODO] {A} {B} partial 1",
-      "[VI-TODO] {A} {B} partial 2",
-      "[VI-TODO] {A} {B} partial 3"
+      "Trong tứ trụ, {A} và {B} có một phần ngũ hành bổ trợ nhau. Đây là gợi ý về việc mỗi người có thể giúp người kia ở một khía cạnh.",
+      "Tứ trụ của hai người bổ trợ một phần. Lời diễn giải gợi ý dùng điểm mạnh của người này để giúp người kia ở phần còn thiếu.",
+      "Ngũ hành trong tứ trụ có sự bổ trợ ở một hướng. Chú ý hỗ trợ nhau ở phần đó có thể giúp quan hệ dễ chịu hơn."
     ],
     "amplify": [
-      "[VI-TODO] {A} {B} amplify 1",
-      "[VI-TODO] {A} {B} amplify 2",
-      "[VI-TODO] {A} {B} amplify 3"
+      "{A} và {B} có cùng hành nổi trội trong tứ trụ. Cách luận này xem các nét tương đồng có thể rõ hơn khi hai người ở cùng nhau.",
+      "Hành nổi trội trong tứ trụ của hai người trùng nhau. Lời gợi ý là phối hợp theo mục tiêu chung và chú ý giữ mức vừa phải.",
+      "Hai người có hành nổi trội tương tự nhau. Lời diễn giải gợi ý khuyến khích nhau nhưng vẫn chú ý sự cân bằng."
     ],
     "neutral": [
-      "[VI-TODO] {A} {B} saju neutral 1",
-      "[VI-TODO] {A} {B} saju neutral 2",
-      "[VI-TODO] {A} {B} saju neutral 3"
+      "Tứ trụ của {A} và {B} không có sự bổ trợ hay trùng lặp nổi bật. Lời diễn giải thiên về cách ở bên nhau thoải mái, ít áp lực.",
+      "Ngũ hành trong tứ trụ của hai người ở mức trung tính. Không có sự bổ trợ hay tăng cường nổi bật nên hãy tìm hiểu nhau như thực tế.",
+      "Tứ trụ được diễn giải theo hướng cân bằng. Hai người có thể xây dựng sự thoải mái lâu dài dù không có sức hút mạnh ngay từ đầu."
     ]
   },
   "star": {
     "same": [
-      "[VI-TODO] {A} {B} star same 1",
-      "[VI-TODO] {A} {B} star same 2",
-      "[VI-TODO] {A} {B} star same 3"
+      "{A} và {B} có cùng nguyên tố cung hoàng đạo. Lời diễn giải gợi ý cách nhìn tương đồng và dễ trò chuyện.",
+      "Cung hoàng đạo của hai người cùng nguyên tố. Sự tương đồng có thể giúp thoải mái, nhưng cũng nên chú ý những điểm cả hai đều chưa giỏi.",
+      "Cùng nguyên tố cung hoàng đạo được diễn giải theo hướng dễ hiểu nhau. Hai bạn có thể cảm thấy thoải mái khi ở cùng lâu hơn."
     ],
     "synergy": [
-      "[VI-TODO] {A} {B} synergy 1",
-      "[VI-TODO] {A} {B} synergy 2",
-      "[VI-TODO] {A} {B} synergy 3"
+      "Nguyên tố cung hoàng đạo của {A} và {B} được xếp vào nhóm hỗ trợ nhau, gồm cặp Lửa với Khí hoặc Đất với Nước. Lời diễn giải thiên về phối hợp tốt.",
+      "Nguyên tố cung hoàng đạo của hai người được xem là hợp nhau. Lời gợi ý là dùng điểm mạnh riêng để hỗ trợ nhau.",
+      "Nguyên tố cung hoàng đạo được xếp vào nhóm hòa hợp. Hai bạn có thể khuyến khích nhau thể hiện những điểm tốt."
     ],
     "tension": [
-      "[VI-TODO] {A} {B} tension 1",
-      "[VI-TODO] {A} {B} tension 2",
-      "[VI-TODO] {A} {B} tension 3"
+      "Nguyên tố cung hoàng đạo của {A} và {B} được xếp vào nhóm đối nhau, gồm cặp Lửa với Nước hoặc Đất với Khí. Khác biệt có thể là dịp trao đổi và học hỏi.",
+      "Nguyên tố cung hoàng đạo của hai người được diễn giải là có sự căng thẳng. Tôn trọng khác biệt có thể giúp học hỏi nhau.",
+      "Nguyên tố cung hoàng đạo thuộc nhóm đối nhau. Nếu có căng thẳng, cố gắng hiểu nhau có thể giúp hai bạn gần gũi hơn."
     ],
     "neutral": [
-      "[VI-TODO] {A} {B} star neutral 1",
-      "[VI-TODO] {A} {B} star neutral 2",
-      "[VI-TODO] {A} {B} star neutral 3"
+      "Nguyên tố cung hoàng đạo của {A} và {B} không có quan hệ hỗ trợ hay đối lập nổi bật. Hai bạn có thể thoải mái tìm hiểu nhau.",
+      "Độ hợp giữa hai nguyên tố cung hoàng đạo ở mức trung tính. Cách hai bạn quan tâm nhau vẫn giúp phát triển mối quan hệ.",
+      "Quan hệ giữa các nguyên tố cung hoàng đạo không nổi bật. Những trải nghiệm hai bạn cùng tạo ra có ý nghĩa hơn việc chỉ dựa vào cách phân loại."
     ]
   },
   "tarot": {
     "upright": [
-      "[VI-TODO] {A} {B} upright 1",
-      "[VI-TODO] {A} {B} upright 2",
-      "[VI-TODO] {A} {B} upright 3"
+      "Lá bài về mối quan hệ của {A} và {B} xuất hiện theo chiều xuôi. Lời diễn giải thiên về cách duy trì quan hệ thuận lợi và tích cực.",
+      "Lá bài về mối quan hệ xuất hiện theo chiều xuôi. Lời gợi ý là chân thành bày tỏ cảm xúc với nhau.",
+      "Lá bài chiều xuôi gợi ý chú ý đến những điểm tích cực trong mối quan hệ hiện tại."
     ],
     "reversed": [
-      "[VI-TODO] {A} {B} reversed 1",
-      "[VI-TODO] {A} {B} reversed 2",
-      "[VI-TODO] {A} {B} reversed 3"
+      "Lá bài về mối quan hệ của {A} và {B} xuất hiện theo chiều ngược. Lời gợi ý là dừng lại xem tình hình và hỏi rõ cảm nhận của nhau.",
+      "Lá bài về mối quan hệ xuất hiện theo chiều ngược. Lời gợi ý là từ tốn và dành thêm thời gian hiểu nhau.",
+      "Lá bài chiều ngược gợi ý xem lại mối quan hệ. Nếu còn điều vướng mắc, hãy thử trao đổi thật lòng."
     ]
   },
   "dateTemp": {
     "aFeedsB": [
-      "[VI-TODO] date temp aFeedsB 1",
-      "[VI-TODO] date temp aFeedsB 2",
-      "[VI-TODO] date temp aFeedsB 3"
+      "Hôm nay, hai bạn có thể động viên nhau. Một người chủ động chia sẻ có thể giúp người kia thoải mái hơn.",
+      "Quan hệ được xếp là tương sinh nên lời gợi ý thiên về trò chuyện thoải mái. Hai bạn có thể lần lượt chủ động mở lời.",
+      "Sự thoải mái của một người có thể giúp người kia dễ chịu hơn. Hôm nay, bạn có thể thử chủ động bắt chuyện nhẹ nhàng."
     ],
     "bFeedsA": [
-      "[VI-TODO] date temp bFeedsA 1",
-      "[VI-TODO] date temp bFeedsA 2",
-      "[VI-TODO] date temp bFeedsA 3"
+      "Quan hệ tương sinh được diễn giải theo hướng hỗ trợ nhau. Lắng nghe câu chuyện của người kia có thể giúp cuộc gặp dễ chịu hơn.",
+      "Hôm nay, lời diễn giải thiên về quan tâm và hỗ trợ nhau. Bạn có thể thử bày tỏ sự quan tâm bằng một việc nhỏ.",
+      "Hôm nay, hai bạn có thể thấy thoải mái khi ở cùng. Tôn trọng thời gian người kia cần có thể giúp dễ chia sẻ hơn."
     ],
     "aControlsB": [
-      "[VI-TODO] date temp aControlsB 1",
-      "[VI-TODO] date temp aControlsB 2",
-      "[VI-TODO] date temp aControlsB 3"
+      "Một chút hồi hộp có thể khiến cuộc gặp thú vị hơn. Hãy từ tốn và chú ý cảm nhận của cả hai.",
+      "Khác biệt giữa hai bạn có thể tạo ra sự tò mò. Hôm nay, hãy thử tìm hiểu điều làm bạn thấy thú vị ở người kia.",
+      "Một chút hồi hộp có thể giúp cuộc trò chuyện sinh động. Dành thời gian tìm hiểu nhau có thể khiến cuộc gặp đáng nhớ hơn."
     ],
     "bControlsA": [
-      "[VI-TODO] date temp bControlsA 1",
-      "[VI-TODO] date temp bControlsA 2",
-      "[VI-TODO] date temp bControlsA 3"
+      "Cuộc gặp hôm nay có thể có nhiều điều khiến bạn tò mò. Hãy từ tốn tìm hiểu nhau.",
+      "Hai bạn có thể khuyến khích nhau thử điều mới. Sự hào hứng ấy có thể khiến cuộc gặp vui hơn.",
+      "Hai bạn có thể còn đang tìm hiểu mức quan tâm của nhau. Hãy tận hưởng cuộc gặp thay vì vội kết luận."
     ],
     "same": [
-      "[VI-TODO] date temp same 1",
-      "[VI-TODO] date temp same 2",
-      "[VI-TODO] date temp same 3"
+      "Sự tương đồng có thể giúp hai bạn dễ hiểu nhau. Hãy thử tìm thêm điểm chung trong cuộc trò chuyện thoải mái.",
+      "Hai bạn cùng hành nên lời diễn giải thiên về sự tương đồng. Hãy thử trò chuyện để hiểu nhau hơn.",
+      "Hôm nay, hai bạn có thể dễ hiểu nhau. Thử bắt đầu bằng điều cả hai cùng thích."
     ],
     "neutral": [
-      "[VI-TODO] date temp neutral 1",
-      "[VI-TODO] date temp neutral 2",
-      "[VI-TODO] date temp neutral 3"
+      "Hôm nay, lời diễn giải thiên về sự bình lặng. Hai bạn có thể từ từ tìm hiểu nhau.",
+      "Cuộc gặp có thể khá bình thường và thoải mái. Một lời quan tâm nhỏ cũng đáng để thử hôm nay.",
+      "Hai bạn có thể thấy gần gũi hơn khi trò chuyện từ tốn. Cứ tiếp tục theo cách cả hai thấy dễ chịu."
     ]
   },
   "dateTempCaption": {
     "warm": [
-      "[VI-TODO] 서로 편안한 결이에요"
+      "Độ hợp theo ngũ hành ở mức khá tốt."
     ],
     "spark": [
-      "[VI-TODO] 살짝 밀고 당기는 결이에요"
+      "Phần diễn giải ngũ hành gợi ý tôn trọng khác biệt của nhau."
     ],
     "easy": [
-      "[VI-TODO] 비슷한 결이라 통해요"
+      "Hai người cùng hành trong ngũ hành."
     ],
     "calm": [
-      "[VI-TODO] 잔잔하게 흐르는 결이에요"
+      "Lời diễn giải thiên về sự bình lặng."
     ]
   }
 }

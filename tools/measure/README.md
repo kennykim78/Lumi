@@ -6,6 +6,9 @@
 |---|---|---|
 | `0455-rc41-copy.mjs` | RC41 현재 문구를 독립 시안 fixture와 정확히 대조한 뒤 W14 완료 상태로 역변환. 키·값·타입·차례 변경은 거부하며 제품에는 쓰지 않는다. | RC41 시안 |
 | `0455-rc41-copy.test.mjs` | ko/vi 각 134키·역변환·범위 밖 보존·변조 거부·exact 분류와 strict. 실제 렌더와 번역 품질은 관측 밖. | RC41 시안 fixture |
+| `0488-vi-fill-copy.mjs` | i18n/vi.json 번역 칸을 before/after 와 대조해 되돌린다. 제품에는 쓰지 않는다. | 0488 fixture |
+| `0489-vi-content-copy.mjs` | content/vi 번역 1225칸 전후표를 읽고 되돌린다. 제품에는 쓰지 않는다. | 0489 fixture |
+| `0489-vi-content-work.mjs` | 번역 자료로 content/vi 팩과 전후표를 만든다(buildViContent). | 0489 번역 자료 |
 | `0456-copy21-copy.mjs` | 21번 13키 현재 문구를 before/after 와 대조해 되돌리기(beforeCopy21)·앞으로 가기(afterCopy21). 다른 값이면 거부하며 제품에는 쓰지 않는다. | 21번 fixture |
 | `0456-copy21-copy.test.mjs` | 13키·역변환·앞으로 가기·변조 거부. 실제 렌더와 50대 첫 사용자 이해도는 관측 밖. | 21번 fixture |
 | `0462-copy11-copy.mjs` | 11번 첫 조각 — content/ko/scenario.json 65칸과 `_versions.json` scenario 16→17 을 before/after 와 대조해 되돌리기(beforeCopy11 · 사슬 머리 = beforeCopy21 첫 줄)·앞으로 가기(afterCopy11). 다른 값이면 거부하며 제품에는 쓰지 않는다. | 11번 fixture |
@@ -297,6 +300,8 @@ tools/measure/<회차>-<이름>.mjs
 
 | 잠금 | 무엇을 든다 | 회차 |
 |---|---|---|
+| `0488-vi-fill-copy.test.mjs` | i18n/vi.json 번역 칸·자리표시자·범위 밖 값 보존 | `0488` |
+| `0489-vi-content-copy.test.mjs` | content/vi 번역 17팩 · 법률 칸과 범위 밖 값 보존 | `0489` |
 | `0451-w4-render.test.mjs` | W4 회사 문구 24셀과 회수 주간/월간 카드의 로컬 브라우저 렌더 잠금. 360/430px, 3회 관측. W5는 등재만 확인하고 이 시험은 미실행 | `0451` |
 | `0451-copy-plain-gate.test.mjs` | W5/W9 copy plain 실제 축: 종료 코드·strict 축소·허용 상한 증가/신규 항목·대상 동시 삭제 FAIL, 추가/감소 PASS, 독립 잠금 손상 차단 | `0451` |
 | `0451-couple-copy.test.mjs` | W2 확정 문구/보호 범위/키·타입·차례와 strict 검사 잠금 | `0451` |
