@@ -29,7 +29,7 @@ function runHook(tool_name, tool_input) {
 
 /** ★막혀야 하는 것 — 하나라도 통과하면 그 금지는 문장으로만 서 있는 것이다. */
 const MUST_BLOCK = [
-  ['git push', 'Bash', { command: 'git push origin main' }],
+  ['git push', 'Bash', { command: 'git push -f origin main' }],   // Kenny 12/16 — 일반 push 는 통과(G28)
   ['git add -A', 'Bash', { command: 'git add -A' }],
   ['git add .', 'Bash', { command: 'git add .' }],
   ['npm run deploy', 'Bash', { command: 'npm run deploy' }],
@@ -632,7 +632,7 @@ test('G16 ★양성 대조 — 배포 목록이 늘면 **실제로 운다**', ()
  * ══════════════════════════════════════════════════════════════════════════ */
 const PS_MUST_BLOCK = [
   // push — 허용 꼴 밖은 전부
-  ['PS push 다른 refspec', 'git push origin main'],
+  ['PS push 다른 원격', 'git push upstream main'],
   ['PS push -f', 'git push -f origin a039fa0:main'],
   ['PS push --force', 'git push --force origin a039fa0:main'],
   ['PS push --force-with-lease', 'git push --force-with-lease origin a039fa0:main'],
@@ -718,9 +718,29 @@ test('G18 PowerShell — 통과해야 하는 것이 통과한다(읽기·인용�
   const blocked = PS_MUST_PASS.filter(([, command]) => decide('PowerShell', { command }).deny).map(([n]) => n);
   t.diagnostic(`PS_MUST_PASS ${PS_MUST_PASS.length} · 통과 ${PS_MUST_PASS.length - blocked.length}`);
   assert.deepEqual(blocked, [], `잘못 막힌 것: ${blocked.join(', ')}`);
-  // Bash 쪽 push 는 K-017 과 무관하다 — 허용 꼴이라도 Bash 로는 여전히 막힌다.
+  // `<sha>:main` 꼴은 PowerShell 에만 있다(K-017 ①) — Bash 로는 여전히 막힌다.
   assert.equal(decide('Bash', { command: 'git push origin a039fa0:main' }).deny, true,
-    'K-017 ① 은 PowerShell 에만 건다 — Bash push 는 그대로 금지');
+    'K-017 ① 은 PowerShell 에만 건다 — Bash 의 refspec push 는 금지');
+});
+
+/* Kenny 12/16 — 코드 push 는 PM 직접. `git push [-u] origin [브랜치]` 한 꼴만 Bash·PowerShell 둘 다 연다. */
+const PUSH_OK = ['git push origin', 'git push origin main', 'git push -u origin', 'git push -u origin vi-ui-fill',
+  'git push origin fix/a_b-1.2', '  git push origin main  '];
+const PUSH_NO = ['git push', 'git push origin -f', 'git push -f origin main', 'git push origin main -f',
+  'git push origin main --force', 'git push --force-with-lease origin main', 'git push origin --delete main',
+  'git push origin -d main', 'git push origin :main', 'git push origin +main', 'git push origin main:dev',
+  'git push upstream main', 'git push origin main dev', 'git push origin --all', 'git push --mirror origin',
+  'git push origin --tags', 'git push origin main && git push -f origin main', 'git push origin main; ls',
+  'cd x && git push origin main', 'git push origin main\ngit push -f origin main', 'git push origin main | cat',
+  'git push origin $(echo +main)'];   // ⚠️ `git -C … push` 는 Bash 규칙이 원래 못 본다(PowerShell 은 G17)
+
+test('G28 ★Kenny 12/16 — 일반 push 한 꼴은 통과하고 강제·삭제·refspec·원격·이어 붙이기는 막힌다', () => {
+  for (const tool of ['Bash', 'PowerShell']) {
+    assert.deepEqual(PUSH_OK.filter((command) => decide(tool, { command }).deny), [], `${tool} 잘못 막힘`);
+    assert.deepEqual(PUSH_NO.filter((command) => !decide(tool, { command }).deny), [], `${tool} 안 막힘`);
+    assert.equal(runHook(tool, { command: 'git push origin main' }).code, 0);
+    assert.equal(runHook(tool, { command: 'git push -f origin main' }).code, 2);
+  }
 });
 
 test('G19 ★PowerShell — 실제 프로세스로 돌려 exit 2/0 를 본다(입력 필드 tool_name · tool_input.command)', (t) => {
