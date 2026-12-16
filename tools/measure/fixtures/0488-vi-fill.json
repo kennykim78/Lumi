@@ -57,7 +57,7 @@
     "key": "onboarding.leapQuestion",
     "before": "[VI-TODO] 윤달 생일인가요?",
     "ko": "윤달 생일인가요?",
-    "after": "Bạn sinh vào tháng nhuận?"
+    "after": "Bạn có sinh vào tháng nhuận không?"
   },
   {
     "key": "onboarding.leapCaption",
@@ -267,7 +267,7 @@
     "key": "home.tile.date",
     "before": "[VI-TODO] 소개팅",
     "ko": "소개팅",
-    "after": "Hẹn gặp làm quen"
+    "after": "Hẹn làm quen"
   },
   {
     "key": "home.tile.work",
@@ -351,7 +351,7 @@
     "key": "history.replayCta",
     "before": "[VI-TODO] Xem lại hôm nay?",
     "ko": "오늘 다시 보면?",
-    "after": "Xem lại hôm nay?"
+    "after": "Xem lại theo hôm nay?"
   },
   {
     "key": "history.todayLabel",
@@ -615,7 +615,7 @@
     "key": "v2steps.badgeYes",
     "before": "[VI-TODO] Phía tốt",
     "ko": "좋은 쪽",
-    "after": "Điều có thể thử"
+    "after": "Hướng thuận lợi"
   },
   {
     "key": "v2steps.badgeNo",
@@ -717,7 +717,7 @@
     "key": "v2steps.coupleTitle",
     "before": "[VI-TODO] Hợp nhau",
     "ko": "궁합",
-    "after": "Hợp nhau"
+    "after": "Độ hợp"
   },
   {
     "key": "v2steps.coupleNullMe",
@@ -867,13 +867,13 @@
     "key": "v2steps.curiousEnter",
     "before": "[VI-TODO] Xem hôm nay của người ấy ›",
     "ko": "상대의 오늘 보기 ›",
-    "after": "Xem hôm nay của người ấy ›"
+    "after": "Xem vận hôm nay của người ấy ›"
   },
   {
     "key": "v2steps.curiousEnterName",
     "before": "[VI-TODO] Xem hôm nay của {name} ›",
     "ko": "{name}의 오늘 보기 ›",
-    "after": "Xem hôm nay của {name} ›"
+    "after": "Xem vận hôm nay của {name} ›"
   },
   {
     "key": "v2steps.curiousLine",
@@ -951,7 +951,7 @@
     "key": "v2steps.boardLensWatch",
     "before": "[VI-TODO] Cặp nào cần lưu ý?",
     "ko": "확인이 필요한 관계",
-    "after": "Cặp nào cần lưu ý?"
+    "after": "Quan hệ cần lưu ý"
   },
   {
     "key": "v2steps.boardSignalLabel",
@@ -1137,7 +1137,7 @@
     "key": "v2steps.reportUnknown.place",
     "before": "[VI-TODO] Không rõ nơi",
     "ko": "곳 모름",
-    "after": "Không rõ nơi"
+    "after": "Không rõ nơi sinh"
   },
   {
     "key": "v2steps.reportNatalRow.tenGod",
@@ -1359,7 +1359,7 @@
     "key": "today.shareSub",
     "before": "[VI-TODO] 오늘 나랑 잘 맞는 궁합이에요",
     "ko": "오늘 나랑 잘 맞는 궁합이에요",
-    "after": "Đây là độ hợp với tôi hôm nay."
+    "after": "Độ hợp ăn ý với tôi hôm nay."
   },
   {
     "key": "today.workHeadline",
@@ -1395,7 +1395,7 @@
     "key": "couple.bondHeadline",
     "before": "[VI-TODO] 오늘 제일 웃길 사람",
     "ko": "오늘 제일 웃길 사람",
-    "after": "Người có thể làm bạn cười nhiều nhất hôm nay"
+    "after": "Người làm bạn cười nhất hôm nay"
   },
   {
     "key": "couple.unlockedNotice",
@@ -1707,7 +1707,7 @@
     "key": "result.work.headline",
     "before": "[VI-TODO] 오늘 회의,\n{name}님 옆이 답이에요",
     "ko": "저장된 동료 중 오늘 궁합 점수가 가장 높아요.\n{name}님의 결과를 확인해요.",
-    "after": "Trong các đồng nghiệp đã lưu, người này có điểm hợp cao nhất hôm nay.\nHãy xem kết quả của {name}."
+    "after": "Trong các đồng nghiệp đã lưu, đây là người có điểm hợp cao nhất hôm nay.\nHãy xem kết quả của {name}."
   },
   {
     "key": "result.work.headlineEmpty",
@@ -1767,7 +1767,7 @@
     "key": "board.topChemi",
     "before": "[VI-TODO] 오늘의 궁합 1위",
     "ko": "오늘의 궁합 1위",
-    "after": "Cặp có điểm hợp cao nhất hôm nay"
+    "after": "Cặp hợp nhất hôm nay"
   },
   {
     "key": "board.viewingCount",
@@ -1779,7 +1779,7 @@
     "key": "board.queue.head",
     "before": "[VI-TODO] 모임 궁합 · {count}명",
     "ko": "모임 궁합 · {count}명",
-    "after": "Độ hợp cả nhóm gồm {count} người"
+    "after": "Độ hợp cả nhóm ({count} người)"
   },
   {
     "key": "board.queue.step",
@@ -2049,7 +2049,7 @@
     "key": "board.replay.meta",
     "before": "[VI-TODO] {n}명 · 어젯밤 {hour}시쯤",
     "ko": "{n}명 · 어젯밤 {hour}시쯤",
-    "after": "{n} người vào khoảng {hour} giờ tối qua"
+    "after": "{n} người, khoảng {hour} giờ tối qua"
   },
   {
     "key": "board.replay.metaCount",
@@ -2091,7 +2091,7 @@
     "key": "board.replay.rowMeta",
     "before": "[VI-TODO] {date} · 모임 궁합 · {n}명",
     "ko": "{date} · 모임 궁합 · {n}명",
-    "after": "Độ hợp nhóm {n} người ngày {date}"
+    "after": "Ngày {date}, độ hợp cả nhóm, {n} người"
   },
   {
     "key": "board.replay.emptyTitle",
@@ -2151,7 +2151,7 @@
     "key": "board.seal.lastCaption",
     "before": "[VI-TODO] 오늘 가장 많은 사람과 이어졌어요.",
     "ko": "오늘 가장 많은 사람과 이어졌어요.",
-    "after": "Hôm nay bạn có kết nối với nhiều người nhất."
+    "after": "Hôm nay là người kết nối với nhiều người nhất."
   },
   {
     "key": "board.seal.releasedHelp",
@@ -2217,31 +2217,31 @@
     "key": "board.aggregate.line.wood",
     "before": "[VI-TODO] {count}이 앞장서는 편이에요",
     "ko": "{count}이 앞장서는 편이에요",
-    "after": "{count} người thường chủ động"
+    "after": "Có {count} người thường chủ động"
   },
   {
     "key": "board.aggregate.line.fire",
     "before": "[VI-TODO] {count}이 분위기를 밝히는 편이에요",
     "ko": "{count}이 분위기를 밝히는 편이에요",
-    "after": "{count} người thường tạo không khí vui vẻ"
+    "after": "Có {count} người thường tạo không khí vui vẻ"
   },
   {
     "key": "board.aggregate.line.earth",
     "before": "[VI-TODO] {count}이 든든히 챙기는 편이에요",
     "ko": "{count}이 든든히 챙기는 편이에요",
-    "after": "{count} người thường quan tâm chu đáo"
+    "after": "Có {count} người thường quan tâm chu đáo"
   },
   {
     "key": "board.aggregate.line.metal",
     "before": "[VI-TODO] {count}이 깔끔히 정리하는 편이에요",
     "ko": "{count}이 깔끔히 정리하는 편이에요",
-    "after": "{count} người thường sắp xếp gọn gàng"
+    "after": "Có {count} người thường sắp xếp gọn gàng"
   },
   {
     "key": "board.aggregate.line.water",
     "before": "[VI-TODO] {count}이 마음을 잘 읽는 편이에요",
     "ko": "{count}이 마음을 잘 읽는 편이에요",
-    "after": "{count} người thường hiểu cảm xúc người khác"
+    "after": "Có {count} người thường hiểu cảm xúc người khác"
   },
   {
     "key": "board.aggregate.count.2",
@@ -2445,7 +2445,7 @@
     "key": "signal.lead.party",
     "before": "[VI-TODO] 오늘은 이렇게 함께한다",
     "ko": "오늘은 이렇게 함께한다",
-    "after": "Gợi ý sinh hoạt cùng nhau hôm nay"
+    "after": "Gợi ý cho buổi gặp hôm nay"
   },
   {
     "key": "signal.lead.bored",
@@ -2649,7 +2649,7 @@
     "key": "signal.zodiacHarmony.samhap",
     "before": "[VI-TODO] 삼합 — 결이 자연스럽게 맞는 든든한 조합이에요",
     "ko": "띠로 본 궁합에서 잘 맞는 조합인 삼합에 해당해요.",
-    "after": "Đây là tổ hợp tam hợp trong phần xem độ hợp con giáp."
+    "after": "Đây là tam hợp, một tổ hợp hợp nhau trong phần xem độ hợp con giáp."
   },
   {
     "key": "signal.zodiacHarmony.yukhap",
@@ -2721,19 +2721,19 @@
     "key": "signal.ladder.l2",
     "before": "[VI-TODO] 생년 → 띠 궁합",
     "ko": "생년 → 띠 궁합",
-    "after": "Năm sinh để xem độ hợp con giáp"
+    "after": "Năm sinh → Độ hợp con giáp"
   },
   {
     "key": "signal.ladder.l3",
     "before": "[VI-TODO] 월·일 → 잘 맞는 5가지",
     "ko": "월·일 → 잘 맞는 5가지",
-    "after": "Ngày và tháng sinh để xem năm mặt hòa hợp"
+    "after": "Ngày, tháng → 5 mặt hòa hợp"
   },
   {
     "key": "signal.ladder.l4",
     "before": "[VI-TODO] 생시 → 사주 정밀",
     "ko": "태어난 시 → 사주 정밀",
-    "after": "Giờ sinh để luận tứ trụ chi tiết"
+    "after": "Giờ sinh → Tứ trụ chi tiết"
   },
   {
     "key": "signal.ladder.addHour",
@@ -2901,7 +2901,7 @@
     "key": "share.sheet.cardCtaAction",
     "before": "[VI-TODO] 나도 보기 →",
     "ko": "나도 보기 →",
-    "after": "Tôi cũng xem →"
+    "after": "Xem thử →"
   },
   {
     "key": "share.sheet.linkPending",
@@ -3093,25 +3093,25 @@
     "key": "report.section.breakdown",
     "before": "[VI-TODO] Điểm số được tạo thế này",
     "ko": "점수는 이렇게 만들어졌어요",
-    "after": "Điểm số được tạo thế này"
+    "after": "Điểm số được tính như thế này"
   },
   {
     "key": "report.section.phaseLove",
     "before": "[VI-TODO] Nhìn theo tình yêu",
     "ko": "연애로 본 우리",
-    "after": "Nhìn theo tình yêu"
+    "after": "Góc nhìn tình yêu"
   },
   {
     "key": "report.section.phaseFriend",
     "before": "[VI-TODO] Nhìn theo tình bạn",
     "ko": "친구로 본 우리",
-    "after": "Nhìn theo tình bạn"
+    "after": "Góc nhìn tình bạn"
   },
   {
     "key": "report.section.phaseWork",
     "before": "[VI-TODO] Nhìn theo công việc",
     "ko": "일로 본 우리",
-    "after": "Nhìn theo công việc"
+    "after": "Góc nhìn công việc"
   },
   {
     "key": "report.section.dialog",
@@ -3237,7 +3237,7 @@
     "key": "report.hourHabit.badge",
     "before": "[VI-TODO] Phân tích chính xác theo giờ sinh",
     "ko": "생시 정밀",
-    "after": "Phân tích chính xác theo giờ sinh"
+    "after": "Chi tiết giờ sinh"
   },
   {
     "key": "report.toc.title",
@@ -3261,7 +3261,7 @@
     "key": "report.preview.hourNote",
     "before": "[VI-TODO] Nhập giờ sinh để có phân tích chính xác theo giờ sinh",
     "ko": "태어난 시를 입력해 시주 정밀 분석이 포함돼요",
-    "after": "Nhập giờ sinh để có phân tích chính xác theo giờ sinh"
+    "after": "Đã nhập giờ sinh nên báo cáo gồm phân tích chi tiết theo trụ giờ."
   },
   {
     "key": "report.preview.lockedTeaser",
@@ -3279,7 +3279,7 @@
     "key": "report.coach.eyebrow",
     "before": "[VI-TODO] Huấn luyện tuần này · {target}",
     "ko": "이번 주 코치 · {target}님",
-    "after": "Gợi ý tuần này cho {target}"
+    "after": "Gợi ý tuần này với {target}"
   },
   {
     "key": "report.coach.weekLabel",
@@ -3297,7 +3297,7 @@
     "key": "report.coach.weekLabelReview",
     "before": "[VI-TODO] 기준일 주의 행동",
     "ko": "기준일 주의 행동",
-    "after": "Gợi ý hành động trong tuần có ngày làm mốc"
+    "after": "Việc cần lưu ý trong tuần"
   },
   {
     "key": "report.group.overview",
@@ -3333,7 +3333,7 @@
     "key": "report.chart.breakdownAria",
     "before": "[VI-TODO] Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}",
     "ko": "다섯 갈래 기여 방향 요약 — 끌어올림 {up}, 무난 {flat}, 조심 {down}",
-    "after": "Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}"
+    "after": "Tóm tắt năm yếu tố — tăng điểm {up}, vừa phải {flat}, cần lưu ý {down}"
   },
   {
     "key": "report.chart.elementTitle",
@@ -3417,7 +3417,7 @@
     "key": "report.archive.notKept",
     "before": "[VI-TODO] Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên.",
     "ko": "이 리포트는 처음 연 모습 그대로 보관되지 않았어요. 궁합에서 리포트를 다시 열면 그때부터 그대로 보관해요.",
-    "after": "Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên."
+    "after": "Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần độ hợp thì từ lúc đó sẽ được lưu nguyên."
   },
   {
     "key": "report.version.stamp",
@@ -3747,13 +3747,13 @@
     "key": "settings.spicyShow",
     "before": "[VI-TODO] Hiện thẻ cay",
     "ko": "매운맛 카드 보기",
-    "after": "Hiện thẻ trêu đùa"
+    "after": "Hiện lá bài trêu đùa"
   },
   {
     "key": "settings.spicyShowHint",
     "before": "[VI-TODO] Tắt để không hiện thẻ trêu đùa cay ở bất kỳ đâu",
     "ko": "끄면 장난스러운 매운맛 카드가 어디서도 나오지 않아요",
-    "after": "Tắt để không hiển thị thẻ trêu đùa ở bất cứ đâu."
+    "after": "Tắt để không hiển thị lá bài trêu đùa ở bất cứ đâu."
   },
   {
     "key": "settings.selfBirth",
@@ -3789,7 +3789,7 @@
     "key": "settings.deleteHint",
     "before": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",
     "ko": "저장한 사람과 기록이 모두 지워져요",
-    "after": "Mọi người đã lưu và ghi chép sẽ bị xóa"
+    "after": "Tất cả người đã lưu và các ghi chép sẽ bị xóa"
   },
   {
     "key": "settings.deleteConfirmYes",
@@ -3921,7 +3921,7 @@
     "key": "entry.hourHelp",
     "before": "[VI-TODO] 모르면 추가하지 않고 운세를 봐도 괜찮아요.",
     "ko": "모르면 추가하지 않고 운세를 봐도 괜찮아요.",
-    "after": "Nếu không biết giờ sinh, bạn vẫn có thể xem vận mà không thêm."
+    "after": "Nếu không biết giờ sinh, bạn vẫn có thể xem vận mà không cần thêm."
   },
   {
     "key": "ritual.cardAria",
@@ -4047,7 +4047,7 @@
     "key": "ritual.skip",
     "before": "[VI-TODO] 카드 없이 오늘 보기",
     "ko": "카드 없이 오늘 보기",
-    "after": "Xem hôm nay không rút bài"
+    "after": "Xem vận hôm nay, không rút bài"
   },
   {
     "key": "ritual.thisOne",
@@ -4101,7 +4101,7 @@
     "key": "stage.loading",
     "before": "[VI-TODO] 읽는 중이에요",
     "ko": "읽는 중이에요",
-    "after": "Đang đọc nội dung"
+    "after": "Đang chuẩn bị phần giải thích"
   },
   {
     "key": "stage.skip",

@@ -27,7 +27,7 @@
     "calendarSolar": "Dương lịch",
     "calendarLunar": "Âm lịch",
     "calendarGroup": "Lịch ngày sinh",
-    "leapQuestion": "Bạn sinh vào tháng nhuận?",
+    "leapQuestion": "Bạn có sinh vào tháng nhuận không?",
     "leapCaption": "Năm đó có hai tháng âm lịch cùng tên. Hãy kiểm tra xem bạn có sinh vào tháng nhuận không rồi chọn. Nếu không rõ, bạn vẫn có thể chọn “Không rõ” để tiếp tục.",
     "leapNo": "Không",
     "leapYes": "Tháng nhuận",
@@ -119,7 +119,7 @@
     "tile": {
       "bored": "Hôm nay",
       "bond": "Bạn bè",
-      "date": "Hẹn gặp làm quen",
+      "date": "Hẹn làm quen",
       "work": "Cuộc họp"
     },
     "todayDone": "Đã xem hôm nay",
@@ -143,7 +143,7 @@
     "memberCountTitle": "Nhóm {count} người",
     "membersLabel": "Những người tham gia",
     "topPairsLabel": "Độ hợp hôm đó",
-    "replayCta": "Xem lại hôm nay?",
+    "replayCta": "Xem lại theo hôm nay?",
     "todayLabel": "Độ hợp hôm nay",
     "snapshotOnly": "Ghi chép hôm đó",
     "replayEmpty": "Lưu tên và ngày sinh của hai người hôm đó để so sánh.",
@@ -201,7 +201,7 @@
       "flow": "Cách đối xử với người ấy",
       "understand": "Tóm tắt độ hợp"
     },
-    "badgeYes": "Điều có thể thử",
+    "badgeYes": "Hướng thuận lợi",
     "badgeNo": "Điều cần lưu ý",
     "drawCta": "Rút bài",
     "tarotLabel": "Tarot",
@@ -218,7 +218,7 @@
     "crystalFrame": "Diễn giải vận hôm nay khác với vận {layer}.",
     "crystalOuter": "Vận hôm nay",
     "crystalInner": "Vận {layer}",
-    "coupleTitle": "Hợp nhau",
+    "coupleTitle": "Độ hợp",
     "coupleNullMe": "Có phần chưa thể nhận định rõ từ tứ trụ của bạn. Diễn giải nào xác định được sẽ được hiển thị.",
     "coupleNullThem": "Có phần chưa thể nhận định rõ từ tứ trụ của người ấy. Diễn giải nào xác định được sẽ được hiển thị.",
     "coupleNullBoth": "Có phần chưa thể nhận định rõ từ tứ trụ của hai người. Diễn giải nào xác định được sẽ được hiển thị.",
@@ -244,8 +244,8 @@
     "faceSkip": "Xem mà không chọn",
     "myToday": "Vận hôm nay của tôi",
     "theirToday": "Vận hôm nay của {name}",
-    "curiousEnter": "Xem hôm nay của người ấy ›",
-    "curiousEnterName": "Xem hôm nay của {name} ›",
+    "curiousEnter": "Xem vận hôm nay của người ấy ›",
+    "curiousEnterName": "Xem vận hôm nay của {name} ›",
     "curiousLine": "Đây là diễn giải vận theo ngày sinh đã nhập, không xác nhận tâm trạng hay hoàn cảnh hiện tại. Hãy hỏi trực tiếp người ấy về điều bạn muốn biết.",
     "curiousBack": "Về phần độ hợp",
     "boardMe": "Tôi",
@@ -259,7 +259,7 @@
     "boardStart": "Xem quan hệ",
     "boardAsk": "Bạn muốn biết điều gì?",
     "boardLensPair": "Quan hệ cần xem trước",
-    "boardLensWatch": "Cặp nào cần lưu ý?",
+    "boardLensWatch": "Quan hệ cần lưu ý",
     "boardSignalLabel": "Diễn giải tứ trụ",
     "reportLegacy": "Được tạo bằng bộ tính cũ",
     "reportLayer": {
@@ -303,7 +303,7 @@
     },
     "reportUnknown": {
       "hour": "Không rõ giờ",
-      "place": "Không rõ nơi"
+      "place": "Không rõ nơi sinh"
     },
     "reportNatalRow": {
       "tenGod": "Thập thần",
@@ -595,7 +595,7 @@
     "workTip": "Đừng vội, hãy hoàn tất từng việc một trong hôm nay",
     "share": "Chia sẻ kết quả hôm nay",
     "shareTitle": "Tôi hôm nay",
-    "shareSub": "Đây là độ hợp với tôi hôm nay.",
+    "shareSub": "Độ hợp ăn ý với tôi hôm nay.",
     "workHeadline": "Hãy chọn việc cần làm ở công ty hôm nay.",
     "slot": {
       "morning": "Buổi sáng",
@@ -672,7 +672,7 @@
     "personB": "Người thứ hai",
     "partnerBond": "Bạn bè",
     "partnerDate": "Người ấy",
-    "bondHeadline": "Người có thể làm bạn cười nhiều nhất hôm nay",
+    "bondHeadline": "Người làm bạn cười nhất hôm nay",
     "reveal": "Xem độ hợp",
     "again": "Thử lại",
     "needBoth": "Hãy nhập ngày sinh của cả hai người",
@@ -963,7 +963,7 @@
       "reportCta": "Xem báo cáo quan hệ với {name}"
     },
     "work": {
-      "headline": "Trong các đồng nghiệp đã lưu, người này có điểm hợp cao nhất hôm nay.\nHãy xem kết quả của {name}.",
+      "headline": "Trong các đồng nghiệp đã lưu, đây là người có điểm hợp cao nhất hôm nay.\nHãy xem kết quả của {name}.",
       "headlineEmpty": "Hãy chọn việc cần làm ở công ty hôm nay.",
       "rankTitle": "So sánh điểm hợp của các đồng nghiệp.",
       "rankEmpty": "Lưu thông tin đồng nghiệp để xem điểm hợp.",
@@ -979,12 +979,12 @@
   },
   "board": {
     "title": "Độ hợp nhóm",
-    "topChemi": "Cặp có điểm hợp cao nhất hôm nay",
+    "topChemi": "Cặp hợp nhất hôm nay",
     "shareAll": "Chia sẻ tất cả",
     "viewingCount": "{count} người đang cùng xem",
     "empty": "Chưa có thẻ nào để hiển thị",
     "queue": {
-      "head": "Độ hợp cả nhóm gồm {count} người",
+      "head": "Độ hợp cả nhóm ({count} người)",
       "step": "Bước {n} / 3",
       "act": {
         "gather": "Tụ họp",
@@ -1053,14 +1053,14 @@
     },
     "replay": {
       "title": "Xem lại buổi gặp hôm qua?",
-      "meta": "{n} người vào khoảng {hour} giờ tối qua",
+      "meta": "{n} người, khoảng {hour} giờ tối qua",
       "metaCount": "{n} người",
       "ask": "Bạn muốn lần sau cùng xem với những người này? Lưu lại để mở ngay buổi gặp tiếp theo.",
       "later": "Để sau",
       "save": "Lưu nhóm này",
       "entry": "Buổi gặp trước ›",
       "listHead": "Buổi gặp trước",
-      "rowMeta": "Độ hợp nhóm {n} người ngày {date}",
+      "rowMeta": "Ngày {date}, độ hợp cả nhóm, {n} người",
       "emptyTitle": "Chưa có buổi gặp để xem lại",
       "emptyHint": "Khi có ghi chép buổi gặp đã lưu, bạn có thể xem lại tại đây. Hãy tạo buổi gặp mới hoặc tham gia bằng mã đã nhận."
     },
@@ -1072,7 +1072,7 @@
       "releasedOpen": "Xem lại khuynh hướng",
       "lastKicker": "Buổi gặp hôm nay",
       "lastTitle": "Thêm trọn vẹn nhờ {name}",
-      "lastCaption": "Hôm nay bạn có kết nối với nhiều người nhất.",
+      "lastCaption": "Hôm nay là người kết nối với nhiều người nhất.",
       "releasedHelp": "Bạn có thể xem lại khuynh hướng của buổi gặp trước. Nhấn nút bên dưới để xem lá bài tạo từ ghi chép đã lưu."
     },
     "emptySlot": {
@@ -1088,11 +1088,11 @@
       "title": "Nhiều người trong nhóm có điểm giống nhau",
       "titleMixed": "Nhóm có nhiều khuynh hướng khác nhau",
       "line": {
-        "wood": "{count} người thường chủ động",
-        "fire": "{count} người thường tạo không khí vui vẻ",
-        "earth": "{count} người thường quan tâm chu đáo",
-        "metal": "{count} người thường sắp xếp gọn gàng",
-        "water": "{count} người thường hiểu cảm xúc người khác"
+        "wood": "Có {count} người thường chủ động",
+        "fire": "Có {count} người thường tạo không khí vui vẻ",
+        "earth": "Có {count} người thường quan tâm chu đáo",
+        "metal": "Có {count} người thường sắp xếp gọn gàng",
+        "water": "Có {count} người thường hiểu cảm xúc người khác"
       },
       "count": {
         "2": "hai",
@@ -1198,7 +1198,7 @@
       "work": "Gợi ý quyết định hôm nay",
       "bond": "Gợi ý vui chơi hôm nay",
       "date": "Gợi ý làm quen hôm nay",
-      "party": "Gợi ý sinh hoạt cùng nhau hôm nay",
+      "party": "Gợi ý cho buổi gặp hôm nay",
       "bored": "Gợi ý kết nối hôm nay",
       "badgeSuffix": "nói trước",
       "poolCaption": "Mỗi ngày một bên lên tiếng trước"
@@ -1272,7 +1272,7 @@
     },
     "zodiacHarmony": {
       "title": "Độ hợp con giáp",
-      "samhap": "Đây là tổ hợp tam hợp trong phần xem độ hợp con giáp.",
+      "samhap": "Đây là tam hợp, một tổ hợp hợp nhau trong phần xem độ hợp con giáp.",
       "yukhap": "Lục hợp là cặp con giáp được diễn giải là dễ có thiện cảm với nhau.",
       "chung": "Xung là cặp có thể khác biệt và giúp nhau nhìn lại cách nghĩ.",
       "hyung": "Hình là quan hệ mà sự căng thẳng đôi khi có thể tạo động lực.",
@@ -1286,9 +1286,9 @@
       "unlocked": "Đã mở",
       "locked": "Chưa mở",
       "l1": "Tên và ghi chú khuynh hướng",
-      "l2": "Năm sinh để xem độ hợp con giáp",
-      "l3": "Ngày và tháng sinh để xem năm mặt hòa hợp",
-      "l4": "Giờ sinh để luận tứ trụ chi tiết",
+      "l2": "Năm sinh → Độ hợp con giáp",
+      "l3": "Ngày, tháng → 5 mặt hòa hợp",
+      "l4": "Giờ sinh → Tứ trụ chi tiết",
       "addHour": "Thêm giờ sinh để luận tứ trụ chi tiết hơn.",
       "hourSave": "Lưu giờ sinh"
     },
@@ -1336,7 +1336,7 @@
       "pair": "{a} × {b}",
       "linkWith": "{link} · {pair}",
       "cardCta": "Nếu bạn muốn biết độ hợp của chúng ta",
-      "cardCtaAction": "Tôi cũng xem →",
+      "cardCtaAction": "Xem thử →",
       "linkPending": "Đang tạo liên kết…",
       "copyLink": "Sao chép liên kết",
       "saveImage": "Lưu ảnh thẻ",
@@ -1390,10 +1390,10 @@
       "frictions": "Điểm cần lưu ý",
       "advice": "Lời khuyên hôm nay",
       "hero": "Một câu tóm tắt quan hệ",
-      "breakdown": "Điểm số được tạo thế này",
-      "phaseLove": "Nhìn theo tình yêu",
-      "phaseFriend": "Nhìn theo tình bạn",
-      "phaseWork": "Nhìn theo công việc",
+      "breakdown": "Điểm số được tính như thế này",
+      "phaseLove": "Góc nhìn tình yêu",
+      "phaseFriend": "Góc nhìn tình bạn",
+      "phaseWork": "Góc nhìn công việc",
       "dialog": "Gợi ý hội thoại",
       "forecastWeek": "Dự báo tuần này",
       "forecastMonth": "Dự báo tháng này",
@@ -1433,7 +1433,7 @@
       "neutral": "Tương tác tương đối ổn định"
     },
     "hourHabit": {
-      "badge": "Phân tích chính xác theo giờ sinh"
+      "badge": "Chi tiết giờ sinh"
     },
     "toc": {
       "title": "Mục lục báo cáo"
@@ -1441,16 +1441,16 @@
     "preview": {
       "title": "Nội dung trong báo cáo",
       "hint": "Phân tích sâu quan hệ hai người qua mười lăm góc nhìn",
-      "hourNote": "Nhập giờ sinh để có phân tích chính xác theo giờ sinh",
+      "hourNote": "Đã nhập giờ sinh nên báo cáo gồm phân tích chi tiết theo trụ giờ.",
       "lockedTeaser": "Thanh toán để xem toàn bộ nội dung",
       "itemPhases": "Quan hệ tình yêu, bạn bè và công việc"
     },
     "coach": {
-      "eyebrow": "Gợi ý tuần này cho {target}",
+      "eyebrow": "Gợi ý tuần này với {target}",
       "weekLabel": "Hành động tuần này",
       "pairCaption": "Tôi × {target}",
       "progressAria": "Điểm quan hệ {score} trên 100",
-      "weekLabelReview": "Gợi ý hành động trong tuần có ngày làm mốc"
+      "weekLabelReview": "Việc cần lưu ý trong tuần"
     },
     "group": {
       "overview": "Tìm hiểu đặc điểm quan hệ",
@@ -1460,7 +1460,7 @@
       "forecast": "Tìm hiểu quan hệ chi tiết"
     },
     "chart": {
-      "breakdownAria": "Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}",
+      "breakdownAria": "Tóm tắt năm yếu tố — tăng điểm {up}, vừa phải {flat}, cần lưu ý {down}",
       "elementTitle": "Tương tác ngũ hành của hai người",
       "elementAria": "Sơ đồ hướng quan hệ ngũ hành giữa A {a} và B {b}",
       "forecastTitle": "Điểm hợp trong 7 ngày tới",
@@ -1481,7 +1481,7 @@
       "empty": "Chưa có báo cáo nào được mở",
       "stale": "Không thể dựng lại báo cáo trên thiết bị này",
       "emptyHint": "Chọn một người rồi mở báo cáo trong mục hợp nhau để xem lại tại đây. Lịch sử cũ không chuyển sang thiết bị khác.",
-      "notKept": "Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên.",
+      "notKept": "Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần độ hợp thì từ lúc đó sẽ được lưu nguyên.",
       "peopleCta": "Xem danh sách người"
     },
     "version": {
@@ -1584,14 +1584,14 @@
     "country": "Quốc gia",
     "about": "Về Yeona",
     "placeholder": "Màn hình cài đặt sắp ra mắt",
-    "spicyShow": "Hiện thẻ trêu đùa",
-    "spicyShowHint": "Tắt để không hiển thị thẻ trêu đùa ở bất cứ đâu.",
+    "spicyShow": "Hiện lá bài trêu đùa",
+    "spicyShowHint": "Tắt để không hiển thị lá bài trêu đùa ở bất cứ đâu.",
     "selfBirth": "Ngày sinh của tôi",
     "selfBirthHint": "Đây là ngày sinh dùng để xem vận hôm nay và độ hợp. Hãy kiểm tra ngày và loại lịch rồi lưu. Thông tin sẽ được dùng cho các lần diễn giải tính mới sau đó.",
     "selfHour": "Giờ sinh (tùy chọn)",
     "selfBirthSaved": "Đã lưu ngày sinh",
     "deleteData": "Xóa dữ liệu của tôi",
-    "deleteHint": "Mọi người đã lưu và ghi chép sẽ bị xóa",
+    "deleteHint": "Tất cả người đã lưu và các ghi chép sẽ bị xóa",
     "deleteConfirm": "Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác",
     "deleteConfirmYes": "Xóa tất cả",
     "exportData": "Xuất dữ liệu",
@@ -1741,7 +1741,7 @@
       "focusLabel": "Điều bạn đang bận tâm hôm nay",
       "reveal": "Xem dòng chảy công việc"
     },
-    "hourHelp": "Nếu không biết giờ sinh, bạn vẫn có thể xem vận mà không thêm."
+    "hourHelp": "Nếu không biết giờ sinh, bạn vẫn có thể xem vận mà không cần thêm."
   },
   "ritual": {
     "cardAria": "Lá bài thứ {n}",
@@ -1764,7 +1764,7 @@
     "pickTitle": "Chọn một lá bài bạn thích",
     "reopen": "Xem lại bài hôm nay",
     "sameBack": "Mặt sau giống nhau nhưng mỗi vị trí là một lá khác nhau. Sau khi mở, bạn sẽ xem lại cùng lá đó trong hôm nay.",
-    "skip": "Xem hôm nay không rút bài",
+    "skip": "Xem vận hôm nay, không rút bài",
     "thisOne": "Chọn lá này",
     "today": "Hôm nay",
     "tomorrowAgain": "Từ mai có thể rút lại",
@@ -1777,7 +1777,7 @@
       "busy": "Giờ có nên tiếp tục việc đã định?"
     },
     "go": "Xem mục này",
-    "loading": "Đang đọc nội dung",
+    "loading": "Đang chuẩn bị phần giải thích",
     "skip": "Xem ngay không chọn",
     "sub": "Chọn việc gặp gỡ mọi người hoặc việc cần làm, rồi nhấn “Xem mục này”. Nếu khó chọn, hãy nhấn “Xem ngay không chọn”.",
     "title": "Chọn điều bạn muốn biết hôm nay"
