@@ -1,0 +1,24 @@
+{
+  "counts": {
+    "board": 4,
+    "couplealt": 248,
+    "ganji": 44,
+    "report": 38,
+    "step": 207,
+    "tarot": 150
+  },
+  "files": {
+    "content/ko/_v2/board.json": "43731c966314b3b3c4fff25e92804b5cc671b26a7f5d5762c2307f139b112050",
+    "content/ko/_v2/couplealt.json": "8c7713d263abdffa564127c0f9f9dfc5fa269bed1118a025768ac6a46056b3d3",
+    "content/ko/_v2/ganji.json": "8c2f62901bbb976d5454c7c7cef21c1a3073672f5f0f3ce31cbcedfcaf6f57b2",
+    "content/ko/_v2/report.json": "8c43db09281b83f1e59907009a8f3a255ac943e9c0b2217f056e153c51daaf6e",
+    "content/ko/_v2/step.json": "ed208c6ecd4d4516a6cc4729a1473f2f2479c3c237bcc01f4b5166ca4cf6700a",
+    "content/ko/_v2/tarot.json": "44a652251515146817edaae40e3821fb3f36b46646617671a73c2de78bcb4ae6",
+    "content/vi/_v2/board.json": "31b1634f79e6580ae99fe6b38909eaea968c9e9f71086fec941a29445e6cbe2b",
+    "content/vi/_v2/couplealt.json": "58125edb390a511a757996bbf26c7425319f69cdefea4c5626383656ad14904d",
+    "content/vi/_v2/ganji.json": "6d55aeb07fcca9791425026a3cdeeb1560eab414d32c4eb523e5f4c628520047",
+    "content/vi/_v2/report.json": "25cdd64d79747bcec00afb7c0b583932d4a22cc86a4e55b5c803ea2a8aec5ca4",
+    "content/vi/_v2/step.json": "952276824d1e3f4d471b4fe10df1adc142e1e1d578f0153ae515f5ab6f351df3",
+    "content/vi/_v2/tarot.json": "dcc9b6daad881cf9a46461cd76e20c3a3d6388b6e9a729fb6d91e7678d39b7bd"
+  }
+}

@@ -302,6 +302,7 @@ tools/measure/<회차>-<이름>.mjs
 |---|---|---|
 | `0488-vi-fill-copy.test.mjs` | i18n/vi.json 번역 칸·자리표시자·범위 밖 값 보존 | `0488` |
 | `0489-vi-content-copy.test.mjs` | content/vi 번역 17팩 · 법률 칸과 범위 밖 값 보존 | `0489` |
+| `0490-vi-v2.test.mjs` | Vietnamese v2 packs: source keys, string structure, placeholder multisets, Hangul, LF, Can Chi and tarot names | `0490` |
 | `0451-w4-render.test.mjs` | W4 회사 문구 24셀과 회수 주간/월간 카드의 로컬 브라우저 렌더 잠금. 360/430px, 3회 관측. W5는 등재만 확인하고 이 시험은 미실행 | `0451` |
 | `0451-copy-plain-gate.test.mjs` | W5/W9 copy plain 실제 축: 종료 코드·strict 축소·허용 상한 증가/신규 항목·대상 동시 삭제 FAIL, 추가/감소 PASS, 독립 잠금 손상 차단 | `0451` |
 | `0451-couple-copy.test.mjs` | W2 확정 문구/보호 범위/키·타입·차례와 strict 검사 잠금 | `0451` |
