@@ -1,0 +1,6 @@
+{
+  "board.pairNone": "Chưa chọn được mối quan hệ cần xem trước theo tứ trụ. Hãy nghĩ đến người bạn đang cần liên lạc trước.",
+  "board.roleEven": "Độ hợp xét theo tứ trụ của bạn và theo tứ trụ của người ấy có kết quả bằng nhau. Điều này không có nghĩa là tình cảm hay đóng góp thực tế của hai người bằng nhau. Hãy trao đổi xem mỗi người thấy thoải mái với vai trò nào trong việc chung.",
+  "board.roleLeapUnknown": "Chưa rõ ngày sinh âm lịch của bạn có thuộc tháng nhuận hay không nên khó so sánh độ hợp. Khi biết thông tin này, hãy sửa lại ngày sinh của bạn. Hiện giờ, bạn có thể xem các mục khác đã xác định được.",
+  "board.roleUnavailable": "Với thông tin đã nhập, khó so sánh độ hợp theo tứ trụ của mỗi người. Điều này không có nghĩa là độ hợp kém. Hãy kiểm tra thông tin ngày sinh hoặc xem các mục khác."
+}

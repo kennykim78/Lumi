@@ -23,6 +23,7 @@
 | `0489-vi-content-lock.json` | `tools/measure/0489-vi-content-copy.mjs` | content/vi 번역 파일 해시 잠금 | 0489 번역 회차 | 법률 칸·범위 밖 값 보존 |
 | `0489-vi-content-fill.json` | `tools/measure/0489-vi-content-copy.mjs` | content/vi 1225칸 번역 전후표 | 0489 번역 회차 | 역변환 |
 | `0489-vi-content-translations.json` | `tools/measure/0489-vi-content-work.mjs` | 번역 자료 | 0489 번역 회차 | 생성 재현 |
+| `0490-vi-v2-lock.json` | `tools/measure/0490-vi-v2.test.mjs` | Korean source and Vietnamese v2 pack hashes and counts | 0490 Vietnamese v2 pack | Preserve the reviewed content bytes |
 | `0451-w10-source-lock.json` | `tools/measure/0451-w10-copy.test.mjs` | UI 설명 추가 역변환·행동 원본 해시 | 시작 해시와 검토된 변경 조각 | 계산·시드·전송·환영 동작 불변 |
 | `0451-w10-before.json` | `tools/measure/0451-w10-copy.test.mjs` | W10 직전 i18n·버전 | 시작 파일 복사 | 범위 밖·버전 보존 |
 | `0451-w10-copy.json` | `tools/measure/0451-w10-copy.test.mjs` | 환영/P1-3 독립 전후표 | R8·R12와 현 파일 대조 | 확정본·변조 검출 |

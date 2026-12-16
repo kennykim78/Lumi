@@ -16,7 +16,7 @@
  *
  * ⚠️★**이 모듈이 안 보는 것**(상수 ③):
  *   · **키가 맞는지 안 본다** — 09장·08장이 정한 키 공간과 대조하지 않는다. 드는 것은 **나르기**뿐이다.
- *   · **로케일은 `ko` 뿐이다** — `content/vi/_v2/` 는 **없다**(실측). 그래서 목록으로 막고 **모르면 던진다**.
+ *   · **로케일은 `ko`, `vi` 이다** — 목록 밖의 로케일이면 **던진다**. 화면은 사용할 언어를 따로 넘겨야 한다.
  *   · ⛔**`README.md` 는 팩이 아니다** — 같은 폴더에 있지만 **생성물 문서**라 목록에서 뺐다.
  *
  * 순수 web 모듈: `fetch` 는 `web/` 레이어라 허용(엔진 아님). DOM 없음. ⛔`localStorage` 안 쓴다.
@@ -33,8 +33,8 @@
    키 = couplealt.<걸음 팩 키>.<n>). 원래 문장은 `step` 팩에 그대로 있고 `web/v2CoupleRotate.js` 가 날마다 하나를 고른다. */
 export const V2_PACKS = Object.freeze(['step', 'report', 'tarot', 'ganji', 'board', 'couplealt']);
 
-/** ★로케일 — 실측으로 `ko` 하나다(`content/vi/_v2/` **없다**). 늘면 여기를 같이 연다. */
-export const V2_LOCALES = Object.freeze(['ko']);
+/** Supported pack locales. Callers still default to Korean until they pass a locale. */
+export const V2_LOCALES = Object.freeze(['ko', 'vi']);
 
 /** fetch와 본문 읽기 전체의 제한시간. 시험에서는 가짜 시계로 진행한다. */
 export const V2_PACK_TIMEOUT_MS = 18000;

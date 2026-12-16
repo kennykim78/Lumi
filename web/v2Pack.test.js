@@ -59,15 +59,15 @@ function readFromDisk(name, locale = 'ko') {
 test('V1 ★★loader output is byte-identical to a disk read that never touched the loader', async () => {
   const stub = diskFetch();
   await withFetch(stub, async () => {
-    for (const name of V2_PACKS) {
-      const viaLoader = await loadV2Pack(name);
+    for (const locale of V2_LOCALES) for (const name of V2_PACKS) {
+      const viaLoader = await loadV2Pack(name, locale);
       assert.ok(viaLoader, `loader returned null for '${name}'`);
-      const fromDisk = readFromDisk(name);
+      const fromDisk = readFromDisk(name, locale);
       assert.equal(JSON.stringify(viaLoader), JSON.stringify(fromDisk),
         `pack '${name}' differs between the loader and a direct disk read`);
     }
   });
-  assert.equal(stub.calls.length, V2_PACKS.length, 'the loader did not fetch exactly one file per pack');
+  assert.equal(stub.calls.length, V2_PACKS.length * V2_LOCALES.length, 'the loader did not fetch exactly one file per pack and locale');
 });
 
 test('V2 the packs are flat string maps, and the counts are what the pack README says', () => {
@@ -125,9 +125,10 @@ test('V2 the packs are flat string maps, and the counts are what the pack README
 test('V3 ★unknown name or locale throws — it does not fall back to something plausible', () => {
   /* ★「모르면 터진다」(CLAUDE.md 규율 4) — 추측으로 채운 폴백이 조용한 오답을 만든다. */
   assert.throws(() => v2PackUrl('nope'), /unknown pack/);
-  assert.throws(() => v2PackUrl('step', 'vi'), /unknown locale/);   // content/vi/_v2 는 실제로 없다
+  assert.throws(() => v2PackUrl('step', 'en'), /unknown locale/);
+  assert.throws(() => loadV2Pack('step', 'en'), /unknown locale/);
   assert.throws(() => loadV2Pack('README'), /unknown pack/);        // 같은 폴더지만 팩이 아니다
-  assert.deepEqual([...V2_LOCALES], ['ko']);
+  assert.deepEqual([...V2_LOCALES], ['ko', 'vi']);
   /* ★둘이 늘었다(`0286`) — `ganji` 는 04장 간지 표기 · `board` 는 09장 §4 후보 0 문구. */
   assert.deepEqual([...V2_PACKS], ['step', 'report', 'tarot', 'ganji', 'board', 'couplealt']);
 });
@@ -135,6 +136,8 @@ test('V3 ★unknown name or locale throws — it does not fall back to something
 test('V4 the built path is exactly content/<locale>/_v2/<name>.json', () => {
   const p = fileURLToPath(v2PackUrl('step'));
   assert.equal(normalize(p), normalize(join(ROOT, 'content', 'ko', '_v2', 'step.json')));
+  const vi = fileURLToPath(v2PackUrl('step', 'vi'));
+  assert.equal(normalize(vi), normalize(join(ROOT, 'content', 'vi', '_v2', 'step.json')));
 });
 
 test('V5 a missing file yields null — environment failure is not a throw', async () => {
@@ -160,5 +163,18 @@ test('V6 the same pack is fetched once — the cache is a cache, not a second pa
     const b = await loadV2Pack('step');
     assert.equal(stub.calls.length, 1, 'the loader fetched twice for one pack');
     assert.equal(a, b, 'the two calls returned different objects');
+  });
+});
+
+test('V7 cache entries are separate for Korean and Vietnamese packs', async () => {
+  const stub = diskFetch();
+  await withFetch(stub, async () => {
+    const ko = await loadV2Pack('step');
+    const vi = await loadV2Pack('step', 'vi');
+    assert.deepEqual(ko, readFromDisk('step', 'ko'));
+    assert.deepEqual(vi, readFromDisk('step', 'vi'));
+    assert.notDeepEqual(ko, vi);
+    assert.equal(await loadV2Pack('step', 'vi'), vi);
+    assert.equal(stub.calls.length, 2);
   });
 });
