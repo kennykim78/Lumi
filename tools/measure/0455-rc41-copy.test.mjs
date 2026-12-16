@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {beforeRC41Copy,rc41Copy} from './0455-rc41-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
+import {beforeViFill} from './0488-vi-fill-copy.mjs';
 import {beforeW14Copy,buildW14} from './0451-w14-copy.mjs';
 import {leaves,loadBaseline,loadLocks,lockErrors,inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
@@ -34,7 +35,7 @@ test('RC41 ko/vi 각 134키: 독립 시안과 정확 일치, W14 이전 값과 �
 test('RC41 등록은 새 값 변조·누락·미등록 키를 거부하고 범위 밖 값 변조도 옛 잠금에 남긴다',()=>{
  const before=json('tools/measure/fixtures/0451-w14-before.json');
  for(const locale of ['ko','vi']){
-  const file=`i18n/${locale}.json`,current=json(file);
+  const file=`i18n/${locale}.json`,current=beforeViFill(file,json(file));
   for(const mutate of [
    o=>{o.v2steps.rc41.title+=' 오류';},
    o=>{delete o.v2steps.rc41.title;},

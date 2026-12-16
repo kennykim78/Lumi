@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * 리포트 면 **글자 축** 잠금 — 판정 `0309` §3 3-a(★옷·마크업은 3-b · 이 시험은 글자만 본다).
  *
@@ -31,7 +32,7 @@ const CH04 = read('.Lumi_doc/spec-v2/04-natal-data-model.md');
 const REPORT = JSON.parse(read('content/ko/_v2/report.json'));
 const GANJI = JSON.parse(read('content/ko/_v2/ganji.json'));
 const KO = JSON.parse(read('i18n/ko.json')).v2steps;
-const VI = JSON.parse(read('i18n/vi.json')).v2steps;
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json'))).v2steps;
 
 /** 마크다운 서식을 벗긴다 — 백틱 · 굵게. */
 const bare = (s) => String(s).replace(/[`*]/g, '').trim();

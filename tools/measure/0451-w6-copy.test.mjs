@@ -1,3 +1,4 @@
+import {beforeViFill} from './0488-vi-fill-copy.mjs';
 import {beforeW8Copy,w8Reductions} from './0451-w8-copy.mjs';
 import {afterW10Copy,w10Reductions} from './0451-w10-copy.mjs';
 import {w12Reductions} from './0451-w12-copy.mjs';
@@ -7,7 +8,7 @@ import {readFileSync} from 'node:fs';
 import {afterCopy21} from './0456-copy21-copy.mjs';
 import {w6Rows,w6Reductions,beforeW6Copy,afterW6Copy,buildW6} from './0451-w6-copy.mjs';
 import {audit,readDocuments,loadBaseline} from '../copy-plain.mjs';
-const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
+const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>beforeViFill(p,JSON.parse(read(p)));
 const get=(o,k)=>k.split('.').reduce((v,p)=>v?.[p],o);
 test('W6 확정 원본·전후표·생성 결과 일치, 범위 밖과 버전 보존, 변조 거부',()=>{
  const before=json('tools/measure/fixtures/0451-w6-before.json');

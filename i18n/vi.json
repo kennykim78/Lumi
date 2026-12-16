@@ -1,7 +1,7 @@
 {
   "boot": {
-    "loadFailed": "[VI-TODO] Không tải được màn hình.",
-    "jsRequired": "[VI-TODO] Vui lòng bật JavaScript để sử dụng dịch vụ."
+    "loadFailed": "Không tải được màn hình.",
+    "jsRequired": "Vui lòng bật JavaScript để sử dụng dịch vụ."
   },
   "app": {
     "name": "Yeona",
@@ -17,54 +17,54 @@
     "trust": "Thông tin chỉ được lưu trên thiết bị này",
     "tooYoung": "Yeona chỉ dành cho người từ {age} tuổi trở lên",
     "birthRequired": "Vui lòng nhập ngày sinh",
-    "nameRow": "[VI-TODO] 부르는 이름",
-    "hourRow": "[VI-TODO] 태어난 시간",
-    "hourUnknownValue": "[VI-TODO] 몰라요",
+    "nameRow": "Tên gọi",
+    "hourRow": "Giờ sinh",
+    "hourUnknownValue": "Không rõ",
     "namePlaceholder": "VD) Tôi",
     "welcome": "Chào bạn! Đã chuẩn bị nhịp hôm nay rồi",
-    "welcomeSub": "[VI-TODO] 보고 싶은 내용을 볼 준비를 마쳤어요. 「다음」을 누르면 다음 화면으로 이동해요.",
+    "welcomeSub": "Đã sẵn sàng xem nội dung bạn muốn.",
     "edit": "Sửa",
-    "calendarSolar": "[VI-TODO] 양력",
-    "calendarLunar": "[VI-TODO] 음력",
-    "calendarGroup": "[VI-TODO] 생일 달력",
-    "leapQuestion": "[VI-TODO] 윤달 생일인가요?",
-    "leapCaption": "[VI-TODO] 그해 이 달에는 윤달이 한 번 더 있었어요.",
-    "leapNo": "[VI-TODO] 아니요",
-    "leapYes": "[VI-TODO] 윤달이에요",
-    "leapUnknown": "[VI-TODO] 몰라요",
-    "lunarInvalid": "[VI-TODO] 그해 음력에는 없는 날짜예요. 다시 확인해 주세요.",
-    "lunarOutOfRange": "[VI-TODO] 음력은 1940~2030년 생일만 바꿀 수 있어요. 양력 생일로 넣어 주세요.",
-    "intro": "[VI-TODO] 생일로 오늘 운세와 관계 풀이를 보여드려요. 생일을 입력하고 「시작하기」를 눌러요. 이름과 태어난 시각은 비워도 괜찮아요.",
-    "calendarHelp": "[VI-TODO] 입력할 생일이 양력인지 음력인지 골라요. 음력을 골랐다면 음력 생일을 그대로 입력해요.",
-    "nameHelp": "[VI-TODO] 화면에서 나를 부를 이름을 입력해요. 비우면 「나」로 표시해요.",
-    "hourHelp": "[VI-TODO] 태어난 시각을 알면 사주 풀이에 함께 반영해요. 모르면 비워두거나 「몰라요」를 골라도 돼요."
+    "calendarSolar": "Dương lịch",
+    "calendarLunar": "Âm lịch",
+    "calendarGroup": "Lịch ngày sinh",
+    "leapQuestion": "Bạn sinh vào tháng nhuận?",
+    "leapCaption": "Năm đó có hai tháng âm lịch cùng tên. Hãy kiểm tra xem bạn có sinh vào tháng nhuận không rồi chọn. Nếu không rõ, bạn vẫn có thể chọn “Không rõ” để tiếp tục.",
+    "leapNo": "Không",
+    "leapYes": "Tháng nhuận",
+    "leapUnknown": "Không rõ",
+    "lunarInvalid": "Ngày này không có trong âm lịch năm đó. Vui lòng kiểm tra lại.",
+    "lunarOutOfRange": "Chỉ đổi được ngày sinh âm lịch từ năm 1940 đến 2030. Vui lòng nhập ngày sinh dương lịch.",
+    "intro": "Ngày sinh được dùng để xem vận hôm nay và diễn giải mối quan hệ. Hãy nhập ngày sinh rồi nhấn “Bắt đầu”. Bạn có thể để trống tên và giờ sinh.",
+    "calendarHelp": "Chọn dương lịch hoặc âm lịch cho ngày sinh bạn sắp nhập. Nếu chọn âm lịch, hãy nhập đúng ngày sinh âm lịch.",
+    "nameHelp": "Nhập tên bạn muốn dùng trên màn hình. Nếu để trống, màn hình sẽ hiển thị “Tôi”.",
+    "hourHelp": "Nếu biết giờ sinh, bạn có thể thêm để dùng trong phần luận tứ trụ. Nếu không biết, hãy để trống hoặc chọn “Không rõ”."
   },
   "intro": {
-    "skip": "[VI-TODO] 건너뛰기",
+    "skip": "Bỏ qua",
     "what": {
-      "title": "[VI-TODO] 생일로 운을 살펴보는 곳이에요",
-      "body": "[VI-TODO] 생일을 한 번 넣으면 오늘의 운과, 다른 사람과 잘 맞는지를 볼 수 있어요. 회원 가입은 하지 않아요."
+      "title": "Xem vận theo ngày sinh",
+      "body": "Chỉ cần nhập ngày sinh một lần để xem vận hôm nay và độ hợp với người khác. Không cần đăng ký tài khoản."
     },
     "guide": {
-      "title": "[VI-TODO] 그림 친구가 볼 곳을 알려 줘요",
+      "title": "Các nhân vật sẽ hướng dẫn bạn",
       "moon": {
-        "name": "[VI-TODO] 달",
-        "line": "[VI-TODO] 오늘 내 운을 보여 줘요."
+        "name": "Mặt trăng",
+        "line": "Cho bạn xem vận hôm nay của mình."
       },
       "cloud": {
-        "name": "[VI-TODO] 구름",
-        "line": "[VI-TODO] 다른 한 사람과의 궁합을 보여 줘요."
+        "name": "Đám mây",
+        "line": "Cho bạn xem độ hợp với một người khác."
       },
       "sun": {
-        "name": "[VI-TODO] 해",
-        "line": "[VI-TODO] 여럿이 모였을 때 함께 보여 줘요."
+        "name": "Mặt trời",
+        "line": "Cho mọi người cùng xem khi tụ họp."
       }
     },
     "try": {
-      "title": "[VI-TODO] 직접 고르고 눌러 봐요",
-      "body": "[VI-TODO] 화면에서 카드를 고르거나 주사위를 누르면 풀이가 하나씩 열려요. 결과는 재미로 참고해요."
+      "title": "Hãy tự chọn và nhấn thử",
+      "body": "Chọn lá bài hoặc nhấn xúc xắc trên màn hình để mở từng lời diễn giải. Chỉ xem kết quả để tham khảo cho vui."
     },
-    "toBirth": "[VI-TODO] 내 생일 넣으러 가기"
+    "toBirth": "Nhập ngày sinh"
   },
   "common": {
     "next": "Tiếp",
@@ -84,7 +84,7 @@
     "or": "hoặc"
   },
   "nav": {
-    "label": "[VI-TODO] 주요 화면 이동",
+    "label": "Chuyển màn hình chính",
     "home": "Trang chủ",
     "people": "Người",
     "settings": "Cài đặt"
@@ -104,231 +104,231 @@
       "Thứ Bảy"
     ],
     "moment": "Bây giờ, khoảnh khắc nào đây?",
-    "categoryQuestion": "[VI-TODO] 오늘은 어떤 걸 볼까요?",
+    "categoryQuestion": "Hôm nay bạn muốn xem gì?",
     "board": {
-      "eyebrow": "[VI-TODO] 여럿이 함께 봐요",
-      "enterCode": "[VI-TODO] 코드 입력"
+      "eyebrow": "Cùng xem với cả nhóm",
+      "enterCode": "Nhập mã"
     },
     "todayLine": {
-      "good": "[VI-TODO] 오늘 운은 새로운 일을 시작하기 좋은 편이에요.",
-      "smooth": "[VI-TODO] 오늘 운은 하던 일을 이어 가기 좋은 편이에요.",
-      "neutral": "[VI-TODO] 오늘 운은 평소와 크게 다르지 않은 편이에요.",
-      "caution": "[VI-TODO] 오늘 운은 서두르지 않고 한 번 더 확인하면 좋은 편이에요.",
-      "hard": "[VI-TODO] 오늘 운은 무리하지 않고 꼭 필요한 일부터 하면 좋은 편이에요."
+      "good": "Theo phần xem vận hôm nay, bạn có thể cân nhắc bắt đầu việc mới.",
+      "smooth": "Theo phần xem vận hôm nay, bạn có thể tiếp tục việc đang làm.",
+      "neutral": "Phần xem vận hôm nay không cho thấy nhiều khác biệt so với thường ngày.",
+      "caution": "Hôm nay bạn nên làm thong thả và kiểm tra thêm một lần.",
+      "hard": "Hôm nay bạn nên ưu tiên việc cần thiết và làm vừa sức."
     },
     "tile": {
-      "bored": "[VI-TODO] 오늘",
-      "bond": "[VI-TODO] 친구",
-      "date": "[VI-TODO] 소개팅",
-      "work": "[VI-TODO] 회의"
+      "bored": "Hôm nay",
+      "bond": "Bạn bè",
+      "date": "Hẹn gặp làm quen",
+      "work": "Cuộc họp"
     },
-    "todayDone": "[VI-TODO] Đã xem hôm nay",
+    "todayDone": "Đã xem hôm nay",
     "recentSection": "Buổi gặp trước",
     "savedSection": "Người đã lưu",
-    "emptyRecent": "[VI-TODO] Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
+    "emptyRecent": "Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",
     "emptySaved": "Chưa lưu người nào",
     "selfSaved": "Đã lưu thông tin của bạn",
     "editSelf": "Sửa",
-    "categoryHelp": "[VI-TODO] 오늘 운세나 궁금한 관계를 골라요. 친구와 소개팅에서는 두 사람의 궁합을 봐요. 회의에서는 회사 생활에 참고할 운세를 봐요.",
+    "categoryHelp": "Chọn vận hôm nay hoặc mối quan hệ bạn muốn tìm hiểu. Phần bạn bè và hẹn gặp làm quen cho xem độ hợp của hai người. Phần cuộc họp cho xem vận để tham khảo trong công việc.",
     "four": {
-      "bored": "[VI-TODO] Vận hôm nay",
-      "work": "[VI-TODO] Công việc và học tập",
-      "date": "[VI-TODO] Hợp với một người",
-      "party": "[VI-TODO] Hợp cả nhóm"
+      "bored": "Vận hôm nay",
+      "work": "Công ty và trường học",
+      "date": "Độ hợp hai người",
+      "party": "Độ hợp cả nhóm"
     },
-    "fourHelp": "[VI-TODO] Muốn biết hôm nay của mình thì xem vận, muốn biết mối quan hệ thì chọn xem độ hợp."
+    "fourHelp": "Chọn xem vận nếu muốn biết hôm nay của mình. Chọn độ hợp nếu muốn biết mình có hợp với người khác không."
   },
   "history": {
-    "detailTitle": "[VI-TODO] Buổi gặp trước",
-    "memberCountTitle": "[VI-TODO] Nhóm {count} người",
-    "membersLabel": "[VI-TODO] Những người tham gia",
-    "topPairsLabel": "[VI-TODO] Độ hợp hôm đó",
-    "replayCta": "[VI-TODO] Xem lại hôm nay?",
-    "todayLabel": "[VI-TODO] Độ hợp hôm nay",
-    "snapshotOnly": "[VI-TODO] Ghi chép hôm đó",
-    "replayEmpty": "[VI-TODO] 그날의 두 사람 이름과 생일을 저장하면 비교할 수 있어요",
+    "detailTitle": "Buổi gặp trước",
+    "memberCountTitle": "Nhóm {count} người",
+    "membersLabel": "Những người tham gia",
+    "topPairsLabel": "Độ hợp hôm đó",
+    "replayCta": "Xem lại hôm nay?",
+    "todayLabel": "Độ hợp hôm nay",
+    "snapshotOnly": "Ghi chép hôm đó",
+    "replayEmpty": "Lưu tên và ngày sinh của hai người hôm đó để so sánh.",
     "notFound": "Không có buổi gặp này trên thiết bị. Hãy xem danh sách buổi gặp trước nhé",
-    "detailHelp": "[VI-TODO] 저장된 지난 모임의 결과를 보여드려요. 비교하려는 두 사람의 이름과 생일이 필요해요. 둘 다 저장돼 있으면 오늘 궁합과 비교할 수 있어요. 그날의 결과와 오늘 계산한 결과를 구분해 읽어요."
+    "detailHelp": "Nếu đã lưu tên và ngày sinh của hai người, bạn có thể so sánh độ hợp ở buổi gặp trước với hôm nay. Hãy đọc riêng kết quả hôm đó và kết quả được tính hôm nay."
   },
   "dailyPeople": {
-    "title": "[VI-TODO] Người của hôm nay",
-    "more": "[VI-TODO] 더보기",
-    "subtitle": "[VI-TODO] Người hợp với bạn nhất hôm nay",
-    "nudgeOne": "[VI-TODO] Lưu thêm một người để mở bảng xếp hạng hợp nhau mỗi ngày · Chỉ người đã nhập ngày sinh mới được xếp hạng",
-    "needSelf": "[VI-TODO] Xem vận hôm nay trước để mở bảng xếp hạng hợp nhau mỗi ngày",
+    "title": "Người của hôm nay",
+    "more": "Xem thêm",
+    "subtitle": "Người hợp với bạn nhất hôm nay",
+    "nudgeOne": "Lưu thêm một người để xem thứ hạng độ hợp mỗi ngày. Chỉ những người có ngày sinh mới được xếp hạng.",
+    "needSelf": "Nhập ngày sinh của bạn trước và lưu ít nhất 2 người để xem thứ hạng độ hợp mỗi ngày.",
     "cheer": "Hôm nay bạn hợp với {name}"
   },
   "install": {
-    "title": "[VI-TODO] Thêm Yeona vào màn hình chính",
-    "body": "[VI-TODO] Xem độ hợp mỗi ngày, nhanh như một ứng dụng",
-    "cta": "[VI-TODO] Thêm",
-    "dismiss": "[VI-TODO] Để sau",
-    "iosTitle": "[VI-TODO] Thêm vào màn hình chính",
-    "iosStep1": "[VI-TODO] Nhấn nút Chia sẻ ở dưới",
-    "iosStep2": "[VI-TODO] Chọn 'Thêm vào màn hình chính'",
-    "close": "[VI-TODO] Đóng"
+    "title": "Thêm Yeona vào màn hình chính",
+    "body": "Xem độ hợp mỗi ngày, nhanh như một ứng dụng",
+    "cta": "Thêm",
+    "dismiss": "Để sau",
+    "iosTitle": "Thêm vào màn hình chính",
+    "iosStep1": "Nhấn nút Chia sẻ ở dưới",
+    "iosStep2": "Chọn 'Thêm vào màn hình chính'",
+    "close": "Đóng"
   },
   "viewport": {
-    "notice": "[VI-TODO] Dịch vụ được tối ưu cho di động"
+    "notice": "Dịch vụ được tối ưu cho di động"
   },
   "v2steps": {
-    "title": "[VI-TODO] Hôm nay",
-    "calendarAdd": "[VI-TODO] Thêm vào lịch để xem lại ngày mai",
-    "calendarTitle": "[VI-TODO] Xem lại lời đọc trên Yeona",
-    "calendarSaved": "[VI-TODO] Đã tải tệp lịch. Mở tệp để thêm vào lịch.",
-    "doneLine": "[VI-TODO] Hôm nay đến đây thôi",
-    "packMissing": "[VI-TODO] Hiện chưa tải được",
-    "toStep2": "[VI-TODO] Sang bước 2",
-    "instrumentLabel": "[VI-TODO] Công cụ hôm nay",
+    "title": "Hôm nay",
+    "calendarAdd": "Thêm lịch nhắc ngày mai",
+    "calendarTitle": "Xem lại diễn giải hôm nay trên Yeona",
+    "calendarSaved": "Đã tải tệp lịch. Mở tệp để thêm vào lịch.",
+    "doneLine": "Bạn đã xem hết diễn giải hôm nay. Hãy chọn một lời khuyên cần thiết để thử thực hiện.",
+    "packMissing": "Không tải được diễn giải. Vui lòng thử lại sau một lát.",
+    "toStep2": "Sang bước 2",
+    "instrumentLabel": "Công cụ hôm nay",
     "instrumentName": {
-      "dice": "[VI-TODO] Xúc xắc",
-      "pendulum": "[VI-TODO] Con lắc",
-      "crystal": "[VI-TODO] Quả cầu pha lê",
-      "almanac": "[VI-TODO] Lịch vạn niên"
+      "dice": "Xúc xắc",
+      "pendulum": "Con lắc",
+      "crystal": "Quả cầu pha lê",
+      "almanac": "Lịch vạn niên"
     },
-    "stepCount": "[VI-TODO] Bước {n} / {total}",
-    "stepName": "[VI-TODO] Bước {n}",
-    "actPendulum": "[VI-TODO] Cầm con lắc",
-    "actCrystal": "[VI-TODO] Chạm vào quả cầu",
-    "actAlmanac": "[VI-TODO] Mở ra",
-    "actDice": "[VI-TODO] Gieo",
-    "mergeProgress": "[VI-TODO] 두 사람 운을 합치는 중이에요",
-    "signalLabel": "[VI-TODO] Tín hiệu",
-    "interpLabel": "[VI-TODO] Diễn giải",
+    "stepCount": "Bước {n} / {total}",
+    "stepName": "Bước {n}",
+    "actPendulum": "Cầm con lắc",
+    "actCrystal": "Chạm vào quả cầu",
+    "actAlmanac": "Mở ra",
+    "actDice": "Gieo",
+    "mergeProgress": "Đang hiển thị diễn giải độ hợp.",
+    "signalLabel": "Tín hiệu",
+    "interpLabel": "Diễn giải",
     "coupleStepLabel": {
-      "attract": "[VI-TODO] 끌림",
-      "tension": "[VI-TODO] 긴장",
-      "flow": "[VI-TODO] 요즘 관계",
-      "understand": "[VI-TODO] 이해"
+      "attract": "Điểm hợp theo tứ trụ",
+      "tension": "Điều tôi cần xem xét",
+      "flow": "Cách đối xử với người ấy",
+      "understand": "Tóm tắt độ hợp"
     },
-    "badgeYes": "[VI-TODO] Phía tốt",
-    "badgeNo": "[VI-TODO] Phía cần lưu ý",
-    "drawCta": "[VI-TODO] Rút bài",
-    "tarotLabel": "[VI-TODO] Tarot",
-    "reversed": "[VI-TODO] Ngược",
-    "finalLabel": "[VI-TODO] Một câu hôm nay",
-    "coupleShareLabel": "[VI-TODO] 오늘의 궁합 한 문장",
-    "step4Signal": "[VI-TODO] Hôm nay và lá bài",
-    "layerToday": "[VI-TODO] Hôm nay",
-    "layerMonth": "[VI-TODO] Tháng này",
-    "layerYear": "[VI-TODO] Năm nay",
-    "layerDaeun": "[VI-TODO] 10 năm",
-    "layerSignal": "[VI-TODO] Vận {layer}",
-    "actPendulumBusy": "[VI-TODO] Đang cầm",
-    "crystalFrame": "[VI-TODO] Vận hôm nay và vận {layer} ngược nhau",
-    "crystalOuter": "[VI-TODO] Vận hôm nay",
-    "crystalInner": "[VI-TODO] Vận {layer}",
-    "coupleTitle": "[VI-TODO] Hợp nhau",
-    "coupleNullMe": "[VI-TODO] 내 힘의 크기를 하나로 정하지 못해서, 이 사람이 나에게 주는 쪽은 재지 않았어요.",
-    "coupleNullThem": "[VI-TODO] 이 사람의 힘의 크기를 하나로 정하지 못해서, 내가 이 사람에게 주는 쪽은 재지 않았어요.",
-    "coupleNullBoth": "[VI-TODO] 두 사람 모두 힘의 크기를 하나로 정하지 못해서, 이 관계는 재지 않았어요.",
+    "badgeYes": "Điều có thể thử",
+    "badgeNo": "Điều cần lưu ý",
+    "drawCta": "Rút bài",
+    "tarotLabel": "Tarot",
+    "reversed": "Ngược",
+    "finalLabel": "Tóm tắt hôm nay",
+    "coupleShareLabel": "Diễn giải độ hợp hai người",
+    "step4Signal": "Hôm nay và lá bài",
+    "layerToday": "Hôm nay",
+    "layerMonth": "Tháng này",
+    "layerYear": "Năm nay",
+    "layerDaeun": "10 năm",
+    "layerSignal": "Vận {layer}",
+    "actPendulumBusy": "Đang cầm con lắc.",
+    "crystalFrame": "Diễn giải vận hôm nay khác với vận {layer}.",
+    "crystalOuter": "Vận hôm nay",
+    "crystalInner": "Vận {layer}",
+    "coupleTitle": "Hợp nhau",
+    "coupleNullMe": "Có phần chưa thể nhận định rõ từ tứ trụ của bạn. Diễn giải nào xác định được sẽ được hiển thị.",
+    "coupleNullThem": "Có phần chưa thể nhận định rõ từ tứ trụ của người ấy. Diễn giải nào xác định được sẽ được hiển thị.",
+    "coupleNullBoth": "Có phần chưa thể nhận định rõ từ tứ trụ của hai người. Diễn giải nào xác định được sẽ được hiển thị.",
     "back": "‹",
-    "targetTitle": "[VI-TODO] Cho biết về người ấy",
-    "birthLabel": "[VI-TODO] Ngày sinh",
-    "next": "[VI-TODO] Tiếp",
-    "nameLabel": "[VI-TODO] Tên gọi (tuỳ chọn)",
-    "namePlaceholder": "[VI-TODO] Người ấy",
-    "nameHelp": "[VI-TODO] Tối đa 6 ký tự",
-    "storageNote": "[VI-TODO] Thông tin chỉ lưu trên máy này",
-    "hourPlaceholder": "[VI-TODO] Giờ",
-    "hourValue": "[VI-TODO] {h} giờ",
-    "faceFriend": "[VI-TODO] Bạn bè",
-    "faceLover": "[VI-TODO] Người yêu",
-    "faceWork": "[VI-TODO] Công việc",
-    "faceQuestion": "[VI-TODO] Hôm nay xem mối quan hệ nào?",
-    "faceNote1": "[VI-TODO] Câu hỏi đầu đổi theo quan hệ đã chọn.",
-    "faceStart": "[VI-TODO] Bắt đầu bước",
-    "coupleStart": "[VI-TODO] Bắt đầu xem độ hợp nhau",
-    "coupleDice": "[VI-TODO] Gieo xúc xắc",
-    "coupleDiceHint": "[VI-TODO] Gieo xúc xắc để xem sức hút giữa hai người.",
-    "faceSkip": "[VI-TODO] Xem mà không chọn",
-    "myToday": "[VI-TODO] Hôm nay của tôi",
-    "theirToday": "[VI-TODO] Hôm nay của {name}",
-    "curiousEnter": "[VI-TODO] Xem hôm nay của người ấy ›",
-    "curiousEnterName": "[VI-TODO] Xem hôm nay của {name} ›",
-    "curiousLine": "[VI-TODO] Một dòng về hôm nay theo ngày sinh của người ấy",
-    "curiousBack": "[VI-TODO] Sang bước hợp nhau",
-    "boardMe": "[VI-TODO] Tôi",
-    "boardMeNote": "[VI-TODO] Xem bằng thông tin của tôi",
-    "boardPerson": "[VI-TODO] Người {n}",
-    "boardAdd": "[VI-TODO] + Thêm một người",
+    "targetTitle": "Nhập ngày sinh của người ấy.",
+    "birthLabel": "Ngày sinh",
+    "next": "Tiếp",
+    "nameLabel": "Tên gọi (tuỳ chọn)",
+    "namePlaceholder": "Người ấy",
+    "nameHelp": "Tối đa 6 ký tự",
+    "storageNote": "Thông tin chỉ lưu trên máy này",
+    "hourPlaceholder": "Giờ",
+    "hourValue": "{h} giờ",
+    "faceFriend": "Bạn bè",
+    "faceLover": "Người yêu",
+    "faceWork": "Công việc",
+    "faceQuestion": "Chọn mối quan hệ muốn tìm hiểu.",
+    "faceNote1": "Bạn bè và người yêu dùng cùng phần diễn giải lá bài. Nếu chọn công việc, bạn sẽ thấy thêm diễn giải dành cho công việc.",
+    "faceStart": "Bắt đầu xem",
+    "coupleStart": "Xem độ hợp",
+    "coupleDice": "Gieo xúc xắc",
+    "coupleDiceHint": "Gieo xúc xắc để xem những điểm hợp theo tứ trụ.",
+    "faceSkip": "Xem mà không chọn",
+    "myToday": "Vận hôm nay của tôi",
+    "theirToday": "Vận hôm nay của {name}",
+    "curiousEnter": "Xem hôm nay của người ấy ›",
+    "curiousEnterName": "Xem hôm nay của {name} ›",
+    "curiousLine": "Đây là diễn giải vận theo ngày sinh đã nhập, không xác nhận tâm trạng hay hoàn cảnh hiện tại. Hãy hỏi trực tiếp người ấy về điều bạn muốn biết.",
+    "curiousBack": "Về phần độ hợp",
+    "boardMe": "Tôi",
+    "boardMeNote": "Xem theo ngày sinh của bạn đã lưu.",
+    "boardPerson": "Người {n}",
+    "boardAdd": "+ Thêm một người",
     "boardRemove": "−",
-    "boardNameHelp": "[VI-TODO] Tên gọi là tuỳ chọn · tối đa 6 ký tự · chỉ lưu trên máy này · để trống thì gọi theo thứ tự nhập",
-    "boardRoleCta": "[VI-TODO] Vai của tôi trong quan hệ này?",
-    "boardTitle": "[VI-TODO] 여러 관계를 살펴봐요",
-    "boardStart": "[VI-TODO] Xem quan hệ",
-    "boardAsk": "[VI-TODO] Bạn muốn biết điều gì?",
-    "boardLensPair": "[VI-TODO] Hôm nay quan hệ nào chuyển động trước nhất?",
-    "boardLensWatch": "[VI-TODO] Cặp nào cần lưu ý?",
-    "boardSignalLabel": "[VI-TODO] Vận hai người",
-    "reportLegacy": "[VI-TODO] Được tạo bằng engine cũ",
+    "boardNameHelp": "Nhập tên tối đa 6 ký tự. Tên chỉ lưu trên thiết bị này. Nếu để trống, mỗi người sẽ được hiển thị bằng số.",
+    "boardRoleCta": "Độ hợp theo tứ trụ",
+    "boardTitle": "Tìm hiểu các mối quan hệ",
+    "boardStart": "Xem quan hệ",
+    "boardAsk": "Bạn muốn biết điều gì?",
+    "boardLensPair": "Quan hệ cần xem trước",
+    "boardLensWatch": "Cặp nào cần lưu ý?",
+    "boardSignalLabel": "Diễn giải tứ trụ",
+    "reportLegacy": "Được tạo bằng bộ tính cũ",
     "reportLayer": {
-      "input": "[VI-TODO] Thông tin đã nhận",
-      "calendar": "[VI-TODO] Lịch",
-      "natal": "[VI-TODO] Bẩm sinh",
-      "judgment": "[VI-TODO] Cách xem",
-      "flow": "[VI-TODO] Vận theo thời kỳ",
-      "today": "[VI-TODO] Hôm nay",
-      "tarot": "[VI-TODO] Lá bài",
-      "final": "[VI-TODO] Một câu",
-      "relation": "[VI-TODO] Mối quan hệ",
-      "precision": "[VI-TODO] Điều chưa biết"
+      "input": "Thông tin đã nhận",
+      "calendar": "Lịch",
+      "natal": "Bẩm sinh",
+      "judgment": "Cách xem",
+      "flow": "Vận theo thời kỳ",
+      "today": "Hôm nay",
+      "tarot": "Lá bài",
+      "final": "Một câu",
+      "relation": "Mối quan hệ",
+      "precision": "Điều chưa biết"
     },
     "reportPillar": {
-      "year": "[VI-TODO] Trụ năm",
-      "month": "[VI-TODO] Trụ tháng",
-      "day": "[VI-TODO] Trụ ngày",
-      "hour": "[VI-TODO] Trụ giờ"
+      "year": "Trụ năm",
+      "month": "Trụ tháng",
+      "day": "Trụ ngày",
+      "hour": "Trụ giờ"
     },
     "reportFlow": {
-      "daeun": "[VI-TODO] Đại vận",
-      "year": "[VI-TODO] Lưu niên",
-      "month": "[VI-TODO] Lưu nguyệt",
-      "day": "[VI-TODO] Nhật thần"
+      "daeun": "Đại vận",
+      "year": "Lưu niên",
+      "month": "Lưu nguyệt",
+      "day": "Nhật thần"
     },
     "reportInput": {
-      "birth": "[VI-TODO] Ngày sinh",
-      "hour": "[VI-TODO] Giờ sinh",
-      "place": "[VI-TODO] Nơi sinh",
-      "calendar": "[VI-TODO] Lịch",
-      "unknown": "[VI-TODO] Không rõ"
+      "birth": "Ngày sinh",
+      "hour": "Giờ sinh",
+      "place": "Nơi sinh",
+      "calendar": "Lịch",
+      "unknown": "Không rõ"
     },
     "reportReceived": {
-      "birth": "[VI-TODO] 생일은 {date} 날짜로 입력했어요.",
-      "hour": "[VI-TODO] 태어난 시각은 {hour} 시간대로 입력했어요."
+      "birth": "Ngày sinh đã nhập là {date}.",
+      "hour": "Khung giờ sinh đã nhập là {hour}."
     },
     "reportCalendarValue": {
-      "solar": "[VI-TODO] Dương lịch",
-      "lunar": "[VI-TODO] Âm lịch"
+      "solar": "Dương lịch",
+      "lunar": "Âm lịch"
     },
     "reportUnknown": {
-      "hour": "[VI-TODO] Không rõ giờ",
-      "place": "[VI-TODO] Không rõ nơi"
+      "hour": "Không rõ giờ",
+      "place": "Không rõ nơi"
     },
     "reportNatalRow": {
-      "tenGod": "[VI-TODO] Thập thần",
-      "stage": "[VI-TODO] Thập nhị vận"
+      "tenGod": "Thập thần",
+      "stage": "Thập nhị vận"
     },
-    "coupleTargetHelp": "[VI-TODO] 상대의 생일로 두 사람의 궁합을 살펴봐요. 생일을 입력하고 「다음」을 눌러요. 이름과 태어난 시는 아는 만큼만 추가해요.",
-    "curiousTargetHelp": "[VI-TODO] 이 사람의 생일로 오늘의 운을 살펴봐요. 실제 기분이나 현재 상황을 확인하는 기능은 아니에요. 생일을 입력하고 「다음」을 눌러요.",
-    "boardInputHelp": "[VI-TODO] 나와 함께 살펴볼 사람들의 생일을 입력해요. 내 생일은 저장된 정보를 사용해요. 상대는 한 명부터 네 명까지 넣을 수 있어요. 입력을 마치면 「관계 보기」를 눌러요.",
-    "boardLensHelp": "[VI-TODO] 먼저 볼 관계와 서로의 사주로 본 궁합을 나눠 봐요. 주의가 필요한 관계도 따로 살펴볼 수 있어요. 항목을 바꿔도 입력한 사람은 그대로예요.",
-    "boardWatchManyHelp": "[VI-TODO] 사주 풀이에서 주의가 필요한 관계가 여러 쌍 나왔어요. 이 화면에는 각 쌍의 이름을 표시하지 않아요. 함께 정할 일이 있다면 각자의 생각을 직접 확인해요.",
-    "reportTitle": "[VI-TODO] 내 사주를 살펴봐요",
-    "reportPinTitle": "[VI-TODO] 저장 상태를 확인해요",
+    "coupleTargetHelp": "Xem độ hợp của hai người theo ngày sinh của người ấy. Hãy nhập ngày sinh rồi nhấn “Tiếp”. Bạn có thể thêm tên và giờ sinh nếu biết.",
+    "curiousTargetHelp": "Xem vận hôm nay theo ngày sinh của người này. Tính năng này không xác nhận tâm trạng hay hoàn cảnh hiện tại của họ. Hãy nhập ngày sinh rồi nhấn “Tiếp”.",
+    "boardInputHelp": "Nhập ngày sinh của một đến bốn người khác. Ngày sinh của bạn được lấy từ thông tin đã lưu.",
+    "boardLensHelp": "Bạn có thể xem riêng mối quan hệ cần xem trước và độ hợp theo tứ trụ của mỗi người. Cũng có thể xem riêng những mối quan hệ cần lưu ý. Khi đổi mục, những người đã nhập vẫn được giữ lại.",
+    "boardWatchManyHelp": "Phần luận tứ trụ có nhiều cặp cần lưu ý. Màn hình này không hiển thị tên từng cặp. Nếu cần quyết định việc chung, hãy hỏi trực tiếp ý kiến mỗi người.",
+    "reportTitle": "Tìm hiểu tứ trụ của tôi",
+    "reportPinTitle": "Kiểm tra trạng thái lưu",
     "reportHelp": {
-      "head": "[VI-TODO] 생일 정보를 바탕으로 만든 사주 풀이예요. 먼저 입력 정보와 기준일이 맞는지 확인해요. 궁금한 항목부터 차례로 읽어요.",
-      "input": "[VI-TODO] 이번 풀이에 사용한 정보예요. 모르는 항목은 임의로 채우지 않았어요. 잘못 입력한 정보는 설정에서 수정해요.",
-      "calendar": "[VI-TODO] 생일을 사주 계산에 쓰는 달력으로 바꾼 내용이에요. 태어난 해와 달, 날짜와 시각을 나누어 봐요. 비어 있는 항목은 아래 설명에서 이유를 확인해요.",
-      "natal": "[VI-TODO] 생일 정보로 해석한 타고난 성향이에요. 실제 성격을 확정하는 내용은 아니에요. 내 경험과 맞는 점을 골라 참고해요.",
-      "judgment": "[VI-TODO] 사주를 어떤 기준으로 풀이했는지 설명해요. 균형이나 태어난 계절 등 기준에 따라 해석이 달라져요. 사용한 기준과 알 수 없었던 이유를 확인해요.",
-      "flow": "[VI-TODO] 기준일을 포함한 여러 기간의 운세를 살펴봐요. 입력한 정보에 따라 더 긴 기간의 운세도 나와요. 지금 계획과 관련 있는 기간부터 읽어요.",
-      "today": "[VI-TODO] 리포트에 적힌 기준일의 운을 살펴보는 항목이에요. 실제 상황에 맞는 조언만 참고해요.",
-      "tarot": "[VI-TODO] 이 리포트에 남아 있는 카드와 풀이예요. 카드를 새로 뽑는 화면은 아니에요. 기억하고 싶은 문장 하나를 골라봐요.",
-      "final": "[VI-TODO] 사주와 카드의 풀이를 함께 정리했어요. 두 풀이가 다르면 각각의 이야기를 비교해봐요. 지금 상황에 맞는 제안 하나만 참고해도 좋아요.",
-      "precision": "[VI-TODO] 정보가 없거나 하나로 정할 수 없는 부분을 모았어요. 빈칸은 나쁜 결과라는 뜻이 아니에요. 확인할 수 있는 정보만 설정에서 보완해요.",
-      "pin": "[VI-TODO] 저장된 리포트는 당시 계산한 내용으로 보여드려요. 현재 정보로 새로 계산한 결과와 다를 수 있어요.",
-      "unsaved": "[VI-TODO] 이번 리포트를 이 기기에 저장하지 못했어요. 화면을 닫으면 지금 내용이 남지 않을 수 있어요."
+      "head": "Đây là phần luận tứ trụ dựa trên ngày sinh. Trước hết, hãy kiểm tra thông tin đã nhập và ngày làm mốc. Sau đó đọc lần lượt các mục bạn quan tâm.",
+      "input": "Đây là thông tin dùng cho lần diễn giải này. Những mục chưa biết không được tự điền. Bạn có thể sửa thông tin nhập sai trong cài đặt.",
+      "calendar": "Ngày sinh được chuyển sang lịch dùng để tính tứ trụ, gồm năm, tháng, ngày và giờ sinh. Với những mục còn trống, hãy đọc lý do bên dưới.",
+      "natal": "Đây là diễn giải về khuynh hướng bẩm sinh theo ngày sinh, không phải kết luận về tính cách thực tế. Hãy tham khảo những điểm phù hợp với trải nghiệm của bạn.",
+      "judgment": "Mục này giải thích tiêu chí dùng để luận tứ trụ. Diễn giải thay đổi theo tiêu chí như sự cân bằng hay mùa sinh. Hãy xem tiêu chí đã dùng và lý do có phần chưa xác định được.",
+      "flow": "Xem vận trong các khoảng thời gian có ngày làm mốc. Tùy thông tin đã nhập, có thể xem cả khoảng thời gian dài hơn. Hãy đọc trước khoảng thời gian liên quan đến kế hoạch hiện tại.",
+      "today": "Mục này xem vận của ngày làm mốc ghi trong báo cáo. Chỉ tham khảo lời khuyên phù hợp với hoàn cảnh thực tế.",
+      "tarot": "Đây là lá bài và diễn giải được lưu trong báo cáo này. Bạn không rút lá bài mới ở đây. Hãy chọn một câu bạn muốn ghi nhớ.",
+      "final": "Đây là phần tổng hợp diễn giải tứ trụ và lá bài. Nếu hai phần khác nhau, hãy so sánh từng nội dung. Bạn có thể chỉ chọn một gợi ý phù hợp với hoàn cảnh hiện tại.",
+      "precision": "Mục này tập hợp những phần thiếu thông tin hoặc chưa thể xác định rõ. Ô trống không có nghĩa là kết quả xấu. Hãy bổ sung trong cài đặt những thông tin bạn có thể xác nhận.",
+      "pin": "Báo cáo đã lưu hiển thị nội dung được tính vào thời điểm đó. Nội dung có thể khác với kết quả tính mới theo thông tin hiện tại.",
+      "unsaved": "Không lưu được báo cáo này trên thiết bị. Nếu đóng màn hình, nội dung hiện tại có thể không được giữ lại."
     },
     "rc41": {
       "title": "Hôm nay",
@@ -522,22 +522,22 @@
     }
   },
   "v2revisit": {
-    "askQuestion": "[VI-TODO] 오늘, 이 말이 생각났나요?",
-    "askYes": "[VI-TODO] 생각났어요",
-    "askSome": "[VI-TODO] 조금",
-    "askNo": "[VI-TODO] 오늘은 아니에요",
-    "askNote": "[VI-TODO] 한 번 누르면 끝이에요. 이유는 안 물어봐요",
-    "doneText": "[VI-TODO] 기억해 둘게요",
+    "askQuestion": "Hôm nay bạn có nhớ đến câu này không?",
+    "askYes": "Có nhớ",
+    "askSome": "Một chút",
+    "askNo": "Hôm nay thì không",
+    "askNote": "Chỉ cần nhấn một lần. Bạn không cần giải thích lý do.",
+    "doneText": "Đã ghi lại câu trả lời",
     "glyphYes": "○",
     "glyphSome": "△",
     "glyphNo": "×",
     "glyphDone": "✓",
-    "weekLabel": "[VI-TODO] 이번 주 마지막으로 ○를 누른 문장",
+    "weekLabel": "Xem câu trả lời trong một tuần tính cả hôm nay, từ cũ đến mới theo thứ tự từ trái sang phải. ○ là “Có nhớ”, △ là “Một chút”, × là “Hôm nay thì không”. Chấm nhỏ là ngày chưa trả lời. Bạn có thể đọc lại câu gần nhất được đánh dấu ○ trong khoảng thời gian này.",
     "quote": "\"{text}\"",
     "glyphEmpty": "·",
-    "monthLabel": "[VI-TODO] 다시 보는 두 문장",
-    "monthFirst": "[VI-TODO] 처음 {o}를 누른 문장",
-    "monthLast": "[VI-TODO] 마지막으로 {o}를 누른 문장"
+    "monthLabel": "Xem câu trả lời trong ba mươi ngày tính cả hôm nay. Đọc lại hai câu bạn đã chọn “Có nhớ”.",
+    "monthFirst": "Đây là câu đầu tiên bạn nhấn {o} để trả lời rằng có nhớ trong khoảng thời gian này.",
+    "monthLast": "Đây là câu gần nhất bạn nhấn {o} để trả lời rằng có nhớ trong khoảng thời gian này."
   },
   "situation": {
     "bored": "Đang chán",
@@ -575,10 +575,10 @@
     "chemistry": "Người hợp hôm nay",
     "retry": "Xem lại",
     "more": "Xem thêm dòng chảy khác hôm nay",
-    "moreSub": "[VI-TODO] 사주 · 수비학 · 별자리 · 타로",
-    "foldNote": "[VI-TODO] 사주 오행·수비학·별자리·타로는 카테고리 고유가 아닌 범용 운세예요. 오늘에만 보여드리고 회사·친구 결과엔 넣지 않아요.",
+    "moreSub": "Tứ trụ, thần số học, cung hoàng đạo và tarot",
+    "foldNote": "Tứ trụ ngũ hành, thần số học, cung hoàng đạo và tarot là phần xem vận chung, không riêng cho từng mục. Các phần này chỉ hiện ở Hôm nay và không nằm trong kết quả công việc hay bạn bè.",
     "elementBalanceSub": "Phân bố năng lượng trong bạn hôm nay",
-    "meetEmpty": "[VI-TODO] 사람을 저장하면 오늘 가장 잘 맞는 사람을 알려드려요",
+    "meetEmpty": "Lưu thông tin mọi người để xem ai hợp với bạn nhất hôm nay.",
     "directionPlace": "Hướng và địa điểm tốt hôm nay",
     "needBirth": "Hãy nhập ngày sinh",
     "empty": "Chưa chuẩn bị được dòng chảy hôm nay",
@@ -593,18 +593,18 @@
     "numerology": "Thần số học",
     "workTipTitle": "Một lời cho hôm nay",
     "workTip": "Đừng vội, hãy hoàn tất từng việc một trong hôm nay",
-    "share": "[VI-TODO] 오늘 결과 공유하기",
-    "shareTitle": "[VI-TODO] 오늘의 나",
-    "shareSub": "[VI-TODO] 오늘 나랑 잘 맞는 궁합이에요",
-    "workHeadline": "[VI-TODO] 오늘, 현명하게 결정하는 날",
+    "share": "Chia sẻ kết quả hôm nay",
+    "shareTitle": "Tôi hôm nay",
+    "shareSub": "Đây là độ hợp với tôi hôm nay.",
+    "workHeadline": "Hãy chọn việc cần làm ở công ty hôm nay.",
     "slot": {
       "morning": "Buổi sáng",
       "afternoon": "Buổi chiều",
       "evening": "Buổi tối",
       "night": "Đêm"
     },
-    "entryHelp": "[VI-TODO] 내 정보를 확인하거나 생일을 입력해요. 입력을 마치면 아래 버튼으로 운세를 열어요.",
-    "workEntryHelp": "[VI-TODO] 내 정보를 확인하거나 생일을 입력해요. 관심 항목이 보이면 하나를 고를 수 있어요. 고르지 않아도 아래 버튼으로 결과를 볼 수 있어요."
+    "entryHelp": "Kiểm tra thông tin của bạn hoặc nhập ngày sinh. Sau khi nhập xong, nhấn nút bên dưới để xem vận.",
+    "workEntryHelp": "Kiểm tra thông tin của bạn hoặc nhập ngày sinh. Nếu có mục bạn quan tâm, bạn có thể chọn một mục. Bạn vẫn có thể nhấn nút bên dưới để xem kết quả dù chưa chọn."
   },
   "domain": {
     "overall": "Vận chung",
@@ -666,13 +666,13 @@
     "introBond": "Cùng xem hôm nay bạn và người ấy hợp nhau đến đâu nhé?",
     "introDate": "Ngày rung động, cùng xem độ hợp của hai người",
     "dateTip": "Xem độ hợp xong, hãy nối tiếp bằng chủ đề trò chuyện hôm nay",
-    "dateFirstTitle": "[VI-TODO] 첫 문장 추천",
-    "dateFirstLine": "[VI-TODO] 주말엔 보통 뭐 하면서 쉬세요?",
+    "dateFirstTitle": "Gợi ý câu mở đầu",
+    "dateFirstLine": "Cuối tuần bạn thường làm gì để thư giãn?",
     "personA": "Người thứ nhất",
     "personB": "Người thứ hai",
     "partnerBond": "Bạn bè",
     "partnerDate": "Người ấy",
-    "bondHeadline": "[VI-TODO] 오늘 제일 웃길 사람",
+    "bondHeadline": "Người có thể làm bạn cười nhiều nhất hôm nay",
     "reveal": "Xem độ hợp",
     "again": "Thử lại",
     "needBoth": "Hãy nhập ngày sinh của cả hai người",
@@ -686,9 +686,9 @@
     "inviteHint": "Gửi link hoặc mã này cho người kia để cùng hoàn thành",
     "waitingPartner": "Đang đợi người kia vào…",
     "unlocked": "Độ hợp của hai người đã hoàn thành!",
-    "unlockedNotice": "[VI-TODO] 상대가 들어왔어요 · 결과가 완성됐어요",
+    "unlockedNotice": "Người ấy đã vào. Kết quả đã sẵn sàng.",
     "pickSaved": "Trong số người đã lưu",
-    "unlockedHelp": "[VI-TODO] 상대가 합류해 두 사람의 궁합이 완성됐어요. 잘 맞는 점과 참고할 대화 제안을 함께 읽어봐요. 마음에 드는 제안 하나로 이야기를 시작해도 좋아요."
+    "unlockedHelp": "Người ấy đã tham gia. Hãy cùng đọc độ hợp của hai người và gợi ý trò chuyện."
   },
   "curious": {
     "title": "Tò mò về người ấy",
@@ -706,7 +706,7 @@
     "resultTitle": "Hôm nay của người ấy",
     "headerName": "Hôm nay của {name}",
     "headerSub": "Hé nhìn một ngày của người ấy",
-    "tempTitle": "[VI-TODO] 오늘 이 사람",
+    "tempTitle": "Người này hôm nay",
     "flowTitle": "Nhịp trong ngày",
     "timingTitle": "Thời điểm dễ bắt chuyện",
     "toCouple": "Xem sự hợp nhau với tôi",
@@ -734,11 +734,11 @@
   },
   "scenario": {
     "drawer": {
-      "title": "[VI-TODO] Mở ngăn kéo hôm nay",
-      "help": "[VI-TODO] Mở một ngăn kéo để xem việc nên làm và điều cần cẩn thận.",
-      "doLabel": "[VI-TODO] Việc nên làm",
-      "avoidLabel": "[VI-TODO] Điều cần cẩn thận",
-      "more": "[VI-TODO] Xem kết quả chi tiết"
+      "title": "Mở ngăn kéo hôm nay",
+      "help": "Mở một ngăn kéo để xem việc nên làm và điều cần cẩn thận.",
+      "doLabel": "Việc nên làm",
+      "avoidLabel": "Điều cần cẩn thận",
+      "more": "Xem kết quả chi tiết"
     },
     "bored": {
       "title": "Hôm nay rảnh rỗi, hãy dành thời gian thế này"
@@ -792,11 +792,11 @@
     "hintFormat": "YYYY.MM.DD",
     "nickname": "Tên gọi",
     "nicknameHint": "Biệt danh (tùy chọn)",
-    "invalid": "[VI-TODO] Hãy kiểm tra lại ngày sinh",
-    "future": "[VI-TODO] 오늘 이후 날짜는 넣을 수 없어요",
-    "underMin": "[VI-TODO] 만 {age}세 이상만 넣을 수 있어요",
+    "invalid": "Hãy kiểm tra lại ngày sinh",
+    "future": "Không thể nhập ngày sau hôm nay.",
+    "underMin": "Chỉ nhập thông tin người từ {age} tuổi trở lên.",
     "fillAll": "Nhập đủ 8 chữ số, bắt đầu bằng năm 4 chữ số (ví dụ: 1968.03.21)",
-    "hourLabel": "[VI-TODO] Giờ sinh (tùy chọn)",
+    "hourLabel": "Giờ sinh (tùy chọn)",
     "nicknameShort": "Biệt danh",
     "yearLabel": "Năm",
     "monthLabel": "Tháng",
@@ -807,7 +807,7 @@
     "pickerOpen": "Chọn từ lịch",
     "pickerClose": "Thu gọn",
     "pickerAria": "Chọn ngày sinh",
-    "pickYearMonthFirst": "[VI-TODO] Hãy chọn năm và tháng trước.",
+    "pickYearMonthFirst": "Hãy chọn năm và tháng trước.",
     "dayAria": "Ngày {d} tháng {m} năm {y}",
     "weekday": {
       "0": "CN",
@@ -818,35 +818,35 @@
       "5": "T6",
       "6": "T7"
     },
-    "lunarDateLabel": "[VI-TODO] 음력 {date}",
-    "leapMonthMark": "[VI-TODO] (윤달)",
-    "invalidDay": "[VI-TODO] {year}년 {month}월은 {days}일까지만 있어요"
+    "lunarDateLabel": "Âm lịch {date}",
+    "leapMonthMark": "(tháng nhuận)",
+    "invalidDay": "Tháng {month} năm {year} chỉ có {days} ngày."
   },
   "saju": {
-    "hourPrompt": "[VI-TODO] 태어난 시를 알면 그 정보까지 사주에 반영해요. 아는 시각을 고른 뒤 저장해요. 모르면 「몰라요」를 선택해도 돼요.",
-    "fourPillars": "[VI-TODO] Tứ trụ có giờ sinh",
-    "hourUnknown": "[VI-TODO] Không rõ",
-    "hourEdit": "[VI-TODO] Sửa giờ sinh",
-    "detailTitle": "[VI-TODO] 상세 사주 오행",
-    "dayPillarBasis": "[VI-TODO] 일주 기준",
-    "compareNow": "[VI-TODO] 지금(3주)",
-    "compareWithHour": "[VI-TODO] 생시 넣으면(4주)",
+    "hourPrompt": "Nếu biết giờ sinh, bạn có thể thêm để dùng trong phần luận tứ trụ. Hãy chọn giờ bạn biết rồi lưu. Nếu không biết, bạn có thể chọn “Không rõ”.",
+    "fourPillars": "Tứ trụ có giờ sinh",
+    "hourUnknown": "Không rõ",
+    "hourEdit": "Sửa giờ sinh",
+    "detailTitle": "Chi tiết ngũ hành tứ trụ",
+    "dayPillarBasis": "Dựa trên trụ ngày",
+    "compareNow": "Hiện tại (3 trụ)",
+    "compareWithHour": "Khi thêm giờ sinh (4 trụ)",
     "hourOptions": [
-      "[VI-TODO] Tý (23–01h)",
-      "[VI-TODO] Sửu (01–03h)",
-      "[VI-TODO] Dần (03–05h)",
-      "[VI-TODO] Mão (05–07h)",
-      "[VI-TODO] Thìn (07–09h)",
-      "[VI-TODO] Tỵ (09–11h)",
-      "[VI-TODO] Ngọ (11–13h)",
-      "[VI-TODO] Mùi (13–15h)",
-      "[VI-TODO] Thân (15–17h)",
-      "[VI-TODO] Dậu (17–19h)",
-      "[VI-TODO] Tuất (19–21h)",
-      "[VI-TODO] Hợi (21–23h)"
+      "Giờ Tý (23–01 giờ)",
+      "Giờ Sửu (01–03 giờ)",
+      "Giờ Dần (03–05 giờ)",
+      "Giờ Mão (05–07 giờ)",
+      "Giờ Thìn (07–09 giờ)",
+      "Giờ Tỵ (09–11 giờ)",
+      "Giờ Ngọ (11–13 giờ)",
+      "Giờ Mùi (13–15 giờ)",
+      "Giờ Thân (15–17 giờ)",
+      "Giờ Dậu (17–19 giờ)",
+      "Giờ Tuất (19–21 giờ)",
+      "Giờ Hợi (21–23 giờ)"
     ],
     "hourSettingsCta": "Thêm giờ sinh trong Cài đặt",
-    "hourPromptInstant": "[VI-TODO] 태어난 시를 알면 그 정보까지 사주에 반영해요. 아는 시각을 고르면 바로 저장되고 사주에 반영돼요. 모르면 「몰라요」를 선택해도 돼요."
+    "hourPromptInstant": "Nếu biết giờ sinh, bạn có thể thêm để dùng trong phần luận tứ trụ. Giờ bạn chọn sẽ được lưu và dùng ngay. Nếu không biết, bạn có thể chọn “Không rõ”."
   },
   "feedback": {
     "confirm": "Xác nhận",
@@ -906,13 +906,13 @@
     "host": "Tạo phòng",
     "join": "Vào bằng mã",
     "joining": "Đang vào phòng…",
-    "redirecting": "[VI-TODO] 합류 화면으로 이동 중…",
+    "redirecting": "Đang chuyển đến màn hình tham gia…",
     "placeholder": "Độ hợp nhóm sắp ra mắt",
     "intro": "Tạo phòng rồi mời bạn bè bằng mã hoặc QR",
     "create": "Tạo phòng",
-    "creating": "[VI-TODO] Đang tạo phòng…",
+    "creating": "Đang tạo phòng…",
     "hostLabel": "Tôi (chủ phòng)",
-    "hostBadge": "[VI-TODO] Chủ phòng",
+    "hostBadge": "Chủ phòng",
     "hostBirthLabel": "Ngày sinh của tôi",
     "hostBirthHint": "Chủ phòng cũng tham gia độ hợp nhóm",
     "codeLabel": "Mã tham gia",
@@ -945,183 +945,183 @@
     "defaultNickname": "Tên mặc định",
     "hostTtlHint": "Chủ phòng cũng tham gia độ hợp nhóm · phòng sẽ biến mất sau 6 giờ",
     "codeInput": "Nhập mã",
-    "newRoomCta": "[VI-TODO] 새 방 만들기"
+    "newRoomCta": "Tạo phòng mới"
   },
   "result": {
-    "share": "[VI-TODO] 공유",
-    "catToday": "[VI-TODO] 오늘",
-    "catFriend": "[VI-TODO] 친구",
-    "catWork": "[VI-TODO] 회사",
-    "catParty": "[VI-TODO] 모임",
+    "share": "Chia sẻ",
+    "catToday": "Hôm nay",
+    "catFriend": "Bạn bè",
+    "catWork": "Công ty",
+    "catParty": "Buổi gặp",
     "today": {
-      "wheelTitle": "[VI-TODO] 오행 밸런스",
-      "wheelHub": "[VI-TODO] 균형"
+      "wheelTitle": "Cân bằng ngũ hành",
+      "wheelHub": "Cân bằng"
     },
     "friend": {
-      "todoTitle": "[VI-TODO] 오늘 친구와 함께하면 좋을 것",
-      "cta": "[VI-TODO] {name}도 불러서 같이 확인하기",
-      "reportCta": "[VI-TODO] {name} 관계 리포트 보기"
+      "todoTitle": "Việc có thể cùng bạn bè làm hôm nay",
+      "cta": "Mời {name} cùng xem",
+      "reportCta": "Xem báo cáo quan hệ với {name}"
     },
     "work": {
-      "headline": "[VI-TODO] 오늘 회의,\n{name}님 옆이 답이에요",
-      "headlineEmpty": "[VI-TODO] 오늘, 현명하게 결정하는 날",
-      "rankTitle": "[VI-TODO] 동료 궁합 랭킹",
-      "rankEmpty": "[VI-TODO] 함께 일하는 사람을 저장하면 오늘 궁합이 여기 쌓여요",
-      "doLabel": "[VI-TODO] 오늘 할 일",
-      "avoidLabel": "[VI-TODO] 오늘 아껴둘 것",
-      "bossLabel": "[VI-TODO] 상사 시그널"
+      "headline": "Trong các đồng nghiệp đã lưu, người này có điểm hợp cao nhất hôm nay.\nHãy xem kết quả của {name}.",
+      "headlineEmpty": "Hãy chọn việc cần làm ở công ty hôm nay.",
+      "rankTitle": "So sánh điểm hợp của các đồng nghiệp.",
+      "rankEmpty": "Lưu thông tin đồng nghiệp để xem điểm hợp.",
+      "doLabel": "Việc cần làm hôm nay",
+      "avoidLabel": "Điều cần lưu ý khi làm việc",
+      "bossLabel": "Tham khảo khi nói chuyện với cấp trên"
     },
     "dating": {
-      "headline": "[VI-TODO] 오늘은 먼저\n말 걸기 좋은 날",
-      "scoreCaption": "[VI-TODO] 오늘의 궁합 점수",
-      "reportCta": "[VI-TODO] 자세한 리포트 보기"
+      "headline": "Hôm nay bạn có thể thử\nchủ động bắt chuyện",
+      "scoreCaption": "Điểm hợp hôm nay",
+      "reportCta": "Xem báo cáo chi tiết"
     }
   },
   "board": {
     "title": "Độ hợp nhóm",
-    "topChemi": "[VI-TODO] 오늘의 궁합 1위",
+    "topChemi": "Cặp có điểm hợp cao nhất hôm nay",
     "shareAll": "Chia sẻ tất cả",
-    "viewingCount": "[VI-TODO] {count}명이 함께 보는 중",
+    "viewingCount": "{count} người đang cùng xem",
     "empty": "Chưa có thẻ nào để hiển thị",
     "queue": {
-      "head": "[VI-TODO] 모임 궁합 · {count}명",
-      "step": "[VI-TODO] {n}단계 / 3",
+      "head": "Độ hợp cả nhóm gồm {count} người",
+      "step": "Bước {n} / 3",
       "act": {
-        "gather": "[VI-TODO] 모이기",
-        "open": "[VI-TODO] 카드 열기",
-        "wrap": "[VI-TODO] 마무리"
+        "gather": "Tụ họp",
+        "open": "Mở lá bài",
+        "wrap": "Kết thúc"
       },
-      "title": "[VI-TODO] 오늘 이 모임에 비밀이 {count}개 있어요",
-      "hint": "[VI-TODO] 하나씩 뒤집으면서 봐요. 순서는 마음대로",
+      "title": "Mở lần lượt {count} lá bài",
+      "hint": "Nhấn “Mở một lá” để mở bài theo thứ tự đã định. Cùng đọc nội dung rồi mở lá tiếp theo. Hãy xem kết quả như một chủ đề trò chuyện nhẹ nhàng.",
       "gate": {
-        "title": "[VI-TODO] 친한 친구끼리만 열어요",
-        "body": "[VI-TODO] 서로 편한 사이에서만 켜 주세요. 특정 사람을 콕 집는 이야기는 나오지 않아요.",
-        "skip": "[VI-TODO] 오늘은 넘길게요",
-        "accept": "[VI-TODO] 우리 그런 사이예요"
+        "title": "Chỉ mở cùng bạn thân",
+        "body": "Cùng quyết định có thêm những lá bài trêu đùa hay không. Nếu muốn thêm, hãy nhấn nút đồng ý bên dưới. Nếu không, hãy nhấn “Bỏ qua hôm nay”.",
+        "skip": "Bỏ qua hôm nay",
+        "accept": "Chúng tôi đồng ý"
       },
-      "openOne": "[VI-TODO] 하나 열기",
-      "remaining": "[VI-TODO] {count}개 남았어요"
+      "openOne": "Mở một lá",
+      "remaining": "Còn {count} lá"
     },
     "recital": {
-      "label": "[VI-TODO] 모임 성향",
-      "close": "[VI-TODO] 작게 보기",
-      "enter": "[VI-TODO] 큰 글씨로 함께 읽기",
-      "enterName": "[VI-TODO] 모임 성향, 큰 글씨로 함께 읽기",
-      "end": "[VI-TODO] 함께 읽을 이야기는 여기까지예요",
-      "back": "[VI-TODO] 보드로 돌아가기",
-      "help": "[VI-TODO] 모임 성향을 큰 글씨로 함께 읽어요. 이 화면에서는 성향 카드 한 장을 보여드려요."
+      "label": "Khuynh hướng của nhóm",
+      "close": "Thu nhỏ",
+      "enter": "Cùng đọc chữ lớn",
+      "enterName": "Cùng đọc khuynh hướng của nhóm bằng chữ lớn",
+      "end": "Nội dung để cùng đọc đến đây là hết.",
+      "back": "Về bảng kết quả",
+      "help": "Cùng đọc khuynh hướng của nhóm bằng chữ lớn. Màn hình này hiển thị một lá bài về khuynh hướng."
     },
     "echo": {
       "pool": {
-        "1": "[VI-TODO] 가장 의외였던 조합은?",
-        "2": "[VI-TODO] 이거 누가 제일 놀랐어요?",
-        "3": "[VI-TODO] 이건 좀 뜻밖이었죠?"
+        "1": "Cặp nào khiến bạn bất ngờ nhất?",
+        "2": "Ai ngạc nhiên nhất về điều này?",
+        "3": "Điều này hơi bất ngờ nhỉ?"
       },
-      "hint": "[VI-TODO] 탭하면 사라져요"
+      "hint": "Nhấn để ẩn"
     },
     "event": {
-      "badge": "[VI-TODO] 이번 모임 구성",
-      "composition": "[VI-TODO] {total}명 중 {n}명이에요",
+      "badge": "Thành phần buổi gặp này",
+      "composition": "Có {n} trong tổng số {total} người",
       "title": {
-        "wood": "[VI-TODO] 앞장서는 성향이 많아요",
-        "fire": "[VI-TODO] 함께 즐기는 성향이 많아요",
-        "earth": "[VI-TODO] 서로 챙기는 성향이 많아요",
-        "metal": "[VI-TODO] 정리하는 성향이 많아요",
-        "water": "[VI-TODO] 마음을 살피는 성향이 많아요"
+        "wood": "Nhiều người có khuynh hướng chủ động",
+        "fire": "Nhiều người thích vui chơi cùng nhau",
+        "earth": "Nhiều người có khuynh hướng quan tâm nhau",
+        "metal": "Nhiều người có khuynh hướng sắp xếp",
+        "water": "Nhiều người có khuynh hướng để ý cảm xúc"
       },
-      "save": "[VI-TODO] 이 결과 저장",
-      "kept": "[VI-TODO] 남겨 뒀어요",
-      "keepFull": "[VI-TODO] 더 남겨 둘 수 없어요",
-      "continue": "[VI-TODO] 계속하기",
-      "tag": "[VI-TODO] 이벤트",
+      "save": "Lưu kết quả",
+      "kept": "Đã lưu",
+      "keepFull": "Không thể lưu thêm",
+      "continue": "Tiếp tục",
+      "tag": "Hoạt động",
       "rounds": {
         "1": {
-          "title": "[VI-TODO] 기억에 남는 일을 말해요",
-          "caption": "[VI-TODO] 오늘 가장 웃겼던 순간을 하나씩 말해 봐요. 말하고 싶은 사람부터 시작해요. 떠오르는 일이 없으면 넘어가도 괜찮아요."
+          "title": "Kể một điều đáng nhớ",
+          "caption": "Mỗi người hãy kể một khoảnh khắc vui nhất hôm nay. Ai muốn nói có thể bắt đầu trước. Nếu chưa nghĩ ra, bạn có thể bỏ qua."
         },
         "2": {
-          "title": "[VI-TODO] 같은 답이면 손을 들어요",
-          "caption": "[VI-TODO] 함께 답할 가벼운 질문을 하나 정해요. 같은 답인 사람끼리 손을 들어봐요. 서로 어떤 점이 비슷한지 이야기해도 좋아요."
+          "title": "Giơ tay nếu cùng câu trả lời",
+          "caption": "Cùng chọn một câu hỏi nhẹ nhàng. Những người có cùng câu trả lời hãy giơ tay. Các bạn cũng có thể nói về những điểm giống nhau."
         },
         "3": {
-          "title": "[VI-TODO] 옆 사람에게 고마움을 전해요",
-          "caption": "[VI-TODO] 오른쪽 사람에게 고마웠던 점을 한 가지 말해봐요. 한 사람씩 돌아가며 이어가요. 바로 떠오르지 않으면 넘어가도 괜찮아요."
+          "title": "Cảm ơn người bên cạnh",
+          "caption": "Hãy nói một điều bạn biết ơn người bên phải. Lần lượt từng người tiếp tục. Nếu chưa nghĩ ra, bạn có thể bỏ qua."
         }
       },
-      "help": "[VI-TODO] 기록을 남기려면 아래의 저장 버튼을 눌러요.",
-      "continueHelp": "[VI-TODO] 모인 사람들의 사주에서 공통된 특징을 살펴봐요. 「계속하기」를 누르면 함께할 활동 하나가 나와요."
+      "help": "Nhấn nút lưu bên dưới để giữ lại kết quả.",
+      "continueHelp": "Xem những đặc điểm chung trong tứ trụ của các thành viên. Nhấn “Tiếp tục” để xem một hoạt động có thể cùng làm."
     },
     "replay": {
-      "title": "[VI-TODO] 어제 그 모임, 다시 볼까요?",
-      "meta": "[VI-TODO] {n}명 · 어젯밤 {hour}시쯤",
-      "metaCount": "[VI-TODO] {n}명",
-      "ask": "[VI-TODO] 다음에도 이 사람들이랑 같이 볼래요? 저장해 두면 다음 모임을 바로 열 수 있어요.",
-      "later": "[VI-TODO] 지금은 괜찮아요",
-      "save": "[VI-TODO] 이 멤버 저장",
-      "entry": "[VI-TODO] 지난 모임 ›",
-      "listHead": "[VI-TODO] 지난 모임",
-      "rowMeta": "[VI-TODO] {date} · 모임 궁합 · {n}명",
-      "emptyTitle": "[VI-TODO] 아직 다시 볼 모임이 없어요",
-      "emptyHint": "[VI-TODO] 함께한 모임이 여기 하나씩 쌓여요"
+      "title": "Xem lại buổi gặp hôm qua?",
+      "meta": "{n} người vào khoảng {hour} giờ tối qua",
+      "metaCount": "{n} người",
+      "ask": "Bạn muốn lần sau cùng xem với những người này? Lưu lại để mở ngay buổi gặp tiếp theo.",
+      "later": "Để sau",
+      "save": "Lưu nhóm này",
+      "entry": "Buổi gặp trước ›",
+      "listHead": "Buổi gặp trước",
+      "rowMeta": "Độ hợp nhóm {n} người ngày {date}",
+      "emptyTitle": "Chưa có buổi gặp để xem lại",
+      "emptyHint": "Khi có ghi chép buổi gặp đã lưu, bạn có thể xem lại tại đây. Hãy tạo buổi gặp mới hoặc tham gia bằng mã đã nhận."
     },
     "seal": {
-      "title": "[VI-TODO] 카드 하나는 안 열었어요",
-      "caption": "[VI-TODO] 다음 모임에서 열려요",
-      "done": "[VI-TODO] 오늘은 여기까지",
-      "releasedTitle": "[VI-TODO] 지난 모임에서 안 연 카드가 있어요",
-      "releasedOpen": "[VI-TODO] 지금 열어 보기",
-      "lastKicker": "[VI-TODO] 오늘 모임은 결국",
-      "lastTitle": "[VI-TODO] {name}님 덕분에 완성됐네요",
-      "lastCaption": "[VI-TODO] 오늘 가장 많은 사람과 이어졌어요.",
-      "releasedHelp": "[VI-TODO] 지난 모임의 성향 기록을 다시 볼 수 있어요. 아래 버튼을 누르면 저장된 기록으로 만든 카드가 나와요."
+      "title": "Còn một lá chưa mở",
+      "caption": "Bạn có thể kết thúc buổi gặp mà không mở lá còn lại bằng cách nhấn “Kết thúc hôm nay”. Nếu muốn xem tiếp, hãy nhấn “Mở một lá”.",
+      "done": "Kết thúc hôm nay",
+      "releasedTitle": "Xem lại khuynh hướng của buổi gặp trước",
+      "releasedOpen": "Xem lại khuynh hướng",
+      "lastKicker": "Buổi gặp hôm nay",
+      "lastTitle": "Thêm trọn vẹn nhờ {name}",
+      "lastCaption": "Hôm nay bạn có kết nối với nhiều người nhất.",
+      "releasedHelp": "Bạn có thể xem lại khuynh hướng của buổi gặp trước. Nhấn nút bên dưới để xem lá bài tạo từ ghi chép đã lưu."
     },
     "emptySlot": {
-      "title": "[VI-TODO] 오늘은 이 카드가 없어요",
-      "hint": "[VI-TODO] 현재 모임에서는 이 카드를 보여드릴 수 없어요. 다른 카드를 보며 계속할 수 있어요.",
-      "minTitle": "[VI-TODO] {label} 카드는 {n}명부터 볼 수 있어요",
-      "minHint": "[VI-TODO] 지금은 {members}명이어서 이 카드를 열 수 없어요. 다른 카드를 보거나 친구를 더 초대해요.",
-      "ruleTitle": "[VI-TODO] 모임 성향 카드를 표시하지 않았어요",
-      "ruleHint": "[VI-TODO] 같은 성향인 사람이나 다른 성향인 사람이 너무 적으면 표시하지 않아요. 성향 정보가 없을 때도 표시하지 않아요. 다른 카드를 보며 계속해요."
+      "title": "Hôm nay không có lá bài này",
+      "hint": "Không thể hiển thị lá bài này trong buổi gặp hiện tại. Bạn có thể tiếp tục xem các lá khác.",
+      "minTitle": "Cần từ {n} người để xem lá {label}",
+      "minHint": "Hiện có {members} người nên chưa mở được lá này. Hãy xem các lá khác hoặc mời thêm bạn.",
+      "ruleTitle": "Chưa hiển thị lá bài về khuynh hướng của nhóm",
+      "ruleHint": "Lá bài không hiển thị nếu quá ít người cùng khuynh hướng hoặc khác khuynh hướng. Nếu thiếu thông tin về khuynh hướng, lá bài cũng không hiển thị. Hãy tiếp tục xem các lá khác."
     },
     "aggregate": {
-      "label": "[VI-TODO] 모임 성향",
-      "title": "[VI-TODO] 비슷한 사람이 많이 모였어요",
-      "titleMixed": "[VI-TODO] 여러 성향이 섞인 모임이에요",
+      "label": "Khuynh hướng của nhóm",
+      "title": "Nhiều người trong nhóm có điểm giống nhau",
+      "titleMixed": "Nhóm có nhiều khuynh hướng khác nhau",
       "line": {
-        "wood": "[VI-TODO] {count}이 앞장서는 편이에요",
-        "fire": "[VI-TODO] {count}이 분위기를 밝히는 편이에요",
-        "earth": "[VI-TODO] {count}이 든든히 챙기는 편이에요",
-        "metal": "[VI-TODO] {count}이 깔끔히 정리하는 편이에요",
-        "water": "[VI-TODO] {count}이 마음을 잘 읽는 편이에요"
+        "wood": "{count} người thường chủ động",
+        "fire": "{count} người thường tạo không khí vui vẻ",
+        "earth": "{count} người thường quan tâm chu đáo",
+        "metal": "{count} người thường sắp xếp gọn gàng",
+        "water": "{count} người thường hiểu cảm xúc người khác"
       },
       "count": {
-        "2": "[VI-TODO] 둘",
-        "3": "[VI-TODO] 셋",
-        "4": "[VI-TODO] 넷",
-        "5": "[VI-TODO] 다섯",
-        "6": "[VI-TODO] 여섯",
-        "7": "[VI-TODO] 일곱",
-        "8": "[VI-TODO] 여덟",
-        "9": "[VI-TODO] 아홉",
-        "10": "[VI-TODO] 열"
+        "2": "hai",
+        "3": "ba",
+        "4": "bốn",
+        "5": "năm",
+        "6": "sáu",
+        "7": "bảy",
+        "8": "tám",
+        "9": "chín",
+        "10": "mười"
       },
-      "help": "[VI-TODO] 모인 사람들의 정보를 함께 살펴봤어요. 모두가 같은 성격이라는 뜻은 아니에요. 각자 공감하는 점이 있는지 이야기해 봐요."
+      "help": "Đã xem chung thông tin của những người tham gia. Điều này không có nghĩa là mọi người cùng tính cách. Hãy chia sẻ điểm nào phù hợp với mình."
     },
     "ranking": {
       "title": "Xếp hạng độ hợp",
       "rank": "Hạng {n}",
       "empty": "Chưa có cặp nào để xếp hạng"
     },
-    "noRoom": "[VI-TODO] 진행 중인 방이 없어요. 새 방을 만들어 보세요",
+    "noRoom": "Chưa có phòng đang hoạt động. Hãy tạo phòng mới.",
     "savePeopleTitle": "Lưu người cùng tham gia",
-    "cardHelp": "[VI-TODO] 이 모임에서 함께 보는 카드예요. 실제 성격이나 관계를 확정하는 뜻은 아니에요. 맞는 점과 다른 점을 함께 이야기해 봐요.",
-    "wrapTitle": "[VI-TODO] 이제 모임을 마무리해요",
-    "wrapHelp": "[VI-TODO] 오늘 본 카드에서 기억에 남는 이야기를 나눠요. 이 화면에 나온 순위나 추천 자리를 참고해요. 공유 버튼이 보이면 결과를 보낼 수 있어요."
+    "cardHelp": "Đây là lá bài để cả nhóm cùng xem, không phải kết luận về tính cách hay quan hệ thực tế. Hãy cùng nói về những điểm đúng và chưa đúng với mình.",
+    "wrapTitle": "Cùng kết thúc buổi gặp",
+    "wrapHelp": "Chia sẻ nội dung đáng nhớ trong các lá đã xem hôm nay. Bạn có thể tham khảo thứ hạng hoặc chỗ ngồi gợi ý trên màn hình này. Nếu có nút chia sẻ, bạn có thể gửi kết quả."
   },
   "seat": {
     "title": "Gợi ý chỗ ngồi",
     "hint": "Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau",
-    "caption": "[VI-TODO] {a}·{b} 두 사람을 이웃에 두면 분위기가 살아요",
+    "caption": "Bạn có thể thử xếp {a} và {b} ngồi cạnh nhau để trò chuyện vui hơn.",
     "share": "Chia sẻ sơ đồ chỗ ngồi",
     "shareHeadline": "Chỗ ngồi xếp theo độ hợp gu"
   },
@@ -1130,7 +1130,7 @@
     "intro": "Nhập ngày sinh để cùng xem độ hợp nhóm",
     "codeInput": "Mã tham gia",
     "codeHint": "6 ký tự do chủ phòng cung cấp",
-    "ttlGeneral": "[VI-TODO] Phòng sẽ hết hạn sau 6 giờ kể từ khi tạo.",
+    "ttlGeneral": "Phòng sẽ hết hạn sau 6 giờ kể từ khi tạo.",
     "submit": "Tham gia",
     "joined": "Đã tham gia!",
     "waiting": "Độ hợp nhóm sắp mở. Vui lòng đợi một chút",
@@ -1148,7 +1148,7 @@
     "mode": {
       "aria": "Cách tham gia",
       "code": "Vào bằng mã",
-      "device": "[VI-TODO] Tham gia trên thiết bị của tôi",
+      "device": "Tham gia trên thiết bị của tôi",
       "codeHint": "Mỗi người dùng máy của mình",
       "pass": "Chuyền tay máy này",
       "passHint": "Đang ngồi cùng một chỗ"
@@ -1170,79 +1170,79 @@
       "note": "Kết quả sẽ hiện trên màn hình của đối phương"
     },
     "gone": {
-      "body": "[VI-TODO] 친구들과 모임 궁합을 보는 방이에요. 이미 닫혔을 수 있어요. 보낸 사람에게 새 링크를 받아 주세요."
+      "body": "Đây là phòng xem độ hợp cả nhóm với bạn bè. Phòng có thể đã đóng. Hãy nhờ người gửi cung cấp liên kết mới."
     },
     "nameExample": "Ví dụ: Linh",
     "nameOptional": "Tên gọi (tuỳ chọn)",
-    "readyHelp": "[VI-TODO] 이 모임의 궁합 카드 화면을 다시 열 수 있어요. 「모임 궁합 열기」를 누르면 카드 화면으로 돌아가요."
+    "readyHelp": "Bạn có thể mở lại màn hình các lá bài của nhóm này. Nhấn “Mở độ hợp cả nhóm” để quay lại màn hình bài."
   },
   "signal": {
     "action": {
-      "title": "[VI-TODO] 지금 바로 이 한마디",
-      "copy": "[VI-TODO] Sao chép",
-      "copyLong": "[VI-TODO] 한 문장 복사",
-      "copied": "[VI-TODO] Đã sao chép",
-      "copyAria": "[VI-TODO] Sao chép câu này",
-      "subjectBored": "[VI-TODO] 그 사람",
-      "subjectWork": "[VI-TODO] 동료"
+      "title": "Một câu có thể nói ngay",
+      "copy": "Sao chép",
+      "copyLong": "Sao chép một câu",
+      "copied": "Đã sao chép",
+      "copyAria": "Sao chép câu này",
+      "subjectBored": "Người ấy",
+      "subjectWork": "Đồng nghiệp"
     },
     "saju": {
       "strength": {
-        "dominant": "[VI-TODO] 가장 강",
-        "strong": "[VI-TODO] 강",
-        "normal": "[VI-TODO] 보통",
-        "weak": "[VI-TODO] 약"
+        "dominant": "Mạnh nhất",
+        "strong": "Mạnh",
+        "normal": "Trung bình",
+        "weak": "Yếu"
       }
     },
     "lead": {
-      "work": "[VI-TODO] 오늘은 이렇게 결정한다",
-      "bond": "[VI-TODO] 오늘은 이렇게 논다",
-      "date": "[VI-TODO] 오늘은 이렇게 다가간다",
-      "party": "[VI-TODO] 오늘은 이렇게 함께한다",
-      "bored": "[VI-TODO] 오늘은 이렇게 연결한다",
+      "work": "Gợi ý quyết định hôm nay",
+      "bond": "Gợi ý vui chơi hôm nay",
+      "date": "Gợi ý làm quen hôm nay",
+      "party": "Gợi ý sinh hoạt cùng nhau hôm nay",
+      "bored": "Gợi ý kết nối hôm nay",
       "badgeSuffix": "nói trước",
       "poolCaption": "Mỗi ngày một bên lên tiếng trước"
     },
     "bars": {
-      "title": "[VI-TODO] 다섯 신호 한눈에",
-      "aria": "[VI-TODO] 강한 신호 {up}개, 보통 {flat}개, 약한 신호 {down}개",
-      "locked": "[VI-TODO] 남은 분석 {n}개"
+      "title": "Xem nhanh năm tín hiệu",
+      "aria": "{up} tín hiệu mạnh, {flat} trung bình, {down} yếu",
+      "locked": "Còn {n} phần phân tích"
     },
     "friend": {
-      "bars": "[VI-TODO] 티키타카 신호",
-      "traits": "[VI-TODO] 성향 궁합"
+      "bars": "Tín hiệu trò chuyện",
+      "traits": "Độ hợp về khuynh hướng"
     },
     "bond": {
-      "cta": "[VI-TODO] 우정 궁합 보기"
+      "cta": "Xem độ hợp bạn bè"
     },
     "date": {
-      "cta": "[VI-TODO] 설렘 시그널 보기"
+      "cta": "Xem tín hiệu tình cảm"
     },
     "wheel": {
-      "title": "[VI-TODO] 오늘의 기운 밸런스",
-      "aria": "[VI-TODO] 가장 강한 기운은 {element}",
+      "title": "Cân bằng ngũ hành hôm nay",
+      "aria": "Hành mạnh nhất là {element}",
       "status": {
-        "balanced": "[VI-TODO] 오늘은 기운이 고르게 안정적이에요",
-        "mixed": "[VI-TODO] 여러 기운이 적당히 섞여 흐르는 날이에요",
-        "leaning": "[VI-TODO] 한쪽 기운이 강하게 기울어 있어요"
+        "balanced": "Năm hành xuất hiện khá đều trong tứ trụ.",
+        "mixed": "Tứ trụ có nhiều hành cùng xuất hiện.",
+        "leaning": "Một hành nổi trội hơn các hành khác."
       },
       "word": {
-        "balanced": "[VI-TODO] 안정적",
-        "mixed": "[VI-TODO] 섞임",
-        "leaning": "[VI-TODO] 치우침"
+        "balanced": "Ổn định",
+        "mixed": "Kết hợp",
+        "leaning": "Thiên lệch"
       }
     },
     "coworker": {
-      "rankTitle": "[VI-TODO] 오늘 동료 궁합",
-      "empty": "[VI-TODO] 함께 일하는 사람을 저장하면 오늘의 동료 궁합 순위를 볼 수 있어요"
+      "rankTitle": "Độ hợp đồng nghiệp hôm nay",
+      "empty": "Lưu thông tin người cùng làm để xem thứ hạng độ hợp đồng nghiệp hôm nay."
     },
     "seating": {
-      "aria": "[VI-TODO] 원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
+      "aria": "Sơ đồ chỗ ngồi hình tròn. Ngồi cạnh nhau theo thứ tự số."
     },
-    "moreAxes": "[VI-TODO] 근거 자세히 보기",
+    "moreAxes": "Xem chi tiết căn cứ",
     "selfChipEdit": "Chạm để sửa",
     "dateTemp": {
-      "title": "[VI-TODO] 두 사람의 분위기",
+      "title": "Không khí giữa hai người",
       "level": {
         "warm": "Ấm áp",
         "spark": "Rung động",
@@ -1251,78 +1251,78 @@
       }
     },
     "dateChemi": {
-      "title": "[VI-TODO] 잘 맞는 5가지",
-      "caption": "[VI-TODO] 대화·취향·에너지·가치관·거리감 다섯 갈래로 봤어요",
+      "title": "Năm mặt hòa hợp",
+      "caption": "Xem theo năm mặt: trò chuyện, sở thích, năng lượng, quan điểm sống và mức độ gần gũi.",
       "axis": {
-        "talk": "[VI-TODO] 대화",
-        "taste": "[VI-TODO] 취향",
-        "energy": "[VI-TODO] 에너지",
-        "values": "[VI-TODO] 가치관",
-        "distance": "[VI-TODO] 거리감"
+        "talk": "Trò chuyện",
+        "taste": "Sở thích",
+        "energy": "Năng lượng",
+        "values": "Quan điểm sống",
+        "distance": "Mức độ gần gũi"
       }
     },
     "dateApproach": {
-      "title": "[VI-TODO] 먼저 다가가기 좋은 순간",
-      "sub": "[VI-TODO] 오늘 이 타이밍을 살려보세요"
+      "title": "Lúc có thể chủ động làm quen",
+      "sub": "Bạn có thể thử vào thời điểm này hôm nay."
     },
     "teaser": {
-      "title": "[VI-TODO] Phân tích sâu hơn đang chờ",
+      "title": "Phân tích sâu hơn đang chờ",
       "locked": "Còn {n} phân tích đang chờ bạn",
-      "cta": "[VI-TODO] Mở tất cả trong báo cáo"
+      "cta": "Mở tất cả trong báo cáo"
     },
     "zodiacHarmony": {
-      "title": "[VI-TODO] 띠 궁합",
-      "samhap": "[VI-TODO] 삼합 — 결이 자연스럽게 맞는 든든한 조합이에요",
-      "yukhap": "[VI-TODO] 육합 — 서로 은근히 끌어당기는 짝이에요",
-      "chung": "[VI-TODO] 충 — 부딪히는 만큼 서로를 흔들어 깨우는 사이예요",
-      "hyung": "[VI-TODO] 형 — 긴장이 자극이 되기도 하는 관계예요",
-      "hae": "[VI-TODO] 해 — 오해가 생기기 쉬우니 대화로 풀어가요",
-      "none": "[VI-TODO] 담백하게 무난한 띠 궁합이에요"
+      "title": "Độ hợp con giáp",
+      "samhap": "Đây là tổ hợp tam hợp trong phần xem độ hợp con giáp.",
+      "yukhap": "Lục hợp là cặp con giáp được diễn giải là dễ có thiện cảm với nhau.",
+      "chung": "Xung là cặp có thể khác biệt và giúp nhau nhìn lại cách nghĩ.",
+      "hyung": "Hình là quan hệ mà sự căng thẳng đôi khi có thể tạo động lực.",
+      "hae": "Hại là quan hệ có thể dễ hiểu lầm. Hãy trao đổi để hiểu nhau hơn.",
+      "none": "Độ hợp con giáp tương đối bình thường."
     },
     "ladder": {
-      "title": "[VI-TODO] 얼마나 알고 있나요",
-      "badge": "[VI-TODO] {n}/4 단계",
-      "hint": "[VI-TODO] 정보를 더할수록 더 깊은 궁합이 열려요",
-      "unlocked": "[VI-TODO] 열림",
-      "locked": "[VI-TODO] 잠김",
-      "l1": "[VI-TODO] 이름·성향 메모",
-      "l2": "[VI-TODO] 생년 → 띠 궁합",
-      "l3": "[VI-TODO] 월·일 → 잘 맞는 5가지",
-      "l4": "[VI-TODO] 생시 → 사주 정밀",
-      "addHour": "[VI-TODO] 생시를 더하면 사주가 정밀해져요",
-      "hourSave": "[VI-TODO] 생시 저장"
+      "title": "Bạn biết những thông tin nào?",
+      "badge": "Bước {n}/4",
+      "hint": "Thêm thông tin để xem độ hợp chi tiết hơn.",
+      "unlocked": "Đã mở",
+      "locked": "Chưa mở",
+      "l1": "Tên và ghi chú khuynh hướng",
+      "l2": "Năm sinh để xem độ hợp con giáp",
+      "l3": "Ngày và tháng sinh để xem năm mặt hòa hợp",
+      "l4": "Giờ sinh để luận tứ trụ chi tiết",
+      "addHour": "Thêm giờ sinh để luận tứ trụ chi tiết hơn.",
+      "hourSave": "Lưu giờ sinh"
     },
     "tags": {
-      "title": "[VI-TODO] 성향 메모",
-      "note": "[VI-TODO] 이 기기에만 저장돼요 · 궁합 계산에는 쓰이지 않아요"
+      "title": "Ghi chú khuynh hướng",
+      "note": "Chỉ lưu trên thiết bị này. Không dùng để tính độ hợp."
     },
     "tag": {
-      "cheerful": "[VI-TODO] 유쾌한",
-      "calm": "[VI-TODO] 차분한",
-      "meticulous": "[VI-TODO] 꼼꼼한",
-      "active": "[VI-TODO] 활발한",
-      "warm": "[VI-TODO] 따뜻한"
+      "cheerful": "Vui tính",
+      "calm": "Điềm tĩnh",
+      "meticulous": "Tỉ mỉ",
+      "active": "Năng động",
+      "warm": "Ấm áp"
     },
     "invite": {
-      "title": "[VI-TODO] 링크 보내 완성하기",
-      "desc": "[VI-TODO] 생일을 몰라도 괜찮아요. 상대가 직접 입력하면 다섯 신호가 열려요.",
-      "button": "[VI-TODO] 완성 링크 만들기",
-      "failed": "[VI-TODO] 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.",
-      "shareLabel": "[VI-TODO] 링크 공유",
-      "shareTitle": "[VI-TODO] 궁합 완성하기",
-      "shareText": "[VI-TODO] 생일을 입력하면 우리 궁합이 열려요.",
-      "copied": "[VI-TODO] 복사됨",
-      "qrHint": "[VI-TODO] 상대 기기에서 링크를 열거나 QR을 스캔하면 돼요."
+      "title": "Gửi liên kết để bổ sung",
+      "desc": "Bạn không cần biết ngày sinh của người ấy. Khi họ tự nhập, năm tín hiệu sẽ được hiển thị.",
+      "button": "Tạo liên kết bổ sung",
+      "failed": "Không tạo được liên kết. Vui lòng thử lại sau.",
+      "shareLabel": "Chia sẻ liên kết",
+      "shareTitle": "Bổ sung để xem độ hợp",
+      "shareText": "Nhập ngày sinh để xem độ hợp của chúng ta.",
+      "copied": "Đã sao chép",
+      "qrHint": "Người ấy có thể mở liên kết hoặc quét mã QR trên thiết bị của mình."
     }
   },
   "complete": {
-    "title": "[VI-TODO] 누군가 당신과의 궁합을 완성하려 해요",
-    "intro": "[VI-TODO] 생일만 입력하면 완성돼요. 다른 정보는 필요 없어요.",
-    "submit": "[VI-TODO] 생일 입력하고 완성",
-    "successTitle": "[VI-TODO] 완성됐어요",
-    "successBody": "[VI-TODO] 고마워요. 이 화면은 닫아도 돼요.",
-    "forbidden": "[VI-TODO] 링크가 만료되었거나 이미 사용되었어요.",
-    "failed": "[VI-TODO] 완성하지 못했어요. 잠시 후 다시 시도해 주세요."
+    "title": "Có người muốn bổ sung thông tin để xem độ hợp với bạn",
+    "intro": "Ngày sinh bạn nhập được gửi đến máy chủ và thêm vào thông tin về bạn mà người mời đã lưu. Thông tin này có thể được dùng để tính độ hợp của hai người.",
+    "submit": "Nhập ngày sinh và hoàn tất",
+    "successTitle": "Đã hoàn tất",
+    "successBody": "Đã thêm ngày sinh vào thông tin về bạn mà người mời đã lưu. Bạn đã nhập xong và có thể đóng màn hình này.",
+    "forbidden": "Liên kết đã hết hạn hoặc đã được sử dụng.",
+    "failed": "Chưa thể hoàn tất. Vui lòng thử lại sau."
   },
   "share": {
     "title": "Thẻ chia sẻ",
@@ -1330,50 +1330,50 @@
     "brand": "Yeona",
     "download": "Lưu ảnh",
     "placeholder": "Thẻ chia sẻ sắp ra mắt",
-    "backHome": "[VI-TODO] 홈으로 돌아가기",
+    "backHome": "Về trang chủ",
     "failed": "Không tạo được ảnh. Vui lòng thử lại sau giây lát.",
     "sheet": {
       "pair": "{a} × {b}",
       "linkWith": "{link} · {pair}",
-      "cardCta": "[VI-TODO] 우리 궁합이 궁금하다면",
-      "cardCtaAction": "[VI-TODO] 나도 보기 →",
-      "linkPending": "[VI-TODO] 링크를 만드는 중…",
-      "copyLink": "[VI-TODO] 링크 복사",
-      "saveImage": "[VI-TODO] 카드 이미지 저장",
-      "privacy": "[VI-TODO] 링크를 열면 '나도 우리 궁합 보기' 화면으로 이어져요. 리포트 본문·생년월일·상세 점수는 담기지 않고, 상대는 표시명·점수·등급만 봐요.",
-      "linkFailed": "[VI-TODO] 링크를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.",
-      "linkRateLimited": "[VI-TODO] 잠시 뒤에 다시 만들어 주세요."
+      "cardCta": "Nếu bạn muốn biết độ hợp của chúng ta",
+      "cardCtaAction": "Tôi cũng xem →",
+      "linkPending": "Đang tạo liên kết…",
+      "copyLink": "Sao chép liên kết",
+      "saveImage": "Lưu ảnh thẻ",
+      "privacy": "Liên kết dẫn đến màn hình “Xem độ hợp của chúng ta”. Nội dung báo cáo, ngày sinh và điểm chi tiết không được gửi kèm. Người nhận chỉ thấy tên hiển thị, điểm và mức độ hợp.",
+      "linkFailed": "Không tạo được liên kết. Vui lòng thử lại sau.",
+      "linkRateLimited": "Vui lòng chờ một lát rồi tạo lại."
     },
     "tier": {
-      "0": "[VI-TODO] 천생연분에 가까운 사이",
-      "1": "[VI-TODO] 아주 잘 맞는 사이",
-      "2": "[VI-TODO] 즐거운 관계",
-      "3": "[VI-TODO] 무난한 사이",
-      "4": "[VI-TODO] 조율이 필요한 사이",
-      "5": "[VI-TODO] 부딪히기 쉬운 사이",
-      "6": "[VI-TODO] 천천히 알아갈 사이"
+      "0": "Có nhiều điểm rất hòa hợp",
+      "1": "Rất hợp nhau",
+      "2": "Quan hệ vui vẻ",
+      "3": "Quan hệ tương đối hòa hợp",
+      "4": "Cần cùng điều chỉnh",
+      "5": "Có thể dễ bất đồng",
+      "6": "Nên từ từ tìm hiểu nhau"
     },
     "resultCta": "Chia sẻ kết quả"
   },
   "landing": {
-    "fromSender": "[VI-TODO] 친구가 보낸 카드예요. 표시명·점수·등급만 담겨 있어요.",
-    "cta": "[VI-TODO] 나도 우리 궁합 보기",
-    "loading": "[VI-TODO] 카드를 여는 중…",
-    "notFoundTitle": "[VI-TODO] 카드를 찾을 수 없어요",
-    "notFoundBody": "[VI-TODO] 링크가 만료됐거나 잘못된 주소예요. 공유 링크는 7일 뒤에 사라져요.",
-    "busyTitle": "[VI-TODO] 잠시만요",
-    "busyBody": "[VI-TODO] 지금은 요청이 많아요. 조금 뒤에 다시 열어주세요.",
-    "errorTitle": "[VI-TODO] 카드를 열지 못했어요",
-    "errorBody": "[VI-TODO] 네트워크 상태를 확인하고 다시 시도해 주세요.",
-    "home": "[VI-TODO] yeona 시작하기"
+    "fromSender": "Đây là thẻ do bạn bè gửi, chỉ có tên hiển thị, điểm và mức độ hợp.",
+    "cta": "Xem độ hợp của chúng ta",
+    "loading": "Đang mở thẻ…",
+    "notFoundTitle": "Không tìm thấy thẻ",
+    "notFoundBody": "Liên kết đã hết hạn hoặc địa chỉ không đúng. Liên kết chia sẻ sẽ hết hiệu lực sau 7 ngày.",
+    "busyTitle": "Vui lòng chờ một lát",
+    "busyBody": "Hiện có nhiều yêu cầu. Vui lòng mở lại sau một lát.",
+    "errorTitle": "Không mở được thẻ",
+    "errorBody": "Hãy kiểm tra kết nối mạng rồi thử lại.",
+    "home": "Bắt đầu với Yeona"
   },
   "report": {
     "title": "Báo cáo mối quan hệ",
     "subtitle": "Phân tích sâu dòng chảy giữa hai người",
     "friend": {
-      "title": "[VI-TODO] 친구와의 관계 리포트",
-      "hero": "[VI-TODO] {name}, 나 — 우정 리포트",
-      "subtitle": "[VI-TODO] 오래 볼 사이인지, 어떤 결이 잘 맞는지 친구 관점으로 풀어드려요"
+      "title": "Báo cáo quan hệ bạn bè",
+      "hero": "Báo cáo tình bạn giữa {name} và tôi",
+      "subtitle": "Tìm hiểu khả năng gắn bó lâu dài và những điểm hòa hợp từ góc nhìn bạn bè."
     },
     "cta": "Nhận báo cáo",
     "price": "Mở báo cáo {price}",
@@ -1385,26 +1385,26 @@
     "restore": "Khôi phục giao dịch",
     "deviceNoticeBinding": "Báo cáo được lưu trên thiết bị này · đổi thiết bị sẽ không mở lại được",
     "section": {
-      "summary": "[VI-TODO] Quan hệ trong một cái nhìn",
-      "strengths": "[VI-TODO] Điểm ăn ý",
-      "frictions": "[VI-TODO] Điểm cần lưu ý",
-      "advice": "[VI-TODO] Lời khuyên hôm nay",
-      "hero": "[VI-TODO] Định nghĩa quan hệ một dòng",
-      "breakdown": "[VI-TODO] Điểm số được tạo thế này",
-      "phaseLove": "[VI-TODO] Nhìn theo tình yêu",
-      "phaseFriend": "[VI-TODO] Nhìn theo tình bạn",
-      "phaseWork": "[VI-TODO] Nhìn theo công việc",
-      "dialog": "[VI-TODO] Gợi ý hội thoại",
-      "forecastWeek": "[VI-TODO] Dòng chảy tuần này",
-      "forecastMonth": "[VI-TODO] Dòng chảy tháng này",
-      "hourHabit": "[VI-TODO] Thói quen quan hệ theo giờ sinh",
-      "numPair": "[VI-TODO] Con số cuộc đời của hai người",
-      "numPairCaption": "[VI-TODO] 생명수(Life Path)로 본 두 사람",
-      "forecastWeekReview": "[VI-TODO] 기준일 주의 예보",
-      "forecastMonthReview": "[VI-TODO] 기준일 달의 예보"
+      "summary": "Tóm tắt quan hệ của chúng ta",
+      "strengths": "Điểm ăn ý",
+      "frictions": "Điểm cần lưu ý",
+      "advice": "Lời khuyên hôm nay",
+      "hero": "Một câu tóm tắt quan hệ",
+      "breakdown": "Điểm số được tạo thế này",
+      "phaseLove": "Nhìn theo tình yêu",
+      "phaseFriend": "Nhìn theo tình bạn",
+      "phaseWork": "Nhìn theo công việc",
+      "dialog": "Gợi ý hội thoại",
+      "forecastWeek": "Dự báo tuần này",
+      "forecastMonth": "Dự báo tháng này",
+      "hourHabit": "Thói quen quan hệ theo giờ sinh",
+      "numPair": "Số chủ đạo của hai người",
+      "numPairCaption": "Hai người theo số chủ đạo (Life Path)",
+      "forecastWeekReview": "Dự báo tuần có ngày làm mốc",
+      "forecastMonthReview": "Dự báo tháng có ngày làm mốc"
     },
     "reasons": {
-      "title": "[VI-TODO] Căn cứ từ năm góc nhìn"
+      "title": "Năm lý do cho điểm số này"
     },
     "lens": {
       "title": "Hai người dưới góc nhìn '{category}'",
@@ -1416,98 +1416,98 @@
       }
     },
     "dialog": {
-      "recommend": "[VI-TODO] Hãy nói những điều này",
-      "avoid": "[VI-TODO] Hãy tránh những lời này"
+      "recommend": "Hãy nói những điều này",
+      "avoid": "Hãy tránh những lời này"
     },
     "breakdown": {
-      "up": "[VI-TODO] Yếu tố nâng đỡ",
-      "flat": "[VI-TODO] Yếu tố vừa phải",
-      "down": "[VI-TODO] Yếu tố cần lưu ý"
+      "up": "Yếu tố làm tăng điểm",
+      "flat": "Yếu tố vừa phải",
+      "down": "Yếu tố cần lưu ý"
     },
     "elementDir": {
-      "aFeedsB": "[VI-TODO] Dòng chảy nâng đỡ nhau",
-      "bFeedsA": "[VI-TODO] Dòng chảy nâng đỡ nhau",
-      "aControlsB": "[VI-TODO] Dòng chảy đẩy kéo",
-      "bControlsA": "[VI-TODO] Dòng chảy đẩy kéo",
-      "same": "[VI-TODO] Dòng chảy cùng nhịp",
-      "neutral": "[VI-TODO] Dòng chảy êm đềm"
+      "aFeedsB": "Có thể hỗ trợ nhau",
+      "bFeedsA": "Có thể hỗ trợ nhau",
+      "aControlsB": "Có thể tác động và điều chỉnh lẫn nhau",
+      "bControlsA": "Có thể tác động và điều chỉnh lẫn nhau",
+      "same": "Có khuynh hướng tương đồng",
+      "neutral": "Tương tác tương đối ổn định"
     },
     "hourHabit": {
-      "badge": "[VI-TODO] Phân tích chính xác theo giờ sinh"
+      "badge": "Phân tích chính xác theo giờ sinh"
     },
     "toc": {
-      "title": "[VI-TODO] Mục lục báo cáo"
+      "title": "Mục lục báo cáo"
     },
     "preview": {
-      "title": "[VI-TODO] Nội dung trong báo cáo",
-      "hint": "[VI-TODO] Phân tích sâu quan hệ hai người qua mười lăm góc nhìn",
-      "hourNote": "[VI-TODO] Nhập giờ sinh để có phân tích chính xác theo giờ sinh",
-      "lockedTeaser": "[VI-TODO] Thanh toán để xem toàn bộ nội dung",
-      "itemPhases": "[VI-TODO] Chúng ta qua tình yêu · bạn bè · công việc"
+      "title": "Nội dung trong báo cáo",
+      "hint": "Phân tích sâu quan hệ hai người qua mười lăm góc nhìn",
+      "hourNote": "Nhập giờ sinh để có phân tích chính xác theo giờ sinh",
+      "lockedTeaser": "Thanh toán để xem toàn bộ nội dung",
+      "itemPhases": "Quan hệ tình yêu, bạn bè và công việc"
     },
     "coach": {
-      "eyebrow": "[VI-TODO] Huấn luyện tuần này · {target}",
-      "weekLabel": "[VI-TODO] Hành động tuần này",
+      "eyebrow": "Gợi ý tuần này cho {target}",
+      "weekLabel": "Hành động tuần này",
       "pairCaption": "Tôi × {target}",
-      "progressAria": "[VI-TODO] 관계 점수 {score}점 (100점 만점)",
-      "weekLabelReview": "[VI-TODO] 기준일 주의 행동"
+      "progressAria": "Điểm quan hệ {score} trên 100",
+      "weekLabelReview": "Gợi ý hành động trong tuần có ngày làm mốc"
     },
     "group": {
-      "overview": "[VI-TODO] 관계의 특징을 살펴봐요",
-      "strengths": "[VI-TODO] 점수의 근거를 살펴봐요",
-      "phases": "[VI-TODO] 기간별 궁합을 살펴봐요",
-      "advice": "[VI-TODO] 대화할 때 참고해요",
-      "forecast": "[VI-TODO] 관계를 자세히 살펴봐요"
+      "overview": "Tìm hiểu đặc điểm quan hệ",
+      "strengths": "Tìm hiểu căn cứ tính điểm",
+      "phases": "Xem độ hợp theo thời gian",
+      "advice": "Tham khảo khi trò chuyện",
+      "forecast": "Tìm hiểu quan hệ chi tiết"
     },
     "chart": {
-      "breakdownAria": "[VI-TODO] Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}",
-      "elementTitle": "[VI-TODO] Dòng ngũ hành hai người",
-      "elementAria": "[VI-TODO] Sơ đồ hướng quan hệ ngũ hành giữa A {a} và B {b}",
-      "forecastTitle": "[VI-TODO] Dòng chảy 7 ngày tới",
-      "forecastAria": "[VI-TODO] Đường điểm hợp 7 ngày tới — cao nhất {hi}, thấp nhất {lo}"
+      "breakdownAria": "Tóm tắt năm hướng đóng góp — lên {up}, đều {flat}, cẩn trọng {down}",
+      "elementTitle": "Tương tác ngũ hành của hai người",
+      "elementAria": "Sơ đồ hướng quan hệ ngũ hành giữa A {a} và B {b}",
+      "forecastTitle": "Điểm hợp trong 7 ngày tới",
+      "forecastAria": "Đường điểm hợp 7 ngày tới — cao nhất {hi}, thấp nhất {lo}"
     },
     "elementRel": {
-      "generate": "[VI-TODO] Nâng đỡ nhau",
-      "control": "[VI-TODO] Đẩy kéo nhau",
-      "same": "[VI-TODO] Cùng một nhịp",
-      "neutral": "[VI-TODO] Êm đềm"
+      "generate": "Có thể hỗ trợ nhau",
+      "control": "Có thể tác động và điều chỉnh lẫn nhau",
+      "same": "Có khuynh hướng tương đồng",
+      "neutral": "Tương tác tương đối ổn định"
     },
     "review": {
-      "title": "[VI-TODO] Báo cáo của tôi",
-      "cta": "[VI-TODO] Xem lại báo cáo",
-      "eyebrow": "[VI-TODO] Báo cáo đã mở ngày {date} · {target}"
+      "title": "Báo cáo của tôi",
+      "cta": "Xem lại báo cáo",
+      "eyebrow": "Báo cáo của {target} mở ngày {date}"
     },
     "archive": {
-      "empty": "[VI-TODO] Chưa có báo cáo nào được mở",
-      "stale": "[VI-TODO] Không thể dựng lại báo cáo trên thiết bị này",
+      "empty": "Chưa có báo cáo nào được mở",
+      "stale": "Không thể dựng lại báo cáo trên thiết bị này",
       "emptyHint": "Chọn một người rồi mở báo cáo trong mục hợp nhau để xem lại tại đây. Lịch sử cũ không chuyển sang thiết bị khác.",
-      "notKept": "[VI-TODO] Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên.",
+      "notKept": "Báo cáo này chưa được lưu giữ nguyên như lần mở đầu tiên. Mở lại báo cáo từ phần hợp nhau thì từ lúc đó sẽ được lưu nguyên.",
       "peopleCta": "Xem danh sách người"
     },
     "version": {
-      "stamp": "[VI-TODO] Phiên bản tạo · engine {engine} · report pack {report}"
+      "stamp": "Phiên bản tạo với bộ tính {engine} và gói báo cáo {report}"
     },
     "groupHelp": {
-      "overview": "[VI-TODO] 두 사람의 관계를 요약한 내용이에요.",
-      "strengths": "[VI-TODO] 궁합 점수에 반영된 항목을 살펴볼 수 있어요.",
-      "phases": "[VI-TODO] 이번 주와 이번 달의 관계 풀이를 보여드려요.",
-      "advice": "[VI-TODO] 대화할 때 참고할 조언과 표현을 모았어요.",
-      "forecast": "[VI-TODO] 두 사람의 관계를 여러 관점에서 더 살펴봐요.",
-      "phasesReview": "[VI-TODO] 리포트 기준일의 주와 달을 기준으로 한 관계 풀이예요."
+      "overview": "Đây là nội dung tóm tắt quan hệ của hai người.",
+      "strengths": "Bạn có thể xem các mục được dùng để tính điểm hợp.",
+      "phases": "Xem diễn giải quan hệ trong tuần này và tháng này.",
+      "advice": "Các lời khuyên và cách diễn đạt để tham khảo khi trò chuyện.",
+      "forecast": "Tìm hiểu thêm quan hệ của hai người từ nhiều góc nhìn.",
+      "phasesReview": "Diễn giải quan hệ theo tuần và tháng có ngày làm mốc của báo cáo."
     },
     "groupHelpMore": {
-      "overview": "[VI-TODO] 잘 맞는 점과 서로 다른 점을 함께 살펴봐요. 실제 경험과 맞는 부분부터 참고해요.",
-      "strengths": "[VI-TODO] 항목마다 어떤 점을 설명하는지 비교해봐요. 점수만으로 실제 관계를 정할 수는 없어요.",
-      "phases": "[VI-TODO] 함께할 일정을 생각하며 참고해봐요. 실제 약속은 서로의 일정과 의사를 확인해 정해요.",
-      "advice": "[VI-TODO] 지금 상황에 맞는 제안 하나를 골라봐요. 그대로 쓰기 어렵다면 내 말투로 바꿔도 좋아요.",
-      "forecast": "[VI-TODO] 궁금한 항목부터 펼쳐 읽어요. 모르는 정보에 해당하는 내용은 나오지 않을 수 있어요."
+      "overview": "Cùng xem điểm hòa hợp và điểm khác biệt. Hãy tham khảo trước những phần phù hợp với trải nghiệm thực tế.",
+      "strengths": "So sánh ý nghĩa của từng mục. Chỉ điểm số thôi không thể xác định quan hệ thực tế.",
+      "phases": "Tham khảo khi nghĩ đến lịch trình chung. Hãy xác nhận thời gian và mong muốn của nhau trước khi hẹn.",
+      "advice": "Chọn một gợi ý phù hợp với hoàn cảnh hiện tại. Nếu khó dùng nguyên câu, bạn có thể đổi theo cách nói của mình.",
+      "forecast": "Mở đọc trước mục bạn quan tâm. Một số nội dung có thể không hiển thị nếu thiếu thông tin tương ứng."
     }
   },
   "save": {
     "person": "Lưu lại",
     "saved": "Đã lưu",
     "relationLabel": "Quan hệ",
-    "rowHint": "[VI-TODO] 저장하면 이 사람과의 오늘 궁합을 날마다 볼 수 있어요."
+    "rowHint": "Lưu lại để xem độ hợp hôm nay với người này mỗi ngày."
   },
   "personRelation": {
     "friend": "Bạn bè",
@@ -1520,101 +1520,101 @@
     "placeholder": "Chia sẻ xong, mọi người sẽ hiện ở đây",
     "anonymous": "Chưa có tên",
     "delete": "Xóa",
-    "addLabel": "[VI-TODO] 사람 추가",
-    "addTitle": "[VI-TODO] 사람 추가",
-    "addHint": "[VI-TODO] 이름만 적어도 되고, 생년월일을 더하면 궁합을 볼 수 있어요",
-    "addSave": "[VI-TODO] 추가하기",
-    "addNeedInput": "[VI-TODO] 이름이나 생년월일 중 하나는 넣어 주세요",
+    "addLabel": "Thêm người",
+    "addTitle": "Thêm người",
+    "addHint": "Bạn có thể chỉ nhập tên. Thêm ngày sinh để xem độ hợp.",
+    "addSave": "Thêm",
+    "addNeedInput": "Vui lòng nhập tên hoặc ngày sinh.",
     "addFirstCta": "Lưu người đầu tiên",
     "empty": "Chưa lưu người nào",
     "searchPlaceholder": "Tìm theo tên",
     "filterAll": "Tất cả",
-    "filterEmpty": "[VI-TODO] 해당하는 사람이 없어요",
+    "filterEmpty": "Không có người phù hợp",
     "todayTitle": "Người hợp hôm nay",
     "todayScore": "Hợp {score}",
-    "scoreLabel": "[VI-TODO] Độ hợp hôm nay",
-    "scoreName": "[VI-TODO] Độ hợp hôm nay {score}",
+    "scoreLabel": "Độ hợp hôm nay",
+    "scoreName": "Độ hợp hôm nay {score}",
     "todayEmpty": "Lưu vài người để mỗi ngày mở bảng xếp hạng hợp nhau",
     "oneSaved": "Bạn đã lưu một người",
     "addMoreCta": "Lưu thêm một người",
     "todayEmptyWithBirth": "Lưu từ 2 người để xem xếp hạng hợp nhau mỗi ngày · Chỉ người có ngày sinh mới được xếp hạng"
   },
   "personDetail": {
-    "title": "[VI-TODO] 사람 카드",
-    "notFound": "[VI-TODO] 저장한 사람을 찾을 수 없어요",
-    "back": "[VI-TODO] 사람 목록으로",
-    "openLabel": "[VI-TODO] 자세히 보기",
-    "todaySignal": "[VI-TODO] 오늘 이 사람과",
-    "needBirthForSignal": "[VI-TODO] 생년월일을 더하면 오늘 신호를 볼 수 있어요",
-    "lockedMoreSignals": "[VI-TODO] 월·일을 더하면 다섯 신호가 열려요",
-    "sparkTitle": "[VI-TODO] 지난 7일 궁합",
-    "sparkAria": "[VI-TODO] 지난 7일 궁합 추이 · 최고 {hi}, 최저 {lo}",
-    "meetupsTitle": "[VI-TODO] 함께한 모임",
-    "meetupsEmpty": "[VI-TODO] 아직 함께한 모임이 없어요 · 모임 궁합에서 만나면 여기에 쌓여요",
-    "linksTitle": "[VI-TODO] 더 보기",
-    "coupleLink": "[VI-TODO] 이 사람과 궁합 보기",
+    "title": "Thẻ thông tin",
+    "notFound": "Không tìm thấy người đã lưu.",
+    "back": "Về danh sách",
+    "openLabel": "Xem chi tiết",
+    "todaySignal": "Hôm nay với người này",
+    "needBirthForSignal": "Thêm ngày sinh để xem tín hiệu hôm nay.",
+    "lockedMoreSignals": "Thêm ngày và tháng sinh để xem năm tín hiệu.",
+    "sparkTitle": "Độ hợp trong 7 ngày qua",
+    "sparkAria": "Diễn biến độ hợp trong 7 ngày qua. Cao nhất {hi}, thấp nhất {lo}.",
+    "meetupsTitle": "Các buổi gặp chung",
+    "meetupsEmpty": "Chưa có buổi gặp chung. Các buổi gặp trong phần độ hợp cả nhóm sẽ được ghi lại ở đây.",
+    "linksTitle": "Xem thêm",
+    "coupleLink": "Xem độ hợp với người này",
     "sparkGrowing": "Dạo này nhịp của hai người đang lên",
     "sparkResting": "Một tuần lắng lại, rồi sẽ ấm lên",
     "deleteConfirm": "Bạn muốn xóa ‘{name}’? Không thể hoàn tác",
-    "deleteConfirmYes": "[VI-TODO] 삭제할게요",
-    "zodiacHint": "[VI-TODO] 생년을 알면 띠 궁합이 열려요",
-    "sparkToday": "[VI-TODO] 오늘",
-    "sparkBasis": "[VI-TODO] Những ngày trước khi lưu cũng được tính theo ngày sinh",
-    "todayScore": "[VI-TODO] {score}점"
+    "deleteConfirmYes": "Xóa",
+    "zodiacHint": "Thêm năm sinh để xem độ hợp con giáp.",
+    "sparkToday": "Hôm nay",
+    "sparkBasis": "Những ngày trước khi lưu cũng được tính theo ngày sinh",
+    "todayScore": "{score} điểm"
   },
   "settings": {
     "title": "Cài đặt",
-    "myInfo": "[VI-TODO] 내 정보",
-    "groupApp": "[VI-TODO] 앱",
-    "groupData": "[VI-TODO] 데이터",
-    "groupInfo": "[VI-TODO] 정보",
-    "notSet": "[VI-TODO] 미설정",
-    "rowBirth": "[VI-TODO] 생일",
-    "rowName": "[VI-TODO] 부르는 이름",
-    "rowHour": "[VI-TODO] 태어난 시간",
-    "rowGender": "[VI-TODO] Giới tính",
-    "genderFemale": "[VI-TODO] Nữ",
-    "genderMale": "[VI-TODO] Nam",
-    "selfNameHint": "[VI-TODO] 화면에서 나를 부를 이름이에요. 이 기기에 저장되며, 비우면 「나」로 표시해요. 이름을 확인한 뒤 저장해요.",
-    "selfNameSaved": "[VI-TODO] 이름을 저장했어요",
+    "myInfo": "Thông tin của tôi",
+    "groupApp": "Ứng dụng",
+    "groupData": "Dữ liệu",
+    "groupInfo": "Thông tin",
+    "notSet": "Chưa thiết lập",
+    "rowBirth": "Ngày sinh",
+    "rowName": "Tên gọi",
+    "rowHour": "Giờ sinh",
+    "rowGender": "Giới tính",
+    "genderFemale": "Nữ",
+    "genderMale": "Nam",
+    "selfNameHint": "Đây là tên gọi của bạn trên màn hình và được lưu trên thiết bị này. Nếu để trống, màn hình sẽ hiển thị “Tôi”. Hãy kiểm tra tên rồi lưu.",
+    "selfNameSaved": "Đã lưu tên",
     "language": "Ngôn ngữ",
-    "languageImmediate": "[VI-TODO] 화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.",
-    "langKo": "한국어",
+    "languageImmediate": "Chọn ngôn ngữ hiển thị. Lựa chọn sẽ được áp dụng ngay và màn hình được tải lại.",
+    "langKo": "Tiếng Hàn",
     "langVi": "Tiếng Việt",
     "country": "Quốc gia",
     "about": "Về Yeona",
     "placeholder": "Màn hình cài đặt sắp ra mắt",
-    "spicyShow": "[VI-TODO] Hiện thẻ cay",
-    "spicyShowHint": "[VI-TODO] Tắt để không hiện thẻ trêu đùa cay ở bất kỳ đâu",
-    "selfBirth": "[VI-TODO] Ngày sinh của tôi",
-    "selfBirthHint": "[VI-TODO] 오늘의 운과 궁합에 사용하는 내 생일이에요. 날짜와 달력을 확인한 뒤 저장해요. 이후 새로 계산하는 풀이에 반영돼요.",
-    "selfHour": "[VI-TODO] Giờ sinh (tùy chọn)",
-    "selfBirthSaved": "[VI-TODO] Đã lưu ngày sinh",
-    "deleteData": "[VI-TODO] Xóa dữ liệu của tôi",
-    "deleteHint": "[VI-TODO] Mọi người đã lưu và ghi chép sẽ bị xóa",
+    "spicyShow": "Hiện thẻ trêu đùa",
+    "spicyShowHint": "Tắt để không hiển thị thẻ trêu đùa ở bất cứ đâu.",
+    "selfBirth": "Ngày sinh của tôi",
+    "selfBirthHint": "Đây là ngày sinh dùng để xem vận hôm nay và độ hợp. Hãy kiểm tra ngày và loại lịch rồi lưu. Thông tin sẽ được dùng cho các lần diễn giải tính mới sau đó.",
+    "selfHour": "Giờ sinh (tùy chọn)",
+    "selfBirthSaved": "Đã lưu ngày sinh",
+    "deleteData": "Xóa dữ liệu của tôi",
+    "deleteHint": "Mọi người đã lưu và ghi chép sẽ bị xóa",
     "deleteConfirm": "Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác",
-    "deleteConfirmYes": "[VI-TODO] Xóa tất cả",
-    "exportData": "[VI-TODO] Xuất dữ liệu",
-    "exportHint": "[VI-TODO] Tải dữ liệu lưu trên thiết bị này thành tệp JSON · không gửi lên máy chủ",
-    "exportDone": "[VI-TODO] Đã tải tệp dữ liệu",
-    "exportFailed": "[VI-TODO] Hiện chưa xuất được. Vui lòng thử lại sau",
-    "terms": "[VI-TODO] Điều khoản sử dụng",
+    "deleteConfirmYes": "Xóa tất cả",
+    "exportData": "Xuất dữ liệu",
+    "exportHint": "Tải dữ liệu lưu trên thiết bị này thành tệp JSON. Dữ liệu không được gửi lên máy chủ.",
+    "exportDone": "Đã tải tệp dữ liệu",
+    "exportFailed": "Hiện chưa xuất được. Vui lòng thử lại sau",
+    "terms": "Điều khoản sử dụng",
     "version": "yeona {version}",
-    "privacy": "[VI-TODO] Chính sách quyền riêng tư",
-    "genderHelp": "[VI-TODO] 사주에서 10년 단위의 운세를 계산할 때 쓰는 정보예요. 입력하고 싶지 않으면 「몰라요」를 골라요. 선택을 바꿨다면 저장해요."
+    "privacy": "Chính sách quyền riêng tư",
+    "genderHelp": "Thông tin này được dùng để tính vận theo từng khoảng 10 năm trong tứ trụ. Nếu không muốn nhập, hãy chọn “Không rõ”. Nếu thay đổi lựa chọn, hãy lưu lại."
   },
   "legal": {
-    "privacyTitle": "[VI-TODO] Chính sách quyền riêng tư",
-    "termsTitle": "[VI-TODO] Điều khoản sử dụng",
-    "updatedAt": "[VI-TODO] Cập nhật lần cuối",
-    "unavailable": "[VI-TODO] Hiện chưa tải được nội dung chính sách. Vui lòng thử lại sau"
+    "privacyTitle": "Chính sách quyền riêng tư",
+    "termsTitle": "Điều khoản sử dụng",
+    "updatedAt": "Cập nhật lần cuối",
+    "unavailable": "Hiện chưa tải được nội dung chính sách. Vui lòng thử lại sau"
   },
   "ageGate": {
-    "title": "[VI-TODO] Khoan đã, xác nhận độ tuổi",
-    "body": "[VI-TODO] Yeona chỉ dành cho người từ {age} tuổi trở lên",
-    "confirm": "[VI-TODO] Tôi từ {age} tuổi trở lên",
-    "decline": "[VI-TODO] Chưa đủ tuổi",
-    "blocked": "[VI-TODO] Hẹn gặp lại khi bạn lớn hơn một chút"
+    "title": "Khoan đã, xác nhận độ tuổi",
+    "body": "Yeona chỉ dành cho người từ {age} tuổi trở lên",
+    "confirm": "Tôi từ {age} tuổi trở lên",
+    "decline": "Chưa đủ tuổi",
+    "blocked": "Hẹn gặp lại khi bạn lớn hơn một chút"
   },
   "card": {
     "bestMatch": "Cặp hợp nhất",
@@ -1658,11 +1658,11 @@
     "generic": "Có chút trục trặc",
     "notFound": "Không tìm thấy màn hình",
     "roomNotFound": "Không tìm thấy phòng",
-    "rateLimited": "[VI-TODO] Khoan đã, bạn thao tác hơi nhanh. Vui lòng thử lại sau giây lát."
+    "rateLimited": "Khoan đã, bạn thao tác hơi nhanh. Vui lòng thử lại sau giây lát."
   },
   "offline": {
-    "partyUnstable": "[VI-TODO] Kết nối không ổn định. Đang thử kết nối lại",
-    "retry": "[VI-TODO] Thử lại"
+    "partyUnstable": "Kết nối không ổn định. Đang thử kết nối lại",
+    "retry": "Thử lại"
   },
   "identity": {},
   "discovery": {
@@ -1678,7 +1678,7 @@
       "none": "Chưa chọn",
       "change": "Đổi",
       "changed": "Hoàn cảnh đã đổi rồi, cùng xem lại nhé",
-      "changeHelp": "[VI-TODO] 오늘 상황과 가까운 항목을 골라요. 바꾸면 그 상황에 맞춰 운세를 다시 보여드려요."
+      "changeHelp": "Chọn mục gần với hoàn cảnh hôm nay. Khi đổi mục, phần xem vận sẽ được hiển thị lại theo hoàn cảnh đó."
     },
     "chapter": {
       "title": "Hai bạn đang ở đoạn nào?",
@@ -1741,78 +1741,78 @@
       "focusLabel": "Điều bạn đang bận tâm hôm nay",
       "reveal": "Xem dòng chảy công việc"
     },
-    "hourHelp": "[VI-TODO] 모르면 추가하지 않고 운세를 봐도 괜찮아요."
+    "hourHelp": "Nếu không biết giờ sinh, bạn vẫn có thể xem vận mà không thêm."
   },
   "ritual": {
-    "cardAria": "[VI-TODO] {n}번째 카드",
-    "continue": "[VI-TODO] 이어서 보기",
-    "doneSub": "[VI-TODO] 오늘 고른 카드예요.\n다시 뽑는 건 내일부터 할 수 있어요.",
-    "doneTitle": "[VI-TODO] 오늘은 이미 뽑았어요",
-    "foldEntry": "[VI-TODO] 오늘의 카드 한 장 뽑기",
-    "foldEntrySub": "[VI-TODO] 세 장 중에 마음이 가는 쪽으로",
-    "oneCard": "[VI-TODO] 오늘의 한 장",
-    "open": "[VI-TODO] 이 카드 열기",
-    "pairHeadline": "[VI-TODO] 상대 카드가 뒤집힌 채 기다려요",
-    "pairLinkTtl": "[VI-TODO] 링크는 6시간 뒤 사라져요",
-    "pairNoPeek": "[VI-TODO] 먼저 열어보는 건 없어요.",
-    "pairPicked": "[VI-TODO] {name} · 골랐어요",
-    "pairResend": "[VI-TODO] 다시 보내기",
-    "pairSub": "[VI-TODO] {name}님이 카드를 고르면 둘이 같이 열려요.",
-    "pairTitle": "[VI-TODO] 두 사람의 카드",
-    "pairWaiting": "[VI-TODO] {name} · 기다리는 중",
-    "pickSub": "[VI-TODO] 고민하지 말고, 지금 눈이 먼저 간 쪽으로",
-    "pickTitle": "[VI-TODO] 마음이 가는 카드를 한 장 골라요",
-    "reopen": "[VI-TODO] 오늘 카드 다시 보기",
-    "sameBack": "[VI-TODO] 셋 다 같은 뒷면이에요. 고른 순서만 오늘의 것이 돼요",
-    "skip": "[VI-TODO] 카드 없이 오늘 보기",
-    "thisOne": "[VI-TODO] 이걸로",
-    "today": "[VI-TODO] 오늘",
-    "tomorrowAgain": "[VI-TODO] 다시 뽑기는 내일부터",
-    "tomorrowOpens": "[VI-TODO] 내일 새 카드가 열려요",
-    "resultHelp": "[VI-TODO] 오늘 고른 카드의 문장이에요. 내 하루에 적용해 보고 싶은 행동 하나를 떠올려봐요. 「이어서 보기」를 누르면 오늘 화면으로 이동해요."
+    "cardAria": "Lá bài thứ {n}",
+    "continue": "Xem tiếp",
+    "doneSub": "Đây là lá bài bạn chọn hôm nay.\nBạn có thể rút lại từ ngày mai.",
+    "doneTitle": "Hôm nay bạn đã rút bài",
+    "foldEntry": "Rút một lá bài hôm nay",
+    "foldEntrySub": "Chọn một trong ba lá bạn thích",
+    "oneCard": "Lá bài hôm nay",
+    "open": "Mở lá này",
+    "pairHeadline": "Lá bài của người ấy đang úp, chờ mở",
+    "pairLinkTtl": "Liên kết hết hiệu lực sau 6 giờ",
+    "pairNoPeek": "Không ai được mở xem trước.",
+    "pairPicked": "{name} đã chọn",
+    "pairResend": "Gửi lại",
+    "pairSub": "Khi {name} chọn bài, cả hai lá sẽ cùng mở.",
+    "pairTitle": "Lá bài của hai người",
+    "pairWaiting": "Đang chờ {name}",
+    "pickSub": "Chọn lá bài có một câu để tham khảo hôm nay. Sau khi chọn một lá, hãy nhấn “Mở lá này”.",
+    "pickTitle": "Chọn một lá bài bạn thích",
+    "reopen": "Xem lại bài hôm nay",
+    "sameBack": "Mặt sau giống nhau nhưng mỗi vị trí là một lá khác nhau. Sau khi mở, bạn sẽ xem lại cùng lá đó trong hôm nay.",
+    "skip": "Xem hôm nay không rút bài",
+    "thisOne": "Chọn lá này",
+    "today": "Hôm nay",
+    "tomorrowAgain": "Từ mai có thể rút lại",
+    "tomorrowOpens": "Ngày mai có lá bài mới",
+    "resultHelp": "Từ lá bài đã chọn hôm nay, hãy nghĩ đến một việc bạn có thể áp dụng trong ngày."
   },
   "stage": {
     "chip": {
-      "meet": "[VI-TODO] 사람 사이에서 오늘 어떨까",
-      "busy": "[VI-TODO] 하려던 일, 지금 밀어붙여도 될까"
+      "meet": "Hôm nay quan hệ với mọi người thế nào?",
+      "busy": "Giờ có nên tiếp tục việc đã định?"
     },
-    "go": "[VI-TODO] 이걸로 볼게요",
-    "loading": "[VI-TODO] 읽는 중이에요",
-    "skip": "[VI-TODO] 고르지 않고 바로 보기",
-    "sub": "[VI-TODO] 고른 쪽으로 이야기가 달라져요",
-    "title": "[VI-TODO] 오늘 궁금한 건?"
+    "go": "Xem mục này",
+    "loading": "Đang đọc nội dung",
+    "skip": "Xem ngay không chọn",
+    "sub": "Chọn việc gặp gỡ mọi người hoặc việc cần làm, rồi nhấn “Xem mục này”. Nếu khó chọn, hãy nhấn “Xem ngay không chọn”.",
+    "title": "Chọn điều bạn muốn biết hôm nay"
   },
   "v2room": {
-    "inviteQ": "[VI-TODO] 함께 볼 사람을 불러 볼까요?",
-    "locked": "[VI-TODO] 상대가 들어오면 두 사람의 관계가 열려요",
-    "waiting": "[VI-TODO] 상대를 기다리고 있어요",
-    "headChip": "[VI-TODO] 함께 보는 방 · {name}",
-    "joinQ": "[VI-TODO] 생일을 알려 주세요",
-    "joinSub": "[VI-TODO] 넣은 생일로 두 사람의 관계를 같이 봐요",
-    "joinCta": "[VI-TODO] 들어가기",
-    "unlocked": "[VI-TODO] 상대가 들어왔어요. 이제 같이 볼 수 있어요",
-    "resumeQ": "[VI-TODO] 아직 열려 있는 방이 있어요",
-    "resumeCta": "[VI-TODO] 이어서 보기",
-    "gone": "[VI-TODO] 이 방은 이미 사라졌어요",
-    "cantOpen": "[VI-TODO] 이 방은 열 수 없어요",
-    "dayChip": "[VI-TODO] {date}에 연 방",
-    "dayFrameMe": "[VI-TODO] 그날의 나",
-    "dayFrameThem": "[VI-TODO] 그날의 {name}",
-    "openHint": "[VI-TODO] 상대 생일을 몰라도 같이 볼 수 있어요",
-    "openCta": "[VI-TODO] 초대 링크로 같이 보기",
-    "revealWait": "[VI-TODO] {name}님이 고르면 같이 열어요",
-    "revealBoth": "[VI-TODO] {name}님도 골랐어요",
-    "revealSolo": "[VI-TODO] 혼자 먼저 열기"
+    "inviteQ": "Gửi liên kết mời hoặc mã vào phòng cho người ấy.",
+    "locked": "Khi người ấy vào phòng, hai bạn có thể xem độ hợp.",
+    "waiting": "Người ấy chưa vào phòng.",
+    "headChip": "Phòng cùng xem với {name}",
+    "joinQ": "Nhập ngày sinh của bạn.",
+    "joinSub": "Ngày sinh và thông tin bổ sung bạn nhập được gửi đến máy chủ để xem độ hợp với người mời.",
+    "joinCta": "Vào phòng",
+    "unlocked": "Người ấy đã vào phòng. Giờ hai bạn có thể xem độ hợp.",
+    "resumeQ": "Bạn có thể xem tiếp độ hợp trong phòng đang sử dụng.",
+    "resumeCta": "Xem tiếp",
+    "gone": "Phòng này không còn sử dụng được. Hãy tạo phòng mới từ màn hình đầu.",
+    "cantOpen": "Không xác nhận được thông tin phòng này. Hãy quay về màn hình đầu để bắt đầu lại.",
+    "dayChip": "Phòng mở ngày {date}",
+    "dayFrameMe": "Vận của tôi vào ngày mở phòng",
+    "dayFrameThem": "Vận của {name} vào ngày mở phòng",
+    "openHint": "Ngày sinh và giờ bạn nhập được gửi đến máy chủ để tạo phòng cùng xem độ hợp. Người được mời sẽ tự nhập ngày sinh của họ.",
+    "openCta": "Mời người cùng xem",
+    "revealWait": "Chưa xác nhận được {name} đã bắt đầu xem độ hợp. Hãy giữ màn hình này mở nếu muốn cùng xem. Để mở màn hình của bạn trước, hãy nhấn “Xem bài trước”.",
+    "revealBoth": "{name} cũng đã bắt đầu xem độ hợp. Khi đếm ngược kết thúc, lá bài trên màn hình của bạn sẽ tự mở.",
+    "revealSolo": "Xem bài trước"
   },
   "flow": {
-    "birthGateTitle": "[VI-TODO] 내 생일 정보가 필요해요",
-    "birthGateBody": "[VI-TODO] 이 내용을 보려면 내 생일 정보가 필요해요. 홈으로 돌아가 설정에서 생일을 입력해요. 입력을 마친 뒤 다시 열어요.",
-    "doorTitle": "[VI-TODO] 보고 싶은 내용을 골라요",
-    "doorBody": "[VI-TODO] 내 운세를 보거나 두 사람의 궁합을 살펴봐요. 상대의 오늘 운세와 여러 사람의 관계도 볼 수 있어요. 자세한 내 사주 풀이가 궁금하면 리포트를 골라요.",
-    "doorToday": "[VI-TODO] 오늘 운세를 봐요",
-    "doorCouple": "[VI-TODO] 두 사람의 궁합을 봐요",
-    "doorCurious": "[VI-TODO] 상대의 오늘 운세를 봐요",
-    "doorReport": "[VI-TODO] 내 사주 풀이를 읽어요",
-    "doorBoard": "[VI-TODO] 여러 사람의 관계를 봐요"
+    "birthGateTitle": "Cần ngày sinh của bạn",
+    "birthGateBody": "Cần thông tin ngày sinh của bạn để xem nội dung này. Hãy về trang chủ và nhập ngày sinh trong cài đặt, rồi mở lại nội dung.",
+    "doorTitle": "Chọn nội dung bạn muốn xem",
+    "doorBody": "Bạn có thể xem vận của mình và độ hợp của hai người. Bạn cũng có thể chọn xem quan hệ của nhiều người hoặc phần luận tứ trụ chi tiết.",
+    "doorToday": "Xem vận hôm nay",
+    "doorCouple": "Xem độ hợp hai người",
+    "doorCurious": "Xem vận hôm nay của người ấy",
+    "doorReport": "Đọc phần luận tứ trụ của tôi",
+    "doorBoard": "Xem quan hệ trong nhóm"
   }
 }

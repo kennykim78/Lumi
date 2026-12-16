@@ -3,6 +3,7 @@
  * 관측 밖: OS 키보드·낭독기·원어민 검수·다크·생일 달력 내부 7열(이번 시안 밖).
  */
 import test from 'node:test';
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -207,7 +208,7 @@ test('SE2 생일/생시 공통 원복, 성별 null 미선택→몰라요→null 
 
 test('SE3 언어 안내 ko/vi · 버튼 0 · 선택 즉시 저장/reload · 360/390',async()=>{
   assert.equal(dict.ko.settings.languageImmediate,'화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.'); // 0451③ 설명체
-  assert.equal(dict.vi.settings.languageImmediate,'[VI-TODO] 화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.'); // 0451③ vi 도 임시 표지 + 설명체
+  assert.equal(beforeViFill('i18n/vi.json',dict.vi).settings.languageImmediate,'[VI-TODO] 화면에 사용할 언어를 골라요. 고르면 바로 적용되고 화면을 다시 불러와요.'); // 0488을 되돌려 0451③ 원본 잠금 유지
   const browser=await launch();
   const rounds=[];
   try { for(const width of [360,390]) for(let n=0;n<3;n++) {

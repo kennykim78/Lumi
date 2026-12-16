@@ -5,6 +5,7 @@ import { afterCoupleCopy, beforeCoupleCopy } from '../tools/measure/0451-couple-
  * 미관측: 라우터·실기기·스크린리더·서버. 정본은 기존 카드/머리를 생략하므로 전체 픽셀 비교 안 함.
  */
 import test from 'node:test';
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
@@ -22,7 +23,7 @@ test('C1 정본 새 키 3개·vi 표지, faceNote2 삭제·공용 키 보존', (
     ko: ['궁합 시작하기', '주사위 굴리기', '주사위를 굴려 두 사람의 끌림을 확인해요.'],
     vi: ['[VI-TODO] Bắt đầu xem độ hợp nhau', '[VI-TODO] Gieo xúc xắc', '[VI-TODO] Gieo xúc xắc để xem sức hút giữa hai người.'],
   })) {
-    const d = dict(lang);
+    const d = beforeViFill(`i18n/${lang}.json`, JSON.parse(read(`i18n/${lang}.json`))).v2steps;
     assert.deepEqual([d.coupleStart, d.coupleDice, d.coupleDiceHint], lang === 'ko' ? expected.map((text,i)=>afterCoupleCopy(['v2steps.coupleStart','v2steps.coupleDice','v2steps.coupleDiceHint'][i],text)) : expected);
     assert.equal('faceNote2' in d, false);
     assert.equal(d.actDice, lang === 'ko' ? '굴리기' : '[VI-TODO] Gieo');

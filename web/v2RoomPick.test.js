@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy as afterW2Copy, beforeCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 import { afterW6Copy } from '../tools/measure/0451-w6-copy.mjs';
 const afterCoupleCopy = (key, value) => afterW6Copy(key, afterW2Copy(key, value));
@@ -27,7 +28,7 @@ import { pickTwo } from './screens/v2-couple-steps.js';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
-const VI = JSON.parse(read('i18n/vi.json'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const J = (x) => JSON.stringify(x);
 const D = '2026-11-14';
 

@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * **AGG-W ② 전용 잠금**(감독 0434 §6-2 · §6-3 · §6-4) — 집계 카드의 제목 갈래(A 「많이」 / B 「여러 성향이 섞인 모임이에요」)와
  * 집계 줄 다섯의 글자 · 금지어 · 조사 · 낭독/카드 같은 글자.
@@ -23,7 +24,7 @@ import { recitalPages } from './boardRecital.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const vi = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
 const PLAIN = readFileSync(join(ROOT, '.Lumi_doc/spec-v2/plain-words.md'), 'utf8');
 
 const dig = (o, key) => key.split('.').reduce((n, p) => (n == null ? undefined : n[p]), o);

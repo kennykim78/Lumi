@@ -1,3 +1,4 @@
+import {beforeViFill} from '../../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * C199 — 생일 오류 문장 세 갈래(판정 0400 §6 · §7-2 · OPEN-1 (199)).
  *
@@ -22,7 +23,7 @@ import * as BF from './birthField.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
-const VI = JSON.parse(readFileSync(join(ROOT, 'i18n', 'vi.json'), 'utf8'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n', 'vi.json'), 'utf8')));
 const src = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 const ASOF = '2026-11-03';

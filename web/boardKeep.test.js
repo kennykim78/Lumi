@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * 「이 판을 남겨 두기」(0431 §3 ⓔ · FX-D) 잠금 — Event 14d 의 「이 결과 저장」 버튼이 그 방 `lumi:history` 기록에 `kept:true` 를 단다.
  *
@@ -22,7 +23,7 @@ import { installFakeDom, byClass, makeT } from './boardQueueHarness.js';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
-const VI = JSON.parse(read('i18n/vi.json'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const t = makeT(KO);
 
 installFakeDom();

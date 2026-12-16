@@ -4,6 +4,7 @@
  * 실기기 키보드·낭독기·다크는 관측하지 않는다.
  */
 import test from 'node:test';
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -59,7 +60,7 @@ async function open(browser, width) {
 
 test('B1 정본 ko/vi 새 안내 문구', () => {
   assert.equal(dict.ko.birth.pickYearMonthFirst, '먼저 연도와 월을 골라 주세요.');
-  assert.equal(dict.vi.birth.pickYearMonthFirst, '[VI-TODO] Hãy chọn năm và tháng trước.');
+  assert.equal(beforeViFill('i18n/vi.json', dict.vi).birth.pickYearMonthFirst, '[VI-TODO] Hãy chọn năm và tháng trước.');
 });
 
 test('B2 양·음력 연/월 전 안내 ↔ 실제 날짜 · 셀렉트 48 · 요일 13/18 muted', async () => {

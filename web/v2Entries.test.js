@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * v2 면 입구 셋 + 「나」 성별 칸 잠금 — 판정 0394 §3-3 EN · 판 RC30-T(21a · 21b · 21c · 21c-go · 21d).
@@ -30,7 +31,7 @@ import { openReportOf } from './screens/v2-report-sections.js';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const KO = JSON.parse(read('i18n/ko.json'));
-const VI = JSON.parse(read('i18n/vi.json'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const at = (o, k) => k.split('.').reduce((n, p) => (n == null ? undefined : n[p]), o);
 /** 주석을 벗긴 코드(「말하는 줄」은 하는 줄이 아니다). */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');

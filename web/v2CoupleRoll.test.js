@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import { afterCoupleCopy } from '../tools/measure/0451-couple-copy-expectations.mjs';
 /**
  * 궁합 면 걸음 ① **굴린 뒤** 잠금 — ★판정 `0332 §9-1` D3 · §9 네 자리 결정 1 · 컴프 RC21-I `13b`(굴린 뒤) · 정본 `7e` ④(굴리기 전).
@@ -42,7 +43,7 @@ import { signal0KeyOf } from './v2CuriousKeys.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const VI = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
 const PACK = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
 /* 2026-12-14 (f) — 본문은 날마다 다른 표현이 선다. 기대 글자도 같은 날·같은 두 사람 값으로 고른다. */
 const ALT = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/couplealt.json'), 'utf8'));

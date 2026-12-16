@@ -3,6 +3,7 @@
  * 날짜·anonId·멤버 고정, 레이아웃 원자료 3회 비교. 미관측: 실기기/스크린리더/실서버.
  */
 import test from 'node:test';
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
@@ -68,7 +69,7 @@ const members = Array.from({ length: 8 }, (_, i) => ({ initial: String(i), name:
 
 test('ROOM-1 party.creating: 정본 ko/vi 값과 VI-TODO 보존', () => {
   assert.equal(dict('ko').party.creating, '방을 만들고 있어요');
-  assert.equal(dict('vi').party.creating, '[VI-TODO] Đang tạo phòng…');
+  assert.equal(beforeViFill('i18n/vi.json', dict('vi')).party.creating, '[VI-TODO] Đang tạo phòng…');
 });
 
 test('ROOM-2 실제 생성 함수: 진행/중복 방지/실패/429/재시도/성공, 요청 증가 0', async t => {

@@ -1,3 +1,4 @@
+import {beforeViFill} from './0488-vi-fill-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,7 +11,7 @@ import {v2PersonOf} from '../../web/lunarCalendar.js';
 import {receivedText,reportTexts,reportJudgeOf} from '../../web/screens/v2-report-sections.js';
 import {initI18n} from '../../web/i18nClient.js';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
-const json=p=>JSON.parse(read(p));
+const json=p=>beforeViFill(p,JSON.parse(read(p)));
 const RP='content/ko/_v2/report.json',KO='i18n/ko.json',VI='i18n/vi.json';
 const PACK=json(RP),KODICT=json(KO);
 const plain=json('tools/copy-plain.baseline.json');

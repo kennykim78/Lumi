@@ -1,3 +1,4 @@
+import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * **옛 파티 보드 집계 카드 글자 잠금**(0429 §4 행 6 · R4-B2 · 반입본 `22a`~`22c` + 감독 확정 「B2 글자」).
  *
@@ -18,7 +19,7 @@ import { aggregateVerdict, MIN_EITHER_SIDE } from '../engine/aggregate.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ko = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
-const vi = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
+const vi = beforeViFill('i18n/vi.json', JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8')));
 const roomPhp = readFileSync(join(ROOT, 'api/room.php'), 'utf8');
 
 const dig = (o, key) => key.split('.').reduce((n, p) => (n == null ? undefined : n[p]), o);
