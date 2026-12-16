@@ -127,7 +127,7 @@ function installBootGuard(w, d, T) {
   t1 = w.setTimeout(function () { show('slow'); }, Math.max(0, 8000 - since));
   t2 = w.setTimeout(function () { w.clearTimeout(t1); show('fail'); }, Math.max(0, 20000 - since));
   w.__boot = { ready: ready, fail: fail };
-})(window, document, {"ko":{"loading":"불러오는 중…","retry":"다시 시도","failed":"화면을 불러오지 못했어요"},"vi":{"loading":"Đang tải…","retry":"Thử lại","failed":"[VI-TODO] Không tải được màn hình."}});
+})(window, document, {"ko":{"loading":"불러오는 중…","retry":"다시 시도","failed":"화면을 불러오지 못했어요"},"vi":{"loading":"Đang tải…","retry":"Thử lại","failed":"Không tải được màn hình."}});
 </script>
 <!-- boot-guard:head:end -->
     <link rel="stylesheet" href="./assets/tokens.css?v=20261214" />
@@ -174,7 +174,7 @@ function installBootGuard(w, d, T) {
 <noscript>
   <div class="bg-box bg-nojs">
     <p class="bg-js" lang="ko">이 서비스를 이용하려면 JavaScript를 켜 주세요.</p>
-    <p class="bg-js" lang="vi">[VI-TODO] Vui lòng bật JavaScript để sử dụng dịch vụ.</p>
+    <p class="bg-js" lang="vi">Vui lòng bật JavaScript để sử dụng dịch vụ.</p>
   </div>
 </noscript>
 <!-- boot-guard:body:end -->
