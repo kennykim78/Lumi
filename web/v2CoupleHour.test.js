@@ -285,6 +285,12 @@ async function scenario(browser, base, how) {
     await page.locator('.v2-steps__picker [data-face="none"]').click({ timeout: 20000 });
     await page.locator('[data-couple-step]').first().waitFor({ state: 'attached' });
     const after = await page.evaluate(screenInPage);
+    /* ★요청이 멎은 뒤에 닫는다 — v2Art 의 CSS 는 `@import` 로 늦게 한 장 더 부른다. 걸음이 서자마자 닫으면 판마다
+       요청 목록이 갈린다(CI b8709183: `v2-art-tokens.css` 한 줄 차이로 H0b·H1 빨강). 대기는 노드 쪽(페이지 시계는 고정). */
+    for (let seen = -1; seen !== reqs.length;) {
+      seen = reqs.length;
+      await new Promise((r) => setTimeout(r, 500));
+    }
     return { how, before, after, steps, reqs, sockets, errors };
   } finally {
     await ctx.close();
