@@ -31,9 +31,11 @@
    ⛔걸음 팩(`step`)에 안 넣었다: 그 팩은 **재료표가 주소를 정하는** 자리이고 이 문장은 §4 소관이다. */
 /* ★`couplealt` 가 늘었다(2026-12-14 · design_1213b (f)) — 궁합 면 문장의 다른 표현(손으로 앉힌 팩 · 슬롯 예산 밖 ·
    키 = couplealt.<걸음 팩 키>.<n>). 원래 문장은 `step` 팩에 그대로 있고 `web/v2CoupleRotate.js` 가 날마다 하나를 고른다. */
+import { getLanguage } from './i18nClient.js';
+
 export const V2_PACKS = Object.freeze(['step', 'report', 'tarot', 'ganji', 'board', 'couplealt']);
 
-/** Supported pack locales. Callers still default to Korean until they pass a locale. */
+/** Supported pack locales. `loadV2Pack` defaults to the current UI language. */
 export const V2_LOCALES = Object.freeze(['ko', 'vi']);
 
 /** fetch와 본문 읽기 전체의 제한시간. 시험에서는 가짜 시계로 진행한다. */
@@ -63,10 +65,10 @@ export function v2PackUrl(name, locale = 'ko') {
  *   · **못 가져왔다/못 읽었다**(404·네트워크·파싱) → **`null`**. 그건 **환경**이고, 부르는 쪽이 빈 화면을 고를 수 있어야 한다.
  *
  * @param {string} name `V2_PACKS` 중 하나
- * @param {string} [locale='ko']
+ * @param {string} [locale] defaults to the current UI language
  * @returns {Promise<Record<string,string>|null>}
  */
-export function loadV2Pack(name, locale = 'ko') {
+export function loadV2Pack(name, locale = getLanguage()) {
   const url = v2PackUrl(name, locale);          // ★먼저 던진다 — 캐시에 쓰레기를 안 남긴다
   const key = `${locale}/${name}`;
   return cached(key, url);

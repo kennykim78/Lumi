@@ -12,7 +12,9 @@ import { stepTwoReaction } from './screens/v2-today-steps.js';
 import { openToday, ready, BASE } from './rc40TodayHarness.js';
 const OUT=process.env.RC40_TODAY_OUT;
 const json=async p=>JSON.parse(await readFile(new URL(`../${p}`,import.meta.url),'utf8'));
-const pack=await json('content/ko/_v2/step.json'), ganji=await json('content/ko/_v2/ganji.json');
+// The v2 packs follow the UI language, so expected strings come from the same language's pack.
+const packs={ko:await json('content/ko/_v2/step.json'),vi:await json('content/vi/_v2/step.json')};
+const ganjis={ko:await json('content/ko/_v2/ganji.json'),vi:await json('content/vi/_v2/ganji.json')};
 const dict={ko:await json('i18n/ko.json'),vi:await json('i18n/vi.json')};
 async function artifact(page,name,raw) {
   if(!OUT)return;
@@ -51,7 +53,7 @@ test('T1 RC41 주사위 결과 면 유지 · 나머지 장식 DOM 0 · 결과 �
       assert.equal(after.shapes,0,'행동 뒤 장식은 DOM에서 제거');
       assert.equal(after.dice,sample.instrument==='dice'?1:0,'RC41 주사위 결과 면은 남는다');
       assert.equal(after.nextAfter,true,'반응 카드 다음에 같은 흐름의 다음');
-      const expected=stepTwoReaction(pack,judgeToday({birth:sample.birth,hour:sample.hour,when:sample.when},{}),sample.instrument,ganji);
+      const expected=stepTwoReaction(packs[lang],judgeToday({birth:sample.birth,hour:sample.hour,when:sample.when},{}),sample.instrument,ganjis[lang]);
       if(sample.instrument==='dice')assert.equal(after.dieFace,dict[lang].v2steps.rc41.animal[judgeToday({birth:sample.birth,hour:sample.hour,when:sample.when},{}).flow.day.pillar.branch]);
       assert.ok(after.reaction.text.includes(expected.interp));
       if(expected.signal)assert.ok(after.reaction.text.includes(expected.signal));

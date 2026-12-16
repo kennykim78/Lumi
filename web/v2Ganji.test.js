@@ -68,6 +68,16 @@ test('J2 ★★기둥은 두 자 · 일간은 천간 + 오행 — 04장 예시(�
   assert.equal([...dayStemName(GANJI, 9, EL)].length, 2);
 });
 
+test('J2-vi: names take a space and element names are whole words', () => {
+  const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+  const pack = read(`content/vi/_v2/${PACK}.json`);
+  const element = read('i18n/vi.json').element;
+  const label = (el) => element[el];
+  assert.equal(pillarName(pack, { stem: 0, branch: 0 }), `${pack['ganji.stem.0']} ${pack['ganji.branch.0']}`);
+  assert.equal(dayStemName(pack, 0, label), `${pack['ganji.stem.0']} ${element[STEM_EL[0]]}`);
+  assert.throws(() => dayStemName(pack, 0, (el) => `element.${el}`), /bad element label/);
+});
+
 test('J3 ★모르면 터진다 — 없는 번호·빈 팩·정수 아닌 것', () => {
   assert.throws(() => pillarName(GANJI, { stem: 10, branch: 0 }), /pack key missing/);
   assert.throws(() => pillarName(GANJI, { stem: 0, branch: 12 }), /pack key missing/);

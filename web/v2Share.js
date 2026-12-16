@@ -31,7 +31,9 @@ const PLACEHOLDER = /\{[^{}]*\}/;
 export function todayShareSentence(final) {
   checkSentence(final, 'final');
   const first = /^(.+?[.!?])(?:\s|$)/u.exec(final.trim());
-  if (!first || [...first[1]].length > 45) throw new Error('v2Share: invalid today summary');
+  // 45 is the Korean limit. Latin-script sentences are longer per meaning (vi packs: up to 92, 3 of 4 card lines).
+  const max = first && /\p{Script=Hangul}/u.test(first[1]) ? 45 : 100;
+  if (!first || [...first[1]].length > max) throw new Error('v2Share: invalid today summary');
   return first[1];
 }
 

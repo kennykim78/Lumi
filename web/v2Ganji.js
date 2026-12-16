@@ -42,7 +42,12 @@ export function pillarName(pack, pillar) {
   if (!pillar || !Number.isInteger(pillar.stem) || !Number.isInteger(pillar.branch)) {
     throw new TypeError('v2Ganji: pillar needs integer stem/branch');
   }
-  return pick(pack, stemKey(pillar.stem)) + pick(pack, branchKey(pillar.branch));
+  return joinName(pick(pack, stemKey(pillar.stem)), pick(pack, branchKey(pillar.branch)));
+}
+
+/** Hangul names are written together ("갑자"); Latin-script names take a space ("Giáp Tý"). */
+function joinName(head, tail) {
+  return /\p{Script=Hangul}/u.test(head) ? head + tail : `${head} ${tail}`;
 }
 
 /**
@@ -64,8 +69,10 @@ export function dayStemName(pack, dayStem, elementLabel = (el) => t(`element.${e
   if (!el) throw new Error(`v2Ganji: engine has no element for stem ${dayStem}`);
   const label = elementLabel(el);
   /* ⛔오행 글자가 없거나 **키가 그대로 돌아오면** 번호·키를 쓰지 않는다 — 터뜨린다(조용한 오답 금지). */
-  if (typeof label !== 'string' || !label || [...label].length !== 1) {
-    throw new Error(`v2Ganji: element label for '${el}' is not one letter — got '${label}'`);
-  }
-  return pick(pack, stemKey(dayStem)) + label;
+  const stem = pick(pack, stemKey(dayStem));
+  // Hangul pack: exactly one letter. Other scripts: a word, but never the echoed i18n key.
+  const ok = typeof label === 'string' && !!label && label !== `element.${el}`
+    && (!/\p{Script=Hangul}/u.test(stem) || [...label].length === 1);
+  if (!ok) throw new Error(`v2Ganji: bad element label for '${el}' — got '${label}'`);
+  return joinName(stem, label);
 }
