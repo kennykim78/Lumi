@@ -102,6 +102,13 @@ test('C2 실제 화면: 선택·굴리기·복원/없음, 정본 글자·옷, ko
     if (lang === 'ko') {
       compStart.text = afterCoupleCopy('v2steps.coupleStart', compStart.text);
       compHint.text = afterCoupleCopy('v2steps.coupleDiceHint', compHint.text);
+    } else {
+      // 정본 시안의 vi 는 [VI-TODO] 자리표시다 — 번역 전 사전과 같은지 본 뒤 0488 번역으로 갈음한다.
+      const before = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json'))).v2steps;
+      for (const [shot, key] of [[compStart, 'coupleStart'], [compRoll, 'coupleDice'], [compHint, 'coupleDiceHint']]) {
+        assert.equal(shot.text, before[key], `vi 정본 ${key}`);
+        shot.text = d[key];
+      }
     }
     for (let run = 0; run < 3; run++) {
       await page.goto('http://yeona.test/__couple');
