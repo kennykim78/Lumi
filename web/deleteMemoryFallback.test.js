@@ -113,10 +113,13 @@ function sceneInPage() {
   const vis = (el) => !!el && el.getBoundingClientRect().height > 0;
   const step = document.querySelector('[data-couple-step="attract"]');
   if (!step) return { error: 'no attract step' };
-  const die = step.querySelector('.v2-shape--dice');
+  /* v2Art 켬: 주사위 = 점 9칸 격자(켠 눈 5 = 멈춤 · 3 = 굴리기 전). */
+  const die = step.querySelector('.v2-shape--dice, .v2-art-die');
+  const on = die ? die.querySelectorAll('.v2-art-pip.on').length : 0;
   return {
     rolled: step.getAttribute('data-rolled'),
-    die: die ? (die.classList.contains('v2-shape--acted') ? 'acted' : 'idle') : null,
+    die: !die ? null : die.classList.contains('v2-art-die') ? (on === 5 ? 'acted' : on === 3 ? 'idle' : `art-on-${on}`)
+      : (die.classList.contains('v2-shape--acted') ? 'acted' : 'idle'),
     rollVisible: vis(step.querySelector('.v2-step__act')),
   };
 }
@@ -179,6 +182,7 @@ async function oneRun(browser, base) {
   /* 궁합 면 — 굴린다(장면이 폴백에 앉는다). */
   await enterCouple(page);
   await page.locator('[data-couple-step="attract"] .v2-step__act').click();
+  await page.locator('[data-couple-step="attract"][data-rolled="1"]').waitFor({ state: 'attached' });
   const rolled = await page.evaluate(sceneInPage);
   /* 대조군 — 삭제 전 같은 사람을 다시 열면 굴린 장면(폴백 복원이 산다). */
   await enterCouple(page);

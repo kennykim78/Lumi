@@ -79,7 +79,8 @@ const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 
 test('A1 default/config off, URL cannot enable, local override can',()=>{
   assert.equal(parseFeatures(null).v2Art,false);
-  for(const country of ['kr','vn'])assert.equal(JSON.parse(read('locale/'+country+'/config.json')).features.v2Art,false);
+  // Kenny 12/16: 한국만 켠다. 베트남은 [VI-TODO] 가 남아 꺼 둔다.
+  for(const [country,on] of [['kr',true],['vn',false]])assert.equal(JSON.parse(read('locale/'+country+'/config.json')).features.v2Art,on,country);
   applyFlagOverrides('?test=v2Art');assert.equal(flag('v2Art'),false);
   enable();assert.equal(flag('v2Art'),true);
 });
@@ -143,6 +144,15 @@ test('A9 shared action locks repeated input and always completes exactly once',a
   v2ArtRun(button,die,'dice',()=>count++);await flush();
   ctx.mock.timers.tick(799);await flush();assert.equal(count,0);
   ctx.mock.timers.tick(1);await promise;assert.equal(count,1);assert.equal(button.disabled,false);assert.equal(button.getAttribute('aria-busy'),null);
+});
+test('A9b a decorative fade never swallows input while it plays',async ctx=>{
+  enable();ctx.mock.timers.enable({apis:['setTimeout']});
+  for(const kind of ['fade','fadeOut']){
+    const step=new Node('div');let taps=0;step.addEventListener('click',()=>taps++);
+    const promise=v2ArtRun(step,step,kind);step.click();
+    assert.equal(taps,1,kind);assert.ok(!step.disabled,kind);assert.equal(step.getAttribute('aria-busy'),null,kind);
+    await flush();ctx.mock.timers.tick(160);await promise;
+  }
 });
 test('A10 actual couple roll handler delays existing result, saves once, and restored scene never rolls',async ctx=>{
   enable();ctx.mock.timers.enable({apis:['setTimeout']});

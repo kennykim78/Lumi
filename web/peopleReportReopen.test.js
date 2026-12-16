@@ -65,6 +65,8 @@ const HEAD_BC_BOX_SHA256 = '75c32036eb98b78d4cc9787d1f802aebec530aeba52f89396bf0
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',
+  /* HEAD 상자 바이트 가드 — 그림 층(v2Art)은 끈 화면에 고정한다. 켠 화면은 v2Art.test.js A14 가 본다. */
+  'lumi:flagOverrides': JSON.stringify({ v2Art: false }),
   'lumi:ageConfirmed': '1',
   'lumi:selfBirth': '1990-01-01',
   'lumi:people': JSON.stringify([{ id: 'p2', nickname: 'SY', birth: '1994-03-02', relation: 'date' }]),

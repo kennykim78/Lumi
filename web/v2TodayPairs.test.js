@@ -104,7 +104,8 @@ function measureInPage({ labels, counts, groupHeads }) {
     const n = nextVis(lab);
     if (!n) return false;
     const v = txt(n);
-    const image = n.matches('img[alt],[role=img][aria-label]') ? n : n.querySelector('img[alt],[role=img][aria-label]');
+    /* 빈 alt = 장식 그림(v2Art 카드 뒷면) — 이름 있는 그림을 고른다. */
+    const image = n.matches('img[alt]:not([alt=""]),[role=img][aria-label]') ? n : n.querySelector('img[alt]:not([alt=""]),[role=img][aria-label]');
     const namedImage = image && vis(image) && (image.getAttribute('alt') || image.getAttribute('aria-label'))?.trim();
     return !!namedImage || (!!v && !LABELS.has(v) && !COUNTS.has(v));
   };
@@ -175,9 +176,9 @@ function screenFacts({ stepName2, counts, cardLabels = [] }) {
       const r = document.querySelector('.rc41-reader');
       if (!r || !vis(r)) return null;
       return {index:Number(r.dataset.index),name:txt(r.querySelector('.rc41-name')),
-        reversed:r.querySelector('img').dataset.reversed==='true',meaning:txt(r.querySelector('.v2-step__mean')),
+        reversed:r.querySelector('img.rc41-card-image').dataset.reversed==='true',meaning:txt(r.querySelector('.v2-step__mean')),
         picture:txt(r.querySelector('.rc41-picture')),ordinary:txt(r.querySelector('.rc41-ordinary')),
-        images:r.querySelectorAll('img').length,position:txt(r.querySelector('.rc41-read-title'))};
+        images:r.querySelectorAll('img:not([alt=""])').length,position:txt(r.querySelector('.rc41-read-title'))};
     })(),
     /* 라벨 잎의 **부모 카드** 안쪽 여백(계산값) — 걸음 ④ 「오늘 한 문장」 카드 ↔ 반응 카드(8-4). */
     cardPadding: Object.fromEntries(cardLabels.map((l) => {

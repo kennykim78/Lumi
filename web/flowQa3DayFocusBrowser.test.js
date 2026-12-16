@@ -107,6 +107,7 @@ test('설정 취소 4행·궁합 다음: 마우스/키보드 포커스와 기존
         await page.locator('.v2-skeleton__go').click();
         await page.locator('.v2-steps__picker [data-face="none"]').click();
         await page.locator('[data-couple-step="attract"] .v2-step__act').click();
+        await page.locator('[data-couple-step="attract"] .v2-step__next').waitFor({ state: 'visible' });
         assert.equal(await page.locator('[data-couple-step]').count(), 4);
         const landings = [];
         let transitions = 0;

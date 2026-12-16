@@ -327,7 +327,7 @@ export function v2ArtStyle() {
   if (document.querySelector('link[data-v2-art]')) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.setAttribute('data-v2-art', '');
-  css.href = new URL('../public/assets/v2-art.css?v=20261216a', import.meta.url).href;
+  css.href = new URL('../public/assets/v2-art.css?v=20261216b', import.meta.url).href;
   document.head.appendChild(css);
 }
 export function v2ArtUrl(name) {
@@ -348,18 +348,24 @@ export function v2ArtRun(control, target, kind, done = () => {}, options = {}) {
   if (!flag('v2Art')) { done(); return Promise.resolve(); }
   if (artBusy.has(control)) return Promise.resolve();
   artBusy.add(control);
+  // 흐림 연출은 장식이다 — 막 나타난 화면의 누름(「다음」·「하나 열기」)을 삼키지 않는다. 잠금은 결과를 기다리는 동작만.
+  const lock = kind !== 'fade' && kind !== 'fadeOut';
   const disabled = control.disabled;
-  const busy = control.getAttribute('aria-busy');
+  const busy = lock ? control.getAttribute('aria-busy') : null;
   const block = event => { event.preventDefault(); event.stopImmediatePropagation(); };
-  control.addEventListener('click', block, true);
-  control.disabled = true; control.setAttribute('aria-busy','true');
+  if (lock) {
+    control.addEventListener('click', block, true);
+    control.disabled = true; control.setAttribute('aria-busy','true');
+  }
   let timer;
   const load = Promise.race([import('./v2Art.js'), new Promise(resolve => { timer = setTimeout(() => resolve(null), 2000); })]);
   return load.then(mod => { clearTimeout(timer); return mod?.playArt(target,kind,options); }).catch(() => {}).then(() => {
     clearTimeout(timer);
-    control.removeEventListener('click', block, true);
-    control.disabled = disabled;
-    if (busy == null) control.removeAttribute('aria-busy'); else control.setAttribute('aria-busy',busy);
+    if (lock) {
+      control.removeEventListener('click', block, true);
+      control.disabled = disabled;
+      if (busy == null) control.removeAttribute('aria-busy'); else control.setAttribute('aria-busy',busy);
+    }
     try { done(); } finally { artBusy.delete(control); }
   });
 }

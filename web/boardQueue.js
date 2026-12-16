@@ -130,7 +130,6 @@ export function createQueuePanel(t, state, ctx) {
   stack.append(badge, stackText);
   el.appendChild(stack);
 
-  let artPicking = false;
   let skipBtn = null;
   let acceptBtn = null;
   if (state.gate !== 'none') {
@@ -143,12 +142,8 @@ export function createQueuePanel(t, state, ctx) {
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
-        if (artPicking) return;
         state.pick(choice); ctx.onChange();
-        if (flag('v2Art')) {
-          artPicking=true; skipBtn.disabled=true; acceptBtn.disabled=true;
-          v2ArtRun(openBtn,openBtn,'fade',()=>{ artPicking=false; skipBtn.disabled=false; acceptBtn.disabled=false; update(); });
-        }
+        if (flag('v2Art')) v2ArtRun(openBtn,openBtn,'fade');
       });
       return b;
     };

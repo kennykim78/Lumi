@@ -289,6 +289,7 @@ async function walkOne(browser, base, sample, opts = {}) {
     const signalText = (await page.locator('.v2-step--4 .v2-step__signal').first().textContent() || '').trim();
     if (!finalText) return stop(3, '걸음 ④ 한 문장이 비었다');
     if (!signalText) return stop(3, '걸음 ④ 신호(오늘과 카드)가 비었다');
+    await page.waitForTimeout(300);   // v2Art 켬: 펼침 흐림(140ms) 동안의 다시 누름은 잡아 둔다
     await page.locator('.rc41-why > summary').click();
     await shot('5-step4', '.v2-step--4');
 

@@ -120,7 +120,7 @@ test('T2 360 긴 요약 상한 0 · 오늘 외 공용 부품 계산 CSS 불변 �
         const before=snap(),sheet=document.querySelector('link[data-v2-style="v2-today.css"]').sheet;
         const indexes=[...sheet.cssRules].flatMap((r,i)=>r.selectorText?.includes('.v2-steps--today')?[i]:[]);
         for(const i of indexes.reverse())sheet.deleteRule(i);
-        const after=snap(),couplePips=shape.querySelectorAll('.v2-shape__pip').length;
+        const after=snap(),couplePips=shape.querySelectorAll('.v2-shape__pip, .v2-art-pip.on').length;
         clones.forEach(c=>c.remove());
         return {text,lines,uncut,overflow,before,after,rules:indexes.length,couplePips};
       });

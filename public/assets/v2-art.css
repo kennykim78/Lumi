@@ -9,7 +9,7 @@
 .v2-art-zodiac{display:inline-block;vertical-align:middle;margin-inline-start:8px}
 /* 그림은 투명 여백까지 카드보다 크다 — visible 로 두면 화면이 옆으로 밀린다(390 → 393). 12px 는 그림자·배지 몫. */
 .v2-art-card{position:relative;background:none!important;border:0!important;box-shadow:none!important;overflow:clip;overflow-clip-margin:12px}
-.v2-art-card-image{position:absolute;left:50%;top:50%;width:169%;height:119%;max-width:none;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
+.v2-art-card-image{position:absolute;left:50%;top:50%;width:calc(100% + 24px);height:119%;max-width:none;object-fit:cover;transform:translate(-50%,-50%);pointer-events:none}
 .v2-art-pick{width:104px;height:152px;flex-shrink:1;min-width:0;cursor:pointer}
 .v2-art-pick[aria-pressed="true"]{transform:translateY(-6px)}
 .v2-art-pick-badge{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ritual-accent);color:var(--color-on-primary);border-radius:var(--radius-pill);font-size:11px;padding:3px 10px}

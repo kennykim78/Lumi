@@ -80,7 +80,9 @@ function sceneInPage() {
   const host = root.querySelector('.v2-steps__steps');
   const attract = root.querySelector('[data-couple-step="attract"]');
   const understand = root.querySelector('[data-couple-step="understand"]');
-  const die = attract ? attract.querySelector('.v2-shape--dice') : null;
+  /* v2Art 켬: 주사위 = 점 9칸 격자(켠 눈 5 = 멈춤 · 3 = 굴리기 전). */
+  const die = attract ? attract.querySelector('.v2-shape--dice, .v2-art-die') : null;
+  const on = die ? die.querySelectorAll('.v2-art-pip.on').length : 0;
   const chip = root.querySelector('.v2-steps__head .v2-step__face-chip');
   const bar = root.querySelector(':scope > .v2-step__bar');
   const q = attract ? attract.querySelector('.v2-step__q') : null;
@@ -89,7 +91,8 @@ function sceneInPage() {
     pickerVisible: vis(root.querySelector('.v2-steps__picker')),
     visibleSteps: [...root.querySelectorAll('[data-couple-step]')].filter(vis).map((s) => s.getAttribute('data-couple-step')),
     rolled: attract ? attract.getAttribute('data-rolled') : null,
-    die: die ? [...die.classList].filter((c) => c === 'v2-shape--idle' || c === 'v2-shape--acted').join(' ') : null,
+    die: !die ? null : die.classList.contains('v2-art-die') ? (on === 5 ? 'v2-shape--acted' : on === 3 ? 'v2-shape--idle' : `art-on-${on}`)
+      : [...die.classList].filter((c) => c === 'v2-shape--idle' || c === 'v2-shape--acted').join(' '),
     rollVisible: attract ? vis(attract.querySelector('.v2-step__act')) : null,
     labelVisible: attract ? vis(attract.querySelector('.v2-step__step-label')) : null,
     bodyVisible: attract ? vis(attract.querySelector(':scope > .v2-couple__card > .v2-step__body')) : null,   // ★흰 카드 틀 안(0334 §3 B5)
@@ -179,6 +182,7 @@ async function walkOnce(browser, base) {
   /* 굴린 판 — 돌아온 판이 걸음 ① 이 아니면 다시 열어 굴린다(그래야 다음 길도 같은 출발에서 잰다). */
   if (headUnrolled.scene.error || headUnrolled.scene.formVisible) await openStepOne(page, !headUnrolled.scene.targetValue);
   await page.locator('[data-couple-step="attract"] .v2-step__act').click();
+  await page.locator('[data-couple-step="attract"][data-rolled="1"]').waitFor({ state: 'attached' });
   const rolled = await page.evaluate(sceneInPage);
   const headRolled = await roundTrip(page, 'head');
   if (headRolled.scene.formVisible) await openStepOne(page, !headRolled.scene.targetValue);

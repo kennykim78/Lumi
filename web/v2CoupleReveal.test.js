@@ -264,6 +264,7 @@ async function oneRun(browser, base) {
       await fixClock(ctx);
       const seed = { 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': s.me.birth };
       if (s.me.hour != null) seed['lumi:selfBirthHour'] = String(s.me.hour);
+      seed['lumi:flagOverrides'] = JSON.stringify({ v2Art: false }); // 컴프 대조(옛 그림) — v2Art 끔 고정
       /* ★한 번만 심는다 — 다시 읽기(reload)마다 비우면 복원을 잴 수 없다(v2CoupleRollRestore 와 같은 꼴 · 표지는 따로 넘긴다). */
       await ctx.addInitScript(({ sd, anon }) => {
         if (localStorage.getItem('lumi:anonId') === anon) return;

@@ -121,7 +121,10 @@ async function walkCoupleToUnderstand(page, base, reload = false) {
   for (let i = 0; i < 6; i += 1) {
     if (await page.locator('[data-couple-step="understand"]:not([hidden])').count()) return true;
     const roll = page.locator('.v2-step:not([hidden]):not([data-couple-step="understand"]) .v2-step__act:visible');
-    if (await roll.count()) await roll.first().click();
+    if (await roll.count()) {
+      await roll.first().click();
+      await page.locator('[data-couple-step="attract"][data-rolled="1"]').waitFor({ state: 'attached' });   // v2Art 켬: 구르는 연출 뒤에 「다음」
+    }
     const nx = page.locator('.v2-step:not([hidden]) .v2-step__next:visible');
     if (!(await nx.count())) break;
     await nx.first().click();
@@ -202,7 +205,7 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
         const b = bs[0];
         return {
           n: bs.length, inStep4: !!(b && b.parentElement && b.parentElement.classList.contains('v2-step--4')),
-          prev: b && b.previousElementSibling ? b.previousElementSibling.className : null,
+          prev: b && b.previousElementSibling ? b.previousElementSibling.className.replace(/ v2-art-fold$/, '') : null,   // v2Art 켬: 펼침 흐림 표지 하나만 덜어 낸다
           /* ★판 RC38-UX 25a — 공유 아래 = 맺음 한 줄 → 홈으로(둘 다 data-role). 옛 「공유가 마지막」 → 「공유 뒤 꼬리 = 이 둘」. */
           after: (() => { const o = []; let n = b ? b.nextElementSibling : null; while (n) { o.push(n.getAttribute('data-role')); n = n.nextElementSibling; } return o; })(),
           text: b ? b.textContent : null, subject: b ? b.getAttribute('data-subject') : null, style: b ? b.getAttribute('style') : 'x',

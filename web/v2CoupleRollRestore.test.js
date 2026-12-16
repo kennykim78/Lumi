@@ -73,15 +73,19 @@ function sceneInPage() {
   const host = root.querySelector('.v2-steps__steps');
   const step = root.querySelector('[data-couple-step="attract"]');
   if (!step) return { error: 'no attract step' };
-  const die = step.querySelector('.v2-shape--dice');
+  /* v2Art 켬: 주사위 = 점 9칸 격자(켠 눈 5 = 멈춤 · 3 = 굴리기 전). 그 밖의 수는 그대로 드러낸다. */
+  const die = step.querySelector('.v2-shape--dice, .v2-art-die');
+  const art = !!die && die.classList.contains('v2-art-die');
+  const on = art ? die.querySelectorAll('.v2-art-pip.on').length : 0;
   const body = step.querySelector(':scope > .v2-couple__card > .v2-step__body');   // ★흰 카드 틀 안(0334 §3 B5)
   const label = step.querySelector('.v2-step__step-label');
   return {
     rolled: step.getAttribute('data-rolled'),
     stepVisible: vis(step),
-    die: die ? [...die.classList].filter((c) => c === 'v2-shape--idle' || c === 'v2-shape--acted').join(' ') : null,
-    dice: root.querySelectorAll('.v2-shape--dice').length,
-    pips: die ? die.querySelectorAll('.v2-shape__pip').length : 0,
+    die: art ? (on === 5 ? 'v2-shape--acted' : on === 3 ? 'v2-shape--idle' : `art-on-${on}`)
+      : die ? [...die.classList].filter((c) => c === 'v2-shape--idle' || c === 'v2-shape--acted').join(' ') : null,
+    dice: root.querySelectorAll('.v2-shape--dice, .v2-art-die').length,
+    pips: art ? on : die ? die.querySelectorAll('.v2-shape__pip').length : 0,
     rollVisible: vis(step.querySelector('.v2-step__act')),
     rollCount: step.querySelectorAll('.v2-step__act').length,
     labelVisible: vis(label),
@@ -153,6 +157,7 @@ async function walkOnce(browser, base) {
   const before = await page.evaluate(sceneInPage);
   const storeBefore = await page.evaluate(storageInPage);
   await page.locator('[data-couple-step="attract"] .v2-step__act').click();
+  await page.locator('[data-couple-step="attract"][data-rolled="1"]').waitFor({ state: 'attached' });
   const after = await page.evaluate(sceneInPage);
   const storeAfter = await page.evaluate(storageInPage);
 

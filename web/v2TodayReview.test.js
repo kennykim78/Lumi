@@ -80,6 +80,7 @@ test('W3 화면: 360/430 제목·본문, 요약 문단, 카드 셋 정역·뜻 �
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth),true);
         await contained(page, `${width}:review open`);
         if (process.env.W3_SCREENSHOTS) await page.screenshot({path:`${process.env.W3_SCREENSHOTS}/today-${width}-review.png`,fullPage:true});
+        await page.waitForTimeout(300);   // v2Art 켬: 펼침 흐림(140ms) 동안의 다시 누름은 잡아 둔다(v2Art.test A14)
         await page.keyboard.press('Enter'); assert.equal(await review.getAttribute('open'),null);
         assert.deepEqual(await stored(),before);
         await page.reload(); await ready(page,4);
