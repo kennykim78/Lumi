@@ -55,7 +55,7 @@ function drawersHtml(drawers) {
     if (flag('v2Art')) return `<div data-drawer="${esc(d.key)}" class="v2-art-drawer">
               <div id="drawer-label-${esc(d.key)}" class="v2-art-drawer-label">${t(chip.labelKey)}</div>
               <div class="v2-art-cabinet">
-                <div class="v2-art-drawer-note" aria-hidden="true"><span class="v2-art-paper-line"></span></div>
+                <div class="v2-art-drawer-note" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="v2-art-face" cx="20" cy="20" r="17"/><circle class="v2-art-face-ink" cx="14" cy="18" r="2"/><circle class="v2-art-face-ink" cx="26" cy="18" r="2"/><path class="v2-art-face-mouth" d="M15 25q5 5 10 0"/></svg><span class="v2-art-paper-line"></span></div>
                 <button type="button" class="v2-art-drawer-front" data-role="face" aria-labelledby="drawer-label-${esc(d.key)}" aria-expanded="false" aria-controls="drawer-${esc(d.key)}"><span class="v2-art-handle" aria-hidden="true"></span></button>
               </div>
               <div id="drawer-${esc(d.key)}" data-role="inside" hidden>

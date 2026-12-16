@@ -588,9 +588,10 @@ export function renderV2TodaySteps(person, when) {
         const result = rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(trace.flow.day.pillar.branch) });
         const animalLine = line('t-body rc41-dice-result', result);
         const branch = trace.flow.day.pillar.branch;
-        // Vietnamese index 3 is a cat; the approved rabbit cannot represent it.
-        if (flag('v2Art') && !(getLanguage() === 'vi' && branch === 3)) {
-          animalLine.appendChild(v2ArtImage('zodiac-'+V2_ART_ANIMALS[branch]+'.svg',32,'v2-art-zodiac'));
+        // Vietnamese index 3 is a cat (Mão), not a rabbit.
+        if (flag('v2Art')) {
+          const animal = getLanguage() === 'vi' && branch === 3 ? 'cat' : V2_ART_ANIMALS[branch];
+          animalLine.appendChild(v2ArtImage('zodiac-'+animal+'.svg',32,'v2-art-zodiac'));
         }
         react.appendChild(animalLine);
         const meaning = document.createElement('div');

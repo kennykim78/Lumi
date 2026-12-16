@@ -332,7 +332,7 @@ export function v2ArtStyle() {
 }
 export function v2ArtUrl(name) {
   if (!flag('v2Art')) return '';
-  if (!['card-b.svg','stamp-b.webp', ...V2_ART_ANIMALS.map(a=>'zodiac-'+a+'.svg')].includes(name)) throw new TypeError('v2Art asset');
+  if (!['card-b.svg','stamp-b.webp','zodiac-cat.svg', ...V2_ART_ANIMALS.map(a=>'zodiac-'+a+'.svg')].includes(name)) throw new TypeError('v2Art asset');
   return new URL('../public/assets/v2-art/'+name+'?v=20261216a', import.meta.url).href;
 }
 export function v2ArtImage(name, size, cls = '') {

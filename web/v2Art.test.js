@@ -108,8 +108,8 @@ test('A5 preload URL graph/order unchanged, motion module excluded',()=>{
 });
 test('A6 all 12 canonical SVGs and card are exact copies; indices and decorative sizes',()=>{
   enable();assert.deepEqual(V2_ART_ANIMALS,['rat','ox','tiger','rabbit','dragon','snake','horse','sheep','monkey','chicken','dog','pig']);
-  for(const name of [...V2_ART_ANIMALS.map(n=>'zodiac-'+n+'.svg'),'card-b.svg']){
-    assert.equal(read('public/assets/v2-art/'+name),read('_workspace/design_1215b/'+name));
+  for(const name of [...V2_ART_ANIMALS.map(n=>'zodiac-'+n+'.svg'),'zodiac-cat.svg','card-b.svg']){
+    assert.equal(read('public/assets/v2-art/'+name),read('tests/fixtures/design/v2-art/'+name));
     const img=v2ArtImage(name,32);assert.equal(img.getAttribute('width'),'32');assert.equal(img.getAttribute('alt'),'');assert.equal(img.getAttribute('aria-hidden'),'true');
     assert.ok(img.getAttribute('src').endsWith(name+'?v=20261216a'));
   }
