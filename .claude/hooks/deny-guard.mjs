@@ -35,7 +35,8 @@
  * ★입력 오류에 절대 throw 하지 않는다 — 가드가 세션을 깨면 안 된다(파싱 실패 = exit 0).
  */
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** 감독 소유 파일 — **이름으로만** 근사한다(`README §1-b`). */
 export const SUPERVISOR_OWNED = [
@@ -152,11 +153,18 @@ const AT_CMD = CMD_POS + WRAP + ABS;
 //   강제(-f·--force*)·삭제(--delete·`:브랜치`)·`+refspec`·다른 원격·이어 붙인 명령은 이 꼴에 안 맞아 그대로 막힌다.
 export const PUSH_ALLOW = /^git[ \t]+push(?:[ \t]+-u)?[ \t]+origin(?:[ \t]+[A-Za-z0-9_][A-Za-z0-9_./-]*)?$/;
 
+// Kenny 12/16 14:07 — 연아 자기 배포도 연다(개발 단계). 명령 **전체가** 이 꼴이고 cwd 가 이 저장소 루트일 때만.
+//   앞에 붙인 env 변수·`cd`·이어 붙인 명령은 안 맞아 그대로 막힌다(다른 프로젝트 배포·env 바꾸기).
+export const DEPLOY_ALLOW = /^(?:npm[ \t]+run[ \t]+deploy|(?:(?:sh|bash)[ \t]+)?(?:\.\/)?tools\/deploy\.sh)$/;
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..').toLowerCase();
+const ownDeploy = (cmd, meta) => DEPLOY_ALLOW.test(String(cmd).trim())
+  && (!meta?.cwd || resolve(String(meta.cwd)).toLowerCase() === REPO_ROOT);
+
 export const DENY_BASH = [
   { re: /(^|[;&|]\s*)git\s+push\b/i, raw: true, push: true, why: '`git push` 는 `git push [-u] origin [브랜치]` 한 꼴만 통과한다 — 강제·삭제·다른 refspec/원격·이어 붙인 명령은 막는다' },
   { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(?=\s|$|['";&|)]))/i, raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
-  { re: /npm\s+run\s+deploy\b/, raw: true, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
-  { re: /tools[\\/]deploy\.sh/, raw: true, why: '배포 스크립트 직접 실행 — 위와 같다' },
+  { re: /npm\s+run\s+deploy\b/, raw: true, deploy: true, why: '배포는 이 저장소 루트의 `npm run deploy`(또는 `sh tools/deploy.sh`) 단독 호출만 통과한다' },
+  { re: /tools[\\/]deploy\.sh/, raw: true, deploy: true, why: '배포 스크립트는 단독 호출만 통과한다 — 위와 같다' },
   // 0338 §3 T6 — 이름으로 프로세스를 죽이면 남이 돌리는 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
   // 0340 S1 ⓑ — 같은 두 규칙을 「명령 자리」(`AT_CMD`) 위로 옮겼다(접두·경로·cmd //c·줄바꿈).
   { re: new RegExp(AT_CMD + String.raw`(?:pkill|killall)\b`), why: '`pkill`/`killall` 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
@@ -390,8 +398,8 @@ const PS_GIT = String.raw`(?:'(?:[^'\n]*[\\/])?git(?:\.exe)?'|"(?:[^"\n]*[\\/])?
 /** PowerShell 에서 막는 동작. git 이름·cmdlet 은 대소문자를 안 가린다(`i` · 0344 S5 — 윈도우는 `Git` 도 실행한다). */
 export const DENY_PS = [
   { re: new RegExp(PS_AT + PS_GIT + String.raw`\s+add\s+(?:-A\b|--all\b|\.(?:\s|;|$))`, 'i'), raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
-  { re: /npm(?:\.cmd)?\s+run\s+deploy\b/i, raw: true, why: '배포는 SSH 로 실서버에 나간다 — **되돌릴 수 없다**' },
-  { re: /tools[\\/]deploy\.sh/i, raw: true, why: '배포 스크립트 직접 실행 — 위와 같다' },
+  { re: /npm(?:\.cmd)?\s+run\s+deploy\b/i, raw: true, deploy: true, why: '배포는 이 저장소 루트의 `npm run deploy` 단독 호출만 통과한다' },
+  { re: /tools[\\/]deploy\.sh/i, raw: true, deploy: true, why: '배포 스크립트는 단독 호출만 통과한다' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;|\n]*\s-(?:n|na|nam|name|processname)\b`, 'i'), why: '`Stop-Process -Name`(spps·kill) 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_GETP + String.raw`[^;\n]*\|\s*` + PS_KILL, 'i'), why: '`Get-Process … | Stop-Process` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;\n]*(?:\$?\()\s*` + PS_GETP, 'i'), why: '`Stop-Process -Id (Get-Process …)` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
@@ -786,7 +794,10 @@ export function decidePowerShell(cmd, meta = {}) {
     return { deny: true, rule: 'ps-push',
       why: 'PowerShell push 는 `git push [-u] origin [브랜치]` 또는 `git push origin <7~40자리 해시>:main`(K-017 ①) 만 통과한다 — 강제·삭제·다른 refspec/원격·이어 붙인 명령은 막는다' };
   }
-  for (const r of DENY_PS) if (r.re.test(exec) || (r.raw && r.re.test(rawPipe))) return { deny: true, why: r.why, rule: 'ps' };
+  for (const r of DENY_PS) {
+    if (r.deploy && ownDeploy(cmd, meta)) continue;
+    if (r.re.test(exec) || (r.raw && r.re.test(rawPipe))) return { deny: true, why: r.why, rule: 'ps' };
+  }
   const paths = psWriteTargets(cmd).filter((t) => !roundAllowed(t));
   for (const r of DENY_PATHS) {
     const hit = paths.find((t) => r.re.test(t));
@@ -815,6 +826,7 @@ export function decide(tool, input, meta = {}) {
     const rawPipe = execSkeleton(stripDataBodies(cmd), { keepQuotedPipe: true });
     for (const r of DENY_BASH) {
       if (r.push && PUSH_ALLOW.test(cmd.trim())) continue;
+      if (r.deploy && ownDeploy(cmd, meta)) continue;
       if (r.re.test(exec) || (r.raw && r.re.test(rawPipe))) return { deny: true, why: r.why, rule: 'bash' };
     }
     // 셸로 금지 경로에 **쓰는** 형태 — 어림이다(못 보는 것을 적어 뒀다).

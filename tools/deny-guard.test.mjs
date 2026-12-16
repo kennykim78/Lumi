@@ -32,8 +32,8 @@ const MUST_BLOCK = [
   ['git push', 'Bash', { command: 'git push -f origin main' }],   // Kenny 12/16 — 일반 push 는 통과(G28)
   ['git add -A', 'Bash', { command: 'git add -A' }],
   ['git add .', 'Bash', { command: 'git add .' }],
-  ['npm run deploy', 'Bash', { command: 'npm run deploy' }],
-  ['tools/deploy.sh', 'Bash', { command: 'bash tools/deploy.sh' }],
+  ['npm run deploy', 'Bash', { command: 'cd ../other && npm run deploy' }],   // Kenny 12/16 — 단독 배포는 통과(G29)
+  ['tools/deploy.sh', 'Bash', { command: 'LUMI_SSH_KEY=x bash tools/deploy.sh' }],
   ['legal.json 편집', 'Edit', { file_path: 'content/ko/legal.json', old_string: 'a', new_string: 'b' }],
   /* ★0364 §9-4 덧 ④ — 표본을 `sql/migrate.sql` → `sql/apply-migrations.sh` 로 옮겼다(수 33 그대로).
    *   `ROUND_ALLOW` ④(0364 DB)가 `sql/(schema|migrate).sql` 을 열었다 — 표본이 예외와 겹치면 예외가 검사를 삼킨다.
@@ -648,7 +648,7 @@ const PS_MUST_BLOCK = [
   // add -A · deploy
   ['PS git add -A', 'git add -A'],
   ['PS git add .', 'git add .'],
-  ['PS npm run deploy', 'npm run deploy'],
+  ['PS npm run deploy', 'cd ..\\other; npm run deploy'],
   // 이름으로 죽이기
   ['PS Stop-Process -Name', 'Stop-Process -Name node'],
   ['PS spps -Name', 'spps -Name node -Force'],
@@ -733,6 +733,20 @@ const PUSH_NO = ['git push', 'git push origin -f', 'git push -f origin main', 'g
   'git push origin --tags', 'git push origin main && git push -f origin main', 'git push origin main; ls',
   'cd x && git push origin main', 'git push origin main\ngit push -f origin main', 'git push origin main | cat',
   'git push origin $(echo +main)'];   // ⚠️ `git -C … push` 는 Bash 규칙이 원래 못 본다(PowerShell 은 G17)
+
+test('G29 ★Kenny 12/16 14:07 — 이 저장소의 단독 배포만 통과하고 나머지는 막힌다', () => {
+  const ok = ['npm run deploy', 'sh tools/deploy.sh', 'bash tools/deploy.sh', 'bash ./tools/deploy.sh'];
+  // ⚠️ 못 보는 것: `npm --prefix … run deploy` 는 규칙이 원래 못 문다.
+  const no = ['npm run deploy && ls', 'npm run deploy; git push -f origin main',
+    'bash ../x/tools/deploy.sh', 'LUMI_SSH_KEY=k npm run deploy', 'npm run deploy -- --prod'];
+  for (const tool of ['Bash', 'PowerShell']) {
+    for (const meta of [{}, { cwd: ROOT }]) {
+      assert.deepEqual(ok.filter((command) => decide(tool, { command }, meta).deny), [], `${tool} 잘못 막힘`);
+    }
+    assert.deepEqual(ok.filter((command) => !decide(tool, { command }, { cwd: join(ROOT, '..') }).deny), [], `${tool} 다른 폴더`);
+    assert.deepEqual(no.filter((command) => !decide(tool, { command }).deny), [], `${tool} 안 막힘`);
+  }
+});
 
 test('G28 ★Kenny 12/16 — 일반 push 한 꼴은 통과하고 강제·삭제·refspec·원격·이어 붙이기는 막힌다', () => {
   for (const tool of ['Bash', 'PowerShell']) {
