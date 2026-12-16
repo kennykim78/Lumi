@@ -160,11 +160,20 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..').t
 const ownDeploy = (cmd, meta) => DEPLOY_ALLOW.test(String(cmd).trim())
   && (!meta?.cwd || resolve(String(meta.cwd)).toLowerCase() === REPO_ROOT);
 
+// 12/16 — 전역 옵션을 끼운 꼴(`git -C <dir> push` · `npm --prefix <dir> run deploy`)도 문다.
+//   허용 꼴(`PUSH_ALLOW`·`DEPLOY_ALLOW`)에는 안 맞으므로 대상이 이 저장소여도 막힌다 — 단독 꼴로 다시 치면 된다.
+const OPT_VAL = String.raw`(?:"[^"\n]*"|'[^'\n]*'|[^\s;&|'"]+)`;
+const BASH_GIT_PUSH = new RegExp(String.raw`(^|[;&|]\s*)git(?:\.exe)?(?:\s+(?:(?:-[Cc]|--git-dir|--work-tree|--namespace)\s+`
+  + OPT_VAL + String.raw`|--?[\w-]+(?:=` + OPT_VAL + String.raw`)?))*\s+push\b`, 'i');
+const NPM_OPT_DEPLOY = /\bnpm(?:\.cmd)?\s(?:[^;&|\n]*\s)?(?:run|run-script)\s(?:[^;&|\n]*\s)?deploy(?![\w.-])/i;
+const NPM_OPT_WHY = '배포는 `npm run deploy` 단독 호출만 통과한다 — `--prefix`·`-C` 같은 옵션을 끼우지 마라';
+
 export const DENY_BASH = [
-  { re: /(^|[;&|]\s*)git\s+push\b/i, raw: true, push: true, why: '`git push` 는 `git push [-u] origin [브랜치]` 한 꼴만 통과한다 — 강제·삭제·다른 refspec/원격·이어 붙인 명령은 막는다' },
+  { re: BASH_GIT_PUSH, raw: true, push: true,why: '`git push` 는 `git push [-u] origin [브랜치]` 한 꼴만 통과한다 — 강제·삭제·다른 refspec/원격·이어 붙인 명령은 막는다' },
   { re: /(^|[;&|]\s*)git\s+add\s+(-A\b|--all\b|\.(?=\s|$|['";&|)]))/i, raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
   { re: /npm\s+run\s+deploy\b/, raw: true, deploy: true, why: '배포는 이 저장소 루트의 `npm run deploy`(또는 `sh tools/deploy.sh`) 단독 호출만 통과한다' },
   { re: /tools[\\/]deploy\.sh/, raw: true, deploy: true, why: '배포 스크립트는 단독 호출만 통과한다 — 위와 같다' },
+  { re: NPM_OPT_DEPLOY, raw: true, deploy: true, why: NPM_OPT_WHY },
   // 0338 §3 T6 — 이름으로 프로세스를 죽이면 남이 돌리는 node(시험 판)까지 죽는다. 자기가 띄운 PID 로만.
   // 0340 S1 ⓑ — 같은 두 규칙을 「명령 자리」(`AT_CMD`) 위로 옮겼다(접두·경로·cmd //c·줄바꿈).
   { re: new RegExp(AT_CMD + String.raw`(?:pkill|killall)\b`), why: '`pkill`/`killall` 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만 멈춰라(0338 T6)' },
@@ -400,6 +409,7 @@ export const DENY_PS = [
   { re: new RegExp(PS_AT + PS_GIT + String.raw`\s+add\s+(?:-A\b|--all\b|\.(?:\s|;|$))`, 'i'), raw: true, why: '`git add -A` 는 무엇이 들어갔는지 안 보인다 — 경로를 명시해라' },
   { re: /npm(?:\.cmd)?\s+run\s+deploy\b/i, raw: true, deploy: true, why: '배포는 이 저장소 루트의 `npm run deploy` 단독 호출만 통과한다' },
   { re: /tools[\\/]deploy\.sh/i, raw: true, deploy: true, why: '배포 스크립트는 단독 호출만 통과한다' },
+  { re: NPM_OPT_DEPLOY, raw: true, deploy: true, why: NPM_OPT_WHY },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;|\n]*\s-(?:n|na|nam|name|processname)\b`, 'i'), why: '`Stop-Process -Name`(spps·kill) 은 이름으로 죽인다 — 남의 node 까지 죽는다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_GETP + String.raw`[^;\n]*\|\s*` + PS_KILL, 'i'), why: '`Get-Process … | Stop-Process` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + PS_KILL + String.raw`[^;\n]*(?:\$?\()\s*` + PS_GETP, 'i'), why: '`Stop-Process -Id (Get-Process …)` 는 이름으로 찾아 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
@@ -407,7 +417,8 @@ export const DENY_PS = [
   { re: new RegExp(PS_AT + String.raw`taskkill(?:\.exe)?\b[^;&|\n]*\bnode(?:\.exe)?\b`, 'i'), why: '`taskkill … node` 는 모든 node 를 죽인다. 자기가 띄운 PID 로만(0340 S2)' },
   { re: new RegExp(PS_AT + String.raw`(?:pkill|killall)\b`, 'i'), why: '`pkill`/`killall` 은 이름으로 죽인다 — 자기가 띄운 PID 로만(0340 S2)' },
 ];
-const PS_GIT_PUSH = new RegExp(PS_AT + PS_GIT + String.raw`(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+push\b`, 'i');
+const PS_GIT_PUSH = new RegExp(PS_AT + PS_GIT + String.raw`(?:\s+(?:(?:-[Cc]|--git-dir|--work-tree|--namespace)\s+`
+  + OPT_VAL + String.raw`|--?[\w-]+(?:=` + OPT_VAL + String.raw`)?))*\s+push\b`, 'i');
 
 const PS_WRITE_VERB = /^(?:set-content|sc|add-content|ac|out-file|tee-object|tee|new-item|ni|clear-content|clc|remove-item|rm|ri|del|erase|rd|rmdir|move-item|mv|mi|move|rename-item|ren|rni)$/i;
 const PS_COPY_VERB = /^(?:copy-item|cp|cpi|copy)$/i;

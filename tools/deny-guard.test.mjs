@@ -732,13 +732,23 @@ const PUSH_NO = ['git push', 'git push origin -f', 'git push -f origin main', 'g
   'git push upstream main', 'git push origin main dev', 'git push origin --all', 'git push --mirror origin',
   'git push origin --tags', 'git push origin main && git push -f origin main', 'git push origin main; ls',
   'cd x && git push origin main', 'git push origin main\ngit push -f origin main', 'git push origin main | cat',
-  'git push origin $(echo +main)'];   // ⚠️ `git -C … push` 는 Bash 규칙이 원래 못 본다(PowerShell 은 G17)
+  'git push origin $(echo +main)',
+  // 전역 옵션을 끼운 꼴 — 이 저장소를 가리켜도 막는다(단독 꼴만 통과).
+  'git -C ../other push origin main', 'git -C "D:/a b/repo" push', 'git -c x.y=z push -f origin main',
+  'git --git-dir ../x/.git push origin main', 'git --no-pager push origin main', 'ls; git.exe -C x push'];
 
 test('G29 ★Kenny 12/16 14:07 — 이 저장소의 단독 배포만 통과하고 나머지는 막힌다', () => {
   const ok = ['npm run deploy', 'sh tools/deploy.sh', 'bash tools/deploy.sh', 'bash ./tools/deploy.sh'];
-  // ⚠️ 못 보는 것: `npm --prefix … run deploy` 는 규칙이 원래 못 문다.
   const no = ['npm run deploy && ls', 'npm run deploy; git push -f origin main',
-    'bash ../x/tools/deploy.sh', 'LUMI_SSH_KEY=k npm run deploy', 'npm run deploy -- --prod'];
+    'bash ../x/tools/deploy.sh', 'LUMI_SSH_KEY=k npm run deploy', 'npm run deploy -- --prod',
+    'npm --prefix ../other run deploy', 'npm --prefix="D:/a b" run deploy', 'npm -C x run deploy',
+    'npm run --prefix x deploy', 'npm run-script deploy', 'ls && npm.cmd --prefix x run deploy'];
+  // 대조 — 배포가 아닌 것은 문 안 걸린다.
+  for (const tool of ['Bash', 'PowerShell']) {
+    for (const command of ['npm --prefix x run test', 'npm run deployment','git -C x log --oneline']) {
+      assert.equal(decide(tool, { command }).deny, false, `${tool} ${command}`);
+    }
+  }
   for (const tool of ['Bash', 'PowerShell']) {
     for (const meta of [{}, { cwd: ROOT }]) {
       assert.deepEqual(ok.filter((command) => decide(tool, { command }, meta).deny), [], `${tool} 잘못 막힘`);
