@@ -14,7 +14,7 @@ test('W4 회사 24셀 × 360/430px × 3회: 실제 복사 카드 넘침·줄·�
    for(const width of [360,430]){
     const ctx=await browser.newContext(fixedContextOptions({viewport:{width,height:932}}));await fixClock(ctx);
     await ctx.addInitScript(()=>{
-     const seed={'lumi:anonId':'anon_fixed_harness','lumi:selfBirth':'1990-01-01','lumi:selfName':'예시','lumi:selfGender':'male','lumi:ageConfirmed':'1'};
+     const seed={'lumi:anonId':'anon_fixed_harness','lumi:selfBirth':'1990-01-01','lumi:selfName':'예시','lumi:selfGender':'male','lumi:ageConfirmed':'1','lumi:flagOverrides':JSON.stringify({v2Category4:false})};
      for(const [k,v]of Object.entries(seed))localStorage.setItem(k,v);
     });
     try{

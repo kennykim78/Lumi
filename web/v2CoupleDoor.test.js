@@ -223,9 +223,10 @@ const BASE_SEED = {
   'lumi:people': JSON.stringify([{ id: 'p2', nickname: 'SY', birth: '1994-03-02', relation: 'friend' }]),
   'lumi:v2hour:1994-03-02': '14',
 };
-const ON = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: true }) };
+/* 옛 홈 타일(bond · date)을 누르는 시험이라 네 분류(v2Category4)는 끈 판에 고정한다. 네 분류는 category4.test.js 가 본다. */
+const ON = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: true, v2Category4: false }) };
 /* ★0366 OF — 꺼진 갈래(B2 · B5)는 플래그를 **명시적으로 끈다**: 나라 설정이 true 가 된 판에서도 「꺼진 판」 이어야 한다. */
-const OFF = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
+const OFF = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false, v2Category4: false }) };
 
 /* 시험마다 서버 · 브라우저 하나(끝나면 닫는다 — 공용 after 훅이 앞 시험 도중 브라우저를 닫은 일이 있다). */
 let ENV = null;

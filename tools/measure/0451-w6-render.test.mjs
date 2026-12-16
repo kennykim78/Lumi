@@ -13,7 +13,7 @@ test('W6 360/430px: P0/P1 본문·접힘·버튼·목적지와 가로 넘침',as
  const browser=await launchFileBrowser(),observations=[];
  try{for(const width of [360,430]){
   const context=await browser.newContext(fixedContextOptions({viewport:{width,height:932},reducedMotion:width===360?'reduce':'no-preference'}));await fixClock(context);
-  await context.addInitScript(()=>{for(const [k,v] of Object.entries({'lumi:anonId':'anon_fixed_harness','lumi:selfBirth':'1990-01-01','lumi:ageConfirmed':'1'}))localStorage.setItem(k,v);});
+  await context.addInitScript(()=>{for(const [k,v] of Object.entries({'lumi:anonId':'anon_fixed_harness','lumi:selfBirth':'1990-01-01','lumi:ageConfirmed':'1','lumi:flagOverrides':JSON.stringify({v2Category4:false})}))localStorage.setItem(k,v);});
   const page=await context.newPage();await page.goto(FILE_BASE+'/public/index.html#/v2',{waitUntil:'networkidle'});
   await page.evaluate(async()=>{const {initI18n}=await import('/web/i18nClient.js');await initI18n('ko');});
   for(const scene of ['door','birth','welcome','onboarding','onboarding-open','onboarding-calendar','home','today','work','target-couple','target-curious','ritual','unlock']){

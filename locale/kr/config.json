@@ -15,7 +15,7 @@
     "discoveryWhyEnabled": false,
     "v2Share": true,
     "v2Calendar": true,
-    "v2Category4": false,
+    "v2Category4": true,
     "v2Art": true,
     "v2CoupleDoor": true,
     "v2Revisit": true,

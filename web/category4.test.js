@@ -7,11 +7,11 @@ import { flag } from './flags.js';
 import { homeHtml } from './screens/home.js';
 import { workEntryHtml } from './screens/work-entry.js';
 
-test('v2Category4 는 코드 기본값과 kr·vn 설정에서 모두 꺼짐', () => {
+test('v2Category4 는 코드 기본값과 vn 에서 꺼짐 · kr 만 켜짐 (Kenny 12/16)', () => {
   assert.equal(flag('v2Category4'), false);
-  for (const country of ['kr', 'vn']) {
+  for (const [country, want] of [['kr', true], ['vn', false]]) {
     const config = JSON.parse(readFileSync(new URL(`../locale/${country}/config.json`, import.meta.url), 'utf8'));
-    assert.equal(config.features.v2Category4, false, country);
+    assert.equal(config.features.v2Category4, want, country);
   }
 });
 
