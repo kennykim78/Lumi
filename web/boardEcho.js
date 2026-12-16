@@ -1,3 +1,4 @@
+import { flag, v2ArtRun } from './flags.js';
 /**
  * LUMI — 옛 파티 보드 「Echo 캡션」 (web glue · 빌드리스 ESM)
  * 정본 = live 컴프 `14c` + 반입본 `22b`(0429 §4 행 10 · 같은 플래그 `boardQueue` — 큐가 설 때만 불린다).
@@ -60,7 +61,10 @@ export function createEcho(t, board, ctx = {}) {
   const dot = mk('span', 'board-echo__dot');
   dot.setAttribute('aria-hidden', 'true');
   el.append(dot, mk('span', 'board-echo__text', t(pick.key)), mk('span', 'board-echo__hint', t('board.echo.hint')));
-  el.addEventListener('click', () => { el.hidden = true; });
+  el.addEventListener('click', () => {
+    if (flag('v2Art')) v2ArtRun(el,el,'fadeOut',()=>{ el.hidden=true; },{duration:120});
+    else el.hidden = true;
+  });
 
   let handle = null;
   const onReveal = () => {

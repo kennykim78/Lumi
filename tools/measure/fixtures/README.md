@@ -138,3 +138,4 @@
 | `0481-meetupname.json` | 「모임 궁합」 이름 바꾸기 — 176칸 전후(file·path·before·after) + 팩 버전 7 + 대상 밖 값 보존 지문 | 0481 층의 정본(되돌리기·현재 값 대조) | Kenny 확정 이름 | `0481-meetupname-copy.test.mjs` |
 | `0482-intro.json` | 첫 소개 3장이 더한 i18n 묶음 `intro`(ko·vi 13칸씩) 글자 | 0482 층의 정본(되돌리기·현재 값 대조) | 시안 design_1213b (a) | `0482-intro-copy.test.mjs` |
 | `0466-copy113c.json` | 11-3c — 문구 7칸 전후(file·key·before·after; timeline 3·tarot 2·ritual 2) + 팩 버전 3(timeline 3→4·tarot 5→6·ritual 1→2) + 대상 밖 값 보존 지문(file·count·sha256) + 겹침 목록(빈 배열) | 전후 사슬·행 7 고정 | 11-3c 판정서(261211_1650_judge113c) | `0466-copy113c-copy.test.mjs` |
+| `0487-v2-art-source.json` | `tools/measure/0487-v2-art.mjs` | v2Art 변경 전 소스와 승인 후 해시 | 12/16 구현 시작 파일 보존 + 승인 변경 해시 | `0487-v2-art.test.mjs` |

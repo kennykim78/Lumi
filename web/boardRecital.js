@@ -1,3 +1,4 @@
+import { flag, v2ArtRun } from './flags.js';
 /**
  * LUMI — 옛 파티 보드 「낭독 모드」 (web glue · 빌드리스 ESM)
  * 정본 = 반입본 RC36-Z r3 `22c`(0432 §4 ① · 0431 §3-1 · DS-1) — 같은 플래그 `boardQueue` — 큐가 설 때만 불린다.
@@ -136,6 +137,7 @@ export function createRecital(t, pages, ctx = {}) {
       inertBackground();
       const d = docOf();
       if (d) d.addEventListener('keydown', docEsc);
+      if (flag('v2Art')) v2ArtRun(el,el,'fade',()=>{},{duration:140});
       close.focus();   // 포커스를 dialog 안(첫 버튼 「작게 보기」)으로
     },
     close: closeIt,

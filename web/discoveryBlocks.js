@@ -25,7 +25,7 @@ import { hashSeed } from '../engine/seed.js';
 import { dayElement } from '../engine/element.js';
 import { buildWhyFold, buildTomorrowNote, buildRecentNote, applyAnchor } from './ui/discovery.js';
 import { tomorrowOf } from './dateUtil.js';
-import { flag } from './flags.js'; // 0148 조건 4: 표면 노출 스위치(코드 기본 true · 국가 설정이 끈다)
+import { flag, v2ArtFold } from './flags.js'; // 0148 조건 4: 표면 노출 스위치(코드 기본 true · 국가 설정이 끈다)
 
 /** 슬롯 토큰 → 해소값 키(계획 §7 — 값의 유일 출처는 엔진 출력. 웹 파생 수식 금지). */
 const SLOT_TOKENS = ['ELEMENT', 'HOUR', 'PERSONAL_DAY', 'ZODIAC', 'DIRECTION'];
@@ -165,7 +165,7 @@ export function whyFoldFor({ pack, source, seedKey, slots = {}, variant = null }
   //   4엔진 중 어딘가에는 계속 어긋난다 — 층이 하나뿐인 게 원인이라 **구조로** 갈랐다.
   const only = pickResolved(onlyPool(pack, source, variant), hashSeed(`why:only:${source}:${seedKey}`), slots)
     || t('discovery.why.onlyToday');
-  return buildWhyFold({
+  const fold = buildWhyFold({
     summaryLabel: t('discovery.why.summary'),
     source,
     rows: [
@@ -175,6 +175,8 @@ export function whyFoldFor({ pack, source, seedKey, slots = {}, variant = null }
     ],
     closing: t('discovery.why.closing'),
   });
+  v2ArtFold(fold);
+  return fold;
 }
 
 /**

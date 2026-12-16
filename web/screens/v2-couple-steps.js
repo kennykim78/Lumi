@@ -66,7 +66,7 @@ import { ALT_PACK, rotateLine } from '../v2CoupleRotate.js';
 import { v2ShareButton } from './v2-share-button.js';
 /* ★두 사람 방 진입 손잡이(0364 DR3 · 판 RC27-Q 19i) — 플래그 + 방 주소. v2-room.js 는 이 파일의 partnerOf 를 불러 서로 물린다 →
    ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */
-import { flag } from '../flags.js';
+import { flag, v2ArtRun } from '../flags.js';
 import { ROOM_HASH } from './v2-room.js';
 /* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
 import { mountRevealStep } from './v2-room-reveal-view.js';
@@ -1284,6 +1284,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         if (nx) nx.hidden = false;
       };
       roll.addEventListener('click', () => {
+        if (flag('v2Art')) {
+          // 저장은 누른 때에 한다 — 연출 중 새로고침·이탈에도 장면이 남고, 늦은 저장이 다른 탭 기록을 덮지 않는다.
+          scene.save({rolled:true}); v2ArtRun(roll,die,'dice',applyRolled); return;
+        }
         applyRolled();
         scene.save({ rolled: true });                          // ★ⓑ 장면을 남긴다(같은 키 안 · 0334 §3 B1)
       });
@@ -1344,6 +1348,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         touch.disabled = true;                                  // ★ⓑ 버튼은 그 자리에 잠긴다(13d ⓑ)
         s.setAttribute(REVEAL_ATTR, 'busy');
         scene.save({ revealed: true });                         // ★드러낸 장면을 남긴다(같은 키 안 · 0334 §3 B2)
+        if (flag('v2Art')) v2ArtRun(orb,orb,'crystal',()=>{},{duration:REVEAL_DWELL_MS});
         setTimeout(applyRevealed, REVEAL_DWELL_MS);
       });
     }
@@ -1388,6 +1393,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       if (tails.has(s)) tails.get(s).hidden = true;
       if (shares.has(s)) shares.get(s).hidden = true;
       nodes[i + 1].hidden = false;
+      if (flag('v2Art') && !(extra.reveal && extra.reveal.gate)) v2ArtRun(nodes[i+1],nodes[i+1],'fade');
       if (tails.has(nodes[i + 1])) tails.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
       if (shares.has(nodes[i + 1])) shares.get(nodes[i + 1]).hidden = tailHidden(nodes[i + 1]);
       next.hidden = true;

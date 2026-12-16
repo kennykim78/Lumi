@@ -1,3 +1,4 @@
+import { flag, v2ArtRun } from '../flags.js';
 // 뼈대 — 보드 면(n인) 렌즈 셋 · 판정 0282 §3 · 규칙 0278 §4
 //
 // ★문 뒤에 세운다 — 링크 없는 별도 라우트(#/v2/board). ⛔v1 #/board 무접촉.
@@ -411,6 +412,7 @@ export function renderV2BoardLenses(person, when) {
       slot.className = 'v2-board__slot';
       out.appendChild(slot);
 
+      let artSwitching = false;
       const show = (lens) => {
         for (const b of picks.children) b.setAttribute('aria-pressed', String(b.getAttribute(LENS_PICK_ATTR) === lens));
         const card = cards.get(lens);
@@ -423,7 +425,18 @@ export function renderV2BoardLenses(person, when) {
         b.className = 'v2-board__lens';
         b.setAttribute(LENS_PICK_ATTR, lens);
         b.textContent = t(LENS_LABEL_KEY[lens]);
-        b.addEventListener('click', () => show(lens));
+        b.addEventListener('click', () => {
+          if (artSwitching) return;
+          show(lens);
+          if (flag('v2Art')) {
+            artSwitching=true;
+            for (const button of picks.children) button.disabled=true;
+            v2ArtRun(slot,slot,'fade',()=>{
+              for (const button of picks.children) button.disabled=false;
+              artSwitching=false;
+            },{duration:160});
+          }
+        });
         picks.appendChild(b);
       }
       show(BOARD_LENSES[0]);

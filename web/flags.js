@@ -17,7 +17,7 @@
  *  · country별 기능 on/off(features)          → **locale/{country}/config.json → 이 모듈**.
  * 위 3종은 서로 중복 정의하지 않는다(SSOT 1개씩).
  *
- * 순수 web 모듈: fetch 사용은 web/ 레이어라 허용(엔진 아님). DOM·localStorage 없음.
+ * web glue: 설정과 기기별 override. v2Art bootstrap도 이미 로드되는 이 모듈에 두어 꺼짐의 추가 요청을 막는다.
  * @module web/flags
  */
 
@@ -64,6 +64,7 @@ const DEFAULT_FLAGS = Object.freeze({
   /* 12/15 design_1215(Kenny 답 · 총괄 12/15 09:0x) — 홈 아래 네 칸을 네 분류(오늘의 운 · 회사와 학교 · 한 사람 궁합 · 모임 궁합)로
    *   바꾸고 회사 입구를 「오늘의 서랍 열기」로 그린다. 코드 기본 false · kr/vn 설정 false. 꺼지면 앞 판 글자 그대로. */
   v2Category4: false,
+  v2Art: false,
   /* ★2026-10-20(판정 `0364 §3 DD` · `0362 §9-4` D-a~h · K-022 Q1 ③) — v2 궁합 **문**: `#/couple`(쿼리 무관) → `#/v2/couple`
    *   갈음 이동 · 홈 카드 bond/date · v1 링크 둘(그 사람 「나와의 케미 보기」 · 사람 상세)이 v2 로 간다.
    *   **기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(`locale/kr/config.json:17` · 10-27 `db5658e` 부터) · vn = false (켠 이력: 문 웨이브 끝 push · K-022 Q1 ③).
@@ -317,4 +318,64 @@ export function _setFlagsForTest(features) {
 /** 테스트/디버그 — loadFlags 완료 여부. @returns {boolean} */
 export function isFlagsLoaded() {
   return _loaded;
+}
+
+// v2Art bootstrap lives in this already-loaded module: off adds no module/CSS/image request.
+export const V2_ART_ANIMALS = Object.freeze(["rat","ox","tiger","rabbit","dragon","snake","horse","sheep","monkey","chicken","dog","pig"]);
+export function v2ArtStyle() {
+  if (!flag('v2Art') || !globalThis.document?.head) return;
+  if (document.querySelector('link[data-v2-art]')) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.setAttribute('data-v2-art', '');
+  css.href = new URL('../public/assets/v2-art.css?v=20261216a', import.meta.url).href;
+  document.head.appendChild(css);
+}
+export function v2ArtUrl(name) {
+  if (!flag('v2Art')) return '';
+  if (!['card-b.svg','stamp-b.webp', ...V2_ART_ANIMALS.map(a=>'zodiac-'+a+'.svg')].includes(name)) throw new TypeError('v2Art asset');
+  return new URL('../public/assets/v2-art/'+name+'?v=20261216a', import.meta.url).href;
+}
+export function v2ArtImage(name, size, cls = '') {
+  if (!flag('v2Art')) return null;
+  v2ArtStyle();
+  const img = document.createElement('img'); img.className = 'v2-art-image '+cls;
+  img.setAttribute('src',v2ArtUrl(name)); img.setAttribute('alt',''); img.setAttribute('aria-hidden','true');
+  img.setAttribute('width',String(size)); img.setAttribute('height',String(size));
+  return img;
+}
+const artBusy = new WeakSet();
+export function v2ArtRun(control, target, kind, done = () => {}, options = {}) {
+  if (!flag('v2Art')) { done(); return Promise.resolve(); }
+  if (artBusy.has(control)) return Promise.resolve();
+  artBusy.add(control);
+  const disabled = control.disabled;
+  const busy = control.getAttribute('aria-busy');
+  const block = event => { event.preventDefault(); event.stopImmediatePropagation(); };
+  control.addEventListener('click', block, true);
+  control.disabled = true; control.setAttribute('aria-busy','true');
+  let timer;
+  const load = Promise.race([import('./v2Art.js'), new Promise(resolve => { timer = setTimeout(() => resolve(null), 2000); })]);
+  return load.then(mod => { clearTimeout(timer); return mod?.playArt(target,kind,options); }).catch(() => {}).then(() => {
+    clearTimeout(timer);
+    control.removeEventListener('click', block, true);
+    control.disabled = disabled;
+    if (busy == null) control.removeAttribute('aria-busy'); else control.setAttribute('aria-busy',busy);
+    try { done(); } finally { artBusy.delete(control); }
+  });
+}
+
+// Native details retains its keyboard action. Only repeated toggles during the fade are held.
+export function v2ArtFold(details) {
+  if (!flag('v2Art') || !details) return;
+  v2ArtStyle();
+  details.classList.add('v2-art-fold');
+  let busy = false;
+  const summary = details.querySelector('summary');
+  summary?.addEventListener('click', event => { if (busy) event.preventDefault(); });
+  details.addEventListener('toggle', () => {
+    if (!details.open || busy) return;
+    busy = true;
+    const children = [...details.children].filter(child => child !== summary);
+    Promise.all(children.map(child => v2ArtRun(child,child,'fade',()=>{},{duration:140}))).finally(()=>{ busy=false; });
+  });
 }

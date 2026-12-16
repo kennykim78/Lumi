@@ -11,7 +11,7 @@
 // ⚠️던지는 글자에 한글을 안 쓴다(screen literal 검사).
 
 import { t } from '../i18nClient.js';
-import { flag } from '../flags.js';
+import { flag, v2ArtRun } from '../flags.js';
 import { decide } from '../revisit.js';
 import { recordRevisitPending, answerRevisit, listRevisit } from '../revisitStore.js';
 
@@ -61,7 +61,12 @@ function askCard(decision, today) {
     b.appendChild(el('span', 'v2-revisit__label', t(h.label)));
     b.addEventListener('click', () => {
       if (!answerRevisit(decision.date, today, h.answer)) return;   // 이미 답했거나 저장이 막혔다 — 접지 않는다(거짓 확인 0)
-      c.replaceWith(doneCard());
+      const done = doneCard();
+      c.replaceWith(done);
+      if (flag('v2Art')) {
+        for (const button of handles.children) button.disabled=true;
+        v2ArtRun(done,done,'fade',()=>{},{duration:160});
+      }
     });
     handles.appendChild(b);
   }

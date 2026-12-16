@@ -530,7 +530,10 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
 test('V8 ★15d 머묾 1200ms — 정적(상수 1200 · reduced-motion 분기 0 · 출처 주석) + 실렌더(두 motion 모두 핸들러 setTimeout 지연 = 1200 · 벽시계 아님)', OPTS, async (t) => {
   assert.match(DWELL_SRC, /^export const REVEAL_DWELL_MS = 1200;$/m, 'REVEAL_DWELL_MS ≠ 1200(15d 판 값)');
   assert.ok(DWELL_SRC.includes('RC23-K 15d'), '출처 주석 「RC23-K 15d」 없음');
-  const code = stripComments(DWELL_SRC);
+  // 플래그 v2Art 의 수정구 밝기 연출이 같은 1200 을 길이로 빌린다(design_1215b) — 그 한 줄만 빼고 센다. 결과를 여는 문은 그대로 하나다.
+  const ART = "if (flag('v2Art')) v2ArtRun(orb,orb,'crystal',()=>{},{duration:REVEAL_DWELL_MS});";
+  assert.equal(DWELL_SRC.split(ART).length, 2, 'v2Art 수정구 줄이 정확히 하나가 아니다');
+  const code = stripComments(DWELL_SRC.replace(ART, ''));
   assert.equal((code.match(/REVEAL_DWELL_MS/g) || []).length, 2, '머묾 상수 사용처가 정의 + setTimeout 하나가 아니다');
   assert.ok(/setTimeout\(applyRevealed, REVEAL_DWELL_MS\)/.test(code), 'setTimeout 이 상수 그대로가 아니다');
   assert.ok(!/matchMedia|prefers-reduced-motion/.test(code), '이 파일 코드에 reduced-motion 분기가 있다 — 15d 는 reduced-motion 도 1200 이다');

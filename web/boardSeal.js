@@ -1,3 +1,4 @@
+import { flag, v2ArtImage, v2ArtRun } from './flags.js';
 /**
  * LUMI — 옛 파티 보드 「봉인 카드 14f」 (web glue · 빌드리스 ESM)
  * 정본 = 반입본 `22h`(0430 §4-3 행 8 · R6d · 플래그 `boardSeal`) — 점선 카드 「카드 하나는 안 열었어요 / 다음 모임에서 열려요」 + 「오늘은 여기까지」.
@@ -52,6 +53,11 @@ export function createSealCard(t, ctx = {}) {
   const done = mk('button', 'board-seal__done tap', t('board.seal.done'));
   done.type = 'button';
   el.append(face, done);
+  let artStamp = null;
+  if (flag('v2Art')) {
+    artStamp = v2ArtImage('stamp-b.webp',150,'v2-art-stamp');
+    artStamp.hidden = true; el.appendChild(artStamp);
+  }
   el.hidden = true;
 
   let sealed = ctx.sealed === true;
@@ -61,6 +67,11 @@ export function createSealCard(t, ctx = {}) {
     sealed = true;
     done.disabled = true;   // 한 번만 — 눌린 뒤 비활성(새 글자 0)
     if (typeof ctx.onSeal === 'function') ctx.onSeal(1);
+    if (artStamp) {
+      artStamp.hidden = false;
+      v2ArtRun(thumb,thumb,'fadeOut',()=>{ thumb.hidden=true; },{duration:200});
+      v2ArtRun(done,artStamp,'stamp',()=>{ artStamp.hidden=true; });
+    }
   });
 
   const update = (state, extra) => {
@@ -116,6 +127,7 @@ export function createReleasedSeal(t, ctx) {
     card.hidden = false;
     card.tabIndex = -1;
     card.focus();
+    if (flag('v2Art')) v2ArtRun(el,card,'fade',()=>{},{duration:180});
     if (typeof ctx.onOpen === 'function') ctx.onOpen();
   });
   return { el };

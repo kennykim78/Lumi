@@ -1,3 +1,4 @@
+import { flag, v2ArtRun } from './flags.js';
 /**
  * LUMI — 케미 보드 뷰 (web glue · 빌드리스 ESM) ★ 러버블 코어 reveal
  *
@@ -774,7 +775,13 @@ export function BoardView(board, labels, onShare) {
     const eventCard = createEventCard(t, board && board.aggregate, {
       onSave: labels.event.onSave,
       keepState: labels.event.keepState,
-      onContinue: (node) => { node.hidden = true; if (eventRound) eventRound.hidden = false; },
+      onContinue: (node) => {
+        node.hidden = true;
+        if (eventRound) {
+          eventRound.hidden = false;
+          if (flag('v2Art')) v2ArtRun(eventRound,eventRound,'fade',()=>{},{duration:160});
+        }
+      },
     });
     if (eventCard) {
       putWrap(wrap, eventCard);

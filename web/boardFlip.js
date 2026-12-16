@@ -1,3 +1,4 @@
+import { flag, v2ArtImage } from './flags.js';
 /**
  * LUMI — 옛 파티 보드 「플립 3박자 + 환호」 (web glue · 빌드리스 ESM)
  * 정본 = live 컴프 `14b` + 반입본 `22a`(0429 §4 행 9 · 같은 플래그 `boardQueue` — 큐가 설 때만 불린다).
@@ -32,6 +33,11 @@ export function playFlip(el, ctx = {}) {
   let handle = null;
   let box = null;
   let over = false;
+  let artBack = null;
+  if (flag('v2Art')) {
+    artBack = v2ArtImage('card-b.svg',159,'v2-art-board-back');
+    el.classList.add('v2-art-board'); el.appendChild(artBack);
+  }
 
   const clearBox = () => {
     if (!box) return;
@@ -44,11 +50,13 @@ export function playFlip(el, ctx = {}) {
     if (handle != null) cancel(handle);
     delete el.dataset.flip;
     clearBox();
+    if (artBack) { artBack.remove(); artBack=null; }
   };
 
   el.dataset.flip = 'tension';
   handle = schedule(() => {
     el.dataset.flip = 'flip';
+    if (artBack) { artBack.remove(); artBack=null; }
     handle = schedule(() => {
       el.dataset.flip = 'cheer';
       if (!reduced) {

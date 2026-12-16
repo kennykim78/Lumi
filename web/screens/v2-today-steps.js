@@ -1,3 +1,4 @@
+import { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';
 // 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2
 //
 // ★#/v2/today 와 #/today 둘 다 이 화면이다 — #/today 는 web/todayShell.js 가 가른다(판정 0321 §4):
@@ -561,7 +562,10 @@ export function renderV2TodaySteps(person, when) {
     act.textContent = t(isDice ? 'v2steps.rc41.roll' : TOOL_ACTION_KEYS[texts.instrument]);
     let toolOpened = false;
     let toolBusy = false;
-    const revealTool = (restoring = false) => {
+    const saveTool = () => {
+      try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }, null, stampOf(person, person.cal)); } catch { /* 막혀도 선다 */ }
+    };
+    const revealTool = (restoring = false, saved = false) => {
       if (toolOpened) return;
       toolOpened = true;
       const r = stepTwoReaction(pack, trace, texts.instrument, ganjiPack);
@@ -582,7 +586,13 @@ export function renderV2TodaySteps(person, when) {
       let paired = false;
       if (isDice) {
         const result = rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(trace.flow.day.pillar.branch) });
-        react.appendChild(line('t-body rc41-dice-result', result));
+        const animalLine = line('t-body rc41-dice-result', result);
+        const branch = trace.flow.day.pillar.branch;
+        // Vietnamese index 3 is a cat; the approved rabbit cannot represent it.
+        if (flag('v2Art') && !(getLanguage() === 'vi' && branch === 3)) {
+          animalLine.appendChild(v2ArtImage('zodiac-'+V2_ART_ANIMALS[branch]+'.svg',32,'v2-art-zodiac'));
+        }
+        react.appendChild(animalLine);
         const meaning = document.createElement('div');
         meaning.appendChild(line('t-caption', t('v2steps.rc41.meaning')));
         meaning.appendChild(line('t-body v2-step__signal', r.signal));
@@ -678,11 +688,20 @@ export function renderV2TodaySteps(person, when) {
       // RC41: card seats are already mounted; tool actions never auto-pick.              // 걸음 ③ 뽑기 전 화면의 문(화면은 「다음」이 연다)
       /* ★도구 결과(ⓑ)를 남긴다 — 10장 §1 「이미 정해진 판단을 **여는 방식**」 ·
          저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
-      try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }, null, stampOf(person, person.cal)); } catch { /* 막혀도 선다 */ }
+      if (!saved) saveTool();
     };
     const runTool = () => {
       if (toolBusy || toolOpened) return;
-      if (!isDice) { revealTool(); return; }
+      if (!isDice) {
+        if (flag('v2Art')) {
+          toolBusy=true; act.disabled=true; surface.disabled=true;
+          saveTool();   // 저장은 누른 때 — 연출은 공개만 늦춘다
+          v2ArtRun(surface,surface,texts.instrument,()=>{
+            revealTool(false, true); v2ArtRun(react,react,'fade',()=>{},{duration:140});
+          });
+        } else revealTool();
+        return;
+      }
       toolBusy = true; act.disabled = true; surface.disabled = true;
       surface.setAttribute('aria-busy', 'true'); surface.setAttribute('data-rolling', 'true');
       toolLive.textContent = t('v2steps.rc41.rolling');
@@ -847,6 +866,7 @@ export function renderV2TodaySteps(person, when) {
       why.appendChild(whyLabel);
       why.appendChild(line('t-body', t('v2steps.rc41.whyBody')));
       why.appendChild(card4);
+      v2ArtFold(why);
       if (texts.instrument === 'dice') {
         s4.appendChild(line('t-body rc41-together', rc41Text('v2steps.rc41.together', {
           animal: diceAnimal(trace.flow.day.pillar.branch),
@@ -870,6 +890,7 @@ export function renderV2TodaySteps(person, when) {
       const reviewLabel = document.createElement('summary');
       reviewLabel.textContent = t('v2steps.rc41.readAgain');
       review.appendChild(reviewLabel);
+      v2ArtFold(review);
       for (const c of drawnTexts) {
         const item = document.createElement('div');
         item.className = 'v2-step__review-card';

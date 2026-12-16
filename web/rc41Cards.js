@@ -1,3 +1,4 @@
+import { flag, v2ArtImage } from './flags.js';
 import { t } from './i18nClient.js';
 import { MAJOR_IDS } from '../engine/tarot2/ontology.js';
 import { CARD_COPY_KEYS } from './rc41CopyKeys.js';
@@ -25,6 +26,9 @@ export function cardImage(id, name, reversed = false) {
 }
 export function cardBack(cls = '') {
   const back=document.createElement('div'); back.className=`v2-step__back ${cls}`;
+  if (flag('v2Art')) {
+    back.classList.add('v2-art-card'); back.appendChild(v2ArtImage('card-b.svg',159,'v2-art-card-image')); return back;
+  }
   const inner=document.createElement('div'); inner.className='v2-step__back-inner'; back.appendChild(inner); return back;
 }
 

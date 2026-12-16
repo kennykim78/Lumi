@@ -1,3 +1,4 @@
+import { v2ArtFold } from '../flags.js';
 /**
  * ReportView — 유료 관계 리포트(S · 결제 후) 실본문 카드.
  * 엔진 출력(PairwiseReport)을 소비만 한다(engine 로직 재구현 금지).
@@ -419,6 +420,7 @@ export function ReportView(opts) {
     }
     body.append(...kids);
     d.appendChild(body);
+    v2ArtFold(d);
     return d;
   }
 

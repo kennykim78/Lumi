@@ -16,6 +16,7 @@
     "v2Share": true,
     "v2Calendar": true,
     "v2Category4": false,
+    "v2Art": false,
     "v2CoupleDoor": true,
     "v2Revisit": true,
     "boardQueue": true,

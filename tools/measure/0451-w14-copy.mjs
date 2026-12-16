@@ -1,3 +1,4 @@
+import {beforeV2ArtSource} from './0487-v2-art.mjs';
 // W14 안내 수정과 문구를 검증하고 W13 완료 상태로 되돌리는 시험 전용 사슬.
 import {beforeRC41Copy} from './0455-rc41-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
@@ -118,6 +119,7 @@ function hasLongName(board, labels) {
  ],
 };
 export function beforeW14Source(file,source){
+ source=beforeV2ArtSource(file,source);
  if(AFTER_1213[file]){source=source.replaceAll('\r\n','\n');for(const [after,previous]of AFTER_1213[file]){assert.equal(source.split(after).length,2,'1213 뒤 변경 조각: '+file);source=source.replace(after,()=>previous);}}
  const row=json('tools/measure/fixtures/0451-w14-source-lock.json').find(r=>r.file===file);if(!row)return source;
  source=source.replaceAll('\r\n','\n');

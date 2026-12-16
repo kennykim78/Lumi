@@ -1,3 +1,4 @@
+import { flag, v2ArtUrl, v2ArtStyle, v2ArtRun } from '../flags.js';
 // 컴프 **13a 카드 덱 · 세 장 중 한 장 고르기** 바인드 모듈 (DW-2R W3 · 2026-08-11).
 //
 // ★ 이 화면의 캡션은 **카피가 아니라 계약이다** — 「셋 다 같은 뒷면이에요. 고른 순서만 오늘의 것이 돼요」.
@@ -23,6 +24,10 @@ function esc(v) {
 
 /** 카드 뒷면 하나. ★`selected` 외에는 **자리에 따라 달라지는 것이 없다**(캡션 계약 ①). */
 function backHtml(slot, selected) {
+  if (flag('v2Art')) {
+    v2ArtStyle();
+    return `<button type="button" class="v2-art-card v2-art-pick" data-act="pick" data-slot="${slot}" aria-pressed="${selected ? 'true' : 'false'}" aria-label="${esc(t('ritual.cardAria',{n:slot+1}))}"><img class="v2-art-card-image" src="${v2ArtUrl('card-b.svg')}" alt="" aria-hidden="true" width="159" height="191">${selected ? '<span class="v2-art-pick-badge">'+esc(t('ritual.thisOne'))+'</span>' : ''}</button>`;
+  }
   const sel = selected
     ? 'border:2px solid var(--ritual-accent);transform:translateY(-10px);'
       + 'box-shadow:0 12px 24px rgba(124,116,168,.24);'
@@ -74,6 +79,7 @@ export function ritualPickHtml(ctx) {
 export function mountRitualPick(container, ctx, handlers = {}) {
   const c = { picked: 1, ...(ctx || {}) };
   let picked = c.picked;
+  let artPicking = false;
   const render = () => {
     container.innerHTML = ritualPickHtml({ ...c, picked });
     for (const el of container.querySelectorAll('[data-slot-mascot]')) {
@@ -85,7 +91,16 @@ export function mountRitualPick(container, ctx, handlers = {}) {
     const b = e.target.closest && e.target.closest('[data-act]');
     if (!b || !container.contains(b)) return;
     const act = b.getAttribute('data-act');
-    if (act === 'pick') { picked = Number(b.getAttribute('data-slot')); render(); return; }
+    if (artPicking && act === 'pick') return;   // 연출 중에도 열기·건너뛰기·뒤로는 된다
+    if (act === 'pick') {
+      picked = Number(b.getAttribute('data-slot')); render();
+      if (flag('v2Art')) {
+        artPicking = true;
+        const chosen = container.querySelector('[data-act="pick"][data-slot="'+picked+'"]');
+        v2ArtRun(chosen,chosen,'pick',()=>{ artPicking=false; chosen.focus(); });
+      }
+      return;
+    }
     if (act === 'open') { handlers.onOpen && handlers.onOpen(picked); return; }
     if (act === 'skip') { handlers.onSkip && handlers.onSkip(); return; }
     if (act === 'back') { handlers.onBack && handlers.onBack(); }

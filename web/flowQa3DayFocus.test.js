@@ -113,7 +113,7 @@ test('궁합 세 번의 다음은 새 걸음 질문으로 착지하며 기존 �
   const host = new Node(), steps = [];
   const render = compile(couple, 'renderSteps', { document: { createElement: tag => new Node(tag) },
     STEP_ATTR: 'data-step', REVEAL_ATTR: 'data-reveal', STEP_LABEL_KEY: {},
-    line: (cls, text) => el('p', cls, text), t: key => key, focusStepHeading });
+    line: (cls, text) => el('p', cls, text), t: key => key, focusStepHeading, flag: () => false });
   render(host, [1, 2, 3, 4].map(n => ({ n, step: 'fixture', q: `q${n}`, body: 'body' })), {}, (n) => steps.push(n));
   for (let i = 0; i < 3; i++) {
     const next = host.children[i].querySelector('.v2-step__next'); next.focus(); next.events.click();

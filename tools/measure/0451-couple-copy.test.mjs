@@ -1,4 +1,5 @@
 import {w8Reductions} from './0451-w8-copy.mjs';
+import { v2ArtRows, beforeV2ArtSource } from './0487-v2-art.mjs';
 import { w6Reductions } from './0451-w6-copy.mjs';
 import { beforeW4Versions } from './0451-w4-copy.mjs';
 import { beforeW3Copy, afterW3Copy } from './0451-w3-copy-expectations.mjs';
@@ -96,7 +97,9 @@ test('W2 보호: 엔진·시드·덱·기준 컴프·오늘 화면/공유 원본
  for(const [p,expected] of Object.entries(before.protectedFiles)) {
   const changed=sourceChanges[p];
   if(changed)assert.equal(changed.before,expected,p+' W2→W3 이전 소스');
-  assert.equal(createHash('sha256').update(readFileSync(new URL('../../'+p,import.meta.url))).digest('hex'),changed?.after??expected,p);
+  // v2Art 가 손댄 원본은 승인된 지문을 확인한 뒤 그 전 원본으로 되돌려 잰다(0487).
+  const source=v2ArtRows.some(r=>r.file===p)?beforeV2ArtSource(p,read(p)):readFileSync(new URL('../../'+p,import.meta.url));
+  assert.equal(createHash('sha256').update(source).digest('hex'),changed?.after??expected,p);
  }
  const now=beforeW4Versions(json('content/ko/_versions.json'));
  assert.deepEqual(Object.keys(now),Object.keys(before.versions));

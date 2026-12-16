@@ -1,3 +1,4 @@
+import { flag, v2ArtStyle, v2ArtRun } from '../flags.js';
 // R3 step3 역주입 — WORK ENTRY(회사·업무 진입 · 8e · work · 블록) 바인드 모듈. room-create.js 패턴 미러.
 //
 // 접근 = Option B(strangler). 승인된 컴프 마크업(work-entry.static.js 픽셀 진실)을 소유하고,
@@ -48,8 +49,23 @@ function drawerNote(label, text) {
 }
 
 function drawersHtml(drawers) {
+  if (flag('v2Art')) v2ArtStyle();
   const rows = drawers.map((d) => {
     const chip = FOCUS_CHIPS.find((ch) => ch.key === d.key);
+    if (flag('v2Art')) return `<div data-drawer="${esc(d.key)}" class="v2-art-drawer">
+              <div id="drawer-label-${esc(d.key)}" class="v2-art-drawer-label">${t(chip.labelKey)}</div>
+              <div class="v2-art-cabinet">
+                <div class="v2-art-drawer-note" aria-hidden="true"><span class="v2-art-paper-line"></span></div>
+                <button type="button" class="v2-art-drawer-front" data-role="face" aria-labelledby="drawer-label-${esc(d.key)}" aria-expanded="false" aria-controls="drawer-${esc(d.key)}"><span class="v2-art-handle" aria-hidden="true"></span></button>
+              </div>
+              <div id="drawer-${esc(d.key)}" data-role="inside" hidden>
+                <div style="display:flex;flex-direction:column;gap:8px;padding:10px 0 2px;">
+                  ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}
+                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}
+                  <button type="button" class="act-reset" data-more="${esc(d.key)}" style="min-height:52px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;font-weight:600;text-align:center;cursor:pointer;">${t('scenario.drawer.more')}</button>
+                </div>
+              </div>
+            </div>`;
     return `<div data-drawer="${esc(d.key)}">
               <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:16px 20px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});cursor:pointer;"><span style="font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
               <div id="drawer-${esc(d.key)}" data-role="inside" hidden>
@@ -136,10 +152,28 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
 
   // 서랍 — 한 번에 하나만 열린다. 「자세한 결과 보기」는 그 태그로 기존 제출 길을 탄다.
   const drawers = container.querySelectorAll('[data-drawer]');
+  let artDrawing = false;
   drawers.forEach((drawer) => {
     const face = drawer.querySelector('[data-role="face"]');
     face.addEventListener('click', () => {
+      if (artDrawing) return;
       const open = face.getAttribute('aria-expanded') !== 'true';
+      if (flag('v2Art')) {
+        artDrawing=true;
+        drawers.forEach(other=>{ other.querySelector('[data-role="face"]').disabled=true; });
+        const cabinet=drawer.querySelector('.v2-art-cabinet');
+        v2ArtRun(cabinet,cabinet,'drawer',()=>{
+          drawers.forEach(other=>{
+            const on=open && other===drawer;
+            const button=other.querySelector('[data-role="face"]'); button.disabled=false;
+            button.setAttribute('aria-expanded',String(on));
+            other.querySelector('[data-role="inside"]').hidden=!on;
+            other.querySelector('.v2-art-cabinet').classList.toggle('v2-art-drawer-open',on);
+          });
+          artDrawing=false;
+        },{open});
+        return;
+      }
       drawers.forEach((other) => {
         const on = open && other === drawer;
         other.querySelector('[data-role="face"]').setAttribute('aria-expanded', on ? 'true' : 'false');

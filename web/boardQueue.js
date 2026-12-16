@@ -1,3 +1,4 @@
+import { flag, v2ArtRun } from './flags.js';
 /**
  * LUMI — 옛 파티 보드 「3막 · 프로그레스 · Secret Queue · 게이트」 (web glue · 빌드리스 ESM)
  * 정본 = live 컴프 `14a`(0429 §4 행 8 · 0415 §2-1 잠금). 플래그 `boardQueue`(기본 꺼짐 · 호출부가 labels.queue 를 넣을 때만 선다).
@@ -129,6 +130,7 @@ export function createQueuePanel(t, state, ctx) {
   stack.append(badge, stackText);
   el.appendChild(stack);
 
+  let artPicking = false;
   let skipBtn = null;
   let acceptBtn = null;
   if (state.gate !== 'none') {
@@ -140,7 +142,14 @@ export function createQueuePanel(t, state, ctx) {
       const b = mk('button', `btn btn--ghost tap board-queue__gate-btn ${cls}`, text);
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => { state.pick(choice); ctx.onChange(); });
+      b.addEventListener('click', () => {
+        if (artPicking) return;
+        state.pick(choice); ctx.onChange();
+        if (flag('v2Art')) {
+          artPicking=true; skipBtn.disabled=true; acceptBtn.disabled=true;
+          v2ArtRun(openBtn,openBtn,'fade',()=>{ artPicking=false; skipBtn.disabled=false; acceptBtn.disabled=false; update(); });
+        }
+      });
       return b;
     };
     skipBtn = gateBtn('board-queue__gate-skip', t('board.queue.gate.skip'), 'skipped');

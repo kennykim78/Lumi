@@ -1,3 +1,4 @@
+import { flag, v2ArtStyle } from '../flags.js';
 // v2 오늘 면 **부품 그림** — 컴프 `4b`·`4c`·`4d` 의 마크업을 그대로 옮긴 것 (판정 `0305 §2` 2) · 궁합 면 걸음 ① 주사위(7e ④ · 13b)
 //
 // ★★**짓지 않는다.** 여기 있는 모양은 전부 컴프가 그린 것이고, 이 파일이 하는 일은
@@ -85,6 +86,12 @@ export const DICE_PIPS = Object.freeze({
  * @returns {HTMLElement}
  */
 export function coupleDiceShape(variant) {
+  if (flag('v2Art') && (variant === 'idle' || variant === 'acted')) {
+    v2ArtStyle();
+    const die = document.createElement('span'); die.className='v2-art-die'; die.setAttribute('aria-hidden','true');
+    for(let i=0;i<9;i++) part(die,'v2-art-pip'+((variant === 'acted' ? [0,2,4,6,8] : [0,4,8]).includes(i)?' on':''));
+    return die;
+  }
   if (variant === 'acted') {
     const box = toolShape('dice', 'acted');
     box.classList.add('v2-shape--couple');
