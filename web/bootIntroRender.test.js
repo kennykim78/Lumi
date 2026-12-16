@@ -56,6 +56,14 @@ async function serve() {
     let body;
     try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    // ?split=ms — 문서를 <main> 앞에서 끊어 보낸다(느린 회선·바쁜 러너에서 해석이 거기서 멈추는 판을 늘 만든다).
+    const split = Number(url.searchParams.get('split'));
+    if (split > 0 && file.endsWith('index.html')) {
+      const cut = body.indexOf('<main id="app"');
+      res.write(body.subarray(0, cut));
+      setTimeout(() => res.end(body.subarray(cut)), split);
+      return;
+    }
     res.end(body);
   });
   return new Promise((resolve, reject) => {
@@ -213,6 +221,14 @@ test('P1~P5 ★첫 방문 인계 — 달 한 노드 · 이동 0 · 재페이드 
     }
     t.diagnostic(`[bootIntroRender] 첫 방문 판 ${cases.length} · 인계 글자 선 판 ${copyCases} · 정적 달이 앱보다 먼저 칠해진 판 ${paintedFirst}(기록)`);
     assert.deepEqual(bad, []);
+  });
+});
+
+test('P1-분할 문서가 <main> 앞에서 끊겨 와도 첫 프레임에 달이 있다(rel=expect)', OPTS, async () => {
+  await withEnv(async () => {
+    const r = await handoff('KO 1280 다크 분할', { width: 1280, height: 800, colorScheme: 'dark', hash: '?split=300' });
+    await r.d.ctx.close();
+    assert.deepEqual(r.bad, []);
   });
 });
 
