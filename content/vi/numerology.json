@@ -47,40 +47,138 @@
     ]
   },
   "soulUrge": {
-    "1": ["Chỉ số linh hồn 1 — Trong sâu thẳm, bạn khao khát được tự chủ và dẫn dắt."],
-    "2": ["Chỉ số linh hồn 2 — Trái tim bạn tìm kiếm sự hoà hợp và những mối quan hệ chân thành."],
-    "3": ["Chỉ số linh hồn 3 — Bạn khao khát được biểu đạt, sáng tạo và sẻ chia niềm vui."],
-    "4": ["Chỉ số linh hồn 4 — Bạn mong một cuộc sống ổn định, an toàn và có trật tự."],
-    "5": ["Chỉ số linh hồn 5 — Nội tâm bạn thèm khát tự do và những điều mới lạ."],
-    "6": ["Chỉ số linh hồn 6 — Bạn khao khát yêu thương và được chăm sóc người mình quý."],
-    "7": ["Chỉ số linh hồn 7 — Bạn tìm kiếm sự thật, chiều sâu và bình yên nội tại."],
-    "8": ["Chỉ số linh hồn 8 — Bạn khao khát thành tựu và sự công nhận xứng đáng."],
-    "9": ["Chỉ số linh hồn 9 — Trái tim bạn hướng về lòng trắc ẩn và điều tốt đẹp cho mọi người."],
-    "11": ["Chỉ số linh hồn 11 — Nội tâm bạn nhạy cảm, giàu trực giác và khát khao truyền cảm hứng."],
-    "22": ["Chỉ số linh hồn 22 — Bạn mang trong lòng một giấc mơ lớn và mong được kiến tạo."]
+    "1": [
+      "Chỉ số linh hồn 1 — Trong sâu thẳm, bạn khao khát được tự chủ và dẫn dắt."
+    ],
+    "2": [
+      "Chỉ số linh hồn 2 — Trái tim bạn tìm kiếm sự hoà hợp và những mối quan hệ chân thành."
+    ],
+    "3": [
+      "Chỉ số linh hồn 3 — Bạn khao khát được biểu đạt, sáng tạo và sẻ chia niềm vui."
+    ],
+    "4": [
+      "Chỉ số linh hồn 4 — Bạn mong một cuộc sống ổn định, an toàn và có trật tự."
+    ],
+    "5": [
+      "Chỉ số linh hồn 5 — Nội tâm bạn thèm khát tự do và những điều mới lạ."
+    ],
+    "6": [
+      "Chỉ số linh hồn 6 — Bạn khao khát yêu thương và được chăm sóc người mình quý."
+    ],
+    "7": [
+      "Chỉ số linh hồn 7 — Bạn tìm kiếm sự thật, chiều sâu và bình yên nội tại."
+    ],
+    "8": [
+      "Chỉ số linh hồn 8 — Bạn khao khát thành tựu và sự công nhận xứng đáng."
+    ],
+    "9": [
+      "Chỉ số linh hồn 9 — Trái tim bạn hướng về lòng trắc ẩn và điều tốt đẹp cho mọi người."
+    ],
+    "11": [
+      "Chỉ số linh hồn 11 — Nội tâm bạn nhạy cảm, giàu trực giác và khát khao truyền cảm hứng."
+    ],
+    "22": [
+      "Chỉ số linh hồn 22 — Bạn mang trong lòng một giấc mơ lớn và mong được kiến tạo."
+    ]
   },
   "expression": {
-    "1": ["Chỉ số sứ mệnh 1 — Tài năng của bạn là khả năng lãnh đạo và mở đường."],
-    "2": ["Chỉ số sứ mệnh 2 — Thế mạnh của bạn là ngoại giao, kết nối và hợp tác."],
-    "3": ["Chỉ số sứ mệnh 3 — Bạn toả sáng nhờ sự sáng tạo và khả năng truyền đạt."],
-    "4": ["Chỉ số sứ mệnh 4 — Bạn giỏi xây dựng, tổ chức và làm việc bền bỉ."],
-    "5": ["Chỉ số sứ mệnh 5 — Bạn linh hoạt, thích ứng nhanh và giỏi lan toả năng lượng."],
-    "6": ["Chỉ số sứ mệnh 6 — Bạn có sứ mệnh chăm sóc, gắn kết và chữa lành."],
-    "7": ["Chỉ số sứ mệnh 7 — Tài năng của bạn nằm ở tư duy, nghiên cứu và chiều sâu."],
-    "8": ["Chỉ số sứ mệnh 8 — Bạn có năng lực quản lý, kinh doanh và tạo dựng thành quả."],
-    "9": ["Chỉ số sứ mệnh 9 — Sứ mệnh của bạn là phụng sự và truyền cảm hứng nhân văn."],
-    "11": ["Chỉ số sứ mệnh 11 — Bạn được trao khả năng khơi nguồn cảm hứng cho người khác."],
-    "22": ["Chỉ số sứ mệnh 22 — Bạn có năng lực hiếm có để hiện thực hoá những công trình lớn."]
+    "1": [
+      "Chỉ số sứ mệnh 1 — Tài năng của bạn là khả năng lãnh đạo và mở đường."
+    ],
+    "2": [
+      "Chỉ số sứ mệnh 2 — Thế mạnh của bạn là ngoại giao, kết nối và hợp tác."
+    ],
+    "3": [
+      "Chỉ số sứ mệnh 3 — Bạn toả sáng nhờ sự sáng tạo và khả năng truyền đạt."
+    ],
+    "4": [
+      "Chỉ số sứ mệnh 4 — Bạn giỏi xây dựng, tổ chức và làm việc bền bỉ."
+    ],
+    "5": [
+      "Chỉ số sứ mệnh 5 — Bạn linh hoạt, thích ứng nhanh và giỏi lan toả năng lượng."
+    ],
+    "6": [
+      "Chỉ số sứ mệnh 6 — Bạn có sứ mệnh chăm sóc, gắn kết và chữa lành."
+    ],
+    "7": [
+      "Chỉ số sứ mệnh 7 — Tài năng của bạn nằm ở tư duy, nghiên cứu và chiều sâu."
+    ],
+    "8": [
+      "Chỉ số sứ mệnh 8 — Bạn có năng lực quản lý, kinh doanh và tạo dựng thành quả."
+    ],
+    "9": [
+      "Chỉ số sứ mệnh 9 — Sứ mệnh của bạn là phụng sự và truyền cảm hứng nhân văn."
+    ],
+    "11": [
+      "Chỉ số sứ mệnh 11 — Bạn được trao khả năng khơi nguồn cảm hứng cho người khác."
+    ],
+    "22": [
+      "Chỉ số sứ mệnh 22 — Bạn có năng lực hiếm có để hiện thực hoá những công trình lớn."
+    ]
   },
   "personalDay": {
-    "1": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "2": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "3": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "4": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "5": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "6": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "7": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "8": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] },
-    "9": { "label": "[VI-TODO]", "lines": ["[VI-TODO]", "[VI-TODO]"] }
+    "1": {
+      "label": "Ngày để bắt đầu",
+      "lines": [
+        "Phần xem vận hôm nay theo các con số gợi ý bắt đầu việc mới. Hãy thử làm một việc bạn đã hoãn lại.",
+        "Nếu có việc định bắt đầu mà vẫn để đó, hôm nay hãy thử làm."
+      ]
+    },
+    "2": {
+      "label": "Ngày để phối hợp",
+      "lines": [
+        "Hôm nay, cùng làm có thể dễ hơn làm một mình. Quan tâm đến người bên cạnh có thể giúp hai bên gần gũi hơn.",
+        "Chủ động trao đổi để thống nhất với nhau có thể giúp hôm nay thoải mái hơn."
+      ]
+    },
+    "3": {
+      "label": "Ngày để bày tỏ",
+      "lines": [
+        "Hôm nay, việc bày tỏ có thể khá thuận lợi. Hãy thoải mái chia sẻ một ý nghĩ vừa nảy ra.",
+        "Một cuộc trò chuyện vui vẻ có thể mang lại trải nghiệm dễ chịu hôm nay."
+      ]
+    },
+    "4": {
+      "label": "Ngày để làm từng việc",
+      "lines": [
+        "Hôm nay, hãy thử củng cố những việc đang làm. Làm tốt những việc cơ bản có thể giúp xây dựng sự tin tưởng.",
+        "Hôm nay, sự đều đặn có thể hữu ích hơn một cách làm gây chú ý."
+      ]
+    },
+    "5": {
+      "label": "Ngày để thay đổi",
+      "lines": [
+        "Hôm nay, hãy thử đón nhận thay đổi. Một trải nghiệm mới có thể đem lại niềm vui bất ngờ.",
+        "Thử cách làm khác với thường ngày có thể giúp bạn hào hứng hơn."
+      ]
+    },
+    "6": {
+      "label": "Ngày để quan tâm",
+      "lines": [
+        "Hôm nay, hãy dành sự quan tâm cho người thân thiết. Việc đó có thể giúp cả hai thấy ấm áp hơn.",
+        "Một hành động giúp người bên cạnh thoải mái hơn có thể rất có ý nghĩa hôm nay."
+      ]
+    },
+    "7": {
+      "label": "Ngày để tự suy nghĩ",
+      "lines": [
+        "Dành thời gian tự xem lại mọi việc có thể giúp bạn tìm ra câu trả lời. Cứ từ tốn để suy nghĩ rõ hơn.",
+        "Hôm nay, nhìn lại suy nghĩ của mình có thể giúp bạn hiểu rõ điều còn vướng mắc."
+      ]
+    },
+    "8": {
+      "label": "Ngày để thực hiện mục tiêu",
+      "lines": [
+        "Hôm nay, hãy thử tập trung làm việc hướng tới mục tiêu. Một việc cụ thể có thể giúp bạn thấy tiến triển.",
+        "Phần xem vận hôm nay theo các con số gợi ý lập kế hoạch cho thời gian tới."
+      ]
+    },
+    "9": {
+      "label": "Ngày để hoàn tất",
+      "lines": [
+        "Hôm nay, hãy thử hoàn tất và sắp xếp lại công việc. Một sự sẻ chia nhỏ cũng có thể giúp ích cho người khác.",
+        "Nghĩ đến điều lâu dài thay vì chỉ việc trước mắt có thể giúp bạn thấy hài lòng hơn."
+      ]
+    }
   }
 }

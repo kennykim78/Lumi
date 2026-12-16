@@ -1,4 +1,5 @@
 import {beforeViFill} from './0488-vi-fill-copy.mjs';
+import {beforeViContent} from './0489-vi-content-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -11,7 +12,7 @@ import {beforeDesign1213} from './0486-design1213-copy.mjs';
 import {beforeCategory4} from './0484-category4-copy.mjs';
 
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
-const json=p=>beforeViFill(p,JSON.parse(read(p)));
+const json=p=>beforeViContent(p,beforeViFill(p,JSON.parse(read(p))));
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
 const at=(v,path)=>path.reduce((a,x)=>a?.[x],v);
 const leaves=(x,p=[],out=[])=>{if(x&&typeof x==='object')for(const [k,v] of Object.entries(x))leaves(v,[...p,k],out);else out.push([p,x]);return out;};

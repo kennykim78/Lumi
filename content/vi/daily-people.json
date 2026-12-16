@@ -1,21 +1,57 @@
 {
   "version": 1,
   "good": {
-    "friend": ["[VI-TODO] Hôm nay hợp để rủ cà phê", "[VI-TODO] Hôm nay trò chuyện rất ăn ý"],
-    "partner": ["[VI-TODO] Hôm nay lời yêu thương dễ chạm tới", "[VI-TODO] Hôm nay hợp để hẹn hò"],
-    "work": ["[VI-TODO] Hôm nay hợp ngồi cạnh trong họp", "[VI-TODO] Hôm nay đề xuất hợp tác sẽ trôi chảy"],
-    "group": ["[VI-TODO] Hôm nay ngồi cạnh người này rất vui", "[VI-TODO] Hôm nay ghép nhóm sẽ ăn ý"]
+    "friend": [
+      "Hôm nay, hãy thử chủ động rủ người bạn này đi uống cà phê.",
+      "Hôm nay, hai bạn có thể trò chuyện khá thoải mái."
+    ],
+    "partner": [
+      "Một lời bày tỏ tình cảm hôm nay có thể giúp người ấy hiểu lòng bạn.",
+      "Hãy thử đề nghị gặp nhau hôm nay."
+    ],
+    "work": [
+      "Trước cuộc họp, hãy ghi lại những điều cần xác nhận với đồng nghiệp này.",
+      "Hôm nay có thể thuận tiện để đề nghị cùng làm một việc."
+    ],
+    "group": [
+      "Ngồi cạnh người này trong buổi tụ họp hôm nay có thể khá vui.",
+      "Hôm nay, bạn và người này có thể phối hợp khá tốt khi cùng đội."
+    ]
   },
   "mid": {
-    "friend": ["[VI-TODO] Hôm nay một lời hỏi thăm nhẹ là đủ", "[VI-TODO] Hôm nay cứ thoải mái, đừng gượng"],
-    "partner": ["[VI-TODO] Một dòng hỏi thăm là vừa phải hôm nay", "[VI-TODO] Hôm nay nhẹ nhàng gửi tấm lòng"],
-    "work": ["[VI-TODO] Hôm nay chỉ trao đổi điều cần thiết", "[VI-TODO] Hôm nay một tin nhắn xác nhận ngắn là đủ"],
-    "group": ["[VI-TODO] Hôm nay gặp mặt nhẹ cũng tốt", "[VI-TODO] Buổi gặp ngắn là vừa đủ hôm nay"]
+    "friend": [
+      "Hôm nay, bạn có thể chỉ hỏi thăm đôi câu.",
+      "Một tin nhắn ngắn hôm nay cũng đủ để hỏi thăm nhau."
+    ],
+    "partner": [
+      "Nếu khó trò chuyện lâu, hãy gửi một lời hỏi thăm ngắn.",
+      "Hôm nay, hãy nhẹ nhàng nói ra sự quan tâm của mình."
+    ],
+    "work": [
+      "Hãy trao đổi ngắn gọn, rõ ràng những thông tin cần cho công việc.",
+      "Hôm nay, một tin nhắn ngắn để xác nhận công việc là phù hợp."
+    ],
+    "group": [
+      "Hôm nay, gặp nhau một lát cũng được.",
+      "Một buổi gặp ngắn hôm nay có thể vừa sức với mọi người."
+    ]
   },
   "caution": {
-    "friend": ["[VI-TODO] Hôm nay ai nấy một ngày, mai tám chuyện", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"],
-    "partner": ["[VI-TODO] Hôm nay để mai bình tĩnh bày tỏ", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"],
-    "work": ["[VI-TODO] Hôm nay nên nói trực tiếp vào ngày mai hơn là nhắn tin", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"],
-    "group": ["[VI-TODO] Buổi tụ lớn để mai thì tốt hơn", "[VI-TODO] Hôm nay lệch nhịp, ngày mai sẽ tốt hơn"]
+    "friend": [
+      "Nếu hôm nay bận, hãy cùng chọn một lúc khác để trò chuyện.",
+      "Nếu hôm nay khó sắp xếp thời gian chung, hai bạn có thể hẹn ngày mai."
+    ],
+    "partner": [
+      "Nếu hôm nay khó bày tỏ, bạn có thể đợi đến ngày mai để nói chuyện bình tĩnh hơn.",
+      "Nếu hôm nay khác ý nhau, hãy dành thêm thời gian rồi trao đổi."
+    ],
+    "work": [
+      "Thay vì nhắn tin hôm nay, bạn có thể hẹn nói chuyện trực tiếp vào ngày mai.",
+      "Nếu hôm nay phối hợp chưa thuận tiện, hãy xem ngày mai có phù hợp hơn không."
+    ],
+    "group": [
+      "Nếu hôm nay khó tụ họp đông người, hãy cân nhắc hẹn vào ngày mai.",
+      "Nếu hôm nay chưa sắp xếp được với nhau, có thể để lần gặp sau."
+    ]
   }
 }

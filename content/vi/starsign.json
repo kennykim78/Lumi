@@ -1,17 +1,41 @@
 {
   "version": 1,
   "signs": {
-    "aries": ["[VI-TODO] Ngày hợp để dẫn đầu. Hãy nhóm lửa cho việc còn dang dở."],
-    "taurus": ["[VI-TODO] Không vội cũng tốt. Sự bền bỉ là vũ khí lớn nhất hôm nay."],
-    "gemini": ["[VI-TODO] Trò chuyện suôn sẻ. Chủ động mở lời sẽ có tin vui."],
-    "cancer": ["[VI-TODO] Tâm hồn tinh tế. Hãy sẻ chia hơi ấm với người thân."],
-    "leo": ["[VI-TODO] Ngày tỏa sáng. Chỉ cần bạn có mặt là không khí bừng lên."],
-    "virgo": ["[VI-TODO] Ngày hợp để sắp xếp. Hãy hoàn tất từng việc một."],
-    "libra": ["[VI-TODO] Ngày cân bằng. Nhẹ nhàng đưa ra quyết định còn treo."],
-    "scorpio": ["[VI-TODO] Sự tập trung sâu. Dồn vào một việc sẽ có thành quả lớn."],
-    "sagittarius": ["[VI-TODO] Ngày nhìn xa. Kế hoạch học tập hay du lịch trôi chảy."],
-    "capricorn": ["[VI-TODO] Ngày tích lũy. Sự chăm chỉ hôm nay là kết quả ngày mai."],
-    "aquarius": ["[VI-TODO] Ý tưởng lóe sáng. Hãy tin vào góc nhìn khác biệt của bạn."],
-    "pisces": ["[VI-TODO] Ngày giàu cảm xúc. Hãy lấp đầy lòng bằng nghệ thuật, âm nhạc."]
+    "aries": [
+      "Hôm nay, hãy thử chủ động làm trước. Bạn có thể bắt đầu một việc đã hoãn lại."
+    ],
+    "taurus": [
+      "Hôm nay, bạn không cần vội. Làm đều đặn từng việc có thể hữu ích."
+    ],
+    "gemini": [
+      "Hôm nay, trò chuyện có thể khá thuận lợi. Chủ động bắt chuyện có thể giúp bạn nhận được tin vui."
+    ],
+    "cancer": [
+      "Hôm nay, bạn có thể chú ý đến cảm xúc nhiều hơn. Hãy thử thể hiện sự quan tâm với người thân thiết."
+    ],
+    "leo": [
+      "Hôm nay, sự có mặt của bạn có thể giúp mọi người vui vẻ hơn."
+    ],
+    "virgo": [
+      "Hôm nay, hãy thử sắp xếp lại công việc. Bạn có thể lần lượt hoàn tất những việc đã hoãn."
+    ],
+    "libra": [
+      "Hôm nay, hãy cân nhắc các lựa chọn một cách bình tĩnh. Bạn có thể xem lại quyết định đã để dành."
+    ],
+    "scorpio": [
+      "Hôm nay, bạn có thể tập trung hơn. Chọn một việc để làm kỹ có thể giúp bạn tiến gần mục tiêu."
+    ],
+    "sagittarius": [
+      "Hôm nay, hãy nghĩ đến kế hoạch lâu dài. Bạn có thể tìm điều mới để học hoặc lên kế hoạch đi chơi xa."
+    ],
+    "capricorn": [
+      "Hôm nay, hãy làm từng việc một cách đều đặn. Nỗ lực hiện tại có thể giúp ích cho kết quả về sau."
+    ],
+    "aquarius": [
+      "Hôm nay, bạn có thể nghĩ ra một ý tưởng mới. Hãy thử xem xét góc nhìn riêng của mình."
+    ],
+    "pisces": [
+      "Hôm nay, cảm xúc có thể phong phú hơn. Hãy dành thời gian thưởng thức nghệ thuật hoặc âm nhạc."
+    ]
   }
 }

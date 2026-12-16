@@ -2,6 +2,7 @@
 // 등록한 13키의 현재 값이 fixture 의 after 와 정확히 같을 때만 before 로 되돌린다.
 // 다르면(부분 누락·다른 문구) 거부한다. 제품 파일에는 쓰지 않는다. vi 는 바꾸지 않았으므로 ko 만 본다.
 import assert from 'node:assert/strict';
+import {beforeViContentIfCurrent} from './0489-vi-content-copy.mjs';
 import {readFileSync} from 'node:fs';
 import {beforeCopy11} from './0462-copy11-copy.mjs';
 import {beforeCopy112} from './0463-copy112-copy.mjs';
@@ -38,6 +39,7 @@ export function afterCopy21(key,text){
 }
 
 export function beforeCopy21(file,value){
+ value=beforeViContentIfCurrent(file,value); // 0489 content 번역 및 캐시 버전을 먼저 되돌린다.
  value=beforeDesign1213(file,value); // 0486(design_1213 시안 4건) — 사슬의 새 머리.
  value=beforeCalendarSaved(file,value); // 0485(달력 알림 1칸).
  value=beforeCategory4(file,value); // 0484(네 분류·서랍)가 사슬의 새 머리 — 가장 먼저 되돌린다.

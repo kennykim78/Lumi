@@ -1,17 +1,41 @@
 {
   "version": 1,
   "animals": {
-    "0": ["[VI-TODO] Ngày tài trí tỏa sáng. Quyết định nhanh sẽ nắm được cơ hội tốt."],
-    "1": ["[VI-TODO] Sự chăm chỉ lặng lẽ hôm nay đổi lại niềm tin."],
-    "2": ["[VI-TODO] Ngày hợp để dũng cảm. Dẫn đầu thì đường sẽ mở."],
-    "3": ["[VI-TODO] Nét duyên dịu dàng phát huy hôm nay."],
-    "4": ["[VI-TODO] Ngày hiện diện rực rỡ. Hãy nói ra điều bạn mong muốn."],
-    "5": ["[VI-TODO] Trực giác sắc bén. Hãy tin vào tiếng lòng mình."],
-    "6": ["[VI-TODO] Ngày tràn sức sống. Vận động thì vận may cũng theo."],
-    "7": ["[VI-TODO] Ngày giàu cảm xúc. Hãy mở lòng với cái đẹp."],
-    "8": ["[VI-TODO] Ngày tài trí lóe sáng, xử lý nhiều việc linh hoạt."],
-    "9": ["[VI-TODO] Kế hoạch khớp nhịp. Chuẩn bị bao nhiêu, thành quả bấy nhiêu."],
-    "10": ["[VI-TODO] Ngày chữ tín tỏa sáng. Chân thành giữ gìn mối quan hệ."],
-    "11": ["[VI-TODO] Tâm thư thái gọi mời phúc lành đến."]
+    "0": [
+      "Hôm nay, sự nhanh trí có thể hữu ích. Nhận ra điều cần quyết định sớm có thể giúp bạn tận dụng cơ hội."
+    ],
+    "1": [
+      "Sự chăm chỉ đều đặn hôm nay có thể giúp người khác thêm tin tưởng bạn."
+    ],
+    "2": [
+      "Hôm nay, hãy thử mạnh dạn làm trước. Chủ động có thể giúp tìm ra cách thực hiện."
+    ],
+    "3": [
+      "Hôm nay, cách cư xử nhẹ nhàng có thể giúp bạn dễ gần gũi với mọi người."
+    ],
+    "4": [
+      "Hôm nay, bạn có thể được chú ý hơn. Hãy thử nói ra điều mình mong muốn."
+    ],
+    "5": [
+      "Hôm nay, hãy chú ý đến cảm nhận của mình khi cân nhắc mọi việc."
+    ],
+    "6": [
+      "Hôm nay, bạn có thể thấy nhiều hứng thú hoạt động hơn. Vận động nhẹ có thể giúp tinh thần thoải mái."
+    ],
+    "7": [
+      "Hôm nay, cảm xúc có thể phong phú hơn. Hãy dành thời gian thưởng thức điều bạn thấy đẹp."
+    ],
+    "8": [
+      "Hôm nay, một ý tưởng nhanh trí có thể giúp ích cho bạn."
+    ],
+    "9": [
+      "Hôm nay, kế hoạch có thể tiến triển khá thuận lợi. Chuẩn bị kỹ có thể giúp bạn thực hiện tốt hơn."
+    ],
+    "10": [
+      "Hôm nay, giữ lời hứa có thể giúp xây dựng sự tin tưởng. Sự chân thành giúp chăm sóc mối quan hệ."
+    ],
+    "11": [
+      "Hôm nay, giữ tinh thần thoải mái có thể giúp bạn nhận ra những điều dễ chịu quanh mình."
+    ]
   }
 }

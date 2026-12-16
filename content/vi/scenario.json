@@ -2,395 +2,395 @@
   "bored": {
     "place": [
       {
-        "chip": "[VI-TODO] quán cà phê yên tĩnh",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử ngồi một lát cạnh cửa sổ quán cà phê.",
+        "detail": "Hãy thử ngồi cạnh cửa sổ trong một quán cà phê yên tĩnh. Uống món mình thích và nghỉ một chút."
       },
       {
-        "chip": "[VI-TODO] hiệu sách hoặc thư viện",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử ghé hiệu sách gần nhà.",
+        "detail": "Hãy ghé hiệu sách hoặc thư viện gần nhà. Chọn một cuốn mình quan tâm và đọc trang đầu."
       },
       {
-        "chip": "[VI-TODO] công viên để đi dạo",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử đi bộ trên một con đường yên tĩnh.",
+        "detail": "Hãy đi chậm trong công viên hoặc lối đi bộ gần nhà. Dừng một chút để nghe âm thanh xung quanh."
       },
       {
-        "chip": "[VI-TODO] bờ sông hoặc hồ nước",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử nghỉ trên ghế gần bờ sông hoặc hồ.",
+        "detail": "Hãy đến nơi có thể nhìn thấy sông hoặc hồ. Tìm chỗ ngồi thoải mái và nghỉ một lát."
       },
       {
-        "chip": "[VI-TODO] triển lãm nhỏ",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử xem một cuộc triển lãm nhỏ.",
+        "detail": "Hãy ghé triển lãm hoặc bảo tàng mỹ thuật mà bạn quan tâm. Từ tốn ngắm tác phẩm mình thích."
       },
       {
-        "chip": "[VI-TODO] chợ hoặc khu phố nhỏ",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử đi dạo chợ gần nhà.",
+        "detail": "Hãy đi dạo chợ hoặc khu cửa hàng gần nhà. Nếu cần món gì, bạn có thể so sánh giá."
       },
       {
-        "chip": "[VI-TODO] tiệm bánh thơm",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử ghé tiệm bánh gần nhà.",
+        "detail": "Hãy ghé tiệm bánh hoặc quán ăn nhẹ. Chọn món mình muốn và thong thả thưởng thức."
       },
       {
-        "chip": "[VI-TODO] đồi ngắm hoàng hôn",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử ngắm bầu trời trong công viên.",
+        "detail": "Tìm một nơi an toàn để ngắm hoàng hôn. Dừng lại một chút và nhìn lại việc đã làm hôm nay."
       },
       {
-        "chip": "[VI-TODO]",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử đến một quán cà phê yên tĩnh.",
+        "detail": "Hãy đến quán cà phê có thể ngồi yên tĩnh. Ghi vào sổ những điều bạn đang nghĩ."
       },
       {
-        "chip": "[VI-TODO]",
-        "detail": "[VI-TODO]"
+        "chip": "Hãy thử ngắm cây ở cửa hàng cây cảnh.",
+        "detail": "Hãy ngắm cây trong nhà kính hoặc cửa hàng cây cảnh. Tìm tên của loại cây khiến bạn tò mò."
       }
     ],
     "direction": {
-      "east": "[VI-TODO] hướng đông",
-      "west": "[VI-TODO] hướng tây",
-      "south": "[VI-TODO] hướng nam",
-      "north": "[VI-TODO] hướng bắc",
-      "center": "[VI-TODO] trung tâm"
+      "east": "Lời diễn giải gợi ý hướng đông. Nếu có nơi muốn đến, hãy kiểm tra khoảng cách và cách di chuyển.",
+      "west": "Lời diễn giải gợi ý hướng tây. Hãy chọn một địa điểm gần mà bạn muốn ghé.",
+      "south": "Lời diễn giải gợi ý hướng nam. Nếu muốn đi cùng ai, hãy hỏi lúc nào người ấy rảnh.",
+      "north": "Lời diễn giải gợi ý hướng bắc. Hãy tìm nơi có thể thoải mái nghỉ hoặc đi bộ.",
+      "center": "Lời diễn giải gợi ý ở gần nơi hiện tại. Bạn có thể nghỉ một lát hoặc dọn gọn xung quanh."
     },
     "ment": [
       {
-        "line": "[VI-TODO] {A}에게 \"잘 지내?\" 안부 건네기",
-        "copy": "[VI-TODO] Bạn khỏe không?"
+        "line": "Hãy hỏi thăm {A} bằng một lời ngắn. Nếu trả lời chậm, cứ kiên nhẫn chờ.",
+        "copy": "Bạn vẫn khỏe chứ? Tự nhiên nhớ đến nên tôi nhắn hỏi thăm."
       },
       {
-        "line": "[VI-TODO] {A} 커피 한잔 제안",
-        "copy": "[VI-TODO] đi cà phê không?"
+        "line": "Nếu muốn uống cà phê cùng nhau, hãy đề nghị với {A}. Xem lịch của cả hai rồi chọn giờ.",
+        "copy": "Khi nào rảnh, mình cùng uống cà phê nhé."
       },
       {
-        "line": "[VI-TODO] {A}에게 요즘 근황 묻기",
-        "copy": "[VI-TODO] có gì vui không?"
+        "line": "Hãy hỏi gần đây {A} đang thích làm gì. Nếu có chuyện thú vị, hãy lắng nghe thêm.",
+        "copy": "Gần đây bạn có việc gì làm thấy vui không?"
       },
       {
-        "line": "[VI-TODO] {A} 조만간 보자 인사",
-        "copy": "[VI-TODO] sớm gặp nhau nhé"
+        "line": "Nếu muốn gặp {A}, hãy thử đề nghị sớm gặp nhau. Kiểm tra ngày cả hai đều rảnh rồi hẹn.",
+        "copy": "Khi nào sắp xếp được, mình gặp nhau nhé."
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy hỏi hôm nay {A} thế nào. Nếu đang bận, có thể trò chuyện sau.",
+        "copy": "Hôm nay bạn thế nào?"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Nếu chợt nhớ đến {A}, hãy gửi một lời hỏi thăm ngắn. Bạn có thể hỏi thêm gần đây người ấy thế nào.",
+        "copy": "Tự nhiên nhớ đến bạn nên tôi nhắn hỏi thăm."
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy hỏi {A} khi nào có thể ăn cùng nhau. Nghe trả lời rồi mới chọn ngày và địa điểm.",
+        "copy": "Khi nào mình cùng ăn một bữa được nhỉ?"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy thử nói với {A} về phim hoặc chương trình truyền hình. Hỏi người ấy thích xem gì và nghe tên tác phẩm.",
+        "copy": "Gần đây bạn có thích xem phim hay chương trình nào không?"
       }
     ],
     "mindset": [
-      "[VI-TODO] đừng vội có kết quả",
-      "[VI-TODO] buồn chán là khoảng trống để lấp đầy",
-      "[VI-TODO] đi theo một chút tò mò",
-      "[VI-TODO] cứ nhẹ nhàng bắt đầu",
-      "[VI-TODO] chăm sóc bản thân không lãng phí",
-      "[VI-TODO] tạm đóng cửa sổ so sánh",
-      "[VI-TODO] hãy vận động cơ thể trước",
-      "[VI-TODO] tập trung vào một việc trước mắt",
-      "[VI-TODO]",
-      "[VI-TODO]"
+      "Hãy xem có thể tạm dừng việc đang làm không. Nếu không có việc gấp, thử làm điều mình thích để đổi tâm trạng.",
+      "Nếu buồn chán, hãy nghĩ đến một việc muốn làm. Chọn việc có thể thử ngay trong ít phút.",
+      "Hãy tìm hiểu một điều bạn từng tò mò. Đọc bài liên quan hoặc hỏi người biết về điều đó.",
+      "Hãy thử làm một chút trước, chưa cần giỏi ngay. Sau đó bạn có thể quyết định có tiếp tục không.",
+      "Khi ở một mình, hãy nghỉ thoải mái. Không làm gì một lúc cũng được.",
+      "Nếu mệt vì so sánh với người khác, hãy dừng một chút. Ghi lại một việc mình thực sự đã làm được.",
+      "Nếu thấy bí bách, hãy thử đi bộ gần nhà một lát. Nếu cơ thể không thoải mái, ngồi nghỉ cũng được.",
+      "Chọn một việc muốn thử và chuẩn bị những thứ cần thiết. Làm một chút rồi xem có muốn tiếp tục không.",
+      "Hãy thử một việc không thường làm trong thời gian ngắn. Chọn việc dễ chuẩn bị và ít áp lực.",
+      "Hãy nhớ lại một điều khiến bạn biết ơn. Nếu chưa nghĩ ra, một chuyện vui gần đây cũng được."
     ]
   },
   "work": {
     "ment": [
       {
-        "line": "[VI-TODO] {A}에게 진행 방향 정리해 말하기",
-        "copy": "[VI-TODO] Việc này làm thế này nhé"
+        "line": "Hãy giải thích trước cách sẽ thực hiện với {A}. Hỏi xem có điều cần xác nhận hoặc góp ý không.",
+        "copy": "Mình thống nhất cách thực hiện trước nhé"
       },
       {
-        "line": "[VI-TODO] {A} 우선순위 맞추기",
-        "copy": "[VI-TODO] Cùng chốt thứ tự ưu tiên"
+        "line": "Hãy hỏi {A} việc nào làm trước. Kiểm tra hạn của mỗi người rồi sắp xếp thứ tự.",
+        "copy": "Mình cùng chọn việc làm trước nhé"
       },
       {
-        "line": "[VI-TODO] {A}에게 의견 분명히 밝히기",
-        "copy": "[VI-TODO] Tôi nghĩ cách này đúng"
+        "line": "Hãy hỏi {A} cần thông tin gì để quyết định. Dùng những thông tin đã xác nhận để so sánh lựa chọn.",
+        "copy": "Mình kiểm tra lý do rồi quyết định nhé"
       },
       {
-        "line": "[VI-TODO] {A} 오늘 안에 결론 내기",
-        "copy": "[VI-TODO] Chốt kết luận hôm nay"
+        "line": "Hãy xác nhận với {A} nội dung cần quyết định hôm nay. Nếu phải tìm hiểu thêm, hãy hẹn giờ trả lời.",
+        "copy": "Mình xác nhận việc cần quyết định hôm nay nhé"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy nói với {A} phần mình có thể phụ trách. Xác nhận việc mỗi người và thời hạn.",
+        "copy": "Phần này để tôi phụ trách nhé"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy hỏi lịch phù hợp của {A}. Cùng chọn ngày và giờ làm chung.",
+        "copy": "Mình thống nhất lịch trước nhé"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy giải thích với {A} cách đã sắp xếp. Hỏi có nội dung thiếu hoặc cần sửa không.",
+        "copy": "Mình sắp xếp theo cách này nhé"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy đề nghị với {A} nội dung cần quyết định trước. Cùng bàn khi nào sẽ chọn những phần còn lại.",
+        "copy": "Mình quyết định việc quan trọng trước nhé"
       }
     ],
     "workDo": [
-      "[VI-TODO] trả lời email và tin nhắn còn tồn",
-      "[VI-TODO] dồn sức cho việc quan trọng nhất buổi sáng",
-      "[VI-TODO] chuẩn bị ba ý chính trước cuộc họp",
-      "[VI-TODO] chủ động nhờ đồng nghiệp hoặc chia sẻ tiến độ",
-      "[VI-TODO] xử lý gọn các việc vặt một lượt",
-      "[VI-TODO] ghi lại tài liệu đã học hôm nay",
-      "[VI-TODO] kiểm tra sớm một hạn chót",
-      "[VI-TODO] trò chuyện nhẹ với mọi người giờ nghỉ",
-      "[VI-TODO] dọn bàn làm việc mười phút",
-      "[VI-TODO] ghi lý do trước khi ra quyết định"
+      "Hãy xem thư điện tử và tin nhắn còn để đó. Trả lời ngắn những mục có thể trả lời trước.",
+      "Hãy dành trước thời gian cho việc quan trọng hôm nay. Ghi rõ phần muốn hoàn tất trong khoảng đó.",
+      "Trước cuộc họp, hãy ghi ba dòng về nội dung cần nói. Tách rõ kết luận và căn cứ.",
+      "Hãy báo tiến độ cho người cùng làm. Nếu cần giúp, nói cụ thể nội dung cần hỗ trợ.",
+      "Hãy liệt kê các việc xử lý nhanh. Dành một khoảng thời gian riêng để lần lượt làm xong.",
+      "Hãy ghi lại điều học được hoặc tài liệu đã sắp xếp hôm nay. Lưu với tên dễ tìm lần sau.",
+      "Hãy kiểm tra lại thời hạn và lịch đã hẹn. Nếu cần điều chỉnh, báo trước cho người liên quan.",
+      "Hãy hỏi đồng nghiệp có muốn ăn trưa cùng không. Nếu đang bận, có thể đề nghị lại lần khác.",
+      "Chọn bàn làm việc hoặc tệp tài liệu để sắp xếp trong mười phút. Đặt tài liệu thường dùng ở chỗ dễ tìm trước.",
+      "Hãy ghi điều cần tham khảo khi quyết định. Phân biệt thông tin đã xác nhận với suy nghĩ riêng."
     ],
     "workAvoid": [
-      "[VI-TODO] quyết định lớn khi chưa chắc chắn",
-      "[VI-TODO] gửi tin nhắn khi đang bực bội",
-      "[VI-TODO] làm nhiều việc cùng lúc",
-      "[VI-TODO] xen vào tin đồn chưa kiểm chứng",
-      "[VI-TODO] trì hoãn kiểm tra hạn chót",
-      "[VI-TODO] nhận quá nhiều việc của người khác",
-      "[VI-TODO] đưa đề xuất lớn khi chưa chuẩn bị",
-      "[VI-TODO] bỏ qua giờ nghỉ vì mệt",
-      "[VI-TODO] tự suy diễn lời cấp trên",
-      "[VI-TODO] ôm mãi một việc để cầu toàn"
+      "Trước tiên, hãy xem có thiếu thông tin cần cho quyết định không. Tìm hiểu điều chưa rõ trong thời hạn rồi chọn.",
+      "Nếu đang tức giận, hãy chờ một chút trước khi gửi tin nhắn. Nghỉ rồi đọc lại nội dung trước khi gửi.",
+      "Nếu đổi qua lại giữa nhiều việc khiến khó hoàn tất, hãy chọn một việc làm xong trước.",
+      "Với thông tin chưa kiểm chứng, hãy hỏi người phụ trách trước khi chia sẻ. Tập trung vào thông tin cần cho công việc.",
+      "Hãy kiểm tra thời hạn ngay. Xem còn bao nhiêu thời gian và phần nào cần xử lý.",
+      "Trước khi nhận việc, hãy xem cần bao nhiêu thời gian. Chỉ hứa phần trong khả năng thực hiện.",
+      "Với đề xuất chưa chuẩn bị đủ trong cuộc họp, hãy dành thêm thời gian trước khi chốt. Nói rõ điều cần tìm hiểu và lúc sẽ xem lại.",
+      "Nếu mệt, hãy tạm dừng công việc. Bạn có thể nghỉ thay vì cố làm liên tục.",
+      "Hãy hỏi trực tiếp xem mình hiểu đúng ý cấp trên hoặc đồng nghiệp chưa. Tránh chỉ dựa vào suy đoán.",
+      "Trước khi sửa tiếp, hãy xác định phần thực sự cần chỉnh. Kiểm tra đã hoàn tất những phần đó chưa."
     ],
     "boss": [
-      "[VI-TODO] chủ động báo cáo tiến độ trước",
-      "[VI-TODO] xác nhận ý chính trước khi làm",
-      "[VI-TODO] đề xuất kèm lý do khi bất đồng",
-      "[VI-TODO] chọn thời điểm báo cáo phù hợp",
-      "[VI-TODO] làm tốt việc thay vì chờ khen",
-      "[VI-TODO] mang theo giải pháp khi nhờ vả",
-      "[VI-TODO] hiểu ý thật sự sau lời cấp trên",
-      "[VI-TODO] giữ bình tĩnh khi bị hối thúc",
-      "[VI-TODO] nhắc đến những người cùng làm",
-      "[VI-TODO] báo sớm lỗi nhỏ kèm cách xử lý"
+      "Hãy báo ngắn gọn tiến độ cho cấp trên. Tách rõ việc đã xong và việc cần xác nhận.",
+      "Khi nhận hướng dẫn, hãy nhắc lại điều mình hiểu. Xác nhận nhiệm vụ và thời hạn rồi bắt đầu.",
+      "Nếu khác ý, hãy giải thích lý do cụ thể. Đề nghị cách khác và hỏi có phù hợp không.",
+      "Nếu cần báo cáo, hãy hỏi trước lúc nào có thể trao đổi. Với việc gấp, nói rõ cần câu trả lời trước khi nào.",
+      "Hãy chọn phần việc sẽ hoàn tất hôm nay. Ghi lại kết quả đã làm thay vì đoán người khác đánh giá thế nào.",
+      "Nếu cần nhờ, hãy chuẩn bị lý do. Nếu được, đề nghị thêm một cách khác.",
+      "Nếu chưa hiểu lời cấp trên, hãy hỏi lại. Xác nhận cụ thể cần làm việc gì và đến mức nào.",
+      "Nếu chưa thể trả lời ngay, hãy nói mình cần thời gian kiểm tra. Báo cả lúc có thể trả lời.",
+      "Khi báo kết quả, hãy nhắc đến người cùng làm. Giải thích cụ thể phần từng người phụ trách.",
+      "Nếu phát hiện sai sót, hãy báo trước cho người liên quan. Nói rõ vấn đề và cách dự định sửa."
     ],
     "workDoFocus": {
       "present": [
-        "[VI-TODO] chỉnh lại trang đầu và trang cuối của bài thuyết trình",
-        "[VI-TODO] rút thông điệp chính thành một câu",
-        "[VI-TODO] tập nói to một lượt trước khi trình bày",
-        "[VI-TODO] chuẩn bị trước ba câu hỏi có thể gặp"
+        "Hãy đọc lại trang đầu và cuối của tài liệu trình bày. Kiểm tra chủ đề và kết luận có rõ không.",
+        "Hãy viết một câu về điều nhất thiết muốn truyền đạt. Nếu giải thích quá dài, dùng câu đó để rút gọn.",
+        "Trước buổi trình bày, hãy tập nói theo tài liệu. Sửa phần khó nói và đo thời gian.",
+        "Hãy ghi ba câu hỏi có thể gặp và câu trả lời. Tìm hiểu phần chưa biết trước buổi trình bày."
       ],
       "collab": [
-        "[VI-TODO] chủ động chia sẻ tiến độ với người cùng làm",
-        "[VI-TODO] làm rõ phần việc chồng lấn của mỗi người",
-        "[VI-TODO] hỏi đồng nghiệp khi bị tắc thay vì ôm một mình",
-        "[VI-TODO] nói lời cảm ơn dù chỉ ngắn gọn"
+        "Hãy báo phần đã làm cho người cùng hợp tác. Nói cả việc còn lại và sự hỗ trợ cần thiết.",
+        "Hãy kiểm tra có nhiều người đang làm cùng một việc không. Nếu bị trùng, cùng xác định phạm vi và thời hạn.",
+        "Với phần khó tự giải quyết, hãy hỏi đồng nghiệp. Nói cụ thể cách đã thử và điều còn chưa giải quyết được.",
+        "Nếu đã nhận giúp đỡ, hãy nói lời cảm ơn. Nêu cụ thể điều đã giúp ích cho bạn."
       ],
       "decide": [
-        "[VI-TODO] rút danh sách hôm nay còn ba việc và xếp thứ tự",
-        "[VI-TODO] ghi hai dòng lý do trước khi quyết định",
-        "[VI-TODO] quyết nhanh việc có thể đảo ngược, để qua đêm việc khó đảo ngược",
-        "[VI-TODO] hình dung tình huống xấu và ghi cách ứng phó"
+        "Hãy chọn ba việc ưu tiên hôm nay. Xếp thứ tự theo hạn và mức quan trọng.",
+        "Hãy ghi các điều kiện quan trọng khi lựa chọn. So sánh xem từng phương án đáp ứng thế nào.",
+        "Trước tiên, hãy kiểm tra quyết định có thể đổi lại không. Nếu khó đổi, hãy xem kỹ điều kiện.",
+        "Hãy ghi vấn đề có thể xảy ra nếu kế hoạch không như dự tính. Chọn cách xử lý từng vấn đề."
       ],
       "focus": [
-        "[VI-TODO] tắt thông báo và tập trung năm mươi phút cho một việc",
-        "[VI-TODO] xếp việc khó nhất vào giờ đầu buổi sáng",
-        "[VI-TODO] chỉ để lại trên bàn việc đang làm",
-        "[VI-TODO] rời chỗ năm phút rồi quay lại khi mất tập trung"
+        "Hãy chọn thời gian tập trung và tắt thông báo không cần thiết. Vẫn giữ một cách nhận liên lạc khẩn cấp.",
+        "Hãy thử làm việc khó vào lúc dễ tập trung. Chuẩn bị tài liệu cần thiết trước khi bắt đầu.",
+        "Trên bàn, chỉ để những thứ cần cho việc hiện tại. Sắp xếp tài liệu khác sao cho có thể tìm lại sau.",
+        "Nếu khó tập trung, hãy nghỉ khoảng năm phút. Khi quay lại, chọn một việc làm trước."
       ]
     },
     "workAvoidFocus": {
       "present": [
-        "[VI-TODO] chốt ngay con số hay lịch khi chưa chuẩn bị",
-        "[VI-TODO] sửa tài liệu mãi mà bỏ qua việc tập nói",
-        "[VI-TODO] phản ứng phòng thủ ngay khi bị hỏi",
-        "[VI-TODO] nói dài phần bối cảnh mà chưa có kết luận"
+        "Với con số hoặc lịch chưa kiểm tra, hãy nói cần xác nhận thêm. Nếu cần thời gian, báo khi nào sẽ trả lời.",
+        "Hãy dành thời gian tập nói bên cạnh việc sửa tài liệu. Thử xem có thể hoàn tất trong thời lượng quy định không.",
+        "Hãy nghe hết câu hỏi trước khi phản hồi. Nếu chưa hiểu, hỏi lại ý của người nói.",
+        "Hãy nói nội dung quan trọng trước rồi giải thích lý do. Cân đối phần bối cảnh để có thời gian nêu kết luận."
       ],
       "collab": [
-        "[VI-TODO] mặc định người khác đã hiểu mà không nói ra",
-        "[VI-TODO] nhắn vào nhóm khi đang bực bội",
-        "[VI-TODO] ôm luôn phần việc của người khác trong im lặng",
-        "[VI-TODO] lan truyền tin chưa kiểm chứng"
+        "Hãy xác nhận lại nội dung đã thống nhất và thời hạn. Người kia có thể chưa biết điều bạn tưởng đã rõ.",
+        "Nếu đang tức giận, hãy nghỉ trước khi đăng vào nhóm trò chuyện. Sau đó chỉ ghi nội dung cần cho công việc.",
+        "Hãy nói rõ phần mình có thể làm và chia việc cùng nhau. Bạn không cần nhận cả phần của người khác.",
+        "Hãy kiểm tra thông tin với người phụ trách trước khi kể lại cho đồng nghiệp."
       ],
       "decide": [
-        "[VI-TODO] trì hoãn quyết định để chờ đủ mọi thông tin",
-        "[VI-TODO] chọn theo ý người khác dù không thấy hợp",
-        "[VI-TODO] đảo ngược quyết định nhiều lần trong ngày",
-        "[VI-TODO] ngại ghi lại các rủi ro đã thấy"
+        "Hãy đặt thời hạn cho quyết định thay vì để kéo dài. Chọn thông tin cần thiết và lúc sẽ xác nhận.",
+        "Khi lựa chọn, hãy xem cả điều kiện mình coi trọng thay vì chỉ theo phản ứng người khác.",
+        "Nếu muốn đổi quyết định, hãy kiểm tra có lý do mới và ảnh hưởng gì. Tránh đổi liên tục khi chưa có căn cứ mới.",
+        "Khi quyết định, hãy nghĩ cả tình huống chưa thuận lợi. Ghi vấn đề có thể xảy ra và cách xử lý."
       ],
       "focus": [
-        "[VI-TODO] bắt đầu việc quan trọng khi vẫn mở cửa sổ tin nhắn",
-        "[VI-TODO] làm nhiều việc cùng lúc rồi nhảy qua lại",
-        "[VI-TODO] ngồi lì không nghỉ để tiết kiệm thời gian",
-        "[VI-TODO] dừng việc đang làm mỗi khi nhớ ra việc vặt"
+        "Khi làm việc quan trọng, hãy dành giờ riêng để xem tin nhắn thay vì kiểm tra liên tục.",
+        "Trước khi bắt đầu thêm việc, hãy chọn phần có thể hoàn tất và làm xong trước.",
+        "Hãy thêm những khoảng nghỉ ngắn vào lịch và chú ý cơ thể. Bạn không cần ngồi làm liên tục.",
+        "Nếu nhớ ra việc nhỏ chưa gấp, hãy ghi lại để làm riêng sau. Như vậy bạn có thể tiếp tục việc hiện tại."
       ]
     },
     "mentFocus": {
       "present": [
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy nói với {A} ý chính của phần trình bày trước. Sau đó thêm căn cứ cần thiết.",
+          "copy": "Tôi xin nói ý chính trước nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy hỏi {A} khi nào có thể cùng xem tài liệu trình bày. Nói rõ phần đặc biệt muốn được kiểm tra.",
+          "copy": "Mình cùng kiểm tra tài liệu trình bày nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy giải thích với {A} nội dung muốn truyền đạt. Hỏi có phần nào còn thiếu không.",
+          "copy": "Mình sắp xếp nội dung cần nói nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy mời {A} nêu câu hỏi. Nếu chưa trả lời ngay được, báo lúc sẽ kiểm tra.",
+          "copy": "Bạn cứ nói điều muốn hỏi nhé"
         }
       ],
       "collab": [
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy nói với {A} phần cần cùng xác nhận. Nêu cụ thể sự hỗ trợ cần thiết và thời hạn.",
+          "copy": "Mình cùng kiểm tra phần này nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy giải thích với {A} phần mình có thể phụ trách. Cùng quyết định ai sẽ làm phần còn lại.",
+          "copy": "Tôi sẽ xác định phần mình phụ trách nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy nói cụ thể {A} đã giúp điều gì. Gửi lời cảm ơn đến cả những người cùng làm.",
+          "copy": "Cảm ơn bạn đã giúp nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy chia sẻ với {A} phần đã tiến hành. Cùng xác nhận việc còn lại và sự hỗ trợ cần thiết.",
+          "copy": "Mình cùng kiểm tra tiến độ nhé"
         }
       ],
       "decide": [
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy đề nghị với {A} phạm vi quyết định hôm nay. Tách phần chưa thể chốt ngay để kiểm tra thêm.",
+          "copy": "Mình xác định việc sẽ quyết định hôm nay nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy hỏi {A} mức quan trọng và thời hạn của công việc. Cùng chọn việc làm trước.",
+          "copy": "Mình cùng xếp thứ tự công việc nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy giải thích với {A} lý do mình đánh giá như vậy. Phân biệt thông tin đã xác nhận với ý kiến riêng.",
+          "copy": "Tôi xin giải thích lý do nhận định nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy hỏi {A} quyết định này có thể đổi sau không. Nếu khó đổi, hãy kiểm tra kỹ điều kiện.",
+          "copy": "Mình xem quyết định có thể đổi lại không nhé"
         }
       ],
       "focus": [
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy báo cho {A} lúc tập trung và lúc có thể trả lời. Thống nhất cả cách nhận liên lạc gấp.",
+          "copy": "Mình chọn thời gian tập trung trước nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy đề nghị với {A} thời gian mỗi người tập trung. Thống nhất cách liên lạc nếu có việc trong khoảng đó.",
+          "copy": "Mình tôn trọng giờ tập trung của nhau nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy nhờ {A} báo ngay nếu có việc gấp. Cùng thống nhất thế nào là việc gấp.",
+          "copy": "Có việc gấp thì báo ngay giúp tôi nhé"
         },
         {
-          "line": "[VI-TODO] {A}",
-          "copy": "[VI-TODO]"
+          "line": "Hãy hỏi {A} một giờ nữa có thể trò chuyện không. Nếu chưa tiện, cùng chọn giờ khác phù hợp.",
+          "copy": "Một giờ nữa mình nói tiếp nhé"
         }
       ]
     },
     "coworkerLine": {
       "good": [
-        "[VI-TODO] ăn ý với đồng nghiệp",
-        "[VI-TODO] mọi người ủng hộ bạn",
-        "[VI-TODO] trò chuyện dẫn tới hợp tác tốt",
-        "[VI-TODO] tinh thần đồng đội tỏa sáng",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Hãy đề nghị một việc làm chung với đồng nghiệp. Trước tiên, kiểm tra lúc nào mỗi người có thể tham gia.",
+        "Hãy giải thích với đồng nghiệp phần cần hỗ trợ. Nói cụ thể điều muốn nhờ và thời hạn.",
+        "Hãy hỏi đồng nghiệp lúc nào có thể trò chuyện ngắn. Xem có việc gì cần cùng giải quyết không.",
+        "Khi bắt đầu họp, hãy nghe ý kiến từng người. Cùng xác định phần mỗi người phụ trách.",
+        "Nếu có điều biết ơn, hãy nói trực tiếp với đồng nghiệp. Nêu cụ thể việc đó đã giúp bạn thế nào.",
+        "Nếu muốn đề xuất việc gì, hãy chuẩn bị nội dung. Nghe ý đồng nghiệp rồi sửa phần cần thiết.",
+        "Hãy chia sẻ những việc mỗi người làm tốt. Dựa vào kinh nghiệm riêng để phân công.",
+        "Với việc cùng quyết định, hãy kiểm tra điều kiện trước. Ghi lại nội dung đã đồng ý và câu hỏi còn lại."
       ],
       "mid": [
-        "[VI-TODO] hòa hợp bình thường",
-        "[VI-TODO] chủ động thì được đáp lại",
-        "[VI-TODO] một ngày êm ả",
-        "[VI-TODO] tôn trọng nhịp của nhau",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Hãy xác nhận với đồng nghiệp việc mỗi người phụ trách. Dành cuộc trao đổi riêng cho nội dung cần cùng quyết định.",
+        "Nếu muốn bắt chuyện trước, hãy hỏi lúc nào thuận tiện. Người kia bận thì có thể nói sau.",
+        "Hãy chọn phần việc sẽ hoàn tất hôm nay. Nếu cần người khác xác nhận, nhờ trước nhé.",
+        "Hãy tìm hiểu khung giờ mỗi người làm việc thoải mái. Chú ý đến giờ đó khi liên lạc.",
+        "Khi được nhờ giúp, hãy nói phạm vi mình có thể làm. Nêu cả phần khó thực hiện.",
+        "Hãy ghi tiến độ để đồng nghiệp nắm được. Viết cả việc tiếp theo và thời hạn.",
+        "Nếu chưa được trả lời, hãy kiên nhẫn chờ thay vì đoán lý do. Nếu thực sự cần câu trả lời, báo rõ thời hạn.",
+        "Hãy tách thời gian làm riêng và thời gian trao đổi chung. Thống nhất cả cách liên lạc nếu có việc gấp."
       ],
       "caution": [
-        "[VI-TODO] lời nói dễ gây hiểu lầm",
-        "[VI-TODO] dễ hao năng lượng vì người khác",
-        "[VI-TODO] hợp tác có thể trục trặc",
-        "[VI-TODO] dễ nóng vội, hãy dừng một nhịp",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Trước khi gửi tin nhắn, hãy đọc xem ý đã rõ chưa. Thay cách nói dễ hiểu lầm bằng nội dung cụ thể.",
+        "Trước khi nhận giúp việc người khác, hãy xem lịch của mình. Đề nghị hỗ trợ trong phần có thể làm.",
+        "Hãy xác nhận lại mục tiêu và thời hạn của việc chung. Hỏi xem cả hai có cùng kỳ vọng về kết quả không.",
+        "Nếu đang tức giận, hãy nghỉ trước khi trả lời. Ghi lại điều cần nói rồi bình tĩnh truyền đạt.",
+        "Nếu khác ý, hãy nghe người kia giải thích hết. Hỏi trực tiếp phần chưa hiểu.",
+        "Nếu nhiều lời nhờ khiến bạn quá tải, hãy giải thích công việc đang nhận. Nói rõ có thể làm thêm đến đâu.",
+        "Hãy kiểm tra có nhiều người cùng phụ trách một việc không. Chia cụ thể phần mỗi người sẽ xử lý.",
+        "Nếu nghe lời khiến mình khó chịu, hãy hỏi rõ ý. Dành thời gian xác nhận thay vì tự đoán ý định người kia."
       ]
     },
     "workLuckLine": {
       "good": [
-        "[VI-TODO] vận công việc rộng mở",
-        "[VI-TODO] thành quả xứng đáng công sức",
-        "[VI-TODO] phán đoán và thời điểm khớp nhau",
-        "[VI-TODO] công việc trôi chảy",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Trong việc đã chuẩn bị, hãy chọn phần có thể bắt đầu. Kiểm tra tài liệu và thời gian cần thiết.",
+        "Nếu muốn làm thêm việc, hãy xác định phạm vi phù hợp. Kiểm tra cả thời hạn của việc đang nhận.",
+        "Nếu cần quyết định, hãy thu thập thông tin cần thiết. So sánh điều kiện rồi ghi lý do lựa chọn.",
+        "Nếu đã chọn cách làm, hãy thử một phần nhỏ trước. Xem kết quả rồi chọn việc tiếp theo.",
+        "Trước khi bắt đầu việc đã quyết định, hãy kiểm tra chuẩn bị. Bổ sung phần còn thiếu trước.",
+        "Trong các việc đã hoãn, hãy chọn việc có thể hoàn tất. Ghi những bước còn lại và thời gian cần.",
+        "Hãy chia việc phức tạp thành những phần nhỏ. Chọn phần có thể làm xong hôm nay trước.",
+        "Hãy liệt kê những việc đã làm được. Tìm tài liệu có thể dùng lại cho việc tiếp theo."
       ],
       "mid": [
-        "[VI-TODO] một ngày suôn sẻ vừa phải",
-        "[VI-TODO] hợp với sự bền bỉ",
-        "[VI-TODO] nên rà soát hướng đi",
-        "[VI-TODO] vận việc êm, không thăng trầm",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Hãy ghi theo thứ tự các việc hôm nay. Lần lượt hoàn tất việc cần thiết trước.",
+        "Dù là việc quen, hãy kiểm tra các bước cần làm. Trước khi kết thúc, xem có phần nào bỏ sót không.",
+        "Trước khi vội vàng bắt tay vào làm, hãy xác định rõ nhiệm vụ. Kiểm tra lại điều kiện và thời hạn.",
+        "Hãy sắp xếp trước tài liệu cho việc tiếp theo. Chọn người có thể hỏi thông tin còn thiếu.",
+        "Trước khi nhận thêm việc mới, hãy xem lịch hiện tại. Xác định phần có thể hoàn tất hôm nay.",
+        "Hãy kiểm tra việc đang làm có đúng kế hoạch không. Nếu điều kiện thay đổi, điều chỉnh lịch.",
+        "Hãy lưu nội dung đã chuẩn bị thành tài liệu dễ tìm. Ghi cả việc cần làm tiếp.",
+        "Hãy tách phần đã xong và phần còn lại trong việc được giao. Dành đủ thời gian cho phần còn lại."
       ],
       "caution": [
-        "[VI-TODO] việc có thể không như ý",
-        "[VI-TODO] dễ lộ lỗi nhỏ",
-        "[VI-TODO] hoãn thử thách quá sức",
-        "[VI-TODO] tiến độ chậm, chăm sóc sức khỏe",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Nếu khó tiếp tục, hãy ghi cụ thể phần đang vướng. Xử lý điều có thể giải quyết ngay trước.",
+        "Hãy kiểm tra lại con số và ngày tháng trong tài liệu sắp nộp. Hỏi người phụ trách điều chưa rõ.",
+        "Với việc chưa chuẩn bị đủ, hãy kiểm tra điều kiện cần trước. Xem có thể chuẩn bị kịp hạn không.",
+        "Nếu mệt, hãy nghỉ rồi xem lịch còn lại. Nếu khó tự hoàn tất, hãy nhờ hỗ trợ.",
+        "Hãy chọn một việc để hoàn tất trước, tránh bắt đầu nhiều việc cùng lúc.",
+        "Hãy xem phần đã xử lý có thiếu bước nào không. Nếu cần sửa, báo cho người liên quan.",
+        "Nếu công việc chậm hơn dự kiến, hãy kiểm tra lý do. Báo thời hạn mới cho người liên quan.",
+        "Với lời nhờ vượt khả năng hiện tại, hãy kiểm tra thời gian và phạm vi có thể làm trước khi trả lời."
       ]
     }
   },
   "friend": {
     "ment": [
       {
-        "line": "[VI-TODO] {A}에게 오랜만에 놀자 연락",
-        "copy": "[VI-TODO] Lâu rồi, đi chơi nhé"
+        "line": "Hãy thử chủ động nhắn {A}: \"Lâu rồi chưa đi chơi, mình gặp nhau nhé.\" Một lời rủ nhẹ nhàng hôm nay có thể giúp cả hai có thời gian vui vẻ.",
+        "copy": "Lâu rồi chưa đi chơi, mình gặp nhau nhé"
       },
       {
-        "line": "[VI-TODO] {A} 주말 약속 잡기",
-        "copy": "[VI-TODO] Cuối tuần làm gì không?"
+        "line": "Hãy thử hẹn {A} bằng câu: \"Cuối tuần này bạn muốn làm gì?\" Có một kế hoạch chung có thể khiến hôm nay vui hơn.",
+        "copy": "Cuối tuần này bạn muốn làm gì?"
       },
       {
-        "line": "[VI-TODO] {A}에게 나올래? 툭 던지기",
-        "copy": "[VI-TODO] Rảnh thì ra chơi nhé"
+        "line": "Hãy hỏi {A}: \"Tôi đang hơi chán, bạn muốn ra ngoài không?\" Xem lịch của cả hai rồi quyết định có gặp không.",
+        "copy": "Tôi đang hơi chán, bạn muốn ra ngoài không?"
       },
       {
-        "line": "[VI-TODO] {A} 맛집 같이 가자",
-        "copy": "[VI-TODO] Tìm được quán ngon, đi cùng nha"
+        "line": "Hãy đề nghị với {A}: \"Tôi tìm được quán ngon, mình cùng đi nhé.\" Dùng câu này khi thực sự có quán bạn muốn thử.",
+        "copy": "Tôi tìm được quán ngon, mình cùng đi nhé"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy hỏi {A}: \"Tối nay bạn có rảnh không?\" Nếu thời gian phù hợp, cùng chọn việc muốn làm.",
+        "copy": "Tối nay bạn có rảnh không?"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy thử nói với {A}: \"Mình kể lại chuyện hồi đó nhé.\" Nhớ lại chuyện chung có thể giúp cả hai cười nhiều hơn hôm nay.",
+        "copy": "Mình kể lại chuyện hồi đó nhé"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy đề nghị với {A}: \"Bạn muốn cùng thử chỗ mới mở không?\" Hỏi trước xem người ấy có muốn đến đó không.",
+        "copy": "Bạn muốn cùng thử chỗ mới mở không?"
       },
       {
-        "line": "[VI-TODO]",
-        "copy": "[VI-TODO]"
+        "line": "Hãy đề nghị với {A}: \"Hôm nào gần đây mình gặp nhé.\" Kiểm tra lịch của cả hai rồi chọn ngày.",
+        "copy": "Hôm nào gần đây mình gặp nhé"
       }
     ],
     "mentWhen": [
@@ -398,228 +398,228 @@
         "when": {
           "zodiac": "samhap"
         },
-        "line": "[VI-TODO] {A}",
-        "copy": "[VI-TODO]"
+        "line": "Theo kết quả độ hợp hôm nay, bạn có thể khá hợp với {A}. Hãy thử nói: \"Mình rủ mọi người tụ họp một buổi nhé.\" Cùng gặp và vui chơi có thể mang lại khoảng thời gian vui vẻ.",
+        "copy": "Mình rủ mọi người tụ họp một buổi nhé"
       },
       {
         "when": {
           "zodiac": "yukhap"
         },
-        "line": "[VI-TODO] {A}",
-        "copy": "[VI-TODO]"
+        "line": "Theo kết quả độ hợp hôm nay, bạn có thể thoải mái với {A}. Hãy thử nói: \"Không cần làm gì đặc biệt, mình gặp nhau nhé.\" Gặp và hỏi thăm có thể giúp gần gũi hơn.",
+        "copy": "Không cần làm gì đặc biệt, mình gặp nhau nhé"
       },
       {
         "when": {
           "element": "same"
         },
-        "line": "[VI-TODO] {A}",
-        "copy": "[VI-TODO]"
+        "line": "Theo kết quả độ hợp hôm nay, bạn và {A} có thể có mối quan tâm giống nhau. Hãy hỏi: \"Gần đây bạn xem gì thú vị?\" Nói về điều mình thích có thể giúp tiếp tục câu chuyện.",
+        "copy": "Gần đây bạn xem gì thú vị?"
       },
       {
         "when": {
           "star": "synergy"
         },
-        "line": "[VI-TODO] {A}",
-        "copy": "[VI-TODO]"
+        "line": "Theo kết quả độ hợp hôm nay, bạn có thể vui khi ở cùng {A}. Hãy thử nói: \"Cuối tuần này mình cùng thử điều mới nhé.\" Một trải nghiệm mới chung có thể khá thú vị.",
+        "copy": "Cuối tuần này mình cùng thử điều mới nhé"
       },
       {
         "when": {
           "star": "tension"
         },
-        "line": "[VI-TODO] {A}",
-        "copy": "[VI-TODO]"
+        "line": "Theo kết quả độ hợp hôm nay, sở thích của bạn có thể khác {A}. Hãy hỏi: \"Bạn giới thiệu cho tôi một thứ bạn thích nhé.\" Biết sở thích của nhau có thể giúp hiểu nhau hơn.",
+        "copy": "Bạn giới thiệu cho tôi một thứ bạn thích nhé"
       }
     ],
     "index": {
       "good": [
-        "[VI-TODO] hôm nay rất ăn ý với người bạn này",
-        "[VI-TODO] ở bên nhau là tiếp thêm năng lượng",
-        "[VI-TODO] đùa vui và chân thành đều thoải mái",
-        "[VI-TODO] hợp gu cười, chuyện trò không dứt",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Hôm nay, hai bạn có thể khá hợp ý. Có thể có nhiều lúc hiểu nhau mà không cần giải thích nhiều.",
+        "Ở cùng người bạn này có thể giúp bạn hào hứng hơn. Hôm nay, hãy thử chủ động liên lạc và dành chút thời gian chung.",
+        "Lời diễn giải độ hợp hôm nay gợi ý trò chuyện thoải mái. Nếu là bạn lâu năm, hãy thử chia sẻ cả cảm xúc thật lòng.",
+        "Hai bạn có thể cùng thấy vui trước những chuyện giống nhau nên dễ nói chuyện lâu. Cuộc gặp hôm nay có thể giúp cả hai bớt mệt mỏi.",
+        "Lời diễn giải độ hợp hôm nay gợi ý dành thời gian cùng bạn bè. Hãy đề nghị một việc muốn làm chung.",
+        "Hôm nay, hai bạn có thể có mức hào hứng tương tự. Chọn việc chơi chung có thể giúp cả hai vui lâu hơn.",
+        "Hai bạn có thể dễ bật cười trước lời nói của nhau. Trò chuyện với người bạn này hôm nay có thể giúp bớt căng thẳng.",
+        "Ở cùng nhau có thể khiến một ngày bình thường cũng đáng nhớ. Chuyện nhỏ cùng cười hôm nay có thể thành kỷ niệm.",
+        "Hôm nay, bạn có thể thấy thoải mái khi là chính mình trước người bạn này. Hãy thử chia sẻ tự nhiên theo mức mình muốn.",
+        "Hôm nay, hai bạn có thể cảm nhận rõ sự quan tâm dành cho nhau. Một việc chu đáo nhỏ cũng có thể giúp tình bạn gần gũi hơn."
       ],
       "mid": [
-        "[VI-TODO] một ngày bạn bè êm ả, dễ chịu",
-        "[VI-TODO] tôn trọng khoảng cách của nhau",
-        "[VI-TODO] không sóng gió, một lời hỏi thăm cũng đủ ấm",
-        "[VI-TODO] bận rộn nhưng lòng vẫn kết nối",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Tình bạn hôm nay có vẻ bình thường và dễ chịu. Dù không có sự kiện đặc biệt, ở bên nhau cũng có thể thấy yên tâm.",
+        "Lời diễn giải độ hợp hôm nay gợi ý tôn trọng sinh hoạt của nhau. Không cần cố sắp xếp lịch cho khớp.",
+        "Mối quan hệ có vẻ ít thay đổi. Một lời hỏi thăm nhẹ nhàng có thể giúp hai bạn cảm nhận sự quan tâm.",
+        "Dù đều bận, hai bạn vẫn có thể quan tâm nhau. Một tin nhắn ngắn cũng đủ để hỏi thăm.",
+        "Hôm nay, hai bạn có thể giữ mức gần gũi như thường lệ. Một lời hỏi thăm ngắn cũng được.",
+        "Nếu mỗi người đều bận, có thể khó gặp lâu. Một tin nhắn ngắn vẫn thể hiện được sự quan tâm.",
+        "Lời diễn giải độ hợp hôm nay gợi ý tôn trọng tốc độ riêng. Hãy hỏi thăm bằng cách cả hai không thấy áp lực.",
+        "Dù ngày hôm nay không có sự kiện đặc biệt, biết người bạn vẫn ở đó cũng có thể khiến bạn yên tâm.",
+        "Lời diễn giải độ hợp hôm nay gợi ý kiên nhẫn chờ câu trả lời. Dù chủ động nhắn trước, hãy cho người kia thêm thời gian để trả lời.",
+        "Lời diễn giải độ hợp hôm nay gợi ý hỏi thăm nhau. Hãy hỏi gần đây mỗi người thế nào."
       ],
       "caution": [
-        "[VI-TODO] lời nhỏ dễ lệch, hãy nói khéo",
-        "[VI-TODO] nhịp của hai người có thể lệch nhau",
-        "[VI-TODO] càng thân càng nên ý tứ hôm nay",
-        "[VI-TODO] dễ hiểu lầm, đừng giữ trong lòng",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Lời diễn giải độ hợp hôm nay gợi ý chú ý cách nói. Trước khi đùa, hãy nghĩ người kia có thấy thoải mái không.",
+        "Hôm nay, tâm trạng hoặc sức lực của hai bạn có thể không đồng đều. Hãy bớt kỳ vọng và dành thời gian riêng nếu cần.",
+        "Dù thân thiết, hôm nay hai bạn có thể cần nói năng chu đáo hơn. Lắng nghe có thể phù hợp hơn đưa lời khuyên.",
+        "Lời diễn giải độ hợp hôm nay gợi ý làm rõ để giảm hiểu lầm. Nếu buồn, hãy nói câu nào khiến bạn không thoải mái.",
+        "Lời diễn giải độ hợp hôm nay gợi ý chú ý tình trạng cơ thể của nhau. Nếu mệt, mỗi người có thể nghỉ thay vì cố gặp.",
+        "Vì thân, đôi khi hai bạn có thể nói hơi vô ý. Hôm nay, cân nhắc trước khi đùa có thể giúp cuộc trò chuyện dễ chịu hơn.",
+        "Lời diễn giải độ hợp hôm nay gợi ý xác nhận ý của người kia. Nếu có câu khiến bận tâm, hãy hỏi rõ nghĩa.",
+        "Hôm nay, lắng nghe có thể phù hợp hơn khuyên nhủ. Gật đầu để người kia biết mình đang nghe cũng có thể giúp họ thấy được quan tâm.",
+        "Hai bạn có thể cần thời gian riêng. Hôm nay, tôn trọng điều đó có thể giúp cả hai thoải mái.",
+        "Lời diễn giải độ hợp hôm nay gợi ý không đòi hỏi quá mức với người kia. Nếu người kia không làm như mong muốn, hãy lắng nghe hoàn cảnh của họ."
       ]
     },
     "neutral": [
-      "[VI-TODO] người với người, không phân biệt giới",
-      "[VI-TODO] mối quan hệ thoải mái, không khuôn khổ",
-      "[VI-TODO] tình bạn tự do vì không gán ghép",
-      "[VI-TODO] hợp gu, ở bên nhau là đủ",
-      "[VI-TODO]",
-      "[VI-TODO]",
-      "[VI-TODO]",
-      "[VI-TODO]",
-      "[VI-TODO]",
-      "[VI-TODO]"
+      "Hai bạn có thể hiểu nhau giữa người với người, không phụ thuộc giới tính. Hôm nay, hãy đón nhận nhau đúng như vốn có.",
+      "Hai bạn có thể thoải mái mà không cần theo một khuôn mẫu quan hệ. Cuộc gặp hôm nay có thể giúp cả hai thư giãn.",
+      "Không vội gắn nhãn cho nhau có thể giúp tình bạn tự nhiên hơn. Hôm nay, hãy nhẹ nhàng dành thời gian chung.",
+      "Hôm nay, dù không có việc đặc biệt, hãy thử ở cùng người bạn này. Chỉ dành thời gian cho nhau cũng được.",
+      "Hai bạn có thể hiểu nhau giữa người với người, vượt qua các khuôn mẫu về giới. Hôm nay, hãy nhìn nhận nhau đúng như vốn có.",
+      "Hai bạn có thể thấy thoải mái mà không cần định nghĩa quan hệ. Cuộc gặp hôm nay có thể là thời gian nghỉ dễ chịu.",
+      "Không vội xác định người kia phải như thế nào có thể giúp cả hai thoải mái. Hôm nay, cứ nhẹ nhàng dành thời gian cùng nhau.",
+      "Hôm nay, bạn có thể liên lạc mà không cần lý do đặc biệt. Nếu khó gặp, chỉ hỏi thăm cũng được.",
+      "Không bị ràng buộc bởi khuôn mẫu có thể giúp trò chuyện tự nhiên. Hôm nay, hãy thoải mái chia sẻ điều đang nghĩ.",
+      "Tôn trọng khác biệt như vốn có giúp hai bạn dễ chịu. Hôm nay, sự thoải mái đó có thể giúp tình bạn gần gũi hơn."
     ],
     "trait": [
-      "[VI-TODO] 한 명이 앞장서면 잘 굴러가요\n누가 정할지만 먼저 정해 두면 나머지는 알아서 풀려요.",
-      "[VI-TODO] 같이 있으면 소리가 커지는 사이\n실내보다 바깥이 편한 날이에요. 걸으면서 얘기하면 더 잘 풀려요.",
-      "[VI-TODO] 속도가 다른 게 오히려 맞물려요\n급한 쪽이 한 박자 늦추면 둘 다 편해집니다.",
-      "[VI-TODO] 좋아하는 게 달라서 얘깃거리가 많아요\n상대가 요즘 빠진 걸 하나만 물어보세요.",
-      "[VI-TODO] 설명이 짧아도 통하는 편이에요\n길게 말할수록 오히려 어긋나요. 짧게 던지고 기다려요.",
-      "[VI-TODO] 투닥거리는 게 이 사이의 인사예요\n가벼운 시비는 넘겨도 됩니다. 뒤끝이 안 남는 사이예요.",
-      "[VI-TODO] 둘 다 서두르지 않아서 편해요\n약속을 늘리기보다 하나를 길게 하는 쪽이 맞아요.",
-      "[VI-TODO] 생각이 자꾸 다른 데서 배울 게 생겨요\n반대 의견이 나와도 바로 받아치지 말고 끝까지 들어보세요.",
-      "[VI-TODO] 계획은 한 명, 신나는 건 두 명\n짜는 사람과 따라가는 사람을 나누면 노는 게 편해집니다.",
-      "[VI-TODO] 표현은 달라도 아끼는 건 같아요\n평소 안 하던 말을 한 줄만 해보세요."
+      "Một người chủ động có thể giúp mọi việc thuận tiện\nThống nhất ai sẽ quyết định trước có thể giúp phần còn lại dễ sắp xếp.",
+      "Ở cùng nhau, hai bạn có thể nói chuyện sôi nổi hơn\nHôm nay, ngoài trời có thể thoải mái hơn trong nhà. Vừa đi vừa trò chuyện cũng đáng thử.",
+      "Nhanh chậm khác nhau vẫn có thể phối hợp\nNgười đang vội chậm lại một chút có thể giúp cả hai dễ chịu.",
+      "Sở thích khác nhau giúp có thêm chuyện để kể\nHãy hỏi một điều gần đây người kia đang rất thích.",
+      "Giải thích ngắn cũng có thể hiểu nhau\nNói quá dài có thể gây rối ý. Hãy nói ngắn rồi chờ phản hồi.",
+      "Hai bạn có thể quen chào nhau bằng vài câu trêu nhẹ\nNếu cả hai cùng thấy vui, có thể cười cho qua và tiếp tục trò chuyện thoải mái.",
+      "Cả hai từ tốn nên có thể thấy dễ chịu\nThay vì thêm nhiều cuộc hẹn, hãy thử dành nhiều thời gian hơn cho một cuộc gặp.",
+      "Khác ý cũng có thể giúp học điều mới\nKhi nghe ý kiến ngược lại, hãy thử nghe hết trước khi phản hồi.",
+      "Một người lên kế hoạch, cả hai cùng vui\nThống nhất ai chuẩn bị và ai tham gia theo kế hoạch có thể giúp buổi chơi thoải mái.",
+      "Cách bày tỏ khác nhau vẫn có thể cùng quan tâm\nHãy thử nói một câu mình ít khi nói."
     ],
     "todo": [
-      "[VI-TODO] cùng đi dạo và trò chuyện",
-      "[VI-TODO] thử một quán mới cùng nhau",
-      "[VI-TODO] chủ động hỏi thăm trước",
-      "[VI-TODO] chọn một phim hay triển lãm cùng xem",
-      "[VI-TODO] chia sẻ chuyện gần đây thật lòng",
-      "[VI-TODO] cùng vận động, đổ mồ hôi cho gần nhau",
-      "[VI-TODO] tặng một món quà nhỏ",
-      "[VI-TODO] nhắc lại kỷ niệm vui ngày xưa",
-      "[VI-TODO]",
-      "[VI-TODO]"
+      "Hôm nay, hãy thử đi bộ nhẹ nhàng cùng người bạn này và kể những chuyện chưa kịp nói. Đi dạo có thể giúp cả hai thoải mái hơn.",
+      "Hãy cùng thử quán cà phê hoặc quán ăn mới. Trò chuyện ở nơi chưa quen có thể thành kỷ niệm vui hôm nay.",
+      "Hãy chủ động hỏi thăm người bạn đã lâu chưa liên lạc. Một tin nhắn ngắn có thể giúp bắt đầu trò chuyện lại.",
+      "Hãy chọn một bộ phim hoặc triển lãm để cùng xem. Chia sẻ sở thích có thể giúp hiểu nhau hơn.",
+      "Hôm nay, hãy dành thời gian kể thật lòng tình hình gần đây. Chỉ lắng nghe cũng có thể giúp người kia thấy được hỗ trợ.",
+      "Hãy thử một hoạt động vận động cùng nhau. Tập luyện hoặc đi bộ chung có thể giúp cả hai gần gũi hơn.",
+      "Hãy thử chuẩn bị một món quà hoặc đồ ăn nhẹ nhỏ. Sự quan tâm ấy có thể khiến người bạn vui hơn hôm nay.",
+      "Hãy kể lại kỷ niệm cả hai từng cùng cười. Chuyện đó có thể giúp cuộc trò chuyện kéo dài tự nhiên hôm nay.",
+      "Hãy cùng lên kế hoạch cho chuyến đi ngắn hoặc buổi dạo chơi. Chỉ bàn nơi muốn đến cũng có thể khiến cả hai hào hứng.",
+      "Hãy lần lượt giới thiệu một điều đang quan tâm gần đây. Hiểu thêm sở thích của người kia có thể giúp tình bạn phong phú hơn."
     ]
   },
   "curious": {
     "temp": {
       "good": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Theo lời diễn giải vận hôm nay, người ấy có thể có nhiều điều dễ chịu. Một câu đùa nhẹ cũng có thể khiến người ấy cười.",
+        "Theo lời diễn giải vận hôm nay, công việc của người ấy có thể khá thuận lợi. Người ấy có thể thấy ít áp lực hơn khi làm việc.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể thấy thoải mái hơn. Vì vậy, cũng có thể dễ thông cảm với người xung quanh.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể tự tin hơn. Điều muốn nói có thể dễ được bày tỏ hơn.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể khá thư thả. Khi có việc gấp, người ấy vẫn có thể giữ tinh thần nhẹ nhàng.",
+        "Theo lời diễn giải vận hôm nay, gặp gỡ có thể khiến người ấy dễ chịu. Nếu được bắt chuyện trước, người ấy có thể vui vẻ đáp lại.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể ít bận tâm hơn. Một đề nghị mới có thể dễ được cân nhắc.",
+        "Theo lời diễn giải vận hôm nay, mọi việc của người ấy có thể khá thuận lợi. Chuyện nhỏ cũng có thể nhận được phản hồi vui vẻ."
       ],
       "mid": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Theo lời diễn giải vận hôm nay, người ấy có thể ít gặp thay đổi lớn. Người ấy có thể sinh hoạt nhẹ nhàng, bình tĩnh như thường ngày.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể cảm thấy như ngày thường. Tâm trạng có thể không quá hào hứng cũng không quá trầm.",
+        "Theo lời diễn giải vận hôm nay, ngày của người ấy có thể khá bình thường. Công việc quen có thể được hoàn tất mà không cần quá gắng sức.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể đang tập trung vào việc riêng. Ít nói chưa chắc là điều đáng lo.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể dần thấy thuận lợi hơn. Nếu ban đầu phản hồi chậm, hãy kiên nhẫn chờ thêm.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể muốn làm mọi việc từ tốn. Không vội vẫn có thể hoàn tất phần cần làm.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể ít có việc đặc biệt để mong chờ hoặc bận tâm. Cứ bình tĩnh sinh hoạt cũng được.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể muốn theo thói quen thường ngày. Việc quen thuộc có thể khiến người ấy dễ chịu."
       ],
       "caution": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Lời diễn giải vận hôm nay gợi ý người ấy dành thời gian nghỉ. Làm mọi việc chậm hơn có thể phù hợp.",
+        "Lời diễn giải vận hôm nay gợi ý người ấy giữ sức. Nếu ít nói, điều đó chưa chắc có nghĩa người ấy không quan tâm.",
+        "Lời diễn giải vận hôm nay gợi ý người ấy dành thời gian riêng để sắp xếp suy nghĩ. Im lặng chưa chắc là điều đáng lo.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể có nhiều điều để nghĩ. Câu trả lời có thể đến chậm hơn một chút.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể hơi mệt hoặc xuống sức một chút. Nếu bạn chờ thêm một chút, người ấy có thể sớm thấy khá hơn.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể còn nhiều điều bận tâm. Bắt đầu bằng chuyện nhẹ nhàng có thể phù hợp hơn.",
+        "Lời diễn giải vận hôm nay gợi ý người ấy nghỉ yên tĩnh. Ít liên lạc chưa chắc có nghĩa hai người xa cách.",
+        "Theo lời diễn giải vận hôm nay, người ấy có thể thấy công việc hơi quá sức. Hãy cho người ấy thêm thời gian thay vì thúc giục."
       ]
     },
     "flow": {
       "morning": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Theo lời diễn giải vận hôm nay, buổi sáng có thể là lúc phù hợp nhất. Người ấy có thể thấy dễ chịu hơn vào đầu ngày.",
+        "Người ấy có thể thấy khỏe khoắn và thoải mái hơn vào giờ sớm. Đến chiều, có thể muốn giữ sức hơn.",
+        "Hôm nay, buổi sáng có thể thuận tiện nhất để trò chuyện. Vài giờ đầu ngày đáng để cân nhắc.",
+        "Sau khi thức dậy, người ấy có thể thấy tỉnh táo hơn. Đến giờ muộn, có thể muốn yên tĩnh.",
+        "Khung giờ được gợi ý hôm nay là buổi sáng. Trước bữa trưa có thể khá thoải mái.",
+        "Hôm nay, tình trạng buổi sáng có thể ảnh hưởng cách sắp xếp cả ngày. Người ấy có thể rảnh hơn vào buổi sáng.",
+        "Hôm nay, người ấy có thể dễ tập trung vào buổi sáng. Gần tối có thể muốn làm chậm hơn.",
+        "Lúc bắt đầu ngày, người ấy có thể thấy tỉnh táo nhất. Càng muộn, có thể càng muốn nghỉ."
       ],
       "afternoon": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Người ấy có thể thư thả hơn khi sang chiều. Giờ muộn hơn buổi sáng có thể dễ chịu hơn.",
+        "Sau bữa trưa, người ấy có thể thấy tỉnh táo và phấn chấn hơn. Khoảng giữa ngày là khung giờ được gợi ý hôm nay.",
+        "Hôm nay, buổi chiều có thể là lúc người ấy thấy thoải mái nhất. Buổi sáng có thể muốn bắt đầu từ tốn.",
+        "Khoảng giữa ngày có thể thuận tiện nhất để trò chuyện. Buổi chiều có thể ít áp lực hơn.",
+        "Nếu buổi sáng còn uể oải, người ấy có thể dễ chịu hơn vào buổi chiều. Ban ngày là khoảng được gợi ý hôm nay.",
+        "Hôm nay, khoảng giữa ngày có thể là lúc người ấy thấy thoải mái và sung sức nhất. Sáng sớm và tối muộn có thể muốn yên tĩnh.",
+        "Buổi chiều, người ấy có thể trò chuyện và cười nhiều hơn. Khoảng giờ đó có thể thoải mái nhất.",
+        "Ban ngày có thể thuận tiện hơn cho người ấy. Khoảng giữa ngày là lúc đáng cân nhắc."
       ],
       "evening": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Người ấy có thể thấy nhẹ nhõm hơn khi gần tối. Cuối ngày có thể là lúc thoải mái nhất.",
+        "Khoảng hoàng hôn, người ấy có thể thấy phấn chấn và thoải mái hơn. Buổi tối là khung giờ được gợi ý hôm nay.",
+        "Căng thẳng ban ngày có thể giảm vào buổi tối. Khi ấy, người ấy có thể thấy dễ chịu hơn.",
+        "Hôm nay, người ấy có thể thấy thoải mái hơn sau khi xong việc. Buổi tối có thể thư thả hơn.",
+        "Người ấy có thể vẫn còn sức vào cuối ngày. Buổi tối có thể dễ trò chuyện hơn.",
+        "Đến tối, người ấy có thể thoải mái khi trò chuyện. Khoảng đó có thể phù hợp hơn ban ngày.",
+        "Khung giờ được gợi ý hôm nay là lúc hoàng hôn. Trước đó, người ấy có thể muốn yên tĩnh.",
+        "Cuối ngày, người ấy có thể thư thả hơn. Buổi tối có thể là lúc dễ chịu nhất."
       ],
       "night": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Khi đêm xuống, người ấy có thể thấy thoải mái hơn. Giờ muộn là khoảng được gợi ý hôm nay.",
+        "Người ấy có thể ít nói ban ngày và suy nghĩ rõ ràng hơn vào ban đêm.",
+        "Hôm nay, giờ muộn có thể là lúc người ấy thấy ổn định nhất. Ban ngày có thể muốn giữ sức.",
+        "Không gian yên tĩnh ban đêm có thể giúp người ấy dễ chịu hơn. Khi đó, trò chuyện có thể thoải mái nhất.",
+        "Gần hết ngày, người ấy có thể lại thư thả. Ban đêm có thể là khoảng dễ chịu.",
+        "Người ấy có thể thoải mái vào ban đêm hơn ban ngày. Cuộc trò chuyện giờ muộn có thể nhẹ nhàng hơn.",
+        "Khung giờ được gợi ý hôm nay là sau khi xong việc trong ngày. Ban đêm, người ấy có thể bớt bận tâm.",
+        "Càng về đêm, người ấy có thể càng bình tĩnh. Khi đó có thể là lúc thoải mái nhất."
       ]
     },
     "approach": {
       "morning": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Hôm nay, bạn có thể thử gửi lời chào buổi sáng. Một câu ngắn, nhẹ nhàng cũng đủ.",
+        "Trước khi bắt đầu công việc trong ngày có thể là lúc phù hợp để hỏi thăm sớm.",
+        "Một lời hỏi thăm buổi sáng có thể dễ được đón nhận. Không cần viết dài.",
+        "Hôm nay, bạn có thể cân nhắc nhắn ngắn vào khoảng giờ đi làm.",
+        "Một câu đùa nhẹ vào buổi sáng có thể khiến cuộc trò chuyện dễ chịu hôm nay.",
+        "Bắt chuyện trước khi công việc bận rộn có thể thuận tiện. Buổi sáng là khoảng đáng cân nhắc.",
+        "Hôm nay, lời hỏi thăm vào giờ sớm có thể ít gây áp lực hơn.",
+        "Liên lạc ngắn vào buổi sáng có thể giúp bắt đầu cuộc trò chuyện và nói tiếp khi rảnh trong ngày."
       ],
       "afternoon": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Hôm nay, bạn có thể hỏi thăm ngắn. Một câu nhẹ nhàng cũng đủ để bắt đầu.",
+        "Khoảng giờ ăn trưa có thể phù hợp để liên lạc nhẹ nhàng.",
+        "Bắt chuyện khoảng giữa ngày có thể giúp cuộc trò chuyện tiếp tục tự nhiên.",
+        "Lúc nghỉ ngắn buổi chiều có thể là thời điểm phù hợp hôm nay.",
+        "Ban ngày, một câu ngắn có thể dễ đón nhận hơn câu chuyện dài.",
+        "Hỏi thăm nhẹ nhàng vào buổi chiều có thể nhận được phản hồi vui vẻ.",
+        "Hôm nay, liên lạc khoảng giờ ăn có thể khá thoải mái.",
+        "Một câu hỏi thăm giữa ngày có thể giúp cuộc trò chuyện tiếp tục lâu hơn hôm nay."
       ],
       "evening": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Bắt chuyện khi người ấy đã bớt căng thẳng cuối ngày có thể tự nhiên hơn.",
+        "Hôm nay, lời hỏi thăm buổi tối có thể giúp người ấy cảm nhận sự quan tâm rõ hơn.",
+        "Sau hoàng hôn có thể là thời điểm phù hợp để liên lạc ngắn.",
+        "Khi đã xong việc trong ngày, cuộc trò chuyện có thể thoải mái hơn.",
+        "Khoảng buổi tối, một câu đùa nhẹ có thể dễ được đón nhận.",
+        "Lời hỏi thăm khi đang kết thúc công việc trong ngày có thể khiến người ấy vui.",
+        "Nếu buổi tối thư thả, hôm nay hai người có thể trò chuyện lâu hơn.",
+        "Hôm nay, một tin nhắn ngắn gần lúc xong việc có thể phù hợp."
       ],
       "night": [
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]",
-        "[VI-TODO]"
+        "Hôm nay, một lời nhẹ nhàng vào tối muộn có thể dễ được đón nhận.",
+        "Sau khi hoàn tất công việc trong ngày có thể là lúc thoải mái để hỏi thăm.",
+        "Ban đêm, một lời chào ngắn cũng có thể thể hiện sự quan tâm.",
+        "Bắt chuyện vào lúc yên tĩnh có thể giúp hai người chia sẻ sâu hơn.",
+        "Hôm nay, liên lạc vào giờ muộn có thể khiến người ấy ít thấy áp lực.",
+        "Một câu ngắn trước khi ngủ có thể phù hợp hôm nay.",
+        "Khi ban đêm thư thả, cuộc trò chuyện có thể tiếp tục nhẹ nhàng.",
+        "Lời hỏi thăm vào cuối ngày hôm nay có thể khiến người ấy vui."
       ]
     }
   }
