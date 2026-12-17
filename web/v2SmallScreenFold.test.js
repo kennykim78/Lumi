@@ -107,6 +107,20 @@ async function open(browser, base, { w, h, seed, hash }) {
   return { ctx, page, errors };
 }
 
+/** 첫 화면 대기. 시한을 넘기면 부팅 상태를 실패 글에 붙인다(12/18 전수에서 한 번 넘겼고 단독은 통과 — 원인 미확인). */
+async function appears(page, errors, sel, state) {
+  try {
+    await page.locator(sel).waitFor({ state, timeout: 20000 });
+  } catch (error) {
+    const seen = await page.evaluate(() => ({
+      ready: document.readyState, hash: location.hash, loaded: performance.getEntriesByType('resource').length,
+      app: (document.querySelector('#app')?.innerText || '').slice(0, 120),
+    })).catch((e) => String(e.message));
+    // 새 Error 로 던진다 — 고친 message 는 이미 만들어진 stack 에 안 찍힌다.
+    throw new Error(`${error.message}\nboot state: ${JSON.stringify({ seen, errors })}`, { cause: error });
+  }
+}
+
 /** 페이지 안 — 접힘 상태 · 「다음」/「시작하기」 아래 끝 · 탭바 · 패널. 바깥 변수 0. */
 function snapInPage(btnSel) {
   const r = (x) => Math.round(x * 100) / 100;
@@ -191,7 +205,7 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
       for (const [w, h] of [[360, 800], [390, 844], [430, 932]]) {
         const vp = `${w}x${h}`;
         const { ctx, page, errors } = await open(browser, base, { w, h, seed: SELF, hash: '#/v2/couple' });
-        await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+        await appears(page, errors, '#v2c-target', 'visible');
         await settle(page, '.v2-skeleton__go');
         const before = await page.evaluate(snapInPage, '.v2-skeleton__go');
         await typeBirth(page, '#v2c-target', '1997.07.15', '.v2-skeleton__go');
@@ -214,7 +228,7 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
       /* D-20a — 360×800 음력 판 생일(윤달 줄이 서는 판 · 유효) · 윤달 「몰라요」 */
       {
         const { ctx, page, errors } = await open(browser, base, { w: 360, h: 800, seed: SELF, hash: '#/v2/couple' });
-        await page.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+        await appears(page, errors, '#v2c-target', 'visible');
         await settle(page, '.v2-skeleton__go');
         await page.click('.birth-picker__opt[data-value="lunar"]');
         await typeBirth(page, '#v2c-target', BOARD.leapBirth, '.v2-skeleton__go');
@@ -228,7 +242,7 @@ test('F1~F5 ★20a 접힘 · 19i-2 · 패널 · 첫 화면 안 / 20b 하단 고�
       for (const [w, h] of [[360, 640], [390, 844], [430, 932]]) {
         const vp = `${w}x${h}`;
         const { ctx, page, errors } = await open(browser, base, { w, h, seed: FRESH, hash: '#/' });
-        await page.locator('[data-act="start"]').waitFor({ state: 'attached', timeout: 20000 });
+        await appears(page, errors, '[data-act="start"]', 'attached');
         await settle(page, '[data-act="start"]');
         const keyboard = w === 360 ? await page.evaluate(snapInPage, '[data-act="start"]') : null;
         await page.click('.birth-picker__opt[data-value="lunar"]');
