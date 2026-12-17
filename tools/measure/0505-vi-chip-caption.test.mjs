@@ -45,6 +45,22 @@ test('0505 seating label boxes stay inside the SVG for long ko/vi names (not a f
   }
 });
 
+test('0505 fitting names retain pre-0505 SVG bytes; only long names wrap', async () => {
+  const before = beforeViChipCaption('web/ui/charts.js', read('web/ui/charts.js'));
+  const old = await import('data:text/javascript;base64,' + Buffer.from(before).toString('base64'));
+  for (const size of [200, 240, 240.5, 320, 390]) for (const count of [0, 1, 2, 3, 4, 5, 6, 12]) {
+    const names = ['민수', '지영', 'Linh', 'Minh', 'A&B', '<이름>'];
+    const seats = Array.from({ length: count }, (_, i) => ({ label: names[i % names.length] }));
+    for (const highlight of [null, { seats: [0, 1] }]) {
+      const args = { seats, size, highlight, ariaLabel: 'A&B' };
+      assert.equal(seatingRing(args), old.seatingRing(args), `${size}/${count}`);
+    }
+  }
+  const mixed = seatingRing({ seats: ['민수', 'Nguyễn Thị Minh Anh', '', '지영'].map(label => ({ label })) });
+  assert.equal((mixed.match(/<foreignObject/g) || []).length, 1);
+  assert.ok(mixed.includes('>민수</text>') && mixed.includes('>지영</text>'));
+});
+
 test('0505 vi identifies the person before their zodiac; ko stays byte-identical', async () => {
   installEnv();
   const people = [{ id: 'a', zodiac: 11 }, { id: 'b', zodiac: 6 }, { id: 'c' }, { id: 'd', zodiac: -1 }];

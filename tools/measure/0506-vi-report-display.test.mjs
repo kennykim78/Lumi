@@ -43,12 +43,19 @@ test('33 tomorrow introduction explicitly frames all 20 suggestions as tomorrow'
   }
 });
 
-test('34 actual ko/vi report factor tags have their own full-width text row (not a font/pixel check)', () => {
+test('34 overflowing factor tags have a separate row; fitting ko tags retain exact prior bytes', async () => {
+  const before = beforeViReportDisplay('web/ui/charts.js', read('web/ui/charts.js'));
+  const old = await import('data:text/javascript;base64,' + Buffer.from(before).toString('base64'));
   for (const locale of ['ko', 'vi']) {
     const dict = json(`i18n/${locale}.json`);
     for (const width of [240, 320, 390]) for (const direction of ['up', 'flat', 'down']) {
       const items = Object.values(dict.relaxes).map(label => ({ label, direction, keyLabel: dict.report.breakdown[direction] }));
       const svg = sortedBars({ items, width, ariaLabel: 'report' });
+      if (locale === 'ko' && width >= 320) {
+        assert.equal(svg, old.sortedBars({ items, width, ariaLabel: 'report' }));
+        assert.equal((svg.match(/<tspan/g) || []).length, items.length);
+        continue;
+      }
       assert.doesNotMatch(svg, /<tspan/, 'factor must not extend the axis text');
       const texts = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)<\/text>/g)];
       assert.equal(texts.length, items.length * 3);
@@ -65,6 +72,11 @@ test('34 actual ko/vi report factor tags have their own full-width text row (not
       assert.ok(svg.includes('▲') || svg.includes('■') || svg.includes('▼'));
     }
   }
+  // A roomy chart keeps even Vietnamese tags inline; locale alone is not a switch.
+  const dict = json('i18n/vi.json');
+  const items = Object.values(dict.relaxes).map(label => ({ label, direction: 'up', keyLabel: dict.report.breakdown.up }));
+  const args = { items, width: 1000, ariaLabel: 'roomy' };
+  assert.equal(sortedBars(args), old.sortedBars(args));
 });
 
 test('34 charts without factor tags keep the old Korean SVG bytes; label escaping is preserved', async () => {

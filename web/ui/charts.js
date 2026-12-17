@@ -78,12 +78,17 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
   const list = Array.isArray(items) ? items : [];
   const W = Math.max(240, width);
   const P = 12;            // --space-md 내부 패딩
-  // Report factor descriptions need their own line in both locales. Keep the
-  // compact layout for charts without descriptions (couple entry).
-  const stacked = list.some(it => it && it.keyLabel);
+  // Budget one em per code point without depending on DOM/font measurement.
+  // Reserve up to six axis ems in the compact rail. Longer axis prose already
+  // existed before factor wrapping; it must not change otherwise-fitting tags.
+  const compactTrackW = Math.round(W * 0.34);
+  const tagSpace = W - (P + compactTrackW + 24) - 6;
+  const stacked = list.some(it => it && it.keyLabel
+    && Array.from(String(it.keyLabel).normalize('NFC')).length * 11
+      > tagSpace - Math.min(Array.from(String(it.label || '').normalize('NFC')).length, 6) * 14);
   const ROW = stacked ? 72 : 32; // 1행 높이(≥28)
   const H = Math.max(96, P * 2 + list.length * ROW); // 최소 높이 96
-  const trackW = stacked ? W - P * 2 : Math.round(W * 0.34);
+  const trackW = stacked ? W - P * 2 : compactTrackW;
   const barH = 16;
 
   if (list.length === 0) {
@@ -115,16 +120,15 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
     // 방향 기호(색+기호 병기).
     const sym = `<text x="${symX}" y="${n(labelY)}" font-size="13" dominant-baseline="middle" `
       + `fill="var(${DIR_FG[dir]})">${DIR_SYMBOL[dir]}</text>`;
-    // Axis and factor use separate text rows, leaving the full chart width for
-    // each label instead of extending a tspan beyond the SVG's right edge.
-    const foot = keyLabel
+    // Preserve the original inline tspan bytes when the factor fits its rail.
+    const foot = !keyLabel ? '' : stacked
       ? `<text x="${labX}" y="${n(top + 30)}" font-size="11" dominant-baseline="middle" `
         + `fill="var(--color-text-muted)">${esc(keyLabel)}</text>`
-      : '';
+      : `<tspan dx="6" font-size="11" fill="var(--color-text-muted)">${esc(keyLabel)}</tspan>`;
     const lab = `<text x="${labX}" y="${n(labelY)}" font-size="14" dominant-baseline="middle" `
-      + `fill="var(--color-text)">${esc(label)}</text>`;
+      + `fill="var(--color-text)">${esc(label)}${stacked ? '' : foot}</text>`;
 
-    return track + bar + sym + lab + foot;
+    return track + bar + sym + lab + (stacked ? foot : '');
   }).join('');
 
   return svgRoot({ w: W, h: H, ariaLabel, body: rows });
@@ -388,20 +392,28 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
       ? `<text x="${n(x)}" y="${n(y)}" font-size="14" text-anchor="middle" `
         + `dominant-baseline="central" fill="${fg}" font-weight="600">${esc(initial)}</text>`
       : '';
-    const labelX = clamp(x - labelWidth / 2, 4, SIZE - labelWidth - 4);
-    const labelY = y + rBadge + 4;
-    // Reserve for wrapping even when words leave half a line unused.
-    const charsPerLine = Math.max(1, Math.floor(labelWidth / 22));
-    const labelHeight = Math.ceil(Array.from(String(label)).length / charsPerLine) * 16;
-    height = Math.max(height, labelY + labelHeight + 4);
-    const lab = label
-      ? `<foreignObject x="${n(labelX)}" y="${n(labelY)}" width="${n(labelWidth)}" height="${labelHeight}" class="seating-ring__label">`
-        + `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;line-height:16px;text-align:center;color:var(--color-text-muted);overflow-wrap:anywhere;white-space:normal;">${esc(label)}</div></foreignObject>`
+    let lab = label
+      ? `<text x="${n(x)}" y="${n(y + rBadge + 12)}" font-size="11" text-anchor="middle" `
+        + `dominant-baseline="middle" fill="var(--color-text-muted)">${esc(label)}</text>`
       : '';
+    // Keep fitting names byte-identical, including the square SVG height.
+    // One em per NFC code point is a conservative, font-independent budget.
+    const labelLength = Array.from(String(label).normalize('NFC')).length;
+    const availableWidth = Math.min(labelWidth, 2 * Math.min(x - 4, SIZE - x - 4));
+    if (label && labelLength * 11 > availableWidth) {
+      const labelX = clamp(x - labelWidth / 2, 4, SIZE - labelWidth - 4);
+      const labelY = y + rBadge + 4;
+      // Reserve for wrapping even when words leave half a line unused.
+      const charsPerLine = Math.max(1, Math.floor(labelWidth / 22));
+      const labelHeight = Math.ceil(labelLength / charsPerLine) * 16;
+      height = Math.max(height, Math.ceil(labelY + labelHeight + 4));
+      lab = `<foreignObject x="${n(labelX)}" y="${n(labelY)}" width="${n(labelWidth)}" height="${labelHeight}" class="seating-ring__label">`
+        + `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;line-height:16px;text-align:center;color:var(--color-text-muted);overflow-wrap:anywhere;white-space:normal;">${esc(label)}</div></foreignObject>`;
+    }
     return badge + glyph + lab;
   }).join('');
 
-  return svgRoot({ w: SIZE, h: Math.ceil(height), ariaLabel, body: ring + edge + nodes });
+  return svgRoot({ w: SIZE, h: height, ariaLabel, body: ring + edge + nodes });
 }
 
 /* ────────────────────────────────────────────────────────────────────────

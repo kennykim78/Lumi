@@ -51,18 +51,18 @@
   },
   "web/ui/charts.js": {
     "beforeSha256": "960fabead5eec50e41c8e6d286e2f0a7e6b8dba21720466b0c18d786d30fd49b",
-    "afterSha256": "6f0eb9ae6cdf91298f7e12e9405f85d9ee5af32b3631fa64b94a532a9421f52e",
+    "afterSha256": "6267245846c1f7d8ee4e5ab68a67ad7445bab52f7559301dead966b77f39f4cd",
     "reverse": [
       [
         "  // Bounded, wrapping labels keep long names inside the SVG at narrow widths.\n  const labelWidth = Math.min(96, SIZE / 3);\n  let height = SIZE;\n  const nodes = list.map((s, i) => {\n    const { x, y } = pts[i];",
         "  const nodes = list.map((s, i) => {\n    const { x, y } = pts[i];"
       ],
       [
-        "    const labelX = clamp(x - labelWidth / 2, 4, SIZE - labelWidth - 4);\n    const labelY = y + rBadge + 4;\n    // Reserve for wrapping even when words leave half a line unused.\n    const charsPerLine = Math.max(1, Math.floor(labelWidth / 22));\n    const labelHeight = Math.ceil(Array.from(String(label)).length / charsPerLine) * 16;\n    height = Math.max(height, labelY + labelHeight + 4);\n    const lab = label\n      ? `<foreignObject x=\"${n(labelX)}\" y=\"${n(labelY)}\" width=\"${n(labelWidth)}\" height=\"${labelHeight}\" class=\"seating-ring__label\">`\n        + `<div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"font-size:11px;line-height:16px;text-align:center;color:var(--color-text-muted);overflow-wrap:anywhere;white-space:normal;\">${esc(label)}</div></foreignObject>`\n      : '';",
+        "    let lab = label\n      ? `<text x=\"${n(x)}\" y=\"${n(y + rBadge + 12)}\" font-size=\"11\" text-anchor=\"middle\" `\n        + `dominant-baseline=\"middle\" fill=\"var(--color-text-muted)\">${esc(label)}</text>`\n      : '';\n    // Keep fitting names byte-identical, including the square SVG height.\n    // One em per NFC code point is a conservative, font-independent budget.\n    const labelLength = Array.from(String(label).normalize('NFC')).length;\n    const availableWidth = Math.min(labelWidth, 2 * Math.min(x - 4, SIZE - x - 4));\n    if (label && labelLength * 11 > availableWidth) {\n      const labelX = clamp(x - labelWidth / 2, 4, SIZE - labelWidth - 4);\n      const labelY = y + rBadge + 4;\n      // Reserve for wrapping even when words leave half a line unused.\n      const charsPerLine = Math.max(1, Math.floor(labelWidth / 22));\n      const labelHeight = Math.ceil(labelLength / charsPerLine) * 16;\n      height = Math.max(height, Math.ceil(labelY + labelHeight + 4));\n      lab = `<foreignObject x=\"${n(labelX)}\" y=\"${n(labelY)}\" width=\"${n(labelWidth)}\" height=\"${labelHeight}\" class=\"seating-ring__label\">`\n        + `<div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"font-size:11px;line-height:16px;text-align:center;color:var(--color-text-muted);overflow-wrap:anywhere;white-space:normal;\">${esc(label)}</div></foreignObject>`;\n    }",
         "    const lab = label\n      ? `<text x=\"${n(x)}\" y=\"${n(y + rBadge + 12)}\" font-size=\"11\" text-anchor=\"middle\" `\n        + `dominant-baseline=\"middle\" fill=\"var(--color-text-muted)\">${esc(label)}</text>`\n      : '';"
       ],
       [
-        "  return svgRoot({ w: SIZE, h: Math.ceil(height), ariaLabel, body: ring + edge + nodes });",
+        "  return svgRoot({ w: SIZE, h: height, ariaLabel, body: ring + edge + nodes });",
         "  return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: ring + edge + nodes });"
       ]
     ]

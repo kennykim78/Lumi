@@ -6,7 +6,7 @@ import { resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-test('Jobs 28/31: ko/vi names and group mascot heading fit 320/390px', async t => {
+test('Jobs 28/31/34: ko/vi names, group heading and long vi factor tags fit 320/390px', async t => {
   if (!existsSync(chromium.executablePath())) return t.skip('Chromium executable unavailable; pixel layout unverified');
   const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
   const artifacts = resolve(root, '_workspace/vi-chip-caption/browser');
@@ -41,10 +41,10 @@ test('Jobs 28/31: ko/vi names and group mascot heading fit 320/390px', async t =
     await page.setViewportSize({ width, height: 900 });
     await page.goto('http://display.test/');
     for (let repeat = 0; repeat < 3; repeat++) {
-      await page.evaluate(async locale => {
-        const { initI18n } = await import('/web/i18nClient.js');
+      await page.evaluate(async ({ locale, width }) => {
+        const { initI18n, t } = await import('/web/i18nClient.js');
         const { groupHero, groupPeopleChips } = await import('/web/pairGroupResult.js');
-        const { seatingRing } = await import('/web/ui/charts.js');
+        const { seatingRing, sortedBars } = await import('/web/ui/charts.js');
         await initI18n(locale);
         document.documentElement.lang = locale;
         const names = locale === 'vi' ? ['Linh', 'Minh', 'NguyễnThịMinhAnh', 'Nguyễn Thị Minh Anh']
@@ -58,28 +58,48 @@ test('Jobs 28/31: ko/vi names and group mascot heading fit 320/390px', async t =
         panel.className = 'v2-today-result__panel';
         panel.innerHTML = '<div class="seating-ring">' + seatingRing({ seats: names.map(label => ({ label })), ariaLabel: 'seats' }) + '</div>';
         root.appendChild(panel);
+        if (locale === 'vi') {
+          const chart = document.createElement('div');
+          chart.className = 'factor-fit';
+          const items = ['up', 'flat', 'down'].flatMap(direction =>
+            ['zodiac', 'element', 'saju', 'star', 'tarot'].map(axis => ({
+              label: t('relaxes.' + axis), direction, keyLabel: t('report.breakdown.' + direction),
+            })));
+          chart.innerHTML = sortedBars({ items, width, ariaLabel: 'factors' });
+          chart.firstElementChild.style.cssText = 'max-width:100%;height:auto;';
+          root.appendChild(chart);
+        }
         await document.fonts.ready;
-      }, locale);
+      }, { locale, width });
       const result = await page.evaluate(() => {
         const heading = document.querySelector('.v2-today-result__heading');
         const summary = heading.parentElement;
         const top = summary.parentElement;
         const lines = heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight);
         const svg = document.querySelector('.seating-ring > svg').getBoundingClientRect();
-        const names = [...document.querySelectorAll('.seating-ring__label')].map(label => {
-          const range = document.createRange(); range.selectNodeContents(label.firstElementChild);
+        // Short names retain native SVG text; only long names use wrapping HTML.
+        const names = [...document.querySelectorAll('.seating-ring__label, .seating-ring > svg > text[dominant-baseline="middle"]')].map(label => {
+          const range = document.createRange(); range.selectNodeContents(label.firstElementChild || label);
           const box = label.getBoundingClientRect();
           const rects = [...range.getClientRects()];
           return { text: label.textContent, fits: rects.length > 0 && rects.every(r => r.left >= Math.max(0, svg.left, box.left) - 1
             && r.right <= Math.min(innerWidth, svg.right, box.right) + 1 && r.bottom <= Math.min(svg.bottom, box.bottom) + 1) };
         });
+        const factors = [...document.querySelectorAll('.factor-fit svg text')].map(label => {
+          const bounds = label.ownerSVGElement.getBoundingClientRect();
+          const box = label.getBoundingClientRect();
+          return { text: label.textContent, fits: box.left >= Math.max(0, bounds.left) - 1
+            && box.right <= Math.min(innerWidth, bounds.right) + 1
+            && box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1 };
+        });
         return { lines, captionWidth: summary.getBoundingClientRect().width, availableWidth: top.getBoundingClientRect().width,
-          names, overflow: document.documentElement.scrollWidth > innerWidth };
+          names, factors, overflow: document.documentElement.scrollWidth > innerWidth };
       });
       assert.equal(result.overflow, false, JSON.stringify({ locale, width, result }));
       assert.ok(result.lines <= 2.1, JSON.stringify({ locale, width, result }));
       assert.ok(Math.abs(result.captionWidth - result.availableWidth) <= 1);
       assert.ok(result.names.length === 4 && result.names.every(n => n.fits), JSON.stringify(result));
+      if (locale === 'vi') assert.ok(result.factors.length === 45 && result.factors.every(f => f.fits), JSON.stringify(result));
       if (repeat) assert.deepEqual(result, results.at(-1).result, 'repeat measurements');
       else results.push({ locale, width, result });
     }

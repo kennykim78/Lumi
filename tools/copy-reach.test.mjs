@@ -62,7 +62,8 @@ test('R3 ★★분모의 한글 필터가 버리는 것은 **기계 id · 개발
    *   「이상」으로 느슨하게 두지 않고 **이름 붙은 목록**을 정의대로(위 분류 규칙으로 다시 센 값) 잠근다 —
    *   남은 둘은 `share.sheet.linkWith`(`{link} · {pair}`) · `settings.version`(`yeona {version}`). */
   assert.ok(kinds.comment >= 2, `주석 ${kinds.comment} — 예외를 세지 못했다`);
-  assert.equal(kinds.slot, 2, `슬롯틀 ${kinds.slot} — 남은 둘(share.sheet.linkWith · settings.version)이어야 한다`);
+  // 0505 adds result.group.personZodiac ("{zodiac} {name}"), a legitimate slot-only template.
+  assert.equal(kinds.slot, 3, `슬롯틀 ${kinds.slot} — share.sheet.linkWith · settings.version · result.group.personZodiac이어야 한다`);
 });
 
 test('R4 ★분모가 0 이 되지 않는다(자가 조용히 비는 것을 막는다)', () => {
