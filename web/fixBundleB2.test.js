@@ -47,6 +47,7 @@ async function session(t, lang = 'ko') {
     } catch { return route.fulfill({status:404,body:''}); }
   });
   await context.addInitScript(({lang}) => {
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     const RealDate = Date;
     globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : ['2026-11-27T03:00:00Z'])); } static now(){ return +new RealDate('2026-11-27T03:00:00Z'); } };
     for(const [k,v] of Object.entries({'lumi:lang':lang,'lumi:anonId':'anon_fix_b2','lumi:selfBirth':'1985-05-20','lumi:selfName':'지수','lumi:ageConfirmed':'1','lumi:people':'[]'})) localStorage.setItem(k,v);

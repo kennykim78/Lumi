@@ -34,7 +34,7 @@ class Node extends FakeNode {
       const value = parts[0] === 'id' ? this.id : this.getAttribute(parts[0]);
       return parts.length === 1 ? value !== undefined : value === parts[1].slice(1, -1);
     }
-    assert.match(selector, /^[a-z]+$/); return this.tag === selector;
+    assert.doesNotMatch(selector, /[\s.#:[\]>+~*|(),=]/u, 'unsupported selector'); return this.tag === selector;
   }
   querySelectorAll(selector) {
     const direct = selector.startsWith(':scope > ');
@@ -53,7 +53,7 @@ const one = (root, cls) => { const found = byClass(root, cls); assert.equal(foun
 const visible = node => !node.hidden && (!node.parentNode || visible(node.parentNode));
 async function env(on, locale = 'ko') {
   _resetFlags(); _resetV2Cache(); _resetMemory();
-  _setFlagsForTest({ v2Category4: on });
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: on });
   const storage = new Map();
   globalThis.localStorage = { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, String(value)), removeItem: key => storage.delete(key) };
   globalThis.document = { activeElement: null, createElement: tag => new Node(tag), createTextNode: text => Object.assign(new Node('#text'), { _text: text }) };
@@ -172,4 +172,21 @@ test('06 final result equals the existing sequential flow for the same birth, da
     assert.deepEqual(actions(storage), expectedActions, face + ' action keys, card picks and restored scene');
     assert.ok(![...storage.values()].some(value => value.includes('1985-12-24')));
   }
+});
+
+
+test('06 DOM harness accepts digit and custom tag names and rejects compound selectors', () => {
+  for (const tag of ['h2', 'entry-card', '사용자-card']) assert.equal(new Node(tag).matches(tag), true);
+  for (const selector of ['h2.title', 'div > p', 'h2:hover', 'h2, p']) {
+    assert.throws(() => new Node('h2').matches(selector), /unsupported selector/);
+  }
+});
+
+
+test('06 category flag off keeps the birth form even when the entry flag is on', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: false, v2EntryScreens: true });
+  const root = renderV2CoupleSteps(person, date);
+  assert.equal(byClass(root, 'entry-couple').length, 0);
+  assert.ok(visible(one(root, 'v2-skeleton__target')));
 });

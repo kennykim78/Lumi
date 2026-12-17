@@ -43,7 +43,7 @@ async function session(t, { lang = 'ko', path = '/public/index.html', width = 39
   await context.addInitScript(({ lang, shareOn }) => {
     localStorage.setItem('lumi:lang', lang); localStorage.setItem('lumi:anonId', 'rc39-bootshare-fixed');
     localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1990-05-17');
-    if (shareOn) localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Share: true }));
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2EntryScreens: false, ...(shareOn ? { v2Share: true } : {}) }));
     // 해당 신호가 실제로 타이머·리스너를 해제했는지 관측한다(구현 상태를 수입하지 않는다).
     window.__guardTimers = new Set(); window.__guardErrors = new Set(); window.__guardDcl = new Set();
     const later = window.setTimeout, cancel = window.clearTimeout;

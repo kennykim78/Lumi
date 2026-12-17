@@ -87,6 +87,7 @@ function walk() {
             sessionStorage.setItem('fitseeded', '1');
             localStorage.clear();
             for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+            localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
           }, host.seed);
           await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 전용 시험이 본다
           const page = await ctx.newPage();

@@ -175,6 +175,7 @@ async function walkSample(browser, base, s) {
     sessionStorage.setItem('__0328n', '1');
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
   }, {
     'lumi:anonId': 'anon_fixed_0328n', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': s.me.birth,
     ...(typeof s.me.hour === 'number' ? { 'lumi:selfBirthHour': String(s.me.hour) } : {}),

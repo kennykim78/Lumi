@@ -29,7 +29,7 @@ const flush = async () => { for (let i = 0; i < 40; i++) await Promise.resolve()
 const rootURL = new URL('../', import.meta.url);
 async function env(on, locale = 'ko', blocked = false) {
   _resetFlags(); _resetV2Cache(); _resetMemory(); clearPackCache();
-  _setFlagsForTest({ v2Category4: on });
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: on });
   const storage = new Map();
   globalThis.localStorage = {
     getItem: key => storage.get(key) ?? null,
@@ -141,4 +141,13 @@ test('05 partial choices restore; blocked storage and tool-first order remain us
     const restored = await mount(sample);
     assert.ok(visible(one(restored, 'v2-step--4')));
   }
+});
+
+
+test('05 category flag off prevents entry even when the entry flag is on', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: false, v2EntryScreens: true });
+  const root = await mount(SAMPLES[0]);
+  assert.equal(byClass(root, 'entry-today').length, 0);
+  assert.ok(visible(one(root, 'v2-step__next')));
 });

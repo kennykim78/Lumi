@@ -195,6 +195,7 @@ test('G1~G3 ★상대 칸 묶음 = 판 7e ① (머리 → h1 · 묶음 사이 ·
             if (sessionStorage.getItem('__seeded')) return;
             localStorage.clear();
             for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+            localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
             sessionStorage.setItem('__seeded', '1');
           }, seedOf(on));
           const page = await ctx.newPage();

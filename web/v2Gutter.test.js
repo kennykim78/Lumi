@@ -169,6 +169,7 @@ async function measure(browser, base, face, vw) {
     sessionStorage.setItem('__0329g', '1');
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
   }, { 'lumi:anonId': 'anon_fixed_0329g', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SEED.birth, 'lumi:selfBirthHour': String(SEED.hour) });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);

@@ -300,7 +300,8 @@ const seed = (page, i = 0) => page.addInitScript(([b, n, on]) => {
     localStorage.setItem('lumi:selfName', n);
     localStorage.setItem('lumi:ageConfirmed', '1');
     localStorage.setItem('lumi:anonId', 'walk-anon-0001');   // ★시드 안정(궁합 시드가 여기 의존)
-    if (!on) localStorage.setItem('lumi:flagOverrides', JSON.stringify({ boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false })); // 기준선 = 보드 플래그 꺼짐 고정(BOARD_OFF 참조) · 켜짐 모드는 핀 0
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
+    if (!on) localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2EntryScreens: false, boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false })); // 기준선 = 보드 플래그 꺼짐 고정(BOARD_OFF 참조) · 켜짐 모드는 핀 0
   } catch { /* 스토리지 미가용이면 온보딩을 그냥 통과시킨다 */ }
 }, [BIRTHS[i], NAMES[i], BOARD_ON]);
 
@@ -962,7 +963,7 @@ async function walkHost(browser, round, opt = {}) {
  *   `--board-on`(`BOARD_ON`) 모드는 **핀을 넣지 않는다** — config 가 켠 길 그대로이고, 보드는 카드 0 에서 시작하는 큐 화면(`.board-queue`)이라
  *   `openQueueAll`(「하나 열기」 `.board-queue__open` 을 다 열릴 때까지 누른다 · 게이트가 있으면 「받는다」 먼저)로 연 뒤 옛 카드 걸음이 이어진다. */
 const BOARD_OFF = { boardQueue: false, boardEvent: false, boardReplay: false, boardSeal: false };
-const V2_FLAGS = JSON.stringify({ v2CoupleDoor: true, v2Share: true, v2PairReveal: false /* 2026-11-23 kr 설정이 켜짐 — 이 걸음은 「다음」이 바로 보이는 꺼짐 기준선(켜짐 면은 v2RoomPickBrowser BR2~4) */, ...(BOARD_ON ? {} : BOARD_OFF) });
+const V2_FLAGS = JSON.stringify({ v2EntryScreens: false, v2CoupleDoor: true, v2Share: true, v2PairReveal: false /* 2026-11-23 kr 설정이 켜짐 — 이 걸음은 「다음」이 바로 보이는 꺼짐 기준선(켜짐 면은 v2RoomPickBrowser BR2~4) */, ...(BOARD_ON ? {} : BOARD_OFF) });
 
 /** 큐 화면이 서 있으면 「하나 열기」를 다 열릴 때까지 누른다(게이트 `.board-queue__gate-accept` 가 있으면 먼저 받는다). {clicks, items} 를 돌려준다 · 큐가 없으면 0/0(꺼짐 길과 2인 소프트잠금은 그대로). */
 async function openQueueAll(page) {

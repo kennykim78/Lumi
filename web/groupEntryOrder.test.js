@@ -30,7 +30,7 @@ async function env(on = true, locale = 'ko') {
   document.createElementNS = (_, tag) => new Node(tag);
   document.createTextNode = text => Object.assign(new Node('#text'), { textContent: text });
   _resetFlags(); _resetQueueMemoryForTest(); resetGroupEntryOrderForTest();
-  _setFlagsForTest({ v2Category4: on });
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: on });
   await initI18n(locale);
 }
 const permutations = [
@@ -83,11 +83,11 @@ test('group entry: disabling the flag preserves legacy DOM even after a new entr
   const board = generateBoard(roomOf(6, 'entry-group-off'), PACK, { closeFriends: false });
   const labels = offLabels(t);
   const before = JSON.stringify(serialize(BoardView(board, labels)));
-  _setFlagsForTest({ v2Category4: true });
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true });
   const root = BoardView(board, labels);
   choose(root, 'seating'); one(root, 'entry-group__start').click();
   root.disposeQueue();
-  _setFlagsForTest({ v2Category4: false });
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: false });
   const after = BoardView(board, labels);
   assert.equal(byClass(after, 'entry-group').length, 0);
   assert.equal(JSON.stringify(serialize(after)), before);
@@ -176,4 +176,15 @@ test('group entry: unavailable categories are omitted and no content is invented
   const options = byClass(slot, 'entry-group__option');
   assert.deepEqual(options.map(n => n.getAttribute('data-group-order')), ['activities']);
   assert.equal(walk(slot).filter(n => n.getAttribute('data-group-order') === 'seating').length, 0);
+});
+
+
+test('group category flag off does not create an entry or an implicit queue', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: false, v2EntryScreens: true });
+  const board = generateBoard(roomOf(6, 'category-off'), PACK, { closeFriends: false });
+  const root = BoardView(board, offLabels(t));
+  assert.equal(byClass(root, 'entry-group').length, 0);
+  assert.equal(byClass(root, 'board-queue__item').length, 0);
+  assert.equal(byClass(root, 'board-queue__wrap').length, 0);
 });

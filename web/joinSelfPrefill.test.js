@@ -76,6 +76,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
       return route.fulfill({ json: room });
     });
     await context.addInitScript(({ own, ageConfirmed, block, key }) => {
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
       localStorage.setItem('lumi:anonId', '0449-prefill-fixed'); // 독립 컨텍스트의 제출 결과 비교용 고정 신원.
       if (own) {
         localStorage.setItem('lumi:selfBirth', '1985-03-02');

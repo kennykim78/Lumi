@@ -101,6 +101,7 @@ function walkCouple() {
       await ctx.addInitScript((seed) => {
         localStorage.clear();
         for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+        localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
       }, {
         'lumi:anonId': 'anon_fixed_0329b4', 'lumi:ageConfirmed': '1',
         'lumi:selfBirth': SAMPLE_ONLY_B.me.birth, 'lumi:selfBirthHour': String(SAMPLE_ONLY_B.me.hour),
@@ -239,6 +240,7 @@ test('P3 ★오늘 면(4d) `.v2-step__precision` 알약은 그대로 — 걸음 
     await ctx.addInitScript((seed) => {
       localStorage.clear();
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+      localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     }, { 'lumi:anonId': 'anon_fixed_0329b4_today', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1960-01-06' });
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);

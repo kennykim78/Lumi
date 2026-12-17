@@ -10,5 +10,17 @@
   "web/boardView.js": {
     "beforeSha256": "d6543458a3b3c19c09fdde7cb0e5bfcebb914575e8117265f8d68052d7961eaf",
     "note": "0495 entry screen wiring only; strict reversible additions preserve earlier digests."
+  },
+  "web/flags.js": {
+    "beforeSha256": "85d4e957cf764ae7322f252048c9bde0c8a5c01aa292676d99c4a363a16811ee",
+    "note": "Entry flag addition only; earlier digests remain unchanged."
+  },
+  "locale/kr/config.json": {
+    "beforeSha256": "5b88bb16f0189c626a0972e9550a43e86caadecaf0950b3ff73bd5c87cc0c9b5",
+    "note": "Entry flag addition only; earlier digests remain unchanged."
+  },
+  "locale/vn/config.json": {
+    "beforeSha256": "19e845bd192f39191e0c813fe87748f416b048e513a5c8d5d32ca96852fa2baa",
+    "note": "Entry flag addition only; earlier digests remain unchanged."
   }
 }

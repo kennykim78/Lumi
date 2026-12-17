@@ -168,6 +168,7 @@ export async function measureViewport(cells, viewport) {
     await ctx.addInitScript((seed) => {
       localStorage.clear();
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+      localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     }, { 'lumi:anonId': 'anon_fixed_0329linecap', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': ME_BIRTH });
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);

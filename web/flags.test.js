@@ -4,6 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { parseFeatures, flag, loadFlags, _resetFlags, isFlagsLoaded, applyFlagOverrides, _setFlagsForTest, FLAGS_FETCH_TIMEOUT_MS } from './flags.js';
 
@@ -243,4 +244,23 @@ test('_resetFlags 가 저장소 오버라이드(lumi:flagOverrides)를 비워 �
     if (had) globalThis.localStorage = prev; else delete globalThis.localStorage;
     _resetFlags();
   }
+});
+
+
+test('entry screens: safe default, KR/VN config and independent override', () => {
+  _resetFlags();
+  assert.equal(parseFeatures(null).v2EntryScreens, false);
+  for (const [country, enabled] of [['kr', true], ['vn', false]]) {
+    const config = JSON.parse(readFileSync(new URL(`../locale/${country}/config.json`, import.meta.url), 'utf8'));
+    assert.equal(config.features.v2EntryScreens, enabled);
+    assert.equal(parseFeatures(config).v2EntryScreens, enabled);
+  }
+  assert.equal(parseFeatures({ features: { v2EntryScreens: 'true' } }).v2EntryScreens, false);
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: false });
+  assert.equal(flag('v2Category4'), true);
+  assert.equal(flag('v2EntryScreens'), false);
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true });
+  assert.equal(flag('v2Category4'), true);
+  assert.equal(flag('v2EntryScreens'), true);
+  _resetFlags();
 });

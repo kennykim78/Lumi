@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {FakeNode,serialize,walk} from './boardQueueHarness.js';
 import {v2ArtRows} from '../tools/measure/0487-v2-art.mjs';
 import {graph} from '../tools/preload-gen.mjs';
+import {beforeEntryScreensSource} from '../tools/measure/0495-entry-screens-copy.mjs';
 import {flag,_resetFlags,applyFlagOverrides,v2ArtImage,v2ArtRun,v2ArtFold,V2_ART_ANIMALS,parseFeatures} from './flags.js';
 import {moveArt,playArt} from './v2Art.js';
 import {initI18n,t} from './i18nClient.js';
@@ -105,7 +106,7 @@ test('A4 off exact HTML equality in both locales for work drawers and ritual',as
 test('A5 preload URL graph/order unchanged, motion module excluded',()=>{
   const old=new Map(v2ArtRows.map(row=>[row.file,row.before]));
   /* 1:1·모임 결과(12/17 · pair-group-result-1217): web/pairGroupResult.js 는 새 정적 모듈 하나다 — 옛 판에는 없으니 비교에서만 뺀다(preload 구간엔 들어간다). */
-  assert.deepEqual(graph().filter(f=>f!=='web/pairGroupResult.js'),graph('web/app.js',file=>old.get(file)??read(file)));
+  assert.deepEqual(graph('web/app.js',file=>beforeEntryScreensSource(file,read(file))).filter(f=>f!=='web/pairGroupResult.js'),graph('web/app.js',file=>old.get(file)??beforeEntryScreensSource(file,read(file))));
   assert.ok(!graph().includes('web/v2Art.js'));
 });
 test('A6 all 12 canonical SVGs and card are exact copies; indices and decorative sizes',()=>{

@@ -244,6 +244,7 @@ async function scenario(browser, base, how) {
     sessionStorage.setItem('__0332d5', '1');
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
   }, { 'lumi:anonId': 'anon_fixed_0332d5', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': ME.birth, 'lumi:selfBirthHour': String(ME.hour) });
   for (const w of WRAPS) {
     const body = w.names.reduce((s, n) => wrapExport(s, n, w.url), readFileSync(join(ROOT, w.url.slice(1)), 'utf8'));
@@ -314,6 +315,7 @@ async function layout(browser, base) {
   await ctx.addInitScript((seed) => {
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
   }, { 'lumi:anonId': 'anon_fixed_0332d5', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': ME.birth, 'lumi:selfBirthHour': String(ME.hour) });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);

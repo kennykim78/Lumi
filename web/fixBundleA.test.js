@@ -303,8 +303,8 @@ test('A5 오늘 걸음: 클릭만 제목으로 focus, 복원 0, preventScroll·�
         const root = document.querySelector('#root');
         const parts = [1,2,3,4].map(n => { const s = document.createElement('div'); s.innerHTML = `<p class="t-h2">step ${n}</p>`; root.append(s); return s; });
         const [s1,s2,s3,s4] = parts;
-        const make = new Function('s1','s2','s3','s4','document','t','when','v2RevisitMark','setScene', show + next + first + ';return {showStep,nextButton};');
-        const {showStep,nextButton} = make(s1,s2,s3,s4,document,x=>x,'2026-11-27',()=>{},()=>{});
+        const make = new Function('s1','s2','s3','s4','document','t','when','v2RevisitMark','setScene','entry', show + next + first + ';return {showStep,nextButton};');
+        const {showStep,nextButton} = make(s1,s2,s3,s4,document,x=>x,'2026-11-27',()=>{},()=>{},null);
         const prior = document.querySelector('#prior'); prior.focus(); window.scrollTo(0,500);
         showStep(1); const initial = document.activeElement === prior;
         showStep(4); const restored = document.activeElement === prior;

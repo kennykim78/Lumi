@@ -29,6 +29,7 @@ async function session(t) {
   await fixClock(context);
   await fileRoutes(context);
   await context.addInitScript(() => {
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     if (!localStorage.getItem('lumi:selfBirth')) {
       for (const [key, value] of Object.entries({
         'lumi:lang': 'ko', 'lumi:anonId': '0449-r3',

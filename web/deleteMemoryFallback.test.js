@@ -170,6 +170,7 @@ async function oneRun(browser, base) {
     };
     localStorage.clear();
     for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
   }, { sd: seed, probes: PROBES });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
@@ -207,7 +208,7 @@ async function oneRun(browser, base) {
   /* 0451③ 환영 안내는 「다음」을 눌러야 홈으로 넘어간다. */
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await page.locator('.tabbar').waitFor();
-  await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); }, seed);
+  await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false })); }, seed);
   await enterCouple(page);
   /* 다시 들어온 뒤 사람 목록·지난 모임 화면도 한 번씩 연다(그 길이 폴백을 되살리지 않는지). */
   await page.evaluate(() => { location.hash = '#/people'; });

@@ -298,6 +298,7 @@ async function openSurface(browser, s, w, h, lang = 'ko') {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     sessionStorage.setItem('__seeded', '1');
   }, { ...(s.guest ? GUEST_SEED : SEED), ...(lang === 'vi' ? { 'lumi:lang': 'vi' } : {}) });
   if (s.guest) {

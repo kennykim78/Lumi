@@ -25,7 +25,7 @@ export function beforeEntryScreensSource(file, source) {
   const pairs = wiring[file];
   if (!pairs) return source;
   source = source.replaceAll('\r\n', '\n');
-  if (!pairs.some(([next]) => source.includes(next))) return source;
+  if (!source.includes('v2EntryScreens') && !pairs.some(([next]) => source.includes(next))) return source;
   for (const [next, before] of pairs) {
     assert.equal(source.split(next).length, 2, '0495 registered wiring: ' + file);
     source = source.replace(next, () => before);

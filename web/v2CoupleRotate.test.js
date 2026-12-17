@@ -201,6 +201,7 @@ test('RT7 ★실렌더 — 화면의 질문 · 풀이가 그 날의 문장이다
       const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 390, height: 844 } }));
       await ctx.clock.setFixedTime(new Date(`${date}T09:00:00+09:00`));
       await ctx.addInitScript((birth) => {
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
         localStorage.setItem('lumi:anonId', 'anon_fixed_rotate');
         localStorage.setItem('lumi:ageConfirmed', '1');
         localStorage.setItem('lumi:selfBirth', birth);

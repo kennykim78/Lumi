@@ -81,6 +81,7 @@ async function openCouple(browser, base, seed) {
     sessionStorage.setItem('__0364dd3', '1');
     localStorage.clear();
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
   }, seed);
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);

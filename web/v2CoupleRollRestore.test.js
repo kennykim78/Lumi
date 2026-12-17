@@ -130,6 +130,7 @@ async function newCtx(browser, chromiumCtxOpts) {
     if (localStorage.getItem('lumi:anonId') === anon) return;
     localStorage.clear();
     for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v);
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
   }, { sd: seed, anon: ANON });
   return ctx;
 }

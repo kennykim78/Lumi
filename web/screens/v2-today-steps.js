@@ -1191,7 +1191,7 @@ export function renderV2TodaySteps(person, when) {
       }));
     }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
-    if (flag('v2Category4') === true) {
+    if (flag('v2Category4') === true && flag('v2EntryScreens') === true) {
       entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
         ready: () => ({ cards: cardsOpen, tool: toolOpened }),
         preview: () => cardImage(drawnTexts[0].cardId, t(CARD_COPY_KEYS[drawnTexts[0].cardId].picture), drawnTexts[0].reversed),

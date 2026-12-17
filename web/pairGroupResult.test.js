@@ -82,7 +82,7 @@ async function env(on = true, locale = 'ko') {
   resetGroupEntryOrderForTest();
   await initI18n(locale);
   await loadFlags(locale === 'vi' ? 'VN' : 'KR');
-  if (locale !== 'vi') _setFlagsForTest({ v2Category4: on, v2Share: true });
+  _setFlagsForTest({ v2Category4: on, v2EntryScreens: on, ...(locale !== 'vi' ? { v2Share: true } : {}) });
 }
 
 test('new locale text retains Korean and Vietnamese Unicode characters', () => {
@@ -174,10 +174,10 @@ test('group flag off and VN keep legacy structure; unavailable people do not inv
   assert.equal(one(old, 'v2-relationship-result'), undefined);
   assert.ok(one(old, 'board-chemi-hero'));
   const before = JSON.stringify(serialize(old));
-  _setFlagsForTest({ v2Category4: true });
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true });
   const next = BoardView(board, { ...labels, resultPeople: [] });
   assert.equal(byClass(next, 'v2-relationship-result__zodiac').length, 0);
-  _setFlagsForTest({ v2Category4: false });
+  _setFlagsForTest({ v2Category4: false, v2EntryScreens: false });
   assert.equal(JSON.stringify(serialize(BoardView(board, labels))), before);
   await env(false, 'vi');
   assert.equal(flag('v2Category4'), false);
@@ -232,7 +232,7 @@ test('group queue still reveals activities before ranking and all-share; result 
 
 test('meet calendar: route before lazy loading returns to entry without held state', async () => {
   await env();
-  _setFlagsForTest({ v2MeetCalendar: true });
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2MeetCalendar: true });
   const entry = new Node('section');
   assert.equal(renderMeetCalendarRoute(date, () => entry), entry);
   syncMeetCalendarRoute(MEET_CALENDAR_HASH);
@@ -243,7 +243,7 @@ test('meet calendar: route before lazy loading returns to entry without held sta
 async function calendarPair({ enabled = true, category = true, me = person, them = partner, room = null } = {}) {
   await env(category);
   dropMeetCalendar();
-  _setFlagsForTest({ v2MeetCalendar: enabled, v2Category4: category, v2Share: true });
+  _setFlagsForTest({ v2MeetCalendar: enabled, v2Category4: category, v2EntryScreens: category, v2Share: true });
   const pairId = pairDeckId(`p:${me.birth}`, `p:${them.birth}`);
   setPicksOnce('couple', date, { spread: 'pair-2', cards: pickTwo(me.birth, them.birth, date) }, pairId, stampOf(me));
   setScene('couple', date, { tool: { rolled: true, revealed: true } }, pairId, stampOf(me));
@@ -321,7 +321,7 @@ test('meet calendar: live entry, today sentence, exact result return, reload and
     assert.equal(renderMeetCalendarRoute(date, missing), entry, 'empty memory/reload returns to entry');
     assert.equal(location.hash, MEET_RESULT_HASH);
     one(root, 'meet-calendar-entry').click();
-    _setFlagsForTest({v2MeetCalendar: false});
+    _setFlagsForTest({v2Category4: true, v2EntryScreens: true, v2MeetCalendar: false});
     assert.equal(renderMeetCalendarRoute(date, missing), entry);
     assert.equal(takeMeetCalendarResult(), null);
   } finally { delete globalThis.localStorage; delete globalThis.sessionStorage; dropMeetCalendar(); }
@@ -336,4 +336,25 @@ test('meet calendar: unknown leap month keeps null; no entry or invented flow se
   assert.equal(calc(date), null);
   const root = await calendarPair({me});
   assert.equal(one(root, 'meet-calendar-entry'), undefined);
+});
+
+
+test('entry flag off keeps the old pair and group flow while category results remain enabled', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: false });
+  const root = renderV2CoupleSteps(person, date, { partner });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(one(root, 'entry-couple'), undefined);
+  assert.equal(one(root, 'v2-steps__picker').hidden, false);
+  one(root, 'v2-steps__face-start').click();
+  const steps = walk(root).filter(n => n.getAttribute('data-couple-step'));
+  assert.ok(steps.length > 0);
+  assert.equal(steps[0].hidden, false);
+  assert.ok(one(steps.at(-1), 'v2-pair-result'));
+  const { board, labels } = group();
+  const result = BoardView(board, labels);
+  assert.equal(one(result, 'entry-group'), undefined);
+  assert.equal(one(result, 'board-queue__open'), undefined);
+  assert.ok(one(result, 'v2-group-result__ranking'));
+  assert.equal(one(result, 'v2-group-result__ranking').hidden, false);
 });

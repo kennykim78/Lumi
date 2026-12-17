@@ -31,6 +31,7 @@ export async function openToday(browser, sample, width=390, lang='ko') {
   const context=await browser.newContext({viewport:{width,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',reducedMotion:'reduce',serviceWorkers:'block'});
   await context.clock.setFixedTime(new Date(`${sample.when}T09:00:00+09:00`));
   await context.addInitScript(({sample,lang})=>{
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
     if(!localStorage.getItem('lumi:selfBirth')) {
       localStorage.setItem('lumi:anonId','rc40-today-fixed');
       localStorage.setItem('lumi:selfBirth',sample.birth);

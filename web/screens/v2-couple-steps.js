@@ -547,7 +547,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   const initialFace = DOOR_FACES.includes(opts.face) ? opts.face : null;
   const calOpt = opts.partnerCalendar && opts.partnerCalendar.table ? opts.partnerCalendar : null;
   const room = opts.room && typeof opts.room === 'object' ? opts.room : null;
-  const entryEnabled = !room && flag('v2Category4') === true;
+  const entryEnabled = !room && flag('v2Category4') === true && flag('v2EntryScreens') === true;
   let entry = null;
   /* ★★상대 보기에서 돌아오면 **연 자리 그대로**(2026-10-06 · 판정 0334 §2-13 G6 · §3 B4 · 컴프 7f
      「둘 다 연 자리(걸음 ①)로 돌아가고 걸음 진행은 그대로입니다」) — 링크를 누른 순간의 이 면을 다시 붙인다.

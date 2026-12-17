@@ -95,7 +95,7 @@ async function walkOne(browser, base, width, hash) {
   const { fixedContextOptions, fixClock } = await import('../tools/harness-clock.mjs');
   const ctx = await browser.newContext(fixedContextOptions({ viewport: { width, height: 900 } }));
   await fixClock(ctx);
-  await ctx.addInitScript((seed) => { localStorage.clear(); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); },
+  await ctx.addInitScript((seed) => { localStorage.clear(); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false })); },
     { 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', 'lumi:selfBirthHour': '10' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);

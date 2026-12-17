@@ -668,7 +668,8 @@ export function BoardView(board, labels, onShare) {
    *   `board` 도 시드도 서버도 안 건드린다(렌즈 선택 · 0415 §2-1). */
   (why || wrap).appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
 
-  const queueOn = !!labels.queue || detailed;
+  const entryEnabled = detailed && flag('v2EntryScreens') === true;
+  const queueOn = !!labels.queue || entryEnabled;
   const qItems = [];   // 덮이는 카드(열리는 순서 = 등록 순서)
   let aggNode = null;  // 열린 집계 카드(낭독 모드 입장 면 · R4-14g)
   const qWrap = [];    // 마무리 막에서야 서는 구역(좌석 · 빈 자리 · 랭킹 · 전체 공유)
@@ -863,7 +864,7 @@ export function BoardView(board, labels, onShare) {
     /* 큐 상태 → 보임 반영. 상태는 여기 로컬이다(board · 시드 · 서버 무접촉). */
     /* ★D-B1(0430 · FX-B) — 같은 방 · 같은 시드로 다시 서면(공유 갔다 옴) 기기 메모리에서 진행을 복원한다. 새로고침 = 처음부터(알려진 한계 · 저장 0). */
     const memKey = queueMemoryKey(board);
-    const entryOrder = detailed ? createGroupEntryOrder(t, qItems, qWrap, memKey) : null;
+    const entryOrder = entryEnabled ? createGroupEntryOrder(t, qItems, qWrap, memKey) : null;
     const state = entryOrder ? entryOrder.state : createQueueState(qItems, recallQueue(memKey));
     let panel = null;
     /* ★R4-14b(행 9) — 새로 보이게 된 카드 하나에만 플립 3박자. 첫 동기화(아무것도 안 열림)엔 0 · 앞 카드의 플립은 끝낸다.
