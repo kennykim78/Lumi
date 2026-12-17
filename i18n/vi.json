@@ -739,7 +739,9 @@
       "help": "Mở một ngăn kéo để xem việc nên làm và điều cần cẩn thận.",
       "doLabel": "Việc nên làm",
       "avoidLabel": "Điều cần cẩn thận",
-      "more": "Xem kết quả chi tiết"
+      "more": "Xem kết quả chi tiết",
+      "tabWork": "Công ty, chỗ làm",
+      "tabSchool": "Trường học"
     },
     "bored": {
       "title": "Hôm nay rảnh rỗi, hãy dành thời gian thế này"

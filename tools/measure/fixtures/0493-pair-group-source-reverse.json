@@ -134,5 +134,31 @@
    "    if (r.score && !extra.result) {\n",
    "    if (r.score) {\n"
   ]
+ ],
+ "web/screens/work-entry.js": [
+  [
+   "import { sectionIcon } from '../ui/sectionIcon.js';\n",
+   ""
+  ],
+  [
+   "/* 낮은 서랍 줄 + 회사/학교 탭(design_1215 04). 아이콘은 마운트 때 꽂는다. */\nconst DRAWER_ICON = { present: 'report-dialog', collab: 'report-overview', decide: 'report-signals', focus: 'domain-work', school: 'report-record' };\nconst TAB_ON = 'background:var(--color-primary);border:1px solid var(--color-primary);color:var(--color-on-primary);';\nconst TAB_OFF = 'background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);';\nconst TAB_BASE = 'min-height:44px;padding:10px 18px;border-radius:999px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;';\nconst BOX = 'display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:26px;background:linear-gradient(var(--home-hero-grad-start),var(--home-hero-grad-end));';\n\nfunction compactHtml(drawers) {\n  const tabs = drawers.some((d) => d.key === 'school')\n    ? `<div style=\"display:flex;justify-content:center;gap:8px;\">${[['work', 'scenario.drawer.tabWork'], ['school', 'scenario.drawer.tabSchool']]\n        .map(([tab, key], i) => `<button type=\"button\" data-tab=\"${tab}\" aria-pressed=\"${i === 0}\" style=\"${TAB_BASE}${i === 0 ? TAB_ON : TAB_OFF}\">${t(key)}</button>`).join('')}</div>`\n    : '';\n  const rows = drawers.map((d) => {\n    const school = d.key === 'school';\n    const chip = school ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);\n    return `<div data-drawer=\"${esc(d.key)}\" data-group=\"${school ? 'school' : 'work'}\"${school ? ' hidden' : ''}>\n              <button type=\"button\" class=\"act-reset\" data-role=\"face\" aria-expanded=\"false\" aria-controls=\"drawer-${esc(d.key)}\" style=\"width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;\"><span data-icon=\"${DRAWER_ICON[d.key]}\" aria-hidden=\"true\" style=\"flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);\"></span><span style=\"flex:1;text-align:left;font-size:16px;font-weight:600;\">${t(chip.labelKey)}</span><span aria-hidden=\"true\" style=\"flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);\"></span></button>\n              <div id=\"drawer-${esc(d.key)}\" data-role=\"inside\" hidden>\n                <div style=\"display:flex;flex-direction:column;gap:8px;padding:14px 0 6px;\">\n                  ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}\n                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}\n                  <button type=\"button\" class=\"act-reset\" data-more=\"${esc(d.key)}\" style=\"min-height:52px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;font-weight:600;text-align:center;cursor:pointer;\">${t('scenario.drawer.more')}</button>\n                </div>\n              </div>\n            </div>`;\n  }).join('');\n  return `${tabs}<div data-role=\"drawers\" style=\"${BOX}\">${rows}</div>`;\n}\n\n",
+   ""
+  ],
+  [
+   "  if (flag('v2Category4')) return compactHtml(drawers);\n",
+   ""
+  ],
+  [
+   "      if (flag('v2Art') && drawer.querySelector('.v2-art-cabinet')) {\n",
+   "      if (flag('v2Art')) {\n"
+  ],
+  [
+   "        const inside = other.querySelector('[data-role=\"inside\"]');\n        inside.hidden = !on;\n        if (on && flag('v2Category4') && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {\n          inside.animate?.([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 220);\n        }\n",
+   "        other.querySelector('[data-role=\"inside\"]').hidden = !on;\n"
+  ],
+  [
+   "  container.querySelectorAll('[data-icon]').forEach((slot) => slot.appendChild(sectionIcon(slot.getAttribute('data-icon'), { size: 32 })));\n  const tabs = container.querySelectorAll('[data-tab]');\n  tabs.forEach((tab) => {\n    tab.addEventListener('click', () => {\n      const name = tab.getAttribute('data-tab');\n      tabs.forEach((other) => {\n        const on = other === tab;\n        other.setAttribute('aria-pressed', String(on));\n        other.setAttribute('style', TAB_BASE + (on ? TAB_ON : TAB_OFF));\n      });\n      drawers.forEach((drawer) => {\n        drawer.hidden = drawer.getAttribute('data-group') !== name;\n        drawer.querySelector('[data-role=\"face\"]').setAttribute('aria-expanded', 'false');\n        drawer.querySelector('[data-role=\"inside\"]').hidden = true;\n      });\n    });\n  });\n\n",
+   ""
+  ]
  ]
 }

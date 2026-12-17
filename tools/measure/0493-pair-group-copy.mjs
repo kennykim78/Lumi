@@ -51,7 +51,21 @@ export const pairGroupRows={
  }
 };
 
+// 같은 가지에 뒤에 붙은 서랍 탭 2칸(design_1215 04) — 있으면 등록한 글자와 같아야 하고 지운다.
+export const drawerTabRows={'i18n/ko.json':{tabWork:'회사나 직장',tabSchool:'학교'},'i18n/vi.json':{tabWork:'Công ty, chỗ làm',tabSchool:'Trường học'}};
+function beforeDrawerTabs(file,value){
+ const tabs=drawerTabRows[file];
+ if(!tabs||value?.scenario?.drawer?.tabWork===undefined)return value;
+ const copy=structuredClone(value);
+ for(const [k,v] of Object.entries(tabs)){
+  assert.equal(copy.scenario.drawer[k],v,'0493 현재 문구(drawer.'+k+'): '+file);
+  delete copy.scenario.drawer[k];
+ }
+ return copy;
+}
+
 export function beforePairGroup(file,value){
+ value=beforeDrawerTabs(file,value);
  const rows=pairGroupRows[file];
  if(!rows||value?.result?.pair===undefined&&value?.result?.group===undefined)return value;
  const copy=structuredClone(value);

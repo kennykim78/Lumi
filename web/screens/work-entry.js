@@ -19,6 +19,7 @@ import { flag, v2ArtStyle, v2ArtRun } from '../flags.js';
 //   handlers = { onBack, onEditInfo, onSelectFocus(key, active, tags), onSubmit(tags) }.
 
 import { t } from '../i18nClient.js';
+import { sectionIcon } from '../ui/sectionIcon.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -49,7 +50,37 @@ function drawerNote(label, text) {
   return `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 16px;"><strong style="display:block;font-size:14px;margin-bottom:4px;">${label}</strong><p style="margin:0;font-size:14px;line-height:1.6;">${esc(text)}</p></div>`;
 }
 
+/* 낮은 서랍 줄 + 회사/학교 탭(design_1215 04). 아이콘은 마운트 때 꽂는다. */
+const DRAWER_ICON = { present: 'report-dialog', collab: 'report-overview', decide: 'report-signals', focus: 'domain-work', school: 'report-record' };
+const TAB_ON = 'background:var(--color-primary);border:1px solid var(--color-primary);color:var(--color-on-primary);';
+const TAB_OFF = 'background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);';
+const TAB_BASE = 'min-height:44px;padding:10px 18px;border-radius:999px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;';
+const BOX = 'display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:26px;background:linear-gradient(var(--home-hero-grad-start),var(--home-hero-grad-end));';
+
+function compactHtml(drawers) {
+  const tabs = drawers.some((d) => d.key === 'school')
+    ? `<div style="display:flex;justify-content:center;gap:8px;">${[['work', 'scenario.drawer.tabWork'], ['school', 'scenario.drawer.tabSchool']]
+        .map(([tab, key], i) => `<button type="button" data-tab="${tab}" aria-pressed="${i === 0}" style="${TAB_BASE}${i === 0 ? TAB_ON : TAB_OFF}">${t(key)}</button>`).join('')}</div>`
+    : '';
+  const rows = drawers.map((d) => {
+    const school = d.key === 'school';
+    const chip = school ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);
+    return `<div data-drawer="${esc(d.key)}" data-group="${school ? 'school' : 'work'}"${school ? ' hidden' : ''}>
+              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;"><span data-icon="${DRAWER_ICON[d.key]}" aria-hidden="true" style="flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);"></span><span style="flex:1;text-align:left;font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
+              <div id="drawer-${esc(d.key)}" data-role="inside" hidden>
+                <div style="display:flex;flex-direction:column;gap:8px;padding:14px 0 6px;">
+                  ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}
+                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}
+                  <button type="button" class="act-reset" data-more="${esc(d.key)}" style="min-height:52px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;font-weight:600;text-align:center;cursor:pointer;">${t('scenario.drawer.more')}</button>
+                </div>
+              </div>
+            </div>`;
+  }).join('');
+  return `${tabs}<div data-role="drawers" style="${BOX}">${rows}</div>`;
+}
+
 function drawersHtml(drawers) {
+  if (flag('v2Category4')) return compactHtml(drawers);
   if (flag('v2Art')) v2ArtStyle();
   const rows = drawers.map((d) => {
     const chip = d.key === 'school' ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);
@@ -159,7 +190,7 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
     face.addEventListener('click', () => {
       if (artDrawing) return;
       const open = face.getAttribute('aria-expanded') !== 'true';
-      if (flag('v2Art')) {
+      if (flag('v2Art') && drawer.querySelector('.v2-art-cabinet')) {
         artDrawing=true;
         drawers.forEach(other=>{ other.querySelector('[data-role="face"]').disabled=true; });
         const cabinet=drawer.querySelector('.v2-art-cabinet');
@@ -178,7 +209,11 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
       drawers.forEach((other) => {
         const on = open && other === drawer;
         other.querySelector('[data-role="face"]').setAttribute('aria-expanded', on ? 'true' : 'false');
-        other.querySelector('[data-role="inside"]').hidden = !on;
+        const inside = other.querySelector('[data-role="inside"]');
+        inside.hidden = !on;
+        if (on && flag('v2Category4') && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+          inside.animate?.([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 220);
+        }
       });
     });
     drawer.querySelector('[data-more]').addEventListener('click', () => {
@@ -187,6 +222,24 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
         if (key === 'school') handlers.onSubmit(['focus'], 'school');
         else handlers.onSubmit([key]);
       }
+    });
+  });
+
+  container.querySelectorAll('[data-icon]').forEach((slot) => slot.appendChild(sectionIcon(slot.getAttribute('data-icon'), { size: 32 })));
+  const tabs = container.querySelectorAll('[data-tab]');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const name = tab.getAttribute('data-tab');
+      tabs.forEach((other) => {
+        const on = other === tab;
+        other.setAttribute('aria-pressed', String(on));
+        other.setAttribute('style', TAB_BASE + (on ? TAB_ON : TAB_OFF));
+      });
+      drawers.forEach((drawer) => {
+        drawer.hidden = drawer.getAttribute('data-group') !== name;
+        drawer.querySelector('[data-role="face"]').setAttribute('aria-expanded', 'false');
+        drawer.querySelector('[data-role="inside"]').hidden = true;
+      });
     });
   });
 
