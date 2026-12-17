@@ -1,3 +1,4 @@
+import { mountTodayEntry } from '../todayEntry.js';
 import { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';
 // 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2
 //
@@ -666,6 +667,7 @@ export function renderV2TodaySteps(person, when) {
     /* 걸음 ② 반응이 읽을 트레이스 — ⛔도구는 이미 plan 이 정했다(여기서 다시 안 고른다).
        엔진은 순수·결정론이라 plan 이 본 것과 같은 값이다(10장 §7-4). */
     const trace = judgeToday(judgeInput(person, when), {});
+    let entry = null;
 
     /* ── 걸음 ① — q1 + invite(① 화면 안 · 걸음 안 셈) ──────────────── */
     const s1 = document.createElement('div');
@@ -868,6 +870,7 @@ export function renderV2TodaySteps(person, when) {
       /* ★도구 결과(ⓑ)를 남긴다 — 10장 §1 「이미 정해진 판단을 **여는 방식**」 ·
          저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
       if (!saved) saveTool();
+      entry?.sync(!restoring);
     };
     const runTool = () => {
       if (toolBusy || toolOpened) return;
@@ -949,6 +952,7 @@ export function renderV2TodaySteps(person, when) {
     let reopenedAtFour = false;
     const showStep = (n, userAction = false) => {
       STEPS.forEach((el, i) => { el.hidden = (i + 1) !== n; });
+      entry?.show(n);
       if (userAction) {
         const heading = STEPS[n - 1].querySelector('.t-h2');
         if (heading) {
@@ -1010,7 +1014,7 @@ export function renderV2TodaySteps(person, when) {
           onReady: () => { if (readingIndex === 2) to4.hidden = false; },
         });
         deck.appendChild(reader);
-        if (moving) {
+        if (moving && !entry) {
           const heading = reader.querySelector('.t-h2');
           heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true });
         }
@@ -1122,6 +1126,7 @@ export function renderV2TodaySteps(person, when) {
          ⚠️최소 DOM 판(`0278-walk`)의 대역에는 removeChild 가 없다 — 그 판은 숨김으로 같은 뜻을 든다. */
       if (typeof s3.removeChild === 'function' && summaryHead.parentNode === s3) s3.removeChild(summaryHead);
       else summaryHead.hidden = true;
+      entry?.sync(animate);
       backs.hidden = true;                               // 뒷면은 앞면으로 넘어간다(5a ① → ②)
     };
 
@@ -1186,6 +1191,13 @@ export function renderV2TodaySteps(person, when) {
       }));
     }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
+    if (flag('v2Category4') === true) {
+      entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
+        ready: () => ({ cards: cardsOpen, tool: toolOpened }),
+        preview: () => cardImage(drawnTexts[0].cardId, t(CARD_COPY_KEYS[drawnTexts[0].cardId].picture), drawnTexts[0].reversed),
+        onResult: () => showStep(4, true),
+      });
+    }
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
   });
   mountSteps();

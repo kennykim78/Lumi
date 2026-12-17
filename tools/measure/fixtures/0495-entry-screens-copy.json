@@ -1,0 +1,12 @@
+{
+  "i18n/ko.json": {
+    "today": { "prompt": "카드와 도구를 눌러 봐요", "help": "카드를 고른 뒤 도구를 눌러 풀이를 확인해요.", "view": "오늘의 풀이 보기" },
+    "couple": { "title": "주사위를 눌러 봐요", "help": "그다음 내 카드와 상대 카드를 한 장씩 골라요.", "me": "내 카드", "them": "상대 카드", "view": "두 사람의 풀이 보기", "friend": "친구", "lover": "연인이나 소개팅 상대", "work": "회사 사람" },
+    "group": { "title": "무엇부터 볼까요?", "hint": "먼저 보고 싶은 것부터 차례로 눌러요.", "bestMatch": "궁합이 높은 두 사람", "seating": "추천 자리", "activities": "함께 할 일", "start": "고른 순서로 보기" }
+  },
+  "i18n/vi.json": {
+    "today": { "prompt": "Chạm vào lá bài và công cụ", "help": "Chọn các lá bài rồi chạm vào công cụ để xem lời giải.", "view": "Xem lời giải hôm nay" },
+    "couple": { "title": "Chạm vào xúc xắc", "help": "Sau đó chọn một lá bài cho bạn và một lá cho người kia.", "me": "Lá bài của tôi", "them": "Lá bài của người kia", "view": "Xem lời giải của hai người", "friend": "Bạn bè", "lover": "Người yêu hoặc người hẹn hò", "work": "Đồng nghiệp" },
+    "group": { "title": "Bạn muốn xem gì trước?", "hint": "Chạm lần lượt vào những mục bạn muốn xem trước.", "bestMatch": "Hai người hợp nhau nhất", "seating": "Chỗ ngồi gợi ý", "activities": "Việc cùng làm", "start": "Xem theo thứ tự đã chọn" }
+  }
+}

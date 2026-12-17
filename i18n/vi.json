@@ -1749,7 +1749,10 @@
     "hourNote": "Thêm vào sẽ chính xác hơn tới trụ giờ",
     "pickSaved": "Chọn từ người đã lưu",
     "today": {
-      "title": "Dòng chảy hôm nay"
+      "title": "Dòng chảy hôm nay",
+      "prompt": "Chạm vào lá bài và công cụ",
+      "help": "Chọn các lá bài rồi chạm vào công cụ để xem lời giải.",
+      "view": "Xem lời giải hôm nay"
     },
     "friend": {
       "tabSelf": "Tôi và bạn",
@@ -1779,7 +1782,25 @@
       "focusLabel": "Điều bạn đang bận tâm hôm nay",
       "reveal": "Xem dòng chảy công việc"
     },
-    "hourHelp": "Nếu không biết giờ sinh, bạn vẫn có thể xem vận mà không cần thêm."
+    "hourHelp": "Nếu không biết giờ sinh, bạn vẫn có thể xem vận mà không cần thêm.",
+    "couple": {
+      "title": "Chạm vào xúc xắc",
+      "help": "Sau đó chọn một lá bài cho bạn và một lá cho người kia.",
+      "me": "Lá bài của tôi",
+      "them": "Lá bài của người kia",
+      "view": "Xem lời giải của hai người",
+      "friend": "Bạn bè",
+      "lover": "Người yêu hoặc người hẹn hò",
+      "work": "Đồng nghiệp"
+    },
+    "group": {
+      "title": "Bạn muốn xem gì trước?",
+      "hint": "Chạm lần lượt vào những mục bạn muốn xem trước.",
+      "bestMatch": "Hai người hợp nhau nhất",
+      "seating": "Chỗ ngồi gợi ý",
+      "activities": "Việc cùng làm",
+      "start": "Xem theo thứ tự đã chọn"
+    }
   },
   "ritual": {
     "cardAria": "Lá bài thứ {n}",

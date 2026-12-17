@@ -19951,7 +19951,24 @@
       "/meetCalendar/weekdayShort/3": "label",
       "/meetCalendar/weekdayShort/4": "label",
       "/meetCalendar/weekdayShort/5": "label",
-      "/meetCalendar/weekdayShort/6": "label"
+      "/meetCalendar/weekdayShort/6": "label",
+      "/entry/today/prompt": "label",
+      "/entry/today/help": "sentence",
+      "/entry/today/view": "label",
+      "/entry/couple/title": "label",
+      "/entry/couple/help": "sentence",
+      "/entry/couple/me": "label",
+      "/entry/couple/them": "label",
+      "/entry/couple/view": "label",
+      "/entry/couple/friend": "label",
+      "/entry/couple/lover": "label",
+      "/entry/couple/work": "label",
+      "/entry/group/title": "label",
+      "/entry/group/hint": "sentence",
+      "/entry/group/bestMatch": "label",
+      "/entry/group/seating": "label",
+      "/entry/group/activities": "label",
+      "/entry/group/start": "label"
     },
     "content/ko/_v2/couplealt.json": {
       "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1.1": "sentence",
@@ -34519,5 +34536,11 @@
   "_meetCalendarModules": {
     "web/meetCalendar.js": "UI: all copy via meetCalendar i18n keys; pair lines supplied by existing content.",
     "web/meetCalendarPair.js": "V2 result flow text: coupleStepTexts with the same step and alternate packs; no new copy."
+  },
+  "_entryScreenModules": {
+    "web/entryScreen.js": "UI copy through entry i18n keys; existing component content only.",
+    "web/todayEntry.js": "UI copy through entry i18n keys; existing component content only.",
+    "web/coupleEntry.js": "UI copy through entry i18n keys; existing component content only.",
+    "web/groupEntryOrder.js": "UI copy through entry i18n keys; existing component content only."
   }
 }

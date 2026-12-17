@@ -456,3 +456,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 
 | `0494-meet-calendar-copy.mjs` | 달력 ko·vi 키(최종 밴드 라벨·요일 약칭 포함)와 v2 전용 앱 연결을 엄격히 되돌림. 기존 소스 digest 유지 | Job 6 · PM 12/17 flowStep.to 확정 | `0494-meet-calendar-copy.test.mjs` |
 | `0494-meet-calendar-copy.test.mjs` | 되돌림 멱등성, 변조 거부, 언어 키·요일 약칭·최종 밴드 라벨·평소 비교 문구 금지 검사 | 승인된 Job 6 | 자기 자신 |
+| `0495-entry-screens-copy.mjs` | 05/06/07 새 ko·vi 키 17개와 진입 배선을 엄격히 되돌림. 기존 소스 digest 유지 | design_1215 승인 시안과 작업 시작 파일 사본 | `0495-entry-screens-copy.test.mjs` |
+| `0495-entry-screens-copy.test.mjs` | 문구 분류, 패리티, 기존 키 보존, 배선 변조 거부, 원본 해시, 토큰과 LF 검사. 브라우저 배치 미관측 | 0495 등록 fixture | 자기 자신 |

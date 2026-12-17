@@ -71,6 +71,7 @@ import { ROOM_HASH } from './v2-room.js';
 /* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
 import { mountRevealStep } from './v2-room-reveal-view.js';
 import { fillPairResult } from '../pairGroupResult.js';
+import { coupleEntry, showCoupleEntryResult } from '../coupleEntry.js';
 // Calendar code is optional and loaded only for an enabled, local pair result.
 let meetCalendarApi = null;
 async function loadMeetCalendar() {
@@ -546,6 +547,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   const initialFace = DOOR_FACES.includes(opts.face) ? opts.face : null;
   const calOpt = opts.partnerCalendar && opts.partnerCalendar.table ? opts.partnerCalendar : null;
   const room = opts.room && typeof opts.room === 'object' ? opts.room : null;
+  const entryEnabled = !room && flag('v2Category4') === true;
+  let entry = null;
   /* ★★상대 보기에서 돌아오면 **연 자리 그대로**(2026-10-06 · 판정 0334 §2-13 G6 · §3 B4 · 컴프 7f
      「둘 다 연 자리(걸음 ①)로 돌아가고 걸음 진행은 그대로입니다」) — 링크를 누른 순간의 이 면을 다시 붙인다.
      앞 판은 두 길 다 새로 그려 상대 칸(빈 칸)으로 떨어졌다(굴린 장면은 같은 상대를 다시 넣어야 복원).
@@ -570,8 +573,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   head.className = 'v2-steps__head';
   const back = backButton();
   back.classList.add('tap-hit');
+  if (entryEnabled) back.setAttribute('data-act', 'back');
   head.appendChild(back);
-  head.appendChild(line('t-h2 v2-steps__title', t('v2steps.coupleTitle')));
+  head.appendChild(line('t-h2 v2-steps__title', t(entryEnabled ? 'result.pair.title' : 'v2steps.coupleTitle')));
   /* ★방 칩(판 RC26-P 19c · 19e · 19h) — 「궁합」 바로 뒤 · 면 칩은 오른쪽 끝 그대로(setHeadChip). 규칙 ⑧ = 옷(v2-couple.css). */
   if (room) {
     head.classList.add('v2-steps__head--room');
@@ -585,7 +589,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   const setRail = (at, total) => {
     if (flag('v2Category4') === true) {
       root.setAttribute('data-pair-result-screen', String(at === total && total > 0));
-      head.querySelector('.v2-steps__title').textContent = at === total && total > 0
+      head.querySelector('.v2-steps__title').textContent = entryEnabled || at === total && total > 0
         ? t('result.pair.title') : t('v2steps.coupleTitle');
     }
     const old = root.querySelector(':scope > .v2-step__bar');
@@ -693,11 +697,17 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             } catch { /* 막혀도 선다 */ }
           },
         };
+        if (entryEnabled && entry.ready) {
+          scene.rolled = true;
+          scene.revealed = true;
+          scene.save({ rolled: true, revealed: true });
+        }
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when }), labels, setRail, todays, scene,
           { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
             : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),
             ...(flag('v2Category4') === true ? { result: paired } : {}),
+            ...(entryEnabled && entry.ready ? { entryReady: true } : {}),
             ...(!room && calendarPair && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
               ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,
                 calculate: calendarPair.createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
@@ -760,6 +770,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       picker.appendChild(skip);
       /* ★★방 「상대의 오늘 보기 ›」 갔다 돌아왔다(0366 RB · 09장 §2-e 「상대 보기 = 이동」 — 돌아오면 떠난 자리) — 떠날 때 서 있던 면의
          걸음 ① 로 바로 선다(관계 고르기는 건너뛴다 · 머리 뒤로 = 관계 고르기 그대로). 면은 주소 · 저장 · 서버 어디에도 안 갔다(메모리 손). */
+      if (entryEnabled) { draw(entry.face); return; }
       if (resumeFace !== undefined) { draw(resumeFace); return; }
       picker.hidden = false;
       /* ★방 안 — 관계 고르기가 선 순간을 알린다(해금 자동 전환: 위치 → 포커스(질문 줄) → 토스트 · 19d · 19d-2).
@@ -909,6 +920,16 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       room.onLeave();
       return;
     }
+    if (entryEnabled) {
+      if (!entry.el.hidden) { location.hash = COUPLE_BACK_HASH; return; }
+      entry.el.hidden = false;
+      form.hidden = true;
+      picker.hidden = true;
+      steps.textContent = '';
+      setRail(0, 0);
+      setHeadChip(null);
+      return;
+    }
     if (form.hidden) {
       form.hidden = false;
       picker.hidden = true;
@@ -942,6 +963,19 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      양력 상대(후보 없음)는 칸에 생일을 채워 둔다 — 뒤로 가면 같은 사람이 든 칸(입력 보존 꼴 · 시 · 이름은 칸의 다시 채우기가 읽는다).
      ⛔저장 0(saveCallName · savePartnerHour 를 안 부른다). 이름은 틀 라벨뿐. */
   const injected = opts.partner && typeof opts.partner.birth === 'string' && opts.partner.birth ? opts.partner : null;
+  if (entryEnabled) {
+    entry = coupleEntry({ face: initialFace, onContinue: () => {
+      if (injected) {
+        const { name, ...them } = injected;
+        begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });
+      } else {
+        form.hidden = false;
+        birthInput.focus();
+      }
+    } });
+    body.insertBefore(entry.el, form);
+    form.hidden = true;
+  }
   if (injected) {
     const { name, ...them } = injected;
     if (!room && them.birthCandidates === undefined) {     // ★방 안은 상대 칸으로 안 돌아간다 — 칸을 안 채운다(읽기도 0)
@@ -949,7 +983,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       birthInput.dispatchEvent(new Event('input', { bubbles: true }));
     }
     form.hidden = true;
-    begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });
+    if (!entryEnabled) begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });
   }
 
   return root;
@@ -1455,4 +1489,5 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
   if (scene.rolled && applyRolled) applyRolled();
   /* ★드러낸 장면 복원 — 같은 손(멈춘 구 · 결과 글자 · 배지 줄 · 버튼 0 · 진행 글자 0) · ⛔ⓑ 를 안 지난다 · 저장을 다시 쓰지 않는다. */
   if (scene.revealed && applyRevealed) applyRevealed();
+  if (extra.entryReady) showCoupleEntryResult(nodes, { tails, shares, tailHidden, syncTomorrow, onStep });
 }

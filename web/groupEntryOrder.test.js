@@ -1,0 +1,179 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { FakeNode, byClass, walk, serialize, roomOf, PACK, offLabels } from './boardQueueHarness.js';
+import { initI18n, t } from './i18nClient.js';
+import { _resetFlags, _setFlagsForTest } from './flags.js';
+import { generateBoard } from '../engine/board.js';
+import { BoardView } from './boardView.js';
+import { _resetQueueMemoryForTest, rememberQueue } from './boardQueue.js';
+import { createGroupEntryOrder, resetGroupEntryOrderForTest } from './groupEntryOrder.js';
+
+// DOM and deterministic result checks only: no browser layout or real network.
+class Node extends FakeNode {
+  appendChild(child) {
+    if (child.parentNode) child.parentNode.children.splice(child.parentNode.children.indexOf(child), 1);
+    return super.appendChild(child);
+  }
+  insertBefore(child, reference) {
+    const index = this.children.indexOf(reference);
+    child.parentNode = this;
+    this.children.splice(index < 0 ? this.children.length : index, 0, child);
+    return child;
+  }
+}
+const one = (root, cls) => byClass(root, cls)[0];
+async function env(on = true, locale = 'ko') {
+  installEnv();
+  document.createElement = tag => new Node(tag);
+  document.createElementNS = (_, tag) => new Node(tag);
+  document.createTextNode = text => Object.assign(new Node('#text'), { textContent: text });
+  _resetFlags(); _resetQueueMemoryForTest(); resetGroupEntryOrderForTest();
+  _setFlagsForTest({ v2Category4: on });
+  await initI18n(locale);
+}
+const permutations = [
+  ['bestMatch', 'seating', 'activities'], ['bestMatch', 'activities', 'seating'],
+  ['seating', 'bestMatch', 'activities'], ['seating', 'activities', 'bestMatch'],
+  ['activities', 'bestMatch', 'seating'], ['activities', 'seating', 'bestMatch'],
+];
+const choose = (root, id) => byClass(root, 'entry-group__option').find(n => n.getAttribute('data-group-order') === id).click();
+const kind = node => node.className.includes('v2-group-result__seating') ? 'seating'
+  : node.className.includes('board-hero') ? 'bestMatch' : 'activities';
+
+test('group entry: all six orders reveal the chosen category first; completed results and engine data stay equal', async () => {
+  for (const locale of ['ko', 'vi']) for (const selected of permutations) {
+    await env(true, locale);
+    const room = roomOf(6, 'entry-group-deterministic');
+    const board = generateBoard(room, PACK, { closeFriends: false });
+    const before = JSON.stringify(board);
+    const labels = { ...offLabels(t), motion: { schedule: () => 1, cancel: () => {} } };
+    const root = BoardView(board, labels, () => {});
+    const items = byClass(root, 'board-queue__item');
+    assert.ok(items.length > 3);
+    assert.equal(byClass(root, 'entry-group__option').length, 3);
+    assert.ok(items.every(node => node.hidden));
+    assert.equal(one(root, 'entry-group__start').disabled, true);
+    assert.equal(one(root, 'entry-group__queue').hidden, true);
+    selected.forEach(id => choose(root, id));
+    assert.deepEqual(byClass(root, 'entry-group__option').map(button => button.getAttribute('aria-pressed')), ['true', 'true', 'true']);
+    assert.deepEqual(byClass(root, 'entry-group__number').map(node => node.textContent),
+      ['bestMatch', 'seating', 'activities'].map(id => String(selected.indexOf(id) + 1)));
+    const observed = [];
+    const seen = new Set();
+    const observe = () => {
+      for (const item of items) if (!item.hidden && !seen.has(item)) { seen.add(item); observed.push(kind(item)); }
+    };
+    one(root, 'entry-group__start').click(); observe();
+    assert.equal(observed[0], selected[0]);
+    for (let i = 0; i < items.length; i++) { one(root, 'board-queue__open').click(); observe(); }
+    assert.deepEqual([...new Set(observed)], selected);
+    assert.equal(seen.size, items.length);
+    assert.equal(one(root, 'entry-group').hidden, true);
+    assert.equal(one(root, 'v2-group-result__ranking').hidden, false);
+    assert.equal(JSON.stringify(board), before);
+    assert.deepEqual(board, generateBoard(room, PACK, { closeFriends: false }));
+    root.disposeQueue();
+  }
+});
+
+test('group entry: disabling the flag preserves legacy DOM even after a new entry has been used', async () => {
+  await env(false);
+  const board = generateBoard(roomOf(6, 'entry-group-off'), PACK, { closeFriends: false });
+  const labels = offLabels(t);
+  const before = JSON.stringify(serialize(BoardView(board, labels)));
+  _setFlagsForTest({ v2Category4: true });
+  const root = BoardView(board, labels);
+  choose(root, 'seating'); one(root, 'entry-group__start').click();
+  root.disposeQueue();
+  _setFlagsForTest({ v2Category4: false });
+  const after = BoardView(board, labels);
+  assert.equal(byClass(after, 'entry-group').length, 0);
+  assert.equal(JSON.stringify(serialize(after)), before);
+});
+
+test('group entry: flag-off DOM and click progression match the reconstructed pre-change module', async () => {
+  const { beforeEntryScreensSource } = await import('../tools/measure/0495-entry-screens-copy.mjs');
+  const file = new URL('./boardView.js', import.meta.url);
+  let source = beforeEntryScreensSource('web/boardView.js', readFileSync(file, 'utf8'));
+  const dependencies = [
+    './flags.js', './ui/BoardCard.js', './engineCache.js', '../engine/board.js',
+    '../engine/lastCard.js', '../engine/person.js', './ui/charts.js', './ui/mascot.js',
+    './settingsStore.js', './boardQueue.js', './boardFlip.js', './boardEcho.js',
+    './boardAggregateText.js', './boardRecital.js', './boardEvent.js', './boardSeal.js',
+    './pairGroupResult.js', './screens/v2-skeleton-bits.js',
+  ];
+  assert.equal(source.split('\n').filter(line => line.startsWith('import ')).length, dependencies.length);
+  for (const dependency of dependencies) {
+    const specifier = `'${dependency}'`;
+    assert.ok(source.includes(specifier), `missing original import ${dependency}`);
+    source = source.replaceAll(specifier, `'${new URL(dependency, file).href}'`);
+  }
+  const old = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+  for (const locale of ['ko', 'vi']) for (const queue of [false, true]) {
+    await env(false, locale);
+    const board = generateBoard(roomOf(6, `original-off-${locale}`), PACK, { closeFriends: false });
+    const labels = { ...offLabels(t), queue, motion: { schedule: () => 1, cancel: () => {} } };
+    const expected = old.BoardView(board, labels, () => {});
+    _resetQueueMemoryForTest();
+    const actual = BoardView(board, labels, () => {});
+    assert.deepEqual(serialize(actual), serialize(expected));
+    if (queue) {
+      for (let i = 0; i < byClass(expected, 'board-queue__item').length; i++) {
+        one(expected, 'board-queue__open').click();
+        one(actual, 'board-queue__open').click();
+        assert.deepEqual(serialize(actual), serialize(expected));
+      }
+      expected.disposeQueue(); actual.disposeQueue();
+    }
+    actual.className += ' changed-off-screen';
+    assert.notDeepEqual(serialize(actual), serialize(expected), 'a changed off-screen must fail the comparison');
+  }
+});
+
+test('group entry: selection can be changed, spicy gate still blocks, and route return restores order without storage', async () => {
+  await env();
+  const key = 'group-memory';
+  const make = () => {
+    const items = [
+      { id: 'q0', card: { kind: 'bestMatch' }, spicy: false, el: new Node('div') },
+      { id: 'q1', card: { kind: 'villain' }, spicy: true, el: new Node('div') },
+      { id: 'q2', card: { kind: 'game' }, spicy: false, el: new Node('div') },
+    ];
+    const seat = new Node('section'); seat.className = 'v2-group-result__seating board-queue__wrap';
+    const entry = createGroupEntryOrder(t, items, [seat], key);
+    const slot = new Node('div'), control = new Node('div');
+    entry.mount(slot, [control], () => rememberQueue(key, entry.state));
+    return { ...entry, slot, items };
+  };
+  const storage = new Proxy({}, { get() { throw new Error('unexpected browser storage'); } });
+  globalThis.localStorage = storage; globalThis.sessionStorage = storage;
+  try {
+    const entry = make();
+    choose(entry.slot, 'bestMatch'); choose(entry.slot, 'bestMatch');
+    assert.equal(one(entry.slot, 'entry-group__start').disabled, true);
+    choose(entry.slot, 'activities'); choose(entry.slot, 'seating');
+    one(entry.slot, 'entry-group__start').click();
+    assert.equal(entry.state.openedCount(), 0, 'existing spicy consent gate must remain closed');
+    entry.state.pick('skipped');
+    assert.equal(entry.state.openNext(), 'q2');
+    rememberQueue(key, entry.state);
+    const restored = make();
+    assert.equal(one(restored.slot, 'entry-group').hidden, true);
+    assert.equal(restored.state.isShown('q2'), true);
+    assert.equal(restored.state.isShown('q1'), false);
+    assert.equal(restored.state.openNext(), 'entry-seating');
+    assert.equal(restored.state.openNext(), 'q0');
+    assert.equal(restored.state.remaining(), 0);
+  } finally { delete globalThis.localStorage; delete globalThis.sessionStorage; }
+});
+
+test('group entry: unavailable categories are omitted and no content is invented', async () => {
+  await env();
+  const entry = createGroupEntryOrder(t, [{ id: 'q0', card: { kind: 'game' }, el: new Node('div') }], [], null);
+  const slot = new Node('div'); entry.mount(slot, [], () => {});
+  const options = byClass(slot, 'entry-group__option');
+  assert.deepEqual(options.map(n => n.getAttribute('data-group-order')), ['activities']);
+  assert.equal(walk(slot).filter(n => n.getAttribute('data-group-order') === 'seating').length, 0);
+});

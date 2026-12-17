@@ -28,6 +28,7 @@ import { createEventCard, createEventRound } from './boardEvent.js';
 import { createSealCard, createReleasedSeal } from './boardSeal.js';
 import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';
 import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
+import { createGroupEntryOrder } from './groupEntryOrder.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -667,7 +668,7 @@ export function BoardView(board, labels, onShare) {
    *   `board` 도 시드도 서버도 안 건드린다(렌즈 선택 · 0415 §2-1). */
   (why || wrap).appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
 
-  const queueOn = !!labels.queue;
+  const queueOn = !!labels.queue || detailed;
   const qItems = [];   // 덮이는 카드(열리는 순서 = 등록 순서)
   let aggNode = null;  // 열린 집계 카드(낭독 모드 입장 면 · R4-14g)
   const qWrap = [];    // 마무리 막에서야 서는 구역(좌석 · 빈 자리 · 랭킹 · 전체 공유)
@@ -862,7 +863,8 @@ export function BoardView(board, labels, onShare) {
     /* 큐 상태 → 보임 반영. 상태는 여기 로컬이다(board · 시드 · 서버 무접촉). */
     /* ★D-B1(0430 · FX-B) — 같은 방 · 같은 시드로 다시 서면(공유 갔다 옴) 기기 메모리에서 진행을 복원한다. 새로고침 = 처음부터(알려진 한계 · 저장 0). */
     const memKey = queueMemoryKey(board);
-    const state = createQueueState(qItems, recallQueue(memKey));
+    const entryOrder = detailed ? createGroupEntryOrder(t, qItems, qWrap, memKey) : null;
+    const state = entryOrder ? entryOrder.state : createQueueState(qItems, recallQueue(memKey));
     let panel = null;
     /* ★R4-14b(행 9) — 새로 보이게 된 카드 하나에만 플립 3박자. 첫 동기화(아무것도 안 열림)엔 0 · 앞 카드의 플립은 끝낸다.
      *   순수 표시 — `board` · 시드 · 서버 무접촉. `labels.motion` 은 시험이 스케줄러를 주입하는 자리다. */
@@ -889,7 +891,7 @@ export function BoardView(board, labels, onShare) {
           if (echo) echo.onReveal();
         }
       }
-      for (const n of qWrap) n.hidden = state.act() !== 3 && !sealedNow();
+      for (const n of qWrap) n.hidden = entryOrder?.pending() || (state.act() !== 3 && !sealedNow());
       if (panel) panel.update();
       /* ★S-1(0434 SEAL-TOP) 마지막 카드의 주인 — **공개된 카드만** 모아 엔진 순수 함수로 다시 센다(안 연 카드 = 봉인될 카드는 안 센다 · 집계 카드는 엔진 카드가 아니라 `card` 가 null).
        *   게이트로 가려진 카드(villain 「넘길게요」)도 isShown 이 거짓이라 안 센다. 계산은 엔진 · 이 줄은 모으기만 한다(타이브레이크 0 · rng 0). */
@@ -907,6 +909,7 @@ export function BoardView(board, labels, onShare) {
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
     if (seal) qSlot.appendChild(seal.el);
+    if (entryOrder) entryOrder.mount(qSlot, [panel.el, echo?.el, seal?.el], sync, sealedNow);
     sync();
     /* ★D-B2(0430 · FX-B) — 돌아온 판: 이탈 때 Echo 타이머를 끊었고 「판마다 1」은 안 소진됐으니, 복원된 마지막 공개를 기준으로 다시 건다(이미 떴던 판이면 onReveal 이 막는다). */
     if (echo && restoredAny) echo.onReveal();

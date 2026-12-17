@@ -1,6 +1,7 @@
 // Job 6: Korean copy and Vietnamese draft. Revert additions before older locks.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeEntryScreensSource } from './0495-entry-screens-copy.mjs';
 
 export const meetCalendarRows = {
   'i18n/ko.json': {
@@ -49,6 +50,7 @@ export const meetCalendarSourceAdditions = {
 const wiring = JSON.parse(readFileSync(new URL('./fixtures/0494-meet-calendar-wiring.json', import.meta.url), 'utf8'));
 
 export function beforeMeetCalendarSource(file, source) {
+  source = beforeEntryScreensSource(file, source);
   source = source.replaceAll('\r\n', '\n');
   const pairs = wiring[file];
   if (pairs && source.includes(pairs[0][0])) {

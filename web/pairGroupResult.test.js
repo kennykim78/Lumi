@@ -14,6 +14,7 @@ import { peopleFromRaw } from '../engine/person.js';
 import { judgePair } from '../engine/judge.js';
 import { BoardView } from './boardView.js';
 import { _resetQueueMemoryForTest } from './boardQueue.js';
+import { resetGroupEntryOrderForTest } from './groupEntryOrder.js';
 import { fillPairResult } from './pairGroupResult.js';
 import { coupleStepTexts, renderV2CoupleSteps, pickTwo, judgeCouple } from './screens/v2-couple-steps.js';
 import { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './screens/v2-couple-steps.js';
@@ -78,6 +79,7 @@ async function env(on = true, locale = 'ko') {
   document.createTextNode = text => Object.assign(new Node('#text'), { textContent: text });
   globalThis.location = { hash: '' };
   _resetFlags(); _resetV2Cache(); _resetMemory(); _resetQueueMemoryForTest();
+  resetGroupEntryOrderForTest();
   await initI18n(locale);
   await loadFlags(locale === 'vi' ? 'VN' : 'KR');
   if (locale !== 'vi') _setFlagsForTest({ v2Category4: on, v2Share: true });
@@ -145,6 +147,9 @@ test('group follows approved order, preserves engine scores, names, seating and 
   const before = JSON.stringify(board);
   const shared = [];
   const root = BoardView(board, labels, (...args) => shared.push(args));
+  byClass(root, 'entry-group__option')[0].click();
+  one(root, 'entry-group__start').click();
+  for (let i = 0; i < 25 && one(root, 'v2-group-result__ranking').hidden; i++) one(root, 'board-queue__open').click();
   assert.deepEqual(byClass(root, 'board-card').filter(n => n.parentNode.className.includes('board-roles')).map(n => n.getAttribute('data-kind')),
     ['missionPair','leader','moodMaker','game','breaker','mvp','missionRole','whoPays']);
   assert.deepEqual(walk(root).filter(n => n.getAttribute('role') === 'meter').map(n => Number(n.getAttribute('aria-valuenow'))),
@@ -152,13 +157,14 @@ test('group follows approved order, preserves engine scores, names, seating and 
   assert.ok(root.children.indexOf(one(root, 'v2-group-result__ranking')) < root.children.indexOf(one(root, 'v2-group-result__seating')));
   assert.ok(root.children.indexOf(one(root, 'v2-group-result__seating')) < root.children.indexOf(one(root, 'board-roles')));
   assert.ok(one(root, 'seating-ring').innerHTML.includes(labels.seating.nameOf(board.seatingPlan[0])));
-  root.children.at(-1).click();
+  root.children.find(node => node.textContent === t('board.shareAll')).click();
   assert.equal(shared[0][0], board);
   const activity = one(root, 'board-roles').children.find(n => n.getAttribute('data-kind') === 'game');
   activity.click();
   assert.equal(shared[1][0], board);
   assert.equal(shared[1][1], board.cards.find(c => c.kind === 'game'));
   assert.equal(JSON.stringify(board), before);
+  root.disposeQueue();
 });
 
 test('group flag off and VN keep legacy structure; unavailable people do not invent zodiac', async () => {
@@ -211,6 +217,8 @@ test('group queue still reveals activities before ranking and all-share; result 
   const root = BoardView(board, { ...labels, queue: true, motion: { schedule: () => 1, cancel: () => {} } }, () => {});
   const wraps = byClass(root, 'board-queue__wrap');
   assert.ok(wraps.length > 0 && wraps.every(n => n.hidden));
+  byClass(root, 'entry-group__option')[0].click();
+  one(root, 'entry-group__start').click();
   for (let i = 0; i < 25 && one(root, 'v2-group-result__ranking').hidden; i++) {
     const button = one(root, 'board-queue__open');
     assert.ok(button, 'queue open control exists');
@@ -241,6 +249,13 @@ async function calendarPair({ enabled = true, category = true, me = person, them
   setScene('couple', date, { tool: { rolled: true, revealed: true } }, pairId, stampOf(me));
   const root = renderV2CoupleSteps(me, date, { partner: them, ...(room ? {room} : {}) });
   await new Promise(resolve => setTimeout(resolve, 0));
+  if (category && !room) {
+    one(root, 'entry-couple__dice').click();
+    for (const card of byClass(root, 'entry-couple__card')) card.click();
+    one(root, 'entry-couple__view').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return root;
+  }
   one(root, 'v2-steps__face-start').click();
   const steps = walk(root).filter(n => n.getAttribute('data-couple-step'));
   for (const step of steps.slice(0, -1)) one(step, 'v2-step__next').click();

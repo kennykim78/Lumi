@@ -1,0 +1,14 @@
+{
+  "web/screens/v2-today-steps.js": {
+    "beforeSha256": "df32e5e1da0faf81251225183f38ed290093b4be29b677692138be72e1f7f851",
+    "note": "0495 entry screen wiring only; strict reversible additions preserve earlier digests."
+  },
+  "web/screens/v2-couple-steps.js": {
+    "beforeSha256": "d2bacd99ec6ee09220e65dcbd099fb3e50083100eddfb64997bcad82ef515c26",
+    "note": "0495 entry screen wiring only; strict reversible additions preserve earlier digests."
+  },
+  "web/boardView.js": {
+    "beforeSha256": "d6543458a3b3c19c09fdde7cb0e5bfcebb914575e8117265f8d68052d7961eaf",
+    "note": "0495 entry screen wiring only; strict reversible additions preserve earlier digests."
+  }
+}

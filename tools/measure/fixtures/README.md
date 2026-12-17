@@ -150,3 +150,6 @@
 | `0487-today-result-reverse.json` | `tools/measure/0487-v2-art.mjs` | 오늘 결과 화면(4단계) 변경을 되돌리는 [새,옛] 글 쌍 | 12/17 `v2-today-steps.js` 를 main 과 비교한 diff 조각별 · 그 파일이 또 바뀌면 다시 만든다 | `0487-v2-art.test.mjs` |
 | `0493-pair-group-source-reverse.json` | `tools/measure/0487-v2-art.mjs` | 1:1·모임 결과 화면 변경을 되돌리는 파일별 [새,옛] 글 쌍 | 12/17 `app.js`·`boardView.js`·`join.js`·`v2-couple-steps.js` 를 cfe03b6b 대비 -U0 조각으로 · 엄격(첫 조각의 새 글이 없으면 통과 · 있으면 모든 조각이 정확히 한 번) |
 | `0492-work-school-source-reverse.json` | `tools/measure/0487-v2-art.mjs` | 회사·학교 결과 화면 변경을 되돌리는 파일별 [새,옛] 글 쌍 | 12/17 `app.js`·`v2-today-steps.js`·`work-entry.js` 를 e8f18ef7 과 비교한 -U0 조각별 · 그 파일이 또 바뀌면 다시 만든다 | `0487-v2-art.test.mjs` · `0451-w14-copy.test.mjs` |
+| `0495-entry-screens-copy.json` | `0495-entry-screens-copy.mjs` | 05/06/07 ko·vi 신규 문구 각 17개 | design_1215 승인 시안, vi 초안 | `0495-entry-screens-copy.test.mjs` |
+| `0495-entry-screens-wiring.json` | `0495-entry-screens-copy.mjs` | 기존 화면 세 모듈의 [새,옛] 배선 쌍 | 작업 시작 사본과 현재 파일의 차이, LF | `0495-entry-screens-copy.test.mjs` |
+| `0495-entry-screens-source.json` | `0495-entry-screens-copy.test.mjs` | 작업 시작 화면 세 모듈의 SHA-256 | 시작 사본, 기존 digest 교체 없음 | `0495-entry-screens-copy.test.mjs` |
