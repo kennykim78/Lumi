@@ -3220,6 +3220,35 @@ html:has(.onboarding-profile .onb-dock) {
   transform: translate(-50%, -50%);
   /* 장식 아님 — 포인터 타깃. 시각은 투명이라 레이아웃·픽셀 변화 0. */
 }
+/* Kenny 12/17 — one back button on every screen (design_1215: 44px round button, title beside it).
+ * The older screens carry inline styles copied from the comps, hence !important. */
+button[data-act="back"] {
+  box-sizing: border-box !important;
+  width: 44px !important;
+  height: 44px !important;
+  flex: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 0 3px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text-muted) !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+:has(> button[data-act="back"]:first-child) {
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+:has(> button[data-act="back"]:first-child) > :last-child:nth-child(n+3) {
+  margin-left: auto !important;
+}
+.v2-steps__head--today { display: flex; margin-bottom: var(--space-sm); }
+
 /* A11Y-2 — `overflow-x:auto` 행 안의 칩(사람 필터). 행이 overflow-y 도 auto 로 만들어 ::after 가 행 밖으로 나가면 **잘리고**(위쪽),
  * 아래로 넘치면 **세로 스크롤이 생긴다**(1px 도). 그래서 가운데 펼침 대신 **칩 윗변에서 아래로 44** — 칩 42 + 행 padding-bottom 2 = 행 높이 44 안에 머문다. 44px 고정값이 소수점 반올림으로 행 scrollHeight 를 1px 키우므로(실측)
  * 사람 필터 행(people-list.js)에 `overflow-y:hidden` 을 함께 둔다 — 세로 스크롤을 만들 일이 없는 행이라 보이는 변화 0.

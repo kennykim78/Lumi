@@ -28,9 +28,10 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
 
 /** 변경 전(HEAD 9e8ae70) 값 — 보이는 상자 rect(w,h)와 영역 스크린샷 sha. 키 = `폭/역할`. */
 const BASELINE = {
-  '360/friendBirth': { box: [312, 69], sha: 'e786bc35f3f69c10' }, '360/birthA': { box: [312, 69], sha: 'e786bc35f3f69c10' },
+  // 12/17: friendBirth moved by the new 44px back button (box unchanged).
+  '360/friendBirth': { box: [312, 69], sha: 'ac7934030705015a' },'360/birthA': { box: [312, 69], sha: 'e786bc35f3f69c10' },
   '360/birthB': { box: [312, 69], sha: '37446df7b3587ac6' }, '360/partnerBirth': { box: [312, 69], sha: 'e786bc35f3f69c10' },
-  '390/friendBirth': { box: [342, 69], sha: '7da1f2fb956f938c' }, '390/birthA': { box: [342, 69], sha: '7da1f2fb956f938c' },
+  '390/friendBirth': { box: [342, 69], sha: 'd95bf8f2142094e0' },'390/birthA': { box: [342, 69], sha: '7da1f2fb956f938c' },
   '390/birthB': { box: [342, 69], sha: '1d5ae8b946382178' }, '390/partnerBirth': { box: [342, 69], sha: '7da1f2fb956f938c' },
 };
 

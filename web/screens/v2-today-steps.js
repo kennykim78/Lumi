@@ -451,7 +451,19 @@ export function renderV2TodaySteps(person, when) {
   const head = document.createElement('h1');
   head.className = 't-h1';
   head.textContent = t('v2steps.title');
-  root.appendChild(head);
+  /* Same back button as every other screen (Kenny 12/17); style = base.css [data-act="back"]. */
+  const headRow = document.createElement('div');
+  headRow.className = 'v2-steps__head--today';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'tap-hit';
+  back.setAttribute('data-act', 'back');
+  back.setAttribute('aria-label', t('common.back'));
+  back.textContent = t('v2steps.back');
+  back.addEventListener('click', () => { location.hash = '#/'; });
+  headRow.appendChild(back);
+  headRow.appendChild(head);
+  root.appendChild(headRow);
 
   const body = document.createElement('div');
   body.className = 'v2-steps__body';

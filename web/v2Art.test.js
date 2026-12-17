@@ -220,7 +220,10 @@ test('A16 real today tool handlers: all four results match legacy, lock, and kee
     _resetV2Cache();await initI18n('ko');
     for(const sample of SAMPLES){
       const old=await mount(sample,false,beforeToday.renderV2TodaySteps);
-      const off=await mount(sample,false);assert.deepEqual(serialize(off),serialize(old),sample.instrument+' off DOM');
+      const off=await mount(sample,false);const offDom=serialize(off),headRow=offDom.k[0];
+      assert.deepEqual(headRow.k[0].a,{'aria-label':'뒤로','data-act':'back'}); // 12/17 back button; the rest matches legacy
+      offDom.k[0]=headRow.k[1];
+      assert.deepEqual(offDom,serialize(old),sample.instrument+' off DOM');
       old.querySelector('.v2-step__act').click();ctx.mock.timers.tick(2000);await flush();
       const expected=old.querySelector('.v2-step__reaction').textContent;
       for(const short of [false,true]){

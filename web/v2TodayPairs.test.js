@@ -168,9 +168,9 @@ function screenFacts({ stepName2, counts, cardLabels = [] }) {
     bar: bars.map((b) => ({ filled: [...b.children].filter((c) => c.getAttribute('data-filled') === '1').length, total: b.children.length })),
     countTexts: leaves.map(txt).filter((s) => counts.includes(s)),
     summaries,
-    buttons: [...document.querySelectorAll('.v2-steps button')].filter(vis).map(txt),
+    buttons: [...document.querySelectorAll('.v2-steps button:not([data-act="back"])')].filter(vis).map(txt),
     leaves: leaves.map(txt),
-    actions: [...document.querySelectorAll('.v2-steps button')].filter(e => vis(e) && !e.disabled).map(txt),
+    actions: [...document.querySelectorAll('.v2-steps button:not([data-act="back"])')].filter(e => vis(e) && !e.disabled).map(txt),
     picks: [...document.querySelectorAll('.rc41-pick')].filter(vis).map(e=>({slot:e.dataset.slot,label:e.getAttribute('aria-label')})),
     reading: (() => {
       const r = document.querySelector('.rc41-reader');

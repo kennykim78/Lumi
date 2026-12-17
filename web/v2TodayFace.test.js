@@ -95,7 +95,7 @@ async function visibleState(page) {
   return page.evaluate(() => {
     const vis = (el) => !!el.offsetParent;
     const texts = [...document.querySelectorAll('.v2-steps p,.v2-steps h2,.v2-steps h3')].filter(vis).map((p) => p.textContent.trim());
-    const buttons = [...document.querySelectorAll('.v2-steps button')].filter(vis).map((b) => b.textContent.trim());
+    const buttons = [...document.querySelectorAll('.v2-steps button:not([data-act="back"])')].filter(vis).map((b) => b.textContent.trim());
     const picks = [...document.querySelectorAll('.rc41-pick')].filter(vis).map(e => ({slot:e.dataset.slot,label:e.getAttribute('aria-label')}));
     return { texts, buttons, picks };
   });
@@ -129,7 +129,7 @@ async function stepFour(page) {
     const pick = (sel) => [...s4.querySelectorAll(sel)].filter(vis).map((e) => (e.textContent || '').trim());
     return {
       visibleSteps: [1, 2, 3, 4].filter((n) => vis(document.querySelector(`.v2-step--${n}`))),
-      buttons: [...document.querySelectorAll('.v2-steps button')].filter(vis).map((b) => b.textContent.trim()),
+      buttons: [...document.querySelectorAll('.v2-steps button:not([data-act="back"])')].filter(vis).map((b) => b.textContent.trim()),
       texts: [...s4.querySelectorAll('p')].filter(vis).map((p) => ({ cls: p.className, text: (p.textContent || '').trim() })),
       finalLabel: pick('.v2-step__final-label'),
       final: pick('.v2-step__final'),
