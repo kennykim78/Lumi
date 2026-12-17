@@ -95,8 +95,19 @@ export function failNames(out) {
 const sumCount = (names) => names.reduce((a, x) => a + x.count, 0);
 const tailN = (s, n) => String(s).trim().split(/\r?\n/).slice(-n).join('\n');
 
+/** INVALID only: raw `✖` lines (plus 3 following lines each, max 60) — CI keeps no other trace of the failure. */
+function crossLines(out) {
+  const all = String(out || '').split(/\r?\n/);
+  const keep = new Set();
+  for (let i = 0; i < all.length; i++) {
+    if (!all[i].includes('✖')) continue;
+    for (let j = i; j < Math.min(all.length, i + 4); j++) keep.add(j);
+  }
+  return [...keep].slice(0, 60).map((i) => `  | ${all[i].slice(0, 300)}`);
+}
+
 /**
- * FAIL 상세 로그 — 이름 전부 + 개수 + (기대 수와 어긋나면 INVALID 줄). 기대 = `ℹ fail` + `ℹ cancelled`
+ * FAIL 상세 로그 —이름 전부 + 개수 + (기대 수와 어긋나면 INVALID 줄). 기대 = `ℹ fail` + `ℹ cancelled`
  *   (Node 24 는 시간 넘김·부모 취소를 cancelled 로 세고 fail 에 안 넣지만 ✖ 목록에는 찍는다).
  *   이름이 하나도 없고 기대도 0 이면 null(호출부가 tail 폴백).
  */
@@ -113,6 +124,7 @@ export function failLog(out, fail, cancelled = 0) {
   if (invalid) {
     lines.push(`★INVALID: 요약 fail ${fail} + cancelled ${cancelled ?? 0} = ${expected} ≠ 추출한 이름 ${got} — 목록이 요약과 어긋난다. `
       + '안 보는 것: 하위 시험(t.test)은 요약이 부모까지 세고 목록은 잎만 찍는다(그 꼴이면 이 줄이 뜬다) · suite 훅(before/after) 실패는 요약이 어느 칸에도 안 센다 · 리포터 형식 변경. 원문 = _workspace/qa-gate-tests-last.txt');
+    lines.push(...crossLines(out));
   }
   return { text: lines.join('\n'), names, invalid, got, expected };
 }

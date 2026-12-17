@@ -131,6 +131,14 @@ test('T8 같은 위치+이름은 개수로 · 헤더 `✖ failing tests:` 는 �
   assert.match(bad.text, /★INVALID: 요약 fail 9 \+ cancelled 0 = 9 ≠ 추출한 이름 8/);
 });
 
+test('T8b INVALID prints the raw ✖ lines even when no `test at` entry exists', () => {
+  const out = ['✔ a (1ms)', '  ✖ hidden leaf (2ms)', '    Error: boom', 'ℹ fail 1'].join('\n');
+  const fl = failLog(out, 1);
+  assert.equal(fl.invalid, true);
+  assert.match(fl.text, /\| {3}✖ hidden leaf/);
+  assert.match(fl.text, /Error: boom/);
+});
+
 test('T9 실패 0 판은 불변 — failLog null · fail 0', () => {
   assert.equal(failLog(SUMMARY, 0), null);
   assert.equal(testsVerdict({ ok: true, out: SUMMARY, durationMs: 5, timeoutMs: 1000 }).fail, 0);

@@ -26,6 +26,13 @@ jobs:
       # 전수 시험은 게이트의 tests 축(`npm test`)이 돌린다 — 여기서 `node --test` 를 따로 돌리면 같은 시험이 두 번 돈다(약 20분).
       - name: lumi-qa gate (unit tests · static scans · engine purity · i18n parity)
         run: node .claude/skills/lumi-qa/qa-gate.mjs
+      - name: Keep raw test output when the gate fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-gate-tests-last
+          path: _workspace/qa-gate-tests-last.txt
+          if-no-files-found: ignore
       - name: content lint (pack schema · versions)
         run: npm run content:lint
 
