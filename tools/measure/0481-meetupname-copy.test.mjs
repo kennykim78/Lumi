@@ -8,7 +8,7 @@ import {meetupNameRows,meetupNameVersions,meetupNamePreserve,beforeMeetupName} f
 import {beforeIntroCards} from './0482-intro-copy.mjs';
 import {beforeCalendar} from './0483-calendar-copy.mjs';
 import {beforeCalendarSaved} from './0485-calendar-saved-copy.mjs';
-import {beforeWorkSchoolAndGoodTime} from './0492-work-school-copy.mjs';
+import {beforePairGroupChain} from './0493-pair-group-copy.mjs';
 import {beforeDesign1213} from './0486-design1213-copy.mjs';
 import {beforeCategory4} from './0484-category4-copy.mjs';
 
@@ -36,7 +36,7 @@ test('0481 N2: 화면 글 파일 전체에 옛 낱말 0 (i18n · 콘텐츠 팩 �
 test('0481 N3: 대상 밖 값은 그대로(잎 지문) · 팩 버전은 1씩',()=>{
  for(const fp of meetupNamePreserve){
   const mine=new Set(meetupNameRows.filter(r=>r.file===fp.file).map(r=>JSON.stringify(r.path)));
-  const keep=leaves(beforeIntroCards(fp.file,beforeCalendar(fp.file,beforeCategory4(fp.file,beforeCalendarSaved(fp.file,beforeDesign1213(fp.file,beforeWorkSchoolAndGoodTime(fp.file,json(fp.file)))))))).filter(/* 0483(달력) · 0482(첫 소개)가 더한 것은 먼저 걷는다 */([p])=>!mine.has(JSON.stringify(p)));
+  const keep=leaves(beforeIntroCards(fp.file,beforeCalendar(fp.file,beforeCategory4(fp.file,beforeCalendarSaved(fp.file,beforeDesign1213(fp.file,beforePairGroupChain(fp.file,json(fp.file)))))))).filter(/* 0483(달력) · 0482(첫 소개)가 더한 것은 먼저 걷는다 */([p])=>!mine.has(JSON.stringify(p)));
   assert.equal(keep.length,fp.count,fp.file);
   assert.equal(createHash('sha256').update(JSON.stringify(keep)).digest('hex'),fp.sha256,fp.file);
  }

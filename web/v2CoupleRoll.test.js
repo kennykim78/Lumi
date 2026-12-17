@@ -311,7 +311,7 @@ function walk() {
         await fixClock(ctx);
         const seed = { 'lumi:anonId': 'anon_fixed_0332d3', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': s.me.birth };
         if (s.me.hour != null) seed['lumi:selfBirthHour'] = String(s.me.hour);
-        seed['lumi:flagOverrides'] = JSON.stringify({ v2Art: false }); // 컴프 대조(옛 그림) — v2Art 끔 고정
+        seed['lumi:flagOverrides'] = JSON.stringify({ v2Art: false, v2Category4: false }); // 컴프 대조(옛 그림) — v2Art 끔 고정
         await ctx.addInitScript((sd) => {
           localStorage.clear();
           for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v);

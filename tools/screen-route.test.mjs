@@ -126,10 +126,10 @@ test('★폐포 — 13h(v2-revisit-card.js)는 app.js 에서 한 단 건너 닿�
   // 직접 이름은 진입 모듈에 없다 — 이 시험이 **간접 도달**을 재는 것을 못 박는다(직접 이름이 생기면 이 전제가 깨졌으니 알려라).
   const direct = ROUTER_SOURCES.filter((p) => readFileSync(join(ROOT, p), 'utf8').includes('v2-revisit-card'));
   assert.deepEqual(direct, [], '진입 모듈이 카드를 직접 import 한다 — 이 시험의 「한 단 건너」 전제가 낡았다');
-  // 뮤테이션 ① 진입 모듈을 `join.js` 로만 좁히면 카드는 「라우터가 모르는 화면」으로 뜬다(폐포가 아무 것이나 통과시키지 않는다).
-  assert.ok(!routerClosure(['web/join.js']).has(card), '`join.js` 만으로 카드에 닿는다 — 폐포가 너무 넓다(아무 것이나 통과)');
+  // 뮤테이션 ① 진입 모듈을 `join-waiting.js`(12/17: join.js 는 보드 결과를 거쳐 카드에 닿게 됐다) 로만 좁히면 카드는 「라우터가 모르는 화면」으로 뜬다(폐포가 아무 것이나 통과시키지 않는다).
+  assert.ok(!routerClosure(['web/screens/join-waiting.js']).has(card), '`join.js` 만으로 카드에 닿는다 — 폐포가 너무 넓다(아무 것이나 통과)');
   const cardRow = [{ art: '13h', impl: card }];
-  assert.deepEqual(unrouted(cardRow, ['web/join.js']), [`13h → ${card}`], '닿지 않는 진입 모듈 조합에서 카드가 안 잡힌다');
+  assert.deepEqual(unrouted(cardRow, ['web/screens/join-waiting.js']), [`13h → ${card}`], '닿지 않는 진입 모듈 조합에서 카드가 안 잡힌다');
   assert.deepEqual(unrouted(cardRow), [], '진짜 진입 모듈 셋에서는 카드가 닿는다');
   // 뮤테이션 ② 존재하지 않는 진입 모듈은 조용히 0 이 아니라 터진다(모르면 터진다).
   assert.throws(() => routerClosure(['web/no-such-entry.js']), /ENOENT|no such file/);

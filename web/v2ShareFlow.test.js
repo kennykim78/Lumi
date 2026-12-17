@@ -73,7 +73,7 @@ async function newPage(browser, { flagOn, time }) {
   };
   /* 0354 F — KR 설정이 v2Share=true 로 착지했다. 켬 = 오버라이드 0(국가 설정 그대로 · 진짜 문) ·
    * 꺼짐 = 오버라이드 false(VN 설정 · 폴백과 같은 꼴). */
-  if (!flagOn) seed['lumi:flagOverrides'] = JSON.stringify({ v2Share: false });
+  seed['lumi:flagOverrides'] = JSON.stringify(flagOn ? { v2Category4: false } : { v2Share: false, v2Category4: false });
   await ctx.addInitScript(({ sd, anon }) => {
     if (localStorage.getItem('lumi:anonId') !== anon) {
       localStorage.clear();

@@ -1,0 +1,110 @@
+{
+ "web/app.js": [
+  [
+   "          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')) } : {}),\n",
+   ""
+  ]
+ ],
+ "web/boardView.js": [
+  [
+   "import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';\nimport { ensureV2Styles } from './screens/v2-skeleton-bits.js';\n",
+   ""
+  ],
+  [
+   "  const detailed = flag('v2Category4') === true;\n  const oldLabelOf = kindLabeler(t);\n  const titles = detailed ? groupLabels(t) : {};\n  const labelOf = kind => titles[kind] || oldLabelOf(kind);\n  const people = labels.resultPeople || [];\n  const nameOf = (labels.topChemi || labels.ranking || labels.seating || {}).nameOf;\n  const why = detailed ? resultWhy() : null;\n",
+   "  const labelOf = kindLabeler(t);\n"
+  ],
+  [
+   "  if (detailed) {\n    ensureV2Styles(document);\n    wrap.className += ' v2-relationship-result v2-group-result';\n  }\n",
+   ""
+  ],
+  [
+   "  if (detailed) {\n    const head = document.createElement('h2');\n    head.className = 't-h2 v2-group-result__title';\n    head.textContent = t('board.title');\n    wrap.appendChild(head);\n  } else if (labels.head) {\n",
+   "  if (labels.head) {\n"
+  ],
+  [
+   "  (why || wrap).appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));\n",
+   "  wrap.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));\n"
+  ],
+  [
+   "    if (detailed && nameOf) {\n      hero.appendChild(groupHero(best, board.ranking?.[0], people, nameOf));\n    } else if (labels.topChemi) {\n",
+   "    if (labels.topChemi) {\n"
+  ],
+  [
+   "  if (queueOn && !detailed) putWrap(wrap, wrapIntro);\n  if (detailed && labels.ranking) putWrap(wrap, groupRanking(board.ranking || [], labels.ranking));\n",
+   "  if (queueOn) putWrap(wrap, wrapIntro);\n"
+  ],
+  [
+   "    if (detailed) seatingLabels.title = t('result.group.seating');\n",
+   ""
+  ],
+  [
+   "    if (detailed && seatEl) {\n      seatEl.className += ' v2-today-result__panel v2-group-result__seating';\n      const seatingCard = cards.find(card => card.kind === 'seating');\n      if (seatingCard?.line) Array.from(seatEl.children).find(child => child.className === 't-caption t-faint').textContent = seatingCard.line;\n    }\n",
+   ""
+  ],
+  [
+   "  const ROLE_PRIORITY = detailed\n    ? ['missionPair', 'leader', 'moodMaker', 'game', 'breaker', 'mvp', 'missionRole', 'whoPays']\n    : ['moodMaker', 'game'];\n",
+   "  const ROLE_PRIORITY = ['moodMaker', 'game'];\n"
+  ],
+  [
+   "    .filter((c) => c !== best && !(detailed && labels.seating && c.kind === 'seating'))\n",
+   "    .filter((c) => c !== best)\n"
+  ],
+  [
+   "        if (detailed) why.appendChild(aggNode);\n        else putItem(grid, aggNode, false);\n",
+   "        putItem(grid, aggNode, false);\n"
+  ],
+  [
+   "        if (detailed) why.appendChild(renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));\n        else putWrap(grid, renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));\n",
+   "        putWrap(grid, renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));\n"
+  ],
+  [
+   "      const rendered = renderBoardCard(card, board, labelOf, t, onShare);\n      if (detailed && nameOf) {\n        const chips = groupPeopleChips(card, people, nameOf);\n        rendered.insertBefore(chips, rendered.children[1] || null);\n      }\n      putItem(grid, rendered, card.kind === QUEUE_SPICY_KIND, card);\n",
+   "      putItem(grid, renderBoardCard(card, board, labelOf, t, onShare), card.kind === QUEUE_SPICY_KIND, card);\n"
+  ],
+  [
+   "  if (!queueOn && !detailed) wrap.appendChild(wrapIntro);\n",
+   "  if (!queueOn) wrap.appendChild(wrapIntro);\n"
+  ],
+  [
+   "  if (labels.ranking && !detailed) {\n",
+   "  if (labels.ranking) {\n"
+  ],
+  [
+   "  if (detailed) {\n    if (best?.reasons?.length) {\n      // Existing localized evidence chips, kept inside the disclosure.\n      const evidence = renderBoardCard(best, board, labelOf, t);\n      why.appendChild(evidence);\n    }\n    putWrap(wrap, why);\n  }\n\n",
+   ""
+  ]
+ ],
+ "web/join.js": [
+  [
+   "          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')) } : {}),\n",
+   ""
+  ]
+ ],
+ "web/screens/v2-couple-steps.js": [
+  [
+   "import { fillPairResult } from '../pairGroupResult.js';\n",
+   ""
+  ],
+  [
+   "    if (flag('v2Category4') === true) {\n      root.setAttribute('data-pair-result-screen', String(at === total && total > 0));\n      head.querySelector('.v2-steps__title').textContent = at === total && total > 0\n        ? t('result.pair.title') : t('v2steps.coupleTitle');\n    }\n",
+   ""
+  ],
+  [
+   "          { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }\n            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired } : {}) });\n",
+   "          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }\n            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) });\n"
+  ],
+  [
+   "      if (!extra.result) s.appendChild(todayPair(todays(), labels, { frame: extra.frame || null, noLink: !!extra.noLink }));\n",
+   "      s.appendChild(todayPair(todays(), labels, { frame: extra.frame || null, noLink: !!extra.noLink }));\n"
+  ],
+  [
+   "    if (revealGate && extra.result) {\n      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels);\n    }\n",
+   ""
+  ],
+  [
+   "    if (r.score && !extra.result) {\n",
+   "    if (r.score) {\n"
+  ]
+ ]
+}

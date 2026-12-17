@@ -70,6 +70,7 @@ import { flag, v2ArtRun } from '../flags.js';
 import { ROOM_HASH } from './v2-room.js';
 /* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
 import { mountRevealStep } from './v2-room-reveal-view.js';
+import { fillPairResult } from '../pairGroupResult.js';
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
 export const PACK = 'step';
@@ -564,6 +565,11 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      (12b 칸 2 · 칸 3 · 선 걸음 0 이면 레일 0) · 찬 칸 = 지금 걸음까지. 상대 칸 · 관계 고르기 화면엔 없다(7e 첫 세 판).
      부품은 오늘 면과 같은 stepBar(글자 0 · aria-hidden) · 자리와 색은 옷(v2-couple.css). 잠금 web/v2CoupleRail.test.js. */
   const setRail = (at, total) => {
+    if (flag('v2Category4') === true) {
+      root.setAttribute('data-pair-result-screen', String(at === total && total > 0));
+      head.querySelector('.v2-steps__title').textContent = at === total && total > 0
+        ? t('result.pair.title') : t('v2steps.coupleTitle');
+    }
     const old = root.querySelector(':scope > .v2-step__bar');
     if (old) old.remove();
     if (total > 0) root.insertBefore(stepBar(at, total), head);
@@ -669,8 +675,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
         };
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when }), labels, setRail, todays, scene,
-          room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
-            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) });
+          { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
+            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),
+            ...(flag('v2Category4') === true ? { result: paired } : {}) });
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -1190,7 +1197,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
        같은 날 다시 열면 굴린 장면 · 날이 바뀌면 굴리기 전 · 시드·캐시 키 무접촉. 잠금 web/v2CoupleRoll.test.js · web/v2CoupleRollRestore.test.js. */
     const rollGate = r.step === 'attract';
     if (rollGate) {
-      s.appendChild(todayPair(todays(), labels, { frame: extra.frame || null, noLink: !!extra.noLink }));
+      if (!extra.result) s.appendChild(todayPair(todays(), labels, { frame: extra.frame || null, noLink: !!extra.noLink }));
       const rule = document.createElement('div');
       rule.className = 'v2-couple__today-rule';
       rule.setAttribute('aria-hidden', 'true');
@@ -1304,6 +1311,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
        둘 다 이 커밋에서 걷혔다(0288 꼴 보존 — `.Lumi_doc/retired/0288-step-keys.json`). {interp} 만 선다. */
     if (r.interp) card.appendChild(line('t-caption v2-step__interp-label', t('v2steps.interpLabel')));
     if (r.interp) card.appendChild(line('t-body v2-step__interp', r.interp));
+    if (revealGate && extra.result) {
+      s.setAttribute('data-pair-result', 'true');
+      fillPairResult(card, extra.result, rows, labels);
+    }
     if (revealGate) {
       /* ★「구를 만지기」 — 13d ⓐ 버튼 자리(구 아래 · 걸음 맨 끝).
          결과 글자(라벨 · {understand} · {story} · 풀이 · {interp})는 ⓒ 까지 **옷이 숨긴다**(v2-couple.css 의 data-reveal 규칙 ·
@@ -1359,7 +1370,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
        ★★틀 라벨 「나의 오늘」이 앞에 선다(`0309 §3-5`·§8-1 · 컴프 8f = C4 ④ 틀 + 배지 줄) — 라벨이 없으면
        두 사람 이야기 바로 밑에서 **관계 판정으로 읽혔다**. ⇒ 줄은 걸음 카드 **밖**(8f 배치 · 판정 문장과 안 섞인다).
        ⛔글자는 7e ④·7f 에 이미 있는 `v2steps.myToday` 하나뿐(새 글자 0) · 걸음과 **같이** 숨고 같이 열린다. */
-    if (r.score) {
+    if (r.score && !extra.result) {
       const row = document.createElement('div');
       row.className = 'v2-step__score-row';
       /* ★두 사람 방 · 자정 넘은 방(G4) — 배지는 방의 날의 나다 ⇒ 「나의 오늘」 대신 「그날의 나」(frame.me · 거짓 라벨 0). */

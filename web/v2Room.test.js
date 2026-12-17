@@ -337,7 +337,7 @@ async function serve() {
 
 const HOST_SEED = {
   'lumi:anonId': 'anon_fixed_0364dr', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', 'lumi:selfBirthHour': '10',
-  'lumi:flagOverrides': J({ v2CoupleDoor: true, v2PairReveal: false }), // 2026-11-23 kr 설정 켜짐 → 이 시험의 기준선은 꺼짐 고정
+  'lumi:flagOverrides': J({ v2Category4: false, v2CoupleDoor: true, v2PairReveal: false }), // 2026-11-23 kr 설정 켜짐 → 이 시험의 기준선은 꺼짐 고정
 };
 
 /** 0366 L1 — 호스트 기기 = 그 방의 포인터를 가진 기기(포인터 없는 기기가 앱 방 주소를 열면 손님 길로 간다). */
@@ -388,7 +388,7 @@ async function apiRoom(base, guestName) {
 
 test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스트 · 포커스 · 맨 위) · R4 · R5 · R6 · 공유층 같음 · PNG', OPTS, () => withEnv(async () => {
   const H = await device(HOST_SEED);
-  const G = await device({ 'lumi:anonId': 'anon_guest_0364dr', 'lumi:flagOverrides': J({ v2PairReveal: false }) });
+  const G = await device({ 'lumi:anonId': 'anon_guest_0364dr', 'lumi:flagOverrides': J({ v2Category4: false, v2PairReveal: false }) });
   try {
     await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
     await H.page.waitForSelector('[data-room-state="half"]');
@@ -559,7 +559,7 @@ test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스�
 
 test('B2★19h 자정 넘은 방 — 게스트 기기 시계 = 다음 날 · 라벨 갈음 · 날짜 칩 · 공유층 = 호스트(R3) · PNG', OPTS, () => withEnv(async () => {
   const H = await device(HOST_SEED);
-  const G = await device({ 'lumi:anonId': 'anon_guest2_0364dr' }, { shiftDays: 1 });
+  const G = await device({ 'lumi:anonId': 'anon_guest2_0364dr', 'lumi:flagOverrides': J({ v2Category4: false }) }, { shiftDays: 1 });
   try {
     await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
     await H.page.waitForSelector('[data-room-state="half"]');
@@ -669,7 +669,7 @@ test('B4 19g — 사라짐 · 가득 참 · 열 수 없음 · 옛 서버 · 망 
 
   /* 가득 참 — 게스트 합류 409. */
   const room = await apiRoom(base, '');
-  const G = await device({ 'lumi:anonId': 'anon_g4' });
+  const G = await device({ 'lumi:anonId': 'anon_g4', 'lumi:flagOverrides': J({ v2Category4: false }) });
   try {
     await G.page.goto(`${base}/public/join.html?room=${encodeURIComponent(room.roomId)}`);
     await G.page.waitForSelector('[data-room-state="join"]');
@@ -692,7 +692,7 @@ test('B4 19g — 사라짐 · 가득 참 · 열 수 없음 · 옛 서버 · 망 
 
 test('B5 플래그 — 꺼짐 = notFound · 문 행 0 · 켜짐 + 포인터 = 행 1(맨 위)', OPTS, () => withEnv(async () => {
   const ptr = { 'lumi:room:pair:abc': J({ code: '123456', day: '2026-10-23', at: Date.now() }) };
-  const OFF = { ...HOST_SEED, ...ptr, 'lumi:flagOverrides': J({ v2CoupleDoor: false }) };
+  const OFF = { ...HOST_SEED, ...ptr, 'lumi:flagOverrides': J({ v2Category4: false, v2CoupleDoor: false }) };
   const A = await device(OFF);
   try {
     await A.page.goto(`${ENV.base}/public/index.html#/v2/room`);
@@ -775,7 +775,7 @@ test('B7 ★DR2 ② 방 「상대의 오늘 보기 ›」 — 호스트만 · �
 
 test('B9 ★0366 RB 방 걸음 ① 에서 「상대의 오늘 보기 ›」 갔다 뒤로 = 걸음 ① · 같은 면 칩 (친구 · 연인 · 고르지 않는 길) · 면은 주소·저장·서버에 안 간다 · 손님 문서 링크 0 · 다시 읽기 = 관계 고르기', OPTS, () => withEnv(async () => {
   const H = await device(HOST_SEED);
-  const G = await device({ 'lumi:anonId': 'anon_guest_0366rb' });
+  const G = await device({ 'lumi:anonId': 'anon_guest_0366rb', 'lumi:flagOverrides': J({ v2Category4: false }) });
   try {
     await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
     await H.page.waitForSelector('[data-room-state="half"]');
@@ -1026,7 +1026,7 @@ test('B8 ★0366 L1 포인터 없는 기기가 #/v2/room?id=X → 호스트 마�
   } finally { await H.ctx.close(); }
 
   /* ③ 플래그 꺼짐 = notFound 가 먼저(포인터 없어도 손님 길 아님). */
-  const OFF = await device({ ...HOST_SEED, 'lumi:flagOverrides': J({ v2CoupleDoor: false }) });
+  const OFF = await device({ ...HOST_SEED, 'lumi:flagOverrides': J({ v2Category4: false, v2CoupleDoor: false }) });
   try {
     await OFF.page.goto(open(room.roomId));
     await OFF.page.waitForTimeout(500);

@@ -36,8 +36,21 @@ export const beforeWorkSchoolSource=(file,text)=>{
     return t.replace(n,()=>o);
   },text);
 };
+/* Kenny 12/17: 1:1 and group result screens on branch pair-group-result-1217 (on top of work-school-result-1217).
+   fixtures/0493-pair-group-source-reverse.json = same shape as 0492 one, -U0 hunks against cfe03b6b. Strict, runs before the 0492 layer. */
+const pgPairs=JSON.parse(readFileSync(new URL('./fixtures/0493-pair-group-source-reverse.json',import.meta.url),'utf8'));
+export const beforePairGroupSource=(file,text)=>{
+  const pairs=pgPairs[file];
+  if(!pairs)return text;
+  text=text.replaceAll('\r\n','\n');
+  if(!text.includes(pairs[0][0]))return text;
+  return pairs.reduce((t,[n,o],i)=>{
+    assert.equal(t.split(n).length,2,'0493 pair-group layer: hunk '+i+' is not present exactly once — '+file);
+    return t.replace(n,()=>o);
+  },text);
+};
 export function beforeV2ArtSource(file,source) {
-  source=beforeWorkSchoolSource(file,source);
+  source=beforeWorkSchoolSource(file,beforePairGroupSource(file,source));
   const row=v2ArtRows.find(row=>row.file===file);
   if(!row)return source;
   const normalized=beforeBack1217(file,beforeCategory4Kr(file,beforeResult1217(file,source.replaceAll('\r\n','\n'))));

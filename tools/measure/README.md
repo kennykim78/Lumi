@@ -49,6 +49,7 @@
 | `0484-category4-copy.mjs` | 네 분류 홈·서랍이 더한 i18n 10칸(ko·vi `home.four*` · `scenario.drawer`) — beforeCategory4(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0486-design1213-copy.mjs` | design_1213 시안 4건이 바꾼 i18n(ko·vi `home.board.eyebrow`·`home.todayLine` 5칸·`signal.dateTemp.title`·`save.rowHint`) — beforeDesign1213(옛 값 복원 · 새 칸 삭제 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0485-calendar-saved-copy.mjs` | 달력 버튼을 누른 뒤 알림 문구가 더한 i18n 1칸(ko·vi `v2steps.calendarSaved`) — beforeCalendarSaved(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
+| `0493-pair-group-copy.mjs` | 1:1·모임 결과 화면 새 시안이 더한 i18n 17칸(ko·vi `result.pair.*` 7 + `result.group.*` 10) — beforePairGroup(등록과 다른 글자는 던짐 · 키를 지움) · beforePairGroupChain(0493→0492→0491 사슬 머리) | 12/17 pair-group-result-1217 | 새 키라 되돌리기 = 키 삭제 · 소스 쪽은 fixtures/0493-pair-group-source-reverse.json |
 | `0492-work-school-copy.mjs` | 회사·학교 결과 화면 새 시안이 더한 i18n 13칸(ko·vi `result.work.*` 6 + `result.school.*` 7) — beforeWorkSchool(키 걷기 · 등록과 다른 글자는 던짐) · beforeWorkSchoolAndGoodTime 이 사슬 맨 앞. | 모듈 안 등록표 |
 | `0491-today-goodtime-copy.mjs` | 오늘 결과 화면 새 시안이 더한 i18n 1칸(ko·vi `today.goodTime`) — beforeTodayGoodTime(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0483-calendar-copy.mjs` | 달력 버튼이 더한 i18n 2칸(ko·vi `v2steps.calendar*`) — beforeCalendar(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |

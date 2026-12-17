@@ -10,7 +10,7 @@ test('W10 360/430px: 환영 클릭·해시 보존, 보드 전 경로 설명·마
  const browser=await launchFileBrowser(),observations=[],dir=process.env.W13_W10_SCREENS||'_workspace/0451-copy/w10-screens';mkdirSync(dir,{recursive:true});
  try{for(const width of [360,430]){
   const ctx=await browser.newContext(fixedContextOptions({viewport:{width,height:640},reducedMotion:'reduce'}));await fixClock(ctx);
-  await ctx.addInitScript(()=>{for(const [k,v]of Object.entries({'lumi:anonId':'anon_fixed_harness','lumi:selfBirth':'1990-01-01','lumi:ageConfirmed':'1'}))localStorage.setItem(k,v);});
+  await ctx.addInitScript(()=>{for(const [k,v]of Object.entries({'lumi:anonId':'anon_fixed_harness','lumi:selfBirth':'1990-01-01','lumi:ageConfirmed':'1','lumi:flagOverrides':JSON.stringify({v2Category4:false})}))localStorage.setItem(k,v);});
   const page=await ctx.newPage();await page.goto(FILE_BASE+'/public/index.html#/v2',{waitUntil:'networkidle'});
   for(const scene of ['welcome-home','welcome-deep','board-hero','board-plain','sealed','recital','event','released']){
    const result=await page.evaluate(async({scene,helpers,welcome})=>{

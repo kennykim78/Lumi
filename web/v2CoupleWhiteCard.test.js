@@ -186,7 +186,7 @@ async function oneRun(browser, base) {
      객체 리터럴 키로 쓰면 이 파일 이름을 주석에 적은 시험들이 「선언 모듈 수입」으로 잡혔다). */
   const seed = { 'lumi:anonId': 'anon_fixed_0334b5', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth };
   seed['lumi:selfBirthHour'] = String(SAMPLE.me.hour);
-  seed['lumi:flagOverrides'] = JSON.stringify({ v2Art: false }); // 컴프 대조(옛 그림) — v2Art 끔 고정
+  seed['lumi:flagOverrides'] = JSON.stringify({ v2Art: false, v2Category4: false }); // 컴프 대조(옛 그림) — v2Art 끔 고정
   await ctx.addInitScript((sd) => {
     localStorage.clear();
     for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v);

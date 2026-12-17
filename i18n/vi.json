@@ -949,6 +949,27 @@
     "newRoomCta": "Tạo phòng mới"
   },
   "result": {
+    "pair": {
+      "title": "Mức độ hòa hợp với một người",
+      "score": "Mức độ hòa hợp của hai người",
+      "elements": "Cân bằng ngũ hành",
+      "zodiac": "Con giáp của hai người",
+      "support": "Những điểm có thể giúp đỡ nhau",
+      "disagree": "Khi có ý kiến khác nhau",
+      "why": "Xem cơ sở"
+    },
+    "group": {
+      "best": "Mức độ hòa hợp của cặp phù hợp nhất",
+      "scoreContext": "Điểm này thể hiện mức độ hòa hợp khi so sánh từng cặp trong nhóm.",
+      "ranking": "Mức độ hòa hợp của từng cặp",
+      "seating": "Chỗ ngồi gợi ý",
+      "together": "Việc cùng làm",
+      "leader": "Điều phối buổi gặp",
+      "mood": "Tạo không khí",
+      "game": "Trò chơi đầu tiên",
+      "break": "Giờ nghỉ",
+      "pay": "Người phụ trách thanh toán"
+    },
     "share": "Chia sẻ",
     "catToday": "Hôm nay",
     "catFriend": "Bạn bè",

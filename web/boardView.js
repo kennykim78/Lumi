@@ -26,6 +26,8 @@ import { aggregateTexts } from './boardAggregateText.js';
 import { createRecital, createRecitalEntry, recitalPages } from './boardRecital.js';
 import { createEventCard, createEventRound } from './boardEvent.js';
 import { createSealCard, createReleasedSeal } from './boardSeal.js';
+import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';
+import { ensureV2Styles } from './screens/v2-skeleton-bits.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -604,14 +606,29 @@ function hasLongName(board, labels) {
  */
 export function BoardView(board, labels, onShare) {
   const t = labels.t;
-  const labelOf = kindLabeler(t);
+  const detailed = flag('v2Category4') === true;
+  const oldLabelOf = kindLabeler(t);
+  const titles = detailed ? groupLabels(t) : {};
+  const labelOf = kind => titles[kind] || oldLabelOf(kind);
+  const people = labels.resultPeople || [];
+  const nameOf = (labels.topChemi || labels.ranking || labels.seating || {}).nameOf;
+  const why = detailed ? resultWhy() : null;
 
   const wrap = document.createElement('section');
   wrap.className = 'stack board-view';
   wrap.setAttribute('aria-label', labels.title);
+  if (detailed) {
+    ensureV2Styles(document);
+    wrap.className += ' v2-relationship-result v2-group-result';
+  }
 
   // V6-1: 무드 헤더(콤프 3d) 주입 시 그라데이션+마스코트 헤더, 없으면 기존 h2 제목(하위호환).
-  if (labels.head) {
+  if (detailed) {
+    const head = document.createElement('h2');
+    head.className = 't-h2 v2-group-result__title';
+    head.textContent = t('board.title');
+    wrap.appendChild(head);
+  } else if (labels.head) {
     wrap.appendChild(boardMoodHead(labels.head, board, onShare));
   } else {
     const head = document.createElement('h2');
@@ -639,7 +656,7 @@ export function BoardView(board, labels, onShare) {
   /* ★R4-14a(0429 §4 행 8 · 플래그 `boardQueue`) — `labels.queue` 가 있을 때만 큐가 선다. 호출부가 플래그 꺼짐이면 그 키를 **아예 안 넣으므로**
    *   아래 `put*` 은 전부 예전의 `wrap.appendChild` 그대로다(꺼짐 = DOM 바이트 동일 · 시험 Q2). 큐 상태는 이 함수 안 로컬이다 —
    *   `board` 도 시드도 서버도 안 건드린다(렌즈 선택 · 0415 §2-1). */
-  wrap.appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
+  (why || wrap).appendChild(copyHelp('board.cardHelp', t('board.cardHelp')));
 
   const queueOn = !!labels.queue;
   const qItems = [];   // 덮이는 카드(열리는 순서 = 등록 순서)
@@ -672,7 +689,9 @@ export function BoardView(board, labels, onShare) {
     const hero = document.createElement('div');
     hero.className = 'board-hero';
     // labels.topChemi 주입 시 콤프 케미 1위 카드(하트+페어+큰 점수+도트), 없으면 기존 BoardCard(하위호환).
-    if (labels.topChemi) {
+    if (detailed && nameOf) {
+      hero.appendChild(groupHero(best, board.ranking?.[0], people, nameOf));
+    } else if (labels.topChemi) {
       const top = board && Array.isArray(board.ranking) ? board.ranking[0] : undefined;
       hero.appendChild(chemiHero(best, top, labels.topChemi, t));
     } else {
@@ -687,7 +706,8 @@ export function BoardView(board, labels, onShare) {
   wrapTitle.className = 't-h2';
   wrapTitle.textContent = t('board.wrapTitle');
   wrapIntro.append(wrapTitle, copyHelp('board.wrapHelp', t('board.wrapHelp')));
-  if (queueOn) putWrap(wrap, wrapIntro);
+  if (queueOn && !detailed) putWrap(wrap, wrapIntro);
+  if (detailed && labels.ranking) putWrap(wrap, groupRanking(board.ranking || [], labels.ranking));
 
   // 자리 추천(seating ring · 모임 전속) — bestMatch 직후(콤프 순서). labels.seating 주입 시에만.
   //   V6-4c: 최고 케미 이웃 페어(seatingPlan 인접 최고 점수)를 강조·동적 캡션(콤프 "{A}·{B} 이웃…").
@@ -695,6 +715,7 @@ export function BoardView(board, labels, onShare) {
     const plan = (board && board.seatingPlan) || [];
     const scores = (board && board.pairScores) || {};
     const seatingLabels = { ...labels.seating };
+    if (detailed) seatingLabels.title = t('result.group.seating');
     // 원형(마지막↔첫번째 포함) 인접 페어 중 pairScores 최고 = 강조 이웃 페어(순수·결정론).
     let bi = -1;
     let bs = -Infinity;
@@ -720,13 +741,20 @@ export function BoardView(board, labels, onShare) {
       }
     }
     const seatEl = seatingSection(plan, seatingLabels);
+    if (detailed && seatEl) {
+      seatEl.className += ' v2-today-result__panel v2-group-result__seating';
+      const seatingCard = cards.find(card => card.kind === 'seating');
+      if (seatingCard?.line) Array.from(seatEl.children).find(child => child.className === 't-caption t-faint').textContent = seatingCard.line;
+    }
     if (seatEl) putWrap(wrap, seatEl);
   }
 
   // 역할 2열(콤프: 분위기 메이커 · 게임 추천 선두). 나머지 카드(술값·MVP·리더 등)는 하위 유지(정보 손실 0).
-  const ROLE_PRIORITY = ['moodMaker', 'game'];
+  const ROLE_PRIORITY = detailed
+    ? ['missionPair', 'leader', 'moodMaker', 'game', 'breaker', 'mvp', 'missionRole', 'whoPays']
+    : ['moodMaker', 'game'];
   const rest = cards
-    .filter((c) => c !== best)
+    .filter((c) => c !== best && !(detailed && labels.seating && c.kind === 'seating'))
     .slice()
     .sort((a, b) => {
       const ra = ROLE_PRIORITY.indexOf(a.kind);
@@ -745,17 +773,24 @@ export function BoardView(board, labels, onShare) {
     if (agg) {
       if (agg.shown) {
         aggNode = renderAggregateCard(agg, t);
-        putItem(grid, aggNode, false);
+        if (detailed) why.appendChild(aggNode);
+        else putItem(grid, aggNode, false);
       }
       else {
         /* ⚠️집계 카드는 **인원 규칙이 없다**(`MIN_MEMBERS_BY_KIND` 에 `aggregate` 가 없다 →
          *   `minMembersFor` 폴백 2) — 그래서 memberCount 를 넘겨도 결원 판이 그대로 나온다.
          *   ★그 자리는 「규칙을 통과 못 했다」지 「인원이 모자라다」가 아니다. */
-        putWrap(grid, renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));
+        if (detailed) why.appendChild(renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));
+        else putWrap(grid, renderEmptySlotCard('aggregate', labelOf, t, { memberCount, locale: labels.locale }));
       }
     }
     for (const card of rest) {
-      putItem(grid, renderBoardCard(card, board, labelOf, t, onShare), card.kind === QUEUE_SPICY_KIND, card);
+      const rendered = renderBoardCard(card, board, labelOf, t, onShare);
+      if (detailed && nameOf) {
+        const chips = groupPeopleChips(card, people, nameOf);
+        rendered.insertBefore(chips, rendered.children[1] || null);
+      }
+      putItem(grid, rendered, card.kind === QUEUE_SPICY_KIND, card);
     }
     for (const s of emptySlots) {
       putWrap(grid, renderEmptySlotCard(s.kind, labelOf, t, { memberCount, locale: labels.locale }));
@@ -763,7 +798,7 @@ export function BoardView(board, labels, onShare) {
     wrap.appendChild(grid);
   }
 
-  if (!queueOn) wrap.appendChild(wrapIntro);
+  if (!queueOn && !detailed) wrap.appendChild(wrapIntro);
 
   /* R6b 이벤트 시작 */
   /* ★R6b(0430 §4-3 행 6 · 플래그 `boardEvent`) — `labels.event` 가 있을 때만 Event 14d(나무 판 구성) + 14j(3종)가 선다.
@@ -791,8 +826,17 @@ export function BoardView(board, labels, onShare) {
   /* R6b 이벤트 끝 */
 
   // 페어 랭킹 리더보드(F3) — labels.ranking 주입 시에만(모임 레시피). 보드 열기 시점 스냅샷.
-  if (labels.ranking) {
+  if (labels.ranking && !detailed) {
     putWrap(wrap, rankingSection((board && board.ranking) || [], labels.ranking));
+  }
+
+  if (detailed) {
+    if (best?.reasons?.length) {
+      // Existing localized evidence chips, kept inside the disclosure.
+      const evidence = renderBoardCard(best, board, labelOf, t);
+      why.appendChild(evidence);
+    }
+    putWrap(wrap, why);
   }
 
   // 전체 공유(단일 primary CTA).

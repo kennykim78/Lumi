@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {beforeViFill,viFillRows} from './0488-vi-fill-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
-import {beforeWorkSchoolAndGoodTime} from './0492-work-school-copy.mjs';
+import {beforePairGroupChain} from './0493-pair-group-copy.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -21,9 +21,9 @@ test('0488 V1: 715개 표식과 한국어 1개만 변경, 나머지 값과 한�
  assert.deepEqual(viFillRows.filter(r=>!r.before.startsWith('[VI-TODO] ')).map(r=>r.key),['settings.langKo']);
  const before=beforeViFill('i18n/vi.json',vi),keys=new Set(viFillRows.map(r=>r.key));
  assert.deepEqual(flat(vi).filter(([k])=>!keys.has(k)),flat(before).filter(([k])=>!keys.has(k)));
- assert.equal(hash(JSON.stringify(beforeWorkSchoolAndGoodTime('i18n/vi.json',before),null,2)+'\n'),lock.beforeSha256);
+ assert.equal(hash(JSON.stringify(beforePairGroupChain('i18n/vi.json',before),null,2)+'\n'),lock.beforeSha256);
  /* 0491(오늘 결과 화면 1칸 today.goodTime)을 먼저 걷고 JSON 정본 꼴로 해시한다(옛 해시는 그 한 칸이 없던 판). */
- const canon=p=>JSON.stringify(beforeWorkSchoolAndGoodTime(p,json(p)),null,2)+'\n';
+ const canon=p=>JSON.stringify(beforePairGroupChain(p,json(p)),null,2)+'\n';
  assert.equal(hash(canon('i18n/vi.json')),lock.afterSha256);
  assert.equal(hash(canon('i18n/ko.json')),lock.koSha256);
  assert.deepEqual(beforeCopy21('i18n/vi.json',vi),beforeCopy21('i18n/vi.json',before),'기존 되돌림 사슬과 결과 동일');

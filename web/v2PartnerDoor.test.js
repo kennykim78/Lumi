@@ -80,7 +80,7 @@ async function open(browser, base, hash, seed) {
     sessionStorage.setItem('__0336a1', '1');
     localStorage.clear();
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
-  }, seed);
+  }, { 'lumi:flagOverrides': JSON.stringify({ v2Category4: false }), ...seed });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];

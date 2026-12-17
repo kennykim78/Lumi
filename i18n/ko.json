@@ -950,6 +950,27 @@
     "newRoomCta": "새 방 만들기"
   },
   "result": {
+    "pair": {
+      "title": "한 사람과의 궁합",
+      "score": "두 사람의 궁합",
+      "elements": "오행 균형",
+      "zodiac": "두 사람의 띠",
+      "support": "서로 도울 수 있는 점",
+      "disagree": "의견이 다를 때",
+      "why": "근거 보기"
+    },
+    "group": {
+      "best": "가장 잘 맞는 두 사람의 궁합",
+      "scoreContext": "이 점수는 모임 안에서 두 사람씩 비교한 궁합 점수예요.",
+      "ranking": "두 사람씩 본 궁합",
+      "seating": "추천 자리",
+      "together": "함께 할 일",
+      "leader": "모임 진행",
+      "mood": "분위기 열기",
+      "game": "첫 게임",
+      "break": "쉬는 시간",
+      "pay": "계산 담당"
+    },
     "share": "공유",
     "catToday": "오늘",
     "catFriend": "친구",

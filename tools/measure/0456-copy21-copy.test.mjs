@@ -3,7 +3,7 @@ import {beforeMeetupName} from './0481-meetupname-copy.mjs';
 import {beforeIntroCards} from './0482-intro-copy.mjs';
 import {beforeCalendar} from './0483-calendar-copy.mjs';
 import {beforeCalendarSaved} from './0485-calendar-saved-copy.mjs';
-import {beforeWorkSchoolAndGoodTime} from './0492-work-school-copy.mjs';
+import {beforePairGroupChain} from './0493-pair-group-copy.mjs';
 import {beforeDesign1213} from './0486-design1213-copy.mjs';
 import {beforeCategory4} from './0484-category4-copy.mjs';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import {copy113deRows} from './0467-copy113de-copy.mjs';
 import {beforeCopy113o} from './0480-copy113o-copy.mjs';
 // 0481(「케미」→「모임 궁합」·「궁합」)이 사슬 머리라 먼저 되돌려, 이 층과 그 아래 층이 만든 상태를 본다.
 const rawJson=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
-const json=p=>beforeMeetupName(p,beforeIntroCards(p,beforeCalendar(p,beforeCategory4(p,beforeCalendarSaved(p,beforeDesign1213(p,beforeWorkSchoolAndGoodTime(p,rawJson(p)))))))); // 0483(달력 버튼) → 0482(첫 소개) 순으로 되돌린다.
+const json=p=>beforeMeetupName(p,beforeIntroCards(p,beforeCalendar(p,beforeCategory4(p,beforeCalendarSaved(p,beforeDesign1213(p,beforePairGroupChain(p,rawJson(p)))))))); // 0483(달력 버튼) → 0482(첫 소개) 순으로 되돌린다.
 const get=(o,key)=>key.split('.').reduce((a,k)=>a?.[k],o);
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);
 

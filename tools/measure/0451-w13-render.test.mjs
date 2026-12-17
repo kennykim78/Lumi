@@ -7,7 +7,7 @@ import {fixedContextOptions,fixClock} from '../harness-clock.mjs';
 test('W13 360px: 공통 안내 1/0회·저장 전후·큐 유무 마무리 순서·실제 빈 카드 조건',async()=>{
  const browser=await launchFileBrowser(),dir='_workspace/0451-copy/w13-screens',observations=[];mkdirSync(dir,{recursive:true});
  try{
-  const ctx=await browser.newContext(fixedContextOptions({viewport:{width:360,height:740},reducedMotion:'reduce'}));await fixClock(ctx);
+  const ctx=await browser.newContext(fixedContextOptions({viewport:{width:360,height:740},reducedMotion:'reduce'}));await fixClock(ctx);await ctx.addInitScript(()=>{try{localStorage.setItem('lumi:flagOverrides',JSON.stringify({v2Category4:false}));}catch{}});
   const page=await ctx.newPage();await page.goto(FILE_BASE+'/public/index.html#/v2',{waitUntil:'networkidle'});
   const scenes=['plain','hero','best-only','empty','filtered-empty','queue-open','queue-all','queue-sealed','event-open','event-kept','event-full','event-save-kept','event-save-full','empty-pointing','empty-reverse','empty-all-same','empty-no-trait','aggregate-even'];
   for(const scene of scenes){
