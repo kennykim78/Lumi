@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { todayLineBand, TODAY_LINE_BANDS } from './homeTodayLine.js';
+import { todayLineBand, todayLineFromScore, TODAY_LINE_BANDS } from './homeTodayLine.js';
+import { generateDaily } from '../engine/fortune.js';
+import { toBand } from '../engine/score.js';
 import { judgeToday } from '../engine/judge.js';
 
 const person = { birth: '1990-05-17', hour: 9 };
@@ -31,4 +33,21 @@ test('HT4 모듈은 시드·시계·DOM 을 부르지 않는다', () => {
   const src = fs.readFileSync(new URL('./homeTodayLine.js', import.meta.url), 'utf8')
     .split('\n').filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join('\n');
   assert.ok(!/hashSeed|Date\.now|new Date\(|document\.|localStorage/.test(src));
+});
+
+test('HT5 점수 판 홈 문장 = 결과 머리 점수의 밴드(366일)', () => {
+  const read = (n) => JSON.parse(fs.readFileSync(new URL(`../content/ko/${n}.json`, import.meta.url), 'utf8'));
+  const pack = Object.fromEntries(['fragments', 'actions', 'lucky', 'chemistry', 'timeline']
+    .map((k) => [k, read(k === 'fragments' ? 'fortune' : k)]));
+  const want = { good: 'good', mid: 'neutral', caution: 'caution' };
+  const seen = new Set();
+  for (let i = 0; i < 366; i += 1) {
+    const d = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    const score = generateDaily({ ...person, mode: 'general' }, d, pack).scores.overall;
+    const got = todayLineFromScore(person, d, pack);
+    assert.equal(got, want[toBand(score)], d);
+    seen.add(got);
+  }
+  assert.equal(seen.size, 3);
+  assert.equal(todayLineFromScore(person, '2026-12-11', null), null);
 });

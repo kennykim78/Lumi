@@ -1,6 +1,34 @@
 {
  "web/app.js": [
   [
+   "import { todayLineBand, todayLineFromScore } from './homeTodayLine.js';\n",
+   "import { todayLineBand } from './homeTodayLine.js';\n"
+  ],
+  [
+   "function homeTodayLine(fortunePack) {\n",
+   "function homeTodayLine() {\n"
+  ],
+  [
+   "    const person = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });\n    return flag('v2Category4') === true\n      ? todayLineFromScore(person, todayStr(), fortunePack)\n      : todayLineBand(person, todayStr());\n",
+   "    return todayLineBand(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr());\n"
+  ],
+  [
+   "  let fortunePack = null;\n  let shownPeople = null;\n",
+   ""
+  ],
+  [
+   "    shownPeople = dailyPeople;\n",
+   ""
+  ],
+  [
+   "        todayLine: homeTodayLine(fortunePack),\n",
+   "        todayLine: homeTodayLine(),\n"
+  ],
+  [
+   "  if (flag('v2Category4') === true) {\n    loadFortunePack(getLanguage()).then((pack) => { fortunePack = pack; draw(shownPeople); }).catch(() => {});\n  }\n",
+   ""
+  ],
+  [
    "          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),\n",
    ""
   ]

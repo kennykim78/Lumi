@@ -108,7 +108,7 @@ import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirt
 import { maskSelf, unmaskSelf, nameAnswers } from './reportNames.js';
 /* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
 import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
-import { todayLineBand } from './homeTodayLine.js';
+import { todayLineBand, todayLineFromScore } from './homeTodayLine.js';
 import { computeNumerology, computeSuri, nameSchemeOf, personalDayNumber } from './numerology.js';
 import { pickActionMentCell } from './actionMent.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -781,13 +781,16 @@ function homeTodayDone() {
 }
 
 /** RC42 시안 — 홈 「오늘 내 운」 한 줄의 밴드. 입력은 오늘 면(renderV2TodayStepsRoute)과 같다. 생일이 없거나 못 읽으면 null(줄 없음). */
-function homeTodayLine() {
+function homeTodayLine(fortunePack) {
   try {
     const birth = getSelfBirth();
     if (!birth) return null;
     const rawHour = getSelfBirthHour();
     const hour = typeof rawHour === 'number' ? rawHour : undefined;
-    return todayLineBand(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr());
+    const person = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });
+    return flag('v2Category4') === true
+      ? todayLineFromScore(person, todayStr(), fortunePack)
+      : todayLineBand(person, todayStr());
   } catch {
     return null;
   }
@@ -876,7 +879,10 @@ function renderHome() {
     });
   };
 
+  let fortunePack = null;
+  let shownPeople = null;
   const draw = (dailyPeople) => {
+    shownPeople = dailyPeople;
     mountHome(
       moduleEl,
       {
@@ -898,7 +904,7 @@ function renderHome() {
         // RC38-UX 25b: 「오늘」 타일 봤음 표시 — 그날 장면 진행값 step 4(새 저장 0).
         todayDone: homeTodayDone(),
         // RC42 시안: 인사 아래 「오늘 내 운」 한 줄(누르는 자리 아님).
-        todayLine: homeTodayLine(),
+        todayLine: homeTodayLine(fortunePack),
       },
       {
         onCreateRoom: () => {
@@ -947,6 +953,9 @@ function renderHome() {
   };
 
   draw(null);
+  if (flag('v2Category4') === true) {
+    loadFortunePack(getLanguage()).then((pack) => { fortunePack = pack; draw(shownPeople); }).catch(() => {});
+  }
   if (warm) {
     buildHomeDailyPeople(people, self).then((ranked) => draw(ranked));
   } else if (people.length >= 2 && !self) {
