@@ -153,3 +153,6 @@
 | `0495-entry-screens-copy.json` | `0495-entry-screens-copy.mjs` | 05/06/07 ko·vi 신규 문구 각 17개 | design_1215 승인 시안, vi 초안 | `0495-entry-screens-copy.test.mjs` |
 | `0495-entry-screens-wiring.json` | `0495-entry-screens-copy.mjs` | 기존 화면 세 모듈과 flags·kr/vn config의 [새,옛] 배선 쌍 | 작업 시작 사본과 현재 파일의 차이, LF | `0495-entry-screens-copy.test.mjs` |
 | `0495-entry-screens-source.json` | `0495-entry-screens-copy.test.mjs` | 작업 시작 화면 세 모듈과 플래그 추가 전 flags·kr/vn config의 SHA-256 | 시작 사본, 기존 digest 교체 없음 | `0495-entry-screens-copy.test.mjs` |
+| `0496-date-paging-copy.json` | `0496-date-paging-copy.mjs` | Job 5 ko/vi 신규 문구 각 12개 | 승인 안내 문구, vi 초안 | `0496-date-paging-copy.test.mjs` |
+| `0496-date-paging-wiring.json` | `0496-date-paging-copy.mjs` | 오늘 화면과 앱, 플래그 및 국가 설정의 새 소스와 옛 소스 쌍 | 12/17 작업 시작 파일에서 정확히 치환한 조각 | `0496-date-paging-copy.test.mjs` |
+| `0496-date-paging-source.json` | `0496-date-paging-copy.test.mjs` | 변경 전 다섯 파일 SHA-256 | 기존 0495 및 이전 digest 보존, 새 역변환 층 | `0496-date-paging-copy.test.mjs` |

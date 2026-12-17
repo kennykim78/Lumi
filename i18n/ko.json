@@ -1913,5 +1913,21 @@
       "5": "금",
       "6": "토"
     }
+  },
+  "datePaging": {
+    "navigation": "풀이 날짜 선택",
+    "date": "{month}월 {day}일",
+    "current": "{date} (오늘)",
+    "title": "{date}의 운세",
+    "yesterday": "어제",
+    "today": "오늘",
+    "tomorrow": "내일",
+    "afterTomorrow": "모레",
+    "previous": "‹ {date}",
+    "next": "{date} ›",
+    "do": "이날 해 볼 일",
+    "note": "오늘이 아닌 날의 풀이예요. 카드는 오늘만 고를 수 있어요.",
+    "todayWord": "오늘",
+    "thatDayWord": "이날"
   }
 }

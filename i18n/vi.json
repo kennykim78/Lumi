@@ -1911,5 +1911,21 @@
       "5": "T6",
       "6": "T7"
     }
+  },
+  "datePaging": {
+    "navigation": "Chọn ngày xem",
+    "date": "{day}/{month}",
+    "current": "{date} (hôm nay)",
+    "title": "Vận may ngày {date}",
+    "yesterday": "Hôm qua",
+    "today": "Hôm nay",
+    "tomorrow": "Ngày mai",
+    "afterTomorrow": "Ngày kia",
+    "previous": "‹ {date}",
+    "next": "{date} ›",
+    "do": "Việc có thể thử trong ngày",
+    "note": "Đây là phần diễn giải cho ngày khác. Bạn chỉ có thể chọn bài cho hôm nay.",
+    "todayWord": "hôm nay",
+    "thatDayWord": "hôm đó"
   }
 }

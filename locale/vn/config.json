@@ -8,6 +8,7 @@
     "dataMinimization": true
   },
   "features": {
+    "v2DatePaging": false,
     "v2MeetCalendar": false,
     "premiumEnabled": false,
     "spicyDefault": false,

@@ -1,3 +1,4 @@
+import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';
 import { mountTodayEntry } from '../todayEntry.js';
 import { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';
 // 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2
@@ -606,7 +607,9 @@ export function resultAdvice(label, text, tone = 'do', icon = 'sprout', textClas
  * @param {string} when 'YYYY-MM-DD'
  * @returns {HTMLElement}
  */
-export function renderV2TodaySteps(person, when) {
+export function renderV2TodaySteps(person, when, query = '') {
+  const paging = datePaging(when, query);
+  if (paging) when = paging.date;
   const root = document.createElement('section');
   root.className = 'v2-steps v2-steps--today';
   root.setAttribute('data-subject', 'self');            // 주어 격자 — 오늘 면은 1인칭
@@ -628,6 +631,8 @@ export function renderV2TodaySteps(person, when) {
   headRow.appendChild(back);
   headRow.appendChild(head);
   root.appendChild(headRow);
+  const pager = mountDatePaging(root, head, paging);
+  pager?.show(false);
 
   const body = document.createElement('div');
   body.className = 'v2-steps__body';
@@ -639,7 +644,7 @@ export function renderV2TodaySteps(person, when) {
     // 두 생일 후보를 지원하지 않는 fortune 엔진에는 임의의 한 후보를 넘기지 않는다.
     person.birth && !person.birthCandidates ? loadFortunePack(getLanguage()) : null,
   ]).then(([pack, tarotPack, ganjiPack, discoveryPack, fortunePack]) => {
-    if (!pack || !tarotPack || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
+    if (!pack || (!tarotPack && (!paging || when === paging.today)) || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
       const missing = line('t-body', t('v2steps.packMissing'));
       missing.setAttribute('role', 'alert');
       body.appendChild(missing);
@@ -661,6 +666,13 @@ export function renderV2TodaySteps(person, when) {
       return;
     }
     /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */
+    if (paging && when !== paging.today) {
+      pager.show(true);
+      renderDateReading(body, person, when, pack, fortunePack, ganjiPack, {
+        stepFourTexts, stepTwoReaction, resultHeader, resultDomains, resultTimeline, resultLucky, resultAdvice,
+      });
+      return;
+    }
     const plan = readPlan(person, when);
     const texts = stepTexts(pack, plan.instrument.id);
     body.setAttribute(INSTRUMENT_ATTR, texts.instrument);
@@ -953,6 +965,7 @@ export function renderV2TodaySteps(person, when) {
     const showStep = (n, userAction = false) => {
       STEPS.forEach((el, i) => { el.hidden = (i + 1) !== n; });
       entry?.show(n);
+      pager?.show(n === 4);
       if (userAction) {
         const heading = STEPS[n - 1].querySelector('.t-h2');
         if (heading) {

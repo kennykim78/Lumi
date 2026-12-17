@@ -1,0 +1,22 @@
+.date-paging {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text);
+  font-size: var(--type-caption-size);
+}
+.date-paging[hidden] { display: none; }
+.date-paging__button {
+  min-width: 0;
+  min-height: var(--v2-control-h-min);
+  padding: var(--space-xs);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.date-paging__button:disabled { color: var(--color-text-muted); }
+.date-paging__date { text-align: center; overflow-wrap: anywhere; }
+.date-paging__note { color: var(--color-text-muted); }

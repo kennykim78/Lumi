@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { entryScreenRows, beforeEntryScreens, beforeEntryScreensSource } from './0495-entry-screens-copy.mjs';
+import { beforeDatePagingSource } from './0496-date-paging-copy.mjs';
 import { audit, readDocuments, loadBaseline, leaves } from '../copy-plain.mjs';
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
@@ -35,7 +36,7 @@ test('0495 ko/vi copy: exact registered leaves, parity, classification and stric
 test('0495 source reversals retain original digests and reject each changed hunk mutation', () => {
   const wiring = json('tools/measure/fixtures/0495-entry-screens-wiring.json');
   for (const [file, row] of Object.entries(json('tools/measure/fixtures/0495-entry-screens-source.json'))) {
-    const source = read(file);
+    const source = beforeDatePagingSource(file, read(file));
     const before = beforeEntryScreensSource(file, source);
     assert.equal(hash(before), row.beforeSha256, file);
     assert.equal(beforeEntryScreensSource(file, before), before, 'idempotent: ' + file);

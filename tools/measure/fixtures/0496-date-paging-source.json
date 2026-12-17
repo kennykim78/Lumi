@@ -1,0 +1,22 @@
+{
+  "web/screens/v2-today-steps.js": {
+    "beforeSha256": "e9a50b8a3f60143d0f28cb3226f66ee3ac478dc6848d9eec263aeb1c39d0c468",
+    "note": "0496 approved Job 5 date paging; exact reversal to the entry screen baseline."
+  },
+  "web/app.js": {
+    "beforeSha256": "2269cabe1457d522916cd8b923b83462868899725dc4727af78e99d335c76630",
+    "note": "0496 approved Job 5 date paging; exact reversal to the entry screen baseline."
+  },
+  "web/flags.js": {
+    "beforeSha256": "17727db72dc79a95d440b33e362cbb9ea1c9fb02e0d329668c45837bc962351c",
+    "note": "0496 approved Job 5 date paging; exact reversal to the entry screen baseline."
+  },
+  "locale/kr/config.json": {
+    "beforeSha256": "788c86012557ac218e4b9aaa838cf9efb57e6890b5b5e4dcf532a06b1a974657",
+    "note": "0496 approved Job 5 date paging; exact reversal to the entry screen baseline."
+  },
+  "locale/vn/config.json": {
+    "beforeSha256": "e3451a5f1db13d44ee8c8ffcf3a65eb1d0db0bb24aa58191cfb4f67a94fb39b7",
+    "note": "0496 approved Job 5 date paging; exact reversal to the entry screen baseline."
+  }
+}

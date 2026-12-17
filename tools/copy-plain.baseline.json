@@ -11159,6 +11159,10 @@
     {
       "file": "i18n/ko.json",
       "keyPrefix": "/meetCalendar"
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/datePaging"
     }
   ],
   "files": {
@@ -19968,7 +19972,21 @@
       "/entry/group/bestMatch": "label",
       "/entry/group/seating": "label",
       "/entry/group/activities": "label",
-      "/entry/group/start": "label"
+      "/entry/group/start": "label",
+      "/datePaging/navigation": "label",
+      "/datePaging/date": "label",
+      "/datePaging/current": "label",
+      "/datePaging/title": "label",
+      "/datePaging/yesterday": "label",
+      "/datePaging/today": "label",
+      "/datePaging/tomorrow": "label",
+      "/datePaging/afterTomorrow": "label",
+      "/datePaging/previous": "label",
+      "/datePaging/next": "label",
+      "/datePaging/do": "label",
+      "/datePaging/note": "sentence",
+      "/datePaging/todayWord": "label",
+      "/datePaging/thatDayWord": "label"
     },
     "content/ko/_v2/couplealt.json": {
       "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1.1": "sentence",
@@ -34542,5 +34560,8 @@
     "web/todayEntry.js": "UI copy through entry i18n keys; existing component content only.",
     "web/coupleEntry.js": "UI copy through entry i18n keys; existing component content only.",
     "web/groupEntryOrder.js": "UI copy through entry i18n keys; existing component content only."
+  },
+  "_datePagingModules": {
+    "web/datePaging.js": "Job 5: all new UI copy through datePaging i18n keys; other-date advice uses existing step pack."
   }
 }

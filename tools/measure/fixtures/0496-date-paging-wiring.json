@@ -1,0 +1,60 @@
+{
+  "web/screens/v2-today-steps.js": [
+    [
+      "import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';\nimport { mountTodayEntry }",
+      "import { mountTodayEntry }"
+    ],
+    [
+      "export function renderV2TodaySteps(person, when, query = '') {\n  const paging = datePaging(when, query);\n  if (paging) when = paging.date;",
+      "export function renderV2TodaySteps(person, when) {"
+    ],
+    [
+      "  root.appendChild(headRow);\n  const pager = mountDatePaging(root, head, paging);\n  pager?.show(false);",
+      "  root.appendChild(headRow);"
+    ],
+    [
+      "    if (paging && when !== paging.today) {\n      pager.show(true);\n      renderDateReading(body, person, when, pack, fortunePack, ganjiPack, {\n        stepFourTexts, stepTwoReaction, resultHeader, resultDomains, resultTimeline, resultLucky, resultAdvice,\n      });\n      return;\n    }\n    const plan = readPlan(person, when);",
+      "    const plan = readPlan(person, when);"
+    ],
+    [
+      "      entry?.show(n);\n      pager?.show(n === 4);",
+      "      entry?.show(n);"
+    ],
+    [
+      "if (!pack || (!tarotPack && (!paging || when === paging.today)) || !ganjiPack) {",
+      "if (!pack || !tarotPack || !ganjiPack) {"
+    ]
+  ],
+  "web/app.js": [
+    [
+      "function renderV2TodayStepsRoute(queryStr = '') {",
+      "function renderV2TodayStepsRoute() {"
+    ],
+    [
+      "renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)",
+      "renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date)"
+    ],
+    [
+      "          return renderV2TodayStepsRoute(queryStr);",
+      "          return renderV2TodayStepsRoute();"
+    ]
+  ],
+  "web/flags.js": [
+    [
+      "  v2DatePaging: false,\n",
+      ""
+    ]
+  ],
+  "locale/kr/config.json": [
+    [
+      "    \"v2DatePaging\": false,\n",
+      ""
+    ]
+  ],
+  "locale/vn/config.json": [
+    [
+      "    \"v2DatePaging\": false,\n",
+      ""
+    ]
+  ]
+}

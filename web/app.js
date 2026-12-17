@@ -8280,7 +8280,7 @@ function renderBirthGate() {
   return wrap;
 }
 
-function renderV2TodayStepsRoute() {
+function renderV2TodayStepsRoute(queryStr = '') {
   const birth = getSelfBirth();
   if (!birth) return renderBirthGate();
   const date = todayStr();
@@ -8288,7 +8288,7 @@ function renderV2TodayStepsRoute() {
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
-  return bleedV2Face(renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date));
+  return bleedV2Face(renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr));
 }
 
 /**
@@ -8843,7 +8843,7 @@ function resolve(hash) {
           _situation = null;
           _todayEmphasis = null;
           _resultOpen = false;
-          return renderV2TodayStepsRoute();
+          return renderV2TodayStepsRoute(queryStr);
         }
         if (q.s) {
           _situation = q.s;
