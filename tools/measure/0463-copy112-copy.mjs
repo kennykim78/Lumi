@@ -5,6 +5,7 @@
 // 새 i18n 키(before = null)는 되돌릴 때 삭제한다. 소스(web/app.js)는 조각마다 정확히 1번 있어야 되돌린다(아니면 터진다).
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import { beforeViPartnerSentences } from './0507-vi-partner-sentences.mjs';
 const fx=JSON.parse(readFileSync(new URL('./fixtures/0463-copy112.json',import.meta.url),'utf8'));
 export const copy112Rows=fx.rows;
 export const copy112Version=fx.versions;
@@ -48,6 +49,7 @@ export const COPY112_SOURCE={'web/app.js':[
  ["const ment = cell ? resolveMentText(cell.line, sentencePersonName(fresh.nickname)) : '';","const ment = cell ? resolveMentText(cell.line, displayName) : '';"],
 ]};
 export function beforeCopy112Source(file,source){
+ source=beforeViPartnerSentences(file,source,{ifCurrent:true});
  const pieces=COPY112_SOURCE[file];if(!pieces)return source;
  source=source.replaceAll('\r\n','\n');
  for(const [after,previous]of pieces){assert.equal(source.split(after).length,2,'11-2 소스 조각: '+file);source=source.replace(after,()=>previous);}

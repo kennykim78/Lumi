@@ -2416,6 +2416,13 @@ function sentencePersonName(nickname) {
   return (typeof nickname === 'string' ? nickname.trim() : '') || t('people.sentenceSubject');
 }
 
+// Keep nickname provenance for vi sentence labels; never change the stored person or header.
+function partnerSentenceName(nickname, person) {
+  if (getLanguage() !== 'vi') return nickname;
+  const labels = reportNameLabels({ sentence: true });
+  return reportSentencePair({ b: person || { nickname } }, labels).b.nickname;
+}
+
 function resolveMentText(text, name) {
   return applyLocaleText(fillMentName(text, name), getLanguage());
 }
@@ -2627,7 +2634,8 @@ function splitTitleBody(line) {
   if (parts.length >= 2) return { title: parts[0], body: parts.slice(1).join(' ') };
   return { title: parts[0] || String(line), body: '' };
 }
-async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
+async function buildFriendCtx({ score, sortedKey, ctx, partnerName, partner, signals }) {
+  const sentenceName = partnerSentenceName(partnerName, partner);
   const scenarioPack = await loadScenarioPack(getLanguage());
   const friend = scenarioPack && scenarioPack.friend ? scenarioPack.friend : null;
   const band = toBand(score);
@@ -2661,13 +2669,13 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, signals }) {
     traitCards,
     todoTitle: t('result.friend.todoTitle'),
     todoBody,
-    ment: mentCell ? resolveMentText(pickMentField(mentCell, ['line', 'copy']), sentencePersonName(partnerName)) : '',
-    _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), sentencePersonName(partnerName)) : '',
+    ment: mentCell ? resolveMentText(pickMentField(mentCell, ['line', 'copy']), sentencePersonName(sentenceName)) : '',
+    _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), sentencePersonName(sentenceName)) : '',
     copyLabel: t('signal.action.copyLong'),
-    ctaLabel: t('result.friend.cta', { name: partnerName }),
+    ctaLabel: t('result.friend.cta', { name: sentenceName }),
     // 컴프 3a 관계 리포트 CTA(인라인 티저 대체) — 조사 해소(와/과)는 화면 직전 로케일 처리.
     reportCtaLabel: applyLocaleText(
-      t('result.friend.reportCta', { name: partnerName || t('people.anonymous') }),
+      t('result.friend.reportCta', { name: sentenceName || t('people.anonymous') }),
       getLanguage()
     ),
     // ⛔ genderHint 를 **내렸다**(지시 `0162` §3ⓐ) — 지킬 수 없는 약속이라 지운다. 대체 문장 없음.
@@ -3912,6 +3920,7 @@ async function revealCoupleEntry({
       sortedKey,
       ctx,
       partnerName: rawB.nickname,
+      partner: pb,
       signals: friendMentSignals(pa, pb, ctx, pairwise.score),
     });
     const moduleEl = el('div');
@@ -4537,6 +4546,7 @@ function renderCouple(query = {}) {
         sortedKey,
         ctx,
         partnerName: rawB.nickname,
+        partner: pb,
         signals: friendMentSignals(pa, pb, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
       });
       const moduleEl = el('div');
@@ -7180,7 +7190,7 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
     const scenarioPack = await loadScenarioPack(getLanguage());
     const seed = hashSeed(`persondetail:${sortedKey}:${date}`);
     const cell = actionMentCellFor(cat, scenarioPack, seed);
-    const ment = cell ? resolveMentText(cell.line, sentencePersonName(fresh.nickname)) : '';
+    const ment = cell ? resolveMentText(cell.line, sentencePersonName(partnerSentenceName(fresh.nickname, fresh))) : '';
     signal = { tier: 'full', score: pw.score, band: pw.band, ment };
   }
 

@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeViPartnerSentences } from './0507-vi-partner-sentences.mjs';
 
 export const reportDisplayHash = source => createHash('sha256').update(source).digest('hex');
 export const reportDisplay = JSON.parse(readFileSync(new URL('./fixtures/0506-vi-report-display.json', import.meta.url), 'utf8'));
 
 export function beforeViReportDisplay(file, source, { ifCurrent = false } = {}) {
+  source = beforeViPartnerSentences(file, source, { ifCurrent: true });
   const row = reportDisplay.files[file];
   if (!row) return source;
   // Older version layers may already have rolled back unrelated packs. Reverse
