@@ -281,9 +281,8 @@ try {
           if (!box.width || !box.height || !node.checkVisibility()) continue;
           const own = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
           if (!own) continue;
-          // Skipped: screen-reader-only text, and the anonymous roster name, which the lobby
-          // still cuts with an ellipsis in vi at this width (open job 46: fix, then remove).
-          if (node.matches('.sr-only, .party-roster__name--anonymous')) continue;
+          // Skipped: screen-reader-only text.
+          if (node.matches('.sr-only')) continue;
           const text = node.textContent.trim().slice(0, 40);
           if (box.left < -1 || box.right > window.innerWidth + 1) return 'outside the screen: ' + text;
           if (node.clientWidth && node.scrollWidth > node.clientWidth + 1

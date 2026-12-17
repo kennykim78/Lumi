@@ -1,0 +1,12 @@
+{
+  "public/assets/base.css": {
+    "beforeSha256": "67e293b00836e5281f8010a86446d302db7d50aacdb010921e93251178418e34",
+    "afterSha256": "36c3baf6ef9c5d048c046977ef457029e007789bf4b738cb7a46ded2239b7a3d",
+    "reverse": [
+      [
+        "font-weight: 500; white-space: normal; }\n@media (max-width: 360px) {",
+        "font-weight: 500; }\n@media (max-width: 360px) {"
+      ]
+    ]
+  }
+}

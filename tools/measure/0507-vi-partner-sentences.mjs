@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeViRosterName } from './0508-vi-roster-name.mjs';
 
 export const partnerSentencesHash = source => createHash('sha256').update(source).digest('hex');
 export const partnerSentences = JSON.parse(readFileSync(new URL('./fixtures/0507-vi-partner-sentences.json', import.meta.url), 'utf8'));
 
 export function beforeViPartnerSentences(file, source, { ifCurrent = false } = {}) {
+  source = beforeViRosterName(file, source, { ifCurrent: true });
   const row = partnerSentences.files[file];
   if (!row || typeof source !== 'string') return source;
   const digest = partnerSentencesHash(source);

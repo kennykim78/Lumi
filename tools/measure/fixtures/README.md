@@ -162,4 +162,5 @@
 | `0504-vi-night.json` | `0504-vi-night.mjs` | 12/18 밤 변경 파일의 수정 전 바이트와 수정 후 SHA-256 | 커밋 86915129 와의 차이, LF | `0504-vi-night.test.mjs` |
 | `0505-vi-chip-caption.json` | `0505-vi-chip-caption.mjs` | 좌석 이름·사람 띠 캡션의 전후 해시·역치환 조각 | 기존 0505 등록 자료 | `0505-vi-chip-caption.test.mjs` |
 | `0506-vi-report-display.json` | `0506-vi-report-display.mjs` | 작업 33–37 전후 해시·역치환 조각·JSON 칸과 한국어/엔진 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0506-vi-report-display.test.mjs` |
+| `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |

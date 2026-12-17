@@ -9,6 +9,7 @@ import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
+import { beforeViRosterName } from '../tools/measure/0508-vi-roster-name.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = resolve(ROOT, '_workspace/design/RC39', process.env.B4_PHASE === 'red' ? 'b4-red' : 'b4-green');
@@ -18,7 +19,10 @@ mkdirSync(OUT, { recursive: true });
 
 test('B4 로스터 스타일 잠금: base.css 카드·행·배지가 로컬 14h-r1 정본과 일치', () => {
   const design = readFileSync(resolve(ROOT, 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html'), 'utf8');
-  const css = readFileSync(resolve(ROOT, 'public/assets/base.css'), 'utf8');
+  const current = readFileSync(resolve(ROOT, 'public/assets/base.css'), 'utf8');
+  // 작업 46: 익명 이름은 좁은 화면에서 줄을 바꾼다(정본 뒤의 승인 차이 → 0508 로 걷고 대조).
+  assert.match(current, /\.party-roster__name--anonymous \{[^}]*white-space: normal;/);
+  const css = beforeViRosterName('public/assets/base.css', current, { ifCurrent: true });
   const start = css.indexOf('.party-roster {');
   assert.ok(start >= 0);
   const rosterCss = css.slice(start, css.indexOf('@media (max-width: 360px)', start));
