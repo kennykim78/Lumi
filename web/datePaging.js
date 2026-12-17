@@ -83,7 +83,15 @@ export function mountDatePaging(root, head, paging) {
 }
 
 // Pack sentences are written for "today"; on another day swap the word in the rendered result.
+// Each value may be a "|" list paired by position.
 // The ko pair ends in the same final consonant, so particles stay correct.
+export function swapDayWords(text, from, to) {
+  const cap = word => word.charAt(0).toUpperCase() + word.slice(1);
+  const targets = to.split('|');
+  return from.split('|').reduce((out, word, i) =>
+    out.split(word).join(targets[i]).split(cap(word)).join(cap(targets[i])), text);
+}
+
 function rewordForOtherDay(node, from, to) {
   const kids = node.childNodes ?? node.children;
   if (kids && kids.length) {
@@ -92,8 +100,7 @@ function rewordForOtherDay(node, from, to) {
   }
   const text = node.textContent;
   if (!text) return;
-  const cap = word => word.charAt(0).toUpperCase() + word.slice(1);
-  const next = text.split(from).join(to).split(cap(from)).join(cap(to));
+  const next = swapDayWords(text, from, to);
   if (next !== text) node.textContent = next;
 }
 

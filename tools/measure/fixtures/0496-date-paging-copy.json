@@ -28,7 +28,7 @@
     "next": "{date} ›",
     "do": "Việc có thể thử trong ngày",
     "note": "Đây là phần diễn giải cho ngày khác. Bạn chỉ có thể chọn bài cho hôm nay.",
-    "todayWord": "hôm nay",
-    "thatDayWord": "hôm đó"
+    "todayWord": "hôm nay|tối nay|đêm nay",
+    "thatDayWord": "hôm đó|tối hôm đó|đêm hôm đó"
   }
 }

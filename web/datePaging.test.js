@@ -11,7 +11,7 @@ import { _resetMemory, setPicksOnce, setScene, readAction, _memoryKeys as action
 import { SAMPLES } from '../tools/measure/0278-walk.mjs';
 import { _resetMemory as resetPlans, _memoryKeys } from './planStore.js';
 import { stampOf } from './selfStamp.js';
-import { datePaging, shiftDate } from './datePaging.js';
+import { datePaging, shiftDate, swapDayWords } from './datePaging.js';
 import { renderV2TodaySteps, stepTwoReaction } from './screens/v2-today-steps.js';
 import { beforeDatePagingSource } from '../tools/measure/0496-date-paging-copy.mjs';
 import { planFor } from '../engine/plan.js';
@@ -211,4 +211,16 @@ test('unavailable tarot pack does not block other-date readings; today retains t
   const current = await mount();
   assert.equal(byClass(current, 'v2-step--4').length, 0);
   assert.equal(one(current, 'v2-pack-home').getAttribute('href'), '#/');
+});
+
+test('vi other-day wording also rewords the tonight phrases in the timeline pack', () => {
+  const words = json('i18n/vi.json').datePaging;
+  assert.equal(words.todayWord.split('|').length, words.thatDayWord.split('|').length);
+  const all = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(all) : [];
+  const lines = all(json('content/vi/timeline.json'));
+  assert.ok(lines.filter(s => /(tối|đêm) nay/i.test(s)).length >= 2);
+  for (const line of lines) {
+    assert.doesNotMatch(swapDayWords(line, words.todayWord, words.thatDayWord), /(hôm|tối|đêm) nay/i);
+  }
+  assert.equal(swapDayWords('Đêm nay, tối nay.', words.todayWord, words.thatDayWord), 'Đêm hôm đó, tối hôm đó.');
 });
