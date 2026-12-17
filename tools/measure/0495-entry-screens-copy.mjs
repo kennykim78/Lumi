@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeDatePaging, beforeDatePagingSource } from './0496-date-paging-copy.mjs';
-import { beforeEntryFixes, beforeEntryFixesSource } from './0497-entry-fixes.mjs';
+import { beforeEntryFixes } from './0497-entry-fixes.mjs';
 
 export const entryScreenRows = JSON.parse(readFileSync(new URL('./fixtures/0495-entry-screens-copy.json', import.meta.url), 'utf8'));
 const wiring = JSON.parse(readFileSync(new URL('./fixtures/0495-entry-screens-wiring.json', import.meta.url), 'utf8'));
@@ -26,7 +26,6 @@ export function beforeEntryScreens(file, value) {
 
 /** Exact wiring reversal, before the 0494 layer. Never replace a prior digest. */
 export function beforeEntryScreensSource(file, source) {
-  source = beforeEntryFixesSource(file, source);
   source = beforeDatePagingSource(file, source);
   const pairs = wiring[file];
   if (!pairs) return source;

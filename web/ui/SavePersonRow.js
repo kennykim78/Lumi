@@ -35,7 +35,7 @@ export function SavePersonRow({
   // 대상 표시명(닉네임만 — 없으면 빈 문자열, 내부 id·생년 미노출).
   const name = document.createElement('span');
   name.className = 'save-person-row__name t-label';
-  name.textContent = (person && person.nickname) ? person.nickname : '';
+  name.textContent = (person && (person.nickname || person.displayName)) || '';
   row.appendChild(name);
 
   const controls = document.createElement('div');

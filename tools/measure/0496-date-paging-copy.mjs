@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeEntryFixesSource } from './0497-entry-fixes.mjs';
 
 export const datePagingRows = JSON.parse(readFileSync(new URL('./fixtures/0496-date-paging-copy.json', import.meta.url), 'utf8'));
 const wiring = JSON.parse(readFileSync(new URL('./fixtures/0496-date-paging-wiring.json', import.meta.url), 'utf8'));
@@ -13,6 +14,7 @@ export function beforeDatePaging(file, value) {
 }
 
 export function beforeDatePagingSource(file, source) {
+  source = beforeEntryFixesSource(file, source);
   const pairs = wiring[file];
   if (!pairs) return source;
   source = source.replaceAll('\r\n', '\n');

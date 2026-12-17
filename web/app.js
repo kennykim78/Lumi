@@ -6414,10 +6414,12 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     const savePeopleSection = el('section', 'stack--tight stack');
     savePeopleSection.appendChild(el('h2', 't-h2', t('board.savePeopleTitle')));
     let sawSavable = false;
+    // Unnamed guests get the same label the cards use. It is shown only, never saved as their nickname.
+    const saveNames = new Map(displayPeople(latestRoom, t('party.anonymousMember')).map((p) => [p.id, p.nickname]));
     for (const m of latestRoom.members || []) {
       if (m && m.birth && m.id !== latestRoom.hostId) {
         sawSavable = true;
-        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth }, 'party', 'party'));
+        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth, displayName: saveNames.get(m.id) }, 'party', 'party'));
       }
     }
 
