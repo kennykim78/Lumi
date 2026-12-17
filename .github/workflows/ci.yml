@@ -23,9 +23,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Install Playwright browser (round-walk 시험용)
         run: npx playwright install --with-deps chromium
-      - name: Unit tests (engine + web)
-        run: node --test
-      - name: lumi-qa gate (static scans · engine purity · i18n parity)
+      # 전수 시험은 게이트의 tests 축(`npm test`)이 돌린다 — 여기서 `node --test` 를 따로 돌리면 같은 시험이 두 번 돈다(약 20분).
+      - name: lumi-qa gate (unit tests · static scans · engine purity · i18n parity)
         run: node .claude/skills/lumi-qa/qa-gate.mjs
       - name: content lint (pack schema · versions)
         run: npm run content:lint
