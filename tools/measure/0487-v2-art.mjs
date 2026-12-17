@@ -1,5 +1,6 @@
 // Approved v2Art source layer. Exact current digest required; existing older locks stay unchanged.
 import assert from 'node:assert/strict';
+import {beforeMeetCalendarSource} from './0494-meet-calendar-copy.mjs';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 export const v2ArtRows=JSON.parse(readFileSync(new URL('./fixtures/0487-v2-art-source.json',import.meta.url),'utf8'));
@@ -50,6 +51,7 @@ export const beforePairGroupSource=(file,text)=>{
   },text);
 };
 export function beforeV2ArtSource(file,source) {
+  source=beforeMeetCalendarSource(file,source);
   source=beforeWorkSchoolSource(file,beforePairGroupSource(file,source));
   const row=v2ArtRows.find(row=>row.file===file);
   if(!row)return source;

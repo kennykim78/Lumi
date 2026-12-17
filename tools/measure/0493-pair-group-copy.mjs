@@ -2,6 +2,7 @@
 // 새 키라 되돌리기 = 키를 지운다. 되돌리기 사슬: 0493(이 층) → 0492 → 0491 → …
 // 엄격: 키가 있으면 등록한 글자와 똑같아야 한다. 아니면 터진다. 없으면 그대로 통과한다.
 import assert from 'node:assert/strict';
+import {beforeMeetCalendar} from './0494-meet-calendar-copy.mjs';
 import {beforeWorkSchoolAndGoodTime} from './0492-work-school-copy.mjs';
 
 export const pairGroupRows={
@@ -65,7 +66,7 @@ function beforeDrawerTabs(file,value){
 }
 
 export function beforePairGroup(file,value){
- value=beforeDrawerTabs(file,value);
+ value=beforeDrawerTabs(file,beforeMeetCalendar(file,value));
  const rows=pairGroupRows[file];
  if(!rows||value?.result?.pair===undefined&&value?.result?.group===undefined)return value;
  const copy=structuredClone(value);

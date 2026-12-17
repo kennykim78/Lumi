@@ -1,0 +1,35 @@
+/* Job 6: existing v2 header/card tokens; band colours retain distinct shapes. */
+.meet-calendar {
+  min-width: 0;
+  /* Same tab clearance as the shared v2 app shell (base.css body.has-tabbar .app). */
+  padding-bottom: calc(var(--space-3xl) + 56px + env(safe-area-inset-bottom));
+}
+.meet-calendar__nav { display: flex; align-items: center; gap: var(--v2-gap-8); margin-block: var(--v2-gap-16); }
+.meet-calendar__month { flex: 1; text-align: center; min-width: 0; white-space: nowrap; font-size: var(--v2-text-head-size); }
+.meet-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); }
+.meet-calendar__weekday { text-align: center; color: var(--v2-ink-secondary); white-space: nowrap; }
+.meet-calendar__day {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; padding: var(--v2-gap-8) 0; gap: var(--space-xs); font: inherit;
+  border: var(--border-hairline-width) solid var(--v2-line-default); border-radius: var(--v2-radius-tag);
+  background: var(--v2-surface-card); color: var(--v2-ink-primary); cursor: pointer;
+}
+.meet-calendar__day[aria-current="date"] { font-weight: var(--v2-text-head-weight); }
+.meet-calendar__day[aria-pressed="true"], .meet-calendar button:focus-visible {
+  outline: var(--border-hairline-width) solid var(--v2-ink-primary); outline-offset: var(--border-hairline-width);
+}
+.meet-calendar__mark { -webkit-text-stroke: var(--border-hairline-width) var(--v2-ink-primary); }
+.meet-calendar__mark[data-band="good"] { color: var(--token-good-fg); }
+.meet-calendar__mark[data-band="mid"] { color: var(--token-mid-fg); }
+.meet-calendar__mark[data-band="caution"] { color: var(--token-caution-fg); }
+.meet-calendar__legend { list-style: none; padding: 0; display: grid; gap: var(--v2-gap-8); margin-block: var(--v2-gap-16); }
+.meet-calendar__legend li { display: flex; gap: var(--v2-gap-8); align-items: baseline; }
+.meet-calendar__legend .meet-calendar__mark { flex: none; }
+.meet-calendar__legend-note { margin-bottom: var(--v2-gap-16); }
+.meet-calendar__band-label { margin-block: var(--v2-gap-8); }
+.meet-calendar__detail, .meet-calendar__recommendation {
+  background: var(--v2-surface-card); border: var(--border-hairline-width) solid var(--v2-line-default);
+  border-radius: var(--v2-radius-card); padding: var(--v2-space-card); overflow-wrap: anywhere;
+}
+.meet-calendar__top { padding: 0; list-style: none; display: grid; gap: var(--v2-gap-8); }
+.meet-calendar__nav button:disabled { color: var(--color-text-disabled); background: var(--v2-surface-page); opacity: .45; cursor: default; }

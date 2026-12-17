@@ -224,6 +224,7 @@ import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 /* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */
 import { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';
+import { MEET_RESULT_HASH, renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './meetCalendar.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
@@ -7900,6 +7901,7 @@ function clearAllLocal() {
   resetAnonId();
   clearActiveParty();
   dropCoupleScene();
+  dropMeetCalendar();
   // ★0336 §2-4 엔진 결과 memo — 지운 사람의 생일에서 나온 계산 결과가 메모리에 남지 않게(early return 앞).
   invalidateEngineCache();
   let cleared = true;
@@ -8296,6 +8298,8 @@ function renderV2TodayStepsRoute() {
  * (⛔여기서 저장된 사람을 골라 주지 않는다 — 그 갈래는 컴프가 안 그렸다 · 임시 `coupleTarget`).
  */
 function renderV2CoupleStepsRoute(queryStr = '') {
+  const calendarResult = takeMeetCalendarResult();
+  if (calendarResult) return bleedV2Face(calendarResult);
   const birth = getSelfBirth();
   if (!birth) return renderBirthGate();
   const rawHour = getSelfBirthHour();
@@ -8913,6 +8917,10 @@ function resolve(hash) {
       /* ★뼈대(`0282` §3) — `#/v2/couple`. 같은 문 뒤이고 ⛔v1 `#/couple` 무접촉.
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);
+      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {
+        history.replaceState(null, '', MEET_RESULT_HASH);
+        return renderV2CoupleStepsRoute();
+      }));
       /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */
       if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));
       /* ★뼈대(`0282` §3) — `#/v2/report`. 걸음이 없는 면(층을 차례로 편다 · 09장 §2-d). */
@@ -8961,6 +8969,7 @@ function mount() {
   flushDropOff(); // 직전 핵심 화면을 완료 없이 이탈했으면 drop_off 발화
   const here = hashPath();
   _originTab = nextOrigin(_prevTabPath, here, _originTab); // B-5 ③: 진입 맥락(렌더 전 · 요청된 경로 기준)
+  syncMeetCalendarRoute(location.hash);
   const render = resolve(location.hash);
   _todayRendered = null;
   root.replaceChildren(render());

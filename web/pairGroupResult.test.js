@@ -15,7 +15,12 @@ import { judgePair } from '../engine/judge.js';
 import { BoardView } from './boardView.js';
 import { _resetQueueMemoryForTest } from './boardQueue.js';
 import { fillPairResult } from './pairGroupResult.js';
-import { coupleStepTexts, renderV2CoupleSteps, pickTwo } from './screens/v2-couple-steps.js';
+import { coupleStepTexts, renderV2CoupleSteps, pickTwo, judgeCouple } from './screens/v2-couple-steps.js';
+import { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar, MEET_CALENDAR_HASH, MEET_RESULT_HASH } from './meetCalendar.js';
+import { createMeetCalculator } from './meetCalendarPair.js';
+import { lunarToSolar } from '../engine/lunar.js';
+import { LUNAR_TABLE } from '../locale/kr/lunarTable.js';
+import { judgeInputOf } from './lunarJudgeInput.js';
 
 const disk = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const one = (root, cls) => byClass(root, cls)[0];
@@ -26,6 +31,7 @@ const date = '2026-12-17';
 // DOM-only harness: no browser, sockets, server, or external requests.
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; this.id = ''; }
+  dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; }
   remove() {
     if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
     this.parentNode = null;
@@ -213,4 +219,95 @@ test('group queue still reveals activities before ranking and all-share; result 
   assert.equal(root.children.find(n => n.textContent === t('board.shareAll')).hidden, false);
   root.disposeQueue();
   assert.equal(JSON.stringify(board), before);
+});
+
+async function calendarPair({ enabled = true, category = true, me = person, them = partner, room = null } = {}) {
+  await env(category);
+  dropMeetCalendar();
+  _setFlagsForTest({ v2MeetCalendar: enabled, v2Category4: category, v2Share: true });
+  const pairId = pairDeckId(`p:${me.birth}`, `p:${them.birth}`);
+  setPicksOnce('couple', date, { spread: 'pair-2', cards: pickTwo(me.birth, them.birth, date) }, pairId, stampOf(me));
+  setScene('couple', date, { tool: { rolled: true, revealed: true } }, pairId, stampOf(me));
+  const root = renderV2CoupleSteps(me, date, { partner: them, ...(room ? {room} : {}) });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  one(root, 'v2-steps__face-start').click();
+  const steps = walk(root).filter(n => n.getAttribute('data-couple-step'));
+  for (const step of steps.slice(0, -1)) one(step, 'v2-step__next').click();
+  return root;
+}
+
+test('meet calendar: only v2 1:1 result gets an entry; flag off preserves the whole result DOM', async () => {
+  const off = await calendarPair({enabled: false});
+  const before = JSON.stringify(serialize(off));
+  assert.equal(one(off, 'meet-calendar-entry'), undefined);
+  const on = await calendarPair();
+  const entry = one(on, 'meet-calendar-entry');
+  assert.ok(entry);
+  assert.ok(entry.closest('.v2-pair-result'));
+  assert.equal(entry.closest('[data-couple-step]').hidden, false);
+  entry.remove();
+  assert.equal(JSON.stringify(serialize(on)), before, 'the button is the only DOM change');
+  const legacy = await calendarPair({category: false});
+  assert.equal(one(legacy, 'meet-calendar-entry'), undefined);
+  const room = await calendarPair({room: {onLeave() {}}});
+  assert.equal(one(room, 'meet-calendar-entry'), undefined);
+});
+
+test('meet calendar: live entry, today sentence, exact result return, reload and exit; no storage writes', async () => {
+  const root = await calendarPair();
+  const before = JSON.stringify(serialize(root));
+  const flowLine = one(walk(root).find(n => n.getAttribute('data-couple-step') === 'flow'), 'v2-step__body').textContent;
+  const forbidden = new Proxy({}, { get() { throw new Error('calendar touched storage'); } });
+  globalThis.localStorage = forbidden;
+  globalThis.sessionStorage = forbidden;
+  try {
+    one(root, 'meet-calendar-entry').click();
+    assert.equal(location.hash, MEET_CALENDAR_HASH);
+    syncMeetCalendarRoute(location.hash);
+    const calendar = renderMeetCalendarRoute(date, () => assert.fail('missing active pair'));
+    const today = byClass(calendar, 'meet-calendar__day').find(n => n.getAttribute('data-date') === date);
+    today.click();
+    assert.equal(one(calendar, 'meet-calendar__detail').children[2].textContent, flowLine);
+    assert.doesNotMatch(JSON.stringify(serialize(calendar)), /1990-05-17|1985-12-24/);
+    one(calendar, 'v2-steps__back').click();
+    assert.equal(location.hash, MEET_RESULT_HASH);
+    syncMeetCalendarRoute(location.hash);
+    assert.equal(takeMeetCalendarResult(), root);
+    assert.equal(JSON.stringify(serialize(root)), before);
+    assert.equal(takeMeetCalendarResult(), null);
+    const home = '#/v2/couple?face=friend&p=saved-partner';
+    location.hash = home;
+    one(root, 'meet-calendar-entry').click();
+    syncMeetCalendarRoute(MEET_CALENDAR_HASH);
+    const fromQuery = renderMeetCalendarRoute(date, () => assert.fail('query origin lost'));
+    one(fromQuery, 'v2-steps__back').click();
+    assert.equal(location.hash, home);
+    syncMeetCalendarRoute(home); // Browser Back also returns to the exact query origin.
+    assert.equal(takeMeetCalendarResult(), root);
+    one(root, 'meet-calendar-entry').click();
+    syncMeetCalendarRoute('#/v2/couple?face=friend&p=different-partner');
+    assert.equal(takeMeetCalendarResult(), null, 'a different partner must not receive the held result');
+    one(root, 'meet-calendar-entry').click();
+    syncMeetCalendarRoute('#/settings');
+    assert.equal(takeMeetCalendarResult(), null);
+    const entry = new Node('section');
+    const missing = () => { location.hash = MEET_RESULT_HASH; return entry; };
+    assert.equal(renderMeetCalendarRoute(date, missing), entry, 'empty memory/reload returns to entry');
+    assert.equal(location.hash, MEET_RESULT_HASH);
+    one(root, 'meet-calendar-entry').click();
+    _setFlagsForTest({v2MeetCalendar: false});
+    assert.equal(renderMeetCalendarRoute(date, missing), entry);
+    assert.equal(takeMeetCalendarResult(), null);
+  } finally { delete globalThis.localStorage; delete globalThis.sessionStorage; dropMeetCalendar(); }
+});
+
+test('meet calendar: unknown leap month keeps null; no entry or invented flow sentence', async () => {
+  const cal = {cal: 'lunar', lunar: '1941-06-01', leap: null};
+  const dates = lunarToSolar(LUNAR_TABLE, {y: 1941, m: 6, d: 1, leap: null}).dates;
+  const me = {...judgeInputOf({birth: dates[0], cal}, LUNAR_TABLE), cal};
+  assert.equal(judgeCouple(me, partner, date).relation.flowStep, null);
+  const calc = createMeetCalculator({person: me, them: partner, pack: disk('content/ko/_v2/step.json')});
+  assert.equal(calc(date), null);
+  const root = await calendarPair({me});
+  assert.equal(one(root, 'meet-calendar-entry'), undefined);
 });

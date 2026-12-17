@@ -8,6 +8,7 @@
     "dataMinimization": false
   },
   "features": {
+    "v2MeetCalendar": false,
     "premiumEnabled": false,
     "spicyDefault": false,
     "lunarCalendar": false,

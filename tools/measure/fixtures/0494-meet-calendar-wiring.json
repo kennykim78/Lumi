@@ -1,0 +1,38 @@
+{
+  "web/app.js": [
+    [
+      "/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */\nimport { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';\nimport { MEET_RESULT_HASH, renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './meetCalendar.js';\nimport { renderV2CuriousSteps } from './screens/v2-curious-steps.js';\nimport { renderV2ReportSections } from './screens/v2-report-sections.js';\n",
+      "/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */\nimport { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';\nimport { renderV2CuriousSteps } from './screens/v2-curious-steps.js';\nimport { renderV2ReportSections } from './screens/v2-report-sections.js';\n"
+    ],
+    [
+      "  clearActiveParty();\n  dropCoupleScene();\n  dropMeetCalendar();\n  // ★0336 §2-4 엔진 결과 memo — 지운 사람의 생일에서 나온 계산 결과가 메모리에 남지 않게(early return 앞).\n  invalidateEngineCache();\n",
+      "  clearActiveParty();\n  dropCoupleScene();\n  // ★0336 §2-4 엔진 결과 memo — 지운 사람의 생일에서 나온 계산 결과가 메모리에 남지 않게(early return 앞).\n  invalidateEngineCache();\n"
+    ],
+    [
+      " */\nfunction renderV2CoupleStepsRoute(queryStr = '') {\n  const calendarResult = takeMeetCalendarResult();\n  if (calendarResult) return bleedV2Face(calendarResult);\n  const birth = getSelfBirth();\n  if (!birth) return renderBirthGate();\n",
+      " */\nfunction renderV2CoupleStepsRoute(queryStr = '') {\n  const birth = getSelfBirth();\n  if (!birth) return renderBirthGate();\n"
+    ],
+    [
+      "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', MEET_RESULT_HASH);\n        return renderV2CoupleStepsRoute();\n      }));\n      /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */\n      if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));\n",
+      "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */\n      if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));\n"
+    ],
+    [
+      "  const here = hashPath();\n  _originTab = nextOrigin(_prevTabPath, here, _originTab); // B-5 ③: 진입 맥락(렌더 전 · 요청된 경로 기준)\n  syncMeetCalendarRoute(location.hash);\n  const render = resolve(location.hash);\n  _todayRendered = null;\n",
+      "  const here = hashPath();\n  _originTab = nextOrigin(_prevTabPath, here, _originTab); // B-5 ③: 진입 맥락(렌더 전 · 요청된 경로 기준)\n  const render = resolve(location.hash);\n  _todayRendered = null;\n"
+    ]
+  ],
+  "web/screens/v2-couple-steps.js": [
+    [
+      "import { mountRevealStep } from './v2-room-reveal-view.js';\nimport { fillPairResult } from '../pairGroupResult.js';\nimport { createMeetCalculator } from '../meetCalendarPair.js';\nimport { meetCalendarEntry, openMeetCalendar } from '../meetCalendar.js';\n\n/** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */\n",
+      "import { mountRevealStep } from './v2-room-reveal-view.js';\nimport { fillPairResult } from '../pairGroupResult.js';\n\n/** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */\n"
+    ],
+    [
+      "          { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }\n            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired } : {}),\n            ...(!room && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep\n              ? { openCalendar: () => openMeetCalendar({ result: root,\n                calculate: createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });\n      };\n      /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */\n",
+      "          { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }\n            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired } : {}) });\n      };\n      /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */\n"
+    ],
+    [
+      "      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels);\n      if (extra.openCalendar) {\n        const entry = meetCalendarEntry(extra.result.relation.flowStep, extra.openCalendar);\n        if (entry) card.appendChild(entry);\n      }\n    }\n    if (revealGate) {\n",
+      "      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels);\n    }\n    if (revealGate) {\n"
+    ]
+  ]
+}

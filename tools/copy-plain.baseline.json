@@ -11155,6 +11155,10 @@
     {
       "file": "content/ko/_v2/couplealt.json",
       "keyPrefix": ""
+    },
+    {
+      "file": "i18n/ko.json",
+      "keyPrefix": "/meetCalendar"
     }
   ],
   "files": {
@@ -19917,7 +19921,37 @@
       "/v2steps/rc41/cards/judgement/reversed": "sentence",
       "/v2steps/rc41/cards/world/picture": "sentence",
       "/v2steps/rc41/cards/world/upright": "sentence",
-      "/v2steps/rc41/cards/world/reversed": "sentence"
+      "/v2steps/rc41/cards/world/reversed": "sentence",
+      "/meetCalendar/entry": "label",
+      "/meetCalendar/title": "label",
+      "/meetCalendar/help": "sentence",
+      "/meetCalendar/month": "label",
+      "/meetCalendar/date": "label",
+      "/meetCalendar/previous": "label",
+      "/meetCalendar/next": "label",
+      "/meetCalendar/previousSymbol": "label",
+      "/meetCalendar/nextSymbol": "label",
+      "/meetCalendar/top": "label",
+      "/meetCalendar/dayLabel": "label",
+      "/meetCalendar/band/good": "label",
+      "/meetCalendar/band/mid": "label",
+      "/meetCalendar/band/caution": "label",
+      "/meetCalendar/weekday/0": "label",
+      "/meetCalendar/weekday/1": "label",
+      "/meetCalendar/weekday/2": "label",
+      "/meetCalendar/weekday/3": "label",
+      "/meetCalendar/weekday/4": "label",
+      "/meetCalendar/weekday/5": "label",
+      "/meetCalendar/weekday/6": "label",
+      "/meetCalendar/legend": "sentence",
+      "/meetCalendar/noTop": "sentence",
+      "/meetCalendar/weekdayShort/0": "label",
+      "/meetCalendar/weekdayShort/1": "label",
+      "/meetCalendar/weekdayShort/2": "label",
+      "/meetCalendar/weekdayShort/3": "label",
+      "/meetCalendar/weekdayShort/4": "label",
+      "/meetCalendar/weekdayShort/5": "label",
+      "/meetCalendar/weekdayShort/6": "label"
     },
     "content/ko/_v2/couplealt.json": {
       "/couplealt.step.q_couple1-q_couple2-q_couple3-q_couple4-q_friend1-q_lover1-q_work1.1.1": "sentence",
@@ -34481,5 +34515,9 @@
       "rule": "metaphor",
       "count": 1
     }
-  ]
+  ],
+  "_meetCalendarModules": {
+    "web/meetCalendar.js": "UI: all copy via meetCalendar i18n keys; pair lines supplied by existing content.",
+    "web/meetCalendarPair.js": "V2 result flow text: coupleStepTexts with the same step and alternate packs; no new copy."
+  }
 }

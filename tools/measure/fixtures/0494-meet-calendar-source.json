@@ -1,0 +1,22 @@
+{
+  "web/flags.js": {
+    "beforeSha256": "bbed7483ccb72bfc385e77bab498fdf0e0735e0dda5f80453847d5e343278fdd",
+    "note": "Job 6: default-off flag addition; reverse with beforeMeetCalendarSource."
+  },
+  "locale/kr/config.json": {
+    "beforeSha256": "d21d90d1135643ed85f8e4f327a747092c5abbc108d3cdd7a25cdf3e807157d6",
+    "note": "Job 6: default-off flag addition; reverse with beforeMeetCalendarSource."
+  },
+  "locale/vn/config.json": {
+    "beforeSha256": "b1d097512d62b953680f66bbfbb9d477398a24897ca47c554228c8faa9d59f89",
+    "note": "Job 6: default-off flag addition; reverse with beforeMeetCalendarSource."
+  },
+  "web/app.js": {
+    "beforeSha256": "3d9f7d40c99b5877ca413a56a33bbfbfbb0b517795873fc75fa64dcedfb11c6e",
+    "note": "PM 12/17: v2-only memory calendar wiring; strict reversal preserves the previous source locks."
+  },
+  "web/screens/v2-couple-steps.js": {
+    "beforeSha256": "c3b3cf5314e2ff3111b87c2e3c2e39666977f09297b42faef5c4b1e5921ecbe3",
+    "note": "PM 12/17: v2-only memory calendar wiring; strict reversal preserves the previous source locks."
+  }
+}

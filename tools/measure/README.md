@@ -453,3 +453,6 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 |---|---|---|
 | `0487-v2-art.mjs` | v2Art 승인 소스 해시를 검사한 뒤 이전 소스로 되돌리는 층. 기존 기대값 유지 | 12/16 구현 A · 0487 fixture |
 | `0487-v2-art.test.mjs` | 0487 전 파일 되돌림·멱등성·변조 거부. 실제 렌더는 관측 밖 | 0487 fixture |
+
+| `0494-meet-calendar-copy.mjs` | 달력 ko·vi 키(최종 밴드 라벨·요일 약칭 포함)와 v2 전용 앱 연결을 엄격히 되돌림. 기존 소스 digest 유지 | Job 6 · PM 12/17 flowStep.to 확정 | `0494-meet-calendar-copy.test.mjs` |
+| `0494-meet-calendar-copy.test.mjs` | 되돌림 멱등성, 변조 거부, 언어 키·요일 약칭·최종 밴드 라벨·평소 비교 문구 금지 검사 | 승인된 Job 6 | 자기 자신 |

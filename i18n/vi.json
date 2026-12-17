@@ -1852,5 +1852,43 @@
     "doorCurious": "Xem vận hôm nay của người ấy",
     "doorReport": "Đọc phần luận tứ trụ của tôi",
     "doorBoard": "Xem quan hệ trong nhóm"
+  },
+  "meetCalendar": {
+    "entry": "Những ngày phù hợp để hai người gặp nhau trong tháng này",
+    "title": "Ngày phù hợp để gặp nhau",
+    "help": "Chọn một ngày để xem gợi ý khi hai người gặp nhau.",
+    "month": "Tháng {month} năm {year}",
+    "date": "Ngày {day} tháng {month} năm {year}",
+    "previous": "Tháng trước",
+    "next": "Tháng sau",
+    "previousSymbol": "‹",
+    "nextSymbol": "›",
+    "top": "Ngày gợi ý trong tháng",
+    "dayLabel": "{date}, {band}",
+    "legend": "Các ký hiệu thể hiện mức độ hòa hợp khi hai người gặp nhau vào từng ngày.",
+    "noTop": "Tháng này không có ngày nào nổi bật để gợi ý.",
+    "band": {
+      "good": "Ngày phù hợp để gặp nhau",
+      "mid": "Ngày bình thường",
+      "caution": "Ngày phù hợp nếu gặp nhau thận trọng"
+    },
+    "weekday": {
+      "0": "Chủ nhật",
+      "1": "Thứ hai",
+      "2": "Thứ ba",
+      "3": "Thứ tư",
+      "4": "Thứ năm",
+      "5": "Thứ sáu",
+      "6": "Thứ bảy"
+    },
+    "weekdayShort": {
+      "0": "CN",
+      "1": "T2",
+      "2": "T3",
+      "3": "T4",
+      "4": "T5",
+      "5": "T6",
+      "6": "T7"
+    }
   }
 }

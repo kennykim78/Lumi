@@ -71,6 +71,8 @@ import { ROOM_HASH } from './v2-room.js';
 /* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
 import { mountRevealStep } from './v2-room-reveal-view.js';
 import { fillPairResult } from '../pairGroupResult.js';
+import { createMeetCalculator } from '../meetCalendarPair.js';
+import { meetCalendarEntry, openMeetCalendar } from '../meetCalendar.js';
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
 export const PACK = 'step';
@@ -677,7 +679,10 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when }), labels, setRail, todays, scene,
           { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
             : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),
-            ...(flag('v2Category4') === true ? { result: paired } : {}) });
+            ...(flag('v2Category4') === true ? { result: paired } : {}),
+            ...(!room && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
+              ? { openCalendar: () => openMeetCalendar({ result: root,
+                calculate: createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -1314,6 +1319,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     if (revealGate && extra.result) {
       s.setAttribute('data-pair-result', 'true');
       fillPairResult(card, extra.result, rows, labels);
+      if (extra.openCalendar) {
+        const entry = meetCalendarEntry(extra.result.relation.flowStep, extra.openCalendar);
+        if (entry) card.appendChild(entry);
+      }
     }
     if (revealGate) {
       /* ★「구를 만지기」 — 13d ⓐ 버튼 자리(구 아래 · 걸음 맨 끝).
