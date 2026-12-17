@@ -81,6 +81,27 @@ async function newPageWithErrors(context, sink) {
   return page;
 }
 
+/** At the current viewport: no sideways scroll, no text outside the screen or cut off. */
+async function fitsAt(p, where) {
+  const hit = await p.evaluate(() => {
+    if (document.documentElement.scrollWidth > window.innerWidth) return 'page scrolls sideways';
+    for (const node of document.querySelectorAll('#app *')) {
+      const box = node.getBoundingClientRect();
+      if (!box.width || !box.height || !node.checkVisibility()) continue;
+      const own = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+      if (!own) continue;
+      // Skipped: screen-reader-only text.
+      if (node.matches('.sr-only')) continue;
+      const text = node.textContent.trim().slice(0, 40);
+      if (box.left < -1 || box.right > window.innerWidth + 1) return 'outside the screen: ' + text;
+      if (node.clientWidth && node.scrollWidth > node.clientWidth + 1
+          && getComputedStyle(node).overflowX !== 'visible') return 'clipped: ' + text;
+    }
+    return null;
+  });
+  if (hit) fail(`${where} at 320px: ${hit}`);
+}
+
 /** KR 진입 화면(v2EntryScreens): 주사위 → 카드 2장 → 보기 뒤에야 상대 생일 칸이 보인다. */
 async function passCoupleEntry(page) {
   await page.locator('[data-entry="couple"] .entry-couple__dice').click({ timeout: 10000 });
@@ -193,6 +214,9 @@ try {
   if (stepNames !== 'attract,tension,flow,understand') fail(`couple steps must be attract,tension,flow,understand, got "${stepNames}"`);
   if (steps.some((s) => s[1] < 1)) fail(`every couple step must carry text, got lengths ${JSON.stringify(steps.map((s) => s[1]))}`);
 
+  await page.setViewportSize({ width: 320, height: 800 });
+  await fitsAt(page, 'kr couple steps');
+
   ran.push('B');
 
   // ── D) 날짜 넘기기(v2DatePaging · 기본 꺼짐이라 재정의로 켠다): 내일 풀이 → 이전 = 오늘.
@@ -212,6 +236,8 @@ try {
     await p.waitForSelector('.date-paging:not([hidden])', { timeout: 10000 });
     const buttons = p.locator('.date-paging__button');
     if (await buttons.count() !== 2) fail('date paging must show two buttons');
+    await p.setViewportSize({ width: 320, height: 800 });
+    await fitsAt(p, 'kr today (tomorrow)');
     await buttons.first().click();
     await p.waitForFunction((d) => location.hash === '#/today?d=' + d, today, { timeout: 10000 });
     ran.push('D');
@@ -235,8 +261,12 @@ try {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roomId, birth, nickname }),
       });
     }
+    await p.setViewportSize({ width: 320, height: 800 });
+    await p.locator('[data-act="openBoard"]:not([disabled])').waitFor({ timeout: 15000 });
+    await fitsAt(p, 'kr party lobby');
     await p.locator('[data-act="openBoard"]:not([disabled])').click({ timeout: 15000 });
     await p.waitForSelector('[data-entry-screen="group"]', { timeout: 15000 });
+    await fitsAt(p, 'kr group entry');
     const options = p.locator('.entry-group__option');
     const count = await options.count();
     if (count < 2) fail(`group entry needs at least 2 order options, got ${count}`);
@@ -249,6 +279,7 @@ try {
     await p.locator('.entry-group__start').click();
     await p.waitForSelector('.entry-group__queue', { state: 'visible', timeout: 10000 });
     if (await p.locator('[data-entry-screen="group"]').isVisible()) fail('group entry must hide after start');
+    await fitsAt(p, 'kr group queue');
     ran.push('E');
     await c.close();
   }
@@ -273,25 +304,7 @@ try {
     await noHangul('couple entry');
     // Couple result and report at 320px: no Korean text, no clipping, no relation word used as a name.
     await p.setViewportSize({ width: 320, height: 800 });
-    const fits = async (where) => {
-      const hit = await p.evaluate(() => {
-        if (document.documentElement.scrollWidth > window.innerWidth) return 'page scrolls sideways';
-        for (const node of document.querySelectorAll('#app *')) {
-          const box = node.getBoundingClientRect();
-          if (!box.width || !box.height || !node.checkVisibility()) continue;
-          const own = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
-          if (!own) continue;
-          // Skipped: screen-reader-only text.
-          if (node.matches('.sr-only')) continue;
-          const text = node.textContent.trim().slice(0, 40);
-          if (box.left < -1 || box.right > window.innerWidth + 1) return 'outside the screen: ' + text;
-          if (node.clientWidth && node.scrollWidth > node.clientWidth + 1
-              && getComputedStyle(node).overflowX !== 'visible') return 'clipped: ' + text;
-        }
-        return null;
-      });
-      if (hit) fail(`vi ${where} at 320px: ${hit}`);
-    };
+    const fits = (where) => fitsAt(p, `vi ${where}`);
     const relationWord = JSON.parse(await readFile(join(ROOT, 'i18n', 'vi.json'), 'utf8')).couple.partnerBond;
     await p.locator('[data-role="friendBirth"]').fill('1993.11.08');
     await p.locator('[data-act="submit"]').click();
