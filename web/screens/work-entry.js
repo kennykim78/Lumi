@@ -42,16 +42,17 @@ const CHIP_ON = 'background:var(--situation-work);border:1.5px solid var(--color
 const CHIP_OFF = 'background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:13px;padding:9px 14px;border-radius:999px;cursor:pointer;';
 
 /* 서랍(플래그 v2Category4 · design_1215) — ctx.drawers 가 있을 때만 그린다. 서랍 하나 = 업무 태그 하나. */
-const DRAWER_TONE = { present: 'work', collab: 'bond', decide: 'bored', focus: 'date' };
+const DRAWER_TONE = { present: 'work', collab: 'bond', decide: 'bored', focus: 'date', school: 'bond' };
 
 function drawerNote(label, text) {
+  if (!text) return '';
   return `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 16px;"><strong style="display:block;font-size:14px;margin-bottom:4px;">${label}</strong><p style="margin:0;font-size:14px;line-height:1.6;">${esc(text)}</p></div>`;
 }
 
 function drawersHtml(drawers) {
   if (flag('v2Art')) v2ArtStyle();
   const rows = drawers.map((d) => {
-    const chip = FOCUS_CHIPS.find((ch) => ch.key === d.key);
+    const chip = d.key === 'school' ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);
     if (flag('v2Art')) return `<div data-drawer="${esc(d.key)}" class="v2-art-drawer">
               <div id="drawer-label-${esc(d.key)}" class="v2-art-drawer-label">${t(chip.labelKey)}</div>
               <div class="v2-art-cabinet">
@@ -181,7 +182,11 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
       });
     });
     drawer.querySelector('[data-more]').addEventListener('click', () => {
-      if (typeof handlers.onSubmit === 'function') handlers.onSubmit([drawer.getAttribute('data-drawer')]);
+      if (typeof handlers.onSubmit === 'function') {
+        const key = drawer.getAttribute('data-drawer');
+        if (key === 'school') handlers.onSubmit(['focus'], 'school');
+        else handlers.onSubmit([key]);
+      }
     });
   });
 

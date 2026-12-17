@@ -970,12 +970,27 @@
       "rankEmpty": "Lưu thông tin đồng nghiệp để xem điểm hợp.",
       "doLabel": "Việc cần làm hôm nay",
       "avoidLabel": "Điều cần lưu ý khi làm việc",
-      "bossLabel": "Tham khảo khi nói chuyện với cấp trên"
+      "bossLabel": "Tham khảo khi nói chuyện với cấp trên",
+      "title": "Hôm nay ở công ty",
+      "score": "Điểm công việc hôm nay",
+      "time": "Thời gian phù hợp để làm việc",
+      "colleague": "Phối hợp với đồng nghiệp",
+      "why": "Cách đọc kết quả này",
+      "whyBody": "Điểm công việc lấy từ mục công việc trong kết quả hôm nay. Điểm theo thời gian và các mục may mắn cũng lấy từ cùng kết quả. Điểm phối hợp với đồng nghiệp được tính từ ngày sinh của bạn và ngày hôm nay, không hiển thị vận trình hôm nay của người khác. Việc nên làm và điều cần chú ý thay đổi theo ngăn bạn chọn."
     },
     "dating": {
       "headline": "Hôm nay bạn có thể thử\nchủ động bắt chuyện",
       "scoreCaption": "Điểm hợp hôm nay",
       "reportCta": "Xem báo cáo chi tiết"
+    },
+    "school": {
+      "entry": "Học tập ở trường",
+      "title": "Hôm nay ở trường",
+      "score": "Điểm học tập hôm nay",
+      "time": "Thời gian phù hợp để học",
+      "preparation": "Chuẩn bị tập trung",
+      "teacher": "Khi hỏi giáo viên",
+      "whyBody": "Điểm học tập dùng cùng điểm công việc với màn hình công ty, không phải điểm được tính riêng cho trường học. Các mục thời gian và may mắn cũng dùng cùng giá trị. Hướng dẫn chuẩn bị và lưu ý lấy từ nội dung về tập trung; việc nên làm lấy từ nội dung về quyết định."
     }
   },
   "board": {

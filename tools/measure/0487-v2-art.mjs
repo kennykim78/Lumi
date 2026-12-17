@@ -22,7 +22,22 @@ const beforeResult1217=(file,text)=>{
     return t.replace(n,()=>o);
   },text);
 };
+/* Kenny 12/17: work/school result screens on branch work-school-result-1217 (on top of today-result-1217).
+   fixtures/0492-work-school-source-reverse.json = {file:[[new,old],…]} one pair per -U0 hunk against e8f18ef7.
+   Strict: first hunk's new text absent = already the older source (pass through) · otherwise every hunk must match exactly once or it throws. Runs first (newest layer). */
+const wsPairs=JSON.parse(readFileSync(new URL('./fixtures/0492-work-school-source-reverse.json',import.meta.url),'utf8'));
+export const beforeWorkSchoolSource=(file,text)=>{
+  const pairs=wsPairs[file];
+  if(!pairs)return text;
+  text=text.replaceAll('\r\n','\n');
+  if(!text.includes(pairs[0][0]))return text;
+  return pairs.reduce((t,[n,o],i)=>{
+    assert.equal(t.split(n).length,2,'0492 work-school layer: hunk '+i+' is not present exactly once — '+file);
+    return t.replace(n,()=>o);
+  },text);
+};
 export function beforeV2ArtSource(file,source) {
+  source=beforeWorkSchoolSource(file,source);
   const row=v2ArtRows.find(row=>row.file===file);
   if(!row)return source;
   const normalized=beforeBack1217(file,beforeCategory4Kr(file,beforeResult1217(file,source.replaceAll('\r\n','\n'))));

@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {beforeViContent,beforeViContentIfCurrent,viContentRows as rows,viContentLock as lock} from './0489-vi-content-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {buildViContent} from './0489-vi-content-work.mjs';
-import {beforeTodayGoodTime} from './0491-today-goodtime-copy.mjs';
+import {beforeWorkSchoolAndGoodTime} from './0492-work-school-copy.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -32,7 +32,7 @@ test('0489 C1: 17팩 1225칸, 법률과 범위 밖 바이트 및 한국어/i18n 
   }
  }
  /* 0491(오늘 결과 화면 1칸 today.goodTime)을 먼저 걷고 JSON 정본 꼴로 해시한다 — i18n 두 파일만. */
- const src=p=>/^i18n\/(ko|vi)\.json$/.test(p)?JSON.stringify(beforeTodayGoodTime(p,json(p)),null,2)+'\n':read(p);
+ const src=p=>/^i18n\/(ko|vi)\.json$/.test(p)?JSON.stringify(beforeWorkSchoolAndGoodTime(p,json(p)),null,2)+'\n':read(p);
  for(const [p,h] of Object.entries(lock.sources))assert.equal(hash(src(p)),h,p);
 });
 

@@ -138,6 +138,7 @@ import { bestChemistryType } from '../engine/summon.js';
 import { goodDirection, luckyPlace, personToMeet, mindsetHint, bossForecast, coworkerIndex, workLuckIndex } from '../engine/scenario.js';
 // 8e: 진입 focus 칩 소비(순수·엔진 0수정) — 픽 분기(workTasks 레거시 폴백 포함)·섹션 hoist.
 import { workFocusKey, workSectionOrder, pickWorkFocusContent } from './workFocus.js';
+import { workDetailContext } from './workResult.js';
 // CW-C W-A: 상황 축의 두 역할 분리(화면 선택 vs 엔진 인자) · 소개팅 챕터 salt. 엔진 0수정.
 import {
   CONTEXT_CHIPS,
@@ -2537,7 +2538,7 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack, lead = null }) 
  * 분기시키고(pickWorkFocusContent · 엔진 0수정) (b) 섹션 순서를 hoist 한다(workSectionOrder).
  * focusKey='' (미선택·no-self 폴백 폼) → 레거시 경로 바이트 동일(★freeze). 랭킹/상사(엔진
  * bossForecast)·memo('coworker:…') 캐시 키는 focus 무관 → 그대로 재사용(회귀 0). */
-async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
+async function buildWorkCtx(person, date, scenarioPack, focusKey = '', detail = null) {
   // G3: self 중복 인물 제외 — "오늘의 사람" 랭킹과 동일 버그의 다른 표면.
   //   self 생일과 같은 인물이 relation:'work' 로 저장돼 있으면 동료 케미 랭킹에 사실상
   //   자기 자신인 "분신" 행이 낀다(정보량 0). 로스터에서는 지우지 않는다.
@@ -2604,6 +2605,7 @@ async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {
     bossLabel: t('result.work.bossLabel'),
     // 8e: 선택 focus 관련 섹션을 상단으로(미선택 → 기본 순서 = 현행 바이트 동일).
     sectionOrder: workSectionOrder(focusKey),
+    ...(detail ? workDetailContext({ ...detail, person, date, scenarioPack }) : {}),
   };
 }
 
@@ -2711,6 +2713,7 @@ function renderToday() {
   // ★ CW-C R2: 화면 모듈 선택은 **라우트 값만** 본다(screenSituation 은 인자가 1개라 칩을 받을 수
   //   조차 없다). 칩으로 "일이 많아요"(→work)를 골라도 1d 화면이 3b 로 점프하지 않는다.
   const isWork = screenSituation(situation) === 'work';
+  let workMode = isWork && flag('v2Category4') && new URLSearchParams(String(location.hash).split('?')[1] || '').get('mode') === 'school' ? 'school' : 'work';
   // ★ CW-C R1: Context 칩은 **지역 상태**로만 산다. `_situation` 전역에 절대 대입하지 않는다
   //   (과거 "party 지뢰" 재현 방지) → 다음 라우트로 새지 않고 결정론이 유지된다.
   let contextChip = null; // CONTEXT_CHIPS key('meet'|'alone'|'busy') · 미선택 = null
@@ -2756,7 +2759,7 @@ function renderToday() {
   // 8e: 진입 모듈이 넘긴 focus 태그(회사만) → 정규 focusKey. 폼 폴백/기타 카테고리 → ''(레거시).
   const doReveal = async (focusTags) => {
     lastFocusTags = focusTags;
-    const focusKey = isWork ? workFocusKey(focusTags) : '';
+    const focusKey = isWork ? workFocusKey(workMode === 'school' ? ['focus'] : focusTags) : '';
     // ★ CW-C C-3: 엔진 인자·캐시 키에 쓸 실효 상황 = 칩이 있으면 칩, 없으면 라우트 렌즈.
     //   칩 미선택이면 resolveDailySituation 이 situation 을 **가공 없이 그대로** 돌려주므로
     //   시드·캐시 키 문자열이 레거시와 바이트 동일하다(freeze · 북마크 동결).
@@ -2893,7 +2896,8 @@ function renderToday() {
       //   ★ 범용 사주 오행·지수(coworker/workLuck) "더 보기" 제거(디자인 확정: 회사 결과에 범용 운세 금지).
       //   결과는 랭킹/할일·아껴둘것/상사/행동/저장으로 포커스 종결(§5.3 workGaugeSections MUST-SURVIVE 폐기).
       const person = self;
-      const workCtx = await buildWorkCtx(person, date, scenarioPack, focusKey);
+      const detailed = flag('v2Category4') === true;
+      const workCtx = await buildWorkCtx(person, date, scenarioPack, focusKey, detailed ? { daily, fortunePack: pack, mode: workMode } : null);
       const moduleEl = el('div');
       resultSlot.replaceChildren(moduleEl);
       mountWork(moduleEl, workCtx, {
@@ -2915,10 +2919,11 @@ function renderToday() {
         slots: discoverySlots,
       });
       // CW-C: 앵커(A안)는 모듈 히어로 [data-anchor] 에 **그 자리에서** 얹는다(문장 복제 0).
-      anchorIn(moduleEl);
+      if (!detailed) anchorIn(moduleEl);
       // C-4 기억 = 결과 바로 아래 문장 1줄 · 왜? 접기 = 히어로 근거 1개(화면당 1) ·
       // 내일 예고 = 항상 최하단(컴프 11d).
-      resultSlot.append(...[recentNote, whyFold, save, tomorrowNote].filter(Boolean));
+      if (detailed) resultSlot.append(...[save].filter(Boolean));
+      else resultSlot.append(...[recentNote, whyFold, save, tomorrowNote].filter(Boolean));
     } else {
       // R3 개정3 · REQ-7(1d): today.js(컴프 1d·픽셀 0-diff) 바인드 모듈 — 히어로·오행도넛·만나면·방향칩·
       //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 그 뒤 "오늘의 다른 흐름 더 보기" fold =
@@ -3069,17 +3074,27 @@ function renderToday() {
         onBack: goHome,
         onEditInfo: goSettings,
         onSelectFocus: () => {}, // 선택 시점엔 결과가 없음(표시 토글은 모듈 소유) — 소비는 onSubmit
-        onSubmit: (tags) => doReveal(tags), // 8e: focus 태그를 결과 픽·섹션 순서로 소비
+        onSubmit: (tags, mode = 'work') => {
+          workMode = flag('v2Category4') && mode === 'school' ? 'school' : 'work';
+          const params = new URLSearchParams(String(location.hash).split('?')[1] || '');
+          if (workMode === 'school') params.set('mode', 'school');
+          else params.delete('mode');
+          history.replaceState(null, '', `#/today?${params.toString()}`);
+          return doReveal(tags);
+        },
       });
       // 플래그 v2Category4 — 서랍 속 문장은 결과 화면이 고르는 것과 같은 함수·같은 날짜로 뽑는다.
       if (flag('v2Category4') === true) {
         loadScenarioPack(getLanguage()).then((scenarioPack) => {
           const person = { birth: getSelfBirth() };
           const date = todayStr();
-          mountWork(['present', 'collab', 'decide', 'focus'].map((key) => {
+          const drawers = ['present', 'collab', 'decide', 'focus'].map((key) => {
             const picked = pickWorkFocusContent(person, date, scenarioPack, workFocusKey([key]));
             return { key, doText: picked.workDo, avoidText: picked.workAvoid };
-          }));
+          });
+          const school = workDetailContext({ person, date, scenarioPack, mode: 'school' });
+          drawers.push({ key: 'school', doText: school.workDo, avoidText: school.workAvoid });
+          mountWork(drawers);
         }, () => mountWork(null));
       } else {
         mountWork(null);

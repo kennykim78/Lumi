@@ -1,0 +1,124 @@
+{
+ "web/app.js": [
+  [
+   "import { workDetailContext } from './workResult.js';\n",
+   ""
+  ],
+  [
+   "async function buildWorkCtx(person, date, scenarioPack, focusKey = '', detail = null) {\n",
+   "async function buildWorkCtx(person, date, scenarioPack, focusKey = '') {\n"
+  ],
+  [
+   "    ...(detail ? workDetailContext({ ...detail, person, date, scenarioPack }) : {}),\n",
+   ""
+  ],
+  [
+   "  let workMode = isWork && flag('v2Category4') && new URLSearchParams(String(location.hash).split('?')[1] || '').get('mode') === 'school' ? 'school' : 'work';\n",
+   ""
+  ],
+  [
+   "    const focusKey = isWork ? workFocusKey(workMode === 'school' ? ['focus'] : focusTags) : '';\n",
+   "    const focusKey = isWork ? workFocusKey(focusTags) : '';\n"
+  ],
+  [
+   "      const detailed = flag('v2Category4') === true;\n      const workCtx = await buildWorkCtx(person, date, scenarioPack, focusKey, detailed ? { daily, fortunePack: pack, mode: workMode } : null);\n",
+   "      const workCtx = await buildWorkCtx(person, date, scenarioPack, focusKey);\n"
+  ],
+  [
+   "      if (!detailed) anchorIn(moduleEl);\n",
+   "      anchorIn(moduleEl);\n"
+  ],
+  [
+   "      if (detailed) resultSlot.append(...[save].filter(Boolean));\n      else resultSlot.append(...[recentNote, whyFold, save, tomorrowNote].filter(Boolean));\n",
+   "      resultSlot.append(...[recentNote, whyFold, save, tomorrowNote].filter(Boolean));\n"
+  ],
+  [
+   "        onSubmit: (tags, mode = 'work') => {\n          workMode = flag('v2Category4') && mode === 'school' ? 'school' : 'work';\n          const params = new URLSearchParams(String(location.hash).split('?')[1] || '');\n          if (workMode === 'school') params.set('mode', 'school');\n          else params.delete('mode');\n          history.replaceState(null, '', `#/today?${params.toString()}`);\n          return doReveal(tags);\n        },\n",
+   "        onSubmit: (tags) => doReveal(tags), // 8e: focus 태그를 결과 픽·섹션 순서로 소비\n"
+  ],
+  [
+   "          const drawers = ['present', 'collab', 'decide', 'focus'].map((key) => {\n",
+   "          mountWork(['present', 'collab', 'decide', 'focus'].map((key) => {\n"
+  ],
+  [
+   "          });\n          const school = workDetailContext({ person, date, scenarioPack, mode: 'school' });\n          drawers.push({ key: 'school', doText: school.workDo, avoidText: school.workAvoid });\n          mountWork(drawers);\n",
+   "          }));\n"
+  ]
+ ],
+ "web/screens/v2-today-steps.js": [
+  [
+   "export function resultScore(parent, score, label, hero = false, meterParent = parent) {\n",
+   "function resultScore(parent, score, label, hero = false, meterParent = parent) {\n"
+  ],
+  [
+   "  return meter;\n",
+   ""
+  ],
+  [
+   "export function resultPanel(label, icon, cls = '') {\n",
+   "function resultPanel(label, icon, cls = '') {\n"
+  ],
+  [
+   "export function resultHeader(daily, person, final, { domain = 'overall', label = t('domain.overall'), kind = 'sun', sentence = daily?.fragments?.[domain] } = {}) {\n",
+   "function resultHeader(daily, person, final) {\n"
+  ],
+  [
+   "  top.appendChild(Mascot({ kind, size: 88 }));\n",
+   "  top.appendChild(Mascot({ kind: 'sun', size: 88 }));\n"
+  ],
+  [
+   "  title.textContent = label;\n",
+   "  title.textContent = t('domain.overall');\n"
+  ],
+  [
+   "  resultScore(summary, daily?.scores?.[domain], label, true, hero);\n",
+   "  resultScore(summary, daily?.scores.overall, t('domain.overall'), true, hero);\n"
+  ],
+  [
+   "    if (sentence) hero.appendChild(line('t-body', sentence));\n",
+   "    if (daily.fragments.overall) hero.appendChild(line('t-body', daily.fragments.overall));\n"
+  ],
+  [
+   "export function resultTimeline(daily, label = t('today.timeline'), { compact = false } = {}) {\n",
+   "function resultTimeline(daily) {\n"
+  ],
+  [
+   "  const panel = resultPanel(label, 'report-timeline', 'v2-today-result__timeline' + (compact ? ' v2-today-result__timeline--compact' : ''));\n",
+   "  const panel = resultPanel(t('today.timeline'), 'report-timeline', 'v2-today-result__timeline');\n"
+  ],
+  [
+   "    const meter = resultScore(item, slot.score, heading.textContent);\n    if (compact && meter) {\n      meter.children[0].style.width = '100%';\n      meter.children[0].style.height = `${slot.score}%`;\n    }\n    if (!compact && slot.fragment) item.appendChild(line('t-body', slot.fragment));\n",
+   "    resultScore(item, slot.score, heading.textContent);\n    if (slot.fragment) item.appendChild(line('t-body', slot.fragment));\n"
+  ],
+  [
+   "export function resultLucky(daily) {\n",
+   "function resultLucky(daily) {\n"
+  ],
+  [
+   "export function resultAdvice(label, text, tone = 'do', icon = 'sprout', textClass = '') {\n  if (!text) return null;\n  const panel = resultPanel(label, icon, `v2-today-result__${tone}`);\n  panel.appendChild(line(`t-body ${textClass}`.trim(), text));\n  return panel;\n}\n\n",
+   ""
+  ],
+  [
+   "      const doCard = resultAdvice(t('v2steps.rc41.doToday'), drawnTexts[1].meaning, 'do', 'sprout', 'rc41-do-today');\n      if (doCard) s4.appendChild(doCard);\n",
+   "      const doCard = resultPanel(t('v2steps.rc41.doToday'), 'sprout', 'v2-today-result__do');\n      doCard.appendChild(line('t-body rc41-do-today', drawnTexts[1].meaning));\n      s4.appendChild(doCard);\n"
+  ]
+ ],
+ "web/screens/work-entry.js": [
+  [
+   "const DRAWER_TONE = { present: 'work', collab: 'bond', decide: 'bored', focus: 'date', school: 'bond' };\n",
+   "const DRAWER_TONE = { present: 'work', collab: 'bond', decide: 'bored', focus: 'date' };\n"
+  ],
+  [
+   "  if (!text) return '';\n",
+   ""
+  ],
+  [
+   "    const chip = d.key === 'school' ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);\n",
+   "    const chip = FOCUS_CHIPS.find((ch) => ch.key === d.key);\n"
+  ],
+  [
+   "      if (typeof handlers.onSubmit === 'function') {\n        const key = drawer.getAttribute('data-drawer');\n        if (key === 'school') handlers.onSubmit(['focus'], 'school');\n        else handlers.onSubmit([key]);\n      }\n",
+   "      if (typeof handlers.onSubmit === 'function') handlers.onSubmit([drawer.getAttribute('data-drawer')]);\n"
+  ]
+ ]
+}

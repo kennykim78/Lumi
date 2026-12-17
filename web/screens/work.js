@@ -42,6 +42,8 @@
 //    shareTodayCard situation=work + GA4. 여기선 호출만.)
 
 import { t } from '../i18nClient.js';
+import { resultHeader, resultPanel, resultScore, resultTimeline, resultLucky, resultAdvice } from './v2-today-steps.js';
+import { ensureV2Styles, line } from './v2-skeleton-bits.js';
 
 /* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
 function esc(v) {
@@ -186,7 +188,12 @@ ${body}
  * @param {{onBack?:Function,onCopyMent?:Function,onShare?:Function}} [handlers]
  */
 export function mountWork(container, ctx, handlers = {}) {
-  container.innerHTML = workHtml(ctx);
+  if (ctx?.detailed) {
+    ensureV2Styles();
+    container.replaceChildren(workDetailView(ctx));
+  } else {
+    container.innerHTML = workHtml(ctx);
+  }
 
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
@@ -195,4 +202,68 @@ export function mountWork(container, ctx, handlers = {}) {
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="copy"]', handlers.onCopyMent);
   wire('[data-act="share"]', handlers.onShare);
+}
+
+/** Shared result components retain the today result's tokens and accessible score meters. */
+export function workDetailView(c) {
+  const school = c.mode === 'school';
+  const root = document.createElement('div');
+  root.className = 'v2-steps--today v2-work-result';
+  root.setAttribute('data-subject', 'self');
+  root.setAttribute('data-mode', school ? 'school' : 'work');
+  const header = document.createElement('header');
+  header.className = 'v2-work-result__header';
+  const button = (action, label) => {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'tap-hit';
+    node.setAttribute('data-act', action);
+    node.textContent = label;
+    return node;
+  };
+  const back = button('back', '‹');
+  back.setAttribute('aria-label', t('common.back'));
+  header.appendChild(back);
+  const title = document.createElement('h1');
+  title.textContent = (school ? t('result.school.title') : t('result.work.title'));
+  header.appendChild(title);
+  header.appendChild(button('share', t('result.share')));
+  root.appendChild(header);
+  const hero = resultHeader(c.daily, c.person, '', {
+    domain: 'work', label: (school ? t('result.school.score') : t('result.work.score')),
+    kind: 'block', sentence: c.headline,
+  });
+  hero.setAttribute('data-anchor', 'hero');
+  root.appendChild(hero);
+  const append = node => { if (node) root.appendChild(node); };
+  append(resultTimeline(c.daily, (school ? t('result.school.time') : t('result.work.time')), { compact: true }));
+  if (school) {
+    append(resultAdvice(t('result.school.preparation'), c.preparation, 'domain', 'domain-work'));
+    append(resultAdvice(t('result.school.teacher'), c.teacher, 'domain', 'domain-love'));
+  } else {
+    if (Number.isFinite(c.colleagueScore) || c.colleagueLine) {
+      const colleague = resultPanel(t('result.work.colleague'), 'domain-love', 'v2-today-result__domain');
+      colleague.setAttribute('data-domain', 'colleague');
+      resultScore(colleague, c.colleagueScore, t('result.work.colleague'));
+      if (c.colleagueLine) colleague.appendChild(line('t-body', c.colleagueLine));
+      append(colleague);
+    }
+    append(resultAdvice(t('result.work.bossLabel'), c.boss, 'domain', 'domain-work'));
+  }
+  append(resultAdvice(t('scenario.drawer.doLabel'), c.workDo));
+  append(resultAdvice(t('scenario.drawer.avoidLabel'), c.workAvoid, 'avoid', 'report-overview'));
+  append(resultLucky(c.daily));
+  const why = document.createElement('details');
+  why.className = 'rc41-why v2-work-result__why';
+  const summary = document.createElement('summary');
+  summary.textContent = t('result.work.why');
+  why.appendChild(summary);
+  why.appendChild(line('t-body', (school ? t('result.school.whyBody') : t('result.work.whyBody'))));
+  append(why);
+  if (c.ment) {
+    const action = resultAdvice(t('today.action'), c.ment, 'action', 'sprout');
+    action.appendChild(button('copy', t('signal.action.copy')));
+    append(action);
+  }
+  return root;
 }

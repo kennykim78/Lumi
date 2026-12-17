@@ -146,3 +146,4 @@
 | `0466-copy113c.json` | 11-3c — 문구 7칸 전후(file·key·before·after; timeline 3·tarot 2·ritual 2) + 팩 버전 3(timeline 3→4·tarot 5→6·ritual 1→2) + 대상 밖 값 보존 지문(file·count·sha256) + 겹침 목록(빈 배열) | 전후 사슬·행 7 고정 | 11-3c 판정서(261211_1650_judge113c) | `0466-copy113c-copy.test.mjs` |
 | `0487-v2-art-source.json` | `tools/measure/0487-v2-art.mjs` | v2Art 변경 전 소스와 승인 후 해시 | 12/16 구현 시작 파일 보존 + 승인 변경 해시 | `0487-v2-art.test.mjs` |
 | `0487-today-result-reverse.json` | `tools/measure/0487-v2-art.mjs` | 오늘 결과 화면(4단계) 변경을 되돌리는 [새,옛] 글 쌍 | 12/17 `v2-today-steps.js` 를 main 과 비교한 diff 조각별 · 그 파일이 또 바뀌면 다시 만든다 | `0487-v2-art.test.mjs` |
+| `0492-work-school-source-reverse.json` | `tools/measure/0487-v2-art.mjs` | 회사·학교 결과 화면 변경을 되돌리는 파일별 [새,옛] 글 쌍 | 12/17 `app.js`·`v2-today-steps.js`·`work-entry.js` 를 e8f18ef7 과 비교한 -U0 조각별 · 그 파일이 또 바뀌면 다시 만든다 | `0487-v2-art.test.mjs` · `0451-w14-copy.test.mjs` |

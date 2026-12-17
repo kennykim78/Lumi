@@ -457,7 +457,7 @@ const RESULT_BANDS = { good: 'band.good', mid: 'band.mid', caution: 'band.cautio
 const hasScore = value => Number.isFinite(value) && value >= 0 && value <= 100;
 
 // 점수는 fortune 출력 그대로다. judgeToday의 favor를 백분율로 바꾸지 않는다.
-function resultScore(parent, score, label, hero = false, meterParent = parent) {
+export function resultScore(parent, score, label, hero = false, meterParent = parent) {
   if (!hasScore(score)) return;
   const band = toBand(score);
   const row = document.createElement('div');
@@ -480,9 +480,10 @@ function resultScore(parent, score, label, hero = false, meterParent = parent) {
   fill.style.width = `${score}%`;
   meter.appendChild(fill);
   meterParent.appendChild(meter);
+  return meter;
 }
 
-function resultPanel(label, icon, cls = '') {
+export function resultPanel(label, icon, cls = '') {
   const panel = document.createElement('section');
   panel.className = `v2-today-result__panel ${cls}`.trim();
   const heading = document.createElement('h2');
@@ -495,21 +496,21 @@ function resultPanel(label, icon, cls = '') {
   return panel;
 }
 
-function resultHeader(daily, person, final) {
+export function resultHeader(daily, person, final, { domain = 'overall', label = t('domain.overall'), kind = 'sun', sentence = daily?.fragments?.[domain] } = {}) {
   const hero = document.createElement('div');
   hero.className = 'v2-step__final-card v2-today-result__hero';
   const top = document.createElement('div');
   top.className = 'v2-today-result__hero-top';
-  top.appendChild(Mascot({ kind: 'sun', size: 88 }));
+  top.appendChild(Mascot({ kind, size: 88 }));
   const summary = document.createElement('div');
   summary.className = 'v2-today-result__hero-summary';
   const title = document.createElement('h2');
   title.className = 't-h2 v2-step__final-label';
-  title.textContent = t('domain.overall');
+  title.textContent = label;
   summary.appendChild(title);
   top.appendChild(summary);
   hero.appendChild(top);
-  resultScore(summary, daily?.scores.overall, t('domain.overall'), true, hero);
+  resultScore(summary, daily?.scores?.[domain], label, true, hero);
   if (daily) {
     const chips = document.createElement('div');
     chips.className = 'v2-today-result__chips';
@@ -519,7 +520,7 @@ function resultHeader(daily, person, final) {
     chip.setAttribute('data-element', element);
     chips.appendChild(chip);
     hero.appendChild(chips);
-    if (daily.fragments.overall) hero.appendChild(line('t-body', daily.fragments.overall));
+    if (sentence) hero.appendChild(line('t-body', sentence));
   } else {
     hero.appendChild(explainedLine('t-h2 v2-step__final', final));
   }
@@ -541,10 +542,10 @@ function resultDomains(daily) {
   return cards;
 }
 
-function resultTimeline(daily) {
+export function resultTimeline(daily, label = t('today.timeline'), { compact = false } = {}) {
   const slots = (daily?.timeline || []).filter(slot => RESULT_SLOTS[slot.slot] && hasScore(slot.score));
   if (!slots.length) return null;
-  const panel = resultPanel(t('today.timeline'), 'report-timeline', 'v2-today-result__timeline');
+  const panel = resultPanel(label, 'report-timeline', 'v2-today-result__timeline' + (compact ? ' v2-today-result__timeline--compact' : ''));
   for (const slot of slots) {
     const item = document.createElement('div');
     item.className = 'v2-today-result__slot';
@@ -552,14 +553,18 @@ function resultTimeline(daily) {
     const heading = document.createElement('h3');
     heading.textContent = t(RESULT_SLOTS[slot.slot]);
     item.appendChild(heading);
-    resultScore(item, slot.score, heading.textContent);
-    if (slot.fragment) item.appendChild(line('t-body', slot.fragment));
+    const meter = resultScore(item, slot.score, heading.textContent);
+    if (compact && meter) {
+      meter.children[0].style.width = '100%';
+      meter.children[0].style.height = `${slot.score}%`;
+    }
+    if (!compact && slot.fragment) item.appendChild(line('t-body', slot.fragment));
     panel.appendChild(item);
   }
   return panel;
 }
 
-function resultLucky(daily) {
+export function resultLucky(daily) {
   if (!daily) return null;
   const slots = (daily.timeline || []).filter(slot => RESULT_SLOTS[slot.slot] && hasScore(slot.score));
   const best = slots.reduce((top, slot) => !top || slot.score > top.score ? slot : top, null);
@@ -583,6 +588,13 @@ function resultLucky(daily) {
     grid.appendChild(tile);
   }
   panel.appendChild(grid);
+  return panel;
+}
+
+export function resultAdvice(label, text, tone = 'do', icon = 'sprout', textClass = '') {
+  if (!text) return null;
+  const panel = resultPanel(label, icon, `v2-today-result__${tone}`);
+  panel.appendChild(line(`t-body ${textClass}`.trim(), text));
   return panel;
 }
 
@@ -1070,9 +1082,8 @@ export function renderV2TodaySteps(person, when) {
       if (timeline) s4.appendChild(timeline);
       const lucky = resultLucky(daily);
       if (lucky) s4.appendChild(lucky);
-      const doCard = resultPanel(t('v2steps.rc41.doToday'), 'sprout', 'v2-today-result__do');
-      doCard.appendChild(line('t-body rc41-do-today', drawnTexts[1].meaning));
-      s4.appendChild(doCard);
+      const doCard = resultAdvice(t('v2steps.rc41.doToday'), drawnTexts[1].meaning, 'do', 'sprout', 'rc41-do-today');
+      if (doCard) s4.appendChild(doCard);
       // 오늘 결과에 전용 주의 문장이 없다. 회사용 주의 문구를 빌려 채우지 않는다.
       s4.appendChild(why);
       if (texts.instrument === 'dice') {
