@@ -8,6 +8,8 @@
 
 | 파일 | 주인 자 | 무엇 | 손/생성 | 지키는 잠금 |
 |---|---|---|---|---|
+| `0494-meet-calendar-source.json` | `tools/measure/0494-meet-calendar-copy.mjs` | 달력 추가 전 소스 SHA-256 | 0494 구현 전 기준선 유지 | `0494-meet-calendar-copy.test.mjs` 원본 해시·뮤테이션 거부 |
+| `0494-meet-calendar-wiring.json` | `tools/measure/0494-meet-calendar-copy.mjs` | 달력 라우트·결과 연결의 [새, 옛] 소스 쌍 | 12/17 지연 로드 반영, 옛 소스 불변 | `0494-meet-calendar-copy.test.mjs` 엄격 역변환·멱등성 |
 | `0451-copy-plain-required.json` | `tools/copy-plain.mjs` | W9 독립 필수 strict 주소·대상 파일 하한. 필수 ⊆ 현재이며 기준선에서 함께 삭제해도 FAIL | W9 시작 기준선에서 1회 동결, 자동 재생성 금지 | `0451-copy-plain-gate.test.mjs` G8/G10/G13 |
 | `0451-copy-plain-ceilings.json` | `tools/copy-plain.mjs` | W9 파일·키·규칙별 허용 횟수 잠금 상한. 현재 ≤ 상한, 미등재 상한 0 | W9 시작 기준선에서 1회 동결, 자동 재생성 금지 | `0451-copy-plain-gate.test.mjs` G9/G11/G12/G13 |
 | `0451-couple-before.json` | `tools/measure/0451-couple-copy.test.mjs` | W2 정정 전 키/타입과 범위 밖 값의 해시 및 이전 상태 자료 | 병행 작업 산출(생성 경위 미확인) | `0451-couple-copy.test.mjs` — W5는 등재만 확인, 해당 문구 시험 미실행 |

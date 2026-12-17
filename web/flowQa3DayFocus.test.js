@@ -42,7 +42,7 @@ function dayHarness() {
     renderBirthGate: () => ({ gate: true }), renderToday: () => ({ v1: true }),
     renderSettings: () => ({ settings: true }), parseQuery: q => Object.fromEntries(new URLSearchParams(q)),
     todayShell, situationEmphasis: () => null,
-    clearToasts() {}, runCleanup() {}, flushDropOff() {}, updateTabBar() {}, nextOrigin() {} };
+    clearToasts() {}, runCleanup() {}, flushDropOff() {}, updateTabBar() {}, nextOrigin() {}, syncMeetCalendarRoute() {} };
   const source = `${between(app, 'let _homeRenderedDate', 'function mount()')}
     let _onboardingAfterDelete = false, _originTab, _prevTabPath, _situation, _todayEmphasis, _resultOpen;
     function renderHome() { _homeRenderedDate = todayStr(); return { home: true }; }

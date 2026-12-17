@@ -23,6 +23,9 @@ import { t } from '../i18nClient.js';
  */
 export const DOOR_HASH = '#/v2';
 
+// Result-only destination; it is not a standalone door entry.
+export const MEET_CALENDAR_HASH = '#/v2/meet-calendar';
+
 /** ★바깥이 읽는 자리 — 문이 내놓는 링크(하네스가 이 이름으로 센다). */
 export const DOOR_LINK_ATTR = 'data-door';
 

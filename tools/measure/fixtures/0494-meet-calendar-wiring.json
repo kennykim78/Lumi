@@ -1,7 +1,7 @@
 {
   "web/app.js": [
     [
-      "/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */\nimport { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';\nimport { MEET_RESULT_HASH, renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './meetCalendar.js';\nimport { renderV2CuriousSteps } from './screens/v2-curious-steps.js';\nimport { renderV2ReportSections } from './screens/v2-report-sections.js';\n",
+      "/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */\nimport { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';\nimport { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './screens/v2-couple-steps.js';\nimport { renderV2CuriousSteps } from './screens/v2-curious-steps.js';\nimport { renderV2ReportSections } from './screens/v2-report-sections.js';\n",
       "/* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */\nimport { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';\nimport { renderV2CuriousSteps } from './screens/v2-curious-steps.js';\nimport { renderV2ReportSections } from './screens/v2-report-sections.js';\n"
     ],
     [
@@ -13,7 +13,7 @@
       " */\nfunction renderV2CoupleStepsRoute(queryStr = '') {\n  const birth = getSelfBirth();\n  if (!birth) return renderBirthGate();\n"
     ],
     [
-      "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', MEET_RESULT_HASH);\n        return renderV2CoupleStepsRoute();\n      }));\n      /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */\n      if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));\n",
+      "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n        return renderV2CoupleStepsRoute();\n      }));\n      /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */\n      if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));\n",
       "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */\n      if (seg[1] === 'curious') return () => bleedV2Face(renderV2CuriousSteps(todayStr()));\n"
     ],
     [
@@ -23,16 +23,20 @@
   ],
   "web/screens/v2-couple-steps.js": [
     [
-      "import { mountRevealStep } from './v2-room-reveal-view.js';\nimport { fillPairResult } from '../pairGroupResult.js';\nimport { createMeetCalculator } from '../meetCalendarPair.js';\nimport { meetCalendarEntry, openMeetCalendar } from '../meetCalendar.js';\n\n/** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */\n",
+      "import { mountRevealStep } from './v2-room-reveal-view.js';\nimport { fillPairResult } from '../pairGroupResult.js';\n// Calendar code is optional and loaded only for an enabled, local pair result.\nlet meetCalendarApi = null;\nasync function loadMeetCalendar() {\n  try {\n    const [calendar, pair] = await Promise.all([import('../meetCalendar.js'), import('../meetCalendarPair.js')]);\n    meetCalendarApi = calendar;\n    return pair;\n  } catch (error) {\n    console.error('meetCalendar: load failed', error);\n    return null;\n  }\n}\nexport function dropMeetCalendar() { meetCalendarApi?.dropMeetCalendar(); }\nexport function syncMeetCalendarRoute(hash) { meetCalendarApi?.syncMeetCalendarRoute(hash); }\nexport function takeMeetCalendarResult() { return meetCalendarApi?.takeMeetCalendarResult() || null; }\nexport function renderMeetCalendarRoute(today, onMissing) {\n  return meetCalendarApi ? meetCalendarApi.renderMeetCalendarRoute(today, onMissing) : onMissing();\n}\n\n/** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */\n",
       "import { mountRevealStep } from './v2-room-reveal-view.js';\nimport { fillPairResult } from '../pairGroupResult.js';\n\n/** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */\n"
     ],
     [
-      "          { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }\n            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired } : {}),\n            ...(!room && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep\n              ? { openCalendar: () => openMeetCalendar({ result: root,\n                calculate: createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });\n      };\n      /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */\n",
+      "          { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }\n            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired } : {}),\n            ...(!room && calendarPair && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep\n              ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,\n                calculate: calendarPair.createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });\n      };\n      /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */\n",
       "          { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }\n            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired } : {}) });\n      };\n      /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */\n"
     ],
     [
-      "      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels);\n      if (extra.openCalendar) {\n        const entry = meetCalendarEntry(extra.result.relation.flowStep, extra.openCalendar);\n        if (entry) card.appendChild(entry);\n      }\n    }\n    if (revealGate) {\n",
+      "      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels);\n      if (extra.openCalendar) {\n        const entry = meetCalendarApi.meetCalendarEntry(extra.result.relation.flowStep, extra.openCalendar);\n        if (entry) card.appendChild(entry);\n      }\n    }\n    if (revealGate) {\n",
       "      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels);\n    }\n    if (revealGate) {\n"
+    ],
+    [
+      "!room && getLanguage() === 'ko' ? loadTomorrowPack() : null,\n      !room && flag('v2Category4') === true && flag('v2MeetCalendar') === true ? loadMeetCalendar() : null\n    ]).then(([pack, tarotPack, altPack, discoveryPack, calendarPair]) => {",
+      "!room && getLanguage() === 'ko' ? loadTomorrowPack() : null]).then(([pack, tarotPack, altPack, discoveryPack]) => {"
     ]
   ]
 }

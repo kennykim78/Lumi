@@ -224,7 +224,7 @@ import { mountShareSheet, tierLabel } from './screens/share-sheet.js';
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 /* ★뼈대(`0282` §3) — 문 뒤의 `#/v2/couple`·`#/v2/curious`. ⛔v1 라우트 무접촉. */
 import { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved, COUPLE_DOOR_FLAG } from './screens/v2-couple-steps.js';
-import { MEET_RESULT_HASH, renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './meetCalendar.js';
+import { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './screens/v2-couple-steps.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
@@ -8918,7 +8918,7 @@ function resolve(hash) {
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);
       if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {
-        history.replaceState(null, '', MEET_RESULT_HASH);
+        history.replaceState(null, '', coupleDoorHash());
         return renderV2CoupleStepsRoute();
       }));
       /* ★뼈대(`0282` §3) — `#/v2/curious`. ⚠️**나를 안 묻는다**(그 사람만 본다) ⇒ 생일 게이트 0. */

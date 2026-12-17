@@ -16,7 +16,8 @@ import { BoardView } from './boardView.js';
 import { _resetQueueMemoryForTest } from './boardQueue.js';
 import { fillPairResult } from './pairGroupResult.js';
 import { coupleStepTexts, renderV2CoupleSteps, pickTwo, judgeCouple } from './screens/v2-couple-steps.js';
-import { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar, MEET_CALENDAR_HASH, MEET_RESULT_HASH } from './meetCalendar.js';
+import { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './screens/v2-couple-steps.js';
+import { MEET_CALENDAR_HASH, MEET_RESULT_HASH } from './meetCalendar.js';
 import { createMeetCalculator } from './meetCalendarPair.js';
 import { lunarToSolar } from '../engine/lunar.js';
 import { LUNAR_TABLE } from '../locale/kr/lunarTable.js';
@@ -219,6 +220,16 @@ test('group queue still reveals activities before ranking and all-share; result 
   assert.equal(root.children.find(n => n.textContent === t('board.shareAll')).hidden, false);
   root.disposeQueue();
   assert.equal(JSON.stringify(board), before);
+});
+
+test('meet calendar: route before lazy loading returns to entry without held state', async () => {
+  await env();
+  _setFlagsForTest({ v2MeetCalendar: true });
+  const entry = new Node('section');
+  assert.equal(renderMeetCalendarRoute(date, () => entry), entry);
+  syncMeetCalendarRoute(MEET_CALENDAR_HASH);
+  dropMeetCalendar();
+  assert.equal(takeMeetCalendarResult(), null);
 });
 
 async function calendarPair({ enabled = true, category = true, me = person, them = partner, room = null } = {}) {

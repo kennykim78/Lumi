@@ -1866,7 +1866,7 @@
     "previousSymbol": "‹",
     "nextSymbol": "›",
     "top": "이달의 추천 날짜",
-    "dayLabel": "{date}, {band}",
+    "dayLabel": "{date}, 만남 궁합: {band}",
     "legend": "날짜마다 두 사람이 만날 때의 궁합을 표시했어요.",
     "noTop": "이번 달에는 특별히 추천할 날이 없어요.",
     "band": {

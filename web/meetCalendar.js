@@ -3,8 +3,9 @@ import { t } from './i18nClient.js';
 import { flag } from './flags.js';
 import { backButton, ensureV2Styles } from './screens/v2-skeleton-bits.js';
 
-export const MEET_CALENDAR_HASH = '#/v2/meet-calendar';
-export const MEET_RESULT_HASH = '#/v2/couple';
+import { DOORS, MEET_CALENDAR_HASH } from './screens/v2-door.js';
+export { MEET_CALENDAR_HASH };
+export const MEET_RESULT_HASH = DOORS.find(door => door.id === 'couple').hash;
 let held = null;
 
 export function dropMeetCalendar() { held = null; }
@@ -146,7 +147,7 @@ export function renderMeetCalendar({ today, calculate, onBack }) {
   selected.setAttribute('aria-atomic', 'true');
   selected.hidden = true;
   root.appendChild(selected);
-  root.appendChild(node('h2', 't-h2', t('meetCalendar.top')));
+  root.appendChild(node('h2', 't-h2 meet-calendar__top-title', t('meetCalendar.top')));
   const top = node('ol', 'meet-calendar__top');
   root.appendChild(top);
   const noTop = node('p', 't-body', t('meetCalendar.noTop'));

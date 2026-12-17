@@ -11,6 +11,12 @@ import { judgeCouple, coupleStepTexts, pickTwo } from './screens/v2-couple-steps
 import { pairDeckId } from '../engine/tarot2/spread.js';
 import { FLOW_COUPLE_BY_BAND } from './v2CoupleKeys.js';
 import { rotateLine } from './v2CoupleRotate.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
+
+function attribute(node, key) {
+  const attrs = strictKeys(node.attrs, Object.keys(node.attrs), 'meetCalendar DOM attributes');
+  return attrs[key];
+}
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const a = { id: 'self-calendar', nickname: '나', birth: '1990-05-17', hour: 10 };
@@ -143,22 +149,22 @@ test('DOM cells, month boundaries, top three, day card, back callback, and both 
       assert.equal(next.disabled, false);
       const weekdays = byClass(root, 'meet-calendar__weekday');
       assert.deepEqual(weekdays.map(n => n.textContent), locale === 'ko' ? ['일', '월', '화', '수', '목', '금', '토'] : ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']);
-      weekdays.forEach((n, i) => assert.equal(n.attrs['aria-label'], t(`meetCalendar.weekday.${i}`)));
+      weekdays.forEach((n, i) => assert.equal(attribute(n, 'aria-label'), t(`meetCalendar.weekday.${i}`)));
       const currentMonth = JSON.stringify(serialize(root));
       previous.click();
       assert.equal(JSON.stringify(serialize(root)), currentMonth);
-      assert.deepEqual(byClass(root, 'meet-calendar__recommendation').map(n => n.attrs['data-date']),
+      assert.deepEqual(byClass(root, 'meet-calendar__recommendation').map(n => attribute(n, 'data-date')),
         topMeetDays(monthDays(today.slice(0, 7), calculate), today).map(day => day.date));
       const picked = days[0];
       picked.click();
       const detail = byClass(root, 'meet-calendar__detail')[0];
       assert.equal(detail.hidden, false);
-      assert.equal(detail.children[1].textContent, t(`meetCalendar.band.${meetBand(calculate(picked.attrs['data-date']).flowStep.to)}`));
-      assert.equal(detail.children[2].textContent, calculate(picked.attrs['data-date']).line);
-      assert.equal(picked.attrs['aria-pressed'], 'true');
-      assert.ok(picked.attrs['aria-label'].includes(t(`meetCalendar.band.${monthDays(today.slice(0, 7), calculate)[0].band}`)));
+      assert.equal(detail.children[1].textContent, t(`meetCalendar.band.${meetBand(calculate(attribute(picked, 'data-date')).flowStep.to)}`));
+      assert.equal(detail.children[2].textContent, calculate(attribute(picked, 'data-date')).line);
+      assert.equal(attribute(picked, 'aria-pressed'), 'true');
+      assert.ok(attribute(picked, 'aria-label').includes(t(`meetCalendar.band.${monthDays(today.slice(0, 7), calculate)[0].band}`)));
       days[1].click();
-      assert.equal(picked.attrs['aria-pressed'], 'false');
+      assert.equal(attribute(picked, 'aria-pressed'), 'false');
       next.click();
       assert.equal(next.disabled, true);
       assert.equal(previous.disabled, false);
@@ -166,7 +172,7 @@ test('DOM cells, month boundaries, top three, day card, back callback, and both 
       const nextMonth = JSON.stringify(serialize(root));
       next.click();
       assert.equal(JSON.stringify(serialize(root)), nextMonth);
-      assert.ok(byClass(root, 'meet-calendar__day').every(n => n.attrs['data-date'].startsWith(monthAt(today, 1))));
+      assert.ok(byClass(root, 'meet-calendar__day').every(n => attribute(n, 'data-date').startsWith(monthAt(today, 1))));
       previous.click();
       assert.equal(byClass(root, 'meet-calendar__day').length, count);
       assert.equal(previous.disabled, true);
@@ -197,7 +203,7 @@ test('zero, one or two qualifying days never padded with ordinary/careful days',
   assert.equal(byClass(root, 'meet-calendar__recommendation').length, 0);
   assert.equal(byClass(root, 'meet-calendar__top')[0].hidden, true);
   assert.ok(root.children.some(n => n.textContent === t('meetCalendar.noTop') && !n.hidden));
-  assert.ok(byClass(root, 'meet-calendar__day').every(n => n.children[1].attrs['data-band'] === 'mid'), 'positive step does not imply a good final band');
+  assert.ok(byClass(root, 'meet-calendar__day').every(n => attribute(n.children[1], 'data-band') === 'mid'), 'positive step does not imply a good final band');
   const days = monthDays('2026-12', date => ({ ...ordinary(date), flowStep: {
     from: 'good', to: ['2026-12-17', '2026-12-19'].includes(date) ? 'smooth' : 'caution', s: 2, step: -1,
   }}));

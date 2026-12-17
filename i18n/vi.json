@@ -1864,7 +1864,7 @@
     "previousSymbol": "‹",
     "nextSymbol": "›",
     "top": "Ngày gợi ý trong tháng",
-    "dayLabel": "{date}, {band}",
+    "dayLabel": "{date}, độ hòa hợp khi gặp nhau: {band}",
     "legend": "Các ký hiệu thể hiện mức độ hòa hợp khi hai người gặp nhau vào từng ngày.",
     "noTop": "Tháng này không có ngày nào nổi bật để gợi ý.",
     "band": {

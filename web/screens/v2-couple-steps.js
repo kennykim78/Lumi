@@ -71,8 +71,24 @@ import { ROOM_HASH } from './v2-room.js';
 /* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
 import { mountRevealStep } from './v2-room-reveal-view.js';
 import { fillPairResult } from '../pairGroupResult.js';
-import { createMeetCalculator } from '../meetCalendarPair.js';
-import { meetCalendarEntry, openMeetCalendar } from '../meetCalendar.js';
+// Calendar code is optional and loaded only for an enabled, local pair result.
+let meetCalendarApi = null;
+async function loadMeetCalendar() {
+  try {
+    const [calendar, pair] = await Promise.all([import('../meetCalendar.js'), import('../meetCalendarPair.js')]);
+    meetCalendarApi = calendar;
+    return pair;
+  } catch (error) {
+    console.error('meetCalendar: load failed', error);
+    return null;
+  }
+}
+export function dropMeetCalendar() { meetCalendarApi?.dropMeetCalendar(); }
+export function syncMeetCalendarRoute(hash) { meetCalendarApi?.syncMeetCalendarRoute(hash); }
+export function takeMeetCalendarResult() { return meetCalendarApi?.takeMeetCalendarResult() || null; }
+export function renderMeetCalendarRoute(today, onMissing) {
+  return meetCalendarApi ? meetCalendarApi.renderMeetCalendarRoute(today, onMissing) : onMissing();
+}
 
 /** 이 화면이 쓰는 팩 이름 하나(카드 이름만 `tarot` 팩에서 온다). */
 export const PACK = 'step';
@@ -602,7 +618,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     currentName = labels.them;
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(ALT_PACK),
       /* 내일 예고 문장 팩 — 한국어만 · 두 사람 방 안에서는 안 쓴다. 못 실으면 그 한 줄만 빠진다. */
-      !room && getLanguage() === 'ko' ? loadTomorrowPack() : null]).then(([pack, tarotPack, altPack, discoveryPack]) => {
+      !room && getLanguage() === 'ko' ? loadTomorrowPack() : null,
+      !room && flag('v2Category4') === true && flag('v2MeetCalendar') === true ? loadMeetCalendar() : null
+    ]).then(([pack, tarotPack, altPack, discoveryPack, calendarPair]) => {
       /* ★다른 표현 팩을 못 실은 날은 원래 문장이 선다(rotateLine — alt null). 걸음 팩 · 타로 팩은 앞 판 그대로 필수. */
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
@@ -680,9 +698,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
             : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),
             ...(flag('v2Category4') === true ? { result: paired } : {}),
-            ...(!room && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
-              ? { openCalendar: () => openMeetCalendar({ result: root,
-                calculate: createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
+            ...(!room && calendarPair && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
+              ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,
+                calculate: calendarPair.createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();
@@ -1320,7 +1338,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       s.setAttribute('data-pair-result', 'true');
       fillPairResult(card, extra.result, rows, labels);
       if (extra.openCalendar) {
-        const entry = meetCalendarEntry(extra.result.relation.flowStep, extra.openCalendar);
+        const entry = meetCalendarApi.meetCalendarEntry(extra.result.relation.flowStep, extra.openCalendar);
         if (entry) card.appendChild(entry);
       }
     }

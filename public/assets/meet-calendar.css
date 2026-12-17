@@ -31,5 +31,6 @@
   background: var(--v2-surface-card); border: var(--border-hairline-width) solid var(--v2-line-default);
   border-radius: var(--v2-radius-card); padding: var(--v2-space-card); overflow-wrap: anywhere;
 }
+.meet-calendar__top-title { margin-block: var(--space-xl) var(--v2-gap-16); }
 .meet-calendar__top { padding: 0; list-style: none; display: grid; gap: var(--v2-gap-8); }
 .meet-calendar__nav button:disabled { color: var(--color-text-disabled); background: var(--v2-surface-page); opacity: .45; cursor: default; }
