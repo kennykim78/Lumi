@@ -312,6 +312,14 @@ try {
     if (!(await p.locator('#app').innerText()).trim()) fail('vi today rendered nothing');
     await noHangul('today');
     await fits('today');
+    // Saved screens (the couple result above left entries), ritual cards and settings.
+    for (const route of ['history', 'people', 'ritual', 'settings']) {
+      await p.evaluate((r) => { location.hash = '#/' + r; }, route);
+      await p.waitForTimeout(1000);
+      if (!(await p.locator('#app').innerText()).trim()) fail(`vi ${route} rendered nothing`);
+      await noHangul(route);
+      await fits(route);
+    }
     // Group board at 320px: create a room, two guests join, open the board.
     await p.evaluate(() => { location.hash = '#/party'; });
     await p.locator('[data-act="create"]').click({ timeout: 10000 });
