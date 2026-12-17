@@ -1752,7 +1752,9 @@
       "title": "Dòng chảy hôm nay",
       "prompt": "Chạm vào lá bài và công cụ",
       "help": "Chọn các lá bài rồi chạm vào công cụ để xem lời giải.",
-      "view": "Xem lời giải hôm nay"
+      "view": "Xem lời giải hôm nay",
+      "header": "Vận may hôm nay",
+      "card": "Lá bài hôm nay"
     },
     "friend": {
       "tabSelf": "Tôi và bạn",

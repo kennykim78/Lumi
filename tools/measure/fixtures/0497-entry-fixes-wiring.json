@@ -1,0 +1,15 @@
+{
+  "web/screens/v2-today-steps.js": {
+    "marker": "dressTodayEntryHead",
+    "pairs": [
+      ["\nimport { dressTodayEntryHead } from '../todayEntry.js';", ""],
+      ["\n  dressTodayEntryHead(head, headRow);", ""]
+    ]
+  },
+  "web/boardView.js": {
+    "marker": "data-session",
+    "pairs": [
+      ["\n      // The host and guest screens add their end-of-session parts after the board; CSS hides those while open.\n      if (entryOrder) wrap.setAttribute('data-session', !entryOrder.pending() && (state.act() === 3 || sealedNow()) ? 'done' : 'open');", ""]
+    ]
+  }
+}

@@ -460,3 +460,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0495-entry-screens-copy.test.mjs` | 문구 분류, 패리티, 기존 키 보존, 배선 변조 거부, 원본 해시, 토큰과 LF 검사. 브라우저 배치 미관측 | 0495 등록 fixture | 자기 자신 |
 | `0496-date-paging-copy.mjs` | Job 5 날짜 조회의 ko/vi 각 12키와 앱 연결을 0495 앞에서 엄격히 되돌림. 기존 digest 유지 | 승인된 어제부터 모레까지 조회, vi 초안 | `0496-date-paging-copy.test.mjs` |
 | `0496-date-paging-copy.test.mjs` | 문구 분류와 패리티, 연결 변조 거부, 원본 해시, 기본 false, 기존 토큰과 LF 검사 | 0496 등록 fixture | 자기 자신 |
+| `0497-entry-fixes.mjs` | 진입 화면 눈 확인 수정의 새 ko·vi 키 2개와 배선 두 곳을 0495 앞에서 엄격히 되돌림 | 작업 시작 커밋 aabaddde | `0497-entry-fixes.test.mjs` |
+| `0497-entry-fixes.test.mjs` | 문구 분류, 배선 변조 거부, 원본 해시 검사. 브라우저 배치 미관측 | 0497 등록 fixture | 자기 자신 |

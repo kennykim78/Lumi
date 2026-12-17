@@ -27,3 +27,8 @@
 .entry-group__option[aria-pressed="true"] { background: var(--v2-accent-soft); border-color: var(--v2-accent-line-active); }
 .entry-group__number { display: grid; place-items: center; flex: none; width: var(--space-2xl); height: var(--space-2xl); border-radius: var(--v2-radius-pill); border: 1px solid var(--v2-line-default); background: var(--v2-surface-card); font-weight: 600; }
 .entry-group__label { min-width: 0; }
+.v2-steps--today .entry-today__head { align-items: center; gap: var(--space-md); }
+.v2-steps--today .entry-today__heading { margin: 0; font-size: var(--type-label-size); }
+.v2-steps--today .entry-today__tool .rc41-die-face { max-width: 88px; font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.v2-relationship-result.v2-group-result { margin-inline: calc(-1 * var(--space-xl)); padding: var(--v2-space-card); border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); }
+.v2-group-result[data-session="open"] ~ * { display: none !important; }

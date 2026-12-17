@@ -156,3 +156,6 @@
 | `0496-date-paging-copy.json` | `0496-date-paging-copy.mjs` | Job 5 ko/vi 신규 문구 각 12개 | 승인 안내 문구, vi 초안 | `0496-date-paging-copy.test.mjs` |
 | `0496-date-paging-wiring.json` | `0496-date-paging-copy.mjs` | 오늘 화면과 앱, 플래그 및 국가 설정의 새 소스와 옛 소스 쌍 | 12/17 작업 시작 파일에서 정확히 치환한 조각 | `0496-date-paging-copy.test.mjs` |
 | `0496-date-paging-source.json` | `0496-date-paging-copy.test.mjs` | 변경 전 다섯 파일 SHA-256 | 기존 0495 및 이전 digest 보존, 새 역변환 층 | `0496-date-paging-copy.test.mjs` |
+| `0497-entry-fixes-copy.json` | `0497-entry-fixes.mjs` | 오늘 진입 머리와 카드 설명의 ko·vi 신규 키 | design_1215 승인 시안, vi 초안 | `0497-entry-fixes.test.mjs` |
+| `0497-entry-fixes-wiring.json` | `0497-entry-fixes.mjs` | 오늘 면과 보드의 추가 배선 [새,옛] 쌍 | 커밋 aabaddde 와의 차이, LF | `0497-entry-fixes.test.mjs` |
+| `0497-entry-fixes-source.json` | `0497-entry-fixes.test.mjs` | 위 두 모듈의 수정 전 SHA-256 | 커밋 aabaddde, 기존 digest 교체 없음 | `0497-entry-fixes.test.mjs` |

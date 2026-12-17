@@ -32,6 +32,7 @@ import { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.
 //   ⇒ 글자는 전부 i18n v2steps 에 있고, 그 값이 컴프 7h 와 같은지는 web/v2CompGlyphs.test.js 가 문다.
 
 import { t, getLanguage } from '../i18nClient.js';
+import { dressTodayEntryHead } from '../todayEntry.js';
 import { tomorrowNoteFor } from '../discoveryBlocks.js';
 import { loadV2Pack, loadTomorrowPack } from '../v2Pack.js';
 import { readPlan } from '../planStore.js';
@@ -630,6 +631,7 @@ export function renderV2TodaySteps(person, when, query = '') {
   back.addEventListener('click', () => { location.hash = '#/'; });
   headRow.appendChild(back);
   headRow.appendChild(head);
+  dressTodayEntryHead(head, headRow);
   root.appendChild(headRow);
   const pager = mountDatePaging(root, head, paging);
   pager?.show(false);

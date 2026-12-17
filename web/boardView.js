@@ -898,6 +898,8 @@ export function BoardView(board, labels, onShare) {
        *   게이트로 가려진 카드(villain 「넘길게요」)도 isShown 이 거짓이라 안 센다. 계산은 엔진 · 이 줄은 모으기만 한다(타이브레이크 0 · rng 0). */
       if (seal) seal.update(state, { last: lastCardOwner(qItems.filter((it) => it.card && state.isShown(it.id)).map((it) => it.card)) });
       rememberQueue(memKey, state);
+      // The host and guest screens add their end-of-session parts after the board; CSS hides those while open.
+      if (entryOrder) wrap.setAttribute('data-session', !entryOrder.pending() && (state.act() === 3 || sealedNow()) ? 'done' : 'open');
     };
     /* ★DS-1(2/4 · 0432 ⑤) 개봉 둘 상태 — `labels.seal.released`(호출부가 플래그 `boardSeal` 아래서 다른 방의 개봉된 봉인에서 읽어 넘긴다)가 있을 때만 · 위에 선다(컴프 22h `unopened`). 카드 = 그 방 기록의 집계 근거로 그린 기존 집계 카드(글자 새로 0) · 못 그리면(범위 밖) 틀도 안 세운다. */
     const rel = labels.seal && labels.seal.released ? labels.seal.released : null;

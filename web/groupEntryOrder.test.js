@@ -188,3 +188,22 @@ test('group category flag off does not create an entry or an implicit queue', as
   assert.equal(byClass(root, 'board-queue__item').length, 0);
   assert.equal(byClass(root, 'board-queue__wrap').length, 0);
 });
+
+test('group entry: host end-of-session parts stay hidden until the last card is opened', async () => {
+  await env();
+  const board = generateBoard(roomOf(6, 'entry-group-session-end'), PACK, { closeFriends: false });
+  const root = BoardView(board, { ...offLabels(t), motion: { schedule: () => 1, cancel: () => {} } }, () => {});
+  assert.equal(root.getAttribute('data-session'), 'open');
+  choose(root, 'bestMatch');
+  one(root, 'entry-group__start').click();
+  const count = byClass(root, 'board-queue__item').length;
+  for (let i = 0; i < count; i++) {
+    if (byClass(root, 'board-queue__item').some(node => node.hidden)) assert.equal(root.getAttribute('data-session'), 'open');
+    one(root, 'board-queue__open').click();
+  }
+  assert.equal(root.getAttribute('data-session'), 'done');
+  root.disposeQueue();
+  // The parts are app siblings of the board, so the stylesheet hides them.
+  const css = readFileSync(new URL('../public/assets/entry-screens.css', import.meta.url), 'utf8');
+  assert.match(css, /\.v2-group-result\[data-session="open"\] ~ \* \{ display: none !important; \}/);
+});

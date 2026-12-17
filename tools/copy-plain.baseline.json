@@ -19959,6 +19959,8 @@
       "/entry/today/prompt": "label",
       "/entry/today/help": "sentence",
       "/entry/today/view": "label",
+      "/entry/today/header": "label",
+      "/entry/today/card": "label",
       "/entry/couple/title": "label",
       "/entry/couple/help": "sentence",
       "/entry/couple/me": "label",

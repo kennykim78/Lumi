@@ -183,6 +183,24 @@ test('06 DOM harness accepts digit and custom tag names and rejects compound sel
 });
 
 
+test('06 friend is chosen on arrival and gives the same result as tapping it', async () => {
+  async function result(tap) {
+    const storage = await env(true);
+    const root = renderV2CoupleSteps(person, date);
+    const tabs = byClass(root, 'entry-couple__tab');
+    assert.deepEqual(tabs.map(node => node.getAttribute('aria-pressed')), ['true', 'false', 'false']);
+    if (tap) tabs[0].click();
+    assert.equal(tabs[0].getAttribute('aria-pressed'), 'true', 'tapping the chosen tab keeps it');
+    one(root, 'entry-couple__dice').click();
+    for (const card of byClass(root, 'entry-couple__card')) card.click();
+    one(root, 'entry-couple__view').click();
+    submitBirth(root, '1985.12.24');
+    await flush();
+    return { dom: serialize(one(root, 'v2-step--4')), storage: [...storage].filter(([key]) => key.startsWith('lumi:action:')) };
+  }
+  assert.deepEqual(await result(false), await result(true));
+});
+
 test('06 category flag off keeps the birth form even when the entry flag is on', async () => {
   await env(true);
   _setFlagsForTest({ v2Category4: false, v2EntryScreens: true });

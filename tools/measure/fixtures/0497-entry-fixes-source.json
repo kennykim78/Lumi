@@ -1,0 +1,10 @@
+{
+  "web/screens/v2-today-steps.js": {
+    "beforeSha256": "e9a50b8a3f60143d0f28cb3226f66ee3ac478dc6848d9eec263aeb1c39d0c468",
+    "note": "0497 entry screen eye-check fixes only; strict reversible additions preserve earlier digests."
+  },
+  "web/boardView.js": {
+    "beforeSha256": "662edf65cf3ad96aa4467be95c7db9d80858e62a6b0333ad4dbe310cf7ed68ce",
+    "note": "0497 entry screen eye-check fixes only; strict reversible additions preserve earlier digests."
+  }
+}

@@ -1,6 +1,16 @@
 import { t } from './i18nClient.js';
+import { flag } from './flags.js';
 import { cardBack } from './rc41Cards.js';
 import { ensureEntryStyles, entryHero } from './entryScreen.js';
+
+/** Draft 05: the same small header as the 1:1 and group entry screens (both flags only). */
+export function dressTodayEntryHead(head, row) {
+  if (flag('v2Category4') !== true || flag('v2EntryScreens') !== true) return;
+  ensureEntryStyles();
+  head.className = 'entry-today__heading';
+  head.textContent = t('entry.today.header');
+  row.className += ' entry-today__head';
+}
 
 /** Move the existing controls, retaining their handlers, picks and planned tool. */
 export function mountTodayEntry({ body, steps, surface, act, react, status, backs, ready, preview, onResult }) {
@@ -18,7 +28,7 @@ export function mountTodayEntry({ body, steps, surface, act, react, status, back
   card.setAttribute('aria-expanded', 'false');
   card.appendChild(cardBack());
   const label = document.createElement('span');
-  label.textContent = t('v2steps.rc41.todayCards');
+  label.textContent = t('entry.today.card');
   card.appendChild(label);
   pair.appendChild(card);
   const tool = document.createElement('div');
