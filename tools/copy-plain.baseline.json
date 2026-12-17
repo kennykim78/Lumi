@@ -18620,6 +18620,8 @@
       "/scenario/drawer/doLabel": "label",
       "/scenario/drawer/avoidLabel": "label",
       "/scenario/drawer/more": "label",
+      "/scenario/drawer/tabWork": "label",
+      "/scenario/drawer/tabSchool": "label",
       "/v2steps/calendarAdd": "label",
       "/v2steps/calendarTitle": "label",
       "/v2steps/calendarSaved": "sentence",
