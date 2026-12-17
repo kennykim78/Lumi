@@ -89,6 +89,17 @@ export function failNames(out) {
     idx.set(key, e);
     names.push(e);
   }
+  if (names.length) return names;
+  // TAP (Node 20 default when piped, as on CI): `not ok N - name`, then `location:` in the YAML block.
+  const tap = /^ *not ok \d+ - (.*)\r?\n(?: +---\r?\n(?: +duration_ms: .*\r?\n)? +location: '([^'\r\n]*)')?/gm;
+  for (const m of String(out || '').matchAll(tap)) {
+    const at = m[2] ?? '?';
+    const key = `${at}\u0000${m[1]}`;
+    if (idx.has(key)) { idx.get(key).count++; continue; }
+    const e = { at, name: m[1], count: 1 };
+    idx.set(key, e);
+    names.push(e);
+  }
   return names;
 }
 

@@ -139,6 +139,13 @@ test('T8b INVALID prints the raw ✖ lines even when no `test at` entry exists',
   assert.match(fl.text, /Error: boom/);
 });
 
+test('T8c TAP output (Node 20 on CI) — name and location come from `not ok`', () => {
+  const out = ['not ok 2807 - H7 race', '  ---', '  duration_ms: 1.5', "  location: '/w/web/a.test.js:190:1'", '  ...', '# fail 1'].join('\n');
+  const fl = failLog(out, 1);
+  assert.equal(fl.invalid, false);
+  assert.match(fl.text, /a\.test\.js:190:1 — H7 race/);
+});
+
 test('T9 실패 0 판은 불변 — failLog null · fail 0', () => {
   assert.equal(failLog(SUMMARY, 0), null);
   assert.equal(testsVerdict({ ok: true, out: SUMMARY, durationMs: 5, timeoutMs: 1000 }).fail, 0);
