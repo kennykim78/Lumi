@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeViNight} from './0504-vi-night.mjs';
 import { createHash } from 'node:crypto';
 
 const hash = s => createHash('sha256').update(s).digest('hex');
@@ -13,6 +14,7 @@ export const viPackVersions = {
 };
 
 export function beforeViDailyPeople(file, source) {
+  source = beforeViNight(file, source);
   const pack = viPacks.find(p => p.path === file);
   if (pack) {
     if (source === pack.before) return source;

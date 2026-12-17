@@ -1,3 +1,4 @@
+import {beforeViNight} from './0504-vi-night.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -5,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { entryFixRows, beforeEntryFixes, beforeEntryFixesSource } from './0497-entry-fixes.mjs';
 import { loadBaseline } from '../copy-plain.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+const read = file => beforeViNight(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
 const json = file => JSON.parse(read(file));
 
 test('0497 copy: exact ko/vi leaves, classification and strict reversal', () => {

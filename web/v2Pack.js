@@ -75,12 +75,12 @@ export function loadV2Pack(name, locale = getLanguage()) {
 }
 
 /**
- * 내일 예고 문장 팩(`content/ko/discovery.json`) — v2 화면용. 한국어만.
+ * 내일 예고 문장 팩(`content/{locale}/discovery.json`) — v2 화면용.
  * `contentClient` 를 안 쓰는 까닭: 그 길은 팩을 `localStorage` 에 남기는데, v2 화면은 새 저장 키를 만들지 않는다.
  * @returns {Promise<object|null>}
  */
-export function loadTomorrowPack() {
-  return cached('ko/discovery', new URL('../content/ko/discovery.json', import.meta.url));
+export function loadTomorrowPack(locale) {
+  return cached(`${locale}/discovery`, new URL(`../content/${locale}/discovery.json`, import.meta.url));
 }
 
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */

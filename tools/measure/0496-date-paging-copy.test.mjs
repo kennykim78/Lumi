@@ -1,3 +1,4 @@
+import {beforeViNight} from './0504-vi-night.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -5,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { datePagingRows, beforeDatePaging, beforeDatePagingSource } from './0496-date-paging-copy.mjs';
 import { audit, readDocuments, loadBaseline } from '../copy-plain.mjs';
 
-const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => beforeViNight(f, readFileSync(new URL('../../' + f, import.meta.url), 'utf8'));
 const json = f => JSON.parse(read(f));
 test('0496 exact ko/vi leaves, parity, plain copy classification and mutation rejection', () => {
   assert.deepEqual(Object.keys(datePagingRows['i18n/ko.json']), Object.keys(datePagingRows['i18n/vi.json']));

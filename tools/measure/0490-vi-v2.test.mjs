@@ -1,3 +1,4 @@
+import {beforeViNight} from './0504-vi-night.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -5,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { fillOrMark } from '../../web/v2ReportKeys.js';
 
 const root = new URL('../../', import.meta.url);
-const read = path => readFileSync(new URL(path, root), 'utf8');
+const read = path => beforeViNight(path, readFileSync(new URL(path, root), 'utf8'));
 const json = path => JSON.parse(read(path));
 const counts = { board: 4, couplealt: 248, ganji: 44, report: 38, step: 207, tarot: 150 };
 const tokens = value => [...value.matchAll(/\{[^{}]+\}/gu)].map(m => m[0]).sort();

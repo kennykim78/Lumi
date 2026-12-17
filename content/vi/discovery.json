@@ -5,122 +5,1751 @@
       "saw": [
         {
           "id": "d-saw-el-1",
-          "text": "Trong ngũ hành tính theo ngày hôm nay, hành {ELEMENT} chiếm phần lớn nhất."
+          "text": "Trong ngũ hành tính theo ngày hôm nay, hành {ELEMENT} chiếm phần lớn nhất.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-2",
+          "text": "Ngũ hành theo ngày sinh và ngũ hành của hôm nay có thể hỗ trợ lẫn nhau.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-3",
+          "text": "Nếu bạn thấy hôm nay có một xu hướng rõ rệt, có thể vì hành {ELEMENT} nổi bật hơn trong cách tính ngũ hành.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-saw-el-4",
+          "text": "Bình thường, năm hành có thể cân bằng hơn, nhưng hôm nay hành {ELEMENT} chiếm phần lớn hơn.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
         }
       ],
       "read": [
         {
           "id": "d-read-el-1",
-          "text": "Hành này được diễn giải theo hướng ổn định và hoàn tất công việc, nên lời gợi ý tập trung vào việc đang làm thay vì mở rộng thêm."
+          "text": "Hành này được diễn giải theo hướng ổn định và hoàn tất công việc, nên lời gợi ý tập trung vào việc đang làm thay vì mở rộng thêm.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-2",
+          "text": "Các yếu tố có thể hỗ trợ nhau. Vì vậy, lời diễn giải gợi ý bạn có thể chủ động sớm hơn thường lệ.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-3",
+          "text": "Các yếu tố đang tập trung vào một hướng. Hôm nay, tập trung vào một việc có thể phù hợp hơn làm nhiều việc cùng lúc.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-read-el-4",
+          "text": "Khi xét cùng xu hướng gần đây, việc tiếp nhận và xử lý những gì đang có có thể thuận lợi hơn thúc đẩy thêm. Vì vậy, lời gợi ý thiên về làm chậm lại.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "element"
         }
       ]
+    },
+    "zodiac": {
+      "saw": [
+        {
+          "id": "d-saw-zo-1",
+          "text": "Theo cách xem con giáp, hai bạn có thể dễ có thiện cảm với nhau.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-2",
+          "text": "Nếu hai bạn thấy dễ trò chuyện ngay từ đầu, sự tương hợp giữa hai con giáp có thể là một cách lý giải.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-3",
+          "text": "Có những cặp con giáp dễ khác nhau về cách phản ứng. Hôm nay, hai bạn có thể gặp tình huống như vậy.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-saw-zo-4",
+          "text": "Sự kết hợp giữa hai con giáp có thể giúp hai bạn nhận ra những điểm giống nhau.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-zo-1",
+          "text": "Dành thời gian bên nhau có thể giúp hai bạn hiểu nhau hơn là giải thích nhiều. Hãy thử nói ít lại và chú ý đến lúc ở bên nhau.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-2",
+          "text": "Hai bạn có thể có tốc độ làm quen khác nhau. Hãy thử để mỗi người tiến triển theo cách thấy thoải mái.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-3",
+          "text": "Những bất đồng nhỏ có thể cho thấy hai bạn đang chú ý đến nhau. Hãy thử duy trì liên lạc để hiểu rõ hơn.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-read-zo-4",
+          "text": "Hôm nay, điều bạn thường ngại nói có thể được đón nhận thoải mái hơn. Hãy thử chủ động nói trước.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": {
+        "saw": [
+          {
+            "id": "d-saw-zo-solo-1",
+            "text": "Hôm nay, những nét tính cách gắn với cung hoàng đạo theo ngày và tháng sinh của bạn có thể rõ hơn.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-2",
+            "text": "Cung hoàng đạo lúc bạn sinh ra có thể ảnh hưởng rõ hơn đến thái độ của bạn hôm nay.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-3",
+            "text": "Nếu hôm nay bạn đối xử với mọi người khác thường lệ, những đặc điểm gắn với mùa sinh có thể đang thể hiện rõ hơn.",
+            "tags": [
+              "connection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-4",
+            "text": "Đặc điểm của mùa bạn sinh ra có thể phù hợp với xu hướng của hôm nay.",
+            "tags": [
+              "timing"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-saw-zo-solo-5",
+            "text": "Trong cách diễn giải hôm nay, tính cách vốn có được chú trọng hơn trạng thái nhất thời của bạn.",
+            "tags": [
+              "energy"
+            ],
+            "reason": "zodiac"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-zo-solo-1",
+            "text": "Bạn có thể muốn quan sát trước khi nói. Hãy thử dành thời gian tìm hiểu thay vì vội phản hồi.",
+            "tags": [
+              "patience"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-2",
+            "text": "Bạn có thể thấy thoải mái hơn khi ở một nơi mới. Vì vậy, lời gợi ý thiên về ra ngoài và tiếp xúc với môi trường khác.",
+            "tags": [
+              "openness"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-3",
+            "text": "Hôm nay, ấn tượng đầu tiên có thể lưu lại lâu hơn thường lệ. Hãy thử ghi nhận cảm nhận ban đầu và dành thời gian xem xét.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-4",
+            "text": "Tính cách vốn có đôi khi có thể ảnh hưởng đến cách hành động nhiều hơn kế hoạch đã định. Lời diễn giải hôm nay nghiêng về khả năng này.",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "zodiac"
+          },
+          {
+            "id": "d-read-zo-solo-5",
+            "text": "Những việc quen thuộc có thể phù hợp hơn việc mở rộng sang lĩnh vực mới. Vì vậy, lời gợi ý tập trung vào phạm vi nhỏ hơn.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "zodiac"
+          }
+        ]
+      }
     },
     "date": {
       "saw": [
         {
           "id": "d-saw-dt-1",
-          "text": "Theo cách tính của Yeona, hôm nay là thời điểm phù hợp để nghỉ một chút trong tuần."
+          "text": "Theo cách tính của Yeona, hôm nay là thời điểm phù hợp để nghỉ một chút trong tuần.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-2",
+          "text": "Nếu bạn cảm thấy hôm nay dài hơn thường lệ, cách xem theo ngày cho thấy mọi việc có thể tiến triển chậm hơn.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-3",
+          "text": "Theo cách xem theo ngày, hôm nay có thể là thời điểm xu hướng trong tuần bắt đầu thay đổi.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-saw-dt-4",
+          "text": "Theo cách tính hôm nay, thời điểm sớm có thể thuận lợi hơn để hành động.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
         }
       ],
       "read": [
         {
           "id": "d-read-dt-1",
-          "text": "Vì vậy, lời diễn giải gợi ý xem lại những việc đang làm thay vì bắt đầu thêm việc mới."
+          "text": "Vì vậy, lời diễn giải gợi ý xem lại những việc đang làm thay vì bắt đầu thêm việc mới.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-2",
+          "text": "Dành thêm thời gian trước khi quyết định có thể không gây bất lợi. Vì vậy, lời gợi ý ưu tiên thời điểm muộn hơn hôm nay.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-3",
+          "text": "Hôm nay, những việc thường phải chia ra làm có thể được giải quyết cùng lúc. Vì vậy, lời gợi ý thiên về bắt đầu sớm hơn.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-read-dt-4",
+          "text": "Đôi khi tình hình có thể thay đổi trước khi bạn kịp phản ứng. Đây là cách diễn giải dành cho hôm nay.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
         }
       ]
     },
-    "zodiac": {
-      "saw": [],
-      "read": [],
-      "solo": {
-        "saw": [],
-        "read": []
-      }
-    },
     "numerology": {
-      "saw": [],
-      "read": []
+      "saw": [
+        {
+          "id": "d-saw-nu-1",
+          "text": "Con số ngày cá nhân của bạn hôm nay là {PERSONAL_DAY}.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-2",
+          "text": "Hôm nay, con số ngày cá nhân tính từ ngày sinh của bạn chuyển sang {PERSONAL_DAY}.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-3",
+          "text": "Nếu bạn thấy hôm nay khác hôm qua, con số ngày cá nhân cũng đã chuyển sang giá trị kế tiếp.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-saw-nu-4",
+          "text": "Con số này được diễn giải là có thể phù hợp với việc bắt đầu hơn là hoàn tất.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-nu-1",
+          "text": "Con số này có thể phù hợp với việc chọn lọc hơn là nhận thêm việc. Hãy thử giảm bớt các phương án cần cân nhắc.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-2",
+          "text": "Theo ý nghĩa của con số này, dành thời gian một mình để sắp xếp suy nghĩ có thể phù hợp hơn hôm nay.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-3",
+          "text": "Hôm nay, bạn có thể dễ nói về điều thường để lại sau. Vì vậy, lời gợi ý thiên về chủ động mở lời.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-read-nu-4",
+          "text": "Bạn có thể có nhiều khả năng lựa chọn hơn dự tính. Hãy thử cân nhắc vài phương án thay vì chỉ giữ một phương án.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "numerology"
+        }
+      ]
     },
     "hour": {
-      "saw": [],
-      "read": [],
+      "saw": [
+        {
+          "id": "d-saw-hr-1",
+          "text": "Theo cách tính hôm nay, có một khung giờ có thể thuận lợi hơn rõ rệt so với các khung giờ khác.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-2",
+          "text": "Nếu cảm nhận của bạn khác nhau giữa buổi sáng và buổi chiều hôm nay, có thể vì mỗi khung giờ được diễn giải theo một xu hướng riêng.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-3",
+          "text": "Theo cách tính hôm nay, những giờ muộn hơn có thể thuận lợi hơn những giờ sớm.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-saw-hr-4",
+          "text": "Khoảng thời gian bắt đầu hôm nay có thể có xu hướng rõ hơn những khoảng thời gian còn lại.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-hr-1",
+          "text": "Mức độ thuận lợi có thể khác nhau giữa các khung giờ hôm nay. Hãy thử sắp xếp việc quan trọng vào cùng một khung giờ phù hợp.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-2",
+          "text": "Chờ thời điểm phù hợp có thể thuận lợi hơn vội làm ngay. Vì vậy, lời gợi ý thiên về lùi thời gian thực hiện.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-3",
+          "text": "Mười lăm phút đầu tiên có thể ảnh hưởng đến cách bạn thực hiện các việc hôm nay. Hãy thử chú ý hơn đến lúc bắt đầu.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-read-hr-4",
+          "text": "Khả năng tập trung của bạn có thể tốt hơn ở một khung giờ cụ thể. Hãy thử dành riêng khoảng thời gian đó cho việc cần chú ý.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        }
+      ],
       "solo": {
-        "saw": [],
-        "read": []
+        "saw": [
+          {
+            "id": "d-saw-hr-solo-1",
+            "text": "Các yếu tố theo năm, tháng và ngày sinh của bạn có thể tương hợp với hôm nay.",
+            "tags": [
+              "timing"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-2",
+            "text": "Hôm nay, những đặc điểm ít thay đổi được diễn giải từ ngày sinh của bạn có thể thể hiện rõ hơn.",
+            "tags": [
+              "reflection"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-3",
+            "text": "Nếu hôm nay bạn cảm thấy mình hành động đúng với tính cách vốn có, có thể vì những đặc điểm ấy đang ảnh hưởng nhiều hơn.",
+            "tags": [
+              "emotion"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-4",
+            "text": "Những đặc điểm ổn định của bạn có thể phù hợp với xu hướng được tính cho hôm nay.",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-saw-hr-solo-5",
+            "text": "Trong lời diễn giải hôm nay, tính cách vốn có được xem là có ảnh hưởng nhiều hơn cảm xúc nhất thời.",
+            "tags": [
+              "energy"
+            ],
+            "reason": "hour"
+          }
+        ],
+        "read": [
+          {
+            "id": "d-read-hr-solo-1",
+            "text": "Những đặc điểm vốn có thường kéo dài hơn cảm xúc nhất thời. Hãy thử điều chỉnh một việc cụ thể hôm nay.",
+            "tags": [
+              "focus"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-2",
+            "text": "Cách làm quen thuộc có thể phù hợp với tính cách của bạn hơn lựa chọn theo cảm xúc nhất thời. Vì vậy, lời gợi ý ưu tiên cách bạn vẫn thường làm.",
+            "tags": [
+              "confidence"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-3",
+            "text": "Hôm nay, bạn có thể đưa ra quyết định vốn hay trì hoãn với tốc độ phù hợp với mình. Vì vậy, lời gợi ý thiên về xem xét việc đó sớm hơn.",
+            "tags": [
+              "decision"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-4",
+            "text": "Tính cách vốn có đôi khi có thể ảnh hưởng đến hành động nhiều hơn kế hoạch. Lời diễn giải hôm nay chú trọng điều này.",
+            "tags": [
+              "patience"
+            ],
+            "reason": "hour"
+          },
+          {
+            "id": "d-read-hr-solo-5",
+            "text": "Làm việc bạn đã thành thạo có thể phù hợp hơn học thêm việc mới. Hãy thử giảm số việc cần làm và ưu tiên việc mình làm tốt.",
+            "tags": [
+              "closure"
+            ],
+            "reason": "hour"
+          }
+        ]
       }
     },
     "biorhythm": {
-      "saw": [],
-      "read": []
+      "saw": [
+        {
+          "id": "d-saw-bi-1",
+          "text": "Các chỉ số nhịp sinh học về thể chất và cảm xúc đang ở mức khác nhau.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-2",
+          "text": "Nếu bạn thấy uể oải mà chưa rõ lý do, chỉ số nhịp sinh học thấp có thể là một cách diễn giải.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-3",
+          "text": "Theo cách tính nhịp sinh học, cảm xúc có thể phản ứng nhanh hơn suy nghĩ.",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-saw-bi-4",
+          "text": "Hôm nay, cả ba chỉ số nhịp sinh học ở mức gần nhau sau một thời gian chênh lệch.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-bi-1",
+          "text": "Hãy thử chú ý đến cảm giác của cơ thể và tránh cố quá sức. Lời diễn giải này coi việc nghỉ ngơi là phù hợp hơn cố gắng bằng ý chí.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-2",
+          "text": "Cảm xúc có thể ảnh hưởng đến phán đoán trước khi bạn suy xét đầy đủ. Hãy thử dành thêm một ngày trước khi quyết định.",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-3",
+          "text": "Hôm nay, bạn có thể xử lý dễ hơn khối lượng công việc thường thấy khó. Vì vậy, lời gợi ý cho phép cân nhắc làm thêm một chút.",
+          "tags": [
+            "confidence"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-read-bi-4",
+          "text": "Dành thời gian hồi phục cũng có thể là một kết quả có ích. Lời diễn giải hôm nay chú trọng điều này.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
     },
     "distance": {
-      "saw": [],
-      "read": []
+      "saw": [
+        {
+          "id": "d-saw-di-1",
+          "text": "Mức độ thân thiết giữa hai bạn có thể khác hôm qua một chút.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-2",
+          "text": "Nếu bạn thấy thoải mái hơn so với hôm qua, có thể hai bạn đã hiểu nhau hơn.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-3",
+          "text": "Hai bạn có thể trải qua lúc muốn gần gũi và lúc muốn có thời gian riêng.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-saw-di-4",
+          "text": "Hôm nay, mức độ thân thiết giữa hai bạn có thể chưa thay đổi rõ rệt.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-di-1",
+          "text": "Một hành động chủ động có thể tạo cảm nhận rõ trong mối quan hệ này. Hãy thử bắt đầu bằng một lời chào đơn giản.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-2",
+          "text": "Hôm nay, việc liên lạc vốn khiến bạn ngại có thể diễn ra tự nhiên hơn. Hãy thử chủ động liên hệ.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-3",
+          "text": "Cố gắng thân thiết quá nhanh có thể khiến người ấy chưa thoải mái. Hãy thử giữ mức độ liên lạc như hiện tại.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-read-di-4",
+          "text": "Việc chưa có thay đổi đôi khi có thể là dấu hiệu tích cực. Hôm nay, mối quan hệ của hai bạn được diễn giải theo hướng này.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
     },
     "recent": {
-      "saw": [],
-      "read": []
+      "saw": [
+        {
+          "id": "d-saw-re-1",
+          "text": "Xu hướng hôm nay có thể vẫn tương tự tuần trước.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-2",
+          "text": "Kết quả hôm nay có thể phù hợp với xu hướng đã thấy gần đây.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-3",
+          "text": "Nếu bạn cảm thấy mọi việc đã thay đổi từ một lúc nào đó, có thể sự thay đổi đã bắt đầu trước khi bạn nhận ra.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-saw-re-4",
+          "text": "Xu hướng trước đó có thể vẫn tiếp tục hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-re-1",
+          "text": "Khi xu hướng còn tiếp tục, hoàn thành thêm việc đang làm có thể phù hợp hơn bắt đầu việc mới.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-2",
+          "text": "Hướng thực hiện có thể đã tương đối rõ. Hãy thử điều chỉnh tốc độ làm việc.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-3",
+          "text": "Việc chậm tiến triển hôm nay có thể là khoảng thời gian để chuẩn bị thêm. Hãy thử chờ và xem xét kỹ hơn.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-read-re-4",
+          "text": "Đôi khi bạn chỉ nhận ra thay đổi sau khi nó đã xảy ra. Hôm nay có thể là một trường hợp như vậy.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        }
+      ]
     },
     "context": {
-      "saw": [],
-      "read": []
+      "saw": [
+        {
+          "id": "d-saw-co-1",
+          "text": "Tình huống bạn chọn giúp điều chỉnh cách diễn giải vận may hôm nay.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-2",
+          "text": "Cùng là hôm nay, cách diễn giải có thể khác tùy tình huống bạn đang gặp.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-3",
+          "text": "Tình huống bạn đang gặp giúp xác định nội dung được chú trọng hơn trong lời diễn giải hôm nay.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-saw-co-4",
+          "text": "Nếu bạn thấy hôm nay khác thường lệ, có thể vì hoàn cảnh ban đầu đã khác.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-co-1",
+          "text": "Với tình huống này, lời diễn giải chú trọng hơn đến những biểu hiện trong quan hệ với người khác.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-2",
+          "text": "Hôm nay, thời gian dành riêng cho bản thân có thể quan trọng hơn, nên lời diễn giải chú trọng việc tự suy xét.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-3",
+          "text": "Hôm nay, những vấn đề công việc thường được để sau có thể cần chú ý sớm hơn. Vì vậy, thứ tự ưu tiên trong lời gợi ý đã thay đổi.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-read-co-4",
+          "text": "Hoàn cảnh đôi khi có thể ảnh hưởng đến cách mọi việc diễn ra trước khi có kết quả. Hôm nay được diễn giải theo hướng này.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "context"
+        }
+      ]
     },
     "combo": {
-      "saw": [],
-      "read": []
+      "saw": [
+        {
+          "id": "d-saw-cb-1",
+          "text": "Những người trong nhóm có thể có sở thích và cách phản ứng khác nhau.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-2",
+          "text": "Nếu bạn cảm thấy không khí khác nhau giữa từng nhóm nhỏ, có thể vì mức độ tương hợp giữa các thành viên khác nhau.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-3",
+          "text": "Một số thành viên có thể đặc biệt dễ hiểu nhau và phối hợp với nhau.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-saw-cb-4",
+          "text": "Trong nhóm có thể có người giúp mọi người gắn bó, đồng thời có người thích làm quen với người mới.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        }
+      ],
+      "read": [
+        {
+          "id": "d-read-cb-1",
+          "text": "Với nhóm có nhiều khác biệt như vậy, một người có thể giúp các thành viên hiểu nhau hơn.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-2",
+          "text": "Thay đổi chỗ ngồi có thể làm cuộc trò chuyện thoải mái hơn. Hãy thử điều chỉnh cách sắp xếp.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-3",
+          "text": "Hôm nay, người thường ít tham gia có thể muốn góp mặt nhiều hơn. Hãy thử tạo cơ hội để người ấy tham gia.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-read-cb-4",
+          "text": "Đôi khi có thêm người lại có thể giúp cách phối hợp trở nên đơn giản hơn. Buổi gặp hôm nay được diễn giải theo hướng này.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
     }
   },
   "whyOnly": {
     "element": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-el-1",
+          "text": "Các yếu tố ngũ hành dùng cho hôm nay sẽ được tính lại sau nửa đêm.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-2",
+          "text": "Ngày sinh của bạn không đổi, nhưng cách kết hợp ngũ hành hôm nay khác hôm qua.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-3",
+          "text": "Ngày mai, thứ tự các hành nổi bật sẽ chuyển sang bước tiếp theo trong cách tính.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-4",
+          "text": "Mỗi khi sang ngày mới, hành nổi bật hơn sẽ được xác định lại.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "element"
+        },
+        {
+          "id": "d-only-el-5",
+          "text": "Sự kết hợp ngũ hành này được tính riêng cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "element"
+        }
+      ]
     },
     "zodiac": {
-      "base": [],
-      "solo": []
+      "base": [
+        {
+          "id": "d-only-zo-1",
+          "text": "Con giáp của hai bạn không đổi, nhưng hôm nay được dùng để tính lại cách diễn giải sự tương hợp.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-2",
+          "text": "Mức độ thân thiết được diễn giải cho hôm nay có thể khác hôm qua.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-3",
+          "text": "Ngày mai, sự tương hợp của hai bạn có thể được diễn giải theo cách khác.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-4",
+          "text": "Mức độ thu hút giữa hai bạn có thể được diễn giải khác khi sang ngày mới.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-5",
+          "text": "Cách diễn giải sự tương hợp này chỉ áp dụng cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-zo-solo-1",
+          "text": "Cung hoàng đạo theo ngày sinh của bạn không đổi; chỉ cách kết hợp với hôm nay thay đổi.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-2",
+          "text": "Những nét tính cách thể hiện rõ hôm nay có thể khác hôm qua.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-3",
+          "text": "Ngày mai, cùng một nét tính cách có thể được thể hiện theo cách khác.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-4",
+          "text": "Mỗi khi sang ngày mới, những nét tính cách được chú trọng sẽ được xác định lại.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "zodiac"
+        },
+        {
+          "id": "d-only-zo-solo-5",
+          "text": "Sự kết hợp với cung hoàng đạo này chỉ được tính cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "zodiac"
+        }
+      ]
     },
     "date": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-dt-1",
+          "text": "Ngày mai sẽ có vị trí khác hôm nay trong thứ tự các ngày của tuần.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-2",
+          "text": "Dù cùng một thứ trong tuần, những ngày liền trước và liền sau vẫn thay đổi theo từng tuần.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-3",
+          "text": "Ngày mai là bước tiếp theo trong trình tự tính toán.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-4",
+          "text": "Khi sang ngày mới, nội dung được chú trọng trong cách xem cả tuần cũng thay đổi.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "date"
+        },
+        {
+          "id": "d-only-dt-5",
+          "text": "Thứ tự này chỉ áp dụng cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "date"
+        }
+      ]
     },
     "numerology": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-nu-1",
+          "text": "Sau nửa đêm, con số này sẽ chuyển sang giá trị tiếp theo trong chu kỳ.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-2",
+          "text": "Con số hôm qua và con số hôm nay thuộc hai bước khác nhau trong chu kỳ.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-3",
+          "text": "Ngày mai, con số tiếp sau con số hôm nay sẽ được dùng để diễn giải.",
+          "tags": [
+            "initiative"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-4",
+          "text": "Khi sang ngày mới, một con số khác sẽ thay thế con số này.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "numerology"
+        },
+        {
+          "id": "d-only-nu-5",
+          "text": "Dù ngày sinh không đổi, kết quả vẫn thay đổi khi hôm nay kết thúc.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "numerology"
+        }
+      ]
     },
     "hour": {
-      "base": [],
-      "solo": []
+      "base": [
+        {
+          "id": "d-only-hr-1",
+          "text": "Khung giờ được chú trọng trong lời diễn giải thay đổi theo từng ngày.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-2",
+          "text": "Cùng một giờ, cách diễn giải vận may có thể khác tùy ngày.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-3",
+          "text": "Ngày mai, khung giờ được xem là thuận lợi có thể đến sớm hơn.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-4",
+          "text": "Khung giờ bạn dành riêng hôm nay có thể được đánh giá khác vào ngày mai.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-5",
+          "text": "Khi sang ngày mới, bảng khung giờ này sẽ được tính lại.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ],
+      "solo": [
+        {
+          "id": "d-only-hr-solo-1",
+          "text": "Sau nửa đêm, các yếu tố theo ngày sinh sẽ được kết hợp với thông tin của ngày mới.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-2",
+          "text": "Cách kết hợp các yếu tố theo ngày sinh với hôm nay khác cách kết hợp với hôm qua.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-3",
+          "text": "Ngày mai, các yếu tố theo ngày sinh sẽ được kết hợp theo cách khác hôm nay.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-4",
+          "text": "Mỗi khi sang ngày mới, yếu tố được chú trọng hơn sẽ được xác định lại.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "hour"
+        },
+        {
+          "id": "d-only-hr-solo-5",
+          "text": "Sự kết hợp giữa ngày sinh và hôm nay chỉ áp dụng cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "hour"
+        }
+      ]
     },
     "biorhythm": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-bi-1",
+          "text": "Ba chỉ số nhịp sinh học thay đổi một chút mỗi ngày.",
+          "tags": [
+            "energy"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-2",
+          "text": "Dù bạn không cảm thấy cơ thể thay đổi, chỉ số nổi bật hơn hôm nay có thể khác hôm qua.",
+          "tags": [
+            "emotion"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-3",
+          "text": "Ngày mai, các chỉ số nhịp sinh học sẽ chuyển sang giai đoạn tiếp theo.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-4",
+          "text": "Khi sang ngày mới, chênh lệch giữa chỉ số cảm xúc và thể chất có thể tăng trở lại.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "biorhythm"
+        },
+        {
+          "id": "d-only-bi-5",
+          "text": "Các mức chỉ số này chỉ áp dụng cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "biorhythm"
+        }
+      ]
     },
     "distance": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-di-1",
+          "text": "Mức độ thân thiết giữa hai bạn được tính lại mỗi ngày.",
+          "tags": [
+            "distance"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-2",
+          "text": "Dù mối quan hệ chưa thay đổi, cảm giác khi tương tác hôm nay có thể khác hôm qua.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-3",
+          "text": "Ngày mai, hai bạn có thể cảm thấy thân thiết hơn hoặc ít thân thiết hơn một chút so với hôm nay.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-4",
+          "text": "Khi sang ngày mới, mức độ gắn bó giữa hai bạn có thể thay đổi thêm.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "distance"
+        },
+        {
+          "id": "d-only-di-5",
+          "text": "Mức độ thân thiết này được tính cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "distance"
+        }
+      ]
     },
     "recent": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-re-1",
+          "text": "Khoảng thời gian dùng để so sánh được dịch thêm một ngày sau mỗi ngày.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-2",
+          "text": "Cách tính đến hôm qua khác cách tính đến hôm nay.",
+          "tags": [
+            "reflection"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-3",
+          "text": "Ngày mai, điểm của hôm nay sẽ được đưa vào nhóm bảy ngày trước để so sánh.",
+          "tags": [
+            "timing"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-4",
+          "text": "Mỗi khi thêm một ngày, nhóm dữ liệu dùng để so sánh cũng thay đổi.",
+          "tags": [
+            "patience"
+          ],
+          "reason": "recent"
+        },
+        {
+          "id": "d-only-re-5",
+          "text": "Kết quả so sánh này chỉ áp dụng cho buổi sáng hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "recent"
+        }
+      ]
     },
     "context": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-co-1",
+          "text": "Kết quả này kết hợp tình huống bạn chọn hôm nay với cách tính theo hôm nay.",
+          "tags": [
+            "focus"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-2",
+          "text": "Dù chọn cùng một tình huống, kết quả có thể khác khi sang ngày mới.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-3",
+          "text": "Ngày mai, dù hoàn cảnh không đổi, cách diễn giải có thể khác.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-4",
+          "text": "Khi sang ngày mới, sự kết hợp này sẽ không thể lặp lại đúng như trước.",
+          "tags": [
+            "decision"
+          ],
+          "reason": "context"
+        },
+        {
+          "id": "d-only-co-5",
+          "text": "Sự kết hợp giữa tình huống và thời điểm này chỉ áp dụng cho hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "context"
+        }
+      ]
     },
     "combo": {
-      "base": []
+      "base": [
+        {
+          "id": "d-only-cb-1",
+          "text": "Dù là cùng một nhóm người, cách diễn giải sự tương hợp có thể khác tùy ngày.",
+          "tags": [
+            "connection"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-2",
+          "text": "Nếu nhóm gặp lại vào ngày mai, kết quả sẽ được tính lại dù các thành viên không đổi.",
+          "tags": [
+            "openness"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-3",
+          "text": "Ngày mai, sự tương hợp của nhóm này có thể được diễn giải theo cách khác.",
+          "tags": [
+            "curiosity"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-4",
+          "text": "Khi sang ngày mới, người có vai trò nổi bật trong nhóm có thể thay đổi.",
+          "tags": [
+            "tempo"
+          ],
+          "reason": "combo"
+        },
+        {
+          "id": "d-only-cb-5",
+          "text": "Kết quả kết hợp này chỉ dành cho nhóm này hôm nay.",
+          "tags": [
+            "closure"
+          ],
+          "reason": "combo"
+        }
+      ]
     }
   },
   "recent": {
     "rising": [
       {
         "id": "d-rec-up-1",
-        "text": "Điểm vận hôm nay cao hơn điểm trung bình của bảy ngày trước."
+        "text": "Điểm vận hôm nay cao hơn điểm trung bình của bảy ngày trước.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-2",
+        "text": "So với mức trung bình của bảy ngày trước, điểm vận hôm nay cao hơn.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-3",
+        "text": "Kết quả tính cho thấy điểm vận hôm nay ở mức cao hơn trung bình của bảy ngày trước.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-4",
+        "text": "Điểm vận của bảy ngày trước được tính theo cùng điều kiện. Điểm hôm nay cao hơn mức trung bình đó.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-5",
+        "text": "Phép so sánh dùng điểm hôm nay và mức trung bình của bảy ngày trước. Kết quả cho thấy điểm hôm nay cao hơn.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-6",
+        "text": "Mức trung bình được tính từ điểm vận của bảy ngày trước. Điểm hôm nay cao hơn mức này.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-7",
+        "text": "Trong phép so sánh này, điểm hôm nay cao hơn mức trung bình của bảy ngày trước. Chỉ riêng điểm hôm nay không quyết định việc có thành công hay không.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-8",
+        "text": "Hãy thử thực hiện một phần nhỏ nếu bạn đã chuẩn bị sẵn. Điểm vận hôm nay cao hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-9",
+        "text": "Hãy thử kiểm tra những gì cần chuẩn bị trước khi bắt đầu việc mới. Điểm vận hôm nay cao hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-10",
+        "text": "Điều này không có nghĩa là điểm đã tăng liên tục. Kết quả chỉ cho biết điểm hôm nay cao hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-11",
+        "text": "Đây không phải kết quả so sánh lần lượt điểm của từng ngày. Khi so với mức trung bình của bảy ngày trước, điểm hôm nay cao hơn.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-up-12",
+        "text": "Điểm hôm nay cao hơn mức trung bình của bảy ngày trước. Hãy thử chọn trước những việc bạn thực sự có khả năng làm.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-up-13",
+        "text": "Hãy thử xem bạn cần bao nhiêu thời gian cho việc đã trì hoãn. Điểm vận hôm nay cao hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "timing"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-up-14",
+        "text": "Hãy thử kiểm tra xem đã chuẩn bị đủ chưa nếu bạn đã chọn việc để bắt đầu. Điểm hôm nay cao hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
       }
     ],
     "steady": [
       {
         "id": "d-rec-mid-1",
-        "text": "Điểm vận hôm nay gần bằng điểm trung bình của bảy ngày trước."
+        "text": "Điểm vận hôm nay gần bằng điểm trung bình của bảy ngày trước.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-2",
+        "text": "So với mức trung bình của bảy ngày trước, điểm hôm nay chỉ chênh lệch một chút.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-3",
+        "text": "Kết quả tính điểm vận hôm nay gần bằng mức trung bình của bảy ngày trước.",
+        "tags": [
+          "confidence"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-4",
+        "text": "Điểm vận của bảy ngày trước được tính theo cùng điều kiện. Điểm hôm nay gần bằng mức trung bình đó.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-5",
+        "text": "Phép so sánh dùng điểm hôm nay và mức trung bình của bảy ngày trước. Hai giá trị không chênh lệch nhiều.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-6",
+        "text": "Mức trung bình được tính từ điểm vận của bảy ngày trước. Điểm hôm nay gần bằng mức này.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-7",
+        "text": "Trong phép so sánh này, điểm hôm nay gần bằng mức trung bình của bảy ngày trước. Điều đó không có nghĩa là điểm mỗi ngày đều bằng nhau.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-8",
+        "text": "Hãy thử xem những gì cần chuẩn bị cho việc bạn đã lên kế hoạch. Điểm vận hôm nay gần bằng mức trung bình của bảy ngày trước.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-9",
+        "text": "Hãy thử kiểm tra thời gian có thể dành cho công việc mới trước khi nhận. Điểm vận hôm nay gần bằng mức trung bình của bảy ngày trước.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-10",
+        "text": "Điều này không có nghĩa là điểm luôn giữ nguyên. Kết quả chỉ cho biết điểm hôm nay gần bằng mức trung bình của bảy ngày trước.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-11",
+        "text": "Đây không phải kết quả so sánh lần lượt điểm của từng ngày. Điểm hôm nay và mức trung bình của bảy ngày trước chỉ chênh lệch một chút.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-mid-12",
+        "text": "Điểm hôm nay gần bằng mức trung bình của bảy ngày trước. Hãy thử chọn việc cần làm dựa trên lịch trình thực tế.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-mid-13",
+        "text": "Hãy thử kiểm tra nội dung còn thiếu nếu bạn có việc cần hoàn tất. Điểm vận hôm nay gần bằng mức trung bình của bảy ngày trước.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-mid-14",
+        "text": "Hãy thử xác định bước tiếp theo cho việc đang làm. Điểm hôm nay gần bằng mức trung bình của bảy ngày trước.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
       }
     ],
     "falling": [
       {
         "id": "d-rec-down-1",
-        "text": "Điểm vận hôm nay thấp hơn điểm trung bình của bảy ngày trước."
+        "text": "Điểm vận hôm nay thấp hơn điểm trung bình của bảy ngày trước.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-2",
+        "text": "So với mức trung bình của bảy ngày trước, điểm vận hôm nay thấp hơn.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-3",
+        "text": "Kết quả tính cho thấy điểm vận hôm nay ở mức thấp hơn trung bình của bảy ngày trước.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-4",
+        "text": "Điểm vận của bảy ngày trước được tính theo cùng điều kiện. Điểm hôm nay thấp hơn mức trung bình đó.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-5",
+        "text": "Phép so sánh dùng điểm hôm nay và mức trung bình của bảy ngày trước. Kết quả cho thấy điểm hôm nay thấp hơn.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-6",
+        "text": "Mức trung bình được tính từ điểm vận của bảy ngày trước. Điểm hôm nay thấp hơn mức này.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-7",
+        "text": "Trong phép so sánh này, điểm hôm nay thấp hơn mức trung bình của bảy ngày trước. Điều đó không có nghĩa là mọi việc chắc chắn sẽ không thuận lợi.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-8",
+        "text": "Hãy thử nhờ hỗ trợ nếu có việc khiến bạn thấy khó đảm đương. Điểm vận hôm nay thấp hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-9",
+        "text": "Hãy thử kiểm tra thời gian cần để chuẩn bị cho công việc mới trước khi nhận. Điểm vận hôm nay thấp hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "distance"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-10",
+        "text": "Điều này không có nghĩa là điểm đã giảm liên tục. Kết quả chỉ cho biết điểm hôm nay thấp hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-11",
+        "text": "Đây không phải kết quả so sánh lần lượt điểm của từng ngày. Khi so với mức trung bình của bảy ngày trước, điểm hôm nay thấp hơn.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "recent",
+        "surprise": "lexical"
+      },
+      {
+        "id": "d-rec-down-12",
+        "text": "Điểm hôm nay thấp hơn mức trung bình của bảy ngày trước. Hãy thử kiểm tra đủ thông tin cần thiết trước khi đưa ra quyết định quan trọng.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "recent",
+        "rhythm": "discovery"
+      },
+      {
+        "id": "d-rec-down-13",
+        "text": "Hãy thử phân biệt việc có thể để sau với việc cần làm gấp. Điểm vận hôm nay thấp hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "energy"
+        ],
+        "reason": "recent"
+      },
+      {
+        "id": "d-rec-down-14",
+        "text": "Hãy thử tìm những việc có thể điều chỉnh nếu lịch trình quá bận. Điểm hôm nay thấp hơn mức trung bình của bảy ngày trước.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "recent"
       }
     ]
   },
@@ -128,31 +1757,171 @@
     "wood": [
       {
         "id": "d-tmr-wood-1",
-        "text": "Hãy chọn một việc mới mà bạn muốn thử vào ngày mai."
+        "text": "Hãy chọn một việc mới mà bạn muốn thử vào ngày mai.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-2",
+        "text": "Hãy thử kiểm tra những vật dụng cần chuẩn bị cho việc sắp bắt đầu.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-3",
+        "text": "Hãy thử chọn phần có thể làm vào ngày mai nếu bạn còn việc đã trì hoãn.",
+        "tags": [
+          "curiosity"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-wood-4",
+        "text": "Hãy thử tìm cách trải nghiệm một việc bạn quan tâm trong thời gian ngắn.",
+        "tags": [
+          "openness"
+        ],
+        "reason": "element"
       }
     ],
     "fire": [
       {
         "id": "d-tmr-fire-1",
-        "text": "Hãy nghĩ xem ngày mai bạn muốn chủ động liên lạc với ai."
+        "text": "Hãy nghĩ xem ngày mai bạn muốn chủ động liên lạc với ai.",
+        "tags": [
+          "tempo"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-2",
+        "text": "Hãy thử hỏi thời gian thuận tiện nếu bạn có việc muốn làm cùng người khác.",
+        "tags": [
+          "connection"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-3",
+        "text": "Hãy thử sắp xếp ngắn gọn điều bạn muốn nói.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-fire-4",
+        "text": "Hãy thử chuẩn bị nội dung cần thiết nếu bạn muốn đưa ra một đề xuất.",
+        "tags": [
+          "initiative"
+        ],
+        "reason": "element"
       }
     ],
     "earth": [
       {
         "id": "d-tmr-earth-1",
-        "text": "Hãy ghi theo thứ tự những việc sẽ làm tiếp vào ngày mai."
+        "text": "Hãy ghi theo thứ tự những việc sẽ làm tiếp vào ngày mai.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-2",
+        "text": "Hãy thử kiểm tra xem việc đang làm còn thiếu phần chuẩn bị nào không.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-3",
+        "text": "Hãy thử dành đủ thời gian để hoàn tất công việc mà không phải vội.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-earth-4",
+        "text": "Hãy thử hoàn tất việc đang làm trước khi nhận thêm việc mới.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
       }
     ],
     "metal": [
       {
         "id": "d-tmr-metal-1",
-        "text": "Hãy chọn trước những việc bạn có thể hoàn tất vào ngày mai."
+        "text": "Hãy chọn trước những việc bạn có thể hoàn tất vào ngày mai.",
+        "tags": [
+          "closure"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-2",
+        "text": "Hãy thử phân loại những thứ còn cần dùng và những thứ không dùng nữa.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-3",
+        "text": "Hãy thử xác định việc nào có thể để sau nếu bạn có quá nhiều việc cần làm.",
+        "tags": [
+          "focus"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-metal-4",
+        "text": "Hãy thử xác nhận phần việc bạn phụ trách khi làm cùng người khác.",
+        "tags": [
+          "decision"
+        ],
+        "reason": "element"
       }
     ],
     "water": [
       {
         "id": "d-tmr-water-1",
-        "text": "Hãy dành chút thời gian suy nghĩ trước khi lên kế hoạch cho ngày mai."
+        "text": "Hãy dành chút thời gian suy nghĩ trước khi lên kế hoạch cho ngày mai.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-2",
+        "text": "Hãy thử viết ra lý do nếu có việc khiến bạn bận tâm.",
+        "tags": [
+          "emotion"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-3",
+        "text": "Hãy thử xác định thông tin cần kiểm tra thêm nếu bạn chưa thể quyết định ngay.",
+        "tags": [
+          "patience"
+        ],
+        "reason": "element"
+      },
+      {
+        "id": "d-tmr-water-4",
+        "text": "Hãy thử viết ra điều muốn nói nếu bạn chưa có dịp bày tỏ.",
+        "tags": [
+          "reflection"
+        ],
+        "reason": "element"
       }
     ]
   }

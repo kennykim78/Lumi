@@ -1,10 +1,11 @@
+import {beforeViNight} from './0504-vi-night.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { meetCalendarRows, beforeMeetCalendar, beforeMeetCalendarSource } from './0494-meet-calendar-copy.mjs';
 import { leaves, audit, loadBaseline, readDocuments } from '../copy-plain.mjs';
-const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+const read = path => beforeViNight(path, readFileSync(new URL('../../' + path, import.meta.url), 'utf8'));
 const json = path => JSON.parse(read(path));
 
 test('0494 registered ko/vi keys, placeholders, strict classification and banned wording', () => {

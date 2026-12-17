@@ -145,12 +145,13 @@ test('two possible lunar birthdays omit daily values instead of choosing a candi
   assert.equal(all(final, 'v2-step__mini').length, 3);
 });
 
-test('Vietnamese packs render with country flags off and no Korean labels or tomorrow note', async () => {
+test('Vietnamese packs render with country flags off and no Korean labels; tomorrow note comes from the vi pack', async () => {
   await env('vi');
   const { final } = await mount();
   assert.equal(flag('v2Share'), false);
   assert.equal(flag('v2Calendar'), false);
-  for (const role of ['share', 'tomorrow']) assert.equal(final.find(n => n.getAttribute('data-role') === role), null);
+  assert.equal(final.find(n => n.getAttribute('data-role') === 'share'), null);
+  assert.ok(final.find(n => n.getAttribute('data-role') === 'tomorrow'));
   assert.equal(one(final, 'v2-cal-btn'), null);
   assert.equal(/[가-힣]/.test(final.textContent), false);
   assert.equal(/today\.|domain\.|element\.|v2steps\.|personDetail\./.test(final.textContent), false);

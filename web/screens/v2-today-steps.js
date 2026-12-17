@@ -642,7 +642,7 @@ export function renderV2TodaySteps(person, when, query = '') {
 
   const mountSteps = () => Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(GANJI_PACK),
     /* 내일 예고 문장 팩 — 한국어만. 못 실으면 그 한 줄만 빠진다. */
-    getLanguage() === 'ko' ? loadTomorrowPack() : null,
+    loadTomorrowPack(getLanguage()),
     // 두 생일 후보를 지원하지 않는 fortune 엔진에는 임의의 한 후보를 넘기지 않는다.
     person.birth && !person.birthCandidates ? loadFortunePack(getLanguage()) : null,
   ]).then(([pack, tarotPack, ganjiPack, discoveryPack, fortunePack]) => {

@@ -474,3 +474,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0502-vi-daily-people.test.mjs` | ko 와 키·목록 길이 일치, 한글 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi·ko 팩 | 자기 자신 |
 | `0503-vi-fortune-wording.mjs` | vi 운세 팩의 원화 표현·어색한 문장 교체를 옛 바이트로 되돌림 | 치환 쌍 · 전후 해시 | `0503-vi-fortune-wording.test.mjs` |
 | `0503-vi-fortune-wording.test.mjs` | won·반복 상투구 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi 팩 | 자기 자신 |
+| `0504-vi-night.mjs` | 12/18 밤 변경(vi discovery·report 채움, vi 문구 교정, vi 내일 예고)을 옛 바이트로 되돌림 | fixtures/0504-vi-night.json | 번역 품질 미관측 |
+| `0504-vi-night.test.mjs` | vi 팩 구조가 ko 와 같고 한글 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi 팩 | 화면 모양 미관측 |

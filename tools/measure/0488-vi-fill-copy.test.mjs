@@ -1,3 +1,4 @@
+import {beforeViNight} from './0504-vi-night.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {beforeViFill,viFillRows} from './0488-vi-fill-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {beforePairGroupChain} from './0493-pair-group-copy.mjs';
-const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
+const read=p=>beforeViNight(p, readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
 const json=p=>JSON.parse(read(p));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const at=(o,key)=>key.split('.').reduce((v,k)=>v?.[k],o);

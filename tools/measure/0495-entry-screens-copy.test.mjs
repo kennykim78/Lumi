@@ -1,3 +1,4 @@
+import {beforeViNight} from './0504-vi-night.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,7 +7,7 @@ import { entryScreenRows, beforeEntryScreens, beforeEntryScreensSource } from '.
 import { beforeDatePagingSource } from './0496-date-paging-copy.mjs';
 import { audit, readDocuments, loadBaseline, leaves } from '../copy-plain.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+const read = file => beforeViNight(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
 const json = file => JSON.parse(read(file));
 const hash = source => createHash('sha256').update(source).digest('hex');
 

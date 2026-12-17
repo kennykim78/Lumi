@@ -622,7 +622,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     currentName = labels.them;
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(ALT_PACK),
       /* 내일 예고 문장 팩 — 한국어만 · 두 사람 방 안에서는 안 쓴다. 못 실으면 그 한 줄만 빠진다. */
-      !room && getLanguage() === 'ko' ? loadTomorrowPack() : null,
+      !room ? loadTomorrowPack(getLanguage()) : null,
       !room && flag('v2Category4') === true && flag('v2MeetCalendar') === true ? loadMeetCalendar() : null
     ]).then(([pack, tarotPack, altPack, discoveryPack, calendarPair]) => {
       /* ★다른 표현 팩을 못 실은 날은 원래 문장이 선다(rotateLine — alt null). 걸음 팩 · 타로 팩은 앞 판 그대로 필수. */
