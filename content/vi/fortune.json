@@ -1,1 +1,2732 @@
-[]
+[
+  {
+    "id": "f_overall_good_general_01",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Công việc của bạn có thể thuận lợi và tiến triển đúng lúc. Hãy thử bắt đầu một việc đã trì hoãn."
+  },
+  {
+    "id": "f_overall_good_general_02",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Chuyện tiền bạc và các mối quan hệ của bạn có thể thuận lợi hơn, với cơ hội đến từ người quen. Hãy thử hẹn ngày gặp trong hôm nay."
+  },
+  {
+    "id": "f_overall_good_general_03",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Việc giấy tờ của bạn có thể thuận lợi hơn, giúp bạn cân nhắc quyết định đã trì hoãn. Hãy thử quyết định điều bạn còn phân vân trong hôm nay."
+  },
+  {
+    "id": "f_overall_good_general_04",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể gần gũi trở lại với người ít liên lạc. Hãy thử chủ động hỏi thăm."
+  },
+  {
+    "id": "f_overall_mid_general_01",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể có một ngày êm đềm, ít thay đổi. Hãy làm theo sức mình và tránh cố quá."
+  },
+  {
+    "id": "f_overall_mid_general_02",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể trải qua một ngày bình thường, nhẹ nhàng. Hãy thử tìm chút niềm vui trong những việc quen thuộc."
+  },
+  {
+    "id": "f_overall_mid_general_03",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể có một ngày bình yên. Bạn có thể làm đủ những việc cần thiết mà không phải vội."
+  },
+  {
+    "id": "f_overall_mid_general_04",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể có một ngày ổn định, ít thay đổi lớn. Chỉ cần tập trung vào một việc cũng được."
+  },
+  {
+    "id": "f_overall_caution_general_01",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ gặp trục trặc nếu vội vàng. Hãy làm chậm lại một chút."
+  },
+  {
+    "id": "f_overall_caution_general_02",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Mọi việc có thể khác với dự tính của bạn. Hãy dành thêm chút thời gian dự phòng trong kế hoạch."
+  },
+  {
+    "id": "f_overall_caution_general_03",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể thấy khó tập trung vì nghĩ đến nhiều việc. Hãy thử chọn một việc ưu tiên."
+  },
+  {
+    "id": "f_overall_caution_general_04",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Những sai sót nhỏ của bạn có thể dễ bị nhận ra. Hãy kiểm tra lại việc quan trọng thêm một lần."
+  },
+  {
+    "id": "f_work_good_general_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Công việc bạn phụ trách có thể tiến triển thuận lợi. Bạn có thể cân nhắc đưa ra quyết định đã trì hoãn."
+  },
+  {
+    "id": "f_work_good_general_02",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể dễ tập trung hơn. Hãy thử làm việc khó trước."
+  },
+  {
+    "id": "f_work_good_general_03",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Sự hỗ trợ từ mọi người có thể phù hợp với việc bạn cần. Hãy thử làm việc cần phối hợp trong hôm nay."
+  },
+  {
+    "id": "f_work_good_general_04",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Nỗ lực của bạn có thể được ghi nhận. Bạn có thể trình bày kết quả đã đạt được một cách bình tĩnh."
+  },
+  {
+    "id": "f_work_mid_general_01",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tập trung hoàn tất công việc thay vì thay đổi lớn có thể giúp bạn sắp xếp một ngày gọn gàng hơn."
+  },
+  {
+    "id": "f_work_mid_general_02",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Công việc của bạn có thể diễn ra khá ổn. Hãy thử giải quyết từng việc còn dang dở."
+  },
+  {
+    "id": "f_work_mid_general_03",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn nên chú trọng độ chính xác hơn tốc độ. Hãy làm cẩn thận và tránh vội vàng."
+  },
+  {
+    "id": "f_work_mid_general_04",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Công việc của bạn có thể tiến triển đều đặn. Hoàn thành từng việc nhỏ cũng có thể đem lại niềm vui."
+  },
+  {
+    "id": "f_work_caution_general_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể cân nhắc chưa chốt kết luận trong cuộc họp buổi sáng. Đến buổi chiều, việc trao đổi có thể thuận lợi hơn."
+  },
+  {
+    "id": "f_work_caution_general_02",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ hiểu khác ý người khác. Hãy xác nhận lại nội dung quan trọng bằng văn bản."
+  },
+  {
+    "id": "f_work_caution_general_03",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Lịch quá dày có thể khiến bạn gặp khó khăn. Hôm nay, hãy thử giảm bớt việc cần làm."
+  },
+  {
+    "id": "f_work_caution_general_04",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Những sai sót nhỏ của bạn có thể dễ bị nhận ra. Hãy kiểm tra thêm một lần trước hạn hoàn thành."
+  },
+  {
+    "id": "f_money_good_general_01",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể gặp một cơ hội nhỏ. Hôm nay, hãy thử giải quyết các khoản cần tính toán và thanh toán."
+  },
+  {
+    "id": "f_money_good_general_02",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy bớt áp lực về tiền bạc. Hãy thử sắp xếp lại những khoản đã để lâu chưa xem."
+  },
+  {
+    "id": "f_money_good_general_03",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể có một khoản thu ngoài dự tính. Nếu có, hãy cân nhắc giữ lại khoảng một nửa."
+  },
+  {
+    "id": "f_money_good_general_04",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Việc thu chi của bạn có thể thuận lợi hơn. Hãy dành tiền cho những khoản cần thiết."
+  },
+  {
+    "id": "f_money_mid_general_01",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Thu nhập và chi tiêu của bạn có thể khá cân bằng. Hãy cân nhắc để quyết định lớn sang ngày mai."
+  },
+  {
+    "id": "f_money_mid_general_02",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Chi tiêu của bạn có thể ở mức bình thường. Hãy thử kiểm tra những khoản nhỏ không cần thiết."
+  },
+  {
+    "id": "f_money_mid_general_03",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tình hình tiền bạc của bạn có thể ít thay đổi lớn. Xem qua sổ thu chi có thể giúp bạn yên tâm hơn."
+  },
+  {
+    "id": "f_money_mid_general_04",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tiết kiệm thời gian có thể hữu ích hơn tiết kiệm tiền trong trường hợp của bạn. Hãy thử xác định việc ưu tiên."
+  },
+  {
+    "id": "f_money_caution_general_01",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn nên tránh mua sắm theo cảm xúc. Hãy để món hàng trong giỏ một ngày rồi mới quyết định."
+  },
+  {
+    "id": "f_money_caution_general_02",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ chi tiền vào những khoản không cần thiết. Hãy kiểm tra danh sách thanh toán tự động."
+  },
+  {
+    "id": "f_money_caution_general_03",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn nên cân nhắc hoãn quyết định chi khoản lớn. Hôm nay, hãy dành thời gian theo dõi và tìm hiểu thêm."
+  },
+  {
+    "id": "f_money_caution_general_04",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ xúc động khi nói chuyện tiền bạc. Hãy bình tĩnh tính từng khoản riêng."
+  },
+  {
+    "id": "f_love_good_general_01",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể dễ trò chuyện với người kia hơn. Chủ động liên lạc có thể giúp việc trao đổi thuận lợi."
+  },
+  {
+    "id": "f_love_good_general_02",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy dễ chia sẻ cảm xúc hơn. Một lời chân thành có thể được nhớ lâu."
+  },
+  {
+    "id": "f_love_good_general_03",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Mối quan hệ của bạn có thể trở nên gần gũi hơn. Đừng ngại bày tỏ sự quan tâm bằng những việc nhỏ."
+  },
+  {
+    "id": "f_love_good_general_04",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy thoải mái khi ở bên người kia. Hôm nay, hãy thử sắp xếp cuộc gặp đã trì hoãn lâu."
+  },
+  {
+    "id": "f_love_mid_general_01",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy yên tâm trong mối quan hệ. Một sự quan tâm nhỏ có thể được nhớ lâu."
+  },
+  {
+    "id": "f_love_mid_general_02",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể có một ngày thoải mái, không có chuyện gì đặc biệt. Hãy thử hỏi thăm người quen."
+  },
+  {
+    "id": "f_love_mid_general_03",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mối quan hệ của bạn có thể diễn ra khá thuận lợi. Giảm bớt mong đợi có thể giúp bạn thoải mái hơn."
+  },
+  {
+    "id": "f_love_mid_general_04",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn và người kia có thể thể hiện tình cảm một cách nhẹ nhàng. Chỉ cần yên lặng ở bên nhau cũng được."
+  },
+  {
+    "id": "f_love_caution_general_01",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn hãy xem lại cách nói của mình có nhẹ nhàng không. Nếu có hiểu lầm, hãy giải thích ngắn gọn rồi tiếp tục câu chuyện."
+  },
+  {
+    "id": "f_love_caution_general_02",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ buồn vì một lời nói nhỏ. Hãy dừng một chút trước khi trả lời."
+  },
+  {
+    "id": "f_love_caution_general_03",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Mọi việc có thể không đúng như bạn mong đợi. Hôm nay, hãy thử lắng nghe người kia nhiều hơn."
+  },
+  {
+    "id": "f_love_caution_general_04",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ phản ứng theo cảm xúc. Hãy cân nhắc để chuyện quan trọng sang ngày mai."
+  },
+  {
+    "id": "f_health_good_general_01",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể nhẹ nhàng hơn. Hãy thử đi bộ nhẹ nhàng để thấy dễ chịu hơn."
+  },
+  {
+    "id": "f_health_good_general_02",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy có sức hơn. Bạn có thể thử tập lại những bài vận động đã tạm ngưng."
+  },
+  {
+    "id": "f_health_good_general_03",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể khá thoải mái. Hãy điều chỉnh hoạt động theo tình trạng cơ thể."
+  },
+  {
+    "id": "f_health_good_general_04",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy có sức. Ra ngoài hít thở không khí trong lành có thể giúp bạn dễ chịu hơn."
+  },
+  {
+    "id": "f_health_mid_general_01",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy sức khỏe ở mức bình thường. Hãy chú ý uống nước và nghỉ ngơi phù hợp."
+  },
+  {
+    "id": "f_health_mid_general_02",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể không thấy khó chịu rõ rệt, nhưng cũng không quá sung sức. Hãy duy trì giờ ăn đều đặn."
+  },
+  {
+    "id": "f_health_mid_general_03",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể khá ổn. Hãy vận động nhẹ trong khả năng của mình."
+  },
+  {
+    "id": "f_health_mid_general_04",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể khá thoải mái. Thỉnh thoảng hãy cho mắt nghỉ và thả lỏng vai."
+  },
+  {
+    "id": "f_health_caution_general_01",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ mệt hơn. Hãy cân nhắc nghỉ sớm."
+  },
+  {
+    "id": "f_health_caution_general_02",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể nhận thấy cơ thể cần được nghỉ ngơi. Hôm nay, hãy giảm bớt những việc quá sức."
+  },
+  {
+    "id": "f_health_caution_general_03",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể còn căng cứng. Hãy thử uống nước ấm và giãn cơ nhẹ nhàng."
+  },
+  {
+    "id": "f_health_caution_general_04",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ thấy không khỏe. Hãy chú ý rửa tay và dành đủ thời gian ngủ."
+  },
+  {
+    "id": "f_work_good_office_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "office",
+    "text": "Việc báo cáo và phối hợp của bạn có thể thuận lợi. Bạn có thể cân nhắc tiếp tục đề xuất đang thực hiện."
+  },
+  {
+    "id": "f_work_caution_office_01",
+    "domain": "work",
+    "band": "caution",
+    "persona": "office",
+    "text": "Bạn hãy xem lại email trả lời trước khi gửi. Những sai sót nhỏ có thể dễ bị nhận ra."
+  },
+  {
+    "id": "f_work_good_student_01",
+    "domain": "work",
+    "band": "good",
+    "persona": "student",
+    "text": "Bạn có thể dễ tập trung hơn. Hãy thử học phần khó trước."
+  },
+  {
+    "id": "f_overall_good_general_05",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể nhận được sự giúp đỡ từ người xung quanh. Hãy thử kể với một người về việc bạn đang tự loay hoay giải quyết."
+  },
+  {
+    "id": "f_overall_good_general_06",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Nhìn chung, mọi việc của bạn có thể khá ổn và dần được sắp xếp mà không cần vội. Hôm nay, hãy thử giải quyết từng việc theo thứ tự."
+  },
+  {
+    "id": "f_overall_mid_general_05",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Dù không có gì đặc biệt, bạn vẫn có thể thấy dễ chịu với sự bình yên của hôm nay."
+  },
+  {
+    "id": "f_overall_mid_general_06",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mọi việc của bạn có thể ít thay đổi lớn. Hãy thử duy trì cẩn thận một thói quen nhỏ."
+  },
+  {
+    "id": "f_overall_caution_general_05",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hôm nay, bạn nên làm chậm lại một chút. Hãy cân nhắc để những quyết định quá sức sang ngày mai."
+  },
+  {
+    "id": "f_overall_caution_general_06",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Mọi việc có thể không phối hợp như bạn mong muốn. Càng sốt ruột, bạn càng nên thở đều và làm chậm lại."
+  },
+  {
+    "id": "f_work_good_general_05",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Những việc bạn làm có thể dễ hoàn tất hơn. Hãy ưu tiên việc cần tập trung."
+  },
+  {
+    "id": "f_work_good_general_06",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể phối hợp khá tốt với đồng nghiệp. Làm việc cùng nhau có thể mang lại kết quả tích cực."
+  },
+  {
+    "id": "f_work_mid_general_05",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mọi việc của bạn có thể diễn ra khá ổn. Hãy thử giải quyết từng việc còn dang dở."
+  },
+  {
+    "id": "f_work_mid_general_06",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Dù chưa thấy tiến triển rõ rệt, bạn vẫn có thể tiến bộ nhờ làm đều đặn."
+  },
+  {
+    "id": "f_work_caution_general_05",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Quyết định vội có thể khiến bạn mắc lỗi. Hãy kiểm tra thêm một lần rồi mới làm."
+  },
+  {
+    "id": "f_work_caution_general_06",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hôm nay, bạn hãy thử tập trung hoàn tất việc đang làm trước khi bắt đầu việc mới."
+  },
+  {
+    "id": "f_money_good_general_05",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể có một khoản lợi nhỏ ngoài dự tính. Khi có cơ hội, hãy cân nhắc xem có phù hợp để thực hiện không."
+  },
+  {
+    "id": "f_money_good_general_06",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Chi tiêu của bạn có thể cân đối hơn. Bạn có thể thoải mái dành tiền cho những nhu cầu cần thiết trong khả năng của mình."
+  },
+  {
+    "id": "f_money_mid_general_05",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Thu chi của bạn có thể khá ổn định. Bạn có thể dành chút thời gian xem qua sổ thu chi."
+  },
+  {
+    "id": "f_money_mid_general_06",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tình hình tiền bạc của bạn có thể ít thay đổi lớn. Bạn có thể xem lại những khoản chưa sắp xếp hoặc các dịch vụ đang đăng ký."
+  },
+  {
+    "id": "f_money_caution_general_05",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn nên thận trọng với việc chi tiền theo cảm xúc. Với món đã mua hôm nay, bạn có thể xem lại vào ngày mai."
+  },
+  {
+    "id": "f_money_caution_general_06",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn hãy đợi cảm xúc lắng xuống rồi mới nói chuyện tiền bạc. Tránh hứa hẹn vội vàng."
+  },
+  {
+    "id": "f_love_good_general_05",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn và người kia có thể dễ bày tỏ tình cảm. Chủ động trò chuyện có thể giúp hai người gần gũi hơn."
+  },
+  {
+    "id": "f_love_good_general_06",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Một cách bày tỏ nhỏ có thể giúp mối quan hệ của bạn gần gũi hơn. Hãy thử nói lời cảm ơn trực tiếp."
+  },
+  {
+    "id": "f_love_mid_general_05",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mối quan hệ của bạn có thể tiếp diễn bình yên. Hôm nay, hãy thử lắng nghe người kia nhiều hơn."
+  },
+  {
+    "id": "f_love_mid_general_06",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy chỉ cần ở bên nhau là đủ, dù không có hoạt động đặc biệt."
+  },
+  {
+    "id": "f_love_caution_general_05",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể thấy một lời nói nhỏ nặng nề hơn thường lệ. Hãy thử diễn đạt nhẹ nhàng hơn một chút."
+  },
+  {
+    "id": "f_love_caution_general_06",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ giữ trong lòng những điều khiến mình buồn. Thay vì đoán ý, hãy hỏi nhẹ nhàng để làm rõ."
+  },
+  {
+    "id": "f_health_good_general_05",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể nhẹ nhàng hơn. Hãy thử đi bộ hoặc giãn cơ như đã định từ trước."
+  },
+  {
+    "id": "f_health_good_general_06",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể khá khỏe. Hãy chọn hoạt động yêu thích để vận động vừa sức."
+  },
+  {
+    "id": "f_health_mid_general_05",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể sinh hoạt khá thoải mái. Hãy chú ý những việc cơ bản như uống một ly nước và ngồi đúng tư thế."
+  },
+  {
+    "id": "f_health_mid_general_06",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể không thấy điều gì bất thường rõ rệt. Ăn uống đều đặn có thể giúp bạn chăm sóc cơ thể hôm nay."
+  },
+  {
+    "id": "f_health_caution_general_05",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ mệt hơn. Hãy giảm bớt những việc quá sức và nghỉ sớm."
+  },
+  {
+    "id": "f_health_caution_general_06",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn hãy chú ý cảm giác của cơ thể. Hôm nay, hãy ưu tiên nghỉ ngơi để hồi sức."
+  },
+  {
+    "id": "f_overall_good_general_07",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Việc học của bạn có thể thuận lợi, giúp bạn dễ tiếp thu điều mới. Hôm nay, hãy thử hoàn tất việc đăng ký đã trì hoãn.",
+    "observe": "Phần diễn giải gợi ý bạn thử điều mới. Hãy nghĩ đến việc ít tốn thời gian hoặc chi phí trước.",
+    "advise": "Nếu có điều muốn học, bạn hãy tìm hiểu điều kiện đăng ký và chi phí. Khi chuẩn bị xong, hãy quyết định có đăng ký hay không."
+  },
+  {
+    "id": "f_overall_good_general_08",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Công việc của bạn có thể thuận lợi, và những việc đã chuẩn bị có thể đem lại kết quả. Hãy báo kết quả đã tổng hợp cho người cần biết.",
+    "observe": "Lời khuyên này gợi ý bạn thực hiện điều đã chuẩn bị. Hãy xem cả việc cần hoàn tất và việc cần bắt đầu.",
+    "advise": "Nếu đã hoàn tất việc gì, bạn hãy báo cho người đang chờ. Hãy nói rõ phần đã xong và phần còn lại."
+  },
+  {
+    "id": "f_overall_good_general_09",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể có thêm thời gian rảnh. Hãy thử dành thời gian đó cho việc mình thích.",
+    "observe": "Phần diễn giải hôm nay gợi ý bạn chú ý đến việc mình muốn làm. Hãy chọn việc phù hợp để vẫn giữ được các cuộc hẹn đã có.",
+    "advise": "Bạn hãy dành một khoảng ngắn cho việc mình thích. Chọn thời gian không ảnh hưởng đến các cuộc hẹn khác."
+  },
+  {
+    "id": "f_overall_good_general_10",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Các mối quan hệ của bạn có thể thuận lợi hơn, giúp bạn tiếp tục câu chuyện từng gặp khó khăn. Nếu có đề xuất đã trì hoãn, hãy thử trao đổi trong hôm nay.",
+    "observe": "Bạn có thể hiểu đây là gợi ý thử từ việc nhỏ. Nếu có người cùng tham gia, hãy xem cả lịch của họ.",
+    "advise": "Nếu muốn đề xuất việc gì, bạn hãy ghi nội dung và thời gian cần thiết. Trước tiên, hãy hỏi người kia có thể xem xét hay không."
+  },
+  {
+    "id": "f_overall_good_general_11",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể nhận được nhiều tin cùng lúc và thấy việc giao tiếp thuận lợi hơn. Hãy thử chủ động liên lạc với người bạn muốn cảm ơn.",
+    "observe": "Phần diễn giải gợi ý bạn tìm một việc có thể thực hiện. Hãy nghĩ đến việc làm được ngay, thay vì một kế hoạch lớn.",
+    "advise": "Bạn hãy thử gửi lời hỏi thăm ngắn đến người mình muốn cảm ơn. Nói rõ điều gì đã khiến bạn biết ơn."
+  },
+  {
+    "id": "f_overall_good_general_12",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể nhẹ nhàng và dễ tập trung hơn. Hôm nay, hãy thử bắt đầu một việc muốn thử mà bạn đã trì hoãn.",
+    "observe": "Phần diễn giải gợi ý bạn chọn một việc mới để thử. Hãy xem thời gian và những thứ cần chuẩn bị theo hoàn cảnh thực tế.",
+    "advise": "Bạn hãy chọn một phần nhỏ trong việc muốn thử. Kiểm tra những thứ cần chuẩn bị và thời gian cần thiết rồi mới bắt đầu."
+  },
+  {
+    "id": "f_overall_mid_general_07",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể có một ngày bình yên. Hãy thử chú tâm vào một việc quen thuộc.",
+    "observe": "Phần xem vận tổng quan không cho thấy điểm tốt hay xấu nổi bật. Bạn hãy nghĩ đến những việc cần chăm lo trong sinh hoạt thường ngày.",
+    "advise": "Với việc quen thuộc, bạn hãy thử làm theo thứ tự đã định. Khi xong, hãy kiểm tra xem có bỏ sót phần nào không."
+  },
+  {
+    "id": "f_overall_mid_general_08",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể trải qua một ngày khá ổn định. Hãy giảm bớt mong muốn quá sức và chú ý việc đang làm.",
+    "observe": "Phần diễn giải hôm nay gợi ý bạn bình tĩnh xem lại những việc thường làm. Hãy dựa vào hoàn cảnh thực tế để quyết định có thay đổi lớn trong kế hoạch hay không.",
+    "advise": "Bạn hãy xác định mình có thể làm đến đâu lúc này. Nếu thiếu thời gian, hãy làm việc thật sự cần thiết trước."
+  },
+  {
+    "id": "f_overall_mid_general_09",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mọi việc trong ngày của bạn có thể diễn ra khá đều đặn. Hãy thử dọn gọn một chỗ nhỏ để cảm thấy thoải mái hơn khi hoàn tất công việc.",
+    "observe": "Lời khuyên này gợi ý bạn chú ý đến việc đang làm. Hãy xem thời gian còn lại để quyết định làm đến đâu.",
+    "advise": "Nếu cần sắp xếp đồ đạc, bạn hãy chọn đồ thường dùng trước. Đặt ở nơi dễ tìm lại."
+  },
+  {
+    "id": "f_overall_mid_general_10",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể có một ngày nhẹ nhàng. Hãy thử dành chút thời gian nghe một bài nhạc yêu thích.",
+    "observe": "Kết quả này không đặc biệt khuyên bạn vội làm hay dừng lại. Hãy sinh hoạt theo lịch và tình trạng cơ thể.",
+    "advise": "Khi nghỉ một chút, bạn hãy thử nghe nhạc mình thích. Nếu còn việc cần làm, hãy định trước lúc bắt đầu lại."
+  },
+  {
+    "id": "f_overall_mid_general_11",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mọi việc của bạn có thể diễn ra nhẹ nhàng. Hãy thử gửi lời hỏi thăm ngắn mà bạn đã định gửi từ lâu.",
+    "observe": "Bạn có thể hiểu đây là gợi ý nhìn lại sinh hoạt thường ngày. Hãy nghĩ đến cả việc cần làm và thời gian nghỉ.",
+    "advise": "Bạn hãy thử gửi lời hỏi thăm ngắn đến người mình đang nghĩ tới. Nếu họ trả lời chậm, hãy chờ và tránh giục."
+  },
+  {
+    "id": "f_overall_mid_general_12",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy những điều bình thường cũng đem lại sự thoải mái. Hôm nay, hãy dành một chút thời gian nghỉ cho mình.",
+    "observe": "Bạn có thể chăm lo sinh hoạt thường ngày mà không cần kế hoạch lớn. Hãy nghĩ đến việc mình làm được hôm nay trước.",
+    "advise": "Bạn hãy thử thêm một khoảng nghỉ ngắn vào lịch. Bạn có thể ngồi thoải mái hoặc đi bộ gần nhà."
+  },
+  {
+    "id": "f_overall_caution_general_07",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Mọi việc có thể dễ không khớp với dự tính của bạn. Hãy làm chậm lại và kiểm tra từng bước.",
+    "observe": "Phần xem vận tổng quan gợi ý bạn chú ý hơn. Hãy xem kế hoạch hôm nay có phần nào quá sức không.",
+    "advise": "Trước khi bắt đầu, bạn hãy kiểm tra thứ tự công việc và những thứ cần chuẩn bị. Làm từng phần đã chuẩn bị xong."
+  },
+  {
+    "id": "f_overall_caution_general_08",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ mắc lỗi nếu làm trước khi suy nghĩ kỹ. Thay vì quyết định vội, hãy cân nhắc để qua một đêm.",
+    "observe": "Phần diễn giải gợi ý bạn xem các điều kiện trước khi vội làm. Hãy cân nhắc cả hạn chót và phần chuẩn bị còn thiếu.",
+    "advise": "Nếu chưa cần quyết định gấp, bạn hãy dành thời gian xem xét. Nếu có hạn chót, hãy xác định những điều cần kiểm tra trước hạn."
+  },
+  {
+    "id": "f_overall_caution_general_09",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ mắc những lỗi nhỏ. Hãy kiểm tra lại trước khi bắt đầu việc quan trọng.",
+    "observe": "Lời khuyên này gợi ý bạn càng chú ý chuẩn bị khi việc càng quan trọng. Kết quả vận thấp không có nghĩa là bạn chắc chắn sẽ mắc lỗi.",
+    "advise": "Nếu có cuộc hẹn quan trọng, bạn hãy kiểm tra lại ngày và địa điểm. Ghi trước những thứ cần mang theo."
+  },
+  {
+    "id": "f_overall_caution_general_10",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể thấy suy nghĩ và mọi việc xung quanh hơi rối. Hãy bớt việc đang làm cùng lúc và thử tập trung vào một việc.",
+    "observe": "Bạn có thể hiểu đây là gợi ý tránh bắt đầu nhiều việc cùng lúc. Hãy nghĩ xem mình có thể làm đến đâu trước.",
+    "advise": "Nếu đang làm nhiều việc cùng lúc, bạn hãy chọn một việc để hoàn tất trước. Ghi riêng thời gian sẽ làm những việc còn lại."
+  },
+  {
+    "id": "f_overall_caution_general_11",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Thực tế có thể hơi khác điều bạn mong đợi. Hôm nay, hãy giảm bớt yêu cầu và chú ý việc cần làm ngay.",
+    "observe": "Bạn hãy xem điều kiện thực tế trước khi nghĩ đến kết quả mong muốn. Có thể dùng gợi ý cần thận trọng này để kiểm tra lại công việc.",
+    "advise": "Hôm nay, bạn hãy chọn việc gần đến hạn trước. Ghi riêng những việc có thể làm thêm nếu còn thời gian."
+  },
+  {
+    "id": "f_overall_caution_general_12",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ thấy sốt ruột. Hãy thở đều rồi từ từ xác định việc ưu tiên.",
+    "observe": "Nếu thấy vội, bạn hãy nghĩ đến việc gần đến hạn trước. Không cần tránh cả việc cần thiết chỉ vì kết quả vận thấp.",
+    "advise": "Bạn hãy ghi việc cần làm và sắp theo hạn chót gần nhất. Bắt đầu từ một việc cần xử lý trước."
+  },
+  {
+    "id": "f_work_good_general_07",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể dễ nghĩ ra ý tưởng hơn. Hãy ghi lại ngay những ý vừa nghĩ đến."
+  },
+  {
+    "id": "f_work_good_general_08",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy sẵn sàng hơn với việc cần quyết định. Hôm nay, hãy thử quyết định điều bạn đã trì hoãn."
+  },
+  {
+    "id": "f_work_good_general_09",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cân nhắc bắt đầu việc mới. Hãy thử làm bước đầu tiên của kế hoạch đã suy nghĩ từ lâu."
+  },
+  {
+    "id": "f_work_good_general_10",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Lời nói và bài viết của bạn có thể dễ thuyết phục hơn. Hãy thử sắp xếp buổi đề xuất hoặc trình bày trong hôm nay."
+  },
+  {
+    "id": "f_work_good_general_11",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể áp dụng điều đã học khá thuận lợi. Hãy thử bắt đầu từ lĩnh vực mình tự tin."
+  },
+  {
+    "id": "f_work_good_general_12",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Việc từng gặp khó khăn có thể có cách giải quyết ngoài dự tính. Hãy thử xem lại vấn đề khó bạn đã để sang một bên."
+  },
+  {
+    "id": "f_work_mid_general_07",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Công việc của bạn có thể tiến triển đều mà không cần vội. Hãy bình tĩnh sắp xếp tài liệu còn tồn lại."
+  },
+  {
+    "id": "f_work_mid_general_08",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Dù chưa thấy rõ, công việc của bạn vẫn có thể đang tiến triển. Hãy ghi nhận niềm vui khi hoàn thành một việc nhỏ."
+  },
+  {
+    "id": "f_work_mid_general_09",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy dễ làm những công việc quen thuộc. Hãy thử gom các việc lặp lại để xử lý trong một lần."
+  },
+  {
+    "id": "f_work_mid_general_10",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể dành thời gian cải thiện việc đang làm thay vì thay đổi lớn. Hãy thử làm kỹ hơn những phần còn chưa hoàn chỉnh."
+  },
+  {
+    "id": "f_work_mid_general_11",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Công việc của bạn có thể diễn ra khá yên ổn. Hãy lần lượt đánh dấu những việc đã xong trong danh sách."
+  },
+  {
+    "id": "f_work_mid_general_12",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể duy trì tốc độ làm việc phù hợp. Hãy tập trung vào việc trước mắt và tránh đặt mục tiêu quá sức."
+  },
+  {
+    "id": "f_work_caution_general_07",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ gặp bất đồng khi trao đổi. Hãy ghi lại kết luận và gửi cho những người liên quan."
+  },
+  {
+    "id": "f_work_caution_general_08",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ bỏ sót số liệu hoặc hạn chót. Hãy kiểm tra lịch quan trọng hai lần."
+  },
+  {
+    "id": "f_work_caution_general_09",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Ôm đồm có thể khiến công việc của bạn rối hơn. Hôm nay, hãy thử bớt một việc cần làm."
+  },
+  {
+    "id": "f_work_caution_general_10",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Nói vội có thể khiến bạn mất nhiều thời gian giải thích lại. Hãy dừng một chút trước khi trả lời."
+  },
+  {
+    "id": "f_work_caution_general_11",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể chưa sẵn sàng để bắt đầu đề xuất mới. Hãy thử hoàn tất việc đang làm trước."
+  },
+  {
+    "id": "f_work_caution_general_12",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ mất tập trung. Hãy chia việc lớn thành những phần ngắn để xử lý lần lượt."
+  },
+  {
+    "id": "f_money_good_general_07",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy việc nhận tiền bớt khó khăn hơn. Hôm nay, hãy kiểm tra khoản nào đến hạn bạn được nhận."
+  },
+  {
+    "id": "f_money_good_general_08",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Lựa chọn tiết kiệm có thể giúp bạn chi tiêu phù hợp hơn. So sánh trước khi chọn có thể giúp bạn hài lòng hơn."
+  },
+  {
+    "id": "f_money_good_general_09",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể có thêm chút tiền ngoài các khoản cần dùng. Nếu có, hãy cân nhắc giữ lại một nửa và dùng phần còn lại cho điều mình thích."
+  },
+  {
+    "id": "f_money_good_general_10",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể nhận thấy kết quả từ việc tiết kiệm trước đây. Hãy thử tự động viên bằng một phần thưởng nhỏ phù hợp khả năng."
+  },
+  {
+    "id": "f_money_good_general_11",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể có một khoản lợi từ nơi không ngờ tới. Nếu có, hãy bình tĩnh xem xét và sắp xếp khoản đó."
+  },
+  {
+    "id": "f_money_good_general_12",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Việc thu chi của bạn có thể khá thuận lợi. Hãy thử giải quyết khoản thanh toán hoặc chuyển tiền đã trì hoãn."
+  },
+  {
+    "id": "f_money_mid_general_07",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Thu chi của bạn có thể khá cân bằng. Hãy cân nhắc để quyết định lớn sau vài ngày."
+  },
+  {
+    "id": "f_money_mid_general_08",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tình hình tiền bạc của bạn có thể khá ổn định. Hãy thử kiểm tra xem có khoản chi nào không cần thiết không."
+  },
+  {
+    "id": "f_money_mid_general_09",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Chi tiêu của bạn có thể ở mức ổn định. Bạn có thể xem qua danh sách dịch vụ đang đăng ký."
+  },
+  {
+    "id": "f_money_mid_general_10",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể dành chút thời gian xem lại các con số. Hãy thử sắp xếp ngân sách tháng này."
+  },
+  {
+    "id": "f_money_mid_general_11",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tình hình tiền bạc của bạn có thể ít biến động. Hãy tổng hợp những khoản chi nhỏ để kiểm tra."
+  },
+  {
+    "id": "f_money_mid_general_12",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mọi việc của bạn có thể khá ổn. Nếu không có khoản cần chi gấp, hãy cân nhắc tạm chưa dùng thêm tiền."
+  },
+  {
+    "id": "f_money_caution_general_07",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ phát sinh khoản chi ngoài kế hoạch. Hãy đợi một ngày rồi quyết định có mua món đã định hay không."
+  },
+  {
+    "id": "f_money_caution_general_08",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ tốn tiền vào những khoản nhỏ không để ý. Hãy kiểm tra danh sách thanh toán tự động."
+  },
+  {
+    "id": "f_money_caution_general_09",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Đề nghị càng hấp dẫn, bạn càng nên dừng lại suy nghĩ. Hãy cân nhắc để quyết định lớn sau vài ngày."
+  },
+  {
+    "id": "f_money_caution_general_10",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Tính toán qua loa có thể khiến bạn bị thiệt. Hãy kiểm tra hóa đơn thêm một lần."
+  },
+  {
+    "id": "f_money_caution_general_11",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn nên cân nhắc hoãn trao đổi về việc vay hoặc cho vay. Hôm nay, bạn có thể hạn chế chi thêm."
+  },
+  {
+    "id": "f_money_caution_general_12",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Cảm xúc có thể khiến bạn muốn mua sắm. Hãy đặc biệt chú ý những món bạn định mua chỉ vì tâm trạng."
+  },
+  {
+    "id": "f_love_good_general_07",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy quý trọng người ở bên mình hơn. Hôm nay, hãy trực tiếp nói lời cảm ơn."
+  },
+  {
+    "id": "f_love_good_general_08",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Người kia có thể vui khi bạn chủ động liên lạc. Hãy thử gửi lời hỏi thăm mà bạn còn do dự."
+  },
+  {
+    "id": "f_love_good_general_09",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể dễ cùng người kia vui cười. Hãy thử một câu đùa nhẹ nhàng để trò chuyện gần gũi hơn."
+  },
+  {
+    "id": "f_love_good_general_10",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể dễ truyền đạt sự chân thành hơn. Hãy thử nói thật lòng điều đã giữ trong lòng."
+  },
+  {
+    "id": "f_love_good_general_11",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể có dịp làm quen với người mới. Hãy thử đón nhận cuộc gặp với thái độ cởi mở."
+  },
+  {
+    "id": "f_love_good_general_12",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy gần gũi trở lại với người đã quen lâu. Hãy thử nhắc đến một kỷ niệm chung."
+  },
+  {
+    "id": "f_love_mid_general_07",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy thoải mái dù nói chuyện ít. Chỉ cần yên lặng ở bên nhau cũng được."
+  },
+  {
+    "id": "f_love_mid_general_08",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy dễ chịu với sự quen thuộc. Hãy nhớ hỏi thăm người kia như thường lệ."
+  },
+  {
+    "id": "f_love_mid_general_09",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mối quan hệ của bạn có thể khá bình yên, ít chuyện lớn. Giảm bớt mong đợi có thể giúp bạn nhẹ lòng hơn."
+  },
+  {
+    "id": "f_love_mid_general_10",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể chú ý hơn đến cách sinh hoạt riêng của mỗi người. Hãy thử tôn trọng thời gian của nhau."
+  },
+  {
+    "id": "f_love_mid_general_11",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tình cảm của hai bạn có thể tiến triển từ tốn. Chỉ chia sẻ những chuyện nhỏ thường ngày cũng được."
+  },
+  {
+    "id": "f_love_mid_general_12",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mối quan hệ của bạn có thể khá bình yên. Một lời hỏi thăm ngắn cũng có thể đủ."
+  },
+  {
+    "id": "f_love_caution_general_07",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể thấy một lời nói nặng nề hơn thường lệ. Hãy thử điều chỉnh cách diễn đạt cho nhẹ nhàng hơn."
+  },
+  {
+    "id": "f_love_caution_general_08",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ gặp hiểu lầm. Thay vì đoán ý, hãy hỏi nhẹ nhàng để làm rõ."
+  },
+  {
+    "id": "f_love_caution_general_09",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ nói ra điều đang giữ trong lòng khi chưa kịp suy nghĩ. Hãy cân nhắc để chuyện nặng nề sang ngày mai."
+  },
+  {
+    "id": "f_love_caution_general_10",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Một chút buồn lòng có thể trở nên khó chịu hơn với bạn. Hôm nay, hãy thử lắng nghe người kia nhiều hơn."
+  },
+  {
+    "id": "f_love_caution_general_11",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ buồn khi phản ứng của người kia khác mong đợi. Hãy khoan đưa ra nhận xét."
+  },
+  {
+    "id": "f_love_caution_general_12",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Sự nhạy cảm của bạn có thể dễ thể hiện qua giọng nói. Hãy dừng một chút trước khi trả lời."
+  },
+  {
+    "id": "f_health_good_general_07",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy tỉnh táo khi thức dậy. Hãy thử bắt đầu ngày mới với chút nắng buổi sáng."
+  },
+  {
+    "id": "f_health_good_general_08",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy có sức khá đều. Hãy thử vận động thoải mái với môn mình thích."
+  },
+  {
+    "id": "f_health_good_general_09",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy cả đầu óc và cơ thể nhẹ nhàng hơn. Hãy cân nhắc thử lại hoạt động đã tạm ngưng."
+  },
+  {
+    "id": "f_health_good_general_10",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy đang dần hồi sức. Hãy chú ý ngủ và ăn uống đầy đủ để chăm sóc cơ thể."
+  },
+  {
+    "id": "f_health_good_general_11",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy dễ hít thở sâu hơn. Hãy thử đi bộ nhẹ nhàng ngoài trời."
+  },
+  {
+    "id": "f_health_good_general_12",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy sinh hoạt khá phù hợp với cơ thể. Hãy điều chỉnh hoạt động theo nhu cầu của mình một cách thoải mái."
+  },
+  {
+    "id": "f_health_mid_general_07",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể khá ổn. Hãy chú ý uống nước và nghỉ đúng lúc."
+  },
+  {
+    "id": "f_health_mid_general_08",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Tình trạng cơ thể của bạn có thể khá ổn định. Hãy thường xuyên cho mắt nghỉ và thả lỏng vai."
+  },
+  {
+    "id": "f_health_mid_general_09",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy dễ chịu nếu không cố quá sức. Hãy thử giãn cơ nhẹ nhàng."
+  },
+  {
+    "id": "f_health_mid_general_10",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy sức khỏe ở mức bình thường. Hãy thử duy trì bữa ăn đều đặn."
+  },
+  {
+    "id": "f_health_mid_general_11",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy mình không quá hăng hái cũng không quá mệt. Hãy thử đi bộ một chút để đổi không khí."
+  },
+  {
+    "id": "f_health_mid_general_12",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy đủ sức cho sinh hoạt thường ngày. Hãy thử giảm đồ uống có caffeine và uống đủ nước."
+  },
+  {
+    "id": "f_health_caution_general_07",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ mệt hơn. Hãy giảm bớt những việc quá sức và nghỉ sớm."
+  },
+  {
+    "id": "f_health_caution_general_08",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ thấy rất mệt. Hôm nay, hãy ưu tiên nghỉ ngơi để hồi sức."
+  },
+  {
+    "id": "f_health_caution_general_09",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy cơ thể còn nhức mỏi. Hãy thử uống nước ấm và giãn cơ nhẹ nhàng."
+  },
+  {
+    "id": "f_health_caution_general_10",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ thấy không khỏe. Hãy chú ý rửa tay và dành đủ thời gian ngủ."
+  },
+  {
+    "id": "f_health_caution_general_11",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ thấy thiếu sức. Hãy ăn đúng giờ và tránh bỏ bữa."
+  },
+  {
+    "id": "f_health_caution_general_12",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể dễ thấy căng cứng ở vai và cổ. Hãy thỉnh thoảng đứng dậy, vận động nhẹ để thả lỏng."
+  },
+  {
+    "id": "f_overall_good_general_13",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy mọi việc thuận lợi hơn từ buổi sáng. Hãy thử bắt đầu từ việc nhỏ nhất.",
+    "observe": "Phần xem vận tổng quan khá tích cực. Bạn hãy chọn việc muốn thử trong khả năng của mình hôm nay.",
+    "advise": "Sau khi xem những việc gấp, bạn hãy chọn một việc có thể làm xong nhanh. Khi xong, hãy chọn việc tiếp theo.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_good_general_14",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy mọi việc thuận lợi hơn khi bớt cố sức. Hãy thử giữ nguyên một kế hoạch mà bạn đang bận tâm.",
+    "observe": "Lời khuyên này gợi ý bạn thử thêm một việc nhỏ nếu có thời gian. Hãy dành đủ thời gian cho việc đã hứa.",
+    "advise": "Nếu đã có kế hoạch, bạn hãy thử làm phần đã chuẩn bị xong trước. Dựa vào kết quả, ghi lại điểm cần thay đổi.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_good_general_15",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể dễ trò chuyện trong một cuộc gặp ngắn hơn là một buổi tụ họp đông người. Hãy thử bắt đầu bằng lời chào ngắn.",
+    "observe": "Bạn có thể hiểu đây là gợi ý chủ động thử thay vì chờ đợi. Hãy quyết định có bắt đầu hay không theo hoàn cảnh của mình.",
+    "advise": "Bạn hãy thử chào người mình muốn trò chuyện trước. Hỏi xem họ có thời gian nói chuyện lúc này không.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_good_general_16",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể tạo được ấn tượng ban đầu tốt. Hãy thử chủ động nói chuyện với người mình muốn tìm hiểu.",
+    "observe": "Khi lựa chọn, bạn cũng nên xem mình có muốn thử không. Kết quả vận tốt vẫn không cho biết ý muốn của người khác.",
+    "advise": "Nếu có điều muốn biết, bạn hãy hỏi người liên quan. Hỏi từng câu cụ thể, mỗi lần một câu.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_good_general_17",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Một đề nghị thường khiến bạn do dự có thể dễ cân nhắc hơn trong hôm nay. Hãy thử chọn câu trả lời trong hôm nay.",
+    "observe": "Trước khi quyết định, bạn hãy so sánh điều mình muốn với điều có thể làm. Dù phần diễn giải tích cực, bạn không cần nhận điều kiện không phù hợp.",
+    "advise": "Nếu có việc cần quyết định, bạn hãy thu thập thông tin cần thiết trước. Kiểm tra cả hạn trả lời.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_good_general_18",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Mọi việc của bạn có thể thuận lợi hơn, và việc từng khó giải quyết có thể có cách làm khác. Hãy thử mở lại ghi chú đã cất đi tuần trước.",
+    "observe": "Bạn có thể thử một phần nhỏ trong việc mình quan tâm. Hãy xem cả những điều kiện đã thay đổi so với trước.",
+    "advise": "Nếu có ghi chú cũ, bạn hãy tìm nội dung cần dùng lúc này. Chọn một việc chuẩn bị có thể làm hôm nay.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_good_general_19",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể thấy khoảng chiều tối thuận tiện hơn ban ngày. Hãy cân nhắc chuyển cuộc gọi quan trọng sang chiều tối.",
+    "observe": "Bạn có thể dùng kết quả vận khá tích cực này làm dịp thử một việc. Hãy chọn lúc bắt đầu theo lịch thực tế.",
+    "advise": "Nếu cần gọi điện, bạn hãy hỏi lúc nào người kia thuận tiện. Ghi trước điều cần nói rồi liên lạc.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_good_general_20",
+    "domain": "overall",
+    "band": "good",
+    "persona": "general",
+    "text": "Mười lăm phút buổi sáng có thể ảnh hưởng đến cách bạn sắp xếp cả ngày. Khi vừa thức dậy, hãy chọn một việc cần làm.",
+    "observe": "Phần diễn giải gợi ý bạn thêm một việc nhỏ muốn thử vào kế hoạch. Hãy chọn việc không ảnh hưởng đến lịch đã định.",
+    "advise": "Trước khi bắt đầu làm, bạn hãy chọn một việc để hoàn tất trước. Ghi rõ cần làm đến đâu thì xem là xong.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_13",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Hôm nay, bạn có thấy mọi việc không quá tốt cũng không quá xấu không? Phần diễn giải gợi ý một ngày khá ổn định. Hãy cân nhắc để một quyết định lớn sang ngày mai.",
+    "observe": "Phần xem vận tổng quan lần này không nghiêng rõ về tốt hay xấu. Với lựa chọn quan trọng, bạn hãy xem điều kiện thực tế trước.",
+    "advise": "Nếu sắp đưa ra quyết định lớn, bạn hãy kiểm tra hạn chót và thông tin cần thiết. Nếu thiếu thông tin quan trọng, hãy tìm hiểu rồi mới quyết định.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_mid_general_14",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Đôi khi, một ngày không có chuyện gì đặc biệt lại khiến bạn yên tâm nhất. Hôm nay, mọi việc của bạn có thể khá ổn định. Hãy thử sắp xếp một việc đã để lâu.",
+    "observe": "Lời khuyên này gợi ý bạn xem lại việc thường làm trước khi thêm kế hoạch mới. Hãy xem cả những việc đã bắt đầu.",
+    "advise": "Bạn hãy chọn một ghi chú hoặc tài liệu chưa sắp xếp. Đặt tên và chọn nơi lưu để dễ tìm lại.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_mid_general_15",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy thoải mái hơn khi kế hoạch không quá chặt. Có thời gian trống có thể phù hợp hơn lịch dày đặc. Hãy thử để trống một khoảng vào buổi chiều.",
+    "observe": "Bạn có thể hiểu đây là gợi ý xem lại lịch như thường lệ. Hãy dựa vào thời gian còn lại để chọn việc cần bớt hoặc thêm.",
+    "advise": "Nếu lịch quá dày, bạn hãy tìm việc có thể điều chỉnh. Nếu cần thay đổi, hãy báo trước cho người liên quan.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_overall_mid_general_16",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể duy trì tốc độ làm việc thay vì tăng tốc. Phần diễn giải theo con số cá nhân gợi ý sự ổn định. Hãy thử giữ cách làm của hôm qua.",
+    "observe": "Phần diễn giải gợi ý bạn bình tĩnh tiếp tục sinh hoạt quen thuộc. Nếu có điều bất tiện, hãy điều chỉnh vừa đủ.",
+    "advise": "Bạn hãy xem cách làm quen thuộc có phù hợp với việc hiện tại không. Nếu không có gì bất tiện, hãy thử tiếp tục như vậy.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_mid_general_17",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Hôm nay, bạn có thể nhận ra một chi tiết nhỏ thường bỏ qua. Bạn có thể nhạy cảm hơn một chút. Hãy ghi lại một điều khiến mình bận tâm.",
+    "observe": "Nếu có việc lo lắng, bạn hãy xem tình hình thực tế. Chỉ kết quả vận thôi chưa cho biết có vấn đề hay không.",
+    "advise": "Nếu có điều lo lắng, bạn hãy ghi ra những gì cần kiểm tra. Bắt đầu từ việc mình có thể trực tiếp tìm hiểu.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_mid_general_18",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Nếu gần đây thấy mình chưa tiến bộ, hôm nay bạn có thể nhận ra mình đã làm được một phần đáng kể. Những việc bạn làm đều đặn gần đây có thể đang có kết quả. Hãy thử so sánh bản thân hiện tại với một tháng trước.",
+    "observe": "Bạn hãy nhìn lại sinh hoạt gần đây để nghĩ về việc cần làm hôm nay. Bắt đầu từ việc nhỏ cũng được.",
+    "advise": "Nếu có ghi chép từ một tháng trước, bạn hãy so với tình hình hiện tại. Ghi một điểm đã thay đổi và một việc muốn tiếp tục.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_mid_general_19",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Điều bạn nhớ nhất hôm nay có thể là mười phút di chuyển, hơn cả một hoạt động lớn đã lên lịch. Những khoảng ngắn giữa các việc cũng có thể khiến bạn chú ý. Hãy chọn trước một bài nhạc để nghe trong mười phút đó.",
+    "observe": "Bạn hãy dùng cả những khoảng ngắn theo hoàn cảnh của mình. Không cần cố hoàn thành một việc trong mọi lúc.",
+    "advise": "Khi chờ một chút, bạn hãy nhìn cảnh vật xung quanh. Chỉ nghỉ ngơi mà không làm thêm việc gì cũng được.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_mid_general_20",
+    "domain": "overall",
+    "band": "mid",
+    "persona": "general",
+    "text": "Khoảng thời gian sau bữa trưa có thể ảnh hưởng đến tâm trạng của bạn hôm nay. Bạn có thể cảm thấy ổn định hơn vào nửa sau của ngày. Hãy thử bắt đầu nhẹ nhàng trong ba mươi phút đầu buổi chiều.",
+    "observe": "Lời khuyên này gợi ý bạn xem việc tiếp theo theo thứ tự thường làm. Hãy tính cả việc cần làm và thời gian nghỉ.",
+    "advise": "Nếu có việc tiếp theo, bạn hãy chuẩn bị tài liệu cần dùng. Sắp thứ tự từ phần gấp trước rồi bắt đầu.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_13",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hôm nay, bạn có thấy khó nói ra điều mình muốn nói không? Việc trao đổi có thể không thuận lợi như thường lệ. Hãy thử đợi một giờ trước khi gửi lời trả lời mà bạn đang vội soạn.",
+    "observe": "Bạn có thể hiểu đây là gợi ý xem điều cần chú ý. Đừng kết luận bằng suy đoán về điều mình chưa biết.",
+    "advise": "Dù liên lạc gấp, bạn hãy đọc lại nội dung trước khi gửi. Nếu có người đang chờ, hãy báo khi nào bạn sẽ trả lời.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_overall_caution_general_14",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Đôi khi, tạm dừng có thể giúp bạn làm việc tốt hơn. Hôm nay, bạn có thể cần xem lại cách làm hơn là tốc độ. Hãy thử để một việc mới sang ngày mai.",
+    "observe": "Lời khuyên này gợi ý bạn xem tình hình hiện tại trước khi thêm việc mới. Hãy tính cả thời gian dành cho việc đã nhận.",
+    "advise": "Bạn hãy kiểm tra xem đã sẵn sàng bắt đầu việc mới chưa. Nếu còn thiếu điều gì, hãy định ngày bổ sung.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_overall_caution_general_15",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Điều khiến bạn mệt nhất hôm nay có thể là những quyết định nhỏ. Bạn có thể khó tập trung khi phải cân nhắc nhiều điều cùng lúc. Hãy thử nhờ người bên cạnh chọn những việc đơn giản như món ăn trưa.",
+    "observe": "Bạn hãy xem có việc nào quá khó để tự lo không. Nếu thấy quá nặng, hãy bớt phần việc hoặc tìm cách làm cùng người khác.",
+    "advise": "Với việc khó tự quyết định, bạn hãy trao đổi với người liên quan. Giải thích trước những điều kiện bạn coi trọng khi lựa chọn.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_overall_caution_general_16",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể thu gọn công việc thay vì làm thêm. Phần diễn giải theo con số cá nhân gợi ý sắp xếp việc còn dang dở. Hãy thử hoàn tất một việc đã bắt đầu trước khi nghỉ.",
+    "observe": "Bạn có thể hiểu đây là gợi ý kiểm tra những việc đã bắt đầu. Hãy xem phần cần xử lý thay vì vội kết thúc.",
+    "advise": "Trong việc đang làm, bạn hãy chọn một phần có thể hoàn tất. Ghi riêng nội dung đã xong và phần còn lại.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_overall_caution_general_17",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Một câu nói bạn thường bỏ qua có thể khiến bạn nghĩ lâu hơn trong hôm nay. Bạn có thể thấy tâm trạng kém thoải mái hơn thường lệ. Hãy cân nhắc để chuyện nặng nề sang ngày mai.",
+    "observe": "Lời khuyên này gợi ý bạn xem lại những điều chưa chắc chắn. Đừng chỉ đoán để kết luận ý muốn của người khác.",
+    "advise": "Với chuyện nhạy cảm, bạn hãy cùng người kia chọn lúc nói chuyện trước. Giải thích rõ đâu là sự việc, đâu là ý kiến của mình.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_overall_caution_general_18",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Nếu gần đây liên tục gặp khó khăn, bạn có thể nhận ra tình hình đã bắt đầu thay đổi từ hôm qua. Giai đoạn khó khăn có thể đang giảm dần. Hôm nay, hãy chỉ giữ lại một việc cần cố gắng tiếp tục.",
+    "observe": "Nếu gần đây công việc khó khăn, bạn hãy xem những gì đang khiến mình quá tải hôm nay. Nghĩ đến phần có thể thay đổi lúc này.",
+    "advise": "Nếu có việc quá nặng, bạn hãy xem có thể giảm bớt hoặc chia sẻ không. Khi nhờ giúp đỡ, hãy nói rõ việc cần làm và thời gian.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_overall_caution_general_19",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hôm nay, bạn có thể thấy khó khăn hơn lúc gần tối so với buổi sáng. Bạn có thể dễ mệt vào cuối ngày. Hãy cân nhắc hoàn tất việc quan trọng trong buổi sáng.",
+    "observe": "Phần diễn giải gợi ý bạn dành thời gian chuẩn bị. Kết quả vận không cho biết chắc rằng một giờ cụ thể sẽ có vấn đề.",
+    "advise": "Bạn hãy dành đủ thời gian trong lịch cho việc quan trọng. Trước khi bắt đầu, hãy kiểm tra tài liệu cần dùng.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_overall_caution_general_20",
+    "domain": "overall",
+    "band": "caution",
+    "persona": "general",
+    "text": "Mười lăm phút trước khi tan làm có thể ảnh hưởng đến cách bạn kết thúc công việc hôm nay. Bạn có thể dễ bỏ sót khi hoàn tất. Hãy thử làm xong một việc và để những việc còn lại sau.",
+    "observe": "Lời khuyên này gợi ý bạn kiểm tra phần bị sót khi hoàn tất. Nếu còn việc, hãy tính cả hạn chót.",
+    "advise": "Bạn hãy chọn và hoàn tất một việc có thể làm xong. Với việc còn lại, hãy kiểm tra hạn chót và sắp lịch tiếp theo.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_13",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thấy người kia đồng tình trước khi mình kịp nói hết không? Hai bên có thể đang khá thống nhất trong cách nhìn nhận. Hãy thử trình bày một đề xuất đã trì hoãn.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_good_general_14",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Đôi khi, chọn đúng lúc có thể giúp bạn hoàn tất việc đã chuẩn bị. Hôm nay, bạn có thể thấy dễ đưa ra quyết định hơn. Hãy thử gửi bản nháp hiện có, dù chưa hoàn hảo.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_good_general_15",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Kết quả đáng kể nhất của bạn hôm nay có thể đến từ việc đã để lâu. Xem lại việc tồn đọng có thể hữu ích. Hãy thử mở việc ở cuối danh sách trước.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_good_general_16",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Lúc này, hỏi người khác có thể giúp bạn nhanh hơn tự tìm hiểu. Phần diễn giải theo con số cá nhân gợi ý trao đổi với người khác. Hãy thử hỏi người ngồi cạnh về một phần đang gặp khó khăn.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_good_general_17",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Cuộc họp thường kéo dài có thể kết thúc sớm hơn hôm nay. Bạn có thể dễ xác định điều cần quyết định hơn. Hãy thử nêu kết luận ngay trong câu đầu.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_good_general_18",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Nếu gần đây chưa thấy kết quả, hôm nay bạn có thể nhận ra thành quả của nhiều việc đã làm. Những nỗ lực trước đó có thể bắt đầu có kết quả rõ hơn. Hãy tổng hợp ghi chép tháng trước vào một trang.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_good_general_19",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Khoảng thời gian hữu ích nhất hôm nay có thể là ba mươi phút ngay sau khi bạn đến chỗ làm. Bạn có thể thấy thuận lợi hơn vào đầu buổi. Hãy thử làm việc khó nhất vào buổi sáng trước.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_good_general_20",
+    "domain": "work",
+    "band": "good",
+    "persona": "general",
+    "text": "Ba phút trước khi báo cáo có thể ảnh hưởng đến công việc của bạn hôm nay. Phần diễn giải gợi ý bạn chú ý đến việc quyết định và chuẩn bị trước. Hãy ghi ba ý theo thứ tự sẽ trình bày.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_13",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thấy khối lượng công việc vẫn như cũ không? Công việc của bạn có thể đang khá ổn định. Hãy thử làm xong một việc trước khi bắt đầu việc mới.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_mid_general_14",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Đôi khi, sắp xếp một việc nhỏ có thể giúp bạn làm việc thuận tiện hơn tuần sau. Hôm nay, công việc có thể diễn ra khá đều. Hãy thử sắp xếp lại một tập tin còn lộn xộn.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_mid_general_15",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể dễ mắc lỗi ngay cả khi không bận. Sự tập trung có thể giảm khi bạn thấy công việc nhẹ nhàng. Hãy đọc lại một lần trước khi gửi.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_work_mid_general_16",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Lúc này, bạn không cần cố làm nhanh hơn người khác. Phần diễn giải theo con số cá nhân gợi ý giữ sự cân bằng. Hôm nay, hãy thử giảm từ ba mục tiêu xuống một.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_mid_general_17",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Một câu bạn thường bỏ qua có thể khiến bạn hiểu khác trong hôm nay. Bạn có thể đang cân nhắc kỹ hơn. Nếu có câu chưa rõ, hãy hỏi lại rồi tiếp tục.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_mid_general_18",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Nếu gần đây thấy công việc chưa tiến triển, hôm nay bạn có thể nhận ra cách làm đã thay đổi. Những thay đổi nhỏ có thể đang diễn ra dần dần. Hãy so sánh cách làm hiện tại với một tháng trước.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_mid_general_19",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Việc tốn thời gian của bạn hôm nay có thể là vài dòng trả lời. Những việc nhỏ cũng có thể cần nhiều thời gian hơn dự tính. Hãy thử gom các tin cần trả lời để xử lý cùng lúc.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_mid_general_20",
+    "domain": "work",
+    "band": "mid",
+    "persona": "general",
+    "text": "Ba mươi phút đầu sau bữa trưa có thể ảnh hưởng đến tâm trạng làm việc của bạn hôm nay. Bạn có thể cần chút thời gian để tập trung lại vào buổi chiều. Hãy bắt đầu bằng việc nhẹ trong khoảng đó.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_13",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có đang sửa đi sửa lại một câu không? Bạn có thể thấy khó quyết định hơn. Hãy đặt giờ hoàn tất trước khi cố sửa cho thật hoàn chỉnh.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_work_caution_general_14",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Đôi khi, tạm ngưng có thể là lựa chọn phù hợp với bạn. Hôm nay, càng cố làm, bạn càng có thể phải sửa lại. Hãy cân nhắc để việc chưa làm được hôm nay sang ngày mai.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_work_caution_general_15",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Việc khiến bạn gặp khó khăn hôm nay có thể là việc đã quen. Bạn có thể dễ lơ là khi làm những việc thành thạo. Càng quen việc, hãy càng chú ý kiểm tra thêm một lần.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_work_caution_general_16",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể khó nhận thêm việc đã hẹn. Phần diễn giải theo con số cá nhân gợi ý sắp xếp lại công việc. Hãy thử chuyển một lịch mới sang tuần sau.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_work_caution_general_17",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Một lời góp ý bạn thường bỏ qua có thể khiến bạn bận tâm lâu hơn trong hôm nay. Bạn có thể nhạy cảm hơn thường lệ. Hãy cân nhắc đợi một ngày rồi trả lời.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_work_caution_general_18",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Nếu gần đây liên tục gặp trở ngại, hôm nay bạn có thể nhận ra tình hình đã thay đổi. Những khó khăn có thể đang giảm dần. Hãy thử đọc lại biên bản cuộc họp trước một lần.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_work_caution_general_19",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Điều gây khó khăn cho bạn hôm nay có thể là một tin cần trả lời ngay trước hạn chót. Bạn có thể dễ thiếu tập trung ở bước cuối. Hãy dừng một chút trước khi nhấn gửi.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_work_caution_general_20",
+    "domain": "work",
+    "band": "caution",
+    "persona": "general",
+    "text": "Năm phút đầu cuộc họp có thể ảnh hưởng đến không khí trao đổi của bạn hôm nay. Cách nói lúc đầu có thể ảnh hưởng đến phần còn lại. Hãy thử chỉ nêu một ý ngắn khi phát biểu lần đầu.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_13",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có nhớ ra khoản thanh toán hoặc hoàn tiền nào đã để lâu không? Bạn có thể dùng dịp này để kiểm tra khoản được nhận lại. Hãy tìm một mục đã quên.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_good_general_14",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Đôi khi, sắp xếp lại các khoản có thể hữu ích hơn chỉ cố tiết kiệm. Hôm nay, bạn có thể tổng hợp những khoản còn rời rạc. Hãy xem qua danh sách dịch vụ đang đăng ký.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_good_general_15",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Lợi ích hôm nay của bạn có thể đến từ việc giảm chi. Bạn có thể dễ nhận ra khoản không cần thiết hơn. Hãy thử dừng một khoản thanh toán tự động không còn cần dùng.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_good_general_16",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể dành thời gian lập kế hoạch. Phần diễn giải theo con số cá nhân gợi ý chú ý việc tính toán. Hãy ghi ngân sách tháng sau vào một trang.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_good_general_17",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Một khoản chi bạn thường do dự có thể có lý do rõ hơn trong hôm nay. Bạn có thể dễ xác định điều mình cần. Hãy thử chọn một món đã cân nhắc từ lâu.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_good_general_18",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Nếu gần đây thấy chưa tiết kiệm được gì, hôm nay bạn có thể nhận ra một số khoản chi đã giảm. Cách thu chi của bạn có thể đang dần gọn hơn. Hãy mở lại ghi chép tháng trước.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_good_general_19",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Cơ hội hôm nay của bạn có thể đến từ một cuộc gọi ngắn. Bạn có thể nhận được thông tin hữu ích trong khoảng thời gian giữa các việc. Hãy thử gọi để hỏi điều đã trì hoãn trong buổi sáng.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_good_general_20",
+    "domain": "money",
+    "band": "good",
+    "persona": "general",
+    "text": "Lúc đóng giỏ hàng có thể là dịp bạn xem lại lựa chọn hôm nay. Bạn có thể dễ nhận ra khoản cần chi hơn ở bước cuối. Hãy thử chỉ giữ lại một món trong giỏ.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_13",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có đang trải qua một ngày không có khoản thu hay chi lớn không? Tình hình tiền bạc có thể khá ổn định. Hôm nay, hãy ưu tiên ghi chép thay vì ký hợp đồng mới.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_mid_general_14",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Đôi khi, chưa làm thêm gì có thể là lựa chọn có lợi cho bạn. Hôm nay, tình hình có thể ít thay đổi. Hãy cân nhắc hoãn một khoản thanh toán còn phân vân trong một ngày.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_mid_general_15",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể dễ phân vân vì những khoản nhỏ. Việc nghĩ quá lâu về số tiền ít cũng có thể khiến bạn bận tâm. Với khoản từ 10.000 won trở xuống, hãy cân nhắc bỏ qua thay vì nghĩ quá lâu.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_money_mid_general_16",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể chú ý giữ số tiền hiện có trước khi tìm cách tăng thêm. Phần diễn giải theo con số cá nhân gợi ý sự cân bằng. Hãy kiểm tra số dư một lần.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_mid_general_17",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Một món bạn thường mua ngay có thể khiến bạn cân nhắc lại trong hôm nay. Bạn có thể đang tính toán bình tĩnh hơn. Hãy thử tôn trọng sự do dự đó và dành thêm thời gian xem xét.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_mid_general_18",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Nếu gần đây thấy chưa có gì thay đổi, hôm nay bạn có thể nhận ra thói quen của mình đã khác. Những thay đổi nhỏ có thể đang dần ổn định. Hãy đặt chi tiêu của ba tháng cạnh nhau để so sánh.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_mid_general_19",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Khoản tốn tiền ngoài dự tính hôm nay có thể là vài trăm won lặp lại nhiều lần. Những khoản nhỏ có thể dễ bị bạn bỏ qua. Hãy mở danh sách chuyển khoản tự động để xem lại.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_mid_general_20",
+    "domain": "money",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể lấy buổi sáng sau ngày nhận lương làm mốc tham khảo cho hôm nay. Việc tính trước từ đầu có thể giúp bạn theo dõi chi tiêu. Hãy đặt mức chi tối đa cho hôm nay trước.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_13",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thấy phép tính thường chưa khớp ngay lần đầu không? Bạn có thể dễ nhầm một chút khi tính toán. Với số tiền lớn, hãy kiểm tra thêm một lần trước khi tiếp tục.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_money_caution_general_14",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Đôi khi, không mua có thể giúp bạn giữ lại khoản tiền cần thiết. Hôm nay, bạn có thể dễ chi trước khi kịp cân nhắc. Hãy để món đã thêm vào giỏ hôm nay thêm một ngày.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_money_caution_general_15",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hôm nay, tâm trạng có thể khiến bạn muốn mua dù chưa cần. Bạn có thể dễ dùng việc mua sắm để giải tỏa cảm xúc. Khi cảm xúc tăng lên, hãy đóng màn hình thanh toán và đứng dậy nghỉ một chút.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_money_caution_general_16",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Lúc này, việc vay hoặc cho vay có thể khiến bạn khó xử. Phần diễn giải theo con số cá nhân gợi ý chú ý giới hạn của mình. Hãy cân nhắc để chuyện tiền bạc sang tuần sau.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_money_caution_general_17",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Một điều kiện bạn thường bỏ qua có thể khiến bạn chú ý trong hôm nay. Bạn có thể đang xem xét thận trọng hơn. Nếu có câu nào còn băn khoăn, hãy cân nhắc hoãn ký.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_money_caution_general_18",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Nếu gần đây thấy tiền liên tục hao hụt, hôm nay bạn có thể nhận ra nhiều khoản tập trung vào cùng một mục. Xem lại thu chi có thể giúp bạn hiểu nguyên nhân. Hãy chọn và ghi ra ba khoản lớn.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_money_caution_general_19",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Khoản khiến bạn thấy nặng chi tiêu hôm nay có thể là một đơn hàng nhỏ lúc khuya. Bạn có thể dễ thiếu cân nhắc vào giờ muộn. Buổi tối, hãy thử chỉ thêm món vào giỏ rồi để đó.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_money_caution_general_20",
+    "domain": "money",
+    "band": "caution",
+    "persona": "general",
+    "text": "Ba giây trước khi thanh toán có thể giúp bạn xem lại quyết định hôm nay. Bạn có thể dễ do dự hoặc tính nhầm ở bước cuối. Hãy đếm ba giây rồi mới nhấn.",
+    "tags": [
+      "decision"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_13",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có đang nhớ mãi một câu nói bình thường không? Hai bạn có thể cảm thấy gần gũi hơn một chút. Buổi tối, hãy thử nhắc lại câu nói đó.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_good_general_14",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Đôi khi, lời nói tự nhiên có thể dễ truyền đạt cảm xúc hơn lời chuẩn bị sẵn. Bạn có thể đang thấy dễ chia sẻ hơn. Hãy thử gửi điều mình nghĩ mà không cần sửa quá nhiều.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_good_general_15",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Điều khiến bạn xúc động hôm nay có thể là một kỷ niệm nhỏ. Bạn có thể dễ nhớ lại những chuyện cũ. Hãy thử cùng người kia xem một tấm hình trước đây.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_good_general_16",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể thử chủ động liên lạc. Phần diễn giải theo con số cá nhân gợi ý trao đổi với người khác. Hôm nay, hãy gửi lời hỏi thăm mà bạn còn do dự.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_good_general_17",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Một lời khen bạn thường thấy ngại nói có thể tự nhiên hơn trong hôm nay. Bạn có thể dễ diễn đạt nhẹ nhàng hơn. Hãy nói trực tiếp một điều mình biết ơn.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_good_general_18",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Nếu gần đây thấy xa cách, hôm nay bạn có thể nhận ra hai người đã gần gũi hơn. Mối quan hệ của bạn có thể đang thay đổi dần. Hãy đọc lại những cuộc trò chuyện gần đây.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_good_general_19",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Điều bạn nhớ nhất hôm nay có thể là vài giây trước khi tạm biệt. Bạn có thể cảm nhận rõ hơn tình cảm của mình vào lúc đó. Hãy dành thời gian chào nhau, đừng quá vội.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_good_general_20",
+    "domain": "love",
+    "band": "good",
+    "persona": "general",
+    "text": "Mười phút trước khi ngủ có thể ảnh hưởng đến cảm xúc của bạn hôm nay. Bạn có thể thấy dễ chia sẻ hơn vào giờ muộn. Hãy thử để lại một lời nhắn ngắn trước khi ngủ.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_13",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thấy mối quan hệ không quá tốt cũng không quá xấu không? Hai bạn có thể đang ở giai đoạn khá ổn định. Hãy cân nhắc để chuyện quan trọng trao đổi vào dịp khác.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_mid_general_14",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Đôi khi, yên lặng ở bên nhau cũng có thể giúp bạn cảm thấy được chia sẻ. Hai bạn có thể đang khá thoải mái. Hôm nay, hãy thử để cuộc gặp diễn ra tự nhiên, không cần cố tìm chuyện nói.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_mid_general_15",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy càng cố gắng thì càng ngại ngùng. Cách cư xử tự nhiên có thể phù hợp hơn. Hãy cân nhắc gác lại một hoạt động đặc biệt đã lên kế hoạch.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_love_mid_general_16",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể chờ thêm thay vì hỏi ngay. Phần diễn giải theo con số cá nhân gợi ý dành thời gian riêng cho mỗi người. Nếu người kia trả lời chậm, hãy thử kiên nhẫn chờ.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_mid_general_17",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Một giọng nói bạn thường bỏ qua có thể khiến bạn bận tâm lâu hơn trong hôm nay. Bạn có thể nhạy cảm hơn thường lệ. Với điều còn băn khoăn, hãy cân nhắc hỏi vào ngày mai thay vì hôm nay.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_mid_general_18",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Nếu gần đây thấy mối quan hệ chưa thay đổi, hôm nay bạn có thể nhận ra hai người đã thoải mái hơn. Hai bạn có thể đang dần hiểu nhau. Hãy thử nhớ lại lúc mới gặp và so với hiện tại.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_mid_general_19",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Điều khiến bạn xúc động hôm nay có thể là một lời nhắn ngắn ban ngày. Bạn có thể dễ chia sẻ hơn vào thời gian sớm hơn trong ngày. Hãy thử gửi một câu hỏi thăm vào khoảng giờ ăn trưa.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_mid_general_20",
+    "domain": "love",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mười phút đi bộ cùng nhau có thể giúp cuộc trò chuyện của bạn hôm nay thoải mái hơn. Hai bạn có thể dễ chia sẻ khi đi bên nhau. Hãy thử cùng đi bộ thay vì ngồi đối diện.",
+    "tags": [
+      "openness"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_13",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có đang phải giải thích cùng một điều hai lần không? Hai người có thể chưa hiểu đúng ý nhau. Hãy cân nhắc để phần giải thích dài sang ngày mai.",
+    "tags": [
+      "emotion"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_love_caution_general_14",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Đôi khi, tạm yên lặng có thể giúp bạn tránh lời nói vội. Hôm nay, bạn có thể dễ nói trước khi hiểu rõ cảm xúc của mình. Hãy thử giữ lại một điều muốn nói để suy nghĩ thêm.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_love_caution_general_15",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Hôm nay, bạn có thể buồn vì thời gian người kia trả lời. Bạn có thể nhạy cảm hơn với những chi tiết nhỏ. Nếu họ trả lời chậm, hãy thử chờ thay vì hỏi lý do ngay.",
+    "tags": [
+      "distance"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_love_caution_general_16",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể thấy khó đưa ra kết luận. Phần diễn giải theo con số cá nhân gợi ý dành thêm thời gian suy nghĩ. Hãy cân nhắc để chuyện về mối quan hệ sang cuối tuần.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_love_caution_general_17",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Một câu đùa bạn thường không bận tâm có thể nghe khác trong hôm nay. Bạn có thể thấy tâm trạng kém thoải mái hơn. Với điều nghe được hôm nay, hãy đợi một ngày rồi xem lại.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_love_caution_general_18",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Nếu gần đây thường không hợp ý nhau, hôm nay bạn có thể nhận ra tình hình đã thay đổi. Mối quan hệ của hai bạn có thể đang có chuyển biến. Hãy nhớ lại một lúc gần đây hai người hiểu nhau.",
+    "tags": [
+      "connection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_love_caution_general_19",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Buổi tối có thể là lúc hai bạn dễ bất đồng hơn hôm nay. Vào giờ muộn, bạn có thể khó giữ bình tĩnh hơn. Hãy thử trao đổi chuyện quan trọng vào ban ngày.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_love_caution_general_20",
+    "domain": "love",
+    "band": "caution",
+    "persona": "general",
+    "text": "Lời nói ngay trước khi kết thúc cuộc gọi có thể khiến bạn nhớ lâu hôm nay. Bạn có thể chú ý hơn đến cách kết thúc câu chuyện. Hãy chọn lời nhẹ nhàng để nói sau cùng.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_13",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thấy leo cầu thang đỡ mất sức hơn thường lệ không? Bạn có thể đang cảm thấy có sức hơn. Hãy thử bắt đầu nhẹ nhàng một bài tập đã trì hoãn.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_good_general_14",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Đôi khi, bạn có thể cảm thấy cơ thể đã sẵn sàng trước khi mình quyết định. Hôm nay, bạn có thể thấy dễ chịu hơn sau khi nghỉ ngơi. Hãy thử một hoạt động đã muốn làm, trong khả năng của mình.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_good_general_15",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Hôm nay, uống một ly nước có thể là việc chăm sóc cơ thể đơn giản mà bạn cần chú ý. Những thói quen nhỏ cũng có thể hữu ích. Mỗi giờ, hãy thử kiểm tra ly nước và thêm nước nếu cần.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_good_general_16",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể cảm thấy đủ sức để vận động thêm một chút. Phần diễn giải theo con số cá nhân gợi ý sự năng động. Nếu thấy vừa sức, hãy thử xuống xe sớm hơn một trạm.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_good_general_17",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bài giãn cơ bạn thường ngại làm có thể khiến bạn dễ chịu hơn hôm nay. Bạn có thể thấy cơ thể bớt căng cứng. Hãy thử giãn cơ nhẹ trong năm phút trước khi ngủ.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_good_general_18",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Nếu gần đây thường mệt, hôm nay bạn có thể nhận ra cơ thể đã dễ chịu hơn. Bạn có thể đang dần hồi sức. Hãy so sánh cảm giác cơ thể hôm nay với tuần trước.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_good_general_19",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Bạn có thể cảm thấy khỏe hơn vào cuối buổi chiều hôm nay. Bạn có thể thấy có sức hơn về cuối ngày. Hãy cân nhắc chuyển giờ vận động sang lúc gần tối.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_good_general_20",
+    "domain": "health",
+    "band": "good",
+    "persona": "general",
+    "text": "Mười phút ngay sau bữa trưa có thể ảnh hưởng đến cảm giác cơ thể của bạn hôm nay. Bạn có thể chú ý đến việc tiêu hóa ngay sau bữa ăn. Hãy thử đi bộ một chút trước khi ngồi.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_13",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thấy mình không đau mệt rõ rệt nhưng cũng chưa thật tỉnh táo không? Tình trạng cơ thể có thể ở mức bình thường. Hãy thử tiếp tục bài tập quen thuộc trước khi chọn bài mới.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_mid_general_14",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Đôi khi, nghỉ ngơi cũng có thể là một phần của việc rèn luyện. Hôm nay, cơ thể bạn có thể ở mức ổn định. Hãy thử giảm nhẹ một buổi tập đã lên lịch.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_mid_general_15",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Có lúc bạn đã nghỉ đủ mà vẫn thấy nặng nề. Cơ thể có thể cần thêm thời gian hồi sức. Nếu thấy phù hợp, hãy thử đi bộ mười phút thay vì nằm thêm.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "context",
+    "surprise": "lexical"
+  },
+  {
+    "id": "f_health_mid_general_16",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể chú ý duy trì thói quen hơn là tăng hoạt động. Phần diễn giải theo con số cá nhân gợi ý sự cân bằng. Hãy thử đi ngủ vào cùng giờ như hôm qua.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_mid_general_17",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể cảm nhận chỗ nhức mỏi thường không để ý trong hôm nay. Bạn có thể nhạy cảm hơn với cảm giác cơ thể. Hãy thử thả lỏng nhẹ nhàng một chỗ đang khó chịu.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_mid_general_18",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Nếu gần đây thấy cơ thể vẫn như cũ, hôm nay bạn có thể nhận ra sức bền đã khá hơn. Những thay đổi nhỏ của cơ thể có thể diễn ra từ từ. Hãy so sánh cảm giác khi hít thở hiện tại với một tháng trước.",
+    "tags": [
+      "confidence"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_mid_general_19",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Bạn có thể thấy mệt vào cuối buổi sáng hôm nay. Sức lực của bạn có thể giảm trong khoảng đó. Hãy thử nhắm mắt nghỉ mười phút vào lúc ấy.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_mid_general_20",
+    "domain": "health",
+    "band": "mid",
+    "persona": "general",
+    "text": "Mười phút trên đường đi làm có thể ảnh hưởng đến cảm giác cơ thể của bạn hôm nay. Cách bạn di chuyển cũng có thể ảnh hưởng đến sinh hoạt trong ngày. Hãy thử đi bộ quãng đường bằng một trạm xe.",
+    "tags": [
+      "initiative"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_13",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thấy mắt khô hoặc mỏi trước những dấu hiệu khác không? Bạn có thể đang dễ mệt hơn. Hãy thử giảm thời gian nhìn màn hình một giờ.",
+    "tags": [
+      "energy"
+    ],
+    "reason": "date"
+  },
+  {
+    "id": "f_health_caution_general_14",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Đôi khi, nghỉ mà không làm thêm gì có thể giúp bạn hồi sức. Hôm nay, hoạt động nhiều có thể khiến bạn mệt hơn. Hãy cân nhắc chuyển một cuộc hẹn sang dịp khác.",
+    "tags": [
+      "patience"
+    ],
+    "reason": "biorhythm"
+  },
+  {
+    "id": "f_health_caution_general_15",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Điều khiến bạn thấy mệt hôm nay có thể là việc xem màn hình lúc khuya. Giấc ngủ của bạn có thể chưa sâu. Riêng hôm nay, hãy thử tắt đèn sớm hơn ba mươi phút.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "context",
+    "surprise": "logic"
+  },
+  {
+    "id": "f_health_caution_general_16",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Lúc này, bạn có thể chưa sẵn sàng bắt đầu hoạt động mới. Phần diễn giải theo con số cá nhân gợi ý dành thời gian hồi sức. Hãy cân nhắc chuyển kế hoạch tập mới sang tuần sau.",
+    "tags": [
+      "timing"
+    ],
+    "reason": "numerology"
+  },
+  {
+    "id": "f_health_caution_general_17",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Caffeine bạn thường uống không sao có thể khiến bạn tỉnh lâu hơn hôm nay. Cơ thể bạn có thể nhạy cảm hơn. Hãy thử đổi một ly cà phê buổi chiều thành nước.",
+    "tags": [
+      "tempo"
+    ],
+    "reason": "element"
+  },
+  {
+    "id": "f_health_caution_general_18",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Nếu gần đây thường thấy nặng nề, hôm nay bạn có thể nhận ra cơ thể đã bắt đầu dễ chịu hơn. Tình trạng mệt mỏi có thể đang giảm dần. Hôm nay, hãy chỉ giữ lại một việc cần cố gắng tiếp tục.",
+    "tags": [
+      "reflection"
+    ],
+    "reason": "recent",
+    "rhythm": "discovery"
+  },
+  {
+    "id": "f_health_caution_general_19",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Bạn có thể thấy mệt ngay sau bữa trưa hôm nay. Sức lực có thể giảm vào khoảng giữa ngày. Trong thời gian đó, hãy cân nhắc để việc nặng làm sau.",
+    "tags": [
+      "focus"
+    ],
+    "reason": "hour",
+    "surprise": "scene"
+  },
+  {
+    "id": "f_health_caution_general_20",
+    "domain": "health",
+    "band": "caution",
+    "persona": "general",
+    "text": "Khi lên giường, bạn có thể xem như đã kết thúc công việc hôm nay. Nghỉ ngơi vào giờ muộn có thể giúp bạn hồi sức. Hãy để thiết bị có màn hình ra khỏi đầu giường trước khi nằm.",
+    "tags": [
+      "closure"
+    ],
+    "reason": "element"
+  }
+]
