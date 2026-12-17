@@ -118,7 +118,7 @@ test('B/D: all four tool surfaces execute long release once and preserve native 
   }
 });
 
-test('C: final content order matches RC41 and restored third-card progress is retained', async () => {
+test('C: final content follows design_1215 and restored third-card progress is retained', async () => {
   await env();
   const sample=SAMPLES[0],person={birth:sample.birth,hour:sample.hour},self=stampOf(person);
   actions.setPicksOnce('today',sample.when,{spread:'today-3',cards:['star','strength','world']},null,self);
@@ -136,11 +136,15 @@ test('C: final content order matches RC41 and restored third-card progress is re
   assert.deepEqual(all(one(final,'v2-step__mini-deck'),'v2-step__position').map(n=>n.textContent),
     [t('v2steps.rc41.position.now'),t('v2steps.rc41.position.move'),t('v2steps.rc41.position.next'),
       t('v2steps.rc41.position.now'),t('v2steps.rc41.position.move'),t('v2steps.rc41.position.next')]);
-  assert.ok(index('v2-step__final-card')<index('rc41-together'));
-  assert.ok(index('rc41-together')<index('v2-step__mini-deck'));
-  assert.ok(index('v2-step__mini-deck')<index('rc41-do-today'));
-  assert.ok(index('rc41-do-today')<index('rc41-why'));
+  const order = ['v2-step__final-card', 'v2-today-result__domains', 'v2-today-result__cards-heading',
+    'v2-step__mini-deck', 'v2-today-result__timeline', 'v2-today-result__lucky',
+    'v2-today-result__do', 'rc41-why', 'rc41-together'];
+  assert.ok(order.every(cls => index(cls) >= 0));
+  assert.ok(order.every((cls, i) => !i || index(order[i - 1]) < index(cls)));
+  assert.equal(one(final,'v2-today-result__do').children[1],one(final,'rc41-do-today'));
   assert.equal(one(final,'rc41-why').getAttribute('open'),null);
   root=await mount();
-  assert.equal(one(root,'v2-step--4').children[1],one(root,'rc41-revisit'));
+  const restored = one(root,'v2-step--4');
+  assert.equal(restored.children[1],one(restored,'v2-step__final-card'));
+  assert.ok(restored.children.indexOf(one(restored,'rc41-revisit')) > restored.children.indexOf(one(restored,'rc41-together')));
 });

@@ -4,8 +4,7 @@ import { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.
 // ★#/v2/today 와 #/today 둘 다 이 화면이다 — #/today 는 web/todayShell.js 가 가른다(판정 0321 §4):
 //   무상황·심심 + 내 생일 = 이 화면 · 회사 3b(?s=work)·그 밖 ?s=·생일 없음 = v1.
 //
-// ★문구는 전부 팩 값(content/ko/_v2/step.json · web/v2Pack.js 로더 경유).
-//   ⛔새 문구 0 — 이 파일에 노출 리터럴 0(고정 라벨은 t()).
+// ★문구는 기존 v2 팩과 fortune 팩 값이다. 고정 라벨은 모두 t()를 거친다.
 //   ⛔plan.instrument.why 는 화면에 안 나간다(제4조 · 10장 §7-3) — id 만 쓴다.
 //
 // ★도구는 고르는 것이 아니다 — 컴프 4a 가 적어 뒀다: 고르는 버튼이 없는 자리이고
@@ -36,6 +35,13 @@ import { loadV2Pack, loadTomorrowPack } from '../v2Pack.js';
 import { readPlan } from '../planStore.js';
 import { pendulumTilt } from '../../engine/plan.js';
 import { judgeToday } from '../../engine/judge.js';
+import { generateDaily } from '../../engine/fortune.js';
+import { toBand } from '../../engine/score.js';
+import { zodiacIndex } from '../../engine/zodiac.js';
+import { elementOf } from '../../engine/element.js';
+import { loadFortunePack } from '../contentClient.js';
+import { Mascot } from '../ui/mascot.js';
+import { sectionIcon } from '../ui/sectionIcon.js';
 import { deckOrder } from '../../engine/tarot2/spread.js';
 /* ★진행도(ⓒ)는 **장이 적어 둔 칸**이다(10장 §1 표: 「걸음 ②까지 봤다」 = 화면 상태 · `actionState` 만 ·
    §3: 「그날 · **장면 복원용**」) ⇒ ⛔새 저장 자리를 짓는 것이 아니라 **있는 칸을 채우는 일**이다. */
@@ -435,6 +441,151 @@ function explainedLine(cls, value) {
   return block;
 }
 
+const RESULT_DOMAINS = [
+  ['work', 'domain.work', 'domain-work'], ['money', 'domain.money', 'domain-money'],
+  ['love', 'domain.love', 'domain-love'], ['health', 'domain.health', 'domain-health'],
+];
+const RESULT_SLOTS = {
+  morning: 'today.slot.morning', afternoon: 'today.slot.afternoon',
+  evening: 'today.slot.evening', night: 'today.slot.night',
+};
+const RESULT_ELEMENTS = {
+  wood: 'element.wood', fire: 'element.fire', earth: 'element.earth',
+  metal: 'element.metal', water: 'element.water',
+};
+const RESULT_BANDS = { good: 'band.good', mid: 'band.mid', caution: 'band.caution' };
+const hasScore = value => Number.isFinite(value) && value >= 0 && value <= 100;
+
+// 점수는 fortune 출력 그대로다. judgeToday의 favor를 백분율로 바꾸지 않는다.
+function resultScore(parent, score, label, hero = false, meterParent = parent) {
+  if (!hasScore(score)) return;
+  const band = toBand(score);
+  const row = document.createElement('div');
+  row.className = 'v2-today-result__score-line';
+  row.appendChild(line(hero ? 'v2-today-result__score v2-today-result__score--hero' : 'v2-today-result__score',
+    t('personDetail.todayScore').replace('{score}', String(score))));
+  const verdict = line('v2-today-result__band', t(RESULT_BANDS[band]));
+  verdict.setAttribute('data-band', band);
+  row.appendChild(verdict);
+  parent.appendChild(row);
+  const meter = document.createElement('div');
+  meter.className = 'v2-today-result__meter';
+  meter.setAttribute('role', 'meter');
+  meter.setAttribute('aria-label', label);
+  meter.setAttribute('aria-valuemin', '0');
+  meter.setAttribute('aria-valuemax', '100');
+  meter.setAttribute('aria-valuenow', String(score));
+  const fill = document.createElement('span');
+  fill.setAttribute('data-band', band);
+  fill.style.width = `${score}%`;
+  meter.appendChild(fill);
+  meterParent.appendChild(meter);
+}
+
+function resultPanel(label, icon, cls = '') {
+  const panel = document.createElement('section');
+  panel.className = `v2-today-result__panel ${cls}`.trim();
+  const heading = document.createElement('h2');
+  heading.className = 't-h2 v2-today-result__heading';
+  heading.appendChild(sectionIcon(icon, { size: 28 }));
+  const text = document.createElement('span');
+  text.textContent = label;
+  heading.appendChild(text);
+  panel.appendChild(heading);
+  return panel;
+}
+
+function resultHeader(daily, person, final) {
+  const hero = document.createElement('div');
+  hero.className = 'v2-step__final-card v2-today-result__hero';
+  const top = document.createElement('div');
+  top.className = 'v2-today-result__hero-top';
+  top.appendChild(Mascot({ kind: 'sun', size: 88 }));
+  const summary = document.createElement('div');
+  summary.className = 'v2-today-result__hero-summary';
+  const title = document.createElement('h2');
+  title.className = 't-h2 v2-step__final-label';
+  title.textContent = t('domain.overall');
+  summary.appendChild(title);
+  top.appendChild(summary);
+  hero.appendChild(top);
+  resultScore(summary, daily?.scores.overall, t('domain.overall'), true, hero);
+  if (daily) {
+    const chips = document.createElement('div');
+    chips.className = 'v2-today-result__chips';
+    chips.appendChild(line('v2-today-result__chip', t(`zodiac.${zodiacIndex(person.birth)}`)));
+    const element = elementOf(person.birth);
+    const chip = line('v2-today-result__chip', t(RESULT_ELEMENTS[element]));
+    chip.setAttribute('data-element', element);
+    chips.appendChild(chip);
+    hero.appendChild(chips);
+    if (daily.fragments.overall) hero.appendChild(line('t-body', daily.fragments.overall));
+  } else {
+    hero.appendChild(explainedLine('t-h2 v2-step__final', final));
+  }
+  return hero;
+}
+
+function resultDomains(daily) {
+  const cards = document.createElement('div');
+  cards.className = 'v2-today-result__domains';
+  for (const [domain, key, icon] of RESULT_DOMAINS) {
+    const score = daily.scores[domain], sentence = daily.fragments[domain];
+    if (!hasScore(score) && !sentence) continue;
+    const card = resultPanel(t(key), icon, 'v2-today-result__domain');
+    card.setAttribute('data-domain', domain);
+    resultScore(card, score, t(key));
+    if (sentence) card.appendChild(line('t-body', sentence));
+    cards.appendChild(card);
+  }
+  return cards;
+}
+
+function resultTimeline(daily) {
+  const slots = (daily?.timeline || []).filter(slot => RESULT_SLOTS[slot.slot] && hasScore(slot.score));
+  if (!slots.length) return null;
+  const panel = resultPanel(t('today.timeline'), 'report-timeline', 'v2-today-result__timeline');
+  for (const slot of slots) {
+    const item = document.createElement('div');
+    item.className = 'v2-today-result__slot';
+    item.setAttribute('data-slot', slot.slot);
+    const heading = document.createElement('h3');
+    heading.textContent = t(RESULT_SLOTS[slot.slot]);
+    item.appendChild(heading);
+    resultScore(item, slot.score, heading.textContent);
+    if (slot.fragment) item.appendChild(line('t-body', slot.fragment));
+    panel.appendChild(item);
+  }
+  return panel;
+}
+
+function resultLucky(daily) {
+  if (!daily) return null;
+  const slots = (daily.timeline || []).filter(slot => RESULT_SLOTS[slot.slot] && hasScore(slot.score));
+  const best = slots.reduce((top, slot) => !top || slot.score > top.score ? slot : top, null);
+  const values = [
+    ['color', 'today.luckyColors', 'report-overview', daily.lucky?.colors?.join(', ')],
+    ['time', 'today.goodTime', 'report-timeline', best ? t(RESULT_SLOTS[best.slot]) : null],
+    ['number', 'today.luckyNumbers', 'report-record', daily.lucky?.numbers?.join(', ')],
+    ['menu', 'today.luckyMenus', 'domain-health', daily.lucky?.menus?.join(', ')],
+  ].filter(([, , , value]) => value);
+  if (!values.length) return null;
+  const panel = resultPanel(t('today.lucky'), 'report-overview', 'v2-today-result__lucky');
+  const grid = document.createElement('div');
+  grid.className = 'v2-today-result__lucky-grid';
+  for (const [kind, key, icon, value] of values) {
+    const tile = document.createElement('div');
+    tile.className = 'v2-today-result__lucky-tile';
+    tile.setAttribute('data-lucky', kind);
+    tile.appendChild(sectionIcon(icon, { size: 32 }));
+    tile.appendChild(line('t-caption', t(key)));
+    tile.appendChild(line('t-body v2-today-result__lucky-value', value));
+    grid.appendChild(tile);
+  }
+  panel.appendChild(grid);
+  return panel;
+}
+
 /**
  * 화면을 그린다. ⛔라우터 말고는 아무도 안 부른다(링크 0).
  *
@@ -471,7 +622,10 @@ export function renderV2TodaySteps(person, when) {
 
   const mountSteps = () => Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(GANJI_PACK),
     /* 내일 예고 문장 팩 — 한국어만. 못 실으면 그 한 줄만 빠진다. */
-    getLanguage() === 'ko' ? loadTomorrowPack() : null]).then(([pack, tarotPack, ganjiPack, discoveryPack]) => {
+    getLanguage() === 'ko' ? loadTomorrowPack() : null,
+    // 두 생일 후보를 지원하지 않는 fortune 엔진에는 임의의 한 후보를 넘기지 않는다.
+    person.birth && !person.birthCandidates ? loadFortunePack(getLanguage()) : null,
+  ]).then(([pack, tarotPack, ganjiPack, discoveryPack, fortunePack]) => {
     if (!pack || !tarotPack || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
       const missing = line('t-body', t('v2steps.packMissing'));
       missing.setAttribute('role', 'alert');
@@ -760,12 +914,8 @@ export function renderV2TodaySteps(person, when) {
     backs.className = 'rc41-pick-area';
     s3.appendChild(backs);
 
-    /* ── ★★걸음 ④ — **따로 선 화면**(2026-09-28 · 컴프 8b · 0309 §9-4 c · §1 ⓕ) ───────────────
-       위계: 걸음 칸 → 「오늘 한 문장」 카드 → 반응 카드(「오늘과 카드」 · 「풀이」) → 작은 카드 셋(되돌아보기 · 버튼 아님)
-       → (다시 열기 한 장) → 공유하기 → 맺음 한 줄 → 「홈으로」 글자 링크(판 RC38-UX 25a).
-       ★★머리 카드(「걸음 4 / 4」 알약)는 ④ 에서 뺐다(2026-11-23 · 판 25a · 0442 §2) — 왼쪽이 빈 알약이 「로딩이 덜 된 칸」으로 읽혔다.
-         진행은 위 걸음 칸(네 칸 다 참)이 이미 말한다 · ⛔빈 자리를 새 글자로 메우지 않는다 · ①~③ 머리 카드는 그대로.
-       ⛔뒤로 0 · 점수 0(끝 걸음 · 걸음은 되돌리지 않는다 · 0300). 값은 openCards 가 채운다. */
+    /* 걸음 ④ — design_1215 sec-3: 점수 머리 → 분야 → 카드 셋 → 시간대 → 행운 → 할 일 → 풀이.
+       기존 진행 표시와 결과 아래 기능을 유지한다. 값은 openCards가 채운다. */
     const s4 = document.createElement('div');
     s4.className = 'v2-step v2-step--4';
     s4.setAttribute('data-step', '4');
@@ -859,12 +1009,9 @@ export function renderV2TodaySteps(person, when) {
       readCard(readingIndex, animate);
       const f = stepFourTexts(pack, full);
       s4.setAttribute('data-agree', f.agree);
-      /* 컴프 8b ① 「오늘 한 문장」 카드. */
-      const finalCard = document.createElement('div');
-      finalCard.className = 'v2-step__final-card';
-      finalCard.appendChild(line('t-caption v2-step__final-label', t('v2steps.rc41.oneLine')));
-      finalCard.appendChild(explainedLine('t-h2 v2-step__final', f.final));
-      s4.appendChild(finalCard);
+      const daily = fortunePack ? generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack) : null;
+      s4.appendChild(resultHeader(daily, person, f.final));
+      if (daily) s4.appendChild(resultDomains(daily));
       /* 컴프 8b ② 반응 카드 — 걸음 ② 와 같은 틀(라벨 · 값 · 라벨 · 값). 위 줄 라벨 = 「오늘과 카드」(0309 §8-3). */
       const card4 = document.createElement('div');
       card4.className = 'v2-step__reaction';
@@ -878,14 +1025,13 @@ export function renderV2TodaySteps(person, when) {
       whyLabel.textContent = t('v2steps.rc41.why');
       why.appendChild(whyLabel);
       why.appendChild(line('t-body', t('v2steps.rc41.whyBody')));
+      // 공유와 재방문의 기존 결론은 타로 설명 안에서 그대로 읽을 수 있다.
+      if (daily) {
+        why.appendChild(line('t-caption', t('v2steps.rc41.oneLine')));
+        why.appendChild(explainedLine('t-h2 v2-step__final', f.final));
+      }
       why.appendChild(card4);
       v2ArtFold(why);
-      if (texts.instrument === 'dice') {
-        s4.appendChild(line('t-body rc41-together', rc41Text('v2steps.rc41.together', {
-          animal: diceAnimal(trace.flow.day.pillar.branch),
-          card1: drawnTexts[0].cardName, card2: drawnTexts[1].cardName, card3: drawnTexts[2].cardName,
-        })));
-      }
       /* W3: 컴프 8b의 작은 카드 셋을 유지하고, 이미 뽑은 뜻과 정/역을 다시 펼친다. */
       const mini = document.createElement('div');
       mini.className = 'v2-step__mini-deck';
@@ -915,16 +1061,32 @@ export function renderV2TodaySteps(person, when) {
         review.appendChild(item);
       }
       mini.appendChild(review);
+      const cardsHeading = document.createElement('h2');
+      cardsHeading.className = 't-h2 v2-today-result__cards-heading';
+      cardsHeading.textContent = t('v2steps.rc41.todayCards');
+      s4.appendChild(cardsHeading);
       s4.appendChild(mini);
-      s4.appendChild(line('t-caption', t('v2steps.rc41.doToday')));
-      s4.appendChild(line('t-body rc41-do-today', drawnTexts[1].meaning));
+      const timeline = resultTimeline(daily);
+      if (timeline) s4.appendChild(timeline);
+      const lucky = resultLucky(daily);
+      if (lucky) s4.appendChild(lucky);
+      const doCard = resultPanel(t('v2steps.rc41.doToday'), 'sprout', 'v2-today-result__do');
+      doCard.appendChild(line('t-body rc41-do-today', drawnTexts[1].meaning));
+      s4.appendChild(doCard);
+      // 오늘 결과에 전용 주의 문장이 없다. 회사용 주의 문구를 빌려 채우지 않는다.
       s4.appendChild(why);
-      /* ★★다시 열기 한 장(판 RC33-W 23a · 판정 0428 §5 R5) — 작은 카드 셋 **바로 아래**(걸음 아님 · 새 슬롯 0).
+      if (texts.instrument === 'dice') {
+        s4.appendChild(line('t-body rc41-together', rc41Text('v2steps.rc41.together', {
+          animal: diceAnimal(trace.flow.day.pillar.branch),
+          card1: drawnTexts[0].cardName, card2: drawnTexts[1].cardName, card3: drawnTexts[2].cardName,
+        })));
+      }
+      /* ★★다시 열기 한 장(판 RC33-W 23a · 판정 0428 §5 R5) — 결과 내용 아래(걸음 아님 · 새 슬롯 0).
          새로 뽑은 직후(fresh)에는 서지 않고 그날 문장만 남긴다 · 플래그 꺼짐 = DOM 0 · 저장 0. */
       finalSeen = f.final;
       const revisit = reopenedAtFour ? v2RevisitCard(when, f.final) : null;
       if (revisit) s4.appendChild(revisit);
-      /* ★★공유 버튼(판 RC24-L 16a · 0352 §10-5 D4-3) — 작은 카드 셋 줄 **다음 형제**(같은 사이) · 플래그 꺼지면 DOM 0.
+      /* ★★공유 버튼(판 RC24-L 16a · 0352 §10-5 D4-3) — 결과와 재방문 카드 아래 · 플래그 꺼지면 DOM 0.
          넘기는 것 = 화면에 이미 보인 그 한 문장 + 그 면이 그린 plan 의 날짜(when · 탭 시각 아님). */
       const shareBtn = v2ShareButton('today', todayShareSentence(f.final), when);
       if (shareBtn) s4.appendChild(shareBtn);
@@ -997,11 +1159,13 @@ export function renderV2TodaySteps(person, when) {
         for (const c of drawnTexts) images.appendChild(cardImage(c.cardId, t(CARD_COPY_KEYS[c.cardId].picture), c.reversed));
         revisit.appendChild(images);
         revisit.appendChild(line('t-body', t('v2steps.rc41.revisit')));
-        // First on the revisited final screen, after the progress bar.
+        // 결과 내용 뒤, 기존 재방문 기능들 앞에 둔다. 점수 머리 순서를 복원 때도 유지한다.
         const rest = [...s4.children];
         while (s4.children.length) s4.removeChild(s4.children[0]);
-        s4.appendChild(rest.shift()); s4.appendChild(revisit);
-        for (const child of rest) s4.appendChild(child);
+        for (const child of rest) {
+          s4.appendChild(child);
+          if (child.className.split(' ').includes(texts.instrument === 'dice' ? 'rc41-together' : 'rc41-why')) s4.appendChild(revisit);
+        }
       }
     } else {
       localSelection = saved.selection || localSelection;
