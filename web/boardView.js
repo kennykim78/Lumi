@@ -27,7 +27,7 @@ import { createRecital, createRecitalEntry, recitalPages } from './boardRecital.
 import { createEventCard, createEventRound } from './boardEvent.js';
 import { createSealCard, createReleasedSeal } from './boardSeal.js';
 import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';
-import { ensureV2Styles } from './screens/v2-skeleton-bits.js';
+import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -627,7 +627,16 @@ export function BoardView(board, labels, onShare) {
     const head = document.createElement('h2');
     head.className = 't-h2 v2-group-result__title';
     head.textContent = t('board.title');
-    wrap.appendChild(head);
+    if (labels.onBack) {
+      const row = document.createElement('div');
+      row.className = 'v2-group-result__head';
+      const back = backButton();
+      back.setAttribute('data-act', 'back');
+      back.addEventListener('click', labels.onBack);
+      row.appendChild(back);
+      row.appendChild(head);
+      wrap.appendChild(row);
+    } else wrap.appendChild(head);
   } else if (labels.head) {
     wrap.appendChild(boardMoodHead(labels.head, board, onShare));
   } else {

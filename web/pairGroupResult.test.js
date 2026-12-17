@@ -101,7 +101,7 @@ test('pair uses exact natal counts and existing copy; no fabricated score or cou
     [paired.a, paired.b].flatMap(p => ['wood','fire','earth','metal','water'].map(key => p.natal.elements.counts[key])));
   const headings = walk(card).filter(n => n.tag === 'h2').map(n => n.textContent);
   assert.deepEqual(headings, [t('result.pair.score'), t('result.pair.elements'), t('result.pair.zodiac'),
-    t('result.pair.support'), t('result.pair.disagree'), t('scenario.drawer.doLabel'), t('scenario.drawer.avoidLabel')]);
+    t('scenario.drawer.doLabel'), t('scenario.drawer.avoidLabel')]);
   assert.equal(one(card, 'v2-today-result__score'), undefined);
   assert.equal(one(card, 'v2-today-result__lucky'), undefined);
   assert.equal(one(card, 'v2-couple__today'), undefined);

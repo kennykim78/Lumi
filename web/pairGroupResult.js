@@ -107,7 +107,8 @@ export function fillPairResult(card, paired, rows, labels) {
   // Retain the old result classes/texts for disclosure and the existing share contract.
   for (const child of Array.from(card.children)) why.appendChild(child);
   card.className += ' v2-relationship-result v2-pair-result';
-  card.appendChild(hero(t('result.pair.score'), 'cloud', final?.body));
+  // The tension text is the verdict line, so it sits in the head card (design_1215 w390-15).
+  card.appendChild(hero(t('result.pair.score'), 'cloud', tension?.body || final?.body));
   const bars = balance(paired, labels, support?.body);
   if (bars) card.appendChild(bars);
   const people = [[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({
@@ -119,8 +120,8 @@ export function fillPairResult(card, paired, rows, labels) {
     card.appendChild(zodiac);
   }
   for (const panel of [
-    resultAdvice(t('result.pair.support'), support?.body, 'relation', 'sprout'),
-    resultAdvice(t('result.pair.disagree'), tension?.body, 'relation', 'report-timeline'),
+    // The element card already carries this text; show it here only when there are no bars.
+    bars ? null : resultAdvice(t('result.pair.support'), support?.body, 'relation', 'sprout'),
     resultAdvice(t('scenario.drawer.doLabel'), final?.interp, 'do'),
     resultAdvice(t('scenario.drawer.avoidLabel'), tension?.interp, 'avoid', 'report-overview'),
   ]) if (panel) card.appendChild(panel);

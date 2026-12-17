@@ -6442,7 +6442,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           t,
           title: t('board.title'),
           shareAll: t('board.shareAll'),
-          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')) } : {}),
+          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),
           empty: t('board.empty'),
           // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.
           //   boardView 는 문자열도 로케일도 스스로 안 정한다(주입 규약 그대로).

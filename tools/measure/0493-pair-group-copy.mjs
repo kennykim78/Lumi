@@ -1,4 +1,4 @@
-// 0493 — 1:1·모임 결과 화면 새 시안(12/17)이 더한 i18n 17칸(ko · vi `result.pair.*` 7 + `result.group.*` 10)의 층.
+// 0493 — 1:1·모임 결과 화면 새 시안(12/17)이 더한 i18n 16칸(ko · vi `result.pair.*` 6 + `result.group.*` 10)의 층.
 // 새 키라 되돌리기 = 키를 지운다. 되돌리기 사슬: 0493(이 층) → 0492 → 0491 → …
 // 엄격: 키가 있으면 등록한 글자와 똑같아야 한다. 아니면 터진다. 없으면 그대로 통과한다.
 import assert from 'node:assert/strict';
@@ -12,7 +12,6 @@ export const pairGroupRows={
    "elements": "오행 균형",
    "zodiac": "두 사람의 띠",
    "support": "서로 도울 수 있는 점",
-   "disagree": "의견이 다를 때",
    "why": "근거 보기"
   },
   "group": {
@@ -35,7 +34,6 @@ export const pairGroupRows={
    "elements": "Cân bằng ngũ hành",
    "zodiac": "Con giáp của hai người",
    "support": "Những điểm có thể giúp đỡ nhau",
-   "disagree": "Khi có ý kiến khác nhau",
    "why": "Xem cơ sở"
   },
   "group": {

@@ -1,13 +1,13 @@
 {
  "web/app.js": [
   [
-   "          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')) } : {}),\n",
+   "          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),\n",
    ""
   ]
  ],
  "web/boardView.js": [
   [
-   "import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';\nimport { ensureV2Styles } from './screens/v2-skeleton-bits.js';\n",
+   "import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';\nimport { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';\n",
    ""
   ],
   [
@@ -19,7 +19,7 @@
    ""
   ],
   [
-   "  if (detailed) {\n    const head = document.createElement('h2');\n    head.className = 't-h2 v2-group-result__title';\n    head.textContent = t('board.title');\n    wrap.appendChild(head);\n  } else if (labels.head) {\n",
+   "  if (detailed) {\n    const head = document.createElement('h2');\n    head.className = 't-h2 v2-group-result__title';\n    head.textContent = t('board.title');\n    if (labels.onBack) {\n      const row = document.createElement('div');\n      row.className = 'v2-group-result__head';\n      const back = backButton();\n      back.setAttribute('data-act', 'back');\n      back.addEventListener('click', labels.onBack);\n      row.appendChild(back);\n      row.appendChild(head);\n      wrap.appendChild(row);\n    } else wrap.appendChild(head);\n  } else if (labels.head) {\n",
    "  if (labels.head) {\n"
   ],
   [
