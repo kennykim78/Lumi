@@ -189,8 +189,12 @@ test('06 friend is chosen on arrival and gives the same result as tapping it', a
     const root = renderV2CoupleSteps(person, date);
     const tabs = byClass(root, 'entry-couple__tab');
     assert.deepEqual(tabs.map(node => node.getAttribute('aria-pressed')), ['true', 'false', 'false']);
-    if (tap) tabs[0].click();
-    assert.equal(tabs[0].getAttribute('aria-pressed'), 'true', 'tapping the chosen tab keeps it');
+    if (tap) {
+      tabs[0].click();
+      assert.deepEqual(tabs.map(node => node.getAttribute('aria-pressed')), ['false', 'false', 'false'], 'a second tap clears the relation');
+      tabs[0].click();
+    }
+    assert.equal(tabs[0].getAttribute('aria-pressed'), 'true');
     one(root, 'entry-couple__dice').click();
     for (const card of byClass(root, 'entry-couple__card')) card.click();
     one(root, 'entry-couple__view').click();

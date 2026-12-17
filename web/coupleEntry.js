@@ -14,7 +14,7 @@ export function coupleEntry({ face = null, onContinue }) {
   const el = document.createElement('div');
   el.className = 'entry-screen entry-couple';
   el.setAttribute('data-entry', 'couple');
-  // design_1215: one relation is always chosen; same state as tapping the friend tab.
+  // design_1215 draws the friend tab chosen on arrival; a second tap still clears it (no relation).
   let chosen = FACES.includes(face) ? face : 'friend';
   let rolled = false;
   const selected = new Set();
@@ -30,8 +30,8 @@ export function coupleEntry({ face = null, onContinue }) {
     tab.setAttribute('data-face', value);
     tab.setAttribute('aria-pressed', String(chosen === value));
     tab.addEventListener('click', () => {
-      chosen = value;
-      for (const node of tabs.children) node.setAttribute('aria-pressed', String(node === tab));
+      chosen = chosen === value ? null : value;
+      for (const node of tabs.children) node.setAttribute('aria-pressed', String(node === tab && chosen === value));
     });
     tabs.appendChild(tab);
   }
