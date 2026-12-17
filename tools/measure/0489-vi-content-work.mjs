@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {isMain} from '../_is-main.mjs';
 import {beforeViContent,viContentRows,viContentLock} from './0489-vi-content-copy.mjs';
+import {beforeViSajuZodiac} from './0500-vi-saju-zodiac.mjs';
 const root=new URL('../../',import.meta.url);
 const read=p=>fs.readFileSync(new URL(p,root),'utf8');
 const json=p=>JSON.parse(read(p));
@@ -16,7 +17,7 @@ export function buildViContent(){
  for(const [file,values] of Object.entries(translations)){
   const rows=viContentRows.filter(r=>r.file===file),path='content/vi/'+file;
   assert.equal(values.length,rows.length,file);
-  const obj=beforeViContent(path,json(path)),ko=json('content/ko/'+file);
+  const obj=beforeViContent(path,JSON.parse(beforeViSajuZodiac(path,read(path)))),ko=json('content/ko/'+file);
   rows.forEach((r,i)=>{
    assert.equal(values[i],r.after,'0489 원본/잠금 불일치: '+file+' '+i);
    assert.equal(r.path.reduce((o,k)=>o?.[k],ko),r.ko,'0489 한국어 기준: '+file+' '+i);
@@ -24,7 +25,7 @@ export function buildViContent(){
   });
   output.push({path,body:JSON.stringify(obj,null,2)+'\n'});
  }
- const versions=beforeViContent('content/vi/_versions.json',json('content/vi/_versions.json'));
+ const versions=beforeViContent('content/vi/_versions.json',JSON.parse(beforeViSajuZodiac('content/vi/_versions.json',read('content/vi/_versions.json'))));
  for(const r of viContentLock.versions)versions[r.key]=r.after;
  output.push({path:'content/vi/_versions.json',body:JSON.stringify(versions,null,2)+'\n'});
  beforeViContent('content/vi/_todo-manifest.json',json('content/vi/_todo-manifest.json'));

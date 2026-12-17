@@ -466,3 +466,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0498-vi-fortune.test.mjs` | ko 와 항목·코드값 일치, 한글 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi·ko 팩 | 자기 자신 |
 | `0499-vi-actions-lucky.mjs` | 새로 채운 vi actions·lucky 팩과 버전 두 칸을 0489 잠금 앞에서 옛 바이트로 되돌림 | 비어 있던 원본 · ko 팩 | `0499-vi-actions-lucky.test.mjs` |
 | `0499-vi-actions-lucky.test.mjs` | ko 와 항목 수·코드값 일치, 한글 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi·ko 팩 | 자기 자신 |
+| `0500-vi-saju-zodiac.mjs` | ko 수만큼 채운 vi saju·zodiac 팩과 버전 두 칸을 0489 잠금 앞에서 옛 바이트로 되돌림 | 옛 원본 문자열 · 현재 팩 해시 | `0500-vi-saju-zodiac.test.mjs` |
+| `0500-vi-saju-zodiac.test.mjs` | ko 와 키·목록 길이 일치, 한글 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi·ko 팩 | 자기 자신 |

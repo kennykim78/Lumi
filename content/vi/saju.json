@@ -2,36 +2,106 @@
   "version": 1,
   "dominant": {
     "wood": [
-      "Trong phần luận tứ trụ, hành Mộc chiếm tỷ lệ cao. Điều này được diễn giải là thiên về chủ động thực hiện và mong muốn phát triển."
+      "Trong phần luận tứ trụ, hành Mộc chiếm tỷ lệ cao. Bạn có thể có tinh thần chủ động và mong muốn phát triển bản thân.",
+      "Trong phần luận tứ trụ, hành Mộc khá mạnh. Bạn có thể có khả năng bắt đầu việc mới và duy trì để việc đó phát triển.",
+      "Bạn có thể có mong muốn phát triển bản thân khá mạnh và thường không trì hoãn những việc mình muốn làm.",
+      "Trong phần luận tứ trụ, hành Mộc chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường chủ động bắt đầu việc mới.",
+      "Trong phần luận tứ trụ, hành Mộc chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn kiên trì thực hiện những điều mình mong muốn.",
+      "Hành Mộc có thể thể hiện khả năng vượt qua khó khăn để tiếp tục phát triển bản thân.",
+      "Hành Mộc khá nổi bật trong phần luận tứ trụ. Bạn có thể thường ưu tiên việc học hỏi và phát triển bản thân.",
+      "Đặc điểm thích phát triển của hành Mộc khá rõ trong phần luận tứ trụ. Bạn có thể phù hợp với môi trường có cơ hội tiến bộ hơn là nơi ít thay đổi."
     ],
     "fire": [
-      "Trong phần luận tứ trụ, hành Hỏa chiếm tỷ lệ cao. Điều này được diễn giải là thiên về nhiệt tình, biết bày tỏ và giúp mọi người vui vẻ."
+      "Trong phần luận tứ trụ, hành Hỏa chiếm tỷ lệ cao. Bạn có thể nhiệt tình, dễ bày tỏ cảm xúc và giúp mọi người vui vẻ hơn.",
+      "Trong phần luận tứ trụ, hành Hỏa khá mạnh. Bạn có thể là người tình cảm và dễ tạo thiện cảm với người khác.",
+      "Hành Hỏa khá nổi bật trong phần luận tứ trụ. Bạn có thể thành thật với cảm xúc của mình và tập trung cao độ vào việc đang làm.",
+      "Trong phần luận tứ trụ, hành Hỏa chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn tích cực tham gia những việc mình yêu thích.",
+      "Hành Hỏa khá mạnh trong phần luận tứ trụ. Khi thấy hứng thú, bạn có thể bắt tay vào làm mà ít do dự.",
+      "Hành Hỏa khá nổi bật trong phần luận tứ trụ. Khi ở bên bạn, người khác cũng có thể cảm thấy vui vẻ hơn.",
+      "Trong phần luận tứ trụ, hành Hỏa chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường động viên người khác.",
+      "Đặc điểm phản ứng nhanh của hành Hỏa khá rõ trong phần luận tứ trụ. Bạn có thể nhanh chóng tập trung cao độ vào điều đang thu hút mình."
     ],
     "earth": [
-      "Trong phần luận tứ trụ, hành Thổ chiếm tỷ lệ cao. Điều này được diễn giải là thiên về sự vững vàng, ổn định và quan tâm đến người khác."
+      "Trong phần luận tứ trụ, hành Thổ chiếm tỷ lệ cao. Bạn có thể là người đáng tin cậy, điềm tĩnh và biết cảm thông với người khác.",
+      "Trong phần luận tứ trụ, hành Thổ khá mạnh. Sự vững vàng của bạn có thể khiến mọi người tin tưởng và tìm đến khi cần giúp đỡ.",
+      "Trong phần luận tứ trụ, hành Thổ chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn kiên nhẫn duy trì các mối quan hệ lâu dài.",
+      "Hành Thổ khá mạnh trong phần luận tứ trụ. Bạn có thể điềm đạm và giúp mọi người giữ bình tĩnh trong nhiều hoàn cảnh.",
+      "Đặc điểm ổn định của hành Thổ khá rõ trong phần luận tứ trụ. Bạn có thể giúp mọi người giữ bình tĩnh ngay cả khi tình hình có nhiều biến động.",
+      "Hành Thổ khá mạnh trong phần luận tứ trụ. Bạn có thể rộng lượng và đón nhận mọi người mà không phân biệt.",
+      "Trong phần luận tứ trụ, hành Thổ chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường giữ lời hứa.",
+      "Đặc điểm bao dung của hành Thổ khá nổi bật trong phần luận tứ trụ. Bạn có thể kiên nhẫn và gắn bó lâu dài với người khác."
     ],
     "metal": [
-      "Trong phần luận tứ trụ, hành Kim chiếm tỷ lệ cao. Điều này được diễn giải là thiên về quyết đoán, có nguyên tắc rõ ràng và hoàn tất việc cẩn thận."
+      "Trong phần luận tứ trụ, hành Kim chiếm tỷ lệ cao. Bạn có thể quyết đoán, có nguyên tắc rõ ràng và hoàn thành công việc chu đáo.",
+      "Trong phần luận tứ trụ, hành Kim chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường đưa ra nhận định rõ ràng và làm việc đến khi hoàn tất.",
+      "Trong phần luận tứ trụ, hành Kim chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường tuân thủ những tiêu chuẩn mình đã đặt ra.",
+      "Hành Kim khá mạnh trong phần luận tứ trụ. Bạn có thể nhận ra những điểm chính và sắp xếp chúng rõ ràng ngay cả trong tình huống phức tạp.",
+      "Đặc điểm dứt khoát của hành Kim khá rõ trong phần luận tứ trụ. Bạn có thể có tiêu chuẩn rõ ràng để phân biệt điều đúng và điều sai.",
+      "Hành Kim khá mạnh trong phần luận tứ trụ. Bạn có thể quyết đoán chấm dứt những việc không còn phù hợp khi cần thiết.",
+      "Hành Kim chiếm ưu thế trong phần luận tứ trụ. Bạn có thể có khả năng sắp xếp những việc còn lộn xộn và hoàn tất chúng.",
+      "Trong phần luận tứ trụ, hành Kim chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn ít khi thay đổi nguyên tắc của mình."
     ],
     "water": [
-      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ cao. Điều này được diễn giải là thiên về linh hoạt, suy nghĩ kỹ và hiểu tình huống."
+      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ cao. Bạn có thể linh hoạt, suy nghĩ thấu đáo và hiểu tình huống khá tốt.",
+      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường điều chỉnh cách làm cho phù hợp với tình huống.",
+      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường cân nhắc nhiều điều trước khi nói.",
+      "Hành Thủy khá mạnh trong phần luận tứ trụ. Bạn có thể thích nghi một cách tự nhiên với nhiều môi trường khác nhau.",
+      "Đặc điểm suy nghĩ thấu đáo của hành Thủy khá nổi bật trong phần luận tứ trụ. Bạn có thể cân nhắc nhiều điều dù ít thể hiện ra bên ngoài.",
+      "Hành Thủy khá mạnh trong phần luận tứ trụ. Khi gặp trở ngại, bạn có thể linh hoạt tìm cách giải quyết khác.",
+      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ cao. Điều này có thể được hiểu là bạn thường quan sát kỹ con người và tình huống.",
+      "Đặc điểm điềm tĩnh của hành Thủy khá nổi bật trong phần luận tứ trụ. Bạn có thể hòa nhập một cách tự nhiên trong nhiều hoàn cảnh."
     ]
   },
   "lacking": {
     "wood": [
-      "Trong phần luận tứ trụ, hành Mộc chiếm tỷ lệ thấp. Bạn có thể thử chủ động bắt đầu một việc mới."
+      "Trong phần luận tứ trụ, hành Mộc chiếm tỷ lệ thấp. Hãy thử chủ động khích lệ bản thân mạnh dạn bắt đầu một việc mới.",
+      "Trong phần luận tứ trụ, hành Mộc hơi ít. Hãy thử bắt đầu một việc đã trì hoãn bằng một hành động nhỏ hôm nay.",
+      "Trong phần luận tứ trụ, hành Mộc khá yếu. Hãy thử ở gần cây xanh hoặc lập một kế hoạch nhỏ để có thể cảm thấy cân bằng hơn.",
+      "Trong phần luận tứ trụ, hành Mộc khá yếu. Hôm nay, hãy thử bắt đầu một việc bạn đã muốn làm cho chính mình.",
+      "Trong phần luận tứ trụ, hành Mộc khá yếu. Hôm nay, hãy thử bắt đầu học một điều bạn đã trì hoãn, với thời lượng vừa sức.",
+      "Trong phần luận tứ trụ, hành Mộc khá yếu. Đặt cây xanh gần mình có thể giúp bạn cảm thấy hào hứng hơn.",
+      "Trong phần luận tứ trụ, hành Mộc khá yếu. Đặt một mục tiêu nhỏ và tập bắt đầu thực hiện có thể hữu ích cho bạn.",
+      "Hành Mộc, gắn với sự phát triển, chiếm tỷ lệ thấp trong phần luận tứ trụ. Tham gia một hoạt động mang lại trải nghiệm mới có thể giúp bạn cảm thấy cân bằng hơn."
     ],
     "fire": [
-      "Trong phần luận tứ trụ, hành Hỏa chiếm tỷ lệ thấp. Bạn có thể thử bày tỏ cảm xúc và làm điều khiến mình hào hứng hơn."
+      "Trong phần luận tứ trụ, hành Hỏa chiếm tỷ lệ thấp. Hãy thử bày tỏ cảm xúc và dành thời gian trong ngày cho điều giúp mình hào hứng hơn.",
+      "Trong phần luận tứ trụ, hành Hỏa hơi ít. Làm điều mình yêu thích có thể giúp bạn vui vẻ và cân bằng hơn.",
+      "Trong phần luận tứ trụ, hành Hỏa khá yếu. Gặp gỡ và trò chuyện với mọi người có thể giúp bạn cảm thấy hào hứng hơn.",
+      "Trong phần luận tứ trụ, hành Hỏa khá yếu. Hôm nay, hãy thử nói ra điều bạn vẫn giữ trong lòng.",
+      "Trong phần luận tứ trụ, hành Hỏa khá yếu. Hôm nay, hãy thử chủ động hỏi thăm một người bạn quý mến.",
+      "Trong phần luận tứ trụ, hành Hỏa khá yếu. Một thói quen nhỏ giúp bày tỏ cảm xúc có thể khiến bạn cảm thấy tích cực hơn.",
+      "Trong phần luận tứ trụ, hành Hỏa khá yếu. Hãy thử dành chút thời gian ngoài nắng hoặc tham gia một buổi sinh hoạt vui vẻ cùng mọi người.",
+      "Hành Hỏa, gắn với việc bày tỏ cảm xúc, chiếm tỷ lệ thấp trong phần luận tứ trụ. Viết một dòng về cảm xúc chưa nói ra có thể giúp bạn thấy thoải mái hơn."
     ],
     "earth": [
-      "Trong phần luận tứ trụ, hành Thổ chiếm tỷ lệ thấp. Giữ nếp sinh hoạt và dành thời gian nghỉ có thể giúp bạn ổn định hơn."
+      "Trong phần luận tứ trụ, hành Thổ chiếm tỷ lệ thấp. Giữ nếp sinh hoạt và dành thời gian nghỉ có thể giúp bạn ổn định hơn.",
+      "Trong phần luận tứ trụ, hành Thổ hơi ít. Sinh hoạt điều độ có thể giúp tinh thần bạn vững vàng hơn.",
+      "Trong phần luận tứ trụ, hành Thổ khá yếu. Dọn dẹp nơi mình sinh hoạt có thể giúp bạn bình tâm hơn.",
+      "Trong phần luận tứ trụ, hành Thổ khá yếu. Hôm nay, hãy thử duy trì một thói quen đều đặn để bản thân cảm thấy yên tâm hơn.",
+      "Trong phần luận tứ trụ, hành Thổ khá yếu. Hôm nay, hãy thử giữ giờ đi ngủ và giờ ăn đều đặn.",
+      "Trong phần luận tứ trụ, hành Thổ khá yếu. Sắp xếp không gian xung quanh có thể giúp tinh thần bạn ổn định hơn.",
+      "Trong phần luận tứ trụ, hành Thổ khá yếu. Giảm bớt lịch trình quá sức và dành đủ thời gian nghỉ có thể giúp bạn lấy lại sự cân bằng.",
+      "Hành Thổ, gắn với sự ổn định, chiếm tỷ lệ thấp trong phần luận tứ trụ. Dành thời gian ở một nơi quen thuộc có thể giúp bạn cảm thấy yên tâm hơn."
     ],
     "metal": [
-      "Trong phần luận tứ trụ, hành Kim chiếm tỷ lệ thấp. Bạn có thể thử tạo thói quen sắp xếp và hoàn tất từng việc."
+      "Trong phần luận tứ trụ, hành Kim chiếm tỷ lệ thấp. Thói quen sắp xếp và hoàn tất từng việc có thể giúp ích cho bạn.",
+      "Trong phần luận tứ trụ, hành Kim hơi ít. Hôm nay, hãy thử hoàn thành trọn vẹn một việc.",
+      "Trong phần luận tứ trụ, hành Kim khá yếu. Đưa ra một quyết định đã trì hoãn có thể giúp bạn cảm thấy bớt lo nghĩ hôm nay.",
+      "Trong phần luận tứ trụ, hành Kim khá yếu. Chỉ cần dọn dẹp một chút quanh mình, bạn cũng có thể cảm thấy thoải mái hơn.",
+      "Trong phần luận tứ trụ, hành Kim khá yếu. Hôm nay, hãy thử đưa ra quyết định rõ ràng về một việc bạn đã trì hoãn.",
+      "Trong phần luận tứ trụ, hành Kim khá yếu. Dọn bớt từng món đồ tích lại lâu ngày có thể giúp bạn cảm thấy thoải mái hơn.",
+      "Trong phần luận tứ trụ, hành Kim khá yếu. Xác định việc ưu tiên và tập trung vào một việc có thể giúp bạn làm việc hiệu quả hơn.",
+      "Hành Kim, gắn với việc sắp xếp, chiếm tỷ lệ thấp trong phần luận tứ trụ. Hãy thử viết danh sách việc cần làm hôm nay và đánh dấu từng việc đã hoàn thành."
     ],
     "water": [
-      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ thấp. Hãy thử nghỉ một chút và cân nhắc cách làm linh hoạt hơn."
+      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ thấp. Hãy thử nghỉ một chút và cân nhắc cách làm linh hoạt hơn.",
+      "Trong phần luận tứ trụ, hành Thủy chiếm tỷ lệ thấp. Hôm nay, hãy thử dành thời gian suy nghĩ trước khi làm để bớt vội vàng.",
+      "Trong phần luận tứ trụ, hành Thủy khá yếu. Tạm điều chỉnh những giới hạn mình đã đặt ra có thể giúp bạn nhận ra cách giải quyết mới.",
+      "Trong phần luận tứ trụ, hành Thủy khá yếu. Hôm nay, hãy thử để kế hoạch linh hoạt hơn một chút và cho mình thời gian nghỉ ngơi.",
+      "Trong phần luận tứ trụ, hành Thủy khá yếu. Hôm nay, hãy thử điều chỉnh kế hoạch đã định để có thể linh hoạt hơn một chút.",
+      "Trong phần luận tứ trụ, hành Thủy khá yếu. Hãy thử chậm lại và dành thời gian thích nghi với tình hình thực tế.",
+      "Trong phần luận tứ trụ, hành Thủy khá yếu. Tạm dừng để nghỉ một chút, chẳng hạn uống một cốc nước, có thể giúp ích cho bạn.",
+      "Hành Thủy, gắn với sự suy xét, chiếm tỷ lệ thấp trong phần luận tứ trụ. Đợi qua một đêm rồi mới kết luận có thể giúp bạn hiểu rõ hơn cách giải quyết."
     ]
   }
 }

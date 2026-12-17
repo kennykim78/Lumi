@@ -2,40 +2,124 @@
   "version": 1,
   "animals": {
     "0": [
-      "Hôm nay, sự nhanh trí có thể hữu ích. Nhận ra điều cần quyết định sớm có thể giúp bạn tận dụng cơ hội."
+      "Hôm nay, sự nhanh trí có thể hữu ích. Phán đoán nhanh có thể giúp bạn tận dụng cơ hội tốt.",
+      "Sự chăm chỉ của bạn có thể mang lại kết quả tương xứng.",
+      "Hôm nay, một thông tin nhỏ có thể giúp ích rất nhiều cho bạn.",
+      "Sự nhạy bén có thể giúp bạn nhận ra cơ hội sớm hơn.",
+      "Hôm nay, một chút chuẩn bị có thể tạo ra khác biệt lớn.",
+      "Hôm nay, một ý tưởng mới có thể giúp bạn giải quyết việc đang gặp trở ngại.",
+      "Hành động nhanh có thể giúp bạn nhận được điều tốt trước người khác.",
+      "Sự nhanh trí của bạn có thể thể hiện khả năng suy xét, chứ không chỉ là tìm cách có lợi trước mắt. Hôm nay, hãy thử tin vào khả năng ấy."
     ],
     "1": [
-      "Sự chăm chỉ đều đặn hôm nay có thể giúp người khác thêm tin tưởng bạn."
+      "Sự chăm chỉ đều đặn hôm nay có thể giúp người khác thêm tin tưởng bạn.",
+      "Bạn không cần vội vàng. Kiên trì thực hiện có thể giúp bạn đạt kết quả.",
+      "Hôm nay, mọi người có thể tìm đến bạn để được giúp đỡ vì thấy bạn đáng tin cậy.",
+      "Hôm nay, dù tiến triển chậm, bạn vẫn có thể hoàn thành điều mình muốn.",
+      "Hôm nay, sự chăm chỉ của bạn có thể được ghi nhận ngoài dự kiến.",
+      "Những nỗ lực bền bỉ trước đây có thể bắt đầu cho thấy kết quả hôm nay.",
+      "Kiên trì thực hiện từng việc nhỏ có thể giúp bạn vượt qua khó khăn lớn.",
+      "Khi tình hình càng gấp gáp, sự kiên định của bạn càng có thể giúp mọi người yên tâm."
     ],
     "2": [
-      "Hôm nay, hãy thử mạnh dạn làm trước. Chủ động có thể giúp tìm ra cách thực hiện."
+      "Hôm nay, hãy thử mạnh dạn làm trước. Chủ động có thể giúp bạn tìm ra cách thực hiện.",
+      "Sự tự tin và quyết tâm của bạn có thể khuyến khích mọi người cùng hành động.",
+      "Một hành động mạnh dạn có thể mang lại kết quả tốt.",
+      "Hôm nay, bạn có thể có thêm quyết tâm thực hiện việc mình từng do dự.",
+      "Thái độ tự tin có thể giúp bạn gặp những điều thuận lợi.",
+      "Hôm nay, bạn có thể cảm thấy mạnh dạn hơn với việc mình từng do dự.",
+      "Đối diện và xử lý trực tiếp vấn đề có thể giúp bạn tìm ra cách giải quyết dễ hơn dự kiến.",
+      "Quyết định dứt khoát của bạn có thể giúp xác định cách làm cho một việc còn chưa rõ ràng."
     ],
     "3": [
-      "Hôm nay, cách cư xử nhẹ nhàng có thể giúp bạn dễ gần gũi với mọi người."
+      "Hôm nay, cách cư xử nhẹ nhàng có thể giúp bạn dễ gần gũi với mọi người.",
+      "Sự quan tâm chu đáo có thể giúp các mối quan hệ gần gũi hơn.",
+      "Bạn có thể gặp một điều may mắn nhỏ trong ngày bình yên.",
+      "Một lời nói nhẹ nhàng có thể khiến người khác sẵn lòng chia sẻ hơn.",
+      "Bạn có thể nhận được một món quà nhỏ trong ngày thư thả.",
+      "Hôm nay, một ánh nhìn trìu mến có thể giúp bạn và người khác gần gũi hơn.",
+      "Giữ tâm thế thư thả và không vội vàng có thể giúp bạn gặp cơ hội tốt.",
+      "Hôm nay, một hành động tử tế nhỏ có thể giúp bạn quen biết một người ngoài dự kiến."
     ],
     "4": [
-      "Hôm nay, bạn có thể được chú ý hơn. Hãy thử nói ra điều mình mong muốn."
+      "Hôm nay, bạn có thể được chú ý hơn. Hãy thử nói ra điều mình mong muốn.",
+      "Hôm nay có thể là dịp thuận lợi để lập kế hoạch tổng thể.",
+      "Sự năng động của bạn có thể giúp bạn có thêm cơ hội tốt.",
+      "Hôm nay, việc được mọi người chú ý có thể mang lại điều thuận lợi cho bạn.",
+      "Quyết tâm thực hiện có thể giúp công việc tiến triển thuận lợi hơn.",
+      "Hôm nay, hãy thử chia sẻ một phần dự định lớn mà bạn chưa từng nói ra.",
+      "Sự tự tin của bạn có thể khiến mọi người tự nhiên chú ý.",
+      "Hôm nay, bạn có thể phù hợp với việc tham gia những hoạt động có quy mô lớn hơn. Hãy thử chủ động tham gia với sự tự tin."
     ],
     "5": [
-      "Hôm nay, hãy chú ý đến cảm nhận của mình khi cân nhắc mọi việc."
+      "Hôm nay, trực giác của bạn có thể nhạy bén hơn. Hãy thử tin vào cảm nhận của mình.",
+      "Bình tĩnh xem xét kỹ có thể giúp bạn giải quyết vấn đề.",
+      "Một cuộc trò chuyện sâu sắc có thể giúp mối quan hệ bền vững hơn.",
+      "Hôm nay, bạn có thể nghĩ ra cách giải quyết khi có thời gian yên tĩnh.",
+      "Người khác vẫn có thể thêm tin tưởng bạn dù bạn không chia sẻ hết suy nghĩ của mình.",
+      "Hôm nay, những điều bạn nhận ra qua quan sát có thể chính xác hơn những gì được nói ra.",
+      "Bình tĩnh quan sát có thể giúp bạn hiểu tình hình đang diễn ra như thế nào.",
+      "Sự tin tưởng vẫn có thể tăng thêm dù bạn không nói hết những điều trong lòng."
     ],
     "6": [
-      "Hôm nay, bạn có thể thấy nhiều hứng thú hoạt động hơn. Vận động nhẹ có thể giúp tinh thần thoải mái."
+      "Hôm nay, bạn có thể cảm thấy tràn đầy sức sống. Vận động có thể giúp bạn gặp thêm may mắn.",
+      "Suy nghĩ linh hoạt, không tự giới hạn, có thể giúp bạn giải quyết việc đang gặp trở ngại.",
+      "Bạn có thể gặp những điều tích cực ở một nơi mới.",
+      "Mỗi nơi bạn đến đều có thể giúp bạn cảm thấy hào hứng hơn.",
+      "Chủ động hoạt động thay vì ngồi yên có thể giúp bạn gặp thêm may mắn.",
+      "Hôm nay, càng vận động, bạn càng có thể gặp nhiều điều thuận lợi.",
+      "Đi theo một lối đi mới có thể khiến bạn cảm thấy hào hứng hơn ngoài dự kiến.",
+      "Ra ngoài thay vì ở mãi một chỗ có thể giúp bạn gặp thêm may mắn."
     ],
     "7": [
-      "Hôm nay, cảm xúc có thể phong phú hơn. Hãy dành thời gian thưởng thức điều bạn thấy đẹp."
+      "Hôm nay, cảm xúc có thể phong phú hơn. Hãy thử dành thời gian thưởng thức những điều bạn thấy đẹp.",
+      "Sự quan tâm chân thành của bạn có thể giúp mọi người cảm thấy thoải mái.",
+      "Hợp tác với người khác có thể mang lại kết quả tốt.",
+      "Hôm nay, sự ân cần có thể là điểm mạnh hữu ích nhất của bạn.",
+      "Hôm nay, cùng làm việc hoặc sinh hoạt với người khác có thể giúp bạn yên tâm hơn.",
+      "Hôm nay, một lời nói ân cần có thể mang lại sự an ủi lớn.",
+      "Hôm nay, ở bên người khác thay vì một mình có thể giúp bạn bớt lo nghĩ.",
+      "Sự tinh tế trong cảm xúc của bạn có thể giúp những người xung quanh cảm thấy được quan tâm và thoải mái hơn."
     ],
     "8": [
-      "Hôm nay, một ý tưởng nhanh trí có thể giúp ích cho bạn."
+      "Hôm nay, sự nhanh trí có thể giúp ích cho bạn.",
+      "Hôm nay có thể là dịp thuận lợi để linh hoạt giải quyết nhiều việc.",
+      "Sự ham tìm hiểu có thể giúp bạn nhận ra một cơ hội ngoài dự kiến.",
+      "Một câu nói dí dỏm có thể khiến mọi người vui vẻ hơn.",
+      "Ngay cả khi có nhiều lựa chọn, bạn vẫn có thể tìm ra cách giải quyết phù hợp.",
+      "Một ý tưởng sáng tạo có thể làm cho lúc buồn chán trở nên thú vị hơn.",
+      "Hôm nay, dù thử làm nhiều việc khác nhau, bạn vẫn có thể thấy mọi việc tiến triển thuận lợi ngoài dự kiến.",
+      "Tìm hiểu những điều khiến bạn tò mò có thể giúp bạn có một ngày vui vẻ."
     ],
     "9": [
-      "Hôm nay, kế hoạch có thể tiến triển khá thuận lợi. Chuẩn bị kỹ có thể giúp bạn thực hiện tốt hơn."
+      "Hôm nay, kế hoạch có thể tiến triển khá thuận lợi. Chuẩn bị kỹ có thể giúp bạn thực hiện tốt hơn.",
+      "Hôm nay, khả năng chú ý đến chi tiết của bạn có thể đặc biệt được ghi nhận.",
+      "Hôm nay có thể là dịp thuận lợi để sắp xếp và kiểm tra lại mọi việc.",
+      "Hôm nay, sự cẩn thận có thể đặc biệt hữu ích.",
+      "Những gì đã chuẩn bị trước có thể giúp ích rất nhiều cho bạn.",
+      "Hôm nay, sự chuẩn bị chu đáo có thể khiến người khác tin tưởng bạn hơn nhiều.",
+      "Sắp xếp lại những thứ còn lộn xộn có thể giúp tinh thần bạn thoải mái hơn.",
+      "Một chi tiết nhỏ có thể ảnh hưởng đến mức độ hoàn thiện của kết quả."
     ],
     "10": [
-      "Hôm nay, giữ lời hứa có thể giúp xây dựng sự tin tưởng. Sự chân thành giúp chăm sóc mối quan hệ."
+      "Hôm nay, việc giữ chữ tín có thể được ghi nhận. Sự chân thành có thể giúp duy trì các mối quan hệ.",
+      "Sự chăm chỉ và tận tâm có thể giúp bạn được mọi người đánh giá tốt.",
+      "Hôm nay, bạn có thể là người đáng tin cậy để ai đó tìm đến khi cần giúp đỡ.",
+      "Hôm nay, sự chân thành của bạn vẫn có thể được người khác đón nhận.",
+      "Sẵn lòng ở bên và quan tâm đến người khác có thể giúp bạn có những mối quan hệ tốt.",
+      "Hôm nay, sự chân thành và gắn bó của bạn có thể khiến mọi người đánh giá tốt về bạn.",
+      "Tin tưởng người khác có thể giúp mối quan hệ bền vững hơn.",
+      "Khi bạn giữ lời hứa, mọi người có thể yên tâm chia sẻ và tìm đến bạn khi cần giúp đỡ."
     ],
     "11": [
-      "Hôm nay, giữ tinh thần thoải mái có thể giúp bạn nhận ra những điều dễ chịu quanh mình."
+      "Hôm nay, tâm thế thư thả có thể giúp bạn gặp những điều may mắn.",
+      "Sự giúp đỡ bạn dành cho người khác có thể được đáp lại bằng những điều tốt đẹp tương xứng.",
+      "Những niềm vui nhỏ có thể khiến cả ngày của bạn vui vẻ hơn.",
+      "Sự rộng lượng có thể giúp bạn gặp những điều may mắn.",
+      "Hôm nay, hãy thử tự thưởng cho mình một điều nhỏ đặc biệt hơn thường ngày.",
+      "Hôm nay, sự giúp đỡ bạn dành cho người khác có thể được đáp lại bằng nhiều điều tốt đẹp.",
+      "Biết ơn những điều nhỏ bé có thể giúp bạn gặp thêm những điều may mắn.",
+      "Một nụ cười thoải mái có thể giúp cả những người xung quanh cảm thấy dễ chịu hơn."
     ]
   }
 }
