@@ -71,4 +71,5 @@
 | 2026-12-17 | 공용 뒤로 단추 통일, 오늘·직장/학교·1:1·그룹 결과 화면을 승인 시안으로 정리(v2Category4). 홈 오늘 한 줄은 결과 머리 점수를 따름. | web/ 결과 화면; public/assets; 0491~0493 도구/시험 | 2e7d850f~a24fdb19 |
 | 2026-12-17 | 진입 화면 05/06/07 을 전용 플래그 v2EntryScreens 로 분리(KR 켬, VN 끔). 옛 흐름 시험은 끔 고정. | web/flags.js; locale/*/config.json | 7a76fac3 |
 | 2026-12-17 | CI 에서 전수 시험을 한 번만 실행(게이트 tests 축이 npm test 를 돌림). 별도 `node --test` 단계 제거. | .github/workflows/ci.yml | ba8f4f88 |
+| 2026-12-18 | 비어 있던 베트남 운세 팩 303항목을 채움(Codex 번역, 원어민 검수 전). 0489 잠금 앞에 0498 되돌림 층. | content/vi/fortune.json, _versions.json; tools/measure/0498-* | 8f9ff1bb |
 | 2026-12-17 | 승인 Job 5 날짜 조회를 v2DatePaging 기본 false 뒤에 연결. 비오늘 plan/action 저장 우회, 공유 및 카드 숨김, ko/vi 각 12키와 0496 역변환 추가. 기존 해시 유지. | web/datePaging.js; web/screens/v2-today-steps.js; web/app.js; 0496 도구와 시험 | 근거: _workspace/date-paging-report.md; 선별 비브라우저 26파일 207건 통과; 브라우저 테스트 선별 누락 1건 실행 시도는 spawn EPERM, 화면 미확인 |
