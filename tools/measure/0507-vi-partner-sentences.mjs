@@ -10,7 +10,11 @@ export function beforeViPartnerSentences(file, source, { ifCurrent = false } = {
   const row = partnerSentences.files[file];
   if (!row || typeof source !== 'string') return source;
   const digest = partnerSentencesHash(source);
-  if (digest === row.beforeSha256 || (ifCurrent && digest !== row.afterSha256)) return source;
+  if (digest === row.beforeSha256) return source;
+  if (ifCurrent && digest !== row.afterSha256) {
+    if (!row.reverse.every(([next]) => source.split(next).length === 2)) return source;
+    return row.reverse.reduce((text, [next, old]) => text.replace(next, () => old), source);
+  }
   assert.equal(digest, row.afterSha256, '0507 registered file: ' + file);
   let before = source;
   for (const [next, old] of row.reverse) {

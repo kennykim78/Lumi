@@ -271,6 +271,40 @@ try {
     await p.waitForSelector('[data-role="friendBirth"]', { timeout: 10000 });
     if (await p.locator('[data-entry="couple"]').count()) fail('vi couple must not show the KR entry screen');
     await noHangul('couple entry');
+    // Couple result and report at 320px: no Korean text, no clipping, no relation word used as a name.
+    await p.setViewportSize({ width: 320, height: 800 });
+    const fits = async (where) => {
+      const hit = await p.evaluate(() => {
+        if (document.documentElement.scrollWidth > window.innerWidth) return 'page scrolls sideways';
+        for (const node of document.querySelectorAll('#app *')) {
+          const box = node.getBoundingClientRect();
+          if (!box.width || !box.height || !node.checkVisibility()) continue;
+          const own = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+          if (!own) continue;
+          const text = node.textContent.trim().slice(0, 40);
+          if (box.left < -1 || box.right > window.innerWidth + 1) return 'outside the screen: ' + text;
+          if (node.clientWidth && node.scrollWidth > node.clientWidth + 1
+              && getComputedStyle(node).overflowX !== 'visible') return 'clipped: ' + text;
+        }
+        return null;
+      });
+      if (hit) fail(`vi ${where} at 320px: ${hit}`);
+    };
+    const relationWord = JSON.parse(await readFile(join(ROOT, 'i18n', 'vi.json'), 'utf8')).couple.partnerBond;
+    await p.locator('[data-role="friendBirth"]').fill('1993.11.08');
+    await p.locator('[data-act="submit"]').click();
+    await p.waitForSelector('[data-act="report"]', { timeout: 10000 });
+    await noHangul('couple result');
+    await fits('couple result');
+    const cta = await p.locator('[data-act="report"]').innerText();
+    if (cta.includes(relationWord)) fail(`vi report button uses the relation word as a name: "${cta}"`);
+    await p.locator('[data-act="report"]').click();
+    await p.waitForSelector('[data-pin]', { timeout: 10000 });
+    await noHangul('report');
+    await fits('report');
+    const report = await p.locator('[data-pin]').innerText();
+    if (report.includes(relationWord)) fail('vi report uses the relation word as a name');
+    await p.setViewportSize({ width: 1280, height: 720 });
     await p.evaluate(() => { location.hash = '#/today'; });
     await p.waitForTimeout(1500);
     if (!(await p.locator('#app').innerText()).trim()) fail('vi today rendered nothing');

@@ -1,0 +1,81 @@
+// Guard: content/vi keeps the shape of content/ko and carries no Korean text or currency.
+// It checks structure and script only, not translation quality.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const root = new URL('../content/', import.meta.url);
+const list = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(entry =>
+  entry.isDirectory() ? list(dir + entry.name + '/')
+    : entry.name.endsWith('.json') ? [dir + entry.name] : []);
+const packs = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).sort();
+const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
+const kind = value => Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
+
+// Packs whose list sizes already differ from Korean. The number is today's count of
+// differences: it may go down (lower it here), never up.
+const KNOWN_GAPS = {
+  'chemistry.json': 9, 'numerology.json': 32, 'party.json': 2,
+  'relation-axes.json': 26, 'starsign.json': 12,
+};
+// Places where Korean characters are expected: machine values, a placeholder name,
+// and the legal sections that still wait for translation.
+const HANGUL_OK = [
+  /^actions\.json \[\d+\]\.timeHint$/,
+  /^ritual\.json \.cards\[\d+\]\.orthodox$/,
+  /^legal\.json \.privacy\.sections\[\d+\]\.body$/,
+  /^_v2\/report\.json \.report\.r_input\.1$/,
+];
+const HANGUL = /\p{Script=Hangul}/u;
+const KOREAN_MONEY = /₩|\bKRW\b|\d\s*원|\bwon\b/u;
+
+function compare(ko, vi, path, gaps) {
+  if (kind(ko) !== kind(vi)) { gaps.push(path + ' type'); return; }
+  if (kind(ko) === 'array') {
+    if (ko.length !== vi.length) gaps.push(path + ' length');
+    ko.slice(0, vi.length).forEach((item, i) => compare(item, vi[i], path + '[' + i + ']', gaps));
+  } else if (kind(ko) === 'object') {
+    for (const key of new Set([...Object.keys(ko), ...Object.keys(vi)])) {
+      if (key.startsWith('_comment')) continue;
+      if (key in ko && key in vi) compare(ko[key], vi[key], path + '.' + key, gaps);
+      else gaps.push(path + '.' + key + (key in ko ? ' missing' : ' extra'));
+    }
+  }
+}
+
+function strings(value, path, out) {
+  if (typeof value === 'string') out.push([path, value]);
+  else if (Array.isArray(value)) value.forEach((item, i) => strings(item, path + '[' + i + ']', out));
+  else if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) {
+      if (!key.startsWith('_comment')) strings(item, path + '.' + key, out);
+    }
+  }
+  return out;
+}
+
+test('vi has every Korean content pack', () => {
+  assert.deepEqual(packs('vi').filter(name => name !== '_todo-manifest.json'), packs('ko'));
+});
+
+test('vi keys and list lengths match Korean, known gaps do not grow', () => {
+  for (const name of packs('ko')) {
+    const gaps = [];
+    compare(load('ko/' + name), load('vi/' + name), '', gaps);
+    const allowed = KNOWN_GAPS[name] ?? 0;
+    assert.ok(gaps.length <= allowed,
+      name + ': ' + gaps.length + ' differences, allowed ' + allowed + ': ' + gaps.slice(0, 5).join(' | '));
+  }
+});
+
+test('vi strings carry no Korean text or Korean money outside the listed places', () => {
+  const bad = [];
+  for (const name of packs('ko')) {
+    for (const [path, text] of strings(load('vi/' + name), '', [])) {
+      const where = name + ' ' + path;
+      if (HANGUL.test(text) && !HANGUL_OK.some(rule => rule.test(where))) bad.push('hangul ' + where);
+      if (KOREAN_MONEY.test(text)) bad.push('money ' + where);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
