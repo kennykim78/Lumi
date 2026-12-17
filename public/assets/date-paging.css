@@ -1,6 +1,6 @@
 .date-paging {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   gap: var(--space-xs);
   color: var(--color-text);
@@ -15,7 +15,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .date-paging__button:disabled { color: var(--color-text-muted); }
 .date-paging__date { text-align: center; overflow-wrap: anywhere; }
