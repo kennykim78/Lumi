@@ -77,6 +77,14 @@ async function newPageWithErrors(context, sink) {
   return page;
 }
 
+/** KR 진입 화면(v2EntryScreens): 주사위 → 카드 2장 → 보기 뒤에야 상대 생일 칸이 보인다. */
+async function passCoupleEntry(page) {
+  await page.locator('[data-entry="couple"] .entry-couple__dice').click({ timeout: 10000 });
+  await page.locator('.entry-couple__card[data-side="me"]').click();
+  await page.locator('.entry-couple__card[data-side="them"]').click();
+  await page.locator('.entry-couple__view').click();
+}
+
 const server = await startServer();
 const browser = await chromium.launch();
 const errors = [];
@@ -124,6 +132,7 @@ try {
     //   v1 요소(friendBirth · editInfo)는 이 길에 없다 — v1 은 플래그 꺼짐(VN)에서 산다(지우지 않음).
     //   v2 궁합 면의 상대 생일 칸 = `.v2-skeleton__target-input` (제품에 이미 있는 클래스).
     await page.evaluate(() => { location.hash = '#/couple'; });
+    await passCoupleEntry(page);
     await page.waitForSelector('.v2-skeleton__target-input', { timeout: 10000 });
     const coupleHash = await page.evaluate(() => location.hash);
     if (!/^#\/v2\/couple(\?|$)/.test(coupleHash)) fail(`#/couple must be replaced by #/v2/couple on the KR default path, got "${coupleHash}"`);
@@ -162,14 +171,14 @@ try {
   //    (self 없음 = 홈 링크뿐, 입력 칸 0 — 제품 의도 · web/app.js renderV2CoupleStepsRoute) 상대 생일 칸 1개만 받는다.
   //    ⇒ 시나리오 B 는 self 생일을 선주입한다(연령 확인 플래그와 같은 방식 · 온보딩과 격리).
   await page.evaluate(() => { location.hash = '#/couple'; });
+  await passCoupleEntry(page);
   await page.waitForSelector('.v2-skeleton__target-input', { timeout: 10000 });
   const birthCount = await page.locator('input[inputmode="numeric"]').count();
   if (birthCount !== 1) fail(`expected 1 partner birth input (self pre-seeded), got ${birthCount}`);
 
-  // 3) 결정론 입력(고정 상대 생일) → 다음 → 관계 고르기("고르지 않고 볼게요" = 면 없는 길) → 걸음.
+  // 3) 결정론 입력(고정 상대 생일) → 다음 → 걸음. 관계는 진입 화면의 탭이 고르므로 따로 묻는 화면이 없다.
   await page.locator('.v2-skeleton__target-input').fill('1993.11.08');
   await page.locator('.v2-skeleton__go').click();
-  await page.locator('button[data-face="none"]').click();
 
   // 4) v2 궁합 걸음 렌더(엔진 judgeCouple ↔ UI 경계) — 걸음 4개가 정해진 순서로 서고 각 걸음에 글이 있다.
   //    (v1 의 chem-score 정수[0..100] 는 이 길에 없다 — v2 는 점수가 아니라 걸음·밴드를 낸다.)
