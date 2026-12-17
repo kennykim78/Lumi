@@ -49,6 +49,7 @@
 | `0484-category4-copy.mjs` | 네 분류 홈·서랍이 더한 i18n 10칸(ko·vi `home.four*` · `scenario.drawer`) — beforeCategory4(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0486-design1213-copy.mjs` | design_1213 시안 4건이 바꾼 i18n(ko·vi `home.board.eyebrow`·`home.todayLine` 5칸·`signal.dateTemp.title`·`save.rowHint`) — beforeDesign1213(옛 값 복원 · 새 칸 삭제 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0485-calendar-saved-copy.mjs` | 달력 버튼을 누른 뒤 알림 문구가 더한 i18n 1칸(ko·vi `v2steps.calendarSaved`) — beforeCalendarSaved(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
+| `0491-today-goodtime-copy.mjs` | 오늘 결과 화면 새 시안이 더한 i18n 1칸(ko·vi `today.goodTime`) — beforeTodayGoodTime(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0483-calendar-copy.mjs` | 달력 버튼이 더한 i18n 2칸(ko·vi `v2steps.calendar*`) — beforeCalendar(키 걷기 · 등록과 다른 글자는 던짐 · 사슬 맨 앞). | 모듈 안 등록표 |
 | `0466-copy113c-copy.test.mjs` | 7칸 파일별 수·버전 3(fortune·zodiac 불변)·보존 지문·타로 같은 줄 name/keywords·리추얼 id/lines 8·45자 이하·strict 7건 등재·왕복/낯선 값 던짐·사슬 11-3c→11-3b→11-2→11-1·겹침 0. 실제 렌더·vi·이해도는 관측 밖. | 11-3c fixture |
 

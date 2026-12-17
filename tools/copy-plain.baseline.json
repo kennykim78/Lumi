@@ -18780,6 +18780,7 @@
       "/today/action": "label",
       "/today/lucky": "label",
       "/today/luckyColors": "label",
+      "/today/goodTime": "label",
       "/today/luckyNumbers": "label",
       "/today/luckyMenus": "label",
       "/today/chemistry": "label",

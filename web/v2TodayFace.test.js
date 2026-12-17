@@ -351,10 +351,13 @@ test('F5 ★★걸음 ④(컴프 `8b` · 25a) — ③ 과 **다른 화면** · �
     // 버튼 = KR 설정의 공유 하나(꺼지면 0) · 점수 0 · 숫자 0(머리 걸음 수 밖)
     assert.deepEqual(f.buttons, STEP4_BUTTONS, `★${s.instrument}: 걸음 ④ 버튼 ${JSON.stringify(f.buttons)} ≠ ${JSON.stringify(STEP4_BUTTONS)}`);
     assert.equal(f.scoreNodes, 0, `★${s.instrument}: 걸음 ④ 에 점수 배지가 있다`);
-    const digits = f.texts.filter((p) => !p.cls.includes('v2-step__count') && /[0-9]/.test(p.text));
+    /* 2026-12-17 새 시안(결과 화면): 총운 점수·영역 점수·시간대 점수·행운 숫자는 `v2-today-result` 안에서만 숫자를 쓴다. 그 밖의 글자엔 숫자 0 을 그대로 지킨다. */
+    const digits = f.texts.filter((p) => !p.cls.includes('v2-step__count') && !p.cls.includes('v2-today-result') && /[0-9]/.test(p.text));
+    const heroScore = f.texts.find((p) => p.cls.includes('v2-today-result__score--hero'));
+    assert.ok(heroScore && heroScore.text === ko.personDetail.todayScore.replace('{score}', heroScore.text.replace(/[^0-9]/g, '')), `★${s.instrument}: 걸음 ④ 머리 점수가 「{score}점」 꼴이 아니다 — ${heroScore && heroScore.text}`);
     assert.deepEqual(digits, [], `★${s.instrument}: 걸음 ④ 에 숫자 글자`);
     // 한 문장 · 오늘과 카드 · 풀이 — 같은 agree 로 짝이 맞는다
-    assert.deepEqual(f.finalLabel, [ko.v2steps.rc41.oneLine]);
+    assert.deepEqual(f.finalLabel, [ko.domain.overall], `★${s.instrument}: 걸음 ④ 머리 제목이 총운이 아니다`);
     assert.deepEqual(why.signalLabel, [label4], `★${s.instrument}: ④ 신호 라벨이 「${label4}」가 아니다`);
     assert.deepEqual(why.interpLabel, [ko.v2steps.interpLabel]);
     assert.equal(why.signal.length, 1);
@@ -366,7 +369,8 @@ test('F5 ★★걸음 ④(컴프 `8b` · 25a) — ③ 과 **다른 화면** · �
     const band = judgeToday({ birth: s.birth, hour: s.hour, when: s.when }, {}).today.favor.band;
     const want = fin.find((r) => r.name === `${agree} × ${band}`);
     assert.ok(want, `재료표에 {final} ${agree} × ${band} 가 없다`);
-    assert.deepEqual(f.final, [want.value], `★${s.instrument}: 한 문장이 (${agree} × ${band}) 가 아니다`);
+    /* 새 시안: 머리 카드가 오늘 점수·문장(fortune 팩)을 보여 주므로 옛 한 문장은 이 화면에 서지 않는다(재료표 행은 남아 있다는 것만 위에서 잰다). */
+    assert.deepEqual(f.final, [], `★${s.instrument}: 걸음 ④ 에 옛 한 문장이 남았다`);
     // 작은 카드 셋 — 자리 이름 · 걸음 ③ 에서 뽑은 그 카드
     assert.deepEqual(f.miniPositions, Object.values(ko.v2steps.rc41.position));
     assert.deepEqual(f.miniNames.map((n,i) => `${n} ${got.deck[i].endsWith(ko.v2steps.rc41.reversed) ? ko.v2steps.rc41.reversed : ko.v2steps.rc41.upright}`), got.deck, `★${s.instrument}: 작은 카드 셋이 걸음 ③ 카드와 다르다`);

@@ -103,10 +103,16 @@ test('N2 ★3-a 의 오탐 등재는 **살아 있고 사유가 있다**(⛔조�
        ⓑ 궁합 면 배선이 서면서 `SCORE_BY_BAND` **다섯 줄**이 팩 키 경로로 들어왔다(+5).
        ⓒ `scoreKeyOf` 의 **던지는 문구** 한 줄이 들어왔다(+1 · ⛔그리는 줄이 아니라 **등재**했다).
      ⇒ 슬롯 줄 **10** · 보간 1 · 등재 오탐 **2**(ReportView 1 + 던지는 줄 1) · 진짜 읽기 **7**. */
-  assert.equal(m.slotAll.length, 10, `슬롯 이름이 글자로 있는 줄이 10 이 아니다 — ${m.slotAll.length}`);
-  assert.equal(m.interp.length, 1, '★보간(`${score}`) 이 1 이 아니다');
+  /* ★★**10 → 12**(2026-12-17 · 오늘 결과 화면 새 시안) — `web/screens/v2-today-steps.js` 의 `RESULT_SLOTS` 두 줄
+     (morning/afternoon · evening/night → `today.slot.*` t() 키 짝)이 슬롯 이름을 글자로 든다. 그리는 줄이 아니라 **키 이름표**다(등재 오탐 아님 · 진짜 읽기 아님). */
+  assert.equal(m.slotAll.length, 12, `슬롯 이름이 글자로 있는 줄이 12 가 아니다 — ${m.slotAll.length}`);
+  /* ★★**1 → 2**(2026-12-17 · 오늘 결과 화면 새 시안) — 점수 막대 칠하기 `style.width = \`${score}%\`` 한 줄이 늘었다.
+     보이는 글자가 아니라 **CSS 너비**다(점수 글자는 `t('personDetail.todayScore')` 의 `{score}` 치환으로 간다). */
+  assert.equal(m.interp.length, 2, '★보간(`${score}`) 이 2 가 아니다');
   assert.equal(m.slotExcluded.length, 2, '★등재로 걸러진 줄이 2 가 아니다(ReportView 1 + 던지는 줄 1)');
-  assert.equal(m.slotRead.length, 7, '★실제로 그리는 줄이 7 이 아니다 — 오탐이 새로 섞였나');
+  /* ★★**7 → 8**(2026-12-17 · 오늘 결과 화면 새 시안) — 늘어난 한 줄은 `web/screens/v2-today-steps.js:466` 의
+     `t('personDetail.todayScore').replace('{score}', …)` — 히어로 카드의 「N점」을 **실제로 그리는** 줄이다(오탐 아님). */
+  assert.equal(m.slotRead.length, 8, '★실제로 그리는 줄이 8 이 아니다 — 오탐이 새로 섞였나');
   /* ★★**자가 주석을 주석으로 보는지** 양성·음성으로 문다(⛔안 물으면 `commentMask` 가 조용히 죽는다). */
   const mask = commentMask([
     '/* 여는 줄 */',

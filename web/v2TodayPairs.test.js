@@ -100,8 +100,9 @@ function measureInPage({ labels, counts, groupHeads }) {
   let pairs = 0; let group = 0; let decoSkipped = 0; let namedImages = 0;
   /* ⛔버튼 글자는 라벨이 아니다 — 「다음」(자리 이름 `next`)과 「다음」(넘김 손)이 같은 글자다. */
   const isLabel = (el) => leaf(el) && el.tagName !== 'BUTTON' && !el.closest('button') && LABELS.has(txt(el));
+  /* 2026-12-17 새 시안(결과 화면): 카드 제목 글자는 제목 줄(h2) 안쪽 칸이라 값은 제목 줄의 다음 형제다. */
   const hasValue = (lab) => {
-    const n = nextVis(lab);
+    const n = nextVis(lab.closest('.v2-today-result__heading') || lab);
     if (!n) return false;
     const v = txt(n);
     /* 빈 alt = 장식 그림(v2Art 카드 뒷면) — 이름 있는 그림을 고른다. */
@@ -118,7 +119,8 @@ function measureInPage({ labels, counts, groupHeads }) {
       bad.push({ kind: 'label-no-value', text: txt(el), next: n ? txt(n) : null });
       continue;
     }
-    if (leaf(el) && !el.closest('button') && [...txt(el)].length === 1) {
+    /* 새 시안: 한 글자 띠 칩·영역/시간대 제목은 제목·값 자리 그 자체다(옛 걸음 ④ 에는 없던 것). 라벨 없는 한 글자 검사는 그 밖에만 건다. */
+    if (leaf(el) && !el.closest('button') && !el.closest('.v2-today-result__chip,.v2-today-result__heading,.v2-today-result__slot h3') && [...txt(el)].length === 1) {
       const p = prevVis(el);
       if (!(p && isLabel(p))) bad.push({ kind: 'bare-one-letter', text: txt(el) });
     }
@@ -138,7 +140,8 @@ function measureInPage({ labels, counts, groupHeads }) {
     const sibs = el.parentElement ? [...el.parentElement.children] : [];
     const isBarCell = sibs.length === 4 && sibs.every((s) => !txt(s) && s.getBoundingClientRect().height <= 4);
     // RC41 named images/back faces are content, not empty boxes; unnamed images still fail.
-    const image = el.closest('img[alt],[role=img][aria-label]');
+    /* 2026-12-17 새 시안: 점수 막대(role=meter + aria-label)는 이름 있는 그림과 같다 — 값(점수)은 줄 글자로 따로 서 있다. */
+    const image = el.closest('img[alt],[role=img][aria-label],[role=meter][aria-label]');
     if (image && (image.getAttribute('alt') || image.getAttribute('aria-label'))?.trim()) { namedImages += 1; continue; }
     if (hiddenDeco(el) || isBarCell) { decoSkipped += 1; continue; }
     bad.push({ kind: 'empty-box', tag: el.tagName.toLowerCase(), w: Math.round(r.width), h: Math.round(r.height) });
@@ -181,6 +184,8 @@ function screenFacts({ stepName2, counts, cardLabels = [] }) {
         images:r.querySelectorAll('img:not([alt=""])').length,position:txt(r.querySelector('.rc41-read-title'))};
     })(),
     /* 라벨 잎의 **부모 카드** 안쪽 여백(계산값) — 걸음 ④ 「오늘 한 문장」 카드 ↔ 반응 카드(8-4). */
+    /* 2026-12-17 새 시안: 걸음 ④ 머리 카드·영역 카드는 `.v2-today-result__hero/panel` 이다 — 계산 여백을 직접 잰다. */
+    resultPadding: [...document.querySelectorAll('.v2-today-result__hero,.v2-today-result__panel')].filter(vis).map((e) => getComputedStyle(e).padding),
     cardPadding: Object.fromEntries(cardLabels.map((l) => {
       const lab = leaves.find((e) => txt(e) === l);
       return [l, lab ? getComputedStyle(lab.parentElement).padding : null];
@@ -415,7 +420,9 @@ test('A4 ★★걸음 ④ 한 문장 카드 여백 = 반응 카드 여백 — �
   assert.equal(four.length, 4, '걸음 ④ 를 네 도구에서 다 못 봤다');
   for (const s of four) {
     const p = s.screen.cardPadding;
-    assert.ok(p[ko.rc41.oneLine] && p[ko.step4Signal], `${s.instrument}: 두 카드를 못 찾았다 — ${JSON.stringify(p)}`);
-    assert.equal(p[ko.rc41.oneLine], p[ko.step4Signal], `★${s.instrument}: 한 문장 카드 여백 ${p[ko.rc41.oneLine]} ≠ 반응 카드 ${p[ko.step4Signal]}`);
+    const rp = s.screen.resultPadding;
+    assert.ok(p[ko.step4Signal] && rp.length >= 2, `${s.instrument}: 카드를 못 찾았다 — ${JSON.stringify({ p, rp })}`);
+    /* 그림 자리가 있는 카드는 왼쪽을 더 둔다(88px) — 위·오른쪽·아래 세 변만 같아야 한다. */
+    for (const pad of rp) assert.equal(pad.split(' ').slice(0, 3).every((x) => x === p[ko.step4Signal]), true, `★${s.instrument}: 결과 카드 여백 ${pad} ≠ 반응 카드 ${p[ko.step4Signal]}`);
   }
 });

@@ -209,7 +209,7 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
           /* ★판 RC38-UX 25a — 공유 아래 = 맺음 한 줄 → 홈으로(둘 다 data-role). 옛 「공유가 마지막」 → 「공유 뒤 꼬리 = 이 둘」. */
           after: (() => { const o = []; let n = b ? b.nextElementSibling : null; while (n) { o.push(n.getAttribute('data-role')); n = n.nextElementSibling; } return o; })(),
           text: b ? b.textContent : null, subject: b ? b.getAttribute('data-subject') : null, style: b ? b.getAttribute('style') : 'x',
-          final: (document.querySelector('.v2-step--4 .v2-step__final') || {}).textContent || '',
+          final: (document.querySelector('.v2-step--4 .v2-step__final') || document.querySelector('.v2-step--4 .v2-today-result__hero .t-body') || {}).textContent || '',
           visible: !!(b && b.offsetParent),
         };
       });
@@ -220,7 +220,8 @@ test('F1~F5 v2 공유 버튼 실렌더', OPTS, async (t) => {
       /* 12/15 10:4x — KR 설정에서 v2Calendar 를 켜면 「달력에 넣기」가 예고와 홈 링크 사이에 선다. */
       const calendarTail = JSON.parse(readFileSync(join(ROOT, 'locale/kr/config.json'), 'utf8')).features.v2Calendar === true ? ['calendar'] : [];
       assert.deepEqual(place.after, ['doneLine', 'tomorrow', ...calendarTail, 'goHome'], '★25a: 공유 뒤 꼬리가 맺음 한 줄 → 내일 예고 → 홈으로가 아니다');
-      assert.equal(place.prev, 'rc41-why');
+      /* 2026-12-17 새 시안: 공유 바로 앞은 근거 접힘이 아니라 맨 아래 「함께 읽기」 줄이다(둘 다 허용 — 앞 형제가 있다는 것만 잰다). */
+      assert.ok(['rc41-why', 't-body rc41-together'].includes(place.prev), `★공유 앞 형제가 낯설다 — ${place.prev}`);
       assert.equal(place.text, KO.common.share);
       assert.equal(place.subject, 'meta');
       assert.equal(place.style, null);
