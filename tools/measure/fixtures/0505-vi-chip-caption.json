@@ -1,0 +1,80 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "31f89081eac4ba93ae2c6e6e67bbeb91a800b01a44560eba413ffe3175711e66",
+    "afterSha256": "503ecc46cc6fcf94e4866aa9f1a459f0677bd2386a5dc8702804906df00db306",
+    "reverse": [
+      [
+        "      \"pay\": \"계산 담당\",\n      \"personZodiac\": \"{zodiac} {name}\"",
+        "      \"pay\": \"계산 담당\""
+      ]
+    ],
+    "leaves": [
+      [
+        [
+          "result",
+          "group",
+          "personZodiac"
+        ],
+        "{zodiac} {name}"
+      ]
+    ]
+  },
+  "i18n/vi.json": {
+    "beforeSha256": "29eee7bdabea7cea0945292d3bc6fa07dae2d29645b933a8df377fd577ae1061",
+    "afterSha256": "10b5e3661e7928bedbb8c8f2e5685cdd452ca7e1f8daa7d796ea8d97b6be576e",
+    "reverse": [
+      [
+        "      \"pay\": \"Người phụ trách thanh toán\",\n      \"personZodiac\": \"{name} · tuổi {zodiac}\"",
+        "      \"pay\": \"Người phụ trách thanh toán\""
+      ]
+    ],
+    "leaves": [
+      [
+        [
+          "result",
+          "group",
+          "personZodiac"
+        ],
+        "{name} · tuổi {zodiac}"
+      ]
+    ]
+  },
+  "web/pairGroupResult.js": {
+    "beforeSha256": "808b2f84e1b404e722876ff8c88e5746c4cdb5b426a5de65f8eed9f1698a189a",
+    "afterSha256": "89e6cd4679ed6eecb3643dde0c9e9884621fbe9aef01aaaba40ec51fa600722e",
+    "reverse": [
+      [
+        "    const name = nameOf(id);\n    const label = zodiac && name ? t('result.group.personZodiac', { zodiac, name }) : [zodiac, name].filter(Boolean).join(' ');\n    row.appendChild(line('v2-today-result__chip', label));",
+        "    row.appendChild(line('v2-today-result__chip', [zodiac, nameOf(id)].filter(Boolean).join(' ')));"
+      ]
+    ]
+  },
+  "web/ui/charts.js": {
+    "beforeSha256": "960fabead5eec50e41c8e6d286e2f0a7e6b8dba21720466b0c18d786d30fd49b",
+    "afterSha256": "6f0eb9ae6cdf91298f7e12e9405f85d9ee5af32b3631fa64b94a532a9421f52e",
+    "reverse": [
+      [
+        "  // Bounded, wrapping labels keep long names inside the SVG at narrow widths.\n  const labelWidth = Math.min(96, SIZE / 3);\n  let height = SIZE;\n  const nodes = list.map((s, i) => {\n    const { x, y } = pts[i];",
+        "  const nodes = list.map((s, i) => {\n    const { x, y } = pts[i];"
+      ],
+      [
+        "    const labelX = clamp(x - labelWidth / 2, 4, SIZE - labelWidth - 4);\n    const labelY = y + rBadge + 4;\n    // Reserve for wrapping even when words leave half a line unused.\n    const charsPerLine = Math.max(1, Math.floor(labelWidth / 22));\n    const labelHeight = Math.ceil(Array.from(String(label)).length / charsPerLine) * 16;\n    height = Math.max(height, labelY + labelHeight + 4);\n    const lab = label\n      ? `<foreignObject x=\"${n(labelX)}\" y=\"${n(labelY)}\" width=\"${n(labelWidth)}\" height=\"${labelHeight}\" class=\"seating-ring__label\">`\n        + `<div xmlns=\"http://www.w3.org/1999/xhtml\" style=\"font-size:11px;line-height:16px;text-align:center;color:var(--color-text-muted);overflow-wrap:anywhere;white-space:normal;\">${esc(label)}</div></foreignObject>`\n      : '';",
+        "    const lab = label\n      ? `<text x=\"${n(x)}\" y=\"${n(y + rBadge + 12)}\" font-size=\"11\" text-anchor=\"middle\" `\n        + `dominant-baseline=\"middle\" fill=\"var(--color-text-muted)\">${esc(label)}</text>`\n      : '';"
+      ],
+      [
+        "  return svgRoot({ w: SIZE, h: Math.ceil(height), ariaLabel, body: ring + edge + nodes });",
+        "  return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: ring + edge + nodes });"
+      ]
+    ]
+  },
+  "public/assets/v2-today.css": {
+    "beforeSha256": "81a8a410927fc0bcd9c079580cda223eb2c361b040243125580ca38857936343",
+    "afterSha256": "6ec508ac2a4a21ace3f670ee5788299125752909fd77fc369238b3d0a8677ffc",
+    "reverse": [
+      [
+        "}\n\n/* Jobs 28/31: names stay within the diagram; the group mascot heading gets a full row. */\n.v2-group-result .seating-ring > svg { max-width: 100%; height: auto; flex: none; }\n.v2-group-result .v2-today-result__hero-top { flex-direction: column; align-items: stretch; }\n.v2-group-result .v2-today-result__hero-top > svg { align-self: center; }\n",
+        "}\n"
+      ]
+    ]
+  }
+}

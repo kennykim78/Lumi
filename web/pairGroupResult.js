@@ -169,7 +169,9 @@ export function groupPeopleChips(card, people, nameOf) {
   for (const id of card.subjectIds || []) {
     const person = people.find(person => person.id === id);
     const zodiac = Number.isInteger(person?.zodiac) ? animals()[person.zodiac] : '';
-    row.appendChild(line('v2-today-result__chip', [zodiac, nameOf(id)].filter(Boolean).join(' ')));
+    const name = nameOf(id);
+    const label = zodiac && name ? t('result.group.personZodiac', { zodiac, name }) : [zodiac, name].filter(Boolean).join(' ');
+    row.appendChild(line('v2-today-result__chip', label));
   }
   return row;
 }

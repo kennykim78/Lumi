@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { displayRows, displayHash, beforeViChipCaption } from './0505-vi-chip-caption.mjs';
+import { beforeViNight } from './0504-vi-night.mjs';
+import { installEnv } from './0278-walk.mjs';
+import { initI18n } from '../../web/i18nClient.js';
+import { groupPeopleChips } from '../../web/pairGroupResult.js';
+import { seatingRing } from '../../web/ui/charts.js';
+
+const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+
+test('0505 restores exact prior bytes and rejects unregistered edits', () => {
+  for (const [file, row] of Object.entries(displayRows)) {
+    const current = read(file);
+    assert.doesNotMatch(current, /\r/, file);
+    const old = beforeViChipCaption(file, current);
+    assert.equal(displayHash(old), row.beforeSha256, file);
+    assert.equal(beforeViChipCaption(file, old), old);
+    assert.throws(() => beforeViChipCaption(file, current + ' '), /0505 registered/);
+    if (row.leaves) {
+      assert.deepEqual(beforeViChipCaption(file, JSON.parse(current)), JSON.parse(old));
+      const changed = JSON.parse(current);
+      changed.result.group.personZodiac += '!';
+      assert.throws(() => beforeViChipCaption(file, changed), /0505 registered copy/);
+    }
+  }
+  assert.equal(beforeViChipCaption('engine/board.js', 'untouched'), 'untouched');
+  assert.equal(beforeViChipCaption('web/ui/charts.js', 'older layer', { ifCurrent: true }), 'older layer');
+  assert.ok(beforeViNight('i18n/vi.json', read('i18n/vi.json')));
+});
+
+test('0505 seating label boxes stay inside the SVG for long ko/vi names (not a font/pixel check)', () => {
+  for (const size of [200, 240, 320, 390]) for (const count of [2, 3, 4, 5, 6, 12]) {
+    const names = ['남궁아주긴이름입니다', 'Nguyễn Thị Minh Anh', 'NguyễnThịMinhAnh'];
+    const seats = Array.from({ length: count }, (_, i) => ({ label: names[i % names.length] }));
+    const svg = seatingRing({ seats, size, ariaLabel: 'seats' });
+    const [, w, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+    const boxes = [...svg.matchAll(/<foreignObject x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)];
+    assert.equal(boxes.length, count);
+    for (const [, x, y, width, height] of boxes.map(parts => parts.map(Number))) {
+      assert.ok(x >= 0 && y >= 0 && x + width <= w && y + height <= h);
+    }
+    for (const { label } of seats) assert.ok(svg.includes(label), 'full name retained');
+  }
+});
+
+test('0505 vi identifies the person before their zodiac; ko stays byte-identical', async () => {
+  installEnv();
+  const people = [{ id: 'a', zodiac: 11 }, { id: 'b', zodiac: 6 }, { id: 'c' }, { id: 'd', zodiac: -1 }];
+  const names = { a: 'Linh', b: 'Minh', c: 'Nguyễn Thị Minh Anh', d: '이름' };
+  for (const locale of ['ko', 'vi']) {
+    await initI18n(locale);
+    const chips = groupPeopleChips({ subjectIds: people.map(p => p.id) }, people, id => names[id]);
+    const labels = chips.children.map(chip => chip.textContent);
+    assert.deepEqual(labels, locale === 'vi'
+      ? ['Linh · tuổi Lợn', 'Minh · tuổi Ngựa', names.c, names.d]
+      : ['돼지 Linh', '말 Minh', names.c, names.d]);
+    // Korean dictionary differs only by the new template reproducing the old concatenation.
+    if (locale === 'ko') {
+      const current = JSON.parse(read('i18n/ko.json'));
+      delete current.result.group.personZodiac;
+      assert.deepEqual(current, JSON.parse(beforeViChipCaption('i18n/ko.json', read('i18n/ko.json'))));
+    }
+  }
+});

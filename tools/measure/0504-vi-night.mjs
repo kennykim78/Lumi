@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeViChipCaption } from './0505-vi-chip-caption.mjs';
 
 export const nightHash = s => createHash('sha256').update(s).digest('hex');
 /** {files: {path: {before, afterSha256, leaves?}}, versions: [[old, new], …]} */
@@ -9,6 +10,7 @@ export const night = JSON.parse(readFileSync(new URL('./fixtures/0504-vi-night.j
 export const VERSIONS = 'content/vi/_versions.json';
 
 export function beforeViNight(file, source) {
+  source = beforeViChipCaption(file, source, { ifCurrent: true });
   if (file === VERSIONS && typeof source === 'string') {
     for (const [old, next] of night.versions) {
       if (source.includes(old)) continue;
@@ -35,6 +37,7 @@ export function beforeViNight(file, source) {
 
 /** For chains with their own strict checks: anything but the registered bytes passes through. */
 export function beforeViNightIfCurrent(file, source) {
+  source = beforeViChipCaption(file, source, { ifCurrent: true });
   const row = night.files[file];
   return row && nightHash(source.replaceAll('\r\n', '\n')) === row.afterSha256 ? row.before : source;
 }

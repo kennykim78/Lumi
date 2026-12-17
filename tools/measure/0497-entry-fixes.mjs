@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeViChipCaption } from './0505-vi-chip-caption.mjs';
 
 const json = name => JSON.parse(readFileSync(new URL('./fixtures/' + name, import.meta.url), 'utf8'));
 export const entryFixRows = json('0497-entry-fixes-copy.json');
@@ -7,6 +8,7 @@ const wiring = json('0497-entry-fixes-wiring.json');
 
 /** Only the two new today leaves are removed, before the 0495 copy layer. */
 export function beforeEntryFixes(file, value) {
+  value = beforeViChipCaption(file, value);
   const rows = entryFixRows[file];
   if (!rows) return value;
   const copy = structuredClone(value);

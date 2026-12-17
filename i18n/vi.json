@@ -969,7 +969,8 @@
       "mood": "Tạo không khí",
       "game": "Trò chơi đầu tiên",
       "break": "Giờ nghỉ",
-      "pay": "Người phụ trách thanh toán"
+      "pay": "Người phụ trách thanh toán",
+      "personZodiac": "{name} · tuổi {zodiac}"
     },
     "share": "Chia sẻ",
     "catToday": "Hôm nay",

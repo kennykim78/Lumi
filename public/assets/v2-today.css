@@ -1408,3 +1408,8 @@
   .v2-steps--today .rc41-tool-surface[data-rolling="true"] .rc41-die { animation: none; }
   .v2-steps--today .rc41-tool-surface[data-rolling="false"] .rc41-die-face { animation: rc41-fade 180ms ease both; }
 }
+
+/* Jobs 28/31: names stay within the diagram; the group mascot heading gets a full row. */
+.v2-group-result .seating-ring > svg { max-width: 100%; height: auto; flex: none; }
+.v2-group-result .v2-today-result__hero-top { flex-direction: column; align-items: stretch; }
+.v2-group-result .v2-today-result__hero-top > svg { align-self: center; }

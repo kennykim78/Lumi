@@ -365,6 +365,9 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
     }
   }
 
+  // Bounded, wrapping labels keep long names inside the SVG at narrow widths.
+  const labelWidth = Math.min(96, SIZE / 3);
+  let height = SIZE;
   const nodes = list.map((s, i) => {
     const { x, y } = pts[i];
     const on = hiSet.has(i);
@@ -378,14 +381,20 @@ export function seatingRing({ seats, ariaLabel, size = 240, highlight = null } =
       ? `<text x="${n(x)}" y="${n(y)}" font-size="14" text-anchor="middle" `
         + `dominant-baseline="central" fill="${fg}" font-weight="600">${esc(initial)}</text>`
       : '';
+    const labelX = clamp(x - labelWidth / 2, 4, SIZE - labelWidth - 4);
+    const labelY = y + rBadge + 4;
+    // Reserve for wrapping even when words leave half a line unused.
+    const charsPerLine = Math.max(1, Math.floor(labelWidth / 22));
+    const labelHeight = Math.ceil(Array.from(String(label)).length / charsPerLine) * 16;
+    height = Math.max(height, labelY + labelHeight + 4);
     const lab = label
-      ? `<text x="${n(x)}" y="${n(y + rBadge + 12)}" font-size="11" text-anchor="middle" `
-        + `dominant-baseline="middle" fill="var(--color-text-muted)">${esc(label)}</text>`
+      ? `<foreignObject x="${n(labelX)}" y="${n(labelY)}" width="${n(labelWidth)}" height="${labelHeight}" class="seating-ring__label">`
+        + `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;line-height:16px;text-align:center;color:var(--color-text-muted);overflow-wrap:anywhere;white-space:normal;">${esc(label)}</div></foreignObject>`
       : '';
     return badge + glyph + lab;
   }).join('');
 
-  return svgRoot({ w: SIZE, h: SIZE, ariaLabel, body: ring + edge + nodes });
+  return svgRoot({ w: SIZE, h: Math.ceil(height), ariaLabel, body: ring + edge + nodes });
 }
 
 /* ────────────────────────────────────────────────────────────────────────

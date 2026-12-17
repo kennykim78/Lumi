@@ -970,7 +970,8 @@
       "mood": "분위기 열기",
       "game": "첫 게임",
       "break": "쉬는 시간",
-      "pay": "계산 담당"
+      "pay": "계산 담당",
+      "personZodiac": "{zodiac} {name}"
     },
     "share": "공유",
     "catToday": "오늘",
