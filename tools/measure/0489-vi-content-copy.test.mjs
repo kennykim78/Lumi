@@ -7,8 +7,9 @@ import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {buildViContent} from './0489-vi-content-work.mjs';
 import {beforePairGroupChain} from './0493-pair-group-copy.mjs';
 import {beforeViFortune} from './0498-vi-fortune.mjs';
-/* 0498 이 채운 vi 운세 팩과 그 버전 한 칸은 먼저 걷는다. */
-const read=p=>beforeViFortune(p,readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
+import {beforeViPacks} from './0499-vi-actions-lucky.mjs';
+/* 0498·0499 가 채운 vi 팩과 그 버전 칸은 먼저 걷는다. */
+const read=p=>beforeViFortune(p,beforeViPacks(p,readFileSync(new URL('../../'+p,import.meta.url),'utf8')));
 const json=p=>JSON.parse(read(p));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const at=(o,p)=>p.reduce((v,k)=>v?.[k],o);
@@ -95,5 +96,5 @@ test('0489 C4: 1225칸 모두 변조와 누락 거부, 입력 불변, 재되돌�
 
 test('0489 C5: 번역 원본에서 재생성한 19파일이 현재 바이트와 일치',()=>{
  const built=buildViContent();assert.equal(built.length,19);
- for(const {path,body} of built)assert.equal(read(path),beforeViFortune(path,body),path);
+ for(const {path,body} of built)assert.equal(read(path),beforeViFortune(path,beforeViPacks(path,body)),path);
 });

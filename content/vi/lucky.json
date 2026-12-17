@@ -1,5 +1,5 @@
 {
-  "colors": [],
-  "numbers": [],
-  "menus": []
+  "colors": ["Xanh ngọc", "Cam mơ nhạt", "Tím oải hương", "Xanh lá nhạt", "Hồng san hô", "Trắng ngà", "Vàng mù tạt", "Xanh chàm", "Hồng phấn", "Xanh bạc hà"],
+  "numbers": [3, 7, 9, 12, 18, 21, 27, 33, 45, 52],
+  "menus": ["Cơm trộn Hàn Quốc", "Mì nước", "Rau trộn", "Cơm cuộn rong biển", "Canh tương đậu Hàn Quốc", "Cà ri", "Mì udon", "Thịt heo xào cay kiểu Hàn", "Bánh mì kẹp", "Canh rong biển"]
 }

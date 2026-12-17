@@ -1,1 +1,12 @@
-[]
+[
+  { "id": "a_overall_general_01", "domain": "overall", "persona": "general", "text": "Hãy thử chọn một việc duy nhất hôm nay và làm cho xong.", "timeHint": "오전" },
+  { "id": "a_overall_general_02", "domain": "overall", "persona": "general", "text": "Trước khi đi ngủ, hãy thử nhớ lại một việc bạn đã làm tốt hôm nay.", "timeHint": "저녁" },
+  { "id": "a_work_general_01", "domain": "work", "persona": "general", "text": "Hãy thử dành 10 phút để bắt đầu việc bạn đã trì hoãn lâu nhất.", "timeHint": "오전" },
+  { "id": "a_work_general_02", "domain": "work", "persona": "general", "text": "Hãy thử đọc lại email quan trọng thêm một lần trước khi gửi.", "timeHint": "오후" },
+  { "id": "a_money_general_01", "domain": "money", "persona": "general", "text": "Với những món đồ bạn thêm vào giỏ hàng vì nhất thời muốn mua, hãy thử chờ một ngày rồi mới quyết định.", "timeHint": "저녁" },
+  { "id": "a_money_general_02", "domain": "money", "persona": "general", "text": "Trước khi đi ngủ, hãy thử ghi lại trong một dòng số tiền bạn đã chi hôm nay.", "timeHint": "저녁" },
+  { "id": "a_love_general_01", "domain": "love", "persona": "general", "text": "Hãy thử gửi một lời hỏi thăm ngắn đến người bạn biết ơn.", "timeHint": "점심" },
+  { "id": "a_love_general_02", "domain": "love", "persona": "general", "text": "Hãy thử nghe người đối diện nói hết rồi mới nói.", "timeHint": "오후" },
+  { "id": "a_health_general_01", "domain": "health", "persona": "general", "text": "Hãy thử đi bộ nhẹ nhàng trong 10 phút sau bữa trưa.", "timeHint": "점심" },
+  { "id": "a_health_general_02", "domain": "health", "persona": "general", "text": "Hãy thử để một cốc nước bên cạnh và uống đều đặn trong ngày.", "timeHint": "오전" }
+]

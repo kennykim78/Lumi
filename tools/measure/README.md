@@ -464,3 +464,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0497-entry-fixes.test.mjs` | 문구 분류, 배선 변조 거부, 원본 해시 검사. 브라우저 배치 미관측 | 0497 등록 fixture | 자기 자신 |
 | `0498-vi-fortune.mjs` | 새로 채운 vi 운세 팩(303)과 버전 한 칸을 0489 잠금 앞에서 옛 바이트로 되돌림 | `[]` 였던 원본 · ko 팩 | `0498-vi-fortune.test.mjs` |
 | `0498-vi-fortune.test.mjs` | ko 와 항목·코드값 일치, 한글 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi·ko 팩 | 자기 자신 |
+| `0499-vi-actions-lucky.mjs` | 새로 채운 vi actions·lucky 팩과 버전 두 칸을 0489 잠금 앞에서 옛 바이트로 되돌림 | 비어 있던 원본 · ko 팩 | `0499-vi-actions-lucky.test.mjs` |
+| `0499-vi-actions-lucky.test.mjs` | ko 와 항목 수·코드값 일치, 한글 0, 되돌림과 미등록 편집 거부. 번역 품질 미관측 | 현재 vi·ko 팩 | 자기 자신 |

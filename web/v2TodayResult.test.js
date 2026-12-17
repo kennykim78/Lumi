@@ -155,6 +155,6 @@ test('Vietnamese packs render with country flags off and no Korean labels or tom
   assert.equal(/[가-힣]/.test(final.textContent), false);
   assert.equal(/today\.|domain\.|element\.|v2steps\.|personDetail\./.test(final.textContent), false);
   assert.ok(final.textContent.includes(disk('i18n/vi.json').today.goodTime));
-  assert.deepEqual(all(final, 'v2-today-result__lucky-tile').map(n => n.getAttribute('data-lucky')), ['time'],
-    'Vietnamese lucky pack has no colors, numbers or menus; do not fill from Korean');
+  assert.deepEqual(all(final, 'v2-today-result__lucky-tile').map(n => n.getAttribute('data-lucky')), ['color', 'time', 'number', 'menu'],
+    'Vietnamese lucky values come from the vi pack (no Hangul, checked above)');
 });
