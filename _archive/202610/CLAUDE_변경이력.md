@@ -68,3 +68,6 @@
 | 2026-12-16 | 한국만 v2Art 켬(Kenny 결정). 흐림 연출이 누름을 삼키던 것과 360 폭 카드 그림 상자 넘침 수정. 옛 컴프 대조 시험은 v2Art=false 고정(켠 궁합 걸음 화면의 배치·색 실측 시험은 없음). v2Category4 는 꺼짐이라 서랍 그림은 안 보임. | locale/kr/config.json; web/flags.js; web/boardQueue.js; public/assets/v2-art.css; 관련 시험 | 근거: 전수 4408 통과·0 실패, 게이트 38 PASS·0 FAIL |
 | 2026-12-17 | PM 확정: 만나기 달력을 v2 judgeCouple flowStep과 기존 흐름 문장으로 연결. 메모리 왕복·쿼리 복귀·null·상위 날짜·기본 false 유지. 기존 digest 보존하는 엄격 되돌림 추가. | web/meetCalendar*; web/app.js; web/screens/v2-couple-steps.js; 0494 도구/시험 | 근거: _workspace/meet-calendar-report.md; 관련 114 통과·문서 가드 4 통과; 브라우저 spawn EPERM으로 미확인 |
 | 2026-12-17 | 승인 시안 05/06/07의 입력과 공개 순서를 v2Category4 뒤에 연결. 기존 엔진과 기본값 유지, 새 문구 ko/vi 각 17키 분류 및 0495 엄격 되돌림 추가. | web/todayEntry.js; web/coupleEntry.js; web/groupEntryOrder.js; 0495 도구/시험 | 근거: _workspace/entry-screens-1217-report.md; 신규 화면 테스트 11 통과; 브라우저 미확인; RT7 서버 케이스 실행 실수와 종료 기록 포함 |
+| 2026-12-17 | 공용 뒤로 단추 통일, 오늘·직장/학교·1:1·그룹 결과 화면을 승인 시안으로 정리(v2Category4). 홈 오늘 한 줄은 결과 머리 점수를 따름. | web/ 결과 화면; public/assets; 0491~0493 도구/시험 | 2e7d850f~a24fdb19 |
+| 2026-12-17 | 진입 화면 05/06/07 을 전용 플래그 v2EntryScreens 로 분리(KR 켬, VN 끔). 옛 흐름 시험은 끔 고정. | web/flags.js; locale/*/config.json | 7a76fac3 |
+| 2026-12-17 | CI 에서 전수 시험을 한 번만 실행(게이트 tests 축이 npm test 를 돌림). 별도 `node --test` 단계 제거. | .github/workflows/ci.yml | ba8f4f88 |
