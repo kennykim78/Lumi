@@ -8,6 +8,11 @@
     "before": "ba224833c232ee80b4dc9a41a6913fa2caf748daeef0dd6d73e463472ce72ccc",
     "after": "7c70536bd924f5cd5b5c41359ddb438f08e04d838f1a0241598bdb021e0d3ffb"
   },
+  "web/v2Share.js": {
+    "before": "cfa114536bff3822cb7a0112c4460303d334a0a84e238b1133edaca4000543da",
+    "after": "0cf8c139877cb386b42233609396eecb5c2c1826311a2d4a3226ee957ba98037",
+    "note": "12/16 PR #5 (ab4b2a66): intended change, share sentence limit 100 for non-Hangul (vi packs), 45 for Korean unchanged."
+  },
   "public/assets/v2-today.css": {
     "before": "ce2aa55eb5edb3ecef008ef07797454703b919a97bdbbc366d32cba615db5756",
     "after": "45cae25130782beadc98448ae0148d13fa16331c1c56e23e0cafb9d87975d12c",
