@@ -4,7 +4,7 @@
  * 스코프(review-feedback §1 "Playwright 1본"): PHP+MySQL 없이 돌아가는 **클라 결정론 경로**를
  * 고정한다 — 홈 렌더 → 2인 궁합(#/couple) 생일 2개 입력 → reveal → 친목 모듈(friend.js) 점수 렌더.
  * 이 경로가 엔진(generatePairwise)↔UI(friend.js/dating.js) 경계의 최대 회귀 표면.
- * (방/파티 루프 E2E 는 백엔드 필요 → 별도 후속. 워크오더 발견사항 참조.)
+ * 날짜 넘기기(D)와 단체 진입 순서(E)도 본다. E 의 /api 는 tools/mock-api.mjs(인메모리) — 실 PHP 는 안 본다.
  *
  * 의존: playwright(브라우저 포함). 정적 서버는 내장(repo 루트 서빙) — 외부 도구 0.
  * 종료코드: 성공 0 / 실패 1(어설션·콘솔에러). CI(.github/workflows/ci.yml)에서 호출.
@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
+import { handleMockApi } from '../../tools/mock-api.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const PORT = 4173;
@@ -30,6 +31,9 @@ const MIME = {
 function startServer() {
   const server = createServer(async (req, res) => {
     try {
+      // 방 시나리오(E)만 /api 를 쓴다 — dev-server 와 같은 인메모리 목.
+      const full = new globalThis.URL(req.url || '/', `http://127.0.0.1:${PORT}`);
+      if (full.pathname.startsWith('/api/') && await handleMockApi(req, res, full)) return;
       const url = decodeURIComponent((req.url || '/').split('?')[0]);
       const rel = url === '/' ? '/public/index.html' : url;
       const abs = normalize(join(ROOT, rel));
@@ -88,7 +92,7 @@ async function passCoupleEntry(page) {
 const server = await startServer();
 const browser = await chromium.launch();
 const errors = [];
-const SCENARIOS_TOTAL = 3; // A · C · B
+const SCENARIOS_TOTAL = 5; // A · C · B · D · E
 const ran = []; // 블록 끝까지 돈 시나리오(= 도달 수. 통과 여부는 종료 코드가 정한다 — fail() 은 던지지 않는다)
 try {
   // ── A) 첫 실행 온보딩 회귀 가드(W6-1): 미확인 컨텍스트에서 스플래시→내 정보 온보딩이
@@ -190,10 +194,69 @@ try {
   if (steps.some((s) => s[1] < 1)) fail(`every couple step must carry text, got lengths ${JSON.stringify(steps.map((s) => s[1]))}`);
 
   ran.push('B');
+
+  // ── D) 날짜 넘기기(v2DatePaging · 기본 꺼짐이라 재정의로 켠다): 내일 풀이 → 이전 = 오늘.
+  {
+    const c = await browser.newContext();
+    await c.addInitScript(() => {
+      localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1996-04-12');
+      localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2DatePaging: true }));
+    });
+    const p = await newPageWithErrors(c, errors);
+    await p.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
+    const [today, tomorrow] = await p.evaluate(() => [0, 1].map((n) => {
+      const d = new Date(); d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }));
+    await p.evaluate((d) => { location.hash = '#/today?d=' + d; }, tomorrow);
+    await p.waitForSelector('.date-paging:not([hidden])', { timeout: 10000 });
+    const buttons = p.locator('.date-paging__button');
+    if (await buttons.count() !== 2) fail('date paging must show two buttons');
+    await buttons.first().click();
+    await p.waitForFunction((d) => location.hash === '#/today?d=' + d, today, { timeout: 10000 });
+    ran.push('D');
+    await c.close();
+  }
+
+  // ── E) 단체 진입 순서(v2EntryScreens · KR): 방 만들기 → 2명 합류 → 보드 → 순서 고르기 → 시작.
+  {
+    const c = await browser.newContext();
+    await c.addInitScript(() => {
+      localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1990-01-01');
+      localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
+    });
+    const p = await newPageWithErrors(c, errors);
+    await p.goto(URL + '#/party', { waitUntil: 'networkidle', timeout: 30000 });
+    await p.locator('[data-act="create"]').click({ timeout: 10000 });
+    await p.waitForSelector('[data-act="toggleSpicy"]', { state: 'attached', timeout: 10000 });
+    const { roomId } = await p.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
+    for (const [birth, nickname] of [['1995-03-15', '둘째'], ['1990-08-21', '셋째']]) {
+      await fetch(`http://127.0.0.1:${PORT}/api/room.php?action=join`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roomId, birth, nickname }),
+      });
+    }
+    await p.locator('[data-act="openBoard"]:not([disabled])').click({ timeout: 15000 });
+    await p.waitForSelector('[data-entry-screen="group"]', { timeout: 15000 });
+    const options = p.locator('.entry-group__option');
+    const count = await options.count();
+    if (count < 2) fail(`group entry needs at least 2 order options, got ${count}`);
+    if (await p.locator('.entry-group__queue').isVisible()) fail('cards must stay hidden before start');
+    if (!(await p.locator('.entry-group__start').isDisabled())) fail('start must wait for a choice');
+    const last = options.nth(count - 1);
+    await last.click(); // 처음 고른 것 = 1번
+    const number = await last.locator('.entry-group__number').textContent();
+    if (number !== '1') fail(`first pick must be numbered 1, got ${number}`);
+    await p.locator('.entry-group__start').click();
+    await p.waitForSelector('.entry-group__queue', { state: 'visible', timeout: 10000 });
+    if (await p.locator('[data-entry-screen="group"]').isVisible()) fail('group entry must hide after start');
+    ran.push('E');
+    await c.close();
+  }
+
   if (errors.length) fail('console errors: ' + JSON.stringify(errors));
 
   if (!process.exitCode) {
-    console.log(`✓ E2E PASS · scenarios=${ran.length}/${SCENARIOS_TOTAL} ${ran.join("")} (A onboarding-gate · C onboarding→couple-entry · B couple-reveal) · age gate blocks hash-bypass · home rendered · v2 couple steps=${steps.length} · console errors=0`);
+    console.log(`✓ E2E PASS · scenarios=${ran.length}/${SCENARIOS_TOTAL} ${ran.join("")} (A onboarding-gate · C onboarding→couple-entry · B couple-reveal · D date-paging · E group-entry) · age gate blocks hash-bypass · home rendered · v2 couple steps=${steps.length} · console errors=0`);
   }
 } catch (e) {
   fail(e && e.message ? e.message : String(e));
