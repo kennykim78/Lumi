@@ -1020,7 +1020,7 @@
     "domain": "money",
     "band": "mid",
     "persona": "general",
-    "text": "Mọi việc của bạn có thể khá ổn. Nếu không có khoản cần chi gấp, hãy cân nhắc tạm chưa dùng thêm tiền."
+    "text": "Tài chính của bạn khá ổn. Nếu không có khoản gì gấp, hãy tạm hoãn chi thêm."
   },
   {
     "id": "f_money_caution_general_07",
@@ -1202,7 +1202,7 @@
     "domain": "health",
     "band": "good",
     "persona": "general",
-    "text": "Bạn có thể cảm thấy có sức khá đều. Hãy thử vận động thoải mái với môn mình thích."
+    "text": "Thể lực của bạn có thể khá ổn định. Hãy thử vận động thoải mái với môn mình thích."
   },
   {
     "id": "f_health_good_general_09",
@@ -1468,7 +1468,7 @@
     "domain": "overall",
     "band": "mid",
     "persona": "general",
-    "text": "Lúc này, bạn có thể duy trì tốc độ làm việc thay vì tăng tốc. Phần diễn giải theo con số cá nhân gợi ý sự ổn định. Hãy thử giữ cách làm của hôm qua.",
+    "text": "Lúc này, bạn có thể duy trì tốc độ làm việc thay vì tăng tốc. Con số của bạn gợi ý sự ổn định. Hãy thử giữ cách làm của hôm qua.",
     "observe": "Phần diễn giải gợi ý bạn bình tĩnh tiếp tục sinh hoạt quen thuộc. Nếu có điều bất tiện, hãy điều chỉnh vừa đủ.",
     "advise": "Bạn hãy xem cách làm quen thuộc có phù hợp với việc hiện tại không. Nếu không có gì bất tiện, hãy thử tiếp tục như vậy.",
     "tags": [
@@ -1575,7 +1575,7 @@
     "domain": "overall",
     "band": "caution",
     "persona": "general",
-    "text": "Lúc này, bạn có thể thu gọn công việc thay vì làm thêm. Phần diễn giải theo con số cá nhân gợi ý sắp xếp việc còn dang dở. Hãy thử hoàn tất một việc đã bắt đầu trước khi nghỉ.",
+    "text": "Lúc này, bạn có thể thu gọn công việc thay vì làm thêm. Con số của bạn gợi ý sắp xếp việc còn dang dở. Hãy thử hoàn tất một việc đã bắt đầu trước khi nghỉ.",
     "observe": "Bạn có thể hiểu đây là gợi ý kiểm tra những việc đã bắt đầu. Hãy xem phần cần xử lý thay vì vội kết thúc.",
     "advise": "Trong việc đang làm, bạn hãy chọn một phần có thể hoàn tất. Ghi riêng nội dung đã xong và phần còn lại.",
     "tags": [
@@ -1664,7 +1664,7 @@
     "domain": "work",
     "band": "good",
     "persona": "general",
-    "text": "Kết quả đáng kể nhất của bạn hôm nay có thể đến từ việc đã để lâu. Xem lại việc tồn đọng có thể hữu ích. Hãy thử mở việc ở cuối danh sách trước.",
+    "text": "Thành quả lớn nhất hôm nay có thể đến từ một việc bạn đã để lâu. Hãy xem lại những việc còn tồn đọng. Hãy thử mở việc ở cuối danh sách trước.",
     "tags": [
       "closure"
     ],
@@ -1676,7 +1676,7 @@
     "domain": "work",
     "band": "good",
     "persona": "general",
-    "text": "Lúc này, hỏi người khác có thể giúp bạn nhanh hơn tự tìm hiểu. Phần diễn giải theo con số cá nhân gợi ý trao đổi với người khác. Hãy thử hỏi người ngồi cạnh về một phần đang gặp khó khăn.",
+    "text": "Lúc này, hỏi người khác có thể giúp bạn nhanh hơn tự tìm hiểu. Con số của bạn gợi ý trao đổi với người khác. Hãy thử hỏi người ngồi cạnh về một phần đang gặp khó khăn.",
     "tags": [
       "connection"
     ],
@@ -1767,7 +1767,7 @@
     "domain": "work",
     "band": "mid",
     "persona": "general",
-    "text": "Lúc này, bạn không cần cố làm nhanh hơn người khác. Phần diễn giải theo con số cá nhân gợi ý giữ sự cân bằng. Hôm nay, hãy thử giảm từ ba mục tiêu xuống một.",
+    "text": "Lúc này, bạn không cần cố làm nhanh hơn người khác. Con số của bạn gợi ý giữ sự cân bằng. Hôm nay, hãy thử giảm từ ba mục tiêu xuống một.",
     "tags": [
       "patience"
     ],
@@ -1858,7 +1858,7 @@
     "domain": "work",
     "band": "caution",
     "persona": "general",
-    "text": "Lúc này, bạn có thể khó nhận thêm việc đã hẹn. Phần diễn giải theo con số cá nhân gợi ý sắp xếp lại công việc. Hãy thử chuyển một lịch mới sang tuần sau.",
+    "text": "Lúc này, bạn có thể khó nhận thêm việc đã hẹn. Con số của bạn gợi ý sắp xếp lại công việc. Hãy thử chuyển một lịch mới sang tuần sau.",
     "tags": [
       "closure"
     ],
@@ -1949,7 +1949,7 @@
     "domain": "money",
     "band": "good",
     "persona": "general",
-    "text": "Lúc này, bạn có thể dành thời gian lập kế hoạch. Phần diễn giải theo con số cá nhân gợi ý chú ý việc tính toán. Hãy ghi ngân sách tháng sau vào một trang.",
+    "text": "Lúc này, bạn có thể dành thời gian lập kế hoạch. Con số của bạn gợi ý chú ý việc tính toán. Hãy ghi ngân sách tháng sau vào một trang.",
     "tags": [
       "initiative"
     ],
@@ -2028,7 +2028,7 @@
     "domain": "money",
     "band": "mid",
     "persona": "general",
-    "text": "Bạn có thể dễ phân vân vì những khoản nhỏ. Việc nghĩ quá lâu về số tiền ít cũng có thể khiến bạn bận tâm. Với khoản từ 10.000 won trở xuống, hãy cân nhắc bỏ qua thay vì nghĩ quá lâu.",
+    "text": "Bạn có thể dễ phân vân vì những khoản nhỏ. Việc nghĩ quá lâu về số tiền ít cũng có thể khiến bạn bận tâm. Với khoản từ vài chục nghìn đồng trở xuống, hãy cân nhắc bỏ qua thay vì nghĩ quá lâu.",
     "tags": [
       "emotion"
     ],
@@ -2040,7 +2040,7 @@
     "domain": "money",
     "band": "mid",
     "persona": "general",
-    "text": "Lúc này, bạn có thể chú ý giữ số tiền hiện có trước khi tìm cách tăng thêm. Phần diễn giải theo con số cá nhân gợi ý sự cân bằng. Hãy kiểm tra số dư một lần.",
+    "text": "Lúc này, bạn có thể chú ý giữ số tiền hiện có trước khi tìm cách tăng thêm. Con số của bạn gợi ý sự cân bằng. Hãy kiểm tra số dư một lần.",
     "tags": [
       "focus"
     ],
@@ -2074,7 +2074,7 @@
     "domain": "money",
     "band": "mid",
     "persona": "general",
-    "text": "Khoản tốn tiền ngoài dự tính hôm nay có thể là vài trăm won lặp lại nhiều lần. Những khoản nhỏ có thể dễ bị bạn bỏ qua. Hãy mở danh sách chuyển khoản tự động để xem lại.",
+    "text": "Khoản chi ngoài dự tính hôm nay có thể chỉ vài nghìn đồng nhưng lặp lại nhiều lần. Những khoản nhỏ có thể dễ bị bạn bỏ qua. Hãy mở danh sách chuyển khoản tự động để xem lại.",
     "tags": [
       "decision"
     ],
@@ -2131,7 +2131,7 @@
     "domain": "money",
     "band": "caution",
     "persona": "general",
-    "text": "Lúc này, việc vay hoặc cho vay có thể khiến bạn khó xử. Phần diễn giải theo con số cá nhân gợi ý chú ý giới hạn của mình. Hãy cân nhắc để chuyện tiền bạc sang tuần sau.",
+    "text": "Lúc này, việc vay hoặc cho vay có thể khiến bạn khó xử. Con số của bạn nhắc bạn biết giới hạn của mình. Hãy cân nhắc để chuyện tiền bạc sang tuần sau.",
     "tags": [
       "distance"
     ],
@@ -2222,7 +2222,7 @@
     "domain": "love",
     "band": "good",
     "persona": "general",
-    "text": "Lúc này, bạn có thể thử chủ động liên lạc. Phần diễn giải theo con số cá nhân gợi ý trao đổi với người khác. Hôm nay, hãy gửi lời hỏi thăm mà bạn còn do dự.",
+    "text": "Lúc này, bạn có thể thử chủ động liên lạc. Con số của bạn gợi ý trao đổi với người khác. Hôm nay, hãy gửi lời hỏi thăm mà bạn còn do dự.",
     "tags": [
       "initiative"
     ],
@@ -2313,7 +2313,7 @@
     "domain": "love",
     "band": "mid",
     "persona": "general",
-    "text": "Lúc này, bạn có thể chờ thêm thay vì hỏi ngay. Phần diễn giải theo con số cá nhân gợi ý dành thời gian riêng cho mỗi người. Nếu người kia trả lời chậm, hãy thử kiên nhẫn chờ.",
+    "text": "Lúc này, bạn có thể chờ thêm thay vì hỏi ngay. Con số của bạn gợi ý dành thời gian riêng cho mỗi người. Nếu người kia trả lời chậm, hãy thử kiên nhẫn chờ.",
     "tags": [
       "timing"
     ],
@@ -2404,7 +2404,7 @@
     "domain": "love",
     "band": "caution",
     "persona": "general",
-    "text": "Lúc này, bạn có thể thấy khó đưa ra kết luận. Phần diễn giải theo con số cá nhân gợi ý dành thêm thời gian suy nghĩ. Hãy cân nhắc để chuyện về mối quan hệ sang cuối tuần.",
+    "text": "Lúc này, bạn có thể thấy khó đưa ra kết luận. Con số của bạn gợi ý dành thêm thời gian suy nghĩ. Hãy cân nhắc để chuyện về mối quan hệ sang cuối tuần.",
     "tags": [
       "timing"
     ],
@@ -2450,7 +2450,7 @@
     "domain": "love",
     "band": "caution",
     "persona": "general",
-    "text": "Lời nói ngay trước khi kết thúc cuộc gọi có thể khiến bạn nhớ lâu hôm nay. Bạn có thể chú ý hơn đến cách kết thúc câu chuyện. Hãy chọn lời nhẹ nhàng để nói sau cùng.",
+    "text": "Hôm nay, câu nói cuối trước khi cúp máy có thể đọng lại rất lâu. Bạn có thể chú ý hơn đến cách kết thúc câu chuyện. Hãy chọn lời nhẹ nhàng để nói sau cùng.",
     "tags": [
       "closure"
     ],
@@ -2495,7 +2495,7 @@
     "domain": "health",
     "band": "good",
     "persona": "general",
-    "text": "Lúc này, bạn có thể cảm thấy đủ sức để vận động thêm một chút. Phần diễn giải theo con số cá nhân gợi ý sự năng động. Nếu thấy vừa sức, hãy thử xuống xe sớm hơn một trạm.",
+    "text": "Lúc này, bạn có thể cảm thấy đủ sức để vận động thêm một chút. Con số của bạn gợi ý sự năng động. Nếu thấy vừa sức, hãy thử xuống xe sớm hơn một trạm.",
     "tags": [
       "confidence"
     ],
@@ -2541,7 +2541,7 @@
     "domain": "health",
     "band": "good",
     "persona": "general",
-    "text": "Mười phút ngay sau bữa trưa có thể ảnh hưởng đến cảm giác cơ thể của bạn hôm nay. Bạn có thể chú ý đến việc tiêu hóa ngay sau bữa ăn. Hãy thử đi bộ một chút trước khi ngồi.",
+    "text": "Mười phút sau bữa trưa có thể ảnh hưởng đến việc bạn thấy dễ chịu đến đâu hôm nay. Hãy để ý đến tiêu hóa sau bữa ăn. Hãy thử đi bộ một chút trước khi ngồi.",
     "tags": [
       "focus"
     ],
@@ -2586,7 +2586,7 @@
     "domain": "health",
     "band": "mid",
     "persona": "general",
-    "text": "Lúc này, bạn có thể chú ý duy trì thói quen hơn là tăng hoạt động. Phần diễn giải theo con số cá nhân gợi ý sự cân bằng. Hãy thử đi ngủ vào cùng giờ như hôm qua.",
+    "text": "Lúc này, bạn có thể chú ý duy trì thói quen hơn là tăng hoạt động. Con số của bạn gợi ý sự cân bằng. Hãy thử đi ngủ vào cùng giờ như hôm qua.",
     "tags": [
       "focus"
     ],
@@ -2677,7 +2677,7 @@
     "domain": "health",
     "band": "caution",
     "persona": "general",
-    "text": "Lúc này, bạn có thể chưa sẵn sàng bắt đầu hoạt động mới. Phần diễn giải theo con số cá nhân gợi ý dành thời gian hồi sức. Hãy cân nhắc chuyển kế hoạch tập mới sang tuần sau.",
+    "text": "Lúc này, bạn có thể chưa sẵn sàng bắt đầu hoạt động mới. Con số của bạn gợi ý dành thời gian hồi sức. Hãy cân nhắc chuyển kế hoạch tập mới sang tuần sau.",
     "tags": [
       "timing"
     ],

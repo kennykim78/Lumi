@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { viFortune, beforeViFortune } from './0498-vi-fortune.mjs';
+import { beforeViFortuneFix } from './0503-vi-fortune-wording.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+const read = file => beforeViFortuneFix(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
 const ko = JSON.parse(read('content/ko/fortune.json'));
 const vi = JSON.parse(read(viFortune.path));
 const TEXT = ['text', 'observe', 'advise'];
