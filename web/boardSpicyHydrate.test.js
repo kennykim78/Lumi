@@ -82,8 +82,11 @@ async function scenario(browser, base, kind) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('requestfailed', (r) => errors.push('request failed: ' + r.url() + ' ' + r.failure()?.errorText));
   await page.goto(`${base}/public/index.html#/party`);
-  await page.waitForSelector('[data-act="create"]', { timeout: 15000 });
+  // A first-render timeout alone does not say why: attach failed requests and page errors.
+  await page.waitForSelector('[data-act="create"]', { timeout: 15000 })
+    .catch((e) => { throw new Error(e.message + ' | first render: ' + (errors.slice(0, 5).join(' | ') || 'no failed request or page error')); });
   await page.click('[data-act="create"]');
   await page.waitForSelector('[data-act="toggleSpicy"]', { timeout: 15000, state: 'attached' });
   const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
@@ -134,8 +137,11 @@ async function scenarioStale(browser, base) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('requestfailed', (r) => errors.push('request failed: ' + r.url() + ' ' + r.failure()?.errorText));
   await page.goto(`${base}/public/index.html#/party`);
-  await page.waitForSelector('[data-act="create"]', { timeout: 15000 });
+  // A first-render timeout alone does not say why: attach failed requests and page errors.
+  await page.waitForSelector('[data-act="create"]', { timeout: 15000 })
+    .catch((e) => { throw new Error(e.message + ' | first render: ' + (errors.slice(0, 5).join(' | ') || 'no failed request or page error')); });
   await page.click('[data-act="create"]');
   await page.waitForSelector('[data-act="toggleSpicy"]', { timeout: 15000, state: 'attached' });
   const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
