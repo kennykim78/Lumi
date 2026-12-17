@@ -105,7 +105,7 @@ import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signa
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
 import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';
-import { maskSelf, unmaskSelf, nameAnswers } from './reportNames.js';
+import { maskSelf, unmaskSelf, nameAnswers, reportSentencePair, reportSentenceAnswers } from './reportNames.js';
 /* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
 import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
 import { todayLineBand, todayLineFromScore } from './homeTodayLine.js';
@@ -5122,8 +5122,10 @@ async function reportResult(pair, opts) {
  * @returns {{report: object, forecastPoints: Array<{value:number}>, weekAction: string}}
  */
 function computeReportAnswers(pair, pack, when) {
-  const a = pair && pair.a;
-  const b = pair && pair.b;
+  const labels = reportNameLabels({ sentence: true });
+  const displayPair = reportSentencePair(pair, labels);
+  const a = displayPair && displayPair.a;
+  const b = displayPair && displayPair.b;
   // 입력 부재(비정상 진입) → 빈 리포트로 graceful(크래시 0).
   //   situation(6번째·optional) = 궁합 진입 상황(bond/date/work/party). 부재(직접진입·북마크)면
   //   undefined → 엔진 렌즈 미세팅(result.lens 없음) → 기존 15섹션 렌더 그대로(회귀 0).
@@ -5131,8 +5133,8 @@ function computeReportAnswers(pair, pack, when) {
   const report =
     a && b
       ? unmaskSelf(
-          generateReport(maskSelf(a, reportNameLabels(), { mine: true }), maskSelf(b, reportNameLabels()), pair.ctx, { report: pack }, undefined, situation),
-          reportNameLabels()
+          generateReport(maskSelf(a, labels, { mine: true }), maskSelf(b, labels), pair.ctx, { report: pack }, undefined, situation),
+          labels
         )
       : { score: 0, band: 'mid', sections: [] };
   // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수(결정론·엔진 순수 · 기준일 = when).
@@ -5154,8 +5156,23 @@ function computeReportAnswers(pair, pack, when) {
 }
 
 /** 닉네임 없는 사람의 리포트 표시명(내 쪽 = 저장한 이름 또는 「나」). 시드·pairKey 에는 흐르지 않는다. */
-function reportNameLabels() {
-  return { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous'), pronoun: t('me') };
+function reportNameLabels({ sentence = false } = {}) {
+  const labels = { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous'), pronoun: t('me') };
+  if (!sentence || getLanguage() !== 'vi') return labels;
+  const selfName = getSelfName();
+  const selfNamed = !!(selfName && selfName !== 'skip');
+  // These sentence labels exist only in vi; Korean retains its original dictionary and path.
+  const sentenceKey = name => 'report.names.' + name;
+  return {
+    ...labels,
+    selfLabel: selfNamed ? labels.selfLabel : t(sentenceKey('self')),
+    otherLabel: t(sentenceKey('other')),
+    sentenceNames: true,
+    selfNamed,
+    selfFallbacks: [t('me'), t('couple.personA')],
+    otherFallbacks: [t('couple.partnerBond'), t('couple.partnerDate'), t('couple.personB'), t('people.anonymous')],
+    knownPeople: listPeople(),
+  };
 }
 
 /**
@@ -5172,9 +5189,12 @@ function reportNameLabels() {
  */
 function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
   // 닉네임 없이 저장된 답은 문장에 id 가 박혀 있다 — 조사 해소 전에 표시명으로 바꾼다.
-  const answers = nameAnswers(storedOrFresh, pair, reportNameLabels());
+  const labels = reportNameLabels({ sentence: true });
+  const displayPair = reportSentencePair(pair, labels);
+  const answers = reportSentenceAnswers(nameAnswers(storedOrFresh, pair, labels), pair, displayPair, labels);
+  opts = reportSentenceAnswers(opts, pair, displayPair, labels);
   const report = answers.report;
-  const b = pair && pair.b;
+  const b = displayPair && displayPair.b;
   const situation = pair && pair.situation;
 
   // ★ 조사 해소: 엔진 섹션 text(조사쌍 마커 포함)를 화면 직전 로케일 처리(엔진/콘텐츠 불변).
@@ -5315,7 +5335,7 @@ function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
     heroMascots: {
       self: 'moon',
       target: mascotForSituation(situation || 'bond'),
-      selfLabel: t('me'),
+      selfLabel: labels.sentenceNames ? labels.selfLabel : t('me'),
       targetLabel: reportTargetName,
       caption: t('report.coach.pairCaption', { target: reportTargetName }),
     },

@@ -75,3 +75,54 @@ export function nameAnswers(answers, pair, { selfId, selfLabel, otherLabel, pron
     return fillSelfSlot(out, bare ? pronoun : selfLabel);
   });
 }
+
+/**
+ * Sentence-only display names. The optional labels are supplied by the vi UI;
+ * other locales retain the exact original objects. IDs and stored pairs stay intact.
+ * A synthetic birth-only ID identifies the old entry form's generated labels.
+ * A matching saved nickname is explicit user input and must be preserved.
+ */
+export function reportSentencePair(pair, labels) {
+  if (!labels.sentenceNames || !pair) return pair;
+  const { selfLabel, otherLabel, selfFallbacks, otherFallbacks, knownPeople, selfNamed } = labels;
+  const a = pair.a;
+  const b = pair.b;
+  const selfFallback = a && (!a.nickname || (!selfNamed && selfFallbacks.includes(a.nickname)
+    && a.id !== `p:${a.birth}:${a.nickname}`));
+  const knownName = b && knownPeople.some(p => p.nickname === b.nickname
+    && (p.id === b.id || (p.birth && p.birth === b.birth)));
+  const otherFallback = b && (!b.nickname || (!knownName
+    && b.id === `p:${b.birth}:` && otherFallbacks.includes(b.nickname)));
+  return {
+    ...pair,
+    a: selfFallback ? { ...a, nickname: selfLabel } : a,
+    b: otherFallback ? { ...b, nickname: otherLabel } : b,
+  };
+}
+
+/** Re-label legacy answers on a copy, without recalculating or rewriting the pin. */
+export function reportSentenceAnswers(answers, pair, displayPair, labels) {
+  if (!labels.sentenceNames || !pair || !displayPair) return answers;
+  const swaps = new Map();
+  const protectedNames = [];
+  for (const side of ['a', 'b']) {
+    const oldName = pair[side]?.nickname;
+    const newName = displayPair[side]?.nickname;
+    if (oldName && newName && oldName !== newName) swaps.set(oldName, newName);
+    else if (oldName) protectedNames.push(oldName);
+  }
+  for (const name of protectedNames) swaps.delete(name);
+  // Long explicit names win over a shorter generated pronoun inside the name.
+  const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const names = [...new Set([...swaps.keys(), ...protectedNames])].sort((a, b) => b.length - a.length);
+  const pattern = swaps.size ? new RegExp(`(^|[^\\p{L}\\p{N}])(${names.map(escape).join('|')})(?=$|[^\\p{L}\\p{N}])`, 'gu') : null;
+  const pronouns = [!labels.selfNamed && labels.selfLabel, labels.otherLabel]
+    .filter(name => name && !protectedNames.includes(name));
+  const sentenceStart = pronouns.length
+    ? new RegExp(`(^|[.!?]\\s+)(${pronouns.map(escape).join('|')})(?=$|\\s)`, 'gu') : null;
+  return mapStrings(answers, text => {
+    let out = pattern ? text.replace(pattern, (_, before, name) => before + (swaps.get(name) || name)) : text;
+    if (sentenceStart) out = out.replace(sentenceStart, (_, before, name) => before + name[0].toLocaleUpperCase('vi') + name.slice(1));
+    return out;
+  });
+}

@@ -1104,14 +1104,14 @@
   "numPair": {
     "resonance": {
       "intro": [
-        "{A} và {B} có cùng số đường đời. Đây là con số tính từ ngày sinh, dùng để diễn giải những chủ đề trong cuộc sống. Con số này không được dùng để tính điểm hoặc xếp hạng. Cùng số không có nghĩa chắc chắn hợp nhau. Hãy thử trò chuyện để xem hai người có cảm nhận giống nhau ở điểm nào.",
-        "Hai người có cùng số đường đời tính từ ngày sinh. Hãy thử trò chuyện để tìm hiểu cách suy nghĩ có giống nhau không. Nếu có điểm tương đồng, hai người có thể thấy thoải mái ngay từ lần đầu gặp.",
-        "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Hai con số giống nhau không đủ để kết luận tính cách cũng giống nhau. Hãy thử tìm hiểu những nét tương đồng và những việc cả hai cùng thấy khó.",
-        "Hai người có cùng số đường đời nên được xếp vào cùng một nhóm. Hãy thử tự xem mình có thấy thoải mái ngay từ lần đầu gặp không. Nếu có điều tạo cảm giác quen thuộc, hai người có thể nhanh thân thiết hơn.",
-        "{A} và {B} có cùng số đường đời. Hãy thử xem những điều hai người coi trọng trong cuộc sống có tương đồng không. Nếu có mối lo chung, cả hai có thể dễ hiểu cảm xúc của nhau hơn."
+        "{A} và {B} có cùng số chủ đạo. Đây là con số tính từ ngày sinh, dùng để diễn giải những chủ đề trong cuộc sống. Con số này không được dùng để tính điểm hoặc xếp hạng. Cùng số không có nghĩa chắc chắn hợp nhau. Hãy thử trò chuyện để xem hai người có cảm nhận giống nhau ở điểm nào.",
+        "Hai người có cùng số chủ đạo tính từ ngày sinh. Hãy thử trò chuyện để tìm hiểu cách suy nghĩ có giống nhau không. Nếu có điểm tương đồng, hai người có thể thấy thoải mái ngay từ lần đầu gặp.",
+        "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Hai con số giống nhau không đủ để kết luận tính cách cũng giống nhau. Hãy thử tìm hiểu những nét tương đồng và những việc cả hai cùng thấy khó.",
+        "Hai người có cùng số chủ đạo nên được xếp vào cùng một nhóm. Hãy thử tự xem mình có thấy thoải mái ngay từ lần đầu gặp không. Nếu có điều tạo cảm giác quen thuộc, hai người có thể nhanh thân thiết hơn.",
+        "{A} và {B} có cùng số chủ đạo. Hãy thử xem những điều hai người coi trọng trong cuộc sống có tương đồng không. Nếu có mối lo chung, cả hai có thể dễ hiểu cảm xúc của nhau hơn."
       ],
       "core": [
-        "Cùng số đường đời không có nghĩa mức độ đồng cảm hay điểm yếu đều giống nhau. Nếu thực sự có nét tương đồng, hai người có thể dễ hiểu nhau. Với việc cả hai cùng thấy khó, hãy thử tìm cách khác để hỗ trợ thêm.",
+        "Cùng số chủ đạo không có nghĩa mức độ đồng cảm hay điểm yếu đều giống nhau. Nếu thực sự có nét tương đồng, hai người có thể dễ hiểu nhau. Với việc cả hai cùng thấy khó, hãy thử tìm cách khác để hỗ trợ thêm.",
         "Nếu gặp khó khăn giống nhau, hai người có thể hiểu nhau nhưng vẫn khó tìm cách giải quyết. Vấn đề có thể kéo dài nếu cả hai chỉ dùng cùng một cách. Hãy thử để ít nhất một người tìm cách làm mới.",
         "Nếu thực sự rất giống nhau, hai người có thể ít tìm thấy điều mới để học từ nhau. Sự thoải mái cũng có thể khiến cả hai không muốn thử điều khác. Có trải nghiệm mới cùng nhau có thể giúp mối quan hệ phát triển.",
         "Giống nhau có thể đem lại sự thoải mái, nhưng cũng có thể tạo cảm giác cạnh tranh. Khi cùng giỏi một việc, hai người có thể dễ so sánh. Hợp tác thay vì cạnh tranh có thể giúp cả hai cùng sử dụng những điểm mạnh tương đồng.",
@@ -1127,18 +1127,18 @@
     },
     "harmony": {
       "intro": [
-        "{A} và {B} có số đường đời khác nhau, nhưng cả hai đều là số lẻ hoặc đều là số chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm hài hòa. Hãy thử xem hai người có thể giúp nhau nhờ giỏi những việc khác nhau không.",
-        "Hai số đường đời khác nhau nhưng cùng lẻ hoặc cùng chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm hài hòa. Hãy thử tìm cách cùng sử dụng những ưu điểm khác nhau. Hợp tác có thể đem lại kết quả tốt hơn làm một mình.",
-        "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Hãy thử xem điểm mạnh riêng có thể giúp nhau ở phần còn thiếu không. Phân chia theo việc mỗi người làm tốt có thể giúp công việc dễ hơn so với làm một mình.",
-        "{A} và {B} được xếp vào nhóm hài hòa theo số đường đời. Hãy thử xem những điểm khác nhau có giúp ích nhiều hơn gây tranh cãi không. Tôn trọng sự khác biệt có thể giúp hai người hợp tác tốt hơn.",
-        "Hai số đường đời được xếp vào nhóm hài hòa. Chỉ cách phân loại này không đủ để kết luận hai người tự nhiên hợp nhau. Hãy thử xem cả hai có thể thoải mái giúp nhau ở những phần còn thiếu không. Hỗ trợ nhau mà không quá sức có thể giúp duy trì quan hệ lâu dài."
+        "{A} và {B} có số chủ đạo khác nhau, nhưng cả hai đều là số lẻ hoặc đều là số chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm hài hòa. Hãy thử xem hai người có thể giúp nhau nhờ giỏi những việc khác nhau không.",
+        "Hai số chủ đạo khác nhau nhưng cùng lẻ hoặc cùng chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm hài hòa. Hãy thử tìm cách cùng sử dụng những ưu điểm khác nhau. Hợp tác có thể đem lại kết quả tốt hơn làm một mình.",
+        "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Hãy thử xem điểm mạnh riêng có thể giúp nhau ở phần còn thiếu không. Phân chia theo việc mỗi người làm tốt có thể giúp công việc dễ hơn so với làm một mình.",
+        "{A} và {B} được xếp vào nhóm hài hòa theo số chủ đạo. Hãy thử xem những điểm khác nhau có giúp ích nhiều hơn gây tranh cãi không. Tôn trọng sự khác biệt có thể giúp hai người hợp tác tốt hơn.",
+        "Hai số chủ đạo được xếp vào nhóm hài hòa. Chỉ cách phân loại này không đủ để kết luận hai người tự nhiên hợp nhau. Hãy thử xem cả hai có thể thoải mái giúp nhau ở những phần còn thiếu không. Hỗ trợ nhau mà không quá sức có thể giúp duy trì quan hệ lâu dài."
       ],
       "core": [
-        "Số đường đời khác nhau không có nghĩa điểm mạnh sẽ tự động bổ sung cho nhau. Hãy thử giúp người ấy ở việc họ thấy khó và nhận hỗ trợ ở việc mình chưa làm tốt. Hỗ trợ qua lại có thể giúp giảm những việc bị bỏ sót.",
-        "Chỉ cách phân loại số đường đời không cho biết tranh cãi sẽ được giải quyết nhanh. Sau bất đồng, cố gắng hiểu nhau có thể giúp cả hai thoải mái trở lại. Hãy thử duy trì trò chuyện ngay cả khi gặp khó khăn.",
+        "Số chủ đạo khác nhau không có nghĩa điểm mạnh sẽ tự động bổ sung cho nhau. Hãy thử giúp người ấy ở việc họ thấy khó và nhận hỗ trợ ở việc mình chưa làm tốt. Hỗ trợ qua lại có thể giúp giảm những việc bị bỏ sót.",
+        "Chỉ cách phân loại số chủ đạo không cho biết tranh cãi sẽ được giải quyết nhanh. Sau bất đồng, cố gắng hiểu nhau có thể giúp cả hai thoải mái trở lại. Hãy thử duy trì trò chuyện ngay cả khi gặp khó khăn.",
         "Cách suy nghĩ khác nhau có thể giúp hai người đưa ra nhiều ý kiến hơn. So với việc luôn đồng ý, sự khác biệt có thể giúp phát hiện điều mới. Biết sử dụng những cách nhìn ấy có thể cải thiện kết quả chung.",
         "Tôn trọng những điểm khác nhau có thể giúp hai người hợp tác tốt hơn. Xem sự khác biệt là sai có thể dễ gây tranh cãi. Cách tiếp nhận khác biệt có vai trò quan trọng khi làm việc cùng nhau.",
-        "Cách phân loại số đường đời không tự làm mối quan hệ tốt hơn. Nếu có những mặt hợp nhau, hãy thử trân trọng và duy trì. Tiếp tục quan tâm có thể giúp tránh xem sự hòa hợp là điều đương nhiên."
+        "Cách phân loại số chủ đạo không tự làm mối quan hệ tốt hơn. Nếu có những mặt hợp nhau, hãy thử trân trọng và duy trì. Tiếp tục quan tâm có thể giúp tránh xem sự hòa hợp là điều đương nhiên."
       ],
       "action": [
         "Hãy thử tôn trọng điểm khác biệt thay vì chỉ đánh giá bằng tiêu chuẩn của mình. Cùng tìm hiểu xem sự khác nhau có đem lại lợi ích gì có thể hữu ích. Cách nhìn ấy có thể giúp giảm tranh cãi vì khác biệt.",
@@ -1150,16 +1150,16 @@
     },
     "tension": {
       "intro": [
-        "Trong hai số đường đời của {A} và {B}, một số là lẻ và một số là chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm căng thẳng. Hãy thử xem trong thực tế, những điểm khác nhau tạo sự thu hút hay gây tranh cãi.",
-        "Hai số đường đời gồm một số lẻ và một số chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm căng thẳng. Sự khác biệt có thể vừa thu hút vừa gây khó chịu. Hãy thử tìm hiểu những khác biệt thực tế giữa hai người.",
-        "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Chỉ những con số này không đủ để kết luận mối quan hệ sẽ lúc gần gũi, lúc xa cách. Hãy thử xem có điều gì khiến hai người vừa háo hức vừa thận trọng không.",
-        "{A} và {B} được xếp vào nhóm căng thẳng theo số đường đời. Nếu có điểm khác nhau, đó có thể là cơ hội học điều mới. Tìm hiểu cách làm chưa quen có thể giúp cả hai cùng tiến bộ.",
-        "Hai số đường đời được xếp vào nhóm căng thẳng. Nếu trong thực tế hai người cũng thấy căng thẳng với nhau, hãy thử tìm hiểu lý do. Chỉ tranh cãi có thể gây mệt mỏi, còn hiểu sự khác biệt có thể giúp cả hai cùng tiến bộ."
+        "Trong hai số chủ đạo của {A} và {B}, một số là lẻ và một số là chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm căng thẳng. Hãy thử xem trong thực tế, những điểm khác nhau tạo sự thu hút hay gây tranh cãi.",
+        "Hai số chủ đạo gồm một số lẻ và một số chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm căng thẳng. Sự khác biệt có thể vừa thu hút vừa gây khó chịu. Hãy thử tìm hiểu những khác biệt thực tế giữa hai người.",
+        "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Chỉ những con số này không đủ để kết luận mối quan hệ sẽ lúc gần gũi, lúc xa cách. Hãy thử xem có điều gì khiến hai người vừa háo hức vừa thận trọng không.",
+        "{A} và {B} được xếp vào nhóm căng thẳng theo số chủ đạo. Nếu có điểm khác nhau, đó có thể là cơ hội học điều mới. Tìm hiểu cách làm chưa quen có thể giúp cả hai cùng tiến bộ.",
+        "Hai số chủ đạo được xếp vào nhóm căng thẳng. Nếu trong thực tế hai người cũng thấy căng thẳng với nhau, hãy thử tìm hiểu lý do. Chỉ tranh cãi có thể gây mệt mỏi, còn hiểu sự khác biệt có thể giúp cả hai cùng tiến bộ."
       ],
       "core": [
         "Nếu thực sự coi trọng những điều khác nhau, hai người có thể có ý kiến bất đồng. Cho rằng suy nghĩ của người ấy là sai có thể dễ gây tranh cãi. Chấp nhận khác biệt có thể giúp cả hai hỗ trợ nhau ở những phần còn thiếu.",
         "Trải nghiệm khác nhau có thể giúp hai người học thêm những cách nhìn mới. Người ấy có thể giới thiệu suy nghĩ mà bạn chưa từng biết. Ngay cả khác biệt gây khó chịu cũng có thể là dịp để hiểu và học hỏi.",
-        "Một số đường đời lẻ và một số chẵn không có nghĩa hai người sẽ làm nhau mệt mỏi. Tuy nhiên, nếu mục tiêu thực tế khác nhau, việc hợp tác có thể khó khăn và tốn sức. Hãy thử trao đổi để thống nhất việc muốn cùng làm.",
+        "Một số chủ đạo lẻ và một số chẵn không có nghĩa hai người sẽ làm nhau mệt mỏi. Tuy nhiên, nếu mục tiêu thực tế khác nhau, việc hợp tác có thể khó khăn và tốn sức. Hãy thử trao đổi để thống nhất việc muốn cùng làm.",
         "Nếu mối quan hệ thực sự liên tục chuyển từ gần gũi sang xa cách, hai người có thể thấy mệt. Dù tình cảm mạnh, cảm xúc thay đổi nhiều vẫn có thể gây khó khăn. Khi quá xúc động, hãy thử nghỉ một lát để bình tĩnh lại.",
         "Khi hai người căng thẳng, thái độ đối với nhau có thể ảnh hưởng đến mối quan hệ. Tranh cãi để thắng có thể gây mệt, còn muốn học hỏi có thể giúp tiến bộ. Hãy thử nghĩ xem mình muốn đối xử với người ấy bằng thái độ nào."
       ],
@@ -1173,17 +1173,17 @@
     },
     "master": {
       "intro": [
-        "Ít nhất một trong hai người, {A} và {B}, có số đường đời là 11 hoặc 22. Ở đây, hai số này được gọi là số đặc biệt. Chỉ dựa vào con số không thể nói mối quan hệ đặc biệt hơn hay mạnh mẽ hơn. Hãy thử tìm hiểu kỳ vọng và áp lực mỗi người đang cảm nhận.",
-        "Ít nhất một trong hai số đường đời là 11 hoặc 22, được gọi là số đặc biệt. Những con số này không cho biết mức độ tình cảm của mối quan hệ. Nếu hai người bị thu hút mạnh bởi nhau, hãy thử chú ý cả những điều gây áp lực.",
-        "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Ít nhất một số là 11 hoặc 22 nên tổ hợp này thuộc nhóm số đặc biệt. Nếu thực sự ảnh hưởng nhiều đến nhau, hãy thử xem xét cả niềm vui lẫn khó khăn.",
-        "{A} và {B} được xếp vào nhóm số đặc biệt theo số đường đời. Nếu kỳ vọng nhiều ở nhau, hai người có thể thất vọng nhiều khi ý kiến khác biệt. Thấu hiểu và cho nhau thời gian có thể giúp cả hai phối hợp tốt hơn.",
-        "Ít nhất một trong hai số đường đời là 11 hoặc 22. Những con số này không bảo đảm thành tựu vượt trội. Nếu cùng mong một mục tiêu lớn, hãy thử bắt đầu bằng những việc trong khả năng của hai người."
+        "Ít nhất một trong hai người, {A} và {B}, có số chủ đạo là 11 hoặc 22. Ở đây, hai số này được gọi là số đặc biệt. Chỉ dựa vào con số không thể nói mối quan hệ đặc biệt hơn hay mạnh mẽ hơn. Hãy thử tìm hiểu kỳ vọng và áp lực mỗi người đang cảm nhận.",
+        "Ít nhất một trong hai số chủ đạo là 11 hoặc 22, được gọi là số đặc biệt. Những con số này không cho biết mức độ tình cảm của mối quan hệ. Nếu hai người bị thu hút mạnh bởi nhau, hãy thử chú ý cả những điều gây áp lực.",
+        "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Ít nhất một số là 11 hoặc 22 nên tổ hợp này thuộc nhóm số đặc biệt. Nếu thực sự ảnh hưởng nhiều đến nhau, hãy thử xem xét cả niềm vui lẫn khó khăn.",
+        "{A} và {B} được xếp vào nhóm số đặc biệt theo số chủ đạo. Nếu kỳ vọng nhiều ở nhau, hai người có thể thất vọng nhiều khi ý kiến khác biệt. Thấu hiểu và cho nhau thời gian có thể giúp cả hai phối hợp tốt hơn.",
+        "Ít nhất một trong hai số chủ đạo là 11 hoặc 22. Những con số này không bảo đảm thành tựu vượt trội. Nếu cùng mong một mục tiêu lớn, hãy thử bắt đầu bằng những việc trong khả năng của hai người."
       ],
       "core": [
         "Số đặc biệt không tạo ra sức mạnh đặc biệt cho mối quan hệ. Nếu cả hai đều nhiều quyết tâm, có lúc hợp tác thuận lợi nhưng cũng có lúc thấy áp lực. Hãy thử chia việc và thực hiện theo khả năng của mỗi người.",
         "Chỉ có số đặc biệt không đủ để kết luận tình cảm sẽ mãnh liệt hơn. Nếu thực sự quan tâm và kỳ vọng nhiều ở nhau, niềm vui có thể lớn. Hãy thử xem khi thực tế khác mong đợi, sự thất vọng có lớn tương ứng không.",
-        "Chỉ số đường đời không cho biết thành quả hai người có thể cùng đạt được. Nếu kỳ vọng cao, mục tiêu thay đổi có thể gây thất vọng. Hãy thử thường xuyên trao đổi để kiểm tra xem cả hai còn mong cùng một kết quả không.",
-        "Bất kể số đường đời, kỳ vọng cao có thể khiến hai người thất vọng về thực tế. Cảm thấy chưa đạt điều mong muốn có thể gây mệt mỏi. Hãy thử tập trung vào việc có thể làm hôm nay thay vì mong mọi thứ hoàn hảo.",
+        "Chỉ số chủ đạo không cho biết thành quả hai người có thể cùng đạt được. Nếu kỳ vọng cao, mục tiêu thay đổi có thể gây thất vọng. Hãy thử thường xuyên trao đổi để kiểm tra xem cả hai còn mong cùng một kết quả không.",
+        "Bất kể số chủ đạo, kỳ vọng cao có thể khiến hai người thất vọng về thực tế. Cảm thấy chưa đạt điều mong muốn có thể gây mệt mỏi. Hãy thử tập trung vào việc có thể làm hôm nay thay vì mong mọi thứ hoàn hảo.",
         "Nếu kỳ vọng nhiều ở nhau, hãy thử thấu hiểu hơn và cho nhau thời gian. Khi cả hai đều khăng khăng giữ ý, khác biệt nhỏ cũng có thể thành tranh cãi lớn. Ghi nhận áp lực của người ấy và dành thời gian nghỉ có thể giúp ích."
       ],
       "action": [

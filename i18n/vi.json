@@ -1407,6 +1407,10 @@
     "home": "Bắt đầu với Yeona"
   },
   "report": {
+    "names": {
+      "self": "bạn",
+      "other": "người ấy"
+    },
     "title": "Báo cáo mối quan hệ",
     "subtitle": "Phân tích sâu dòng chảy giữa hai người",
     "friend": {
@@ -1487,7 +1491,7 @@
     "coach": {
       "eyebrow": "Gợi ý tuần này với {target}",
       "weekLabel": "Hành động tuần này",
-      "pairCaption": "Tôi × {target}",
+      "pairCaption": "Bạn × {target}",
       "progressAria": "Điểm quan hệ {score} trên 100",
       "weekLabelReview": "Việc cần lưu ý trong tuần"
     },
@@ -1737,7 +1741,7 @@
       "closing": "Nên đây là tín hiệu chỉ đọc được trong hôm nay."
     },
     "tomorrow": {
-      "prefix": "Hôm nay đến đây thôi."
+      "prefix": "Hãy đọc gợi ý này và nghĩ về việc bạn muốn làm vào ngày mai."
     },
     "anchor": {
       "caption": "Hãy nhớ câu này cho hôm nay nhé"

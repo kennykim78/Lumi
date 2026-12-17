@@ -1,0 +1,662 @@
+{
+  "files": {
+    "i18n/vi.json": {
+      "beforeSha256": "10b5e3661e7928bedbb8c8f2e5685cdd452ca7e1f8daa7d796ea8d97b6be576e",
+      "afterSha256": "d14ab26c0eec8cb9145b727f488e52d5b62a169da6825dedaade608175ec9718",
+      "reverse": [
+        [
+          "    \"home\": \"Bắt đầu với Yeona\"\n  },\n  \"report\": {\n    \"names\": {\n      \"self\": \"bạn\",\n      \"other\": \"người ấy\"\n    },\n    \"title\": \"Báo cáo mối quan hệ\",\n    \"subtitle\": \"Phân tích sâu dòng chảy giữa hai người\",\n    \"friend\": {\n",
+          "    \"home\": \"Bắt đầu với Yeona\"\n  },\n  \"report\": {\n    \"title\": \"Báo cáo mối quan hệ\",\n    \"subtitle\": \"Phân tích sâu dòng chảy giữa hai người\",\n    \"friend\": {\n"
+        ],
+        [
+          "    \"coach\": {\n      \"eyebrow\": \"Gợi ý tuần này với {target}\",\n      \"weekLabel\": \"Hành động tuần này\",\n      \"pairCaption\": \"Bạn × {target}\",\n      \"progressAria\": \"Điểm quan hệ {score} trên 100\",\n      \"weekLabelReview\": \"Việc cần lưu ý trong tuần\"\n    },\n",
+          "    \"coach\": {\n      \"eyebrow\": \"Gợi ý tuần này với {target}\",\n      \"weekLabel\": \"Hành động tuần này\",\n      \"pairCaption\": \"Tôi × {target}\",\n      \"progressAria\": \"Điểm quan hệ {score} trên 100\",\n      \"weekLabelReview\": \"Việc cần lưu ý trong tuần\"\n    },\n"
+        ],
+        [
+          "      \"closing\": \"Nên đây là tín hiệu chỉ đọc được trong hôm nay.\"\n    },\n    \"tomorrow\": {\n      \"prefix\": \"Hãy đọc gợi ý này và nghĩ về việc bạn muốn làm vào ngày mai.\"\n    },\n    \"anchor\": {\n      \"caption\": \"Hãy nhớ câu này cho hôm nay nhé\"\n",
+          "      \"closing\": \"Nên đây là tín hiệu chỉ đọc được trong hôm nay.\"\n    },\n    \"tomorrow\": {\n      \"prefix\": \"Hôm nay đến đây thôi.\"\n    },\n    \"anchor\": {\n      \"caption\": \"Hãy nhớ câu này cho hôm nay nhé\"\n"
+        ]
+      ],
+      "leaves": [
+        {
+          "path": [
+            "report",
+            "names"
+          ],
+          "added": true,
+          "next": {
+            "self": "bạn",
+            "other": "người ấy"
+          }
+        },
+        {
+          "path": [
+            "report",
+            "coach",
+            "pairCaption"
+          ],
+          "old": "Tôi × {target}",
+          "next": "Bạn × {target}"
+        },
+        {
+          "path": [
+            "discovery",
+            "tomorrow",
+            "prefix"
+          ],
+          "old": "Hôm nay đến đây thôi.",
+          "next": "Hãy đọc gợi ý này và nghĩ về việc bạn muốn làm vào ngày mai."
+        }
+      ]
+    },
+    "content/vi/report.json": {
+      "beforeSha256": "9606964f716882708a76dff1f855ea249b06ade87bfa412e9cc21921523997c4",
+      "afterSha256": "39fb65cb8b649bec62b8d44e4dba0c8e32e47aff6482fd3c7233ff7cd0c1a305",
+      "reverse": [
+        [
+          "  \"numPair\": {\n    \"resonance\": {\n      \"intro\": [\n        \"{A} và {B} có cùng số chủ đạo. Đây là con số tính từ ngày sinh, dùng để diễn giải những chủ đề trong cuộc sống. Con số này không được dùng để tính điểm hoặc xếp hạng. Cùng số không có nghĩa chắc chắn hợp nhau. Hãy thử trò chuyện để xem hai người có cảm nhận giống nhau ở điểm nào.\",\n        \"Hai người có cùng số chủ đạo tính từ ngày sinh. Hãy thử trò chuyện để tìm hiểu cách suy nghĩ có giống nhau không. Nếu có điểm tương đồng, hai người có thể thấy thoải mái ngay từ lần đầu gặp.\",\n        \"Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Hai con số giống nhau không đủ để kết luận tính cách cũng giống nhau. Hãy thử tìm hiểu những nét tương đồng và những việc cả hai cùng thấy khó.\",\n        \"Hai người có cùng số chủ đạo nên được xếp vào cùng một nhóm. Hãy thử tự xem mình có thấy thoải mái ngay từ lần đầu gặp không. Nếu có điều tạo cảm giác quen thuộc, hai người có thể nhanh thân thiết hơn.\",\n        \"{A} và {B} có cùng số chủ đạo. Hãy thử xem những điều hai người coi trọng trong cuộc sống có tương đồng không. Nếu có mối lo chung, cả hai có thể dễ hiểu cảm xúc của nhau hơn.\"\n      ],\n      \"core\": [\n        \"Cùng số chủ đạo không có nghĩa mức độ đồng cảm hay điểm yếu đều giống nhau. Nếu thực sự có nét tương đồng, hai người có thể dễ hiểu nhau. Với việc cả hai cùng thấy khó, hãy thử tìm cách khác để hỗ trợ thêm.\",\n        \"Nếu gặp khó khăn giống nhau, hai người có thể hiểu nhau nhưng vẫn khó tìm cách giải quyết. Vấn đề có thể kéo dài nếu cả hai chỉ dùng cùng một cách. Hãy thử để ít nhất một người tìm cách làm mới.\",\n        \"Nếu thực sự rất giống nhau, hai người có thể ít tìm thấy điều mới để học từ nhau. Sự thoải mái cũng có thể khiến cả hai không muốn thử điều khác. Có trải nghiệm mới cùng nhau có thể giúp mối quan hệ phát triển.\",\n        \"Giống nhau có thể đem lại sự thoải mái, nhưng cũng có thể tạo cảm giác cạnh tranh. Khi cùng giỏi một việc, hai người có thể dễ so sánh. Hợp tác thay vì cạnh tranh có thể giúp cả hai cùng sử dụng những điểm mạnh tương đồng.\",\n",
+          "  \"numPair\": {\n    \"resonance\": {\n      \"intro\": [\n        \"{A} và {B} có cùng số đường đời. Đây là con số tính từ ngày sinh, dùng để diễn giải những chủ đề trong cuộc sống. Con số này không được dùng để tính điểm hoặc xếp hạng. Cùng số không có nghĩa chắc chắn hợp nhau. Hãy thử trò chuyện để xem hai người có cảm nhận giống nhau ở điểm nào.\",\n        \"Hai người có cùng số đường đời tính từ ngày sinh. Hãy thử trò chuyện để tìm hiểu cách suy nghĩ có giống nhau không. Nếu có điểm tương đồng, hai người có thể thấy thoải mái ngay từ lần đầu gặp.\",\n        \"Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Hai con số giống nhau không đủ để kết luận tính cách cũng giống nhau. Hãy thử tìm hiểu những nét tương đồng và những việc cả hai cùng thấy khó.\",\n        \"Hai người có cùng số đường đời nên được xếp vào cùng một nhóm. Hãy thử tự xem mình có thấy thoải mái ngay từ lần đầu gặp không. Nếu có điều tạo cảm giác quen thuộc, hai người có thể nhanh thân thiết hơn.\",\n        \"{A} và {B} có cùng số đường đời. Hãy thử xem những điều hai người coi trọng trong cuộc sống có tương đồng không. Nếu có mối lo chung, cả hai có thể dễ hiểu cảm xúc của nhau hơn.\"\n      ],\n      \"core\": [\n        \"Cùng số đường đời không có nghĩa mức độ đồng cảm hay điểm yếu đều giống nhau. Nếu thực sự có nét tương đồng, hai người có thể dễ hiểu nhau. Với việc cả hai cùng thấy khó, hãy thử tìm cách khác để hỗ trợ thêm.\",\n        \"Nếu gặp khó khăn giống nhau, hai người có thể hiểu nhau nhưng vẫn khó tìm cách giải quyết. Vấn đề có thể kéo dài nếu cả hai chỉ dùng cùng một cách. Hãy thử để ít nhất một người tìm cách làm mới.\",\n        \"Nếu thực sự rất giống nhau, hai người có thể ít tìm thấy điều mới để học từ nhau. Sự thoải mái cũng có thể khiến cả hai không muốn thử điều khác. Có trải nghiệm mới cùng nhau có thể giúp mối quan hệ phát triển.\",\n        \"Giống nhau có thể đem lại sự thoải mái, nhưng cũng có thể tạo cảm giác cạnh tranh. Khi cùng giỏi một việc, hai người có thể dễ so sánh. Hợp tác thay vì cạnh tranh có thể giúp cả hai cùng sử dụng những điểm mạnh tương đồng.\",\n"
+        ],
+        [
+          "    },\n    \"harmony\": {\n      \"intro\": [\n        \"{A} và {B} có số chủ đạo khác nhau, nhưng cả hai đều là số lẻ hoặc đều là số chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm hài hòa. Hãy thử xem hai người có thể giúp nhau nhờ giỏi những việc khác nhau không.\",\n        \"Hai số chủ đạo khác nhau nhưng cùng lẻ hoặc cùng chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm hài hòa. Hãy thử tìm cách cùng sử dụng những ưu điểm khác nhau. Hợp tác có thể đem lại kết quả tốt hơn làm một mình.\",\n        \"Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Hãy thử xem điểm mạnh riêng có thể giúp nhau ở phần còn thiếu không. Phân chia theo việc mỗi người làm tốt có thể giúp công việc dễ hơn so với làm một mình.\",\n        \"{A} và {B} được xếp vào nhóm hài hòa theo số chủ đạo. Hãy thử xem những điểm khác nhau có giúp ích nhiều hơn gây tranh cãi không. Tôn trọng sự khác biệt có thể giúp hai người hợp tác tốt hơn.\",\n        \"Hai số chủ đạo được xếp vào nhóm hài hòa. Chỉ cách phân loại này không đủ để kết luận hai người tự nhiên hợp nhau. Hãy thử xem cả hai có thể thoải mái giúp nhau ở những phần còn thiếu không. Hỗ trợ nhau mà không quá sức có thể giúp duy trì quan hệ lâu dài.\"\n      ],\n      \"core\": [\n        \"Số chủ đạo khác nhau không có nghĩa điểm mạnh sẽ tự động bổ sung cho nhau. Hãy thử giúp người ấy ở việc họ thấy khó và nhận hỗ trợ ở việc mình chưa làm tốt. Hỗ trợ qua lại có thể giúp giảm những việc bị bỏ sót.\",\n        \"Chỉ cách phân loại số chủ đạo không cho biết tranh cãi sẽ được giải quyết nhanh. Sau bất đồng, cố gắng hiểu nhau có thể giúp cả hai thoải mái trở lại. Hãy thử duy trì trò chuyện ngay cả khi gặp khó khăn.\",\n        \"Cách suy nghĩ khác nhau có thể giúp hai người đưa ra nhiều ý kiến hơn. So với việc luôn đồng ý, sự khác biệt có thể giúp phát hiện điều mới. Biết sử dụng những cách nhìn ấy có thể cải thiện kết quả chung.\",\n        \"Tôn trọng những điểm khác nhau có thể giúp hai người hợp tác tốt hơn. Xem sự khác biệt là sai có thể dễ gây tranh cãi. Cách tiếp nhận khác biệt có vai trò quan trọng khi làm việc cùng nhau.\",\n        \"Cách phân loại số chủ đạo không tự làm mối quan hệ tốt hơn. Nếu có những mặt hợp nhau, hãy thử trân trọng và duy trì. Tiếp tục quan tâm có thể giúp tránh xem sự hòa hợp là điều đương nhiên.\"\n      ],\n      \"action\": [\n        \"Hãy thử tôn trọng điểm khác biệt thay vì chỉ đánh giá bằng tiêu chuẩn của mình. Cùng tìm hiểu xem sự khác nhau có đem lại lợi ích gì có thể hữu ích. Cách nhìn ấy có thể giúp giảm tranh cãi vì khác biệt.\",\n",
+          "    },\n    \"harmony\": {\n      \"intro\": [\n        \"{A} và {B} có số đường đời khác nhau, nhưng cả hai đều là số lẻ hoặc đều là số chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm hài hòa. Hãy thử xem hai người có thể giúp nhau nhờ giỏi những việc khác nhau không.\",\n        \"Hai số đường đời khác nhau nhưng cùng lẻ hoặc cùng chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm hài hòa. Hãy thử tìm cách cùng sử dụng những ưu điểm khác nhau. Hợp tác có thể đem lại kết quả tốt hơn làm một mình.\",\n        \"Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Hãy thử xem điểm mạnh riêng có thể giúp nhau ở phần còn thiếu không. Phân chia theo việc mỗi người làm tốt có thể giúp công việc dễ hơn so với làm một mình.\",\n        \"{A} và {B} được xếp vào nhóm hài hòa theo số đường đời. Hãy thử xem những điểm khác nhau có giúp ích nhiều hơn gây tranh cãi không. Tôn trọng sự khác biệt có thể giúp hai người hợp tác tốt hơn.\",\n        \"Hai số đường đời được xếp vào nhóm hài hòa. Chỉ cách phân loại này không đủ để kết luận hai người tự nhiên hợp nhau. Hãy thử xem cả hai có thể thoải mái giúp nhau ở những phần còn thiếu không. Hỗ trợ nhau mà không quá sức có thể giúp duy trì quan hệ lâu dài.\"\n      ],\n      \"core\": [\n        \"Số đường đời khác nhau không có nghĩa điểm mạnh sẽ tự động bổ sung cho nhau. Hãy thử giúp người ấy ở việc họ thấy khó và nhận hỗ trợ ở việc mình chưa làm tốt. Hỗ trợ qua lại có thể giúp giảm những việc bị bỏ sót.\",\n        \"Chỉ cách phân loại số đường đời không cho biết tranh cãi sẽ được giải quyết nhanh. Sau bất đồng, cố gắng hiểu nhau có thể giúp cả hai thoải mái trở lại. Hãy thử duy trì trò chuyện ngay cả khi gặp khó khăn.\",\n        \"Cách suy nghĩ khác nhau có thể giúp hai người đưa ra nhiều ý kiến hơn. So với việc luôn đồng ý, sự khác biệt có thể giúp phát hiện điều mới. Biết sử dụng những cách nhìn ấy có thể cải thiện kết quả chung.\",\n        \"Tôn trọng những điểm khác nhau có thể giúp hai người hợp tác tốt hơn. Xem sự khác biệt là sai có thể dễ gây tranh cãi. Cách tiếp nhận khác biệt có vai trò quan trọng khi làm việc cùng nhau.\",\n        \"Cách phân loại số đường đời không tự làm mối quan hệ tốt hơn. Nếu có những mặt hợp nhau, hãy thử trân trọng và duy trì. Tiếp tục quan tâm có thể giúp tránh xem sự hòa hợp là điều đương nhiên.\"\n      ],\n      \"action\": [\n        \"Hãy thử tôn trọng điểm khác biệt thay vì chỉ đánh giá bằng tiêu chuẩn của mình. Cùng tìm hiểu xem sự khác nhau có đem lại lợi ích gì có thể hữu ích. Cách nhìn ấy có thể giúp giảm tranh cãi vì khác biệt.\",\n"
+        ],
+        [
+          "    },\n    \"tension\": {\n      \"intro\": [\n        \"Trong hai số chủ đạo của {A} và {B}, một số là lẻ và một số là chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm căng thẳng. Hãy thử xem trong thực tế, những điểm khác nhau tạo sự thu hút hay gây tranh cãi.\",\n        \"Hai số chủ đạo gồm một số lẻ và một số chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm căng thẳng. Sự khác biệt có thể vừa thu hút vừa gây khó chịu. Hãy thử tìm hiểu những khác biệt thực tế giữa hai người.\",\n        \"Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Chỉ những con số này không đủ để kết luận mối quan hệ sẽ lúc gần gũi, lúc xa cách. Hãy thử xem có điều gì khiến hai người vừa háo hức vừa thận trọng không.\",\n        \"{A} và {B} được xếp vào nhóm căng thẳng theo số chủ đạo. Nếu có điểm khác nhau, đó có thể là cơ hội học điều mới. Tìm hiểu cách làm chưa quen có thể giúp cả hai cùng tiến bộ.\",\n        \"Hai số chủ đạo được xếp vào nhóm căng thẳng. Nếu trong thực tế hai người cũng thấy căng thẳng với nhau, hãy thử tìm hiểu lý do. Chỉ tranh cãi có thể gây mệt mỏi, còn hiểu sự khác biệt có thể giúp cả hai cùng tiến bộ.\"\n      ],\n      \"core\": [\n        \"Nếu thực sự coi trọng những điều khác nhau, hai người có thể có ý kiến bất đồng. Cho rằng suy nghĩ của người ấy là sai có thể dễ gây tranh cãi. Chấp nhận khác biệt có thể giúp cả hai hỗ trợ nhau ở những phần còn thiếu.\",\n        \"Trải nghiệm khác nhau có thể giúp hai người học thêm những cách nhìn mới. Người ấy có thể giới thiệu suy nghĩ mà bạn chưa từng biết. Ngay cả khác biệt gây khó chịu cũng có thể là dịp để hiểu và học hỏi.\",\n        \"Một số chủ đạo lẻ và một số chẵn không có nghĩa hai người sẽ làm nhau mệt mỏi. Tuy nhiên, nếu mục tiêu thực tế khác nhau, việc hợp tác có thể khó khăn và tốn sức. Hãy thử trao đổi để thống nhất việc muốn cùng làm.\",\n        \"Nếu mối quan hệ thực sự liên tục chuyển từ gần gũi sang xa cách, hai người có thể thấy mệt. Dù tình cảm mạnh, cảm xúc thay đổi nhiều vẫn có thể gây khó khăn. Khi quá xúc động, hãy thử nghỉ một lát để bình tĩnh lại.\",\n        \"Khi hai người căng thẳng, thái độ đối với nhau có thể ảnh hưởng đến mối quan hệ. Tranh cãi để thắng có thể gây mệt, còn muốn học hỏi có thể giúp tiến bộ. Hãy thử nghĩ xem mình muốn đối xử với người ấy bằng thái độ nào.\"\n      ],\n",
+          "    },\n    \"tension\": {\n      \"intro\": [\n        \"Trong hai số đường đời của {A} và {B}, một số là lẻ và một số là chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm căng thẳng. Hãy thử xem trong thực tế, những điểm khác nhau tạo sự thu hút hay gây tranh cãi.\",\n        \"Hai số đường đời gồm một số lẻ và một số chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm căng thẳng. Sự khác biệt có thể vừa thu hút vừa gây khó chịu. Hãy thử tìm hiểu những khác biệt thực tế giữa hai người.\",\n        \"Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Chỉ những con số này không đủ để kết luận mối quan hệ sẽ lúc gần gũi, lúc xa cách. Hãy thử xem có điều gì khiến hai người vừa háo hức vừa thận trọng không.\",\n        \"{A} và {B} được xếp vào nhóm căng thẳng theo số đường đời. Nếu có điểm khác nhau, đó có thể là cơ hội học điều mới. Tìm hiểu cách làm chưa quen có thể giúp cả hai cùng tiến bộ.\",\n        \"Hai số đường đời được xếp vào nhóm căng thẳng. Nếu trong thực tế hai người cũng thấy căng thẳng với nhau, hãy thử tìm hiểu lý do. Chỉ tranh cãi có thể gây mệt mỏi, còn hiểu sự khác biệt có thể giúp cả hai cùng tiến bộ.\"\n      ],\n      \"core\": [\n        \"Nếu thực sự coi trọng những điều khác nhau, hai người có thể có ý kiến bất đồng. Cho rằng suy nghĩ của người ấy là sai có thể dễ gây tranh cãi. Chấp nhận khác biệt có thể giúp cả hai hỗ trợ nhau ở những phần còn thiếu.\",\n        \"Trải nghiệm khác nhau có thể giúp hai người học thêm những cách nhìn mới. Người ấy có thể giới thiệu suy nghĩ mà bạn chưa từng biết. Ngay cả khác biệt gây khó chịu cũng có thể là dịp để hiểu và học hỏi.\",\n        \"Một số đường đời lẻ và một số chẵn không có nghĩa hai người sẽ làm nhau mệt mỏi. Tuy nhiên, nếu mục tiêu thực tế khác nhau, việc hợp tác có thể khó khăn và tốn sức. Hãy thử trao đổi để thống nhất việc muốn cùng làm.\",\n        \"Nếu mối quan hệ thực sự liên tục chuyển từ gần gũi sang xa cách, hai người có thể thấy mệt. Dù tình cảm mạnh, cảm xúc thay đổi nhiều vẫn có thể gây khó khăn. Khi quá xúc động, hãy thử nghỉ một lát để bình tĩnh lại.\",\n        \"Khi hai người căng thẳng, thái độ đối với nhau có thể ảnh hưởng đến mối quan hệ. Tranh cãi để thắng có thể gây mệt, còn muốn học hỏi có thể giúp tiến bộ. Hãy thử nghĩ xem mình muốn đối xử với người ấy bằng thái độ nào.\"\n      ],\n"
+        ],
+        [
+          "    },\n    \"master\": {\n      \"intro\": [\n        \"Ít nhất một trong hai người, {A} và {B}, có số chủ đạo là 11 hoặc 22. Ở đây, hai số này được gọi là số đặc biệt. Chỉ dựa vào con số không thể nói mối quan hệ đặc biệt hơn hay mạnh mẽ hơn. Hãy thử tìm hiểu kỳ vọng và áp lực mỗi người đang cảm nhận.\",\n        \"Ít nhất một trong hai số chủ đạo là 11 hoặc 22, được gọi là số đặc biệt. Những con số này không cho biết mức độ tình cảm của mối quan hệ. Nếu hai người bị thu hút mạnh bởi nhau, hãy thử chú ý cả những điều gây áp lực.\",\n        \"Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Ít nhất một số là 11 hoặc 22 nên tổ hợp này thuộc nhóm số đặc biệt. Nếu thực sự ảnh hưởng nhiều đến nhau, hãy thử xem xét cả niềm vui lẫn khó khăn.\",\n        \"{A} và {B} được xếp vào nhóm số đặc biệt theo số chủ đạo. Nếu kỳ vọng nhiều ở nhau, hai người có thể thất vọng nhiều khi ý kiến khác biệt. Thấu hiểu và cho nhau thời gian có thể giúp cả hai phối hợp tốt hơn.\",\n        \"Ít nhất một trong hai số chủ đạo là 11 hoặc 22. Những con số này không bảo đảm thành tựu vượt trội. Nếu cùng mong một mục tiêu lớn, hãy thử bắt đầu bằng những việc trong khả năng của hai người.\"\n      ],\n      \"core\": [\n        \"Số đặc biệt không tạo ra sức mạnh đặc biệt cho mối quan hệ. Nếu cả hai đều nhiều quyết tâm, có lúc hợp tác thuận lợi nhưng cũng có lúc thấy áp lực. Hãy thử chia việc và thực hiện theo khả năng của mỗi người.\",\n        \"Chỉ có số đặc biệt không đủ để kết luận tình cảm sẽ mãnh liệt hơn. Nếu thực sự quan tâm và kỳ vọng nhiều ở nhau, niềm vui có thể lớn. Hãy thử xem khi thực tế khác mong đợi, sự thất vọng có lớn tương ứng không.\",\n        \"Chỉ số chủ đạo không cho biết thành quả hai người có thể cùng đạt được. Nếu kỳ vọng cao, mục tiêu thay đổi có thể gây thất vọng. Hãy thử thường xuyên trao đổi để kiểm tra xem cả hai còn mong cùng một kết quả không.\",\n        \"Bất kể số chủ đạo, kỳ vọng cao có thể khiến hai người thất vọng về thực tế. Cảm thấy chưa đạt điều mong muốn có thể gây mệt mỏi. Hãy thử tập trung vào việc có thể làm hôm nay thay vì mong mọi thứ hoàn hảo.\",\n        \"Nếu kỳ vọng nhiều ở nhau, hãy thử thấu hiểu hơn và cho nhau thời gian. Khi cả hai đều khăng khăng giữ ý, khác biệt nhỏ cũng có thể thành tranh cãi lớn. Ghi nhận áp lực của người ấy và dành thời gian nghỉ có thể giúp ích.\"\n      ],\n      \"action\": [\n",
+          "    },\n    \"master\": {\n      \"intro\": [\n        \"Ít nhất một trong hai người, {A} và {B}, có số đường đời là 11 hoặc 22. Ở đây, hai số này được gọi là số đặc biệt. Chỉ dựa vào con số không thể nói mối quan hệ đặc biệt hơn hay mạnh mẽ hơn. Hãy thử tìm hiểu kỳ vọng và áp lực mỗi người đang cảm nhận.\",\n        \"Ít nhất một trong hai số đường đời là 11 hoặc 22, được gọi là số đặc biệt. Những con số này không cho biết mức độ tình cảm của mối quan hệ. Nếu hai người bị thu hút mạnh bởi nhau, hãy thử chú ý cả những điều gây áp lực.\",\n        \"Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Ít nhất một số là 11 hoặc 22 nên tổ hợp này thuộc nhóm số đặc biệt. Nếu thực sự ảnh hưởng nhiều đến nhau, hãy thử xem xét cả niềm vui lẫn khó khăn.\",\n        \"{A} và {B} được xếp vào nhóm số đặc biệt theo số đường đời. Nếu kỳ vọng nhiều ở nhau, hai người có thể thất vọng nhiều khi ý kiến khác biệt. Thấu hiểu và cho nhau thời gian có thể giúp cả hai phối hợp tốt hơn.\",\n        \"Ít nhất một trong hai số đường đời là 11 hoặc 22. Những con số này không bảo đảm thành tựu vượt trội. Nếu cùng mong một mục tiêu lớn, hãy thử bắt đầu bằng những việc trong khả năng của hai người.\"\n      ],\n      \"core\": [\n        \"Số đặc biệt không tạo ra sức mạnh đặc biệt cho mối quan hệ. Nếu cả hai đều nhiều quyết tâm, có lúc hợp tác thuận lợi nhưng cũng có lúc thấy áp lực. Hãy thử chia việc và thực hiện theo khả năng của mỗi người.\",\n        \"Chỉ có số đặc biệt không đủ để kết luận tình cảm sẽ mãnh liệt hơn. Nếu thực sự quan tâm và kỳ vọng nhiều ở nhau, niềm vui có thể lớn. Hãy thử xem khi thực tế khác mong đợi, sự thất vọng có lớn tương ứng không.\",\n        \"Chỉ số đường đời không cho biết thành quả hai người có thể cùng đạt được. Nếu kỳ vọng cao, mục tiêu thay đổi có thể gây thất vọng. Hãy thử thường xuyên trao đổi để kiểm tra xem cả hai còn mong cùng một kết quả không.\",\n        \"Bất kể số đường đời, kỳ vọng cao có thể khiến hai người thất vọng về thực tế. Cảm thấy chưa đạt điều mong muốn có thể gây mệt mỏi. Hãy thử tập trung vào việc có thể làm hôm nay thay vì mong mọi thứ hoàn hảo.\",\n        \"Nếu kỳ vọng nhiều ở nhau, hãy thử thấu hiểu hơn và cho nhau thời gian. Khi cả hai đều khăng khăng giữ ý, khác biệt nhỏ cũng có thể thành tranh cãi lớn. Ghi nhận áp lực của người ấy và dành thời gian nghỉ có thể giúp ích.\"\n      ],\n      \"action\": [\n"
+        ]
+      ],
+      "leaves": [
+        {
+          "path": [
+            "numPair",
+            "resonance",
+            "intro",
+            "0"
+          ],
+          "old": "{A} và {B} có cùng số đường đời. Đây là con số tính từ ngày sinh, dùng để diễn giải những chủ đề trong cuộc sống. Con số này không được dùng để tính điểm hoặc xếp hạng. Cùng số không có nghĩa chắc chắn hợp nhau. Hãy thử trò chuyện để xem hai người có cảm nhận giống nhau ở điểm nào.",
+          "next": "{A} và {B} có cùng số chủ đạo. Đây là con số tính từ ngày sinh, dùng để diễn giải những chủ đề trong cuộc sống. Con số này không được dùng để tính điểm hoặc xếp hạng. Cùng số không có nghĩa chắc chắn hợp nhau. Hãy thử trò chuyện để xem hai người có cảm nhận giống nhau ở điểm nào."
+        },
+        {
+          "path": [
+            "numPair",
+            "resonance",
+            "intro",
+            "1"
+          ],
+          "old": "Hai người có cùng số đường đời tính từ ngày sinh. Hãy thử trò chuyện để tìm hiểu cách suy nghĩ có giống nhau không. Nếu có điểm tương đồng, hai người có thể thấy thoải mái ngay từ lần đầu gặp.",
+          "next": "Hai người có cùng số chủ đạo tính từ ngày sinh. Hãy thử trò chuyện để tìm hiểu cách suy nghĩ có giống nhau không. Nếu có điểm tương đồng, hai người có thể thấy thoải mái ngay từ lần đầu gặp."
+        },
+        {
+          "path": [
+            "numPair",
+            "resonance",
+            "intro",
+            "2"
+          ],
+          "old": "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Hai con số giống nhau không đủ để kết luận tính cách cũng giống nhau. Hãy thử tìm hiểu những nét tương đồng và những việc cả hai cùng thấy khó.",
+          "next": "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Hai con số giống nhau không đủ để kết luận tính cách cũng giống nhau. Hãy thử tìm hiểu những nét tương đồng và những việc cả hai cùng thấy khó."
+        },
+        {
+          "path": [
+            "numPair",
+            "resonance",
+            "intro",
+            "3"
+          ],
+          "old": "Hai người có cùng số đường đời nên được xếp vào cùng một nhóm. Hãy thử tự xem mình có thấy thoải mái ngay từ lần đầu gặp không. Nếu có điều tạo cảm giác quen thuộc, hai người có thể nhanh thân thiết hơn.",
+          "next": "Hai người có cùng số chủ đạo nên được xếp vào cùng một nhóm. Hãy thử tự xem mình có thấy thoải mái ngay từ lần đầu gặp không. Nếu có điều tạo cảm giác quen thuộc, hai người có thể nhanh thân thiết hơn."
+        },
+        {
+          "path": [
+            "numPair",
+            "resonance",
+            "intro",
+            "4"
+          ],
+          "old": "{A} và {B} có cùng số đường đời. Hãy thử xem những điều hai người coi trọng trong cuộc sống có tương đồng không. Nếu có mối lo chung, cả hai có thể dễ hiểu cảm xúc của nhau hơn.",
+          "next": "{A} và {B} có cùng số chủ đạo. Hãy thử xem những điều hai người coi trọng trong cuộc sống có tương đồng không. Nếu có mối lo chung, cả hai có thể dễ hiểu cảm xúc của nhau hơn."
+        },
+        {
+          "path": [
+            "numPair",
+            "resonance",
+            "core",
+            "0"
+          ],
+          "old": "Cùng số đường đời không có nghĩa mức độ đồng cảm hay điểm yếu đều giống nhau. Nếu thực sự có nét tương đồng, hai người có thể dễ hiểu nhau. Với việc cả hai cùng thấy khó, hãy thử tìm cách khác để hỗ trợ thêm.",
+          "next": "Cùng số chủ đạo không có nghĩa mức độ đồng cảm hay điểm yếu đều giống nhau. Nếu thực sự có nét tương đồng, hai người có thể dễ hiểu nhau. Với việc cả hai cùng thấy khó, hãy thử tìm cách khác để hỗ trợ thêm."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "intro",
+            "0"
+          ],
+          "old": "{A} và {B} có số đường đời khác nhau, nhưng cả hai đều là số lẻ hoặc đều là số chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm hài hòa. Hãy thử xem hai người có thể giúp nhau nhờ giỏi những việc khác nhau không.",
+          "next": "{A} và {B} có số chủ đạo khác nhau, nhưng cả hai đều là số lẻ hoặc đều là số chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm hài hòa. Hãy thử xem hai người có thể giúp nhau nhờ giỏi những việc khác nhau không."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "intro",
+            "1"
+          ],
+          "old": "Hai số đường đời khác nhau nhưng cùng lẻ hoặc cùng chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm hài hòa. Hãy thử tìm cách cùng sử dụng những ưu điểm khác nhau. Hợp tác có thể đem lại kết quả tốt hơn làm một mình.",
+          "next": "Hai số chủ đạo khác nhau nhưng cùng lẻ hoặc cùng chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm hài hòa. Hãy thử tìm cách cùng sử dụng những ưu điểm khác nhau. Hợp tác có thể đem lại kết quả tốt hơn làm một mình."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "intro",
+            "2"
+          ],
+          "old": "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Hãy thử xem điểm mạnh riêng có thể giúp nhau ở phần còn thiếu không. Phân chia theo việc mỗi người làm tốt có thể giúp công việc dễ hơn so với làm một mình.",
+          "next": "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Hãy thử xem điểm mạnh riêng có thể giúp nhau ở phần còn thiếu không. Phân chia theo việc mỗi người làm tốt có thể giúp công việc dễ hơn so với làm một mình."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "intro",
+            "3"
+          ],
+          "old": "{A} và {B} được xếp vào nhóm hài hòa theo số đường đời. Hãy thử xem những điểm khác nhau có giúp ích nhiều hơn gây tranh cãi không. Tôn trọng sự khác biệt có thể giúp hai người hợp tác tốt hơn.",
+          "next": "{A} và {B} được xếp vào nhóm hài hòa theo số chủ đạo. Hãy thử xem những điểm khác nhau có giúp ích nhiều hơn gây tranh cãi không. Tôn trọng sự khác biệt có thể giúp hai người hợp tác tốt hơn."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "intro",
+            "4"
+          ],
+          "old": "Hai số đường đời được xếp vào nhóm hài hòa. Chỉ cách phân loại này không đủ để kết luận hai người tự nhiên hợp nhau. Hãy thử xem cả hai có thể thoải mái giúp nhau ở những phần còn thiếu không. Hỗ trợ nhau mà không quá sức có thể giúp duy trì quan hệ lâu dài.",
+          "next": "Hai số chủ đạo được xếp vào nhóm hài hòa. Chỉ cách phân loại này không đủ để kết luận hai người tự nhiên hợp nhau. Hãy thử xem cả hai có thể thoải mái giúp nhau ở những phần còn thiếu không. Hỗ trợ nhau mà không quá sức có thể giúp duy trì quan hệ lâu dài."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "core",
+            "0"
+          ],
+          "old": "Số đường đời khác nhau không có nghĩa điểm mạnh sẽ tự động bổ sung cho nhau. Hãy thử giúp người ấy ở việc họ thấy khó và nhận hỗ trợ ở việc mình chưa làm tốt. Hỗ trợ qua lại có thể giúp giảm những việc bị bỏ sót.",
+          "next": "Số chủ đạo khác nhau không có nghĩa điểm mạnh sẽ tự động bổ sung cho nhau. Hãy thử giúp người ấy ở việc họ thấy khó và nhận hỗ trợ ở việc mình chưa làm tốt. Hỗ trợ qua lại có thể giúp giảm những việc bị bỏ sót."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "core",
+            "1"
+          ],
+          "old": "Chỉ cách phân loại số đường đời không cho biết tranh cãi sẽ được giải quyết nhanh. Sau bất đồng, cố gắng hiểu nhau có thể giúp cả hai thoải mái trở lại. Hãy thử duy trì trò chuyện ngay cả khi gặp khó khăn.",
+          "next": "Chỉ cách phân loại số chủ đạo không cho biết tranh cãi sẽ được giải quyết nhanh. Sau bất đồng, cố gắng hiểu nhau có thể giúp cả hai thoải mái trở lại. Hãy thử duy trì trò chuyện ngay cả khi gặp khó khăn."
+        },
+        {
+          "path": [
+            "numPair",
+            "harmony",
+            "core",
+            "4"
+          ],
+          "old": "Cách phân loại số đường đời không tự làm mối quan hệ tốt hơn. Nếu có những mặt hợp nhau, hãy thử trân trọng và duy trì. Tiếp tục quan tâm có thể giúp tránh xem sự hòa hợp là điều đương nhiên.",
+          "next": "Cách phân loại số chủ đạo không tự làm mối quan hệ tốt hơn. Nếu có những mặt hợp nhau, hãy thử trân trọng và duy trì. Tiếp tục quan tâm có thể giúp tránh xem sự hòa hợp là điều đương nhiên."
+        },
+        {
+          "path": [
+            "numPair",
+            "tension",
+            "intro",
+            "0"
+          ],
+          "old": "Trong hai số đường đời của {A} và {B}, một số là lẻ và một số là chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm căng thẳng. Hãy thử xem trong thực tế, những điểm khác nhau tạo sự thu hút hay gây tranh cãi.",
+          "next": "Trong hai số chủ đạo của {A} và {B}, một số là lẻ và một số là chẵn. Khi không có số 11 hay 22, tổ hợp này được xếp vào nhóm căng thẳng. Hãy thử xem trong thực tế, những điểm khác nhau tạo sự thu hút hay gây tranh cãi."
+        },
+        {
+          "path": [
+            "numPair",
+            "tension",
+            "intro",
+            "1"
+          ],
+          "old": "Hai số đường đời gồm một số lẻ và một số chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm căng thẳng. Sự khác biệt có thể vừa thu hút vừa gây khó chịu. Hãy thử tìm hiểu những khác biệt thực tế giữa hai người.",
+          "next": "Hai số chủ đạo gồm một số lẻ và một số chẵn. Tổ hợp không có số 11 hay 22 này được xếp vào nhóm căng thẳng. Sự khác biệt có thể vừa thu hút vừa gây khó chịu. Hãy thử tìm hiểu những khác biệt thực tế giữa hai người."
+        },
+        {
+          "path": [
+            "numPair",
+            "tension",
+            "intro",
+            "2"
+          ],
+          "old": "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Chỉ những con số này không đủ để kết luận mối quan hệ sẽ lúc gần gũi, lúc xa cách. Hãy thử xem có điều gì khiến hai người vừa háo hức vừa thận trọng không.",
+          "next": "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Chỉ những con số này không đủ để kết luận mối quan hệ sẽ lúc gần gũi, lúc xa cách. Hãy thử xem có điều gì khiến hai người vừa háo hức vừa thận trọng không."
+        },
+        {
+          "path": [
+            "numPair",
+            "tension",
+            "intro",
+            "3"
+          ],
+          "old": "{A} và {B} được xếp vào nhóm căng thẳng theo số đường đời. Nếu có điểm khác nhau, đó có thể là cơ hội học điều mới. Tìm hiểu cách làm chưa quen có thể giúp cả hai cùng tiến bộ.",
+          "next": "{A} và {B} được xếp vào nhóm căng thẳng theo số chủ đạo. Nếu có điểm khác nhau, đó có thể là cơ hội học điều mới. Tìm hiểu cách làm chưa quen có thể giúp cả hai cùng tiến bộ."
+        },
+        {
+          "path": [
+            "numPair",
+            "tension",
+            "intro",
+            "4"
+          ],
+          "old": "Hai số đường đời được xếp vào nhóm căng thẳng. Nếu trong thực tế hai người cũng thấy căng thẳng với nhau, hãy thử tìm hiểu lý do. Chỉ tranh cãi có thể gây mệt mỏi, còn hiểu sự khác biệt có thể giúp cả hai cùng tiến bộ.",
+          "next": "Hai số chủ đạo được xếp vào nhóm căng thẳng. Nếu trong thực tế hai người cũng thấy căng thẳng với nhau, hãy thử tìm hiểu lý do. Chỉ tranh cãi có thể gây mệt mỏi, còn hiểu sự khác biệt có thể giúp cả hai cùng tiến bộ."
+        },
+        {
+          "path": [
+            "numPair",
+            "tension",
+            "core",
+            "2"
+          ],
+          "old": "Một số đường đời lẻ và một số chẵn không có nghĩa hai người sẽ làm nhau mệt mỏi. Tuy nhiên, nếu mục tiêu thực tế khác nhau, việc hợp tác có thể khó khăn và tốn sức. Hãy thử trao đổi để thống nhất việc muốn cùng làm.",
+          "next": "Một số chủ đạo lẻ và một số chẵn không có nghĩa hai người sẽ làm nhau mệt mỏi. Tuy nhiên, nếu mục tiêu thực tế khác nhau, việc hợp tác có thể khó khăn và tốn sức. Hãy thử trao đổi để thống nhất việc muốn cùng làm."
+        },
+        {
+          "path": [
+            "numPair",
+            "master",
+            "intro",
+            "0"
+          ],
+          "old": "Ít nhất một trong hai người, {A} và {B}, có số đường đời là 11 hoặc 22. Ở đây, hai số này được gọi là số đặc biệt. Chỉ dựa vào con số không thể nói mối quan hệ đặc biệt hơn hay mạnh mẽ hơn. Hãy thử tìm hiểu kỳ vọng và áp lực mỗi người đang cảm nhận.",
+          "next": "Ít nhất một trong hai người, {A} và {B}, có số chủ đạo là 11 hoặc 22. Ở đây, hai số này được gọi là số đặc biệt. Chỉ dựa vào con số không thể nói mối quan hệ đặc biệt hơn hay mạnh mẽ hơn. Hãy thử tìm hiểu kỳ vọng và áp lực mỗi người đang cảm nhận."
+        },
+        {
+          "path": [
+            "numPair",
+            "master",
+            "intro",
+            "1"
+          ],
+          "old": "Ít nhất một trong hai số đường đời là 11 hoặc 22, được gọi là số đặc biệt. Những con số này không cho biết mức độ tình cảm của mối quan hệ. Nếu hai người bị thu hút mạnh bởi nhau, hãy thử chú ý cả những điều gây áp lực.",
+          "next": "Ít nhất một trong hai số chủ đạo là 11 hoặc 22, được gọi là số đặc biệt. Những con số này không cho biết mức độ tình cảm của mối quan hệ. Nếu hai người bị thu hút mạnh bởi nhau, hãy thử chú ý cả những điều gây áp lực."
+        },
+        {
+          "path": [
+            "numPair",
+            "master",
+            "intro",
+            "2"
+          ],
+          "old": "Số đường đời của {A} là {LIFEPATH_A}. Số đường đời của {B} là {LIFEPATH_B}. Ít nhất một số là 11 hoặc 22 nên tổ hợp này thuộc nhóm số đặc biệt. Nếu thực sự ảnh hưởng nhiều đến nhau, hãy thử xem xét cả niềm vui lẫn khó khăn.",
+          "next": "Số chủ đạo của {A} là {LIFEPATH_A}. Số chủ đạo của {B} là {LIFEPATH_B}. Ít nhất một số là 11 hoặc 22 nên tổ hợp này thuộc nhóm số đặc biệt. Nếu thực sự ảnh hưởng nhiều đến nhau, hãy thử xem xét cả niềm vui lẫn khó khăn."
+        },
+        {
+          "path": [
+            "numPair",
+            "master",
+            "intro",
+            "3"
+          ],
+          "old": "{A} và {B} được xếp vào nhóm số đặc biệt theo số đường đời. Nếu kỳ vọng nhiều ở nhau, hai người có thể thất vọng nhiều khi ý kiến khác biệt. Thấu hiểu và cho nhau thời gian có thể giúp cả hai phối hợp tốt hơn.",
+          "next": "{A} và {B} được xếp vào nhóm số đặc biệt theo số chủ đạo. Nếu kỳ vọng nhiều ở nhau, hai người có thể thất vọng nhiều khi ý kiến khác biệt. Thấu hiểu và cho nhau thời gian có thể giúp cả hai phối hợp tốt hơn."
+        },
+        {
+          "path": [
+            "numPair",
+            "master",
+            "intro",
+            "4"
+          ],
+          "old": "Ít nhất một trong hai số đường đời là 11 hoặc 22. Những con số này không bảo đảm thành tựu vượt trội. Nếu cùng mong một mục tiêu lớn, hãy thử bắt đầu bằng những việc trong khả năng của hai người.",
+          "next": "Ít nhất một trong hai số chủ đạo là 11 hoặc 22. Những con số này không bảo đảm thành tựu vượt trội. Nếu cùng mong một mục tiêu lớn, hãy thử bắt đầu bằng những việc trong khả năng của hai người."
+        },
+        {
+          "path": [
+            "numPair",
+            "master",
+            "core",
+            "2"
+          ],
+          "old": "Chỉ số đường đời không cho biết thành quả hai người có thể cùng đạt được. Nếu kỳ vọng cao, mục tiêu thay đổi có thể gây thất vọng. Hãy thử thường xuyên trao đổi để kiểm tra xem cả hai còn mong cùng một kết quả không.",
+          "next": "Chỉ số chủ đạo không cho biết thành quả hai người có thể cùng đạt được. Nếu kỳ vọng cao, mục tiêu thay đổi có thể gây thất vọng. Hãy thử thường xuyên trao đổi để kiểm tra xem cả hai còn mong cùng một kết quả không."
+        },
+        {
+          "path": [
+            "numPair",
+            "master",
+            "core",
+            "3"
+          ],
+          "old": "Bất kể số đường đời, kỳ vọng cao có thể khiến hai người thất vọng về thực tế. Cảm thấy chưa đạt điều mong muốn có thể gây mệt mỏi. Hãy thử tập trung vào việc có thể làm hôm nay thay vì mong mọi thứ hoàn hảo.",
+          "next": "Bất kể số chủ đạo, kỳ vọng cao có thể khiến hai người thất vọng về thực tế. Cảm thấy chưa đạt điều mong muốn có thể gây mệt mỏi. Hãy thử tập trung vào việc có thể làm hôm nay thay vì mong mọi thứ hoàn hảo."
+        }
+      ]
+    },
+    "content/vi/scenario.json": {
+      "beforeSha256": "e2c5e408afb4faf4b03f8a6b0a253e2c6a6954059d5fb60e340ee36012fb903b",
+      "afterSha256": "be29d1991fb4a183afdeb791fa4a9674942ef65879e8cbfacdad5c75a0ca3058",
+      "reverse": [
+        [
+          "      \"Tôn trọng khác biệt như vốn có giúp hai bạn dễ chịu. Hôm nay, sự thoải mái đó có thể giúp tình bạn gần gũi hơn.\"\n    ],\n    \"trait\": [\n      \"Một người chủ động có thể giúp mọi việc thuận tiện.\\nThống nhất ai sẽ quyết định trước có thể giúp phần còn lại dễ sắp xếp.\",\n      \"Ở cùng nhau, hai bạn có thể nói chuyện sôi nổi hơn.\\nHôm nay, ngoài trời có thể thoải mái hơn trong nhà. Vừa đi vừa trò chuyện cũng đáng thử.\",\n      \"Nhanh chậm khác nhau vẫn có thể phối hợp.\\nNgười đang vội chậm lại một chút có thể giúp cả hai dễ chịu.\",\n      \"Sở thích khác nhau giúp có thêm chuyện để kể.\\nHãy hỏi một điều gần đây người kia đang rất thích.\",\n      \"Giải thích ngắn cũng có thể hiểu nhau.\\nNói quá dài có thể gây rối ý. Hãy nói ngắn rồi chờ phản hồi.\",\n      \"Hai bạn có thể quen chào nhau bằng vài câu trêu nhẹ.\\nNếu cả hai cùng thấy vui, có thể cười cho qua và tiếp tục trò chuyện thoải mái.\",\n      \"Cả hai từ tốn nên có thể thấy dễ chịu.\\nThay vì thêm nhiều cuộc hẹn, hãy thử dành nhiều thời gian hơn cho một cuộc gặp.\",\n      \"Khác ý cũng có thể giúp học điều mới.\\nKhi nghe ý kiến ngược lại, hãy thử nghe hết trước khi phản hồi.\",\n      \"Một người lên kế hoạch, cả hai cùng vui.\\nThống nhất ai chuẩn bị và ai tham gia theo kế hoạch có thể giúp buổi chơi thoải mái.\",\n      \"Cách bày tỏ khác nhau vẫn có thể cùng quan tâm.\\nHãy thử nói một câu mình ít khi nói.\"\n    ],\n    \"todo\": [\n      \"Hôm nay, hãy thử đi bộ nhẹ nhàng cùng người bạn này và kể những chuyện chưa kịp nói. Đi dạo có thể giúp cả hai thoải mái hơn.\",\n",
+          "      \"Tôn trọng khác biệt như vốn có giúp hai bạn dễ chịu. Hôm nay, sự thoải mái đó có thể giúp tình bạn gần gũi hơn.\"\n    ],\n    \"trait\": [\n      \"Một người chủ động có thể giúp mọi việc thuận tiện\\nThống nhất ai sẽ quyết định trước có thể giúp phần còn lại dễ sắp xếp.\",\n      \"Ở cùng nhau, hai bạn có thể nói chuyện sôi nổi hơn\\nHôm nay, ngoài trời có thể thoải mái hơn trong nhà. Vừa đi vừa trò chuyện cũng đáng thử.\",\n      \"Nhanh chậm khác nhau vẫn có thể phối hợp\\nNgười đang vội chậm lại một chút có thể giúp cả hai dễ chịu.\",\n      \"Sở thích khác nhau giúp có thêm chuyện để kể\\nHãy hỏi một điều gần đây người kia đang rất thích.\",\n      \"Giải thích ngắn cũng có thể hiểu nhau\\nNói quá dài có thể gây rối ý. Hãy nói ngắn rồi chờ phản hồi.\",\n      \"Hai bạn có thể quen chào nhau bằng vài câu trêu nhẹ\\nNếu cả hai cùng thấy vui, có thể cười cho qua và tiếp tục trò chuyện thoải mái.\",\n      \"Cả hai từ tốn nên có thể thấy dễ chịu\\nThay vì thêm nhiều cuộc hẹn, hãy thử dành nhiều thời gian hơn cho một cuộc gặp.\",\n      \"Khác ý cũng có thể giúp học điều mới\\nKhi nghe ý kiến ngược lại, hãy thử nghe hết trước khi phản hồi.\",\n      \"Một người lên kế hoạch, cả hai cùng vui\\nThống nhất ai chuẩn bị và ai tham gia theo kế hoạch có thể giúp buổi chơi thoải mái.\",\n      \"Cách bày tỏ khác nhau vẫn có thể cùng quan tâm\\nHãy thử nói một câu mình ít khi nói.\"\n    ],\n    \"todo\": [\n      \"Hôm nay, hãy thử đi bộ nhẹ nhàng cùng người bạn này và kể những chuyện chưa kịp nói. Đi dạo có thể giúp cả hai thoải mái hơn.\",\n"
+        ]
+      ],
+      "leaves": [
+        {
+          "path": [
+            "friend",
+            "trait",
+            "0"
+          ],
+          "old": "Một người chủ động có thể giúp mọi việc thuận tiện\nThống nhất ai sẽ quyết định trước có thể giúp phần còn lại dễ sắp xếp.",
+          "next": "Một người chủ động có thể giúp mọi việc thuận tiện.\nThống nhất ai sẽ quyết định trước có thể giúp phần còn lại dễ sắp xếp."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "1"
+          ],
+          "old": "Ở cùng nhau, hai bạn có thể nói chuyện sôi nổi hơn\nHôm nay, ngoài trời có thể thoải mái hơn trong nhà. Vừa đi vừa trò chuyện cũng đáng thử.",
+          "next": "Ở cùng nhau, hai bạn có thể nói chuyện sôi nổi hơn.\nHôm nay, ngoài trời có thể thoải mái hơn trong nhà. Vừa đi vừa trò chuyện cũng đáng thử."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "2"
+          ],
+          "old": "Nhanh chậm khác nhau vẫn có thể phối hợp\nNgười đang vội chậm lại một chút có thể giúp cả hai dễ chịu.",
+          "next": "Nhanh chậm khác nhau vẫn có thể phối hợp.\nNgười đang vội chậm lại một chút có thể giúp cả hai dễ chịu."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "3"
+          ],
+          "old": "Sở thích khác nhau giúp có thêm chuyện để kể\nHãy hỏi một điều gần đây người kia đang rất thích.",
+          "next": "Sở thích khác nhau giúp có thêm chuyện để kể.\nHãy hỏi một điều gần đây người kia đang rất thích."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "4"
+          ],
+          "old": "Giải thích ngắn cũng có thể hiểu nhau\nNói quá dài có thể gây rối ý. Hãy nói ngắn rồi chờ phản hồi.",
+          "next": "Giải thích ngắn cũng có thể hiểu nhau.\nNói quá dài có thể gây rối ý. Hãy nói ngắn rồi chờ phản hồi."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "5"
+          ],
+          "old": "Hai bạn có thể quen chào nhau bằng vài câu trêu nhẹ\nNếu cả hai cùng thấy vui, có thể cười cho qua và tiếp tục trò chuyện thoải mái.",
+          "next": "Hai bạn có thể quen chào nhau bằng vài câu trêu nhẹ.\nNếu cả hai cùng thấy vui, có thể cười cho qua và tiếp tục trò chuyện thoải mái."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "6"
+          ],
+          "old": "Cả hai từ tốn nên có thể thấy dễ chịu\nThay vì thêm nhiều cuộc hẹn, hãy thử dành nhiều thời gian hơn cho một cuộc gặp.",
+          "next": "Cả hai từ tốn nên có thể thấy dễ chịu.\nThay vì thêm nhiều cuộc hẹn, hãy thử dành nhiều thời gian hơn cho một cuộc gặp."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "7"
+          ],
+          "old": "Khác ý cũng có thể giúp học điều mới\nKhi nghe ý kiến ngược lại, hãy thử nghe hết trước khi phản hồi.",
+          "next": "Khác ý cũng có thể giúp học điều mới.\nKhi nghe ý kiến ngược lại, hãy thử nghe hết trước khi phản hồi."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "8"
+          ],
+          "old": "Một người lên kế hoạch, cả hai cùng vui\nThống nhất ai chuẩn bị và ai tham gia theo kế hoạch có thể giúp buổi chơi thoải mái.",
+          "next": "Một người lên kế hoạch, cả hai cùng vui.\nThống nhất ai chuẩn bị và ai tham gia theo kế hoạch có thể giúp buổi chơi thoải mái."
+        },
+        {
+          "path": [
+            "friend",
+            "trait",
+            "9"
+          ],
+          "old": "Cách bày tỏ khác nhau vẫn có thể cùng quan tâm\nHãy thử nói một câu mình ít khi nói.",
+          "next": "Cách bày tỏ khác nhau vẫn có thể cùng quan tâm.\nHãy thử nói một câu mình ít khi nói."
+        }
+      ]
+    },
+    "content/vi/_versions.json": {
+      "beforeSha256": "e41c11e531e1d8084cac9f80d9834f4aa8063ae72955f4807dce0729be5be870",
+      "afterSha256": "b41c51675726c1d91211a92e563c326736128ee5669c16115bc48a18319c744c",
+      "reverse": [
+        [
+          "  \"party\": 4,\n  \"relationship\": 2,\n  \"push\": 1,\n  \"report\": 10,\n  \"timeline\": 3,\n  \"delta\": 3,\n  \"daily-people\": 3,\n",
+          "  \"party\": 4,\n  \"relationship\": 2,\n  \"push\": 1,\n  \"report\": 9,\n  \"timeline\": 3,\n  \"delta\": 3,\n  \"daily-people\": 3,\n"
+        ],
+        [
+          "  \"tarot\": 3,\n  \"relation-axes\": 4,\n  \"numerology\": 3,\n  \"scenario\": 14,\n  \"lead\": 5,\n  \"ritual\": 2\n}\n",
+          "  \"tarot\": 3,\n  \"relation-axes\": 4,\n  \"numerology\": 3,\n  \"scenario\": 13,\n  \"lead\": 5,\n  \"ritual\": 2\n}\n"
+        ]
+      ],
+      "leaves": [
+        {
+          "path": [
+            "report"
+          ],
+          "old": 9,
+          "next": 10
+        },
+        {
+          "path": [
+            "scenario"
+          ],
+          "old": 13,
+          "next": 14
+        }
+      ]
+    },
+    "web/ui/charts.js": {
+      "beforeSha256": "6f0eb9ae6cdf91298f7e12e9405f85d9ee5af32b3631fa64b94a532a9421f52e",
+      "afterSha256": "13719eb4d9f97988fea2c69c5fd2910daeba7372dd6fad286081e3c0149b3b59",
+      "reverse": [
+        [
+          "  const list = Array.isArray(items) ? items : [];\n  const W = Math.max(240, width);\n  const P = 12;            // --space-md 내부 패딩\n  // Report factor descriptions need their own line in both locales. Keep the\n  // compact layout for charts without descriptions (couple entry).\n  const stacked = list.some(it => it && it.keyLabel);\n  const ROW = stacked ? 72 : 32; // 1행 높이(≥28)\n  const H = Math.max(96, P * 2 + list.length * ROW); // 최소 높이 96\n  const trackW = stacked ? W - P * 2 : Math.round(W * 0.34);\n  const barH = 16;\n\n  if (list.length === 0) {\n",
+          "  const list = Array.isArray(items) ? items : [];\n  const W = Math.max(240, width);\n  const P = 12;            // --space-md 내부 패딩\n  const ROW = 32;          // 1행 높이(≥28)\n  const H = Math.max(96, P * 2 + list.length * ROW); // 최소 높이 96\n  const trackW = Math.round(W * 0.34); // 막대 트랙 폭\n  const barH = 16;\n\n  if (list.length === 0) {\n"
+        ],
+        [
+          "\n  const rows = sorted.map((row, idx) => {\n    const dir = row.dir;\n    const top = P + idx * ROW;\n    const cy = top + (stacked ? 50 : ROW / 2);\n    const barY = n(cy - barH / 2);\n    const barW = n(trackW * DIR_LEN[dir]);\n    const label = (row.it && row.it.label) || '';\n    const keyLabel = row.it && row.it.keyLabel;\n    const symX = stacked ? P : P + trackW + 8;\n    const labX = symX + 16;\n    const labelY = stacked ? top + 10 : cy;\n\n    // 트랙(중립 외곽) + 방향 막대(--chart-bar-* 채움: 라이트 band bg · 다크 band fg).\n    const track = `<rect x=\"${P}\" y=\"${barY}\" width=\"${trackW}\" height=\"${barH}\" rx=\"${barH / 2}\" `\n",
+          "\n  const rows = sorted.map((row, idx) => {\n    const dir = row.dir;\n    const cy = P + idx * ROW + ROW / 2;\n    const barY = n(cy - barH / 2);\n    const barW = n(trackW * DIR_LEN[dir]);\n    const label = (row.it && row.it.label) || '';\n    const keyLabel = row.it && row.it.keyLabel;\n    const symX = P + trackW + 8;\n    const labX = symX + 16;\n\n    // 트랙(중립 외곽) + 방향 막대(--chart-bar-* 채움: 라이트 band bg · 다크 band fg).\n    const track = `<rect x=\"${P}\" y=\"${barY}\" width=\"${trackW}\" height=\"${barH}\" rx=\"${barH / 2}\" `\n"
+        ],
+        [
+          "    const bar = `<rect x=\"${P}\" y=\"${barY}\" width=\"${barW}\" height=\"${barH}\" rx=\"${barH / 2}\" `\n      + `fill=\"${DIR_FILL[dir]}\"/>`;\n    // 방향 기호(색+기호 병기).\n    const sym = `<text x=\"${symX}\" y=\"${n(labelY)}\" font-size=\"13\" dominant-baseline=\"middle\" `\n      + `fill=\"var(${DIR_FG[dir]})\">${DIR_SYMBOL[dir]}</text>`;\n    // Axis and factor use separate text rows, leaving the full chart width for\n    // each label instead of extending a tspan beyond the SVG's right edge.\n    const foot = keyLabel\n      ? `<text x=\"${labX}\" y=\"${n(top + 30)}\" font-size=\"11\" dominant-baseline=\"middle\" `\n        + `fill=\"var(--color-text-muted)\">${esc(keyLabel)}</text>`\n      : '';\n    const lab = `<text x=\"${labX}\" y=\"${n(labelY)}\" font-size=\"14\" dominant-baseline=\"middle\" `\n      + `fill=\"var(--color-text)\">${esc(label)}</text>`;\n\n    return track + bar + sym + lab + foot;\n  }).join('');\n\n  return svgRoot({ w: W, h: H, ariaLabel, body: rows });\n",
+          "    const bar = `<rect x=\"${P}\" y=\"${barY}\" width=\"${barW}\" height=\"${barH}\" rx=\"${barH / 2}\" `\n      + `fill=\"${DIR_FILL[dir]}\"/>`;\n    // 방향 기호(색+기호 병기).\n    const sym = `<text x=\"${symX}\" y=\"${n(cy)}\" font-size=\"13\" dominant-baseline=\"middle\" `\n      + `fill=\"var(${DIR_FG[dir]})\">${DIR_SYMBOL[dir]}</text>`;\n    // 축 라벨(+ keyLabel 각주 muted).\n    const foot = keyLabel\n      ? `<tspan dx=\"6\" font-size=\"11\" fill=\"var(--color-text-muted)\">${esc(keyLabel)}</tspan>`\n      : '';\n    const lab = `<text x=\"${labX}\" y=\"${n(cy)}\" font-size=\"14\" dominant-baseline=\"middle\" `\n      + `fill=\"var(--color-text)\">${esc(label)}${foot}</text>`;\n\n    return track + bar + sym + lab;\n  }).join('');\n\n  return svgRoot({ w: W, h: H, ariaLabel, body: rows });\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "beforeSha256": "d91add0d63ae3bb03f990f33653cc2fba34919ed412dde8593fe3b20ed937860",
+      "afterSha256": "51dfd5030ad6fc623e348dbda3a180f5c5f688edf487ff5943bce88f2333208f",
+      "reverse": [
+        [
+          "import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';\nimport { memo, invalidate as invalidateEngineCache } from './engineCache.js';\nimport { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';\nimport { maskSelf, unmaskSelf, nameAnswers, reportSentencePair, reportSentenceAnswers } from './reportNames.js';\n/* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */\nimport { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';\nimport { todayLineBand, todayLineFromScore } from './homeTodayLine.js';\n",
+          "import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';\nimport { memo, invalidate as invalidateEngineCache } from './engineCache.js';\nimport { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';\nimport { maskSelf, unmaskSelf, nameAnswers } from './reportNames.js';\n/* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */\nimport { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';\nimport { todayLineBand, todayLineFromScore } from './homeTodayLine.js';\n"
+        ],
+        [
+          " * @returns {{report: object, forecastPoints: Array<{value:number}>, weekAction: string}}\n */\nfunction computeReportAnswers(pair, pack, when) {\n  const labels = reportNameLabels({ sentence: true });\n  const displayPair = reportSentencePair(pair, labels);\n  const a = displayPair && displayPair.a;\n  const b = displayPair && displayPair.b;\n  // 입력 부재(비정상 진입) → 빈 리포트로 graceful(크래시 0).\n  //   situation(6번째·optional) = 궁합 진입 상황(bond/date/work/party). 부재(직접진입·북마크)면\n  //   undefined → 엔진 렌즈 미세팅(result.lens 없음) → 기존 15섹션 렌더 그대로(회귀 0).\n",
+          " * @returns {{report: object, forecastPoints: Array<{value:number}>, weekAction: string}}\n */\nfunction computeReportAnswers(pair, pack, when) {\n  const a = pair && pair.a;\n  const b = pair && pair.b;\n  // 입력 부재(비정상 진입) → 빈 리포트로 graceful(크래시 0).\n  //   situation(6번째·optional) = 궁합 진입 상황(bond/date/work/party). 부재(직접진입·북마크)면\n  //   undefined → 엔진 렌즈 미세팅(result.lens 없음) → 기존 15섹션 렌더 그대로(회귀 0).\n"
+        ],
+        [
+          "  const report =\n    a && b\n      ? unmaskSelf(\n          generateReport(maskSelf(a, labels, { mine: true }), maskSelf(b, labels), pair.ctx, { report: pack }, undefined, situation),\n          labels\n        )\n      : { score: 0, band: 'mid', sections: [] };\n  // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수(결정론·엔진 순수 · 기준일 = when).\n",
+          "  const report =\n    a && b\n      ? unmaskSelf(\n          generateReport(maskSelf(a, reportNameLabels(), { mine: true }), maskSelf(b, reportNameLabels()), pair.ctx, { report: pack }, undefined, situation),\n          reportNameLabels()\n        )\n      : { score: 0, band: 'mid', sections: [] };\n  // W3-2 forecast 스파크라인 포인트 — 다가오는 7일 궁합 점수(결정론·엔진 순수 · 기준일 = when).\n"
+        ],
+        [
+          "}\n\n/** 닉네임 없는 사람의 리포트 표시명(내 쪽 = 저장한 이름 또는 「나」). 시드·pairKey 에는 흐르지 않는다. */\nfunction reportNameLabels({ sentence = false } = {}) {\n  const labels = { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous'), pronoun: t('me') };\n  if (!sentence || getLanguage() !== 'vi') return labels;\n  const selfName = getSelfName();\n  const selfNamed = !!(selfName && selfName !== 'skip');\n  // These sentence labels exist only in vi; Korean retains its original dictionary and path.\n  const sentenceKey = name => 'report.names.' + name;\n  return {\n    ...labels,\n    selfLabel: selfNamed ? labels.selfLabel : t(sentenceKey('self')),\n    otherLabel: t(sentenceKey('other')),\n    sentenceNames: true,\n    selfNamed,\n    selfFallbacks: [t('me'), t('couple.personA')],\n    otherFallbacks: [t('couple.partnerBond'), t('couple.partnerDate'), t('couple.personB'), t('people.anonymous')],\n    knownPeople: listPeople(),\n  };\n}\n\n/**\n",
+          "}\n\n/** 닉네임 없는 사람의 리포트 표시명(내 쪽 = 저장한 이름 또는 「나」). 시드·pairKey 에는 흐르지 않는다. */\nfunction reportNameLabels() {\n  return { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous'), pronoun: t('me') };\n}\n\n/**\n"
+        ],
+        [
+          " */\nfunction renderReportAnswers(storedOrFresh, pair, meta, opts, language) {\n  // 닉네임 없이 저장된 답은 문장에 id 가 박혀 있다 — 조사 해소 전에 표시명으로 바꾼다.\n  const labels = reportNameLabels({ sentence: true });\n  const displayPair = reportSentencePair(pair, labels);\n  const answers = reportSentenceAnswers(nameAnswers(storedOrFresh, pair, labels), pair, displayPair, labels);\n  opts = reportSentenceAnswers(opts, pair, displayPair, labels);\n  const report = answers.report;\n  const b = displayPair && displayPair.b;\n  const situation = pair && pair.situation;\n\n  // ★ 조사 해소: 엔진 섹션 text(조사쌍 마커 포함)를 화면 직전 로케일 처리(엔진/콘텐츠 불변).\n",
+          " */\nfunction renderReportAnswers(storedOrFresh, pair, meta, opts, language) {\n  // 닉네임 없이 저장된 답은 문장에 id 가 박혀 있다 — 조사 해소 전에 표시명으로 바꾼다.\n  const answers = nameAnswers(storedOrFresh, pair, reportNameLabels());\n  const report = answers.report;\n  const b = pair && pair.b;\n  const situation = pair && pair.situation;\n\n  // ★ 조사 해소: 엔진 섹션 text(조사쌍 마커 포함)를 화면 직전 로케일 처리(엔진/콘텐츠 불변).\n"
+        ],
+        [
+          "    heroMascots: {\n      self: 'moon',\n      target: mascotForSituation(situation || 'bond'),\n      selfLabel: labels.sentenceNames ? labels.selfLabel : t('me'),\n      targetLabel: reportTargetName,\n      caption: t('report.coach.pairCaption', { target: reportTargetName }),\n    },\n",
+          "    heroMascots: {\n      self: 'moon',\n      target: mascotForSituation(situation || 'bond'),\n      selfLabel: t('me'),\n      targetLabel: reportTargetName,\n      caption: t('report.coach.pairCaption', { target: reportTargetName }),\n    },\n"
+        ]
+      ]
+    },
+    "web/reportNames.js": {
+      "beforeSha256": "e4b4a952d70246950a4d2afb525aa07d238cae2fc1c102dfc71734b4dd73e649",
+      "afterSha256": "7ec17eba7e689667e1f61e9e42ab26299dd8be44d59773eb4e87c2fd856cfbdc",
+      "reverse": [
+        [
+          "    return fillSelfSlot(out, bare ? pronoun : selfLabel);\n  });\n}\n\n/**\n * Sentence-only display names. The optional labels are supplied by the vi UI;\n * other locales retain the exact original objects. IDs and stored pairs stay intact.\n * A synthetic birth-only ID identifies the old entry form's generated labels.\n * A matching saved nickname is explicit user input and must be preserved.\n */\nexport function reportSentencePair(pair, labels) {\n  if (!labels.sentenceNames || !pair) return pair;\n  const { selfLabel, otherLabel, selfFallbacks, otherFallbacks, knownPeople, selfNamed } = labels;\n  const a = pair.a;\n  const b = pair.b;\n  const selfFallback = a && (!a.nickname || (!selfNamed && selfFallbacks.includes(a.nickname)\n    && a.id !== `p:${a.birth}:${a.nickname}`));\n  const knownName = b && knownPeople.some(p => p.nickname === b.nickname\n    && (p.id === b.id || (p.birth && p.birth === b.birth)));\n  const otherFallback = b && (!b.nickname || (!knownName\n    && b.id === `p:${b.birth}:` && otherFallbacks.includes(b.nickname)));\n  return {\n    ...pair,\n    a: selfFallback ? { ...a, nickname: selfLabel } : a,\n    b: otherFallback ? { ...b, nickname: otherLabel } : b,\n  };\n}\n\n/** Re-label legacy answers on a copy, without recalculating or rewriting the pin. */\nexport function reportSentenceAnswers(answers, pair, displayPair, labels) {\n  if (!labels.sentenceNames || !pair || !displayPair) return answers;\n  const swaps = new Map();\n  const protectedNames = [];\n  for (const side of ['a', 'b']) {\n    const oldName = pair[side]?.nickname;\n    const newName = displayPair[side]?.nickname;\n    if (oldName && newName && oldName !== newName) swaps.set(oldName, newName);\n    else if (oldName) protectedNames.push(oldName);\n  }\n  for (const name of protectedNames) swaps.delete(name);\n  // Long explicit names win over a shorter generated pronoun inside the name.\n  const escape = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n  const names = [...new Set([...swaps.keys(), ...protectedNames])].sort((a, b) => b.length - a.length);\n  const pattern = swaps.size ? new RegExp(`(^|[^\\\\p{L}\\\\p{N}])(${names.map(escape).join('|')})(?=$|[^\\\\p{L}\\\\p{N}])`, 'gu') : null;\n  const pronouns = [!labels.selfNamed && labels.selfLabel, labels.otherLabel]\n    .filter(name => name && !protectedNames.includes(name));\n  const sentenceStart = pronouns.length\n    ? new RegExp(`(^|[.!?]\\\\s+)(${pronouns.map(escape).join('|')})(?=$|\\\\s)`, 'gu') : null;\n  return mapStrings(answers, text => {\n    let out = pattern ? text.replace(pattern, (_, before, name) => before + (swaps.get(name) || name)) : text;\n    if (sentenceStart) out = out.replace(sentenceStart, (_, before, name) => before + name[0].toLocaleUpperCase('vi') + name.slice(1));\n    return out;\n  });\n}\n",
+          "    return fillSelfSlot(out, bare ? pronoun : selfLabel);\n  });\n}\n"
+        ]
+      ]
+    }
+  },
+  "unchanged": {
+    "i18n/ko.json": "503ecc46cc6fcf94e4866aa9f1a459f0677bd2386a5dc8702804906df00db306",
+    "content/ko/actions.json": "f81734fc995af2a1f6780a2b1a767cf7c0eedcec2263c17f94d5b856d703d9a5",
+    "content/ko/chemistry.json": "6552766f61ab361af6a026ba60dba0d8d9d67de46171ef8eba61d9044fbbd567",
+    "content/ko/daily-people.json": "07b6c29289aaef286416cb2ce0952d1b5cf4f8ef1c2d6f705b5b7a56709963a6",
+    "content/ko/delta.json": "5e0d062f4ecc752fc0381590d07f6f6e5bdd12a9eb8cd306a2b9a6c700cb6673",
+    "content/ko/discovery.json": "59a49f0c19782dac58a9dedc831aa1c2eaf8ec9c3757a1dda3c6921070380ccf",
+    "content/ko/fortune.json": "72bbd1f06301e5c5d9bc076b10c3cb672d185709b19b8b91145d52c25b962281",
+    "content/ko/lead.json": "5e7560586665f66d23f755f3d7184b62ce8c4cbac969cb178d5a6a7d28224999",
+    "content/ko/legal.json": "8ec3102a751807879aea2de62a4415eb3de9c13e587a6427f8b89e02e512216a",
+    "content/ko/lucky.json": "e00e8d14e0f6a33423a13fe685b3dfcb545309463144f6b2b42cc7d94ff73184",
+    "content/ko/numerology.json": "c66880a327167cfe84ef60ae3ac2bcee2f0111aeb8664ad41c0bebbc7c6537f1",
+    "content/ko/party.json": "bd3fe7dea0b6fc95000cc8d12522f34239f5a1da4f7a5a7fb850caa9eb1497b0",
+    "content/ko/push.json": "38d23ce0b83ecfd6fa25d9da6d623d9ab54d18b5f516146c311c3ccde80552a5",
+    "content/ko/relation-axes.json": "a343ee02bf9fde510d3ab76ab952412e4223165c975307a0352c321a67318235",
+    "content/ko/relationship.json": "b33c9bea59c88610809f95ee711bff1fe2c7bde2004d7ad9f38730cf3fd429d1",
+    "content/ko/report.json": "027f8b9a554c7328a8e619b1cdae54a87735a186647619725e18216b9c35abfb",
+    "content/ko/ritual.json": "974d48b65d09d86b1ba01cf897684530df41d397c0766b8029660e9a14cb3580",
+    "content/ko/saju.json": "393a96e442b63395dcaabcd94426449c0d86b2725bc1ccdd1c59b1c0be96b1d4",
+    "content/ko/scenario.json": "9bd420f61534935ecf45bb8cc2ac22320ff3cd08307d8d4fb0fb12c274182ace",
+    "content/ko/starsign.json": "9303110b173cd524471a701c8f4d2f902c81f4d21fe3f0747581264d314cf757",
+    "content/ko/tarot.json": "1c0ea2b7673c5d57944a4805e5ba3ca92c35594f91f5a236996ff60f0678a3a5",
+    "content/ko/timeline.json": "91bd7589c23653353bdc2f4f843d61834d89db117d7a443d23ad4da032eee2ff",
+    "content/ko/zodiac.json": "6e2524bb8fd1f4ec6167bdb92fef426dbf938e5f0e587057f450887196b95170",
+    "content/ko/_versions.json": "25da5dc98d5d8665a9156444de8ce4a0e1260210085451c197b6751aff15248f",
+    "content/ko/_v2/board.json": "43731c966314b3b3c4fff25e92804b5cc671b26a7f5d5762c2307f139b112050",
+    "content/ko/_v2/couplealt.json": "8c7713d263abdffa564127c0f9f9dfc5fa269bed1118a025768ac6a46056b3d3",
+    "content/ko/_v2/ganji.json": "8c2f62901bbb976d5454c7c7cef21c1a3073672f5f0f3ce31cbcedfcaf6f57b2",
+    "content/ko/_v2/report.json": "8c43db09281b83f1e59907009a8f3a255ac943e9c0b2217f056e153c51daaf6e",
+    "content/ko/_v2/step.json": "ed208c6ecd4d4516a6cc4729a1473f2f2479c3c237bcc01f4b5166ca4cf6700a",
+    "content/ko/_v2/tarot.json": "44a652251515146817edaae40e3821fb3f36b46646617671a73c2de78bcb4ae6",
+    "engine/aggregate.js": "1800bb99464523f86e5dc81d9acb83f62b1737bb43cb6928980089d0a4e92ce8",
+    "engine/aggregate.test.js": "9f85ce84df897c3d6ffad4c6630da9402f146df5f7ffc4e4c6398e12b4d94b5a",
+    "engine/biorhythm.js": "4219f667f3b0c423f5a8cad34b8ab7fed7663085ea48884f3d05e9bf9954b0a3",
+    "engine/biorhythm.test.js": "7390f1ca8159aa2dd46b5cf92658d237d3e816600ae169b6658c8030beb9b976",
+    "engine/board.js": "903be85450c1e6a1d3875dcc7048a7f31be9e42b0078fcf6d7548c401822de2a",
+    "engine/board.selection.test.js": "081c953574826305e504a6e862fdd79e74d679f965dc171fc0ed497402b74c65",
+    "engine/board.test.js": "ac7161e843be7851e0628ec96e0ffdb87db7abdbf7bc55b03a08610bd41dbe32",
+    "engine/composer.js": "05363536eed5e694428589bd4a559d3f605fa5b34df857b694db99a15a55b765",
+    "engine/composer.test.js": "9cea5ca62d535a797b2315f98d2464255beb6e6c3f1240b28a705310d1f9a48b",
+    "engine/dayIndex.kasi.test.js": "d58fc81bbfcb029ba98342f28ed4ffa6d863af7905e19b56a21355a9987ab528",
+    "engine/element.js": "1d348d7c4200e4c6052134d7987d13f6693d00fe0d4de649f893af7099c4e8f7",
+    "engine/element.test.js": "5f0a2d102760abe76f28d2d42146709e7cae93587c3cb1283cf029ab2f3fa3fd",
+    "engine/fortune.js": "be01b09325384a940d7e23bdc7436587b49a44d1f4366538cc74d08832ea4136",
+    "engine/fortune.p9.test.js": "d9932db6f6ba31a63f897d575077b8f84698b00f875b28ee6ffb696fe67d5a41",
+    "engine/fortune.situation.test.js": "17ef3bcdc2700ee0b2d350128ec8f54b7a4458dee7bc2dce2e860679521037aa",
+    "engine/fortune.test.js": "6c1887ac485caf381127d02e502d9da3f554fce08c5c809b1616ec4ff7e6678f",
+    "engine/hiddenStems.js": "a4274336b2ef6156cf030627d301c341de43f50ab95ef14eec54987b2a305ebe",
+    "engine/hiddenStems.test.js": "fd1e8c7001915441e4af0305b1e9a5599c84f8cbe6772306a698175d8b8bd040",
+    "engine/judge.js": "5a1fedf4eede6c45100216146958dc6a29b2d34963a843423d3c902ff8ca4080",
+    "engine/judge.leap.test.js": "5a7448b3061848bd60052841ffa4927a26193590a52375a25a7dcc67bb8658ac",
+    "engine/judge.leapPair.test.js": "cb31da8866c372e495412968a138cf57ae617eb95dda0159114980edd4b9132d",
+    "engine/judge.tarot.test.js": "242f1b8c57e445d6eb3d8aa58482d3fbdf842893c452ffee14bf6f43d4ad6487",
+    "engine/judge.test.js": "4b753c854a5e9b0d51ce9a90f2baa683064e4b76df95786a192e92216cbe8222",
+    "engine/lastCard.js": "4ec118aac48a7eabd342334fb1c3ce25a3e53a0f08b97a9de76d705722a8b1d5",
+    "engine/lastCard.test.js": "23d86c02bb741100ec8e6e57545b586a775af4cd054bd7d6c84f3f1e1afca980",
+    "engine/lead.js": "cdd1781544a88d58e4d652b965eb06323139f12c10050eccb55d6fee11545921",
+    "engine/lead.test.js": "452d17da88eb8faacde94d5cc67a0793a0d1ed6ebfb7d331d7b6ea63ea1ba37c",
+    "engine/luck.js": "488db00bf9c3070e1d54c2e5fd87c4da02a7d3686bfa7a9f86aa1a3493c6eed4",
+    "engine/luck.test.js": "a4350efa3aa1d82177b50505d271acf452cad7b06d5fa41c3568f60a5cab201a",
+    "engine/lunar.js": "aa47d55fe8e196d972623549798d0d932dde92fa90d004c215648dbfd3181b74",
+    "engine/lunar.test.js": "c8f84214ccf4cce145f6513dffb808db9f48eb8c28615bbd04df9e6b995127d3",
+    "engine/numerology.js": "c4ab71e1e1edb9555bb6119f0026fd155c000541fbcbe5db3b32de3b57300eaf",
+    "engine/numerology.personalday.test.js": "15a75a6393d38584518fa6c810d278891d9ac49caec6d503927e065a0c19c81f",
+    "engine/numerology.suri.test.js": "b04fab291c3455d84ee277e82cbc05ba62c1b0fba25f5b0f58b2c403a83c5610",
+    "engine/numerology.test.js": "f3e14d2d52586a68630a9de4de1dbbd01ee181d53b5b926003843ed2bd1ea7a6",
+    "engine/person.js": "be435ac0a9fd7b122ecd9ff24dc4c2592a09236185c53185306a30918b203ef4",
+    "engine/person.test.js": "ce8c5c9f1d9a09e783b97d8ea605e1e2aef7c27bbfc195c3a860a66075953b2a",
+    "engine/plan.js": "36aa75b196414a0f0a78b1e9bad1bd468b6a3cfb0aaa33d8e899c6aa690ec833",
+    "engine/plan.test.js": "615cf20e7ec59c4b98f6325c923bebad5c7cba31c60aee9d17e8e7c94ebc8956",
+    "engine/relation-flowstep.test.js": "6aa7f2f15888757b35838cc8e5cb0750fd1780ec69cbbd3132eb47baaebd9f0a",
+    "engine/relation-judgment.js": "10f30710b4a20cf32a2813f4ad95fe808e1497dd47866235ef1cfb92deaa5d24",
+    "engine/relation-judgment.test.js": "1625691f32d2caffc3ffd22daf99feb1e883c75f5a1ac2d52195674c4995afdd",
+    "engine/relationAxes.hour.test.js": "fb7ad4c0863ddb4a1fe97bfbac00165dc1ba290a80ddde74b9619793bc5c47ec",
+    "engine/relationAxes.js": "89b1e9766b5a68333c6ca59a6ff7f9392b7b2c3fa79e23c9a5f3c48bcbf38b8e",
+    "engine/relationAxes.situation.test.js": "d686440154fbb59af6ef9b9b358debf570b15dfbe8b643b3921ab4f808b2d94d",
+    "engine/relationAxes.test.js": "c64765b3936a2096833db45c9fd9a45d4d07efab077d476da6f1849bb3f4089d",
+    "engine/relationship.dialogwhen.test.js": "f3c6f2d4432fc8a964c17124467f4abce494316be6079578815394d325507749",
+    "engine/relationship.js": "3c41073f6a1dae1de1d1cf37ca12742e5c759d861d2c03bbde9b1e3a155b117b",
+    "engine/relationship.p9.test.js": "d9d847b18c069b4d5acfe331bfe458871b0dc02400e786d3928ae96da3605692",
+    "engine/relationship.report-lens.test.js": "5abf69be15e8dfdf8194f4aad877880bdfe866517c59c88117110250b1f35605",
+    "engine/relationship.situation.test.js": "69e0290f7c2b63e246e7972b5980fc698b3bc090377da8fff59826f6dcc6bdf4",
+    "engine/relationship.test.js": "74f9ce6d977fcb074c688bbe46d47e3c4da34841363b5bcd14e67ce74ea6cabb",
+    "engine/saju.export.test.js": "06959a264d79a37213d1f8797218afc2d35cb7bb5b795bf7c9987d1763ef946a",
+    "engine/saju.js": "30ff6d3001fe5a2c6aeca78340ddcd0e7d4c74f7b37db33ac9cb85c9bdebde81",
+    "engine/saju.precision.test.js": "ff8ba30e24d4a2ebcbf075d0a5d431a7430648ec53b0082d707a51e77e3712ef",
+    "engine/saju.test.js": "a81fbbd1a40cf221ba9135e678ab22d1babc8bc08e4f2ba4c3e688ac33e946fb",
+    "engine/scenario.js": "af34a50b90d86a5a664793e9786f6a23036e3e61307a91ff457b24b5c2e1d038",
+    "engine/scenario.test.js": "c2283e443604948f0e61ace0a8a65a57c1b6bc9e14da7aff2fe4fd314c897160",
+    "engine/score.js": "9d149d093fc8e01452018ad4201bfead6dd2656e73b4d974b49c67db29179a66",
+    "engine/score.test.js": "4214203ab874c47a63263a9ceffb75abaa5f1bfd1608617f467be4c5a0c2a651",
+    "engine/seating.js": "4048e418941ba3e0be7ec12c9963f44ac4cd531e4162ceab71abc2dad6e15d2c",
+    "engine/seating.test.js": "2c77608058950834b2ec9138685ae83b9ddab19de22e7129d191101f4a96c9d8",
+    "engine/seed.js": "295896f481d5085f7631ba608439094558e9e1a854f64c68815730019d39cd8c",
+    "engine/seed.test.js": "0610facc57a7fa6c4a5366c2390ac1e0219c801b5695a57f325bc9d2aa07d10a",
+    "engine/sipseong.js": "44694eee8440063af20045ea03e11c54802571d649d6dacc3b8323e645a411be",
+    "engine/sipseong.test.js": "9d0272ff95dc5963611f8d83b83cd1685d20d2dc98bf23194e743960203fa2e4",
+    "engine/solarterms.js": "af11017a6adaaf1a10e57f70e1a73aa13d00de05c475c4c08a19edb149676621",
+    "engine/solarterms.kasi.test.js": "c33a5b233f694036a2bc41168d0aa7d60e1c7e22992b03201e790b7e73b76171",
+    "engine/solarterms.meeus.test.js": "0cc7a2f8b74160def470fdf3657757f186860433d3df557530cd7d7e07c121f9",
+    "engine/starsign.js": "6ae44465fa24aad6ff8b8167e723e1123927662b058088a63d25a3a090f53a83",
+    "engine/starsign.test.js": "9fa3bc388a3438a36b2a6f8cf822a36ffecebe973e911db7aa6c2388018934fd",
+    "engine/strength.js": "aaeb3fd64e45ed5505b672d37787842653400a4573cbeb8f73d766530b853dc4",
+    "engine/strength.test.js": "dc1836959257d2276f5e2738d4899b8b95fcb4ab795c9faa868c732ed8b3a97c",
+    "engine/summon.js": "59825086b3692b5def192df60c578bd953731f58ae5f1a69baee2e18ec4af10b",
+    "engine/summon.test.js": "2825a2fe772385eab0f08d0b781c632a794446fb8ffc58857d3cde7c9faeb4bc",
+    "engine/tarot.js": "80c801ee9a34c624ef8af1d5fde590744c3f73de9db6769ac38b3b81896fc5e9",
+    "engine/tarot.test.js": "567df41a72270bc77285ef840356b12743cb18297086d1bd40c20950847ba00f",
+    "engine/template.js": "a469cef26ffd5476e39df2830eb67097dc53722efb59556aecd5e28d87a3e177",
+    "engine/twelveStages.js": "ff1010926bfe0c0d03e5094dd3771a9757829ae1f0dbcab1670a0f1f056e94ab",
+    "engine/twelveStages.test.js": "8ee6e62e849b3911fc15208753fbd25ccf740e4e7e0a7d2129c1c9814c41e7ca",
+    "engine/types.d.ts": "486803c2f9f6233f810daea2f28d7e8a28eb95e3be7df1070c7532d4f190887f",
+    "engine/version.js": "d60e5de5cdd890c1dbe254b4c8a77d74a5b76c6ab550667ec5baf9aba9de27c0",
+    "engine/yongshin.js": "0ce6159a2554dd632d735029468d1c92f3973c78e667bab36f6d1d8ea61a2ee6",
+    "engine/yongshin.test.js": "c6300256ab350b30034d37cd70543c3329853ce2a9af6070ce3e52d9b996deae",
+    "engine/zodiac.js": "7d6022390fc2016dd1022cb0e76e4b47400c48152b7d9080d7005f87387bf25e",
+    "engine/zodiac.test.js": "28bf3f26633e543710b5bf6ce93fa16c592957fdd868ea704a9cfeacaa299261",
+    "engine/zodiacHarmony.js": "b06caa9eb2cdc14225ff6a9f0eee61a0c4122088db8576647edc46ba7e3104cc",
+    "engine/zodiacHarmony.test.js": "d3c35420c73973cdeea37220c195e3358a7b3adba20663df1340b2413f47a9db",
+    "engine/tarot2/deck.test.js": "98258d40dcd8c7b749d7f723c725dc8eab68eae8b84be7c02a9163d187e418cf",
+    "engine/tarot2/ontology.js": "00048ce948933a9049ca1a884fab52848cfc3126233020acfa4dab2cca31ed48",
+    "engine/tarot2/ontology.test.js": "907509b702182589b150643d927fa88025ab3be6b59aa369d152621e2d518357",
+    "engine/tarot2/spread.js": "aa333b925b4ea62ebb7b8524ae60a420f81919cfb433176e81627fae2aa23505",
+    "engine/tarot2/spread.test.js": "d6ae046f721e17b30d33115fa22b7bce1f5f4dff033c96b6bbfa9ac3de3c0f11"
+  }
+}

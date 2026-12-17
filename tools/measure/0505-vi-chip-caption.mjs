@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeViReportDisplay } from './0506-vi-report-display.mjs';
 
 export const displayHash = source => createHash('sha256').update(source).digest('hex');
 export const displayRows = JSON.parse(readFileSync(new URL('./fixtures/0505-vi-chip-caption.json', import.meta.url), 'utf8'));
 
 export function beforeViChipCaption(file, source, { ifCurrent = false } = {}) {
+  source = beforeViReportDisplay(file, source, { ifCurrent: true });
   const row = displayRows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

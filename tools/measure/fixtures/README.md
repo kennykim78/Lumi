@@ -160,3 +160,5 @@
 | `0497-entry-fixes-wiring.json` | `0497-entry-fixes.mjs` | 오늘 면과 보드의 추가 배선 [새,옛] 쌍 | 커밋 aabaddde 와의 차이, LF | `0497-entry-fixes.test.mjs` |
 | `0497-entry-fixes-source.json` | `0497-entry-fixes.test.mjs` | 위 두 모듈의 수정 전 SHA-256 | 커밋 c96b1110, 기존 digest 교체 없음 | `0497-entry-fixes.test.mjs` |
 | `0504-vi-night.json` | `0504-vi-night.mjs` | 12/18 밤 변경 파일의 수정 전 바이트와 수정 후 SHA-256 | 커밋 86915129 와의 차이, LF | `0504-vi-night.test.mjs` |
+| `0505-vi-chip-caption.json` | `0505-vi-chip-caption.mjs` | 좌석 이름·사람 띠 캡션의 전후 해시·역치환 조각 | 기존 0505 등록 자료 | `0505-vi-chip-caption.test.mjs` |
+| `0506-vi-report-display.json` | `0506-vi-report-display.mjs` | 작업 33–37 전후 해시·역치환 조각·JSON 칸과 한국어/엔진 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0506-vi-report-display.test.mjs` |

@@ -78,9 +78,12 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
   const list = Array.isArray(items) ? items : [];
   const W = Math.max(240, width);
   const P = 12;            // --space-md 내부 패딩
-  const ROW = 32;          // 1행 높이(≥28)
+  // Report factor descriptions need their own line in both locales. Keep the
+  // compact layout for charts without descriptions (couple entry).
+  const stacked = list.some(it => it && it.keyLabel);
+  const ROW = stacked ? 72 : 32; // 1행 높이(≥28)
   const H = Math.max(96, P * 2 + list.length * ROW); // 최소 높이 96
-  const trackW = Math.round(W * 0.34); // 막대 트랙 폭
+  const trackW = stacked ? W - P * 2 : Math.round(W * 0.34);
   const barH = 16;
 
   if (list.length === 0) {
@@ -94,13 +97,15 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
 
   const rows = sorted.map((row, idx) => {
     const dir = row.dir;
-    const cy = P + idx * ROW + ROW / 2;
+    const top = P + idx * ROW;
+    const cy = top + (stacked ? 50 : ROW / 2);
     const barY = n(cy - barH / 2);
     const barW = n(trackW * DIR_LEN[dir]);
     const label = (row.it && row.it.label) || '';
     const keyLabel = row.it && row.it.keyLabel;
-    const symX = P + trackW + 8;
+    const symX = stacked ? P : P + trackW + 8;
     const labX = symX + 16;
+    const labelY = stacked ? top + 10 : cy;
 
     // 트랙(중립 외곽) + 방향 막대(--chart-bar-* 채움: 라이트 band bg · 다크 band fg).
     const track = `<rect x="${P}" y="${barY}" width="${trackW}" height="${barH}" rx="${barH / 2}" `
@@ -108,16 +113,18 @@ export function sortedBars({ items, ariaLabel, width = 320 } = {}) {
     const bar = `<rect x="${P}" y="${barY}" width="${barW}" height="${barH}" rx="${barH / 2}" `
       + `fill="${DIR_FILL[dir]}"/>`;
     // 방향 기호(색+기호 병기).
-    const sym = `<text x="${symX}" y="${n(cy)}" font-size="13" dominant-baseline="middle" `
+    const sym = `<text x="${symX}" y="${n(labelY)}" font-size="13" dominant-baseline="middle" `
       + `fill="var(${DIR_FG[dir]})">${DIR_SYMBOL[dir]}</text>`;
-    // 축 라벨(+ keyLabel 각주 muted).
+    // Axis and factor use separate text rows, leaving the full chart width for
+    // each label instead of extending a tspan beyond the SVG's right edge.
     const foot = keyLabel
-      ? `<tspan dx="6" font-size="11" fill="var(--color-text-muted)">${esc(keyLabel)}</tspan>`
+      ? `<text x="${labX}" y="${n(top + 30)}" font-size="11" dominant-baseline="middle" `
+        + `fill="var(--color-text-muted)">${esc(keyLabel)}</text>`
       : '';
-    const lab = `<text x="${labX}" y="${n(cy)}" font-size="14" dominant-baseline="middle" `
-      + `fill="var(--color-text)">${esc(label)}${foot}</text>`;
+    const lab = `<text x="${labX}" y="${n(labelY)}" font-size="14" dominant-baseline="middle" `
+      + `fill="var(--color-text)">${esc(label)}</text>`;
 
-    return track + bar + sym + lab;
+    return track + bar + sym + lab + foot;
   }).join('');
 
   return svgRoot({ w: W, h: H, ariaLabel, body: rows });
