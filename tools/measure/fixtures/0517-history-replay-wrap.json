@@ -1,0 +1,12 @@
+{
+  "web/screens/history-detail.js": {
+    "beforeSha256": "2840b0d8125363bb896e7ddf611592c4e6ea9ac3bb5c85574bc16ce058e40dcb",
+    "afterSha256": "5729e44d5e7a783cf4031a88c32f6c2db0cd2619ef0c28d3bd0b4116951beccf",
+    "reverse": [
+      [
+        "    '<div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:12px;\">' +\n    `<span style=\"font-size:14px;font-weight:600;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;\">${esc(r.names)}</span>` +\n    `<span style=\"font-size:13px;color:var(--color-text-faint);margin-left:auto;\">${esc(r.thenLabel)}</span>` +",
+        "    '<div style=\"display:flex;align-items:center;gap:12px;\">' +\n    `<span style=\"font-size:14px;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere;\">${esc(r.names)}</span>` +\n    `<span style=\"font-size:13px;color:var(--color-text-faint);\">${esc(r.thenLabel)}</span>` +"
+      ]
+    ]
+  }
+}
