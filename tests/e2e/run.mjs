@@ -645,6 +645,21 @@ try {
     // Not fitsAt: the warm home has a card row that scrolls sideways on purpose.
     const wide = await p.evaluate(() => [document.documentElement.scrollWidth, Math.round(document.querySelector('[data-act="openMeetup"] > span:last-child').getBoundingClientRect().right)]);
     if (wide[0] > 320 || wide[1] > 320) fail(`home with a long-name group meeting at 320px: page width ${wide[0]}, row arrow ends at ${wide[1]}`);
+    // On person detail at 320px today's score and the meeting date each stay on one line.
+    await p.evaluate((name) => localStorage.setItem('lumi:history', JSON.stringify([{ roomId: 'r1', date: '2026-12-10', memberNicknames: [name, 'WWWWWWWWWWWWWWWWWWWW'], topPairs: [] }])), longName);
+    await go('#/people/p1');
+    await p.waitForFunction(() => document.querySelector('#app').innerText.includes('WWWWWWWWWW'), null, { timeout: 15000 })
+      .catch(() => fail('person detail does not list the meeting'));
+    const lines = await p.evaluate(() => {
+      const spans = [...document.querySelectorAll('#app span')];
+      const tall = (n) => n ? n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).fontSize) : null;
+      return {
+        score: tall(spans.find((n) => n.style.fontSize === '36px')),
+        date: tall(spans.find((n) => !n.children.length && /^\s*2026/.test(n.textContent))),
+        width: document.documentElement.scrollWidth,
+      };
+    });
+    if (!(lines.score < 1.8 && lines.date < 1.8 && lines.width <= 320)) fail(`person detail at 320px (lines in font sizes, page width): ${JSON.stringify(lines)}`);
     ran.push('H');
     await c.close();
   }
