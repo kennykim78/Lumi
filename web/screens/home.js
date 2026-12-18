@@ -310,7 +310,7 @@ export function homeHtml(ctx) {
   const recentBody = recent
     ? '<button type="button" class="act-reset" data-act="openMeetup" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;">' +
       `<div style="width:40px;height:40px;border-radius:12px;background:var(--situation-party);display:flex;align-items:center;justify-content:center;">${sunMiniIcon()}</div>` +
-      `<div style="flex:1;"><div style="font-size:15px;font-weight:600;">${esc(recent.title)}</div><div style="font-size:12.5px;color:var(--color-text-faint);margin-top:2px;">${esc(recent.dateLabel)} · ${esc(recent.scoreLabel)}</div></div>` +
+      `<div style="flex:1;min-width:0;overflow-wrap:anywhere;"><div style="font-size:15px;font-weight:600;">${esc(recent.title)}</div><div style="font-size:12.5px;color:var(--color-text-faint);margin-top:2px;">${esc(recent.dateLabel)} · ${esc(recent.scoreLabel)}</div></div>` +
       '<span style="color:var(--color-text-faint);font-size:18px;">›</span>' +
       '</button>'
     : `<div style="background:var(--color-surface-alt);border-radius:16px;padding:16px 18px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${t('home.emptyRecent')}</div>`;

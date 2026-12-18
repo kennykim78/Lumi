@@ -636,6 +636,15 @@ try {
     await p.waitForFunction((name) => document.querySelector('#app').innerText.includes(name), longName, { timeout: 15000 })
       .catch(() => fail('person detail does not show the long saved name'));
     await fitsAt(p, 'person detail with a 20-character name');
+    // The home row for the last group meeting lists those names; it fits a 320px screen.
+    await p.setViewportSize({ width: 320, height: 640 });
+    await p.evaluate((name) => localStorage.setItem('lumi:history', JSON.stringify([{ roomId: 'r1', date: '2026-12-10', memberNicknames: [name, name, name], topPairs: [{ a: name, b: name, band: 'good', score: 88 }] }])), longName);
+    await go('#/');
+    await p.locator('[data-act="openMeetup"]').waitFor({ timeout: 15000 })
+      .catch(() => fail('home does not show the last group meeting'));
+    // Not fitsAt: the warm home has a card row that scrolls sideways on purpose.
+    const wide = await p.evaluate(() => [document.documentElement.scrollWidth, Math.round(document.querySelector('[data-act="openMeetup"] > span:last-child').getBoundingClientRect().right)]);
+    if (wide[0] > 320 || wide[1] > 320) fail(`home with a long-name group meeting at 320px: page width ${wide[0]}, row arrow ends at ${wide[1]}`);
     ran.push('H');
     await c.close();
   }
