@@ -1422,7 +1422,7 @@
     "price": "Mở báo cáo {price}",
     "pending": "Đang xác nhận thanh toán…",
     "paid": "Báo cáo đã sẵn sàng",
-    "placeholder": "Nội dung báo cáo sắp ra mắt",
+    "placeholder": "Chưa hiển thị được báo cáo. Hãy chờ một chút rồi mở lại màn hình để kiểm tra.",
     "locked": "Thanh toán để xem toàn bộ báo cáo",
     "error": "Chưa hoàn tất thanh toán. Vui lòng thử lại sau",
     "restore": "Khôi phục giao dịch",

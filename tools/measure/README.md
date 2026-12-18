@@ -492,6 +492,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0514-vi-axis-label.test.mjs` | Exact reversal; rejects unregistered edits | current base.css | screen not observed (E2E H covers it) |
 | `0515-vi-share-placeholder.mjs` | Job 108: reverses the vi share-screen placeholder line in i18n/vi.json; runs before 0514 | fixtures/0515-vi-share-placeholder.json | `0515-vi-share-placeholder.test.mjs` |
 | `0515-vi-share-placeholder.test.mjs` | Exact reversal; rejects unregistered edits | current i18n/vi.json | screen not observed |
+| `0516-vi-report-placeholder.mjs` | Job 109: reverses the vi report-failed line in i18n/vi.json; runs before 0515 | fixtures/0516-vi-report-placeholder.json | `0516-vi-report-placeholder.test.mjs` |
+| `0516-vi-report-placeholder.test.mjs` | Exact reversal; rejects unregistered edits | current i18n/vi.json | screen not observed |
 | `0509-ko-nameless.mjs` | 작업 54의 이름 없는 상대 호칭(한국어 리포트)을 이전 바이트로 되돌림. 0508보다 먼저 걷음 | fixtures/0509-ko-nameless.json | `0509-ko-nameless.test.mjs` |
 | `0509-ko-nameless.test.mjs` | 되돌림·미등록 수정 거부 | 현재 app.js | 화면 문장은 브라우저로 1회 확인 |
 | `0508-vi-roster-name.mjs` | 작업 46의 익명 참여자 이름 줄바꿈 CSS를 이전 바이트로 되돌림. 0507보다 먼저 걷음 | fixtures/0508-vi-roster-name.json | `0508-vi-roster-name.test.mjs` |

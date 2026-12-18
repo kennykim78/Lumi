@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeViReportPlaceholder } from './0516-vi-report-placeholder.mjs';
 
 export const sharePlaceholderHash = source => createHash('sha256').update(source).digest('hex');
 export const sharePlaceholderRows = JSON.parse(readFileSync(new URL('./fixtures/0515-vi-share-placeholder.json', import.meta.url), 'utf8'));
 
 export function beforeViSharePlaceholder(file, source, { ifCurrent = false } = {}) {
+  source = beforeViReportPlaceholder(file, source, { ifCurrent: true });
   const row = sharePlaceholderRows[file];
   if (!row) return source;
   // Older copy layers also pass the parsed dictionary.

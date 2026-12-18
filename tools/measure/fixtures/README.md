@@ -168,6 +168,7 @@
 | `0513-resume-fields.json` | `0513-resume-fields.mjs` | Job 72: app.js hashes before/after, 1 reverse hunk | diff against HEAD 371c2cd4, LF | `0513-resume-fields.test.mjs` |
 | `0514-vi-axis-label.json` | `0514-vi-axis-label.mjs` | Job 80: base.css hashes before/after, 1 reverse hunk | diff against HEAD 2fda0218, LF | `0514-vi-axis-label.test.mjs` |
 | `0515-vi-share-placeholder.json` | `0515-vi-share-placeholder.mjs` | Job 108: i18n/vi.json hashes before/after, 1 reverse hunk | diff against HEAD d90f9d8f, LF | `0515-vi-share-placeholder.test.mjs` |
+| `0516-vi-report-placeholder.json` | `0516-vi-report-placeholder.mjs` | Job 109: i18n/vi.json hashes before/after, 1 reverse hunk | diff against HEAD e7ef0754, LF | `0516-vi-report-placeholder.test.mjs` |
 | `0509-ko-nameless.json` | `0509-ko-nameless.mjs` | 작업 54 app.js 전후 해시·역치환 조각 3 | HEAD ec0dd3bf 와의 차이, LF | `0509-ko-nameless.test.mjs` |
 | `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |

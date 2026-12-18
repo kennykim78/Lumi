@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeViReportPlaceholder } from './0516-vi-report-placeholder.mjs';
 import { sharePlaceholderRows, sharePlaceholderHash, beforeViSharePlaceholder } from './0515-vi-share-placeholder.mjs';
 
 test('0515 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, row] of Object.entries(sharePlaceholderRows)) {
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+    const current = beforeViReportPlaceholder(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
     assert.doesNotMatch(current, /\r/, file);
     const old = beforeViSharePlaceholder(file, current);
     assert.equal(sharePlaceholderHash(old), row.beforeSha256, file);

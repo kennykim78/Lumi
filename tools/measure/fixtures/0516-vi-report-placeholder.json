@@ -1,0 +1,16 @@
+{
+  "i18n/vi.json": {
+    "beforeSha256": "1506cf002111f237fdb22a8811cd5c7cfe3a03093fcefc79d5e71da36bd44f9c",
+    "afterSha256": "0b51c2cf9d9ea90d98bca579bb14e4a3de251dbc3495faadafb58d3bbcfaba8e",
+    "reverse": [
+      [
+        "\"Chưa hiển thị được báo cáo. Hãy chờ một chút rồi mở lại màn hình để kiểm tra.\"",
+        "\"Nội dung báo cáo sắp ra mắt\""
+      ]
+    ],
+    "leaf": {
+      "old": "Nội dung báo cáo sắp ra mắt",
+      "next": "Chưa hiển thị được báo cáo. Hãy chờ một chút rồi mở lại màn hình để kiểm tra."
+    }
+  }
+}
