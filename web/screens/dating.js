@@ -213,5 +213,6 @@ export function mountDating(container, ctx, handlers = {}) {
   const pendingSlot = container.querySelector('[data-slot="pending"]');
   if (pendingSlot && Array.isArray(handlers.pendingBlocks) && handlers.pendingBlocks.length) {
     pendingSlot.replaceChildren(...handlers.pendingBlocks.filter(Boolean));
+    pendingSlot.style.display = 'contents'; // 주입 카드가 결과 열의 간격을 그대로 받는다(감싼 칸은 상자 0)
   }
 }

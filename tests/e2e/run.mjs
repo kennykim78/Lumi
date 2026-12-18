@@ -484,6 +484,17 @@ try {
     await go('#/couple?s=date&p=p1');
     await p.waitForFunction(() => document.querySelector('[data-role="partnerBirth"]')?.value === '1993.11.08', null, { timeout: 15000 })
       .catch(() => fail('vi date lens does not prefill the saved partner birth date'));
+    // The two cards injected into the date result keep the same spacing as the rest of the column.
+    await p.locator('[data-act="submit"]').click({ timeout: 10000 });
+    await p.locator('[data-slot="pending"] > *').nth(1).waitFor({ timeout: 15000 });
+    const gaps = await p.evaluate(() => {
+      const slot = document.querySelector('[data-slot="pending"]');
+      const [a, b] = slot.children;
+      const prev = slot.previousElementSibling.getBoundingClientRect();
+      const ra = a.getBoundingClientRect();
+      return [ra.top - prev.bottom, b.getBoundingClientRect().top - ra.bottom].map(Math.round);
+    });
+    if (gaps[0] !== 26 || gaps[1] !== 26) fail(`vi date result: gaps around the injected cards are ${gaps}, expected 26`);
     await go('#/couple?s=bond&p=p1');
     await p.locator('[data-act="submit"]').click({ timeout: 10000 });
     await p.locator('[data-act="report"]').waitFor({ timeout: 10000 });
@@ -613,6 +624,18 @@ try {
       errors: [...document.querySelectorAll('#app .feedback-field-error, #app [aria-invalid="true"], #app .form-note:not([hidden])')].map((n) => n.outerHTML.slice(0, 120)),
     }));
     if (viUnknown.value !== '' || viUnknown.errors.length) fail(`vi date lens with an unknown p=: ${JSON.stringify(viUnknown)}`);
+    // A saved name of the longest typed length (20) stays inside a 360px screen.
+    const longName = '가나다라마바사아자차카타파하가나다라마바';
+    await p.setViewportSize({ width: 360, height: 740 });
+    await p.evaluate((name) => {
+      const people = JSON.parse(localStorage.getItem('lumi:people'));
+      people.find((x) => x.id === 'p1').nickname = name;
+      localStorage.setItem('lumi:people', JSON.stringify(people));
+    }, longName);
+    await go('#/people/p1');
+    await p.waitForFunction((name) => document.querySelector('#app').innerText.includes(name), longName, { timeout: 15000 })
+      .catch(() => fail('person detail does not show the long saved name'));
+    await fitsAt(p, 'person detail with a 20-character name');
     ran.push('H');
     await c.close();
   }

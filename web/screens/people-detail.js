@@ -63,7 +63,7 @@ function signalBody(signal, copyLabel) {
       `<div style="display:flex;align-items:baseline;gap:7px;"><span style="width:9px;height:9px;border-radius:50%;background:${bandFg(s.band)};"></span><span style="font-size:36px;font-weight:300;line-height:1;">${esc(t('personDetail.todayScore', { score: s.score }))}</span></div>` +
       '</div>' +
       (s.ment
-        ? `<div style="background:var(--token-good-bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;"><span style="font-size:14px;flex:1;line-height:1.5;">${esc(s.ment)}</span><button data-act="copy" class="tap-hit" style="border:1px solid var(--people-detail-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;cursor:pointer;flex:none;">${esc(copyLabel)}</button></div>`
+        ? `<div style="background:var(--token-good-bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;"><span style="font-size:14px;flex:1;line-height:1.5;min-width:0;overflow-wrap:anywhere;">${esc(s.ment)}</span><button data-act="copy" class="tap-hit" style="border:1px solid var(--people-detail-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;cursor:pointer;flex:none;">${esc(copyLabel)}</button></div>`
         : '')
     );
   }
@@ -169,7 +169,7 @@ export function peopleDetailHtml(ctx) {
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
         <div style="padding:32px 24px 4px;display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${t('nav.people')}</span><span style="width:18px;"></span></div>
         <div style="padding:12px 24px 28px;display:flex;flex-direction:column;gap:20px;">
-          <div style="display:flex;align-items:center;gap:14px;"><div style="width:56px;height:56px;border-radius:50%;background:var(--token-good-bg);color:var(--token-good-fg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;">${esc(header.avatarInitial)}</div><div><div style="font-size:22px;font-weight:600;">${esc(header.name)}</div>${header.subLabel ? `<div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">${esc(header.subLabel)}</div>` : ''}</div></div>
+          <div style="display:flex;align-items:center;gap:14px;"><div style="width:56px;height:56px;border-radius:50%;background:var(--token-good-bg);color:var(--token-good-fg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;flex:none;">${esc(header.avatarInitial)}</div><div style="min-width:0;overflow-wrap:anywhere;"><div style="font-size:22px;font-weight:600;">${esc(header.name)}</div>${header.subLabel ? `<div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">${esc(header.subLabel)}</div>` : ''}</div></div>
 
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;">
             ${signalBody(c.signal, c.copyLabel)}
