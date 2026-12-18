@@ -2594,7 +2594,8 @@ async function buildWorkCtx(person, date, scenarioPack, focusKey = '', detail = 
 
   const headline =
     ranking.length > 0
-      ? t('result.work.headline', { name: ranking[0].name })
+      // The headline adds 「님」, so a nameless coworker takes the report's word, not the list label.
+      ? t('result.work.headline', { name: ranking[0].name === t('people.anonymous') ? reportNameLabels().otherLabel : ranking[0].name })
       : t('result.work.headlineEmpty');
 
   return {
@@ -2672,7 +2673,7 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, partner, sig
     ment: mentCell ? resolveMentText(pickMentField(mentCell, ['line', 'copy']), sentencePersonName(sentenceName)) : '',
     _mentCopy: mentCell ? resolveMentText(pickMentField(mentCell, ['copy', 'line']), sentencePersonName(sentenceName)) : '',
     copyLabel: t('signal.action.copyLong'),
-    ctaLabel: t('result.friend.cta', { name: sentenceName }),
+    ctaLabel: t('result.friend.cta', { name: sentencePersonName(sentenceName) }),
     // 컴프 3a 관계 리포트 CTA(인라인 티저 대체) — 조사 해소(와/과)는 화면 직전 로케일 처리.
     reportCtaLabel: applyLocaleText(
       t('result.friend.reportCta', { name: sentencePersonName(sentenceName) }),
@@ -3712,7 +3713,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
   //   engine/template.js fillTemplate 이 `nickname || id` 로 폴백해 **서버 memberId 가 본문에 노출**됐다.
   //   표시명만 채운다(id·시드·캐시 키 무접촉 — sortedKey 는 p.id 로 계산 · 결정론 불변).
   if (!selfP.nickname) selfP = personFromRaw({ ...selfP, nickname: selfDisplayName() });
-  if (!partnerP.nickname) partnerP = personFromRaw({ ...partnerP, nickname: t('people.anonymous') });
+  if (!partnerP.nickname) partnerP = personFromRaw({ ...partnerP, nickname: reportNameLabels().otherLabel });
 
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };

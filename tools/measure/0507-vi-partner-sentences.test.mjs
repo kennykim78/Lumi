@@ -194,6 +194,7 @@ test('ko friend contexts/HTML and saved detail contexts remain byte-identical to
       const actual = await current.buildFriendCtx(args);
       const expected = await old.buildFriendCtx(args);
       // Job 54: the report button uses the same name as the ment line (trimmed; nameless = 「이 사람」, not 「이름 없음」).
+      expected.ctaLabel = t('result.friend.cta', { name: (nickname || '').trim() || '이 사람' });
       expected.reportCtaLabel = applyLocaleText(t('result.friend.reportCta', { name: (nickname || '').trim() || '이 사람' }), 'ko');
       assert.equal(JSON.stringify(actual), JSON.stringify(expected));
       assert.equal(friendHtml(actual), friendHtml(expected));

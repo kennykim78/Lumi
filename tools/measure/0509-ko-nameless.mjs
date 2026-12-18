@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeKoNamelessMore } from './0510-ko-nameless-more.mjs';
 
 export const namelessHash = source => createHash('sha256').update(source).digest('hex');
 export const namelessRows = JSON.parse(readFileSync(new URL('./fixtures/0509-ko-nameless.json', import.meta.url), 'utf8'));
 
 export function beforeKoNameless(file, source, { ifCurrent = false } = {}) {
+  source = beforeKoNamelessMore(file, source, { ifCurrent: true });
   const row = namelessRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = namelessHash(source);

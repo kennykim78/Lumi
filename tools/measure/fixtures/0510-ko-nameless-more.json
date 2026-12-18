@@ -1,0 +1,20 @@
+{
+  "web/app.js": {
+    "beforeSha256": "14a7dc3293aafa0fe02e28fb9f2e2036e9ec7c956e2963f85d71d7354a60387c",
+    "afterSha256": "fefd70b5edb6c9dfe2e3bf983a7977e3be839ab4f67456f64e859216679479b0",
+    "reverse": [
+      [
+        "  if (!partnerP.nickname) partnerP = personFromRaw({ ...partnerP, nickname: reportNameLabels().otherLabel });",
+        "  if (!partnerP.nickname) partnerP = personFromRaw({ ...partnerP, nickname: t('people.anonymous') });"
+      ],
+      [
+        "      // The headline adds 「님」, so a nameless coworker takes the report's word, not the list label.\n      ? t('result.work.headline', { name: ranking[0].name === t('people.anonymous') ? reportNameLabels().otherLabel : ranking[0].name })",
+        "      ? t('result.work.headline', { name: ranking[0].name })"
+      ],
+      [
+        "    ctaLabel: t('result.friend.cta', { name: sentencePersonName(sentenceName) }),",
+        "    ctaLabel: t('result.friend.cta', { name: sentenceName }),"
+      ]
+    ]
+  }
+}
