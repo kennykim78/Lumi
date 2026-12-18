@@ -455,6 +455,16 @@ try {
       await go(`#/people/${id}`);
       await clean(`person detail ${id}`, label);
     }
+    // Room pair: the guest joins without a name, and the unlocked result replaces the half result.
+    await go('#/couple?s=bond');
+    const created = p.waitForResponse((r) => r.url().includes('action=create'), { timeout: 15000 });
+    await p.locator('[data-act="soloStart"]').click({ timeout: 10000 });
+    const { roomId } = await (await created).json();
+    await fetch(`http://127.0.0.1:${PORT}/api/room.php?action=join`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roomId, birth: '1993-11-08' }),
+    });
+    await clean('room pair unlock', i18n.couple.unlocked); // only the unlocked screen has this badge
+    await clean('room pair result', i18n.report.names.other);
     ran.push('H');
     await c.close();
   }
