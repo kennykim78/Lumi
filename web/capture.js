@@ -179,7 +179,8 @@ export function renderShareCard(canvas, data = {}) {
     } else if (it.type === 'head') {
       ctx.fillStyle = tk.text;
       ctx.font = `600 ${headSize}px ${ff}`;
-      headLines.forEach((ln, i) => ctx.fillText(ln, cx, cursor + i * headLH + headSize * 0.75));
+      // 공백 없는 긴 표시명 한 줄은 좌우 여백 안으로 좁혀 그린다(짧은 줄은 그대로).
+      headLines.forEach((ln, i) => ctx.fillText(ln, cx, cursor + i * headLH + headSize * 0.75, contentW));
     } else if (it.type === 'sub') {
       ctx.fillStyle = tk.textMuted || tk.text;
       ctx.font = `400 ${subSize}px ${ff}`;
