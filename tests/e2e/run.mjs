@@ -407,6 +407,10 @@ try {
     await clean('work result', '동료와 일하기 좋은 정도');
     await p.evaluate(() => { location.hash = '#/people'; });
     await clean('saved people', i18n.people.anonymous);
+    for (const id of ['p1', 'p2']) {
+      await p.evaluate((h) => { location.hash = h; }, `#/people/${id}`);
+      await clean(`person detail ${id}`, '지난 7일 궁합');
+    }
     ran.push('G');
     await c.close();
   }
