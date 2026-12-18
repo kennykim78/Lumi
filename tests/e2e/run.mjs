@@ -216,6 +216,13 @@ try {
 
   await page.setViewportSize({ width: 320, height: 800 });
   await fitsAt(page, 'kr couple steps');
+  // KR today and the saved/ritual/settings screens at 320px (the couple steps above left entries).
+  for (const route of ['today', 'history', 'people', 'ritual', 'settings']) {
+    await page.evaluate((r) => { location.hash = '#/' + r; }, route);
+    await page.waitForTimeout(1500);
+    if (!(await page.locator('#app').innerText()).trim()) fail(`kr ${route} rendered nothing`);
+    await fitsAt(page, `kr ${route}`);
+  }
 
   ran.push('B');
 
