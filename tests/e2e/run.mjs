@@ -521,6 +521,39 @@ try {
       return field && field.offsetParent && field.value === '1990.05.05';
     }, null, { timeout: 15000 })
       .catch(() => fail('vi date lens loses the typed partner birth date on result -> back'));
+    // 결과에서 새로고침한 뒤 뒤로 가도 친 생일이 남는다(p= 의 저장 생일로 돌아가지 않는다).
+    const submit = async () => {
+      await p.locator('[data-act="submit"]').click({ timeout: 10000 });
+      await p.locator('[data-act="submit"]').waitFor({ state: 'hidden', timeout: 15000 });
+    };
+    const reloadBack = async (where, want) => {
+      await p.reload({ waitUntil: 'networkidle' });
+      await p.locator('[data-act="submit"]').waitFor({ state: 'hidden', timeout: 15000 });
+      await p.locator('#app [data-act="back"]:visible').first().click({ timeout: 10000 });
+      await p.waitForFunction((w) => Object.entries(w).every(([role, v]) => {
+        const field = document.querySelector(`[data-role="${role}"]`);
+        return field && field.offsetParent && field.value === v;
+      }), want, { timeout: 15000 })
+        .catch(async () => fail(`vi ${where} loses the typed birth date after reload -> back: ${await p.evaluate(() => [...document.querySelectorAll('#app [data-role]')].map((n) => `${n.dataset.role}=${n.value}`).join(' '))}`));
+    };
+    const leave = async () => {
+      await go('#/people');
+      await p.waitForFunction(() => !document.querySelector('[data-role]'), null, { timeout: 15000 });
+    };
+    await submit();
+    await reloadBack('date lens', { partnerBirth: '1990.05.05' });
+    await leave();
+    await go('#/couple?s=bond&p=p1');
+    await p.locator('[data-role="friendBirth"]').fill('1990.05.05', { timeout: 15000 });
+    await submit();
+    await reloadBack('bond lens', { friendBirth: '1990.05.05' });
+    await leave();
+    await go('#/couple?s=bond');
+    await p.locator('[data-mode="pair"]').first().click({ timeout: 15000 });
+    await p.locator('[data-role="birthA"]').fill('1990.05.05', { timeout: 15000 });
+    await p.locator('[data-role="birthB"]').fill('1992.07.07', { timeout: 15000 });
+    await submit();
+    await reloadBack('two-friends lens', { birthA: '1990.05.05', birthB: '1992.07.07' });
     // p= 가 없는 id 면 date 상대 칸은 빈 채로, 오류 표시 없이 뜬다.
     await go('#/people');
     await p.waitForFunction(() => !document.querySelector('[data-role="partnerBirth"]'), null, { timeout: 15000 });

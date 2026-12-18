@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeResumeFields } from './0513-resume-fields.mjs';
 
 export const datePrefillHash = source => createHash('sha256').update(source).digest('hex');
 export const datePrefillRows = JSON.parse(readFileSync(new URL('./fixtures/0512-date-prefill.json', import.meta.url), 'utf8'));
 
 export function beforeDatePrefill(file, source, { ifCurrent = false } = {}) {
+  source = beforeResumeFields(file, source, { ifCurrent: true });
   const row = datePrefillRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = datePrefillHash(source);

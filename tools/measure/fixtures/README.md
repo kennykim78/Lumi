@@ -165,6 +165,7 @@
 | `0510-ko-nameless-more.json` | `0510-ko-nameless-more.mjs` | 작업 55·58 app.js 전후 해시·역치환 조각 3 | HEAD f0986a04 와의 차이, LF | `0510-ko-nameless-more.test.mjs` |
 | `0511-vi-nameless.json` | `0511-vi-nameless.mjs` | Job 60: app.js hashes before/after, 4 reverse hunks | diff against HEAD f67a5e21, LF | `0511-vi-nameless.test.mjs` |
 | `0512-date-prefill.json` | `0512-date-prefill.mjs` | Job 65b: app.js hashes before/after, 1 reverse hunk | diff against HEAD 843c1c13, LF | `0512-date-prefill.test.mjs` |
+| `0513-resume-fields.json` | `0513-resume-fields.mjs` | Job 72: app.js hashes before/after, 1 reverse hunk | diff against HEAD 371c2cd4, LF | `0513-resume-fields.test.mjs` |
 | `0509-ko-nameless.json` | `0509-ko-nameless.mjs` | 작업 54 app.js 전후 해시·역치환 조각 3 | HEAD ec0dd3bf 와의 차이, LF | `0509-ko-nameless.test.mjs` |
 | `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |

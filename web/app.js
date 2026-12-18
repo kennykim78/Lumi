@@ -4118,8 +4118,16 @@ function renderCoupleEntry(situation, query = {}) {
     if (!open) return;
     const st = resumeLoad('couple');
     if (!st || (st.s || '') !== (situation || '')) return;
-    if (st.mode === 'partner' && st.b) revealWithPartner(st.b);
-    else if (st.mode === 'pair' && st.a && st.b) revealPair(st.a, st.b);
+    // Put the resumed input back into the form too, so result -> back shows it, not p='s saved date.
+    if (st.mode === 'partner' && st.b) {
+      setEntryOverlay(formHost, situation === 'date' ? 'partnerBirth' : 'friendBirth', st.b);
+      revealWithPartner(st.b);
+    } else if (st.mode === 'pair' && st.a && st.b) {
+      preserved.birthA = st.a;
+      preserved.birthB = st.b;
+      mountBond('pair');
+      revealPair(st.a, st.b);
+    }
   };
 
   if (situation === 'date') {

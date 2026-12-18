@@ -1,0 +1,23 @@
+// Job 72: reverse the resumed couple form fields before older source locks.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+export const resumeFieldsHash = source => createHash('sha256').update(source).digest('hex');
+export const resumeFieldsRows = JSON.parse(readFileSync(new URL('./fixtures/0513-resume-fields.json', import.meta.url), 'utf8'));
+
+export function beforeResumeFields(file, source, { ifCurrent = false } = {}) {
+  const row = resumeFieldsRows[file];
+  if (!row || typeof source !== 'string') return source;
+  const digest = resumeFieldsHash(source);
+  if (digest === row.beforeSha256) return source;
+  if (ifCurrent && !row.reverse.every(([next]) => source.split(next).length === 2)) return source;
+  if (!ifCurrent) assert.equal(digest, row.afterSha256, '0513 registered file: ' + file);
+  let before = source;
+  for (const [next, old] of row.reverse) {
+    assert.equal(before.split(next).length, 2, '0513 registered hunk: ' + file);
+    before = before.replace(next, () => old);
+  }
+  if (digest === row.afterSha256) assert.equal(resumeFieldsHash(before), row.beforeSha256, '0513 restored file: ' + file);
+  return before;
+}

@@ -1,0 +1,12 @@
+{
+  "web/app.js": {
+    "beforeSha256": "286ea9789b347a19fb408930510b67f09d7dc2fd6bb2807980ee01380be266f1",
+    "afterSha256": "4a22a2ce0466ea315c96d0eb887337b12c09fc91072b2f6b9e09ad6c0de772f4",
+    "reverse": [
+      [
+        "    // Put the resumed input back into the form too, so result -> back shows it, not p='s saved date.\n    if (st.mode === 'partner' && st.b) {\n      setEntryOverlay(formHost, situation === 'date' ? 'partnerBirth' : 'friendBirth', st.b);\n      revealWithPartner(st.b);\n    } else if (st.mode === 'pair' && st.a && st.b) {\n      preserved.birthA = st.a;\n      preserved.birthB = st.b;\n      mountBond('pair');\n      revealPair(st.a, st.b);\n    }\n  };\n\n",
+        "    if (st.mode === 'partner' && st.b) revealWithPartner(st.b);\n    else if (st.mode === 'pair' && st.a && st.b) revealPair(st.a, st.b);\n  };\n\n"
+      ]
+    ]
+  }
+}
