@@ -400,6 +400,13 @@ try {
     await p.evaluate(() => { location.hash = '#/couple?s=bond&p=p1'; });
     await passCoupleEntry(p);
     await clean('couple result', '두 사람의 궁합');
+    // date 진입: v2 상대 칸에 저장한 생일이 채워진다(주입 상대라 칸은 숨은 채 — 값만 본다).
+    await p.evaluate(() => { location.hash = '#/people'; }); // 앞 방문의 상대 칸이 남아 통과하는 것을 막는다
+    await p.waitForFunction(() => !document.querySelector('#app .v2-skeleton__target-input'), null, { timeout: 15000 });
+    await p.evaluate(() => { location.hash = '#/couple?s=date&p=p1'; });
+    await p.waitForFunction(() => location.hash.startsWith('#/v2/couple')
+      && document.querySelector('#app .v2-skeleton__target-input')?.value === '1993.11.08', null, { timeout: 15000 })
+      .catch(() => fail('kr date lens does not fill the saved partner birth date on the v2 couple screen'));
     await p.evaluate(() => { location.hash = '#/today?s=work'; });
     await p.getByText('발표와 보고를 해요').click({ timeout: 10000 });
     await clean('work drawer', '조심할 점');
