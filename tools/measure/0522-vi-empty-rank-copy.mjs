@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeMeetupsEmptyCopy } from './0523-ko-meetups-empty.mjs';
 
 export const viEmptyRankHash = source => createHash('sha256').update(source).digest('hex');
 export const viEmptyRankRows = JSON.parse(readFileSync(new URL('./fixtures/0522-vi-empty-rank-copy.json', import.meta.url), 'utf8'));
 
 export function beforeViEmptyRankCopy(file, source, { ifCurrent = false } = {}) {
+  source = beforeMeetupsEmptyCopy(file, source, { ifCurrent: true });
   const row = viEmptyRankRows[file];
   if (!row) return source;
   // The older copy ledgers compare parsed JSON: put the previous sentence back in the object too.

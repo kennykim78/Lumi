@@ -1,0 +1,12 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "8c23fe32daaa1b22004e3585fcf117bc586087df1e83eefa8f9fa918f6cbeb83",
+    "afterSha256": "e857959a8dd3301ecbaae697e707690a861ec64a0b3184f44c9f1c72798f7e9c",
+    "reverse": [
+      [
+        "    \"meetupsEmpty\": \"아직 함께한 모임이 없어요. 모임 궁합에서 만나면 여기에 쌓여요.\",\n",
+        "    \"meetupsEmpty\": \"아직 함께한 모임이 없어요 · 모임 궁합에서 만나면 여기에 쌓여요\",\n"
+      ]
+    ]
+  }
+}
