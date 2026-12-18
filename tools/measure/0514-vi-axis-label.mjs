@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeViSharePlaceholder } from './0515-vi-share-placeholder.mjs';
 
 export const axisLabelHash = source => createHash('sha256').update(source).digest('hex');
 export const axisLabelRows = JSON.parse(readFileSync(new URL('./fixtures/0514-vi-axis-label.json', import.meta.url), 'utf8'));
 
 export function beforeViAxisLabel(file, source, { ifCurrent = false } = {}) {
+  source = beforeViSharePlaceholder(file, source, { ifCurrent: true });
   const row = axisLabelRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = axisLabelHash(source);

@@ -1,0 +1,16 @@
+{
+  "i18n/vi.json": {
+    "beforeSha256": "d14ab26c0eec8cb9145b727f488e52d5b62a169da6825dedaade608175ec9718",
+    "afterSha256": "1506cf002111f237fdb22a8811cd5c7cfe3a03093fcefc79d5e71da36bd44f9c",
+    "reverse": [
+      [
+        "    \"placeholder\": \"Chưa có kết quả để chia sẻ. Bạn hãy xem độ hợp hai người hoặc độ hợp nhóm để có kết quả, rồi chia sẻ.\",\n",
+        "    \"placeholder\": \"Thẻ chia sẻ sắp ra mắt\",\n"
+      ]
+    ],
+    "leaf": {
+      "next": "Chưa có kết quả để chia sẻ. Bạn hãy xem độ hợp hai người hoặc độ hợp nhóm để có kết quả, rồi chia sẻ.",
+      "old": "Thẻ chia sẻ sắp ra mắt"
+    }
+  }
+}
