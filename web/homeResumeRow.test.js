@@ -83,7 +83,16 @@ async function device(seed, { width = 430, height = 932 } = {}) {
 /** 홈이 서고(상황 타일 · 케미 보드 CTA) 비동기 두 번째 그리기 · v2 옷 로드까지 가라앉은 뒤. */
 async function openHome(d) {
   await d.page.goto(`${ENV.base}/public/index.html#/`);
-  await d.page.waitForSelector('[data-act="createRoom"]');
+  try {
+    await d.page.waitForSelector('[data-act="createRoom"]');
+  } catch (error) {
+    /* 시한을 넘기면 부팅 상태를 실패 글에 붙인다(12/18 전수에서 한 번 넘겼고 단독은 통과 — 원인 미확인). */
+    const seen = await d.page.evaluate(() => ({
+      ready: document.readyState, hash: location.hash, loaded: performance.getEntriesByType('resource').length,
+      app: (document.querySelector('#app')?.innerText || '').slice(0, 120),
+    })).catch((e) => String(e.message));
+    throw new Error(`${error.message}\nboot state: ${JSON.stringify({ seen, errors: d.errors })}`, { cause: error });
+  }
   await d.page.waitForFunction(() => [...document.styleSheets].every((s) => { try { void s.cssRules; return true; } catch { return false; } }));
   await d.page.waitForTimeout(700);
 }
