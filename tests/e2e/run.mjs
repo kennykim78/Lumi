@@ -564,6 +564,17 @@ try {
     await p.locator('[data-role="birthB"]').fill('1992.07.07', { timeout: 15000 });
     await submit();
     await reloadBack('two-friends lens', { birthA: '1990.05.05', birthB: '1992.07.07' });
+    // bond 렌즈: p= 가 생일 없는 저장 인물이거나 없는 id 면 친구 칸은 빈 채로, 오류 표시 없이 뜬다.
+    for (const id of ['p3', 'nobody']) {
+      await leave();
+      await go(`#/couple?s=bond&p=${id}`);
+      await p.locator('[data-role="friendBirth"]').waitFor({ timeout: 15000 });
+      const bond = await p.evaluate(() => ({
+        value: document.querySelector('[data-role="friendBirth"]').value,
+        errors: [...document.querySelectorAll('#app .feedback-field-error, #app [aria-invalid="true"], #app .form-note:not([hidden])')].map((n) => n.outerHTML.slice(0, 120)),
+      }));
+      if (bond.value !== '' || bond.errors.length) fail(`vi bond lens with p=${id}: ${JSON.stringify(bond)}`);
+    }
     // p= 가 없는 id 면 date 상대 칸은 빈 채로, 오류 표시 없이 뜬다.
     await go('#/people');
     await p.waitForFunction(() => !document.querySelector('[data-role="partnerBirth"]'), null, { timeout: 15000 });
