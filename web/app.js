@@ -4154,6 +4154,9 @@ function renderCoupleEntry(situation, query = {}) {
       }
     );
     formHost.appendChild(note);
+    // #/couple?p=<id>: prefill the saved partner's birth date, as the bond lens does (display only).
+    const preP = query && query.p ? listPeople().find((p) => p && p.id === query.p) : null;
+    if (preP && /^\d{4}-\d{2}-\d{2}$/.test(String(preP.birth || ''))) setEntryOverlay(formHost, 'partnerBirth', preP.birth);
     resumeIfOpen();
     return wrap;
   }

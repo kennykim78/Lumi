@@ -437,6 +437,10 @@ try {
       const hit = (await p.locator('#app').innerText()).match(inSentence);
       if (hit) fail(`vi nameless ${where} puts the list label in a sentence: "${hit[0]}"`);
     };
+    // The date lens prefills the saved partner's birth date (display only), like the bond lens.
+    await go('#/couple?s=date&p=p1');
+    await p.waitForFunction(() => document.querySelector('[data-role="partnerBirth"]')?.value === '1993.11.08', null, { timeout: 15000 })
+      .catch(() => fail('vi date lens does not prefill the saved partner birth date'));
     await go('#/couple?s=bond&p=p1');
     await p.locator('[data-act="submit"]').click({ timeout: 10000 });
     await p.locator('[data-act="report"]').waitFor({ timeout: 10000 });

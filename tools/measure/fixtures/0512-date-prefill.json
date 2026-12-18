@@ -1,0 +1,12 @@
+{
+  "web/app.js": {
+    "beforeSha256": "31eb673f9da6079dd54c1b16d9c49027621453486a015ad16f31324212272cb2",
+    "afterSha256": "286ea9789b347a19fb408930510b67f09d7dc2fd6bb2807980ee01380be266f1",
+    "reverse": [
+      [
+        "    formHost.appendChild(note);\n    // #/couple?p=<id>: prefill the saved partner's birth date, as the bond lens does (display only).\n    const preP = query && query.p ? listPeople().find((p) => p && p.id === query.p) : null;\n    if (preP && /^\\d{4}-\\d{2}-\\d{2}$/.test(String(preP.birth || ''))) setEntryOverlay(formHost, 'partnerBirth', preP.birth);\n    resumeIfOpen();\n    return wrap;\n  }\n",
+        "    formHost.appendChild(note);\n    resumeIfOpen();\n    return wrap;\n  }\n"
+      ]
+    ]
+  }
+}
