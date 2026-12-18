@@ -1,0 +1,12 @@
+{
+  "web/screens/history-detail.js": {
+    "beforeSha256": "5729e44d5e7a783cf4031a88c32f6c2db0cd2619ef0c28d3bd0b4116951beccf",
+    "afterSha256": "66d2928bc8b96adc98ae7c7897aaa5453fc7cf07524d77b12513c52c6d977ded",
+    "reverse": [
+      [
+        "    '<div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1;min-width:0;\">' +\n    `<span style=\"font-size:14px;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;\">${esc(p.names)}</span>` +\n    '<div style=\"display:flex;align-items:center;gap:12px;margin-left:auto;\">' +\n    `<span style=\"font-size:11px;color:${bandFg(p.band)};background:${bandBg(p.band)};padding:2px 9px;border-radius:999px;font-weight:600;\">${esc(p.bandLabel)}</span>` +\n    `<div style=\"display:flex;align-items:center;gap:6px;\"><span style=\"width:8px;height:8px;border-radius:50%;background:${bandFg(p.band)};\"></span><span style=\"font-size:20px;font-weight:300;width:30px;text-align:right;\">${esc(p.score)}</span></div>` +\n    '</div>' +\n    '</div>' +\n",
+        "    `<span style=\"font-size:14px;flex:1;min-width:0;overflow-wrap:anywhere;\">${esc(p.names)}</span>` +\n    `<span style=\"font-size:11px;color:${bandFg(p.band)};background:${bandBg(p.band)};padding:2px 9px;border-radius:999px;font-weight:600;\">${esc(p.bandLabel)}</span>` +\n    `<div style=\"display:flex;align-items:center;gap:6px;\"><span style=\"width:8px;height:8px;border-radius:50%;background:${bandFg(p.band)};\"></span><span style=\"font-size:20px;font-weight:300;width:30px;text-align:right;\">${esc(p.score)}</span></div>` +\n"
+      ]
+    ]
+  }
+}

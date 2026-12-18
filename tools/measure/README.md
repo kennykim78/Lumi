@@ -496,6 +496,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0516-vi-report-placeholder.test.mjs` | Exact reversal; rejects unregistered edits | current i18n/vi.json | screen not observed |
 | `0517-history-replay-wrap.mjs` | Job 113: reverses the wrapping comparison row in web/screens/history-detail.js; runs before 0516 | fixtures/0517-history-replay-wrap.json | `0517-history-replay-wrap.test.mjs` |
 | `0517-history-replay-wrap.test.mjs` | Exact reversal; rejects unregistered edits | current history-detail.js | screen checked by a 320px walk, not by this test |
+| `0518-history-pair-wrap.mjs` | Job 114: reverses the wrapping top-pairs row in web/screens/history-detail.js; runs before 0517 | fixtures/0518-history-pair-wrap.json
+| `0518-history-pair-wrap.test.mjs` | Exact reversal; rejects unregistered edits | current history-detail.js | screen checked by a 320px walk, not by this test |
 | `0509-ko-nameless.mjs` | 작업 54의 이름 없는 상대 호칭(한국어 리포트)을 이전 바이트로 되돌림. 0508보다 먼저 걷음 | fixtures/0509-ko-nameless.json | `0509-ko-nameless.test.mjs` |
 | `0509-ko-nameless.test.mjs` | 되돌림·미등록 수정 거부 | 현재 app.js | 화면 문장은 브라우저로 1회 확인 |
 | `0508-vi-roster-name.mjs` | 작업 46의 익명 참여자 이름 줄바꿈 CSS를 이전 바이트로 되돌림. 0507보다 먼저 걷음 | fixtures/0508-vi-roster-name.json | `0508-vi-roster-name.test.mjs` |

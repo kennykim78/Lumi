@@ -61,9 +61,13 @@ function pairRow(p) {
   return (
     '<div style="display:flex;align-items:center;gap:12px;">' +
     `<span style="font-size:12px;color:var(--color-text-faint);font-weight:600;width:16px;">${esc(p.rank)}</span>` +
-    `<span style="font-size:14px;flex:1;min-width:0;overflow-wrap:anywhere;">${esc(p.names)}</span>` +
+    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1;min-width:0;">' +
+    `<span style="font-size:14px;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;">${esc(p.names)}</span>` +
+    '<div style="display:flex;align-items:center;gap:12px;margin-left:auto;">' +
     `<span style="font-size:11px;color:${bandFg(p.band)};background:${bandBg(p.band)};padding:2px 9px;border-radius:999px;font-weight:600;">${esc(p.bandLabel)}</span>` +
     `<div style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:${bandFg(p.band)};"></span><span style="font-size:20px;font-weight:300;width:30px;text-align:right;">${esc(p.score)}</span></div>` +
+    '</div>' +
+    '</div>' +
     '</div>'
   );
 }
