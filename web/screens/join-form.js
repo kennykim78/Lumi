@@ -167,7 +167,7 @@ export function joinFormHtml(ctx) {
           <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
             <div data-role="note" style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;" hidden></div>
             <div data-role="note-escape" style="text-align:center;" hidden></div>
-            <div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t('join.privacyNote')}</div>
+            <div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t('join.privacyNote').replace(/\S*·\S*/g, '<span style="white-space:nowrap;">$&</span>')}</div>
             <button data-act="join" class="join-form__submit">${pass ? t('join.pass.submit') : t('join.submit')}</button>
             ${pass ? `<button data-act="pass-done" style="width:100%;min-height:48px;background:transparent;border:none;color:var(--color-text-muted);font-size:14px;padding:6px;cursor:pointer;">${t('join.pass.done')}</button>` : ''}
             ${c.showCodeInput && !pass ? `<a class="join-form__home" href="index.html#/">${t('common.goHome')}</a>` : ''}
