@@ -5,6 +5,7 @@
 // 엄격: 등록된 칸의 값은 before 아니면 after 여야 한다. 그 밖이면 터진다. 등록 밖은 그대로 통과한다.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {beforeEmptyRankCopy} from './0521-ko-empty-rank-copy.mjs';
 const fx=JSON.parse(readFileSync(new URL('./fixtures/0481-meetupname.json',import.meta.url),'utf8'));
 export const meetupNameRows=fx.rows;
 export const meetupNameVersions=fx.versions;
@@ -28,7 +29,8 @@ export function beforeMeetupNameBoardDOM(serialized){
 }
 
 export function beforeMeetupName(file,value){
- const copy=structuredClone(value);
+ // 127 sits after this layer: put its earlier sentences back first.
+ const copy=structuredClone(beforeEmptyRankCopy(file,value));
  for(const r of meetupNameRows.filter(r=>r.file===file)){
   const p=[...r.path],k=p.pop(),parent=p.reduce((a,x)=>a?.[x],copy);
   // 사전 전체가 아니라 일부 묶음만 넘기는 앞 회차 시험이 있다 — 그 묶음이 없으면 건드릴 것이 없다.

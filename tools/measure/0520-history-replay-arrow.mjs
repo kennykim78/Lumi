@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeEmptyRankCopy } from './0521-ko-empty-rank-copy.mjs';
 
 export const replayArrowHash = source => createHash('sha256').update(source).digest('hex');
 export const replayArrowRows = JSON.parse(readFileSync(new URL('./fixtures/0520-history-replay-arrow.json', import.meta.url), 'utf8'));
 
 export function beforeReplayArrow(file, source, { ifCurrent = false } = {}) {
+  source = beforeEmptyRankCopy(file, source, { ifCurrent: true });
   const row = replayArrowRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = replayArrowHash(source);

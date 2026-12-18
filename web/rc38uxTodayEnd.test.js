@@ -96,7 +96,7 @@ const COPY = [
   ['party.roomNickname', 'ko', '이 방에서 부르는 이름'],
   ['saju.hourUnknown', 'ko', '몰라요'],
   ['v2steps.reportInput.unknown', 'ko', '몰라요'],
-  ['dailyPeople.nudgeOne', 'ko', '한 명 더 저장하면 매일 궁합 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요'],
+  ['dailyPeople.nudgeOne', 'ko', '한 명 더 저장하면 매일 궁합 순위가 열려요. 생일을 넣은 사람만 순위에 들어가요.'], // job 127: plain sentences
 ];
 const NEW_KEYS = [
   ['v2steps.doneLine', '오늘은 여기까지예요'],
