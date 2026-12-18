@@ -434,6 +434,15 @@ try {
     await p.waitForFunction(() => location.hash.startsWith('#/v2/couple')
       && document.querySelector('#app .v2-skeleton__target-input')?.value === '1993.11.08', null, { timeout: 15000 })
       .catch(() => fail('kr date lens does not fill the saved partner birth date on the v2 couple screen'));
+    // date 진입 결과에서 새로고침해도 카드 고르기가 뜨고, 뒤로 한 번이면 문이다.
+    await passCoupleEntry(p);
+    await clean('date lens result', '두 사람의 궁합');
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.locator('#app [data-entry="couple"] .entry-couple__dice').waitFor({ state: 'visible', timeout: 15000 })
+      .catch(async () => fail(`kr date lens after reload does not show the card entry: ${await p.evaluate(() => location.hash)}`));
+    await back();
+    await p.waitForFunction(() => location.hash === '#/v2', null, { timeout: 15000 })
+      .catch(async () => fail(`kr date lens after reload -> back does not reach the door: ${await p.evaluate(() => location.hash)}`));
     await p.evaluate(() => { location.hash = '#/today?s=work'; });
     await p.getByText('발표와 보고를 해요').click({ timeout: 10000 });
     await clean('work drawer', '조심할 점');
