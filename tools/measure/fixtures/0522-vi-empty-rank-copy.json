@@ -1,0 +1,12 @@
+{
+  "i18n/vi.json": {
+    "beforeSha256": "0b51c2cf9d9ea90d98bca579bb14e4a3de251dbc3495faadafb58d3bbcfaba8e",
+    "afterSha256": "bc212ab57d3fe34c90430575f0fdeeed073bb24f744d2b2f98583334e157dded",
+    "reverse": [
+      [
+        "    \"todayEmptyWithBirth\": \"Lưu từ 2 người để xem xếp hạng hợp nhau mỗi ngày. Chỉ người có ngày sinh mới được xếp hạng.\"\n",
+        "    \"todayEmptyWithBirth\": \"Lưu từ 2 người để xem xếp hạng hợp nhau mỗi ngày · Chỉ người có ngày sinh mới được xếp hạng\"\n"
+      ]
+    ]
+  }
+}

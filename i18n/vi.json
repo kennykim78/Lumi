@@ -1580,7 +1580,7 @@
     "todayEmpty": "Lưu vài người để mỗi ngày mở bảng xếp hạng hợp nhau",
     "oneSaved": "Bạn đã lưu một người",
     "addMoreCta": "Lưu thêm một người",
-    "todayEmptyWithBirth": "Lưu từ 2 người để xem xếp hạng hợp nhau mỗi ngày · Chỉ người có ngày sinh mới được xếp hạng"
+    "todayEmptyWithBirth": "Lưu từ 2 người để xem xếp hạng hợp nhau mỗi ngày. Chỉ người có ngày sinh mới được xếp hạng."
   },
   "personDetail": {
     "title": "Thẻ thông tin",
