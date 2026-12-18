@@ -408,6 +408,16 @@ try {
     await back();
     await p.waitForFunction(() => location.hash === '#/v2', null, { timeout: 15000 })
       .catch(async () => fail(`kr relation picker -> back does not leave to the door: ${await p.evaluate(() => location.hash)}`));
+    // 주입 상대 결과에서 새로고침하면 카드 고르기(= 관계 고르기)가 뜨고, 뒤로 한 번이면 문이다. 결과 복원은 없다.
+    await p.evaluate(() => { location.hash = '#/couple?s=bond&p=p1'; });
+    await passCoupleEntry(p);
+    await clean('couple result again', '두 사람의 궁합');
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.locator('#app [data-entry="couple"] .entry-couple__dice').waitFor({ state: 'visible', timeout: 15000 })
+      .catch(async () => fail(`kr injected couple after reload does not show the card entry: ${await p.evaluate(() => location.hash)}`));
+    await back();
+    await p.waitForFunction(() => location.hash === '#/v2', null, { timeout: 15000 })
+      .catch(async () => fail(`kr injected couple after reload -> back does not reach the door: ${await p.evaluate(() => location.hash)}`));
     // p= 가 없는 id 면 상대 칸은 빈 채로, 오류 표시 없이 뜬다.
     await p.evaluate(() => { location.hash = '#/couple?s=date&p=nobody'; });
     await passCoupleEntry(p);
