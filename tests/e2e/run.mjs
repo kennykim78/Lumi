@@ -554,6 +554,12 @@ try {
         return field && field.offsetParent && field.value === v;
       }), want, { timeout: 15000 })
         .catch(async () => fail(`vi ${where} loses the typed birth date after reload -> back: ${await p.evaluate(() => [...document.querySelectorAll('#app [data-role]')].map((n) => `${n.dataset.role}=${n.value}`).join(' '))}`));
+      // 뒤로 한 번 더 = 홈.
+      await p.locator('#app [data-act="back"]:visible').first().click({ timeout: 10000 });
+      await p.waitForFunction(() => location.hash === '#/' || location.hash === '', null, { timeout: 15000 })
+        .catch(async () => fail(`vi ${where} second back after reload does not reach home: ${await p.evaluate(() => location.hash)}`));
+      await p.waitForFunction(() => !document.querySelector('[data-role]'), null, { timeout: 15000 })
+        .catch(() => fail(`vi ${where} second back keeps the couple form on screen`));
     };
     const leave = async () => {
       await go('#/people');
