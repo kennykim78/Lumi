@@ -113,7 +113,7 @@ async function passCoupleEntry(page) {
 const server = await startServer();
 const browser = await chromium.launch();
 const errors = [];
-const SCENARIOS_TOTAL = 6; // A · C · B · D · E · F
+const SCENARIOS_TOTAL = 7; // A · C · B · D · E · F · G
 const ran = []; // 블록 끝까지 돈 시나리오(= 도달 수. 통과 여부는 종료 코드가 정한다 — fail() 은 던지지 않는다)
 try {
   // ── A) 첫 실행 온보딩 회귀 가드(W6-1): 미확인 컨텍스트에서 스플래시→내 정보 온보딩이
@@ -377,10 +377,44 @@ try {
     await c.close();
   }
 
+  // ── G) KR: saved people without a name. Sentences must not read the list label as a name, or drop the name.
+  {
+    const c = await browser.newContext();
+    await c.addInitScript(() => {
+      localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1996-04-12');
+      localStorage.setItem('lumi:people', JSON.stringify([
+        { id: 'p1', nickname: '', birth: '1993-11-08', relation: 'friend' },
+        { id: 'p2', nickname: '', birth: '1991-03-02', relation: 'work' },
+      ]));
+    });
+    const p = await newPageWithErrors(c, errors);
+    await p.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
+    const i18n = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
+    const broken = new RegExp(i18n.people.anonymous + '(님|과|와|은|는|의)|^도 불러서', 'm');
+    const clean = async (where, expected) => {
+      await p.waitForFunction((t) => document.querySelector('#app').innerText.includes(t), expected, { timeout: 15000 })
+        .catch(async () => fail(`kr nameless ${where} has no "${expected}": ${(await p.locator('#app').innerText()).slice(0, 600)}`));
+      const hit = (await p.locator('#app').innerText()).match(broken);
+      if (hit) fail(`kr nameless ${where} shows "${hit[0]}"`);
+    };
+    await p.evaluate(() => { location.hash = '#/couple?s=bond&p=p1'; });
+    await passCoupleEntry(p);
+    await clean('couple result', '두 사람의 궁합');
+    await p.evaluate(() => { location.hash = '#/today?s=work'; });
+    await p.getByText('발표와 보고를 해요').click({ timeout: 10000 });
+    await clean('work drawer', '조심할 점');
+    await p.getByText('자세히 보기').first().click({ timeout: 10000 });
+    await clean('work result', '동료와 일하기 좋은 정도');
+    await p.evaluate(() => { location.hash = '#/people'; });
+    await clean('saved people', i18n.people.anonymous);
+    ran.push('G');
+    await c.close();
+  }
+
   if (errors.length) fail('console errors: ' + JSON.stringify(errors));
 
   if (!process.exitCode) {
-    console.log(`✓ E2E PASS · scenarios=${ran.length}/${SCENARIOS_TOTAL} ${ran.join("")} (A onboarding-gate · C onboarding→couple-entry · B couple-reveal · D date-paging · E group-entry · F vi-locale) · age gate blocks hash-bypass · home rendered · v2 couple steps=${steps.length} · console errors=0`);
+    console.log(`✓ E2E PASS · scenarios=${ran.length}/${SCENARIOS_TOTAL} ${ran.join("")} (A onboarding-gate · C onboarding→couple-entry · B couple-reveal · D date-paging · E group-entry · F vi-locale · G kr-nameless) · age gate blocks hash-bypass · home rendered · v2 couple steps=${steps.length} · console errors=0`);
   }
 } catch (e) {
   fail(e && e.message ? e.message : String(e));
