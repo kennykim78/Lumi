@@ -476,6 +476,21 @@ try {
     });
     await clean('room pair unlock', i18n.couple.unlocked); // only the unlocked screen has this badge
     await clean('room pair result', i18n.report.names.other);
+    // p= 가 생일 없는 저장 인물이면 date 상대 칸은 빈 채로, 오류 표시 없이 뜬다.
+    await p.evaluate(() => {
+      const list = JSON.parse(localStorage.getItem('lumi:people'));
+      list.push({ id: 'p3', nickname: '', birth: '', relation: 'friend' });
+      localStorage.setItem('lumi:people', JSON.stringify(list));
+      location.hash = '#/people';
+    });
+    await p.waitForFunction(() => !document.querySelector('[data-role="partnerBirth"]'), null, { timeout: 15000 });
+    await go('#/couple?s=date&p=p3');
+    await p.locator('[data-role="partnerBirth"]').waitFor({ timeout: 15000 });
+    const noBirth = await p.evaluate(() => ({
+      value: document.querySelector('[data-role="partnerBirth"]').value,
+      errors: [...document.querySelectorAll('#app .feedback-field-error, #app [aria-invalid="true"], #app .form-note:not([hidden])')].map((n) => n.outerHTML.slice(0, 120)),
+    }));
+    if (noBirth.value !== '' || noBirth.errors.length) fail(`vi date lens with a no-birth saved partner: ${JSON.stringify(noBirth)}`);
     ran.push('H');
     await c.close();
   }
