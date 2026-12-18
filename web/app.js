@@ -2595,7 +2595,7 @@ async function buildWorkCtx(person, date, scenarioPack, focusKey = '', detail = 
   const headline =
     ranking.length > 0
       // The headline adds 「님」, so a nameless coworker takes the report's word, not the list label.
-      ? t('result.work.headline', { name: ranking[0].name === t('people.anonymous') ? reportNameLabels().otherLabel : ranking[0].name })
+      ? t('result.work.headline', { name: ranking[0].name === t('people.anonymous') ? reportNameLabels({ sentence: true }).otherLabel : ranking[0].name })
       : t('result.work.headlineEmpty');
 
   return {
@@ -3713,7 +3713,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
   //   engine/template.js fillTemplate 이 `nickname || id` 로 폴백해 **서버 memberId 가 본문에 노출**됐다.
   //   표시명만 채운다(id·시드·캐시 키 무접촉 — sortedKey 는 p.id 로 계산 · 결정론 불변).
   if (!selfP.nickname) selfP = personFromRaw({ ...selfP, nickname: selfDisplayName() });
-  if (!partnerP.nickname) partnerP = personFromRaw({ ...partnerP, nickname: reportNameLabels().otherLabel });
+  if (!partnerP.nickname) partnerP = personFromRaw({ ...partnerP, nickname: reportNameLabels({ sentence: true }).otherLabel });
 
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
@@ -4914,12 +4914,12 @@ async function showCuriousResult(targetRaw, fromSaved, resultSlot, markResult, r
       header: {
         avatarInitial: personInitial(displayName),
         // 표시명만 노출(내부 id·생년 미노출 — PersonCard 규약).
-        name: t('curious.headerName', { name: sentencePersonName(raw.nickname) }),
+        name: t('curious.headerName', { name: partnerSentenceName(sentencePersonName(raw.nickname), raw) }),
         sub: t('curious.headerSub'),
         band, // 타깃 **본인**의 솔로 밴드(관계 밴드 아님) — 아바타 톤 전용(숫자 미표시)
       },
       privacyNote: t('curious.privacyNote'),
-      temp: { title: t('curious.tempTitle'), body: resolveMentText(tempBody, sentencePersonName(raw.nickname)) },
+      temp: { title: t('curious.tempTitle'), body: resolveMentText(tempBody, partnerSentenceName(sentencePersonName(raw.nickname), raw)) },
       flow: { title: t('curious.flowTitle'), body: applyLocaleText(flowBody, language) },
       timing: { title: t('curious.timingTitle'), body: applyLocaleText(timingBody, language) },
       ctaLabel: t('curious.toCouple'),

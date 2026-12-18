@@ -113,7 +113,7 @@ async function passCoupleEntry(page) {
 const server = await startServer();
 const browser = await chromium.launch();
 const errors = [];
-const SCENARIOS_TOTAL = 7; // A · C · B · D · E · F · G
+const SCENARIOS_TOTAL = 8; // A · C · B · D · E · F · G · H
 const ran = []; // 블록 끝까지 돈 시나리오(= 도달 수. 통과 여부는 종료 코드가 정한다 — fail() 은 던지지 않는다)
 try {
   // ── A) 첫 실행 온보딩 회귀 가드(W6-1): 미확인 컨텍스트에서 스플래시→내 정보 온보딩이
@@ -415,10 +415,53 @@ try {
     await c.close();
   }
 
-  if (errors.length) fail('console errors: ' + JSON.stringify(errors));
+  // ── H) VN: saved people without a name. The list label may stand alone, never inside a sentence.
+  {
+    const c = await browser.newContext({ locale: 'vi-VN' });
+    await c.addInitScript(() => {
+      localStorage.setItem('lumi:ageConfirmed', '1'); localStorage.setItem('lumi:selfBirth', '1996-04-12');
+      localStorage.setItem('lumi:people', JSON.stringify([
+        { id: 'p1', nickname: '', birth: '1993-11-08', relation: 'friend' },
+        { id: 'p2', nickname: '', birth: '1991-03-02', relation: 'work' },
+      ]));
+    });
+    const p = await newPageWithErrors(c, errors);
+    await p.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
+    const i18n = JSON.parse(await readFile(join(ROOT, 'i18n', 'vi.json'), 'utf8'));
+    const label = i18n.people.anonymous;
+    const inSentence = new RegExp(`[^\\n ] ?${label}|${label} ?[^\\n ]`);
+    const go = (h) => p.evaluate((x) => { location.hash = x; }, h);
+    const clean = async (where, expected) => {
+      await p.waitForFunction((t) => document.querySelector('#app').innerText.includes(t), expected, { timeout: 15000 })
+        .catch(async () => fail(`vi nameless ${where} has no "${expected}": ${(await p.locator('#app').innerText()).slice(0, 600)}`));
+      const hit = (await p.locator('#app').innerText()).match(inSentence);
+      if (hit) fail(`vi nameless ${where} puts the list label in a sentence: "${hit[0]}"`);
+    };
+    await go('#/couple?s=bond&p=p1');
+    await p.locator('[data-act="submit"]').click({ timeout: 10000 });
+    await p.locator('[data-act="report"]').waitFor({ timeout: 10000 });
+    await clean('couple result', i18n.report.names.other);
+    await p.locator('[data-act="report"]').click();
+    await clean('couple report', i18n.report.names.other);
+    await go('#/today?s=work');
+    await p.getByText(i18n.scenario.focus.present).click({ timeout: 10000 });
+    await p.locator('[data-act="submit"]').click();
+    await clean('work result', i18n.result.work.headline.split('\n')[0]);
+    await go('#/curious?p=p1');
+    await clean('curious', i18n.curious.headerName.replace('{name}', i18n.report.names.other));
+    await go('#/people');
+    await clean('saved people', label);
+    for (const id of ['p1', 'p2']) {
+      await go(`#/people/${id}`);
+      await clean(`person detail ${id}`, label);
+    }
+    ran.push('H');
+    await c.close();
+  }
+  if (errors.length) fail('console errors: '+ JSON.stringify(errors));
 
   if (!process.exitCode) {
-    console.log(`✓ E2E PASS · scenarios=${ran.length}/${SCENARIOS_TOTAL} ${ran.join("")} (A onboarding-gate · C onboarding→couple-entry · B couple-reveal · D date-paging · E group-entry · F vi-locale · G kr-nameless) · age gate blocks hash-bypass · home rendered · v2 couple steps=${steps.length} · console errors=0`);
+    console.log(`✓ E2E PASS · scenarios=${ran.length}/${SCENARIOS_TOTAL} ${ran.join("")} (A onboarding-gate · C onboarding→couple-entry · B couple-reveal · D date-paging · E group-entry · F vi-locale · G kr-nameless · H vi-nameless) · age gate blocks hash-bypass · home rendered · v2 couple steps=${steps.length} · console errors=0`);
   }
 } catch (e) {
   fail(e && e.message ? e.message : String(e));
