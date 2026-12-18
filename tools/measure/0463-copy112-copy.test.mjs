@@ -172,7 +172,7 @@ test('11-2 M10: 소스 — 7조각 각 1번 · 되돌리면 옛 호출 · 끼어
  assert.equal(COPY112_SOURCE[APP].length,7);
  const back=beforeCopy112Source(APP,src);
  assert.ok(!back.includes('sentencePersonName'),'되돌린 소스에는 새 함수가 없다');
- assert.equal(src.split('sentencePersonName(').length-1,7,'정의 1 + 호출 6');
+ assert.equal(src.split('sentencePersonName(').length-1,8,'정의 1 + 호출 7 (작업 54: 친구 결과의 리포트 버튼)');
  assert.throws(()=>beforeCopy112Source(APP,src+'\n'+COPY112_SOURCE[APP][1][0]),/11-2 소스 조각/);
  assert.throws(()=>beforeCopy112Source(APP,src.replace('sentencePersonName(raw.nickname)','sentencePersonName(raw.other)')),/11-2 소스 조각/);
  assert.equal(beforeCopy112Source('web/other.js','x'),'x');

@@ -127,5 +127,6 @@ test('ko names and serialized answers retain the original exact output', () => {
   const out = reportSentenceAnswers(original, koreanPair, koreanPair, labels);
   assert.equal(out, original);
   assert.equal(JSON.stringify(out), JSON.stringify(original));
-  assert.deepEqual(labels, { selfId: 'anon_self-1234', selfLabel: ko.me, otherLabel: ko.people.anonymous, pronoun: ko.me });
+  // A nameless partner inside Korean report sentences is 「상대」 (「이름 없음님」 read as a name).
+  assert.deepEqual(labels, { selfId: 'anon_self-1234', selfLabel: ko.me, otherLabel: ko.v2steps.namePlaceholder, pronoun: ko.me });
 });

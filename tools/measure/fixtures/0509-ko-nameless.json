@@ -1,0 +1,20 @@
+{
+  "web/app.js": {
+    "beforeSha256": "a9d9c01f9d0a019cd56b2f5b4daf88c97ea088e51f98832a82e923121fb841e2",
+    "afterSha256": "14a7dc3293aafa0fe02e28fb9f2e2036e9ec7c956e2963f85d71d7354a60387c",
+    "reverse": [
+      [
+        "  // Korean report sentences add an honorific, so a nameless partner is 「상대」, not the list label.\n  const otherLabel = t(getLanguage() === 'ko' ? 'v2steps.namePlaceholder' : 'people.anonymous');\n  const labels = { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel, pronoun: t('me') };",
+        "  const labels = { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous'), pronoun: t('me') };"
+      ],
+      [
+        "  const reportTargetName = (b && b.nickname) || t('v2steps.namePlaceholder');",
+        "  const reportTargetName = (b && b.nickname) || t('people.anonymous');"
+      ],
+      [
+        "      t('result.friend.reportCta', { name: sentencePersonName(sentenceName) }),",
+        "      t('result.friend.reportCta', { name: sentenceName || t('people.anonymous') }),"
+      ]
+    ]
+  }
+}

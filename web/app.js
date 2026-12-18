@@ -2675,7 +2675,7 @@ async function buildFriendCtx({ score, sortedKey, ctx, partnerName, partner, sig
     ctaLabel: t('result.friend.cta', { name: sentenceName }),
     // 컴프 3a 관계 리포트 CTA(인라인 티저 대체) — 조사 해소(와/과)는 화면 직전 로케일 처리.
     reportCtaLabel: applyLocaleText(
-      t('result.friend.reportCta', { name: sentenceName || t('people.anonymous') }),
+      t('result.friend.reportCta', { name: sentencePersonName(sentenceName) }),
       getLanguage()
     ),
     // ⛔ genderHint 를 **내렸다**(지시 `0162` §3ⓐ) — 지킬 수 없는 약속이라 지운다. 대체 문장 없음.
@@ -5167,7 +5167,9 @@ function computeReportAnswers(pair, pack, when) {
 
 /** 닉네임 없는 사람의 리포트 표시명(내 쪽 = 저장한 이름 또는 「나」). 시드·pairKey 에는 흐르지 않는다. */
 function reportNameLabels({ sentence = false } = {}) {
-  const labels = { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel: t('people.anonymous'), pronoun: t('me') };
+  // Korean report sentences add an honorific, so a nameless partner is 「상대」, not the list label.
+  const otherLabel = t(getLanguage() === 'ko' ? 'v2steps.namePlaceholder' : 'people.anonymous');
+  const labels = { selfId: getAnonId(), selfLabel: selfDisplayName(), otherLabel, pronoun: t('me') };
   if (!sentence || getLanguage() !== 'vi') return labels;
   const selfName = getSelfName();
   const selfNamed = !!(selfName && selfName !== 'skip');
@@ -5266,7 +5268,7 @@ function renderReportAnswers(storedOrFresh, pair, meta, opts, language) {
 
   // 콤프 1e eyebrow/캡션 상대 표시명 — 온디바이스 자기 데이터(닉네임)만 화면 표시(서버/GA4 미유입).
   //   부재(비정상 진입) → 익명 라벨 폴백. PII: 표시명은 소유자에게만 노출(People 목록 규약과 동일).
-  const reportTargetName = (b && b.nickname) || t('people.anonymous');
+  const reportTargetName = (b && b.nickname) || t('v2steps.namePlaceholder');
 
   // 6h/1e "이번 주 행동" 콜아웃 문구 — 답(`computeReportAnswers` ③).
   const weekActionText = answers.weekAction || '';

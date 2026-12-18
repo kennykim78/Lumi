@@ -480,6 +480,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0505-vi-chip-caption.test.mjs` | 되돌림·좌석 라벨 경계·사람 우선 캡션 검사 | ko·vi 라벨 | 실제 폰트·픽셀 미관측 |
 | `0506-vi-report-display.mjs` | 작업 33–37의 문구·리포트 호칭·차트 변경을 이전 바이트로 되돌림 | fixtures/0506-vi-report-display.json | `0506-vi-report-display.test.mjs` |
 | `0506-vi-report-display.test.mjs` | 되돌림·한국어/엔진 바이트 보존·내일 20칸·차트 별도 설명 줄·문장 경계 10곳·용어 31곳 | 현재 소스와 작업 시작 해시 | 브라우저·폰트 픽셀 미관측 |
+| `0509-ko-nameless.mjs` | 작업 54의 이름 없는 상대 호칭(한국어 리포트)을 이전 바이트로 되돌림. 0508보다 먼저 걷음 | fixtures/0509-ko-nameless.json | `0509-ko-nameless.test.mjs` |
+| `0509-ko-nameless.test.mjs` | 되돌림·미등록 수정 거부 | 현재 app.js | 화면 문장은 브라우저로 1회 확인 |
 | `0508-vi-roster-name.mjs` | 작업 46의 익명 참여자 이름 줄바꿈 CSS를 이전 바이트로 되돌림. 0507보다 먼저 걷음 | fixtures/0508-vi-roster-name.json | `0508-vi-roster-name.test.mjs` |
 | `0508-vi-roster-name.test.mjs` | 되돌림·미등록 수정 거부 | 현재 base.css | 브라우저 픽셀은 E2E 가 관측 |
 | `0507-vi-partner-sentences.mjs` | 작업 38·39의 문장 속 상대 호칭 변경을 이전 바이트로 되돌림. 0506보다 먼저 걷음 | fixtures/0507-vi-partner-sentences.json | `0507-vi-partner-sentences.test.mjs` |

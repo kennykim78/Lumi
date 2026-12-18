@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeKoNameless } from './0509-ko-nameless.mjs';
 import { beforeViPartnerSentences, partnerSentences, partnerSentencesHash } from './0507-vi-partner-sentences.mjs';
 import { beforeViReportDisplay, reportDisplay } from './0506-vi-report-display.mjs';
 import { reportSentencePair } from '../../web/reportNames.js';
@@ -59,14 +60,16 @@ async function builders(locale, { source = app, knownPeople = [], cell } = {}) {
 }
 
 test('0507 reverses all seven exact hunks, composes with 0506, rejects unknown edits and preserves LF', () => {
+  // Job 54 edits one of these lines; this lock is about the sources before it.
+  const layered = beforeKoNameless('web/app.js', app);
   assert.ok(partnerSentences.files['web/app.js'].reverse.length >= 7);
   assert.equal(partnerSentencesHash(before), reportDisplay.files['web/app.js'].afterSha256);
   assert.equal(beforeViPartnerSentences('web/app.js', before), before);
-  assert.equal(partnerSentencesHash(beforeViReportDisplay('web/app.js', app)), reportDisplay.files['web/app.js'].beforeSha256);
-  assert.throws(() => beforeViPartnerSentences('web/app.js', app + ' '), /0507 registered/);
-  assert.throws(() => beforeViReportDisplay('web/app.js', app + ' '), /0506 registered/);
+  assert.equal(partnerSentencesHash(beforeViReportDisplay('web/app.js', layered)), reportDisplay.files['web/app.js'].beforeSha256);
+  assert.throws(() => beforeViPartnerSentences('web/app.js', layered + ' '), /0507 registered/);
+  assert.throws(() => beforeViReportDisplay('web/app.js', layered + ' '), /0506 registered/);
   for (const [next, old] of partnerSentences.files['web/app.js'].reverse) {
-    assert.throws(() => beforeViPartnerSentences('web/app.js', app.replace(next, () => old)), /0507 registered/);
+    assert.throws(() => beforeViPartnerSentences('web/app.js', layered.replace(next, () => old)), /0507 registered/);
   }
   assert.equal(beforeViPartnerSentences('web/app.js', 'older source', { ifCurrent: true }), 'older source');
   assert.equal(beforeViPartnerSentences('other.js', 'untouched'), 'untouched');
@@ -190,6 +193,8 @@ test('ko friend contexts/HTML and saved detail contexts remain byte-identical to
       const args = argsFor(partner);
       const actual = await current.buildFriendCtx(args);
       const expected = await old.buildFriendCtx(args);
+      // Job 54: the report button uses the same name as the ment line (trimmed; nameless = 「이 사람」, not 「이름 없음」).
+      expected.reportCtaLabel = applyLocaleText(t('result.friend.reportCta', { name: (nickname || '').trim() || '이 사람' }), 'ko');
       assert.equal(JSON.stringify(actual), JSON.stringify(expected));
       assert.equal(friendHtml(actual), friendHtml(expected));
       const inputs = [self, partner, partner.id, 3, nickname || t('people.anonymous')];
