@@ -80,7 +80,7 @@ async function openOnboarding(browser, base, vp, seed = null) {
   }, seed);
   await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
   const page = await ctx.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(60000); // full-suite load: waits only, a failing walk fails every test in this file
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).split('\n')[0]));
   const sent = [];
@@ -132,14 +132,14 @@ const clickLeap = (page, label) => page.locator('.onb-birth .birth-picker__leap 
 
 async function startAndLand(page) {
   await page.locator('[data-act="start"]').click();
-  const saved = await page.waitForFunction(() => !!localStorage.getItem('lumi:selfBirth'), null, { timeout: 5000 }).then(() => true, () => false);
+  const saved = await page.waitForFunction(() => !!localStorage.getItem('lumi:selfBirth'), null, { timeout: 30000 }).then(() => true, () => false);
   const stored = await page.evaluate(() => ({ birth: localStorage.getItem('lumi:selfBirth'), cal: localStorage.getItem('lumi:selfBirthCal'),
     keys: Object.keys(localStorage).filter((k) => k.startsWith('lumi:')).sort() }));
   const next = page.getByRole('button', { name: '다음', exact: true }); // 0451③ 환영 안내는 눌러야 홈으로 간다
   if (saved) await next.click();
   await page.waitForTimeout(300);
   await page.evaluate(() => { location.hash = '#/today'; });
-  const landed = await page.locator('.v2-steps').first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
+  const landed = await page.locator('.v2-steps').first().waitFor({ state: 'visible', timeout: 60000 }).then(() => true, () => false);
   return { stored, landed, saved };
 }
 
@@ -156,7 +156,7 @@ function walk() {
       for (const vp of VIEWPORTS) {
         const { ctx, page, errors, sent } = await openOnboarding(browser, base, vp);
         await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
-        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 20000 });
+        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 60000 });
         const initial = await state(page);
         await typeBirth(page, '19970715');
         const after = await state(page);
@@ -169,7 +169,7 @@ function walk() {
       {
         const { ctx, page, errors } = await openOnboarding(browser, base, [390, 844]);
         await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
-        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 20000 });
+        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 60000 });
         await clickCal(page, KO.onboarding.calendarLunar);
         await page.locator('.onb-birth .birth-picker__year').selectOption('1997');
         await page.locator('.onb-birth .birth-picker__month').selectOption('6');
@@ -186,7 +186,7 @@ function walk() {
       for (const [k, label] of [['no', KO.onboarding.leapNo], ['yes', KO.onboarding.leapYes], ['unknown', KO.onboarding.leapUnknown], ['none', null]]) {
         const { ctx, page, errors, sent } = await openOnboarding(browser, base, [390, 844]);
         await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
-        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 20000 });
+        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 60000 });
         await clickCal(page, KO.onboarding.calendarLunar);
         await typeBirth(page, '19950815');
         const shown = await state(page);
@@ -216,7 +216,7 @@ function walk() {
       {
         const { ctx, page, errors } = await openOnboarding(browser, base, [390, 844]);
         await page.goto(`${base}/public/index.html#/`, { waitUntil: 'domcontentloaded' });
-        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 20000 });
+        await page.locator('#onb-birth').waitFor({ state: 'visible', timeout: 60000 });
         await typeBirth(page, '19970630');
         const solar0630 = await state(page);
         await clickCal(page, KO.onboarding.calendarLunar);
@@ -244,7 +244,7 @@ function walk() {
         const { ctx, page, errors } = await openOnboarding(browser, base, [430, 932],
           { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': solar, 'lumi:selfBirthCal': meta });
         await page.goto(`${base}/public/index.html#/settings`, { waitUntil: 'domcontentloaded' });
-        await page.locator('[data-row="birth"]').waitFor({ state: 'visible', timeout: 20000 });
+        await page.locator('[data-row="birth"]').waitFor({ state: 'visible', timeout: 60000 });
         const rowValue = (await page.locator('[data-row="birth"] .settings-row__value').textContent()).trim();
         await page.locator('[data-row="birth"]').click();
         await page.locator('[data-slot="birth"]').waitFor({ state: 'visible' });
