@@ -225,12 +225,12 @@ try {
   }
   // Language switch from settings (ko → vi → ko): each switch reloads, and no text of the other language stays.
   await page.evaluate(() => { location.hash = '#/settings'; });
-  for (const [lang, heading] of [['vi', 'vi'], ['ko', 'ko']]) {
+  for (const lang of ['vi', 'ko']) {
     await page.locator('[data-row="language"]').click({ timeout: 10000 });
     await Promise.all([page.waitForEvent('load'), page.locator('select.input').selectOption(lang)]);
     await page.waitForSelector('[data-row="language"]', { timeout: 10000 });
     const text = await page.locator('#app').innerText();
-    const expected = JSON.parse(await readFile(join(ROOT, 'i18n', `${heading}.json`), 'utf8')).settings.language;
+    const expected = JSON.parse(await readFile(join(ROOT, 'i18n', `${lang}.json`), 'utf8')).settings.language;
     if (!text.includes(expected)) fail(`settings after switching to ${lang} has no "${expected}"`);
     if (lang === 'vi') {
       // The language names themselves are written in their own language.
@@ -359,6 +359,10 @@ try {
     await p.locator('[data-act="create"]').click({ timeout: 10000 });
     await p.waitForSelector('[data-act="toggleSpicy"]', { state: 'attached', timeout: 10000 });
     await fits('party lobby');
+    // Turn the close-friends (spicy) cards on so the board below is checked with them.
+    await p.locator('[data-act="toggleSpicy"]').click();
+    await noHangul('party lobby, close friends');
+    await fits('party lobby, close friends');
     const { roomId } = await p.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
     for (const [birth, nickname] of [['1995-03-15', 'Thu Hà'], ['1990-08-21', 'Minh Anh']]) {
       await fetch(`http://127.0.0.1:${PORT}/api/room.php?action=join`, {
