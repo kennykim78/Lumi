@@ -60,7 +60,7 @@ function signalBody(signal, copyLabel) {
     return (
       '<div style="display:flex;align-items:center;justify-content:space-between;">' +
       `<span style="font-size:14px;color:var(--color-text-muted);">${t('personDetail.todaySignal')}</span>` +
-      `<div style="display:flex;align-items:baseline;gap:7px;"><span style="width:9px;height:9px;border-radius:50%;background:${bandFg(s.band)};"></span><span style="font-size:36px;font-weight:300;line-height:1;">${esc(t('personDetail.todayScore', { score: s.score }))}</span></div>` +
+      `<div style="display:flex;align-items:baseline;gap:7px;white-space:nowrap;"><span style="width:9px;height:9px;border-radius:50%;background:${bandFg(s.band)};"></span><span style="font-size:36px;font-weight:300;line-height:1;">${esc(t('personDetail.todayScore', { score: s.score }))}</span></div>` +
       '</div>' +
       (s.ment
         ? `<div style="background:var(--token-good-bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;"><span style="font-size:14px;flex:1;line-height:1.5;min-width:0;overflow-wrap:anywhere;">${esc(s.ment)}</span><button data-act="copy" class="tap-hit" style="border:1px solid var(--people-detail-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;cursor:pointer;flex:none;">${esc(copyLabel)}</button></div>`
@@ -120,7 +120,7 @@ function meetupsCard(meetups) {
     ? rows
         .map((r) => {
           const meta = [r.dateLabel, r.scoreLabel].filter(Boolean).join(' · ');
-          return `<a href="${esc(r.href)}" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;"><span style="width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;"></span><span style="font-size:14px;flex:1;">${esc(r.title)}</span><span style="font-size:13px;color:var(--color-text-faint);">${esc(meta)}</span></a>`;
+          return `<a href="${esc(r.href)}" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;"><span style="width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;"></span><span style="font-size:14px;flex:1;white-space:nowrap;">${esc(r.title)}</span><span style="font-size:13px;color:var(--color-text-faint);min-width:0;overflow-wrap:anywhere;">${esc(meta)}</span></a>`;
         })
         .join('')
     : `<p style="font-size:14px;color:var(--color-text-muted);margin:0;">${esc(meetups.emptyLabel)}</p>`;
