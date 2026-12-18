@@ -400,6 +400,23 @@ try {
     await p.evaluate(() => { location.hash = '#/couple?s=bond&p=p1'; });
     await passCoupleEntry(p);
     await clean('couple result', '두 사람의 궁합');
+    // 주입 상대 결과 -> 뒤로 = 관계 고르기, 한 번 더 = 문.
+    const back = () => p.locator('#app [data-act="back"]:visible').first().click({ timeout: 10000 });
+    await back();
+    await p.locator('#app [data-entry="couple"]').waitFor({ state: 'visible', timeout: 15000 })
+      .catch(() => fail('kr injected couple result -> back does not show the relation picker'));
+    await back();
+    await p.waitForFunction(() => location.hash === '#/v2', null, { timeout: 15000 })
+      .catch(async () => fail(`kr relation picker -> back does not leave to the door: ${await p.evaluate(() => location.hash)}`));
+    // p= 가 없는 id 면 상대 칸은 빈 채로, 오류 표시 없이 뜬다.
+    await p.evaluate(() => { location.hash = '#/couple?s=date&p=nobody'; });
+    await passCoupleEntry(p);
+    await p.locator('#app .v2-skeleton__target-input').waitFor({ state: 'visible', timeout: 15000 });
+    const krUnknown = await p.evaluate(() => ({
+      value: document.querySelector('#app .v2-skeleton__target-input').value,
+      errors: [...document.querySelectorAll('#app .feedback-field-error, #app [aria-invalid="true"], #app [role="alert"]')].filter((n) => n.offsetParent).map((n) => n.outerHTML.slice(0, 120)),
+    }));
+    if (krUnknown.value !== '' || krUnknown.errors.length) fail(`kr date lens with an unknown p=: ${JSON.stringify(krUnknown)}`);
     // date 진입: v2 상대 칸에 저장한 생일이 채워진다(주입 상대라 칸은 숨은 채 — 값만 본다).
     await p.evaluate(() => { location.hash = '#/people'; }); // 앞 방문의 상대 칸이 남아 통과하는 것을 막는다
     await p.waitForFunction(() => !document.querySelector('#app .v2-skeleton__target-input'), null, { timeout: 15000 });
@@ -504,6 +521,16 @@ try {
       return field && field.offsetParent && field.value === '1990.05.05';
     }, null, { timeout: 15000 })
       .catch(() => fail('vi date lens loses the typed partner birth date on result -> back'));
+    // p= 가 없는 id 면 date 상대 칸은 빈 채로, 오류 표시 없이 뜬다.
+    await go('#/people');
+    await p.waitForFunction(() => !document.querySelector('[data-role="partnerBirth"]'), null, { timeout: 15000 });
+    await go('#/couple?s=date&p=nobody');
+    await p.locator('[data-role="partnerBirth"]').waitFor({ timeout: 15000 });
+    const viUnknown = await p.evaluate(() => ({
+      value: document.querySelector('[data-role="partnerBirth"]').value,
+      errors: [...document.querySelectorAll('#app .feedback-field-error, #app [aria-invalid="true"], #app .form-note:not([hidden])')].map((n) => n.outerHTML.slice(0, 120)),
+    }));
+    if (viUnknown.value !== '' || viUnknown.errors.length) fail(`vi date lens with an unknown p=: ${JSON.stringify(viUnknown)}`);
     ran.push('H');
     await c.close();
   }
