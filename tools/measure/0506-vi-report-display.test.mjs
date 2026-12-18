@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { beforeDeleteAllCopy } from './0519-ko-delete-all-copy.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { beforeViReportDisplay, reportDisplay, reportDisplayHash } from './0506-vi-report-display.mjs';
 import { sortedBars } from '../../web/ui/charts.js';
@@ -28,7 +29,8 @@ test('0506 reversal preserves prior digests; rejects unregistered edits; all edi
 
 test('0506 Korean dictionaries/content and engine sources remain byte-identical', () => {
   for (const [file, digest] of Object.entries(reportDisplay.unchanged)) {
-    assert.equal(reportDisplayHash(readFileSync(new URL('../../' + file, import.meta.url))), digest, file);
+    const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+    assert.equal(reportDisplayHash(beforeDeleteAllCopy(file, source, { ifCurrent: true })), digest, file);
   }
 });
 

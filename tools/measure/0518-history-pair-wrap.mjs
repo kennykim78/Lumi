@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeDeleteAllCopy } from './0519-ko-delete-all-copy.mjs';
 
 export const pairWrapHash = source => createHash('sha256').update(source).digest('hex');
 export const pairWrapRows = JSON.parse(readFileSync(new URL('./fixtures/0518-history-pair-wrap.json', import.meta.url), 'utf8'));
 
 export function beforePairWrap(file, source, { ifCurrent = false } = {}) {
+  source = beforeDeleteAllCopy(file, source, { ifCurrent: true });
   const row = pairWrapRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = pairWrapHash(source);

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { beforeDeleteAllCopy } from './0519-ko-delete-all-copy.mjs';
 import { readFileSync } from 'node:fs';
 import { displayRows, displayHash, beforeViChipCaption } from './0505-vi-chip-caption.mjs';
 import { beforeViNight } from './0504-vi-night.mjs';
@@ -74,7 +75,7 @@ test('0505 vi identifies the person before their zodiac; ko stays byte-identical
       : ['돼지 Linh', '말 Minh', names.c, names.d]);
     // Korean dictionary differs only by the new template reproducing the old concatenation.
     if (locale === 'ko') {
-      const current = JSON.parse(read('i18n/ko.json'));
+      const current = JSON.parse(beforeDeleteAllCopy('i18n/ko.json', read('i18n/ko.json'), { ifCurrent: true }));
       delete current.result.group.personZodiac;
       assert.deepEqual(current, JSON.parse(beforeViChipCaption('i18n/ko.json', read('i18n/ko.json'))));
     }

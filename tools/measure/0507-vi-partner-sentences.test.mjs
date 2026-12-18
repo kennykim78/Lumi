@@ -2,6 +2,7 @@
 // Does not observe browser layout, navigation, clipboard permissions or a live server.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { beforeDeleteAllCopy } from './0519-ko-delete-all-copy.mjs';
 import { readFileSync } from 'node:fs';
 import { beforeKoNameless } from './0509-ko-nameless.mjs';
 import { beforeViPartnerSentences, partnerSentences, partnerSentencesHash } from './0507-vi-partner-sentences.mjs';
@@ -80,7 +81,8 @@ test('0507 reverses all seven exact hunks, composes with 0506, rejects unknown e
 
 test('0507 Korean content and engine files keep their existing byte locks', () => {
   for (const [file, digest] of Object.entries(partnerSentences.unchanged)) {
-    assert.equal(partnerSentencesHash(readFileSync(new URL('../../' + file, import.meta.url))), digest, file);
+    const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+    assert.equal(partnerSentencesHash(beforeDeleteAllCopy(file, source, { ifCurrent: true })), digest, file);
   }
 });
 
