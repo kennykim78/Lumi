@@ -64,6 +64,11 @@ export function createGroupEntryOrder(t, items, wraps, memoryKey) {
     button.addEventListener('click', () => {
       chosen = chosen.includes(group.id) ? chosen.filter(id => id !== group.id) : [...chosen, group.id];
       refresh();
+      // On a short screen the start button sits under the tab bar: show it once every card is picked.
+      if (chosen.length === groups.length && start.scrollIntoView) {
+        start.style.scrollMarginBottom = '72px';
+        start.scrollIntoView({ block: 'nearest' });
+      }
     });
     options.appendChild(button);
     return { button, number, id: group.id };
