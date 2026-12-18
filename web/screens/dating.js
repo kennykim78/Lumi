@@ -85,7 +85,7 @@ function clampPct(n) {
 function axisRow(label, width, score, band) {
   return (
     '<div style="display:flex;align-items:center;gap:12px;">' +
-    `<span style="font-size:13px;color:var(--color-text-muted);width:44px;">${esc(label)}</span>` +
+    `<span data-axis-label style="font-size:13px;color:var(--color-text-muted);width:44px;">${esc(label)}</span>` +
     '<div style="flex:1;height:8px;background:var(--color-surface-alt);border-radius:999px;overflow:hidden;">' +
     `<div style="width:${clampPct(width)}%;height:100%;background:${bandFg(band)};border-radius:999px;"></div></div>` +
     `<span style="font-size:14px;width:22px;text-align:right;">${esc(score)}</span></div>`

@@ -488,6 +488,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0512-date-prefill.test.mjs` | Exact reversal; rejects unregistered edits | current app.js | screen not observed (E2E H covers it) |
 | `0513-resume-fields.mjs` | Job 72: reverses the resumed couple form fields in app.js; runs before 0512 | fixtures/0513-resume-fields.json | `0513-resume-fields.test.mjs` |
 | `0513-resume-fields.test.mjs` | Exact reversal; rejects unregistered edits | current app.js | screen not observed (E2E H covers it) |
+| `0514-vi-axis-label.mjs` | Job 80: reverses the vi five-score label width in base.css; runs before 0509 | fixtures/0514-vi-axis-label.json | `0514-vi-axis-label.test.mjs` |
+| `0514-vi-axis-label.test.mjs` | Exact reversal; rejects unregistered edits | current base.css | screen not observed (E2E H covers it) |
 | `0509-ko-nameless.mjs` | 작업 54의 이름 없는 상대 호칭(한국어 리포트)을 이전 바이트로 되돌림. 0508보다 먼저 걷음 | fixtures/0509-ko-nameless.json | `0509-ko-nameless.test.mjs` |
 | `0509-ko-nameless.test.mjs` | 되돌림·미등록 수정 거부 | 현재 app.js | 화면 문장은 브라우저로 1회 확인 |
 | `0508-vi-roster-name.mjs` | 작업 46의 익명 참여자 이름 줄바꿈 CSS를 이전 바이트로 되돌림. 0507보다 먼저 걷음 | fixtures/0508-vi-roster-name.json | `0508-vi-roster-name.test.mjs` |

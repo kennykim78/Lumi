@@ -534,6 +534,19 @@ try {
     await p.locator('[data-role="partnerBirth"]').fill('1990.05.05', { timeout: 15000 });
     await p.locator('[data-act="submit"]').click({ timeout: 10000 });
     await p.locator('[data-act="report"]').waitFor({ timeout: 15000 });
+    // 다섯 면 이름은 낱말 가운데에서 줄이 바뀌지 않는다.
+    await p.evaluate(() => document.fonts.ready);
+    const axes = await p.evaluate(() => [...document.querySelectorAll('#app [data-axis-label]')].map((n) => {
+      const text = n.firstChild;
+      const broken = [...text.textContent.matchAll(/\S+/g)].filter((m) => {
+        const range = document.createRange();
+        range.setStart(text, m.index);
+        range.setEnd(text, m.index + m[0].length);
+        return range.getClientRects().length > 1;
+      }).map((m) => m[0]);
+      return { label: text.textContent, broken };
+    }));
+    if (axes.length !== 5 || axes.some((a) => a.broken.length)) fail(`vi date lens axis labels break inside a word: ${JSON.stringify(axes)}`);
     await p.locator('#app [data-act="back"]:visible').first().click({ timeout: 10000 });
     await p.waitForFunction(() => {
       const field = document.querySelector('[data-role="partnerBirth"]');

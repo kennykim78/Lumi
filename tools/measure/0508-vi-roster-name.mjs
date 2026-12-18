@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { beforeKoNameless } from './0509-ko-nameless.mjs';
+import { beforeViAxisLabel } from './0514-vi-axis-label.mjs';
 
 export const rosterNameHash = source => createHash('sha256').update(source).digest('hex');
 export const rosterNameRows = JSON.parse(readFileSync(new URL('./fixtures/0508-vi-roster-name.json', import.meta.url), 'utf8'));
 
 export function beforeViRosterName(file, source, { ifCurrent = false } = {}) {
+  source = beforeViAxisLabel(file, source, { ifCurrent: true });
   source = beforeKoNameless(file, source, { ifCurrent: true });
   const row = rosterNameRows[file];
   if (!row || typeof source !== 'string') return source;

@@ -1,0 +1,12 @@
+{
+  "public/assets/base.css": {
+    "beforeSha256": "36c3baf6ef9c5d048c046977ef457029e007789bf4b738cb7a46ded2239b7a3d",
+    "afterSha256": "1b931bf66e039984328c96b774f52f1c0c81d5443c7b1a86fa06b90c76daeaa2",
+    "reverse": [
+      [
+        "}\n\n/* vi 소개팅 다섯 면 — 이름이 길어 44px 칸에서는 낱말 가운데가 잘린다. */\n:lang(vi) [data-axis-label] { width: 96px !important; flex: none; }\n",
+        "}\n"
+      ]
+    ]
+  }
+}

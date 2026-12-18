@@ -5188,3 +5188,6 @@ body.has-tabbar .install-banner {
   .join-form__body { padding-left: 20px; padding-right: 20px; }
   .party-roster { padding: 16px; }
 }
+
+/* vi 소개팅 다섯 면 — 이름이 길어 44px 칸에서는 낱말 가운데가 잘린다. */
+:lang(vi) [data-axis-label] { width: 96px !important; flex: none; }
