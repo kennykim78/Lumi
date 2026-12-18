@@ -1,0 +1,12 @@
+{
+  "web/screens/history-detail.js": {
+    "beforeSha256": "66d2928bc8b96adc98ae7c7897aaa5453fc7cf07524d77b12513c52c6d977ded",
+    "afterSha256": "e0dba14cbe43b6b65aeee22968e146128774a51341ca3064d1a13839f7af882c",
+    "reverse": [
+      [
+        "    `<span style=\"font-size:13px;color:var(--color-text-faint);margin-left:auto;\">${esc(r.thenLabel)}</span>` +\n    '<div style=\"display:flex;align-items:center;gap:12px;margin-left:auto;\">' +\n    '<span style=\"color:var(--color-text-faint);font-size:13px;\">→</span>' +\n    `<div style=\"display:flex;align-items:center;gap:5px;\"><span style=\"width:7px;height:7px;border-radius:50%;background:${bandFg(r.band)};\"></span><span style=\"font-size:20px;font-weight:300;\">${esc(r.nowScore)}</span>${r.arrow ? `<span style=\"color:${bandFg(r.band)};font-size:14px;font-weight:700;\">${esc(r.arrow)}</span>` : ''}</div>` +\n    '</div>' +\n    '</div>' +\n",
+        "    `<span style=\"font-size:13px;color:var(--color-text-faint);margin-left:auto;\">${esc(r.thenLabel)}</span>` +\n    '<span style=\"color:var(--color-text-faint);font-size:13px;\">→</span>' +\n    `<div style=\"display:flex;align-items:center;gap:5px;\"><span style=\"width:7px;height:7px;border-radius:50%;background:${bandFg(r.band)};\"></span><span style=\"font-size:20px;font-weight:300;\">${esc(r.nowScore)}</span>${r.arrow ? `<span style=\"color:${bandFg(r.band)};font-size:14px;font-weight:700;\">${esc(r.arrow)}</span>` : ''}</div>` +\n    '</div>' +\n"
+      ]
+    ]
+  }
+}

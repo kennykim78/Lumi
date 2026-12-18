@@ -172,6 +172,7 @@
 | `0517-history-replay-wrap.json` | `0517-history-replay-wrap.mjs` | Job 113: history-detail.js hashes before/after, 1 reverse hunk | diff against HEAD 76f7edac, LF | `0517-history-replay-wrap.test.mjs` |
 | `0518-history-pair-wrap.json` | `0518-history-pair-wrap.mjs` | Job 114: history-detail.js hashes before/after, 1 reverse hunk | diff against HEAD 850aec66, LF | `0518-history-pair-wrap.test.mjs` |
 | `0519-ko-delete-all-copy.json` | `0519-ko-delete-all-copy.mjs` | Job 116: i18n/ko.json hashes before/after, 1 reverse hunk | diff against HEAD dde245ea, LF | `0519-ko-delete-all-copy.test.mjs` |
+| `0520-history-replay-arrow.json` | `0520-history-replay-arrow.mjs` | Job 117: history-detail.js hashes before/after, 1 reverse hunk | diff against HEAD 9895d42c, LF | `0520-history-replay-arrow.test.mjs` |
 | `0509-ko-nameless.json` | `0509-ko-nameless.mjs` | 작업 54 app.js 전후 해시·역치환 조각 3 | HEAD ec0dd3bf 와의 차이, LF | `0509-ko-nameless.test.mjs` |
 | `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |

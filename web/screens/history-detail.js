@@ -78,8 +78,10 @@ function replayRow(r) {
     '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">' +
     `<span style="font-size:14px;font-weight:600;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;">${esc(r.names)}</span>` +
     `<span style="font-size:13px;color:var(--color-text-faint);margin-left:auto;">${esc(r.thenLabel)}</span>` +
+    '<div style="display:flex;align-items:center;gap:12px;margin-left:auto;">' +
     '<span style="color:var(--color-text-faint);font-size:13px;">→</span>' +
     `<div style="display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:${bandFg(r.band)};"></span><span style="font-size:20px;font-weight:300;">${esc(r.nowScore)}</span>${r.arrow ? `<span style="color:${bandFg(r.band)};font-size:14px;font-weight:700;">${esc(r.arrow)}</span>` : ''}</div>` +
+    '</div>' +
     '</div>' +
     (r.line
       ? `<div style="height:1px;background:var(--color-border);"></div><div style="font-size:13.5px;color:var(--mascot-cloud-ink);line-height:1.55;background:var(--mascot-cloud-cheek);border-radius:12px;padding:11px 14px;">${esc(r.line)}</div>`
