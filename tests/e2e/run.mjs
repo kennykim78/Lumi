@@ -491,6 +491,19 @@ try {
       errors: [...document.querySelectorAll('#app .feedback-field-error, #app [aria-invalid="true"], #app .form-note:not([hidden])')].map((n) => n.outerHTML.slice(0, 120)),
     }));
     if (noBirth.value !== '' || noBirth.errors.length) fail(`vi date lens with a no-birth saved partner: ${JSON.stringify(noBirth)}`);
+    // p= 프리필 위에 고쳐 친 생일은 결과 -> 앱 안 뒤로 에서 남는다(새로고침 뒤는 여기서 안 본다).
+    await go('#/people');
+    await p.waitForFunction(() => !document.querySelector('[data-role="partnerBirth"]'), null, { timeout: 15000 });
+    await go('#/couple?s=date&p=p1');
+    await p.locator('[data-role="partnerBirth"]').fill('1990.05.05', { timeout: 15000 });
+    await p.locator('[data-act="submit"]').click({ timeout: 10000 });
+    await p.locator('[data-act="report"]').waitFor({ timeout: 15000 });
+    await p.locator('#app [data-act="back"]:visible').first().click({ timeout: 10000 });
+    await p.waitForFunction(() => {
+      const field = document.querySelector('[data-role="partnerBirth"]');
+      return field && field.offsetParent && field.value === '1990.05.05';
+    }, null, { timeout: 15000 })
+      .catch(() => fail('vi date lens loses the typed partner birth date on result -> back'));
     ran.push('H');
     await c.close();
   }
