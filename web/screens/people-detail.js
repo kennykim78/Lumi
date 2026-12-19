@@ -120,7 +120,7 @@ function meetupsCard(meetups) {
     ? rows
         .map((r) => {
           const meta = [r.dateLabel, r.scoreLabel].filter(Boolean).join(' · ');
-          return `<a href="${esc(r.href)}" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;"><span style="width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;"></span><span style="font-size:14px;flex:1;white-space:nowrap;">${esc(r.title)}</span><span style="font-size:13px;color:var(--color-text-faint);min-width:0;overflow-wrap:anywhere;">${esc(meta)}</span></a>`;
+          return `<a class="tap-hit tap-hit--row" href="${esc(r.href)}" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;"><span style="width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;"></span><span style="font-size:14px;flex:1;white-space:nowrap;">${esc(r.title)}</span><span style="font-size:13px;color:var(--color-text-faint);min-width:0;overflow-wrap:anywhere;">${esc(meta)}</span></a>`;
         })
         .join('')
     : `<p style="font-size:14px;color:var(--color-text-muted);margin:0;">${esc(meetups.emptyLabel)}</p>`;
