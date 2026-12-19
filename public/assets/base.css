@@ -2448,9 +2448,11 @@ html:has(.onboarding-profile .onb-dock) {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  min-width: 0;
 }
 .person-card__name {
   color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 .person-card__relation {
   color: var(--color-text-muted);
@@ -3874,6 +3876,9 @@ body.has-tabbar .install-banner {
 }
 .self-chip__name {
   color: var(--color-text);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .self-chip__birth {
   font-variant-numeric: var(--numeric-tabular);
