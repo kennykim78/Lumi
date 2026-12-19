@@ -83,7 +83,7 @@ for (const comp of [true, false]) {
     let handlers, requests = 0, mounts = 0, pending = deferred();
     const birthEl = el('input');
     const deps = {
-      el, t: x => x, getSelfBirth: () => comp ? '1990-01-02' : '', selfRealName: () => '',
+      el, t: x => x, firstChar: s => Array.from(String(s ?? ''))[0] || '', getSelfBirth: () => comp ? '1990-01-02' : '', selfRealName: () => '',
       mountRoomCreate: (_r, _c, h) => { handlers = h; },
       getCountry: () => 'KR', getLanguage: () => 'ko', isError,
       createRoom: () => { requests++; return pending.promise; },

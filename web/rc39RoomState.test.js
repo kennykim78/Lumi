@@ -77,7 +77,7 @@ test('ROOM-2 실제 생성 함수: 진행/중복 방지/실패/429/재시도/성
     const s = await session(t, lang), { page } = s, d = dict(lang);
     await page.evaluate(src => {
       const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
-      const deps = { el, ...room, getSelfBirth: () => '1994-07-22', selfRealName: () => '민아', getCountry: () => 'KR', getLanguage: () => localStorage.getItem('lumi:lang'),
+      const deps = { el, ...room, firstChar: s => Array.from(String(s ?? ''))[0] || '', getSelfBirth: () => '1994-07-22', selfRealName: () => '민아', getCountry: () => 'KR', getLanguage: () => localStorage.getItem('lumi:lang'),
         setActiveParty: () => {}, trackRoomJoin: () => {}, mountHostRoom: () => window.mounted = (window.mounted || 0) + 1 };
       document.querySelector('#surface').className = '';
       document.querySelector('#surface').replaceChildren(new Function(...Object.keys(deps), `${src};return renderPartyCreateComp();`)(...Object.values(deps)));
