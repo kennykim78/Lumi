@@ -1,0 +1,12 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "e857959a8dd3301ecbaae697e707690a861ec64a0b3184f44c9f1c72798f7e9c",
+    "afterSha256": "fe95b2c68023bca9f1b366945a5b3a9c7a5c231c9c786afe0bbeb3e2f1c358d5",
+    "reverse": [
+      [
+        "    \"exportHint\": \"이 기기에 저장된 내 데이터를 JSON 파일로 내려받아요. 서버로 보내지 않아요.\",\n",
+        "    \"exportHint\": \"이 기기에 저장된 내 데이터를 JSON 파일로 내려받아요 · 서버로 보내지 않아요\",\n"
+      ]
+    ]
+  }
+}

@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeExportHintCopy } from './0524-ko-export-hint.mjs';
 
 export const meetupsEmptyHash = source => createHash('sha256').update(source).digest('hex');
 export const meetupsEmptyRows = JSON.parse(readFileSync(new URL('./fixtures/0523-ko-meetups-empty.json', import.meta.url), 'utf8'));
 
 export function beforeMeetupsEmptyCopy(file, source, { ifCurrent = false } = {}) {
+  source = beforeExportHintCopy(file, source, { ifCurrent: true });
   const row = meetupsEmptyRows[file];
   if (!row) return source;
   // The older copy ledgers compare parsed JSON: put the previous sentence back in the object too.

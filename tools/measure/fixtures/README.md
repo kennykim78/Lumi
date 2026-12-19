@@ -176,6 +176,7 @@
 | `0521-ko-empty-rank-copy.json` | `0521-ko-empty-rank-copy.mjs` | Job 127: i18n/ko.json hashes before/after, 3 reverse hunks | diff against HEAD e472d257, LF | `0521-ko-empty-rank-copy.test.mjs` |
 | `0522-vi-empty-rank-copy.json` | `0522-vi-empty-rank-copy.mjs` | Job 128: i18n/vi.json hashes before/after, 1 reverse hunk | diff against HEAD 80225eba, LF | `0522-vi-empty-rank-copy.test.mjs` |
 | `0523-ko-meetups-empty.json` | `0523-ko-meetups-empty.mjs` | Job 129: i18n/ko.json hashes before/after, 1 reverse hunk | diff against HEAD 4d4b5d75, LF | `0523-ko-meetups-empty.test.mjs` |
+| `0524-ko-export-hint.json` | `0524-ko-export-hint.mjs` | Job 130: i18n/ko.json hashes before/after, 1 reverse hunk | diff against HEAD 76ceada2, LF | `0524-ko-export-hint.test.mjs` |
 | `0509-ko-nameless.json` | `0509-ko-nameless.mjs` | 작업 54 app.js 전후 해시·역치환 조각 3 | HEAD ec0dd3bf 와의 차이, LF | `0509-ko-nameless.test.mjs` |
 | `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |
