@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeFirstChar } from './0533-first-char.mjs';
 import { weekdayShortRows, weekdayShortHash, beforeWeekdayShort } from './0532-weekday-short.mjs';
 
 test('0532 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, row] of Object.entries(weekdayShortRows)) {
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+    const current = beforeFirstChar(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'), { ifCurrent: true });
     assert.doesNotMatch(current, /\r/, file);
     const old = beforeWeekdayShort(file, current);
     assert.equal(weekdayShortHash(old), row.beforeSha256, file);

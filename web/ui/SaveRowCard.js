@@ -28,6 +28,8 @@ const TONE = {
   date: { avatarBg: 'var(--situation-date)', avatarFg: 'var(--save-date-accent)', btnBg: 'var(--save-date-accent)' },
 };
 
+import { firstChar } from '../firstChar.js';
+
 export function SaveRowCard({
   person,
   tone = 'bond',
@@ -57,7 +59,7 @@ export function SaveRowCard({
   avatar.setAttribute('style',
     `width:40px;height:40px;border-radius:50%;background:${c.avatarBg};color:${c.avatarFg};` +
     'display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;');
-  avatar.textContent = name.trim().charAt(0); // 표시명 첫 글자(생년·id 미노출)
+  avatar.textContent = firstChar(name.trim()); // 표시명 첫 글자(생년·id 미노출)
   head.appendChild(avatar);
 
   const texts = document.createElement('div');

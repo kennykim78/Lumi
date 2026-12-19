@@ -69,6 +69,7 @@
 //    history 상세 이동. 여기선 호출만.)
 
 import { t } from '../i18nClient.js';
+import { firstChar } from '../firstChar.js';
 
 /* ── HTML 이스케이프(이름/유저텍스트 XSS 가드) ── */
 function esc(v) {
@@ -229,7 +230,7 @@ function coldPeopleIllustration() {
 /* "오늘의 사람" 카드 1장(웜 상태 · 최대 3장 가로 스크롤). 아바타 이니셜=닉네임 첫 글자(파생). */
 function dailyCard(item, index) {
   const it = item || {};
-  const initial = esc(String(it.nickname || '').charAt(0));
+  const initial = esc(firstChar(it.nickname));
   return (
     `<button type="button" class="act-reset" data-act="person" data-index="${index}" style="display:flex;flex-direction:column;flex:0 0 156px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;overflow:hidden;cursor:pointer;">` +
     `<div style="height:6px;background:${bandFg(it.band)};"></div>` +

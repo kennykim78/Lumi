@@ -7,6 +7,7 @@
  *
  * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.
  */
+import { firstChar } from './firstChar.js';
 import { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';
 import {
   isAgeConfirmed,
@@ -2534,7 +2535,7 @@ function buildTodayCtx({ daily, self, date, birth, scenarioPack, lead = null }) 
           name: topPerson.nickname,
           score: topPerson.score,
           band: topPerson.band,
-          avatarInitial: topPerson.nickname ? topPerson.nickname.charAt(0) : '',
+          avatarInitial: firstChar(topPerson.nickname),
         }
       : null,
     meetEmptyLabel: t('today.meetEmpty'),
@@ -3080,7 +3081,7 @@ function renderToday() {
   //   전달돼 결과 픽·섹션 순서에 실제 소비(workFocus.js · 엔진 0수정). 라우팅은 그대로 없음.
   if (hasSelf) {
     const entryCtx = {
-      selfInitial: (selfDisplay || '').trim().charAt(0),
+      selfInitial: firstChar((selfDisplay || '').trim()),
       selfName: selfDisplay,
       selfBirth: birthLabelOf(getSelfBirth(), getSelfBirthCal(), (b) => b.replace(/-/g, '. '), t), // Q-3
     };
@@ -4020,7 +4021,7 @@ async function revealCoupleEntry({
 function renderCoupleEntry(situation, query = {}) {
   const selfBirth = getSelfBirth();
   const selfDisplay = selfDisplayName();
-  const selfInitial = (selfDisplay || '').trim().charAt(0);
+  const selfInitial = firstChar((selfDisplay || '').trim());
   const selfBirthDisplay = selfBirth ? birthLabelOf(selfBirth, getSelfBirthCal(), (b) => b.replace(/-/g, '. '), t) : ''; // Q-3
 
   const wrap = el('section', 'stack--loose stack');
@@ -6064,7 +6065,7 @@ function renderPartyCreateComp() {
    *   ⇒ 값이 바뀌면 **같은 자리에 다시 그린다**(모듈 재mount · 새 문구 0 · 레이아웃 무변경). */
   const renderCreateForm = () => mountRoomCreate(
     formHost,
-    { hostInitial: (roomNickname || '').trim().charAt(0), hostName: roomNickname,
+    { hostInitial: firstChar((roomNickname || '').trim()), hostName: roomNickname,
       hostBirth: selfBirth.replace(/-/g, '. '), creating, error: createError },
     {
       onBack: () => {
@@ -8603,7 +8604,7 @@ const HISTORY_AVATAR_BANDS = ['mid', 'good', 'caution'];
 function buildHistoryCtx(snap) {
   const nicknames = Array.isArray(snap.memberNicknames) ? snap.memberNicknames : [];
   const members = nicknames.map((nm, i) => ({
-    initial: (nm || '').charAt(0),
+    initial: firstChar(nm),
     name: nm || t('people.anonymous'),
     band: HISTORY_AVATAR_BANDS[i % HISTORY_AVATAR_BANDS.length],
   }));

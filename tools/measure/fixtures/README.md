@@ -185,6 +185,7 @@
 | `0530-ko-image-saved.json` | `0530-ko-image-saved.mjs` | Job 137: i18n/ko.json hashes before/after, 1 reverse hunk | diff against HEAD c65d9381, LF | `0530-ko-image-saved.test.mjs` |
 | `0531-summon-line.json` | `0531-summon-line.mjs` | Job 140: i18n/ko.json and vi.json hashes before/after, 1 + 1 reverse hunks | diff against HEAD 4323cece, LF | `0531-summon-line.test.mjs` |
 | `0532-weekday-short.json` | `0532-weekday-short.mjs` | Job 144: web/app.js hashes before/after, 1 reverse hunk | diff against HEAD e8330b1c, LF | `0532-weekday-short.test.mjs` |
+| `0533-first-char.json` | `0533-first-char.mjs` | Job 150: web/app.js, home.js, SaveRowCard.js hashes before/after, 6 + 2 + 2 reverse hunks | diff against HEAD 71130907, LF | `0533-first-char.test.mjs` |
 | `0509-ko-nameless.json` | `0509-ko-nameless.mjs` | 작업 54 app.js 전후 해시·역치환 조각 3 | HEAD ec0dd3bf 와의 차이, LF | `0509-ko-nameless.test.mjs` |
 | `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |

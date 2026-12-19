@@ -80,7 +80,7 @@ const IMPLEMENTED = [
   [40, '1d', '가지면 좋을 생각', [['web/screens/today.js', "t('scenario.sec.mindset')"], ['web/screens/today.js', 'esc(c.mindsetBody)']]],
   [42, '2a', '사람', TABBAR],
   [43, '2a', '민수님, 수요일이에요', GREETING],
-  [44, '2a', '수', [[HOME, "String(it.nickname || '').charAt(0)"]]],
+  [44, '2a', '수', [[HOME, "firstChar(it.nickname)"]]],
   [45, '7a', '사람', TABBAR],
   [46, '7a', '토요일, 오늘도 반가워요', [[APP, "t('home.greetingAnon', { day })"], [HOME, 'esc(c.greeting)']]],
   [48, '7d', '다시 시도', pair("retryLabel: t('offline.retry')", 'web/ui/ConnectionBanner.js', 'retry.textContent = retryLabel')],

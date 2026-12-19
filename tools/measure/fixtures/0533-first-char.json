@@ -1,0 +1,60 @@
+{
+  "web/app.js": {
+    "beforeSha256": "d65963285f1ebaabb9a024263528e824b866d691b9e134af75702f831315c1bf",
+    "afterSha256": "394fabf7cd3b1dd2b3cb3bc61339b0f1a407f028403d87f021ab9f16536c8290",
+    "reverse": [
+      [
+        " */\nimport { firstChar } from './firstChar.js';\n",
+        " */\n"
+      ],
+      [
+        "          band: topPerson.band,\n          avatarInitial: firstChar(topPerson.nickname),\n",
+        "          band: topPerson.band,\n          avatarInitial: topPerson.nickname ? topPerson.nickname.charAt(0) : '',\n"
+      ],
+      [
+        "    const entryCtx = {\n      selfInitial: firstChar((selfDisplay || '').trim()),\n",
+        "    const entryCtx = {\n      selfInitial: (selfDisplay || '').trim().charAt(0),\n"
+      ],
+      [
+        "  const selfDisplay = selfDisplayName();\n  const selfInitial = firstChar((selfDisplay || '').trim());\n",
+        "  const selfDisplay = selfDisplayName();\n  const selfInitial = (selfDisplay || '').trim().charAt(0);\n"
+      ],
+      [
+        "    formHost,\n    { hostInitial: firstChar((roomNickname || '').trim()), hostName: roomNickname,\n",
+        "    formHost,\n    { hostInitial: (roomNickname || '').trim().charAt(0), hostName: roomNickname,\n"
+      ],
+      [
+        "  const members = nicknames.map((nm, i) => ({\n    initial: firstChar(nm),\n",
+        "  const members = nicknames.map((nm, i) => ({\n    initial: (nm || '').charAt(0),\n"
+      ]
+    ]
+  },
+  "web/screens/home.js": {
+    "beforeSha256": "f25b7d666eacbd0f061f208dc3cd51b7f497bcb53beaa7f89c04ab7e7e803add",
+    "afterSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
+    "reverse": [
+      [
+        "import { t } from '../i18nClient.js';\nimport { firstChar } from '../firstChar.js';\n",
+        "import { t } from '../i18nClient.js';\n"
+      ],
+      [
+        "  const it = item || {};\n  const initial = esc(firstChar(it.nickname));\n",
+        "  const it = item || {};\n  const initial = esc(String(it.nickname || '').charAt(0));\n"
+      ]
+    ]
+  },
+  "web/ui/SaveRowCard.js": {
+    "beforeSha256": "6015bf19e693a4f38cd0a699306a3e64a528c6d95d72738178596cb2b20d39ef",
+    "afterSha256": "a3aa8d2c25d7d67af324d76ef531fa415383de11054049e00cc2fe97c78d4826",
+    "reverse": [
+      [
+        "\nimport { firstChar } from '../firstChar.js';\n\n",
+        "\n"
+      ],
+      [
+        "    'display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;');\n  avatar.textContent = firstChar(name.trim()); // 표시명 첫 글자(생년·id 미노출)\n",
+        "    'display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;');\n  avatar.textContent = name.trim().charAt(0); // 표시명 첫 글자(생년·id 미노출)\n"
+      ]
+    ]
+  }
+}
