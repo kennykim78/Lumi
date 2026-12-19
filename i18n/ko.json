@@ -719,7 +719,7 @@
   },
   "summon": {
     "title": "나랑 제일 잘 맞는 사람",
-    "line": "너와 최고 궁합은 {zodiac}띠 · {element}의 기운",
+    "line": "너와 최고 궁합은 {element}의 기운을 가진 {zodiac}띠예요.",
     "tailParty": "너네 모임에 있어?",
     "cta": "이 사람 찾아보기",
     "waitCta": "아직 안 온 친구 소환하기",

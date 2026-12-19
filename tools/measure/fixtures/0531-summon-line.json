@@ -1,0 +1,36 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "76268c3f428661f23a6869981ba58582e47305738965fd9cbc502c8124d144f8",
+    "afterSha256": "b48b620b4c2a61aa9cc7ece1072228243db8489cacf0819ab2dcab1deeb5de2f",
+    "keys": [
+      [
+        "summon.line",
+        "너와 최고 궁합은 {element}의 기운을 가진 {zodiac}띠예요.",
+        "너와 최고 궁합은 {zodiac}띠 · {element}의 기운"
+      ]
+    ],
+    "reverse": [
+      [
+        "\n    \"line\": \"너와 최고 궁합은 {element}의 기운을 가진 {zodiac}띠예요.\"",
+        "\n    \"line\": \"너와 최고 궁합은 {zodiac}띠 · {element}의 기운\""
+      ]
+    ]
+  },
+  "i18n/vi.json": {
+    "beforeSha256": "c840293aaf82c47f86c03d35aa2e7d0845b2dff72d47b69dc559f127725dcde7",
+    "afterSha256": "4eb48c3d43dbd01a06858069ef846efdc7c231a61477a9d04689d5edac52e57a",
+    "keys": [
+      [
+        "summon.line",
+        "Hợp nhất với bạn là người tuổi {zodiac} mang khí {element}.",
+        "Hợp nhất với bạn là {zodiac} · khí {element}"
+      ]
+    ],
+    "reverse": [
+      [
+        "\n    \"line\": \"Hợp nhất với bạn là người tuổi {zodiac} mang khí {element}.\"",
+        "\n    \"line\": \"Hợp nhất với bạn là {zodiac} · khí {element}\""
+      ]
+    ]
+  }
+}

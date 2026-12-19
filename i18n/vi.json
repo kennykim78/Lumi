@@ -718,7 +718,7 @@
   },
   "summon": {
     "title": "Triệu hồi hợp gu",
-    "line": "Hợp nhất với bạn là {zodiac} · khí {element}",
+    "line": "Hợp nhất với bạn là người tuổi {zodiac} mang khí {element}.",
     "tailParty": "Có trong nhóm bạn không?",
     "cta": "Triệu hồi hợp gu",
     "waitCta": "Triệu hồi bạn chưa đến",

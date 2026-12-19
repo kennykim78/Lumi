@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeSummonLineCopy } from './0531-summon-line.mjs';
 
 export const koImageSavedHash = source => createHash('sha256').update(source).digest('hex');
 export const koImageSavedRows = JSON.parse(readFileSync(new URL('./fixtures/0530-ko-image-saved.json', import.meta.url), 'utf8'));
 
 export function beforeKoImageSavedCopy(file, source, { ifCurrent = false } = {}) {
+  source = beforeSummonLineCopy(file, source, { ifCurrent: true });
   const row = koImageSavedRows[file];
   if (!row) return source;
   // The older copy ledgers compare parsed JSON: put the previous sentences back in the object too.
