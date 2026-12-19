@@ -18,7 +18,8 @@ test('vercel ignoreCommand: within the 256-char limit and watches every served f
 });
 
 test('vercel ignoreCommand: an empty diff exits 0 (skip)', () => {
-  const cmd = cfg.ignoreCommand.replace('${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}', 'HEAD');
+  const cmd = cfg.ignoreCommand.replace(/\$\{VERCEL_GIT_PREVIOUS_SHA:-HEAD\^\}/, 'HEAD');
+  assert.ok(!cmd.includes('VERCEL_GIT_PREVIOUS_SHA'), 'previous-sha placeholder not replaced');
   const out = execSync(cmd, { shell: 'bash', stdio: 'pipe' });
   assert.equal(out.length, 0); // exit 0 = no served-file change = Vercel skips the build
 });
