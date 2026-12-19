@@ -130,11 +130,14 @@ function send(res, status, obj) {
 }
 
 /* ─────────────────────────  room.php  ───────────────────────── */
+/** Same 40-character cut as api/room.php (mb_substr counts code points). */
+const cutNickname = (v) => (v ? Array.from(String(v)).slice(0, 40).join('') : null);
+
 function roomCreate(inp, res) {
   const country = String(inp.country || 'KR').slice(0, 2).toUpperCase();
   const locale = String(inp.locale || 'ko').slice(0, 5).toLowerCase();
   const birth = inp.birth || null;
-  const nickname = inp.nickname || null;
+  const nickname = cutNickname(inp.nickname);
   let kind = inp.kind;
   if (kind !== 'pair' && kind !== 'party') kind = 'party';
   if (birth && !validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
@@ -182,7 +185,7 @@ function findRoom({ code, roomId }) {
 
 function roomJoin(inp, res) {
   const { code, roomId, birth } = inp;
-  const nickname = inp.nickname || null;
+  const nickname = cutNickname(inp.nickname);
   if (!birth) return send(res, 400, { error: 'missing_fields', message: 'birth 필요' });
   if (!validBirth(birth)) return send(res, 400, { error: 'invalid_birth' });
   // 0364 — 합류는 hour · cal 만(day 는 호스트 create 의 방의 날).

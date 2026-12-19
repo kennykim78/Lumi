@@ -963,3 +963,14 @@ test('RP6 room_get — picked 싣기는 두 사람 방 ∧ 칸 셋 있음 조건
   for (const m of catches) assert.match(fn.slice(m.index, m.index + 400), /is_missing_column\(\$e\)/, '거르지 않는 catch');
   assert.match(fn, /SELECT id, nickname, birth, hour, cal, picked FROM members/, 'picked 를 읽는 질의가 없다');
 });
+
+test('PC-NICK nickname is cut to 40 code points on create and join, in room.php and the mock', async () => {
+  const cut = /if \(\$nickname !== null\) \$nickname = mb_substr\(\$nickname, 0, 40, 'UTF-8'\);/g;
+  assert.equal((read('api/room.php').match(cut) || []).length, 2);
+  const long = '🌙'.repeat(45), want = '🌙'.repeat(40);
+  const made = await call('create', { birth: '1995-01-01', nickname: long });
+  await call('join', { roomId: made.body.roomId, birth: '1996-02-02', nickname: long });
+  await call('join', { roomId: made.body.roomId, birth: '1996-02-02', nickname: long });
+  const got = await call('get', { roomId: made.body.roomId });
+  assert.deepEqual(got.body.members.map((m) => m.nickname), [want, want]);
+});

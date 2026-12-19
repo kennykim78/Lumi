@@ -239,6 +239,7 @@ function room_create(): void
     $locale  = strtolower(substr((string) (input('locale') ?? 'ko'), 0, 5));
     $birth    = input('birth');    // 호스트 본인(선택)
     $nickname = input('nickname');
+    if ($nickname !== null) $nickname = mb_substr($nickname, 0, 40, 'UTF-8');
 
     // 방 종류(W7-1): 화이트리스트 밖/미지정 → 'party' 폴백(기본·현행 회귀 0).
     $kind = input('kind');
@@ -311,6 +312,7 @@ function room_join(): void
     $roomId   = input('roomId');
     $birth    = input('birth');
     $nickname = input('nickname');
+    if ($nickname !== null) $nickname = mb_substr($nickname, 0, 40, 'UTF-8');
 
     if ($birth === null || $birth === '') {
         json_out(['error' => 'missing_fields', 'message' => 'birth 필요'], 400);
