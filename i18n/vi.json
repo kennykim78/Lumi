@@ -946,7 +946,7 @@
     "boardTitle": "Độ hợp nhóm",
     "roomNickname": "Tên gọi trong phòng này",
     "defaultNickname": "Tên mặc định",
-    "hostTtlHint": "Chủ phòng cũng tham gia độ hợp nhóm · phòng sẽ biến mất sau 6 giờ",
+    "hostTtlHint": "Chủ phòng cũng tham gia độ hợp nhóm. Phòng sẽ biến mất sau 6 giờ.",
     "codeInput": "Nhập mã",
     "newRoomCta": "Tạo phòng mới"
   },

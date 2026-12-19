@@ -1,0 +1,54 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "4956b7826aca12f1482887aa0af94f51e8cd34e6ede5b8bc68a65dc990f54222",
+    "afterSha256": "29edaec948b85e3856f378ce77e2e577f9caa0e91152a190bb2479796b2a4acc",
+    "keys": [
+      [
+        "couple.unlockedNotice",
+        "상대가 들어왔어요. 결과가 완성됐어요.",
+        "상대가 들어왔어요 · 결과가 완성됐어요"
+      ],
+      [
+        "party.hostTtlHint",
+        "호스트인 나도 모임 궁합에 함께해요. 방은 6시간 뒤 사라져요.",
+        "호스트인 나도 모임 궁합에 함께해요 · 방은 6시간 뒤 사라져요"
+      ],
+      [
+        "signal.tags.note",
+        "이 기기에만 저장돼요. 궁합 계산에는 쓰이지 않아요.",
+        "이 기기에만 저장돼요 · 궁합 계산에는 쓰이지 않아요"
+      ]
+    ],
+    "reverse": [
+      [
+        "    \"unlockedNotice\": \"상대가 들어왔어요. 결과가 완성됐어요.\",\n",
+        "    \"unlockedNotice\": \"상대가 들어왔어요 · 결과가 완성됐어요\",\n"
+      ],
+      [
+        "    \"hostTtlHint\": \"호스트인 나도 모임 궁합에 함께해요. 방은 6시간 뒤 사라져요.\",\n",
+        "    \"hostTtlHint\": \"호스트인 나도 모임 궁합에 함께해요 · 방은 6시간 뒤 사라져요\",\n"
+      ],
+      [
+        "      \"note\": \"이 기기에만 저장돼요. 궁합 계산에는 쓰이지 않아요.\"\n",
+        "      \"note\": \"이 기기에만 저장돼요 · 궁합 계산에는 쓰이지 않아요\"\n"
+      ]
+    ]
+  },
+  "i18n/vi.json": {
+    "beforeSha256": "92d7bc683ca68fa9e6dd4d8671e91dc675e31058cc4fa831e63fc8d53f476f20",
+    "afterSha256": "40c31aef1a1b93ee2b1d383502be3e3643a47661328618a1b0b85818593db0a1",
+    "keys": [
+      [
+        "party.hostTtlHint",
+        "Chủ phòng cũng tham gia độ hợp nhóm. Phòng sẽ biến mất sau 6 giờ.",
+        "Chủ phòng cũng tham gia độ hợp nhóm · phòng sẽ biến mất sau 6 giờ"
+      ]
+    ],
+    "reverse": [
+      [
+        "    \"hostTtlHint\": \"Chủ phòng cũng tham gia độ hợp nhóm. Phòng sẽ biến mất sau 6 giờ.\",\n",
+        "    \"hostTtlHint\": \"Chủ phòng cũng tham gia độ hợp nhóm · phòng sẽ biến mất sau 6 giờ\",\n"
+      ]
+    ]
+  }
+}

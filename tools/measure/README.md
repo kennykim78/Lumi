@@ -512,6 +512,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0524-ko-export-hint.test.mjs` | Exact reversal; rejects unregistered edits | current i18n/ko.json | wording is not judged by this test | |
 | `0525-device-notice.mjs` | Job 131: reverses the two-sentence deviceNoticeBinding copy in i18n/ko.json and vi.json; runs before 0524 | fixtures/0525-device-notice.json | registered files only | no screen check |
 | `0525-device-notice.test.mjs` | Exact reversal; rejects unregistered edits | current i18n files | wording is not judged by this test | |
+| `0526-three-notices.mjs` | Job 132: reverses the two-sentence copy of three notices in i18n/ko.json and one in vi.json; runs before 0525 | fixtures/0526-three-notices.json | registered files only | no screen check |
+| `0526-three-notices.test.mjs` | Exact reversal; rejects unregistered edits | current i18n files | wording is not judged by this test | |
 | `0509-ko-nameless.mjs` | 작업 54의 이름 없는 상대 호칭(한국어 리포트)을 이전 바이트로 되돌림. 0508보다 먼저 걷음 | fixtures/0509-ko-nameless.json | `0509-ko-nameless.test.mjs` |
 | `0509-ko-nameless.test.mjs` | 되돌림·미등록 수정 거부 | 현재 app.js | 화면 문장은 브라우저로 1회 확인 |
 | `0508-vi-roster-name.mjs` | 작업 46의 익명 참여자 이름 줄바꿈 CSS를 이전 바이트로 되돌림. 0507보다 먼저 걷음 | fixtures/0508-vi-roster-name.json | `0508-vi-roster-name.test.mjs` |

@@ -688,7 +688,7 @@
     "inviteHint": "이 링크·코드를 상대에게 보내면 함께 완성돼요",
     "waitingPartner": "상대가 들어오길 기다리는 중…",
     "unlocked": "둘의 궁합이 완성됐어요!",
-    "unlockedNotice": "상대가 들어왔어요 · 결과가 완성됐어요",
+    "unlockedNotice": "상대가 들어왔어요. 결과가 완성됐어요.",
     "pickSaved": "저장한 사람 중에서",
     "unlockedHelp": "상대가 합류했으니 두 사람의 궁합과 대화 제안을 함께 읽어봐요."
   },
@@ -947,7 +947,7 @@
     "boardTitle": "모임 궁합",
     "roomNickname": "이 방에서 부르는 이름",
     "defaultNickname": "기본 이름",
-    "hostTtlHint": "호스트인 나도 모임 궁합에 함께해요 · 방은 6시간 뒤 사라져요",
+    "hostTtlHint": "호스트인 나도 모임 궁합에 함께해요. 방은 6시간 뒤 사라져요.",
     "codeInput": "코드 입력",
     "newRoomCta": "새 방 만들기"
   },
@@ -1334,7 +1334,7 @@
     },
     "tags": {
       "title": "성향 메모",
-      "note": "이 기기에만 저장돼요 · 궁합 계산에는 쓰이지 않아요"
+      "note": "이 기기에만 저장돼요. 궁합 계산에는 쓰이지 않아요."
     },
     "tag": {
       "cheerful": "유쾌한",
