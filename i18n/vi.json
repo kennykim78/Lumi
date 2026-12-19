@@ -1197,7 +1197,7 @@
       "body": "Có xen vài câu hỏi hơi tinh nghịch. Nếu bạn xin rút thì riêng bạn chỉ nhận thẻ nhẹ nhàng — phòng vẫn giữ nguyên."
     },
     "pass": {
-      "intro": "Lần lượt từng người nhập · Người sau không thấy giá trị đã nhập",
+      "intro": "Từng người lần lượt nhập thông tin. Người sau không thấy giá trị đã nhập.",
       "localOnly": "Chỉ lưu trên máy này và sẽ xoá khi ván kết thúc",
       "ordinal": "(người thứ {n})",
       "submit": "Chuyền cho người tiếp theo",
@@ -1711,7 +1711,7 @@
   "discovery": {
     "context": {
       "title": "Hôm nay của bạn thế nào?",
-      "hint": "Chọn một điều để đọc dòng chảy hôm nay theo đúng nhịp đó · Không chọn cũng không sao",
+      "hint": "Chọn một điều để đọc dòng chảy hôm nay theo đúng nhịp đó. Không chọn cũng không sao.",
       "chip": {
         "meet": "Gặp nhiều người",
         "alone": "Ở một mình",
@@ -1749,7 +1749,7 @@
   },
   "entry": {
     "reveal": "Cùng xem độ hợp",
-    "selfPrefillNote": "Xem ngay với thông tin đã lưu · có thể đổi ở phần Sửa",
+    "selfPrefillNote": "Xem ngay với thông tin đã lưu. Bạn có thể đổi ở phần Sửa.",
     "hourTitle": "Giờ sinh",
     "hourNote": "Thêm vào sẽ chính xác hơn tới trụ giờ",
     "pickSaved": "Chọn từ người đã lưu",

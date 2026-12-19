@@ -180,6 +180,7 @@
 | `0525-device-notice.json` | `0525-device-notice.mjs` | Job 131: i18n/ko.json and vi.json hashes before/after, 1 reverse hunk each | diff against HEAD 9261cf08, LF | `0525-device-notice.test.mjs` |
 | `0526-three-notices.json` | `0526-three-notices.mjs` | Job 132: i18n/ko.json and vi.json hashes before/after, 3 + 1 reverse hunks | diff against HEAD da3c4dc2, LF | `0526-three-notices.test.mjs` |
 | `0527-seat-room-copy.json` | `0527-seat-room-copy.mjs` | Job 133: i18n/ko.json and vi.json hashes before/after, 1 + 2 reverse hunks | diff against HEAD af202a0d, LF | `0527-seat-room-copy.test.mjs` |
+| `0528-vi-hints.json` | `0528-vi-hints.mjs` | Job 134: i18n/vi.json hashes before/after, 3 reverse hunks | diff against HEAD eaf91b90, LF | `0528-vi-hints.test.mjs` |
 | `0509-ko-nameless.json` | `0509-ko-nameless.mjs` | 작업 54 app.js 전후 해시·역치환 조각 3 | HEAD ec0dd3bf 와의 차이, LF | `0509-ko-nameless.test.mjs` |
 | `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |

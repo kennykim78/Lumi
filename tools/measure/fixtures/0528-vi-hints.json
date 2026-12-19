@@ -1,0 +1,37 @@
+{
+  "i18n/vi.json": {
+    "beforeSha256": "82c66a98950ce829299885ac849eca82d41bb7eb9c49c979eee0b5992347d5f3",
+    "afterSha256": "c840293aaf82c47f86c03d35aa2e7d0845b2dff72d47b69dc559f127725dcde7",
+    "keys": [
+      [
+        "join.pass.intro",
+        "Từng người lần lượt nhập thông tin. Người sau không thấy giá trị đã nhập.",
+        "Lần lượt từng người nhập · Người sau không thấy giá trị đã nhập"
+      ],
+      [
+        "discovery.context.hint",
+        "Chọn một điều để đọc dòng chảy hôm nay theo đúng nhịp đó. Không chọn cũng không sao.",
+        "Chọn một điều để đọc dòng chảy hôm nay theo đúng nhịp đó · Không chọn cũng không sao"
+      ],
+      [
+        "entry.selfPrefillNote",
+        "Xem ngay với thông tin đã lưu. Bạn có thể đổi ở phần Sửa.",
+        "Xem ngay với thông tin đã lưu · có thể đổi ở phần Sửa"
+      ]
+    ],
+    "reverse": [
+      [
+        "\n      \"intro\": \"Từng người lần lượt nhập thông tin. Người sau không thấy giá trị đã nhập.\"",
+        "\n      \"intro\": \"Lần lượt từng người nhập · Người sau không thấy giá trị đã nhập\""
+      ],
+      [
+        "\n      \"hint\": \"Chọn một điều để đọc dòng chảy hôm nay theo đúng nhịp đó. Không chọn cũng không sao.\"",
+        "\n      \"hint\": \"Chọn một điều để đọc dòng chảy hôm nay theo đúng nhịp đó · Không chọn cũng không sao\""
+      ],
+      [
+        "\n    \"selfPrefillNote\": \"Xem ngay với thông tin đã lưu. Bạn có thể đổi ở phần Sửa.\"",
+        "\n    \"selfPrefillNote\": \"Xem ngay với thông tin đã lưu · có thể đổi ở phần Sửa\""
+      ]
+    ]
+  }
+}
