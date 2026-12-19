@@ -520,6 +520,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0528-vi-hints.test.mjs` | Exact reversal; rejects unregistered edits | current i18n files | wording is not judged by this test | |
 | `0529-ko-aria.mjs` | Job 135: reverses the two-sentence copy of two aria labels in i18n/ko.json; runs before 0528 | fixtures/0529-ko-aria.json | wording is not judged by this module | |
 | `0529-ko-aria.test.mjs` | Exact reversal; rejects unregistered edits | current i18n files | wording is not judged by this test | |
+| `0530-ko-image-saved.mjs` | Job 137: reverses the two-sentence copy of the image-saved toast in i18n/ko.json; runs before 0529 | fixtures/0530-ko-image-saved.json | wording is not judged by this module | |
+| `0530-ko-image-saved.test.mjs` | Exact reversal; rejects unregistered edits | current i18n files | wording is not judged by this test | |
 | `0509-ko-nameless.mjs` | 작업 54의 이름 없는 상대 호칭(한국어 리포트)을 이전 바이트로 되돌림. 0508보다 먼저 걷음 | fixtures/0509-ko-nameless.json | `0509-ko-nameless.test.mjs` |
 | `0509-ko-nameless.test.mjs` | 되돌림·미등록 수정 거부 | 현재 app.js | 화면 문장은 브라우저로 1회 확인 |
 | `0508-vi-roster-name.mjs` | 작업 46의 익명 참여자 이름 줄바꿈 CSS를 이전 바이트로 되돌림. 0507보다 먼저 걷음 | fixtures/0508-vi-roster-name.json | `0508-vi-roster-name.test.mjs` |

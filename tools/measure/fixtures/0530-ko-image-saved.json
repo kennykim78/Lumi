@@ -1,0 +1,19 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "ee3674271674ded50e896b1a8d804fe03ff110188c80fa05c3539c027ce40485",
+    "afterSha256": "76268c3f428661f23a6869981ba58582e47305738965fd9cbc502c8124d144f8",
+    "keys": [
+      [
+        "feedback.imageDownloaded",
+        "이미지를 저장했어요. 대화방에 첨부해 주세요.",
+        "이미지 저장됨 · 대화방에 첨부해 주세요"
+      ]
+    ],
+    "reverse": [
+      [
+        "\n    \"imageDownloaded\": \"이미지를 저장했어요. 대화방에 첨부해 주세요.\"",
+        "\n    \"imageDownloaded\": \"이미지 저장됨 · 대화방에 첨부해 주세요\""
+      ]
+    ]
+  }
+}

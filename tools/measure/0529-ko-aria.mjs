@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeKoImageSavedCopy } from './0530-ko-image-saved.mjs';
 
 export const koAriaHash = source => createHash('sha256').update(source).digest('hex');
 export const koAriaRows = JSON.parse(readFileSync(new URL('./fixtures/0529-ko-aria.json', import.meta.url), 'utf8'));
@@ -12,6 +13,7 @@ export function beforeKoAriaDOM(serialized) {
 }
 
 export function beforeKoAriaCopy(file, source, { ifCurrent = false } = {}) {
+  source = beforeKoImageSavedCopy(file, source, { ifCurrent: true });
   const row = koAriaRows[file];
   if (!row) return source;
   // The older copy ledgers compare parsed JSON: put the previous sentences back in the object too.
