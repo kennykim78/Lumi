@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeWeekdayShort } from './0532-weekday-short.mjs';
 
 export const resumeFieldsHash = source => createHash('sha256').update(source).digest('hex');
 export const resumeFieldsRows = JSON.parse(readFileSync(new URL('./fixtures/0513-resume-fields.json', import.meta.url), 'utf8'));
 
 export function beforeResumeFields(file, source, { ifCurrent = false } = {}) {
+  source = beforeWeekdayShort(file, source, { ifCurrent: true });
   const row = resumeFieldsRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = resumeFieldsHash(source);

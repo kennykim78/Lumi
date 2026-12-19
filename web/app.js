@@ -7215,13 +7215,11 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
     const hi = values.length ? Math.max(...values) : 0;
     const lo = values.length ? Math.min(...values) : 0;
     const svgMarkup = sparkline({ points, ariaLabel: t('personDetail.sparkAria', { hi, lo }), highlightLast: true, labelRails: true });
-    const days = t('home.weekdays'); // 일=index0 전체 요일명 — 첫 글자만 사용(comp 컴팩트 라벨)
     const base = new Date(`${date}T00:00:00`);
     const weekdayLabels = [];
     for (let i = 6; i >= 1; i--) {
       const d = new Date(base.getTime() - i * 86400000);
-      const name = Array.isArray(days) ? days[d.getDay()] : '';
-      weekdayLabels.push(name ? name.charAt(0) : '');
+      weekdayLabels.push(t(`birth.weekday.${d.getDay()}`)); // 짧은 요일 — 첫 글자 자르기는 vi 에서 화~토가 전부 T
     }
     const trendKey = personSparkTrendKey(values);
     spark = {

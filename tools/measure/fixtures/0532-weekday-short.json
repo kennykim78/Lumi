@@ -1,0 +1,12 @@
+{
+  "web/app.js": {
+    "beforeSha256": "4a22a2ce0466ea315c96d0eb887337b12c09fc91072b2f6b9e09ad6c0de772f4",
+    "afterSha256": "d65963285f1ebaabb9a024263528e824b866d691b9e134af75702f831315c1bf",
+    "reverse": [
+      [
+        "    const svgMarkup = sparkline({ points, ariaLabel: t('personDetail.sparkAria', { hi, lo }), highlightLast: true, labelRails: true });\n    const base = new Date(`${date}T00:00:00`);\n    const weekdayLabels = [];\n    for (let i = 6; i >= 1; i--) {\n      const d = new Date(base.getTime() - i * 86400000);\n      weekdayLabels.push(t(`birth.weekday.${d.getDay()}`)); // 짧은 요일 — 첫 글자 자르기는 vi 에서 화~토가 전부 T\n    }\n",
+        "    const svgMarkup = sparkline({ points, ariaLabel: t('personDetail.sparkAria', { hi, lo }), highlightLast: true, labelRails: true });\n    const days = t('home.weekdays'); // 일=index0 전체 요일명 — 첫 글자만 사용(comp 컴팩트 라벨)\n    const base = new Date(`${date}T00:00:00`);\n    const weekdayLabels = [];\n    for (let i = 6; i >= 1; i--) {\n      const d = new Date(base.getTime() - i * 86400000);\n      const name = Array.isArray(days) ? days[d.getDay()] : '';\n      weekdayLabels.push(name ? name.charAt(0) : '');\n    }\n"
+      ]
+    ]
+  }
+}
