@@ -1,0 +1,45 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "29edaec948b85e3856f378ce77e2e577f9caa0e91152a190bb2479796b2a4acc",
+    "afterSha256": "01c434d53f2197de3347ec4001bf7792188c69d406f675e2985ff11e501cbfca",
+    "keys": [
+      [
+        "seat.hint",
+        "원형 테이블 기준이에요. 맨 끝과 첫 번째도 옆자리랍니다.",
+        "원형 테이블 기준이에요 · 맨 끝과 첫 번째도 옆자리랍니다"
+      ]
+    ],
+    "reverse": [
+      [
+        "    \"hint\": \"원형 테이블 기준이에요. 맨 끝과 첫 번째도 옆자리랍니다.\"",
+        "    \"hint\": \"원형 테이블 기준이에요 · 맨 끝과 첫 번째도 옆자리랍니다\""
+      ]
+    ]
+  },
+  "i18n/vi.json": {
+    "beforeSha256": "40c31aef1a1b93ee2b1d383502be3e3643a47661328618a1b0b85818593db0a1",
+    "afterSha256": "82c66a98950ce829299885ac849eca82d41bb7eb9c49c979eee0b5992347d5f3",
+    "keys": [
+      [
+        "party.ttlNotice",
+        "Phòng này sẽ tự động biến mất sau 6 giờ. Phòng chỉ mở trong thời gian ngắn để bảo vệ quyền riêng tư.",
+        "Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư"
+      ],
+      [
+        "seat.hint",
+        "Đây là cách xếp theo bàn tròn. Người cuối và người đầu cũng ngồi cạnh nhau.",
+        "Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau"
+      ]
+    ],
+    "reverse": [
+      [
+        "    \"ttlNotice\": \"Phòng này sẽ tự động biến mất sau 6 giờ. Phòng chỉ mở trong thời gian ngắn để bảo vệ quyền riêng tư.\"",
+        "    \"ttlNotice\": \"Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư\""
+      ],
+      [
+        "    \"hint\": \"Đây là cách xếp theo bàn tròn. Người cuối và người đầu cũng ngồi cạnh nhau.\"",
+        "    \"hint\": \"Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau\""
+      ]
+    ]
+  }
+}

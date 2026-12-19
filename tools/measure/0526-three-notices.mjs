@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeSeatRoomCopy } from './0527-seat-room-copy.mjs';
 
 export const threeNoticesHash = source => createHash('sha256').update(source).digest('hex');
 export const threeNoticesRows = JSON.parse(readFileSync(new URL('./fixtures/0526-three-notices.json', import.meta.url), 'utf8'));
 
 export function beforeThreeNoticesCopy(file, source, { ifCurrent = false } = {}) {
+  source = beforeSeatRoomCopy(file, source, { ifCurrent: true });
   const row = threeNoticesRows[file];
   if (!row) return source;
   // The older copy ledgers compare parsed JSON: put the previous sentences back in the object too.

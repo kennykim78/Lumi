@@ -941,7 +941,7 @@
     "resume": "Tiếp tục buổi gặp đang mở",
     "newRoom": "Tạo buổi gặp mới",
     "resumeExpired": "Buổi gặp trước đã hết hạn. Hãy bắt đầu lại",
-    "ttlNotice": "Phòng này sẽ tự động biến mất sau 6 giờ · chỉ mở ngắn để bảo vệ quyền riêng tư",
+    "ttlNotice": "Phòng này sẽ tự động biến mất sau 6 giờ. Phòng chỉ mở trong thời gian ngắn để bảo vệ quyền riêng tư.",
     "myBirthBadge": "Sinh nhật của tôi",
     "boardTitle": "Độ hợp nhóm",
     "roomNickname": "Tên gọi trong phòng này",
@@ -1159,7 +1159,7 @@
   },
   "seat": {
     "title": "Gợi ý chỗ ngồi",
-    "hint": "Theo bàn tròn · người cuối và người đầu cũng ngồi cạnh nhau",
+    "hint": "Đây là cách xếp theo bàn tròn. Người cuối và người đầu cũng ngồi cạnh nhau.",
     "caption": "Bạn có thể thử xếp {a} và {b} ngồi cạnh nhau để trò chuyện vui hơn.",
     "share": "Chia sẻ sơ đồ chỗ ngồi",
     "shareHeadline": "Chỗ ngồi xếp theo độ hợp gu"
