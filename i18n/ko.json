@@ -1423,7 +1423,7 @@
     "locked": "결제하면 전체 리포트를 볼 수 있어요",
     "error": "결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요",
     "restore": "구매 내역 불러오기",
-    "deviceNoticeBinding": "리포트는 이 기기에 저장돼요 · 기기를 바꾸면 다시 열 수 없어요",
+    "deviceNoticeBinding": "리포트는 이 기기에 저장돼요. 기기를 바꾸면 다시 열 수 없어요.",
     "section": {
       "summary": "우리 관계 한눈에",
       "strengths": "잘 맞는 점",

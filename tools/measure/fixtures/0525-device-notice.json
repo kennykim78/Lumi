@@ -1,0 +1,22 @@
+{
+  "i18n/ko.json": {
+    "beforeSha256": "fe95b2c68023bca9f1b366945a5b3a9c7a5c231c9c786afe0bbeb3e2f1c358d5",
+    "afterSha256": "4956b7826aca12f1482887aa0af94f51e8cd34e6ede5b8bc68a65dc990f54222",
+    "reverse": [
+      [
+        "    \"deviceNoticeBinding\": \"리포트는 이 기기에 저장돼요. 기기를 바꾸면 다시 열 수 없어요.\",\n",
+        "    \"deviceNoticeBinding\": \"리포트는 이 기기에 저장돼요 · 기기를 바꾸면 다시 열 수 없어요\",\n"
+      ]
+    ]
+  },
+  "i18n/vi.json": {
+    "beforeSha256": "bc212ab57d3fe34c90430575f0fdeeed073bb24f744d2b2f98583334e157dded",
+    "afterSha256": "92d7bc683ca68fa9e6dd4d8671e91dc675e31058cc4fa831e63fc8d53f476f20",
+    "reverse": [
+      [
+        "    \"deviceNoticeBinding\": \"Báo cáo được lưu trên thiết bị này. Đổi thiết bị sẽ không mở lại được.\",\n",
+        "    \"deviceNoticeBinding\": \"Báo cáo được lưu trên thiết bị này · đổi thiết bị sẽ không mở lại được\",\n"
+      ]
+    ]
+  }
+}

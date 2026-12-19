@@ -248,6 +248,8 @@ export const COPY_1213_ANCHORS = [
   ['3c', '오늘의 온도', '두 사람의 분위기'], // signal.dateTemp.title
   ['2a', '다같이 · 지금 인기', '여럿이 함께 봐요'], // home.board.eyebrow
   ['7a', '다같이 · 지금 인기', '여럿이 함께 봐요'], // home.board.eyebrow
+  // Job 131 (12/19): plain sentences instead of "·".
+  ['6g', '리포트는 이 기기에 저장돼요 · 기기를 바꾸면 다시 열 수 없어요', '리포트는 이 기기에 저장돼요. 기기를 바꾸면 다시 열 수 없어요.'], // report.deviceNoticeBinding
 ];
 /** 0481 — 앞서 승인한 새 문장이 다시 바뀐 것. 근거(교정 표 줄)는 그대로 두고 「제품이 그릴 문장」만 옮긴다. */
 export const COPY_0481_RENAMES = new Map([

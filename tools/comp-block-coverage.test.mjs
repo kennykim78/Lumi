@@ -47,7 +47,8 @@ test('베이스라인 — 정규화 3 · 느슨 1 · 미일치 39 · 합 = 앵�
   // 6 → 39 (2026-12-02 · 0451③): 확정 문구가 컴프보다 먼저 바뀐 앵커 33 줄(COPY_0451_ANCHORS)이 더해졌다.
   // 39 → 63 (2026-12-14 · 0481): 「케미」 낱말 정리가 컴프보다 먼저 나간 앵커 24 줄(COPY_0481_ANCHORS).
   // 63 → 68 (2026-12-16 · design_1213 시안 4건): 제품이 컴프보다 먼저 바꾼 앵커 5 줄(COPY_1213_ANCHORS).
-  assert.equal(counts['미일치'], 68);
+  // 68 → 69 (2026-12-19 · job 131): the 6g device notice became two plain sentences before the comp.
+  assert.equal(counts['미일치'], 69);
   // 네 버킷은 서로소이고 합이 모집단이다(합이 안 맞으면 분류가 틀린 것).
   assert.equal(counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치'], counts['앵커총수']);
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);

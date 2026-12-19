@@ -1426,7 +1426,7 @@
     "locked": "Thanh toán để xem toàn bộ báo cáo",
     "error": "Chưa hoàn tất thanh toán. Vui lòng thử lại sau",
     "restore": "Khôi phục giao dịch",
-    "deviceNoticeBinding": "Báo cáo được lưu trên thiết bị này · đổi thiết bị sẽ không mở lại được",
+    "deviceNoticeBinding": "Báo cáo được lưu trên thiết bị này. Đổi thiết bị sẽ không mở lại được.",
     "section": {
       "summary": "Tóm tắt quan hệ của chúng ta",
       "strengths": "Điểm ăn ý",
