@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeRoomCreateWrap } from './0534-room-create-wrap.mjs';
 import { beforeFirstChar } from './0533-first-char.mjs';
 import { beforeWeekdayShort } from './0532-weekday-short.mjs';
 
@@ -9,6 +10,7 @@ export const resumeFieldsHash = source => createHash('sha256').update(source).di
 export const resumeFieldsRows = JSON.parse(readFileSync(new URL('./fixtures/0513-resume-fields.json', import.meta.url), 'utf8'));
 
 export function beforeResumeFields(file, source, { ifCurrent = false } = {}) {
+  source = beforeRoomCreateWrap(file, source, { ifCurrent: true });
   source = beforeFirstChar(file, source, { ifCurrent: true });
   source = beforeWeekdayShort(file, source, { ifCurrent: true });
   const row = resumeFieldsRows[file];

@@ -1,0 +1,30 @@
+{
+  "web/screens/room-create.js": {
+    "beforeSha256": "6bcc185bd6340c6d97862a0749fa20fa236e20ba979e3a4a699a5ff454c79d39",
+    "afterSha256": "4eec89b951cb14bea72932305eb19cc8e4abb61265a1f271d23ce2d0014fcb00",
+    "reverse": [
+      [
+        "<div style=\"flex:1;min-width:0;overflow-wrap:anywhere;\"><div style=\"font-size:15px;font-weight:600;\">${esc(c.hostName)}",
+        "<div style=\"flex:1;\"><div style=\"font-size:15px;font-weight:600;\">${esc(c.hostName)}"
+      ],
+      [
+        "<span style=\"font-size:16px;flex:1;min-width:0;overflow-wrap:anywhere;\">${nickname}</span>",
+        "<span style=\"font-size:16px;flex:1;\">${nickname}</span>"
+      ]
+    ]
+  },
+  "public/assets/base.css": {
+    "beforeSha256": "1b931bf66e039984328c96b774f52f1c0c81d5443c7b1a86fa06b90c76daeaa2",
+    "afterSha256": "7ecb818f45fd054425285222bd9efc796e8beeecd03a1bd4842605d70f517c13",
+    "reverse": [
+      [
+        "  gap: var(--space-xs);\n  min-width: 0;\n}\n.person-card__name {\n  color: var(--color-text);\n  overflow-wrap: anywhere;\n}\n",
+        "  gap: var(--space-xs);\n}\n.person-card__name {\n  color: var(--color-text);\n}\n"
+      ],
+      [
+        ".self-chip__name {\n  color: var(--color-text);\n  min-width: 0;\n  max-width: 100%;\n  overflow-wrap: anywhere;\n}\n",
+        ".self-chip__name {\n  color: var(--color-text);\n}\n"
+      ]
+    ]
+  }
+}
