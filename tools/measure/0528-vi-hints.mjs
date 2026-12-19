@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeKoAriaCopy } from './0529-ko-aria.mjs';
 
 export const viHintsHash = source => createHash('sha256').update(source).digest('hex');
 export const viHintsRows = JSON.parse(readFileSync(new URL('./fixtures/0528-vi-hints.json', import.meta.url), 'utf8'));
 
 export function beforeViHintsCopy(file, source, { ifCurrent = false } = {}) {
+  source = beforeKoAriaCopy(file, source, { ifCurrent: true });
   const row = viHintsRows[file];
   if (!row) return source;
   // The older copy ledgers compare parsed JSON: put the previous sentences back in the object too.

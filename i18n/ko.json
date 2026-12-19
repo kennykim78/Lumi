@@ -1277,7 +1277,7 @@
       "empty": "함께 일하는 사람을 저장하면 오늘의 동료 궁합 순위를 볼 수 있어요"
     },
     "seating": {
-      "aria": "원형 좌석 배치도 · 번호 순서대로 옆자리에 앉아요"
+      "aria": "원형 좌석 배치도예요. 번호 순서대로 옆자리에 앉아요."
     },
     "moreAxes": "근거 자세히 보기",
     "selfChipEdit": "탭해서 수정",
@@ -1589,7 +1589,7 @@
     "needBirthForSignal": "생년월일을 더하면 오늘 신호를 볼 수 있어요",
     "lockedMoreSignals": "월·일을 더하면 다섯 신호가 열려요",
     "sparkTitle": "지난 7일 궁합",
-    "sparkAria": "지난 7일 궁합 추이 · 최고 {hi}, 최저 {lo}",
+    "sparkAria": "지난 7일 궁합 추이예요. 최고 {hi}, 최저 {lo}.",
     "meetupsTitle": "함께한 모임",
     "meetupsEmpty": "아직 함께한 모임이 없어요. 모임 궁합에서 만나면 여기에 쌓여요.",
     "linksTitle": "더 보기",
