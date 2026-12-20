@@ -1,0 +1,12 @@
+{
+  "web/history.js": {
+    "beforeSha256": "a8d5105adf94548de4b7db0bc67d7600d582430e61b34a4e64e45afc9636275f",
+    "afterSha256": "bb746c0ae874912ba14c49e85b53621fbf34afc561d09ab1e35c0820f91788a1",
+    "reverse": [
+      [
+        "    return Array.isArray(arr) ? arr.filter((x) => x && typeof x === 'object') : [];",
+        "    return Array.isArray(arr) ? arr : [];"
+      ]
+    ]
+  }
+}

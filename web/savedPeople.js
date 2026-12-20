@@ -71,7 +71,7 @@ function readAll() {
     const raw = store.getItem(PEOPLE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => x && typeof x === 'object') : [];
   } catch {
     // 손상된 값 → 빈 목록으로 취급(파괴적 삭제는 하지 않음).
     return [];

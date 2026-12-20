@@ -528,6 +528,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0532-weekday-short.test.mjs` | Exact reversal; ko letters unchanged; vi names all differ | current app.js and i18n files | screen checked by a 320px walk, not by this test | |
 | `0533-first-char.mjs` | Job 150: reverses the shared firstChar helper at 7 name-initial sites (web/app.js, screens/home.js, ui/SaveRowCard.js); called from 0513 before 0532 | fixtures/0533-first-char.json | registered files only | no screen check |
 | `0533-first-char.test.mjs` | Exact reversal; rejects unregistered edits | current app.js, home.js, SaveRowCard.js | screen not checked by this test | |
+| `0535-corrupt-storage-reads.mjs` | Job 171: reverses the corrupt-item filter in web/history.js; called from 0513 and 0514 before 0534 | fixtures/0535-corrupt-storage-reads.json | registered file only | no screen check |
+| `0535-corrupt-storage-reads.test.mjs` | Exact reversal; rejects unregistered edits | current history.js | screen checked by walk-corrupt, not by this test | |
 | `0534-room-create-wrap.mjs` | Job 160: reverses the long-name wrap styles (host name column, room nickname) in web/screens/room-create.js; called from 0513 before 0533 | fixtures/0534-room-create-wrap.json | registered file only | no screen check |
 | `0534-room-create-wrap.test.mjs` | Exact reversal; rejects unregistered edits | current room-create.js | screen checked by a 320px walk, not by this test | |
 | `0509-ko-nameless.mjs` | 작업 54의 이름 없는 상대 호칭(한국어 리포트)을 이전 바이트로 되돌림. 0508보다 먼저 걷음 | fixtures/0509-ko-nameless.json | `0509-ko-nameless.test.mjs` |

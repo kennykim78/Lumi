@@ -186,6 +186,7 @@
 | `0531-summon-line.json` | `0531-summon-line.mjs` | Job 140: i18n/ko.json and vi.json hashes before/after, 1 + 1 reverse hunks | diff against HEAD 4323cece, LF | `0531-summon-line.test.mjs` |
 | `0532-weekday-short.json` | `0532-weekday-short.mjs` | Job 144: web/app.js hashes before/after, 1 reverse hunk | diff against HEAD e8330b1c, LF | `0532-weekday-short.test.mjs` |
 | `0533-first-char.json` | `0533-first-char.mjs` | Job 150: web/app.js, home.js, SaveRowCard.js hashes before/after, 6 + 2 + 2 reverse hunks | diff against HEAD 71130907, LF | `0533-first-char.test.mjs` |
+| `0535-corrupt-storage-reads.json` | `0535-corrupt-storage-reads.mjs` | Job 171: web/history.js (1 reverse hunk) hashes before/after | diff against HEAD ec4610d1, LF | `0535-corrupt-storage-reads.test.mjs` |
 | `0534-room-create-wrap.json` | `0534-room-create-wrap.mjs` | Job 160: web/screens/room-create.js (2 reverse hunks) and public/assets/base.css (2 reverse hunks) hashes before/after | diff against HEAD fcf8bef3, LF | `0534-room-create-wrap.test.mjs` |
 | `0509-ko-nameless.json` | `0509-ko-nameless.mjs` | 작업 54 app.js 전후 해시·역치환 조각 3 | HEAD ec0dd3bf 와의 차이, LF | `0509-ko-nameless.test.mjs` |
 | `0508-vi-roster-name.json` | `0508-vi-roster-name.mjs` | 작업 46 base.css 전후 해시·역치환 조각 1 | HEAD a089038f 와의 차이, LF | `0508-vi-roster-name.test.mjs` |

@@ -49,7 +49,7 @@ function readAll() {
     const raw = store.getItem(KEY);
     if (!raw) return [];
     const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr : [];
+    return Array.isArray(arr) ? arr.filter((x) => x && typeof x === 'object') : [];
   } catch {
     return [];
   }

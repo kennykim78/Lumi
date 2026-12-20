@@ -351,7 +351,16 @@ export function getSelfBirthHour() {
  * 저장된 "나"의 생일 조회(없으면 null). 오늘의 운세 등에서 입력된 값의 부산물.
  * @returns {string|null} 'YYYY-MM-DD' 또는 null
  */
+/** 읽은 생일이 YYYY-MM-DD 이고 1900~2050 이 아니면 없음(깨진 저장값이 엔진까지 가지 않게). */
+function sanePersonBirth(v) {
+  if (typeof v !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  return m && +m[1] >= 1900 && +m[1] <= 2050 ? v : null;
+}
 export function getSelfBirth() {
+  return sanePersonBirth(readSelfBirthRaw());
+}
+function readSelfBirthRaw() {
   const stored = peekStoredBirth();
   if (_selfBirthPending) {
     if (stored === undefined) return _memorySelfBirth;
