@@ -82,5 +82,15 @@
       ]
     ],
     "afterSha256": "0c3d9edd7e5117dcd2f0b6dbdc0428abf8b1fb79cc42e9b7e5d690bcc0e7c052"
+  },
+  "public/assets/base.css": {
+    "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
+    "reverse": [
+      [
+        "/* 초점이 옮겨간 버튼이 탭바 밑에 숨지 않게 탭바 높이만큼 여백을 두고 굴린다. */\nhtml:has(body.has-tabbar) {\n  scroll-padding-bottom: calc(56px + env(safe-area-inset-bottom) + var(--space-xs));\n}\n/* 설치 배너가",
+        "/* 설치 배너가"
+      ]
+    ],
+    "afterSha256": "47be1fe2ba8d9121efc2b9fdc1f3521e9b9265db3259fc24e9838254a95c1faa"
   }
 }
