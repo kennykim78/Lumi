@@ -9,7 +9,7 @@ const list = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).fla
   entry.isDirectory() ? list(dir + entry.name + '/')
     : entry.name.endsWith('.json') ? [dir + entry.name] : []);
 // Korean-only until the Vietnamese slice V1: the screen mounts it only when the language is ko.
-const KO_ONLY = ['_talk/friend-talk.json'];
+const KO_ONLY = ['_talk/friend-talk.json', '_talk/group-talk.json'];
 const packs = locale => list(locale + '/').map(path => path.slice(locale.length + 1))
   .filter(name => !KO_ONLY.includes(name)).sort();
 const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));

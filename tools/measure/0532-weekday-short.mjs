@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeFriendGroupTalk } from './0540-friend-group-talk.mjs';
 
 export const weekdayShortHash = source => createHash('sha256').update(source).digest('hex');
 export const weekdayShortRows = JSON.parse(readFileSync(new URL('./fixtures/0532-weekday-short.json', import.meta.url), 'utf8'));
 
 export function beforeWeekdayShort(file, source, { ifCurrent = false } = {}) {
+  if (typeof source === 'string') source = beforeFriendGroupTalk(file, source, { ifCurrent: true });
   const row = weekdayShortRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = weekdayShortHash(source);
