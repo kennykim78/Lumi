@@ -1,3 +1,4 @@
+import { earlierTodayConfig } from '../tests/helpers/earlier-today.mjs';
 import { browserTodayDriver, walkTodayCards } from '../tools/_today-walk.mjs';
 // RC40 검증 전용 전송 목. 실제 서버/DB/외부 요청 0. 앱 코드와 디스크 자산을 그대로 실행한다.
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ export async function fileRoutes(context) {
     if (u.pathname.startsWith('/api/')) return route.fulfill({json:{ok:true,people:[]}});
     assert.match(u.pathname, /^\/(?:public|web|engine|i18n|locale|content)\/[\w./-]+$/);
     assert.ok(!u.pathname.split('/').includes('..'));
-    try { return await route.fulfill({body:await readFile(new URL(u.pathname.slice(1),ROOT)),contentType:MIME[extname(u.pathname)]||'application/octet-stream'}); }
+    try { return await route.fulfill({body:earlierTodayConfig(u.pathname,await readFile(new URL(u.pathname.slice(1),ROOT))),contentType:MIME[extname(u.pathname)]||'application/octet-stream'}); }
     catch(e) { if(e.code !== 'ENOENT') throw e; return route.fulfill({status:404,body:''}); }
   });
 }

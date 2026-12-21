@@ -27,6 +27,7 @@
     "boardReplay": true,
     "boardSeal": true,
     "v2PairReveal": true,
+    "v2TodayTalk": true,
     "introCards": true
   }
 }

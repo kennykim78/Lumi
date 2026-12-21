@@ -76,9 +76,9 @@ test('A3 solar users — the old almanac shape', () => {
   assert.equal('precisionNotes' in withHour, false);
 });
 
-test('A4 the face judges the input the route gave (lunar keys reach both judgeToday calls)', () => {
+test('A4 the face judges the input the route gave (lunar keys reach every judgeToday call)', () => {
   const src = readFileSync(join(ROOT, 'web/screens/v2-today-steps.js'), 'utf8');
   const calls = src.match(/judgeToday\(([^)]*)/g) || [];
-  assert.equal(calls.length, 2, `judgeToday 호출 ${calls.length}`);
+  assert.equal(calls.length, 3, `judgeToday 호출 ${calls.length}`);
   for (const c of calls) assert.ok(c.startsWith('judgeToday(judgeInput(person, when'), `음력 칸이 안 실린다: ${c}`);
 });

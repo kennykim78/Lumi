@@ -23,6 +23,7 @@
  *   `web/app.js` 의 `todayShell` 갈래 · 여기서는 `#/v2/today` 로만 연다).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
+import { earlierTodayConfig } from '../tests/helpers/earlier-today.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -72,7 +73,7 @@ function serve(overrides = {}) {
     let body;
     try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-    res.end(body);
+    res.end(earlierTodayConfig(file, body));
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);

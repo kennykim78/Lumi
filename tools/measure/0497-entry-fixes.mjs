@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeViChipCaption } from './0505-vi-chip-caption.mjs';
+import { beforeTodayTalk } from './0539-today-talk.mjs';
 
 const json = name => JSON.parse(readFileSync(new URL('./fixtures/' + name, import.meta.url), 'utf8'));
 export const entryFixRows = json('0497-entry-fixes-copy.json');
@@ -8,7 +9,7 @@ const wiring = json('0497-entry-fixes-wiring.json');
 
 /** Only the two new today leaves are removed, before the 0495 copy layer. */
 export function beforeEntryFixes(file, value) {
-  value = beforeViChipCaption(file, value);
+  value = beforeViChipCaption(file, beforeTodayTalk(file, value, { ifCurrent: true }));
   const rows = entryFixRows[file];
   if (!rows) return value;
   const copy = structuredClone(value);
@@ -22,6 +23,7 @@ export function beforeEntryFixes(file, value) {
 
 /** Exact wiring reversal, before the 0495 layer. Never replace a prior digest. */
 export function beforeEntryFixesSource(file, source) {
+  source = beforeTodayTalk(file, source, { ifCurrent: true });
   const row = wiring[file];
   if (!row) return source;
   source = source.replaceAll('\r\n', '\n');

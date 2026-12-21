@@ -1,5 +1,6 @@
 import { beforePlainUiCopy } from './0537-plain-ui-copy.mjs';
 import { beforePlainViUiCopy } from './0538-plain-vi-ui-copy.mjs';
+import { beforeTodayTalk } from './0539-today-talk.mjs';
 // Job 140: reverse the sentence copy of summon.line (ko, vi) before older source locks.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -9,6 +10,7 @@ export const summonLineHash = source => createHash('sha256').update(source).dige
 export const summonLineRows = JSON.parse(readFileSync(new URL('./fixtures/0531-summon-line.json', import.meta.url), 'utf8'));
 
 export function beforeSummonLineCopy(file, source, { ifCurrent = false } = {}) {
+  source = beforeTodayTalk(file, source, { ifCurrent: true });
   source = beforePlainViUiCopy(file, source, { ifCurrent: true });
   source = beforePlainUiCopy(file, source, { ifCurrent: true });
   const row = summonLineRows[file];

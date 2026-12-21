@@ -7,6 +7,7 @@ import { cardBack, cardImage, readingView, selectionView, rc41Line, rc41Text, RC
 import { sectionIcon } from '../ui/sectionIcon.js';
 import { Mascot } from '../ui/mascot.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
+import { loadTalkPack } from '../v2Pack.js';
 
 const TONE_KEYS = { gentle: 'v2talk.tone.gentle', honest: 'v2talk.tone.honest', short: 'v2talk.tone.short' };
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
@@ -256,10 +257,9 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     if (state.step === 'legacy') { legacy(); return; }
     try {
       if (!daily?.timeline?.length) throw new Error('talk: daily unavailable');
-      // This slice has a Korean sentence pack; fixed URL never contains answers.
-      const response = await fetch(new URL('../../content/ko/_v2/talk.json', import.meta.url));
-      if (!response.ok) throw new Error('talk: pack unavailable');
-      pack = await response.json();
+      // This slice has a Korean sentence pack.
+      pack = await loadTalkPack();
+      if (!pack) throw new Error('talk: pack unavailable');
       if (!root.hidden) paint();
     } catch {
       if (root.hidden) return;

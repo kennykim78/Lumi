@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeTodayTalk } from './0539-today-talk.mjs';
 import { loadBaseline } from '../copy-plain.mjs';
 import { plainViUiRows, plainViUiHash, beforePlainViUiCopy } from './0538-plain-vi-ui-copy.mjs';
 import { summonLineRows } from './0531-summon-line.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+const read = file => beforeTodayTalk(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'), { ifCurrent: true });
 const at = (root, path) => path.split('.').reduce((value, key) => value?.[key], root);
 const set = (root, path, value) => {
   const parts = path.split('.'), key = parts.pop();

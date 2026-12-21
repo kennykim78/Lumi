@@ -18,6 +18,7 @@ import { browserTodayDriver, walkTodayCards } from '../_today-walk.mjs';
  * 실행: node tools/measure/0282-browser-walk.mjs
  */
 import { createServer } from 'node:http';
+import { earlierTodayConfig } from '../../tests/helpers/earlier-today.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { mkdirSync, existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -49,7 +50,7 @@ function serve() {
     try {
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-      res.end(body);
+      res.end(earlierTodayConfig(file, body));
     } catch { res.writeHead(404).end('not found'); }
   });
   return new Promise((resolve, reject) => {

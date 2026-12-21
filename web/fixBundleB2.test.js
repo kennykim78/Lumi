@@ -3,6 +3,7 @@
  * 고정: 날짜, anonId, 사람, 방, 언어, viewport. CSS·실서버·실기기 공유는 판정하지 않는다.
  * B2_BEFORE=1은 편집 전 파일 사본을 같은 측정기로 실행한다. 소스 파싱/함수 추출 없음.
  */
+import { earlierTodayConfig } from '../tests/helpers/earlier-today.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -43,7 +44,7 @@ async function session(t, lang = 'ko') {
       let body = readFileSync(BEFORE && existsSync(old) ? old : file);
       // 테스트 표면만 노출. 앱 동작·의존성은 실제 모듈을 쓴다.
       if(u.pathname === '/web/app.js') body = body.toString() + '\nglobalThis.__B2 = { renderHistory, renderBoardRoute, renderReportArchive, personHourUpgrade, mountHostRoom, setActiveParty };';
-      return route.fulfill({body,contentType:MIME[extname(file)] || 'application/octet-stream'});
+      return route.fulfill({body:earlierTodayConfig(file,body),contentType:MIME[extname(file)] || 'application/octet-stream'});
     } catch { return route.fulfill({status:404,body:''}); }
   });
   await context.addInitScript(({lang}) => {

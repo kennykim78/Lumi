@@ -1,4 +1,5 @@
 // 브라우저 시험의 전송만 파일 응답으로 바꾼다. 서버 listen·실제 API·외부 요청 0.
+import { earlierTodayConfig } from '../../tests/helpers/earlier-today.mjs';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { chromium } from 'playwright';
@@ -21,7 +22,7 @@ export async function launchFileBrowser() {
           || u.pathname.split('/').includes('..')) return route.abort('blockedbyclient');
       try {
         const body = await readFile(new URL('../../' + u.pathname.slice(1), import.meta.url));
-        return route.fulfill({body,contentType:MIME[extname(u.pathname)] || 'application/octet-stream'});
+        return route.fulfill({body:earlierTodayConfig(u.pathname,body),contentType:MIME[extname(u.pathname)] || 'application/octet-stream'});
       } catch (e) {
         if (e.code !== 'ENOENT') throw e;
         return route.fulfill({status:404,body:''});

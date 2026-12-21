@@ -1,0 +1,108 @@
+{
+ "i18n/ko.json": {
+  "beforeSha256": "01e994dd3a7212ab0156d62ca8273361e313f3f99c18d9841ef7fd96c05483bc",
+  "afterSha256": "24e42736b6e5e771e76fd43dabe6376af10f106b54e1a4f48c3a2538d1f18303",
+  "reverse": [
+   [
+    "    \"thatDayWord\": \"이날\"\n  },\n  \"v2talk\": {\n    \"title\": \"오늘의 운을 함께 살펴봐요\",\n    \"yeona\": \"연아\",\n    \"seeNow\": \"바로 보기\",\n    \"toneQuestion\": \"어떤 말투로 설명해 드릴까요?\",\n    \"tone\": {\n      \"gentle\": \"부드럽게 들을래요\",\n      \"honest\": \"솔직하게 들을래요\",\n      \"short\": \"짧게 들을래요\"\n    },\n    \"topicQuestion\": \"오늘 무엇이 가장 마음에 걸리나요?\",\n    \"topic\": {\n      \"people\": \"사람 만남\",\n      \"work\": \"일이나 공부\",\n      \"money\": \"돈에 관한 일\",\n      \"body\": \"몸 상태\",\n      \"rest\": \"쉬는 시간\"\n    },\n    \"topicReply\": \"{topic}에 마음이 쓰여요.\",\n    \"whenQuestion\": \"하루 중 언제인가요?\",\n    \"whenReply\": \"{slot} 시간이 신경 쓰여요.\",\n    \"sizeQuestion\": \"얼마나 마음이 쓰이나요? 1부터 5까지 골라 주세요.\",\n    \"sizeReply\": \"다섯 단계 중에서 {size}단계예요.\",\n    \"sizeLow\": \"조금 쓰여요\",\n    \"sizeHigh\": \"많이 쓰여요\",\n    \"answerDay\": \"오늘 하루에 대한 설명이에요\",\n    \"sizeSkipReply\": \"걱정 크기는 고르지 않을게요.\",\n    \"skipSize\": \"크기는 고르지 않을래요\",\n    \"continue\": \"이 정도로 정할게요\",\n    \"shuffleQuestion\": \"이제 카드를 섞고 세 장을 골라 볼게요.\",\n    \"shuffle\": \"카드를 섞을게요\",\n    \"pickQuestion\": \"일곱 장 가운데 세 장을 골라 주세요.\",\n    \"openForMe\": \"대신 골라 주세요\",\n    \"readQuestion\": \"고르신 카드를 한 장씩 살펴볼게요.\",\n    \"showResult\": \"결과를 볼게요\",\n    \"answer\": \"고르신 주제에 대한 대답이에요\",\n    \"reason\": \"이렇게 읽은 이유예요\",\n    \"obstacle\": \"함께 살펴볼 걸림돌이에요\",\n    \"sizeTitle\": \"마음이 쓰이는 정도에 맞춰 말씀드릴게요\",\n    \"timeline\": \"시간대별 점수를 살펴보세요\",\n    \"why\": \"이 내용을 먼저 보여 드린 이유예요\",\n    \"unchanged\": \"바뀌지 않은 것도 알려 드릴게요\",\n    \"score\": \"{score}점\",\n    \"chosen\": \"고르신 시간\",\n    \"best\": \"가장 높은 점수\",\n    \"allDay\": \"오늘 하루\",\n    \"loading\": \"오늘의 설명을 준비하고 있어요.\",\n    \"unavailable\": \"대화에 필요한 정보를 불러오지 못했어요. 다시 시도하거나 바로 보기를 눌러 주세요.\"\n  }\n",
+    "    \"thatDayWord\": \"이날\"\n  }\n"
+   ]
+  ]
+ },
+ "i18n/vi.json": {
+  "beforeSha256": "6030d5b78352df731bf85c4c670f9dbde6a665a2976c4d2fa7d70e6dc934842b",
+  "afterSha256": "fceb0168831923bd2d0c16ca91f14474f986952ee39ef710860d054ba97fffef",
+  "reverse": [
+   [
+    "    \"thatDayWord\": \"hôm đó|tối hôm đó|đêm hôm đó\"\n  },\n  \"v2talk\": {\n    \"title\": \"Cùng xem vận trình hôm nay\",\n    \"yeona\": \"Yeona\",\n    \"seeNow\": \"Xem ngay\",\n    \"toneQuestion\": \"Bạn muốn nghe theo cách nào?\",\n    \"tone\": {\n      \"gentle\": \"Nhẹ nhàng\",\n      \"honest\": \"Thẳng thắn\",\n      \"short\": \"Ngắn gọn\"\n    },\n    \"topicQuestion\": \"Hôm nay điều gì khiến bạn bận tâm nhất?\",\n    \"topic\": {\n      \"people\": \"Gặp gỡ\",\n      \"work\": \"Công việc và học tập\",\n      \"money\": \"Tiền bạc\",\n      \"body\": \"Cơ thể\",\n      \"rest\": \"Nghỉ ngơi\"\n    },\n    \"topicReply\": \"Tôi bận tâm về {topic}.\",\n    \"whenQuestion\": \"Vào lúc nào trong ngày?\",\n    \"whenReply\": \"Việc đó vào {slot}.\",\n    \"sizeQuestion\": \"Bạn bận tâm đến mức nào? Chọn từ 1 đến 5.\",\n    \"sizeReply\": \"Mức bận tâm là {size} trên 5.\",\n    \"sizeLow\": \"Ít bận tâm\",\n    \"sizeHigh\": \"Rất bận tâm\",\n    \"answerDay\": \"Đây là phần giải thích về hôm nay\",\n    \"sizeSkipReply\": \"Tôi không chọn mức bận tâm.\",\n    \"skipSize\": \"Bỏ qua mức bận tâm\",\n    \"continue\": \"Chọn mức này\",\n    \"shuffleQuestion\": \"Hãy xáo bài rồi chọn ba lá.\",\n    \"shuffle\": \"Xáo bài\",\n    \"pickQuestion\": \"Chọn ba trong bảy lá bài.\",\n    \"openForMe\": \"Mở giúp tôi\",\n    \"readQuestion\": \"Cùng xem từng lá bài đã chọn.\",\n    \"showResult\": \"Xem kết quả\",\n    \"answer\": \"Câu trả lời cho chủ đề đã chọn\",\n    \"reason\": \"Lý do diễn giải\",\n    \"obstacle\": \"Điều cần lưu ý\",\n    \"sizeTitle\": \"Lời nhắn theo mức bận tâm\",\n    \"timeline\": \"Điểm theo thời gian\",\n    \"why\": \"Vì sao nội dung này được đặt trước\",\n    \"unchanged\": \"Những điều không thay đổi\",\n    \"score\": \"{score} điểm\",\n    \"chosen\": \"Giờ đã chọn\",\n    \"best\": \"Điểm cao nhất\",\n    \"allDay\": \"Cả ngày\",\n    \"loading\": \"Đang chuẩn bị lời giải thích.\",\n    \"unavailable\": \"Chưa tải được thông tin. Hãy thử lại hoặc chọn Xem ngay.\"\n  }\n",
+    "    \"thatDayWord\": \"hôm đó|tối hôm đó|đêm hôm đó\"\n  }\n"
+   ]
+  ]
+ },
+ "web/actionStore.js": {
+  "beforeSha256": "744e296ee5db7ffd831ac83f4fbdc5de95e0f7c1e82960a725946e2d2b844d35",
+  "afterSha256": "6f45eef6e06b0f733742fbb9533a9e08dd96e86d3d29b69f8e6d5de4113f2c10",
+  "reverse": [
+   [
+    "    ...(face === 'today' ? { selection: v && v.selection ? v.selection : null } : {}),\n    ...(face === 'today' && v && v.talk ? { talk: v.talk } : {}),\n  };\n",
+    "    ...(face === 'today' ? { selection: v && v.selection ? v.selection : null } : {}),\n  };\n"
+   ]
+  ]
+ },
+ "web/flags.js": {
+  "beforeSha256": "3423d20cc9a5dc76d2ee7f8471c1bf4a41c357606bb3a12a5c044de41a926ed9",
+  "afterSha256": "d0cb1ba1fab387ea6f78d3f880aa3dcf0485072d3471e6925687e40c81d9e81e",
+  "reverse": [
+   [
+    "  v2EntryScreens: false,\n  v2TodayTalk: false,\n  v2Art: false,\n",
+    "  v2EntryScreens: false,\n  v2Art: false,\n"
+   ]
+  ]
+ },
+ "web/settingsStore.js": {
+  "beforeSha256": "4ebfe916419f7c1ab8ba58f7e3cb07df25c0409b55f80c65cd73cc859855bfba",
+  "afterSha256": "7ee19cc64685fd1c61707c9c58685b3dd74bbb6f4fae60f4cc2701f0e5983cea",
+  "reverse": [
+   [
+    "const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';\nconst TALK_TONE_KEY = 'lumi:talk:tone';\n\nexport function readTalkTone() {\n  try {\n    const tone = localStorage.getItem(TALK_TONE_KEY);\n    return ['gentle', 'honest', 'short'].includes(tone) ? tone : null;\n  } catch { return null; }\n}\n\nexport function saveTalkTone(tone) {\n  if (!['gentle', 'honest', 'short'].includes(tone)) throw new TypeError('settings: invalid talk tone');\n  try { localStorage.setItem(TALK_TONE_KEY, tone); } catch { /* Current scene retains the choice. */ }\n}\n\n",
+    "const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';\n\n"
+   ],
+   [
+    "    store.removeItem(SPICY_OPT_OUT_KEY);\n    store.removeItem(TALK_TONE_KEY);\n  } catch {\n",
+    "    store.removeItem(SPICY_OPT_OUT_KEY);\n  } catch {\n"
+   ]
+  ]
+ },
+ "web/screens/v2-today-steps.js": {
+  "beforeSha256": "c41590e6ae332641019cc21546f8e816b5b259a159e03e3bff18866bb26b1f67",
+  "afterSha256": "abe7a83bc85fa4974e50b150ec1078416f203a84b2fd0aece6bf3e20e70e5160",
+  "reverse": [
+   [
+    "import { mountTodayEntry } from '../todayEntry.js';\nimport { mountTodayTalk } from './v2-today-talk.js';\nimport { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';\n",
+    "import { mountTodayEntry } from '../todayEntry.js';\nimport { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';\n"
+   ],
+   [
+    "    if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)\n    // Without daily numbers (birthday with two candidate dates) the earlier screen stays.\n    const talkOn = flag('v2TodayTalk') === true && getLanguage() === 'ko' && Boolean(fortunePack);\n    if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {\n      entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,\n",
+    "    if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)\n    if (flag('v2Category4') === true && flag('v2EntryScreens') === true) {\n      entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,\n"
+   ],
+   [
+    "    showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);\n    if (talkOn) {\n      mountTodayTalk({ body, steps: STEPS, person, when, saved,\n        daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),\n        getReading: picks => {\n          const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });\n          return { agree: full.final.agree, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };\n        },\n        onLegacy: picks => { if (picks) { openCards(picks); showStep(4, true); } else showStep(1, true); },\n      });\n    }\n  });\n",
+    "    showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);\n  });\n"
+   ]
+  ]
+ },
+ "web/v2Pack.js": {
+  "beforeSha256": "02a5f76c01b0dc42982f813518627b5155027e469508c2364c87c8a070c54d8a",
+  "afterSha256": "4b4bf67918e68a02ebf4696d0b85de830ead23456bf988c93a103f30138d7a24",
+  "reverse": [
+   [
+    "\n/** 오늘의 운세 대화 문장 팩(한국어만). 주소는 고정이고 고른 답은 주소에 실리지 않는다. */\nexport function loadTalkPack() {\n  return cached('ko/talk', new URL('../content/ko/today-talk.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
+    "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
+   ]
+  ]
+ },
+ "public/index.html": {
+  "beforeSha256": "c98cc42efd8fa1f09806267c3279b966585051267e5e98814a8b842cadfc947d",
+  "afterSha256": "b77e74f36bc6edf4e794e816b9ab9b4c978f120693159b31bdb6ce9af90d1941",
+  "reverse": [
+   [
+    "    <link rel=\"modulepreload\" href=\"../web/todayEntry.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-today-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Pack.js\" />\n",
+    "    <link rel=\"modulepreload\" href=\"../web/todayEntry.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Pack.js\" />\n"
+   ],
+   [
+    "    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
+    "    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
+   ]
+  ]
+ },
+ "locale/kr/config.json": {
+  "beforeSha256": "e988faf25e9a8bd8be3b6844985043699a9417cd1f398a4ab5bc30dc9f17d8ae",
+  "afterSha256": "577b8d09b911b63d43b2e311bea1940bacbe3f302421ed4005b7445c270dbb96",
+  "reverse": [
+   [
+    "    \"v2PairReveal\": true,\n    \"v2TodayTalk\": true,\n    \"introCards\": true\n",
+    "    \"v2PairReveal\": true,\n    \"introCards\": true\n"
+   ]
+  ]
+ }
+}

@@ -18,6 +18,7 @@
  *   못 찾으면 던진다(앞 판은 `if (found)` 라 노드가 없어도 초록이었다 · 공허).
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다. 서버는 `listen(0)` + error→reject.
  */
+import { earlierTodayConfig } from '../tests/helpers/earlier-today.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -76,7 +77,7 @@ function serve() {
     let body;
     try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-    res.end(body);
+    res.end(earlierTodayConfig(file, body));
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);

@@ -8,7 +8,9 @@ const root = new URL('../content/', import.meta.url);
 const list = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? list(dir + entry.name + '/')
     : entry.name.endsWith('.json') ? [dir + entry.name] : []);
-const packs = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).sort();
+// The today chat screen runs in Korean only (screen checks the language), so it has no vi pack.
+const KO_ONLY = ['today-talk.json'];
+const packs = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).filter(name => !KO_ONLY.includes(name)).sort();
 const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 const kind = value => Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
 

@@ -1,6 +1,7 @@
 // Approved v2Art source layer. Exact current digest required; existing older locks stay unchanged.
 import assert from 'node:assert/strict';
 import {beforeViNightIfCurrent} from './0504-vi-night.mjs';
+import {beforeTodayTalk} from './0539-today-talk.mjs';
 import {beforeMeetCalendarSource} from './0494-meet-calendar-copy.mjs';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -52,6 +53,7 @@ export const beforePairGroupSource=(file,text)=>{
   },text);
 };
 export function beforeV2ArtSource(file,source) {
+  source=beforeTodayTalk(file,source,{ifCurrent:true});
   source=beforeViNightIfCurrent(file,source);
   source=beforeMeetCalendarSource(file,source);
   source=beforeWorkSchoolSource(file,beforePairGroupSource(file,source));

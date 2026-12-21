@@ -1,3 +1,4 @@
+import { earlierTodayConfig } from '../tests/helpers/earlier-today.mjs';
 import { browserTodayDriver, walkTodayCards } from '../tools/_today-walk.mjs';
 /**
  * v2 공유 버튼 실렌더 잠금 — 판정 `0352 §10-5 D4-3` ⓐ~ⓒ · `D4-4`(브라우저 · 430 · 시계·anonId·생일 고정).
@@ -52,7 +53,7 @@ function serve() {
     let body;
     try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-    res.end(body);
+    res.end(earlierTodayConfig(file, body));
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);

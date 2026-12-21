@@ -46,6 +46,9 @@ export const RULES = [
   { id: 'x-push', when: (c) => c.file === 'push',
     verdict: 'X', why: '네이티브 푸시 seam(CLAUDE.md 삭제 금지 등재) — 웹 노출 0' },
 
+  { id: 'x-today-talk', when: (c) => c.file === 'today-talk',
+    verdict: 'X', why: '오늘 대화 화면의 질문·답 문장 — 그 화면이 직접 읽는다 · 팩 이식 대상 밖' },
+
   /* ── A: 그대로 이식 ───────────────────────────────────────────────── */
   { id: 'a-saju-element', when: (c) => c.file === 'saju',
     slot: '{revealed}', field: 'natal.elements.dominant / natal.elements.lacking',

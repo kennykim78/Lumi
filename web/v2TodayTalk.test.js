@@ -160,7 +160,7 @@ test('Vietnamese keeps the earlier screen; the talk has no Vietnamese sentences 
 
 test('pack failure has retry and working see-now escape',async()=>{
   await env(); const original=fetch;
-  globalThis.fetch=async(url,...args)=>String(url).endsWith('/talk.json') ? {ok:false} : original(url,...args);
+  globalThis.fetch=async(url,...args)=>String(url).endsWith('/today-talk.json') ? {ok:false} : original(url,...args);
   const root=await mount(); assert.ok(talk(root).textContent.includes(t('v2talk.unavailable')));
   assert.ok(talk(root).textContent.includes(t('common.retry')));
   one(talk(root),'v2-talk__skip').click(); assert.equal(one(root,'v2-step--1').hidden,false);

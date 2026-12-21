@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { beforeTodayTalk } from './0539-today-talk.mjs';
 import { inspect, loadBaseline, sentences } from '../copy-plain.mjs';
 import { plainUiRows, plainUiHash, beforePlainUiCopy } from './0537-plain-ui-copy.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+const read = file => beforeTodayTalk(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'), { ifCurrent: true });
 const at = (root, path) => path.split('.').reduce((value, key) => value?.[key], root);
 const holders = text => [...text.matchAll(/\{[^{}]+\}/g)].map(match => match[0]);
 const FILE = 'i18n/ko.json';
