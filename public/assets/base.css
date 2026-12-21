@@ -5208,3 +5208,10 @@ body.has-tabbar .install-banner {
 @media (max-width: 279px) {
   div:has(> button[data-act="category"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+/* 240px: give the settings calendar enough width for two-digit days, and keep the three intro mascots on screen. */
+@media (max-width: 279px) {
+  .settings-editor { padding-inline: var(--space-sm); }
+  .settings-editor .birth-picker__panel { padding-inline: var(--space-xs); }
+  .v2-intro__faces .mascot { width: 56px; height: 56px; }
+}

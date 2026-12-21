@@ -91,6 +91,10 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        "\n/* 240px: give the settings calendar enough width for two-digit days, and keep the three intro mascots on screen. */\n@media (max-width: 279px) {\n  .settings-editor { padding-inline: var(--space-sm); }\n  .settings-editor .birth-picker__panel { padding-inline: var(--space-xs); }\n  .v2-intro__faces .mascot { width: 56px; height: 56px; }\n}\n",
+        ""
+      ],
+      [
         "  display: flex;\n  flex-wrap: wrap; /* 240px: stack year and month instead of clipping the chosen value */\n  gap: 10px; /* comp-literal 15e · 10b .sels */\n",
         "  display: flex;\n  gap: 10px; /* comp-literal 15e · 10b .sels */\n"
       ],
@@ -107,7 +111,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "91f3968dfb3cc787d41f14673b36a3956cb309a644447aa8744e89eef947ba60"
+    "afterSha256": "b4d994e096e6ebcccbf3b9bb13c515f611e581a725cd041e26ad86464727a292"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
