@@ -85,7 +85,7 @@ export function loadTomorrowPack(locale) {
 
 /** 오늘의 운세 대화 문장 팩(한국어만). 주소는 고정이고 고른 답은 주소에 실리지 않는다. */
 export function loadTalkPack() {
-  return cached('ko/talk', new URL('../content/ko/today-talk.json', import.meta.url));
+  return cached('ko/talk', new URL('../content/ko/_talk/today-talk.json', import.meta.url));
 }
 
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */

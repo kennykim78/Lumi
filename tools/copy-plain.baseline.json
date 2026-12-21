@@ -20288,7 +20288,7 @@
       "/couplealt.step.signal-interp.54.5": "sentence",
       "/couplealt.step.signal-interp.54.6": "sentence"
     },
-    "content/ko/today-talk.json": {
+    "content/ko/_talk/today-talk.json": {
       "/opening.good": "sentence",
       "/opening.mid": "sentence",
       "/opening.caution": "sentence",

@@ -6,7 +6,7 @@ import { generateDaily } from '../engine/fortune.js';
 import { judgeToday } from '../engine/judge.js';
 import { deckOrder } from '../engine/tarot2/spread.js';
 
-const pack = JSON.parse(readFileSync(new URL('../content/ko/today-talk.json', import.meta.url), 'utf8'));
+const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json', import.meta.url), 'utf8'));
 const daily = score => ({ scores: { overall: score }, timeline: [
   { slot: 'morning', score: 33 }, { slot: 'afternoon', score: 66 },
   { slot: 'evening', score: 67 }, { slot: 'night', score: 67 },

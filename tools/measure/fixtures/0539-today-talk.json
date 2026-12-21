@@ -81,11 +81,11 @@
  },
  "web/v2Pack.js": {
   "beforeSha256": "02a5f76c01b0dc42982f813518627b5155027e469508c2364c87c8a070c54d8a",
-  "afterSha256": "4b4bf67918e68a02ebf4696d0b85de830ead23456bf988c93a103f30138d7a24",
+  "afterSha256": "d7505626cd53e8a4bf27c46c2037fb731df12fb6a10eacde7f7c9653f8eee41b",
   "reverse": [
    [
-    "\n/** 오늘의 운세 대화 문장 팩(한국어만). 주소는 고정이고 고른 답은 주소에 실리지 않는다. */\nexport function loadTalkPack() {\n  return cached('ko/talk', new URL('../content/ko/today-talk.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
-    "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
+    "/** 오늘의 운세 대화 문장 팩(한국어만). 주소는 고정이고 고른 답은 주소에 실리지 않는다. */\nexport function loadTalkPack() {\n  return cached('ko/talk', new URL('../content/ko/_talk/today-talk.json', import.meta.url));\n}\n\n",
+    ""
    ]
   ]
  },
