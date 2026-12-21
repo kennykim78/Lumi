@@ -109,15 +109,15 @@ test('third manual pick persists read before animation; stale completion cannot 
   for(const slot of ['4','1','6']) attr(talk(root),'data-slot',slot).click();
   assert.equal(scene().talk.step,'read');
   one(talk(root),'v2-talk__skip').click(); ctx.mock.timers.tick(5000);
-  assert.equal(talk(root).hidden,true); assert.equal(one(root,'v2-step--4').hidden,false);
-  assert.equal(scene().talk.step,'read'); assert.deepEqual(scene().selection.slots,[4,1,6]);
+  assert.equal(talk(root).hidden,false); assert.equal(step(root),'result');
+  assert.equal(scene().talk.step,'result'); assert.deepEqual(scene().selection.slots,[4,1,6]);
 });
 
-test('see now opens the earlier screen without picking cards, and a revisit resumes the talk',async()=>{
+test('see now stays in the talk, goes to the card step without picking, and survives a reload',async()=>{
   await env(); let root=await mount(); one(talk(root),'v2-talk__skip').click();
-  assert.equal(talk(root).hidden,true); assert.equal(one(root,'v2-step--1').hidden,false);
+  assert.equal(talk(root).hidden,false); assert.equal(step(root),'pick'); assert.equal(one(talk(root),'v2-talk__skip').hidden,true);
   assert.equal(scene()?.picks ?? null,null); assert.equal(scene()?.selection ?? null,null);
-  root=await mount(); assert.equal(talk(root).hidden,false); assert.equal(step(root),'tone');
+  root=await mount(); assert.equal(step(root),'pick');
 });
 
 test('result tone controls change only order and last line, never cards or answer content',async ctx=>{
@@ -177,15 +177,11 @@ test('opening and day strip use actual daily numbers; no fabricated timeline',as
   assert.deepEqual(one(talk(root),'v2-talk__strip').children.map(n=>n.getAttribute('data-slot')),daily.timeline.map(n=>n.slot));
 });
 
-test('see now keeps the cards already chosen in the talk',async()=>{
-  await env(); const root=await mount();
-  attr(talk(root),'data-tone','gentle').click(); attr(talk(root),'data-topic','work').click();
-  attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click(); one(talk(root),'v2-talk__skip-size').click();
-  one(talk(root),'v2-talk__shuffle').click();
-  appendTodayPick(person,when,0); appendTodayPick(person,when,1);
-  one(talk(root),'v2-talk__skip').click();
-  const picked=one(root,'v2-step--3').all(n=>has(n,'rc41-pick'));
-  assert.equal(picked.length,5); assert.ok(!scene().picks);
+test('the talk result shows share, tomorrow and calendar parts behind their flags',async ctx=>{
+  await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
+  assert.equal(one(talk(root),'v2-share-btn') ?? null,null); assert.ok(attr(talk(root),'data-role','tomorrow'));
+  _setFlagsForTest({v2TodayTalk:true,v2Share:true,v2Calendar:true}); root=await mount(); assert.equal(step(root),'result');
+  assert.ok(one(talk(root),'v2-share-btn')); assert.ok(one(talk(root),'v2-cal-btn'));
 });
 
 test('a reopened talk result asks whether it was right',async ctx=>{

@@ -72,14 +72,17 @@ function button(text, action, cls = 'btn btn--ghost') {
 }
 
 /** Mount over the existing result. No answers cross into engine inputs or telemetry. */
-export function mountTodayTalk({ body, steps, person, when, saved, daily, getReading, onLegacy, onSeen }) {
+export function mountTodayTalk({ body, steps, person, when, saved, daily, getReading, onLegacy, onSeen, resultExtras }) {
   ensureV2Styles();
   steps.forEach(step => { step.hidden = true; });
   const root = line('', 'v2-talk', 'section');
   const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style);
   const bar = line('', 'v2-talk__bar', 'div');
   bar.appendChild(line(t('v2talk.title'), 't-h2', 'h2'));
-  bar.appendChild(button(t('v2talk.seeNow'), legacy, 'btn btn--ghost v2-talk__skip'));
+  // Skips the remaining questions inside the talk; never picks a card and never steps back.
+  // Without sentences (loading or failed) the earlier screen is the only way through.
+  const skip = button(t('v2talk.seeNow'), () => (pack ? advance(record().picks ? 'result' : 'pick') : legacy()), 'btn btn--ghost v2-talk__skip');
+  bar.appendChild(skip);
   root.appendChild(bar);
   const history = line('', 'v2-talk__history', 'div'); root.appendChild(history);
   const active = line('', 'v2-talk__active', 'div'); root.appendChild(active);
@@ -212,6 +215,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     active.appendChild(result);
     const seen = reading ? onSeen?.(reading.final) : null;
     if (seen) active.appendChild(seen);
+    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
     active.appendChild(button(t('v2talk.again'), () => advance('topic', { again: true, topic: null, slot: null, size: null, todo: null }), 'v2-talk__again'));
     const home = line(t('common.goHome'), 'v2-step__home-link', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
   }
@@ -219,6 +223,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     const turn = ++revision;
     clear(history); clear(active);
     root.setAttribute('data-talk-step', state.step);
+    skip.hidden = state.step === 'pick' || state.step === 'result';
     if (state.step === 'legacy') { legacy(); return; }
     const current = record();
     if (current.picks) reading = getReading(current.picks);

@@ -1223,7 +1223,7 @@ export function renderV2TodaySteps(person, when, query = '') {
         daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),
         getReading: picks => {
           const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });
-          return { agree: full.final.agree, final: full.final, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };
+          return { agree: full.final.agree, final: stepFourTexts(pack, full).final, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };
         },
         onLegacy: (picks, selection) => {
           if (picks) { openCards(picks); showStep(4, true); return; }
@@ -1240,6 +1240,12 @@ export function renderV2TodaySteps(person, when, query = '') {
           const card = reopenedAtFour ? v2RevisitCard(when, final) : null;
           v2RevisitMark(when, final);
           return card;
+        },
+        // Same share, tomorrow and calendar parts as the foot of step 4; flags decide which appear.
+        resultExtras: final => {
+          const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
+          tomorrow?.setAttribute('data-role', 'tomorrow');
+          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);
         },
       });
     }
