@@ -72,7 +72,7 @@
   "miss": "Mỗi người thử nói một câu về lý do mình chọn nhé.",
   "sameMatch": "Đáp án của nhóm trùng với dự đoán từ tứ trụ rồi.",
   "sameMiss": "Đáp án khác với dự đoán từ tứ trụ rồi. Cùng kể cho nhau vì sao mình chọn nhé.",
-  "soFar": "Đến giờ, nhóm đã chọn trùng {same} trong {round} lượt.",
+  "soFar": "Đến giờ, đáp án của nhóm đã trùng với dự đoán từ tứ trụ ở {same} trong {round} lượt.",
   "next": "Trò tiếp theo đang được chuẩn bị. Bạn quay lại màn hình nhóm nhé.",
   "unknown": "Chưa có đáp án được chọn.",
   "groupAnswer": "Đây là đáp án nhóm đã chọn.",
