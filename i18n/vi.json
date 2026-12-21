@@ -798,7 +798,7 @@
     "invalid": "Hãy kiểm tra lại ngày sinh",
     "future": "Không thể nhập ngày sau hôm nay.",
     "underMin": "Chỉ nhập thông tin người từ {age} tuổi trở lên.",
-    "fillAll": "Nhập năm bằng 4 chữ số, tháng và ngày bằng 2 chữ số mỗi phần, theo thứ tự năm.tháng.ngày (ví dụ: 1968.03.21).",
+    "fillAll": "Nhập 8 chữ số theo thứ tự năm, tháng, ngày (ví dụ: 1968.03.21).",
     "hourLabel": "Giờ sinh (tùy chọn)",
     "nicknameShort": "Biệt danh",
     "yearLabel": "Năm",
