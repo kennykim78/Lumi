@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { talkRules, sizeLevel, restoreTalk, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
+import { generateDaily } from '../engine/fortune.js';
+import { judgeToday } from '../engine/judge.js';
+import { deckOrder } from '../engine/tarot2/spread.js';
+
+const pack = JSON.parse(readFileSync(new URL('../content/ko/_v2/talk.json', import.meta.url), 'utf8'));
+const daily = score => ({ scores: { overall: score }, timeline: [
+  { slot: 'morning', score: 33 }, { slot: 'afternoon', score: 66 },
+  { slot: 'evening', score: 67 }, { slot: 'night', score: 67 },
+] });
+
+test('all 15 topic/band answers and 9 size/level sentences exist; boundary scores use toBand', () => {
+  const answers = new Set(), sizes = new Set();
+  for (const topic of TALK_TOPICS) for (const score of [1,33,34,66,67,100]) {
+    const model = talkRules({topic},daily(score)); answers.add(model.answer);
+    assert.equal(model.band, score < 34 ? 'caution' : score < 67 ? 'mid' : 'good');
+    for (const key of [model.opening,model.answer,model.obstacle,model.day,model.join,model.size,model.why,model.unchanged,model.last]) assert.equal(typeof pack[key], 'string', key);
+  }
+  for (const size of [1,2,3,4,5]) for (const slot of ['morning','afternoon','evening']) {
+    const model = talkRules({size,slot},daily(70)); sizes.add(model.size); assert.ok(pack[model.size]);
+  }
+  assert.equal(answers.size,15); assert.equal(sizes.size,9);
+  assert.equal(sizeLevel(2),'small'); assert.equal(sizeLevel(3),'medium'); assert.equal(sizeLevel(4),'large');
+  assert.equal(talkRules({size:null},daily(1)).size,'size.none');
+  assert.throws(()=>sizeLevel(6)); assert.throws(()=>sizeLevel(NaN));
+});
+
+test('best slot ties keep timeline order; chosen time changes only the size level and mark', () => {
+  const a = talkRules({topic:'people',slot:'morning',size:4},daily(70),'align');
+  const b = talkRules({topic:'people',slot:'evening',size:4},daily(70),'align');
+  assert.equal(a.best,'evening'); assert.equal(a.answer,b.answer);
+  assert.equal(a.size,'size.large.caution'); assert.equal(b.size,'size.large.good');
+  assert.equal(a.chosen,'morning'); assert.equal(b.chosen,'evening');
+  assert.equal(talkRules({slot:'invalid'},daily(70)).chosen,null);
+});
+
+test('tone changes only order and last sentence; cards stay first and no block is dropped', () => {
+  const models = TALK_TONES.map(tone=>talkRules({tone,topic:'work',size:3},daily(50),'cross'));
+  for (const model of models) {
+    assert.equal(model.order[0],'cards');
+    assert.deepEqual([...model.order].sort(),[...models[0].order].sort());
+    const {tone,order,last,...content} = model;
+    const {tone:t0,order:o0,last:l0,...expected} = models[0];
+    assert.deepEqual(content,expected);
+  }
+  assert.equal(new Set(models.map(m=>m.last)).size,3);
+  assert.equal(new Set(models.map(m=>m.order.join(','))).size,3);
+  assert.match(pack[talkRules({},daily(70),'align').join],/^그래서/);
+  assert.match(pack[talkRules({},daily(70),'cross').join],/^다만/);
+  assert.throws(()=>talkRules({},daily(70),'other'));
+  assert.throws(()=>talkRules({},null));
+});
+
+test('scene restoration handles completion, partial picks, legacy results and invalid phone data', () => {
+  assert.equal(restoreTalk(null,{},null,daily(50).timeline).step,'tone');
+  assert.equal(restoreTalk(null,{},'honest',daily(50).timeline).step,'topic');
+  assert.equal(restoreTalk({step:'result',topic:'work'},{picks:{}},'short',daily(50).timeline).step,'result');
+  assert.equal(restoreTalk({step:'pick'},{picks:{}},null,[]).step,'read');
+  assert.equal(restoreTalk(null,{selection:{slots:[4]}},null,[]).step,'pick');
+  assert.equal(restoreTalk(null,{picks:{},progress:{step:4}},null,[]).step,'legacy');
+  const restored = restoreTalk({step:'nonsense',tone:'bad',size:8,topic:'bad',card:99,slot:'bad'},{},null,[]);
+  assert.equal(restored.step,'tone'); assert.equal(restored.size,null); assert.equal(restored.card,2);
+  assert.equal(restored.topic,null); assert.equal(restored.slot,null);
+});
+
+test('450 answer combinations preserve actual daily values, deck order and card judgment', () => {
+  const disk = name => JSON.parse(readFileSync(new URL(`../content/ko/${name}.json`,import.meta.url),'utf8'));
+  const fortune = { fragments:disk('fortune'), actions:disk('actions'), lucky:disk('lucky'), timeline:disk('timeline') };
+  const person = {birth:'1990-05-17',hour:10}; const when = '2026-01-02';
+  const computed = generateDaily(person,when,fortune);
+  const order = deckOrder('p:1990-05-17',when);
+  const trace = judgeToday({...person,when},{tarot:{spread:'today-3',picks:order.slice(0,3)}});
+  const before = JSON.stringify({computed,order,trace});
+  let count = 0;
+  for (const topic of TALK_TOPICS) for (const tone of TALK_TONES) for (const size of [null,1,2,3,4,5]) for (const slot of [null,...computed.timeline.map(t=>t.slot)]) {
+    talkRules({topic,tone,size,slot},computed,trace.final.agree); count += 1;
+    assert.equal(JSON.stringify({computed,order,trace}),before);
+  }
+  assert.equal(count,450);
+});
+
+test('presentation sources add no clock/random/analytics and copy keys have Korean/Vietnamese parity', () => {
+  for (const path of ['./todayTalk.js','./screens/v2-today-talk.js']) {
+    const source = readFileSync(new URL(path,import.meta.url),'utf8');
+    assert.doesNotMatch(source,/Date\s*\(|Date\.now|performance\.now|Math\.random|sendBeacon|\bgtag\s*\(|from\s+['"][^'"]*analytics/);
+    assert.doesNotMatch(source,/#[0-9a-f]{3,8}\b|rgba?\s*\(/i);
+  }
+  const keys = value => Object.entries(value).flatMap(([key,val])=>typeof val==='object' ? keys(val).map(k=>`${key}.${k}`) : [key]).sort();
+  const ko = JSON.parse(readFileSync(new URL('../i18n/ko.json',import.meta.url),'utf8')).v2talk;
+  const vi = JSON.parse(readFileSync(new URL('../i18n/vi.json',import.meta.url),'utf8')).v2talk;
+  assert.deepEqual(keys(ko),keys(vi));
+  assert.ok(Object.values(pack).every(text=>typeof text==='string' && !text.includes('·')));
+});

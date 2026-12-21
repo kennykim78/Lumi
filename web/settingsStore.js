@@ -21,6 +21,19 @@ import { readCountryConfig } from './flags.js'; // (205b) config 한 약속(flag
 const AGE_KEY = 'lumi:ageConfirmed';
 /** 매운맛 전역 옵트아웃 플래그 키(true=매운맛 숨김). */
 const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';
+const TALK_TONE_KEY = 'lumi:talk:tone';
+
+export function readTalkTone() {
+  try {
+    const tone = localStorage.getItem(TALK_TONE_KEY);
+    return ['gentle', 'honest', 'short'].includes(tone) ? tone : null;
+  } catch { return null; }
+}
+
+export function saveTalkTone(tone) {
+  if (!['gentle', 'honest', 'short'].includes(tone)) throw new TypeError('settings: invalid talk tone');
+  try { localStorage.setItem(TALK_TONE_KEY, tone); } catch { /* Current scene retains the choice. */ }
+}
 
 /** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 13. */
 const FALLBACK_MIN_AGE = { VN: 16 };
@@ -60,6 +73,7 @@ export function clearSettings() {
   try {
     store.removeItem(AGE_KEY);
     store.removeItem(SPICY_OPT_OUT_KEY);
+    store.removeItem(TALK_TONE_KEY);
   } catch {
     /* 삭제 실패 무음 */
   }

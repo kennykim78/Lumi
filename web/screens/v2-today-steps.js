@@ -1,5 +1,6 @@
 import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';
 import { mountTodayEntry } from '../todayEntry.js';
+import { mountTodayTalk } from './v2-today-talk.js';
 import { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';
 // 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2
 //
@@ -1206,7 +1207,8 @@ export function renderV2TodaySteps(person, when, query = '') {
       }));
     }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
-    if (flag('v2Category4') === true && flag('v2EntryScreens') === true) {
+    const talkOn = flag('v2TodayTalk') === true && getLanguage() === 'ko';
+    if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {
       entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
         ready: () => ({ cards: cardsOpen, tool: toolOpened }),
         preview: () => cardImage(drawnTexts[0].cardId, t(CARD_COPY_KEYS[drawnTexts[0].cardId].picture), drawnTexts[0].reversed),
@@ -1214,6 +1216,16 @@ export function renderV2TodaySteps(person, when, query = '') {
       });
     }
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
+    if (talkOn) {
+      mountTodayTalk({ body, steps: STEPS, person, when, saved,
+        daily: fortunePack ? generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack) : null,
+        getReading: picks => {
+          const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });
+          return { agree: full.final.agree, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };
+        },
+        onLegacy: picks => { openCards(picks); showStep(4, true); },
+      });
+    }
   });
   mountSteps();
 

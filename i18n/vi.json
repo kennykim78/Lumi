@@ -1934,5 +1934,51 @@
     "note": "Đây là phần diễn giải cho ngày khác. Bạn chỉ có thể chọn bài cho hôm nay.",
     "todayWord": "hôm nay|tối nay|đêm nay",
     "thatDayWord": "hôm đó|tối hôm đó|đêm hôm đó"
+  },
+  "v2talk": {
+    "title": "Cùng xem vận trình hôm nay",
+    "yeona": "Yeona",
+    "seeNow": "Xem ngay",
+    "toneQuestion": "Bạn muốn nghe theo cách nào?",
+    "tone": {
+      "gentle": "Nhẹ nhàng",
+      "honest": "Thẳng thắn",
+      "short": "Ngắn gọn"
+    },
+    "topicQuestion": "Hôm nay điều gì khiến bạn bận tâm nhất?",
+    "topic": {
+      "people": "Gặp gỡ",
+      "work": "Công việc và học tập",
+      "money": "Tiền bạc",
+      "body": "Cơ thể",
+      "rest": "Nghỉ ngơi"
+    },
+    "topicReply": "Tôi bận tâm về {topic}.",
+    "whenQuestion": "Vào lúc nào trong ngày?",
+    "whenReply": "Việc đó vào {slot}.",
+    "sizeQuestion": "Bạn bận tâm đến mức nào? Chọn từ 1 đến 5.",
+    "sizeReply": "Mức bận tâm là {size} trên 5.",
+    "sizeSkipReply": "Tôi không chọn mức bận tâm.",
+    "skipSize": "Bỏ qua mức bận tâm",
+    "continue": "Chọn mức này",
+    "shuffleQuestion": "Hãy xáo bài rồi chọn ba lá.",
+    "shuffle": "Xáo bài",
+    "pickQuestion": "Chọn ba trong bảy lá bài.",
+    "openForMe": "Mở giúp tôi",
+    "readQuestion": "Cùng xem từng lá bài đã chọn.",
+    "showResult": "Xem kết quả",
+    "answer": "Câu trả lời cho chủ đề đã chọn",
+    "reason": "Lý do diễn giải",
+    "obstacle": "Điều cần lưu ý",
+    "sizeTitle": "Lời nhắn theo mức bận tâm",
+    "timeline": "Điểm theo thời gian",
+    "why": "Vì sao nội dung này được đặt trước",
+    "unchanged": "Những điều không thay đổi",
+    "score": "{score} điểm",
+    "chosen": "Giờ đã chọn",
+    "best": "Điểm cao nhất",
+    "allDay": "Cả ngày",
+    "loading": "Đang chuẩn bị lời giải thích.",
+    "unavailable": "Chưa tải được thông tin. Hãy thử lại hoặc chọn Xem ngay."
   }
 }

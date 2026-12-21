@@ -1,0 +1,59 @@
+// Presentation rules only. The supplied daily result and card judgment are never changed.
+import { toBand } from '../engine/score.js';
+
+export const TALK_TONES = Object.freeze(['gentle', 'honest', 'short']);
+export const TALK_TOPICS = Object.freeze(['people', 'work', 'money', 'body', 'rest']);
+export const TALK_STEPS = Object.freeze(['tone', 'topic', 'when', 'size', 'shuffle', 'pick', 'read', 'result', 'legacy']);
+const ORDERS = Object.freeze({
+  gentle: ['cards', 'answer', 'reason', 'obstacle', 'size', 'timeline', 'why', 'unchanged', 'last'],
+  honest: ['cards', 'answer', 'obstacle', 'reason', 'size', 'timeline', 'why', 'unchanged', 'last'],
+  short: ['cards', 'answer', 'size', 'reason', 'obstacle', 'timeline', 'why', 'unchanged', 'last'],
+});
+
+export function sizeLevel(size) {
+  if (size === null || size === undefined) return null;
+  if (!Number.isInteger(size) || size < 1 || size > 5) throw new TypeError('talk: invalid size');
+  return size <= 2 ? 'small' : size === 3 ? 'medium' : 'large';
+}
+
+export function talkRules(answers, daily, agree = 'open') {
+  if (!daily || !Number.isFinite(daily.scores?.overall) || !daily.timeline?.length) {
+    throw new TypeError('talk: daily numbers and timeline required');
+  }
+  if (!['align', 'cross', 'open'].includes(agree)) throw new TypeError('talk: invalid agreement');
+  const tone = TALK_TONES.includes(answers.tone) ? answers.tone : 'gentle';
+  const topic = TALK_TOPICS.includes(answers.topic) ? answers.topic : null;
+  const band = toBand(daily.scores.overall);
+  const best = daily.timeline.reduce((a, b) => b.score > a.score ? b : a);
+  const chosen = daily.timeline.find(item => item.slot === answers.slot) || null;
+  const level = toBand(chosen ? chosen.score : daily.scores.overall);
+  const size = sizeLevel(answers.size);
+  return {
+    tone, band, level, best: best.slot, chosen: chosen?.slot ?? null,
+    opening: `opening.${band}`,
+    answer: topic ? `answer.${topic}.${band}` : `day.${band}`,
+    obstacle: topic ? `obstacle.${topic}.${band}` : 'obstacle.none',
+    day: `day.${band}`, join: `join.${agree}`,
+    size: size ? `size.${size}.${level}` : 'size.none',
+    why: 'why', unchanged: 'unchanged', last: `last.${tone}`,
+    order: [...ORDERS[tone]],
+  };
+}
+
+/** Only presentation fields survive restoration; old card records remain the authority. */
+export function restoreTalk(saved, record, tone, timeline) {
+  const state = saved && typeof saved === 'object' ? saved : {};
+  const result = {
+    tone: TALK_TONES.includes(tone) ? tone : TALK_TONES.includes(state.tone) ? state.tone : null,
+    topic: TALK_TOPICS.includes(state.topic) ? state.topic : null,
+    slot: timeline.some(item => item.slot === state.slot) ? state.slot : null,
+    size: Number.isInteger(state.size) && state.size >= 1 && state.size <= 5 ? state.size : null,
+    card: Number.isInteger(state.card) ? Math.max(0, Math.min(2, state.card)) : 0,
+    step: TALK_STEPS.includes(state.step) ? state.step : null,
+  };
+  if (!result.step) result.step = record.picks ? (record.progress?.step === 4 ? 'legacy' : 'read') : result.tone ? 'topic' : 'tone';
+  if (record.picks && ['tone', 'topic', 'when', 'size', 'shuffle', 'pick'].includes(result.step)) result.step = 'read';
+  if (!record.picks && ['read', 'result'].includes(result.step)) result.step = 'pick';
+  if (!record.picks && record.selection?.slots?.length) result.step = 'pick';
+  return result;
+}

@@ -150,6 +150,7 @@ export function readAction(face, when, pairId = null, self = selfStamp()) {
     tool: v && v.tool ? v.tool : null,
     progress: v && v.progress ? v.progress : null,
     ...(face === 'today' ? { selection: v && v.selection ? v.selection : null } : {}),
+    ...(face === 'today' && v && v.talk ? { talk: v.talk } : {}),
   };
 }
 
