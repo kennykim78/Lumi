@@ -33883,12 +33883,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/install/body",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/v2revisit/glyphEmpty",
       "rule": "dot",
       "count": 1
@@ -33904,12 +33898,6 @@
       "key": "/today/moreSub",
       "rule": "dot",
       "count": 3
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/today/foldNote",
-      "rule": "dot",
-      "count": 4
     },
     {
       "file": "i18n/ko.json",
@@ -33951,12 +33939,6 @@
       "file": "i18n/ko.json",
       "key": "/couple/noLine",
       "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/couple/inviteHint",
-      "rule": "dot",
       "count": 1
     },
     {
@@ -34033,12 +34015,6 @@
     },
     {
       "file": "i18n/ko.json",
-      "key": "/birth/fillAll",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
       "key": "/feedback/imageDownloaded",
       "rule": "dot",
       "count": 1
@@ -34077,18 +34053,6 @@
       "file": "i18n/ko.json",
       "key": "/relation/neutral",
       "rule": "metaphor",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/party/qrHint",
-      "rule": "dot",
-      "count": 2
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/party/shareText",
-      "rule": "ending",
       "count": 1
     },
     {
@@ -34149,24 +34113,6 @@
       "file": "i18n/ko.json",
       "key": "/seat/caption",
       "rule": "dot",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/join/codeHint",
-      "rule": "ending",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/join/privacyNote",
-      "rule": "dot",
-      "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/join/mode/codeHint",
-      "rule": "ending",
       "count": 1
     },
     {
@@ -34270,12 +34216,6 @@
       "key": "/share/sheet/cardCtaAction",
       "rule": "arrow",
       "count": 1
-    },
-    {
-      "file": "i18n/ko.json",
-      "key": "/share/sheet/privacy",
-      "rule": "dot",
-      "count": 4
     },
     {
       "file": "i18n/ko.json",

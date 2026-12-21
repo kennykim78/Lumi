@@ -538,3 +538,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0508-vi-roster-name.test.mjs` | 되돌림·미등록 수정 거부 | 현재 base.css | 브라우저 픽셀은 E2E 가 관측 |
 | `0507-vi-partner-sentences.mjs` | 작업 38·39의 문장 속 상대 호칭 변경을 이전 바이트로 되돌림. 0506보다 먼저 걷음 | fixtures/0507-vi-partner-sentences.json | `0507-vi-partner-sentences.test.mjs` |
 | `0507-vi-partner-sentences.test.mjs` | 되돌림·베트남어 문장 호칭·저장 이름과 헤더 불변·한국어/콘텐츠 바이트 보존 | 현재 소스와 작업 시작 해시 | 브라우저·폰트 픽셀 미관측 |
+| `0537-plain-ui-copy.mjs` | Ranked job 5: reverses 10 visible Korean UI strings; starts beforeCopy21, the 0456/0467/0481 JSON helpers, and the 0531 source chain | fixtures/0537-plain-ui-copy.json | exact source bytes and registered keys only | screen layout not checked |
+| `0537-plain-ui-copy.test.mjs` | Exact reversal, edit rejection, placeholders, polite sentences of at most 45 characters, lowered ceilings, and two unused keys preserved | current ko JSON and baseline | source and copy checks | Chromium unavailable |

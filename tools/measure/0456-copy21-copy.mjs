@@ -1,3 +1,4 @@
+import { beforePlainUiCopy } from './0537-plain-ui-copy.mjs';
 // 21번(안내 글 줄이기) 뒤의 현재 문구를 검증하고 RC41 완료 상태로 돌리는 시험 전용 사슬.
 // 등록한 13키의 현재 값이 fixture 의 after 와 정확히 같을 때만 before 로 되돌린다.
 // 다르면(부분 누락·다른 문구) 거부한다. 제품 파일에는 쓰지 않는다. vi 는 바꾸지 않았으므로 ko 만 본다.
@@ -40,6 +41,7 @@ export function afterCopy21(key,text){
 }
 
 export function beforeCopy21(file,value){
+ value=beforePlainUiCopy(file,value,{ifCurrent:true}); // 0537 plain Korean UI copy.
  value=beforeViContentIfCurrent(file,value); // 0489 content 번역 및 캐시 버전을 먼저 되돌린다.
  value=beforePairGroupChain(file,value); // 0491(오늘 결과 화면 새 시안 1칸) — 사슬의 새 머리.
  value=beforeDesign1213(file,value); // 0486(design_1213 시안 4건) — 사슬의 새 머리.

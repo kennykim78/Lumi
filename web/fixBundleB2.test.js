@@ -129,7 +129,7 @@ test('B2 1-1 6자리 입력 오류는 4자리 연도와 8자리 예시', async t
   await page.locator('[data-role="birth"]').fill('680321');
   await page.locator('[data-act="join"]').click();
   const s=await evidence(page,'birth-short');
-  assert.match(s.text,/4자리/); assert.match(s.text,/1968.03.21/);
+  assert.ok(s.text.includes("태어난 해는 4자리로, 월과 일은 2자리씩 넣어 주세요. 1968년 3월 21일은 1968.03.21로 넣어요."), '완전한 생년월일 안내와 예시를 보여요');
   assert.equal(await page.locator('[data-role="birth"]').inputValue(),'6803.21');
 });
 test('B2 3-4 없는 기록 주소는 기록 없음 안내와 목록 복귀', async t => {
