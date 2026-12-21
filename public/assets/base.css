@@ -621,6 +621,7 @@ html:has(.onboarding-profile .onb-dock) {
 }
 .birth-picker__selects {
   display: flex;
+  flex-wrap: wrap; /* 240px: stack year and month instead of clipping the chosen value */
   gap: 10px; /* comp-literal 15e · 10b .sels */
 }
 .birth-picker__selects .input {
@@ -628,7 +629,7 @@ html:has(.onboarding-profile .onb-dock) {
   height: 48px; /* comp-literal 17c-r2 / 15e */
   padding: 0 14px; /* comp-literal 15e .sel */
   border-radius: 12px; /* comp-literal 15e .sel(반경 12 · 토큰 없음) */
-  flex: 1 1 0;
+  flex: 1 1 112px;
 }
 /* ★0334 B7 qa — 일 격자가 패널 밖으로 샜다(360 전 호스트 금·토 열 · 430 설정 토 열 11px).
      원인: `.tap`(min-width 48 · 이 파일 뒤쪽) 이 칸 폭을 48 로 박고, `1fr`(= minmax(auto,1fr)) 는
