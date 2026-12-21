@@ -96,7 +96,8 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
       'tools/measure/0451-w10-copy.mjs', 'tools/measure/0451-w14-copy.mjs', 'tools/measure/0451-w6-copy.mjs', 'tools/measure/0451-w8-copy.mjs',
       'web/boardEvent.test.js', 'web/v2BoardRoleUnavailable.test.js', 'web/v2Door.test.js',
       'web/v1InputFontSize.test.js', 'web/v2CoupleKeys.test.js', 'web/v2ReportLeapUnknown.test.js',
-      'web/v2TodayPromise.test.js'].sort(),
+      // 2026-12-22 pair game: pack keys are read through strictKeys, so a missing key throws.
+      'web/v2TodayPromise.test.js', 'web/v2GroupTalk.test.js'].sort(),
     '★교차 색인을 하는 파일이 늘었다 — 늘어난 것 자체는 결함이 아니지만 **보이게** 두고 껍데기를 확인해라');
   // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
   assert.ok(a.cross.length >= a.crossImported.length);

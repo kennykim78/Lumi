@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { FakeNode, walk, serialize } from './boardQueueHarness.js';
 import { initI18n, t } from './i18nClient.js';
@@ -14,7 +15,8 @@ import { displayPeople } from './boardView.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
 import { beforeVietnameseTalk } from '../tools/measure/0541-vietnamese-talk.mjs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-const pack = JSON.parse(read('content/ko/_talk/group-talk.json'));
+const rawPack = JSON.parse(read('content/ko/_talk/group-talk.json'));
+const pack = strictKeys(rawPack, Object.keys(rawPack), 'v2GroupTalk.test.pack');
 class Node extends FakeNode {
   remove() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; }
   querySelector(selector) {
