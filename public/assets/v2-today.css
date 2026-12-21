@@ -1413,3 +1413,8 @@
 .v2-group-result .seating-ring > svg { max-width: 100%; height: auto; flex: none; }
 .v2-group-result .v2-today-result__hero-top { flex-direction: column; align-items: stretch; }
 .v2-group-result .v2-today-result__hero-top > svg { align-self: center; }
+
+/* 240px (150% zoom): cards and the seat ring shrink instead of pushing the page sideways. */
+.v2-group-result .board-card { max-width: 100%; min-width: 0; }
+.v2-group-result .seating-ring { min-width: 0; }
+.v2-group-result .seating-ring > svg { width: 100%; max-width: 240px; min-width: 0; }

@@ -60,5 +60,15 @@
       ]
     ],
     "afterSha256": "71725d22da5fae63bb8b4c0a86f6759afdd21b414e2fe0b9a98d4fa01cbaa1f4"
+  },
+  "public/assets/v2-today.css": {
+    "beforeSha256": "6ec508ac2a4a21ace3f670ee5788299125752909fd77fc369238b3d0a8677ffc",
+    "afterSha256": "0ad2bcd7951e74395f15af9962806a2b6ba572fe319792abf024a4d45af2ba1a",
+    "reverse": [
+      [
+        ".v2-group-result .v2-today-result__hero-top > svg { align-self: center; }\n\n/* 240px (150% zoom): cards and the seat ring shrink instead of pushing the page sideways. */\n.v2-group-result .board-card { max-width: 100%; min-width: 0; }\n.v2-group-result .seating-ring { min-width: 0; }\n.v2-group-result .seating-ring > svg { width: 100%; max-width: 240px; min-width: 0; }\n",
+        ".v2-group-result .v2-today-result__hero-top > svg { align-self: center; }\n"
+      ]
+    ]
   }
 }
