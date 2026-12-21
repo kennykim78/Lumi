@@ -5215,3 +5215,12 @@ body.has-tabbar .install-banner {
   .settings-editor .birth-picker__panel { padding-inline: var(--space-xs); }
   .v2-intro__faces .mascot { width: 56px; height: 56px; }
 }
+
+/* 240px: the birth date placeholder fits, and result cards use the full width instead of a narrow side column. */
+@media (max-width: 279px) {
+  #app .v2-skeleton__target-input { font-size: var(--v2-text-input-date-s-size); padding-inline: var(--space-sm); }
+  #app :is(.v2-steps--today, .v2-relationship-result) .v2-today-result__hero-top { flex-direction: column; align-items: stretch; }
+  #app :is(.v2-steps--today, .v2-relationship-result) .v2-today-result__hero-top > svg { align-self: center; }
+  #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) { padding-inline-start: var(--space-md); }
+  #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) .v2-today-result__heading > svg { position: static; }
+}

@@ -91,6 +91,10 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        "\n/* 240px: the birth date placeholder fits, and result cards use the full width instead of a narrow side column. */\n@media (max-width: 279px) {\n  #app .v2-skeleton__target-input { font-size: var(--v2-text-input-date-s-size); padding-inline: var(--space-sm); }\n  #app :is(.v2-steps--today, .v2-relationship-result) .v2-today-result__hero-top { flex-direction: column; align-items: stretch; }\n  #app :is(.v2-steps--today, .v2-relationship-result) .v2-today-result__hero-top > svg { align-self: center; }\n  #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) { padding-inline-start: var(--space-md); }\n  #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) .v2-today-result__heading > svg { position: static; }\n}\n",
+        ""
+      ],
+      [
         "\n/* 240px: give the settings calendar enough width for two-digit days, and keep the three intro mascots on screen. */\n@media (max-width: 279px) {\n  .settings-editor { padding-inline: var(--space-sm); }\n  .settings-editor .birth-picker__panel { padding-inline: var(--space-xs); }\n  .v2-intro__faces .mascot { width: 56px; height: 56px; }\n}\n",
         ""
       ],
@@ -111,7 +115,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "b4d994e096e6ebcccbf3b9bb13c515f611e581a725cd041e26ad86464727a292"
+    "afterSha256": "27ced0182ddc66e4b45a8283b7df70dc2166a275caf0f6973a6466ef40a62449"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
@@ -127,11 +131,15 @@
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
       [
+        "    onLegacy();\n    // This button is gone with the chat: keep keyboard focus on the screen it opened.\n    const heading = Array.from(body.querySelectorAll('.v2-today-result__heading')).find(el => !el.closest?.('[hidden]'));\n    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }\n  }, 'legacy'));\n",
+        "    onLegacy();\n  }, 'legacy'));\n"
+      ],
+      [
         "  // Coming from the birth date button, that button is gone by now: move focus into the chat.\n  paint(document.activeElement === document.body);\n",
         "  paint();\n"
       ]
     ],
-    "afterSha256": "fbbe986b6dcb60985ae1d2b7adfa2038667bb037b48ab43de31e34463e082b73"
+    "afterSha256": "5acfa5731860814d0e4a374132b96f5d679582068d92577d419db9d9ae5b86a5"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",

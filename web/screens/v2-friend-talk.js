@@ -71,6 +71,9 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const tool = readAction('couple', when, pairId, self).tool;
     scene.rolled = tool?.rolled === true; scene.revealed = tool?.revealed === true;
     onLegacy();
+    // This button is gone with the chat: keep keyboard focus on the screen it opened.
+    const heading = Array.from(body.querySelectorAll('.v2-today-result__heading')).find(el => !el.closest?.('[hidden]'));
+    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
   }, 'legacy'));
   body.appendChild(root);
   const copy = (key, values = {}) => {
