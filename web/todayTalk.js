@@ -3,7 +3,7 @@ import { toBand } from '../engine/score.js';
 
 export const TALK_TONES = Object.freeze(['gentle', 'honest', 'short']);
 export const TALK_TOPICS = Object.freeze(['people', 'work', 'money', 'body', 'rest']);
-export const TALK_STEPS = Object.freeze(['tone', 'topic', 'when', 'size', 'shuffle', 'pick', 'read', 'result', 'legacy']);
+export const TALK_STEPS = Object.freeze(['tone', 'topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result', 'legacy']);
 const ORDERS = Object.freeze({
   gentle: ['cards', 'answer', 'reason', 'obstacle', 'size', 'timeline', 'todo', 'why', 'unchanged', 'last'],
   honest: ['cards', 'answer', 'obstacle', 'reason', 'size', 'timeline', 'todo', 'why', 'unchanged', 'last'],
@@ -56,10 +56,15 @@ export function restoreTalk(saved, record, tone, timeline) {
   if (!result.step) result.step = record.picks ? (record.progress?.step === 4 ? 'legacy' : 'read') : result.tone ? 'topic' : 'tone';
   // Reading again for another worry keeps the three cards and asks only the questions.
   const asking = result.again && ['topic', 'when', 'size'].includes(result.step);
-  if (record.picks && !asking && ['tone', 'topic', 'when', 'size', 'shuffle', 'pick'].includes(result.step)) result.step = 'read';
+  if (result.again && result.step === 'tool') result.step = record.picks ? 'result' : 'shuffle';
+  if (record.picks && !asking && ['tone', 'topic', 'when', 'size', 'tool', 'shuffle', 'pick'].includes(result.step)) result.step = 'read';
   if (!record.picks && ['read', 'result'].includes(result.step)) result.step = 'pick';
   if (!record.picks && record.selection?.slots?.length) result.step = 'pick';
   // Finished on the earlier screen after leaving the talk: keep showing that result.
   if (record.picks && record.progress?.step === 4 && !asking && result.step !== 'result') result.step = 'legacy';
   return result;
+}
+
+export function todayToolOpened(record, id) {
+  return Boolean(id && record.tool?.id === id && record.tool.opened === true);
 }
