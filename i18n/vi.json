@@ -1937,6 +1937,10 @@
   },
   "v2talk": {
     "title": "Cùng xem vận trình hôm nay",
+    "todoTitle": "Một việc thử làm hôm nay",
+    "again": "Đọc lại cho một nỗi lo khác",
+    "askDone": "Mình làm rồi",
+    "askNotYet": "Mình chưa làm",
     "yeona": "Yeona",
     "seeNow": "Xem ngay",
     "toneQuestion": "Bạn muốn nghe theo cách nào?",

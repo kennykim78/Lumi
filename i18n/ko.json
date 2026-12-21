@@ -1935,6 +1935,10 @@
   },
   "v2talk": {
     "title": "오늘의 운을 함께 살펴봐요",
+    "todoTitle": "오늘 해 볼 일 하나",
+    "again": "다른 걱정으로 다시 읽기",
+    "askDone": "해 봤어요",
+    "askNotYet": "아직 못 했어요",
     "yeona": "연아",
     "seeNow": "바로 보기",
     "toneQuestion": "어떤 말투로 설명해 드릴까요?",

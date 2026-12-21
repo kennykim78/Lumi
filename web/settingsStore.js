@@ -35,6 +35,25 @@ export function saveTalkTone(tone) {
   try { localStorage.setItem(TALK_TONE_KEY, tone); } catch { /* Current scene retains the choice. */ }
 }
 
+const TALK_TODO_KEY = 'lumi:talk:todo';
+
+/** The one thing picked in the today chat, kept so a later day can ask about it once. */
+export function readTalkTodo() {
+  try {
+    const todo = JSON.parse(localStorage.getItem(TALK_TODO_KEY));
+    const valid = todo && /^\d{4}-\d{2}-\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index);
+    return valid ? todo : null;
+  } catch { return null; }
+}
+
+export function saveTalkTodo({ date, topic, index, self }) {
+  try { localStorage.setItem(TALK_TODO_KEY, JSON.stringify({ date, topic, index, self })); } catch { /* No question later. */ }
+}
+
+export function clearTalkTodo() {
+  try { localStorage.removeItem(TALK_TODO_KEY); } catch { /* Nothing was stored. */ }
+}
+
 /** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 13. */
 const FALLBACK_MIN_AGE = { VN: 16 };
 const DEFAULT_MIN_AGE = 13;
@@ -74,6 +93,7 @@ export function clearSettings() {
     store.removeItem(AGE_KEY);
     store.removeItem(SPICY_OPT_OUT_KEY);
     store.removeItem(TALK_TONE_KEY);
+    store.removeItem(TALK_TODO_KEY);
   } catch {
     /* 삭제 실패 무음 */
   }

@@ -9,7 +9,7 @@ import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 import { appendTodayPick, readAction, setScene, clearActions, _resetMemory } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
-import { readTalkTone, saveTalkTone, clearSettings } from './settingsStore.js';
+import { readTalkTodo, readTalkTone, saveTalkTone, clearSettings } from './settingsStore.js';
 import { deckOrder } from '../engine/tarot2/spread.js';
 import { judgeToday } from '../engine/judge.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -72,7 +72,7 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.notEqual(attr(talk(root),'data-block','obstacle').children[1].textContent,tarot[trace.tarot.positions[1].meaningKey],'motion advice must not be relabeled as an obstacle');
   assert.deepEqual(one(talk(root),'v2-talk__cards').all(n=>has(n,'rc41-card-image')).map(n=>n.getAttribute('data-reversed')),trace.tarot.positions.map(c=>String(c.reversed)));
   assert.equal(attr(talk(root),'data-chosen','true').getAttribute('data-slot'),'evening');
-  assert.equal(one(talk(root),'v2-talk__result').children.length,9);
+  assert.equal(one(talk(root),'v2-talk__result').children.length,10);
   assert.equal(readTalkTone(),'gentle');
 });
 
@@ -194,4 +194,27 @@ test('a reopened talk result asks whether it was right',async ctx=>{
   ctx.mock.timers.reset();
   assert.equal(one(talk(root),'v2-revisit') ?? null,null);
   root=await mount(); assert.equal(step(root),'result'); assert.ok(talk(root).textContent.includes(t('v2revisit.askQuestion')));
+});
+
+test('one thing to try is kept, asked about once on a later day, and deleted with settings',async ctx=>{
+  await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
+  attr(talk(root),'data-todo','1').click();
+  assert.equal(scene().talk.todo,1); assert.deepEqual(readTalkTodo(),{date:when,topic:'work',index:1,self});
+  root=await mount(); assert.equal(attr(talk(root),'data-todo','1').getAttribute('aria-pressed'),'true');
+  assert.equal(attr(talk(root),'data-reply','done')??null,null);
+  root=await mount('2026-01-03'); attr(talk(root),'data-reply','done').click();
+  assert.equal(readTalkTodo(),null); assert.equal(attr(talk(root),'data-reply','notYet')??null,null);
+  root=await mount('2026-01-03'); assert.equal(attr(talk(root),'data-reply','done')??null,null);
+  localStorage.setItem('lumi:talk:todo',JSON.stringify({date:when,topic:'work',index:0,self}));
+  clearSettings(); assert.equal(readTalkTodo(),null);
+});
+
+test('reading again for another worry keeps the three cards and survives a reload',async ctx=>{
+  await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
+  const picks=scene().picks;
+  one(talk(root),'v2-talk__again').click(); assert.equal(step(root),'topic');
+  root=await mount(); assert.equal(step(root),'topic');
+  attr(talk(root),'data-topic','money').click(); root=await mount(); assert.equal(step(root),'when');
+  attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
+  assert.equal(step(root),'result'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.topic,'money');
 });
