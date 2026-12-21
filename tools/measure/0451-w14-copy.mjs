@@ -95,7 +95,20 @@ function keepDates(p) {
 `,''],
   ["keepDates(line('t-body v2-report__line', l.text))","line('t-body v2-report__line', l.text)"],
  ],
- 'public/assets/v2-report.css':[['.v2-report__date { white-space: nowrap; }\n','']],
+ 'public/assets/v2-report.css':[['.v2-report__date { white-space: nowrap; }\n',''],
+  [`
+/* 240px: four pillars in two columns; ten-god table gives its row names their own line so values are not broken letter by letter. */
+@media (max-width: 279px) {
+  .v2-report__section { padding-inline: var(--space-sm); }
+  .v2-report__pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-report__pillar { height: auto; min-height: 64px; padding: var(--space-xs); text-align: center; }
+  .v2-report__natal-grid { column-gap: var(--space-xs); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .v2-report__natal-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v2-report__natal-rowname { grid-column: 1 / -1; }
+  .v2-report__natal-rowname:empty { display: none; }
+  .v2-report__ten-god, .v2-report__stage { font-size: var(--v2-text-micro-size); }
+}
+`,'']],
 };
 /* 12/16 design_1213 시안 4 — 긴 이름 모임은 역할 카드 1열(boardView.js · base.css). W14 잠금 행이 없는 파일이라 행 검사 앞에서 되돌린다. */
 const AFTER_1213={

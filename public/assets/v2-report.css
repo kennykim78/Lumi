@@ -305,3 +305,15 @@
   color: var(--v2-precision-ink);
   border: 1px solid var(--v2-precision-line);
 }
+
+/* 240px: four pillars in two columns; ten-god table gives its row names their own line so values are not broken letter by letter. */
+@media (max-width: 279px) {
+  .v2-report__section { padding-inline: var(--space-sm); }
+  .v2-report__pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-report__pillar { height: auto; min-height: 64px; padding: var(--space-xs); text-align: center; }
+  .v2-report__natal-grid { column-gap: var(--space-xs); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .v2-report__natal-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v2-report__natal-rowname { grid-column: 1 / -1; }
+  .v2-report__natal-rowname:empty { display: none; }
+  .v2-report__ten-god, .v2-report__stage { font-size: var(--v2-text-micro-size); }
+}
