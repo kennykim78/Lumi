@@ -1,0 +1,37 @@
+{
+  "i18n/vi.json": {
+    "beforeSha256": "4eb48c3d43dbd01a06858069ef846efdc7c231a61477a9d04689d5edac52e57a",
+    "afterSha256": "6d386b4953c4abb373c10b50b6969a2facd43459e574073b4bdfb1de2aa6e0cf",
+    "keys": [
+      [
+        "onboarding.title",
+        "Nhập ngày sinh của bạn",
+        "Trước tiên, hãy giới thiệu về bạn"
+      ],
+      [
+        "onboarding.welcome",
+        "Chào bạn! Nội dung hôm nay đã sẵn sàng.",
+        "Chào bạn! Đã chuẩn bị nhịp hôm nay rồi"
+      ],
+      [
+        "birth.fillAll",
+        "Nhập năm bằng 4 chữ số, tháng và ngày bằng 2 chữ số mỗi phần, theo thứ tự năm.tháng.ngày (ví dụ: 1968.03.21).",
+        "Nhập đủ 8 chữ số, bắt đầu bằng năm 4 chữ số (ví dụ: 1968.03.21)"
+      ]
+    ],
+    "reverse": [
+      [
+        "\n    \"title\": \"Nhập ngày sinh của bạn\"",
+        "\n    \"title\": \"Trước tiên, hãy giới thiệu về bạn\""
+      ],
+      [
+        "\n    \"welcome\": \"Chào bạn! Nội dung hôm nay đã sẵn sàng.\"",
+        "\n    \"welcome\": \"Chào bạn! Đã chuẩn bị nhịp hôm nay rồi\""
+      ],
+      [
+        "\n    \"fillAll\": \"Nhập năm bằng 4 chữ số, tháng và ngày bằng 2 chữ số mỗi phần, theo thứ tự năm.tháng.ngày (ví dụ: 1968.03.21).\"",
+        "\n    \"fillAll\": \"Nhập đủ 8 chữ số, bắt đầu bằng năm 4 chữ số (ví dụ: 1968.03.21)\""
+      ]
+    ]
+  }
+}
