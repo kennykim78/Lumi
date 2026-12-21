@@ -3,6 +3,7 @@ import { browserTodayDriver, walkTodayCards } from '../tools/_today-walk.mjs';
  * 실서버/DB/CSP 응답·실기기 공유 시트·90px 초과 토스트는 미관측.
  */
 import test from 'node:test';
+import { earlierTodayConfig } from '../tests/helpers/earlier-today.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
@@ -37,7 +38,7 @@ async function session(t, { lang = 'ko', path = '/public/index.html', width = 39
     if (holdEntry && /^\/web\/(app|join)\.js$/.test(u.pathname)) await held;
     const file = resolve(ROOT, '.' + decodeURIComponent(u.pathname));
     if (!file.startsWith(ROOT) || !['public', 'web', 'engine', 'i18n', 'content', 'locale'].includes(file.slice(ROOT.length).split(sep)[0])) return route.abort();
-    try { return route.fulfill({ body: readFileSync(file), contentType: MIME[extname(file)] || 'application/octet-stream' }); }
+    try { return route.fulfill({ body: earlierTodayConfig(file, readFileSync(file)), contentType: MIME[extname(file)] || 'application/octet-stream' }); }
     catch { return route.fulfill({ status: 404, body: '' }); }
   });
   await context.addInitScript(({ lang, shareOn }) => {

@@ -12,6 +12,7 @@
  * ⚠️무겁다(브라우저). playwright 가 없으면 건너뛴다.
  */
 import test from 'node:test';
+import { earlierTodayConfig } from '../tests/helpers/earlier-today.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -47,7 +48,7 @@ function serve() {
     let body;
     try { body = await readFile(file); } catch { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-    res.end(body);
+    res.end(earlierTodayConfig(file, body));
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
