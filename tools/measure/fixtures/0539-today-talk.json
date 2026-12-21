@@ -55,18 +55,26 @@
  },
  "web/screens/v2-today-steps.js": {
   "beforeSha256": "c41590e6ae332641019cc21546f8e816b5b259a159e03e3bff18866bb26b1f67",
-  "afterSha256": "abe7a83bc85fa4974e50b150ec1078416f203a84b2fd0aece6bf3e20e70e5160",
+  "afterSha256": "e8026b2ced6bca8eb34d2b479e19de8abe6788dddaf8ca0406a31af461175c46",
   "reverse": [
    [
     "import { mountTodayEntry } from '../todayEntry.js';\nimport { mountTodayTalk } from './v2-today-talk.js';\nimport { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';\n",
     "import { mountTodayEntry } from '../todayEntry.js';\nimport { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun, v2ArtFold } from '../flags.js';\n"
    ],
    [
+    "    };\n    const mountSelection = () => backs.appendChild(selectionView(localSelection, chooseCard, picks => {\n      openCards(picks, true);\n      showStep(3);\n    }));\n    s2.appendChild(to3);\n",
+    "    };\n    s2.appendChild(to3);\n"
+   ],
+   [
+    "      localSelection = saved.selection || localSelection;\n      mountSelection();\n    }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)\n",
+    "      localSelection = saved.selection || localSelection;\n      backs.appendChild(selectionView(localSelection, chooseCard, picks => {\n        openCards(picks, true);\n        showStep(3);\n      }));\n    }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)\n"
+   ],
+   [
     "    if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)\n    // Without daily numbers (birthday with two candidate dates) the earlier screen stays.\n    const talkOn = flag('v2TodayTalk') === true && getLanguage() === 'ko' && Boolean(fortunePack);\n    if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {\n      entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,\n",
     "    if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)\n    if (flag('v2Category4') === true && flag('v2EntryScreens') === true) {\n      entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,\n"
    ],
    [
-    "    showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);\n    if (talkOn) {\n      mountTodayTalk({ body, steps: STEPS, person, when, saved,\n        daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),\n        getReading: picks => {\n          const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });\n          return { agree: full.final.agree, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };\n        },\n        onLegacy: picks => { if (picks) { openCards(picks); showStep(4, true); } else showStep(1, true); },\n      });\n    }\n  });\n",
+    "    showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);\n    if (talkOn) {\n      mountTodayTalk({ body, steps: STEPS, person, when, saved,\n        daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),\n        getReading: picks => {\n          const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });\n          return { agree: full.final.agree, final: full.final, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };\n        },\n        onLegacy: (picks, selection) => {\n          if (picks) { openCards(picks); showStep(4, true); return; }\n          // Cards chosen in the talk stay chosen on the earlier card step.\n          if (selection?.slots.length) {\n            localSelection = selection;\n            while (backs.children.length) backs.removeChild(backs.children[0]);\n            mountSelection();\n          }\n          showStep(1, true);\n        },\n        // The talk result counts as seeing today's sentence, same as step 4.\n        onSeen: final => {\n          const card = reopenedAtFour ? v2RevisitCard(when, final) : null;\n          v2RevisitMark(when, final);\n          return card;\n        },\n      });\n    }\n  });\n",
     "    showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);\n  });\n"
    ]
   ]

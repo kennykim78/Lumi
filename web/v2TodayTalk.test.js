@@ -176,3 +176,22 @@ test('opening and day strip use actual daily numbers; no fabricated timeline',as
   attr(talk(root),'data-tone','short').click(); attr(talk(root),'data-topic','body').click();
   assert.deepEqual(one(talk(root),'v2-talk__strip').children.map(n=>n.getAttribute('data-slot')),daily.timeline.map(n=>n.slot));
 });
+
+test('see now keeps the cards already chosen in the talk',async()=>{
+  await env(); const root=await mount();
+  attr(talk(root),'data-tone','gentle').click(); attr(talk(root),'data-topic','work').click();
+  attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click(); one(talk(root),'v2-talk__skip-size').click();
+  one(talk(root),'v2-talk__shuffle').click();
+  appendTodayPick(person,when,0); appendTodayPick(person,when,1);
+  one(talk(root),'v2-talk__skip').click();
+  const picked=one(root,'v2-step--3').all(n=>has(n,'rc41-pick'));
+  assert.equal(picked.length,5); assert.ok(!scene().picks);
+});
+
+test('a reopened talk result asks whether it was right',async ctx=>{
+  await env(); _setFlagsForTest({v2TodayTalk:true,v2Revisit:true});
+  let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
+  ctx.mock.timers.reset();
+  assert.equal(one(talk(root),'v2-revisit') ?? null,null);
+  root=await mount(); assert.equal(step(root),'result'); assert.ok(talk(root).textContent.includes(t('v2revisit.askQuestion')));
+});

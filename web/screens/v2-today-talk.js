@@ -69,7 +69,7 @@ function button(text, action, cls = 'btn btn--ghost') {
 }
 
 /** Mount over the existing result. No answers cross into engine inputs or telemetry. */
-export function mountTodayTalk({ body, steps, person, when, saved, daily, getReading, onLegacy }) {
+export function mountTodayTalk({ body, steps, person, when, saved, daily, getReading, onLegacy, onSeen }) {
   ensureV2Styles();
   steps.forEach(step => { step.hidden = true; });
   const root = line('', 'v2-talk', 'section');
@@ -112,7 +112,9 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
   function legacy() {
     // Leaving the talk is not a card choice: nothing is picked or remembered, so a revisit resumes the talk.
     revision += 1;
-    root.hidden = true; onLegacy(record().picks || null);
+    root.hidden = true;
+    const current = record();
+    onLegacy(current.picks || null, current.selection || null);
   }
   function tones(parent, initial) {
     const choices = line('', 'v2-talk__tones', 'div');
@@ -172,6 +174,8 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
       result.appendChild(block);
     }
     active.appendChild(result);
+    const seen = reading ? onSeen?.(reading.final) : null;
+    if (seen) active.appendChild(seen);
     const home = line(t('common.goHome'), 'v2-step__home-link', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
   }
   function paint(focus = false) {

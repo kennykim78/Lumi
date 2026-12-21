@@ -1160,6 +1160,10 @@ export function renderV2TodaySteps(person, when, query = '') {
       localSelection = state.selection || localSelection;
       return state;
     };
+    const mountSelection = () => backs.appendChild(selectionView(localSelection, chooseCard, picks => {
+      openCards(picks, true);
+      showStep(3);
+    }));
     s2.appendChild(to3);
     body.appendChild(s3);
     body.appendChild(s4);
@@ -1201,10 +1205,7 @@ export function renderV2TodaySteps(person, when, query = '') {
       }
     } else {
       localSelection = saved.selection || localSelection;
-      backs.appendChild(selectionView(localSelection, chooseCard, picks => {
-        openCards(picks, true);
-        showStep(3);
-      }));
+      mountSelection();
     }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
     // Without daily numbers (birthday with two candidate dates) the earlier screen stays.
@@ -1222,9 +1223,24 @@ export function renderV2TodaySteps(person, when, query = '') {
         daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),
         getReading: picks => {
           const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });
-          return { agree: full.final.agree, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };
+          return { agree: full.final.agree, final: full.final, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };
         },
-        onLegacy: picks => { if (picks) { openCards(picks); showStep(4, true); } else showStep(1, true); },
+        onLegacy: (picks, selection) => {
+          if (picks) { openCards(picks); showStep(4, true); return; }
+          // Cards chosen in the talk stay chosen on the earlier card step.
+          if (selection?.slots.length) {
+            localSelection = selection;
+            while (backs.children.length) backs.removeChild(backs.children[0]);
+            mountSelection();
+          }
+          showStep(1, true);
+        },
+        // The talk result counts as seeing today's sentence, same as step 4.
+        onSeen: final => {
+          const card = reopenedAtFour ? v2RevisitCard(when, final) : null;
+          v2RevisitMark(when, final);
+          return card;
+        },
       });
     }
   });
