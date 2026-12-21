@@ -102,5 +102,25 @@
       ]
     ],
     "afterSha256": "e92a038a532914db88ac2d3ea930d2a5327696fc4cc8b939a29249d7629a7dee"
+  },
+  "web/screens/v2-friend-talk.js": {
+    "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
+    "reverse": [
+      [
+        "  // Coming from the birth date button, that button is gone by now: move focus into the chat.\n  paint(document.activeElement === document.body);\n",
+        "  paint();\n"
+      ]
+    ],
+    "afterSha256": "fbbe986b6dcb60985ae1d2b7adfa2038667bb037b48ab43de31e34463e082b73"
+  },
+  "web/screens/v2-today-talk.js": {
+    "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
+    "reverse": [
+      [
+        "active.appendChild(mounted.toNext); }\n          // The pressed tool button is hidden now: keep keyboard users on the next step.\n          if (mounted && document.activeElement === document.body) mounted.toNext.focus({ preventScroll: true });\n",
+        "active.appendChild(mounted.toNext); }\n"
+      ]
+    ],
+    "afterSha256": "6e4225fc5a1904b7acd88f3b0d0c27018559097fda3b624cf03a77f2a6b846d5"
   }
 }

@@ -301,6 +301,8 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
           reply.setAttribute('data-tool-reaction', tool.id); reply.setAttribute('role', 'status');
           // Keep the continuation after the reply when an asynchronous animation finishes.
           if (mounted) { active.removeChild(mounted.toNext); active.appendChild(mounted.toNext); }
+          // The pressed tool button is hidden now: keep keyboard users on the next step.
+          if (mounted && document.activeElement === document.body) mounted.toNext.focus({ preventScroll: true });
         };
         mounted = tool.mount(host, onOpened);
         mounted.react.hidden = true;

@@ -196,6 +196,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     }
     if (focus) { const heading = active.querySelector('.t-h2'); if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); } }
   }
-  paint();
+  // Coming from the birth date button, that button is gone by now: move focus into the chat.
+  paint(document.activeElement === document.body);
   return root;
 }
