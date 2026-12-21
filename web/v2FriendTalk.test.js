@@ -173,6 +173,9 @@ test('local state merges with tool, clipboard only, arbitrary names remain text,
   await env({ blocked: true }); setScene('couple', when, { tool: { revealed: true, custom: 7 } }, pairId, self);
   const root = await mount(); act(root, 'seeNow').click();
   assert.deepEqual(saved().tool, { rolled: true, revealed: true, custom: 7 });
+  // Node 20 (CI) has no global navigator.
+  const addedNavigator = !globalThis.navigator;
+  if (addedNavigator) Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
   const copied = [], oldClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => copied.push(value) } });
   try {
@@ -182,7 +185,7 @@ test('local state merges with tool, clipboard only, arbitrary names remain text,
     navigator.clipboard.writeText = async () => { throw Error('denied'); };
     act(root, 'msg-1').click(); await flush(); assert.ok(chat(root).textContent.includes(t('v2friendtalk.copyFailed')));
     assert.equal(saved().talk.msg, 0);
-  } finally { if (oldClipboard) Object.defineProperty(navigator, 'clipboard', oldClipboard); else delete navigator.clipboard; }
+  } finally { if (oldClipboard) Object.defineProperty(navigator, 'clipboard', oldClipboard); else delete navigator.clipboard; if (addedNavigator) delete globalThis.navigator; }
   assert.ok(requests.every(r => new URL(r.url).protocol === 'file:' && !new URL(r.url).search && !r.options?.body));
   assert.doesNotMatch(JSON.stringify(saved().talk), /지훈|birth|name/);
   act(root, 'legacy').click(); assert.equal(chat(root).hidden, true);

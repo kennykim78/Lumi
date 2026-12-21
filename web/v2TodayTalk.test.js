@@ -2,11 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { installEnv, SAMPLES } from '../tools/measure/0278-walk.mjs';
 import { initI18n, t } from './i18nClient.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
-import { renderV2TodaySteps } from './screens/v2-today-steps.js';
+import { renderV2TodaySteps, stepTwoReaction } from './screens/v2-today-steps.js';
+import { buildTodayTool, todayToolSignal } from './todayTool.js';
+import { mountTodayTalk } from './screens/v2-today-talk.js';
+import { readBirthEntry, lunarTableFor, v2PersonOf } from './lunarCalendar.js';
 import { appendTodayPick, readAction, setScene, clearActions, _resetMemory } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { readTalkTodo, readTalkTone, saveTalkTone, clearSettings } from './settingsStore.js';
@@ -33,14 +36,15 @@ async function env({enabled=true,blocked=false,locale='ko'}={}) {
   if(enabled) _setFlagsForTest({v2TodayTalk:true});
   await initI18n(locale);
 }
-async function mount(date=when) {
-  const root=renderV2TodaySteps(person,date); await flush(); await flush(); return root;
+async function mount(date=when, who=person) {
+  const root=renderV2TodaySteps(who,date); await flush(); await flush(); return root;
 }
 function questions(root,{size=false}={}) {
   attr(talk(root),'data-tone','gentle').click();
   attr(talk(root),'data-topic','work').click();
   attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click();
   if(size) one(talk(root),'btn--primary').click(); else one(talk(root),'v2-talk__skip-size').click();
+  one(talk(root),'v2-talk__skip-tool').click();
   one(talk(root),'v2-talk__shuffle').click();
 }
 function finish(root,ctx,onRead=()=>{}) {
@@ -48,6 +52,100 @@ function finish(root,ctx,onRead=()=>{}) {
   for(let i=0;i<2;i++){ ctx.mock.timers.tick(3000); onRead(); one(talk(root),'rc41-next-card').click(); }
   ctx.mock.timers.tick(3000); onRead(); one(talk(root),'v2-talk__done').click();
 }
+
+test('all four tools open by button or gesture, restore without replay and use current-language reactions', async ctx => {
+  for (const locale of ['ko','vi']) for (const sample of SAMPLES) {
+    await env({locale});
+    const who={birth:sample.birth,hour:sample.hour}, stamp=stampOf(who,who.cal);
+    const read=()=>readAction('today',sample.when,null,stamp);
+    setScene('today',sample.when,{talk:{step:'size',tone:'gentle',topic:'work'}},null,stamp);
+    let root=await mount(sample.when,who);
+    one(talk(root),'v2-talk__skip-size').click(); assert.equal(step(root),'tool');
+    assert.equal(read().tool,null);
+    ctx.mock.timers.enable({apis:['setTimeout']});
+    const target=one(talk(root),locale==='ko'?'v2-step__act':'rc41-tool-surface');
+    if(locale==='ko') target.click();
+    else { target._listeners.pointerdown[0]({button:0,pointerId:1}); target._listeners.pointerup[0]({pointerId:1}); }
+    assert.deepEqual(read().tool,{id:sample.instrument,opened:true});
+    ctx.mock.timers.tick(3000);
+    const reaction=attr(talk(root),'data-tool-reaction',sample.instrument).textContent;
+    const pack=JSON.parse(readFileSync(new URL(`../content/${locale}/_v2/step.json`,import.meta.url),'utf8'));
+    const ganji=JSON.parse(readFileSync(new URL(`../content/${locale}/_v2/ganji.json`,import.meta.url),'utf8'));
+    const expected=stepTwoReaction(pack,judgeToday({...who,when:sample.when},{}),sample.instrument,ganji);
+    assert.ok(reaction.includes(expected.interp)); assert.ok(reaction.includes(todayToolSignal(expected)));
+    assert.equal(one(talk(root),'v2-talk__skip-tool').hidden,true);
+    if(locale==='vi') assert.doesNotMatch(reaction,/[가-힣]/);
+    ctx.mock.timers.reset(); root=await mount(sample.when,who);
+    assert.equal(step(root),'tool');
+    assert.equal(attr(talk(root),'data-tool-reaction',sample.instrument).textContent,reaction);
+    assert.equal(one(talk(root),'rc41-tool-surface')?.getAttribute('data-rolling')??'false','false');
+    assert.equal(one(talk(root),'v2-talk__tool-next').hidden,false);
+    one(talk(root),'v2-talk__tool-next').click(); assert.equal(step(root),'shuffle');
+  }
+});
+
+test('opened tool has its own result line, survives another worry and crosses both legacy paths', async ctx => {
+  await env(); setScene('today',when,{talk:{step:'tool',topic:'work'},tool:{id:'dice',opened:true}},null,self);
+  let root=await mount(); assert.equal(one(talk(root),'v2-talk__tool-next').hidden,false);
+  one(talk(root),'v2-talk__tool-next').click(); one(talk(root),'v2-talk__shuffle').click();
+  ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
+  const result=attr(talk(root),'data-block','tool').textContent, answer=attr(talk(root),'data-block','answer').textContent;
+  assert.equal(one(talk(root),'v2-talk__result').children.length,11);
+  one(talk(root),'v2-talk__again').click(); attr(talk(root),'data-topic','money').click();
+  attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
+  assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
+  root=await mount(); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
+  _setFlagsForTest({v2TodayTalk:false}); root=await mount();
+  assert.equal(one(root,'v2-step__act').hidden,true); assert.equal(one(root,'v2-step__to3').hidden,false);
+  // A skipped tool contributes no line and cannot change the reading direction.
+  await env(); setScene('today',when,{talk:{step:'tool',topic:'work'}},null,self);
+  root=await mount(); one(talk(root),'v2-talk__skip-tool').click(); one(talk(root),'v2-talk__shuffle').click();
+  ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
+  assert.equal(attr(talk(root),'data-block','tool'),null); assert.equal(scene().tool,null);
+  assert.equal(attr(talk(root),'data-block','answer').textContent,answer);
+});
+
+test('mismatched stored tool is ignored; a reload during rolling restores the fixed face immediately', async ctx => {
+  await env(); setScene('today',when,{talk:{step:'tool'},tool:{id:'pendulum',opened:true}},null,self);
+  let root=await mount(); assert.equal(one(talk(root),'v2-talk__tool-next').hidden,true);
+  assert.equal(attr(talk(root),'data-tool-reaction','dice'),null);
+  ctx.mock.timers.enable({apis:['setTimeout']}); one(talk(root),'v2-step__act').click();
+  assert.deepEqual(scene().tool,{id:'dice',opened:true}); ctx.mock.timers.reset();
+  root=await mount(); assert.equal(one(talk(root),'v2-talk__tool-next').hidden,false);
+  assert.ok(attr(talk(root),'data-tool-reaction','dice'));
+});
+
+test('opening on the earlier screen is restored in talk; stale animation cannot reopen a skipped step', async ctx => {
+  await env({enabled:false}); let root=await mount();
+  ctx.mock.timers.enable({apis:['setTimeout']}); one(root,'v2-step__act').click(); ctx.mock.timers.tick(3000); ctx.mock.timers.reset();
+  assert.deepEqual(scene().tool,{id:'dice',opened:true});
+  _setFlagsForTest({v2TodayTalk:true}); setScene('today',when,{talk:{step:'tool'}},null,self);
+  root=await mount(); assert.equal(one(talk(root),'v2-talk__tool-next').hidden,false);
+  assert.ok(attr(talk(root),'data-tool-reaction','dice'));
+  await env(); setScene('today',when,{talk:{step:'tool'}},null,self); root=await mount();
+  ctx.mock.timers.enable({apis:['setTimeout']}); one(talk(root),'v2-step__act').click();
+  one(talk(root),'v2-talk__skip').click(); ctx.mock.timers.tick(3000);
+  assert.equal(step(root),'pick'); assert.equal(attr(talk(root),'data-tool-reaction','dice'),null);
+});
+
+test('favor-null reaction is almanac only, including when supplied to the talk hook', async () => {
+  await env();
+  const entry=readBirthEntry({text:'1995.08.15',cal:'lunar',leap:null},lunarTableFor('KR'));
+  const who=v2PersonOf({birth:entry.birth,hour:undefined,cal:entry.meta});
+  const trace=judgeToday({...who,when:'2026-09-21'},{});
+  assert.equal(trace.today.favor,null);
+  const pack=JSON.parse(readFileSync(new URL('../content/ko/_v2/step.json',import.meta.url),'utf8'));
+  const ganji=JSON.parse(readFileSync(new URL('../content/ko/_v2/ganji.json',import.meta.url),'utf8'));
+  for(const id of ['dice','pendulum','crystal']) assert.throws(()=>stepTwoReaction(pack,trace,id,ganji),/favor is null/);
+  const reaction=stepTwoReaction(pack,trace,'almanac',ganji);
+  const daily=generateDaily({...person,mode:'general'},when,await loadFortunePack('ko'));
+  setScene('today',when,{talk:{step:'tool'}},null,self);
+  const root=mountTodayTalk({body:document.createElement('div'),steps:[],person,when,saved:scene(),daily,getReading:()=>{},
+    tool:{id:'almanac',reaction,mount:(host,onOpened)=>buildTodayTool({host,instrument:'almanac',reaction,onOpened})}});
+  await flush(); one(root,'v2-step__act').click();
+  assert.ok(attr(root,'data-tool-reaction','almanac').textContent.includes(reaction.interp));
+  assert.equal(one(root,'v2-step__reaction').getAttribute('data-band'),null);
+});
 
 test('flag defaults off: no talk DOM, talk fetch or talk storage; original entry still mounts', async()=>{
   await env({enabled:false}); assert.equal(flag('v2TodayTalk'),false);
@@ -93,7 +191,8 @@ test('every question, slider value and read index resumes; complete revisit show
   attr(one(talk(root),'v2-talk__strip'),'data-slot','morning').click();
   const input=one(talk(root),'v2-talk__size'); input.value='5'; input._listeners.input[0]();
   root=await mount(); assert.equal(step(root),'size'); assert.equal(one(talk(root),'v2-talk__size').value,'5');
-  one(talk(root),'btn--primary').click(); root=await mount(); assert.equal(step(root),'shuffle');
+  one(talk(root),'btn--primary').click(); root=await mount(); assert.equal(step(root),'tool');
+  one(talk(root),'v2-talk__skip-tool').click(); root=await mount(); assert.equal(step(root),'shuffle');
   one(talk(root),'v2-talk__shuffle').click(); root=await mount(); assert.equal(step(root),'pick');
   ctx.mock.timers.enable({apis:['setTimeout']});
   one(talk(root),'v2-talk__auto').click(); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click();

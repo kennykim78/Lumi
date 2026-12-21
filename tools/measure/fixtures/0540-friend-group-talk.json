@@ -96,8 +96,8 @@
     "afterSha256": "9c6fef1ae8479d0b15ba59c1106965c5c8d20f0aeb52632c5dd47a27e3e3a578"
   },
   "public/index.html": {
-    "beforeSha256": "b77e74f36bc6edf4e794e816b9ab9b4c978f120693159b31bdb6ce9af90d1941",
-    "afterSha256": "2e595ab227b3d4a3c12b85af7d69783a55108eb97b6f2534fcf7727fb0a7ae79",
+    "beforeSha256": "b9376e26ee207e8d4ce687855af7d3f206c4747e0ecb95173dd5a3f618e17c73",
+    "afterSha256": "809a49ea87a894a0460f9c0121bbfc174534fa3935320a1f5e40406f3dfa9cc4",
     "reverse": [
       [
         "    <link rel=\"modulepreload\" href=\"../web/screens/v2-friend-talk.js\" />\n",
