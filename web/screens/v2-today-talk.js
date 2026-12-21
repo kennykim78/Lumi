@@ -37,6 +37,7 @@ const STYLES = `
 .v2-talk__strip { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .v2-talk__strip button { font-size:14px; }
 .v2-talk__size { width:100%; accent-color:var(--color-primary); }
+.v2-talk__ends { display:flex; justify-content:space-between; font-size:14px; }
 .v2-talk__shuffle { align-self:center; padding:12px; border:0; background:var(--color-surface-alt); border-radius:16px; }
 .v2-talk__shuffle .v2-step__back { width:80px; height:132px; margin:auto; }
 .v2-talk__result { display:flex; flex-direction:column; gap:18px; padding:16px 12px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); }
@@ -108,10 +109,9 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     return current.picks;
   }
   function legacy() {
+    // Leaving the talk is not a card choice: nothing is picked or remembered, so a revisit resumes the talk.
     revision += 1;
-    const picks = ensurePicks();
-    state.step = 'legacy'; persist();
-    root.hidden = true; onLegacy(picks);
+    root.hidden = true; onLegacy(record().picks || null);
   }
   function tones(parent, initial) {
     const choices = line('', 'v2-talk__tones', 'div');
@@ -145,7 +145,8 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     const result = line('', 'v2-talk__result', 'div');
     const text = {
       answer: copy(model.answer),
-      reason: `${copy(model.day)} ${copy(model.join)} ${reading.cards[0].meaning}`,
+      // Without a topic the answer already is the day sentence, so the reason does not repeat it.
+      reason: `${state.topic ? `${copy(model.day)} ` : ''}${copy(model.join)} ${reading.cards[0].meaning}`,
       obstacle: copy(model.obstacle),
       size: copy(model.size),
       why: state.topic ? copy(model.why, { topic: t(TOPIC_KEYS[state.topic]), slot: state.slot ? slotName(state.slot) : t('v2talk.allDay') }) : copy('why.none'),
@@ -162,7 +163,8 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
           block.appendChild(item);
         }
       } else {
-        if (LABEL_KEYS[name]) block.appendChild(line(t(LABEL_KEYS[name]), 't-h2', 'h2'));
+        const label = name === 'answer' && !state.topic ? 'v2talk.answerDay' : LABEL_KEYS[name];
+        if (label) block.appendChild(line(t(label), 't-h2', 'h2'));
         if (name === 'timeline') block.appendChild(chart(model));
         else block.appendChild(line(text[name]));
       }
@@ -179,7 +181,8 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     const current = record();
     if (current.picks) reading = getReading(current.picks);
     const model = talkRules(state, daily, reading?.agree || 'open');
-    if (state.step === 'result') { result(model); }
+    // Seeing the result completes today, the same mark the earlier screen leaves.
+    if (state.step === 'result') { setScene('today', when, { progress: { step: 4 } }, null, self); result(model); }
     else {
       bubble(copy(model.opening, { slot: slotName(model.best) }));
       if (state.tone) mine(t(TONE_KEYS[state.tone]));
@@ -210,7 +213,9 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
         input.value = String(state.size ?? 3); input.className = 'v2-talk__size'; input.setAttribute('aria-label', t('v2talk.sizeQuestion'));
         const value = line(rc41Text('v2talk.sizeReply', { size: input.value })); value.setAttribute('aria-live', 'polite');
         input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = rc41Text('v2talk.sizeReply', { size: state.size }); });
-        active.appendChild(input); active.appendChild(value);
+        const ends = line('', 'v2-talk__ends', 'div');
+        ends.appendChild(line(t('v2talk.sizeLow'), '', 'span')); ends.appendChild(line(t('v2talk.sizeHigh'), '', 'span'));
+        active.appendChild(input); active.appendChild(ends); active.appendChild(value);
         active.appendChild(button(t('v2talk.continue'), () => advance('shuffle', { size: Number(input.value) }), 'btn btn--primary'));
         active.appendChild(button(t('v2talk.skipSize'), () => advance('shuffle', { size: null }), 'btn btn--ghost v2-talk__skip-size'));
       }

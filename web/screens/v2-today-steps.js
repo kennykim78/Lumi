@@ -1207,7 +1207,8 @@ export function renderV2TodaySteps(person, when, query = '') {
       }));
     }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
-    const talkOn = flag('v2TodayTalk') === true && getLanguage() === 'ko';
+    // Without daily numbers (birthday with two candidate dates) the earlier screen stays.
+    const talkOn = flag('v2TodayTalk') === true && getLanguage() === 'ko' && Boolean(fortunePack);
     if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {
       entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
         ready: () => ({ cards: cardsOpen, tool: toolOpened }),
@@ -1218,12 +1219,12 @@ export function renderV2TodaySteps(person, when, query = '') {
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
     if (talkOn) {
       mountTodayTalk({ body, steps: STEPS, person, when, saved,
-        daily: fortunePack ? generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack) : null,
+        daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),
         getReading: picks => {
           const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });
           return { agree: full.final.agree, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };
         },
-        onLegacy: picks => { openCards(picks); showStep(4, true); },
+        onLegacy: picks => { if (picks) { openCards(picks); showStep(4, true); } else showStep(1, true); },
       });
     }
   });

@@ -110,15 +110,14 @@ test('third manual pick persists read before animation; stale completion cannot 
   assert.equal(scene().talk.step,'read');
   one(talk(root),'v2-talk__skip').click(); ctx.mock.timers.tick(5000);
   assert.equal(talk(root).hidden,true); assert.equal(one(root,'v2-step--4').hidden,false);
-  assert.equal(scene().talk.step,'legacy'); assert.deepEqual(scene().selection.slots,[4,1,6]);
+  assert.equal(scene().talk.step,'read'); assert.deepEqual(scene().selection.slots,[4,1,6]);
 });
 
-test('see now opens existing result immediately and keeps it on same-day revisit',async()=>{
+test('see now opens the earlier screen without picking cards, and a revisit resumes the talk',async()=>{
   await env(); let root=await mount(); one(talk(root),'v2-talk__skip').click();
-  assert.equal(talk(root).hidden,true); assert.equal(one(root,'v2-step--4').hidden,false);
-  assert.ok(one(root,'v2-today-result__timeline')); assert.equal(scene().talk.topic,null);
-  const before=scene().picks; root=await mount(); assert.equal(talk(root).hidden,true);
-  assert.equal(one(root,'v2-step--4').hidden,false); assert.deepEqual(scene().picks,before);
+  assert.equal(talk(root).hidden,true); assert.equal(one(root,'v2-step--1').hidden,false);
+  assert.equal(scene()?.picks ?? null,null); assert.equal(scene()?.selection ?? null,null);
+  root=await mount(); assert.equal(talk(root).hidden,false); assert.equal(step(root),'tone');
 });
 
 test('result tone controls change only order and last line, never cards or answer content',async ctx=>{
@@ -154,12 +153,17 @@ test('settings deletion clears tone; action deletion clears answers including st
   clearSettings(); clearActions(); assert.equal(scene().talk,undefined);
 });
 
-test('pack failure has retry and working see-now escape; Vietnamese UI resolves all new labels',async()=>{
-  await env({locale:'vi'}); const original=fetch;
+test('Vietnamese keeps the earlier screen; the talk has no Vietnamese sentences yet',async()=>{
+  await env({locale:'vi'}); const root=await mount();
+  assert.equal(talk(root) ?? null,null); assert.equal(one(root,'v2-step--1').hidden,false);
+});
+
+test('pack failure has retry and working see-now escape',async()=>{
+  await env(); const original=fetch;
   globalThis.fetch=async(url,...args)=>String(url).endsWith('/talk.json') ? {ok:false} : original(url,...args);
   const root=await mount(); assert.ok(talk(root).textContent.includes(t('v2talk.unavailable')));
   assert.ok(talk(root).textContent.includes(t('common.retry')));
-  one(talk(root),'v2-talk__skip').click(); assert.equal(one(root,'v2-step--4').hidden,false);
+  one(talk(root),'v2-talk__skip').click(); assert.equal(one(root,'v2-step--1').hidden,false);
   assert.doesNotMatch(talk(root).textContent,/v2talk\./);
 });
 

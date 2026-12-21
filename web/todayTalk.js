@@ -55,5 +55,7 @@ export function restoreTalk(saved, record, tone, timeline) {
   if (record.picks && ['tone', 'topic', 'when', 'size', 'shuffle', 'pick'].includes(result.step)) result.step = 'read';
   if (!record.picks && ['read', 'result'].includes(result.step)) result.step = 'pick';
   if (!record.picks && record.selection?.slots?.length) result.step = 'pick';
+  // Finished on the earlier screen after leaving the talk: keep showing that result.
+  if (record.picks && record.progress?.step === 4 && result.step !== 'result') result.step = 'legacy';
   return result;
 }
