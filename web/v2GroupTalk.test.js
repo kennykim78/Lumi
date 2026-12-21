@@ -35,9 +35,9 @@ async function mounted(options = {}) {
   await env(); return mountGroupTalk({ host: new Node('main'), members: people(), pack, onBack() {}, ...options });
 }
 
-test('group default and every country config remain explicitly off', () => {
+test('group default is off, kr on, vn off', () => {
   _resetFlags(); assert.equal(flag('v2GroupTalk'), false);
-  for (const country of ['kr', 'vn']) assert.equal(JSON.parse(read(`locale/${country}/config.json`)).features.v2GroupTalk, false);
+  for (const [country, on] of [['kr', true], ['vn', false]]) assert.equal(JSON.parse(read(`locale/${country}/config.json`)).features.v2GroupTalk, on);
 });
 test('coworkers: same first, counts only, both outcomes, tied answers, next notice and return', async context => {
   let backed = 0; const root = await mounted({ onBack: () => backed++ });

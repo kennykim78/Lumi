@@ -31,7 +31,7 @@
     "beforeSha256": "577b8d09b911b63d43b2e311bea1940bacbe3f302421ed4005b7445c270dbb96",
     "reverse": [
       [
-        "2EntryScreens\": true,\n    \"v2Art\": true,\n    \"v2CoupleDoor\": true,\n    \"v2FriendTalk\": true,\n    \"v2GroupTalk\": false,\n    \"v2Revisit\": true,\n    \"boardQueue\": true,\n    \"boardEvent\": true,\n    \"boardReplay\": true,\n    \"boardS",
+        "2EntryScreens\": true,\n    \"v2Art\": true,\n    \"v2CoupleDoor\": true,\n    \"v2FriendTalk\": true,\n    \"v2GroupTalk\": true,\n    \"v2Revisit\": true,\n    \"boardQueue\": true,\n    \"boardEvent\": true,\n    \"boardReplay\": true,\n    \"boardS",
         "2EntryScreens\": true,\n    \"v2Art\": true,\n    \"v2CoupleDoor\": true,\n    \"v2FriendTalk\": true,\n    \"v2Revisit\": true,\n    \"boardQueue\": true,\n    \"boardEvent\": true,\n    \"boardReplay\": true,\n    \"boardS"
       ],
       [
@@ -39,7 +39,7 @@
         "    \"v2CoupleDoor\": true,"
       ]
     ],
-    "afterSha256": "1f305ebf80309b91f4271615ad52e346dd8e38b3fde23a9586437f5bec1f43e8"
+    "afterSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57"
   },
   "locale/vn/config.json": {
     "beforeSha256": "f614ffcb44c0e41de1c3feffa01896aff327a870ce430a3e96fde11e523372cd",
