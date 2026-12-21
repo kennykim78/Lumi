@@ -5224,3 +5224,11 @@ body.has-tabbar .install-banner {
   #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) { padding-inline-start: var(--space-md); }
   #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) .v2-today-result__heading > svg { position: static; }
 }
+
+/* 240px: saved-person screen. The suggested message takes its own line above the copy button, and the score wraps under its label. */
+@media (max-width: 279px) {
+  #app div:has(> span + [data-act="copy"]) { flex-wrap: wrap; }
+  #app div:has(> [data-act="copy"]) > span:first-child { flex-basis: 100% !important; }
+  #app div:has(+ div > span + [data-act="copy"]) { flex-wrap: wrap; gap: var(--space-sm); }
+  #app [data-role="days"] { gap: var(--space-xs); }
+}

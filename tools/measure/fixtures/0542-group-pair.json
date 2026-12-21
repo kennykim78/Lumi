@@ -3,6 +3,18 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        /* ★누르는 순간 그 사람을 메모리 손에 쥐여 준다(주소에 생일 0 · 저장 0 · 네트워크 0) — 이동은 링크가 한다.\n           돌아올 면(DOM)은 잡지 않는다(null) · 돌아갈 곳 = 4d(held.back) · 상대 보기를 떠나면 손을 놓는다(home 빈 글자). */\n        onOpenCurious: () => {\n          if (curiousHold) holdCoupleScene(`person:${decodedId}`, null, '', CURIOUS_ENTRY_HASH, curiousHold);\n        },\n        onCopyMent: () => {\n          if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {\n            copyToClipboard(ctx.signal.ment);\n            track('action_ment_copy', { category: fresh.relation === 'work' ? 'work' : 'friend' });\n          }\n        },\n        onOpenReport: () => {\n          // ★0329 §2-8 — `reportCta` 의 박스 안 「← 다시 보기」는 **박스 자신**(`box.hidden`)만 닫는다\n          //   (`reportCta` 는 `hooks.onPreviewBack` 없이 호출돼 바깥 `reportSlot` 을 모른다).\n          //   그래서 가드가 `reportSlot.hidden` 만 보면 그 뒤로는 늘 \"이미 열려 있다\"로 읽혀 다시 안 열렸다.\n          //   박스 자체의 숨김도 같이 봐야 재열람이 된다.\n          const builtBox = reportSlot.dataset.built ? reportSlot.firstElementChild : null;\n          if (reportSlot.hidden || (builtBox && builtBox.hidden)) {\n            if (!reportSlot.dataset.built) {\n              const tp = personFromRaw(fresh);\n              const ctxDate = todayStr();\n              const pairKey = pairKeyHex(self.id, tp.id, ctxDate);\n              reportSlot.appendChild(reportCta(pairKey, { a: self, b: tp, ctx: ctxDate, situation: null }));\n              reportSlot.dataset.built = '1';\n            }\n            reportSlot.hidden = false;\n            const box = reportSlot.firstElementChild;\n            if (box) box.hidden = false;\n            // ★0326 §3-① 표시 신호 — 누르는 순간 펼쳐 보인다(핀은 한 번 · 재펼침은 no-op).\n            if (box && typeof box.__reportShown === 'function') box.__reportShown();\n            reportSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });\n          }\n        },\n      });\n      if (focusAddedPerson === decodedId) {\n        focusAddedPerson = null;\n        setTimeout(() => moduleEl.querySelector('[data-act=\"back\"]')?.focus({ preventScroll: true }), 0);\n      }\n",
+        "\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        /* ★누르는 순간 그 사람을 메모리 손에 쥐여 준다(주소에 생일 0 · 저장 0 · 네트워크 0) — 이동은 링크가 한다.\n           돌아올 면(DOM)은 잡지 않는다(null) · 돌아갈 곳 = 4d(held.back) · 상대 보기를 떠나면 손을 놓는다(home 빈 글자). */\n        onOpenCurious: () => {\n          if (curiousHold) holdCoupleScene(`person:${decodedId}`, null, '', CURIOUS_ENTRY_HASH, curiousHold);\n        },\n        onCopyMent: () => {\n          if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {\n            copyToClipboard(ctx.signal.ment);\n            track('action_ment_copy', { category: fresh.relation === 'work' ? 'work' : 'friend' });\n          }\n        },\n        onOpenReport: () => {\n          // ★0329 §2-8 — `reportCta` 의 박스 안 「← 다시 보기」는 **박스 자신**(`box.hidden`)만 닫는다\n          //   (`reportCta` 는 `hooks.onPreviewBack` 없이 호출돼 바깥 `reportSlot` 을 모른다).\n          //   그래서 가드가 `reportSlot.hidden` 만 보면 그 뒤로는 늘 \"이미 열려 있다\"로 읽혀 다시 안 열렸다.\n          //   박스 자체의 숨김도 같이 봐야 재열람이 된다.\n          const builtBox = reportSlot.dataset.built ? reportSlot.firstElementChild : null;\n          if (reportSlot.hidden || (builtBox && builtBox.hidden)) {\n            if (!reportSlot.dataset.built) {\n              const tp = personFromRaw(fresh);\n              const ctxDate = todayStr();\n              const pairKey = pairKeyHex(self.id, tp.id, ctxDate);\n              reportSlot.appendChild(reportCta(pairKey, { a: self, b: tp, ctx: ctxDate, situation: null }));\n              reportSlot.dataset.built = '1';\n            }\n            reportSlot.hidden = false;\n            const box = reportSlot.firstElementChild;\n            if (box) box.hidden = false;\n            // ★0326 §3-① 표시 신호 — 누르는 순간 펼쳐 보인다(핀은 한 번 · 재펼침은 no-op).\n            if (box && typeof box.__reportShown === 'function') box.__reportShown();\n            reportSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });\n          }\n        },\n      });\n"
+      ],
+      [
+        "// Set while moving to a just-added person: the button that opened the sheet is gone there, so focus moves on arrival.\nlet focusAddedPerson = null;\nfunction openAddPersonSheet() {\n",
+        "function openAddPersonSheet() {\n"
+      ],
+      [
+        "      if (!savedId) return;\n      focusAddedPerson = savedId;\n      location.hash = `#/people/${encodeURIComponent(savedId)}`;\n",
+        "      if (savedId) location.hash = `#/people/${encodeURIComponent(savedId)}`;\n"
+      ],
+      [
         "          }));\n          groupHost = el('div', 'stack');\n          const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);\n          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: () => {\n            groupHost.remove(); groupHost = null; groupRoot = null;\n            for (const [node, hidden] of previous) node.hidden = hidden;\n            groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();\n",
         "          }));\n          groupHost = el('div', 'stack');\n          const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);\n          const root = await mountGroupTalk({ host: groupHost, members, onBack: () => {\n            groupHost.remove(); groupHost = null; groupRoot = null;\n            for (const [node, hidden] of previous) node.hidden = hidden;\n            groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();\n"
       ],
@@ -11,7 +23,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "b2b6c50c8f019564578820bf90364b13fd9a6734800de6b583249d6f0dee3a12"
+    "afterSha256": "6acade7b098b5db2392a7ca3017a4a17e0301f1355092a17fddf2c78b1843e69"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -91,6 +103,10 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        ".v2-today-result__heading > svg { position: static; }\n}\n\n/* 240px: saved-person screen. The suggested message takes its own line above the copy button, and the score wraps under its label. */\n@media (max-width: 279px) {\n  #app div:has(> span + [data-act=\"copy\"]) { flex-wrap: wrap; }\n  #app div:has(> [data-act=\"copy\"]) > span:first-child { flex-basis: 100% !important; }\n  #app div:has(+ div > span + [data-act=\"copy\"]) { flex-wrap: wrap; gap: var(--space-sm); }\n  #app [data-role=\"days\"] { gap: var(--space-xs); }\n}\n",
+        ".v2-today-result__heading > svg { position: static; }\n}\n"
+      ],
+      [
         "\n/* 240px: the birth date placeholder fits, and result cards use the full width instead of a narrow side column. */\n@media (max-width: 279px) {\n  #app .v2-skeleton__target-input { font-size: var(--v2-text-input-date-s-size); padding-inline: var(--space-sm); }\n  #app :is(.v2-steps--today, .v2-relationship-result) .v2-today-result__hero-top { flex-direction: column; align-items: stretch; }\n  #app :is(.v2-steps--today, .v2-relationship-result) .v2-today-result__hero-top > svg { align-self: center; }\n  #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) { padding-inline-start: var(--space-md); }\n  #app :is(.v2-steps--today, .v2-relationship-result) :is(.v2-today-result__domain, .v2-today-result__do, .v2-today-result__avoid) .v2-today-result__heading > svg { position: static; }\n}\n",
         ""
       ],
@@ -115,7 +131,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "27ced0182ddc66e4b45a8283b7df70dc2166a275caf0f6973a6466ef40a62449"
+    "afterSha256": "aabbed247a040499d628969f08656be66358fff51e24944f13b6bcbbe7888024"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",

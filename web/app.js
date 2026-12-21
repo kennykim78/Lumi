@@ -6987,6 +6987,8 @@ function peopleAddForm(onDone, opts = {}) {
  * 시트를 쓰는 이유: 홈/목록 문맥을 유지한 채 서브 입력만 얹기 위함(화면 전환·인라인 폼 아님).
  * @returns {{close:(reason?:string)=>void}}
  */
+// Set while moving to a just-added person: the button that opened the sheet is gone there, so focus moves on arrival.
+let focusAddedPerson = null;
 function openAddPersonSheet() {
   let savedId = null;
   let form;
@@ -6998,7 +7000,9 @@ function openAddPersonSheet() {
       return form;
     },
     onClose: () => {
-      if (savedId) location.hash = `#/people/${encodeURIComponent(savedId)}`;
+      if (!savedId) return;
+      focusAddedPerson = savedId;
+      location.hash = `#/people/${encodeURIComponent(savedId)}`;
     },
   });
   // 공용 시트의 배선(딤/뒤로/ESC/트랩)은 그대로 쓰고, RC40의 내부 스크롤만 범위화한다.
@@ -7177,6 +7181,10 @@ function renderPersonDetail(id) {
           }
         },
       });
+      if (focusAddedPerson === decodedId) {
+        focusAddedPerson = null;
+        setTimeout(() => moduleEl.querySelector('[data-act="back"]')?.focus({ preventScroll: true }), 0);
+      }
     });
 
     // 아래는 comp 미정의(사용자 지시로 보존) — 사다리 잠금 표시·완성초대·성향태그·삭제.
