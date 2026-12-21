@@ -6572,7 +6572,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         groupEntry.disabled = true;
         groupEntry.textContent = t('v2grouptalk.loading');
         try {
-          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');
+          // A failed module download stays cached for this URL, so a second try needs a new URL.
+          const { mountGroupTalk } = await import('./screens/v2-group-talk.js').catch(() => import(`./screens/v2-group-talk.js?retry=${Date.now()}`));
           if (groupClosed) return;
           const members = displayPeople(latestRoom, t('party.anonymousMember')).map(m => ({
             ...m, name: m.id === latestRoom.hostId ? t('me') : m.nickname,

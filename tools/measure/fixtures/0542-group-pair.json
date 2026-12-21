@@ -5,9 +5,13 @@
       [
         "          }));\n          groupHost = el('div', 'stack');\n          const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);\n          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: () => {\n            groupHost.remove(); groupHost = null; groupRoot = null;\n            for (const [node, hidden] of previous) node.hidden = hidden;\n            groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();\n",
         "          }));\n          groupHost = el('div', 'stack');\n          const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);\n          const root = await mountGroupTalk({ host: groupHost, members, onBack: () => {\n            groupHost.remove(); groupHost = null; groupRoot = null;\n            for (const [node, hidden] of previous) node.hidden = hidden;\n            groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();\n"
+      ],
+      [
+        "          // A failed module download stays cached for this URL, so a second try needs a new URL.\n          const { mountGroupTalk } = await import('./screens/v2-group-talk.js').catch(() => import(`./screens/v2-group-talk.js?retry=${Date.now()}`));\n",
+        "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "2fcc1f75a0f0f2f92c55fe67cc0d82c0b020e19038ccdfda2350e41d23f81d25"
+    "afterSha256": "b2b6c50c8f019564578820bf90364b13fd9a6734800de6b583249d6f0dee3a12"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
