@@ -228,9 +228,10 @@ function toTopic(root, order = [0, 1]) {
 }
 const mockPairClock = context => context.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 100000 });
 
-test('pair defaults off and neither country enables it', () => {
+test('pair defaults off in code and is on in kr only', () => {
   _resetFlags(); assert.equal(flag('v2GroupPair'), false);
-  for (const country of ['kr', 'vn']) assert.notEqual(JSON.parse(read(`locale/${country}/config.json`)).features.v2GroupPair, true);
+  assert.equal(JSON.parse(read('locale/kr/config.json')).features.v2GroupPair, true);
+  assert.notEqual(JSON.parse(read('locale/vn/config.json')).features.v2GroupPair, true);
 });
 
 test('pair volunteers pick two; third tap replaces second; selected tap deselects; skip returns to kinds', async context => {

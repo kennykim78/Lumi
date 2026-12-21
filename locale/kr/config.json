@@ -23,6 +23,7 @@
     "v2CoupleDoor": true,
     "v2FriendTalk": true,
     "v2GroupTalk": true,
+    "v2GroupPair": true,
     "v2Revisit": true,
     "boardQueue": true,
     "boardEvent": true,

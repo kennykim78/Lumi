@@ -19,8 +19,9 @@ test('0542 restores registered LF source exactly and rejects unrelated edits', (
   assert.equal(beforeGroupPair('engine/seed.js', 'untouched'), 'untouched');
 });
 
-test('0542 keeps the rollout dark and adds Korean pair copy only', () => {
-  for (const country of ['kr', 'vn']) assert.notEqual(JSON.parse(read(`locale/${country}/config.json`)).features.v2GroupPair, true);
+test('0542 turns the pair game on in kr only and adds Korean pair copy only', () => {
+  assert.equal(JSON.parse(read('locale/kr/config.json')).features.v2GroupPair, true);
+  assert.notEqual(JSON.parse(read('locale/vn/config.json')).features.v2GroupPair, true);
   const file = 'content/ko/_talk/group-talk.json', current = JSON.parse(read(file)), old = JSON.parse(beforeGroupPair(file, read(file)));
   for (const [key, value] of Object.entries(old)) assert.equal(current[key], value, key);
   assert.ok(Object.keys(current).filter(key => !Object.hasOwn(old, key)).every(key => key.startsWith('pair.')));

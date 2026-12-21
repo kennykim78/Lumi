@@ -72,5 +72,15 @@
       ]
     ],
     "afterSha256": "b229448206372bec599acb3811c59e24cbf54191ef98ffba53c219f7cac191ac"
+  },
+  "locale/kr/config.json": {
+    "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
+    "reverse": [
+      [
+        "    \"v2GroupTalk\": true,\n    \"v2GroupPair\": true,\n",
+        "    \"v2GroupTalk\": true,\n"
+      ]
+    ],
+    "afterSha256": "0c3d9edd7e5117dcd2f0b6dbdc0428abf8b1fb79cc42e9b7e5d690bcc0e7c052"
   }
 }
