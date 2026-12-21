@@ -20,7 +20,7 @@ const PACK_KEYS = [
   ...['natal', 'directional', 'unknown'].map(axis => `faceWhy.${axis}`),
   ...['lead', 'even', 'follow', 'unknown'].map(level => `talkLine.${level}`),
   ...['good', 'mid', 'caution', 'unknown'].map(band => `meaning.${band}`),
-  'scoreNote', 'scoreUnknown', 'disagree', 'msg.0', 'msg.1', 'msg.2', 'nudge',
+  'scoreNote', 'scoreUnknown', 'disagree', 'msg.0', 'msg.1', 'msg.2', 'msgPlain.0', 'msgPlain.1', 'msgPlain.2', 'nudge',
 ];
 export function friendPackReady(pack) {
   return !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());

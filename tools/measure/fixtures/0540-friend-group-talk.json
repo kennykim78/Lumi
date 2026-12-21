@@ -23,11 +23,11 @@
     "beforeSha256": "577b8d09b911b63d43b2e311bea1940bacbe3f302421ed4005b7445c270dbb96",
     "reverse": [
       [
-        "    \"v2CoupleDoor\": true,\n    \"v2FriendTalk\": false,",
+        "    \"v2CoupleDoor\": true,\n    \"v2FriendTalk\": true,",
         "    \"v2CoupleDoor\": true,"
       ]
     ],
-    "afterSha256": "bdf5d10ec8f19f8c040950a8eec5e4417a2625517ae1d93bcf45b1e264628668"
+    "afterSha256": "cc16f010d5264362a774279de93f9da3a8763b6dff140af19d414d454f0be662"
   },
   "locale/vn/config.json": {
     "beforeSha256": "f614ffcb44c0e41de1c3feffa01896aff327a870ce430a3e96fde11e523372cd",
@@ -57,21 +57,21 @@
     "beforeSha256": "2c652860ece9203fb9e4ad878145ba03b8825c14e39ab8b6954a0388f0ce2d79",
     "reverse": [
       [
-        ",\n  \"v2friendtalk\": {\n    \"title\": \"친구와의 궁합을 이야기해요.\",\n    \"seeNow\": \"바로 볼게요.\",\n    \"skip\": \"넘어갈게요.\",\n    \"ok\": \"이렇게 할게요.\",\n    \"throw\": \"주사위를 굴릴게요.\",\n    \"keep\": \"하나를 남겨 주세요.\",\n    \"keepOk\": \"이 일을 남길게요.\",\n    \"copied\": \"문장을 복사했어요.\",\n    \"toGroup\": \"여럿이 하는 놀이도 해 봐요.\",\n    \"talkNow\": \"지금 이야기할게요.\",\n    \"legacy\": \"기존 화면으로 볼게요.\",\n    \"loading\": \"이야기를 준비하고 있어요.\",\n    \"unavailable\": \"이야기를 불러오지 못했어요.\",\n    \"sliderMe\": \"제가 말해요.\",\n    \"sliderEven\": \"비슷하게 말해요.\",\n    \"sliderFriend\": \"친구가 말해요.\",\n    \"diceNote\": \"두 주사위에서 하고 싶은 일을 하나 골라요.\",\n    \"oncePerDay\": \"같은 날에는 같은 주사위가 나와요.\",\n    \"yes\": \"비슷해요.\",\n    \"no\": \"아니에요.\",\n    \"unsure\": \"잘 모르겠어요.\",\n    \"result\": \"둘의 궁합을 살펴봐요.\",\n    \"score\": \"100점 가운데 {score}점이에요.\",\n    \"talkTitle\": \"우리의 대화를 떠올려 봐요.\",\n    \"aToB\": \"내가 친구에게 주는 느낌이에요.\",\n    \"bToA\": \"친구가 나에게 주는 느낌이에요.\",\n    \"match\": \"잘 맞는 부분을 살펴봐요.\",\n    \"today\": \"오늘의 모습을 살펴봐요.\",\n    \"kept\": \"오늘 함께 해 봐요.\",\n    \"messages\": \"친구에게 전하고 싶은 문장을 복사해요.\",\n    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\"\n  }\n}\n",
+        ",\n  \"v2friendtalk\": {\n    \"title\": \"친구와의 궁합을 이야기해요.\",\n    \"seeNow\": \"바로 볼게요.\",\n    \"skip\": \"넘어갈게요.\",\n    \"ok\": \"이렇게 할게요.\",\n    \"throw\": \"주사위를 굴릴게요.\",\n    \"keep\": \"하나를 남겨 주세요.\",\n    \"keepOk\": \"이 일을 남길게요.\",\n    \"copied\": \"문장을 복사했어요.\",\n    \"toGroup\": \"여럿이 하는 놀이도 해 봐요.\",\n    \"talkNow\": \"지금 이야기할게요.\",\n    \"legacy\": \"기존 화면으로 볼게요.\",\n    \"loading\": \"이야기를 준비하고 있어요.\",\n    \"unavailable\": \"이야기를 불러오지 못했어요.\",\n    \"sliderMe\": \"제가 말해요.\",\n    \"sliderEven\": \"비슷하게 말해요.\",\n    \"sliderFriend\": \"친구가 말해요.\",\n    \"diceNote\": \"두 주사위에서 하고 싶은 일을 하나 골라요.\",\n    \"oncePerDay\": \"같은 날에는 같은 주사위가 나와요.\",\n    \"yes\": \"비슷해요.\",\n    \"no\": \"아니에요.\",\n    \"unsure\": \"잘 모르겠어요.\",\n    \"result\": \"둘의 궁합을 살펴봐요.\",\n    \"score\": \"100점 가운데 {score}점이에요.\",\n    \"talkTitle\": \"우리의 대화를 떠올려 봐요.\",\n    \"aToB\": \"내가 친구에게 주는 느낌이에요.\",\n    \"bToA\": \"친구가 나에게 주는 느낌이에요.\",\n    \"match\": \"잘 맞는 부분을 살펴봐요.\",\n    \"kept\": \"오늘 함께 해 봐요.\",\n    \"messages\": \"친구에게 전하고 싶은 문장을 복사해요.\",\n    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\"\n  }\n}\n",
         "\n}\n"
       ]
     ],
-    "afterSha256": "93378fbeae83b9279cadfe3d4030a099cd8a9ac0298b14173094e319f5b0331f"
+    "afterSha256": "4a72127fec9174e1c9a16cf4e27dda1c7f62e07e5af9c8bd54fa4a2f7571d716"
   },
   "i18n/vi.json": {
     "beforeSha256": "3cb34a06a467b7f302adf859225b4fda539b0ca72f5c5f8654f5eb36fd15490f",
     "reverse": [
       [
-        ",\n  \"v2friendtalk\": {\n    \"title\": \"친구와의 궁합을 이야기해요.\",\n    \"seeNow\": \"바로 볼게요.\",\n    \"skip\": \"넘어갈게요.\",\n    \"ok\": \"이렇게 할게요.\",\n    \"throw\": \"주사위를 굴릴게요.\",\n    \"keep\": \"하나를 남겨 주세요.\",\n    \"keepOk\": \"이 일을 남길게요.\",\n    \"copied\": \"문장을 복사했어요.\",\n    \"toGroup\": \"여럿이 하는 놀이도 해 봐요.\",\n    \"talkNow\": \"지금 이야기할게요.\",\n    \"legacy\": \"기존 화면으로 볼게요.\",\n    \"loading\": \"이야기를 준비하고 있어요.\",\n    \"unavailable\": \"이야기를 불러오지 못했어요.\",\n    \"sliderMe\": \"제가 말해요.\",\n    \"sliderEven\": \"비슷하게 말해요.\",\n    \"sliderFriend\": \"친구가 말해요.\",\n    \"diceNote\": \"두 주사위에서 하고 싶은 일을 하나 골라요.\",\n    \"oncePerDay\": \"같은 날에는 같은 주사위가 나와요.\",\n    \"yes\": \"비슷해요.\",\n    \"no\": \"아니에요.\",\n    \"unsure\": \"잘 모르겠어요.\",\n    \"result\": \"둘의 궁합을 살펴봐요.\",\n    \"score\": \"100점 가운데 {score}점이에요.\",\n    \"talkTitle\": \"우리의 대화를 떠올려 봐요.\",\n    \"aToB\": \"내가 친구에게 주는 느낌이에요.\",\n    \"bToA\": \"친구가 나에게 주는 느낌이에요.\",\n    \"match\": \"잘 맞는 부분을 살펴봐요.\",\n    \"today\": \"오늘의 모습을 살펴봐요.\",\n    \"kept\": \"오늘 함께 해 봐요.\",\n    \"messages\": \"친구에게 전하고 싶은 문장을 복사해요.\",\n    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\"\n  }\n}\n",
+        ",\n  \"v2friendtalk\": {\n    \"title\": \"친구와의 궁합을 이야기해요.\",\n    \"seeNow\": \"바로 볼게요.\",\n    \"skip\": \"넘어갈게요.\",\n    \"ok\": \"이렇게 할게요.\",\n    \"throw\": \"주사위를 굴릴게요.\",\n    \"keep\": \"하나를 남겨 주세요.\",\n    \"keepOk\": \"이 일을 남길게요.\",\n    \"copied\": \"문장을 복사했어요.\",\n    \"toGroup\": \"여럿이 하는 놀이도 해 봐요.\",\n    \"talkNow\": \"지금 이야기할게요.\",\n    \"legacy\": \"기존 화면으로 볼게요.\",\n    \"loading\": \"이야기를 준비하고 있어요.\",\n    \"unavailable\": \"이야기를 불러오지 못했어요.\",\n    \"sliderMe\": \"제가 말해요.\",\n    \"sliderEven\": \"비슷하게 말해요.\",\n    \"sliderFriend\": \"친구가 말해요.\",\n    \"diceNote\": \"두 주사위에서 하고 싶은 일을 하나 골라요.\",\n    \"oncePerDay\": \"같은 날에는 같은 주사위가 나와요.\",\n    \"yes\": \"비슷해요.\",\n    \"no\": \"아니에요.\",\n    \"unsure\": \"잘 모르겠어요.\",\n    \"result\": \"둘의 궁합을 살펴봐요.\",\n    \"score\": \"100점 가운데 {score}점이에요.\",\n    \"talkTitle\": \"우리의 대화를 떠올려 봐요.\",\n    \"aToB\": \"내가 친구에게 주는 느낌이에요.\",\n    \"bToA\": \"친구가 나에게 주는 느낌이에요.\",\n    \"match\": \"잘 맞는 부분을 살펴봐요.\",\n    \"kept\": \"오늘 함께 해 봐요.\",\n    \"messages\": \"친구에게 전하고 싶은 문장을 복사해요.\",\n    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\"\n  }\n}\n",
         "\n}\n"
       ]
     ],
-    "afterSha256": "fe549c9aee03cd1c7a9576b62f8236f018a543652fbfd627ab2d6deb0ac7b06f"
+    "afterSha256": "6d55ecd4d7041441a5f19e5824a65bf9aa0573ab2e1d395497c7e7e198a82e38"
   },
   "web/screens/v2-couple-steps.js": {
     "beforeSha256": "21c8c86e137878306a3da19cb5dff36af767d198693bbe4aae7b95174489cd3b",

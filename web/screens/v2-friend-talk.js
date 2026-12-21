@@ -126,15 +126,15 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     if (bars) match.appendChild(bars);
     match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }))));
     result.appendChild(match);
-    const flow = steps.find(row => row.step === 'flow');
-    if (flow) { const today = block('today', t('v2friendtalk.today')); today.appendChild(text(flow.body)); result.appendChild(today); }
     const kept = block('kept', t('v2friendtalk.kept'));
     kept.appendChild(text(copy(diceFaces(state.kind, paired)[state.dice[state.keep ?? 0]])));
     kept.appendChild(text(copy(model.faceWhy), 'v2-friend-talk__note')); result.appendChild(kept);
     const messages = block('messages', t('v2friendtalk.messages'));
     const status = text('', 'v2-friend-talk__note'); status.setAttribute('role', 'status');
     for (const index of [0, 1, 2]) {
-      const message = copy(`msg.${index}`, { name: labels.them });
+      // Nameless friend: the label is the placeholder, so the sentence must not address it.
+      const message = labels.them === t('v2steps.namePlaceholder')
+        ? copy(`msgPlain.${index}`) : copy(`msg.${index}`, { name: labels.them });
       messages.appendChild(button(message, async () => {
         try {
           await globalThis.navigator.clipboard.writeText(message);

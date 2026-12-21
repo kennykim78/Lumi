@@ -21,7 +21,7 @@
     "v2EntryScreens": true,
     "v2Art": true,
     "v2CoupleDoor": true,
-    "v2FriendTalk": false,
+    "v2FriendTalk": true,
     "v2Revisit": true,
     "boardQueue": true,
     "boardEvent": true,

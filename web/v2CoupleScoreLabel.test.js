@@ -110,7 +110,7 @@ function walk() {
     try {
       for (const s of SAMPLES) {
         const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, locale: 'ko-KR' });
-        const seed = { 'lumi:flagOverrides': JSON.stringify({ v2Category4: false }), 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': SELF.birth, 'lumi:selfBirthHour': String(SELF.hour) };
+        const seed = { 'lumi:flagOverrides': JSON.stringify({ v2Category4: false, v2FriendTalk: false }), 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': SELF.birth, 'lumi:selfBirthHour': String(SELF.hour) };
         await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* 차단 */ } }, seed);
         const page = await ctx.newPage();
         await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));

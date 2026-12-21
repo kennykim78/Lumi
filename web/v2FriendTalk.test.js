@@ -98,9 +98,16 @@ async function mount({ face = 'friend', room = false, entry = false, date = when
   await flush(); await flush(); return root;
 }
 
-test('F1/F2 flags default off in code and every country config', async () => {
+test('friend talk: code default off, kr on, vn off', async () => {
   _resetFlags(); assert.equal(flag('v2FriendTalk'), false);
-  for (const country of ['kr', 'vn']) assert.equal(disk(`locale/${country}/config.json`).features.v2FriendTalk, false);
+  for (const [country, on] of [['kr', true], ['vn', false]]) assert.equal(disk(`locale/${country}/config.json`).features.v2FriendTalk, on);
+});
+test('a nameless friend gets copy sentences that do not address the placeholder', async () => {
+  await env(); const root = renderV2CoupleSteps(person, when, { partner: { birth: partner.birth }, face: 'friend' });
+  await flush(); one(root, 'v2-steps__face-start').click(); await flush(); await flush();
+  act(root, 'seeNow').click();
+  const pack = disk('content/ko/_talk/friend-talk.json');
+  for (const index of [0, 1, 2]) assert.equal(act(root, `msg-${index}`).textContent, pack[`msgPlain.${index}`]);
 });
 test('flag off produces byte-identical DOM and action records to captured earlier source', async () => {
   const file = 'web/screens/v2-couple-steps.js';
@@ -137,11 +144,11 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   act(root, 'keepOk').click(); root = await mount(); assert.equal(step(root), 'result');
   assert.deepEqual(saved().picks, picks); assert.deepEqual(saved().talk.dice, dice);
   const blocks = walk(chat(root)).filter(n => n.getAttribute('data-friend-block')).map(n => n.getAttribute('data-friend-block'));
-  assert.deepEqual(blocks, ['score', 'talk', 'aToB', 'bToA', 'match', 'today', 'kept', 'messages']);
+  assert.deepEqual(blocks, ['score', 'talk', 'aToB', 'bToA', 'match', 'kept', 'messages']);
   assert.ok(chat(root).textContent.includes(disk('content/ko/_talk/friend-talk.json').disagree));
   const paired = judgeCouple(person, partner, when), rows = coupleStepTexts(disk('content/ko/_v2/step.json'), paired.relation, null, null, 'friend',
     { alt: disk('content/ko/_v2/couplealt.json'), pairId, date: when });
-  for (const [block, row] of [['aToB', 'tension'], ['bToA', 'flow'], ['today', 'flow']]) {
+  for (const [block, row] of [['aToB', 'tension'], ['bToA', 'flow']]) {
     assert.ok(walk(chat(root)).find(n => n.getAttribute('data-friend-block') === block).textContent.includes(rows.find(r => r.step === row).body));
   }
   assert.ok(one(root, 'v2-friend-talk__ring').textContent.includes(String(friendScore(paired).value)));

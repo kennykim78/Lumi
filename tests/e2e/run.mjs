@@ -207,6 +207,10 @@ try {
 
   // 4) v2 궁합 걸음 렌더(엔진 judgeCouple ↔ UI 경계) — 걸음 4개가 정해진 순서로 서고 각 걸음에 글이 있다.
   //    (v1 의 chem-score 정수[0..100] 는 이 길에 없다 — v2 는 점수가 아니라 걸음·밴드를 낸다.)
+  //    KR opens the friend chat first: skip to its result, then take the "old screen" button to the steps.
+  await page.locator('[data-friend-action="seeNow"]').click({ timeout: 10000 });
+  await page.waitForSelector('[data-friend-block="score"]', { state: 'attached', timeout: 10000 });
+  await page.locator('[data-friend-action="legacy"]').click();
   await page.waitForSelector('[data-couple-step="attract"]', { state: 'attached', timeout: 10000 });
   const steps = await page.evaluate(() =>
     [...document.querySelectorAll('[data-couple-step]')].map((e) => [e.getAttribute('data-couple-step'), (e.textContent || '').trim().length]));
@@ -399,7 +403,9 @@ try {
     };
     await p.evaluate(() => { location.hash = '#/couple?s=bond&p=p1'; });
     await passCoupleEntry(p);
-    await clean('couple result', '두 사람의 궁합');
+    // KR friend face is the chat: skip to its result and check the nameless sentences there.
+    await p.locator('#app [data-friend-action="seeNow"]').click({ timeout: 10000 });
+    await clean('couple result', i18n.v2friendtalk.match);
     // 주입 상대 결과 -> 뒤로 = 관계 고르기, 한 번 더 = 문.
     const back = () => p.locator('#app [data-act="back"]:visible').first().click({ timeout: 10000 });
     await back();
@@ -411,7 +417,7 @@ try {
     // 주입 상대 결과에서 새로고침하면 카드 고르기(= 관계 고르기)가 뜨고, 뒤로 한 번이면 문이다. 결과 복원은 없다.
     await p.evaluate(() => { location.hash = '#/couple?s=bond&p=p1'; });
     await passCoupleEntry(p);
-    await clean('couple result again', '두 사람의 궁합');
+    await clean('couple result again', i18n.v2friendtalk.match);   // the saved chat result reopens
     await p.reload({ waitUntil: 'networkidle' });
     await p.locator('#app [data-entry="couple"] .entry-couple__dice').waitFor({ state: 'visible', timeout: 15000 })
       .catch(async () => fail(`kr injected couple after reload does not show the card entry: ${await p.evaluate(() => location.hash)}`));
