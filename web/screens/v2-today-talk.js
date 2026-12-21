@@ -1,4 +1,4 @@
-import { t } from '../i18nClient.js';
+import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
@@ -307,8 +307,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     if (state.step === 'legacy') { legacy(); return; }
     try {
       if (!daily?.timeline?.length) throw new Error('talk: daily unavailable');
-      // This slice has a Korean sentence pack.
-      pack = await loadTalkPack();
+      pack = await loadTalkPack(getLanguage());
       if (!pack) throw new Error('talk: pack unavailable');
       if (!root.hidden) paint();
     } catch {

@@ -76,6 +76,16 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.equal(readTalkTone(),'gentle');
 });
 
+test('Vietnamese talk runs to the result with no Korean sentence left',async ctx=>{
+  await env({locale:'vi'}); const root=await mount(); assert.equal(step(root),'tone');
+  ctx.mock.timers.enable({apis:['setTimeout']}); questions(root,{size:true}); finish(root,ctx);
+  assert.equal(step(root),'result');
+  const text=talk(root).all(n=>!n.children.length).map(n=>n.textContent).join(' ');
+  assert.doesNotMatch(text,/[가-힣]|\{[a-zA-Z]+\}/);
+  const pack=JSON.parse(readFileSync(new URL('../content/vi/_talk/today-talk.json',import.meta.url),'utf8'));
+  assert.ok(text.includes(pack['answer.work.good'])||text.includes(pack['answer.work.mid'])||text.includes(pack['answer.work.caution']));
+});
+
 test('every question, slider value and read index resumes; complete revisit shows result first',async ctx=>{
   await env(); let root=await mount(); attr(talk(root),'data-tone','honest').click();
   root=await mount(); assert.equal(step(root),'topic');
@@ -151,11 +161,6 @@ test('settings deletion clears tone; action deletion clears answers including st
   assert.equal(localStorage.getItem('lumi:talk:tone'),null);
   await env({blocked:true}); const root=await mount(); questions(root); assert.equal(scene().talk.step,'pick');
   clearSettings(); clearActions(); assert.equal(scene().talk,undefined);
-});
-
-test('Vietnamese keeps the earlier screen; the talk has no Vietnamese sentences yet',async()=>{
-  await env({locale:'vi'}); const root=await mount();
-  assert.equal(talk(root) ?? null,null); assert.equal(one(root,'v2-step--1').hidden,false);
 });
 
 test('pack failure has retry and working see-now escape',async()=>{

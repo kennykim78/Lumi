@@ -1209,7 +1209,7 @@ export function renderV2TodaySteps(person, when, query = '') {
     }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
     // Without daily numbers (birthday with two candidate dates) the earlier screen stays.
-    const talkOn = flag('v2TodayTalk') === true && getLanguage() === 'ko' && Boolean(fortunePack);
+    const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);
     if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {
       entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
         ready: () => ({ cards: cardsOpen, tool: toolOpened }),

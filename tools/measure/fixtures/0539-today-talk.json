@@ -55,7 +55,7 @@
  },
  "web/screens/v2-today-steps.js": {
   "beforeSha256": "c41590e6ae332641019cc21546f8e816b5b259a159e03e3bff18866bb26b1f67",
-  "afterSha256": "eb075017c07028f7f131232de7d32a4afb0b8f3b1b1b97cc2620bb3bebc1b977",
+  "afterSha256": "c7086231e315639ec5e8c43e563edd103caeba72dfd1aaa0e105a2e2ef24c3d1",
   "reverse": [
    [
     "import { mountTodayTalk } from './v2-today-talk.js';\n",
@@ -70,7 +70,7 @@
     "      localSelection = saved.selection || localSelection;\n      backs.appendChild(selectionView(localSelection, chooseCard, picks => {\n        openCards(picks, true);\n        showStep(3);\n      }));\n    }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)\n"
    ],
    [
-    "    // Without daily numbers (birthday with two candidate dates) the earlier screen stays.\n    const talkOn = flag('v2TodayTalk') === true && getLanguage() === 'ko' && Boolean(fortunePack);\n    if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {\n",
+    "    // Without daily numbers (birthday with two candidate dates) the earlier screen stays.\n    const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);\n    if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {\n",
     "    if (flag('v2Category4') === true && flag('v2EntryScreens') === true) {\n"
    ],
    [
@@ -81,10 +81,10 @@
  },
  "web/v2Pack.js": {
   "beforeSha256": "02a5f76c01b0dc42982f813518627b5155027e469508c2364c87c8a070c54d8a",
-  "afterSha256": "d7505626cd53e8a4bf27c46c2037fb731df12fb6a10eacde7f7c9653f8eee41b",
+  "afterSha256": "e7719673b63ce767abc0a4bccec527e2a290b57c9245deb2209bd9a8cc5c38dc",
   "reverse": [
    [
-    "/** 오늘의 운세 대화 문장 팩(한국어만). 주소는 고정이고 고른 답은 주소에 실리지 않는다. */\nexport function loadTalkPack() {\n  return cached('ko/talk', new URL('../content/ko/_talk/today-talk.json', import.meta.url));\n}\n\n",
+    "/** 오늘의 운세 대화 문장 팩(한국어·베트남어). 주소는 언어만 따르고 고른 답은 주소에 실리지 않는다. */\nexport function loadTalkPack(locale) {\n  const lang = locale === 'vi' ? 'vi' : 'ko';\n  return cached(`${lang}/talk`, new URL(`../content/${lang}/_talk/today-talk.json`, import.meta.url));\n}\n\n",
     ""
    ]
   ]
