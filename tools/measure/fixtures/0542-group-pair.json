@@ -93,9 +93,13 @@
       [
         "/* 초점이 옮겨간 버튼이 탭바 밑에 숨지 않게 탭바 높이만큼 여백을 두고 굴린다. */\nhtml:has(body.has-tabbar) {\n  scroll-padding-bottom: calc(56px + env(safe-area-inset-bottom) + var(--space-xs));\n}\n/* 설치 배너가",
         "/* 설치 배너가"
+      ],
+      [
+        ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n/* 좁은 화면에서는 배지가 다음 줄로 내려가 이름이 지워지지 않는다. */\n.party-roster__row { flex-wrap: wrap; }\n",
+        ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "47be1fe2ba8d9121efc2b9fdc1f3521e9b9265db3259fc24e9838254a95c1faa"
+    "afterSha256": "83f54cf150da1f4e4e7e661c152431090834d1ede595a3ee6072f466b1ced01e"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
