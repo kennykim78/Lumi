@@ -196,3 +196,4 @@
 | `0507-vi-partner-sentences.json` | `0507-vi-partner-sentences.mjs` | 작업 38·39 전후 해시·역치환 조각 7·한국어/콘텐츠 보존 해시 | 작업 시작 로컬 사본, Git 사용 없음, LF | `0507-vi-partner-sentences.test.mjs` |
 
 | `0540-friend-group-talk.json` | `0540-friend-group-talk.mjs` | F1/F2/F3 and G1/G2 source hashes and reverse hunks; group flag off in every locale | captured worktree files, LF; older digests preserved | `0540-friend-group-talk.test.mjs` |
+| `0541-vietnamese-talk.json` | `0541-vietnamese-talk.mjs` | V1 friend/group locale selection and Vietnamese UI copy, with exact reverse hunks | captured worktree files, LF; older digests preserved | `0541-vietnamese-talk.test.mjs` |

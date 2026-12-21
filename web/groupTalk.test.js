@@ -72,13 +72,16 @@ test('every question has an exact, manually reviewed positive or neutral wording
     assert.doesNotMatch(value, /·|\{(?:name|nickname|member)\}/, key);
   }
 });
-test('group pack: Korean fallback, shared in-memory fetch, failure retries, no room data in requests', async () => {
+test('group pack: separate locale caches, failure retries, no room data in requests', async () => {
   const original = globalThis.fetch; const requests = [];
   try {
-    _resetV2Cache(); globalThis.fetch = async (url, options) => { requests.push({ url: String(url), options }); return { ok: true, json: async () => pack }; };
-    const a = loadGroupTalkPack('ko'), b = loadGroupTalkPack('vi'); assert.equal(a, b); assert.deepEqual(await a, pack);
-    assert.equal(requests.length, 1); assert.ok(requests[0].url.endsWith('/content/ko/_talk/group-talk.json'));
-    assert.equal(requests[0].options.body, undefined);
+    _resetV2Cache(); globalThis.fetch = async (url, options) => { requests.push({ url: String(url), options }); return { ok: true, json: async () => JSON.parse(readFileSync(url, 'utf8')) }; };
+    const a = loadGroupTalkPack('ko'), b = loadGroupTalkPack('vi'); assert.notEqual(a, b); assert.deepEqual(await a, pack);
+    assert.equal(groupPackReady(await b), true); assert.notDeepEqual(await b, pack);
+    assert.equal(loadGroupTalkPack('vi'), b); assert.equal(loadGroupTalkPack('ko'), a);
+    assert.equal(requests.length, 2); assert.ok(requests[0].url.endsWith('/content/ko/_talk/group-talk.json'));
+    assert.ok(requests[1].url.endsWith('/content/vi/_talk/group-talk.json'));
+    for (const request of requests) { assert.equal(request.options.body, undefined); assert.equal(new URL(request.url).search, ''); }
     _resetV2Cache(); globalThis.fetch = async () => ({ ok: false }); assert.equal(await loadGroupTalkPack('ko'), null);
     globalThis.fetch = async () => ({ ok: true, json: async () => pack }); assert.deepEqual(await loadGroupTalkPack('ko'), pack);
   } finally { globalThis.fetch = original; _resetV2Cache(); }

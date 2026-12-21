@@ -716,10 +716,10 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
               ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,
                 calculate: calendarPair.createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
         };
-        if (face === 'friend' && !room && flag('v2FriendTalk') === true && getLanguage() === 'ko') {
+        if (face === 'friend' && !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage())) {
           const loading = line('t-body', t('v2friendtalk.loading'));
           steps.appendChild(loading);
-          loadFriendTalkPack('ko').then(friendPack => {
+          loadFriendTalkPack(getLanguage()).then(friendPack => {
             if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
             steps.removeChild(loading);
             if (!friendPack) { onLegacy(); return; }

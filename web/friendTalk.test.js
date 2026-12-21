@@ -59,13 +59,18 @@ test('Korean pack is plain polite copy; name and score slots have no fixed parti
     assert.ok(pack[`msg.${index}`].replace('{name}', name).startsWith(`${name}, `));
   }
 });
-test('friend pack shares cache and Vietnamese fallback, failed load retries without private URL fields', async () => {
+test('friend pack caches each locale, failed load retries without private URL fields', async () => {
   _resetV2Cache(); const original = globalThis.fetch, calls = [];
   try {
     globalThis.fetch = async url => { calls.push(String(url)); return { ok: false }; };
     assert.equal(await loadFriendTalkPack('ko'), null);
-    globalThis.fetch = async url => { calls.push(String(url)); return { ok: true, json: async () => pack }; };
-    assert.deepEqual(await loadFriendTalkPack('vi'), pack); assert.deepEqual(await loadFriendTalkPack('ko'), pack);
-    assert.equal(calls.length, 2); assert.ok(calls.every(url => url.endsWith('/content/ko/_talk/friend-talk.json')));
+    globalThis.fetch = async url => { calls.push(String(url)); return { ok: true, json: async () => JSON.parse(readFileSync(url, 'utf8')) }; };
+    const vi = await loadFriendTalkPack('vi');
+    assert.equal(friendPackReady(vi), true); assert.notDeepEqual(vi, pack);
+    assert.deepEqual(await loadFriendTalkPack('ko'), pack); assert.equal(await loadFriendTalkPack('vi'), vi);
+    assert.equal(calls.length, 3);
+    assert.ok(calls[1].endsWith('/content/vi/_talk/friend-talk.json'));
+    assert.ok(calls[2].endsWith('/content/ko/_talk/friend-talk.json'));
+    assert.ok(calls.every(url => !new URL(url).search));
   } finally { globalThis.fetch = original; _resetV2Cache(); }
 });

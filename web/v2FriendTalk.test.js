@@ -15,6 +15,7 @@ import { renderV2CoupleSteps, coupleStepTexts, judgeCouple } from './screens/v2-
 import { mountFriendTalk } from './screens/v2-friend-talk.js';
 import { throwDice, friendScore } from './friendTalk.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
+import { beforeVietnameseTalk } from '../tools/measure/0541-vietnamese-talk.mjs';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; this.id = ''; }
@@ -84,8 +85,8 @@ async function env({ on = true, locale = 'ko', entry = false, failPack = false, 
     return failPack && String(url).includes('friend-talk.json') ? { ok: false } : read(url, options);
   };
 }
-async function mount({ face = 'friend', room = false, entry = false, date = when, render = renderV2CoupleSteps } = {}) {
-  const root = render(person, date, { partner, face, ...(room ? { room: { resumeFace: face || 'none', onLeave() {} } } : {}) });
+async function mount({ face = 'friend', room = false, entry = false, date = when, render = renderV2CoupleSteps, friend = partner } = {}) {
+  const root = render(person, date, { partner: friend, face, ...(room ? { room: { resumeFace: face || 'none', onLeave() {} } } : {}) });
   await flush();
   if (entry) {
     one(root, 'entry-couple__dice').click();
@@ -123,13 +124,65 @@ test('flag off produces byte-identical DOM and action records to captured earlie
     assert.equal(JSON.stringify(serialize(earlier)), dom, `${face}/${entry}`); assert.equal(JSON.stringify(saved()), record);
   }
 });
-test('only Korean solo friend can enter, including the existing entry screen', async () => {
-  for (const options of [{ face: 'lover' }, { face: 'work' }, { face: null }, { room: true }, { locale: 'vi' }]) {
+test('only supported solo friend can enter, including the existing entry screen', async () => {
+  for (const options of [{ face: 'lover' }, { face: 'work' }, { face: null }, { room: true }]) {
     await env(options); const root = await mount(options);
     assert.equal(chat(root), undefined, JSON.stringify(options)); assert.ok(requests.every(r => !r.url.includes('friend-talk.json')));
   }
   await env({ entry: true }); const root = await mount({ entry: true }); assert.equal(step(root), 'kind');
   assert.equal(requests.filter(r => r.url.includes('friend-talk.json')).length, 1);
+});
+
+const assertVietnamese = root => {
+  const copy = walk(root).filter(n => n.tag !== 'style').flatMap(n =>
+    [n._text, n.getAttribute('aria-label'), n.getAttribute('aria-valuetext'), n.getAttribute('title')]).filter(Boolean).join('\n');
+  assert.doesNotMatch(copy, /\p{Script=Hangul}|\{\w+\}|v2friendtalk\./u);
+};
+
+test('Vietnamese friend mounts through both entries and has no Korean at any stage or result', async () => {
+  for (const entry of [false, true]) for (const name of ['Minh', '']) {
+    await env({ locale: 'vi', entry });
+    const root = await mount({ entry, friend: { ...partner, name } });
+    assert.equal(step(root), 'kind'); assertVietnamese(root);
+    assert.ok(requests.some(r => r.url.includes('/content/vi/_talk/friend-talk.json')));
+    assert.ok(requests.every(r => !r.url.includes('/content/ko/')));
+    for (const id of ['new', 'ok', 'no', 'throw', 'keep-1', 'keepOk']) {
+      act(root, id).click(); assertVietnamese(root);
+    }
+    assert.equal(step(root), 'result');
+    const pack = disk('content/vi/_talk/friend-talk.json');
+    assert.ok(chat(root).textContent.includes(pack.disagree));
+    for (const i of [0, 1, 2]) assert.equal(act(root, `msg-${i}`).textContent,
+      name ? pack[`msg.${i}`].replace('{name}', name) : pack[`msgPlain.${i}`]);
+    assert.deepEqual(saved().talk.dice, throwDice(pairId, when));
+    assert.equal(one(root, 'v2-friend-talk__ring').textContent, String(friendScore(judgeCouple(person, partner, when)).value));
+  }
+});
+
+test('Vietnamese friend quick result and pack failure keep localized copy', async () => {
+  await env({ locale: 'vi' });
+  const root = await mount({ friend: { ...partner, name: 'Minh' } });
+  act(root, 'seeNow').click(); assert.equal(step(root), 'result'); assertVietnamese(root);
+  await env({ locale: 'vi', failPack: true });
+  const fallback = await mount({ friend: { ...partner, name: 'Minh' } });
+  assert.equal(chat(fallback), undefined); assertVietnamese(fallback);
+});
+
+test('Korean friend DOM and saved records remain byte-identical to pre-V1 throughout the chat', async () => {
+  const file = 'web/screens/v2-couple-steps.js', base = new URL('./screens/v2-couple-steps.js', import.meta.url);
+  const previous = beforeVietnameseTalk(file, readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
+  const resolved = previous.replace(/(['"])(\.\.?\/[^'"\n]+\.js)\1/g, (_, quote, path) => quote + new URL(path, base).href + quote);
+  const old = await import('data:text/javascript;base64,' + Buffer.from(resolved).toString('base64'));
+  for (const entry of [false, true]) {
+    const capture = async render => {
+      await env({ entry }); const root = await mount({ entry, render });
+      const snapshots = [], take = () => snapshots.push([JSON.stringify(serialize(root)), JSON.stringify(saved())]);
+      take();
+      for (const id of ['new', 'ok', 'no', 'throw', 'keep-1', 'keepOk']) { act(root, id).click(); take(); }
+      return snapshots;
+    };
+    assert.deepEqual(await capture(renderV2CoupleSteps), await capture(old.renderV2CoupleSteps));
+  }
 });
 test('full flow restores every stage and keeps score/cards fixed; disagreement changes only order', async () => {
   await env(); let root = await mount(); const picks = structuredClone(saved().picks);

@@ -11,6 +11,7 @@ import { _resetV2Cache } from './v2Pack.js';
 import { mountGroupTalk } from './screens/v2-group-talk.js';
 import { displayPeople } from './boardView.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
+import { beforeVietnameseTalk } from '../tools/measure/0541-vietnamese-talk.mjs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const pack = JSON.parse(read('content/ko/_talk/group-talk.json'));
 class Node extends FakeNode {
@@ -27,9 +28,9 @@ const action = (root, id) => walk(root).find(n => n.getAttribute('data-group-act
 const step = root => root.getAttribute('data-group-step');
 const visibleText = root => walk(root).filter(n => n.tag !== 'style').map(n => n._text).join('\n');
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
-async function env() {
+async function env(locale = 'ko') {
   installEnv(); document.createElement = tag => new Node(tag); document.createElementNS = (_, tag) => new Node(tag);
-  _resetV2Cache(); await initI18n('ko');
+  _resetV2Cache(); await initI18n(locale);
 }
 async function mounted(options = {}) {
   await env(); return mountGroupTalk({ host: new Node('main'), members: people(), pack, onBack() {}, ...options });
@@ -111,13 +112,14 @@ const fragment = source => source.slice(source.indexOf(anchor), source.indexOf(f
 const delta = fragment(app).slice(anchor.length);
 assert.equal(app.replace(delta, ''), previous, 'Only the single G2 hunk changes app source');
 async function entry({ enabled = true, locale = 'ko', roster = raw, fail = false, defer = false, old = false } = {}) {
-  await env(); const boardSlot = new Node('div'), board = new Node('section'), hidden = new Node('aside'); hidden.hidden = true;
+  await env(locale); const boardSlot = new Node('div'), board = new Node('section'), hidden = new Node('aside'); hidden.hidden = true;
   const children = [board, hidden], cleanups = []; let imports = 0, resolveLoad;
   const el = (tag, cls, value = '') => Object.assign(new Node(tag), { className: cls, textContent: value });
   const loadGroupModule = async () => {
     imports++;
     if (defer) await new Promise(resolve => { resolveLoad = resolve; });
-    return { mountGroupTalk: options => fail ? null : mountGroupTalk({ ...options, pack }) };
+    return { mountGroupTalk: options => fail ? null : mountGroupTalk({ ...options,
+      pack: JSON.parse(read(`content/${locale}/_talk/group-talk.json`)) }) };
   };
   const source = fragment(old ? previous : app).replace("import('./screens/v2-group-talk.js')", 'loadGroupModule()');
   new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', source)(
@@ -125,10 +127,65 @@ async function entry({ enabled = true, locale = 'ko', roster = raw, fail = false
   return { boardSlot, board, hidden, cleanups, imports: () => imports, release: () => resolveLoad(), button: boardSlot.children[2] };
 }
 test('actual board insertion: flag off is byte-identical; locale and birth gates make zero imports', async () => {
-  for (const options of [{ enabled: false }, { locale: 'vi' }, { roster: raw.slice(0, 2) }, { roster: raw.map(m => ({ ...m, birth: null })) }]) {
+  for (const options of [{ enabled: false }, { enabled: false, locale: 'vi' }, { roster: raw.slice(0, 2) }, { roster: raw.map(m => ({ ...m, birth: null })) }]) {
     const current = await entry(options), old = await entry({ ...options, old: true });
     assert.deepEqual(serialize(current.boardSlot), serialize(old.boardSlot)); assert.equal(current.imports(), 0); assert.equal(current.cleanups.length, 0);
   }
+});
+
+const viRoster = raw.map((m, i) => ({ ...m, nickname: ['Minh', 'An', 'Alex <img onerror=x>', ''][i] }));
+const assertVietnamese = root => assert.doesNotMatch(walk(root).filter(n => n.tag !== 'style').flatMap(n =>
+  [n._text, n.getAttribute('aria-label'), n.getAttribute('title')]).filter(Boolean).join('\n'),
+  /\p{Script=Hangul}|\{\w+\}|v2grouptalk\./u);
+
+test('Vietnamese group loads its pack and every kind stays Vietnamese through countdown, vote and result', async context => {
+  await env('vi'); const requests = [], readFetch = fetch;
+  globalThis.fetch = async (url, options) => { requests.push(String(url)); return readFetch(url, options); };
+  const root = await mountGroupTalk({ host: new Node('main'), members: displayPeople({ members: viRoster }, t('party.anonymousMember')), onBack() {} });
+  assert.equal(step(root), 'mood'); assertVietnamese(root);
+  assert.ok(requests.some(url => url.includes('/content/vi/_talk/group-talk.json')));
+  assert.ok(requests.every(url => !url.includes('/content/ko/')));
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  action(root, 'new').click(); assertVietnamese(root);
+  for (const kind of ['praise', 'habit', 'odd', 'same']) {
+    action(root, kind).click(); assertVietnamese(root);
+    action(root, 'countStart').click(); assertVietnamese(root);
+    for (let i = 0; i < 3; i++) { context.mock.timers.tick(700); assertVietnamese(root); }
+    assert.equal(step(root), 'vote');
+    action(root, kind === 'same' ? 'allDone' : 'member-0').click();
+    assert.equal(step(root), 'result'); assertVietnamese(root);
+    assert.ok(visibleText(root).includes(JSON.parse(read('content/vi/_talk/group-talk.json')).note));
+    action(root, 'changeKind').click(); assertVietnamese(root);
+  }
+  action(root, 'praise').click(); action(root, 'countStart').click();
+  for (let i = 0; i < 3; i++) context.mock.timers.tick(700);
+  action(root, 'tie').click(); assertVietnamese(root);
+  action(root, 'nextGame').click(); assertVietnamese(root); root.dispose();
+});
+
+test('Vietnamese group enters from the actual board and returns with translated labels', async () => {
+  const e = await entry({ locale: 'vi', roster: viRoster }); assertVietnamese(e.boardSlot);
+  e.button.click(); await flush();
+  const root = walk(e.boardSlot).find(n => n.className === 'v2-group-talk');
+  assert.equal(step(root), 'mood'); assertVietnamese(e.boardSlot);
+  action(root, 'back').click(); assert.equal(e.board.hidden, false); assertVietnamese(e.boardSlot);
+});
+
+test('Korean group DOM remains byte-identical to pre-V1 from mount through result', async context => {
+  const file = 'web/screens/v2-group-talk.js', base = new URL('./screens/v2-group-talk.js', import.meta.url);
+  const previous = beforeVietnameseTalk(file, read(file));
+  const resolved = previous.replace(/(['"])(\.\.?\/[^'"\n]+\.js)\1/g, (_, quote, path) => quote + new URL(path, base).href + quote);
+  const old = await import('data:text/javascript;base64,' + Buffer.from(resolved).toString('base64'));
+  const capture = async mount => {
+    await env(); const root = await mount({ host: new Node('main'), members: people(), onBack() {} });
+    context.mock.timers.enable({ apis: ['setTimeout'] });
+    const snapshots = [], take = () => snapshots.push(JSON.stringify(serialize(root)));
+    take();
+    for (const id of ['calm', 'praise', 'countStart']) { action(root, id).click(); take(); }
+    for (let i = 0; i < 3; i++) { context.mock.timers.tick(700); take(); }
+    action(root, 'member-0').click(); take(); root.dispose(); context.mock.timers.reset(); return snapshots;
+  };
+  assert.deepEqual(await capture(mountGroupTalk), await capture(old.mountGroupTalk));
 });
 test('actual entry hides/restores existing board; back starts fresh; load failure retries; departure cancels mount', async () => {
   const e = await entry(); assert.equal(e.imports(), 0); e.button.click(); e.button.click(); await flush();

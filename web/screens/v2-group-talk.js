@@ -1,4 +1,4 @@
-import { t } from '../i18nClient.js';
+import { t, getLanguage } from '../i18nClient.js';
 import { loadGroupTalkPack } from '../v2Pack.js';
 import { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
@@ -42,7 +42,7 @@ function button(value, action, id, cls = 'btn btn--ghost') {
 
 /** Memory only. The caller supplies a room snapshot; nothing is sent or saved. */
 export async function mountGroupTalk({ host, members, onBack, pack }) {
-  pack ??= await loadGroupTalkPack('ko');
+  pack ??= await loadGroupTalkPack(getLanguage());
   if (!groupPackReady(pack)) return null;
   ensureV2Styles();
   const roster = members.map(m => ({ id: m.id, birth: m.birth, element: m.element,

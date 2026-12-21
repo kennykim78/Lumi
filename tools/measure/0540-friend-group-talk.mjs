@@ -2,12 +2,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeVietnameseTalk } from './0541-vietnamese-talk.mjs';
 
 export const friendGroupTalkHash = source => createHash('sha256').update(source).digest('hex');
 export const friendGroupTalkRows = JSON.parse(readFileSync(new URL('./fixtures/0540-friend-group-talk.json', import.meta.url), 'utf8'));
 export const FRIEND_GROUP_TALK_ADDED = Object.freeze({ 'i18n/ko.json': ['v2friendtalk', 'v2grouptalk'], 'i18n/vi.json': ['v2friendtalk', 'v2grouptalk'] });
 
 export function beforeFriendGroupTalk(file, source, { ifCurrent = false } = {}) {
+  source = beforeVietnameseTalk(file, source, { ifCurrent: true });
   const row = friendGroupTalkRows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

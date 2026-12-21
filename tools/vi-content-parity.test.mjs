@@ -8,10 +8,7 @@ const root = new URL('../content/', import.meta.url);
 const list = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? list(dir + entry.name + '/')
     : entry.name.endsWith('.json') ? [dir + entry.name] : []);
-// Korean-only until the Vietnamese slice V1: the screen mounts it only when the language is ko.
-const KO_ONLY = ['_talk/friend-talk.json', '_talk/group-talk.json'];
-const packs = locale => list(locale + '/').map(path => path.slice(locale.length + 1))
-  .filter(name => !KO_ONLY.includes(name)).sort();
+const packs = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).sort();
 const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 const kind = value => Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
 
@@ -59,6 +56,17 @@ function strings(value, path, out) {
 
 test('vi has every Korean content pack', () => {
   assert.deepEqual(packs('vi').filter(name => name !== '_todo-manifest.json'), packs('ko'));
+});
+
+test('friend/group translations retain placeholders and every machine value', () => {
+  for (const name of ['friend-talk', 'group-talk']) {
+    const ko = load(`ko/_talk/${name}.json`), vi = load(`vi/_talk/${name}.json`);
+    for (const [key, value] of Object.entries(ko)) {
+      assert.deepEqual((vi[key].match(/\{[^{}]+\}/g) || []).sort(), (value.match(/\{[^{}]+\}/g) || []).sort(), key);
+      if (/\.element$|\.guess\.(wood|fire|earth|metal|water)$/.test(key)) assert.equal(vi[key], value, key);
+      assert.doesNotMatch(vi[key], /\p{Sc}|\b(?:VND|KRW|USD|đồng|won)\b/u, key);
+    }
+  }
 });
 
 test('vi keys and list lengths match Korean, known gaps do not grow', () => {

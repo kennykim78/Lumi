@@ -547,3 +547,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 
 | `0540-friend-group-talk.mjs` | F1/F2/F3 and G1/G2 chat source reversal; group stays off in every config | fixtures/0540-friend-group-talk.json | exact source bytes, including the single board entry hunk | no visual checks |
 | `0540-friend-group-talk.test.mjs` | Exact reversal and both added i18n subtrees only | current sources | source checks | no visual checks |
+| `0541-vietnamese-talk.mjs` | V1 friend/group Vietnamese packs, locale gates and UI copy; reverses before 0540 | fixtures/0541-vietnamese-talk.json | exact source bytes; older digests preserved | no visual checks |
+| `0541-vietnamese-talk.test.mjs` | Exact reversal, i18n subtree isolation and locale pack loading | current sources | source and disk-only loader checks | no visual checks |

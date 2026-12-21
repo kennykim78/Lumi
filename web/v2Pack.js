@@ -89,14 +89,16 @@ export function loadTalkPack(locale) {
   return cached(`${lang}/talk`, new URL(`../content/${lang}/_talk/today-talk.json`, import.meta.url));
 }
 
-/** F1: Vietnamese uses Korean until V1; answers never enter a URL. */
+/** Friend chat in the screen language; answers never enter a URL. */
 export function loadFriendTalkPack(locale) {
-  return cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url));
+  const lang = locale === 'vi' ? 'vi' : 'ko';
+  return cached(`${lang}/friendTalk`, new URL(`../content/${lang}/_talk/friend-talk.json`, import.meta.url));
 }
 
-/** G1: Korean pack until V1. Room data never enters the URL or cache key. */
+/** Group chat in the screen language. Room data never enters the URL or cache key. */
 export function loadGroupTalkPack(locale) {
-  return cached('ko/groupTalk', new URL('../content/ko/_talk/group-talk.json', import.meta.url));
+  const lang = locale === 'vi' ? 'vi' : 'ko';
+  return cached(`${lang}/groupTalk`, new URL(`../content/${lang}/_talk/group-talk.json`, import.meta.url));
 }
 
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
