@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { todayTalkRows, todayTalkHash, TALK_ADDED, beforeTodayTalk } from './0539-today-talk.mjs';
+import { beforeFriendGroupTalk } from './0540-friend-group-talk.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeFriendGroupTalk(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'), { ifCurrent: true });
 
 test('0539 restores every registered file to its exact earlier bytes', () => {
   for (const [file, row] of Object.entries(todayTalkRows)) {

@@ -68,6 +68,8 @@ const DEFAULT_FLAGS = Object.freeze({
   v2Category4: false,
   v2EntryScreens: false,
   v2TodayTalk: false,
+  // F1/F2 stay dark in every locale; only the solo Korean friend face can mount.
+  v2FriendTalk: false,
   v2Art: false,
   /* ★2026-10-20(판정 `0364 §3 DD` · `0362 §9-4` D-a~h · K-022 Q1 ③) — v2 궁합 **문**: `#/couple`(쿼리 무관) → `#/v2/couple`
    *   갈음 이동 · 홈 카드 bond/date · v1 링크 둘(그 사람 「나와의 케미 보기」 · 사람 상세)이 v2 로 간다.

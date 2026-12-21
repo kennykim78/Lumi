@@ -36,7 +36,7 @@ function hero(label, kind, sentence, score) {
   return card;
 }
 
-function identities(people) {
+export function identities(people) {
   const row = node('div', 'v2-relationship-result__people');
   for (const [i, person] of people.entries()) {
     if (i) {
@@ -61,7 +61,7 @@ function identities(people) {
   return row;
 }
 
-function balance(paired, labels, sentence) {
+export function balance(paired, labels, sentence) {
   const people = [[paired.a, labels.me], [paired.b, labels.them]];
   if (!people.some(([trace]) => trace?.natal?.elements?.counts)) return null;
   const panel = resultPanel(t('result.pair.elements'), 'report-overview', 'v2-pair-result__elements');

@@ -1,0 +1,215 @@
+// Real event handlers and captured pre-F1/F2 sources, disk-only requests.
+// Unverified here: browser layout, real clipboard permissions and visual fidelity.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { FakeNode, walk, byClass, serialize } from './boardQueueHarness.js';
+import { initI18n, t } from './i18nClient.js';
+import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
+import { _resetV2Cache } from './v2Pack.js';
+import { _resetMemory, setScene, readAction, clearActions } from './actionStore.js';
+import { stampOf } from './selfStamp.js';
+import { pairDeckId } from '../engine/tarot2/spread.js';
+import { renderV2CoupleSteps, coupleStepTexts, judgeCouple } from './screens/v2-couple-steps.js';
+import { mountFriendTalk } from './screens/v2-friend-talk.js';
+import { throwDice, friendScore } from './friendTalk.js';
+import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
+
+class Node extends FakeNode {
+  constructor(tag) { super(tag); this.value = ''; this.id = ''; }
+  dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; }
+  remove() {
+    if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+    this.parentNode = null;
+  }
+  appendChild(child) { child.remove?.(); return super.appendChild(child); }
+  append(...children) { for (const child of children) this.appendChild(child); }
+  insertBefore(child, reference) {
+    child.remove?.();
+    const index = this.children.indexOf(reference);
+    this.children.splice(index < 0 ? this.children.length : index, 0, child);
+    child.parentNode = this;
+    return child;
+  }
+  replaceChild(child, old) { this.insertBefore(child, old); old.remove(); return old; }
+  removeChild(child) { child.remove(); return child; }
+  hasAttribute(key) { return this.getAttribute(key) !== undefined; }
+  get nextSibling() { return this.parentNode?.children[this.parentNode.children.indexOf(this) + 1] || null; }
+  get nextElementSibling() { return this.nextSibling; }
+  get firstChild() { return this.children[0] || null; }
+  matches(selector) {
+    const attr = [...selector.matchAll(/\[([^=\]]+)(?:="([^"]*)")?\]/g)];
+    if (attr.some(([, key, value]) => value === undefined ? !this.hasAttribute(key) : (this.getAttribute(key) ?? this[key]) !== value)) return false;
+    selector = selector.replace(/\[[^\]]*\]/g, '');
+    const id = selector.match(/#([\w-]+)/)?.[1];
+    if (id && this.id !== id) return false;
+    const classes = [...selector.matchAll(/\.([\w-]+)/g)].map(m => m[1]);
+    if (classes.some(cls => !this.className.split(' ').includes(cls))) return false;
+    const tag = selector.split(/[.#\[:\s>+~]/)[0] || undefined;
+    return !tag || this.tag === tag;
+  }
+  querySelectorAll(selector) {
+    const direct = selector.startsWith(':scope > ');
+    return (direct ? this.children : walk(this).slice(1)).filter(n => n.matches(selector.replace(':scope > ', '')));
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) { return this.matches(selector) ? this : this.parentNode?.closest(selector); }
+}
+
+
+const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const person = { birth: '1990-05-17', hour: 10 }, partner = { birth: '1985-12-24', name: '지훈' }, when = '2026-12-21';
+const self = stampOf(person, person.cal), pairId = pairDeckId(`p:${person.birth}`, `p:${partner.birth}`);
+const one = (root, cls) => byClass(root, cls)[0];
+const act = (root, id) => walk(root).find(n => n.getAttribute('data-friend-action') === id);
+const chat = root => one(root, 'v2-friend-talk');
+const step = root => chat(root)?.getAttribute('data-friend-step');
+const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+const saved = (date = when) => readAction('couple', date, pairId, self);
+const requests = [];
+async function env({ on = true, locale = 'ko', entry = false, failPack = false, blocked = false } = {}) {
+  installEnv();
+  document.createElement = tag => new Node(tag);
+  document.createElementNS = (_, tag) => new Node(tag);
+  document.createTextNode = value => Object.assign(new Node('#text'), { textContent: value });
+  globalThis.location = { hash: '' };
+  if (blocked) globalThis.localStorage = { getItem() { throw Error('blocked'); }, setItem() { throw Error('blocked'); } };
+  _resetFlags(); _resetV2Cache(); _resetMemory();
+  _setFlagsForTest({ v2FriendTalk: on, v2Category4: entry, v2EntryScreens: entry });
+  await initI18n(locale);
+  const read = fetch; requests.length = 0;
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url: String(url), options });
+    return failPack && String(url).includes('friend-talk.json') ? { ok: false } : read(url, options);
+  };
+}
+async function mount({ face = 'friend', room = false, entry = false, date = when, render = renderV2CoupleSteps } = {}) {
+  const root = render(person, date, { partner, face, ...(room ? { room: { resumeFace: face || 'none', onLeave() {} } } : {}) });
+  await flush();
+  if (entry) {
+    one(root, 'entry-couple__dice').click();
+    for (const card of byClass(root, 'entry-couple__card')) card.click();
+    one(root, 'entry-couple__view').click();
+  } else if (!room) {
+    if (face === 'work') walk(root).find(n => n.getAttribute('data-face') === 'work').click();
+    one(root, 'v2-steps__face-start').click();
+  }
+  await flush(); await flush(); return root;
+}
+
+test('F1/F2 flags default off in code and every country config', async () => {
+  _resetFlags(); assert.equal(flag('v2FriendTalk'), false);
+  for (const country of ['kr', 'vn']) assert.equal(disk(`locale/${country}/config.json`).features.v2FriendTalk, false);
+});
+test('flag off produces byte-identical DOM and action records to captured earlier source', async () => {
+  const file = 'web/screens/v2-couple-steps.js';
+  const previous = beforeFriendGroupTalk(file, readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
+  const base = new URL('./screens/v2-couple-steps.js', import.meta.url);
+  const resolved = previous.replace(/(['"])(\.\.?\/[^'"\n]+\.js)\1/g, (_, quote, path) => quote + new URL(path, base).href + quote);
+  const old = await import('data:text/javascript;base64,' + Buffer.from(resolved).toString('base64'));
+  for (const entry of [false, true]) for (const face of ['friend', 'lover', ...(entry ? [] : ['work']), null]) {
+    await env({ on: false, entry }); const current = await mount({ face, entry });
+    const dom = JSON.stringify(serialize(current)), record = JSON.stringify(saved());
+    assert.equal(chat(current), undefined); assert.ok(requests.every(r => !r.url.includes('friend-talk.json')));
+    await env({ on: false, entry }); const earlier = await mount({ face, entry, render: old.renderV2CoupleSteps });
+    assert.equal(JSON.stringify(serialize(earlier)), dom, `${face}/${entry}`); assert.equal(JSON.stringify(saved()), record);
+  }
+});
+test('only Korean solo friend can enter, including the existing entry screen', async () => {
+  for (const options of [{ face: 'lover' }, { face: 'work' }, { face: null }, { room: true }, { locale: 'vi' }]) {
+    await env(options); const root = await mount(options);
+    assert.equal(chat(root), undefined, JSON.stringify(options)); assert.ok(requests.every(r => !r.url.includes('friend-talk.json')));
+  }
+  await env({ entry: true }); const root = await mount({ entry: true }); assert.equal(step(root), 'kind');
+  assert.equal(requests.filter(r => r.url.includes('friend-talk.json')).length, 1);
+});
+test('full flow restores every stage and keeps score/cards fixed; disagreement changes only order', async () => {
+  await env(); let root = await mount(); const picks = structuredClone(saved().picks);
+  act(root, 'new').click(); root = await mount(); assert.equal(step(root), 'talk');
+  const slider = one(root, 'v2-friend-talk__slider'); slider.value = '4'; slider.dispatchEvent({ type: 'input' });
+  root = await mount(); assert.equal(one(root, 'v2-friend-talk__slider').value, '4');
+  act(root, 'ok').click(); root = await mount(); assert.equal(step(root), 'guess');
+  act(root, 'no').click(); root = await mount(); assert.equal(step(root), 'dice');
+  act(root, 'throw').click(); const dice = structuredClone(saved().talk.dice);
+  assert.deepEqual(dice, throwDice(pairId, when)); assert.equal(saved().tool.rolled, true);
+  act(root, 'keep-1').click(); root = await mount(); assert.equal(step(root), 'keep'); assert.equal(saved().talk.keep, 1);
+  act(root, 'keepOk').click(); root = await mount(); assert.equal(step(root), 'result');
+  assert.deepEqual(saved().picks, picks); assert.deepEqual(saved().talk.dice, dice);
+  const blocks = walk(chat(root)).filter(n => n.getAttribute('data-friend-block')).map(n => n.getAttribute('data-friend-block'));
+  assert.deepEqual(blocks, ['score', 'talk', 'aToB', 'bToA', 'match', 'today', 'kept', 'messages']);
+  assert.ok(chat(root).textContent.includes(disk('content/ko/_talk/friend-talk.json').disagree));
+  const paired = judgeCouple(person, partner, when), rows = coupleStepTexts(disk('content/ko/_v2/step.json'), paired.relation, null, null, 'friend',
+    { alt: disk('content/ko/_v2/couplealt.json'), pairId, date: when });
+  for (const [block, row] of [['aToB', 'tension'], ['bToA', 'flow'], ['today', 'flow']]) {
+    assert.ok(walk(chat(root)).find(n => n.getAttribute('data-friend-block') === block).textContent.includes(rows.find(r => r.step === row).body));
+  }
+  assert.ok(one(root, 'v2-friend-talk__ring').textContent.includes(String(friendScore(paired).value)));
+  assert.equal(walk(root).find(n => n.getAttribute('href') === '#/party').tag, 'a');
+  root = await mount({ date: '2026-12-22' }); assert.equal(step(root), 'kind');
+});
+test('every question skips; see now seeds first die; talk now preserves picks and dice', async () => {
+  for (const stage of ['kind', 'talk', 'guess', 'dice', 'keep']) {
+    await env(); const root = await mount();
+    for (const current of ['kind', 'talk', 'guess', 'dice']) {
+      if (step(root) === stage) break;
+      act(root, current === 'dice' ? 'throw' : 'skip').click();
+    }
+    assert.equal(step(root), stage); act(root, 'seeNow').click(); assert.equal(step(root), 'result');
+    assert.equal(saved().talk.keep, 0); assert.deepEqual(saved().talk.dice, throwDice(pairId, when));
+    const record = structuredClone(saved()); act(root, 'talkNow').click(); assert.equal(step(root), 'kind');
+    act(root, 'skip').click(); act(root, 'skip').click(); act(root, 'skip').click(); act(root, 'skip').click();
+    assert.equal(step(root), 'result'); assert.deepEqual(saved().talk.dice, record.talk.dice); assert.deepEqual(saved().picks, record.picks);
+  }
+});
+test('local state merges with tool, clipboard only, arbitrary names remain text, blocked storage works', async () => {
+  await env({ blocked: true }); setScene('couple', when, { tool: { revealed: true, custom: 7 } }, pairId, self);
+  const root = await mount(); act(root, 'seeNow').click();
+  assert.deepEqual(saved().tool, { rolled: true, revealed: true, custom: 7 });
+  const copied = [], oldClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => copied.push(value) } });
+  try {
+    act(root, 'msg-0').click(); await flush();
+    assert.deepEqual(copied, ['지훈, 오늘 잠깐 이야기 나눌까요?']); assert.equal(saved().talk.msg, 0);
+    assert.ok(chat(root).textContent.includes(t('v2friendtalk.copied')));
+    navigator.clipboard.writeText = async () => { throw Error('denied'); };
+    act(root, 'msg-1').click(); await flush(); assert.ok(chat(root).textContent.includes(t('v2friendtalk.copyFailed')));
+    assert.equal(saved().talk.msg, 0);
+  } finally { if (oldClipboard) Object.defineProperty(navigator, 'clipboard', oldClipboard); else delete navigator.clipboard; }
+  assert.ok(requests.every(r => new URL(r.url).protocol === 'file:' && !new URL(r.url).search && !r.options?.body));
+  assert.doesNotMatch(JSON.stringify(saved().talk), /지훈|birth|name/);
+  act(root, 'legacy').click(); assert.equal(chat(root).hidden, true);
+  assert.equal(walk(root).find(n => n.getAttribute('data-couple-step') === 'attract').getAttribute('data-rolled'), '1');
+  clearActions(); assert.equal(saved().talk, undefined);
+});
+test('pack failure preserves legacy route; no numeric score renders no ring', async () => {
+  await env({ failPack: true }); const root = await mount();
+  assert.equal(chat(root), undefined); assert.ok(walk(root).some(n => n.getAttribute('data-couple-step')));
+  await env(); const paired = judgeCouple(person, partner, when); paired.relation.natal.aToB = null;
+  setScene('couple', when, { talk: { step: 'result' } }, pairId, self);
+  const body = document.createElement('div');
+  mountFriendTalk({ body, steps: [], paired, labels: { me: '나', them: '<img onerror=x>' }, pairId, when, self,
+    scene: {}, onLegacy() {}, pack: disk('content/ko/_talk/friend-talk.json') });
+  assert.equal(one(body, 'v2-friend-talk__ring'), undefined);
+  assert.ok(body.textContent.includes(disk('content/ko/_talk/friend-talk.json').scoreUnknown));
+  assert.equal(walk(body).filter(n => n.tag === 'img').length, 0);
+  assert.ok(act(body, 'msg-0').textContent.startsWith('<img onerror=x>, '));
+});
+test('malformed pack falls back before mounting; late pack cannot reopen a screen after back', async () => {
+  await env(); const original = fetch;
+  globalThis.fetch = async (url, options) => String(url).includes('friend-talk.json') ? { ok: true, json: async () => ({}) } : original(url, options);
+  const broken = await mount(); assert.equal(chat(broken), undefined); assert.ok(broken.textContent.includes(t('v2friendtalk.unavailable')));
+  assert.ok(walk(broken).some(n => n.getAttribute('data-couple-step')));
+  await env(); const read = fetch; let release;
+  globalThis.fetch = async (url, options) => String(url).includes('friend-talk.json')
+    ? new Promise(resolve => { release = () => resolve({ ok: true, json: async () => disk('content/ko/_talk/friend-talk.json') }); }) : read(url, options);
+  const root = await mount(); assert.ok(release); one(root, 'v2-steps__back').click(); release(); await flush();
+  assert.equal(chat(root), undefined); assert.equal(saved().talk, undefined);
+});
+test('share and tomorrow extras stay local and result-only; returning from legacy retains the chat', async () => {
+  await env(); _setFlagsForTest({ v2Share: true, v2FriendTalk: true });
+  let root = await mount(); assert.equal(walk(chat(root)).some(n => n.getAttribute('data-role') === 'share'), false);
+  act(root, 'seeNow').click(); assert.ok(walk(chat(root)).some(n => n.getAttribute('data-role') === 'share'));
+  act(root, 'legacy').click(); root = await mount(); assert.equal(step(root), 'result');
+  assert.ok(requests.every(r => !r.options?.body && !new URL(r.url).search));
+});

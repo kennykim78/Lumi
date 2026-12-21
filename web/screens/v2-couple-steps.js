@@ -32,7 +32,8 @@
 import { t, getLanguage } from '../i18nClient.js';
 import { tomorrowNoteFor } from '../discoveryBlocks.js';
 import { honorificTail } from '../../locale/ko/particles.js';
-import { loadV2Pack, loadTomorrowPack } from '../v2Pack.js';
+import { loadV2Pack, loadTomorrowPack, loadFriendTalkPack } from '../v2Pack.js';
+import { mountFriendTalk } from './v2-friend-talk.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
@@ -648,7 +649,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
          ⛔면은 **저장하지 않는다** — 다시 고르면 같은 카드에 다른 렌즈(잠금 web/v2CoupleFace.test.js FA1~FA4).
          ★★고른 면 칩은 **머리 오른쪽**에 선다(컴프 7e ④ 「걸음 화면에서는 오른쪽에 고른 렌즈 칩」) — 앞 판은 걸음 카드 안에서
          가로 막대로 늘었다(C2). 「오늘 고정」 글자는 **지웠다**(`0311 §3` 새 2 — 「그날 고정」은 겪는 규칙이지 말할 글자가 아니다). */
+      let friendRevision = 0;
       const draw = (face) => {
+        const revision = ++friendRevision;
         /* ★12-M · D1 — 「골랐다」 한 비트는 면 고르기 확정(걸음 시작 · 고르지 않기 · 방 왕복 복귀 모두 이 한 길)에서 한 번 선다.
            공개 문이 없으면(플래그 꺼짐 · 파티 · 방 밖) 이 줄은 아무 일도 안 한다. 걸음 ① 은 기다리지 않는다. */
         if (room && room.reveal) room.reveal.markPicked();
@@ -702,6 +705,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           scene.revealed = true;
           scene.save({ rolled: true, revealed: true });
         }
+        const onLegacy = () => {
         renderSteps(steps, coupleStepTexts(pack, paired.relation,
           cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when }), labels, setRail, todays, scene,
           { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
@@ -711,6 +715,25 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             ...(!room && calendarPair && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
               ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,
                 calculate: calendarPair.createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
+        };
+        if (face === 'friend' && !room && flag('v2FriendTalk') === true && getLanguage() === 'ko') {
+          const loading = line('t-body', t('v2friendtalk.loading'));
+          steps.appendChild(loading);
+          loadFriendTalkPack('ko').then(friendPack => {
+            if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
+            steps.removeChild(loading);
+            if (!friendPack) { onLegacy(); return; }
+            const rows = coupleStepTexts(pack, paired.relation,
+              cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when });
+            mountFriendTalk({ body: steps, steps: rows, paired, labels, pairId, when,
+              self: stampOf(person, person.cal), scene, onLegacy, pack: friendPack,
+              resultExtras: () => {
+                const story = rows.find(row => row.step === 'understand')?.story;
+                return [story ? v2ShareButton('couple', story, when) : null,
+                  tomorrowNoteFor({ pack: discoveryPack, date: when })].filter(Boolean);
+              } });
+          });
+        } else onLegacy();
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
       picker.replaceChildren();

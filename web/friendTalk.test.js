@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { FRIEND_KINDS, TALK_LEVELS, GUESS, friendRules, friendScore, diceFaces, throwDice, restoreFriend, friendPackReady } from './friendTalk.js';
+import { judgePair } from '../engine/judge.js';
+import { pairScore } from '../engine/relation-judgment.js';
+import { toBand } from '../engine/score.js';
+import { hashSeed, rng } from '../engine/seed.js';
+import { loadFriendTalkPack, _resetV2Cache } from './v2Pack.js';
+import { inspect, loadBaseline } from '../tools/copy-plain.mjs';
+
+const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/friend-talk.json', import.meta.url), 'utf8'));
+const paired = judgePair({ birth: '1990-05-17', hour: 10 }, { birth: '1985-12-24' }, '2026-12-21', null);
+
+test('all answers select pack keys without changing score, bands or traces', () => {
+  const original = structuredClone(paired), expected = Math.round(pairScore(paired.relation).value);
+  for (const kind of [...FRIEND_KINDS, null]) for (const talk of [...TALK_LEVELS, null]) for (const guess of [...GUESS, null]) {
+    const model = friendRules({ kind, talk, guess }, paired);
+    assert.deepEqual(friendScore(paired), { value: expected, band: toBand(expected) });
+    for (const key of ['meaning', 'guess', 'talkLine', 'faceWhy', 'guessReply']) if (model[key]) assert.equal(typeof pack[model[key]], 'string', model[key]);
+    assert.deepEqual(model.order, guess === 'no' ? ['aToB', 'bToA'] : ['bToA', 'aToB']);
+    assert.equal(model.guess, `guess.${paired.relation.directional.bToA.band}`);
+    assert.equal(diceFaces(kind, paired).length, 6);
+    for (const key of diceFaces(kind, paired)) assert.ok(pack[key]);
+  }
+  assert.deepEqual(paired, original);
+});
+test('score rounds, clamps and preserves null; missing score uses the weaker direction band', () => {
+  const fake = (count, value) => ({ relation: { natal: { aToB: { count, total: 8 }, bToA: { count, total: 8 } }, directional: { aToB: { value, band: 'good' }, bToA: { value, band: 'good' } } } });
+  assert.equal(friendScore(fake(100, 10)).value, 100);
+  assert.equal(friendScore(fake(-100, -100)).value, 0);
+  assert.equal(friendScore(fake(3, 1)).value, 50);
+  const partial = structuredClone(paired); partial.relation.natal.aToB = null;
+  const d = partial.relation.directional;
+  assert.deepEqual(friendScore(partial), { value: null, band: d.aToB.value <= d.bToA.value ? d.aToB.band : d.bToA.band });
+  partial.relation.directional = { aToB: null, bToA: null };
+  assert.deepEqual(friendScore(partial), { value: null, band: null });
+  assert.equal(friendRules({}, partial).guess, 'guess.unknown');
+});
+test('dice use only the new pair/day namespace; restore drops invalid or private data', () => {
+  const random = rng(hashSeed('friendDice:pair:2026-12-21'));
+  assert.deepEqual(throwDice('pair', '2026-12-21'), [Math.floor(random() * 6), Math.floor(random() * 6)]);
+  const outputs = new Set();
+  for (let day = 1; day <= 28; day++) { const dice = throwDice('pair', `2026-12-${day}`); outputs.add(dice.join(',')); assert.ok(dice.every(n => n >= 0 && n <= 5)); }
+  assert.ok(outputs.size > 10);
+  const bad = restoreFriend({ step: 'keep', kind: 'bad', talk: '2', guess: true, dice: [6, -1], keep: 3, msg: 9, name: 'private' });
+  assert.deepEqual(bad, { step: 'dice', kind: null, talk: null, guess: null, dice: null, keep: null, msg: null });
+  const saved = { step: 'result', kind: 'new', talk: 0, guess: 'no', dice: [0, 5], keep: 1, msg: 0 };
+  const restored = restoreFriend(saved); restored.dice[0] = 3; assert.equal(saved.dice[0], 0);
+});
+test('Korean pack is plain polite copy; name and score slots have no fixed particles', () => {
+  assert.equal(friendPackReady(pack), true);
+  for (const key of Object.keys(pack)) assert.equal(friendPackReady({ ...pack, [key]: null }), false, key);
+  for (const [key, sentence] of Object.entries(pack)) {
+    assert.deepEqual(inspect(sentence, 'sentence', loadBaseline().lexicon), [], key);
+    assert.doesNotMatch(sentence, /\}(?:은|는|이|가|을|를|과|와)|·/);
+  }
+  for (const name of ['민수', '지훈', 'Alex', '7', '<img>']) for (const index of [0, 1, 2]) {
+    assert.ok(pack[`msg.${index}`].replace('{name}', name).startsWith(`${name}, `));
+  }
+});
+test('friend pack shares cache and Vietnamese fallback, failed load retries without private URL fields', async () => {
+  _resetV2Cache(); const original = globalThis.fetch, calls = [];
+  try {
+    globalThis.fetch = async url => { calls.push(String(url)); return { ok: false }; };
+    assert.equal(await loadFriendTalkPack('ko'), null);
+    globalThis.fetch = async url => { calls.push(String(url)); return { ok: true, json: async () => pack }; };
+    assert.deepEqual(await loadFriendTalkPack('vi'), pack); assert.deepEqual(await loadFriendTalkPack('ko'), pack);
+    assert.equal(calls.length, 2); assert.ok(calls.every(url => url.endsWith('/content/ko/_talk/friend-talk.json')));
+  } finally { globalThis.fetch = original; _resetV2Cache(); }
+});

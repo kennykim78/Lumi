@@ -21,6 +21,7 @@
     "v2EntryScreens": false,
     "v2Art": false,
     "v2CoupleDoor": false,
+    "v2FriendTalk": false,
     "v2Revisit": false
   }
 }

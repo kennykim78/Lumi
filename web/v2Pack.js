@@ -89,6 +89,11 @@ export function loadTalkPack(locale) {
   return cached(`${lang}/talk`, new URL(`../content/${lang}/_talk/today-talk.json`, import.meta.url));
 }
 
+/** F1: Vietnamese uses Korean until V1; answers never enter a URL. */
+export function loadFriendTalkPack(locale) {
+  return cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url));
+}
+
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
 function cached(key, url) {
   if (_cache.has(key)) return _cache.get(key);

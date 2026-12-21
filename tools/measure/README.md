@@ -544,3 +544,6 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0539-today-talk.mjs` | Today chat screen: reverses the slice 1 and flag-on source changes before older copy and source locks | fixtures/0539-today-talk.json | exact source bytes | none |
 | `0538-plain-vi-ui-copy.test.mjs` | Exact LF reversal, unchanged leaves, edit/missing-key rejection, placeholders and zero existing vi baseline ceilings | current vi JSON and the existing 0531 digest | source and copy checks | Chromium unavailable |
 | `0539-today-talk.test.mjs` | Exact reversal of every registered file, rejection of an unregistered edit, added copy tree only | current sources | source checks | none |
+
+| `0540-friend-group-talk.mjs` | F1/F2 friend chat source reversal; flags stay off | fixtures/0540-friend-group-talk.json | exact source bytes | no visual checks |
+| `0540-friend-group-talk.test.mjs` | Exact reversal and added i18n subtree only | current sources | source checks | no visual checks |

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeFriendGroupTalk } from './0540-friend-group-talk.mjs';
 
 export const todayTalkHash = source => createHash('sha256').update(source).digest('hex');
 export const todayTalkRows = JSON.parse(readFileSync(new URL('./fixtures/0539-today-talk.json', import.meta.url), 'utf8'));
@@ -9,6 +10,7 @@ export const todayTalkRows = JSON.parse(readFileSync(new URL('./fixtures/0539-to
 export const TALK_ADDED = Object.freeze({ 'i18n/ko.json': 'v2talk', 'i18n/vi.json': 'v2talk' });
 
 export function beforeTodayTalk(file, source, { ifCurrent = false } = {}) {
+  source = beforeFriendGroupTalk(file, source, { ifCurrent: true });
   const row = todayTalkRows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
