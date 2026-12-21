@@ -92,5 +92,15 @@
       ]
     ],
     "afterSha256": "47be1fe2ba8d9121efc2b9fdc1f3521e9b9265db3259fc24e9838254a95c1faa"
+  },
+  "web/screens/home.js": {
+    "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
+    "reverse": [
+      [
+        "<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;\">",
+        "<div style=\"margin-top:18px;display:flex;align-items:center;gap:10px;\">"
+      ]
+    ],
+    "afterSha256": "e92a038a532914db88ac2d3ea930d2a5327696fc4cc8b939a29249d7629a7dee"
   }
 }
