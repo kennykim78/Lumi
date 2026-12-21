@@ -6561,6 +6561,42 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     );
     children.push(tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }));
     boardSlot.replaceChildren(...children.filter(Boolean));
+    // G2: one gated entry; no new route, polling, storage or server fields.
+    if (flag('v2GroupTalk') === true && getLanguage() === 'ko' && latestRoom.members.filter(m => m && m.birth).length >= 3) {
+      const groupEntry = el('button', 'btn btn--ghost btn--block tap', t('v2grouptalk.entry'));
+      groupEntry.type = 'button';
+      let groupRoot = null, groupHost = null, groupClosed = false;
+      chainCleanup(() => { groupClosed = true; groupRoot?.dispose(); });
+      groupEntry.addEventListener('click', async () => {
+        if (groupEntry.disabled || groupClosed) return;
+        groupEntry.disabled = true;
+        groupEntry.textContent = t('v2grouptalk.loading');
+        try {
+          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');
+          if (groupClosed) return;
+          const members = displayPeople(latestRoom, t('party.anonymousMember')).map(m => ({
+            ...m, name: m.id === latestRoom.hostId ? t('me') : m.nickname,
+          }));
+          groupHost = el('div', 'stack');
+          const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);
+          const root = await mountGroupTalk({ host: groupHost, members, onBack: () => {
+            groupHost.remove(); groupHost = null; groupRoot = null;
+            for (const [node, hidden] of previous) node.hidden = hidden;
+            groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();
+          } });
+          if (groupClosed) { root?.dispose(); return; }
+          if (!root) throw new Error('groupTalk: pack unavailable');
+          groupRoot = root;
+          for (const [node] of previous) node.hidden = true;
+          boardSlot.appendChild(groupHost);
+          root.setAttribute('tabindex', '-1'); root.focus();
+        } catch {
+          groupHost?.remove(); groupHost = null;
+          groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.unavailable');
+        }
+      });
+      boardSlot.appendChild(groupEntry);
+    }
     // 보드 열었으니 CTA 를 "다시 열기"로(closeFriends 토글 변경 후 재생성).
     roomWaiting.openBtn.disabled = false;
     roomWaiting.openBtn.textContent = t('party.reopen');

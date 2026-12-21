@@ -14,9 +14,9 @@ test('0540 restores all registered files exactly and rejects unregistered edits'
   assert.equal(beforeFriendGroupTalk('engine/score.js', 'untouched'), 'untouched');
 });
 test('0540 removes only its added i18n subtree without mutation', () => {
-  for (const [file, key] of Object.entries(FRIEND_GROUP_TALK_ADDED)) {
+  for (const [file, keys] of Object.entries(FRIEND_GROUP_TALK_ADDED)) {
     const current = JSON.parse(read(file)), previous = beforeFriendGroupTalk(file, current);
-    assert.deepEqual({ ...previous, [key]: current[key] }, current);
+    assert.deepEqual({ ...previous, ...Object.fromEntries(keys.map(key => [key, current[key]])) }, current);
     assert.deepEqual(previous, JSON.parse(beforeFriendGroupTalk(file, read(file))));
   }
 });

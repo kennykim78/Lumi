@@ -1,0 +1,144 @@
+// Disk-only DOM/events and real app entry block. No server, DB or persistent chat writes.
+// Unverified: real browser layout, screen-reader speech and live room polling.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { FakeNode, walk, serialize } from './boardQueueHarness.js';
+import { initI18n, t } from './i18nClient.js';
+import { _resetFlags, flag } from './flags.js';
+import { _resetV2Cache } from './v2Pack.js';
+import { mountGroupTalk } from './screens/v2-group-talk.js';
+import { displayPeople } from './boardView.js';
+import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const pack = JSON.parse(read('content/ko/_talk/group-talk.json'));
+class Node extends FakeNode {
+  remove() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; }
+}
+const raw = [
+  { id: 'host', nickname: '호스트', birth: '1990-05-17' },
+  { id: 'a', nickname: '지은', birth: '1991-06-18' },
+  { id: 'b', nickname: 'Alex <img onerror=x>', birth: '1992-07-19' },
+  { id: 'c', nickname: '', birth: null },
+];
+const people = () => displayPeople({ members: raw }, t('party.anonymousMember')).map(m => ({ ...m, name: m.id === 'host' ? t('me') : m.nickname }));
+const action = (root, id) => walk(root).find(n => n.getAttribute('data-group-action') === id);
+const step = root => root.getAttribute('data-group-step');
+const visibleText = root => walk(root).filter(n => n.tag !== 'style').map(n => n._text).join('\n');
+const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+async function env() {
+  installEnv(); document.createElement = tag => new Node(tag); document.createElementNS = (_, tag) => new Node(tag);
+  _resetV2Cache(); await initI18n('ko');
+}
+async function mounted(options = {}) {
+  await env(); return mountGroupTalk({ host: new Node('main'), members: people(), pack, onBack() {}, ...options });
+}
+
+test('group default and every country config remain explicitly off', () => {
+  _resetFlags(); assert.equal(flag('v2GroupTalk'), false);
+  for (const country of ['kr', 'vn']) assert.equal(JSON.parse(read(`locale/${country}/config.json`)).features.v2GroupTalk, false);
+});
+test('coworkers: same first, counts only, both outcomes, tied answers, next notice and return', async context => {
+  let backed = 0; const root = await mounted({ onBack: () => backed++ });
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  action(root, 'new').click(); assert.equal(step(root), 'kind');
+  assert.equal(walk(root).find(n => n.getAttribute('data-recommended')).getAttribute('data-group-action'), 'same');
+  action(root, 'same').click();
+  for (const up of [0, 4, 2]) {
+    assert.equal(step(root), 'question');
+    for (const m of raw) if (m.nickname) assert.ok(!visibleText(root).includes(m.nickname));
+    action(root, 'countStart').click(); assert.equal(step(root), 'countdown');
+    context.mock.timers.tick(700); context.mock.timers.tick(700); context.mock.timers.tick(700);
+    assert.equal(step(root), 'vote'); assert.equal(walk(root).filter(n => /member-/.test(n.getAttribute('data-group-action'))).length, 0);
+    const select = walk(root).find(n => n.tag === 'select'); assert.equal(select.children.length, 5); select.value = String(up);
+    action(root, 'allDone').click(); assert.equal(step(root), 'result');
+    assert.ok(visibleText(root).includes(pack.votes.replace('{count}', String(up))));
+    for (const m of raw) if (m.nickname) assert.ok(!visibleText(root).includes(m.nickname));
+    if (up === 2) assert.ok(visibleText(root).includes(pack.sameMiss));
+    else action(root, 'again').click();
+  }
+  assert.ok(visibleText(root).includes('3번 가운데'));
+  action(root, 'nextGame').click(); assert.ok(visibleText(root).includes(pack.next)); action(root, 'return').click(); assert.equal(backed, 1);
+});
+test('calm praise, nameless and untrusted names, tie, repeat rotation, skips and remount reset', async context => {
+  const root = await mounted(); context.mock.timers.enable({ apis: ['setTimeout'] });
+  action(root, 'calm').click(); action(root, 'praise').click();
+  assert.ok(visibleText(root).includes(pack['q.praise.calm.text']));
+  const seen = [];
+  for (let round = 0; round < 4; round++) {
+    action(root, 'countStart').click(); for (let n = 0; n < 3; n++) context.mock.timers.tick(700);
+    assert.equal(action(root, 'member-0').textContent, t('me'));
+    assert.equal(action(root, 'member-2').textContent, raw[2].nickname);
+    assert.equal(action(root, 'member-3').textContent, t('party.anonymousMember'));
+    action(root, round === 0 ? 'member-3' : 'tie').click();
+    const names = walk(root).filter(n => n.tag === 'strong').map(n => n.textContent);
+    seen.push(names[1]); assert.notEqual(names[1], t('party.anonymousMember'));
+    assert.ok(!visibleText(root).includes(t('party.anonymousMember') + '님'));
+    assert.equal(walk(root).some(n => n.tag === 'img'), false);
+    action(root, 'again').click();
+  }
+  assert.equal(new Set(seen.slice(0, 3)).size, 3);
+  action(root, 'pass').click(); assert.equal(step(root), 'question');
+  root.dispose(); const fresh = await mounted(); assert.equal(step(fresh), 'mood');
+  action(fresh, 'pass').click(); action(fresh, 'pass').click(); assert.equal(step(fresh), 'question'); fresh.dispose();
+});
+test('no chat storage or network; back during countdown cancels timer; missing birth fallback', async context => {
+  await env(); const oldFetch = globalThis.fetch, oldStorage = globalThis.localStorage;
+  globalThis.fetch = () => { throw Error('unexpected request'); };
+  globalThis.localStorage = { getItem() { throw Error('storage read'); }, setItem() { throw Error('storage write'); } };
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const host = new Node('main'); let backed = 0;
+    const root = await mountGroupTalk({ host, pack, members: people().map((m, i) => ({ ...m, birth: i === 0 ? m.birth : null })), onBack: () => backed++ });
+    action(root, 'easy').click(); action(root, 'praise').click(); action(root, 'countStart').click();
+    for (let i = 0; i < 3; i++) context.mock.timers.tick(700);
+    action(root, 'tie').click(); assert.ok(visibleText(root).includes(pack.unknown));
+    action(root, 'again').click(); action(root, 'countStart').click(); action(root, 'back').click();
+    context.mock.timers.tick(5000); assert.equal(step(root), 'countdown'); assert.equal(backed, 1);
+  } finally { globalThis.fetch = oldFetch; globalThis.localStorage = oldStorage; }
+});
+test('invalid pack does not mount any chat DOM', async () => {
+  await env(); const host = new Node('main');
+  assert.equal(await mountGroupTalk({ host, members: people(), onBack() {}, pack: {} }), null); assert.equal(host.children.length, 0);
+});
+
+// Execute the exact app insertion with only dynamic module loading replaced by a spy.
+const app = read('web/app.js'), previous = beforeFriendGroupTalk('web/app.js', app);
+const anchor = '    boardSlot.replaceChildren(...children.filter(Boolean));\n';
+const finish = '    // 보드 열었으니 CTA';
+const fragment = source => source.slice(source.indexOf(anchor), source.indexOf(finish, source.indexOf(anchor)));
+const delta = fragment(app).slice(anchor.length);
+assert.equal(app.replace(delta, ''), previous, 'Only the single G2 hunk changes app source');
+async function entry({ enabled = true, locale = 'ko', roster = raw, fail = false, defer = false, old = false } = {}) {
+  await env(); const boardSlot = new Node('div'), board = new Node('section'), hidden = new Node('aside'); hidden.hidden = true;
+  const children = [board, hidden], cleanups = []; let imports = 0, resolveLoad;
+  const el = (tag, cls, value = '') => Object.assign(new Node(tag), { className: cls, textContent: value });
+  const loadGroupModule = async () => {
+    imports++;
+    if (defer) await new Promise(resolve => { resolveLoad = resolve; });
+    return { mountGroupTalk: options => fail ? null : mountGroupTalk({ ...options, pack }) };
+  };
+  const source = fragment(old ? previous : app).replace("import('./screens/v2-group-talk.js')", 'loadGroupModule()');
+  new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', source)(
+    boardSlot, children, () => enabled, () => locale, { members: roster, hostId: 'host' }, el, t, cb => cleanups.push(cb), displayPeople, loadGroupModule);
+  return { boardSlot, board, hidden, cleanups, imports: () => imports, release: () => resolveLoad(), button: boardSlot.children[2] };
+}
+test('actual board insertion: flag off is byte-identical; locale and birth gates make zero imports', async () => {
+  for (const options of [{ enabled: false }, { locale: 'vi' }, { roster: raw.slice(0, 2) }, { roster: raw.map(m => ({ ...m, birth: null })) }]) {
+    const current = await entry(options), old = await entry({ ...options, old: true });
+    assert.deepEqual(serialize(current.boardSlot), serialize(old.boardSlot)); assert.equal(current.imports(), 0); assert.equal(current.cleanups.length, 0);
+  }
+});
+test('actual entry hides/restores existing board; back starts fresh; load failure retries; departure cancels mount', async () => {
+  const e = await entry(); assert.equal(e.imports(), 0); e.button.click(); e.button.click(); await flush();
+  assert.equal(e.imports(), 1); assert.equal(e.board.hidden, true); assert.equal(e.hidden.hidden, true);
+  let root = walk(e.boardSlot).find(n => n.className === 'v2-group-talk'); assert.equal(step(root), 'mood');
+  action(root, 'back').click(); assert.equal(e.board.hidden, false); assert.equal(e.hidden.hidden, true); assert.equal(document.activeElement, e.button);
+  e.button.click(); await flush(); root = walk(e.boardSlot).find(n => n.className === 'v2-group-talk'); assert.equal(step(root), 'mood');
+  e.cleanups.forEach(fn => fn());
+  const bad = await entry({ fail: true }); bad.button.click(); await flush(); assert.equal(bad.board.hidden, false); assert.equal(bad.button.disabled, false);
+  assert.equal(bad.button.textContent, t('v2grouptalk.unavailable')); bad.button.click(); await flush(); assert.equal(bad.imports(), 2);
+  const left = await entry({ defer: true }); left.button.click(); left.cleanups.forEach(fn => fn()); left.release(); await flush();
+  assert.equal(left.boardSlot.children.length, 3); assert.equal(left.board.hidden, false);
+});

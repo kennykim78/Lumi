@@ -94,6 +94,11 @@ export function loadFriendTalkPack(locale) {
   return cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url));
 }
 
+/** G1: Korean pack until V1. Room data never enters the URL or cache key. */
+export function loadGroupTalkPack(locale) {
+  return cached('ko/groupTalk', new URL('../content/ko/_talk/group-talk.json', import.meta.url));
+}
+
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
 function cached(key, url) {
   if (_cache.has(key)) return _cache.get(key);

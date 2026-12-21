@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | `today-talk.json` | `web/screens/v2-today-talk.js` | Existing today conversation. |
 | `friend-talk.json` | `web/friendTalk.js`, `web/screens/v2-friend-talk.js` | F1/F2 only. Korean solo friend face behind `v2FriendTalk`, false in code and both country configs. |
+| `group-talk.json` | `web/groupTalk.js`, `web/screens/v2-group-talk.js` | G1/G2 only. Korean host board with at least three births; `v2GroupTalk` false in code and every country config. |
 
 `v2friendtalk` is registered in both i18n files. The Vietnamese subtree is an
 intentional Korean placeholder pending **V1**; Vietnamese screens cannot enter
@@ -26,3 +27,23 @@ The supplied Claude Design mock's kind, slider, guess, two dice and result order
 are retained. Production uses app color tokens, keyboard focus, 44px controls,
 plain polite sentences, no unsupported astrology axis, and an explicit missing
 score state. Mood choices belong to G1/G2 and are outside F1/F2.
+
+G1/G2 retain the supplied Claude Design group mock's mood choices, recommended
+game, question card, countdown, side-by-side answers and repeat/change actions.
+Coworkers choose the unfamiliar mood and see the same-answer game first. That
+game counts raised hands without displaying or selecting any member names.
+This improves the mock's name-based hand selection to meet the no-naming rule.
+Member names appear only as standalone text in the other games, avoiding Korean
+particle errors and sentences addressing an anonymous placeholder. Controls have
+a 44px minimum target, scoped token colors and keyboard focus after transitions.
+
+The group state is held only by the current mount and resets on exit/reload.
+Missing births remain selectable but cannot be a saju answer. A whole eligible
+roster cycle precedes repeats; ties use question element order then roster order.
+All ten question texts have exact positive/neutral review entries in
+`web/groupTalk.test.js`; changes require manual review rather than a broad regex.
+All group copy is classified as strict sentences; element orders and guess
+indexes are non-display schema metadata. `v2grouptalk` is registered in ko/vi;
+the vi copy and `loadGroupTalkPack('vi')` intentionally use Korean until V1.
+The next-game notice returns to the board. G3 enablement and V1 translation
+remain outside this slice. Browser fidelity is separate from DOM test coverage.

@@ -545,5 +545,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0538-plain-vi-ui-copy.test.mjs` | Exact LF reversal, unchanged leaves, edit/missing-key rejection, placeholders and zero existing vi baseline ceilings | current vi JSON and the existing 0531 digest | source and copy checks | Chromium unavailable |
 | `0539-today-talk.test.mjs` | Exact reversal of every registered file, rejection of an unregistered edit, added copy tree only | current sources | source checks | none |
 
-| `0540-friend-group-talk.mjs` | F1/F2 friend chat source reversal; flags stay off | fixtures/0540-friend-group-talk.json | exact source bytes | no visual checks |
-| `0540-friend-group-talk.test.mjs` | Exact reversal and added i18n subtree only | current sources | source checks | no visual checks |
+| `0540-friend-group-talk.mjs` | F1/F2/F3 and G1/G2 chat source reversal; group stays off in every config | fixtures/0540-friend-group-talk.json | exact source bytes, including the single board entry hunk | no visual checks |
+| `0540-friend-group-talk.test.mjs` | Exact reversal and both added i18n subtrees only | current sources | source checks | no visual checks |

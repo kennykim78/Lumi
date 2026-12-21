@@ -22,6 +22,7 @@
     "v2Art": false,
     "v2CoupleDoor": false,
     "v2FriendTalk": false,
+    "v2GroupTalk": false,
     "v2Revisit": false
   }
 }

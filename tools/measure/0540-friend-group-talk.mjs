@@ -1,23 +1,29 @@
-// F1/F2 only. Exact reversible source layer; no engine or earlier seed changes.
+// F1/F2/F3 and G1/G2. Exact reversible source layer; no engine or earlier seed changes.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 export const friendGroupTalkHash = source => createHash('sha256').update(source).digest('hex');
 export const friendGroupTalkRows = JSON.parse(readFileSync(new URL('./fixtures/0540-friend-group-talk.json', import.meta.url), 'utf8'));
-export const FRIEND_GROUP_TALK_ADDED = Object.freeze({ 'i18n/ko.json': 'v2friendtalk', 'i18n/vi.json': 'v2friendtalk' });
+export const FRIEND_GROUP_TALK_ADDED = Object.freeze({ 'i18n/ko.json': ['v2friendtalk', 'v2grouptalk'], 'i18n/vi.json': ['v2friendtalk', 'v2grouptalk'] });
 
 export function beforeFriendGroupTalk(file, source, { ifCurrent = false } = {}) {
   const row = friendGroupTalkRows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
-    const key = FRIEND_GROUP_TALK_ADDED[file];
-    if (!key || source?.[key] === undefined) return source;
-    const copy = structuredClone(source); delete copy[key]; return copy;
+    const keys = FRIEND_GROUP_TALK_ADDED[file];
+    if (!keys || !keys.some(key => source?.[key] !== undefined)) return source;
+    const copy = structuredClone(source); for (const key of keys) delete copy[key]; return copy;
   }
   const text = source.replaceAll('\r\n', '\n'), digest = friendGroupTalkHash(text);
   if (digest === row.beforeSha256) return source;
-  if (ifCurrent && !row.reverse.every(([next]) => text.split(next).length === 2)) return source;
+  if (ifCurrent) {
+    let probe = text;
+    for (const [next, old] of row.reverse) {
+      if (probe.split(next).length !== 2) return source;
+      probe = probe.replace(next, () => old);
+    }
+  }
   if (!ifCurrent) assert.equal(digest, row.afterSha256, '0540 registered file: ' + file);
   let before = text;
   for (const [next, old] of row.reverse) {

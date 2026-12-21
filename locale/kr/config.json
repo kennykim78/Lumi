@@ -22,6 +22,7 @@
     "v2Art": true,
     "v2CoupleDoor": true,
     "v2FriendTalk": true,
+    "v2GroupTalk": false,
     "v2Revisit": true,
     "boardQueue": true,
     "boardEvent": true,
