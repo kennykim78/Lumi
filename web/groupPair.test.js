@@ -54,9 +54,9 @@ test('closing follows the existing element relation and never adds a fallback or
   assert.ok(pack['pair.close.neutral']);
 });
 
-test('every required pair copy key is checked, including untranslated Vietnamese', () => {
+test('every required pair copy key is checked, and Vietnamese is complete', () => {
   assert.equal(pairPackReady(pack), true);
-  assert.equal(pairPackReady(JSON.parse(readFileSync(new URL('../content/vi/_talk/group-talk.json', import.meta.url), 'utf8'))), false);
+  assert.equal(pairPackReady(JSON.parse(readFileSync(new URL('../content/vi/_talk/group-talk.json', import.meta.url), 'utf8'))), true);
   for (const key of Object.keys(pack).filter(k => k.startsWith('pair.'))) {
     for (const value of [undefined, '', ' ', 1]) assert.equal(pairPackReady({ ...pack, [key]: value }), false, key);
   }

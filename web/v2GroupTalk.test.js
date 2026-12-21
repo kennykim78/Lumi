@@ -289,11 +289,10 @@ test('early stop clears the timer, another pair starts empty, same pair reversed
   assert.equal(step(root), 'kind'); action(root, 'habit').click(); assert.equal(step(root), 'question'); root.dispose();
 });
 
-test('pair missing copy fails closed for every key and for Vietnamese without hiding the original group', async context => {
+test('pair missing copy fails closed for every key without hiding the original group', async context => {
   mockPairClock(context);
-  const vi = JSON.parse(read('content/vi/_talk/group-talk.json'));
   const incomplete = Object.keys(pack).filter(key => key.startsWith('pair.')).map(key => ({ ...pack, [key]: '' }));
-  for (const candidate of [...incomplete, vi]) {
+  for (const candidate of incomplete) {
     const root = await pairMount({ pack: candidate }); toPair(root, context);
     assert.equal(step(root), 'next'); assert.ok(visibleText(root).includes(candidate.next));
     assert.equal(action(root, 'pair-start'), undefined); root.dispose();

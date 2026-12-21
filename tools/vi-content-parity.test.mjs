@@ -18,9 +18,6 @@ const KNOWN_GAPS = {
   'chemistry.json': 9, 'numerology.json': 32, 'party.json': 2,
   'relation-axes.json': 26, 'starsign.json': 12,
 };
-// The pair game is Korean only until its Vietnamese slice (play-plan P4); vn keeps it off.
-const koOnly = (key, vi) => key.startsWith('pair.') && !(key in vi);
-
 // Places where Korean characters are expected: machine values, a placeholder name,
 // and the legal sections that still wait for translation.
 const HANGUL_OK = [
@@ -65,7 +62,6 @@ test('friend/group translations retain placeholders and every machine value', ()
   for (const name of ['friend-talk', 'group-talk']) {
     const ko = load(`ko/_talk/${name}.json`), vi = load(`vi/_talk/${name}.json`);
     for (const [key, value] of Object.entries(ko)) {
-      if (koOnly(key, vi)) continue;
       assert.deepEqual((vi[key].match(/\{[^{}]+\}/g) || []).sort(), (value.match(/\{[^{}]+\}/g) || []).sort(), key);
       if (/\.element$|\.guess\.(wood|fire|earth|metal|water)$/.test(key)) assert.equal(vi[key], value, key);
       assert.doesNotMatch(vi[key], /\p{Sc}|\b(?:VND|KRW|USD|đồng|won)\b/u, key);
@@ -76,9 +72,8 @@ test('friend/group translations retain placeholders and every machine value', ()
 test('vi keys and list lengths match Korean, known gaps do not grow', () => {
   for (const name of packs('ko')) {
     const gaps = [];
-    let ko = load('ko/' + name);
+    const ko = load('ko/' + name);
     const vi = load('vi/' + name);
-    if (name === '_talk/group-talk.json') ko = Object.fromEntries(Object.entries(ko).filter(([key]) => !koOnly(key, vi)));
     compare(ko, vi, '', gaps);
     const allowed = KNOWN_GAPS[name] ?? 0;
     assert.ok(gaps.length <= allowed,
