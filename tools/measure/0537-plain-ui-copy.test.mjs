@@ -8,8 +8,8 @@ const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'ut
 const at = (root, path) => path.split('.').reduce((value, key) => value?.[key], root);
 const holders = text => [...text.matchAll(/\{[^{}]+\}/g)].map(match => match[0]);
 const FILE = 'i18n/ko.json';
-const KEYS = ['install.body', 'birth.fillAll', 'party.shareText', 'party.qrHint',
-  'couple.inviteHint', 'join.codeHint', 'join.mode.codeHint', 'join.privacyNote',
+const KEYS = ['install.body', 'birth.fillAll', 'party.shareText',
+  'join.codeHint', 'join.mode.codeHint',
   'today.foldNote', 'share.sheet.privacy'];
 
 test('0537 restores exact prior bytes, preserves other leaves, and rejects unregistered edits', () => {

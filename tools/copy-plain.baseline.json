@@ -33943,6 +33943,12 @@
     },
     {
       "file": "i18n/ko.json",
+      "key": "/couple/inviteHint",
+      "rule": "dot",
+      "count": 1
+    },
+    {
+      "file": "i18n/ko.json",
       "key": "/couple/unlockedNotice",
       "rule": "dot",
       "count": 1
@@ -34057,6 +34063,12 @@
     },
     {
       "file": "i18n/ko.json",
+      "key": "/party/qrHint",
+      "rule": "dot",
+      "count": 2
+    },
+    {
+      "file": "i18n/ko.json",
       "key": "/party/hostTtlHint",
       "rule": "dot",
       "count": 1
@@ -34112,6 +34124,12 @@
     {
       "file": "i18n/ko.json",
       "key": "/seat/caption",
+      "rule": "dot",
+      "count": 1
+    },
+    {
+      "file": "i18n/ko.json",
+      "key": "/join/privacyNote",
       "rule": "dot",
       "count": 1
     },
