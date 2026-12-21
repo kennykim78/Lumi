@@ -150,5 +150,19 @@
       ]
     ],
     "afterSha256": "6e4225fc5a1904b7acd88f3b0d0c27018559097fda3b624cf03a77f2a6b846d5"
+  },
+  "web/join.js": {
+    "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
+    "afterSha256": "df3218fbe0f0e485eb73336b9126c05b7935b261c67b873f512d4207c84146fa",
+    "reverse": [
+      [
+        "  const title = el('h1', 't-h1', t('complete.successTitle'));\n  title.setAttribute('tabindex', '-1');\n  wrap.appendChild(title);\n  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('complete.successBody')));\n  root.replaceChildren(wrap);\n  title.focus?.(); // the form is gone: move keyboard and screen reader to the result\n",
+        "  wrap.appendChild(el('h1', 't-h1', t('complete.successTitle')));\n  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('complete.successBody')));\n  root.replaceChildren(wrap);\n"
+      ],
+      [
+        "      note.textContent = completeErrorMessage(res);\n      cta.focus?.(); // disabling the button while sending dropped keyboard focus\n      return;\n    }\n    renderCompleteDone(root);\n",
+        "      note.textContent = completeErrorMessage(res);\n      return;\n    }\n    renderCompleteDone(root);\n"
+      ]
+    ]
   }
 }

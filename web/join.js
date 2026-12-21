@@ -1013,6 +1013,7 @@ function renderComplete(root, payload) {
     if (!res || res.error || !res.ok) {
       note.hidden = false;
       note.textContent = completeErrorMessage(res);
+      cta.focus?.(); // disabling the button while sending dropped keyboard focus
       return;
     }
     renderCompleteDone(root);
@@ -1024,9 +1025,12 @@ function renderComplete(root, payload) {
 /** 완성 성공 안내("완성됐어요"). 결과·소유자 PII 미노출(당사자 노출 금지). */
 function renderCompleteDone(root) {
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(el('h1', 't-h1', t('complete.successTitle')));
+  const title = el('h1', 't-h1', t('complete.successTitle'));
+  title.setAttribute('tabindex', '-1');
+  wrap.appendChild(title);
   wrap.appendChild(el('p', 't-body-relaxed t-muted', t('complete.successBody')));
   root.replaceChildren(wrap);
+  title.focus?.(); // the form is gone: move keyboard and screen reader to the result
 }
 
 /**
