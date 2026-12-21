@@ -549,3 +549,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0540-friend-group-talk.test.mjs` | Exact reversal and both added i18n subtrees only | current sources | source checks | no visual checks |
 | `0541-vietnamese-talk.mjs` | V1 friend/group Vietnamese packs, locale gates and UI copy; reverses before 0540 | fixtures/0541-vietnamese-talk.json | exact source bytes; older digests preserved | no visual checks |
 | `0541-vietnamese-talk.test.mjs` | Exact reversal, i18n subtree isolation and locale pack loading | current sources | source and disk-only loader checks | no visual checks |
+| `0542-group-pair.mjs` | P1/P2 pair conversation reversal chained before 0541; old digests unchanged | fixtures/0542-group-pair.json | exact source bytes and Korean pair copy only | no visual checks |
+| `0542-group-pair.test.mjs` | Exact LF reversal, mutation rejection and dark rollout boundaries | current sources | source and copy checks | Chromium unavailable |

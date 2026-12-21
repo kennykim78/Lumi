@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { FakeNode, walk, serialize } from './boardQueueHarness.js';
 import { initI18n, t } from './i18nClient.js';
-import { _resetFlags, flag } from './flags.js';
+import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
+import { pairDice, pairTopic, closingKey } from './groupPair.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { mountGroupTalk } from './screens/v2-group-talk.js';
 import { displayPeople } from './boardView.js';
@@ -16,6 +17,11 @@ const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').repl
 const pack = JSON.parse(read('content/ko/_talk/group-talk.json'));
 class Node extends FakeNode {
   remove() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; }
+  querySelector(selector) {
+    const match = /^\[([^=\]]+)(?:="([^"]*)")?\]$/.exec(selector);
+    assert.ok(match, 'Only attribute selectors are implemented by this DOM double');
+    return walk(this).find(n => match[2] === undefined ? n.getAttribute(match[1]) !== undefined : n.getAttribute(match[1]) === match[2]) || null;
+  }
 }
 const raw = [
   { id: 'host', nickname: '호스트', birth: '1990-05-17' },
@@ -30,7 +36,7 @@ const visibleText = root => walk(root).filter(n => n.tag !== 'style').map(n => n
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 async function env(locale = 'ko') {
   installEnv(); document.createElement = tag => new Node(tag); document.createElementNS = (_, tag) => new Node(tag);
-  _resetV2Cache(); await initI18n(locale);
+  _resetFlags(); _resetV2Cache(); await initI18n(locale);
 }
 async function mounted(options = {}) {
   await env(); return mountGroupTalk({ host: new Node('main'), members: people(), pack, onBack() {}, ...options });
@@ -111,8 +117,9 @@ const finish = '    // 보드 열었으니 CTA';
 const fragment = source => source.slice(source.indexOf(anchor), source.indexOf(finish, source.indexOf(anchor)));
 const delta = fragment(app).slice(anchor.length);
 assert.equal(app.replace(delta, ''), previous, 'Only the single G2 hunk changes app source');
-async function entry({ enabled = true, locale = 'ko', roster = raw, fail = false, defer = false, old = false } = {}) {
-  await env(locale); const boardSlot = new Node('div'), board = new Node('section'), hidden = new Node('aside'); hidden.hidden = true;
+async function entry({ enabled = true, pair = false, locale = 'ko', roster = raw, fail = false, defer = false, old = false } = {}) {
+  await env(locale); _setFlagsForTest({ v2GroupPair: pair });
+  const boardSlot = new Node('div'), board = new Node('section'), hidden = new Node('aside'); hidden.hidden = true;
   const children = [board, hidden], cleanups = []; let imports = 0, resolveLoad;
   const el = (tag, cls, value = '') => Object.assign(new Node(tag), { className: cls, textContent: value });
   const loadGroupModule = async () => {
@@ -122,8 +129,8 @@ async function entry({ enabled = true, locale = 'ko', roster = raw, fail = false
       pack: JSON.parse(read(`content/${locale}/_talk/group-talk.json`)) }) };
   };
   const source = fragment(old ? previous : app).replace("import('./screens/v2-group-talk.js')", 'loadGroupModule()');
-  new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', source)(
-    boardSlot, children, () => enabled, () => locale, { members: roster, hostId: 'host' }, el, t, cb => cleanups.push(cb), displayPeople, loadGroupModule);
+  new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', 'boardDate', source)(
+    boardSlot, children, () => enabled, () => locale, { members: roster, hostId: 'host' }, el, t, cb => cleanups.push(cb), displayPeople, loadGroupModule, '2026-12-22');
   return { boardSlot, board, hidden, cleanups, imports: () => imports, release: () => resolveLoad(), button: boardSlot.children[2] };
 }
 test('actual board insertion: flag off is byte-identical; locale and birth gates make zero imports', async () => {
@@ -183,7 +190,9 @@ test('Korean group DOM remains byte-identical to pre-V1 from mount through resul
     take();
     for (const id of ['calm', 'praise', 'countStart']) { action(root, id).click(); take(); }
     for (let i = 0; i < 3; i++) { context.mock.timers.tick(700); take(); }
-    action(root, 'member-0').click(); take(); root.dispose(); context.mock.timers.reset(); return snapshots;
+    action(root, 'member-0').click(); take();
+    action(root, 'nextGame').click(); take(); assert.ok(visibleText(root).includes(pack.next));
+    action(root, 'return').click(); take(); root.dispose(); context.mock.timers.reset(); return snapshots;
   };
   assert.deepEqual(await capture(mountGroupTalk), await capture(old.mountGroupTalk));
 });
@@ -198,4 +207,124 @@ test('actual entry hides/restores existing board; back starts fresh; load failur
   assert.equal(bad.button.textContent, t('v2grouptalk.unavailable')); bad.button.click(); await flush(); assert.equal(bad.imports(), 2);
   const left = await entry({ defer: true }); left.button.click(); left.cleanups.forEach(fn => fn()); left.release(); await flush();
   assert.equal(left.boardSlot.children.length, 3); assert.equal(left.board.hidden, false);
+});
+
+const DAY = '2026-12-22';
+async function pairMount(options = {}) {
+  await env(); _setFlagsForTest({ v2GroupPair: true });
+  return mountGroupTalk({ host: new Node('main'), members: people().filter(m => m.birth), when: DAY, pack, onBack() {}, ...options });
+}
+function toPair(root, context) {
+  action(root, 'easy').click(); action(root, 'praise').click(); action(root, 'countStart').click();
+  for (let i = 0; i < 3; i++) context.mock.timers.tick(700);
+  action(root, 'tie').click(); action(root, 'nextGame').click();
+}
+function toTopic(root, order = [0, 1]) {
+  for (const index of order) action(root, `pair-member-${index}`).click();
+  action(root, 'pair-start').click();
+  action(root, 'pair-roll-0').click(); action(root, 'pair-roll-1').click();
+}
+const mockPairClock = context => context.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 100000 });
+
+test('pair defaults off and neither country enables it', () => {
+  _resetFlags(); assert.equal(flag('v2GroupPair'), false);
+  for (const country of ['kr', 'vn']) assert.notEqual(JSON.parse(read(`locale/${country}/config.json`)).features.v2GroupPair, true);
+});
+
+test('pair volunteers pick two; third tap replaces second; selected tap deselects; skip returns to kinds', async context => {
+  const root = await pairMount(); mockPairClock(context); toPair(root, context);
+  assert.equal(step(root), 'pick'); assert.equal(action(root, 'pair-start').disabled, true);
+  action(root, 'pair-member-0').click(); assert.equal(action(root, 'pair-start').disabled, true);
+  action(root, 'pair-member-1').click(); assert.equal(action(root, 'pair-start').disabled, false);
+  action(root, 'pair-member-2').click();
+  assert.equal(action(root, 'pair-member-0').getAttribute('aria-pressed'), 'true');
+  assert.equal(action(root, 'pair-member-1').getAttribute('aria-pressed'), 'false');
+  assert.equal(action(root, 'pair-member-2').getAttribute('aria-pressed'), 'true');
+  assert.equal(document.activeElement, action(root, 'pair-member-2'));
+  assert.equal(action(root, 'pair-member-2').textContent, raw[2].nickname);
+  assert.equal(walk(root).some(n => n.tag === 'img'), false);
+  action(root, 'pair-member-2').click(); assert.equal(action(root, 'pair-start').disabled, true);
+  action(root, 'pair-skip').click(); assert.equal(step(root), 'kind');
+  assert.equal(walk(root).some(n => n.tag === 'style' && n.textContent.includes('[data-pair]')), false);
+  root.dispose();
+});
+
+test('pair rolls once in order, selects the seeded topic and closes after exactly sixty seconds', async context => {
+  let backs = 0; const root = await pairMount({ onBack: () => backs++ }); mockPairClock(context); toPair(root, context);
+  action(root, 'pair-member-0').click(); action(root, 'pair-member-1').click(); action(root, 'pair-start').click();
+  assert.equal(step(root), 'dice'); assert.equal(action(root, 'pair-roll-1').disabled, true);
+  action(root, 'pair-roll-1').click(); assert.equal(step(root), 'dice');
+  const firstRoll = action(root, 'pair-roll-0'); firstRoll.click(); firstRoll.click();
+  assert.equal(step(root), 'dice'); assert.equal(action(root, 'pair-roll-0'), undefined);
+  const faces = pairDice(['host', 'a'], DAY);
+  assert.ok(visibleText(root).includes(pack['pair.face'].replace('{count}', String(faces[0] + 1))));
+  action(root, 'pair-roll-1').click(); assert.equal(step(root), 'topic');
+  assert.ok(visibleText(root).includes(pack[pairTopic(faces)]));
+  assert.ok(visibleText(root).includes(pack['pair.seconds'].replace('{seconds}', '60')));
+  const start = action(root, 'pair-timer-start'); start.click(); start.click();
+  const live = walk(root).find(n => n.getAttribute('data-pair-seconds') !== undefined);
+  assert.equal(live.getAttribute('role'), 'status'); assert.equal(live.getAttribute('aria-live'), 'polite');
+  context.mock.timers.tick(1000); assert.equal(live.textContent, pack['pair.seconds'].replace('{seconds}', '59'));
+  context.mock.timers.tick(58000); assert.equal(step(root), 'topic'); assert.equal(live.textContent, pack['pair.seconds'].replace('{seconds}', '1'));
+  context.mock.timers.tick(1000); assert.equal(step(root), 'close');
+  assert.ok(visibleText(root).includes(pack[closingKey(people()[0].element, people()[1].element)]));
+  assert.ok(visibleText(root).includes(pack['pair.note']));
+  assert.ok(!visibleText(root).includes(pack.soFar));
+  action(root, 'pair-board').click(); assert.equal(backs, 1);
+});
+
+test('early stop clears the timer, another pair starts empty, same pair reversed has the same topic', async context => {
+  const root = await pairMount(); mockPairClock(context); toPair(root, context); toTopic(root);
+  const topic = pack[pairTopic(pairDice(['host', 'a'], DAY))];
+  action(root, 'pair-timer-start').click(); context.mock.timers.tick(4000); action(root, 'pair-stop').click();
+  assert.equal(step(root), 'close');
+  action(root, 'pair-another').click(); assert.equal(step(root), 'pick'); assert.equal(action(root, 'pair-start').disabled, true);
+  context.mock.timers.tick(60000); assert.equal(step(root), 'pick');
+  toTopic(root, [1, 0]); assert.ok(visibleText(root).includes(topic));
+  assert.ok(visibleText(root).includes(pack['pair.seconds'].replace('{seconds}', '60')));
+  action(root, 'pair-timer-start').click(); action(root, 'pair-stop').click(); action(root, 'pair-kinds').click();
+  assert.equal(step(root), 'kind'); action(root, 'habit').click(); assert.equal(step(root), 'question'); root.dispose();
+});
+
+test('pair missing copy fails closed for every key and for Vietnamese without hiding the original group', async context => {
+  mockPairClock(context);
+  const vi = JSON.parse(read('content/vi/_talk/group-talk.json'));
+  const incomplete = Object.keys(pack).filter(key => key.startsWith('pair.')).map(key => ({ ...pack, [key]: '' }));
+  for (const candidate of [...incomplete, vi]) {
+    const root = await pairMount({ pack: candidate }); toPair(root, context);
+    assert.equal(step(root), 'next'); assert.ok(visibleText(root).includes(candidate.next));
+    assert.equal(action(root, 'pair-start'), undefined); root.dispose();
+  }
+});
+
+test('pair makes no new requests or storage writes and leaving prevents timer updates or restart', async context => {
+  const root = await pairMount(); mockPairClock(context);
+  const previousFetch = globalThis.fetch, previousStorage = globalThis.localStorage;
+  globalThis.fetch = () => { throw Error('pair request'); };
+  globalThis.localStorage = { getItem() { throw Error('pair storage read'); }, setItem() { throw Error('pair storage write'); } };
+  const originalTimeout = globalThis.setTimeout, originalClear = globalThis.clearTimeout, pending = new Set();
+  globalThis.setTimeout = (fn, ms) => { const id = originalTimeout(() => { pending.delete(id); fn(); }, ms); pending.add(id); return id; };
+  globalThis.clearTimeout = id => { pending.delete(id); originalClear(id); };
+  try {
+    toPair(root, context); toTopic(root); const start = action(root, 'pair-timer-start'); start.click();
+    assert.equal(pending.size, 1); action(root, 'back').click(); assert.equal(pending.size, 0);
+    const snapshot = serialize(root); start.click(); context.mock.timers.tick(70000);
+    assert.deepEqual(serialize(root), snapshot); assert.equal(pending.size, 0);
+  } finally {
+    root.dispose(); globalThis.fetch = previousFetch; globalThis.localStorage = previousStorage;
+    globalThis.setTimeout = originalTimeout; globalThis.clearTimeout = originalClear;
+  }
+});
+
+test('actual board passes its day, restores the board, and route cleanup stops an active pair timer', async context => {
+  const e = await entry({ pair: true }); e.button.click(); await flush();
+  let root = walk(e.boardSlot).find(n => n.className === 'v2-group-talk');
+  mockPairClock(context); toPair(root, context); toTopic(root);
+  assert.ok(visibleText(root).includes(pack[pairTopic(pairDice(['host', 'a'], DAY))]));
+  action(root, 'pair-timer-start').click(); action(root, 'pair-stop').click(); action(root, 'pair-board').click();
+  assert.equal(e.board.hidden, false); assert.equal(e.hidden.hidden, true); assert.equal(document.activeElement, e.button);
+  e.button.click(); await flush(); root = walk(e.boardSlot).find(n => n.className === 'v2-group-talk');
+  toPair(root, context); toTopic(root); action(root, 'pair-timer-start').click();
+  e.cleanups.forEach(fn => fn()); const snapshot = serialize(root); context.mock.timers.tick(70000);
+  assert.deepEqual(serialize(root), snapshot);
 });

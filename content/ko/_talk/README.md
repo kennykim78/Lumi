@@ -5,6 +5,7 @@
 | `today-talk.json` | `web/screens/v2-today-talk.js` | Existing today conversation. |
 | `friend-talk.json` | `web/friendTalk.js`, `web/screens/v2-friend-talk.js` | F1/F2 only. Korean solo friend face behind `v2FriendTalk`, false in code and both country configs. |
 | `group-talk.json` | `web/groupTalk.js`, `web/screens/v2-group-talk.js` | G1/G2 only. Korean host board with at least three births; `v2GroupTalk` false in code and every country config. |
+| `group-talk.json` (`pair.*`) | `web/groupPair.js`, `web/screens/v2-group-talk.js` | P1/P2 only. `v2GroupPair` defaults to false; no locale enablement or Vietnamese pair copy. |
 
 `v2friendtalk` is registered in both i18n files. The Vietnamese subtree is an
 intentional Korean placeholder pending **V1**; Vietnamese screens cannot enter
@@ -47,3 +48,22 @@ indexes are non-display schema metadata. `v2grouptalk` is registered in ko/vi;
 the vi copy and `loadGroupTalkPack('vi')` intentionally use Korean until V1.
 The next-game notice returns to the board. G3 enablement and V1 translation
 remain outside this slice. Browser fidelity is separate from DOM test coverage.
+
+P1/P2 add the planned two-volunteer conversation to the result's next-game button.
+The existing friend chat's two dice and pip dimensions are reused with app tokens.
+Compared with that existing mock/implementation, the new flow adds explicit name
+selection, one roll per person, a fixed one-minute timer and an early-stop action.
+Selected names have pressed states, dice wait for their turn, and controls remain
+at least 44px high. At widths up to 280px, pair grids become a single column.
+These are implementation comparisons; Chromium screenshots and visual fidelity
+at 240px and 360px remain unverified in this sandbox.
+
+`pairDice([idA, idB], when)` sorts the ids and uses only `groupDice:`; faces are 0..5.
+Their sum modulo six selects one of six reviewed topics. Closing copy uses the
+existing element relation and has no score or missing-birth fallback. All pair
+keys are required, so an incomplete pack (including vi) keeps the old next notice.
+No pair state is persisted or requested; dispose clears the timer and selections.
+`web/groupPair.test.js` reviews every topic/closing, and `web/v2GroupTalk.test.js`
+covers the complete flow and flag-off serialized DOM equivalence through next.
+The module is reached through the existing dynamic group screen import; the
+preload generator excludes this lazy graph, so it adds no eager preload row.

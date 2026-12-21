@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeGroupPair } from './0542-group-pair.mjs';
 
 export const vietnameseTalkHash = source => createHash('sha256').update(source).digest('hex');
 export const vietnameseTalkRows = JSON.parse(readFileSync(new URL('./fixtures/0541-vietnamese-talk.json', import.meta.url), 'utf8'));
 
 export function beforeVietnameseTalk(file, source, { ifCurrent = false } = {}) {
+  source = beforeGroupPair(file, source, { ifCurrent: true });
   const row = vietnameseTalkRows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

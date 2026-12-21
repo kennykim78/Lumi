@@ -64,7 +64,8 @@ test('every question has an exact, manually reviewed positive or neutral wording
   assert.deepEqual(actual, reviewed, 'Unreviewed question: manual positive/neutral review required');
   assert.equal(Object.keys(reviewed).length, Object.values(QUESTIONS).flat().length);
   assert.equal(groupPackReady(pack), true);
-  for (const key of Object.keys(pack)) { const incomplete = { ...pack }; delete incomplete[key]; assert.equal(groupPackReady(incomplete), false, key); }
+  // P1 pair keys have their own fail-closed gate; the original group stays usable without them.
+  for (const key of Object.keys(pack).filter(key => !key.startsWith('pair.'))) { const incomplete = { ...pack }; delete incomplete[key]; assert.equal(groupPackReady(incomplete), false, key); }
   assert.equal(groupPackReady({ ...pack, 'q.same.0.guess.water': '' }), false);
   assert.equal(groupPackReady({ ...pack, 'q.praise.0.element': 7 }), false);
   assert.equal(groupPackReady({ ...pack, 'q.praise.0.element': 'wood,wood,earth,fire,water' }), false);

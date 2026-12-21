@@ -6579,7 +6579,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           }));
           groupHost = el('div', 'stack');
           const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);
-          const root = await mountGroupTalk({ host: groupHost, members, onBack: () => {
+          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: () => {
             groupHost.remove(); groupHost = null; groupRoot = null;
             for (const [node, hidden] of previous) node.hidden = hidden;
             groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();

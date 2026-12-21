@@ -1,6 +1,8 @@
 import { t, getLanguage } from '../i18nClient.js';
 import { loadGroupTalkPack } from '../v2Pack.js';
 import { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';
+import { flag } from '../flags.js';
+import { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
 
@@ -32,6 +34,17 @@ const STYLES = `
 .v2-group-talk__count { font-size:28px; text-align:center; padding:24px 0; }
 .v2-group-talk select { width:100%; padding:12px; border:1px solid var(--color-border); border-radius:12px; color:var(--color-text); background:var(--color-surface); }
 `;
+// Added only while the pair game is visible. Keep the flag-off style node byte-identical.
+// Dice dimensions and pips follow the existing friend chat design.
+const PAIR_STYLES = `
+.v2-group-talk[data-pair] button { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.v2-group-talk[data-pair] .v2-group-talk__bubble p { min-width:0; }
+.v2-group-talk[data-pair] [aria-pressed="true"] { outline:2px solid var(--color-primary); background:var(--color-surface-alt); }
+.v2-group-talk__die { align-items:center; justify-content:center; min-width:0; min-height:128px; text-align:center; }
+.v2-group-talk__pip { display:grid; grid-template-columns:repeat(3,6px); grid-template-rows:repeat(3,6px); gap:4px; padding:10px; border:1px solid var(--color-border); border-radius:10px; }
+.v2-group-talk__pip i { width:6px; height:6px; border-radius:50%; background:var(--color-primary); }
+@media (max-width:280px) { .v2-group-talk[data-pair] .v2-group-talk__names, .v2-group-talk[data-pair] .v2-group-talk__pair { grid-template-columns:minmax(0,1fr); } }
+`;
 const text = (value, cls = '', tag = 'p') => {
   const node = document.createElement(tag); node.className = cls; node.textContent = value; return node;
 };
@@ -41,12 +54,21 @@ function button(value, action, id, cls = 'btn btn--ghost') {
 }
 
 /** Memory only. The caller supplies a room snapshot; nothing is sent or saved. */
-export async function mountGroupTalk({ host, members, onBack, pack }) {
+export async function mountGroupTalk({ host, members, onBack, pack, when }) {
   pack ??= await loadGroupTalkPack(getLanguage());
   if (!groupPackReady(pack)) return null;
   ensureV2Styles();
   const roster = members.map(m => ({ id: m.id, birth: m.birth, element: m.element,
     name: m.name || m.nickname?.trim() || t('party.anonymousMember') }));
+  const pairEnabled = flag('v2GroupPair') === true && pairPackReady(pack);
+  if (pairEnabled && when === undefined) {
+    const date = new Date(), pad = n => String(n).padStart(2, '0');
+    when = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+  const pairRoster = pairEnabled ? roster.filter(m => m.birth && typeof m.id === 'string' && m.id.trim() && closingKey(m.element, m.element)) : [];
+  const pairAvailable = pairEnabled && pairRoster.length >= 2 && new Set(pairRoster.map(m => m.id)).size === pairRoster.length
+    && pairDice(pairRoster.slice(0, 2).map(m => m.id), when) !== null;
+  let picked = [], faces = null, rolled = 0, seconds = 60, deadline = null;
   let state = { mood: null, turns: {}, used: [], results: [] }, step = 'mood', q = null, result = null;
   let timer = null, disposed = false;
   const copy = (key, values = {}) => pack[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
@@ -57,7 +79,7 @@ export async function mountGroupTalk({ host, members, onBack, pack }) {
   const leave = () => { root.dispose(); onBack(); };
   bar.appendChild(button(t('v2grouptalk.back'), leave, 'back')); root.appendChild(bar);
   const body = text('', 'v2-group-talk__body', 'div'); root.appendChild(body);
-  root.dispose = () => { disposed = true; clearTimeout(timer); state = { turns: {}, used: [], results: [] }; q = null; result = null; };
+  root.dispose = () => { disposed = true; clearTimeout(timer); state = { turns: {}, used: [], results: [] }; q = null; result = null; picked = []; faces = null; deadline = null; };
   host.appendChild(root);
   function bubble(value) {
     const node = text('', 'v2-group-talk__bubble', 'div');
@@ -65,6 +87,95 @@ export async function mountGroupTalk({ host, members, onBack, pack }) {
     node.appendChild(text(value)); body.appendChild(node);
   }
   function go(next) { if (disposed) return; clearTimeout(timer); step = next; paint(true); }
+  function pickPair() {
+    if (disposed || !pairAvailable) return;
+    picked = []; faces = null; rolled = 0; seconds = 60; deadline = null; go('pick');
+  }
+  function choose(id) {
+    if (disposed || step !== 'pick') return;
+    picked = picked.includes(id) ? picked.filter(value => value !== id) : picked.length < 2 ? [...picked, id] : [picked[0], id];
+    paint();
+    // Keep keyboard focus on the same name while selection updates.
+    body.querySelector(`[data-group-action="pair-member-${pairRoster.findIndex(m => m.id === id)}"]`)?.focus();
+  }
+  function startPair() {
+    if (disposed || step !== 'pick' || picked.length !== 2) return;
+    faces = pairDice(picked, when); rolled = 0;
+    if (faces) go('dice');
+  }
+  function rollPair(index) {
+    if (disposed || step !== 'dice' || index !== rolled) return;
+    rolled += 1;
+    if (rolled === 2) go('topic'); else paint(true);
+  }
+  function finishPair() {
+    if (disposed || step !== 'topic' || deadline === null) return;
+    deadline = null; go('close');
+  }
+  function startMinute() {
+    if (disposed || step !== 'topic' || deadline !== null) return;
+    deadline = Date.now() + 60000; paint(true);
+    const live = body.querySelector('[data-pair-seconds]');
+    const tick = () => {
+      if (disposed || step !== 'topic' || deadline === null) return;
+      seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (seconds === 0) { finishPair(); return; }
+      live.textContent = copy('pair.seconds', { seconds }); timer = setTimeout(tick, 1000);
+    };
+    timer = setTimeout(tick, 1000);
+  }
+  function pairDiceSlots() {
+    const dice = text('', 'v2-group-talk__pair', 'div');
+    picked.forEach((id, index) => {
+      const slot = text('', 'v2-group-talk__die', 'div');
+      slot.appendChild(text(pairRoster.find(m => m.id === id).name, '', 'strong'));
+      if (index < rolled) {
+        const pips = text('', 'v2-group-talk__pip', 'span'); pips.setAttribute('aria-hidden', 'true');
+        for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][faces[index]]) {
+          const pip = document.createElement('i'); pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`; pips.appendChild(pip);
+        }
+        slot.appendChild(pips); slot.appendChild(text(copy('pair.face', { count: faces[index] + 1 })));
+      } else {
+        const roll = button(copy('pair.roll'), () => rollPair(index), `pair-roll-${index}`, 'btn btn--primary');
+        roll.disabled = index !== rolled; slot.appendChild(roll);
+        if (index !== rolled) slot.appendChild(text(copy('pair.waiting'), 'v2-group-talk__note'));
+      }
+      dice.appendChild(slot);
+    });
+    body.appendChild(dice);
+  }
+  function paintPair() {
+    body.appendChild(text(copy('pair.title'), 'v2-group-talk__question', 'h3'));
+    if (step === 'pick') {
+      bubble(copy('pair.pick'));
+      const choices = text('', 'v2-group-talk__names', 'div');
+      pairRoster.forEach((m, index) => {
+        const choice = button(m.name, () => choose(m.id), `pair-member-${index}`, 'v2-group-talk__choice');
+        choice.setAttribute('aria-pressed', String(picked.includes(m.id))); choices.appendChild(choice);
+      });
+      body.appendChild(choices);
+      const status = text(copy('pair.picked', { count: picked.length }), 'v2-group-talk__note'); status.setAttribute('role', 'status'); body.appendChild(status);
+      const start = button(copy('pair.start'), startPair, 'pair-start', 'btn btn--primary'); start.disabled = picked.length !== 2; body.appendChild(start);
+      body.appendChild(button(copy('pair.skip'), () => go('kind'), 'pair-skip'));
+    } else if (step === 'dice') {
+      bubble(copy('pair.dice')); pairDiceSlots();
+    } else if (step === 'topic') {
+      pairDiceSlots(); bubble(copy('pair.topic'));
+      const topic = text(copy(pairTopic(faces)), 'v2-group-talk__card v2-group-talk__question'); body.appendChild(topic);
+      const live = text(copy('pair.seconds', { seconds }), 'v2-group-talk__count');
+      live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true'); live.setAttribute('data-pair-seconds', ''); body.appendChild(live);
+      body.appendChild(deadline === null
+        ? button(copy('pair.timerStart'), startMinute, 'pair-timer-start', 'btn btn--primary')
+        : button(copy('pair.stop'), finishPair, 'pair-stop', 'btn btn--primary'));
+    } else if (step === 'close') {
+      const [a, b] = picked.map(id => pairRoster.find(m => m.id === id));
+      bubble(copy(closingKey(a.element, b.element)));
+      body.appendChild(text(copy('pair.note'), 'v2-group-talk__note'));
+      body.appendChild(button(copy('pair.another'), pickPair, 'pair-another', 'btn btn--primary'));
+      body.appendChild(button(copy('pair.kinds'), () => go('kind'), 'pair-kinds'));
+      body.appendChild(button(copy('pair.board'), leave, 'pair-board'));
+    }
+  }
   function ask(kind = state.kind) {
     const next = nextQuestion(state, kind, pack); if (!next) return;
     state = next.state; q = next.question; result = null; go('question');
@@ -107,7 +218,12 @@ export async function mountGroupTalk({ host, members, onBack, pack }) {
   }
   function paint(focus = false) {
     body.replaceChildren(); root.setAttribute('data-group-step', step);
-    if (step === 'mood') {
+    const inPair = pairAvailable && ['pick', 'dice', 'topic', 'close'].includes(step);
+    if (inPair) root.setAttribute('data-pair', ''); else root.removeAttribute('data-pair');
+    style.textContent = inPair ? STYLES + PAIR_STYLES : STYLES;
+    if (inPair) {
+      paintPair();
+    } else if (step === 'mood') {
       bubble(copy('open'));
       const people = text('', 'v2-group-talk__members', 'div');
       for (const m of roster) people.appendChild(text(m.name, 'v2-group-talk__member', 'span'));
@@ -178,7 +294,7 @@ export async function mountGroupTalk({ host, members, onBack, pack }) {
         panel.appendChild(text(copy('soFar', tally(state)), 'v2-group-talk__note')); body.appendChild(panel);
         body.appendChild(button(t('v2grouptalk.again'), () => ask(), 'again', 'btn btn--primary'));
         body.appendChild(button(t('v2grouptalk.changeKind'), () => go('kind'), 'changeKind'));
-        body.appendChild(button(t('v2grouptalk.nextGame'), () => go('next'), 'nextGame'));
+        body.appendChild(button(t('v2grouptalk.nextGame'), () => pairAvailable ? pickPair() : go('next'), 'nextGame'));
       }
     }
     if (focus) { body.setAttribute('tabindex', '-1'); body.focus({ preventScroll: true }); }
