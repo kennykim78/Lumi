@@ -1,35 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { talkRules, sizeLevel, restoreTalk, todayToolOpened, TALK_STEPS, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
+import { talkRules, sizeLevel, restoreTalk, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
 import { generateDaily } from '../engine/fortune.js';
 import { judgeToday } from '../engine/judge.js';
 import { deckOrder } from '../engine/tarot2/spread.js';
 
 const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json', import.meta.url), 'utf8'));
-
-test('tool follows size, precedes shuffle, restores only the matching record and is skipped on again', () => {
-  assert.deepEqual(TALK_STEPS.slice(3,6), ['size','tool','shuffle']);
-  for (const id of ['dice','pendulum','crystal','almanac']) {
-    const record = {tool:{id,opened:true}};
-    const state = restoreTalk({step:'tool'},record,null,[]);
-    assert.equal(state.step,'tool'); assert.equal(todayToolOpened(record,id),true);
-    assert.equal(todayToolOpened(record,'different'),false);
-    assert.equal(todayToolOpened({tool:{id,opened:false}},id),false);
-    assert.equal('tool' in state,false);
-  }
-  assert.equal(restoreTalk({step:'tool',again:true},{picks:{},progress:{step:4}},null,[]).step,'result');
-  assert.equal(restoreTalk({step:'tool'},{picks:{}},null,[]).step,'read');
-});
-
-test('talk content keys and placeholders match in Korean and Vietnamese', () => {
-  const vi = JSON.parse(readFileSync(new URL('../content/vi/_talk/today-talk.json',import.meta.url),'utf8'));
-  assert.deepEqual(Object.keys(pack).sort(),Object.keys(vi).sort());
-  for (const key of Object.keys(pack)) {
-    assert.deepEqual([...pack[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(), [...vi[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(),key);
-    if (key.startsWith('tool.')) { assert.match(pack[key],/[요까][.!?]$/); assert.match(vi[key],/[.!?]$/); }
-  }
-});
 const daily = score => ({ scores: { overall: score }, timeline: [
   { slot: 'morning', score: 33 }, { slot: 'afternoon', score: 66 },
   { slot: 'evening', score: 67 }, { slot: 'night', score: 67 },

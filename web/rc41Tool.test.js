@@ -35,7 +35,7 @@ test('B: the twelve displayed faces end on exactly branch 0..11; no random sourc
 test('주사위 결과 문장은 카드에만 보이고, 「다음 카드」는 v2 주 버튼 색을 쓴다', async () => {
   const { readFileSync } = await import('node:fs');
   const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
-  assert.match(read('./todayTool.js'), /toolLive\.className \+= ' sr-only';\s*toolLive\.textContent = restoring/);
+  assert.match(read('./screens/v2-today-steps.js'), /toolLive\.className \+= ' sr-only';\s*toolLive\.textContent = restoring/);
   const rule = read('../public/assets/v2-today.css').match(/\.v2-steps--today \.rc41-next-card \{[^}]*\}/)[0];
   assert.ok(rule.includes('background: var(--v2-cta-bg);'));
 });

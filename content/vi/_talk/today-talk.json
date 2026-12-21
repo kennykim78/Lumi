@@ -85,13 +85,5 @@
   "again.intro": "Được rồi. Mình giữ nguyên ba lá bạn đã chọn và đọc lại theo nỗi lo khác.",
   "ask.question": "Việc lần trước bạn chọn là “{todo}”. Bạn đã làm chưa?",
   "ask.done": "Bạn làm tốt lắm. Hoàn thành được một việc nhỏ cũng là điều đáng quý.",
-  "ask.notYet": "Không sao. Khi nào rảnh, bạn làm từ từ cũng được.",
-  "tool.handover": "Trước khi chọn bài, hãy thử công cụ hôm nay là {tool}. Bạn có thể bỏ qua bước này.",
-  "tool.skip": "Tôi muốn bỏ qua bước này.",
-  "tool.continue": "Tôi muốn chọn bài tiếp.",
-  "tool.echo": "Hãy nghĩ đến điều khiến bạn lo về chủ đề {topic}.",
-  "tool.echoDay": "Hãy nghĩ đến điều khiến bạn bận tâm hôm nay.",
-  "tool.signal": "Tín hiệu của công cụ được đọc là “{signal}”.",
-  "tool.result": "Công cụ hôm nay là {tool}. Tín hiệu được đọc là “{signal}”.",
-  "tool.diceFixed": "Mặt xúc xắc được định sẵn theo ngày hôm nay, nên lắc lại vẫn ra cùng một mặt."
+  "ask.notYet": "Không sao. Khi nào rảnh, bạn làm từ từ cũng được."
 }

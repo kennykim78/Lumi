@@ -20375,15 +20375,7 @@
       "/again.intro": "sentence",
       "/ask.question": "sentence",
       "/ask.done": "sentence",
-      "/ask.notYet": "sentence",
-      "/tool.handover": "sentence",
-      "/tool.skip": "sentence",
-      "/tool.continue": "sentence",
-      "/tool.echo": "sentence",
-      "/tool.echoDay": "sentence",
-      "/tool.signal": "sentence",
-      "/tool.result": "sentence",
-      "/tool.diceFixed": "sentence"
+      "/ask.notYet": "sentence"
     }
   },
   "violations": [

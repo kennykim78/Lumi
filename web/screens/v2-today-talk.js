@@ -2,8 +2,7 @@ import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
-import { TALK_TONES, TALK_TOPICS, restoreTalk, talkRules, todayToolOpened } from '../todayTalk.js';
-import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
+import { TALK_TONES, TALK_TOPICS, restoreTalk, talkRules } from '../todayTalk.js';
 import { cardBack, cardImage, readingView, selectionView, rc41Line, rc41Text, RC41_POSITION_KEYS } from '../rc41Cards.js';
 import { sectionIcon } from '../ui/sectionIcon.js';
 import { Mascot } from '../ui/mascot.js';
@@ -62,10 +61,6 @@ const STYLES = `
 .v2-talk .rc41-selection .v2-step__back { width:100%; height:auto; aspect-ratio:2 / 3.36; }
 .v2-talk .rc41-reader, .v2-talk .rc41-selection { min-width:0; max-width:100%; }
 .v2-talk .rc41-flip { max-width:100%; }
-.v2-talk__tool { display:flex; flex-direction:column; align-items:center; gap:10px; min-width:0; }
-.v2-talk__tool .rc41-tool-surface { margin:0; }
-.v2-talk__tool .rc41-tool-help, .v2-talk__tool-echo { text-align:center; font-size:14px; }
-.v2-talk__tool-line { padding:10px 14px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
 `;
 
 const clear = node => { while (node.children.length) node.removeChild(node.children[0]); };
@@ -77,7 +72,7 @@ function button(text, action, cls = 'btn btn--ghost') {
 }
 
 /** Mount over the existing result. No answers cross into engine inputs or telemetry. */
-export function mountTodayTalk({ body, steps, person, when, saved, daily, getReading, tool, onLegacy, onSeen, resultExtras }) {
+export function mountTodayTalk({ body, steps, person, when, saved, daily, getReading, onLegacy, onSeen, resultExtras }) {
   ensureV2Styles();
   steps.forEach(step => { step.hidden = true; });
   const root = line('', 'v2-talk', 'section');
@@ -104,11 +99,10 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), pack[key]);
   };
   const slotName = slot => t(SLOT_KEYS[slot]);
-  const bubble = (text, parent = history) => {
+  const bubble = text => {
     const node = line('', 'v2-talk__bubble', 'div');
     node.appendChild(Mascot({ kind: 'moon', size: 32, label: t('v2talk.yeona') }));
-    node.appendChild(line(text)); parent.appendChild(node);
-    return node;
+    node.appendChild(line(text)); history.appendChild(node);
   };
   const mine = text => history.appendChild(line(text, 'v2-talk__me'));
   function advance(step, patch = {}) {
@@ -217,10 +211,6 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
         else block.appendChild(line(text[name]));
       }
       result.appendChild(block);
-      if (name === 'answer' && todayToolOpened(record(), tool?.id)) {
-        const toolLine = line(copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) }), 'v2-talk__tool-line');
-        toolLine.setAttribute('data-block', 'tool'); result.appendChild(toolLine);
-      }
     }
     active.appendChild(result);
     const seen = reading ? onSeen?.(reading.final) : null;
@@ -231,7 +221,6 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
   }
   function paint(focus = false) {
     const turn = ++revision;
-    let focusTarget = null;
     clear(history); clear(active);
     root.setAttribute('data-talk-step', state.step);
     skip.hidden = state.step === 'pick' || state.step === 'result';
@@ -250,9 +239,9 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
       }
       if (state.topic) { mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[state.topic]) })); bubble(copy(`echo.${state.topic}`)); }
       if (state.slot) { mine(rc41Text('v2talk.whenReply', { slot: slotName(state.slot) })); bubble(copy(`slot.${model.level}`, { slot: slotName(state.slot) })); }
-      if (['tool', 'shuffle', 'pick', 'read'].includes(state.step)) mine(state.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: state.size }));
+      if (['shuffle', 'pick', 'read'].includes(state.step)) mine(state.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: state.size }));
       const promptKeys = { tone: 'v2talk.toneQuestion', topic: 'v2talk.topicQuestion', when: 'v2talk.whenQuestion', size: 'v2talk.sizeQuestion', shuffle: 'v2talk.shuffleQuestion', pick: 'v2talk.pickQuestion', read: 'v2talk.readQuestion' };
-      if (state.step !== 'tool') active.appendChild(line(t(promptKeys[state.step]), 't-h2', 'h2'));
+      active.appendChild(line(t(promptKeys[state.step]), 't-h2', 'h2'));
       if (state.step === 'tone') tones(active, true);
       if (state.step === 'topic') {
         const choices = line('', 'v2-talk__topics', 'div');
@@ -278,37 +267,8 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
         const ends = line('', 'v2-talk__ends', 'div');
         ends.appendChild(line(t('v2talk.sizeLow'), '', 'span')); ends.appendChild(line(t('v2talk.sizeHigh'), '', 'span'));
         active.appendChild(input); active.appendChild(ends); active.appendChild(value);
-        active.appendChild(button(t('v2talk.continue'), () => advance(state.again ? 'result' : 'tool', { size: Number(input.value) }), 'btn btn--primary'));
-        active.appendChild(button(t('v2talk.skipSize'), () => advance(state.again ? 'result' : 'tool', { size: null }), 'btn btn--ghost v2-talk__skip-size'));
-      }
-      if (state.step === 'tool') {
-        bubble(copy('tool.handover', { tool: todayToolName(tool.id) }), active);
-        const host = line('', 'v2-talk__tool', 'div'); active.appendChild(host);
-        focusTarget = host;
-        host.appendChild(line(copy(state.topic ? 'tool.echo' : 'tool.echoDay', { topic: state.topic ? t(TOPIC_KEYS[state.topic]) : '' }), 'v2-talk__tool-echo'));
-        const pass = button(copy('tool.skip'), () => advance('shuffle'), 'btn btn--ghost v2-talk__skip-tool');
-        let mounted;
-        let opened = false;
-        const onOpened = reaction => {
-          if (turn !== revision || opened) return;
-          opened = true; pass.hidden = true;
-          if (mounted) mounted.react.hidden = true;
-          const parts = [];
-          if (tool.id === 'dice') parts.push(rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(reaction.branch) }), copy('tool.diceFixed'));
-          if (todayToolSignal(reaction) !== reaction.interp) parts.push(copy('tool.signal', { signal: todayToolSignal(reaction) }));
-          parts.push(reaction.interp);
-          const reply = bubble(parts.join(' '), active);
-          reply.setAttribute('data-tool-reaction', tool.id); reply.setAttribute('role', 'status');
-          // Keep the continuation after the reply when an asynchronous animation finishes.
-          if (mounted) { active.removeChild(mounted.toNext); active.appendChild(mounted.toNext); }
-        };
-        mounted = tool.mount(host, onOpened);
-        mounted.react.hidden = true;
-        host.appendChild(pass);
-        mounted.toNext.textContent = copy('tool.continue');
-        mounted.toNext.className = 'btn btn--primary v2-talk__tool-next';
-        mounted.toNext.addEventListener('click', () => { if (turn === revision && opened) advance('shuffle'); });
-        active.appendChild(mounted.toNext);
+        active.appendChild(button(t('v2talk.continue'), () => advance(state.again ? 'result' : 'shuffle', { size: Number(input.value) }), 'btn btn--primary'));
+        active.appendChild(button(t('v2talk.skipSize'), () => advance(state.again ? 'result' : 'shuffle', { size: null }), 'btn btn--ghost v2-talk__skip-size'));
       }
       if (state.step === 'shuffle') {
         const shuffle = button('', () => {
@@ -338,7 +298,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
       }
     }
     if (focus) {
-      const heading = active.querySelector('.t-h2') || focusTarget;
+      const heading = active.querySelector('.t-h2');
       if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); heading.scrollIntoView?.({ block: 'start' }); }
     }
   }
