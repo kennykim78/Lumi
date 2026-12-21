@@ -38,6 +38,7 @@ const STYLES = `
 .v2-talk__topics button { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 8px; }
 .v2-talk__strip { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .v2-talk__strip button { font-size:14px; }
+@media (max-width: 279px) { .v2-talk__strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .v2-talk__size { width:100%; accent-color:var(--color-primary); }
 .v2-talk__ends { display:flex; justify-content:space-between; font-size:14px; }
 .v2-talk__todo, .v2-talk__reply { display:flex; flex-direction:column; gap:8px; }

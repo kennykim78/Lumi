@@ -145,11 +145,15 @@
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
     "reverse": [
       [
+        ".v2-talk__strip button { font-size:14px; }\n@media (max-width: 279px) { .v2-talk__strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }\n",
+        ".v2-talk__strip button { font-size:14px; }\n"
+      ],
+      [
         "active.appendChild(mounted.toNext); }\n          // The pressed tool button is hidden now: keep keyboard users on the next step.\n          if (mounted && document.activeElement === document.body) mounted.toNext.focus({ preventScroll: true });\n",
         "active.appendChild(mounted.toNext); }\n"
       ]
     ],
-    "afterSha256": "6e4225fc5a1904b7acd88f3b0d0c27018559097fda3b624cf03a77f2a6b846d5"
+    "afterSha256": "03fe8762d3c9a02ddbb62d7f82c74843380348e5d197ce0ab31c08a6fb87a5a4"
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
