@@ -5196,3 +5196,8 @@ body.has-tabbar .install-banner {
 
 /* vi 소개팅 다섯 면 — 이름이 길어 44px 칸에서는 낱말 가운데가 잘린다. */
 :lang(vi) [data-axis-label] { width: 96px !important; flex: none; }
+
+/* 240px (150% zoom): the four home category tiles wrap to two columns instead of pushing the page sideways. */
+@media (max-width: 279px) {
+  div:has(> button[data-act="category"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}

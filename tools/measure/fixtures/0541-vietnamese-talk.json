@@ -70,5 +70,15 @@
         ".v2-group-result .v2-today-result__hero-top > svg { align-self: center; }\n"
       ]
     ]
+  },
+  "public/assets/base.css": {
+    "beforeSha256": "7ecb818f45fd054425285222bd9efc796e8beeecd03a1bd4842605d70f517c13",
+    "afterSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
+    "reverse": [
+      [
+        ":lang(vi) [data-axis-label] { width: 96px !important; flex: none; }\n\n/* 240px (150% zoom): the four home category tiles wrap to two columns instead of pushing the page sideways. */\n@media (max-width: 279px) {\n  div:has(> button[data-act=\"category\"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }\n}\n",
+        ":lang(vi) [data-axis-label] { width: 96px !important; flex: none; }\n"
+      ]
+    ]
   }
 }
