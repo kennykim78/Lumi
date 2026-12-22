@@ -10,6 +10,7 @@ import { whoTag } from './handover.js';
 import { openSheet } from './sheet.js';
 import { openIdealBattle } from './ideal-battle.js';
 import { chipArt, coverArt, howArt, kindArt, pictureArt, spicyArt, PICTURE_NAMES } from './ideal-type-art.js';
+import { keepAwake } from './awake.js';
 
 /* [fewest, most] chips of the categories that need a "next" button; the others take one tap. */
 const SEVERAL = { strength: [3, 3], flaw: [1, 2], close: [1, 2] };
@@ -62,6 +63,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;
 
   ensureIdealStyles(doc);
+  keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);

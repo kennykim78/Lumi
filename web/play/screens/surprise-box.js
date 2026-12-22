@@ -11,6 +11,7 @@ import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
 import { openSheet } from './sheet.js';
 import { boxIcon, burstArt, callIcon, closedBox, coverArt, howArt, knownBox, pileArt, specialArt, wonArt } from './surprise-box-art.js';
+import { keepAwake } from './awake.js';
 
 const COUNT_WORDS = 10;
 /* With this many boxes or fewer a win is a comeback (frame 128). */
@@ -63,6 +64,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   let state = null, called = {};
 
   ensureBoxStyles(doc);
+  keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);

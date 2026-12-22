@@ -4,6 +4,7 @@
 import { createRound, isExploded, paceAt, pass, targets, tick, summary } from '../rules/bomb.js';
 import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
+import { keepAwake } from './awake.js';
 
 /* The demo of frame 24: 16 s loop, slow until 6 s, fast until 10 s, slow again until 16 s. */
 export const DEMO_PACE = Object.freeze({ fastAt: Object.freeze([6000, 6000]), fastFor: Object.freeze([4000, 4000]) });
@@ -147,6 +148,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
   let round = null, question = '', startedAt = 0, lastTick = 0;
 
   ensureBombStyles(doc);
+  keepAwake(shell, doc);
   shell.onCleanup(() => effects.close?.());
 
   const el = (tag, className = '', text = '') => {

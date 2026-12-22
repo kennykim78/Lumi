@@ -15,6 +15,7 @@ import { openSheet } from './sheet.js';
 import { dealArt, hidingScene, nightScene, roleArt, RULE_ART } from './mafia-art.js';
 import { openDay } from './mafia-day.js';
 import { openMafiaEnd } from './mafia-end.js';
+import { keepAwake } from './awake.js';
 
 export const SCENE_MS = 3000;
 const HOLD_KEYS = [' ', 'Enter'];
@@ -64,6 +65,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   let state = null, taps = {}, asked = {}, draw = null, lines = null;
 
   ensureStyles(doc);
+  keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);
