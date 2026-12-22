@@ -161,6 +161,40 @@
 @keyframes play-turn { 0%, 70% { transform: none; } 90%, 100% { transform: rotate(180deg); } }
 @keyframes play-nudge { 0%, 14%, 100% { transform: none; } 4% { transform: rotate(-7deg) scale(1.06); } 9% { transform: rotate(6deg) scale(1.06); } }
 
+/* Shared ending (frames 11-15, 18, 19) and the gathered page (frame 105). */
+.play-root .art > svg[viewBox="0 0 48 48"] { animation: play-rockabit 4s ease-in-out infinite; }
+.play-root .dots { display: flex; justify-content: center; gap: 7px; }
+.play-root .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+.play-root .dots .on { width: 20px; border-radius: 4px; background: var(--primary); }
+.play-root .secret { align-self: center; min-height: 48px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 999px; background: var(--surface); color: var(--primary); font-weight: 600; animation: play-peekbtn 5s ease-in-out infinite; }
+.play-root .sum { display: flex; flex-direction: column; gap: 14px; }
+.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .whos [aria-pressed="true"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }
+.play-root .shead { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; }
+.play-root .shead svg { flex: none; }
+.play-root .shead h3 { font-size: 21px; line-height: 29px; font-weight: 600; }
+.play-root .shead p { color: var(--muted); line-height: 22px; }
+.play-root .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
+.play-root .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
+.play-root .rows { display: flex; flex-direction: column; }
+.play-root .rows li { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.play-root .rows li:first-child { border-top: 0; padding-top: 0; }
+.play-root .rows li:last-child { padding-bottom: 0; }
+.play-root .rows .pic { display: flex; justify-content: center; align-items: center; }
+.play-root .rows small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .rows strong { display: block; font-weight: 600; line-height: 23px; }
+.play-root .privy { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 16px; border: 1px dashed var(--primary); border-radius: 22px; background: var(--primary-soft); color: var(--text); text-align: left; }
+.play-root .privy b { display: block; font-weight: 600; }
+.play-root .privy small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .say { padding: 14px; border-radius: 16px; background: var(--a-t); font-size: 17px; line-height: 26px; font-weight: 600; text-align: center; }
+.play-root .luck { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.play-root .luck > span { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--sunken); font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .luck b { display: block; color: var(--text); font-size: 15px; line-height: 21px; font-weight: 600; }
+.play-root .luck i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 28px; }
+@keyframes play-rockabit { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes play-peekbtn { 0%, 80%, 100% { transform: none; } 86%, 94% { transform: rotate(-1.5deg); } 90% { transform: rotate(1.5deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
 }

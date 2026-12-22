@@ -261,3 +261,34 @@ export function prop(name, size = {}) {
   const [w0, h0, width, height, body] = PROPS[name];
   return svg(w0, h0, size.width ?? width, size.height ?? height, body);
 }
+
+const solo = (transform, delay, name) => at(transform, move('mv', delay, FACES[name]));
+/* The pictures of frames 12-18 with the players' own faces. kind: [viewBox width, height, body(names)].
+ * group: me first, then up to three others. spark and heart: two names. good and snack: me. */
+const ENDS = {
+  group: [300, 170, ([me, ...others]) => '<ellipse cx="150" cy="152" rx="130" ry="13" fill="var(--tint)"/>'
+    + others.slice(0, 3).map((name, i) => solo(['translate(8 58) scale(1.3)', 'translate(214 58) scale(1.3)', 'translate(118 -6) scale(1)'][i], ['3.07', '3.80', '4.53'][i], name)).join('')
+    + solo('translate(99 54) scale(1.9)', '0.26', me)],
+  spark: [280, 150, ([a, b]) => pair(a, '0.99', b, '1.72') + spark],
+  heart: [280, 150, ([a, b]) => pair(a, '2.45', b, '3.18') + at('translate(140 42) scale(2.1)', beatHeart('3.91'))],
+  good: [260, 180, ([me]) => disc(130, 90, 84, 'a-t') + move('spin', '4.64', HALO_RAYS) + solo('translate(86 46) scale(1.65)', '0.37', me)],
+  snack: [260, 180, ([me]) => disc(130, 90, 84, 'b-t') + solo('translate(76 28) scale(2)', '2.56', me)
+    + '<path d="M150 128q-4-12 4-12t6 12l1 20q-2 12-14 10-14-3-12-14l5-8Z" fill="var(--wood)"/>'],
+};
+
+/** An ending picture with the faces of the people in it. */
+export function endArt(kind, names) {
+  for (const name of names) if (!Object.hasOwn(FACES, name)) throw new Error(`play art: unknown face "${name}"`);
+  const [w, h, body] = ENDS[kind];
+  return svg(w, h, w, h, body(names));
+}
+
+/* Sun of the day box on the gathered pages. */
+const DAY_SUN = [
+  'M27.0 9.0L27.0 3.0', 'M39.7 14.3L44.0 10.0', 'M45.0 27.0L51.0 27.0', 'M39.7 39.7L44.0 44.0',
+  'M27.0 45.0L27.0 51.0', 'M14.3 39.7L10.0 44.0', 'M9.0 27.0L3.0 27.0', 'M14.3 14.3L10.0 10.0',
+].map((d) => `<path d="${d}" stroke="var(--mascot-sun-ray)" stroke-width="4" stroke-linecap="round"/>`).join('');
+
+export function daySun() {
+  return svg(54, 54, 32, 32, move('spin', '1.83', DAY_SUN) + disc(27, 27, 13, 'mascot-sun-body'));
+}
