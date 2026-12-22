@@ -3,6 +3,14 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "            const box = event.currentTarget.parentElement;\n            copyToClipboard(ctx.signal.ment).then((ok) => {\n              if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();\n              if (ok) return toast(t('signal.action.copied'));\n              // Shown in place: the failure text is too long for the two-line toast at 240px.\n              const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));\n              note.setAttribute('role', 'alert');\n              box.after(note);\n            });\n",
+        "            copyToClipboard(ctx.signal.ment);\n"
+      ],
+      [
+        "        onCopyMent: (event) => {\n",
+        "        onCopyMent: () => {\n"
+      ],
+      [
         "  return { rows, lineMissing: !deltaPack };\n",
         "  return { rows };\n"
       ],
@@ -355,7 +363,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "bd94d70338540f9b21a63ab20c7c7feb7f537838098c12040b6383463f174fb0"
+    "afterSha256": "a87375566e0f579c4beaaf95d03767a87ddb2d53cfa525ee023904765d281b68"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -439,6 +447,10 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        "/* 240px: the birth date gets its own line under the label, so it does not break mid-value. */\n@media (max-width: 279px) {\n  .settings-edit .settings-row[data-row=\"birth\"] { flex-wrap: wrap; }\n  .settings-edit .settings-row[data-row=\"birth\"] .settings-row__label { flex-basis: 100%; }\n  .settings-edit .settings-row[data-row=\"birth\"] .settings-row__value { max-width: calc(100% - var(--space-xl)); }\n}\n",
+        ""
+      ],
+      [
         ".person-detail-head > .stack { min-width: 0; overflow-wrap: anywhere; }\n.person-detail-head > .person-edit-btn { margin-left: auto; }\n.person-edit-btn { flex: none; padding-inline: var(--space-md); }\n",
         ""
       ],
@@ -495,7 +507,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "0936ea119676d5b15b3d90e98158564200ad1bd1292cee3110d3e9a58620a27d"
+    "afterSha256": "f48736b737d0331a9b2839893a1ac3f3deaa7a74aca136fe8c7934b49922bc95"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",

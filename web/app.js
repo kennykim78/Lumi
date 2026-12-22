@@ -7300,9 +7300,17 @@ function renderPersonDetail(id) {
         onOpenCurious: () => {
           if (curiousHold) holdCoupleScene(`person:${decodedId}`, null, '', CURIOUS_ENTRY_HASH, curiousHold);
         },
-        onCopyMent: () => {
+        onCopyMent: (event) => {
           if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {
-            copyToClipboard(ctx.signal.ment);
+            const box = event.currentTarget.parentElement;
+            copyToClipboard(ctx.signal.ment).then((ok) => {
+              if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();
+              if (ok) return toast(t('signal.action.copied'));
+              // Shown in place: the failure text is too long for the two-line toast at 240px.
+              const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));
+              note.setAttribute('role', 'alert');
+              box.after(note);
+            });
             track('action_ment_copy', { category: fresh.relation === 'work' ? 'work' : 'friend' });
           }
         },

@@ -3078,6 +3078,12 @@ html:has(.onboarding-profile .onb-dock) {
   max-width: 50%;
   overflow-wrap: anywhere;
 }
+/* 240px: the birth date gets its own line under the label, so it does not break mid-value. */
+@media (max-width: 279px) {
+  .settings-edit .settings-row[data-row="birth"] { flex-wrap: wrap; }
+  .settings-edit .settings-row[data-row="birth"] .settings-row__label { flex-basis: 100%; }
+  .settings-edit .settings-row[data-row="birth"] .settings-row__value { max-width: calc(100% - var(--space-xl)); }
+}
 .settings-edit .settings-row[data-row]:not([data-row="delete"]) :is(.settings-row__label, .settings-row__value) {
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
