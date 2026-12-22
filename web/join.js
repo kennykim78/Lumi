@@ -1285,7 +1285,9 @@ export async function boot() {
    *   ⇒ 세션에 적어 둔 방을 꺼낸다. **두 조건을 다 본다** —
    *     ① 만료 안 된 방 핸들이 있고 ② 그 방의 `memberId` 도 있어야 한다.
    *     ②가 없으면 **다시 합류시켜야** 하고(그건 폼이다), 그때 딥링크 ctx 로 넘겨 준다. */
-  if (!roomId) {
+  /* Only on reload or Back/Forward. A normal link ("enter with code") asks for another room, so it gets the
+   * form; the stored room stays until a new join replaces it. No type from the browser = resume. */
+  if (!roomId && performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate') {
     const last = recallActiveRoom();
     if (last && recallMember(last)) {
       renderJoined(root, last);
