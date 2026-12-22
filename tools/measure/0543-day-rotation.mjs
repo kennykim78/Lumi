@@ -1,10 +1,12 @@
 // Day-rotation pack growth (work/school focus lines, school headline). Test-only exact reversal; older ledgers stay unchanged.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {beforeBandCore, beforeBandCoreSource} from './0544-band-core.mjs';
 
 export const dayRotation = JSON.parse(readFileSync(new URL('./fixtures/0543-day-rotation.json', import.meta.url), 'utf8'));
 
 export function beforeDayRotation(file, value) {
+  value = beforeBandCore(file, value); // 0544(newer layer) is reversed first.
   const v = dayRotation.version;
   // Only the registered bump is undone; any other number goes on to the strict older layers.
   if (file === v.file) return value?.[v.key] === v.after ? {...value, [v.key]: v.before} : value;
@@ -29,6 +31,7 @@ export function beforeDayRotation(file, value) {
 
 // Raw-bytes form for the byte locks: only the registered number changes, line endings stay.
 export function beforeDayRotationSource(file, source) {
+  source = beforeBandCoreSource(file, source); // 0544
   const v = dayRotation.version;
   return file === v.file ? source.replace(`"${v.key}": ${v.after},`, `"${v.key}": ${v.before},`) : source;
 }
