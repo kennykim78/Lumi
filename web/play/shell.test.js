@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { mountShell } from './shell.js';
+import { openSheet } from './screens/sheet.js';
 
 class Node {
   constructor(tag, doc) { this.tagName = tag; this.doc = doc; this.children = []; this.attrs = {}; this.listeners = {}; this.className = ''; this.textContent = ''; this.parentNode = null; }
@@ -87,6 +88,34 @@ test('back runs the screen handler, else leaves and disposes', () => {
   back.click(); back.click();
   assert.equal(exits.length, 1);
   assert.equal(host.children.length, 0);
+});
+
+test('back closes a sheet over the screen first, and a new screen forgets the sheet', () => {
+  const { doc, shell, exits } = mount();
+  let backs = 0;
+  const screen = () => shell.show({ onBack: () => backs++, paint() {} });
+  const back = () => byClass(shell.root, 'back').click();
+  screen();
+  const opener = doc.createElement('button');
+  const open = () => openSheet({ shell, doc, body: byClass(shell.root, 'body'), opener, title: 'how', content: [doc.createElement('ul')], done: 'ok' });
+  open();
+  const sheet = byClass(shell.root, 'sheet');
+  assert.deepEqual([sheet.attrs.role, sheet.attrs['aria-modal'], sheet.attrs['aria-label']], ['dialog', 'true', 'how']);
+  assert.equal(doc.activeElement.tagName, 'h3');
+  back();
+  assert.deepEqual([byClass(shell.root, 'sheet'), byClass(shell.root, 'dim'), backs], [null, null, 0]);
+  assert.equal(doc.activeElement, opener);
+  back();
+  assert.equal(backs, 1);
+  open();
+  byClass(shell.root, 'sheet').find(n => n.tagName === 'button').click();
+  assert.equal(byClass(shell.root, 'sheet'), null);
+  back();
+  assert.equal(backs, 2, 'the closed sheet takes no more presses');
+  open();
+  screen();
+  back();
+  assert.deepEqual([backs, exits.length], [3, 0]);
 });
 
 test('focus moves to the screen heading, or to the title when there is none', () => {

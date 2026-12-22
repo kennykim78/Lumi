@@ -7,6 +7,7 @@ import { PLAYERS, STEPS, average, createGame, currentTurn, giveHint, guess, isOv
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
+import { openSheet } from './sheet.js';
 
 const MIDDLE = STEPS / 2;
 const FAR = 5; // steps: the guesses are split, or a guess is the lost compass
@@ -183,8 +184,12 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
     return node;
   };
-  const show = ({ title = t('title'), tag = null, night = false, back = showStart, paint }) =>
+  let resume = null;
+  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
+  function show(options) {
+    const { title = t('title'), tag = null, night = false, paint, back = () => { resume = () => show(options); showStart(); } } = options;
     shell.show({ title, tag, night, onBack: back, paint });
+  }
   const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
   const ends = scale => {
@@ -196,27 +201,23 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   const others = () => seats.filter(seat => seat !== currentTurn(state).main);
 
   function showStart() {
-    state = null;
+    const again = resume;
+    resume = null;
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', introArt), head(t('start.head'), t('start.sub')));
-        const openSheet = () => {
-          const dim = el('div', 'dim');
-          const sheet = el('div', 'sheet');
-          sheet.setAttribute('role', 'dialog');
-          sheet.setAttribute('aria-label', t('how'));
+        const how = button(screen, 'quiet', t('how.button'), () => {
           const list = el('ul');
           ['how.hide', 'how.guess', 'how.hint', 'how.double'].forEach((key, i) =>
             add(list, add(el('li'), drawn('span', '', HOW_ICONS[i]), el('span', '', t(key)))));
-          add(sheet, el('h3', '', t('how')), list, button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); }));
-          add(body, dim, sheet);
-        };
+          openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
+        });
         add(foot, button(screen, 'btn', t('start.button'), () => {
           state = createGame({ players: seats, scales: scalesOf(pack, flags) }, random);
           showHide();
-        }), button(screen, 'quiet', t('how.button'), openSheet));
+        }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
   }
@@ -291,7 +292,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   function showPlaceMain(seat) {
     const turn = currentTurn(state);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: showHide,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, head(t('hide.head', { name: name(seat) }), t('hide.sub')), ends(turn.scale));
@@ -308,7 +309,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   function showGuess(seat) {
     const turn = currentTurn(state);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => hand(seat, showGuess),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', face(faceName(turn.main), { width: 84 })),
@@ -328,7 +329,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     const turn = currentTurn(state), steps = Object.values(state.pins), avg = average(state);
     const { hint } = giveHint(state);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => hand(seat, showHint),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         const split = Math.max(...steps) - Math.min(...steps) >= FAR;
@@ -362,7 +363,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     const turn = currentTurn(state), from = state.pins[seat], { hint, average: avg } = state;
     const room = (hint === 'left' && from > 0) || (hint === 'right' && from < STEPS);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => hand(seat, showChoice),
       paint(body, foot, screen) {
         const clue = add(el('div', 'clue'), drawn('span', '', GLASS),
           el('p', '', t(`clue.${hint}`, { name: name(turn.main) })));
@@ -386,7 +387,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   function showMove(seat) {
     const turn = currentTurn(state), from = state.pins[seat], { hint, average: avg } = state;
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => showChoice(seat),
       paint(body, foot, screen) {
         add(body, head(t(`clue.${hint}`, { name: name(turn.main) }), item(turn.scale).text), ends(turn.scale));
         const send = button(screen, 'btn', t('moved.button'), () => {
@@ -488,6 +489,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   /* Frame 114. */
   function showLost(seat, main, onward) {
     show({
+      back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', lostArt(seat)), head(t('lost.head', { name: name(seat) }), t('lost.sub', { name: name(main) })));
@@ -500,7 +502,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   function showLast() {
     const turn = currentTurn(state);
     show({
-      tag: countTag(),
+      tag: countTag(), back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', face(faceName(turn.main), { width: 96 })),
@@ -527,7 +529,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     const done = () => showSummary(main);
     const cards = typeof ending.cards === 'function' ? ending.cards(main) : ending.cards;
     show({
-      title: t('pair.title', { name: name(main) }),
+      title: t('pair.title', { name: name(main) }), back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));
@@ -549,7 +551,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     const entry = own[own.length - 1];
     show({
       title: t('sum.title'),
-      tag: countTag(),
+      tag: countTag(), back: showPair,
       paint(body, foot, screen) {
         const page = el('div', 'sum');
         const whos = el('div', 'whos');

@@ -7,6 +7,7 @@ import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
+import { openSheet } from './sheet.js';
 
 const at = name => size => prop(name, { width: size, height: size });
 const KIND_ART = { do: at('askFood'), where: size => icon('suitcase', size), how: at('askTogether'), what: size => icon('photo', size) };
@@ -92,7 +93,10 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
     return node;
   };
   const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
-  const show = ({ title = t('title'), tag = countTag(), back = showStart, paint }) =>
+  let resume = null;
+  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
+  function show(options) {
+    const { title = t('title'), tag = countTag(), paint, back = () => { resume = () => show(options); showStart(); } } = options;
     shell.show({
       title, tag, onBack: back,
       paint(body, foot, screen) {
@@ -100,11 +104,13 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         paint(body, foot, screen);
       },
     });
+  }
   const middle = body => { body.className = 'body body--mid together'; };
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
 
   function showStart() {
-    state = null;
+    const again = resume;
+    resume = null;
     show({
       back: onBack,
       paint(body, foot, screen) {
@@ -115,20 +121,15 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         wheel.setAttribute('role', 'img');
         wheel.setAttribute('aria-label', part('wheel.art'));
         add(body, wheel, head(t('start.head'), t('start.sub')));
-        const openSheet = () => {
-          const dim = el('div', 'dim');
-          const sheet = el('div', 'sheet');
-          sheet.setAttribute('role', 'dialog');
-          sheet.setAttribute('aria-label', t('how'));
+        const how = button(screen, 'quiet', t('how.button'), () => {
           const list = el('ol', 'how');
           HOW.forEach(([key, art]) => add(list, add(el('li'), drawn('span', '', icon(art)), el('span', '', t(key)))));
-          add(sheet, el('h3', '', t('how')), list, button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); }));
-          add(body, dim, sheet);
-        };
+          openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
+        });
         add(foot, button(screen, 'btn', t('start.button'), () => {
           state = createGame({ players: seats, bank: freshBank(), pair }, random);
           hand(waiting(state)[0], showPick);
-        }), button(screen, 'quiet', t('how.button'), openSheet));
+        }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
   }
@@ -157,7 +158,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   function showPick(seat) {
     let want = null, veto = null;
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => hand(seat, showPick),
       paint(body, foot, screen) {
         const send = button(screen, 'btn', t('pick.button'), () => {
           state = pick(state, seat, { want, veto }, random);
@@ -218,7 +219,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   /* Frame 161. */
   function showFinal(seat) {
     show({
-      tag: turnTag(seat, state.doubles.includes(seat) ? t('two') : null),
+      tag: turnTag(seat, state.doubles.includes(seat) ? t('two') : null), back: () => hand(seat, showFinal),
       paint(body, foot, screen) {
         middle(body);
         const send = chosen => {
@@ -292,6 +293,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   function showRoles() {
     const { guide, mood } = roles();
     show({
+      back: showReveal,
       paint(body, foot, screen) {
         middle(body);
         const spec = (art, title, sub) => add(el('div', 'spec'), art, add(el('span'), el('b', '', title), el('small', '', sub)));
@@ -324,6 +326,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   function showPromise() {
     const main = seats[0];
     show({
+      back: showRoles,
       paint(body, foot, screen) {
         middle(body);
         add(body, promiseCard());
@@ -336,7 +339,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   function showSummary() {
     const out = result(state);
     show({
-      title: t('sum.title'),
+      title: t('sum.title'), back: showPromise,
       paint(body, foot, screen) {
         const page = el('div', 'sum');
         const box = add(el('section', 'box'), add(el('h4'), drawn('span', '', prop('decide', { width: 42, height: 32 })), el('span', '', t('sum.how'))));

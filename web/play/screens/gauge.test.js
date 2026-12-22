@@ -233,6 +233,45 @@ test('with no ending: frame 117 speaks of the scale only; two players count turn
   assert.match(s.dom(), /지우 님 차례, 4판 가운데 1번째 판/);
 });
 
+test('back: a private screen to its handover, a result to the one before, and the game can be taken up again', () => {
+  const RESUME = '하던 놀이를 이어서 할게요';
+  const s = open();
+  s.next();
+  receive(s, '지우');
+  steer(s, 5, 9);
+  s.back();
+  receive(s, '지우');
+  assert.deepEqual(s.pins(), [['own', 5]]);
+  steer(s, 5, 9);
+  s.next();
+  receive(s, '서연');
+  s.back();
+  assert.equal(s.heading(), '서연 님 차례예요');
+  s.back();
+  s.tap(RESUME);
+  for (const [name, to] of [['서연', 2], ['현우', 7], ['민호', 5]]) {
+    receive(s, name);
+    steer(s, 5, to);
+    s.next();
+  }
+  receive(s, '지우');
+  s.tap('더 오른쪽이에요');
+  for (const name of ['서연', '현우', '민호']) { receive(s, name); s.tap('버틸게요'); }
+  s.next();
+  const reveal = s.body();
+  s.next();
+  assert.equal(s.heading(), '서연 님은 길 잃은 나침반!');
+  s.back();
+  assert.equal(s.body(), reveal, 'the same scores');
+  s.back();
+  assert.ok(s.button(RESUME));
+  s.next();
+  s.back();
+  s.tap(RESUME);
+  receive(s, '지우');
+  assert.deepEqual(s.pins(), [['own', 5]], 'the new game, not the left one');
+});
+
 test('romance scales only with the flag', () => {
   assert.ok(!('romance' in scalesOf(pack)));
   assert.ok(!('romance' in scalesOf(pack, { v2PlayRomance: false })));

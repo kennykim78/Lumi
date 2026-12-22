@@ -74,6 +74,14 @@
 @keyframes play-together-vs { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -50%) scale(1.12) rotate(-5deg); } }
 @keyframes play-together-grow { from { transform: scaleX(0); } }
 
+/* Narrow phones: the veto mark goes under the kind label, and the bar gets a line of its own. */
+@media (max-width: 300px) {
+  .play-root .together .kindy button { padding-top: 60px; }
+  .play-root .together .kindy em { right: auto; left: 8px; top: 34px; }
+  .play-root .together .bars > div { grid-template-columns: 34px 1fr auto; }
+  .play-root .together .bars i { grid-row: 2; grid-column: 1 / -1; }
+}
+
 /* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
 @media (prefers-reduced-motion: reduce) {
   .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
