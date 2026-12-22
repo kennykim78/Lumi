@@ -1270,8 +1270,8 @@
   margin-inline: calc(-1 * var(--space-xl));
   padding: var(--v2-space-card);
 }
-.v2-work-result__header { display: flex; align-items: center; gap: var(--space-sm); }
-.v2-work-result__header h1 { flex: 1; margin: 0; font-size: var(--type-label-size); text-align: center; }
+.v2-work-result__header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.v2-work-result__header h1 { flex: 1 1 5em; min-width: 0; overflow-wrap: anywhere; margin: 0; font-size: var(--type-label-size); text-align: center; }
 .v2-work-result button {
   border: 0;
   border-radius: var(--v2-radius-pill);

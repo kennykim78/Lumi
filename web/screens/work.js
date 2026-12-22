@@ -112,9 +112,9 @@ function rankSection(c) {
 /* ② 오늘 할 일 / 아껴둘 것(2열) */
 function tasksSection(c) {
   return `          <!-- do / avoid -->
-          <div style="display:flex;gap:12px;">
-            <div style="flex:1;background:var(--token-good-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-good-fg);font-weight:600;margin-bottom:8px;">${esc(c.workDoLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workDo)}</div></div>
-            <div style="flex:1;background:var(--token-caution-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-caution-fg);font-weight:600;margin-bottom:8px;">${esc(c.workAvoidLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workAvoid)}</div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <div style="flex:1 1 120px;min-width:0;background:var(--token-good-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-good-fg);font-weight:600;margin-bottom:8px;">${esc(c.workDoLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workDo)}</div></div>
+            <div style="flex:1 1 120px;min-width:0;background:var(--token-caution-bg);border-radius:18px;padding:16px;"><div style="font-size:12px;color:var(--token-caution-fg);font-weight:600;margin-bottom:8px;">${esc(c.workAvoidLabel)}</div><div style="font-size:14px;line-height:1.5;">${escLines(c.workAvoid)}</div></div>
           </div>`;
 }
 
@@ -127,8 +127,8 @@ function bossSection(c) {
 /* ④ 행동 카드(복사) */
 function actionSection(c) {
   return `          <!-- action card -->
-          <div style="background:var(--situation-work);border-radius:20px;padding:18px;display:flex;align-items:center;gap:12px;">
-            <div style="flex:1;"><div style="font-size:12px;color:var(--color-text-muted);font-weight:600;margin-bottom:3px;">${t('today.action')}</div><div style="font-size:16px;font-weight:600;">${esc(c.ment)}</div></div>
+          <div style="background:var(--situation-work);border-radius:20px;padding:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+            <div style="flex:1 1 100px;min-width:0;"><div style="font-size:12px;color:var(--color-text-muted);font-weight:600;margin-bottom:3px;">${t('today.action')}</div><div style="font-size:16px;font-weight:600;">${esc(c.ment)}</div></div>
             <button data-act="copy" class="tap-hit" style="border:1px solid var(--action-btn-border);background:var(--color-surface);color:var(--color-primary);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;flex:none;">${t('signal.action.copy')}</button>
           </div>`;
 }

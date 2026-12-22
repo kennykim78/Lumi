@@ -66,7 +66,7 @@ function compactHtml(drawers) {
     const school = d.key === 'school';
     const chip = school ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);
     return `<div data-drawer="${esc(d.key)}" data-group="${school ? 'school' : 'work'}"${school ? ' hidden' : ''}>
-              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;"><span data-icon="${DRAWER_ICON[d.key]}" aria-hidden="true" style="flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);"></span><span style="flex:1;text-align:left;font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
+              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;"><span data-icon="${DRAWER_ICON[d.key]}" aria-hidden="true" style="flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);"></span><span style="flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
               <div id="drawer-${esc(d.key)}" data-role="inside" hidden>
                 <div style="display:flex;flex-direction:column;gap:8px;padding:14px 0 6px;">
                   ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}
@@ -122,7 +122,7 @@ export function workEntryHtml(ctx) {
   // 초기 상태 = 전부 비선택(프리셀렉트 없음) → focusKey '' → 결과가 레거시와 바이트 동일(freeze).
   const chips = FOCUS_CHIPS.map(
     (ch) =>
-      `<span data-focus="${ch.key}" role="button" aria-pressed="false" style="${CHIP_OFF}">${t(ch.labelKey)}</span>`
+      `<button type="button" class="act-reset tap-hit" data-focus="${ch.key}" aria-pressed="false" style="${CHIP_OFF}">${t(ch.labelKey)}</button>`
   ).join('');
   const drawers = Array.isArray(c.drawers) && c.drawers.length ? c.drawers : null;
   const title = drawers ? t('scenario.drawer.title') : t('entry.work.title');
