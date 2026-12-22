@@ -192,7 +192,7 @@ function button(text, action, cls = 'btn btn--ghost') {
 }
 
 /** Mount over the existing result. No answers cross into engine inputs or telemetry. */
-export function mountTodayTalk({ body, steps, person,when, saved, daily, getReading, tool, onLegacy, onSeen, resultExtras }) {
+export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadDaily, getReading, tool, onLegacy, onSeen, resultExtras }) {
   ensureV2Styles();
   steps.forEach(step => { step.hidden = true; });
   // The talk has its own top bar, so the screen headline steps aside until the talk is left.
@@ -691,10 +691,12 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
       if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); heading.scrollIntoView?.({ block: 'start' }); }
     }
   }
-  async function load() {
+  async function load(retried) {
     clear(active); active.appendChild(line(t('v2talk.loading')));
     if (state.step === 'legacy') { legacy(); return; }
     try {
+      // The day's numbers were built from a pack that did not arrive: build them again.
+      if (retried === true && !daily?.timeline?.length) daily = await reloadDaily?.();
       if (!daily?.timeline?.length) throw new Error('talk: daily unavailable');
       [pack, cardPack] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage())]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
@@ -705,7 +707,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
     } catch {
       if (root.hidden) return;
       clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);
-      active.appendChild(button(t('common.retry'), load));
+      active.appendChild(button(t('common.retry'), () => load(true)));
     }
   }
   load();
