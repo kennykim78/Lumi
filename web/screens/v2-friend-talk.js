@@ -75,9 +75,9 @@ const STYLES = `
 .v2-friend-talk .v2-friend-talk__choice[data-friend-action^="msg-"] { padding:8px 14px; font-size:15px; }
 .v2-friend-talk .v2-friend-talk__choice[aria-pressed="true"] { border:2px solid var(--color-primary); background:var(--ft-pick); font-weight:700; }
 .v2-friend-talk__axes { display:flex; flex-direction:column; gap:8px; }
-.v2-friend-talk__axis { display:grid; grid-template-columns:5.5em minmax(20px,1fr) minmax(0,max-content); gap:8px; align-items:center; font-size:14px; }
-.v2-friend-talk__track { height:10px; border-radius:9px; background:var(--color-bg); overflow:hidden; }
-.v2-friend-talk__track i { display:block; height:100%; border-radius:9px; background:color-mix(in srgb, var(--mascot-sun-body) 70%, var(--color-border-strong)); }
+.v2-friend-talk__axis { display:grid; grid-template-columns:88px minmax(20px,1fr) minmax(0,max-content); gap:8px; align-items:center; font-size:14px; }
+.v2-friend-talk__track { height:10px; border-radius:9px; background:var(--color-border); overflow:hidden; }
+.v2-friend-talk__track i { display:block; height:100%; border-radius:9px; background:var(--token-mid-fg); }
 .v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }
 @media (max-width: 279px) {
   .v2-friend-talk__bar { gap:6px; padding:10px 12px; }
