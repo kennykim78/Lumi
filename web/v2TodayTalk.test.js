@@ -9,6 +9,7 @@ import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { renderV2TodaySteps, stepTwoReaction } from './screens/v2-today-steps.js';
 import { buildTodayTool, todayToolSignal } from './todayTool.js';
 import { mountTodayTalk } from './screens/v2-today-talk.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import { settingsHtml } from './screens/settings.js';
 import { readBirthEntry, lunarTableFor, v2PersonOf } from './lunarCalendar.js';
 import { appendTodayPick, readAction, setScene, clearActions, _resetMemory } from './actionStore.js';
@@ -246,7 +247,8 @@ test('the shuffle can be skipped with open now, and the conversation says so',as
   let root=await mount(); one(talk(root),'v2-talk__auto').click();
   assert.equal(step(root),'read'); assert.deepEqual(scene().selection.slots,[0,1,2]);
   root=await mount(); const text=one(talk(root),'v2-talk__history').textContent;
-  const pack=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  const raw=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  const pack=strictKeys(raw,Object.keys(raw),'v2TodayTalk: see-now pack');
   for(const said of [t('v2talk.shuffleQuestion'),pack['auto.say'],pack['auto.done'],pack['sizeEcho.none']]) assert.ok(text.includes(said),said);
   assert.ok(!text.includes(t('v2talk.pickQuestion')),'the fan was never shown');
 });
