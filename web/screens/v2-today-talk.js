@@ -2,7 +2,7 @@ import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
-import { TALK_TONES, TALK_TOPICS, restoreTalk, talkRules, todayToolOpened } from '../todayTalk.js';
+import { TALK_FOLDED, TALK_TONES, TALK_TOPICS, restoreTalk, sizeLevel, talkRules, todayToolOpened } from '../todayTalk.js';
 import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
@@ -164,8 +164,10 @@ const STYLES = `
 .v2-talk__result [data-block="size"] { background:var(--situation-bond); }
 .v2-talk__result [data-block="obstacle"] { background:var(--situation-date); }
 .v2-talk__result [data-block="todo"] { background:var(--token-mid-bg); }
-.v2-talk__result [data-block="why"], .v2-talk__result [data-block="unchanged"] { padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }
-.v2-talk__result [data-block="why"] h2, .v2-talk__result [data-block="unchanged"] h2 { font-size:14px; }
+.v2-talk__result [data-block="why"] { display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }
+.v2-talk__fold > summary { display:flex; align-items:center; justify-content:center; min-height:44px; color:var(--color-text-muted); font-size:15px; cursor:pointer; }
+.v2-talk__fold > summary:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
+.v2-talk__fold > div { display:flex; flex-direction:column; gap:12px; padding-top:8px; }
 .v2-talk__result [data-block="last"] { text-align:center; font-weight:700; }
 .v2-talk__todo, .v2-talk__reply { display:flex; flex-direction:column; gap:8px; }
 .v2-talk__todo button, .v2-talk__reply button { padding:12px 14px; border:2px solid transparent; border-radius:18px; background:var(--color-surface); text-align:left; line-height:1.5; }
@@ -234,6 +236,10 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
     if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), sentence);
   };
+  // Lines of the approved Korean mock; a pack without them (Vietnamese) keeps the earlier screen.
+  const has = key => typeof pack?.[key] === 'string';
+  const sizeSay = size => has(`sizeSay.${size}`) ? copy(`sizeSay.${size}`) : rc41Text('v2talk.sizeReply', { size });
+  const autoSay = () => has('auto.say') ? copy('auto.say') : t('v2talk.openForMe');
   const slotName = slot => t(SLOT_KEYS[slot]);
   const art = markup => { const node = line('', 'v2-talk__art', 'span'); node.innerHTML = markup; return node; };
   const cardEntry = id => {
@@ -354,7 +360,19 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
       why: round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),
       unchanged: copy(model.unchanged), last: copy(model.last),
     };
+    const folded = has('fold.more') ? TALK_FOLDED[model.tone] : [];
+    let rest = null;
+    const place = name => {
+      if (!folded.includes(name)) return result;
+      if (!rest) {
+        const fold = line('', 'v2-talk__fold', 'details'); fold.setAttribute('data-block', 'fold');
+        rest = line('', '', 'div');
+        fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);
+      }
+      return rest;
+    };
     for (const name of model.order) {
+      if (name === 'unchanged') continue; // Shares the box of "why".
       const block = line('', name === 'cards' ? 'v2-talk__cards' : 'v2-talk__block', 'div'); block.setAttribute('data-block', name);
       if (name === 'cards') {
         for (const [index, card] of reading.cards.entries()) {
@@ -365,6 +383,12 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
           item.appendChild(line(t(card.reversed ? 'v2steps.rc41.reversed' : 'v2steps.rc41.upright'), '', 'small'));
           block.appendChild(item);
         }
+      } else if (name === 'why') {
+        for (const part of ['why', 'unchanged']) {
+          const row = line('');
+          row.appendChild(line(`${t(LABEL_KEYS[part])}: `, '', 'b')); row.appendChild(line(text[part], '', 'span'));
+          block.appendChild(row);
+        }
       } else {
         const label = name === 'answer' && !round.topic ?'v2talk.answerDay' : LABEL_KEYS[name];
         if (label) block.appendChild(line(t(label), 't-h2', 'h2'));
@@ -372,7 +396,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
         else if (name === 'todo') todoList(block, round);
         else block.appendChild(line(text[name]));
       }
-      result.appendChild(block);
+      place(name).appendChild(block);
       if (name === 'cards') tones(result, model.tone);
       if (name === 'answer' && todayToolOpened(record(), tool?.id)) {
         const toolLine = line(copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) }), 'v2-talk__tool-line');
@@ -395,6 +419,13 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
     }, 'btn btn--line v2-talk__again'));
     const home = line(t('common.goHome'), 'v2-step__home-link v2-talk__home', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
   }
+  // Offered on the shuffle and on the fan. What is already chosen stays; the rest is filled in fan order.
+  function autoButton(chosen = []) {
+    return button(t('v2talk.openForMe'), () => {
+      for (const slot of chosen) if (!record().picks) appendTodayPick(person, when, slot);
+      ensurePicks(); advance('read', { card: 0, staged: null, auto: true });
+    }, 'btn btn--text v2-talk__auto');
+  }
   function shuffleStep() {
     let taps = 0;
     const pile = button('', () => {
@@ -416,6 +447,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
     }, 'btn btn--primary v2-talk__shuffled');
     done.disabled = true;
     active.appendChild(pile); active.appendChild(hint); active.appendChild(done);
+    active.appendChild(autoButton());
   }
   // All seven stay in one fan. Cards can be taken back until the three are confirmed.
   function pickStep(current, turn) {
@@ -462,11 +494,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
       fan.appendChild(card); cards.push({ card, number, slot });
     }
     active.appendChild(fan); active.appendChild(legend); active.appendChild(done);
-    active.appendChild(button(t('v2talk.openForMe'), () => {
-      // What is already chosen stays; the rest is filled in fan order.
-      for (const slot of chosen) if (!record().picks) appendTodayPick(person, when, slot);
-      ensurePicks(); advance('read', { card: 0, staged: null, auto: true });
-    }, 'btn btn--text v2-talk__auto'));
+    active.appendChild(autoButton(chosen));
     show();
   }
   const passed = (step, question) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(question);
@@ -477,7 +505,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
     if (round.topic) { bubble(t('v2talk.topicQuestion')); mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[round.topic]) })); bubble(copy(`echo.${round.topic}`)); }
     if (round.slot) { bubble(t('v2talk.whenQuestion')); mine(rc41Text('v2talk.whenReply', { slot: slotName(round.slot) })); bubble(copy(`slot.${model.level}`, { slot: slotName(round.slot) })); }
     if (['topic', 'when', 'size'].includes(cut)) { bubble(t(PROMPT_KEYS[cut])); mine(t('v2talk.seeNow')); }
-    else if (passed(step, 'size')) { bubble(t('v2talk.sizeQuestion')); mine(round.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: round.size })); }
+    else if (passed(step, 'size')) {
+      const level = sizeLevel(round.size);
+      bubble(t('v2talk.sizeQuestion')); mine(level ? sizeSay(round.size) : t('v2talk.sizeSkipReply'));
+      if (has('sizeEcho.none')) bubble(level ? `${copy(`sizeEcho.${level}`)} ${copy(`sizeDay.${model.band}`)}` : copy('sizeEcho.none'));
+    }
   }
   // The tool, shuffle and pick turns happen once, in the first round.
   function handled(round, step) {
@@ -499,7 +531,12 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
     }
     if (cut === 'shuffle') { bubble(t('v2talk.shuffleQuestion')); mine(t('v2talk.seeNow')); }
     else if (state.shuffled && passed(step, 'shuffle')) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }
-    if (passed(step, 'pick') && (state.picked || state.auto)) { bubble(t('v2talk.pickQuestion')); mine(state.auto ? t('v2talk.openForMe') : copy('pick.done')); }
+    if (passed(step, 'pick') && (state.picked || state.auto)) {
+      // Opened from the shuffle: the fan was never shown.
+      bubble(t(state.auto && !state.shuffled && !cut ? 'v2talk.shuffleQuestion' : 'v2talk.pickQuestion'));
+      mine(state.auto ? autoSay() : copy('pick.done'));
+      if (state.auto && has('auto.done')) bubble(copy('auto.done'));
+    }
   }
   // Card turns already opened: all three on the result, unless "see now" cut them short.
   function turned(step) {
@@ -596,8 +633,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
       if (state.step === 'size') {
         const input = document.createElement('input'); input.type = 'range'; input.min = '1'; input.max = '5'; input.step = '1';
         input.value = String(state.size ?? 3); input.className = 'v2-talk__size'; input.setAttribute('aria-label', t('v2talk.sizeQuestion'));
-        const value = line(rc41Text('v2talk.sizeReply', { size: input.value })); value.setAttribute('aria-live', 'polite');
-        input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = rc41Text('v2talk.sizeReply', { size: state.size }); });
+        const value = line(sizeSay(input.value)); value.setAttribute('aria-live', 'polite');
+        input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = sizeSay(state.size); });
         const ends = line('', 'v2-talk__ends', 'div');
         for (const key of ['scale.low', 'scale.mid', 'scale.high']) ends.appendChild(line(copy(key), '', 'span'));
         const card = line('', 'v2-talk__sizecard', 'div');
