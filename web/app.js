@@ -5210,13 +5210,19 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
     view.setAttribute('data-pin', kept.kept ? 'kept' : 'fresh');
     if (!kept.saved) view.setAttribute('data-pin-unsaved', kept.reason || '1');
   };
+  let retryButton = null; // set while the last load failed
   box.__reportShown = () => {
     opener = typeof document === 'undefined' ? null : document.activeElement;
     shown = true;
+    if (retryButton) load();
     pinIfSeen();
   };
 
-  (async () => {
+  const load = async () => {
+    const hadFocus = Boolean(retryButton) && retryButton === document.activeElement;
+    if (retryButton) retryButton.remove();
+    retryButton = null;
+    status.hidden = true;
     try {
       const view = await reportResult(pair, previewCtx && previewCtx.eyebrow
         ? { eyebrow: previewCtx.eyebrow }
@@ -5229,11 +5235,19 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
         observeReportRead(view, pairKey);
         instrumentReportView(view, { pair_key: pairKey });
       }
+      if (hadFocus) back.focus({ preventScroll: true });
     } catch {
       status.hidden = false;
       status.textContent = t('report.placeholder');
+      retryButton = el('button', 'btn tap', t('common.retry'));
+      retryButton.type = 'button';
+      retryButton.dataset.act = 'report-retry';
+      retryButton.addEventListener('click', load);
+      status.after(retryButton);
+      if (hadFocus) retryButton.focus({ preventScroll: true });
     }
-  })();
+  };
+  load();
 
   return box;
 }
@@ -5254,8 +5268,9 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
  */
 async function reportResult(pair, opts) {
   const language = getLanguage();
-  // pack.report 풀 로드(404/빈 → null → 엔진 sections:[] → ReportView empty 안내).
+  // pack.report 풀 로드(404/빈 → null → 여기서 던진다 · 상자가 안내 + 다시 시도를 띄운다).
   const pack = await loadReportPack(language);
+  if (!pack) throw new Error('report pack not loaded');
   // O7 결과 버전 스탬프(경량·web 가산 — 엔진 generateReport 출력은 미변경/freeze).
   const meta = currentReportMeta(language);
   // ★0324 — 답을 계산한 날짜: **한 번의 시계 읽기**(예보 7점의 기준일과 같다).
