@@ -152,6 +152,20 @@ test('a focus result never repeats the message of the day before', () => {
   }
 });
 
+test('seven days in a row give seven different pieces of focus advice', () => {
+  for (const birth of ['1990-02-17', '1985-11-03', '2001-07-30', '1974-03-15']) {
+    for (const f of FOCUSES) {
+      for (const start of [1, 9, 20]) {
+        const week = Array.from({ length: 7 }, (_, i) =>
+          pickWorkFocusContent({ birth }, `2026-07-${String(start + i).padStart(2, '0')}`, PACK, f));
+        for (const read of [(p) => p.workDo, (p) => p.workAvoid, (p) => p.mentCell.line]) {
+          assert.equal(new Set(week.map(read)).size, 7, `${birth} ${f} from ${start}`);
+        }
+      }
+    }
+  }
+});
+
 /* ── 5. focusKey 정규화 ───────────────────────────────────────────── */
 test('workFocusKey — 정규 순서 정렬·중복 제거·미선택 ""', () => {
   assert.equal(workFocusKey([]), '');
