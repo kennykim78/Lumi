@@ -8,6 +8,7 @@ import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
 import { openSheet } from './sheet.js';
+import { keepAwake } from './awake.js';
 
 const at = name => size => prop(name, { width: size, height: size });
 const KIND_ART = { do: at('askFood'), where: size => icon('suitcase', size), how: at('askTogether'), what: size => icon('photo', size) };
@@ -71,6 +72,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   }
 
   ensureStyles(doc);
+  keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);
