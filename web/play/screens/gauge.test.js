@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
 import { dealScales, openGauge } from './gauge.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
+import { strictKeys } from '../../../tools/_strict-keys.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const pack = JSON.parse(read('../../../content/ko/_play/gauge.json'));
@@ -142,9 +143,11 @@ test('the scale is a slider that says where the pin is', () => {
   const slider = () => s.shell.root.all(n => n.attrs.role === 'slider');
   assert.equal(slider().length, 1);
   const [node] = slider();
-  const spoken = () => ['aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'].map(a => node.attrs[a]);
-  assert.equal(node.attrs.tabindex, '0');
-  assert.equal(node.attrs['aria-label'], '눈금');
+  const names = ['role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'];
+  const attrs = () => strictKeys(node.attrs, names, 'gauge.test slider');
+  const spoken = () => names.slice(3).map(a => attrs()[a]);
+  assert.equal(attrs().tabindex, '0');
+  assert.equal(attrs()['aria-label'], '눈금');
   assert.deepEqual(spoken(), ['0', '10', '5', '5']);
   press(s, 'ArrowRight');
   assert.deepEqual(spoken(), ['0', '10', '6', '6']);
