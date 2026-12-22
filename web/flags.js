@@ -74,6 +74,11 @@ const DEFAULT_FLAGS = Object.freeze({
   v2GroupTalk: false,
   // P1/P2: pair conversation remains dark until a later locale rollout.
   v2GroupPair: false,
+  // Group play (yeona lane B), ko only. v2Play is the whole feature; the other three open parts of it.
+  v2Play: false,
+  v2PlayRomance: false,
+  v2PlayClose: false,
+  v2PlayInvite: false,
   v2Art: false,
   /* ★2026-10-20(판정 `0364 §3 DD` · `0362 §9-4` D-a~h · K-022 Q1 ③) — v2 궁합 **문**: `#/couple`(쿼리 무관) → `#/v2/couple`
    *   갈음 이동 · 홈 카드 bond/date · v1 링크 둘(그 사람 「나와의 케미 보기」 · 사람 상세)이 v2 로 간다.

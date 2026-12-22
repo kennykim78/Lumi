@@ -1,0 +1,75 @@
+/* Ideal-type game, making the cards: frames 59-74 of the approved mockup.
+ * Scoped to .ideal so the other games' sheets and this one do not restyle each other. */
+
+/* How to play (frame 60). */
+.play-root .ideal .dim { position: fixed; inset: 0; z-index: 41; background: var(--text); opacity: .45; }
+.play-root .ideal .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 42; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
+.play-root .ideal .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
+.play-root .ideal .how { display: flex; flex-direction: column; gap: 14px; }
+.play-root .ideal .how li { display: flex; align-items: center; gap: 14px; }
+.play-root .ideal .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }
+.play-root .ideal .how li:nth-child(2) svg { animation-delay: 1s; }
+.play-root .ideal .how li:nth-child(3) svg { animation-delay: 2s; }
+.play-root .ideal .calc { padding: 12px; border-radius: 16px; background: var(--d-t); text-align: center; }
+.play-root .ideal .calc b { font-weight: 600; color: var(--d-i); }
+
+/* What is asked today (frames 61 and 62). */
+.play-root .ideal .kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 6px; }
+.play-root .ideal .kinds > span { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 74px; font-size: 13px; line-height: 18px; text-align: center; }
+.play-root .ideal .kinds > span:nth-child(3n+1) svg { animation: play-nudge 6s ease-in-out infinite; }
+
+/* The pages of a card (frames 63-74). */
+.play-root .ideal .prog { height: 8px; border-radius: 4px; background: var(--alt); overflow: hidden; }
+.play-root .ideal .prog i { display: block; height: 100%; border-radius: 4px; background: var(--primary); }
+.play-root .ideal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .ideal .pics span { text-wrap: balance; }
+.play-root .ideal .pics [aria-pressed=true] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); font-weight: 600; }
+.play-root .ideal .pics [aria-pressed=true]::after { content: ""; position: absolute; right: 7px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.500 10 3 3 6-6' fill='none' stroke='white' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.play-root .ideal .pics--photo button { min-height: 0; padding: 8px; }
+.play-root .ideal .photo { width: 100%; aspect-ratio: 100 / 64; border-radius: 12px; overflow: hidden; }
+
+/* Two cards side by side (frames 76-78). */
+.play-root .ideal .vs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.play-root .ideal .vs > i { position: absolute; left: 50%; top: 44px; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: 40px; text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-ideal-vs 1.8s ease-in-out infinite; }
+.play-root .ideal .vcard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface); }
+.play-root .ideal .vcard > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 10px 4px; border-radius: 14px; font-size: 14px; line-height: 20px; text-align: center; }
+.play-root .ideal .vcard > .cover { display: block; min-height: 0; padding: 0; }
+.play-root .ideal .vcard > .photo { object-fit: cover; }
+.play-root .ideal .vcard:nth-child(2) .photo { animation-delay: -1.5s; }
+.play-root .ideal .vcard b { font-weight: 600; }
+.play-root .ideal .vcard > .good { background: var(--c-t); }
+.play-root .ideal .vcard > .weak { background: var(--d-t); }
+.play-root .ideal .vcard > .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 2px; align-items: start; padding: 10px 2px; background: var(--a-t); }
+.play-root .ideal .mini > span { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font-size: 13px; line-height: 17px; text-align: center; }
+.play-root .ideal .vcard :is(.good, .weak, .mini) svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .ideal .vcard .weak svg { animation-delay: 1s; }
+.play-root .ideal .vcard .mini svg { animation-delay: 2s; }
+
+/* Winner, order and ranking (frames 80-85). */
+.play-root .ideal .rank { display: flex; flex-direction: column; }
+.play-root .ideal .rank li { display: grid; grid-template-columns: 62px 42px 1fr auto; gap: 10px; align-items: center; min-height: 62px; border-top: 1px solid var(--border); }
+.play-root .ideal .rank li:first-child { border-top: 0; }
+.play-root .ideal .rank li > b { font-size: 14px; font-weight: 600; color: var(--primary); }
+.play-root .ideal .rank strong { display: block; font-weight: 600; }
+.play-root .ideal .rank small { display: block; color: var(--muted); font-size: 13px; line-height: 18px; }
+.play-root .ideal .rank em { font-style: normal; font-weight: 600; color: var(--party-ink); }
+.play-root .ideal .rank .mv { animation-duration: 4.8s; }
+.play-root .ideal .cf { transform-box: fill-box; transform-origin: center; animation: play-ideal-fall 2.8s ease-in-out var(--d, 0s) infinite; }
+.play-root .ideal .crownhop { transform-box: fill-box; transform-origin: 50% 100%; animation: play-ideal-crown 2.4s ease-in-out infinite; }
+
+/* The gathered page (frame 87). */
+.play-root .ideal .box .rank li { grid-template-columns: 62px 36px 1fr auto; min-height: 52px; padding: 5px 0; }
+.play-root .ideal .box .rank .me { margin: 0 -8px; padding: 5px 8px; border-color: transparent; border-radius: 14px; background: var(--primary-soft); }
+.play-root .ideal .box .rank .me + li { border-color: transparent; }
+.play-root .ideal .traits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }
+.play-root .ideal .traits > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; font-size: 13px; line-height: 17px; text-align: center; }
+.play-root .ideal .sum .mv { animation-duration: 6s; }
+
+@keyframes play-ideal-vs { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -50%) scale(1.12) rotate(-5deg); } }
+@keyframes play-ideal-fall { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }
+@keyframes play-ideal-crown { 0%, 50%, 100% { transform: none; } 22% { transform: translateY(-8px) rotate(-5deg); } 38% { transform: translateY(1px) rotate(2deg); } }
+
+/* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
+@media (prefers-reduced-motion: reduce) {
+  .play-root .ideal :is(svg, .cf, .crownhop, .mv, .vs > i) { animation: none !important; }
+}

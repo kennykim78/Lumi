@@ -18,6 +18,8 @@ export const COUNTDOWN_FROM = 3;
 export const COUNTDOWN_STEP_MS = 1000;
 /** 연결 배너 문턱(방 화면과 같은 3). */
 export const OFFLINE_FAIL_THRESHOLD = 3;
+/** 「골랐다」 요청이 망에서 사라졌을 때 다시 보내는 횟수(간격은 대기 폴러와 같다). */
+export const PICK_RETRY_MAX = 3;
 
 const ROOM_GONE = new Set(['room_not_found', 'room_expired']);
 const isErr = (r) => r != null && typeof r.error === 'string';
@@ -60,6 +62,7 @@ export function createRevealGate(deps) {
   let disposed = false;
   let handle = null;
   let timerId = null;
+  let retryId = null;
   let last = null;
   const listeners = new Set();
 
@@ -76,6 +79,17 @@ export function createRevealGate(deps) {
   const stopPoll = () => { if (handle) { const h = handle; handle = null; h.stop(); } };
   const clearTimer = () => { if (timerId !== null) { timer.clear(timerId); timerId = null; } };
   const gone = () => { stopPoll(); clearTimer(); counting = false; if (!disposed) onGone(); };
+  const clearRetry = () => { if (retryId !== null) { timer.clear(retryId); retryId = null; } };
+  /* 망 실패는 서버가 비트를 모른다는 뜻이 아니다 — 안 닿으면 상대가 계속 기다린다. 뒤에서 다시 보낸다(이 화면은 안 기다린다). */
+  const resend = (left) => {
+    if (disposed || left <= 0) return;
+    retryId = timer.set(() => {
+      retryId = null;
+      Promise.resolve()
+        .then(() => pick({ roomId, memberId: meId }))
+        .then(() => {}, () => resend(left - 1));
+    }, REVEAL_POLL_MS);
+  };
   const setOpened = () => { opened = true; openedMemory.add(memoryKey); };
 
   /* waiting 인 동안만 대기 폴러가 돈다 — 시작 = waiting 이 된 순간 · 멈춤 = 그 밖 전부(both · unknown · 혼자 열기 · 이탈 · 사라짐). */
@@ -147,6 +161,7 @@ export function createRevealGate(deps) {
           if (disposed) return compute();
           forcedUnknown = true;                                // 망 실패 — 기다림 없이 지금 동작 그대로
           sync();
+          resend(PICK_RETRY_MAX);
           return compute();
         });
     },
@@ -198,6 +213,7 @@ export function createRevealGate(deps) {
       disposed = true;
       stopPoll();
       clearTimer();
+      clearRetry();
       listeners.clear();
     },
   };

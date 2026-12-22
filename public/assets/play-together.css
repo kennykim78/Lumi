@@ -1,0 +1,80 @@
+/* 같이 할 일 정하기, frames 157-166 of the approved mockup. Colours are tokens of play-tokens.css.
+ * Scoped to .together so the other games' sheets and this one do not restyle each other. */
+
+/* Rules sheet (frame 158). */
+.play-root .together .dim { position: fixed; inset: 0; z-index: 41; background: var(--text); opacity: .45; }
+.play-root .together .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 42; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
+.play-root .together .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
+.play-root .together .how { display: flex; flex-direction: column; gap: 14px; }
+.play-root .together .how li { display: flex; align-items: center; gap: 14px; }
+.play-root .together .how li > span:first-child { flex: none; }
+
+/* First vote (frame 159). */
+.play-root .together .h h3 { white-space: pre-line; }
+.play-root .together .kindy button { padding-top: 34px; min-height: 140px; }
+.play-root .together .kindy small { position: absolute; left: 8px; top: 8px; padding: 0 9px; border-radius: 999px; background: var(--b-t); color: var(--b-i); font-size: 13px; line-height: 22px; font-weight: 600; }
+.play-root .together .pics [aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); font-weight: 600; }
+.play-root .together .pics [aria-pressed="true"]::after { content: ""; position: absolute; right: 7px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.500 10 3 3 6-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.play-root .together .kindy .no { border-color: var(--d-i); background: var(--d-t); }
+.play-root .together .kindy em { position: absolute; right: 7px; top: 8px; padding: 0 9px; border-radius: 999px; background: var(--d-i); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 600; }
+.play-root .together .kindy em:empty { display: none; }
+
+/* Dropped card and the two votes (frame 160). */
+.play-root .together .shk { transform-box: fill-box; transform-origin: center; animation: play-together-shake .3s linear infinite; }
+.play-root .together .votes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.play-root .together .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }
+.play-root .together .faces { display: flex; gap: 4px; }
+
+/* Final (frame 161). */
+.play-root .together .vs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.play-root .together .tile--tall { min-height: 220px; }
+.play-root .together .vs > i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: 40px; text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-together-vs 1.8s ease-in-out infinite; }
+
+/* Result and tie (frames 162, 163). */
+.play-root .together .art > svg { max-width: 100%; height: auto; }
+.play-root .together .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .together .duo > span, .play-root .together .duo > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 112px; padding: 12px 6px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); text-align: center; }
+.play-root .together .duo b { font-weight: 600; line-height: 21px; word-break: keep-all; }
+.play-root .together .duo small { color: var(--muted); font-size: 13px; line-height: 18px; }
+.play-root .together .duo .won { border-color: var(--primary); background: var(--primary-soft); }
+
+/* Roles (frame 164). */
+.play-root .together .spec { display: flex; align-items: center; gap: 14px; min-height: 96px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
+.play-root .together .spec svg { flex: none; }
+.play-root .together .spec b { display: block; font-weight: 600; }
+.play-root .together .spec small { display: block; color: var(--muted); font-size: 14px; line-height: 20px; }
+.play-root .together .spec[data-on] { border-color: var(--primary); background: var(--primary-soft); }
+.play-root .together .twof { display: flex; flex: none; }
+.play-root .together .twof > span + span { margin-left: -8px; }
+
+/* Promise card (frames 165, 166). */
+.play-root .together .promise { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 14px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }
+.play-root .together .promise > small { padding: 0 12px; border-radius: 999px; background: var(--surface); color: var(--party-ink); font-weight: 600; font-size: 14px; line-height: 26px; }
+.play-root .together .promise h3 { font-size: 22px; line-height: 31px; font-weight: 600; word-break: keep-all; }
+.play-root .together .promise p { font-weight: 600; }
+.play-root .together .mini3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-self: stretch; }
+.play-root .together .mini3--two { grid-template-columns: repeat(2, 1fr); }
+.play-root .together .mini3 > span { display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 19px; color: var(--muted); }
+.play-root .together .mini3 b { margin-top: 4px; color: var(--text); font-weight: 600; font-size: 14px; }
+
+/* Gathered page (frame 166); the shared ending adds its boxes into .sum. */
+.play-root .together .sum { display: flex; flex-direction: column; gap: 14px; }
+.play-root .together .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
+.play-root .together .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
+.play-root .together .bars { display: flex; flex-direction: column; gap: 8px; }
+.play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }
+.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }
+.play-root .together .bars i::before { content: ""; display: block; width: var(--w); height: 100%; border-radius: 6px; background: var(--illus-number-mark); transform-origin: 0 50%; animation: play-together-grow 1.1s ease-out; }
+.play-root .together .bars > div:first-child i::before { background: var(--primary); }
+.play-root .together .bars b { font-weight: 600; word-break: keep-all; }
+.play-root .together .bars em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.play-root .together .say { white-space: pre-line; text-align: center; font-weight: 600; }
+
+@keyframes play-together-shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px) rotate(-4deg); } 75% { transform: translate(3px, -1px) rotate(4deg); } }
+@keyframes play-together-vs { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -50%) scale(1.12) rotate(-5deg); } }
+@keyframes play-together-grow { from { transform: scaleX(0); } }
+
+/* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
+@media (prefers-reduced-motion: reduce) {
+  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
+}

@@ -6459,6 +6459,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   let boardOpen = false;
   let boardLoading = false;
   let packFailed = false; // only the retry or the open button asks for the card pack again
+  const playOn = flag('v2Play') === true && getLanguage() === 'ko';
+  let play = null; // group play, loaded only when it is on
 
   // 컴프 대기실 셸(room-waiting 모듈). data-act 는 이벤트 위임 → 소환 재렌더 후에도 핸들러 유지.
   const roomWaiting = mountRoomWaiting(
@@ -6489,6 +6491,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         if (!first || !first.birth) return;
         shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait');
       },
+      ...(playOn ? { onPlay: () => play?.then(p => p?.open([moduleHost], roomWaiting.playBtn)) } : {}),
     }
   );
 
@@ -6535,6 +6538,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       if (isError(room)) { // only a gone room gets past the check above
         handle.stop();
         clearActiveParty();
+        play?.then(p => p?.dispose());
         replaceWithExpiredRoom(slot.closest?.('section') ?? slot);
         return;
       }
@@ -6553,6 +6557,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         summon = { zodiac: t('zodiac.' + type.zodiac), element: t('element.' + type.element) };
       }
       roomWaiting.update({ members: rosterMembers, count: room.members.length, summon });
+      play?.then(p => p?.entry(roomWaiting.playBtn));
       const enough = room.members.length >= MIN_BOARD_MEMBERS;
       // 보드가 아직 안 열렸을 때만 게이트 상태 반영.
       if (!boardOpen) {
@@ -6570,6 +6575,15 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   });
   // 라우트 이탈 시 폴링 확실히 중단.
   setCleanup(() => handle.stop());
+  if (playOn) {
+    play = import('./play/open.js').then(m => m.playEntry({
+      slot,
+      room: () => latestRoom,
+      flags: Object.fromEntries(['v2PlayRomance', 'v2PlayClose', 'v2PlayInvite'].map(name => [name, flag(name)])),
+      onInvite: () => shareInviteLink(roomId, t('party.title')),
+    })).catch(() => null);
+    chainCleanup(() => { play.then(p => p?.dispose()); });
+  }
 
   const openBoard = async () => {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS || boardLoading) return;
@@ -6756,7 +6770,16 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     });
     boardSlot.replaceChildren(...children.filter(Boolean));
     // G2: one gated entry; no new route, polling, storage or server fields.
-    if (flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {
+    if (playOn) { // the group play takes the place of the group talk
+      const playBoardBtn = el('button', 'btn btn--ghost btn--block tap');
+      playBoardBtn.type = 'button';
+      playBoardBtn.hidden = true;
+      playBoardBtn.setAttribute('data-role', 'playEntry');
+      playBoardBtn.addEventListener('click', () => play?.then(p => p?.open([boardSlot], playBoardBtn)));
+      boardSlot.appendChild(playBoardBtn);
+      play?.then(p => p?.entry(playBoardBtn));
+    }
+    if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {
       const groupEntry = el('button', 'btn btn--ghost btn--block tap', t('v2grouptalk.entry'));
       groupEntry.type = 'button';
       let groupRoot = null, groupHost = null, groupClosed = false;

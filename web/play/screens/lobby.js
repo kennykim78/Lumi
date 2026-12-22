@@ -1,0 +1,217 @@
+/* Game list and setup of the group play, frames 1-5 and 134 of the approved mockup.
+ * Memory only. All words come from content/ko/_play/lobby.json. */
+import { face, prop, FACE_NAMES } from '../art/base.js';
+
+/* phones: 'one' and 'each' are never asked. maxOne: most players one phone can hold. mood: frame 5. */
+export const LOBBY_GAMES = Object.freeze([
+  { id: 'bomb', min: 2, max: 8, phones: 'one' },
+  { id: 'mafia', min: 4, max: 8 },
+  { id: 'idealType', min: 3, max: 8 },
+  { id: 'noticeCard', min: 2, max: 8, maxOne: 5 },
+  { id: 'mindGauge', min: 2, max: 8 },
+  { id: 'surpriseBox', min: 3, max: 6 },
+  { id: 'balloon', min: 2, max: 8, phones: 'each' },
+  { id: 'mindMatch', min: 2, max: 8, short: true, mood: true },
+  { id: 'decide', min: 2, max: 8, short: true },
+]);
+const MOODS = [['fun', 'moodFun'], ['tease', 'moodParty'], ['heart', 'moodLove']];
+
+/** Does the last syllable end in a consonant? It decides the particle; a mark at the end is skipped. */
+export function endsInConsonant(text) {
+  const said = text.replace(/[\s.!?]+$/, '');
+  const code = said.charCodeAt(said.length - 1) - 0xac00;
+  return code >= 0 && code < 11172 && code % 28 !== 0;
+}
+
+/** Words of the lobby pack by key, with {name} places filled in. */
+export function lobbyText(pack) {
+  const words = new Map(Object.values(pack.buckets).flatMap(bucket => bucket.items.map(item => [item.key, item.text])));
+  return (key, vars = {}) => {
+    if (!words.has(key)) throw new Error(`play lobby: no text "${key}"`);
+    return words.get(key).replace(/\{(\w+)\}/g, (_, name) => String(vars[name]));
+  };
+}
+
+/**
+ * @param {object} options
+ * @param {object} options.shell mounted play shell
+ * @param {object} options.pack loaded lobby pack
+ * @param {{ name: string }[]} options.players
+ * @param {Record<string, (setup: object) => void>} options.games the games that are built; others get no card.
+ *   setup = { game, phones: 'one'|'each', order: number[]|null (seat order), mood: string|null, close: boolean }
+ * @param {{ v2PlayInvite?: boolean, v2PlayClose?: boolean }} [options.flags]
+ * @param {() => void} [options.onInvite] without it frame 134 has no invite button
+ */
+export function openLobby({ shell, pack, players, games, flags = {}, onInvite, doc = document }) {
+  const t = lobbyText(pack);
+  const invite = flags.v2PlayInvite === true;
+  const count = players.length;
+  let phonesChosen = null, order = null, picks = [], close = false;
+
+  const el = (tag, className = '', text = '') => {
+    const node = doc.createElement(tag);
+    node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  /** An element with art as its first child. The markup is ours, never a player's. */
+  const drawn = (tag, className, art) => {
+    const node = el(tag, className);
+    node.innerHTML = art;
+    return node;
+  };
+  const add = (parent, ...children) => { children.forEach(child => parent.appendChild(child)); return parent; };
+  const press = (node, fn) => {
+    node.type = 'button';
+    node.addEventListener('click', fn);
+    return node;
+  };
+  const button = (className, text, fn) => press(el('button', className, text), fn);
+  const heading = (key, sub) => {
+    const box = add(el('div', 'h'), el('h3', '', t(key)));
+    if (sub) add(box, el('p', '', t(sub)));
+    return box;
+  };
+  const show = (title, back, paint) => shell.show({
+    title, tag: shell.countTag(count, t('people', { n: count })), onBack: back, paint,
+  });
+
+  function card(game) {
+    // The balloon always needs own phones: while invite is off its card only says so (frame 134).
+    const node = drawn('button', game.short ? 'game' : 'game game--top', prop(game.id));
+    const oneOnly = game.maxOne && (!invite || phonesChosen === 'one');
+    const max = oneOnly ? game.maxOne : game.max;
+    const limit = count < game.min ? t('limit.min', { n: game.min }) : count > max ? t('limit.max', { n: max }) : null;
+    add(node, el('b', '', t(`game.${game.id}`)), el('small', '', limit ?? t(`line.${game.id}`)),
+      el('span', 'cnt', t('range', { min: game.min, max: game.max })));
+    if (game.id === 'balloon') add(node, add(drawn('span', 'own', prop('phone')), el('span', '', t('own'))));
+    if (limit) {
+      node.type = 'button';
+      node.disabled = true;
+      return node;
+    }
+    return press(node, () => start(game));
+  }
+
+  function showList() {
+    const playable = LOBBY_GAMES.filter(game => games[game.id] || (game.id === 'balloon' && !invite));
+    show(t('title'), null, body => {
+      add(body, heading('list.head'));
+      for (const short of [false, true]) {
+        const tier = playable.filter(game => !!game.short === short);
+        if (!tier.length) continue;
+        if (short) add(body, el('h4', 'tier', t('tier.short')));
+        add(body, add(el('div', 'games'), ...tier.map(card)));
+      }
+    });
+  }
+
+  function start(game) {
+    if (game.id === 'balloon' && !invite) return showOwnNeeded(game);
+    if (game.phones) return seat(game, game.phones, showList);
+    if (!invite) return seat(game, 'one', showList);
+    if (game.maxOne && count > game.maxOne) return seat(game, 'each', showList);
+    if (phonesChosen) return seat(game, phonesChosen, showList);
+    return showPhones(game);
+  }
+  function seat(game, phones, back) {
+    if (phones === 'one' && !order) return showSeats(game, back);
+    return mood(game, phones, back);
+  }
+  function mood(game, phones, back) {
+    return game.mood ? showMood(game, phones, back) : go(game, phones, null);
+  }
+  function go(game, phones, picked) {
+    games[game.id]({ game: game.id, phones, order: phones === 'one' ? [...order] : null, mood: picked, close });
+  }
+
+  /* Frame 3, asked once. */
+  function showPhones(game) {
+    show(t('title'), showList, body => {
+      const choices = el('div', 'wide');
+      for (const [phones, art] of [['one', 'onePhone'], ['each', 'eachPhone']]) {
+        const tile = drawn('button', 'tile', prop(art));
+        add(tile, el('b', '', t(`phones.${phones}`)));
+        add(choices, press(tile, () => {
+          phonesChosen = phones;
+          seat(game, phones, () => showPhones(game));
+        }));
+      }
+      add(body, heading('phones.head'), choices);
+    });
+  }
+
+  /* Frame 4: the order of the taps is the order of the seats. */
+  function showSeats(game, back) {
+    show(t('title'), back, (body, foot) => {
+      const confirm = button('btn', t('seats.confirm'), () => {
+        if (picks.length !== count) return;
+        order = [...picks];
+        mood(game, 'one', () => showSeats(game, back));
+      });
+      const seats = players.map((player, index) => {
+        const node = drawn('button', 'name', face(FACE_NAMES[index % FACE_NAMES.length], { delay: (2.74 + index * 0.73).toFixed(2) }));
+        const number = el('small');
+        add(node, el('b', '', player.name), number);
+        press(node, () => {
+          if (picks.includes(index)) return;
+          picks.push(index);
+          update();
+        });
+        return { node, number };
+      });
+      function update() {
+        seats.forEach(({ node, number }, index) => {
+          const at = picks.indexOf(index);
+          node.setAttribute('aria-pressed', String(at >= 0));
+          number.textContent = at >= 0 ? t('seats.number', { n: at + 1 }) : '';
+        });
+        confirm.disabled = picks.length !== count;
+      }
+      update();
+      add(body, heading('seats.head'), add(el('div', 'names'), ...seats.map(s => s.node)));
+      add(foot, confirm, button('quiet', t('seats.again'), () => { picks = []; order = null; update(); }));
+    });
+  }
+
+  /* Frame 5, only for games that ask questions. */
+  function showMood(game, phones, back) {
+    show(t(`game.${game.id}`), back, (body, foot) => {
+      const list = el('div', 'list');
+      for (const [name, art] of MOODS) {
+        const choice = drawn('button', '', prop(art));
+        add(choice, add(el('span'), el('b', '', t(`mood.${name}`))));
+        add(list, press(choice, () => go(game, phones, name)));
+      }
+      add(body, heading('mood.head'), list);
+      if (flags.v2PlayClose === true) {
+        const row = drawn('div', 'spicy', prop('moodHot'));
+        const knob = el('span');
+        const toggle = button('togb', '', () => { close = !close; paintToggle(); });
+        const paintToggle = () => {
+          knob.className = close ? 'tog on' : 'tog';
+          toggle.setAttribute('aria-checked', String(close));
+        };
+        toggle.setAttribute('role', 'switch');
+        toggle.setAttribute('aria-label', t('close'));
+        paintToggle();
+        add(body, add(row, el('b', '', t('close')), add(toggle, knob)));
+      }
+      add(foot, button('quiet', t('mood.auto'), () => go(game, phones, 'auto')));
+    });
+  }
+
+  /* Frame 134. */
+  function showOwnNeeded(game) {
+    show(t(`game.${game.id}`), showList, (body, foot) => {
+      body.className = 'body body--mid';
+      const art = drawn('span', 'hop', prop('eachPhone'));
+      add(body, add(el('div', 'art'), art), heading('own.head', 'own.text'));
+      if (onInvite) add(foot, button('btn', t('own.invite'), () => onInvite()));
+      add(foot, button('quiet', t('own.other'), showList));
+    });
+  }
+
+  showList();
+  return { showList };
+}
