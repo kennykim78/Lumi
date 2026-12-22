@@ -2073,6 +2073,10 @@
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
     "reverse": [
       [
+        "      // Switching the mode redraws the form and would drop the person being sent.\n      for (const m of container.querySelectorAll('[data-act=\"mode\"]')) m.disabled = busy;\n",
+        ""
+      ],
+      [
         "  }\n  if (doneBtn && typeof handlers.onPassDone === 'function') {\n",
         "  }\n  const doneBtn = q('[data-act=\"pass-done\"]');\n  if (doneBtn && typeof handlers.onPassDone === 'function') {\n"
       ],
@@ -2093,7 +2097,7 @@
         "  const joinBtn = q('[data-act=\"join\"]');\n  let busy = false;\n"
       ]
     ],
-    "afterSha256": "595a6e1c165d79b345bbda74cd84eba955a7e50436e2a0e22ba1c941841b5c71"
+    "afterSha256": "bf67819ee54c8bf4e9c6f482106d29136907b219799fb356ebbb3ac9e1ca96d8"
   },
   "web/screens/v2-couple-steps.js": {
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
@@ -2521,6 +2525,22 @@
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
     "reverse": [
       [
+        "    if (typeof navigator !== 'undefined' && navigator.clipboard) {\n      await navigator.clipboard.writeText(url);\n      say(t('signal.action.copied'));\n    }\n",
+        "    if (typeof navigator !== 'undefined' && navigator.clipboard) await navigator.clipboard.writeText(url);\n"
+      ],
+      [
+        "  } catch (e) {\n    if (e && e.name === 'AbortError') return;                 // 사람이 닫았다 — 복사하지 않는다\n  }\n",
+        "  } catch { /* 취소 · 미지원 → 복사 */ }\n"
+      ],
+      [
+        "export async function shareInvite(url, say = toast) {\n",
+        "async function shareInvite(url) {\n"
+      ],
+      [
+        "/** 초대 링크 공유 — 기기 공유 → 복사하고 알린다(서버 0) · 공유 창을 닫으면 아무것도 안 한다.\n",
+        "/** 초대 링크 공유 — 기기 공유 → 복사(무음 폴백 · v1 shareInviteLink 와 같은 동작 · 서버 0).\n"
+      ],
+      [
         "    onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) { banner.show(); offerHome(); } },\n",
         "    onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) banner.show(); },\n"
       ],
@@ -2573,7 +2593,7 @@
         ""
       ]
     ],
-    "afterSha256": "86e9e466f6888d5c3ef81db758cf81605e0e939e56518a7b172544a52e381347"
+    "afterSha256": "7bf347c176bef25a946788bf26cbe66c2683baf45bfcb38248f842d1d772e1b8"
   },
   "web/screens/work.js": {
     "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",
@@ -3061,6 +3081,14 @@
     "beforeSha256": "fb4aa5192919254df131af3133df6b8d458a0b78ae026472658dc787e5df5ce0",
     "reverse": [
       [
+        "            if (res.error === 'db_error') resend(PICK_RETRY_MAX);   // 저장만 실패 — 망 실패처럼 다시 보낸다\n",
+        ""
+      ],
+      [
+        "        .then((res) => { if (res && res.error === 'db_error') resend(left - 1); }, () => resend(left - 1));\n",
+        "        .then(() => {}, () => resend(left - 1));\n"
+      ],
+      [
         "      clearRetry();\n",
         ""
       ],
@@ -3081,7 +3109,7 @@
         ""
       ]
     ],
-    "afterSha256": "60d5344caaa6b9d7a803cb3dbab7fb829464e2bd2a1febf75b622ca75df8d25c"
+    "afterSha256": "ab524b14578e3a03541170188cc3d4786a85eeac79a8476770ae1d8d1d409399"
   },
   "web/rc41Cards.js": {
     "beforeSha256": "b77a15f4bbe1808fddfe324a89235e3d1e76673c997b740d220b382f3996e107",
@@ -3303,6 +3331,10 @@
     "beforeSha256": "06a175272c7b64bf9ab4c5f87a3627ea3419587a11bd4e93122a27ea7261239d",
     "reverse": [
       [
+        "  .play-root .box-game .calls button { padding: 8px 0; white-space: nowrap; }\n",
+        ""
+      ],
+      [
         "/* How the pictures react to the moment of the page (data-moment, set by the screens); keyframes of play.css.\n * Picked by place on the page and by what everybody may know, never by what a box holds. */\n.play-root .box-game[data-moment=\"hide\"] .eye { animation: play-blink 1s linear -.96s infinite paused; }\n.play-root .box-game[data-moment=\"pick\"] .mybox [aria-pressed=\"true\"] > svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"peek\"] .names .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"peek\"] .piles .hot > svg + svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"win\"] :is(.art, .shead, .crowns, .whos [aria-pressed=\"true\"]) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .box-game[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .box-game[data-moment=\"win\"] .tally .hot > svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }\n\n",
         ""
       ],
@@ -3315,7 +3347,7 @@
         ".play-root .box-game .mybox { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.play-root .box-game .mybox button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 118px; padding: 10px 2px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 14px; }\n"
       ]
     ],
-    "afterSha256": "ac982eb28c26d3db1542d73eb5a0e418aeb3deb46829f6aa10bff7f83f7c3743"
+    "afterSha256": "2f4d950e6e0b4017fe81da5b3ab287b377937ed0f25d7c4f56fc342447869125"
   },
   "public/assets/play-gauge.css": {
     "beforeSha256": "50d6220937553aec901193936ab7985c5d9b0024a2342e3580798eadd74bccb7",
@@ -3479,6 +3511,18 @@
     "beforeSha256": "5d8d016f3ae5a4974402f9733600bbd428b528c28195b1b8bfc686fd597c0941",
     "reverse": [
       [
+        "      kept[openGame.name] = { key, game };\n",
+        ""
+      ],
+      [
+        "      const key = JSON.stringify([setup.phones, setup.order, setup.mood, setup.close]);\n      const last = kept[openGame.name];\n      if (last?.key === key && last.game.reopen()) return;\n      last?.game.discard?.();\n",
+        ""
+      ],
+      [
+        "    /* One instance per game while this play is up, so a paused game is not lost on the way through the list. */\n    const kept = {};\n",
+        ""
+      ],
+      [
         "    if (!Object.keys(games).length) {\n      showFailure(current, { id, people, list });\n      return;\n    }\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite });\n",
         "    lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games, flags, onInvite });\n"
       ],
@@ -3515,7 +3559,7 @@
         "import { getLanguage } from '../i18nClient.js';\n"
       ]
     ],
-    "afterSha256": "29e7ec5b548024f40594691c3787c232e46dcbd687155dac05a0185660be5960"
+    "afterSha256": "00d2005cab77e258e136d285cef18f756db878475caf21acf42c33c38c0fd5ef"
   },
   "web/play/rules/gauge.js": {
     "beforeSha256": "e5b4ffc3d3498c518c6d2dc425eae3dfbc0b500e18568258715ad34ea63b9c41",
@@ -3552,6 +3596,110 @@
   "web/play/screens/bomb.js": {
     "beforeSha256": "27b89f357cff6da3779b46cd1e3072a79b96ea4aad2698c08d1fbd2176c21c02",
     "reverse": [
+      [
+        "  return { showStart: fresh, reopen };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n  }\n\n",
+        ""
+      ],
+      [
+        "        add(foot, button(screen, 'btn', t('sum.again'), fresh),\n",
+        "        add(foot, button(screen, 'btn', t('sum.again'), showStart),\n"
+      ],
+      [
+        "      tag: countTag(), back: paired ? showMatch : showPath,\n",
+        "      tag: countTag(),\n"
+      ],
+      [
+        "    const paired = summary(round).byPlayer[round.loser].mostTo.length > 0;\n",
+        ""
+      ],
+      [
+        "    over = true;\n",
+        ""
+      ],
+      [
+        "      back: showPath,\n",
+        ""
+      ],
+      [
+        "      tag: countTag(), back: leave(showPath),\n",
+        "      tag: countTag(),\n"
+      ],
+      [
+        "        add(foot, drawButton, button(screen, 'quiet', t('penalty.none'), showPath));\n      },\n    });\n  }\n\n  /* Frame 27. */\n",
+        "        add(foot, drawButton, button(screen, 'quiet', t('penalty.none'), showPath));\n      },\n    });\n    effects.bang();\n  }\n\n  /* Frame 27. */\n"
+      ],
+      [
+        "          penalty = item.text;\n          showPenalty();\n",
+        "          add(body, el('p', 'say', item.text));\n          foot.replaceChildren(button(screen, 'btn', t('penalty.done'), showPath));\n"
+      ],
+      [
+        "        const showPenalty = () => {\n          add(body, el('p', 'say', penalty));\n          foot.replaceChildren(button(screen, 'btn', t('penalty.done'), showPath));\n        };\n        if (penalty) return void showPenalty();\n",
+        ""
+      ],
+      [
+        "      back: leave(showBoom),\n",
+        ""
+      ],
+      [
+        "  /* Frame 26. The bang is not here: coming back to this screen is silent. */\n",
+        "  /* Frame 26. The bang sounds here and nowhere else: this screen is shown once a round. */\n"
+      ],
+      [
+        "            effects.unlock?.();\n",
+        ""
+      ],
+      [
+        "    showBoom();\n    effects.bang();\n    return true;\n",
+        "    showBoom();\n    return true;\n"
+      ],
+      [
+        "  const leaveFuse = () => { halt(); leave(showFuse)(); };\n",
+        "  const leaveFuse = () => { halt(); left = true; showStart(); };\n"
+      ],
+      [
+        "    resume = null;\n    penalty = '';\n    over = false;\n    effects.unlock?.();\n",
+        ""
+      ],
+      [
+        "          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), resume)] : []), sound);\n",
+        "          ...(again ? [button(screen, 'quiet', lobbyText(parts)('resume'), showFuse)] : []), sound);\n"
+      ],
+      [
+        "  function showStart() {\n    show(t('title'), {\n",
+        "  function showStart() {\n    const again = parts && left;\n    left = false;\n    show(t('title'), {\n"
+      ],
+      [
+        "  const leave = again => () => { resume = again; showStart(); };\n",
+        ""
+      ],
+      [
+        "  keepAwake(shell, doc);\n  shell.onCleanup(() => effects.close?.());\n",
+        ""
+      ],
+      [
+        "  let round = null, question = '', burnt = 0, since = null, lastTick = 0;\n  /* resume: the screen Back left, offered on frame 20; penalty: the one drawn this round. */\n  let resume = null, penalty = '', over = false;\n",
+        "  let round = null, question = '', burnt = 0, since = null, lastTick = 0, left = false;\n"
+      ],
+      [
+        "    unlock,\n    close() {\n      try { audio?.close?.()?.catch?.(() => {}); } catch { /* already closed */ }\n      audio = null;\n    },\n",
+        ""
+      ],
+      [
+        "      if (audio.state !== 'running') audio.resume?.()?.catch?.(() => {});\n    } catch { /* no sound on this phone */ }\n  }\n  function beep(frequency, seconds) {\n    if (muted || !audio) return;\n    try {\n",
+        ""
+      ],
+      [
+        "  /* iOS keeps a context suspended unless it is made or resumed inside a tap. */\n  function unlock() {\n",
+        "  function beep(frequency, seconds) {\n"
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
       [
         "          // Node 20 mock timers fire an interval again after it cleared itself (CI).\n          if (shell.current !== screen || blown()) return;\n",
         "          if (blown()) return;\n"
@@ -3657,11 +3805,47 @@
         " * The end time lives in the round state alone: nothing about it is ever written to the screen. */\n"
       ]
     ],
-    "afterSha256": "16955c78620a1b37b2732e11199e7ffa2409c1e4e9d59fb4fd13d75d2c191401"
+    "afterSha256": "acf33f1dc31cdf2db18bd584952780c7031700c259cca3d70274691e65a0098d"
   },
   "web/play/screens/gauge.js": {
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",
     "reverse": [
+      [
+        "  return { showStart: fresh, reopen };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n  }\n\n",
+        ""
+      ],
+      [
+        "        add(foot, button(screen, 'btn', t('sum.again'), fresh),\n",
+        "        add(foot, button(screen, 'btn', t('sum.again'), showStart),\n"
+      ],
+      [
+        "    over = true;\n",
+        ""
+      ],
+      [
+        "          over = false;\n",
+        ""
+      ],
+      [
+        "    const again = resume;\n    show({\n",
+        "    const again = resume;\n    resume = null;\n    show({\n"
+      ],
+      [
+        "  let resume = null, over = false;\n",
+        "  let resume = null;\n"
+      ],
+      [
+        "  keepAwake(shell, doc);\n",
+        ""
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
       [
         "        const bars = el('div', 'bars gg-bars');\n",
         "        const bars = el('div', 'bars');\n"
@@ -3807,7 +3991,7 @@
         "  stay, summary, waiting } from '../rules/gauge.js';\n"
       ]
     ],
-    "afterSha256": "a0db69d942389538683f30229d3a51fa8847aeee8c0ac13bfacdd0580cbfaf32"
+    "afterSha256": "bd8a309a475d36f923c058073fc07937878e71ac56b0e034bbc9ca11f2cf33da"
   },
   "web/play/screens/handover.js": {
     "beforeSha256": "6d4bff5438ae71c0e55e888421ef1f0ea4e1da8343e54079884f42d450d99ab1",
@@ -3822,6 +4006,14 @@
   "web/play/screens/ideal-battle.js": {
     "beforeSha256": "a832f6a9ed534e0653f726343c099007505eead42217e3698d72d91b61f49b84",
     "reverse": [
+      [
+        "    ended?.();\n",
+        ""
+      ],
+      [
+        "    countTag, showStart, ended, leave, showTurn } = kit;\n",
+        "    countTag, showStart, leave, showTurn } = kit;\n"
+      ],
       [
         "      title: t('sum.title'), tag: countTag(), back, moment: 'win',\n",
         "      title: t('sum.title'), tag: countTag(), back,\n"
@@ -3919,11 +4111,39 @@
         ""
       ]
     ],
-    "afterSha256": "8e94d2f72ca65552ca8be1cf4d47f36037d99f0c0c3e393ea9ca894d0026a9bf"
+    "afterSha256": "9fdd962b84239041e755f7cc7367ac2297928ed737439524b78626b84a9b1fc0"
   },
   "web/play/screens/ideal-type.js": {
     "beforeSha256": "c57ddd7a7d7051855bc1f45eaca8c66d2a3de44ed8c09b1c3c682cf0894930bf",
     "reverse": [
+      [
+        "  return { showStart: fresh, reopen, discard: dropPhotos };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "      button, countTag, showStart: fresh, ended: () => { over = true; }, leave, showTurn }, state, { ending, onOtherGame, random, storage, seed });\n  }\n\n  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n",
+        "      button, countTag, showStart, leave, showTurn }, state, { ending, onOtherGame, random, storage, seed });\n"
+      ],
+      [
+        "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n",
+        "        add(foot, button(screen, 'btn', t('make'), () => { redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n"
+      ],
+      [
+        "    const again = resume;\n    if (!again) dropPhotos();\n",
+        "    const again = resume;\n    resume = null;\n    if (!again) dropPhotos();\n"
+      ],
+      [
+        "  let resume = null, over = false;\n",
+        "  let resume = null;\n"
+      ],
+      [
+        "  keepAwake(shell, doc);\n",
+        ""
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
       [
         "      button, countTag, showStart, leave, showTurn }, state, { ending, onOtherGame, random, storage, seed });\n",
         "      button, countTag, showStart, showTurn }, state, { ending, onOtherGame, random });\n"
@@ -3989,7 +4209,7 @@
         ""
       ]
     ],
-    "afterSha256": "c8f7d19820d6fee17d281574a819da2a2ec13b1092c9c22ae190a14acf393a18"
+    "afterSha256": "3a505ddbbd4b89a41ed1753c4d31e43eac2335813ec6972b28bcb3efeffaba5b"
   },
   "web/play/screens/mafia-day-art.js": {
     "beforeSha256": "2a15590d60302a98d49cddcad746265e2ffc43f856643d2028c4bc81e520ad57",
@@ -4085,6 +4305,38 @@
     "beforeSha256": "09da12b41e877114069c7a2be748c364e5e573475a0260599f9d40a945b5d96d",
     "reverse": [
       [
+        "  return { showStart: fresh, reopen };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "    button, countTag, nameButton, noteIn, showTurn, showPass, showStart: fresh, leave, line: (bucket, items) => lines(bucket, items) };\n\n  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n  }\n",
+        "    button, countTag, nameButton, noteIn, showTurn, showPass, showStart, leave, line: (bucket, items) => lines(bucket, items) };\n"
+      ],
+      [
+        "      onOver: done => { over = true; openMafiaEnd(kit, done, { ending, onOtherGame }); },\n",
+        "      onOver: done => openMafiaEnd(kit, done, { ending, onOtherGame }),\n"
+      ],
+      [
+        "    over = false;\n",
+        ""
+      ],
+      [
+        "    const again = resume;\n    shell.show({\n",
+        "    const again = resume;\n    resume = null;\n    shell.show({\n"
+      ],
+      [
+        "  let resume = null, over = false;\n",
+        "  let resume = null;\n"
+      ],
+      [
+        "  keepAwake(shell, doc);\n",
+        ""
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
+      [
         "    button, countTag, nameButton, noteIn, showTurn, showPass, showStart, leave, line: (bucket, items) => lines(bucket, items) };\n",
         "    button, countTag, nameButton, noteIn, showTurn, showPass, showStart };\n"
       ],
@@ -4173,11 +4425,39 @@
         ""
       ]
     ],
-    "afterSha256": "be69168c9240b96354df9bf7f8c08ed63dbb31f305ffc30462bd4290ea766c2b"
+    "afterSha256": "e32eceb8c572f3032973c357a32f7844dc1be18ab959546031aaae327475d533"
   },
   "web/play/screens/mind.js": {
     "beforeSha256": "3ff77f7aab5f2d2e0016246fbe7c4b04d234f979f0d80f432f65e5f48150dbdd",
     "reverse": [
+      [
+        "  return { showStart: fresh, reopen };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n  }\n\n",
+        ""
+      ],
+      [
+        "        add(foot, button(screen, 'btn', t('sum.again'), fresh), onDecide\n",
+        "        add(foot, button(screen, 'btn', t('sum.again'), showStart), onDecide\n"
+      ],
+      [
+        "    over = true;\n",
+        ""
+      ],
+      [
+        "    over = false;\n",
+        ""
+      ],
+      [
+        "    const again = resume;\n    show({\n",
+        "    const again = resume;\n    resume = null;\n    show({\n"
+      ],
+      [
+        "  let resume = null, over = false;\n",
+        "  let resume = null;\n"
+      ],
       [
         "      tag: countTag(), back: showPair,\n",
         "      tag: countTag(),\n"
@@ -4291,11 +4571,55 @@
         "import { equal, icon, party, spotlight } from '../art/mind.js';\n"
       ]
     ],
-    "afterSha256": "3ebab59d20c3cd76714421298acdb1908966cb488724d6102e2e7c4547152e3e"
+    "afterSha256": "89f94f5af23421d7e119b24287b43fdaff203f352f812985903b8b5b73c1099a"
   },
   "web/play/screens/nunchi.js": {
     "beforeSha256": "b1951048da16dd7710b4bb6eb2d304e51ed7829a3fa701d874c48f69acf70c70",
     "reverse": [
+      [
+        "  return { showStart: fresh, reopen };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n  }\n\n",
+        ""
+      ],
+      [
+        "        add(foot, button(screen, 'btn', t('sum.again'), fresh),\n",
+        "        add(foot, button(screen, 'btn', t('sum.again'), showStart),\n"
+      ],
+      [
+        "    over = true;\n",
+        ""
+      ],
+      [
+        "    else if (entry.starsTo !== null) {\n      /* The card sentence has no name: it fits only when the title names the same player. */\n      sub = winners.length === 1 && winners[0] === entry.starsTo\n        ? t('win.high', numbered(entry.cards[entry.starsTo]))\n        : t('win.head', { name: name(entry.starsTo), n: sum(entry.prizes, 'star') });\n    }\n",
+        "    else if (entry.starsTo !== null) sub = t('win.high', numbered(entry.cards[entry.starsTo]));\n"
+      ],
+      [
+        "    return { label: label ?? (sum(state.pot, 'star') ? t('pot.button') : t('next.button', { nth: t(`ordinal.${number}`) })), next: showTurn };\n",
+        "    return { label: label ?? (state.pot.length ? t('pot.button') : t('next.button', { nth: t(`ordinal.${number}`) })), next: showTurn };\n"
+      ],
+      [
+        "    over = false;\n",
+        ""
+      ],
+      [
+        "    const again = resume;\n    show({\n",
+        "    const again = resume;\n    resume = null;\n    show({\n"
+      ],
+      [
+        "  let resume = null, over = false;\n",
+        "  let resume = null;\n"
+      ],
+      [
+        "  keepAwake(shell, doc);\n",
+        ""
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
       [
         "          add(page, add(el('section', 'box'), add(el('h4', 'nc-mark'), drawn('span', '', HOW_ICONS[1]), el('span', '', t('sum.pair.title'))),\n            add(el('ul', 'rows nc-rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));\n",
         "          add(page, add(el('section', 'box'), add(el('h4'), drawn('span', '', HOW_ICONS[1]), el('span', '', t('sum.pair.title'))),\n            add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));\n"
@@ -4457,11 +4781,43 @@
         ""
       ]
     ],
-    "afterSha256": "7922389cecf0e5ded874351a7fd3f7d022f314cf68fc75db5a64645f4262e6a4"
+    "afterSha256": "55259e12cb81bcdbe809ef9c47051703bd9114230c13817cb5e77df7b7a2bfa4"
   },
   "web/play/screens/surprise-box.js": {
     "beforeSha256": "26028c294c5d1e07a04bcbe67e0374f1732f1696b7069ce8368d4b257c041b45",
     "reverse": [
+      [
+        "  return { showStart: fresh, reopen };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n  }\n\n",
+        ""
+      ],
+      [
+        "    over = true;\n",
+        ""
+      ],
+      [
+        "    over = false;\n",
+        ""
+      ],
+      [
+        "    const again = resume;\n    show({\n",
+        "    const again = resume;\n    resume = null;\n    show({\n"
+      ],
+      [
+        "  let resume = null, over = false;\n",
+        "  let resume = null;\n"
+      ],
+      [
+        "  keepAwake(shell, doc);\n",
+        ""
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
       [
         "      title: t('sum.title'), back, moment: 'win',\n",
         "      title: t('sum.title'), back,\n"
@@ -4527,11 +4883,39 @@
         ""
       ]
     ],
-    "afterSha256": "a6c2706feb49bd7ae8cf375e457aefc64856fd3689dbe6046bfc6adf4d62b69b"
+    "afterSha256": "93ca35979c3441514a10f2704df1a5cbd11420f6729873187659a7beb06bc30f"
   },
   "web/play/screens/together.js": {
     "beforeSha256": "9b9992a5927a8e7f76bf58826003129d9eb49bb0741059ec3c9eb7bbd7209006",
     "reverse": [
+      [
+        "  return { showStart: fresh, reopen };\n",
+        "  return { showStart };\n"
+      ],
+      [
+        "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n    return true;\n  }\n\n",
+        ""
+      ],
+      [
+        "          button(screen, 'quiet', t('sum.other'), fresh));\n",
+        "          button(screen, 'quiet', t('sum.other'), showStart));\n"
+      ],
+      [
+        "    over = true;\n",
+        ""
+      ],
+      [
+        "          over = false;\n",
+        ""
+      ],
+      [
+        "    const again = resume;\n    show({\n",
+        "    const again = resume;\n    resume = null;\n    show({\n"
+      ],
+      [
+        "  let resume = null, over = false;\n",
+        "  let resume = null;\n"
+      ],
       [
         "      title: t('sum.title'), back: showPromise,\n",
         "      title: t('sum.title'),\n"
@@ -4585,7 +4969,7 @@
         ""
       ]
     ],
-    "afterSha256": "8a4ce6f91d71dca3fbff3ba5913a77681bebd78f845825a4f8a3f027bdd25e9a"
+    "afterSha256": "f786c5686ff9e66bea5622ee8c050f9c3b030896ed80db9b90cca18529eb73e5"
   },
   "web/play/shell.js": {
     "beforeSha256": "c4d411bd87f1ed899ba011edec2fbd60842e64514773efaf35d6ae6cecb126dd",
@@ -4686,5 +5070,15 @@
       ]
     ],
     "afterSha256": "5c821cce5585b3e538dd83cbcce7c4e235a72e6f86441713023e76d94839f359"
+  },
+  "web/play/art/stage.js": {
+    "beforeSha256": "80b002f5cfbde10d264ba2aed32ddce36ea0c73172147dd559f65219fc650c31",
+    "reverse": [
+      [
+        "/* Top of each block and how far under it its number stands: first, second, third. */\nconst BLOCKS = [[140, 44], [168, 35], [180, 29]];\n\n/** The first three, best first. ranks: what stands on each block, so a tie shows the same number\n * on blocks of the same height. */\nexport const podium = ([first, second, third], ranks) => {\n  const at = [BLOCKS[0]];\n  for (const i of [1, 2]) at.push(ranks[i] === ranks[i - 1] ? at[i - 1] : BLOCKS[i]);\n  const [[one], [two], [three]] = at;\n  const rank = (x, i) => `<text x=\"${x}\" y=\"${at[i][0] + at[i][1]}\">${ranks[i]}</text>`;\n  return svg(320, 220, confetti(320, 60)\n    + `<path d=\"M20 ${two}h94v${220 - two}H20Z\" fill=\"var(--mascot-block-body)\"/><path d=\"M206 ${three}h94v${220 - three}h-94Z\" fill=\"var(--mascot-sun-body)\"/>`\n    + `<path d=\"M110 ${one}h100v${220 - one}H110Z\" fill=\"var(--wood)\"/><g font-size=\"26\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--text)\">`\n    + `${rank(160, 0)}${rank(65, 1)}${rank(253, 2)}</g>`\n    + `<g transform=\"translate(34 ${two - 66}) scale(1.18)\">${hopping(second, '0.39')}</g>`\n    + `<g transform=\"translate(222 ${three - 66}) scale(1.18)\">${hopping(third, '1.12')}</g>`\n    + `<g transform=\"translate(114 46) scale(1.7)\">${inside(face(first))}</g>`\n    + '<path class=\"crownhop\" d=\"M136 48l-4-22 15 9 13-17 13 17 15-9-4 22Z\" fill=\"var(--wood-dark)\"/>');\n};\n",
+        "/** The first three, best first. ranks: what stands on each block, so a tie shows the same number. */\nexport const podium = ([first, second, third], ranks) => svg(320, 220, confetti(320, 60)\n  + '<path d=\"M20 168h94v52H20Z\" fill=\"var(--mascot-block-body)\"/><path d=\"M206 180h94v40h-94Z\" fill=\"var(--mascot-sun-body)\"/>'\n  + '<path d=\"M110 140h100v80H110Z\" fill=\"var(--wood)\"/><g font-size=\"26\" font-weight=\"700\" text-anchor=\"middle\" fill=\"var(--text)\">'\n  + `<text x=\"160\" y=\"184\">${ranks[0]}</text><text x=\"65\" y=\"203\">${ranks[1]}</text><text x=\"253\" y=\"209\">${ranks[2]}</text></g>`\n  + `<g transform=\"translate(34 102) scale(1.18)\">${hopping(second, '0.39')}</g>`\n  + `<g transform=\"translate(222 114) scale(1.18)\">${hopping(third, '1.12')}</g>`\n  + `<g transform=\"translate(114 46) scale(1.7)\">${inside(face(first))}</g>`\n  + '<path class=\"crownhop\" d=\"M136 48l-4-22 15 9 13-17 13 17 15-9-4 22Z\" fill=\"var(--wood-dark)\"/>');\n"
+      ]
+    ],
+    "afterSha256": "3802a226c905c866117364a21d0010d82bab8fe803efbe6574bd83974f7b9a38"
   }
 }
