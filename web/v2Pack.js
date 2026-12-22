@@ -89,6 +89,12 @@ export function loadTalkPack(locale) {
   return cached(`${lang}/talk`, new URL(`../content/${lang}/_talk/today-talk.json`, import.meta.url));
 }
 
+/** Per card obstacle and to-do sentences for the today chat. Korean only; other languages get null. */
+export function loadTalkCardsPack(locale) {
+  if (locale === 'vi') return Promise.resolve(null);
+  return cached('ko/talkCards', new URL('../content/ko/_talk/today-cards.json', import.meta.url));
+}
+
 /** Friend chat in the screen language; answers never enter a URL. */
 export function loadFriendTalkPack(locale) {
   const lang = locale === 'vi' ? 'vi' : 'ko';

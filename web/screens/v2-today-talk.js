@@ -8,7 +8,7 @@ import { cardBack, cardImage, readingView, selectionView, rc41Line, rc41Text, RC
 import { sectionIcon } from '../ui/sectionIcon.js';
 import { Mascot } from '../ui/mascot.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
-import { loadTalkPack } from '../v2Pack.js';
+import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
 
 const TONE_KEYS = { gentle: 'v2talk.tone.gentle', honest: 'v2talk.tone.honest', short: 'v2talk.tone.short' };
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
@@ -96,6 +96,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
   const self = stampOf(person, person.cal);
   let state = restoreTalk(saved.talk, saved, readTalkTone(), daily?.timeline || []);
   let pack = null;
+  let cardPack = null;
   let reading = null;
   let revision = 0;
   const record = () => readAction('today', when, null, self);
@@ -105,6 +106,12 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), pack[key]);
   };
   const slotName = slot => t(SLOT_KEYS[slot]);
+  const cardEntry = id => {
+    const entry = cardPack.cards[id];
+    if (!entry) throw new Error(`talk: missing card ${id}`);
+    return entry;
+  };
+  const cardLead = (key, card) => cardPack[key].replace('{name}', card.cardName);
   const bubble = (text, parent = history) => {
     const node = line('', 'v2-talk__bubble', 'div');
     node.appendChild(Mascot({ kind: 'moon', size: 32, label: t('v2talk.yeona') }));
@@ -143,12 +150,16 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
   }
   function todoList(parent) {
     const topic = state.topic || 'none';
+    // The third card names the three choices; languages without card sentences keep the topic list.
+    const third = cardPack ? reading.cards[2] : null;
+    const labels = third ? cardEntry(third.cardId).todo : [1, 2, 3].map(n => copy(`todo.${topic}.${n}`));
+    if (third) parent.appendChild(line(cardLead('todoLead', third)));
     const list = line('', 'v2-talk__todo', 'div');
     list.setAttribute('role', 'group'); list.setAttribute('aria-label', t('v2talk.todoTitle'));
     const note = line(state.todo === null ? '' : copy('todo.kept')); note.setAttribute('role', 'status');
     const choices = [0, 1, 2].map(index => {
-      const choice = button(copy(`todo.${topic}.${index + 1}`), () => {
-        state.todo = index; persist(); saveTalkTodo({ date: when, topic, index, self });
+      const choice = button(labels[index], () => {
+        state.todo = index; persist(); saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });
         choices.forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
         note.textContent = copy('todo.kept');
       }, 'v2-talk__todo-item');
@@ -162,7 +173,10 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
   function askAboutTodo() {
     const last = readTalkTodo();
     if (!last || last.date >= when || last.self !== self) return;
-    bubble(copy('ask.question', { todo: copy(`todo.${last.topic}.${last.index + 1}`) }));
+    // A to-do picked from a card can only be named where that card's sentences exist.
+    const todo = last.card ? cardPack?.cards[last.card]?.todo[last.index] : copy(`todo.${last.topic}.${last.index + 1}`);
+    if (!todo) return;
+    bubble(copy('ask.question', { todo }));
     const reply = line('', 'v2-talk__reply', 'div');
     for (const [answer, label] of [['done', 'v2talk.askDone'], ['notYet', 'v2talk.askNotYet']]) {
       const choice = button(t(label), () => {
@@ -195,7 +209,9 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
       answer: copy(model.answer),
       // Without a topic the answer already is the day sentence, so the reason does not repeat it.
       reason: `${state.topic ? `${copy(model.day)} ` : ''}${copy(model.join)} ${reading.cards[0].meaning}`,
-      obstacle: copy(model.obstacle),
+      obstacle: cardPack
+        ? `${cardLead('obstacleLead', reading.cards[1])} ${cardEntry(reading.cards[1].cardId)[reading.cards[1].reversed ? 'rev' : 'up']}`
+        : copy(model.obstacle),
       size: copy(model.size),
       why: state.topic ? copy(model.why, { topic: t(TOPIC_KEYS[state.topic]), slot: state.slot ? slotName(state.slot) : t('v2talk.allDay') }) : copy('why.none'),
       unchanged: copy(model.unchanged), last: copy(model.last),
@@ -350,8 +366,8 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     if (state.step === 'legacy') { legacy(); return; }
     try {
       if (!daily?.timeline?.length) throw new Error('talk: daily unavailable');
-      pack = await loadTalkPack(getLanguage());
-      if (!pack) throw new Error('talk: pack unavailable');
+      [pack, cardPack] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage())]);
+      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
       if (!root.hidden) paint();
     } catch {
       if (root.hidden) return;

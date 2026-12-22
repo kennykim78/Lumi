@@ -298,11 +298,17 @@ test('a reopened talk result asks whether it was right',async ctx=>{
 
 test('one thing to try is kept, asked about once on a later day, and deleted with settings',async ctx=>{
   await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
+  const cards=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-cards.json',import.meta.url),'utf8')).cards;
+  const trace=judgeToday({...person,when},{tarot:{spread:'today-3',picks:scene().picks.cards}});
+  const [,second,third]=trace.tarot.positions;
+  assert.ok(attr(talk(root),'data-block','obstacle').children[1].textContent.endsWith(cards[second.card.id][second.reversed?'rev':'up']),'second card names the obstacle');
+  assert.equal(attr(talk(root),'data-todo','1').textContent,cards[third.card.id].todo[1],'third card names the choices');
   attr(talk(root),'data-todo','1').click();
-  assert.equal(scene().talk.todo,1); assert.deepEqual(readTalkTodo(),{date:when,topic:'work',index:1,self});
+  assert.equal(scene().talk.todo,1); assert.deepEqual(readTalkTodo(),{date:when,topic:'work',index:1,self,card:third.card.id});
   root=await mount(); assert.equal(attr(talk(root),'data-todo','1').getAttribute('aria-pressed'),'true');
   assert.equal(attr(talk(root),'data-reply','done')??null,null);
-  root=await mount('2026-01-03'); attr(talk(root),'data-reply','done').click();
+  root=await mount('2026-01-03'); assert.ok(talk(root).textContent.includes(cards[third.card.id].todo[1]),'later day asks about the card to-do');
+  attr(talk(root),'data-reply','done').click();
   assert.equal(readTalkTodo(),null); assert.equal(attr(talk(root),'data-reply','notYet')??null,null);
   root=await mount('2026-01-03'); assert.equal(attr(talk(root),'data-reply','done')??null,null);
   localStorage.setItem('lumi:talk:todo',JSON.stringify({date:when,topic:'work',index:0,self}));

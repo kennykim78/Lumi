@@ -563,6 +563,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "    \"content/ko/_talk/today-cards.json\": {\n      \"/obstacleLead\": \"sentence\",\n      \"/todoLead\": \"sentence\",\n      \"/cards/fool/up\": \"sentence\",\n      \"/cards/fool/rev\": \"sentence\",\n      \"/cards/fool/todo/0\": \"label\",\n      \"/cards/fool/todo/1\": \"label\",\n      \"/cards/fool/todo/2\": \"label\",\n      \"/cards/magician/up\": \"sentence\",\n      \"/cards/magician/rev\": \"sentence\",\n      \"/cards/magician/todo/0\": \"label\",\n      \"/cards/magician/todo/1\": \"label\",\n      \"/cards/magician/todo/2\": \"label\",\n      \"/cards/high_priestess/up\": \"sentence\",\n      \"/cards/high_priestess/rev\": \"sentence\",\n      \"/cards/high_priestess/todo/0\": \"label\",\n      \"/cards/high_priestess/todo/1\": \"label\",\n      \"/cards/high_priestess/todo/2\": \"label\",\n      \"/cards/empress/up\": \"sentence\",\n      \"/cards/empress/rev\": \"sentence\",\n      \"/cards/empress/todo/0\": \"label\",\n      \"/cards/empress/todo/1\": \"label\",\n      \"/cards/empress/todo/2\": \"label\",\n      \"/cards/emperor/up\": \"sentence\",\n      \"/cards/emperor/rev\": \"sentence\",\n      \"/cards/emperor/todo/0\": \"label\",\n      \"/cards/emperor/todo/1\": \"label\",\n      \"/cards/emperor/todo/2\": \"label\",\n      \"/cards/hierophant/up\": \"sentence\",\n      \"/cards/hierophant/rev\": \"sentence\",\n      \"/cards/hierophant/todo/0\": \"label\",\n      \"/cards/hierophant/todo/1\": \"label\",\n      \"/cards/hierophant/todo/2\": \"label\",\n      \"/cards/lovers/up\": \"sentence\",\n      \"/cards/lovers/rev\": \"sentence\",\n      \"/cards/lovers/todo/0\": \"label\",\n      \"/cards/lovers/todo/1\": \"label\",\n      \"/cards/lovers/todo/2\": \"label\",\n      \"/cards/chariot/up\": \"sentence\",\n      \"/cards/chariot/rev\": \"sentence\",\n      \"/cards/chariot/todo/0\": \"label\",\n      \"/cards/chariot/todo/1\": \"label\",\n      \"/cards/chariot/todo/2\": \"label\",\n      \"/cards/strength/up\": \"sentence\",\n      \"/cards/strength/rev\": \"sentence\",\n      \"/cards/strength/todo/0\": \"label\",\n      \"/cards/strength/todo/1\": \"label\",\n      \"/cards/strength/todo/2\": \"label\",\n      \"/cards/hermit/up\": \"sentence\",\n      \"/cards/hermit/rev\": \"sentence\",\n      \"/cards/hermit/todo/0\": \"label\",\n      \"/cards/hermit/todo/1\": \"label\",\n      \"/cards/hermit/todo/2\": \"label\",\n      \"/cards/wheel/up\": \"sentence\",\n      \"/cards/wheel/rev\": \"sentence\",\n      \"/cards/wheel/todo/0\": \"label\",\n      \"/cards/wheel/todo/1\": \"label\",\n      \"/cards/wheel/todo/2\": \"label\",\n      \"/cards/justice/up\": \"sentence\",\n      \"/cards/justice/rev\": \"sentence\",\n      \"/cards/justice/todo/0\": \"label\",\n      \"/cards/justice/todo/1\": \"label\",\n      \"/cards/justice/todo/2\": \"label\",\n      \"/cards/hanged_man/up\": \"sentence\",\n      \"/cards/hanged_man/rev\": \"sentence\",\n      \"/cards/hanged_man/todo/0\": \"label\",\n      \"/cards/hanged_man/todo/1\": \"label\",\n      \"/cards/hanged_man/todo/2\": \"label\",\n      \"/cards/death/up\": \"sentence\",\n      \"/cards/death/rev\": \"sentence\",\n      \"/cards/death/todo/0\": \"label\",\n      \"/cards/death/todo/1\": \"label\",\n      \"/cards/death/todo/2\": \"label\",\n      \"/cards/temperance/up\": \"sentence\",\n      \"/cards/temperance/rev\": \"sentence\",\n      \"/cards/temperance/todo/0\": \"label\",\n      \"/cards/temperance/todo/1\": \"label\",\n      \"/cards/temperance/todo/2\": \"label\",\n      \"/cards/devil/up\": \"sentence\",\n      \"/cards/devil/rev\": \"sentence\",\n      \"/cards/devil/todo/0\": \"label\",\n      \"/cards/devil/todo/1\": \"label\",\n      \"/cards/devil/todo/2\": \"label\",\n      \"/cards/tower/up\": \"sentence\",\n      \"/cards/tower/rev\": \"sentence\",\n      \"/cards/tower/todo/0\": \"label\",\n      \"/cards/tower/todo/1\": \"label\",\n      \"/cards/tower/todo/2\": \"label\",\n      \"/cards/star/up\": \"sentence\",\n      \"/cards/star/rev\": \"sentence\",\n      \"/cards/star/todo/0\": \"label\",\n      \"/cards/star/todo/1\": \"label\",\n      \"/cards/star/todo/2\": \"label\",\n      \"/cards/moon/up\": \"sentence\",\n      \"/cards/moon/rev\": \"sentence\",\n      \"/cards/moon/todo/0\": \"label\",\n      \"/cards/moon/todo/1\": \"label\",\n      \"/cards/moon/todo/2\": \"label\",\n      \"/cards/sun/up\": \"sentence\",\n      \"/cards/sun/rev\": \"sentence\",\n      \"/cards/sun/todo/0\": \"label\",\n      \"/cards/sun/todo/1\": \"label\",\n      \"/cards/sun/todo/2\": \"label\",\n      \"/cards/judgement/up\": \"sentence\",\n      \"/cards/judgement/rev\": \"sentence\",\n      \"/cards/judgement/todo/0\": \"label\",\n      \"/cards/judgement/todo/1\": \"label\",\n      \"/cards/judgement/todo/2\": \"label\",\n      \"/cards/world/up\": \"sentence\",\n      \"/cards/world/rev\": \"sentence\",\n      \"/cards/world/todo/0\": \"label\",\n      \"/cards/world/todo/1\": \"label\",\n      \"/cards/world/todo/2\": \"label\"\n    },\n",
+        ""
+      ],
+      [
         "      \"/q.praise.3.text\": \"sentence\",\n      \"/q.praise.3.element\": \"schema\",\n      \"/q.praise.4.text\": \"sentence\",\n      \"/q.praise.4.element\": \"schema\",\n      \"/q.praise.5.text\": \"sentence\",\n      \"/q.praise.5.element\": \"schema\",\n      \"/q.praise.6.text\": \"sentence\",\n      \"/q.praise.6.element\": \"schema\",\n      \"/q.praise.7.text\": \"sentence\",\n      \"/q.praise.7.element\": \"schema\",\n      \"/q.habit.2.text\": \"sentence\",\n      \"/q.habit.2.element\": \"schema\",\n      \"/q.habit.3.text\": \"sentence\",\n      \"/q.habit.3.element\": \"schema\",\n      \"/q.habit.4.text\": \"sentence\",\n      \"/q.habit.4.element\": \"schema\",\n      \"/q.habit.5.text\": \"sentence\",\n      \"/q.habit.5.element\": \"schema\",\n      \"/q.habit.6.text\": \"sentence\",\n      \"/q.habit.6.element\": \"schema\",\n      \"/q.habit.7.text\": \"sentence\",\n      \"/q.habit.7.element\": \"schema\",\n      \"/q.odd.2.text\": \"sentence\",\n      \"/q.odd.2.element\": \"schema\",\n      \"/q.odd.3.text\": \"sentence\",\n      \"/q.odd.3.element\": \"schema\",\n      \"/q.odd.4.text\": \"sentence\",\n      \"/q.odd.4.element\": \"schema\",\n      \"/q.odd.5.text\": \"sentence\",\n      \"/q.odd.5.element\": \"schema\",\n      \"/q.odd.6.text\": \"sentence\",\n      \"/q.odd.6.element\": \"schema\",\n      \"/q.odd.7.text\": \"sentence\",\n      \"/q.odd.7.element\": \"schema\",\n      \"/q.same.2.text\": \"sentence\",\n      \"/q.same.2.element\": \"schema\",\n      \"/q.same.2.a0\": \"sentence\",\n      \"/q.same.2.a1\": \"sentence\",\n      \"/q.same.2.guess.wood\": \"schema\",\n      \"/q.same.2.guess.fire\": \"schema\",\n      \"/q.same.2.guess.earth\": \"schema\",\n      \"/q.same.2.guess.metal\": \"schema\",\n      \"/q.same.2.guess.water\": \"schema\",\n      \"/q.same.3.text\": \"sentence\",\n      \"/q.same.3.element\": \"schema\",\n      \"/q.same.3.a0\": \"sentence\",\n      \"/q.same.3.a1\": \"sentence\",\n      \"/q.same.3.guess.wood\": \"schema\",\n      \"/q.same.3.guess.fire\": \"schema\",\n      \"/q.same.3.guess.earth\": \"schema\",\n      \"/q.same.3.guess.metal\": \"schema\",\n      \"/q.same.3.guess.water\": \"schema\",\n      \"/q.same.4.text\": \"sentence\",\n      \"/q.same.4.element\": \"schema\",\n      \"/q.same.4.a0\": \"sentence\",\n      \"/q.same.4.a1\": \"sentence\",\n      \"/q.same.4.guess.wood\": \"schema\",\n      \"/q.same.4.guess.fire\": \"schema\",\n      \"/q.same.4.guess.earth\": \"schema\",\n      \"/q.same.4.guess.metal\": \"schema\",\n      \"/q.same.4.guess.water\": \"schema\",\n      \"/q.same.5.text\": \"sentence\",\n      \"/q.same.5.element\": \"schema\",\n      \"/q.same.5.a0\": \"sentence\",\n      \"/q.same.5.a1\": \"sentence\",\n      \"/q.same.5.guess.wood\": \"schema\",\n      \"/q.same.5.guess.fire\": \"schema\",\n      \"/q.same.5.guess.earth\": \"schema\",\n      \"/q.same.5.guess.metal\": \"schema\",\n      \"/q.same.5.guess.water\": \"schema\",\n      \"/q.same.6.text\": \"sentence\",\n      \"/q.same.6.element\": \"schema\",\n      \"/q.same.6.a0\": \"sentence\",\n      \"/q.same.6.a1\": \"sentence\",\n      \"/q.same.6.guess.wood\": \"schema\",\n      \"/q.same.6.guess.fire\": \"schema\",\n      \"/q.same.6.guess.earth\": \"schema\",\n      \"/q.same.6.guess.metal\": \"schema\",\n      \"/q.same.6.guess.water\": \"schema\",\n      \"/q.same.7.text\": \"sentence\",\n      \"/q.same.7.element\": \"schema\",\n      \"/q.same.7.a0\": \"sentence\",\n      \"/q.same.7.a1\": \"sentence\",\n      \"/q.same.7.guess.wood\": \"schema\",\n      \"/q.same.7.guess.fire\": \"schema\",\n      \"/q.same.7.guess.earth\": \"schema\",\n      \"/q.same.7.guess.metal\": \"schema\",\n      \"/q.same.7.guess.water\": \"schema\",\n",
         ""
       ],
@@ -583,7 +587,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "d540b46dbc7c5a966c2b0298df30351754de5bc194772f3349039440f43ab046"
+    "afterSha256": "6fbd97f170414f85a4a1da74431349b0763d61d72a62e59500f76cc034e451ee"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -757,6 +761,38 @@
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
     "reverse": [
       [
+        "      [pack, cardPack] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage())]);\n      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');\n",
+        "      pack = await loadTalkPack(getLanguage());\n      if (!pack) throw new Error('talk: pack unavailable');\n"
+      ],
+      [
+        "      obstacle: cardPack\n        ? `${cardLead('obstacleLead', reading.cards[1])} ${cardEntry(reading.cards[1].cardId)[reading.cards[1].reversed ? 'rev' : 'up']}`\n        : copy(model.obstacle),\n",
+        "      obstacle: copy(model.obstacle),\n"
+      ],
+      [
+        "    // A to-do picked from a card can only be named where that card's sentences exist.\n    const todo = last.card ? cardPack?.cards[last.card]?.todo[last.index] : copy(`todo.${last.topic}.${last.index + 1}`);\n    if (!todo) return;\n    bubble(copy('ask.question', { todo }));\n",
+        "    bubble(copy('ask.question', { todo: copy(`todo.${last.topic}.${last.index + 1}`) }));\n"
+      ],
+      [
+        "      const choice = button(labels[index], () => {\n        state.todo = index; persist(); saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });\n",
+        "      const choice = button(copy(`todo.${topic}.${index + 1}`), () => {\n        state.todo = index; persist(); saveTalkTodo({ date: when, topic, index, self });\n"
+      ],
+      [
+        "    // The third card names the three choices; languages without card sentences keep the topic list.\n    const third = cardPack ? reading.cards[2] : null;\n    const labels = third ? cardEntry(third.cardId).todo : [1, 2, 3].map(n => copy(`todo.${topic}.${n}`));\n    if (third) parent.appendChild(line(cardLead('todoLead', third)));\n",
+        ""
+      ],
+      [
+        "  const cardEntry = id => {\n    const entry = cardPack.cards[id];\n    if (!entry) throw new Error(`talk: missing card ${id}`);\n    return entry;\n  };\n  const cardLead = (key, card) => cardPack[key].replace('{name}', card.cardName);\n",
+        ""
+      ],
+      [
+        "  let cardPack = null;\n",
+        ""
+      ],
+      [
+        "import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';\n",
+        "import { loadTalkPack } from '../v2Pack.js';\n"
+      ],
+      [
         ".v2-talk__strip button { font-size:14px; }\n@media (max-width: 279px) { .v2-talk__strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }\n",
         ".v2-talk__strip button { font-size:14px; }\n"
       ],
@@ -765,7 +801,7 @@
         "active.appendChild(mounted.toNext); }\n"
       ]
     ],
-    "afterSha256": "03fe8762d3c9a02ddbb62d7f82c74843380348e5d197ce0ab31c08a6fb87a5a4"
+    "afterSha256": "02817c82ff4e322b5e84d437642460b4714765f73b952920d1020af70390920e"
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
@@ -1272,5 +1308,29 @@
       ]
     ],
     "afterSha256": "57fd61dd54141bff6aa4c60e6fba6f6337d3919162db465bde739b47d4aa7408"
+  },
+  "web/settingsStore.js": {
+    "beforeSha256": "899ba9caa4890e66fd808a5ca5dc2a0bb013bf0821d37c319f8a800faac96482",
+    "reverse": [
+      [
+        "export function saveTalkTodo({ date, topic, index, self, card }) {\n  try { localStorage.setItem(TALK_TODO_KEY, JSON.stringify({ date, topic, index, self, card })); } catch { /* No question later. */ }\n",
+        "export function saveTalkTodo({ date, topic, index, self }) {\n  try { localStorage.setItem(TALK_TODO_KEY, JSON.stringify({ date, topic, index, self })); } catch { /* No question later. */ }\n"
+      ],
+      [
+        "    const valid = todo && /^\\d{4}-\\d{2}-\\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index)\n      && (todo.card === undefined || /^[a-z_]+$/.test(todo.card));\n",
+        "    const valid = todo && /^\\d{4}-\\d{2}-\\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index);\n"
+      ]
+    ],
+    "afterSha256": "b304183fdd8f5bd8df36c202890fca4cb40d7e6fe3264bf4fb7daa3d7a96daeb"
+  },
+  "web/v2Pack.js": {
+    "beforeSha256": "7c8f6c87366e3548068969346e8ccd6cbe8ac3a2d579ba8d7494268631e3ac7a",
+    "reverse": [
+      [
+        "/** Per card obstacle and to-do sentences for the today chat. Korean only; other languages get null. */\nexport function loadTalkCardsPack(locale) {\n  if (locale === 'vi') return Promise.resolve(null);\n  return cached('ko/talkCards', new URL('../content/ko/_talk/today-cards.json', import.meta.url));\n}\n\n",
+        ""
+      ]
+    ],
+    "afterSha256": "7c1e5948381461ef1b785d2088d02bea6ac87a603955b2ecb2be1bd128f2401f"
   }
 }
