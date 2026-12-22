@@ -911,6 +911,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/todo.lowContact.w3\": \"sentence\",\n      \"/answer.heart.w2\": \"sentence\",\n      \"/answer.heart.w3\": \"sentence\",\n      \"/answer.quarrel.w2\": \"sentence\",\n      \"/answer.quarrel.w3\": \"sentence\",\n      \"/answer.future.w2\": \"sentence\",\n      \"/answer.future.w3\": \"sentence\",\n      \"/answer.none.w2\": \"sentence\",\n      \"/answer.none.w3\": \"sentence\",\n      \"/pair.goGo.w2\": \"sentence\",\n      \"/pair.goGo.w3\": \"sentence\",\n      \"/pair.goWait.w2\": \"sentence\",\n      \"/pair.goWait.w3\": \"sentence\",\n      \"/pair.waitGo.w2\": \"sentence\",\n      \"/pair.waitGo.w3\": \"sentence\",\n      \"/pair.waitWait.w2\": \"sentence\",\n      \"/pair.waitWait.w3\": \"sentence\",\n      \"/differ.waitWait.w2\": \"sentence\",\n      \"/differ.waitWait.w3\": \"sentence\"\n",
+        "      \"/todo.lowContact.w3\": \"sentence\"\n"
+      ],
+      [
         "      \"/signal/invite/copyFailed\": \"sentence\",\n",
         ""
       ],
@@ -1011,7 +1015,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "521841e88be30124206596c01be03a363d59fa79a3072a7b866c757d27d7a852"
+    "afterSha256": "af37a64c039f91370bda8ec64bb6e38696e547f92df1afb48fe03e1b10cf7f57"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1170,6 +1174,18 @@
   "web/screens/v2-friend-talk.js": {
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
+      [
+        ".v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 max(130px,6em); min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }\n.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:max(76px,4.75em); aspect-ratio:1; border-radius:50%; }\n.v2-friend-talk__ring strong { display:grid; place-items:center; width:calc(100% - 16px); aspect-ratio:1; border-radius:50%; background:var(--color-surface); font-size:22px; }\n",
+        ".v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 130px; min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }\n.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; }\n.v2-friend-talk__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; }\n"
+      ],
+      [
+        ".v2-friend-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:28px; font-size:16px; line-height:1.4; }\n",
+        ".v2-friend-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }\n"
+      ],
+      [
+        ".v2-friend-talk .v2-friend-talk__answer { align-self:flex-end; max-width:min(100%,max(80%,16em)); padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }\n",
+        ".v2-friend-talk .v2-friend-talk__answer { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }\n"
+      ],
       [
         "        ? dayCopy(`msgPlain.${index}`) : dayCopy(`msg.${index}`, { name: labels.them });\n",
         "        ? copy(`msgPlain.${index}`) : copy(`msg.${index}`, { name: labels.them });\n"
@@ -1535,7 +1551,7 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "d1bd295ba578588592c3c55ca83c8645d0d85b290fd53e35b65c945cf889b182"
+    "afterSha256": "36dd5b9db6bc921c5a107ad41adff757560c3cd41d8366779db496069f42117e"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
@@ -1853,8 +1869,16 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "1988ff410f4dc79b720cfd492b556aca52a0524a09744cb71d089dac1d591cf2",
+    "afterSha256": "4b6954d114a400b38b47402666864ed0d6f46c73eb90f4580aa0cfa9ac8c468b",
     "reverse": [
+      [
+        "    let timer;\n    const pack = await Promise.race([\n      loadEnginePack(getLanguage()),\n      new Promise((resolve) => { timer = setTimeout(resolve, BOARD_PACK_WAIT_MS, { chemistry: [] }); }),\n    ]);\n    clearTimeout(timer);\n",
+        "    const pack = await loadEnginePack(getLanguage());\n"
+      ],
+      [
+        "/** A card download that has not answered by now counts as failed; the retry asks the same request again. */\nconst BOARD_PACK_WAIT_MS = 8000;\n",
+        ""
+      ],
       [
         "  markCodeForm(true);\n",
         ""
@@ -2111,6 +2135,22 @@
     "beforeSha256": "c99b03de7dac1f34fe26935d540750668660acbf1aa576d8ae4062ca55b396c1",
     "reverse": [
       [
+        "      const rosterHtml = rosterOf(members);\n      if (rosterHost && rosterHost.renderedHtml !== rosterHtml) rosterHost.innerHTML = rosterHost.renderedHtml = rosterHtml;\n      const countText = t('party.rosterCount', { count });\n      if (countBadge && countBadge.textContent !== countText) countBadge.textContent = countText;\n",
+        "      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('') + waitingRow();\n      if (countBadge) countBadge.textContent = t('party.rosterCount', { count });\n"
+      ],
+      [
+        "  // What the mount drew: an unchanged room check must not rebuild the rows (the page is a live region).\n  if (rosterHost) rosterHost.renderedHtml = rosterOf(Array.isArray(ctx?.members) ? ctx.members : []);\n",
+        ""
+      ],
+      [
+        "  const roster = rosterOf(members);\n",
+        "  const roster = members.map(roomRosterRow).join('') + waitingRow();\n"
+      ],
+      [
+        "const rosterOf = (members) => members.map(roomRosterRow).join('') + waitingRow();\n\n",
+        ""
+      ],
+      [
         "      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('') + waitingRow();\n",
         "      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('');\n"
       ],
@@ -2191,7 +2231,7 @@
         "      if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);\n"
       ]
     ],
-    "afterSha256": "3f59c6530ec78dcf206dca72ef3e4dbb51f8f1aef5d70a72c296699247398523"
+    "afterSha256": "e146452486213a9607e19abbbc6e81d74486fd19052c6c0e4d8e0c2093e79f2c"
   },
   "web/screens/join-form.js": {
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
@@ -2226,6 +2266,34 @@
   "web/screens/v2-couple-steps.js": {
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
     "reverse": [
+      [
+        "  /* Today's friend or lover chat stands first after a reload; an address that names another person or relation goes first. */\n  const found = talkToday();\n  const last = found && (found.face === 'lover' ? !initialFace || initialFace === 'lover' : initialFace !== 'lover') ? found.them : null;\n  resumed = last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined) ? found.face : null;\n",
+        "  /* Today's friend chat stands first after a reload; an address that names another person or relation goes first. */\n  const last = initialFace === 'lover' ? null : friendToday();\n  resumed = !!last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined);\n"
+      ],
+      [
+        "      if (again) { draw(again); return; }\n",
+        "      if (again) { draw('friend'); return; }\n"
+      ],
+      [
+        "        keepTalkPair(talkOn[face] && them.birthCandidates === undefined ? pairId : null, face);\n",
+        "        keepFriendPair(face === 'friend' && them.birthCandidates === undefined ? pairId : null);\n"
+      ],
+      [
+        "    resumed = null;\n",
+        "    resumed = false;\n"
+      ],
+      [
+        "    const them = a === mine || b === mine ? partnerFromSaved({ birth: (a === mine ? b : a).slice(2) }) : null;\n    return them && { face, them };\n",
+        "    return a === mine || b === mine ? partnerFromSaved({ birth: (a === mine ? b : a).slice(2) }) : null;\n"
+      ],
+      [
+        "  let resumed = null;                                   // face of the chat to reopen\n  const lastTalk = () => readAction('friend', when, null, stampOf(person, person.cal)).progress ?? null;\n  const keepTalkPair = (pairId, face) => {\n    if (!talkOn.friend && !talkOn.lover) return;\n    const last = lastTalk(), next = pairId ? { pairId, ...(face === 'lover' ? { face } : {}) } : null;\n    if ((last?.pairId ?? null) === pairId && (!pairId || last.face === next.face)) return;\n    try { setScene('friend', when, { progress: next }, null, stampOf(person, person.cal)); } catch { /* storage blocked: the chat still stands */ }\n  };\n  const talkToday = () => {\n    const { pairId, face = 'friend' } = lastTalk() || {};\n    if (!talkOn[face] || typeof pairId !== 'string') return null;\n    const record = readAction('couple', when, pairId, stampOf(person, person.cal));\n    if (!(face === 'lover' ? record.progress?.talk?.lover : record.talk)) return null;\n",
+        "  const friendToday = () => {\n    const pairId = friendTalkOn ? lastFriendPair() : null;\n    if (typeof pairId !== 'string' || !readAction('couple', when, pairId, stampOf(person, person.cal)).talk) return null;\n"
+      ],
+      [
+        "  /* Friend or lover chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.\n     Kept on this device under the friend face of the action store: the pair key it already has (and `lover`), gone the next day. */\n  const talkOn = {\n    friend: !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage()),\n    lover: !room && flag('v2LoverTalk') === true && getLanguage() === 'ko',\n",
+        "  /* Friend chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.\n     Kept on this device under the friend face of the action store: the pair key it already has, gone the next day. */\n  const friendTalkOn = !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage());\n  let resumed = false;\n  const lastFriendPair = () => readAction('friend', when, null, stampOf(person, person.cal)).progress?.pairId ?? null;\n  const keepFriendPair = (pairId) => {\n    if (!friendTalkOn || lastFriendPair() === pairId) return;\n    try { setScene('friend', when, { progress: pairId ? { pairId } : null }, null, stampOf(person, person.cal)); } catch { /* storage blocked: the chat still stands */ }\n"
+      ],
       [
         "  atMount = false;\n",
         ""
@@ -2339,7 +2407,7 @@
         ""
       ]
     ],
-    "afterSha256": "9851ef4d5e79409cb31261deaac4f1fb0ee1ef6bcfe5cd60e6b097403051e3e0"
+    "afterSha256": "1dc6b5e8da35e8b5dc4eab459e581f65728f684bfd13d9e80485ee139c33510d"
   },
   "web/todayTool.js": {
     "beforeSha256": "151b893b1ed36ef7461f9d2b92635937ab15ef4d2a8cec2ae71cfe879e9f367a",
@@ -2591,6 +2659,10 @@
     "beforeSha256": "0ad2bcd7951e74395f15af9962806a2b6ba572fe319792abf024a4d45af2ba1a",
     "reverse": [
       [
+        "/* Friend chat result at 240px or large text: the two element columns stack and the zodiac chip shrinks. */\n.v2-friend-talk .v2-pair-result__element-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr)); }\n.v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n\n",
+        ""
+      ],
+      [
         "/* Card readings reveal in stages; scroll anchoring on the button below would push the focused heading off screen. */\n.v2-steps--today .rc41-reader { overflow-anchor: none; }\n",
         ""
       ],
@@ -2619,7 +2691,7 @@
         ""
       ]
     ],
-    "afterSha256": "4c03ce08a7fffce2692fcf3b32bf54d6e869fb949a4e24c5d7872c54b8c2db8d"
+    "afterSha256": "a45e1cacdd13e61eea190749dd26cf8ee33da09f68798d9970d41f6d7d3f12b9"
   },
   "web/screens/ritual-pick.js": {
     "beforeSha256": "bc44469496aff09a1e47d9da401504b0720418481eb2db80ca6ab5f03d22d70b",
@@ -2660,6 +2732,26 @@
   "web/screens/v2-room-view.js": {
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
     "reverse": [
+      [
+        "    busy: (on) => {\n      go.disabled = !!on;\n      // Disabling the button dropped focus to body; give it back once it is usable again.\n      if (!on && document.activeElement === document.body) go.focus({ preventScroll: true });\n    },\n",
+        "    busy: (on) => { go.disabled = !!on; },\n"
+      ],
+      [
+        "    root.replaceChildren(banner.el, homeLink(homeHref));\n",
+        "    root.replaceChildren(banner.el);\n"
+      ],
+      [
+        "function homeLink(href) {\n  ensureRoomStyles(document);\n  const home = document.createElement('a');\n  home.className = 'v2-room__cta';\n  home.setAttribute('href', href);\n  home.textContent = t('common.goHome');\n  return home;\n}\n\n",
+        ""
+      ],
+      [
+        "    frame.replaceChildren(homeLink(homeHref));\n",
+        "    ensureRoomStyles(document);\n    const home = document.createElement('a');\n    home.className = 'v2-room__cta';\n    home.setAttribute('href', homeHref);\n    home.textContent = t('common.goHome');\n    frame.replaceChildren(home);\n"
+      ],
+      [
+        "    await navigator.clipboard.writeText(url);                 // no clipboard throws too\n    say(t('signal.action.copied'));\n  } catch { say(t('signal.invite.copyFailed')); }             // code and QR stay on screen\n",
+        "    if (typeof navigator !== 'undefined' && navigator.clipboard) {\n      await navigator.clipboard.writeText(url);\n      say(t('signal.action.copied'));\n    }\n  } catch { /* 코드 · QR 이 화면에 남는다 */ }\n"
+      ],
       [
         "  /* A failed read keeps the room as it is and offers a retry inside this card (failed packs are not cached). */\n  const offerRetry = () => {\n    sig.textContent = t('v2steps.packMissing');\n    sig.setAttribute('role', 'alert');\n    const retry = document.createElement('button');\n    retry.type = 'button';\n    retry.className = 'btn btn--ghost tap';\n    retry.setAttribute('data-act', 'v2-pack-retry');\n    retry.textContent = t('common.retry');\n    retry.addEventListener('click', () => {\n      retry.remove();\n      sig.removeAttribute('role');\n      sig.tabIndex = -1;                                  // the button is gone, so focus stays on its line\n      sig.focus({ preventScroll: true });\n      loadSignal();\n    });\n    card.appendChild(retry);\n  };\n  const loadSignal = () => loadV2Pack(PACK).then((pack) => {\n    if (!pack) { offerRetry(); return; }\n    sig.textContent = signal0Of(pack, me, day);\n  }).catch(offerRetry);\n  loadSignal();\n",
         "  loadV2Pack(PACK).then((pack) => {\n    sig.textContent = pack ? signal0Of(pack, me, day) : t('v2steps.packMissing');\n  }).catch(() => { sig.textContent = t('v2steps.packMissing'); });\n"
@@ -2733,7 +2825,7 @@
         ""
       ]
     ],
-    "afterSha256": "a2cce72c3faa4065840c15b750f93a13cc1a9324041c6bd7ca63235a5a4d3f31"
+    "afterSha256": "0adc66e69e659699f2c3c6e3b7fa160b795d64c3fa514e375f365a7fb0790e3d"
   },
   "web/screens/work.js": {
     "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",
@@ -3159,6 +3251,22 @@
     "beforeSha256": "88a4145ea3d1e1af80018bbba61c4e488bb39f0fbacd1e5d01577d40f6e02872",
     "reverse": [
       [
+        ".talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:2.125em; height:9.25em; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }\n.talk-pencil__dirs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr)); gap:8px; }\n",
+        ".talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:34px; height:148px; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }\n.talk-pencil__dirs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }\n"
+      ],
+      [
+        ".talk-pencil__facet i:nth-child(1) { top:0; height:1.25em; background:var(--talk-eraser); }\n.talk-pencil__facet i:nth-child(2) { top:1.25em; height:.875em; background:var(--talk-metal); }\n.talk-pencil__facet i:nth-child(3) { top:2.125em; height:9.25em; background:var(--talk-body); border-right:1px solid color-mix(in srgb, var(--talk-ink) 28%, transparent); }\n.talk-pencil__facet i:nth-child(4) { top:11.375em; height:2.75em; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }\n",
+        ".talk-pencil__facet i:nth-child(1) { top:0; height:20px; background:var(--talk-eraser); }\n.talk-pencil__facet i:nth-child(2) { top:20px; height:14px; background:var(--talk-metal); }\n.talk-pencil__facet i:nth-child(3) { top:34px; height:148px; background:var(--talk-body); border-right:1px solid color-mix(in srgb, var(--talk-ink) 28%, transparent); }\n.talk-pencil__facet i:nth-child(4) { top:182px; height:44px; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }\n"
+      ],
+      [
+        ".talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--talk-wood) 36%, var(--board-recital-ink)) 0 40px, color-mix(in srgb, var(--talk-wood) 54%, var(--board-recital-ink)) 40px 41px); }\n.talk-pencil__roller { position:absolute; top:1.125em; left:50%; width:0; height:14.125em; }\n.talk-pencil__shadow { position:absolute; top:.5em; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:13.125em; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }\n.talk-pencil__facet { position:absolute; top:0; height:14.125em; overflow:hidden; }\n",
+        ".talk-pencil__desk { position:relative; width:100%; height:262px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--talk-wood) 36%, var(--board-recital-ink)) 0 40px, color-mix(in srgb, var(--talk-wood) 54%, var(--board-recital-ink)) 40px 41px); }\n.talk-pencil__roller { position:absolute; top:18px; left:50%; width:0; height:226px; }\n.talk-pencil__shadow { position:absolute; top:8px; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:210px; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }\n.talk-pencil__facet { position:absolute; top:0; height:226px; overflow:hidden; }\n"
+      ],
+      [
+        "// Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.\n",
+        ""
+      ],
+      [
         "    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: [say(model.word)] });\n    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [say(model.todo, { face: name })] });\n",
         "    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: [copy(model.word)] });\n    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [copy(model.todo, { face: name })] });\n"
       ],
@@ -3175,11 +3283,23 @@
         "import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examSet, examModel, examFace, sizeWord } from '../examTalk.js';\n"
       ]
     ],
-    "afterSha256": "c18cc3cbb67b0b3cfd3af912f4b7715ca93fcd24df5b3615e2916975812ea8b0"
+    "afterSha256": "f7e72e20f640c4574d18587f4ac9dddac957aaa6f60cbb8647d9fd3d18491e4b"
   },
   "web/screens/v2-present-talk.js": {
     "beforeSha256": "6715fbbb269228913fa15dd807c038721db0a50c577da338110af09585a1a5ee",
     "reverse": [
+      [
+        "  .talk-slip__drawn { min-width:38px; font-size:15px; }\n",
+        "  .talk-slip__drawn { width:38px; font-size:15px; }\n"
+      ],
+      [
+        ".talk-slip__drawn { flex:none; min-width:46px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:17px; font-weight:600; }\n",
+        ".talk-slip__drawn { flex:none; width:46px; height:150px; padding-top:12px; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:17px; font-weight:600; }\n"
+      ],
+      [
+        ".talk-slip__risen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,3.5em),1fr)); gap:10px; width:100%; max-width:max(280px,17em); }\n.talk .talk-slip__stick { display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-height:176px; gap:8px; padding:12px 2px; border:1px solid var(--talk-line); border-radius:14px 14px 5px 5px; background:var(--talk-stick); color:var(--talk-ink); font-weight:600; font-variant-numeric:tabular-nums; }\n",
+        ".talk-slip__risen { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:100%; max-width:280px; }\n.talk .talk-slip__stick { display:flex; flex-direction:column; align-items:center; justify-content:space-between; height:176px; padding:12px 2px; border:1px solid var(--talk-line); border-radius:14px 14px 5px 5px; background:var(--talk-stick); color:var(--talk-ink); font-weight:600; font-variant-numeric:tabular-nums; }\n"
+      ],
       [
         "    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [say(model.todo)] });\n",
         "    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [copy(model.todo)] });\n"
@@ -3201,7 +3321,7 @@
         "import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';\n"
       ]
     ],
-    "afterSha256": "16f5dc2729b2d273c261f349373dd0d5897af455e721c388aa67841954fb0faf"
+    "afterSha256": "ad888e0523030da575b96eda6e7a1cd3ba7b8f8dc85eb5e895c5eabace1fe40c"
   },
   "web/screens/v2-report-sections.js": {
     "beforeSha256": "82a1cf71a9d99cb631bc354afc4285b6fb4ac03484d1290a1cdab99337fd3062",
@@ -3433,11 +3553,15 @@
     "beforeSha256": "2d5451dc582385e03f545205c570b570748ee58360b22819110cbdf8325266ae",
     "reverse": [
       [
+        "  \"answer.heart.w2\": \"오늘은 궁금한 것 하나를 골라 상대에게 가볍게 물어보면 좋아요. 상대의 마음은 카드만으로는 알 수 없어요. 상대가 해 주는 대답을 직접 들어 보세요.\",\n  \"answer.heart.w3\": \"상대의 생각은 직접 물어볼 때 가장 잘 알 수 있어요. 카드를 보고 혼자 짐작해서 정하지는 마세요. 대답하기 쉬운 질문부터 천천히 건네 보세요.\",\n  \"answer.quarrel.w2\": \"오늘은 마음이 차분할 때 그때의 일을 짧게 꺼내 봐도 좋아요. 상대가 이야기하기 싫어하면 다음에 해도 괜찮아요. 상대와 있을 때 무섭거나 싫은 일이 있었나요? 그렇다면 혼자 참지 마세요. 믿을 수 있는 어른에게 꼭 이야기하세요.\",\n  \"answer.quarrel.w3\": \"오늘은 내가 서운했던 점을 먼저 정리해 보면 좋아요. 그런 다음 상대가 괜찮다고 할 때 이야기를 시작해 보세요. 상대와 있을 때 무섭거나 싫은 일이 있었나요? 그렇다면 혼자 참지 마세요. 믿을 수 있는 어른에게 꼭 이야기하세요.\",\n  \"answer.future.w2\": \"오늘은 가까운 날에 같이 해 볼 일을 하나 정해 보면 좋아요. 앞으로의 일은 카드만 보고 알 수 없어요. 상대의 생각도 물어보고 함께 골라 보세요.\",\n  \"answer.future.w3\": \"앞으로의 일은 두 사람이 이야기하면서 정해 갈 수 있어요. 카드가 대신 정해 주지는 않아요. 오늘은 각자 하고 싶은 것을 하나씩 말해 보세요.\",\n  \"answer.none.w2\": \"오늘은 요즘 있었던 일을 서로 들려주면 좋아요. 카드를 보고 두 사람의 앞일을 미리 알 수는 없어요.\",\n  \"answer.none.w3\": \"오늘은 가벼운 이야기부터 시작해 보면 좋아요. 두 사람이 어떻게 지낼지는 카드가 아니라 두 사람이 정해요.\",\n  \"pair.goGo.w2\": \"고른 두 장은 모두 먼저 움직이는 쪽의 카드예요. 그래서 오늘은 이야기가 빠르게 이어질 수 있어요. 상대의 말이 끝난 뒤에 내 말을 시작해 보세요.\",\n  \"pair.goGo.w3\": \"두 카드 모두 먼저 다가가려는 모습을 보여 줘요. 오늘은 서로 하고 싶은 것을 바로 말할 수 있어요. 생각이 다를 때는 한 가지씩 차례로 정해 보세요.\",\n  \"pair.goWait.w2\": \"내 카드는 먼저 움직이는 쪽이고 상대 카드는 천천히 살펴보는 쪽이에요. 오늘은 내 말이 더 빨리 나올 수 있어요. 상대가 대답할 시간을 넉넉히 주세요.\",\n  \"pair.goWait.w3\": \"고른 카드를 보면 나는 먼저 다가가고 상대는 한 번 더 생각하는 모습이에요. 내가 먼저 안부를 전해도 좋아요. 대답이 짧아도 마음이 없다고 정하지 마세요.\",\n  \"pair.waitGo.w2\": \"내 카드는 천천히 살펴보는 쪽이고 상대 카드는 먼저 움직이는 쪽이에요. 오늘은 상대의 말이 빠르게 느껴질 수 있어요. 그럴 때는 조금 천천히 말해 달라고 부탁해 보세요.\",\n  \"pair.waitGo.w3\": \"고른 카드를 보면 상대는 먼저 다가오고 나는 한 번 더 생각하는 모습이에요. 상대가 먼저 건넨 말은 반갑게 받아 주세요. 내 대답은 생각을 정리한 다음에 해도 괜찮아요.\",\n  \"pair.waitWait.w2\": \"고른 두 장은 모두 말하기 전에 오래 생각하는 쪽의 카드예요. 오늘은 조용한 시간이 길어질 수 있어요. 편한 이야기 하나를 먼저 꺼내 보세요.\",\n  \"pair.waitWait.w3\": \"두 카드 모두 서두르지 않는 모습을 보여 줘요. 오늘은 둘 다 상대가 먼저 말하기를 기다릴 수 있어요. 안부를 묻는 짧은 글을 먼저 보내 보세요.\",\n  \"differ.waitWait.w2\": \"두 사람은 생일로 계산하면 잘 맞는 쪽이에요. 그런데 오늘 고른 카드는 둘 다 천천히 움직이는 카드예요. 오늘 말이 적어도 나쁜 일이 생겼다고 여기지는 마세요.\",\n  \"differ.waitWait.w3\": \"생일로 계산한 궁합은 좋은 편으로 나왔어요. 다만 오늘 고른 두 카드는 모두 생각할 시간을 갖는 카드예요. 긴 이야기는 두 사람 모두 편한 때에 해도 괜찮아요.\",\n",
+        ""
+      ],
+      [
         "  \"differ.waitWait\": \"생일로 보면 두 사람은 잘 맞는 편이에요. 다만 오늘 고른 카드는 두 장 모두 천천히 생각하는 카드예요. 오늘은 짧게 이야기하고, 남은 이야기는 내일 나눠도 좋아요.\",\n  \"todo.goGo.w2\": \"오늘 상대에게 「요즘 가장 재미있는 일이 뭐예요?」라고 물어보세요. 내 이야기도 하나 들려주세요.\",\n  \"todo.goGo.w3\": \"오늘 상대와 이번 주에 같이 하고 싶은 일을 하나씩 말해 보세요. 상대의 말을 먼저 들어 주세요.\",\n  \"todo.goWait.w2\": \"오늘 상대에게 편할 때 답해도 된다고 말하고, 궁금한 것을 하나만 물어보세요.\",\n  \"todo.goWait.w3\": \"오늘 내가 먼저 안부를 전해 보세요. 답이 늦어도 재촉하지 말고 기다려 주세요.\",\n  \"todo.waitGo.w2\": \"오늘 상대가 해 준 말 가운데 좋았던 것 하나를 골라 고맙다고 말해 주세요.\",\n  \"todo.waitGo.w3\": \"바로 답하기 어려우면 「생각해 보고 다시 말할게요」라고 알려 주세요.\",\n  \"todo.waitWait.w2\": \"오늘 상대에게 「밥은 먹었어요?」라고 가볍게 먼저 물어봐 주세요.\",\n  \"todo.waitWait.w3\": \"오늘 상대가 좋아할 만한 것을 사진 한 장이나 한 줄로 보내 주세요.\",\n  \"todo.lowContact.w2\": \"요즘 연락이 많지 않다고 하셨어요. 통화하기 편한 시간을 먼저 물어보는 것도 좋아요.\",\n  \"todo.lowContact.w3\": \"요즘 연락이 많지 않다고 하셨어요. 오늘 있었던 일 하나를 짧게 전해 보세요.\",\n",
         ""
       ]
     ],
-    "afterSha256": "c408301ce1a875561835d57ee283841e9711e17feee8411cb54710cb0502249b"
+    "afterSha256": "f41d071d841fce508516eef4179dee45e64beb322da4e281b9b7a246d45034e0"
   },
   "content/ko/scenario.json": {
     "beforeSha256": "9bd420f61534935ecf45bb8cc2ac22320ff3cd08307d8d4fb0fb12c274182ace",
@@ -3587,6 +3711,14 @@
     "beforeSha256": "23e040d4780cf94d00806d6263d27ce5a4a59f7a8dca741ce8c4e25a904bead0",
     "reverse": [
       [
+        "/* Narrow phones and large text (the box is under 14 of its own letters): the bar gets a line of its own. */\n.play-root .mind .box { container-type: inline-size; }\n@container (max-width: 14em) {\n  .play-root .mind .bars > div { grid-template-columns: 34px 1fr auto; }\n  .play-root .mind .bars i { grid-row: 2; grid-column: 1 / -1; }\n}\n\n",
+        ""
+      ],
+      [
+        ".play-root .mind .tally > span:last-child em { right: 0; }\n",
+        ""
+      ],
+      [
         ".play-root .mind .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }\n.play-root .mind .faces { display: flex; gap: 4px; }\n",
         ".play-root .mind .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }\n.play-root .mind .votes .mv { animation-duration: 4.8s; }\n.play-root .mind .faces { display: flex; gap: 4px; }\n"
       ],
@@ -3595,7 +3727,7 @@
         ""
       ]
     ],
-    "afterSha256": "e0a531b27498cab42dcdc19bc2897916958118b89e654387be5bd5291d8afa95"
+    "afterSha256": "5656d414f4fe95249ff60517bc079e0a48f5f4c76056b3ad492872d2ee51e5fa"
   },
   "public/assets/play-nunchi.css": {
     "beforeSha256": "60d14b4890cba862454faed3ad8f593ae1a190fa4bfc8a73122c741a58162ff2",
@@ -3623,6 +3755,26 @@
     "beforeSha256": "92a8b672d5bd1de4c6209559f8f2f3fa7b73519183a4ab7e3a28eb44eb037e22",
     "reverse": [
       [
+        "  .play-root .together .kindy em { right: auto; left: 8px; top: 34px; }\n}\n",
+        "  .play-root .together .kindy em { right: auto; left: 8px; top: 34px; }\n  .play-root .together .bars > div { grid-template-columns: 34px 1fr auto; }\n  .play-root .together .bars i { grid-row: 2; grid-column: 1 / -1; }\n}\n"
+      ],
+      [
+        "/* Narrow phones and large text (the box is under 14 of its own letters): the bar gets a line of its own. */\n.play-root .together .box { container-type: inline-size; }\n@container (max-width: 14em) {\n  .play-root .together .bars > div { grid-template-columns: 34px 1fr auto; }\n  .play-root .together .bars i { grid-row: 2; grid-column: 1 / -1; }\n}\n\n/* Narrow phones: the veto mark goes under the kind label. */\n",
+        "/* Narrow phones: the veto mark goes under the kind label, and the bar gets a line of its own. */\n"
+      ],
+      [
+        ".play-root .together .vs > i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 2.86em; height: 2.86em; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: 2.86em; text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-together-vs 1.8s ease-in-out infinite; }\n",
+        ".play-root .together .vs > i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: 40px; text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-together-vs 1.8s ease-in-out infinite; }\n"
+      ],
+      [
+        "/* The two cards stand one above the other once a card gets under 8 letters wide (240px, large text). */\n.play-root .together .vs { position: relative; display: flex; flex-wrap: wrap; gap: 3em 12px; }\n.play-root .together .vs > button { flex: 1 1 8em; min-width: 0; }\n",
+        ".play-root .together .vs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\n"
+      ],
+      [
+        ".play-root .together .kindy button { padding-top: max(34px, 2.125em); min-height: 140px; }\n",
+        ".play-root .together .kindy button { padding-top: 34px; min-height: 140px; }\n"
+      ],
+      [
         "/* Narrow phones: the veto mark goes under the kind label, and the bar gets a line of its own. */\n@media (max-width: 300px) {\n  .play-root .together .kindy button { padding-top: 60px; }\n  .play-root .together .kindy em { right: auto; left: 8px; top: 34px; }\n  .play-root .together .bars > div { grid-template-columns: 34px 1fr auto; }\n  .play-root .together .bars i { grid-row: 2; grid-column: 1 / -1; }\n}\n\n",
         ""
       ],
@@ -3631,7 +3783,7 @@
         ""
       ]
     ],
-    "afterSha256": "a9ea38bf8288d72f64c42c5177a4a4cf7bc9f7b83833ed8676bbe48a90ca8e57"
+    "afterSha256": "4391af603aca43124e4699e6fa0b89af10551823b98830b8ca051f740e2da1a2"
   },
   "public/assets/play.css": {
     "beforeSha256": "652eb2c386d1d50192a71ecb30a60b26a2393937230db7df25109cad9a535fb2",
@@ -3663,6 +3815,22 @@
     "beforeSha256": "1ff11873df4ef7e42ca172fa26c729b46d7c2393d7e3ac05d915d4e554a73a72",
     "reverse": [
       [
+        "    pair: worded(`pair.${pair}`),\n    differ: pair === 'waitWait' && band === 'good' ? worded('differ.waitWait') : null,\n    todo: todo.map(worded),\n",
+        "    pair: `pair.${pair}`,\n    differ: pair === 'waitWait' && band === 'good' ? 'differ.waitWait' : null,\n    todo: when ? todo.map(key => dayWording(key, when)) : todo,\n"
+      ],
+      [
+        "    answer: worded(`answer.${want || 'none'}`),\n",
+        "    answer: `answer.${want || 'none'}`,\n"
+      ],
+      [
+        "  const worded = key => (when ? dayWording(key, when) : key);\n",
+        ""
+      ],
+      [
+        "  ...withWordings([...WANT, 'none'].map(value => `answer.${value}`)), ...WANT.map(value => `why.${value}`),\n  ...withWordings([...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait']),\n",
+        "  ...[...WANT, 'none'].map(value => `answer.${value}`), ...WANT.map(value => `why.${value}`),\n  ...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait',\n"
+      ],
+      [
         "    differ: pair === 'waitWait' && band === 'good' ? 'differ.waitWait' : null,\n    todo: when ? todo.map(key => dayWording(key, when)) : todo,\n    score: value,\n",
         "    todo: [`todo.${pair}`, ...(answers.often === 'no' ? ['todo.lowContact'] : [])],\n    score: friendScore(paired).value,\n"
       ],
@@ -3683,7 +3851,7 @@
         "import { friendScore } from './friendTalk.js';\n"
       ]
     ],
-    "afterSha256": "686ba044475f51ee6237882e33234ab950c014de5296ba6015f8649fd18fb856"
+    "afterSha256": "9952534821aa3fd1bf0080ab6efebd09a28064e4ab9d10f57542a79c7e2e641b"
   },
   "web/play/art/mind.js": {
     "beforeSha256": "6a3f2327103eb2ae2f4ed745f636299119e346ea91753def30999d195e4c54ed",
@@ -3698,6 +3866,30 @@
   "web/play/open.js": {
     "beforeSha256": "5d8d016f3ae5a4974402f9733600bbd428b528c28195b1b8bfc686fd597c0941",
     "reverse": [
+      [
+        "    /* Coming back to the list asks again for files that failed (loaded ones are kept); the list does not wait. */\n    let asking = false;\n    const askAgain = async () => {\n      if (asking || Object.keys(games).length >= BUILT_GAMES) return;\n      asking = true;\n      const next = await load();\n      asking = false;\n      if (current.disposed) return;\n      take(next);\n      addGames();\n      lobby.refresh();\n    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onReturn: askAgain });\n",
+        "    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite });\n"
+      ],
+      [
+        "    const addGames = () => {\n      if (bombPack) {\n        games.bomb ??= play(openBomb, setup => ({\n          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),\n        }));\n      }\n      if (nunchiPack && parts) games.noticeCard ??= play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));\n      if (gaugePack && parts) games.mindGauge ??= play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));\n      if (togetherPack && togetherWords && parts) {\n        games.decide ??= play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));\n      }\n      if (mindPack && parts) {\n        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));\n      }\n      if (mafiaPack && parts) games.mafia ??= play(openMafia, () => ({ pack: mafiaPack, parts }));\n      if (idealPack && parts) {\n        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));\n      }\n      if (boxPack && parts) {\n        games.surpriseBox ??= play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));\n      }\n    };\n    addGames();\n",
+        "    if (bombPack) {\n      games.bomb = play(openBomb, setup => ({\n        pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),\n      }));\n    }\n    if (nunchiPack && parts) games.noticeCard = play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));\n    if (gaugePack && parts) games.mindGauge = play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));\n    if (togetherPack && togetherWords && parts) {\n      games.decide = play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));\n    }\n    if (mindPack && parts) {\n      games.mindMatch = play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));\n    }\n    if (mafiaPack && parts) games.mafia = play(openMafia, () => ({ pack: mafiaPack, parts }));\n    if (idealPack && parts) {\n      games.idealType = play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));\n    }\n    if (boxPack && parts) {\n      games.surpriseBox = play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));\n    }\n"
+      ],
+      [
+        "      if (canEnd()) {\n",
+        "      if (canEnd) {\n"
+      ],
+      [
+        "    const canEnd = () => !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;\n",
+        "    const canEnd = !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;\n"
+      ],
+      [
+        "  function fill(current, { id, people, list }, loaded) {\n    let lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords,\n      mindPack, mafiaPack, idealPack, boxPack, mindClose, idealClose, bombClose, board, fortune;\n    const take = next => {\n      [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts,\n        togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune] = next;\n    };\n    take(loaded);\n",
+        "  function fill(current, { id, people, list }, [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts,\n    togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune]) {\n"
+      ],
+      [
+        "/* How many games fill() builds; fewer on the list means a file is still missing. */\nconst BUILT_GAMES = 8;\n",
+        ""
+      ],
       [
         "      kept[openGame.name] = { key, game };\n",
         ""
@@ -3747,7 +3939,7 @@
         "import { getLanguage } from '../i18nClient.js';\n"
       ]
     ],
-    "afterSha256": "00d2005cab77e258e136d285cef18f756db878475caf21acf42c33c38c0fd5ef"
+    "afterSha256": "ca2c3febf650cfab207bde25d3d8d6e2215506bd1e6510d60cfd024033f628b8"
   },
   "web/play/rules/gauge.js": {
     "beforeSha256": "e5b4ffc3d3498c518c6d2dc425eae3dfbc0b500e18568258715ad34ea63b9c41",
@@ -5193,6 +5385,18 @@
     "beforeSha256": "b3cf092765856048bb385b08819b92a6ba53c6c63ea6f2f06d92f784cfe87db6",
     "reverse": [
       [
+        ".talk-lover__slot[data-empty=\"true\"] { border:2px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; line-height:19px; background:var(--color-surface-alt); color:var(--color-text-muted); }\n",
+        ".talk-lover__slot[data-empty=\"true\"] { border:1px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; }\n"
+      ],
+      [
+        ".talk .talk-lover__deck .talk-lover__card { flex:0 0 calc((100% - 24px) / 4); }\n.talk-lover > p[aria-live], .talk-lover > p:last-child { text-align:left; }\n",
+        ""
+      ],
+      [
+        ".talk-lover__deck { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }\n",
+        ".talk-lover__deck { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }\n"
+      ],
+      [
         "      { k: 'answer', title: copy('head.answer'), parts: cut ? [answer.slice(0, cut), answer.slice(cut + 1)] : [answer] },\n      { k: 'pair', title: copy('head.pair'), parts: [copy(`card.${model.me}.me`), copy(`card.${model.you}.you`), copy(model.pair), ...(model.differ ? [copy(model.differ)] : [])] },\n",
         "      { k: 'answer', title: copy('head.answer'), parts: [copy(model.answer)] },\n      { k: 'pair', title: copy('head.pair'), parts: [copy(`card.${model.me}.me`), copy(`card.${model.you}.you`), copy(model.pair)] },\n"
       ],
@@ -5221,7 +5425,7 @@
         ".talk-lover__slot { display:grid; align-items:center; width:100%; max-width:140px; margin:0 auto; aspect-ratio:200/336; }\n"
       ]
     ],
-    "afterSha256": "0e9abba5f85d1bc5d8ae5b4d6c750ecab877a0259d89f9883b70cb93183ff611"
+    "afterSha256": "ce2dbc0883c2bf59cf381ef975f2e446eae866ee53112b1c8254d2b2f705014f"
   },
   "web/workFocus.js": {
     "beforeSha256": "11023c94b550a0cbf52c60d3faf8a51b27b3534fe35c1b4e6d64bbb5e436acea",
@@ -5281,6 +5485,10 @@
     "beforeSha256": "4eec89b951cb14bea72932305eb19cc8e4abb61265a1f271d23ce2d0014fcb00",
     "reverse": [
       [
+        "              <button type=\"button\" data-act=\"editInfo\" class=\"tap-hit\" style=\"margin:0 0 0 auto;background:none;border:none;padding:0;font:inherit;color:inherit;text-align:center;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;\">${t('common.edit')}</button>\n",
+        "              <button type=\"button\" data-act=\"editInfo\" class=\"tap-hit\" style=\"min-width:44px;min-height:44px;margin:0 0 0 auto;background:none;border:none;padding:0;font:inherit;color:inherit;text-align:center;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;\">${t('common.edit')}</button>\n"
+      ],
+      [
         "              <div style=\"flex:1 1 90px;min-width:0;overflow-wrap:anywhere;\"><div style=\"font-size:15px;font-weight:600;\">${esc(c.hostName)} <span style=\"font-size:12px;color:var(--party-muted-text);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;\">${t('party.hostBadge')}</span></div><div style=\"font-size:13px;color:var(--color-text-muted);margin-top:1px;\">${esc(c.hostBirth)}</div></div>\n              <button type=\"button\" data-act=\"editInfo\" class=\"tap-hit\" style=\"min-width:44px;min-height:44px;margin:0 0 0 auto;background:none;border:none;padding:0;font:inherit;color:inherit;text-align:center;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;\">${t('common.edit')}</button>\n",
         "              <div style=\"flex:1;min-width:0;overflow-wrap:anywhere;\"><div style=\"font-size:15px;font-weight:600;\">${esc(c.hostName)} <span style=\"font-size:12px;color:var(--party-muted-text);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;\">${t('party.hostBadge')}</span></div><div style=\"font-size:13px;color:var(--color-text-muted);margin-top:1px;\">${esc(c.hostBirth)}</div></div>\n              <button type=\"button\" data-act=\"editInfo\" class=\"tap-hit\" style=\"background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;\">${t('common.edit')}</button>\n"
       ],
@@ -5297,6 +5505,6 @@
         ""
       ]
     ],
-    "afterSha256": "6a0b4d7138065d57d03d40e4f7766ead61f1e25b4561263fa6db0a36232bd194"
+    "afterSha256": "99cadad614a93b4095e4b0e6d1370fdb976be3c3b103ac84c2b072f5cfbac705"
   }
 }

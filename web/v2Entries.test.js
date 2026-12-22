@@ -446,9 +446,9 @@ test('EN19 ★(QX4) 성별 저장은 **고른 칩 값**을 쓴다 — 여성/남
   assert.ok(blk.length > 300 && blk.length < 3000, `★잘린 본문 ${blk.length} 자`);
   const press = (initial, chipValue) => {
     const saved = [];
-    const inner = { listeners: {}, innerHTML: '', addEventListener(t, f) { inner.listeners[t] = f; }, querySelector: () => null };
+    const inner = { listeners: {}, innerHTML: '', setAttribute() {}, addEventListener(t, f) { inner.listeners[t] = f; }, querySelector: () => null };
     let made = 0;
-    const el = () => { made += 1; return made === 1 ? { appendChild() {} } : inner; };
+    const el = () => { made += 1; return made === 1 ? { appendChild() {}, append() {} } : inner; };
     // RC40: 저장값 snapshot을 받는다. 칩→setter F/M/null 다섯 행동 단언은 유지한다.
     const fn = new Function('rowKey', 'el', 'snapshot', 'setSelfGender', 'genderEditorHtml', 'refresh', 't', `${blk}`);
     fn('gender', el, { value: initial }, (v) => saved.push(v), () => '', () => {}, (k) => k);
