@@ -1,5 +1,6 @@
 // Shared chat frame: opening line, questions (with skip), a play tool, tone choice, result blocks,
 // "read again with another worry", resume. Same chat shape as web/screens/v2-friend-talk.js.
+// The whole conversation stays above the result; it is rebuilt from the saved state on every paint.
 //
 // mountTalk({ body, play, frame, when, self, face, pairId }) -> root | null (null: not offered / bad frame pack)
 //   frame = content/ko/_talk/frame-talk.json · self = stampOf(person, person.cal)
@@ -54,7 +55,14 @@ export function restoreTalkState(saved, play) {
   const at = Number.isInteger(s.at) ? Math.max(0, Math.min(play.steps.length, s.at)) : 0;
   let view = ['chat', 'result', 'again'].includes(s.view) ? s.view : 'chat';
   if (pick === null) view = 'chat';
-  return { at, answers, pick, view, will: s.will === true };
+  const state = { at, answers, pick, view, will: s.will === true };
+  // Where "see now" was pressed after the last question: before the tool stopped, or after it.
+  if (['tool', 'picked'].includes(s.cut)) state.cut = s.cut;
+  // Answers of the earlier rounds of "read again with another worry".
+  const past = (Array.isArray(s.past) ? s.past : []).filter(row => row && typeof row === 'object').slice(-6)
+    .map(row => restoreTalkState({ answers: row }, play).answers);
+  if (past.length) state.past = past;
+  return state;
 }
 
 export function mountTalk({ body, play, frame, when, self, face = 'work', pairId = null, onBack = null }) {
@@ -83,7 +91,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   bar.appendChild(text(play.title, 't-h2', 'h2'));
   if (play.tag) bar.appendChild(text(play.tag, 'talk__tag', 'span'));
   const now = button(t('v2friendtalk.seeNow'), () => {
-    update({ view: 'result', pick: state.pick ?? play.tool.auto() });
+    update({ view: 'result', pick: state.pick ?? play.tool.auto(), cut: state.pick === null ? 'tool' : 'picked' });
   }, 'seeNow', 'btn btn--ghost talk__now');
   const log = text('', 'talk__log', 'div'), act = text('', 'talk__act', 'div');
   root.append(bar, now, log, act); body.appendChild(root);
@@ -103,10 +111,52 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     bubble(act, question, speaker, true);
     questionControls(act, step, question, onPick);
   }
-  function chat() {
+  // The first round as it went: questions, answers, replies, and how the tool turn ended.
+  function conversation() {
+    const rounds = [...(state.past || []), state.answers], first = rounds[0];
     if (play.opening) bubble(log, play.opening, speaker);
     mine(log, play.asked);
-    for (const step of play.steps.slice(0, state.at)) if (step.id in state.answers) reply(step, state.answers[step.id]);
+    for (const step of play.steps.slice(0, state.at)) {
+      if (!(step.id in first)) continue;
+      bubble(log, step.question, speaker);
+      reply(step, first[step.id]);
+    }
+    if (state.view === 'chat') return;
+    const cutAt = play.steps[state.at];
+    bubble(log, cutAt ? cutAt.question : play.tool.question, speaker);
+    if (cutAt || state.cut === 'tool') mine(log, t('v2friendtalk.seeNow'));
+    else {
+      log.appendChild(play.tool.picked(state.pick));
+      mine(log, state.cut === 'picked' ? t('v2friendtalk.seeNow') : frame.meaning);
+    }
+    // Then every "another worry" turn, each after the result it followed.
+    const worry = play.steps.find(row => row.id === play.worry);
+    const asked = answers => {
+      mine(log, frame.again);
+      bubble(log, worry.again || worry.question, speaker);
+      mine(log, worry.say(answers[worry.id]));
+    };
+    const done = state.view === 'again' ? rounds.length : rounds.length - 1;
+    rounds.slice(0, done).forEach((answers, i) => { if (i) asked(answers); pastResult(answers); });
+    if (state.view === 'result' && rounds.length > 1) asked(state.answers);
+  }
+  // An earlier result stays readable and takes no input.
+  function pastResult(answers) {
+    const box = text('', 'talk__past', 'div'); box.setAttribute('inert', '');
+    blockList(box, play.result(answers, state.pick));
+    log.appendChild(box);
+  }
+  function blockList(parent, model) {
+    for (const block of orderBlocks(model.blocks, tone)) {
+      if (block.k === 'last') { bubble(parent, frame[`tone.${tone}.last`], speaker); continue; }
+      const card = text('', 'talk__block', 'section'); card.setAttribute('data-talk-block', block.k);
+      card.appendChild(text(block.title, 't-h2', 'h3'));
+      for (const part of block.parts) card.appendChild(typeof part === 'string' ? text(part) : part);
+      if (block.k === 'answer' && model.why) card.appendChild(text(model.why, 'talk__note'));
+      parent.appendChild(card);
+    }
+  }
+  function chat() {
     const step = play.steps[state.at];
     if (state.pick === null && step) {
       const answer = value => update({ at: state.at + 1, answers: { ...state.answers, [step.id]: value } });
@@ -127,7 +177,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     act.appendChild(top(state.pick));
     mine(act, frame.again);
     // The new worry replaces only this answer; the pick of the day stays.
-    ask(step, true, value => update({ view: 'result', will: false, answers: { ...state.answers, [step.id]: value } }));
+    ask(step, true, value => update({ view: 'result', will: false,
+      past: [...(state.past || []), state.answers], answers: { ...state.answers, [step.id]: value } }));
   }
   function result() {
     const model = play.result(state.answers, state.pick);
@@ -136,17 +187,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
     const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);
     const blocks = text('', 'talk__act', 'div');
-    const fill = () => {
-      blocks.textContent = '';
-      for (const block of orderBlocks(model.blocks, tone)) {
-        if (block.k === 'last') { bubble(blocks, frame[`tone.${tone}.last`], speaker); continue; }
-        const card = text('', 'talk__block', 'section'); card.setAttribute('data-talk-block', block.k);
-        card.appendChild(text(block.title, 't-h2', 'h3'));
-        for (const part of block.parts) card.appendChild(typeof part === 'string' ? text(part) : part);
-        if (block.k === 'answer' && model.why) card.appendChild(text(model.why, 'talk__note'));
-        blocks.appendChild(card);
-      }
-    };
+    const fill = () => { blocks.textContent = ''; blockList(blocks, model); };
     const choices = TALK_TONES.map(value => {
       const choice = button(frame[`tone.${value}.label`], () => {
         tone = value; saveTalkTone(value);
@@ -167,6 +208,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     root.setAttribute('data-talk-motion', motion); root.setAttribute('data-talk-view', state.view);
     log.textContent = ''; act.textContent = '';
     now.hidden = state.view !== 'chat';
+    conversation();
     ({ chat, again, result })[state.view]();
     if (focus) reveal();
   }
@@ -177,8 +219,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const heading = act.querySelector('h3');
     const target = meaning || heading || act.querySelector('button') || bar.querySelector('h2');
     if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
-    // The result replaces the chat: it is read from the top of the page.
-    if (state.view === 'result') { globalThis.scrollTo?.(0, 0); return; }
+    // The conversation stays above: bring the start of the result into view.
+    if (state.view === 'result') { act.scrollIntoView?.({ block: 'start' }); return; }
     // "Read again" sits under a tall picture: put the question first so the answers follow it.
     if (state.view === 'again') { heading?.parentElement?.scrollIntoView?.({ block: 'start' }); return; }
     (meaning || act).scrollIntoView?.({ block: 'nearest' });   // same as the friend chat

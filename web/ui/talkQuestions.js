@@ -19,6 +19,7 @@ export const TALK_STYLES = `
 .talk__top { padding:18px 10px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); min-width:0; }
 .talk__tag { padding:4px 10px; border-radius:999px; background:var(--situation-work); font-size:12px; }
 .talk__log, .talk__act { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.talk__past { display:flex; flex-direction:column; gap:12px; min-width:0; opacity:.75; }
 .talk__bubble { display:flex; align-items:flex-start; gap:8px; }
 .talk__act, .talk__bubble, .talk [data-talk-action="meaning"], .talk .talk-slip__risen { scroll-margin:12px 0 96px; }
 .talk__bubble svg { flex-shrink:0; }

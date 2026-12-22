@@ -258,3 +258,17 @@ test('new start opens the preselected form, keeps a chosen relation, and starts 
   assert.equal(byClass(root, 'v2-step--4').length, 1);
   assert.ok(!visible(one(root, 'entry-couple')));
 });
+
+test('new start keeps the two-person invite and the calendar day grid', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true, v2CoupleDoor: true });
+  const root = renderV2CoupleSteps(person, date);
+  await flush();
+  choiceOf(root, 'friend').click();
+  const invite = one(root, 'v2-steps__entry-link');
+  assert.ok(visible(invite));
+  assert.match(invite.getAttribute('href'), /^#\//);
+  // The screen's style sheet must not hide the invite or the day grid (the grid itself is checked in a browser).
+  const hidden = [...read('public/assets/entry-screens.css').matchAll(/([^{}]+)\{[^}]*display:\s*none[^}]*\}/g)].map(match => match[1]).join();
+  assert.doesNotMatch(hidden, /birth-picker|v2-steps__entry/);
+});

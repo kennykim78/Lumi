@@ -130,3 +130,19 @@ test('the talk record keeps the other work-day records', async () => {
   assert.equal(progress.step, 2); assert.deepEqual(progress.talk.present, { at: 1 });
   assert.equal(progress.talk.exam.answers.kind, 'memo');
 });
+
+test('the whole conversation stays above the result, also after a reload and a second worry', async () => {
+  await env(); const byCls = (root, cls) => walk(root).filter(node => String(node.className).split(' ').includes(cls));
+  const said = root => byCls(root, 'talk__me').map(node => node._text);
+  const root = mount(); press(root, 'write', 'week'); slide(root, 1); press(root, 'toolSkip', 'meaning');
+  const first = said(root);
+  assert.deepEqual(first.slice(-2), [pack['size.1'], frame.meaning]);
+  assert.ok(words(byCls(root, 'talk__log')[0]).includes(pack[`${set}.question.size`]));
+  assert.equal(byCls(byCls(root, 'talk__log')[0], 'talk-pencil__desk').length, 1, 'the stopped pencil stays');
+  assert.deepEqual(said(mount()), first);
+  press(root, 'again'); slide(root, 5);
+  const later = mount();
+  assert.deepEqual(said(later), [...first, frame.again, pack['size.5']]);
+  const [past] = byCls(later, 'talk__past');
+  assert.ok(words(past).includes(pack['word.small'])); assert.equal(words(past).includes(pack['word.big']), false);
+});

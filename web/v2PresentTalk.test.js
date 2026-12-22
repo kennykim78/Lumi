@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { FakeNode, walk, byClass } from './boardQueueHarness.js';
-import { initI18n } from './i18nClient.js';
+import { initI18n, t } from './i18nClient.js';
 import { generateDaily } from '../engine/fortune.js';
 import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
@@ -116,4 +116,52 @@ test('the talk record keeps the other work-day records', async () => {
   const { progress } = readAction('work', when, null, self);
   assert.equal(progress.step, 2); assert.deepEqual(progress.talk.exam, { at: 1 });
   assert.equal(progress.talk.present.answers.who, 'boss');
+});
+
+const byClass_ = (root, cls) => walk(root).filter(node => String(node.className).split(' ').includes(cls));
+const said = root => byClass_(root, 'talk__me').map(node => node._text);
+const logText = root => words(byClass_(root, 'talk__log')[0]);
+
+test('the whole conversation stays above the result, also after a reload and a second worry', async () => {
+  await env(); const root = mount();
+  press(root, 'boss', 'ask', 'am', 'yes', 'toolSkip', `slip-${first}`, 'meaning');
+  const mineSaid = said(root);
+  assert.equal(mineSaid.length, 6);
+  assert.equal(mineSaid[0], pack.asked); assert.equal(mineSaid.at(-1), frame.meaning);
+  const set = Object.keys(rawPack).find(key => key.endsWith('.question.who') && logText(root).includes(rawPack[key])).split('.question.')[0];
+  for (const key of [`${set}.question.who`, `${set}.question.worry`, `${set}.who.boss.reply`, 'tool.question']) assert.ok(logText(root).includes(pack[key]), key);
+  assert.ok(logText(root).includes(pack[`slip.${first}.text`]), 'the drawn slip stays');
+  const later = mount();
+  assert.deepEqual(said(later), mineSaid); assert.equal(logText(later), logText(root));
+  press(later, 'again');
+  assert.equal(byClass_(later, 'talk__past').length, 1, 'the result stays while the new worry is asked');
+  press(later, 'clock');
+  const again = mount();
+  assert.deepEqual(said(again).slice(0, mineSaid.length), mineSaid);
+  assert.equal(said(again)[mineSaid.length], frame.again);
+  const [past] = byClass_(again, 'talk__past');
+  assert.equal(past.getAttribute('inert'), '');
+  assert.ok(words(past).includes(pack['word.ask.boss']), 'the first result keeps its own worry');
+  assert.equal(walk(past).filter(node => node.tag === 'button').length, 0);
+  const current = again.children.find(node => node.className === 'talk__act');
+  assert.ok(words(current).includes(pack['word.clock.boss']));
+});
+
+test('see now keeps what was already said', async () => {
+  await env(); const root = mount(); press(root, 'team', 'seeNow');
+  const now = said(root);
+  assert.equal(now.length, 3);
+  assert.equal(now.at(-1), t('v2friendtalk.seeNow'));
+  assert.deepEqual(said(mount()), now);
+});
+
+test('the result is brought into view and the conversation is above it', async () => {
+  await env(); const scrolled = [];
+  Node.prototype.scrollIntoView = function (options) { scrolled.push([this.className, options.block]); };
+  try {
+    const root = mount(); press(root, 'seeNow');
+    assert.deepEqual(scrolled.at(-1), ['talk__act', 'start']);
+    const kids = root.children.map(node => node.className);
+    assert.ok(kids.indexOf('talk__log') < kids.indexOf('talk__act'));
+  } finally { delete Node.prototype.scrollIntoView; }
 });

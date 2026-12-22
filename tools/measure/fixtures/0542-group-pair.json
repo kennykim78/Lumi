@@ -1715,6 +1715,10 @@
     "beforeSha256": "906d7ba91e010fc8c800c5161f325b384df023906da299a9575675f92742bcfe",
     "reverse": [
       [
+        ".v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }\n",
+        ".v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n/* The approved start takes the birth date as typed digits only, and has no room invite link. */\n.v2-steps--couple[data-couple-start] .birth-picker__toggle,\n.v2-steps--couple[data-couple-start] .birth-picker__panel,\n.v2-steps--couple[data-couple-start] .v2-steps__entry { display: none; }\n.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }\n"
+      ],
+      [
         "/* New start (v2CoupleStart): stacked choices, then the partner form on the same screen. */\n.entry-couple[data-couple-inline] { gap: var(--space-lg); }\n.entry-couple__question, .entry-couple__lead { margin: 0; word-break: keep-all; }\n.entry-couple__choices { display: flex; flex-direction: column; gap: var(--space-sm); }\n.entry-couple__choice { display: flex; align-items: center; gap: var(--space-md); width: 100%; min-width: 0; min-height: 52px; padding: var(--space-md); border: 1px solid var(--v2-line-default); border-radius: var(--v2-radius-card); background: var(--v2-surface-card); color: inherit; font: inherit; text-align: start; cursor: pointer; }\n.entry-couple__choice > :first-child { flex: none; }\n.entry-couple__words { min-width: 0; word-break: keep-all; }\n.entry-couple__label { display: block; }\n.entry-couple__desc { display: block; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--action-help-fg-on-light); }\n.entry-couple__choice[aria-pressed=\"true\"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }\n.entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }\n.v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n/* The approved start takes the birth date as typed digits only, and has no room invite link. */\n.v2-steps--couple[data-couple-start] .birth-picker__toggle,\n.v2-steps--couple[data-couple-start] .birth-picker__panel,\n.v2-steps--couple[data-couple-start] .v2-steps__entry { display: none; }\n.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n.v2-steps--couple .v2-steps__head.v2-steps__head--talk:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 auto; }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-label,\n.v2-steps--couple[data-couple-start] .v2-skeleton__name-label,\n.v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-input { border-color: var(--v2-line-default); min-height: 48px; padding-block: var(--space-sm); font-size: var(--type-body-size); line-height: var(--type-body-line); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }\n",
         ""
       ],
@@ -1723,7 +1727,7 @@
         ""
       ]
     ],
-    "afterSha256": "64a801acb4b7800d386830aaa8645afa236086b8d88b5839409b4d0f8eef8090"
+    "afterSha256": "9875824c492745f435479f2b8bda2d8b2b1f8b3c952f8aec61c73bf25fbe5288"
   },
   "public/assets/v2-room.css": {
     "beforeSha256": "25be5728aae784caf98b458741ce2972d65be94e50a04ce15543fb9dfafc953b",

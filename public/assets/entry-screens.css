@@ -34,10 +34,6 @@
 .entry-couple__choice[aria-pressed="true"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }
 .entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }
 .v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }
-/* The approved start takes the birth date as typed digits only, and has no room invite link. */
-.v2-steps--couple[data-couple-start] .birth-picker__toggle,
-.v2-steps--couple[data-couple-start] .birth-picker__panel,
-.v2-steps--couple[data-couple-start] .v2-steps__entry { display: none; }
 .v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }
 /* Lover chat: title and the longer tag share the head row, as in the approved mock. */
 .v2-steps--couple .v2-steps__head.v2-steps__head--talk:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 auto; }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { FakeNode, walk } from './boardQueueHarness.js';
-import { initI18n } from './i18nClient.js';
+import { initI18n, t } from './i18nClient.js';
 import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { loverDeck } from './loverTalk.js';
@@ -102,4 +102,12 @@ test('the talk record keeps the other couple records of the day', async () => {
   const record = readAction('couple', when, pairId, self);
   assert.deepEqual([record.tool.rolled, record.talk.step, record.progress.step], [true, 'kind', 2]);
   assert.equal(record.progress.talk.lover.answers.want, 'heart');
+});
+
+test('the conversation and the two cards stay above the result after a reload', async () => {
+  await env(); const byCls = (root, cls) => walk(root).filter(node => String(node.className).split(' ').includes(cls));
+  press(mount(), 'heart', 'skip', 'toolSkip', 'flip-me', 'flip-you', 'meaning');
+  const root = mount(); const [log] = byCls(root, 'talk__log');
+  assert.deepEqual(byCls(log, 'talk__me').map(node => node._text).slice(-2), [t('v2friendtalk.skip'), frame.meaning]);
+  assert.equal(images(log).length, 2);
 });
