@@ -2829,7 +2829,7 @@ function renderToday() {
   // A restored result (`r=1` already there) has its step from before the reload.
   const pushWorkStep = (mark = '') => {
     const [, query = ''] = String(location.hash).split('?');
-    if (!isWork || !hasSelf || history.state?.workStep || new URLSearchParams(query).has('r')) return;
+    if (!isWork || !hasSelf || history.state?.workStep || ['r', 'talk'].some((key) => new URLSearchParams(query).has(key))) return;
     history.pushState({ workStep: true }, '', `${location.hash}${mark}`);
   };
 
@@ -3165,6 +3165,7 @@ function renderToday() {
     resultSlot.replaceChildren(back, loadingSkeleton());
     rv.reveal();
     pushWorkStep('&talk=1'); // the chat has no `r=1`; this makes its address differ from the list
+    try { sessionStorage.setItem('lumi:resume:work-talk', JSON.stringify({ name, tags })); } catch { /* no restore */ }
     const [pack, frame, fortunePack] = await Promise.all([
       WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),
     ]);
@@ -3301,7 +3302,10 @@ function renderToday() {
   const autoReveal = _resultOpen;
   _resultOpen = false;
   const savedTags = autoReveal && isWork ? resumeLoad('work-focus')?.tags : null;
-  if (hasSelf && savedTags?.length) doReveal(savedTags);
+  const onTalk = isWork && new URLSearchParams(String(location.hash).split('?')[1] || '').has('talk');
+  const talk = !autoReveal && onTalk ? resumeLoad('work-talk') : null;
+  if (hasSelf && WORK_TALKS[talk?.name] && flag(talk.name) === true && getLanguage() === 'ko') openWorkTalk(talk.name, talk.tags);
+  else if (hasSelf && savedTags?.length) doReveal(savedTags);
   else if (autoReveal && hasSelf) doReveal();
 
   return wrap;

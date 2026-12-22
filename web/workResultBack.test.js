@@ -89,6 +89,15 @@ test('phone Back returns from a work result or chat to the drawer list', { skip:
     await present.locator('[data-role="face"]').click();
     await present.locator('[data-more]').click();
     await page.waitForFunction(() => /talk=1/.test(location.hash), null, { timeout: 20000 });
+    // A reload stays in the same chat; one Back still reaches the list.
+    const chat = page.locator('.result-view');
+    await page.waitForFunction(() => document.querySelector('.result-view .stack--loose button')
+      && !document.querySelector('.result-view .skeleton'), null, { timeout: 20000 });
+    const before = await chat.innerText();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction((text) => document.querySelector('.result-view')?.innerText === text, before, { timeout: 20000 })
+      .catch(() => assert.fail(`chat not restored after reload: ${page.url()}`));
+    assert.equal(await present.isVisible(), false, 'list hidden under the chat');
     await page.goBack();
     await present.waitFor({ state: 'visible', timeout: 20000 });
     assert.match(page.url(), /#\/today\?s=work$/, 'chat, phone Back');
