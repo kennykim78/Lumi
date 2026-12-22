@@ -13,6 +13,7 @@ import { _resetV2Cache } from './v2Pack.js';
 import { mountGroupTalk } from './screens/v2-group-talk.js';
 import { displayPeople } from './boardView.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
+import { groupPairRows } from '../tools/measure/0542-group-pair.mjs';
 import { beforeVietnameseTalk } from '../tools/measure/0541-vietnamese-talk.mjs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const rawPack = JSON.parse(read('content/ko/_talk/group-talk.json'));
@@ -118,7 +119,10 @@ const anchor = '    boardSlot.replaceChildren(...children.filter(Boolean));\n';
 const finish = '    // 보드 열었으니 CTA';
 const fragment = source => source.slice(source.indexOf(anchor), source.indexOf(finish, source.indexOf(anchor)));
 const delta = fragment(app).slice(anchor.length);
-assert.equal(app.replace(delta, ''), previous, 'Only the single G2 hunk changes app source');
+// Later registered changes outside the insertion (e.g. the saved-person screen) are reversed before comparing.
+const outside = groupPairRows['web/app.js'].reverse.reduce((source, [next, old]) =>
+  delta.includes(next) ? source : source.replace(next, () => old), app);
+assert.equal(outside.replace(fragment(outside).slice(anchor.length), ''), previous, 'Only the single G2 hunk changes app source');
 async function entry({ enabled = true, pair = false, locale = 'ko', roster = raw, fail = false, defer = false, old = false } = {}) {
   await env(locale); _setFlagsForTest({ v2GroupPair: pair });
   const boardSlot = new Node('div'), board = new Node('section'), hidden = new Node('aside'); hidden.hidden = true;
