@@ -138,6 +138,7 @@ export function joinFormHtml(ctx) {
             <label class="join-form__birth">
               <input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="birth" placeholder="${esc(t('birth.hintFormat'))}" aria-label="${esc(t('birth.label'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:30px;font-weight:300;letter-spacing:0.02em;color:var(--color-text);padding:0;">
             </label>
+            <p class="t-caption t-muted" data-role="birthExample" style="margin:6px 0 0;">${esc(t('birth.hint'))}</p>
             <div data-birth-picker="birth"></div>
           </div>
           <div>
