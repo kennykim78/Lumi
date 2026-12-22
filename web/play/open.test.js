@@ -141,7 +141,8 @@ async function playOut(page) {
       const main = root.querySelector('.foot .btn');
       const next = (main && !main.disabled ? main : null)
         ?? root.querySelector('.deck button:enabled, .last button:enabled, .lr button:enabled')
-        ?? [...root.querySelectorAll('.two .tile:enabled')].at(-1);
+        ?? [...root.querySelectorAll('.two .tile:enabled')].at(-1)
+        ?? root.querySelector('.pics button:enabled, .names button:enabled');
       next.click();
       return false;
     });
@@ -182,7 +183,7 @@ async function sharedEnding(page, again) {
 test('flag on: the list has the built games', { skip }, async t => {
   const s = await lobbyOfThree(t);
   // The last card is frame 134: it only says that everyone needs a phone, while invite is off.
-  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '눈치 한 장', '마음 눈금', '풍선 어디까지', '같이 할 일 정하기']);
+  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '눈치 한 장', '마음 눈금', '풍선 어디까지', '내 마음 맞히기', '같이 할 일 정하기']);
   assert.deepEqual(s.errors, []);
 });
 
@@ -257,6 +258,38 @@ for (const [game, again] of [['눈치 한 장', '한 판 더 할게요!'], ['마
     assert.deepEqual(s.errors, []);
   });
 }
+
+test('flag on: guess my mind is played by three to the end and into the shared ending', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '내 마음 맞히기');
+  await tap(page, '연아가 골라 주세요');
+  await playOut(page);
+  await sharedEnding(page, '새 질문으로 한 번 더 할게요!');
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: guess my mind is played by two, and its gathered page opens what to do together', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.locator('[data-act="play"]').click();
+  await tap(page, '내 마음 맞히기');
+  for (const name of ['지우', '서연']) await page.locator('.play-root button.name', { hasText: name }).click();
+  await tap(page, '이 순서가 맞아요');
+  await tap(page, '연아가 골라 주세요');
+  await page.locator('.play-root button', { hasText: '시작할게요!' }).waitFor();
+  if (process.env.LUMI_PLAY_SHOTS) await page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/145.png` });
+  await playOut(page);
+  if (process.env.LUMI_PLAY_SHOTS) await page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/155.png` });
+  for (let i = 0; i < 6 && !await page.locator('.play-root .sum').count(); i++) await page.locator('.play-root .foot .btn').click();
+  await page.locator('.play-root .sum').waitFor();
+  if (process.env.LUMI_PLAY_SHOTS) await page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/156.png`, fullPage: true });
+  await tap(page, '이어서 할 일을 정할게요');
+  await page.locator('.play-root button', { hasText: '네 장을 뽑을게요!' }).waitFor();
+  await page.click('.play-root .back');
+  await page.locator('.play-root .games').first().waitFor();
+  assert.deepEqual(s.errors, []);
+});
 
 test('flag on: the board offers the play in place of the old group talk', { skip }, async t => {
   const s = await host(t, true), { page } = s;
