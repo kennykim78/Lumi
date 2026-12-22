@@ -954,6 +954,7 @@ function renderForm(root, roomId) {
         if (m === _passMode) return;
         _passMode = m === 'pass' ? 'pass' : 'code';
         renderForm(root, roomId);   // ★앞 단계를 안 늘린다 — 같은 화면을 다시 그린다
+        root.querySelector(`[data-mode="${_passMode}"]`)?.focus({ preventScroll: true }); // the redraw dropped it
       },
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
       onPassDone: (typed) => {

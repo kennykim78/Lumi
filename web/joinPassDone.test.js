@@ -117,3 +117,16 @@ test('"done" with a typed last person sends that person first; a bad date keeps 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('switching the join mode keeps focus on the chosen button, both ways', async () => {
+  const { ctx, page, errors, answer } = await submitHeld();
+  answer((route) => route.continue());
+  await page.waitForFunction(() => document.querySelector('[data-mode="code"]')?.disabled === false);
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-mode'));
+  for (const mode of ['code', 'pass']) {
+    await page.locator(`[data-mode="${mode}"]`).press('Enter');
+    assert.equal(await focused(), mode);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
