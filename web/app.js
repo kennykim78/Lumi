@@ -642,6 +642,19 @@ function buildResultMoodHead({ situation, backBtn, categoryLabel, mascotKind, ma
  * @param {HTMLElement} ctaBox reportCta() 가 만든 박스(본문 슬롯 + 되돌아가기)
  * @returns {{show:Function, exit:Function, isOpen:Function}}
  */
+function showScenarioMissing(resultSlot, onRetry) {
+  const note = el('p', 'form-note', t('v2steps.packMissing'));
+  note.setAttribute('role', 'alert');
+  const retry = el('button', 'btn btn--primary tap', t('common.retry'));
+  retry.type = 'button';
+  retry.addEventListener('click', () => {
+    retry.disabled = true;
+    onRetry();
+  });
+  resultSlot.replaceChildren(note, retry);
+  retry.focus();
+}
+
 function reportPreviewSwap(resultSlot, ctaBox) {
   let stashed = [];
   const isOpen = () => stashed.length > 0;
@@ -3556,7 +3569,20 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay, opts = {}
     const note = el('p', 'form-note');
     note.textContent =
       isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');
-    resultSlot.replaceChildren(note);
+    note.setAttribute('role', 'alert');
+    const retry = el('button', 'btn btn--primary tap', t('common.retry'));
+    retry.type = 'button';
+    retry.addEventListener('click', () => {
+      retry.disabled = true;
+      startSoftLock(self, resultSlot, situation, selfDisplay, opts);
+    });
+    const back = opts.onBack ? el('button', 'btn btn--ghost tap', t('common.backToForm')) : null;
+    if (back) {
+      back.type = 'button';
+      back.addEventListener('click', () => { opts.onFail?.(); opts.onBack(); });
+    }
+    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));
+    retry.focus();
     return;
   }
   trackRoomJoin('app'); // 호스트 방 생성 1회(게스트 web join 은 join.js 가 'web')
@@ -3871,6 +3897,12 @@ async function revealCoupleEntry({
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
   const axesPack = await loadRelationAxesPack(getLanguage());
+  // Bond cards come from scenario.json: without it, say so and offer a retry, before memo() can keep an empty result.
+  if (situation === 'bond' && !(await loadScenarioPack(getLanguage()))) {
+    showScenarioMissing(resultSlot, () =>
+      revealCoupleEntry({ pa, pb, rawA, rawB, situation, chapter, rv, resultSlot, displayOnly }));
+    return;
+  }
   const ctx = todayStr();
   const sortedKey = [pa.id, pb.id].sort().join('|');
   // ★ CW-C C-5 챕터 렌즈: 엔진 인자 = `<situation>:ch:<chapter>`(P10 withSituation salt 재사용).
@@ -4462,6 +4494,8 @@ function renderCouple(query = {}) {
     // id 파생 = 원시 nickname(a.nickname)만 · 표시명(a.display)은 별도 전달(id 미진입).
     await startSoftLock({ birth: a.birth, nickname: a.nickname }, resultSlot, situation, a.display, {
       onBack: rv.back, // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0)
+      // No room was made: unlock the form so it can be submitted again.
+      onFail: () => { softStarted = false; softBtn.disabled = false; inputB.el.hidden = false; },
     });
   });
 
@@ -4510,6 +4544,14 @@ function renderCouple(query = {}) {
 
     // P1 관계 다축 팩(404 → null → 엔진 text '' → 축 스킵 graceful).
     const axesPack = await loadRelationAxesPack(getLanguage());
+
+    // Same guard as revealCoupleEntry; pressing the form button again re-reads the same inputs.
+    if (situation === 'bond' && !(await loadScenarioPack(getLanguage()))) {
+      // The result view is still hidden here: reveal it first, then put the message in it.
+      rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);
+      showScenarioMissing(resultSlot, () => cta.click());
+      return;
+    }
 
     // ctx = 날짜(로컬 자정 기준 YYYY-MM-DD). 캐시 키에 정렬 페어+ctx 반영(불변 #3).
     const ctx = todayStr();
@@ -5040,9 +5082,11 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
    * ⚠️새 문구 0: `common.backToForm`("← 다시 보기")은 §B 뷰 스왑이 이미 쓰는 키다. */
   const back = el('button', 'btn btn--ghost tap', t('common.backToForm'));
   back.type = 'button';
+  let opener = null; // the control that opened the report; focus returns to it
   back.addEventListener('click', () => {
     box.hidden = true;
     if (hooks && hooks.onPreviewBack) hooks.onPreviewBack();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
   });
   box.appendChild(back);
 
@@ -5074,6 +5118,7 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
     if (!kept.saved) view.setAttribute('data-pin-unsaved', kept.reason || '1');
   };
   box.__reportShown = () => {
+    opener = typeof document === 'undefined' ? null : document.activeElement;
     shown = true;
     pinIfSeen();
   };

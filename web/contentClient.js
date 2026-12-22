@@ -235,7 +235,11 @@ export function loadPack(locale, domain) {
   const cacheKey = `${locale}/${domain}`;
   if (_packs.has(cacheKey)) return _packs.get(cacheKey);
 
-  const p = _resolvePack(locale, domain, cacheKey);
+  // A failed load (null) is not cached: the next call tries again.
+  const p = _resolvePack(locale, domain, cacheKey).then((data) => {
+    if (data === null && _packs.get(cacheKey) === p) _packs.delete(cacheKey);
+    return data;
+  });
   _packs.set(cacheKey, p);
   return p;
 }
