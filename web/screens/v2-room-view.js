@@ -180,17 +180,22 @@ export function hostHalfView({ me, day, today, code, roomId, onBack }) {
   return root;
 }
 
-/** 초대 링크 공유 — 기기 공유 → 복사(무음 폴백 · v1 shareInviteLink 와 같은 동작 · 서버 0).
+/** 초대 링크 공유 — 기기 공유 → 복사하고 알린다(서버 0) · 공유 창을 닫으면 아무것도 안 한다.
  *  ⚠️공유 글 0 — 있는 글(party.shareText)은 「케미 보드」 글이라 두 사람 방에 거짓이 된다 · 새 글자 0 ⇒ 링크만 넘긴다. */
-async function shareInvite(url) {
+export async function shareInvite(url, say = toast) {
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       await navigator.share({ url });
       return;
     }
-  } catch { /* 취소 · 미지원 → 복사 */ }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;                 // 사람이 닫았다 — 복사하지 않는다
+  }
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) await navigator.clipboard.writeText(url);
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(url);
+      say(t('signal.action.copied'));
+    }
   } catch { /* 코드 · QR 이 화면에 남는다 */ }
 }
 

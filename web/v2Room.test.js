@@ -49,6 +49,8 @@ import { LUNAR_TABLE } from '../locale/kr/lunarTable.js';
 import { v2PersonOf } from './lunarCalendar.js';
 import { createBody, joinBody } from './roomClient.js';
 import * as R from './screens/v2-room.js';
+import { shareInvite } from './screens/v2-room-view.js';
+import { t } from './i18nClient.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(readFileSync(join(ROOT, 'i18n/ko.json'), 'utf8'));
@@ -1037,3 +1039,22 @@ test('B8 ★0366 L1 포인터 없는 기기가 #/v2/room?id=X → 호스트 마�
     assert.equal(html, await OFF.page.evaluate(() => document.getElementById('app').innerHTML), '★꺼진 판 #/v2/room?id= 이 notFound 가 아니다');
   } finally { await OFF.ctx.close(); }
 }));
+
+test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공유 창이 없거나 실패하면 복사하고 알린다 · 복사 실패는 알림 0', async (tc) => {
+  const prior = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  tc.after(() => Object.defineProperty(globalThis, 'navigator', prior));
+  const run = async ({ share, writeFails = false }) => {
+    const copied = [], said = [];
+    const clipboard = { writeText: async (u) => { if (writeFails) throw new Error('denied'); copied.push(u); } };
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard, ...(share ? { share } : {}) } });
+    await shareInvite('u', (m) => said.push(m));
+    return { copied, said };
+  };
+  const fail = (name) => async () => { throw Object.assign(new Error(name), { name }); };
+  const toasted = { copied: ['u'], said: [t('signal.action.copied')] };
+  assert.deepEqual(await run({ share: fail('AbortError') }), { copied: [], said: [] });
+  assert.deepEqual(await run({ share: async () => {} }), { copied: [], said: [] });
+  assert.deepEqual(await run({}), toasted);
+  assert.deepEqual(await run({ share: fail('NotAllowedError') }), toasted);
+  assert.deepEqual(await run({ writeFails: true }), { copied: [], said: [] });
+});
