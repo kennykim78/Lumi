@@ -123,9 +123,10 @@ export function choose(state, player, card, random) {
   return next.pair ? next : { ...next, winner: oneOf(next.finalists, random), by: 'wheel' };
 }
 
-/** The best pair settles a tie. */
-export function settle(state, card) {
+/** The best pair settles a tie. card: null when the two disagree, then the wheel decides. */
+export function settle(state, card, random) {
   need(state, 'tie');
+  if (card === null) return { ...state, winner: oneOf(state.finalists, random), by: 'wheel' };
   if (!state.finalists.includes(card)) throw new TypeError('not a finalist');
   return { ...state, winner: card, by: 'pair' };
 }

@@ -31,8 +31,12 @@ export function createGame({ players, scales }, random) {
   const mains = players.length <= 3 ? [...players, ...players] : [...players];
   const kinds = shuffle(Object.keys(scales ?? {}).filter((k) => scales[k].length > 0), random);
   const decks = Object.fromEntries(kinds.map((k) => [k, shuffle(scales[k], random)]));
+  let previous;
   const turns = mains.map((main, i) => {
-    const kind = kinds[i % kinds.length];
+    // Rotate through the kinds, skipping used-up ones; repeat the last kind only when no other has scales.
+    const left = kinds.map((_, k) => kinds[(i + k) % kinds.length]).filter((k) => decks[k].length);
+    const kind = left.find((k) => k !== previous) ?? left[0];
+    previous = kind;
     const id = decks[kind]?.pop();
     if (id === undefined) throw new TypeError('not enough scales for every turn');
     return { main, scale: { kind, id } };

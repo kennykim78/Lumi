@@ -60,6 +60,12 @@ test('a tie goes to the best pair', () => {
   assert.deepEqual(result(settle(state, 1)), { winner: 1, loser: 0, votes: { 0: 2, 1: 2 }, by: 'pair', turned: [] });
 });
 
+test('when the best pair disagrees the wheel decides', () => {
+  const state = finals(picked([[0, 2], [1, 2]], [0, 1]), [0, 1]);
+  const low = settle(state, null, () => 0), high = settle(state, null, () => 0.9);
+  assert.deepEqual([low.by, low.winner, high.winner], ['wheel', 0, 1]);
+});
+
 test('a tie without a known pair goes to the wheel, also when everyone says either', () => {
   const state = picked([[0, 2], [1, 2]]);
   for (const chosen of [[0, 1], [null, null]]) {

@@ -28,6 +28,14 @@ test('everyone is the main player once; 2 and 3 players twice', () => {
   assert.throws(() => game(['a', 'a']), TypeError);
 });
 
+test('an emptied kind is skipped while other kinds still have scales', () => {
+  for (const r of [0, 0.5, 0.9]) {
+    const scales = { a: ['a1'], b: ['b1', 'b2'], c: ['c1'] };
+    const { turns } = createGame({ players: ['a', 'b', 'c', 'd'], scales }, () => r);
+    assert.equal(new Set(turns.map((t) => t.scale.id)).size, 4);
+  }
+});
+
 test('scales come from the random source: no repeat, the kind changes from turn to turn', () => {
   const { turns } = game();
   assert.equal(new Set(turns.map((t) => t.scale.id)).size, turns.length);

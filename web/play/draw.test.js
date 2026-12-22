@@ -61,6 +61,16 @@ test('a bucket is shown whole before any item comes again', () => {
   assert.equal(new Set(all).size, 30);
 });
 
+test('last session is left out even when that means the same bucket again', () => {
+  const storage = memory(), source = pack('x', { a: 1, b: 4 });
+  let previous = new Set();
+  for (let seed = 0; seed < 6; seed += 1) {
+    const now = new Set(play({ pack: source, buckets: ['a', 'b'], storage, seed }, 2).map(key));
+    for (const k of now) assert.ok(!previous.has(k), `session ${seed}: ${k} came twice in a row`);
+    previous = now;
+  }
+});
+
 test('a dealt item counts as seen only after mark()', () => {
   const storage = memory(), source = pack('x', { a: 10 });
   createDraw({ pack: source, buckets: ['a'], storage, seed: 1 }).pick(5);

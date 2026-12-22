@@ -82,9 +82,10 @@ export function createDraw({ pack, buckets, storage = phoneStorage(), seed = cry
       let open = names.filter(name => queues.get(name).length && (taken[name] ?? 0) < (limits[name] ?? limit));
       if (!open.length) break;
       const narrow = test => { const kept = open.filter(test); if (kept.length) open = kept; };
+      // Leaving out the last session comes before mixing buckets.
+      narrow(name => queues.get(name)[0].rank < 2);
       narrow(name => name !== previous);
       if (!previous) narrow(name => !openers.includes(name));
-      narrow(name => queues.get(name)[0].rank < 2);
       const fewest = Math.min(...open.map(name => taken[name] ?? 0));
       narrow(name => (taken[name] ?? 0) === fewest);
       const name = open[Math.floor(random() * open.length)];
