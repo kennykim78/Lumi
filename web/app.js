@@ -234,6 +234,7 @@ import { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved,
 import { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './screens/v2-couple-steps.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
+import { backButton } from './screens/v2-skeleton-bits.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
 /* ★문 하나(`0284` §3) — `#/v2`. ⛔v1 에서 링크 0(주소를 아는 사람만 온다). */
 import { renderV2Door, DOOR_HASH } from './screens/v2-door.js';
@@ -8874,7 +8875,14 @@ function renderV2ReportRoute() {
   const me = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });
   /* ★「나」 성별(설정 21d · 이 기기 키만) → 대운 방향(0394 §3-3 EN ⓓ). 없음 = 사람 꼴 그대로(핀 키 · judge 입력 바이트 동일). */
   const gender = genderForJudge(getSelfGender());
-  return bleedV2Face(renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr()));
+  const face = renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr());
+  const back = backButton(); // inside the face: it stays the page root (gutter rule)
+  back.setAttribute('data-act', 'back');
+  back.addEventListener('click', () => { location.hash = '#/settings'; });
+  const head = el('div', 'v2-steps__head');
+  head.append(back);
+  face.prepend(head);
+  return bleedV2Face(face);
 }
 
 /** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. 입구 = 사람 탭 「오늘의 관계 ›」(0394 · 판 21b) + 문. 나를 **0 번**으로 넣는다. */
