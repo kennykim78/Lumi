@@ -3,6 +3,10 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "  const title = el('h2', 't-h2', person ? t('people.editTitle') : t('people.addTitle'));\n",
+        "  const title = el('h2', 't-h2', t(person ? 'people.editTitle' : 'people.addTitle'));\n"
+      ],
+      [
         "      note.textContent = t(birthNoteKey(birth)); // C199 — 사유별\n      note.scrollIntoView?.({ block: 'nearest' });\n      return;\n",
         "      note.textContent = t(birthNoteKey(birth)); // C199 — 사유별\n      return;\n"
       ],
@@ -427,7 +431,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "1fffa0aecadd97a54d43488ec9cdb7b49b010ca20653b5dbb8ff5dd1a0647ec5"
+    "afterSha256": "3c844b6ec2624aa0d9c0a17fc17dbd0917f4671cb3ac454360ec7d43aee8343a"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
