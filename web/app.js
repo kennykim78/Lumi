@@ -77,7 +77,7 @@ import { mountWork } from './screens/work.js';
 import { mountDating } from './screens/dating.js';
 // R3 개정3 묶음2 step3 — 홈/사람목록/사람상세/설정 바인드 모듈(컴프 2a·7a/4c/4d/4e).
 import { mountHome } from './screens/home.js';
-import { mountPeopleList } from './screens/people-list.js';
+import { mountPeopleList, updatePeopleRows } from './screens/people-list.js';
 import { mountPeopleEmpty } from './screens/people-empty.js';
 import { mountPeopleDetail } from './screens/people-detail.js';
 import { mountSettings, genderEditorHtml } from './screens/settings.js';
@@ -6772,8 +6772,7 @@ function renderShare() {
  */
 /* R3 개정3 묶음2 step3 — people-list.js(컴프 4c) 바인드 모듈이 헤더·검색·필터·행을 전부 소유.
  * 검색/필터 상태는 라우터가 소유(모듈은 표시 전용 · people-list.js 헤더 주석 "step3 rebind 분리 원칙").
- * ★ 검색 입력은 매 keystroke 마다 전체 innerHTML 재마운트되므로(모듈이 마크업 전체를 그린다)
- *   포커스·캐럿 위치를 직접 보존한다(재마운트 전 selectionStart 캡처 → 재마운트 후 복원). */
+ * ★ 검색 입력 중에는 입력창 노드를 그대로 두고 목록 영역만 바꾼다(재마운트는 한글·베트남어 조합을 깨뜨린다). */
 function renderPeople() {
   trackPeopleView(); // W5-4 people 방문율(관계 대시보드 진입 1회)
   const wrap = el('section', 'stack--loose stack');
@@ -6822,32 +6821,23 @@ function renderPeople() {
       { value: 'all', label: t('people.filterAll'), active: state.filter === 'all' },
       ...personRelationOptions().map((o) => ({ ...o, active: state.filter === o.value })),
     ];
+    const listCtx = () => ({
+      hasAnyPeople: all.length > 0,
+      filters,
+      rows: buildRows(),
+      emptyLabel: t('people.empty'),
+      emptyHint: t('people.placeholder'),
+      filterEmptyLabel: t('people.filterEmpty'),
+      searchValue: state.q,
+    });
     mountPeopleList(
       moduleEl,
-      {
-        hasAnyPeople: all.length > 0,
-        filters,
-        rows: buildRows(),
-        emptyLabel: t('people.empty'),
-        emptyHint: t('people.placeholder'),
-        filterEmptyLabel: t('people.filterEmpty'),
-        searchValue: state.q,
-      },
+      listCtx(),
       {
         onAdd: onAddToggle,
         onSearchInput: (v) => {
-          const oldInput = moduleEl.querySelector('[data-act="search"]');
-          const caret = oldInput ? oldInput.selectionStart : v.length;
           state.q = v;
-          draw();
-          const newInput = moduleEl.querySelector('[data-act="search"]');
-          if (newInput) {
-            // 모듈은 무상태 렌더(ctx 에 검색값 없음) → 재마운트로 초기화된 값을 여기서 복원.
-            newInput.value = v;
-            newInput.focus();
-            const pos = Math.min(caret, v.length);
-            newInput.setSelectionRange(pos, pos);
-          }
+          updatePeopleRows(moduleEl, listCtx());
         },
         onFilterSelect: (v) => {
           state.filter = v;
@@ -7022,7 +7012,7 @@ function peopleAddForm(onDone, opts = {}) {
 
   const saveBtn = el('button', 'btn btn--primary btn--block tap', t(person ? 'common.save' : 'people.addSave'));
   saveBtn.type = 'button';
-  if (person) note.setAttribute('role', 'alert');
+  note.setAttribute('role', 'alert');
 
   const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
   cancelBtn.type = 'button';
@@ -7034,11 +7024,11 @@ function peopleAddForm(onDone, opts = {}) {
   saveBtn.addEventListener('click', () => {
     const read = input.read();
     const nm = (read.nickname || '').trim();
-    const birthText = person ? input.readEntry().text : '';
+    const birthText = input.readEntry().text;
     const keepBirth = !!person && birthText === birthText0;
     const birth = keepBirth ? person.birth || '' : read.birth;
-    // 수정 중 덜 친 생일은 조용히 지우지 않고 알려 준다.
-    const unfinished = !!person && !keepBirth && !birth && !!birthText.trim();
+    // 덜 친 생일은 조용히 버리지 않고 알려 준다(추가·수정 공통).
+    const unfinished = !keepBirth && !birth && !!birthText.trim();
     // 이름·생일 중 최소 1개(빈 저장 방지).
     if (!nm && !birth && !unfinished) {
       note.hidden = false;
@@ -7050,6 +7040,7 @@ function peopleAddForm(onDone, opts = {}) {
       if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
       note.textContent = t(birthNoteKey(birth)); // C199 — 사유별
+      note.scrollIntoView?.({ block: 'nearest' });
       return;
     }
     note.hidden = true;

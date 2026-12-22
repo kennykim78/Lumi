@@ -3,6 +3,46 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "      note.textContent = t(birthNoteKey(birth)); // C199 — 사유별\n      note.scrollIntoView?.({ block: 'nearest' });\n      return;\n",
+        "      note.textContent = t(birthNoteKey(birth)); // C199 — 사유별\n      return;\n"
+      ],
+      [
+        "    // 덜 친 생일은 조용히 버리지 않고 알려 준다(추가·수정 공통).\n    const unfinished = !keepBirth && !birth && !!birthText.trim();\n",
+        "    // 수정 중 덜 친 생일은 조용히 지우지 않고 알려 준다.\n    const unfinished = !!person && !keepBirth && !birth && !!birthText.trim();\n"
+      ],
+      [
+        "    const birthText = input.readEntry().text;\n",
+        "    const birthText = person ? input.readEntry().text : '';\n"
+      ],
+      [
+        "  saveBtn.type = 'button';\n  note.setAttribute('role', 'alert');\n\n",
+        "  saveBtn.type = 'button';\n  if (person) note.setAttribute('role', 'alert');\n\n"
+      ],
+      [
+        "          updatePeopleRows(moduleEl, listCtx());\n",
+        "          draw();\n          const newInput = moduleEl.querySelector('[data-act=\"search\"]');\n          if (newInput) {\n            // 모듈은 무상태 렌더(ctx 에 검색값 없음) → 재마운트로 초기화된 값을 여기서 복원.\n            newInput.value = v;\n            newInput.focus();\n            const pos = Math.min(caret, v.length);\n            newInput.setSelectionRange(pos, pos);\n          }\n"
+      ],
+      [
+        "        onSearchInput: (v) => {\n          state.q = v;\n",
+        "        onSearchInput: (v) => {\n          const oldInput = moduleEl.querySelector('[data-act=\"search\"]');\n          const caret = oldInput ? oldInput.selectionStart : v.length;\n          state.q = v;\n"
+      ],
+      [
+        "      listCtx(),\n",
+        "      {\n        hasAnyPeople: all.length > 0,\n        filters,\n        rows: buildRows(),\n        emptyLabel: t('people.empty'),\n        emptyHint: t('people.placeholder'),\n        filterEmptyLabel: t('people.filterEmpty'),\n        searchValue: state.q,\n      },\n"
+      ],
+      [
+        "    const listCtx = () => ({\n      hasAnyPeople: all.length > 0,\n      filters,\n      rows: buildRows(),\n      emptyLabel: t('people.empty'),\n      emptyHint: t('people.placeholder'),\n      filterEmptyLabel: t('people.filterEmpty'),\n      searchValue: state.q,\n    });\n",
+        ""
+      ],
+      [
+        " * ★ 검색 입력 중에는 입력창 노드를 그대로 두고 목록 영역만 바꾼다(재마운트는 한글·베트남어 조합을 깨뜨린다). */\n",
+        " * ★ 검색 입력은 매 keystroke 마다 전체 innerHTML 재마운트되므로(모듈이 마크업 전체를 그린다)\n *   포커스·캐럿 위치를 직접 보존한다(재마운트 전 selectionStart 캡처 → 재마운트 후 복원). */\n"
+      ],
+      [
+        "import { mountPeopleList, updatePeopleRows } from './screens/people-list.js';\n",
+        "import { mountPeopleList } from './screens/people-list.js';\n"
+      ],
+      [
         "            copyWithFeedback(event.currentTarget, ctx.signal.ment);\n",
         "            const box = event.currentTarget.parentElement;\n            copyToClipboard(ctx.signal.ment).then((ok) => {\n              if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();\n              if (ok) return toast(t('signal.action.copied'));\n              // Shown in place: the failure text is too long for the two-line toast at 240px.\n              const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));\n              note.setAttribute('role', 'alert');\n              box.after(note);\n            });\n"
       ],
@@ -387,7 +427,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "dacc652271f8e266d64e3d99b87226273c0f85246334e2573b4d195f731adafe"
+    "afterSha256": "1fffa0aecadd97a54d43488ec9cdb7b49b010ca20653b5dbb8ff5dd1a0647ec5"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -828,5 +868,15 @@
       ]
     ],
     "afterSha256": "4b94d211a483eb58346af625c76906f6b3b7aa97d0b0da356481e9db368506c0"
+  },
+  "web/screens/people-list.js": {
+    "beforeSha256": "6ae58a1cf5564ce93aca0fc8582706e178996606b6f0edf77ceda0cb86387ee4",
+    "reverse": [
+      [
+        "/**\n * 검색 입력 중 갱신 — 머리(입력창 · 필터)는 그대로 두고 목록/빈 안내 영역만 바꾼다(입력창이 새로 서면 IME 조합이 깨진다).\n * @param {HTMLElement} container mountPeopleList 로 그린 컨테이너\n * @param {object} ctx  peopleListHtml ctx 계약(hasAnyPeople=true)\n */\nexport function updatePeopleRows(container, ctx) {\n  const next = document.createElement('template');\n  next.innerHTML = peopleListHtml(ctx);\n  container.firstElementChild.lastElementChild.replaceWith(next.content.firstElementChild.lastElementChild);\n}\n\n",
+        ""
+      ]
+    ],
+    "afterSha256": "a4eb4089dc901e3896295a85ae69864b46835437a0d9903d866d9127ac4267f9"
   }
 }
