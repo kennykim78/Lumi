@@ -1873,8 +1873,32 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "4b6954d114a400b38b47402666864ed0d6f46c73eb90f4580aa0cfa9ac8c468b",
+    "afterSha256": "6613f7069ad39bc6edbfb1a306f0d80082062f80e72ff9297513c135e09d3bd9",
     "reverse": [
+      [
+        "          root.querySelector('[data-role=\"birth\"]')?.focus({ preventScroll: true }); // the redraw dropped the focus reset() set\n",
+        ""
+      ],
+      [
+        "    loadingNote.remove();\n    loadingNote = null;\n",
+        ""
+      ],
+      [
+        "    // With no board drawn yet the download can take seconds: say so instead of looking dead.\n    loadingNote = el('p', 't-body t-muted', t('common.loading'));\n    loadingNote.setAttribute('role', 'status');\n    if (!drawnBoardKey) { boardSlot.appendChild(loadingNote); boardSlot.hidden = false; }\n",
+        ""
+      ],
+      [
+        "    if (boardLoading) { if (loadingNote) loadingNote.hidden = false; return; } // tapped again after Back: show the wait again\n",
+        "    if (boardLoading) return;\n"
+      ],
+      [
+        "    else if (loadingNote) loadingNote.hidden = true; // Back before the board opened\n",
+        ""
+      ],
+      [
+        "  let loadingNote = null; // the line shown while the first card download is running\n",
+        ""
+      ],
       [
         "    let timer;\n    const pack = await Promise.race([\n      loadEnginePack(getLanguage()),\n      new Promise((resolve) => { timer = setTimeout(resolve, BOARD_PACK_WAIT_MS, { chemistry: [] }); }),\n    ]);\n    clearTimeout(timer);\n",
         "    const pack = await loadEnginePack(getLanguage());\n"
@@ -2241,6 +2265,14 @@
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
     "reverse": [
       [
+        "  ensureLargeTextStyles();\n",
+        ""
+      ],
+      [
+        "/** Large text: v2-room.css shrinks the birth digits when the field is too narrow for them. Own marker, so the room screens still add theirs on top. */\nfunction ensureLargeTextStyles() {\n  const doc = typeof document !== 'undefined' ? document : null;\n  if (!doc || !doc.head || typeof doc.head.querySelector !== 'function') return;\n  if (doc.head.querySelector('link[data-join-style]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../public/assets/v2-room.css', import.meta.url).href;\n  link.setAttribute('data-join-style', '');\n  doc.head.appendChild(link);\n}\n\n",
+        ""
+      ],
+      [
         "      // Switching the mode redraws the form and would drop the person being sent.\n      for (const m of container.querySelectorAll('[data-act=\"mode\"]')) m.disabled = busy;\n",
         ""
       ],
@@ -2265,11 +2297,31 @@
         "  const joinBtn = q('[data-act=\"join\"]');\n  let busy = false;\n"
       ]
     ],
-    "afterSha256": "bf67819ee54c8bf4e9c6f482106d29136907b219799fb356ebbb3ac9e1ca96d8"
+    "afterSha256": "33a25d80a4e540a7edff14a5c3efac31d6f6b4acbe9f5636944e7a806cdbee0a"
   },
   "web/screens/v2-couple-steps.js": {
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
     "reverse": [
+      [
+        "      if ((fromForm && !room) || retried) focusStepHeading(q);\n",
+        "      if (fromForm && !room) focusStepHeading(q);\n"
+      ],
+      [
+        "          if (fromForm || fromPicker || retried) {\n",
+        "          if (fromForm || fromPicker) {\n"
+      ],
+      [
+        "        /* The pressed retry button is gone: with the form hidden, focus goes to the new one. */\n        if (retried) retry.focus({ preventScroll: true });\n",
+        ""
+      ],
+      [
+        "          begin(them, labels, true);\n",
+        "          begin(them, labels);\n"
+      ],
+      [
+        "  const begin = (them, labels, retried = false) => {\n",
+        "  const begin = (them, labels) => {\n"
+      ],
       [
         "  /* Today's friend or lover chat stands first after a reload; an address that names another person or relation goes first. */\n  const found = talkToday();\n  const last = found && (found.face === 'lover' ? !initialFace || initialFace === 'lover' : initialFace !== 'lover') ? found.them : null;\n  resumed = last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined) ? found.face : null;\n",
         "  /* Today's friend chat stands first after a reload; an address that names another person or relation goes first. */\n  const last = initialFace === 'lover' ? null : friendToday();\n  resumed = !!last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined);\n"
@@ -2411,7 +2463,7 @@
         ""
       ]
     ],
-    "afterSha256": "1dc6b5e8da35e8b5dc4eab459e581f65728f684bfd13d9e80485ee139c33510d"
+    "afterSha256": "b85c31a88cc476d5fa388b755b7458914ff4fd6e32ea0a62ac5ca7d9575f7fee"
   },
   "web/todayTool.js": {
     "beforeSha256": "151b893b1ed36ef7461f9d2b92635937ab15ef4d2a8cec2ae71cfe879e9f367a",
@@ -2653,11 +2705,15 @@
     "beforeSha256": "25be5728aae784caf98b458741ce2972d65be94e50a04ce15543fb9dfafc953b",
     "reverse": [
       [
+        "/* Large text: \"YYYY.MM.DD\" at 30px does not fit a doubled-size field. The query is in em, so it follows the text size, not the screen. */\n.join-form__birth, .v2-room__field { container-type: inline-size; }\n@container (max-width: 10.7em) { .join-form [data-role=\"birth\"] { font-size: 22px !important; } } /* beats the inline size */\n@container (max-width: 11.5em) { .v2-room .v2-skeleton__target-input { font-size: 22px; } }\n\n/* A join code never breaks between digits: it moves under the QR instead. */\n.v2-room__qr-row { flex-wrap: wrap; }\n.v2-room__code-value { white-space: nowrap; }\n\n",
+        ""
+      ],
+      [
         "/* A long step title leaves no room for the chip: it moves to the next line instead of scrolling the page. */\n.v2-steps__head--room { flex-wrap: wrap; }\n.v2-steps__head--room .v2-room__chip-wrap { flex: 1 1 9em; }\n\n/* Narrow phones (240px class, long vi labels): resume pill and join code drop below; the room chip takes its own line. */\n@media (max-width: 300px) {\n  .v2-steps__head--room .v2-steps__title { flex: 1 1 6em; min-width: 0; white-space: normal; }\n  .v2-room__resume { flex-wrap: wrap; }\n  .v2-room__resume-q { flex-basis: calc(100% - var(--v2-size-dot) - var(--v2-gap-10)); }\n  .v2-room__resume-go { margin-inline-start: auto; }\n  .v2-room__qr-row { flex-direction: column; }\n  .v2-room__code { align-items: center; text-align: center; }\n  .v2-room__code-value { white-space: nowrap; }\n  .v2-steps__head--room .v2-room__chip-wrap { flex-basis: 100%; }\n  .v2-room__chip { flex-wrap: wrap; white-space: normal; }\n  .v2-room__chip-pre { flex: 0 1 auto; min-width: 0; white-space: pre-wrap; }\n}\n\n",
         ""
       ]
     ],
-    "afterSha256": "da9c5949413c8b3437ef2ffb057bbd13901f976f3a0b915fb13f0a4c13ba03a7"
+    "afterSha256": "d2677be07eefed55d917fb868d315737df195c9cd160276ed1647581a430e257"
   },
   "public/assets/v2-today.css": {
     "beforeSha256": "0ad2bcd7951e74395f15af9962806a2b6ba572fe319792abf024a4d45af2ba1a",
@@ -2715,6 +2771,22 @@
     "beforeSha256": "94f67c7bdbc14e6e5bd7a15dc6a2efd73a2921064bc16b17c038b39dcb0a63b9",
     "reverse": [
       [
+        "      const keyed = retried || (!!document.activeElement && !!form.contains?.(document.activeElement));\n",
+        "      const keyed = !!document.activeElement && !!form.contains?.(document.activeElement);\n"
+      ],
+      [
+        "        /* The pressed retry button is gone: with the form hidden, focus goes to the new one. */\n        if (retried) retry.focus({ preventScroll: true });\n",
+        ""
+      ],
+      [
+        "          show(who, name, true);\n",
+        "          show(who, name);\n"
+      ],
+      [
+        "  const show = (who, name, retried = false) => {\n",
+        "  const show = (who, name) => {\n"
+      ],
+      [
         "      if (!pack) {\n        /* One message with a retry (failed packs are not cached). The retry reads the form again while it stands. */\n        const missing = line('t-body', t('v2steps.packMissing'));\n        missing.setAttribute('role', 'alert');\n        const retry = document.createElement('button');\n        retry.type = 'button';\n        retry.className = 'btn btn--ghost tap';\n        retry.setAttribute('data-act', 'v2-pack-retry');\n        retry.textContent = t('common.retry');\n        retry.addEventListener('click', () => {\n          const go = form.hidden ? null : form.querySelector('.v2-skeleton__go');\n          if (go) { go.focus({ preventScroll: true }); go.click(); return; }\n          show(who, name);\n        });\n        out.replaceChildren(missing, retry);\n        retry.scrollIntoView?.({ block: 'center' });\n        return;\n      }\n",
         "      if (!pack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }\n"
       ],
@@ -2731,7 +2803,7 @@
         "import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';\n"
       ]
     ],
-    "afterSha256": "698237b65d68b3a85f5dabe20ab9358539a0d2bbeae3f4dbccef5b860a8fb15a"
+    "afterSha256": "240760f2e53b484b8b234e4fc7eed9da060d2e0594e5386f5cfd85a4305d7e40"
   },
   "web/screens/v2-room-view.js": {
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
@@ -2897,6 +2969,26 @@
     "beforeSha256": "3ce8c15e0bab34184c83cbaa17cd29f10ff787e45aa46ab7e684d40bfddafd5c",
     "reverse": [
       [
+        "      ...typed.map((name, i) => name || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];\n",
+        "      ...births.map((b, i) => callNameOf(b) || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];\n"
+      ],
+      [
+        "    /* Names are stored by birth date: rows sharing a date must not wipe each other, and each face keeps its own row's name. */\n    const typed = rows.map((r) => trimName(r.name.value));\n    births.forEach((day) => saveCallName(day, typed.findLast((name, i) => name && births[i] === day) ?? null));\n",
+        "    births.forEach((b, i) => saveCallName(b, rows[i].name.value));\n"
+      ],
+      [
+        "    /* The couple screen's rule and sentences: a date that does not exist, is in the future or is under 10 is refused too. */\n    const refused = births.map((b) => {\n      if (!b) return t('birth.fillAll');\n      if (isEligibleBirth(b, { minAge: 10 })) return null;\n      const day = birthInvalidDayInfo(b);\n      return day ? t('birth.invalidDay', day) : t(birthErrorKey(birthReason(b, { minAge: 10 })));\n    });\n    rows.forEach((r, i) => { fieldError(r.birth, refused[i]); });   // 줄마다 그 칸 · 읽힌 줄은 걷음\n    if (refused.some(Boolean)) { revealFieldError(rows[refused.findIndex(Boolean)].birth); return; }   // ★첫 오류 줄 칸을 창 안으로 · 포커스(0366 §17-2 1)\n",
+        "    rows.forEach((r, i) => { fieldError(r.birth, births[i] ? null : t('birth.fillAll')); });   // 줄마다 그 칸 · 읽힌 줄은 걷음\n    if (births.some((b) => !b)) { revealFieldError(rows[births.findIndex((b) => !b)].birth); return; }   // ★첫 오류 줄 칸을 창 안으로 · 포커스(0366 §17-2 1)\n"
+      ],
+      [
+        "import { saveCallName, trimName } from '../callName.js';\n",
+        "import { saveCallName, callNameOf } from '../callName.js';\n"
+      ],
+      [
+        "import { digitsToISO, isEligibleBirth, birthReason, birthErrorKey, birthInvalidDayInfo } from '../ui/birthField.js';\n",
+        "import { digitsToISO } from '../ui/birthField.js';\n"
+      ],
+      [
         "      if (!pack || !boardPack) {\n        /* The form stays with its input; retry presses its button again (failed packs are not cached). */\n        const missing = line('t-body', t('v2steps.packMissing'));\n        missing.setAttribute('role', 'alert');\n        const retry = document.createElement('button');\n        retry.type = 'button';\n        retry.className = 'btn btn--ghost tap';\n        retry.setAttribute('data-act', 'v2-pack-retry');\n        retry.textContent = t('common.retry');\n        retry.addEventListener('click', () => { go.focus({ preventScroll: true }); go.click(); });\n        out.append(missing, retry);\n        retry.scrollIntoView?.({ block: 'center' });\n        return;\n      }\n      form.hidden = true;\n",
         "      if (!pack || !boardPack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }\n"
       ],
@@ -2917,7 +3009,7 @@
         "import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill } from './v2-skeleton-bits.js';\n"
       ]
     ],
-    "afterSha256": "633fca0e8c7b3d816278a219e13b6e76e7a1f36ac42f8c5a7069e76c1de0204a"
+    "afterSha256": "2258038443b259f4baf4d9d8ac7953d2d615a9dcd6ba4f7ead419b0c5398012c"
   },
   "web/ui/partyRoster.js": {
     "beforeSha256": "21f4a6eaf80d50ae1eee971bcf9ad2793944653134896945bfe02903c8da70ec",
@@ -3639,6 +3731,22 @@
     "beforeSha256": "06a175272c7b64bf9ab4c5f87a3627ea3419587a11bd4e93122a27ea7261239d",
     "reverse": [
       [
+        "  .play-root .box-game .piles em { padding: 0 1px; white-space: nowrap; }\n  /* Two boxes to a row, so each stays wide enough to tap. */\n  .play-root .box-game .mybox button { flex-basis: calc((100% - 8px) / 2); }\n",
+        ""
+      ],
+      [
+        "/* The score badge grows upward; large text makes room for it. */\n.play-root .box-game .tally { margin-top: max(0px, 2em - 32px); row-gap: max(6px, 2em - 26px); }\n",
+        ""
+      ],
+      [
+        ".play-root .box-game .tally em { position: absolute; right: -3px; bottom: calc(100% - 12px); padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }\n",
+        ".play-root .box-game .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }\n"
+      ],
+      [
+        ".play-root .box-game .calls button { min-height: 56px; padding: 8px 4px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }\n",
+        ".play-root .box-game .calls button { min-height: 56px; padding: 8px 4px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }\n"
+      ],
+      [
         "  .play-root .box-game .calls button { padding: 8px 0; white-space: nowrap; }\n",
         ""
       ],
@@ -3655,11 +3763,27 @@
         ".play-root .box-game .mybox { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.play-root .box-game .mybox button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 118px; padding: 10px 2px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 14px; }\n"
       ]
     ],
-    "afterSha256": "2f4d950e6e0b4017fe81da5b3ab287b377937ed0f25d7c4f56fc342447869125"
+    "afterSha256": "bbbd6b8d4f016046804de3add69b818e8f1c43f3c63ead15665e32c7d61a1973"
   },
   "public/assets/play-gauge.css": {
     "beforeSha256": "50d6220937553aec901193936ab7985c5d9b0024a2342e3580798eadd74bccb7",
     "reverse": [
+      [
+        ".play-root .bars.gg-bars > div { grid-template-columns: 34px 72px 1fr minmax(40px, max-content); }\n",
+        ".play-root .bars.gg-bars > div { grid-template-columns: 34px 72px 1fr 40px; }\n"
+      ],
+      [
+        "/* The score badge grows upward; large text makes room for it. */\n.play-root .tally { margin-top: max(0px, 2em - 32px); row-gap: max(6px, 2em - 26px); }\n",
+        ""
+      ],
+      [
+        ".play-root .tally em { position: absolute; right: -3px; bottom: calc(100% - 12px); padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }\n",
+        ".play-root .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }\n"
+      ],
+      [
+        ".play-root .lr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(130px, 8.2em)), 1fr)); gap: 10px; }\n",
+        ".play-root .lr { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }\n"
+      ],
       [
         "/* Every picture reacts to its moment: peek on private turns, closed eyes when lost, a hop on results. */\n.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }\n.play-root .gg-shut .eye { animation: play-gauge-shut 2.8s ease-in-out infinite; }\n.play-root .gg-how svg, .play-root .gg-two svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .gg-two > :disabled svg { animation: none; }\n.play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }\n.play-root .gg-tally .hot svg .mv, .play-root .gg-pair .mv, .play-root .gg-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n\n",
         ""
@@ -3673,21 +3797,49 @@
         ".play-root .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }\n.play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }\n.play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }\n.play-root .sheet ul { display: flex; flex-direction: column; gap: 14px; }\n.play-root .sheet li { display: flex; align-items: center; gap: 12px; }\n.play-root .sheet li > span:first-child { flex: none; }\n"
       ]
     ],
-    "afterSha256": "85c58a9dfbd275e93504b396b637578cc2dcd17bf6201965093fc730385340c9"
+    "afterSha256": "492e6a000fc89d38705882417b508c61a3e309327ef6dea58a76f4618914d860"
   },
   "public/assets/play-ideal.css": {
     "beforeSha256": "53650558c893635cd537396bd729d7edba3c279bb4235f3ea5e4d8f22f6215fb",
     "reverse": [
       [
+        ".play-root .ideal .traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(22%, 4em), 1fr)); gap: 14px 4px; }\n",
+        ".play-root .ideal .traits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }\n"
+      ],
+      [
+        ".play-root .ideal .vcard > .mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(56px, 4em)), 1fr)); gap: 10px 2px; align-items: start; padding: 10px 2px; background: var(--a-t); }\n",
+        ".play-root .ideal .vcard > .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 2px; align-items: start; padding: 10px 2px; background: var(--a-t); }\n"
+      ],
+      [
+        ".play-root .ideal .vs > i { position: absolute; left: 50%; top: 44px; transform: translate(-50%, -50%); width: calc(40em / 14); height: calc(40em / 14); border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: calc(40em / 14); text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-ideal-vs 1.8s ease-in-out infinite; }\n",
+        ".play-root .ideal .vs > i { position: absolute; left: 50%; top: 44px; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: 40px; text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-ideal-vs 1.8s ease-in-out infinite; }\n"
+      ],
+      [
+        "/* Three to a row; large text gets two, so words stay whole. */\n.play-root .ideal .pics--3 { grid-template-columns: repeat(auto-fill, minmax(max(30%, 4.8em), 1fr)); }\n",
+        ""
+      ],
+      [
+        ".play-root .ideal .kinds > span { display: flex; flex-direction: column; align-items: center; gap: 5px; width: max(74px, 5.2em); font-size: 13px; line-height: 18px; text-align: center; }\n",
+        ".play-root .ideal .kinds > span { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 74px; font-size: 13px; line-height: 18px; text-align: center; }\n"
+      ],
+      [
         "/* The chosen photo (frame 75). */\n.play-root .ideal .polaroid { align-self: center; width: 230px; max-width: 100%; padding: 12px 12px 34px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); transform: rotate(-3deg); }\n.play-root .ideal .polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }\n\n/* A long name stays in its own column of the gathered page. */\n.play-root .ideal .whos button { max-width: 84px; }\n\n/* Very narrow phones: fewer columns, so words do not break letter by letter. */\n@media (max-width: 300px) {\n  .play-root .ideal .pics--3 { grid-template-columns: 1fr 1fr; }\n  .play-root .ideal .vs { gap: 8px; }\n  .play-root .ideal .vcard { padding: 4px; }\n  .play-root .ideal .vcard > .mini { grid-template-columns: 1fr; }\n  .play-root .ideal .traits { grid-template-columns: 1fr 1fr; }\n  .play-root .ideal .rank li { grid-template-columns: auto 32px 1fr; column-gap: 8px; row-gap: 2px; padding: 8px 0; }\n  .play-root .ideal .rank li > span:last-of-type { grid-row: 2; grid-column: 1 / -1; }\n  .play-root .ideal .rank li > em { grid-row: 1; grid-column: 3; justify-self: end; }\n  .play-root .ideal .box .rank .me { padding: 8px; }\n  .play-root .ideal .shead { flex-direction: column; text-align: center; }\n}\n\n/* How the pictures react to the moment of the page (data-moment, set by the screens); keyframes of play.css. */\n.play-root .ideal[data-moment=\"hide\"] .eye { animation: play-blink 1s linear -.96s infinite paused; }\n.play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"pick\"] .pics [aria-pressed=\"true\"] svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"win\"] :is(.art, .shead, .whos [aria-pressed=\"true\"], .rank li:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .ideal[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n.play-root .ideal .kinds > span:not(:nth-child(3n+1)) svg { animation: play-nudge 6s ease-in-out 2s infinite; }\n.play-root .ideal .spicy > svg { animation: play-beat 1.5s ease-in-out infinite; }\n.play-root .ideal .box h4 .pic > svg { animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .ideal .traits svg { animation: play-nudge 6s ease-in-out infinite; }\n\n",
         ""
       ]
     ],
-    "afterSha256": "a4c20310e92d57f367b3b6827548873845cbb247694b7fe97d244e6e124b4975"
+    "afterSha256": "b7032c4ffa6dfe2f2ccf534cacbda3b6e86b61781f86982ec23340a13c3dd407"
   },
   "public/assets/play-mafia.css": {
     "beforeSha256": "032f6af105d2ee56aecb9493fc30f354de48e2ddd96dcc5aca75aef8758987c6",
     "reverse": [
+      [
+        "@media (max-width: 300px) { .play-root .tl li { gap: 8px; } }\n",
+        ""
+      ],
+      [
+        ".play-root .rolecount { display: flex; flex-wrap: wrap; padding: 14px 4px 10px; border-radius: 18px; background: var(--b-t); }\n.play-root .rolecount > span { flex: 1 1 3.5em; display: flex; flex-direction: column; align-items: center; }\n",
+        ".play-root .rolecount { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 14px 4px 10px; border-radius: 18px; background: var(--b-t); }\n.play-root .rolecount > span { display: flex; flex-direction: column; align-items: center; }\n"
+      ],
       [
         "/* Long names and narrow phones: pictures keep their size, names stay centred and get two columns. */\n.play-root :is(.shead, .box > h4) > span:first-child { flex: none; }\n.play-root :is(.reveal, .line6) > span { min-width: 0; text-align: center; }\n@media (max-width: 300px) { .play-root :is(.reveal, .line6) { grid-template-columns: 1fr 1fr; } }\n\n@keyframes play-mafia-sleep { 0%, 68%, 92%, 100% { transform: scaleY(.15); } 74%, 86% { transform: scaleY(1); } }\n@keyframes play-mafia-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }\n",
         ""
@@ -3709,7 +3861,7 @@
         ".play-root .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }\n.play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }\n.play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }\n.play-root .how { display: flex; flex-direction: column; gap: 14px; }\n.play-root .how li { display: flex; align-items: center; gap: 14px; }\n.play-root .how li > span:first-child { flex: none; }\n.play-root .how small { color: var(--muted); font-size: 13px; line-height: 18px; }\n.play-root .how svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .how li:nth-child(2) svg { animation-delay: 1s; }\n.play-root .how li:nth-child(3) svg { animation-delay: 2s; }\n"
       ]
     ],
-    "afterSha256": "495aa478e9a465fa3bcdc10c54a341a0346b7957c891a00903adbb7a66d3cdb7"
+    "afterSha256": "2a952303606fee279d6fb393383a5dc1084b0cf878da105f8e96fe6823b523a3"
   },
   "public/assets/play-mind.css": {
     "beforeSha256": "23e040d4780cf94d00806d6263d27ce5a4a59f7a8dca741ce8c4e25a904bead0",
@@ -3737,6 +3889,18 @@
     "beforeSha256": "60d14b4890cba862454faed3ad8f593ae1a190fa4bfc8a73122c741a58162ff2",
     "reverse": [
       [
+        ".play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }\n",
+        ".play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr 36px; }\n"
+      ],
+      [
+        "/* The score badge grows upward; large text makes room for it. */\n.play-root .tally { margin-top: max(0px, 2em - 32px); row-gap: max(6px, 2em - 26px); }\n",
+        ""
+      ],
+      [
+        ".play-root .tally em { position: absolute; right: -3px; bottom: calc(100% - 12px); padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }\n",
+        ".play-root .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }\n"
+      ],
+      [
         "/* Every picture reacts to its moment: peek at the hand, closed eyes on a clash or the cloud, a hop on wins. */\n.play-root .nc-how svg, .play-root .nc-mark svg, .play-root .nc-best svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .nc-peek .eye { animation: play-look 3s ease-in-out infinite; }\n.play-root .nc-hand button:enabled svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .nc-hand button:nth-child(2n) svg { animation-delay: 1s; }\n.play-root .nc-hand button:enabled[aria-pressed=\"true\"] svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .nc-shut .eye { animation: play-nunchi-shut 2.8s ease-in-out infinite; }\n.play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n.play-root .plays svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .plays .out svg { animation: play-nunchi-shake .3s linear infinite; }\n.play-root .nc-mine svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .nc-mine .won svg { animation: play-beat 1.5s ease-in-out infinite; }\n@keyframes play-nunchi-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n\n",
         ""
       ],
@@ -3753,7 +3917,7 @@
         ".play-root .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }\n.play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }\n.play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }\n.play-root .sheet ul { display: flex; flex-direction: column; gap: 14px; }\n.play-root .sheet li { display: flex; align-items: center; gap: 12px; }\n.play-root .sheet li > span:first-child { flex: none; }\n"
       ]
     ],
-    "afterSha256": "0f5ab2a7d938e65c906debe0797620df6cfdbdf24c1d0ac14b21f04937795365"
+    "afterSha256": "9609e34675885d003a74dfe4e9b09129c216a44202e23044d9998755879e38f6"
   },
   "public/assets/play-together.css": {
     "beforeSha256": "92a8b672d5bd1de4c6209559f8f2f3fa7b73519183a4ab7e3a28eb44eb037e22",
@@ -3793,6 +3957,10 @@
     "beforeSha256": "652eb2c386d1d50192a71ecb30a60b26a2393937230db7df25109cad9a535fb2",
     "reverse": [
       [
+        ".play-root .luck i { flex: none; width: 2.16em; height: 2.16em; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 2.16em; }\n",
+        ".play-root .luck i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 28px; }\n"
+      ],
+      [
         "  .play-root .head { flex-wrap: wrap; row-gap: 6px; }\n  .play-root .head h2:not(:last-child) { order: 1; flex-basis: 100%; }\n  .play-root .head .tag { margin-left: auto; }\n",
         ""
       ],
@@ -3813,7 +3981,7 @@
         ""
       ]
     ],
-    "afterSha256": "d64fec5d5d344d704f6c63d58e21e41fe5aba214fee148b4400901dab19bba19"
+    "afterSha256": "ff778603e368b4d7c5c096d5d86152b8a34446fe39930120339e193fbb84ea04"
   },
   "web/loverTalk.js": {
     "beforeSha256": "1ff11873df4ef7e42ca172fa26c729b46d7c2393d7e3ac05d915d4e554a73a72",
@@ -3870,6 +4038,14 @@
   "web/play/open.js": {
     "beforeSha256": "5d8d016f3ae5a4974402f9733600bbd428b528c28195b1b8bfc686fd597c0941",
     "reverse": [
+      [
+        "          muted: bombMuted, onMute: value => { bombMuted = value; },\n",
+        ""
+      ],
+      [
+        "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    let bombMuted = false;\n",
+        ""
+      ],
       [
         "    /* Coming back to the list asks again for files that failed (loaded ones are kept); the list does not wait. */\n    let asking = false;\n    const askAgain = async () => {\n      if (asking || Object.keys(games).length >= BUILT_GAMES) return;\n      asking = true;\n      const next = await load();\n      asking = false;\n      if (current.disposed) return;\n      take(next);\n      addGames();\n      lobby.refresh();\n    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onReturn: askAgain });\n",
         "    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite });\n"
@@ -3943,7 +4119,7 @@
         "import { getLanguage } from '../i18nClient.js';\n"
       ]
     ],
-    "afterSha256": "ca2c3febf650cfab207bde25d3d8d6e2215506bd1e6510d60cfd024033f628b8"
+    "afterSha256": "6925cf4424930abc7b342b53f9ae29bb8232c793779d5121b1326aa2895cebfa"
   },
   "web/play/rules/gauge.js": {
     "beforeSha256": "e5b4ffc3d3498c518c6d2dc425eae3dfbc0b500e18568258715ad34ea63b9c41",
@@ -3980,6 +4156,22 @@
   "web/play/screens/bomb.js": {
     "beforeSha256": "27b89f357cff6da3779b46cd1e3072a79b96ea4aad2698c08d1fbd2176c21c02",
     "reverse": [
+      [
+        "          onMute?.(muted);\n",
+        ""
+      ],
+      [
+        "  let closeOn = canClose && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n",
+        "  let closeOn = canClose && close, muted = false;\n"
+      ],
+      [
+        "  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {\n",
+        "  now = () => performance.now(), effects = deviceEffects(), storage, seed, doc = document }) {\n"
+      ],
+      [
+        " * @param {boolean} [options.muted] sound and vibration off from the start\n * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used\n",
+        ""
+      ],
       [
         "  return { showStart: fresh, reopen };\n",
         "  return { showStart };\n"
@@ -4189,7 +4381,7 @@
         " * The end time lives in the round state alone: nothing about it is ever written to the screen. */\n"
       ]
     ],
-    "afterSha256": "acf33f1dc31cdf2db18bd584952780c7031700c259cca3d70274691e65a0098d"
+    "afterSha256": "d152d76ae28e63f25208050f1ba1beaccf12d348d961e89848f791a593dab405"
   },
   "web/play/screens/gauge.js": {
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",
@@ -4689,6 +4881,18 @@
     "beforeSha256": "09da12b41e877114069c7a2be748c364e5e573475a0260599f9d40a945b5d96d",
     "reverse": [
       [
+        "        focusIfLost(doc, body.querySelector('h3'));\n",
+        ""
+      ],
+      [
+        "        focusIfLost(doc, body.querySelector('button'));\n",
+        ""
+      ],
+      [
+        "import { focusIfLost, HOLD_OPEN_MS } from './hold.js';\n",
+        "import { HOLD_OPEN_MS } from './hold.js';\n"
+      ],
+      [
         "      // no live role: the reason is private and must not be read out by itself\n      add(ask, el('p', '', text));\n",
         "      const note = el('p', '', text);\n      note.setAttribute('role', 'status');\n      add(ask, note);\n"
       ],
@@ -4813,11 +5017,19 @@
         ""
       ]
     ],
-    "afterSha256": "4a721e61eacad17e5fc06c346943886ea7dd3f75bb2cea9a8cf90e24d3599c86"
+    "afterSha256": "731548d4724184b356280898df16b854173c037d69ff4c6205b89c9f66e97489"
   },
   "web/play/screens/mind.js": {
     "beforeSha256": "3ff77f7aab5f2d2e0016246fbe7c4b04d234f979f0d80f432f65e5f48150dbdd",
     "reverse": [
+      [
+        "  keepAwake(shell, doc);\n",
+        ""
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
       [
         "  return { showStart: fresh, reopen };\n",
         "  return { showStart };\n"
@@ -4959,11 +5171,35 @@
         "import { equal, icon, party, spotlight } from '../art/mind.js';\n"
       ]
     ],
-    "afterSha256": "89f94f5af23421d7e119b24287b43fdaff203f352f812985903b8b5b73c1099a"
+    "afterSha256": "5372e50319d6dad7dc3fa6aa1e398b6ee317b7293457d7a6563262258e151ce6"
   },
   "web/play/screens/nunchi.js": {
     "beforeSha256": "b1951048da16dd7710b4bb6eb2d304e51ed7829a3fa701d874c48f69acf70c70",
     "reverse": [
+      [
+        "    const { starsTo, cloudTo, delta } = entry;\n    /* delta is the net of the round: one player may have taken the stars too. */\n    const lost = (cloudTo === starsTo ? sum(entry.prizes, 'star') : 0) - (delta[cloudTo] ?? 0);\n",
+        "    const { cloudTo, delta } = entry;\n    const lost = -(delta[cloudTo] ?? 0);\n"
+      ],
+      [
+        "      art: winArt(starsTo, gain),\n",
+        "      art: winArt(starsTo, delta[starsTo] ?? 0),\n"
+      ],
+      [
+        "    const also = cloudTo !== null;\n",
+        "    const also = cloudTo !== null && cloudTo !== starsTo;\n"
+      ],
+      [
+        "  /* Frame 97, then frame 100 when a cloud was taken, by another player or the same one. */\n",
+        "  /* Frame 97, then frame 100 when another player took the cloud. */\n"
+      ],
+      [
+        "  + badge('translate(226 142)', `+${gain}`, 28));\n",
+        "  + badge('translate(226 142)', `+${delta}`, 28));\n"
+      ],
+      [
+        "const winArt = (seat, gain) => svg(280, 190,\n",
+        "const winArt = (seat, delta) => svg(280, 190,\n"
+      ],
       [
         "  return { showStart: fresh, reopen };\n",
         "  return { showStart };\n"
@@ -5169,7 +5405,7 @@
         ""
       ]
     ],
-    "afterSha256": "55259e12cb81bcdbe809ef9c47051703bd9114230c13817cb5e77df7b7a2bfa4"
+    "afterSha256": "e484ea864a7607a6e51f317a29525a8f65fc57ab58f43fdbbf8700ed5ba5d8b2"
   },
   "web/play/screens/surprise-box.js": {
     "beforeSha256": "26028c294c5d1e07a04bcbe67e0374f1732f1696b7069ce8368d4b257c041b45",
@@ -5277,6 +5513,14 @@
     "beforeSha256": "9b9992a5927a8e7f76bf58826003129d9eb49bb0741059ec3c9eb7bbd7209006",
     "reverse": [
       [
+        "  keepAwake(shell, doc);\n",
+        ""
+      ],
+      [
+        "import { keepAwake } from './awake.js';\n",
+        ""
+      ],
+      [
         "  return { showStart: fresh, reopen };\n",
         "  return { showStart };\n"
       ],
@@ -5357,7 +5601,7 @@
         ""
       ]
     ],
-    "afterSha256": "f786c5686ff9e66bea5622ee8c050f9c3b030896ed80db9b90cca18529eb73e5"
+    "afterSha256": "3b4ce7571ddc8e604089f02224f9510988dac85afb001d08aac3a6971482374d"
   },
   "web/play/shell.js": {
     "beforeSha256": "c4d411bd87f1ed899ba011edec2fbd60842e64514773efaf35d6ae6cecb126dd",
@@ -5388,6 +5632,14 @@
   "web/screens/v2-lover-talk.js": {
     "beforeSha256": "b3cf092765856048bb385b08819b92a6ba53c6c63ea6f2f06d92f784cfe87db6",
     "reverse": [
+      [
+        "      else cards[(deck.indexOf(n) + 1) % cards.length].focus?.({ preventScroll: true }); // the hidden card would drop focus\n",
+        ""
+      ],
+      [
+        ".talk-lover__slot[data-empty=\"true\"] { aspect-ratio:auto; min-height:157.92px; border:2px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; line-height:19px; background:var(--color-surface-alt); color:var(--color-text-muted); }\n",
+        ".talk-lover__slot[data-empty=\"true\"] { border:2px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; line-height:19px; background:var(--color-surface-alt); color:var(--color-text-muted); }\n"
+      ],
       [
         ".talk-lover__slot[data-empty=\"true\"] { border:2px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; line-height:19px; background:var(--color-surface-alt); color:var(--color-text-muted); }\n",
         ".talk-lover__slot[data-empty=\"true\"] { border:1px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; }\n"
@@ -5429,7 +5681,7 @@
         ".talk-lover__slot { display:grid; align-items:center; width:100%; max-width:140px; margin:0 auto; aspect-ratio:200/336; }\n"
       ]
     ],
-    "afterSha256": "ce2dbc0883c2bf59cf381ef975f2e446eae866ee53112b1c8254d2b2f705014f"
+    "afterSha256": "694a348eeca6c872ca4f54113b384504836aa959cec9f6a9506277a919521f8d"
   },
   "web/workFocus.js": {
     "beforeSha256": "11023c94b550a0cbf52c60d3faf8a51b27b3534fe35c1b4e6d64bbb5e436acea",
