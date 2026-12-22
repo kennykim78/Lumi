@@ -1,0 +1,148 @@
+// Real event handlers on a small DOM stand-in. Layout, gestures and animation are not checked here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { FakeNode, walk } from './boardQueueHarness.js';
+import { initI18n } from './i18nClient.js';
+import { generateDaily } from '../engine/fortune.js';
+import { _resetMemory, readAction, setScene } from './actionStore.js';
+import { stampOf } from './selfStamp.js';
+import { mountExamTalk } from './screens/v2-exam-talk.js';
+import { examFace, examSet } from './examTalk.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
+
+class Node extends FakeNode {
+  constructor(tag) { super(tag); this.value = ''; }
+  remove() {
+    if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+    this.parentNode = null;
+  }
+  appendChild(child) { child.remove?.(); return super.appendChild(child); }
+  append(...children) { for (const child of children) this.appendChild(child); }
+  matches(selector) { return selector.startsWith('.') ? this.className.split(' ').includes(selector.slice(1)) : this.tag === selector; }
+  querySelector(selector) { return walk(this).slice(1).find(node => node.matches?.(selector)) || null; }
+}
+
+const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const rawPack = disk('content/ko/_talk/exam-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const pack = strictKeys(rawPack, Object.keys(rawPack), 'v2ExamTalk.pack');
+const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-22';
+const fortune = Object.fromEntries([['fragments', 'fortune'], ['actions', 'actions'], ['lucky', 'lucky'], ['chemistry', 'chemistry'], ['timeline', 'timeline']]
+  .map(([key, name]) => [key, disk(`content/ko/${name}.json`)]));
+const daily = generateDaily({ ...person, mode: 'general' }, when, fortune);
+const self = stampOf(person, person.cal);
+const set = `set.${examSet(when)}`, face = examFace(person.birth, when);
+const saved = () => readAction('work', when, null, self).progress?.talk?.exam;
+const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-action') === id);
+const words = root => walk(root).filter(node => node.tag !== 'style').map(node => node._text).join('\n');
+const blocks = root => walk(root).map(node => node.getAttribute('data-talk-block')).filter(Boolean);
+const slider = root => walk(root).find(node => node.tag === 'input');
+const input = node => (node._listeners?.input || []);
+
+async function env(locale = 'ko') {
+  installEnv();
+  document.createElement = tag => new Node(tag);
+  document.createElementNS = (_, tag) => new Node(tag);
+  _resetMemory();
+  await initI18n(locale);
+}
+const mount = () => mountExamTalk({ body: new Node('div'), person, when, daily, pack, frame });
+const press = (root, ...ids) => { for (const id of ids) { const node = act(root, id); assert.ok(node, id); node.click(); } };
+const slide = (root, value) => { const node = slider(root); assert.ok(node, 'slider'); node.value = String(value); press(root, 'ok'); };
+
+test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {
+  await env('vi'); const body = new Node('div');
+  assert.equal(mountExamTalk({ body, person, when, daily, pack, frame }), null);
+  assert.equal(body.children.length, 0); assert.equal(saved(), undefined);
+  await env(); assert.equal(mountExamTalk({ body, person, when, daily, pack: {}, frame }), null);
+  assert.equal(mountExamTalk({ body, person, when, daily, pack, frame: null }), null);
+});
+
+test('the slider starts in the middle, names its value and saves the chosen number', async () => {
+  await env(); const root = mount(); press(root, 'memo', 'today');
+  const range = slider(root);
+  assert.deepEqual([range.type, range.min, range.max, range.step, range.value], ['range', '1', '5', '1', '3']);
+  assert.equal(range.getAttribute('aria-label'), pack[`${set}.question.size`]);
+  assert.equal(range.getAttribute('aria-valuetext'), pack['size.3']);
+  slide(root, 5);
+  assert.equal(saved().answers.size, 5);
+  assert.ok(words(root).includes(pack['size.5'])); assert.ok(words(root).includes(pack[`${set}.size.big.reply`]));
+  assert.equal(slider(root), undefined);
+});
+
+test('the slider can be skipped and then no word about the worry is shown', async () => {
+  await env(); const root = mount(); press(root, 'write', 'week', 'skip');
+  assert.equal(saved().answers.size, null);
+  assert.ok(words(root).includes(pack.skipReply));
+  press(root, 'toolSkip', 'meaning');
+  assert.deepEqual(blocks(root), ['answer', 'use', 'why', 'todo']);
+});
+
+test('the pencil carries the faces of the subject and the buttons sit below it', async () => {
+  await env(); const root = mount(); press(root, 'solve', 'later'); slide(root, 2);
+  const nodes = walk(root);
+  for (let i = 0; i < 6; i += 1) assert.ok(words(root).includes(pack[`face.solve.${i}.name`]), String(i));
+  assert.ok(nodes.indexOf(act(root, 'left')) > nodes.findIndex(node => node.className === 'talk-pencil__desk'));
+});
+
+test('rolling either way stops on the face of the day, then the result follows the answers', async () => {
+  for (const direction of ['left', 'right']) {
+    await env(); const root = mount(); press(root, 'memo', 'today'); slide(root, 4);
+    press(root, direction);
+    assert.equal(saved().pick, face);
+    press(root, 'meaning');
+    assert.equal(root.getAttribute('data-talk-view'), 'result');
+    assert.deepEqual(blocks(root), ['answer', 'use', 'why', 'word', 'todo']);
+    for (const key of [`face.memo.${face}.how`, 'answer.today', 'why.today', 'rest.today', 'word.big', 'todo.today', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
+    for (const row of daily.timeline) assert.ok(words(root).includes(pack['slot.score'].replace('{score}', row.score)));
+    assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
+  }
+});
+
+test('reading again changes only the worry, never the face', async () => {
+  await env(); const root = mount(); press(root, 'write', 'week'); slide(root, 1);
+  press(root, 'toolSkip', 'meaning', 'again');
+  assert.equal(root.getAttribute('data-talk-view'), 'again');
+  assert.equal(act(root, 'left'), undefined);
+  assert.ok(words(root).includes(pack['again.worry'])); assert.ok(words(root).includes(pack[`face.write.${face}.name`]));
+  slide(root, 5);
+  assert.deepEqual([saved().pick, saved().answers.size, saved().answers.kind, saved().answers.day], [face, 5, 'write', 'week']);
+  assert.ok(words(root).includes(pack['word.big']));
+  // A later visit reopens the result with the same subject face.
+  const later = mount();
+  assert.equal(later.getAttribute('data-talk-view'), 'result');
+  assert.ok(words(later).includes(pack[`face.write.${face}.how`]));
+});
+
+test('seeing the result at once works without any answer', async () => {
+  await env(); const root = mount(); press(root, 'seeNow');
+  assert.equal(saved().pick, face);
+  assert.deepEqual(blocks(root), ['answer', 'use', 'why', 'todo']);
+  assert.ok(words(root).includes(pack[`face.memo.${face}.how`]));
+});
+
+test('the talk record keeps the other work-day records', async () => {
+  await env();
+  setScene('work', when, { progress: { step: 2, talk: { present: { at: 1 } } } }, null, self);
+  const root = mount(); press(root, 'memo');
+  const { progress } = readAction('work', when, null, self);
+  assert.equal(progress.step, 2); assert.deepEqual(progress.talk.present, { at: 1 });
+  assert.equal(progress.talk.exam.answers.kind, 'memo');
+});
+
+test('the whole conversation stays above the result, also after a reload and a second worry', async () => {
+  await env(); const byCls = (root, cls) => walk(root).filter(node => String(node.className).split(' ').includes(cls));
+  const said = root => byCls(root, 'talk__me').map(node => node._text);
+  const root = mount(); press(root, 'write', 'week'); slide(root, 1); press(root, 'toolSkip', 'meaning');
+  const first = said(root);
+  assert.deepEqual(first.slice(-2), [pack['size.1'], frame.meaning]);
+  assert.ok(words(byCls(root, 'talk__log')[0]).includes(pack[`${set}.question.size`]));
+  assert.equal(byCls(byCls(root, 'talk__log')[0], 'talk-pencil__desk').length, 1, 'the stopped pencil stays');
+  assert.deepEqual(said(mount()), first);
+  press(root, 'again'); slide(root, 5);
+  const later = mount();
+  assert.deepEqual(said(later), [...first, frame.again, pack['size.5']]);
+  const [past] = byCls(later, 'talk__past');
+  assert.ok(words(past).includes(pack['word.small'])); assert.equal(words(past).includes(pack['word.big']), false);
+});

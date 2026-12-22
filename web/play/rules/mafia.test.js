@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   roleCounts, createGame, nightTargets, blocked, resolveNight, morning,
-  listClues, drawClue, dayTargets, resolveVote, summary,
-} from './mafia.js';
+  listClues, drawClue, dayTargets, resolveVote, summary, MAX_ROUNDS } from './mafia.js';
 
 const IDS = 'abcdefgh'.split('');
 const LAST = 1 - 2 ** -53;
@@ -63,7 +62,7 @@ function dayState(roles, out, onePhone = true) {
     phase: 'day',
     round: 2,
   };
-  return { ...s, nights: [{ night: 2, taps: taps(s), out: null }] };
+  return { ...s, nights: [{ night: 2, taps: taps(s), out: 'unknown' }] };
 }
 
 const playable = (roles, alive) => {
@@ -331,4 +330,40 @@ test('summary only at the end; suspicion and trust leave out the mafia target', 
   const counts = summary({ ...n2, phase: 'over', winner: 'mafia' });
   assert.deepEqual(counts.suspicion, { a: 1, b: 1, c: 0, d: 0, e: 0, f: 0 });
   assert.deepEqual(counts.trust, { a: 0, b: 0, c: 0, d: 0, e: 0, f: 1 });
+});
+
+test('a quiet night counts: the clues never add up to the doctor', () => {
+  const roles = { a: 'detective', b: 'citizen', c: 'mafia', d: 'citizen', e: 'mafia', f: 'doctor' };
+  const heard = [
+    { kind: 'one-of-three', ids: ['a', 'b', 'c'], round: 1 },
+    { kind: 'answered', ids: ['a', 'b'], round: 2 },
+    { kind: 'one-of-three', ids: ['b', 'c', 'f'], round: 3 },
+  ];
+  const s = {
+    ...dayState(roles, []), round: 4, clues: heard,
+    out: [{ id: 'e', by: 'vote', round: 1 }, { id: 'd', by: 'night', round: 2 }, { id: 'a', by: 'night', round: 3 }],
+  };
+  s.nights = [{ night: 4, taps: { b: 'c', c: 'b', f: 'b' }, out: null }];
+  assert.ok(!listClues(s).some((c) => key(c) === key({ kind: 'answered', ids: ['b', 'c'] })));
+});
+
+test('suspecting nobody is allowed; no name at all puts nobody out without a revote', () => {
+  const roles = { a: 'mafia', b: 'detective', c: 'citizen', d: 'citizen' };
+  const s = dayState(roles, []);
+  const ballots = { a: { trust: 'b', suspect: null }, b: { trust: 'c', suspect: null },
+    c: { trust: 'd', suspect: null }, d: { trust: 'a', suspect: null } };
+  const next = resolveVote(s, ballots);
+  assert.equal(next.phase, 'night');
+  assert.deepEqual(next.out, []);
+  assert.throws(() => resolveVote(s, { ...ballots, a: { trust: 'b' } }), TypeError);
+});
+
+test('a game still open after the last round ends for the mafia', () => {
+  const roles = { a: 'mafia', b: 'detective', c: 'citizen', d: 'citizen' };
+  const s = { ...dayState(roles, []), round: MAX_ROUNDS };
+  const ballots = Object.fromEntries(['a', 'b', 'c', 'd'].map((id) => [id,
+    { trust: id === 'b' ? 'c' : 'b', suspect: null }]));
+  const next = resolveVote(s, ballots);
+  assert.equal(next.phase, 'over');
+  assert.equal(next.winner, 'mafia');
 });

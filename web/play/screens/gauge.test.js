@@ -135,8 +135,9 @@ test('arrow keys move the pin, stop at the ends and stop working on the next scr
 });
 
 test('a game of four: the main pin is not in the DOM before frame 112; hint, move, reveal, results', () => {
-  const painted = [], nexts = [];
+  const painted = [], nexts = [], decided = [];
   const s = open({
+    onDecide: () => decided.push(1),
     ending: {
       cards: 3, best: () => 3,
       onNext: (index, done) => { nexts.push(index); done(); },
@@ -218,6 +219,9 @@ test('a game of four: the main pin is not in the DOM before frame 112; hint, mov
   assert.deepEqual(painted, [0]);
   s.tap('서연 님 결과');
   assert.deepEqual(painted, [0, 1]);
+  assert.equal(s.button('다른 놀이를 고를게요'), undefined);
+  s.tap('이어서 할 일을 정할게요');
+  assert.equal(decided.length, 1);
   s.tap('새 눈금으로 한 번 더 할게요!');
   assert.equal(s.heading(), '내 마음은 어디쯤일까요?');
 });

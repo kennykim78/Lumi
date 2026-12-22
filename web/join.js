@@ -26,6 +26,7 @@ import {
   rememberActiveRoom,
   recallActiveRoom,
   forgetActiveRoom,
+  friendModeOn,
 } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { flag, loadFlags } from './flags.js';
@@ -506,7 +507,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   let openedAtBack = null; // did the first read after that Back already see an opening (null = not read yet)
   let boardLoading = false;
   let packFailed = false; // only the retry or the open button asks for the card pack again
-  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;
+  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${friendModeOn(latestRoom)}`;
   const meId = recallMember(roomId);
 
   // C1 게스트→앱 본체 다리(모듈 appBridge): "내 오늘 케미 보러 가기" → yeona 본체 착지(이탈 방지).
@@ -697,7 +698,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     // closeFriends 는 호스트가 서버(room.php update)로 동기화한 방 플래그를 그대로 사용 →
     // 호스트 on 시 게스트에도 villain(매운맛) 표시. 기본 off·친한친구 한정(프라이버시).
     const board = computeBoard(latestRoom, pack, {
-      closeFriends: latestRoom.closeFriends === true,
+      closeFriends: friendModeOn(latestRoom),
       anonymousLabel: t('party.anonymousMember'),
     });
 
@@ -706,7 +707,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     saveHistory(
       buildSnapshot(latestRoom, board, {
         date: todayStr(),
-        closeFriends: latestRoom.closeFriends === true,
+        closeFriends: friendModeOn(latestRoom),
         anonymousLabel: t('party.anonymousMember'),
         // R6c(플래그 boardReplay · 기본 꺼짐) — 꺼짐이면 이 키들이 **아예 없다**(스냅샷 바이트 동일). 켬 = 열린 시각 · 집계 근거(이름 · 생일 0).
         ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}),
@@ -734,7 +735,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
           // R4-14a(플래그 boardQueue · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 바이트 동일).
           ...(flag('boardQueue') ? { queue: true } : {}),
           // R6b(플래그 boardEvent · 기본 꺼짐) — 호스트와 대칭. 꺼짐이면 이 키가 **아예 없다**(보드 화면 · 요청 본문 바이트 동일).
-          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),
+          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: friendModeOn(latestRoom), anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),
           // V6-1 콤프 3d 무드 헤더(게스트 — 호스트와 대칭). 방 이름 부재 → board.title, 부제=인원.
           head: {
             situation: 'party',

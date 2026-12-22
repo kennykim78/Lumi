@@ -127,7 +127,8 @@
       "sum.got": "별 {n}개를 모았어요.",
       "sum.best.line": "{n}{ro} 별 {k}개를 가져왔어요",
       "sum.again": "한 판 더 할게요!",
-      "sum.other": "이어서 할 일을 정할게요"
+      "sum.other": "다른 놀이를 고를게요",
+      "sum.decide": "이어서 할 일을 정할게요"
     }
   }
 }

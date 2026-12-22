@@ -1,0 +1,72 @@
+// Presentation chat rules: which pack sentences to show. Answers never change the supplied daily
+// numbers. No DOM, no text.
+import { toBand } from '../engine/score.js';
+import { hashSeed, rng } from '../engine/seed.js';
+import { dayIndex } from '../engine/element.js';
+
+export const WHO = Object.freeze(['boss', 'team', 'guest']);
+export const WORRIES = Object.freeze(['stuck', 'ask', 'clock']);
+export const WHEN = Object.freeze(['soon', 'am', 'pm', 'eve']);
+export const READY = Object.freeze(['yes', 'no', 'unsure']);
+export const SLIPS = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
+export const BANDS = Object.freeze(['good', 'mid', 'caution']);
+const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
+const SETS = ['a', 'b'];
+const STEPS = Object.freeze({ who: WHO, worry: WORRIES, when: WHEN, ready: READY });
+
+const PACK_KEYS = [
+  'title', 'tag', 'asked', 'skipReply', 'again.worry',
+  ...BANDS.map(band => `opening.${band}`),
+  ...SETS.flatMap(set => Object.entries(STEPS).flatMap(([step, values]) => [`set.${set}.question.${step}`,
+    ...values.flatMap(value => [`set.${set}.${step}.${value}.reply`, ...(step === 'who' || step === 'worry' ? [`set.${set}.${step}.${value}.label`] : [])])])),
+  ...WHEN.map(value => `when.${value}.label`), ...READY.map(value => `guess.${value}`),
+  'tool.question', 'tool.jar', 'tool.shakeAria', 'tool.shake.0', 'tool.shake.1', 'tool.shake.2', 'tool.shake.3',
+  'tool.pick', 'tool.stick', 'tool.draw', 'tool.open', 'tool.skip', 'tool.paper', 'tool.art',
+  ...SLIPS.flatMap(n => ['text', 'use', 'quick'].map(part => `slip.${n}.${part}`)),
+  'slipLead', ...[...WHEN, 'unknown', 'care'].map(value => `answer.${value}`), ...WHEN.map(value => `why.${value}`),
+  ...['am', 'pm', 'eve', 'night', 'low'].map(value => `best.${value}`), ...['am', 'eve', 'soon'].map(value => `reason.${value}`),
+  'rest.other', 'rest.ready', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
+  ...WORRIES.flatMap(worry => ['lead', 'close', ...WHO].map(part => `word.${worry}.${part}`)),
+  'head.answer', 'head.why', 'head.word', 'head.use', 'head.todo', 'todo.soon', 'todo.later', 'scoreSeed', 'fixed',
+];
+export const presentPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
+
+/** The two question sets take turns by day. */
+export const presentSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
+
+/** The three sticks that rise from the jar: fixed for one birth and day. */
+export function daySticks(birth, when) {
+  const next = rng(hashSeed(`presentSticks:${birth}:${when}`)), left = [...SLIPS];
+  return [0, 1, 2].map(() => left.splice(Math.floor(next() * left.length), 1)[0]).sort((a, b) => a - b);
+}
+
+/** Used only when the visitor asks for the result without shaking: one slip per birth and day. */
+export function autoSlip(birth, when) {
+  return SLIPS[Math.floor(rng(hashSeed(`presentSlip:${birth}:${when}`))() * SLIPS.length)];
+}
+
+/**
+ * Keys for the result. `daily` is the generateDaily() result of the same day as the today screen;
+ * every "good time" line follows its numbers. Without a timeline no such line is shown.
+ */
+export function presentModel(answers = {}, daily) {
+  const when = WHEN.includes(answers.when) ? answers.when : null;
+  const worry = WORRIES.includes(answers.worry) ? answers.worry : null;
+  const who = WHO.includes(answers.who) ? answers.who : null;
+  const overall = daily?.scores?.overall;
+  const band = Number.isFinite(overall) ? toBand(overall) : null;
+  const rows = (daily?.timeline || []).filter(row => SLOT_WORD[row.slot] && Number.isFinite(row.score));
+  const top = rows.length ? rows.reduce((a, b) => b.score > a.score ? b : a) : null;
+  return {
+    opening: band ? `opening.${band}` : null,
+    answer: band === 'caution' ? 'answer.care' : `answer.${when || 'unknown'}`,
+    why: when ? `why.${when}` : null,
+    bars: rows.map(row => ({ slot: SLOT_WORD[row.slot], score: row.score, best: row === top })),
+    best: top ? (toBand(top.score) === 'caution' ? 'best.low' : `best.${SLOT_WORD[top.slot]}`) : null,
+    reason: ['am', 'eve', 'soon'].includes(when) ? `reason.${when}` : null,
+    rest: answers.ready === 'yes' ? 'rest.ready' : 'rest.other',
+    word: worry ? [`word.${worry}.lead`, ...(who ? [`word.${worry}.${who}`] : []), `word.${worry}.close`] : null,
+    use: when === 'soon' ? 'quick' : 'use',
+    todo: when === 'soon' ? 'todo.soon' : 'todo.later',
+  };
+}

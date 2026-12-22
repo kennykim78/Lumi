@@ -22,6 +22,26 @@
   .entry-couple__tabs .entry-couple__tab { padding-inline: var(--space-sm); }
 }
 .entry-couple__tab[aria-pressed="true"] { background: var(--v2-accent-soft); border-color: var(--v2-accent-line-active); font-weight: 600; }
+/* New start (v2CoupleStart): stacked choices, then the partner form on the same screen. */
+.entry-couple[data-couple-inline] { gap: var(--space-lg); }
+.entry-couple__question, .entry-couple__lead { margin: 0; word-break: keep-all; }
+.entry-couple__choices { display: flex; flex-direction: column; gap: var(--space-sm); }
+.entry-couple__choice { display: flex; align-items: center; gap: var(--space-md); width: 100%; min-width: 0; min-height: 52px; padding: var(--space-md); border: 1px solid var(--v2-line-default); border-radius: var(--v2-radius-card); background: var(--v2-surface-card); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.entry-couple__choice > :first-child { flex: none; }
+.entry-couple__words { min-width: 0; word-break: keep-all; }
+.entry-couple__label { display: block; }
+.entry-couple__desc { display: block; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--action-help-fg-on-light); }
+.entry-couple__choice[aria-pressed="true"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }
+.entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }
+.v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }
+.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }
+/* Lover chat: title and the longer tag share the head row, as in the approved mock. */
+.v2-steps--couple .v2-steps__head.v2-steps__head--talk:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 auto; }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target-label,
+.v2-steps--couple[data-couple-start] .v2-skeleton__name-label,
+.v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target-input { border-color: var(--v2-line-default); min-height: 48px; padding-block: var(--space-sm); font-size: var(--type-body-size); line-height: var(--type-body-line); }
+.v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }
 .entry-couple__dice { align-self: center; border: 0; background: none; color: inherit; font: inherit; }
 .entry-couple__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); align-items: start; max-width: 260px; width: 100%; align-self: center; }
 .entry-couple__card { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: var(--space-sm); padding: 0; border: 0; background: none; color: inherit; font: inherit; min-width: 0; }

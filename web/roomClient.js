@@ -80,6 +80,29 @@ export function setRoomFlags(opts = {}) {
   return post('update', body);
 }
 
+/* The host's last friend-mode tap per room. It outranks the server value, which may have missed that tap. */
+const friendChoices = new Map();
+function friendKey(roomId) {
+  return `lumi:room:${roomId}:friend`;
+}
+export function rememberFriendChoice(roomId, on) {
+  friendChoices.set(roomId, on);
+  try { sessionStorage.setItem(friendKey(roomId), on ? '1' : '0'); } catch (_e) { /* memory copy only */ }
+}
+/** @returns {boolean|null} null = this tab never tapped the switch */
+export function recallFriendChoice(roomId) {
+  if (friendChoices.has(roomId)) return friendChoices.get(roomId);
+  try {
+    const saved = sessionStorage.getItem(friendKey(roomId));
+    return saved === null ? null : saved === '1';
+  } catch (_e) { return null; }
+}
+
+/** Guest side, fail closed: the value counts only once the host's opening (which carries it) has arrived. */
+export function friendModeOn(room) {
+  return room.closeFriends === true && !!room.openedAt;
+}
+
 /**
  * POST(JSON, UTF-8) 공통. 성공/HTTP에러 body(JSON)를 그대로 반환.
  * @param {string} action

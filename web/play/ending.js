@@ -17,6 +17,12 @@ const kindOf = (from, to) => {
   return key === 'same' || key === 'neutral' ? key : 'control';
 };
 
+/** The same seen from `from`: who gives when one element feeds the other. */
+const seenFrom = (from, to) => {
+  const { key } = elementDirection(from, to);
+  return key === 'bFeedsA' ? 'toMe' : key === 'aFeedsB' ? 'fromMe' : kindOf(from, to);
+};
+
 /** The first sentence of the day line: the card has room for one. */
 const firstSentence = text => /^[^.!?]*[.!?]?/.exec(text.trim())[0].replace(/\.$/, '');
 
@@ -27,7 +33,7 @@ const firstSentence = text => /^[^.!?]*[.!?]?/.exec(text.trim())[0].replace(/\.$
  * @param {string} options.date 'YYYY-MM-DD'
  * @param {{ board: object, fortune: object }} options.packs engine pack and fortune pack of the language
  * @param {number[]|null} [options.order] who sits where, as player indexes; without it the list order
- * @returns {{ pair: boolean, people: object[], duo: object|null }} seats are indexes into `players`
+ * @returns {{ pair: boolean, people: object[], duo: object|null, ties: (string|null)[][] }} seats are indexes into `players`
  */
 export function buildEnding({ room, players, date, packs, order = null }) {
   const ready = players.map(p => BIRTH.test(p.birth ?? ''));
@@ -50,9 +56,7 @@ export function buildEnding({ room, players, date, packs, order = null }) {
       .map(r => seatOf(r.aId === player.id ? r.bId : r.aId));
     if (partners.length) {
       const best = partners[0];
-      const { key } = elementDirection(elements[seat], elements[best]);
-      const gives = key === 'bFeedsA' ? 'toMe' : key === 'aFeedsB' ? 'fromMe' : kindOf(elements[seat], elements[best]);
-      person.best = { seat: best, kind: gives };
+      person.best = { seat: best, kind: seenFrom(elements[seat], elements[best]) };
     }
     if (players.length >= DISTANCE_MIN && partners.length >= 2) person.distance = { seat: partners.at(-1) };
 
@@ -80,5 +84,7 @@ export function buildEnding({ room, players, date, packs, order = null }) {
       relation: relation(elements[0], elements[1]),
     };
   }
-  return { pair, people, duo };
+  // ties[a][b]: what b is to a, for games that name a pair of their own (frames 86 and 130).
+  const ties = players.map((_, a) => players.map((__, b) => (a !== b && ready[a] && ready[b] ? seenFrom(elements[a], elements[b]) : null)));
+  return { pair, people, duo, ties };
 }

@@ -40,7 +40,7 @@ const openedAt = async (roomId) => (await (await fetch(`${base}/api/room.php?act
 const isUpdate = (url) => url.searchParams.get('action') === 'update';
 const isDiscovery = (url) => url.pathname.endsWith('/discovery.json');
 const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
-const COPY = { 'board.savePeopleTitle': KO.board.savePeopleTitle, 'v2grouptalk.entry': KO.v2grouptalk.entry };
+const COPY = { saveTitle: KO.board.savePeopleTitle, groupEntry: KO.v2grouptalk.entry };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (check, ms) => {
   for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) if (await check()) return true;
@@ -122,15 +122,15 @@ test('a slow discovery file: the board is shown first and the block arrives in i
   await page.locator('[data-act="openBoard"]').click();
   await boardShown(page);
   // Attached, not visible: the card queue keeps everything under the board hidden until it is worked through.
-  const entry = page.locator('button', { hasText: COPY['v2grouptalk.entry'] });
+  const entry = page.locator('button', { hasText: COPY.groupEntry });
   await entry.waitFor({ state: 'attached', timeout: 5000 }); // group games do not wait for the file
   assert.equal(await page.locator('.tomorrow-note').count(), 0);
   release();
   await page.waitForSelector('.tomorrow-note', { state: 'attached' });
   assert.ok(await page.evaluate((copy) => {
     const note = document.querySelector('.tomorrow-note');
-    const save = [...document.querySelectorAll('h2')].find((h) => h.textContent === copy['board.savePeopleTitle']);
-    const group = [...document.querySelectorAll('button')].find((b) => b.textContent === copy['v2grouptalk.entry']);
+    const save = [...document.querySelectorAll('h2')].find((h) => h.textContent === copy.saveTitle);
+    const group = [...document.querySelectorAll('button')].find((b) => b.textContent === copy.groupEntry);
     const after = Node.DOCUMENT_POSITION_FOLLOWING;
     return !!(save.compareDocumentPosition(note) & after) && !!(note.compareDocumentPosition(group) & after);
   }, COPY), 'order: save people, tomorrow, group games');

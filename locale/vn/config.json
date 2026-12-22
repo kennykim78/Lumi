@@ -23,6 +23,10 @@
     "v2CoupleDoor": false,
     "v2FriendTalk": false,
     "v2GroupTalk": false,
+    "v2PresentTalk": false,
+    "v2ExamTalk": false,
+    "v2LoverTalk": false,
+    "v2CoupleStart": false,
     "v2Play": false,
     "v2Revisit": false
   }

@@ -145,9 +145,10 @@ function ensureStyles(doc) {
  *   paint(box, index, redo) adds the shared blocks to frame 118.
  * @param {() => void} [options.onBack] back on frame 106; without it the shell closes
  * @param {() => void} [options.onOtherGame]
+ * @param {() => void} [options.onDecide] opens the together game from frame 118; without it onOtherGame is offered
  */
 export function openGauge({ shell, pack, parts, players, order = null, flags = {}, ending = {},
-  onBack = null, onOtherGame, random = Math.random, doc = document }) {
+  onBack = null, onDecide = null, onOtherGame, random = Math.random, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play gauge: no text "${key}"`);
@@ -586,7 +587,8 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
           { seats: result.byPlayer[selected].best, text: t('sum.best.note') });
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
-          button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
+          onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
+            : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
     });
   }

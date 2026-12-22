@@ -102,6 +102,9 @@ import { toPartyRosterMembers } from './ui/partyRoster.js';
 import { mountRoomSolo } from './screens/room-solo.js';
 import { mountRoomUnlock } from './screens/room-unlock.js';
 import { mountWorkEntry } from './screens/work-entry.js';
+import { mountPresentTalk } from './screens/v2-present-talk.js';
+import { mountExamTalk } from './screens/v2-exam-talk.js';
+import { loadPresentTalkPack, loadExamTalkPack, loadFrameTalkPack } from './v2Pack.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 /* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */
 import { mountReportArchive } from './screens/report-archive.js';
@@ -125,7 +128,7 @@ import { drawTarot } from '../engine/tarot.js';
 import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
-import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
+import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa, markOnboardedThisSession } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
@@ -3095,6 +3098,48 @@ function renderToday() {
     return block;
   };
 
+  // Presentation and exam chats (Korean only) stand in for the drawer result.
+  // A missing pack or a null mount falls back to that result.
+  const WORK_TALKS = {
+    v2PresentTalk: { load: loadPresentTalkPack, mount: mountPresentTalk },
+    v2ExamTalk: { load: loadExamTalkPack, mount: mountExamTalk },
+  };
+  let talkRevision = 0;
+  const openWorkTalk = async (name, tags) => {
+    const revision = ++talkRevision;
+    const language = getLanguage();
+    const date = todayStr();
+    const birth = getSelfBirth();
+    const back = el('button', 'btn btn--ghost tap result-view__back', t('common.backToForm'));
+    back.type = 'button';
+    const leave = () => { talkRevision += 1; rv.back(); };
+    back.addEventListener('click', leave);
+    resultSlot.replaceChildren(back, loadingSkeleton());
+    rv.reveal();
+    const [pack, frame, fortunePack] = await Promise.all([
+      WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),
+    ]);
+    if (revision !== talkRevision || !rv.isRevealed()) return;
+    const user = getSoloUser(birth, { language, country: getCountry(), today: date });
+    const hour = getSelfBirthHour();
+    const body = el('div');
+    // The chat draws the back button in its own head row, as on the today screen.
+    resultSlot.replaceChildren(body);
+    // Hour and calendar only feed the storage stamp; the day's numbers come from the same user as today.
+    const mounted = pack && frame && fortunePack && WORK_TALKS[name].mount({
+      body,
+      person: { ...user, hour: Number.isInteger(hour) ? hour : undefined, cal: getSelfBirthCal() },
+      when: date,
+      daily: generateDaily(user, date, fortunePack),
+      pack,
+      frame,
+      onBack: leave,
+    });
+    if (!mounted) return doReveal(tags);
+    trackFortuneReveal();
+    markCoreComplete();
+  };
+
   // ── 진입 폼 ─────────────────────────────────────────────────
   // R3(V6-6 배선): self 프로필이 있으면 컴프충실 진입 모듈 사용 — 회사(work)=work-entry(8e·focus-chip),
   //   그 외(심심/기본)=today-entry(8b·rich 내정보 카드·생시 row). no-self 폴백(데이터삭제·미마이그레이션)만
@@ -3121,6 +3166,8 @@ function renderToday() {
           if (workMode === 'school') params.set('mode', 'school');
           else params.delete('mode');
           history.replaceState(null, '', `#/today?${params.toString()}`);
+          const talk = mode === 'school' ? 'v2ExamTalk' : tags[0] === 'present' ? 'v2PresentTalk' : null;
+          if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);
           return doReveal(tags);
         },
       });
@@ -6406,6 +6453,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         spicyTouched = true;
         spicyOn = !spicyOn;
         roomWaiting.setSpicy(spicyOn);
+        rememberFriendChoice(roomId, spicyOn);
         setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
       },
       /* ★★2026-09-02(지시 0154 조건 1) — **버튼은 이동만 한다.**
@@ -6464,10 +6512,14 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       latestRoom = room;
       if (!spicyHydrated) {
         spicyHydrated = true;
-        if (!spicyOptedOut && !spicyTouched && room.closeFriends === true) {
+        if (!spicyOptedOut && !spicyTouched && (recallFriendChoice(roomId) ?? room.closeFriends === true)) {
           spicyOn = true;
           roomWaiting.setSpicy(true);
         }
+      }
+      // A switch-off the server never got: send it again on each poll until the room agrees.
+      if (!spicyOn && room.closeFriends === true && recallFriendChoice(roomId) === false) {
+        setRoomFlags({ roomId, closeFriends: false }).catch(() => {});
       }
       // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).
       const rosterMembers = toPartyRosterMembers(room.members, room.hostId);
@@ -6675,7 +6727,6 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     const discoverySlot = el('div', 'stack');
     const boardDate = todayStr();
     children.push(discoverySlot);
-    boardSlot.replaceChildren(...children.filter(Boolean));
     loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {
       if (!boardSlot.isConnected) return;
       const blocks = [
@@ -6690,6 +6741,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       if (blocks.length) discoverySlot.replaceChildren(...blocks);
       else discoverySlot.remove();
     });
+    boardSlot.replaceChildren(...children.filter(Boolean));
     // G2: one gated entry; no new route, polling, storage or server fields.
     if (playOn) { // the group play takes the place of the group talk
       const playBoardBtn = el('button', 'btn btn--ghost btn--block tap');

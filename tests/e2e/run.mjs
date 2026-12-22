@@ -102,12 +102,13 @@ async function fitsAt(p, where) {
   if (hit) fail(`${where} at 320px: ${hit}`);
 }
 
-/** KR 진입 화면(v2EntryScreens): 주사위 → 카드 2장 → 보기 뒤에야 상대 생일 칸이 보인다. */
+/** KR compatibility start (v2CoupleStart): tap the pressed relation, else friend. A saved partner starts at once. */
 async function passCoupleEntry(page) {
-  await page.locator('[data-entry="couple"] .entry-couple__dice').click({ timeout: 10000 });
-  await page.locator('.entry-couple__card[data-side="me"]').click();
-  await page.locator('.entry-couple__card[data-side="them"]').click();
-  await page.locator('.entry-couple__view').click();
+  const choices = page.locator('#app [data-entry="couple"] .entry-couple__choice');
+  await choices.first().waitFor({ state: 'visible', timeout: 10000 });
+  const pressed = page.locator('#app [data-entry="couple"] .entry-couple__choice[aria-pressed="true"]');
+  const choice = (await pressed.count()) ? pressed : page.locator('#app [data-entry="couple"] .entry-couple__choice[data-face="friend"]');
+  await choice.click({ timeout: 10000 });
 }
 
 const server = await startServer();
@@ -419,7 +420,7 @@ try {
     await passCoupleEntry(p);
     await clean('couple result again', i18n.v2friendtalk.match);   // the saved chat result reopens
     await p.reload({ waitUntil: 'networkidle' });
-    await p.locator('#app [data-entry="couple"] .entry-couple__dice').waitFor({ state: 'visible', timeout: 15000 })
+    await p.locator('#app [data-entry="couple"] .entry-couple__choice').first().waitFor({ state: 'visible', timeout: 15000 })
       .catch(async () => fail(`kr injected couple after reload does not show the card entry: ${await p.evaluate(() => location.hash)}`));
     await back();
     await p.waitForFunction(() => location.hash === '#/v2', null, { timeout: 15000 })
@@ -444,15 +445,16 @@ try {
     await passCoupleEntry(p);
     await clean('date lens result', '두 사람의 궁합');
     await p.reload({ waitUntil: 'networkidle' });
-    await p.locator('#app [data-entry="couple"] .entry-couple__dice').waitFor({ state: 'visible', timeout: 15000 })
+    await p.locator('#app [data-entry="couple"] .entry-couple__choice').first().waitFor({ state: 'visible', timeout: 15000 })
       .catch(async () => fail(`kr date lens after reload does not show the card entry: ${await p.evaluate(() => location.hash)}`));
     await back();
     await p.waitForFunction(() => location.hash === '#/v2', null, { timeout: 15000 })
       .catch(async () => fail(`kr date lens after reload -> back does not reach the door: ${await p.evaluate(() => location.hash)}`));
     await p.evaluate(() => { location.hash = '#/today?s=work'; });
-    await p.getByText('발표와 보고를 해요').click({ timeout: 10000 });
+    // The presentation drawer opens a chat (v2PresentTalk); the colleague score line is on the other drawers.
+    await p.getByText('함께 일하거나 회의해요').click({ timeout: 10000 });
     await clean('work drawer', '조심할 점');
-    await p.getByText('자세히 보기').first().click({ timeout: 10000 });
+    await p.getByText('자세히 보기').filter({ visible: true }).first().click({ timeout: 10000 });
     await clean('work result', '동료와 일하기 좋은 정도');
     await p.evaluate(() => { location.hash = '#/people'; });
     await clean('saved people', i18n.people.anonymous);

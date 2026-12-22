@@ -115,9 +115,10 @@ function ensureBombStyles(doc) {
  *   onNext(loser, showSummary, showAgain) shows the other cards; paint(box, index, redo) adds the shared blocks to frame 29.
  * @param {() => void} [options.onBack] back on frame 20; without it the shell closes
  * @param {() => void} [options.onOtherGame]
+ * @param {() => void} [options.onDecide] opens the together game from frame 29; without it onOtherGame is offered
  */
 export function openBomb({ shell, pack, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
-  ending = {}, onBack = null, onOtherGame, pace = DEMO_PACE, loopMs = DEMO_LOOP_MS, random = Math.random,
+  ending = {}, onBack = null, onDecide = null, onOtherGame, pace = DEMO_PACE, loopMs = DEMO_LOOP_MS, random = Math.random,
   now = () => performance.now(), effects = deviceEffects(), storage, seed, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -406,7 +407,8 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
         ending.paint?.(sum, selected, () => showSummary(selected), { seats: record.mostTo, text: t('sum.best.note') });
         add(body, sum);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
-          button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
+          onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
+            : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
     });
   }

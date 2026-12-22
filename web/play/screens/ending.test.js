@@ -189,6 +189,49 @@ test('gathered page: a face per player, the game part, the shared boxes and two 
   assert.deepEqual(s.ran, ['again', 'next']);
 });
 
+/** The words of the rows a game's mark gives, painted on their own. */
+function painted(players, seat, mark) {
+  const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });
+  const ending = build(players);
+  const box = doc.createElement('div');
+  openEnding({ shell, doc, pack, parts, ending, auto: false, again: { run() {} } }).paint(box, seat, () => {}, mark);
+  const rows = box.all(n => n.className === 'rows')[0]?.children
+    .map(li => li.all(n => ['small', 'strong'].includes(n.tagName)).map(n => n.textContent));
+  return { ending, rows, privy: box.all(n => n.className === 'privy').length };
+}
+
+test('frame 156: what the game saw stands under the neighbour, and under the best fit', () => {
+  const plain = painted(people(4), 0), { best } = plain.ending.people[0];
+  const near = { seats: [1], text: 'NEAR' };
+  const s = painted(people(4), 0, { near });
+  assert.deepEqual(s.rows[0], plain.rows[0], 'the best fit keeps its row');
+  assert.deepEqual(s.rows[1], [...plain.rows[1].slice(0, 2), 'NEAR']);
+  assert.deepEqual(s.rows[2], plain.rows[2]);
+  const both = painted(people(4), 0, { seats: [best.seat], text: 'BEST', near });
+  assert.deepEqual(both.rows.map(r => r[2]), ['BEST', 'NEAR', undefined]);
+  assert.deepEqual(painted(people(4), 0, { near: { seats: [2], text: 'NEAR' } }).rows, plain.rows, 'another seat: no claim');
+});
+
+test('frame 166: the top pair of the board and the group line replace the rows of one seat', () => {
+  for (const count of [2, 3, 4]) {
+    const { ending: { people: seen } } = painted(people(count), 0);
+    // The top pair is the one that is best for both.
+    const pairs = seen.flatMap(p => (p.best && seen[p.best.seat].best.seat === p.seat && p.seat < p.best.seat ? [[p.seat, p.best.seat]] : []));
+    const [pair] = pairs, [a, b] = pair;
+    const s = painted(people(count), 0, { pair, line: 'GROUP' });
+    assert.equal(s.rows.length, 2);
+    assert.equal(s.rows[0][0], '가장 잘 맞는 두 분');
+    assert.ok(s.rows[0][1].includes(NAMES[a]) && s.rows[0][1].includes(NAMES[b]), s.rows[0][1]);
+    const { kind } = seen[a].best;
+    if (kind === 'toMe') assert.equal(s.rows[0][1], `${NAMES[b]} 님이 ${NAMES[a]} 님에게 힘을 보태 줘요`);
+    if (kind === 'fromMe') assert.equal(s.rows[0][1], `${NAMES[a]} 님이 ${NAMES[b]} 님에게 힘을 보태 줘요`);
+    if (/Me$/.test(kind)) assert.deepEqual(painted(people(count), 0, { pair: [b, a] }).rows[0], s.rows[0], 'who gives does not depend on the order');
+    assert.deepEqual(s.rows[1], ['우리 모임', 'GROUP']);
+  }
+  const lone = painted(people(3, [1, 2]), 0);
+  assert.deepEqual(painted(people(3, [1, 2]), 0, { pair: [0, 1], line: 'GROUP' }).rows, lone.rows, 'nobody to pair: the usual rows');
+});
+
 /* Words drawn in the approved mockup that the plain-copy word list also catches. Nothing else may hit. */
 const FROM_MOCKUP = ['sum.title: metaphor', 'whos: metaphor', 'box.saju: metaphor', 'close.generate: metaphor'];
 

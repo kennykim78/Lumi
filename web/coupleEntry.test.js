@@ -212,3 +212,63 @@ test('06 category flag off keeps the birth form even when the entry flag is on',
   assert.equal(byClass(root, 'entry-couple').length, 0);
   assert.ok(visible(one(root, 'v2-skeleton__target')));
 });
+
+const choiceOf = (root, face) => byClass(root, 'entry-couple__choice').find(node => node.getAttribute('data-face') === face);
+test('new start stacks the choices over the form, and keeps each relation result and storage', async () => {
+  async function result(plain, face) {
+    const storage = await env(true);
+    _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: plain });
+    const root = renderV2CoupleSteps(person, date);
+    if (plain) {
+      await flush();
+      for (const cls of ['entry-couple__dice', 'entry-couple__card', 'entry-couple__tab', 'entry-couple__view']) assert.equal(byClass(root, cls).length, 0, cls);
+      assert.equal(byClass(root, 'entry-couple__choice').length, 3);
+      assert.ok(!visible(one(root, 'v2-skeleton__target')));
+      choiceOf(root, face).click();
+      assert.ok(visible(one(root, 'entry-couple')) && visible(one(root, 'v2-skeleton__target')), 'choices and form together');
+    } else completeEntry(root, face);
+    submitBirth(root, '1985.12.24');
+    await flush();
+    const dom = serialize(one(root, 'v2-step--4'));
+    if (plain) {
+      assert.ok(!visible(one(root, 'entry-couple')), 'the result stands alone');
+      one(root, 'v2-steps__back').click();
+      assert.ok(visible(one(root, 'entry-couple')) && visible(one(root, 'v2-skeleton__target')), 'back returns to the start');
+      assert.equal(one(root, 'v2-skeleton__target-input').value, '1985.12.24');
+    }
+    return { dom, storage: [...storage].filter(([key]) => key.startsWith('lumi:action:')) };
+  }
+  for (const face of ['friend', 'lover', 'work']) assert.deepEqual(await result(true, face), await result(false, face), face);
+});
+
+test('new start opens the preselected form, keeps a chosen relation, and starts a saved partner from the record', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true });
+  let root = renderV2CoupleSteps(person, date, { face: 'lover' });
+  await flush();
+  assert.ok(visible(one(root, 'v2-skeleton__target')));
+  choiceOf(root, 'lover').click();
+  assert.equal(choiceOf(root, 'lover').getAttribute('aria-pressed'), 'true');
+  assert.ok(visible(one(root, 'v2-skeleton__target')), 'a second tap keeps the relation and the form');
+  root = renderV2CoupleSteps(person, date, { face: 'friend', partner: { birth: '1985-12-24', hour: 9 } });
+  await flush();
+  assert.ok(!visible(one(root, 'v2-skeleton__target')), 'a saved partner needs no form');
+  choiceOf(root, 'friend').click();
+  await flush();
+  assert.equal(byClass(root, 'v2-step--4').length, 1);
+  assert.ok(!visible(one(root, 'entry-couple')));
+});
+
+test('new start keeps the two-person invite and the calendar day grid', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true, v2CoupleDoor: true });
+  const root = renderV2CoupleSteps(person, date);
+  await flush();
+  choiceOf(root, 'friend').click();
+  const invite = one(root, 'v2-steps__entry-link');
+  assert.ok(visible(invite));
+  assert.match(invite.getAttribute('href'), /^#\//);
+  // The screen's style sheet must not hide the invite or the day grid (the grid itself is checked in a browser).
+  const hidden = [...read('public/assets/entry-screens.css').matchAll(/([^{}]+)\{[^}]*display:\s*none[^}]*\}/g)].map(match => match[1]).join();
+  assert.doesNotMatch(hidden, /birth-picker|v2-steps__entry/);
+});

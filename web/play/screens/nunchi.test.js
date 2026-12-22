@@ -105,8 +105,9 @@ test('frames 92 and 93: start, the rules sheet, back', () => {
 });
 
 test('a walk of six rounds to the results', () => {
-  const nexts = [], painted = [];
+  const nexts = [], painted = [], decided = [];
   const s = open({
+    onDecide: () => decided.push(1),
     ending: {
       cards: 3,
       pairLine: () => '한 줄',
@@ -183,8 +184,21 @@ test('a walk of six rounds to the results', () => {
   s.tap('현우 님 결과');
   assert.equal(s.heading(), '현우 님은 3등이에요');
   assert.deepEqual(painted, [0, 2]);
+  assert.equal(s.button('다른 놀이를 고를게요'), undefined);
   s.tap('이어서 할 일을 정할게요');
-  assert.equal(s.exits.length, 1);
+  assert.deepEqual([decided.length, s.exits.length], [1, 0]);
+});
+
+test('frame 105 without a game to go on to offers the other games', () => {
+  const others = [], s = open({ count: 2, onOtherGame: () => others.push(1) });
+  s.next();
+  for (let round = 0; round < 6; round++) {
+    ['지우', '서연'].forEach((name, seat) => turn(s, name, WALK[round][seat]));
+    while (!/차례예요/.test(s.heading()) && !s.cls('sum').length) s.next();
+  }
+  assert.equal(s.button('이어서 할 일을 정할게요'), undefined);
+  s.tap('다른 놀이를 고를게요');
+  assert.equal(others.length, 1);
 });
 
 test('a dark cloud takes stars after the winner screen', () => {
