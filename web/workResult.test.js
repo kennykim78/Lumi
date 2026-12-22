@@ -163,6 +163,38 @@ test('school drawer opens and submits school mode while the work focus controls 
   assert.equal((workEntryHtml({}).match(/data-focus=/g) || []).length, 4);
 });
 
+test('entry text-load failure keeps the frame and back button and offers one retry', async () => {
+  await env();
+  const html = workEntryHtml({ loadFailed: true, selfName: 'n' });
+  assert.ok(html.includes('data-act="back"'));
+  assert.ok(html.includes('role="alert"'));
+  assert.ok(html.includes(t('v2steps.packMissing')));
+  assert.ok(html.includes(t('scenario.drawer.title')));
+  assert.equal(html.includes(t('scenario.drawer.help')), false);
+  assert.equal(/data-focus=|data-drawer=|data-act="submit"/.test(html), false);
+  const made = {};
+  const host = {
+    querySelector: selector => {
+      const act = selector.match(/data-act="([^"]+)"/)?.[1];
+      if (!act || !host.innerHTML.includes(`data-act="${act}"`)) return null;
+      return (made[act] ??= Object.assign(document.createElement('button'), { focus() { made.focused = act; } }));
+    },
+    querySelectorAll: () => [],
+  };
+  const calls = [];
+  mountWorkEntry(host, { loadFailed: true }, { onBack: () => calls.push('back'), onRetry: () => calls.push('retry') });
+  assert.equal(made.focused, 'retry');
+  made.back.click(); made.retry.click();
+  assert.deepEqual(calls, ['back', 'retry']);
+  assert.equal(made.retry.disabled, true);
+});
+
+test('narrow screens keep the drawer marker on its row', async () => {
+  await env();
+  await loadFlags('KR');
+  const html = workEntryHtml({ drawers: [{ key: 'collab', doText: 'a', avoidText: 'b' }] });
+  assert.ok(html.includes('column-gap:clamp(6px,3.2vw,12px)'));});
+
 test('Vietnamese flags stay off, legacy entry/result remain available, new labels do not fall back to Korean', async () => {
   const data = await env('vi');
   assert.equal(flag('v2Category4'), false);
