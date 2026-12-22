@@ -141,10 +141,12 @@ export async function copyToClipboard(text) {
     ta.setAttribute('readonly', '');
     ta.style.position = 'absolute';
     ta.style.left = '-9999px';
+    const previous = document.activeElement;
     document.body.appendChild(ta);
     ta.select();
     const ok = document.execCommand('copy');
     document.body.removeChild(ta);
+    previous?.focus?.({ preventScroll: true });
     return ok;
   } catch {
     return false;

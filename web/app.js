@@ -6778,6 +6778,7 @@ function renderPeople() {
         onFilterSelect: (v) => {
           state.filter = v;
           draw();
+          moduleEl.querySelector(`[data-act="filter"][data-value="${v}"]`)?.focus();
         },
       }
     );
@@ -6785,6 +6786,10 @@ function renderPeople() {
     if (flag('boardReplay')) placeHistoryEntry(moduleEl.querySelector('[data-act="add"]'), createHistoryEntry(t));
   };
   draw();
+  // A filter chip reached by Tab must be fully visible in its scrolling row.
+  wrap.addEventListener?.('focusin', (event) => {
+    if (event.target?.dataset?.act === 'filter') event.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  });
 
   // W4-3 pull-merge(best-effort·throw 0): 초대 완성분이 있으면 로컬 birth 갱신 후 목록 재렌더.
   pullMergeBirths().then((n) => { if (n > 0) draw(); }, () => {});
@@ -7118,11 +7123,11 @@ function renderPersonDetail(id) {
       // comp 4d 는 self 있음 전제 — self 없음은 모듈 미사용(100% 기존 경로 그대로).
       wrap.appendChild(detailBackNav());
       wrap.appendChild(personDetailHeader(displayName, fresh.relation, null, fresh.birth));
-      wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
+      wrap.appendChild(resolutionLadderSection(fresh, level, () => { draw(); focusScreen(); }));
       if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
-      wrap.appendChild(personTagsSection(fresh, () => draw()));
+      wrap.appendChild(personTagsSection(fresh, (tag) => { draw(); wrap.querySelector(`[data-tag="${tag}"]`)?.focus({ preventScroll: true }); }));
       // 신호 블록은 self 필요 → 인라인 게이트(강요 0 · getSoloUser 부산물 저장). 통과 시 재렌더.
-      wrap.appendChild(curiousSelfGate(() => draw()));
+      wrap.appendChild(curiousSelfGate(() => { draw(); focusScreen(); }));
       // self 없어도 함께한 모임 블록은 노출(닉네임 매칭 · self 불필요).
       const meet0 = personMeetupsSection(fresh);
       if (meet0) wrap.appendChild(meet0);
@@ -7189,9 +7194,9 @@ function renderPersonDetail(id) {
 
     // 아래는 comp 미정의(사용자 지시로 보존) — 사다리 잠금 표시·완성초대·성향태그·삭제.
     // ★ V6-3 순서 유지: 모듈(신호·스파크·모임·CTA) → 사다리/초대/태그 → 삭제.
-    wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));
+    wrap.appendChild(resolutionLadderSection(fresh, level, () => { draw(); focusScreen(); }));
     if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
-    wrap.appendChild(personTagsSection(fresh, () => draw()));
+    wrap.appendChild(personTagsSection(fresh, (tag) => { draw(); wrap.querySelector(`[data-tag="${tag}"]`)?.focus({ preventScroll: true }); }));
     wrap.appendChild(personDeleteSection(decodedId));
   };
   draw();
@@ -7395,6 +7400,7 @@ function personCompleteInviteSection(person, displayName) {
     if (!res || res.error || !res.token) {
       note.hidden = false;
       note.textContent = t('signal.invite.failed');
+      btn.focus();
       return;
     }
     // GA4: relation 만 — token·birth·태그 미유입(프라이버시).
@@ -7402,6 +7408,7 @@ function personCompleteInviteSection(person, displayName) {
     const link = completeUrlFor(person.id, res.token);
     mountInviteLink(linkSlot, link);
     btn.hidden = true; // 발급 후 버튼 숨김(링크·QR 노출)
+    linkSlot.querySelector?.('button')?.focus();
   });
 
   section.append(btn, linkSlot, note);
@@ -7464,13 +7471,14 @@ function personTagsSection(person, onChange) {
     const chip = el('button', 'btn btn--ghost tap' + (on ? ' is-selected' : ''), t('signal.tag.' + tag));
     chip.type = 'button';
     chip.setAttribute('aria-pressed', String(on));
+    chip.setAttribute('data-tag', tag);
     chip.addEventListener('click', () => {
       const set = new Set(current);
       if (set.has(tag)) set.delete(tag);
       else set.add(tag);
       // ★ 로컬 전용 저장 — 서버/공유/GA4/URL 미유입(제3자 주관 평가 격리).
       setPersonLocalFields(person.id, { tags: [...set] });
-      onChange();
+      onChange(tag);
     });
     chips.appendChild(chip);
   }
@@ -7531,8 +7539,16 @@ function personMeetupsSection(person) {
  * 인라인 편집기 · 삭제 2단계 확인)은 이 라우터가 기존 로직 그대로 그 슬롯에 주입한다.
  * ★ 저장 후 갱신은 부분 갱신(settingsRowRefresh)만 — mountSettings 전체 재마운트를 부르면
  *   편집기 슬롯(입력 중인 폼)까지 통째로 사라진다(입력값 유실 회귀 방지). */
+// Set before the reload that applies a new language, so focus returns to that row.
+const FOCUS_LANGUAGE_KEY = 'lumi:focus-language';
 function renderSettings() {
   const wrap = el('section', 'stack--loose stack');
+  try {
+    if (sessionStorage.getItem(FOCUS_LANGUAGE_KEY)) {
+      sessionStorage.removeItem(FOCUS_LANGUAGE_KEY);
+      setTimeout(() => wrap.querySelector('[data-row="language"]')?.focus({ preventScroll: true }), 0);
+    }
+  } catch { /* focus is best-effort */ }
   const moduleEl = el('div', 'settings-edit');
   wrap.appendChild(moduleEl);
 
@@ -7848,6 +7864,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       setLanguage(select.value);
       if (typeof location !== 'undefined' && typeof location.reload === 'function') {
         location.hash = '#/settings';
+        try { sessionStorage.setItem(FOCUS_LANGUAGE_KEY, '1'); } catch { /* focus is best-effort */ }
         location.reload();
       }
     });
@@ -7918,6 +7935,7 @@ async function restartAfterDataDeletion(cleared) {
     mount();
     window.scrollTo(0, 0);
   });
+  focusScreen();
   window.scrollTo(0, 0);
   if (cleared) toast(t('feedback.localDataDeleted'));
   else toast(t('error.generic'), {
@@ -9050,6 +9068,14 @@ function installHomeDayRefresh() {
   window.addEventListener('focus', refresh);
 }
 
+/** Moves keyboard focus to the screen root when the focused control was replaced. */
+function focusScreen() {
+  const root = document.getElementById('app');
+  if (!root?.focus) return;
+  root.setAttribute('tabindex', '-1');
+  root.focus({ preventScroll: true });
+}
+
 function mount() {
   if (_onboardingAfterDelete) return;
   const root = document.getElementById('app');
@@ -9062,7 +9088,10 @@ function mount() {
   syncMeetCalendarRoute(location.hash);
   const render = resolve(location.hash);
   _todayRendered = null;
+  const active = document.activeElement;
+  const hadFocus = !!active && active !== document.body && !!root.contains?.(active);
   root.replaceChildren(render());
+  if (hadFocus) focusScreen();
   _prevTabPath = here;
   updateTabBar(); // W1-1: 현재 화면으로 활성 탭 갱신
 }

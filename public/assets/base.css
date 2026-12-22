@@ -5232,3 +5232,15 @@ body.has-tabbar .install-banner {
   #app div:has(+ div > span + [data-act="copy"]) { flex-wrap: wrap; gap: var(--space-sm); }
   #app [data-role="days"] { gap: var(--space-xs); }
 }
+
+/* Screen root takes focus only so keyboard users are not dropped to the page body. */
+#app:focus { outline: none; }
+
+/* 240px: settings report labels and birth-hour select, saved-people rows and filter chips. */
+@media (max-width: 279px) {
+  #app .v2-report__flow-label { width: 100%; }
+  .settings-editor select.input { padding-inline: var(--space-sm) var(--space-xs); }
+  #app a[data-act="row"] { flex-wrap: wrap; }
+  #app a[data-act="row"] > div:nth-child(2) { flex: 1 1 120px !important; }
+}
+#app div:has(> [data-act="filter"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }

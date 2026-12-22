@@ -3,6 +3,62 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n    markOnboardedThisSession();\n    mountTabBar();\n    mount();\n    window.scrollTo(0, 0);\n  });\n  focusScreen();\n",
+        "  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n    markOnboardedThisSession();\n    mountTabBar();\n    mount();\n    window.scrollTo(0, 0);\n  });\n"
+      ],
+      [
+        "        location.hash = '#/settings';\n        try { sessionStorage.setItem(FOCUS_LANGUAGE_KEY, '1'); } catch { /* focus is best-effort */ }\n        location.reload();\n",
+        "        location.hash = '#/settings';\n        location.reload();\n"
+      ],
+      [
+        "    mountInviteLink(linkSlot, link);\n    btn.hidden = true; // 발급 후 버튼 숨김(링크·QR 노출)\n    linkSlot.querySelector?.('button')?.focus();\n",
+        "    mountInviteLink(linkSlot, link);\n    btn.hidden = true; // 발급 후 버튼 숨김(링크·QR 노출)\n"
+      ],
+      [
+        "      note.textContent = t('signal.invite.failed');\n      btn.focus();\n      return;\n    }\n    // GA4: relation 만",
+        "      note.textContent = t('signal.invite.failed');\n      return;\n    }\n    // GA4: relation 만"
+      ],
+      [
+        "      setPersonLocalFields(person.id, { tags: [...set] });\n      onChange(tag);\n",
+        "      setPersonLocalFields(person.id, { tags: [...set] });\n      onChange();\n"
+      ],
+      [
+        "    chip.setAttribute('aria-pressed', String(on));\n    chip.setAttribute('data-tag', tag);\n    chip.addEventListener('click', () => {\n      const set = new Set(current);\n",
+        "    chip.setAttribute('aria-pressed', String(on));\n    chip.addEventListener('click', () => {\n      const set = new Set(current);\n"
+      ],
+      [
+        "    wrap.appendChild(resolutionLadderSection(fresh, level, () => { draw(); focusScreen(); }));\n    if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));\n    wrap.appendChild(personTagsSection(fresh, (tag) => { draw(); wrap.querySelector(`[data-tag=\"${tag}\"]`)?.focus({ preventScroll: true }); }));\n    wrap.appendChild(personDeleteSection(decodedId));\n  };\n",
+        "    wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));\n    if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));\n    wrap.appendChild(personTagsSection(fresh, () => draw()));\n    wrap.appendChild(personDeleteSection(decodedId));\n  };\n"
+      ],
+      [
+        "// Set before the reload that applies a new language, so focus returns to that row.\nconst FOCUS_LANGUAGE_KEY = 'lumi:focus-language';\nfunction renderSettings() {\n  const wrap = el('section', 'stack--loose stack');\n  try {\n    if (sessionStorage.getItem(FOCUS_LANGUAGE_KEY)) {\n      sessionStorage.removeItem(FOCUS_LANGUAGE_KEY);\n      setTimeout(() => wrap.querySelector('[data-row=\"language\"]')?.focus({ preventScroll: true }), 0);\n    }\n  } catch { /* focus is best-effort */ }\n",
+        "function renderSettings() {\n  const wrap = el('section', 'stack--loose stack');\n"
+      ],
+      [
+        "      wrap.appendChild(curiousSelfGate(() => { draw(); focusScreen(); }));\n      // self 없어도",
+        "      wrap.appendChild(curiousSelfGate(() => draw()));\n      // self 없어도"
+      ],
+      [
+        "      wrap.appendChild(resolutionLadderSection(fresh, level, () => { draw(); focusScreen(); }));\n      if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));\n      wrap.appendChild(personTagsSection(fresh, (tag) => { draw(); wrap.querySelector(`[data-tag=\"${tag}\"]`)?.focus({ preventScroll: true }); }));\n",
+        "      wrap.appendChild(resolutionLadderSection(fresh, level, () => draw()));\n      if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));\n      wrap.appendChild(personTagsSection(fresh, () => draw()));\n"
+      ],
+      [
+        "  draw();\n  // A filter chip reached by Tab must be fully visible in its scrolling row.\n  wrap.addEventListener?.('focusin', (event) => {\n    if (event.target?.dataset?.act === 'filter') event.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });\n  });\n\n  // W4-3 pull-merge(best-effort·throw 0): 초대 완성분이 있으면",
+        "  draw();\n\n  // W4-3 pull-merge(best-effort·throw 0): 초대 완성분이 있으면"
+      ],
+      [
+        "        onFilterSelect: (v) => {\n          state.filter = v;\n          draw();\n          moduleEl.querySelector(`[data-act=\"filter\"][data-value=\"${v}\"]`)?.focus();\n        },\n",
+        "        onFilterSelect: (v) => {\n          state.filter = v;\n          draw();\n        },\n"
+      ],
+      [
+        "  _todayRendered = null;\n  const active = document.activeElement;\n  const hadFocus = !!active && active !== document.body && !!root.contains?.(active);\n  root.replaceChildren(render());\n  if (hadFocus) focusScreen();\n",
+        "  _todayRendered = null;\n  root.replaceChildren(render());\n"
+      ],
+      [
+        "/** Moves keyboard focus to the screen root when the focused control was replaced. */\nfunction focusScreen() {\n  const root = document.getElementById('app');\n  if (!root?.focus) return;\n  root.setAttribute('tabindex', '-1');\n  root.focus({ preventScroll: true });\n}\n\nfunction mount() {\n  if (_onboardingAfterDelete) return;\n",
+        "function mount() {\n  if (_onboardingAfterDelete) return;\n"
+      ],
+      [
         "\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        /* ★누르는 순간 그 사람을 메모리 손에 쥐여 준다(주소에 생일 0 · 저장 0 · 네트워크 0) — 이동은 링크가 한다.\n           돌아올 면(DOM)은 잡지 않는다(null) · 돌아갈 곳 = 4d(held.back) · 상대 보기를 떠나면 손을 놓는다(home 빈 글자). */\n        onOpenCurious: () => {\n          if (curiousHold) holdCoupleScene(`person:${decodedId}`, null, '', CURIOUS_ENTRY_HASH, curiousHold);\n        },\n        onCopyMent: () => {\n          if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {\n            copyToClipboard(ctx.signal.ment);\n            track('action_ment_copy', { category: fresh.relation === 'work' ? 'work' : 'friend' });\n          }\n        },\n        onOpenReport: () => {\n          // ★0329 §2-8 — `reportCta` 의 박스 안 「← 다시 보기」는 **박스 자신**(`box.hidden`)만 닫는다\n          //   (`reportCta` 는 `hooks.onPreviewBack` 없이 호출돼 바깥 `reportSlot` 을 모른다).\n          //   그래서 가드가 `reportSlot.hidden` 만 보면 그 뒤로는 늘 \"이미 열려 있다\"로 읽혀 다시 안 열렸다.\n          //   박스 자체의 숨김도 같이 봐야 재열람이 된다.\n          const builtBox = reportSlot.dataset.built ? reportSlot.firstElementChild : null;\n          if (reportSlot.hidden || (builtBox && builtBox.hidden)) {\n            if (!reportSlot.dataset.built) {\n              const tp = personFromRaw(fresh);\n              const ctxDate = todayStr();\n              const pairKey = pairKeyHex(self.id, tp.id, ctxDate);\n              reportSlot.appendChild(reportCta(pairKey, { a: self, b: tp, ctx: ctxDate, situation: null }));\n              reportSlot.dataset.built = '1';\n            }\n            reportSlot.hidden = false;\n            const box = reportSlot.firstElementChild;\n            if (box) box.hidden = false;\n            // ★0326 §3-① 표시 신호 — 누르는 순간 펼쳐 보인다(핀은 한 번 · 재펼침은 no-op).\n            if (box && typeof box.__reportShown === 'function') box.__reportShown();\n            reportSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });\n          }\n        },\n      });\n      if (focusAddedPerson === decodedId) {\n        focusAddedPerson = null;\n        setTimeout(() => moduleEl.querySelector('[data-act=\"back\"]')?.focus({ preventScroll: true }), 0);\n      }\n",
         "\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        /* ★누르는 순간 그 사람을 메모리 손에 쥐여 준다(주소에 생일 0 · 저장 0 · 네트워크 0) — 이동은 링크가 한다.\n           돌아올 면(DOM)은 잡지 않는다(null) · 돌아갈 곳 = 4d(held.back) · 상대 보기를 떠나면 손을 놓는다(home 빈 글자). */\n        onOpenCurious: () => {\n          if (curiousHold) holdCoupleScene(`person:${decodedId}`, null, '', CURIOUS_ENTRY_HASH, curiousHold);\n        },\n        onCopyMent: () => {\n          if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {\n            copyToClipboard(ctx.signal.ment);\n            track('action_ment_copy', { category: fresh.relation === 'work' ? 'work' : 'friend' });\n          }\n        },\n        onOpenReport: () => {\n          // ★0329 §2-8 — `reportCta` 의 박스 안 「← 다시 보기」는 **박스 자신**(`box.hidden`)만 닫는다\n          //   (`reportCta` 는 `hooks.onPreviewBack` 없이 호출돼 바깥 `reportSlot` 을 모른다).\n          //   그래서 가드가 `reportSlot.hidden` 만 보면 그 뒤로는 늘 \"이미 열려 있다\"로 읽혀 다시 안 열렸다.\n          //   박스 자체의 숨김도 같이 봐야 재열람이 된다.\n          const builtBox = reportSlot.dataset.built ? reportSlot.firstElementChild : null;\n          if (reportSlot.hidden || (builtBox && builtBox.hidden)) {\n            if (!reportSlot.dataset.built) {\n              const tp = personFromRaw(fresh);\n              const ctxDate = todayStr();\n              const pairKey = pairKeyHex(self.id, tp.id, ctxDate);\n              reportSlot.appendChild(reportCta(pairKey, { a: self, b: tp, ctx: ctxDate, situation: null }));\n              reportSlot.dataset.built = '1';\n            }\n            reportSlot.hidden = false;\n            const box = reportSlot.firstElementChild;\n            if (box) box.hidden = false;\n            // ★0326 §3-① 표시 신호 — 누르는 순간 펼쳐 보인다(핀은 한 번 · 재펼침은 no-op).\n            if (box && typeof box.__reportShown === 'function') box.__reportShown();\n            reportSlot.scrollIntoView({ behavior: 'smooth', block: 'start' });\n          }\n        },\n      });\n"
       ],
@@ -23,7 +79,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "6acade7b098b5db2392a7ca3017a4a17e0301f1355092a17fddf2c78b1843e69"
+    "afterSha256": "1d1b5880698ff669c44754483b580d345827a4aee95387df6e6d5f6694fcb1a2"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -103,6 +159,10 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        "  #app [data-role=\"days\"] { gap: var(--space-xs); }\n}\n\n/* Screen root takes focus only so keyboard users are not dropped to the page body. */\n#app:focus { outline: none; }\n\n/* 240px: settings report labels and birth-hour select, saved-people rows and filter chips. */\n@media (max-width: 279px) {\n  #app .v2-report__flow-label { width: 100%; }\n  .settings-editor select.input { padding-inline: var(--space-sm) var(--space-xs); }\n  #app a[data-act=\"row\"] { flex-wrap: wrap; }\n  #app a[data-act=\"row\"] > div:nth-child(2) { flex: 1 1 120px !important; }\n}\n#app div:has(> [data-act=\"filter\"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }\n",
+        "  #app [data-role=\"days\"] { gap: var(--space-xs); }\n}\n"
+      ],
+      [
         ".v2-today-result__heading > svg { position: static; }\n}\n\n/* 240px: saved-person screen. The suggested message takes its own line above the copy button, and the score wraps under its label. */\n@media (max-width: 279px) {\n  #app div:has(> span + [data-act=\"copy\"]) { flex-wrap: wrap; }\n  #app div:has(> [data-act=\"copy\"]) > span:first-child { flex-basis: 100% !important; }\n  #app div:has(+ div > span + [data-act=\"copy\"]) { flex-wrap: wrap; gap: var(--space-sm); }\n  #app [data-role=\"days\"] { gap: var(--space-xs); }\n}\n",
         ".v2-today-result__heading > svg { position: static; }\n}\n"
       ],
@@ -131,7 +191,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "aabbed247a040499d628969f08656be66358fff51e24944f13b6bcbbe7888024"
+    "afterSha256": "12ea5a4217452d188d84512b0649bcc62b6e1819780ee27702c62d19abeaa29f"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
