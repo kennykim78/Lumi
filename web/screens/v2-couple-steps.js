@@ -638,6 +638,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     current = them;                                     // ★「상대의 오늘 보기 ›」가 넘길 상대(메모리만 · 0336 §2-2 ①)
     currentName = labels.them;
     const again = resumed;                              // only the first start of this screen can be the kept chat
+    const byItself = atMount;
     resumed = false;
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(ALT_PACK),
       /* 내일 예고 문장 팩 — 한국어만 · 두 사람 방 안에서는 안 쓴다. 못 실으면 그 한 줄만 빠진다. */
@@ -670,6 +671,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
          앞 판은 관계 고르기·걸음 위에 상대 칸이 그대로 남았다(컴프 7e ①→③→④ 는 다른 장). 뒤로 가면 되돌린다(입력 보존). */
       form.hidden = true;
+      holdBrowserBack(byItself);
       /* New start (v2CoupleStart): the relation choices stand above the form and leave with it. */
       for (const node of Array.from(body.children)) if (node.getAttribute?.('data-couple-inline') === 'true') node.hidden = true;
       steps.textContent = '';
@@ -995,6 +997,38 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     head.appendChild(chip);
   };
 
+  /* The result steps back to where this screen starts (relation choices or the form), with the input kept. */
+  const toStart = () => {
+    if (entryEnabled) { entry.el.hidden = false; form.hidden = true; } else form.hidden = false;
+    picker.hidden = true;
+    steps.textContent = '';
+    setRail(0, 0);
+    setHeadChip(null);
+  };
+  /* The browser's Back does the same as the head button. While steps show, one extra history entry with the same
+     address stands above the form: Back pops it and no route changes. A room has its own way back. */
+  const marked = () => history.state?.coupleSteps === true;
+  let stepsHash = null;
+  const onPop = () => {
+    if (marked() || !root.isConnected || location.hash !== stepsHash) return;
+    window.removeEventListener('popstate', onPop);
+    toStart();
+  };
+  /* A start the screen makes by itself (partner in the address, the chat kept over a reload) adds no entry, so
+     Back still leaves to the screen before; after a reload the entry is already there and is only listened for. */
+  let atMount = true;
+  const holdBrowserBack = (byItself) => {
+    if (room || typeof history === 'undefined' || !history.pushState || byItself && !marked()) return;
+    stepsHash = location.hash;
+    if (!marked()) history.pushState({ coupleSteps: true }, '');
+    window.addEventListener('popstate', onPop);
+  };
+  const dropBrowserBack = () => {
+    if (stepsHash === null) return;
+    window.removeEventListener('popstate', onPop);
+    if (marked()) history.back();
+  };
+
   /* ★뒤로 — 결과 걸음(고르기 · 걸음)이면 상대 칸으로(입력은 그대로) · 칸이면 문으로. */
   back.addEventListener('click', () => {
     /* ★방 안 — 상대 칸이 없다: 걸음 → 관계 고르기(다시 고를 수 있다 · 면 저장 0) → 방을 떠난다(onLeave · 막다른 길 0). */
@@ -1009,22 +1043,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       room.onLeave();
       return;
     }
-    if (entryEnabled) {
-      if (!entry.el.hidden) { location.hash = COUPLE_BACK_HASH; return; }
-      entry.el.hidden = false;
-      form.hidden = true;
-      picker.hidden = true;
-      steps.textContent = '';
-      setRail(0, 0);
-      setHeadChip(null);
-      return;
-    }
-    if (form.hidden) {
-      form.hidden = false;
-      picker.hidden = true;
-      steps.textContent = '';
-      setRail(0, 0);
-      setHeadChip(null);
+    if (entryEnabled ? entry.el.hidden : form.hidden) {
+      toStart();
+      dropBrowserBack();
       return;
     }
     location.hash = COUPLE_BACK_HASH;
@@ -1083,6 +1104,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });
   }
 
+  atMount = false;
   return root;
 }
 

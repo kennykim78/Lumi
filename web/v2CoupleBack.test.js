@@ -125,6 +125,20 @@ async function walkCouple(browser, base) {
         backTag: back ? back.tagName : null,
       };
     });
+    /* The browser's own Back does what the head button does: from a step to the form, still on this route. */
+    await page.goBack();
+    await page.waitForTimeout(200);
+    const browserBack = await page.evaluate(() => ({
+      hash: location.hash,
+      form: !!document.querySelector('.v2-steps--couple .v2-skeleton__target')?.offsetParent,
+      kept: document.querySelector('#v2c-target')?.value,
+      steps: document.querySelectorAll('.v2-steps--couple [data-couple-step]').length,
+    }));
+    if (browserBack.hash !== COUPLE_HASH || !browserBack.form) return { atPicker, atStep1, browserBack };
+    await page.locator('.v2-skeleton__go').click();
+    await page.locator('.v2-steps__face[data-face="lover"]').click();
+    await page.locator('.v2-steps__picker .v2-steps__face-start').click();
+    await page.locator('.v2-step--1').waitFor({ state: 'visible', timeout: 20000 });
     await page.locator('.v2-steps--couple .v2-steps__back').click();
     const back1 = await page.evaluate(() => {
       const root = document.querySelector('.v2-steps--couple');
@@ -146,7 +160,7 @@ async function walkCouple(browser, base) {
     await page.locator('.v2-steps--couple .v2-steps__back').click();
     await page.waitForTimeout(200);
     const back2 = await page.evaluate(() => location.hash);
-    return { atPicker, atStep1, back1, again, back2 };
+    return { atPicker, atStep1, browserBack, back1, again, back2 };
   } finally {
     await ctx.close();
   }
@@ -242,6 +256,12 @@ test('K3 ★★궁합 — 뒤로 = 단추 · 걸음 → 상대 칸(입력 보존
   assert.equal(couple.back1.kept, TARGET.birth.replace(/-/g, '.'), '★돌아온 칸의 입력이 지워졌다');
   assert.deepEqual(couple.again, { faces: 3, skips: 1 }, '★다시 「다음」을 누르자 고르는 자리가 쌓였다');
   assert.equal(couple.back2, DOOR_HASH, `★칸에서 뒤로가 문으로 안 간다(${couple.back2})`);
+});
+
+test('K4 browser Back from a couple step returns to the form with the input kept', OPTS, async () => {
+  const { couple } = await walkAll();
+  assert.deepEqual(couple.browserBack,
+    { hash: COUPLE_HASH, form: true, kept: TARGET.birth.replace(/-/g, '.'), steps: 0 });
 });
 
 test('Q1 ★★상대 보기 — 결과에서 입력 칸 안 보임 · 「궁합 걸음으로」 = 단추(7f 글자) → 궁합 면', OPTS, async () => {

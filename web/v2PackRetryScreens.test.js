@@ -108,3 +108,18 @@ test("today's friend chat after a reload: retry brings the chat back, not the st
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('work: after submit, keyboard focus is on the new screen, not on the page body', async () => {
+  for (const key of ['focus', 'school', 'present']) {
+    const { ctx, page, errors } = await open('#/today?s=work', 'none', false);
+    if (key === 'school') await page.click('[data-tab="school"]');
+    await page.click(`[data-drawer="${key}"] [data-role="face"]`);
+    await page.click(`[data-more="${key}"]`);
+    await page.waitForSelector(`[data-more="${key}"]`, { state: 'hidden' });
+    await page.waitForTimeout(600);
+    const focused = await page.evaluate(() => `${document.activeElement?.tagName} .${document.activeElement?.className} ${document.activeElement?.getAttribute('data-anchor') || ''}`);
+    assert.ok(!focused.startsWith('BODY'), `${key}: ${focused}`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
