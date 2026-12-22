@@ -657,7 +657,14 @@ function showScenarioMissing(resultSlot, onRetry) {
     retry.disabled = true;
     onRetry();
   });
-  resultSlot.replaceChildren(note, retry);
+  // A result view's slot carries its own back: the error state must not be a dead end.
+  let back = null;
+  if (typeof resultSlot.__back === 'function') {
+    back = el('button', 'btn btn--ghost tap', t('common.backToForm'));
+    back.type = 'button';
+    back.addEventListener('click', () => resultSlot.__back());
+  }
+  resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));
   retry.focus();
 }
 
@@ -728,8 +735,11 @@ function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
 
   let inputNodes = [];
   const revealed = () => !view.hidden;
+  let opener = null; // the form control that opened the result; back() returns focus to it
 
   const reveal = (summary) => {
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    if (view.hidden && active && active !== document.body) opener = active;
     // reveal 시점의 wrap 자식(결과 뷰 제외) = 입력 뷰 → 일괄 숨김(폼·CTA·note·픽커·서브진입 버튼).
     inputNodes = Array.from(wrap.children).filter((n) => n !== view);
     inputNodes.forEach((n) => {
@@ -756,8 +766,14 @@ function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
     });
     if (onBack) onBack();
     scrollToTop();
+    if (opener?.isConnected && !opener.disabled) {
+      opener.focus({ preventScroll: true });
+      // Keyboard users must see where they landed; pointer users stay at the top.
+      if (opener.matches?.(':focus-visible')) opener.scrollIntoView({ block: 'nearest' });
+    }
   };
   backBtn.addEventListener('click', back);
+  resultSlot.__back = back;
 
   return { resultSlot, reveal, back, isRevealed: revealed, head: headApi };
 }
@@ -4556,7 +4572,9 @@ function renderCouple(query = {}) {
     rv.reveal(`${a.display} · ${situationLabel(situation) || t('couple.title')}`);
     // id 파생 = 원시 nickname(a.nickname)만 · 표시명(a.display)은 별도 전달(id 미진입).
     await startSoftLock({ birth: a.birth, nickname: a.nickname }, resultSlot, situation, a.display, {
-      onBack: rv.back, // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0)
+      // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0). The opener stays
+      // disabled once a room exists, so focus goes to the form's main button instead.
+      onBack: () => { rv.back(); if (softBtn.disabled) cta.focus({ preventScroll: true }); },
       // No room was made: unlock the form so it can be submitted again.
       onFail: () => { softStarted = false; softBtn.disabled = false; inputB.el.hidden = false; },
     });
