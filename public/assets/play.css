@@ -45,6 +45,74 @@
 .play-root.phone--night .back { border-color: transparent; background: var(--mascot-moon-ink); color: var(--on-primary); }
 .play-root.phone--night .tag { background: var(--mascot-moon-ink); color: var(--on-primary); }
 .play-root.phone--night .btn { border-color: var(--wood); background: var(--wood); color: var(--text); font-weight: 600; }
+.play-root .btn:disabled { cursor: default; opacity: .5; }
+
+/* Game list and setup (frames 1-5, 134). */
+.play-root .art { display: flex; justify-content: center; }
+.play-root .tier { margin: 4px 0 -8px; font-size: 17px; line-height: 26px; font-weight: 600; }
+.play-root .games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }
+.play-root .game b { margin-top: 4px; font-size: 16px; line-height: 23px; font-weight: 600; }
+.play-root .game small { color: var(--muted); font-size: 13px; line-height: 19px; }
+.play-root .game--top { background: var(--primary-soft); border-color: transparent; }
+.play-root .cnt { position: absolute; left: 8px; top: 8px; padding: 0 8px; border-radius: 999px; background: var(--alt); color: var(--muted); font-size: 12px; line-height: 20px; font-weight: 600; }
+.play-root .game--top .cnt { background: var(--surface); }
+.play-root .own { position: absolute; right: 8px; top: 8px; display: flex; align-items: center; gap: 3px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 12px; line-height: 20px; font-weight: 600; }
+.play-root .game:disabled { cursor: default; background: var(--alt); border-color: transparent; }
+.play-root .game:disabled > svg { opacity: .4; filter: grayscale(1); }
+.play-root .game:disabled b { color: var(--muted); }
+.play-root .game:disabled .cnt { display: none; }
+.play-root .wide { display: flex; flex-direction: column; gap: 12px; }
+.play-root .tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 170px; padding: 16px 10px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface); color: var(--text); }
+.play-root .tile b { font-size: 16px; font-weight: 600; }
+.play-root .names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .names > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+.play-root .name { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 112px; padding: 10px 6px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); color: var(--text); }
+.play-root .name b { font-weight: 600; }
+.play-root .name small { color: var(--primary); font-size: 13px; line-height: 18px; font-weight: 600; }
+.play-root .list { display: flex; flex-direction: column; gap: 10px; }
+.play-root .list button { display: flex; align-items: center; gap: 16px; min-height: 80px; padding: 12px 20px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); text-align: left; }
+.play-root .list b { font-size: 17px; font-weight: 600; }
+.play-root .spicy { align-self: stretch; display: flex; align-items: center; gap: 10px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.play-root .spicy b { flex: 1; font-weight: 600; }
+.play-root .togb { display: grid; place-items: center; min-width: 48px; min-height: 44px; padding: 0; border: 0; background: none; }
+.play-root .tog { display: block; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--border-strong); }
+.play-root .tog::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); }
+.play-root .tog.on { background: var(--primary); }
+.play-root .tog.on::after { left: auto; right: 3px; }
+
+/* Idle motion of the art (art/base.js). `--d` staggers a piece; the art sets it inline. */
+.play-root { --d: 0s; }
+.play-root :is(.mv, .eye, .look, .hop, .flick, .beat, .spark, .rock, .spin, .wig, .turn) { transform-box: fill-box; }
+.play-root .mv { transform-origin: 50% 100%; animation: play-sway 3.8s ease-in-out var(--d) infinite; }
+.play-root .eye { transform-origin: center; animation: play-blink 4.3s linear var(--d) infinite; }
+.play-root .look { animation: play-look 5s ease-in-out infinite; }
+.play-root .hop { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out var(--d) infinite; }
+.play-root .flick { animation: play-flick 2.6s ease-in-out infinite; }
+.play-root .beat { transform-origin: center; animation: play-beat 1.5s ease-in-out var(--d) infinite; }
+.play-root .spark { transform-origin: center; animation: play-spark .5s ease-in-out infinite; }
+.play-root .rock { transform-origin: center; animation: play-rock 4.6s ease-in-out infinite; }
+.play-root .spin { transform-origin: center; animation: play-spin 24s linear infinite; }
+.play-root .wig { transform-origin: 50% 100%; animation: play-wig 2.8s ease-in-out infinite; }
+.play-root .turn { transform-origin: center; animation: play-turn 5s ease-in-out infinite; }
+.play-root .names .mv { animation-duration: 4.8s; }
+.play-root :is(.tile, .list button) > svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root :is(.tile, .list button):nth-child(2) > svg { animation-delay: 1s; }
+.play-root :is(.tile, .list button):nth-child(3) > svg { animation-delay: 2s; }
+
+@keyframes play-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg) translateY(-1px); } }
+@keyframes play-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes play-look { 0%, 30%, 100% { transform: none; } 38%, 55% { transform: translateX(-4px); } 63%, 85% { transform: translateX(3px); } }
+@keyframes play-hop { 0%, 55%, 100% { transform: none; } 10% { transform: scale(1.05, .94); } 28% { transform: translateY(-7px) scale(.98, 1.03); } 46% { transform: scale(1.03, .97); } }
+@keyframes play-flick { 0%, 100% { opacity: .3; } 45% { opacity: .2; } 55% { opacity: .38; } }
+@keyframes play-beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.13); } 35% { transform: scale(.98); } }
+@keyframes play-spark { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.35) rotate(22deg); } }
+@keyframes play-rock { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes play-spin { to { transform: rotate(360deg); } }
+@keyframes play-wig { 0%, 55%, 100% { transform: none; } 62%, 74% { transform: rotate(-7deg); } 68%, 80% { transform: rotate(7deg); } }
+@keyframes play-turn { 0%, 70% { transform: none; } 90%, 100% { transform: rotate(180deg); } }
+@keyframes play-nudge { 0%, 14%, 100% { transform: none; } 4% { transform: rotate(-7deg) scale(1.06); } 9% { transform: rotate(6deg) scale(1.06); } }
 
 @media (prefers-reduced-motion: reduce) {
   .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
