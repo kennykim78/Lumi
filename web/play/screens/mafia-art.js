@@ -2,10 +2,10 @@
  * Extracted from the approved mockup (2026-12-22_mock-group.html), not redrawn. No ids, no words. */
 import { face } from '../art/base.js';
 
-const svg = (w0, h0, width, height, body) =>
+export const svg = (w0, h0, width, height, body) =>
   `<svg viewBox="0 0 ${w0} ${h0}" width="${width}" height="${height}" aria-hidden="true">${body}</svg>`;
 
-const ROLES = {
+export const ROLES = {
   mafia: '<path d="M14 132Q16 92 60 92t46 40Z" fill="var(--mascot-block-ink)"/><path d="M47 93l13 22 13-22Z" fill="var(--surface)"/>'
     + '<path d="M57 98h6l3 20-6 7-6-7Z" fill="var(--d-i)"/><path d="M47 92 40 104l14 14ZM73 92l7 12-14 14Z" fill="var(--mascot-moon-ink)"/>'
     + '<circle cx="60" cy="63" r="31" fill="var(--mascot-moon-body)"/>'

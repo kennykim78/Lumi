@@ -1,4 +1,4 @@
-/* Mafia game, frames 30-44, 50, 51 and 54 of the approved mockup. Colours are tokens of play-tokens.css.
+/* Mafia game, frames 30-58 of the approved mockup. Colours are tokens of play-tokens.css.
  * The role cards share one ground and one size, so nobody can tell them apart from afar. */
 
 .play-root .h h3 { white-space: pre-line; }
@@ -25,7 +25,9 @@
 /* Scenes and the deal (frames 32-34) have no header. */
 .play-root.pm-bare .head { display: none; }
 .play-root .scene { margin: -22px -20px 0; }
+.play-root .scene--day { margin-top: 0; }
 .play-root .scene > svg { width: 100%; height: auto; overflow: hidden; }
+.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
 .play-root :is(.deal, .duck, .peekup) { transform-box: fill-box; }
 .play-root .deal { transform-origin: 50% 100%; animation: play-mafia-deal 3.4s ease-out var(--d) infinite; }
 .play-root .duck { animation: play-mafia-duck 4.6s ease-in-out var(--d) infinite; }
@@ -42,6 +44,40 @@
 .play-root .names--3 .name { min-height: 100px; }
 .play-root .names--3 > :last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
 
+/* Mornings and votes (frames 45-49, 52, 53, 55). */
+.play-root .clue { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--a-t); }
+.play-root .clue svg { flex: none; }
+.play-root .clue > svg { animation: play-rockabit 2.6s ease-in-out infinite; }
+.play-root .clue p { font-weight: 600; white-space: pre-line; }
+.play-root .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .tile--tall { min-height: 220px; }
+.play-root .votes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.play-root .votes b { font-size: 18px; font-weight: 600; color: var(--primary); }
+.play-root .votes .mv { animation-duration: 4.8s; }
+.play-root .faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.play-root .faces > span { display: flex; }
+.play-root .flows { display: flex; flex-direction: column; gap: 8px; }
+.play-root .flow { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.play-root .flow > span { display: flex; }
+
+/* The end (frames 56-58). */
+.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-mafia-cf 2.8s ease-in-out var(--d) infinite; }
+.play-root :is(.box > h4, .reveal, .line6, .tl) .pic { display: flex; }
+.play-root .reveal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.play-root .reveal > span { display: flex; flex-direction: column; align-items: center; padding: 10px 4px 8px; border-radius: 18px; background: var(--b-t); }
+.play-root .reveal b { margin-top: 4px; font-weight: 600; }
+.play-root .reveal small { color: var(--muted); font-size: 13px; line-height: 18px; }
+.play-root .line6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.play-root .line6 > span { display: flex; flex-direction: column; align-items: center; padding: 8px 2px 6px; border-radius: 14px; background: var(--b-t); font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .line6 b { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--text); }
+.play-root .line6 .out { opacity: 1; background: var(--d-t); }
+.play-root .tl { display: flex; flex-direction: column; }
+.play-root .tl li { position: relative; display: grid; grid-template-columns: 32px 1fr 36px; gap: 12px; align-items: center; min-height: 52px; }
+.play-root .tl li + li::before { content: ""; position: absolute; left: 15px; top: -11px; height: 22px; border-left: 2px dashed var(--border-strong); }
+.play-root .tl small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .tl b { display: block; font-weight: 600; line-height: 21px; }
+
+@keyframes play-mafia-cf { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }
 @keyframes play-mafia-deal { 0% { transform: translateY(40px) scale(.7); opacity: 0; } 14% { transform: translateY(-8px); } 20%, 94% { transform: none; opacity: 1; } 100% { opacity: 0; } }
 @keyframes play-mafia-duck { 0%, 52%, 100% { transform: none; } 64%, 80% { transform: translateY(24px); } 88% { transform: translateY(-3px); } }
 @keyframes play-mafia-peekup { 0%, 40%, 100% { transform: none; } 50%, 62% { transform: translateY(74px); } 74% { transform: translateY(30px) rotate(-7deg); } 86% { transform: translateY(-4px) rotate(3deg); } }
