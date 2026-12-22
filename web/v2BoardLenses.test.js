@@ -337,3 +337,55 @@ test('D12 ★그 렌즈가 **안 서면** 밴드도 안 선다(규약 7) — 차
   assert.ok(byLens.pair.band, '★렌즈 ① 마저 안 선다 — 표본이 잘못됐다');
   assert.ok(byLens.pair.signal, '★렌즈 ① 신호가 비었다');
 });
+
+/* Board pack fails to load: the form and its input stay, and one tap on retry reads it again. Chromium, mock server. */
+let noBrowser = false;
+try { await import('playwright'); } catch { noBrowser = 'playwright is not installed'; }
+
+test('board lenses: a failed pack keeps the input and offers retry', { skip: noBrowser, timeout: 120000 }, async () => {
+  const { createServer } = await import('node:http');
+  const { extname } = await import('node:path');
+  const { handleMockApi } = await import('../tools/mock-api.mjs');
+  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css' };
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://x');
+    if (await handleMockApi(req, res, url)) return;
+    let body;
+    try { body = readFileSync(join(ROOT, decodeURIComponent(url.pathname))); } catch { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': mime[extname(url.pathname)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const browser = await (await import('playwright')).chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    let down = true;
+    await page.route('**/_v2/board.json', (route) => (down ? route.fulfill({ status: 500, body: '' }) : route.continue()));
+    await page.goto(`http://127.0.0.1:${server.address().port}/public/join.html`);
+    await page.evaluate(async () => {
+      const { renderV2BoardLenses } = await import('/web/screens/v2-board-lenses.js');
+      document.body.replaceChildren(renderV2BoardLenses({ birth: '1990-05-17' }, '2026-10-23'));
+    });
+    await page.fill('#v2b-member1', '19920304');
+    await page.fill('#v2b-member2', '19881111');
+    await page.fill('#v2b-name1', 'mina');
+    await page.click('.v2-skeleton__go');
+    const retry = page.locator('[data-act="v2-pack-retry"]');
+    await retry.waitFor();
+    assert.equal(await page.locator('.v2-skeleton__target').isVisible(), true, 'the form stays');
+    assert.equal(await page.inputValue('#v2b-name1'), 'mina');
+    down = false;
+    await retry.click();
+    await page.waitForSelector('.v2-board__ask');
+    assert.equal(await retry.count(), 0);
+    assert.equal(await page.locator('.v2-skeleton__target').isVisible(), false);
+    assert.ok((await page.locator('.v2-board__faces').textContent()).includes('mina'), 'input reached the result');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
