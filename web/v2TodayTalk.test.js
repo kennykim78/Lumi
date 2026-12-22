@@ -49,10 +49,11 @@ function questions(root,{size=false}={}) {
   one(talk(root),'v2-talk__skip-tool').click();
   shuffle(root);
 }
+const flip = root => one(one(talk(root),'v2-talk__active'),'rc41-flip').click();
 function finish(root,ctx,onRead=()=>{}) {
   one(talk(root),'v2-talk__auto').click();
-  for(let i=0;i<2;i++){ ctx.mock.timers.tick(3000); onRead(); one(talk(root),'rc41-next-card').click(); }
-  ctx.mock.timers.tick(3000); onRead(); one(talk(root),'v2-talk__done').click();
+  for(let i=0;i<2;i++){ flip(root); ctx.mock.timers.tick(3000); onRead(); one(talk(root),'rc41-next-card').click(); }
+  flip(root); ctx.mock.timers.tick(3000); onRead(); one(talk(root),'v2-talk__done').click();
 }
 
 test('all four tools open by button or gesture, restore without replay and use current-language reactions', async ctx => {
@@ -163,12 +164,13 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.equal(attr(talk(root),'data-tone','gentle'),null,'no tone question before the result');
   const meanings=[];
   ctx.mock.timers.enable({apis:['setTimeout']}); questions(root,{size:true});
-  finish(root,ctx,()=>meanings.push(one(one(talk(root),'v2-talk__active'),'v2-step__mean').textContent));
+  finish(root,ctx,()=>meanings.push(one(one(talk(root),'v2-talk__active'),'rc41-said').textContent));
   assert.equal(step(root),'result'); assert.equal(scene().talk.step,'result');
   assert.deepEqual(scene().picks.cards,deckOrder('p:1990-05-17',when).slice(0,3));
   const trace=judgeToday({...person,when},{tarot:{spread:'today-3',picks:scene().picks.cards}});
   const tarot=JSON.parse(readFileSync(new URL('../content/ko/_v2/tarot.json',import.meta.url),'utf8'));
-  assert.deepEqual(meanings,trace.tarot.positions.map(card=>tarot[card.meaningKey]));
+  trace.tarot.positions.forEach((card,i)=>assert.ok(meanings[i].includes(tarot[card.meaningKey]),'the card sentence carries its meaning'));
+  assert.equal(meanings.length,3);
   assert.ok(trace.tarot.positions.some(card=>card.reversed),'fixture must exercise a reversed card');
   assert.notEqual(attr(talk(root),'data-block','obstacle').children[1].textContent,tarot[trace.tarot.positions[1].meaningKey],'motion advice must not be relabeled as an obstacle');
   assert.deepEqual(one(talk(root),'v2-talk__cards').all(n=>has(n,'rc41-card-image')).map(n=>n.getAttribute('data-reversed')),trace.tarot.positions.map(c=>String(c.reversed)));
@@ -206,9 +208,9 @@ test('every question, slider value and read index resumes; complete revisit show
   one(talk(root),'v2-talk__skip-tool').click(); root=await mount(); assert.equal(step(root),'shuffle');
   shuffle(root); root=await mount(); assert.equal(step(root),'pick');
   ctx.mock.timers.enable({apis:['setTimeout']});
-  one(talk(root),'v2-talk__auto').click(); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click();
+  one(talk(root),'v2-talk__auto').click(); flip(root); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click();
   ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'read'); assert.equal(scene().talk.card,1);
-  ctx.mock.timers.enable({apis:['setTimeout']}); one(talk(root),'rc41-next-card').click(); ctx.mock.timers.tick(3000); one(talk(root),'v2-talk__done').click();
+  ctx.mock.timers.enable({apis:['setTimeout']}); flip(root); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click(); flip(root); ctx.mock.timers.tick(3000); one(talk(root),'v2-talk__done').click();
   ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'result'); assert.ok(one(talk(root),'v2-talk__history').children.length>0);
   assert.equal(step(await mount('2026-01-03')),'topic');
 });
