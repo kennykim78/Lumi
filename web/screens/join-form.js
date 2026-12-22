@@ -249,6 +249,7 @@ export function mountJoinForm(container, ctx, handlers = {}) {
     picker = mountBirthPicker(q('[data-birth-picker="birth"]'), {
       input: birthInput,
       labels: birthPickerLabels(ctx),
+      foldOnDone: true, // a full valid date folds the calendar so the join button stays near
     });
     syncJoinDisabled();
   }

@@ -488,7 +488,7 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
   example.setAttribute('data-role', 'birthExample');
   birthField.appendChild(example);
   const calOpt = calendar && calendar.table ? calendar : null;
-  const picker = BirthPicker({ input, labels: pickerLabels || {}, calendar: calOpt });
+  const picker = BirthPicker({ input, labels: pickerLabels || {}, calendar: calOpt, foldOnDone: true });
   birthField.appendChild(picker.el);
   root.appendChild(birthField);
 
