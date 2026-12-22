@@ -35,7 +35,12 @@ const before=file=>{const row=v2ArtRows.find(row=>row.file===file);assert.ok(row
 const beforeCards=await before('web/rc41Cards.js');
 const beforeShapes=await before('web/screens/v2-shapes.js');
 const beforeSeal=await before('web/boardSeal.js');
-const beforeWork=await before('web/screens/work-entry.js');
+/* 12/22 accessibility pass (button chips, wrapping drawer face) is not art: apply it to the saved source too. */
+const workA11y=[
+  ['<span data-focus="${ch.key}" role="button" aria-pressed="false" style="${CHIP_OFF}">${t(ch.labelKey)}</span>','<button type="button" class="act-reset tap-hit" data-focus="${ch.key}" aria-pressed="false" style="${CHIP_OFF}">${t(ch.labelKey)}</button>'],
+];
+const workRow=v2ArtRows.find(row=>row.file==='web/screens/work-entry.js');
+const beforeWork=await fromSource(workRow.file,workA11y.reduce((source,[old,next])=>{assert.equal(source.split(old).length,2,old);return source.replace(old,()=>next);},workRow.before));
 const beforeRitual=await before('web/screens/ritual-pick.js');
 const beforeToday=await before('web/screens/v2-today-steps.js');
 const {renderSteps}=await fromSource('web/screens/v2-couple-steps.js',read('web/screens/v2-couple-steps.js')+'\nexport {renderSteps};');
