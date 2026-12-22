@@ -226,6 +226,30 @@ test('놀이 파일: 상한까지 통과, 상한 초과 실패', () => {
   assert.ok(result.regressions.some((v) => v.rule === 'dot' && v.count === 2 && v.cap === 1));
 });
 
+test('놀이 파일: 오탐 등록은 file+key+rule+문구가 모두 같을 때만 통과', () => {
+  const setup = () => {
+    const f = playFixture(); f.item.text = '친구·동료와 이야기해요.';
+    f.hit = { file: PACK, key: '/buckets/a/items/0/text', rule: 'dot', text: f.item.text, why: 'test' };
+    f.map.falseHits = [f.hit];
+    return f;
+  };
+  assert.equal(setup().audit().ok, true);
+  for (const [field, value] of [['key', '/buckets/a/items/1/text'], ['rule', 'arrow'], ['text', '친구·동료와 이야기해요']]) {
+    const f = setup(); f.hit[field] = value;
+    const result = f.audit();
+    assert.equal(result.ok, false, field);
+    assert.ok(result.reductions.includes(f.hit), `${field}: 쓰이지 않는 등록 보고`);
+  }
+  const changed = setup(); changed.item.text = '친구·가족과 이야기해요.';
+  assert.equal(changed.audit().ok, false);
+  for (const mutate of [(h) => { h.why = ' '; }, (h) => { h.rule = 'oops'; }, (h) => { h.file = 'content/ko/_play/y.json'; }]) {
+    const f = setup(); mutate(f.hit);
+    assert.throws(() => f.audit(), /오탐 등록 오류/);
+  }
+  const twice = setup(); twice.map.falseHits.push({ ...twice.hit });
+  assert.throws(() => twice.audit(), /오탐 등록 오류/);
+});
+
 test('실제 전량: 완전 분류, 기준선 증가 없음, 새 파일 LF', () => {
   const r = audit(readDocuments(), source);
   assert.equal(r.ok, true, JSON.stringify({ errors: r.errors, regressions: r.regressions }));

@@ -108,10 +108,12 @@ test('a turn of four: frames 147-154, three reveals in order', () => {
   s.next();
 
   assert.match(s.body(), /지우 님의 진짜 마음이에요/);
+  assert.match(s.heading(), /[^.]!$/);
   assert.match(s.body(), /정답!/);
   assert.equal(s.cls('tally').length, 0);
   s.tap('궁합 짝은 맞혔을까요?');
   assert.equal(s.heading(), '궁합이 맞았어요!');
+  assert.match(s.body(), /민호 님은 「[^」]*요」를 골랐어요\./);
   assert.match(s.body(), /내기 성공!/);
   assert.equal(s.cls('tally').length, 0);
   s.tap('지우 님의 예상은요?');
@@ -215,10 +217,8 @@ test('plain copy', () => {
   const { lexicon } = loadBaseline();
   const hits = ['label', 'sentence'].flatMap(kind => Object.entries(pack.ui[kind])
     .flatMap(([key, value]) => inspect(value, kind, lexicon).map(hit => `${key}: ${hit.rule}`)));
-  // Known and kept: two-line headlines (pair.head, partner.head, sum.knows), and "결과" read as the
-  // metaphor "결" when a particle pattern matches it (sum.title, sum.who). Anything new still fails.
-  assert.deepEqual(hits.sort(), ['pair.head: ending', 'partner.head: ending', 'sum.knows: ending',
-    'sum.title: metaphor', 'sum.who: metaphor']);
+  // Known and kept: "결과" read as the metaphor "결" (also listed one by one in tools/copy-plain.play.json).
+  assert.deepEqual(hits.sort(), ['sum.title: metaphor', 'sum.who: metaphor']);
 });
 
 test('no words or colours in the code; the style uses known tokens', () => {

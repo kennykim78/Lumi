@@ -83,7 +83,7 @@ test('double vote turns the final, then roles, promise, shared cards and the gat
   });
   s.tap('네 장을 뽑을게요!');
   for (const [want, veto] of [[0, 3], [0, 3], [1, 3], [2, 3]]) vote(s, want, veto);
-  assert.match(s.text(), /, 탈락!\|4명이 빼자고 했어요\./);
+  assert.match(s.text(), /, 탈락!\|네 명이 빼자고 했어요\./);
   assert.match(s.text(), /민호 님, 결승에서 두 표!/);
   s.tap('결승으로 갈게요!');
   for (const at of [0, 0, 1]) final(s, at);
@@ -95,7 +95,7 @@ test('double vote turns the final, then roles, promise, shared cards and the gat
   s.tap('역할을 나눠 주세요!');
   assert.match(s.text(), /서연 님은 길잡이.*현우 님은 분위기 담당.*궁합이 가장 좋은 두 분/);
   s.tap('약속 카드를 볼게요!');
-  assert.match(s.text(), /우리의 약속.*지우, 민호/);
+  assert.match(s.text(), /우리의 약속.*지우와 민호/);
   s.tap('우리 궁합을 볼게요!');
   assert.deepEqual(calls, [['next', 0], ['paint', 0]]);
   assert.match(s.text(), /한눈에 보는 결과.*어떻게 정했나요\?.*결승을 뒤집은 분\|민호 님의 두 표/);

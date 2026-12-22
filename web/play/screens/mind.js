@@ -7,7 +7,7 @@ import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, o
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
-import { lobbyText } from './lobby.js';
+import { endsInConsonant, lobbyText } from './lobby.js';
 
 const BUCKETS = ['inner', 'seen', 'if', 'likes', 'number'];
 
@@ -57,7 +57,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play mind: no text "${key}"`);
-    return words[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name]));
+    // {br} is the line break of a two-line heading.
+    return words[key].replace(/\{(\w+)\}/g, (_, name) => (name === 'br' ? '\n' : String(vars[name])));
   };
   const part = lobbyText(parts);
   const seats = order ? [...order] : players.map((_, index) => index);
@@ -158,9 +159,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+        add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
       },
     });
   }
@@ -213,7 +212,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       tag: countTag(),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, faces(main, partner), head(t('partner.head', { name: name(partner) }), t('partner.sub')));
+        add(body, faces(main, partner), head(t('partner.head', { name: name(partner), main: name(main) }), t('partner.sub')));
         add(foot, button(screen, 'btn', t('partner.button'), showNextGuess));
       },
     });
@@ -323,7 +322,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       tag: countTag(),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, big(turn.main), head(option, t('answer.sub', { name: name(turn.main) })));
+        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
+        add(body, big(turn.main), head(said, t('answer.sub', { name: name(turn.main) })));
         add(body, result.right.length ? votes(result.right, t('right')) : el('p', 'say', t('answer.none')));
         add(foot, turn.partner === null
           ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))
@@ -336,12 +336,13 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   function showMatch(turn, result) {
     open();
     const option = item(turn.question).options[result.guesses[turn.partner]];
+    const choseKey = endsInConsonant(option) ? 'match.sub.consonant' : 'match.sub.vowel';
     show({
       tag: countTag(),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, faces(turn.main, turn.partner), head(t(result.matched ? 'match.yes' : 'match.no'),
-          t('match.sub', { name: name(turn.partner), option })));
+          t(choseKey, { name: name(turn.partner), option: option.replace(/[.!?]$/, '') })));
         add(body, result.winners.length ? votes(result.winners, t('bet.won')) : el('p', 'say', t('bet.lost')));
         add(foot, button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result)));
       },

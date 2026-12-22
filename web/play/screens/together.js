@@ -4,7 +4,7 @@
 import { PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { wheelArt } from '../art/parts.js';
-import { lobbyText } from './lobby.js';
+import { endsInConsonant, lobbyText } from './lobby.js';
 
 const KIND_ART = { do: 'askFood', where: 'askDoor', how: 'askTogether', what: 'askTalk' };
 const HOW = [['how.pick', 'askTalk'], ['how.drop', 'askDoor'], ['how.final', 'askTogether'], ['how.double', 'askFood']];
@@ -43,6 +43,9 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   const name = seat => players[seat].name;
   /** Names before a written "님": every name but the last carries its own. */
   const named = list => list.map(name).join(t('names.honored'));
+  /** One name, or two joined with the particle that fits the first. */
+  const bothNames = ([a, b]) => (b === undefined ? name(a)
+    : t(endsInConsonant(name(a)) ? 'names.and.consonant' : 'names.and.vowel', { a: name(a), b: name(b) }));
   const pair = ending.pair?.every(seat => seats.includes(seat)) ? [...ending.pair] : null;
   let state = null;
 
@@ -123,9 +126,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
       paint(body, foot, screen) {
         middle(body);
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+        add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
       },
     });
   }
@@ -175,7 +176,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
       paint(body, foot, screen) {
         middle(body);
         add(body, drawn('div', 'art fall', kindArt(card.kind, 150)),
-          head(t('drop.head', { card: cardName(card) }), t('drop.sub', { n: count(state.picks, 'veto', state.dropped) })));
+          head(t('drop.head', { card: cardName(card) }), t('drop.sub', { n: t(`num.${count(state.picks, 'veto', state.dropped)}`) })));
         if (state.doubles.length) {
           add(body, add(el('div', 'votes'), add(el('span', 'faces'), ...state.doubles.map(seat => faceSpan(seat, 40))),
             el('b', '', t('drop.double', { names: named(state.doubles) }))));
@@ -288,7 +289,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   function promiseCard() {
     const card = winnerCard(), { guide, mood } = roles();
     const who = (seatList, key) => add(el('span'), ...seatList.slice(0, 1).map(seat => faceSpan(seat, 40)),
-      el('b', '', t(key)), el('span', '', seatList.map(name).join(t('names.plain'))));
+      el('b', '', t(key)), el('span', '', bothNames(seatList)));
     const mini = add(el('div', 'mini3'), who([guide], 'role.guide'), who([mood], 'role.mood'));
     if (pair) add(mini, who(pair, 'role.seats'));
     else mini.className = 'mini3 mini3--two';
