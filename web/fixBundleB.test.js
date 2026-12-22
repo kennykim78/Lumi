@@ -55,6 +55,37 @@ for (const result of ['downloaded', 'shared', 'cancelled']) test(`B 2-3 다시 �
   assert.equal(tracks.includes('reconvene_share_done'), result !== 'cancelled');
 });
 
+const JOIN = readFileSync(resolve(ROOT, 'web/join.js'), 'utf8');
+const SAID = { shared: ['feedback.shared'], downloaded: ['feedback.imageDownloaded'], cancelled: [], failed: ['share.failed'] };
+function joinShare(name, result) {
+  const at = JOIN.search(new RegExp(`(async )?function ${name}\\(`));
+  const body = JOIN.slice(at, JOIN.indexOf('\n}\n', at) + 2);
+  const messages = [], tracks = [];
+  const deps = { t: x => x, toast: m => messages.push(m), joinUrlFor: () => 'join:x', cardKindLabel: x => x,
+    buildShareData: x => x, buildSeatingShareData: x => x, renderShareCard() {}, renderSeatingCard() {},
+    trackCardShareTap() {}, trackShareComplete: x => tracks.push(x), document: { createElement: () => ({}) },
+    shareOrDownload: async () => { if (result === 'failed') throw new Error('x'); return result; },
+    downloadCard: () => { if (result === 'failed') throw new Error('x'); }, ShareCard: x => x };
+  return { fn: new Function(...Object.keys(deps), `${body}; return ${name};`)(...Object.values(deps)), messages, tracks };
+}
+for (const result of Object.keys(SAID)) test(`N2 guest card share ${result}: the guest is told`, async () => {
+  const done = result === 'shared' || result === 'downloaded' ? 1 : 0;
+  const board = joinShare('guestShareSection', result);
+  await board.fn({}, 'room').onShare();
+  assert.deepEqual(board.messages, SAID[result]);
+  assert.equal(board.tracks.length, done);
+  const seat = joinShare('shareGuestSeating', result);
+  await seat.fn(['a', 'b'], x => x, 'room');
+  assert.deepEqual(seat.messages, SAID[result]);
+  assert.equal(seat.tracks.length, done);
+});
+for (const result of ['downloaded', 'failed']) test(`N2 guest save image ${result}`, () => {
+  const board = joinShare('guestShareSection', result);
+  board.fn({}, 'room').onDownload();
+  assert.deepEqual(board.messages, SAID[result]);
+  assert.equal(board.tracks.length, result === 'failed' ? 0 : 1);
+});
+
 async function session(t, width = 390) {
   const previous = { TEMP: process.env.TEMP, TMP: process.env.TMP };
   process.env.TEMP = OUT; process.env.TMP = OUT;

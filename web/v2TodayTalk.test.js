@@ -426,3 +426,8 @@ test('Settings offers the saved talk tone, and no row when the talk is off',()=>
   assert.match(on,/data-tone="honest" aria-pressed="true"/);
   assert.doesNotMatch(settingsHtml({}),/data-tone=/);
 });
+
+test('the result headings are not hidden under the sticky talk bar when they are scrolled to',()=>{
+  const source=readFileSync(new URL('./screens/v2-today-talk.js',import.meta.url),'utf8');
+  assert.match(source,/\.v2-talk__result \.t-h2[^{}]*\{ scroll-margin-top:80px; \}/);
+});

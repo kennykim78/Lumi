@@ -85,13 +85,13 @@ function modeSegment(mode) {
    *   ★**동적 키는 화면에는 보이고 우리 자에는 안 보인다** — 이번 회차의 축과 같은 계열이다
    *   (「있다」와 「닿는다」의 사촌: **닿는데 우리가 못 본다**). ⇒ 네 키를 **그대로 적는다.** */
   const cell = (id, on, label, hint) => `<button type="button" data-act="mode" data-mode="${id}" aria-pressed="${on}"
-      style="flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      style="flex:1 1 6.5em;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
       border:1px solid ${on ? 'var(--color-border)' : 'transparent'};cursor:pointer;border-radius:14px;padding:8px 6px;background:${on ? 'var(--color-surface)' : 'transparent'};">
       <span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:${on ? 'var(--color-text)' : 'var(--color-text-muted)'};">${label}</span>
       <span style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${hint}</span>
     </button>`;
   return `<div data-role="modes" role="group" aria-label="${esc(t('join.mode.aria'))}"
-      style="display:flex;gap:4px;background:var(--color-surface-sunken);border-radius:16px;padding:4px;">
+      style="display:flex;flex-wrap:wrap;gap:4px;background:var(--color-surface-sunken);border-radius:16px;padding:4px;">
       ${cell('code', mode !== 'pass', t('join.mode.device'), t('join.mode.codeHint'))}${
   cell('pass', mode === 'pass', t('join.mode.pass'), t('join.mode.passHint'))}
     </div>`;
@@ -109,7 +109,7 @@ export function joinFormHtml(ctx) {
         <input class="join-form__code" data-role="code" inputmode="numeric" autocomplete="off" aria-label="${esc(t('join.codeInput'))}" aria-describedby="join-code-hint" placeholder="">
         <div class="join-form__code-hint" data-role="codeHint" id="join-code-hint">${esc(t('join.codeHint'))}</div>
       </div>`
-    : `<div class="join-form__code">${esc(c.code)}</div>`;
+    : `<div class="join-form__code" style="padding:0 var(--space-xs);overflow-wrap:anywhere;">${esc(c.code)}</div>`;
   return `<div class="join-form" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div class="join-form__header">
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
@@ -138,6 +138,7 @@ export function joinFormHtml(ctx) {
             <label class="join-form__birth">
               <input type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" data-role="birth" placeholder="${esc(t('birth.hintFormat'))}" aria-label="${esc(t('birth.label'))}" style="width:100%;border:none;background:transparent;outline:none;font-size:30px;font-weight:300;letter-spacing:0.02em;color:var(--color-text);padding:0;">
             </label>
+            <p class="t-caption t-muted" data-role="birthExample" style="margin:6px 0 0;">${esc(t('birth.hint'))}</p>
             <div data-birth-picker="birth"></div>
           </div>
           <div>
@@ -248,6 +249,7 @@ export function mountJoinForm(container, ctx, handlers = {}) {
     picker = mountBirthPicker(q('[data-birth-picker="birth"]'), {
       input: birthInput,
       labels: birthPickerLabels(ctx),
+      foldOnDone: true, // a full valid date folds the calendar so the join button stays near
     });
     syncJoinDisabled();
   }

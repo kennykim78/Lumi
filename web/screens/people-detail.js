@@ -110,7 +110,7 @@ function sparkCard(spark) {
     '<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:20px;">' +
     `<div style="font-size:15px;font-weight:600;margin-bottom:6px;">${t('personDetail.sparkTitle')}</div>` +
     `<div class="chart-holder">${spark.svgMarkup || ''}</div>` +
-    `<div data-role="days" style="display:flex;justify-content:space-between;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);margin-top:8px;">${(spark.weekdayLabels || [])
+    `<div data-role="days" style="display:flex;flex-wrap:wrap;gap:0 4px;justify-content:space-between;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);margin-top:8px;">${(spark.weekdayLabels || [])
       .map((d) => `<span>${esc(d)}</span>`)
       .join('')}${spark.todayLabel ? `<span style="color:var(--token-good-fg);font-weight:600;">${esc(spark.todayLabel)}</span>` : ''}</div>` +
     `<div data-role="basis" style="margin-top:10px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${esc(t('personDetail.sparkBasis'))}</div>` +

@@ -41,8 +41,9 @@ export const waitingRow = () => `<div class="party-roster__waiting" data-role="w
 // Mockup frame 167: four-column seats. Scoped here; the shared roster row markup is unchanged.
 export const SEAT_CSS = `<style>
 .jw-seats.party-roster { padding: 18px 8px; }
+.join-waiting__status[data-role="joinStatus"] { flex-wrap: wrap; justify-content: center; text-align: center; }
 .jw-seats .party-roster__head { flex-wrap: wrap; padding: 0 10px; }
-.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 10px 4px; }
+.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }
 .jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }
 .jw-seats .party-roster__avatar, .jw-seats .party-roster__waiting i { box-sizing: border-box; width: min(54px, 100%); height: auto; aspect-ratio: 1; flex: none; font-size: 20px; }
 .jw-seats .party-roster__name { flex: none; min-width: 0; max-width: 100%; font-size: var(--type-label-size); line-height: var(--type-label-line); white-space: normal; overflow-wrap: anywhere; }

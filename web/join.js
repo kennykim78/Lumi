@@ -58,6 +58,7 @@ import { mountJoinForm } from './screens/join-form.js';
 import { mountJoinPair } from './screens/join-pair.js';
 import { mountJoinWaiting } from './screens/join-waiting.js';
 import { toPartyRosterMembers } from './ui/partyRoster.js';
+import { toast } from './ui/feedback/toast.js';
 /* ★두 사람 방 v2(판정 0364 §3 DR · 판 RC26-P 19b · 19c · 19g) — 표지 = kind pair ∧ 방의 날(0362 §10-2 G5 A).
  *   방의 날이 없는 pair 방(v1 소프트잠금 · 옛 서버)은 앞 판 그대로 v1 길이다. */
 import { isV2Room, roomShapeOf, peopleOfRoom, pairBodyOf } from './screens/v2-room.js';
@@ -243,19 +244,24 @@ function guestShareSection(displayBoard, roomId) {
 
   const onShare = async () => {
     trackCardShareTap('all', 'web'); // 게스트 공유 탭(via=web)
-    const result = await shareOrDownload(canvas, {
-      fileName: 'lumi-card.png',
-      shareTitle: t('share.brand'),
-      shareText: t('share.cta'),
-    });
+    let result = null;
+    try {
+      result = await shareOrDownload(canvas, {
+        fileName: 'lumi-card.png',
+        shareTitle: t('share.brand'),
+        shareText: t('share.cta'),
+      });
+    } catch { return void toast(t('share.failed')); }
     if (result === 'shared' || result === 'downloaded') {
       trackShareComplete('all', 'web');
+      toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded'));
     }
   };
   const onDownload = () => {
     trackCardShareTap('all', 'web');
-    downloadCard(canvas, 'lumi-card.png');
+    try { downloadCard(canvas, 'lumi-card.png'); } catch { return void toast(t('share.failed')); }
     trackShareComplete('all', 'web');
+    toast(t('feedback.imageDownloaded'));
   };
 
   return ShareCard({
@@ -291,12 +297,18 @@ async function shareGuestSeating(plan, nameOf, roomId) {
   trackCardShareTap('seating', 'web');
   const canvas = document.createElement('canvas');
   renderSeatingCard(canvas, data);
-  const result = await shareOrDownload(canvas, {
-    fileName: 'lumi-seating.png',
-    shareTitle: t('share.brand'),
-    shareText: t('seat.shareHeadline'),
-  });
-  if (result === 'shared' || result === 'downloaded') trackShareComplete('seating', 'web');
+  let result = null;
+  try {
+    result = await shareOrDownload(canvas, {
+      fileName: 'lumi-seating.png',
+      shareTitle: t('share.brand'),
+      shareText: t('seat.shareHeadline'),
+    });
+  } catch { return void toast(t('share.failed')); }
+  if (result === 'shared' || result === 'downloaded') {
+    trackShareComplete('seating', 'web');
+    toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded'));
+  }
 }
 
 /** 백엔드 에러코드 → 사용자 메시지 키(러버블 코어 UX: 원인 구분). 그 외 join.failed. */

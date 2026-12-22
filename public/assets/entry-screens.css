@@ -52,6 +52,9 @@
 .entry-group__option[aria-pressed="true"] { background: var(--v2-accent-soft); border-color: var(--v2-accent-line-active); }
 .entry-group__number { display: grid; place-items: center; flex: none; width: var(--space-2xl); height: var(--space-2xl); border-radius: var(--v2-radius-pill); border: 1px solid var(--v2-line-default); background: var(--v2-surface-card); font-weight: 600; }
 .entry-group__label { min-width: 0; }
+/* Large text or a narrow screen: the words move under the number and mascot instead of a one-letter column. */
+.entry-couple__choice, .entry-group__option { flex-wrap: wrap; }
+.entry-couple__choice > .entry-couple__words, .entry-group__option > .entry-group__label { flex: 1 1 4em; word-break: keep-all; overflow-wrap: anywhere; }
 .v2-steps--today .entry-today__head { align-items: center; gap: var(--space-md); }
 .v2-steps--today .entry-today__heading { margin: 0; font-size: var(--type-label-size); }
 .v2-steps--today .entry-today__tool .rc41-die-face { max-width: 88px; font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
