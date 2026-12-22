@@ -2877,6 +2877,8 @@ function renderToday() {
     // ★QA-011(0156 조건 5ⓑ) — 주소가 「열려 있음」을 기억한다 → 새로고침해도 결과로 돌아온다.
     //   ⚠️생일·이름은 안 싣는다(전부 로컬 프로필에서 다시 나온다).
     resumeSave('today'); // ★남길 입력이 없다 — 주소 표식만(공통 진입점)
+    // The work focus is not in the address: keep it in this tab so a reload gives the same lines.
+    if (isWork) resumeSave('work-focus', { tags: focusTags || [] });
 
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
@@ -3283,7 +3285,9 @@ function renderToday() {
    *   ⚠️표식은 **1회 소비**한다(`_situation` 과 같은 형태) — 다음 라우트로 새지 않게. */
   const autoReveal = _resultOpen;
   _resultOpen = false;
-  if (autoReveal && hasSelf) doReveal();
+  const savedTags = autoReveal && isWork ? resumeLoad('work-focus')?.tags : null;
+  if (hasSelf && savedTags?.length) doReveal(savedTags);
+  else if (autoReveal && hasSelf) doReveal();
 
   return wrap;
 }
