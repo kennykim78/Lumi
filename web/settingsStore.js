@@ -42,7 +42,7 @@ export function readTalkTodo() {
   try {
     const todo = JSON.parse(localStorage.getItem(TALK_TODO_KEY));
     const valid = todo && /^\d{4}-\d{2}-\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index)
-      && (todo.card === undefined || /^[a-z_]+$/.test(todo.card));
+      && (todo.card === undefined || typeof todo.card === 'string');
     return valid ? todo : null;
   } catch { return null; }
 }

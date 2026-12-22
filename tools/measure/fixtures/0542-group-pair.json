@@ -1345,6 +1345,10 @@
     "beforeSha256": "899ba9caa4890e66fd808a5ca5dc2a0bb013bf0821d37c319f8a800faac96482",
     "reverse": [
       [
+        "      && (todo.card === undefined || typeof todo.card === 'string');\n",
+        "      && (todo.card === undefined || /^[a-z_]+$/.test(todo.card));\n"
+      ],
+      [
         "export function saveTalkTodo({ date, topic, index, self, card }) {\n  try { localStorage.setItem(TALK_TODO_KEY, JSON.stringify({ date, topic, index, self, card })); } catch { /* No question later. */ }\n",
         "export function saveTalkTodo({ date, topic, index, self }) {\n  try { localStorage.setItem(TALK_TODO_KEY, JSON.stringify({ date, topic, index, self })); } catch { /* No question later. */ }\n"
       ],
@@ -1353,7 +1357,7 @@
         "    const valid = todo && /^\\d{4}-\\d{2}-\\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index);\n"
       ]
     ],
-    "afterSha256": "b304183fdd8f5bd8df36c202890fca4cb40d7e6fe3264bf4fb7daa3d7a96daeb"
+    "afterSha256": "aca29d70c9bb9e9e5e21d9a65aed2f56189a2a012d1b20ea838512768da54905"
   },
   "web/v2Pack.js": {
     "beforeSha256": "7c8f6c87366e3548068969346e8ccd6cbe8ac3a2d579ba8d7494268631e3ac7a",
