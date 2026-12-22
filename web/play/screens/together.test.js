@@ -57,6 +57,21 @@ function final(s, at) {
   s.all(n => n.className === 'tile tile--tall')[at].click();
 }
 
+test('the same phone sees no card twice in 26 games', () => {
+  const kept = new Map();
+  const storage = { getItem: key => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  let n = 0;
+  const random = () => ((n += 1) * 0.6180339887) % 1;
+  const shown = [];
+  for (let game = 0; game < 26; game += 1) {
+    const s = open({ storage, random });
+    s.tap('네 장을 뽑을게요!');
+    receive(s);
+    shown.push(...s.tiles().map(tile => tile.all(() => true).map(node => node.textContent + node.innerHTML).join('')));
+  }
+  assert.equal(new Set(shown).size, shown.length);
+});
+
 test('one card cannot be both wanted and vetoed, and the button waits for both', () => {
   const s = open();
   s.tap('네 장을 뽑을게요!');

@@ -1,7 +1,8 @@
 /* 같이 할 일 정하기 screens, frames 157-166 of the approved mockup, with one phone passed around.
  * Memory only. All words come from content/ko/_play/together-screens.json, together.json and parts.json.
  * A player's picks stay in the rules state and are never painted for the next one. */
-import { PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';
+import { DECIDED_SKIP, KINDS, PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';
+import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
@@ -38,7 +39,7 @@ function ensureStyles(doc) {
  * @param {() => void} [options.onBack] back on frame 157; without it the shell closes
  */
 export function openTogether({ shell, pack, words, parts, players, order = null, ending = {},
-  onBack = null, random = Math.random, doc = document }) {
+  onBack = null, random = Math.random, storage, doc = document }) {
   const t = lobbyText(words);
   const part = lobbyText(parts);
   const seats = order ? [...order] : players.map((_, index) => index);
@@ -50,6 +51,23 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
     : t(endsInConsonant(name(a)) ? 'names.and.consonant' : 'names.and.vowel', { a: name(a), b: name(b) }));
   const pair = ending.pair?.every(seat => seats.includes(seat)) ? [...ending.pair] : null;
   let state = null;
+
+  /** A bank holding only one not-yet-seen item per card kind and one closing line. */
+  function freshBank() {
+    const bank = {};
+    const closing = { decided: { items: pack.buckets.decided.items.filter(item => !DECIDED_SKIP.includes(item.n)) } };
+    const take = (names, buckets) => {
+      const draw = createDraw({
+        pack: { game: 'together', buckets }, buckets: names, storage, seed: Math.floor(random() * 0xffffffff),
+      });
+      const [item] = draw.pick(1);
+      draw.mark(item);
+      bank[item.bucket] = { items: [item] };
+    };
+    Object.values(KINDS).forEach(names => take(names, pack.buckets));
+    take(['decided'], closing);
+    return bank;
+  }
 
   ensureStyles(doc);
 
@@ -108,7 +126,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
           add(body, dim, sheet);
         };
         add(foot, button(screen, 'btn', t('start.button'), () => {
-          state = createGame({ players: seats, bank: pack.buckets, pair }, random);
+          state = createGame({ players: seats, bank: freshBank(), pair }, random);
           hand(waiting(state)[0], showPick);
         }), button(screen, 'quiet', t('how.button'), openSheet));
       },
