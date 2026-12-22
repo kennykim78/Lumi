@@ -8,6 +8,7 @@ import { drumArt } from '../art/parts.js';
 import { crowned, podium } from '../art/stage.js';
 import { createLines } from '../lines.js';
 import { whoTag } from './handover.js';
+import { focusIfLost } from './hold.js';
 import { chipArt, pictureArt, PICTURE_NAMES } from './ideal-type-art.js';
 
 export const PRESS_MS = 600;
@@ -81,6 +82,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random, stora
           const more = button(screen, 'quiet', t('battle.before'), () => {
             add(cards[0], ...earlier.strength.map(chip => strong('good', chip)), ...earlier.flaw.map(chip => strong('weak', chip)));
             more.remove();
+            focusIfLost(doc, cards[0]);
           });
           add(foot, more);
         }
