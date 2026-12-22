@@ -1,6 +1,6 @@
 // Presentation chat with the slip shaker, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
-import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';
+import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';
 import { text, button, scoreBars, TALK_WOOD } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 
@@ -140,15 +140,16 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
 
   function result(answers, n) {
     const model = presentModel(answers, daily);
-    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [copy(model.answer)] }];
+    const say = key => copy(presentKey(key, when));
+    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [say(model.answer)] }];
     if (model.bars.length) {
       const bars = scoreBars(model.bars.map(row => ({ label: copy(`slot.${row.slot}`), score: row.score, best: row.best, scoreText: copy('slot.score', { score: row.score }) })));
-      blocks.push({ k: 'why', title: copy('head.why'), parts: [bars, copy(model.best),
-        ...(model.reason ? [copy(model.reason)] : []), copy(model.rest), copy('scoreSeed')] });
+      blocks.push({ k: 'why', title: copy('head.why'), parts: [bars, say(model.best),
+        ...(model.reason ? [say(model.reason)] : []), say(model.rest), copy('scoreSeed')] });
     }
-    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: model.word.map(key => copy(key)) });
+    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: model.word.map(say) });
     blocks.push({ k: 'use', title: copy('head.use'), parts: [copy('slipLead', { slip: copy(`slip.${n}.text`) }), copy(`slip.${n}.${model.use}`)] });
-    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [copy(model.todo)] });
+    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [say(model.todo)] });
     return { why: model.why && copy(model.why), fixed: copy('fixed'), blocks };
   }
 

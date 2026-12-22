@@ -3,6 +3,7 @@
 import { toBand } from '../engine/score.js';
 import { hashSeed, rng } from '../engine/seed.js';
 import { dayIndex } from '../engine/element.js';
+import { dayWording, withWordings } from './friendTalk.js';
 
 export const WHO = Object.freeze(['boss', 'team', 'guest']);
 export const WORRIES = Object.freeze(['stuck', 'ask', 'clock']);
@@ -14,6 +15,10 @@ const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve'
 const SETS = ['a', 'b'];
 const STEPS = Object.freeze({ who: WHO, worry: WORRIES, when: WHEN, ready: READY });
 
+const VARIED = [
+  ...[...WHEN, 'unknown', 'care'].map(value => `answer.${value}`), 'best.low', ...['am', 'eve', 'soon'].map(value => `reason.${value}`),
+  'rest.other', 'rest.ready', ...WORRIES.flatMap(worry => ['close', ...WHO].map(part => `word.${worry}.${part}`)), 'todo.soon', 'todo.later',
+];
 const PACK_KEYS = [
   'title', 'tag', 'asked', 'skipReply', 'again.worry',
   ...BANDS.map(band => `opening.${band}`),
@@ -28,7 +33,10 @@ const PACK_KEYS = [
   'rest.other', 'rest.ready', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
   ...WORRIES.flatMap(worry => ['lead', 'close', ...WHO].map(part => `word.${worry}.${part}`)),
   'head.answer', 'head.why', 'head.word', 'head.use', 'head.todo', 'todo.soon', 'todo.later', 'scoreSeed', 'fixed',
+  ...withWordings(VARIED),
 ];
+/** The pack key to show on that day: advice has three wordings, facts and labels have one. */
+export const presentKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;
 export const presentPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
 
 /** The two question sets take turns by day. */

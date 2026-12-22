@@ -645,7 +645,26 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       !room && flag('v2Category4') === true && flag('v2MeetCalendar') === true ? loadMeetCalendar() : null
     ]).then(([pack, tarotPack, altPack, discoveryPack, calendarPair]) => {
       /* ★다른 표현 팩을 못 실은 날은 원래 문장이 선다(rotateLine — alt null). 걸음 팩 · 타로 팩은 앞 판 그대로 필수. */
-      if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
+      if (!pack || !tarotPack) {
+        /* One message with a retry (failed packs are not cached). While the form stands, the retry reads it again;
+           a hidden form (kept chat, a room, an address with a partner) starts the same person again. */
+        const missing = line('t-body', t('v2steps.packMissing'));
+        missing.setAttribute('role', 'alert');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn--ghost tap';
+        retry.setAttribute('data-act', 'v2-pack-retry');
+        retry.textContent = t('common.retry');
+        retry.addEventListener('click', () => {
+          const go = form.hidden ? null : form.querySelector('.v2-skeleton__go');
+          if (go) { go.focus({ preventScroll: true }); go.click(); return; }
+          resumed = again;
+          begin(them, labels);
+        });
+        steps.replaceChildren(missing, retry);
+        retry.scrollIntoView?.({ block: 'center' });
+        return;
+      }
       /* Keyboard: the focused control is about to be hidden, so focus moves to what replaces it. */
       const fromForm = typeof document !== 'undefined' && !!form.contains?.(document.activeElement);
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —

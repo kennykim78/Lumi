@@ -1,6 +1,6 @@
 import { t } from '../i18nClient.js';
 import { readAction, setScene } from '../actionStore.js';
-import { FRIEND_KINDS, GUESS, diceFaces, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, throwDice } from '../friendTalk.js';
+import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, throwDice } from '../friendTalk.js';
 import { balance, identities } from '../pairGroupResult.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
@@ -139,6 +139,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     if (typeof pack?.[key] !== 'string') throw new Error(`friendTalk: missing sentence ${key}`);
     return pack[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
   };
+  // Result advice and messages change wording by day.
+  const dayCopy = (key, values) => copy(friendKey(key, when), values);
   const save = (rolled = false) => {
     const record = readAction('couple', when, pairId, self);
     setScene('couple', when, { talk: { ...state }, ...(rolled ? { tool: { ...record.tool, rolled: true } } : {}) }, pairId, self);
@@ -220,12 +222,12 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', t('v2friendtalk.score', { score: score.value }));
       ring.appendChild(text(String(score.value), '', 'strong')); grade.appendChild(ring);
     }
-    grade.appendChild(text(copy(model.meaning), 't-h2 v2-friend-talk__verdict', 'h3'));
+    grade.appendChild(text(dayCopy(model.meaning), 't-h2 v2-friend-talk__verdict', 'h3'));
     head.appendChild(grade);
     head.appendChild(text(copy(score.value === null ? 'scoreUnknown' : 'scoreNote', { score: score.value }), 'v2-friend-talk__note'));
     result.appendChild(head);
     if (state.talk !== null) {
-      const talk = block('talk'); talk.appendChild(text(copy(model.talkLine))); result.appendChild(talk);
+      const talk = block('talk'); talk.appendChild(text(dayCopy(model.talkLine))); result.appendChild(talk);
     }
     for (const direction of model.order) {
       const row = steps.find(row => row.step === (direction === 'aToB' ? 'tension' : 'flow'));
@@ -241,7 +243,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }))));
     result.appendChild(match);
     if (model.today) {
-      const today = block('today', copy('head.today')); today.appendChild(text(copy(model.today))); result.appendChild(today);
+      const today = block('today', copy('head.today')); today.appendChild(text(dayCopy(model.today))); result.appendChild(today);
     }
     const kept = block('kept', t('v2friendtalk.kept'));
     const face = state.dice[state.keep ?? 0], line = text('', 'v2-friend-talk__job', 'div');
@@ -253,7 +255,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const options = [0, 1, 2].map(index => {
       // Nameless friend: the label is the placeholder, so the sentence must not address it.
       const message = !named()
-        ? copy(`msgPlain.${index}`) : copy(`msg.${index}`, { name: labels.them });
+        ? dayCopy(`msgPlain.${index}`) : dayCopy(`msg.${index}`, { name: labels.them });
       return button(message, async () => {
         try {
           await globalThis.navigator.clipboard.writeText(message);

@@ -3,6 +3,7 @@
 import { toBand } from '../engine/score.js';
 import { hashSeed, rng } from '../engine/seed.js';
 import { dayIndex } from '../engine/element.js';
+import { dayWording, withWordings } from './friendTalk.js';
 
 export const KINDS = Object.freeze(['memo', 'solve', 'write']);
 export const DAYS = Object.freeze(['today', 'tomorrow', 'week', 'later']);
@@ -17,6 +18,10 @@ const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve'
 const SETS = ['a', 'b'];
 const SIZE_WORDS = ['big', 'mid', 'small'];
 
+const VARIED = [
+  ...['today', 'near', 'far', 'care'].map(value => `answer.${value}`), 'best.low', 'rest.today', 'rest.other',
+  ...SIZE_WORDS.map(size => `word.${size}`), 'todo.today', 'todo.tomorrow', 'todo.later',
+];
 const PACK_KEYS = [
   'title', 'tag', 'asked', 'skipReply', 'again.worry',
   ...BANDS.map(band => `opening.${band}`),
@@ -32,7 +37,10 @@ const PACK_KEYS = [
   'rest.today', 'rest.other', ...SIZE_WORDS.map(size => `word.${size}`),
   'todo.today', 'todo.tomorrow', 'todo.later', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
   'head.answer', 'head.use', 'head.why', 'head.word', 'head.todo', 'scoreSeed', 'fixed',
+  ...withWordings(VARIED),
 ];
+/** The pack key to show on that day: advice has three wordings, facts and labels have one. */
+export const examKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;
 export const examPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
 
 /** The two question sets take turns by day. */

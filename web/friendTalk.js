@@ -7,10 +7,24 @@ import { dayIndex } from '../engine/element.js';
 /** Two wordings of the same steps take turns by day. */
 const SETS = ['a', 'b'];
 export const friendSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
-/** Dice jobs `face.1` to `face.15`; five of them join the friend-kind job each day. */
-const JOBS = Array.from({ length: 15 }, (_, i) => i + 1);
+/**
+ * Advice sentences have three wordings: the key itself, `.w2` and `.w3`. The day picks one, so the
+ * same answers do not bring the same advice two days in a row. Shared by the talk plays.
+ */
+const wordings = key => [key, `${key}.w2`, `${key}.w3`];
+export const dayWording = (key, when) => wordings(key)[((dayIndex(when) % 3) + 3) % 3];
+export const withWordings = keys => keys.flatMap(wordings);
+/** Dice jobs `face.1` to `face.35`; five of them join the friend-kind job each day. */
+const JOBS = Array.from({ length: 35 }, (_, i) => i + 1);
 
 export const FRIEND_KINDS = Object.freeze(['often', 'longtime', 'new']);
+const VARIED = [
+  ...['good', 'mid', 'caution'].map(band => `meaning.${band}`), ...['lead', 'even', 'follow'].map(level => `talkLine.${level}`),
+  ...['up', 'even', 'down'].map(step => `today.${step}`), ...['msg', 'msgPlain'].flatMap(kind => [0, 1, 2].map(i => `${kind}.${i}`)),
+  ...FRIEND_KINDS.map(kind => `kind.${kind}.face1`),
+];
+/** The pack key to show on that day. */
+export const friendKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;
 export const TALK_LEVELS = Object.freeze([0, 1, 2, 3, 4]);
 export const GUESS = Object.freeze(['yes', 'no', 'unsure']);
 const STEPS = ['kind', 'talk', 'guess', 'dice', 'keep', 'result'];
@@ -34,6 +48,7 @@ const PACK_KEYS = [
   'opening', 'openingPlain', 'resultIntro', 'keptMine', 'head.aToB', 'head.bToA',
   'scoreNote', 'scoreUnknown', 'disagree', 'msg.0', 'msg.1', 'msg.2', 'msgPlain.0', 'msgPlain.1', 'msgPlain.2', 'nudge',
   'title', 'end.me', 'end.even', 'end.friend', 'head.today', 'today.up', 'today.even', 'today.down', 'messagesNote', 'again',
+  ...withWordings(VARIED),
 ];
 export function friendPackReady(pack) {
   return !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
@@ -68,17 +83,25 @@ export function friendRules(answers = {}, paired) {
   };
 }
 
-/** `daily` = { pairId, when }. Without it: the six jobs a record saved before the rotation showed. */
+/**
+ * `daily` = { pairId, when }. Each pair has its own order of all jobs and the days walk through it
+ * five at a time, so no `face` job comes back within seven days.
+ * Without `daily`: the six jobs a record saved before the rotation showed.
+ */
 export function diceFaces(kind, paired, daily) {
   const jobs = [...JOBS];
+  let start = 0;
   if (daily) {
-    const random = rng(hashSeed(`friendJobs:${daily.pairId}:${daily.when}`));
+    const random = rng(hashSeed(`friendJobs:${daily.pairId}`));
     for (let i = jobs.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));
       [jobs[i], jobs[j]] = [jobs[j], jobs[i]];
     }
+    const days = jobs.length / 5;
+    start = ((dayIndex(daily.when) % days) + days) % days * 5;
   }
-  return [`kind.${FRIEND_KINDS.includes(kind) ? kind : 'often'}.face1`, ...jobs.slice(0, 5).map(i => `face.${i}`)];
+  const first = `kind.${FRIEND_KINDS.includes(kind) ? kind : 'often'}.face1`;
+  return [daily ? friendKey(first, daily.when) : first, ...jobs.slice(start, start + 5).map(i => `face.${i}`)];
 }
 
 export function throwDice(pairId, when) {
