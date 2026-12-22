@@ -182,7 +182,7 @@ test('ROOM-4 실제 호스트 함수: 첫 로딩부터 aria 잠금, 기존 2500m
   }
   await page.evaluate(src => {
     const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
-    const deps = { el, ...room, _partyLiveRoom: null, isSpicyOptedOut: () => false, SPICY_INITIAL: false,
+    const deps = { el, ...room, _partyLiveRoom: null, isSpicyOptedOut: () => false, SPICY_INITIAL: false, flag: () => false,
       ConnectionBanner: () => ({ el: el('div'), hide() {}, show() {} }),
       setCleanup() {}, renderQrTo() {}, joinUrlFor: () => '', POLL_INTERVAL_MS: 2500, MIN_BOARD_MEMBERS: 2,
       OFFLINE_FAIL_THRESHOLD: 3, getRoom() {}, startPolling: (_fn, opts) => { window.pollOptions = opts; return { stop() {}, poke() {} }; },

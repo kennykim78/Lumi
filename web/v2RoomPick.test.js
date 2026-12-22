@@ -21,7 +21,7 @@ import { dirname, join, normalize } from 'node:path';
 import { judgePair } from '../engine/judge.js';
 import { createBody, joinBody, pickBody, pickRoom } from './roomClient.js';
 import * as R from './screens/v2-room.js';
-import { createRevealGate, resetRevealMemory, COUNTDOWN_FROM, COUNTDOWN_STEP_MS, REVEAL_POLL_MS } from './screens/v2-room-reveal.js';
+import { createRevealGate, resetRevealMemory, COUNTDOWN_FROM, COUNTDOWN_STEP_MS, REVEAL_POLL_MS, PICK_RETRY_MAX } from './screens/v2-room-reveal.js';
 import { pairDeckId } from '../engine/tarot2/spread.js';
 import { pickTwo } from './screens/v2-couple-steps.js';
 
@@ -380,6 +380,33 @@ test('CL10 옛 서버 — picked 키 부재면 unknown · pick 요청 0 · 폴�
   resetRevealMemory();
   const net = rig({ pickImpl: async () => { throw new Error('network_error'); } });
   assert.equal(await net.gate.markPicked(), 'unknown');
+});
+
+test('CL10b 잃어버린 「골랐다」 — 망 실패 뒤 다시 보내 상대 화면에 닿는다 · 횟수 상한 · 이탈하면 그만', async () => {
+  resetRevealMemory();
+  let calls = 0;
+  const r = rig({ pickImpl: async () => { calls += 1; if (calls === 1) throw new Error('network_error'); return { roomId: 'r1' }; } });
+  assert.equal(await r.gate.markPicked(), 'unknown');   // 보낸 쪽은 기다리지 않는다
+  r.runTimers();
+  await new Promise((done) => setImmediate(done));
+  assert.equal(calls, 2, '다시 보내지 않았다 — 상대가 계속 기다린다');
+  r.runTimers();
+  assert.equal(calls, 2, '성공 뒤에도 또 보냈다');
+
+  resetRevealMemory();
+  let fails = 0;
+  const dead = rig({ pickImpl: async () => { fails += 1; throw new Error('network_error'); } });
+  await dead.gate.markPicked();
+  for (let n = 0; n < 10; n += 1) { dead.runTimers(); await new Promise((done) => setImmediate(done)); }
+  assert.equal(fails, 1 + PICK_RETRY_MAX);
+
+  resetRevealMemory();
+  let gone = 0;
+  const left = rig({ pickImpl: async () => { gone += 1; throw new Error('network_error'); } });
+  await left.gate.markPicked();
+  left.gate.dispose();
+  left.runTimers();
+  assert.equal(gone, 1, '이탈 뒤에도 보냈다');
 });
 
 test('CL11 파티 방 — 켜짐에서도 공개 문 unknown · pick 0 · 파티 create · join 몸 키 앞 판 그대로', async () => {

@@ -1,0 +1,77 @@
+/* Mind scale, frames 106-118 of the approved mockup. Colours are tokens of play-tokens.css. */
+
+/* Rules sheet (frame 107). */
+.play-root .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }
+.play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
+.play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
+.play-root .sheet ul { display: flex; flex-direction: column; gap: 14px; }
+.play-root .sheet li { display: flex; align-items: center; gap: 12px; }
+.play-root .sheet li > span:first-child { flex: none; }
+
+/* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */
+.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 14px; }
+.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }
+.play-root .art > svg[role="img"] { max-width: 100%; height: auto; }
+.play-root .slide { animation: play-gauge-slide 1.6s ease-in-out infinite; }
+.play-root .move { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.play-root .move button { width: 56px; height: 56px; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface); font-size: 22px; line-height: 1; }
+.play-root .move b { color: var(--muted); font-weight: 400; font-size: 14px; }
+
+/* Hint and move or hold (frames 110, 111). */
+.play-root .lr { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.play-root .lr button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 8px 6px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); font-weight: 600; }
+.play-root .lr button:disabled { cursor: default; border-color: var(--border); color: var(--muted); }
+.play-root .lr i { font-style: normal; color: var(--primary); font-size: 20px; }
+.play-root .lr [aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }
+.play-root .clue { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--a-t); }
+.play-root .clue svg { flex: none; }
+.play-root .clue p { font-weight: 600; }
+.play-root .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .two .tile:disabled { cursor: default; opacity: .4; }
+
+/* Scores on the table (frames 113, 115, 116). */
+.play-root .tally { --n: 4; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
+.play-root .tally > span { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 2px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.play-root .tally small { font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .tally b { font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.play-root .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
+.play-root .tally .hot { border-color: var(--primary); background: var(--primary-soft); }
+
+/* One-screen result (frames 117, 118). */
+.play-root .dots { display: flex; justify-content: center; gap: 7px; }
+.play-root .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+.play-root .dots .on { width: 20px; border-radius: 4px; background: var(--primary); }
+.play-root .sum { display: flex; flex-direction: column; gap: 14px; }
+.play-root .sum .mv { animation-duration: 6s; }
+.play-root .whos { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .whos [aria-pressed="true"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }
+.play-root .shead { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; }
+.play-root .shead > span { flex: none; }
+.play-root .shead h3 { font-size: 21px; line-height: 29px; font-weight: 600; white-space: pre-line; }
+.play-root .shead p { color: var(--muted); line-height: 22px; }
+.play-root .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
+.play-root .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
+.play-root .box h5 { margin: 4px 0 -4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--party-ink); }
+.play-root .bars { display: flex; flex-direction: column; gap: 8px; }
+.play-root .bars > div { display: grid; grid-template-columns: 34px 44px 1fr 40px; align-items: center; gap: 8px; font-size: 14px; }
+.play-root .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }
+.play-root .bars i::before { content: ""; display: block; width: var(--w); height: 100%; border-radius: 6px; background: var(--illus-number-mark); transform-origin: 0 50%; animation: play-gauge-grow 1.1s ease-out; }
+.play-root .bars > div:first-child i::before { background: var(--primary); }
+.play-root .bars b { font-weight: 600; }
+.play-root .bars em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.play-root .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .duo > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 112px; padding: 12px 6px; border-radius: 18px; background: var(--alt); text-align: center; }
+.play-root .duo small { font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .box .duo > span { background: var(--b-t); }
+.play-root .duo > span > span { display: flex; }
+.play-root .say { white-space: pre-line; text-align: center; font-weight: 600; }
+
+@keyframes play-gauge-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
+@keyframes play-gauge-grow { from { transform: scaleX(0); } }
+
+/* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
+@media (prefers-reduced-motion: reduce) {
+  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
+}

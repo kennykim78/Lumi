@@ -17,6 +17,14 @@
  * 공백/문장부호/미치환 자리표시자도 센다. 라벨의 길이는 이 문장 규칙 대상이 아니다.
  * 어미는 해요체(~요), 합쇼체(~니다/~니까)만 인정한다. ~죠/~다/~합시다는 위반이다.
  * 기존 측정기는 실행/수입하지 않는다. 이 파일은 읽기만 하며 자식 프로세스가 없다.
+ * 놀이 묶음(content/ko/_play/)은 기준선 대신 copy-plain.play.json의 bucket/field 분류를 쓴다.
+ * game/next/n은 메타데이터(타입 확인). 목록에 없는 파일/bucket/field, 타입 변경, 빠진 파일은 실패.
+ * caps는 file×bucket×field×rule 합계 상한(기본 0)이다. 키별 기준선보다 약하다: 같은 bucket 안에서
+ * 한 위반을 고치고 다른 위반을 새로 넣어도 통과한다. how-alike의 조각 질문("~는?")은
+ * 그 문제 묶음을 전환할 때(job C3) 다시 쓰고 caps를 낮춘다.
+ * falseHits는 오탐 한 건씩의 등록이다: file+key+rule+text(문구 전체)가 모두 같을 때만 세지 않는다.
+ * 문구를 한 글자라도 바꾸면 등록이 풀려 다시 센다. 쓰이지 않는 등록은 감소로 나온다. why에 오탐 근거를 적는다.
+ * _play 문서가 하나도 없으면 play.json을 읽지 않으므로, 전부 삭제된 경우는 여기서 못 본다.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve, relative, sep } from 'node:path';
@@ -192,18 +200,109 @@ export function audit(documents, baseline, locks = loadLocks()) {
   return result;
 }
 
+const PLAY_PREFIX = 'content/ko/_play/';
+const PLAY_META = { game: 'string', next: 'number', n: 'number' };
+
+const falseHitId = (h) => JSON.stringify([h.file, h.key, h.rule, h.text]);
+
+export function loadPlay() {
+  return JSON.parse(readFileSync(join(ROOT, 'tools/copy-plain.play.json'), 'utf8'));
+}
+
+export function validatePlay(p) {
+  if (!record(p) || !record(p.files) || !Object.keys(p.files).length || !Array.isArray(p.caps)) fail('놀이 목록 형식 오류');
+  for (const [file, fields] of Object.entries(p.files)) {
+    if (!file.startsWith(PLAY_PREFIX) || !file.endsWith('.json') || file.includes('..') || !record(fields)
+        || !Object.keys(fields).length) fail(`놀이 파일 목록 오류: ${file}`);
+    for (const [name, kind] of Object.entries(fields)) {
+      if (!/^[^/]+\/[^/]+$/.test(name) || !['sentence', 'label'].includes(kind)) fail(`놀이 분류 오류: ${file}#${name}`);
+    }
+  }
+  const ids = new Set();
+  for (const c of p.caps) {
+    const kind = p.files[c?.file]?.[`${c?.bucket}/${c?.field}`];
+    const id = JSON.stringify([c?.file, c?.bucket, c?.field, c?.rule]);
+    if (!kind || !RULES.includes(c.rule) || !Number.isSafeInteger(c.count) || c.count < 1 || ids.has(id)
+        || (kind === 'label' && ['ending', 'length'].includes(c.rule))) fail(`놀이 상한 오류: ${id}`);
+    ids.add(id);
+  }
+  if (p.falseHits !== undefined && !Array.isArray(p.falseHits)) fail('놀이 오탐 목록 형식 오류');
+  const hits = new Set();
+  for (const h of p.falseHits ?? []) {
+    const id = falseHitId(h ?? {});
+    if (!own(p.files, h?.file) || typeof h.key !== 'string' || !h.key.startsWith('/') || !RULES.includes(h.rule)
+        || typeof h.text !== 'string' || !h.text || typeof h.why !== 'string' || !h.why.trim() || hits.has(id)) fail(`놀이 오탐 등록 오류: ${id}`);
+    hits.add(id);
+  }
+  return p;
+}
+
+/** JSON Pointer 한 잎의 bucket/field. 배열 번호는 뺀다. 모르는 모양은 error로 돌려준다. */
+function playCell(fields, row) {
+  const meta = (field, bucket) => row.type === PLAY_META[field]
+    ? { kind: 'metadata', bucket, field }
+    : { error: `분류 타입 변경: ${PLAY_META[field]} → ${row.type}` };
+  if (row.key === '/game') return meta('game', '');
+  // 빈 buckets({}): 화면 문구만 있는 묶음. 표시 문자열이 없다.
+  if (row.key === '/buckets' && row.type === 'object') return { kind: 'metadata', bucket: '', field: 'buckets' };
+  // 화면 문구 /ui/{label|sentence}/{key}. 목록에는 ui/label, ui/sentence로 올린다.
+  const ui = /^\/ui\/([^/]+)\/[^/]+$/.exec(row.key);
+  if (ui) {
+    const name = `ui/${ui[1]}`;
+    if (!own(fields, name)) return { error: '미분류 field' };
+    if (row.type !== 'string') return { error: '분류 타입 변경' };
+    return { kind: fields[name], bucket: 'ui', field: ui[1] };
+  }
+  const m = /^\/buckets\/([^/]+)\/(?:next|items\/\d+\/([^/]+)(\/\d+)?)$/.exec(row.key);
+  if (!m) return { error: '미분류 키' };
+  const [, bucket, field = 'next', index] = m;
+  if (!Object.keys(fields).some((name) => name.startsWith(`${bucket}/`))) return { error: '미분류 bucket' };
+  if (field === 'next' || field === 'n') {
+    return index === undefined ? meta(field, bucket) : { error: '미분류 키' };
+  }
+  const kind = fields[`${bucket}/${field}`];
+  if (!own(fields, `${bucket}/${field}`)) return { error: '미분류 field' };
+  // options만 배열이다. 다른 field가 배열이 되거나 options가 문자열이 되면 타입 변경이다.
+  if (row.type !== 'string' || (field === 'options') !== (index !== undefined)) return { error: '분류 타입 변경' };
+  return { kind, bucket, field };
+}
+
 /** 합성 단위 시험용 문구 판정. CLI/제품 검사는 독립 잠금을 포함한 audit만 사용한다. */
-export function auditDocuments(documents, baseline) {
+export function auditDocuments(documents, baseline, playMap) {
   validateBaseline(baseline);
+  const play = documents.some((d) => d.file.startsWith(PLAY_PREFIX)) ? validatePlay(playMap ?? loadPlay()) : null;
   const errors = [];
   const findings = [];
   const exemptions = [];
   const seenFiles = new Set();
   const strictMatches = baseline.strict.map(() => 0);
+  const falseHits = new Set((play?.falseHits ?? []).map(falseHitId));
+  const usedFalseHits = new Set();
   const counts = { files: documents.length, leaves: 0, classified: 0, sentence: 0, label: 0, metadata: 0 };
   for (const { file, value } of documents) {
     if (seenFiles.has(file)) fail(`중복 입력 파일: ${file}`);
     seenFiles.add(file);
+    if (file.startsWith(PLAY_PREFIX)) {
+      const fields = play.files[file];
+      if (!fields) errors.push({ file, error: '미분류 파일' });
+      for (const row of leaves(value)) {
+        counts.leaves++;
+        if (!fields) continue;
+        const cell = playCell(fields, row);
+        if (cell.error) { errors.push({ file, key: row.key, error: cell.error }); continue; }
+        counts.classified++;
+        counts[cell.kind]++;
+        const { kind, bucket, field } = cell;
+        if (kind !== 'sentence') exemptions.push({ file, key: row.key, class: `play-${kind}`, why: 'copy-plain.play.json' });
+        if (row.type !== 'string') continue;
+        for (const hit of inspect(row.value, kind === 'sentence' ? 'sentence' : 'label', baseline.lexicon)) {
+          const id = falseHitId({ file, key: row.key, rule: hit.rule, text: row.value });
+          if (falseHits.has(id)) { usedFalseHits.add(id); continue; }
+          findings.push({ file, key: row.key, text: row.value, strict: false, bucket, field, ...hit });
+        }
+      }
+      continue;
+    }
     if (!own(baseline.files, file)) errors.push({ file, error: '미분류 파일' });
     for (const row of leaves(value)) {
       counts.leaves++;
@@ -232,8 +331,28 @@ export function auditDocuments(documents, baseline) {
   strictMatches.forEach((n, i) => { if (!n) errors.push({ ...baseline.strict[i], error: 'strict 표시 문자열 매치 0' }); });
   const allowed = new Map(baseline.violations.map((v) => [identity(v.file, v.key, v.rule), v.count]));
   const current = new Map(findings.map((v) => [identity(v.file, v.key, v.rule), v.count]));
-  const regressions = findings.filter((v) => v.count > (v.strict ? 0 : allowed.get(identity(v.file, v.key, v.rule)) ?? 0));
+  const regressions = findings.filter((v) => v.bucket === undefined
+    && v.count > (v.strict ? 0 : allowed.get(identity(v.file, v.key, v.rule)) ?? 0));
   const reductions = baseline.violations.filter((v) => (current.get(identity(v.file, v.key, v.rule)) ?? 0) < v.count);
+  if (play) {
+    for (const file of Object.keys(play.files)) if (!seenFiles.has(file)) errors.push({ file, error: '놀이 파일 누락' });
+    const cellId = (v) => JSON.stringify([v.file, v.bucket, v.field, v.rule]);
+    const sums = new Map();
+    for (const v of findings.filter((f) => f.bucket !== undefined)) {
+      const sum = sums.get(cellId(v))
+        ?? { file: v.file, bucket: v.bucket, field: v.field, rule: v.rule, count: 0, matches: [] };
+      sum.count += v.count;
+      sum.matches.push({ key: v.key, text: v.text });
+      sums.set(cellId(v), sum);
+    }
+    const caps = new Map(play.caps.map((c) => [cellId(c), c.count]));
+    for (const [id, sum] of sums) {
+      const cap = caps.get(id) ?? 0;
+      if (sum.count > cap) regressions.push({ ...sum, cap });
+    }
+    for (const h of play.falseHits ?? []) if (!usedFalseHits.has(falseHitId(h))) reductions.push(h);
+    for (const c of play.caps) if ((sums.get(cellId(c))?.count ?? 0) < c.count) reductions.push(c);
+  }
   const totals = Object.fromEntries(RULES.map((r) => [r, findings.filter((v) => v.rule === r).reduce((n, v) => n + v.count, 0)]));
   const cells = Object.fromEntries(RULES.map((r) => [r, findings.filter((v) => v.rule === r).length]));
   return { ok: !errors.length && !regressions.length, counts, totals, cells, errors, regressions, reductions,

@@ -10,6 +10,7 @@ import { initI18n, t } from './i18nClient.js';
 import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { pairDice, pairTopic, closingKey } from './groupPair.js';
 import { _resetV2Cache } from './v2Pack.js';
+import { beforeGroupPair } from '../tools/measure/0542-group-pair.mjs';
 import { mountGroupTalk } from './screens/v2-group-talk.js';
 import { displayPeople } from './boardView.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
@@ -37,6 +38,11 @@ const action = (root, id) => walk(root).find(n => n.getAttribute('data-group-act
 const step = root => root.getAttribute('data-group-step');
 const visibleText = root => walk(root).filter(n => n.tag !== 'style').map(n => n._text).join('\n');
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+// The talk keeps the opening member list, so name checks look at everything said after it.
+const playText = root => {
+  const listed = new Set(walk(root).filter(n => n.className === 'v2-group-talk__members').flatMap(n => walk(n)));
+  return walk(root).filter(n => n.tag !== 'style' && !listed.has(n)).map(n => n._text).join('\n');
+};
 async function env(locale = 'ko') {
   installEnv(); document.createElement = tag => new Node(tag); document.createElementNS = (_, tag) => new Node(tag);
   _resetFlags(); _resetV2Cache(); await initI18n(locale);
@@ -57,14 +63,14 @@ test('coworkers: same first, counts only, both outcomes, tied answers, next noti
   action(root, 'same').click();
   for (const up of [0, 4, 2]) {
     assert.equal(step(root), 'question');
-    for (const m of raw) if (m.nickname) assert.ok(!visibleText(root).includes(m.nickname));
+    for (const m of raw) if (m.nickname) assert.ok(!playText(root).includes(m.nickname));
     action(root, 'countStart').click(); assert.equal(step(root), 'countdown');
     context.mock.timers.tick(700); context.mock.timers.tick(700); context.mock.timers.tick(700);
     assert.equal(step(root), 'vote'); assert.equal(walk(root).filter(n => /member-/.test(n.getAttribute('data-group-action'))).length, 0);
     const select = walk(root).find(n => n.tag === 'select'); assert.equal(select.children.length, 5); select.value = String(up);
     action(root, 'allDone').click(); assert.equal(step(root), 'result');
     assert.ok(visibleText(root).includes(pack.votes.replace('{count}', String(up))));
-    for (const m of raw) if (m.nickname) assert.ok(!visibleText(root).includes(m.nickname));
+    for (const m of raw) if (m.nickname) assert.ok(!playText(root).includes(m.nickname));
     if (up === 2) assert.ok(visibleText(root).includes(pack.sameMiss));
     else action(root, 'again').click();
   }
@@ -83,7 +89,7 @@ test('calm praise, nameless and untrusted names, tie, repeat rotation, skips and
     assert.equal(action(root, 'member-3').textContent, t('party.anonymousMember'));
     action(root, round === 0 ? 'member-3' : 'tie').click();
     const names = walk(root).filter(n => n.tag === 'strong').map(n => n.textContent);
-    seen.push(names[1]); assert.notEqual(names[1], t('party.anonymousMember'));
+    seen.push(names.at(-1)); assert.notEqual(names.at(-1), t('party.anonymousMember'));
     assert.ok(!visibleText(root).includes(t('party.anonymousMember') + '님'));
     assert.equal(walk(root).some(n => n.tag === 'img'), false);
     action(root, 'again').click();
@@ -92,6 +98,19 @@ test('calm praise, nameless and untrusted names, tie, repeat rotation, skips and
   action(root, 'pass').click(); assert.equal(step(root), 'question');
   root.dispose(); const fresh = await mounted(); assert.equal(step(fresh), 'mood');
   action(fresh, 'pass').click(); action(fresh, 'pass').click(); assert.equal(step(fresh), 'question'); fresh.dispose();
+});
+test('talk is append-only: earlier lines stay, my answers are added, only current controls remain', async () => {
+  const root = await mounted();
+  const mine = () => walk(root).filter(n => n.className === 'v2-group-talk__me').map(n => n.textContent);
+  const lit = () => walk(root).filter(n => n.tag === 'i' && n.getAttribute('data-on') !== undefined).length;
+  assert.equal(lit(), 1);
+  action(root, 'calm').click(); assert.equal(lit(), 2);
+  assert.equal(action(root, 'calm'), undefined);
+  action(root, 'praise').click(); assert.equal(lit(), 3);
+  assert.equal(action(root, 'praise'), undefined);
+  assert.deepEqual(mine(), [pack['mood.calm.label'], pack['kind.praise.label']]);
+  assert.ok(playText(root).includes(pack.open)); assert.ok(playText(root).includes(pack['mood.calm.echo']));
+  root.dispose();
 });
 test('no chat storage or network; back during countdown cancels timer; missing birth fallback', async context => {
   await env(); const oldFetch = globalThis.fetch, oldStorage = globalThis.localStorage;
@@ -114,15 +133,19 @@ test('invalid pack does not mount any chat DOM', async () => {
 });
 
 // Execute the exact app insertion with only dynamic module loading replaced by a spy.
-const app = read('web/app.js'), previous = beforeFriendGroupTalk('web/app.js', app);
+const app = read('web/app.js');
+// Checked inside tests, so a stale registration fails its own cases instead of the whole file.
+const beforeG2 = () => beforeFriendGroupTalk('web/app.js', app);
 const anchor = '    boardSlot.replaceChildren(...children.filter(Boolean));\n';
 const finish = '    // 보드 열었으니 CTA';
 const fragment = source => source.slice(source.indexOf(anchor), source.indexOf(finish, source.indexOf(anchor)));
 const delta = fragment(app).slice(anchor.length);
-// Later registered changes outside the insertion (e.g. the saved-person screen) are reversed before comparing.
-const outside = groupPairRows['web/app.js'].reverse.reduce((source, [next, old]) =>
-  delta.includes(next) ? source : source.replace(next, () => old), app);
-assert.equal(outside.replace(fragment(outside).slice(anchor.length), ''), previous, 'Only the single G2 hunk changes app source');
+test('only the single G2 hunk changes app source', () => {
+  // Later registered changes outside the insertion (e.g. the saved-person screen) are reversed before comparing.
+  const outside = groupPairRows['web/app.js'].reverse.reduce((source, [next, old]) =>
+    delta.includes(next) ? source : source.replace(next, () => old), app);
+  assert.equal(outside.replace(fragment(outside).slice(anchor.length), ''), beforeG2());
+});
 async function entry({ enabled = true, pair = false, locale = 'ko', roster = raw, fail = false, defer = false, old = false } = {}) {
   await env(locale); _setFlagsForTest({ v2GroupPair: pair });
   const boardSlot = new Node('div'), board = new Node('section'), hidden = new Node('aside'); hidden.hidden = true;
@@ -134,9 +157,11 @@ async function entry({ enabled = true, pair = false, locale = 'ko', roster = raw
     return { mountGroupTalk: options => fail ? null : mountGroupTalk({ ...options,
       pack: JSON.parse(read(`content/${locale}/_talk/group-talk.json`)) }) };
   };
-  const source = fragment(old ? previous : app).replace("import('./screens/v2-group-talk.js')", 'loadGroupModule()');
-  new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', 'boardDate', source)(
-    boardSlot, children, () => enabled, () => locale, { members: roster, hostId: 'host' }, el, t, cb => cleanups.push(cb), displayPeople, loadGroupModule, '2026-12-22');
+  const source = fragment(old ? beforeG2() : app).replace("import('./screens/v2-group-talk.js')", 'loadGroupModule()');
+  // The same stretch also loads the board's "why" block (not under test) and checks the group-play switch.
+  new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', 'boardDate', 'loadDiscoveryPack', 'playOn', source)(
+    boardSlot, children, () => enabled, () => locale, { members: roster, hostId: 'host' }, el, t, cb => cleanups.push(cb), displayPeople, loadGroupModule, '2026-12-22',
+    () => new Promise(() => {}), false);
   return { boardSlot, board, hidden, cleanups, imports: () => imports, release: () => resolveLoad(), button: boardSlot.children[2] };
 }
 test('actual board insertion: flag off is byte-identical; locale and birth gates make zero imports', async () => {
@@ -187,8 +212,11 @@ test('Vietnamese group enters from the actual board and returns with translated 
 test('Korean group DOM remains byte-identical to pre-V1 from mount through result', async context => {
   const file = 'web/screens/v2-group-talk.js', base = new URL('./screens/v2-group-talk.js', import.meta.url);
   const previous = beforeVietnameseTalk(file, read(file));
-  const resolved = previous.replace(/(['"])(\.\.?\/[^'"\n]+\.js)\1/g, (_, quote, path) => quote + new URL(path, base).href + quote);
-  const old = await import('data:text/javascript;base64,' + Buffer.from(resolved).toString('base64'));
+  const load = source => import('data:text/javascript;base64,' + Buffer.from(source.replace(/(['"])(\.\.?\/[^'"\n]+\.js)\1/g,
+    (_, quote, path) => quote + new URL(path, base).href + quote)).toString('base64'));
+  const old = await load(previous);
+  // Compare with the V1 layer itself: later layers (0542 onward) may change the Korean screen on purpose.
+  const v1 = await load(beforeGroupPair(file, read(file), { ifCurrent: true }));
   const capture = async mount => {
     await env(); const root = await mount({ host: new Node('main'), members: people(), onBack() {} });
     context.mock.timers.enable({ apis: ['setTimeout'] });
@@ -200,7 +228,7 @@ test('Korean group DOM remains byte-identical to pre-V1 from mount through resul
     action(root, 'nextGame').click(); take(); assert.ok(visibleText(root).includes(pack.next));
     action(root, 'return').click(); take(); root.dispose(); context.mock.timers.reset(); return snapshots;
   };
-  assert.deepEqual(await capture(mountGroupTalk), await capture(old.mountGroupTalk));
+  assert.deepEqual(await capture(v1.mountGroupTalk), await capture(old.mountGroupTalk));
 });
 test('actual entry hides/restores existing board; back starts fresh; load failure retries; departure cancels mount', async () => {
   const e = await entry(); assert.equal(e.imports(), 0); e.button.click(); e.button.click(); await flush();

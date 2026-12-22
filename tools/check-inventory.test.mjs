@@ -94,7 +94,9 @@ test('종류는 목록 안 · 분모는 상시검사+일회성검증만', () => 
   //   판정을 내지 않는다(거부하거나 지울 뿐 · 잠금은 `tools/tmp-rm.test.mjs` T1~T7) — 분모 32 그대로.
   // 2026-11-22(`0442`): `tools/preload-gen.mjs`(web/app.js 정적 import 그래프 → index.html modulepreload · 생성기) 등재로 10 → 11.
   //   판정을 내지 않는다(최신성은 `tools/preload-gen.test.mjs` G1) — 분모 32 그대로.
-  assert.equal(대상아님.length, 11);
+  // 2026-12-22: `tools/play-bank.mjs`(content bank md → content/ko/_play/*.json · 생성기) 등재로 11 → 12.
+  //   판정을 내지 않는다(번호 보존은 `tools/play-bank.test.mjs`) — 분모 32 그대로.
+  assert.equal(대상아님.length, 12);
 });
 
 test('★상한이 실제로 걸린다 — 한계 없는 새 검사를 넣으면 미선언이 상한을 넘는다', () => {

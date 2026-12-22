@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeVietnameseTalk, vietnameseTalkRows, vietnameseTalkHash } from './0541-vietnamese-talk.mjs';
+import { beforeGroupPair } from './0542-group-pair.mjs';
 import { _resetV2Cache, loadFriendTalkPack, loadGroupTalkPack } from '../../web/v2Pack.js';
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 
@@ -14,7 +15,10 @@ test('0541 restores each registered source exactly, preserves LF and rejects unr
     assert.equal(beforeVietnameseTalk(file, source, { ifCurrent: true }), previous, file);
     assert.equal(beforeVietnameseTalk(file, 'unrelated', { ifCurrent: true }), 'unrelated');
     assert.throws(() => beforeVietnameseTalk(file, source + ' '), /0541 registered/, file);
-    assert.throws(() => beforeVietnameseTalk(file, source.replace(row.reverse[0][0], 'unregistered hunk')), /0541 registered/, file);
+    // A later layer (0542) may have rewritten this layer's lines, so mutate the text this layer actually sees.
+    const layer = beforeGroupPair(file, source, { ifCurrent: true });
+    assert.notEqual(layer.replace(row.reverse[0][0], 'unregistered hunk'), layer, file);
+    assert.throws(() => beforeVietnameseTalk(file, layer.replace(row.reverse[0][0], 'unregistered hunk')), /0541 registered/, file);
   }
   assert.equal(beforeVietnameseTalk('unregistered.js', 'untouched'), 'untouched');
 });

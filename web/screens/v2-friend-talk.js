@@ -116,6 +116,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     showHead(false);
     const back = button(hostBack.textContent, () => { showHead(true); hostBack.click(); }, 'back', 'v2-steps__back tap-hit');
     back.setAttribute('aria-label', t('common.back')); bar.appendChild(back);
+    if (hostBack.getAttribute?.('data-act') === 'back') back.setAttribute('data-act', 'back');
   }
   bar.appendChild(text(pack.title, 'v2-friend-talk__title', 'h2'));
   const dots = text('', 'v2-friend-talk__dots', 'span'); dots.setAttribute('aria-hidden', 'true');
