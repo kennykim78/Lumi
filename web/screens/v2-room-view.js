@@ -84,18 +84,28 @@ function roomRoot(extra) {
 /**
  * ★19g — 사라진 방(gone) · 가득 찬 방(full) · 열 수 없는 방(cantOpen). 문장 + 「홈으로」 하나(r1 · 다시 시도 0 —
  *   410 은 다시 해도 410 · 망 실패는 ConnectionBanner 몫). 뒤로 · 탭바 없음(판 19g).
+ *   onRetry(방 만들기 실패만 준다) = 「다시 시도」가 채운 손잡이 · 「홈으로」는 아래 옅은 손잡이.
  *   ⚠️createFailed = 방을 못 만들었다(판 밖 상태 · 19g 틀을 빌린다 · 글자 = 기존 party.createFailed · 「열 수 없어요」로 거짓말하지 않는다).
  * @param {'gone'|'full'|'cantOpen'|'createFailed'} kind
  * @param {string} homeHref 앱 홈(호스트 '#/' · 게스트 = 앱 문서 홈)
  */
-export function roomGoneView(kind, homeHref) {
+export function roomGoneView(kind, homeHref, onRetry) {
   const KEY = { full: 'join.error.roomFull', cantOpen: 'v2room.cantOpen', createFailed: 'party.createFailed', gone: 'v2room.gone' };
   const key = KEY[kind] || KEY.gone;
   const root = roomRoot('v2-room--gone');
   root.setAttribute('data-room-state', kind);
   root.appendChild(line('v2-room__gone-line', t(key)));
+  if (onRetry) {
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'v2-room__cta';
+    retry.setAttribute('data-act', 'retry');
+    retry.textContent = t('common.retry');
+    retry.addEventListener('click', () => { retry.disabled = true; onRetry(); });
+    root.appendChild(retry);
+  }
   const home = document.createElement('a');
-  home.className = 'v2-room__cta';
+  home.className = onRetry ? 'btn btn--ghost btn--block tap' : 'v2-room__cta';
   home.setAttribute('href', homeHref);
   home.textContent = t('common.goHome');
   root.appendChild(home);

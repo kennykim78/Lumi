@@ -8865,26 +8865,30 @@ function renderV2RoomRoute(queryStr = '') {
     open(id);
     return bleedV2Face(slot);
   }
-  slot.appendChild(loadingSkeleton(2));
   const rawHour = getSelfBirthHour();
-  const day = deviceToday();
   const pair = pairBodyOf({ hour: typeof rawHour === 'number' ? rawHour : null, meta: getSelfBirthCal() });
-  createRoom({
-    country: getCountry(), locale: getLanguage(), birth, nickname: '', kind: 'pair',
-    hour: pair.hour, cal: pair.cal, day,
-  }).catch(() => ({ error: 'network' })).then((res) => {
-    if (!slot.isConnected) return;                        // 그새 떠났다 — 아무것도 안 한다
-    if (isError(res) || !res || !res.roomId) {
-      /* 만들지 못했다(망 · 서버 거절 · 레이트 리밋) — 막다른 길 대신 홈으로(19g 틀 · 글자 = 기존 party.createFailed).
-         ⚠️옛 서버(칸 없음)는 여기가 아니라 get 이 가른다(day 를 버리고 200 → 첫 get 에 키 없음 → 19g ③). */
-      slot.replaceChildren(roomGoneView('createFailed', '#/'));
-      return;
-    }
-    trackRoomJoin('app');
-    rememberRoomPointer(res.roomId, { code: res.code, day });
-    try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }
-    open(res.roomId);
-  });
+  const create = (retried = false) => {
+    slot.replaceChildren(loadingSkeleton(2));             // the retry button goes with it, so a second tap has nothing to press
+    const day = deviceToday();
+    createRoom({
+      country: getCountry(), locale: getLanguage(), birth, nickname: '', kind: 'pair',
+      hour: pair.hour, cal: pair.cal, day,
+    }).catch(() => ({ error: 'network' })).then((res) => {
+      if (!slot.isConnected) return;                      // 그새 떠났다 — 아무것도 안 한다
+      if (isError(res) || !res || !res.roomId) {
+        /* 만들지 못했다(망 · 서버 거절 · 레이트 리밋) — 다시 시도 + 홈으로(19g 틀 · 글자 = 기존 party.createFailed).
+           ⚠️옛 서버(칸 없음)는 여기가 아니라 get 이 가른다(day 를 버리고 200 → 첫 get 에 키 없음 → 19g ③). */
+        slot.replaceChildren(roomGoneView('createFailed', '#/', () => create(true)));
+        if (retried) slot.querySelector('[data-act="retry"]').focus({ preventScroll: true });
+        return;
+      }
+      trackRoomJoin('app');
+      rememberRoomPointer(res.roomId, { code: res.code, day });
+      try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }
+      open(res.roomId);
+    });
+  };
+  create();
   return bleedV2Face(slot);
 }
 
