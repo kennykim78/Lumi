@@ -1015,6 +1015,7 @@ function renderForm(root, roomId) {
           _passOrdinal += 1;
           form.reset();                 // 화면에서 앞사람 값을 지운다
           renderForm(root, roomId);     // 순번 라벨 갱신(틀 값만 바뀐다)
+          root.querySelector('[data-role="birth"]')?.focus({ preventScroll: true }); // the redraw dropped the focus reset() set
           return;
         }
         // A3 dedup(P1): memberId 를 세션에 보존 → 새로고침·재스캔 시 재join 금지(중복 로스터 방지).
