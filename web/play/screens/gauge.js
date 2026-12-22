@@ -9,6 +9,7 @@ import { face, prop, FACE_NAMES } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { openSheet } from './sheet.js';
+import { keepAwake } from './awake.js';
 
 const MIDDLE = STEPS / 2;
 const FAR = 5; // steps: the guesses are split, or a guess is the lost compass
@@ -171,6 +172,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   let state = null, deal = null;
 
   ensureStyles(doc);
+  keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);

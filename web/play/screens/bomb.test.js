@@ -88,6 +88,46 @@ test('frame 20: title, starter, sound switch, no close-friend row without its fl
   assert.equal(s.backs.length, 1);
 });
 
+/** Stands in for WebAudio: a new context is suspended, as on iOS. */
+function fakeAudio(t) {
+  const made = [];
+  class Context {
+    constructor() { this.state = 'suspended'; this.currentTime = 0; this.resumes = 0; this.tones = 0; made.push(this); }
+    resume() { this.resumes++; this.state = 'running'; return Promise.resolve(); }
+    close() { this.state = 'closed'; return Promise.resolve(); }
+    createOscillator() { return { frequency: {}, connect() {}, start: () => { this.tones++; }, stop() {} }; }
+    createGain() { return { gain: {}, connect() {} }; }
+  }
+  const before = globalThis.AudioContext;
+  globalThis.AudioContext = Context;
+  t.after(() => { globalThis.AudioContext = before; });
+  return made;
+}
+
+test('sound: the context is made and resumed inside the taps, and closed on exit', t => {
+  const made = fakeAudio(t);
+  const s = open(t, { effects: undefined });
+  assert.equal(made.length, 0);
+  begin(s);
+  assert.deepEqual([made.length, made[0].state, made[0].resumes], [1, 'running', 1]);
+  s.pass(1000);
+  assert.ok(made[0].tones > 0);
+  made[0].state = 'interrupted';
+  s.tap('서연');
+  assert.deepEqual([made.length, made[0].resumes], [1, 2]);
+  s.shell.exit();
+  assert.equal(made[0].state, 'closed');
+});
+
+test('sound off: no context at all', t => {
+  const made = fakeAudio(t);
+  const s = open(t, { effects: undefined });
+  s.tap('소리와 떨림 끄기');
+  begin(s);
+  s.pass(END);
+  assert.equal(made.length, 0);
+});
+
 test('frame 20: the close-friend switch with the flag and its pack', t => {
   const closePack = JSON.parse(read('../../../content/ko/_play/bomb.close.json'));
   const s = open(t, { flags: { v2PlayClose: true }, closePack });

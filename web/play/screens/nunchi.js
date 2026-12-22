@@ -6,6 +6,7 @@ import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { openSheet } from './sheet.js';
 import { showFlip, playsRow } from './flip.js';
+import { keepAwake } from './awake.js';
 
 /* Chances of a dark cloud per prize and of each changed rule per round. */
 export const DEFAULT_MIX = Object.freeze({ cloud: 0.2, reverse: 0.15, double: 0.15 });
@@ -140,6 +141,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   let state = null;
 
   ensureStyles(doc);
+  keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);
