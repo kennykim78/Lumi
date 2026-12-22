@@ -84,6 +84,8 @@
   .play-root .shead.nc-hero { flex-direction: column; text-align: center; }
   .play-root .rows.nc-rows li { grid-template-columns: 1fr auto; }
   .play-root .rows.nc-rows .pic { grid-column: 1 / -1; justify-content: flex-start; padding-left: 4px; }
+  /* Four played cards stay in one row (frames 95 and 97). */
+  .play-root .plays { gap: 8px; }
 }
 
 @keyframes play-nunchi-shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px) rotate(-4deg); } 75% { transform: translate(3px, -1px) rotate(4deg); } }
