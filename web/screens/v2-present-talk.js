@@ -1,6 +1,6 @@
 // Presentation chat with the slip shaker, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
-import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip } from '../presentTalk.js';
+import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';
 import { text, button, scoreBars } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 
@@ -116,7 +116,7 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame }) {
       for (const node of [jar, dots, skip]) node.remove();
       tip.textContent = copy('tool.pick');
       const risen = text('', 'talk-slip__risen', 'div');
-      for (const n of SLIPS) {
+      for (const n of daySticks(person.birth, when)) {
         const stick = button('', () => onPick(n), `slip-${n}`, 'talk-slip__stick');
         stick.append(text(copy('tool.stick', { num: n }), '', 'span'), text(copy('tool.draw'), '', 'span'));
         risen.appendChild(stick);

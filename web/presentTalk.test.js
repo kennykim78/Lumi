@@ -5,7 +5,7 @@ import { generateDaily } from '../engine/fortune.js';
 import { toBand } from '../engine/score.js';
 import { inspect, loadBaseline } from '../tools/copy-plain.mjs';
 import { orderBlocks, restoreTalkState, framePackReady, talkOffered } from './talkFrame.js';
-import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip } from './presentTalk.js';
+import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks } from './presentTalk.js';
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const pack = disk('content/ko/_talk/present-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
@@ -70,6 +70,9 @@ test('question set and seeded slip are stable for a day', () => {
   for (let day = 1; day < 29; day += 1) {
     const when = `2026-12-${String(day).padStart(2, '0')}`, n = autoSlip('1990-05-17', when);
     assert.ok(SLIPS.includes(n)); assert.equal(autoSlip('1990-05-17', when), n);
+    const sticks = daySticks('1990-05-17', when);
+    assert.equal(new Set(sticks).size, 3); assert.ok(sticks.every(stick => SLIPS.includes(stick)));
+    assert.deepEqual(daySticks('1990-05-17', when), sticks);
   }
 });
 
@@ -85,7 +88,7 @@ test('a damaged saved record falls back to a safe place', () => {
   const play = { steps: [{ id: 'who', kind: 'choice', options: [{ value: 'boss' }] }, { id: 'size', kind: 'slider', min: 1, max: 5 },
     { id: 'ready', kind: 'choice', skip: true, options: [{ value: 'yes' }] }], tool: { values: SLIPS } };
   assert.deepEqual(restoreTalkState(null, play), { at: 0, answers: {}, pick: null, view: 'chat', will: false });
-  assert.deepEqual(restoreTalkState({ at: 99, answers: { who: null, size: 9, ready: null, x: 1 }, pick: 3, view: 'result', will: 1 }, play),
+  assert.deepEqual(restoreTalkState({ at: 99, answers: { who: null, size: 9, ready: null, x: 1 }, pick: 8, view: 'result', will: 1 }, play),
     { at: 3, answers: { ready: null }, pick: null, view: 'chat', will: false });
   assert.deepEqual(restoreTalkState({ at: 2, answers: { who: 'boss', size: 3 }, pick: 2, view: 'result', will: true }, play),
     { at: 2, answers: { who: 'boss', size: 3 }, pick: 2, view: 'result', will: true });

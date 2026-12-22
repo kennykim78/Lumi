@@ -8,7 +8,7 @@ export const WHO = Object.freeze(['boss', 'team', 'guest']);
 export const WORRIES = Object.freeze(['stuck', 'ask', 'clock']);
 export const WHEN = Object.freeze(['soon', 'am', 'pm', 'eve']);
 export const READY = Object.freeze(['yes', 'no', 'unsure']);
-export const SLIPS = Object.freeze([1, 2, 5]);
+export const SLIPS = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
 export const BANDS = Object.freeze(['good', 'mid', 'caution']);
 const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
 const SETS = ['a', 'b'];
@@ -33,6 +33,12 @@ export const presentPackReady = pack => !!pack && PACK_KEYS.every(key => typeof 
 
 /** The two question sets take turns by day. */
 export const presentSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
+
+/** The three sticks that rise from the jar: fixed for one birth and day. */
+export function daySticks(birth, when) {
+  const next = rng(hashSeed(`presentSticks:${birth}:${when}`)), left = [...SLIPS];
+  return [0, 1, 2].map(() => left.splice(Math.floor(next() * left.length), 1)[0]).sort((a, b) => a - b);
+}
 
 /** Used only when the visitor asks for the result without shaking: one slip per birth and day. */
 export function autoSlip(birth, when) {

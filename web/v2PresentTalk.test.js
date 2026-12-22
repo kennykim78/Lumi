@@ -9,6 +9,7 @@ import { generateDaily } from '../engine/fortune.js';
 import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountPresentTalk } from './screens/v2-present-talk.js';
+import { daySticks } from './presentTalk.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -29,6 +30,7 @@ const fortune = Object.fromEntries([['fragments', 'fortune'], ['actions', 'actio
   .map(([key, name]) => [key, disk(`content/ko/${name}.json`)]));
 const daily = generateDaily({ ...person, mode: 'general' }, when, fortune);
 const self = stampOf(person, person.cal);
+const [first, second] = daySticks(person.birth, when);
 const saved = () => readAction('work', when, null, self).progress?.talk?.present;
 const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-action') === id);
 const words = root => walk(root).filter(node => node.tag !== 'style').map(node => node._text).join('\n');
@@ -60,14 +62,15 @@ test('four questions, three shakes, a stick, then the result', async () => {
   press(root, 'skip');
   assert.ok(words(root).includes(pack.skipReply));
   press(root, 'jar', 'jar');
-  assert.equal(act(root, 'slip-1'), undefined);
+  assert.equal(act(root, `slip-${first}`), undefined);
   press(root, 'jar');
-  press(root, 'slip-2');
-  assert.equal(saved().pick, 2);
+  assert.equal(walk(root).filter(node => node.getAttribute('data-talk-action')?.startsWith('slip-')).length, 3);
+  press(root, `slip-${first}`);
+  assert.equal(saved().pick, first);
   press(root, 'meaning');
   assert.equal(root.getAttribute('data-talk-view'), 'result');
   assert.deepEqual(blocks(root), ['answer', 'why', 'word', 'use', 'todo']);
-  for (const key of ['word.ask.boss', 'slip.2.use', 'todo.later', 'why.am', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
+  for (const key of ['word.ask.boss', `slip.${first}.use`,'todo.later', 'why.am', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
   for (const row of daily.timeline) assert.ok(words(root).includes(pack['slot.score'].replace('{score}', row.score)));
   assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
 });
@@ -95,12 +98,12 @@ test('tone sits above the text it changes and reorders it; will is kept', async 
 
 test('reading again changes only the worry, never the slip', async () => {
   await env(); const root = mount();
-  press(root, 'guest', 'stuck', 'pm', 'yes', 'toolSkip', 'slip-5', 'meaning', 'again');
+  press(root, 'guest', 'stuck', 'pm', 'yes', 'toolSkip', `slip-${second}`, 'meaning', 'again');
   assert.equal(root.getAttribute('data-talk-view'), 'again');
-  assert.equal(act(root, 'slip-1'), undefined);
+  assert.equal(act(root, `slip-${second}`), undefined);
   press(root, 'clock');
-  assert.deepEqual([saved().pick, saved().answers.worry, saved().answers.who], [5, 'clock', 'guest']);
-  assert.ok(words(root).includes(pack['word.clock.guest'])); assert.ok(words(root).includes(pack['slip.5.use']));
+  assert.deepEqual([saved().pick, saved().answers.worry, saved().answers.who], [second, 'clock', 'guest']);
+  assert.ok(words(root).includes(pack['word.clock.guest'])); assert.ok(words(root).includes(pack[`slip.${second}.use`]));
   assert.equal(mount().getAttribute('data-talk-view'), 'result');
 });
 
