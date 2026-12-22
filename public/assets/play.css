@@ -220,6 +220,8 @@
   .play-root .head h2:not(:last-child) { order: 1; flex-basis: 100%; }
   .play-root .head .tag { margin-left: auto; }
   .play-root .rows li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 6px; }
+  /* Four faces of 48px and their gaps are 204px, a little wider than the column: the fourth one stays on the line. */
+  .play-root .whos { margin: 0 -2px; }
 }
 
 /* The room's entry button while the play is loading; outside .play-root, which is not there yet. */
