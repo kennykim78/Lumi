@@ -33,6 +33,7 @@
 
 import { t } from '../i18nClient.js';
 import { partyRosterRow } from '../ui/partyRoster.js';
+import { SEAT_CSS, waitingRow } from './join-waiting.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -48,6 +49,16 @@ function esc(v) {
 function roomRosterRow(m, i) {
   return partyRosterRow(m, i, { host: t('party.hostBadge') });
 }
+
+/** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */
+const HOST_CSS = `<style>
+.room-waiting__card { padding: 18px 14px !important; }
+.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }
+.room-waiting [data-region="qr"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }
+#app .room-waiting .room-waiting__code { font-size: 28px !important; }
+.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled="true"]) { background: var(--color-surface) !important; color: var(--color-text) !important; border: 1px solid var(--color-border) !important; }
+</style>`;
 
 /** 태양 마스코트(소환 카드용 · 컴프 verbatim). */
 const SUMMON_SUN = `<svg viewBox="0 0 54 54" width="32" height="32"><line x1="27" y1="10.5" x2="27" y2="3" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><line x1="38.67" y1="15.33" x2="43.97" y2="10.03" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><line x1="43.5" y1="27" x2="51" y2="27" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><line x1="38.67" y1="38.67" x2="43.97" y2="43.97" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><line x1="27" y1="43.5" x2="27" y2="51" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><line x1="15.33" y1="38.67" x2="10.03" y2="43.97" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><line x1="10.5" y1="27" x2="3" y2="27" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><line x1="15.33" y1="15.33" x2="10.03" y2="10.03" stroke="var(--illus-curry-body)" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="27" r="16" fill="var(--mascot-sun-body)"/><circle cx="21.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><circle cx="32.25" cy="24.25" r="2.25" fill="var(--mascot-sun-ink)"/><path d="M22 28 Q27 33 32 28" fill="none" stroke="var(--mascot-sun-ink)" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -75,18 +86,22 @@ export function roomWaitingHtml(ctx) {
   const c = ctx || {};
   const members = Array.isArray(c.members) ? c.members : [];
   const count = members.length;
-  const roster = members.map(roomRosterRow).join('');
+  const roster = members.map(roomRosterRow).join('') + waitingRow();
   const playPad = c.play ? 'padding-bottom:150px !important;' : '';
   return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${playPad}">
-          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;" class="room-waiting__card">
+            <div class="room-waiting__entry">
+            <div data-region="qr" style="background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;">${QR_SVG}</div>
+            <div class="room-waiting__codes">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
             <div data-role="roomCode" class="room-waiting__code" style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
-            <div data-region="qr" style="background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;">${QR_SVG}</div>
+            </div>
+            </div>
             <button data-act="shareInvite" class="room-waiting__share" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
             <div class="room-waiting__hint" style="text-align:center;">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>
           </div>
-          <div class="party-roster" data-role="roster">
+          ${HOST_CSS}${SEAT_CSS}<div class="party-roster jw-seats" data-role="roster">
             <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" data-role="rosterCount" class="party-roster__count">${t('party.rosterCount', { count })}</span></div>
             <div data-region="roster" class="party-roster__list">${roster}</div>
           </div>
@@ -95,7 +110,7 @@ export function roomWaitingHtml(ctx) {
         </div>
         <div class="room-waiting__dock" data-alone="${count < 2}">
           <p id="room-waiting-need-two" data-role="needTwo" class="room-waiting__reason" role="status" aria-live="polite" ${count >= 2 ? 'hidden' : ''}>${t('party.needTwo')}</p>
-          ${c.play ? '<button type="button" data-act="play" class="room-waiting__open" hidden></button>\n          ' : ''}<button type="button" data-act="openBoard" class="room-waiting__open" aria-disabled="${count < 2}" ${count < 2 ? 'aria-describedby="room-waiting-need-two"' : ''} style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
+          ${c.play ? '<button type="button" data-act="play" class="room-waiting__open room-waiting__play" hidden></button>\n          ' : ''}<button type="button" data-act="openBoard" class="room-waiting__open" aria-disabled="${count < 2}" ${count < 2 ? 'aria-describedby="room-waiting-need-two"' : ''} style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
         </div>
       </div>`;
 }
@@ -164,7 +179,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
       const members = Array.isArray(next.members) ? next.members : [];
       const count = members.length;
       setGate(count >= 2);
-      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('');
+      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('') + waitingRow();
       if (countBadge) countBadge.textContent = t('party.rosterCount', { count });
       const summonHtml = summonBlockHtml(next.summon);
       if (summonHost && summonHost.renderedHtml !== summonHtml) summonHost.innerHTML = summonHost.renderedHtml = summonHtml;

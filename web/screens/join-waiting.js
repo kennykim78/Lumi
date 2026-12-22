@@ -36,10 +36,10 @@ function joinRosterRow(m, i) {
 }
 
 /** 아직 합류 중 빈 자리 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */
-const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><i aria-hidden="true">+</i><span>${t('party.waitingMembers')}</span></div>`;
+export const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><i aria-hidden="true">+</i><span>${t('party.waitingMembers')}</span></div>`;
 
 // Mockup frame 167: four-column seats. Scoped here; the shared roster row markup is unchanged.
-const SEAT_CSS = `<style>
+export const SEAT_CSS = `<style>
 .jw-seats.party-roster { padding: 18px 8px; }
 .jw-seats .party-roster__head { flex-wrap: wrap; padding: 0 10px; }
 .jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 10px 4px; }
