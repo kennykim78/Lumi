@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { mountShell } from './shell.js';
 import { openSheet } from './screens/sheet.js';
+import { showHandover } from './screens/handover.js';
+import { showHold } from './screens/hold.js';
+import { showFlip } from './screens/flip.js';
 
 class Node {
   constructor(tag, doc) { this.tagName = tag; this.doc = doc; this.children = []; this.attrs = {}; this.listeners = {}; this.className = ''; this.textContent = ''; this.parentNode = null; }
@@ -125,6 +128,33 @@ test('focus moves to the screen heading, or to the title when there is none', ()
   assert.equal(doc.activeElement.getAttribute('tabindex'), '-1');
   shell.show({ title: 'T', paint() {} });
   assert.equal(doc.activeElement.tagName, 'h2');
+});
+
+/** What a screen reader takes from the nearest aria-live above the node. */
+const liveOf = node => {
+  for (let n = node; n; n = n.parentNode) if (n.getAttribute('aria-live') !== null) return n.getAttribute('aria-live');
+  return 'off';
+};
+
+test('secret text is in no live region, and each new screen still focuses its heading', () => {
+  const { doc, host, shell } = mount();
+  host.setAttribute('aria-live', 'polite'); // the app root, public/index.html and join.html
+  doc.addEventListener = doc.removeEventListener = () => {};
+  const pack = JSON.parse(readFileSync(new URL('../../content/ko/_play/parts.json', import.meta.url), 'utf8'));
+  const focused = () => [doc.activeElement.tagName, doc.activeElement.parentNode.className];
+
+  showHandover({ shell, pack, doc, title: 'T', name: 'A', seat: 0, total: 3, onReceive() {}, onSkip() {} });
+  assert.deepEqual(focused(), ['h3', 'h']);
+  showHold({ shell, pack, doc, title: 'T', name: 'A', art: '', secret: () => ({ art: '', heading: 'secret-head', text: 'secret-text' }), onDone() {} });
+  assert.deepEqual(focused(), ['h2', 'head']);
+  byClass(shell.root, 'quiet').click();
+  for (const text of ['secret-head', 'secret-text']) {
+    const node = shell.root.find(n => n.textContent === text);
+    assert.ok(node, text);
+    assert.equal(liveOf(node), 'off', text);
+  }
+  showFlip({ shell, pack, doc, title: 'T', art: '', count: 2, onFlip() {} });
+  assert.deepEqual(focused(), ['h3', 'h']);
 });
 
 test('night screens, the header tag and reduced motion', () => {
