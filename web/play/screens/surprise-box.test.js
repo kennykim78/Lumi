@@ -315,6 +315,35 @@ test('several winners when the time is up; six players sit in rows of three', ()
   assert.match(s.text(s.cls('shead')[0]), /이 함께 우승이에요!/);
 });
 
+test('frames 121 and 128 with one or two boxes left: a shorter hand, then the comeback', () => {
+  for (const [third, hand, count] of [[false, ['선물', '깜짝'], '두'], [true, ['선물'], '한']]) {
+    const s = start();
+    const drop = kind => {
+      s.first('깜짝', '선물', '선물');
+      s.call(1, 2);
+      s.tap('내 상자를 열게요!');
+      s.main();
+      s.main();
+      s.cls('mybox')[0].children.find(b => s.text(b) === kind).click();
+      s.tap('이 상자를 버릴게요!');
+    };
+    drop('선물');
+    drop('선물');
+    if (third) drop('깜짝');
+    s.main();
+    s.main();
+    assert.deepEqual(s.cls('mybox')[0].children.map(b => s.text(b)), hand);
+    assert.equal(s.cls('mybox')[0].children[0].getAttribute('aria-pressed'), 'true');
+    s.put('선물');
+    for (let i = 0; i < 2; i += 1) { s.main(); s.put('선물'); }
+    s.call(1, 2);
+    s.tap('내 상자를 열게요!');
+    assert.equal(s.heading(), '지우 님이 살아났어요!');
+    assert.equal(s.sub(), `상자 ${count} 개로 첫 승이에요.`);
+    assert.deepEqual(s.cls('tally')[0].children.map(c => s.text(c)), ['지우|1승|+1', '서연|0승', '현우|0승']);
+  }
+});
+
 test('small parts: the largest pair, and a stack of four stays in its picture', () => {
   assert.equal(topPair({}), null);
   assert.deepEqual(topPair({ 0: { 1: 1, 2: 3 }, 2: { 1: 3 } }), [0, 2, 3]);
