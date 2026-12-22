@@ -677,6 +677,10 @@ function reportPreviewSwap(resultSlot, ctaBox) {
     // ★0326 §3-① 표시 신호 — 리포트 본문이 처음 보이는 자리(핀은 여기서 한 번 · 계산 전이면 계산 끝에).
     if (typeof ctaBox.__reportShown === 'function') ctaBox.__reportShown();
     scrollToTop();
+    // The opener is hidden now: keep keyboard focus on the report (after the opener was recorded above).
+    ctaBox.setAttribute?.('tabindex', '-1');
+    if (ctaBox.style) ctaBox.style.outline = 'none';
+    ctaBox.focus?.({ preventScroll: true });
   };
   const exit = ({ keepBox = false } = {}) => {
     if (!isOpen()) return;

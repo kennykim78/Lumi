@@ -8,7 +8,7 @@ export const WHO = Object.freeze(['boss', 'team', 'guest']);
 export const WORRIES = Object.freeze(['stuck', 'ask', 'clock']);
 export const WHEN = Object.freeze(['soon', 'am', 'pm', 'eve']);
 export const READY = Object.freeze(['yes', 'no', 'unsure']);
-export const SLIPS = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
+export const SLIPS = Object.freeze(Array.from({ length: 21 }, (_, i) => i + 1));
 export const BANDS = Object.freeze(['good', 'mid', 'caution']);
 const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
 const SETS = ['a', 'b'];
@@ -34,15 +34,20 @@ export const presentPackReady = pack => !!pack && PACK_KEYS.every(key => typeof 
 /** The two question sets take turns by day. */
 export const presentSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
 
-/** The three sticks that rise from the jar: fixed for one birth and day. */
+/**
+ * The three sticks that rise from the jar. Each birth has its own order of all slips, and the days
+ * walk through it three at a time, so neighbouring days share no slip.
+ */
 export function daySticks(birth, when) {
-  const next = rng(hashSeed(`presentSticks:${birth}:${when}`)), left = [...SLIPS];
-  return [0, 1, 2].map(() => left.splice(Math.floor(next() * left.length), 1)[0]).sort((a, b) => a - b);
+  const next = rng(hashSeed(`presentSticks:${birth}`)), left = [...SLIPS];
+  const order = SLIPS.map(() => left.splice(Math.floor(next() * left.length), 1)[0]);
+  const days = SLIPS.length / 3, start = ((dayIndex(when) % days) + days) % days * 3;
+  return order.slice(start, start + 3).sort((a, b) => a - b);
 }
 
-/** Used only when the visitor asks for the result without shaking: one slip per birth and day. */
+/** Used only when the visitor asks for the result without shaking: one of the sticks of that day. */
 export function autoSlip(birth, when) {
-  return SLIPS[Math.floor(rng(hashSeed(`presentSlip:${birth}:${when}`))() * SLIPS.length)];
+  return daySticks(birth, when)[Math.floor(rng(hashSeed(`presentSlip:${birth}:${when}`))() * 3)];
 }
 
 /**

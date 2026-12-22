@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { generateDaily } from '../engine/fortune.js';
 import { inspect, loadBaseline } from '../tools/copy-plain.mjs';
 import { restoreTalkState } from './talkFrame.js';
-import { KINDS, DAYS, SIZES, FACES, examPackReady, examSet, examModel, examFace } from './examTalk.js';
+import { KINDS, DAYS, SIZES, FACES, PICKS, faceOf, howKey, examPackReady, examSet, examModel, examFace } from './examTalk.js';
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const pack = disk('content/ko/_talk/exam-talk.json');
@@ -61,12 +61,22 @@ test('answers never change the numbers of the real daily result', () => {
 
 test('question set and pencil face are stable for a day and the face varies across days', () => {
   assert.notEqual(examSet('2026-12-22'), examSet('2026-12-23'));
-  const seen = new Set();
-  for (let day = 1; day < 29; day += 1) {
-    const when = `2026-12-${String(day).padStart(2, '0')}`, face = examFace('1990-05-17', when);
-    assert.ok(FACES.includes(face)); assert.equal(examFace('1990-05-17', when), face); seen.add(face);
+  const date = i => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10);
+  const picks = Array.from({ length: 40 }, (_, i) => examFace('1990-05-17', date(i)));
+  for (let i = 0; i < picks.length; i += 1) {
+    assert.ok(PICKS.includes(picks[i])); assert.equal(examFace('1990-05-17', date(i)), picks[i]);
+    if (i) assert.equal(picks[i], (picks[i - 1] + 1) % PICKS.length, date(i));
   }
-  assert.ok(seen.size > 3);
+  assert.equal(new Set(picks.slice(0, 6).map(faceOf)).size, FACES.length);
+});
+
+test('every pick has its own way, and a face saved before keeps its sentence', () => {
+  for (const kind of KINDS) {
+    assert.equal(new Set(PICKS.map(pick => pack[howKey(kind, pick)])).size, 12, kind);
+    for (const face of FACES) assert.equal(howKey(kind, face), `face.${kind}.${face}.how`);
+  }
+  const play = { steps: [], tool: { values: PICKS } };
+  for (const pick of [0, 5, 6, 11]) assert.equal(restoreTalkState({ pick, view: 'result' }, play).pick, pick);
 });
 
 test('a saved slider value survives only inside its range', () => {

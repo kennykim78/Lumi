@@ -1059,6 +1059,7 @@ html:has(.onboarding-profile .onb-dock) {
 /* 점수행(콤프 1e) — 밴드닷 + 큰 점수 + 등급 라벨(baseline 정렬). */
 .report-tldr__score-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-sm);
 }
@@ -1107,7 +1108,8 @@ html:has(.onboarding-profile .onb-dock) {
 }
 .report-tldr__callout .action-ment-card__line {
   flex: 1 1 7em;
-  min-width: min-content;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .report-tldr__callout .action-ment-card__copy {
   align-self: auto;
@@ -1130,6 +1132,9 @@ html:has(.onboarding-profile .onb-dock) {
   gap: var(--space-sm);
 }
 .report-tldr__pair-caption {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
   color: var(--color-text-muted);
 }
 .report-tldr__verdict {
@@ -1204,6 +1209,8 @@ html:has(.onboarding-profile .onb-dock) {
 }
 .report-coach-summary__text {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--color-text);
 }
 /* 아카이브 5그룹 접기(<details>) — 그룹 간 hairline 위계·터치 ≥48. */

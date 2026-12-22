@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FRIEND_KINDS, TALK_LEVELS, GUESS, friendRules, friendScore, diceFaces, throwDice, restoreFriend, friendPackReady } from './friendTalk.js';
+import { FRIEND_KINDS, TALK_LEVELS, GUESS, friendRules, friendScore, friendSet, diceFaces, throwDice, restoreFriend, friendPackReady } from './friendTalk.js';
 import { judgePair } from '../engine/judge.js';
 import { pairScore } from '../engine/relation-judgment.js';
 import { toBand } from '../engine/score.js';
@@ -47,6 +47,26 @@ test('dice use only the new pair/day namespace; restore drops invalid or private
   assert.deepEqual(bad, { step: 'dice', kind: null, talk: null, guess: null, dice: null, keep: null, msg: null });
   const saved = { step: 'result', kind: 'new', talk: 0, guess: 'no', dice: [0, 5], keep: 1, msg: 0 };
   const restored = restoreFriend(saved); restored.dice[0] = 3; assert.equal(saved.dice[0], 0);
+});
+test('wording sets take turns by day; six dice jobs are stable for one day and pair and change across days', () => {
+  assert.notEqual(friendSet('2026-12-21'), friendSet('2026-12-22'));
+  assert.equal(friendSet('2026-12-31'), friendSet('2027-01-02'));
+  const old = ['kind.new.face1', 'face.1', 'face.2', 'face.3', 'face.4', 'face.5'];
+  assert.deepEqual(diceFaces('new', paired), old);
+  const seen = new Set();
+  for (let day = 1; day <= 28; day++) {
+    const daily = { pairId: 'pair', when: `2026-12-${String(day).padStart(2, '0')}` };
+    const faces = diceFaces('new', paired, daily);
+    assert.deepEqual(diceFaces('new', paired, daily), faces);
+    assert.equal(new Set(faces).size, 6); assert.equal(faces[0], 'kind.new.face1');
+    for (const key of faces) { assert.ok(pack[key], key); seen.add(key); }
+  }
+  assert.equal(seen.size, 16);
+  assert.equal(restoreFriend({ set: 'b' }).set, 'b');
+  assert.equal('set' in restoreFriend({ set: 'z' }), false);
+  for (const key of Object.keys(pack).filter(key => key.startsWith('b.') && !key.startsWith('b.answer.'))) {
+    assert.notEqual(pack[key], pack[key.slice(2)], key);
+  }
 });
 test('Korean pack is plain polite copy; name and score slots have no fixed particles', () => {
   assert.equal(friendPackReady(pack), true);
