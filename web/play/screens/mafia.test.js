@@ -493,19 +493,25 @@ test('the lines for who is out fit mafia and not mafia', () => {
   const text = n => pack.buckets['day-out'].items.find(i => i.n === n)?.text;
   assert.deepEqual(CAUGHT_LINES.map(text), ['{name} 님의 연기는 여기까지였어요.', '딱 맞혔어요. {name} 님이 박수를 치며 나가요.',
     '이번에는 마을 사람들의 생각이 맞았어요.', '{name} 님은 이제 숨지 않아도 돼요.', '{name} 님, 그동안 어떻게 속였는지 이야기해 주세요.',
-    '{name} 님은 마지막까지 잘 숨어 있었어요.', '{name} 님도 잘했지만 마을 사람들이 더 잘 찾았어요.']);
+    '{name} 님은 마지막까지 잘 숨어 있었어요.', '{name} 님도 잘했지만 마을 사람들이 더 잘 찾았어요.',
+    '숨어 있던 {name} 님을 마을이 찾아냈어요.', '{name} 님, 이제 편하게 구경해 주세요.', '{name} 님의 비밀이 드디어 밝혀졌어요.',
+    '마을 사람들의 눈이 정확했어요.', '{name} 님, 속이느라 정말 애썼어요.', '이번 추리는 아주 훌륭했어요.', '{name} 님이 멋쩍게 웃으며 나가요.']);
   assert.deepEqual(WRONG_LINES.map(text), ['{name} 님이 억울한 얼굴로 떠났어요. 진짜 억울했어요.', '미안해요, {name} 님. 다들 눈빛이 수상하다고 했어요.',
     '{name} 님에게 미안하다고 말해 주세요.', '{name} 님의 말이 맞았어요. 이번에는 잘못 골랐어요.', '마피아는 아직 마을에 남아 있어요.',
     '마피아는 지금 조용히 웃고 있을 거예요.', '{name} 님은 마을 편이었어요.', '이번에는 잘못이 없는 사람을 골랐어요.',
-    '다음에는 {name} 님의 말을 더 잘 들어 주세요.', '의심받은 {name} 님에게 다 같이 박수를 쳐 주세요.']);
+    '다음에는 {name} 님의 말을 더 잘 들어 주세요.', '의심받은 {name} 님에게 다 같이 박수를 쳐 주세요.',
+    '{name} 님은 조용히 마을을 지키고 있었어요.', '진짜 마피아는 다른 곳에 있어요.', '{name} 님, 믿어 주지 못해서 미안해요.',
+    '{name} 님이 결백을 안고 떠났어요.', '이번 추리는 아쉽게 빗나갔어요.', '{name} 님에게 위로의 말을 건네 주세요.',
+    '마피아가 속으로 안심하고 있을지도 몰라요.', '{name} 님의 빈자리가 벌써 크게 느껴져요.', '다음에는 조금 더 천천히 골라 주세요.',
+    '{name} 님, 남은 판을 편하게 지켜봐 주세요.', '마을은 다시 마피아를 찾아야 해요.']);
 });
 
-test('14 games on one phone: the first-night line and the words for who is out do not come back', () => {
+test('games on one phone: the first-night line and the words for who is out do not come back', () => {
   const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
   const lines = buckets['first-night'].items.map(i => i.text), heard = [], out = [];
-  for (let game = 0; game < lines.length; game++) {
+  for (let game = 0; game < Math.max(lines.length, WRONG_LINES.length); game++) {
     const { s, names, mafia, citizens } = dealt({ seed: game + 1, storage });
-    heard.push(lines.find(l => s.body().includes(l)));
+    if (game < lines.length) heard.push(lines.find(l => s.body().includes(l)));
     if (out.length === WRONG_LINES.length) continue;
     night(s, names, (_, options) => options[0]);
     vote(s, names, (name, options) => {

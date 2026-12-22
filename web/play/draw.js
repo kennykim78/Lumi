@@ -49,10 +49,11 @@ function shuffle(list, random) {
  * @param {boolean} [options.reducedMotion] leaves out the "do it with your body" forms
  * @param {Record<string, number>} [options.limits] most items one bucket may give a session
  * @param {number} [options.limit] the same for buckets not named in `limits`
+ * @param {boolean} [options.freshFirst] use up every bucket before any item comes again, even if the mix narrows
  * @returns {{ pick(count: number): object[], mark(item: object): void }}
  */
 export function createDraw({ pack, buckets, storage = phoneStorage(), seed = crypto.getRandomValues(new Uint32Array(1))[0],
-  romance = false, reducedMotion = false, limits = {}, limit = Infinity }) {
+  romance = false, reducedMotion = false, limits = {}, limit = Infinity, freshFirst = false }) {
   const random = rng(seed);
   const names = buckets.filter(name => pack.buckets[name]
     && (romance || name !== 'romance') && !(reducedMotion && pack.game === 'bomb' && name === 'body'));
@@ -82,7 +83,8 @@ export function createDraw({ pack, buckets, storage = phoneStorage(), seed = cry
       let open = names.filter(name => queues.get(name).length && (taken[name] ?? 0) < (limits[name] ?? limit));
       if (!open.length) break;
       const narrow = test => { const kept = open.filter(test); if (kept.length) open = kept; };
-      // Leaving out the last session comes before mixing buckets.
+      // Leaving out the last session comes before mixing buckets; with freshFirst so does any new item.
+      if (freshFirst) narrow(name => queues.get(name)[0].rank === 0);
       narrow(name => queues.get(name)[0].rank < 2);
       narrow(name => name !== previous);
       if (!previous) narrow(name => !openers.includes(name));

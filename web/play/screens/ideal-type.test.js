@@ -195,10 +195,11 @@ test('frames 65-73: flaws, one-tap categories, and Back with the answers kept', 
   const first = s.heading();
   assert.equal(s.button('다음'), undefined);
   const choice = s.text(s.options()[1]);
+  const two = s.options().length === 2; // the two-answer question marks no tile as pressed
   s.options()[1].click();
   assert.notEqual(s.heading(), first);
   s.back();
-  assert.deepEqual([s.heading(), s.pressed()], [first, [choice]]);
+  assert.deepEqual([s.heading(), s.pressed()], [first, two ? [] : [choice]]);
   s.tap('건너뛸게요');
   assert.notEqual(s.heading(), first);
 });
