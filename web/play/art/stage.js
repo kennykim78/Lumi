@@ -20,12 +20,22 @@ export const crowned = name => svg(200, 190, confetti(200, 90)
   + '<path class="crownhop" d="M66 62 60 30l22 14 18-24 18 24 22-14-6 32Z" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="4" stroke-linejoin="round"/>');
 
 const hopping = (name, delay) => `<g class="hop" style="--d:-${delay}s">${inside(face(name))}</g>`;
-/** The first three, best first. ranks: what stands on each block, so a tie shows the same number. */
-export const podium = ([first, second, third], ranks) => svg(320, 220, confetti(320, 60)
-  + '<path d="M20 168h94v52H20Z" fill="var(--mascot-block-body)"/><path d="M206 180h94v40h-94Z" fill="var(--mascot-sun-body)"/>'
-  + '<path d="M110 140h100v80H110Z" fill="var(--wood)"/><g font-size="26" font-weight="700" text-anchor="middle" fill="var(--text)">'
-  + `<text x="160" y="184">${ranks[0]}</text><text x="65" y="203">${ranks[1]}</text><text x="253" y="209">${ranks[2]}</text></g>`
-  + `<g transform="translate(34 102) scale(1.18)">${hopping(second, '0.39')}</g>`
-  + `<g transform="translate(222 114) scale(1.18)">${hopping(third, '1.12')}</g>`
-  + `<g transform="translate(114 46) scale(1.7)">${inside(face(first))}</g>`
-  + '<path class="crownhop" d="M136 48l-4-22 15 9 13-17 13 17 15-9-4 22Z" fill="var(--wood-dark)"/>');
+/* Top of each block and how far under it its number stands: first, second, third. */
+const BLOCKS = [[140, 44], [168, 35], [180, 29]];
+
+/** The first three, best first. ranks: what stands on each block, so a tie shows the same number
+ * on blocks of the same height. */
+export const podium = ([first, second, third], ranks) => {
+  const at = [BLOCKS[0]];
+  for (const i of [1, 2]) at.push(ranks[i] === ranks[i - 1] ? at[i - 1] : BLOCKS[i]);
+  const [[one], [two], [three]] = at;
+  const rank = (x, i) => `<text x="${x}" y="${at[i][0] + at[i][1]}">${ranks[i]}</text>`;
+  return svg(320, 220, confetti(320, 60)
+    + `<path d="M20 ${two}h94v${220 - two}H20Z" fill="var(--mascot-block-body)"/><path d="M206 ${three}h94v${220 - three}h-94Z" fill="var(--mascot-sun-body)"/>`
+    + `<path d="M110 ${one}h100v${220 - one}H110Z" fill="var(--wood)"/><g font-size="26" font-weight="700" text-anchor="middle" fill="var(--text)">`
+    + `${rank(160, 0)}${rank(65, 1)}${rank(253, 2)}</g>`
+    + `<g transform="translate(34 ${two - 66}) scale(1.18)">${hopping(second, '0.39')}</g>`
+    + `<g transform="translate(222 ${three - 66}) scale(1.18)">${hopping(third, '1.12')}</g>`
+    + `<g transform="translate(114 46) scale(1.7)">${inside(face(first))}</g>`
+    + '<path class="crownhop" d="M136 48l-4-22 15 9 13-17 13 17 15-9-4 22Z" fill="var(--wood-dark)"/>');
+};
