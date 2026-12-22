@@ -5301,7 +5301,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
    그림은 모두 --mascot-* 색 이름으로 그려져 있어 마크업을 고치지 않고 색 이름으로 눈·몸을 고른다.
    눈 = 잉크색 동그라미(달은 이미 감은 눈이라 꾸벅임). 움직임 줄이기를 켜면 전부 멈춘다. */
 @media (prefers-reduced-motion: no-preference) {
-  svg circle[fill^="var(--mascot-"][fill$="-ink)"] {
+  svg circle[fill*="--mascot-"][fill$="-ink)"] {
     transform-box: fill-box;
     transform-origin: center;
     animation: art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite;
@@ -5312,8 +5312,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   svg:has(> [fill="var(--mascot-block-body)"]) { transform-origin: 50% 100%; animation: art-peek 5.5s ease-in-out infinite; }
   svg:has(> [fill="var(--mascot-sun-body)"]) { transform-origin: 50% 100%; animation: art-hop 2.6s ease-in-out infinite; }
   /* 홈의 해와 네 칸 그림은 span 으로 그려져 있다. 눈 = 4·5px 잉크 동그라미. */
-  span[style*="width:4px;height:4px;border-radius:50%;background:var(--mascot-"][style*="-ink)"],
-  span[style*="width:5px;height:5px;border-radius:50%;background:var(--mascot-"][style*="-ink)"] {
+  span[style*="width:4px;height:4px;border-radius:50%;"][style*="--mascot-"][style*="-ink)"],
+  span[style*="width:5px;height:5px;border-radius:50%;"][style*="--mascot-"][style*="-ink)"] {
     animation: art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite;
   }
   span:has(> [style*="background:var(--mascot-moon-body)"]) { transform-origin: 50% 90%; animation: art-nod 5.5s ease-in-out infinite; }
@@ -5321,6 +5321,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   span:has(> [style*="background:var(--mascot-heart-body)"]) { transform-origin: center; animation: art-beat 2.4s ease-in-out infinite; }
   span:has(> [style*="background:var(--mascot-block-body)"]) { transform-origin: 50% 100%; animation: art-peek 5.5s ease-in-out infinite; }
   span:has(> [style*="background:var(--mascot-sun-body)"]) { transform-origin: 50% 100%; animation: art-hop 2.6s ease-in-out infinite; }
+  /* 첫 방문 인계의 달은 한 자리에 서 있어야 한다(시작 화면은 움직이지 않는다). */
+  .c1b-intro svg, .c1b-intro svg circle, .onboarding-splash svg, .onboarding-splash svg circle { animation: none !important; }
   /* 그림 파일·주사위·카드 뒷면. transform 은 뒤집기·굴리기가 쓰므로 rotate 만 건드린다. */
   #app .v2-art-die, #app .v2-art-card-image, #app .v2-art-board-back { animation: art-rock 4s ease-in-out infinite; }
   #app .v2-art-zodiac { animation: art-rock 2.8s ease-in-out infinite; }

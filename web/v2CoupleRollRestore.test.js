@@ -91,7 +91,7 @@ function sceneInPage() {
     labelVisible: vis(label),
     bodyVisible: vis(body),
     nextVisible: vis(step.querySelector(':scope > .v2-step__next')),
-    animations: typeof document.getAnimations === 'function' ? document.getAnimations().length : null,
+    animations: typeof document.getAnimations === 'function' ? document.getAnimations().filter((a) => !String(a.animationName).startsWith('art-')).length : null, // art- = 그림의 잔움직임(Kenny 12/22)
     attract: body ? body.textContent : null,
     todayCards: [...step.querySelectorAll('.v2-couple__today-card')].map((c) => c.textContent),
     pairCards: [...host.querySelectorAll('.v2-step__pair')].map((c) => c.textContent),
