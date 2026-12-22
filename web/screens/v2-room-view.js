@@ -322,21 +322,26 @@ let joinFocusPending = false;
 
 export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today = () => deviceToday() }) {
   const room = await getRoom(roomId).catch(() => null);
-  if (!room) {
+  if (!room || (isError(room) && !ROOM_GONE.has(room.error))) {
     /* 망 실패 — 「사라졌어요」가 아니다(거짓말 0). 연결 배너 + 다시 읽기(같은 손). */
+    /* A server error answer is temporary too (the host keeps polling on it). */
+    let retried = false; // two quick taps = one new screen
     const banner = ConnectionBanner({
       message: t('offline.partyUnstable'),
       retryLabel: t('offline.retry'),
-      onRetry: () => { mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today }); },
+      onRetry: () => {
+        if (retried) return;
+        retried = true;
+        mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today });
+      },
     });
     banner.show();
     root.replaceChildren(banner.el);
     return 'offline';
   }
   if (isError(room)) {
-    const kind = ROOM_GONE.has(room.error) ? 'gone' : 'cantOpen';
-    root.replaceChildren(roomGoneView(kind, homeHref));
-    return kind;
+    root.replaceChildren(roomGoneView('gone', homeHref));
+    return 'gone';
   }
   if (roomShapeOf(room) !== 'ok') { root.replaceChildren(roomGoneView('cantOpen', homeHref)); return 'cantOpen'; }
   /* ★12-M — 게스트도 같은 공개 문(플래그 켜짐 ∧ 두 사람 방)을 든다. 대기 폴러의 망 실패 배너만 이 자리가 든다(호스트 배너와 같은 부품 · 같은 글자). */
