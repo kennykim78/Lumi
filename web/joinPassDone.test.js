@@ -97,3 +97,23 @@ test('a failed send keeps the typed values, shows the message and turns "done" b
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('"done" with a typed last person sends that person first; a bad date keeps the form', async () => {
+  const { ctx, page, errors, joins, answer } = await submitHeld();
+  answer((route) => route.continue());
+  await page.waitForFunction(() => document.querySelector('[data-role="nick"]')?.value === ''
+    && document.querySelector('[data-act="pass-done"]')?.disabled === false);
+  await page.fill('[data-role="birth"]', '1993');
+  await page.fill('[data-role="nick"]', '세찌');
+  await page.click(DONE);
+  await page.waitForTimeout(500);
+  assert.equal(await page.inputValue('[data-role="nick"]'), '세찌', 'the form stays for a half-typed date');
+  assert.equal(joins.length, 1);
+  await page.fill('[data-role="birth"]', '19930405');
+  await page.click(DONE);
+  await page.locator('[data-role="roster"]', { hasText: '세찌' }).waitFor();
+  assert.equal(joins.length, 2);
+  assert.equal(await page.locator('[data-role="birth"]').count(), 0, 'waiting room, no form');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

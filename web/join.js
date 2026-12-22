@@ -941,6 +941,7 @@ function renderForm(root, roomId) {
   const host = el('div', 'screen-bleed'); // 컴프 풀블리드 합류 폼 → .app 거터 탈출(.stack flex 자식 stretch)
   wrap.appendChild(host);
   const pass = _passMode === 'pass';
+  let finishing = false; // "done" was tapped with a person still typed in
   const form = mountJoinForm(
     host,
     // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input.
@@ -955,8 +956,14 @@ function renderForm(root, roomId) {
         renderForm(root, roomId);   // ★앞 단계를 안 늘린다 — 같은 화면을 다시 그린다
       },
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
-      onPassDone: () => { resetPassState(); renderJoined(root, roomId); },
+      onPassDone: (typed) => {
+        if (!typed) { resetPassState(); return void renderJoined(root, roomId); }
+        finishing = true;
+        host.querySelector('[data-act="join"]').click(); // the handler below takes the flag at once
+        finishing = false; // a disabled button leaves it unused
+      },
       onJoin: async ({ code, birth: b, nickname, valid }) => {
+        const finish = finishing;
         if (!roomId && !code) return void form.showCodeError(t('join.needCode'));
         if (!b) return void form.showBirthError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(guestBirthErrorText(b))); // C199
@@ -1006,6 +1013,7 @@ function renderForm(root, roomId) {
 
         trackRoomJoin('web'); // ★ 저장/합류 신호(via: web 무설치)
         const plan = afterJoinPlan(pass ? 'pass' : 'code');
+        if (plan.advance && finish) { resetPassState(); return void renderJoined(root, res.roomId); }
         if (plan.advance) {
           /* ★★**돌려 쓰기 — 다음 사람에게 넘긴다.**
            *   ⚠️ `rememberMember` 를 **안 부른다**: 그 세션 키는 「이 기기가 누구인가」이고,
