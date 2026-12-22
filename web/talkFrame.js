@@ -165,7 +165,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   }
   function chat() {
     const step = play.steps[state.at];
-    if (state.pick === null && step) {
+    // Also after "continue" on an early result: the pick is already fixed, the questions are not done.
+    if (step) {
       const answer = value => update({ at: state.at + 1, answers: { ...state.answers, [step.id]: value } });
       ask(step, false, answer);
       if (step.skip) act.appendChild(button(t('v2friendtalk.skip'), () => answer(null), 'skip'));
@@ -191,6 +192,10 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   function result() {
     const model = play.result(state.answers, state.pick);
     act.appendChild(top(state.pick));
+    // Left early with "see now": the same way back as the friend chat result.
+    if (!state.past && state.at < play.steps.length) {
+      act.appendChild(button(t('v2friendtalk.talkNow'), () => update({ view: 'chat', cut: undefined }), 'talkNow'));
+    }
     // The tone control sits above the text it changes.
     act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
     const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);

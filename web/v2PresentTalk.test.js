@@ -170,3 +170,12 @@ test('the result is brought into view and the conversation is above it', async (
     assert.ok(kids.indexOf('talk__log') < kids.indexOf('talk__act'));
   } finally { delete Node.prototype.scrollIntoView; }
 });
+
+test('continue after an early see-now returns to the first unasked question', async () => {
+  await env(); const root = mount(); press(root, 'team', 'seeNow');
+  const { pick } = saved();
+  press(root, 'talkNow');
+  assert.equal(root.getAttribute('data-talk-view'), 'chat');
+  assert.equal(saved().answers.who, 'team'); assert.equal(saved().pick, pick);
+  assert.equal(saved().at, 1); assert.equal(saved().cut, undefined);
+});

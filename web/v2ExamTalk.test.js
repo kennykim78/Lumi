@@ -146,3 +146,16 @@ test('the whole conversation stays above the result, also after a reload and a s
   const [past] = byCls(later, 'talk__past');
   assert.ok(words(past).includes(pack['word.small'])); assert.equal(words(past).includes(pack['word.big']), false);
 });
+
+test('continue after an early see-now asks the unasked questions and keeps the earlier answers', async () => {
+  await env(); const root = mount(); press(root, 'write', 'seeNow', 'talkNow');
+  assert.equal(root.getAttribute('data-talk-view'), 'chat');
+  assert.ok(act(root, 'week'), 'the second question is asked');
+  assert.equal(saved().answers.kind, 'write');
+  assert.ok(act(mount(), 'week'), 'also after a reload');
+  press(root, 'week'); slide(root, 4);
+  assert.equal(saved().pick, face, 'the face of the day is unchanged');
+  press(root, 'meaning');
+  assert.deepEqual(saved().answers, { kind: 'write', day: 'week', size: 4 });
+  assert.equal(act(root, 'talkNow'), undefined, 'nothing is left to ask');
+});
