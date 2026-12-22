@@ -134,7 +134,7 @@ test('real packs: 26 sessions stay fresh and the list stays small', () => {
   assert.ok(storage.getItem(SEEN_KEY).length < 2048, String(storage.getItem(SEEN_KEY).length));
 });
 
-test('loadPlayPack keeps a success, retries a failure, times out, and never loads a close file', async () => {
+test('loadPlayPack keeps a success, retries a failure, times out, and loads a close file only by its full name', async () => {
   const calls = [];
   const reply = body => async url => { calls.push(String(url)); return { ok: true, json: async () => body }; };
   assert.equal(await loadPlayPack('bomb', { fetch: async () => ({ ok: false }) }), null);
@@ -145,6 +145,13 @@ test('loadPlayPack keeps a success, retries a failure, times out, and never load
   assert.equal(await loadPlayPack('bomb', { fetch: async () => { throw new Error('unused'); } }), good);
   assert.match(calls.at(-1), /\/content\/ko\/_play\/bomb\.json$/);
   const before = calls.length;
-  assert.equal(await loadPlayPack('bomb.close', { fetch: reply(good) }), null);
+  for (const name of ['bomb.', '.close', 'bomb.closed', 'bomb.close.close', 'bomb.open', '../bomb.close', 'bomb/close']) {
+    assert.equal(await loadPlayPack(name, { fetch: reply(good) }), null, name);
+  }
   assert.equal(calls.length, before);
+  const close = JSON.parse(readFileSync(new URL('../../content/ko/_play/guess-my-mind.close.json', import.meta.url), 'utf8'));
+  assert.equal(await loadPlayPack('guess-my-mind.close', { fetch: reply(good) }), null, 'the file of another game');
+  assert.equal(await loadPlayPack('guess-my-mind.close', { fetch: reply(close) }), close);
+  assert.match(calls.at(-1), /\/content\/ko\/_play\/guess-my-mind\.close\.json$/);
+  assert.equal(await loadPlayPack('guess-my-mind', { fetch: async () => ({ ok: false }) }), null, 'the two are kept apart');
 });
