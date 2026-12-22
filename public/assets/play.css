@@ -1,0 +1,51 @@
+/* Group play shell: the chrome of the approved mockup, scoped to .play-root.
+ * Colours come from play-tokens.css. Each game keeps its own rules in play-<game>.css. */
+.play-root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/24px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.play-root * { box-sizing: border-box; }
+.play-root :is(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
+.play-root :is(ul, ol) { list-style: none; padding: 0; }
+.play-root button { font: inherit; color: inherit; cursor: pointer; }
+.play-root svg { display: block; max-width: 100%; overflow: visible; }
+.play-root :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+/* The heading focused on a screen change is not a control: no ring around it. */
+.play-root [tabindex="-1"]:focus { outline: none; }
+
+.play-root .screen { flex: 1; display: flex; flex-direction: column; padding: 22px 20px 20px; background: linear-gradient(180deg, var(--tint) 0, transparent 200px); }
+.play-root .head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.play-root .head h2 { flex: 1; font-size: 16px; line-height: 24px; font-weight: 600; }
+.play-root .back { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 20px; line-height: 1; }
+.play-root .tag { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }
+.play-root .tag--who { padding: 4px 12px 4px 6px; }
+.play-root .body { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+.play-root .body--mid { justify-content: center; }
+.play-root .foot { display: flex; flex-direction: column; gap: 6px; padding-top: 20px; }
+.play-root .h { text-align: center; }
+.play-root .h h3 { font-size: 22px; line-height: 31px; font-weight: 600; }
+.play-root .h p { margin-top: 4px; color: var(--muted); }
+.play-root .btn { min-height: 52px; width: 100%; padding: 12px 16px; border: 1px solid var(--primary); border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 16px; line-height: 24px; font-weight: 500; }
+.play-root .btn--ghost { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.play-root .quiet { align-self: center; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: var(--muted); font-size: 14px; line-height: 22px; text-decoration: underline; text-underline-offset: 4px; }
+
+.play-root.phone--night { background: var(--mascot-block-ink); color: var(--on-primary); }
+.play-root.phone--night .screen { background: none; }
+.play-root.phone--night .h p { color: var(--b-t); }
+.play-root.phone--night .h h3 { font-size: 24px; line-height: 34px; }
+.play-root.phone--night .quiet { color: var(--b-t); }
+.play-root.phone--night .back { border-color: transparent; background: var(--mascot-moon-ink); color: var(--on-primary); }
+.play-root.phone--night .tag { background: var(--mascot-moon-ink); color: var(--on-primary); }
+.play-root.phone--night .btn { border-color: var(--wood); background: var(--wood); color: var(--text); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
+}
