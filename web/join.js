@@ -355,7 +355,7 @@ function renderRoomGone(root, roomId, errorCode) {
       const u = new URL(location.href);
       u.searchParams.delete('room');
       u.hash = ''; // an old "#board" must not open the next room's board
-      history.replaceState(null, '', u);
+      history.replaceState({ lumiCodeForm: true }, '', u); // same mark as markCodeForm(true)
     } catch { /* 주소 정리 실패는 폼 진입을 막지 않는다 */ }
     renderForm(root, null);
   });
@@ -910,6 +910,12 @@ export async function codeJoinRoute({ code, birth, nickname }, api = { resolveCo
   return { route: 'head', res };
 }
 
+/** Marks this history entry as "the code form was asked for": reload or Back keeps the form instead of
+ *  resuming the stored room. A successful join removes the mark. */
+function markCodeForm(on) {
+  try { history.replaceState(on ? { lumiCodeForm: true } : null, ''); } catch { /* the form still works */ }
+}
+
 /** 합류 폼: 딥링크(roomId) 있으면 코드 입력 생략, 없으면 코드 필드 노출. */
 function renderForm(root, roomId) {
   // R3(V6-6 배선): 컴프충실 join-form 모듈(5a) — 태양 마스코트 히어로·코드(수동=input/딥링크=생략)·
@@ -1001,6 +1007,7 @@ function renderForm(root, roomId) {
          *   코드로 들어온 게스트는 리로드 뒤 **방을 못 찾았다**(`0107` §D 실측).
          *   ⚠️돌려 쓰기(`plan.advance`)는 위에서 이미 `return` 해 여기 안 온다 — `rememberMember` 와 같은 게이트다. */
         rememberActiveRoom(res.roomId);
+        markCodeForm(false);
         // 0449 §5-4: afterJoinPlan('code') 성공만. 이 v1 폼은 양력 전용(digitsToISO),
         // 음력·윤달을 받는 v2 폼은 이 길에 오지 않는다. 제출 저장 없이 같은 탭 폼 표시만.
         try {
@@ -1248,6 +1255,7 @@ function renderV2Join(root, roomId, room, init = null) {
       trackRoomJoin('web');
       rememberMember(res.roomId, res.memberId);
       rememberActiveRoom(res.roomId);
+      markCodeForm(false);
       await renderV2Guest(root, res.roomId, res.memberId);
       // The form is gone, so keyboard focus moves to the new screen's heading instead of dropping to <body>.
       if (document.activeElement === document.body) {
@@ -1301,7 +1309,7 @@ export async function boot() {
    *     ②가 없으면 **다시 합류시켜야** 하고(그건 폼이다), 그때 딥링크 ctx 로 넘겨 준다. */
   /* Only on reload or Back/Forward. A normal link ("enter with code") asks for another room, so it gets the
    * form; the stored room stays until a new join replaces it. No type from the browser = resume. */
-  if (!roomId && performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate') {
+  if (!roomId && !globalThis.history?.state?.lumiCodeForm && performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate') {
     const last = recallActiveRoom();
     if (last && recallMember(last)) {
       renderJoined(root, last);
@@ -1311,6 +1319,7 @@ export async function boot() {
   // ★딥링크는 **방을 먼저 확인한다**(조건 2ⓐ) — 없는 방에 생일을 넣게 두지 않는다.
   //   방을 모르고 들어온 사람(코드 입력)은 확인할 대상이 없으므로 그대로 폼이다(요청 0 유지).
   if (roomId) return void (await probeRoomThenRender(root, roomId));
+  markCodeForm(true);
   renderForm(root, roomId);
 }
 
