@@ -88,9 +88,10 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     node.setAttribute('aria-pressed', String(pressed));
     return add(node, el('span', '', text));
   };
-  const show = ({ title = t('title'), tag = null, back = showStart, paint }) => shell.show({
+  const show = ({ title = t('title'), tag = null, back = showStart, moment = '', paint }) => shell.show({
     title, tag, onBack: back,
-    paint(body, foot, screen) { body.className = 'body ideal'; paint(body, foot, screen); },
+    /* data-moment picks how the pictures react (play-ideal.css). */
+    paint(body, foot, screen) { body.className = 'body ideal'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
   });
   const countTag = () => shell.countTag(players.length, t('people', { n: players.length }));
 
@@ -187,7 +188,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   function showTurn(at, start = () => showCategory(at, 0, {})) {
     const seat = seats[at];
     show({
-      tag: whoTag({ doc, t: part, name: name(seat), seat, at: at + 1, total: seats.length }),
+      moment: 'hide', tag: whoTag({ doc, t: part, name: name(seat), seat, at: at + 1, total: seats.length }),
       paint(body, foot, screen) {
         body.className = 'body body--mid ideal';
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
@@ -221,7 +222,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     };
     const back = () => (index ? showCategory(at, index - 1, { ...answers, [category]: picked }) : showTurn(at));
     show({
-      title: t('card.title', { name: name(seat) }), back,
+      title: t('card.title', { name: name(seat) }), back, moment: 'pick',
       paint(body, foot, screen) {
         page(body, index + 1, t(`head.${category}`));
         const grid = el('div', two ? 'two' : wide ? 'pics pics--2' : 'pics pics--3');
@@ -260,7 +261,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     const seat = seats[at], last = state.categories.length - 1;
     let choice = PICTURE_NAMES[0];
     show({
-      title: t('card.title', { name: name(seat) }), back: () => showCategory(at, last, answers),
+      title: t('card.title', { name: name(seat) }), back: () => showCategory(at, last, answers), moment: 'pick',
       paint(body, foot, screen) {
         page(body, last + 2, t('picture.head'));
         const grid = el('div', 'pics pics--2 pics--photo');

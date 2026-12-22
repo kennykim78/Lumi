@@ -71,6 +71,17 @@
 @keyframes play-box-fall { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }
 @keyframes play-box-crown { 0%, 50%, 100% { transform: none; } 22% { transform: translateY(-8px) rotate(-5deg); } 38% { transform: translateY(1px) rotate(2deg); } }
 
+/* How the pictures react to the moment of the page (data-moment, set by the screens); keyframes of play.css.
+ * Picked by place on the page and by what everybody may know, never by what a box holds. */
+.play-root .box-game[data-moment="hide"] .eye { animation: play-blink 1s linear -.96s infinite paused; }
+.play-root .box-game[data-moment="pick"] .mybox [aria-pressed="true"] > svg { animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .box-game[data-moment="peek"] .names .eye { animation: play-look 5s ease-in-out infinite; }
+.play-root .box-game[data-moment="peek"] .piles .hot > svg + svg { animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .box-game[data-moment="win"] :is(.art, .shead, .crowns, .whos [aria-pressed="true"]) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
+.play-root .box-game[data-moment="win"] .art .hop .mv { animation: none; }
+.play-root .box-game[data-moment="win"] .tally .hot > svg { animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }
+
 /* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
 @media (prefers-reduced-motion: reduce) {
   .play-root .box-game :is(svg, .mv, .burst, .shk, .dance, .cf, .crownhop) { animation: none !important; }

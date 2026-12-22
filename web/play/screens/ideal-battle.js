@@ -24,9 +24,9 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
   const { shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap, button,
     countTag, showStart, showTurn } = kit;
   const total = seats.length;
-  const show = ({ title = t('title'), tag = null, night = false, back = showStart, paint }) => shell.show({
+  const show = ({ title = t('title'), tag = null, night = false, back = showStart, moment = '', paint }) => shell.show({
     title, tag, night, onBack: back,
-    paint(body, foot, screen) { body.className = 'body body--mid ideal'; paint(body, foot, screen); },
+    paint(body, foot, screen) { body.className = 'body body--mid ideal'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
   });
   const tagOf = (seat, at, all) => whoTag({ doc, t: part, name: name(seat), seat, at, total: all });
   const rankText = (row, rows) => t(rows.filter(other => other.rank === row.rank).length > 1 ? 'rank.tie' : 'rank.one', { rank: row.rank });
@@ -84,7 +84,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
     const seat = seats[at];
     const back = before.length ? () => showBattle(at, before.at(-1), before.slice(0, -1)) : () => turn(at);
     show({
-      night: true, tag: tagOf(seat, at + 1, total), back,
+      night: true, tag: tagOf(seat, at + 1, total), back, moment: 'hide',
       paint(body, foot, screen) {
         let run = 0;
         const open = () => { state = openName(now, seat); showName(at, () => showPress(at, now, before)); };
@@ -109,7 +109,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
     const seat = seats[at], id = winner(state, seat);
     const next = () => (at + 1 < total ? turn(at + 1) : showMutual(mutualPairs(state), 0));
     show({
-      back,
+      back, moment: 'win',
       paint(body, foot, screen) {
         add(body, drawn('div', 'art', crowned(faceName(id))), head(t('open.head', { name: name(id) }), t('open.sub', { name: name(seat) })));
         add(foot, button(screen, 'btn', t('open.tell'), () => { state = publish(state, seat); next(); }),
@@ -133,7 +133,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
   /* Frame 81: this player's screen only. */
   function showOrder(seat, back) {
     show({
-      title: t('order.title'), back,
+      title: t('order.title'), back, moment: 'win',
       paint(body, foot, screen) {
         body.className = 'body ideal';
         add(body, rankList(myOrder(state, seat)));
@@ -147,7 +147,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
     const rows = dealRanking(state, pack.buckets, random);
     if (!pairs.length) return showRank(rows, 1, false);
     const page = at => show({
-      tag: countTag(), back: at ? () => page(at - 1) : showStart,
+      tag: countTag(), back: at ? () => page(at - 1) : showStart, moment: 'win',
       paint(body, foot, screen) {
         const [a, b] = pairs[at];
         add(body, drawn('div', 'art', endArt('heart', [faceName(a), faceName(b)])),
@@ -164,7 +164,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
     const row = revealRanking(rows, count).at(-count);
     const rank = rankText(row, rows);
     show({
-      title: t('rank.title'), night: true,
+      title: t('rank.title'), night: true, moment: isOpen ? 'win' : '',
       paint(body, foot, screen) {
         add(body, labelled(drawn('div', 'art', drumArt(isOpen ? faceName(row.id) : 'disc')), part('drum.art')),
           isOpen ? head(t('rank.is', { rank, name: name(row.id) }), row.title.text) : head(t('rank.who', { rank })));
@@ -180,7 +180,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
   function showRanking(rows) {
     const told = seats.find(seat => gathered(state, seat, rows).told);
     show({
-      title: t('rank.title'), tag: countTag(),
+      title: t('rank.title'), tag: countTag(), moment: 'win',
       paint(body, foot, screen) {
         body.className = 'body ideal';
         const top = rows.slice(0, 3);
@@ -200,7 +200,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
     const cards = typeof ending.cards === 'function' ? ending.cards(seat) : ending.cards;
     const done = () => showSummary(rows, seat, here);
     show({
-      title: ending.pairTitle?.(seat) ?? t('pair.title', { name: name(seat) }), back: () => showRanking(rows),
+      title: ending.pairTitle?.(seat) ?? t('pair.title', { name: name(seat) }), back: () => showRanking(rows), moment: 'win',
       paint(body, foot, screen) {
         const best = ending.best?.(seat) ?? null;
         add(body, drawn('div', 'art', endArt('heart', [faceName(seat),faceName(other)])),
@@ -220,7 +220,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
     const page = gathered(state, selected, rows), again = seat => showSummary(rows, seat, back);
     const title = (icon, text) => add(el('h4'), drawn('span', 'pic', icon), el('span', '', text));
     show({
-      title: t('sum.title'), tag: countTag(), back,
+      title: t('sum.title'), tag: countTag(), back, moment: 'win',
       paint(body, foot, screen) {
         body.className = 'body ideal';
         const sum = el('div', 'sum'), whos = el('div', 'whos');
