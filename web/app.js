@@ -2337,7 +2337,7 @@ function markHashParam(name, value) {
   const params = new URLSearchParams(qs);
   if (params.get(name) === value) return; // 이미 그 값이면 아무것도 안 한다
   params.set(name, value);
-  history.replaceState(null, '', `#${path}?${params.toString()}`);
+  history.replaceState(history.state, '', `#${path}?${params.toString()}`);
 }
 
 /**
@@ -2799,7 +2799,10 @@ function renderToday() {
       if (isWork) {
         const q = new URLSearchParams(String(location.hash).split('?')[1] || '');
         q.delete('r');
+        q.delete('talk');
+        const pushed = history.state?.workStep === true;
         history.replaceState(null, '', `#/today?${q}`);
+        if (pushed) history.back(); // same address below, so the screen is not drawn again
       }
     },
     bareResult: true,
@@ -2820,6 +2823,14 @@ function renderToday() {
     chemistryLabel: t('today.chemistry'),
     timelineLabel: t('today.timeline'),
     slotLabel,
+  };
+
+  // An opened work result or chat is its own history step: phone Back returns to the drawer list.
+  // A restored result (`r=1` already there) has its step from before the reload.
+  const pushWorkStep = (mark = '') => {
+    const [, query = ''] = String(location.hash).split('?');
+    if (!isWork || !hasSelf || history.state?.workStep || new URLSearchParams(query).has('r')) return;
+    history.pushState({ workStep: true }, '', `${location.hash}${mark}`);
   };
 
   // 8e: 진입 모듈이 넘긴 focus 태그(회사만) → 정규 focusKey. 폼 폴백/기타 카테고리 → ''(레거시).
@@ -2874,6 +2885,7 @@ function renderToday() {
     resultSlot.replaceChildren(loadingSkeleton());
     // v5 §B: 뷰 스왑 — 입력 폼을 결과 뷰로 전면 교체(같은 라우트). 요약 칩 = 나 · 카테고리.
     rv.reveal(`${selfDisplayName()} · ${situationLabel(situation) || t('today.title')}`);
+    pushWorkStep();
     // ★QA-011(0156 조건 5ⓑ) — 주소가 「열려 있음」을 기억한다 → 새로고침해도 결과로 돌아온다.
     //   ⚠️생일·이름은 안 싣는다(전부 로컬 프로필에서 다시 나온다).
     resumeSave('today'); // ★남길 입력이 없다 — 주소 표식만(공통 진입점)
@@ -3152,6 +3164,7 @@ function renderToday() {
     back.addEventListener('click', leave);
     resultSlot.replaceChildren(back, loadingSkeleton());
     rv.reveal();
+    pushWorkStep('&talk=1'); // the chat has no `r=1`; this makes its address differ from the list
     const [pack, frame, fortunePack] = await Promise.all([
       WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),
     ]);
@@ -3201,6 +3214,7 @@ function renderToday() {
           const params = new URLSearchParams(String(location.hash).split('?')[1] || '');
           if (workMode === 'school') params.set('mode', 'school');
           else params.delete('mode');
+          params.delete('talk'); // left over after a reload on a chat
           history.replaceState(null, '', `#/today?${params.toString()}`);
           const talk = mode === 'school' ? 'v2ExamTalk' : tags[0] === 'present' ? 'v2PresentTalk' : null;
           if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);
