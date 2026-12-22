@@ -943,6 +943,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/card.intro\": \"sentence\",\n      \"/card.prompt\": \"sentence\",\n      \"/card.flipLabel\": \"label\",\n      \"/card.openedLabel\": \"label\",\n      \"/card.reading\": \"label\",\n      \"/card.nextReply\": \"label\",\n      \"/card.resultReply\": \"label\",\n      \"/card.allOpen\": \"sentence\",\n      \"/card.allOpenDay\": \"sentence\",\n",
+        ""
+      ],
+      [
         "      \"/sizeSay.1\": \"sentence\",\n      \"/sizeSay.2\": \"sentence\",\n      \"/sizeSay.3\": \"sentence\",\n      \"/sizeSay.4\": \"sentence\",\n      \"/sizeSay.5\": \"sentence\",\n      \"/sizeEcho.small\": \"sentence\",\n      \"/sizeEcho.medium\": \"sentence\",\n      \"/sizeEcho.large\": \"sentence\",\n      \"/sizeEcho.none\": \"sentence\",\n      \"/sizeDay.good\": \"sentence\",\n      \"/sizeDay.mid\": \"sentence\",\n      \"/sizeDay.caution\": \"sentence\",\n      \"/auto.say\": \"label\",\n      \"/auto.done\": \"sentence\",\n      \"/fold.more\": \"label\",\n",
         ""
       ],
@@ -1055,7 +1059,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "a1bd732536e639d885064dcd4f2d31e6a4b99c4db1f597cf494b16b1cadd058c"
+    "afterSha256": "1dc9f333f83a86980ce8c73b0694f8166e4a8b0c12cdb6239ceeebb35d4e3522"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1218,6 +1222,18 @@
   "web/screens/v2-friend-talk.js": {
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
+      [
+        "        // Falls back to a textarea copy where the clipboard is missing or denied.\n        if (!await copyToClipboard(message)) { status.textContent = t('v2friendtalk.copyFailed'); return; }\n        // Left the screen meanwhile: saving now would put the old conversation back.\n        if (root.isConnected === false) return;\n        state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');\n",
+        "        try {\n          await globalThis.navigator.clipboard.writeText(message);\n          // Left the screen meanwhile: saving now would put the old conversation back.\n          if (root.isConnected === false) return;\n          state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');\n        } catch { status.textContent = t('v2friendtalk.copyFailed'); }\n"
+      ],
+      [
+        "    const back = button(hostBack.textContent, () => {\n      const hadFocus = document.activeElement === back;\n      showHead(true); hostBack.click();\n      // This button leaves with the chat: keyboard focus goes to the head row's back button.\n      if (hadFocus) hostBack.focus?.({ preventScroll: true });\n    }, 'back', 'v2-steps__back tap-hit');\n",
+        "    const back = button(hostBack.textContent, () => { showHead(true); hostBack.click(); }, 'back', 'v2-steps__back tap-hit');\n"
+      ],
+      [
+        "import { copyToClipboard } from '../ui/ActionMentCard.js';\n",
+        ""
+      ],
       [
         ".v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 max(130px,6em); min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }\n.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:max(76px,4.75em); aspect-ratio:1; border-radius:50%; }\n.v2-friend-talk__ring strong { display:grid; place-items:center; width:calc(100% - 16px); aspect-ratio:1; border-radius:50%; background:var(--color-surface); font-size:22px; }\n",
         ".v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 130px; min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }\n.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; }\n.v2-friend-talk__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; }\n"
@@ -1595,11 +1611,39 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "36dd5b9db6bc921c5a107ad41adff757560c3cd41d8366779db496069f42117e"
+    "afterSha256": "e581b1d2093ee3a70eb234a9943d14cdeabfc5a8f31d7bd74ef9b05823a8e440"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
     "reverse": [
+      [
+        "        prompt = part('rc41-prompt');\n",
+        "        if (state.card) prompt = part('rc41-read-title');\n"
+      ],
+      [
+        "          animate: true,\n",
+        "          animate: focus,\n"
+      ],
+      [
+        "      if (state.step !== 'tool' && state.step !== 'read') prompt = bubble(t(PROMPT_KEYS[state.step]), active);\n",
+        "      if (state.step !== 'tool' && !(state.step === 'read' && state.card)) prompt = bubble(t(PROMPT_KEYS[state.step]), active);\n"
+      ],
+      [
+        "    const reader = readingView(reading.cards, index, { ...options, tap: { say: bubble, copy, position: copy(POSITION_COPY[index]) } });\n",
+        "    const reader = readingView(reading.cards, index, options);\n"
+      ],
+      [
+        "    if (step === 'result' && !state.cutRead) bubble(copy((state.past?.[0] ?? state).topic ? 'card.allOpen' : 'card.allOpenDay'));\n",
+        ""
+      ],
+      [
+        "      mine(copy(index === 2 ? 'card.resultReply' : 'card.nextReply'));\n",
+        "      mine(t(index === 2 ? 'v2talk.showResult' : 'v2steps.rc41.nextCard'));\n"
+      ],
+      [
+        "    bubble(copy('card.intro'));\n",
+        "    if (step === 'result' || count) bubble(t('v2talk.readQuestion'));\n"
+      ],
       [
         "        const value = line(sizeSay(input.value)); value.setAttribute('aria-live', 'polite');\n        input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = sizeSay(state.size); });\n",
         "        const value = line(rc41Text('v2talk.sizeReply', { size: input.value })); value.setAttribute('aria-live', 'polite');\n        input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = rc41Text('v2talk.sizeReply', { size: state.size }); });\n"
@@ -1973,7 +2017,7 @@
         "active.appendChild(mounted.toNext); }\n"
       ]
     ],
-    "afterSha256": "1677556048d08012524378e92161bbca7aa34e91757db4036e18b5d05f0137fd"
+    "afterSha256": "30d70fbe5b9391e6de115aa605da71110c341f274d5521c2d91489c4dc287f1c"
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
@@ -2899,6 +2943,10 @@
     "beforeSha256": "0ad2bcd7951e74395f15af9962806a2b6ba572fe319792abf024a4d45af2ba1a",
     "reverse": [
       [
+        "/* Today chat card turn (rc41Cards.js tap view): face down until tapped, mock 2026-12-21. */\n.v2-talk .rc41-reader--tap > [class*=\"bubble\"] { text-align: left; }\n.v2-talk .rc41-reader--tap > .rc41-flip {\n  display: flex; flex-direction: column; align-items: center; gap: var(--space-xs);\n  width: 120px; max-width: 100%; min-height: 200px; aspect-ratio: auto; padding: 0;\n  border: 0; border-radius: 12px; background: transparent; box-shadow: none; color: inherit; font: inherit; cursor: pointer;\n}\n.v2-talk .rc41-reader--tap > .rc41-flip[aria-disabled=\"true\"] { cursor: default; }\n.v2-talk .rc41-reader--tap > .rc41-flip[data-open=\"true\"] {\n  padding: 6px; border: 2px solid var(--color-surface); background: var(--token-mid-bg); box-shadow: 0 2px 6px var(--color-border-strong);\n}\n.v2-talk .rc41-reader--tap > .rc41-flip > .rc41-large-back { position: relative; flex: 0 0 auto; width: 100%; height: 200px; margin: 0; }\n.v2-talk .rc41-reader--tap > .rc41-flip > .rc41-large-back::after {\n  content: \"\\2726\"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-surface); font-size: 26px;\n}\n.v2-talk .rc41-reader--tap > .rc41-flip > img { flex: 0 0 auto; width: 100%; height: 150px; }\n.v2-talk .rc41-reader--tap > .rc41-flip > .rc41-large-back[hidden],\n.v2-talk .rc41-reader--tap > .rc41-flip > .rc41-card-image[hidden] { display: none; }\n.v2-talk .rc41-reader--tap > .rc41-flip > .rc41-name[hidden] { display: none !important; }\n/* Large text: the opened card widens with the text (7.5em = the 120px above at 100%) so a long name does not split inside a word. */\n.v2-talk .rc41-reader--tap > .rc41-flip[data-open=\"true\"] { width: min(max(120px, 7.5em), 100%); }\n.v2-talk .rc41-reader--tap > .rc41-flip > .rc41-name { max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }\n/* Keeps the button above the bottom tab bar when the card turn scrolls to it. */\n.v2-talk__active .rc41-next-card, .v2-talk__active .v2-talk__done { scroll-margin-bottom: 80px; }\n.v2-talk .rc41-reader--tap > .rc41-flip:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n.v2-talk .rc41-reader--tap > .rc41-next-card { width: 100%; color: var(--color-text); }\n@media (prefers-reduced-motion: no-preference) {\n  .v2-talk .rc41-reader--tap > .rc41-flip[data-turned=\"true\"] { animation: rc41-tap-turn 600ms ease both; }\n}\n@keyframes rc41-tap-turn { from { transform: perspective(700px) rotateY(-90deg); } to { transform: perspective(700px) rotateY(0deg); } }\n\n",
+        ""
+      ],
+      [
         "/* Friend chat result at 240px or large text: the two element columns stack and the zodiac chip shrinks. */\n.v2-friend-talk .v2-pair-result__element-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr)); }\n.v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }\n\n",
         ""
       ],
@@ -2931,7 +2979,7 @@
         ""
       ]
     ],
-    "afterSha256": "a45e1cacdd13e61eea190749dd26cf8ee33da09f68798d9970d41f6d7d3f12b9"
+    "afterSha256": "97c90960a06c27fe43ee25cc95ccd5647ef4623b2d44e18b9c392f357858fcda"
   },
   "web/screens/ritual-pick.js": {
     "beforeSha256": "bc44469496aff09a1e47d9da401504b0720418481eb2db80ca6ab5f03d22d70b",
@@ -3639,6 +3687,22 @@
     "beforeSha256": "82a1cf71a9d99cb631bc354afc4285b6fb4ac03484d1290a1cdab99337fd3062",
     "reverse": [
       [
+        "  const load = () => {\n    const waiting = line('t-caption t-faint', t('common.loading'));\n    waiting.setAttribute('role', 'status');\n    body.replaceChildren(waiting);\n    return Promise.all([loadV2Pack(PACK), loadV2Pack(GANJI_PACK), loadV2Pack('step'), loadV2Pack('tarot')])\n      .then(open)\n      .catch((error) => { console.error(error); showMissing(); });\n  };\n",
+        "  });\n"
+      ],
+      [
+        "    }\n  };\n\n",
+        "    }\n\n"
+      ],
+      [
+        "    });\n    body.replaceChildren(missing, retry);\n  };\n\n  const open = ([pack, ganjiPack, stepPack, tarotPack]) => {\n    if (!pack || !ganjiPack || !stepPack || !tarotPack) { showMissing(); return; }\n    body.replaceChildren();\n",
+        "      body.append(missing, retry);\n      return;\n    }\n"
+      ],
+      [
+        "  /* One message with a retry (failed packs are not cached). Focus follows: the button again, or the first line of the report. */\n  const showMissing = () => {\n    const missing = line('t-body', t('v2steps.packMissing'));\n    missing.setAttribute('role', 'alert');\n    const retry = document.createElement('button');\n    retry.type = 'button';\n    retry.className = 'btn btn--ghost tap';\n    retry.setAttribute('data-act', 'v2-pack-retry');\n    retry.textContent = t('common.retry');\n    retry.addEventListener('click', () => {\n      load().then(() => {\n        const again = body.querySelector('[data-act=\"v2-pack-retry\"]');\n        if (again) again.focus(); else focusStepHeading(body.querySelector('.v2-report__line'));\n",
+        "  const load = () => Promise.all([loadV2Pack(PACK), loadV2Pack(GANJI_PACK), loadV2Pack('step'), loadV2Pack('tarot')])\n    .then(([pack, ganjiPack, stepPack, tarotPack]) => {\n    if (!pack || !ganjiPack || !stepPack || !tarotPack) {\n      /* One message with a retry (failed packs are not cached). Focus follows: the button again, or the first line of the report. */\n      const missing = line('t-body', t('v2steps.packMissing'));\n      missing.setAttribute('role', 'alert');\n      const retry = document.createElement('button');\n      retry.type = 'button';\n      retry.className = 'btn btn--ghost tap';\n      retry.setAttribute('data-act', 'v2-pack-retry');\n      retry.textContent = t('common.retry');\n      retry.addEventListener('click', () => {\n        body.replaceChildren();\n        load().then(() => {\n          const again = body.querySelector('[data-act=\"v2-pack-retry\"]');\n          if (again) again.focus(); else focusStepHeading(body.querySelector('.v2-report__line'));\n        });\n"
+      ],
+      [
         "  load();\n",
         ""
       ],
@@ -3655,7 +3719,7 @@
         "import { SKELETON_ATTR, line, mark, ensureV2Styles } from './v2-skeleton-bits.js';\n"
       ]
     ],
-    "afterSha256": "29785354e12ab193d65bc284bd0f96c61741c7e4037749893d0c0a14ea9f30e4"
+    "afterSha256": "18a8fd2925e598cdcab700335ae28c986c5bd08a584a7fc2da47313dfb79ef95"
   },
   "web/screens/v2-room-reveal.js": {
     "beforeSha256": "fb4aa5192919254df131af3133df6b8d458a0b78ae026472658dc787e5df5ce0",
@@ -3695,11 +3759,23 @@
     "beforeSha256": "b77a15f4bbe1808fddfe324a89235e3d1e76673c997b740d220b382f3996e107",
     "reverse": [
       [
+        "  if(options.tap)return tapView(c,keys,index,{...options,animate});\n",
+        ""
+      ],
+      [
+        "export function readingView(cards, index, options) {\n  const { animate = true, onNext, onReady } = options;\n",
+        "export function readingView(cards, index, { animate = true, onNext, onReady }) {\n"
+      ],
+      [
+        "/**\n * Chat card turn: face down until tapped, then one sentence from the talk's speaker.\n * `say(text, parent)` adds a speaker bubble and returns it; `copy` reads the talk pack.\n */\nfunction tapView(c, keys, index, { animate, onNext, onReady, tap: { say, copy, position } }) {\n  const root=document.createElement('div'); root.className='rc41-reader rc41-reader--tap'; root.setAttribute('data-index',String(index));\n  say(copy('card.prompt',{position}),root).className+=' rc41-prompt';\n  root.appendChild(rc41Line('t-h2 rc41-read-title',position,'h2'));\n  const flip=document.createElement('button'); flip.type='button'; flip.className='rc41-flip';\n  const back=cardBack('rc41-large-back'); back.setAttribute('aria-hidden','true'); flip.appendChild(back);\n  const image=cardImage(c.cardId,t(keys.picture),c.reversed); flip.appendChild(image); root.appendChild(flip);\n  // The caller may move the name onto the card frame.\n  const name=rc41Line('rc41-name',c.reversed ? `${c.cardName} ${t('v2steps.rc41.reversed')}` : c.cardName,'span'); root.appendChild(name);\n  const next=document.createElement('button'); next.type='button'; next.className='btn btn--line rc41-next-card';\n  next.textContent=t('v2steps.rc41.nextCard'); next.hidden=true; next.disabled=true;\n  next.addEventListener('click',()=>{if(!next.disabled)onNext();});\n  let opened=false;\n  const open=()=>{\n    opened=true; back.hidden=true; image.hidden=false; name.hidden=false; flip.setAttribute('data-open','true');\n    flip.setAttribute('aria-disabled','true'); flip.setAttribute('aria-label',copy('card.openedLabel',{position,name:c.cardName}));\n  };\n  const tell=(live=false)=>{\n    const bubble=say(copy('card.reading',{name:c.cardName,picture:t(keys.picture),meaning:t(c.reversed ? keys.reversed : keys.upright),forMe:c.meaning}),root);\n    bubble.className+=' rc41-said';bubble.setAttribute('role','status');\n    // The sentence goes above the button that was waiting for it.\n    root.removeChild(next); root.appendChild(next); next.hidden=index===2; next.disabled=false;\n    root.setAttribute('aria-busy','false'); onReady();\n    // After a tap, bring the way forward into view; on the last card that is the caller's button after this reader.\n    if(live)(index===2 ? root.parentNode?.lastElementChild : next)?.scrollIntoView?.({block:'nearest'});\n  };\n  root.appendChild(next);\n  if(animate){\n    image.hidden=true; name.hidden=true; flip.setAttribute('aria-label',copy('card.flipLabel',{position}));\n    flip.addEventListener('click',()=>{\n      if(opened)return;\n      open(); flip.setAttribute('data-turned','true'); root.setAttribute('aria-busy','true');\n      setTimeout(()=>tell(true),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 180 : 700);\n    });\n  }else{open(); tell();}\n  return root;\n}\n\n",
+        ""
+      ],
+      [
         "    // The caller focuses the title; if that leaves it above the viewport (picker above it just removed), bring it back.\n    queueMicrotask(()=>{ if(title.getBoundingClientRect?.().top<0 && globalThis.document?.activeElement===title)title.scrollIntoView?.({block:'start'}); });\n",
         ""
       ]
     ],
-    "afterSha256": "f81ff3946071464b61210ac36d7039dabe1d5a99f3274adcd24872afb6f561ef"
+    "afterSha256": "48b1c135e9349091de3de80302727800235f1d2b36b598accdb8beddd202594e"
   },
   "web/screens/work-entry.js": {
     "beforeSha256": "1905852142fb6182e8c046d8c11d36ee3d670c59bd2743969bb768f56dc7fd2d",

@@ -20517,6 +20517,15 @@
       "/cards/world/todo/2": "label"
     },
     "content/ko/_talk/today-talk.json": {
+      "/card.intro": "sentence",
+      "/card.prompt": "sentence",
+      "/card.flipLabel": "label",
+      "/card.openedLabel": "label",
+      "/card.reading": "label",
+      "/card.nextReply": "label",
+      "/card.resultReply": "label",
+      "/card.allOpen": "sentence",
+      "/card.allOpenDay": "sentence",
       "/sizeSay.1": "sentence",
       "/sizeSay.2": "sentence",
       "/sizeSay.3": "sentence",

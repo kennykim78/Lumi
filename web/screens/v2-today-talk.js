@@ -542,17 +542,18 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
   function turned(step) {
     if (!reading || !['read', 'result'].includes(step)) return;
     const count = step === 'result' && !state.cutRead ? 3 : state.card;
-    if (step === 'result' || count) bubble(t('v2talk.readQuestion'));
+    bubble(copy('card.intro'));
     for (let index = 0; index < count; index += 1) {
       const { reader, part } = cardTurn(index, { animate: false, onNext: () => {}, onReady: () => {} });
       reader.removeChild(part('rc41-next-card'));
       history.appendChild(reader);
-      mine(t(index === 2 ? 'v2talk.showResult' : 'v2steps.rc41.nextCard'));
+      mine(copy(index === 2 ? 'card.resultReply' : 'card.nextReply'));
     }
+    if (step === 'result' && !state.cutRead) bubble(copy((state.past?.[0] ?? state).topic ? 'card.allOpen' : 'card.allOpenDay'));
     if (step === 'result' && state.cutRead) mine(t('v2talk.seeNow'));
   }
   function cardTurn(index, options) {
-    const reader = readingView(reading.cards, index, options);
+    const reader = readingView(reading.cards, index, { ...options, tap: { say: bubble, copy, position: copy(POSITION_COPY[index]) } });
     // Card and name share one tinted frame, under this talk's own position name.
     const part = cls => Array.from(reader.children).find(node => String(node.className).split(' ').includes(cls));
     part('rc41-read-title').textContent = copy(POSITION_COPY[index]);
@@ -607,7 +608,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
     if (state.step === 'result') { setScene('today', when, { progress: { step: 4 } }, null, self); result(model); }
     else {
       // From the second card on, the card question is already part of the conversation above.
-      if (state.step !== 'tool' && !(state.step === 'read' && state.card)) prompt = bubble(t(PROMPT_KEYS[state.step]), active);
+      if (state.step !== 'tool' && state.step !== 'read') prompt = bubble(t(PROMPT_KEYS[state.step]), active);
       if (state.step === 'topic') {
         const choices = line('', 'v2-talk__topics', 'div');
         for (const topic of TALK_TOPICS) {
@@ -676,11 +677,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
       if (state.step === 'read') {
         const done = button(t('v2talk.showResult'), () => advance('result'), 'btn btn--primary v2-talk__done'); done.hidden = true;
         const { reader, part } = cardTurn(state.card, {
-          animate: focus,
+          animate: true,
           onNext: () => { if (turn === revision) advance('read', { card: state.card + 1 }); },
           onReady: () => { if (turn === revision && state.card === 2) done.hidden = false; },
         });
-        if (state.card) prompt = part('rc41-read-title');
+        prompt = part('rc41-prompt');
         active.appendChild(reader);
         active.appendChild(done);
       }
