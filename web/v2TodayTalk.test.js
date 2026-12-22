@@ -91,7 +91,7 @@ test('opened tool has its own result line, survives another worry and crosses bo
   one(talk(root),'v2-talk__tool-next').click(); shuffle(root);
   ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
   const result=attr(talk(root),'data-block','tool').textContent, answer=attr(talk(root),'data-block','answer').textContent;
-  assert.equal(one(talk(root),'v2-talk__result').children.length,12);
+  assert.equal(one(talk(root),'v2-talk__result').children.length,11);
   one(talk(root),'v2-talk__again').click(); attr(talk(root),'data-topic','money').click();
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
@@ -172,7 +172,13 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.notEqual(attr(talk(root),'data-block','obstacle').children[1].textContent,tarot[trace.tarot.positions[1].meaningKey],'motion advice must not be relabeled as an obstacle');
   assert.deepEqual(one(talk(root),'v2-talk__cards').all(n=>has(n,'rc41-card-image')).map(n=>n.getAttribute('data-reversed')),trace.tarot.positions.map(c=>String(c.reversed)));
   assert.equal(attr(talk(root),'data-chosen','true').getAttribute('data-slot'),'evening');
-  assert.equal(one(talk(root),'v2-talk__result').children.length,11);
+  assert.deepEqual(one(talk(root),'v2-talk__result').children.map(n=>n.getAttribute('data-block')),
+    ['cards','switch','answer','reason','size','obstacle','timeline','todo','why','last'],'order of the approved mock');
+  const why=attr(talk(root),'data-block','why');
+  assert.deepEqual(why.children.map(row=>row.children[0].textContent),[`${t('v2talk.why')}: `,`${t('v2talk.unchanged')}: `],'one box holds both');
+  const pack=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  const said=one(talk(root),'v2-talk__history').textContent;
+  assert.ok(said.includes(pack['sizeSay.3'])); assert.ok(said.includes(pack['sizeEcho.medium']),'Yeona answers the size');
   assert.equal(one(talk(root),'v2-talk__result').children[1].getAttribute('data-block'),'switch','tone switch sits above the text it changes');
   assert.equal(attr(talk(root),'data-tone','gentle').getAttribute('aria-pressed'),'true');
   assert.equal(readTalkTone(),null);
@@ -232,7 +238,17 @@ test('fan cards can be taken back; only the confirm button stores the three, and
   one(talk(root),'v2-talk__skip').click(); ctx.mock.timers.tick(5000);
   assert.equal(talk(root).hidden,false); assert.equal(step(root),'result');
   assert.equal(scene().talk.step,'result'); assert.deepEqual(scene().selection.slots,[2,1,6]);
-  assert.deepEqual(one(talk(root),'v2-talk__cards').children.map(item=>item.children[0].textContent),['지금','조심할 점','해 볼 일']);
+  assert.deepEqual(one(talk(root),'v2-talk__cards').children.map(item=>item.children[0].textContent),['지금','걸림돌','해 볼 일']);
+});
+
+test('the shuffle can be skipped with open now, and the conversation says so',async()=>{
+  await env(); setScene('today',when,{talk:{step:'shuffle',topic:'work'}},null,self);
+  let root=await mount(); one(talk(root),'v2-talk__auto').click();
+  assert.equal(step(root),'read'); assert.deepEqual(scene().selection.slots,[0,1,2]);
+  root=await mount(); const text=one(talk(root),'v2-talk__history').textContent;
+  const pack=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  for(const said of [t('v2talk.shuffleQuestion'),pack['auto.say'],pack['auto.done'],pack['sizeEcho.none']]) assert.ok(text.includes(said),said);
+  assert.ok(!text.includes(t('v2talk.pickQuestion')),'the fan was never shown');
 });
 
 test('see now stays in the talk, goes to the card step without picking, and survives a reload',async()=>{
@@ -244,12 +260,15 @@ test('see now stays in the talk, goes to the card step without picking, and surv
 
 test('result tone controls change only order and last line, never cards or answer content',async ctx=>{
   await env(); const root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
-  const values=()=>Object.fromEntries(one(talk(root),'v2-talk__result').children.map(n=>[n.getAttribute('data-block'),n.textContent]));
+  const fold=()=>one(talk(root),'v2-talk__fold');
+  const blocks=()=>one(talk(root),'v2-talk__result').children.flatMap(n=>has(n,'v2-talk__fold')?n.children[1].children:[n]);
+  const values=()=>Object.fromEntries(blocks().map(n=>[n.getAttribute('data-block'),n.textContent]));
   const before=values(), picks=scene().picks;
   for(const tone of ['honest','short','gentle']) {
     attr(talk(root),'data-tone',tone).click();
     const after=values(); delete after.last; const expected={...before}; delete expected.last;
     assert.deepEqual(after,expected); assert.deepEqual(scene().picks,picks); assert.equal(readTalkTone(),tone);
+    assert.deepEqual(fold()?.children[1].children.map(n=>n.getAttribute('data-block'))??[],tone==='short'?['reason','obstacle','size']:[],tone);
     assert.equal(attr(talk(root),'data-tone',tone).getAttribute('aria-pressed'),'true');
   }
 });

@@ -911,6 +911,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/sizeSay.1\": \"sentence\",\n      \"/sizeSay.2\": \"sentence\",\n      \"/sizeSay.3\": \"sentence\",\n      \"/sizeSay.4\": \"sentence\",\n      \"/sizeSay.5\": \"sentence\",\n      \"/sizeEcho.small\": \"sentence\",\n      \"/sizeEcho.medium\": \"sentence\",\n      \"/sizeEcho.large\": \"sentence\",\n      \"/sizeEcho.none\": \"sentence\",\n      \"/sizeDay.good\": \"sentence\",\n      \"/sizeDay.mid\": \"sentence\",\n      \"/sizeDay.caution\": \"sentence\",\n      \"/auto.say\": \"label\",\n      \"/auto.done\": \"sentence\",\n      \"/fold.more\": \"label\",\n",
+        ""
+      ],
+      [
         "      \"/tool.diceFixed\": \"sentence\",\n      \"/opening.good.w2\": \"sentence\",\n      \"/opening.good.w3\": \"sentence\",\n      \"/opening.mid.w2\": \"sentence\",\n      \"/opening.mid.w3\": \"sentence\",\n      \"/opening.caution.w2\": \"sentence\",\n      \"/opening.caution.w3\": \"sentence\",\n      \"/day.good.w2\": \"sentence\",\n      \"/day.good.w3\": \"sentence\",\n      \"/day.mid.w2\": \"sentence\",\n      \"/day.mid.w3\": \"sentence\",\n      \"/day.caution.w2\": \"sentence\",\n      \"/day.caution.w3\": \"sentence\",\n      \"/answer.people.good.w2\": \"sentence\",\n      \"/answer.people.good.w3\": \"sentence\",\n      \"/answer.people.mid.w2\": \"sentence\",\n      \"/answer.people.mid.w3\": \"sentence\",\n      \"/answer.people.caution.w2\": \"sentence\",\n      \"/answer.people.caution.w3\": \"sentence\",\n      \"/answer.work.good.w2\": \"sentence\",\n      \"/answer.work.good.w3\": \"sentence\",\n      \"/answer.work.mid.w2\": \"sentence\",\n      \"/answer.work.mid.w3\": \"sentence\",\n      \"/answer.work.caution.w2\": \"sentence\",\n      \"/answer.work.caution.w3\": \"sentence\",\n      \"/answer.money.good.w2\": \"sentence\",\n      \"/answer.money.good.w3\": \"sentence\",\n      \"/answer.money.mid.w2\": \"sentence\",\n      \"/answer.money.mid.w3\": \"sentence\",\n      \"/answer.money.caution.w2\": \"sentence\",\n      \"/answer.money.caution.w3\": \"sentence\",\n      \"/answer.body.good.w2\": \"sentence\",\n      \"/answer.body.good.w3\": \"sentence\",\n      \"/answer.body.mid.w2\": \"sentence\",\n      \"/answer.body.mid.w3\": \"sentence\",\n      \"/answer.body.caution.w2\": \"sentence\",\n      \"/answer.body.caution.w3\": \"sentence\",\n      \"/answer.rest.good.w2\": \"sentence\",\n      \"/answer.rest.good.w3\": \"sentence\",\n      \"/answer.rest.mid.w2\": \"sentence\",\n      \"/answer.rest.mid.w3\": \"sentence\",\n      \"/answer.rest.caution.w2\": \"sentence\",\n      \"/answer.rest.caution.w3\": \"sentence\",\n      \"/echo.people.w2\": \"sentence\",\n      \"/echo.people.w3\": \"sentence\",\n      \"/echo.work.w2\": \"sentence\",\n      \"/echo.work.w3\": \"sentence\",\n      \"/echo.money.w2\": \"sentence\",\n      \"/echo.money.w3\": \"sentence\",\n      \"/echo.body.w2\": \"sentence\",\n      \"/echo.body.w3\": \"sentence\",\n      \"/echo.rest.w2\": \"sentence\",\n      \"/echo.rest.w3\": \"sentence\",\n      \"/slot.good.w2\": \"sentence\",\n      \"/slot.good.w3\": \"sentence\",\n      \"/slot.mid.w2\": \"sentence\",\n      \"/slot.mid.w3\": \"sentence\",\n      \"/slot.caution.w2\": \"sentence\",\n      \"/slot.caution.w3\": \"sentence\",\n      \"/join.align.w2\": \"sentence\",\n      \"/join.align.w3\": \"sentence\",\n      \"/join.cross.w2\": \"sentence\",\n      \"/join.cross.w3\": \"sentence\",\n      \"/join.open.w2\": \"sentence\",\n      \"/join.open.w3\": \"sentence\",\n      \"/size.small.good.w2\": \"sentence\",\n      \"/size.small.good.w3\": \"sentence\",\n      \"/size.small.mid.w2\": \"sentence\",\n      \"/size.small.mid.w3\": \"sentence\",\n      \"/size.small.caution.w2\": \"sentence\",\n      \"/size.small.caution.w3\": \"sentence\",\n      \"/size.medium.good.w2\": \"sentence\",\n      \"/size.medium.good.w3\": \"sentence\",\n      \"/size.medium.mid.w2\": \"sentence\",\n      \"/size.medium.mid.w3\": \"sentence\",\n      \"/size.medium.caution.w2\": \"sentence\",\n      \"/size.medium.caution.w3\": \"sentence\",\n      \"/size.large.good.w2\": \"sentence\",\n      \"/size.large.good.w3\": \"sentence\",\n      \"/size.large.mid.w2\": \"sentence\",\n      \"/size.large.mid.w3\": \"sentence\",\n      \"/size.large.caution.w2\": \"sentence\",\n      \"/size.large.caution.w3\": \"sentence\",\n      \"/size.none.w2\": \"sentence\",\n      \"/size.none.w3\": \"sentence\",\n      \"/why.w2\": \"sentence\",\n      \"/why.w3\": \"sentence\",\n      \"/why.none.w2\": \"sentence\",\n      \"/why.none.w3\": \"sentence\",\n      \"/unchanged.w2\": \"sentence\",\n      \"/unchanged.w3\": \"sentence\",\n      \"/last.gentle.w2\": \"sentence\",\n      \"/last.gentle.w3\": \"sentence\",\n      \"/last.honest.w2\": \"sentence\",\n      \"/last.honest.w3\": \"sentence\",\n      \"/last.short.w2\": \"sentence\",\n      \"/last.short.w3\": \"sentence\",\n      \"/todo.kept.w2\": \"sentence\",\n      \"/todo.kept.w3\": \"sentence\",\n      \"/again.intro.w2\": \"sentence\",\n      \"/again.intro.w3\": \"sentence\",\n      \"/ask.question.w2\": \"sentence\",\n      \"/ask.question.w3\": \"sentence\",\n      \"/ask.done.w2\": \"sentence\",\n      \"/ask.done.w3\": \"sentence\",\n      \"/ask.notYet.w2\": \"sentence\",\n      \"/ask.notYet.w3\": \"sentence\",\n      \"/tool.handover.w2\": \"sentence\",\n      \"/tool.handover.w3\": \"sentence\",\n      \"/tool.echo.w2\": \"sentence\",\n      \"/tool.echo.w3\": \"sentence\",\n      \"/tool.echoDay.w2\": \"sentence\",\n      \"/tool.echoDay.w3\": \"sentence\",\n      \"/tool.signal.w2\": \"sentence\",\n      \"/tool.signal.w3\": \"sentence\",\n      \"/tool.result.w2\": \"sentence\",\n      \"/tool.result.w3\": \"sentence\",\n      \"/tool.diceFixed.w2\": \"sentence\",\n      \"/tool.diceFixed.w3\": \"sentence\",\n      \"/shuffle.think.w2\": \"sentence\",\n      \"/shuffle.think.w3\": \"sentence\",\n      \"/shuffle.enough.w2\": \"sentence\",\n      \"/shuffle.enough.w3\": \"sentence\"\n",
         "      \"/tool.diceFixed\": \"sentence\"\n"
       ],
@@ -1019,7 +1023,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "cfce48f8427f971f2d388f53071a73833df4d800405ccc64ccf4ff8a0b108e7a"
+    "afterSha256": "a1bd732536e639d885064dcd4f2d31e6a4b99c4db1f597cf494b16b1cadd058c"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1565,6 +1569,58 @@
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
     "reverse": [
       [
+        "        const value = line(sizeSay(input.value)); value.setAttribute('aria-live', 'polite');\n        input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = sizeSay(state.size); });\n",
+        "        const value = line(rc41Text('v2talk.sizeReply', { size: input.value })); value.setAttribute('aria-live', 'polite');\n        input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = rc41Text('v2talk.sizeReply', { size: state.size }); });\n"
+      ],
+      [
+        "    if (passed(step, 'pick') && (state.picked || state.auto)) {\n      // Opened from the shuffle: the fan was never shown.\n      bubble(t(state.auto && !state.shuffled && !cut ? 'v2talk.shuffleQuestion' : 'v2talk.pickQuestion'));\n      mine(state.auto ? autoSay() : copy('pick.done'));\n      if (state.auto && has('auto.done')) bubble(copy('auto.done'));\n    }\n",
+        "    if (passed(step, 'pick') && (state.picked || state.auto)) { bubble(t('v2talk.pickQuestion')); mine(state.auto ? t('v2talk.openForMe') : copy('pick.done')); }\n"
+      ],
+      [
+        "    else if (passed(step, 'size')) {\n      const level = sizeLevel(round.size);\n      bubble(t('v2talk.sizeQuestion')); mine(level ? sizeSay(round.size) : t('v2talk.sizeSkipReply'));\n      if (has('sizeEcho.none')) bubble(level ? `${copy(`sizeEcho.${level}`)} ${copy(`sizeDay.${model.band}`)}` : copy('sizeEcho.none'));\n    }\n",
+        "    else if (passed(step, 'size')) { bubble(t('v2talk.sizeQuestion')); mine(round.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: round.size })); }\n"
+      ],
+      [
+        "    active.appendChild(autoButton(chosen));\n",
+        "    active.appendChild(button(t('v2talk.openForMe'), () => {\n      // What is already chosen stays; the rest is filled in fan order.\n      for (const slot of chosen) if (!record().picks) appendTodayPick(person, when, slot);\n      ensurePicks(); advance('read', { card: 0, staged: null, auto: true });\n    }, 'btn btn--text v2-talk__auto'));\n"
+      ],
+      [
+        "    active.appendChild(autoButton());\n",
+        ""
+      ],
+      [
+        "  // Offered on the shuffle and on the fan. What is already chosen stays; the rest is filled in fan order.\n  function autoButton(chosen = []) {\n    return button(t('v2talk.openForMe'), () => {\n      for (const slot of chosen) if (!record().picks) appendTodayPick(person, when, slot);\n      ensurePicks(); advance('read', { card: 0, staged: null, auto: true });\n    }, 'btn btn--text v2-talk__auto');\n  }\n",
+        ""
+      ],
+      [
+        "      place(name).appendChild(block);\n",
+        "      result.appendChild(block);\n"
+      ],
+      [
+        "      } else if (name === 'why') {\n        for (const part of ['why', 'unchanged']) {\n          const row = line('');\n          row.appendChild(line(`${t(LABEL_KEYS[part])}: `, '', 'b')); row.appendChild(line(text[part], '', 'span'));\n          block.appendChild(row);\n        }\n",
+        ""
+      ],
+      [
+        "      if (name === 'unchanged') continue; // Shares the box of \"why\".\n",
+        ""
+      ],
+      [
+        "    const folded = has('fold.more') ? TALK_FOLDED[model.tone] : [];\n    let rest = null;\n    const place = name => {\n      if (!folded.includes(name)) return result;\n      if (!rest) {\n        const fold = line('', 'v2-talk__fold', 'details'); fold.setAttribute('data-block', 'fold');\n        rest = line('', '', 'div');\n        fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);\n      }\n      return rest;\n    };\n",
+        ""
+      ],
+      [
+        "  // Lines of the approved Korean mock; a pack without them (Vietnamese) keeps the earlier screen.\n  const has = key => typeof pack?.[key] === 'string';\n  const sizeSay = size => has(`sizeSay.${size}`) ? copy(`sizeSay.${size}`) : rc41Text('v2talk.sizeReply', { size });\n  const autoSay = () => has('auto.say') ? copy('auto.say') : t('v2talk.openForMe');\n",
+        ""
+      ],
+      [
+        ".v2-talk__result [data-block=\"why\"] { display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }\n.v2-talk__fold > summary { display:flex; align-items:center; justify-content:center; min-height:44px; color:var(--color-text-muted); font-size:15px; cursor:pointer; }\n.v2-talk__fold > summary:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }\n.v2-talk__fold > div { display:flex; flex-direction:column; gap:12px; padding-top:8px; }\n",
+        ".v2-talk__result [data-block=\"why\"], .v2-talk__result [data-block=\"unchanged\"] { padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }\n.v2-talk__result [data-block=\"why\"] h2, .v2-talk__result [data-block=\"unchanged\"] h2 { font-size:14px; }\n"
+      ],
+      [
+        "import { TALK_FOLDED, TALK_TONES, TALK_TOPICS, restoreTalk, sizeLevel, talkRules, todayToolOpened } from '../todayTalk.js';\n",
+        "import { TALK_TONES, TALK_TOPICS, restoreTalk, talkRules, todayToolOpened } from '../todayTalk.js';\n"
+      ],
+      [
         "    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n    return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), sentence);\n",
         "    if (typeof pack?.[key] !== 'string') throw new Error(`talk: missing sentence ${key}`);\n    return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), pack[key]);\n"
       ],
@@ -1885,7 +1941,7 @@
         "active.appendChild(mounted.toNext); }\n"
       ]
     ],
-    "afterSha256": "8d4abc5f7284eb729a2bf00b44ff9a59db6b24bba5fdb78f248bea937a197823"
+    "afterSha256": "1677556048d08012524378e92161bbca7aa34e91757db4036e18b5d05f0137fd"
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
@@ -2553,6 +2609,30 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "    \"why\": \"왜 이걸 먼저 보여 드렸는지\",\n    \"unchanged\": \"바뀌지 않은 것\",\n",
+        "    \"why\": \"이 내용을 먼저 보여 드린 이유예요\",\n    \"unchanged\": \"바뀌지 않은 것도 알려 드릴게요\",\n"
+      ],
+      [
+        "    \"reason\": \"왜 그런가요\",\n    \"obstacle\": \"조심할 점\",\n    \"sizeTitle\": \"걱정 크기에 맞는 한마디\",\n",
+        "    \"reason\": \"이렇게 읽은 이유예요\",\n    \"obstacle\": \"조심하면 좋은 점이에요\",\n    \"sizeTitle\": \"마음이 쓰이는 정도에 맞춰 말씀드릴게요\",\n"
+      ],
+      [
+        "    \"pickQuestion\": \"일곱 장을 펼쳐 놓았어요. 마음이 가는 세 장을 차례로 골라 주세요. 처음 고른 카드는 「지금」, 두 번째는 「걸림돌」 자리에 놓여요. 세 번째는 「해 볼 일」 자리예요.\",\n    \"openForMe\": \"손으로 고르지 않고 바로 열기\",\n",
+        "    \"pickQuestion\": \"일곱 장 가운데 세 장을 골라 주세요.\",\n    \"openForMe\": \"대신 골라 주세요\",\n"
+      ],
+      [
+        "    \"sizeSkipReply\": \"이건 넘어갈게요.\",\n    \"skipSize\": \"넘어갈게요\",\n    \"continue\": \"이만큼이에요\",\n",
+        "    \"sizeSkipReply\": \"이 질문은 건너뛸게요.\",\n    \"skipSize\": \"이 질문은 건너뛸래요\",\n    \"continue\": \"이 정도로 정할게요\",\n"
+      ],
+      [
+        "    \"sizeQuestion\": \"얼마나 신경 쓰이는지도 알려 주세요. 막대를 밀어서 정하면 되고, 넘어가셔도 괜찮아요.\",\n    \"sizeReply\": \"다섯 칸 가운데 {size}칸만큼 신경 쓰여요.\",\n",
+        "    \"sizeQuestion\": \"얼마나 마음이 쓰이나요? 1부터 5까지 골라 주세요.\",\n    \"sizeReply\": \"다섯 단계 중에서 {size}단계예요.\",\n"
+      ],
+      [
+        "    \"whenQuestion\": \"하루 중 언제 가장 신경 쓰이나요? 아래에서 시간을 눌러 주세요.\",\n",
+        "    \"whenQuestion\": \"하루 중 언제인가요?\",\n"
+      ],
+      [
         "      \"copyFailed\": \"복사하지 못했어요. 화면에 있는 코드나 링크를 직접 전해 주세요.\",\n",
         ""
       ],
@@ -2605,7 +2685,7 @@
         ""
       ]
     ],
-    "afterSha256": "368477a7a70917ebb2cc576e660b81d1692f41a52e4fa2d0f2ca49c3211f271a"
+    "afterSha256": "59096779cb827ef0816b6639ec26d317dfbc8ae4af356c79f33e2d8017ae5719"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",

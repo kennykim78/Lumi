@@ -5,9 +5,13 @@ export const TALK_TONES = Object.freeze(['gentle', 'honest', 'short']);
 export const TALK_TOPICS = Object.freeze(['people', 'work', 'money', 'body', 'rest']);
 export const TALK_STEPS = Object.freeze(['topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result', 'legacy']);
 const ORDERS = Object.freeze({
-  gentle: ['cards', 'answer', 'reason', 'obstacle', 'size', 'timeline', 'todo', 'why', 'unchanged', 'last'],
-  honest: ['cards', 'answer', 'obstacle', 'reason', 'size', 'timeline', 'todo', 'why', 'unchanged', 'last'],
-  short: ['cards', 'answer', 'todo', 'size', 'reason', 'obstacle', 'timeline', 'why', 'unchanged', 'last'],
+  gentle: ['cards', 'answer', 'reason', 'size', 'obstacle', 'timeline', 'todo', 'why', 'unchanged', 'last'],
+  honest: ['cards', 'answer', 'obstacle', 'reason', 'timeline', 'size', 'todo', 'why', 'unchanged', 'last'],
+  short: ['cards', 'answer', 'todo', 'timeline', 'reason', 'obstacle', 'size', 'why', 'unchanged', 'last'],
+});
+// Blocks the short tone keeps behind one "read the rest" fold.
+export const TALK_FOLDED = Object.freeze({
+  gentle: Object.freeze([]), honest: Object.freeze([]), short: Object.freeze(['reason', 'obstacle', 'size']),
 });
 
 export function sizeLevel(size) {

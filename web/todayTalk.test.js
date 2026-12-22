@@ -26,7 +26,8 @@ test('tool follows size, precedes shuffle, restores only the matching record and
 test('talk content keys and placeholders match in Korean and Vietnamese', () => {
   const vi = JSON.parse(readFileSync(new URL('../content/vi/_talk/today-talk.json',import.meta.url),'utf8'));
   // Day wordings are Korean only for now; Vietnamese shows the base sentence.
-  const bases = Object.keys(pack).filter(key => !/\.w[23]$/.test(key));
+  // So are the approved-mock lines below; the screen skips them when the pack has none.
+  const bases = Object.keys(pack).filter(key => !/\.w[23]$|^(sizeSay|sizeEcho|sizeDay|auto|fold)\./.test(key));
   assert.deepEqual(bases.sort(),Object.keys(vi).filter(key => !/\.w[23]$/.test(key)).sort());
   for (const key of bases) {
     assert.deepEqual([...pack[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(), [...vi[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(),key);
