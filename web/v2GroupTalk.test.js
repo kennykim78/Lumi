@@ -10,6 +10,7 @@ import { initI18n, t } from './i18nClient.js';
 import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { pairDice, pairTopic, closingKey } from './groupPair.js';
 import { _resetV2Cache } from './v2Pack.js';
+import { beforeGroupPair } from '../tools/measure/0542-group-pair.mjs';
 import { mountGroupTalk } from './screens/v2-group-talk.js';
 import { displayPeople } from './boardView.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
@@ -211,8 +212,11 @@ test('Vietnamese group enters from the actual board and returns with translated 
 test('Korean group DOM remains byte-identical to pre-V1 from mount through result', async context => {
   const file = 'web/screens/v2-group-talk.js', base = new URL('./screens/v2-group-talk.js', import.meta.url);
   const previous = beforeVietnameseTalk(file, read(file));
-  const resolved = previous.replace(/(['"])(\.\.?\/[^'"\n]+\.js)\1/g, (_, quote, path) => quote + new URL(path, base).href + quote);
-  const old = await import('data:text/javascript;base64,' + Buffer.from(resolved).toString('base64'));
+  const load = source => import('data:text/javascript;base64,' + Buffer.from(source.replace(/(['"])(\.\.?\/[^'"\n]+\.js)\1/g,
+    (_, quote, path) => quote + new URL(path, base).href + quote)).toString('base64'));
+  const old = await load(previous);
+  // Compare with the V1 layer itself: later layers (0542 onward) may change the Korean screen on purpose.
+  const v1 = await load(beforeGroupPair(file, read(file), { ifCurrent: true }));
   const capture = async mount => {
     await env(); const root = await mount({ host: new Node('main'), members: people(), onBack() {} });
     context.mock.timers.enable({ apis: ['setTimeout'] });
@@ -224,7 +228,7 @@ test('Korean group DOM remains byte-identical to pre-V1 from mount through resul
     action(root, 'nextGame').click(); take(); assert.ok(visibleText(root).includes(pack.next));
     action(root, 'return').click(); take(); root.dispose(); context.mock.timers.reset(); return snapshots;
   };
-  assert.deepEqual(await capture(mountGroupTalk), await capture(old.mountGroupTalk));
+  assert.deepEqual(await capture(v1.mountGroupTalk), await capture(old.mountGroupTalk));
 });
 test('actual entry hides/restores existing board; back starts fresh; load failure retries; departure cancels mount', async () => {
   const e = await entry(); assert.equal(e.imports(), 0); e.button.click(); e.button.click(); await flush();

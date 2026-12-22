@@ -21,8 +21,8 @@ const before = json('tools/measure/fixtures/0451-today-before.json');
 const hash = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const step = json('content/ko/_v2/step.json');
 
-// 계속 쓰는 문서 둘은 원본 보호 대상이 아니다: 감독의 질문·결정 장부(KENNY) · 매트릭스(생성물 · tools/comp-coverage-matrix.test.mjs 가 지킨다).
-const LIVING_DOCS = new Set(['supervisor/KENNY.md', 'lumi-comp-coverage-matrix.md'].map((p) => '.Lumi_doc/' + p));
+// 계속 쓰는 문서 셋은 원본 보호 대상이 아니다: 감독의 질문·결정 장부(KENNY) · 감독의 현재 상태 장부(STATE · 판정마다 고친다) · 매트릭스(생성물 · tools/comp-coverage-matrix.test.mjs 가 지킨다).
+const LIVING_DOCS = new Set(['supervisor/KENNY.md', 'supervisor/STATE.md','lumi-comp-coverage-matrix.md'].map((p) => '.Lumi_doc/' + p));
 
 // 0451(21번) 이후 도착하는 새 판정서(.Lumi_doc/supervisor/ 바로 아래 NNNN-order|report-*.md, 번호 ≥ 0451)는 원본이 아니라 새로 쌓이는 장부다.
 // 이미 보호하는(0450 이하) 판정서를 고치거나 지우면 지금처럼 빨강이다. 해시를 갱신하는 방식은 도착마다 다시 빨개져 택하지 않는다.
