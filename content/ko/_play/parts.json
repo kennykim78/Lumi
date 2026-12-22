@@ -1,0 +1,19 @@
+{
+ "game": "parts",
+ "buckets": {
+  "label": { "next": 8, "items": [
+   {"n":1,"key":"turn.count","text":"{n} / {total}"},
+   {"n":2,"key":"turn.label","text":"{name} 님 차례, {total}명 가운데 {n}번째"},
+   {"n":3,"key":"receive.vowel","text":"제가 {name}예요"},
+   {"n":4,"key":"receive.consonant","text":"제가 {name}이에요"},
+   {"n":5,"key":"skip","text":"이번에는 쉴게요"},
+   {"n":6,"key":"hold.timed","text":"누르기 어려우면 5초만 열게요"},
+   {"n":7,"key":"hold.done","text":"다 봤어요"}
+  ] },
+  "sentence": { "next": 4, "items": [
+   {"n":1,"key":"turn.head","text":"{name} 님 차례예요"},
+   {"n":2,"key":"turn.give","text":"휴대폰을 건네주세요."},
+   {"n":3,"key":"hold.press","text":"{name} 님만 꾹 눌러 주세요"}
+  ] }
+ }
+}
