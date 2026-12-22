@@ -70,7 +70,9 @@ export function restoreTalk(saved, record, tone, timeline) {
   const asked = state.asked;
   if (asked && ['done', 'notYet'].includes(asked.answer) && [0, 1, 2].includes(asked.index)) result.asked = asked;
   // Earlier rounds of "read again with another worry".
-  const past = (Array.isArray(state.past) ? state.past : []).filter(round => round && typeof round === 'object').slice(-6).map(round => ({
+  const rounds = (Array.isArray(state.past) ? state.past : []).filter(round => round && typeof round === 'object');
+  // The first round stays: the conversation starts there.
+  const past = (rounds.length > 6 ? [rounds[0], ...rounds.slice(-5)] : rounds).map(round => ({
     topic: TALK_TOPICS.includes(round.topic) ? round.topic : null,
     slot: timeline.some(item => item.slot === round.slot) ? round.slot : null,
     size: Number.isInteger(round.size) && round.size >= 1 && round.size <= 5 ? round.size : null,

@@ -340,7 +340,6 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
   // A past round (before "read again") stays in the conversation and takes no input.
   function result(model, round = state, past = false) {
     const result = line('', 'v2-talk__result', 'div');
-    if (past) result.setAttribute('inert', '');
     const text = {
       answer: copy(model.answer),
       // Without a topic the answer already is the day sentence, so the reason does not repeat it.
@@ -377,7 +376,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
         toolLine.setAttribute('data-block', 'tool'); result.appendChild(toolLine);
       }
     }
-    if (past) { history.appendChild(result); return; }
+    if (past) {
+      // Readable by screen readers, takes no input.
+      result.querySelectorAll?.('button, input, select, textarea').forEach(control => { control.disabled = true; });
+      history.appendChild(result); return;
+    }
     active.appendChild(result);
     const seen = reading ? onSeen?.(reading.final) : null;
     if (seen) active.appendChild(seen);

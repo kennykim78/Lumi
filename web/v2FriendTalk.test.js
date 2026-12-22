@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import { FakeNode, walk, byClass, serialize } from './boardQueueHarness.js';
 import { initI18n, t } from './i18nClient.js';
 import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
@@ -313,7 +314,8 @@ test('malformed pack falls back before mounting; late pack cannot reopen a scree
   assert.equal(chat(root), undefined); assert.equal(saved().talk, undefined);
 });
 test('each day shows its wording set on re-entry; a record saved without a set keeps the first wording and jobs', async () => {
-  const pack = disk('content/ko/_talk/friend-talk.json');
+  const raw = disk('content/ko/_talk/friend-talk.json');
+  const pack = strictKeys(raw, Object.keys(raw), 'v2FriendTalk: friend-talk.ko');
   for (const date of ['2026-12-21', '2026-12-22']) {
     await env(); let root = await mount({ date });
     const prefix = friendSet(date) === 'b' ? 'b.' : '';

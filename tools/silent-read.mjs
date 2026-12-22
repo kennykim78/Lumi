@@ -200,6 +200,7 @@ export const FAKE_INTERP_KNOWN = Object.freeze([
   { at: 'tools/comp-mirror-gen.mjs', why: '**의도** — 이스케이프한 `\${` 를 출력에 넣는다' },
   { at: 'tools/salt-shape.mjs', why: '**의도** — `engine/lead.js` 의 **소스 모양을 니들로** 적었다(코드가 아니라 찾을 문자열)' },
   { at: 'tools/silent-read.mjs', why: '**의도** — 이 검사 자신의 탐지 토큰' },
+  { at: 'web/v2Art.test.js', why: '**의도** — 접근성 수정 전 소스 문자열을 홑따옴표 안에 그대로 적어 되돌려 대조한다(보간하지 않는다)' },
   { at: '.claude/skills/lumi-qa/qa-gate.mjs', why: '**자료** — `DATA_ACT_BASELINE` 에 담긴 **스캔 결과 문자열**이다. '
       + 'web 소스가 `data-act` 를 템플릿으로 만들어 스캐너가 `${act}` 를 **글자 그대로** 주웠다. '
       + '★코드 결함은 아니나 **그 자리의 키는 정적으로 못 센다**는 사실을 담고 있다(동적 키 계열)' },

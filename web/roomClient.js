@@ -80,21 +80,35 @@ export function setRoomFlags(opts = {}) {
   return post('update', body);
 }
 
-/* The host's last friend-mode tap per room. It outranks the server value, which may have missed that tap. */
-const friendChoices = new Map();
+/* The host's friend-mode choice per room (decision 0454). It stays on this device and is sent only with the
+ * open-board request. Opening locks it: the lock survives a reload, and other tabs of the room are told. */
+const friendChoices = new Map(); // roomId → { on, locked }
 function friendKey(roomId) {
-  return `lumi:room:${roomId}:friend`;
+  return `lumi:room:${roomId}:friendLocked`;
 }
-export function rememberFriendChoice(roomId, on) {
-  friendChoices.set(roomId, on);
-  try { sessionStorage.setItem(friendKey(roomId), on ? '1' : '0'); } catch (_e) { /* memory copy only */ }
+function keepFriendChoice(roomId, on, locked) {
+  const kept = recallFriendChoice(roomId);
+  if (kept?.locked && (on || !kept.on)) return false; // a lock only ever moves towards off
+  friendChoices.set(roomId, { on, locked });
+  if (locked) {
+    try { sessionStorage.setItem(friendKey(roomId), on ? '1' : '0'); } catch (_e) { /* memory copy only */ }
+  }
+  return true;
 }
-/** @returns {boolean|null} null = this tab never tapped the switch */
+const friendChannel = typeof window !== 'undefined' && typeof BroadcastChannel === 'function' ? new BroadcastChannel('lumi:friend') : null;
+friendChannel?.unref?.(); // Node only: an open channel must not keep a test run alive
+friendChannel?.addEventListener('message', ({ data }) => {
+  keepFriendChoice(data.roomId, data.on === true, data.locked === true);
+});
+export function rememberFriendChoice(roomId, on, locked = false) {
+  if (keepFriendChoice(roomId, on, locked)) friendChannel?.postMessage({ roomId, on, locked });
+}
+/** @returns {{on:boolean, locked:boolean}|null} null = nothing known on this device */
 export function recallFriendChoice(roomId) {
   if (friendChoices.has(roomId)) return friendChoices.get(roomId);
   try {
     const saved = sessionStorage.getItem(friendKey(roomId));
-    return saved === null ? null : saved === '1';
+    return saved === null ? null : { on: saved === '1', locked: true };
   } catch (_e) { return null; }
 }
 

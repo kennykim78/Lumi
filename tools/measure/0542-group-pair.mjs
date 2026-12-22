@@ -13,6 +13,10 @@ const REWORDED = Object.freeze({
     title: ['오늘의 카드', '오늘의 운을 함께 살펴봐요'],
     shuffleQuestion: ['카드 더미를 눌러서 섞어 주세요. 마음이 내키는 만큼 여러 번 눌러도 돼요.', '이제 카드를 섞고 세 장을 골라 볼게요.'],
     shuffle: ['카드 더미를 눌러 섞어요', '카드를 섞을게요'],
+    // Plain-wording pass (2026-12-22).
+    sizeSkipReply: ['이 질문은 건너뛸게요.', '걱정 크기는 고르지 않을게요.'],
+    skipSize: ['이 질문은 건너뛸래요', '크기는 고르지 않을래요'],
+    obstacle: ['조심하면 좋은 점이에요', '함께 살펴볼 걸림돌이에요'],
   },
   'i18n/vi.json': {
     title: ['Lá bài hôm nay', 'Cùng xem vận trình hôm nay'],
@@ -29,12 +33,13 @@ export function beforeGroupPair(file, source, { ifCurrent = false } = {}) {
     const reworded = Object.entries(REWORDED[file] ?? {}).filter(([key, [now]]) => source?.v2talk?.[key] === now);
     if (source?.people?.editTitle === undefined && source?.people?.editDuplicate === undefined
       && source?.board?.replay?.emptyStart === undefined && source?.settings?.whereUsed === undefined
-      && !reworded.length) return source;
+      && source?.party?.closeFriendsLocked === undefined && !reworded.length) return source;
     const copy = structuredClone(source);
     for (const [key, [, before]] of reworded) copy.v2talk[key] = before;
     delete copy.people?.editTitle;
     delete copy.people?.editDuplicate;
     delete copy.board?.replay?.emptyStart;
+    delete copy.party?.closeFriendsLocked;
     for (const key of ['whereUsed', 'clearAnswers', 'clearAnswersAgain', 'clearAnswersDone']) delete copy.settings?.[key];
     return copy;
   }
