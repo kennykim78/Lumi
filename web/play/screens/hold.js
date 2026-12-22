@@ -5,6 +5,14 @@ import { lobbyText } from './lobby.js';
 export const HOLD_OPEN_MS = 5000;
 const HOLD_KEYS = [' ', 'Enter'];
 
+/** Opening and closing remove the pressed button: give keyboard focus a place again, only if it was lost. */
+export function focusIfLost(doc, node) {
+  const at = doc.activeElement;
+  if (at && at !== doc.body && at.isConnected !== false) return;
+  if (node?.tagName.toLowerCase() === 'h3') node.setAttribute('tabindex', '-1');
+  node?.focus({ preventScroll: true });
+}
+
 /**
  * @param {object} options
  * @param {object} options.shell mounted play shell
@@ -50,6 +58,7 @@ export function showHold({ shell, pack, title, name, art, secret, onDone, onBack
         if (!isOpen) return;
         isOpen = false;
         paintClosed();
+        focusIfLost(doc, body.querySelector('button'));
       }
       function open() {
         if (!live() || isOpen) return false;
@@ -63,6 +72,7 @@ export function showHold({ shell, pack, title, name, art, secret, onDone, onBack
         body.replaceChildren(picture, words);
         seen = true;
         foot.replaceChildren(finishButton);
+        focusIfLost(doc, body.querySelector('h3'));
         return true;
       }
       function paintClosed() {

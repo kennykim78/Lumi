@@ -26,7 +26,7 @@ class Node {
   addEventListener(type, fn) { this.listeners[type] = fn; }
   fire(type, event = {}) { this.listeners[type]?.({ preventDefault() {}, ...event }); }
   click() { this.fire('click'); }
-  focus() {}
+  focus() { Node.focused = this; }
   remove() { const p = this.parentNode; if (p) p.children = p.children.filter(c => c !== this); }
   all(fn) { return [...(fn(this) ? [this] : []), ...this.children.flatMap(c => c.all(fn))]; }
   querySelector(selector) { return this.all(n => n !== this && n.tagName === selector)[0] ?? null; }
@@ -130,6 +130,14 @@ test('one finger: done is not there before the first look, and stays after relea
   s.cls('btn').click(); s.cls('btn').click();
   assert.equal(s.done.length, 1);
   assert.ok(s.closed());
+});
+
+test('frame 17: focus goes to the answer on opening and back to the hold button on closing', () => {
+  const s = hold();
+  s.cls('hold').fire('keydown', { key: 'Enter' });
+  assert.equal(Node.focused, s.shell.root.querySelector('h3'), 'not the done button: a held key would press it');
+  s.doc.fire('keyup', { key: 'Enter' });
+  assert.equal(Node.focused, s.cls('hold'));
 });
 
 test('frame 17: Space and Enter hold too, other keys and the right button do not', () => {
