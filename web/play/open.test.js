@@ -249,7 +249,61 @@ test('flag on: a card file that never answers does not hold the list back', { sk
   assert.deepEqual(s.errors, []);
 });
 
-test('flag on: the bomb game ends in the shared ending',{ skip }, async t => {
+test('flag on: when no game file loads the play says so, and a second try opens the list', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  const entry = page.locator('[data-act="play"]');
+  await entry.waitFor({ state: 'visible' });
+  const files = /\/_play\/(?!lobby)[^/]+\.json/;
+  await page.route(files, route => route.abort());
+  await entry.click();
+  const root = page.locator('.play-root');
+  await root.getByText('놀이를 불러오지 못했어요').waitFor();
+  assert.equal(await root.locator('.games').count(), 0);
+  // Back returns to the room.
+  await root.locator('.back').click();
+  await root.waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.room-waiting').isVisible(), true);
+  await entry.click();
+  await root.locator('.foot .btn').waitFor();
+  await page.unroute(files);
+  await root.locator('.foot .btn').click();
+  await root.locator('.games').first().waitFor();
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: at 240 wide the marks of the first vote do not cover each other and the gathered page fits', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await page.setViewportSize({ width: 240, height: 720 });
+  await sit(page, '같이 할 일 정하기');
+  await tap(page, '네 장을 뽑을게요!');
+  const cards = page.locator('.play-root .kindy button');
+  for (let i = 0; i < 3; i++) {
+    await tap(page, '제가 ');
+    await cards.nth(0).click();
+    await cards.nth(3).click();
+    if (!i) {
+      const [kind, veto, pic] = await cards.nth(3).evaluate(node => ['small', 'em', '.pic'].map(q => node.querySelector(q).getBoundingClientRect().toJSON()));
+      assert.ok(veto.top >= kind.bottom, 'the veto mark is under the kind label');
+      assert.ok(pic.top >= veto.bottom, 'and above the picture');
+    }
+    await tap(page, '몰래 낼게요!');
+  }
+  await tap(page, '결승으로 갈게요!');
+  for (let i = 0; i < 3; i++) {
+    await tap(page, '제가 ');
+    await page.locator('.play-root .vs .tile').first().click();
+  }
+  for (let i = 0; i < 10 && !await page.locator('.play-root .sum').count(); i++) await page.locator('.play-root .foot .btn').click();
+  const over = await page.locator('.play-root .sum').evaluate(sum => [...sum.querySelectorAll('.bars > div, .bars b, .luck > span, .box, .promise')]
+    .filter(node => node.scrollWidth > node.clientWidth + 1 && node.clientWidth > 0).map(node => node.className || node.textContent));
+  assert.deepEqual(over, []);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 240);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the bomb game ends in the shared ending', { skip }, async t => {
   const s = await lobbyOfThree(t), { page } = s;
   await sit(page, '내마음 폭탄');
   await page.clock.install();

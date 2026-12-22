@@ -214,6 +214,75 @@ test('with the ending on, the partner of 156 stands beside today\'s pair', () =>
   assert.equal(decided.length, 1);
 });
 
+test('back walks the reveals one by one, scores the turn once and never shows a sent answer', () => {
+  const s = open({ ending: { best: () => 3 } });
+  s.next();
+  receive(s, '지우');
+  hide(s, 3);
+  s.next();
+  receive(s, '서연');
+  s.back();
+  answer(s, '서연', 3);
+  s.back();
+  receive(s, '서연');
+  assert.equal(s.heading(), '민호 님이 맞힐까요?', 'the sent guess is not asked again');
+  s.tap('맞힐 거예요');
+  answer(s, '현우', 0);
+  s.tap('틀릴 거예요');
+  answer(s, '민호', 3);
+  receive(s, '지우');
+  s.tap('서연');
+  s.next();
+  const seen = [s.body()];
+  s.next();
+  seen.push(s.body());
+  s.next();
+  const last = s.body();
+  for (const text of [seen[1], seen[0]]) {
+    s.back();
+    assert.equal(s.body(), text);
+  }
+  s.next();
+  s.next();
+  assert.equal(s.body(), last, 'the same scores');
+});
+
+test('a game left by back can be taken up again, but not after starting anew', () => {
+  const RESUME = '하던 놀이를 이어서 할게요';
+  const s = open();
+  s.next();
+  receive(s, '지우');
+  hide(s, 1);
+  s.back();
+  assert.match(s.heading(), /우리가 맞을까요\?/);
+  s.tap(RESUME);
+  receive(s, '서연');
+  s.back();
+  s.back();
+  s.next();
+  receive(s, '지우');
+  s.back();
+  s.back();
+  s.tap(RESUME);
+  receive(s, '지우');
+  assert.ok(s.options().every(o => o.attrs['aria-pressed'] === 'false'));
+});
+
+test('the large face reacts to the screen, never to the hidden answer', () => {
+  const moments = answerAt => {
+    const s = open({ count: 3 }), seen = [];
+    const look = () => seen.push(s.cls('art')[0].className);
+    s.next(); look();
+    s.next(); look();
+    s.options()[answerAt].click(); look();
+    s.next(); look();
+    s.next(); look();
+    return seen;
+  };
+  assert.deepEqual(moments(0), ['art m-hide', 'art m-peek', 'art m-peek', 'art m-hide', 'art m-hide']);
+  for (const n of [1, 2, 3]) assert.deepEqual(moments(n), moments(0));
+});
+
 test('close-friend and romance questions only with their flags', () => {
   const names = (flags, extra) => Object.keys(bucketsOf(pack, extra, flags));
   assert.deepEqual(names({}, close), ['inner', 'seen', 'if', 'likes', 'number']);
