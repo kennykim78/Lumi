@@ -545,6 +545,13 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
       nickname: String(name.value || '').trim().slice(0, NAME_MAX),
     });
   });
+  for (const field of [input, name]) {
+    field.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      go.click(); // a disabled button ignores this, so a second Enter does not send twice
+    });
+  }
 
   return {
     el: root,
