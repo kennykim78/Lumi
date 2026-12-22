@@ -70,10 +70,10 @@ test('frames 119, 120 and 127: start, the sheet, and the special box of the roun
   assert.equal(s.cls('sheet').length + s.cls('dim').length, 0);
   s.tap('상자를 받을게요!');
   assert.equal(s.heading(), '이번 판 특별 상자예요');
-  assert.deepEqual(s.cls('spec').map(n => n.attrs['data-on'] ?? ''), ['1', '']);
+  assert.deepEqual(s.cls('spec').map(n => n.getAttribute('data-on') ?? ''), ['1', '']);
   assert.ok(s.button('두 배 상자를 걸고 할게요!'));
   const undo = start({ random: () => 0.9 });
-  assert.deepEqual(undo.cls('spec').map(n => n.attrs['data-on'] ?? ''), ['', '1']);
+  assert.deepEqual(undo.cls('spec').map(n => n.getAttribute('data-on') ?? ''), ['', '1']);
 });
 
 test('Back: the sheet closes first, an own hand goes to its handover, and the game can be taken up again', () => {
@@ -125,7 +125,7 @@ test('the phone is handed over before every hand, and no other page shows what a
   assert.equal(s.heading(), '지우 님 차례예요');
   assert.equal(secret(), false);
   assert.deepEqual(s.notes(), ['나', '', '']);
-  assert.ok(s.cls('piles')[0].children.every(c => /닫힌 상자 1개, 열린 선물 0개/.test(c.attrs['aria-label'])));
+  assert.ok(s.cls('piles')[0].children.every(c => /닫힌 상자 1개, 열린 선물 0개/.test(c.getAttribute('aria-label'))));
   s.tap('하나 더 놓을게요');
   assert.equal(s.cls('mybox')[0].children.length, 3, 'the surprise is already down');
   s.cls('back')[0].click();
@@ -195,7 +195,7 @@ test('frames 125 and 126: the owner draws face down; an own surprise is dropped 
   s.tap('으악, 상자 하나를 잃었어요');
   assert.equal(s.heading(), '지우 님 상자를 하나 뽑아 주세요');
   const row = s.cls('mybox')[0].children;
-  assert.deepEqual(row.map(n => n.attrs['aria-label']), [1, 2, 3, 4].map(n => `${n}번째 상자`));
+  assert.deepEqual(row.map(n => n.getAttribute('aria-label')), [1, 2, 3, 4].map(n => `${n}번째 상자`));
   assert.equal(new Set(row.map(n => n.innerHTML.replace(/--d:-[\d.]+s/g, ''))).size, 1, 'all four look the same');
   assert.ok(row.every(n => s.text(n) === ''));
   s.tap('이걸로 할게요!');

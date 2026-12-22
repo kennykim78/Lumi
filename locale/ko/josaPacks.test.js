@@ -23,6 +23,14 @@ function jsonFiles(dir) {
 function strings(node, path, out) {
   if (typeof node === 'string') out.push([path, node]);
   else if (node && typeof node === 'object') {
+    // 코드가 받침을 보고 고르는 짝(`x.consonant`/`x.vowel`)은 고정 조사가 아니다. 한쪽만 있으면 그대로 센다.
+    if (Array.isArray(node)) {
+      const keys = new Set(node.map((n) => n?.key));
+      const paired = (k) => typeof k === 'string' && /\.(consonant|vowel)$/.test(k)
+        && keys.has(k.replace(/consonant$/, 'vowel')) && keys.has(k.replace(/vowel$/, 'consonant'));
+      node.forEach((n, i) => { if (!paired(n?.key)) strings(n, `${path}.${i}`, out); });
+      return out;
+    }
     for (const [k, v] of Object.entries(node)) if (k !== '_comment') strings(v, `${path}.${k}`, out);
   }
   return out;

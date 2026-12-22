@@ -25,7 +25,7 @@ function fakeDoc() {
   doc.createElement = tag => new Node(tag, doc);
   doc.createElementNS = (_, tag) => new Node(tag, doc);
   doc.head = new Node('head', doc);
-  doc.querySelector = selector => doc.head.find(n => `link[data-play-style="${n.attrs['data-play-style']}"]` === selector);
+  doc.querySelector = selector => doc.head.find(n => `link[data-play-style="${n.getAttribute('data-play-style')}"]` === selector);
   return doc;
 }
 function mount(extra = {}) {
@@ -43,7 +43,7 @@ test('mount adds one root with the chrome, and each style sheet once', () => {
   assert.equal(byClass(shell.root, 'back').getAttribute('aria-label'), 'back-label');
   assert.equal(shell.root.find(n => n.tagName === 'h2').textContent, 'T');
   mountShell({ host, doc, backLabel: 'b' });
-  assert.deepEqual(doc.head.children.map(n => n.attrs['data-play-style']), ['play-tokens.css', 'play.css']);
+  assert.deepEqual(doc.head.children.map(n => n.getAttribute('data-play-style')), ['play-tokens.css', 'play.css']);
 });
 
 test('dispose stops all timers, runs cleanups once and removes the root', t => {
@@ -100,7 +100,7 @@ test('back closes a sheet over the screen first, and a new screen forgets the sh
   const open = () => openSheet({ shell, doc, body: byClass(shell.root, 'body'), opener, title: 'how', content: [doc.createElement('ul')], done: 'ok' });
   open();
   const sheet = byClass(shell.root, 'sheet');
-  assert.deepEqual([sheet.attrs.role, sheet.attrs['aria-modal'], sheet.attrs['aria-label']], ['dialog', 'true', 'how']);
+  assert.deepEqual([sheet.getAttribute('role'), sheet.getAttribute('aria-modal'), sheet.getAttribute('aria-label')], ['dialog', 'true', 'how']);
   assert.equal(doc.activeElement.tagName, 'h3');
   back();
   assert.deepEqual([byClass(shell.root, 'sheet'), byClass(shell.root, 'dim'), backs], [null, null, 0]);

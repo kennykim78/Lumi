@@ -14,6 +14,8 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const pack = JSON.parse(read('../../../content/ko/_play/guess-my-mind.json'));
 const close = JSON.parse(read('../../../content/ko/_play/guess-my-mind.close.json'));
 const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
+import { strictKeys } from '../../../tools/_strict-keys.mjs';
+const label = strictKeys(pack.ui.label, Object.keys(pack.ui.label), 'mind.ui.label');
 
 class Node {
   constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.listeners = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.disabled = false; this.parentNode = null; }
@@ -45,7 +47,7 @@ function open({ count = 4, ...options } = {}) {
   const cls = name => root().all(n => n.className.split(' ').includes(name));
   const text = node => node.all(() => true).map(n => n.textContent).filter(Boolean).join('|');
   const buttons = () => root().all(n => n.tagName === 'button');
-  const button = label => buttons().find(b => b.attrs['aria-label'] === label || text(b).split('|').includes(label));
+  const button = label => buttons().find(b => b.getAttribute('aria-label') === label || text(b).split('|').includes(label));
   const tap = label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); };
   return {
     shell, backs, cls, text, button, tap, seen,
@@ -71,7 +73,7 @@ function receive(s, name) {
 }
 function answer(s, name, n) {
   receive(s, name);
-  assert.ok(s.options().every(o => o.attrs['aria-pressed'] === 'false'), 'no earlier choice is shown');
+  assert.ok(s.options().every(o => o.getAttribute('aria-pressed') === 'false'), 'no earlier choice is shown');
   s.options()[n].click();
   s.next();
 }
@@ -266,7 +268,7 @@ test('a game left by back can be taken up again, but not after starting anew', (
   s.back();
   s.tap(RESUME);
   receive(s, '지우');
-  assert.ok(s.options().every(o => o.attrs['aria-pressed'] === 'false'));
+  assert.ok(s.options().every(o => o.getAttribute('aria-pressed') === 'false'));
 });
 
 test('the large face reacts to the screen, never to the hidden answer', () => {
@@ -326,7 +328,7 @@ test('frames 147 and 149: the answers of a drawn question carry the same picture
   const two = { ...pack, buckets: { inner: { ...pack.buckets.inner, items: [only, other] } } };
   const started = seed => {
     const s = open({ count: 2, pack: two, random: () => seed });
-    s.tap(pack.ui.label['start.button']);
+    s.tap(label['start.button']);
     s.next();
     return s;
   };

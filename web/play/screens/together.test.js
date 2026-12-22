@@ -80,11 +80,11 @@ test('one card cannot be both wanted and vetoed, and the button waits for both',
   assert.equal(s.send().disabled, true);
   s.tiles()[0].click();
   s.tiles()[0].click(); // a second tap takes the choice back, it never vetoes the same card
-  assert.deepEqual(s.tiles().map(n => [n.attrs['aria-pressed'], n.className]), Array(4).fill(['false', '']));
+  assert.deepEqual(s.tiles().map(n => [n.getAttribute('aria-pressed'), n.className]), Array(4).fill(['false', '']));
   s.tiles()[0].click();
   assert.equal(s.send().disabled, true);
   s.tiles()[3].click();
-  assert.deepEqual([s.tiles()[0].attrs['aria-pressed'], s.tiles()[3].className, s.send().disabled], ['true', 'no', false]);
+  assert.deepEqual([s.tiles()[0].getAttribute('aria-pressed'), s.tiles()[3].className, s.send().disabled], ['true', 'no', false]);
 });
 
 test('double vote turns the final, then roles, promise, shared cards and the gathered page', () => {
@@ -165,7 +165,7 @@ test('back on a private screen goes to that player\'s handover, and the vote the
   assert.match(s.text(), /서연 님 차례예요/);
   assert.equal(s.all(n => n.className.includes('kindy')).length, 0);
   receive(s);
-  assert.ok(s.tiles().every(n => n.attrs['aria-pressed'] === 'false'), 'the unsent choice is gone');
+  assert.ok(s.tiles().every(n => n.getAttribute('aria-pressed') === 'false'), 'the unsent choice is gone');
   s.tiles()[0].click();
   s.tiles()[3].click();
   s.send().click();

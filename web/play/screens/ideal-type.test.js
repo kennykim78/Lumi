@@ -57,8 +57,8 @@ function open({ count = 3, ...options } = {}) {
     tap: label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); },
     title: () => root().querySelector('h2').textContent,
     back: () => cls('back')[0].click(),
-    options: () => root().all(n => n.tagName === 'button' && (n.attrs['aria-pressed'] !== undefined || n.className === 'tile')),
-    pressed: () => s.options().filter(n => n.attrs['aria-pressed'] === 'true').map(n => text(n)),
+    options: () => root().all(n => n.tagName === 'button' && (n.getAttribute('aria-pressed') !== null || n.className === 'tile')),
+    pressed: () => s.options().filter(n => n.getAttribute('aria-pressed') === 'true').map(n => text(n)),
     receive: () => cls('foot')[0].children[0].click(),
     /** Answers every category of one card and stops at the picture. */
     card() {

@@ -139,16 +139,16 @@ test('frame 3 with invite on: asked once, not for the bomb, own phones skip the 
 test('frame 4: the tap order is the seat order, asked once', () => {
   const s = open();
   s.card('마음 눈금').click();
-  const confirm = () => s.button('이 순서가 맞아요');
+  const confirmBtn = () => s.button('이 순서가 맞아요');
   assert.deepEqual(s.cls('name').map(n => s.words(n)[0]), NAMES.slice(0, 4));
-  assert.equal(confirm().disabled, true);
+  assert.equal(confirmBtn().disabled, true);
   s.tap('서연'); s.tap('지우');
   s.tap('다시 누를게요');
   assert.ok(!s.words(s.cls('names')[0]).some(w => /번$/.test(w)));
   s.tap('현우'); s.tap('현우'); s.tap('지우'); s.tap('민호');
-  assert.equal(confirm().disabled, true);
+  assert.equal(confirmBtn().disabled, true);
   s.tap('서연');
-  assert.equal(confirm().disabled, false);
+  assert.equal(confirmBtn().disabled, false);
   assert.deepEqual(s.cls('name').map(n => s.words(n)[1]), ['2번', '4번', '1번', '3번']);
   s.tap('이 순서가 맞아요');
   assert.deepEqual(s.started[0], { game: 'mindGauge', phones: 'one', order: [2, 0, 3, 1], mood: null, close: false });

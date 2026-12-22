@@ -16,12 +16,15 @@ import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const pack = JSON.parse(read('../../../content/ko/_play/mafia.json'));
 const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
+import { strictKeys } from '../../../tools/_strict-keys.mjs';
+const buckets = strictKeys(pack.buckets, Object.keys(pack.buckets), 'mafia.buckets');
 
 class Node {
   constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.listeners = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.parentNode = null; }
   appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
   replaceChildren(...next) { this.children = []; next.forEach(n => this.appendChild(n)); }
   setAttribute(name, value) { this.attrs[name] = String(value); }
+  getAttribute(name) { return this.attrs[name] ?? null; }
   addEventListener(type, fn) { this.listeners[type] = fn; }
   click() { this.listeners.click?.({}); }
   focus() {}
@@ -115,7 +118,7 @@ test('frames 30 and 31: start and the rules sheet with the role counts', () => {
   for (const [count, roles] of [[6, '마피아|2명|형사|1명|의사|1명|시민|2명'], [5, '마피아|1명|형사|1명|시민|3명'], [8, '마피아|2명|형사|1명|의사|1명|시민|4명']]) {
     const s = open({ count });
     assert.equal(s.title(), '내 안의 마피아');
-    assert.equal(s.cls('head')[0].children[2].attrs['aria-label'], `${count}명`);
+    assert.equal(s.cls('head')[0].children[2].getAttribute('aria-label'), `${count}명`);
     assert.equal(s.heading(), '이 안에 마피아가 있어요');
     s.tap('놀이 방법 보기');
     assert.equal(s.text(s.cls('rolecount')[0]), roles);
@@ -217,7 +220,7 @@ function vote(s, alive, choose) {
     receive(s, name);
     const options = s.cls('name').map(n => s.text(n)), [trust, suspect] = choose(name, options);
     const first = { ask: s.heading(), title: s.title(), shape: s.shape(), foot: s.foot(), text: s.body() };
-    assert.match(s.cls('tag--who')[0].attrs['aria-label'], new RegExp(`${name} 님 차례, ${alive.length}명 가운데 ${at + 1}번째`));
+    assert.match(s.cls('tag--who')[0].getAttribute('aria-label'), new RegExp(`${name} 님 차례, ${alive.length}명 가운데 ${at + 1}번째`));
     assert.doesNotMatch(s.shell.root.className, /phone--night/);
     s.tap(trust);
     const second = { ask: s.heading(), options: s.cls('name').map(n => s.text(n)), shape: s.shape() };
@@ -317,7 +320,7 @@ test('frames 45-49: the first morning, two taps each, the drum and the result', 
   const { s, names, mafia: [m1, m2], doctor, detective } = dealt();
   night(s, names, (_, options) => options[0]);
   assert.equal(s.title(), '둘째 날 아침');
-  assert.equal(s.cls('tag')[0].attrs['aria-label'], '6명');
+  assert.equal(s.cls('tag')[0].getAttribute('aria-label'), '6명');
   assert.match(s.body(), /하지만 마피아가 숨어 있어요/);
   assert.doesNotMatch(s.body(), /의사|형사|지켜/);
   const clue = s.text(s.cls('clue')[0]);
@@ -335,7 +338,7 @@ test('frames 45-49: the first morning, two taps each, the drum and the result', 
   }
   assert.equal(s.title(), '둘째 날 낮');
   assert.match(s.body(), new RegExp(`^${m1} 님은 마피아였어요!\\|아직 한 명이 남았어요.\\|5표$`));
-  assert.deepEqual(s.cls('faces')[0].children.map(n => n.attrs['aria-label']), names.filter(n => n !== m1).map(n => `${n} 님`));
+  assert.deepEqual(s.cls('faces')[0].children.map(n => n.getAttribute('aria-label')), names.filter(n => n !== m1).map(n => `${n} 님`));
   assert.equal(s.foot(), '두 번째 밤으로 갈게요|누가 누구를 골랐는지 볼게요');
   s.tap('누가 누구를 골랐는지 볼게요');
   assert.equal(s.cls('flow').length, 6);
@@ -349,7 +352,7 @@ test('frames 45-49: the first morning, two taps each, the drum and the result', 
   night(s, names, taps({ mafia: [m2], doctor }, detective, detective));
   assert.equal(s.title(), '셋째 날 아침');
   assert.match(s.body(), /^아무도 사라지지 않았어요\|의사가 지켜 냈어요\./);
-  assert.equal(s.cls('tag')[0].attrs['aria-label'], '5명');
+  assert.equal(s.cls('tag')[0].getAttribute('aria-label'), '5명');
 
   // the last mafia: the game is over, and only now the roles
   vote(s, alive, name => (name === m2 ? [alive.find(n => n !== m2), null] : [alive.find(n => n !== name && n !== m2), m2]));
@@ -498,7 +501,7 @@ test('the lines for who is out fit mafia and not mafia', () => {
 
 test('14 games on one phone: the first-night line and the words for who is out do not come back', () => {
   const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
-  const lines = pack.buckets['first-night'].items.map(i => i.text), heard = [], out = [];
+  const lines = buckets['first-night'].items.map(i => i.text), heard = [], out = [];
   for (let game = 0; game < lines.length; game++) {
     const { s, names, mafia, citizens } = dealt({ seed: game + 1, storage });
     heard.push(lines.find(l => s.body().includes(l)));
@@ -517,7 +520,7 @@ test('14 games on one phone: the first-night line and the words for who is out d
 });
 
 test('a first-night line is heard once, on the first night only', () => {
-  const lines = pack.buckets['first-night'].items.map(i => i.text), heard = [];
+  const lines = buckets['first-night'].items.map(i => i.text), heard = [];
   const { s, names, mafia, doctor, detective } = dealt();
   const pass = () => { if (lines.some(l => s.body().includes(l))) heard.push(s.title()); };
   pass();
@@ -683,8 +686,8 @@ test('long names: the header pictures keep their size, the result names stay cen
 test('the rules rows keep their gap after another game has loaded its sheet style', () => {
   // gauge and nunchi style every `.sheet li` (two classes and a type) and their links stay in the page
   const css = read('../../../public/assets/play-mafia.css');
-  assert.match(css, /^\.play-root \.sheet \.how li \{[^}]*gap: 14px;/m);
-  for (const other of ['gauge', 'nunchi']) assert.match(read(`../../../public/assets/play-${other}.css`), /^\.play-root \.sheet li \{/m);
+  assert.match(css, /^\.play-root \.mafia-game \.how li \{[^}]*gap: 14px;/m);
+  for (const other of ['gauge', 'nunchi']) assert.match(read(`../../../public/assets/play-${other}.css`), new RegExp(`^\\.play-root \\.${other}-game \\.sheet li \\{`, "m"));
 });
 
 test('no words or colours in the code; the style uses known tokens', () => {

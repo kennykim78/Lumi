@@ -53,7 +53,7 @@ function open({ count = 4, ...options } = {}) {
   const cls = name => root().all(n => n.className.split(' ').includes(name));
   const text = node => node.all(() => true).map(n => n.textContent).filter(Boolean).join('|');
   const buttons = () => root().all(n => n.tagName === 'button');
-  const button = label => buttons().find(b => b.attrs['aria-label'] === label || text(b).split('|').includes(label));
+  const button = label => buttons().find(b => b.getAttribute('aria-label') === label || text(b).split('|').includes(label));
   const tap = label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); };
   const dom = () => root().all(() => true).map(n => [n.className, n.textContent, n.innerHTML, ...Object.values(n.attrs)].join(' ')).join('\n');
   /** Every pin in the picture as [who, step]. */
