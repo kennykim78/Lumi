@@ -4,69 +4,173 @@ import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
 import { TALK_TONES, TALK_TOPICS, restoreTalk, talkRules, todayToolOpened } from '../todayTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
-import { cardBack, cardImage, readingView, selectionView, rc41Line, rc41Text, RC41_POSITION_KEYS } from '../rc41Cards.js';
-import { sectionIcon } from '../ui/sectionIcon.js';
+import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
 import { Mascot } from '../ui/mascot.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
 
-const TONE_KEYS = { gentle: 'v2talk.tone.gentle', honest: 'v2talk.tone.honest', short: 'v2talk.tone.short' };
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
-const TOPIC_ICONS = { people: 'report-dialog', work: 'domain-work', money: 'domain-money', body: 'domain-health', rest: 'sprout' };
 const SLOT_KEYS = { morning: 'today.slot.morning', afternoon: 'today.slot.afternoon', evening: 'today.slot.evening', night: 'today.slot.night' };
 const LABEL_KEYS = { answer: 'v2talk.answer', reason: 'v2talk.reason', obstacle: 'v2talk.obstacle', size: 'v2talk.sizeTitle', timeline: 'v2talk.timeline', todo: 'v2talk.todoTitle', why: 'v2talk.why', unchanged: 'v2talk.unchanged' };
+const DOTS = { topic: 2, when: 3, size: 4, tool: 4, shuffle: 5, pick: 5, read: 5, result: 6 };
 
-// Geometry follows _workspace/mock-today.html; colors come solely from the app tokens.
+// The three places of this talk, named as in the approved mock.
+const POSITION_COPY = ['pos.now', 'pos.block', 'pos.act'];
+
+// Line pictures of the approved mock (_workspace/play-plan/mock-today.html).
+const svg = (box, paths) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true" focusable="false">${paths}</svg>`;
+const TOPIC_ART = {
+  people: svg(48, '<circle cx="17" cy="15" r="6"/><circle cx="32" cy="17" r="5"/><path d="M5 39c0-7 5-12 12-12s12 5 12 12M26 39c1-6 3-10 7-10s8 4 9 10"/>'),
+  work: svg(48, '<rect x="7" y="16" width="34" height="22" rx="4"/><path d="M18 16v-4a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4M7 26h34"/>'),
+  money: svg(48, '<ellipse cx="24" cy="13" rx="13" ry="5"/><path d="M11 13v8c0 3 6 5 13 5s13-2 13-5v-8M11 21v8c0 3 6 5 13 5s13-2 13-5v-8"/>'),
+  body: svg(48, '<path d="M24 39S8 29 8 18a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 11-16 21-16 21z"/><path d="M13 24h6l3-5 4 9 3-4h6"/>'),
+  rest: svg(48, '<path d="M10 20h24v8a10 10 0 0 1-10 10h-4a10 10 0 0 1-10-10z"/><path d="M34 23h3a4 4 0 0 1 0 8h-4M17 7c-2 3 2 5 0 8M24 7c-2 3 2 5 0 8"/>'),
+};
+const SLOT_ART = {
+  morning: svg(24, '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 9V4M9 7l3-3 3 3M4 13l2 1M20 13l-2 1"/>'),
+  afternoon: svg(24, '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+  evening: svg(24, '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5M9 6l3 3 3-3M4 13l2 1M20 13l-2 1"/>'),
+  night: svg(24, '<path d="M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z"/>'),
+};
+
+// Geometry follows _workspace/play-plan/mock-today.html; colors come solely from the app tokens.
 const STYLES = `
-.v2-talk { display:flex; flex-direction:column; gap:16px; min-width:0; max-width:100%; color:var(--color-text); overflow-wrap:anywhere; }
+.v2-talk { display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }
 .v2-talk [hidden] { display:none !important; }
 .v2-talk *, .v2-talk *::before, .v2-talk *::after { box-sizing:border-box; }
 .v2-talk p { margin:0; line-height:1.6; }
 .v2-talk button, .v2-talk input, .v2-talk a { min-height:44px; min-width:44px; font:inherit; }
-.v2-talk button { white-space:normal; cursor:pointer; }
+.v2-talk button { white-space:normal; cursor:pointer; color:var(--color-text); }
 .v2-talk button:focus-visible, .v2-talk input:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
-.v2-talk__bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
-.v2-talk__history, .v2-talk__active { display:flex; flex-direction:column; gap:14px; min-width:0; }
-.v2-talk__bubble { display:flex; gap:8px; align-items:flex-start; }
+.v2-talk__bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 18px 10px; border-bottom:1px solid var(--color-border); background:var(--color-bg); }
+.v2-talk__bar .v2-talk__title { flex:1 1 auto; margin:0; font-size:16px; font-weight:700; }
+.v2-talk__dots { display:flex; gap:5px; }
+.v2-talk__dots i { width:7px; height:7px; border-radius:50%; background:var(--color-border); }
+.v2-talk__dots i[data-on="true"] { background:var(--color-primary); }
+.v2-talk .btn.v2-talk__skip { min-height:44px; width:auto; margin:0 0 0 auto;padding:0 14px; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); color:var(--color-text-muted); font-size:14px; font-weight:400; }
+.v2-talk__chat { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 16px 48px; }
+.v2-talk__history, .v2-talk__active { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.v2-talk__history:empty { display:none; }
+.v2-talk__bubble { display:flex; gap:8px; align-items:flex-start; max-width:94%; scroll-margin-top:80px; }
 .v2-talk__bubble svg { flex-shrink:0; }
-.v2-talk__bubble p, .v2-talk__me { padding:12px 14px; border:1px solid var(--color-border); border-radius:18px; background:var(--color-surface); }
-.v2-talk__me { align-self:flex-end; max-width:88%; background:var(--color-surface-alt); }
-.v2-talk__tones, .v2-talk__topics, .v2-talk__strip, .v2-talk__cards { display:grid; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)); }
-.v2-talk__tones button, .v2-talk__topics button, .v2-talk__strip button { border:1px solid var(--color-border); border-radius:16px; padding:10px 6px; background:var(--color-surface); color:var(--color-text); }
-.v2-talk [aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-surface-alt); }
-.v2-talk__topics { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.v2-talk__topics button { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 8px; }
-.v2-talk__strip { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.v2-talk__strip button { font-size:14px; }
-@media (max-width: 279px) { .v2-talk__strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-.v2-talk__size { width:100%; accent-color:var(--color-primary); }
-.v2-talk__ends { display:flex; justify-content:space-between; font-size:14px; }
-.v2-talk__todo, .v2-talk__reply { display:flex; flex-direction:column; gap:8px; }
-.v2-talk__todo button, .v2-talk__reply button, .v2-talk__again { border:1px solid var(--color-border); border-radius:16px; padding:12px 14px; background:var(--color-surface); color:var(--color-text); text-align:left; line-height:1.5; }
-.v2-talk .v2-talk__again { text-align:center; }
-.v2-talk__shuffle { align-self:center; padding:12px; border:0; background:var(--color-surface-alt); border-radius:16px; }
-.v2-talk__shuffle .v2-step__back { width:80px; height:132px; margin:auto; }
-.v2-talk__result { display:flex; flex-direction:column; gap:18px; padding:16px 12px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); }
-.v2-talk__result h2 { margin:0 0 8px; font-size:16px; }
-.v2-talk__result [data-block="answer"] p { font-size:21px; }
-.v2-talk__cards { text-align:center; }
-.v2-talk__cards > div { min-width:0; }
-.v2-talk__cards img { width:100%; max-width:100%; height:118px; object-fit:contain; }
-.v2-talk__cards p { font-size:13px; }
-.v2-talk__chart { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
-.v2-talk__slot { display:flex; flex-direction:column; gap:6px; text-align:center; min-width:0; font-size:13px; }
-.v2-talk__slot[data-chosen="true"] { outline:2px solid var(--color-primary); outline-offset:2px; border-radius:8px; }
-.v2-talk__bar-track { height:100px; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--color-border); }
-.v2-talk__bar-fill { display:block; width:24px; border-radius:6px 6px 0 0; background:var(--color-primary); }
-.v2-talk .rc41-seven { display:grid; grid-template-columns:repeat(4,minmax(44px,1fr)); gap:8px; }
-.v2-talk .rc41-pick { width:100%; min-width:44px; transform:none; margin:0; }
-.v2-talk .rc41-selection .v2-step__back { width:100%; height:auto; aspect-ratio:2 / 3.36; }
-.v2-talk .rc41-reader, .v2-talk .rc41-selection { min-width:0; max-width:100%; }
-.v2-talk .rc41-flip { max-width:100%; }
+.v2-talk__bubble p { min-width:0; padding:10px 14px; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; background:var(--color-surface); }
+.v2-talk__active > .v2-talk__bubble { animation:v2-talk-pop .35s ease both; }
+@keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { .v2-talk__active > .v2-talk__bubble { animation:none; } }
+.v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
+.v2-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }
+.v2-talk .btn--primary { color:var(--color-on-primary); font-weight:700; }
+.v2-talk .btn--line { border:1px solid var(--color-border); background:var(--color-surface); font-weight:500; }
+.v2-talk .btn--text { min-height:44px; border:0; background:transparent; color:var(--color-text-muted); font-weight:500; }
+.v2-talk__row { display:flex; flex-wrap:wrap; gap:8px; }
+.v2-talk__row > .btn { flex:1 1 130px; width:auto; }
+.v2-talk__topics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.v2-talk__topics button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 6px 10px; border:2px solid transparent; border-radius:20px; }
+.v2-talk__topics button:hover { border-color:var(--color-primary); }
+.v2-talk__art svg { display:block; width:46px; height:46px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.v2-talk__topics b { font-size:18px; }
+.v2-talk__topics small, .v2-talk__strip small { color:var(--color-text-muted); line-height:1.45; }
+.v2-talk__topics small { font-size:13px; }
+.v2-talk [data-topic="people"] { background:var(--situation-date); }
+.v2-talk [data-topic="people"] .v2-talk__art { color:var(--mascot-heart-ink); }
+.v2-talk [data-topic="work"] { background:var(--situation-work); }
+.v2-talk [data-topic="work"] .v2-talk__art { color:var(--mascot-block-ink); }
+.v2-talk [data-topic="money"] { background:var(--situation-party); }
+.v2-talk [data-topic="money"] .v2-talk__art { color:var(--mascot-sun-ink); }
+.v2-talk [data-topic="body"] { background:var(--situation-bond); }
+.v2-talk [data-topic="body"] .v2-talk__art { color:var(--mascot-cloud-ink); }
+.v2-talk [data-topic="rest"] { background:var(--situation-bored); }
+.v2-talk [data-topic="rest"] .v2-talk__art { color:var(--mascot-moon-ink); }
+.v2-talk__strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); overflow:hidden; border:1px solid var(--color-border); border-radius:20px; background:linear-gradient(90deg, var(--situation-party), var(--token-mid-bg) 35%, var(--situation-date) 65%, var(--situation-bored)); }
+.v2-talk__strip button { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:96px; padding:12px 3px; border:0; border-left:1px dashed var(--color-border-strong); border-radius:0; background:transparent; }
+.v2-talk__strip button:first-child { border-left:0; }
+.v2-talk__strip .v2-talk__art svg { width:30px; height:30px; stroke:var(--color-primary); stroke-width:1.8; }
+.v2-talk__strip b { font-size:17px; }
+.v2-talk__strip small { font-size:12px; }
+@media (max-width: 279px) {
+  .v2-talk__topics, .v2-talk__strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .v2-talk__bar { gap:6px; padding:10px 12px; }
+  .v2-talk__chat { padding:12px 12px 40px; }
+}
+.v2-talk__sizecard { display:flex; flex-direction:column; gap:6px; padding:16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+.v2-talk__sizecard > p { text-align:center; font-weight:700; }
+.v2-talk__size { width:100%; min-width:0; accent-color:var(--color-primary); }
+.v2-talk__ends { display:flex; justify-content:space-between; gap:8px; color:var(--color-text-muted); font-size:12px; }
 .v2-talk__tool { display:flex; flex-direction:column; align-items:center; gap:10px; min-width:0; }
 .v2-talk__tool .rc41-tool-surface { margin:0; }
-.v2-talk__tool .rc41-tool-help, .v2-talk__tool-echo { text-align:center; font-size:14px; }
+.v2-talk__tool .rc41-tool-help, .v2-talk__tool-echo { text-align:center; color:var(--color-text-muted); font-size:14px; }
+.v2-talk__tool .v2-step__act { min-height:48px; padding:10px 32px; border-radius:999px; }
 .v2-talk__tool-line { padding:10px 14px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
+.v2-talk .v2-talk__pile { position:relative; align-self:center; width:200px; max-width:100%; height:180px; margin:0; padding:0; border:0; background:transparent; }
+.v2-talk__pile i { position:absolute; left:calc(50% - 32px); top:40px; width:64px; height:100px; border:2px solid var(--color-surface); border-radius:10px; background:linear-gradient(150deg, var(--situation-bored), var(--mascot-moon-body)); box-shadow:0 2px 6px var(--color-border-strong); transition:transform .3s; }
+@media (prefers-reduced-motion: reduce) { .v2-talk__pile i { transition:none; } }
+.v2-talk .v2-talk__hint { text-align:center; color:var(--color-text-muted); font-size:14px; }
+.v2-talk .btn:disabled { opacity:.45; cursor:default; }
+.v2-talk__pile i:nth-child(3n+1) { transform:rotate(-5deg); }
+.v2-talk__pile i:nth-child(3n+2) { transform:rotate(4deg); }
+.v2-talk .v2-step__back.v2-step__back { border:2px solid var(--color-surface) !important; border-radius:10px; background:linear-gradient(150deg, var(--situation-bored), var(--mascot-moon-body)) !important; box-shadow:0 2px 6px var(--color-border-strong) !important; overflow:hidden; }
+.v2-talk .v2-step__back > :not(.rc41-back-number) { visibility:hidden; }
+.v2-talk .rc41-reader { display:flex; flex-direction:column; gap:12px; min-width:0; max-width:100%; text-align:center; }
+.v2-talk .rc41-seven { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; justify-items:center; padding:18px 0 6px; }
+@media (min-width: 340px) { .v2-talk .rc41-seven { gap:5px; } }
+.v2-talk .rc41-pick { width:100%; min-width:0; max-width:46px; margin:0; padding:0; border:0; background:transparent; transition:transform .2s; }
+.v2-talk .rc41-pick:nth-child(1) { rotate:-9deg; }
+.v2-talk .rc41-pick:nth-child(2) { rotate:-6deg; translate:0 -4px; }
+.v2-talk .rc41-pick:nth-child(3) { rotate:-3deg; translate:0 -7px; }
+.v2-talk .rc41-pick:nth-child(4) { translate:0 -8px; }
+.v2-talk .rc41-pick:nth-child(5) { rotate:3deg; translate:0 -7px; }
+.v2-talk .rc41-pick:nth-child(6) { rotate:6deg; translate:0 -4px; }
+.v2-talk .rc41-pick:nth-child(7) { rotate:9deg; }
+.v2-talk .rc41-pick[aria-pressed="true"] { transform:translateY(-14px); }
+.v2-talk .rc41-pick .v2-step__back { display:flex; align-items:center; justify-content:center; width:100%; height:70px; }
+.v2-talk .rc41-pick[aria-pressed="true"] .v2-step__back.v2-step__back { background:var(--mascot-heart-body) !important; }
+.v2-talk .rc41-pick .rc41-back-number { color:var(--color-surface); font-size:16px; font-weight:700; }
+.v2-talk__legend { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; color:var(--color-text-muted); font-size:13px; }
+.v2-talk__legend > span { display:flex; gap:4px; }
+.v2-talk__legend b { color:var(--color-text); }
+.v2-talk .rc41-read-title { margin:0; color:var(--color-accent-warm); font-size:14px; font-weight:700; }
+.v2-talk .rc41-flip { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; align-self:center; width:132px; max-width:100%; padding:6px; gap:4px; border:2px solid var(--color-surface); border-radius:12px; background:var(--token-mid-bg); box-shadow:0 2px 6px var(--color-border-strong); }
+.v2-talk .rc41-flip > img, .v2-talk .rc41-flip > .v2-step__back { grid-area:1 / 1; width:100%; height:180px; object-fit:contain; border-radius:8px; }
+.v2-talk .rc41-flip > .rc41-name { grid-area:2 / 1; margin:0; font-size:15px; font-weight:700; line-height:1.4; }
+.v2-talk .rc41-flip > .rc41-name[hidden] { display:block !important; visibility:hidden; }
+.v2-talk .rc41-reader > .rc41-read-part { display:flex; flex-direction:column; gap:4px; padding:10px 14px; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; background:var(--color-surface); text-align:left; }
+.v2-talk .rc41-reader > .rc41-read-part[hidden] { display:none; }
+.v2-talk .rc41-read-part h3 { margin:0; }
+.v2-talk__result { display:flex; flex-direction:column; gap:12px; padding:16px 14px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }
+.v2-talk__result h2 { margin:0 0 6px; font-size:15px; font-weight:700; }
+.v2-talk__cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; text-align:center; }
+.v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
+.v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
+.v2-talk__cards p { font-size:13px; line-height:1.4; }
+.v2-talk__cards b { font-size:14px; }
+.v2-talk__cards small { color:var(--color-text-muted); font-size:12px; }
+.v2-talk__switch { display:flex; flex-direction:column; gap:8px; }
+.v2-talk__switch > p { text-align:center; color:var(--color-text-muted); font-size:13px; }
+.v2-talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.v2-talk__tones button { min-width:0; padding:6px 2px; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); font-size:14px; }
+.v2-talk .v2-talk__tones button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }
+.v2-talk__result [data-block="answer"] h2 { color:var(--color-text-muted); font-size:13px; font-weight:400; }
+.v2-talk__result [data-block="answer"] p { font-size:21px; font-weight:700; line-height:1.45; }
+.v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+.v2-talk__result [data-block="size"] { background:var(--situation-bond); }
+.v2-talk__result [data-block="obstacle"] { background:var(--situation-date); }
+.v2-talk__result [data-block="todo"] { background:var(--token-mid-bg); }
+.v2-talk__result [data-block="why"], .v2-talk__result [data-block="unchanged"] { padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }
+.v2-talk__result [data-block="why"] h2, .v2-talk__result [data-block="unchanged"] h2 { font-size:14px; }
+.v2-talk__result [data-block="last"] { text-align:center; font-weight:700; }
+.v2-talk__todo, .v2-talk__reply { display:flex; flex-direction:column; gap:8px; }
+.v2-talk__todo button, .v2-talk__reply button { padding:12px 14px; border:2px solid transparent; border-radius:18px; background:var(--color-surface); text-align:left; line-height:1.5; }
+.v2-talk__reply button { border:1px solid var(--color-border); }
+.v2-talk__todo button[aria-pressed="true"] { border-color:var(--color-primary); font-weight:700; }
+.v2-talk__chart { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.v2-talk__slot { display:flex; flex-direction:column; gap:4px; min-width:0; text-align:center; font-size:13px; }
+.v2-talk__slot p { line-height:1.35; }
+.v2-talk__bar-track { height:100px; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--color-border); }
+.v2-talk__bar-fill { display:block; width:30px; max-width:100%; border-radius:8px 8px 0 0; background:var(--color-primary); opacity:.35; }
+.v2-talk__slot[data-best="true"] .v2-talk__bar-fill { opacity:1; }
+.v2-talk__slot[data-chosen="true"] .v2-talk__bar-fill { outline:2px solid var(--color-accent-warm); outline-offset:1px; }
+.v2-talk .v2-talk__home { align-self:center; display:flex; align-items:center; color:var(--color-text-muted); }
 `;
 
 const clear = node => { while (node.children.length) node.removeChild(node.children[0]); };
@@ -78,20 +182,31 @@ function button(text, action, cls = 'btn btn--ghost') {
 }
 
 /** Mount over the existing result. No answers cross into engine inputs or telemetry. */
-export function mountTodayTalk({ body, steps, person, when, saved, daily, getReading, tool, onLegacy, onSeen, resultExtras }) {
+export function mountTodayTalk({ body, steps, person,when, saved, daily, getReading, tool, onLegacy, onSeen, resultExtras }) {
   ensureV2Styles();
   steps.forEach(step => { step.hidden = true; });
+  // The talk has its own top bar, so the screen headline steps aside until the talk is left.
+  const head = Array.from(body.parentNode?.children || []).find(node => String(node.className).includes('v2-steps__head--today'));
+  const showHead = shown => { if (head) { head.hidden = !shown; head.style.display = shown ? '' : 'none'; } };
+  showHead(false);
   const root = line('', 'v2-talk', 'section');
   const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style);
   const bar = line('', 'v2-talk__bar', 'div');
-  bar.appendChild(line(t('v2talk.title'), 't-h2', 'h2'));
+  const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');
+  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));
+  bar.appendChild(back);
+  bar.appendChild(line(t('v2talk.title'), 'v2-talk__title', 'h2'));
+  const dots = line('', 'v2-talk__dots', 'span'); dots.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 6; i += 1) dots.appendChild(line('', '', 'i'));
+  bar.appendChild(dots);
   // Skips the remaining questions inside the talk; never picks a card and never steps back.
   // Without sentences (loading or failed) the earlier screen is the only way through.
   const skip = button(t('v2talk.seeNow'), () => (pack ? advance(record().picks ? 'result' : 'pick') : legacy()), 'btn btn--ghost v2-talk__skip');
   bar.appendChild(skip);
   root.appendChild(bar);
-  const history = line('', 'v2-talk__history', 'div'); root.appendChild(history);
-  const active = line('', 'v2-talk__active', 'div'); root.appendChild(active);
+  const chat = line('', 'v2-talk__chat', 'div'); root.appendChild(chat);
+  const history = line('', 'v2-talk__history', 'div'); chat.appendChild(history);
+  const active = line('', 'v2-talk__active', 'div'); chat.appendChild(active);
   body.appendChild(root);
   const self = stampOf(person, person.cal);
   let state = restoreTalk(saved.talk, saved, readTalkTone(), daily?.timeline || []);
@@ -99,6 +214,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
   let cardPack = null;
   let reading = null;
   let revision = 0;
+  let pressedTone = null;
   const record = () => readAction('today', when, null, self);
   const persist = () => setScene('today', when, { talk: { ...state } }, null, self);
   const copy = (key, values = {}) => {
@@ -106,6 +222,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), pack[key]);
   };
   const slotName = slot => t(SLOT_KEYS[slot]);
+  const art = markup => { const node = line('', 'v2-talk__art', 'span'); node.innerHTML = markup; return node; };
   const cardEntry = id => {
     const entry = cardPack.cards[id];
     if (!entry) throw new Error(`talk: missing card ${id}`);
@@ -114,7 +231,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
   const cardLead = (key, card) => cardPack[key].replace('{name}', card.cardName);
   const bubble = (text, parent = history) => {
     const node = line('', 'v2-talk__bubble', 'div');
-    node.appendChild(Mascot({ kind: 'moon', size: 32, label: t('v2talk.yeona') }));
+    node.appendChild(Mascot({ kind: 'cloud', size: 40, label: t('v2talk.yeona') }));
     node.appendChild(line(text)); parent.appendChild(node);
     return node;
   };
@@ -133,20 +250,26 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     // Leaving the talk is not a card choice: nothing is picked or remembered, so a revisit resumes the talk.
     revision += 1;
     root.hidden = true;
+    showHead(true);
     const current = record();
     onLegacy(current.picks || null, current.selection || null);
   }
-  function tones(parent, initial) {
+  // Sits above the text it changes: only the order and the last line follow the tone.
+  function tones(parent, current) {
+    const box = line('', 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');
+    box.appendChild(line(copy('switch.label')));
     const choices = line('', 'v2-talk__tones', 'div');
-    choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', t('v2talk.toneQuestion'));
+    choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', copy('switch.label'));
     for (const tone of TALK_TONES) {
-      const choice = button(t(TONE_KEYS[tone]), () => {
-        saveTalkTone(tone); advance(initial ? 'topic' : 'result', { tone });
-      });
-      choice.setAttribute('data-tone', tone); choice.setAttribute('aria-pressed', String(state.tone === tone));
+      const choice = button(copy(`switch.${tone}`), () => {
+        saveTalkTone(tone); state = { ...state, tone }; persist(); paint();
+        pressedTone?.focus({ preventScroll: true });
+      }, '');
+      choice.setAttribute('data-tone', tone); choice.setAttribute('aria-pressed', String(current === tone));
+      if (current === tone) pressedTone = choice;
       choices.appendChild(choice);
     }
-    parent.appendChild(choices);
+    box.appendChild(choices); parent.appendChild(box);
   }
   function todoList(parent) {
     const topic = state.topic || 'none';
@@ -192,6 +315,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     for (const item of daily.timeline) {
       const column = line('', 'v2-talk__slot', 'div');
       column.setAttribute('data-slot', item.slot); column.setAttribute('data-chosen', String(item.slot === model.chosen));
+      column.setAttribute('data-best', String(item.slot === model.best));
       const track = line('', 'v2-talk__bar-track', 'div'); track.setAttribute('aria-hidden', 'true');
       const fill = line('', 'v2-talk__bar-fill', 'span'); fill.style.height = `${item.score}%`; track.appendChild(fill);
       column.appendChild(track); column.appendChild(line(slotName(item.slot)));
@@ -203,7 +327,6 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     return chart;
   }
   function result(model) {
-    tones(active, false);
     const result = line('', 'v2-talk__result', 'div');
     const text = {
       answer: copy(model.answer),
@@ -221,9 +344,10 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
       if (name === 'cards') {
         for (const [index, card] of reading.cards.entries()) {
           const item = line('', '', 'div');
+          item.appendChild(line(copy(POSITION_COPY[index])));
           item.appendChild(cardImage(card.cardId, card.cardName, card.reversed));
-          item.appendChild(line(t(RC41_POSITION_KEYS[index]))); item.appendChild(line(card.cardName));
-          item.appendChild(line(t(card.reversed ? 'v2steps.rc41.reversed' : 'v2steps.rc41.upright')));
+          item.appendChild(line(card.cardName, '', 'b'));
+          item.appendChild(line(t(card.reversed ? 'v2steps.rc41.reversed' : 'v2steps.rc41.upright'), '', 'small'));
           block.appendChild(item);
         }
       } else {
@@ -234,6 +358,7 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
         else block.appendChild(line(text[name]));
       }
       result.appendChild(block);
+      if (name === 'cards') tones(result, model.tone);
       if (name === 'answer' && todayToolOpened(record(), tool?.id)) {
         const toolLine = line(copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) }), 'v2-talk__tool-line');
         toolLine.setAttribute('data-block', 'tool'); result.appendChild(toolLine);
@@ -243,15 +368,91 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
     const seen = reading ? onSeen?.(reading.final) : null;
     if (seen) active.appendChild(seen);
     for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
-    active.appendChild(button(t('v2talk.again'), () => advance('topic', { again: true, topic: null, slot: null, size: null, todo: null }), 'v2-talk__again'));
-    const home = line(t('common.goHome'), 'v2-step__home-link', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
+    active.appendChild(button(t('v2talk.again'), () => advance('topic', { again: true, topic: null, slot: null, size: null, todo: null }), 'btn btn--line v2-talk__again'));
+    const home = line(t('common.goHome'), 'v2-step__home-link v2-talk__home', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
+  }
+  function shuffleStep() {
+    let taps = 0;
+    const pile = button('', () => {
+      taps += 1;
+      Array.from(pile.children).forEach((card, i) => {
+        const k = (i * 7 + taps * 5) % 12;
+        card.style.transform = `translate(${k * 8 - 44}px,${((k * 5) % 12) * 6 - 32}px) rotate(${k * 9 - 50}deg)`;
+      });
+      if (taps > 1) hint.textContent = copy('shuffle.enough');
+      else if (state.topic) hint.textContent = copy('shuffle.think', { topic: t(TOPIC_KEYS[state.topic]) });
+      done.disabled = false;
+    }, 'v2-talk__pile');
+    pile.setAttribute('aria-label', t('v2talk.shuffle'));
+    for (let i = 0; i < 12; i += 1) pile.appendChild(line('', '', 'i'));
+    const hint = line(t('v2talk.shuffle'), 'v2-talk__hint'); hint.setAttribute('aria-live', 'polite');
+    const done = button(copy('shuffle.done'), () => {
+      advance('pick', { shuffled: true });
+      if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) active.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
+    }, 'btn btn--primary v2-talk__shuffled');
+    done.disabled = true;
+    active.appendChild(pile); active.appendChild(hint); active.appendChild(done);
+  }
+  // All seven stay in one fan. Cards can be taken back until the three are confirmed.
+  function pickStep(current, turn) {
+    // Cards already stored (from the earlier screen) stay chosen.
+    const fixed = current.selection?.slots || [];
+    const chosen = [...fixed, ...(state.staged || []).filter(slot => !fixed.includes(slot))].slice(0, 3);
+    const fan = line('', 'rc41-seven', 'div');
+    fan.setAttribute('role', 'group'); fan.setAttribute('aria-label', t('v2steps.rc41.deckLabel'));
+    const legend = line('', 'v2-talk__legend', 'div'); legend.setAttribute('role', 'status');
+    const cards = [];
+    const show = () => {
+      for (const { card, number, slot } of cards) {
+        const at = chosen.indexOf(slot);
+        card.setAttribute('aria-pressed', String(at >= 0));
+        number.textContent = at >= 0 ? String(at + 1) : '';
+      }
+      clear(legend);
+      if (!chosen.length) legend.appendChild(line(copy('pick.legend')));
+      chosen.forEach((_, i) => {
+        const item = line('', '', 'span');
+        item.appendChild(line(String(i + 1), '', 'b')); item.appendChild(line(copy(POSITION_COPY[i]), '', 'span'));
+        legend.appendChild(item);
+      });
+      done.disabled = chosen.length !== 3;
+    };
+    const done = button(copy('pick.done'), () => {
+      if (turn !== revision) return;
+      let picked = record();
+      for (const slot of chosen) if (!picked.picks) picked = appendTodayPick(person, when, slot);
+      if (picked.picks) advance('read', { card: 0, staged: null, picked: true });
+    }, 'btn btn--primary v2-talk__picked');
+    for (let slot = 0; slot < 7; slot += 1) {
+      const card = button('', () => {
+        if (turn !== revision) return;
+        const at = chosen.indexOf(slot);
+        if (at >= 0) { if (at < fixed.length) return; chosen.splice(at, 1); }
+        else if (chosen.length < 3) chosen.push(slot);
+        else return;
+        state.staged = [...chosen]; persist(); show();
+      }, 'rc41-pick');
+      card.setAttribute('data-slot', String(slot)); card.setAttribute('aria-label', rc41Text('v2steps.rc41.back', { n: slot + 1 }));
+      const back = cardBack(); back.setAttribute('aria-hidden', 'true');
+      const number = line('', 'rc41-back-number', 'span'); back.appendChild(number); card.appendChild(back);
+      fan.appendChild(card); cards.push({ card, number, slot });
+    }
+    active.appendChild(fan); active.appendChild(legend); active.appendChild(done);
+    active.appendChild(button(t('v2talk.openForMe'), () => {
+      // What is already chosen stays; the rest is filled in fan order.
+      for (const slot of chosen) if (!record().picks) appendTodayPick(person, when, slot);
+      ensurePicks(); advance('read', { card: 0, staged: null, auto: true });
+    }, 'btn btn--text v2-talk__auto'));
+    show();
   }
   function paint(focus = false) {
     const turn = ++revision;
     let focusTarget = null;
+    let prompt = null;
     clear(history); clear(active);
     root.setAttribute('data-talk-step', state.step);
     skip.hidden = state.step === 'pick' || state.step === 'result';
+    [...dots.children].forEach((dot, i) => dot.setAttribute('data-on', String(i < (DOTS[state.step] || 1))));
     if (state.step === 'legacy') { legacy(); return; }
     const current = record();
     if (current.picks) reading = getReading(current.picks);
@@ -262,20 +463,23 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
       if (state.again) bubble(copy('again.intro'));
       else {
         bubble(copy(model.opening, { slot: slotName(model.best) }));
-        if (!current.picks && ['tone', 'topic'].includes(state.step)) askAboutTodo();
-        if (state.tone) mine(t(TONE_KEYS[state.tone]));
+        if (!current.picks && state.step === 'topic') askAboutTodo();
       }
-      if (state.topic) { mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[state.topic]) })); bubble(copy(`echo.${state.topic}`)); }
-      if (state.slot) { mine(rc41Text('v2talk.whenReply', { slot: slotName(state.slot) })); bubble(copy(`slot.${model.level}`, { slot: slotName(state.slot) })); }
-      if (['tool', 'shuffle', 'pick', 'read'].includes(state.step)) mine(state.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: state.size }));
-      const promptKeys = { tone: 'v2talk.toneQuestion', topic: 'v2talk.topicQuestion', when: 'v2talk.whenQuestion', size: 'v2talk.sizeQuestion', shuffle: 'v2talk.shuffleQuestion', pick: 'v2talk.pickQuestion', read: 'v2talk.readQuestion' };
-      if (state.step !== 'tool') active.appendChild(line(t(promptKeys[state.step]), 't-h2', 'h2'));
-      if (state.step === 'tone') tones(active, true);
+      // Earlier questions stay above their answers, as in a real conversation.
+      if (state.topic) { bubble(t('v2talk.topicQuestion')); mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[state.topic]) })); bubble(copy(`echo.${state.topic}`)); }
+      if (state.slot) { bubble(t('v2talk.whenQuestion')); mine(rc41Text('v2talk.whenReply', { slot: slotName(state.slot) })); bubble(copy(`slot.${model.level}`, { slot: slotName(state.slot) })); }
+      if (['tool', 'shuffle', 'pick', 'read'].includes(state.step)) { bubble(t('v2talk.sizeQuestion')); mine(state.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: state.size })); }
+      if (state.shuffled && ['pick', 'read'].includes(state.step)) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }
+      if (state.step === 'read' && (state.picked || state.auto)) { bubble(t('v2talk.pickQuestion')); mine(state.auto ? t('v2talk.openForMe') : copy('pick.done')); }
+      const promptKeys = { topic: 'v2talk.topicQuestion', when: 'v2talk.whenQuestion', size: 'v2talk.sizeQuestion', shuffle: 'v2talk.shuffleQuestion', pick: 'v2talk.pickQuestion', read: 'v2talk.readQuestion' };
+      if (state.step !== 'tool') prompt = bubble(t(promptKeys[state.step]), active);
       if (state.step === 'topic') {
         const choices = line('', 'v2-talk__topics', 'div');
         for (const topic of TALK_TOPICS) {
-          const choice = button('', () => advance('when', { topic })); choice.setAttribute('data-topic', topic);
-          choice.appendChild(sectionIcon(TOPIC_ICONS[topic], { size: 40 })); choice.appendChild(line(t(TOPIC_KEYS[topic]), '', 'span'));
+          const choice = button('', () => advance('when', { topic }), ''); choice.setAttribute('data-topic', topic);
+          choice.appendChild(art(TOPIC_ART[topic]));
+          choice.appendChild(line(copy(`tile.${topic}.name`), '', 'b'));
+          choice.appendChild(line(copy(`tile.${topic}.sub`), '', 'small'));
           choices.appendChild(choice);
         }
         active.appendChild(choices);
@@ -283,7 +487,11 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
       if (state.step === 'when') {
         const strip = line('', 'v2-talk__strip', 'div');
         for (const item of daily.timeline) {
-          const choice = button(slotName(item.slot), () => advance('size', { slot: item.slot })); choice.setAttribute('data-slot', item.slot); strip.appendChild(choice);
+          const choice = button('', () => advance('size', { slot: item.slot }), ''); choice.setAttribute('data-slot', item.slot);
+          choice.appendChild(art(SLOT_ART[item.slot]));
+          choice.appendChild(line(slotName(item.slot), '', 'b'));
+          choice.appendChild(line(copy(`band.${item.slot}.sub`), '', 'small'));
+          strip.appendChild(choice);
         }
         active.appendChild(strip);
       }
@@ -293,17 +501,20 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
         const value = line(rc41Text('v2talk.sizeReply', { size: input.value })); value.setAttribute('aria-live', 'polite');
         input.addEventListener('input', () => { state.size = Number(input.value); persist(); value.textContent = rc41Text('v2talk.sizeReply', { size: state.size }); });
         const ends = line('', 'v2-talk__ends', 'div');
-        ends.appendChild(line(t('v2talk.sizeLow'), '', 'span')); ends.appendChild(line(t('v2talk.sizeHigh'), '', 'span'));
-        active.appendChild(input); active.appendChild(ends); active.appendChild(value);
-        active.appendChild(button(t('v2talk.continue'), () => advance(state.again ? 'result' : 'tool', { size: Number(input.value) }), 'btn btn--primary'));
-        active.appendChild(button(t('v2talk.skipSize'), () => advance(state.again ? 'result' : 'tool', { size: null }), 'btn btn--ghost v2-talk__skip-size'));
+        for (const key of ['scale.low', 'scale.mid', 'scale.high']) ends.appendChild(line(copy(key), '', 'span'));
+        const card = line('', 'v2-talk__sizecard', 'div');
+        card.appendChild(value); card.appendChild(input); card.appendChild(ends); active.appendChild(card);
+        const row = line('', 'v2-talk__row', 'div');
+        row.appendChild(button(t('v2talk.skipSize'), () => advance(state.again ? 'result' : 'tool', { size: null }), 'btn btn--line v2-talk__skip-size'));
+        row.appendChild(button(t('v2talk.continue'), () => advance(state.again ? 'result' : 'tool', { size: Number(input.value) }), 'btn btn--primary'));
+        active.appendChild(row);
       }
       if (state.step === 'tool') {
         bubble(copy('tool.handover', { tool: todayToolName(tool.id) }), active);
         const host = line('', 'v2-talk__tool', 'div'); active.appendChild(host);
         focusTarget = host;
         host.appendChild(line(copy(state.topic ? 'tool.echo' : 'tool.echoDay', { topic: state.topic ? t(TOPIC_KEYS[state.topic]) : '' }), 'v2-talk__tool-echo'));
-        const pass = button(copy('tool.skip'), () => advance('shuffle'), 'btn btn--ghost v2-talk__skip-tool');
+        const pass = button(copy('tool.skip'), () => advance('shuffle'), 'btn btn--text v2-talk__skip-tool');
         let mounted;
         let opened = false;
         const onOpened = reaction => {
@@ -329,35 +540,25 @@ export function mountTodayTalk({ body, steps, person, when, saved, daily, getRea
         mounted.toNext.addEventListener('click', () => { if (turn === revision && opened) advance('shuffle'); });
         active.appendChild(mounted.toNext);
       }
-      if (state.step === 'shuffle') {
-        const shuffle = button('', () => {
-          advance('pick');
-          if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) active.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
-        }, 'v2-talk__shuffle');
-        const back = cardBack(); back.setAttribute('aria-hidden', 'true'); shuffle.appendChild(back); shuffle.appendChild(line(t('v2talk.shuffle'))); active.appendChild(shuffle);
-      }
-      if (state.step === 'pick') {
-        const auto = button(t('v2talk.openForMe'), () => { ensurePicks(); advance('read', { card: 0 }); }, 'btn btn--ghost v2-talk__auto');
-        active.appendChild(selectionView(current.selection, slot => {
-          if (turn !== revision) return record();
-          const picked = appendTodayPick(person, when, slot);
-          if (picked.picks) { auto.disabled = true; state = { ...state, step: 'read', card: 0 }; persist(); }
-          return picked;
-        }, () => { if (turn === revision) paint(true); }));
-        active.appendChild(auto);
-      }
+      if (state.step === 'shuffle') shuffleStep();
+      if (state.step === 'pick') pickStep(current, turn);
       if (state.step === 'read') {
         const done = button(t('v2talk.showResult'), () => advance('result'), 'btn btn--primary v2-talk__done'); done.hidden = true;
-        active.appendChild(readingView(reading.cards, state.card, {
+        const reader = readingView(reading.cards, state.card, {
           animate: focus,
           onNext: () => { if (turn === revision) advance('read', { card: state.card + 1 }); },
           onReady: () => { if (turn === revision && state.card === 2) done.hidden = false; },
-        }));
+        });
+        // Card and name share one tinted frame, under this talk's own position name.
+        const part = cls => Array.from(reader.children).find(node => String(node.className).split(' ').includes(cls));
+        part('rc41-read-title').textContent = copy(POSITION_COPY[state.card]);
+        const name = part('rc41-name'); reader.removeChild(name); part('rc41-flip').appendChild(name);
+        active.appendChild(reader);
         active.appendChild(done);
       }
     }
     if (focus) {
-      const heading = active.querySelector('.t-h2') || focusTarget;
+      const heading = prompt || active.querySelector('.t-h2') || focusTarget;
       if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); heading.scrollIntoView?.({ block: 'start' }); }
     }
   }

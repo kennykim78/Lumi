@@ -1943,7 +1943,7 @@
     "thatDayWord": "hôm đó|tối hôm đó|đêm hôm đó"
   },
   "v2talk": {
-    "title": "Cùng xem vận trình hôm nay",
+    "title": "Lá bài hôm nay",
     "todoTitle": "Một việc thử làm hôm nay",
     "again": "Đọc lại cho một nỗi lo khác",
     "askDone": "Mình làm rồi",
@@ -1975,8 +1975,8 @@
     "sizeSkipReply": "Tôi không chọn mức bận tâm.",
     "skipSize": "Bỏ qua mức bận tâm",
     "continue": "Chọn mức này",
-    "shuffleQuestion": "Hãy xáo bài rồi chọn ba lá.",
-    "shuffle": "Xáo bài",
+    "shuffleQuestion": "Bạn hãy nhấn vào xấp bài để xáo. Nhấn bao nhiêu lần tùy bạn thích.",
+    "shuffle": "Nhấn vào xấp bài để xáo",
     "pickQuestion": "Chọn ba trong bảy lá bài.",
     "openForMe": "Mở giúp tôi",
     "readQuestion": "Cùng xem từng lá bài đã chọn.",
