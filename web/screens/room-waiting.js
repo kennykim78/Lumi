@@ -76,7 +76,7 @@ export function roomWaitingHtml(ctx) {
   const count = members.length;
   const roster = members.map(roomRosterRow).join('');
   return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;">
+        <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${c.play ? 'padding-bottom:150px !important;' : ''}">
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
             <div data-role="roomCode" class="room-waiting__code" style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
@@ -93,7 +93,7 @@ export function roomWaitingHtml(ctx) {
         </div>
         <div class="room-waiting__dock" data-alone="${count < 2}">
           <p id="room-waiting-need-two" data-role="needTwo" class="room-waiting__reason" role="status" aria-live="polite" ${count >= 2 ? 'hidden' : ''}>${t('party.needTwo')}</p>
-          <button type="button" data-act="openBoard" class="room-waiting__open" aria-disabled="${count < 2}" ${count < 2 ? 'aria-describedby="room-waiting-need-two"' : ''} style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
+          ${c.play ? '<button type="button" data-act="play" class="room-waiting__open" hidden></button>\n          ' : ''}<button type="button" data-act="openBoard" class="room-waiting__open" aria-disabled="${count < 2}" ${count < 2 ? 'aria-describedby="room-waiting-need-two"' : ''} style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
         </div>
       </div>`;
 }
@@ -106,8 +106,9 @@ export function roomWaitingHtml(ctx) {
  * @returns {{update:(next?:object)=>void, setSpicy:(on:boolean)=>void, qrHost:HTMLElement, openBtn:HTMLElement, toggleEl:HTMLElement}}
  */
 export function mountRoomWaiting(container, ctx, handlers = {}) {
-  container.innerHTML = roomWaitingHtml(ctx);
+  container.innerHTML = roomWaitingHtml({ ...ctx, play: !!handlers.onPlay });
   const q = (sel) => container.querySelector(sel);
+  const playBtn = handlers.onPlay ? q('[data-act="play"]') : null;
   const rosterHost = q('[data-region="roster"]');
   const countBadge = q('[data-region="count"]');
   const summonHost = q('[data-region="summon"]');
@@ -133,6 +134,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
     toggleSpicy: handlers.onToggleSpicy,
     openBoard: handlers.onOpenBoard,
     summon: handlers.onSummon,
+    play: handlers.onPlay,
   };
   container.addEventListener('click', (e) => {
     const act = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
@@ -149,6 +151,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   });
 
   return {
+    playBtn,
     qrHost,
     openBtn,
     gateNote,

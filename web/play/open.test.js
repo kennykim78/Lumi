@@ -1,0 +1,137 @@
+/* Wire-in of the group play (job W): the entry in the waiting room and on the board, behind v2Play.
+ * Observes: the real app in Chromium on the mock backend (tools/dev-server.mjs), ko, 390 wide, flag set per
+ * browser with lumi:flagOverrides. Does not observe: the real PHP server, real phones, sound, or vi. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { /* skipped below */ }
+const skip = chromium ? false : 'playwright is not installed';
+
+const freePort = () => new Promise((resolve, reject) => {
+  const server = createServer();
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
+});
+
+async function serve(t) {
+  const port = await freePort();
+  const child = spawn(process.execPath, ['tools/dev-server.mjs', '--port', String(port)],
+    { cwd: ROOT, env: { ...process.env, LUMI_MOCK_DETERMINISTIC: '1' }, stdio: 'ignore' });
+  t.after(() => child.kill());
+  const base = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 80; i++) {
+    try { if ((await fetch(`${base}/public/index.html`)).ok) return base; } catch { /* not up yet */ }
+    await new Promise(done => setTimeout(done, 250));
+  }
+  throw new Error('dev-server did not start');
+}
+
+async function host(t, on) {
+  const base = await serve(t);
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ko-KR', serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await context.addInitScript(flags => {
+    localStorage.setItem('lumi:flagOverrides', flags);
+    localStorage.setItem('lumi:anonId', 'anon_play_wire');
+    localStorage.setItem('lumi:ageConfirmed', '1');
+    localStorage.setItem('lumi:selfBirth', '1990-01-01');
+    localStorage.setItem('lumi:selfName', '지우');
+    localStorage.setItem('lumi:selfGender', 'male');
+  }, JSON.stringify({ v2Play: on }));
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  const requests = [], errors = [];
+  page.on('request', request => requests.push(new URL(request.url()).pathname));
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto(`${base}/public/index.html#/party`);
+  await page.click('[data-act="create"]');
+  await page.waitForSelector('[data-act="openBoard"]');
+  const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
+  const join = async (birth, nickname) => {
+    await fetch(`${base}/api/room.php?action=join`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify({ roomId, birth, nickname }),
+    });
+  };
+  const roster = n => page.waitForFunction(count => document.querySelectorAll('[data-role="member"]').length === count, n);
+  return { page, requests, errors, join, roster };
+}
+const playRequests = requests => requests.filter(path => /\/web\/play\/|\/_play\/|\/assets\/play/.test(path));
+
+test('flag off: no entry, no play request, nothing added to the room', { skip }, async t => {
+  const s = await host(t, false);
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  assert.equal(await s.page.locator('[data-act="play"]').count(), 0);
+  assert.equal(await s.page.locator('.room-waiting__body').getAttribute('style'), 'padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;');
+  assert.equal(await s.page.locator('.room-waiting__dock > *').count(), 2);
+  await s.page.click('[data-act="openBoard"]');
+  await s.page.waitForSelector('[data-kind]', { state: 'attached' });
+  assert.equal(await s.page.locator('[data-role="playEntry"]').count(), 0);
+  assert.deepEqual(playRequests(s.requests), []);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: opens with two people, a room poll does not repaint the game, back returns to the room', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  const entry = page.locator('[data-act="play"]');
+  await s.roster(1);
+  assert.equal(await entry.isVisible(), false);
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await entry.waitFor({ state: 'visible' });
+  assert.equal(await entry.textContent(), '놀이를 고를게요!');
+  await entry.click();
+  await page.locator('.play-root button', { hasText: '내마음 폭탄' }).click();
+  await page.locator('.play-root button.name', { hasText: '지우' }).click();
+  await page.locator('.play-root button.name', { hasText: '서연' }).click();
+  await page.locator('.play-root button', { hasText: '이 순서가 맞아요' }).click();
+  await page.locator('.play-root button', { hasText: '지우 님부터 시작' }).waitFor();
+  const before = await page.evaluate(() => {
+    const node = document.querySelector('.play-root .screen');
+    window.__painted = 0;
+    new MutationObserver(list => { window.__painted += list.length; }).observe(node, { childList: true, subtree: true, characterData: true, attributes: true });
+    window.__node = node;
+    return node.innerHTML;
+  });
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  assert.deepEqual(await page.evaluate(() => [window.__painted, window.__node.isConnected, window.__node.innerHTML]), [0, true, before]);
+  assert.equal(await page.locator('.room-waiting').isVisible(), false);
+  await page.click('.play-root .back');
+  await page.click('.play-root .back');
+  await page.waitForSelector('.play-root', { state: 'detached' });
+  assert.equal(await page.locator('.room-waiting').isVisible(), true);
+  // Leaving the route ends the game.
+  await entry.click();
+  await page.waitForSelector('.play-root');
+  await page.evaluate(() => { location.hash = '#/'; });
+  await page.waitForSelector('.play-root', { state: 'detached' });
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the board offers the play in place of the old group talk', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  await page.click('[data-act="openBoard"]');
+  await page.waitForSelector('[data-kind]', { state: 'attached' });
+  const entry = page.locator('[data-role="playEntry"]');
+  await entry.waitFor({ state: 'attached' });
+  assert.equal(await page.getByText('누구일까 놀이', { exact: false }).count(), 0);
+  // Like the old talk, the entry stays out of sight while the card session is open (entry-screens.css).
+  await page.evaluate(() => document.querySelectorAll('.v2-group-result[data-session="open"]').forEach(node => node.removeAttribute('data-session')));
+  await entry.waitFor({ state: 'visible' });
+  await entry.click();
+  await page.waitForSelector('.play-root');
+  assert.equal(await entry.isVisible(), false);
+  await page.click('.play-root .back');
+  await entry.waitFor({ state: 'visible' });
+  assert.deepEqual(s.errors, []);
+});

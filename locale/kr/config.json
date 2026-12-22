@@ -24,6 +24,7 @@
     "v2FriendTalk": true,
     "v2GroupTalk": true,
     "v2GroupPair": true,
+    "v2Play": false,
     "v2Revisit": true,
     "boardQueue": true,
     "boardEvent": true,

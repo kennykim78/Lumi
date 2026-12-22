@@ -1,7 +1,7 @@
 {
  "game": "lobby",
  "buckets": {
-  "label": { "next": 37, "items": [
+  "label": { "next": 38, "items": [
    {"n":1,"key":"back","text":"뒤로 가기"},
    {"n":2,"key":"title","text":"모임 놀이"},
    {"n":3,"key":"people","text":"{n}명"},
@@ -37,7 +37,8 @@
    {"n":33,"key":"line.surpriseBox","text":"선물일까, 깜짝일까?"},
    {"n":34,"key":"line.balloon","text":"더 갈까, 내릴까?"},
    {"n":35,"key":"line.mindMatch","text":"궁합이 맞을까요?"},
-   {"n":36,"key":"line.decide","text":"다음에 뭐 할까요?"}
+   {"n":36,"key":"line.decide","text":"다음에 뭐 할까요?"},
+   {"n":37,"key":"enter","text":"놀이를 고를게요!"}
   ] },
   "sentence": { "next": 8, "items": [
    {"n":1,"key":"list.head","text":"어떤 놀이를 할까요?"},
