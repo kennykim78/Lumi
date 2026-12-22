@@ -1456,6 +1456,9 @@
 .v2-talk .rc41-reader--tap > .rc41-flip > .rc41-large-back[hidden],
 .v2-talk .rc41-reader--tap > .rc41-flip > .rc41-card-image[hidden] { display: none; }
 .v2-talk .rc41-reader--tap > .rc41-flip > .rc41-name[hidden] { display: none !important; }
+/* Large text: the opened card widens with the text (7.5em = the 120px above at 100%) so a long name does not split inside a word. */
+.v2-talk .rc41-reader--tap > .rc41-flip[data-open="true"] { width: min(max(120px, 7.5em), 100%); }
+.v2-talk .rc41-reader--tap > .rc41-flip > .rc41-name { max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
 /* Keeps the button above the bottom tab bar when the card turn scrolls to it. */
 .v2-talk__active .rc41-next-card, .v2-talk__active .v2-talk__done { scroll-margin-bottom: 80px; }
 .v2-talk .rc41-reader--tap > .rc41-flip:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
