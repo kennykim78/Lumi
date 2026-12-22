@@ -8,7 +8,10 @@ const root = new URL('../content/', import.meta.url);
 const list = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? list(dir + entry.name + '/')
     : entry.name.endsWith('.json') ? [dir + entry.name] : []);
-const packs = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).sort();
+const allPacks = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).sort();
+// Vietnam paused by Kenny 12/22; remove entries on resume.
+const KO_ONLY = ['_talk/exam-talk.json', '_talk/lover-talk.json', '_talk/present-talk.json'];
+const packs = locale => allPacks(locale).filter(name => !KO_ONLY.includes(name));
 const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 const kind = value => Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
 
@@ -53,6 +56,14 @@ function strings(value, path, out) {
   }
   return out;
 }
+
+test('each Korean-only pack exists in ko and has no vi pack yet', () => {
+  const ko = allPacks('ko'), vi = allPacks('vi');
+  for (const name of KO_ONLY) {
+    assert.ok(ko.includes(name), name + ': listed but not in content/ko');
+    assert.ok(!vi.includes(name), name + ': has a vi pack now, remove it from KO_ONLY');
+  }
+});
 
 test('vi has every Korean content pack', () => {
   assert.deepEqual(packs('vi').filter(name => name !== '_todo-manifest.json'), packs('ko'));
