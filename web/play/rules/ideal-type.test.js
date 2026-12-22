@@ -67,6 +67,28 @@ test('a taken chip leaves the tray and cannot be taken again', () => {
   assert.throws(() => take(state, 'p1', 'strength', [], random), TypeError);
 });
 
+test('one of two: both answers of one question come together, and an answered question does not come back', () => {
+  const texts = bank.either.items.map(item => item.text);
+  assert.deepEqual(bank.either.items.map(item => item.n), texts.map((_, i) => i + 1), 'whole pairs, in order');
+  assert.equal(texts.length % 2, 0);
+  assert.equal(new Set(texts).size, texts.length);
+  const others = Object.keys(bank).filter(name => !['strength', 'flaw', 'either', 'food', 'animal', 'hobby'].includes(name));
+  const small = Object.fromEntries(Object.entries(bank).filter(([name]) => !others.includes(name)));
+  for (let seed = 1; seed <= 20; seed += 1) {
+    const random = rng(seed);
+    let state = createGame({ players: ids(8), bank: small }, random);
+    assert.ok(state.categories.includes('either'));
+    const asked = new Set();
+    state.players.forEach((player, i) => {
+      const [a, b] = tray(state, 'either');
+      assert.deepEqual([a.n % 2, b.n], [1, a.n + 1]);
+      assert.ok(!asked.has(a.n));
+      asked.add(a.n);
+      state = take(state, player, 'either', [(i % 2 ? a : b).id], random);
+    });
+  }
+});
+
 test('the drawn categories differ from the last game and follow the injected random', () => {
   const players = ids(4);
   const one = createGame({ players, bank }, rng(5));

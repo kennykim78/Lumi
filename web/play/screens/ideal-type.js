@@ -1,7 +1,7 @@
 /* Ideal-type game, making the cards: frames 59-66 and 68-74 of the approved mockup (frame 67: the
  * close-friend card, behind v2PlayClose). Memory only; a photo never leaves the phone.
  * All words come from content/ko/_play/ideal-type.json and parts.json. */
-import { createGame, take, tray, TRAY } from '../rules/ideal-type.js';
+import { createGame, take, tray, trayOrder, TRAY } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
 import { FACE_NAMES, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
@@ -172,7 +172,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         ...(storage && { storage }), ...(seed !== undefined && { seed }),
       });
       draws[category] = draw;
-      return [category, draw.pick(chips.size).map(item => chips.get(item.id))];
+      return [category, trayOrder(category, draw.pick(chips.size).map(item => chips.get(item.id)))];
     }));
     state = { ...game, trays };
   }
@@ -244,8 +244,9 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         const forward = range && button(screen, 'btn', t('next'), () => next(picked));
         const ready = () => { if (forward) forward.disabled = picked.length < range[0] || picked.length > range[1]; };
         const has = chip => picked.some(item => item.id === chip.id);
-        /* "Show me others" keeps what is already picked in view. */
-        const deck = () => [...picked, ...tray(state, category, turn).filter(chip => !has(chip))].slice(0, shown);
+        /* "Show me others" keeps what is already picked in view; the two answers of one question never change places. */
+        const deck = () => (two ? tray(state, category)
+          : [...picked, ...tray(state, category, turn).filter(chip => !has(chip))]).slice(0, shown);
         const paintGrid = () => {
           grid.replaceChildren(...deck().map(chip => {
             draws[category].mark({ ...chip, bucket: bucketOf(chip) });

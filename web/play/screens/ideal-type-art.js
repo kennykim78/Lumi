@@ -150,6 +150,10 @@ const DRAWN = {
 const FOOD = Object.fromEntries([
   ['ramen', [7, 14, 21, 24, 33, 39, 40, 41, 52]], ['stew', [11, 23, 38, 45, 46, 47]], ['sushi', [9]], ['fries', [27]],
 ].flatMap(([small, list]) => list.map(n => [n, small])));
+/* The same for "one of two", so the two tiles of a question do not show one drawing twice. */
+const EITHER = Object.fromEntries([
+  ['ramen', [8, 14, 17, 23, 26, 28, 38]], ['stew', [7, 19, 27, 29, 31]], ['sushi', [6, 13]], ['chicken', [5]], ['fries', [11, 40]],
+].flatMap(([small, list]) => list.map(n => [n, small])));
 
 /* Marks that fit the bucket; the others stay without one. */
 const BUCKET_MARKS = {
@@ -173,6 +177,7 @@ function smallOf(chip) {
   if (Object.hasOwn(DRAWN, chip.id)) return DRAWN[chip.id][0];
   const bucket = bucketOf(chip), own = IN_BUCKET[bucket];
   if (bucket === 'food' && FOOD[chip.n]) return FOOD[chip.n];
+  if (bucket === 'either' && EITHER[chip.n]) return EITHER[chip.n];
   if (own && Object.hasOwn(own, chip.glyph)) return own[chip.glyph];
   return GLYPHS[chip.glyph] ?? null;
 }

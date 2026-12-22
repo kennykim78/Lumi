@@ -100,7 +100,7 @@ test('every category of the rules and the mockup has a drawing, a label and a qu
   const seen = new Set();
   const random = pseudo();
   for (let i = 0; i < 60; i += 1) createGame({ players: [0, 1, 2], bank: pack.buckets }, random).categories.forEach(c => seen.add(c));
-  assert.equal(seen.size, 14);
+  assert.equal(seen.size, 15);
   for (const category of seen) assert.ok(KIND_NAMES.includes(category), category);
   assert.equal(PICTURE_NAMES.length, 6);
   for (const name of PICTURE_NAMES) assert.match(pictureArt(name), /class="photo"/);
@@ -204,17 +204,46 @@ test('frames 65-73: flaws, one-tap categories, and Back with the answers kept', 
 });
 
 test('frame 72: two big tiles for a question with two answers', () => {
-  const create = () => {
-    const game = createGame({ players: [0, 1, 2], bank: pack.buckets }, pseudo());
-    const either = ['라면', '떡볶이'].map((text, i) => ({ n: i + 1, text, glyph: 'bowl', id: `either#${i + 1}` }));
-    return { ...game, categories: ['either'], trays: { either } };
+  // The real rules and the real pack; "other ones" is tapped until the category is drawn.
+  const s = open();
+  s.tap('내 카드를 만들게요!');
+  for (let i = 0; i < 40 && !s.games.at(-1).categories.includes('either'); i += 1) s.tap('다른 것으로 다시 뽑을게요');
+  assert.ok(s.text(s.cls('kinds')[0]).includes('둘 중 하나'));
+  s.tap('내 카드를 만들게요!');
+  const reach = () => {
+    s.receive();
+    [0, 1, 2].forEach(i => s.options()[i].click());
+    s.tap('다음');
+    s.tap('저는 단점이 없어요');
+    while (!s.cls('two').length) s.options()[0].click();
   };
-  const s = open({ create });
-  begin(s);
-  s.receive();
+  const tiles = () => s.options().map(n => s.text(n));
+  const isPair = ([a, b]) => {
+    const [first, second] = [a, b].map(text => pack.buckets.either.items.find(item => item.text === text).n);
+    return first % 2 === 1 && second === first + 1;
+  };
+  reach();
+  assert.equal(s.heading(), '평생 하나만 먹는다면?');
   assert.equal(s.cls('two')[0].children.length, 2);
+  assert.ok(s.button('건너뛸게요'));
+  const mine = tiles();
+  assert.ok(isPair(mine));
   s.options()[1].click();
-  assert.equal(s.heading(), '카드에 넣을 그림을 골라 주세요');
+  assert.notEqual(s.heading(), '평생 하나만 먹는다면?');
+  s.back();
+  assert.deepEqual(tiles(), mine, 'Back shows the tiles in the same places');
+  s.options()[1].click();
+  while (s.heading() !== '카드에 넣을 그림을 골라 주세요') s.options()[0].click();
+  s.tap('이 그림으로 할게요');
+  reach();
+  assert.ok(isPair(tiles()));
+  assert.ok(tiles().every(text => !mine.includes(text)), 'the next player gets another question');
+});
+
+test('frame 72: the two tiles of a question never show the same drawing', () => {
+  const art = pack.buckets.either.items.map(item => chipArt({ ...item, id: `either#${item.n}` }, 84)
+    .replace(/var\(--[abcd]-[ct]2?\)/g, ''));
+  for (let i = 0; i < art.length; i += 2) assert.notEqual(art[i], art[i + 1], `either#${i + 1}`);
 });
 
 test('frame 74 and the end: every card reaches the rules, no chip twice, photos stay and are let go', () => {
