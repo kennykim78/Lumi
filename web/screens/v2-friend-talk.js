@@ -4,6 +4,7 @@ import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules
 import { balance, identities } from '../pairGroupResult.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
+import { copyToClipboard } from '../ui/ActionMentCard.js';
 
 // Frame and look follow the approved mock (2026-12-21_mock-friend.html); all colors use existing tokens.
 const STYLES = `
@@ -258,12 +259,11 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       const message = !named()
         ? dayCopy(`msgPlain.${index}`) : dayCopy(`msg.${index}`, { name: labels.them });
       return button(message, async () => {
-        try {
-          await globalThis.navigator.clipboard.writeText(message);
-          // Left the screen meanwhile: saving now would put the old conversation back.
-          if (root.isConnected === false) return;
-          state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');
-        } catch { status.textContent = t('v2friendtalk.copyFailed'); }
+        // Falls back to a textarea copy where the clipboard is missing or denied.
+        if (!await copyToClipboard(message)) { status.textContent = t('v2friendtalk.copyFailed'); return; }
+        // Left the screen meanwhile: saving now would put the old conversation back.
+        if (root.isConnected === false) return;
+        state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');
       }, `msg-${index}`, 'v2-friend-talk__choice');
     });
     const press = () => options.forEach((option, index) => option.setAttribute('aria-pressed', String(state.msg === index)));

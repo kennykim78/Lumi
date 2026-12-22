@@ -298,6 +298,15 @@ test('local state merges with tool, clipboard only, arbitrary names remain text,
     navigator.clipboard.writeText = async () => { throw Error('denied'); };
     act(root, 'msg-1').click(); await flush(); assert.ok(chat(root).textContent.includes(t('v2friendtalk.copyFailed')));
     assert.equal(saved().talk.msg, 0);
+    // Denied clipboard but the textarea fallback works (some in-app browsers): the pick is copied and saved.
+    const create = document.createElement, oldExec = document.execCommand;
+    document.createElement = tag => Object.assign(create.call(document, tag), tag === 'textarea' ? { select() {} } : {});
+    document.execCommand = () => true;
+    const oldBody = document.body; document.body = { appendChild() {}, removeChild() {} };
+    try {
+      act(root, 'msg-2').click(); await flush();
+      assert.equal(saved().talk.msg, 2);
+    } finally { document.createElement = create; document.execCommand = oldExec; document.body = oldBody; }
   } finally { if (oldClipboard) Object.defineProperty(navigator, 'clipboard', oldClipboard); else delete navigator.clipboard; if (addedNavigator) delete globalThis.navigator; }
   assert.ok(requests.every(r => new URL(r.url).protocol === 'file:' && !new URL(r.url).search && !r.options?.body));
   assert.doesNotMatch(JSON.stringify(saved().talk), /지훈|birth|name/);
