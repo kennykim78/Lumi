@@ -11,7 +11,8 @@
 .play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
 .play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
 .play-root .how { display: flex; flex-direction: column; gap: 14px; }
-.play-root .how li { display: flex; align-items: center; gap: 14px; }
+/* `.sheet .how li`: the gauge and nunchi sheets set `.sheet li` and their styles stay loaded. */
+.play-root .sheet .how li { display: flex; align-items: center; gap: 14px; }
 .play-root .how li > span:first-child { flex: none; }
 .play-root .how small { color: var(--muted); font-size: 13px; line-height: 18px; }
 .play-root .how svg { animation: play-nudge 6s ease-in-out infinite; }
