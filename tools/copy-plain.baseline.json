@@ -19088,6 +19088,7 @@
       "/party/needTwo": "sentence",
       "/party/closeFriends": "label",
       "/party/closeFriendsHint": "sentence",
+      "/party/closeFriendsLocked": "sentence",
       "/party/anonymousMember": "label",
       "/party/reconvene": "label",
       "/party/reconveneHeadline": "sentence",

@@ -55,7 +55,8 @@ test('BP1 — 판정을 정의대로 다시 계산한다(구현을 안 베낀다
   const expect = (room) => {
     const code = room && typeof room.error === 'string' ? room.error : '';
     const gone = ['room_not_found', 'room_expired', 'notFound', 'expired'].includes(code);
-    return { screen: gone ? 'gone' : 'form', spicy: !gone && !!room && !code && room.closeFriends === true };
+    // The notice needs the board to be open with the friend card on (ruling 0454 §3-4).
+    return { screen: gone ? 'gone' : 'form', spicy: !gone && !!room && !code && room.closeFriends === true && !!room.openedAt };
   };
   const cases = [
     { error: 'room_not_found' },
@@ -66,6 +67,7 @@ test('BP1 — 판정을 정의대로 다시 계산한다(구현을 안 베낀다
     { error: 'rate_limited' },
     { id: 'r1', closeFriends: false },
     { id: 'r1', closeFriends: true },
+    { id: 'r1', closeFriends: true, openedAt: 1 },
     { id: 'r1' },                     // ★플래그가 **없는** 방 — 뮤테이션이 여기서만 갈린다
     { id: 'r1', closeFriends: 1 },    // ★truthy 지만 true 가 아니다(고지는 명시일 때만)
     null,                             // ★못 읽음

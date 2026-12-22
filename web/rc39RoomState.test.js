@@ -41,8 +41,8 @@ async function session(t, lang) {
       import * as create from '/web/screens/room-create.js';
       import * as host from '/web/screens/room-waiting.js';
       import * as guest from '/web/screens/join-waiting.js';
-      import { createRoom, isError, recallFriendChoice } from '/web/roomClient.js';
-      await initI18n('${lang}'); window.room = { ...create, ...host, ...guest, createRoom, isError, recallFriendChoice, t };
+      import { createRoom, isError, recallFriendChoice, rememberFriendChoice } from '/web/roomClient.js';
+      await initI18n('${lang}'); window.room = { ...create, ...host, ...guest, createRoom, isError, recallFriendChoice, rememberFriendChoice, t };
     </script></body></html>` });
     if (url.pathname === '/api/room.php') {
       assert.equal(url.searchParams.get('action'), 'create');

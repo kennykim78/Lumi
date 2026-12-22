@@ -140,7 +140,9 @@ test('the whole conversation stays above the result, also after a reload and a s
   assert.deepEqual(said(again).slice(0, mineSaid.length), mineSaid);
   assert.equal(said(again)[mineSaid.length], frame.again);
   const [past] = byClass_(again, 'talk__past');
-  assert.equal(past.getAttribute('inert'), '');
+  assert.equal(past.getAttribute('inert') ?? null, null, 'screen readers can read an earlier result');
+  assert.equal(past.getAttribute('aria-hidden') ?? null, null);
+  assert.equal(walk(past).filter(node => ['input', 'select', 'textarea', 'a'].includes(node.tag)).length, 0);
   assert.ok(words(past).includes(pack['word.ask.boss']), 'the first result keeps its own worry');
   assert.equal(walk(past).filter(node => node.tag === 'button').length, 0);
   const current = again.children.find(node => node.className === 'talk__act');
