@@ -273,6 +273,28 @@ test('flag on: when no game file loads the play says so, and a second try opens 
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: a game whose file failed once is on the list after coming back to it', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.join('1993-07-02', '현우');
+  await s.roster(3);
+  const entry = page.locator('[data-act="play"]');
+  await entry.waitFor({ state: 'visible' });
+  let failed = 0;
+  await page.route(/\/_play\/nunchi\.json/, route => (failed++ ? route.continue() : route.abort()));
+  await entry.click();
+  const card = page.locator('.play-root .games button b', { hasText: '눈치 한 장' });
+  await page.locator('.play-root .games').first().waitFor();
+  assert.equal(await card.count(), 0);
+  // Into another game and back: no tap on a retry, the card simply arrives.
+  await tap(page, '내마음 폭탄');
+  await page.click('.play-root .back');
+  await card.waitFor();
+  assert.equal(failed, 2);
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H3');
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: in a resumed room the play hides the page title above the room, and leaving brings it back', { skip }, async t => {
   const s = await host(t, true), { page } = s;
   await s.join('1995-03-15', '서연');

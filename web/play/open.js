@@ -21,6 +21,8 @@ import { face } from './art/base.js';
 import { todayISO } from '../ui/birthField.js';
 
 const MIN_PLAYERS = 2;
+/* How many games fill() builds; fewer on the list means a file is still missing. */
+const BUILT_GAMES = 8;
 /* The two card files have no time limit of their own; after this the games run without the shared ending. */
 const CARD_WAIT_MS = 8000;
 const WORDS_RETRY_MS = [2000, 6000, 18000];
@@ -148,10 +150,16 @@ export function playEntry({ slot, room, flags, onInvite }) {
   }
 
   /** The list of games over the room, from whatever loaded. */
-  function fill(current, { id, people, list }, [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts,
-    togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune]) {
+  function fill(current, { id, people, list }, loaded) {
+    let lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords,
+      mindPack, mafiaPack, idealPack, boxPack, mindClose, idealClose, bombClose, board, fortune;
+    const take = next => {
+      [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts,
+        togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune] = next;
+    };
+    take(loaded);
     // Without cards to draw from, a game ends on its own page. An empty board must not be computed: it is cached.
-    const canEnd = !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;
+    const canEnd = () => !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;
     let lobby = null;
     /* One instance per game while this play is up, so a paused game is not lost on the way through the list. */
     const kept = {};
@@ -169,7 +177,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
       if (last?.key === key && last.game.reopen()) return;
       last?.game.discard?.();
       let game = null, ending = {};
-      if (canEnd) {
+      if (canEnd()) {
         const data = buildEnding({ room: { id }, players: people, date: todayISO(), packs: { board, fortune }, order: setup.order });
         const shared = openEnding({
           shell: current, pack: endingPack, parts, ending: data, auto: false, again: { run: () => game.showStart() },
@@ -194,31 +202,46 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.
     const decide = setup => (games.decide ? () => games.decide(setup) : null);
-    if (bombPack) {
-      games.bomb = play(openBomb, setup => ({
-        pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
-      }));
-    }
-    if (nunchiPack && parts) games.noticeCard = play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
-    if (gaugePack && parts) games.mindGauge = play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));
-    if (togetherPack && togetherWords && parts) {
-      games.decide = play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
-    }
-    if (mindPack && parts) {
-      games.mindMatch = play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));
-    }
-    if (mafiaPack && parts) games.mafia = play(openMafia, () => ({ pack: mafiaPack, parts }));
-    if (idealPack && parts) {
-      games.idealType = play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));
-    }
-    if (boxPack && parts) {
-      games.surpriseBox = play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));
-    }
+    const addGames = () => {
+      if (bombPack) {
+        games.bomb ??= play(openBomb, setup => ({
+          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+        }));
+      }
+      if (nunchiPack && parts) games.noticeCard ??= play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
+      if (gaugePack && parts) games.mindGauge ??= play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));
+      if (togetherPack && togetherWords && parts) {
+        games.decide ??= play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
+      }
+      if (mindPack && parts) {
+        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));
+      }
+      if (mafiaPack && parts) games.mafia ??= play(openMafia, () => ({ pack: mafiaPack, parts }));
+      if (idealPack && parts) {
+        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));
+      }
+      if (boxPack && parts) {
+        games.surpriseBox ??= play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));
+      }
+    };
+    addGames();
     if (!Object.keys(games).length) {
       showFailure(current, { id, people, list });
       return;
     }
-    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite });
+    /* Coming back to the list asks again for files that failed (loaded ones are kept); the list does not wait. */
+    let asking = false;
+    const askAgain = async () => {
+      if (asking || Object.keys(games).length >= BUILT_GAMES) return;
+      asking = true;
+      const next = await load();
+      asking = false;
+      if (current.disposed) return;
+      take(next);
+      addGames();
+      lobby.refresh();
+    };
+    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onReturn: askAgain });
   }
 
   function dispose() {
