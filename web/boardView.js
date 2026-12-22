@@ -152,7 +152,12 @@ export function computeBoard(room, pack, opts = {}) {
   const key = `board:${room.id}:${sortedIds}:${closeFriends ? 'cf' : 'std'}`;
   // 표시명 폴백을 반영한 people 로 보드 생성(id 불변 → 결정론 유지).
   const boardRoom = { ...room, members: people };
-  return memo(key, () => generateBoard(boardRoom, pack, { closeFriends }));
+  return memo(key, () => withoutPayCards(generateBoard(boardRoom, pack, { closeFriends })));
+}
+
+/* The 12/21 plan forbids results that name who pays. Dropped here, after the engine draw, so no other card changes. */
+function withoutPayCards(board) {
+  return { ...board, cards: board.cards.filter((c) => c.kind !== 'whoPays') };
 }
 
 /**
