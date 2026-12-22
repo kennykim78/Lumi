@@ -127,7 +127,8 @@ export function settingsHtml(ctx) {
     drillRow('birth', 'settings.rowBirth', rows.birth) +
       drillRow('name', 'settings.rowName', rows.name) +
       drillRow('hour', 'settings.rowHour', rows.hour) +
-      drillRow('gender', 'settings.rowGender', rows.gender, true)
+      drillRow('gender', 'settings.rowGender', rows.gender, true) +
+      `<p class="settings-row t-caption t-muted">${t('settings.whereUsed')}</p>`
   );
 
   /* ★21a 리포트 입구(판 RC30-T · 0394 §2-4) — 「내 정보」 카드 바로 아래 · 머리 글 없는 카드 한 장 · 4e 행 꼴 그대로. */
@@ -161,6 +162,10 @@ export function settingsHtml(ctx) {
       `<span data-note="export" class="settings-row__value t-body settings-row__value--unset"></span>` +
       `<span class="settings-row__chevron" aria-hidden="true">›</span>` +
       `</button>` +
+      (c.talkTone === undefined ? '' :
+        `<button type="button" data-act="clear-answers" class="settings-row settings-row--tap tap">` +
+        `<span class="settings-row__label t-body" aria-live="polite">${t('settings.clearAnswers')}</span>` +
+        `</button>`) +
       `<button type="button" data-act="row" data-row="delete" class="settings-row settings-row--tap settings-row--danger tap" aria-expanded="false">` +
       `<span class="settings-row__label t-body">${t('settings.deleteData')}</span>` +
       `</button>` +
@@ -221,6 +226,18 @@ export function mountSettings(container, ctx, handlers = {}) {
       other.setAttribute('style', chipStyle(other === button));
     });
   }));
+
+  const answers = container.querySelector('[data-act="clear-answers"]');
+  if (answers) {
+    let asked = false;
+    answers.addEventListener('click', () => {
+      const label = answers.querySelector('span');
+      if (!asked) { asked = true; label.textContent = t('settings.clearAnswersAgain'); return; }
+      asked = false;
+      handlers.onClearAnswers?.();
+      label.textContent = t('settings.clearAnswersDone');
+    });
+  }
 
   const reportEntry = container.querySelector('[data-act="report-entry"]');
   if (reportEntry && typeof handlers.onReportEntry === 'function') {

@@ -3,6 +3,14 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n",
+        ""
+      ],
+      [
+        "  clearTalkTodo,\n",
+        ""
+      ],
+      [
         "    onTone: saveTalkTone,\n",
         ""
       ],
@@ -499,7 +507,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "80e69e3fa60f111d8043f8a54e27221f1de02ab68b72853db3df8889bbc0d92d"
+    "afterSha256": "3064b350085a02efe43b79aa2d7a940b816056ce54e7394eabf2dd9242cb5481"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -575,6 +583,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/settings/whereUsed\": \"sentence\",\n      \"/settings/clearAnswers\": \"label\",\n      \"/settings/clearAnswersAgain\": \"sentence\",\n      \"/settings/clearAnswersDone\": \"sentence\",\n",
+        ""
+      ],
+      [
         "    \"content/ko/_talk/today-cards.json\": {\n      \"/obstacleLead\": \"sentence\",\n      \"/todoLead\": \"sentence\",\n      \"/cards/fool/up\": \"sentence\",\n      \"/cards/fool/rev\": \"sentence\",\n      \"/cards/fool/todo/0\": \"label\",\n      \"/cards/fool/todo/1\": \"label\",\n      \"/cards/fool/todo/2\": \"label\",\n      \"/cards/magician/up\": \"sentence\",\n      \"/cards/magician/rev\": \"sentence\",\n      \"/cards/magician/todo/0\": \"label\",\n      \"/cards/magician/todo/1\": \"label\",\n      \"/cards/magician/todo/2\": \"label\",\n      \"/cards/high_priestess/up\": \"sentence\",\n      \"/cards/high_priestess/rev\": \"sentence\",\n      \"/cards/high_priestess/todo/0\": \"label\",\n      \"/cards/high_priestess/todo/1\": \"label\",\n      \"/cards/high_priestess/todo/2\": \"label\",\n      \"/cards/empress/up\": \"sentence\",\n      \"/cards/empress/rev\": \"sentence\",\n      \"/cards/empress/todo/0\": \"label\",\n      \"/cards/empress/todo/1\": \"label\",\n      \"/cards/empress/todo/2\": \"label\",\n      \"/cards/emperor/up\": \"sentence\",\n      \"/cards/emperor/rev\": \"sentence\",\n      \"/cards/emperor/todo/0\": \"label\",\n      \"/cards/emperor/todo/1\": \"label\",\n      \"/cards/emperor/todo/2\": \"label\",\n      \"/cards/hierophant/up\": \"sentence\",\n      \"/cards/hierophant/rev\": \"sentence\",\n      \"/cards/hierophant/todo/0\": \"label\",\n      \"/cards/hierophant/todo/1\": \"label\",\n      \"/cards/hierophant/todo/2\": \"label\",\n      \"/cards/lovers/up\": \"sentence\",\n      \"/cards/lovers/rev\": \"sentence\",\n      \"/cards/lovers/todo/0\": \"label\",\n      \"/cards/lovers/todo/1\": \"label\",\n      \"/cards/lovers/todo/2\": \"label\",\n      \"/cards/chariot/up\": \"sentence\",\n      \"/cards/chariot/rev\": \"sentence\",\n      \"/cards/chariot/todo/0\": \"label\",\n      \"/cards/chariot/todo/1\": \"label\",\n      \"/cards/chariot/todo/2\": \"label\",\n      \"/cards/strength/up\": \"sentence\",\n      \"/cards/strength/rev\": \"sentence\",\n      \"/cards/strength/todo/0\": \"label\",\n      \"/cards/strength/todo/1\": \"label\",\n      \"/cards/strength/todo/2\": \"label\",\n      \"/cards/hermit/up\": \"sentence\",\n      \"/cards/hermit/rev\": \"sentence\",\n      \"/cards/hermit/todo/0\": \"label\",\n      \"/cards/hermit/todo/1\": \"label\",\n      \"/cards/hermit/todo/2\": \"label\",\n      \"/cards/wheel/up\": \"sentence\",\n      \"/cards/wheel/rev\": \"sentence\",\n      \"/cards/wheel/todo/0\": \"label\",\n      \"/cards/wheel/todo/1\": \"label\",\n      \"/cards/wheel/todo/2\": \"label\",\n      \"/cards/justice/up\": \"sentence\",\n      \"/cards/justice/rev\": \"sentence\",\n      \"/cards/justice/todo/0\": \"label\",\n      \"/cards/justice/todo/1\": \"label\",\n      \"/cards/justice/todo/2\": \"label\",\n      \"/cards/hanged_man/up\": \"sentence\",\n      \"/cards/hanged_man/rev\": \"sentence\",\n      \"/cards/hanged_man/todo/0\": \"label\",\n      \"/cards/hanged_man/todo/1\": \"label\",\n      \"/cards/hanged_man/todo/2\": \"label\",\n      \"/cards/death/up\": \"sentence\",\n      \"/cards/death/rev\": \"sentence\",\n      \"/cards/death/todo/0\": \"label\",\n      \"/cards/death/todo/1\": \"label\",\n      \"/cards/death/todo/2\": \"label\",\n      \"/cards/temperance/up\": \"sentence\",\n      \"/cards/temperance/rev\": \"sentence\",\n      \"/cards/temperance/todo/0\": \"label\",\n      \"/cards/temperance/todo/1\": \"label\",\n      \"/cards/temperance/todo/2\": \"label\",\n      \"/cards/devil/up\": \"sentence\",\n      \"/cards/devil/rev\": \"sentence\",\n      \"/cards/devil/todo/0\": \"label\",\n      \"/cards/devil/todo/1\": \"label\",\n      \"/cards/devil/todo/2\": \"label\",\n      \"/cards/tower/up\": \"sentence\",\n      \"/cards/tower/rev\": \"sentence\",\n      \"/cards/tower/todo/0\": \"label\",\n      \"/cards/tower/todo/1\": \"label\",\n      \"/cards/tower/todo/2\": \"label\",\n      \"/cards/star/up\": \"sentence\",\n      \"/cards/star/rev\": \"sentence\",\n      \"/cards/star/todo/0\": \"label\",\n      \"/cards/star/todo/1\": \"label\",\n      \"/cards/star/todo/2\": \"label\",\n      \"/cards/moon/up\": \"sentence\",\n      \"/cards/moon/rev\": \"sentence\",\n      \"/cards/moon/todo/0\": \"label\",\n      \"/cards/moon/todo/1\": \"label\",\n      \"/cards/moon/todo/2\": \"label\",\n      \"/cards/sun/up\": \"sentence\",\n      \"/cards/sun/rev\": \"sentence\",\n      \"/cards/sun/todo/0\": \"label\",\n      \"/cards/sun/todo/1\": \"label\",\n      \"/cards/sun/todo/2\": \"label\",\n      \"/cards/judgement/up\": \"sentence\",\n      \"/cards/judgement/rev\": \"sentence\",\n      \"/cards/judgement/todo/0\": \"label\",\n      \"/cards/judgement/todo/1\": \"label\",\n      \"/cards/judgement/todo/2\": \"label\",\n      \"/cards/world/up\": \"sentence\",\n      \"/cards/world/rev\": \"sentence\",\n      \"/cards/world/todo/0\": \"label\",\n      \"/cards/world/todo/1\": \"label\",\n      \"/cards/world/todo/2\": \"label\"\n    },\n",
         ""
       ],
@@ -599,7 +611,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "6fbd97f170414f85a4a1da74431349b0763d61d72a62e59500f76cc034e451ee"
+    "afterSha256": "8a631e10ab85aa7d93f557c971aa734ce92b0732f9d6a1bf81f8d132eafb791f"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1021,6 +1033,10 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "    \"whereUsed\": \"성별은 「내 리포트」에서만 써요. 태어난 시는 오늘 운세와 리포트를 더 자세히 계산할 때 써요. 둘 다 몰라도 괜찮아요.\",\n    \"clearAnswers\": \"고른 대답 지우기\",\n    \"clearAnswersAgain\": \"지우려면 한 번 더 눌러 주세요.\",\n    \"clearAnswersDone\": \"고른 대답을 지웠어요.\",\n",
+        ""
+      ],
+      [
         "      \"emptyStart\": \"모임 놀이 시작하기\",\n",
         ""
       ],
@@ -1029,11 +1045,15 @@
         ""
       ]
     ],
-    "afterSha256": "599e243987a3969e35c77e79674ddefee4a5b1f20a49136bfcae1e56a73ac713"
+    "afterSha256": "313aec677433a28c0a9493e205a8c5eacfe9a4c0905d89779211f4c7c1a16e45"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
     "reverse": [
+      [
+        "    \"whereUsed\": \"Giới tính chỉ được dùng trong \\\"Báo cáo của tôi\\\". Giờ sinh giúp tính vận hôm nay và báo cáo chi tiết hơn. Không biết cả hai cũng không sao.\",\n    \"clearAnswers\": \"Xóa câu trả lời đã chọn\",\n    \"clearAnswersAgain\": \"Bấm thêm một lần nữa để xóa.\",\n    \"clearAnswersDone\": \"Đã xóa câu trả lời đã chọn.\",\n",
+        ""
+      ],
       [
         "      \"emptyStart\": \"Bắt đầu trò chơi nhóm\",\n",
         ""
@@ -1043,7 +1063,7 @@
         ""
       ]
     ],
-    "afterSha256": "ee0f03143c973ac17ac61bdfd53c96e386845c50c106a78aed534bb600b2da35"
+    "afterSha256": "b11aac52a854cb0343bd2589cea6e4380e4822542db5d565f8275322f4b111b3"
   },
   "web/boardReplay.js": {
     "beforeSha256": "481c66887bea38dd2a256408a0b1e8c777f672007e51963cb0287849b59fcc7f",

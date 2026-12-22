@@ -19,6 +19,7 @@ import {
   clearSettings,
   readTalkTone,
   saveTalkTone,
+  clearTalkTodo,
 } from './settingsStore.js';
 import { loadFlags, flag, applyFlagOverrides } from './flags.js';
 import {
@@ -7758,6 +7759,7 @@ function renderSettings() {
       openSettingsRow(moduleEl, act.openRow);
     },
     onTone: saveTalkTone,
+    onClearAnswers: () => { clearActions(); clearTalkTodo(); },
     onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
     onExport: () => {
       const note = moduleEl.querySelector('[data-note="export"]');
