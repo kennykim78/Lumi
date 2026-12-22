@@ -33,6 +33,12 @@
 .play-root .duck { animation: play-mafia-duck 4.6s ease-in-out var(--d) infinite; }
 .play-root .peekup { transform-origin: 50% 100%; animation: play-mafia-peekup 5.5s ease-in-out infinite; }
 
+/* A role picture on a private screen only sways, the same for every role; so does the mafia partner mark. */
+.play-root :is(.pm-role, .disc--s) :is(.eye, .look), .play-root .rcard p :is(.mv, .eye) { animation: none; }
+
+/* At night the faces close their eyes and peek now and then. */
+.play-root.phone--night :is(.names, .rcard > span:not(.pm-role)) .eye { transform-box: fill-box; transform-origin: center; animation: play-mafia-sleep 4.3s ease-in-out var(--d) infinite; }
+
 /* Private card (frames 36-39, 43, 44). */
 .play-root .rcard { display: flex; flex-direction: column; align-items: center; margin: 0 14px; padding: 28px 16px 24px; border-radius: 28px; background: var(--b-t); color: var(--text); text-align: center; }
 .play-root .rcard h3 { margin-top: 14px; font-size: 28px; line-height: 38px; font-weight: 700; }
@@ -60,7 +66,12 @@
 .play-root .flow { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
 .play-root .flow > span { display: flex; }
 
+/* Result pictures: the missing place, the slippers, the shield, the ballot arrows. */
+.play-root .scene :is(.beat, .rock) { transform-box: fill-box; }
+.play-root .flow svg path { animation: play-mafia-slide 1.3s ease-in-out infinite; }
+
 /* The end (frames 56-58). */
+.play-root :is(.tl li, .box > h4) > .pic:first-child > svg { animation: play-nudge 6s ease-in-out infinite; }
 .play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-mafia-cf 2.8s ease-in-out var(--d) infinite; }
 .play-root :is(.box > h4, .reveal, .line6, .tl) .pic { display: flex; }
 .play-root .reveal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -77,6 +88,13 @@
 .play-root .tl small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .tl b { display: block; font-weight: 600; line-height: 21px; }
 
+/* Long names and narrow phones: pictures keep their size, names stay centred and get two columns. */
+.play-root :is(.shead, .box > h4) > span:first-child { flex: none; }
+.play-root :is(.reveal, .line6) > span { min-width: 0; text-align: center; }
+@media (max-width: 300px) { .play-root :is(.reveal, .line6) { grid-template-columns: 1fr 1fr; } }
+
+@keyframes play-mafia-sleep { 0%, 68%, 92%, 100% { transform: scaleY(.15); } 74%, 86% { transform: scaleY(1); } }
+@keyframes play-mafia-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
 @keyframes play-mafia-cf { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }
 @keyframes play-mafia-deal { 0% { transform: translateY(40px) scale(.7); opacity: 0; } 14% { transform: translateY(-8px); } 20%, 94% { transform: none; opacity: 1; } 100% { opacity: 0; } }
 @keyframes play-mafia-duck { 0%, 52%, 100% { transform: none; } 64%, 80% { transform: translateY(24px); } 88% { transform: translateY(-3px); } }

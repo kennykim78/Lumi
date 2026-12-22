@@ -9,6 +9,7 @@ import { spotlight } from '../art/mind.js';
 import { crowned } from '../art/stage.js';
 import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
+import { openSheet } from './sheet.js';
 import { boxIcon, burstArt, callIcon, closedBox, coverArt, howArt, knownBox, pileArt, specialArt, wonArt } from './surprise-box-art.js';
 
 const COUNT_WORDS = 10;
@@ -84,10 +85,16 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     return node;
   };
   const button = (screen, className, text, fn) => onTap(screen, el('button', className, text), fn);
-  const show = ({ title = t('title'), tag = countTag(), back = showStart, paint }) => shell.show({
-    title, tag, onBack: back,
-    paint(body, foot, screen) { body.className = 'body body--mid box-game'; paint(body, foot, screen); },
-  });
+  let resume = null;
+  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
+  function show(options) {
+    const { title = t('title'), tag = countTag(), moment = '', paint, back = () => { resume = () => show(options); showStart(); } } = options;
+    shell.show({
+      title, tag, onBack: back,
+      /* data-moment picks how the pictures react (play-box.css); it never depends on what a box holds. */
+      paint(body, foot, screen) { body.className = 'body body--mid box-game'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
+    });
+  }
   function countTag() { return shell.countTag(players.length, t('people', { n: players.length })); }
   /** Where a player sits among those still in the round, from the one who started it. */
   const seatTag = seat => {
@@ -98,23 +105,20 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   /* Frames 119 and 120. */
   function showStart() {
-    state = null;
+    const again = resume;
+    resume = null;
     show({
       back: onBack,
       paint(body, foot, screen) {
         add(body, labelled(art(coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));
-        add(foot, button(screen, 'btn', t('start.go'), begin), button(screen, 'quiet', t('how.button'), () => openSheet(body, screen)));
+        const how = button(screen, 'quiet', t('how.button'), () => {
+          const list = add(el('ol', 'how'), ...howArt().map((icon, i) => add(drawn('li', '', icon), el('span', '', t(`how.${i + 1}`)))));
+          openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
+        });
+        add(foot, button(screen, 'btn', t('start.go'), begin),
+          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
-  }
-  function openSheet(body, screen) {
-    const dim = el('div', 'dim'), sheet = el('div', 'sheet'), list = el('ol', 'how');
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-label', t('how'));
-    howArt().forEach((icon, i) => add(list, add(drawn('li', '', icon), el('span', '', t(`how.${i + 1}`)))));
-    const done = button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); });
-    add(body, dim, add(sheet, el('h3', '', t('how')), list, done));
-    done.focus();
   }
 
   function begin() {
@@ -150,7 +154,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   /** Before every page with the content of a box, unless the player already took the phone. */
   function showHandover(seat, tag, start) {
     show({
-      tag,
+      tag, moment: 'hide',
       paint(body, foot, screen) {
         add(body, art(prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
@@ -181,7 +185,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const left = hand(state, seat);
     const kinds = ['gift', 'surprise'].flatMap(kind => Array(left[kind]).fill(kind));
     show({
-      tag: seatTag(seat), back,
+      tag: seatTag(seat), back, moment: 'pick',
       paint(body, foot, screen) {
         add(body, head(t('hand.head'), t('hand.sub')), boxRow(screen, foot, kinds.map(known), t('hand.go'), i => {
           state = placeBox(state, seat, kinds[i]);
@@ -211,7 +215,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   function showTurn(seat) {
     const left = hand(state, seat), canPlace = left.gift + left.surprise > 0;
     show({
-      tag: seatTag(seat),
+      tag: seatTag(seat), moment: 'peek',
       paint(body, foot, screen) {
         const tile = (icon, text, fn) => add(onTap(screen, drawn('button', 'tile', icon), fn), el('b', '', text));
         const tiles = el('div', canPlace ? 'two' : 'two two--one');
@@ -227,7 +231,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   /* The first number of a round. */
   function showNumbers(seat) {
     show({
-      tag: seatTag(seat), back: () => showTurn(seat),
+      tag: seatTag(seat), back: () => showTurn(seat), moment: 'peek',
       paint(body, foot, screen) {
         add(body, head(t('call.head'), t('call.sub', { n: onTable(state) })), piles(seat, callNote),
           add(el('div', 'calls'), ...callRange(state, seat).map(n => button(screen, '', t('seat.call', { n }), () => say(seat, n)))));
@@ -239,6 +243,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   function showCall(seat) {
     const { by, n } = state.call;
     show({
+      moment: 'peek',
       paint(body, foot, screen) {
         add(body, art(spotlight(faceName(by))), head(t('call.said', { name: name(by), n })), piles(by, callNote));
         add(foot, button(screen, 'btn', t('call.more', { n: n + 1 }), () => say(seat, n + 1)),
@@ -256,6 +261,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const sub = count === 0 ? t('open.first.sub') : left < 1 ? t('open.rest') : left === 1 ? t('open.one') : t('open.left', { n: left });
     show({
       tag: whoTag({ doc, t: part, name: name(seat), seat, at: count, total: state.call.n }),
+      moment: 'peek',
       paint(body, foot, screen) {
         add(body, head(title, sub), piles(seat));
         if (own) return void add(foot, button(screen, 'btn', t('open.mine'), () => open(seat, seat)));
@@ -297,7 +303,9 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   function showLose(chooser, tag) {
     const { loser, boxes } = state.loss, own = chooser === loser;
     show({
-      tag,
+      tag, moment: own ? 'pick' : 'hide',
+      // an own hand is private: Back passes the phone again
+      ...(own && { back: () => showHandover(chooser, tag, () => showLose(chooser, tag)) }),
       paint(body, foot, screen) {
         const nodes = boxes.map((kind, i) => (own ? known(kind, i) : drawn('button', '', closedBox(i))));
         if (!own) nodes.forEach((node, i) => node.setAttribute('aria-label', t('box.nth', { n: i + 1 })));
@@ -332,6 +340,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const view = publicView(state), left = view.seats[seat].boxes;
     const near = seats.filter(other => !view.seats[other].out && view.wins[other] > 0).length > 1;
     show({
+      moment: 'win',
       paint(body, foot, screen) {
         const tally = el('div', 'tally');
         tally.setAttribute('style', `--n:${columns}`);
@@ -356,6 +365,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const result = summary(state), { winners } = result, [first] = winners;
     const lost = total(result.tricked[first]), won = result.wins[first];
     show({
+      moment: 'win',
       paint(body, foot, screen) {
         if (winners.length === 1) {
           add(body, art(crowned(faceName(first))), head(t('end.one', { name: name(first) }), won === 0 ? t('end.stayed')
@@ -378,7 +388,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const here = () => showPair(result), done = () => showSummary(result, seat, here);
     const cards = typeof ending.cards === 'function' ? ending.cards(seat) : ending.cards;
     show({
-      title: ending.pairTitle?.(seat) ?? t('pair.title', { name: name(seat) }), tag: null, back: showWinner,
+      title: ending.pairTitle?.(seat) ?? t('pair.title', { name: name(seat) }), tag: null, back: showWinner, moment: 'win',
       paint(body, foot, screen) {
         add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), ending.tieLine?.(seat, other) ?? ''));
         if (cards > 1) {
@@ -396,7 +406,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const again = seat => showSummary(result, seat, back);
     const left = publicView(state).seats[first].boxes;
     show({
-      title: t('sum.title'), back,
+      title: t('sum.title'), back, moment: 'win',
       paint(body, foot, screen) {
         body.className = 'body box-game';
         const sum = el('div', 'sum'), whos = el('div', 'whos'), rows = el('ul', 'rows');

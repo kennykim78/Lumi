@@ -3,7 +3,8 @@
  * The main player's pin stays in the rules state: nothing paints it between the screen where it is
  * placed and the screen that opens it. */
 import { PLAYERS, STEPS, average, createGame, currentTurn, giveHint, guess, isOver, move, phase, reveal, setTarget,
-  stay, summary, waiting } from '../rules/gauge.js';
+  stay, summary, turnCount, waiting } from '../rules/gauge.js';
+import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
@@ -12,11 +13,19 @@ import { openSheet } from './sheet.js';
 const MIDDLE = STEPS / 2;
 const FAR = 5; // steps: the guesses are split, or a guess is the lost compass
 
-/** { kind: [item numbers] }; the romance bank only with its flag. */
-export function scalesOf(pack, flags = {}) {
-  return Object.fromEntries(Object.entries(pack.buckets)
-    .filter(([kind]) => kind !== 'romance' || flags.v2PlayRomance === true)
-    .map(([kind, bucket]) => [kind, bucket.items.map(item => item.n)]));
+/**
+ * The scales of one game, first those this phone has not shown yet; the romance bank only with its flag.
+ * @returns {{ scales: Record<string, number[]>, mark: (scale: { kind: string, id: number }) => void }}
+ *   `scales` as createGame takes them; `mark` when a scale reaches the screen
+ */
+export function dealScales(pack, count, { flags = {}, storage, seed } = {}) {
+  const draw = createDraw({
+    pack, buckets: Object.keys(pack.buckets), romance: flags.v2PlayRomance === true,
+    ...(storage && { storage }), ...(seed !== undefined && { seed }),
+  });
+  const scales = {};
+  for (const { bucket, n } of draw.pick(count)) (scales[bucket] ??= []).push(n);
+  return { scales, mark: ({ kind, id }) => draw.mark({ bucket: kind, n: id }) };
 }
 
 const at = (transform, body) => `<g transform="${transform}">${body}</g>`;
@@ -90,7 +99,7 @@ const introArt = svg(300, 200, bar(128, 16, 268, 30)
   + [[60, 36, 1.2, 'mv', 'heart'], [176, 40, 1.2, 'mv', 'block'], [108, 2, 1.55, 'hop', 'cloud']]
     .map(([left, top, size, motion, name]) => at(`translate(${left} ${top}) scale(${size})`, `<g class="${motion}">${face(name, { width: 54 })}</g>`)).join('')
   + at('translate(262 48) scale(1.6)', HEART)
-  + at('translate(34 50) scale(1.3)', QUESTION));
+  + at('translate(34 50) scale(1.3)', `<g class="wig">${QUESTION}</g>`));
 
 const icon = (body, size = 34) => `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
 const DUMBBELL = line('M12 25h24', 'mascot-moon-ink', 5) + line('M11 16v18M37 16v18', 'illus-number-mark', 7)
@@ -121,7 +130,7 @@ const lostArt = seat => svg(280, 200, '<path class="flick" d="M112 0h56l70 176H4
 const pairArt = (a, b, agree) => svg(280, 150,
   at('translate(22 38) scale(1.75) rotate(-5 27 27)', face(faceName(a), { width: 54 }))
   + at('translate(164 38) scale(1.75) rotate(5 27 27)', face(faceName(b), { width: 54 }))
-  + (agree ? at('translate(140 42) scale(2.1)', HEART) : line('M128 28h24M128 42h24', 'primary', 6)));
+  + (agree ? at('translate(140 42) scale(2.1)', HEART) : `<g class="beat">${line('M128 28h24M128 42h24', 'primary', 6)}</g>`));
 
 function ensureStyles(doc) {
   if (!doc?.head || doc.querySelector('link[data-play-style="play-gauge.css"]')) return;
@@ -149,7 +158,7 @@ function ensureStyles(doc) {
  * @param {() => void} [options.onDecide] opens the together game from frame 118; without it onOtherGame is offered
  */
 export function openGauge({ shell, pack, parts, players, order = null, flags = {}, ending = {},
-  onBack = null, onDecide = null, onOtherGame, random = Math.random, doc = document }) {
+  onBack = null, onDecide = null, onOtherGame, random = Math.random, storage, seed, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play gauge: no text "${key}"`);
@@ -159,7 +168,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = seat => players[seat].name;
   const item = scale => pack.buckets[scale.kind].items.find(entry => entry.n === scale.id);
-  let state = null;
+  let state = null, deal = null;
 
   ensureStyles(doc);
 
@@ -209,13 +218,14 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', introArt), head(t('start.head'), t('start.sub')));
         const how = button(screen, 'quiet', t('how.button'), () => {
-          const list = el('ul');
+          const list = el('ul', 'gg-how');
           ['how.hide', 'how.guess', 'how.hint', 'how.double'].forEach((key, i) =>
             add(list, add(el('li'), drawn('span', '', HOW_ICONS[i]), el('span', '', t(key)))));
           openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
         });
         add(foot, button(screen, 'btn', t('start.button'), () => {
-          state = createGame({ players: seats, scales: scalesOf(pack, flags) }, random);
+          deal = dealScales(pack, turnCount(seats.length), { flags, storage, seed });
+          state = createGame({ players: seats, scales: deal.scales }, random);
           showHide();
         }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
@@ -291,12 +301,14 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   /* Frame 108: only the main player looks. */
   function showPlaceMain(seat) {
     const turn = currentTurn(state);
+    deal.mark(turn.scale);
     show({
       tag: turnTag(seat), back: showHide,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, head(t('hide.head', { name: name(seat) }), t('hide.sub')), ends(turn.scale));
         const value = mover(screen, body, { seat, from: MIDDLE });
+        body.className += ' gg-peek';
         add(foot, button(screen, 'btn', t('hide.button'), () => {
           state = setTarget(state, value());
           showNextGuess();
@@ -365,7 +377,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: turnTag(seat), back: () => hand(seat, showChoice),
       paint(body, foot, screen) {
-        const clue = add(el('div', 'clue'), drawn('span', '', GLASS),
+        const clue = add(el('div', 'clue gg-clue'), drawn('span', '', GLASS),
           el('p', '', t(`clue.${hint}`, { name: name(turn.main) })));
         add(body, clue, ends(turn.scale), art({ pins: guessPins(state.pins), avg }));
         const tile = (mark, key, fn) => {
@@ -375,7 +387,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
         };
         const go = tile(icon(FEET, 84), 'move.button', () => showMove(seat));
         go.disabled = !room;
-        add(body, add(el('div', 'two'), go, tile(icon(DUMBBELL, 84), 'stay.button', () => {
+        add(body, add(el('div', 'two gg-two'), go, tile(icon(DUMBBELL, 84), 'stay.button', () => {
           state = stay(state, seat);
           answered();
         })), add(el('div', 'h'), el('p', '', t('stay.head'))));
@@ -424,7 +436,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   const lastEntry = () => state.log[state.log.length - 1];
 
   function tally(hot, delta) {
-    const row = el('div', 'tally');
+    const row = el('div', 'tally gg-tally');
     row.setAttribute('style', `--n:${Math.min(4, seats.length)}`);
     for (const seat of seats) {
       const cell = add(el('span', seat === hot ? 'hot' : ''), faceSpan(seat, 40), el('small', '', name(seat)),
@@ -492,7 +504,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art m-peek', lostArt(seat)), head(t('lost.head', { name: name(seat) }), t('lost.sub', { name: name(main) })));
+        add(body, drawn('div', 'art gg-shut', lostArt(seat)), head(t('lost.head', { name: name(seat) }), t('lost.sub', { name: name(main) })));
         add(foot, button(screen, 'btn', t('lost.button'), onward));
       },
     });
@@ -505,7 +517,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       tag: countTag(), back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', face(faceName(turn.main), { width: 96 })),
+        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),
           head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(null, null));
         add(foot, button(screen, 'btn', t('last.button'), showHide));
       },
@@ -532,7 +544,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       title: t('pair.title', { name: name(main) }), back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));
+        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));
         if (cards > 1) {
           const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
           add(dots, ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on')));
@@ -563,12 +575,12 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
           add(whos, who);
         }
         const exact = own.every(turn => turn.pins[shown] === turn.target);
-        const shead = add(el('div', 'shead'), faceSpan(selected, 72),
+        const shead = add(el('div', 'shead gg-hero'), faceSpan(selected, 72),
           add(el('div'), el('h3', '', t(agree ? 'sum.knows' : 'sum.knew', { main: name(selected), name: name(scale) })),
             el('p', '', agree ? t(exact ? 'sum.exact' : 'sum.close') : t('sum.said', { name: name(match) }))));
 
         const boxTitle = (mark, text) => add(el('h4'), drawn('span', '', mark), el('span', '', text));
-        const bars = el('div', 'bars');
+        const bars = el('div', 'bars gg-bars');
         const most = Math.max(1, ...seats.map(seat => result.scores[seat]));
         for (const seat of result.ranking) {
           const fill = el('i');

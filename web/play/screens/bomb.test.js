@@ -290,3 +290,16 @@ test('the words pass the copy rules; no words in the module; styles use tokens o
     assert.ok(known.includes(`${name}:`), name);
   }
 });
+
+test('long nicknames: the header tag and the bars cut with an ellipsis, narrow phones get fewer columns', t => {
+  const s = open(t, { count: 4 });
+  begin(s);
+  assert.equal(s.cls('bm-who').length, 1);
+  const css = read('../../../public/assets/play-bomb.css');
+  assert.match(css, /\.bm-who \{[^}]*min-width: 0;[^}]*max-width: 60%/);
+  assert.match(css, /\.bm-who > span:last-child \{[^}]*text-overflow: ellipsis/);
+  assert.match(css, /\.bm-bars b \{[^}]*text-overflow: ellipsis/);
+  const narrow = css.slice(css.indexOf('@media (max-width: 300px)'));
+  assert.match(narrow, /\.names\.bm-names \{ grid-template-columns: 1fr 1fr; \}/);
+  assert.match(narrow, /\.rows\.bm-rows li \{ grid-template-columns: 1fr auto; \}/);
+});

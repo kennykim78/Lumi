@@ -396,7 +396,7 @@ test('frame 53: one more round after a tie, and only one', () => {
   assert.equal(s.heading(), '세 표씩 똑같아요!');
   assert.doesNotMatch(s.body(), /또 똑같아요|오늘은 아무도/);
   s.cls('back')[0].click();
-  assert.equal(s.heading(), '이 안에 마피아가 있어요');
+  assert.equal(s.heading(), `${names[0]} 님 차례예요`);
 
   const again = dealt();
   night(again.s, names, (_, options) => options[0]);
@@ -416,6 +416,61 @@ test('frame 53: one more round after a tie, and only one', () => {
   assert.ok(wrong.some(text => out.s.body().includes(text)));
 });
 
+test('Back: a private screen goes to its handover, a choice made stays made, and the game can be taken up again', () => {
+  const RESUME = '하던 놀이를 이어서 할게요', s = open(), names = NAMES.slice(0, 6);
+  const back = () => s.cls('back')[0].click();
+  s.tap('놀이 방법 보기');
+  assert.equal(s.cls('btn').length, 1, 'only the picture is behind the sheet');
+  back();
+  assert.equal(s.cls('sheet').length, 0);
+  assert.equal(s.heading(), '이 안에 마피아가 있어요');
+  assert.equal(s.backs.length, 0);
+  s.tap('시작할게요!');
+  s.tap('건너뛸게요');
+  s.cls('btn')[0].click();
+  s.press();
+  const role = s.heading();
+  back();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  assert.ok(!s.body().includes(role));
+  back();
+  assert.equal(s.heading(), '이 안에 마피아가 있어요');
+  s.tap(RESUME);
+  for (const name of names) { receive(s, name); s.press(); s.release(); s.tap('다 봤어요'); }
+
+  receive(s, '지우');
+  const ask = s.heading();
+  back();
+  receive(s, '지우');
+  assert.equal(s.heading(), ask, 'the same question');
+  s.cls('name')[0].click();
+  const picked = s.body();
+  back();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  s.cls('btn')[0].click();
+  assert.equal(s.body(), picked, 'no second choice');
+  s.tap('다 봤어요');
+  night(s, names.slice(1), (_, options) => options[0]);
+  const morning = s.body();
+  back();
+  s.tap(RESUME);
+  assert.equal(s.body(), morning, 'the same clue');
+  s.cls('btn')[0].click();
+  receive(s, '지우');
+  s.cls('name')[0].click();
+  assert.equal(s.heading(), '누가 마피아 같나요?');
+  back();
+  assert.equal(s.cls('name').length, 5);
+  back();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  back();
+  s.tap('시작할게요!');
+  back();
+  assert.doesNotMatch(s.body(), /님 차례예요/);
+  s.tap(RESUME);
+  assert.equal(s.heading(), '어두운 밤,\n마피아가 찾아왔어요', 'the new game, not the left one');
+});
+
 test('a tied player who taps their own name chooses again; three tied names', () => {
   const { s, names } = dealt();
   night(s, names, (_, options) => options[0]);
@@ -432,8 +487,33 @@ test('a tied player who taps their own name chooses again; three tied names', ()
 
 test('the lines for who is out fit mafia and not mafia', () => {
   const text = n => pack.buckets['day-out'].items.find(i => i.n === n)?.text;
-  assert.deepEqual(CAUGHT_LINES.map(text), ['{name} 님의 연기는 여기까지였어요.', '딱 맞혔어요. {name} 님이 박수를 치며 나가요.']);
-  assert.deepEqual(WRONG_LINES.map(text), ['{name} 님이 억울한 얼굴로 떠났어요. 진짜 억울했어요.', '미안해요, {name} 님. 다들 눈빛이 수상하다고 했어요.']);
+  assert.deepEqual(CAUGHT_LINES.map(text), ['{name} 님의 연기는 여기까지였어요.', '딱 맞혔어요. {name} 님이 박수를 치며 나가요.',
+    '이번에는 마을 사람들의 생각이 맞았어요.', '{name} 님은 이제 숨지 않아도 돼요.', '{name} 님, 그동안 어떻게 속였는지 이야기해 주세요.',
+    '{name} 님은 마지막까지 잘 숨어 있었어요.', '{name} 님도 잘했지만 마을 사람들이 더 잘 찾았어요.']);
+  assert.deepEqual(WRONG_LINES.map(text), ['{name} 님이 억울한 얼굴로 떠났어요. 진짜 억울했어요.', '미안해요, {name} 님. 다들 눈빛이 수상하다고 했어요.',
+    '{name} 님에게 미안하다고 말해 주세요.', '{name} 님의 말이 맞았어요. 이번에는 잘못 골랐어요.', '마피아는 아직 마을에 남아 있어요.',
+    '마피아는 지금 조용히 웃고 있을 거예요.', '{name} 님은 마을 편이었어요.', '이번에는 잘못이 없는 사람을 골랐어요.',
+    '다음에는 {name} 님의 말을 더 잘 들어 주세요.', '의심받은 {name} 님에게 다 같이 박수를 쳐 주세요.']);
+});
+
+test('14 games on one phone: the first-night line and the words for who is out do not come back', () => {
+  const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const lines = pack.buckets['first-night'].items.map(i => i.text), heard = [], out = [];
+  for (let game = 0; game < lines.length; game++) {
+    const { s, names, mafia, citizens } = dealt({ seed: game + 1, storage });
+    heard.push(lines.find(l => s.body().includes(l)));
+    if (out.length === WRONG_LINES.length) continue;
+    night(s, names, (_, options) => options[0]);
+    vote(s, names, (name, options) => {
+      const target = name === citizens[0] ? mafia[0] : citizens[0];
+      return [options.find(o => o !== target), target];
+    });
+    const wrong = pack.buckets['day-out'].items.filter(i => WRONG_LINES.includes(i.n));
+    out.push(wrong.find(i => s.body().includes(i.text.replace('{name}', citizens[0])))?.n);
+  }
+  assert.equal(new Set(heard).size, lines.length);
+  assert.deepEqual([...out].sort((a, b) => a - b), WRONG_LINES);
+  assert.ok(NAMES.every(name => ![...data.values()].join('').includes(name)), 'no name is kept');
 });
 
 test('a first-night line is heard once, on the first night only', () => {
@@ -484,6 +564,13 @@ test('frames 56-58: roles, the pair and the results; guesses of those who are ou
   assert.equal(s.text(s.cls('tl')[0]), ['첫째 날 밤', '모두 무사했어요', '둘째 날 낮', '아무도 의심받지 않았어요',
     '둘째 날 밤', `${c1} 님이 사라졌어요`, '셋째 날 낮', `마피아 ${m1} 님을 잡았어요`,
     '셋째 날 밤', `${detective} 님이 사라졌어요`, '넷째 날 낮', `마피아 ${m2} 님도 잡았어요`].join('|'));
+  // the mark is the seat of the "doubted most" row, for each player whose page is opened
+  for (let seat = 0; seat < names.length; seat++) {
+    s.cls('whos')[0].children[seat].click();
+    const shown = /(?:^|\|)가장 많이 의심한 분\|([^|]+) 님/.exec(s.body());
+    assert.equal(seen.at(-1)[2].doubt, shown ? names.indexOf(shown[1]) : null, `doubt of seat ${seat}`);
+  }
+  assert.ok(seen.some(([kind, , mark]) => kind === 'paint' && mark.doubt !== null));
   s.cls('whos')[0].children[names.indexOf(c1)].click();
   assert.match(s.body(), new RegExp(`나간 뒤에 마피아로 고른 분\\|${m2} 님\\|딱 맞혔어요. 복수 성공이에요!`));
   assert.match(s.body(), new RegExp(`${c1} 님은 시민이었어요`));
@@ -526,7 +613,7 @@ test('a day on which no clue is left: no box, no button to read it again', () =>
   const paintOn = paint => { body = el('div'); foot = el('div'); paint(body, foot, {}); };
   openDay({
     shell: { show: ({ paint }) => paintOn(paint) }, pack, parts, seats: ids, name: id => NAMES[id], faceName: () => 'heart', random, el, add,
-    t: key => key, p: key => key, countTag: () => null, doc: null, showStart() {}, labelled: node => node, noteIn: () => () => {},
+    t: key => key, p: key => key, countTag: () => null, doc: null, leave: () => () => {}, labelled: node => node, noteIn: () => () => {},
     drawn: (tag, cls) => el(tag, cls), head: (...words) => el('div', 'h', words.join('|')),
     button: (_, cls, words, fn) => { const b = el('button', cls, words); b.addEventListener('click', fn); return b; },
     nameButton: () => el('button', 'name'), showPass: (_, __, next) => next(), showTurn: (_, __, paint) => paintOn(paint),
@@ -584,6 +671,13 @@ test('plain copy, and a title for every night', () => {
   assert.deepEqual(hits, ['sum.title: metaphor', 'sum.who: metaphor',
     'clue.one-of-three: ending', 'clue.answered: ending', 'clue.next-to: ending']);
   for (let n = 1; n <= MAX_ROUNDS; n++) assert.ok(pack.ui.label[`night.${n}`]);
+});
+
+test('long names: the header pictures keep their size, the result names stay centred, two columns at 240', () => {
+  const css = read('../../../public/assets/play-mafia.css');
+  assert.match(css, /:is\(\.shead, \.box > h4\) > span:first-child \{ flex: none; \}/);
+  assert.match(css, /:is\(\.reveal, \.line6\) > span \{ min-width: 0; text-align: center; \}/);
+  assert.match(css, /@media \(max-width: 300px\) \{ \.play-root :is\(\.reveal, \.line6\) \{ grid-template-columns: 1fr 1fr; \} \}/);
 });
 
 test('no words or colours in the code; the style uses known tokens', () => {

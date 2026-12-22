@@ -186,6 +186,8 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
       add(rows, row([me.best.seat], t('best.sub'), t(`best.${me.best.kind}`, { name: people[me.best.seat].name }),
         mark?.seats?.includes(me.best.seat) ? mark.text : ''));
     }
+    const tie = ending.ties?.[seat]?.[mark?.doubt];
+    if (tie) add(rows, row([mark.doubt], t('doubt.head', { name: people[mark.doubt].name }), t(`tie.${tie}`)));
     if (me.neighbour) {
       const { seat: other, relation } = me.neighbour;
       add(rows, row([other], t('neighbour.sub', { name: people[other].name }), t(`close.${relation}`),
@@ -219,6 +221,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
    *  `mark`, all of it optional:
    *  { seats, text } = what the game saw, said under the best fit when that player is one of them;
    *  near: { seats, text } = the same under the neighbour (frame 156);
+   *  doubt: a seat the game saw this player doubt, shown with what that one is to them (frame 58);
    *  pair: [a, b] = the page of the whole group (frame 166): the top pair of the board instead of the seat's own
    *  rows, and `line` = what is said about the group. Both seats need a birthday, as open.js bestPair() gives them. */
   function paint(box, seat, redo, mark) {

@@ -76,6 +76,37 @@ test('frames 119, 120 and 127: start, the sheet, and the special box of the roun
   assert.deepEqual(undo.cls('spec').map(n => n.attrs['data-on'] ?? ''), ['', '1']);
 });
 
+test('Back: the sheet closes first, an own hand goes to its handover, and the game can be taken up again', () => {
+  const RESUME = '하던 놀이를 이어서 할게요', s = open(), back = () => s.cls('back')[0].click();
+  s.tap('놀이 방법 보기');
+  back();
+  assert.equal(s.cls('sheet').length, 0);
+  assert.equal(s.button(RESUME), undefined);
+  s.tap('상자를 받을게요!');
+  s.first('깜짝', '선물', '선물');
+  s.call(1, 2);
+  back();
+  s.tap(RESUME);
+  s.tap('내 상자를 열게요!');
+  const burst = s.sub();
+  back();
+  assert.equal(s.heading(), '내 상자를 믿으세요?');
+  s.tap(RESUME);
+  assert.equal(s.sub(), burst);
+  s.main();
+  s.main();
+  assert.equal(s.cls('mybox')[0].children.length, 4);
+  back();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  assert.equal(s.cls('mybox').length, 0);
+  back();
+  s.tap(RESUME);
+  assert.equal(s.cls('mybox').length, 0, 'the hand stays behind the handover');
+  s.main();
+  s.tap('이 상자를 버릴게요!');
+  assert.equal(s.heading(), '이번 판 특별 상자예요');
+});
+
 test('the phone is handed over before every hand, and no other page shows what a closed box holds', () => {
   const s = start();
   const star = 'fill="var(--illus-rose-light)"', jester = 'translate(40 80) scale(1.05)';
@@ -310,4 +341,9 @@ test('the words pass the copy rules; no words in the modules; styles use tokens 
   assert.doesNotMatch(art, /(fill|stroke)="#/);
   // --d is the delay in the art, --n the number of columns
   for (const [, name] of (css + art).matchAll(/var\((--[\w-]+)/g)) assert.ok(['--d', '--n'].includes(name) || tokens.includes(`${name}:`), name);
+});
+
+test('very narrow phones stack the special box, the record and the rows', () => {
+  const css = read('../../../public/assets/play-box.css').split('@media (max-width: 300px)')[1];
+  for (const part of ['.spec {', '.stats {', '.rows li {', '.shead {']) assert.ok(css.includes(part), part);
 });

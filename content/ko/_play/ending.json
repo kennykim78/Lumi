@@ -1,7 +1,7 @@
 {
  "game": "ending",
  "buckets": {
-  "label": { "next": 31, "items": [
+  "label": { "next": 32, "items": [
    {"n":1,"key":"pick.title","text":"함께 보는 궁합"},
    {"n":2,"key":"person.title","text":"{name} 님의 궁합"},
    {"n":3,"key":"pair.title","text":"둘의 궁합"},
@@ -31,9 +31,10 @@
    {"n":27,"key":"secret.sum","text":"{name} 님만 꾹 눌러 보세요."},
    {"n":28,"key":"birthday.head","text":"생일만 넣으면 바로 열려요"},
    {"n":29,"key":"best.pair","text":"가장 잘 맞는 두 분"},
-   {"n":30,"key":"group.all","text":"우리 모임"}
+   {"n":30,"key":"group.all","text":"우리 모임"},
+   {"n":31,"key":"doubt.head","text":"가장 많이 의심한 {name} 님"}
   ] },
-  "sentence": { "next": 31, "items": [
+  "sentence": { "next": 36, "items": [
    {"n":1,"key":"role.mvp","text":"누구와도 두루 잘 맞아요"},
    {"n":2,"key":"role.leader","text":"모임을 앞에서 이끄는 편이에요"},
    {"n":3,"key":"role.moodMaker","text":"분위기를 띄워 주는 편이에요"},
@@ -63,7 +64,12 @@
    {"n":27,"key":"duo.snack","text":"오늘 간식은 {name} 님이 사세요."},
    {"n":28,"key":"duo.share","text":"오늘 간식은 사이좋게 나눠 드세요."},
    {"n":29,"key":"distance.head","text":"{name} 님과 과자는 나눠 먹지 마세요"},
-   {"n":30,"key":"distance.text","text":"오늘은 조금 거리를 두면 편해요."}
+   {"n":30,"key":"distance.text","text":"오늘은 조금 거리를 두면 편해요."},
+   {"n":31,"key":"tie.toMe","text":"힘을 보태 주는 분이에요"},
+   {"n":32,"key":"tie.fromMe","text":"힘이 되어 주고 싶은 분이에요"},
+   {"n":33,"key":"tie.same","text":"닮은 점이 많은 편이에요"},
+   {"n":34,"key":"tie.control","text":"다르지만 서로 도와주는 사이예요"},
+   {"n":35,"key":"tie.neutral","text":"편하게 어울리는 편이에요"}
   ] }
  }
 }
