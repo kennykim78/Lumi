@@ -23,7 +23,7 @@ import { ConnectionBanner } from '../ui/ConnectionBanner.js';
 import { renderTo as renderQrTo } from '../qr.js';
 import { joinUrlFor } from '../urls.js';
 import { BirthPicker } from '../ui/BirthPicker.js';
-import { digitsToISO, birthReason, birthErrorKey } from '../ui/birthField.js';
+import { digitsToISO, formatBirthDigits, birthReason, birthErrorKey } from '../ui/birthField.js';
 import { lunarTableFor, readBirthEntry, lunarMonthView, LUNAR_YEARS } from '../lunarCalendar.js';
 import { line, backButton, ensureV2Styles, NAME_MAX } from './v2-skeleton-bits.js';
 import { curiousSignal0 } from './v2-curious-steps.js';
@@ -483,6 +483,11 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
   input.placeholder = t('birth.hintFormat');
   input.setAttribute('aria-label', t('birth.label'));
   input.setAttribute('data-role', 'firstHandle');
+  // Dotted like the other birth boxes. Must stay the first input listener so the picker reads the dotted text.
+  input.addEventListener('input', () => {
+    const masked = formatBirthDigits(input.value);
+    if (masked !== input.value) input.value = masked;
+  });
   birthField.appendChild(input);
   const example = line('t-caption t-muted', t('birth.hint'));
   example.setAttribute('data-role', 'birthExample');
