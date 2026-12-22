@@ -67,6 +67,27 @@ function escLines(v) {
 }
 
 /* 드릴다운 행(라벨+값+chevron) + 바로 뒤 편집 슬롯(hidden div). 여닫기·에디터 주입은 호출자 책임. */
+/* 고르는 칩 꼴(성별 21d 칩과 같은 값) — 말투 줄도 같은 꼴을 쓴다. */
+const chipLook = (on) => (on
+  ? 'background:var(--color-primary);color:var(--color-on-primary);border:1.5px solid var(--color-primary);font-weight:600;'
+  : 'background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);');
+const chipStyle = (on) => `flex:1;text-align:center;${chipLook(on)}border-radius:14px;padding:13px 0;font-size:15px;font-family:inherit;cursor:pointer;`;
+const TONE_KEYS = { gentle: 'v2talk.tone.gentle', honest: 'v2talk.tone.honest', short: 'v2talk.tone.short' };
+
+/* 오늘의 운세 대화에서 고른 말투를 여기서도 바꾼다(기획 12/21 §8). 대화가 꺼진 곳에는 줄이 없다. */
+function toneRow(selected) {
+  if (selected === undefined) return '';
+  return (
+    `<div class="settings-editor">` +
+    `<p class="t-body">${t('v2talk.toneQuestion')}</p>` +
+    `<div role="group" aria-label="${esc(t('v2talk.toneQuestion'))}" style="display:flex;flex-direction:column;gap:8px;">` +
+    Object.entries(TONE_KEYS).map(([tone, key]) =>
+      `<button type="button" data-tone="${tone}" aria-pressed="${tone === selected}" class="tap" style="${chipStyle(tone === selected)}">${t(key)}</button>`
+    ).join('') +
+    `</div></div>`
+  );
+}
+
 function drillRow(rowKey, labelKey, value, optional = false) {
   const v = value || {};
   const unsetClass = v.unset ? ' settings-row__value--unset' : '';
@@ -121,6 +142,7 @@ export function settingsHtml(ctx) {
   const appGroup = group(
     'settings.groupApp',
     drillRow('language', 'settings.language', rows.language) +
+      toneRow(c.talkTone) +
       `<label class="settings-row settings-row--toggle">` +
       `<span class="settings-row__text">` +
       /* ★DS-2b1 ⑤(0432 §3-2 · 정본 = 반입본 RC36-Z 4e) — 라벨 「매운맛 카드 보기」(켬 = 보임) · 저장값 `lumi:spicyOptOut`('1' = 거부)은 **그대로** — 표시만 반전:
@@ -191,6 +213,15 @@ export function mountSettings(container, ctx, handlers = {}) {
     spicy.addEventListener('change', () => handlers.onToggleSpicy(spicy.checked));
   }
 
+  const tones = container.querySelectorAll('[data-tone]');
+  tones.forEach((button) => button.addEventListener('click', () => {
+    handlers.onTone?.(button.dataset.tone);
+    tones.forEach((other) => {
+      other.setAttribute('aria-pressed', String(other === button));
+      other.setAttribute('style', chipStyle(other === button));
+    });
+  }));
+
   const reportEntry = container.querySelector('[data-act="report-entry"]');
   if (reportEntry && typeof handlers.onReportEntry === 'function') {
     reportEntry.addEventListener('click', (ev) => handlers.onReportEntry(ev));
@@ -213,12 +244,9 @@ export function mountSettings(container, ctx, handlers = {}) {
 export function genderEditorHtml(selected, unknownPicked = false) {
   const chip = (c) => {
     const on = c.value === selected && (c.value !== null || unknownPicked);
-    const look = on
-      ? 'background:var(--color-primary);color:var(--color-on-primary);border:1.5px solid var(--color-primary);font-weight:600;'
-      : 'background:var(--color-surface);color:var(--color-text-muted);border:1px solid var(--color-border);';
     return (
       `<button type="button" role="radio" aria-checked="${on ? 'true' : 'false'}" data-gender="${c.value === null ? '' : c.value}" class="tap" ` +
-      `style="flex:1;text-align:center;${look}border-radius:14px;padding:13px 0;font-size:15px;font-family:inherit;cursor:pointer;">` +
+      `style="${chipStyle(on)}">` +
       `${t(c.key)}</button>`
     );
   };

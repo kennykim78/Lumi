@@ -9,6 +9,7 @@ import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { renderV2TodaySteps, stepTwoReaction } from './screens/v2-today-steps.js';
 import { buildTodayTool, todayToolSignal } from './todayTool.js';
 import { mountTodayTalk } from './screens/v2-today-talk.js';
+import { settingsHtml } from './screens/settings.js';
 import { readBirthEntry, lunarTableFor, v2PersonOf } from './lunarCalendar.js';
 import { appendTodayPick, readAction, setScene, clearActions, _resetMemory } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
@@ -323,4 +324,11 @@ test('reading again for another worry keeps the three cards and survives a reloa
   attr(talk(root),'data-topic','money').click(); root=await mount(); assert.equal(step(root),'when');
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.topic,'money');
+});
+
+test('Settings offers the saved talk tone, and no row when the talk is off',()=>{
+  const on=settingsHtml({talkTone:'honest'});
+  assert.equal(on.match(/data-tone="/g).length,3);
+  assert.match(on,/data-tone="honest" aria-pressed="true"/);
+  assert.doesNotMatch(settingsHtml({}),/data-tone=/);
 });

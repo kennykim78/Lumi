@@ -3,6 +3,18 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    onTone: saveTalkTone,\n",
+        ""
+      ],
+      [
+        "    ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),\n",
+        ""
+      ],
+      [
+        "  readTalkTone,\n  saveTalkTone,\n",
+        ""
+      ],
+      [
         "\n    const board = computeBoard(latestRoom, pack, {\n",
         "\n    const pack = await loadEnginePack(getLanguage());\n    const board = computeBoard(latestRoom, pack, {\n"
       ],
@@ -487,7 +499,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "fe2e35309827222e0f5543a9ae214b28cd4cec2f3f51b713530a3aa991f0e4bf"
+    "afterSha256": "80e69e3fa60f111d8043f8a54e27221f1de02ab68b72853db3df8889bbc0d92d"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
