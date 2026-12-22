@@ -132,7 +132,7 @@ export function pickWorkFocusContent(person, date, scenarioPack, focusKey = '') 
     // focus 전용 ment 풀은 base ment 와 동일 shape({line,copy}) → resolveMentText 경로 불변.
     // 풀 부재(vi 스텁·구팩)면 pickActionMentCell 로 base 풀에서 focus salt 픽(폴백·회귀 0).
     mentCell: mentPool
-      ? mentPool[idxOf(mentSeed, mentPool.length)] || {}
+      ? mentPool[turn('ment', mentPool.length)] || {}
       : pickActionMentCell('work', scenarioPack, mentSeed),
   };
 }

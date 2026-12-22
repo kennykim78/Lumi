@@ -142,6 +142,16 @@ test('결정론 — 같은 (birth,date,focusKey) 반복 호출 = 동일', () => 
   );
 });
 
+test('a focus result never repeats the message of the day before', () => {
+  for (const birth of ['1990-02-17', '1985-11-03', '2001-07-30', '1974-03-15']) {
+    for (const f of FOCUSES) {
+      const lines = Array.from({ length: 8 }, (_, i) =>
+        pickWorkFocusContent({ birth }, `2026-07-${14 + i}`, PACK, f).mentCell.line);
+      lines.slice(1).forEach((line, i) => assert.notEqual(line, lines[i], `${birth} ${f} day ${i + 2}`));
+    }
+  }
+});
+
 /* ── 5. focusKey 정규화 ───────────────────────────────────────────── */
 test('workFocusKey — 정규 순서 정렬·중복 제거·미선택 ""', () => {
   assert.equal(workFocusKey([]), '');
