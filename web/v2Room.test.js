@@ -1040,14 +1040,14 @@ test('B8 ★0366 L1 포인터 없는 기기가 #/v2/room?id=X → 호스트 마�
   } finally { await OFF.ctx.close(); }
 }));
 
-test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공유 창이 없거나 실패하면 복사하고 알린다 · 복사 실패는 알림 0', async (tc) => {
+test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공유 창이 없거나 실패하면 복사하고 알린다 · 복사를 못 하면 못 했다고 알린다', async (tc) => {
   const prior = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   // Node 20 (CI) has no navigator at all, so there is nothing to put back.
   tc.after(() => (prior ? Object.defineProperty(globalThis, 'navigator', prior) : delete globalThis.navigator));
-  const run = async ({ share, writeFails = false }) => {
+  const run = async ({ share, writeFails = false, noClipboard = false }) => {
     const copied = [], said = [];
     const clipboard = { writeText: async (u) => { if (writeFails) throw new Error('denied'); copied.push(u); } };
-    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard, ...(share ? { share } : {}) } });
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { ...(noClipboard ? {} : { clipboard }), ...(share ? { share } : {}) } });
     await shareInvite('u', (m) => said.push(m));
     return { copied, said };
   };
@@ -1057,7 +1057,9 @@ test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공�
   assert.deepEqual(await run({ share: async () => {} }), { copied: [], said: [] });
   assert.deepEqual(await run({}), toasted);
   assert.deepEqual(await run({ share: fail('NotAllowedError') }), toasted);
-  assert.deepEqual(await run({ writeFails: true }), { copied: [], said: [] });
+  const failed = { copied: [], said: [t('signal.invite.copyFailed')] };
+  assert.deepEqual(await run({ writeFails: true }), failed);
+  assert.deepEqual(await run({ noClipboard: true }), failed);
 });
 
 test('host half: a failed step pack offers retry and keeps the invite', OPTS, () => withEnv(async () => {

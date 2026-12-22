@@ -212,11 +212,9 @@ export async function shareInvite(url, say = toast) {
     if (e && e.name === 'AbortError') return;                 // 사람이 닫았다 — 복사하지 않는다
   }
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(url);
-      say(t('signal.action.copied'));
-    }
-  } catch { /* 코드 · QR 이 화면에 남는다 */ }
+    await navigator.clipboard.writeText(url);                 // no clipboard throws too
+    say(t('signal.action.copied'));
+  } catch { say(t('signal.invite.copyFailed')); }             // code and QR stay on screen
 }
 
 /**
