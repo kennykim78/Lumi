@@ -3590,7 +3590,7 @@ function withSelfHour(raw) {
 
 /**
  * 초대 링크 공유(RoomCode·room-waiting 선례 재현 · 대기실/소프트잠금 공용):
- * navigator.share(딥링크) → 미지원/실패 시 clipboard 복사(무음). 실패도 무음(코드·QR 이 화면에 남음).
+ * navigator.share(딥링크) → 미지원/실패 시 clipboard 복사 + 알림. Closing the share sheet copies nothing.
  * ★ 링크는 joinUrlFor(roomId) 뿐 — birth·원시 id·selfName 미유입.
  * @param {string} roomId
  * @param {string} title 공유 시트 제목(호출부 t())
@@ -3600,18 +3600,12 @@ async function shareInviteLink(roomId, title) {
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       await navigator.share({ title, text: t('party.shareText'), url });
-      return; // 공유 성공/취소 모두 종료(취소는 catch 로 흡수).
+      return;
     }
-  } catch {
-    /* 공유 취소·미지원 → 복사 폴백(무음). */
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // the person closed the sheet: copy nothing
   }
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(url);
-    }
-  } catch {
-    /* clipboard 실패도 무음(graceful) — 코드/QR 이 화면에 남아 수동 공유 가능. */
-  }
+  toast(t((await copyToClipboard(url)) ? 'signal.action.copied' : 'signal.invite.copyFailed'));
 }
 
 /* 밴드 → 색 토큰 var(표시 전용 · 인라인 hex 0). band-dot-swatch CSS 클래스와 동일 토큰. */
@@ -6083,7 +6077,8 @@ function renderPartyResume() {
   const active = activeParty();
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('party.title'), 'party'));
-  wrap.appendChild(el('p', 't-body t-muted', t('party.resumePrompt')));
+  const ask = el('p', 't-body t-muted', t('party.resumePrompt'));
+  wrap.appendChild(ask);
 
   const resumeBtn = el('button', 'btn btn--primary btn--block tap', t('party.resume'));
   resumeBtn.type = 'button';
@@ -6118,6 +6113,7 @@ function renderPartyResume() {
     // 유효 → 선택 UI 감추고 같은 방으로 호스트 UI 재마운트(폴링 재개).
     resumeBtn.hidden = true;
     newBtn.hidden = true;
+    ask.hidden = true;
     mountHostRoom(slot, active.roomId, active.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   });
@@ -7734,22 +7730,22 @@ function mountInviteLink(container, link) {
         });
         return;
       }
-    } catch {
-      /* 취소·미지원 → 복사 폴백 */
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // the person closed the sheet: copy nothing
     }
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(link);
-        shareBtn.textContent = t('signal.invite.copied');
-        setTimeout(() => { shareBtn.textContent = t('signal.invite.shareLabel'); }, 2000);
-      }
-    } catch {
-      /* 무음 — 링크 텍스트로 수동 복사 가능 */
+    const ok = await copyToClipboard(link);
+    failNote.hidden = ok;
+    if (ok) {
+      shareBtn.textContent = t('signal.invite.copied');
+      setTimeout(() => { shareBtn.textContent = t('signal.invite.shareLabel'); }, 2000);
     }
   });
+  const failNote = el('p', 'form-note', t('signal.invite.copyFailed'));
+  failNote.setAttribute('role', 'alert');
+  failNote.hidden = true;
 
   const hint = el('p', 'room-code__hint', t('signal.invite.qrHint'));
-  box.append(qrBox, linkText, shareBtn, hint);
+  box.append(qrBox, linkText, shareBtn, failNote, hint);
   container.replaceChildren(box);
 }
 
@@ -8097,7 +8093,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     saveBtn.addEventListener('click', () => {
       setSelfBirthHour(hourCtl.read());
       snapshot.value = hourCtl.read();
-      note.hidden = false; note.textContent = t('settings.selfBirthSaved');
+      note.hidden = false; note.textContent = t('feedback.saved'); // not the birth-date message
       refresh();
     });
     box.append(saveBtn, note);
@@ -8113,6 +8109,9 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     let picked = snapshot.value;
     let unknownPicked = false;
     const inner = el('div', 'stack--tight stack');
+    const note = el('p', 'form-note');
+    note.setAttribute('role', 'status');
+    note.hidden = true;
     const draw = () => {
       const group = inner.querySelector('[role="radiogroup"]');
       if (!group) { inner.innerHTML = genderEditorHtml(picked, unknownPicked); return; }
@@ -8136,10 +8135,12 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       if (target && target.closest('[data-act="gender-save"]')) {
         setSelfGender(picked);
         snapshot.value = picked;
+        note.textContent = t('feedback.saved');
+        note.hidden = false;
         refresh();
       }
     });
-    box.appendChild(inner);
+    box.append(inner, note);
     return box;
   }
 
@@ -9003,6 +9004,9 @@ function renderReplayList() {
  * 지난 모임 상세 — 저장된 스냅샷 렌더(서버 호출 0, 방은 TTL 소멸).
  * "오늘 다시 보면"(익일 훅)은 저장된 사람으로 재계산 가능한 페어만 비동기로 채운다.
  */
+// True once the app itself has moved between hashes, so a Back button has somewhere to return to.
+let hasMovedInApp = false;
+
 function renderHistory(roomId) {
   const wrap = el('section', 'stack--loose stack');
 
@@ -9029,7 +9033,7 @@ function renderHistory(roomId) {
   const baseCtx = buildHistoryCtx(snap);
   const draw = (replay) => {
     mountHistory(moduleEl, { ...baseCtx, replay }, {
-      onBack: () => { location.hash = '#/'; },
+      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },
       onRetry: () => buildHistoryReplay(snap).then((next) => {
         draw(next);
         const retry = moduleEl.querySelector('[data-act="retry"]');
@@ -9462,6 +9466,7 @@ export async function boot() {
   // ★ 라우팅 활성화는 온보딩/게이트 통과 후에만. hashchange 리스너를 앞에서 걸면
   //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.
   const proceed = () => {
+    window.addEventListener('hashchange', () => { hasMovedInApp = true; });
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
     installHomeDayRefresh();

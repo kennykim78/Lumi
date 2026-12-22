@@ -19430,6 +19430,7 @@
       "/signal/invite/desc": "sentence",
       "/signal/invite/button": "label",
       "/signal/invite/failed": "sentence",
+      "/signal/invite/copyFailed": "sentence",
       "/signal/invite/shareLabel": "label",
       "/signal/invite/shareTitle": "label",
       "/signal/invite/shareText": "sentence",

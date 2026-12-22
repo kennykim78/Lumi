@@ -33,8 +33,10 @@ export function beforeGroupPair(file, source, { ifCurrent = false } = {}) {
     const reworded = Object.entries(REWORDED[file] ?? {}).filter(([key, [now]]) => source?.v2talk?.[key] === now);
     if (source?.people?.editTitle === undefined && source?.people?.editDuplicate === undefined
       && source?.board?.replay?.emptyStart === undefined && source?.settings?.whereUsed === undefined
-      && source?.party?.closeFriendsLocked === undefined && !reworded.length) return source;
+      && source?.party?.closeFriendsLocked === undefined && source?.signal?.invite?.copyFailed === undefined
+      && !reworded.length) return source;
     const copy = structuredClone(source);
+    delete copy.signal?.invite?.copyFailed;
     for (const [key, [, before]] of reworded) copy.v2talk[key] = before;
     delete copy.people?.editTitle;
     delete copy.people?.editDuplicate;

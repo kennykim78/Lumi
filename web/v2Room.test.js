@@ -1042,7 +1042,8 @@ test('B8 ★0366 L1 포인터 없는 기기가 #/v2/room?id=X → 호스트 마�
 
 test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공유 창이 없거나 실패하면 복사하고 알린다 · 복사 실패는 알림 0', async (tc) => {
   const prior = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
-  tc.after(() => Object.defineProperty(globalThis, 'navigator', prior));
+  // Node 20 (CI) has no navigator at all, so there is nothing to put back.
+  tc.after(() => (prior ? Object.defineProperty(globalThis, 'navigator', prior) : delete globalThis.navigator));
   const run = async ({ share, writeFails = false }) => {
     const copied = [], said = [];
     const clipboard = { writeText: async (u) => { if (writeFails) throw new Error('denied'); copied.push(u); } };

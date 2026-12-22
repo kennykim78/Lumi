@@ -3,6 +3,74 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    ask.hidden = true;\n",
+        ""
+      ],
+      [
+        "  const ask = el('p', 't-body t-muted', t('party.resumePrompt'));\n  wrap.appendChild(ask);\n",
+        "  wrap.appendChild(el('p', 't-body t-muted', t('party.resumePrompt')));\n"
+      ],
+      [
+        "    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n",
+        ""
+      ],
+      [
+        "      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },\n",
+        "      onBack: () => { location.hash = '#/'; },\n"
+      ],
+      [
+        "// True once the app itself has moved between hashes, so a Back button has somewhere to return to.\nlet hasMovedInApp = false;\n\n",
+        ""
+      ],
+      [
+        "    box.append(inner, note);\n",
+        "    box.appendChild(inner);\n"
+      ],
+      [
+        "        note.textContent = t('feedback.saved');\n        note.hidden = false;\n",
+        ""
+      ],
+      [
+        "    const note = el('p', 'form-note');\n    note.setAttribute('role', 'status');\n    note.hidden = true;\n",
+        ""
+      ],
+      [
+        "      note.hidden = false; note.textContent = t('feedback.saved'); // not the birth-date message\n",
+        "      note.hidden = false; note.textContent = t('settings.selfBirthSaved');\n"
+      ],
+      [
+        "  box.append(qrBox, linkText, shareBtn, failNote, hint);\n",
+        "  box.append(qrBox, linkText, shareBtn, hint);\n"
+      ],
+      [
+        "  const failNote = el('p', 'form-note', t('signal.invite.copyFailed'));\n  failNote.setAttribute('role', 'alert');\n  failNote.hidden = true;\n",
+        ""
+      ],
+      [
+        "    const ok = await copyToClipboard(link);\n    failNote.hidden = ok;\n    if (ok) {\n      shareBtn.textContent = t('signal.invite.copied');\n      setTimeout(() => { shareBtn.textContent = t('signal.invite.shareLabel'); }, 2000);\n",
+        "    try {\n      if (typeof navigator !== 'undefined' && navigator.clipboard) {\n        await navigator.clipboard.writeText(link);\n        shareBtn.textContent = t('signal.invite.copied');\n        setTimeout(() => { shareBtn.textContent = t('signal.invite.shareLabel'); }, 2000);\n      }\n    } catch {\n      /* 무음 — 링크 텍스트로 수동 복사 가능 */\n"
+      ],
+      [
+        "    } catch (e) {\n      if (e && e.name === 'AbortError') return; // the person closed the sheet: copy nothing\n",
+        "    } catch {\n      /* 취소·미지원 → 복사 폴백 */\n"
+      ],
+      [
+        "  toast(t((await copyToClipboard(url)) ? 'signal.action.copied' : 'signal.invite.copyFailed'));\n",
+        ""
+      ],
+      [
+        "  } catch (e) {\n    if (e && e.name === 'AbortError') return; // the person closed the sheet: copy nothing\n",
+        "  } catch {\n    /* clipboard 실패도 무음(graceful) — 코드/QR 이 화면에 남아 수동 공유 가능. */\n"
+      ],
+      [
+        "      await navigator.share({ title, text: t('party.shareText'), url });\n      return;\n    }\n",
+        "      await navigator.share({ title, text: t('party.shareText'), url });\n      return; // 공유 성공/취소 모두 종료(취소는 catch 로 흡수).\n    }\n  } catch {\n    /* 공유 취소·미지원 → 복사 폴백(무음). */\n  }\n  try {\n    if (typeof navigator !== 'undefined' && navigator.clipboard) {\n      await navigator.clipboard.writeText(url);\n    }\n"
+      ],
+      [
+        " * navigator.share(딥링크) → 미지원/실패 시 clipboard 복사 + 알림. Closing the share sheet copies nothing.\n",
+        " * navigator.share(딥링크) → 미지원/실패 시 clipboard 복사(무음). 실패도 무음(코드·QR 이 화면에 남음).\n"
+      ],
+      [
         "    if (playOn) { // the group play takes the place of the group talk\n      const playBoardBtn = el('button', 'btn btn--ghost btn--block tap');\n      playBoardBtn.type = 'button';\n      playBoardBtn.hidden = true;\n      playBoardBtn.setAttribute('data-role', 'playEntry');\n      playBoardBtn.addEventListener('click', () => play?.then(p => p?.open([boardSlot], playBoardBtn)));\n      boardSlot.appendChild(playBoardBtn);\n      play?.then(p => p?.entry(playBoardBtn));\n    }\n    if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {\n",
         "    if (flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {\n"
       ],
@@ -647,7 +715,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "1cc17c266a45b38108bdc5584967d83b857fff43fd8e6c64f4fdaccdfcfff1b6"
+    "afterSha256": "d13a9819c4c6ba1138a0e10df3d3d96f4c40ae880a7e36c98c1e0b51835962c0"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -831,6 +899,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/signal/invite/copyFailed\": \"sentence\",\n",
+        ""
+      ],
+      [
         "      \"/head.todo\": \"sentence\",\n      \"/differ.waitWait\": \"sentence\",\n      \"/todo.goGo.w2\": \"sentence\",\n      \"/todo.goGo.w3\": \"sentence\",\n      \"/todo.goWait.w2\": \"sentence\",\n      \"/todo.goWait.w3\": \"sentence\",\n      \"/todo.waitGo.w2\": \"sentence\",\n      \"/todo.waitGo.w3\": \"sentence\",\n      \"/todo.waitWait.w2\": \"sentence\",\n      \"/todo.waitWait.w3\": \"sentence\",\n      \"/todo.lowContact.w2\": \"sentence\",\n      \"/todo.lowContact.w3\": \"sentence\"\n",
         "      \"/head.todo\": \"sentence\"\n"
       ],
@@ -927,7 +999,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "515c25a45cdb468972a34dd91576e0cf68cd6fb7ef1059b9047185a9e4f7e41d"
+    "afterSha256": "521841e88be30124206596c01be03a363d59fa79a3072a7b866c757d27d7a852"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1993,6 +2065,14 @@
     "beforeSha256": "be7e416f76d622ea1645efab9fbf018b15afab3c8410c2f880645d0a33dc050a",
     "reverse": [
       [
+        "export const SEAT_CSS = `<style>\n",
+        "const SEAT_CSS = `<style>\n"
+      ],
+      [
+        "export const waitingRow = () => `<div class=\"party-roster__waiting\" data-role=\"waitingRow\"><i aria-hidden=\"true\">+</i><span>${t('party.waitingMembers')}</span></div>`;\n",
+        "const waitingRow = () => `<div class=\"party-roster__waiting\" data-role=\"waitingRow\"><i aria-hidden=\"true\">+</i><span>${t('party.waitingMembers')}</span></div>`;\n"
+      ],
+      [
         "          ${c.loading ? `<div role=\"status\" class=\"t-caption t-muted\">${t('common.loading')}</div>` : `${SEAT_CSS}<div class=\"party-roster jw-seats\" data-role=\"roster\">\n",
         "          ${c.loading ? `<div role=\"status\" class=\"t-caption t-muted\">${t('common.loading')}</div>` : `<div class=\"party-roster\" data-role=\"roster\">\n"
       ],
@@ -2013,11 +2093,43 @@
         "  container.innerHTML = joinWaitingHtml(ctx);\n  const wire"
       ]
     ],
-    "afterSha256": "28ac3951b2153096583853c4586a10f521eeae6b45c2842a6b314636c6019ef9"
+    "afterSha256": "d1682e94db2636b59e280907b3e41c04c8ad7916608f320e7563eff3ebf6e47e"
   },
   "web/screens/room-waiting.js": {
     "beforeSha256": "c99b03de7dac1f34fe26935d540750668660acbf1aa576d8ae4062ca55b396c1",
     "reverse": [
+      [
+        "      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('') + waitingRow();\n",
+        "      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('');\n"
+      ],
+      [
+        "          ${c.play ? '<button type=\"button\" data-act=\"play\" class=\"room-waiting__open room-waiting__play\" hidden></button>\\n          ' : ''}<button type=\"button\" data-act=\"openBoard\" class=\"room-waiting__open\" aria-disabled=\"${count < 2}\" ${count < 2 ? 'aria-describedby=\"room-waiting-need-two\"' : ''} style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n",
+        "          ${c.play ? '<button type=\"button\" data-act=\"play\" class=\"room-waiting__open\" hidden></button>\\n          ' : ''}<button type=\"button\" data-act=\"openBoard\" class=\"room-waiting__open\" aria-disabled=\"${count < 2}\" ${count < 2 ? 'aria-describedby=\"room-waiting-need-two\"' : ''} style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n"
+      ],
+      [
+        "          ${HOST_CSS}${SEAT_CSS}<div class=\"party-roster jw-seats\" data-role=\"roster\">\n",
+        "          <div class=\"party-roster\" data-role=\"roster\">\n"
+      ],
+      [
+        "            </div>\n            </div>\n",
+        "            <div data-region=\"qr\" style=\"background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;\">${QR_SVG}</div>\n"
+      ],
+      [
+        "          <div style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;\" class=\"room-waiting__card\">\n            <div class=\"room-waiting__entry\">\n            <div data-region=\"qr\" style=\"background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;\">${QR_SVG}</div>\n            <div class=\"room-waiting__codes\">\n",
+        "          <div style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;\">\n"
+      ],
+      [
+        "  const roster = members.map(roomRosterRow).join('') + waitingRow();\n",
+        "  const roster = members.map(roomRosterRow).join('');\n"
+      ],
+      [
+        "/** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */\nconst HOST_CSS = `<style>\n.room-waiting__card { padding: 18px 14px !important; }\n.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }\n.room-waiting [data-region=\"qr\"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }\n#app .room-waiting .room-waiting__code { font-size: 28px !important; }\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { background: var(--color-surface) !important; color: var(--color-text) !important; border: 1px solid var(--color-border) !important; }\n</style>`;\n\n",
+        ""
+      ],
+      [
+        "import { SEAT_CSS, waitingRow } from './join-waiting.js';\n",
+        ""
+      ],
       [
         "        <div class=\"room-waiting__body\" style=\"padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${playPad}\">\n",
         "        <div class=\"room-waiting__body\" style=\"padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${c.play ? 'padding-bottom:150px !important;' : ''}\">\n"
@@ -2067,7 +2179,7 @@
         "      if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);\n"
       ]
     ],
-    "afterSha256": "edea5779f6db2602364c4ac1d43b23e94536a8481c6ab5293dea8b483a30ffef"
+    "afterSha256": "3f59c6530ec78dcf206dca72ef3e4dbb51f8f1aef5d70a72c296699247398523"
   },
   "web/screens/join-form.js": {
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
@@ -2257,6 +2369,10 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "      \"copyFailed\": \"복사하지 못했어요. 화면에 있는 코드나 링크를 직접 전해 주세요.\",\n",
+        ""
+      ],
+      [
         "    \"closeFriendsLocked\": \"모임 궁합을 연 뒤에는 바꿀 수 없어요. 카드가 나올 때 「오늘은 넘길게요」를 누르면 뺄 수 있어요.\",\n",
         ""
       ],
@@ -2305,11 +2421,15 @@
         ""
       ]
     ],
-    "afterSha256": "cd38160d7621f01f7c49687f3d2531e1220eba78577777bd9a9e0bd411cb35cc"
+    "afterSha256": "368477a7a70917ebb2cc576e660b81d1692f41a52e4fa2d0f2ca49c3211f271a"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
     "reverse": [
+      [
+        "      \"copyFailed\": \"Chưa sao chép được. Bạn hãy tự gửi mã hoặc liên kết trên màn hình nhé.\",\n",
+        ""
+      ],
       [
         "    \"closeFriendsLocked\": \"Sau khi đã mở bảng, bạn không thể đổi mục này nữa.\",\n",
         ""
@@ -2335,7 +2455,7 @@
         ""
       ]
     ],
-    "afterSha256": "d1bb25201119a506679e76a2590f17cd9201f407948bd0d63c48f29f3cc23836"
+    "afterSha256": "c91663d2929e08c02fe07b33388f3bb344e6d0a3bad81019e00af6fba9dbc513"
   },
   "web/boardReplay.js": {
     "beforeSha256": "481c66887bea38dd2a256408a0b1e8c777f672007e51963cb0287849b59fcc7f",
@@ -2525,6 +2645,10 @@
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
     "reverse": [
       [
+        "  /* A failed read keeps the room as it is and offers a retry inside this card (failed packs are not cached). */\n  const offerRetry = () => {\n    sig.textContent = t('v2steps.packMissing');\n    sig.setAttribute('role', 'alert');\n    const retry = document.createElement('button');\n    retry.type = 'button';\n    retry.className = 'btn btn--ghost tap';\n    retry.setAttribute('data-act', 'v2-pack-retry');\n    retry.textContent = t('common.retry');\n    retry.addEventListener('click', () => {\n      retry.remove();\n      sig.removeAttribute('role');\n      sig.tabIndex = -1;                                  // the button is gone, so focus stays on its line\n      sig.focus({ preventScroll: true });\n      loadSignal();\n    });\n    card.appendChild(retry);\n  };\n  const loadSignal = () => loadV2Pack(PACK).then((pack) => {\n    if (!pack) { offerRetry(); return; }\n    sig.textContent = signal0Of(pack, me, day);\n  }).catch(offerRetry);\n  loadSignal();\n",
+        "  loadV2Pack(PACK).then((pack) => {\n    sig.textContent = pack ? signal0Of(pack, me, day) : t('v2steps.packMissing');\n  }).catch(() => { sig.textContent = t('v2steps.packMissing'); });\n"
+      ],
+      [
         "    if (typeof navigator !== 'undefined' && navigator.clipboard) {\n      await navigator.clipboard.writeText(url);\n      say(t('signal.action.copied'));\n    }\n",
         "    if (typeof navigator !== 'undefined' && navigator.clipboard) await navigator.clipboard.writeText(url);\n"
       ],
@@ -2593,7 +2717,7 @@
         ""
       ]
     ],
-    "afterSha256": "7bf347c176bef25a946788bf26cbe66c2683baf45bfcb38248f842d1d772e1b8"
+    "afterSha256": "a2cce72c3faa4065840c15b750f93a13cc1a9324041c6bd7ca63235a5a4d3f31"
   },
   "web/screens/work.js": {
     "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",
@@ -2661,6 +2785,14 @@
     "beforeSha256": "3ce8c15e0bab34184c83cbaa17cd29f10ff787e45aa46ab7e684d40bfddafd5c",
     "reverse": [
       [
+        "      if (!pack || !boardPack) {\n        /* The form stays with its input; retry presses its button again (failed packs are not cached). */\n        const missing = line('t-body', t('v2steps.packMissing'));\n        missing.setAttribute('role', 'alert');\n        const retry = document.createElement('button');\n        retry.type = 'button';\n        retry.className = 'btn btn--ghost tap';\n        retry.setAttribute('data-act', 'v2-pack-retry');\n        retry.textContent = t('common.retry');\n        retry.addEventListener('click', () => { go.focus({ preventScroll: true }); go.click(); });\n        out.append(missing, retry);\n        retry.scrollIntoView?.({ block: 'center' });\n        return;\n      }\n      form.hidden = true;\n",
+        "      if (!pack || !boardPack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }\n"
+      ],
+      [
+        "      out.replaceChildren();\n      out.hidden = false;\n",
+        "      out.replaceChildren();\n      form.hidden = true;\n      out.hidden = false;\n"
+      ],
+      [
         "      // The form is hidden now, so keyboard focus moves to the result heading instead of dropping to <body>.\n      focusStepHeading(ask);\n",
         ""
       ],
@@ -2673,7 +2805,7 @@
         "import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill } from './v2-skeleton-bits.js';\n"
       ]
     ],
-    "afterSha256": "2a9b2dcc0a62a2838d1548a8fb96666a4b9598accaac572ad443661b8708d667"
+    "afterSha256": "633fca0e8c7b3d816278a219e13b6e76e7a1f36ac42f8c5a7069e76c1de0204a"
   },
   "web/ui/partyRoster.js": {
     "beforeSha256": "21f4a6eaf80d50ae1eee971bcf9ad2793944653134896945bfe02903c8da70ec",
@@ -5080,5 +5212,27 @@
       ]
     ],
     "afterSha256": "3802a226c905c866117364a21d0010d82bab8fe803efbe6574bd83974f7b9a38"
+  },
+  "web/screens/room-create.js": {
+    "beforeSha256": "4eec89b951cb14bea72932305eb19cc8e4abb61265a1f271d23ce2d0014fcb00",
+    "reverse": [
+      [
+        "              <div style=\"flex:1 1 90px;min-width:0;overflow-wrap:anywhere;\"><div style=\"font-size:15px;font-weight:600;\">${esc(c.hostName)} <span style=\"font-size:12px;color:var(--party-muted-text);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;\">${t('party.hostBadge')}</span></div><div style=\"font-size:13px;color:var(--color-text-muted);margin-top:1px;\">${esc(c.hostBirth)}</div></div>\n              <button type=\"button\" data-act=\"editInfo\" class=\"tap-hit\" style=\"min-width:44px;min-height:44px;margin:0 0 0 auto;background:none;border:none;padding:0;font:inherit;color:inherit;text-align:center;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;\">${t('common.edit')}</button>\n",
+        "              <div style=\"flex:1;min-width:0;overflow-wrap:anywhere;\"><div style=\"font-size:15px;font-weight:600;\">${esc(c.hostName)} <span style=\"font-size:12px;color:var(--party-muted-text);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;\">${t('party.hostBadge')}</span></div><div style=\"font-size:13px;color:var(--color-text-muted);margin-top:1px;\">${esc(c.hostBirth)}</div></div>\n              <button type=\"button\" data-act=\"editInfo\" class=\"tap-hit\" style=\"background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;\">${t('common.edit')}</button>\n"
+      ],
+      [
+        "            <div style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:13px;\">\n",
+        "            <div style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;\">\n"
+      ],
+      [
+        "        <style>#app .form-note[role=\"alert\"] + .screen-bleed:has(> .room-create) { margin-top: 0; }</style>\n",
+        ""
+      ],
+      [
+        "  // The \"room is gone\" notice sits above this full-bleed screen; drop the pull-up so it is not covered.\n",
+        ""
+      ]
+    ],
+    "afterSha256": "6a0b4d7138065d57d03d40e4f7766ead61f1e25b4561263fa6db0a36232bd194"
   }
 }
