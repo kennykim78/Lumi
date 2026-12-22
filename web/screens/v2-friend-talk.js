@@ -267,6 +267,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     press();
     const choices = text('', 'v2-friend-talk__choices', 'div'); choices.append(...options);
     messages.append(choices, status); result.appendChild(messages);
+    result.appendChild(text(copy('again'), 'v2-friend-talk__note v2-friend-talk__note--mid'));
     const group = text(t('v2friendtalk.toGroup'), 'btn btn--line', 'a'); group.setAttribute('href', '#/party'); result.appendChild(group);
     active.appendChild(result);
     for (const extra of resultExtras?.() || []) if (extra) active.appendChild(extra);

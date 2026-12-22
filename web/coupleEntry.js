@@ -108,6 +108,7 @@ function coupleStart({ face = null, onContinue }) {
     // The pack did not load: the old start stands in its place.
     if (!block.parentNode) return;
     fallback = diceEntry({ face, onContinue });
+    fallback.el.hidden = block.hidden;       // today's chat may already stand in front of the start
     block.parentNode.insertBefore(fallback.el, block);
     block.remove();
     el = fallback.el;

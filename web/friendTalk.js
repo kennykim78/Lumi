@@ -33,7 +33,7 @@ const PACK_KEYS = [
   ...['good', 'mid', 'caution', 'unknown'].map(band => `meaning.${band}`),
   'opening', 'openingPlain', 'resultIntro', 'keptMine', 'head.aToB', 'head.bToA',
   'scoreNote', 'scoreUnknown', 'disagree', 'msg.0', 'msg.1', 'msg.2', 'msgPlain.0', 'msgPlain.1', 'msgPlain.2', 'nudge',
-  'title', 'end.me', 'end.even', 'end.friend', 'head.today', 'today.up', 'today.even', 'today.down', 'messagesNote',
+  'title', 'end.me', 'end.even', 'end.friend', 'head.today', 'today.up', 'today.even', 'today.down', 'messagesNote', 'again',
 ];
 export function friendPackReady(pack) {
   return !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());

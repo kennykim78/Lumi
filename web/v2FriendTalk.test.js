@@ -87,7 +87,8 @@ async function env({ on = true, locale = 'ko', entry = false, failPack = false, 
 }
 async function mount({ face = 'friend', room = false, entry = false, date = when, render = renderV2CoupleSteps, friend = partner } = {}) {
   const root = render(person, date, { partner: friend, face, ...(room ? { room: { resumeFace: face || 'none', onLeave() {} } } : {}) });
-  await flush();
+  await flush(); await flush();
+  if (chat(root)) return root;               // opened again on the same day: today's chat stands first
   if (entry) {
     one(root, 'entry-couple__dice').click();
     for (const card of byClass(root, 'entry-couple__card')) card.click();
@@ -207,6 +208,33 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   assert.ok(one(root, 'v2-friend-talk__ring').textContent.includes(String(friendScore(paired).value)));
   assert.equal(walk(root).find(n => n.getAttribute('href') === '#/party').tag, 'a');
   root = await mount({ date: '2026-12-22' }); assert.equal(step(root), 'kind');
+});
+test('same-day reload without a partner opens today\'s chat first, mid-chat and finished; back still leads to the start', async () => {
+  const reload = async (date = when, opts = {}) => { const root = renderV2CoupleSteps(person, date, opts); await flush(); await flush(); await flush(); return root; };
+  for (const entry of [false, true]) {
+    await env({ entry });
+    assert.equal(chat(await reload()), undefined);
+    let root = await mount({ entry }); act(root, 'new').click();
+    root = await reload(); assert.equal(step(root), 'talk');
+    for (const id of ['ok', 'no', 'throw', 'keep-1', 'keepOk']) act(root, id).click();
+    const score = one(root, 'v2-friend-talk__ring').textContent, talk = JSON.stringify(saved().talk);
+    root = await reload(); assert.equal(step(root), 'result');
+    assert.equal(one(root, 'v2-friend-talk__ring').textContent, score); assert.equal(JSON.stringify(saved().talk), talk);
+    assert.ok(chat(root).textContent.includes(disk('content/ko/_talk/friend-talk.json').again));
+    // Only the pair key the action store already has is kept: no name, no hour.
+    const kept = readAction('friend', when, null, self);
+    assert.deepEqual(kept.progress, { pairId });
+    act(root, 'back').click(); assert.equal(chat(root), undefined);
+    assert.equal(entry ? one(root, 'entry-screen').hidden : one(root, 'v2-skeleton__target').hidden, false);
+    // Another person, another relation or another day does not open this chat.
+    for (const opts of [{ face: 'lover' }, { partner: { birth: '1991-03-02' } }]) assert.equal(chat(await reload(when, opts)), undefined);
+    assert.equal(chat(await reload('2026-12-22')), undefined);
+  }
+  await env(); let root = await mount(); act(root, 'new').click();
+  await mount({ face: 'work', friend: { birth: '1991-03-02' } });
+  assert.equal(chat(await reload()), undefined, 'the relation seen last was not a friend');
+  await env(); root = await mount(); act(root, 'new').click();
+  _setFlagsForTest({ v2FriendTalk: false }); assert.equal(chat(await reload()), undefined);
 });
 test('one bar as in the mock: head row steps aside, six dots follow the step, its back button leaves the chat', async () => {
   await env(); const root = await mount();
