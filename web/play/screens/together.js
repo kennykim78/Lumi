@@ -148,7 +148,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
       tag: turnTag(seat),
       paint(body, foot, screen) {
         middle(body);
-        add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
+        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
       },
     });

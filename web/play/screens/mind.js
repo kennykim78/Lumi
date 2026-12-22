@@ -130,7 +130,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   const middle = body => { body.className = 'body body--mid mind'; };
   const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
-  const big = seat => drawn('div', 'art', face(faceName(seat), { width: 84 }));
+  /** The large face; `moment` is a motion of play.css that belongs to the screen, whatever was answered. */
+  const big = (seat, moment) => drawn('div', `art ${moment}`, face(faceName(seat), { width: 84 }));
   const faces = (art, ...list) => drawn('div', 'art', art(...list.map(faceName)));
   /** A big tile: the picture, then its words. */
   const tile = (screen, art, key, fn) => {
@@ -197,7 +198,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       tag: turnTag(seat),
       paint(body, foot, screen) {
         middle(body);
-        add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
+        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
       },
     });
@@ -234,7 +235,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat), back: showMain,
       paint(body, foot, screen) {
-        add(body, big(seat), head(item(question).text, t('hide.sub', { name: name(seat) })));
+        add(body, big(seat, 'm-peek'), head(item(question).text, t('hide.sub', { name: name(seat) })));
         add(body, options(screen, foot, question, t('hide.button'), picked => {
           state = choose(state, picked);
           if (currentTurn(state).partner === null) showNextGuess();
@@ -268,7 +269,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat), back: () => hand(seat, showGuess),
       paint(body, foot, screen) {
-        add(body, big(main), head(item(question).text, t('guess.sub', { name: name(main) })));
+        add(body, big(main, 'm-hide'), head(item(question).text, t('guess.sub', { name: name(main) })));
         add(body, options(screen, foot, question, t('guess.button'), picked => {
           state = guess(state, seat, picked);
           if (canBet(state, seat)) showBet(seat);
@@ -306,7 +307,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
           state = pick(state, call);
           showAnswer();
         };
-        add(body, big(seat), head(two ? t('call.two', { name: name(others[0]) }) : t('call.head'), t('call.sub')));
+        add(body, big(seat, 'm-peek'), head(two ? t('call.two', { name: name(others[0]) }) : t('call.head'), t('call.sub')));
         if (two) {
           add(body, add(el('div', 'two'), tile(screen, CHECK, 'call.right', () => send(true)), tile(screen, CROSS, 'call.wrong', () => send(false))));
           return;
@@ -349,7 +350,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       paint(body, foot, screen) {
         middle(body);
         const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
-        add(body, big(turn.main), head(said, t('answer.sub', { name: name(turn.main) })));
+        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));
         add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));
         add(foot, turn.partner === null
           ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))
@@ -425,7 +426,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       back: lastCalled,
       paint(body, foot, screen) {
         middle(body);
-        add(body, today === null ? big(main) : faces(equal, main, today), head(title, sub));
+        add(body, today === null ? big(main, 'm-peek') : faces(equal, main, today), head(title, sub));
         if (cards > 1) {
           const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
           add(dots, ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on')));

@@ -245,7 +245,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       tag: turnTag(seat),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
+        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
         const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
         add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
@@ -312,7 +312,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       tag: turnTag(seat), back: () => hand(seat, showGuess),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', face(faceName(turn.main), { width: 84 })),
+        add(body, drawn('div', 'art m-hide', face(faceName(turn.main), { width: 84 })),
           head(t('guess.head', { name: name(turn.main) }), item(turn.scale).text), ends(turn.scale));
         const value = mover(screen, body, { seat, from: MIDDLE });
         add(foot, button(screen, 'btn', t('guess.button'), () => {
@@ -492,7 +492,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', lostArt(seat)), head(t('lost.head', { name: name(seat) }), t('lost.sub', { name: name(main) })));
+        add(body, drawn('div', 'art m-peek', lostArt(seat)), head(t('lost.head', { name: name(seat) }), t('lost.sub', { name: name(main) })));
         add(foot, button(screen, 'btn', t('lost.button'), onward));
       },
     });

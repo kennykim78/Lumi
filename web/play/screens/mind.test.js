@@ -268,6 +268,21 @@ test('a game left by back can be taken up again, but not after starting anew', (
   assert.ok(s.options().every(o => o.attrs['aria-pressed'] === 'false'));
 });
 
+test('the large face reacts to the screen, never to the hidden answer', () => {
+  const moments = answerAt => {
+    const s = open({ count: 3 }), seen = [];
+    const look = () => seen.push(s.cls('art')[0].className);
+    s.next(); look();
+    s.next(); look();
+    s.options()[answerAt].click(); look();
+    s.next(); look();
+    s.next(); look();
+    return seen;
+  };
+  assert.deepEqual(moments(0), ['art m-hide', 'art m-peek', 'art m-peek', 'art m-hide', 'art m-hide']);
+  for (const n of [1, 2, 3]) assert.deepEqual(moments(n), moments(0));
+});
+
 test('close-friend and romance questions only with their flags', () => {
   const names = (flags, extra) => Object.keys(bucketsOf(pack, extra, flags));
   assert.deepEqual(names({}, close), ['inner', 'seen', 'if', 'likes', 'number']);

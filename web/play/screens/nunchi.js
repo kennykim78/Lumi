@@ -215,7 +215,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
       tag: turnTag(seat),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
+        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
         const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
         add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => showDeck(seat)));
