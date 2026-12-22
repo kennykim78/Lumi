@@ -78,6 +78,16 @@ test('two questions, two cards out of seven, flipped in order, then the result',
   assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
 });
 
+test('focus goes to the next card still in the deck after the first pick', async () => {
+  await env(); const root = mount();
+  let focused = null;
+  const spy = () => walk(root).forEach(node => { node.focus = () => { focused = node.getAttribute('data-talk-action'); }; });
+  press(root, 'heart', 'skip');
+  spy();
+  press(root, 'card-6');
+  assert.equal(focused, 'card-0', 'wraps past the last card');
+});
+
 test('asking for the result early keeps the card already chosen', async () => {
   await env(); const root = mount();
   press(root, 'future', 'yes', 'card-4', 'seeNow');

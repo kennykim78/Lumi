@@ -122,7 +122,7 @@ export function renderV2CuriousSteps(when) {
   const out = document.createElement('div');
 
   /** 그 사람의 오늘 한 줄을 세운다 — 폼 제출 · 궁합 면이 넘긴 상대 두 길이 **같은 손**을 쓴다. */
-  const show = (who, name) => {
+  const show = (who, name, retried = false) => {
     title.textContent = t('v2steps.theirToday').replace('{name}', name);
     loadV2Pack(PACK).then((pack) => {
       if (!pack) {
@@ -137,16 +137,18 @@ export function renderV2CuriousSteps(when) {
         retry.addEventListener('click', () => {
           const go = form.hidden ? null : form.querySelector('.v2-skeleton__go');
           if (go) { go.focus({ preventScroll: true }); go.click(); return; }
-          show(who, name);
+          show(who, name, true);
         });
         out.replaceChildren(missing, retry);
+        /* The pressed retry button is gone: with the form hidden, focus goes to the new one. */
+        if (retried) retry.focus({ preventScroll: true });
         retry.scrollIntoView?.({ block: 'center' });
         return;
       }
       const trace = judgeToday(who, {});
       const s0 = curiousSignal0(pack, trace);
       /* ★★**한 줄 화면**(컴프 7f) — 입력 칸과 **다른 장**이다 ⇒ 결과가 서면 칸을 숨긴다(보드 `24ea57f` 꼴). */
-      const keyed = !!document.activeElement && !!form.contains?.(document.activeElement);
+      const keyed = retried || (!!document.activeElement && !!form.contains?.(document.activeElement));
       form.hidden = true;
       out.replaceChildren();
 
