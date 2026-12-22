@@ -210,6 +210,29 @@ test('flag on: mafia, ideal type and surprise box open and go back to the list',
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: the phone Back button steps back in the play, then leaves it for the room', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  const address = page.url(), list = page.locator('.play-root .games').first();
+  await sit(page, '내마음 폭탄');
+  await list.waitFor({ state: 'detached' });
+  await page.goBack();
+  await list.waitFor();
+  assert.equal(page.url(), address);
+  await page.goBack();
+  await page.locator('.play-root').waitFor({ state: 'detached' });
+  assert.equal(page.url(), address);
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-act')), 'play');
+  // Leaving by the arrow takes the held entry with it: one more Back leaves the room.
+  await page.locator('[data-act="play"]').click();
+  await list.waitFor();
+  await page.locator('.play-root .back').click();
+  await page.waitForFunction(() => !history.state?.lumiPlay);
+  // Asked before leaving: the blank page before the app has no storage, and the test's own setup script says so.
+  assert.deepEqual(s.errors, []);
+  await page.goBack();
+  assert.notEqual(page.url(), address);
+});
+
 test('flag on: the bomb game ends in the shared ending',{ skip }, async t => {
   const s = await lobbyOfThree(t), { page } = s;
   await sit(page, '내마음 폭탄');
