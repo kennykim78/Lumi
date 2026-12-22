@@ -389,3 +389,84 @@ test('board lenses: a failed pack keeps the input and offers retry', { skip: noB
     server.close();
   }
 });
+
+/** The board form on a real page. Chromium, mock server. */
+async function boardPage() {
+  const { createServer } = await import('node:http');
+  const { extname } = await import('node:path');
+  const { handleMockApi } = await import('../tools/mock-api.mjs');
+  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css' };
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://x');
+    if (await handleMockApi(req, res, url)) return;
+    let body;
+    try { body = readFileSync(join(ROOT, decodeURIComponent(url.pathname))); } catch { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': mime[extname(url.pathname)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const browser = await (await import('playwright')).chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`http://127.0.0.1:${server.address().port}/public/join.html`);
+  const render = () => page.evaluate(async () => {
+    const { renderV2BoardLenses } = await import('/web/screens/v2-board-lenses.js');
+    document.body.replaceChildren(renderV2BoardLenses({ birth: '1990-05-17' }, '2026-10-23'));
+  });
+  await render();
+  return { page, errors, render, close: async () => { await browser.close(); server.close(); } };
+}
+
+test('board lenses: a date that cannot be a birth date is refused under its row', { skip: noBrowser, timeout: 120000 }, async () => {
+  const s = await boardPage();
+  const { page } = s;
+  try {
+    await page.fill('#v2b-member2', '19881111');
+    await page.fill('#v2b-name1', 'mina');
+    for (const digits of ['10960517', '19950230', '20300101']) {
+      await page.fill('#v2b-member1', digits);
+      await page.click('.v2-skeleton__go');
+      await page.waitForFunction(() => document.activeElement?.id === 'v2b-member1');
+      assert.equal(await page.locator('.v2-skeleton__target').isVisible(), true, `${digits}: the form stays`);
+      assert.equal(await page.locator('.v2-board__ask').count(), 0, `${digits}: no result`);
+      assert.equal(await page.locator('.feedback-field-error').count(), 1, `${digits}: says why`);
+    }
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('lumi:v2name'))), [], 'no name kept for a bad date');
+    await page.fill('#v2b-member1', '19920304');
+    await page.click('.v2-skeleton__go');
+    await page.waitForSelector('.v2-board__ask');
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});
+
+test('board lenses: two people born on the same day keep their own names', { skip: noBrowser, timeout: 120000 }, async () => {
+  const s = await boardPage();
+  const { page } = s;
+  const faces = () => page.locator('.v2-board__faces').textContent();
+  const names = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('lumi:v2name')).map((k) => localStorage.getItem(k)));
+  const look = async (first, second) => {
+    await s.render();
+    await page.fill('#v2b-member1', '19920304');
+    await page.fill('#v2b-member2', '19920304');
+    await page.fill('#v2b-name1', first);
+    await page.fill('#v2b-name2', second);
+    await page.click('.v2-skeleton__go');
+    await page.waitForSelector('.v2-board__ask');
+  };
+  try {
+    await look('mina', 'jun');
+    assert.match(await faces(), /mina.*jun/);
+    await look('mina', '');
+    assert.match(await faces(), /mina.*사람 3/);
+    assert.deepEqual(await names(), ['mina'], 'the empty row does not forget the other name');
+    await look('', '');
+    assert.deepEqual(await names(), [], 'a cleared name is still forgotten');
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});

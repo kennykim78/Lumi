@@ -176,6 +176,18 @@ export function joinFormHtml(ctx) {
       </div>`;
 }
 
+/** Large text: v2-room.css shrinks the birth digits when the field is too narrow for them. Own marker, so the room screens still add theirs on top. */
+function ensureLargeTextStyles() {
+  const doc = typeof document !== 'undefined' ? document : null;
+  if (!doc || !doc.head || typeof doc.head.querySelector !== 'function') return;
+  if (doc.head.querySelector('link[data-join-style]')) return;
+  const link = doc.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = new URL('../../public/assets/v2-room.css', import.meta.url).href;
+  link.setAttribute('data-join-style', '');
+  doc.head.appendChild(link);
+}
+
 /**
  * 컨테이너에 렌더 + 필드 배선.
  * @param {HTMLElement} container
@@ -184,6 +196,7 @@ export function joinFormHtml(ctx) {
  * @returns {{read:()=>{code:string,birth:string,nickname:string}, showError:(msg:string)=>void, busy:(b:boolean)=>void}}
  */
 export function mountJoinForm(container, ctx, handlers = {}) {
+  ensureLargeTextStyles();
   container.innerHTML = joinFormHtml(ctx);
   const q = (sel) => container.querySelector(sel);
   const birthInput = q('[data-role="birth"]');

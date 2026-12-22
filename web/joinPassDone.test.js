@@ -71,6 +71,7 @@ test('"done" is off while the last person is being sent, then keeps that person 
   await page.waitForFunction(() => document.querySelector('[data-role="nick"]')?.value === ''
     && document.querySelector('[data-act="pass-done"]')?.disabled === false);
   assert.deepEqual(await modesOff(page), [false, false]);
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-role')), 'birth', 'focus is on the next person\'s birth field');
   assert.equal(joins.length, 1, 'one request');
   await page.click(DONE);
   const roster = page.locator('[data-role="roster"]', { hasText: '두리' });

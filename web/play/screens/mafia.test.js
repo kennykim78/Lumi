@@ -27,7 +27,7 @@ class Node {
   getAttribute(name) { return this.attrs[name] ?? null; }
   addEventListener(type, fn) { this.listeners[type] = fn; }
   click() { this.listeners.click?.({}); }
-  focus() {}
+  focus() { Node.focused = this; }
   remove() { const p = this.parentNode; if (p) p.children = p.children.filter(c => c !== this); }
   all(fn) { return [...(fn(this) ? [this] : []), ...this.children.flatMap(c => c.all(fn))]; }
   querySelector(selector) { return this.all(n => n !== this && n.tagName === selector)[0] ?? null; }
@@ -699,4 +699,15 @@ test('no words or colours in the code; the style uses known tokens', () => {
   for (const [, name] of (css + code).matchAll(/var\((--[\w-]+)\)/g)) {
     assert.ok(name === '--d' || known.includes(`${name}:`), name);
   }
+});
+
+test('a role card: focus goes to the card on opening and back to the hold button on closing', () => {
+  const s = open();
+  s.tap('시작할게요!');
+  s.tap('건너뛸게요');
+  s.cls('btn')[0].click();
+  s.press();
+  assert.equal(Node.focused, s.shell.root.querySelector('h3'));
+  s.release();
+  assert.equal(Node.focused, s.cls('hold')[0]);
 });

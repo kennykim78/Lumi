@@ -48,7 +48,7 @@ export function joinPairHtml(ctx) {
             <span style="position:absolute;left:69px;top:38px;color:var(--mascot-heart-antenna);font-size:18px;">♥</span>
           </span>
           <div>
-            <h1 style="font-size:25px;font-weight:600;margin:0 0 12px;letter-spacing:-0.02em;">${t('join.pair.title')}</h1>
+            <h1 style="font-size:25px;font-weight:600;line-height:1.3;margin:-4.25px 0 7.75px;letter-spacing:-0.02em;">${t('join.pair.title')}</h1>
             <div style="font-size:15px;color:var(--color-text-muted);line-height:1.6;">${esc(t('join.pair.body', { name: partner }))}</div>
           </div>
           <div style="font-size:13px;color:var(--color-text-faint);line-height:1.5;margin-top:4px;">${t('join.pair.note')}</div>

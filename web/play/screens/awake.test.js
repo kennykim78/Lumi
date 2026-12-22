@@ -66,8 +66,8 @@ test('silent when unsupported or refused', async () => {
   assert.equal(s.locks.length, 0);
 });
 
-test('each of the six games asks for it', () => {
-  for (const game of ['mafia', 'ideal-type', 'surprise-box', 'gauge', 'nunchi', 'bomb']) {
+test('each of the eight games asks for it', () => {
+  for (const game of ['mafia', 'ideal-type', 'surprise-box', 'gauge', 'nunchi', 'bomb', 'mind', 'together']) {
     const source = readFileSync(new URL(`./${game}.js`, import.meta.url), 'utf8');
     assert.equal(source.match(/keepAwake\(shell, doc\);/g)?.length, 1, game);
   }

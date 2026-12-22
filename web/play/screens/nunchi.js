@@ -71,12 +71,12 @@ const clashArt = (n, a, b) => svg(300, 170,
 
 const RAYS = 'M140 30V14M195.2 52.8 206.5 41.5M218 108h16M195.2 163.2l11.3 11.3M140 186v16M84.8 163.2 73.5 174.5M62 108H46M84.8 52.8 73.5 41.5';
 /* Frame 97. */
-const winArt = (seat, delta) => svg(280, 190,
+const winArt = (seat, gain) => svg(280, 190,
   `<path class="tw" d="${RAYS}" fill="none" stroke="var(--wood)" stroke-width="6" stroke-linecap="round"/>`
   + faceAt('translate(86 56) scale(2)', seat)
   + [[60, 48, 1], [104, 24, 1.15], [150, 18, 1.3], [198, 30, 1.1], [232, 64, 1]]
     .map(([x, y, s]) => at(`translate(${x} ${y}) scale(${s})`, `<g class="hop">${STAR}</g>`)).join('')
-  + badge('translate(226 142)', `+${delta}`, 28));
+  + badge('translate(226 142)', `+${gain}`, 28));
 
 /* Frame 100. */
 const rainArt = seat => svg(260, 190,
@@ -384,15 +384,15 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     });
   }
 
-  /* Frame 97, then frame 100 when another player took the cloud. */
+  /* Frame 97, then frame 100 when a cloud was taken, by another player or the same one. */
   function showTaker(entry, extra, back) {
     const { starsTo, cloudTo, delta } = entry;
     if (starsTo === null) return showCloud(entry, extra, back);
     const n = entry.cards[starsTo], gain = sum(entry.prizes, 'star');
     const key = entry.rule === 'reverse' ? 'win.reverse' : n <= 4 ? 'win.low' : 'win.high';
-    const also = cloudTo !== null && cloudTo !== starsTo;
+    const also = cloudTo !== null;
     resultScreen({
-      art: winArt(starsTo, delta[starsTo] ?? 0),
+      art: winArt(starsTo, gain),
       title: t('win.head', { name: name(starsTo), n: gain }),
       sub: t(key, numbered(n)),
       extra: [tally({ hot: starsTo, delta }), ...extra],
@@ -403,8 +403,9 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
 
   /* Frame 100. */
   function showCloud(entry, extra, back) {
-    const { cloudTo, delta } = entry;
-    const lost = -(delta[cloudTo] ?? 0);
+    const { starsTo, cloudTo, delta } = entry;
+    /* delta is the net of the round: one player may have taken the stars too. */
+    const lost = (cloudTo === starsTo ? sum(entry.prizes, 'star') : 0) - (delta[cloudTo] ?? 0);
     resultScreen({
       art: rainArt(cloudTo),
       mood: 'nc-shut',

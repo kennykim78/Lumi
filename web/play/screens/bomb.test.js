@@ -464,3 +464,11 @@ test('back from the results without a pass goes to the path', t => {
   s.back();
   assert.equal(s.heading(), path);
 });
+
+test('opened with the sound off: it stays off, and a change is reported', t => {
+  const told = [];
+  const s = open(t, { muted: true, onMute: value => told.push(value) });
+  assert.deepEqual(s.log, ['muted:true']);
+  s.tap('소리와 떨림 켜기');
+  assert.deepEqual(told, [false]);
+});

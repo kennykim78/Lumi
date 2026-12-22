@@ -508,6 +508,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   let leftBoard = false; // after a deliberate Back the opened flag must not pull the guest back
   let openedAtBack = null; // did the first read after that Back already see an opening (null = not read yet)
   let boardLoading = false;
+  let loadingNote = null; // the line shown while the first card download is running
   let packFailed = false; // only the retry or the open button asks for the card pack again
   const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${friendModeOn(latestRoom)}`;
   const meId = recallMember(roomId);
@@ -564,6 +565,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   const onHashChange = () => {
     if (location.hash === '#board') openBoard();
     else if (boardOpen) showWaiting();
+    else if (loadingNote) loadingNote.hidden = true; // Back before the board opened
   };
   // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.
   const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };
@@ -678,9 +680,13 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       focusBoard();
       return;
     }
-    if (boardLoading) return;
+    if (boardLoading) { if (loadingNote) loadingNote.hidden = false; return; } // tapped again after Back: show the wait again
     // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.
     boardLoading = true;
+    // With no board drawn yet the download can take seconds: say so instead of looking dead.
+    loadingNote = el('p', 't-body t-muted', t('common.loading'));
+    loadingNote.setAttribute('role', 'status');
+    if (!drawnBoardKey) { boardSlot.appendChild(loadingNote); boardSlot.hidden = false; }
     let timer;
     const pack = await Promise.race([
       loadEnginePack(getLanguage()),
@@ -688,6 +694,8 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     ]);
     clearTimeout(timer);
     boardLoading = false;
+    loadingNote.remove();
+    loadingNote = null;
     if (!boardSlot.isConnected || location.hash !== '#board') return;
     packFailed = pack.chemistry.length === 0;
     if (packFailed) { showPackMissing(); return; }
@@ -1007,6 +1015,7 @@ function renderForm(root, roomId) {
           _passOrdinal += 1;
           form.reset();                 // 화면에서 앞사람 값을 지운다
           renderForm(root, roomId);     // 순번 라벨 갱신(틀 값만 바뀐다)
+          root.querySelector('[data-role="birth"]')?.focus({ preventScroll: true }); // the redraw dropped the focus reset() set
           return;
         }
         // A3 dedup(P1): memberId 를 세션에 보존 → 새로고침·재스캔 시 재join 금지(중복 로스터 방지).
