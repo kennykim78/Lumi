@@ -115,7 +115,12 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   const bar = text('', 'v2-friend-talk__bar', 'div');
   if (hostBack) {
     showHead(false);
-    const back = button(hostBack.textContent, () => { showHead(true); hostBack.click(); }, 'back', 'v2-steps__back tap-hit');
+    const back = button(hostBack.textContent, () => {
+      const hadFocus = document.activeElement === back;
+      showHead(true); hostBack.click();
+      // This button leaves with the chat: keyboard focus goes to the head row's back button.
+      if (hadFocus) hostBack.focus?.({ preventScroll: true });
+    }, 'back', 'v2-steps__back tap-hit');
     back.setAttribute('aria-label', t('common.back')); bar.appendChild(back);
     if (hostBack.getAttribute?.('data-act') === 'back') back.setAttribute('data-act', 'back');
   }
