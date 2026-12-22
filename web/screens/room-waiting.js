@@ -137,14 +137,17 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   const openBtn = q('[data-act="openBoard"]');
   const gateNote = q('[data-role="needTwo"]');
   const dock = q('.room-waiting__dock');
+  // A room is mounted with no members before the first check answers: that is "not read yet", not "nobody".
+  let known = (ctx?.members || []).length > 0;
   const setGate = (enough) => {
     openBtn.setAttribute('aria-disabled', enough ? 'false' : 'true');
-    gateNote.hidden = enough;
+    gateNote.hidden = enough || !known;
     dock.dataset.alone = String(!enough);
-    if (enough) openBtn.removeAttribute('aria-describedby');
+    if (enough || !known) openBtn.removeAttribute('aria-describedby');
     else openBtn.setAttribute('aria-describedby', gateNote.id);
   };
   setGate((ctx?.members || []).length >= 2);
+  if (!known && countBadge) countBadge.textContent = t('common.loading');
   const toggleEl = q('[data-act="toggleSpicy"]');
   const knob = toggleEl ? toggleEl.querySelector('[data-role="knob"]') : null;
   const track = toggleEl ? toggleEl.querySelector('[data-role="track"]') : null;
@@ -162,6 +165,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
     if (!act || !container.contains(act)) return;
     if (act === openBtn && openBtn.getAttribute('aria-disabled') === 'true') {
       e.preventDefault();
+      if (!known) return;
       gateNote.hidden = false;
       gateNote.setAttribute('tabindex', '-1');
       gateNote.focus({ preventScroll: true });
@@ -182,6 +186,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
     update(next = {}) {
       const members = Array.isArray(next.members) ? next.members : [];
       const count = members.length;
+      known = true;
       setGate(count >= 2);
       const rosterHtml = rosterOf(members);
       if (rosterHost && rosterHost.renderedHtml !== rosterHtml) rosterHost.innerHTML = rosterHost.renderedHtml = rosterHtml;
