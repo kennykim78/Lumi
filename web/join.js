@@ -995,6 +995,8 @@ function renderForm(root, roomId) {
          *   「방을 찾을 수 없어요」가 한 줄 뜬다 — 그런데 딥링크 폼에는 **코드 입력칸도 홈 링크도 없어서**
          *   거기서 갈 데가 없다(막다른 길). `renderRoomGone` 은 이미 있다(재입장 경로용) — **이어만 준다.**
          *   ⚠️`room_full` 은 여기 안 든다. 방은 **살아 있다** — 사라짐 화면으로 보내면 거짓말이다. */
+        // Typed code: a wrong digit must not throw the form away ("room gone" is for links).
+        if (!roomId && isRoomGone(res)) return void form.showCodeError(joinErrorMessage(res));
         if (isRoomGone(res)) return void renderRoomGone(root, roomId, res.error);
         if (isError(res) || !res || !res.roomId) {
           // 에러코드별 구분 메시지(room_full/room_not_found/room_expired/invalid_birth/network).
