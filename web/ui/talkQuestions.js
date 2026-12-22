@@ -28,7 +28,8 @@ export const TALK_STYLES = `
 .talk .talk__now { align-self:flex-start; width:auto; max-width:100%; }
 .talk__top { padding:18px 10px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); min-width:0; }
 .talk__tag { padding:6px 10px; border-radius:999px; background:var(--situation-work); color:color-mix(in srgb, var(--color-text) 70%, var(--mascot-block-body)); font-size:12px; font-weight:600; }
-.talk__log, .talk__act { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.talk__log, .talk__act { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.talk__act[role="group"] { gap:8px; }
 .talk__past { display:flex; flex-direction:column; gap:12px; min-width:0; opacity:.75; }
 .talk__bubble { display:flex; align-items:flex-start; gap:8px; }
 .talk__act, .talk__bubble, .talk [data-talk-action="meaning"], .talk .talk-slip__risen { scroll-margin:12px 0 96px; }

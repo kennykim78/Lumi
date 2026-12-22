@@ -39,7 +39,10 @@
 .v2-steps--couple .v2-steps__head.v2-steps__head--talk:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 auto; }
 .v2-steps--couple[data-couple-start] .v2-skeleton__target-label,
 .v2-steps--couple[data-couple-start] .v2-skeleton__name-label,
-.v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target-title { font-size: 22px; line-height: 29px; }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target-help { color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .entry-couple__choice { border-radius: 16px; }
 .v2-steps--couple[data-couple-start] .v2-skeleton__target-input { border-color: var(--v2-line-default); min-height: 48px; padding-block: var(--space-sm); font-size: var(--type-body-size); line-height: var(--type-body-line); }
 .v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }
 .entry-couple__dice { align-self: center; border: 0; background: none; color: inherit; font: inherit; }

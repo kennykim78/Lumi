@@ -124,12 +124,12 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     mine(log, play.asked);
     for (const step of play.steps.slice(0, state.at)) {
       if (!(step.id in first)) continue;
-      bubble(log, step.question, speaker);
+      bubble(log, step.question, speaker, true);
       reply(step, first[step.id]);
     }
     if (state.view === 'chat') return;
     const cutAt = play.steps[state.at];
-    bubble(log, cutAt ? cutAt.question : play.tool.question, speaker);
+    bubble(log, cutAt ? cutAt.question : play.tool.question, speaker, true);
     if (cutAt || state.cut === 'tool') mine(log, t('v2friendtalk.seeNow'));
     else {
       log.appendChild(play.tool.picked(state.pick));
@@ -139,7 +139,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const worry = play.steps.find(row => row.id === play.worry);
     const asked = answers => {
       mine(log, frame.again);
-      bubble(log, worry.again || worry.question, speaker);
+      bubble(log, worry.again || worry.question, speaker, true);
       mine(log, worry.say(answers[worry.id]));
     };
     const done = state.view === 'again' ? rounds.length : rounds.length - 1;
