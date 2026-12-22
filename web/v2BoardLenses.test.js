@@ -442,3 +442,31 @@ test('board lenses: a date that cannot be a birth date is refused under its row'
     await s.close();
   }
 });
+
+test('board lenses: two people born on the same day keep their own names', { skip: noBrowser, timeout: 120000 }, async () => {
+  const s = await boardPage();
+  const { page } = s;
+  const faces = () => page.locator('.v2-board__faces').textContent();
+  const names = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('lumi:v2name')).map((k) => localStorage.getItem(k)));
+  const look = async (first, second) => {
+    await s.render();
+    await page.fill('#v2b-member1', '19920304');
+    await page.fill('#v2b-member2', '19920304');
+    await page.fill('#v2b-name1', first);
+    await page.fill('#v2b-name2', second);
+    await page.click('.v2-skeleton__go');
+    await page.waitForSelector('.v2-board__ask');
+  };
+  try {
+    await look('mina', 'jun');
+    assert.match(await faces(), /mina.*jun/);
+    await look('mina', '');
+    assert.match(await faces(), /mina.*사람 3/);
+    assert.deepEqual(await names(), ['mina'], 'the empty row does not forget the other name');
+    await look('', '');
+    assert.deepEqual(await names(), [], 'a cleared name is still forgotten');
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});

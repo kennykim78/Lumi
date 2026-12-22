@@ -23,7 +23,7 @@ import { judgePair } from '../../engine/judge.js';
 import { digitsToISO, isEligibleBirth, birthReason, birthErrorKey, birthInvalidDayInfo } from '../ui/birthField.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 /* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
-import { saveCallName, callNameOf } from '../callName.js';
+import { saveCallName, trimName } from '../callName.js';
 import {
   BOARD_LENSES, Q_BOARD, BOARD_PAIR, BOARD_ROLE, BOARD_WATCH, topPair, myPair, roleOf, watchPairs,
   BOARD_PACK, BOARD_PAIR_NONE, BOARD_ROLE_EVEN, BOARD_ROLE_LEAP_UNKNOWN, BOARD_SIGNAL, BOARD_INTERP, lensBand,
@@ -383,10 +383,12 @@ export function renderV2BoardLenses(person, when) {
     rows.forEach((r, i) => { fieldError(r.birth, refused[i]); });   // 줄마다 그 칸 · 읽힌 줄은 걷음
     if (refused.some(Boolean)) { revealFieldError(rows[refused.findIndex(Boolean)].birth); return; }   // ★첫 오류 줄 칸을 창 안으로 · 포커스(0366 §17-2 1)
     /* ★부르는 이름 — 기기 안에만 · ⛔아래 `allPairs` 는 **생일만** 받는다(03장 한 줄). */
-    births.forEach((b, i) => saveCallName(b, rows[i].name.value));
+    /* Names are stored by birth date: rows sharing a date must not wipe each other, and each face keeps its own row's name. */
+    const typed = rows.map((r) => trimName(r.name.value));
+    births.forEach((day) => saveCallName(day, typed.findLast((name, i) => name && births[i] === day) ?? null));
     /* ★부를 말 — 비면 자리 글자 「사람 N」(7g · N = 나를 1 로 센 자리). 「나」는 늘 「나」다. */
     const label = [t('v2steps.boardMe'),
-      ...births.map((b, i) => callNameOf(b) || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];
+      ...typed.map((name, i) => name || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];
     Promise.all([loadV2Pack(PACK), loadV2Pack(BOARD_PACK)]).then(([pack, boardPack]) => {
       out.replaceChildren();
       out.hidden = false;
