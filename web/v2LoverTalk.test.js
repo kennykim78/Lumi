@@ -9,6 +9,7 @@ import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { loverDeck } from './loverTalk.js';
 import { mountLoverTalk } from './screens/v2-lover-talk.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -24,7 +25,8 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/lover-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const rawPack = disk('content/ko/_talk/lover-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const pack = strictKeys(rawPack, Object.keys(rawPack), 'v2LoverTalk.pack');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-22', pairId = 'a|b';
 const self = stampOf(person, person.cal);
 const deck = loverDeck(pairId, when);

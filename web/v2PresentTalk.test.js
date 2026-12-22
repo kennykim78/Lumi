@@ -10,6 +10,7 @@ import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountPresentTalk } from './screens/v2-present-talk.js';
 import { daySticks } from './presentTalk.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -24,7 +25,8 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/present-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const rawPack = disk('content/ko/_talk/present-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const pack = strictKeys(rawPack, Object.keys(rawPack), 'v2PresentTalk.pack');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-22';
 const fortune = Object.fromEntries([['fragments', 'fortune'], ['actions', 'actions'], ['lucky', 'lucky'], ['chemistry', 'chemistry'], ['timeline', 'timeline']]
   .map(([key, name]) => [key, disk(`content/ko/${name}.json`)]));
