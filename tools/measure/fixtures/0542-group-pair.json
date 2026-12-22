@@ -3,6 +3,78 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "      if (isError(room)) { // only a gone room gets past the check above\n        handle.stop();\n        clearActiveParty();\n        replaceWithExpiredRoom(slot.closest?.('section') ?? slot);\n        return;\n      }\n      if (retryHadFocus) moduleHost.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n",
+        "      if (!room || isError(room) || !Array.isArray(room.members)) return;\n"
+      ],
+      [
+        "      const retryHadFocus = typeof document !== 'undefined' && connBanner.el.contains?.(document.activeElement);\n",
+        ""
+      ],
+      [
+        "  const handle = startPolling(async () => {\n    const room = await getRoom(roomId);\n    // A failed get counts toward the retry banner; only \"room gone\" ends the polling.\n    const gone = isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired');\n    if (!gone && (!room || isError(room) || !Array.isArray(room.members))) {\n      throw new Error('party: roster unavailable');\n    }\n    return room;\n  }, {\n",
+        "  const handle = startPolling(() => getRoom(roomId), {\n"
+      ],
+      [
+        "/** Swaps a dead room screen for the create form, says why, and focuses its first control. */\nfunction replaceWithExpiredRoom(node) {\n  const next = renderPartyCreate();\n  const why = el('p', 'form-note', t('party.resumeExpired'));\n  why.setAttribute('role', 'alert');\n  next.prepend(why);\n  node.replaceWith(next);\n  next.querySelector?.('button, input, select, a[href]')?.focus({ preventScroll: true });\n}\n\n",
+        ""
+      ],
+      [
+        "      syncGate();\n      cta.focus?.({ preventScroll: true });\n      note.hidden = false;\n",
+        "      syncGate();\n      note.hidden = false;\n"
+      ],
+      [
+        "      if (ageNote) { creating = false; syncGate(); cta.focus?.({ preventScroll: true }); note.hidden = false; note.textContent = ageNote; return; }\n",
+        "      if (ageNote) { creating = false; syncGate(); note.hidden = false; note.textContent = ageNote; return; }\n"
+      ],
+      [
+        "        cta.focus?.({ preventScroll: true });\n",
+        ""
+      ],
+      [
+        "      resumeBtn.focus?.({ preventScroll: true });\n",
+        ""
+      ],
+      [
+        "      replaceWithExpiredRoom(wrap);\n",
+        "      wrap.replaceWith(renderPartyCreate());\n"
+      ],
+      [
+        "      clearActiveParty();\n      // 만료 → 곧바로 생성 폼으로 교체(막다른 길 방지).\n",
+        "      clearActiveParty();\n      note.hidden = false;\n      note.textContent = t('party.resumeExpired');\n      resumeBtn.hidden = true;\n      newBtn.hidden = true;\n      // 만료 → 곧바로 생성 폼으로 교체(막다른 길 방지).\n"
+      ],
+      [
+        "    opener = typeof document === 'undefined' ? null : document.activeElement;\n",
+        ""
+      ],
+      [
+        "    if (opener?.isConnected) opener.focus({ preventScroll: true });\n",
+        ""
+      ],
+      [
+        "  let opener = null; // the control that opened the report; focus returns to it\n",
+        ""
+      ],
+      [
+        "    // Same guard as revealCoupleEntry; pressing the form button again re-reads the same inputs.\n    if (situation === 'bond' && !(await loadScenarioPack(getLanguage()))) {\n      // The result view is still hidden here: reveal it first, then put the message in it.\n      rv.reveal(`${rawA.nickname} × ${rawB.nickname} · ${situationLabel(situation) || t('couple.title')}`);\n      showScenarioMissing(resultSlot, () => cta.click());\n      return;\n    }\n\n",
+        ""
+      ],
+      [
+        "      // No room was made: unlock the form so it can be submitted again.\n      onFail: () => { softStarted = false; softBtn.disabled = false; inputB.el.hidden = false; },\n",
+        ""
+      ],
+      [
+        "  // Bond cards come from scenario.json: without it, say so and offer a retry, before memo() can keep an empty result.\n  if (situation === 'bond' && !(await loadScenarioPack(getLanguage()))) {\n    showScenarioMissing(resultSlot, () =>\n      revealCoupleEntry({ pa, pb, rawA, rawB, situation, chapter, rv, resultSlot, displayOnly }));\n    return;\n  }\n",
+        ""
+      ],
+      [
+        "    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n    retry.type = 'button';\n    retry.addEventListener('click', () => {\n      retry.disabled = true;\n      startSoftLock(self, resultSlot, situation, selfDisplay, opts);\n    });\n    const back = opts.onBack ? el('button', 'btn btn--ghost tap', t('common.backToForm')) : null;\n    if (back) {\n      back.type = 'button';\n      back.addEventListener('click', () => { opts.onFail?.(); opts.onBack(); });\n    }\n    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n    retry.focus();\n",
+        "    resultSlot.replaceChildren(note);\n"
+      ],
+      [
+        "function showScenarioMissing(resultSlot, onRetry) {\n  const note = el('p', 'form-note', t('v2steps.packMissing'));\n  note.setAttribute('role', 'alert');\n  const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n  retry.type = 'button';\n  retry.addEventListener('click', () => {\n    retry.disabled = true;\n    onRetry();\n  });\n  resultSlot.replaceChildren(note, retry);\n  retry.focus();\n}\n\n",
+        ""
+      ],
+      [
         "              renderCreateForm(); // ★바꾼 값이 그 자리에 보인다(0156)\n              formHost.querySelector?.('[data-act=\"editNickname\"]')?.focus({ preventScroll: true });\n",
         "              renderCreateForm(); // ★바꾼 값이 그 자리에 보인다(0156)\n"
       ],
@@ -99,7 +171,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "52bee01df8286b8838b264758a9f8d31edfa5e98e42b4e44cfdd0062a2daf415"
+    "afterSha256": "2ec341f7d9d942ef607740632b1ac05b7e5b7a5cb425ec753204a96cdf4bb9c8"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -179,6 +251,18 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        "  max-width: 100%;\n  min-width: 0;\n  padding-inline: var(--space-sm);\n",
+        ""
+      ],
+      [
+        "  flex: 1 1 7em;\n  min-width: min-content;\n",
+        "  flex: 1;\n  min-width: 0;\n"
+      ],
+      [
+        ".report-tldr__callout .action-ment-card {\n  flex-wrap: wrap;\n}\n",
+        ""
+      ],
+      [
         "#app div:has(> [data-act=\"filter\"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }\n\n/* Headings that receive focus after a join step. */\nh1[tabindex=\"-1\"]:focus, h2[tabindex=\"-1\"]:focus { outline: none; }\n\n/* 240px: group room waiting screens and join form. */\n@media (max-width: 279px) {\n  #app .party-roster__head { flex-wrap: wrap; }\n  #app .party-roster__name { white-space: normal; overflow-wrap: anywhere; }\n  #app .room-create__body div > span { white-space: nowrap; }\n  #app .room-waiting__body > div:first-child { padding-inline: var(--space-sm) !important; }\n  #app .room-waiting [data-region=\"qr\"] { box-sizing: border-box; max-width: 100%; }\n  #app .room-waiting [data-region=\"qr\"] canvas { display: block; max-width: 100%; height: auto; }\n  #app .join-form [data-role=\"birth\"] { font-size: var(--type-h2-size) !important; }\n}\n",
         "#app div:has(> [data-act=\"filter\"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }\n"
       ],
@@ -215,7 +299,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "d9a4ca9573a648df8875caf84df605a4e47fd40e3317cb2e21ae728089e48920"
+    "afterSha256": "6472db93250c3727509f0dc2283deda5662ff5986cc50b7738ce254025978953"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
@@ -317,10 +401,36 @@
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
     "reverse": [
       [
+        "      // Disabling the button dropped focus to body; give it back once it is usable again.\n      if (!busy && joinBtn && !joinBtn.disabled && typeof document !== 'undefined' && document.activeElement === document.body) {\n        joinBtn.focus({ preventScroll: true });\n      }\n",
+        ""
+      ],
+      [
         "  const joinBtn = q('[data-act=\"join\"]');\n  for (const input of [codeInput, birthInput, nickInput]) {\n    input?.addEventListener('keydown', (event) => {\n      if (event.key !== 'Enter' || event.isComposing) return;\n      event.preventDefault();\n      joinBtn?.click();\n    });\n  }\n  let busy = false;\n",
         "  const joinBtn = q('[data-act=\"join\"]');\n  let busy = false;\n"
       ]
     ],
-    "afterSha256": "91136b0ce7ce0650dcc8086b32452d7acd104a1caf807afaeddaa439aa02bd59"
+    "afterSha256": "0f0a055ad74f5914be62de96a426f98cfaf690ce1ec9c959430306a459ada92e"
+  },
+  "web/screens/v2-couple-steps.js": {
+    "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
+    "reverse": [
+      [
+        "      if (fromForm && !room) focusStepHeading(q);\n",
+        ""
+      ],
+      [
+        "          if (fromForm || fromPicker) {\n            const heading = ['.v2-today-result__heading', '.v2-step__q']\n              .flatMap((sel) => Array.from(steps.querySelectorAll?.(sel) || []))\n              .find((node) => !node.closest?.('[hidden]'));\n            focusStepHeading(heading);\n            heading?.scrollIntoView?.({ block: 'nearest' });\n          }\n",
+        ""
+      ],
+      [
+        "        const fromPicker = typeof document !== 'undefined' && !!picker.contains?.(document.activeElement);\n",
+        ""
+      ],
+      [
+        "      /* Keyboard: the focused control is about to be hidden, so focus moves to what replaces it. */\n      const fromForm = typeof document !== 'undefined' && !!form.contains?.(document.activeElement);\n",
+        ""
+      ]
+    ],
+    "afterSha256": "7897e7c78398060a297b4371651c89dac6093f636493997892086506387a94c8"
   }
 }
