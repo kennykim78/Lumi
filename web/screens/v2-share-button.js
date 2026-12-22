@@ -6,7 +6,7 @@
 //   결과 shared = 토스트 feedback.shared · downloaded = 토스트 feedback.saved · cancelled = 토스트 0.
 //   ⛔shareTitle · shareText 를 넘기지 않는다(시트에 글자 · 링크가 같이 나가는 길 0 · 이미지 하나).
 //   ⛔api/share.php 0 · 서버 쓰기 0 · 저장 0 · 계측 0(K-016 전 · web/analytics.js import 0 · v1 today_share · trackCardShareTap 재사용 0).
-// ★일하는 동안 disabled + aria-busy(두 번 눌러 이미지 둘 · 시트 둘 0). 실패(던짐)는 화면에 아무 글자도 안 띄운다 — 버튼만 살린다.
+// ★일하는 동안 disabled + aria-busy(두 번 눌러 이미지 둘 · 시트 둘 0). 실패(던짐) = 토스트 share.failed(던진 글자는 0) + 버튼 살림.
 // ★받는 손 = 문장 하나 + 날짜 하나뿐이다. 사람 · 트레이스 · 결과 객체를 받을 자리가 없다(프라이버시 · 16f 표).
 //
 // ⚠️이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가 backtick 을 문자열 구분자로 읽는다.
@@ -83,7 +83,8 @@ export function v2ShareButton(kind, sentence, date) {
       if (result === 'shared') deps.toast(t('feedback.shared'));
       else if (result === 'downloaded') deps.toast(t('feedback.imageDownloaded'));
     } catch {
-      /* 화면에 던진 글자를 띄우지 않는다(OPEN-1 (113) ⓑ · 불변 #2) — 버튼만 다시 살린다. */
+      // Never show the thrown text; say it failed and to try again (the button stays). A user cancel is not an error.
+      deps.toast(t('share.failed'));
     } finally {
       btn.disabled = false;
       btn.removeAttribute('aria-busy');
