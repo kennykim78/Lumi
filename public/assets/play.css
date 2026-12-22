@@ -83,7 +83,51 @@
 .play-root .tog.on::after { left: auto; right: 3px; }
 
 /* Hold to see (frame 16). touch-action and user-select keep a long press from scrolling or selecting. */
-.play-root .hold { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 330px; padding: 24px 16px; border: 2px dashed var(--primary); background: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.play-root .hold { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 330px; padding: 24px 16px; border: 2px dashed var(--primary); border-radius: 26px; background: var(--primary-soft); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.play-root .hold b { font-size: 18px; line-height: 27px; font-weight: 600; }
+.play-root.phone--night .hold { border-color: var(--illus-number-mark); background: none; color: var(--on-primary); }
+.play-root .hold > svg { animation: play-float 3s ease-in-out infinite; }
+@keyframes play-float { 0%, 100% { transform: none; } 50% { transform: translateY(-5px) rotate(1.5deg); } }
+
+/* Answer tiles (frame 7). */
+.play-root .pics { display: grid; gap: 8px; }
+.play-root .pics--3 { grid-template-columns: repeat(3, 1fr); }
+.play-root .pics--2 { grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .pics button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; min-height: 116px; padding: 14px 4px 10px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); font-size: 14px; line-height: 19px; }
+.play-root .pics--2 button { min-height: 118px; justify-content: center; font-size: 15px; }
+.play-root .pics button svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .pics button:nth-child(2) svg { animation-delay: 1s; }
+.play-root .pics button:nth-child(3) svg { animation-delay: 2s; }
+.play-root .pics button:nth-child(4) svg { animation-delay: 3s; }
+.play-root .pics button:nth-child(5) svg { animation-delay: 4s; }
+.play-root .pics button:nth-child(6) svg { animation-delay: 5s; }
+
+/* Drum roll (frame 48). */
+.play-root :is(.tw, .st1, .st2) { transform-box: fill-box; }
+.play-root .tw { animation: play-tw 3.2s ease-in-out var(--d) infinite; }
+.play-root .st1 { transform-origin: 0 0; animation: play-stick .36s ease-in-out infinite alternate; }
+.play-root .st2 { transform-origin: 100% 0; animation: play-stick2 .36s ease-in-out -.36s infinite alternate; }
+@keyframes play-tw { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes play-stick { to { transform: rotate(-13deg); } }
+@keyframes play-stick2 { to { transform: rotate(13deg); } }
+
+/* Joint flip (frames 95, 96). */
+.play-root .four { display: flex; justify-content: center; gap: 12px; }
+.play-root .four svg { animation: play-float 2.4s ease-in-out infinite; }
+.play-root .four > :nth-child(2) svg { animation-delay: .2s; }
+.play-root .four > :nth-child(3) svg { animation-delay: .4s; }
+.play-root .four > :nth-child(4) svg { animation-delay: .6s; }
+.play-root .plays { display: flex; justify-content: center; gap: 14px; }
+.play-root .plays span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; }
+.play-root .plays b { font-weight: 600; }
+.play-root .plays .out svg { opacity: .35; filter: grayscale(1); }
+.play-root .plays .out b { color: var(--muted); text-decoration: line-through; }
+
+/* Wheel (frame 157). The mockup only rocks it; the turn to the picked slice is added. */
+.play-root .wheel { --turn: 0deg; }
+.play-root .wheel-turn { transform-box: view-box; transform-origin: 130px 140px; transition: transform 3s cubic-bezier(.2, .7, .2, 1); }
+.play-root .wheel--spin .wheel-turn { transform: rotate(var(--turn)); }
+.play-root .wheel--spin .rock { animation: none; }
 
 /* Idle motion of the art (art/base.js). `--d` staggers a piece; the art sets it inline. */
 .play-root { --d: 0s; }

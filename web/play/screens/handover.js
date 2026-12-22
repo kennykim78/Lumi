@@ -9,6 +9,20 @@ const endsInConsonant = name => {
   return code >= 0 && code < 11172 && code % 28 !== 0;
 };
 
+/** Whose turn it is, at the right of the header. `at` counts from 1. */
+export function whoTag({ doc, t, name, seat, at, total }) {
+  const tag = doc.createElement('span');
+  tag.className = 'tag tag--who';
+  tag.setAttribute('aria-label', t('turn.label', { name, n: at, total }));
+  const who = doc.createElement('span');
+  who.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 24 });
+  const count = doc.createElement('span');
+  count.textContent = t('turn.count', { n: at, total });
+  tag.appendChild(who);
+  tag.appendChild(count);
+  return tag;
+}
+
 /**
  * @param {object} options
  * @param {object} options.shell mounted play shell
@@ -31,15 +45,8 @@ export function showHandover({ shell, pack, title, name, seat, at = seat + 1, to
     return node;
   };
 
-  const tag = el('span', 'tag tag--who');
-  tag.setAttribute('aria-label', t('turn.label', { name, n: at, total }));
-  const who = el('span');
-  who.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 24 });
-  tag.appendChild(who);
-  tag.appendChild(el('span', '', t('turn.count', { n: at, total })));
-
   shell.show({
-    title, tag, onBack,
+    title, tag: whoTag({ doc, t, name, seat, at, total }), onBack,
     paint(body, foot, screen) {
       body.className = 'body body--mid';
       const art = el('div', 'art');

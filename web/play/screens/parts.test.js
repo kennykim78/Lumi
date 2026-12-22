@@ -7,6 +7,11 @@ import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
 import { showHandover } from './handover.js';
 import { showHold, HOLD_OPEN_MS } from './hold.js';
+import { showTiles } from './tiles.js';
+import { showDrum } from './drum.js';
+import { showFlip, playsRow } from './flip.js';
+import { showWheel, SPIN_MS } from './wheel.js';
+import { drumArt, cardBack, wheelArt } from '../art/parts.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -170,6 +175,137 @@ test('reduced motion: the same behaviour, and play.css stops every animation', t
   const css = read('../../../public/assets/play.css');
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.play-root, \.play-root \*[^{]*\{ animation: none !important/);
   assert.match(css, /\.play-root \.hold \{[^}]*touch-action: none/);
+});
+
+const words = root => root.all(() => true).map(n => n.textContent).filter(Boolean);
+
+test('frame 7: the answer tiles hide the moment one is pressed', () => {
+  const s = mount(), picked = [];
+  showTiles({
+    shell: s.shell, pack, doc: s.doc, title: 'T', seat: 2, total: 4, name: '현우', question: 'QUESTION',
+    options: ['A-ONE', 'B-TWO', 'C-THREE', 'D-FOUR'].map(label => ({ label, art: '<svg></svg>' })),
+    onPick: index => picked.push([index, s.dom().includes('B-TWO'), s.dom().includes('QUESTION')]),
+    onSkip: () => picked.push('skip'),
+  });
+  assert.ok(s.cls('pics--2'));
+  assert.ok(s.cls('tag--who'));
+  assert.equal(s.cls('quiet').textContent, '이 질문은 넘어갈게요');
+  const tile = s.cls('pics').children[1], skip = s.cls('quiet');
+  tile.click(); tile.click(); skip.click();
+  assert.deepEqual(picked, [[1, false, false]]);
+});
+
+test('frame 7: three choices use three columns, and skipping hides the question too', () => {
+  const s = mount(), seen = [];
+  showTiles({
+    shell: s.shell, pack, doc: s.doc, title: 'T', seat: 0, total: 3, name: '지우', question: 'QUESTION',
+    options: ['a', 'b', 'c'].map(label => ({ label, art: '' })), onPick: () => seen.push('pick'),
+    onSkip: () => seen.push(s.dom().includes('QUESTION')),
+  });
+  assert.ok(s.cls('pics--3'));
+  s.cls('quiet').click();
+  assert.deepEqual(seen, [false]);
+});
+
+test('frame 48: the drum roll is a night screen that holds no answer and opens once', () => {
+  const s = mount(), opened = [];
+  showDrum({ shell: s.shell, pack, doc: s.doc, title: 'T', line: 'LINE', openLabel: 'OPEN', onOpen: () => opened.push(1) });
+  assert.ok(s.shell.root.className.includes('phone--night'));
+  assert.equal(s.shell.root.querySelector('h3').textContent, '두구두구두구!');
+  assert.equal(s.cls('art').getAttribute('aria-label'), '북을 두드리며 결과를 기다리는 그림');
+  assert.ok(s.cls('art').innerHTML.includes('class="st1"'));
+  s.cls('btn').click(); s.cls('btn').click();
+  assert.equal(opened.length, 1);
+});
+
+test('frame 95: card backs only, then one press turns them all', () => {
+  const s = mount(), flips = [];
+  showFlip({ shell: s.shell, pack, doc: s.doc, title: 'T', art: '<svg data-prize></svg>', count: 4, onFlip: () => flips.push(1) });
+  const cards = s.cls('four').children;
+  assert.equal(cards.length, 4);
+  assert.equal(new Set(cards.map(c => c.innerHTML)).size, 1, 'the backs tell nothing');
+  assert.equal(s.shell.root.querySelector('h3').textContent, '모두 냈어요!');
+  assert.equal(s.cls('btn').textContent, '한꺼번에 뒤집을게요!');
+  s.cls('btn').click(); s.cls('btn').click();
+  assert.equal(flips.length, 1);
+});
+
+test('frame 96: the turned cards in a row, with the ones that are out', () => {
+  const s = mount();
+  const row = playsRow({ doc: s.doc, players: [{ name: '지우', art: '<svg></svg>', out: true }, { name: '서연', art: '<svg></svg>' }] });
+  assert.equal(row.className, 'plays');
+  assert.deepEqual(row.children.map(c => c.className), ['out', '']);
+  assert.deepEqual(words(row), ['지우', '서연']);
+});
+
+function wheel(extra = {}, pick = 1) {
+  const env = mount(extra), done = [];
+  showWheel({
+    shell: env.shell, pack, doc: env.doc, title: 'T', heading: 'HEAD', text: 'TEXT', spinLabel: 'SPIN',
+    icons: ['<svg data-i="0"></svg>', '<svg data-i="1"></svg>', '<svg data-i="2"></svg>', '<svg data-i="3"></svg>'],
+    pick, onDone: index => done.push(index),
+  });
+  return { ...env, done };
+}
+
+test('frame 157: four slices as drawn in the mockup, with the pointer outside the turning part', () => {
+  const art = wheelArt(['<svg></svg>', '<svg></svg>', '<svg></svg>', '<svg></svg>']);
+  assert.ok(art.includes('M130 140L130.0 20.0A120 120 0 0 1 250.0 140.0Z'));
+  assert.ok(art.includes('translate(165.15 58.85)'));
+  assert.ok(art.includes('translate(54.85 169.15)'));
+  assert.match(art, /<\/g><\/g><path d="M114 4h32l-16 32Z" fill="var\(--primary\)"\/><\/svg>$/);
+  assert.throws(() => wheelArt(['<svg></svg>']), /slices/);
+});
+
+test('the wheel lands the given slice under the pointer, then reports it once', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const s = wheel();
+  assert.equal(s.cls('wheel').getAttribute('aria-label'), '돌림판');
+  s.cls('btn').click(); s.cls('btn').click();
+  const turn = Number(/--turn:(\d+)deg/.exec(s.cls('wheel').getAttribute('style'))[1]);
+  assert.equal((turn + 135) % 360, 0, 'the middle of slice 1 (135 degrees) ends at the top');
+  assert.ok(s.cls('wheel').className.includes('wheel--spin'));
+  t.mock.timers.tick(SPIN_MS - 1);
+  assert.deepEqual(s.done, []);
+  t.mock.timers.tick(1);
+  assert.deepEqual(s.done, [1]);
+});
+
+test('dispose during a spin: nothing is reported', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const s = wheel();
+  s.cls('btn').click();
+  s.shell.dispose();
+  t.mock.timers.tick(SPIN_MS);
+  assert.deepEqual(s.done, []);
+});
+
+test('reduced motion: the wheel reports at once, and the parts add no animation the rule misses', () => {
+  const s = wheel({ matchMedia: () => ({ matches: true }) }, 3);
+  s.cls('btn').click();
+  assert.deepEqual(s.done, [3]);
+  assert.doesNotMatch(read('../../../public/assets/play.css'), /animation[^;{}]*!important(?<!none !important)/);
+});
+
+test('the extra art uses tokens only, closes its tags and has no ids', () => {
+  const tokens = read('../../../public/assets/play-tokens.css');
+  for (const art of [drumArt(), cardBack(), wheelArt(['', ''])]) {
+    const stack = [];
+    for (const [, close, name, self] of art.matchAll(/<(\/?)([a-zA-Z]+)[^<>]*?(\/?)>/g)) {
+      if (close) assert.equal(stack.pop(), name);
+      else if (!self) stack.push(name);
+    }
+    assert.deepEqual(stack, []);
+    assert.doesNotMatch(art, /\sid="|url\(|#[0-9a-fA-F]{3}|undefined|NaN/);
+    for (const [, name] of art.matchAll(/var\((--[a-z0-9-]+)\)/g)) if (name !== '--d') assert.ok(tokens.includes(`${name}:`), name);
+  }
+});
+
+test('play.css has the mockup rules of the parts', () => {
+  const css = read('../../../public/assets/play.css');
+  assert.match(css, /\.play-root \.hold \{[^}]*border-radius: 26px; background: var\(--primary-soft\)/);
+  assert.match(css, /\.play-root \.hold > svg \{ animation: play-float 3s/);
+  for (const name of ['play-float', 'play-tw', 'play-stick', 'play-stick2']) assert.ok(css.includes(`@keyframes ${name} `), name);
 });
 
 test('all words are plain', () => {
