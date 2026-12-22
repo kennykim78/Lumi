@@ -93,6 +93,25 @@ test('compatibility form: pressing start again keeps one message, and retry read
   await ctx.close();
 });
 
+test("their today: one message however often the form is sent, and retry keeps the input", async () => {
+  const { ctx, page, net, errors } = await open('#/v2/curious', 'step');
+  await page.fill('.v2-skeleton__target-input', '19950321');
+  await page.click('.v2-skeleton__go');
+  await oneMessage(page);
+  await page.click('.v2-skeleton__go');
+  await page.waitForTimeout(600);
+  await oneMessage(page);
+  assert.equal(await page.inputValue('.v2-skeleton__target-input'), '1995.03.21');
+  net.down = false;
+  await page.click(RETRY);
+  await page.waitForSelector('.v2-step__signal0');
+  assert.equal(await page.locator(RETRY).count(), 0);
+  assert.equal(await page.getByText(KO.v2steps.packMissing).count(), 0);
+  await page.waitForFunction(() => document.activeElement?.matches('.v2-step__signal0'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test("today's friend chat after a reload: retry brings the chat back, not the start", async () => {
   const { ctx, page, net, errors } = await open('#/couple', 'tarot', false);
   await start(page, 'friend');

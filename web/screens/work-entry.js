@@ -14,9 +14,10 @@ import { flag, v2ArtStyle, v2ArtRun } from '../flags.js';
 //   selfInitial  string  내 아바타 이니셜
 //   selfName     string  표시명
 //   selfBirth    string  표시용 생년월일 "1990. 02. 17"
+//   loadFailed   boolean drawer text failed to load: keeps the frame and back, shows message and retry
 //
 // mountWorkEntry(container, ctx, handlers): innerHTML → data-act 배선.
-//   handlers = { onBack, onEditInfo, onSelectFocus(key, active, tags), onSubmit(tags) }.
+//   handlers = { onBack, onEditInfo, onSelectFocus(key, active, tags), onSubmit(tags), onRetry() }.
 
 import { t } from '../i18nClient.js';
 import { sectionIcon } from '../ui/sectionIcon.js';
@@ -66,7 +67,7 @@ function compactHtml(drawers) {
     const school = d.key === 'school';
     const chip = school ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);
     return `<div data-drawer="${esc(d.key)}" data-group="${school ? 'school' : 'work'}"${school ? ' hidden' : ''}>
-              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;"><span data-icon="${DRAWER_ICON[d.key]}" aria-hidden="true" style="flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);"></span><span style="flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
+              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;column-gap:clamp(6px,3.2vw,12px);min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;"><span data-icon="${DRAWER_ICON[d.key]}" aria-hidden="true" style="flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);"></span><span style="flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
               <div id="drawer-${esc(d.key)}" data-role="inside" hidden>
                 <div style="display:flex;flex-direction:column;gap:8px;padding:14px 0 6px;">
                   ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}
@@ -124,11 +125,17 @@ export function workEntryHtml(ctx) {
     (ch) =>
       `<button type="button" class="act-reset tap-hit" data-focus="${ch.key}" aria-pressed="false" style="${CHIP_OFF}">${t(ch.labelKey)}</button>`
   ).join('');
-  const drawers = Array.isArray(c.drawers) && c.drawers.length ? c.drawers : null;
-  const title = drawers ? t('scenario.drawer.title') : t('entry.work.title');
+  const failed = c.loadFailed === true; // drawer text did not load: same frame, message and retry
+  const drawers = !failed && Array.isArray(c.drawers) && c.drawers.length ? c.drawers : null;
+  const drawerFrame = failed || !!drawers;
+  const title = drawerFrame ? t('scenario.drawer.title') : t('entry.work.title');
   const helpKey = drawers ? 'scenario.drawer.help' : 'today.workEntryHelp';
-  const intro = drawers ? '' : `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('today.introWork')}</div>`;
-  const body = drawers
+  const intro = drawerFrame ? '' : `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('today.introWork')}</div>`;
+  const help = failed ? '' : `<p class="t-body t-muted" data-copy-help="${helpKey}">${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p>`;
+  const body = failed
+    ? `<p class="form-note" role="alert">${t('v2steps.packMissing')}</p>
+          <button type="button" data-act="retry" class="btn btn--primary tap">${t('common.retry')}</button>`
+    : drawers
     ? drawersHtml(drawers)
     : `<div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:8px;">${t('entry.work.focusLabel')} <span style="color:var(--color-text-faint);">${t('common.optional')}</span></div>
@@ -137,10 +144,10 @@ export function workEntryHtml(ctx) {
           <button data-act="submit" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('entry.work.reveal')}</button>`;
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-work),rgba(229,232,241,0));padding:30px 24px 8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${drawers ? t('home.four.work') : t('entry.work.tag')}</span><span style="width:18px;"></span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--color-text-muted);">${drawerFrame ? t('home.four.work') : t('entry.work.tag')}</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
             <span style="position:relative;width:58px;height:58px;flex:none;display:inline-block;"><svg viewBox="0 0 54 54" width="58" height="58" role="img" aria-hidden="true"><rect x="26" y="2" width="2" height="8" fill="var(--mascot-block-body)"/><circle cx="27" cy="4" r="4" fill="var(--mascot-star)"/><rect x="8" y="11" width="38" height="38" rx="13" fill="var(--mascot-block-body)"/><circle cx="20.5" cy="27.5" r="2.5" fill="var(--mascot-block-ink)"/><circle cx="33.5" cy="27.5" r="2.5" fill="var(--mascot-block-ink)"/><rect x="22" y="35" width="10" height="2" rx="1" fill="var(--mascot-block-ink)"/></svg></span>
-            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${title}</h1>${intro}<p class="t-body t-muted" data-copy-help="${helpKey}">${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p></div>
+            <div style="text-align:center;"><h1 style="font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;">${title}</h1>${intro}${help}</div>
           </div>
         </div>
         <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
@@ -181,6 +188,14 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
   };
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="editInfo"]', handlers.onEditInfo);
+  const retry = ctx?.loadFailed ? container.querySelector('[data-act="retry"]') : null;
+  if (retry) {
+    retry.addEventListener('click', () => {
+      retry.disabled = true;
+      handlers.onRetry?.();
+    });
+    retry.focus?.();
+  }
 
   // 서랍 — 한 번에 하나만 열린다. 「자세한 결과 보기」는 그 태그로 기존 제출 길을 탄다.
   const drawers = container.querySelectorAll('[data-drawer]');
