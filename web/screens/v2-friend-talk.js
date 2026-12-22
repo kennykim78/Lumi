@@ -26,9 +26,9 @@ const STYLES = `
 .v2-friend-talk__bubble { display:flex; align-items:flex-start; gap:8px; max-width:94%; scroll-margin-top:80px; }
 .v2-friend-talk__bubble svg { flex-shrink:0; }
 .v2-friend-talk__bubble p, .v2-friend-talk__bubble h3 { min-width:0; margin:0; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; padding:10px 14px; background:var(--color-surface); font-size:16px; font-weight:400; line-height:1.6; }
-.v2-friend-talk .v2-friend-talk__answer { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
+.v2-friend-talk .v2-friend-talk__answer { align-self:flex-end; max-width:min(100%,max(80%,16em)); padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
 .v2-friend-talk__active { scroll-margin:80px 0 96px; }
-.v2-friend-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }
+.v2-friend-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:28px; font-size:16px; line-height:1.4; }
 .v2-friend-talk .btn--primary { color:var(--color-on-primary); font-weight:700; }
 .v2-friend-talk .btn--line { display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); font-weight:500; text-align:center; }
 .v2-friend-talk .btn--text { min-height:44px; border:0; background:transparent; color:var(--color-text-muted); font-weight:500; }
@@ -64,9 +64,9 @@ const STYLES = `
 .v2-friend-talk__block[data-friend-block="kept"], .v2-friend-talk__block[data-friend-block="nudge"] { gap:8px; border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
 .v2-friend-talk__block[data-friend-block="kept"] h3 { color:var(--color-accent-warm); font-size:13px; }
 .v2-friend-talk__grade { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
-.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 130px; min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }
-.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; }
-.v2-friend-talk__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; }
+.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 max(130px,6em); min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }
+.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:max(76px,4.75em); aspect-ratio:1; border-radius:50%; }
+.v2-friend-talk__ring strong { display:grid; place-items:center; width:calc(100% - 16px); aspect-ratio:1; border-radius:50%; background:var(--color-surface); font-size:22px; }
 .v2-friend-talk__job { display:flex; align-items:center; gap:12px; }
 .v2-friend-talk__block .v2-friend-talk__job p { min-width:0; font-size:17px; font-weight:700; line-height:1.45; }
 .v2-friend-talk .v2-friend-talk__choice[data-friend-action^="msg-"] { padding:8px 14px; font-size:15px; }

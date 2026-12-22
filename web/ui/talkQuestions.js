@@ -38,8 +38,8 @@ export const TALK_STYLES = `
 .talk__me { align-self:flex-end; max-width:90%; background:var(--color-surface-alt); }
 .talk__choice { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:13px 14px; text-align:left; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
 .talk [aria-pressed="true"] { outline:2px solid var(--color-primary); background:var(--color-surface-alt); }
-.talk__pics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.talk__days { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.talk__pics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6em),1fr)); gap:8px; }
+.talk__days { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5em),1fr)); gap:4px; }
 .talk__pics .talk__choice, .talk__days .talk__choice { align-items:center; text-align:center; padding:12px 4px; font-size:14px; }
 .talk__days .talk__choice { padding:12px 0; }
 .talk__icon { flex-shrink:0; fill:none; stroke:var(--color-primary); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
@@ -48,7 +48,9 @@ export const TALK_STYLES = `
 .talk__ends span { flex:1; min-width:0; text-align:center; }
 .talk__ends span:first-child { text-align:left; }
 .talk__ends span:last-child { text-align:right; }
-.talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.talk__tones { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,3.5em),1fr)); gap:8px; }
+/* Large text wraps a button to several lines: a full pill would cut the text. Same look up to 56px tall. */
+.talk .btn { border-radius:28px; padding-top:6px; padding-bottom:6px; }
 .talk__tones .talk__choice { align-items:center; justify-content:center; text-align:center; padding:10px 2px; font-size:15px; }
 .talk .btn:disabled { border-color:var(--color-border); background:var(--color-surface-alt); color:var(--color-text-muted); opacity:1; cursor:default; }
 .talk__block { display:flex; flex-direction:column; gap:8px; padding:18px 14px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); min-width:0; }
