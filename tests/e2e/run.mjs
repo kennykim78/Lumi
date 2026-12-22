@@ -204,14 +204,12 @@ try {
 
   // 3) 결정론 입력(고정 상대 생일) → 다음 → 걸음. 관계는 진입 화면의 탭이 고르므로 따로 묻는 화면이 없다.
   await page.locator('.v2-skeleton__target-input').fill('1993.11.08');
+  // The steps are only the fallback of the friend chat: hand it an unusable pack once.
+  await page.route('**/friend-talk.json*', (route) => route.fulfill({ contentType: 'application/json', body: '{}' }), { times: 1 });
   await page.locator('.v2-skeleton__go').click();
 
   // 4) v2 궁합 걸음 렌더(엔진 judgeCouple ↔ UI 경계) — 걸음 4개가 정해진 순서로 서고 각 걸음에 글이 있다.
   //    (v1 의 chem-score 정수[0..100] 는 이 길에 없다 — v2 는 점수가 아니라 걸음·밴드를 낸다.)
-  //    KR opens the friend chat first: skip to its result, then take the "old screen" button to the steps.
-  await page.locator('[data-friend-action="seeNow"]').click({ timeout: 10000 });
-  await page.waitForSelector('[data-friend-block="score"]', { state: 'attached', timeout: 10000 });
-  await page.locator('[data-friend-action="legacy"]').click();
   await page.waitForSelector('[data-couple-step="attract"]', { state: 'attached', timeout: 10000 });
   const steps = await page.evaluate(() =>
     [...document.querySelectorAll('[data-couple-step]')].map((e) => [e.getAttribute('data-couple-step'), (e.textContent || '').trim().length]));

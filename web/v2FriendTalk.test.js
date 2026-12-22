@@ -208,6 +208,9 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   }
   assert.ok(one(root, 'v2-friend-talk__ring').textContent.includes(String(friendScore(paired).value)));
   assert.equal(walk(root).find(n => n.getAttribute('href') === '#/party').tag, 'a');
+  const axes = byClass(chat(root), 'v2-friend-talk__axis');
+  assert.deepEqual(axes.map(n => n.getAttribute('data-axis')), ['zodiac', 'element', 'saju', 'star']);
+  for (const row of axes) assert.ok(row.children[2].textContent && ['85%', '60%', '40%'].includes(row.children[1].children[0].style.width));
   root = await mount({ date: '2026-12-22' }); assert.equal(step(root), 'kind');
 });
 test('same-day reload opens today\'s lover chat again, not for another relation or day', async () => {
@@ -260,7 +263,8 @@ test('one bar as in the mock: head row steps aside, six dots follow the step, it
   const counts = [on()];
   for (const id of ['new', 'ok', 'no', 'throw', 'keep-1', 'keepOk']) { act(root, id).click(); counts.push(on()); }
   assert.deepEqual(counts, [1, 2, 3, 4, 4, 4, 6]);
-  act(root, 'legacy').click(); assert.equal(head.hidden, false);
+  // No button to the old screen: the steps stay only as the fallback for a pack that fails to load.
+  assert.equal(act(root, 'legacy'), undefined);
   const again = await mount(); act(again, 'back').click();
   assert.equal(one(again, 'v2-steps__head').hidden, false); assert.equal(chat(again), undefined);
 });
@@ -310,8 +314,6 @@ test('local state merges with tool, clipboard only, arbitrary names remain text,
   } finally { if (oldClipboard) Object.defineProperty(navigator, 'clipboard', oldClipboard); else delete navigator.clipboard; if (addedNavigator) delete globalThis.navigator; }
   assert.ok(requests.every(r => new URL(r.url).protocol === 'file:' && !new URL(r.url).search && !r.options?.body));
   assert.doesNotMatch(JSON.stringify(saved().talk), /지훈|birth|name/);
-  act(root, 'legacy').click(); assert.equal(chat(root).hidden, true);
-  assert.equal(walk(root).find(n => n.getAttribute('data-couple-step') === 'attract').getAttribute('data-rolled'), '1');
   clearActions(); assert.equal(saved().talk, undefined);
 });
 test('pack failure preserves legacy route; no numeric score renders no ring', async () => {
@@ -361,10 +363,10 @@ test('each day shows its wording set on re-entry; a record saved without a set k
   for (const [i, face] of saved(date).talk.dice.entries()) assert.equal(act(root, `keep-${i}`).textContent, pack[faces[face]]);
   assert.equal(saved(date).talk.set, undefined);
 });
-test('share and tomorrow extras stay local and result-only; returning from legacy retains the chat', async () => {
+test('share and tomorrow extras stay local and result-only; opening again retains the chat', async () => {
   await env(); _setFlagsForTest({ v2Share: true, v2FriendTalk: true });
   let root = await mount(); assert.equal(walk(chat(root)).some(n => n.getAttribute('data-role') === 'share'), false);
   act(root, 'seeNow').click(); assert.ok(walk(chat(root)).some(n => n.getAttribute('data-role') === 'share'));
-  act(root, 'legacy').click(); root = await mount(); assert.equal(step(root), 'result');
+  root = await mount(); assert.equal(step(root), 'result');
   assert.ok(requests.every(r => !r.options?.body && !new URL(r.url).search));
 });

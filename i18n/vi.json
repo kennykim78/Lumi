@@ -2027,7 +2027,15 @@
     "match": "Cùng tìm những điểm hợp nhau nhé.",
     "kept": "Hôm nay cùng thử việc này nhé.",
     "messages": "Hãy sao chép lời nhắn bạn muốn gửi cho người ấy nhé.",
-    "copyFailed": "Chưa sao chép được. Bạn hãy nhấn giữ lời nhắn để sao chép nhé."
+    "copyFailed": "Chưa sao chép được. Bạn hãy nhấn giữ lời nhắn để sao chép nhé.",
+    "axisZodiac": "Con giáp",
+    "axisElement": "Khí chất bẩm sinh",
+    "axisSaju": "Tứ trụ",
+    "axisStar": "Cung hoàng đạo",
+    "fitGood": "Khá hợp",
+    "fitFill": "Bổ sung cho nhau",
+    "fitMid": "Ở mức vừa",
+    "fitAdjust": "Cần điều chỉnh cùng nhau"
   },
   "v2grouptalk": {
     "title": "Cùng đoán xem đó là ai nhé.",
