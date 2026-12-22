@@ -19,7 +19,9 @@ const STYLES = `
 .v2-friend-talk__bubble { display:flex; align-items:flex-start; gap:8px; }
 .v2-friend-talk__bubble svg { flex-shrink:0; }
 .v2-friend-talk__bubble p, .v2-friend-talk__bubble h3, .v2-friend-talk__answer { margin:0; border:1px solid var(--color-border); border-radius:18px; padding:12px 14px; background:var(--color-surface); }
-.v2-friend-talk__answer { align-self:flex-end; max-width:90%; background:var(--color-surface-alt); }
+.v2-friend-talk__bubble h3 { font-size:16px; font-weight:400; line-height:1.6; }
+.v2-friend-talk__answer { align-self:flex-end; max-width:90%; background:var(--color-primary); border-color:var(--color-primary); color:var(--color-on-primary); }
+.v2-friend-talk__active { scroll-margin:80px 0 96px; }
 .v2-friend-talk__choice { display:flex; flex-direction:column; gap:4px; padding:14px; text-align:left; color:var(--color-text); border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
 .v2-friend-talk [aria-pressed="true"] { outline:2px solid var(--color-primary); background:var(--color-surface-alt); }
 .v2-friend-talk__slider { width:100%; accent-color:var(--color-primary); }
@@ -30,9 +32,17 @@ const STYLES = `
 .v2-friend-talk__pip i { width:6px; height:6px; border-radius:50%; background:var(--color-primary); }
 .v2-friend-talk__block { padding:18px 14px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
 .v2-friend-talk__block h3 { margin:0 0 10px; font-size:16px; }
-.v2-friend-talk__ring { display:grid; place-items:center; margin:0 auto 14px; width:112px; height:112px; border-radius:50%; }
-.v2-friend-talk__ring strong { display:grid; place-items:center; width:92px; height:92px; border-radius:50%; background:var(--color-surface); font-size:32px; }
+.v2-friend-talk__card { padding:14px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); }
+.v2-friend-talk__card .v2-friend-talk__score { padding:0; border:0; }
+.v2-friend-talk__grade { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:8px; }
+.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 130px; margin:0; min-width:0; font-size:20px; line-height:1.5; }
+.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; }
+.v2-friend-talk__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; }
+.v2-friend-talk__job { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+.v2-friend-talk__job .v2-friend-talk__pip { flex:none; }
 .v2-friend-talk__note { font-size:13px; color:var(--color-text-secondary); }
+.v2-friend-talk .btn:disabled { opacity:.45; cursor:default; }
+.v2-friend-talk__idle { display:flex; align-items:center; justify-content:center; min-height:64px !important; }
 `;
 const UI_KEYS = {
   yes: 'v2friendtalk.yes', no: 'v2friendtalk.no', unsure: 'v2friendtalk.unsure',
@@ -63,7 +73,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style);
   const bar = text('', 'v2-friend-talk__bar', 'div');
   bar.appendChild(text(t('v2friendtalk.title'), 't-h2', 'h2'));
-  const now = button(t('v2friendtalk.seeNow'), () => finish(), 'seeNow'); bar.appendChild(now); root.appendChild(bar);
+  const now = button(t('v2friendtalk.seeNow'), () => finish(undefined, 'now'), 'seeNow'); bar.appendChild(now); root.appendChild(bar);
   const history = text('', 'v2-friend-talk__history', 'div'); root.appendChild(history);
   const active = text('', 'v2-friend-talk__active', 'div'); root.appendChild(active);
   root.appendChild(button(t('v2friendtalk.legacy'), () => {
@@ -86,11 +96,22 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   };
   // `motion` names what the tap made new (CSS in v2-couple.css). Skip, see-now and resume pass none.
   function advance(step, patch = {}, motion) { state = { ...state, ...patch, step }; save(); paint(true, motion); }
-  function roll() { state.dice = throwDice(pairId, when); state.keep ??= 0; save(true); }
-  function finish(motion) { roll(); advance('result', {}, motion); }
+  function roll() { state.dice = throwDice(pairId, when); save(true); }
+  // `left` = where the chat was left without keeping a die; the first die is used then.
+  function finish(motion, left) { roll(); state.keep ??= 0; advance('result', { left }, motion); }
+  // Nameless friend: the label is the placeholder, so no sentence may address it.
+  const named = () => labels.them !== t('v2steps.namePlaceholder');
+  const job = face => copy(diceFaces(state.kind, paired)[face]);
+  function pips(face) {
+    const el = text('', 'v2-friend-talk__pip', 'span'); el.setAttribute('aria-hidden', 'true');
+    for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][face]) {
+      const pip = document.createElement('i'); pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`; el.appendChild(pip);
+    }
+    return el;
+  }
   const bubble = (value, parent = history, question = false) => {
     const node = text('', 'v2-friend-talk__bubble', 'div');
-    node.appendChild(Mascot({ kind: 'moon', size: 32, label: t('v2talk.yeona') }));
+    node.appendChild(Mascot({ kind: 'cloud', size: 32, label: t('v2talk.yeona') }));
     node.appendChild(text(value, question ? 't-h2' : 't-body', question ? 'h3' : 'p')); parent.appendChild(node);
   };
   const answer = value => history.appendChild(text(value, 'v2-friend-talk__answer'));
@@ -99,28 +120,64 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     if (title) el.appendChild(text(title, 't-h2', 'h3'));
     return el;
   }
+  // The conversation so far: every question, the answer (or the skip) and Yeona's reply.
+  function replay(model) {
+    if (state.left === 'now') return;
+    const order = ['kind', 'talk', 'guess', 'dice', 'keep', 'result'];
+    const passed = step => order.indexOf(state.step) > order.indexOf(step);
+    const skipped = () => answer(t('v2friendtalk.skip'));
+    bubble(named() ? copy('opening', { name: labels.them }) : copy('openingPlain'));
+    if (passed('kind')) {
+      bubble(copy('question.kind'));
+      if (state.kind) { answer(copy(`kind.${state.kind}.label`)); bubble(copy(`kind.${state.kind}.echo`)); } else skipped();
+    }
+    if (passed('talk')) {
+      bubble(copy('question.talk'));
+      if (state.talk !== null) { answer(copy(`talk.${state.talk}.label`)); bubble(copy(`talk.${state.talk}.reply`)); } else skipped();
+    }
+    if (passed('guess')) {
+      bubble(`${copy(model.guess)} ${copy('question.guess')}`);
+      if (state.guess) { answer(t(UI_KEYS[state.guess])); bubble(copy(model.guessReply)); } else skipped();
+    }
+    if (passed('dice')) {
+      bubble(copy('question.dice'));
+      if (state.left === 'dice') skipped();
+      else {
+        answer(t('v2friendtalk.throw'));
+        if (passed('keep')) {
+          bubble(copy('question.keep'));
+          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]) }));
+        }
+      }
+    }
+  }
   function result(model) {
-    const score = friendScore(paired), result = text('', 'v2-friend-talk__result v2-relationship-result', 'div');
-    const head = block('score', t('v2friendtalk.result'));
+    const score = friendScore(paired), result = text('', 'v2-friend-talk__result v2-friend-talk__card v2-relationship-result', 'div');
+    if (state.kind === null || state.talk === null || state.guess === null) {
+      const nudge = block('nudge');
+      nudge.appendChild(text(copy('nudge')));
+      nudge.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind', { left: undefined }, 'ask'), 'talkNow'));
+      result.appendChild(nudge);
+    }
+    const head = block('score'); head.className += ' v2-friend-talk__score';
+    const grade = text('', 'v2-friend-talk__grade', 'div');
     if (score.value !== null) {
       const ring = text('', 'v2-friend-talk__ring', 'div');
       ring.style.background = `conic-gradient(var(--color-primary) ${score.value}%, var(--color-border) 0)`;
       ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', t('v2friendtalk.score', { score: score.value }));
-      ring.appendChild(text(String(score.value), '', 'strong')); head.appendChild(ring);
+      ring.appendChild(text(String(score.value), '', 'strong')); grade.appendChild(ring);
     }
-    head.appendChild(text(copy(model.meaning)));
+    grade.appendChild(text(copy(model.meaning), 't-h2 v2-friend-talk__verdict', 'h3'));
+    head.appendChild(grade);
     head.appendChild(text(copy(score.value === null ? 'scoreUnknown' : 'scoreNote', { score: score.value }), 'v2-friend-talk__note'));
     result.appendChild(head);
-    const talk = block('talk', t('v2friendtalk.talkTitle')); talk.appendChild(text(copy(model.talkLine)));
-    if (state.kind === null || state.talk === null || state.guess === null) {
-      talk.appendChild(text(copy('nudge')));
-      talk.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind', {}, 'ask'), 'talkNow'));
+    if (state.talk !== null) {
+      const talk = block('talk'); talk.appendChild(text(copy(model.talkLine))); result.appendChild(talk);
     }
-    result.appendChild(talk);
     for (const direction of model.order) {
       const row = steps.find(row => row.step === (direction === 'aToB' ? 'tension' : 'flow'));
       if (!row) continue;
-      const el = block(direction, t(UI_KEYS[direction]));
+      const el = block(direction, named() ? copy(`head.${direction}`, { name: labels.them }) : t(UI_KEYS[direction]));
       el.appendChild(text(row.body));
       if (direction === 'bToA' && state.guess === 'no') el.appendChild(text(copy('disagree')));
       result.appendChild(el);
@@ -131,13 +188,14 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }))));
     result.appendChild(match);
     const kept = block('kept', t('v2friendtalk.kept'));
-    kept.appendChild(text(copy(diceFaces(state.kind, paired)[state.dice[state.keep ?? 0]])));
+    const face = state.dice[state.keep ?? 0], line = text('', 'v2-friend-talk__job', 'div');
+    line.append(pips(face), text(job(face))); kept.appendChild(line);
     kept.appendChild(text(copy(model.faceWhy), 'v2-friend-talk__note')); result.appendChild(kept);
     const messages = block('messages', t('v2friendtalk.messages'));
     const status = text('', 'v2-friend-talk__note'); status.setAttribute('role', 'status');
     for (const index of [0, 1, 2]) {
       // Nameless friend: the label is the placeholder, so the sentence must not address it.
-      const message = labels.them === t('v2steps.namePlaceholder')
+      const message = !named()
         ? copy(`msgPlain.${index}`) : copy(`msg.${index}`, { name: labels.them });
       messages.appendChild(button(message, async () => {
         try {
@@ -156,13 +214,13 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     now.hidden = state.step === 'result';
     const model = friendRules(state, paired);
     if (state.step === 'result') {
-      if (!state.dice || state.keep === null) roll();
+      if (!state.dice || state.keep === null) { roll(); state.keep ??= 0; save(); }
+      replay(model);
+      if (state.left !== 'now') bubble(copy('resultIntro'));
       result(model);
     } else {
-      if (state.kind) { answer(copy(`kind.${state.kind}.label`)); bubble(copy(`kind.${state.kind}.echo`)); }
-      if (state.talk !== null && state.step !== 'talk') { answer(copy(`talk.${state.talk}.label`)); bubble(copy(`talk.${state.talk}.reply`)); }
-      if (state.guess && !['kind', 'talk', 'guess'].includes(state.step)) { answer(t(UI_KEYS[state.guess])); bubble(copy(model.guessReply)); }
-      bubble(copy(`question.${state.step}`), active, true);
+      replay(model);
+      bubble(state.step === 'guess' ? `${copy(model.guess)} ${copy('question.guess')}` : copy(`question.${state.step}`), active, true);
       if (state.step === 'kind') {
         for (const kind of FRIEND_KINDS) {
           const choice = button(copy(`kind.${kind}.label`), () => advance('talk', { kind }, 'say'), kind, 'v2-friend-talk__choice');
@@ -178,28 +236,32 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         for (const key of ['sliderMe', 'sliderEven', 'sliderFriend']) ends.appendChild(text(t(UI_KEYS[key]), '', 'span'));
         active.append(input, ends, output, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }, 'say'), 'ok', 'btn btn--primary'));
       } else if (state.step === 'guess') {
-        active.appendChild(text(copy(model.guess)));
         for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }, 'say'), guess));
       } else if (state.step === 'dice') {
         active.appendChild(text(t('v2friendtalk.diceNote')));
-        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', {}, 'roll'); }, 'throw', 'btn btn--primary'));
+        const idle = text('', 'v2-friend-talk__dice', 'div');
+        for (let i = 0; i < 2; i++) { const cell = text('', 'v2-friend-talk__die v2-friend-talk__idle', 'div'); cell.appendChild(pips(0)); idle.appendChild(cell); }
+        active.appendChild(idle);
+        // A new throw starts with no die selected.
+        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', { keep: null }, 'roll'); }, 'throw', 'btn btn--primary'));
       } else if (state.step === 'keep') {
         const dice = text('', 'v2-friend-talk__dice', 'div'); dice.setAttribute('role', 'group'); dice.setAttribute('aria-label', t('v2friendtalk.keep'));
         state.dice.forEach((face, index) => {
           const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__choice v2-friend-talk__die');
           choice.setAttribute('aria-pressed', String(state.keep === index));
-          const pips = text('', 'v2-friend-talk__pip', 'span'); pips.setAttribute('aria-hidden', 'true');
-          for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][face]) {
-            const pip = document.createElement('i'); pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`; pips.appendChild(pip);
-          }
-          choice.append(pips, text(copy(diceFaces(state.kind, paired)[face]))); dice.appendChild(choice);
+          choice.append(pips(face), text(job(face))); dice.appendChild(choice);
         });
-        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary'));
+        const ok = button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary');
+        ok.disabled = state.keep === null;
+        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), ok);
       }
       const next = { kind: 'talk', talk: 'guess', guess: 'dice' }[state.step];
-      active.appendChild(button(t('v2friendtalk.skip'), () => next ? advance(next, { [state.step]: null }) : finish(), 'skip'));
+      active.appendChild(button(t('v2friendtalk.skip'), () => next ? advance(next, { [state.step]: null }) : finish(undefined, state.step), 'skip'));
     }
-    if (focus) { const heading = active.querySelector('.t-h2'); if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); } }
+    if (focus) {
+      const heading = active.querySelector('.t-h2'); if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+      active.scrollIntoView?.({ block: 'nearest' });   // the kept conversation pushes the new turn below the fold
+    }
   }
   // Coming from the birth date button, that button is gone by now: move focus into the chat.
   paint(document.activeElement === document.body);

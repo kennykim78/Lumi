@@ -20,6 +20,7 @@ const PACK_KEYS = [
   ...['natal', 'directional', 'unknown'].map(axis => `faceWhy.${axis}`),
   ...['lead', 'even', 'follow', 'unknown'].map(level => `talkLine.${level}`),
   ...['good', 'mid', 'caution', 'unknown'].map(band => `meaning.${band}`),
+  'opening', 'openingPlain', 'resultIntro', 'keptMine', 'head.aToB', 'head.bToA',
   'scoreNote', 'scoreUnknown', 'disagree', 'msg.0', 'msg.1', 'msg.2', 'msgPlain.0', 'msgPlain.1', 'msgPlain.2', 'nudge',
 ];
 export function friendPackReady(pack) {
@@ -46,8 +47,8 @@ export function friendRules(answers = {}, paired) {
     guessReply: state.guess ? `guessReply.${state.guess}` : null,
     talkLine: `talkLine.${state.talk === null ? 'unknown' : state.talk < 2 ? 'lead' : state.talk > 2 ? 'follow' : 'even'}`,
     faceWhy: `faceWhy.${axis}`,
-    // The guessed direction goes last only when the visitor disagrees.
-    order: state.guess === 'no' ? ['aToB', 'bToA'] : ['bToA', 'aToB'],
+    // "Me to friend" first unless the friend talks more. A guess the visitor rejects goes last.
+    order: state.guess !== 'no' && state.talk > 2 ? ['bToA', 'aToB'] : ['aToB', 'bToA'],
   };
 }
 
@@ -70,6 +71,8 @@ export function restoreFriend(saved) {
     guess: GUESS.includes(s.guess) ? s.guess : null,
     dice, keep: dice && [0, 1].includes(s.keep) ? s.keep : null,
     msg: [0, 1, 2].includes(s.msg) ? s.msg : null,
+    // Where the chat was left for the result: "see now", or a skip on a dice step.
+    ...(['now', 'dice', 'keep'].includes(s.left) ? { left: s.left } : {}),
   };
   if (state.step === 'keep' && !dice) state.step = 'dice';
   return state;

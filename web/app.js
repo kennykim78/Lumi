@@ -6713,7 +6713,6 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     const discoverySlot = el('div', 'stack');
     const boardDate = todayStr();
     children.push(discoverySlot);
-    boardSlot.replaceChildren(...children.filter(Boolean));
     loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {
       if (!boardSlot.isConnected) return;
       const blocks = [
@@ -6728,6 +6727,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       if (blocks.length) discoverySlot.replaceChildren(...blocks);
       else discoverySlot.remove();
     });
+    boardSlot.replaceChildren(...children.filter(Boolean));
     // G2: one gated entry; no new route, polling, storage or server fields.
     if (flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {
       const groupEntry = el('button', 'btn btn--ghost btn--block tap', t('v2grouptalk.entry'));

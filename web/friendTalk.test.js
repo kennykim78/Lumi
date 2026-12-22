@@ -18,7 +18,7 @@ test('all answers select pack keys without changing score, bands or traces', () 
     const model = friendRules({ kind, talk, guess }, paired);
     assert.deepEqual(friendScore(paired), { value: expected, band: toBand(expected) });
     for (const key of ['meaning', 'guess', 'talkLine', 'faceWhy', 'guessReply']) if (model[key]) assert.equal(typeof pack[model[key]], 'string', model[key]);
-    assert.deepEqual(model.order, guess === 'no' ? ['aToB', 'bToA'] : ['bToA', 'aToB']);
+    assert.deepEqual(model.order, guess !== 'no' && talk > 2 ? ['bToA', 'aToB'] : ['aToB', 'bToA']);
     assert.equal(model.guess, `guess.${paired.relation.directional.bToA.band}`);
     assert.equal(diceFaces(kind, paired).length, 6);
     for (const key of diceFaces(kind, paired)) assert.ok(pack[key]);

@@ -20646,7 +20646,13 @@
       "/msgPlain.0": "sentence",
       "/msgPlain.1": "sentence",
       "/msgPlain.2": "sentence",
-      "/nudge": "sentence"
+      "/nudge": "sentence",
+      "/opening": "sentence",
+      "/openingPlain": "sentence",
+      "/resultIntro": "sentence",
+      "/keptMine": "sentence",
+      "/head.aToB": "sentence",
+      "/head.bToA": "sentence"
     },
     "content/ko/_talk/group-talk.json": {
       "/mood.calm.label": "sentence",

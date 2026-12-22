@@ -3,6 +3,14 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    boardSlot.replaceChildren(...children.filter(Boolean));\n",
+        ""
+      ],
+      [
+        "    children.push(discoverySlot);\n    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n",
+        "    children.push(discoverySlot);\n    boardSlot.replaceChildren(...children.filter(Boolean));\n    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n"
+      ],
+      [
         "    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n      if (!boardSlot.isConnected) return;\n      const blocks = [\n        whyFoldFor({\n          pack: boardDiscovery,\n          source: BOARD_REASON_SOURCE,\n          seedKey: `board:${latestRoom.id}:${boardDate}`,\n          slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },\n        }),\n        tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }),\n      ].filter(Boolean);\n      if (blocks.length) discoverySlot.replaceChildren(...blocks);\n      else discoverySlot.remove();\n    });\n",
         ""
       ],
@@ -551,7 +559,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "88b67f3a550f32c050ff20cc885a52a11e5bc10d48ed02933a0629f3751e5bf2"
+    "afterSha256": "911c186fcc27c930de8ee5e5cd0ede2d549f7f97225c16d8144c829c701b30b1"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -631,6 +639,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/nudge\": \"sentence\",\n      \"/opening\": \"sentence\",\n      \"/openingPlain\": \"sentence\",\n      \"/resultIntro\": \"sentence\",\n      \"/keptMine\": \"sentence\",\n      \"/head.aToB\": \"sentence\",\n      \"/head.bToA\": \"sentence\"\n",
+        "      \"/nudge\": \"sentence\"\n"
+      ],
+      [
         "      \"/fixed\": \"sentence\",\n      \"/title\": \"sentence\",\n      \"/tag\": \"label\",\n      \"/skipReply\": \"sentence\",\n      \"/again.worry\": \"sentence\",\n      \"/opening.good\": \"sentence\",\n      \"/opening.mid\": \"sentence\",\n      \"/opening.caution\": \"sentence\",\n      \"/size.ok\": \"sentence\",\n      \"/answer.care\": \"sentence\",\n      \"/best.night\": \"sentence\",\n      \"/best.low\": \"sentence\",\n      \"/slot.am\": \"label\",\n      \"/slot.pm\": \"label\",\n      \"/slot.eve\": \"label\",\n      \"/slot.night\": \"label\",\n      \"/slot.score\": \"label\",\n      \"/head.answer\": \"sentence\",\n      \"/head.use\": \"sentence\",\n      \"/head.why\": \"sentence\",\n      \"/head.word\": \"sentence\",\n      \"/head.todo\": \"sentence\"\n",
         "      \"/fixed\": \"sentence\"\n"
       ],
@@ -679,7 +691,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "2bb6c15556bf966f083a9bbb93d62bae07be408574e5e78e280f6da3b50296e9"
+    "afterSha256": "53fd0b2801fd489e0aa739b7fac5fa0aabac3e3da5294e9645acdd6d92164306"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -819,6 +831,98 @@
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
       [
+        "      active.scrollIntoView?.({ block: 'nearest' });   // the kept conversation pushes the new turn below the fold\n    }\n  }\n  // Coming from the birth date button, that button is gone by now: move focus into the chat.\n",
+        "      active.scrollIntoView?.({ block: 'nearest' });   // the kept conversation pushes the new turn below the fold\n    }\n    if (focus) { const heading = active.querySelector('.t-h2'); if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); } }\n  }\n  // Coming from the birth date button, that button is gone by now: move focus into the chat.\n"
+      ],
+      [
+        "      active.appendChild(button(t('v2friendtalk.skip'), () => next ? advance(next, { [state.step]: null }) : finish(undefined, state.step), 'skip'));\n    }\n    if (focus) {\n      const heading = active.querySelector('.t-h2'); if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }\n      active.scrollIntoView?.({ block: 'nearest' });   // the kept conversation pushes the new turn below the fold\n",
+        "      active.appendChild(button(t('v2friendtalk.skip'), () => next ? advance(next, { [state.step]: null }) : finish(), 'skip'));\n"
+      ],
+      [
+        "        const ok = button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary');\n        ok.disabled = state.keep === null;\n        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), ok);\n",
+        "        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary'));\n"
+      ],
+      [
+        "          choice.append(pips(face), text(job(face))); dice.appendChild(choice);\n",
+        "          const pips = text('', 'v2-friend-talk__pip', 'span'); pips.setAttribute('aria-hidden', 'true');\n          for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][face]) {\n            const pip = document.createElement('i'); pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`; pips.appendChild(pip);\n          }\n          choice.append(pips, text(copy(diceFaces(state.kind, paired)[face]))); dice.appendChild(choice);\n"
+      ],
+      [
+        "        const idle = text('', 'v2-friend-talk__dice', 'div');\n        for (let i = 0; i < 2; i++) { const cell = text('', 'v2-friend-talk__die v2-friend-talk__idle', 'div'); cell.appendChild(pips(0)); idle.appendChild(cell); }\n        active.appendChild(idle);\n        // A new throw starts with no die selected.\n        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', { keep: null }, 'roll'); }, 'throw', 'btn btn--primary'));\n",
+        "        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', {}, 'roll'); }, 'throw', 'btn btn--primary'));\n"
+      ],
+      [
+        "      } else if (state.step === 'guess') {\n        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }, 'say'), guess));\n",
+        "      } else if (state.step === 'guess') {\n        active.appendChild(text(copy(model.guess)));\n        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }, 'say'), guess));\n"
+      ],
+      [
+        "      replay(model);\n      bubble(state.step === 'guess' ? `${copy(model.guess)} ${copy('question.guess')}` : copy(`question.${state.step}`), active, true);\n",
+        "      if (state.kind) { answer(copy(`kind.${state.kind}.label`)); bubble(copy(`kind.${state.kind}.echo`)); }\n      if (state.talk !== null && state.step !== 'talk') { answer(copy(`talk.${state.talk}.label`)); bubble(copy(`talk.${state.talk}.reply`)); }\n      if (state.guess && !['kind', 'talk', 'guess'].includes(state.step)) { answer(t(UI_KEYS[state.guess])); bubble(copy(model.guessReply)); }\n      bubble(copy(`question.${state.step}`), active, true);\n"
+      ],
+      [
+        "      if (!state.dice || state.keep === null) { roll(); state.keep ??= 0; save(); }\n      replay(model);\n      if (state.left !== 'now') bubble(copy('resultIntro'));\n",
+        "      if (!state.dice || state.keep === null) roll();\n"
+      ],
+      [
+        "      const message = !named()\n",
+        "      const message = labels.them === t('v2steps.namePlaceholder')\n"
+      ],
+      [
+        "    const face = state.dice[state.keep ?? 0], line = text('', 'v2-friend-talk__job', 'div');\n    line.append(pips(face), text(job(face))); kept.appendChild(line);\n",
+        "    kept.appendChild(text(copy(diceFaces(state.kind, paired)[state.dice[state.keep ?? 0]])));\n"
+      ],
+      [
+        "      const el = block(direction, named() ? copy(`head.${direction}`, { name: labels.them }) : t(UI_KEYS[direction]));\n",
+        "      const el = block(direction, t(UI_KEYS[direction]));\n"
+      ],
+      [
+        "    }\n    for (const direction of model.order) {\n",
+        "    }\n    result.appendChild(talk);\n    for (const direction of model.order) {\n"
+      ],
+      [
+        "    if (state.talk !== null) {\n      const talk = block('talk'); talk.appendChild(text(copy(model.talkLine))); result.appendChild(talk);\n",
+        "    const talk = block('talk', t('v2friendtalk.talkTitle')); talk.appendChild(text(copy(model.talkLine)));\n    if (state.kind === null || state.talk === null || state.guess === null) {\n      talk.appendChild(text(copy('nudge')));\n      talk.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind', {}, 'ask'), 'talkNow'));\n"
+      ],
+      [
+        "    grade.appendChild(text(copy(model.meaning), 't-h2 v2-friend-talk__verdict', 'h3'));\n    head.appendChild(grade);\n",
+        "    head.appendChild(text(copy(model.meaning)));\n"
+      ],
+      [
+        "      ring.appendChild(text(String(score.value), '', 'strong')); grade.appendChild(ring);\n",
+        "      ring.appendChild(text(String(score.value), '', 'strong')); head.appendChild(ring);\n"
+      ],
+      [
+        "    const score = friendScore(paired), result = text('', 'v2-friend-talk__result v2-friend-talk__card v2-relationship-result', 'div');\n    if (state.kind === null || state.talk === null || state.guess === null) {\n      const nudge = block('nudge');\n      nudge.appendChild(text(copy('nudge')));\n      nudge.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind', { left: undefined }, 'ask'), 'talkNow'));\n      result.appendChild(nudge);\n    }\n    const head = block('score'); head.className += ' v2-friend-talk__score';\n    const grade = text('', 'v2-friend-talk__grade', 'div');\n",
+        "    const score = friendScore(paired), result = text('', 'v2-friend-talk__result v2-relationship-result', 'div');\n    const head = block('score', t('v2friendtalk.result'));\n"
+      ],
+      [
+        "  // The conversation so far: every question, the answer (or the skip) and Yeona's reply.\n  function replay(model) {\n    if (state.left === 'now') return;\n    const order = ['kind', 'talk', 'guess', 'dice', 'keep', 'result'];\n    const passed = step => order.indexOf(state.step) > order.indexOf(step);\n    const skipped = () => answer(t('v2friendtalk.skip'));\n    bubble(named() ? copy('opening', { name: labels.them }) : copy('openingPlain'));\n    if (passed('kind')) {\n      bubble(copy('question.kind'));\n      if (state.kind) { answer(copy(`kind.${state.kind}.label`)); bubble(copy(`kind.${state.kind}.echo`)); } else skipped();\n    }\n    if (passed('talk')) {\n      bubble(copy('question.talk'));\n      if (state.talk !== null) { answer(copy(`talk.${state.talk}.label`)); bubble(copy(`talk.${state.talk}.reply`)); } else skipped();\n    }\n    if (passed('guess')) {\n      bubble(`${copy(model.guess)} ${copy('question.guess')}`);\n      if (state.guess) { answer(t(UI_KEYS[state.guess])); bubble(copy(model.guessReply)); } else skipped();\n    }\n    if (passed('dice')) {\n      bubble(copy('question.dice'));\n      if (state.left === 'dice') skipped();\n      else {\n        answer(t('v2friendtalk.throw'));\n        if (passed('keep')) {\n          bubble(copy('question.keep'));\n          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]) }));\n        }\n      }\n    }\n  }\n",
+        ""
+      ],
+      [
+        "    node.appendChild(Mascot({ kind: 'cloud', size: 32, label: t('v2talk.yeona') }));\n",
+        "    node.appendChild(Mascot({ kind: 'moon', size: 32, label: t('v2talk.yeona') }));\n"
+      ],
+      [
+        "  function roll() { state.dice = throwDice(pairId, when); save(true); }\n  // `left` = where the chat was left without keeping a die; the first die is used then.\n  function finish(motion, left) { roll(); state.keep ??= 0; advance('result', { left }, motion); }\n  // Nameless friend: the label is the placeholder, so no sentence may address it.\n  const named = () => labels.them !== t('v2steps.namePlaceholder');\n  const job = face => copy(diceFaces(state.kind, paired)[face]);\n  function pips(face) {\n    const el = text('', 'v2-friend-talk__pip', 'span'); el.setAttribute('aria-hidden', 'true');\n    for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][face]) {\n      const pip = document.createElement('i'); pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`; el.appendChild(pip);\n    }\n    return el;\n  }\n",
+        "  function roll() { state.dice = throwDice(pairId, when); state.keep ??= 0; save(true); }\n  function finish(motion) { roll(); advance('result', {}, motion); }\n"
+      ],
+      [
+        "  const now = button(t('v2friendtalk.seeNow'), () => finish(undefined, 'now'), 'seeNow'); bar.appendChild(now); root.appendChild(bar);\n",
+        "  const now = button(t('v2friendtalk.seeNow'), () => finish(), 'seeNow'); bar.appendChild(now); root.appendChild(bar);\n"
+      ],
+      [
+        ".v2-friend-talk .btn:disabled { opacity:.45; cursor:default; }\n.v2-friend-talk__idle { display:flex; align-items:center; justify-content:center; min-height:64px !important; }\n",
+        ""
+      ],
+      [
+        ".v2-friend-talk__card { padding:14px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); }\n.v2-friend-talk__card .v2-friend-talk__score { padding:0; border:0; }\n.v2-friend-talk__grade { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:8px; }\n.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 130px; margin:0; min-width:0; font-size:20px; line-height:1.5; }\n.v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; }\n.v2-friend-talk__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; }\n.v2-friend-talk__job { display:flex; align-items:center; gap:12px; margin-bottom:8px; }\n.v2-friend-talk__job .v2-friend-talk__pip { flex:none; }\n",
+        ".v2-friend-talk__ring { display:grid; place-items:center; margin:0 auto 14px; width:112px; height:112px; border-radius:50%; }\n.v2-friend-talk__ring strong { display:grid; place-items:center; width:92px; height:92px; border-radius:50%; background:var(--color-surface); font-size:32px; }\n"
+      ],
+      [
+        ".v2-friend-talk__bubble h3 { font-size:16px; font-weight:400; line-height:1.6; }\n.v2-friend-talk__answer { align-self:flex-end; max-width:90%; background:var(--color-primary); border-color:var(--color-primary); color:var(--color-on-primary); }\n.v2-friend-talk__active { scroll-margin:80px 0 96px; }\n",
+        ".v2-friend-talk__answer { align-self:flex-end; max-width:90%; background:var(--color-surface-alt); }\n"
+      ],
+      [
         "        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary'));\n",
         "        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), finish, 'keepOk', 'btn btn--primary'));\n"
       ],
@@ -867,7 +971,7 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "c931a0c44ff413e0c0cf6235a6ce38b5e1a185fda652daafeb21e2653d944577"
+    "afterSha256": "10c1a88a6a277b5eba204aeba94447222e156fa1a5c3ace757ce4c9029b4595d"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
