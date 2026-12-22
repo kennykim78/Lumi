@@ -20586,6 +20586,16 @@
       "/tool.diceFixed": "sentence"
     },
     "content/ko/_talk/friend-talk.json": {
+      "/title": "label",
+      "/end.me": "label",
+      "/end.even": "label",
+      "/end.friend": "label",
+      "/head.today": "sentence",
+      "/today.up": "sentence",
+      "/today.even": "sentence",
+      "/today.down": "sentence",
+      "/messagesNote": "sentence",
+      "/again": "sentence",
       "/question.kind": "sentence",
       "/question.talk": "sentence",
       "/question.guess": "sentence",

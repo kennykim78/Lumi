@@ -703,6 +703,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/title\": \"label\",\n      \"/end.me\": \"label\",\n      \"/end.even\": \"label\",\n      \"/end.friend\": \"label\",\n      \"/head.today\": \"sentence\",\n      \"/today.up\": \"sentence\",\n      \"/today.even\": \"sentence\",\n      \"/today.down\": \"sentence\",\n      \"/messagesNote\": \"sentence\",\n      \"/again\": \"sentence\",\n",
+        ""
+      ],
+      [
         "      \"/party/closeFriendsLocked\": \"sentence\",\n",
         ""
       ],
@@ -775,7 +779,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "114f08794b8a8e0cba71c0eea8f524daec182d6381a03219b6041ac6176135b1"
+    "afterSha256": "b32eec267ea3cd190a411f27a42e3ea136fcaabee14bf92e1fc0910ad8b64b5b"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -930,6 +934,146 @@
   "web/screens/v2-friend-talk.js": {
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
+      [
+        "      if (next) active.appendChild(button(t('v2friendtalk.skip'), () => advance(next, { [state.step]: null }), 'skip', 'btn btn--text'));\n",
+        "      active.appendChild(button(t('v2friendtalk.skip'), () => next ? advance(next, { [state.step]: null }) : finish(undefined, state.step), 'skip'));\n"
+      ],
+      [
+        "      // The three questions can be skipped. The dice steps have only their own button, as in the mock.\n",
+        ""
+      ],
+      [
+        "        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note v2-friend-talk__note--mid'), ok);\n",
+        "        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), ok);\n"
+      ],
+      [
+        "          const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__die');\n",
+        "          const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__choice v2-friend-talk__die');\n"
+      ],
+      [
+        "        active.appendChild(text(t('v2friendtalk.diceNote'), 'v2-friend-talk__note v2-friend-talk__note--mid'));\n",
+        "        active.appendChild(text(t('v2friendtalk.diceNote')));\n"
+      ],
+      [
+        "        const choices = text('', 'v2-friend-talk__choices', 'div');\n        for (const guess of GUESS) choices.appendChild(button(guessLabel(guess), () => advance('dice', { guess }, 'say'), guess, 'v2-friend-talk__choice'));\n        active.appendChild(choices);\n",
+        "        for (const guess of GUESS) active.appendChild(button(guessLabel(guess), () => advance('dice', { guess }, 'say'), guess));\n"
+      ],
+      [
+        "        const ends = text('', 'v2-friend-talk__ends', 'div'); ends.setAttribute('aria-hidden', 'true');\n        for (const key of ['me', 'even', 'friend']) ends.appendChild(text(copy(`end.${key}`), '', 'span'));\n        card.append(output, input, ends);\n        active.append(card, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }, 'say'), 'ok', 'btn btn--primary'));\n",
+        "        const ends = text('', 'v2-friend-talk__ends', 'div');\n        for (const key of ['sliderMe', 'sliderEven', 'sliderFriend']) ends.appendChild(text(t(UI_KEYS[key]), '', 'span'));\n        active.append(input, ends, output, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }, 'say'), 'ok', 'btn btn--primary'));\n"
+      ],
+      [
+        "        const card = text('', 'v2-friend-talk__size', 'div');\n",
+        ""
+      ],
+      [
+        "        active.appendChild(choices);\n",
+        ""
+      ],
+      [
+        "          choice.appendChild(text(say(`kind.${kind}.sub`), 'v2-friend-talk__note', 'span')); choices.appendChild(choice);\n",
+        "          choice.appendChild(text(say(`kind.${kind}.sub`), 'v2-friend-talk__note', 'span')); active.appendChild(choice);\n"
+      ],
+      [
+        "        const choices = text('', 'v2-friend-talk__choices', 'div');\n",
+        ""
+      ],
+      [
+        "    Array.from(dots.children).forEach((dot, i) => dot.setAttribute('data-on', String(i < DOTS[state.step])));\n",
+        ""
+      ],
+      [
+        "    for (const extra of resultExtras?.() || []) if (extra) active.appendChild(extra);\n  }\n",
+        "    for (const extra of resultExtras?.() || []) if (extra) active.appendChild(extra);\n    const group = text(t('v2friendtalk.toGroup'), 'btn btn--ghost', 'a'); group.setAttribute('href', '#/party'); active.appendChild(group);\n  }\n"
+      ],
+      [
+        "      }, `msg-${index}`, 'v2-friend-talk__choice');\n    });\n    const press = () => options.forEach((option, index) => option.setAttribute('aria-pressed', String(state.msg === index)));\n    press();\n    const choices = text('', 'v2-friend-talk__choices', 'div'); choices.append(...options);\n    messages.append(choices, status); result.appendChild(messages);\n    result.appendChild(text(copy('again'), 'v2-friend-talk__note v2-friend-talk__note--mid'));\n    const group = text(t('v2friendtalk.toGroup'), 'btn btn--line', 'a'); group.setAttribute('href', '#/party'); result.appendChild(group);\n    active.appendChild(result);\n",
+        "      }, `msg-${index}`, 'v2-friend-talk__choice'));\n    }\n    messages.appendChild(status); result.appendChild(messages); active.appendChild(result);\n"
+      ],
+      [
+        "          state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');\n",
+        "          state.msg = index; save(); status.textContent = t('v2friendtalk.copied');\n"
+      ],
+      [
+        "      return button(message, async () => {\n",
+        "      messages.appendChild(button(message, async () => {\n"
+      ],
+      [
+        "    const options = [0, 1, 2].map(index => {\n",
+        "    for (const index of [0, 1, 2]) {\n"
+      ],
+      [
+        "    messages.appendChild(text(copy('messagesNote'), 'v2-friend-talk__note'));\n",
+        ""
+      ],
+      [
+        "    if (model.today) {\n      const today = block('today', copy('head.today')); today.appendChild(text(copy(model.today))); result.appendChild(today);\n    }\n",
+        ""
+      ],
+      [
+        "      // The dice steps have no skip any more; records saved earlier today may still hold one.\n",
+        ""
+      ],
+      [
+        "    node.appendChild(Mascot({ kind: 'cloud', size: 40, label: t('v2talk.yeona') }));\n",
+        "    node.appendChild(Mascot({ kind: 'cloud', size: 32, label: t('v2talk.yeona') }));\n"
+      ],
+      [
+        "  // `left` = the chat was left for the result without keeping a die; the first die is used then.\n",
+        "  // `left` = where the chat was left without keeping a die; the first die is used then.\n"
+      ],
+      [
+        "  }, 'legacy', 'btn btn--text'));\n",
+        "  }, 'legacy'));\n"
+      ],
+      [
+        "  if (hostBack) {\n    showHead(false);\n    const back = button(hostBack.textContent, () => { showHead(true); hostBack.click(); }, 'back', 'v2-steps__back tap-hit');\n    back.setAttribute('aria-label', t('common.back')); bar.appendChild(back);\n  }\n  bar.appendChild(text(pack.title, 'v2-friend-talk__title', 'h2'));\n  const dots = text('', 'v2-friend-talk__dots', 'span'); dots.setAttribute('aria-hidden', 'true');\n  for (let i = 0; i < 6; i++) dots.appendChild(document.createElement('i'));\n  bar.appendChild(dots);\n  const now = button(t('v2friendtalk.seeNow'), () => finish(undefined, 'now'), 'seeNow', 'btn v2-friend-talk__now'); bar.appendChild(now); root.appendChild(bar);\n  const chat = text('', 'v2-friend-talk__chat', 'div'); root.appendChild(chat);\n  const history = text('', 'v2-friend-talk__history', 'div'); chat.appendChild(history);\n  const active = text('', 'v2-friend-talk__active', 'div'); chat.appendChild(active);\n  chat.appendChild(button(t('v2friendtalk.legacy'), () => {\n    root.hidden = true; showHead(true);\n",
+        "  bar.appendChild(text(t('v2friendtalk.title'), 't-h2', 'h2'));\n  const now = button(t('v2friendtalk.seeNow'), () => finish(undefined, 'now'), 'seeNow'); bar.appendChild(now); root.appendChild(bar);\n  const history = text('', 'v2-friend-talk__history', 'div'); root.appendChild(history);\n  const active = text('', 'v2-friend-talk__active', 'div'); root.appendChild(active);\n  root.appendChild(button(t('v2friendtalk.legacy'), () => {\n    root.hidden = true;\n"
+      ],
+      [
+        "  // The chat has its own one-row bar, so the screen's head row steps aside until the chat is left.\n  const head = Array.from(body.parentNode?.parentNode?.children || []).find(node => String(node.className).split(' ').includes('v2-steps__head'));\n  const hostBack = head?.querySelector?.('.v2-steps__back');\n  const showHead = shown => { if (hostBack) { head.hidden = !shown; head.style.display = shown ? '' : 'none'; } };\n",
+        ""
+      ],
+      [
+        "function button(value, action, id, cls = 'btn btn--line') {\n",
+        "function button(value, action, id, cls = 'btn btn--ghost') {\n"
+      ],
+      [
+        "/** Progress dots per step, as in the mock: keeping a die is still the dice step. */\nconst DOTS = { kind: 1, talk: 2, guess: 3, dice: 4, keep: 4, result: 6 };\n",
+        ""
+      ],
+      [
+        "  aToB: 'v2friendtalk.aToB', bToA: 'v2friendtalk.bToA',\n};\n",
+        "  aToB: 'v2friendtalk.aToB', bToA: 'v2friendtalk.bToA',\n  sliderMe: 'v2friendtalk.sliderMe', sliderEven: 'v2friendtalk.sliderEven', sliderFriend: 'v2friendtalk.sliderFriend',\n};\n"
+      ],
+      [
+        ".v2-friend-talk__job { display:flex; align-items:center; gap:12px; }\n.v2-friend-talk__block .v2-friend-talk__job p { min-width:0; font-size:17px; font-weight:700; line-height:1.45; }\n.v2-friend-talk .v2-friend-talk__choice[data-friend-action^=\"msg-\"] { padding:8px 14px; font-size:15px; }\n.v2-friend-talk .v2-friend-talk__choice[aria-pressed=\"true\"] { border:2px solid var(--color-primary); background:var(--ft-pick); font-weight:700; }\n@media (max-width: 279px) {\n  .v2-friend-talk__bar { gap:6px; padding:10px 12px; }\n  .v2-friend-talk__chat { padding:12px 12px 40px; }\n}\n",
+        ".v2-friend-talk__job { display:flex; align-items:center; gap:12px; margin-bottom:8px; }\n.v2-friend-talk__job .v2-friend-talk__pip { flex:none; }\n.v2-friend-talk__note { font-size:13px; color:var(--color-text-secondary); }\n.v2-friend-talk .btn:disabled { opacity:.45; cursor:default; }\n.v2-friend-talk__idle { display:flex; align-items:center; justify-content:center; min-height:64px !important; }\n"
+      ],
+      [
+        ".v2-friend-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }\n.v2-friend-talk .btn--primary { color:var(--color-on-primary); font-weight:700; }\n.v2-friend-talk .btn--line { display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); font-weight:500; text-align:center; }\n.v2-friend-talk .btn--text { min-height:44px; border:0; background:transparent; color:var(--color-text-muted); font-weight:500; }\n.v2-friend-talk .btn:disabled { opacity:.45; cursor:default; }\n.v2-friend-talk__choices { display:flex; flex-direction:column; gap:8px; min-width:0; }\n.v2-friend-talk .v2-friend-talk__choice { display:flex; flex-direction:column; justify-content:center; width:100%; min-height:52px; padding:8px 16px; text-align:left; line-height:1.4; border:1px solid var(--color-border); border-radius:18px; background:var(--color-surface); }\n.v2-friend-talk .v2-friend-talk__choice[data-friend-action=\"often\"] { background:var(--situation-bored); }\n.v2-friend-talk .v2-friend-talk__choice[data-friend-action=\"longtime\"] { background:var(--situation-bond); }\n.v2-friend-talk .v2-friend-talk__choice[data-friend-action=\"new\"] { background:var(--situation-party); }\n.v2-friend-talk__size { display:flex; flex-direction:column; gap:6px; padding:16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }\n.v2-friend-talk__size output { text-align:center; font-weight:700; }\n.v2-friend-talk__slider { width:100%; min-width:0; margin:0; accent-color:var(--color-primary); }\n.v2-friend-talk__ends { display:flex; justify-content:space-between; gap:8px; color:var(--color-text-muted); font-size:12px; }\n.v2-friend-talk__note { font-size:13px; line-height:1.6; color:var(--color-text-muted); }\n.v2-friend-talk p.v2-friend-talk__note--mid { text-align:center; }\n.v2-friend-talk__dice { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; padding:8px 0; }\n.v2-friend-talk .v2-friend-talk__die { display:flex; flex-direction:column; align-items:center; gap:8px; flex:0 1 140px; padding:10px 6px; border:2px solid transparent; border-radius:22px; background:transparent; text-align:center; }\n.v2-friend-talk .v2-friend-talk__die p { font-size:14px; font-weight:500; line-height:1.4; }\n.v2-friend-talk .v2-friend-talk__die[aria-pressed=\"true\"] { border-color:var(--color-primary); background:var(--ft-pick); }\n.v2-friend-talk .v2-friend-talk__idle { flex:none; padding:0; border:0; }\n.v2-friend-talk__pip { display:grid; flex:none; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); width:72px; height:72px; padding:12px; margin-bottom:5px; border-radius:18px; background:linear-gradient(150deg, var(--token-mid-bg), color-mix(in srgb, var(--mascot-sun-body) 30%, var(--situation-party))); box-shadow:0 5px 0 color-mix(in srgb, var(--mascot-sun-body) 70%, var(--color-border-strong)), 0 12px 16px color-mix(in srgb, var(--color-text) 10%, transparent); }\n.v2-friend-talk__pip i { place-self:center; width:10px; height:10px; border-radius:50%; background:var(--mascot-heart-ink); }\n.v2-friend-talk__card { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 14px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }\n.v2-friend-talk__block { display:flex; flex-direction:column; gap:6px; min-width:0; padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }\n.v2-friend-talk__block h3 { margin:0; font-size:15px; line-height:1.6; }\n.v2-friend-talk__block p { font-size:15px; }\n.v2-friend-talk__block p.v2-friend-talk__note { font-size:14px; }\n.v2-friend-talk__block[data-friend-block=\"score\"], .v2-friend-talk__block[data-friend-block=\"talk\"] { gap:12px; padding:0; border:0; border-radius:0; }\n.v2-friend-talk__block[data-friend-block=\"talk\"] p { font-size:16px; }\n.v2-friend-talk__block[data-friend-block=\"score\"] .v2-friend-talk__note { padding:10px 12px; border-radius:14px; background:var(--color-bg); }\n.v2-friend-talk__block[data-friend-block=\"aToB\"], .v2-friend-talk__block[data-friend-block=\"bToA\"] { background:var(--situation-bored); }\n.v2-friend-talk__block[data-friend-block=\"today\"] { background:var(--situation-bond); }\n.v2-friend-talk__block[data-friend-block=\"kept\"], .v2-friend-talk__block[data-friend-block=\"nudge\"] { gap:8px; border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }\n.v2-friend-talk__block[data-friend-block=\"kept\"] h3 { color:var(--color-accent-warm); font-size:13px; }\n.v2-friend-talk__grade { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }\n.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 130px; min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }\n",
+        ".v2-friend-talk__choice { display:flex; flex-direction:column; gap:4px; padding:14px; text-align:left; color:var(--color-text); border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }\n.v2-friend-talk [aria-pressed=\"true\"] { outline:2px solid var(--color-primary); background:var(--color-surface-alt); }\n.v2-friend-talk__slider { width:100%; accent-color:var(--color-primary); }\n.v2-friend-talk__ends { display:flex; justify-content:space-between; gap:8px; font-size:12px; }\n.v2-friend-talk__dice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }\n.v2-friend-talk__die { align-items:center; justify-content:center; min-height:128px !important; text-align:center; }\n.v2-friend-talk__pip { display:grid; grid-template-columns:repeat(3,6px); grid-template-rows:repeat(3,6px); gap:4px; padding:10px; border:1px solid var(--color-border); border-radius:10px; }\n.v2-friend-talk__pip i { width:6px; height:6px; border-radius:50%; background:var(--color-primary); }\n.v2-friend-talk__block { padding:18px 14px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }\n.v2-friend-talk__block h3 { margin:0 0 10px; font-size:16px; }\n.v2-friend-talk__card { padding:14px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); }\n.v2-friend-talk__card .v2-friend-talk__score { padding:0; border:0; }\n.v2-friend-talk__grade { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:8px; }\n.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 130px; margin:0; min-width:0; font-size:20px; line-height:1.5; }\n"
+      ],
+      [
+        ".v2-friend-talk__bubble p, .v2-friend-talk__bubble h3 { min-width:0; margin:0; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; padding:10px 14px; background:var(--color-surface); font-size:16px; font-weight:400; line-height:1.6; }\n.v2-friend-talk .v2-friend-talk__answer { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }\n",
+        ".v2-friend-talk__bubble p, .v2-friend-talk__bubble h3, .v2-friend-talk__answer { margin:0; border:1px solid var(--color-border); border-radius:18px; padding:12px 14px; background:var(--color-surface); }\n.v2-friend-talk__bubble h3 { font-size:16px; font-weight:400; line-height:1.6; }\n.v2-friend-talk__answer { align-self:flex-end; max-width:90%; background:var(--color-primary); border-color:var(--color-primary); color:var(--color-on-primary); }\n"
+      ],
+      [
+        ".v2-friend-talk button { white-space:normal; cursor:pointer; color:var(--color-text); }\n.v2-friend-talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }\n.v2-friend-talk__bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 14px 10px; border-bottom:1px solid var(--color-border); background:var(--color-bg); }\n.v2-friend-talk__bar .v2-friend-talk__title { flex:1 1 auto; margin:0; font-size:16px; font-weight:700; }\n.v2-friend-talk__dots { display:flex; gap:5px; }\n.v2-friend-talk__dots i { width:7px; height:7px; border-radius:50%; background:var(--color-border); }\n.v2-friend-talk__dots i[data-on=\"true\"] { background:var(--color-primary); }\n.v2-friend-talk .btn.v2-friend-talk__now { width:auto; min-height:44px; padding:0 12px; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); color:var(--color-text-muted); font-size:14px; font-weight:400; }\n.v2-friend-talk__chat { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 14px 48px; }\n.v2-friend-talk__history, .v2-friend-talk__active { display:flex; flex-direction:column; gap:12px; min-width:0; }\n.v2-friend-talk__history:empty { display:none; }\n.v2-friend-talk__bubble { display:flex; align-items:flex-start; gap:8px; max-width:94%; scroll-margin-top:80px; }\n",
+        ".v2-friend-talk button { white-space:normal; cursor:pointer; }\n.v2-friend-talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }\n.v2-friend-talk__bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }\n.v2-friend-talk__history, .v2-friend-talk__active, .v2-friend-talk__choices, .v2-friend-talk__result { display:flex; flex-direction:column; gap:12px; min-width:0; }\n.v2-friend-talk__bubble { display:flex; align-items:flex-start; gap:8px; }\n"
+      ],
+      [
+        ".v2-friend-talk[hidden], .v2-friend-talk [hidden] { display:none !important; }\n",
+        ".v2-friend-talk [hidden] { display:none !important; }\n"
+      ],
+      [
+        ".v2-friend-talk { --ft-pick:color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }\n",
+        ".v2-friend-talk { display:flex; flex-direction:column; gap:16px; min-width:0; color:var(--color-text); overflow-wrap:anywhere; }\n"
+      ],
+      [
+        "// Frame and look follow the approved mock (2026-12-21_mock-friend.html); all colors use existing tokens.\n",
+        "// The mock's bubbles, two dice and stacked result; all colors use existing tokens.\n"
+      ],
       [
         "        for (const guess of GUESS) active.appendChild(button(guessLabel(guess), () => advance('dice', { guess }, 'say'), guess));\n",
         "        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }, 'say'), guess));\n"
@@ -1127,7 +1271,7 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "9c2391cb384610a3278e267ae380095e162eaa32f28dd1f5b3e38b84cf068057"
+    "afterSha256": "7966715f0e989e1462cab3c7e7904515b3018cf5118d4df46c62c5c876d75a44"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
@@ -1679,6 +1823,46 @@
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
     "reverse": [
       [
+        "    if (!entryEnabled || resumed) begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });\n  } else if (resumed) {\n    const { name, ...them } = last;\n    form.hidden = true;\n    begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });\n",
+        "    if (!entryEnabled) begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });\n"
+      ],
+      [
+        "    if (resumed) entry.el.hidden = true;\n",
+        ""
+      ],
+      [
+        "    entry = coupleEntry({ face: resumed ? null : initialFace, onContinue: () => {\n",
+        "    entry = coupleEntry({ face: initialFace, onContinue: () => {\n"
+      ],
+      [
+        "  /* Today's friend chat stands first after a reload; an address that names another person or relation goes first. */\n  const last = initialFace === 'lover' ? null : friendToday();\n  resumed = !!last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined);\n",
+        ""
+      ],
+      [
+        "      if (again) { draw('friend'); return; }\n",
+        ""
+      ],
+      [
+        "            ...(entryEnabled && (again || entry.ready) ? { entryReady: true } : {}),\n",
+        "            ...(entryEnabled && entry.ready ? { entryReady: true } : {}),\n"
+      ],
+      [
+        "        if (entryEnabled && (again || entry.ready)) {\n",
+        "        if (entryEnabled && entry.ready) {\n"
+      ],
+      [
+        "        /* An unsure leap month is not kept in the pair key, so that pair is asked for again. */\n        keepFriendPair(face === 'friend' && them.birthCandidates === undefined ? pairId : null);\n",
+        ""
+      ],
+      [
+        "    const again = resumed;                              // only the first start of this screen can be the kept chat\n    resumed = false;\n",
+        ""
+      ],
+      [
+        "  /* Friend chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.\n     Kept on this device under the friend face of the action store: the pair key it already has, gone the next day. */\n  const friendTalkOn = !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage());\n  let resumed = false;\n  const lastFriendPair = () => readAction('friend', when, null, stampOf(person, person.cal)).progress?.pairId ?? null;\n  const keepFriendPair = (pairId) => {\n    if (!friendTalkOn || lastFriendPair() === pairId) return;\n    try { setScene('friend', when, { progress: pairId ? { pairId } : null }, null, stampOf(person, person.cal)); } catch { /* storage blocked: the chat still stands */ }\n  };\n  const friendToday = () => {\n    const pairId = friendTalkOn ? lastFriendPair() : null;\n    if (typeof pairId !== 'string' || !readAction('couple', when, pairId, stampOf(person, person.cal)).talk) return null;\n    const mine = `p:${person.birth}`, [a, b] = pairId.split('|');\n    return a === mine || b === mine ? partnerFromSaved({ birth: (a === mine ? b : a).slice(2) }) : null;\n  };\n",
+        ""
+      ],
+      [
         "        } else if (face === 'lover' && !room && flag('v2LoverTalk') === true && getLanguage() === 'ko') {\n          const loading = line('t-body', t('common.loading'));\n          steps.appendChild(loading);\n          Promise.all([loadLoverTalkPack(), loadFrameTalkPack()]).then(([loverPack, frame]) => {\n            if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;\n            steps.removeChild(loading);\n            const mounted = loverPack && frame\n              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame });\n            if (!mounted) { onLegacy(); return; }\n            /* The chat uses this screen's head row (back, title, tag) instead of drawing a second one. */\n            const chip = head.querySelector?.('.v2-step__face-chip');\n            if (chip) { chip.textContent = loverPack.tag; head.className += ' v2-steps__head--talk'; }\n          });\n",
         ""
       ],
@@ -1727,7 +1911,7 @@
         ""
       ]
     ],
-    "afterSha256": "069bab1556fe7eee4eb80a86e214fd68f4d57cca4687edf5617311b158f52e93"
+    "afterSha256": "d576baec543a211b0678d51633f7c9b80578492ee7c823cbbd398dc49e9ccfb9"
   },
   "web/todayTool.js": {
     "beforeSha256": "151b893b1ed36ef7461f9d2b92635937ab15ef4d2a8cec2ae71cfe879e9f367a",

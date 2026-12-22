@@ -70,9 +70,13 @@ test('wording sets take turns by day; six dice jobs are stable for one day and p
 });
 test('Korean pack is plain polite copy; name and score slots have no fixed particles', () => {
   assert.equal(friendPackReady(pack), true);
+  const today = (from, to, step) => friendRules({}, { relation: { flowStep: { from, to, step }, directional: {}, natal: {}, current: {}, why: {} } }).today;
+  assert.deepEqual([today('neutral', 'smooth', 1), today('good', 'good', 1), today('smooth', 'smooth', 0), today('neutral', 'caution', -1)],
+    ['today.up', 'today.even', 'today.even', 'today.down']);
   for (const key of Object.keys(pack)) assert.equal(friendPackReady({ ...pack, [key]: null }), false, key);
   for (const [key, sentence] of Object.entries(pack)) {
-    assert.deepEqual(inspect(sentence, 'sentence', loadBaseline().lexicon), [], key);
+    // The bar title and the three slider ends are short labels in the approved mock.
+    assert.deepEqual(inspect(sentence, key === 'title' || key.startsWith('end.') ? 'label' : 'sentence',loadBaseline().lexicon), [], key);
     assert.doesNotMatch(sentence, /\}(?:은|는|이|가|을|를|과|와)|·/);
   }
   for (const name of ['민수', '지훈', 'Alex', '7', '<img>']) for (const index of [0, 1, 2]) {

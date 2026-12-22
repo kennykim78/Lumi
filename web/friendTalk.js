@@ -33,6 +33,7 @@ const PACK_KEYS = [
   ...['good', 'mid', 'caution', 'unknown'].map(band => `meaning.${band}`),
   'opening', 'openingPlain', 'resultIntro', 'keptMine', 'head.aToB', 'head.bToA',
   'scoreNote', 'scoreUnknown', 'disagree', 'msg.0', 'msg.1', 'msg.2', 'msgPlain.0', 'msgPlain.1', 'msgPlain.2', 'nudge',
+  'title', 'end.me', 'end.even', 'end.friend', 'head.today', 'today.up', 'today.even', 'today.down', 'messagesNote', 'again',
 ];
 export function friendPackReady(pack) {
   return !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
@@ -52,7 +53,11 @@ export function friendRules(answers = {}, paired) {
   const why = paired?.relation ? pairScore(paired.relation)?.why : null;
   const axis = why ? (why.natalFill >= why.directionalSum ? 'natal' : 'directional') : 'unknown';
   const band = paired?.relation?.directional?.bToA?.band;
+  // Today against the usual day, already judged by the engine. At the end of the scale it cannot move.
+  const flow = paired?.relation?.flowStep;
+  const today = !flow ? null : flow.to === flow.from ? 'even' : flow.step > 0 ? 'up' : 'down';
   return {
+    today: today && `today.${today}`,
     meaning: `meaning.${MEANING_BANDS[score.band] || 'unknown'}`,
     guess: `guess.${DIRECTION_BANDS.includes(band) ? band : 'unknown'}`,
     guessReply: state.guess ? `guessReply.${state.guess}` : null,
