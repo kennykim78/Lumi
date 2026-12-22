@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { mountShell } from './shell.js';
+import { mountShell, dropLeftoverHold } from './shell.js';
 import { openSheet } from './screens/sheet.js';
 import { showHandover } from './screens/handover.js';
 import { showHold } from './screens/hold.js';
@@ -206,6 +206,19 @@ test('the app tab bar is away while the play is up, and comes back on leaving', 
   bar.hidden = true;
   mountShell({ host, doc, backLabel: 'b' }).dispose();
   assert.equal(bar.hidden, true);
+});
+
+test('a reload during a play leaves a held entry: it is taken back once, and only then', () => {
+  const page = state => {
+    const win = { backs: 0, heard: [], addEventListener: (type) => win.heard.push(type) };
+    win.history = { state, back: () => win.backs++ };
+    return win;
+  };
+  const left = page({ lumiPlay: true }), clean = page({ lumiCodeForm: true }), bare = page(null);
+  for (const win of [left, clean, bare]) dropLeftoverHold(win);
+  assert.deepEqual([left.backs, clean.backs, bare.backs], [1, 0, 0]);
+  assert.deepEqual(left.heard, ['popstate'], 'the pop it fires is marked as our own');
+  dropLeftoverHold(undefined);
 });
 
 const assets = new URL('../../public/assets/', import.meta.url);

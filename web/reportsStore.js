@@ -113,6 +113,11 @@ export function saveReport(rec) {
   return writeAll(list.slice(0, MAX));
 }
 
+function isEmptyReport(answers) {
+  const sections = answers && answers.report && answers.report.sections;
+  return Array.isArray(sections) && sections.length === 0;
+}
+
 /**
  * ★0326 §3-① — **핀은 한 번만**(v2 `savePinOnce` 와 같은 규율 · 15장 §0 「리포트는 기록」).
  *   같은 `pairKey` 에 **답 있는** 레코드가 있으면 ⛔덮지 않는다(답·`when`·`ts`·순서 그대로 → `kept:true`).
@@ -125,6 +130,8 @@ export function pinReportOnce(rec) {
   if (rec && rec.pairKey && storedAnswers(getReportRecord(rec.pairKey))) {
     return { saved: true, reason: null, kept: true };
   }
+  // A failed pack load gives 0 sections: do not record it, the next open computes again.
+  if (isEmptyReport(rec && rec.answers)) return { saved: false, reason: 'empty report', kept: false };
   return { ...saveReport(rec), kept: false };
 }
 
@@ -135,7 +142,7 @@ export function pinReportOnce(rec) {
  */
 export function storedAnswers(rec) {
   const a = rec && rec.answers;
-  return a && typeof a === 'object' && a.report && typeof a.report === 'object' ? a : null;
+  return a && typeof a === 'object' && a.report && typeof a.report === 'object' && !isEmptyReport(a) ? a : null;
 }
 
 /** 최신순 구매 이력 목록. @returns {object[]} */
