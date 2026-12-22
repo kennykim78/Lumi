@@ -1,12 +1,13 @@
-// Seven days with the same answers: what a returning person reads in the friend, presentation and
-// exam results. Lines that only repeat the person's own answer, name a score or head a block are
+// Seven days with the same answers: what a returning person reads in the friend, presentation, exam
+// and lover results. Lines that only repeat the person's own answer, name a score or head a block are
 // facts, not advice; they may repeat and are listed in FACTS.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { generateDaily } from '../engine/fortune.js';
 import { judgePair } from '../engine/judge.js';
-import { FRIEND_KINDS, TALK_LEVELS, diceFaces, friendKey, friendRules } from './friendTalk.js';
+import { FRIEND_KINDS, TALK_LEVELS, dayWording, diceFaces, friendKey, friendRules } from './friendTalk.js';
+import { WANT, OFTEN, PICKS, loverModel } from './loverTalk.js';
 import { WHO, WORRIES, WHEN, READY, autoSlip, daySticks, presentKey, presentModel } from './presentTalk.js';
 import { KINDS, DAYS, SIZES, examFace, examKey, examModel, howKey } from './examTalk.js';
 
@@ -84,8 +85,22 @@ test('friend: no advice or message two days in a row, and no dice job returns wi
   }
 });
 
+// The two card meanings (card.N.me, card.N.you) say what a card is, like its name, so they are not listed here.
+test('lover: no advice two days in a row, even when the same two cards come again', () => {
+  const pack = packOf('lover');
+  const scores = [null, 'good', 'caution'].map(band => band && { relation: { natal: {}, directional: { a: { band, value: 80 } } } });
+  for (const days of WEEKS.map(week)) for (const paired of scores) for (const pick of PICKS) {
+    for (const want of [undefined, ...WANT]) for (const often of [undefined, ...OFTEN]) {
+      checkWeek(pack, key => key, days, when => {
+        const model = loverModel({ want, often }, pick, paired, when);
+        return flat([model.answer, model.why, model.pair, model.differ, model.todo]);
+      }, `lover ${pick} ${want} ${often}`);
+    }
+  }
+});
+
 test('the three wordings of a line differ and say the same kind of thing at any day index', () => {
-  for (const [pack, keyOf] of [[packOf('present'), presentKey], [packOf('exam'), examKey], [packOf('friend'), friendKey], [packOf('friend', 'vi'), friendKey]]) {
+  for (const [pack, keyOf] of [[packOf('present'), presentKey], [packOf('exam'), examKey], [packOf('friend'), friendKey], [packOf('friend', 'vi'), friendKey], [packOf('lover'), dayWording]]) {
     const bases = Object.keys(pack).filter(key => key.endsWith('.w2')).map(key => key.slice(0, -3));
     assert.ok(bases.length > 10);
     for (const key of bases) {

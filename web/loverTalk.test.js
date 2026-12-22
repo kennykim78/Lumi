@@ -10,6 +10,7 @@ const pack = disk('content/ko/_talk/lover-talk.json');
 test('the pack has every sentence the rules can ask for', () => {
   assert.equal(loverPackReady(pack), true);
   assert.equal(loverPackReady({ ...pack, 'pair.waitGo': '' }), false); assert.equal(loverPackReady(null), false);
+  for (const key of ['answer.none.w2', 'pair.goGo.w3', 'differ.waitWait.w2']) assert.equal(loverPackReady({ ...pack, [key]: '' }), false, key);
   for (const want of [undefined, ...WANT]) for (const often of [undefined, null, ...OFTEN]) for (const pick of PICKS) {
     const model = loverModel({ want, often }, pick, null);
     const keys = [model.answer, model.why, model.pair, ...model.todo,

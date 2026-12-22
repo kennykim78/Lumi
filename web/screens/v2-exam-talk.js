@@ -14,22 +14,23 @@ const DAY_ICONS = {
 };
 const RADIUS = 36; // half the width of the pencil seen from above
 
+// Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.
 // The pencil and the desk are mixed from existing tokens; no new colours.
 const STYLES = `
 .talk-pencil { ${TALK_WOOD} --talk-body:var(--board-flip-confetti-yellow); --talk-body-light:color-mix(in srgb, var(--talk-body) 75%, var(--board-recital-ink)); --talk-body-dark:color-mix(in srgb, var(--talk-body) 50%, var(--token-mid-fg)); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--situation-work-border); --talk-lead:var(--board-recital-seg-todo); --talk-tip:color-mix(in srgb, var(--talk-wood) 75%, var(--board-recital-ink)); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }
 .talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }
-.talk-pencil__desk { position:relative; width:100%; height:262px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--talk-wood) 36%, var(--board-recital-ink)) 0 40px, color-mix(in srgb, var(--talk-wood) 54%, var(--board-recital-ink)) 40px 41px); }
-.talk-pencil__roller { position:absolute; top:18px; left:50%; width:0; height:226px; }
-.talk-pencil__shadow { position:absolute; top:8px; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:210px; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }
-.talk-pencil__facet { position:absolute; top:0; height:226px; overflow:hidden; }
+.talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--talk-wood) 36%, var(--board-recital-ink)) 0 40px, color-mix(in srgb, var(--talk-wood) 54%, var(--board-recital-ink)) 40px 41px); }
+.talk-pencil__roller { position:absolute; top:1.125em; left:50%; width:0; height:14.125em; }
+.talk-pencil__shadow { position:absolute; top:.5em; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:13.125em; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }
+.talk-pencil__facet { position:absolute; top:0; height:14.125em; overflow:hidden; }
 .talk-pencil__facet i { position:absolute; left:0; right:0; }
-.talk-pencil__facet i:nth-child(1) { top:0; height:20px; background:var(--talk-eraser); }
-.talk-pencil__facet i:nth-child(2) { top:20px; height:14px; background:var(--talk-metal); }
-.talk-pencil__facet i:nth-child(3) { top:34px; height:148px; background:var(--talk-body); border-right:1px solid color-mix(in srgb, var(--talk-ink) 28%, transparent); }
-.talk-pencil__facet i:nth-child(4) { top:182px; height:44px; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }
+.talk-pencil__facet i:nth-child(1) { top:0; height:1.25em; background:var(--talk-eraser); }
+.talk-pencil__facet i:nth-child(2) { top:1.25em; height:.875em; background:var(--talk-metal); }
+.talk-pencil__facet i:nth-child(3) { top:2.125em; height:9.25em; background:var(--talk-body); border-right:1px solid color-mix(in srgb, var(--talk-ink) 28%, transparent); }
+.talk-pencil__facet i:nth-child(4) { top:11.375em; height:2.75em; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }
 .talk-pencil__facet b { position:absolute; inset:0; background:var(--talk-ink); }
-.talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:34px; height:148px; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }
-.talk-pencil__dirs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:2.125em; height:9.25em; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }
+.talk-pencil__dirs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr)); gap:8px; }
 .talk .talk-pencil__dirs .btn { padding-left:6px; padding-right:6px; }
 .talk-pencil__flat { display:flex; align-items:center; width:100%; min-width:0; min-height:58px; filter:drop-shadow(0 5px 5px var(--talk-shadow)); }
 .talk-pencil__flat i { flex:none; height:46px; }
