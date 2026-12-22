@@ -59,7 +59,9 @@ export function restoreTalkState(saved, play) {
   // Where "see now" was pressed after the last question: before the tool stopped, or after it.
   if (['tool', 'picked'].includes(s.cut)) state.cut = s.cut;
   // Answers of the earlier rounds of "read again with another worry".
-  const past = (Array.isArray(s.past) ? s.past : []).filter(row => row && typeof row === 'object').slice(-6)
+  // A long history keeps the first round (shown as the original conversation) and the latest five.
+  const rows = (Array.isArray(s.past) ? s.past : []).filter(row => row && typeof row === 'object');
+  const past = (rows.length > 6 ? [rows[0], ...rows.slice(-5)] : rows)
     .map(row => restoreTalkState({ answers: row }, play).answers);
   if (past.length) state.past = past;
   return state;
@@ -140,10 +142,11 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     rounds.slice(0, done).forEach((answers, i) => { if (i) asked(answers); pastResult(answers); });
     if (state.view === 'result' && rounds.length > 1) asked(state.answers);
   }
-  // An earlier result stays readable and takes no input.
+  // An earlier result stays readable, also to screen readers, and takes no input.
   function pastResult(answers) {
-    const box = text('', 'talk__past', 'div'); box.setAttribute('inert', '');
+    const box = text('', 'talk__past', 'div');
     blockList(box, play.result(answers, state.pick));
+    box.querySelectorAll?.('button, input, select, textarea').forEach(control => { control.disabled = true; });
     log.appendChild(box);
   }
   function blockList(parent, model) {

@@ -1,15 +1,15 @@
 /**
  * FX-F ① — 친한친구 토글이 `#/board` 마운트에서 되돌아가던 라이브 결함(0433 §4-2 · SP 탐침 확정).
  *   원인: `mountHostRoom` 의 `spicyOn` 이 마운트마다 `SPICY_INITIAL`(false)로 시작해 보드를 열 때 `setRoomFlags({closeFriends: spicyOn})` 이
- *   서버 값을 false 로 덮었다. 고침: 첫 폴링에서 **서버 방 값 `closeFriends`** 로 `spicyOn` 을 채운다(거부면 여전히 false · 토글을 이미 눌렀으면 로컬이 진실).
+ *   서버 값을 false 로 덮었다. 지금 규칙(0454): 선택은 이 기기에 기억했다가 보드를 열 때 한 번에 보내고 잠근다 · 열기 전의 서버 값은 켜짐의 근거가 아니다.
  *
- *   H1 ★켬 → 보드 열기 → 서버 closeFriends 가 true 로 남는다 · 보드에 villain 카드가 선다(3인 판).
+ *   H1 ★켬 → (열기 전 서버 false) → 보드 열기 → 서버 closeFriends 가 true · 보드에 villain 카드가 선다(3인 판).
  *   H2 대조군: 안 켬 → 서버 false · villain 0.
  *   H3 대조군: 옵트아웃(lumi:spicyOptOut='1') 호스트 — 서버에 true 가 있어도 보드는 꺼짐 · villain 0 · 서버 값 false.
  *   H4 ★새로고침: 켬 → 보드 → 그 주소로 새로고침 → 서버 true 유지 · villain 유지.
  *   H5 SPICY_INITIAL 상수는 그대로 false(정책 상수 불변).
  *   H6 3 회 원자료 동일.
- *   H7 ★옛 응답 경합(0435 F3 · qa-F M5) — 첫 폴링 응답을 `page.route` 로 붙잡고 토글 두 번(켬→끔) 뒤 내보내도 토글은 꺼짐 · 서버 false · villain 0(`!spicyTouched &&` 가드를 잠근다 · 3 회 원자료 동일).
+ *   H7 ★옛 응답 경합(0435 F3 · qa-F M5) — 서버에 열기 없는 true 가 있는 방에서 첫 폴링 응답을 `page.route` 로 붙잡고 토글 두 번(켬→끔) 뒤 내보내도 토글은 꺼짐 · 열면 서버 false · villain 0(3 회 원자료 동일).
  *
 
  * 관측 범위(적는다): Chromium 1종 · 390 · 라이트 · ko · 목 백엔드(tools/dev-server.mjs · 결정론 모드) · 3인 방(호스트 UI + 멤버 둘 API 합류).
@@ -94,7 +94,7 @@ async function scenario(browser, base, kind) {
   const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
   if (kind === 'on' || kind === 'reload') {
     await page.click('[data-act="toggleSpicy"]');
-    for (let i = 0; i < 50; i++) { if ((await getRoom(base, roomId)).closeFriends === true) break; await new Promise((r) => setTimeout(r, 100)); }
+    await page.waitForTimeout(800); // the tap must send nothing: give a wrong send time to land
   }
   if (kind === 'optout') {
     // 옵트아웃 호스트라도 서버에 true 가 이미 있는 방(다른 기기에서 켠 값) — 보드는 거부가 이긴다.
@@ -150,8 +150,8 @@ async function scenarioStale(browser, base) {
   await page.waitForSelector('[data-act="toggleSpicy"]', { timeout: 15000, state: 'attached' });
   const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
   await join3(base, roomId);
-  await page.click('[data-act="toggleSpicy"]');
-  for (let i = 0; i < 50; i++) { if ((await getRoom(base, roomId)).closeFriends === true) break; await new Promise((r) => setTimeout(r, 100)); }
+  // An ON the server holds without an opening (an older page, or a request that arrived late).
+  await fetch(`${base}/api/room.php?action=update`, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify({ roomId, closeFriends: true }) });
   const serverBeforeReload = (await getRoom(base, roomId)).closeFriends;
 
   let release; const released = new Promise((r) => { release = r; });
@@ -176,7 +176,7 @@ async function scenarioStale(browser, base) {
   await page.click('[data-act="toggleSpicy"]');
   await page.click('[data-act="toggleSpicy"]');
   const ariaAfterTwoTaps = await page.getAttribute('[data-act="toggleSpicy"]', 'aria-checked');
-  for (let i = 0; i < 50; i++) { if ((await getRoom(base, roomId)).closeFriends === false) break; await new Promise((r) => setTimeout(r, 100)); }
+  await page.waitForTimeout(800);
   const serverAfterTwoTaps = (await getRoom(base, roomId)).closeFriends;
   release();
   await page.waitForTimeout(1500);
@@ -207,10 +207,11 @@ test('H7 옛 응답 경합 — 끈 토글을 붙잡힌 옛 true 응답이 못 �
   assert.equal(r.serverBeforeReload, true, 'H7 전제 — 새로고침 전 서버 true');
   assert.equal(r.held, true, 'H7 전제 — 첫 폴링 GET 을 붙잡았다');
   assert.equal(r.heldSnapshot, true, 'H7 전제 — 붙잡은 옛 응답의 closeFriends 는 true');
-  assert.equal(r.serverAfterTwoTaps, false, 'H7 전제 — 토글 두 번 뒤 서버 false');
+  assert.equal(r.serverAfterTwoTaps, true, 'H7 토글은 아무것도 보내지 않는다(서버는 그대로)');
+  assert.equal(r.ariaAfterReload, 'false', 'H7 열기 없는 서버 true 는 토글을 켜지 않는다');
   // 본 단언
   assert.equal(r.ariaAfterTwoTaps, 'false', 'H7 두 번 누른 뒤 토글 꺼짐');
-  assert.equal(r.ariaAfterStaleDelivered, 'false', 'H7 옛 응답 도착 뒤에도 토글 꺼짐(spicyTouched 가 로컬을 이긴다)');
+  assert.equal(r.ariaAfterStaleDelivered, 'false', 'H7 옛 응답 도착 뒤에도 토글 꺼짐');
   assert.equal(r.serverAfterOpen, false, 'H7 보드 연 뒤 서버 false');
   assert.equal(r.villainCount, 0, 'H7 villain 0');
 });
@@ -237,7 +238,7 @@ test('H1~H4·H6 켬 → 보드 → 서버 true 유지 · villain · 대조군 ·
   for (const s of [on, off, optout, reload]) assert.deepEqual(s.errors, [], `${s.kind} 페이지 오류 0`);
   // H1
   assert.equal(on.board.hash, '#/board');
-  assert.equal(on.before.closeFriends, true, 'H1 토글 직후 서버 true');
+  assert.equal(on.before.closeFriends, false, 'H1 열기 전 토글은 서버에 안 간다');
   assert.equal(on.afterOpen.closeFriends, true, 'H1 보드 열린 뒤에도 서버 true (덮어쓰기 0)');
   assert.ok(on.board.villainCount > 0, `H1 villain 후보 판 생성: ${on.board.kinds}`);
   // H2

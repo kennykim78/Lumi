@@ -25,6 +25,7 @@
 //     spicy 토글은 상태(knob)를 반영해야 하므로, 셸은 1회 렌더하되 반응 영역만 패치한다:
 //       update({members,count,summon})  로스터·카운트·소환 영역만 재렌더(셸/토글/QR/버튼 불변)
 //       setSpicy(on)                    친한친구 토글 knob·트랙·aria 상태 반영
+//       lockSpicy()                     보드를 연 뒤 토글 잠금(disabled · 안내 줄 교체)
 //       { qrHost, openBtn, toggleEl }   실 QR 주입·보드열기 게이트·매운맛 옵트아웃 숨김용 ref
 //     data-act 는 컨테이너 위임 → 소환 영역이 재렌더돼도 핸들러 유실 0.
 //
@@ -88,7 +89,7 @@ export function roomWaitingHtml(ctx) {
             <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" data-role="rosterCount" class="party-roster__count">${t('party.rosterCount', { count })}</span></div>
             <div data-region="roster" class="party-roster__list">${roster}</div>
           </div>
-          <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
+          <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div data-role="hint" style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
           <div data-region="summon">${summonBlockHtml(c.summon)}</div>
         </div>
         <div class="room-waiting__dock" data-alone="${count < 2}">
@@ -169,6 +170,14 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
       if (toggleEl) toggleEl.setAttribute('aria-checked', on ? 'true' : 'false');
       if (knob) knob.style.left = on ? '21px' : '3px';
       if (track) track.style.background = on ? 'var(--color-primary)' : 'var(--color-surface-alt)';
+    },
+    /** 보드를 연 뒤: 더 못 바꾼다 — 스위치를 끄고(disabled) 안내 줄을 바꾼다. */
+    lockSpicy() {
+      if (!toggleEl) return;
+      toggleEl.disabled = true;
+      toggleEl.style.cursor = 'default';
+      const hint = toggleEl.querySelector('[data-role="hint"]');
+      if (hint) hint.textContent = t('party.closeFriendsLocked');
     },
   };
 }

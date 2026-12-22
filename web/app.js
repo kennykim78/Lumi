@@ -6427,11 +6427,6 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
    *   차이가 안 보이지만, `spicyDefault` 플래그를 배선하는 순간 **거부한 호스트도 켜진 채 시작**한다.
    *   ⇒ 초기값 자체를 거부 아래 둔다. **지금 값은 그대로(false)** 이고 **미래의 구멍만 막는다.** */
   let spicyOn = spicyOptedOut ? false : SPICY_INITIAL;
-  /* ★FX-F ① (0433 §4-2) — **서버 방 값이 진실이다.** `#/board` 는 이 함수를 다시 마운트해 `spicyOn` 이 상수로 되돌아가고,
-   *   보드를 열 때 `setRoomFlags({closeFriends: spicyOn})` 이 **대기실에서 켠 서버 값을 false 로 덮었다**(조작이 아무 일도 안 함).
-   *   ⇒ 첫 폴링에서 `room.closeFriends` 로 한 번 채운다. 거부면 계속 false · 이미 토글을 눌렀으면(`spicyTouched`) 로컬이 이긴다. */
-  let spicyHydrated = false;
-  let spicyTouched = false;
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };
   let boardOpen = false;
@@ -6444,15 +6439,12 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     { code, members: [], count: 0 },
     {
       onShareInvite: () => shareInviteLink(roomId, t('party.title')),
-      // 친한친구 토글: 상태 반영 + 즉시 서버 동기화(게스트 폴링이 closeFriends 읽어 villain 표시).
-      // 실패는 무음(호스트 로컬 spicyOn 이 진실원 · openBoard 가 재동기화).
+      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).
       onToggleSpicy: () => {
-        if (spicyOptedOut) return;
-        spicyTouched = true;
+        if (spicyOptedOut || recallFriendChoice(roomId)?.locked) return void applyFriendChoice();
         spicyOn = !spicyOn;
         roomWaiting.setSpicy(spicyOn);
         rememberFriendChoice(roomId, spicyOn);
-        setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
       },
       /* ★★2026-09-02(지시 0154 조건 1) — **버튼은 이동만 한다.**
        *   앞 판은 이 자리에서 `openBoard()` 를 불러 **대기실 아래에 보드를 이어 붙였다** —
@@ -6460,6 +6452,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
        *   ⇒ 이제 **라우트를 바꾼다**(`#/board`). 그리는 것은 그 라우트가 한다 —
        *   ★그래야 **뒤로 가기가 대기실로 돌아오고**, 그 주소로 **새로고침해도 보드가 뜬다**. */
       onOpenBoard: () => {
+        lockFriendChoice();
         if (location.hash === '#/board') openBoard(); // already there (failed card pack): no route event would come
         else location.hash = '#/board';
       },
@@ -6482,6 +6475,19 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   }
   if (spicyOptedOut && roomWaiting.toggleEl) roomWaiting.toggleEl.hidden = true;
   roomWaiting.setGate(false);
+  // 기억한 선택(잠겼으면 잠금까지)을 화면에 되살린다. 거부가 언제나 이긴다.
+  function applyFriendChoice() {
+    const kept = recallFriendChoice(roomId);
+    if (!kept) return;
+    spicyOn = kept.on && !spicyOptedOut;
+    roomWaiting.setSpicy(spicyOn);
+    if (kept.locked) roomWaiting.lockSpicy();
+  }
+  function lockFriendChoice() {
+    rememberFriendChoice(roomId, spicyOn, true);
+    applyFriendChoice();
+  }
+  applyFriendChoice();
 
   // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).
   const handle = startPolling(async () => {
@@ -6506,17 +6512,9 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       }
       if (retryHadFocus) moduleHost.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
       latestRoom = room;
-      if (!spicyHydrated) {
-        spicyHydrated = true;
-        if (!spicyOptedOut && !spicyTouched && (recallFriendChoice(roomId) ?? room.closeFriends === true)) {
-          spicyOn = true;
-          roomWaiting.setSpicy(true);
-        }
-      }
-      // A switch-off the server never got: send it again on each poll until the room agrees.
-      if (!spicyOn && room.closeFriends === true && recallFriendChoice(roomId) === false) {
-        setRoomFlags({ roomId, closeFriends: false }).catch(() => {});
-      }
+      // An opened room keeps the value it was opened with. Before that the server value never switches it on.
+      if (room.openedAt && !recallFriendChoice(roomId)?.locked) rememberFriendChoice(roomId, room.closeFriends === true, true);
+      applyFriendChoice(); // another tab may have changed or locked it
       // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).
       const rosterMembers = toPartyRosterMembers(room.members, room.hostId);
       // 소환 line(호스트 최고 케미 zodiac/element 표시 라벨) — host birth 있을 때만. 없으면 소환 카드 생략.
@@ -6547,6 +6545,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
 
   const openBoard = async () => {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS || boardLoading) return;
+    lockFriendChoice(); // before anything is sent; every retry carries this value
     // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.
     boardLoading = true;
     roomWaiting.openBtn.disabled = true;

@@ -1009,7 +1009,7 @@ function renderForm(root, roomId) {
    *   못 낸 것이 합류를 막을 이유는 없다(그 판단을 여기 적어 둔다). */
   if (roomId && !_roomSpicy && !_roomProbed) {
     getRoom(roomId).then((room) => {
-      if (!room || isError(room) || room.closeFriends !== true) return;
+      if (!room || isError(room) || !friendModeOn(room)) return;
       _roomSpicy = true;
       renderForm(root, roomId);
     }).catch(() => {});
@@ -1131,7 +1131,7 @@ function renderCompleteDone(root) {
  */
 export function probeVerdict(room) {
   if (isRoomGone(room)) return { screen: 'gone', spicy: false };
-  return { screen: 'form', spicy: !!(room && !isError(room) && room.closeFriends === true) };
+  return { screen: 'form', spicy: !!(room && !isError(room) && friendModeOn(room)) };
 }
 
 /**
