@@ -1,0 +1,178 @@
+// Shared chat frame: opening line, questions (with skip), a play tool, tone choice, result blocks,
+// "read again with another worry", resume. Same chat shape as web/screens/v2-friend-talk.js.
+//
+// mountTalk({ body, play, frame, when, self, face, pairId }) -> root | null (null: not offered / bad frame pack)
+//   frame = content/ko/_talk/frame-talk.json · self = stampOf(person, person.cal)
+//   play = { id, title, tag?, opening?, asked, skipReply, worry: stepId,
+//     steps:[{ id, kind, question, again?, skip?, say(v), reply(v), options | slider fields }],  (ui/talkQuestions.js)
+//     tool:{ values, question, auto(), mount(parent, onPick), picked(pick), art(pick) },   pick is fixed for the day
+//     headless (the screen already shows back, title and tag) · onBack (the frame draws the back button)
+//     result(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } }
+//   Block k: 'answer' first; 'todo', 'why', 'score' are placed by tone. Unanswered = undefined or null.
+// Saved at readAction(face, when, pairId, self).progress.talk[play.id] (ids and values only). Not
+// record.talk: the store does not return it for 'work', and friend chat replaces it on 'couple'.
+// The caller checks the play pack; answers never change a score or a seed.
+import { t, getLanguage } from './i18nClient.js';
+import { readAction, setScene } from './actionStore.js';
+import { readTalkTone, saveTalkTone } from './settingsStore.js';
+import { TALK_TONES } from './todayTalk.js';
+import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
+import { TALK_STYLES, text, button, bubble, mine, questionControls } from './ui/talkQuestions.js';
+
+/** Plays exist in Korean only; Vietnamese screens offer none. */
+export const talkOffered = (lang = getLanguage()) => lang === 'ko';
+
+const FRAME_KEYS = ['toneQuestion', ...TALK_TONES.flatMap(tone => [`tone.${tone}.label`, `tone.${tone}.last`]),
+  'meaning', 'will', 'willDone', 'again'];
+export const framePackReady = pack => !!pack && FRAME_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
+
+export function orderBlocks(blocks, tone) {
+  const [first, ...others] = blocks;
+  const todo = others.filter(block => block.k === 'todo'), rest = others.filter(block => block.k !== 'todo');
+  const last = { k: 'last' };
+  if (tone === 'short') return [first, ...todo, last, ...rest];
+  if (tone === 'honest') {
+    const proof = block => block.k === 'why' || block.k === 'score';
+    return [first, ...rest.filter(proof), ...todo, ...rest.filter(block => !proof(block)), last];
+  }
+  return [first, ...rest, ...todo, last];
+}
+
+const allowed = (step, value) => step.kind === 'slider'
+  ? Number.isInteger(value) && value >= step.min && value <= step.max
+  : step.options.some(option => option.value === value);
+
+/** Only known ids and values survive; a damaged record falls back to the earliest safe place. */
+export function restoreTalkState(saved, play) {
+  const s = saved && typeof saved === 'object' ? saved : {};
+  const answers = {};
+  for (const step of play.steps) {
+    const value = s.answers?.[step.id];
+    if ((value === null && step.skip) || allowed(step, value)) answers[step.id] = value;
+  }
+  const pick = play.tool.values.includes(s.pick) ? s.pick : null;
+  const at = Number.isInteger(s.at) ? Math.max(0, Math.min(play.steps.length, s.at)) : 0;
+  let view = ['chat', 'result', 'again'].includes(s.view) ? s.view : 'chat';
+  if (pick === null) view = 'chat';
+  return { at, answers, pick, view, will: s.will === true };
+}
+
+export function mountTalk({ body, play, frame, when, self, face = 'work', pairId = null, onBack = null }) {
+  if (!talkOffered() || !framePackReady(frame)) return null;
+  ensureV2Styles();
+  const progress = () => readAction(face, when, pairId, self).progress;
+  let state = restoreTalkState(progress()?.talk?.[play.id], play);
+  let tone = readTalkTone() || TALK_TONES[0];
+  const save = () => {
+    const before = progress();
+    setScene(face, when, { progress: { ...before, talk: { ...before?.talk, [play.id]: state } } }, pairId, self);
+  };
+  const speaker = t('v2talk.yeona');
+
+  const root = text('', 'talk', 'section'); root.setAttribute('data-talk-play', play.id);
+  const style = document.createElement('style'); style.textContent = TALK_STYLES; root.appendChild(style);
+  const bar = text('', 'talk__bar', 'div');
+  // The head row of the mock: back, title, tag. A screen that already has that row hides this one.
+  if (onBack) {
+    const back = backButton();
+    back.setAttribute('data-talk-action', 'back');
+    back.addEventListener('click', onBack);
+    bar.appendChild(back);
+  }
+  bar.hidden = play.headless === true;
+  bar.appendChild(text(play.title, 't-h2', 'h2'));
+  if (play.tag) bar.appendChild(text(play.tag, 'talk__tag', 'span'));
+  const now = button(t('v2friendtalk.seeNow'), () => {
+    update({ view: 'result', pick: state.pick ?? play.tool.auto() });
+  }, 'seeNow', 'btn btn--ghost talk__now');
+  const log = text('', 'talk__log', 'div'), act = text('', 'talk__act', 'div');
+  root.append(bar, now, log, act); body.appendChild(root);
+  const top = pick => {
+    const box = text('', 'talk__top', 'div'); box.appendChild(play.tool.art(pick));
+    return box;
+  };
+
+  function update(patch) { state = { ...state, ...patch }; save(); paint(true, 'in'); }
+  function reply(step, value) {
+    mine(log, value === null ? t('v2friendtalk.skip') : step.say(value));
+    const line = value === null ? play.skipReply : step.reply(value);
+    if (line) bubble(log, line, speaker);
+  }
+  function ask(step, again, onPick) {
+    const question = again ? step.again || step.question : step.question;
+    bubble(act, question, speaker, true);
+    questionControls(act, step, question, onPick);
+  }
+  function chat() {
+    if (play.opening) bubble(log, play.opening, speaker);
+    mine(log, play.asked);
+    for (const step of play.steps.slice(0, state.at)) if (step.id in state.answers) reply(step, state.answers[step.id]);
+    const step = play.steps[state.at];
+    if (state.pick === null && step) {
+      const answer = value => update({ at: state.at + 1, answers: { ...state.answers, [step.id]: value } });
+      ask(step, false, answer);
+      if (step.skip) act.appendChild(button(t('v2friendtalk.skip'), () => answer(null), 'skip'));
+      return;
+    }
+    // The tool's question stays on the screen until the meaning is opened.
+    bubble(act, play.tool.question, speaker, true);
+    if (state.pick === null) {
+      play.tool.mount(act, pick => { if (state.pick === null) update({ pick }); });
+    } else {
+      act.append(play.tool.picked(state.pick), button(frame.meaning, () => update({ view: 'result' }), 'meaning', 'btn btn--primary'));
+    }
+  }
+  function again() {
+    const step = play.steps.find(row => row.id === play.worry);
+    act.appendChild(top(state.pick));
+    mine(act, frame.again);
+    // The new worry replaces only this answer; the pick of the day stays.
+    ask(step, true, value => update({ view: 'result', will: false, answers: { ...state.answers, [step.id]: value } }));
+  }
+  function result() {
+    const model = play.result(state.answers, state.pick);
+    act.appendChild(top(state.pick));
+    // The tone control sits above the text it changes.
+    act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
+    const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);
+    const blocks = text('', 'talk__act', 'div');
+    const fill = () => {
+      blocks.textContent = '';
+      for (const block of orderBlocks(model.blocks, tone)) {
+        if (block.k === 'last') { bubble(blocks, frame[`tone.${tone}.last`], speaker); continue; }
+        const card = text('', 'talk__block', 'section'); card.setAttribute('data-talk-block', block.k);
+        card.appendChild(text(block.title, 't-h2', 'h3'));
+        for (const part of block.parts) card.appendChild(typeof part === 'string' ? text(part) : part);
+        if (block.k === 'answer' && model.why) card.appendChild(text(model.why, 'talk__note'));
+        blocks.appendChild(card);
+      }
+    };
+    const choices = TALK_TONES.map(value => {
+      const choice = button(frame[`tone.${value}.label`], () => {
+        tone = value; saveTalkTone(value);
+        choices.forEach((other, i) => other.setAttribute('aria-pressed', String(TALK_TONES[i] === tone)));
+        fill();
+      }, `tone-${value}`, 'talk__choice');
+      choice.setAttribute('aria-pressed', String(value === tone)); tones.appendChild(choice);
+      return choice;
+    });
+    fill(); act.append(tones, blocks);
+    const will = button(state.will ? frame.willDone : frame.will, () => {
+      state = { ...state, will: true }; save(); will.textContent = frame.willDone; will.disabled = true;
+    }, 'will', 'btn btn--primary');
+    will.disabled = state.will;
+    act.append(will, button(frame.again, () => update({ view: 'again' }), 'again'), text(model.fixed, 'talk__note'));
+  }
+  function paint(focus, motion = 'none') {
+    root.setAttribute('data-talk-motion', motion); root.setAttribute('data-talk-view', state.view);
+    log.textContent = ''; act.textContent = '';
+    now.hidden = state.view !== 'chat';
+    ({ chat, again, result })[state.view]();
+    if (focus) {
+      const target = act.querySelector('h3') || act.querySelector('button') || bar.querySelector('h2');
+      if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    }
+  }
+  paint(document.activeElement === document.body);
+  return root;
+}

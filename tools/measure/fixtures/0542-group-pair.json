@@ -3,6 +3,18 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "          const talk = mode === 'school' ? 'v2ExamTalk' : tags[0] === 'present' ? 'v2PresentTalk' : null;\n          if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);\n",
+        ""
+      ],
+      [
+        "  // Presentation and exam chats (Korean only) stand in for the drawer result.\n  // A missing pack or a null mount falls back to that result.\n  const WORK_TALKS = {\n    v2PresentTalk: { load: loadPresentTalkPack, mount: mountPresentTalk },\n    v2ExamTalk: { load: loadExamTalkPack, mount: mountExamTalk },\n  };\n  let talkRevision = 0;\n  const openWorkTalk = async (name, tags) => {\n    const revision = ++talkRevision;\n    const language = getLanguage();\n    const date = todayStr();\n    const birth = getSelfBirth();\n    const back = el('button', 'btn btn--ghost tap result-view__back', t('common.backToForm'));\n    back.type = 'button';\n    const leave = () => { talkRevision += 1; rv.back(); };\n    back.addEventListener('click', leave);\n    resultSlot.replaceChildren(back, loadingSkeleton());\n    rv.reveal();\n    const [pack, frame, fortunePack] = await Promise.all([\n      WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),\n    ]);\n    if (revision !== talkRevision || !rv.isRevealed()) return;\n    const user = getSoloUser(birth, { language, country: getCountry(), today: date });\n    const hour = getSelfBirthHour();\n    const body = el('div');\n    // The chat draws the back button in its own head row, as on the today screen.\n    resultSlot.replaceChildren(body);\n    // Hour and calendar only feed the storage stamp; the day's numbers come from the same user as today.\n    const mounted = pack && frame && fortunePack && WORK_TALKS[name].mount({\n      body,\n      person: { ...user, hour: Number.isInteger(hour) ? hour : undefined, cal: getSelfBirthCal() },\n      when: date,\n      daily: generateDaily(user, date, fortunePack),\n      pack,\n      frame,\n      onBack: leave,\n    });\n    if (!mounted) return doReveal(tags);\n    trackFortuneReveal();\n    markCoreComplete();\n  };\n\n",
+        ""
+      ],
+      [
+        "import { mountPresentTalk } from './screens/v2-present-talk.js';\nimport { mountExamTalk } from './screens/v2-exam-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadFrameTalkPack } from './v2Pack.js';\n",
+        ""
+      ],
+      [
         "    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n",
         ""
       ],
@@ -507,17 +519,21 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "3064b350085a02efe43b79aa2d7a940b816056ce54e7394eabf2dd9242cb5481"
+    "afterSha256": "7244f7509ff01e21e0eb7286acea05407ebea3bfeb4632908050dd606b8183a4"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
     "reverse": [
       [
+        "  // Compatibility start without the shared die and cards. Off everywhere until the screen is approved.\n  v2CoupleStart: false,\n  // Presentation, exam and lover chats (Korean only). Off = the current screens.\n  v2PresentTalk: false,\n  v2ExamTalk: false,\n  v2LoverTalk: false,\n",
+        ""
+      ],
+      [
         "  v2FriendTalk: false,\n  // G1/G2: memory-only group chat; every country stays off until G3.\n  v2GroupTalk: false,\n  // P1/P2: pair conversation remains dark until a later locale rollout.\n  v2GroupPair: false,\n  v2Art: false,\n  /* ★2026-10-20(판정 `0364 §3 DD` · `0362 §9-4` D-a~h · K-022 Q1 ③) — v2 궁합 **문**: `#/couple`(쿼리 무관) → `#/v2/couple`\n   *   갈음 이동 · 홈 카드 bond/date · v1 링크 둘(그 사람 「나와의 케미 보기」 · 사람 상세)이 v2 로 간다.\n",
         "  v2FriendTalk: false,\n  // G1/G2: memory-only group chat; every country stays off until G3.\n  v2GroupTalk: false,\n  v2Art: false,\n  /* ★2026-10-20(판정 `0364 §3 DD` · `0362 §9-4` D-a~h · K-022 Q1 ③) — v2 궁합 **문**: `#/couple`(쿼리 무관) → `#/v2/couple`\n   *   갈음 이동 · 홈 카드 bond/date · v1 링크 둘(그 사람 「나와의 케미 보기」 · 사람 상세)이 v2 로 간다.\n"
       ]
     ],
-    "afterSha256": "9413ef48607d283669db187e1141f35fbcb8e563922b534b12cd08a0592051e8"
+    "afterSha256": "c62f6d8fdc2fa451f170fa2325830d58e38c7587c1123b65a9f3a539c328670d"
   },
   "web/screens/v2-group-talk.js": {
     "beforeSha256": "ad0d326b67f9da476b6ea90910ceb43ad2857ee3f0e7b621ea0be75b51f28cde",
@@ -583,6 +599,22 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/fixed\": \"sentence\",\n      \"/title\": \"sentence\",\n      \"/tag\": \"label\",\n      \"/skipReply\": \"sentence\",\n      \"/again.worry\": \"sentence\",\n      \"/opening.good\": \"sentence\",\n      \"/opening.mid\": \"sentence\",\n      \"/opening.caution\": \"sentence\",\n      \"/size.ok\": \"sentence\",\n      \"/answer.care\": \"sentence\",\n      \"/best.night\": \"sentence\",\n      \"/best.low\": \"sentence\",\n      \"/slot.am\": \"label\",\n      \"/slot.pm\": \"label\",\n      \"/slot.eve\": \"label\",\n      \"/slot.night\": \"label\",\n      \"/slot.score\": \"label\",\n      \"/head.answer\": \"sentence\",\n      \"/head.use\": \"sentence\",\n      \"/head.why\": \"sentence\",\n      \"/head.word\": \"sentence\",\n      \"/head.todo\": \"sentence\"\n",
+        "      \"/fixed\": \"sentence\"\n"
+      ],
+      [
+        "      \"/fixed\": \"sentence\",\n      \"/title\": \"sentence\",\n      \"/tag\": \"label\",\n      \"/skipReply\": \"sentence\",\n      \"/again.worry\": \"sentence\",\n      \"/opening.good\": \"sentence\",\n      \"/opening.mid\": \"sentence\",\n      \"/opening.caution\": \"sentence\",\n      \"/tool.jar\": \"label\",\n      \"/tool.shakeAria\": \"sentence\",\n      \"/tool.stick\": \"label\",\n      \"/tool.draw\": \"label\",\n      \"/tool.paper\": \"label\",\n      \"/tool.art\": \"sentence\",\n      \"/answer.care\": \"sentence\",\n      \"/best.pm\": \"sentence\",\n      \"/best.night\": \"sentence\",\n      \"/best.low\": \"sentence\",\n      \"/reason.am\": \"sentence\",\n      \"/reason.eve\": \"sentence\",\n      \"/reason.soon\": \"sentence\",\n      \"/rest.ready\": \"sentence\",\n      \"/slot.am\": \"label\",\n      \"/slot.pm\": \"label\",\n      \"/slot.eve\": \"label\",\n      \"/slot.night\": \"label\",\n      \"/slot.score\": \"label\",\n      \"/head.answer\": \"sentence\",\n      \"/head.why\": \"sentence\",\n      \"/head.word\": \"sentence\",\n      \"/head.use\": \"sentence\",\n      \"/head.todo\": \"sentence\"\n    },\n    \"content/ko/_talk/frame-talk.json\": {\n      \"/toneQuestion\": \"sentence\",\n      \"/tone.gentle.label\": \"label\",\n      \"/tone.honest.label\": \"label\",\n      \"/tone.short.label\": \"label\",\n      \"/tone.gentle.last\": \"sentence\",\n      \"/tone.honest.last\": \"sentence\",\n      \"/tone.short.last\": \"sentence\",\n      \"/meaning\": \"sentence\",\n      \"/will\": \"sentence\",\n      \"/willDone\": \"sentence\",\n      \"/again\": \"sentence\"\n    },\n    \"content/ko/_talk/couple-start.json\": {\n      \"/head\": \"label\",\n      \"/title\": \"sentence\",\n      \"/lead\": \"sentence\",\n      \"/friend/label\": \"label\",\n      \"/friend/desc\": \"sentence\",\n      \"/lover/label\": \"label\",\n      \"/lover/desc\": \"sentence\",\n      \"/work/label\": \"label\",\n      \"/work/desc\": \"sentence\",\n      \"/formLead\": \"sentence\",\n      \"/birthLabel\": \"label\",\n      \"/birthHelp\": \"sentence\",\n      \"/calendarLabel\": \"label\",\n      \"/nameLabel\": \"label\",\n      \"/nameHelp\": \"sentence\",\n      \"/hourLabel\": \"label\",\n      \"/hourUnknown\": \"sentence\",\n      \"/hourHelp\": \"sentence\",\n      \"/submit\": \"sentence\"\n",
+        "      \"/fixed\": \"sentence\"\n"
+      ],
+      [
+        "      \"/slip.3.text\": \"sentence\",\n      \"/slip.3.use\": \"sentence\",\n      \"/slip.3.quick\": \"sentence\",\n      \"/slip.4.text\": \"sentence\",\n      \"/slip.4.use\": \"sentence\",\n      \"/slip.4.quick\": \"sentence\",\n      \"/slip.6.text\": \"sentence\",\n      \"/slip.6.use\": \"sentence\",\n      \"/slip.6.quick\": \"sentence\",\n      \"/slip.7.text\": \"sentence\",\n      \"/slip.7.use\": \"sentence\",\n      \"/slip.7.quick\": \"sentence\",\n",
+        ""
+      ],
+      [
+        "      \"/fixed\": \"sentence\",\n      \"/title\": \"label\",\n      \"/tag\": \"label\",\n      \"/set.a.question.want\": \"sentence\",\n      \"/again.want\": \"sentence\",\n      \"/skipReply\": \"sentence\",\n      \"/tool.me\": \"label\",\n      \"/tool.you\": \"label\",\n      \"/tool.emptyMe\": \"sentence\",\n      \"/tool.emptyYou\": \"sentence\",\n      \"/tool.deck\": \"label\",\n      \"/tool.choose\": \"label\",\n      \"/tool.turnMe\": \"label\",\n      \"/tool.turnYou\": \"label\",\n      \"/card.0.name\": \"sentence\",\n      \"/card.1.name\": \"sentence\",\n      \"/card.2.name\": \"sentence\",\n      \"/card.8.name\": \"sentence\",\n      \"/card.9.name\": \"sentence\",\n      \"/card.11.name\": \"sentence\",\n      \"/card.14.name\": \"sentence\",\n      \"/answer.none\": \"sentence\",\n      \"/head.answer\": \"sentence\",\n      \"/head.pair\": \"sentence\",\n      \"/head.score\": \"sentence\",\n      \"/head.todo\": \"sentence\"\n",
+        "      \"/fixed\": \"sentence\"\n"
+      ],
+      [
         "      \"/shuffle.done\": \"label\",\n      \"/shuffle.think\": \"sentence\",\n      \"/shuffle.enough\": \"sentence\",\n      \"/pick.legend\": \"sentence\",\n      \"/pick.done\": \"label\",\n      \"/pos.now\": \"label\",\n      \"/pos.block\": \"label\",\n      \"/pos.act\": \"label\",\n      \"/tile.people.name\": \"label\",\n      \"/tile.people.sub\": \"label\",\n      \"/tile.work.name\": \"label\",\n      \"/tile.work.sub\": \"label\",\n      \"/tile.money.name\": \"label\",\n      \"/tile.money.sub\": \"label\",\n      \"/tile.body.name\": \"label\",\n      \"/tile.body.sub\": \"label\",\n      \"/tile.rest.name\": \"label\",\n      \"/tile.rest.sub\": \"label\",\n      \"/band.morning.sub\": \"label\",\n      \"/band.afternoon.sub\": \"label\",\n      \"/band.evening.sub\": \"label\",\n      \"/band.night.sub\": \"label\",\n      \"/scale.low\": \"label\",\n      \"/scale.mid\": \"label\",\n      \"/scale.high\": \"label\",\n      \"/switch.label\": \"sentence\",\n      \"/switch.gentle\": \"label\",\n      \"/switch.honest\": \"label\",\n      \"/switch.short\": \"label\",\n",
         ""
       ],
@@ -615,17 +647,21 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "8d81a724d4811afb6803858d6d0f556a37b21389d51d6c60ca1064d191e6537d"
+    "afterSha256": "2bb6c15556bf966f083a9bbb93d62bae07be408574e5e78e280f6da3b50296e9"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
     "reverse": [
       [
+        "    \"v2PresentTalk\": true,\n    \"v2ExamTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n",
+        ""
+      ],
+      [
         "    \"v2GroupTalk\": true,\n    \"v2GroupPair\": true,\n",
         "    \"v2GroupTalk\": true,\n"
       ]
     ],
-    "afterSha256": "0c3d9edd7e5117dcd2f0b6dbdc0428abf8b1fb79cc42e9b7e5d690bcc0e7c052"
+    "afterSha256": "d88a31a520f57e9a84689ff325d1572761df7c363a9ea5e8891b96aa957feade"
   },
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
@@ -1147,6 +1183,22 @@
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
     "reverse": [
       [
+        "        } else if (face === 'lover' && !room && flag('v2LoverTalk') === true && getLanguage() === 'ko') {\n          const loading = line('t-body', t('common.loading'));\n          steps.appendChild(loading);\n          Promise.all([loadLoverTalkPack(), loadFrameTalkPack()]).then(([loverPack, frame]) => {\n            if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;\n            steps.removeChild(loading);\n            const mounted = loverPack && frame\n              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame });\n            if (!mounted) { onLegacy(); return; }\n            /* The chat uses this screen's head row (back, title, tag) instead of drawing a second one. */\n            const chip = head.querySelector?.('.v2-step__face-chip');\n            if (chip) { chip.textContent = loverPack.tag; head.className += ' v2-steps__head--talk'; }\n          });\n",
+        ""
+      ],
+      [
+        "      /* New start (v2CoupleStart): the relation choices stand above the form and leave with it. */\n      for (const node of Array.from(body.children)) if (node.getAttribute?.('data-couple-inline') === 'true') node.hidden = true;\n",
+        ""
+      ],
+      [
+        "import { mountLoverTalk } from './v2-lover-talk.js';\n",
+        ""
+      ],
+      [
+        "import { loadV2Pack, loadTomorrowPack, loadFriendTalkPack, loadLoverTalkPack, loadFrameTalkPack } from '../v2Pack.js';\n",
+        "import { loadV2Pack, loadTomorrowPack, loadFriendTalkPack } from '../v2Pack.js';\n"
+      ],
+      [
         "      nodes[i + 1].querySelector('.v2-step__q')?.scrollIntoView?.({ block: 'nearest' });\n",
         ""
       ],
@@ -1179,7 +1231,7 @@
         ""
       ]
     ],
-    "afterSha256": "19afc7aa066eb59c17411d3c4e002d1e94328dc8eec5331773cb13d3efa58775"
+    "afterSha256": "069bab1556fe7eee4eb80a86e214fd68f4d57cca4687edf5617311b158f52e93"
   },
   "web/todayTool.js": {
     "beforeSha256": "151b893b1ed36ef7461f9d2b92635937ab15ef4d2a8cec2ae71cfe879e9f367a",
@@ -1359,11 +1411,15 @@
     "beforeSha256": "906d7ba91e010fc8c800c5161f325b384df023906da299a9575675f92742bcfe",
     "reverse": [
       [
+        "/* New start (v2CoupleStart): stacked choices, then the partner form on the same screen. */\n.entry-couple[data-couple-inline] { gap: var(--space-lg); }\n.entry-couple__question, .entry-couple__lead { margin: 0; word-break: keep-all; }\n.entry-couple__choices { display: flex; flex-direction: column; gap: var(--space-sm); }\n.entry-couple__choice { display: flex; align-items: center; gap: var(--space-md); width: 100%; min-width: 0; min-height: 52px; padding: var(--space-md); border: 1px solid var(--v2-line-default); border-radius: var(--v2-radius-card); background: var(--v2-surface-card); color: inherit; font: inherit; text-align: start; cursor: pointer; }\n.entry-couple__choice > :first-child { flex: none; }\n.entry-couple__words { min-width: 0; word-break: keep-all; }\n.entry-couple__label { display: block; }\n.entry-couple__desc { display: block; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--action-help-fg-on-light); }\n.entry-couple__choice[aria-pressed=\"true\"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }\n.entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }\n.v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n/* The approved start takes the birth date as typed digits only, and has no room invite link. */\n.v2-steps--couple[data-couple-start] .birth-picker__toggle,\n.v2-steps--couple[data-couple-start] .birth-picker__panel,\n.v2-steps--couple[data-couple-start] .v2-steps__entry { display: none; }\n.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n.v2-steps--couple .v2-steps__head.v2-steps__head--talk:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 auto; }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-label,\n.v2-steps--couple[data-couple-start] .v2-skeleton__name-label,\n.v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-input { border-color: var(--v2-line-default); min-height: 48px; padding-block: var(--space-sm); font-size: var(--type-body-size); line-height: var(--type-body-line); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }\n",
+        ""
+      ],
+      [
         "/* 360px class: one row, a long label wraps inside its own tab instead of stacking three rows. */\n@media (min-width: 301px) {\n  .entry-couple__tabs { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content; justify-content: center; }\n  .entry-couple__tabs .entry-couple__tab { padding-inline: var(--space-sm); }\n}\n",
         ""
       ]
     ],
-    "afterSha256": "e43019c7674fda49e27043d877fee62d3c6d51a3244d78b4bfc735c3150822a6"
+    "afterSha256": "64a801acb4b7800d386830aaa8645afa236086b8d88b5839409b4d0f8eef8090"
   },
   "public/assets/v2-room.css": {
     "beforeSha256": "25be5728aae784caf98b458741ce2972d65be94e50a04ce15543fb9dfafc953b",
@@ -1378,6 +1434,10 @@
   "public/assets/v2-today.css": {
     "beforeSha256": "0ad2bcd7951e74395f15af9962806a2b6ba572fe319792abf024a4d45af2ba1a",
     "reverse": [
+      [
+        "/* Very narrow screens: side by side leaves the compatibility card about 30px wide, so stack the two sides.\n   The 90deg turn keeps the arrow pointing at the receiving side (me above, them below). */\n@media (max-width: 319px) {\n  .v2-steps--couple .v2-step__pair { flex-direction: column; }\n  .v2-steps--couple .v2-step__pair > .v2-step__pair-side { flex: none; align-self: stretch; }\n  .v2-steps--couple .v2-step__pair-arrow { transform: rotate(90deg); }\n}\n",
+        ""
+      ],
       [
         "/* ── Friend talk motion (v2-friend-talk.js, this sheet because v2-couple.css allows no nested rules; sets data-friend-motion only after a tap). Reduced motion gets none of it, delays included. ⚠️Keep at the end of the file. ── */\n@property --v2-ft-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }\n@media (prefers-reduced-motion: no-preference) {\n  .v2-friend-talk :is(.v2-friend-talk__choice, .btn) { transition: transform 120ms ease-out; }\n  .v2-friend-talk :is(.v2-friend-talk__choice, .btn):active { transform: scale(.97); }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :nth-last-child(2) { animation: v2-ft-in 220ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :last-child { animation: v2-ft-in 220ms 120ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__active > * { animation: v2-ft-in 220ms 260ms ease-out both; }\n  .v2-friend-talk:is([data-friend-motion=\"ask\"], [data-friend-motion=\"roll\"]) .v2-friend-talk__active > * { animation: v2-ft-in 220ms ease-out both; }\n  /* Same path as the approved dice throw in web/v2Art.js. */\n  .v2-friend-talk[data-friend-motion=\"roll\"] .v2-friend-talk__pip { animation: v2-ft-roll 800ms cubic-bezier(.22,.68,.2,1) both; }\n  .v2-friend-talk[data-friend-motion=\"roll\"] .v2-friend-talk__die + .v2-friend-talk__die .v2-friend-talk__pip { animation-delay: 90ms; }\n  .v2-friend-talk[data-friend-motion=\"keep\"] .v2-friend-talk__die[aria-pressed=\"true\"] { animation: v2-ft-press 200ms ease-out; }\n\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block { animation: v2-ft-in 260ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(2) { animation-delay: 450ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(3) { animation-delay: 550ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(4) { animation-delay: 650ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(5) { animation-delay: 750ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(n+6) { animation-delay: 850ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__ring { position: relative; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent var(--v2-ft-sweep), var(--color-border) 0); animation: v2-ft-sweep 700ms 120ms ease-in-out both; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__ring strong { position: relative; z-index: 1; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-today-result__meter > span { transform-origin: left center; animation: v2-ft-bar 450ms 850ms ease-out both; }\n}\n@keyframes v2-ft-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }\n@keyframes v2-ft-roll {\n  0% { transform: translateX(-1.875rem) rotate(-140deg); }\n  35% { transform: translate(1.125rem,-1.125rem) rotate(110deg); }\n  70% { transform: translate(-.5rem,-.25rem) rotate(280deg); }\n  100% { transform: translateX(0) rotate(360deg); }\n}\n@keyframes v2-ft-press { 40% { transform: scale(.95); } }\n@keyframes v2-ft-sweep { from { --v2-ft-sweep: 0deg; } to { --v2-ft-sweep: 360deg; } }\n@keyframes v2-ft-bar { from { transform: scaleX(0); } }\n",
         ""
@@ -1395,7 +1455,7 @@
         ""
       ]
     ],
-    "afterSha256": "b20964f447bcdb1282f9f930746962977e429ad72a57eb42cd332c1d9173b2d1"
+    "afterSha256": "33fa5c2de22037947370b63e2435782fe7a63f3527f8062a458804b9e27361d1"
   },
   "web/screens/ritual-pick.js": {
     "beforeSha256": "bc44469496aff09a1e47d9da401504b0720418481eb2db80ca6ab5f03d22d70b",
@@ -1563,10 +1623,24 @@
     "beforeSha256": "7c8f6c87366e3548068969346e8ccd6cbe8ac3a2d579ba8d7494268631e3ac7a",
     "reverse": [
       [
+        "/** Presentation, exam and lover chats and their shared frame. Korean only. */\nexport function loadPresentTalkPack() {\n  return cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url));\n}\n\nexport function loadExamTalkPack() {\n  return cached('ko/examTalk', new URL('../content/ko/_talk/exam-talk.json', import.meta.url));\n}\n\n/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */\nexport function loadCoupleStartPack() {\n  return cached('ko/coupleStart', new URL('../content/ko/_talk/couple-start.json', import.meta.url));\n}\n\nexport function loadLoverTalkPack() {\n  return cached('ko/loverTalk', new URL('../content/ko/_talk/lover-talk.json', import.meta.url));\n}\n\nexport function loadFrameTalkPack() {\n  return cached('ko/frameTalk', new URL('../content/ko/_talk/frame-talk.json', import.meta.url));\n}\n\n",
+        ""
+      ],
+      [
         "/** Per card obstacle and to-do sentences for the today chat. Korean only; other languages get null. */\nexport function loadTalkCardsPack(locale) {\n  if (locale === 'vi') return Promise.resolve(null);\n  return cached('ko/talkCards', new URL('../content/ko/_talk/today-cards.json', import.meta.url));\n}\n\n",
         ""
       ]
     ],
-    "afterSha256": "7c1e5948381461ef1b785d2088d02bea6ac87a603955b2ecb2be1bd128f2401f"
+    "afterSha256": "1d754555423cb38dad9f33d2133a547f01c1a4375211f135168e90d787126391"
+  },
+  "locale/vn/config.json": {
+    "beforeSha256": "c1c0b95bd290be0b517af4cc0d0935203bf9fbefe3bd84a548be9c3841ec451f",
+    "reverse": [
+      [
+        "    \"v2PresentTalk\": false,\n    \"v2ExamTalk\": false,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": false,\n",
+        ""
+      ]
+    ],
+    "afterSha256": "7a7f4fda1b7136f6d27194e23e88e0eadd138a75a4043d093baee3a8975081cc"
   }
 }

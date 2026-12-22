@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { inspect, loadBaseline } from '../tools/copy-plain.mjs';
+import { WANT, OFTEN, CARDS, PICKS, loverPackReady, loverSet, loverDeck, autoPick, loverModel } from './loverTalk.js';
+
+const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const pack = disk('content/ko/_talk/lover-talk.json');
+
+test('the pack has every sentence the rules can ask for', () => {
+  assert.equal(loverPackReady(pack), true);
+  assert.equal(loverPackReady({ ...pack, 'pair.waitGo': '' }), false); assert.equal(loverPackReady(null), false);
+  for (const want of [undefined, ...WANT]) for (const often of [undefined, null, ...OFTEN]) for (const pick of PICKS) {
+    const model = loverModel({ want, often }, pick, null);
+    const keys = [model.answer, model.why, model.pair, ...model.todo,
+      `card.${model.me}.me`, `card.${model.you}.you`, `card.${model.me}.name`, `card.${model.you}.pic`];
+    for (const key of keys.filter(Boolean)) assert.equal(typeof pack[key], 'string', key);
+  }
+});
+
+test('every new sentence is classified and passes the plain copy rules', () => {
+  const { files, lexicon } = loadBaseline();
+  const kinds = files['content/ko/_talk/lover-talk.json'];
+  for (const [key, sentence] of Object.entries(pack)) {
+    const kind = kinds[`/${key}`];
+    assert.ok(kind === 'sentence' || kind === 'label', `${key} is not classified`);
+    assert.deepEqual(inspect(sentence, kind, lexicon), [], key);
+  }
+});
+
+test('the card order is fixed for one pair and day and holds each of the seven cards once', () => {
+  const deck = loverDeck('a|b', '2026-12-22');
+  assert.deepEqual(loverDeck('a|b', '2026-12-22'), deck);
+  assert.deepEqual([...deck].sort((a, b) => a - b), [...CARDS]);
+  assert.ok(Array.from({ length: 10 }, (_, i) => loverDeck('a|b', `2026-12-${10 + i}`).join()).some(order => order !== deck.join()));
+  assert.equal(PICKS.length, 42);
+  assert.equal(autoPick(deck), `${deck[0]}-${deck[1]}`);
+  assert.equal(autoPick(deck, [deck[1]]), `${deck[1]}-${deck[0]}`);
+  assert.ok(PICKS.includes(autoPick(deck, [deck[4]])));
+});
+
+test('the pair meaning follows the two cards and the low-contact line follows the answer', () => {
+  assert.equal(loverModel({}, '8-0', null).pair, 'pair.goGo');
+  assert.equal(loverModel({}, '8-9', null).pair, 'pair.goWait');
+  assert.equal(loverModel({}, '9-8', null).pair, 'pair.waitGo');
+  assert.equal(loverModel({}, '9-14', null).pair, 'pair.waitWait');
+  assert.deepEqual(loverModel({ often: 'no' }, '9-14', null).todo, ['todo.waitWait', 'todo.lowContact']);
+  assert.equal(loverModel({}, '9-14', null).score, null);
+  assert.equal(new Set([loverSet('2026-12-22'), loverSet('2026-12-23')]).size, 2);
+});

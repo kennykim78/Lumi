@@ -1,16 +1,153 @@
-import { t } from './i18nClient.js';
+import { t, getLanguage } from './i18nClient.js';
+import { loadCoupleStartPack } from './v2Pack.js';
+import { Mascot } from './ui/mascot.js';
 import { cardBack } from './rc41Cards.js';
 import { coupleDiceShape } from './screens/v2-shapes.js';
 import { focusStepHeading } from './screens/v2-skeleton-bits.js';
 import { ensureEntryStyles, entryHero } from './entryScreen.js';
+import { flag } from './flags.js';
 
 const FACES = ['friend', 'lover', 'work'];
 const FACE_KEYS = { friend: 'entry.couple.friend', lover: 'entry.couple.lover', work: 'entry.couple.work' };
 const SIDE_KEYS = { me: 'entry.couple.me', them: 'entry.couple.them' };
 
+const CHOICE_MASCOTS = { friend: 'cloud', lover: 'heart', work: 'block' };
+
 /** Only presentation choices live here. Births, seeds and card picks remain in the existing flow. */
-export function coupleEntry({ face = null, onContinue }) {
+export function coupleEntry(options) {
   ensureEntryStyles();
+  // New start (off by default · Korean only): stacked relation choices with the existing birth form below them.
+  return flag('v2CoupleStart') === true && getLanguage() === 'ko' ? coupleStart(options) : diceEntry(options);
+}
+
+function textNode(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+/**
+ * The relation choices. The birth form is the screen's own one, placed right after this block; it is only
+ * reworded and unfolded here, so births, storage and seeds stay as they are. onContinue is the old one:
+ * it opens that form, or starts at once for a saved partner. ready is true, as after the old taps.
+ */
+function coupleStart({ face = null, onContinue }) {
+  let chosen = FACES.includes(face) ? face : null;
+  let fallback = null;
+  let el = document.createElement('div');
+  el.className = 'entry-screen entry-couple';
+  el.setAttribute('data-entry', 'couple');
+  el.setAttribute('data-couple-inline', 'true');
+  const block = el;
+
+  const build = (pack) => {
+    const body = block.parentNode;
+    if (!body) return;
+    const root = body.parentNode;
+    const form = body.querySelector('.v2-skeleton__target');
+    const input = form.querySelector('.v2-skeleton__target-input');
+    const title = root.querySelector('.v2-steps__title');
+    // A saved partner already fills the birth cell: a choice then starts from the saved record.
+    const injected = !!input.value;
+    let opened = false;
+    root.setAttribute('data-couple-start', 'inline');
+    dressForm(form, input, pack);
+
+    block.appendChild(textNode('h2', 't-h2 entry-couple__question', pack.title));
+    block.appendChild(textNode('p', 't-body entry-couple__lead', pack.lead));
+    const choices = document.createElement('div');
+    choices.className = 'entry-couple__choices';
+    choices.setAttribute('role', 'group');
+    choices.setAttribute('aria-label', pack.title);
+    const press = () => {
+      for (const node of choices.children) node.setAttribute('aria-pressed', String(node.getAttribute('data-face') === chosen));
+    };
+    for (const value of FACES) {
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.className = 'entry-couple__choice';
+      choice.setAttribute('data-face', value);
+      choice.appendChild(Mascot({ kind: CHOICE_MASCOTS[value], size: 44 }));
+      const words = document.createElement('span');
+      words.className = 'entry-couple__words';
+      words.appendChild(textNode('span', 'entry-couple__label', pack[value].label));
+      words.appendChild(textNode('small', 'entry-couple__desc', pack[value].desc));
+      choice.appendChild(words);
+      choice.addEventListener('click', () => {
+        // A second tap on the chosen relation keeps it and returns to the form, as in the approved mock.
+        chosen = value;
+        press();
+        opened = !injected;
+        onContinue(chosen);
+        if (!form.hidden) {
+          // Focusing the birth cell opened the day grid; close it (its own line still opens it).
+          const panel = form.querySelector('.birth-picker__panel');
+          if (panel && !panel.hidden) form.querySelector('.birth-picker__toggle')?.click();
+          const heading = form.querySelector('.v2-skeleton__target-title');
+          focusStepHeading(heading);
+          heading.scrollIntoView?.({ block: 'start' });
+        }
+      });
+      choices.appendChild(choice);
+    }
+    press();
+    block.appendChild(choices);
+    title.textContent = pack.head;
+    if (chosen && !injected) { opened = true; form.hidden = false; }
+    // Runs after the screen's own back handler, which closes the form and resets the title.
+    root.querySelector('.v2-steps__back').addEventListener('click', () => {
+      if (block.hidden) return;
+      title.textContent = pack.head;
+      if (opened) form.hidden = false;
+    });
+  };
+
+  loadCoupleStartPack().then((pack) => {
+    if (pack) { build(pack); return; }
+    // The pack did not load: the old start stands in its place.
+    if (!block.parentNode) return;
+    fallback = diceEntry({ face, onContinue });
+    block.parentNode.insertBefore(fallback.el, block);
+    block.remove();
+    el = fallback.el;
+  });
+
+  return {
+    get el() { return el; },
+    get face() { return fallback ? fallback.face : chosen; },
+    get ready() { return fallback ? fallback.ready : true; },
+  };
+}
+
+/** Words of the approved start on the existing partner form; the optional cells stand open. */
+function dressForm(form, input, pack) {
+  const set = (selector, text) => { const node = form.querySelector(selector); if (node) node.textContent = text; };
+  for (const row of Array.from(form.querySelectorAll('[data-act="optRow"]'))) row.click();
+  set('.v2-skeleton__target-help', pack.formLead);
+  set('.v2-skeleton__target-label', pack.birthLabel);
+  set('.v2-skeleton__name-label', pack.nameLabel);
+  set('.v2-skeleton__name-help', pack.nameHelp);
+  set('.v2-couple__hour-label', pack.hourLabel);
+  set('.v2-skeleton__go', pack.submit);
+  input.setAttribute('aria-label', pack.birthLabel);
+  input.parentNode.insertBefore(textNode('p', 't-caption entry-couple__birth-help', pack.birthHelp), input.nextSibling);
+  const name = form.querySelector('.v2-skeleton__name-input');
+  if (name) name.placeholder = '';
+  const calendar = form.querySelector('.birth-picker__calendar');
+  if (calendar) calendar.parentNode.insertBefore(textNode('p', 't-body entry-couple__calendar-label', pack.calendarLabel), calendar);
+  const hour = form.querySelector('.v2-couple__hour');
+  if (!hour) return;
+  const select = hour.querySelector('.v2-couple__hour-select');
+  const unknown = hour.querySelector('.v2-couple__hour-unknown');
+  select.setAttribute('aria-label', pack.hourLabel);
+  select.children[0].textContent = pack.hourUnknown;
+  // The empty option is the only "do not know" here; it keeps a saved hour from filling in again.
+  select.addEventListener('change', () => { if (select.value === '') unknown.click(); });
+  hour.appendChild(textNode('p', 't-caption entry-couple__hour-help', pack.hourHelp));
+}
+
+function diceEntry({ face = null, onContinue }) {
   const el = document.createElement('div');
   el.className = 'entry-screen entry-couple';
   el.setAttribute('data-entry', 'couple');

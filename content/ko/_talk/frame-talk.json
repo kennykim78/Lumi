@@ -1,0 +1,13 @@
+{
+  "toneQuestion": "어떤 말투로 들을까요?",
+  "tone.gentle.label": "부드럽게",
+  "tone.honest.label": "솔직하게",
+  "tone.short.label": "짧게",
+  "tone.gentle.last": "서두르지 않아도 괜찮아요. 할 수 있는 만큼만 해 보세요.",
+  "tone.honest.last": "오늘 할 일은 하나예요. 미루지 말고 오늘 안에 해 보세요.",
+  "tone.short.last": "바쁘면 여기까지만 읽어도 괜찮아요.",
+  "meaning": "무슨 뜻인지 볼게요.",
+  "will": "오늘 해 볼게요.",
+  "willDone": "오늘 할 일로 정했어요.",
+  "again": "다른 걱정으로 다시 읽을게요."
+}

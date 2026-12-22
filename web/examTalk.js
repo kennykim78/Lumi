@@ -1,0 +1,66 @@
+// Exam chat rules: which pack sentences to show. Answers never change the supplied daily numbers.
+// No DOM, no text.
+import { toBand } from '../engine/score.js';
+import { hashSeed, rng } from '../engine/seed.js';
+import { dayIndex } from '../engine/element.js';
+
+export const KINDS = Object.freeze(['memo', 'solve', 'write']);
+export const DAYS = Object.freeze(['today', 'tomorrow', 'week', 'later']);
+export const SIZES = Object.freeze([1, 2, 3, 4, 5]);
+export const FACES = Object.freeze([0, 1, 2, 3, 4, 5]);
+export const BANDS = Object.freeze(['good', 'mid', 'caution']);
+const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
+const SETS = ['a', 'b'];
+const SIZE_WORDS = ['big', 'mid', 'small'];
+
+const PACK_KEYS = [
+  'title', 'tag', 'asked', 'skipReply', 'again.worry',
+  ...BANDS.map(band => `opening.${band}`),
+  ...SETS.flatMap(set => [...['kind', 'day', 'size'].map(step => `set.${set}.question.${step}`),
+    ...KINDS.flatMap(kind => ['label', 'sub', 'reply'].map(part => `set.${set}.kind.${kind}.${part}`)),
+    ...DAYS.map(day => `set.${set}.day.${day}.reply`), ...SIZE_WORDS.map(size => `set.${set}.size.${size}.reply`)]),
+  ...DAYS.flatMap(day => [`day.${day}.label`, `day.${day}.said`, `why.${day}`]),
+  ...SIZES.map(size => `size.${size}`), 'size.ok',
+  'tool.question', 'tool.hint', 'tool.left', 'tool.right', 'tool.rollingLeft', 'tool.rollingRight', 'tool.stopped', 'tool.skip',
+  ...KINDS.flatMap(kind => FACES.flatMap(face => [`face.${kind}.${face}.name`, `face.${kind}.${face}.how`])),
+  'faceLead', 'answer.near', 'answer.far', 'answer.care',
+  ...['am', 'pm', 'eve', 'night', 'low'].map(value => `best.${value}`),
+  'rest.today', 'rest.other', ...SIZE_WORDS.map(size => `word.${size}`),
+  'todo.today', 'todo.tomorrow', 'todo.later', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
+  'head.answer', 'head.use', 'head.why', 'head.word', 'head.todo', 'scoreSeed', 'fixed',
+];
+export const examPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
+
+/** The two question sets take turns by day. */
+export const examSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
+
+/** The pencil face of the day: one per birth and day, however the pencil is rolled. */
+export function examFace(birth, when) {
+  return FACES[Math.floor(rng(hashSeed(`examFace:${birth}:${when}`))() * FACES.length)];
+}
+
+export const sizeWord = size => size > 3 ? 'big' : size < 3 ? 'small' : 'mid';
+
+/**
+ * Keys for the result. `daily` is the generateDaily() result of the same day as the today screen;
+ * every "good time" or "good day" line follows its numbers.
+ */
+export function examModel(answers = {}, daily) {
+  const day = DAYS.includes(answers.day) ? answers.day : null;
+  const near = day === 'today' || day === 'tomorrow';
+  const overall = daily?.scores?.overall;
+  const band = Number.isFinite(overall) ? toBand(overall) : null;
+  const rows = (daily?.timeline || []).filter(row => SLOT_WORD[row.slot] && Number.isFinite(row.score));
+  const top = rows.length ? rows.reduce((a, b) => b.score > a.score ? b : a) : null;
+  return {
+    kind: KINDS.includes(answers.kind) ? answers.kind : KINDS[0],
+    opening: band ? `opening.${band}` : null,
+    answer: near ? 'answer.near' : band === 'good' || band === 'mid' ? 'answer.far' : 'answer.care',
+    why: day ? `why.${day}` : null,
+    bars: rows.map(row => ({ slot: SLOT_WORD[row.slot], score: row.score, best: row === top })),
+    best: top ? (toBand(top.score) === 'caution' ? 'best.low' : `best.${SLOT_WORD[top.slot]}`) : null,
+    rest: day === 'today' ? 'rest.today' : 'rest.other',
+    word: SIZES.includes(answers.size) ? `word.${sizeWord(answers.size)}` : null,
+    todo: near ? `todo.${day}` : 'todo.later',
+  };
+}

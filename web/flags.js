@@ -80,6 +80,12 @@ const DEFAULT_FLAGS = Object.freeze({
    *   **기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(`locale/kr/config.json:17` · 10-27 `db5658e` 부터) · vn = false (켠 이력: 문 웨이브 끝 push · K-022 Q1 ③).
    *   VN 은 켜지 않는다(v2 걸음 팩이 한국어뿐 · 0362 §9-2). 꺼진 판 = v1 그대로(되돌리기 = 이 값). */
   v2CoupleDoor: false,
+  // Compatibility start without the shared die and cards. Off everywhere until the screen is approved.
+  v2CoupleStart: false,
+  // Presentation, exam and lover chats (Korean only). Off = the current screens.
+  v2PresentTalk: false,
+  v2ExamTalk: false,
+  v2LoverTalk: false,
   /* ★2026-11-13(판정 `0428 §5` R5 · 장 09 §2-g) — v2 오늘 면 **다시 열기**(회수 · 주간 · 30일 · 판 RC33-W 23a~23c).
    *   **코드 기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(2026-11-21 Kenny 「고지 없이 켜기」 · ○△× 는 기기 안 저장 · legal.json 손 안 댐) · vn = false(vi 값 `[VI-TODO]` 번역 전) — 되돌리기 = kr 의 이 키를 false.
    *   꺼지면 DOM 0 · journal 쓰기 0. 닿는 길 = v2 오늘 면뿐(옛 ritual 갈래 · 회사 3b · 생일 폼 0). */
