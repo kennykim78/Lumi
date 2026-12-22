@@ -317,11 +317,11 @@ export function homeHtml(ctx) {
     : `<div style="background:var(--color-surface-alt);border-radius:16px;padding:16px 18px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${t('home.emptyRecent')}</div>`;
 
   return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
-        <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;${c.todayLine ? 'align-items:flex-start;gap:var(--space-md)' : 'align-items:center'};">
+        <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;${c.todayLine ? 'align-items:flex-start' : 'align-items:center'};gap:var(--space-md);">
           ${headerSparkles()}
           ${c.todayLine
     ? `<div style="display:flex;flex-direction:column;gap:var(--space-xs);min-width:0;"><span style="font-size:14px;color:var(--color-text-muted);">${esc(c.greeting)}</span><p style="margin:0;font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text);word-break:keep-all;overflow-wrap:break-word;">${esc(t(`home.todayLine.${c.todayLine}`))}</p></div>`
-    : `<span style="font-size:14px;color:var(--color-text-muted);">${esc(c.greeting)}</span>`}
+    : `<span style="font-size:14px;color:var(--color-text-muted);min-width:0;word-break:keep-all;overflow-wrap:break-word;">${esc(c.greeting)}</span>`}
           ${wordmark()}
         </div>
         <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:26px;">
