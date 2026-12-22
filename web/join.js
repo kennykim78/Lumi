@@ -1184,7 +1184,12 @@ function renderV2Join(root, roomId, room, init = null) {
       trackRoomJoin('web');
       rememberMember(res.roomId, res.memberId);
       rememberActiveRoom(res.roomId);
-      renderV2Guest(root, res.roomId, res.memberId);
+      await renderV2Guest(root, res.roomId, res.memberId);
+      // The form is gone, so keyboard focus moves to the new screen's heading instead of dropping to <body>.
+      if (document.activeElement === document.body) {
+        const heading = root.querySelector('.t-h2');   // not v2Slot(): that would replace the screen with an empty one
+        if (heading) { heading.setAttribute('tabindex', '-1'); heading.style.outline = 'none'; heading.focus({ preventScroll: true }); }
+      }
     },
   });
   v2Slot(root).appendChild(form.el);
