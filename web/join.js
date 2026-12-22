@@ -498,6 +498,8 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   let boardOpen = false;
   let drawnBoardKey = null; // roster and friend mode of the board now in boardSlot
   let leftBoard = false; // after a deliberate Back the opened flag must not pull the guest back
+  let boardLoading = false;
+  let packFailed = false; // only the retry or the open button asks for the card pack again
   const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;
   const meId = recallMember(roomId);
 
@@ -593,12 +595,12 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
        *     지금과 **바이트 동일**하게 게스트가 직접 연다. **깨지지 않는다.**
        *   · **있으면** 다음 폴링 한 주기 안에 `openBoard()` 가 스스로 돈다.
        *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */
-      if (!boardOpen && !leftBoard && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
+      if (!boardOpen && !leftBoard && !packFailed && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
         goToBoard(); // ★0154: 같은 자동 추종 · 경로만 해시를 지난다(뒤로 가기가 살아 있게)
       }
       /* ★0154 조건 1ⓒ — **보드 주소로 바로 들어온 경우**(새로고침·공유 복귀).
        *   로스터를 한 번 받아야 계산할 수 있으므로 첫 폴링 결과에서 연다. */
-      if (!boardOpen && location.hash === '#board' && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
+      if (!boardOpen && !packFailed && location.hash === '#board' && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
         openBoard();
       }
     },
@@ -611,6 +613,17 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   }
   startGuestPoll();
 
+  function showPackMissing() {
+    const note = el('p', 'form-note', t('v2steps.packMissing'));
+    note.setAttribute('role', 'alert');
+    const retry = el('button', 'btn btn--primary tap', t('common.retry'));
+    retry.type = 'button';
+    retry.addEventListener('click', () => { retry.disabled = true; openBoard(); });
+    boardSlot.replaceChildren(note, retry);
+    boardSlot.hidden = false;
+    retry.focus();
+  }
+
   async function openBoard() {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     const unchanged = boardKey() === drawnBoardKey;
@@ -621,6 +634,15 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       shareSlot.hidden = false;
       return;
     }
+    if (boardLoading) return;
+    // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.
+    boardLoading = true;
+    const pack = await loadEnginePack(getLanguage());
+    boardLoading = false;
+    if (!boardSlot.isConnected || location.hash !== '#board') return;
+    packFailed = pack.chemistry.length === 0;
+    if (packFailed) { showPackMissing(); return; }
+    boardSlot.replaceChildren();
     boardOpen = true;
     stopGuestPoll(); // reveal 시 폴링 정지(로스터 확정).
     renderWaiting(); // 펄스 행 제거(waiting=false) · 로스터 확정 반영.
@@ -630,7 +652,6 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     shareSlot.hidden = false;
     if (drawnBoardKey === null) trackBoardGenerate(latestRoom.members.length);
 
-    const pack = await loadEnginePack(getLanguage());
     drawnBoardKey = boardKey();
     // closeFriends 는 호스트가 서버(room.php update)로 동기화한 방 플래그를 그대로 사용 →
     // 호스트 on 시 게스트에도 villain(매운맛) 표시. 기본 off·친한친구 한정(프라이버시).

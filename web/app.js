@@ -6375,6 +6375,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   // 최신 방 스냅샷(보드 열기 시 사용).
   let latestRoom = { id: roomId, members: [] };
   let boardOpen = false;
+  let boardLoading = false;
+  let packFailed = false; // only the retry or the open button asks for the card pack again
 
   // 컴프 대기실 셸(room-waiting 모듈). data-act 는 이벤트 위임 → 소환 재렌더 후에도 핸들러 유지.
   const roomWaiting = mountRoomWaiting(
@@ -6396,7 +6398,10 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
        *   가득 찬 원형 버튼이 「간다」를 약속하는데 주소도 안 바뀌고 위쪽도 그대로였다.
        *   ⇒ 이제 **라우트를 바꾼다**(`#/board`). 그리는 것은 그 라우트가 한다 —
        *   ★그래야 **뒤로 가기가 대기실로 돌아오고**, 그 주소로 **새로고침해도 보드가 뜬다**. */
-      onOpenBoard: () => { location.hash = '#/board'; },
+      onOpenBoard: () => {
+        if (location.hash === '#/board') openBoard(); // already there (failed card pack): no route event would come
+        else location.hash = '#/board';
+      },
       // FP-V2 소환: hostId에 맞는 멤버를 Person 파생(host birth 있을 때만 노출).
       onSummon: () => {
         const first = latestRoom.members?.find(m => m && m.id === latestRoom.hostId);
@@ -6465,7 +6470,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       /* ★2026-09-02(0154 조건 1ⓒ) — **보드 주소로 바로 들어온 경우**(새로고침·앞으로가기·공유 복귀).
        *   로스터를 한 번 받아야 보드를 계산할 수 있으므로 **첫 폴링 결과에서** 연다.
        *   ⚠️인원이 모자라면 안 연다 — 대기실이 그대로 보이고 그게 정직하다(막다른 길 아님). */
-      if (opts.openImmediately && !boardOpen && enough) openBoard();
+      if (opts.openImmediately && !boardOpen && !packFailed && enough) openBoard();
     },
     // 폴링 throw(오프라인/불안정망) N회 연속 → 안내 배너(폴러는 백오프하며 계속 재시도).
     onError: (_err, failCount) => {
@@ -6476,7 +6481,22 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   setCleanup(() => handle.stop());
 
   const openBoard = async () => {
-    if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
+    if (latestRoom.members.length < MIN_BOARD_MEMBERS || boardLoading) return;
+    // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.
+    boardLoading = true;
+    roomWaiting.openBtn.disabled = true;
+    const pack = await loadEnginePack(getLanguage());
+    boardLoading = false;
+    if (!boardSlot.isConnected) return;
+    packFailed = pack.chemistry.length === 0;
+    if (packFailed) {
+      roomWaiting.openBtn.disabled = false;
+      slot.insertBefore(boardSlot, moduleHost); // above the room: the fixed bottom button would cover it
+      showScenarioMissing(boardSlot, openBoard);
+      return;
+    }
+    boardSlot.replaceChildren();
+    slot.appendChild(boardSlot);
     boardOpen = true;
     handle.stop(); // reveal 시 폴링 정지(로스터 확정).
     roomWaiting.openBtn.disabled = true;
@@ -6503,7 +6523,6 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
      *   ⚠️실패는 지금처럼 무음이다. 못 남기면 게스트는 **예전대로 직접 연다**(퇴행이 아니라 폴백). */
     await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => {});
 
-    const pack = await loadEnginePack(getLanguage());
     const board = computeBoard(latestRoom, pack, {
       closeFriends: spicyOn,
       anonymousLabel: t('party.anonymousMember'),
