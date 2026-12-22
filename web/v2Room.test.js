@@ -1084,3 +1084,70 @@ test('host half: a failed step pack offers retry and keeps the invite', OPTS, ()
     assert.deepEqual(H.errors, []);
   } finally { await H.ctx.close(); }
 }));
+
+/* Text at 200%: every font size doubles while the screen stays 360 wide. */
+const birthFits = (page, field, input) => page.evaluate(([f, i]) => {
+  const box = document.querySelector(f), el = document.querySelector(i);
+  box.style.fontSize = `${parseFloat(getComputedStyle(box).fontSize) * 2}px`;
+  const c = getComputedStyle(el);                              // read after the field text grew
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = `${c.fontWeight} ${parseFloat(c.fontSize) * 2}px ${c.fontFamily}`;
+  const need = ctx.measureText(el.placeholder).width + (parseFloat(c.letterSpacing) || 0) * 2 * el.placeholder.length;
+  const have = el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+  return need <= have ? 'fits' : `needs ${Math.round(need)} of ${Math.round(have)}`;
+}, [field, input]);
+
+test('large text: the join form shows the whole birth date', OPTS, () => withEnv(async () => {
+  const G = await device({ 'lumi:anonId': 'anon_large_1' }, { width: 360, height: 720 });
+  try {
+    await G.page.goto(`${ENV.base}/public/join.html`);
+    await G.page.waitForSelector('.join-form [data-role="birth"]');
+    await G.page.waitForLoadState('networkidle');
+    await G.page.evaluate(() => document.fonts.ready);
+    assert.equal(await birthFits(G.page, '.join-form__birth', '.join-form [data-role="birth"]'), 'fits');
+  } finally { await G.ctx.close(); }
+}));
+
+test('large text: the two-person join form shows the whole birth date', OPTS, () => withEnv(async () => {
+  const { roomId } = await apiRoom(ENV.base, '');
+  const G = await device({ 'lumi:anonId': 'anon_large_2', 'lumi:flagOverrides': J({ v2Category4: false, v2PairReveal: false }) }, { width: 360, height: 720 });
+  try {
+    await G.page.goto(`${ENV.base}/public/join.html?room=${roomId}`);
+    await G.page.waitForSelector('[data-room-state="join"]');
+    await G.page.waitForLoadState('networkidle');
+    await G.page.evaluate(() => document.fonts.ready);
+    assert.equal(await birthFits(G.page, '.v2-room__field', '#v2r-guest'), 'fits');
+  } finally { await G.ctx.close(); }
+}));
+
+test('large text: the join code stays on one line', OPTS, () => withEnv(async () => {
+  const H = await device(HOST_SEED, { width: 360, height: 720 });
+  try {
+    await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await H.page.waitForSelector('[data-room-state="half"]');
+    await H.page.waitForLoadState('networkidle');
+    const lines = await H.page.$eval('.v2-room__code-value', (el) => {
+      el.style.fontSize = `${parseFloat(getComputedStyle(el).fontSize) * 2}px`;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+    assert.equal(lines, 1);
+  } finally { await H.ctx.close(); }
+}));
+
+test('large text: the lines of the two-person done title do not overlap', OPTS, () => withEnv(async () => {
+  const G = await device({ 'lumi:anonId': 'anon_large_3' }, { width: 360, height: 720 });
+  try {
+    await G.page.goto(`${ENV.base}/public/join.html`);
+    await G.page.waitForSelector('.join-form');
+    const ratio = await G.page.evaluate(async () => {
+      const m = await import('/web/screens/join-pair.js');
+      const box = document.body.appendChild(document.createElement('div'));
+      m.mountJoinPair(box, {});
+      const c = getComputedStyle(box.querySelector('h1'));
+      return parseFloat(c.lineHeight) / parseFloat(c.fontSize);
+    });
+    assert.ok(ratio >= 1.2, `line height is ${ratio} of the font size`);
+  } finally { await G.ctx.close(); }
+}));
