@@ -261,6 +261,21 @@ test('the next game does not start with the strengths of the last one', () => {
   assert.ok(seen[1].every(text => !seen[0].includes(text)));
 });
 
+test('seven games on one phone: no line of the ranking comes back, and no name is kept', () => {
+  const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }, heard = [];
+  const lines = ['rank-first', 'rank-middle', 'rank-last'].flatMap(b => pack.buckets[b].items.map(i => i.text));
+  for (let game = 1; game <= 7; game += 1) {
+    const s = battles(3, { storage, seed: game, random: pseudo(game) });
+    for (let seat = 0; seat < 3; seat += 1) { s.play(seat); s.leave(seat); }
+    while (s.heading() === '서로를 골랐어요!') s.cls('foot')[0].children[0].click();
+    s.tap('한꺼번에 볼게요');
+    heard.push(...s.text(s.shell.root).split('|').filter(t => lines.includes(t)));
+  }
+  assert.equal(heard.length, 21);
+  assert.equal(new Set(heard).size, 21);
+  assert.doesNotMatch([...data.values()].join(''), /[가-힣]/);
+});
+
 test('eight players can finish', () => {
   const s = open({ count: 8, flags: { v2PlayClose: true }, closePack, close: true });
   begin(s);

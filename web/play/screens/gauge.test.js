@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
-import { openGauge, scalesOf } from './gauge.js';
+import { dealScales, openGauge } from './gauge.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -40,13 +40,14 @@ function fakeDoc() {
 }
 
 const NAMES = ['지우', '서연', '현우', '민호'];
+const memory = () => { const data = new Map(); return { data, getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
 
 function open({ count = 4, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), backs = [];
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => {} });
   openGauge({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })),
-    random: () => 0, onBack: () => backs.push(1), ...options,
+    random: () => 0, storage: memory(), seed: 5, onBack: () => backs.push(1), ...options,
   });
   const root = () => shell.root;
   const cls = name => root().all(n => n.className.split(' ').includes(name));
@@ -273,9 +274,38 @@ test('back: a private screen to its handover, a result to the one before, and th
 });
 
 test('romance scales only with the flag', () => {
-  assert.ok(!('romance' in scalesOf(pack)));
-  assert.ok(!('romance' in scalesOf(pack, { v2PlayRomance: false })));
-  assert.equal(scalesOf(pack, { v2PlayRomance: true }).romance.length, pack.buckets.romance.items.length);
+  const kinds = flags => {
+    const storage = memory(), seen = new Set();
+    for (let seed = 1; seed <= 20; seed += 1) Object.keys(dealScales(pack, 8, { storage, seed, ...flags }).scales).forEach(k => seen.add(k));
+    return seen;
+  };
+  assert.ok(!kinds({}).has('romance'));
+  assert.ok(!kinds({ flags: { v2PlayRomance: false } }).has('romance'));
+  assert.ok(kinds({ flags: { v2PlayRomance: true } }).has('romance'));
+});
+
+test('20 games of eight on one phone: a scale that was shown does not come back; one not shown may', () => {
+  const storage = memory(), shown = [];
+  for (let game = 1; game <= 20; game += 1) {
+    const { scales, mark } = dealScales(pack, 8, { storage, seed: game });
+    const dealt = Object.entries(scales).flatMap(([kind, ids]) => ids.map(id => ({ kind, id })));
+    assert.equal(dealt.length, 8);
+    // the last one is left before it is shown
+    for (const scale of dealt.slice(0, 7)) { mark(scale); shown.push(`${scale.kind} ${scale.id}`); }
+  }
+  assert.equal(new Set(shown).size, shown.length);
+});
+
+test('the screen keeps numbers only, and the next game has another scale', () => {
+  const storage = memory(), scales = [];
+  for (let seed = 1; seed <= 6; seed += 1) {
+    const s = open({ storage, seed });
+    s.next();
+    receive(s, '지우');
+    scales.push(s.text(s.cls('ends')[0]));
+  }
+  assert.equal(new Set(scales).size, 6);
+  assert.doesNotMatch([...storage.data.values()].join(''), /[가-힣]/);
 });
 
 test('plain copy', () => {

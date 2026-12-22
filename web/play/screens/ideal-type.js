@@ -328,7 +328,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     if (at + 1 < seats.length) return showTurn(at + 1);
     if (onReady) return onReady(state, { ...pictures });
     return openIdealBattle({ shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap,
-      button, countTag, showStart, showTurn }, state, { ending, onOtherGame, random });
+      button, countTag, showStart, showTurn }, state, { ending, onOtherGame, random, storage, seed });
   }
 
   showStart();

@@ -6,8 +6,8 @@ import { showDrum } from './drum.js';
 import { CLUE_ART, doubtArt, goneScene, outArt, pairArt, safeScene, savedScene, trustArt } from './mafia-day-art.js';
 
 /* Which lines of the `day-out` bucket fit whom, by number. */
-export const CAUGHT_LINES = [4, 5];
-export const WRONG_LINES = [3, 6];
+export const CAUGHT_LINES = [4, 5, 7, 8, 9, 10, 11];
+export const WRONG_LINES = [3, 6, 12, 13, 14, 15, 16, 17, 18, 19];
 
 const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -18,7 +18,7 @@ const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true
  * @param {{ onNight: (state: object) => void, onOver: (state: object) => void }} then
  */
 export function openDay(kit, start, { onNight, onOver }) {
-  const { shell, pack, parts, t, p, seats, name, el, drawn, add, labelled, head, button, faceName, random, countTag, showTurn, showPass, nameButton, noteIn, showStart, doc } = kit;
+  const { shell, pack, parts, t, p, seats, name, el, drawn, add, labelled, head, button, faceName, random, countTag, showTurn, showPass, nameButton, noteIn, showStart, line, doc } = kit;
   let state = start, clue = null;
   const day = state.round + 1, noon = t(`noon.${day}`);
   const living = () => seats.filter(seat => !state.out.some(gone => gone.id === seat));
@@ -116,9 +116,10 @@ export function openDay(kit, start, { onNight, onOver }) {
     }, place);
   }
 
-  const line = (numbers, seat) => {
-    const items = pack.buckets['day-out'].items.filter(({ n }) => numbers.includes(n));
-    return items[Math.floor(random() * items.length)].text.replace('{name}', name(seat));
+  const outLine = (mafia, seat) => {
+    const numbers = mafia ? CAUGHT_LINES : WRONG_LINES;
+    return line(mafia ? 'day-out-caught' : 'day-out-wrong', pack.buckets['day-out'].items.filter(({ n }) => numbers.includes(n)))
+      .text.replace('{name}', name(seat));
   };
 
   /* Frame 49, and the days on which nobody is out. */
@@ -126,7 +127,7 @@ export function openDay(kit, start, { onNight, onOver }) {
     const { out, ballots } = state.votes.at(-1), voters = Object.keys(ballots).length, over = state.phase === 'over';
     // the same public answer as in the morning: mafia or not
     const mafia = out !== null && morning({ ...state, nights: [{ night: day - 1, out }] }).out.mafia;
-    const sub = out === null ? t('nobody.sub') : mafia && !over ? t('out.left') : line(mafia ? CAUGHT_LINES : WRONG_LINES, out);
+    const sub = out === null ? t('nobody.sub') : mafia && !over ? t('out.left') : outLine(mafia, out);
     const top = tiedIn(ballots);
     const paintResult = () => showOpen(noon, voters, (body, foot, screen) => {
       if (out !== null) {

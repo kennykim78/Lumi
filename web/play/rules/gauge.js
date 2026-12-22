@@ -22,13 +22,16 @@ function shuffle(list, random) {
 
 const isStep = (n) => Number.isInteger(n) && n >= 0 && n <= STEPS;
 
+/** Two or three players are the main player twice. */
+export const turnCount = (players) => (players <= 3 ? players * 2 : players);
+
 /** players: ids in seat order. scales: { kind: [scale ids] }. */
 export function createGame({ players, scales }, random) {
   if (!Array.isArray(players) || players.length < PLAYERS.min || players.length > PLAYERS.max
     || new Set(players).size !== players.length) {
     throw new TypeError('players must be 2 to 8 different ids');
   }
-  const mains = players.length <= 3 ? [...players, ...players] : [...players];
+  const mains = Array.from({ length: turnCount(players.length) }, (_, i) => players[i % players.length]);
   const kinds = shuffle(Object.keys(scales ?? {}).filter((k) => scales[k].length > 0), random);
   const decks = Object.fromEntries(kinds.map((k) => [k, shuffle(scales[k], random)]));
   let previous;

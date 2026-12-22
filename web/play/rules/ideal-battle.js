@@ -89,8 +89,9 @@ function draw(count, random) {
 /**
  * Frames 83-85: the ranking with a title line and one tease chip per person, dealt once per game.
  * bank: the pack buckets with rank-first, rank-middle and rank-last.
+ * pickLine(bucket, items) returns one of the items; the screen passes one that remembers earlier games.
  */
-export function dealRanking(state, bank, random) {
+export function dealRanking(state, bank, random, pickLine = (_, items) => items[draw(items.length, random)]) {
   if (phase(state) !== 'done' || !state.players.every(id => opened(state, id))) {
     throw new Error('not every name is open yet');
   }
@@ -104,7 +105,8 @@ export function dealRanking(state, bank, random) {
     // A line that names a number of votes would give the hidden count away.
     left[bucket] ??= (bank?.[bucket]?.items ?? []).filter(item => counts || !item.text.includes('표'));
     if (!left[bucket].length) throw new TypeError(`too few lines: ${bucket}`);
-    const [line] = left[bucket].splice(draw(left[bucket].length, random), 1);
+    const line = pickLine(bucket, left[bucket]);
+    left[bucket] = left[bucket].filter(item => item.n !== line.n);
     const chips = state.categories.filter(name => !PRIVATE.includes(name))
       .flatMap(name => (state.cards[row.id][name] ?? []).map(chip => ({ category: name, chip })));
     return { ...row, title: { bucket, n: line.n, text: line.text }, tease: chips[draw(chips.length, random)] };

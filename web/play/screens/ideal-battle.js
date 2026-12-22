@@ -6,6 +6,7 @@ import { faces } from '../rules/ideal-type.js';
 import { endArt, face, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { crowned, podium } from '../art/stage.js';
+import { createLines } from '../lines.js';
 import { whoTag } from './handover.js';
 import { chipArt, pictureArt, PICTURE_NAMES } from './ideal-type-art.js';
 
@@ -17,10 +18,10 @@ const STAR = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"
 /**
  * @param {object} kit the helpers of ideal-type.js
  * @param {object} state rules state in the battle phase
- * @param {{ ending: object, onOtherGame: (() => void) | null, random: () => number }} options
- *   `ending` as in bomb.js plus tieLine(seat, other), all of it optional
+ * @param {{ ending: object, onOtherGame: (() => void) | null, random: () => number, storage?: object, seed?: number }} options
+ *   `ending` as in bomb.js plus tieLine(seat, other), all of it optional; `storage` and `seed` as in draw.js
  */
-export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
+export function openIdealBattle(kit, state, { ending, onOtherGame, random, storage, seed }) {
   const { shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap, button,
     countTag, showStart, showTurn } = kit;
   const total = seats.length;
@@ -149,7 +150,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
 
   /* Frame 82, once per pair. */
   function showMutual(pairs, i) {
-    const rows = dealRanking(state, pack.buckets, random);
+    const rows = dealRanking(state, pack.buckets, random, createLines({ game: pack.game, storage, seed }));
     const ranks = () => showRank(rows, 1, false, pairs.length ? () => page(pairs.length - 1) : showStart);
     const page = at => show({
       tag: countTag(), back: at ? () => page(at - 1) : showStart, moment: 'win',

@@ -5,6 +5,7 @@
  * the detective learns about the one name they chose. Every role gets the same screens and taps. */
 import { blocked, createGame, nightTargets, resolveNight, roleCounts } from '../rules/mafia.js';
 import { createDraw } from '../draw.js';
+import { createLines } from '../lines.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
@@ -59,7 +60,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = seat => players[seat].name;
   const total = seats.length;
-  let state = null, taps = {}, draw = null;
+  let state = null, taps = {}, draw = null, lines = null;
 
   ensureStyles(doc);
 
@@ -171,6 +172,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   function start() {
     state = createGame({ players: seats, onePhone: true }, random);
     draw = createDraw({ pack, buckets: QUESTIONS, ...(storage && { storage }), ...(seed !== undefined && { seed }) });
+    lines = createLines({ game: pack.game, storage, seed });
     showScene('night', nightScene(), () => showScene('hide',
       // the mockup's four of six; four players are all four seats
       hidingScene([1, 4, 0, 2].map(at => faceName(seats[at] ?? seats[3]))), showDeal));
@@ -295,8 +297,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
 
   function startNight() {
     taps = {};
-    const lines = state.round === 1 ? pack.buckets['first-night'].items : [];
-    passNight(0, lines[Math.floor(random() * lines.length)]?.text);
+    passNight(0, state.round === 1 ? lines('first-night', pack.buckets['first-night'].items).text : '');
   }
   const passNight = (at, news) => showPass(nightTitle(), seats[at], () => showPick(at), { news });
 
@@ -351,7 +352,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   }
 
   const kit = { shell, pack, parts, t, p, seats, name, faceName, random, doc, el, drawn, add, labelled, head,
-    button, countTag, nameButton, noteIn, showTurn, showPass, showStart };
+    button, countTag, nameButton, noteIn, showTurn, showPass, showStart, line: (bucket, items) => lines(bucket, items) };
 
   showStart();
   return { showStart };

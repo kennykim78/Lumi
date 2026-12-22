@@ -3,7 +3,8 @@
  * The main player's pin stays in the rules state: nothing paints it between the screen where it is
  * placed and the screen that opens it. */
 import { PLAYERS, STEPS, average, createGame, currentTurn, giveHint, guess, isOver, move, phase, reveal, setTarget,
-  stay, summary, waiting } from '../rules/gauge.js';
+  stay, summary, turnCount, waiting } from '../rules/gauge.js';
+import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
@@ -12,11 +13,19 @@ import { openSheet } from './sheet.js';
 const MIDDLE = STEPS / 2;
 const FAR = 5; // steps: the guesses are split, or a guess is the lost compass
 
-/** { kind: [item numbers] }; the romance bank only with its flag. */
-export function scalesOf(pack, flags = {}) {
-  return Object.fromEntries(Object.entries(pack.buckets)
-    .filter(([kind]) => kind !== 'romance' || flags.v2PlayRomance === true)
-    .map(([kind, bucket]) => [kind, bucket.items.map(item => item.n)]));
+/**
+ * The scales of one game, first those this phone has not shown yet; the romance bank only with its flag.
+ * @returns {{ scales: Record<string, number[]>, mark: (scale: { kind: string, id: number }) => void }}
+ *   `scales` as createGame takes them; `mark` when a scale reaches the screen
+ */
+export function dealScales(pack, count, { flags = {}, storage, seed } = {}) {
+  const draw = createDraw({
+    pack, buckets: Object.keys(pack.buckets), romance: flags.v2PlayRomance === true,
+    ...(storage && { storage }), ...(seed !== undefined && { seed }),
+  });
+  const scales = {};
+  for (const { bucket, n } of draw.pick(count)) (scales[bucket] ??= []).push(n);
+  return { scales, mark: ({ kind, id }) => draw.mark({ bucket: kind, n: id }) };
 }
 
 const at = (transform, body) => `<g transform="${transform}">${body}</g>`;
@@ -149,7 +158,7 @@ function ensureStyles(doc) {
  * @param {() => void} [options.onDecide] opens the together game from frame 118; without it onOtherGame is offered
  */
 export function openGauge({ shell, pack, parts, players, order = null, flags = {}, ending = {},
-  onBack = null, onDecide = null, onOtherGame, random = Math.random, doc = document }) {
+  onBack = null, onDecide = null, onOtherGame, random = Math.random, storage, seed, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play gauge: no text "${key}"`);
@@ -159,7 +168,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = seat => players[seat].name;
   const item = scale => pack.buckets[scale.kind].items.find(entry => entry.n === scale.id);
-  let state = null;
+  let state = null, deal = null;
 
   ensureStyles(doc);
 
@@ -215,7 +224,8 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
           openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
         });
         add(foot, button(screen, 'btn', t('start.button'), () => {
-          state = createGame({ players: seats, scales: scalesOf(pack, flags) }, random);
+          deal = dealScales(pack, turnCount(seats.length), { flags, storage, seed });
+          state = createGame({ players: seats, scales: deal.scales }, random);
           showHide();
         }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
@@ -291,6 +301,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   /* Frame 108: only the main player looks. */
   function showPlaceMain(seat) {
     const turn = currentTurn(state);
+    deal.mark(turn.scale);
     show({
       tag: turnTag(seat), back: showHide,
       paint(body, foot, screen) {
