@@ -3,6 +3,7 @@ import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
 import { TALK_TONES, TALK_TOPICS, restoreTalk, talkRules, todayToolOpened } from '../todayTalk.js';
+import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
 import { Mascot } from '../ui/mascot.js';
@@ -227,9 +228,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, getRead
   let pressedTone = null;
   const record = () => readAction('today', when, null, self);
   const persist = () => setScene('today', when, { talk: { ...state } }, null, self);
+  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.
   const copy = (key, values = {}) => {
-    if (typeof pack?.[key] !== 'string') throw new Error(`talk: missing sentence ${key}`);
-    return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), pack[key]);
+    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];
+    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);
+    return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), sentence);
   };
   const slotName = slot => t(SLOT_KEYS[slot]);
   const art = markup => { const node = line('', 'v2-talk__art', 'span'); node.innerHTML = markup; return node; };
