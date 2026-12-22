@@ -353,8 +353,40 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "0e031956f3c051c640511bc39aa7c2a4b7c207d6ca43e391aaf1f2b4e140711b",
+    "afterSha256": "4ba44cfd4df6063d9cfaaf8a6e2481a588e485c1d808cca1746904602de9f2c5",
     "reverse": [
+      [
+        "    drawnBoardKey = boardKey();\n",
+        ""
+      ],
+      [
+        "    if (drawnBoardKey === null) trackBoardGenerate(latestRoom.members.length);\n",
+        "    trackBoardGenerate(latestRoom.members.length);\n"
+      ],
+      [
+        "    const unchanged = boardKey() === drawnBoardKey;\n    if (boardOpen || unchanged) { // same people: show the drawn board again, keeping card progress\n      if (!boardOpen) { boardOpen = true; stopGuestPoll(); renderWaiting(); }\n",
+        "    if (boardOpen) { // 이미 계산해 뒀다 — 앞으로 가기/재진입이면 **다시 보여 주기만** 한다\n"
+      ],
+      [
+        "  }\n  startGuestPoll();\n",
+        ""
+      ],
+      [
+        "      if (!boardOpen && !leftBoard && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n",
+        "      if (!boardOpen && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n"
+      ],
+      [
+        "  function startGuestPoll() {\n",
+        ""
+      ],
+      [
+        "    // People can still join: poll again so a reopened board includes them.\n    boardOpen = false;\n    leftBoard = true;\n    startGuestPoll();\n    renderWaiting();\n    focusHeading(moduleEl);\n",
+        ""
+      ],
+      [
+        "  let drawnBoardKey = null; // roster and friend mode of the board now in boardSlot\n  let leftBoard = false; // after a deliberate Back the opened flag must not pull the guest back\n  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;\n",
+        ""
+      ],
       [
         "  let headingFocused = false; // once per join: later poll ticks must not move focus\n  // 로스터 모듈 재mount(폴링 tick·보드 열기 후 공통).",
         "  // 로스터 모듈 재mount(폴링 tick·보드 열기 후 공통)."
