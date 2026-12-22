@@ -4,6 +4,7 @@
 import { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
+import { openSheet } from './sheet.js';
 import { showFlip, playsRow } from './flip.js';
 
 /* Chances of a dark cloud per prize and of each changed rule per round. */
@@ -37,9 +38,9 @@ const RAIN = '<path fill="none" stroke="var(--illus-number-mark)" stroke-width="
 
 /* Frames 92 and 93. */
 const introArt = svg(300, 190,
-  at('translate(72 92) rotate(-14) scale(1.5)', cardShape(3))
-  + at('translate(228 92) rotate(14) scale(1.5)', cardShape(8))
-  + at('translate(150 78) scale(1.7)', cardShape(8))
+  at('translate(72 92) rotate(-14) scale(1.5)', `<g class="mv">${cardShape(3)}</g>`)
+  + at('translate(228 92) rotate(14) scale(1.5)', `<g class="mv" style="--d:-1.3s">${cardShape(8)}</g>`)
+  + at('translate(150 78) scale(1.7)', `<g class="mv" style="--d:-2.6s">${cardShape(8)}</g>`)
   + [[28, 'cat'], [121, 'cloud'], [212, 'bear']]
     .map(([x, name]) => at(`translate(${x} 126) scale(1.15)`, `<g class="hop">${face(name, { width: 54 })}</g>`)).join(''));
 
@@ -55,8 +56,8 @@ const HOW_ICONS = [
     + '<path d="M9 9l5-4M39 9l-5-4" fill="none" stroke="var(--illus-rose-label)" stroke-width="4" stroke-linecap="round"/>'),
 ];
 
-const badge = (transform, n, r = 25) => at(transform, `<circle r="${r}" fill="var(--primary)"/>`
-  + `<text y="9" font-size="25" font-weight="700" text-anchor="middle" fill="var(--surface)">${n}</text>`);
+const badge = (transform, n, r = 25) => at(transform, `<g class="beat"><circle r="${r}" fill="var(--primary)"/>`
+  + `<text y="9" font-size="25" font-weight="700" text-anchor="middle" fill="var(--surface)">${n}</text></g>`);
 
 const BURST = 'm140 6 24 48 54-30-16 56 66 8-54 34 42 48-66-8-4 52-46-40-46 40-4-52-66 8 42-48-54-34 66-8-16-56 54 30Z';
 /* Frames 96 and 98: the two cards of one number knock into each other. */
@@ -70,7 +71,7 @@ const clashArt = (n, a, b) => svg(300, 170,
 const RAYS = 'M140 30V14M195.2 52.8 206.5 41.5M218 108h16M195.2 163.2l11.3 11.3M140 186v16M84.8 163.2 73.5 174.5M62 108H46M84.8 52.8 73.5 41.5';
 /* Frame 97. */
 const winArt = (seat, delta) => svg(280, 190,
-  `<path d="${RAYS}" fill="none" stroke="var(--wood)" stroke-width="6" stroke-linecap="round"/>`
+  `<path class="tw" d="${RAYS}" fill="none" stroke="var(--wood)" stroke-width="6" stroke-linecap="round"/>`
   + faceAt('translate(86 56) scale(2)', seat)
   + [[60, 48, 1], [104, 24, 1.15], [150, 18, 1.3], [198, 30, 1.1], [232, 64, 1]]
     .map(([x, y, s]) => at(`translate(${x} ${y}) scale(${s})`, `<g class="hop">${STAR}</g>`)).join('')
@@ -78,7 +79,7 @@ const winArt = (seat, delta) => svg(280, 190,
 
 /* Frame 100. */
 const rainArt = seat => svg(260, 190,
-  faceAt('translate(82 84) scale(1.8)', seat) + at('translate(132 44) scale(1.7)', RAIN + CLOUD));
+  faceAt('translate(82 84) scale(1.8)', seat) + at('translate(132 44) scale(1.7)', `<g class="nc-drop">${RAIN}</g><g class="mv">${CLOUD}</g>`));
 
 /* Frame 103. */
 const CONFETTI = ['primary', 'wood', 'd-i', 'mascot-cloud-body', 'mascot-sun-body'];
@@ -95,7 +96,7 @@ const crownArt = seat => svg(200, 190,
 const pairArt = (a, b) => svg(280, 150,
   faceAt('translate(22 38) rotate(-5 47 47) scale(1.75)', a)
   + faceAt('translate(164 38) rotate(5 47 47) scale(1.75)', b)
-  + '<path d="M128 28h24M128 42h24" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round"/>');
+  + '<path class="beat" d="M128 28h24M128 42h24" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round"/>');
 
 function ensureStyles(doc) {
   if (!doc?.head || doc.querySelector('link[data-play-style="play-nunchi.css"]')) return;
@@ -161,32 +162,34 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
     return node;
   };
-  const show = ({ title = t('title'), tag = null, back = showStart, paint }) => shell.show({ title, tag, onBack: back, paint });
+  let resume = null;
+  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
+  const leave = again => () => { resume = again; showStart(); };
+  function show(options) {
+    const { title = t('title'), tag = null, paint, back = leave(() => show(options)) } = options;
+    shell.show({ title, tag, onBack: back, paint });
+  }
   const countTag = () => shell.countTag(players.length, String(players.length));
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
 
   /* Frames 92 and 93. */
   function showStart() {
-    state = null;
+    const again = resume;
+    resume = null;
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
+        body.className = 'body body--mid nunchi-game';
         add(body, drawn('div', 'art', introArt), head(t('start.head'), t('start.sub')));
-        const openSheet = () => {
-          const dim = el('div', 'dim');
-          const sheet = el('div', 'sheet');
-          sheet.setAttribute('role', 'dialog');
-          sheet.setAttribute('aria-label', t('how'));
+        const how = button(screen, 'quiet', t('how.button'), () => {
           const rounds = createGame({ players: seats, phones: 'one', mix: DEFAULT_MIX }, () => 0).rounds.length;
           const lines = [t('how.pick'), t('how.clash'), t('how.win'), t('how.once', { n: countWord(rounds) })];
-          const list = el('ul');
+          const list = el('ul', 'nc-how');
           lines.forEach((line, i) => add(list, add(el('li'), drawn('span', '', HOW_ICONS[i]), el('span', '', line))));
-          add(sheet, el('h3', '', t('how')), list, button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); }));
-          add(body, dim, sheet);
-        };
+          openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
+        });
         add(foot, button(screen, 'btn', t('start.button'), start),
-          button(screen, 'quiet', t('how.button'), openSheet));
+          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
   }
@@ -212,7 +215,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
       tag: turnTag(seat),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
+        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
         const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
         add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => showDeck(seat)));
@@ -224,7 +227,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   function prizeArt(prizes, piled = false) {
     const stars = sum(prizes, 'star'), clouds = sum(prizes, 'cloud');
     const star = (x, scale) => at(`translate(${x} 72) scale(${scale})`, `<g class="hop">${STAR}</g>`);
-    const cloud = (x, scale) => at(`translate(${x} 72) scale(${scale})`, CLOUD);
+    const cloud = (x, scale) => at(`translate(${x} 72) scale(${scale})`, `<g class="mv">${CLOUD}</g>`);
     const body = '<ellipse cx="120" cy="134" rx="84" ry="11" fill="var(--wood)" opacity=".4"/>'
       + (stars && clouds ? star(68, 2.2) + cloud(172, 1) + badge('translate(96 34)', stars, 20) + badge('translate(214 34)', clouds, 20)
         : stars ? (piled ? [46, 196].map(x => at(`translate(${x} 92) scale(1.5)`, `<g class="hop">${STAR}</g>`)).join('') : '')
@@ -235,7 +238,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   }
 
   function tally({ hot, delta = {} }) {
-    const row = el('div', 'tally');
+    const row = el('div', 'tally nc-tally');
     row.setAttribute('style', `--n:${seats.length}`);
     for (const seat of seats) {
       const cell = add(el('span', seat === hot ? 'hot' : ''), faceSpan(seat, 40), el('small', '', name(seat)),
@@ -259,10 +262,10 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const sub = [rule === 'reverse' && t('reverse.sub'), rule !== 'reverse' && clouds > 0 && t('cloud.sub'), last && t('last.sub')]
       .filter(Boolean).join(' ');
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: showTurn,
       paint(body, foot, screen) {
         const { art, label } = prizeArt(prizes, carried || last);
-        add(body, labelled(drawn('div', 'art', art), label), head(heading, sub));
+        add(body, labelled(drawn('div', 'art nc-peek', art), label), head(heading, sub));
         if (last) add(body, tally({ hot: seat }));
         const hand = state.hands[seat];
         let picked = null;
@@ -273,7 +276,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           else showReady();
         });
         send.disabled = true;
-        const box = el('div', last ? 'last' : 'deck');
+        const box = el('div', last ? 'last nc-hand' : 'deck nc-hand');
         for (const card of last ? hand : CARDS) {
           const choice = button(screen, '', '', () => {
             picked = card;
@@ -307,7 +310,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const { prizes } = currentRound(state);
     showFlip({
       shell, pack: parts, title: t('title'), tag: countTag(), art: prizeArt(prizes, state.pot.length > 0).art, count: seats.length,
-      onBack: showStart, doc,
+      onBack: leave(showReady), doc,
       onFlip() {
         state = reveal(state);
         showResult();
@@ -330,12 +333,12 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   }
 
   /** One result screen: picture, words, extras and the button to what follows. */
-  function resultScreen({ art, title, sub, extra = [], label, next, tag = countTag() }) {
+  function resultScreen({ art, mood = 'nc-joy', title, sub, extra = [], label, next, back }) {
     show({
-      tag,
+      tag: countTag(), back,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', art), head(title, sub), ...extra);
+        add(body, drawn('div', `art ${mood}`, art), head(title, sub), ...extra);
         add(foot, button(screen, 'btn', label, next));
       },
     });
@@ -357,11 +360,12 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const pair = entry.clashed.filter(seat => entry.cards[seat] === n);
     resultScreen({
       art: clashArt(n, pair[0], pair[1]),
+      mood: 'nc-shut',
       title: clashedNumbers.length > 1 ? t('clash.many') : t('clash.head', numbered(n)),
       sub: clashSentence(entry.clashed),
       extra: [plays(entry)],
       label: entry.starsTo === null ? t('clash.button.cloud') : t('clash.button'),
-      next: () => showTaker(entry, []),
+      next: () => showTaker(entry, [], showResult),
     });
   }
 
@@ -370,6 +374,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const stars = sum(entry.prizes, 'star');
     resultScreen({
       art: clashArt(n, entry.clashed[0], entry.clashed[1]),
+      mood: 'nc-shut',
       title: t('allOut.head'),
       sub: stars ? t('allOut.sub', { n: stars }) : t('allOut.cloud'),
       extra: [plays(entry)],
@@ -378,9 +383,9 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   }
 
   /* Frame 97, then frame 100 when another player took the cloud. */
-  function showTaker(entry, extra) {
+  function showTaker(entry, extra, back) {
     const { starsTo, cloudTo, delta } = entry;
-    if (starsTo === null) return showCloud(entry, extra);
+    if (starsTo === null) return showCloud(entry, extra, back);
     const n = entry.cards[starsTo], gain = sum(entry.prizes, 'star');
     const key = entry.rule === 'reverse' ? 'win.reverse' : n <= 4 ? 'win.low' : 'win.high';
     const also = cloudTo !== null && cloudTo !== starsTo;
@@ -389,19 +394,22 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
       title: t('win.head', { name: name(starsTo), n: gain }),
       sub: t(key, numbered(n)),
       extra: [tally({ hot: starsTo, delta }), ...extra],
-      ...(also ? { label: t('clash.button.cloud'), next: () => showCloud(entry, []) } : forward()),
+      back,
+      ...(also ? { label: t('clash.button.cloud'), next: () => showCloud(entry, [], () => showTaker(entry, extra, back)) } : forward()),
     });
   }
 
   /* Frame 100. */
-  function showCloud(entry, extra) {
+  function showCloud(entry, extra, back) {
     const { cloudTo, delta } = entry;
     const lost = -(delta[cloudTo] ?? 0);
     resultScreen({
       art: rainArt(cloudTo),
+      mood: 'nc-shut',
       title: t('cloud.head', { name: name(cloudTo) }),
       sub: t(lost > 0 ? 'cloud.lost' : 'cloud.none', { ...numbered(entry.cards[cloudTo]), k: lost }),
       extra: [tally({ hot: cloudTo, delta }), ...extra],
+      back,
       ...forward(t('cloud.button')),
     });
   }
@@ -438,11 +446,11 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const next = () => (ending.onNext ? ending.onNext(pair.a, done, showPair) : done());
     const cards = typeof ending.cards === 'function' ? ending.cards(pair.a) : ending.cards;
     show({
-      title: ending.pairTitle?.(pair.a),
+      title: ending.pairTitle?.(pair.a), back: showFinal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         const names = { a: name(pair.a), b: name(pair.b), n: countWord(pair.count) };
-        add(body, drawn('div', 'art', pairArt(pair.a, pair.b)),
+        add(body, drawn('div', 'art nc-joy', pairArt(pair.a, pair.b)),
           head(ending.pairLine?.(pair.a, pair.b) ?? t('pair.head'), t(pair.count > 1 ? 'pair.sub' : 'pair.once', names)));
         if (cards > 1) {
           const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
@@ -469,7 +477,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const low = Math.min(...earlier.map(([, score]) => score)), high = Math.max(...earlier.map(([, score]) => score));
     const comeback = result.winners.includes(selected) && low < high && Object.fromEntries(earlier)[selected] === low;
     show({
-      tag: countTag(),
+      tag: countTag(), back: result.topPairs.length ? showPair : showFinal,
       paint(body, foot, screen) {
         const page = el('div', 'sum');
         const whos = el('div', 'whos');
@@ -480,12 +488,12 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           add(who, faceSpan(seat, 34), el('span', '', name(seat)));
           add(whos, who);
         }
-        const shead = add(el('div', 'shead'), faceSpan(selected, 72),
+        const shead = add(el('div', 'shead nc-hero'), faceSpan(selected, 72),
           add(el('div'), el('h3', '', summaryHead(result, selected)),
             el('p', '', comeback ? t('sum.comeback') : t('sum.got', { n: result.scores[selected] }))));
 
-        const boxTitle = text => add(el('h4'), drawn('span', '', prop('noticeCard', { width: 42, height: 32 })), el('span', '', text));
-        const bars = el('div', 'bars');
+        const boxTitle = text => add(el('h4', 'nc-mark'), drawn('span', '', prop('noticeCard', { width: 42, height: 32 })), el('span', '', text));
+        const bars = el('div', 'bars nc-bars');
         const most = Math.max(1, ...seats.map(seat => result.scores[seat]));
         for (const seat of result.ranking) {
           const bar = el('i');
@@ -493,7 +501,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           add(bars, add(el('div'), faceSpan(seat, 34), el('b', '', name(seat)), bar,
             el('em', '', t('points', { n: result.scores[seat] }))));
         }
-        const mine = el('div', 'mine');
+        const mine = el('div', 'mine nc-mine');
         record.cards.forEach((card, i) => add(mine,
           drawn('span', state.log[i].starsTo === selected ? 'won' : '', cardArt(card, 30, 40))));
         const box = add(el('section', 'box'), boxTitle(t('sum.stars')), bars, el('h5', '', t('sum.mine', { name: name(selected) })), mine);
@@ -501,7 +509,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
         if (best) {
           const lines = add(el('span'), el('small', '', t('sum.best', { name: name(selected) })),
             el('strong', '', t('sum.best.line', { ...numbered(best.card), k: best.stars })));
-          add(box, add(el('ul', 'rows'), add(el('li'), drawn('span', 'pic', cardArt(best.card, 34, 45)), lines)));
+          add(box, add(el('ul', 'rows nc-best'), add(el('li'), drawn('span', 'pic', cardArt(best.card, 34, 45)), lines)));
         }
         add(page, whos, shead, box);
         const [pair] = result.topPairs;
@@ -509,8 +517,8 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           const pics = drawn('span', 'pic pic--two', face(faceName(pair.a), { width: 32 }) + face(faceName(pair.b), { width: 32 }));
           const lines = add(el('span'), el('small', '', t('sum.pair.small')),
             el('strong', '', t('sum.pair', { a: name(pair.a), b: name(pair.b) })));
-          add(page, add(el('section', 'box'), add(el('h4'), drawn('span', '', HOW_ICONS[1]), el('span', '', t('sum.pair.title'))),
-            add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));
+          add(page, add(el('section', 'box'), add(el('h4', 'nc-mark'), drawn('span', '', HOW_ICONS[1]), el('span', '', t('sum.pair.title'))),
+            add(el('ul', 'rows nc-rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));
         }
         const thought = result.topPairs.flatMap(p => (p.a === selected ? [p.b] : p.b === selected ? [p.a] : []));
         ending.paint?.(page, selected, () => showSummary(selected), { seats: thought, text: t('sum.best.note') });

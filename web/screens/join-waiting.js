@@ -14,7 +14,7 @@
 // ── ctx 계약 (step4 라우터가 채움) ──────────────────────────────
 //   members  Array<{initial,name,isHost,isMe}>  현재 로스터(poller get 결과)
 //   count    number   호환 인자. 표시 인원은 항상 members.length(RC39 B4).
-//   waiting  boolean  아직 합류 중인 사람 있으면 펄스 행 노출(기본 true)
+//   waiting  boolean  아직 합류 중인 사람 있으면 빈 자리 노출(기본 true)
 //   loading  boolean  첫 get 전에는 인원/로스터 대신 common.loading(기본 false)
 //
 // mountJoinWaiting(container, ctx, handlers): innerHTML → data-act 배선.
@@ -35,10 +35,21 @@ function joinRosterRow(m, i) {
   return partyRosterRow(m, i, { host: t('party.hostBadge'), me: t('me') });
 }
 
-/** 아직 합류 중 펄스 행 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */
-const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><div style="width:38px;height:38px;flex:none;border-radius:50%;background:var(--color-surface-alt);display:flex;align-items:center;justify-content:center;gap:2.5px;">
-                <span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite;"></span><span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite .2s;"></span><span style="width:4px;height:4px;border-radius:50%;background:var(--friend-gender-unset-ring);animation:yeonaPulse 1.2s ease-in-out infinite .4s;"></span>
-              </div><span style="font-size:14px;line-height:18px;color:var(--color-text-muted);flex:1;">${t('party.waitingMembers')}</span></div>`;
+/** 아직 합류 중 빈 자리 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */
+const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><i aria-hidden="true">+</i><span>${t('party.waitingMembers')}</span></div>`;
+
+// Mockup frame 167: four-column seats. Scoped here; the shared roster row markup is unchanged.
+const SEAT_CSS = `<style>
+.jw-seats.party-roster { padding: 18px 8px; }
+.jw-seats .party-roster__head { flex-wrap: wrap; padding: 0 10px; }
+.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 10px 4px; }
+.jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }
+.jw-seats .party-roster__avatar, .jw-seats .party-roster__waiting i { box-sizing: border-box; width: min(54px, 100%); height: auto; aspect-ratio: 1; flex: none; font-size: 20px; }
+.jw-seats .party-roster__name { flex: none; min-width: 0; max-width: 100%; font-size: var(--type-label-size); line-height: var(--type-label-line); white-space: normal; overflow-wrap: anywhere; }
+.jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }
+.jw-seats .party-roster__waiting span { max-width: 100%; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-muted); word-break: keep-all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; } }
+</style>`;
 
 /**
  * 컴프 join-waiting(게스트 합류 대기) 아트보드 마크업.
@@ -58,7 +69,7 @@ export function joinWaitingHtml(ctx) {
           <div style="text-align:center;"><div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="width:20px;height:20px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;"><span style="width:8px;height:4px;border-left:2px solid var(--color-on-primary);border-bottom:2px solid var(--color-on-primary);transform:rotate(-45deg);margin-top:-2px;"></span></span><h1 style="font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('join.joined')}</h1></div>${waiting ? `<div data-role="joinStatus" class="join-waiting__status" role="status" aria-live="polite"><span class="room-state-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${t('join.waiting')}</span></div>` : `<p class="t-body t-muted" data-role="readyHelp">${esc(t('join.readyHelp'))}</p>`}</div>
         </div>
         <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;">
-          ${c.loading ? `<div role="status" class="t-caption t-muted">${t('common.loading')}</div>` : `<div class="party-roster" data-role="roster">
+          ${c.loading ? `<div role="status" class="t-caption t-muted">${t('common.loading')}</div>` : `${SEAT_CSS}<div class="party-roster jw-seats" data-role="roster">
             <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span class="party-roster__count" data-role="rosterCount">${t('party.rosterCount', { count })}</span></div>
             <div class="party-roster__list">${roster}</div>
           </div>`}

@@ -1,9 +1,11 @@
 /* Bomb game screens, frames 20-24 and 26-29 of the approved mockup (frame 25: close-friend questions,
  * behind v2PlayClose). Memory only. All words come from content/ko/_play/bomb.json and penalty.json.
- * The end time lives in the round state alone: nothing about it is ever written to the screen. */
+ * The end time lives in the round state alone: nothing about it is ever written to the screen.
+ * The fuse burns only while its screen is up and the phone shows it. */
 import { createRound, isExploded, paceAt, pass, targets, tick, summary } from '../rules/bomb.js';
 import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
+import { lobbyText } from './lobby.js';
 
 /* The demo of frame 24: 16 s loop, slow until 6 s, fast until 10 s, slow again until 16 s. */
 export const DEMO_PACE = Object.freeze({ fastAt: Object.freeze([6000, 6000]), fastFor: Object.freeze([4000, 4000]) });
@@ -31,12 +33,12 @@ const BOMB = '<g transform="translate(2 4)">'
   + '<circle cx="50" cy="62" r="36" fill="var(--mascot-moon-ink)"/>'
   + '<path d="M26 50q5-12 15-15" fill="none" stroke="var(--mascot-moon-body)" stroke-width="5" stroke-linecap="round"/>'
   /* One face per pace (frames 21-23); the stylesheet shows the one that fits. */
-  + '<g class="bf-slow"><circle cx="38" cy="60" r="4" fill="var(--surface)"/><circle cx="62" cy="60" r="4" fill="var(--surface)"/>'
+  + '<g class="bf-slow"><g class="eye"><circle cx="38" cy="60" r="4" fill="var(--surface)"/><circle cx="62" cy="60" r="4" fill="var(--surface)"/></g>'
   + '<path d="M43 71q7 7 14 0" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
   + '<g class="bf-fast"><path d="M34 56l9 5-9 5M66 56l-9 5 9 5" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>'
   + '<path d="M42 77q4-5 8 0t8 0" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
-  + '<g class="bf-again"><circle cx="38" cy="60" r="7" fill="var(--surface)"/><circle cx="62" cy="60" r="7" fill="var(--surface)"/>'
-  + '<circle cx="40.500" cy="60" r="3" fill="var(--mascot-block-ink)"/><circle cx="64.500" cy="60" r="3" fill="var(--mascot-block-ink)"/>'
+  + '<g class="bf-again"><g class="look"><circle cx="38" cy="60" r="7" fill="var(--surface)"/><circle cx="62" cy="60" r="7" fill="var(--surface)"/>'
+  + '<circle cx="40.500" cy="60" r="3" fill="var(--mascot-block-ink)"/><circle cx="64.500" cy="60" r="3" fill="var(--mascot-block-ink)"/></g>'
   + '<path d="M44 76h12" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
   + '<ellipse cx="29" cy="70" rx="5" ry="3" fill="var(--mascot-moon-cheek)"/><ellipse cx="71" cy="70" rx="5" ry="3" fill="var(--mascot-moon-cheek)"/></g>';
 const bombArt = (width, height) => `<svg viewBox="0 0 110 104" width="${width}" height="${height}" aria-hidden="true">${BOMB}</svg>`;
@@ -56,8 +58,8 @@ const pairArt = (a, b, middle) => '<svg viewBox="0 0 280 150" width="280" height
   + at('translate(22 38) rotate(-5 47 47)', face(faceName(a), { width: 94.5 }))
   + at('translate(164 38) rotate(5 47 47)', face(faceName(b), { width: 94.5, delay: '0.73' })) + middle + '</svg>';
 const SPARK = '<path class="beat" d="M146 14l-16 26h14l-8 24 24-32h-14l8-18Z" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2" stroke-linejoin="round"/>';
-const SLIDE = '<path fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M126 34h30m-9-9 9 9-9 9"/>';
-const ARROW = '<svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true"><path d="M4 12h48m-9-8 9 8-9 8" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SLIDE = '<path class="slide" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M126 34h30m-9-9 9 9-9 9"/>';
+const ARROW = '<svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true"><path class="slide" d="M4 12h48m-9-8 9 8-9 8" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* Frame 26: the burst, with the face of whoever held the bomb. */
 const boomArt = index => '<svg viewBox="0 0 280 220" width="280" height="220" aria-hidden="true">'
   + '<path class="burst" d="m140 6 24 48 54-30-16 56 66 8-54 34 42 48-66-8-4 52-46-40-46 40-4-52-66 8 42-48-54-34 66-8-16-56 54 30Z" fill="var(--wood)" stroke="var(--mascot-sun-ray)" stroke-width="6" stroke-linejoin="round"/>'
@@ -104,6 +106,7 @@ function ensureBombStyles(doc) {
  * @param {object} options
  * @param {object} options.shell mounted play shell
  * @param {object} options.pack loaded bomb pack
+ * @param {object} [options.parts] loaded parts pack; with it, a round left by Back can be taken up again
  * @param {object} [options.penaltyPack] without it frame 26 has no penalty draw
  * @param {{ name: string }[]} options.players 2 to 8
  * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)
@@ -117,7 +120,7 @@ function ensureBombStyles(doc) {
  * @param {() => void} [options.onOtherGame]
  * @param {() => void} [options.onDecide] opens the together game from frame 29; without it onOtherGame is offered
  */
-export function openBomb({ shell, pack, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
+export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
   ending = {}, onBack = null, onDecide = null, onOtherGame, pace = DEMO_PACE, loopMs = DEMO_LOOP_MS, random = Math.random,
   now = () => performance.now(), effects = deviceEffects(), storage, seed, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
@@ -132,7 +135,8 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
   let closeOn = canClose && close, muted = false;
   const drawOptions = { ...(storage && { storage }), ...(seed !== undefined && { seed }), romance: flags.v2PlayRomance === true };
   const draws = new Map();
-  let round = null, question = '', startedAt = 0, lastTick = 0;
+  /* burnt: ms of fuse already used; since: when it last began to burn, null while it stands still. */
+  let round = null, question = '', burnt = 0, since = null, lastTick = 0, left = false;
 
   ensureBombStyles(doc);
 
@@ -162,15 +166,16 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
 
   /* Frame 20. */
   function showStart() {
-    round = null;
+    const again = parts && left;
+    left = false;
     show(t('title'), {
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        const art = labelled(drawn('div', 'art', bombArt(200, 189)), t('art.bomb'));
+        const art = labelled(drawn('div', 'art bm-intro', bombArt(200, 189)), t('art.bomb'));
         add(body, art, head(t('start.head')));
         if (canClose) {
-          const row = drawn('div', 'spicy', prop('moodHot'));
+          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));
           const knob = el('span');
           const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });
           const paintToggle = () => {
@@ -187,7 +192,8 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           effects.setMuted(muted);
           sound.textContent = t(muted ? 'sound.on' : 'sound.off');
         });
-        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light), sound);
+        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),
+          ...(again ? [button(screen, 'quiet', lobbyText(parts)('resume'), showFuse)] : []), sound);
       },
     });
   }
@@ -207,13 +213,18 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
 
   function light() {
     round = createRound({ players: seats, starter: seats[0], pace }, random);
-    startedAt = now();
+    burnt = 0;
+    since = null;
     lastTick = 0;
     nextQuestion();
     showFuse();
   }
 
-  const elapsed = () => Math.max(0, now() - startedAt);
+  const elapsed = () => burnt + (since === null ? 0 : Math.max(0, now() - since));
+  const halt = () => { burnt = elapsed(); since = null; };
+  const burn = () => { if (since === null && doc.visibilityState !== 'hidden') since = now(); };
+  const seen = () => (doc.visibilityState === 'hidden' ? halt() : burn());
+  const leaveFuse = () => { halt(); left = true; showStart(); };
   /* The pace repeats as in the demo, so it says nothing about the end. */
   const phaseNow = ms => paceAt(round, ms % loopMs);
 
@@ -229,18 +240,20 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
   /* Frames 21-25. */
   function showFuse() {
     const holder = round.holder, others = targets(round), crowded = others.length > 3;
-    const tag = el('span', 'tag tag--who');
+    const tag = el('span', 'tag tag--who bm-who');
     tag.setAttribute('aria-label', t('holding', { name: name(holder) }));
     add(tag, drawn('span', '', face(faceName(holder), { width: 24 })), el('span', '', name(holder)));
     show(t('title'), {
-      tag,
+      tag, back: leaveFuse,
       paint(body, foot, screen) {
+        burn();
+        doc.addEventListener?.('visibilitychange', seen);
         const bomb = labelled(drawn('div', 'bombs', bombArt(crowded ? 72 : 94, crowded ? 68 : 89)), t('art.bomb'));
         const dial = add(el('div', 'dial'), drawn('div', 'face', DIAL), bomb);
         const word = el('p', 'word');
         add(body, add(el('div', crowded ? 'pace pace--small' : 'pace'), drawn('div', 'wave', ECG), dial, word));
         add(body, head(question), el('p', 'ask', t('pass.ask')));
-        const names = el('div', crowded ? 'names names--3' : 'names');
+        const names = el('div', crowded ? 'names names--3 bm-names' : 'names');
         for (const to of others) {
           const choice = drawn('button', 'name', face(faceName(to), { width: crowded ? 52 : 60, delay: (2.67 + to * 0.73).toFixed(2) }));
           choice.type = 'button';
@@ -280,7 +293,10 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           paintPhase(phaseNow(ms));
           if (ms - lastTick >= TICK_EVERY[phase]) { lastTick = ms; effects.tick(phase); }
         }, STEP_MS);
-        screen.onCleanup(() => effects.stop());
+        screen.onCleanup(() => {
+          doc.removeEventListener?.('visibilitychange', seen);
+          effects.stop();
+        });
       },
     });
   }
@@ -291,7 +307,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
     show(t('title'), {
       paint(body, foot, screen) {
         body.className = 'body body--mid boom';
-        const art = labelled(drawn('div', 'art', boomArt(loser)), t('art.boom'));
+        const art = labelled(drawn('div', 'art bm-boom', boomArt(loser)), t('art.boom'));
         const sub = total ? t('boom.after', { n: count(total) }) : t('boom.none');
         add(body, art, head(t('boom.head', { name: name(loser) }), sub));
         if (!penaltyPack) return void add(foot, button(screen, 'btn', t('penalty.done'), showPath));
@@ -319,7 +335,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
       paint(body, foot, screen) {
         const [top] = topPairs;
         if (top) {
-          add(body, drawn('div', 'art', pairArt(top.a, top.b, SPARK)),
+          add(body, drawn('div', 'art bm-pair', pairArt(top.a, top.b, SPARK)),
             head(t('path.head', { a: name(top.a), b: name(top.b), n: count(top.count) })));
         } else add(body, head(t('path.none')));
         const list = el('div', 'flows');
@@ -344,7 +360,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
     show(t('match.title', { name: name(loser) }), {
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', pairArt(loser, partner, SLIDE)),
+        add(body, drawn('div', 'art bm-pair', pairArt(loser, partner, SLIDE)),
           head(ending.pairLine?.(loser, partner) ?? t('match.head'),
             t('match.gave', { name: name(partner), n: count(record.to[partner]) })));
         if (cards > 1) {
@@ -374,7 +390,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           who.addEventListener('click', () => { if (shell.current === screen) showSummary(index); });
           add(whos, who);
         }
-        const shead = add(el('div', 'shead'), drawn('span', '', face(faceName(selected), { width: 72 })),
+        const shead = add(el('div', 'shead bm-shead'), drawn('span', 'bm-hero', face(faceName(selected), { width: 72 })),
           add(el('div'), el('h3', '', t(out ? 'sum.out' : 'sum.safe', { name: name(selected) })),
             el('p', '', t(out ? 'sum.out.why' : 'sum.safe.why'))));
 
@@ -383,7 +399,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           .map(([key, n]) => add(el('span'), el('b', '', t('times', { n })), el('em', '', t(key)))));
         const box = add(el('section', 'box'), title, stats);
         if (record.gave) {
-          const bars = el('div', 'bars');
+          const bars = el('div', 'bars bm-bars');
           const others = seats.filter(index => index !== selected).sort((a, b) => record.to[b] - record.to[a]);
           for (const to of others) {
             const bar = el('i');
@@ -401,7 +417,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           const lines = add(el('span'), el('small', '', even ? t('sum.pair.even', { n: count(sent(top.a, top.b)) }) : t('sum.pair.both')),
             el('strong', '', t('sum.pair', { a: name(top.a), b: name(top.b) })));
           add(box, el('h5', '', t('sum.pair.title')),
-            add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));
+            add(el('ul', 'rows bm-rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));
         }
         add(sum, whos, shead, box);
         ending.paint?.(sum, selected, () => showSummary(selected), { seats: record.mostTo, text: t('sum.best.note') });

@@ -17,17 +17,17 @@ const SPOTS = ['translate(14 166) scale(1.2)', 'translate(96 158) scale(1.2)', '
 /** Frame 45: up to four of the players in front of the houses. */
 export function safeScene(faces) {
   return svg(360, 250, 360, 250, DAWN + faces.slice(0, SPOTS.length)
-    .map((name, i) => `<g transform="${SPOTS[i]}">${face(name, { width: 54, delay: (i * 0.73).toFixed(2) })}</g>`).join(''));
+    .map((name, i) => `<g transform="${SPOTS[i]}"><g class="hop" style="--d:-${(i * 0.41).toFixed(2)}s">${face(name, { width: 54, delay: (i * 0.73).toFixed(2) })}</g></g>`).join(''));
 }
 
 /** Frame 52: somebody is gone, two slippers stay. */
 export function goneScene() {
   return svg(360, 250, 360, 250, DAWN
-    + '<g opacity=".95"><circle cx="180" cy="166" r="42" fill="var(--surface)" stroke="var(--mascot-block-ray)" stroke-width="3" stroke-dasharray="7 7"/>'
+    + '<g class="beat" style="--d:0s" opacity=".95"><circle cx="180" cy="166" r="42" fill="var(--surface)" stroke="var(--mascot-block-ray)" stroke-width="3" stroke-dasharray="7 7"/>'
     + '<path d="M170 156q0-12 11-12t11 11q0 7-11 12v6" fill="none" stroke="var(--mascot-block-ray)" stroke-width="6" stroke-linecap="round"/>'
-    + '<circle cx="181" cy="185" r="4" fill="var(--mascot-block-ray)"/></g><g transform="translate(232 196) rotate(14)">'
+    + '<circle cx="181" cy="185" r="4" fill="var(--mascot-block-ray)"/></g><g transform="translate(232 196) rotate(14)"><g class="rock">'
     + '<ellipse cx="0" cy="12" rx="9" ry="14" fill="var(--mascot-heart-body)"/><ellipse cx="22" cy="10" rx="9" ry="14" fill="var(--mascot-heart-body)"/>'
-    + '<ellipse cx="0" cy="17" rx="5" ry="7" fill="var(--surface)"/><ellipse cx="22" cy="15" rx="5" ry="7" fill="var(--surface)"/></g>');
+    + '<ellipse cx="0" cy="17" rx="5" ry="7" fill="var(--surface)"/><ellipse cx="22" cy="15" rx="5" ry="7" fill="var(--surface)"/></g></g>');
 }
 
 /** Frame 55: the doctor kept everyone in. */
@@ -35,8 +35,8 @@ export function savedScene() {
   return svg(360, 250, 360, 250, DAWN
     + '<g transform="translate(116 92) scale(1.08)"><g class="mv" style="--d:-4.25s">'
     + ROLES.doctor
-    + '</g></g><path d="M60 222q-24-10-24-34v-16l24-8 24 8v16q0 24-24 34Z" fill="var(--primary)"/>'
-    + '<path d="m50 192 8 8 14-16" fill="none" stroke="var(--surface)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>');
+    + '</g></g><g class="beat" style="--d:-0.5s"><path d="M60 222q-24-10-24-34v-16l24-8 24 8v16q0 24-24 34Z" fill="var(--primary)"/>'
+    + '<path d="m50 192 8 8 14-16" fill="none" stroke="var(--surface)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>');
 }
 
 const LIGHT = '<path class="flick" d="M112 0h56l70 176H42Z" fill="var(--wood)" opacity=".28"/><ellipse cx="140" cy="178" rx="98" ry="16" fill="var(--wood)" opacity=".5"/>';
@@ -46,7 +46,7 @@ export function outArt(name, mafia) {
   return svg(280, 200, 280, 200, LIGHT + (mafia
     ? '<g transform="translate(72 46) scale(1.12)"><g class="hop" style="--d:-0.16s">'
       + ROLES.mafia + '</g></g>'
-    : `<g transform="translate(86 74)">${face(name, { width: 108 })}</g>`));
+    : `<g transform="translate(86 74)"><g class="hop" style="--d:-0.16s">${face(name, { width: 108 })}</g></g>`));
 }
 
 const CONFETTI = '<g class="cf" style="--d:-4.98s"><rect x="0" y="0" width="7" height="5" rx="1.500" transform="rotate(0 0 0)" fill="var(--primary)"/></g><g class="cf" style="--d:-0.71s">'
@@ -86,7 +86,7 @@ export function winArt(roles) {
 export function pairArt(a, b) {
   return svg(280, 150, 280, 150, `<g transform="translate(22 38) scale(1.75) rotate(-5 27 27)">${face(a, { width: 54 })}</g>`
     + `<g transform="translate(164 38) scale(1.75) rotate(5 27 27)">${face(b, { width: 54, delay: '0.73' })}</g>`
-    + '<path class="beat" d="M146 14l-16 26h14l-8 24 24-32h-14l8-18Z" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2" stroke-linejoin="round"/>');
+    + '<path class="beat" style="--d:0s" d="M146 14l-16 26h14l-8 24 24-32h-14l8-18Z" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2" stroke-linejoin="round"/>');
 }
 
 const HEART = '<g transform="translate(24 25) scale(1.8)">'

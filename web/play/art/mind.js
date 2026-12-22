@@ -73,3 +73,19 @@ export const torn = picture => {
     + half('M58 8h28q8 0 8 8v78q0 8-8 8H60l-7-26 10-22-12-20Z', ' transform="rotate(9 76 100)"')
     + `<g transform="translate(26 30)" opacity=".75">${inside(picture)}</g></g>`);
 };
+
+/* The four answer pictures of frames 147 and 149, in the order of the pack's options. Only one question has
+ * them in the mockup: a question shows four pictures or none. */
+const still = name => inside(face(name)).replace(/^<g class="mv"[^>]*>|<\/g>$/g, '');
+const ANSWERS = {
+  'inner:1': [
+    at('translate(-1 8) scale(.56)', still('cloud')) + at('translate(19 8) scale(.56)', still('bear')),
+    '<path d="M5 26h38q-2 16-19 16T5 26Z" fill="var(--mascot-block-body)"/>'
+      + '<ellipse cx="24" cy="26" rx="19" ry="7" fill="var(--illus-rose-label)"/>' + line('M14 25l8-2M26 27l9-2M20 29h5', 'surface', 6),
+    '<path d="M5 9h27v18H17l-6 6v-6H5Z" fill="var(--mascot-heart-body)"/><path d="M43 19H29v0 13H19v3h12l7 6v-6h5Z" fill="var(--primary)"/>',
+    '<path d="M12 43V7h22v36" fill="var(--wood)"/>' + line('M8 43h32', 'wood-dark', 3) + '<circle cx="29" cy="25" r="2.500" fill="var(--mascot-sun-ink)"/>',
+  ],
+};
+
+/** The pictures of a question's answers, or null when it has none. */
+export const answers = (bucket, n) => ANSWERS[`${bucket}:${n}`]?.map(body => svg(48, 48, 52, 52, body)) ?? null;

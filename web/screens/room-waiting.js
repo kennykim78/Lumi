@@ -76,8 +76,9 @@ export function roomWaitingHtml(ctx) {
   const members = Array.isArray(c.members) ? c.members : [];
   const count = members.length;
   const roster = members.map(roomRosterRow).join('');
+  const playPad = c.play ? 'padding-bottom:150px !important;' : '';
   return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${c.play ? 'padding-bottom:150px !important;' : ''}">
+        <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${playPad}">
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
             <div data-role="roomCode" class="room-waiting__code" style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>

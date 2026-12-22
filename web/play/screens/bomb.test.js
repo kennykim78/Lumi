@@ -28,6 +28,10 @@ class Node {
 }
 function fakeDoc() {
   const doc = {};
+  doc.listeners = new Map();
+  doc.addEventListener = (type, fn) => doc.listeners.set(fn, type);
+  doc.removeEventListener = (_, fn) => doc.listeners.delete(fn);
+  doc.fire = type => [...doc.listeners].forEach(([fn, on]) => { if (on === type) fn(); });
   doc.createElement = tag => new Node(tag, doc);
   doc.createElementNS = (_, tag) => new Node(tag, doc);
   return doc;
@@ -59,7 +63,7 @@ function open(t, { count = 4, ...options } = {}) {
   /** Moves the clock and the timers together. */
   const pass = ms => { for (let left = ms; left > 0; left -= 100) { clock += Math.min(100, left); t.mock.timers.tick(Math.min(100, left)); } };
   return {
-    shell, exits, backs, log, cls, text, button, tap, pass, buttons,
+    shell, doc, exits, backs, log, cls, text, button, tap, pass, buttons,
     heading: () => root().querySelector('h3')?.textContent,
     title: () => root().querySelector('h2').textContent,
     back: () => cls('back')[0].click(),
@@ -178,6 +182,82 @@ test('back during the fuse leaves no timer and no bang', t => {
   assert.equal(s.bangs(), 0);
 });
 
+const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
+const see = (s, state) => { s.doc.visibilityState = state; s.doc.fire('visibilitychange'); };
+
+test('the fuse stands still while the phone is hidden', t => {
+  const s = open(t);
+  begin(s);
+  s.pass(2000);
+  see(s, 'hidden');
+  const logged = s.log.length;
+  s.pass(200000);
+  assert.equal(s.bangs(), 0);
+  assert.equal(s.log.length, logged, 'no tick while hidden');
+  see(s, 'visible');
+  s.tap('서연');
+  s.pass(END - 2100);
+  assert.equal(s.bangs(), 0);
+  s.pass(100);
+  assert.equal(s.bangs(), 1);
+});
+
+test('a fuse lit on a hidden phone waits until it is seen', t => {
+  const s = open(t);
+  s.doc.visibilityState = 'hidden';
+  begin(s);
+  s.pass(200000);
+  assert.equal(s.bangs(), 0);
+  see(s, 'visible');
+  s.pass(END);
+  assert.equal(s.bangs(), 1);
+});
+
+test('back pauses the round and it is taken up again where it was', t => {
+  const s = open(t, { parts });
+  const again = '하던 놀이를 이어서 할게요';
+  assert.equal(s.button(again), undefined);
+  begin(s);
+  s.tap('현우');
+  s.pass(2000);
+  const question = s.heading();
+  s.back();
+  s.pass(200000);
+  see(s, 'hidden');
+  see(s, 'visible');
+  assert.equal(s.bangs(), 0);
+  s.tap(again);
+  assert.equal(s.heading(), question);
+  assert.equal(s.cls('tag--who')[0].getAttribute('aria-label'), '현우 님이 들고 있어요');
+  s.pass(END - 2100);
+  assert.equal(s.bangs(), 0);
+  s.pass(100);
+  assert.equal(s.bangs(), 1);
+});
+
+test('a new fuse after back starts from zero', t => {
+  const s = open(t, { parts });
+  begin(s);
+  s.pass(50000);
+  s.back();
+  begin(s);
+  s.pass(END - 100);
+  assert.equal(s.bangs(), 0);
+  s.pass(100);
+  assert.equal(s.bangs(), 1);
+});
+
+test('dispose during the fuse stays silent and leaves no page listener', t => {
+  const s = open(t);
+  begin(s);
+  s.shell.dispose();
+  see(s, 'hidden');
+  see(s, 'visible');
+  s.pass(200000);
+  assert.equal(s.bangs(), 0);
+  assert.equal(s.doc.listeners.size, 0);
+});
+
 function explode(t, options, passes = ['서연', '지우', '서연', '지우', '현우', '지우', '민호', '지우', '민호', '지우', '민호', '지우']) {
   const s = open(t, options);
   begin(s);
@@ -289,4 +369,17 @@ test('the words pass the copy rules; no words in the module; styles use tokens o
   for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) {
     assert.ok(known.includes(`${name}:`), name);
   }
+});
+
+test('long nicknames: the header tag and the bars cut with an ellipsis, narrow phones get fewer columns', t => {
+  const s = open(t, { count: 4 });
+  begin(s);
+  assert.equal(s.cls('bm-who').length, 1);
+  const css = read('../../../public/assets/play-bomb.css');
+  assert.match(css, /\.bm-who \{[^}]*min-width: 0;[^}]*max-width: 60%/);
+  assert.match(css, /\.bm-who > span:last-child \{[^}]*text-overflow: ellipsis/);
+  assert.match(css, /\.bm-bars b \{[^}]*text-overflow: ellipsis/);
+  const narrow = css.slice(css.indexOf('@media (max-width: 300px)'));
+  assert.match(narrow, /\.names\.bm-names \{ grid-template-columns: 1fr 1fr; \}/);
+  assert.match(narrow, /\.rows\.bm-rows li \{ grid-template-columns: 1fr auto; \}/);
 });

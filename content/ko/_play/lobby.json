@@ -40,7 +40,7 @@
    {"n":36,"key":"line.decide","text":"다음에 뭐 할까요?"},
    {"n":37,"key":"enter","text":"놀이를 고를게요!"}
   ] },
-  "sentence": { "next": 8, "items": [
+  "sentence": { "next": 11, "items": [
    {"n":1,"key":"list.head","text":"어떤 놀이를 할까요?"},
    {"n":2,"key":"limit.min","text":"{n}명부터 할 수 있어요"},
    {"n":3,"key":"limit.max","text":"{n}명까지 할 수 있어요"},
@@ -48,7 +48,9 @@
    {"n":5,"key":"seats.head","text":"앉은 순서대로 눌러 주세요"},
    {"n":6,"key":"mood.head","text":"어떤 분위기로 할까요?"},
    {"n":7,"key":"own.head","text":"각자 휴대폰이 필요해요"},
-   {"n":8,"key":"own.text","text":"모두 동시에 눌러야 재미있어요."}
+   {"n":8,"key":"own.text","text":"모두 동시에 눌러야 재미있어요."},
+   {"n":9,"key":"failed.head","text":"놀이를 불러오지 못했어요"},
+   {"n":10,"key":"failed.text","text":"인터넷 연결을 확인하고 다시 눌러 주세요."}
   ] }
  }
 }

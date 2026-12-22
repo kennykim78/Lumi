@@ -8,6 +8,9 @@
 .play-root .together .how { display: flex; flex-direction: column; gap: 14px; }
 .play-root .together .how li { display: flex; align-items: center; gap: 14px; }
 .play-root .together .how li > span:first-child { flex: none; }
+.play-root .together .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }
+.play-root .together .how li:nth-child(2) svg { animation-delay: 1s; }
+.play-root .together .how li:nth-child(3) svg { animation-delay: 2s; }
 
 /* First vote (frame 159). */
 .play-root .together .h h3 { white-space: pre-line; }
@@ -73,6 +76,14 @@
 @keyframes play-together-shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px) rotate(-4deg); } 75% { transform: translate(3px, -1px) rotate(4deg); } }
 @keyframes play-together-vs { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -50%) scale(1.12) rotate(-5deg); } }
 @keyframes play-together-grow { from { transform: scaleX(0); } }
+
+/* Narrow phones: the veto mark goes under the kind label, and the bar gets a line of its own. */
+@media (max-width: 300px) {
+  .play-root .together .kindy button { padding-top: 60px; }
+  .play-root .together .kindy em { right: auto; left: 8px; top: 34px; }
+  .play-root .together .bars > div { grid-template-columns: 34px 1fr auto; }
+  .play-root .together .bars i { grid-row: 2; grid-column: 1 / -1; }
+}
 
 /* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
 @media (prefers-reduced-motion: reduce) {

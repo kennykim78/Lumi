@@ -161,6 +161,20 @@
 @keyframes play-turn { 0%, 70% { transform: none; } 90%, 100% { transform: rotate(180deg); } }
 @keyframes play-nudge { 0%, 14%, 100% { transform: none; } 4% { transform: rotate(-7deg) scale(1.06); } 9% { transform: rotate(6deg) scale(1.06); } }
 
+/* Moments: a picture reacts to what is happening on its screen. Only motion of the drawn pieces: no size, colour or
+ * place changes, and under reduced motion the picture is the still one of the mockup. A moment belongs to the screen or
+ * to a choice the player can already see, never to a hidden answer.
+ * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */
+.play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }
+.play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }
+.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }
+.play-root :is(.names, .whos) [aria-pressed="true"] .mv { animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .pics button[aria-pressed="true"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }
+@keyframes play-shut { 0%, 90%, 100% { transform: scaleY(.1); } 93%, 97% { transform: none; } }
+@keyframes play-peek { 0%, 40%, 92%, 100% { transform: scaleY(.1); } 48%, 58% { transform: translateX(-2px); } 68%, 84% { transform: translateX(2px); } }
+@keyframes play-droop { 0%, 100% { transform: rotate(-4deg) scaleY(.94); } 50% { transform: rotate(-7deg) scaleY(.9); } }
+
 /* Shared ending (frames 11-15, 18, 19) and the gathered page (frame 105). */
 .play-root .art > svg[viewBox="0 0 48 48"] { animation: play-rockabit 4s ease-in-out infinite; }
 .play-root .dots { display: flex; justify-content: center; gap: 7px; }
@@ -194,8 +208,14 @@
 .play-root .luck > span { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--sunken); font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .luck b { display: block; color: var(--text); font-size: 15px; line-height: 21px; font-weight: 600; }
 .play-root .luck i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 28px; }
+@media (max-width: 279px) { .play-root .luck { grid-template-columns: 1fr; } }
 @keyframes play-rockabit { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes play-peekbtn { 0%, 80%, 100% { transform: none; } 86%, 94% { transform: rotate(-1.5deg); } 90% { transform: rotate(1.5deg); } }
+
+/* Narrow phones: two columns would break the words letter by letter. */
+@media (max-width: 300px) {
+  .play-root .luck { grid-template-columns: 1fr; }
+}
 
 /* The room's entry button while the play is loading; outside .play-root, which is not there yet. */
 button[data-act="play"][aria-busy="true"], button[data-role="playEntry"][aria-busy="true"] { cursor: progress; opacity: 0.6; }

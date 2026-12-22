@@ -225,6 +225,34 @@ test('back during a round starts over with nothing kept', () => {
   assert.equal(s.button('4번 카드').disabled, false);
 });
 
+test('back: a hand of cards to its handover, the winner to the clash; the game can be taken up again', () => {
+  const RESUME = '하던 놀이를 이어서 할게요';
+  const s = open();
+  assert.equal(s.button(RESUME), undefined);
+  s.next();
+  s.next();
+  s.tap('4번 카드');
+  s.back();
+  turn(s, '지우', 4);
+  s.back();
+  s.tap(RESUME);
+  turn(s, '서연', 3);
+  turn(s, '현우', 2);
+  turn(s, '민호', 4);
+  s.back();
+  s.tap(RESUME);
+  assert.equal(s.heading(), '모두 냈어요!');
+  s.next();
+  const clash = s.body();
+  s.next();
+  assert.equal(s.heading(), '서연 님이 별 8개!');
+  const taken = s.body();
+  s.back();
+  assert.equal(s.body(), clash);
+  s.next();
+  assert.equal(s.body(), taken, 'the same stars');
+});
+
 test('the words pass the copy rules; no words in the module; styles use tokens only', () => {
   const { lexicon } = loadBaseline();
   const hits = ['label', 'sentence'].flatMap(kind => Object.entries(pack.ui[kind])
@@ -238,4 +266,12 @@ test('the words pass the copy rules; no words in the module; styles use tokens o
   for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) {
     assert.ok(known.includes(`${name}:`) || name === '--w' || name === '--n' || name === '--d', name);
   }
+});
+
+test('long nicknames: the score bars cut with an ellipsis, narrow phones stack the pair row', () => {
+  assert.match(read('./nunchi.js'), /'bars nc-bars'/);
+  assert.match(read('./nunchi.js'), /'rows nc-rows'/);
+  const css = read('../../../public/assets/play-nunchi.css');
+  assert.match(css, /\.nc-bars b \{[^}]*text-overflow: ellipsis/);
+  assert.match(css.slice(css.indexOf('@media (max-width: 300px)')), /\.rows\.nc-rows li \{ grid-template-columns: 1fr auto; \}/);
 });

@@ -16,7 +16,8 @@ import { openEnding } from './screens/ending.js';
 import { buildEnding } from './ending.js';
 import { toPartyRosterMembers } from '../ui/partyRoster.js';
 import { loadEnginePack, loadFortunePack } from '../contentClient.js';
-import { getLanguage } from '../i18nClient.js';
+import { getLanguage, t } from '../i18nClient.js';
+import { face } from './art/base.js';
 import { todayISO } from '../ui/birthField.js';
 
 const MIN_PLAYERS = 2;
@@ -83,34 +84,74 @@ export function playEntry({ slot, room, flags, onInvite }) {
     }
   }
 
-  async function start(cover, from) {
+  function load() {
     // Close-friend files are asked for only when that switch can be shown at all.
     const closePack = name => (flags.v2PlayClose ? loadPlayPack(`${name}.close`) : null);
-    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune] = await Promise.all([
+    return Promise.all([
       Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name))),
       Promise.all(['guess-my-mind', 'ideal-type', 'bomb'].map(closePack)),
       within(loadEnginePack(getLanguage()), { chemistry: [] }, CARD_WAIT_MS),
       within(loadFortunePack(getLanguage()), { fragments: [] }, CARD_WAIT_MS),
     ]);
-    // A pack that did not load leaves the room as it is; the next tap tries again.
-    if (disposed || !lobbyPack || !bombPack || !from.isConnected) return;
+  }
+
+  async function start(cover, from) {
+    const loaded = await load();
+    // `words` is the lobby pack; the entry button is hidden until it is here.
+    if (disposed || !words || !from.isConnected) return;
     // Who plays is fixed here: the games and the ending count the same people by the same index.
     const { id, members, hostId } = room();
     const people = toPartyRosterMembers(members, hostId)
       .map(({ name }, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
     const list = people.map(({ name }) => ({ name }));
-    // Without cards to draw from, a game ends on its own page. An empty board must not be computed: it is cached.
-    const canEnd = !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;
-    shown = cover.filter(node => !node.hidden);
+    // A play screen is the whole page: what stands beside the room (the resumed room's title and prompt) goes too.
+    const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot);
+    shown = [...cover, ...beside].filter(node => !node.hidden);
     shown.forEach(node => { node.hidden = true; });
     const host = document.createElement('div');
     host.className = 'screen-bleed';
     slot.appendChild(host);
     const current = shell = mountShell({
-      host, backLabel: lobbyText(lobbyPack)('back'),
+      host, backLabel: lobbyText(words)('back'),
       onExit: () => { host.remove(); restore(); from.focus(); },
     });
     current.onCleanup(() => host.remove());
+    fill(current, { id, people, list }, loaded);
+  }
+
+  /** No game could be loaded: say so and offer another try. Back returns to the room. */
+  function showFailure(shell, table) {
+    shell.show({
+      title: lobbyText(words)('enter'),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        const [art, box, text, sub] = ['div', 'div', 'h3', 'p'].map(tag => document.createElement(tag));
+        art.className = 'art';
+        art.innerHTML = face('cloud', { width: 120 });
+        box.className = 'h';
+        text.textContent = lobbyText(words)('failed.head');
+        sub.textContent = lobbyText(words)('failed.text');
+        box.append(text, sub);
+        body.append(art, box);
+        const again = document.createElement('button');
+        again.type = 'button';
+        again.className = 'btn';
+        again.textContent = t('offline.retry');
+        again.addEventListener('click', async () => {
+          again.disabled = true;
+          const loaded = await load();
+          if (shell.current === screen && !shell.disposed) fill(shell, table, loaded);
+        });
+        foot.append(again);
+      },
+    });
+  }
+
+  /** The list of games over the room, from whatever loaded. */
+  function fill(current, { id, people, list }, [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts,
+    togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune]) {
+    // Without cards to draw from, a game ends on its own page. An empty board must not be computed: it is cached.
+    const canEnd = !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;
     let lobby = null;
     /** The two seats the board ranks highest (players with a birthday only), or null. */
     const bestPair = () => {
@@ -146,9 +187,11 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.
     const decide = setup => (games.decide ? () => games.decide(setup) : null);
-    games.bomb = play(openBomb, setup => ({
-      pack: bombPack, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
-    }));
+    if (bombPack) {
+      games.bomb = play(openBomb, setup => ({
+        pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+      }));
+    }
     if (nunchiPack && parts) games.noticeCard = play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
     if (gaugePack && parts) games.mindGauge = play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));
     if (togetherPack && togetherWords && parts) {
@@ -164,7 +207,11 @@ export function playEntry({ slot, room, flags, onInvite }) {
     if (boxPack && parts) {
       games.surpriseBox = play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));
     }
-    lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games, flags, onInvite });
+    if (!Object.keys(games).length) {
+      showFailure(current, { id, people, list });
+      return;
+    }
+    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite });
   }
 
   function dispose() {

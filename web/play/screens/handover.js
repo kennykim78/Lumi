@@ -49,7 +49,7 @@ export function showHandover({ shell, pack, title, name, seat, at = seat + 1, to
     title, tag: whoTag({ doc, t, name, seat, at, total }), onBack,
     paint(body, foot, screen) {
       body.className = 'body body--mid';
-      const art = el('div', 'art');
+      const art = el('div', 'art m-hide');
       art.innerHTML = prop('handover');
       const words = el('div', 'h');
       words.appendChild(el('h3', '', t('turn.head', { name })));

@@ -5,11 +5,13 @@
  * the detective learns about the one name they chose. Every role gets the same screens and taps. */
 import { blocked, createGame, nightTargets, resolveNight, roleCounts } from '../rules/mafia.js';
 import { createDraw } from '../draw.js';
+import { createLines } from '../lines.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
 import { HOLD_OPEN_MS } from './hold.js';
+import { openSheet } from './sheet.js';
 import { dealArt, hidingScene, nightScene, roleArt, RULE_ART } from './mafia-art.js';
 import { openDay } from './mafia-day.js';
 import { openMafiaEnd } from './mafia-end.js';
@@ -59,7 +61,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = seat => players[seat].name;
   const total = seats.length;
-  let state = null, taps = {}, draw = null;
+  let state = null, taps = {}, asked = {}, draw = null, lines = null;
 
   ensureStyles(doc);
 
@@ -114,13 +116,18 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
     };
   };
 
+  let resume = null;
+  /** Back to the start page, which then offers this same screen again. */
+  const leave = again => () => { resume = again; showStart(); };
+
   /** A turn screen, dark unless `night` is false. `seat` puts whose turn it is in the header (its place `among`
-   * those who take part); without it there is no header. */
-  function showTurn(title, seat, paint, { among = seats, night = true } = {}) {
+   * those who take part); without it there is no header. `back` on a private screen is the one that passes the
+   * phone, so nobody else opens it again. */
+  function showTurn(title, seat, paint, { among = seats, night = true, back = null } = {}) {
     const tag = seat === null ? null
       : whoTag({ doc, t: p, name: name(seat), seat, at: among.indexOf(seat) + 1, total: among.length });
     shell.show({
-      title, tag, night, onBack: showStart,
+      title, tag, night, onBack: back ?? leave(() => showTurn(title, seat, paint, { among, night })),
       paint(body, foot, screen) {
         if (seat === null) shell.root.className += ' pm-bare';
         paint(body, foot, screen);
@@ -130,19 +137,14 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
 
   /* Frames 30 and 31. */
   function showStart() {
-    state = null;
+    const again = resume;
+    resume = null;
     shell.show({
       title: t('title'), tag: countTag(total), onBack,
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
-        const art = add(el('div', 'art'), rolePicture('mafia', 'disc')), intro = head(t('start.head'), t('start.sub'));
-        const openSheet = () => {
-          // frame 31 keeps only the picture behind the sheet
-          intro.remove();
-          foot.replaceChildren();
-          const dim = el('div', 'dim'), sheet = el('div', 'sheet');
-          sheet.setAttribute('role', 'dialog');
-          sheet.setAttribute('aria-label', t('how'));
+        body.className = 'body body--mid mafia-game';
+        const intro = head(t('start.head'), t('start.sub'));
+        const how = button(screen, 'quiet', t('how.button'), () => {
           const list = el('ol', 'how');
           for (const key of ['roles', 'night', 'day']) {
             const line = el('span', '', t(`how.${key}`));
@@ -155,15 +157,16 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
           for (const [role, n] of Object.entries(counts)) {
             if (n) add(table, add(el('span'), drawn('span', '', roleArt(role, 62, 68)), el('b', '', t(`role.${role}`)), el('small', '', t('count', { n }))));
           }
-          add(sheet, el('h3', '', t('how')), list, table,
-            button(screen, 'btn', t('how.done'), paintStart));
-          add(body, dim, sheet);
-        };
-        function paintStart() {
-          body.replaceChildren(art, intro);
-          foot.replaceChildren(button(screen, 'btn', t('start.button'), start), button(screen, 'quiet', t('how.button'), openSheet));
-        }
-        paintStart();
+          // frame 31 keeps only the picture behind the sheet
+          const behind = [...foot.children];
+          intro.remove();
+          foot.replaceChildren();
+          const cover = close => shell.cover(() => { add(body, intro); foot.replaceChildren(...behind); close(); });
+          openSheet({ shell: { cover }, doc, body, opener: how, title: t('how'), content: [list, table], done: t('how.done') });
+        });
+        add(body, add(el('div', 'art'), rolePicture('mafia', 'disc')), intro);
+        add(foot, button(screen, 'btn', t('start.button'), start),
+          ...(again ? [button(screen, 'quiet', p('resume'), again)] : []), how);
       },
     });
   }
@@ -171,6 +174,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   function start() {
     state = createGame({ players: seats, onePhone: true }, random);
     draw = createDraw({ pack, buckets: QUESTIONS, ...(storage && { storage }), ...(seed !== undefined && { seed }) });
+    lines = createLines({ game: pack.game, storage, seed });
     showScene('night', nightScene(), () => showScene('hide',
       // the mockup's four of six; four players are all four seats
       hidingScene([1, 4, 0, 2].map(at => faceName(seats[at] ?? seats[3]))), showDeal));
@@ -204,13 +208,13 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
       body.className = 'body body--mid';
       const words = head(p('turn.head', { name: name(seat) }), p('turn.give'));
       if (news) add(words, el('p', '', news));
-      add(body, drawn('div', 'art', prop('handover')), words);
+      add(body, drawn('div', 'art m-hide', prop('handover')), words);
       add(foot, button(screen, 'btn', receive(seat), next));
     }, place);
   }
 
   function roleCard(seat) {
-    const role = state.roles[seat], picture = labelled(drawn('span', '', roleArt(role, 172, 189)), t(`role.${role}`));
+    const role = state.roles[seat], picture = labelled(drawn('span', 'pm-role', roleArt(role, 172, 189)), t(`role.${role}`));
     if (role !== 'mafia') return card(picture, t(`role.${role}`), t(`role.${role}.text`));
     const partner = seats.find(other => other !== seat && state.roles[other] === 'mafia');
     return partner === undefined ? card(picture, t('role.mafia'), t('role.mafia.alone'))
@@ -227,7 +231,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
       const finish = () => {
         if (!live()) return;
         close();
-        if (at + 1 < total) showPass(t('title'), seats[at + 1], () => showRole(at + 1));
+        if (at + 1 < total) passRole(at + 1);
         else startNight();
       };
       const done = el('button', 'btn', p('hold.done'));
@@ -287,18 +291,19 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
         for (const [type, fn] of Object.entries(listeners)) doc.removeEventListener(type, fn);
       });
       paintClosed();
-    });
+    }, { back: () => passRole(at) });
   }
+  const passRole = at => showPass(t('title'), seats[at], () => showRole(at));
 
   const nightTitle = () => t(`night.${state.round}`);
   const isOut = seat => state.out.some(gone => gone.id === seat);
 
   function startNight() {
     taps = {};
-    const lines = state.round === 1 ? pack.buckets['first-night'].items : [];
-    passNight(0, lines[Math.floor(random() * lines.length)]?.text);
+    asked = {};
+    passNight(0,state.round === 1 ? lines('first-night', pack.buckets['first-night'].items).text : '');
   }
-  const passNight = (at, news) => showPass(nightTitle(), seats[at], () => showPick(at), { news });
+  const passNight = (at, news, next = () => showPick(at)) => showPass(nightTitle(), seats[at], next, { news });
 
   /** What this person is asked tonight. */
   function askFor(seat) {
@@ -307,9 +312,11 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
     if (role === 'detective') return head(t('ask.detective'));
     if (role === 'mafia') return head(t(first ? 'ask.mafia.first' : 'ask.mafia'));
     if (role === 'doctor' && !first) return head(t('ask.doctor'));
-    const [item] = draw.pick(1);
-    draw.mark(item);
-    return head(item.text);
+    if (!asked[seat]) {
+      [asked[seat]] = draw.pick(1);
+      draw.mark(asked[seat]);
+    }
+    return head(asked[seat].text);
   }
 
   /* Frames 40-42, 50, 51, 54. One tap on a name and the screen goes on. */
@@ -327,10 +334,10 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
           taps[seat] = to;
           showPicked(at, to);
         }))));
-    });
+    }, { back: () => passNight(at) });
   }
 
-  /* Frame 43 for the detective, frame 44 for everyone else. */
+  /* Frame 43 for the detective, frame 44 for everyone else. The choice stays: Back never asks again. */
   function showPicked(at, to) {
     const seat = seats[at], checks = !isOut(seat) && state.roles[seat] === 'detective';
     showTurn(nightTitle(), seat, (body, foot, screen) => {
@@ -340,7 +347,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
         ? card(picture, t(state.roles[to] === 'mafia' ? 'check.mafia' : 'check.clear'), t('check.text', { name: name(to) }))
         : card(picture, t('done.head'), t('done.text', { name: name(to) })));
       add(foot, button(screen, 'btn', p('hold.done'), () => (at + 1 < total ? passNight(at + 1) : endNight())));
-    });
+    }, { back: () => passNight(at, '', () => showPicked(at, to)) });
   }
 
   function endNight() {
@@ -351,7 +358,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   }
 
   const kit = { shell, pack, parts, t, p, seats, name, faceName, random, doc, el, drawn, add, labelled, head,
-    button, countTag, nameButton, noteIn, showTurn, showPass, showStart };
+    button, countTag, nameButton, noteIn, showTurn, showPass, showStart, leave, line: (bucket, items) => lines(bucket, items) };
 
   showStart();
   return { showStart };

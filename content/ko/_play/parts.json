@@ -1,7 +1,7 @@
 {
  "game": "parts",
  "buckets": {
-  "label": { "next": 14, "items": [
+  "label": { "next": 15, "items": [
    {"n":1,"key":"turn.count","text":"{n} / {total}"},
    {"n":2,"key":"turn.label","text":"{name} 님 차례, {total}명 가운데 {n}번째"},
    {"n":3,"key":"receive.vowel","text":"제가 {name}예요"},
@@ -14,7 +14,8 @@
    {"n":10,"key":"drum.art","text":"북을 두드리며 결과를 기다리는 그림"},
    {"n":11,"key":"flip.back","text":"뒤집힌 역할 카드"},
    {"n":12,"key":"flip.open","text":"한꺼번에 뒤집을게요!"},
-   {"n":13,"key":"wheel.art","text":"돌림판"}
+   {"n":13,"key":"wheel.art","text":"돌림판"},
+   {"n":14,"key":"resume","text":"하던 놀이를 이어서 할게요"}
   ] },
   "sentence": { "next": 5, "items": [
    {"n":1,"key":"turn.head","text":"{name} 님 차례예요"},

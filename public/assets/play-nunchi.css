@@ -1,12 +1,12 @@
 /* One-card guessing game, frames 92-105 of the approved mockup. Colours are tokens of play-tokens.css. */
 
 /* Rules sheet (frame 93). */
-.play-root .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }
-.play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
-.play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
-.play-root .sheet ul { display: flex; flex-direction: column; gap: 14px; }
-.play-root .sheet li { display: flex; align-items: center; gap: 12px; }
-.play-root .sheet li > span:first-child { flex: none; }
+.play-root .nunchi-game .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }
+.play-root .nunchi-game .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
+.play-root .nunchi-game .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
+.play-root .nunchi-game .sheet ul { display: flex; flex-direction: column; gap: 14px; }
+.play-root .nunchi-game .sheet li { display: flex; align-items: center; gap: 12px; }
+.play-root .nunchi-game .sheet li > span:first-child { flex: none; }
 
 /* Scores on the table (frames 97, 100, 102, 103). */
 .play-root .tally { --n: 4; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
@@ -32,7 +32,7 @@
 .play-root .plays { flex-wrap: wrap; }
 .play-root .burst { transform-box: fill-box; transform-origin: center; animation: play-nunchi-burst .7s ease-out infinite; }
 .play-root .shk { transform-box: fill-box; transform-origin: center; animation: play-nunchi-shake .3s linear infinite; }
-.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.4s ease-in-out var(--d) infinite; }
+.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.4s ease-in-out var(--d, 0s) infinite; }
 .play-root .crownhop { transform-box: fill-box; transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }
 
 /* One-screen result (frames 104, 105). */
@@ -70,10 +70,40 @@
 .play-root .rows strong { display: block; font-weight: 600; line-height: 23px; }
 .play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
 
+/* Long nicknames (up to 20 letters) and narrow phones. */
+.play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr 36px; }
+.play-root .nc-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.play-root .nc-tally { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.play-root .nc-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 300px) {
+  .play-root .bars.nc-bars > div { grid-template-columns: 34px 1fr auto; column-gap: 6px; row-gap: 2px; }
+  .play-root .bars.nc-bars i { grid-row: 2; grid-column: 2 / -1; }
+  .play-root .bars.nc-bars em { grid-row: 1; grid-column: 3; }
+  .play-root .shead.nc-hero { flex-direction: column; text-align: center; }
+  .play-root .rows.nc-rows li { grid-template-columns: 1fr auto; }
+  .play-root .rows.nc-rows .pic { grid-column: 1 / -1; justify-content: flex-start; padding-left: 4px; }
+}
+
 @keyframes play-nunchi-shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px) rotate(-4deg); } 75% { transform: translate(3px, -1px) rotate(4deg); } }
 @keyframes play-nunchi-burst { 0% { transform: scale(.9); } 35% { transform: scale(1.07); } 100% { transform: scale(.97); } }
 @keyframes play-nunchi-fall { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(8px) rotate(30deg); } }
 @keyframes play-nunchi-grow { from { transform: scaleX(0); } }
+
+/* Every picture reacts to its moment: peek at the hand, closed eyes on a clash or the cloud, a hop on wins. */
+.play-root .nc-how svg, .play-root .nc-mark svg, .play-root .nc-best svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .nc-peek .eye { animation: play-look 3s ease-in-out infinite; }
+.play-root .nc-hand button:enabled svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .nc-hand button:nth-child(2n) svg { animation-delay: 1s; }
+.play-root .nc-hand button:enabled[aria-pressed="true"] svg { animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .nc-shut .eye { animation: play-nunchi-shut 2.8s ease-in-out infinite; }
+.play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }
+.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
+.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }
+.play-root .plays svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .plays .out svg { animation: play-nunchi-shake .3s linear infinite; }
+.play-root .nc-mine svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .nc-mine .won svg { animation: play-beat 1.5s ease-in-out infinite; }
+@keyframes play-nunchi-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }
 
 /* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
 @media (prefers-reduced-motion: reduce) {

@@ -145,8 +145,77 @@ test('the rules sheet opens only on request and closes', () => {
   assert.ok(!s.text().includes('빼자를 가장 많이'));
 });
 
+const back = s => s.all(n => n.className === 'back')[0].click();
+
+test('back closes the rules sheet and stays on the start page', () => {
+  const s = open();
+  s.tap('놀이 방법 보기');
+  back(s);
+  assert.ok(!s.text().includes('빼자를 가장 많이'));
+  assert.match(s.text(), /다음에 뭐 할까요\?/);
+});
+
+test('back on a private screen goes to that player\'s handover, and the vote then counts once', () => {
+  const s = open();
+  s.tap('네 장을 뽑을게요!');
+  vote(s, 0, 3);
+  receive(s);
+  s.tiles()[1].click();
+  back(s);
+  assert.match(s.text(), /서연 님 차례예요/);
+  assert.equal(s.all(n => n.className.includes('kindy')).length, 0);
+  receive(s);
+  assert.ok(s.tiles().every(n => n.attrs['aria-pressed'] === 'false'), 'the unsent choice is gone');
+  s.tiles()[0].click();
+  s.tiles()[3].click();
+  s.send().click();
+  assert.match(s.text(), /현우 님 차례예요/);
+});
+
+test('back walks the results in order, and the same result shows again', () => {
+  const s = open();
+  s.tap('네 장을 뽑을게요!');
+  for (let i = 0; i < 4; i++) vote(s, 0, 3);
+  s.tap('결승으로 갈게요!');
+  for (let i = 0; i < 4; i++) final(s, 0);
+  const seen = [s.text()];
+  for (const label of ['역할을 나눠 주세요!', '약속 카드를 볼게요!', '우리 궁합을 볼게요!']) {
+    s.tap(label);
+    seen.push(s.text());
+  }
+  for (let i = 2; i >= 0; i--) {
+    back(s);
+    assert.equal(s.text(), seen[i]);
+  }
+});
+
+const RESUME = '하던 놀이를 이어서 할게요';
+test('a game left by back can be taken up again where it stopped; a new or finished one cannot', () => {
+  const s = open();
+  assert.ok(!s.text().includes(RESUME), 'nothing to go on with yet');
+  s.tap('네 장을 뽑을게요!');
+  vote(s, 0, 3);
+  back(s);
+  s.tap(RESUME);
+  assert.match(s.text(), /서연 님 차례예요/);
+  back(s);
+  s.tap('네 장을 뽑을게요!');
+  assert.match(s.text(), /지우 님 차례예요/, 'the start button starts over');
+  for (let i = 0; i < 4; i++) vote(s, 0, 3);
+  s.tap('결승으로 갈게요!');
+  for (let i = 0; i < 4; i++) final(s, 0);
+  for (const label of ['역할을 나눠 주세요!', '약속 카드를 볼게요!', '우리 궁합을 볼게요!', '다른 일도 정해 볼게요']) s.tap(label);
+  assert.ok(!s.text().includes(RESUME));
+});
+
 test('no words in the code, no hex colours', () => {
   const code = read('./together.js').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.equal(/[가-힣]/.test(code.replace(/0xac00/g, '')), false);
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(read('../../../public/assets/play-together.css').replace(/\/\*[\s\S]*?\*\//g, '')), false);
+});
+
+test('the icons of the rules sheet nudge one after another, as in the mockup', () => {
+  const css = read('../../../public/assets/play-together.css');
+  assert.ok(css.includes('.play-root .together .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }'));
+  for (const [row, delay] of [[2, '1s'], [3, '2s']]) assert.ok(css.includes(`.how li:nth-child(${row}) svg { animation-delay: ${delay}; }`));
 });

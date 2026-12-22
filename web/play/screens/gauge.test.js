@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
-import { openGauge, scalesOf } from './gauge.js';
+import { dealScales, openGauge } from './gauge.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -40,13 +40,14 @@ function fakeDoc() {
 }
 
 const NAMES = ['지우', '서연', '현우', '민호'];
+const memory = () => { const data = new Map(); return { data, getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
 
 function open({ count = 4, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), backs = [];
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => {} });
   openGauge({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })),
-    random: () => 0, onBack: () => backs.push(1), ...options,
+    random: () => 0, storage: memory(), seed: 5, onBack: () => backs.push(1), ...options,
   });
   const root = () => shell.root;
   const cls = name => root().all(n => n.className.split(' ').includes(name));
@@ -233,10 +234,78 @@ test('with no ending: frame 117 speaks of the scale only; two players count turn
   assert.match(s.dom(), /지우 님 차례, 4판 가운데 1번째 판/);
 });
 
+test('back: a private screen to its handover, a result to the one before, and the game can be taken up again', () => {
+  const RESUME = '하던 놀이를 이어서 할게요';
+  const s = open();
+  s.next();
+  receive(s, '지우');
+  steer(s, 5, 9);
+  s.back();
+  receive(s, '지우');
+  assert.deepEqual(s.pins(), [['own', 5]]);
+  steer(s, 5, 9);
+  s.next();
+  receive(s, '서연');
+  s.back();
+  assert.equal(s.heading(), '서연 님 차례예요');
+  s.back();
+  s.tap(RESUME);
+  for (const [name, to] of [['서연', 2], ['현우', 7], ['민호', 5]]) {
+    receive(s, name);
+    steer(s, 5, to);
+    s.next();
+  }
+  receive(s, '지우');
+  s.tap('더 오른쪽이에요');
+  for (const name of ['서연', '현우', '민호']) { receive(s, name); s.tap('버틸게요'); }
+  s.next();
+  const reveal = s.body();
+  s.next();
+  assert.equal(s.heading(), '서연 님은 길 잃은 나침반!');
+  s.back();
+  assert.equal(s.body(), reveal, 'the same scores');
+  s.back();
+  assert.ok(s.button(RESUME));
+  s.next();
+  s.back();
+  s.tap(RESUME);
+  receive(s, '지우');
+  assert.deepEqual(s.pins(), [['own', 5]], 'the new game, not the left one');
+});
+
 test('romance scales only with the flag', () => {
-  assert.ok(!('romance' in scalesOf(pack)));
-  assert.ok(!('romance' in scalesOf(pack, { v2PlayRomance: false })));
-  assert.equal(scalesOf(pack, { v2PlayRomance: true }).romance.length, pack.buckets.romance.items.length);
+  const kinds = flags => {
+    const storage = memory(), seen = new Set();
+    for (let seed = 1; seed <= 20; seed += 1) Object.keys(dealScales(pack, 8, { storage, seed, ...flags }).scales).forEach(k => seen.add(k));
+    return seen;
+  };
+  assert.ok(!kinds({}).has('romance'));
+  assert.ok(!kinds({ flags: { v2PlayRomance: false } }).has('romance'));
+  assert.ok(kinds({ flags: { v2PlayRomance: true } }).has('romance'));
+});
+
+test('20 games of eight on one phone: a scale that was shown does not come back; one not shown may', () => {
+  const storage = memory(), shown = [];
+  for (let game = 1; game <= 20; game += 1) {
+    const { scales, mark } = dealScales(pack, 8, { storage, seed: game });
+    const dealt = Object.entries(scales).flatMap(([kind, ids]) => ids.map(id => ({ kind, id })));
+    assert.equal(dealt.length, 8);
+    // the last one is left before it is shown
+    for (const scale of dealt.slice(0, 7)) { mark(scale); shown.push(`${scale.kind} ${scale.id}`); }
+  }
+  assert.equal(new Set(shown).size, shown.length);
+});
+
+test('the screen keeps numbers only, and the next game has another scale', () => {
+  const storage = memory(), scales = [];
+  for (let seed = 1; seed <= 6; seed += 1) {
+    const s = open({ storage, seed });
+    s.next();
+    receive(s, '지우');
+    scales.push(s.text(s.cls('ends')[0]));
+  }
+  assert.equal(new Set(scales).size, 6);
+  assert.doesNotMatch([...storage.data.values()].join(''), /[가-힣]/);
 });
 
 test('plain copy', () => {
@@ -255,4 +324,10 @@ test('no words or colours in the code; the style uses known tokens', () => {
   const known = read('../../../public/assets/play-tokens.css') + css;
   for (const [, name] of (css + read('./gauge.js')).matchAll(/var\((--[\w-]+)\)/g)) assert.ok(known.includes(`${name}:`), name);
   assert.match(css, /\.ends[^}]*flex-wrap: wrap/);
+});
+
+test('long nicknames: the score bars cut with an ellipsis', () => {
+  assert.match(read('./gauge.js'), /'bars gg-bars'/);
+  const css = read('../../../public/assets/play-gauge.css');
+  assert.match(css, /\.gg-bars b \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
 });

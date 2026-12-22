@@ -96,11 +96,21 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   const root = el('div', 'play-root'), frame = el('div', 'screen');
   root.appendChild(frame);
   const session = scope();
-  let current = null, onBack = null, disposed = false;
+  let current = null, onBack = null, uncover = null, disposed = false;
   session.onCleanup(hideTabBar(doc));
 
   /** What the arrow and the phone's Back both do. */
-  const stepBack = () => { if (!disposed) (onBack ?? exit)(); };
+  const stepBack = () => { if (!disposed) (uncover ?? onBack ?? exit)(); };
+  /** Something lies over the screen: Back runs `close` once instead of leaving. Returns the same closing. */
+  function cover(close) {
+    const closing = () => {
+      if (uncover !== closing) return;
+      uncover = null;
+      close();
+    };
+    uncover = closing;
+    return closing;
+  }
   function close(takeBack) {
     if (disposed) return;
     disposed = true;
@@ -122,6 +132,7 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
     current?.stop();
     const screen = current = scope();
     onBack = back;
+    uncover = null;
     root.className = night ? 'play-root phone--night' : 'play-root';
     const head = el('div', 'head'), button = el('button', 'back'), heading = el('h2', '');
     button.type = 'button';
@@ -163,7 +174,7 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   host.appendChild(root);
   const entry = holdBack(win, () => { stepBack(); return !disposed; });
   return {
-    root, show, dispose, exit, countTag,
+    root, show, cover, dispose, exit, countTag,
     later: session.later, every: session.every, onCleanup: session.onCleanup,
     get current() { return current; },
     get disposed() { return disposed; },

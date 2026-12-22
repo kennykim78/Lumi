@@ -7,6 +7,7 @@ import { FACE_NAMES, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
+import { openSheet } from './sheet.js';
 import { openIdealBattle } from './ideal-battle.js';
 import { chipArt, coverArt, howArt, kindArt, pictureArt, spicyArt, PICTURE_NAMES } from './ideal-type-art.js';
 
@@ -58,7 +59,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   const faceName = index => FACE_NAMES[index % FACE_NAMES.length];
   const canClose = flags.v2PlayClose === true && !!closePack;
   let closeOn = canClose && close;
-  let state = null, draws = {}, pictures = {}, redrawn = false;
+  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;
 
   ensureIdealStyles(doc);
 
@@ -88,13 +89,27 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     node.setAttribute('aria-pressed', String(pressed));
     return add(node, el('span', '', text));
   };
-  const show = ({ title = t('title'), tag = null, back = showStart, paint }) => shell.show({
-    title, tag, onBack: back,
-    paint(body, foot, screen) { body.className = 'body ideal'; paint(body, foot, screen); },
-  });
+  let resume = null;
+  /** Back to the start page, which then offers this same screen again. */
+  const leave = again => () => { resume = again; showStart(); };
+  function show(options) {
+    const { title = t('title'), tag = null, back = leave(() => show(options)), moment = '', paint } = options;
+    shell.show({
+      title, tag, onBack: back,
+      /* data-moment picks how the pictures react (play-ideal.css). */
+      paint(body, foot, screen) { body.className = 'body ideal'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
+    });
+  }
   const countTag = () => shell.countTag(players.length, t('people', { n: players.length }));
 
+  /** Lets go of the photo that is chosen but not yet on a card. */
+  function dropPending() {
+    if (pending) urls.revokeObjectURL(pending);
+    pending = null;
+  }
+
   function dropPhotos() {
+    dropPending();
     Object.values(pictures).forEach(({ url }) => { if (url) urls.revokeObjectURL(url); });
     pictures = {};
   }
@@ -102,9 +117,9 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
 
   /* Frames 59 and 60. */
   function showStart() {
-    state = null;
-    redrawn = false;
-    dropPhotos();
+    const again = resume;
+    resume = null;
+    if (!again) dropPhotos();
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -123,26 +138,23 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
           paintToggle();
           add(body, add(row, el('b', '', t('close.switch')), add(toggle, knob)));
         }
-        add(foot, button(screen, 'btn', t('make'), () => { deal(memory.extras); showKinds(); }),
-          button(screen, 'quiet', t('how.button'), () => openSheet(body, screen)));
+        const how = button(screen, 'quiet', t('how.button'), () => openSheet({
+          shell, doc, body, opener: how, title: t('how'), content: rules(), done: t('how.done'),
+        }));
+        add(foot, button(screen, 'btn', t('make'), () => { redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),
+          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
   }
 
-  function openSheet(body, screen) {
-    const n = players.length, dim = el('div', 'dim'), sheet = el('div', 'sheet');
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-label', t('how'));
-    const list = el('ol', 'how');
-    howArt().forEach((art, i) => add(list, add(drawn('li', '', art), el('span', '', t(`how.${i + 1}`)))));
+  function rules() {
+    const n = players.length;
+    const list = add(el('ol', 'how'), ...howArt().map((art, i) => add(drawn('li', '', art), el('span', '', t(`how.${i + 1}`)))));
     /* The pack marks the bold parts with asterisks. */
     const calc = el('p', 'calc');
     t('how.calc', { all: t(`count.${n}`), others: t(`count.${n - 1}`), picks: t(`count.${n - 2}`) }).split('*')
       .forEach((text, i) => add(calc, el(i % 2 ? 'b' : 'span', '', text)));
-    const done = button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); });
-    add(sheet, el('h3', '', t('how')), list, calc, done);
-    add(body, dim, sheet);
-    done.focus();
+    return [list, calc];
   }
 
   /** A new set of categories. What this phone has not shown yet comes first in every tray. */
@@ -187,7 +199,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   function showTurn(at, start = () => showCategory(at, 0, {})) {
     const seat = seats[at];
     show({
-      tag: whoTag({ doc, t: part, name: name(seat), seat, at: at + 1, total: seats.length }),
+      moment: 'hide', tag: whoTag({ doc, t: part, name: name(seat), seat, at: at + 1, total: seats.length }),
       paint(body, foot, screen) {
         body.className = 'body body--mid ideal';
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
@@ -219,9 +231,13 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
       if (index + 1 < state.categories.length) showCategory(at, index + 1, all);
       else showPicture(at, all);
     };
-    const back = () => (index ? showCategory(at, index - 1, { ...answers, [category]: picked }) : showTurn(at));
+    const back = () => {
+      const kept = { ...answers, [category]: picked };
+      if (index) showCategory(at, index - 1, kept);
+      else showTurn(at, () => showCategory(at, 0, kept));
+    };
     show({
-      title: t('card.title', { name: name(seat) }), back,
+      title: t('card.title', { name: name(seat) }), back, moment: 'pick',
       paint(body, foot, screen) {
         page(body, index + 1, t(`head.${category}`));
         const grid = el('div', two ? 'two' : wide ? 'pics pics--2' : 'pics pics--3');
@@ -260,7 +276,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     const seat = seats[at], last = state.categories.length - 1;
     let choice = PICTURE_NAMES[0];
     show({
-      title: t('card.title', { name: name(seat) }), back: () => showCategory(at, last, answers),
+      title: t('card.title', { name: name(seat) }), back: () => showCategory(at, last, answers), moment: 'pick',
       paint(body, foot, screen) {
         page(body, last + 2, t('picture.head'));
         const grid = el('div', 'pics pics--2 pics--photo');
@@ -275,11 +291,34 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         file.addEventListener('change', () => {
           const [photo] = file.files ?? [];
           if (shell.current !== screen || !photo?.type.startsWith('image/')) return;
-          finish(at, answers, { url: urls.createObjectURL(photo) });
+          const url = urls.createObjectURL(photo);
+          // frame 75 asks first; a pack without its words takes the photo at once
+          if (!Object.hasOwn(words, 'photo.head')) return finish(at, answers, { url });
+          showPhoto(at, answers, url);
         });
         add(body, add(grid, ...nodes), file);
         add(foot, button(screen, 'btn', t('picture.done'), () => finish(at, answers, { name: choice })),
           button(screen, 'quiet', t('picture.own'), () => file.click()));
+      },
+    });
+  }
+
+  /* Frame 75: the chosen photo, before it goes on the card. */
+  function showPhoto(at, answers, url) {
+    const again = () => { dropPending(); showPicture(at, answers); };
+    pending = url;
+    show({
+      title: t('card.title', { name: name(seats[at]) }), back: again,
+      paint(body, foot, screen) {
+        body.className = 'body body--mid ideal';
+        const photo = el('img');
+        photo.alt = '';
+        // a file that cannot be shown goes back to the drawn pictures
+        photo.addEventListener('error', () => { if (shell.current === screen) again(); });
+        photo.src = url;
+        add(body, add(el('div', 'polaroid'), photo), head(t('photo.head'), t('photo.sub')));
+        add(foot, button(screen, 'btn', t('photo.use'), () => { pending = null; finish(at, answers, { url }); }),
+          button(screen, 'quiet', t('photo.other'), again));
       },
     });
   }
@@ -293,7 +332,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     if (at + 1 < seats.length) return showTurn(at + 1);
     if (onReady) return onReady(state, { ...pictures });
     return openIdealBattle({ shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap,
-      button, countTag, showStart, showTurn }, state, { ending, onOtherGame, random });
+      button, countTag, showStart, leave, showTurn }, state, { ending, onOtherGame, random, storage, seed });
   }
 
   showStart();

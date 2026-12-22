@@ -288,6 +288,8 @@ export const CONFIRMED_FALSE_POSITIVES = Object.freeze([
    *   아트보드 id · i18n 키 · 니들 id 를 무는 자리가 아니다. */
   { file: 'tools/sql-shared-db-lint.mjs', has: '[A-Za-z0-9_$]+', why: '**SQL 표 이름** 판별 — 못 문 이름은 '
       + 'R3 FAIL 로 떨어진다(fail-closed). 하이픈은 따옴표 없는 SQL 이름에 못 들어가고, 유니코드를 안 무는 것은 일부러 닫은 쪽이다' },
+  { file: 'web/play/ending.js', has: '^[^.!?]*[.!?]?', why: '`firstSentence` — **첫 문장** 자르기. 아트보드 id · i18n 키를 무는 자리가 아니다' },
+  { file: 'web/play/pack.js', has: '^[a-z]+(-[a-z]+)*', why: '**놀이 팩 이름** 입력 검사 — 못 문 이름은 읽지 않고 `null` 이다(fail-closed). 좁은 게 설계다' },
 ]);
 
 /** 면제가 이 행을 덮는가 — **파일이 같고 문법 본문에 그 조각이 있으면** 같은 자리로 본다. */

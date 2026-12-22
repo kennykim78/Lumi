@@ -7,8 +7,9 @@ import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, o
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
-import { equal, icon, party, spotlight } from '../art/mind.js';
+import { answers, equal, icon, party, spotlight } from '../art/mind.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
+import { openSheet } from './sheet.js';
 
 const BUCKETS = ['inner', 'seen', 'if', 'likes', 'number'];
 /* Frame 5's answers (lobby MOODS). Anything else, 'auto' included, prefers nothing. */
@@ -114,7 +115,10 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
     return node;
   };
-  const show = ({ title = t('title'), tag = null, back = showStart, paint }) =>
+  let resume = null;
+  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
+  function show(options) {
+    const { title = t('title'), tag = null, paint, back = () => { resume = () => show(options); showStart(); } } = options;
     shell.show({
       title, tag, onBack: back,
       paint(body, foot, screen) {
@@ -122,10 +126,12 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         paint(body, foot, screen);
       },
     });
+  }
   const middle = body => { body.className = 'body body--mid mind'; };
   const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
-  const big = seat => drawn('div', 'art', face(faceName(seat), { width: 84 }));
+  /** The large face; `moment` is a motion of play.css that belongs to the screen, whatever was answered. */
+  const big = (seat, moment) => drawn('div', `art ${moment}`, face(faceName(seat), { width: 84 }));
   const faces = (art, ...list) => drawn('div', 'art', art(...list.map(faceName)));
   /** A big tile: the picture, then its words. */
   const tile = (screen, art, key, fn) => {
@@ -136,27 +142,24 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   /* Frames 145 and 146. */
   function showStart() {
-    state = null;
+    const again = resume;
+    resume = null;
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
         middle(body);
         add(body, add(el('div', 'art'), drawn('span', 'disc disc--s', icon('heart', 84))),
           head(t('start.head'), t('start.sub', { name: name(seats[0]) })));
-        const openSheet = () => {
-          const dim = el('div', 'dim');
-          const sheet = el('div', 'sheet');
-          sheet.setAttribute('role', 'dialog');
-          sheet.setAttribute('aria-label', t('how'));
+        const how = button(screen, 'quiet', t('how.button'), () => {
           const betting = seats.some(seat => partnerOf(seat) !== null);
           const lines = [['how.hide', 'lock'], ['how.guess', 'thought'], ...(betting ? [['how.bet', 'heart']] : []),
             [two ? 'how.two' : 'how.call', 'hand']];
           const list = el('ol', 'how');
           lines.forEach(([key, art]) => add(list, add(el('li'), drawn('span', '', icon(art)), el('span', '', t(key)))));
-          add(sheet, el('h3', '', t('how')), list, button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); }));
-          add(body, dim, sheet);
-        };
-        add(foot, button(screen, 'btn', t('start.button'), start), button(screen, 'quiet', t('how.button'), openSheet));
+          openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
+        });
+        add(foot, button(screen, 'btn', t('start.button'), start),
+          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
   }
@@ -195,7 +198,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       tag: turnTag(seat),
       paint(body, foot, screen) {
         middle(body);
-        add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
+        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
       },
     });
@@ -210,6 +213,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     const box = el('div', 'pics pics--2');
     const go = button(screen, 'btn', label, () => send(picked));
     go.disabled = true;
+    const pictures = answers(question.kind, question.id);
     const tiles = item(question).options.map((text, i) => {
       const tile = button(screen, '', '', () => {
         picked = i;
@@ -217,6 +221,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         go.disabled = false;
       });
       tile.setAttribute('aria-pressed', 'false');
+      if (pictures) tile.innerHTML = pictures[i];
       add(tile, el('span', '', text));
       add(box, tile);
       return tile;
@@ -230,9 +235,9 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     const { question } = currentTurn(state);
     draw.mark(drawn_[currentTurn(state).number - 1]);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: showMain,
       paint(body, foot, screen) {
-        add(body, big(seat), head(item(question).text, t('hide.sub', { name: name(seat) })));
+        add(body, big(seat, 'm-peek'), head(item(question).text, t('hide.sub', { name: name(seat) })));
         add(body, options(screen, foot, question, t('hide.button'), picked => {
           state = choose(state, picked);
           if (currentTurn(state).partner === null) showNextGuess();
@@ -264,9 +269,9 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   function showGuess(seat) {
     const { main, question } = currentTurn(state);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => hand(seat, showGuess),
       paint(body, foot, screen) {
-        add(body, big(main), head(item(question).text, t('guess.sub', { name: name(main) })));
+        add(body, big(main, 'm-hide'), head(item(question).text, t('guess.sub', { name: name(main) })));
         add(body, options(screen, foot, question, t('guess.button'), picked => {
           state = guess(state, seat, picked);
           if (canBet(state, seat)) showBet(seat);
@@ -280,7 +285,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   function showBet(seat) {
     const { partner } = currentTurn(state);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => hand(seat, showBet),
       paint(body, foot, screen) {
         middle(body);
         const send = right => () => {
@@ -297,14 +302,14 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   function showCall(seat) {
     const others = seats.filter(other => other !== seat);
     show({
-      tag: turnTag(seat),
+      tag: turnTag(seat), back: () => hand(seat, showCall),
       paint(body, foot, screen) {
         middle(body);
         const send = call => {
           state = pick(state, call);
           showAnswer();
         };
-        add(body, big(seat), head(two ? t('call.two', { name: name(others[0]) }) : t('call.head'), t('call.sub')));
+        add(body, big(seat, 'm-peek'), head(two ? t('call.two', { name: name(others[0]) }) : t('call.head'), t('call.sub')));
         if (two) {
           add(body, add(el('div', 'two'), tile(screen, CHECK, 'call.right', () => send(true)), tile(screen, CROSS, 'call.wrong', () => send(false))));
           return;
@@ -334,20 +339,20 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   const votes = (list, text, width) => add(el('div', 'votes'),
     add(el('span', 'faces'), ...list.map(seat => labelled(faceSpan(seat, width), name(seat)))), el('b', '', text));
 
-  /* Opens one more reveal; the third one (second without a partner) also scores the turn. */
-  const open = () => { state = reveal(state); };
+  /* Opens the reveals of `turn` up to the nth; the last one also scores the turn. Coming back opens nothing twice. */
+  const openTo = (turn, n) => { while (state.log.length < turn.number && shown(state).length < n) state = reveal(state); };
+  let lastCalled = null;
 
   /* Frame 152: first reveal. */
-  function showAnswer() {
-    const turn = currentTurn(state), result = outcome(state);
-    if (!shown(state).length) open();
+  function showAnswer(turn = currentTurn(state), result = outcome(state)) {
+    openTo(turn, 1);
     const option = item(turn.question).options[result.answer];
     show({
       tag: countTag(),
       paint(body, foot, screen) {
         middle(body);
         const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
-        add(body, big(turn.main), head(said, t('answer.sub', { name: name(turn.main) })));
+        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));
         add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));
         add(foot, turn.partner === null
           ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))
@@ -358,11 +363,11 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   /* Frame 153: second reveal. */
   function showMatch(turn, result) {
-    open();
+    openTo(turn, 2);
     const option = item(turn.question).options[result.guesses[turn.partner]];
     const choseKey = endsInConsonant(option) ? 'match.sub.consonant' : 'match.sub.vowel';
     show({
-      tag: countTag(),
+      tag: countTag(), back: () => showAnswer(turn, result),
       paint(body, foot, screen) {
         middle(body);
         add(body, faces((...list) => endArt(result.matched ? 'heart' : 'spark', list), turn.main, turn.partner), head(t(result.matched ? 'match.yes' : 'match.no'),
@@ -387,14 +392,15 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   /* Frame 154: third reveal. */
   function showCalled(turn, result) {
-    open();
+    openTo(turn, Infinity);
+    lastCalled = () => showCalled(turn, result);
     let sub;
     if (two) sub = t(!result.called ? 'called.sub.other' : result.call ? 'called.sub.right' : 'called.sub.wrong');
     else sub = t(result.called ? 'called.sub.pick' : 'called.sub.miss', { name: name(result.call) });
     const final = isOver(state);
     const friend = two ? seats.find(seat => seat !== turn.main) : result.call;
     show({
-      tag: countTag(),
+      tag: countTag(), back: () => (turn.partner === null ? showAnswer : showMatch)(turn, result),
       paint(body, foot, screen) {
         middle(body);
         add(body, result.called ? faces(party, turn.main, friend) : faces((...list) => endArt('spark', list), turn.main, friend),
@@ -419,9 +425,10 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     const cards = ending.cards?.(main) ?? 1;
     show({
       title: ending.pairTitle?.(main) ?? t('pair.title', { name: name(main) }),
+      back: lastCalled,
       paint(body, foot, screen) {
         middle(body);
-        add(body, today === null ? big(main) : faces(equal, main, today), head(title, sub));
+        add(body, today === null ? big(main, 'm-peek') : faces(equal, main, today), head(title, sub));
         if (cards > 1) {
           const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
           add(dots, ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on')));
@@ -438,7 +445,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     const { entry, partner, today, agree } = result.byPlayer[selected];
     show({
       title: t('sum.title'),
-      tag: countTag(),
+      tag: countTag(), back: showPair,
       paint(body, foot, screen) {
         const page = el('div', 'sum');
         const whos = el('div', 'whos');
