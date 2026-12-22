@@ -74,6 +74,22 @@ test('report: retry fails once more, then opens the report with focus on its fir
   await ctx.close();
 });
 
+test('report: a loading line shows while retrying, and a broken pack ends in the retry message, not a blank screen', async () => {
+  const { ctx, page } = await open('#/v2/report', 'report');
+  await oneMessage(page);
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route((url) => url.pathname.endsWith('/ko/_v2/report.json'), async (route) => { await held; await route.fulfill({ contentType: 'application/json', body: '{}' }); });
+  await page.click(RETRY);
+  await page.waitForSelector('.v2-report__body [role="status"]');
+  assert.equal(await page.locator('.v2-report__body [role="status"]').textContent(), KO.common.loading);
+  release();
+  await page.waitForSelector(RETRY);
+  await oneMessage(page);
+  assert.equal(await page.locator('.v2-report__section').count(), 0);
+  await ctx.close();
+});
+
 test('compatibility form: pressing start again keeps one message, and retry reads the birthday in the form', async () => {
   const { ctx, page, net, errors } = await open('#/couple', 'tarot');
   await start(page, 'work');

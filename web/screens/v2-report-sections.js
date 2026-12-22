@@ -216,27 +216,27 @@ export function renderV2ReportSections(person, when) {
   body.className = 'v2-report__body';
   root.appendChild(body);
 
-  const load = () => Promise.all([loadV2Pack(PACK), loadV2Pack(GANJI_PACK), loadV2Pack('step'), loadV2Pack('tarot')])
-    .then(([pack, ganjiPack, stepPack, tarotPack]) => {
-    if (!pack || !ganjiPack || !stepPack || !tarotPack) {
-      /* One message with a retry (failed packs are not cached). Focus follows: the button again, or the first line of the report. */
-      const missing = line('t-body', t('v2steps.packMissing'));
-      missing.setAttribute('role', 'alert');
-      const retry = document.createElement('button');
-      retry.type = 'button';
-      retry.className = 'btn btn--ghost tap';
-      retry.setAttribute('data-act', 'v2-pack-retry');
-      retry.textContent = t('common.retry');
-      retry.addEventListener('click', () => {
-        body.replaceChildren();
-        load().then(() => {
-          const again = body.querySelector('[data-act="v2-pack-retry"]');
-          if (again) again.focus(); else focusStepHeading(body.querySelector('.v2-report__line'));
-        });
+  /* One message with a retry (failed packs are not cached). Focus follows: the button again, or the first line of the report. */
+  const showMissing = () => {
+    const missing = line('t-body', t('v2steps.packMissing'));
+    missing.setAttribute('role', 'alert');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn--ghost tap';
+    retry.setAttribute('data-act', 'v2-pack-retry');
+    retry.textContent = t('common.retry');
+    retry.addEventListener('click', () => {
+      load().then(() => {
+        const again = body.querySelector('[data-act="v2-pack-retry"]');
+        if (again) again.focus(); else focusStepHeading(body.querySelector('.v2-report__line'));
       });
-      body.append(missing, retry);
-      return;
-    }
+    });
+    body.replaceChildren(missing, retry);
+  };
+
+  const open = ([pack, ganjiPack, stepPack, tarotPack]) => {
+    if (!pack || !ganjiPack || !stepPack || !tarotPack) { showMissing(); return; }
+    body.replaceChildren();
     /* ★★**핀**(15장 §0-1 · `0290` §2-①) — 있으면 **그 트레이스를 다시 그리고**(엔진 호출 0),
        없으면 **한 번 계산해서 박는다**. ⛔이 화면은 판단을 안 만든다 — 얼린 답을 편다.
        ⚠️저장이 실패해도(용량·차단) **화면은 선다** — 그 사실을 속성으로 든다(⛔말없이 넘어가지 않는다). */
@@ -267,8 +267,16 @@ export function renderV2ReportSections(person, when) {
       }
       body.appendChild(sec);
     }
+  };
 
-  });
+  const load = () => {
+    const waiting = line('t-caption t-faint', t('common.loading'));
+    waiting.setAttribute('role', 'status');
+    body.replaceChildren(waiting);
+    return Promise.all([loadV2Pack(PACK), loadV2Pack(GANJI_PACK), loadV2Pack('step'), loadV2Pack('tarot')])
+      .then(open)
+      .catch((error) => { console.error(error); showMissing(); });
+  };
   load();
 
   return root;
