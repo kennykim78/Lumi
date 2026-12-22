@@ -58,6 +58,19 @@ function scope() {
 /** The popstate that our own history.back() fired: a play opened right after must not read it as a press. */
 let ownPop = null;
 
+/** history.back() of our own: the popstate it fires is nobody's press. */
+function takeBackEntry(win) {
+  win.addEventListener('popstate', event => { ownPop = event; }, { once: true });
+  win.history.back();
+}
+
+/** A reload during a play keeps the held entry, at the room's own address: left there, one Back press would
+ * seem to do nothing. No play is up when this module loads, so such an entry is a leftover. */
+export function dropLeftoverHold(win = globalThis.window) {
+  if (win?.history?.state?.lumiPlay) takeBackEntry(win);
+}
+dropLeftoverHold();
+
 /**
  * Makes the phone's Back button run `press`, by holding one history entry at the same address.
  * Returns { release(takeBack) }: takeBack removes the entry, and is false when the address has already changed.
@@ -79,8 +92,7 @@ function holdBack(win, press) {
       win.removeEventListener('popstate', pop);
       if (!takeBack || !held) return;
       held = false;
-      win.addEventListener('popstate', event => { ownPop = event; }, { once: true });
-      history.back();
+      takeBackEntry(win);
     },
   };
 }
