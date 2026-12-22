@@ -84,9 +84,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const record = readAction('couple', when, pairId, self);
     setScene('couple', when, { talk: { ...state }, ...(rolled ? { tool: { ...record.tool, rolled: true } } : {}) }, pairId, self);
   };
-  function advance(step, patch = {}) { state = { ...state, ...patch, step }; save(); paint(true); }
+  // `motion` names what the tap made new (CSS in v2-couple.css). Skip, see-now and resume pass none.
+  function advance(step, patch = {}, motion) { state = { ...state, ...patch, step }; save(); paint(true, motion); }
   function roll() { state.dice = throwDice(pairId, when); state.keep ??= 0; save(true); }
-  function finish() { roll(); advance('result'); }
+  function finish(motion) { roll(); advance('result', {}, motion); }
   const bubble = (value, parent = history, question = false) => {
     const node = text('', 'v2-friend-talk__bubble', 'div');
     node.appendChild(Mascot({ kind: 'moon', size: 32, label: t('v2talk.yeona') }));
@@ -113,7 +114,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const talk = block('talk', t('v2friendtalk.talkTitle')); talk.appendChild(text(copy(model.talkLine)));
     if (state.kind === null || state.talk === null || state.guess === null) {
       talk.appendChild(text(copy('nudge')));
-      talk.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind'), 'talkNow'));
+      talk.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind', {}, 'ask'), 'talkNow'));
     }
     result.appendChild(talk);
     for (const direction of model.order) {
@@ -149,7 +150,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     for (const extra of resultExtras?.() || []) if (extra) active.appendChild(extra);
     const group = text(t('v2friendtalk.toGroup'), 'btn btn--ghost', 'a'); group.setAttribute('href', '#/party'); active.appendChild(group);
   }
-  function paint(focus = false) {
+  function paint(focus = false, motion = 'none') {
+    root.setAttribute('data-friend-motion', motion);
     history.textContent = ''; active.textContent = ''; root.setAttribute('data-friend-step', state.step);
     now.hidden = state.step === 'result';
     const model = friendRules(state, paired);
@@ -163,7 +165,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       bubble(copy(`question.${state.step}`), active, true);
       if (state.step === 'kind') {
         for (const kind of FRIEND_KINDS) {
-          const choice = button(copy(`kind.${kind}.label`), () => advance('talk', { kind }), kind, 'v2-friend-talk__choice');
+          const choice = button(copy(`kind.${kind}.label`), () => advance('talk', { kind }, 'say'), kind, 'v2-friend-talk__choice');
           choice.appendChild(text(copy(`kind.${kind}.sub`), 'v2-friend-talk__note', 'span')); active.appendChild(choice);
         }
       } else if (state.step === 'talk') {
@@ -174,17 +176,17 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         input.addEventListener('input', () => { state.talk = Number(input.value); save(); output.textContent = copy(`talk.${state.talk}.label`); input.setAttribute('aria-valuetext', output.textContent); });
         const ends = text('', 'v2-friend-talk__ends', 'div');
         for (const key of ['sliderMe', 'sliderEven', 'sliderFriend']) ends.appendChild(text(t(UI_KEYS[key]), '', 'span'));
-        active.append(input, ends, output, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }), 'ok', 'btn btn--primary'));
+        active.append(input, ends, output, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }, 'say'), 'ok', 'btn btn--primary'));
       } else if (state.step === 'guess') {
         active.appendChild(text(copy(model.guess)));
-        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }), guess));
+        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }, 'say'), guess));
       } else if (state.step === 'dice') {
         active.appendChild(text(t('v2friendtalk.diceNote')));
-        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep'); }, 'throw', 'btn btn--primary'));
+        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', {}, 'roll'); }, 'throw', 'btn btn--primary'));
       } else if (state.step === 'keep') {
         const dice = text('', 'v2-friend-talk__dice', 'div'); dice.setAttribute('role', 'group'); dice.setAttribute('aria-label', t('v2friendtalk.keep'));
         state.dice.forEach((face, index) => {
-          const choice = button('', () => advance('keep', { keep: index }), `keep-${index}`, 'v2-friend-talk__choice v2-friend-talk__die');
+          const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__choice v2-friend-talk__die');
           choice.setAttribute('aria-pressed', String(state.keep === index));
           const pips = text('', 'v2-friend-talk__pip', 'span'); pips.setAttribute('aria-hidden', 'true');
           for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][face]) {
@@ -192,7 +194,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
           }
           choice.append(pips, text(copy(diceFaces(state.kind, paired)[face]))); dice.appendChild(choice);
         });
-        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), finish, 'keepOk', 'btn btn--primary'));
+        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary'));
       }
       const next = { kind: 'talk', talk: 'guess', guess: 'dice' }[state.step];
       active.appendChild(button(t('v2friendtalk.skip'), () => next ? advance(next, { [state.step]: null }) : finish(), 'skip'));
