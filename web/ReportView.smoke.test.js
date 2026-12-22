@@ -370,3 +370,20 @@ test('F1: resolveSlots — 정의 슬롯 해소·미정의/값부재 graceful', 
   // 값 부재 슬롯은 마커 유지.
   assert.ok(resolveSlots('{ZODIAC_A}', { zodiacB: 1 }, tr).includes('{ZODIAC_A}'), '값부재 마커 유지');
 });
+
+// The core paragraph is picked by score band, so it must not name an element or zodiac relation of its own.
+test('band core text claims no element or zodiac relation beyond {ELEMENT_DIR}', () => {
+  const found = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.good?.core && node.caution?.core) {
+      for (const band of ['good', 'mid', 'caution']) found.push(...node[band].core);
+    } else Object.values(node).forEach(walk);
+  };
+  walk(pack);
+  assert.ok(found.length >= 18, 'band core lines found');
+  const claim = /상생|상극|중립적인 관계|억제|돕는 관계|돕거나|합\(合\)|합이나 충|대립하는|자극하는 관계|어울리는 관계/;
+  // A line that says the relation cannot be asserted is not a claim.
+  const denied = /[^.]*(라고|다고) 단정할 수는 없/g;
+  assert.deepEqual(found.filter((line) => claim.test(line.replace(denied, ''))), []);
+});

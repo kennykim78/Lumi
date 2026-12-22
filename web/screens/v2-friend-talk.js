@@ -115,6 +115,13 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   const bar = text('', 'v2-friend-talk__bar', 'div');
   if (hostBack) {
     showHead(false);
+    // Browser Back removes the chat without its own button: the head row returns.
+    const onPop = () => setTimeout(() => {
+      if (root.isConnected) return;
+      window.removeEventListener('popstate', onPop);
+      showHead(true);
+    });
+    globalThis.window?.addEventListener?.('popstate', onPop);
     const back = button(hostBack.textContent, () => {
       const hadFocus = document.activeElement === back;
       showHead(true); hostBack.click();

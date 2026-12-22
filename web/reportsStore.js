@@ -37,10 +37,12 @@ function safeStorage() {
 
 /** 전체 구매 이력 읽기(최신순). 파싱 실패/차단 → []. @returns {object[]} */
 function readAll() {
-  const store = safeStorage();
-  if (!store) return Array.isArray(_memory) ? _memory : [];
+  // A write that failed this session is newer than what the device holds.
+  if (Array.isArray(_memory)) return _memory;
+  // No write probe here: a full storage still reads.
   try {
-    const raw = store.getItem(KEY);
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(KEY);
     if (!raw) return [];
     const arr = JSON.parse(raw);
     return Array.isArray(arr) ? arr : [];
@@ -64,6 +66,7 @@ function writeAll(list) {
   }
   try {
     store.setItem(KEY, JSON.stringify(list));
+    _memory = null;
     return { saved: true, reason: null };
   } catch (e) {
     _memory = list;
@@ -158,10 +161,9 @@ export function getReportRecord(pairKey) {
  */
 export function clearReports() {
   _memory = null;
-  const store = safeStorage();
-  if (!store) return;
+  // No write probe: removing must also work when the storage is full.
   try {
-    store.removeItem(KEY);
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(KEY);
   } catch {
     /* 삭제 실패 무음(부분 삭제라도 진행) */
   }

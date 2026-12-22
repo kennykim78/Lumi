@@ -69,3 +69,25 @@ test('clearReports: in-memory 폴백까지 비운다(데이터 삭제·claimToke
   assert.equal(listReports().length, 0, 'clearReports 후 이력 0(폴백 _memory 초기화)');
   assert.equal(latestReport(), null, '최신 레코드도 없음');
 });
+
+test('full storage: the new report is read back, earlier ones stay, delete removes them', () => {
+  const data = new Map();
+  let full = false;
+  globalThis.localStorage = {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => { if (full) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); data.set(k, String(v)); },
+    removeItem: (k) => { data.delete(k); },
+  };
+  try {
+    saveReport({ pairKey: 'k-full', when: '2026-01-01' });
+    saveReport({ pairKey: 'k-other' });
+    full = true;
+    assert.equal(saveReport({ pairKey: 'k-full', when: '2026-02-02' }).saved, false);
+    assert.equal(getReportRecord('k-full').when, '2026-02-02', 'the report just seen');
+    assert.ok(getReportRecord('k-other'), 'earlier reports stay listed');
+    clearReports();
+    assert.equal(listReports().length, 0, 'delete works on a full storage');
+  } finally {
+    delete globalThis.localStorage;
+  }
+});

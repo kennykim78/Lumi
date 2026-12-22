@@ -1223,6 +1223,10 @@
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
       [
+        "    // Browser Back removes the chat without its own button: the head row returns.\n    const onPop = () => setTimeout(() => {\n      if (root.isConnected) return;\n      window.removeEventListener('popstate', onPop);\n      showHead(true);\n    });\n    globalThis.window?.addEventListener?.('popstate', onPop);\n",
+        ""
+      ],
+      [
         "        // Falls back to a textarea copy where the clipboard is missing or denied.\n        if (!await copyToClipboard(message)) { status.textContent = t('v2friendtalk.copyFailed'); return; }\n        // Left the screen meanwhile: saving now would put the old conversation back.\n        if (root.isConnected === false) return;\n        state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');\n",
         "        try {\n          await globalThis.navigator.clipboard.writeText(message);\n          // Left the screen meanwhile: saving now would put the old conversation back.\n          if (root.isConnected === false) return;\n          state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');\n        } catch { status.textContent = t('v2friendtalk.copyFailed'); }\n"
       ],
@@ -1611,7 +1615,7 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "e581b1d2093ee3a70eb234a9943d14cdeabfc5a8f31d7bd74ef9b05823a8e440"
+    "afterSha256": "b6e4e386a2116bfbfe69140a0acc35bdf1bbf776e0acae1b87e2828f7e98047e"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
