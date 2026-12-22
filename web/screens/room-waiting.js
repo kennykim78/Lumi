@@ -53,6 +53,8 @@ function roomRosterRow(m, i) {
 /** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */
 const HOST_CSS = `<style>
 .room-waiting__card { padding: 18px 14px !important; }
+.room-waiting__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; word-break: keep-all; }
+#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }
 .room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }
 .room-waiting [data-region="qr"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }
@@ -89,9 +91,10 @@ export function roomWaitingHtml(ctx) {
   const members = Array.isArray(c.members) ? c.members : [];
   const count = members.length;
   const roster = rosterOf(members);
-  const playPad = c.play ? 'padding-bottom:150px !important;' : '';
+  const dockPad = `padding-bottom:${c.play ? 200 : 160}px !important;`; // room for the fixed dock
   return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
-        <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${playPad}">
+        <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}">
+          <h2 class="room-waiting__title">${t('party.qrHint')}</h2>
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;" class="room-waiting__card">
             <div class="room-waiting__entry">
             <div data-region="qr" style="background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;">${QR_SVG}</div>
@@ -100,8 +103,7 @@ export function roomWaitingHtml(ctx) {
             <div data-role="roomCode" class="room-waiting__code" style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
             </div>
             </div>
-            <button data-act="shareInvite" class="room-waiting__share" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
-            <div class="room-waiting__hint" style="text-align:center;">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>
+            <div class="room-waiting__hint" style="text-align:center;">${t('party.ttlNotice')}</div>
           </div>
           ${HOST_CSS}${SEAT_CSS}<div class="party-roster jw-seats" data-role="roster">
             <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" data-role="rosterCount" class="party-roster__count">${t('party.rosterCount', { count })}</span></div>
@@ -113,6 +115,7 @@ export function roomWaitingHtml(ctx) {
         <div class="room-waiting__dock" data-alone="${count < 2}">
           <p id="room-waiting-need-two" data-role="needTwo" class="room-waiting__reason" role="status" aria-live="polite" ${count >= 2 ? 'hidden' : ''}>${t('party.needTwo')}</p>
           ${c.play ? '<button type="button" data-act="play" class="room-waiting__open room-waiting__play" hidden></button>\n          ' : ''}<button type="button" data-act="openBoard" class="room-waiting__open" aria-disabled="${count < 2}" ${count < 2 ? 'aria-describedby="room-waiting-need-two"' : ''} style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
+          <button type="button" data-act="shareInvite" class="room-waiting__share" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
         </div>
       </div>`;
 }
@@ -134,6 +137,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   const qrHost = q('[data-region="qr"]');
   // What the mount drew: an unchanged room check must not rebuild the rows (the page is a live region).
   if (rosterHost) rosterHost.renderedHtml = rosterOf(Array.isArray(ctx?.members) ? ctx.members : []);
+  if (summonHost) summonHost.renderedHtml = summonBlockHtml(ctx?.summon);
   const openBtn = q('[data-act="openBoard"]');
   const gateNote = q('[data-role="needTwo"]');
   const dock = q('.room-waiting__dock');
@@ -193,7 +197,11 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
       const countText = t('party.rosterCount', { count });
       if (countBadge && countBadge.textContent !== countText) countBadge.textContent = countText;
       const summonHtml = summonBlockHtml(next.summon);
-      if (summonHost && summonHost.renderedHtml !== summonHtml) summonHost.innerHTML = summonHost.renderedHtml = summonHtml;
+      if (summonHost && summonHost.renderedHtml !== summonHtml) {
+        const held = typeof document !== 'undefined' && summonHost.contains?.(document.activeElement);
+        summonHost.innerHTML = summonHost.renderedHtml = summonHtml;
+        if (held) summonHost.querySelector('[data-act="summon"]')?.focus({ preventScroll: true });
+      }
     },
     /** 친한친구 토글 상태 반영(knob 위치·트랙 색·aria). */
     setSpicy(on) {
