@@ -3125,6 +3125,10 @@
     "beforeSha256": "809a49ea87a894a0460f9c0121bbfc174534fa3935320a1f5e40406f3dfa9cc4",
     "reverse": [
       [
+        "    <link rel=\"modulepreload\" href=\"../web/screens/join-waiting.js\" />\n",
+        ""
+      ],
+      [
         "    <link rel=\"modulepreload\" href=\"../web/revisitStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/loverTalk.js\" />\n",
         "    <link rel=\"modulepreload\" href=\"../web/revisitStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/loverTalk.js\" />\n"
       ],
@@ -3165,7 +3169,7 @@
         ""
       ]
     ],
-    "afterSha256": "67352a1d5fe527b95ec0558f2424f4576a697bd30fbfdeb9e5b6a3c7a4497643"
+    "afterSha256": "9b674c022143e5994243fcb54b90687d4df7a5ac30e6ab192ceb9a5d327e9386"
   },
   "content/ko/_talk/exam-talk.json": {
     "beforeSha256": "96ce41842b90dc97b15faa6cdd6c23ed18624cdc5c35be55b624f264ea9f0d5a",

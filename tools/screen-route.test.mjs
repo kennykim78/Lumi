@@ -110,13 +110,12 @@ test('뮤테이션 — 없는 모듈을 착지로 선언하면 잡힌다(두 형
     assert.deepEqual(unrouted([real]), [], `${real.impl} 는 라우터가 아는데 잡히면 오탐이다`);
   }
   /* ★★**진입점을 하나로 좁히면 게스트 화면이 오탐으로 뜬다** — 이번에 실제로 그랬다.
-   *   그 좁음을 **뮤테이션으로 못 박는다**: `app.js` 만 보면 `5b-2` 가 「라우터가 모르는 화면」이 된다. */
-  const guest = landedScreens().find((a) => a.art === '5b-2');
-  if (guest) {
-    assert.deepEqual(unrouted([guest], ['web/app.js']), ['5b-2 → web/screens/join-waiting.js'],
-      '★`app.js` 만 보면 게스트 화면이 오탐으로 뜬다 — 그래서 진입 모듈 전부를 읽는다');
-    assert.deepEqual(unrouted([guest]), [], '진입 모듈 전부를 읽으면 오탐 0');
-  }
+   *   그 좁음을 **뮤테이션으로 못 박는다**: `app.js` 만 보면 게스트 화면(join-pair)이 「라우터가 모르는 화면」이 된다.
+   *   (join-waiting 은 room-waiting 이 SEAT_CSS 를 가져오며 app.js 폐포에 들어와 12/23 에 바꿨다.) */
+  const guest = { art: 'guest', impl: 'web/screens/join-pair.js' };
+  assert.deepEqual(unrouted([guest], ['web/app.js']), ['guest → web/screens/join-pair.js'],
+    '★`app.js` 만 보면 게스트 화면이 오탐으로 뜬다 — 그래서 진입 모듈 전부를 읽는다');
+  assert.deepEqual(unrouted([guest]), [], '진입 모듈 전부를 읽으면 오탐 0');
 });
 
 test('★폐포 — 13h(v2-revisit-card.js)는 app.js 에서 한 단 건너 닿고, 진입 모듈이 바뀌면 안 닿는다(2026-11-13 뮤테이션)', () => {
