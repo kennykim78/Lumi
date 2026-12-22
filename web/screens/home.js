@@ -330,9 +330,9 @@ export function homeHtml(ctx) {
           <div style="background:linear-gradient(140deg,var(--home-hero-grad-start),var(--home-hero-grad-end));border:1px solid var(--home-hero-border);border-radius:26px;padding:22px;position:relative;overflow:hidden;">
             <span aria-hidden="true" style="position:absolute;right:26px;top:20px;width:6px;height:6px;background:var(--home-hero-cta-bg);transform:rotate(45deg);border-radius:1px;opacity:.5;"></span>
             <span aria-hidden="true" style="position:absolute;right:60px;top:34px;width:4px;height:4px;background:var(--home-hero-cta-bg);transform:rotate(45deg);border-radius:1px;opacity:.4;"></span>
-            <div style="display:flex;align-items:center;gap:16px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
               <span aria-hidden="true" style="width:66px;height:66px;flex:none;display:flex;align-items:center;justify-content:center;">${sunMascot60()}</span>
-              <div style="flex:1;">
+              <div style="flex:1 1 9em;min-width:0;">
                 <div style="font-size:12px;color:var(--color-accent-warm);font-weight:700;letter-spacing:0.03em;margin-bottom:4px;">${t('home.board.eyebrow')}</div>
                 <div style="font-size:23px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;">${t('party.title')}</div>
                 <div style="font-size:13px;color:var(--home-hero-desc);margin-top:5px;line-height:1.5;">${t('party.intro')}</div>

@@ -461,11 +461,19 @@
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
     "reverse": [
       [
+        "              <div style=\"flex:1 1 9em;min-width:0;\">\n",
+        "              <div style=\"flex:1;\">\n"
+      ],
+      [
+        "            <div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:16px;\">\n",
+        "            <div style=\"display:flex;align-items:center;gap:16px;\">\n"
+      ],
+      [
         "<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;\">",
         "<div style=\"margin-top:18px;display:flex;align-items:center;gap:10px;\">"
       ]
     ],
-    "afterSha256": "e92a038a532914db88ac2d3ea930d2a5327696fc4cc8b939a29249d7629a7dee"
+    "afterSha256": "47342345b7c72a87d6f6744d92af913a7c89856418dbb8154222a20ace4ecc34"
   },
   "web/screens/v2-friend-talk.js": {
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
