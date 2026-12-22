@@ -69,11 +69,18 @@ const boomArt = index => '<svg viewBox="0 0 280 220" width="280" height="220" ar
 function deviceEffects() {
   let muted = false, audio = null;
   const buzz = pattern => { if (!muted) globalThis.navigator?.vibrate?.(pattern); };
-  function beep(frequency, seconds) {
+  /* iOS keeps a context suspended unless it is made or resumed inside a tap. */
+  function unlock() {
     const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
     if (muted || !Context) return;
     try {
       audio ??= new Context();
+      if (audio.state !== 'running') audio.resume?.()?.catch?.(() => {});
+    } catch { /* no sound on this phone */ }
+  }
+  function beep(frequency, seconds) {
+    if (muted || !audio) return;
+    try {
       const tone = audio.createOscillator(), gain = audio.createGain();
       tone.frequency.value = frequency;
       gain.gain.value = 0.08;
@@ -84,6 +91,11 @@ function deviceEffects() {
     } catch { /* no sound on this phone */ }
   }
   return {
+    unlock,
+    close() {
+      try { audio?.close?.()?.catch?.(() => {}); } catch { /* already closed */ }
+      audio = null;
+    },
     tick(phase) { beep(phase === 'fast' ? 1100 : 800, 0.04); if (phase === 'fast') buzz(30); },
     bang() { beep(110, 0.5); buzz([200, 80, 400]); },
     stop() { globalThis.navigator?.vibrate?.(0); },
@@ -135,6 +147,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
   let round = null, question = '', startedAt = 0, lastTick = 0;
 
   ensureBombStyles(doc);
+  shell.onCleanup(() => effects.close?.());
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);
@@ -206,6 +219,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
   }
 
   function light() {
+    effects.unlock?.();
     round = createRound({ players: seats, starter: seats[0], pace }, random);
     startedAt = now();
     lastTick = 0;
@@ -247,6 +261,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           add(choice, el('b', '', name(to)));
           choice.addEventListener('click', () => {
             if (shell.current !== screen || blown()) return;
+            effects.unlock?.();
             round = pass(round, to, elapsed());
             nextQuestion();
             showFuse();
