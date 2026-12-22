@@ -347,7 +347,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   /* What leads on from the last screen of a round. */
   function forward(label) {
     const { number } = currentRound(state);
-    return { label: label ?? (state.pot.length ? t('pot.button') : t('next.button', { nth: t(`ordinal.${number}`) })), next: showTurn };
+    return { label: label ?? (sum(state.pot, 'star') ? t('pot.button') : t('next.button', { nth: t(`ordinal.${number}`) })), next: showTurn };
   }
 
   function showResult() {
@@ -429,7 +429,12 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     let sub = '';
     if (entry.clashed.length === seats.length) sub = t('final.allOut');
     else if (entry.clashed.length) sub = clashSentence(entry.clashed);
-    else if (entry.starsTo !== null) sub = t('win.high', numbered(entry.cards[entry.starsTo]));
+    else if (entry.starsTo !== null) {
+      /* The card sentence has no name: it fits only when the title names the same player. */
+      sub = winners.length === 1 && winners[0] === entry.starsTo
+        ? t('win.high', numbered(entry.cards[entry.starsTo]))
+        : t('win.head', { name: name(entry.starsTo), n: sum(entry.prizes, 'star') });
+    }
     resultScreen({
       art: crownArt(winners[0]), title, sub,
       extra: [tally({ hot: winners[0], delta: entry.delta }), plays(entry)],

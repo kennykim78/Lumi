@@ -275,3 +275,27 @@ test('long nicknames: the score bars cut with an ellipsis, narrow phones stack t
   assert.match(css, /\.nc-bars b \{[^}]*text-overflow: ellipsis/);
   assert.match(css.slice(css.indexOf('@media (max-width: 300px)')), /\.rows\.nc-rows li \{ grid-template-columns: 1fr auto; \}/);
 });
+
+test('the last line names the winner of the stars when that player is not the only first', () => {
+  const s = open({ count: 2 });
+  s.next();
+  const cards = [[8, 1], [7, 2], [6, 3], [5, 4], [4, 5], [3, 8]];
+  cards.forEach((round, i) => {
+    round.forEach((card, seat) => turn(s, NAMES[seat], card));
+    s.next();
+    if (i < cards.length - 1) s.next();
+  });
+  assert.equal(s.heading(), '지우 님이 1등을 지켰어요!');
+  assert.match(s.body(), /서연 님이 별 8개!/);
+  assert.doesNotMatch(s.body(), /8을 내서 가져갔어요/);
+});
+
+test('a pile with no star in it does not say stars are piled up', () => {
+  const s = open({ count: 2, mix: { cloud: 1, reverse: 0, double: 0 } });
+  s.next();
+  [5, 5].forEach((card, seat) => turn(s, NAMES[seat], card));
+  s.next();
+  assert.equal(s.heading(), '이번에는 모두 꽝!');
+  assert.equal(s.button('별이 쌓인 판으로 갈게요!'), undefined);
+  assert.ok(s.button('둘째 판으로 갈게요'));
+});
