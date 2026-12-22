@@ -1,6 +1,9 @@
 // Mafia game rules and clues. Pure: the random source () => [0, 1) is passed in.
 // State holds the secret role table. Only morning() and, at the end, summary() are for everyone.
 
+// A game still open after this many rounds ends: the town did not find the mafia.
+export const MAX_ROUNDS = 10;
+
 export function roleCounts(n) {
   if (!Number.isInteger(n) || n < 4 || n > 8) throw new TypeError('mafia needs 4 to 8 players');
   const big = n >= 6;
@@ -121,12 +124,13 @@ const seats = (players, id) => {
 };
 
 // role tables with the dealt counts in which the out players are mafia or not, as announced
-function announcedTables({ players, roles, out }) {
+// pairs: the mafia sets to try; the mafia themselves only need the true one
+function announcedTables({ players, roles, out }, sets) {
   const outIds = new Set(out.map((o) => o.id));
   const counts = roleCounts(players.length);
   const tables = [];
   const without = (ids, taken) => ids.filter((id) => !taken.includes(id));
-  for (const mafia of combos(players, counts.mafia)) {
+  for (const mafia of sets ?? combos(players, counts.mafia)) {
     if ([...outIds].some((id) => mafia.includes(id) !== (roles[id] === 'mafia'))) continue;
     for (const [detective] of combos(without(players, mafia), 1)) {
       const rest = without(players, [...mafia, detective]);
@@ -168,7 +172,8 @@ const singlesOut = (alive, tables, passes) => ['detective', 'doctor'].some((role
 /**
  * Every statement that is true, safe and not used yet. A safe statement points among at least
  * 2 living players (3 when 5 or more are alive), carries no role or answer, and, taken with
- * the earlier clues and what was announced, does not single out the detective or the doctor.
+ * the earlier clues, what was announced and the quiet nights, does not single out the
+ * detective or the doctor, either for the town or for the mafia who know each other.
  */
 export function listClues(state) {
   need(state, 'day');
@@ -196,12 +201,20 @@ export function listClues(state) {
   }
   const used = new Set(state.clues.map(clueKey));
   const fresh = clues.filter((clue) => !used.has(clueKey(clue)));
-  // one statement alone speaks only of mafia or of citizens, so it cannot single anyone out
-  if (state.clues.length === 0) return fresh;
   const earlier = state.clues.map((clue) => fitting(state, clue));
-  const heard = announcedTables(state).filter((table) => earlier.every((fits) => fits(table)));
-  return fresh.filter((clue) => !singlesOut(alive, heard,
-    fitting(state, { ...clue, round: state.round })));
+  // nobody out from the second night on tells everyone that the doctor was still in
+  const quiet = roleCounts(players.length).doctor
+    ? state.nights.filter((n) => n.night > 1 && n.out === null) : [];
+  const doctorIn = (table) => quiet.every((n) => players.some((id) => table[id] === 'doctor'
+    && !state.out.some((o) => o.id === id && o.round < n.night)));
+  const consistent = (table) => doctorIn(table) && earlier.every((fits) => fits(table));
+  // with nothing heard yet, one statement alone cannot single anyone out for the town
+  const town = earlier.length || quiet.length ? announcedTables(state).filter(consistent) : [];
+  const known = announcedTables(state, [players.filter(mafia)]).filter(consistent);
+  return fresh.filter((clue) => {
+    const passes = fitting(state, { ...clue, round: state.round });
+    return !singlesOut(alive, town, passes) && !singlesOut(alive, known, passes);
+  });
 }
 
 /** One clue a day: { state, clue }. clue is null when no statement is left. */
@@ -224,7 +237,8 @@ export function dayTargets(state, voter) {
 
 /**
  * ballots: one from every living player. Day: { trust, suspect }, two different others.
- * Revote: { suspect }. A tie brings one revote; tied again, nobody is out.
+ * Revote: { suspect }. suspect null means "I suspect nobody". A tie brings one revote;
+ * tied again, or no name at all, nobody is out.
  */
 export function resolveVote(state, ballots) {
   need(state, 'day', 'revote');
@@ -233,7 +247,7 @@ export function resolveVote(state, ballots) {
   const kept = {};
   for (const voter of alive) {
     const { trust, suspect } = ballots[voter] ?? {};
-    if (!dayTargets(state, voter).includes(suspect)) throw new TypeError(`bad suspect from ${voter}`);
+    if (suspect !== null && !dayTargets(state, voter).includes(suspect)) throw new TypeError(`bad suspect from ${voter}`);
     if (!revote && (trust === voter || trust === suspect || !alive.includes(trust))) {
       throw new TypeError(`bad trust from ${voter}`);
     }
@@ -241,17 +255,19 @@ export function resolveVote(state, ballots) {
   }
   const tally = (id) => alive.filter((voter) => kept[voter].suspect === id).length;
   const most = Math.max(...alive.map(tally));
-  const top = alive.filter((id) => tally(id) === most);
+  const top = most === 0 ? [] : alive.filter((id) => tally(id) === most);
   const out = top.length === 1 ? top[0] : null;
   const votes = [...state.votes, { round: state.round, revote, ballots: kept, out }];
-  if (out === null && !revote) return { ...state, phase: 'revote', tied: top, votes };
+  if (top.length > 1 && !revote) return { ...state, phase: 'revote', tied: top, votes };
   const next = end({
     ...state,
     votes,
     tied: [],
     out: out === null ? state.out : [...state.out, { id: out, by: 'vote', round: state.round }],
   });
-  return next.phase === 'over' ? next : { ...next, phase: 'night', round: state.round + 1 };
+  if (next.phase === 'over') return next;
+  if (state.round >= MAX_ROUNDS) return { ...next, phase: 'over', winner: 'mafia' };
+  return { ...next, phase: 'night', round: state.round + 1 };
 }
 
 /**
@@ -265,7 +281,7 @@ export function summary(state) {
   const trust = zero();
   for (const { ballots } of state.votes) {
     for (const ballot of Object.values(ballots)) {
-      suspicion[ballot.suspect] += 1;
+      if (ballot.suspect !== null) suspicion[ballot.suspect] += 1;
       if (ballot.trust !== undefined) trust[ballot.trust] += 1;
     }
   }
