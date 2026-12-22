@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { generateDaily } from '../engine/fortune.js';
 import { judgePair } from '../engine/judge.js';
-import { FRIEND_KINDS, TALK_LEVELS, dayWording, diceFaces, friendKey, friendRules } from './friendTalk.js';
+import { FRIEND_KINDS, TALK_LEVELS, dayWording, diceFaces, friendKey, friendPackReady, friendRules } from './friendTalk.js';
 import { WANT, OFTEN, PICKS, loverModel } from './loverTalk.js';
 import { WHO, WORRIES, WHEN, READY, autoSlip, daySticks, presentKey, presentModel } from './presentTalk.js';
 import { KINDS, DAYS, SIZES, examFace, examKey, examModel, howKey } from './examTalk.js';
@@ -70,6 +70,7 @@ test('exam: no advice two days in a row, and the study method is new on each of 
 test('friend: no advice or message two days in a row, and no dice job returns within seven days', () => {
   for (const lang of ['ko', 'vi']) {
     const pack = packOf('friend', lang);
+    assert.equal(friendPackReady(pack), true); // as the screen does; vi has three wordings
     for (const birth of BIRTHS) for (const days of WEEKS.map(week)) {
       const pairs = new Map(days.map(when => [when, judgePair({ birth: '1988-08-08' }, { birth }, when, null)]));
       const jobs = days.flatMap(when => diceFaces('new', null, { pairId: birth, when }).slice(1).map(key => pack[key]));
@@ -99,8 +100,23 @@ test('lover: no advice two days in a row, even when the same two cards come agai
   }
 });
 
-test('the three wordings of a line differ and say the same kind of thing at any day index', () => {
-  for (const [pack, keyOf] of [[packOf('present'), presentKey], [packOf('exam'), examKey], [packOf('friend'), friendKey], [packOf('friend', 'vi'), friendKey], [packOf('lover'), dayWording]]) {
+test('friend, presentation and exam: seven days show seven different sentences for every varied line', () => {
+  for (const [name, keyOf, total] of [['friend', friendKey, 18], ['present', presentKey, 26], ['exam', examKey, 13]]) {
+    const pack = packOf(name);
+    const bases = Object.keys(pack).filter(key => key.endsWith('.w2')).map(key => key.slice(0, -3));
+    assert.equal(bases.length, total, name);
+    for (const key of bases) for (const days of WEEKS.map(week)) {
+      const texts = days.map(when => pack[keyOf(key, when)]);
+      assert.equal(new Set(texts).size, 7, `${name} ${key} ${days[0]}`);
+      assert.equal(new Set(texts.map(text => (text.match(/\{\w+\}/g) || []).join())).size, 1, key);
+    }
+    assert.ok(pack[keyOf(bases[0], '1969-12-30')], name);
+  }
+  assert.equal(presentKey('fixed', '2026-12-22'), 'fixed');
+});
+
+test('lover keeps three wordings of a line that differ at any day index', () => {
+  for (const [pack, keyOf] of [[packOf('lover'), dayWording]]) {
     const bases = Object.keys(pack).filter(key => key.endsWith('.w2')).map(key => key.slice(0, -3));
     assert.ok(bases.length > 10);
     for (const key of bases) {
@@ -109,6 +125,6 @@ test('the three wordings of a line differ and say the same kind of thing at any 
       assert.equal(new Set(texts.map(text => (text.match(/\{\w+\}/g) || []).join())).size, 1, key);
       assert.ok(pack[keyOf(key, '1969-12-30')], key);
     }
+    assert.ok(!Object.keys(pack).some(key => key.endsWith('.w4')));
   }
-  assert.equal(presentKey('fixed', '2026-12-22'), 'fixed');
 });

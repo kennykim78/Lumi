@@ -8,12 +8,14 @@ import { dayIndex } from '../engine/element.js';
 const SETS = ['a', 'b'];
 export const friendSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
 /**
- * Advice sentences have three wordings: the key itself, `.w2` and `.w3`. The day picks one, so the
- * same answers do not bring the same advice two days in a row. Shared by the talk plays.
+ * Advice sentences have several wordings: the key itself, then `.w2`, `.w3` and so on. The day picks
+ * one, so the same answers do not bring the same advice again soon. Shared by the talk plays:
+ * friend, presentation and exam have WEEK wordings, the lover chat has three.
  */
-const wordings = key => [key, `${key}.w2`, `${key}.w3`];
-export const dayWording = (key, when) => wordings(key)[((dayIndex(when) % 3) + 3) % 3];
-export const withWordings = keys => keys.flatMap(wordings);
+export const WEEK = 7;
+const wordings = (key, count) => Array.from({ length: count }, (_, i) => i ? `${key}.w${i + 1}` : key);
+export const dayWording = (key, when, count = 3) => wordings(key, count)[((dayIndex(when) % count) + count) % count];
+export const withWordings = (keys, count = 3) => keys.flatMap(key => wordings(key, count));
 /** Dice jobs `face.1` to `face.35`; five of them join the friend-kind job each day. */
 const JOBS = Array.from({ length: 35 }, (_, i) => i + 1);
 
@@ -24,7 +26,7 @@ const VARIED = [
   ...FRIEND_KINDS.map(kind => `kind.${kind}.face1`),
 ];
 /** The pack key to show on that day. */
-export const friendKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;
+export const friendKey = (key, when) => VARIED.includes(key) ? dayWording(key, when, WEEK) : key;
 export const TALK_LEVELS = Object.freeze([0, 1, 2, 3, 4]);
 export const GUESS = Object.freeze(['yes', 'no', 'unsure']);
 const STEPS = ['kind', 'talk', 'guess', 'dice', 'keep', 'result'];
@@ -48,7 +50,7 @@ const PACK_KEYS = [
   'opening', 'openingPlain', 'resultIntro', 'keptMine', 'head.aToB', 'head.bToA',
   'scoreNote', 'scoreUnknown', 'disagree', 'msg.0', 'msg.1', 'msg.2', 'msgPlain.0', 'msgPlain.1', 'msgPlain.2', 'nudge',
   'title', 'end.me', 'end.even', 'end.friend', 'head.today', 'today.up', 'today.even', 'today.down', 'messagesNote', 'again',
-  ...withWordings(VARIED),
+  ...withWordings(VARIED, WEEK),
 ];
 export function friendPackReady(pack) {
   return !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
