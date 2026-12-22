@@ -9,6 +9,7 @@ import { spotlight } from '../art/mind.js';
 import { crowned } from '../art/stage.js';
 import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
+import { openSheet } from './sheet.js';
 import { boxIcon, burstArt, callIcon, closedBox, coverArt, howArt, knownBox, pileArt, specialArt, wonArt } from './surprise-box-art.js';
 
 const COUNT_WORDS = 10;
@@ -84,11 +85,16 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     return node;
   };
   const button = (screen, className, text, fn) => onTap(screen, el('button', className, text), fn);
-  const show = ({ title = t('title'), tag = countTag(), back = showStart, moment = '', paint }) => shell.show({
-    title, tag, onBack: back,
-    /* data-moment picks how the pictures react (play-box.css); it never depends on what a box holds. */
-    paint(body, foot, screen) { body.className = 'body body--mid box-game'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
-  });
+  let resume = null;
+  /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
+  function show(options) {
+    const { title = t('title'), tag = countTag(), moment = '', paint, back = () => { resume = () => show(options); showStart(); } } = options;
+    shell.show({
+      title, tag, onBack: back,
+      /* data-moment picks how the pictures react (play-box.css); it never depends on what a box holds. */
+      paint(body, foot, screen) { body.className = 'body body--mid box-game'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
+    });
+  }
   function countTag() { return shell.countTag(players.length, t('people', { n: players.length })); }
   /** Where a player sits among those still in the round, from the one who started it. */
   const seatTag = seat => {
@@ -99,23 +105,20 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   /* Frames 119 and 120. */
   function showStart() {
-    state = null;
+    const again = resume;
+    resume = null;
     show({
       back: onBack,
       paint(body, foot, screen) {
         add(body, labelled(art(coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));
-        add(foot, button(screen, 'btn', t('start.go'), begin), button(screen, 'quiet', t('how.button'), () => openSheet(body, screen)));
+        const how = button(screen, 'quiet', t('how.button'), () => {
+          const list = add(el('ol', 'how'), ...howArt().map((icon, i) => add(drawn('li', '', icon), el('span', '', t(`how.${i + 1}`)))));
+          openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
+        });
+        add(foot, button(screen, 'btn', t('start.go'), begin),
+          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
-  }
-  function openSheet(body, screen) {
-    const dim = el('div', 'dim'), sheet = el('div', 'sheet'), list = el('ol', 'how');
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-label', t('how'));
-    howArt().forEach((icon, i) => add(list, add(drawn('li', '', icon), el('span', '', t(`how.${i + 1}`)))));
-    const done = button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); });
-    add(body, dim, add(sheet, el('h3', '', t('how')), list, done));
-    done.focus();
   }
 
   function begin() {
@@ -301,6 +304,8 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const { loser, boxes } = state.loss, own = chooser === loser;
     show({
       tag, moment: own ? 'pick' : 'hide',
+      // an own hand is private: Back passes the phone again
+      ...(own && { back: () => showHandover(chooser, tag, () => showLose(chooser, tag)) }),
       paint(body, foot, screen) {
         const nodes = boxes.map((kind, i) => (own ? known(kind, i) : drawn('button', '', closedBox(i))));
         if (!own) nodes.forEach((node, i) => node.setAttribute('aria-label', t('box.nth', { n: i + 1 })));

@@ -11,7 +11,7 @@ import { CLOCK_ART, doubtArt, MOON_ART, pairArt, winArt } from './mafia-day-art.
  * @param {{ ending: object, onOtherGame: (() => void) | null }} options `ending` as in bomb.js, all of it optional
  */
 export function openMafiaEnd(kit, state, { ending, onOtherGame }) {
-  const { shell, t, seats, name, el, drawn, add, labelled, head, button, faceName, countTag, showStart } = kit;
+  const { shell, t, seats, name, el, drawn, add, labelled, head, button, faceName, countTag, showStart, leave } = kit;
   const { winner, roles, out, nights, votes } = summary(state);
   const total = seats.length;
   const isMafia = seat => roles[seat] === 'mafia';
@@ -42,7 +42,7 @@ export function openMafiaEnd(kit, state, { ending, onOtherGame }) {
     const capped = votes.at(-1)?.round === MAX_ROUNDS && alive.filter(isMafia).length * 2 < alive.length;
     const doctor = seats.some(seat => roles[seat] === 'doctor');
     shell.show({
-      title: t('end.title'), tag: countTag(total), onBack: showStart,
+      title: t('end.title'), tag: countTag(total), onBack: leave(showRoles),
       paint(body, foot, screen) {
         const town = winner === 'citizens';
         const art = town ? winArt(['citizen', doctor ? 'doctor' : 'citizen', 'detective']) : winArt([null, null, 'mafia']);

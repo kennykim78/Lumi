@@ -488,6 +488,31 @@ test('Back on the ranking pages steps back and never starts the game over', () =
   assert.equal(s.heading(), first);
 });
 
+test('Back to the start keeps the game and its photos; a new game lets the photos go', () => {
+  const RESUME = '하던 놀이를 이어서 할게요', s = open();
+  s.tap('놀이 방법 보기');
+  s.back();
+  assert.equal(s.cls('sheet').length, 0);
+  assert.equal(s.exits.length, 0);
+  begin(s);
+  s.card();
+  const input = s.shell.root.all(n => n.tagName === 'input')[0];
+  input.files = [{ type: 'image/png' }];
+  input.listeners.change();
+  s.tap('이 사진을 넣을게요!');
+  s.back();
+  assert.equal(s.revoked.length, 0);
+  s.tap(RESUME);
+  assert.equal(s.heading(), '서연 님 차례예요');
+  s.back();
+  s.tap('내 카드를 만들게요!');
+  assert.deepEqual(s.revoked, ['blob:photo']);
+  s.back();
+  s.tap(RESUME);
+  s.tap('내 카드를 만들게요!');
+  assert.equal(s.heading(), '지우 님 차례예요', 'the new game, not the left one');
+});
+
 test('very narrow phones have their own columns', () => {
   const css = read('../../../public/assets/play-ideal.css');
   assert.match(css, /@media \(max-width: 300px\)[\s\S]*\.pics--3 \{ grid-template-columns: 1fr 1fr/);

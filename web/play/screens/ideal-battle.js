@@ -23,12 +23,15 @@ const STAR = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"
  */
 export function openIdealBattle(kit, state, { ending, onOtherGame, random, storage, seed }) {
   const { shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap, button,
-    countTag, showStart, showTurn } = kit;
+    countTag, showStart, leave, showTurn } = kit;
   const total = seats.length;
-  const show = ({ title = t('title'), tag = null, night = false, back = showStart, moment = '', paint }) => shell.show({
-    title, tag, night, onBack: back,
-    paint(body, foot, screen) { body.className = 'body body--mid ideal'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
-  });
+  function show(options) {
+    const { title = t('title'), tag = null, night = false, back = leave(() => show(options)), moment = '', paint } = options;
+    shell.show({
+      title, tag, night, onBack: back,
+      paint(body, foot, screen) { body.className = 'body body--mid ideal'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
+    });
+  }
   const tagOf = (seat, at, all) => whoTag({ doc, t: part, name: name(seat), seat, at, total: all });
   const rankText = (row, rows) => t(rows.filter(other => other.rank === row.rank).length > 1 ? 'rank.tie' : 'rank.one', { rank: row.rank });
 
@@ -151,9 +154,9 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random, stora
   /* Frame 82, once per pair. */
   function showMutual(pairs, i) {
     const rows = dealRanking(state, pack.buckets, random, createLines({ game: pack.game, storage, seed }));
-    const ranks = () => showRank(rows, 1, false, pairs.length ? () => page(pairs.length - 1) : showStart);
+    const ranks = () => showRank(rows, 1, false, pairs.length ? () => page(pairs.length - 1) : undefined);
     const page = at => show({
-      tag: countTag(), back: at ? () => page(at - 1) : showStart, moment: 'win',
+      tag: countTag(), back: at ? () => page(at - 1) : undefined, moment: 'win',
       paint(body, foot, screen) {
         const [a, b] = pairs[at];
         add(body, drawn('div', 'art', endArt('heart', [faceName(a), faceName(b)])),

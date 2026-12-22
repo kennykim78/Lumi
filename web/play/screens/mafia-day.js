@@ -18,7 +18,7 @@ const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true
  * @param {{ onNight: (state: object) => void, onOver: (state: object) => void }} then
  */
 export function openDay(kit, start, { onNight, onOver }) {
-  const { shell, pack, parts, t, p, seats, name, el, drawn, add, labelled, head, button, faceName, random, countTag, showTurn, showPass, nameButton, noteIn, showStart, line, doc } = kit;
+  const { shell, pack, parts, t, p, seats, name, el, drawn, add, labelled, head, button, faceName, random, countTag, showTurn, showPass, nameButton, noteIn, leave, line, doc } = kit;
   let state = start, clue = null;
   const day = state.round + 1, noon = t(`noon.${day}`);
   const living = () => seats.filter(seat => !state.out.some(gone => gone.id === seat));
@@ -27,7 +27,7 @@ export function openDay(kit, start, { onNight, onOver }) {
     const box = drawn('div', 'clue', CLUE_ART);
     return add(box, el('p', '', t(`clue.${clue.kind}`, { names: namesOf(clue.ids) })));
   };
-  const showOpen = (title, count, paint) => shell.show({ title, tag: countTag(count), onBack: showStart, paint });
+  const showOpen = (title, count, paint) => shell.show({ title, tag: countTag(count), onBack: leave(() => showOpen(title, count, paint)), paint });
 
   /* Frames 45, 52 and 55. */
   function showMorning() {
@@ -57,16 +57,17 @@ export function openDay(kit, start, { onNight, onOver }) {
     const voters = living(), ballots = {};
     const turn = at => {
       const seat = voters[at], place = { among: voters, night: false };
-      showPass(noon, seat, () => ask(seat, place, ballot => {
+      showPass(noon, seat, () => ask(seat, { ...place, back: () => turn(at) }, ballot => {
         ballots[seat] = ballot;
         if (at + 1 < voters.length) return turn(at + 1);
         state = resolveVote(state, ballots);
-        showDrum({
-          shell, pack: parts, title: noon, line: t('drum.line'), openLabel: t('drum.open'), onBack: showStart, doc,
-          onOpen: state.phase === 'revote' ? showTie : showResult,
-        });
+        drum();
       }), place);
     };
+    const drum = () => showDrum({
+      shell, pack: parts, title: noon, line: t('drum.line'), openLabel: t('drum.open'), onBack: leave(drum), doc,
+      onOpen: state.phase === 'revote' ? showTie : showResult,
+    });
     turn(0);
   }
 
@@ -95,7 +96,7 @@ export function openDay(kit, start, { onNight, onOver }) {
       add(body, drawn('div', 'art', doubtArt(84)), ask,
         grid(screen, dayTargets(state, seat), to => (to === trust ? note(t('same.person')) : done({ trust, suspect: to }))));
       add(foot, button(screen, 'quiet', t('suspect.none'), () => done({ trust, suspect: null })));
-    }, place);
+    }, { ...place, back: () => showTrust(seat, place, done) });
   }
 
   const showTie = () => vote(showAgain);

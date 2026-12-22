@@ -396,7 +396,7 @@ test('frame 53: one more round after a tie, and only one', () => {
   assert.equal(s.heading(), '세 표씩 똑같아요!');
   assert.doesNotMatch(s.body(), /또 똑같아요|오늘은 아무도/);
   s.cls('back')[0].click();
-  assert.equal(s.heading(), '이 안에 마피아가 있어요');
+  assert.equal(s.heading(), `${names[0]} 님 차례예요`);
 
   const again = dealt();
   night(again.s, names, (_, options) => options[0]);
@@ -414,6 +414,61 @@ test('frame 53: one more round after a tie, and only one', () => {
   assert.match(out.s.body(), new RegExp(`^${c1} 님은 마피아가 아니었어요\\|.*5표$`));
   const wrong = pack.buckets['day-out'].items.filter(i => WRONG_LINES.includes(i.n)).map(i => i.text.replace('{name}', c1));
   assert.ok(wrong.some(text => out.s.body().includes(text)));
+});
+
+test('Back: a private screen goes to its handover, a choice made stays made, and the game can be taken up again', () => {
+  const RESUME = '하던 놀이를 이어서 할게요', s = open(), names = NAMES.slice(0, 6);
+  const back = () => s.cls('back')[0].click();
+  s.tap('놀이 방법 보기');
+  assert.equal(s.cls('btn').length, 1, 'only the picture is behind the sheet');
+  back();
+  assert.equal(s.cls('sheet').length, 0);
+  assert.equal(s.heading(), '이 안에 마피아가 있어요');
+  assert.equal(s.backs.length, 0);
+  s.tap('시작할게요!');
+  s.tap('건너뛸게요');
+  s.cls('btn')[0].click();
+  s.press();
+  const role = s.heading();
+  back();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  assert.ok(!s.body().includes(role));
+  back();
+  assert.equal(s.heading(), '이 안에 마피아가 있어요');
+  s.tap(RESUME);
+  for (const name of names) { receive(s, name); s.press(); s.release(); s.tap('다 봤어요'); }
+
+  receive(s, '지우');
+  const ask = s.heading();
+  back();
+  receive(s, '지우');
+  assert.equal(s.heading(), ask, 'the same question');
+  s.cls('name')[0].click();
+  const picked = s.body();
+  back();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  s.cls('btn')[0].click();
+  assert.equal(s.body(), picked, 'no second choice');
+  s.tap('다 봤어요');
+  night(s, names.slice(1), (_, options) => options[0]);
+  const morning = s.body();
+  back();
+  s.tap(RESUME);
+  assert.equal(s.body(), morning, 'the same clue');
+  s.cls('btn')[0].click();
+  receive(s, '지우');
+  s.cls('name')[0].click();
+  assert.equal(s.heading(), '누가 마피아 같나요?');
+  back();
+  assert.equal(s.cls('name').length, 5);
+  back();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  back();
+  s.tap('시작할게요!');
+  back();
+  assert.doesNotMatch(s.body(), /님 차례예요/);
+  s.tap(RESUME);
+  assert.equal(s.heading(), '어두운 밤,\n마피아가 찾아왔어요', 'the new game, not the left one');
 });
 
 test('a tied player who taps their own name chooses again; three tied names', () => {
@@ -558,7 +613,7 @@ test('a day on which no clue is left: no box, no button to read it again', () =>
   const paintOn = paint => { body = el('div'); foot = el('div'); paint(body, foot, {}); };
   openDay({
     shell: { show: ({ paint }) => paintOn(paint) }, pack, parts, seats: ids, name: id => NAMES[id], faceName: () => 'heart', random, el, add,
-    t: key => key, p: key => key, countTag: () => null, doc: null, showStart() {}, labelled: node => node, noteIn: () => () => {},
+    t: key => key, p: key => key, countTag: () => null, doc: null, leave: () => () => {}, labelled: node => node, noteIn: () => () => {},
     drawn: (tag, cls) => el(tag, cls), head: (...words) => el('div', 'h', words.join('|')),
     button: (_, cls, words, fn) => { const b = el('button', cls, words); b.addEventListener('click', fn); return b; },
     nameButton: () => el('button', 'name'), showPass: (_, __, next) => next(), showTurn: (_, __, paint) => paintOn(paint),
