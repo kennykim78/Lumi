@@ -5296,3 +5296,40 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   #app .room-waiting [data-region="qr"] canvas { display: block; max-width: 100%; height: auto; }
   #app .join-form [data-role="birth"] { font-size: var(--type-h2-size) !important; }
 }
+
+/* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).
+   그림은 모두 --mascot-* 색 이름으로 그려져 있어 마크업을 고치지 않고 색 이름으로 눈·몸을 고른다.
+   눈 = 잉크색 동그라미(달은 이미 감은 눈이라 꾸벅임). 움직임 줄이기를 켜면 전부 멈춘다. */
+@media (prefers-reduced-motion: no-preference) {
+  svg circle[fill^="var(--mascot-"][fill$="-ink)"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite;
+  }
+  svg:has(> [fill="var(--mascot-moon-body)"]) { transform-origin: 50% 90%; animation: art-nod 5.5s ease-in-out infinite; }
+  svg:has(> [fill="var(--mascot-cloud-body)"]) { transform-origin: 50% 100%; animation: art-sway 3.8s ease-in-out infinite; }
+  svg:has(> [fill="var(--mascot-heart-body)"]) { transform-origin: center; animation: art-beat 2.4s ease-in-out infinite; }
+  svg:has(> [fill="var(--mascot-block-body)"]) { transform-origin: 50% 100%; animation: art-peek 5.5s ease-in-out infinite; }
+  svg:has(> [fill="var(--mascot-sun-body)"]) { transform-origin: 50% 100%; animation: art-hop 2.6s ease-in-out infinite; }
+  /* 홈의 해와 네 칸 그림은 span 으로 그려져 있다. 눈 = 4·5px 잉크 동그라미. */
+  span[style*="width:4px;height:4px;border-radius:50%;background:var(--mascot-"][style*="-ink)"],
+  span[style*="width:5px;height:5px;border-radius:50%;background:var(--mascot-"][style*="-ink)"] {
+    animation: art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite;
+  }
+  span:has(> [style*="background:var(--mascot-moon-body)"]) { transform-origin: 50% 90%; animation: art-nod 5.5s ease-in-out infinite; }
+  span:has(> [style*="background:var(--mascot-cloud-body)"]) { transform-origin: 50% 100%; animation: art-sway 3.8s ease-in-out infinite; }
+  span:has(> [style*="background:var(--mascot-heart-body)"]) { transform-origin: center; animation: art-beat 2.4s ease-in-out infinite; }
+  span:has(> [style*="background:var(--mascot-block-body)"]) { transform-origin: 50% 100%; animation: art-peek 5.5s ease-in-out infinite; }
+  span:has(> [style*="background:var(--mascot-sun-body)"]) { transform-origin: 50% 100%; animation: art-hop 2.6s ease-in-out infinite; }
+  /* 그림 파일·주사위·카드 뒷면. transform 은 뒤집기·굴리기가 쓰므로 rotate 만 건드린다. */
+  #app .v2-art-die, #app .v2-art-card-image, #app .v2-art-board-back { animation: art-rock 4s ease-in-out infinite; }
+  #app .v2-art-zodiac { animation: art-rock 2.8s ease-in-out infinite; }
+}
+@keyframes art-rock { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
+@keyframes art-blink { 0%, 92%, 100% { scale: 1 1; } 96% { scale: 1 .1; } }
+@keyframes art-look { 0%, 30%, 100% { translate: 0; } 38%, 55% { translate: -2px; } 63%, 85% { translate: 1.5px; } }
+@keyframes art-nod { 0%, 55%, 100% { transform: none; } 70% { transform: rotate(7deg) translateY(3%); } 78% { transform: rotate(5deg) translateY(2%); } 86% { transform: rotate(-2deg); } }
+@keyframes art-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-2%); } }
+@keyframes art-beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.09); } 35% { transform: scale(.98); } }
+@keyframes art-peek { 0%, 40%, 100% { transform: none; } 50%, 62% { transform: translateY(30%); } 74% { transform: translateY(12%) rotate(-7deg); } 86% { transform: translateY(-3%) rotate(3deg); } }
+@keyframes art-hop { 0%, 55%, 100% { transform: none; } 10% { transform: scale(1.05, .94); } 28% { transform: translateY(-10%) scale(.98, 1.03); } 46% { transform: scale(1.03, .97); } }
