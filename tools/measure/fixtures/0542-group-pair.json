@@ -3,6 +3,18 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "        if (still) sayDeleteSyncFailed(still);\n",
+        "        if (still) toast(t(still.messageKey));\n"
+      ],
+      [
+        "        const again = await retryDeleteSync(notice.failed).catch(() => ({ failed: notice.failed }));\n",
+        "        const again = await retryDeleteSync(notice.failed).catch(() => null);\n"
+      ],
+      [
+        "  sayDeleteSyncFailed(notice);\n}\n\n/* A retry that fails again offers retry again. */\nfunction sayDeleteSyncFailed(notice) {\n",
+        ""
+      ],
+      [
         "      if (isError(room)) { // only a gone room gets past the check above\n        handle.stop();\n        clearActiveParty();\n        replaceWithExpiredRoom(slot.closest?.('section') ?? slot);\n        return;\n      }\n      if (retryHadFocus) moduleHost.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n",
         "      if (!room || isError(room) || !Array.isArray(room.members)) return;\n"
       ],
@@ -171,7 +183,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "2ec341f7d9d942ef607740632b1ac05b7e5b7a5cb425ec753204a96cdf4bb9c8"
+    "afterSha256": "d8425e86389fca7897fd9819b81fa884b8316e6453fec58c2f418483b0ada3b2"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -432,5 +444,33 @@
       ]
     ],
     "afterSha256": "7897e7c78398060a297b4371651c89dac6093f636493997892086506387a94c8"
+  },
+  "web/todayTool.js": {
+    "beforeSha256": "151b893b1ed36ef7461f9d2b92635937ab15ef4d2a8cec2ae71cfe879e9f367a",
+    "reverse": [
+      [
+        "      keyboardRun = typeof document !== 'undefined' && [act, surface].includes(document.activeElement);\n",
+        ""
+      ],
+      [
+        "      if (!toNext.hidden) refocus();\n    };\n    let keyboardRun = false;\n    /* The control that ran the tool is hidden or removed, so focus moves to the next button. */\n    const refocus = () => {\n      if (keyboardRun && typeof document !== 'undefined' && document.activeElement === document.body) toNext.focus?.({ preventScroll: true });\n",
+        ""
+      ],
+      [
+        "          setTimeout(() => { action.hidden = false; toNext.hidden = false; refocus(); }, 900);\n",
+        "          setTimeout(() => { action.hidden = false; toNext.hidden = false; }, 900);\n"
+      ]
+    ],
+    "afterSha256": "95cc7abbeb1df5e5edd4dc8b08f5294049bac302f3609f4b2444f990ee315221"
+  },
+  "web/screens/v2-today-steps.js": {
+    "beforeSha256": "14c665829916a46c392a159545b76cdcbfd4a5739674ee23a4abd0e8a242ccb2",
+    "reverse": [
+      [
+        "      retry.addEventListener('click', () => {\n        body.replaceChildren();\n        mountSteps().then(() => {\n          const next = body.querySelector?.('[data-act=\"v2-pack-retry\"]') || head;\n          if (next === head) head.setAttribute('tabindex', '-1');\n          next.focus?.({ preventScroll: true });\n        });\n      });\n",
+        "      retry.addEventListener('click', () => { body.replaceChildren(); mountSteps(); });\n"
+      ]
+    ],
+    "afterSha256": "dd4f19a67eda26fa973e7799f6060f08c15a43cca9a800afc9f37d74151cef21"
   }
 }

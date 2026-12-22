@@ -611,7 +611,14 @@ export function renderV2TodaySteps(person, when, query = '') {
       retry.className = 'btn btn--ghost tap';
       retry.setAttribute('data-act', 'v2-pack-retry');
       retry.textContent = t('common.retry');
-      retry.addEventListener('click', () => { body.replaceChildren(); mountSteps(); });
+      retry.addEventListener('click', () => {
+        body.replaceChildren();
+        mountSteps().then(() => {
+          const next = body.querySelector?.('[data-act="v2-pack-retry"]') || head;
+          if (next === head) head.setAttribute('tabindex', '-1');
+          next.focus?.({ preventScroll: true });
+        });
+      });
       body.appendChild(retry);
       const home = document.createElement('a');
       home.className = 'v2-step__home-link v2-pack-home';

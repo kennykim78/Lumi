@@ -145,7 +145,7 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
         react.appendChild(meaning); react.appendChild(action);
         if (!restoring) {
           setTimeout(() => { meaning.hidden = false; }, 400);
-          setTimeout(() => { action.hidden = false; toNext.hidden = false; }, 900);
+          setTimeout(() => { action.hidden = false; toNext.hidden = false; refocus(); }, 900);
         }
         paired = true;
         die.face.textContent = diceAnimal(reaction.branch);
@@ -215,9 +215,16 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
          저장하는 이유는 **「같은 날 다시 열었을 때 같은 장면」 하나뿐**이다(§1 ★). */
       if (!restoring && !saved) saveTool();
       onOpened(r, restoring);
+      if (!toNext.hidden) refocus();
+    };
+    let keyboardRun = false;
+    /* The control that ran the tool is hidden or removed, so focus moves to the next button. */
+    const refocus = () => {
+      if (keyboardRun && typeof document !== 'undefined' && document.activeElement === document.body) toNext.focus?.({ preventScroll: true });
     };
     const runTool = () => {
       if (toolBusy || toolOpened) return;
+      keyboardRun = typeof document !== 'undefined' && [act, surface].includes(document.activeElement);
       saveTool();
       if (!isDice) {
         if (flag('v2Art')) {

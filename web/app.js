@@ -8042,13 +8042,18 @@ async function reportDeleteSync() {
   try { r = await flushDeleteSync(); } catch { return; }   // 걷다가 터져도 삭제 흐름은 이미 끝났다
   const notice = deleteSyncNotice(r);                      // ★말할지 말지는 순수 함수가 정한다
   if (!notice) return;                                     // 성공 = 지금과 같다(조용하다)
+  sayDeleteSyncFailed(notice);
+}
+
+/* A retry that fails again offers retry again. */
+function sayDeleteSyncFailed(notice) {
   toast(t(notice.messageKey), {
     action: {
       label: t(notice.actionKey),
       onAct: async () => {
-        const again = await retryDeleteSync(notice.failed).catch(() => null);
+        const again = await retryDeleteSync(notice.failed).catch(() => ({ failed: notice.failed }));
         const still = deleteSyncNotice(again);
-        if (still) toast(t(still.messageKey));
+        if (still) sayDeleteSyncFailed(still);
       },
     },
   });
