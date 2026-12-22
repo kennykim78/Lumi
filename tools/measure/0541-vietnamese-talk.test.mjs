@@ -24,7 +24,11 @@ test('0541 reverses only the two Vietnamese i18n subtrees without mutation', () 
   const previous = beforeVietnameseTalk('i18n/vi.json', current);
   assert.deepEqual(previous, JSON.parse(beforeVietnameseTalk('i18n/vi.json', source)));
   assert.deepEqual(current, snapshot);
-  for (const key of Object.keys(current).filter(key => !['v2friendtalk', 'v2grouptalk'].includes(key))) assert.deepEqual(previous[key], current[key], key);
+  // Keys added after this layer are dropped by the 0542 layer before it.
+  const expected = structuredClone(current);
+  delete expected.people.editTitle;
+  delete expected.people.editDuplicate;
+  for (const key of Object.keys(expected).filter(key => !['v2friendtalk', 'v2grouptalk'].includes(key))) assert.deepEqual(previous[key], expected[key], key);
 });
 
 test('0541 both loaders isolate Vietnamese and Korean packs and retain Korean fallback', async () => {

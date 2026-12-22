@@ -8,6 +8,14 @@ export const groupPairRows = JSON.parse(readFileSync(new URL('./fixtures/0542-gr
 
 export function beforeGroupPair(file, source, { ifCurrent = false } = {}) {
   const row = groupPairRows[file];
+  if (row && typeof source !== 'string' && /^i18n\//.test(file)) {
+    // Older copy ledgers compare parsed JSON: drop the keys added after them.
+    if (source?.people?.editTitle === undefined && source?.people?.editDuplicate === undefined) return source;
+    const copy = structuredClone(source);
+    delete copy.people.editTitle;
+    delete copy.people.editDuplicate;
+    return copy;
+  }
   if (!row || typeof source !== 'string') return source;
   const text = source.replaceAll('\r\n', '\n'), digest = groupPairHash(text);
   if (digest === row.beforeSha256) return source;

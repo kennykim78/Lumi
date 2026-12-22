@@ -290,12 +290,18 @@ export function savePerson(input = {}, opts = {}) {
   const list = readAll();
   // 중복 판별: nickname+birth 동일(둘 다 정확히 일치). undefined nickname 은 '' 로 비교.
   const key = `${nickname || ''} ${birth}`;
-  const idx = list.findIndex((p) => `${p.nickname || ''} ${p.birth}` === key);
+  let idx = list.findIndex((p) => `${p.nickname || ''} ${p.birth}` === key);
+  // 이름을 바꾼 사람이 옛 이름의 결과에서 다시 저장되면 같은 사람이다(지금 이름 유지).
+  let renamed = false;
+  if (idx < 0 && birth && nickname) {
+    idx = list.findIndex((p) => p.birth === birth && (p.pastNames || []).includes(nickname));
+    renamed = idx >= 0;
+  }
 
   let saved;
   if (idx >= 0) {
     // 멱등 병합: 기존 id 유지, relation 갱신(새 값이 있을 때만).
-    saved = { ...list[idx], nickname, birth };
+    saved = { ...list[idx], nickname: renamed ? list[idx].nickname : nickname, birth };
     if (relation !== undefined) saved.relation = relation;
     list[idx] = saved;
   } else {
@@ -318,6 +324,65 @@ export function savePerson(input = {}, opts = {}) {
   });
 
   return saved;
+}
+
+/**
+ * 저장한 사람 수정(id·tags·birthHour 유지). savePerson 은 이름+생일로 병합하므로 수정에는 쓰지 않는다.
+ * 다른 사람의 이름+생일과 같아지면 아무것도 바꾸지 않는다(병합 금지).
+ * 옛 이름(pastNames)은 지난 모임을 계속 찾는 용도, 옛 생일(droppedBirths)은 pullMergeBirths 가
+ * 서버의 옛 값을 되살리지 않게 하는 용도 — 둘 다 로컬 전용.
+ * @param {string} id
+ * @param {{nickname?:string, birth?:string, relation?:string}} patch 생략한 값은 그대로 둔다.
+ * @returns {{person:SavedPerson}|{error:'missing'|'duplicate'}}
+ */
+export function updatePerson(id, patch = {}) {
+  const list = readAll().slice();
+  const idx = list.findIndex((p) => p && p.id === id);
+  if (idx < 0) return { error: 'missing' };
+
+  const current = list[idx];
+  const oldName = current.nickname || '';
+  const oldBirth = current.birth || '';
+  const nickname = patch.nickname != null ? String(patch.nickname) : oldName;
+  const birth = patch.birth != null ? String(patch.birth) : oldBirth;
+  const relation = normalizeRelation(patch.relation);
+
+  const changedKey = nickname !== oldName || birth !== oldBirth;
+  if (changedKey && list.some((p) => p && p.id !== id && (p.nickname || '') === nickname && (p.birth || '') === birth)) {
+    return { error: 'duplicate' };
+  }
+
+  const next = { ...current, nickname, birth };
+  if (relation !== undefined) next.relation = relation;
+  if (nickname !== oldName) {
+    const past = [...new Set([...(current.pastNames || []), oldName])].filter((n) => n && n !== nickname);
+    if (past.length > 0) next.pastNames = past;
+    else delete next.pastNames;
+  }
+  if (birth !== oldBirth) {
+    const dropped = [...new Set([...(current.droppedBirths || []), oldBirth])].filter((b) => hasFullBirth(b) && b !== birth);
+    if (dropped.length > 0) next.droppedBirths = dropped;
+    else delete next.droppedBirths;
+  }
+  list[idx] = next;
+  writeAll(list);
+
+  // 서버는 생일 없는 행을 받지 않는다(invalid_birth). 같은 id 로 upsert 한다.
+  if (birth) {
+    bestEffortSync('create', { ownerId: getAnonId(), id, nickname, birth, relation: next.relation });
+  }
+  return { person: { ...next } };
+}
+
+/**
+ * 지난 모임에서 이 사람을 찾을 이름들. 옛 이름을 지금 다른 저장한 사람이 쓰면 그 사람 것으로 본다.
+ * @param {SavedPerson} person
+ * @param {SavedPerson[]} [people]
+ * @returns {string[]}
+ */
+export function historyNames(person, people = listPeople()) {
+  const taken = new Set(people.filter((p) => p && p.id !== person.id).map((p) => p.nickname));
+  return [person.nickname, ...(person.pastNames || []).filter((n) => !taken.has(n))].filter(Boolean);
 }
 
 /** 태그 배열 정규화: 화이트리스트 교집합·중복 제거(입력 순서 보존). @param {*} tags @returns {string[]} */
@@ -450,6 +515,14 @@ async function postAction(action, body) {
  * @returns {Promise<{token:string}|{error:string, message?:string}>}
  */
 export function requestInviteToken(personId) {
+  // 새로 초대하면 예전에 지운 생일도 다시 받는다.
+  const list = readAll().slice();
+  const idx = list.findIndex((p) => p && p.id === personId && p.droppedBirths);
+  if (idx >= 0) {
+    const { droppedBirths, ...rest } = list[idx];
+    list[idx] = rest;
+    writeAll(list);
+  }
   return postAction('invite', { ownerId: getAnonId(), personId });
 }
 
@@ -490,7 +563,8 @@ export async function pullMergeBirths() {
     const server = serverById.get(local.id);
     if (!server) continue;
     // birth 해상도 상승만: 로컬 부분(L1/L2) → 서버 완전 생일. birth 외 필드는 로컬 보존.
-    if (hasFullBirth(server.birth) && !hasFullBirth(local.birth)) {
+    // 수정 화면에서 지운 생일은 서버에 남아 있어도 되살리지 않는다.
+    if (hasFullBirth(server.birth) && !hasFullBirth(local.birth) && !(local.droppedBirths || []).includes(server.birth)) {
       list[i] = { ...local, birth: String(server.birth) };
       merged++;
       changed = true;

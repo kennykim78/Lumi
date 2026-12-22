@@ -2919,8 +2919,12 @@ html:has(.onboarding-profile .onb-dock) {
 .person-detail-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-md);
 }
+.person-detail-head > .stack { min-width: 0; overflow-wrap: anywhere; }
+.person-detail-head > .person-edit-btn { margin-left: auto; }
+.person-edit-btn { flex: none; padding-inline: var(--space-md); }
 
 /* 상세 헤더 부제(comp 4d "친구 · 말띠") — 관계 칩 + 띠 칩 가로 배열. */
 .person-detail-head__sub {

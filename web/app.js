@@ -119,7 +119,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
@@ -6927,12 +6927,14 @@ function personInitial(name) {
  * ★ family 미추가(이번 스코프) — relation ENUM 은 기존 friend/partner/work/group 만(save.php 무변경).
  * ★ 프라이버시: 태그·생시는 setPersonLocalFields(로컬 전용 · 서버/공유/GA4 미유입). 저장 후 상세 진입.
  * @param {() => void} onDone 취소/저장으로 폼을 닫을 때 호출
+ * opts.person 이 있으면 수정 모드 — 값을 채워 열고 updatePerson(id)으로 저장한다.
  * @returns {HTMLElement}
  */
 function peopleAddForm(onDone, opts = {}) {
+  const person = opts.person || null;
   const section = el('section', 'people-add-form');
   const header = el('header', 'people-add__header');
-  const title = el('h2', 't-h2', t('people.addTitle'));
+  const title = el('h2', 't-h2', t(person ? 'people.editTitle' : 'people.addTitle'));
   title.id = 'people-add-title';
   const closeBtn = el('button', 'btn btn--ghost tap', t('common.close'));
   closeBtn.type = 'button';
@@ -6957,7 +6959,11 @@ function peopleAddForm(onDone, opts = {}) {
     hourOptions: buildHourOptions(),
     pickerLabels: buildBirthPickerLabels(),
     pickerFoldOnDone: true,
+    ...(person && typeof person.birthHour === 'number' ? { hourValue: person.birthHour } : {}),
   });
+  if (person) input.fill({ birth: person.birth || '', nickname: person.nickname || '' });
+  // 생일 칸을 건드리지 않았으면 저장된 값을 그대로 둔다(연도만 있는 생일 · 그 사이 pull-merge 된 생일 보존).
+  const birthText0 = person ? input.readEntry().text : '';
   // RC40: 이름 우선은 이 호출부만. 공용 BirthInput의 기본 DOM/읽기 순서는 유지한다.
   const nicknameField = input.el.querySelector('input:not([inputmode])').closest('label');
   input.el.prepend(nicknameField);
@@ -6965,6 +6971,8 @@ function peopleAddForm(onDone, opts = {}) {
   const hourField = hourSelect.closest('label');
   hourField.prepend(el('span', 'field__label', t('birth.hourLabel')));
   hourSelect.options[0].textContent = t('saju.hourUnknown'); // 표시만: 미선택 값 ''/readHour null은 그대로.
+  let hourTouched = false;
+  hourSelect.addEventListener('change', () => { hourTouched = true; });
   scroll.appendChild(input.el);
 
   // relation 셀렉트 — ★ family 없음(기존 ENUM 만). 기본 friend.
@@ -6974,14 +6982,14 @@ function peopleAddForm(onDone, opts = {}) {
   for (const opt of personRelationOptions()) {
     const o = el('option', undefined, opt.label);
     o.value = opt.value;
-    if (opt.value === 'friend') o.selected = true;
+    if (opt.value === (person?.relation || 'friend')) o.selected = true;
     relSelect.appendChild(o);
   }
   relField.appendChild(relSelect);
   scroll.appendChild(relField);
 
-  // L1 성향 태그(로컬 전용) — 신규 사람이라 로컬 Set 수집 후 저장 시 setPersonLocalFields.
-  const selectedTags = new Set();
+  // L1 성향 태그(로컬 전용) — Set 수집 후 저장 시 setPersonLocalFields.
+  const selectedTags = new Set(person?.tags || []);
   const tagsWrap = el('section', 'stack--tight stack');
   tagsWrap.appendChild(el('span', 'field__label', t('signal.tags.title')));
   tagsWrap.appendChild(el('p', 't-caption t-muted', t('signal.tags.note')));
@@ -6989,7 +6997,8 @@ function peopleAddForm(onDone, opts = {}) {
   for (const tag of PERSON_TAGS) {
     const chip = el('button', 'btn btn--ghost tap', t('signal.tag.' + tag));
     chip.type = 'button';
-    chip.setAttribute('aria-pressed', 'false');
+    chip.setAttribute('aria-pressed', String(selectedTags.has(tag)));
+    if (selectedTags.has(tag)) chip.classList.add('is-selected');
     chip.addEventListener('click', () => {
       if (selectedTags.has(tag)) {
         selectedTags.delete(tag);
@@ -7011,8 +7020,9 @@ function peopleAddForm(onDone, opts = {}) {
   input.el.addEventListener('input', () => { note.hidden = true; }); // 0362 F3 — 칸 입력 때 노트 숨김
   scroll.appendChild(note);
 
-  const saveBtn = el('button', 'btn btn--primary btn--block tap', t('people.addSave'));
+  const saveBtn = el('button', 'btn btn--primary btn--block tap', t(person ? 'common.save' : 'people.addSave'));
   saveBtn.type = 'button';
+  if (person) note.setAttribute('role', 'alert');
 
   const cancelBtn = el('button', 'btn btn--ghost tap', t('common.cancel'));
   cancelBtn.type = 'button';
@@ -7022,22 +7032,50 @@ function peopleAddForm(onDone, opts = {}) {
   section.appendChild(dock);
 
   saveBtn.addEventListener('click', () => {
-    const { birth, nickname } = input.read();
-    const nm = (nickname || '').trim();
+    const read = input.read();
+    const nm = (read.nickname || '').trim();
+    const birthText = person ? input.readEntry().text : '';
+    const keepBirth = !!person && birthText === birthText0;
+    const birth = keepBirth ? person.birth || '' : read.birth;
+    // 수정 중 덜 친 생일은 조용히 지우지 않고 알려 준다.
+    const unfinished = !!person && !keepBirth && !birth && !!birthText.trim();
     // 이름·생일 중 최소 1개(빈 저장 방지).
-    if (!nm && !birth) {
+    if (!nm && !birth && !unfinished) {
       note.hidden = false;
       note.textContent = t('people.addNeedInput');
       return;
     }
     // 생일 입력했으면 유효성 검사(미래·비정상 연도 차단).
-    if (birth && !input.isValid()) {
+    if (unfinished || (!keepBirth && birth && !input.isValid())) {
       if (input.validate() === 'error') { note.hidden = true; note.textContent = ''; return; } // 0362 F3 — 인라인이 선 갈래는 노트 0
       note.hidden = false;
       note.textContent = t(birthNoteKey(birth)); // C199 — 사유별
       return;
     }
     note.hidden = true;
+    if (person) {
+      const result = updatePerson(person.id, {
+        nickname: nm, ...(keepBirth ? {} : { birth }),
+        // 관계가 없던 사람은 고르지 않았으면 비워 둔다.
+        relation: person.relation || relSelect.value !== 'friend' ? relSelect.value : undefined,
+      });
+      if (result.error === 'duplicate') {
+        note.hidden = false;
+        note.textContent = t('people.editDuplicate');
+        note.scrollIntoView?.({ block: 'nearest' });
+        return;
+      }
+      if (!result.error) {
+        const local = { tags: [...selectedTags] };
+        const hour = input.readHour();
+        if (hourTouched) local.birthHour = typeof hour === 'number' ? hour : null;
+        setPersonLocalFields(person.id, local);
+        invalidateEngineCache(); // 결과 memo 키는 id 기준이라 바뀐 생일·이름이 남지 않게 비운다.
+        opts.onSaved(result.person);
+      }
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
     // 저장(로컬 진실원 + best-effort 서버). relation 은 ENUM 화이트리스트만(family 없음).
     const saved = savePerson({ nickname: nm, birth: birth || '', relation: relSelect.value });
     // L1 태그 · L4 생시 = 로컬 전용(setPersonLocalFields · 서버/공유/GA4 미유입).
@@ -7068,17 +7106,20 @@ function peopleAddForm(onDone, opts = {}) {
  */
 // Set while moving to a just-added person: the button that opened the sheet is gone there, so focus moves on arrival.
 let focusAddedPerson = null;
-function openAddPersonSheet() {
+/* edit = { person, onClose(saved) } — 있으면 같은 시트를 수정 모드로 연다(이동 없음). */
+function openAddPersonSheet(edit = null) {
   let savedId = null;
   let form;
   const controller = bottomSheet({
     content: (close) => {
       form = peopleAddForm(() => close('done'), {
+        person: edit?.person,
         onSaved: (saved) => { savedId = saved.id; }, // 이동은 onClose 로 연기(backGuard history.back 경합 방지)
       });
       return form;
     },
     onClose: () => {
+      if (edit) { edit.onClose(!!savedId); return; }
       if (!savedId) return;
       focusAddedPerson = savedId;
       location.hash = `#/people/${encodeURIComponent(savedId)}`;
@@ -7109,7 +7150,19 @@ function detailBackNav() {
   return nav;
 }
 
-function personDetailHeader(name, relation, band, birth) {
+/* 상세의 「수정」 버튼 — 저장 시트를 값이 채워진 채 연다. */
+function personEditButton(id, onClose) {
+  const btn = el('button', 'btn btn--ghost tap person-edit-btn', t('common.edit'));
+  btn.type = 'button';
+  btn.setAttribute('data-act', 'edit-person');
+  btn.addEventListener('click', () => {
+    const person = getPerson(id);
+    if (person) openAddPersonSheet({ person, onClose });
+  });
+  return btn;
+}
+
+function personDetailHeader(name, relation, band, birth, editButton) {
   const head = el('div', 'person-detail-head');
   head.appendChild(personAvatar(name, band, 'person-avatar--lg'));
   const col = el('div', 'stack--tight stack');
@@ -7123,6 +7176,7 @@ function personDetailHeader(name, relation, band, birth) {
     col.appendChild(sub);
   }
   head.appendChild(col);
+  if (editButton) head.appendChild(editButton);
   return head;
 }
 
@@ -7180,13 +7234,22 @@ function renderPersonDetail(id) {
     return wrap;
   }
 
-  const displayName = person0.nickname || t('people.anonymous');
   // GA4: 카테고리(relation)만 — 닉네임·생일·태그 미유입(PII 0).
   track('person_detail_view', { relation: person0.relation || 'none' });
 
-  // 화면 전체 재렌더(태그 토글·생시 추가·self 게이트 통과 시 재호출).
+  // 수정 시트가 닫힌 뒤: 저장했으면 다시 그리고, 포커스는 「수정」 버튼으로 돌려놓는다.
+  let focusEdit = false;
+  const focusEditButton = () => wrap.querySelector('[data-act="edit-person"]')?.focus({ preventScroll: true });
+  const onEditClosed = (saved) => {
+    if (!saved) { focusEditButton(); return; }
+    focusEdit = true;
+    draw();
+  };
+
+  // 화면 전체 재렌더(태그 토글·생시 추가·self 게이트 통과·수정 저장 시 재호출).
   const draw = () => {
-    const fresh = getPerson(decodedId) || person0; // 로컬 변경(태그·생시) 반영
+    const fresh = getPerson(decodedId) || person0; // 로컬 변경(태그·생시·수정) 반영
+    const displayName = fresh.nickname || t('people.anonymous');
     const level = resolutionOf(fresh);
     const rank = levelRank(level);
     wrap.replaceChildren();
@@ -7196,7 +7259,7 @@ function renderPersonDetail(id) {
     if (!self) {
       // comp 4d 는 self 있음 전제 — self 없음은 모듈 미사용(100% 기존 경로 그대로).
       wrap.appendChild(detailBackNav());
-      wrap.appendChild(personDetailHeader(displayName, fresh.relation, null, fresh.birth));
+      wrap.appendChild(personDetailHeader(displayName, fresh.relation, null, fresh.birth, personEditButton(decodedId, onEditClosed)));
       wrap.appendChild(resolutionLadderSection(fresh, level, () => { draw(); focusScreen(); }));
       if (rank < 3) wrap.appendChild(personCompleteInviteSection(fresh, displayName));
       wrap.appendChild(personTagsSection(fresh, (tag) => { draw(); wrap.querySelector(`[data-tag="${tag}"]`)?.focus({ preventScroll: true }); }));
@@ -7207,6 +7270,7 @@ function renderPersonDetail(id) {
       if (meet0) wrap.appendChild(meet0);
       // P3: 삭제는 여기(상세 하단·2단계 확인) — 목록 행에서 이동(행 클린·오탭 삭제 방지).
       wrap.appendChild(personDeleteSection(decodedId));
+      if (focusEdit) { focusEdit = false; setTimeout(focusEditButton, 0); }
       return;
     }
 
@@ -7260,6 +7324,10 @@ function renderPersonDetail(id) {
           }
         },
       });
+      // 상단 줄 오른쪽 빈 칸 자리에 「수정」.
+      moduleEl.querySelector('[data-act="back"]')?.parentElement?.lastElementChild
+        ?.replaceWith(personEditButton(decodedId, onEditClosed));
+      if (focusEdit && moduleEl.isConnected !== false) { focusEdit = false; setTimeout(focusEditButton, 0); }
       if (focusAddedPerson === decodedId) {
         focusAddedPerson = null;
         setTimeout(() => moduleEl.querySelector('[data-act="back"]')?.focus({ preventScroll: true }), 0);
@@ -7357,11 +7425,9 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
     };
   }
 
-  const nick = fresh.nickname;
-  const matches = nick
-    ? listHistory().filter((h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.includes(nick))
-    : [];
-  const meetups = !nick
+  const names = historyNames(fresh); // 지금 이름 + 수정 전 이름
+  const matches = listHistory().filter((h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.some((nm) => names.includes(nm)));
+  const meetups = !names.length
     ? null
     : matches.length === 0
       ? { emptyLabel: t('personDetail.meetupsEmpty'), rows: [] }
@@ -7369,7 +7435,7 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
           rows: matches.map((h) => ({
             title: h.date || t('history.detailTitle'),
             dateLabel: '',
-            scoreLabel: (Array.isArray(h.memberNicknames) ? h.memberNicknames.filter((nm) => nm !== nick) : []).join(', '),
+            scoreLabel: (Array.isArray(h.memberNicknames) ? h.memberNicknames.filter((nm) => !names.includes(nm)) : []).join(', '),
             band: 'good',
             href: `#/history/${encodeURIComponent(h.roomId)}`,
           })),
@@ -7579,10 +7645,10 @@ function historyPointsFor(a, b) {
 /* ③ 함께한 모임 — listHistory 에서 이 사람(닉네임) 이 참여한 스냅샷 매칭 → #/history/:roomId 링크.
  * 스냅샷은 표시명만 저장(생일·id 없음) → 닉네임으로만 매칭. 없으면 null(섹션 생략). */
 function personMeetupsSection(person) {
-  const nick = person.nickname;
-  if (!nick) return null; // 닉네임 없으면 스냅샷 매칭 불가(의도)
+  const names = historyNames(person); // 지금 이름 + 수정 전 이름
+  if (!names.length) return null; // 닉네임 없으면 스냅샷 매칭 불가(의도)
   const matches = listHistory().filter(
-    (h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.includes(nick)
+    (h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.some((nm) => names.includes(nm))
   );
   const section = el('section', 'stack--tight stack');
   section.appendChild(el('h2', 't-h2', t('personDetail.meetupsTitle')));
@@ -7598,7 +7664,7 @@ function personMeetupsSection(person) {
     const link = el('a', 'card person-card tap');
     link.href = `#/history/${encodeURIComponent(h.roomId)}`;
     link.appendChild(el('div', 'person-card__name t-label', h.date || t('history.detailTitle')));
-    const others = (h.memberNicknames || []).filter((nm) => nm !== nick);
+    const others = (h.memberNicknames || []).filter((nm) => !names.includes(nm));
     if (others.length) {
       link.appendChild(el('div', 'person-card__relation t-caption t-muted', others.join(', ')));
     }
@@ -8823,8 +8889,9 @@ async function buildHistoryReplay(snap) {
   const date = todayStr();
   const language = getLanguage();
   const byNick = new Map();
-  for (const p of listPeople()) {
-    if (p && p.birth && p.nickname) byNick.set(p.nickname, p);
+  const people = listPeople();
+  for (const p of people) {
+    if (p && p.birth) for (const name of historyNames(p, people)) byNick.set(name, p);
   }
   const recomputable = (Array.isArray(snap.topPairs) ? snap.topPairs : []).filter(
     (p) => byNick.has(p.a) && byNick.has(p.b)

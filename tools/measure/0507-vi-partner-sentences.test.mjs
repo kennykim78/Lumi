@@ -48,7 +48,7 @@ async function builders(locale, { source = app, knownPeople = [], cell } = {}) {
     todayStr: () => '2026-12-18', memo: (_key, compute) => compute(),
     // Unrelated detail header/history/chart dependencies are fixed for context comparisons.
     personInitial: name => name.slice(0, 1), personRelationLabel: relation => relation,
-    zodiacIndex: () => 0, historyPointsFor: () => [], sparkline: () => '',
+    zodiacIndex: () => 0, historyPointsFor: () => [], historyNames: person => [person.nickname].filter(Boolean),sparkline: () => '',
     personSparkTrendKey: () => '', listHistory: () => [], coupleLinkFor: id => '#/couple?p=' + id,
     dateChemiRows: () => ({ rows: [], publicRows: [], lockedCount: 0 }),
   };

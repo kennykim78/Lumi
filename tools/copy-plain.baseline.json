@@ -19514,6 +19514,8 @@
       "/people/delete": "label",
       "/people/addLabel": "label",
       "/people/addTitle": "label",
+      "/people/editTitle": "label",
+      "/people/editDuplicate": "sentence",
       "/people/addHint": "sentence",
       "/people/addSave": "label",
       "/people/addNeedInput": "sentence",

@@ -105,7 +105,8 @@ export function createReplayCard(t, snap, ctx = {}) {
 export function saveReplayMembers(snap, opts = {}) {
   const anon = opts.anonLabel || '';
   const self = opts.selfName && opts.selfName !== 'skip' ? String(opts.selfName) : '';
-  const have = new Set(listPeople().map((p) => p && p.nickname).filter(Boolean));
+  // 수정 전 이름도 이미 저장한 사람으로 본다(이름을 고친 사람이 옛 이름으로 또 생기지 않게).
+  const have = new Set(listPeople().flatMap((p) => (p ? [p.nickname, ...(p.pastNames || [])] : [])).filter(Boolean));
   const saved = [];
   for (const raw of Array.isArray(snap && snap.memberNicknames) ? snap.memberNicknames : []) {
     const name = typeof raw === 'string' ? raw.trim() : '';

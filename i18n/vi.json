@@ -1568,6 +1568,8 @@
     "addHint": "Bạn có thể chỉ nhập tên. Thêm ngày sinh để xem độ hợp.",
     "addSave": "Thêm",
     "addNeedInput": "Vui lòng nhập tên hoặc ngày sinh.",
+    "editTitle": "Sửa thông tin người đã lưu",
+    "editDuplicate": "Đã có một người được lưu với cùng tên và ngày sinh này. Bạn hãy nhập tên hoặc ngày sinh khác.",
     "addFirstCta": "Lưu người đầu tiên",
     "empty": "Chưa lưu người nào",
     "searchPlaceholder": "Tìm theo tên",

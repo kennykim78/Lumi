@@ -3,6 +3,138 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "  const people = listPeople();\n  for (const p of people) {\n    if (p && p.birth) for (const name of historyNames(p, people)) byNick.set(name, p);\n",
+        "  for (const p of listPeople()) {\n    if (p && p.birth && p.nickname) byNick.set(p.nickname, p);\n"
+      ],
+      [
+        "    const others = (h.memberNicknames || []).filter((nm) => !names.includes(nm));\n",
+        "    const others = (h.memberNicknames || []).filter((nm) => nm !== nick);\n"
+      ],
+      [
+        "    (h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.some((nm) => names.includes(nm))\n",
+        "    (h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.includes(nick)\n"
+      ],
+      [
+        "  const names = historyNames(person); // 지금 이름 + 수정 전 이름\n  if (!names.length) return null; // 닉네임 없으면 스냅샷 매칭 불가(의도)\n",
+        "  const nick = person.nickname;\n  if (!nick) return null; // 닉네임 없으면 스냅샷 매칭 불가(의도)\n"
+      ],
+      [
+        "            scoreLabel: (Array.isArray(h.memberNicknames) ? h.memberNicknames.filter((nm) => !names.includes(nm)) : []).join(', '),\n",
+        "            scoreLabel: (Array.isArray(h.memberNicknames) ? h.memberNicknames.filter((nm) => nm !== nick) : []).join(', '),\n"
+      ],
+      [
+        "  const names = historyNames(fresh); // 지금 이름 + 수정 전 이름\n  const matches = listHistory().filter((h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.some((nm) => names.includes(nm)));\n  const meetups = !names.length\n",
+        "  const nick = fresh.nickname;\n  const matches = nick\n    ? listHistory().filter((h) => h && Array.isArray(h.memberNicknames) && h.memberNicknames.includes(nick))\n    : [];\n  const meetups = !nick\n"
+      ],
+      [
+        "      // 상단 줄 오른쪽 빈 칸 자리에 「수정」.\n      moduleEl.querySelector('[data-act=\"back\"]')?.parentElement?.lastElementChild\n        ?.replaceWith(personEditButton(decodedId, onEditClosed));\n      if (focusEdit && moduleEl.isConnected !== false) { focusEdit = false; setTimeout(focusEditButton, 0); }\n",
+        ""
+      ],
+      [
+        "      if (focusEdit) { focusEdit = false; setTimeout(focusEditButton, 0); }\n",
+        ""
+      ],
+      [
+        "      wrap.appendChild(personDetailHeader(displayName, fresh.relation, null, fresh.birth, personEditButton(decodedId, onEditClosed)));\n",
+        "      wrap.appendChild(personDetailHeader(displayName, fresh.relation, null, fresh.birth));\n"
+      ],
+      [
+        "    const fresh = getPerson(decodedId) || person0; // 로컬 변경(태그·생시·수정) 반영\n    const displayName = fresh.nickname || t('people.anonymous');\n",
+        "    const fresh = getPerson(decodedId) || person0; // 로컬 변경(태그·생시) 반영\n"
+      ],
+      [
+        "  // 수정 시트가 닫힌 뒤: 저장했으면 다시 그리고, 포커스는 「수정」 버튼으로 돌려놓는다.\n  let focusEdit = false;\n  const focusEditButton = () => wrap.querySelector('[data-act=\"edit-person\"]')?.focus({ preventScroll: true });\n  const onEditClosed = (saved) => {\n    if (!saved) { focusEditButton(); return; }\n    focusEdit = true;\n    draw();\n  };\n\n  // 화면 전체 재렌더(태그 토글·생시 추가·self 게이트 통과·수정 저장 시 재호출).\n",
+        "  // 화면 전체 재렌더(태그 토글·생시 추가·self 게이트 통과 시 재호출).\n"
+      ],
+      [
+        "\n  // GA4: 카테고리(relation)만 — 닉네임·생일·태그 미유입(PII 0).\n",
+        "\n  const displayName = person0.nickname || t('people.anonymous');\n  // GA4: 카테고리(relation)만 — 닉네임·생일·태그 미유입(PII 0).\n"
+      ],
+      [
+        "  if (editButton) head.appendChild(editButton);\n",
+        ""
+      ],
+      [
+        "/* 상세의 「수정」 버튼 — 저장 시트를 값이 채워진 채 연다. */\nfunction personEditButton(id, onClose) {\n  const btn = el('button', 'btn btn--ghost tap person-edit-btn', t('common.edit'));\n  btn.type = 'button';\n  btn.setAttribute('data-act', 'edit-person');\n  btn.addEventListener('click', () => {\n    const person = getPerson(id);\n    if (person) openAddPersonSheet({ person, onClose });\n  });\n  return btn;\n}\n\nfunction personDetailHeader(name, relation, band, birth, editButton) {\n",
+        "function personDetailHeader(name, relation, band, birth) {\n"
+      ],
+      [
+        "      if (edit) { edit.onClose(!!savedId); return; }\n",
+        ""
+      ],
+      [
+        "        person: edit?.person,\n",
+        ""
+      ],
+      [
+        "/* edit = { person, onClose(saved) } — 있으면 같은 시트를 수정 모드로 연다(이동 없음). */\nfunction openAddPersonSheet(edit = null) {\n",
+        "function openAddPersonSheet() {\n"
+      ],
+      [
+        "    if (person) {\n      const result = updatePerson(person.id, {\n        nickname: nm, ...(keepBirth ? {} : { birth }),\n        // 관계가 없던 사람은 고르지 않았으면 비워 둔다.\n        relation: person.relation || relSelect.value !== 'friend' ? relSelect.value : undefined,\n      });\n      if (result.error === 'duplicate') {\n        note.hidden = false;\n        note.textContent = t('people.editDuplicate');\n        note.scrollIntoView?.({ block: 'nearest' });\n        return;\n      }\n      if (!result.error) {\n        const local = { tags: [...selectedTags] };\n        const hour = input.readHour();\n        if (hourTouched) local.birthHour = typeof hour === 'number' ? hour : null;\n        setPersonLocalFields(person.id, local);\n        invalidateEngineCache(); // 결과 memo 키는 id 기준이라 바뀐 생일·이름이 남지 않게 비운다.\n        opts.onSaved(result.person);\n      }\n      if (typeof onDone === 'function') onDone();\n      return;\n    }\n",
+        ""
+      ],
+      [
+        "    if (unfinished || (!keepBirth && birth && !input.isValid())) {\n",
+        "    if (birth && !input.isValid()) {\n"
+      ],
+      [
+        "    if (!nm && !birth && !unfinished) {\n",
+        "    if (!nm && !birth) {\n"
+      ],
+      [
+        "    const read = input.read();\n    const nm = (read.nickname || '').trim();\n    const birthText = person ? input.readEntry().text : '';\n    const keepBirth = !!person && birthText === birthText0;\n    const birth = keepBirth ? person.birth || '' : read.birth;\n    // 수정 중 덜 친 생일은 조용히 지우지 않고 알려 준다.\n    const unfinished = !!person && !keepBirth && !birth && !!birthText.trim();\n",
+        "    const { birth, nickname } = input.read();\n    const nm = (nickname || '').trim();\n"
+      ],
+      [
+        "  if (person) note.setAttribute('role', 'alert');\n",
+        ""
+      ],
+      [
+        "  const saveBtn = el('button', 'btn btn--primary btn--block tap', t(person ? 'common.save' : 'people.addSave'));\n",
+        "  const saveBtn = el('button', 'btn btn--primary btn--block tap', t('people.addSave'));\n"
+      ],
+      [
+        "    chip.setAttribute('aria-pressed', String(selectedTags.has(tag)));\n    if (selectedTags.has(tag)) chip.classList.add('is-selected');\n",
+        "    chip.setAttribute('aria-pressed', 'false');\n"
+      ],
+      [
+        "  // L1 성향 태그(로컬 전용) — Set 수집 후 저장 시 setPersonLocalFields.\n  const selectedTags = new Set(person?.tags || []);\n",
+        "  // L1 성향 태그(로컬 전용) — 신규 사람이라 로컬 Set 수집 후 저장 시 setPersonLocalFields.\n  const selectedTags = new Set();\n"
+      ],
+      [
+        "    if (opt.value === (person?.relation || 'friend')) o.selected = true;\n",
+        "    if (opt.value === 'friend') o.selected = true;\n"
+      ],
+      [
+        "  let hourTouched = false;\n  hourSelect.addEventListener('change', () => { hourTouched = true; });\n",
+        ""
+      ],
+      [
+        "  if (person) input.fill({ birth: person.birth || '', nickname: person.nickname || '' });\n  // 생일 칸을 건드리지 않았으면 저장된 값을 그대로 둔다(연도만 있는 생일 · 그 사이 pull-merge 된 생일 보존).\n  const birthText0 = person ? input.readEntry().text : '';\n",
+        ""
+      ],
+      [
+        "    ...(person && typeof person.birthHour === 'number' ? { hourValue: person.birthHour } : {}),\n",
+        ""
+      ],
+      [
+        "  const title = el('h2', 't-h2', t(person ? 'people.editTitle' : 'people.addTitle'));\n",
+        "  const title = el('h2', 't-h2', t('people.addTitle'));\n"
+      ],
+      [
+        "  const person = opts.person || null;\n",
+        ""
+      ],
+      [
+        " * opts.person 이 있으면 수정 모드 — 값을 채워 열고 updatePerson(id)으로 저장한다.\n",
+        ""
+      ],
+      [
+        "import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames } from './savedPeople.js';\n",
+        "import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople } from './savedPeople.js';\n"
+      ],
+      [
         "        if (still) sayDeleteSyncFailed(still);\n",
         "        if (still) toast(t(still.messageKey));\n"
       ],
@@ -183,7 +315,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "d8425e86389fca7897fd9819b81fa884b8316e6453fec58c2f418483b0ada3b2"
+    "afterSha256": "8b81bf9b3a8c314206d58fbf44aca608fb808d0a5b16c2a2bb07e348c63884ee"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -243,11 +375,15 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/people/editTitle\": \"label\",\n      \"/people/editDuplicate\": \"sentence\",\n",
+        ""
+      ],
+      [
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\",\n      \"/pair.title\": \"sentence\",\n      \"/pair.pick\": \"sentence\",\n      \"/pair.picked\": \"sentence\",\n      \"/pair.start\": \"sentence\",\n      \"/pair.skip\": \"sentence\",\n      \"/pair.dice\": \"sentence\",\n      \"/pair.roll\": \"sentence\",\n      \"/pair.waiting\": \"sentence\",\n      \"/pair.face\": \"sentence\",\n      \"/pair.topic\": \"sentence\",\n      \"/pair.timerStart\": \"sentence\",\n      \"/pair.seconds\": \"sentence\",\n      \"/pair.stop\": \"sentence\",\n      \"/pair.another\": \"sentence\",\n      \"/pair.kinds\": \"sentence\",\n      \"/pair.board\": \"sentence\",\n      \"/pair.note\": \"sentence\",\n      \"/pair.topic.0\": \"sentence\",\n      \"/pair.topic.1\": \"sentence\",\n      \"/pair.topic.2\": \"sentence\",\n      \"/pair.topic.3\": \"sentence\",\n      \"/pair.topic.4\": \"sentence\",\n      \"/pair.topic.5\": \"sentence\",\n      \"/pair.close.generate\": \"sentence\",\n      \"/pair.close.same\": \"sentence\",\n      \"/pair.close.control\": \"sentence\",\n      \"/pair.close.neutral\": \"sentence\"\n    }\n  },\n  \"violations\": [\n",
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "b229448206372bec599acb3811c59e24cbf54191ef98ffba53c219f7cac191ac"
+    "afterSha256": "a9f604eb14b247bb6695057c893d798c227c8df525c0654743fc2e9927dfd8f6"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -262,6 +398,14 @@
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
+      [
+        ".person-detail-head > .stack { min-width: 0; overflow-wrap: anywhere; }\n.person-detail-head > .person-edit-btn { margin-left: auto; }\n.person-edit-btn { flex: none; padding-inline: var(--space-md); }\n",
+        ""
+      ],
+      [
+        "  align-items: center;\n  flex-wrap: wrap;\n  gap: var(--space-md);\n",
+        "  align-items: center;\n  gap: var(--space-md);\n"
+      ],
       [
         "  max-width: 100%;\n  min-width: 0;\n  padding-inline: var(--space-sm);\n",
         ""
@@ -311,7 +455,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "6472db93250c3727509f0dc2283deda5662ff5986cc50b7738ce254025978953"
+    "afterSha256": "0936ea119676d5b15b3d90e98158564200ad1bd1292cee3110d3e9a58620a27d"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
@@ -504,5 +648,61 @@
       ]
     ],
     "afterSha256": "dd4f19a67eda26fa973e7799f6060f08c15a43cca9a800afc9f37d74151cef21"
+  },
+  "i18n/ko.json": {
+    "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
+    "reverse": [
+      [
+        "    \"editTitle\": \"저장한 사람 수정\",\n    \"editDuplicate\": \"이름과 생년월일이 같은 사람이 이미 저장되어 있어요. 이름이나 생년월일을 다르게 적어 주세요.\",\n",
+        ""
+      ]
+    ],
+    "afterSha256": "00ff5245ee8b341a1036079af0cbff4995def06738b094edd522f7d46b366f58"
+  },
+  "i18n/vi.json": {
+    "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
+    "reverse": [
+      [
+        "    \"editTitle\": \"Sửa thông tin người đã lưu\",\n    \"editDuplicate\": \"Đã có một người được lưu với cùng tên và ngày sinh này. Bạn hãy nhập tên hoặc ngày sinh khác.\",\n",
+        ""
+      ]
+    ],
+    "afterSha256": "3d34b8a479f51102d2d708359d3fa23a926db4503ac74ccfbec85f18505839c8"
+  },
+  "web/boardReplay.js": {
+    "beforeSha256": "481c66887bea38dd2a256408a0b1e8c777f672007e51963cb0287849b59fcc7f",
+    "reverse": [
+      [
+        "  // 수정 전 이름도 이미 저장한 사람으로 본다(이름을 고친 사람이 옛 이름으로 또 생기지 않게).\n  const have = new Set(listPeople().flatMap((p) => (p ? [p.nickname, ...(p.pastNames || [])] : [])).filter(Boolean));\n",
+        "  const have = new Set(listPeople().map((p) => p && p.nickname).filter(Boolean));\n"
+      ]
+    ],
+    "afterSha256": "cd9e91b1586968a4f4140c67608bc50b461b50536831f615baa00499d14b2899"
+  },
+  "web/savedPeople.js": {
+    "beforeSha256": "58b5cd03c5907cd4f963e0efd3dd1a8225c631831a125a15f355f1343971d768",
+    "reverse": [
+      [
+        "    // 수정 화면에서 지운 생일은 서버에 남아 있어도 되살리지 않는다.\n    if (hasFullBirth(server.birth) && !hasFullBirth(local.birth) && !(local.droppedBirths || []).includes(server.birth)) {\n",
+        "    if (hasFullBirth(server.birth) && !hasFullBirth(local.birth)) {\n"
+      ],
+      [
+        "  // 새로 초대하면 예전에 지운 생일도 다시 받는다.\n  const list = readAll().slice();\n  const idx = list.findIndex((p) => p && p.id === personId && p.droppedBirths);\n  if (idx >= 0) {\n    const { droppedBirths, ...rest } = list[idx];\n    list[idx] = rest;\n    writeAll(list);\n  }\n",
+        ""
+      ],
+      [
+        "/**\n * 저장한 사람 수정(id·tags·birthHour 유지). savePerson 은 이름+생일로 병합하므로 수정에는 쓰지 않는다.\n * 다른 사람의 이름+생일과 같아지면 아무것도 바꾸지 않는다(병합 금지).\n * 옛 이름(pastNames)은 지난 모임을 계속 찾는 용도, 옛 생일(droppedBirths)은 pullMergeBirths 가\n * 서버의 옛 값을 되살리지 않게 하는 용도 — 둘 다 로컬 전용.\n * @param {string} id\n * @param {{nickname?:string, birth?:string, relation?:string}} patch 생략한 값은 그대로 둔다.\n * @returns {{person:SavedPerson}|{error:'missing'|'duplicate'}}\n */\nexport function updatePerson(id, patch = {}) {\n  const list = readAll().slice();\n  const idx = list.findIndex((p) => p && p.id === id);\n  if (idx < 0) return { error: 'missing' };\n\n  const current = list[idx];\n  const oldName = current.nickname || '';\n  const oldBirth = current.birth || '';\n  const nickname = patch.nickname != null ? String(patch.nickname) : oldName;\n  const birth = patch.birth != null ? String(patch.birth) : oldBirth;\n  const relation = normalizeRelation(patch.relation);\n\n  const changedKey = nickname !== oldName || birth !== oldBirth;\n  if (changedKey && list.some((p) => p && p.id !== id && (p.nickname || '') === nickname && (p.birth || '') === birth)) {\n    return { error: 'duplicate' };\n  }\n\n  const next = { ...current, nickname, birth };\n  if (relation !== undefined) next.relation = relation;\n  if (nickname !== oldName) {\n    const past = [...new Set([...(current.pastNames || []), oldName])].filter((n) => n && n !== nickname);\n    if (past.length > 0) next.pastNames = past;\n    else delete next.pastNames;\n  }\n  if (birth !== oldBirth) {\n    const dropped = [...new Set([...(current.droppedBirths || []), oldBirth])].filter((b) => hasFullBirth(b) && b !== birth);\n    if (dropped.length > 0) next.droppedBirths = dropped;\n    else delete next.droppedBirths;\n  }\n  list[idx] = next;\n  writeAll(list);\n\n  // 서버는 생일 없는 행을 받지 않는다(invalid_birth). 같은 id 로 upsert 한다.\n  if (birth) {\n    bestEffortSync('create', { ownerId: getAnonId(), id, nickname, birth, relation: next.relation });\n  }\n  return { person: { ...next } };\n}\n\n/**\n * 지난 모임에서 이 사람을 찾을 이름들. 옛 이름을 지금 다른 저장한 사람이 쓰면 그 사람 것으로 본다.\n * @param {SavedPerson} person\n * @param {SavedPerson[]} [people]\n * @returns {string[]}\n */\nexport function historyNames(person, people = listPeople()) {\n  const taken = new Set(people.filter((p) => p && p.id !== person.id).map((p) => p.nickname));\n  return [person.nickname, ...(person.pastNames || []).filter((n) => !taken.has(n))].filter(Boolean);\n}\n\n",
+        ""
+      ],
+      [
+        "    saved = { ...list[idx], nickname: renamed ? list[idx].nickname : nickname, birth };\n",
+        "    saved = { ...list[idx], nickname, birth };\n"
+      ],
+      [
+        "  let idx = list.findIndex((p) => `${p.nickname || ''} ${p.birth}` === key);\n  // 이름을 바꾼 사람이 옛 이름의 결과에서 다시 저장되면 같은 사람이다(지금 이름 유지).\n  let renamed = false;\n  if (idx < 0 && birth && nickname) {\n    idx = list.findIndex((p) => p.birth === birth && (p.pastNames || []).includes(nickname));\n    renamed = idx >= 0;\n  }\n",
+        "  const idx = list.findIndex((p) => `${p.nickname || ''} ${p.birth}` === key);\n"
+      ]
+    ],
+    "afterSha256": "6561e015cdb847cbdc290dd9b73061235e3e1c25aba70584ecba89a24b4fc59b"
   }
 }

@@ -1,0 +1,116 @@
+/**
+ * 저장한 사람 수정(updatePerson) — id·태그·생시 유지 · 중복 병합 금지 · pull-merge 가 수정을 덮지 않음 ·
+ * 이름을 바꿔도 지난 모임이 따라옴. 화면(시트·포커스·240px)은 여기서 안 본다.
+ */
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { listPeople, savePerson, setPersonLocalFields, getPerson, updatePerson, historyNames, pullMergeBirths } from './savedPeople.js';
+import { saveReplayMembers } from './boardReplay.js';
+
+let calls;
+let serverPeople;
+
+beforeEach(() => {
+  const map = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(k, String(v)); },
+    removeItem: (k) => { map.delete(k); },
+  };
+  calls = [];
+  serverPeople = [];
+  globalThis.fetch = (url, init) => {
+    calls.push({ action: new URL(String(url)).searchParams.get('action'), body: JSON.parse(init.body) });
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({ people: serverPeople }) });
+  };
+});
+
+const add = (nickname, birth, relation = 'friend') => savePerson({ nickname, birth, relation }, { local: true });
+
+test('수정해도 id·태그·생시가 남고, 서버에는 같은 id 로 태그·생시 없이 보낸다', () => {
+  const a = add('지훈', '1990-01-01');
+  setPersonLocalFields(a.id, { tags: ['calm'], birthHour: 13 });
+  const r = updatePerson(a.id, { nickname: '지후', birth: '1991-02-02', relation: 'work' });
+  assert.equal(r.person.id, a.id);
+  assert.deepEqual(r.person.tags, ['calm']);
+  assert.equal(r.person.birthHour, 13);
+  assert.equal(listPeople().length, 1);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].action, 'create');
+  assert.deepEqual(Object.keys(calls[0].body).sort(), ['birth', 'id', 'nickname', 'ownerId', 'relation']);
+  assert.equal(calls[0].body.id, a.id);
+});
+
+test('다른 사람의 이름+생일로는 못 바꾼다(병합 0 · 요청 0)', () => {
+  add('지훈', '1990-01-01');
+  const b = add('서연', '1992-03-03');
+  const before = JSON.stringify(listPeople());
+  assert.deepEqual(updatePerson(b.id, { nickname: '지훈', birth: '1990-01-01' }), { error: 'duplicate' });
+  assert.equal(JSON.stringify(listPeople()), before);
+  assert.equal(calls.length, 0);
+});
+
+test('이름만 있는 사람끼리도 같은 이름이면 막고, 자기 값 그대로 저장은 된다', () => {
+  add('민수', '');
+  const b = add('영희', '');
+  assert.equal(updatePerson(b.id, { nickname: '민수' }).error, 'duplicate');
+  assert.equal(updatePerson(b.id, { nickname: '영희', relation: 'partner' }).person.relation, 'partner');
+  assert.equal(calls.length, 0, '생일 없는 행은 서버가 받지 않는다');
+});
+
+test('생일을 생략하면 그대로 둔다(연도만 있는 생일 보존) · 없는 id 는 missing', () => {
+  const a = add('A', '1990');
+  assert.equal(updatePerson(a.id, { nickname: 'B' }).person.birth, '1990');
+  assert.equal(updatePerson('p_none', { nickname: 'x' }).error, 'missing');
+});
+
+test('pull-merge: 지운 생일은 서버 옛 값으로 되살아나지 않고, 새 값(초대 완성)은 들어온다', async () => {
+  const a = add('A', '1990-01-01');
+  updatePerson(a.id, { birth: '1991-01-01' });
+  updatePerson(a.id, { birth: '' });
+  for (const old of ['1990-01-01', '1991-01-01']) {
+    serverPeople = [{ id: a.id, birth: old }];
+    assert.equal(await pullMergeBirths(), 0);
+    assert.equal(getPerson(a.id).birth, '');
+  }
+  serverPeople = [{ id: a.id, birth: '1993-05-05' }];
+  assert.equal(await pullMergeBirths(), 1);
+  assert.equal(getPerson(a.id).birth, '1993-05-05');
+});
+
+test('pull-merge: 고친 완전한 생일은 서버 옛 값이 덮지 않는다', async () => {
+  const a = add('A', '1990-01-01');
+  updatePerson(a.id, { birth: '1995-05-05' });
+  serverPeople = [{ id: a.id, birth: '1990-01-01' }];
+  assert.equal(await pullMergeBirths(), 0);
+  assert.equal(getPerson(a.id).birth, '1995-05-05');
+});
+
+test('이름을 바꾸면 옛 이름도 지난 모임 이름이 되고, 다른 사람이 쓰는 이름은 빠진다', () => {
+  const a = add('옛이름', '1990-01-01');
+  updatePerson(a.id, { nickname: '새이름' });
+  assert.deepEqual(historyNames(getPerson(a.id)), ['새이름', '옛이름']);
+  assert.deepEqual(saveReplayMembers({ memberNicknames: ['옛이름', '새이름'] }).saved, []);
+  add('옛이름', '2000-01-01');
+  assert.deepEqual(historyNames(getPerson(a.id)), ['새이름']);
+  updatePerson(a.id, { nickname: '옛이름' });
+  assert.deepEqual(getPerson(a.id).pastNames, ['새이름']);
+});
+
+test('새 글자 키는 ko·vi 양쪽에 있다', () => {
+  for (const lang of ['ko', 'vi']) {
+    const pack = JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8'));
+    for (const key of ['editTitle', 'editDuplicate']) assert.ok(pack.people[key], `${lang} people.${key}`);
+    for (const key of ['edit', 'save']) assert.ok(pack.common[key], `${lang} common.${key}`);
+  }
+});
+
+test('saving an old result after a rename does not duplicate the person', () => {
+  const first = savePerson({ nickname: 'Anh', birth: '1990-01-01' });
+  updatePerson(first.id, { nickname: 'Binh' });
+  const again = savePerson({ nickname: 'Anh', birth: '1990-01-01' });
+  assert.equal(again.id, first.id);
+  assert.equal(again.nickname, 'Binh');
+  assert.equal(listPeople().filter((p) => p.birth === '1990-01-01').length, 1);
+});
