@@ -20,7 +20,11 @@ export function workDetailContext({ daily, person, date, scenarioPack, fortunePa
   return {
     detailed: true, daily, person, mode,
     colleagueScore,
-    colleagueLine: !school && Array.isArray(pool) && pool.length ? pool[colleagueScore % pool.length] : '',
+    // Both lines take turns by day, so neither reads the same two days running.
+    colleagueLine: !school && Array.isArray(pool) && pool.length
+      ? pool[dailyTurn(date, `work:colleague:${toBand(colleagueScore)}:${person?.birth || ''}`, pool.length)] : '',
+    ...(!school && work?.boss?.length
+      ? { boss: work.boss[dailyTurn(date, `work:boss:${person?.birth || ''}`, work.boss.length)] } : {}),
     // Dedicated pools only: an absent school-compatible pool must not fall back to office copy.
     ...(school ? {
       headline: headlines.length ? headlines[dailyTurn(date, `work:school:${person?.birth || ''}`, headlines.length)] : '',

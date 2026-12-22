@@ -53,7 +53,13 @@ test('work result order and all numeric values come from self engine output', as
   const co = coworkerIndex(person, date);
   assert.deepEqual(root.all(n => n.getAttribute('role') === 'meter').map(n => Number(n.getAttribute('aria-valuenow'))),
     [data.daily.scores.work, ...data.daily.timeline.map(s => s.score), co]);
-  assert.equal(ctx.colleagueLine, data.scenarioPack.work.coworkerLine[toBand(co)][co % data.scenarioPack.work.coworkerLine[toBand(co)].length]);
+  assert.ok(data.scenarioPack.work.coworkerLine[toBand(co)].includes(ctx.colleagueLine));
+  assert.ok(data.scenarioPack.work.boss.includes(ctx.boss));
+  const month = Array.from({ length: 30 }, (_, i) => workDetailContext({ ...data, person, date: `2026-07-${String(i + 1).padStart(2, '0')}` }));
+  month.slice(1).forEach((next, i) => {
+    assert.notEqual(next.boss, month[i].boss, `boss day ${i + 2}`);
+    assert.notEqual(next.colleagueLine, month[i].colleagueLine, `colleague day ${i + 2}`);
+  });
   assert.ok(root.textContent.includes(data.daily.fragments.work));
   assert.deepEqual(all(root, 'v2-today-result__slot').map(n => n.getAttribute('data-slot')), ['morning', 'afternoon', 'evening', 'night']);
   assert.deepEqual(all(root, 'v2-today-result__lucky-tile').map(n => n.getAttribute('data-lucky')), ['color', 'time', 'number', 'menu']);
