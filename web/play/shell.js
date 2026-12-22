@@ -16,6 +16,19 @@ export function ensurePlayStyles(doc = document) {
   return true;
 }
 
+/** The approved frames have no tab bar, and it would lie over the foot. Returns how to put it back. */
+function hideTabBar(doc) {
+  const bar = doc.querySelector?.('.tabbar');
+  if (!bar || bar.hidden) return () => {};
+  const had = doc.body.classList.contains('has-tabbar');
+  bar.hidden = true;
+  doc.body.classList.remove('has-tabbar');
+  return () => {
+    bar.hidden = false;
+    if (had) doc.body.classList.add('has-tabbar');
+  };
+}
+
 /** Timers and cleanups that end together. After stop() nothing new starts. */
 function scope() {
   const cancels = new Set();
@@ -42,30 +55,66 @@ function scope() {
   };
 }
 
+/** The popstate that our own history.back() fired: a play opened right after must not read it as a press. */
+let ownPop = null;
+
+/**
+ * Makes the phone's Back button run `press`, by holding one history entry at the same address.
+ * Returns { release(takeBack) }: takeBack removes the entry, and is false when the address has already changed.
+ */
+function holdBack(win, press) {
+  const history = win?.history;
+  if (!history?.pushState) return { release() {} };
+  let held = false;
+  const push = () => { history.pushState({ ...history.state, lumiPlay: true }, ''); held = true; };
+  const pop = event => {
+    if (event === ownPop) return;
+    held = false;
+    if (press()) push();
+  };
+  push();
+  win.addEventListener('popstate', pop);
+  return {
+    release(takeBack) {
+      win.removeEventListener('popstate', pop);
+      if (!takeBack || !held) return;
+      held = false;
+      win.addEventListener('popstate', event => { ownPop = event; }, { once: true });
+      history.back();
+    },
+  };
+}
+
 /**
  * show({ title, tag, night, onBack, paint(body, foot, screen) }) replaces the screen.
  * `screen` has later / every / onCleanup, which end when the next screen shows.
  * The same three on the shell live until dispose.
  */
-export function mountShell({ host, onExit, backLabel, doc = document, matchMedia = globalThis.matchMedia?.bind(globalThis) }) {
+export function mountShell({ host, onExit, backLabel, doc = document, win = doc.defaultView, matchMedia = globalThis.matchMedia?.bind(globalThis) }) {
   const el = (tag, className) => { const node = doc.createElement(tag); node.className = className; return node; };
   ensurePlayStyles(doc);
   const root = el('div', 'play-root'), frame = el('div', 'screen');
   root.appendChild(frame);
   const session = scope();
   let current = null, onBack = null, disposed = false;
+  session.onCleanup(hideTabBar(doc));
 
-  function dispose() {
+  /** What the arrow and the phone's Back both do. */
+  const stepBack = () => { if (!disposed) (onBack ?? exit)(); };
+  function close(takeBack) {
     if (disposed) return;
     disposed = true;
+    entry.release(takeBack);
     current?.stop();
     session.stop();
     frame.replaceChildren();
     root.remove();
   }
+  /** Used when the address has moved on: the history entry stays where it is. */
+  const dispose = () => close(false);
   function exit() {
     if (disposed) return;
-    dispose();
+    close(true);
     onExit?.();
   }
   function show({ title = '', tag = null, night = false, onBack: back = null, paint }) {
@@ -78,7 +127,7 @@ export function mountShell({ host, onExit, backLabel, doc = document, matchMedia
     button.type = 'button';
     button.textContent = '←';
     button.setAttribute('aria-label', backLabel);
-    button.addEventListener('click', () => { if (!disposed) (onBack ?? exit)(); });
+    button.addEventListener('click', stepBack);
     heading.textContent = title;
     head.appendChild(button);
     head.appendChild(heading);
@@ -112,6 +161,7 @@ export function mountShell({ host, onExit, backLabel, doc = document, matchMedia
   }
 
   host.appendChild(root);
+  const entry = holdBack(win, () => { stepBack(); return !disposed; });
   return {
     root, show, dispose, exit, countTag,
     later: session.later, every: session.every, onCleanup: session.onCleanup,

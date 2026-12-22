@@ -86,6 +86,27 @@ test('after room A, "enter with code" shows the code field and room B survives a
   await ctx.close();
 });
 
+test('the code form asked for from a room survives reload and leave-then-Back', async () => {
+  const a = await createRoom('가람');
+  const { ctx, page, errors } = await open();
+  await enterByCode(page, a.code, '두리');
+  await inRoomOf(page, '가람');
+  await appThenEnterCode(page);
+  await page.locator('[data-role="code"]').waitFor();
+  await page.reload();
+  await page.locator('[data-role="code"]').waitFor();
+  await page.goto(`${base}/public/index.html#/`);
+  await page.goBack();
+  await page.locator('[data-role="code"]').waitFor();
+  // Entering the same room again from that form returns to resume-on-reload.
+  await enterByCode(page, a.code, '두리');
+  await inRoomOf(page, '가람');
+  await page.reload();
+  await inRoomOf(page, '가람');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('reload and browser Back still return to the joined room', async () => {
   const a = await createRoom('가람');
   const { ctx, page, errors } = await open();

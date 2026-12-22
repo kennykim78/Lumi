@@ -111,6 +111,21 @@ test('night screens, the header tag and reduced motion', () => {
   assert.equal(mount().shell.reducedMotion, false);
 });
 
+test('the app tab bar is away while the play is up, and comes back on leaving', () => {
+  const doc = fakeDoc(), host = doc.createElement('div'), bar = { hidden: false }, classes = new Set(['has-tabbar']);
+  doc.body = { classList: { contains: n => classes.has(n), add: n => classes.add(n), remove: n => classes.delete(n) } };
+  const find = doc.querySelector;
+  doc.querySelector = selector => selector === '.tabbar' ? bar : find(selector);
+  const shell = mountShell({ host, doc, backLabel: 'b' });
+  assert.deepEqual([bar.hidden, classes.has('has-tabbar')], [true, false]);
+  shell.dispose();
+  assert.deepEqual([bar.hidden, classes.has('has-tabbar')], [false, true]);
+  // A bar that something else had hidden stays hidden.
+  bar.hidden = true;
+  mountShell({ host, doc, backLabel: 'b' }).dispose();
+  assert.equal(bar.hidden, true);
+});
+
 const assets = new URL('../../public/assets/', import.meta.url);
 const sheets = readdirSync(assets).filter(n => /^play.*\.css$/.test(n))
   .map(n => [n, readFileSync(new URL(n, assets), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]);

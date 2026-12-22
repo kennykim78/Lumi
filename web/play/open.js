@@ -1,13 +1,16 @@
 /* Wire-in of the group play (job W). app.js imports this only when v2Play is on and the language is ko.
  * Owns the entry button's words and visibility, and one play screen over the room. Memory only. */
 import { loadPlayPack } from './pack.js';
-import { mountShell } from './shell.js';
+import { mountShell, ensurePlayStyles } from './shell.js';
 import { openLobby, lobbyText } from './screens/lobby.js';
 import { openBomb } from './screens/bomb.js';
 import { openNunchi } from './screens/nunchi.js';
 import { openGauge } from './screens/gauge.js';
 import { openTogether } from './screens/together.js';
 import { openMind } from './screens/mind.js';
+import { openMafia } from './screens/mafia.js';
+import { openIdealType } from './screens/ideal-type.js';
+import { openSurpriseBox } from './screens/surprise-box.js';
 import { computeBoard } from '../boardView.js';
 import { openEnding } from './screens/ending.js';
 import { buildEnding } from './ending.js';
@@ -17,6 +20,14 @@ import { getLanguage } from '../i18nClient.js';
 import { todayISO } from '../ui/birthField.js';
 
 const MIN_PLAYERS = 2;
+/* The two card files have no time limit of their own; after this the games run without the shared ending. */
+const CARD_WAIT_MS = 8000;
+const WORDS_RETRY_MS = [2000, 6000, 18000];
+
+const within = (load, fallback, ms) => new Promise(resolve => {
+  const timer = setTimeout(() => resolve(fallback), ms);
+  load.then(resolve, () => resolve(fallback)).finally(() => clearTimeout(timer));
+});
 
 /**
  * @param {object} options
@@ -34,25 +45,53 @@ export function playEntry({ slot, room, flags, onInvite }) {
     shell = null;
   };
 
+  const retrying = new WeakMap();
+
   /** Call on every room update: it touches the button only. */
   async function entry(button) {
     words ??= await loadPlayPack('lobby');
     if (disposed) return;
-    if (!words) return;
+    if (!words) return retry(button);
     button.textContent = lobbyText(words)('enter');
     button.hidden = players().length < MIN_PLAYERS;
+  }
+
+  /* The game board asks only once, so a failed load is asked for again here. One chain per button. */
+  function retry(button) {
+    const chain = retrying.get(button) ?? { at: 0, waiting: false };
+    retrying.set(button, chain);
+    if (chain.waiting || chain.at >= WORDS_RETRY_MS.length) return;
+    chain.waiting = true;
+    setTimeout(() => {
+      chain.waiting = false;
+      if (!disposed && button.isConnected) entry(button);
+    }, WORDS_RETRY_MS[chain.at++]);
   }
 
   /** @param {HTMLElement[]} cover nodes hidden while the play is up */
   async function open(cover, from) {
     if (disposed || opening || shell || players().length < MIN_PLAYERS) return;
     opening = true;
-    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack], board, fortune] = await Promise.all([
-      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind'].map(name => loadPlayPack(name))),
-      loadEnginePack(getLanguage()),
-      loadFortunePack(getLanguage()),
+    ensurePlayStyles();
+    // Not `disabled`: the button would lose focus, and leaving the play gives focus back to it.
+    from.setAttribute('aria-busy', 'true');
+    try {
+      await start(cover, from);
+    } finally {
+      opening = false;
+      from.removeAttribute('aria-busy');
+    }
+  }
+
+  async function start(cover, from) {
+    // Close-friend files are asked for only when that switch can be shown at all.
+    const closePack = name => (flags.v2PlayClose ? loadPlayPack(`${name}.close`) : null);
+    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune] = await Promise.all([
+      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name))),
+      Promise.all(['guess-my-mind', 'ideal-type', 'bomb'].map(closePack)),
+      within(loadEnginePack(getLanguage()), { chemistry: [] }, CARD_WAIT_MS),
+      within(loadFortunePack(getLanguage()), { fragments: [] }, CARD_WAIT_MS),
     ]);
-    opening = false;
     // A pack that did not load leaves the room as it is; the next tap tries again.
     if (disposed || !lobbyPack || !bombPack || !from.isConnected) return;
     // Who plays is fixed here: the games and the ending count the same people by the same index.
@@ -93,6 +132,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
           pairTitle: seat => lobbyText(endingPack)('person.title', { name: list[seat].name }),
           onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
           paint: shared.paint,
+          tieLine: shared.tieLine,
           best: seat => data.people[seat].best?.seat ?? null,
           roles: data.people.map(person => person.role),
           pair: bestPair(),
@@ -103,17 +143,26 @@ export function playEntry({ slot, room, flags, onInvite }) {
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
     };
-    const games = { bomb: play(openBomb, setup => ({ pack: bombPack, penaltyPack, close: setup.close })) };
-    if (nunchiPack && parts) games.noticeCard = play(openNunchi, () => ({ pack: nunchiPack, parts }));
-    if (gaugePack && parts) games.mindGauge = play(openGauge, () => ({ pack: gaugePack, parts }));
+    const games = {};
+    // A gathered page leads on to picking what to do, with the same people in the same seats.
+    const decide = setup => (games.decide ? () => games.decide(setup) : null);
+    games.bomb = play(openBomb, setup => ({
+      pack: bombPack, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+    }));
+    if (nunchiPack && parts) games.noticeCard = play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
+    if (gaugePack && parts) games.mindGauge = play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));
     if (togetherPack && togetherWords && parts) {
       games.decide = play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
     }
     if (mindPack && parts) {
-      // The gathered page leads on to picking what to do, with the same people in the same seats.
-      games.mindMatch = play(openMind, setup => ({
-        pack: mindPack, parts, onDecide: games.decide ? () => games.decide(setup) : null,
-      }));
+      games.mindMatch = play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));
+    }
+    if (mafiaPack && parts) games.mafia = play(openMafia, () => ({ pack: mafiaPack, parts }));
+    if (idealPack && parts) {
+      games.idealType = play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));
+    }
+    if (boxPack && parts) {
+      games.surpriseBox = play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));
     }
     lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games, flags, onInvite });
   }

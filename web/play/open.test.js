@@ -183,11 +183,73 @@ async function sharedEnding(page, again) {
 test('flag on: the list has the built games', { skip }, async t => {
   const s = await lobbyOfThree(t);
   // The last card is frame 134: it only says that everyone needs a phone, while invite is off.
-  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '눈치 한 장', '마음 눈금', '풍선 어디까지', '내 마음 맞히기', '같이 할 일 정하기']);
+  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '내 안의 마피아', '우리 모두 이상형', '눈치 한 장', '마음 눈금', '깜짝 상자', '풍선 어디까지', '내 마음 맞히기', '같이 할 일 정하기']);
   assert.deepEqual(s.errors, []);
 });
 
-test('flag on: the bomb game ends in the shared ending', { skip }, async t => {
+test('flag on: mafia, ideal type and surprise box open and go back to the list', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  // Mafia needs four.
+  await s.join('1992-11-02', '현우');
+  await s.roster(4);
+  await page.locator('.play-root .back').click();
+  await page.locator('[data-act="play"]').click();
+  for (const game of ['내 안의 마피아', '우리 모두 이상형', '깜짝 상자']) {
+    await page.locator('.play-root .games').first().waitFor();
+    await tap(page, game);
+    // The seat order is asked for the first game only.
+    if (game === '내 안의 마피아') {
+      for (const name of ['지우', '서연', '민호', '현우']) await page.locator('.play-root button.name', { hasText: name }).click();
+      await tap(page, '이 순서가 맞아요');
+    }
+    await page.locator('.play-root .games').waitFor({ state: 'detached' });
+    assert.ok(await page.locator('.play-root button').count() > 1, `${game} has a start page`);
+    await page.locator('.play-root .back').click();
+  }
+  await page.locator('.play-root .games').first().waitFor();
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the phone Back button steps back in the play, then leaves it for the room', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  const address = page.url(), list = page.locator('.play-root .games').first();
+  await sit(page, '내마음 폭탄');
+  await list.waitFor({ state: 'detached' });
+  await page.goBack();
+  await list.waitFor();
+  assert.equal(page.url(), address);
+  await page.goBack();
+  await page.locator('.play-root').waitFor({ state: 'detached' });
+  assert.equal(page.url(), address);
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-act')), 'play');
+  // Leaving by the arrow takes the held entry with it: one more Back leaves the room.
+  await page.locator('[data-act="play"]').click();
+  await list.waitFor();
+  await page.locator('.play-root .back').click();
+  await page.waitForFunction(() => !history.state?.lumiPlay);
+  // Asked before leaving: the blank page before the app has no storage, and the test's own setup script says so.
+  assert.deepEqual(s.errors, []);
+  await page.goBack();
+  assert.notEqual(page.url(), address);
+});
+
+test('flag on: a card file that never answers does not hold the list back', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  let held = 0;
+  await page.route(/\/content\/ko\/timeline\.json/, () => { held++; });
+  const button = page.locator('[data-act="play"]');
+  await button.click();
+  assert.equal(await button.getAttribute('aria-busy'), 'true');
+  await page.locator('.play-root .games').first().waitFor();
+  assert.equal(held, 1, 'the file really was held');
+  await page.locator('.play-root .back').click();
+  assert.equal(await button.getAttribute('aria-busy'), null);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the bomb game ends in the shared ending',{ skip }, async t => {
   const s = await lobbyOfThree(t), { page } = s;
   await sit(page, '내마음 폭탄');
   await page.clock.install();
