@@ -227,6 +227,23 @@ test('a game of four: the main pin is not in the DOM before frame 112; hint, mov
   assert.equal(s.heading(), '내 마음은 어디쯤일까요?');
 });
 
+test('a turn where nobody scores highlights nobody', () => {
+  const s = open({ count: 2 });
+  s.next();
+  receive(s, '지우');
+  steer(s, 5, 0);
+  s.tap('여기에 숨길게요!');
+  receive(s, '서연');
+  s.tap('여기에 꽂을게요!');
+  receive(s, '지우');
+  s.tap('더 왼쪽이에요');
+  receive(s, '서연');
+  s.tap('버틸게요');
+  s.tap('열어 주세요!');
+  assert.equal(s.cls('tally')[0].children.length, 2);
+  assert.equal(s.cls('hot').length, 0);
+});
+
 test('with no ending: frame 117 speaks of the scale only; two players count turns', () => {
   const s = open({ count: 2 });
   s.next();

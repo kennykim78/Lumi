@@ -23,11 +23,22 @@ export function openSheet({ shell, body, opener, title, content, done, doc = doc
   sheet.setAttribute('aria-label', title);
   heading.setAttribute('tabindex', '-1');
   button.type = 'button';
-  button.addEventListener('click', shell.cover(() => {
+  const close = shell.cover(() => {
+    doc.removeEventListener?.('keydown', onKey);
     dim.remove();
     sheet.remove();
     opener.focus();
-  }));
+  });
+  // Keys are read on the document: a tap on the dim or on the rules moves focus out of the sheet.
+  function onKey(event) {
+    if (sheet.isConnected === false) { doc.removeEventListener?.('keydown', onKey); return; } // another screen took over
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
+    event.preventDefault();
+    if (event.key === 'Escape') close();
+    else button.focus(); // the only control in the sheet: Tab must not reach the covered screen
+  }
+  doc.addEventListener?.('keydown', onKey);
+  button.addEventListener('click', close);
   for (const node of [heading, ...content, button]) sheet.appendChild(node);
   body.appendChild(dim);
   body.appendChild(sheet);

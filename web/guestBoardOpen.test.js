@@ -96,6 +96,27 @@ test('a stalled discovery file does not hold back the share card, the app button
   await context.close();
 });
 
+test('a board opened while room reads fail leaves no connection banner behind', async () => {
+  const room = await api('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '하나', kind: 'party' });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await context.newPage();
+  await page.addInitScript(() => { for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1'); localStorage.setItem('lumi:lang', 'ko'); });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.locator('[data-role="birth"]').fill('19930405');
+  await page.locator('[data-act="join"]').click();
+  const open = page.locator('[data-act="openBoard"]:not([disabled])');
+  await open.waitFor();
+  await page.route((url) => url.searchParams.get('action') === 'get', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"db_error"}' }));
+  await page.locator('.conn-banner').waitFor({ state: 'visible', timeout: 30000 });
+  await open.click();
+  await page.waitForSelector('[data-kind]', { state: 'attached' });
+  assert.equal(await page.locator('.conn-banner').isVisible(), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('a held card download says it is loading; Back and the answer take the line away', async () => {
   const room = await api('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '하나', kind: 'party' });
   const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
