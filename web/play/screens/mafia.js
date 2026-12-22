@@ -210,7 +210,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   }
 
   function roleCard(seat) {
-    const role = state.roles[seat], picture = labelled(drawn('span', '', roleArt(role, 172, 189)), t(`role.${role}`));
+    const role = state.roles[seat], picture = labelled(drawn('span', 'pm-role', roleArt(role, 172, 189)), t(`role.${role}`));
     if (role !== 'mafia') return card(picture, t(`role.${role}`), t(`role.${role}.text`));
     const partner = seats.find(other => other !== seat && state.roles[other] === 'mafia');
     return partner === undefined ? card(picture, t('role.mafia'), t('role.mafia.alone'))
