@@ -657,7 +657,14 @@ function showScenarioMissing(resultSlot, onRetry) {
     retry.disabled = true;
     onRetry();
   });
-  resultSlot.replaceChildren(note, retry);
+  // A result view's slot carries its own back: the error state must not be a dead end.
+  let back = null;
+  if (typeof resultSlot.__back === 'function') {
+    back = el('button', 'btn btn--ghost tap', t('common.backToForm'));
+    back.type = 'button';
+    back.addEventListener('click', () => resultSlot.__back());
+  }
+  resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));
   retry.focus();
 }
 
@@ -728,8 +735,11 @@ function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
 
   let inputNodes = [];
   const revealed = () => !view.hidden;
+  let opener = null; // the form control that opened the result; back() returns focus to it
 
   const reveal = (summary) => {
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    if (view.hidden && active && active !== document.body) opener = active;
     // reveal 시점의 wrap 자식(결과 뷰 제외) = 입력 뷰 → 일괄 숨김(폼·CTA·note·픽커·서브진입 버튼).
     inputNodes = Array.from(wrap.children).filter((n) => n !== view);
     inputNodes.forEach((n) => {
@@ -756,8 +766,14 @@ function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
     });
     if (onBack) onBack();
     scrollToTop();
+    if (opener?.isConnected && !opener.disabled) {
+      opener.focus({ preventScroll: true });
+      // Keyboard users must see where they landed; pointer users stay at the top.
+      if (opener.matches?.(':focus-visible')) opener.scrollIntoView({ block: 'nearest' });
+    }
   };
   backBtn.addEventListener('click', back);
+  resultSlot.__back = back;
 
   return { resultSlot, reveal, back, isRevealed: revealed, head: headApi };
 }
@@ -3505,7 +3521,7 @@ function openShareSheet({ situation, partnerName, score }) {
   const close = () => {
     if (closed) return;
     closed = true;
-    host.remove();
+    api.close();
     document.removeEventListener('keydown', onKey);
   };
   const onKey = (e) => {
@@ -3793,6 +3809,9 @@ function restoreAfterAutoSwap(scrollBefore, heading) {
 async function softRevealFull(room, resultSlot, situation, opts = {}) {
   // 전환 전 상태 캡처 — replaceChildren 이 일어나기 **전**이어야 한다.
   const scrollBefore = Math.round(window.scrollY);
+  /* The packs load late: draw only if the screen that asked is still the one on display. */
+  const waiting = resultSlot.firstChild;
+  const left = () => !resultSlot.isConnected || resultSlot.firstChild !== waiting;
   const people = peopleFromRaw(room.members || []);
   let selfP = people.find((p) => p.id === room.hostId) || people[0];
   let partnerP = people.find((p) => selfP && p.id !== selfP.id) || people[1];
@@ -3808,6 +3827,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
   const axesPack = await loadRelationAxesPack(getLanguage());
+  if (left()) return;
   const ctx = todayStr();
   const sortedKey = [selfP.id, partnerP.id].sort().join('|');
   // WAVE B: 소프트잠금 해금도 situation 반영(캐시 키·엔진 인자) — renderCouple 과 동일 차등.
@@ -3836,6 +3856,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
       partnerName: partnerP.nickname,
       signals: friendMentSignals(selfP, partnerP, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
     });
+    if (left()) return;
     // ★③ A안(2026-07-29) — bond 도 컴프 6d 크롬(room-unlock)을 쓴다. **크롬만 공유**하고
     //   본문은 슬롯에 우정 섹션을 주입한다(모듈 안에 bond 전용 분기 0).
     //   왜: 이전엔 여기서 resultSlot 을 우정 섹션으로 통째 교체해 back 을 소유한 6c 모듈이 사라졌고,
@@ -4556,7 +4577,9 @@ function renderCouple(query = {}) {
     rv.reveal(`${a.display} · ${situationLabel(situation) || t('couple.title')}`);
     // id 파생 = 원시 nickname(a.nickname)만 · 표시명(a.display)은 별도 전달(id 미진입).
     await startSoftLock({ birth: a.birth, nickname: a.nickname }, resultSlot, situation, a.display, {
-      onBack: rv.back, // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0)
+      // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0). The opener stays
+      // disabled once a room exists, so focus goes to the form's main button instead.
+      onBack: () => { rv.back(); if (softBtn.disabled) cta.focus({ preventScroll: true }); },
       // No room was made: unlock the form so it can be submitted again.
       onFail: () => { softStarted = false; softBtn.disabled = false; inputB.el.hidden = false; },
     });

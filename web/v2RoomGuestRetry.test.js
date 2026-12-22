@@ -101,3 +101,33 @@ test('the same on reload, when the second room read fails', async () => {
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('host: server errors on the first room read offer "try again" and a way home, then recover', async () => {
+  const r = await fetch(`${base}/api/room.php?action=create`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '하나', kind: 'pair', day: today(), hour: null, cal: null }),
+  });
+  const room = await r.json();
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10000);
+  let down = true;
+  await page.route((url) => url.searchParams.get('action') === 'get', (route) => (down
+    ? route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"internal_error"}' })
+    : route.continue()));
+  await page.goto(`${base}/public/join.html`);
+  await page.evaluate(async (id) => {
+    const { mountPairHostRoom } = await import('/web/screens/v2-room-view.js');
+    const slot = document.createElement('div');
+    slot.id = 'host-slot';
+    document.body.replaceChildren(slot);
+    mountPairHostRoom(slot, { roomId: id, onLeave: () => {}, homeHref: '#/' });
+  }, room.roomId);
+  await page.waitForSelector(RETRY);
+  assert.equal(await page.locator('#host-slot a.v2-room__cta').count(), 1, 'home link is offered');
+  down = false;
+  await page.click(RETRY);
+  await page.waitForSelector('#host-slot .v2-room__frame > :not(a)');
+  assert.equal(await page.locator(RETRY).count(), 0, 'banner goes away');
+  assert.equal(await page.locator('#host-slot .v2-room__frame > a').count(), 0);
+  await page.close();
+});

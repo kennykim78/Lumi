@@ -3,6 +3,46 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "      // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0). The opener stays\n      // disabled once a room exists, so focus goes to the form's main button instead.\n      onBack: () => { rv.back(); if (softBtn.disabled) cta.focus({ preventScroll: true }); },\n",
+        "      onBack: rv.back, // 6c/6d 컴프 '‹' → 입력 폼 복귀(값 보존 · softStarted 가드로 재시작 0)\n"
+      ],
+      [
+        "    if (left()) return;\n",
+        ""
+      ],
+      [
+        "  if (left()) return;\n",
+        ""
+      ],
+      [
+        "  /* The packs load late: draw only if the screen that asked is still the one on display. */\n  const waiting = resultSlot.firstChild;\n  const left = () => !resultSlot.isConnected || resultSlot.firstChild !== waiting;\n",
+        ""
+      ],
+      [
+        "    api.close();\n",
+        "    host.remove();\n"
+      ],
+      [
+        "  resultSlot.__back = back;\n",
+        ""
+      ],
+      [
+        "    if (opener?.isConnected && !opener.disabled) {\n      opener.focus({ preventScroll: true });\n      // Keyboard users must see where they landed; pointer users stay at the top.\n      if (opener.matches?.(':focus-visible')) opener.scrollIntoView({ block: 'nearest' });\n    }\n",
+        ""
+      ],
+      [
+        "    const active = typeof document !== 'undefined' ? document.activeElement : null;\n    if (view.hidden && active && active !== document.body) opener = active;\n",
+        ""
+      ],
+      [
+        "  let opener = null; // the form control that opened the result; back() returns focus to it\n",
+        ""
+      ],
+      [
+        "  // A result view's slot carries its own back: the error state must not be a dead end.\n  let back = null;\n  if (typeof resultSlot.__back === 'function') {\n    back = el('button', 'btn btn--ghost tap', t('common.backToForm'));\n    back.type = 'button';\n    back.addEventListener('click', () => resultSlot.__back());\n  }\n  resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n",
+        "  resultSlot.replaceChildren(note, retry);\n"
+      ],
+      [
         "    // The opener is hidden now: keep keyboard focus on the report (after the opener was recorded above).\n    ctaBox.setAttribute?.('tabindex', '-1');\n    if (ctaBox.style) ctaBox.style.outline = 'none';\n    ctaBox.focus?.({ preventScroll: true });\n",
         ""
       ],
@@ -551,7 +591,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "d540379edb755ab1e547a40dcfce40347abdbefd1e6f7aa2d2d1af4a3ce56c98"
+    "afterSha256": "28c1855e0decc5b08661c7fa9aa57717205d8dd51dbefd48c603332437ea0f49"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -1629,6 +1669,10 @@
     "beforeSha256": "151b893b1ed36ef7461f9d2b92635937ab15ef4d2a8cec2ae71cfe879e9f367a",
     "reverse": [
       [
+        "      if (!keyboardRun || typeof document === 'undefined' || document.activeElement !== document.body) return;\n      toNext.focus?.({ preventScroll: true });\n      // On short screens the reaction pushes the button out of view; center keeps it clear of the tab bar.\n      const box = toNext.getBoundingClientRect?.();\n      if (box && box.bottom > globalThis.innerHeight) toNext.scrollIntoView?.({ block: 'center' });\n",
+        "      if (keyboardRun && typeof document !== 'undefined' && document.activeElement === document.body) toNext.focus?.({ preventScroll: true });\n"
+      ],
+      [
         "      keyboardRun = typeof document !== 'undefined' && [act, surface].includes(document.activeElement);\n",
         ""
       ],
@@ -1641,7 +1685,7 @@
         "          setTimeout(() => { action.hidden = false; toNext.hidden = false; }, 900);\n"
       ]
     ],
-    "afterSha256": "95cc7abbeb1df5e5edd4dc8b08f5294049bac302f3609f4b2444f990ee315221"
+    "afterSha256": "e5512f9c54368ef0b6c9038f2c492a5dd577e3c2250bf13fa0b0732470f09b98"
   },
   "web/screens/v2-today-steps.js": {
     "beforeSha256": "14c665829916a46c392a159545b76cdcbfd4a5739674ee23a4abd0e8a242ccb2",
@@ -1855,6 +1899,10 @@
     "beforeSha256": "0ad2bcd7951e74395f15af9962806a2b6ba572fe319792abf024a4d45af2ba1a",
     "reverse": [
       [
+        "/* Card readings reveal in stages; scroll anchoring on the button below would push the focused heading off screen. */\n.v2-steps--today .rc41-reader { overflow-anchor: none; }\n",
+        ""
+      ],
+      [
         ".v2-work-result__header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }\n.v2-work-result__header h1 { flex: 1 1 5em; min-width: 0; overflow-wrap: anywhere; margin: 0; font-size: var(--type-label-size); text-align: center; }\n",
         ".v2-work-result__header { display: flex; align-items: center; gap: var(--space-sm); }\n.v2-work-result__header h1 { flex: 1; margin: 0; font-size: var(--type-label-size); text-align: center; }\n"
       ],
@@ -1879,7 +1927,7 @@
         ""
       ]
     ],
-    "afterSha256": "a4ff675917171d2683149c7ee4477342b1128c5f95d94d035981d1b0c2c32110"
+    "afterSha256": "4c03ce08a7fffce2692fcf3b32bf54d6e869fb949a4e24c5d7872c54b8c2db8d"
   },
   "web/screens/ritual-pick.js": {
     "beforeSha256": "bc44469496aff09a1e47d9da401504b0720418481eb2db80ca6ab5f03d22d70b",
@@ -1917,6 +1965,26 @@
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
     "reverse": [
       [
+        "    onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) { banner.show(); offerHome(); } },\n",
+        "    onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) banner.show(); },\n"
+      ],
+      [
+        "      if (!isError(room)) banner.hide();\n",
+        "      banner.hide();\n"
+      ],
+      [
+        "    errorAnswers = 0;\n",
+        ""
+      ],
+      [
+        "      if (ROOM_GONE.has(room.error)) { end('gone'); return; }\n      errorAnswers += 1;                                  // 그 밖 오류 = 다음 폴링(일시)\n      if (shown === null || errorAnswers >= OFFLINE_FAIL_THRESHOLD) { banner.show(); offerHome(); }\n      return;\n",
+        "      if (ROOM_GONE.has(room.error)) end('gone');\n      return;                                             // 그 밖 오류 = 다음 폴링(일시)\n"
+      ],
+      [
+        "  /* Nothing on screen yet and the read failed: retry (banner) plus a way home. A later good read replaces it. */\n  const offerHome = () => {\n    if (shown !== null || frame.firstChild) return;\n    ensureRoomStyles(document);\n    const home = document.createElement('a');\n    home.className = 'v2-room__cta';\n    home.setAttribute('href', homeHref);\n    home.textContent = t('common.goHome');\n    frame.replaceChildren(home);\n  };\n  let errorAnswers = 0;              // server error answers in a row (the poller only counts thrown reads)\n\n",
+        ""
+      ],
+      [
         "    root.replaceChildren(roomGoneView('gone', homeHref));\n    return 'gone';\n",
         "    const kind = ROOM_GONE.has(room.error) ? 'gone' : 'cantOpen';\n    root.replaceChildren(roomGoneView(kind, homeHref));\n    return kind;\n"
       ],
@@ -1949,7 +2017,7 @@
         ""
       ]
     ],
-    "afterSha256": "2c2e67bc6fda7bf5439bfde7ddb49e59094f5aa1fee7084501a6d57e5dc0f673"
+    "afterSha256": "86e9e466f6888d5c3ef81db758cf81605e0e939e56518a7b172544a52e381347"
   },
   "web/screens/work.js": {
     "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",

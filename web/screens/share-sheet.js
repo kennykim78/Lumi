@@ -115,6 +115,7 @@ export function shareSheetHtml(ctx = {}) {
  * @returns {{setLink:(s:string)=>void, setCopied:(b:boolean)=>void, setBusy:(b:boolean)=>void, close:()=>void}}
  */
 export function mountShareSheet(host, ctx, handlers = {}) {
+  const opener = document.activeElement;
   host.innerHTML = shareSheetHtml(ctx);
 
   const q = (sel) => host.querySelector(sel);
@@ -126,7 +127,34 @@ export function mountShareSheet(host, ctx, handlers = {}) {
   wire('[data-act="scrim"]', handlers.onClose);
   wire('[data-act="copy"]', handlers.onCopyLink);
   wire('[data-act="copyPrimary"]', handlers.onCopyLink);
-  wire('[data-act="saveImage"]', handlers.onSaveImage);
+  let saving = false; // one image save at a time (aria-disabled keeps focus on the button)
+  wire('[data-act="saveImage"]', handlers.onSaveImage && (async (e) => {
+    if (saving) return;
+    const btn = e.currentTarget;
+    saving = true;
+    btn.setAttribute('aria-disabled', 'true');
+    btn.style.opacity = '0.6';
+    try {
+      await handlers.onSaveImage();
+    } finally {
+      saving = false;
+      btn.removeAttribute('aria-disabled');
+      btn.style.opacity = '1';
+    }
+  }));
+
+  // Keyboard: focus starts inside the dialog, Tab stays there, closing gives it back to the opener.
+  const trapTab = (e) => {
+    if (e.key !== 'Tab') return;
+    const list = [...host.querySelectorAll('button:not([disabled])')];
+    if (!list.length) return;
+    e.preventDefault();
+    const at = list.indexOf(document.activeElement);
+    const next = at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+    list[next].focus();
+  };
+  document.addEventListener('keydown', trapTab);
+  q('[data-act="close"]')?.focus({ preventScroll: true });
 
   const linkEl = q('[data-region="link"]');
   const copyBtns = [q('[data-act="copy"]'), q('[data-act="copyPrimary"]')].filter(Boolean);
@@ -149,6 +177,10 @@ export function mountShareSheet(host, ctx, handlers = {}) {
         b.style.opacity = on ? '0.6' : '1';
       });
     },
-    close: () => host.remove(),
+    close: () => {
+      document.removeEventListener('keydown', trapTab);
+      host.remove();
+      if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+    },
   };
 }

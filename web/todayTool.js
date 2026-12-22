@@ -220,7 +220,11 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
     let keyboardRun = false;
     /* The control that ran the tool is hidden or removed, so focus moves to the next button. */
     const refocus = () => {
-      if (keyboardRun && typeof document !== 'undefined' && document.activeElement === document.body) toNext.focus?.({ preventScroll: true });
+      if (!keyboardRun || typeof document === 'undefined' || document.activeElement !== document.body) return;
+      toNext.focus?.({ preventScroll: true });
+      // On short screens the reaction pushes the button out of view; center keeps it clear of the tab bar.
+      const box = toNext.getBoundingClientRect?.();
+      if (box && box.bottom > globalThis.innerHeight) toNext.scrollIntoView?.({ block: 'center' });
     };
     const runTool = () => {
       if (toolBusy || toolOpened) return;

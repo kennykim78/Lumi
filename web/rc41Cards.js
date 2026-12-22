@@ -124,6 +124,8 @@ export function readingView(cards, index, { animate = true, onNext, onReady }) {
   next.textContent=t('v2steps.rc41.nextCard'); next.hidden=index===2; next.disabled=animate;
   next.addEventListener('click',()=>{if(!next.disabled)onNext();}); root.appendChild(next);
   if(animate){
+    // The caller focuses the title; if that leaves it above the viewport (picker above it just removed), bring it back.
+    queueMicrotask(()=>{ if(title.getBoundingClientRect?.().top<0 && globalThis.document?.activeElement===title)title.scrollIntoView?.({block:'start'}); });
     const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     root.setAttribute('aria-busy','true'); stage.setAttribute('data-phase','tension');
     setTimeout(()=>stage.setAttribute('data-phase','turn'),600);

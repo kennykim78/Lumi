@@ -264,12 +264,27 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
     slot.replaceChildren(roomGoneView(kind, homeHref));   // ★배너째 걷는다 — 19g 는 문장 + 손잡이 하나(「다시 시도」 0 · r1)
   };
 
+  /* Nothing on screen yet and the read failed: retry (banner) plus a way home. A later good read replaces it. */
+  const offerHome = () => {
+    if (shown !== null || frame.firstChild) return;
+    ensureRoomStyles(document);
+    const home = document.createElement('a');
+    home.className = 'v2-room__cta';
+    home.setAttribute('href', homeHref);
+    home.textContent = t('common.goHome');
+    frame.replaceChildren(home);
+  };
+  let errorAnswers = 0;              // server error answers in a row (the poller only counts thrown reads)
+
   const onRoom = (room) => {
     if (shown === 'end') return;
     if (isError(room)) {
-      if (ROOM_GONE.has(room.error)) end('gone');
-      return;                                             // 그 밖 오류 = 다음 폴링(일시)
+      if (ROOM_GONE.has(room.error)) { end('gone'); return; }
+      errorAnswers += 1;                                  // 그 밖 오류 = 다음 폴링(일시)
+      if (shown === null || errorAnswers >= OFFLINE_FAIL_THRESHOLD) { banner.show(); offerHome(); }
+      return;
     }
+    errorAnswers = 0;
     if (roomShapeOf(room) !== 'ok') { end('cantOpen'); return; }
     const inputs = roomInputs(room, room.hostId);
     if (!inputs) { end('cantOpen'); return; }
@@ -305,10 +320,10 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
   handle = startPolling(() => getRoom(roomId), {
     intervalMs: POLL_INTERVAL_MS,
     onUpdate: (room) => {
-      banner.hide();
+      if (!isError(room)) banner.hide();
       onRoom(room);
     },
-    onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) banner.show(); },
+    onError: (_e, failCount) => { if (failCount >= OFFLINE_FAIL_THRESHOLD) { banner.show(); offerHome(); } },
   });
   return { stop: () => { if (handle) handle.stop(); if (revealGate) { revealGate.dispose(); revealGate = null; } } };
 }
