@@ -3,19 +3,7 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
-        "    boardSlot.replaceChildren(...children.filter(Boolean));\n",
-        ""
-      ],
-      [
-        "    children.push(discoverySlot);\n    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n",
-        "    children.push(discoverySlot);\n    boardSlot.replaceChildren(...children.filter(Boolean));\n    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n"
-      ],
-      [
-        "    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n      if (!boardSlot.isConnected) return;\n      const blocks = [\n        whyFoldFor({\n          pack: boardDiscovery,\n          source: BOARD_REASON_SOURCE,\n          seedKey: `board:${latestRoom.id}:${boardDate}`,\n          slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },\n        }),\n        tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }),\n      ].filter(Boolean);\n      if (blocks.length) discoverySlot.replaceChildren(...blocks);\n      else discoverySlot.remove();\n    });\n",
-        ""
-      ],
-      [
-        "    children.push(discoverySlot);\n",
+        "    children.push(discoverySlot);\n    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n      if (!boardSlot.isConnected) return;\n      const blocks = [\n        whyFoldFor({\n          pack: boardDiscovery,\n          source: BOARD_REASON_SOURCE,\n          seedKey: `board:${latestRoom.id}:${boardDate}`,\n          slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },\n        }),\n        tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }),\n      ].filter(Boolean);\n      if (blocks.length) discoverySlot.replaceChildren(...blocks);\n      else discoverySlot.remove();\n    });\n",
         "    children.push(\n      whyFoldFor({\n        pack: boardDiscovery,\n        source: BOARD_REASON_SOURCE,\n        seedKey: `board:${latestRoom.id}:${boardDate}`,\n        slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },\n      })\n    );\n    children.push(tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }));\n"
       ],
       [
@@ -639,6 +627,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/answer.today\": \"sentence\",\n",
+        ""
+      ],
+      [
         "      \"/nudge\": \"sentence\",\n      \"/opening\": \"sentence\",\n      \"/openingPlain\": \"sentence\",\n      \"/resultIntro\": \"sentence\",\n      \"/keptMine\": \"sentence\",\n      \"/head.aToB\": \"sentence\",\n      \"/head.bToA\": \"sentence\"\n",
         "      \"/nudge\": \"sentence\"\n"
       ],
@@ -691,7 +683,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "53fd0b2801fd489e0aa739b7fac5fa0aabac3e3da5294e9645acdd6d92164306"
+    "afterSha256": "65c0a5465a67ad6bb7ba886e87e614fd9d3c7a1ce233818f5121e95f0316d533"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1292,6 +1284,18 @@
         "  renderWaiting();\n\n  // 문서 언로드 시 폴링 정리(누수 0).\n  if (typeof window !== 'undefined') {\n    window.addEventListener('pagehide', stopGuestPoll, { once: true });\n  }\n}\n"
       ],
       [
+        "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: friendModeOn(latestRoom), anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n",
+        "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n"
+      ],
+      [
+        "        closeFriends: friendModeOn(latestRoom),\n",
+        "        closeFriends: latestRoom.closeFriends === true,\n"
+      ],
+      [
+        "      closeFriends: friendModeOn(latestRoom),\n",
+        "      closeFriends: latestRoom.closeFriends === true,\n"
+      ],
+      [
         "      // Back ignores only an opening that had already happened: one that arrives later is followed once.\n      if (leftBoard) {\n        if (openedAtBack === null) openedAtBack = !!room.openedAt;\n        else if (!openedAtBack && room.openedAt) leftBoard = false;\n      }\n",
         ""
       ],
@@ -1312,6 +1316,10 @@
         ""
       ],
       [
+        "  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${friendModeOn(latestRoom)}`;\n",
+        "  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;\n"
+      ],
+      [
         "  let openedAtBack = null; // did the first read after that Back already see an opening (null = not read yet)\n",
         ""
       ],
@@ -1330,22 +1338,6 @@
       [
         "let _guestTeardown = null; // poll and window listeners of the mounted party room\n",
         ""
-      ],
-      [
-        "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: friendModeOn(latestRoom), anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n",
-        "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n"
-      ],
-      [
-        "        closeFriends: friendModeOn(latestRoom),\n",
-        "        closeFriends: latestRoom.closeFriends === true,\n"
-      ],
-      [
-        "      closeFriends: friendModeOn(latestRoom),\n",
-        "      closeFriends: latestRoom.closeFriends === true,\n"
-      ],
-      [
-        "  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${friendModeOn(latestRoom)}`;\n",
-        "  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;\n"
       ],
       [
         "  friendModeOn,\n",
@@ -1970,5 +1962,53 @@
       ]
     ],
     "afterSha256": "7a7f4fda1b7136f6d27194e23e88e0eadd138a75a4043d093baee3a8975081cc"
+  },
+  "web/roomClient.js": {
+    "beforeSha256": "ccc88aa4c90fa058d3dcc6bfd92fd269f465cea82d3397a49eebbfed84945ae2",
+    "reverse": [
+      [
+        "/* The host's last friend-mode tap per room. It outranks the server value, which may have missed that tap. */\nconst friendChoices = new Map();\nfunction friendKey(roomId) {\n  return `lumi:room:${roomId}:friend`;\n}\nexport function rememberFriendChoice(roomId, on) {\n  friendChoices.set(roomId, on);\n  try { sessionStorage.setItem(friendKey(roomId), on ? '1' : '0'); } catch (_e) { /* memory copy only */ }\n}\n/** @returns {boolean|null} null = this tab never tapped the switch */\nexport function recallFriendChoice(roomId) {\n  if (friendChoices.has(roomId)) return friendChoices.get(roomId);\n  try {\n    const saved = sessionStorage.getItem(friendKey(roomId));\n    return saved === null ? null : saved === '1';\n  } catch (_e) { return null; }\n}\n\n/** Guest side, fail closed: the value counts only once the host's opening (which carries it) has arrived. */\nexport function friendModeOn(room) {\n  return room.closeFriends === true && !!room.openedAt;\n}\n\n",
+        ""
+      ]
+    ],
+    "afterSha256": "8a03d870698bc5c08865340bb11cfe986a41c346be27aed0d11925f81c88125f"
+  },
+  "public/index.html": {
+    "beforeSha256": "809a49ea87a894a0460f9c0121bbfc174534fa3935320a1f5e40406f3dfa9cc4",
+    "reverse": [
+      [
+        "    <link rel=\"modulepreload\" href=\"../web/loverTalk.js\" />\n",
+        ""
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
+        "    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../web/screens/v2-room-reveal.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/hiddenStems.js\" />\n",
+        "    <link rel=\"modulepreload\" href=\"../web/screens/v2-room-reveal.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/hiddenStems.js\" />\n"
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../web/screens/v2-lover-talk.js\" />\n",
+        ""
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../web/screens/v2-today-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n",
+        "    <link rel=\"modulepreload\" href=\"../web/screens/v2-today-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Pack.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n"
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../engine/lead.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n",
+        "    <link rel=\"modulepreload\" href=\"../engine/lead.js\" />\n    <link rel=\"modulepreload\" href=\"../web/selfStamp.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n"
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../web/talkFrame.js\" />\n    <link rel=\"modulepreload\" href=\"../web/presentTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/talkQuestions.js\" />\n    <link rel=\"modulepreload\" href=\"../web/selfStamp.js\" />\n    <link rel=\"modulepreload\" href=\"../web/examTalk.js\" />\n",
+        ""
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../web/screens/v2-present-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-exam-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Pack.js\" />\n",
+        ""
+      ]
+    ],
+    "afterSha256": "877ff08f3e5f403334c547cd911b04af4b159915a95f8c2a14b2739f16618f68"
   }
 }

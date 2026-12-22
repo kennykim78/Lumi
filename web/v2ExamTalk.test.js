@@ -94,7 +94,7 @@ test('rolling either way stops on the face of the day, then the result follows t
     press(root, 'meaning');
     assert.equal(root.getAttribute('data-talk-view'), 'result');
     assert.deepEqual(blocks(root), ['answer', 'use', 'why', 'word', 'todo']);
-    for (const key of [`face.memo.${face}.how`, 'answer.near', 'why.today', 'rest.today', 'word.big', 'todo.today', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
+    for (const key of [`face.memo.${face}.how`, 'answer.today', 'why.today', 'rest.today', 'word.big', 'todo.today', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
     for (const row of daily.timeline) assert.ok(words(root).includes(pack['slot.score'].replace('{score}', row.score)));
     assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
   }
