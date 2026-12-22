@@ -135,6 +135,23 @@ test('arrow keys move the pin, stop at the ends and stop working on the next scr
   assert.equal(s.doc.keys.size, 0, 'no key listener survives the screen');
 });
 
+test('the scale is a slider that says where the pin is', () => {
+  const s = open();
+  s.next();
+  receive(s, '지우');
+  const slider = () => s.shell.root.all(n => n.attrs.role === 'slider');
+  assert.equal(slider().length, 1);
+  const [node] = slider();
+  const spoken = () => ['aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'].map(a => node.attrs[a]);
+  assert.equal(node.attrs.tabindex, '0');
+  assert.equal(node.attrs['aria-label'], '눈금');
+  assert.deepEqual(spoken(), ['0', '10', '5', '5']);
+  press(s, 'ArrowRight');
+  assert.deepEqual(spoken(), ['0', '10', '6', '6']);
+  s.tap('핀을 왼쪽으로');
+  assert.deepEqual(spoken(), ['0', '10', '5', '5']);
+});
+
 test('a game of four: the main pin is not in the DOM before frame 112; hint, move, reveal, results', () => {
   const painted = [], nexts = [], decided = [];
   const s = open({
