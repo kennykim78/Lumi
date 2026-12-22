@@ -197,7 +197,7 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   act(root, 'keepOk').click(); root = await mount(); assert.equal(step(root), 'result');
   assert.deepEqual(saved().picks, picks); assert.deepEqual(saved().talk.dice, dice);
   const blocks = walk(chat(root)).filter(n => n.getAttribute('data-friend-block')).map(n => n.getAttribute('data-friend-block'));
-  assert.deepEqual(blocks, ['score', 'talk', 'aToB', 'bToA', 'match', 'kept', 'messages']);
+  assert.deepEqual(blocks, ['score', 'talk', 'aToB', 'bToA', 'match', 'today', 'kept', 'messages']);
   assert.ok(chat(root).textContent.includes(disk('content/ko/_talk/friend-talk.json').disagree));
   const paired = judgeCouple(person, partner, when), rows = coupleStepTexts(disk('content/ko/_v2/step.json'), paired.relation, null, null, 'friend',
     { alt: disk('content/ko/_v2/couplealt.json'), pairId, date: when });
@@ -207,6 +207,17 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   assert.ok(one(root, 'v2-friend-talk__ring').textContent.includes(String(friendScore(paired).value)));
   assert.equal(walk(root).find(n => n.getAttribute('href') === '#/party').tag, 'a');
   root = await mount({ date: '2026-12-22' }); assert.equal(step(root), 'kind');
+});
+test('one bar as in the mock: head row steps aside, six dots follow the step, its back button leaves the chat', async () => {
+  await env(); const root = await mount();
+  const head = one(root, 'v2-steps__head'), on = () => one(root, 'v2-friend-talk__dots').children.filter(n => n.getAttribute('data-on') === 'true').length;
+  assert.equal(head.hidden, true); assert.equal(one(root, 'v2-friend-talk__dots').children.length, 6);
+  const counts = [on()];
+  for (const id of ['new', 'ok', 'no', 'throw', 'keep-1', 'keepOk']) { act(root, id).click(); counts.push(on()); }
+  assert.deepEqual(counts, [1, 2, 3, 4, 4, 4, 6]);
+  act(root, 'legacy').click(); assert.equal(head.hidden, false);
+  const again = await mount(); act(again, 'back').click();
+  assert.equal(one(again, 'v2-steps__head').hidden, false); assert.equal(chat(again), undefined);
 });
 test('every question skips; see now seeds first die; talk now preserves picks and dice', async () => {
   for (const stage of ['kind', 'talk', 'guess', 'dice', 'keep']) {
@@ -218,7 +229,11 @@ test('every question skips; see now seeds first die; talk now preserves picks an
     assert.equal(step(root), stage); act(root, 'seeNow').click(); assert.equal(step(root), 'result');
     assert.equal(saved().talk.keep, 0); assert.deepEqual(saved().talk.dice, throwDice(pairId, when));
     const record = structuredClone(saved()); act(root, 'talkNow').click(); assert.equal(step(root), 'kind');
-    act(root, 'skip').click(); act(root, 'skip').click(); act(root, 'skip').click(); act(root, 'skip').click();
+    act(root, 'skip').click(); act(root, 'skip').click(); act(root, 'skip').click();
+    // As in the approved mock, the dice steps have no skip of their own.
+    assert.equal(step(root), 'dice'); assert.equal(act(root, 'skip'), undefined);
+    act(root, 'throw').click(); assert.equal(act(root, 'skip'), undefined);
+    act(root, 'keep-0').click(); act(root, 'keepOk').click();
     assert.equal(step(root), 'result'); assert.deepEqual(saved().talk.dice, record.talk.dice); assert.deepEqual(saved().picks, record.picks);
   }
 });
