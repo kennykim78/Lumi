@@ -139,6 +139,8 @@ const POLL_INTERVAL_MS = 2500;
 const MIN_BOARD_MEMBERS = 2;
 /** 파티 폴링 연속 실패 N회 → "연결 불안정" 배너 노출(O5 · 호스트와 동일 임계값). */
 const OFFLINE_FAIL_THRESHOLD = 3;
+/** A card download that has not answered by now counts as failed; the retry asks the same request again. */
+const BOARD_PACK_WAIT_MS = 8000;
 
 /** 게스트 화면의 활성 폴링 정리(언마운트 시 stop — 누수 0). */
 let _guestPoll = null;
@@ -679,7 +681,12 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     if (boardLoading) return;
     // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.
     boardLoading = true;
-    const pack = await loadEnginePack(getLanguage());
+    let timer;
+    const pack = await Promise.race([
+      loadEnginePack(getLanguage()),
+      new Promise((resolve) => { timer = setTimeout(resolve, BOARD_PACK_WAIT_MS, { chemistry: [] }); }),
+    ]);
+    clearTimeout(timer);
     boardLoading = false;
     if (!boardSlot.isConnected || location.hash !== '#board') return;
     packFailed = pack.chemistry.length === 0;
