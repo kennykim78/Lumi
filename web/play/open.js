@@ -6,6 +6,8 @@ import { openLobby, lobbyText } from './screens/lobby.js';
 import { openBomb } from './screens/bomb.js';
 import { openNunchi } from './screens/nunchi.js';
 import { openGauge } from './screens/gauge.js';
+import { openTogether } from './screens/together.js';
+import { computeBoard } from '../boardView.js';
 import { openEnding } from './screens/ending.js';
 import { buildEnding } from './ending.js';
 import { toPartyRosterMembers } from '../ui/partyRoster.js';
@@ -44,8 +46,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
   async function open(cover, from) {
     if (disposed || opening || shell || players().length < MIN_PLAYERS) return;
     opening = true;
-    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts], board, fortune] = await Promise.all([
-      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts'].map(name => loadPlayPack(name))),
+    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords], board, fortune] = await Promise.all([
+      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens'].map(name => loadPlayPack(name))),
       loadEnginePack(getLanguage()),
       loadFortunePack(getLanguage()),
     ]);
@@ -70,6 +72,13 @@ export function playEntry({ slot, room, flags, onInvite }) {
     });
     current.onCleanup(() => host.remove());
     let lobby = null;
+    /** The two seats the board ranks highest (players with a birthday only), or null. */
+    const bestPair = () => {
+      const known = people.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
+        .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));
+      const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;
+      return top ? [top.aId, top.bId].map(memberId => people.findIndex(p => p.id === memberId)) : null;
+    };
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own) => setup => {
       let game = null, ending = {};
@@ -84,6 +93,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
           onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
           paint: shared.paint,
           best: seat => data.people[seat].best?.seat ?? null,
+          roles: data.people.map(person => person.role),
+          pair: bestPair(),
         };
       }
       game = openGame({
@@ -94,6 +105,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const games = { bomb: play(openBomb, setup => ({ pack: bombPack, penaltyPack, close: setup.close })) };
     if (nunchiPack && parts) games.noticeCard = play(openNunchi, () => ({ pack: nunchiPack, parts }));
     if (gaugePack && parts) games.mindGauge = play(openGauge, () => ({ pack: gaugePack, parts }));
+    if (togetherPack && togetherWords && parts) {
+      games.decide = play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
+    }
     lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games, flags, onInvite });
   }
 

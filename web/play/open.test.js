@@ -179,10 +179,10 @@ async function sharedEnding(page, again) {
   assert.equal(await page.locator('.play-root .sum').count(), 0);
 }
 
-test('flag on: the list has the three built games', { skip }, async t => {
+test('flag on: the list has the built games', { skip }, async t => {
   const s = await lobbyOfThree(t);
   // The last card is frame 134: it only says that everyone needs a phone, while invite is off.
-  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '눈치 한 장', '마음 눈금', '풍선 어디까지']);
+  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '눈치 한 장', '마음 눈금', '풍선 어디까지', '같이 할 일 정하기']);
   assert.deepEqual(s.errors, []);
 });
 
@@ -199,6 +199,52 @@ test('flag on: the bomb game ends in the shared ending', { skip }, async t => {
   await page.clock.resume();
   await tap(page, '내 궁합을 볼게요');
   await sharedEnding(page, '폭탄을 한 번 더 돌릴게요!');
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: picking what to do together is played to the end and into the shared ending', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  // LUMI_PLAY_SHOTS=<folder> keeps a picture of each screen, to lay beside frames 157-166.
+  const shot = async name => process.env.LUMI_PLAY_SHOTS && page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/${name}.png` });
+  await sit(page, '같이 할 일 정하기');
+  await shot('157');
+  await tap(page, '놀이 방법 보기');
+  await shot('158');
+  await tap(page, '알겠어요');
+  await tap(page, '네 장을 뽑을게요!');
+  const receive = () => page.locator('.play-root button', { hasText: '제가 ' }).click();
+  const cards = page.locator('.play-root .kindy button');
+  for (const [want, veto] of [[0, 3], [0, 3], [1, 3]]) {
+    await receive();
+    await cards.nth(want).click();
+    await cards.nth(veto).click();
+    await shot('159');
+    await tap(page, '몰래 낼게요!');
+  }
+  await shot('160');
+  await tap(page, '결승으로 갈게요!');
+  for (let i = 0; i < 3; i++) {
+    await receive();
+    await shot('161');
+    await page.locator('.play-root .vs .tile').first().click();
+  }
+  await shot('162');
+  await tap(page, '역할을 나눠 주세요!');
+  await shot('164');
+  await tap(page, '약속 카드를 볼게요!');
+  await shot('165');
+  await tap(page, '우리 궁합을 볼게요!');
+  await shot('cards');
+  // The promise card stands for the first card; the shared ones follow from the second.
+  assert.equal(await dots(page), '5장 가운데 2번째');
+  for (let n = 0; n < 3; n++) await tap(page, '다음 장을 볼게요');
+  await tap(page, '결과를 한눈에 볼게요!');
+  await page.locator('.play-root .sum .promise').waitFor();
+  await shot('166');
+  assert.equal(await page.locator('.play-root .sum h4', { hasText: '어떻게 정했나요?' }).count(), 1);
+  assert.equal(await page.locator('.play-root .sum h4', { hasText: '오늘 운세' }).count(), 1);
+  await tap(page, '다른 일도 정해 볼게요');
+  await page.locator('.play-root button', { hasText: '네 장을 뽑을게요!' }).waitFor();
   assert.deepEqual(s.errors, []);
 });
 
