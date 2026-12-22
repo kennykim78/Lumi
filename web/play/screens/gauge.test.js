@@ -256,3 +256,9 @@ test('no words or colours in the code; the style uses known tokens', () => {
   for (const [, name] of (css + read('./gauge.js')).matchAll(/var\((--[\w-]+)\)/g)) assert.ok(known.includes(`${name}:`), name);
   assert.match(css, /\.ends[^}]*flex-wrap: wrap/);
 });
+
+test('long nicknames: the score bars cut with an ellipsis', () => {
+  assert.match(read('./gauge.js'), /'bars gg-bars'/);
+  const css = read('../../../public/assets/play-gauge.css');
+  assert.match(css, /\.gg-bars b \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
+});

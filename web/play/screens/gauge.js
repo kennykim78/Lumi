@@ -567,7 +567,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
             el('p', '', agree ? t(exact ? 'sum.exact' : 'sum.close') : t('sum.said', { name: name(match) }))));
 
         const boxTitle = (mark, text) => add(el('h4'), drawn('span', '', mark), el('span', '', text));
-        const bars = el('div', 'bars');
+        const bars = el('div', 'bars gg-bars');
         const most = Math.max(1, ...seats.map(seat => result.scores[seat]));
         for (const seat of result.ranking) {
           const fill = el('i');

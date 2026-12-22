@@ -488,7 +488,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
             el('p', '', comeback ? t('sum.comeback') : t('sum.got', { n: result.scores[selected] }))));
 
         const boxTitle = text => add(el('h4', 'nc-mark'), drawn('span', '', prop('noticeCard', { width: 42, height: 32 })), el('span', '', text));
-        const bars = el('div', 'bars');
+        const bars = el('div', 'bars nc-bars');
         const most = Math.max(1, ...seats.map(seat => result.scores[seat]));
         for (const seat of result.ranking) {
           const bar = el('i');
@@ -513,7 +513,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           const lines = add(el('span'), el('small', '', t('sum.pair.small')),
             el('strong', '', t('sum.pair', { a: name(pair.a), b: name(pair.b) })));
           add(page, add(el('section', 'box'), add(el('h4', 'nc-mark'), drawn('span', '', HOW_ICONS[1]), el('span', '', t('sum.pair.title'))),
-            add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));
+            add(el('ul', 'rows nc-rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));
         }
         const thought = result.topPairs.flatMap(p => (p.a === selected ? [p.b] : p.b === selected ? [p.a] : []));
         ending.paint?.(page, selected, () => showSummary(selected), { seats: thought, text: t('sum.best.note') });

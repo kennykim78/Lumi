@@ -70,6 +70,20 @@
 .play-root .rows strong { display: block; font-weight: 600; line-height: 23px; }
 .play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
 
+/* Long nicknames (up to 20 letters) and narrow phones. */
+.play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr 36px; }
+.play-root .nc-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.play-root .nc-tally { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.play-root .nc-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 300px) {
+  .play-root .bars.nc-bars > div { grid-template-columns: 34px 1fr auto; column-gap: 6px; row-gap: 2px; }
+  .play-root .bars.nc-bars i { grid-row: 2; grid-column: 2 / -1; }
+  .play-root .bars.nc-bars em { grid-row: 1; grid-column: 3; }
+  .play-root .shead.nc-hero { flex-direction: column; text-align: center; }
+  .play-root .rows.nc-rows li { grid-template-columns: 1fr auto; }
+  .play-root .rows.nc-rows .pic { grid-column: 1 / -1; justify-content: flex-start; padding-left: 4px; }
+}
+
 @keyframes play-nunchi-shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px) rotate(-4deg); } 75% { transform: translate(3px, -1px) rotate(4deg); } }
 @keyframes play-nunchi-burst { 0% { transform: scale(.9); } 35% { transform: scale(1.07); } 100% { transform: scale(.97); } }
 @keyframes play-nunchi-fall { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(8px) rotate(30deg); } }

@@ -68,6 +68,18 @@
 .play-root .duo > span > span { display: flex; }
 .play-root .say { white-space: pre-line; text-align: center; font-weight: 600; }
 
+/* Long nicknames (up to 20 letters) stay on one line beside their bar. */
+.play-root .bars.gg-bars > div { grid-template-columns: 34px 72px 1fr 40px; }
+.play-root .gg-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.play-root .gg-tally { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.play-root .gg-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 300px) {
+  .play-root .bars.gg-bars > div { grid-template-columns: 34px 1fr auto; column-gap: 6px; row-gap: 2px; }
+  .play-root .bars.gg-bars i { grid-row: 2; grid-column: 2 / -1; }
+  .play-root .bars.gg-bars em { grid-row: 1; grid-column: 3; }
+  .play-root .shead.gg-hero { flex-direction: column; text-align: center; }
+}
+
 @keyframes play-gauge-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
 @keyframes play-gauge-grow { from { transform: scaleX(0); } }
 

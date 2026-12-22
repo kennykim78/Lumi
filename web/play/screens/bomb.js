@@ -229,7 +229,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
   /* Frames 21-25. */
   function showFuse() {
     const holder = round.holder, others = targets(round), crowded = others.length > 3;
-    const tag = el('span', 'tag tag--who');
+    const tag = el('span', 'tag tag--who bm-who');
     tag.setAttribute('aria-label', t('holding', { name: name(holder) }));
     add(tag, drawn('span', '', face(faceName(holder), { width: 24 })), el('span', '', name(holder)));
     show(t('title'), {
@@ -240,7 +240,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
         const word = el('p', 'word');
         add(body, add(el('div', crowded ? 'pace pace--small' : 'pace'), drawn('div', 'wave', ECG), dial, word));
         add(body, head(question), el('p', 'ask', t('pass.ask')));
-        const names = el('div', crowded ? 'names names--3' : 'names');
+        const names = el('div', crowded ? 'names names--3 bm-names' : 'names');
         for (const to of others) {
           const choice = drawn('button', 'name', face(faceName(to), { width: crowded ? 52 : 60, delay: (2.67 + to * 0.73).toFixed(2) }));
           choice.type = 'button';
@@ -374,7 +374,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           who.addEventListener('click', () => { if (shell.current === screen) showSummary(index); });
           add(whos, who);
         }
-        const shead = add(el('div', 'shead'), drawn('span', 'bm-hero', face(faceName(selected), { width: 72 })),
+        const shead = add(el('div', 'shead bm-shead'), drawn('span', 'bm-hero', face(faceName(selected), { width: 72 })),
           add(el('div'), el('h3', '', t(out ? 'sum.out' : 'sum.safe', { name: name(selected) })),
             el('p', '', t(out ? 'sum.out.why' : 'sum.safe.why'))));
 
@@ -383,7 +383,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           .map(([key, n]) => add(el('span'), el('b', '', t('times', { n })), el('em', '', t(key)))));
         const box = add(el('section', 'box'), title, stats);
         if (record.gave) {
-          const bars = el('div', 'bars');
+          const bars = el('div', 'bars bm-bars');
           const others = seats.filter(index => index !== selected).sort((a, b) => record.to[b] - record.to[a]);
           for (const to of others) {
             const bar = el('i');
@@ -401,7 +401,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           const lines = add(el('span'), el('small', '', even ? t('sum.pair.even', { n: count(sent(top.a, top.b)) }) : t('sum.pair.both')),
             el('strong', '', t('sum.pair', { a: name(top.a), b: name(top.b) })));
           add(box, el('h5', '', t('sum.pair.title')),
-            add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));
+            add(el('ul', 'rows bm-rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));
         }
         add(sum, whos, shead, box);
         ending.paint?.(sum, selected, () => showSummary(selected), { seats: record.mostTo, text: t('sum.best.note') });

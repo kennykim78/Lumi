@@ -101,6 +101,23 @@
 @keyframes play-bomb-flash { 15% { opacity: .85; } }
 @keyframes play-bomb-grow { from { transform: scaleX(0); } }
 
+/* Long nicknames (up to 20 letters) and narrow phones. */
+.play-root .bm-who { flex: 0 1 auto; min-width: 0; max-width: 60%; }
+.play-root .bm-who > span:first-child { flex: none; }
+.play-root .bm-who > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr 36px; }
+.play-root .bm-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 300px) {
+  .play-root .bm-who { max-width: 40%; }
+  .play-root .bars.bm-bars > div { grid-template-columns: 34px 1fr auto; column-gap: 6px; row-gap: 2px; }
+  .play-root .bars.bm-bars i { grid-row: 2; grid-column: 2 / -1; }
+  .play-root .bars.bm-bars em { grid-row: 1; grid-column: 3; }
+  .play-root .shead.bm-shead { flex-direction: column; text-align: center; }
+  .play-root .names.bm-names { grid-template-columns: 1fr 1fr; }
+  .play-root .rows.bm-rows li { grid-template-columns: 1fr auto; }
+  .play-root .rows.bm-rows .pic { grid-column: 1 / -1; justify-content: flex-start; padding-left: 4px; }
+}
+
 /* Every picture reacts to its moment. */
 .play-root .slide { transform-box: fill-box; animation: play-look 1.3s ease-in-out infinite; }
 .play-root .bm-intro > svg { transform-origin: 50% 60%; animation: play-bomb-throb 2.6s ease-in-out infinite; }
