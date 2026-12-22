@@ -9,6 +9,7 @@ import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { renderV2TodaySteps, stepTwoReaction } from './screens/v2-today-steps.js';
 import { buildTodayTool, todayToolSignal } from './todayTool.js';
 import { mountTodayTalk } from './screens/v2-today-talk.js';
+import { settingsHtml } from './screens/settings.js';
 import { readBirthEntry, lunarTableFor, v2PersonOf } from './lunarCalendar.js';
 import { appendTodayPick, readAction, setScene, clearActions, _resetMemory } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
@@ -298,11 +299,17 @@ test('a reopened talk result asks whether it was right',async ctx=>{
 
 test('one thing to try is kept, asked about once on a later day, and deleted with settings',async ctx=>{
   await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
+  const cards=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-cards.json',import.meta.url),'utf8')).cards;
+  const trace=judgeToday({...person,when},{tarot:{spread:'today-3',picks:scene().picks.cards}});
+  const [,second,third]=trace.tarot.positions;
+  assert.ok(attr(talk(root),'data-block','obstacle').children[1].textContent.endsWith(cards[second.card.id][second.reversed?'rev':'up']),'second card names the obstacle');
+  assert.equal(attr(talk(root),'data-todo','1').textContent,cards[third.card.id].todo[1],'third card names the choices');
   attr(talk(root),'data-todo','1').click();
-  assert.equal(scene().talk.todo,1); assert.deepEqual(readTalkTodo(),{date:when,topic:'work',index:1,self});
+  assert.equal(scene().talk.todo,1); assert.deepEqual(readTalkTodo(),{date:when,topic:'work',index:1,self,card:third.card.id});
   root=await mount(); assert.equal(attr(talk(root),'data-todo','1').getAttribute('aria-pressed'),'true');
   assert.equal(attr(talk(root),'data-reply','done')??null,null);
-  root=await mount('2026-01-03'); attr(talk(root),'data-reply','done').click();
+  root=await mount('2026-01-03'); assert.ok(talk(root).textContent.includes(cards[third.card.id].todo[1]),'later day asks about the card to-do');
+  attr(talk(root),'data-reply','done').click();
   assert.equal(readTalkTodo(),null); assert.equal(attr(talk(root),'data-reply','notYet')??null,null);
   root=await mount('2026-01-03'); assert.equal(attr(talk(root),'data-reply','done')??null,null);
   localStorage.setItem('lumi:talk:todo',JSON.stringify({date:when,topic:'work',index:0,self}));
@@ -317,4 +324,11 @@ test('reading again for another worry keeps the three cards and survives a reloa
   attr(talk(root),'data-topic','money').click(); root=await mount(); assert.equal(step(root),'when');
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.topic,'money');
+});
+
+test('Settings offers the saved talk tone, and no row when the talk is off',()=>{
+  const on=settingsHtml({talkTone:'honest'});
+  assert.equal(on.match(/data-tone="/g).length,3);
+  assert.match(on,/data-tone="honest" aria-pressed="true"/);
+  assert.doesNotMatch(settingsHtml({}),/data-tone=/);
 });

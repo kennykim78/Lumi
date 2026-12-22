@@ -41,13 +41,14 @@ const TALK_TODO_KEY = 'lumi:talk:todo';
 export function readTalkTodo() {
   try {
     const todo = JSON.parse(localStorage.getItem(TALK_TODO_KEY));
-    const valid = todo && /^\d{4}-\d{2}-\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index);
+    const valid = todo && /^\d{4}-\d{2}-\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index)
+      && (todo.card === undefined || typeof todo.card === 'string');
     return valid ? todo : null;
   } catch { return null; }
 }
 
-export function saveTalkTodo({ date, topic, index, self }) {
-  try { localStorage.setItem(TALK_TODO_KEY, JSON.stringify({ date, topic, index, self })); } catch { /* No question later. */ }
+export function saveTalkTodo({ date, topic, index, self, card }) {
+  try { localStorage.setItem(TALK_TODO_KEY, JSON.stringify({ date, topic, index, self, card })); } catch { /* No question later. */ }
 }
 
 export function clearTalkTodo() {
