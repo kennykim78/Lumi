@@ -119,6 +119,19 @@ test('frame 17: open while held, gone on release, cancel and hidden page', () =>
   }
 });
 
+test('one finger: done is not there before the first look, and stays after release without the answer', () => {
+  const s = hold();
+  assert.ok(!s.cls('btn'));
+  s.cls('hold').fire('pointerdown', { pointerId: 1, button: 0 });
+  s.doc.fire('pointerup', { pointerId: 1 });
+  assert.ok(s.closed());
+  assert.ok(s.cls('hold') && s.cls('quiet'), 'the answer can be looked at again');
+  assert.equal(s.cls('btn').textContent, '다 봤어요');
+  s.cls('btn').click(); s.cls('btn').click();
+  assert.equal(s.done.length, 1);
+  assert.ok(s.closed());
+});
+
 test('frame 17: Space and Enter hold too, other keys and the right button do not', () => {
   const s = hold();
   for (const key of [' ', 'Enter']) {

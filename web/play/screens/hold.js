@@ -29,8 +29,20 @@ export function showHold({ shell, pack, title, name, art, secret, onDone, onBack
     title, onBack,
     paint(body, foot, screen) {
       body.className = 'body body--mid';
-      let held = null, isOpen = false, run = 0, done = false;
+      let held = null, isOpen = false, run = 0, done = false, seen = false;
       const live = () => !done && !shell.disposed && shell.current === screen;
+
+      const finishButton = el('button', 'btn', t('hold.done'));
+      finishButton.type = 'button';
+      const finish = () => {
+        if (!live()) return;
+        close();
+        done = true;
+        onDone();
+      };
+      // A second finger sends no click, so the press counts too.
+      finishButton.addEventListener('pointerdown', finish);
+      finishButton.addEventListener('click', finish);
 
       function close() {
         held = null;
@@ -49,18 +61,8 @@ export function showHold({ shell, pack, title, name, art, secret, onDone, onBack
         words.appendChild(el('h3', '', answer.heading));
         words.appendChild(el('p', '', answer.text));
         body.replaceChildren(picture, words);
-        const finish = () => {
-          if (!live()) return;
-          close();
-          done = true;
-          onDone();
-        };
-        const button = el('button', 'btn', t('hold.done'));
-        button.type = 'button';
-        // A second finger sends no click, so the press counts too.
-        button.addEventListener('pointerdown', finish);
-        button.addEventListener('click', finish);
-        foot.replaceChildren(button);
+        seen = true;
+        foot.replaceChildren(finishButton);
         return true;
       }
       function paintClosed() {
@@ -88,7 +90,8 @@ export function showHold({ shell, pack, title, name, art, secret, onDone, onBack
           const mine = ++run;
           screen.later(() => { if (mine === run) close(); }, HOLD_OPEN_MS);
         });
-        foot.replaceChildren(timed);
+        // Frame 16 has no done button. After a first look it stays, so one finger can press it.
+        foot.replaceChildren(...(seen ? [finishButton, timed] : [timed]));
       }
 
       // The pressed button leaves the screen on opening, so the release is heard on the page.
