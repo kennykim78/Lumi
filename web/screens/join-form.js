@@ -307,6 +307,8 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       syncJoinDisabled();
       // Leaving while a person is being sent would lose them; being too young does not lock "done".
       if (doneBtn) doneBtn.disabled = busy;
+      // Switching the mode redraws the form and would drop the person being sent.
+      for (const m of container.querySelectorAll('[data-act="mode"]')) m.disabled = busy;
       // Disabling the button dropped focus to body; give it back once it is usable again.
       if (!busy && joinBtn && !joinBtn.disabled && typeof document !== 'undefined' && document.activeElement === document.body) {
         joinBtn.focus({ preventScroll: true });

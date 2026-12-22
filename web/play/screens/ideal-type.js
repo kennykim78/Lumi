@@ -89,7 +89,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     node.setAttribute('aria-pressed', String(pressed));
     return add(node, el('span', '', text));
   };
-  let resume = null;
+  let resume = null, over = false;
   /** Back to the start page, which then offers this same screen again. */
   const leave = again => () => { resume = again; showStart(); };
   function show(options) {
@@ -118,7 +118,6 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   /* Frames 59 and 60. */
   function showStart() {
     const again = resume;
-    resume = null;
     if (!again) dropPhotos();
     show({
       tag: countTag(), back: onBack,
@@ -141,7 +140,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         const how = button(screen, 'quiet', t('how.button'), () => openSheet({
           shell, doc, body, opener: how, title: t('how'), content: rules(), done: t('how.done'),
         }));
-        add(foot, button(screen, 'btn', t('make'), () => { redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),
+        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),
           ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
       },
     });
@@ -332,9 +331,18 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     if (at + 1 < seats.length) return showTurn(at + 1);
     if (onReady) return onReady(state, { ...pictures });
     return openIdealBattle({ shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap,
-      button, countTag, showStart, leave, showTurn }, state, { ending, onOtherGame, random, storage, seed });
+      button, countTag, showStart: fresh, ended: () => { over = true; }, leave, showTurn }, state, { ending, onOtherGame, random, storage, seed });
+  }
+
+  /* From outside and from "once more" it is a new game. */
+  function fresh() { resume = null; showStart(); }
+  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
+  function reopen() {
+    if (!resume || over) return false;
+    showStart();
+    return true;
   }
 
   showStart();
-  return { showStart };
+  return { showStart: fresh, reopen, discard: dropPhotos };
 }

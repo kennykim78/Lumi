@@ -461,3 +461,19 @@ test('CL14 ★플래그 — 코드 기본 false · kr 설정 true(2026-11-23 로
   const vn = JSON.parse(readFileSync(join(root, 'locale/vn/config.json'), 'utf8'));
   assert.notEqual(vn.features?.v2PairReveal, true, 'vn 은 켜지 않는다');
 });
+
+test('CL10c db_error 로 답한 pick 도 다시 보낸다(재전송 답이 db_error 여도 · 횟수 상한) · unknown_action 은 안 보낸다', async () => {
+  const flush = () => new Promise((done) => setImmediate(done));
+  const drain = async (r) => { for (let n = 0; n < 10; n += 1) { r.runTimers(); await flush(); } };
+  const count = async (answers) => {
+    resetRevealMemory();
+    let calls = 0;
+    const r = rig({ pickImpl: async () => { calls += 1; return answers[calls - 1] || answers[answers.length - 1]; } });
+    assert.equal(await r.gate.markPicked(), 'unknown');
+    await drain(r);
+    return calls;
+  };
+  assert.equal(await count([{ error: 'db_error' }, { error: 'db_error' }, { roomId: 'r1' }]), 3);
+  assert.equal(await count([{ error: 'db_error' }]), 1 + PICK_RETRY_MAX);
+  assert.equal(await count([{ error: 'unknown_action' }]), 1);
+});

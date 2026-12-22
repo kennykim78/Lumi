@@ -250,7 +250,10 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
       await s.page.locator('[data-role="nick"]').fill(NAME);
       await s.page.locator('[data-act="join"]').click();
       await requestStarted;
-      await s.page.locator('[data-act="mode"][data-mode="pass"]').click();
+      const modes = s.page.locator('[data-act="mode"]');
+      assert.deepEqual(await modes.evaluateAll(all => all.map(b => b.disabled)), [true, true], '대기 중 방식 전환 잠금');
+      // 잠금을 억지로 풀고 눌러, 전환된 폼의 옛 응답이 넘김 값을 안 쓰는 방어도 그대로 잰다.
+      await s.page.locator('[data-act="mode"][data-mode="pass"]').evaluate(b => { b.disabled = false; b.click(); });
       assert.equal(await s.page.locator('[data-role="birth"]').inputValue(), '', '응답 전에 pass 폼으로 전환');
       release();
       await s.page.getByRole('button', { name: KO.join.appBridge, exact: true }).waitFor();

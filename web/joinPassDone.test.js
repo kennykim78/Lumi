@@ -14,6 +14,7 @@ import { handleMockApi } from '../tools/mock-api.mjs';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const DONE = '[data-act="pass-done"]';
+const modesOff = (page) => page.$$eval('[data-act="mode"]', (all) => all.map((b) => b.disabled));
 
 let server, base, browser;
 before(async () => {
@@ -50,7 +51,8 @@ async function submitHeld() {
   page.on('pageerror', (e) => errors.push(e.message));
   let release;
   const held = new Promise((resolve) => { release = resolve; });
-  await page.route((url) => url.searchParams.get('action') === 'join', async (route) => { await (await held)(route); });
+  const joins = [];
+  await page.route((url) => url.searchParams.get('action') === 'join', async (route) => { joins.push(1); await (await held)(route); });
   await page.goto(`${base}/public/join.html?room=${room.roomId}`);
   await page.click('[data-mode="pass"]');
   await page.fill('[data-role="birth"]', '19920304');
@@ -58,15 +60,18 @@ async function submitHeld() {
   const sent = page.waitForRequest((q) => q.url().includes('action=join'));
   await page.click('[data-act="join"]');
   await sent;
-  return { ctx, page, errors, answer: release };
+  return { ctx, page, errors, joins, answer: release };
 }
 
 test('"done" is off while the last person is being sent, then keeps that person in the waiting room', async () => {
-  const { ctx, page, errors, answer } = await submitHeld();
+  const { ctx, page, errors, joins, answer } = await submitHeld();
   assert.equal(await page.locator(DONE).isDisabled(), true, '"done" must be off while the request is open');
+  assert.deepEqual(await modesOff(page), [true, true], 'the mode switch must be off while the request is open');
   answer((route) => route.continue());
   await page.waitForFunction(() => document.querySelector('[data-role="nick"]')?.value === ''
     && document.querySelector('[data-act="pass-done"]')?.disabled === false);
+  assert.deepEqual(await modesOff(page), [false, false]);
+  assert.equal(joins.length, 1, 'one request');
   await page.click(DONE);
   const roster = page.locator('[data-role="roster"]', { hasText: '두리' });
   await roster.waitFor();
@@ -78,13 +83,16 @@ test('"done" is off while the last person is being sent, then keeps that person 
 });
 
 test('a failed send keeps the typed values, shows the message and turns "done" back on', async () => {
-  const { ctx, page, errors, answer } = await submitHeld();
+  const { ctx, page, errors, joins, answer } = await submitHeld();
   assert.equal(await page.locator(DONE).isDisabled(), true, '"done" must be off while the request is open');
+  assert.deepEqual(await modesOff(page), [true, true], 'the mode switch must be off while the request is open');
   answer((route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"db_error"}' }));
   await page.locator('[data-role="note"]').waitFor();
   assert.equal(await page.inputValue('[data-role="nick"]'), '두리');
   assert.equal(await page.inputValue('[data-role="birth"]'), '1992.03.04');
   assert.equal(await page.locator(DONE).isEnabled(), true);
+  assert.deepEqual(await modesOff(page), [false, false]);
+  assert.equal(joins.length, 1, 'one request');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

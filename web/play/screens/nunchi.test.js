@@ -47,7 +47,7 @@ const WALK = [
 function open({ count = 4, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), exits = [], backs = [];
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => exits.push(1) });
-  openNunchi({
+  const game = openNunchi({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })),
     random: () => 0.99, onBack: () => backs.push(1), ...options,
   });
@@ -59,7 +59,7 @@ function open({ count = 4, ...options } = {}) {
   const tap = label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); };
   const dom = () => root().all(() => true).map(n => [n.className, n.textContent, n.innerHTML, ...Object.values(n.attrs)].join(' ')).join('\n');
   return {
-    shell, exits, backs, cls, text, button, tap, buttons, dom,
+    game, shell, exits, backs, cls, text, button, tap, buttons, dom,
     heading: () => root().querySelector('h3')?.textContent,
     body: () => text(cls('body')[0]),
     primary: () => cls('btn')[0],
@@ -274,4 +274,46 @@ test('long nicknames: the score bars cut with an ellipsis, narrow phones stack t
   const css = read('../../../public/assets/play-nunchi.css');
   assert.match(css, /\.nc-bars b \{[^}]*text-overflow: ellipsis/);
   assert.match(css.slice(css.indexOf('@media (max-width: 300px)')), /\.rows\.nc-rows li \{ grid-template-columns: 1fr auto; \}/);
+});
+
+test('the last line names the winner of the stars when that player is not the only first', () => {
+  const s = open({ count: 2 });
+  s.next();
+  const cards = [[8, 1], [7, 2], [6, 3], [5, 4], [4, 5], [3, 8]];
+  cards.forEach((round, i) => {
+    round.forEach((card, seat) => turn(s, NAMES[seat], card));
+    s.next();
+    if (i < cards.length - 1) s.next();
+  });
+  assert.equal(s.heading(), '지우 님이 1등을 지켰어요!');
+  assert.match(s.body(), /서연 님이 별 8개!/);
+  assert.doesNotMatch(s.body(), /8을 내서 가져갔어요/);
+});
+
+test('a pile with no star in it does not say stars are piled up', () => {
+  const s = open({ count: 2, mix: { cloud: 1, reverse: 0, double: 0 } });
+  s.next();
+  [5, 5].forEach((card, seat) => turn(s, NAMES[seat], card));
+  s.next();
+  assert.equal(s.heading(), '이번에는 모두 꽝!');
+  assert.equal(s.button('별이 쌓인 판으로 갈게요!'), undefined);
+  assert.ok(s.button('둘째 판으로 갈게요'));
+});
+
+test('opening again keeps only a paused game', () => {
+  const s = open({ count: 2 });
+  assert.equal(s.game.reopen(), false, 'nothing was left');
+  s.next();
+  s.back();
+  assert.equal(s.game.reopen(), true);
+  assert.ok(s.button('하던 놀이를 이어서 할게요'), 'still offered the second time');
+  s.tap('하던 놀이를 이어서 할게요');
+  for (let round = 0; round < 6; round++) {
+    ['지우', '서연'].forEach((name, seat) => turn(s, name, WALK[round][seat]));
+    while (!/차례예요/.test(s.heading()) && !s.cls('sum').length) s.next();
+  }
+  s.back();
+  assert.equal(s.game.reopen(), false, 'a finished game starts fresh');
+  s.game.showStart();
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });

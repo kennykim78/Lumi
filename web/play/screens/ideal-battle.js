@@ -23,7 +23,7 @@ const STAR = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"
  */
 export function openIdealBattle(kit, state, { ending, onOtherGame, random, storage, seed }) {
   const { shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap, button,
-    countTag, showStart, leave, showTurn } = kit;
+    countTag, showStart, ended, leave, showTurn } = kit;
   const total = seats.length;
   function show(options) {
     const { title = t('title'), tag = null, night = false, back = leave(() => show(options)), moment = '', paint } = options;
@@ -229,6 +229,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random, stora
 
   /* Frame 87. */
   function showSummary(rows, selected, back) {
+    ended?.();
     const page = gathered(state, selected, rows), again = seat => showSummary(rows, seat, back);
     const title = (icon, text) => add(el('h4'), drawn('span', 'pic', icon), el('span', '', text));
     show({

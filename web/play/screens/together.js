@@ -93,7 +93,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
     return node;
   };
   const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
-  let resume = null;
+  let resume = null, over = false;
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = countTag(), paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -110,7 +110,6 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
 
   function showStart() {
     const again = resume;
-    resume = null;
     show({
       back: onBack,
       paint(body, foot, screen) {
@@ -127,6 +126,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
           openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
         });
         add(foot, button(screen, 'btn', t('start.button'), () => {
+          over = false;
           state = createGame({ players: seats, bank: freshBank(), pair }, random);
           hand(waiting(state)[0], showPick);
         }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
@@ -337,6 +337,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
 
   /* Frame 166. */
   function showSummary() {
+    over = true;
     const out = result(state);
     show({
       title: t('sum.title'), back: showPromise,
@@ -362,12 +363,21 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         ending.paint?.(page, seats[0], showSummary, { pair, line: state.line });
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.done'), () => shell.exit()),
-          button(screen, 'quiet', t('sum.other'), showStart));
+          button(screen, 'quiet', t('sum.other'), fresh));
       },
     });
   }
 
   if (players.length < PLAYERS.min || players.length > PLAYERS.max) throw new RangeError('play together: 2 to 8 players');
+  /* From outside and from "once more" it is a new game. */
+  function fresh() { resume = null; showStart(); }
+  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
+  function reopen() {
+    if (!resume || over) return false;
+    showStart();
+    return true;
+  }
+
   showStart();
-  return { showStart };
+  return { showStart: fresh, reopen };
 }

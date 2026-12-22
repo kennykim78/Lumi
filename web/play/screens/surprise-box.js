@@ -85,7 +85,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     return node;
   };
   const button = (screen, className, text, fn) => onTap(screen, el('button', className, text), fn);
-  let resume = null;
+  let resume = null, over = false;
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = countTag(), moment = '', paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -106,7 +106,6 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   /* Frames 119 and 120. */
   function showStart() {
     const again = resume;
-    resume = null;
     show({
       back: onBack,
       paint(body, foot, screen) {
@@ -122,6 +121,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   }
 
   function begin() {
+    over = false;
     state = createGame({ players: seats }, random, now());
     showSpecial();
   }
@@ -402,6 +402,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   /* Frame 131: only counts of who opened whose boxes. */
   function showSummary(result, selected, back) {
+    over = true;
     const { winners, wins, rounds, surprises, trust, tricked, guesses } = result, [first] = winners;
     const again = seat => showSummary(result, seat, back);
     const left = publicView(state).seats[first].boxes;
@@ -453,6 +454,15 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     });
   }
 
+  /* From outside and from "once more" it is a new game. */
+  function fresh() { resume = null; showStart(); }
+  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
+  function reopen() {
+    if (!resume || over) return false;
+    showStart();
+    return true;
+  }
+
   showStart();
-  return { showStart };
+  return { showStart: fresh, reopen };
 }
