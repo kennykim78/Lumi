@@ -247,6 +247,7 @@
   { "file": "content/ko/_play/bomb.json", "key": "/ui/sentence/match.head", "rule": "metaphor", "text": "떠넘겨도 잘 맞는 사이예요", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
   { "file": "content/ko/_play/ending.json", "key": "/buckets/label/items/14/text", "rule": "metaphor", "text": "사주로 보는 우리 사이", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
   { "file": "content/ko/_play/ending.json", "key": "/buckets/sentence/items/9/text", "rule": "metaphor", "text": "서로 응원해 주는 사이예요", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
+  { "file": "content/ko/_play/ending.json", "key": "/buckets/sentence/items/33/text", "rule": "metaphor", "text": "다르지만 서로 도와주는 사이예요", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
   { "file": "content/ko/_play/bomb.json", "key": "/ui/sentence/boom.head", "rule": "ending", "text": "펑! {name} 님, 걸렸어요", "why": "the sound word before the finished sentence is cut off as a sentence of its own; approved mockup headline" },
   { "file": "content/ko/_play/bomb.json", "key": "/ui/sentence/path.head", "rule": "ending", "text": "{a} 님과 {b} 님이\n{n} 번이나 주고받았어요", "why": "one finished sentence on two lines; the check cuts it at the line break; approved mockup headline" },
   { "file": "content/ko/_play/bomb.json", "key": "/ui/sentence/sum.out", "rule": "ending", "text": "{name} 님, 펑!", "why": "a short headline, not running text; approved mockup headline" },
