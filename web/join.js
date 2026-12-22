@@ -142,6 +142,7 @@ const OFFLINE_FAIL_THRESHOLD = 3;
 
 /** 게스트 화면의 활성 폴링 정리(언마운트 시 stop — 누수 0). */
 let _guestPoll = null;
+let _guestTeardown = null; // poll and window listeners of the mounted party room
 function stopGuestPoll() {
   if (_guestPoll) {
     _guestPoll.stop();
@@ -354,6 +355,7 @@ function renderRoomGone(root, roomId, errorCode) {
     try {
       const u = new URL(location.href);
       u.searchParams.delete('room');
+      u.hash = ''; // an old "#board" must not open the next room's board
       history.replaceState(null, '', u);
     } catch { /* 주소 정리 실패는 폼 진입을 막지 않는다 */ }
     renderForm(root, null);
@@ -418,18 +420,21 @@ function renderJoined(root, roomId) {
         renderRoomGone(root, roomId, room.error);
         return;
       }
-      /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */
-      if (room && !isError(room) && isV2Room(room)) {
-        renderV2Guest(root, roomId, recallMember(roomId));
-        return;
-      }
-      if (room && !isError(room) && room.kind === 'pair') {
-        renderJoinedPair(root, roomId, room);
-      } else {
-        renderJoinedParty(root, roomId, room);
-      }
+      renderJoinedRoom(root, roomId, room);
     })
     .catch(() => renderJoinedParty(root, roomId));
+}
+
+/** Picks the screen for the room just read. Unknown kind (error, old server) = group room. */
+function renderJoinedRoom(root, roomId, room) {
+  /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */
+  if (room && !isError(room) && isV2Room(room)) {
+    renderV2Guest(root, roomId, recallMember(roomId));
+  } else if (room && !isError(room) && room.kind === 'pair') {
+    renderJoinedPair(root, roomId, room);
+  } else {
+    renderJoinedParty(root, roomId, room);
+  }
 }
 
 /**
@@ -499,6 +504,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   let boardOpen = false;
   let drawnBoardKey = null; // roster and friend mode of the board now in boardSlot
   let leftBoard = false; // after a deliberate Back the opened flag must not pull the guest back
+  let openedAtBack = null; // did the first read after that Back already see an opening (null = not read yet)
   let boardLoading = false;
   let packFailed = false; // only the retry or the open button asks for the card pack again
   const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${friendModeOn(latestRoom)}`;
@@ -547,6 +553,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     // People can still join: poll again so a reopened board includes them.
     boardOpen = false;
     leftBoard = true;
+    openedAtBack = null;
     startGuestPoll();
     renderWaiting();
     focusHeading(moduleEl);
@@ -556,7 +563,22 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     if (location.hash === '#board') openBoard();
     else if (boardOpen) showWaiting();
   };
-  if (typeof window !== 'undefined') window.addEventListener('hashchange', onHashChange);
+  // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.
+  const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };
+  const teardown = () => {
+    stopGuestPoll();
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('hashchange', onHashChange);
+    window.removeEventListener('pagehide', stopGuestPoll);
+    window.removeEventListener('pageshow', onPageShow);
+  };
+  _guestTeardown?.();
+  _guestTeardown = teardown;
+  if (typeof window !== 'undefined') {
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('pagehide', stopGuestPoll);
+    window.addEventListener('pageshow', onPageShow);
+  }
 
   function startGuestPoll() {
   stopGuestPoll();
@@ -578,14 +600,26 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       if (isRoomGone(room)) {
         forgetMember(roomId);
         forgetActiveRoom();   // ★방이 사라졌다 — 다음 리로드가 죽은 방으로 안 데려가게(잔여 0)
-        stopGuestPoll();
+        teardown();
         renderRoomGone(root, roomId, room.error);
         return;
       }
       if (!room || isError(room) || !Array.isArray(room.members)) return;
+      // The first read failed, so this two-person room was mounted as a group room: move to its own screen.
+      if (room.kind === 'pair') {
+        teardown();
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        renderJoinedRoom(root, roomId, room);
+        return;
+      }
       hasRoster = true;
       latestRoom = room;
       if (!boardOpen) renderWaiting();
+      // Back ignores only an opening that had already happened: one that arrives later is followed once.
+      if (leftBoard) {
+        if (openedAtBack === null) openedAtBack = !!room.openedAt;
+        else if (!openedAtBack && room.openedAt) leftBoard = false;
+      }
       /* ★★★0104 조건 1 — **게스트가 스스로 따라온다.**
        *   `0103` 실측: 호스트의 개시는 방 상태에 흔적을 **하나도** 안 남겼다(11 필드 전수) →
        *   게스트는 12초를 기다려도 안 따라왔고 **「케미 보드 열기」를 직접 눌러야** 했다.
@@ -777,11 +811,6 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
 
   // 첫 get을 받았으면 그 스냅샷, 아직 못 받았으면 로딩(가짜 인원/행 0).
   renderWaiting();
-
-  // 문서 언로드 시 폴링 정리(누수 0).
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', stopGuestPoll, { once: true });
-  }
 }
 
 /**
@@ -1257,7 +1286,9 @@ export async function boot() {
    *   ⇒ 세션에 적어 둔 방을 꺼낸다. **두 조건을 다 본다** —
    *     ① 만료 안 된 방 핸들이 있고 ② 그 방의 `memberId` 도 있어야 한다.
    *     ②가 없으면 **다시 합류시켜야** 하고(그건 폼이다), 그때 딥링크 ctx 로 넘겨 준다. */
-  if (!roomId) {
+  /* Only on reload or Back/Forward. A normal link ("enter with code") asks for another room, so it gets the
+   * form; the stored room stays until a new join replaces it. No type from the browser = resume. */
+  if (!roomId && performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate') {
     const last = recallActiveRoom();
     if (last && recallMember(last)) {
       renderJoined(root, last);

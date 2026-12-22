@@ -3,6 +3,22 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {\n      if (!boardSlot.isConnected) return;\n      const blocks = [\n        whyFoldFor({\n          pack: boardDiscovery,\n          source: BOARD_REASON_SOURCE,\n          seedKey: `board:${latestRoom.id}:${boardDate}`,\n          slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },\n        }),\n        tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }),\n      ].filter(Boolean);\n      if (blocks.length) discoverySlot.replaceChildren(...blocks);\n      else discoverySlot.remove();\n    });\n",
+        ""
+      ],
+      [
+        "    children.push(discoverySlot);\n",
+        "    children.push(\n      whyFoldFor({\n        pack: boardDiscovery,\n        source: BOARD_REASON_SOURCE,\n        seedKey: `board:${latestRoom.id}:${boardDate}`,\n        slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },\n      })\n    );\n    children.push(tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }));\n"
+      ],
+      [
+        "    // The two blocks are filled in when their file arrives; the board does not wait for it.\n    const discoverySlot = el('div', 'stack');\n",
+        "    const boardDiscovery = await loadDiscoveryPack(getLanguage());\n"
+      ],
+      [
+        "    // Final closeFriends sync, and the only write of `opened` (0104): guests follow this flag.\n    // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.\n    let left = false, retryTimer = null;\n    const sendOpened = async (delays) => {\n      const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));\n      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired' || !delays.length) return;\n      retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);\n    };\n    chainCleanup(() => { left = true; clearTimeout(retryTimer); });\n    sendOpened([2000, 5000, 10000]);\n",
+        "    // 보드 열기 직전 closeFriends 최종 동기화(토글 change 를 놓친 경우 대비) →\n    // 게스트가 다음 폴링 tick 에서 동일 카드 구성으로 보드를 연다(호스트↔게스트 일치).\n    /* ★★0104 — **개시를 방에 남긴다**(`opened: true`). 여기가 유일한 쓰기다.\n     *   실측(`0103`): 개시 전후 `get` 응답 11 필드가 `ttl` 말고 **하나도 안 움직였다** →\n     *   게스트는 「호스트가 열었다」를 알 방법이 원리적으로 없었고, 그래서 **직접 눌러야** 했다.\n     *   ⚠️★**새 요청을 안 만든다** — 이미 부르던 이 호출에 키 하나를 얹는다.\n     *   ⚠️실패는 지금처럼 무음이다. 못 남기면 게스트는 **예전대로 직접 연다**(퇴행이 아니라 폴백). */\n    await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => {});\n"
+      ],
+      [
         "      // A switch-off the server never got: send it again on each poll until the room agrees.\n      if (!spicyOn && room.closeFriends === true && recallFriendChoice(roomId) === false) {\n        setRoomFlags({ roomId, closeFriends: false }).catch(() => {});\n      }\n",
         ""
       ],
@@ -535,7 +551,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "6dc4955c4d99e23f8c01b0c7269ab1bef78dfc81e08f334b19b072ad0d3cda7e"
+    "afterSha256": "88b67f3a550f32c050ff20cc885a52a11e5bc10d48ed02933a0629f3751e5bf2"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -1161,8 +1177,56 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "57b47c9332c33cb04b87bfd19674509704981022da8f14ee1c56a48680df8250",
+    "afterSha256": "67ef2cc331ca9f58b0d28b3005bd099679d33f0d94630ef104b1bbae61b2c40e",
     "reverse": [
+      [
+        "  /* Only on reload or Back/Forward. A normal link (\"enter with code\") asks for another room, so it gets the\n   * form; the stored room stays until a new join replaces it. No type from the browser = resume. */\n  if (!roomId && performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate') {\n",
+        "  if (!roomId) {\n"
+      ],
+      [
+        "  renderWaiting();\n}\n",
+        "  renderWaiting();\n\n  // 문서 언로드 시 폴링 정리(누수 0).\n  if (typeof window !== 'undefined') {\n    window.addEventListener('pagehide', stopGuestPoll, { once: true });\n  }\n}\n"
+      ],
+      [
+        "      // Back ignores only an opening that had already happened: one that arrives later is followed once.\n      if (leftBoard) {\n        if (openedAtBack === null) openedAtBack = !!room.openedAt;\n        else if (!openedAtBack && room.openedAt) leftBoard = false;\n      }\n",
+        ""
+      ],
+      [
+        "      // The first read failed, so this two-person room was mounted as a group room: move to its own screen.\n      if (room.kind === 'pair') {\n        teardown();\n        if (location.hash) history.replaceState(null, '', location.pathname + location.search);\n        renderJoinedRoom(root, roomId, room);\n        return;\n      }\n",
+        ""
+      ],
+      [
+        "        teardown();\n",
+        "        stopGuestPoll();\n"
+      ],
+      [
+        "  // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.\n  const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };\n  const teardown = () => {\n    stopGuestPoll();\n    if (typeof window === 'undefined') return;\n    window.removeEventListener('hashchange', onHashChange);\n    window.removeEventListener('pagehide', stopGuestPoll);\n    window.removeEventListener('pageshow', onPageShow);\n  };\n  _guestTeardown?.();\n  _guestTeardown = teardown;\n  if (typeof window !== 'undefined') {\n    window.addEventListener('hashchange', onHashChange);\n    window.addEventListener('pagehide', stopGuestPoll);\n    window.addEventListener('pageshow', onPageShow);\n  }\n",
+        "  if (typeof window !== 'undefined') window.addEventListener('hashchange', onHashChange);\n"
+      ],
+      [
+        "    openedAtBack = null;\n",
+        ""
+      ],
+      [
+        "  let openedAtBack = null; // did the first read after that Back already see an opening (null = not read yet)\n",
+        ""
+      ],
+      [
+        "/** Picks the screen for the room just read. Unknown kind (error, old server) = group room. */\nfunction renderJoinedRoom(root, roomId, room) {\n  /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */\n  if (room && !isError(room) && isV2Room(room)) {\n    renderV2Guest(root, roomId, recallMember(roomId));\n  } else if (room && !isError(room) && room.kind === 'pair') {\n    renderJoinedPair(root, roomId, room);\n  } else {\n    renderJoinedParty(root, roomId, room);\n  }\n}\n\n",
+        ""
+      ],
+      [
+        "      renderJoinedRoom(root, roomId, room);\n",
+        "      /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */\n      if (room && !isError(room) && isV2Room(room)) {\n        renderV2Guest(root, roomId, recallMember(roomId));\n        return;\n      }\n      if (room && !isError(room) && room.kind === 'pair') {\n        renderJoinedPair(root, roomId, room);\n      } else {\n        renderJoinedParty(root, roomId, room);\n      }\n"
+      ],
+      [
+        "      u.hash = ''; // an old \"#board\" must not open the next room's board\n",
+        ""
+      ],
+      [
+        "let _guestTeardown = null; // poll and window listeners of the mounted party room\n",
+        ""
+      ],
       [
         "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: friendModeOn(latestRoom), anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n",
         "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n"
@@ -1301,6 +1365,18 @@
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
     "reverse": [
       [
+        "  }\n  if (doneBtn && typeof handlers.onPassDone === 'function') {\n",
+        "  }\n  const doneBtn = q('[data-act=\"pass-done\"]');\n  if (doneBtn && typeof handlers.onPassDone === 'function') {\n"
+      ],
+      [
+        "      // Leaving while a person is being sent would lose them; being too young does not lock \"done\".\n      if (doneBtn) doneBtn.disabled = busy;\n",
+        ""
+      ],
+      [
+        "  const doneBtn = q('[data-act=\"pass-done\"]'); // pass mode only\n",
+        ""
+      ],
+      [
         "      // Disabling the button dropped focus to body; give it back once it is usable again.\n      if (!busy && joinBtn && !joinBtn.disabled && typeof document !== 'undefined' && document.activeElement === document.body) {\n        joinBtn.focus({ preventScroll: true });\n      }\n",
         ""
       ],
@@ -1309,7 +1385,7 @@
         "  const joinBtn = q('[data-act=\"join\"]');\n  let busy = false;\n"
       ]
     ],
-    "afterSha256": "0f0a055ad74f5914be62de96a426f98cfaf690ce1ec9c959430306a459ada92e"
+    "afterSha256": "595a6e1c165d79b345bbda74cd84eba955a7e50436e2a0e22ba1c941841b5c71"
   },
   "web/screens/v2-couple-steps.js": {
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
@@ -1625,6 +1701,22 @@
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
     "reverse": [
       [
+        "    root.replaceChildren(roomGoneView('gone', homeHref));\n    return 'gone';\n",
+        "    const kind = ROOM_GONE.has(room.error) ? 'gone' : 'cantOpen';\n    root.replaceChildren(roomGoneView(kind, homeHref));\n    return kind;\n"
+      ],
+      [
+        "      onRetry: () => {\n        if (retried) return;\n        retried = true;\n        mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today });\n      },\n",
+        "      onRetry: () => { mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today }); },\n"
+      ],
+      [
+        "    /* A server error answer is temporary too (the host keeps polling on it). */\n    let retried = false; // two quick taps = one new screen\n",
+        ""
+      ],
+      [
+        "  if (!room || (isError(room) && !ROOM_GONE.has(room.error))) {\n",
+        "  if (!room) {\n"
+      ],
+      [
         "    joinFocusPending = true;\n",
         ""
       ],
@@ -1641,7 +1733,7 @@
         ""
       ]
     ],
-    "afterSha256": "d8711dc31140dc66d5ea0e8dd35cc6ffec3a321b6747320457ff97875a362c0f"
+    "afterSha256": "2c2e67bc6fda7bf5439bfde7ddb49e59094f5aa1fee7084501a6d57e5dc0f673"
   },
   "web/screens/work.js": {
     "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",

@@ -1,0 +1,139 @@
+/**
+ * The host opens the board on a slow or failing network: the board must not wait for the server,
+ * the "opened" flag is sent again after a failure, and leaving the screen stops that.
+ * Observes: public/index.html + web/app.js in Chromium against the mock room API.
+ * Does not observe: the real api/room.php, real phones, the guest page (web/guestFollow.test.js).
+ */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+import { handleMockApi } from '../tools/mock-api.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml' };
+
+let server, base, browser;
+before(async () => {
+  server = createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://x');
+    if (await handleMockApi(req, res, url)) return;
+    const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${server.address().port}`;
+  browser = await (await import('playwright')).chromium.launch();
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+const api = async (action, body) => {
+  const r = await fetch(`${base}/api/room.php?action=${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+};
+const openedAt = async (roomId) => (await (await fetch(`${base}/api/room.php?action=get&roomId=${roomId}`)).json()).openedAt;
+const isUpdate = (url) => url.searchParams.get('action') === 'update';
+const isDiscovery = (url) => url.pathname.endsWith('/discovery.json');
+const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
+const COPY = { saveTitle: KO.board.savePeopleTitle, groupEntry: KO.v2grouptalk.entry };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (check, ms) => {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) if (await check()) return true;
+  return false;
+};
+
+/** A host in the waiting room of a three-person party. */
+async function hostRoom() {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => {
+    for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
+    localStorage.setItem('lumi:lang', 'ko');
+    localStorage.setItem('lumi:selfBirth', '1990-01-01'); localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${base}/public/index.html#/party`);
+  await page.locator('[data-act="create"]').click();
+  await page.waitForSelector('[data-act="toggleSpicy"]', { state: 'attached' });
+  const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
+  await api('join', { roomId, birth: '1995-03-15', nickname: '둘째' });
+  await api('join', { roomId, birth: '1990-08-21', nickname: '셋째' });
+  await page.waitForFunction(() => { const b = document.querySelector('[data-act="openBoard"]'); return b && !b.disabled; }, null, { timeout: 15000 });
+  return { ctx, page, roomId, errors };
+}
+const boardShown = (page) => page.waitForSelector('[data-kind]', { state: 'attached', timeout: 8000 });
+
+test('the board is on screen while the flag request is still unanswered', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route(isUpdate, async (route) => { await held; await route.continue(); });
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  release();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+for (const [name, fail] of [
+  ['a cut connection', (route) => route.abort()],
+  ['a server error', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"db_error"}' })],
+]) {
+  test(`after ${name} the opened flag is sent again`, async () => {
+    const { ctx, page, roomId, errors } = await hostRoom();
+    let calls = 0;
+    await page.route(isUpdate, (route) => (++calls === 1 ? fail(route) : route.continue()));
+    await page.locator('[data-act="openBoard"]').click();
+    await boardShown(page);
+    assert.ok(await until(async () => (await openedAt(roomId)) != null, 8000), 'the room was never marked as opened');
+    await sleep(500);
+    assert.equal(calls, 2, 'one repeat, and none after it succeeds');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('leaving the board stops the repeats', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  let calls = 0;
+  await page.route(isUpdate, (route) => { calls++; return route.abort(); });
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  assert.ok(await until(() => calls === 1, 5000), 'no flag request');
+  await page.goBack();
+  await page.waitForSelector('[data-act="openBoard"]', { state: 'visible' });
+  await sleep(3500); // the first repeat is due after about 2 s
+  assert.equal(calls, 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a slow discovery file: the board is shown first and the block arrives in its place', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route(isDiscovery, async (route) => { await held; await route.continue(); });
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  // Attached, not visible: the card queue keeps everything under the board hidden until it is worked through.
+  const entry = page.locator('button', { hasText: COPY.groupEntry });
+  await entry.waitFor({ state: 'attached', timeout: 5000 }); // group games do not wait for the file
+  assert.equal(await page.locator('.tomorrow-note').count(), 0);
+  release();
+  await page.waitForSelector('.tomorrow-note', { state: 'attached' });
+  assert.ok(await page.evaluate((copy) => {
+    const note = document.querySelector('.tomorrow-note');
+    const save = [...document.querySelectorAll('h2')].find((h) => h.textContent === copy.saveTitle);
+    const group = [...document.querySelectorAll('button')].find((b) => b.textContent === copy.groupEntry);
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+    return !!(save.compareDocumentPosition(note) & after) && !!(note.compareDocumentPosition(group) & after);
+  }, COPY), 'order: save people, tomorrow, group games');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

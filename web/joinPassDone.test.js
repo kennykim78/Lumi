@@ -1,0 +1,90 @@
+/**
+ * Pass-the-phone: "done" waits while a person is still being sent.
+ * Observes: public/join.html + web/join.js + web/screens/join-form.js in Chromium against the mock room API.
+ * Does not observe: the real api/room.php, real phones.
+ */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, normalize, extname } from 'node:path';
+import { handleMockApi } from '../tools/mock-api.mjs';
+
+const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const DONE = '[data-act="pass-done"]';
+
+let server, base, browser;
+before(async () => {
+  server = createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://x');
+    if (await handleMockApi(req, res, url)) return;
+    const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
+    let body;
+    try { body = await readFile(file); } catch { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${server.address().port}`;
+  browser = await (await import('playwright')).chromium.launch();
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+/** Opens a group room's link in pass mode, fills one person and submits; the `join` request stays held. */
+async function submitHeld() {
+  const r = await fetch(`${base}/api/room.php?action=create`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '가람', kind: 'party' }),
+  });
+  const room = await r.json();
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(10000);
+  await page.addInitScript(() => {
+    for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
+    localStorage.setItem('lumi:lang', 'ko');
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route((url) => url.searchParams.get('action') === 'join', async (route) => { await (await held)(route); });
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.click('[data-mode="pass"]');
+  await page.fill('[data-role="birth"]', '19920304');
+  await page.fill('[data-role="nick"]', '두리');
+  const sent = page.waitForRequest((q) => q.url().includes('action=join'));
+  await page.click('[data-act="join"]');
+  await sent;
+  return { ctx, page, errors, answer: release };
+}
+
+test('"done" is off while the last person is being sent, then keeps that person in the waiting room', async () => {
+  const { ctx, page, errors, answer } = await submitHeld();
+  assert.equal(await page.locator(DONE).isDisabled(), true, '"done" must be off while the request is open');
+  answer((route) => route.continue());
+  await page.waitForFunction(() => document.querySelector('[data-role="nick"]')?.value === ''
+    && document.querySelector('[data-act="pass-done"]')?.disabled === false);
+  await page.click(DONE);
+  const roster = page.locator('[data-role="roster"]', { hasText: '두리' });
+  await roster.waitFor();
+  await page.waitForTimeout(8000); // several polls
+  assert.equal(await roster.count(), 1, 'the waiting room stays');
+  assert.equal(await page.locator('[data-role="birth"]').count(), 0, 'no form came back');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a failed send keeps the typed values, shows the message and turns "done" back on', async () => {
+  const { ctx, page, errors, answer } = await submitHeld();
+  assert.equal(await page.locator(DONE).isDisabled(), true, '"done" must be off while the request is open');
+  answer((route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"db_error"}' }));
+  await page.locator('[data-role="note"]').waitFor();
+  assert.equal(await page.inputValue('[data-role="nick"]'), '두리');
+  assert.equal(await page.inputValue('[data-role="birth"]'), '1992.03.04');
+  assert.equal(await page.locator(DONE).isEnabled(), true);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

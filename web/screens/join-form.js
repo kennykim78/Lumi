@@ -199,6 +199,7 @@ export function mountJoinForm(container, ctx, handlers = {}) {
   });
   const note = q('[data-role="note"]');
   const joinBtn = q('[data-act="join"]');
+  const doneBtn = q('[data-act="pass-done"]'); // pass mode only
   for (const input of [codeInput, birthInput, nickInput]) {
     input?.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' || event.isComposing) return;
@@ -304,6 +305,8 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       busy = !!b;
       if (joinBtn) joinBtn.setAttribute('aria-busy', String(busy));
       syncJoinDisabled();
+      // Leaving while a person is being sent would lose them; being too young does not lock "done".
+      if (doneBtn) doneBtn.disabled = busy;
       // Disabling the button dropped focus to body; give it back once it is usable again.
       if (!busy && joinBtn && !joinBtn.disabled && typeof document !== 'undefined' && document.activeElement === document.body) {
         joinBtn.focus({ preventScroll: true });
@@ -341,7 +344,6 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       b.addEventListener('click', () => handlers.onMode(b.getAttribute('data-mode')));
     }
   }
-  const doneBtn = q('[data-act="pass-done"]');
   if (doneBtn && typeof handlers.onPassDone === 'function') {
     doneBtn.addEventListener('click', () => handlers.onPassDone());
   }
