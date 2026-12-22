@@ -673,7 +673,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     const unchanged = boardKey() === drawnBoardKey;
     if (boardOpen || unchanged) { // same people: show the drawn board again, keeping card progress
-      if (!boardOpen) { boardOpen = true; stopGuestPoll(); renderWaiting(); }
+      if (!boardOpen) { boardOpen = true; stopGuestPoll(); connBanner.hide(); renderWaiting(); }
       moduleEl.hidden = true;
       boardSlot.hidden = false;
       shareSlot.hidden = false;
@@ -702,6 +702,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     boardSlot.replaceChildren();
     boardOpen = true;
     stopGuestPoll(); // reveal 시 폴링 정지(로스터 확정).
+    connBanner.hide(); // nothing is read any more, so its retry could do nothing
     renderWaiting(); // 펄스 행 제거(waiting=false) · 로스터 확정 반영.
     /* ★0154 조건 1ⓑ — **전환이다.** 대기실을 아래에 남겨 두지 않는다(주소가 그 자리를 기억한다). */
     moduleEl.hidden = true;
@@ -942,6 +943,7 @@ function renderForm(root, roomId) {
   wrap.appendChild(host);
   const pass = _passMode === 'pass';
   let finishing = false; // "done" was tapped with a person still typed in
+  let roomFull = false; // that person cannot be added, so "done" no longer sends them
   const form = mountJoinForm(
     host,
     // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input.
@@ -958,7 +960,7 @@ function renderForm(root, roomId) {
       },
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
       onPassDone: (typed) => {
-        if (!typed) { resetPassState(); return void renderJoined(root, roomId); }
+        if (!typed || (roomFull && roomId)) { resetPassState(); return void renderJoined(root, roomId); }
         finishing = true;
         host.querySelector('[data-act="join"]').click(); // the handler below takes the flag at once
         finishing = false; // a disabled button leaves it unused
@@ -1007,6 +1009,7 @@ function renderForm(root, roomId) {
            *   ⇒ 폼은 그대로 두고(방이 사라진 게 아니므로) **홈으로 가는 길만** 낸다.
            *   문구는 이미 있는 `common.goHome` 를 쓴다 — 지어내지 않는다. */
           const full = isError(res) && res.error === 'room_full';
+          roomFull = full;
           form.showError(
             isError(res) ? joinErrorMessage(res) : t('join.failed'),
             full ? { href: appUrlFor('#/'), label: t('common.goHome') } : null

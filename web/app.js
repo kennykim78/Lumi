@@ -6627,6 +6627,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     slot.appendChild(boardSlot);
     boardOpen = true;
     handle.stop(); // reveal 시 폴링 정지(로스터 확정).
+    connBanner.hide(); // nothing is read any more, so its retry could do nothing
     roomWaiting.openBtn.disabled = true;
     openNote.hidden = true;
     /* ★2026-09-02(0154 조건 1ⓑ) — **화면 전환이다.** 대기실을 남겨 두지 않는다.
