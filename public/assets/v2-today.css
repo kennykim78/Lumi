@@ -1388,6 +1388,13 @@
   .v2-group-result__rank-body .v2-today-result__score-line { justify-content: flex-start; }
   .v2-pair-result__element-grid { gap: var(--space-sm); }
 }
+/* Very narrow screens: side by side leaves the compatibility card about 30px wide, so stack the two sides.
+   The 90deg turn keeps the arrow pointing at the receiving side (me above, them below). */
+@media (max-width: 319px) {
+  .v2-steps--couple .v2-step__pair { flex-direction: column; }
+  .v2-steps--couple .v2-step__pair > .v2-step__pair-side { flex: none; align-self: stretch; }
+  .v2-steps--couple .v2-step__pair-arrow { transform: rotate(90deg); }
+}
 
 @keyframes rc41-spread { from { opacity: 0; transform: translate(var(--rc41-start-x), 16px); } to { opacity: 1; transform: none; } }
 @keyframes rc41-fade { from { opacity: 0; } to { opacity: 1; } }
