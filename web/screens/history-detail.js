@@ -72,6 +72,14 @@ function pairRow(p) {
   );
 }
 
+/* The comparison lines failed to load: say so and offer a retry (existing keys). */
+function retryNote() {
+  return (
+    `<p class="form-note" role="alert">${esc(t('v2steps.packMissing'))}</p>` +
+    `<button type="button" data-act="retry" class="btn btn--primary tap">${esc(t('common.retry'))}</button>`
+  );
+}
+
 function replayRow(r) {
   return (
     '<div style="display:flex;flex-direction:column;gap:12px;">' +
@@ -106,7 +114,7 @@ export function historyHtml(ctx) {
     ? `<p style="font-size:13px;color:var(--color-text-faint);">${esc(c.replayLoadingLabel)}</p>`
     : Array.isArray(replay.rows) && replay.rows.length > 0
       ? `<div style="background:var(--color-surface);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:16px;">
-              ${replay.rows.map(replayRow).join('\n              ')}
+              ${replay.rows.map(replayRow).join('\n              ')}${replay.lineMissing ? retryNote() : ''}
             </div>`
       : `<p style="font-size:13px;color:var(--color-text-faint);">${esc(replay.emptyLabel || t('history.replayEmpty'))}</p>`;
 
@@ -132,7 +140,7 @@ export function historyHtml(ctx) {
               ${pairs.map(pairRow).join('\n              ')}
             </div>
           </div>
-          <div style="background:var(--color-surface-alt);border-radius:20px;padding:20px;">
+          <div data-role="replay" style="background:var(--color-surface-alt);border-radius:20px;padding:20px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span style="font-size:15px;font-weight:600;">${t('history.replayCta')}</span></div>
             ${replayBody}
           </div>
@@ -151,4 +159,11 @@ export function mountHistory(container, ctx, handlers = {}) {
   container.innerHTML = historyHtml(ctx);
   const back = container.querySelector('[data-act="back"]');
   if (back && typeof handlers.onBack === 'function') back.addEventListener('click', handlers.onBack);
+  const retry = container.querySelector('[data-act="retry"]');
+  if (retry && typeof handlers.onRetry === 'function') {
+    retry.addEventListener('click', () => {
+      retry.disabled = true;
+      handlers.onRetry();
+    });
+  }
 }

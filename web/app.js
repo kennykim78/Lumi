@@ -7286,10 +7286,15 @@ function renderPersonDetail(id) {
        생일을 판단에 못 쓰면 null → 입구 0(⛔폼을 세우지 않는다). 이름 = 부르는 이름(6자) · 없으면 기존 「상대의 오늘 보기 ›」. */
     const curiousHold = personCuriousHold(partnerFromSaved(fresh), decodedId);
 
-    buildPersonDetailCtx(self, fresh, decodedId, rank, displayName).then((ctx) => {
+    const paint = (retried = false) => buildPersonDetailCtx(self, fresh, decodedId, rank, displayName).then((ctx) => {
       if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };
       mountPeopleDetail(moduleEl, ctx, {
         onBack: () => { location.hash = '#/people'; },
+        onRetry: () => {
+          const retry = moduleEl.querySelector('[data-act="retry"]');
+          if (retry) retry.disabled = true;
+          paint(true);
+        },
         /* ★누르는 순간 그 사람을 메모리 손에 쥐여 준다(주소에 생일 0 · 저장 0 · 네트워크 0) — 이동은 링크가 한다.
            돌아올 면(DOM)은 잡지 않는다(null) · 돌아갈 곳 = 4d(held.back) · 상대 보기를 떠나면 손을 놓는다(home 빈 글자). */
         onOpenCurious: () => {
@@ -7332,7 +7337,10 @@ function renderPersonDetail(id) {
         focusAddedPerson = null;
         setTimeout(() => moduleEl.querySelector('[data-act="back"]')?.focus({ preventScroll: true }), 0);
       }
+      // Retry keeps the keyboard here: the retry button again, or what replaced it.
+      if (retried) ['retry', 'copy', 'back'].map((act) => moduleEl.querySelector(`[data-act="${act}"]`)).find(Boolean)?.focus({ preventScroll: true });
     });
+    paint();
 
     // 아래는 comp 미정의(사용자 지시로 보존) — 사다리 잠금 표시·완성초대·성향태그·삭제.
     // ★ V6-3 순서 유지: 모듈(신호·스파크·모임·CTA) → 사다리/초대/태그 → 삭제.
@@ -7398,7 +7406,7 @@ async function buildPersonDetailCtx(self, fresh, decodedId, rank, displayName) {
     const seed = hashSeed(`persondetail:${sortedKey}:${date}`);
     const cell = actionMentCellFor(cat, scenarioPack, seed);
     const ment = cell ? resolveMentText(cell.line, sentencePersonName(partnerSentenceName(fresh.nickname, fresh))) : '';
-    signal = { tier: 'full', score: pw.score, band: pw.band, ment };
+    signal = { tier: 'full', score: pw.score, band: pw.band, ment, ...(scenarioPack ? {} : { mentMissing: true }) };
   }
 
   let spark = null;
@@ -8870,7 +8878,17 @@ function renderHistory(roomId) {
 
   const baseCtx = buildHistoryCtx(snap);
   const draw = (replay) => {
-    mountHistory(moduleEl, { ...baseCtx, replay }, { onBack: () => { location.hash = '#/'; } });
+    mountHistory(moduleEl, { ...baseCtx, replay }, {
+      onBack: () => { location.hash = '#/'; },
+      onRetry: () => buildHistoryReplay(snap).then((next) => {
+        draw(next);
+        const retry = moduleEl.querySelector('[data-act="retry"]');
+        if (retry) { retry.focus({ preventScroll: true }); return; }
+        const section = moduleEl.querySelector('[data-role="replay"]');
+        section?.setAttribute('tabindex', '-1');
+        section?.focus({ preventScroll: true });
+      }),
+    });
   };
   draw(null);
   buildHistoryReplay(snap).then(draw);
@@ -8908,19 +8926,20 @@ async function buildHistoryReplay(snap) {
     const res = memo(key, () => {
       const pw = generatePairwise(pa, pb, date, enginePack);
       const cell = deltaCell(p.score, pw.score, pw.band);
-      const seed = hashSeed(`${pa.id}-${pb.id}:${date}`);
-      return { score: pw.score, band: pw.band, cell, line: pickDeltaLine(deltaPack, cell, seed) };
+      return { score: pw.score, band: pw.band, cell };
     });
+    // The line stays outside memo(): a failed pack load must not be cached as an empty line.
+    const line = pickDeltaLine(deltaPack, res.cell, hashSeed(`${pa.id}-${pb.id}:${date}`));
     return {
       names: `${p.a} · ${p.b}`,
       thenLabel: `${t('history.snapshotOnly')} ${p.score}`,
       nowScore: res.score,
       band: res.band,
       arrow: ARROW[res.cell] || '',
-      line: res.line,
+      line,
     };
   });
-  return { rows };
+  return { rows, lineMissing: !deltaPack };
 }
 
 /* ── 하단 탭바(W1-1) — 상시 크롬(전 화면 탈출구) ──────────────────

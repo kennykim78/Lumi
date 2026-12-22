@@ -54,6 +54,14 @@ function bandFg(b) {
 }
 
 /* "오늘 신호" 카드 본문 — tier 별로 같은 카드 컨테이너 안에서 분기(컨테이너=컴프 그대로 재사용). */
+/* A pack that failed to load: say so and offer a retry (existing keys). */
+function retryNote() {
+  return (
+    `<p class="form-note" role="alert">${esc(t('v2steps.packMissing'))}</p>` +
+    `<button type="button" data-act="retry" class="btn btn--primary tap">${esc(t('common.retry'))}</button>`
+  );
+}
+
 function signalBody(signal, copyLabel) {
   const s = signal || { tier: 'needBirth' };
   if (s.tier === 'full') {
@@ -64,7 +72,8 @@ function signalBody(signal, copyLabel) {
       '</div>' +
       (s.ment
         ? `<div style="background:var(--token-good-bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;"><span style="font-size:14px;flex:1;line-height:1.5;min-width:0;overflow-wrap:anywhere;">${esc(s.ment)}</span><button data-act="copy" class="tap-hit" style="border:1px solid var(--people-detail-action-btn-border);background:var(--color-surface);color:var(--token-good-fg);font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;cursor:pointer;flex:none;">${esc(copyLabel)}</button></div>`
-        : '')
+        : '') +
+      (s.mentMissing ? retryNote() : '')
     );
   }
   if (s.tier === 'zodiacOnly') {
@@ -255,6 +264,7 @@ export function mountPeopleDetail(container, ctx, handlers = {}) {
   };
   wire('[data-act="back"]', handlers.onBack);
   wire('[data-act="copy"]', handlers.onCopyMent);
+  wire('[data-act="retry"]', handlers.onRetry);
   wire('[data-act="report"]', handlers.onOpenReport);
   // 21c 이동 줄도 실 href — onOpenCurious 는 누르는 순간 그 사람을 메모리 손에 쥐여 주는 훅(이동은 링크가 한다).
   wire('[data-act="curious"]', handlers.onOpenCurious);

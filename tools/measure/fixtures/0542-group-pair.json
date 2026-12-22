@@ -3,6 +3,46 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "  return { rows, lineMissing: !deltaPack };\n",
+        "  return { rows };\n"
+      ],
+      [
+        "      arrow: ARROW[res.cell] || '',\n      line,\n    };\n",
+        "      arrow: ARROW[res.cell] || '',\n      line: res.line,\n    };\n"
+      ],
+      [
+        "    // The line stays outside memo(): a failed pack load must not be cached as an empty line.\n    const line = pickDeltaLine(deltaPack, res.cell, hashSeed(`${pa.id}-${pb.id}:${date}`));\n",
+        ""
+      ],
+      [
+        "      return { score: pw.score, band: pw.band, cell };\n",
+        "      const seed = hashSeed(`${pa.id}-${pb.id}:${date}`);\n      return { score: pw.score, band: pw.band, cell, line: pickDeltaLine(deltaPack, cell, seed) };\n"
+      ],
+      [
+        "    mountHistory(moduleEl, { ...baseCtx, replay }, {\n      onBack: () => { location.hash = '#/'; },\n      onRetry: () => buildHistoryReplay(snap).then((next) => {\n        draw(next);\n        const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n        if (retry) { retry.focus({ preventScroll: true }); return; }\n        const section = moduleEl.querySelector('[data-role=\"replay\"]');\n        section?.setAttribute('tabindex', '-1');\n        section?.focus({ preventScroll: true });\n      }),\n    });\n",
+        "    mountHistory(moduleEl, { ...baseCtx, replay }, { onBack: () => { location.hash = '#/'; } });\n"
+      ],
+      [
+        "    signal = { tier: 'full', score: pw.score, band: pw.band, ment, ...(scenarioPack ? {} : { mentMissing: true }) };\n",
+        "    signal = { tier: 'full', score: pw.score, band: pw.band, ment };\n"
+      ],
+      [
+        "    paint();\n",
+        ""
+      ],
+      [
+        "      // Retry keeps the keyboard here: the retry button again, or what replaced it.\n      if (retried) ['retry', 'copy', 'back'].map((act) => moduleEl.querySelector(`[data-act=\"${act}\"]`)).find(Boolean)?.focus({ preventScroll: true });\n",
+        ""
+      ],
+      [
+        "        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n          if (retry) retry.disabled = true;\n          paint(true);\n        },\n",
+        ""
+      ],
+      [
+        "    const paint = (retried = false) => buildPersonDetailCtx(self, fresh, decodedId, rank, displayName).then((ctx) => {\n",
+        "    buildPersonDetailCtx(self, fresh, decodedId, rank, displayName).then((ctx) => {\n"
+      ],
+      [
         "  const people = listPeople();\n  for (const p of people) {\n    if (p && p.birth) for (const name of historyNames(p, people)) byNick.set(name, p);\n",
         "  for (const p of listPeople()) {\n    if (p && p.birth && p.nickname) byNick.set(p.nickname, p);\n"
       ],
@@ -315,7 +355,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "8b81bf9b3a8c314206d58fbf44aca608fb808d0a5b16c2a2bb07e348c63884ee"
+    "afterSha256": "bd94d70338540f9b21a63ab20c7c7feb7f537838098c12040b6383463f174fb0"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -712,5 +752,45 @@
       ]
     ],
     "afterSha256": "6561e015cdb847cbdc290dd9b73061235e3e1c25aba70584ecba89a24b4fc59b"
+  },
+  "web/screens/people-detail.js": {
+    "beforeSha256": "67279f871091655ee319ee8141b8943b5abefbed55125d80ec12d95891e4598c",
+    "reverse": [
+      [
+        "  wire('[data-act=\"retry\"]', handlers.onRetry);\n",
+        ""
+      ],
+      [
+        "        : '') +\n      (s.mentMissing ? retryNote() : '')\n",
+        "        : '')\n"
+      ],
+      [
+        "/* A pack that failed to load: say so and offer a retry (existing keys). */\nfunction retryNote() {\n  return (\n    `<p class=\"form-note\" role=\"alert\">${esc(t('v2steps.packMissing'))}</p>` +\n    `<button type=\"button\" data-act=\"retry\" class=\"btn btn--primary tap\">${esc(t('common.retry'))}</button>`\n  );\n}\n\n",
+        ""
+      ]
+    ],
+    "afterSha256": "bc9b41c3dea6365df6204e0ebe6d9ed3d6255708afea0e4613c37dc2bf727790"
+  },
+  "web/screens/history-detail.js": {
+    "beforeSha256": "e0dba14cbe43b6b65aeee22968e146128774a51341ca3064d1a13839f7af882c",
+    "reverse": [
+      [
+        "  const retry = container.querySelector('[data-act=\"retry\"]');\n  if (retry && typeof handlers.onRetry === 'function') {\n    retry.addEventListener('click', () => {\n      retry.disabled = true;\n      handlers.onRetry();\n    });\n  }\n",
+        ""
+      ],
+      [
+        "          <div data-role=\"replay\" style=\"background:var(--color-surface-alt);border-radius:20px;padding:20px;\">\n",
+        "          <div style=\"background:var(--color-surface-alt);border-radius:20px;padding:20px;\">\n"
+      ],
+      [
+        "              ${replay.rows.map(replayRow).join('\\n              ')}${replay.lineMissing ? retryNote() : ''}\n",
+        "              ${replay.rows.map(replayRow).join('\\n              ')}\n"
+      ],
+      [
+        "/* The comparison lines failed to load: say so and offer a retry (existing keys). */\nfunction retryNote() {\n  return (\n    `<p class=\"form-note\" role=\"alert\">${esc(t('v2steps.packMissing'))}</p>` +\n    `<button type=\"button\" data-act=\"retry\" class=\"btn btn--primary tap\">${esc(t('common.retry'))}</button>`\n  );\n}\n\n",
+        ""
+      ]
+    ],
+    "afterSha256": "4b94d211a483eb58346af625c76906f6b3b7aa97d0b0da356481e9db368506c0"
   }
 }
