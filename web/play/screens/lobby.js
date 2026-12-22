@@ -16,6 +16,13 @@ export const LOBBY_GAMES = Object.freeze([
 ]);
 const MOODS = [['fun', 'moodFun'], ['tease', 'moodParty'], ['heart', 'moodLove']];
 
+/** Does the last syllable end in a consonant? It decides the particle; a mark at the end is skipped. */
+export function endsInConsonant(text) {
+  const said = text.replace(/[\s.!?]+$/, '');
+  const code = said.charCodeAt(said.length - 1) - 0xac00;
+  return code >= 0 && code < 11172 && code % 28 !== 0;
+}
+
 /** Words of the lobby pack by key, with {name} places filled in. */
 export function lobbyText(pack) {
   const words = new Map(Object.values(pack.buckets).flatMap(bucket => bucket.items.map(item => [item.key, item.text])));

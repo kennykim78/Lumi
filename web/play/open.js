@@ -7,6 +7,7 @@ import { openBomb } from './screens/bomb.js';
 import { openNunchi } from './screens/nunchi.js';
 import { openGauge } from './screens/gauge.js';
 import { openTogether } from './screens/together.js';
+import { openMind } from './screens/mind.js';
 import { computeBoard } from '../boardView.js';
 import { openEnding } from './screens/ending.js';
 import { buildEnding } from './ending.js';
@@ -46,8 +47,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
   async function open(cover, from) {
     if (disposed || opening || shell || players().length < MIN_PLAYERS) return;
     opening = true;
-    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords], board, fortune] = await Promise.all([
-      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens'].map(name => loadPlayPack(name))),
+    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack], board, fortune] = await Promise.all([
+      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind'].map(name => loadPlayPack(name))),
       loadEnginePack(getLanguage()),
       loadFortunePack(getLanguage()),
     ]);
@@ -107,6 +108,12 @@ export function playEntry({ slot, room, flags, onInvite }) {
     if (gaugePack && parts) games.mindGauge = play(openGauge, () => ({ pack: gaugePack, parts }));
     if (togetherPack && togetherWords && parts) {
       games.decide = play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
+    }
+    if (mindPack && parts) {
+      // The gathered page leads on to picking what to do, with the same people in the same seats.
+      games.mindMatch = play(openMind, setup => ({
+        pack: mindPack, parts, onDecide: games.decide ? () => games.decide(setup) : null,
+      }));
     }
     lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games, flags, onInvite });
   }

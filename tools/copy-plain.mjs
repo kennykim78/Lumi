@@ -22,6 +22,8 @@
  * caps는 file×bucket×field×rule 합계 상한(기본 0)이다. 키별 기준선보다 약하다: 같은 bucket 안에서
  * 한 위반을 고치고 다른 위반을 새로 넣어도 통과한다. how-alike의 조각 질문("~는?")은
  * 그 문제 묶음을 전환할 때(job C3) 다시 쓰고 caps를 낮춘다.
+ * falseHits는 오탐 한 건씩의 등록이다: file+key+rule+text(문구 전체)가 모두 같을 때만 세지 않는다.
+ * 문구를 한 글자라도 바꾸면 등록이 풀려 다시 센다. 쓰이지 않는 등록은 감소로 나온다. why에 오탐 근거를 적는다.
  * _play 문서가 하나도 없으면 play.json을 읽지 않으므로, 전부 삭제된 경우는 여기서 못 본다.
  */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -201,6 +203,8 @@ export function audit(documents, baseline, locks = loadLocks()) {
 const PLAY_PREFIX = 'content/ko/_play/';
 const PLAY_META = { game: 'string', next: 'number', n: 'number' };
 
+const falseHitId = (h) => JSON.stringify([h.file, h.key, h.rule, h.text]);
+
 export function loadPlay() {
   return JSON.parse(readFileSync(join(ROOT, 'tools/copy-plain.play.json'), 'utf8'));
 }
@@ -221,6 +225,14 @@ export function validatePlay(p) {
     if (!kind || !RULES.includes(c.rule) || !Number.isSafeInteger(c.count) || c.count < 1 || ids.has(id)
         || (kind === 'label' && ['ending', 'length'].includes(c.rule))) fail(`놀이 상한 오류: ${id}`);
     ids.add(id);
+  }
+  if (p.falseHits !== undefined && !Array.isArray(p.falseHits)) fail('놀이 오탐 목록 형식 오류');
+  const hits = new Set();
+  for (const h of p.falseHits ?? []) {
+    const id = falseHitId(h ?? {});
+    if (!own(p.files, h?.file) || typeof h.key !== 'string' || !h.key.startsWith('/') || !RULES.includes(h.rule)
+        || typeof h.text !== 'string' || !h.text || typeof h.why !== 'string' || !h.why.trim() || hits.has(id)) fail(`놀이 오탐 등록 오류: ${id}`);
+    hits.add(id);
   }
   return p;
 }
@@ -264,6 +276,8 @@ export function auditDocuments(documents, baseline, playMap) {
   const exemptions = [];
   const seenFiles = new Set();
   const strictMatches = baseline.strict.map(() => 0);
+  const falseHits = new Set((play?.falseHits ?? []).map(falseHitId));
+  const usedFalseHits = new Set();
   const counts = { files: documents.length, leaves: 0, classified: 0, sentence: 0, label: 0, metadata: 0 };
   for (const { file, value } of documents) {
     if (seenFiles.has(file)) fail(`중복 입력 파일: ${file}`);
@@ -282,6 +296,8 @@ export function auditDocuments(documents, baseline, playMap) {
         if (kind !== 'sentence') exemptions.push({ file, key: row.key, class: `play-${kind}`, why: 'copy-plain.play.json' });
         if (row.type !== 'string') continue;
         for (const hit of inspect(row.value, kind === 'sentence' ? 'sentence' : 'label', baseline.lexicon)) {
+          const id = falseHitId({ file, key: row.key, rule: hit.rule, text: row.value });
+          if (falseHits.has(id)) { usedFalseHits.add(id); continue; }
           findings.push({ file, key: row.key, text: row.value, strict: false, bucket, field, ...hit });
         }
       }
@@ -334,6 +350,7 @@ export function auditDocuments(documents, baseline, playMap) {
       const cap = caps.get(id) ?? 0;
       if (sum.count > cap) regressions.push({ ...sum, cap });
     }
+    for (const h of play.falseHits ?? []) if (!usedFalseHits.has(falseHitId(h))) reductions.push(h);
     for (const c of play.caps) if ((sums.get(cellId(c))?.count ?? 0) < c.count) reductions.push(c);
   }
   const totals = Object.fromEntries(RULES.map((r) => [r, findings.filter((v) => v.rule === r).reduce((n, v) => n + v.count, 0)]));
