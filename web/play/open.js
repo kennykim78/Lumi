@@ -104,7 +104,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const people = toPartyRosterMembers(members, hostId)
       .map(({ name }, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
     const list = people.map(({ name }) => ({ name }));
-    shown = cover.filter(node => !node.hidden);
+    // A play screen is the whole page: what stands beside the room (the resumed room's title and prompt) goes too.
+    const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot);
+    shown = [...cover, ...beside].filter(node => !node.hidden);
     shown.forEach(node => { node.hidden = true; });
     const host = document.createElement('div');
     host.className = 'screen-bleed';

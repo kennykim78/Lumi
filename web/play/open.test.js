@@ -273,6 +273,24 @@ test('flag on: when no game file loads the play says so, and a second try opens 
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: in a resumed room the play hides the page title above the room, and leaving brings it back', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.reload();
+  await page.locator('#app button.btn--primary').click();
+  await s.roster(2);
+  const title = page.locator('#app section h1, #app section h2').first();
+  assert.equal(await title.isVisible(), true);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  assert.equal(await title.isVisible(), false);
+  await page.click('.play-root .back');
+  await page.waitForSelector('.play-root', { state: 'detached' });
+  assert.equal(await title.isVisible(), true);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: at 240 wide the marks of the first vote do not cover each other and the gathered page fits', { skip }, async t => {
   const s = await lobbyOfThree(t), { page } = s;
   await page.setViewportSize({ width: 240, height: 720 });
