@@ -134,7 +134,7 @@ export function openMafiaEnd(kit, state, { ending, onOtherGame }) {
           add(el('section', 'box'), title(prop('mafia', { width: 42, height: 32 }), t('sum.roles')), table),
           add(el('section', 'box'), title(doubtArt(30), t('sum.eye', { name: name(selected) })), rows),
           add(el('section', 'box'), title(CLOCK_ART, t('sum.days')), days));
-        ending.paint?.(sum, selected, () => showSummary(selected), { seats: believed === null ? [] : [believed], text: t('best.note') });
+        ending.paint?.(sum, selected, () => showSummary(selected), { seats: believed === null ? [] : [believed], text: t('best.note'), doubt: doubted });
         add(body, sum);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
           button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));

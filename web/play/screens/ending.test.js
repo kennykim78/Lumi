@@ -212,6 +212,17 @@ test('frame 156: what the game saw stands under the neighbour, and under the bes
   assert.deepEqual(painted(people(4), 0, { near: { seats: [2], text: 'NEAR' } }).rows, plain.rows, 'another seat: no claim');
 });
 
+test('frame 58: the doubted one, between the best fit and the neighbour', () => {
+  const plain = painted(people(4), 0), { ending } = plain;
+  const s = painted(people(4), 0, { doubt: 2 });
+  assert.equal(s.rows.length, plain.rows.length + 1);
+  const word = pack.buckets.sentence.items.find(i => i.key === `tie.${ending.ties[0][2]}`).text;
+  assert.deepEqual(s.rows[1], [`가장 많이 의심한 ${NAMES[2]} 님`, word]);
+  assert.deepEqual(painted(people(4), 0, { doubt: null }).rows, plain.rows, 'nobody doubted');
+  const unknown = people(4).map((p, i) => (i === 2 ? { ...p, birth: undefined } : p));
+  assert.deepEqual(painted(unknown, 0, { doubt: 2 }).rows, painted(unknown, 0).rows, 'no birthday, no row');
+});
+
 test('frame 166: the top pair of the board and the group line replace the rows of one seat', () => {
   for (const count of [2, 3, 4]) {
     const { ending: { people: seen } } = painted(people(count), 0);
@@ -233,7 +244,7 @@ test('frame 166: the top pair of the board and the group line replace the rows o
 });
 
 /* Words drawn in the approved mockup that the plain-copy word list also catches. Nothing else may hit. */
-const FROM_MOCKUP = ['sum.title: metaphor', 'whos: metaphor', 'box.saju: metaphor', 'close.generate: metaphor'];
+const FROM_MOCKUP = ['sum.title: metaphor', 'whos: metaphor', 'box.saju: metaphor', 'close.generate: metaphor', 'tie.control: metaphor'];
 
 test('all words are plain, apart from the ones the mockup draws', () => {
   const { lexicon } = loadBaseline();
