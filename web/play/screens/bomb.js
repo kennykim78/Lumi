@@ -31,12 +31,12 @@ const BOMB = '<g transform="translate(2 4)">'
   + '<circle cx="50" cy="62" r="36" fill="var(--mascot-moon-ink)"/>'
   + '<path d="M26 50q5-12 15-15" fill="none" stroke="var(--mascot-moon-body)" stroke-width="5" stroke-linecap="round"/>'
   /* One face per pace (frames 21-23); the stylesheet shows the one that fits. */
-  + '<g class="bf-slow"><circle cx="38" cy="60" r="4" fill="var(--surface)"/><circle cx="62" cy="60" r="4" fill="var(--surface)"/>'
+  + '<g class="bf-slow"><g class="eye"><circle cx="38" cy="60" r="4" fill="var(--surface)"/><circle cx="62" cy="60" r="4" fill="var(--surface)"/></g>'
   + '<path d="M43 71q7 7 14 0" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
   + '<g class="bf-fast"><path d="M34 56l9 5-9 5M66 56l-9 5 9 5" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>'
   + '<path d="M42 77q4-5 8 0t8 0" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
-  + '<g class="bf-again"><circle cx="38" cy="60" r="7" fill="var(--surface)"/><circle cx="62" cy="60" r="7" fill="var(--surface)"/>'
-  + '<circle cx="40.500" cy="60" r="3" fill="var(--mascot-block-ink)"/><circle cx="64.500" cy="60" r="3" fill="var(--mascot-block-ink)"/>'
+  + '<g class="bf-again"><g class="look"><circle cx="38" cy="60" r="7" fill="var(--surface)"/><circle cx="62" cy="60" r="7" fill="var(--surface)"/>'
+  + '<circle cx="40.500" cy="60" r="3" fill="var(--mascot-block-ink)"/><circle cx="64.500" cy="60" r="3" fill="var(--mascot-block-ink)"/></g>'
   + '<path d="M44 76h12" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
   + '<ellipse cx="29" cy="70" rx="5" ry="3" fill="var(--mascot-moon-cheek)"/><ellipse cx="71" cy="70" rx="5" ry="3" fill="var(--mascot-moon-cheek)"/></g>';
 const bombArt = (width, height) => `<svg viewBox="0 0 110 104" width="${width}" height="${height}" aria-hidden="true">${BOMB}</svg>`;
@@ -56,8 +56,8 @@ const pairArt = (a, b, middle) => '<svg viewBox="0 0 280 150" width="280" height
   + at('translate(22 38) rotate(-5 47 47)', face(faceName(a), { width: 94.5 }))
   + at('translate(164 38) rotate(5 47 47)', face(faceName(b), { width: 94.5, delay: '0.73' })) + middle + '</svg>';
 const SPARK = '<path class="beat" d="M146 14l-16 26h14l-8 24 24-32h-14l8-18Z" fill="var(--wood)" stroke="var(--wood-dark)" stroke-width="2" stroke-linejoin="round"/>';
-const SLIDE = '<path fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M126 34h30m-9-9 9 9-9 9"/>';
-const ARROW = '<svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true"><path d="M4 12h48m-9-8 9 8-9 8" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SLIDE = '<path class="slide" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M126 34h30m-9-9 9 9-9 9"/>';
+const ARROW = '<svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true"><path class="slide" d="M4 12h48m-9-8 9 8-9 8" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* Frame 26: the burst, with the face of whoever held the bomb. */
 const boomArt = index => '<svg viewBox="0 0 280 220" width="280" height="220" aria-hidden="true">'
   + '<path class="burst" d="m140 6 24 48 54-30-16 56 66 8-54 34 42 48-66-8-4 52-46-40-46 40-4-52-66 8 42-48-54-34 66-8-16-56 54 30Z" fill="var(--wood)" stroke="var(--mascot-sun-ray)" stroke-width="6" stroke-linejoin="round"/>'
@@ -167,10 +167,10 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        const art = labelled(drawn('div', 'art', bombArt(200, 189)), t('art.bomb'));
+        const art = labelled(drawn('div', 'art bm-intro', bombArt(200, 189)), t('art.bomb'));
         add(body, art, head(t('start.head')));
         if (canClose) {
-          const row = drawn('div', 'spicy', prop('moodHot'));
+          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));
           const knob = el('span');
           const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });
           const paintToggle = () => {
@@ -291,7 +291,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
     show(t('title'), {
       paint(body, foot, screen) {
         body.className = 'body body--mid boom';
-        const art = labelled(drawn('div', 'art', boomArt(loser)), t('art.boom'));
+        const art = labelled(drawn('div', 'art bm-boom', boomArt(loser)), t('art.boom'));
         const sub = total ? t('boom.after', { n: count(total) }) : t('boom.none');
         add(body, art, head(t('boom.head', { name: name(loser) }), sub));
         if (!penaltyPack) return void add(foot, button(screen, 'btn', t('penalty.done'), showPath));
@@ -319,7 +319,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
       paint(body, foot, screen) {
         const [top] = topPairs;
         if (top) {
-          add(body, drawn('div', 'art', pairArt(top.a, top.b, SPARK)),
+          add(body, drawn('div', 'art bm-pair', pairArt(top.a, top.b, SPARK)),
             head(t('path.head', { a: name(top.a), b: name(top.b), n: count(top.count) })));
         } else add(body, head(t('path.none')));
         const list = el('div', 'flows');
@@ -344,7 +344,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
     show(t('match.title', { name: name(loser) }), {
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', pairArt(loser, partner, SLIDE)),
+        add(body, drawn('div', 'art bm-pair', pairArt(loser, partner, SLIDE)),
           head(ending.pairLine?.(loser, partner) ?? t('match.head'),
             t('match.gave', { name: name(partner), n: count(record.to[partner]) })));
         if (cards > 1) {
@@ -374,7 +374,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           who.addEventListener('click', () => { if (shell.current === screen) showSummary(index); });
           add(whos, who);
         }
-        const shead = add(el('div', 'shead'), drawn('span', '', face(faceName(selected), { width: 72 })),
+        const shead = add(el('div', 'shead'), drawn('span', 'bm-hero', face(faceName(selected), { width: 72 })),
           add(el('div'), el('h3', '', t(out ? 'sum.out' : 'sum.safe', { name: name(selected) })),
             el('p', '', t(out ? 'sum.out.why' : 'sum.safe.why'))));
 

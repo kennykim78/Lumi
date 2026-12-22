@@ -71,6 +71,15 @@
 @keyframes play-gauge-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
 @keyframes play-gauge-grow { from { transform: scaleX(0); } }
 
+/* Every picture reacts to its moment: peek on private turns, closed eyes when lost, a hop on results. */
+.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }
+.play-root .gg-shut .eye { animation: play-gauge-shut 2.8s ease-in-out infinite; }
+.play-root .gg-how svg, .play-root .gg-two svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .gg-two > :disabled svg { animation: none; }
+.play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }
+.play-root .gg-tally .hot svg .mv, .play-root .gg-pair .mv, .play-root .gg-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
+@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }
+
 /* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
 @media (prefers-reduced-motion: reduce) {
   .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }

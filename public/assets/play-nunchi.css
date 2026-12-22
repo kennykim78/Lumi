@@ -32,7 +32,7 @@
 .play-root .plays { flex-wrap: wrap; }
 .play-root .burst { transform-box: fill-box; transform-origin: center; animation: play-nunchi-burst .7s ease-out infinite; }
 .play-root .shk { transform-box: fill-box; transform-origin: center; animation: play-nunchi-shake .3s linear infinite; }
-.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.4s ease-in-out var(--d) infinite; }
+.play-root .cf { transform-box: fill-box; transform-origin: center; animation: play-nunchi-fall 2.4s ease-in-out var(--d, 0s) infinite; }
 .play-root .crownhop { transform-box: fill-box; transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }
 
 /* One-screen result (frames 104, 105). */
@@ -74,6 +74,22 @@
 @keyframes play-nunchi-burst { 0% { transform: scale(.9); } 35% { transform: scale(1.07); } 100% { transform: scale(.97); } }
 @keyframes play-nunchi-fall { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(8px) rotate(30deg); } }
 @keyframes play-nunchi-grow { from { transform: scaleX(0); } }
+
+/* Every picture reacts to its moment: peek at the hand, closed eyes on a clash or the cloud, a hop on wins. */
+.play-root .nc-how svg, .play-root .nc-mark svg, .play-root .nc-best svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .nc-peek .eye { animation: play-look 3s ease-in-out infinite; }
+.play-root .nc-hand button:enabled svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .nc-hand button:nth-child(2n) svg { animation-delay: 1s; }
+.play-root .nc-hand button:enabled[aria-pressed="true"] svg { animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .nc-shut .eye { animation: play-nunchi-shut 2.8s ease-in-out infinite; }
+.play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }
+.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
+.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }
+.play-root .plays svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .plays .out svg { animation: play-nunchi-shake .3s linear infinite; }
+.play-root .nc-mine svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .nc-mine .won svg { animation: play-beat 1.5s ease-in-out infinite; }
+@keyframes play-nunchi-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }
 
 /* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
 @media (prefers-reduced-motion: reduce) {
