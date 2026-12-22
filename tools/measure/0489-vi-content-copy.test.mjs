@@ -12,6 +12,7 @@ import {beforeViSajuZodiac} from './0500-vi-saju-zodiac.mjs';
 import {beforeViTimeline} from './0501-vi-timeline.mjs';
 import {beforeViFortuneFix} from './0503-vi-fortune-wording.mjs';
 import {beforeViDailyPeople} from './0502-vi-daily-people.mjs';
+import {beforeDayRotationSource} from './0543-day-rotation.mjs';
 /* 0498~0501 이 채운 vi 팩과 그 버전 칸은 먼저 걷는다. */
 const read=p=>beforeViFortune(p,beforeViPacks(p,beforeViSajuZodiac(p,beforeViTimeline(p,beforeViDailyPeople(p,beforeViFortuneFix(p,readFileSync(new URL('../../'+p,import.meta.url),'utf8')))))));
 const json=p=>JSON.parse(read(p));
@@ -39,7 +40,7 @@ test('0489 C1: 17팩 1225칸, 법률과 범위 밖 바이트 및 한국어/i18n 
   }
  }
  /* 0491(오늘 결과 화면 1칸 today.goodTime)을 먼저 걷고 JSON 정본 꼴로 해시한다 — i18n 두 파일만. */
- const src=p=>/^i18n\/(ko|vi)\.json$/.test(p)?JSON.stringify(beforePairGroupChain(p,json(p)),null,2)+'\n':read(p);
+ const src=p=>/^i18n\/(ko|vi)\.json$/.test(p)?JSON.stringify(beforePairGroupChain(p,json(p)),null,2)+'\n':beforeDayRotationSource(p,read(p));
  for(const [p,h] of Object.entries(lock.sources))assert.equal(hash(src(p)),h,p);
 });
 

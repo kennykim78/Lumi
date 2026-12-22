@@ -8,6 +8,7 @@
 // 키 표기: content/ko/_v2 의 키는 점이 든 평평한 키 하나다(분해하지 않는다).
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {beforeDayRotation} from './0543-day-rotation.mjs';
 const fx=JSON.parse(readFileSync(new URL('./fixtures/0478-copy113m.json',import.meta.url),'utf8'));
 export const copy113mRows=fx.rows;
 export const copy113mVersions=fx.versions;
@@ -38,7 +39,7 @@ export function afterCopy113m(file,key,text){
 }
 
 export function beforeCopy113m(file,value){
- const copy=structuredClone(value);
+ const copy=structuredClone(beforeDayRotation(file,value)); // 0543(newer layer) is reversed first.
  for(const r of copy113mRows.filter(r=>r.file===file)){
   const p=parts113m(file,r.key),k=p.pop(),parent=p.reduce((a,x)=>a?.[x],copy);
   const cur=parent?.[k];

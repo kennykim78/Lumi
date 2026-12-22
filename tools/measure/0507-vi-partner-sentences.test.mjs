@@ -1,6 +1,7 @@
 // Observes actual app context builders + HTML strings, with file-backed packs.
 // Does not observe browser layout, navigation, clipboard permissions or a live server.
 import test from 'node:test';
+import {beforeDayRotationSource} from './0543-day-rotation.mjs';
 import assert from 'node:assert/strict';
 import { beforeDeleteAllCopy } from './0519-ko-delete-all-copy.mjs';
 import { readFileSync } from 'node:fs';
@@ -82,7 +83,7 @@ test('0507 reverses all seven exact hunks, composes with 0506, rejects unknown e
 test('0507 Korean content and engine files keep their existing byte locks', () => {
   for (const [file, digest] of Object.entries(partnerSentences.unchanged)) {
     const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
-    assert.equal(partnerSentencesHash(beforeDeleteAllCopy(file, source, { ifCurrent: true })), digest, file);
+    assert.equal(partnerSentencesHash(beforeDeleteAllCopy(file, beforeDayRotationSource(file, source), { ifCurrent: true })), digest, file);
   }
 });
 

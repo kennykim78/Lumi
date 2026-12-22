@@ -1,8 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {dayRotation,beforeDayRotation} from './0543-day-rotation.mjs';
+import {dayRotation,beforeDayRotation,beforeDayRotationSource} from './0543-day-rotation.mjs';
 const json=()=>JSON.parse(readFileSync(new URL('../../'+dayRotation.file,import.meta.url),'utf8'));
+
+test('0543 undoes only the registered pack version bump',()=>{
+ const v=dayRotation.version,now=JSON.parse(readFileSync(new URL('../../'+v.file,import.meta.url),'utf8'));
+ assert.equal(now[v.key],v.after);
+ assert.deepEqual(beforeDayRotation(v.file,now),{...now,[v.key]:v.before});
+ const raw='{\n  "scenario": '+v.after+',\n  "delta": 4\n}\n';
+ assert.equal(beforeDayRotationSource(v.file,raw),raw.replace(String(v.after),String(v.before)));
+ assert.equal(beforeDayRotationSource('i18n/ko.json',raw),raw);
+ const other={...now,[v.key]:v.after+1};
+ assert.equal(beforeDayRotation(v.file,other),other,'unregistered number is left for older layers to reject');
+});
 
 test('0543 reverses only the registered lines and rejects any other edit',()=>{
  const now=json(),back=beforeDayRotation(dayRotation.file,now);

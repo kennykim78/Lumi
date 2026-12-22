@@ -167,5 +167,11 @@
         }
       ]
     }
-  ]
+  ],
+  "version": {
+    "file": "content/ko/_versions.json",
+    "key": "scenario",
+    "before": 20,
+    "after": 21
+  }
 }

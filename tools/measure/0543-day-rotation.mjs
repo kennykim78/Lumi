@@ -5,6 +5,9 @@ import {readFileSync} from 'node:fs';
 export const dayRotation = JSON.parse(readFileSync(new URL('./fixtures/0543-day-rotation.json', import.meta.url), 'utf8'));
 
 export function beforeDayRotation(file, value) {
+  const v = dayRotation.version;
+  // Only the registered bump is undone; any other number goes on to the strict older layers.
+  if (file === v.file) return value?.[v.key] === v.after ? {...value, [v.key]: v.before} : value;
   if (file !== dayRotation.file) return value;
   const at = (root, path) => path.split('.').reduce((o, k) => o?.[k], root);
   const present = dayRotation.added.filter(a => value?.[a.parent]?.[a.key] !== undefined);
@@ -22,4 +25,10 @@ export function beforeDayRotation(file, value) {
     list.length = a.beforeLength;
   }
   return copy;
+}
+
+// Raw-bytes form for the byte locks: only the registered number changes, line endings stay.
+export function beforeDayRotationSource(file, source) {
+  const v = dayRotation.version;
+  return file === v.file ? source.replace(`"${v.key}": ${v.after},`, `"${v.key}": ${v.before},`) : source;
 }

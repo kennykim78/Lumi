@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {beforeDayRotationSource} from './0543-day-rotation.mjs';
 import assert from 'node:assert/strict';
 import { beforeDeleteAllCopy } from './0519-ko-delete-all-copy.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -30,7 +31,7 @@ test('0506 reversal preserves prior digests; rejects unregistered edits; all edi
 test('0506 Korean dictionaries/content and engine sources remain byte-identical', () => {
   for (const [file, digest] of Object.entries(reportDisplay.unchanged)) {
     const source = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
-    assert.equal(reportDisplayHash(beforeDeleteAllCopy(file, source, { ifCurrent: true })), digest, file);
+    assert.equal(reportDisplayHash(beforeDeleteAllCopy(file, beforeDayRotationSource(file, source), { ifCurrent: true })), digest, file);
   }
 });
 
