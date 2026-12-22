@@ -1,6 +1,6 @@
 /**
  * 첫 소개 3장 — 실렌더 시험(playwright · 목 백엔드 · 없으면 건너뜀).
- *   I1 처음 온 사람(kr 설정) = 소개 1 → 2 → 3 → 생일 입력 · 다시 열면 소개 0.
+ *   I1 플래그를 켰을 때 = 소개 1 → 2 → 3 → 생일 입력 · 다시 열면 소개 0 (출고 설정은 끔 · I3).
  *   I2 건너뛰기 = 바로 생일 입력 · 「봤다」 저장 · 390 과 320(낮은 화면)에서 가로 넘침 0 · 버튼이 한 화면 안.
  *   I3 플래그를 끄면 소개 0(생일 입력으로 곧장).
  *   I4 설정 = kr 만 켬(vn 은 vi 문장이 번역 전이라 끔).
@@ -51,7 +51,9 @@ async function withPage({ width = 390, height = 844, store = null }, run) {
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ viewport: { width, height }, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce', serviceWorkers: 'block' });
-    if (store) await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, store);
+    // store null = the flag is forced on (the screens stay in the code); store {} = the disk config as shipped.
+    const seed = store || { 'lumi:flagOverrides': JSON.stringify({ introCards: true }) };
+    await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, seed);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -106,14 +108,14 @@ test('I2 skip goes straight to the birth form; pages fit 390 and 320', OPTS, asy
   }
 });
 
-test('I3 with the flag off there is no intro', OPTS, async () => {
-  await withPage({ store: { 'lumi:flagOverrides': JSON.stringify({ introCards: false }) } }, async (page) => {
+test('I3 as shipped the first visit opens the birth form with no intro', OPTS, async () => {
+  await withPage({ store: {} }, async (page) => {
     await page.locator('#onb-birth').waitFor();
     assert.equal(await page.locator('[data-intro-page]').count(), 0);
   });
 });
 
-test('I4 the flag is on for kr only', () => {
-  assert.equal(json('locale/kr/config.json').features.introCards, true);
+test('I4 the flag is off for kr and vn', () => {
+  assert.equal(json('locale/kr/config.json').features.introCards, false);
   assert.notEqual(json('locale/vn/config.json').features.introCards, true);
 });

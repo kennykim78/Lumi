@@ -1021,6 +1021,10 @@
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
     "reverse": [
       [
+        "    \"introCards\": false\n",
+        "    \"introCards\": true\n"
+      ],
+      [
         "    \"v2Play\": false,\n",
         ""
       ],
@@ -1033,7 +1037,7 @@
         "    \"v2GroupTalk\": true,\n"
       ]
     ],
-    "afterSha256": "1fb339e0f70900f18333b4ae0e590a136ed0f8e18bfe390a5399f8481f122d9c"
+    "afterSha256": "f87c69021ccd8c147fc4245d4de4eaa3fb41a4d1a3119c14bcc8d3b2d73e14ae"
   },
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
