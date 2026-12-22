@@ -7,16 +7,16 @@
 .play-root .disc--s { width: 124px; height: 124px; background: var(--b-t); }
 
 /* Rules sheet (frame 31). */
-.play-root .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }
-.play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
-.play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
-.play-root .how { display: flex; flex-direction: column; gap: 14px; }
-.play-root .how li { display: flex; align-items: center; gap: 14px; }
-.play-root .how li > span:first-child { flex: none; }
-.play-root .how small { color: var(--muted); font-size: 13px; line-height: 18px; }
-.play-root .how svg { animation: play-nudge 6s ease-in-out infinite; }
-.play-root .how li:nth-child(2) svg { animation-delay: 1s; }
-.play-root .how li:nth-child(3) svg { animation-delay: 2s; }
+.play-root .mafia-game .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }
+.play-root .mafia-game .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
+.play-root .mafia-game .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
+.play-root .mafia-game .how { display: flex; flex-direction: column; gap: 14px; }
+.play-root .mafia-game .how li { display: flex; align-items: center; gap: 14px; }
+.play-root .mafia-game .how li > span:first-child { flex: none; }
+.play-root .mafia-game .how small { color: var(--muted); font-size: 13px; line-height: 18px; }
+.play-root .mafia-game .how svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .mafia-game .how li:nth-child(2) svg { animation-delay: 1s; }
+.play-root .mafia-game .how li:nth-child(3) svg { animation-delay: 2s; }
 .play-root .rolecount { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 14px 4px 10px; border-radius: 18px; background: var(--b-t); }
 .play-root .rolecount > span { display: flex; flex-direction: column; align-items: center; }
 .play-root .rolecount b { margin-top: 4px; font-weight: 600; }

@@ -215,7 +215,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
+        body.className = 'body body--mid gauge-game';
         add(body, drawn('div', 'art', introArt), head(t('start.head'), t('start.sub')));
         const how = button(screen, 'quiet', t('how.button'), () => {
           const list = el('ul', 'gg-how');

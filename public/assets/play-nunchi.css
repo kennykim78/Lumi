@@ -1,12 +1,12 @@
 /* One-card guessing game, frames 92-105 of the approved mockup. Colours are tokens of play-tokens.css. */
 
 /* Rules sheet (frame 93). */
-.play-root .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }
-.play-root .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
-.play-root .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
-.play-root .sheet ul { display: flex; flex-direction: column; gap: 14px; }
-.play-root .sheet li { display: flex; align-items: center; gap: 12px; }
-.play-root .sheet li > span:first-child { flex: none; }
+.play-root .nunchi-game .dim { position: fixed; inset: 0; background: var(--text); opacity: .45; }
+.play-root .nunchi-game .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; max-height: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 22px; border-radius: 26px 26px 0 0; background: var(--surface); }
+.play-root .nunchi-game .sheet h3 { font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; }
+.play-root .nunchi-game .sheet ul { display: flex; flex-direction: column; gap: 14px; }
+.play-root .nunchi-game .sheet li { display: flex; align-items: center; gap: 12px; }
+.play-root .nunchi-game .sheet li > span:first-child { flex: none; }
 
 /* Scores on the table (frames 97, 100, 102, 103). */
 .play-root .tally { --n: 4; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }

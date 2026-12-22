@@ -179,7 +179,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
+        body.className = 'body body--mid nunchi-game';
         add(body, drawn('div', 'art', introArt), head(t('start.head'), t('start.sub')));
         const how = button(screen, 'quiet', t('how.button'), () => {
           const rounds = createGame({ players: seats, phones: 'one', mix: DEFAULT_MIX }, () => 0).rounds.length;

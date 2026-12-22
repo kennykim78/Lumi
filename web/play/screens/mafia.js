@@ -142,7 +142,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
     shell.show({
       title: t('title'), tag: countTag(total), onBack,
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
+        body.className = 'body body--mid mafia-game';
         const intro = head(t('start.head'), t('start.sub'));
         const how = button(screen, 'quiet', t('how.button'), () => {
           const list = el('ol', 'how');
