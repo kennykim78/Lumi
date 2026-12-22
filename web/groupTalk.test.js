@@ -68,7 +68,7 @@ test('every question has an exact, manually reviewed positive or neutral wording
     'habit.7': '모임이 끝난 뒤에 잘 들어갔는지 물어볼 사람은 누구일까요?',
     'odd.0': '무인도에서 함께 지낼 집을 지을 사람은 누구일까요?',
     'odd.1': '하루 동안 강아지가 된다면 잘 어울릴 사람은 누구일까요?',
-    'odd.2': '갑자기 여행 안내를 맡아도잘할 사람은 누구일까요?',
+    'odd.2': '갑자기 여행 안내를 맡아도 잘할 사람은 누구일까요?',
     'odd.3': '하루 동안 방송 진행자가 된다면 잘 어울릴 사람은 누구일까요?',
     'odd.4': '동화 속 마을에 산다면 이야기를 들려줄 사람은 누구일까요?',
     'odd.5': '우주여행을 간다면 짐을 가장 잘 챙길 사람은 누구일까요?',
@@ -80,7 +80,7 @@ test('every question has an exact, manually reviewed positive or neutral wording
     'same.3': '여행을 갈 때 계획을 세우는 것과 그때그때 정하는 것 가운데 어느 쪽이 좋아요?',
     'same.4': '비 오는 날에는 집에 있는 것과 밖에 나가는 것 가운데 어느 쪽이 좋아요?',
     'same.5': '만나면 걸으면서 이야기하는 것과 앉아서 이야기하는 것 가운데 어느 쪽이 좋아요?',
-    'same.6': '간식을 고른다면 단것과짭짤한 것 가운데 어느 쪽이 좋아요?',
+    'same.6': '간식을 고른다면 단것과 짭짤한 것 가운데 어느 쪽이 좋아요?',
     'same.7': '함께 논다면 몸을 움직이는 놀이와 앉아서 하는 놀이 가운데 어느 쪽이 좋아요?',
   };
   const actual = Object.fromEntries(Object.entries(pack).filter(([k]) => k.startsWith('q.') && k.endsWith('.text')).map(([k, v]) => [k.slice(2, -5), v]));
