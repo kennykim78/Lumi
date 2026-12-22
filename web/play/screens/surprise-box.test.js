@@ -346,4 +346,6 @@ test('the words pass the copy rules; no words in the modules; styles use tokens 
 test('very narrow phones stack the special box, the record and the rows', () => {
   const css = read('../../../public/assets/play-box.css').split('@media (max-width: 300px)')[1];
   for (const part of ['.spec {', '.stats {', '.rows li {', '.shead {']) assert.ok(css.includes(part), part);
+  // a two-digit count and its unit stay on one line of a four-column number button
+  assert.match(css, /\.calls button \{[^}]*white-space: nowrap;/);
 });
