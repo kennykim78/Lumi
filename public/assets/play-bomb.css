@@ -1,0 +1,104 @@
+/* Bomb game, frames 20-29 of the approved mockup. Colours are tokens of play-tokens.css. */
+
+/* Fuse (frames 21-25). The pace sets three colours and the speed; nothing shows the time left. */
+.play-root .pace { --pc: var(--illus-number-mark); --pc-soft: var(--b-c); --pc-ink: var(--b-i); position: relative; display: flex; flex-direction: column; align-items: center; margin: -8px -20px -6px; }
+.play-root.pc-fast .pace { --pc: var(--mascot-heart-cheek); --pc-soft: var(--mascot-heart-body); --pc-ink: var(--d-i); }
+.play-root.pc-again .pace { --pc: var(--wood-dark); --pc-soft: var(--wood); --pc-ink: var(--a-i); }
+.play-root.pc-fast .screen { background: linear-gradient(180deg, var(--d-t2) 0, transparent 400px); }
+.play-root.pc-again .screen { background: linear-gradient(180deg, var(--a-t) 0, transparent 400px); }
+.play-root .pace .wave { position: absolute; left: 0; top: 40px; width: 100%; height: 70px; overflow: hidden; }
+.play-root .pace .ecg { width: 100%; height: 70px; max-width: none; }
+.play-root .ecg path { fill: none; stroke: var(--pc); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.play-root .dial { position: relative; width: 150px; height: 150px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 7px var(--pc-soft); }
+.play-root .dial .face { position: absolute; inset: 0; }
+.play-root .dial .bombs { position: absolute; left: 28px; top: 24px; width: 94px; height: 94px; }
+.play-root .bombs > svg { transform-origin: 50% 60%; }
+.play-root .hand { transform-origin: 75px 75px; }
+.play-root .word { position: relative; margin-top: 12px; min-height: 30px; font-size: 18px; line-height: 30px; font-weight: 700; color: var(--pc-ink); text-align: center; white-space: nowrap; }
+.play-root.pc-fast .word span { display: inline-block; margin: 0 2px; }
+.play-root .pace--small .dial { width: 112px; height: 112px; }
+.play-root .pace--small .bombs { left: 20px; top: 17px; width: 72px; height: 72px; }
+.play-root .pace--small .wave { top: 20px; }
+.play-root .pace--small .word { margin-top: 10px; }
+.play-root.pc-slow .hand { animation: play-bomb-turn 5s linear infinite; }
+.play-root.pc-slow .ecg g { animation: play-bomb-run160 1.8s linear infinite; }
+.play-root.pc-slow .bombs > svg { animation: play-bomb-throb 1.8s ease-in-out infinite; }
+.play-root.pc-fast .hand { animation: play-bomb-turn .62s linear infinite; }
+.play-root.pc-fast .ecg g { animation: play-bomb-run40 .31s linear infinite; }
+.play-root.pc-fast .bombs > svg { animation: play-bomb-shake .2s linear infinite; }
+.play-root.pc-fast .dial { animation: play-bomb-ring .31s ease-in-out infinite; }
+.play-root.pc-fast .word span { animation: play-bomb-jump .42s ease-in-out infinite; }
+.play-root.pc-fast .word span:nth-child(2n) { animation-delay: -.21s; }
+.play-root.pc-again .hand { animation: play-bomb-turn 7s linear infinite; }
+.play-root.pc-again .ecg g { animation: play-bomb-run160 2.6s linear infinite; }
+.play-root.pc-again .bombs > svg { animation: play-bomb-throb 2.6s ease-in-out infinite; }
+.play-root .ask { text-align: center; color: var(--muted); margin-bottom: -8px; }
+.play-root .names--3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.play-root .names--3 .name { min-height: 100px; }
+.play-root .names--3 > :last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
+
+/* Bang (frame 26): the screen flashes once and shakes. */
+.play-root .boom { animation: play-bomb-shake .3s linear 4; }
+.play-root .boom::before { content: ""; position: fixed; inset: 0; background: var(--wood); opacity: 0; pointer-events: none; animation: play-bomb-flash .6s ease-out 1; }
+.play-root .burst { transform-box: fill-box; transform-origin: center; animation: play-bomb-burst .7s ease-out infinite; }
+.play-root .shk { transform-box: fill-box; transform-origin: center; animation: play-bomb-shake .3s linear infinite; }
+.play-root .say { padding: 14px; border-radius: 16px; background: var(--a-t); font-size: 17px; line-height: 26px; font-weight: 600; text-align: center; }
+
+/* Path and pair (frames 27, 28). */
+.play-root .h h3 { white-space: pre-line; }
+.play-root .flows { display: flex; flex-direction: column; gap: 8px; }
+.play-root .flow { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.play-root .flow b { min-width: 34px; font-size: 17px; font-weight: 600; color: var(--primary); }
+.play-root .dots { display: flex; justify-content: center; gap: 7px; }
+.play-root .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+.play-root .dots .on { width: 20px; border-radius: 4px; background: var(--primary); }
+
+/* One-screen result (frame 29). */
+.play-root .sum { display: flex; flex-direction: column; gap: 14px; }
+.play-root .sum .mv { animation-duration: 6s; }
+.play-root .whos { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .whos [aria-pressed="true"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }
+.play-root .shead { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; }
+.play-root .shead > span { flex: none; }
+.play-root .shead h3 { font-size: 21px; line-height: 29px; font-weight: 600; }
+.play-root .shead p { color: var(--muted); line-height: 22px; }
+.play-root .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
+.play-root .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
+.play-root .box h5 { margin: 4px 0 -4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--party-ink); }
+.play-root .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.play-root .stats > span { display: flex; flex-direction: column; align-items: center; padding: 10px 2px 8px; border-radius: 16px; background: var(--b-t); font-size: 13px; line-height: 18px; color: var(--muted); text-align: center; }
+.play-root .stats b { font-size: 21px; line-height: 28px; font-weight: 700; color: var(--b-i); font-variant-numeric: tabular-nums; }
+.play-root .stats em { font-style: normal; }
+.play-root .bars { display: flex; flex-direction: column; gap: 8px; }
+.play-root .bars > div { display: grid; grid-template-columns: 34px 44px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }
+.play-root .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }
+.play-root .bars i::before { content: ""; display: block; width: var(--w); height: 100%; border-radius: 6px; background: var(--illus-number-mark); transform-origin: 0 50%; animation: play-bomb-grow 1.1s ease-out; }
+.play-root .bars > div:first-child i::before { background: var(--primary); }
+.play-root .bars b { font-weight: 600; }
+.play-root .bars em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.play-root .rows { display: flex; flex-direction: column; }
+.play-root .rows li { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.play-root .rows li:first-child { border-top: 0; padding-top: 0; }
+.play-root .rows li:last-child { padding-bottom: 0; }
+.play-root .rows .pic { display: flex; justify-content: center; align-items: center; }
+.play-root .rows .pic--two svg { margin: 0 -4px; }
+.play-root .rows small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .rows strong { display: block; font-weight: 600; line-height: 23px; }
+.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
+
+@keyframes play-bomb-turn { to { transform: rotate(360deg); } }
+@keyframes play-bomb-run160 { to { transform: translateX(-160px); } }
+@keyframes play-bomb-run40 { to { transform: translateX(-40px); } }
+@keyframes play-bomb-throb { 0%, 45%, 100% { transform: scale(1); } 14% { transform: scale(1.08); } 28% { transform: scale(.99); } }
+@keyframes play-bomb-ring { 50% { transform: scale(1.035); } }
+@keyframes play-bomb-jump { 50% { transform: translateY(-4px); } }
+@keyframes play-bomb-shake { 0%, 100% { transform: none; } 25% { transform: translate(-3px, 1px) rotate(-4deg); } 75% { transform: translate(3px, -1px) rotate(4deg); } }
+@keyframes play-bomb-burst { 0% { transform: scale(.9); } 35% { transform: scale(1.07); } 100% { transform: scale(.97); } }
+@keyframes play-bomb-flash { 15% { opacity: .85; } }
+@keyframes play-bomb-grow { from { transform: scaleX(0); } }
+
+/* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
+@media (prefers-reduced-motion: reduce) {
+  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
+}
