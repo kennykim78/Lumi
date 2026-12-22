@@ -1,7 +1,7 @@
 {
  "game": "ending",
  "buckets": {
-  "label": { "next": 29, "items": [
+  "label": { "next": 31, "items": [
    {"n":1,"key":"pick.title","text":"함께 보는 궁합"},
    {"n":2,"key":"person.title","text":"{name} 님의 궁합"},
    {"n":3,"key":"pair.title","text":"둘의 궁합"},
@@ -29,7 +29,9 @@
    {"n":25,"key":"pick.head","text":"누구 궁합부터 볼까요?"},
    {"n":26,"key":"secret.open","text":"쉿! 혼자 볼 것이 하나 더 있어요"},
    {"n":27,"key":"secret.sum","text":"{name} 님만 꾹 눌러 보세요."},
-   {"n":28,"key":"birthday.head","text":"생일만 넣으면 바로 열려요"}
+   {"n":28,"key":"birthday.head","text":"생일만 넣으면 바로 열려요"},
+   {"n":29,"key":"best.pair","text":"가장 잘 맞는 두 분"},
+   {"n":30,"key":"group.all","text":"우리 모임"}
   ] },
   "sentence": { "next": 31, "items": [
    {"n":1,"key":"role.mvp","text":"누구와도 두루 잘 맞아요"},
