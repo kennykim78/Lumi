@@ -323,6 +323,13 @@ test('the icons of the rules sheet nudge one after another, as in the mockup', (
   for (const [row, delay] of [[2, '1s'], [3, '2s']]) assert.ok(css.includes(`.how li:nth-child(${row}) svg { animation-delay: ${delay}; }`));
 });
 
+test('240px and large text: the score bar gets a line of its own and the last badge stays inside', () => {
+  const css = read('../../../public/assets/play-mind.css');
+  assert.ok(css.includes('.play-root .mind .tally > span:last-child em { right: 0; }'));
+  assert.ok(css.includes('.play-root .mind .box { container-type: inline-size; }'));
+  assert.match(css, /@container \(max-width: 14em\) \{\s*\.play-root \.mind \.bars > div \{ grid-template-columns: 34px 1fr auto; \}/);
+});
+
 test('frames 147 and 149: the answers of a drawn question carry the same pictures when hiding and guessing', () => {
   const [only, other] = pack.buckets.inner.items;
   const two = { ...pack, buckets: { inner: { ...pack.buckets.inner, items: [only, other] } } };
