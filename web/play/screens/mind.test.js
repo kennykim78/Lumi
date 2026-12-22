@@ -344,6 +344,7 @@ test('frames 147 and 149: the answers of a drawn question carry the same picture
   const pictures = () => s.options().map(tile => tile.innerHTML);
   const hidden = pictures();
   assert.deepEqual(hidden, answers('inner', 1));
+  assert.equal(answers('inner', 3).length, 4, 'the question of frames 147 and 149 has its four pictures');
   hide(s, 0);
   s.next();
   assert.deepEqual(pictures(), hidden);

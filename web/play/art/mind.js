@@ -74,8 +74,8 @@ export const torn = picture => {
     + `<g transform="translate(26 30)" opacity=".75">${inside(picture)}</g></g>`);
 };
 
-/* The four answer pictures of frames 147 and 149, in the order of the pack's options. Only one question has
- * them in the mockup: a question shows four pictures or none. */
+/* Answer pictures, in the order of the pack's options: inner 3 is the question of frames 147 and 149,
+ * inner 1 the hard-day question. A question shows four pictures or none. */
 const still = name => inside(face(name)).replace(/^<g class="mv"[^>]*>|<\/g>$/g, '');
 const ANSWERS = {
   'inner:1': [
@@ -84,6 +84,12 @@ const ANSWERS = {
       + '<ellipse cx="24" cy="26" rx="19" ry="7" fill="var(--illus-rose-label)"/>' + line('M14 25l8-2M26 27l9-2M20 29h5', 'surface', 6),
     '<path d="M5 9h27v18H17l-6 6v-6H5Z" fill="var(--mascot-heart-body)"/><path d="M43 19H29v0 13H19v3h12l7 6v-6h5Z" fill="var(--primary)"/>',
     '<path d="M12 43V7h22v36" fill="var(--wood)"/>' + line('M8 43h32', 'wood-dark', 3) + '<circle cx="29" cy="25" r="2.500" fill="var(--mascot-sun-ink)"/>',
+  ],
+  'inner:3': [
+    '<path d="M5 10h38v24H22l-9 8v-8H5Z" fill="var(--b-c)" stroke="var(--b-c)" stroke-width="3" stroke-linejoin="round"/><path fill="none" stroke="var(--mascot-moon-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 22h.1M24 22h.1M33 22h.1"/>',
+    '<circle cx="24" cy="25" r="18" fill="var(--mascot-heart-body)"/><path fill="none" stroke="var(--mascot-heart-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M13 18l7 3M35 18l-7 3M19 35q5-5 10 0"/><circle cx="17" cy="25" r="2" fill="var(--mascot-heart-ink)"/><circle cx="31" cy="25" r="2" fill="var(--mascot-heart-ink)"/>',
+    '<rect x="4" y="25" width="40" height="14" rx="5" fill="var(--illus-number-mark)"/><rect x="6" y="19" width="13" height="9" rx="4" fill="var(--surface)" stroke="var(--mascot-block-body)" stroke-width="2"/><circle cx="17" cy="22" r="7" fill="var(--mascot-heart-body)"/><path fill="none" stroke="var(--mascot-moon-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M29 16h6l-6 6h6M38 6h5l-5 5h5"/><path fill="none" stroke="var(--mascot-moon-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M6 39v4M42 39v4"/>',
+    '<path d="M10 38l3-11L33 7l8 8-20 20Z" fill="var(--primary)"/><path d="M10 38l3-11 8 8Z" fill="var(--wood)"/><path fill="none" stroke="var(--mascot-moon-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M8 44h30"/>',
   ],
 };
 

@@ -225,7 +225,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       });
       tile.setAttribute('aria-pressed', 'false');
       if (pictures) tile.innerHTML = pictures[i];
-      add(tile, el('span', '', text));
+      add(tile, el('span', '', text.replace(/\.$/, '')));
       add(box, tile);
       return tile;
     });
