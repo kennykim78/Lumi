@@ -12,11 +12,20 @@ const STARS = [
 const stick = (motion, d, x) => `<g class="${motion}"><path d="${d}" stroke="var(--wood)" stroke-width="7" stroke-linecap="round"/>`
   + `<circle cx="${x}" cy="123" r="6" fill="var(--wood-dark)"/></g>`;
 
-export function drumArt() {
+const question = (ink) => `<path d="M-7 -5q0-8 7-8t7 7q0 5-7 8v4" fill="none" stroke="var(--${ink})" stroke-width="4" stroke-linecap="round"/>`
+  + `<circle cy="13" r="2.600" fill="var(--${ink})"/>`;
+
+/* What floats over the drum: a disc, or on frame 112 a face-down card. */
+const TOPS = {
+  disc: '<g transform="translate(130 58)"><g class="beat"><circle r="42" fill="var(--mascot-moon-body)"/><g transform="translate(0 0) scale(1.9)">'
+    + `${question('mascot-block-ink')}</g></g></g>`,
+  card: '<g transform="translate(130 60) scale(.95)"><g class="beat"><rect x="-34" y="-48" width="68" height="96" rx="12" fill="var(--surface)" stroke="var(--mascot-heart-body)" stroke-width="4"/>'
+    + `<g transform="translate(0 -2) scale(2)">${question('illus-rose-label')}</g></g></g>`,
+};
+
+export function drumArt(top = 'disc') {
   return svg(260, 190, 260, 190, STARS
-    + '<g transform="translate(130 58)"><g class="beat"><circle r="42" fill="var(--mascot-moon-body)"/><g transform="translate(0 0) scale(1.9)">'
-    + '<path d="M-7 -5q0-8 7-8t7 7q0 5-7 8v4" fill="none" stroke="var(--mascot-block-ink)" stroke-width="4" stroke-linecap="round"/>'
-    + '<circle cy="13" r="2.600" fill="var(--mascot-block-ink)"/></g></g></g>'
+    + TOPS[top]
     + '<path d="M78 126h104v34q0 14-52 14t-52-14Z" fill="var(--illus-rose-label)"/>'
     + '<path d="M80 132l17 38 17-34 16 38 16-38 17 34 17-38" fill="none" stroke="var(--wood)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
     + '<ellipse cx="130" cy="126" rx="52" ry="14" fill="var(--illus-curry-plate)" stroke="var(--wood-dark)" stroke-width="4"/>'

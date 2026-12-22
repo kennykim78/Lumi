@@ -248,7 +248,7 @@ test('flag on: picking what to do together is played to the end and into the sha
   assert.deepEqual(s.errors, []);
 });
 
-for (const [game, again] of [['눈치 한 장', '한 판 더 할게요!'], ['마음 눈금', '한 판 더 할게요!']]) {
+for (const [game, again] of [['눈치 한 장', '한 판 더 할게요!'], ['마음 눈금', '새 눈금으로 한 번 더 할게요!']]) {
   test(`flag on: ${game} is played to the end and into the shared ending`, { skip }, async t => {
     const s = await lobbyOfThree(t), { page } = s;
     await sit(page, game);

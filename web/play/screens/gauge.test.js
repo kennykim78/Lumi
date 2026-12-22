@@ -218,7 +218,7 @@ test('a game of four: the main pin is not in the DOM before frame 112; hint, mov
   assert.deepEqual(painted, [0]);
   s.tap('서연 님 결과');
   assert.deepEqual(painted, [0, 1]);
-  s.tap('한 판 더 할게요!');
+  s.tap('새 눈금으로 한 번 더 할게요!');
   assert.equal(s.heading(), '내 마음은 어디쯤일까요?');
 });
 

@@ -64,6 +64,8 @@
 .play-root .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .play-root .duo > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 112px; padding: 12px 6px; border-radius: 18px; background: var(--alt); text-align: center; }
 .play-root .duo small { font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .box .duo > span { background: var(--b-t); }
+.play-root .duo > span > span { display: flex; }
 .play-root .say { white-space: pre-line; text-align: center; font-weight: 600; }
 
 @keyframes play-gauge-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }

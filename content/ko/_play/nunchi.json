@@ -40,6 +40,7 @@
       "sum.mine": "{name} 님이 낸 카드",
       "sum.best": "{name} 님의 가장 빛난 한 장",
       "sum.pair.title": "같은 생각을 한 사이",
+      "sum.best.note": "생각도 가장 많이 겹쳤어요!",
       "sum.pair.small": "같은 숫자를 가장 많이 냈어요",
       "sum.pair": "{a} 님과 {b} 님",
       "clash.name": "{a} 님, {rest}",

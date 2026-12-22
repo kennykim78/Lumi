@@ -5,6 +5,11 @@ import { face, prop, endArt, daySun, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { showHold } from './hold.js';
 
+const LOCK = '<svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">'
+  + '<path fill="none" stroke="var(--mascot-moon-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 22v-6q0-9 9-9t9 9v6"/>'
+  + '<rect x="9" y="21" width="30" height="22" rx="6" fill="var(--wood)"/>'
+  + '<path fill="none" stroke="var(--mascot-sun-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M24 29v5"/></svg>';
+
 /**
  * @param {object} options
  * @param {object} options.shell mounted play shell
@@ -152,7 +157,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
 
   /* ---- gathered page ---- */
   const row = (seats, small, strong, note) => {
-    const pic = el('span', 'pic');
+    const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');
     for (const i of seats) add(pic, drawn('span', '', face(faceName(i), { width: seats.length > 1 ? 32 : 48 })));
     const words = add(el('span'), el('small', '', small), el('strong', '', strong));
     if (note) add(words, el('small', '', note));
@@ -160,23 +165,28 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
   };
   const boxOf = (art, key) => add(el('section', 'box'), add(drawn('h4', '', art), el('span', '', t(key))));
 
-  function sajuBox(seat, back) {
+  function sajuBox(seat, mark) {
     const me = people[seat];
     const rows = el('ul', 'rows');
     // With two players the best fit and the neighbour are the same person.
-    if (me.best && !pair) add(rows, row([me.best.seat], t('best.sub'), t(`best.${me.best.kind}`, { name: people[me.best.seat].name })));
+    if (me.best && !pair) {
+      add(rows, row([me.best.seat], t('best.sub'), t(`best.${me.best.kind}`, { name: people[me.best.seat].name }),
+        mark?.seats.includes(me.best.seat) ? mark.text : ''));
+    }
     if (me.neighbour) {
       const { seat: other, relation } = me.neighbour;
       add(rows, row([other], t('neighbour.sub', { name: people[other].name }), t(`close.${relation}`), t(`note.${relation}`)));
     }
-    add(rows, row([seat], t('group.sub', { name: me.name }), t(`role.${me.role}`)));
-    const box = add(boxOf(prop('moodLove', { width: 30, height: 30 }), 'box.saju'), rows);
-    if (!pair && me.distance) {
-      const privy = button('privy', '', () => showSecret(seat, back));
-      add(privy, add(el('span'), el('b', '', t('secret.open')), el('small', '', t('secret.sum', { name: me.name }))));
-      add(box, privy);
-    }
-    return box;
+    const beside = me.neighbour?.seat ?? people.findIndex((_, i) => i !== seat);
+    add(rows, row([seat, beside], t('group.sub', { name: me.name }), t(`role.${me.role}`)));
+    return add(boxOf(prop('moodLove', { width: 30, height: 30 }), 'box.saju'), rows);
+  }
+  /* The door to the private card, a block of its own between the two boxes. */
+  function privyButton(seat, back) {
+    const privy = button('privy', '', () => showSecret(seat, back));
+    add(privy, drawn('span', '', LOCK),
+      add(el('span'), el('b', '', t('secret.open')), el('small', '', t('secret.sum', { name: people[seat].name }))));
+    return privy;
   }
   function fortuneBox(seat) {
     const { line, action, color, number } = people[seat].fortune;
@@ -191,9 +201,14 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     return box;
   }
 
-  /** What the birthdays say about one player; `redo` shows the same page again after the private card. */
-  function paint(box, seat, redo) {
-    if (people[seat].ready) return void add(box, sajuBox(seat, redo), fortuneBox(seat));
+  /** What the birthdays say about one player; `redo` shows the same page again after the private card.
+   *  `mark` = { seats, text }: what the game saw, said under the best fit when that player is one of them. */
+  function paint(box, seat, redo, mark) {
+    if (people[seat].ready) {
+      add(box, sajuBox(seat, mark));
+      if (!pair && people[seat].distance) add(box, privyButton(seat, redo));
+      return void add(box, fortuneBox(seat));
+    }
     const ask = add(el('section', 'box'), drawn('div', 'art', cake()), el('p', 'say', t('birthday.head')));
     if (onBirthday) add(ask, button('btn btn--ghost', t('birthday.add'), () => onBirthday(people[seat].id)));
     add(box, ask);

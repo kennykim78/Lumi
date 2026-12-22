@@ -30,14 +30,20 @@ const BOMB = '<g transform="translate(2 4)">'
   + '<rect x="52" y="18" width="20" height="13" rx="4" transform="rotate(22 62 24)" fill="var(--mascot-block-ink)"/>'
   + '<circle cx="50" cy="62" r="36" fill="var(--mascot-moon-ink)"/>'
   + '<path d="M26 50q5-12 15-15" fill="none" stroke="var(--mascot-moon-body)" stroke-width="5" stroke-linecap="round"/>'
-  + '<circle cx="38" cy="60" r="4" fill="var(--surface)"/><circle cx="62" cy="60" r="4" fill="var(--surface)"/>'
-  + '<path d="M43 71q7 7 14 0" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/>'
+  /* One face per pace (frames 21-23); the stylesheet shows the one that fits. */
+  + '<g class="bf-slow"><circle cx="38" cy="60" r="4" fill="var(--surface)"/><circle cx="62" cy="60" r="4" fill="var(--surface)"/>'
+  + '<path d="M43 71q7 7 14 0" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
+  + '<g class="bf-fast"><path d="M34 56l9 5-9 5M66 56l-9 5 9 5" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<path d="M42 77q4-5 8 0t8 0" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
+  + '<g class="bf-again"><circle cx="38" cy="60" r="7" fill="var(--surface)"/><circle cx="62" cy="60" r="7" fill="var(--surface)"/>'
+  + '<circle cx="40.500" cy="60" r="3" fill="var(--mascot-block-ink)"/><circle cx="64.500" cy="60" r="3" fill="var(--mascot-block-ink)"/>'
+  + '<path d="M44 76h12" fill="none" stroke="var(--surface)" stroke-width="3.500" stroke-linecap="round"/></g>'
   + '<ellipse cx="29" cy="70" rx="5" ry="3" fill="var(--mascot-moon-cheek)"/><ellipse cx="71" cy="70" rx="5" ry="3" fill="var(--mascot-moon-cheek)"/></g>';
 const bombArt = (width, height) => `<svg viewBox="0 0 110 104" width="${width}" height="${height}" aria-hidden="true">${BOMB}</svg>`;
 
 const BEAT = 'h70l4-7 5 7 4-24 6 42 5-18h66';
 const ECG = '<svg class="ecg" viewBox="0 0 360 70" preserveAspectRatio="none" aria-hidden="true"><g>'
-  + `<path d="M-20 35${BEAT.repeat(5)}"/></g></svg>`;
+  + `<path class="ecg-slow" d="M-20 35${BEAT.repeat(5)}"/><path class="ecg-fast" d="M-20 35${'h10l4-7 5 7 4-24 6 42 5-18h6'.repeat(12)}"/></g></svg>`;
 const DIAL = '<svg viewBox="0 0 150 150" aria-hidden="true">'
   + Array.from({ length: 12 }, (_, i) => `<path d="M75 6v${i % 3 ? 5 : 9}" stroke="var(--pc)" stroke-width="${i % 3 ? 2 : 3.5}" stroke-linecap="round" transform="rotate(${i * 30} 75 75)"/>`).join('')
   + '<g class="hand"><path d="M75 75V19" stroke="var(--pc-ink)" stroke-width="5" stroke-linecap="round"/>'
@@ -393,10 +399,11 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           const pics = drawn('span', 'pic pic--two', face(faceName(top.a), { width: 32 }) + face(faceName(top.b), { width: 32 }));
           const lines = add(el('span'), el('small', '', even ? t('sum.pair.even', { n: count(sent(top.a, top.b)) }) : t('sum.pair.both')),
             el('strong', '', t('sum.pair', { a: name(top.a), b: name(top.b) })));
-          add(box, add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));
+          add(box, el('h5', '', t('sum.pair.title')),
+            add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));
         }
         add(sum, whos, shead, box);
-        ending.paint?.(sum, selected, () => showSummary(selected));
+        ending.paint?.(sum, selected, () => showSummary(selected), { seats: record.mostTo, text: t('sum.best.note') });
         add(body, sum);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
           button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));

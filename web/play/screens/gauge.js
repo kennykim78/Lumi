@@ -58,10 +58,10 @@ function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '' }) 
         + `<text x="${x(step)}" y="${top + 18}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--${off ? 'text' : 'surface'})">${3 - off}</text>`;
     }
   }
-  if (!main) {
-    for (let step = 0; step <= STEPS; step++) {
-      body += `<circle cx="${x(step)}" cy="${top + 13}" r="${step === 0 || step === STEPS ? 5 : 3}" fill="var(--surface)"/>`;
-    }
+  /* The dots stay on the opened scale too, wherever the score zones do not cover them. */
+  for (let step = 0; step <= STEPS; step++) {
+    if (main && Math.abs(step - main.step) <= 2) continue;
+    body += `<circle cx="${x(step)}" cy="${top + 13}" r="${step === 0 || step === STEPS ? 5 : 3}" fill="var(--surface)"/>`;
   }
   for (const pin of placed) {
     const lift = 40 * pin.level;
@@ -79,12 +79,17 @@ function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '' }) 
   return svg(320, height, body, `role="img" aria-label="${label}"`);
 }
 
+const HEART = '<path class="beat" d="M0 10C-14 1-12-9-6-9-3-9 0-7 0-4 0-7 3-9 6-9 12-9 14 1 0 10Z" fill="var(--mascot-heart-cheek)"/>';
+const QUESTION = line('M-7 -5q0-8 7-8t7 7q0 5-7 8v4', 'mascot-moon-ink', 4) + '<circle cy="13" r="2.600" fill="var(--mascot-moon-ink)"/>';
+
 /* Frames 106 and 107. */
 const introArt = svg(300, 200, bar(128, 16, 268, 30)
-  + Array.from({ length: 9 }, (_, i) => `<circle cx="${34 + 29 * i}" cy="143" r="${i % 8 ? 3.5 : 6}" fill="var(--surface)"/>`).join('')
+  + Array.from({ length: 9 }, (_, i) => `<circle cx="${34 + 29 * i}" cy="143" r="${i % 4 ? 3.5 : 6}" fill="var(--surface)"/>`).join('')
   + line('M208 136V96M92 136V92M150 136V74', 'mascot-moon-ink', 4)
-  + [[60, 36, 'heart'], [118, 14, 'cat'], [176, 40, 'bear']]
-    .map(([left, top, name]) => at(`translate(${left} ${top}) scale(1.2)`, `<g class="mv">${face(name, { width: 54 })}</g>`)).join(''));
+  + [[60, 36, 1.2, 'mv', 'heart'], [176, 40, 1.2, 'mv', 'block'], [108, 2, 1.55, 'hop', 'cloud']]
+    .map(([left, top, size, motion, name]) => at(`translate(${left} ${top}) scale(${size})`, `<g class="${motion}">${face(name, { width: 54 })}</g>`)).join('')
+  + at('translate(262 48) scale(1.6)', HEART)
+  + at('translate(34 50) scale(1.3)', QUESTION));
 
 const icon = (body, size = 34) => `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
 const DUMBBELL = line('M12 25h24', 'mascot-moon-ink', 5) + line('M11 16v18M37 16v18', 'illus-number-mark', 7)
@@ -101,17 +106,21 @@ const HOW_ICONS = [
   icon(DUMBBELL),
 ];
 
-/* Frame 114. */
-const lostArt = seat => svg(280, 200, '<ellipse cx="140" cy="178" rx="96" ry="12" fill="var(--wood)" opacity=".4"/>'
-  + at('translate(48 52) scale(2.1)', `<g class="wig">${face(faceName(seat), { width: 54 })}</g>`)
-  + at('translate(212 62)', '<circle r="34" fill="var(--surface)" stroke="var(--wood-dark)" stroke-width="5"/>'
-    + '<g class="spin"><path d="M0-24 8 0H-8Z" fill="var(--primary)"/><path d="M0 24 8 0H-8Z" fill="var(--mascot-moon-ink)"/></g>'));
+/* Frame 111: the clue. */
+const GLASS = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">'
+  + '<circle cx="13" cy="13" r="8.500" fill="var(--surface)" stroke="var(--wood-dark)" stroke-width="3.500"/>'
+  + '<path d="m20 20 8 8" stroke="var(--wood-dark)" stroke-width="5" stroke-linecap="round"/></svg>';
 
-/* Frame 117. */
-const pairArt = (a, b) => svg(280, 150,
-  at('translate(22 38) rotate(-5 47 47) scale(1.75)', face(faceName(a), { width: 54 }))
-  + at('translate(164 38) rotate(5 47 47) scale(1.75)', face(faceName(b), { width: 54 }))
-  + line('M128 28h24M128 42h24', 'primary', 6));
+/* Frame 114: under a spotlight. */
+const lostArt = seat => svg(280, 200, '<path class="flick" d="M112 0h56l70 176H42Z" fill="var(--wood)" opacity=".28"/>'
+  + '<ellipse cx="140" cy="178" rx="98" ry="16" fill="var(--wood)" opacity=".5"/>'
+  + at('translate(83 66) scale(2.1)', hop(seat)));
+
+/* Frame 117: a heart when scale and compatibility agree, the two bars when they do not. */
+const pairArt = (a, b, agree) => svg(280, 150,
+  at('translate(22 38) scale(1.75) rotate(-5 27 27)', face(faceName(a), { width: 54 }))
+  + at('translate(164 38) scale(1.75) rotate(5 27 27)', face(faceName(b), { width: 54 }))
+  + (agree ? at('translate(140 42) scale(2.1)', HEART) : line('M128 28h24M128 42h24', 'primary', 6)));
 
 function ensureStyles(doc) {
   if (!doc?.head || doc.querySelector('link[data-play-style="play-gauge.css"]')) return;
@@ -225,7 +234,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     }
     const tag = el('span', 'tag tag--who');
     tag.setAttribute('aria-label', t(key, { name: name(seat), n, total }));
-    return add(tag, faceSpan(seat, 24), el('span', '', String(n)));
+    return add(tag, faceSpan(seat, 24), el('span', '', `${n} / ${total}`));
   }
 
   /** Pass the phone before every private screen; then `next` paints it. */
@@ -283,6 +292,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
+        body.className = 'body body--mid';
         add(body, head(t('hide.head', { name: name(seat) }), t('hide.sub')), ends(turn.scale));
         const value = mover(screen, body, { seat, from: MIDDLE });
         add(foot, button(screen, 'btn', t('hide.button'), () => {
@@ -299,7 +309,9 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
-        add(body, head(t('guess.head', { name: name(turn.main) }), item(turn.scale).text), ends(turn.scale));
+        body.className = 'body body--mid';
+        add(body, drawn('div', 'art', face(faceName(turn.main), { width: 84 })),
+          head(t('guess.head', { name: name(turn.main) }), item(turn.scale).text), ends(turn.scale));
         const value = mover(screen, body, { seat, from: MIDDLE });
         add(foot, button(screen, 'btn', t('guess.button'), () => {
           state = guess(state, seat, value());
@@ -317,6 +329,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
+        body.className = 'body body--mid';
         const split = Math.max(...steps) - Math.min(...steps) >= FAR;
         add(body, head(t(split ? 'split.head' : 'close.head'), t('hint.sub', { name: name(seat) })), ends(turn.scale),
           art({ pins: guessPins(state.pins), avg }));
@@ -350,7 +363,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
-        const clue = add(el('div', 'clue'), drawn('span', '', face(faceName(turn.main), { width: 48 })),
+        const clue = add(el('div', 'clue'), drawn('span', '', GLASS),
           el('p', '', t(`clue.${hint}`, { name: name(turn.main) })));
         add(body, clue, ends(turn.scale), art({ pins: guessPins(state.pins), avg }));
         const tile = (mark, key, fn) => {
@@ -397,7 +410,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       night: true,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, labelled(drawn('div', 'art', drumArt()), part('drum.art')), head(t('drum.head', { name: name(main) })));
+        add(body, labelled(drawn('div', 'art', drumArt('card')), part('drum.art')), head(t('drum.head', { name: name(main) })));
         add(foot, button(screen, 'btn', t('open.button'), () => {
           state = reveal(state);
           showReveal();
@@ -516,7 +529,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       title: t('pair.title', { name: name(main) }),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art', pairArt(main, shown)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));
+        add(body, drawn('div', 'art', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));
         if (cards > 1) {
           const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
           add(dots, ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on')));
@@ -551,7 +564,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
           add(el('div'), el('h3', '', t(agree ? 'sum.knows' : 'sum.knew', { main: name(selected), name: name(scale) })),
             el('p', '', agree ? t(exact ? 'sum.exact' : 'sum.close') : t('sum.said', { name: name(match) }))));
 
-        const boxTitle = text => add(el('h4'), drawn('span', '', prop('noticeCard', { width: 42, height: 32 })), el('span', '', text));
+        const boxTitle = (mark, text) => add(el('h4'), drawn('span', '', mark), el('span', '', text));
         const bars = el('div', 'bars');
         const most = Math.max(1, ...seats.map(seat => result.scores[seat]));
         for (const seat of result.ranking) {
@@ -560,15 +573,17 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
           add(bars, add(el('div'), faceSpan(seat, 34), el('b', '', name(seat)), fill,
             el('em', '', t('points', { n: result.scores[seat] }))));
         }
-        add(page, whos, shead, add(el('section', 'box'), boxTitle(t('sum.mine', { name: name(selected) })),
+        add(page, whos, shead, add(el('section', 'box'),
+          boxTitle(prop('mindGauge', { width: 42, height: 32 }), t('sum.mine', { name: name(selected) })),
           ends(entry.scale), opened(entry), el('h5', '', t('sum.score')), bars));
         if (match !== null) {
-          const side = (key, seat) => add(el('span'), el('small', '', t(key)), el('b', '', t('sum.person', { name: name(seat) })));
-          add(page, add(el('section', 'box'), boxTitle(t('sum.both')),
+          const side = (key, seat) => add(el('span'), faceSpan(seat, 54), el('small', '', t(key)), el('b', '', t('sum.person', { name: name(seat) })));
+          add(page, add(el('section', 'box'), boxTitle(prop('moodLove', { width: 30, height: 30 }), t('sum.both')),
             add(el('div', 'duo'), side('sum.scale.small', scale), side('sum.pair.small', match)),
             el('p', 'say', t(agree ? 'sum.agree' : 'sum.differ'))));
         }
-        ending.paint?.(page, selected, () => showSummary(selected));
+        ending.paint?.(page, selected, () => showSummary(selected),
+          { seats: result.byPlayer[selected].best, text: t('sum.best.note') });
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
           button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));

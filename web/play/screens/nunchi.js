@@ -200,7 +200,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const { number, total } = currentRound(state);
     const tag = el('span', 'tag tag--who');
     tag.setAttribute('aria-label', t('turn.label', { name: name(seat), n: number, total }));
-    return add(tag, faceSpan(seat, 24), el('span', '', String(number)));
+    return add(tag, faceSpan(seat, 24), el('span', '', `${number} / ${total}`));
   }
 
   /* Pass the phone before every hand of cards, so nobody sees another hand being played.
@@ -219,13 +219,15 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     });
   }
 
-  function prizeArt(prizes) {
+  /** `piled` (carried or last round, frames 99 and 102): two small stars beside the big one. */
+  function prizeArt(prizes, piled = false) {
     const stars = sum(prizes, 'star'), clouds = sum(prizes, 'cloud');
     const star = (x, scale) => at(`translate(${x} 72) scale(${scale})`, `<g class="hop">${STAR}</g>`);
     const cloud = (x, scale) => at(`translate(${x} 72) scale(${scale})`, CLOUD);
     const body = '<ellipse cx="120" cy="134" rx="84" ry="11" fill="var(--wood)" opacity=".4"/>'
       + (stars && clouds ? star(68, 2.2) + cloud(172, 1) + badge('translate(96 34)', stars, 20) + badge('translate(214 34)', clouds, 20)
-        : stars ? star(120, 3.1) + badge('translate(186 34)', stars)
+        : stars ? (piled ? [46, 196].map(x => at(`translate(${x} 92) scale(1.5)`, `<g class="hop">${STAR}</g>`)).join('') : '')
+          + star(120, 3.1) + badge('translate(186 34)', stars)
           : cloud(120, 1.7) + badge('translate(200 34)', clouds));
     const label = [stars && t('prize.star', { n: stars }), clouds && t('prize.cloud', { n: clouds })].filter(Boolean).join(', ');
     return { art: svg(240, 150, body), label };
@@ -258,7 +260,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
-        const { art, label } = prizeArt(prizes);
+        const { art, label } = prizeArt(prizes, carried || last);
         add(body, labelled(drawn('div', 'art', art), label), head(heading, sub));
         if (last) add(body, tally({ hot: seat }));
         const hand = state.hands[seat];
@@ -303,7 +305,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   function showReady() {
     const { prizes } = currentRound(state);
     showFlip({
-      shell, pack: parts, title: t('title'), tag: countTag(), art: prizeArt(prizes).art, count: seats.length,
+      shell, pack: parts, title: t('title'), tag: countTag(), art: prizeArt(prizes, state.pot.length > 0).art, count: seats.length,
       onBack: showStart, doc,
       onFlip() {
         state = reveal(state);
@@ -506,10 +508,11 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           const pics = drawn('span', 'pic pic--two', face(faceName(pair.a), { width: 32 }) + face(faceName(pair.b), { width: 32 }));
           const lines = add(el('span'), el('small', '', t('sum.pair.small')),
             el('strong', '', t('sum.pair', { a: name(pair.a), b: name(pair.b) })));
-          add(page, add(el('section', 'box'), boxTitle(t('sum.pair.title')),
+          add(page, add(el('section', 'box'), add(el('h4'), drawn('span', '', HOW_ICONS[1]), el('span', '', t('sum.pair.title'))),
             add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));
         }
-        ending.paint?.(page, selected, () => showSummary(selected));
+        const thought = result.topPairs.flatMap(p => (p.a === selected ? [p.b] : p.b === selected ? [p.a] : []));
+        ending.paint?.(page, selected, () => showSummary(selected), { seats: thought, text: t('sum.best.note') });
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
           button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));

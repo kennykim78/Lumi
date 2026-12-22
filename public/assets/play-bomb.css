@@ -15,7 +15,10 @@
 .play-root .bombs > svg { transform-origin: 50% 60%; }
 .play-root .hand { transform-origin: 75px 75px; }
 .play-root .word { position: relative; margin-top: 12px; min-height: 30px; font-size: 18px; line-height: 30px; font-weight: 700; color: var(--pc-ink); text-align: center; white-space: nowrap; }
-.play-root.pc-fast .word span { display: inline-block; margin: 0 2px; }
+.play-root.pc-fast .word span { display: inline-block; }
+.play-root .bombs .bf-fast, .play-root .bombs .bf-again, .play-root .art .bf-fast, .play-root .art .bf-again, .play-root .ecg .ecg-fast { display: none; }
+.play-root.pc-fast .bombs .bf-slow, .play-root.pc-fast .ecg .ecg-slow, .play-root.pc-again .bombs .bf-slow { display: none; }
+.play-root.pc-fast .bombs .bf-fast, .play-root.pc-fast .ecg .ecg-fast, .play-root.pc-again .bombs .bf-again { display: inline; }
 .play-root .pace--small .dial { width: 112px; height: 112px; }
 .play-root .pace--small .bombs { left: 20px; top: 17px; width: 72px; height: 72px; }
 .play-root .pace--small .wave { top: 20px; }

@@ -1487,6 +1487,8 @@
    "sum.got": "내가 받았어요",
    "sum.to": "누구에게 넘겼나요?",
    "sum.pair": "{a} 님과 {b} 님",
+   "sum.pair.title": "가장 많이 주고받은 두 분",
+   "sum.best.note": "가장 많이 넘긴 분이기도 해요!",
    "sum.again": "폭탄을 한 번 더 돌릴게요!",
    "sum.other": "다른 놀이를 고를게요",
    "count.1": "한",
