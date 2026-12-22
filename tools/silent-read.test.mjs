@@ -101,7 +101,9 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
       // 2026-12-22 stage-5 talks: pack wrapped in strictKeys.
       'web/v2ExamTalk.test.js', 'web/v2FriendTalk.test.js', 'web/v2LoverTalk.test.js', 'web/v2PresentTalk.test.js',
       // 2026-12-23 games: pack lookups wrapped in strictKeys.
-      'web/play/screens/mafia.test.js', 'web/play/screens/mind.test.js'].sort(),
+      'web/play/screens/mafia.test.js', 'web/play/screens/mind.test.js',
+      // 2026-12-23 today chat: the see-now pack is wrapped in strictKeys.
+      'web/v2TodayTalk.test.js'].sort(),
     '★교차 색인을 하는 파일이 늘었다 — 늘어난 것 자체는 결함이 아니지만 **보이게** 두고 껍데기를 확인해라');
   // 수입 없는 교차는 위험군에서 뺐다 — 뺀 수를 센다.
   assert.ok(a.cross.length >= a.crossImported.length);
