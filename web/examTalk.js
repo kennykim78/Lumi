@@ -23,7 +23,7 @@ const PACK_KEYS = [
   ...SIZES.map(size => `size.${size}`), 'size.ok',
   'tool.question', 'tool.hint', 'tool.left', 'tool.right', 'tool.rollingLeft', 'tool.rollingRight', 'tool.stopped', 'tool.skip',
   ...KINDS.flatMap(kind => FACES.flatMap(face => [`face.${kind}.${face}.name`, `face.${kind}.${face}.how`])),
-  'faceLead', 'answer.near', 'answer.far', 'answer.care',
+  'faceLead', 'answer.today', 'answer.near', 'answer.far', 'answer.care',
   ...['am', 'pm', 'eve', 'night', 'low'].map(value => `best.${value}`),
   'rest.today', 'rest.other', ...SIZE_WORDS.map(size => `word.${size}`),
   'todo.today', 'todo.tomorrow', 'todo.later', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
@@ -55,7 +55,7 @@ export function examModel(answers = {}, daily) {
   return {
     kind: KINDS.includes(answers.kind) ? answers.kind : KINDS[0],
     opening: band ? `opening.${band}` : null,
-    answer: near ? 'answer.near' : band === 'good' || band === 'mid' ? 'answer.far' : 'answer.care',
+    answer: day === 'today' ? 'answer.today' : near ? 'answer.near' : band === 'good' || band === 'mid' ? 'answer.far' : 'answer.care',
     why: day ? `why.${day}` : null,
     bars: rows.map(row => ({ slot: SLOT_WORD[row.slot], score: row.score, best: row === top })),
     best: top ? (toBand(top.score) === 'caution' ? 'best.low' : `best.${SLOT_WORD[top.slot]}`) : null,

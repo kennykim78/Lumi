@@ -168,10 +168,20 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     log.textContent = ''; act.textContent = '';
     now.hidden = state.view !== 'chat';
     ({ chat, again, result })[state.view]();
-    if (focus) {
-      const target = act.querySelector('h3') || act.querySelector('button') || bar.querySelector('h2');
-      if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
-    }
+    if (focus) reveal();
+  }
+  // Focus and scroll to what the tap made new. Instant scrolling, so reduced motion needs no branch.
+  function reveal() {
+    // Once the tool has stopped, the next thing to press is the "meaning" button.
+    const meaning = state.view === 'chat' ? act.querySelector('[data-talk-action="meaning"]') : null;
+    const heading = act.querySelector('h3');
+    const target = meaning || heading || act.querySelector('button') || bar.querySelector('h2');
+    if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    // The result replaces the chat: it is read from the top of the page.
+    if (state.view === 'result') { globalThis.scrollTo?.(0, 0); return; }
+    // "Read again" sits under a tall picture: put the question first so the answers follow it.
+    if (state.view === 'again') { heading?.parentElement?.scrollIntoView?.({ block: 'start' }); return; }
+    (meaning || act).scrollIntoView?.({ block: 'nearest' });   // same as the friend chat
   }
   paint(document.activeElement === document.body);
   return root;

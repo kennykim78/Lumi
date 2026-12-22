@@ -120,7 +120,10 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     let busy = false, startX = null;
     function roll(direction) {
       if (busy) return;
-      busy = true; dirs.remove(); skip.remove();
+      busy = true;
+      // The pressed button goes away: keep keyboard focus on the status line while the pencil rolls.
+      if (stage.contains?.(document.activeElement)) { tip.setAttribute('tabindex', '-1'); tip.focus({ preventScroll: true }); }
+      dirs.remove(); skip.remove();
       const face = examFace(person.birth, when);
       const target = (360 - face * 60) % 360 + 360 * direction;
       const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));

@@ -20,6 +20,7 @@ export const TALK_STYLES = `
 .talk__tag { padding:4px 10px; border-radius:999px; background:var(--situation-work); font-size:12px; }
 .talk__log, .talk__act { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .talk__bubble { display:flex; align-items:flex-start; gap:8px; }
+.talk__act, .talk__bubble, .talk [data-talk-action="meaning"], .talk .talk-slip__risen { scroll-margin:12px 0 96px; }
 .talk__bubble svg { flex-shrink:0; }
 .talk__bubble p, .talk__bubble h3, .talk__me { min-width:0; border:1px solid var(--color-border); border-radius:18px; padding:12px 14px; background:var(--color-surface); }
 .talk__bubble h3 { font-size:18px; }

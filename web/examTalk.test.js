@@ -42,7 +42,7 @@ test('good-time and good-day lines follow the calculated numbers', () => {
   assert.equal(examModel({ day: 'week' }, daily(90, [1, 2, 3, 4])).answer, 'answer.far');
   assert.equal(examModel({ day: 'week' }, daily(20, [1, 2, 3, 4])).answer, 'answer.care');
   assert.equal(examModel({ day: 'week' }, null).answer, 'answer.care');
-  assert.equal(examModel({ day: 'today' }, daily(20, [1, 2, 3, 4])).answer, 'answer.near');
+  assert.equal(examModel({ day: 'today' }, daily(20, [1, 2, 3, 4])).answer, 'answer.today');
 });
 
 test('the day of the exam decides the to-do and the rest line', () => {

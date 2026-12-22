@@ -129,6 +129,7 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
       }
       stage.appendChild(risen);
       risen.querySelector('button')?.focus({ preventScroll: true });
+      risen.scrollIntoView?.({ block: 'nearest' });
     }
   }
 
