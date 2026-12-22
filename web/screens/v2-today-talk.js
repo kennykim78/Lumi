@@ -142,7 +142,7 @@ const STYLES = `
 .v2-talk .rc41-reader > .rc41-read-part { display:flex; flex-direction:column; gap:4px; padding:10px 14px; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; background:var(--color-surface); text-align:left; }
 .v2-talk .rc41-reader > .rc41-read-part[hidden] { display:none; }
 .v2-talk .rc41-read-part h3 { margin:0; }
-.v2-talk__active > *, .v2-talk__result { scroll-margin-top:80px; }
+.v2-talk__active > *, .v2-talk__result, .v2-talk__result .t-h2 { scroll-margin-top:80px; }
 .v2-talk__history > .v2-talk__result { opacity:.75; }
 .v2-talk__result { display:flex; flex-direction:column; gap:12px; padding:16px 14px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }
 .v2-talk__result h2 { margin:0 0 6px; font-size:15px; font-weight:700; }
