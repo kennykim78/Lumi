@@ -1,4 +1,4 @@
-// 내 마음 맞히기 rules. Pure: questions arrive already drawn, so no random source is needed.
+// Guess-my-mind rules. Pure: questions arrive already drawn, so no random source is needed.
 // Everyone is the main player once. state.answer is the main player's secret: screens must not show it
 // before the first reveal.
 export const PLAYERS = Object.freeze({ min: 2, max: 8 });

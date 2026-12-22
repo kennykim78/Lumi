@@ -1,0 +1,458 @@
+/* Guess-my-mind screens, frames 145-156 of the approved mockup, with one phone passed around.
+ * Game state is memory only; the draw keeps its seen list on the phone. All words come from
+ * content/ko/_play/guess-my-mind.json and parts.json.
+ * The main player's answer and the others' guesses stay in the rules state: nothing marks an option
+ * until the answer is opened. */
+import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, reveal,
+  shown, summary, waiting } from '../rules/mind.js';
+import { createDraw } from '../draw.js';
+import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
+import { lobbyText } from './lobby.js';
+
+const BUCKETS = ['inner', 'seen', 'if', 'likes', 'number'];
+
+/** The question buckets of this game: romance and close-friend ones only with their flags. */
+export function bucketsOf(pack, close, flags = {}) {
+  const names = [...BUCKETS, ...(flags.v2PlayRomance === true ? ['romance'] : [])];
+  const out = Object.fromEntries(names.filter(name => pack.buckets[name]).map(name => [name, pack.buckets[name]]));
+  if (flags.v2PlayClose === true && close?.buckets.close) out.close = close.buckets.close;
+  return out;
+}
+
+const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
+const mark = (d, color) => `<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">`
+  + `<path d="${d}" fill="none" stroke="var(--${color})" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHECK = mark('M10 25l10 10 19-21', 'primary');
+const CROSS = mark('M13 13l22 22M35 13 13 35', 'mascot-moon-ink');
+
+function ensureStyles(doc) {
+  if (!doc?.head || doc.querySelector('link[data-play-style="play-mind.css"]')) return;
+  const link = doc.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = new URL('../../../public/assets/play-mind.css', import.meta.url).href;
+  link.setAttribute('data-play-style', 'play-mind.css');
+  doc.head.appendChild(link);
+}
+
+/**
+ * @param {object} options
+ * @param {object} options.shell mounted play shell
+ * @param {object} options.pack loaded guess-my-mind pack
+ * @param {object} [options.close] the close-friend pack, used only with flags.v2PlayClose
+ * @param {object} [options.parts] loaded parts pack (turn words)
+ * @param {{ name: string }[]} options.players 2 to 8 (one phone)
+ * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)
+ * @param {{ v2PlayRomance?: boolean, v2PlayClose?: boolean }} [options.flags]
+ * @param {object} [options.ending] the shared ending (job A6), all optional:
+ *   best(index) = the compatibility partner of that player, null without a birthday
+ *   (no partner: frames 148 and 150 are skipped); cards = number of cards (dots);
+ *   onNext(index, showSummary) shows the other cards; paint(box, index) adds the shared blocks to frame 156.
+ * @param {() => void} [options.onBack] back on frame 145; without it the shell closes
+ * @param {() => void} [options.onOtherGame]
+ * @param {object} [options.storage] for the seen list; the phone's by default
+ */
+export function openMind({ shell, pack, close = null, parts, players, order = null, flags = {},
+  ending = {}, onBack = null, onOtherGame, random = Math.random, storage, doc = document }) {
+  if (players.length < PLAYERS.min || players.length > PLAYERS.max) throw new RangeError('play mind: 2 to 8 players');
+  const words = { ...pack.ui.label, ...pack.ui.sentence };
+  const t = (key, vars = {}) => {
+    if (!Object.hasOwn(words, key)) throw new Error(`play mind: no text "${key}"`);
+    return words[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name]));
+  };
+  const part = lobbyText(parts);
+  const seats = order ? [...order] : players.map((_, index) => index);
+  const two = players.length === 2;
+  const name = seat => players[seat].name;
+  const buckets = bucketsOf(pack, close, flags);
+  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);
+  const partnerOf = seat => (two ? null : ending.best?.(seat) ?? null);
+  let state = null, draw = null, drawn_ = [];
+
+  ensureStyles(doc);
+
+  const el = (tag, className = '', text = '') => {
+    const node = doc.createElement(tag);
+    node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const drawn = (tag, className, art) => { const node = el(tag, className); node.innerHTML = art; return node; };
+  const add = (parent, ...children) => { children.forEach(child => parent.appendChild(child)); return parent; };
+  const labelled = (node, label) => { node.setAttribute('role', 'img'); node.setAttribute('aria-label', label); return node; };
+  const head = (text, sub) => {
+    const box = add(el('div', 'h'), el('h3', '', text));
+    if (sub) add(box, el('p', '', sub));
+    return box;
+  };
+  /** A button that works only while its own screen is up. */
+  const button = (screen, className, text, fn) => {
+    const node = el('button', className, text);
+    node.type = 'button';
+    node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
+    return node;
+  };
+  const show = ({ title = t('title'), tag = null, back = showStart, paint }) => shell.show({ title, tag, onBack: back, paint });
+  const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
+  const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
+  const big = seat => drawn('div', 'art', face(faceName(seat), { width: 84 }));
+  const faces = (...list) => drawn('div', 'art', endArt('heart', list.map(faceName)));
+
+  /* Frames 145 and 146. */
+  function showStart() {
+    state = null;
+    show({
+      tag: countTag(), back: onBack,
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, drawn('div', 'art', prop('mindMatch', { width: 240, height: 180 })),
+          head(t('start.head'), t('start.sub', { name: name(seats[0]) })));
+        const openSheet = () => {
+          const dim = el('div', 'dim');
+          const sheet = el('div', 'sheet');
+          sheet.setAttribute('role', 'dialog');
+          sheet.setAttribute('aria-label', t('how'));
+          const betting = seats.some(seat => partnerOf(seat) !== null);
+          const lines = ['how.hide', 'how.guess', ...(betting ? ['how.bet'] : []), two ? 'how.two' : 'how.call'];
+          const list = el('ul');
+          lines.forEach((key, i) => add(list, add(el('li'), faceSpan(i, 34), el('span', '', t(key)))));
+          add(sheet, el('h3', '', t('how')), list, button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); }));
+          add(body, dim, sheet);
+        };
+        add(foot, button(screen, 'btn', t('start.button'), start), button(screen, 'quiet', t('how.button'), openSheet));
+      },
+    });
+  }
+
+  function start() {
+    draw = createDraw({
+      pack: { game: pack.game, buckets }, buckets: Object.keys(buckets), storage,
+      seed: Math.floor(random() * 0xffffffff), romance: flags.v2PlayRomance === true,
+    });
+    drawn_ = draw.pick(players.length);
+    state = createGame({
+      players: seats,
+      questions: drawn_.map(entry => ({ kind: entry.bucket, id: entry.n })),
+      partners: Object.fromEntries(seats.map(seat => [seat, partnerOf(seat)])),
+    });
+    showMain();
+  }
+
+  /** Header tag of a private screen: whose it is, and which of how many. */
+  function turnTag(seat) {
+    const turn = currentTurn(state);
+    let n = turn.number, total = turn.total;
+    if (seat !== turn.main) {
+      const others = seats.filter(other => other !== turn.main);
+      n = others.indexOf(seat) + 1;
+      total = others.length;
+    }
+    const tag = el('span', 'tag tag--who');
+    tag.setAttribute('aria-label', t('turn.label', { name: name(seat), n, total }));
+    return add(tag, faceSpan(seat, 24), el('span', '', String(n)));
+  }
+
+  /** Pass the phone before every private screen; then `next` paints it. */
+  function hand(seat, next) {
+    show({
+      tag: turnTag(seat),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
+        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
+        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
+        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+      },
+    });
+  }
+
+  const showMain = () => hand(currentTurn(state).main, showHide);
+  const showNextGuess = () => hand(waiting(state)[0], showGuess);
+
+  /** The four answers as tiles; one tap picks, the button below sends. */
+  function options(screen, foot, question, label, send) {
+    let picked = null;
+    const box = el('div', 'pics pics--2');
+    const go = button(screen, 'btn', label, () => send(picked));
+    go.disabled = true;
+    const tiles = item(question).options.map((text, i) => {
+      const tile = button(screen, '', '', () => {
+        picked = i;
+        tiles.forEach((other, j) => other.setAttribute('aria-pressed', String(j === i)));
+        go.disabled = false;
+      });
+      tile.setAttribute('aria-pressed', 'false');
+      add(tile, el('span', '', text));
+      add(box, tile);
+      return tile;
+    });
+    add(foot, go);
+    return box;
+  }
+
+  /* Frame 147: only the main player looks. */
+  function showHide(seat) {
+    const { question } = currentTurn(state);
+    draw.mark(drawn_[currentTurn(state).number - 1]);
+    show({
+      tag: turnTag(seat),
+      paint(body, foot, screen) {
+        add(body, big(seat), head(item(question).text, t('hide.sub', { name: name(seat) })));
+        add(body, options(screen, foot, question, t('hide.button'), picked => {
+          state = choose(state, picked);
+          if (currentTurn(state).partner === null) showNextGuess();
+          else showPartner();
+        }));
+      },
+    });
+  }
+
+  /* Frame 148: the compatibility speaks first. */
+  function showPartner() {
+    const { main, partner } = currentTurn(state);
+    show({
+      tag: countTag(),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, faces(main, partner), head(t('partner.head', { name: name(partner) }), t('partner.sub')));
+        add(foot, button(screen, 'btn', t('partner.button'), showNextGuess));
+      },
+    });
+  }
+
+  function afterGuesser() {
+    if (phase(state) === 'guess') showNextGuess();
+    else hand(currentTurn(state).main, showCall);
+  }
+
+  /* Frame 149. */
+  function showGuess(seat) {
+    const { main, question } = currentTurn(state);
+    show({
+      tag: turnTag(seat),
+      paint(body, foot, screen) {
+        add(body, big(main), head(item(question).text, t('guess.sub', { name: name(main) })));
+        add(body, options(screen, foot, question, t('guess.button'), picked => {
+          state = guess(state, seat, picked);
+          if (canBet(state, seat)) showBet(seat);
+          else afterGuesser();
+        }));
+      },
+    });
+  }
+
+  /* Frame 150: straight after the guess, on the same phone turn. */
+  function showBet(seat) {
+    const { partner } = currentTurn(state);
+    show({
+      tag: turnTag(seat),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, drawn('div', 'art', face(faceName(partner), { width: 96 })),
+          head(t('bet.head', { name: name(partner) }), t('bet.sub')));
+        const tile = (art, key, right) => {
+          const node = button(screen, 'tile', '', () => {
+            state = bet(state, seat, right);
+            afterGuesser();
+          });
+          add(node, drawn('span', '', art), el('b', '', t(key)));
+          return node;
+        };
+        add(body, add(el('div', 'two'), tile(CHECK, 'bet.yes', true), tile(CROSS, 'bet.no', false)));
+      },
+    });
+  }
+
+  /* Frame 151: the main player strikes back. */
+  function showCall(seat) {
+    const others = seats.filter(other => other !== seat);
+    show({
+      tag: turnTag(seat),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        const send = call => {
+          state = pick(state, call);
+          showAnswer();
+        };
+        add(body, big(seat), head(two ? t('call.two', { name: name(others[0]) }) : t('call.head'), t('call.sub')));
+        if (two) {
+          const tile = (art, key, call) => {
+            const node = button(screen, 'tile', '', () => send(call));
+            add(node, drawn('span', '', art), el('b', '', t(key)));
+            return node;
+          };
+          add(body, add(el('div', 'two'), tile(CHECK, 'call.right', true), tile(CROSS, 'call.wrong', false)));
+          return;
+        }
+        let picked = null;
+        const box = el('div', 'names');
+        const go = button(screen, 'btn', t('call.wait'), () => send(picked));
+        go.disabled = true;
+        const tiles = others.map(other => {
+          const node = button(screen, 'name', '', () => {
+            picked = other;
+            tiles.forEach((tile, i) => tile.setAttribute('aria-pressed', String(others[i] === other)));
+            go.disabled = false;
+            go.textContent = t('call.button', { name: name(other) });
+          });
+          node.setAttribute('aria-pressed', 'false');
+          add(node, faceSpan(other, 60), el('b', '', name(other)));
+          add(box, node);
+          return node;
+        });
+        add(body, box);
+        add(foot, go);
+      },
+    });
+  }
+
+  const votes = (list, text) => {
+    const box = el('div', 'votes');
+    add(box, ...list.map(seat => labelled(faceSpan(seat, 54), name(seat))), el('b', '', text));
+    return box;
+  };
+
+  /* Opens one more reveal; the third one (second without a partner) also scores the turn. */
+  const open = () => { state = reveal(state); };
+
+  /* Frame 152: first reveal. */
+  function showAnswer() {
+    const turn = currentTurn(state), result = outcome(state);
+    if (!shown(state).length) open();
+    const option = item(turn.question).options[result.answer];
+    show({
+      tag: countTag(),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, big(turn.main), head(option, t('answer.sub', { name: name(turn.main) })));
+        add(body, result.right.length ? votes(result.right, t('right')) : el('p', 'say', t('answer.none')));
+        add(foot, turn.partner === null
+          ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))
+          : button(screen, 'btn', t('match.button'), () => showMatch(turn, result)));
+      },
+    });
+  }
+
+  /* Frame 153: second reveal. */
+  function showMatch(turn, result) {
+    open();
+    const option = item(turn.question).options[result.guesses[turn.partner]];
+    show({
+      tag: countTag(),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, faces(turn.main, turn.partner), head(t(result.matched ? 'match.yes' : 'match.no'),
+          t('match.sub', { name: name(turn.partner), option })));
+        add(body, result.winners.length ? votes(result.winners, t('bet.won')) : el('p', 'say', t('bet.lost')));
+        add(foot, button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result)));
+      },
+    });
+  }
+
+  function tally(delta) {
+    const row = el('div', 'tally');
+    row.setAttribute('style', `--n:${Math.min(4, seats.length)}`);
+    for (const seat of seats) {
+      const cell = add(el('span', delta[seat] ? 'hot' : ''), faceSpan(seat, 40), el('small', '', name(seat)),
+        el('b', '', String(state.scores[seat])));
+      if (delta[seat]) add(cell, el('em', '', `+${delta[seat]}`));
+      add(row, cell);
+    }
+    return row;
+  }
+
+  /* Frame 154: third reveal. */
+  function showCalled(turn, result) {
+    open();
+    let sub;
+    if (two) sub = t(!result.called ? 'called.sub.other' : result.call ? 'called.sub.right' : 'called.sub.wrong');
+    else sub = t(result.called ? 'called.sub.pick' : 'called.sub.miss', { name: name(result.call) });
+    const final = isOver(state);
+    show({
+      tag: countTag(),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, big(turn.main), head(result.called ? t('called.yes', { name: name(turn.main) }) : t('called.no'), sub),
+          tally(result.points));
+        const label = final ? t('final.button') : t('next.button', { name: name(currentTurn(state).main) });
+        add(foot, button(screen, 'btn', label, final ? showPair : showMain));
+      },
+    });
+  }
+
+  /* Frame 155: today's pair of the first main player. */
+  function showPair() {
+    const main = seats[0];
+    const { partner, today, agree } = summary(state).byPlayer[main];
+    const done = () => showSummary(main);
+    const title = today === null ? t('pair.none') : t(agree ? 'pair.agree' : 'pair.head', { name: name(today) });
+    let sub = t('pair.sub', { main: name(main) });
+    if (today === null) sub = t('pair.none.sub', { main: name(main) });
+    else if (agree) sub = t('pair.agree.sub');
+    else if (partner !== null) sub = t('pair.partner', { name: name(partner) });
+    show({
+      title: t('pair.title', { name: name(main) }),
+      paint(body, foot, screen) {
+        body.className = 'body body--mid';
+        add(body, today === null ? big(main) : faces(main, today), head(title, sub));
+        if (ending.cards > 1) {
+          const dots = labelled(el('div', 'dots'), t('dots.label', { total: ending.cards, n: 1 }));
+          add(dots, ...Array.from({ length: ending.cards }, (_, i) => el('i', i ? '' : 'on')));
+          add(body, dots);
+        }
+        add(foot, button(screen, 'btn', t('pair.button'), () => (ending.onNext ? ending.onNext(main, done) : done())));
+      },
+    });
+  }
+
+  /* Frame 156. */
+  function showSummary(selected) {
+    const result = summary(state);
+    const { entry, partner, today, agree } = result.byPlayer[selected];
+    show({
+      title: t('sum.title'),
+      tag: countTag(),
+      paint(body, foot, screen) {
+        const page = el('div', 'sum');
+        const whos = el('div', 'whos');
+        for (const seat of seats) {
+          const who = button(screen, '', '', () => showSummary(seat));
+          who.setAttribute('aria-pressed', String(seat === selected));
+          who.setAttribute('aria-label', t('sum.who', { name: name(seat) }));
+          add(who, faceSpan(seat, 34), el('span', '', name(seat)));
+          add(whos, who);
+        }
+        const title = today === null ? t('sum.nobody', { main: name(selected) })
+          : t('sum.knows', { main: name(selected), name: name(today) });
+        const words_ = el('div');
+        add(words_, el('h3', '', title));
+        if (partner !== null) add(words_, el('p', '', t('sum.said', { name: name(partner) })));
+        add(page, whos, add(el('div', 'shead'), faceSpan(selected, 72), words_));
+
+        const boxTitle = text => add(el('h4'), drawn('span', '', prop('noticeCard', { width: 42, height: 32 })), el('span', '', text));
+        if (partner !== null && today !== null) {
+          const side = (key, seat) => add(el('span'), el('small', '', t(key)), el('b', '', t('sum.pair', { a: name(selected), b: name(seat) })));
+          add(page, add(el('section', 'box'), add(el('div', 'duo'), side('sum.partner', partner), side('sum.today', today)),
+            el('p', 'say', agree ? t('sum.agree') : t('sum.differ', { name: name(partner) }))));
+        }
+        const bars = el('div', 'bars');
+        const most = Math.max(1, ...seats.map(seat => result.scores[seat]));
+        for (const seat of result.ranking) {
+          const bar = el('i');
+          bar.setAttribute('style', `--w:${Math.round((result.scores[seat] / most) * 100)}%`);
+          add(bars, add(el('div'), faceSpan(seat, 34), el('b', '', name(seat)), bar,
+            el('em', '', t('points', { n: result.scores[seat] }))));
+        }
+        const question = item(entry.question);
+        add(page, add(el('section', 'box'), boxTitle(question.text), el('p', 'say', question.options[entry.answer]),
+          el('h5', '', t('sum.score')), bars));
+        ending.paint?.(page, selected);
+        add(body, page);
+        add(foot, button(screen, 'btn', t('sum.again'), showStart),
+          button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
+      },
+    });
+  }
+
+  showStart();
+  return { showStart };
+}

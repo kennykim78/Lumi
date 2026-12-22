@@ -576,7 +576,7 @@
    "how.call": "주인공은 누가 맞혔는지 골라요. 맞으면 2점이에요.",
    "how.two": "주인공은 친구가 맞혔을지 골라요. 맞으면 2점이에요.",
    "hide.sub": "{name} 님의 진짜 마음을 골라 주세요.",
-   "partner.head": "궁합으로 골랐어요.\n{name} 님이 제일 잘 안대요!",
+   "partner.head": "궁합으로는 {name} 님이\n제일 잘 안대요!",
    "partner.sub": "정말 그럴까요?",
    "guess.sub": "{name} 님은 무엇을 골랐을까요?",
    "bet.head": "{name} 님이 맞힐까요?",
