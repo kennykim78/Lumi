@@ -16,6 +16,19 @@ export function ensurePlayStyles(doc = document) {
   return true;
 }
 
+/** The approved frames have no tab bar, and it would lie over the foot. Returns how to put it back. */
+function hideTabBar(doc) {
+  const bar = doc.querySelector?.('.tabbar');
+  if (!bar || bar.hidden) return () => {};
+  const had = doc.body.classList.contains('has-tabbar');
+  bar.hidden = true;
+  doc.body.classList.remove('has-tabbar');
+  return () => {
+    bar.hidden = false;
+    if (had) doc.body.classList.add('has-tabbar');
+  };
+}
+
 /** Timers and cleanups that end together. After stop() nothing new starts. */
 function scope() {
   const cancels = new Set();
@@ -54,6 +67,7 @@ export function mountShell({ host, onExit, backLabel, doc = document, matchMedia
   root.appendChild(frame);
   const session = scope();
   let current = null, onBack = null, disposed = false;
+  session.onCleanup(hideTabBar(doc));
 
   function dispose() {
     if (disposed) return;
