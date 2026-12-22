@@ -76,6 +76,8 @@ function summonBlockHtml(summon) {
           </button>`;
 }
 
+const rosterOf = (members) => members.map(roomRosterRow).join('') + waitingRow();
+
 /**
  * 컴프 room-waiting(호스트 대기실) 아트보드 마크업.
  * 반응 영역은 data-region 표식(roster·count·summon)을 달아 update()가 패치한다.
@@ -86,7 +88,7 @@ export function roomWaitingHtml(ctx) {
   const c = ctx || {};
   const members = Array.isArray(c.members) ? c.members : [];
   const count = members.length;
-  const roster = members.map(roomRosterRow).join('') + waitingRow();
+  const roster = rosterOf(members);
   const playPad = c.play ? 'padding-bottom:150px !important;' : '';
   return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${playPad}">
@@ -130,6 +132,8 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   const countBadge = q('[data-region="count"]');
   const summonHost = q('[data-region="summon"]');
   const qrHost = q('[data-region="qr"]');
+  // What the mount drew: an unchanged room check must not rebuild the rows (the page is a live region).
+  if (rosterHost) rosterHost.renderedHtml = rosterOf(Array.isArray(ctx?.members) ? ctx.members : []);
   const openBtn = q('[data-act="openBoard"]');
   const gateNote = q('[data-role="needTwo"]');
   const dock = q('.room-waiting__dock');
@@ -179,8 +183,10 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
       const members = Array.isArray(next.members) ? next.members : [];
       const count = members.length;
       setGate(count >= 2);
-      if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('') + waitingRow();
-      if (countBadge) countBadge.textContent = t('party.rosterCount', { count });
+      const rosterHtml = rosterOf(members);
+      if (rosterHost && rosterHost.renderedHtml !== rosterHtml) rosterHost.innerHTML = rosterHost.renderedHtml = rosterHtml;
+      const countText = t('party.rosterCount', { count });
+      if (countBadge && countBadge.textContent !== countText) countBadge.textContent = countText;
       const summonHtml = summonBlockHtml(next.summon);
       if (summonHost && summonHost.renderedHtml !== summonHtml) summonHost.innerHTML = summonHost.renderedHtml = summonHtml;
     },

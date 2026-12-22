@@ -212,11 +212,9 @@ export async function shareInvite(url, say = toast) {
     if (e && e.name === 'AbortError') return;                 // 사람이 닫았다 — 복사하지 않는다
   }
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(url);
-      say(t('signal.action.copied'));
-    }
-  } catch { /* 코드 · QR 이 화면에 남는다 */ }
+    await navigator.clipboard.writeText(url);                 // no clipboard throws too
+    say(t('signal.action.copied'));
+  } catch { say(t('signal.invite.copyFailed')); }             // code and QR stay on screen
 }
 
 /**
@@ -292,12 +290,7 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
   /* Nothing on screen yet and the read failed: retry (banner) plus a way home. A later good read replaces it. */
   const offerHome = () => {
     if (shown !== null || frame.firstChild) return;
-    ensureRoomStyles(document);
-    const home = document.createElement('a');
-    home.className = 'v2-room__cta';
-    home.setAttribute('href', homeHref);
-    home.textContent = t('common.goHome');
-    frame.replaceChildren(home);
+    frame.replaceChildren(homeLink(homeHref));
   };
   let errorAnswers = 0;              // server error answers in a row (the poller only counts thrown reads)
 
@@ -360,6 +353,15 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
  */
 let joinFocusPending = false;
 
+function homeLink(href) {
+  ensureRoomStyles(document);
+  const home = document.createElement('a');
+  home.className = 'v2-room__cta';
+  home.setAttribute('href', href);
+  home.textContent = t('common.goHome');
+  return home;
+}
+
 export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today = () => deviceToday() }) {
   const room = await getRoom(roomId).catch(() => null);
   if (!room || (isError(room) && !ROOM_GONE.has(room.error))) {
@@ -376,7 +378,7 @@ export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave
       },
     });
     banner.show();
-    root.replaceChildren(banner.el);
+    root.replaceChildren(banner.el, homeLink(homeHref));
     return 'offline';
   }
   if (isError(room)) {
@@ -547,7 +549,11 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
   return {
     el: root,
     showNote,
-    busy: (on) => { go.disabled = !!on; },
+    busy: (on) => {
+      go.disabled = !!on;
+      // Disabling the button dropped focus to body; give it back once it is usable again.
+      if (!on && document.activeElement === document.body) go.focus({ preventScroll: true });
+    },
   };
 }
 

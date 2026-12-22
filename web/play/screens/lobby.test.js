@@ -15,6 +15,10 @@ class Node {
   constructor(tag, doc) { this.tagName = tag; this.doc = doc; this.children = []; this.attrs = {}; this.listeners = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.disabled = false; this.parentNode = null; }
   appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
   replaceChildren(...next) { this.children = []; next.forEach(n => this.appendChild(n)); }
+  insertBefore(child, before) {
+    if (!before) return this.appendChild(child);
+    child.parentNode = this; this.children.splice(this.children.indexOf(before), 0, child); return child;
+  }
   setAttribute(name, value) { this.attrs[name] = String(value); }
   getAttribute(name) { return this.attrs[name] ?? null; }
   addEventListener(type, fn) { this.listeners[type] = fn; }
@@ -194,6 +198,26 @@ test('frame 5: the close-friend switch, only with its flag', () => {
   assert.match(toggle.children[0].className, /\bon\b/);
   s.tap('가볍게');
   assert.deepEqual([s.started[0].mood, s.started[0].close], ['fun', true]);
+});
+
+test('games that arrive later are added in their places; the cards already there stay', () => {
+  const doc = fakeDoc(), host = doc.createElement('div'), t = lobbyText(pack);
+  const shell = mountShell({ host, doc, backLabel: t('back'), onExit: () => {} });
+  const games = { mafia: () => {} };
+  let returned = 0;
+  const lobby = openLobby({ shell, doc, pack, players: NAMES.slice(0, 4).map(name => ({ name })), games,
+    flags: { v2PlayInvite: true }, onReturn: () => { returned++; } });
+  const cards = () => shell.root.all(n => n.className.split(' ').includes('game'));
+  const names = () => cards().map(c => c.all(n => n.tagName === 'b')[0].textContent);
+  const mafia = cards()[0];
+  Object.assign(games, { bomb: () => {}, decide: () => {} });
+  lobby.refresh();
+  assert.deepEqual(names(), ['bomb', 'mafia', 'decide'].map(id => t(`game.${id}`)));
+  assert.equal(cards()[1], mafia);
+  assert.equal(returned, 0, 'the first showing is not a return');
+  lobby.showList();
+  assert.equal(returned, 1);
+  assert.equal(cards().length, 3);
 });
 
 test('the lobby words pass the copy rules of their bucket', () => {
