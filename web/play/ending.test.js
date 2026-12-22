@@ -58,6 +58,14 @@ test('no birthday: nothing is computed for that player and nobody is paired with
   assert.equal(build([{ id: 'a', name: 'A', birth: '' }, { id: 'b', name: 'B', birth: 'x' }]).people[0].ready, false);
 });
 
+test('ties say what any player is to another, and agree with the best fit', () => {
+  const { ties, people: rows } = build(people(5, [4]));
+  rows.forEach((row, a) => {
+    if (row.best) assert.equal(ties[a][row.best.seat], row.best.kind);
+    rows.forEach((_, b) => { if (a !== b) assert.equal(Boolean(ties[a][b]), a !== 4 && b !== 4, `${a} ${b}`); });
+  });
+});
+
 test('tap counts never change a pair', () => {
   const plain = build(people(4));
   const tapped = build(people(4).map((p, i) => ({ ...p, passes: 9 - i, votes: i * 7, right: i })), { taps: { p1: 40 }, votes: [1, 2, 3] });

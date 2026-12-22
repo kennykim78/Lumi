@@ -21,6 +21,28 @@ export function pick(state, player, side) {
   return choose(state, player, pair.cards[side].id);
 }
 
+/**
+ * Frame 77 "let me see the earlier ones": what the reigning card (side 0) already showed this player and does
+ * not show now. The other card is new, so it has nothing earlier. { strength: chip[], flaw: chip[] }
+ */
+export function shownBefore(state, player) {
+  const pair = faces(state, player);
+  if (!pair) throw new Error('no pick is waiting');
+  const battle = state.battles[player], card = state.cards[battle.champion];
+  const from = battle.step - (battle.wins[battle.champion] ?? 0);
+  const seen = category => {
+    const list = card[category] ?? [], now = pair.cards[0].rows.find(row => row.category === category)?.chip;
+    const chips = [];
+    // out[i] is the other card of step i; a side without an answer hides that row for both.
+    for (let step = from; step < battle.step; step += 1) {
+      const chip = list[step % list.length];
+      if (chip && state.cards[battle.out[step]][category]?.length && chip !== now && !chips.includes(chip)) chips.push(chip);
+    }
+    return chips;
+  };
+  return { strength: seen('strength'), flaw: seen('flaw') };
+}
+
 const opened = (state, player) => Boolean(state.opened?.[player]);
 const published = (state, player) => Boolean(state.published?.[player]);
 
@@ -98,11 +120,14 @@ export function revealRanking(rows, count) {
 /**
  * Frame 87 for one player: their ideal, whether it is mutual (both told), the ideal's charm chips
  * (no weak point, no close item) and the group ranking. The own order is never part of it.
+ * Everyone sees this page: for a player who kept the name private `told` is false and the name is left out.
  */
 export function gathered(state, player, rows) {
   const id = winner(state, player);
+  if (!published(state, player)) return { player, told: false, ideal: null, mutual: false, charms: [], ranking: rows };
   return {
     player,
+    told: true,
     ideal: id,
     mutual: mutualPairs(state).some(pair => pair.includes(player) && pair.includes(id)),
     charms: state.categories.filter(name => !PRIVATE.includes(name))

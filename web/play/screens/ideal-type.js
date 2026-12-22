@@ -3,10 +3,11 @@
  * All words come from content/ko/_play/ideal-type.json and parts.json. */
 import { createGame, take, tray, TRAY } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
-import { prop } from '../art/base.js';
+import { FACE_NAMES, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
+import { openIdealBattle } from './ideal-battle.js';
 import { chipArt, coverArt, howArt, kindArt, pictureArt, spicyArt, PICTURE_NAMES } from './ideal-type-art.js';
 
 /* [fewest, most] chips of the categories that need a "next" button; the others take one tap. */
@@ -37,12 +38,14 @@ function ensureIdealStyles(doc) {
  * @param {object} [options.closePack] ideal-type.close.json; used only with flags.v2PlayClose
  * @param {{ v2PlayClose?: boolean }} [options.flags]
  * @param {(state: object, pictures: Record<number, { name?: string, url?: string }>) => void} [options.onReady]
- *   every card is made: the state of the rules (phase "battle") and each player's picture, by player index
+ *   takes over when every card is made: the state of the rules (phase "battle") and each player's picture, by player
+ *   index. Without it frames 76-87 follow (ideal-battle.js)
+ * @param {object} [options.ending] the shared ending, as in bomb.js plus tieLine(seat, other)
  * @param {() => void} [options.onBack] back on frame 59; without it the shell closes
- * @param {() => void} [options.onOtherGame] where to go when onReady is missing
+ * @param {() => void} [options.onOtherGame] the quiet button of frame 87; without it the shell closes
  */
 export function openIdealType({ shell, pack, parts, players, order = null, close = false, closePack = null, flags = {},
-  onReady = null, onBack = null, onOtherGame, random = Math.random, storage, seed, memory = lastGame,
+  ending = {}, onReady = null, onBack = null, onOtherGame, random = Math.random, storage, seed, memory = lastGame,
   create = createGame, urls = globalThis.URL, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -52,6 +55,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   const part = lobbyText(parts);
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = index => players[index].name;
+  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];
   const canClose = flags.v2PlayClose === true && !!closePack;
   let closeOn = canClose && close;
   let state = null, draws = {}, pictures = {}, redrawn = false;
@@ -179,8 +183,8 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     });
   }
 
-  /* Pass the phone. There is no skip: every player needs a card. */
-  function showTurn(at) {
+  /* Pass the phone. There is no skip: every player needs a card, and later an ideal. */
+  function showTurn(at, start = () => showCategory(at, 0, {})) {
     const seat = seats[at];
     show({
       tag: whoTag({ doc, t: part, name: name(seat), seat, at: at + 1, total: seats.length }),
@@ -189,8 +193,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
         const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }),
-          () => showCategory(at, 0, {})));
+        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), start));
       },
     });
   }
@@ -289,7 +292,8 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     pictures[seat] = picture;
     if (at + 1 < seats.length) return showTurn(at + 1);
     if (onReady) return onReady(state, { ...pictures });
-    return onOtherGame ? onOtherGame() : shell.exit();
+    return openIdealBattle({ shell, doc, pack, pictures, t, part, seats, name, faceName, el, drawn, add, labelled, head, onTap,
+      button, countTag, showStart, showTurn }, state, { ending, onOtherGame, random });
   }
 
   showStart();

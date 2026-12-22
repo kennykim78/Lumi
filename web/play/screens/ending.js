@@ -278,6 +278,12 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     showDeck({ cards: duoCards(), at: 0, title: t('pair.title'), seat: 0, first: onBack });
   }
 
+  /** What `other` is to `seat`, in the words of the best-fit card; null without both birthdays. */
+  const tieLine = (seat, other) => {
+    const kind = ending.ties?.[seat]?.[other] ?? null;
+    return kind && t(`best.${kind}`, { name: people[other].name });
+  };
+
   if (auto) start();
-  return { showSum, showCards, count, paint };
+  return { showSum, showCards, count, paint, tieLine };
 }

@@ -1,5 +1,6 @@
 /* Art of the shared parts: drum (frame 48), card back (frame 95), wheel (frame 157).
  * Extracted from the approved mockup (2026-12-22_mock-group.html), not redrawn. No ids, no words. */
+import { face } from './base.js';
 
 const svg = (w0, h0, width, height, body) =>
   `<svg viewBox="0 0 ${w0} ${h0}" width="${width}" height="${height}" aria-hidden="true">${body}</svg>`;
@@ -23,9 +24,11 @@ const TOPS = {
     + `<g transform="translate(0 -2) scale(2)">${question('illus-rose-label')}</g></g></g>`,
 };
 
+/** top: 'disc', 'card', or the name of a face that takes the place of the question mark. */
 export function drumArt(top = 'disc') {
   return svg(260, 190, 260, 190, STARS
-    + TOPS[top]
+    + (Object.hasOwn(TOPS, top) ? TOPS[top]
+      : `<g transform="translate(130 58)"><g class="beat"><circle r="42" fill="var(--mascot-moon-body)"/><g transform="translate(-32.4 -34.8) scale(1.2)">${face(top, { width: 54 })}</g></g></g>`)
     + '<path d="M78 126h104v34q0 14-52 14t-52-14Z" fill="var(--illus-rose-label)"/>'
     + '<path d="M80 132l17 38 17-34 16 38 16-38 17 34 17-38" fill="none" stroke="var(--wood)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
     + '<ellipse cx="130" cy="126" rx="52" ry="14" fill="var(--illus-curry-plate)" stroke="var(--wood-dark)" stroke-width="4"/>'

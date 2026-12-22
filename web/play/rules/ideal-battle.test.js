@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { rng } from '../../../engine/seed.js';
 import { createGame, tray, take, phase } from './ideal-type.js';
 import { battleView, pick, openName, winner, publish, myOrder, mutualPairs, dealRanking,
-  revealRanking, gathered } from './ideal-battle.js';
+  revealRanking, gathered, shownBefore } from './ideal-battle.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../../../content/ko/_play/${name}.json`, import.meta.url), 'utf8')).buckets;
 const bank = { ...read('ideal-type'), ...read('ideal-type.close') };
@@ -52,6 +52,22 @@ test('battle cards carry no owner and names stay shut until opened', () => {
   assert.equal(myOrder(state, 'p0')[0].id, winner(state, 'p0'));
 });
 
+test('the earlier contents are the ones the reigning card showed before, never the one on it now', () => {
+  for (let seed = 1; seed <= 30; seed += 1) {
+    const random = rng(seed);
+    let state = cards(7, random), run = [];
+    for (let view = battleView(state, 'p0'); view; view = battleView(state, 'p0')) {
+      const now = view.cards[0].rows.find(row => row.category === 'strength').chip;
+      const before = shownBefore(state, 'p0');
+      assert.deepEqual(before.strength.map(chip => chip.id).sort(), [...new Set(run)].filter(id => id !== now.id).sort());
+      const side = Math.floor(random() * 2), kept = view.cards[side].rows.find(row => row.category === 'strength').chip.id;
+      run = side ? [kept] : [...run, kept];
+      state = pick(state, 'p0', side);
+    }
+    assert.throws(() => shownBefore(state, 'p0'), /no pick/);
+  }
+});
+
 test('a mutual pair shows only when both told everyone', () => {
   let found = false;
   for (let seed = 1; seed < 40 && !found; seed += 1) {
@@ -87,7 +103,10 @@ test('ranking: counts only with 5+, unique titles, bottom opens first, gathered 
       assert.equal(shown.at(-1).id, rows.at(-1).id);
       assert.deepEqual(shown[0], { rank: 1, open: false });
       assert.ok(revealRanking(rows, n).every(row => row.open));
-      const page = gathered(state, 'p0', rows);
+      const closed = gathered(state, 'p0', rows);
+      assert.deepEqual([closed.told, closed.ideal, closed.charms], [false, null, []]);
+      const page = gathered(publish(state, 'p0'), 'p0', rows);
+      assert.equal(page.ideal, winner(state, 'p0'));
       assert.ok(page.charms.length && page.charms.every(item => !['flaw', 'close'].includes(item.category)));
       assert.ok(!('order' in page));
     }

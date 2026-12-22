@@ -274,17 +274,128 @@ test('eight players can finish', () => {
   assert.equal(phase(s.ready[0][0]), 'battle');
 });
 
+/** Makes every card, then plays each seat: always the first card, and `keep` seats stay private. */
+function battles(count, { keep = [], ...options } = {}) {
+  const s = open({ count, onReady: null, ...options });
+  begin(s);
+  for (let i = 0; i < count; i += 1) { s.card(); s.tap('이 그림으로 할게요'); }
+  const run = s.run = { names: [] };
+  s.receive();
+  s.play = seat => {
+    while (s.cls('vcard').length) s.cls('vcard')[0].click();
+    const words = s.text(s.shell.root);
+    for (const name of NAMES.slice(0, count).filter(n => n !== NAMES[seat])) assert.ok(!words.includes(name), `${name} is hidden until the press`);
+    s.cls('hold')[0].click();
+    run.names.push(s.heading().replace(' 님이에요!', ''));
+  };
+  s.leave = seat => { s.tap(keep.includes(seat) ? '혼자만 알고 있을게요' : '모두에게 공개할게요!'); if (seat + 1 < count) s.receive(); };
+  return s;
+}
+
+test('frames 76-79: two hidden cards, a tag that counts, Back undoes a pick, the owner is nowhere', () => {
+  const s = battles(6);
+  assert.equal(s.heading(), '더 끌리는 카드를 눌러 주세요');
+  assert.equal(s.cls('tag')[0].getAttribute('aria-label'), '지우 님, 네 번 가운데 첫 번째');
+  const first = s.cls('vcard').map(n => s.text(n));
+  assert.equal(first.length, 2);
+  s.cls('vcard')[1].click();
+  assert.match(s.cls('tag')[0].getAttribute('aria-label'), /두 번째$/);
+  s.back();
+  assert.deepEqual(s.cls('vcard').map(n => s.text(n)), first);
+  assert.ok(!s.button('앞에서 본 내용도 볼게요'));
+  for (let i = 0; i < 3; i += 1) s.cls('vcard')[0].click();
+  assert.equal(s.heading(), '마지막이에요!');
+  assert.equal(s.cls('vcard')[0].children.filter(n => n.className === 'good').length, 1);
+  s.tap('앞에서 본 내용도 볼게요');
+  assert.equal(s.cls('vcard')[0].children.filter(n => n.className === 'good').length, 3);
+  assert.ok(!s.button('앞에서 본 내용도 볼게요'));
+  s.cls('vcard')[0].click();
+  assert.ok(s.shell.root.className.includes('phone--night'));
+  assert.equal(s.text(s.cls('hold')[0]), '꾹 누르면 이름이 열려요');
+  // the click that ends a short touch does not open it
+  s.cls('hold')[0].listeners.click({ detail: 1 });
+  assert.equal(s.cls('hold').length, 1);
+});
+
+test('frame 79: only a finger that stays opens the name', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const s = battles(3);
+  s.cls('vcard')[0].click();
+  s.cls('hold')[0].listeners.pointerdown({ button: 0 });
+  t.mock.timers.tick(300);
+  s.cls('hold')[0].listeners.pointerup({});
+  t.mock.timers.tick(2000);
+  assert.equal(s.cls('hold').length, 1);
+  s.cls('hold')[0].listeners.pointerdown({ button: 0 });
+  t.mock.timers.tick(700);
+  assert.match(s.heading(), / 님이에요!$/);
+});
+
+test('frames 80-87: names, own order, ranking from the bottom, pair, gathered page', () => {
+  const calls = [], count = 6;
+  const s = battles(count, {
+    ending: {
+      cards: 5, best: () => null, tieLine: (a, b) => `${a}>${b}`, onNext: (seat, done) => done(),
+      paint: (box, seat, redo, mark) => calls.push([seat, mark.seats]),
+    },
+  });
+  for (let seat = 0; seat < count; seat += 1) {
+    s.play(seat);
+    if (seat === 0) {
+      s.tap('내가 고른 순서를 볼게요');
+      assert.equal(s.title(), '내가 고른 순서');
+      assert.equal(s.cls('rank')[0].children.length, count - 1);
+      assert.ok(s.text(s.cls('rank')[0].children[0]).includes(s.run.names[0]));
+      s.tap('돌아갈게요');
+    }
+    s.leave(seat);
+  }
+  while (s.heading() === '서로를 골랐어요!') s.cls('foot')[0].children[0].click();
+  let opened = 0;
+  assert.ok(s.heading().endsWith('누구일까요?'));
+  while (s.button('열어 주세요!')) {
+    s.tap('열어 주세요!');
+    opened += 1;
+    s.cls('foot')[0].children[0].click();
+  }
+  assert.equal(opened, count);
+  assert.equal(s.cls('rank')[0].children.length, count);
+  assert.equal(s.text(s.cls('rank')[0]).match(/\d표/g).length, count);
+  s.tap('이상형과의 궁합을 볼게요!');
+  assert.equal(s.heading(), `0>${NAMES.indexOf(s.run.names[0])}`);
+  s.tap('다음 장을 볼게요');
+  assert.equal(s.title(), '한눈에 보는 결과');
+  assert.ok(s.text(s.cls('shead')[0]).includes(`${s.run.names[0]} 님!`));
+  assert.ok(s.cls('traits')[0].children.length > 3);
+  assert.deepEqual(calls, [[0, [NAMES.indexOf(s.run.names[0])]]]);
+  s.tap('카드를 바꿔 한 번 더 할게요!');
+  assert.equal(s.heading(), '내 이상형이 이 안에 있어요');
+});
+
+test('a name kept private is on no shared page; three players see no counts', () => {
+  const s = battles(3, { keep: [0, 1, 2] });
+  for (let seat = 0; seat < 3; seat += 1) { s.play(seat); s.leave(seat); }
+  assert.ok(s.heading().endsWith('누구일까요?'), 'no mutual page');
+  s.tap('한꺼번에 볼게요');
+  assert.doesNotMatch(s.text(s.shell.root), /\d표/);
+  assert.ok(!s.button('이상형과의 궁합을 볼게요!'));
+  s.tap('결과를 한눈에 볼게요!');
+  assert.match(s.text(s.cls('shead')[0]), /비밀이에요/);
+  assert.equal(s.cls('traits').length, 0);
+});
+
 test('the words pass the copy rules; no words in the modules; styles use tokens only', () => {
   const { lexicon } = loadBaseline();
   const hits = ['label', 'sentence'].flatMap(kind => Object.entries(pack.ui[kind])
     .flatMap(([key, value]) => inspect(value, kind, lexicon).map(hit => `${key}: ${hit.rule}`)));
   // Mockup wording the gate reports; to be registered as caps in tools/copy-plain.play.json, nothing else may hit.
-  assert.deepEqual(hits, ['how.calc: length', 'head.contact: ending', 'head.either: ending', 'head.sulk: ending']);
+  assert.deepEqual(hits, ['sum.title: metaphor', 'sum.who: metaphor', 'how.calc: length', 'head.contact: ending', 'head.either: ending',
+    'head.sulk: ending', 'mutual.names: ending', 'sum.head: ending', 'sum.ideal: ending']);
   const tokens = read('../../../public/assets/play-tokens.css');
   const css = read('../../../public/assets/play-ideal.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsl\(/);
-  const art = read('./ideal-type-art.js');
-  for (const source of [read('./ideal-type.js'), art]) assert.doesNotMatch(source, /[가-힣]/);
+  const art = read('./ideal-type-art.js') + read('../art/stage.js');
+  for (const source of [read('./ideal-type.js'), read('./ideal-battle.js'), art]) assert.doesNotMatch(source, /[가-힣]/);
   assert.doesNotMatch(art, /(fill|stroke)="#/);
-  for (const [, name] of (css + art).matchAll(/var\((--[\w-]+)/g)) assert.ok(tokens.includes(`${name}:`), name);
+  for (const [, name] of (css + art).matchAll(/var\((--[\w-]+)/g)) assert.ok(name === '--d' || tokens.includes(`${name}:`), name); // --d is the delay in the art
 });
