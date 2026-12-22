@@ -551,3 +551,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0541-vietnamese-talk.test.mjs` | Exact reversal, i18n subtree isolation and locale pack loading | current sources | source and disk-only loader checks | no visual checks |
 | `0542-group-pair.mjs` | P1/P2 pair conversation reversal chained before 0541; old digests unchanged | fixtures/0542-group-pair.json | exact source bytes and Korean pair copy only | no visual checks |
 | `0542-group-pair.test.mjs` | Exact LF reversal, mutation rejection and dark rollout boundaries | current sources | source and copy checks | Chromium unavailable |
+| `0543-day-rotation.mjs` | work/school day-rotation lines in content/ko scenario pack (12 focus lists +3, school headline block); chained at the head of beforeCopy21 | fixtures/0543-day-rotation.json | registered lines only | no screen check |
+| `0543-day-rotation.test.mjs` | Exact reversal; rejects unregistered edits | current scenario pack | wording is not judged | |

@@ -21,6 +21,8 @@ const kind = value => Array.isArray(value) ? 'array' : value === null ? 'null' :
 const KNOWN_GAPS = {
   'chemistry.json': 9, 'numerology.json': 32, 'party.json': 2,
   'relation-axes.json': 26, 'starsign.json': 12,
+  // Day-rotation lines added in ko only (schoolLine + 12 focus lists); Vietnam paused 12/22.
+  'scenario.json': 13,
 };
 // Places where Korean characters are expected: machine values, a placeholder name,
 // and the legal sections that still wait for translation.

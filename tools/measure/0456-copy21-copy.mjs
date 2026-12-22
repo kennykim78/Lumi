@@ -28,6 +28,7 @@ import {beforeCalendarSaved} from './0485-calendar-saved-copy.mjs';
 import {beforeDesign1213} from './0486-design1213-copy.mjs';
 import {beforeCategory4} from './0484-category4-copy.mjs';
 import {beforePairGroupChain} from './0493-pair-group-copy.mjs';
+import {beforeDayRotation} from './0543-day-rotation.mjs';
 export const copy21Rows=JSON.parse(readFileSync(new URL('./fixtures/0456-copy21.json',import.meta.url),'utf8'));
 
 // 앞으로 가는 사슬의 끝: 앞 회차가 만든 글자가 21번 이전 값과 같으면 21번 이후 값으로 옮긴다(다르면 그대로).
@@ -41,6 +42,7 @@ export function afterCopy21(key,text){
 }
 
 export function beforeCopy21(file,value){
+ value=beforeDayRotation(file,value); // 0543 work/school day-rotation lines.
  value=beforePlainUiCopy(file,value,{ifCurrent:true}); // 0537 plain Korean UI copy.
  value=beforeViContentIfCurrent(file,value); // 0489 content 번역 및 캐시 버전을 먼저 되돌린다.
  value=beforePairGroupChain(file,value); // 0491(오늘 결과 화면 새 시안 1칸) — 사슬의 새 머리.

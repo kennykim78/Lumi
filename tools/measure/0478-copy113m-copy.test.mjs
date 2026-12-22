@@ -1,5 +1,6 @@
 import test from 'node:test';
 import {beforeMeetupName} from './0481-meetupname-copy.mjs';
+import {beforeDayRotation} from './0543-day-rotation.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -10,7 +11,7 @@ import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 // 0481(「케미」→「모임 궁합」·「궁합」)이 사슬 머리라 먼저 되돌려, 이 층과 그 아래 층이 만든 상태를 본다.
 const rawJson=p=>JSON.parse(read(p));
-const json=p=>beforeMeetupName(p,rawJson(p));
+const json=p=>beforeMeetupName(p,beforeDayRotation(p,rawJson(p))); // 0543 appended lines are reversed first.
 const KO='content/ko/',VER=KO+'_versions.json',SC=KO+'scenario.json';
 const FILES=[KO+'daily-people.json',SC,KO+'delta.json',KO+'_v2/report.json',KO+'_v2/step.json'];
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);

@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {launchFileBrowser,FILE_BASE} from './0451-browser-files.mjs';
 import {fixedContextOptions,fixClock} from '../harness-clock.mjs';
+import {beforeDayRotation} from './0543-day-rotation.mjs';
 const pack=JSON.parse(readFileSync(new URL('../../content/ko/scenario.json',import.meta.url),'utf8'));
-const cells=[...pack.work.ment,...Object.values(pack.work.mentFocus).flat()].map(c=>c.copy);
-test('W4 회사 24셀 × 360/430px × 3회: 실제 복사 카드 넘침·줄·버튼; 회수 기간 설명',async()=>{
- assert.equal(cells.length,24);const browser=await launchFileBrowser();const runs=[];
+const copies=p=>[...p.work.ment,...Object.values(p.work.mentFocus).flat()].map(c=>c.copy);
+const cells=copies(pack);
+const w4Cells=copies(beforeDayRotation('content/ko/'+'scenario.json',pack));
+test('W4 회사 24셀+추가 12셀 × 360/430px × 3회: 실제 복사 카드 넘침·줄·버튼; 회수 기간 설명',async()=>{
+ assert.equal(w4Cells.length,24);assert.equal(cells.length,36);const browser=await launchFileBrowser();const runs=[];
  try{
   for(let repeat=0;repeat<3;repeat++){
    const measurements=[];
@@ -57,6 +60,6 @@ test('W4 회사 24셀 × 360/430px × 3회: 실제 복사 카드 넘침·줄·�
    runs.push(measurements);
   }
  }finally{await browser.close();}
- assert.equal(runs[0].length,52);assert.deepEqual(runs[1],runs[0]);assert.deepEqual(runs[2],runs[0]);
+ assert.equal(runs[0].length,76);assert.deepEqual(runs[1],runs[0]);assert.deepEqual(runs[2],runs[0]);
  if(process.env.W4_SCREENSHOTS)writeFileSync(process.env.W4_SCREENSHOTS+'/observations.json',JSON.stringify(runs,null,2)+'\n');
 });

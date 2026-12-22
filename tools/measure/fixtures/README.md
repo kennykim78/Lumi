@@ -198,3 +198,4 @@
 | `0540-friend-group-talk.json` | `0540-friend-group-talk.mjs` | F1/F2/F3 and G1/G2 source hashes and reverse hunks; group flag off in every locale | captured worktree files, LF; older digests preserved | `0540-friend-group-talk.test.mjs` |
 | `0541-vietnamese-talk.json` | `0541-vietnamese-talk.mjs` | V1 friend/group locale selection and Vietnamese UI copy, with exact reverse hunks | captured worktree files, LF; older digests preserved | `0541-vietnamese-talk.test.mjs` |
 | `0542-group-pair.json` | `0542-group-pair.mjs` | P1/P2 app date, default-off flag, pair screen and Korean copy reversal | captured worktree files before P1/P2, LF; older digests preserved | `0542-group-pair.test.mjs` |
+| `0543-day-rotation.json` | `0543-day-rotation.mjs` | lines appended to work focus lists and the school headline block | captured from the scenario pack against 07319604~1 | older digests preserved | `0543-day-rotation.test.mjs` |
