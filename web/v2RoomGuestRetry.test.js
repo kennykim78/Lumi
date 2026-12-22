@@ -152,3 +152,37 @@ test('host: server errors on the first room read offer "try again" and a way hom
   assert.equal(await page.locator('#host-slot .v2-room__frame > a').count(), 0);
   await page.close();
 });
+
+test('guest and host see a loading line while the first room read runs', async () => {
+  const { ctx, page } = await openGuest();
+  const guestUrl = page.url();
+  const loading = (p) => p.locator('[role="status"]', { hasText: KO.common.loading });
+  let release;
+  let held = new Promise((resolve) => { release = resolve; });
+  await page.route((url) => url.searchParams.get('action') === 'get', async (route) => { await held; await route.fallback(); });
+  await join2(page);
+  await loading(page).waitFor();
+  release();
+  await page.waitForSelector(STEPS);
+  assert.equal(await loading(page).count(), 0);
+
+  const host = await browser.newPage();
+  host.setDefaultTimeout(10000);
+  held = new Promise((resolve) => { release = resolve; });
+  await host.route((url) => url.searchParams.get('action') === 'get', async (route) => { await held; await route.continue(); });
+  const roomId = new URL(guestUrl).searchParams.get('room');
+  await host.goto(`${base}/public/join.html`);
+  await host.evaluate(async (id) => {
+    const { mountPairHostRoom } = await import('/web/screens/v2-room-view.js');
+    const slot = document.createElement('div');
+    document.body.replaceChildren(slot);
+    mountPairHostRoom(slot, { roomId: id, onLeave: () => {}, homeHref: '#/' });
+  }, roomId);
+  // This page mounts the module without loading the dictionary, so find the line by its place.
+  const line = host.locator('.v2-room__frame > p[role="status"]');
+  await line.waitFor();
+  release();
+  await line.waitFor({ state: 'detached' });
+  await host.close();
+  await ctx.close();
+});

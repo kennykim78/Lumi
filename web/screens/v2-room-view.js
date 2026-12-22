@@ -276,6 +276,8 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
   });
   const frame = document.createElement('div');
   frame.className = 'v2-room__frame';
+  const loading = loadingLine(); // the first answer replaces it
+  frame.appendChild(loading);
   slot.replaceChildren(banner.el, frame);
 
   const end = (kind) => {
@@ -289,7 +291,7 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
 
   /* Nothing on screen yet and the read failed: retry (banner) plus a way home. A later good read replaces it. */
   const offerHome = () => {
-    if (shown !== null || frame.firstChild) return;
+    if (shown !== null || (frame.firstChild && frame.firstChild !== loading)) return;
     frame.replaceChildren(homeLink(homeHref));
   };
   let errorAnswers = 0;              // server error answers in a row (the poller only counts thrown reads)
@@ -353,6 +355,13 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
  */
 let joinFocusPending = false;
 
+function loadingLine() {
+  ensureRoomStyles(document);
+  const p = line('v2-room__note', t('common.loading'));
+  p.setAttribute('role', 'status');
+  return p;
+}
+
 function homeLink(href) {
   ensureRoomStyles(document);
   const home = document.createElement('a');
@@ -363,6 +372,7 @@ function homeLink(href) {
 }
 
 export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today = () => deviceToday() }) {
+  root.replaceChildren(loadingLine());
   const room = await getRoom(roomId).catch(() => null);
   if (!room || (isError(room) && !ROOM_GONE.has(room.error))) {
     /* 망 실패 — 「사라졌어요」가 아니다(거짓말 0). 연결 배너 + 다시 읽기(같은 손). */
