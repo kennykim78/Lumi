@@ -3553,6 +3553,10 @@
     "beforeSha256": "27b89f357cff6da3779b46cd1e3072a79b96ea4aad2698c08d1fbd2176c21c02",
     "reverse": [
       [
+        "          // Node 20 mock timers fire an interval again after it cleared itself (CI).\n          if (shell.current !== screen || blown()) return;\n",
+        "          if (blown()) return;\n"
+      ],
+      [
         "            add(el('ul', 'rows bm-rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));\n",
         "            add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));\n"
       ],
@@ -3653,7 +3657,7 @@
         " * The end time lives in the round state alone: nothing about it is ever written to the screen. */\n"
       ]
     ],
-    "afterSha256": "ea2d40e380118d2e4c8190b5b169aa25d7f5e5b33cc333b27b0bf77ec3682c51"
+    "afterSha256": "16955c78620a1b37b2732e11199e7ffa2409c1e4e9d59fb4fd13d75d2c191401"
   },
   "web/play/screens/gauge.js": {
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",

@@ -288,7 +288,8 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         };
         paintPhase(phaseNow(elapsed()));
         screen.every(() => {
-          if (blown()) return;
+          // Node 20 mock timers fire an interval again after it cleared itself (CI).
+          if (shell.current !== screen || blown()) return;
           const ms = elapsed();
           paintPhase(phaseNow(ms));
           if (ms - lastTick >= TICK_EVERY[phase]) { lastTick = ms; effects.tick(phase); }
