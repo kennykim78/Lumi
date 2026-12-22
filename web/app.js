@@ -7390,7 +7390,8 @@ function copyWithFeedback(button, text) {
  * append(today.js "더 보기" 트레일링 콘텐츠 보존 패턴 · 사용자 지시 "사다리 잠금 표시 유지" 충족).
  */
 function renderPersonDetail(id) {
-  const decodedId = id ? decodeURIComponent(id) : '';
+  let decodedId = '';
+  try { decodedId = id ? decodeURIComponent(id) : ''; } catch { /* broken address: shown as not found below */ }
   const wrap = el('section', 'stack--loose stack');
 
   const person0 = getPerson(decodedId);
