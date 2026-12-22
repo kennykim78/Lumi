@@ -5244,3 +5244,17 @@ body.has-tabbar .install-banner {
   #app a[data-act="row"] > div:nth-child(2) { flex: 1 1 120px !important; }
 }
 #app div:has(> [data-act="filter"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }
+
+/* Headings that receive focus after a join step. */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+
+/* 240px: group room waiting screens and join form. */
+@media (max-width: 279px) {
+  #app .party-roster__head { flex-wrap: wrap; }
+  #app .party-roster__name { white-space: normal; overflow-wrap: anywhere; }
+  #app .room-create__body div > span { white-space: nowrap; }
+  #app .room-waiting__body > div:first-child { padding-inline: var(--space-sm) !important; }
+  #app .room-waiting [data-region="qr"] { box-sizing: border-box; max-width: 100%; }
+  #app .room-waiting [data-region="qr"] canvas { display: block; max-width: 100%; height: auto; }
+  #app .join-form [data-role="birth"] { font-size: var(--type-h2-size) !important; }
+}

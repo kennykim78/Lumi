@@ -5990,6 +5990,7 @@ function renderPartyResume() {
     resumeBtn.hidden = true;
     newBtn.hidden = true;
     mountHostRoom(slot, active.roomId, active.code);
+    slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   });
 
   newBtn.addEventListener('click', () => {
@@ -6052,12 +6053,14 @@ function renderPartyCreateComp() {
       createError =
         isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');
       renderCreateForm();
+      formHost.querySelector?.('[data-act="create"]')?.focus({ preventScroll: true });
       return;
     }
     setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]
     trackRoomJoin('app'); // 호스트 방 생성 1회
     formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)
     mountHostRoom(slot, res.roomId, res.code);
+    slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   };
 
   /* ★0156 QA-001 — **고친 값이 화면에 보여야 고친 것이다.** 바텀시트에서 별명을 바꾸면
@@ -6099,6 +6102,7 @@ function renderPartyCreateComp() {
               roomNickname = input.value.trim();
               close('save');
               renderCreateForm(); // ★바꾼 값이 그 자리에 보인다(0156)
+              formHost.querySelector?.('[data-act="editNickname"]')?.focus({ preventScroll: true });
               toast(t('feedback.saved'));
             };
             save.addEventListener('click', commit);
@@ -6270,6 +6274,7 @@ function renderPartyCreate() {
     joinPrompt.hidden = true;
     joinLink.hidden = true;
     mountHostRoom(slot, res.roomId, res.code);
+    slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   });
 
   return wrap;

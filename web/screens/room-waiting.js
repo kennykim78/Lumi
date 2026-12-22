@@ -161,7 +161,8 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
       setGate(count >= 2);
       if (rosterHost) rosterHost.innerHTML = members.map(roomRosterRow).join('');
       if (countBadge) countBadge.textContent = t('party.rosterCount', { count });
-      if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);
+      const summonHtml = summonBlockHtml(next.summon);
+      if (summonHost && summonHost.renderedHtml !== summonHtml) summonHost.innerHTML = summonHost.renderedHtml = summonHtml;
     },
     /** 친한친구 토글 상태 반영(knob 위치·트랙 색·aria). */
     setSpicy(on) {

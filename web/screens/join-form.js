@@ -199,6 +199,13 @@ export function mountJoinForm(container, ctx, handlers = {}) {
   });
   const note = q('[data-role="note"]');
   const joinBtn = q('[data-act="join"]');
+  for (const input of [codeInput, birthInput, nickInput]) {
+    input?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      joinBtn?.click();
+    });
+  }
   let busy = false;
   // 제출 시 사용하는 나이 판정으로 버튼 상태만 동기화한다. 빈칸·불완전 입력의 오류 안내는 유지.
   const syncJoinDisabled = () => {

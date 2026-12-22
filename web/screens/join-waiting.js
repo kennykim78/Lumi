@@ -79,7 +79,12 @@ export function joinWaitingHtml(ctx) {
  * @param {{onOpenBoard?:Function,onAppBridge?:Function}} [handlers]
  */
 export function mountJoinWaiting(container, ctx, handlers = {}) {
-  container.innerHTML = joinWaitingHtml(ctx);
+  const html = joinWaitingHtml(ctx);
+  if (container.renderedHtml === html) return; // unchanged poll tick: keep the focused control
+  const active = typeof document === 'undefined' ? null : document.activeElement;
+  const act = active && container.contains?.(active) ? active.dataset?.act : null;
+  container.innerHTML = container.renderedHtml = html;
+  if (act) container.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true });
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
     if (el && typeof fn === 'function') el.addEventListener('click', fn);

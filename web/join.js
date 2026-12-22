@@ -365,6 +365,15 @@ function renderRoomGone(root, roomId, errorCode) {
   wrap.appendChild(home);
 
   root.replaceChildren(wrap);
+  focusHeading(wrap);
+}
+
+/** Moves keyboard focus to the new screen's heading after the focused control was replaced. */
+function focusHeading(scope) {
+  const heading = scope.querySelector?.('h1, h2');
+  if (!heading?.focus) return;
+  heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
 }
 
 /** 표시명 첫 글자(아바타 이니셜 · 유니코드 안전 · 빈값 폴백). */
@@ -445,6 +454,7 @@ function renderJoinedPair(root, roomId, room) {
   wrap.appendChild(moduleEl);
   mountJoinPair(moduleEl, { partnerName: hostName });
   root.replaceChildren(wrap);
+  focusHeading(wrap);
 }
 
 /**
@@ -491,6 +501,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   // C1 게스트→앱 본체 다리(모듈 appBridge): "내 오늘 케미 보러 가기" → yeona 본체 착지(이탈 방지).
   const appBridge = () => { location.href = appUrlFor('#/today'); };
 
+  let headingFocused = false; // once per join: later poll ticks must not move focus
   // 로스터 모듈 재mount(폴링 tick·보드 열기 후 공통). waiting=보드 미개봉 시 펄스 행 노출.
   const renderWaiting = () => {
     mountJoinWaiting(
@@ -504,6 +515,10 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       },
       { onOpenBoard: goToBoard, onAppBridge: appBridge }
     );
+    if (!headingFocused && typeof document !== 'undefined' && document.activeElement === document.body) {
+      headingFocused = true;
+      focusHeading(moduleEl);
+    }
   };
 
   /* ★★2026-09-02(지시 0154 조건 1) — **게스트도 「간다」를 지킨다.**

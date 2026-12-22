@@ -3,6 +3,26 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "              renderCreateForm(); // ★바꾼 값이 그 자리에 보인다(0156)\n              formHost.querySelector?.('[data-act=\"editNickname\"]')?.focus({ preventScroll: true });\n",
+        "              renderCreateForm(); // ★바꾼 값이 그 자리에 보인다(0156)\n"
+      ],
+      [
+        "    joinLink.hidden = true;\n    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n",
+        "    joinLink.hidden = true;\n    mountHostRoom(slot, res.roomId, res.code);\n"
+      ],
+      [
+        "    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)\n    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n",
+        "    formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)\n    mountHostRoom(slot, res.roomId, res.code);\n"
+      ],
+      [
+        "      renderCreateForm();\n      formHost.querySelector?.('[data-act=\"create\"]')?.focus({ preventScroll: true });\n      return;\n    }\n    setActiveParty(res.roomId, res.code);",
+        "      renderCreateForm();\n      return;\n    }\n    setActiveParty(res.roomId, res.code);"
+      ],
+      [
+        "    mountHostRoom(slot, active.roomId, active.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n\n  newBtn",
+        "    mountHostRoom(slot, active.roomId, active.code);\n  });\n\n  newBtn"
+      ],
+      [
         "  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n    markOnboardedThisSession();\n    mountTabBar();\n    mount();\n    window.scrollTo(0, 0);\n  });\n  focusScreen();\n",
         "  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n    markOnboardedThisSession();\n    mountTabBar();\n    mount();\n    window.scrollTo(0, 0);\n  });\n"
       ],
@@ -79,7 +99,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "1d1b5880698ff669c44754483b580d345827a4aee95387df6e6d5f6694fcb1a2"
+    "afterSha256": "52bee01df8286b8838b264758a9f8d31edfa5e98e42b4e44cfdd0062a2daf415"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -159,6 +179,10 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        "#app div:has(> [data-act=\"filter\"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }\n\n/* Headings that receive focus after a join step. */\nh1[tabindex=\"-1\"]:focus, h2[tabindex=\"-1\"]:focus { outline: none; }\n\n/* 240px: group room waiting screens and join form. */\n@media (max-width: 279px) {\n  #app .party-roster__head { flex-wrap: wrap; }\n  #app .party-roster__name { white-space: normal; overflow-wrap: anywhere; }\n  #app .room-create__body div > span { white-space: nowrap; }\n  #app .room-waiting__body > div:first-child { padding-inline: var(--space-sm) !important; }\n  #app .room-waiting [data-region=\"qr\"] { box-sizing: border-box; max-width: 100%; }\n  #app .room-waiting [data-region=\"qr\"] canvas { display: block; max-width: 100%; height: auto; }\n  #app .join-form [data-role=\"birth\"] { font-size: var(--type-h2-size) !important; }\n}\n",
+        "#app div:has(> [data-act=\"filter\"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }\n"
+      ],
+      [
         "  #app [data-role=\"days\"] { gap: var(--space-xs); }\n}\n\n/* Screen root takes focus only so keyboard users are not dropped to the page body. */\n#app:focus { outline: none; }\n\n/* 240px: settings report labels and birth-hour select, saved-people rows and filter chips. */\n@media (max-width: 279px) {\n  #app .v2-report__flow-label { width: 100%; }\n  .settings-editor select.input { padding-inline: var(--space-sm) var(--space-xs); }\n  #app a[data-act=\"row\"] { flex-wrap: wrap; }\n  #app a[data-act=\"row\"] > div:nth-child(2) { flex: 1 1 120px !important; }\n}\n#app div:has(> [data-act=\"filter\"]) { padding: var(--space-xs) !important; margin: calc(-1 * var(--space-xs)); scroll-padding-inline: var(--space-xs); }\n",
         "  #app [data-role=\"days\"] { gap: var(--space-xs); }\n}\n"
       ],
@@ -191,7 +215,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "12ea5a4217452d188d84512b0649bcc62b6e1819780ee27702c62d19abeaa29f"
+    "afterSha256": "d9a4ca9573a648df8875caf84df605a4e47fd40e3317cb2e21ae728089e48920"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
@@ -233,8 +257,28 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "df3218fbe0f0e485eb73336b9126c05b7935b261c67b873f512d4207c84146fa",
+    "afterSha256": "0e031956f3c051c640511bc39aa7c2a4b7c207d6ca43e391aaf1f2b4e140711b",
     "reverse": [
+      [
+        "  let headingFocused = false; // once per join: later poll ticks must not move focus\n  // 로스터 모듈 재mount(폴링 tick·보드 열기 후 공통).",
+        "  // 로스터 모듈 재mount(폴링 tick·보드 열기 후 공통)."
+      ],
+      [
+        "      { onOpenBoard: goToBoard, onAppBridge: appBridge }\n    );\n    if (!headingFocused && typeof document !== 'undefined' && document.activeElement === document.body) {\n      headingFocused = true;\n      focusHeading(moduleEl);\n    }\n  };\n",
+        "      { onOpenBoard: goToBoard, onAppBridge: appBridge }\n    );\n  };\n"
+      ],
+      [
+        "  mountJoinPair(moduleEl, { partnerName: hostName });\n  root.replaceChildren(wrap);\n  focusHeading(wrap);\n",
+        "  mountJoinPair(moduleEl, { partnerName: hostName });\n  root.replaceChildren(wrap);\n"
+      ],
+      [
+        "  wrap.appendChild(home);\n\n  root.replaceChildren(wrap);\n  focusHeading(wrap);\n}\n\n/** Moves",
+        "  wrap.appendChild(home);\n\n  root.replaceChildren(wrap);\n}\n\n/** Moves"
+      ],
+      [
+        "/** Moves keyboard focus to the new screen's heading after the focused control was replaced. */\nfunction focusHeading(scope) {\n  const heading = scope.querySelector?.('h1, h2');\n  if (!heading?.focus) return;\n  heading.setAttribute('tabindex', '-1');\n  heading.focus({ preventScroll: true });\n}\n\n/** 표시명 첫 글자(아바타 이니셜",
+        "/** 표시명 첫 글자(아바타 이니셜"
+      ],
       [
         "  const title = el('h1', 't-h1', t('complete.successTitle'));\n  title.setAttribute('tabindex', '-1');\n  wrap.appendChild(title);\n  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('complete.successBody')));\n  root.replaceChildren(wrap);\n  title.focus?.(); // the form is gone: move keyboard and screen reader to the result\n",
         "  wrap.appendChild(el('h1', 't-h1', t('complete.successTitle')));\n  wrap.appendChild(el('p', 't-body-relaxed t-muted', t('complete.successBody')));\n  root.replaceChildren(wrap);\n"
@@ -244,5 +288,35 @@
         "      note.textContent = completeErrorMessage(res);\n      return;\n    }\n    renderCompleteDone(root);\n"
       ]
     ]
+  },
+  "web/screens/join-waiting.js": {
+    "beforeSha256": "be7e416f76d622ea1645efab9fbf018b15afab3c8410c2f880645d0a33dc050a",
+    "reverse": [
+      [
+        "  const html = joinWaitingHtml(ctx);\n  if (container.renderedHtml === html) return; // unchanged poll tick: keep the focused control\n  const active = typeof document === 'undefined' ? null : document.activeElement;\n  const act = active && container.contains?.(active) ? active.dataset?.act : null;\n  container.innerHTML = container.renderedHtml = html;\n  if (act) container.querySelector(`[data-act=\"${act}\"]`)?.focus({ preventScroll: true });\n  const wire",
+        "  container.innerHTML = joinWaitingHtml(ctx);\n  const wire"
+      ]
+    ],
+    "afterSha256": "325709a6bf775c317ddb868c9245be0f60021cc788aa0e6aa60eb20ca4904fb5"
+  },
+  "web/screens/room-waiting.js": {
+    "beforeSha256": "c99b03de7dac1f34fe26935d540750668660acbf1aa576d8ae4062ca55b396c1",
+    "reverse": [
+      [
+        "      const summonHtml = summonBlockHtml(next.summon);\n      if (summonHost && summonHost.renderedHtml !== summonHtml) summonHost.innerHTML = summonHost.renderedHtml = summonHtml;\n",
+        "      if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);\n"
+      ]
+    ],
+    "afterSha256": "93c1867685e7d4a6a4c7cb008723c349d0b7560cb1e70e16d6bc598664b67a19"
+  },
+  "web/screens/join-form.js": {
+    "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
+    "reverse": [
+      [
+        "  const joinBtn = q('[data-act=\"join\"]');\n  for (const input of [codeInput, birthInput, nickInput]) {\n    input?.addEventListener('keydown', (event) => {\n      if (event.key !== 'Enter' || event.isComposing) return;\n      event.preventDefault();\n      joinBtn?.click();\n    });\n  }\n  let busy = false;\n",
+        "  const joinBtn = q('[data-act=\"join\"]');\n  let busy = false;\n"
+      ]
+    ],
+    "afterSha256": "91136b0ce7ce0650dcc8086b32452d7acd104a1caf807afaeddaa439aa02bd59"
   }
 }
