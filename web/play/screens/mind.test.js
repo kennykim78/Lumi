@@ -205,7 +205,9 @@ test('with the ending on, the partner of 156 stands beside today\'s pair', () =>
   assert.match(s.body(), /지우 님과 서연 님/);
   const [seat, redo, mark] = paints.at(-1);
   assert.equal(seat, 0);
-  assert.deepEqual(mark, { seats: [2], text: '오늘은 살짝 빗나갔어요.' }, 'the partner was wrong');
+  assert.deepEqual(mark, {
+    seats: [2], text: '오늘은 살짝 빗나갔어요.', near: { seats: [1], text: '마음도 맞혔어요!' },
+  }, 'the partner was wrong, and today\'s best guesser is marked too');
   redo();
   assert.equal(paints.length, 2);
   s.tap('이어서 할 일을 정할게요');

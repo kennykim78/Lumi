@@ -8,6 +8,9 @@ import { openNunchi } from './screens/nunchi.js';
 import { openGauge } from './screens/gauge.js';
 import { openTogether } from './screens/together.js';
 import { openMind } from './screens/mind.js';
+import { openMafia } from './screens/mafia.js';
+import { openIdealType } from './screens/ideal-type.js';
+import { openSurpriseBox } from './screens/surprise-box.js';
 import { computeBoard } from '../boardView.js';
 import { openEnding } from './screens/ending.js';
 import { buildEnding } from './ending.js';
@@ -47,8 +50,11 @@ export function playEntry({ slot, room, flags, onInvite }) {
   async function open(cover, from) {
     if (disposed || opening || shell || players().length < MIN_PLAYERS) return;
     opening = true;
-    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack], board, fortune] = await Promise.all([
-      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind'].map(name => loadPlayPack(name))),
+    // Close-friend files are asked for only when that switch can be shown at all.
+    const closePack = name => (flags.v2PlayClose ? loadPlayPack(`${name}.close`) : null);
+    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune] = await Promise.all([
+      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name))),
+      Promise.all(['guess-my-mind', 'ideal-type', 'bomb'].map(closePack)),
       loadEnginePack(getLanguage()),
       loadFortunePack(getLanguage()),
     ]);
@@ -93,6 +99,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
           pairTitle: seat => lobbyText(endingPack)('person.title', { name: list[seat].name }),
           onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
           paint: shared.paint,
+          tieLine: shared.tieLine,
           best: seat => data.people[seat].best?.seat ?? null,
           roles: data.people.map(person => person.role),
           pair: bestPair(),
@@ -103,17 +110,26 @@ export function playEntry({ slot, room, flags, onInvite }) {
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
     };
-    const games = { bomb: play(openBomb, setup => ({ pack: bombPack, penaltyPack, close: setup.close })) };
-    if (nunchiPack && parts) games.noticeCard = play(openNunchi, () => ({ pack: nunchiPack, parts }));
-    if (gaugePack && parts) games.mindGauge = play(openGauge, () => ({ pack: gaugePack, parts }));
+    const games = {};
+    // A gathered page leads on to picking what to do, with the same people in the same seats.
+    const decide = setup => (games.decide ? () => games.decide(setup) : null);
+    games.bomb = play(openBomb, setup => ({
+      pack: bombPack, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+    }));
+    if (nunchiPack && parts) games.noticeCard = play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
+    if (gaugePack && parts) games.mindGauge = play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));
     if (togetherPack && togetherWords && parts) {
       games.decide = play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
     }
     if (mindPack && parts) {
-      // The gathered page leads on to picking what to do, with the same people in the same seats.
-      games.mindMatch = play(openMind, setup => ({
-        pack: mindPack, parts, onDecide: games.decide ? () => games.decide(setup) : null,
-      }));
+      games.mindMatch = play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, onDecide: decide(setup) }));
+    }
+    if (mafiaPack && parts) games.mafia = play(openMafia, () => ({ pack: mafiaPack, parts }));
+    if (idealPack && parts) {
+      games.idealType = play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));
+    }
+    if (boxPack && parts) {
+      games.surpriseBox = play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));
     }
     lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games, flags, onInvite });
   }

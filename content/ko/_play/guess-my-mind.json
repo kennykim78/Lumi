@@ -613,7 +613,8 @@
    "sum.said": "궁합은 {name} 님이라고 했어요.",
    "sum.agree": "궁합이 정말 잘 맞았어요!",
    "sum.differ": "{name} 님, 분발하셔야겠어요!",
-   "sum.missed": "오늘은 살짝 빗나갔어요."
+   "sum.missed": "오늘은 살짝 빗나갔어요.",
+   "sum.hit": "마음도 맞혔어요!"
   }
  }
 }

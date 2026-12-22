@@ -459,7 +459,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         add(page, add(box, add(el('ul', 'rows'), row), el('h5', '', t('sum.score')), bars));
         // What this game saw, said under the best fit of the shared block.
         const missed = partner !== null && !entry.matched ? { seats: [partner], text: t('sum.missed') } : null;
-        ending.paint?.(page, selected, () => showSummary(selected), missed);
+        ending.paint?.(page, selected, () => showSummary(selected),
+          { ...(missed ?? {}), near: { seats: today !== null ? [today] : [], text: t('sum.hit') } });
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.again'), showStart), onDecide
           ? button(screen, 'quiet', t('sum.decide'), onDecide)

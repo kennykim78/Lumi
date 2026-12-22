@@ -1,5 +1,9 @@
 {
  "files": {
+  "content/ko/_play/surprise-box.json": {
+   "ui/label": "label",
+   "ui/sentence": "sentence"
+  },
   "content/ko/_play/bomb.close.json": {
    "close/text": "sentence"
   },
@@ -129,7 +133,9 @@
    "rank-first/text": "sentence",
    "rank-middle/text": "sentence",
    "rank-last/text": "sentence",
-   "duel/text": "sentence"
+   "duel/text": "sentence",
+   "ui/label": "label",
+   "ui/sentence": "sentence"
   },
   "content/ko/_play/lobby.json": {"label/key":"label","label/text":"label","sentence/key":"label","sentence/text":"sentence"},
   "content/ko/_play/mafia.json": {
@@ -149,7 +155,9 @@
    "to-out/text": "sentence",
    "town-wins/text": "sentence",
    "mafia-wins/text": "sentence",
-   "title/text": "label"
+   "title/text": "label",
+   "ui/label": "label",
+   "ui/sentence": "sentence"
   },
   "content/ko/_play/penalty.json": {
    "body/text": "label",
@@ -245,7 +253,33 @@
   { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/stay.head", "rule": "ending", "text": "버텨서 맞으면 두 배!", "why": "a short headline, not running text; approved mockup headline" },
   { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/drum.head", "rule": "ending", "text": "{name} 님의 진짜 자리는?", "why": "a short headline, not running text; approved mockup headline" },
   { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/lost.head", "rule": "ending", "text": "{name} 님은 길 잃은 나침반!", "why": "a short headline, not running text; approved mockup headline" },
-  { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/last.head", "rule": "ending", "text": "마지막은 모두 두 배!", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/label/sum.title", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/label/sum.who", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/sentence/how.calc", "rule": "length", "text": "{all} 명이면 나를 뺀 *{others} 명*을 *{picks} 번* 견주어요.", "why": "one plain sentence; the length comes from the three number slots and their marks; approved mockup wording" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/sentence/head.contact", "rule": "ending", "text": "대화방에서 나는?", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/sentence/head.either", "rule": "ending", "text": "평생 하나만 먹는다면?", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/sentence/head.sulk", "rule": "ending", "text": "삐쳤을 때 나는?", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/sentence/mutual.names", "rule": "ending", "text": "{a} 님과 {b} 님", "why": "two names as a headline, not a sentence; approved mockup headline" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/sentence/sum.head", "rule": "ending", "text": "{a} 님의 이상형은", "why": "the first line of a two-line headline; approved mockup headline" },
+  { "file": "content/ko/_play/ideal-type.json", "key": "/ui/sentence/sum.ideal", "rule": "ending", "text": "{b} 님!", "why": "the second line of a two-line headline; approved mockup headline" },
+  { "file": "content/ko/_play/mafia.json", "key": "/ui/label/sum.title", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/mafia.json", "key": "/ui/label/sum.who", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/mafia.json", "key": "/ui/sentence/clue.one-of-three", "rule": "ending", "text": "{names} 님 가운데\n마피아가 한 명 있어요", "why": "one finished sentence on two lines; the check cuts it at the line break; approved mockup wording" },
+  { "file": "content/ko/_play/mafia.json", "key": "/ui/sentence/clue.answered", "rule": "ending", "text": "{names} 님 가운데 적어도\n한 명은 시민이에요", "why": "one finished sentence on two lines; the check cuts it at the line break; approved mockup wording" },
+  { "file": "content/ko/_play/mafia.json", "key": "/ui/sentence/clue.next-to", "rule": "ending", "text": "{names} 님 바로 옆자리에\n마피아가 있어요", "why": "one finished sentence on two lines; the check cuts it at the line break; approved mockup wording" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/label/sum.title", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/label/sum.who", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/label/sum.trust", "rule": "metaphor", "text": "가장 믿은 사이", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/label/sum.trick", "rule": "metaphor", "text": "가장 속인 사이", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/pair.trick", "rule": "metaphor", "text": "가장 많이 속인 사이예요", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/open.nth.1", "rule": "ending", "text": "첫 상자는 선물!", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/open.nth", "rule": "ending", "text": "{count} 개째도 선물!", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/open.nth.many", "rule": "ending", "text": "{n}개째도 선물!", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/burst.head", "rule": "ending", "text": "깜짝이야!", "why": "a short exclamation headline; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/end.one", "rule": "ending", "text": "{name} 님 우승!", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/end.many", "rule": "ending", "text": "{names} 함께 우승!", "why": "a short headline, not running text; approved mockup headline" },
+  { "file": "content/ko/_play/surprise-box.json", "key": "/ui/sentence/sum.trick.sub", "rule": "ending", "text": "{name} 님 상자에서 {count} 번 깜짝!", "why": "a short headline, not running text; approved mockup wording" },
+  { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/last.head","rule": "ending", "text": "마지막은 모두 두 배!", "why": "a short headline, not running text; approved mockup headline" },
   { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/pair.agree", "rule": "ending", "text": "눈금도 궁합도 {name} 님!", "why": "a short headline, not running text; approved mockup headline" },
   { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/sum.knows", "rule": "ending", "text": "{main} 님 마음은\n{name} 님이 잘 알아요", "why": "one finished sentence on two lines; the check cuts it at the line break; approved mockup headline" },
   { "file": "content/ko/_play/gauge.json", "key": "/ui/sentence/sum.knew", "rule": "ending", "text": "{main} 님 마음은\n{name} 님이 알았어요", "why": "one finished sentence on two lines; the check cuts it at the line break; approved mockup headline" },
