@@ -128,7 +128,7 @@ import { drawTarot } from '../engine/tarot.js';
 import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
-import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';
+import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';
 import { startPolling } from './poller.js';
 import { initPwa, markOnboardedThisSession } from './pwa.js';
 import { renderTo as renderQrTo } from './qr.js';
@@ -6451,6 +6451,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         spicyTouched = true;
         spicyOn = !spicyOn;
         roomWaiting.setSpicy(spicyOn);
+        rememberFriendChoice(roomId, spicyOn);
         setRoomFlags({ roomId, closeFriends: spicyOn }).catch(() => {});
       },
       /* ★★2026-09-02(지시 0154 조건 1) — **버튼은 이동만 한다.**
@@ -6507,10 +6508,14 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       latestRoom = room;
       if (!spicyHydrated) {
         spicyHydrated = true;
-        if (!spicyOptedOut && !spicyTouched && room.closeFriends === true) {
+        if (!spicyOptedOut && !spicyTouched && (recallFriendChoice(roomId) ?? room.closeFriends === true)) {
           spicyOn = true;
           roomWaiting.setSpicy(true);
         }
+      }
+      // A switch-off the server never got: send it again on each poll until the room agrees.
+      if (!spicyOn && room.closeFriends === true && recallFriendChoice(roomId) === false) {
+        setRoomFlags({ roomId, closeFriends: false }).catch(() => {});
       }
       // 로스터 표시행(아바타 이니셜+표시명+호스트 배지). 표시명=닉네임 또는 익명(Roster 규칙 동일).
       const rosterMembers = toPartyRosterMembers(room.members, room.hostId);
