@@ -599,6 +599,10 @@
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
       [
+        "/* Same press feedback for tappable things that are not .btn (home tiles and links, list rows, chat to-do). */\n@media (prefers-reduced-motion: no-preference) {\n  .act-reset:active,\n  button.tap:active,\n  a.tap:active,\n  .v2-talk__todo-item:active {\n    transform: scale(0.98);\n  }\n}\n\n",
+        ""
+      ],
+      [
         "/* A long relation label must not push the row's controls past the screen edge. */\n.save-person-row__controls, .save-person-row__rel { min-width: 0; max-width: 100%; }\n.save-person-row__select { min-width: 0; max-width: 100%; }\n",
         ""
       ],
@@ -675,7 +679,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "e08840fe20a949521229287c908810b54c5c1b61ab874adb071c92532c66d912"
+    "afterSha256": "93603c9cef3069fe0425f91feeed38566d418c53dd88cdd9a1e450d9d40573a0"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",

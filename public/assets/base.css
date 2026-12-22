@@ -360,6 +360,16 @@ svg {
   transform: scale(0.98);
 }
 
+/* Same press feedback for tappable things that are not .btn (home tiles and links, list rows, chat to-do). */
+@media (prefers-reduced-motion: no-preference) {
+  .act-reset:active,
+  button.tap:active,
+  a.tap:active,
+  .v2-talk__todo-item:active {
+    transform: scale(0.98);
+  }
+}
+
 .btn--primary {
   background-color: var(--color-primary);
   color: var(--color-on-primary);
