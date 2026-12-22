@@ -141,6 +141,7 @@ const OFFLINE_FAIL_THRESHOLD = 3;
 
 /** 게스트 화면의 활성 폴링 정리(언마운트 시 stop — 누수 0). */
 let _guestPoll = null;
+let _guestTeardown = null; // poll and window listeners of the mounted party room
 function stopGuestPoll() {
   if (_guestPoll) {
     _guestPoll.stop();
@@ -353,6 +354,7 @@ function renderRoomGone(root, roomId, errorCode) {
     try {
       const u = new URL(location.href);
       u.searchParams.delete('room');
+      u.hash = ''; // an old "#board" must not open the next room's board
       history.replaceState(null, '', u);
     } catch { /* 주소 정리 실패는 폼 진입을 막지 않는다 */ }
     renderForm(root, null);
@@ -555,7 +557,22 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     if (location.hash === '#board') openBoard();
     else if (boardOpen) showWaiting();
   };
-  if (typeof window !== 'undefined') window.addEventListener('hashchange', onHashChange);
+  // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.
+  const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };
+  const teardown = () => {
+    stopGuestPoll();
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('hashchange', onHashChange);
+    window.removeEventListener('pagehide', stopGuestPoll);
+    window.removeEventListener('pageshow', onPageShow);
+  };
+  _guestTeardown?.();
+  _guestTeardown = teardown;
+  if (typeof window !== 'undefined') {
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('pagehide', stopGuestPoll);
+    window.addEventListener('pageshow', onPageShow);
+  }
 
   function startGuestPoll() {
   stopGuestPoll();
@@ -577,7 +594,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       if (isRoomGone(room)) {
         forgetMember(roomId);
         forgetActiveRoom();   // ★방이 사라졌다 — 다음 리로드가 죽은 방으로 안 데려가게(잔여 0)
-        stopGuestPoll();
+        teardown();
         renderRoomGone(root, roomId, room.error);
         return;
       }
@@ -776,11 +793,6 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
 
   // 첫 get을 받았으면 그 스냅샷, 아직 못 받았으면 로딩(가짜 인원/행 0).
   renderWaiting();
-
-  // 문서 언로드 시 폴링 정리(누수 0).
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', stopGuestPoll, { once: true });
-  }
 }
 
 /**
