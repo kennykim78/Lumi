@@ -1092,13 +1092,19 @@ html:has(.onboarding-profile .onb-dock) {
   gap: var(--space-md);
 }
 /* 문구가 남는 폭을 먹고 버튼은 줄어들지 않는다(3줄로 늘어나도 버튼 찌그러짐 0). */
+.report-tldr__callout .action-ment-card {
+  flex-wrap: wrap;
+}
 .report-tldr__callout .action-ment-card__line {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 7em;
+  min-width: min-content;
 }
 .report-tldr__callout .action-ment-card__copy {
   align-self: auto;
   flex: none;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-sm);
 }
 /* P4a 페어 마스코트(콤프 1e) — 코치 히어로 최상단 "나 × 상대" 락업. 마스코트 가로 나열 + 캡션 중앙.
    마스코트 톤=제3 역할(band/situation 아님·design.md §9). */

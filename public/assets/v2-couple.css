@@ -17,6 +17,9 @@
 /* ── 면 머리 — ★공용 머리 층 `v2-head.css` 로 올라갔다(2026-09-28 · `0311 §3 4-3`) ──
    이 면이 더하는 것은 **머리 오른쪽의 고른 면 칩**뿐이다(컴프 7e ④). */
 .v2-steps__head .v2-step__face-chip { margin-left: auto; flex: none; align-self: center; }
+/* Large text: the relation chip wraps below the title instead of squeezing it to one word per line. */
+.v2-steps--couple .v2-steps__head:not(.v2-steps__head--room) { flex-wrap: wrap; }
+.v2-steps--couple .v2-steps__head:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 40%; }
 
 /* ── 상대 칸 제목 「상대를 알려 주세요」 자간 — 컴프 `7e` ① 판 값 −0.02em(0336 §2-6 결정 4(c) · A8) ──
    토큰 `question-l-tracking`(−0.03em)은 안 바꾼다 — 공용 층(그 사람 보기)이 같은 토큰을 쓴다.

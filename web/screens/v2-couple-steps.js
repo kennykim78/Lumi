@@ -628,6 +628,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     ]).then(([pack, tarotPack, altPack, discoveryPack, calendarPair]) => {
       /* ★다른 표현 팩을 못 실은 날은 원래 문장이 선다(rotateLine — alt null). 걸음 팩 · 타로 팩은 앞 판 그대로 필수. */
       if (!pack || !tarotPack) { steps.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
+      /* Keyboard: the focused control is about to be hidden, so focus moves to what replaces it. */
+      const fromForm = typeof document !== 'undefined' && !!form.contains?.(document.activeElement);
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
          앞 판은 관계 고르기·걸음 위에 상대 칸이 그대로 남았다(컴프 7e ①→③→④ 는 다른 장). 뒤로 가면 되돌린다(입력 보존). */
       form.hidden = true;
@@ -656,6 +658,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
            공개 문이 없으면(플래그 꺼짐 · 파티 · 방 밖) 이 줄은 아무 일도 안 한다. 걸음 ① 은 기다리지 않는다. */
         if (room && room.reveal) room.reveal.markPicked();
         drawnFace = face || FACE_NONE;                      // ★방 왕복이 이 면으로 돌아온다(takeHeldFace) — 메모리뿐
+        const fromPicker = typeof document !== 'undefined' && !!picker.contains?.(document.activeElement);
         picker.hidden = true;
         steps.textContent = '';
         setRail(0, 0);
@@ -715,6 +718,13 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             ...(!room && calendarPair && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
               ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,
                 calculate: calendarPair.createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
+          if (fromForm || fromPicker) {
+            const heading = ['.v2-today-result__heading', '.v2-step__q']
+              .flatMap((sel) => Array.from(steps.querySelectorAll?.(sel) || []))
+              .find((node) => !node.closest?.('[hidden]'));
+            focusStepHeading(heading);
+            heading?.scrollIntoView?.({ block: 'nearest' });
+          }
         };
         if (face === 'friend' && !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage())) {
           const loading = line('t-body', t('v2friendtalk.loading'));
@@ -796,6 +806,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       if (entryEnabled) { draw(entry.face); return; }
       if (resumeFace !== undefined) { draw(resumeFace); return; }
       picker.hidden = false;
+      if (fromForm && !room) focusStepHeading(q);
       /* ★방 안 — 관계 고르기가 선 순간을 알린다(해금 자동 전환: 위치 → 포커스(질문 줄) → 토스트 · 19d · 19d-2).
          포커스 착지는 실제 질문 줄이어야 한다(tabindex -1 · 비포커스 요소면 focus 가 조용히 실패한다). */
       if (room) {
