@@ -496,6 +496,9 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   let hasRoster = !!initialRoom && !isError(initialRoom) && Array.isArray(initialRoom.members);
   let latestRoom = hasRoster ? initialRoom : { id: roomId, members: [] };
   let boardOpen = false;
+  let drawnBoardKey = null; // roster and friend mode of the board now in boardSlot
+  let leftBoard = false; // after a deliberate Back the opened flag must not pull the guest back
+  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;
   const meId = recallMember(roomId);
 
   // C1 게스트→앱 본체 다리(모듈 appBridge): "내 오늘 케미 보러 가기" → yeona 본체 착지(이탈 방지).
@@ -538,6 +541,12 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     moduleEl.hidden = false;
     boardSlot.hidden = true;
     shareSlot.hidden = true;
+    // People can still join: poll again so a reopened board includes them.
+    boardOpen = false;
+    leftBoard = true;
+    startGuestPoll();
+    renderWaiting();
+    focusHeading(moduleEl);
   };
 
   const onHashChange = () => {
@@ -546,6 +555,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   };
   if (typeof window !== 'undefined') window.addEventListener('hashchange', onHashChange);
 
+  function startGuestPoll() {
   stopGuestPoll();
   _guestPoll = startPolling(async () => {
     const room = await getRoom(roomId);
@@ -583,7 +593,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
        *     지금과 **바이트 동일**하게 게스트가 직접 연다. **깨지지 않는다.**
        *   · **있으면** 다음 폴링 한 주기 안에 `openBoard()` 가 스스로 돈다.
        *   ★상수(12초)가 아니라 **폴링 주기**가 판정한다 — 기다림을 늘려서 초록을 만들지 않는다. */
-      if (!boardOpen && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
+      if (!boardOpen && !leftBoard && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {
         goToBoard(); // ★0154: 같은 자동 추종 · 경로만 해시를 지난다(뒤로 가기가 살아 있게)
       }
       /* ★0154 조건 1ⓒ — **보드 주소로 바로 들어온 경우**(새로고침·공유 복귀).
@@ -598,10 +608,14 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       if (failCount + (hasRoster ? 0 : 1) >= OFFLINE_FAIL_THRESHOLD) connBanner.show();
     },
   });
+  }
+  startGuestPoll();
 
   async function openBoard() {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
-    if (boardOpen) { // 이미 계산해 뒀다 — 앞으로 가기/재진입이면 **다시 보여 주기만** 한다
+    const unchanged = boardKey() === drawnBoardKey;
+    if (boardOpen || unchanged) { // same people: show the drawn board again, keeping card progress
+      if (!boardOpen) { boardOpen = true; stopGuestPoll(); renderWaiting(); }
       moduleEl.hidden = true;
       boardSlot.hidden = false;
       shareSlot.hidden = false;
@@ -614,9 +628,10 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     moduleEl.hidden = true;
     boardSlot.hidden = false;
     shareSlot.hidden = false;
-    trackBoardGenerate(latestRoom.members.length);
+    if (drawnBoardKey === null) trackBoardGenerate(latestRoom.members.length);
 
     const pack = await loadEnginePack(getLanguage());
+    drawnBoardKey = boardKey();
     // closeFriends 는 호스트가 서버(room.php update)로 동기화한 방 플래그를 그대로 사용 →
     // 호스트 on 시 게스트에도 villain(매운맛) 표시. 기본 off·친한친구 한정(프라이버시).
     const board = computeBoard(latestRoom, pack, {
