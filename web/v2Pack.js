@@ -110,6 +110,11 @@ export function loadExamTalkPack() {
   return cached('ko/examTalk', new URL('../content/ko/_talk/exam-talk.json', import.meta.url));
 }
 
+/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */
+export function loadCoupleStartPack() {
+  return cached('ko/coupleStart', new URL('../content/ko/_talk/couple-start.json', import.meta.url));
+}
+
 export function loadLoverTalkPack() {
   return cached('ko/loverTalk', new URL('../content/ko/_talk/lover-talk.json', import.meta.url));
 }

@@ -634,6 +634,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       /* ★★**결과 걸음에서는 입력 칸을 숨긴다**(2026-09-28 · `0311 §3` 새 1 · 보드 `24ea57f` 꼴) —
          앞 판은 관계 고르기·걸음 위에 상대 칸이 그대로 남았다(컴프 7e ①→③→④ 는 다른 장). 뒤로 가면 되돌린다(입력 보존). */
       form.hidden = true;
+      /* New start (v2CoupleStart): the relation choices stand above the form and leave with it. */
+      for (const node of Array.from(body.children)) if (node.getAttribute?.('data-couple-inline') === 'true') node.hidden = true;
       steps.textContent = '';
       /* ★★**나 = A** · 윤달 「몰라요」 후보를 버리지 않는다 — 판단은 `judgeCouple`(위 · 0362 §9-3 L4)이 한 번 한다. */
       /* ★★**첫 선택 고정이 궁합에도 선다**(2026-09-22 · 10장 §3 개정 · `0286` §1-ⓓ):

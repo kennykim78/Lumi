@@ -20861,6 +20861,26 @@
       "/willDone": "sentence",
       "/again": "sentence"
     },
+    "content/ko/_talk/couple-start.json": {
+      "/head": "label",
+      "/title": "sentence",
+      "/lead": "sentence",
+      "/friend/label": "label",
+      "/friend/desc": "sentence",
+      "/lover/label": "label",
+      "/lover/desc": "sentence",
+      "/work/label": "label",
+      "/work/desc": "sentence",
+      "/formLead": "sentence",
+      "/birthLabel": "label",
+      "/birthHelp": "sentence",
+      "/nameLabel": "label",
+      "/nameHelp": "sentence",
+      "/hourLabel": "label",
+      "/hourUnknown": "sentence",
+      "/hourHelp": "sentence",
+      "/submit": "sentence"
+    },
     "content/ko/_talk/exam-talk.json": {
       "/asked": "sentence",
       "/set.a.question.kind": "sentence",
