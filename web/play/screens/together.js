@@ -3,13 +3,15 @@
  * A player's picks stay in the rules state and are never painted for the next one. */
 import { PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
+import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
 
-const KIND_ART = { do: 'askFood', where: 'askDoor', how: 'askTogether', what: 'askTalk' };
-const HOW = [['how.pick', 'askTalk'], ['how.drop', 'askDoor'], ['how.final', 'askTogether'], ['how.double', 'askFood']];
+const at = name => size => prop(name, { width: size, height: size });
+const KIND_ART = { do: at('askFood'), where: size => icon('suitcase', size), how: at('askTogether'), what: size => icon('photo', size) };
+const HOW = [['how.pick', 'heart'], ['how.drop', 'question'], ['how.final', 'cards'], ['how.double', 'dumbbell']];
 const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
-const kindArt = (kind, size = 52) => prop(KIND_ART[kind], { width: size, height: size });
+const kindArt = (kind, size = 52) => KIND_ART[kind](size);
 /** A card as a title: its sentence without the last full stop. */
 export const cardName = card => card.text.replace(/\.$/, '');
 
@@ -89,7 +91,9 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
       back: onBack,
       paint(body, foot, screen) {
         middle(body);
-        const wheel = drawn('div', 'art', wheelArt(Object.keys(KIND_ART).map(kind => kindArt(kind, 40))));
+        // Each slice: its picture, and its word under it.
+        const wheel = drawn('div', 'art', wheelArt(Object.keys(KIND_ART).map(kind => kindArt(kind, 40)
+          + `<text x="20" y="53" text-anchor="middle" font-size="14" font-weight="600" fill="var(--text)">${t(`kind.${kind}`)}</text>`)));
         wheel.setAttribute('role', 'img');
         wheel.setAttribute('aria-label', part('wheel.art'));
         add(body, wheel, head(t('start.head'), t('start.sub')));
@@ -99,7 +103,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
           sheet.setAttribute('role', 'dialog');
           sheet.setAttribute('aria-label', t('how'));
           const list = el('ol', 'how');
-          HOW.forEach(([key, art]) => add(list, add(el('li'), drawn('span', '', prop(art, { width: 34, height: 34 })), el('span', '', t(key)))));
+          HOW.forEach(([key, art]) => add(list, add(el('li'), drawn('span', '', icon(art)), el('span', '', t(key)))));
           add(sheet, el('h3', '', t('how')), list, button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); }));
           add(body, dim, sheet);
         };
@@ -175,7 +179,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
     show({
       paint(body, foot, screen) {
         middle(body);
-        add(body, drawn('div', 'art fall', kindArt(card.kind, 150)),
+        add(body, drawn('div', 'art', torn(kindArt(card.kind))),
           head(t('drop.head', { card: cardName(card) }), t('drop.sub', { n: t(`num.${count(state.picks, 'veto', state.dropped)}`) })));
         if (state.doubles.length) {
           add(body, add(el('div', 'votes'), add(el('span', 'faces'), ...state.doubles.map(seat => faceSpan(seat, 40))),
@@ -206,7 +210,8 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         const tiles = state.finalists.map(i => {
           const card = state.cards[i];
           const node = button(screen, 'tile tile--tall', '', () => send(i));
-          return add(node, drawn('span', '', kindArt(card.kind, 84)), el('b', '', cardName(card)));
+          node.innerHTML = kindArt(card.kind, 84);
+          return add(node, el('b', '', cardName(card)));
         });
         add(body, head(t('final.head')), add(el('div', 'vs'), ...tiles, el('i', 'low', t('vs'))));
         add(foot, button(screen, 'quiet', t('either'), () => send(null)));
@@ -253,7 +258,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         middle(body);
         const art = out.by === 'wheel'
           ? wheelArt(state.finalists.map(i => kindArt(state.cards[i].kind, 40)))
-          : endArt('group', (out.turned.length ? [...out.turned, ...seats.filter(s => !out.turned.includes(s))] : seats).map(faceName));
+          : out.turned.length ? spotlight(faceName(out.turned[0])) : endArt('group', seats.map(faceName));
         const sides = state.finalists.map(i => add(el('span', i === out.winner ? 'won' : ''),
           drawn('span', '', kindArt(state.cards[i].kind)), el('b', '', cardName(state.cards[i])),
           el('small', '', t('votes', { n: out.votes[i] }))));

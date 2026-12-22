@@ -612,7 +612,8 @@
    "sum.nobody": "{main} 님 마음을 물어봤어요.\n오늘은 아무도 못 맞혔어요",
    "sum.said": "궁합은 {name} 님이라고 했어요.",
    "sum.agree": "궁합이 정말 잘 맞았어요!",
-   "sum.differ": "{name} 님, 분발하셔야겠어요!"
+   "sum.differ": "{name} 님, 분발하셔야겠어요!",
+   "sum.missed": "오늘은 살짝 빗나갔어요."
   }
  }
 }

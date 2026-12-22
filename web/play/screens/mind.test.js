@@ -128,7 +128,7 @@ test('two players: no partner screen and no bet; frames 155 and 156', () => {
   const painted = [], nexts = [];
   const s = open({
     count: 2,
-    ending: { cards: 3, best: seat => 1 - seat, onNext: (seat, done) => { nexts.push(seat); done(); }, paint: (_, seat) => painted.push(seat) },
+    ending: { cards: () => 3, best: seat => 1 - seat, onNext: (seat, done) => { nexts.push(seat); done(); }, paint: (_, seat) => painted.push(seat) },
   });
   s.next();
   for (const [main, other] of [['지우', '서연'], ['서연', '지우']]) {
@@ -175,7 +175,11 @@ test('no birthday: frames 148 and 150 are skipped', () => {
 });
 
 test('with the ending on, the partner of 156 stands beside today\'s pair', () => {
-  const s = open({ count: 3, ending: { best: () => 2 } });
+  const paints = [], decided = [];
+  const s = open({
+    count: 3, onDecide: () => decided.push(1),
+    ending: { best: () => 2, pairTitle: seat => `title ${seat}`, paint: (_, ...rest) => paints.push(rest) },
+  });
   s.next();
   for (let turn = 0; turn < 3; turn++) {
     const main = NAMES[turn];
@@ -193,10 +197,19 @@ test('with the ending on, the partner of 156 stands beside today\'s pair', () =>
     while (!s.cls('tally').length) s.next();
     s.next();
   }
+  assert.equal(s.shell.root.querySelector('h2').textContent, 'title 0', 'frame 155 is titled by the shared ending');
   s.next();
   assert.equal(s.cls('duo').length, 1);
+  assert.match(s.body(), /궁합과 오늘/);
   assert.match(s.body(), /지우 님과 현우 님/);
   assert.match(s.body(), /지우 님과 서연 님/);
+  const [seat, redo, mark] = paints.at(-1);
+  assert.equal(seat, 0);
+  assert.deepEqual(mark, { seats: [2], text: '오늘은 살짝 빗나갔어요.' }, 'the partner was wrong');
+  redo();
+  assert.equal(paints.length, 2);
+  s.tap('이어서 할 일을 정할게요');
+  assert.equal(decided.length, 1);
 });
 
 test('close-friend and romance questions only with their flags', () => {

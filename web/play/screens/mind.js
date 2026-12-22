@@ -7,6 +7,7 @@ import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, o
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
+import { equal, icon, party, spotlight } from '../art/mind.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
 
 const BUCKETS = ['inner', 'seen', 'if', 'likes', 'number'];
@@ -45,14 +46,16 @@ function ensureStyles(doc) {
  * @param {{ v2PlayRomance?: boolean, v2PlayClose?: boolean }} [options.flags]
  * @param {object} [options.ending] the shared ending (job A6), all optional:
  *   best(index) = the compatibility partner of that player, null without a birthday
- *   (no partner: frames 148 and 150 are skipped); cards = number of cards (dots);
- *   onNext(index, showSummary) shows the other cards; paint(box, index) adds the shared blocks to frame 156.
+ *   (no partner: frames 148 and 150 are skipped); cards(index) = number of cards (dots);
+ *   pairTitle(index) = title of frame 155; onNext(index, showSummary, showPair) shows the other cards;
+ *   paint(box, index, redo, mark) adds the shared blocks to frame 156.
  * @param {() => void} [options.onBack] back on frame 145; without it the shell closes
+ * @param {() => void} [options.onDecide] opens the together game from frame 156; without it onOtherGame is offered
  * @param {() => void} [options.onOtherGame]
  * @param {object} [options.storage] for the seen list; the phone's by default
  */
 export function openMind({ shell, pack, close = null, parts, players, order = null, flags = {},
-  ending = {}, onBack = null, onOtherGame, random = Math.random, storage, doc = document }) {
+  ending = {}, onBack = null, onDecide = null, onOtherGame, random = Math.random, storage, doc = document }) {
   if (players.length < PLAYERS.min || players.length > PLAYERS.max) throw new RangeError('play mind: 2 to 8 players');
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -92,11 +95,25 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
     return node;
   };
-  const show = ({ title = t('title'), tag = null, back = showStart, paint }) => shell.show({ title, tag, onBack: back, paint });
+  const show = ({ title = t('title'), tag = null, back = showStart, paint }) =>
+    shell.show({
+      title, tag, onBack: back,
+      paint(body, foot, screen) {
+        body.className = 'body mind';
+        paint(body, foot, screen);
+      },
+    });
+  const middle = body => { body.className = 'body body--mid mind'; };
   const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
   const big = seat => drawn('div', 'art', face(faceName(seat), { width: 84 }));
-  const faces = (...list) => drawn('div', 'art', endArt('heart', list.map(faceName)));
+  const faces = (art, ...list) => drawn('div', 'art', art(...list.map(faceName)));
+  /** A big tile: the picture, then its words. */
+  const tile = (screen, art, key, fn) => {
+    const node = button(screen, 'tile', '', fn);
+    node.innerHTML = art;
+    return add(node, el('b', '', t(key)));
+  };
 
   /* Frames 145 and 146. */
   function showStart() {
@@ -104,8 +121,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
-        add(body, drawn('div', 'art', prop('mindMatch', { width: 240, height: 180 })),
+        middle(body);
+        add(body, add(el('div', 'art'), drawn('span', 'disc disc--s', icon('heart', 84))),
           head(t('start.head'), t('start.sub', { name: name(seats[0]) })));
         const openSheet = () => {
           const dim = el('div', 'dim');
@@ -113,9 +130,10 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
           sheet.setAttribute('role', 'dialog');
           sheet.setAttribute('aria-label', t('how'));
           const betting = seats.some(seat => partnerOf(seat) !== null);
-          const lines = ['how.hide', 'how.guess', ...(betting ? ['how.bet'] : []), two ? 'how.two' : 'how.call'];
-          const list = el('ul');
-          lines.forEach((key, i) => add(list, add(el('li'), faceSpan(i, 34), el('span', '', t(key)))));
+          const lines = [['how.hide', 'lock'], ['how.guess', 'thought'], ...(betting ? [['how.bet', 'heart']] : []),
+            [two ? 'how.two' : 'how.call', 'hand']];
+          const list = el('ol', 'how');
+          lines.forEach(([key, art]) => add(list, add(el('li'), drawn('span', '', icon(art)), el('span', '', t(key)))));
           add(sheet, el('h3', '', t('how')), list, button(screen, 'btn', t('how.done'), () => { dim.remove(); sheet.remove(); }));
           add(body, dim, sheet);
         };
@@ -149,7 +167,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     }
     const tag = el('span', 'tag tag--who');
     tag.setAttribute('aria-label', t('turn.label', { name: name(seat), n, total }));
-    return add(tag, faceSpan(seat, 24), el('span', '', String(n)));
+    return add(tag, faceSpan(seat, 24), el('span', '', part('turn.count', { n, total })));
   }
 
   /** Pass the phone before every private screen; then `next` paints it. */
@@ -157,7 +175,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
+        middle(body);
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
         add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
       },
@@ -211,8 +229,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: countTag(),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
-        add(body, faces(main, partner), head(t('partner.head', { name: name(partner), main: name(main) }), t('partner.sub')));
+        middle(body);
+        add(body, faces((...list) => endArt('heart', list), main, partner), head(t('partner.head', { name: name(partner), main: name(main) }), t('partner.sub')));
         add(foot, button(screen, 'btn', t('partner.button'), showNextGuess));
       },
     });
@@ -245,18 +263,13 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
-        add(body, drawn('div', 'art', face(faceName(partner), { width: 96 })),
-          head(t('bet.head', { name: name(partner) }), t('bet.sub')));
-        const tile = (art, key, right) => {
-          const node = button(screen, 'tile', '', () => {
-            state = bet(state, seat, right);
-            afterGuesser();
-          });
-          add(node, drawn('span', '', art), el('b', '', t(key)));
-          return node;
+        middle(body);
+        const send = right => () => {
+          state = bet(state, seat, right);
+          afterGuesser();
         };
-        add(body, add(el('div', 'two'), tile(CHECK, 'bet.yes', true), tile(CROSS, 'bet.no', false)));
+        add(body, faces(spotlight, partner), head(t('bet.head', { name: name(partner) }), t('bet.sub')),
+          add(el('div', 'two'), tile(screen, icon('heart', 84), 'bet.yes', send(true)), tile(screen, icon('question', 84), 'bet.no', send(false))));
       },
     });
   }
@@ -267,19 +280,14 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
+        middle(body);
         const send = call => {
           state = pick(state, call);
           showAnswer();
         };
         add(body, big(seat), head(two ? t('call.two', { name: name(others[0]) }) : t('call.head'), t('call.sub')));
         if (two) {
-          const tile = (art, key, call) => {
-            const node = button(screen, 'tile', '', () => send(call));
-            add(node, drawn('span', '', art), el('b', '', t(key)));
-            return node;
-          };
-          add(body, add(el('div', 'two'), tile(CHECK, 'call.right', true), tile(CROSS, 'call.wrong', false)));
+          add(body, add(el('div', 'two'), tile(screen, CHECK, 'call.right', () => send(true)), tile(screen, CROSS, 'call.wrong', () => send(false))));
           return;
         }
         let picked = null;
@@ -304,11 +312,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     });
   }
 
-  const votes = (list, text) => {
-    const box = el('div', 'votes');
-    add(box, ...list.map(seat => labelled(faceSpan(seat, 54), name(seat))), el('b', '', text));
-    return box;
-  };
+  const votes = (list, text, width) => add(el('div', 'votes'),
+    add(el('span', 'faces'), ...list.map(seat => labelled(faceSpan(seat, width), name(seat)))), el('b', '', text));
 
   /* Opens one more reveal; the third one (second without a partner) also scores the turn. */
   const open = () => { state = reveal(state); };
@@ -321,10 +326,10 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: countTag(),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
+        middle(body);
         const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
         add(body, big(turn.main), head(said, t('answer.sub', { name: name(turn.main) })));
-        add(body, result.right.length ? votes(result.right, t('right')) : el('p', 'say', t('answer.none')));
+        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));
         add(foot, turn.partner === null
           ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))
           : button(screen, 'btn', t('match.button'), () => showMatch(turn, result)));
@@ -340,20 +345,20 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: countTag(),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
-        add(body, faces(turn.main, turn.partner), head(t(result.matched ? 'match.yes' : 'match.no'),
+        middle(body);
+        add(body, faces((...list) => endArt(result.matched ? 'heart' : 'spark', list), turn.main, turn.partner), head(t(result.matched ? 'match.yes' : 'match.no'),
           t(choseKey, { name: name(turn.partner), option: option.replace(/[.!?]$/, '') })));
-        add(body, result.winners.length ? votes(result.winners, t('bet.won')) : el('p', 'say', t('bet.lost')));
+        add(body, result.winners.length ? votes(result.winners, t('bet.won'), 36) : el('p', 'say', t('bet.lost')));
         add(foot, button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result)));
       },
     });
   }
 
-  function tally(delta) {
+  function tally(delta, main) {
     const row = el('div', 'tally');
     row.setAttribute('style', `--n:${Math.min(4, seats.length)}`);
     for (const seat of seats) {
-      const cell = add(el('span', delta[seat] ? 'hot' : ''), faceSpan(seat, 40), el('small', '', name(seat)),
+      const cell = add(el('span', delta[seat] && seat === main ? 'hot' : ''), faceSpan(seat, 40), el('small', '', name(seat)),
         el('b', '', String(state.scores[seat])));
       if (delta[seat]) add(cell, el('em', '', `+${delta[seat]}`));
       add(row, cell);
@@ -368,12 +373,14 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     if (two) sub = t(!result.called ? 'called.sub.other' : result.call ? 'called.sub.right' : 'called.sub.wrong');
     else sub = t(result.called ? 'called.sub.pick' : 'called.sub.miss', { name: name(result.call) });
     const final = isOver(state);
+    const friend = two ? seats.find(seat => seat !== turn.main) : result.call;
     show({
       tag: countTag(),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
-        add(body, big(turn.main), head(result.called ? t('called.yes', { name: name(turn.main) }) : t('called.no'), sub),
-          tally(result.points));
+        middle(body);
+        add(body, result.called ? faces(party, turn.main, friend) : faces((...list) => endArt('spark', list), turn.main, friend),
+          head(result.called ? t('called.yes', { name: name(turn.main) }) : t('called.no'), sub),
+          tally(result.points, turn.main));
         const label = final ? t('final.button') : t('next.button', { name: name(currentTurn(state).main) });
         add(foot, button(screen, 'btn', label, final ? showPair : showMain));
       },
@@ -390,17 +397,18 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     if (today === null) sub = t('pair.none.sub', { main: name(main) });
     else if (agree) sub = t('pair.agree.sub');
     else if (partner !== null) sub = t('pair.partner', { name: name(partner) });
+    const cards = ending.cards?.(main) ?? 1;
     show({
-      title: t('pair.title', { name: name(main) }),
+      title: ending.pairTitle?.(main) ?? t('pair.title', { name: name(main) }),
       paint(body, foot, screen) {
-        body.className = 'body body--mid';
-        add(body, today === null ? big(main) : faces(main, today), head(title, sub));
-        if (ending.cards > 1) {
-          const dots = labelled(el('div', 'dots'), t('dots.label', { total: ending.cards, n: 1 }));
-          add(dots, ...Array.from({ length: ending.cards }, (_, i) => el('i', i ? '' : 'on')));
+        middle(body);
+        add(body, today === null ? big(main) : faces(equal, main, today), head(title, sub));
+        if (cards > 1) {
+          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
+          add(dots, ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on')));
           add(body, dots);
         }
-        add(foot, button(screen, 'btn', t('pair.button'), () => (ending.onNext ? ending.onNext(main, done) : done())));
+        add(foot, button(screen, 'btn', t('pair.button'), () => (ending.onNext ? ending.onNext(main, done, showPair) : done())));
       },
     });
   }
@@ -429,11 +437,13 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         if (partner !== null) add(words_, el('p', '', t('sum.said', { name: name(partner) })));
         add(page, whos, add(el('div', 'shead'), faceSpan(selected, 72), words_));
 
-        const boxTitle = text => add(el('h4'), drawn('span', '', prop('noticeCard', { width: 42, height: 32 })), el('span', '', text));
+        const box = add(el('section', 'box'),
+          add(el('h4'), drawn('span', '', prop('mindMatch', { width: 42, height: 32 })), el('span', '', t(partner === null ? 'title' : 'sum.box'))));
         if (partner !== null && today !== null) {
-          const side = (key, seat) => add(el('span'), el('small', '', t(key)), el('b', '', t('sum.pair', { a: name(selected), b: name(seat) })));
-          add(page, add(el('section', 'box'), add(el('div', 'duo'), side('sum.partner', partner), side('sum.today', today)),
-            el('p', 'say', agree ? t('sum.agree') : t('sum.differ', { name: name(partner) }))));
+          const side = (key, seat) => add(el('span'), add(el('span', 'close'), faceSpan(selected, 32), faceSpan(seat, 32)),
+            el('small', '', t(key)), el('b', '', t('sum.pair', { a: name(selected), b: name(seat) })));
+          add(box, add(el('div', 'duo'), side('sum.partner', partner), side('sum.today', today)),
+            el('p', 'say', agree ? t('sum.agree') : t('sum.differ', { name: name(partner) })));
         }
         const bars = el('div', 'bars');
         const most = Math.max(1, ...seats.map(seat => result.scores[seat]));
@@ -444,12 +454,16 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
             el('em', '', t('points', { n: result.scores[seat] }))));
         }
         const question = item(entry.question);
-        add(page, add(el('section', 'box'), boxTitle(question.text), el('p', 'say', question.options[entry.answer]),
-          el('h5', '', t('sum.score')), bars));
-        ending.paint?.(page, selected);
+        const row = add(el('li'), add(el('span', 'pic'), faceSpan(selected, 46)), add(el('span'),
+          el('small', '', question.text), el('strong', '', question.options[entry.answer].replace(/\.$/, ''))));
+        add(page, add(box, add(el('ul', 'rows'), row), el('h5', '', t('sum.score')), bars));
+        // What this game saw, said under the best fit of the shared block.
+        const missed = partner !== null && !entry.matched ? { seats: [partner], text: t('sum.missed') } : null;
+        ending.paint?.(page, selected, () => showSummary(selected), missed);
         add(body, page);
-        add(foot, button(screen, 'btn', t('sum.again'), showStart),
-          button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
+        add(foot, button(screen, 'btn', t('sum.again'), showStart), onDecide
+          ? button(screen, 'quiet', t('sum.decide'), onDecide)
+          : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
     });
   }
