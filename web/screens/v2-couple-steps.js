@@ -615,20 +615,28 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   let currentName = null;
   /** 지금 걸음이 서 있는 면 — 'friend'|'lover'|'work'|FACE_NONE(고르지 않는 길). 방의 「상대의 오늘 보기 ›」 왕복이 이 글자를 들고 나간다(0366 RB · 저장 0). */
   let drawnFace = null;
-  /* Friend chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.
-     Kept on this device under the friend face of the action store: the pair key it already has, gone the next day. */
-  const friendTalkOn = !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage());
-  let resumed = false;
-  const lastFriendPair = () => readAction('friend', when, null, stampOf(person, person.cal)).progress?.pairId ?? null;
-  const keepFriendPair = (pairId) => {
-    if (!friendTalkOn || lastFriendPair() === pairId) return;
-    try { setScene('friend', when, { progress: pairId ? { pairId } : null }, null, stampOf(person, person.cal)); } catch { /* storage blocked: the chat still stands */ }
+  /* Friend or lover chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.
+     Kept on this device under the friend face of the action store: the pair key it already has (and `lover`), gone the next day. */
+  const talkOn = {
+    friend: !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage()),
+    lover: !room && flag('v2LoverTalk') === true && getLanguage() === 'ko',
   };
-  const friendToday = () => {
-    const pairId = friendTalkOn ? lastFriendPair() : null;
-    if (typeof pairId !== 'string' || !readAction('couple', when, pairId, stampOf(person, person.cal)).talk) return null;
+  let resumed = null;                                   // face of the chat to reopen
+  const lastTalk = () => readAction('friend', when, null, stampOf(person, person.cal)).progress ?? null;
+  const keepTalkPair = (pairId, face) => {
+    if (!talkOn.friend && !talkOn.lover) return;
+    const last = lastTalk(), next = pairId ? { pairId, ...(face === 'lover' ? { face } : {}) } : null;
+    if ((last?.pairId ?? null) === pairId && (!pairId || last.face === next.face)) return;
+    try { setScene('friend', when, { progress: next }, null, stampOf(person, person.cal)); } catch { /* storage blocked: the chat still stands */ }
+  };
+  const talkToday = () => {
+    const { pairId, face = 'friend' } = lastTalk() || {};
+    if (!talkOn[face] || typeof pairId !== 'string') return null;
+    const record = readAction('couple', when, pairId, stampOf(person, person.cal));
+    if (!(face === 'lover' ? record.progress?.talk?.lover : record.talk)) return null;
     const mine = `p:${person.birth}`, [a, b] = pairId.split('|');
-    return a === mine || b === mine ? partnerFromSaved({ birth: (a === mine ? b : a).slice(2) }) : null;
+    const them = a === mine || b === mine ? partnerFromSaved({ birth: (a === mine ? b : a).slice(2) }) : null;
+    return them && { face, them };
   };
   /* ★★상대가 정해진 뒤의 길 하나 — 폼 제출과 주입(?p= · 두 사람 방)이 **같은 손**을 쓴다(0364 §3 DD 상대 주입).
      them = judgeCouple 이 받는 꼴(partnerOf · partnerFromSaved) · labels = 틀 라벨(나 · 상대). ⛔이 안에서 저장하는 것은
@@ -639,7 +647,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     currentName = labels.them;
     const again = resumed;                              // only the first start of this screen can be the kept chat
     const byItself = atMount;
-    resumed = false;
+    resumed = null;
     Promise.all([loadV2Pack(PACK), loadV2Pack('tarot'), loadV2Pack(ALT_PACK),
       /* 내일 예고 문장 팩 — 한국어만 · 두 사람 방 안에서는 안 쓴다. 못 실으면 그 한 줄만 빠진다. */
       !room ? loadTomorrowPack(getLanguage()) : null,
@@ -705,7 +713,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
         setRail(0, 0);
         setHeadChip(face);
         /* An unsure leap month is not kept in the pair key, so that pair is asked for again. */
-        keepFriendPair(face === 'friend' && them.birthCandidates === undefined ? pairId : null);
+        keepTalkPair(talkOn[face] && them.birthCandidates === undefined ? pairId : null, face);
         const paired = judgeCouple(person, them, when,
           { tarot: { spread: drawn.picks.spread, picks: drawn.picks.cards, face } });
         /* ★A(나)의 오늘 favor — 배지의 출처다(09장 §2 48행). ⛔상대()의 날이 아니다. */
@@ -859,7 +867,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       picker.appendChild(skip);
       /* ★★방 「상대의 오늘 보기 ›」 갔다 돌아왔다(0366 RB · 09장 §2-e 「상대 보기 = 이동」 — 돌아오면 떠난 자리) — 떠날 때 서 있던 면의
          걸음 ① 로 바로 선다(관계 고르기는 건너뛴다 · 머리 뒤로 = 관계 고르기 그대로). 면은 주소 · 저장 · 서버 어디에도 안 갔다(메모리 손). */
-      if (again) { draw('friend'); return; }
+      if (again) { draw(again); return; }
       if (entryEnabled) { draw(entry.face); return; }
       if (resumeFace !== undefined) { draw(resumeFace); return; }
       picker.hidden = false;
@@ -1073,9 +1081,10 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      양력 상대(후보 없음)는 칸에 생일을 채워 둔다 — 뒤로 가면 같은 사람이 든 칸(입력 보존 꼴 · 시 · 이름은 칸의 다시 채우기가 읽는다).
      ⛔저장 0(saveCallName · savePartnerHour 를 안 부른다). 이름은 틀 라벨뿐. */
   const injected = opts.partner && typeof opts.partner.birth === 'string' && opts.partner.birth ? opts.partner : null;
-  /* Today's friend chat stands first after a reload; an address that names another person or relation goes first. */
-  const last = initialFace === 'lover' ? null : friendToday();
-  resumed = !!last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined);
+  /* Today's friend or lover chat stands first after a reload; an address that names another person or relation goes first. */
+  const found = talkToday();
+  const last = found && (found.face === 'lover' ? !initialFace || initialFace === 'lover' : initialFace !== 'lover') ? found.them : null;
+  resumed = last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined) ? found.face : null;
   if (entryEnabled) {
     entry = coupleEntry({ face: resumed ? null : initialFace, onContinue: () => {
       if (injected) {
