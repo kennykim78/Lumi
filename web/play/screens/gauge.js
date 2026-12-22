@@ -193,7 +193,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
     return node;
   };
-  let resume = null;
+  let resume = null, over = false;
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = null, night = false, paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -211,7 +211,6 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
 
   function showStart() {
     const again = resume;
-    resume = null;
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -225,6 +224,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
         });
         add(foot, button(screen, 'btn', t('start.button'), () => {
           deal = dealScales(pack, turnCount(seats.length), { flags, storage, seed });
+          over = false;
           state = createGame({ players: seats, scales: deal.scales }, random);
           showHide();
         }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
@@ -557,6 +557,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
 
   /* Frame 118. */
   function showSummary(selected) {
+    over = true;
     const result = summary(state), { scale, match, agree } = partners(selected);
     const shown = match !== null && agree ? match : scale;
     const own = state.log.filter(entry => entry.main === selected);
@@ -600,7 +601,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
         ending.paint?.(page, selected, () => showSummary(selected),
           { seats: result.byPlayer[selected].best, text: t('sum.best.note') });
         add(body, page);
-        add(foot, button(screen, 'btn', t('sum.again'), showStart),
+        add(foot, button(screen, 'btn', t('sum.again'), fresh),
           onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
             : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
@@ -608,6 +609,15 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   }
 
   if (players.length < PLAYERS.min || players.length > PLAYERS.max) throw new RangeError('play gauge: 2 to 8 players');
+  /* From outside and from "once more" it is a new game. */
+  function fresh() { resume = null; showStart(); }
+  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
+  function reopen() {
+    if (!resume || over) return false;
+    showStart();
+    return true;
+  }
+
   showStart();
-  return { showStart };
+  return { showStart: fresh, reopen };
 }

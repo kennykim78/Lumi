@@ -447,3 +447,18 @@ test('flag on: the board offers the play in place of the old group talk', { skip
   await entry.waitFor({ state: 'visible' });
   assert.deepEqual(s.errors, []);
 });
+
+test('flag on: a paused game is still there after Back to the list', { skip }, async t => {
+  const s = await lobbyOfThree(t);
+  const again = s.page.locator('.play-root button', { hasText: '하던 놀이를 이어서 할게요' });
+  await sit(s.page, '눈치 한 장');
+  await tap(s.page, '카드를 받을게요!');
+  const turn = await s.page.locator('.play-root h3').textContent();
+  await s.page.click('.play-root .back');
+  await again.waitFor();
+  await s.page.click('.play-root .back');
+  await tap(s.page, '눈치 한 장');
+  await again.click();
+  assert.equal(await s.page.locator('.play-root h3').textContent(), turn);
+  assert.deepEqual(s.errors, []);
+});

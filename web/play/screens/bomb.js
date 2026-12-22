@@ -138,7 +138,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   /* burnt: ms of fuse already used; since: when it last began to burn, null while it stands still. */
   let round = null, question = '', burnt = 0, since = null, lastTick = 0;
   /* resume: the screen Back left, offered on frame 20; penalty: the one drawn this round. */
-  let resume = null, penalty = '';
+  let resume = null, penalty = '', over = false;
 
   ensureBombStyles(doc);
 
@@ -215,6 +215,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   function light() {
     resume = null;
     penalty = '';
+    over = false;
     round = createRound({ players: seats, starter: seats[0], pace }, random);
     burnt = 0;
     since = null;
@@ -385,6 +386,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
 
   /* Frame 29. */
   function showSummary(selected) {
+    over = true;
     const result = summary(round), record = result.byPlayer[selected], out = selected === round.loser;
     const paired = summary(round).byPlayer[round.loser].mostTo.length > 0;
     show(t('sum.title'), {
@@ -433,14 +435,22 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         add(sum, whos, shead, box);
         ending.paint?.(sum, selected, () => showSummary(selected), { seats: record.mostTo, text: t('sum.best.note') });
         add(body, sum);
-        add(foot, button(screen, 'btn', t('sum.again'), () => { resume = null; showStart(); }),
+        add(foot, button(screen, 'btn', t('sum.again'), fresh),
           onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
             : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
     });
   }
 
+  /* From outside and from "once more" it is a new game. */
+  function fresh() { resume = null; showStart(); }
+  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
+  function reopen() {
+    if (!resume || over) return false;
+    showStart();
+    return true;
+  }
+
   showStart();
-  /* From outside (the shared ending's "once more") it is a new game. */
-  return { showStart: () => { resume = null; showStart(); } };
+  return { showStart: fresh, reopen };
 }

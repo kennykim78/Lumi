@@ -47,7 +47,7 @@ const WALK = [
 function open({ count = 4, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), exits = [], backs = [];
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => exits.push(1) });
-  openNunchi({
+  const game = openNunchi({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })),
     random: () => 0.99, onBack: () => backs.push(1), ...options,
   });
@@ -59,7 +59,7 @@ function open({ count = 4, ...options } = {}) {
   const tap = label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); };
   const dom = () => root().all(() => true).map(n => [n.className, n.textContent, n.innerHTML, ...Object.values(n.attrs)].join(' ')).join('\n');
   return {
-    shell, exits, backs, cls, text, button, tap, buttons, dom,
+    game, shell, exits, backs, cls, text, button, tap, buttons, dom,
     heading: () => root().querySelector('h3')?.textContent,
     body: () => text(cls('body')[0]),
     primary: () => cls('btn')[0],
@@ -298,4 +298,22 @@ test('a pile with no star in it does not say stars are piled up', () => {
   assert.equal(s.heading(), '이번에는 모두 꽝!');
   assert.equal(s.button('별이 쌓인 판으로 갈게요!'), undefined);
   assert.ok(s.button('둘째 판으로 갈게요'));
+});
+
+test('opening again keeps only a paused game', () => {
+  const s = open({ count: 2 });
+  assert.equal(s.game.reopen(), false, 'nothing was left');
+  s.next();
+  s.back();
+  assert.equal(s.game.reopen(), true);
+  assert.ok(s.button('하던 놀이를 이어서 할게요'), 'still offered the second time');
+  s.tap('하던 놀이를 이어서 할게요');
+  for (let round = 0; round < 6; round++) {
+    ['지우', '서연'].forEach((name, seat) => turn(s, name, WALK[round][seat]));
+    while (!/차례예요/.test(s.heading()) && !s.cls('sum').length) s.next();
+  }
+  s.back();
+  assert.equal(s.game.reopen(), false, 'a finished game starts fresh');
+  s.game.showStart();
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });

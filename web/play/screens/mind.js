@@ -115,7 +115,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
     return node;
   };
-  let resume = null;
+  let resume = null, over = false;
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = null, paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -143,7 +143,6 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   /* Frames 145 and 146. */
   function showStart() {
     const again = resume;
-    resume = null;
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -170,6 +169,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       seed: Math.floor(random() * 0xffffffff), romance: flags.v2PlayRomance === true,
     });
     drawn_ = pickForMood(draw, mood, players.length);
+    over = false;
     state = createGame({
       players: seats,
       questions: drawn_.map(entry => ({ kind: entry.bucket, id: entry.n })),
@@ -441,6 +441,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   /* Frame 156. */
   function showSummary(selected) {
+    over = true;
     const result = summary(state);
     const { entry, partner, today, agree } = result.byPlayer[selected];
     show({
@@ -488,13 +489,22 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         ending.paint?.(page, selected, () => showSummary(selected),
           { ...(missed ?? {}), near: { seats: today !== null ? [today] : [], text: t('sum.hit') } });
         add(body, page);
-        add(foot, button(screen, 'btn', t('sum.again'), showStart), onDecide
+        add(foot, button(screen, 'btn', t('sum.again'), fresh), onDecide
           ? button(screen, 'quiet', t('sum.decide'), onDecide)
           : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
     });
   }
 
+  /* From outside and from "once more" it is a new game. */
+  function fresh() { resume = null; showStart(); }
+  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
+  function reopen() {
+    if (!resume || over) return false;
+    showStart();
+    return true;
+  }
+
   showStart();
-  return { showStart };
+  return { showStart: fresh, reopen };
 }

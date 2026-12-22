@@ -153,6 +153,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
     // Without cards to draw from, a game ends on its own page. An empty board must not be computed: it is cached.
     const canEnd = !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;
     let lobby = null;
+    /* One instance per game while this play is up, so a paused game is not lost on the way through the list. */
+    const kept = {};
     /** The two seats the board ranks highest (players with a birthday only), or null. */
     const bestPair = () => {
       const known = people.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
@@ -162,6 +164,10 @@ export function playEntry({ slot, room, flags, onInvite }) {
     };
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own) => setup => {
+      const key = JSON.stringify([setup.phones, setup.order, setup.mood, setup.close]);
+      const last = kept[openGame.name];
+      if (last?.key === key && last.game.reopen()) return;
+      last?.game.discard?.();
       let game = null, ending = {};
       if (canEnd) {
         const data = buildEnding({ room: { id }, players: people, date: todayISO(), packs: { board, fortune }, order: setup.order });
@@ -183,6 +189,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         shell: current, players: list, order: setup.order, flags, ending,
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
+      kept[openGame.name] = { key, game };
     };
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.

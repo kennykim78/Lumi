@@ -116,7 +116,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
     };
   };
 
-  let resume = null;
+  let resume = null, over = false;
   /** Back to the start page, which then offers this same screen again. */
   const leave = again => () => { resume = again; showStart(); };
 
@@ -138,7 +138,6 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   /* Frames 30 and 31. */
   function showStart() {
     const again = resume;
-    resume = null;
     shell.show({
       title: t('title'), tag: countTag(total), onBack,
       paint(body, foot, screen) {
@@ -172,6 +171,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   }
 
   function start() {
+    over = false;
     state = createGame({ players: seats, onePhone: true }, random);
     draw = createDraw({ pack, buckets: QUESTIONS, ...(storage && { storage }), ...(seed !== undefined && { seed }) });
     lines = createLines({ game: pack.game, storage, seed });
@@ -353,13 +353,22 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   function endNight() {
     openDay(kit, resolveNight(state, taps, random), {
       onNight(next) { state = next; startNight(); },
-      onOver: done => openMafiaEnd(kit, done, { ending, onOtherGame }),
+      onOver: done => { over = true; openMafiaEnd(kit, done, { ending, onOtherGame }); },
     });
   }
 
   const kit = { shell, pack, parts, t, p, seats, name, faceName, random, doc, el, drawn, add, labelled, head,
-    button, countTag, nameButton, noteIn, showTurn, showPass, showStart, leave, line: (bucket, items) => lines(bucket, items) };
+    button, countTag, nameButton, noteIn, showTurn, showPass, showStart: fresh, leave, line: (bucket, items) => lines(bucket, items) };
+
+  /* From outside and from "once more" it is a new game. */
+  function fresh() { resume = null; showStart(); }
+  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
+  function reopen() {
+    if (!resume || over) return false;
+    showStart();
+    return true;
+  }
 
   showStart();
-  return { showStart };
+  return { showStart: fresh, reopen };
 }
