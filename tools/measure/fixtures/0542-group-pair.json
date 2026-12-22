@@ -3,6 +3,18 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "          if (!scenarioPack) { mountWorkEntry(formHost, { ...entryCtx, loadFailed: true }, { onBack: goHome, onEditInfo: goSettings, onRetry: () => loadDrawers(true) }); return; }\n",
+        "          if (!scenarioPack) { showScenarioMissing(formHost, () => loadDrawers(true)); return; }\n"
+      ],
+      [
+        "    // Work drawers, fortune pack failed to load: say so with a retry instead of an empty result.\n    if (situation === 'work' && flag('v2Category4') === true && !pack.fragments.length) {\n      showScenarioMissing(resultSlot, () => doReveal(focusTags));\n      return;\n    }\n\n",
+        ""
+      ],
+      [
+        "      // Work result Back: drop r=1, or a reload jumps straight to the result again.\n      if (isWork) {\n        const q = new URLSearchParams(String(location.hash).split('?')[1] || '');\n        q.delete('r');\n        history.replaceState(null, '', `#/today?${q}`);\n      }\n",
+        ""
+      ],
+      [
         "    ask.hidden = true;\n",
         ""
       ],
@@ -715,7 +727,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "d13a9819c4c6ba1138a0e10df3d3d96f4c40ae880a7e36c98c1e0b51835962c0"
+    "afterSha256": "b0491515eaeb3e294815d42849622eeceaa5f9fac700529995e0e608af837be3"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -2627,6 +2639,10 @@
     "beforeSha256": "94f67c7bdbc14e6e5bd7a15dc6a2efd73a2921064bc16b17c038b39dcb0a63b9",
     "reverse": [
       [
+        "      if (!pack) {\n        /* One message with a retry (failed packs are not cached). The retry reads the form again while it stands. */\n        const missing = line('t-body', t('v2steps.packMissing'));\n        missing.setAttribute('role', 'alert');\n        const retry = document.createElement('button');\n        retry.type = 'button';\n        retry.className = 'btn btn--ghost tap';\n        retry.setAttribute('data-act', 'v2-pack-retry');\n        retry.textContent = t('common.retry');\n        retry.addEventListener('click', () => {\n          const go = form.hidden ? null : form.querySelector('.v2-skeleton__go');\n          if (go) { go.focus({ preventScroll: true }); go.click(); return; }\n          show(who, name);\n        });\n        out.replaceChildren(missing, retry);\n        retry.scrollIntoView?.({ block: 'center' });\n        return;\n      }\n",
+        "      if (!pack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }\n"
+      ],
+      [
         "\n      /* Keyboard: the form that had focus is hidden, so focus moves to the result line. */\n      if (keyed) {\n        const result = step.querySelector('.v2-step__signal0');\n        focusStepHeading(result);\n        result?.scrollIntoView?.({ block: 'nearest' });\n      }\n",
         ""
       ],
@@ -2639,7 +2655,7 @@
         "import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';\n"
       ]
     ],
-    "afterSha256": "e9fad7966db7d87d1a6727f63775975a13e8187b8002358ad0b52421df9f33b5"
+    "afterSha256": "698237b65d68b3a85f5dabe20ab9358539a0d2bbeae3f4dbccef5b860a8fb15a"
   },
   "web/screens/v2-room-view.js": {
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
@@ -3257,6 +3273,38 @@
     "beforeSha256": "1905852142fb6182e8c046d8c11d36ee3d670c59bd2743969bb768f56dc7fd2d",
     "reverse": [
       [
+        "  const retry = ctx?.loadFailed ? container.querySelector('[data-act=\"retry\"]') : null;\n  if (retry) {\n    retry.addEventListener('click', () => {\n      retry.disabled = true;\n      handlers.onRetry?.();\n    });\n    retry.focus?.();\n  }\n",
+        ""
+      ],
+      [
+        "            <div style=\"text-align:center;\"><h1 style=\"font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;\">${title}</h1>${intro}${help}</div>\n",
+        "            <div style=\"text-align:center;\"><h1 style=\"font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-0.02em;\">${title}</h1>${intro}<p class=\"t-body t-muted\" data-copy-help=\"${helpKey}\">${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p></div>\n"
+      ],
+      [
+        "          <div style=\"display:flex;align-items:center;justify-content:space-between;\"><button type=\"button\" data-act=\"back\" class=\"tap-hit\" aria-label=\"${t('common.back')}\" style=\"background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;\">‹</button><span style=\"font-size:13px;color:var(--color-text-muted);\">${drawerFrame ? t('home.four.work') : t('entry.work.tag')}</span><span style=\"width:18px;\"></span></div>\n",
+        "          <div style=\"display:flex;align-items:center;justify-content:space-between;\"><button type=\"button\" data-act=\"back\" class=\"tap-hit\" aria-label=\"${t('common.back')}\" style=\"background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;\">‹</button><span style=\"font-size:13px;color:var(--color-text-muted);\">${drawers ? t('home.four.work') : t('entry.work.tag')}</span><span style=\"width:18px;\"></span></div>\n"
+      ],
+      [
+        "  const intro = drawerFrame ? '' : `<div style=\"font-size:14px;color:var(--color-text-muted);line-height:1.5;\">${t('today.introWork')}</div>`;\n  const help = failed ? '' : `<p class=\"t-body t-muted\" data-copy-help=\"${helpKey}\">${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p>`;\n  const body = failed\n    ? `<p class=\"form-note\" role=\"alert\">${t('v2steps.packMissing')}</p>\n          <button type=\"button\" data-act=\"retry\" class=\"btn btn--primary tap\">${t('common.retry')}</button>`\n    : drawers\n",
+        "  const intro = drawers ? '' : `<div style=\"font-size:14px;color:var(--color-text-muted);line-height:1.5;\">${t('today.introWork')}</div>`;\n  const body = drawers\n"
+      ],
+      [
+        "  const failed = c.loadFailed === true; // drawer text did not load: same frame, message and retry\n  const drawers = !failed && Array.isArray(c.drawers) && c.drawers.length ? c.drawers : null;\n  const drawerFrame = failed || !!drawers;\n  const title = drawerFrame ? t('scenario.drawer.title') : t('entry.work.title');\n",
+        "  const drawers = Array.isArray(c.drawers) && c.drawers.length ? c.drawers : null;\n  const title = drawers ? t('scenario.drawer.title') : t('entry.work.title');\n"
+      ],
+      [
+        "              <button type=\"button\" class=\"act-reset\" data-role=\"face\" aria-expanded=\"false\" aria-controls=\"drawer-${esc(d.key)}\" style=\"width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;column-gap:clamp(6px,3.2vw,12px);min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;\"><span data-icon=\"${DRAWER_ICON[d.key]}\" aria-hidden=\"true\" style=\"flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);\"></span><span style=\"flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;\">${t(chip.labelKey)}</span><span aria-hidden=\"true\" style=\"flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);\"></span></button>\n",
+        "              <button type=\"button\" class=\"act-reset\" data-role=\"face\" aria-expanded=\"false\" aria-controls=\"drawer-${esc(d.key)}\" style=\"width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;\"><span data-icon=\"${DRAWER_ICON[d.key]}\" aria-hidden=\"true\" style=\"flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);\"></span><span style=\"flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;\">${t(chip.labelKey)}</span><span aria-hidden=\"true\" style=\"flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);\"></span></button>\n"
+      ],
+      [
+        "//   handlers = { onBack, onEditInfo, onSelectFocus(key, active, tags), onSubmit(tags), onRetry() }.\n",
+        "//   handlers = { onBack, onEditInfo, onSelectFocus(key, active, tags), onSubmit(tags) }.\n"
+      ],
+      [
+        "//   loadFailed   boolean drawer text failed to load: keeps the frame and back, shows message and retry\n",
+        ""
+      ],
+      [
         "      `<button type=\"button\" class=\"act-reset tap-hit\" data-focus=\"${ch.key}\" aria-pressed=\"false\" style=\"${CHIP_OFF}\">${t(ch.labelKey)}</button>`\n",
         "      `<span data-focus=\"${ch.key}\" role=\"button\" aria-pressed=\"false\" style=\"${CHIP_OFF}\">${t(ch.labelKey)}</span>`\n"
       ],
@@ -3265,7 +3313,7 @@
         "              <button type=\"button\" class=\"act-reset\" data-role=\"face\" aria-expanded=\"false\" aria-controls=\"drawer-${esc(d.key)}\" style=\"width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;\"><span data-icon=\"${DRAWER_ICON[d.key]}\" aria-hidden=\"true\" style=\"flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);\"></span><span style=\"flex:1;text-align:left;font-size:16px;font-weight:600;\">${t(chip.labelKey)}</span><span aria-hidden=\"true\" style=\"flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);\"></span></button>\n"
       ]
     ],
-    "afterSha256": "4babb4f01f732457ef0b846df0c2a0f8da2982bc77e1986a853a7cc9affd7089"
+    "afterSha256": "320448fba638fd6821305c97557cadf7d55147177292a38ee1eb711084c70d14"
   },
   "content/ko/_play/ideal-type.close.json": {
     "beforeSha256": "d0a230753c144e8bbbd9d6a15ed7789d86bd29f24b314ef813ccbbdff4fdcf96",
@@ -3589,6 +3637,14 @@
     "beforeSha256": "652eb2c386d1d50192a71ecb30a60b26a2393937230db7df25109cad9a535fb2",
     "reverse": [
       [
+        "  .play-root .head { flex-wrap: wrap; row-gap: 6px; }\n  .play-root .head h2:not(:last-child) { order: 1; flex-basis: 100%; }\n  .play-root .head .tag { margin-left: auto; }\n",
+        ""
+      ],
+      [
+        "/* Narrow phones: two columns would break the words letter by letter. Beside the back button and the header tag\n * the title would get two or three letters a line, so there it takes a row of its own under them. */\n",
+        "/* Narrow phones: two columns would break the words letter by letter. */\n"
+      ],
+      [
         "/* Narrow phones: two columns would break the words letter by letter. */\n@media (max-width: 300px) {\n  .play-root .luck { grid-template-columns: 1fr; }\n}\n\n",
         ""
       ],
@@ -3601,7 +3657,7 @@
         ""
       ]
     ],
-    "afterSha256": "60acec0d4274f6c7d5654bff9cf5deddeb500e7326c2231f55ad2a76628885d5"
+    "afterSha256": "d64fec5d5d344d704f6c63d58e21e41fe5aba214fee148b4400901dab19bba19"
   },
   "web/loverTalk.js": {
     "beforeSha256": "1ff11873df4ef7e42ca172fa26c729b46d7c2393d7e3ac05d915d4e554a73a72",
@@ -4437,6 +4493,10 @@
     "beforeSha256": "09da12b41e877114069c7a2be748c364e5e573475a0260599f9d40a945b5d96d",
     "reverse": [
       [
+        "      // no live role: the reason is private and must not be read out by itself\n      add(ask, el('p', '', text));\n",
+        "      const note = el('p', '', text);\n      note.setAttribute('role', 'status');\n      add(ask, note);\n"
+      ],
+      [
         "  return { showStart: fresh, reopen };\n",
         "  return { showStart };\n"
       ],
@@ -4557,7 +4617,7 @@
         ""
       ]
     ],
-    "afterSha256": "e32eceb8c572f3032973c357a32f7844dc1be18ab959546031aaae327475d533"
+    "afterSha256": "4a721e61eacad17e5fc06c346943886ea7dd3f75bb2cea9a8cf90e24d3599c86"
   },
   "web/play/screens/mind.js": {
     "beforeSha256": "3ff77f7aab5f2d2e0016246fbe7c4b04d234f979f0d80f432f65e5f48150dbdd",
@@ -5107,6 +5167,10 @@
     "beforeSha256": "c4d411bd87f1ed899ba011edec2fbd60842e64514773efaf35d6ae6cecb126dd",
     "reverse": [
       [
+        "  // The app root around us is aria-live=\"polite\": without this a screen reader reads a secret out by itself.\n  // Public changes (time up, result) are new screens, and their heading takes the focus.\n  root.setAttribute('aria-live', 'off');\n",
+        ""
+      ],
+      [
         "    root, show, cover, dispose, exit, countTag,\n",
         "    root, show, dispose, exit, countTag,\n"
       ],
@@ -5123,7 +5187,7 @@
         "  let current = null, onBack = null, disposed = false;\n"
       ]
     ],
-    "afterSha256": "6a8545fe64aa260a8675bdf24a2bb3a63addedc76d4aaf1d66575a68611bcb08"
+    "afterSha256": "02edbce85741fa84e30804011f5d028ceee0eea9c229c6fefc88f1709a24b113"
   },
   "web/screens/v2-lover-talk.js": {
     "beforeSha256": "b3cf092765856048bb385b08819b92a6ba53c6c63ea6f2f06d92f784cfe87db6",

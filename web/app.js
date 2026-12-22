@@ -2794,6 +2794,12 @@ function renderToday() {
     situation,
     onBack: () => {
       if (cta) cta.textContent = t('today.reveal');
+      // Work result Back: drop r=1, or a reload jumps straight to the result again.
+      if (isWork) {
+        const q = new URLSearchParams(String(location.hash).split('?')[1] || '');
+        q.delete('r');
+        history.replaceState(null, '', `#/today?${q}`);
+      }
     },
     bareResult: true,
   });
@@ -2889,6 +2895,12 @@ function renderToday() {
         //   (분기 안에서 await 하면 워터폴). 3b 는 이 값을 읽지 않으므로 렌더 바이트 동일.
         loadLeadPack(language),
       ]);
+
+    // Work drawers, fortune pack failed to load: say so with a retry instead of an empty result.
+    if (situation === 'work' && flag('v2Category4') === true && !pack.fragments.length) {
+      showScenarioMissing(resultSlot, () => doReveal(focusTags));
+      return;
+    }
 
     // 불변 #3(갱신): 데일리 시드 = hashSeed(birth:date) → memo 키도 birth 포함(생일 바뀌면 재계산).
     // WAVE B: 상황(situation)도 캐시 키·엔진 인자에 반영 → 같은 생일/날짜라도 상황별 완전 차등.
@@ -3194,7 +3206,7 @@ function renderToday() {
       // 플래그 v2Category4 — 서랍 속 문장은 결과 화면이 고르는 것과 같은 함수·같은 날짜로 뽑는다.
       if (flag('v2Category4') === true) {
         const loadDrawers = (retried) => loadScenarioPack(getLanguage()).then((scenarioPack) => {
-          if (!scenarioPack) { showScenarioMissing(formHost, () => loadDrawers(true)); return; }
+          if (!scenarioPack) { mountWorkEntry(formHost, { ...entryCtx, loadFailed: true }, { onBack: goHome, onEditInfo: goSettings, onRetry: () => loadDrawers(true) }); return; }
           const person = { birth: getSelfBirth() };
           const date = todayStr();
           const drawers = ['present', 'collab', 'decide', 'focus'].map((key) => {
