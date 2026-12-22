@@ -1059,3 +1059,26 @@ test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공�
   assert.deepEqual(await run({ share: fail('NotAllowedError') }), toasted);
   assert.deepEqual(await run({ writeFails: true }), { copied: [], said: [] });
 });
+
+test('host half: a failed step pack offers retry and keeps the invite', OPTS, () => withEnv(async () => {
+  const H = await device(HOST_SEED);
+  try {
+    let down = true;
+    await H.page.route('**/_v2/step.json', (route) => (down ? route.fulfill({ status: 500, body: '' }) : route.continue()));
+    await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await H.page.waitForSelector('[data-room-state="half"]');
+    const retry = H.page.locator('.v2-room__today [data-act="v2-pack-retry"]');
+    await retry.waitFor();
+    const code = await text(H.page, '[data-role="code"]');
+    down = false;
+    await retry.click();
+    await H.page.waitForFunction((missing) => {
+      const s = document.querySelector('.v2-room__today-signal').textContent;
+      return s.length > 0 && s !== missing;
+    }, KO.v2steps.packMissing);
+    assert.equal(await retry.count(), 0);
+    assert.deepEqual(await text(H.page, '[data-role="code"]'), code, 'the same room stays');
+    assert.equal(await H.page.evaluate(() => document.activeElement !== document.body), true, 'focus is not lost');
+    assert.deepEqual(H.errors, []);
+  } finally { await H.ctx.close(); }
+}));

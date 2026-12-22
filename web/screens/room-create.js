@@ -41,7 +41,9 @@ function esc(v) {
 export function roomCreateHtml(ctx) {
   const c = ctx || {};
   const nickname = c.hostName != null && c.hostName !== '' ? esc(c.hostName) : t('birth.nicknameShort');
+  // The "room is gone" notice sits above this full-bleed screen; drop the pull-up so it is not covered.
   return `<div class="room-create" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+        <style>#app .form-note[role="alert"] + .screen-bleed:has(> .room-create) { margin-top: 0; }</style>
         <div class="room-create__head" style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:30px 24px 8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;"><button type="button" data-act="back" class="tap-hit" aria-label="${t('common.back')}" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:24px;color:var(--color-text-muted);line-height:1;cursor:pointer;">‹</button><span style="font-size:13px;color:var(--party-muted-text);font-weight:600;">${t('party.title')}</span><span style="width:18px;"></span></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;">
@@ -52,10 +54,10 @@ export function roomCreateHtml(ctx) {
         <div class="room-create__body" style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:16px;">
           <div>
             <div style="font-size:13px;color:var(--color-text-muted);margin-bottom:9px;">${t('settings.myInfo')}</div>
-            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:13px;">
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:13px;">
               <div style="width:40px;height:40px;border-radius:50%;background:var(--token-mid-bg);color:var(--home-hero-cta-bg);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:none;">${esc(c.hostInitial)}</div>
-              <div style="flex:1;min-width:0;overflow-wrap:anywhere;"><div style="font-size:15px;font-weight:600;">${esc(c.hostName)} <span style="font-size:12px;color:var(--party-muted-text);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;">${t('party.hostBadge')}</span></div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.hostBirth)}</div></div>
-              <button type="button" data-act="editInfo" class="tap-hit" style="background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;">${t('common.edit')}</button>
+              <div style="flex:1 1 90px;min-width:0;overflow-wrap:anywhere;"><div style="font-size:15px;font-weight:600;">${esc(c.hostName)} <span style="font-size:12px;color:var(--party-muted-text);background:var(--situation-party);padding:2px 8px;border-radius:999px;font-weight:600;margin-left:2px;">${t('party.hostBadge')}</span></div><div style="font-size:13px;color:var(--color-text-muted);margin-top:1px;">${esc(c.hostBirth)}</div></div>
+              <button type="button" data-act="editInfo" class="tap-hit" style="min-width:44px;min-height:44px;margin:0 0 0 auto;background:none;border:none;padding:0;font:inherit;color:inherit;text-align:center;font-size:13px;color:var(--home-hero-cta-bg);font-weight:600;cursor:pointer;">${t('common.edit')}</button>
             </div>
           </div>
           <div>

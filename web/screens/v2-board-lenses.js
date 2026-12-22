@@ -382,9 +382,22 @@ export function renderV2BoardLenses(person, when) {
       ...births.map((b, i) => callNameOf(b) || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];
     Promise.all([loadV2Pack(PACK), loadV2Pack(BOARD_PACK)]).then(([pack, boardPack]) => {
       out.replaceChildren();
-      form.hidden = true;
       out.hidden = false;
-      if (!pack || !boardPack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
+      if (!pack || !boardPack) {
+        /* The form stays with its input; retry presses its button again (failed packs are not cached). */
+        const missing = line('t-body', t('v2steps.packMissing'));
+        missing.setAttribute('role', 'alert');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn--ghost tap';
+        retry.setAttribute('data-act', 'v2-pack-retry');
+        retry.textContent = t('common.retry');
+        retry.addEventListener('click', () => { go.focus({ preventScroll: true }); go.click(); });
+        out.append(missing, retry);
+        retry.scrollIntoView?.({ block: 'center' });
+        return;
+      }
+      form.hidden = true;
       /* ★나를 0 번으로 — 「내가 주는 쪽」이 나를 가리키려면 입력 순의 첫째가 나여야 한다. */
       const people = [boardMe(person), ...births.map((birth) => ({ birth }))];
       /* ★★**계산은 여기서 한 번**이다(0311 §5 4 · 헌법 5-b 액션 무관) — 아래 렌즈 버튼은 **이미 난 값**을

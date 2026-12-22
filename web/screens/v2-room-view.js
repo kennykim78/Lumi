@@ -133,9 +133,29 @@ export function hostHalfView({ me, day, today, code, roomId, onBack }) {
   const sig = line('v2-room__today-signal', '');
   card.appendChild(sig);
   root.appendChild(card);
-  loadV2Pack(PACK).then((pack) => {
-    sig.textContent = pack ? signal0Of(pack, me, day) : t('v2steps.packMissing');
-  }).catch(() => { sig.textContent = t('v2steps.packMissing'); });
+  /* A failed read keeps the room as it is and offers a retry inside this card (failed packs are not cached). */
+  const offerRetry = () => {
+    sig.textContent = t('v2steps.packMissing');
+    sig.setAttribute('role', 'alert');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn--ghost tap';
+    retry.setAttribute('data-act', 'v2-pack-retry');
+    retry.textContent = t('common.retry');
+    retry.addEventListener('click', () => {
+      retry.remove();
+      sig.removeAttribute('role');
+      sig.tabIndex = -1;                                  // the button is gone, so focus stays on its line
+      sig.focus({ preventScroll: true });
+      loadSignal();
+    });
+    card.appendChild(retry);
+  };
+  const loadSignal = () => loadV2Pack(PACK).then((pack) => {
+    if (!pack) { offerRetry(); return; }
+    sig.textContent = signal0Of(pack, me, day);
+  }).catch(offerRetry);
+  loadSignal();
 
   root.appendChild(line('v2-room__locked', t('v2room.locked')));
   root.appendChild(line('v2-room__q', t('v2room.inviteQ')));
