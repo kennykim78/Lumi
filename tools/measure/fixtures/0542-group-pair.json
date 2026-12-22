@@ -841,6 +841,102 @@
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
     "reverse": [
       [
+        "      if (root.hidden) return;\n      paint();\n      // A reopened talk starts where it stopped; the earlier turns are above.\n      if (state.step !== 'topic') active.children[0]?.scrollIntoView?.({ block: 'start' });\n",
+        "      if (!root.hidden) paint();\n"
+      ],
+      [
+        "        if (state.card) prompt = part('rc41-read-title');\n",
+        "        // Card and name share one tinted frame, under this talk's own position name.\n        const part = cls => Array.from(reader.children).find(node => String(node.className).split(' ').includes(cls));\n        part('rc41-read-title').textContent = copy(POSITION_COPY[state.card]);\n        const name = part('rc41-name'); reader.removeChild(name); part('rc41-flip').appendChild(name);\n"
+      ],
+      [
+        "        const { reader, part } = cardTurn(state.card, {\n",
+        "        const reader = readingView(reading.cards, state.card, {\n"
+      ],
+      [
+        "          const reply = bubble(toolReply(reaction), active);\n",
+        "          const parts = [];\n          if (tool.id === 'dice') parts.push(rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(reaction.branch) }), copy('tool.diceFixed'));\n          if (todayToolSignal(reaction) !== reaction.interp) parts.push(copy('tool.signal', { signal: todayToolSignal(reaction) }));\n          parts.push(reaction.interp);\n          const reply = bubble(parts.join(' '), active);\n"
+      ],
+      [
+        "        host.appendChild(toolEcho(state));\n",
+        "        host.appendChild(line(copy(state.topic ? 'tool.echo' : 'tool.echoDay', { topic: state.topic ? t(TOPIC_KEYS[state.topic]) : '' }), 'v2-talk__tool-echo'));\n"
+      ],
+      [
+        "      // From the second card on, the card question is already part of the conversation above.\n      if (state.step !== 'tool' && !(state.step === 'read' && state.card)) prompt = bubble(t(PROMPT_KEYS[state.step]), active);\n",
+        "      if (state.again) bubble(copy('again.intro'));\n      else {\n        bubble(copy(model.opening, { slot: slotName(model.best) }));\n        if (!current.picks && state.step === 'topic') askAboutTodo();\n      }\n      // Earlier questions stay above their answers, as in a real conversation.\n      if (state.topic) { bubble(t('v2talk.topicQuestion')); mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[state.topic]) })); bubble(copy(`echo.${state.topic}`)); }\n      if (state.slot) { bubble(t('v2talk.whenQuestion')); mine(rc41Text('v2talk.whenReply', { slot: slotName(state.slot) })); bubble(copy(`slot.${model.level}`, { slot: slotName(state.slot) })); }\n      if (['tool', 'shuffle', 'pick', 'read'].includes(state.step)) { bubble(t('v2talk.sizeQuestion')); mine(state.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: state.size })); }\n      if (state.shuffled && ['pick', 'read'].includes(state.step)) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }\n      if (state.step === 'read' && (state.picked || state.auto)) { bubble(t('v2talk.pickQuestion')); mine(state.auto ? t('v2talk.openForMe') : copy('pick.done')); }\n      const promptKeys = { topic: 'v2talk.topicQuestion', when: 'v2talk.whenQuestion', size: 'v2talk.sizeQuestion', shuffle: 'v2talk.shuffleQuestion', pick: 'v2talk.pickQuestion', read: 'v2talk.readQuestion' };\n      if (state.step !== 'tool') prompt = bubble(t(promptKeys[state.step]), active);\n"
+      ],
+      [
+        "    conversation(state.step);\n",
+        ""
+      ],
+      [
+        "  const passed = (step, question) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(question);\n  // The questions of one round as they were answered. \"See now\" ends them where it was pressed.\n  function said(round, step) {\n    const cut = round.skippedAt;\n    const model = talkRules({ ...round, tone: state.tone }, daily);\n    if (round.topic) { bubble(t('v2talk.topicQuestion')); mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[round.topic]) })); bubble(copy(`echo.${round.topic}`)); }\n    if (round.slot) { bubble(t('v2talk.whenQuestion')); mine(rc41Text('v2talk.whenReply', { slot: slotName(round.slot) })); bubble(copy(`slot.${model.level}`, { slot: slotName(round.slot) })); }\n    if (['topic', 'when', 'size'].includes(cut)) { bubble(t(PROMPT_KEYS[cut])); mine(t('v2talk.seeNow')); }\n    else if (passed(step, 'size')) { bubble(t('v2talk.sizeQuestion')); mine(round.size === null ? t('v2talk.sizeSkipReply') : rc41Text('v2talk.sizeReply', { size: round.size })); }\n  }\n  // The tool, shuffle and pick turns happen once, in the first round.\n  function handled(round, step) {\n    const cut = round.skippedAt;\n    // \"See now\" on a question jumps to the cards: the tool and the shuffle never appeared.\n    const jumped = ['topic', 'when', 'size'].includes(cut);\n    const opened = todayToolOpened(record(), tool?.id);\n    if (!jumped && passed(step, 'tool')) {\n      bubble(copy('tool.handover', { tool: todayToolName(tool.id) }));\n      if (opened) {\n        // The opened tool stays on the screen, showing what it showed.\n        const host = line('', 'v2-talk__tool', 'div'); host.setAttribute('inert', ''); history.appendChild(host);\n        host.appendChild(toolEcho(round));\n        tool.mount(host, () => {}).react.hidden = true;\n        bubble(toolReply(tool.reaction));\n      }\n      if (cut === 'tool') { mine(t('v2talk.seeNow')); return; }\n      mine(copy(opened ? 'tool.continue' : 'tool.skip'));\n    }\n    if (cut === 'shuffle') { bubble(t('v2talk.shuffleQuestion')); mine(t('v2talk.seeNow')); }\n    else if (state.shuffled && passed(step, 'shuffle')) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }\n    if (passed(step, 'pick') && (state.picked || state.auto)) { bubble(t('v2talk.pickQuestion')); mine(state.auto ? t('v2talk.openForMe') : copy('pick.done')); }\n  }\n  // Card turns already opened: all three on the result, unless \"see now\" cut them short.\n  function turned(step) {\n    if (!reading || !['read', 'result'].includes(step)) return;\n    const count = step === 'result' && !state.cutRead ? 3 : state.card;\n    if (step === 'result' || count) bubble(t('v2talk.readQuestion'));\n    for (let index = 0; index < count; index += 1) {\n      const { reader, part } = cardTurn(index, { animate: false, onNext: () => {}, onReady: () => {} });\n      reader.removeChild(part('rc41-next-card'));\n      history.appendChild(reader);\n      mine(t(index === 2 ? 'v2talk.showResult' : 'v2steps.rc41.nextCard'));\n    }\n    if (step === 'result' && state.cutRead) mine(t('v2talk.seeNow'));\n  }\n  function cardTurn(index, options) {\n    const reader = readingView(reading.cards, index, options);\n    // Card and name share one tinted frame, under this talk's own position name.\n    const part = cls => Array.from(reader.children).find(node => String(node.className).split(' ').includes(cls));\n    part('rc41-read-title').textContent = copy(POSITION_COPY[index]);\n    const name = part('rc41-name'); reader.removeChild(name); part('rc41-flip').appendChild(name);\n    return { reader, part };\n  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolReply(reaction) {\n    const parts = [];\n    if (tool.id === 'dice') parts.push(rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(reaction.branch) }), copy('tool.diceFixed'));\n    if (todayToolSignal(reaction) !== reaction.interp) parts.push(copy('tool.signal', { signal: todayToolSignal(reaction) }));\n    parts.push(reaction.interp);\n    return parts.join(' ');\n  }\n  // Everything said before the current step, rebuilt from the saved state (also after a reload).\n  function conversation(step) {\n    const current = record();\n    const rounds = [...(state.past || []), state];\n    bubble(copy(talkRules(rounds[0], daily).opening, { slot: slotName(talkRules(rounds[0], daily).best) }));\n    if (state.asked) {\n      const { answer, topic, index, card } = state.asked;\n      const todo = card ? cardPack?.cards[card]?.todo[index] : copy(`todo.${topic}.${index + 1}`);\n      if (todo) { bubble(copy('ask.question', { todo })); mine(t(ASK_KEYS[answer])); bubble(copy(`ask.${answer}`)); }\n    } else if (!current.picks && step === 'topic' && !state.again) askAboutTodo();\n    rounds.forEach((round, i) => {\n      const live = i === rounds.length - 1;\n      if (i) { mine(t('v2talk.again')); bubble(copy('again.intro')); }\n      else if (state.again && live) bubble(copy('again.intro'));\n      const at = live ? step : 'result';\n      said(round, at);\n      // A later round keeps the cards of the first one.\n      if (!i && !(state.again && live)) { handled(round, at); turned(at); }\n      if (!live) result(talkRules({ ...round, tone: state.tone }, daily, reading?.agree || 'open'), round, true);\n    });\n  }\n",
+        ""
+      ],
+      [
+        "    active.appendChild(button(t('v2talk.again'), () => {\n      const { topic, slot, size, todo, skippedAt } = state;\n      advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null,\n        past: [...(state.past || []), { topic, slot, size, todo, skippedAt }] });\n    }, 'btn btn--line v2-talk__again'));\n",
+        "    active.appendChild(button(t('v2talk.again'), () => advance('topic', { again: true, topic: null, slot: null, size: null, todo: null }), 'btn btn--line v2-talk__again'));\n"
+      ],
+      [
+        "    if (past) { history.appendChild(result); return; }\n",
+        ""
+      ],
+      [
+        "        else if (name === 'todo') todoList(block, round);\n",
+        "        else if (name === 'todo') todoList(block);\n"
+      ],
+      [
+        "        const label = name === 'answer' && !round.topic ?'v2talk.answerDay' : LABEL_KEYS[name];\n",
+        "        const label = name === 'answer' && !state.topic ? 'v2talk.answerDay' : LABEL_KEYS[name];\n"
+      ],
+      [
+        "      why: round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),\n",
+        "      why: state.topic ? copy(model.why, { topic: t(TOPIC_KEYS[state.topic]), slot: state.slot ? slotName(state.slot) : t('v2talk.allDay') }) : copy('why.none'),\n"
+      ],
+      [
+        "      reason: `${round.topic ?`${copy(model.day)} ` : ''}${copy(model.join)} ${reading.cards[0].meaning}`,\n",
+        "      reason: `${state.topic ? `${copy(model.day)} ` : ''}${copy(model.join)} ${reading.cards[0].meaning}`,\n"
+      ],
+      [
+        "    if (past) result.setAttribute('inert', '');\n",
+        ""
+      ],
+      [
+        "  // A past round (before \"read again\") stays in the conversation and takes no input.\n  function result(model, round = state, past = false) {\n",
+        "  function result(model) {\n"
+      ],
+      [
+        "        state.asked = { answer, topic: last.topic, index: last.index, card: last.card }; persist();\n",
+        ""
+      ],
+      [
+        "    for (const [answer, label] of Object.entries(ASK_KEYS)) {\n",
+        "    for (const [answer, label] of [['done', 'v2talk.askDone'], ['notYet', 'v2talk.askNotYet']]) {\n"
+      ],
+      [
+        "      choice.setAttribute('data-todo', String(index)); choice.setAttribute('aria-pressed', String(round.todo === index));\n",
+        "      choice.setAttribute('data-todo', String(index)); choice.setAttribute('aria-pressed', String(state.todo === index));\n"
+      ],
+      [
+        "    const note = line(round.todo === null ? '' : copy('todo.kept')); note.setAttribute('role', 'status');\n",
+        "    const note = line(state.todo === null ? '' : copy('todo.kept')); note.setAttribute('role', 'status');\n"
+      ],
+      [
+        "  function todoList(parent, round) {\n    const topic = round.topic || 'none';\n",
+        "  function todoList(parent) {\n    const topic = state.topic || 'none';\n"
+      ],
+      [
+        "  const skip = button(t('v2talk.seeNow'), () => {\n    if (!pack) { legacy(); return; }\n    advance(record().picks ? 'result' : 'pick', state.step === 'read' ? { cutRead: true } : { skippedAt: state.step });\n  }, 'btn btn--ghost v2-talk__skip');\n",
+        "  const skip = button(t('v2talk.seeNow'), () => (pack ? advance(record().picks ? 'result' : 'pick') : legacy()), 'btn btn--ghost v2-talk__skip');\n"
+      ],
+      [
+        ".v2-talk__active > *, .v2-talk__result { scroll-margin-top:80px; }\n.v2-talk__history > .v2-talk__result { opacity:.75; }\n",
+        ""
+      ],
+      [
+        "const ASK_KEYS = { done: 'v2talk.askDone', notYet: 'v2talk.askNotYet' };\nconst PROMPT_KEYS = { topic: 'v2talk.topicQuestion', when: 'v2talk.whenQuestion', size: 'v2talk.sizeQuestion', shuffle: 'v2talk.shuffleQuestion', pick: 'v2talk.pickQuestion', read: 'v2talk.readQuestion' };\n// Order of the questions, to tell which ones are behind the current step.\nconst STEP_ORDER = ['topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result'];\n\n",
+        ""
+      ],
+      [
         "      const heading = prompt || active.querySelector('.t-h2') || focusTarget;\n",
         "      const heading = active.querySelector('.t-h2') || focusTarget;\n"
       ],
@@ -1045,7 +1141,7 @@
         "active.appendChild(mounted.toNext); }\n"
       ]
     ],
-    "afterSha256": "8d29d69d83eb52debcf74727387e345bfd8442a76a43b483e7a69ae4755b04f2"
+    "afterSha256": "b2b92de1002637fa5d2034abe2eb341875d5bf5ab4d91bd3553d816c4208cf8d"
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",

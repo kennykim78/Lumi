@@ -40,6 +40,11 @@ export function talkRules(answers, daily, agree = 'open') {
   };
 }
 
+/** The question at which "see now" was pressed, if it was. */
+function saidSoFar(state) {
+  return ['topic', 'when', 'size', 'tool', 'shuffle'].includes(state.skippedAt) ? { skippedAt: state.skippedAt } : {};
+}
+
 /** Only presentation fields survive restoration; old card records remain the authority. */
 export function restoreTalk(saved, record, tone, timeline) {
   const state = saved && typeof saved === 'object' ? saved : {};
@@ -56,6 +61,23 @@ export function restoreTalk(saved, record, tone, timeline) {
   // Cards chosen in the fan but not confirmed yet. Only the fan reads them.
   const staged = Array.isArray(state.staged) ? [...new Set(state.staged)].filter(n => Number.isInteger(n) && n >= 0 && n <= 6).slice(0, 3) : [];
   if (staged.length) result.staged = staged;
+  // What the conversation above the result is rebuilt from.
+  Object.assign(result, saidSoFar(state));
+  if (state.shuffled === true) result.shuffled = true;
+  if (state.picked === true) result.picked = true;
+  if (state.auto === true) result.auto = true;
+  if (state.cutRead === true) result.cutRead = true;
+  const asked = state.asked;
+  if (asked && ['done', 'notYet'].includes(asked.answer) && [0, 1, 2].includes(asked.index)) result.asked = asked;
+  // Earlier rounds of "read again with another worry".
+  const past = (Array.isArray(state.past) ? state.past : []).filter(round => round && typeof round === 'object').slice(-6).map(round => ({
+    topic: TALK_TOPICS.includes(round.topic) ? round.topic : null,
+    slot: timeline.some(item => item.slot === round.slot) ? round.slot : null,
+    size: Number.isInteger(round.size) && round.size >= 1 && round.size <= 5 ? round.size : null,
+    todo: [0, 1, 2].includes(round.todo) ? round.todo : null,
+    ...saidSoFar(round),
+  }));
+  if (past.length) result.past = past;
   if (!result.step) result.step = record.picks ? (record.progress?.step === 4 ? 'legacy' : 'read') : 'topic';
   // Reading again for another worry keeps the three cards and asks only the questions.
   const asking = result.again && ['topic', 'when', 'size'].includes(result.step);

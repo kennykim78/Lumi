@@ -162,7 +162,7 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.equal(attr(talk(root),'data-tone','gentle'),null,'no tone question before the result');
   const meanings=[];
   ctx.mock.timers.enable({apis:['setTimeout']}); questions(root,{size:true});
-  finish(root,ctx,()=>meanings.push(one(talk(root),'v2-step__mean').textContent));
+  finish(root,ctx,()=>meanings.push(one(one(talk(root),'v2-talk__active'),'v2-step__mean').textContent));
   assert.equal(step(root),'result'); assert.equal(scene().talk.step,'result');
   assert.deepEqual(scene().picks.cards,deckOrder('p:1990-05-17',when).slice(0,3));
   const trace=judgeToday({...person,when},{tarot:{spread:'today-3',picks:scene().picks.cards}});
@@ -202,7 +202,7 @@ test('every question, slider value and read index resumes; complete revisit show
   one(talk(root),'v2-talk__auto').click(); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click();
   ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'read'); assert.equal(scene().talk.card,1);
   ctx.mock.timers.enable({apis:['setTimeout']}); one(talk(root),'rc41-next-card').click(); ctx.mock.timers.tick(3000); one(talk(root),'v2-talk__done').click();
-  ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'result'); assert.equal(one(talk(root),'v2-talk__history').children.length,0);
+  ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'result'); assert.ok(one(talk(root),'v2-talk__history').children.length>0);
   assert.equal(step(await mount('2026-01-03')),'topic');
 });
 
@@ -337,6 +337,45 @@ test('reading again for another worry keeps the three cards and survives a reloa
   attr(talk(root),'data-topic','money').click(); root=await mount(); assert.equal(step(root),'when');
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.topic,'money');
+});
+
+test('every earlier turn stays above the result, also after a reload and a second worry',async ctx=>{
+  await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']});
+  const history=()=>one(talk(root),'v2-talk__history');
+  const mineSaid=()=>history().all(n=>has(n,'v2-talk__me')).map(n=>n.textContent);
+  attr(talk(root),'data-topic','work').click();
+  attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click();
+  one(talk(root),'btn--primary').click();
+  one(talk(root),'v2-step__act').click(); ctx.mock.timers.tick(3000);
+  const reaction=attr(talk(root),'data-tool-reaction','dice').textContent;
+  one(talk(root),'v2-talk__tool-next').click(); shuffle(root);
+  const before=history().textContent;
+  finish(root,ctx);
+  const whole=history().textContent, said=mineSaid();
+  assert.ok(whole.startsWith(before),'what was on screen before the cards is still there');
+  assert.ok(whole.includes(reaction),'tool reply');
+  assert.ok(history().all(n=>has(n,'rc41-reader')).length===3,'three card turns');
+  assert.equal(history().all(n=>has(n,'rc41-next-card')).length,0);
+  assert.ok(said.includes(t('v2talk.showResult')));
+  ctx.mock.timers.reset(); root=await mount();
+  assert.equal(step(root),'result'); assert.deepEqual(mineSaid(),said); assert.ok(history().textContent.includes(reaction));
+  // Another worry: the first conversation and its result stay above the new one.
+  one(talk(root),'v2-talk__again').click();
+  assert.deepEqual(mineSaid().slice(0,said.length),said); assert.ok(one(history(),'v2-talk__result'));
+  attr(talk(root),'data-topic','money').click();
+  attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
+  root=await mount(); assert.equal(step(root),'result');
+  assert.deepEqual(mineSaid().slice(0,said.length),said); assert.ok(mineSaid().includes(t('v2talk.again')));
+  assert.equal(history().all(n=>has(n,'v2-talk__result')).length,1);
+});
+
+test('see now keeps what was already said',async()=>{
+  await env(); let root=await mount();
+  attr(talk(root),'data-topic','work').click(); one(talk(root),'v2-talk__skip').click();
+  root=await mount(); assert.equal(step(root),'pick');
+  const text=one(talk(root),'v2-talk__history').textContent;
+  for(const key of ['v2talk.topicQuestion','v2talk.whenQuestion','v2talk.seeNow']) assert.ok(text.includes(t(key)),key);
+  assert.doesNotMatch(text,new RegExp(t('v2talk.sizeSkipReply')));
 });
 
 test('a saved tone is the initial choice in the result',async ctx=>{
