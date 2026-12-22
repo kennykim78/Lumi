@@ -484,6 +484,13 @@ test('frames 56-58: roles, the pair and the results; guesses of those who are ou
   assert.equal(s.text(s.cls('tl')[0]), ['첫째 날 밤', '모두 무사했어요', '둘째 날 낮', '아무도 의심받지 않았어요',
     '둘째 날 밤', `${c1} 님이 사라졌어요`, '셋째 날 낮', `마피아 ${m1} 님을 잡았어요`,
     '셋째 날 밤', `${detective} 님이 사라졌어요`, '넷째 날 낮', `마피아 ${m2} 님도 잡았어요`].join('|'));
+  // the mark is the seat of the "doubted most" row, for each player whose page is opened
+  for (let seat = 0; seat < names.length; seat++) {
+    s.cls('whos')[0].children[seat].click();
+    const shown = /(?:^|\|)가장 많이 의심한 분\|([^|]+) 님/.exec(s.body());
+    assert.equal(seen.at(-1)[2].doubt, shown ? names.indexOf(shown[1]) : null, `doubt of seat ${seat}`);
+  }
+  assert.ok(seen.some(([kind, , mark]) => kind === 'paint' && mark.doubt !== null));
   s.cls('whos')[0].children[names.indexOf(c1)].click();
   assert.match(s.body(), new RegExp(`나간 뒤에 마피아로 고른 분\\|${m2} 님\\|딱 맞혔어요. 복수 성공이에요!`));
   assert.match(s.body(), new RegExp(`${c1} 님은 시민이었어요`));
