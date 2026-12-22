@@ -1,7 +1,7 @@
 // Exam chat with the pencil roll, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
 import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
-import { text, button, scoreBars } from '../ui/talkQuestions.js';
+import { text, button, scoreBars, TALK_WOOD } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
 
@@ -16,26 +16,28 @@ const RADIUS = 36; // half the width of the pencil seen from above
 
 // The pencil and the desk are mixed from existing tokens; no new colours.
 const STYLES = `
-.talk-pencil { --talk-body:color-mix(in srgb, var(--token-mid-fg) 55%, var(--color-surface)); --talk-wood:color-mix(in srgb, var(--token-mid-fg) 28%, var(--color-surface)); --talk-eraser:color-mix(in srgb, var(--mascot-sun-cheek) 55%, var(--color-surface)); --talk-metal:var(--mascot-block-body); --talk-lead:var(--color-text); }
+.talk-pencil { ${TALK_WOOD} --talk-body:var(--board-flip-confetti-yellow); --talk-body-light:color-mix(in srgb, var(--talk-body) 75%, var(--board-recital-ink)); --talk-body-dark:color-mix(in srgb, var(--talk-body) 50%, var(--token-mid-fg)); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--situation-work-border); --talk-lead:var(--board-recital-seg-todo); --talk-tip:color-mix(in srgb, var(--talk-wood) 75%, var(--board-recital-ink)); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }
 .talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }
-.talk-pencil__desk { position:relative; width:100%; height:262px; overflow:hidden; touch-action:pan-y; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface-alt); }
+.talk-pencil__desk { position:relative; width:100%; height:262px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--talk-wood) 36%, var(--board-recital-ink)) 0 40px, color-mix(in srgb, var(--talk-wood) 54%, var(--board-recital-ink)) 40px 41px); }
 .talk-pencil__roller { position:absolute; top:18px; left:50%; width:0; height:226px; }
+.talk-pencil__shadow { position:absolute; top:8px; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:210px; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }
 .talk-pencil__facet { position:absolute; top:0; height:226px; overflow:hidden; }
 .talk-pencil__facet i { position:absolute; left:0; right:0; }
 .talk-pencil__facet i:nth-child(1) { top:0; height:20px; background:var(--talk-eraser); }
 .talk-pencil__facet i:nth-child(2) { top:20px; height:14px; background:var(--talk-metal); }
-.talk-pencil__facet i:nth-child(3) { top:34px; height:148px; background:var(--talk-body); border-right:1px solid var(--token-mid-fg); }
-.talk-pencil__facet i:nth-child(4) { top:182px; height:44px; background:linear-gradient(180deg, var(--talk-wood) 0 62%, var(--talk-lead) 62%); }
-.talk-pencil__facet span { position:absolute; top:34px; height:148px; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }
+.talk-pencil__facet i:nth-child(3) { top:34px; height:148px; background:var(--talk-body); border-right:1px solid color-mix(in srgb, var(--talk-ink) 28%, transparent); }
+.talk-pencil__facet i:nth-child(4) { top:182px; height:44px; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }
+.talk-pencil__facet b { position:absolute; inset:0; background:var(--talk-ink); }
+.talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:34px; height:148px; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }
 .talk-pencil__dirs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .talk .talk-pencil__dirs .btn { padding-left:6px; padding-right:6px; }
-.talk-pencil__flat { display:flex; align-items:center; width:100%; min-width:0; }
+.talk-pencil__flat { display:flex; align-items:center; width:100%; min-width:0; min-height:58px; filter:drop-shadow(0 5px 5px var(--talk-shadow)); }
 .talk-pencil__flat i { flex:none; height:46px; }
 .talk-pencil__flat i:nth-of-type(1) { width:18px; border-radius:9px 0 0 9px; background:var(--talk-eraser); }
 .talk-pencil__flat i:nth-of-type(2) { width:12px; background:var(--talk-metal); }
-.talk-pencil__flat span { flex:1; min-width:0; min-height:46px; display:grid; place-items:center; padding:2px 6px; text-align:center; font-weight:600; background:var(--talk-body); }
-.talk-pencil__flat i:last-child { width:32px; background:linear-gradient(90deg, var(--talk-wood) 0 64%, var(--talk-lead) 64%); clip-path:polygon(0 0,100% 50%,0 100%); }
-@media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } .talk-pencil__flat i:last-child { width:24px; } }
+.talk-pencil__flat span { flex:1; min-width:0; min-height:46px; display:grid; place-items:center; padding:2px 6px; text-align:center; font-weight:600; color:var(--talk-ink); background:linear-gradient(180deg, var(--talk-body-light) 0 22%, var(--talk-body) 22% 78%, var(--talk-body-dark) 78%); }
+.talk-pencil__flat i:last-child { width:36px; background:linear-gradient(90deg, var(--talk-tip) 0 64%, var(--talk-lead) 64%); clip-path:polygon(0 0,100% 50%,0 100%); }
+@media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } .talk-pencil__flat i:last-child { width:26px; } }
 `;
 
 const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
@@ -76,21 +78,24 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
   function pencilDesk() {
     const desk = text('', 'talk-pencil__desk', 'div'); desk.setAttribute('aria-hidden', 'true');
     const roller = desk.appendChild(text('', 'talk-pencil__roller', 'div'));
+    roller.appendChild(text('', 'talk-pencil__shadow', 'div'));
     const facets = FACES.map(n => {
       const facet = roller.appendChild(text('', 'talk-pencil__facet', 'div'));
       for (let part = 0; part < 4; part += 1) facet.appendChild(document.createElement('i'));
       const label = facet.appendChild(text(faceName(n), '', 'span'));
-      return { facet, label };
+      return { facet, label, shade: facet.appendChild(document.createElement('b')) };
     });
     // phi in degrees: face n is on top when n * 60 + phi is a full turn.
     const draw = (phi, shift = 0) => {
       roller.style.transform = `translateX(${shift}px)`;
-      facets.forEach(({ facet, label }, i) => {
+      facets.forEach(({ facet, label, shade }, i) => {
         const angle = (i * 60 + phi) * Math.PI / 180, edge = Math.PI / 6;
         const left = RADIUS * Math.sin(angle - edge), width = RADIUS * Math.sin(angle + edge) - left;
         facet.style.display = width > 0.3 && Math.cos(angle) > -0.001 ? '' : 'none';
         facet.style.left = `${left}px`; facet.style.width = `${Math.max(0, width) + 0.4}px`;
         label.style.transform = `scaleX(${Math.max(0, width / RADIUS)}) translateX(-50%)`;
+        // Light comes from the left, as in the mock: faces turned to the right are darker.
+        shade.style.opacity = String((1 - Math.max(0, Math.cos(angle + 25 * Math.PI / 180))) * 0.42);
       });
     };
     draw(0);

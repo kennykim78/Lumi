@@ -90,6 +90,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     bar.appendChild(back);
   }
   bar.hidden = play.headless === true;
+  // The tinted top of the mock belongs to the screen that draws its own head row.
+  if (!bar.hidden) root.setAttribute('data-talk-tint', face);
   bar.appendChild(text(play.title, 't-h2', 'h2'));
   if (play.tag) bar.appendChild(text(play.tag, 'talk__tag', 'span'));
   const now = button(t('v2friendtalk.seeNow'), () => {
