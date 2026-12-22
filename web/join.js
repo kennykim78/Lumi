@@ -419,18 +419,21 @@ function renderJoined(root, roomId) {
         renderRoomGone(root, roomId, room.error);
         return;
       }
-      /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */
-      if (room && !isError(room) && isV2Room(room)) {
-        renderV2Guest(root, roomId, recallMember(roomId));
-        return;
-      }
-      if (room && !isError(room) && room.kind === 'pair') {
-        renderJoinedPair(root, roomId, room);
-      } else {
-        renderJoinedParty(root, roomId, room);
-      }
+      renderJoinedRoom(root, roomId, room);
     })
     .catch(() => renderJoinedParty(root, roomId));
+}
+
+/** Picks the screen for the room just read. Unknown kind (error, old server) = group room. */
+function renderJoinedRoom(root, roomId, room) {
+  /* ★두 사람 방 v2 — 재입장(같은 탭 · 세션 memberId)도 같은 걸음으로(join 다시 0 · 서버 get 값으로 다시 계산). */
+  if (room && !isError(room) && isV2Room(room)) {
+    renderV2Guest(root, roomId, recallMember(roomId));
+  } else if (room && !isError(room) && room.kind === 'pair') {
+    renderJoinedPair(root, roomId, room);
+  } else {
+    renderJoinedParty(root, roomId, room);
+  }
 }
 
 /**
@@ -599,6 +602,13 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
         return;
       }
       if (!room || isError(room) || !Array.isArray(room.members)) return;
+      // The first read failed, so this two-person room was mounted as a group room: move to its own screen.
+      if (room.kind === 'pair') {
+        teardown();
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        renderJoinedRoom(root, roomId, room);
+        return;
+      }
       hasRoster = true;
       latestRoom = room;
       if (!boardOpen) renderWaiting();
