@@ -190,6 +190,17 @@ export function peopleListHtml(ctx) {
 }
 
 /**
+ * 검색 입력 중 갱신 — 머리(입력창 · 필터)는 그대로 두고 목록/빈 안내 영역만 바꾼다(입력창이 새로 서면 IME 조합이 깨진다).
+ * @param {HTMLElement} container mountPeopleList 로 그린 컨테이너
+ * @param {object} ctx  peopleListHtml ctx 계약(hasAnyPeople=true)
+ */
+export function updatePeopleRows(container, ctx) {
+  const next = document.createElement('template');
+  next.innerHTML = peopleListHtml(ctx);
+  container.firstElementChild.lastElementChild.replaceWith(next.content.firstElementChild.lastElementChild);
+}
+
+/**
  * 컨테이너에 렌더 + 핸들러 배선.
  * @param {HTMLElement} container
  * @param {object} ctx  peopleListHtml ctx 계약

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { friendGroupTalkHash, friendGroupTalkRows, FRIEND_GROUP_TALK_ADDED, beforeFriendGroupTalk } from './0540-friend-group-talk.mjs';
+import { beforeGroupPair } from './0542-group-pair.mjs';
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 test('0540 restores all registered files exactly and rejects unregistered edits', () => {
@@ -16,7 +17,7 @@ test('0540 restores all registered files exactly and rejects unregistered edits'
 test('0540 removes only its added i18n subtree without mutation', () => {
   for (const [file, keys] of Object.entries(FRIEND_GROUP_TALK_ADDED)) {
     const current = JSON.parse(read(file)), previous = beforeFriendGroupTalk(file, current);
-    assert.deepEqual({ ...previous, ...Object.fromEntries(keys.map(key => [key, current[key]])) }, current);
+    assert.deepEqual({ ...previous, ...Object.fromEntries(keys.map(key => [key, current[key]])) }, beforeGroupPair(file, current));
     assert.deepEqual(previous, JSON.parse(beforeFriendGroupTalk(file, read(file))));
   }
 });
