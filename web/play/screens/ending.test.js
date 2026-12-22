@@ -171,6 +171,8 @@ test('gathered page: a face per player, the game part, the shared boxes and two 
     sections: (box, seat) => { const p = box.ownerDocument.createElement('p'); p.textContent = `GAME ${seat}`; box.appendChild(p); },
   };
   const s = open(people(4), { game });
+  // a name acts at once: it is not a toggle that reads as "not pressed"
+  assert.deepEqual(s.cls('names')[0].children.map(b => b.getAttribute('aria-pressed') ?? null), [null, null, null, null]);
   s.tap('지우');
   s.tap(NEXT); s.tap(NEXT); s.tap(NEXT);
   s.tap(SUM);

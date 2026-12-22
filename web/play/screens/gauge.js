@@ -87,7 +87,10 @@ function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '' }) 
     body += `<path d="M${x(avg)} ${top + 29}l8 13h-16Z" fill="var(--mascot-moon-ink)"/>`
       + `<text x="${x(avg)}" y="${top + 57}" font-size="13" font-weight="600" text-anchor="middle" fill="var(--muted)">${avgLabel}</text>`;
   }
-  return svg(320, height, body, `role="img" aria-label="${label}"`);
+  /* The one pin being moved, or the opened place, is told by its number. No live role: a place is private. */
+  const told = main ?? (pins.length === 1 && pins[0].who === 'own' ? pins[0] : null);
+  const spoken = told ? `${label} ${told.step + 1}/${STEPS + 1}` : label;
+  return svg(320, height, body, `role="img" aria-label="${spoken}"`);
 }
 
 const HEART = '<path class="beat" d="M0 10C-14 1-12-9-6-9-3-9 0-7 0-4 0-7 3-9 6-9 12-9 14 1 0 10Z" fill="var(--mascot-heart-cheek)"/>';
@@ -247,6 +250,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       if (total !== players.length) key = 'turn.rounds';
     }
     const tag = el('span', 'tag tag--who');
+    tag.setAttribute('role', 'img');
     tag.setAttribute('aria-label', t(key, { name: name(seat), n, total }));
     return add(tag, faceSpan(seat, 24), el('span', '', `${n} / ${total}`));
   }

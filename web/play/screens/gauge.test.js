@@ -121,6 +121,7 @@ test('arrow keys move the pin, stop at the ends and stop working on the next scr
   assert.deepEqual(s.pins(), [['own', 5]]);
   press(s, 'ArrowRight');
   assert.deepEqual(s.pins(), [['own', 6]]);
+  assert.match(s.dom(), /role="img" aria-label="[^"]+ 7\/11"/, 'the picture tells the place of the pin');
   press(s, 'ArrowLeft', 2);
   assert.deepEqual(s.pins(), [['own', 4]]);
   press(s, 'ArrowLeft', 9);

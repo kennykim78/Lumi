@@ -102,7 +102,6 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   /** A name to choose. A name the rules refuse looks like the others; `fn` decides. */
   const nameButton = (screen, to, crowded, fn) => {
     const choice = button(screen, 'name', '', fn);
-    choice.setAttribute('aria-pressed', 'false');
     choice.innerHTML = face(faceName(to), { width: crowded ? 52 : 60, delay: (2.67 + to * 0.73).toFixed(2) });
     return add(choice, el('b', '', name(to)));
   };

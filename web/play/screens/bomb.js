@@ -267,6 +267,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   function showFuse() {
     const holder = round.holder, others = targets(round), crowded = others.length > 3;
     const tag = el('span', 'tag tag--who bm-who');
+    tag.setAttribute('role', 'img');
     tag.setAttribute('aria-label', t('holding', { name: name(holder) }));
     add(tag, drawn('span', '', face(faceName(holder), { width: 24 })), el('span', '', name(holder)));
     show(t('title'), {

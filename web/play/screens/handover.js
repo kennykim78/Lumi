@@ -13,6 +13,7 @@ const endsInConsonant = name => {
 export function whoTag({ doc, t, name, seat, at, total }) {
   const tag = doc.createElement('span');
   tag.className = 'tag tag--who';
+  tag.setAttribute('role', 'img');
   tag.setAttribute('aria-label', t('turn.label', { name, n: at, total }));
   const who = doc.createElement('span');
   who.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 24 });
