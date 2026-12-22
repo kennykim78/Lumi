@@ -4,6 +4,7 @@
 import { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
+import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { showFlip, playsRow } from './flip.js';
 import { keepAwake } from './awake.js';
@@ -218,9 +219,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => showDeck(seat)));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => showDeck(seat)));
       },
     });
   }

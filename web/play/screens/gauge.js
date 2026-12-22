@@ -8,6 +8,7 @@ import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
+import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
 
@@ -262,9 +263,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));
       },
     });
   }

@@ -9,7 +9,7 @@ import { createLines } from '../lines.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
-import { whoTag } from './handover.js';
+import { receiveText, whoTag } from './handover.js';
 import { focusIfLost, HOLD_OPEN_MS } from './hold.js';
 import { openSheet } from './sheet.js';
 import { dealArt, hidingScene, nightScene, roleArt, RULE_ART } from './mafia-art.js';
@@ -24,12 +24,6 @@ const QUESTIONS = ['trust', 'together', 'thanks', 'imagine', 'tonight'];
 
 const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const cardArt = cardBack().replace('width="66" height="88"', 'width="178" height="237"');
-/* Same rule as handover.js: a name whose last syllable ends in a consonant takes the other form. */
-const endsInConsonant = name => {
-  const code = name.charCodeAt(name.length - 1) - 0xac00;
-  return code >= 0 && code < 11172 && code % 28 !== 0;
-};
-
 function ensureStyles(doc) {
   if (!doc?.head || doc.querySelector('link[data-play-style="play-mafia.css"]')) return;
   const link = doc.createElement('link');
@@ -88,7 +82,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
     node.addEventListener('click', () => { if (shell.current === screen) fn(); });
     return node;
   };
-  const receive = seat => p(endsInConsonant(name(seat)) ? 'receive.consonant' : 'receive.vowel', { name: name(seat) });
+  const receive = seat => receiveText(p, name(seat));
   const rolePicture = (role, className) => labelled(drawn('span', className, className === 'disc'
     ? roleArt(role, 190, 209) : roleArt(role, 92, 101)), t(`role.${role}`));
   /** One size and one ground for every private card. `mark` is a small face before the text. */

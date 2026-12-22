@@ -8,7 +8,7 @@ import { endArt, face, FACE_NAMES, prop } from '../art/base.js';
 import { spotlight } from '../art/mind.js';
 import { crowned } from '../art/stage.js';
 import { lobbyText } from './lobby.js';
-import { whoTag } from './handover.js';
+import { receiveText, whoTag } from './handover.js';
 import { openSheet } from './sheet.js';
 import { boxIcon, burstArt, callIcon, closedBox, coverArt, howArt, knownBox, pileArt, specialArt, wonArt } from './surprise-box-art.js';
 import { keepAwake } from './awake.js';
@@ -183,9 +183,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
       tag, moment: 'hide',
       paint(body, foot, screen) {
         add(body, art(prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), start));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), start));
       },
     });
   }

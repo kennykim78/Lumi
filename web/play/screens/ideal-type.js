@@ -6,7 +6,7 @@ import { createDraw } from '../draw.js';
 import { FACE_NAMES, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
-import { whoTag } from './handover.js';
+import { receiveText, whoTag } from './handover.js';
 import { openSheet } from './sheet.js';
 import { openIdealBattle } from './ideal-battle.js';
 import { chipArt, coverArt, howArt, kindArt, pictureArt, spicyArt, PICTURE_NAMES } from './ideal-type-art.js';
@@ -204,9 +204,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
       paint(body, foot, screen) {
         body.className = 'body body--mid ideal';
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), start));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), start));
       },
     });
   }
