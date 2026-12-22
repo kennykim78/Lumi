@@ -29,7 +29,7 @@ import {
   BOARD_PACK, BOARD_PAIR_NONE, BOARD_ROLE_EVEN, BOARD_ROLE_LEAP_UNKNOWN, BOARD_SIGNAL, BOARD_INTERP, lensBand,
 } from '../v2BoardKeys.js';
 /* ⛔`mark` 를 더 이상 안 쓴다 — 이 면의 표지 둘(`boardChrome`·`boardLensBand`)이 이 회차에 내려갔다. */
-import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill, focusStepHeading } from './v2-skeleton-bits.js';
 /* ★뒤로 가는 손이 돌아갈 문의 주소 — 문이 든다(0309 §3 4). */
 import { DOOR_HASH } from './v2-door.js';
 
@@ -397,7 +397,8 @@ export function renderV2BoardLenses(person, when) {
       /* ★★**7g 모양**(0311 §3 4-5 · 컴프 7g ②~⑦): 제목 「무엇이 궁금해요?」 · 얼굴 줄 · 렌즈 버튼 셋 · 결과 카드 **하나**.
          ⚠️앞 판은 세 렌즈를 질문 제목으로 **전부 쌓았다** — 렌즈 ② 제목 「그 관계에서…」가 렌즈 ① 쌍을 가리키는
          것처럼 읽혔다(B1). ⇒ 쌓은 세 카드는 **지웠다** · 질문 글자(`{q}`)는 값으로만 남는다. */
-      out.appendChild(line('t-h2 v2-board__ask', t('v2steps.boardAsk')));
+      const ask = line('t-h2 v2-board__ask', t('v2steps.boardAsk'));
+      out.appendChild(ask);
       out.appendChild(line('t-body v2-board__lens-help', t('v2steps.boardLensHelp')));
 
       /* ★★**얼굴 줄**(컴프 7g ②~⑦) — 강조 = **고른 렌즈의 쌍**(7g ③ 「나 · 사람 3」 · ④ 「사람 3 · 사람 5」).
@@ -440,6 +441,8 @@ export function renderV2BoardLenses(person, when) {
         picks.appendChild(b);
       }
       show(BOARD_LENSES[0]);
+      // The form is hidden now, so keyboard focus moves to the result heading instead of dropping to <body>.
+      focusStepHeading(ask);
     });
   });
 

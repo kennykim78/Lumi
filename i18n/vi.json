@@ -1100,6 +1100,7 @@
       "entry": "Buổi gặp trước ›",
       "listHead": "Buổi gặp trước",
       "rowMeta": "Ngày {date}, độ hợp cả nhóm, {n} người",
+      "emptyStart": "Bắt đầu trò chơi nhóm",
       "emptyTitle": "Chưa có buổi gặp để xem lại",
       "emptyHint": "Khi có ghi chép buổi gặp đã lưu, bạn có thể xem lại tại đây. Hãy tạo buổi gặp mới hoặc tham gia bằng mã đã nhận."
     },

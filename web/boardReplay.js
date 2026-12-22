@@ -136,6 +136,9 @@ export function createReplayList(t, list, ctx) {
       mk('div', 'board-replay-empty__title', t('board.replay.emptyTitle')),
       mk('div', 'board-replay-empty__hint', t('board.replay.emptyHint')),
     );
+    const start = mk('a', 'btn btn--primary tap', t('board.replay.emptyStart'));
+    start.setAttribute('href', '#/party');
+    empty.append(start);
     root.append(empty);
     return root;
   }

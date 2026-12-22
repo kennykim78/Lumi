@@ -3,6 +3,26 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "\n    const board = computeBoard(latestRoom, pack, {\n",
+        "\n    const pack = await loadEnginePack(getLanguage());\n    const board = computeBoard(latestRoom, pack, {\n"
+      ],
+      [
+        "    if (latestRoom.members.length < MIN_BOARD_MEMBERS || boardLoading) return;\n    // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.\n    boardLoading = true;\n    roomWaiting.openBtn.disabled = true;\n    const pack = await loadEnginePack(getLanguage());\n    boardLoading = false;\n    if (!boardSlot.isConnected) return;\n    packFailed = pack.chemistry.length === 0;\n    if (packFailed) {\n      roomWaiting.openBtn.disabled = false;\n      slot.insertBefore(boardSlot, moduleHost); // above the room: the fixed bottom button would cover it\n      showScenarioMissing(boardSlot, openBoard);\n      return;\n    }\n    boardSlot.replaceChildren();\n    slot.appendChild(boardSlot);\n",
+        "    if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;\n"
+      ],
+      [
+        "      if (opts.openImmediately && !boardOpen && !packFailed && enough) openBoard();\n",
+        "      if (opts.openImmediately && !boardOpen && enough) openBoard();\n"
+      ],
+      [
+        "      onOpenBoard: () => {\n        if (location.hash === '#/board') openBoard(); // already there (failed card pack): no route event would come\n        else location.hash = '#/board';\n      },\n",
+        "      onOpenBoard: () => { location.hash = '#/board'; },\n"
+      ],
+      [
+        "  let boardLoading = false;\n  let packFailed = false; // only the retry or the open button asks for the card pack again\n",
+        ""
+      ],
+      [
         "      focusResultHeading(wrap.querySelector?.('h1'));\n",
         ""
       ],
@@ -467,7 +487,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "148048e954981ffb52979f92644a071f34617e082f3c2d99c9e43b34b147387b"
+    "afterSha256": "fe2e35309827222e0f5543a9ae214b28cd4cec2f3f51b713530a3aa991f0e4bf"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -482,6 +502,18 @@
   "web/screens/v2-group-talk.js": {
     "beforeSha256": "ad0d326b67f9da476b6ea90910ceb43ad2857ee3f0e7b621ea0be75b51f28cde",
     "reverse": [
+      [
+        "      const topic = text(copy(topicKey),'v2-group-talk__card v2-group-talk__question'); body.appendChild(topic);\n",
+        "      const topic = text(copy(pairTopic(faces)), 'v2-group-talk__card v2-group-talk__question'); body.appendChild(topic);\n"
+      ],
+      [
+        "    if (faces) { pickTopic(); go('dice'); }\n  }\n  // One sitting only: a different pair moves on to a topic nobody has talked about yet.\n  function pickTopic() {\n    const pair = picked.map(String).sort().join('|');\n    let index = Number(pairTopic(faces).split('.').pop());\n    const taken = new Set(topics.values());\n    if (!topics.has(pair)) {\n      while (taken.has(index) && taken.size < 6) index = (index + 1) % 6;\n      topics.set(pair, index);\n    }\n    topicKey = `pair.topic.${topics.get(pair)}`;\n",
+        "    if (faces) go('dice');\n"
+      ],
+      [
+        "  let timer = null, disposed = false, topicKey = null;\n  const topics = new Map();\n",
+        "  let timer = null, disposed = false;\n"
+      ],
       [
         "import { t, getLanguage } from '../i18nClient.js';\nimport { loadGroupTalkPack } from '../v2Pack.js';\nimport { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';\nimport { flag } from '../flags.js';\nimport { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';\nimport { ensureV2Styles } from './v2-skeleton-bits.js';\nimport { Mascot } from '../ui/mascot.js';\n\n",
         "import { t, getLanguage } from '../i18nClient.js';\nimport { loadGroupTalkPack } from '../v2Pack.js';\nimport { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';\nimport { ensureV2Styles } from './v2-skeleton-bits.js';\nimport { Mascot } from '../ui/mascot.js';\n\n"
@@ -511,21 +543,33 @@
         "        panel.appendChild(text(copy('soFar', tally(state)), 'v2-group-talk__note')); body.appendChild(panel);\n        body.appendChild(button(t('v2grouptalk.again'), () => ask(), 'again', 'btn btn--primary'));\n        body.appendChild(button(t('v2grouptalk.changeKind'), () => go('kind'), 'changeKind'));\n        body.appendChild(button(t('v2grouptalk.nextGame'), () => go('next'), 'nextGame'));\n      }\n    }\n    if (focus) { body.setAttribute('tabindex', '-1'); body.focus({ preventScroll: true }); }\n"
       ]
     ],
-    "afterSha256": "44e5fdc8f7a914f69d343378b7ea217fea16896cfae674572803fdbdc7e4a925"
+    "afterSha256": "eae874b052d44f6f48d673db576a57f74ef26dc14a4ad9d140710d99ad168301"
   },
   "content/ko/_talk/group-talk.json": {
     "beforeSha256": "d547893d134e917d1d898860fca9d75f94f67c6e050c0464c7aa1ca342f414db",
     "reverse": [
       [
+        "  \"q.praise.3.text\": \"고민을 끝까지 들어 줄 사람은 누구일까요?\",\n  \"q.praise.3.element\": \"earth,metal,water,wood,fire\",\n  \"q.praise.4.text\": \"새로운 것을 시작할 때 먼저 응원해 줄 사람은 누구일까요?\",\n  \"q.praise.4.element\": \"wood,fire,metal,earth,water\",\n  \"q.praise.5.text\": \"약속 시간을 잘 지킬 것 같은 사람은 누구일까요?\",\n  \"q.praise.5.element\": \"metal,earth,water,wood,fire\",\n  \"q.praise.6.text\": \"분위기를 밝게 만들어 줄 사람은 누구일까요?\",\n  \"q.praise.6.element\": \"fire,water,wood,earth,metal\",\n  \"q.praise.7.text\": \"작은 변화도 잘 알아봐 줄 사람은 누구일까요?\",\n  \"q.praise.7.element\": \"water,earth,wood,metal,fire\",\n  \"q.habit.2.text\": \"단체 사진을 찍자고 먼저 말할 사람은 누구일까요?\",\n  \"q.habit.2.element\": \"earth,wood,metal,water,fire\",\n  \"q.habit.3.text\": \"식당을 고를 때 미리 찾아보고 올 사람은 누구일까요?\",\n  \"q.habit.3.element\": \"metal,water,earth,wood,fire\",\n  \"q.habit.4.text\": \"새로 생긴 가게에 먼저 가 보자고 할 사람은 누구일까요?\",\n  \"q.habit.4.element\": \"fire,wood,earth,water,metal\",\n  \"q.habit.5.text\": \"재미있었던 이야기를 오래 기억해 줄 사람은 누구일까요?\",\n  \"q.habit.5.element\": \"water,earth,metal,fire,wood\",\n  \"q.habit.6.text\": \"게임 규칙을 먼저 설명해 줄 사람은 누구일까요?\",\n  \"q.habit.6.element\": \"wood,fire,water,metal,earth\",\n  \"q.habit.7.text\": \"모임이 끝난 뒤에 잘 들어갔는지 물어볼 사람은 누구일까요?\",\n  \"q.habit.7.element\": \"earth,metal,fire,wood,water\",\n  \"q.odd.2.text\": \"갑자기 여행 안내를 맡아도 잘할 사람은 누구일까요?\",\n  \"q.odd.2.element\": \"wood,fire,earth,metal,water\",\n  \"q.odd.3.text\": \"하루 동안 방송 진행자가 된다면 잘 어울릴 사람은 누구일까요?\",\n  \"q.odd.3.element\": \"fire,water,metal,wood,earth\",\n  \"q.odd.4.text\": \"동화 속 마을에 산다면 이야기를 들려줄 사람은 누구일까요?\",\n  \"q.odd.4.element\": \"water,earth,fire,metal,wood\",\n  \"q.odd.5.text\": \"우주여행을 간다면 짐을 가장 잘 챙길 사람은 누구일까요?\",\n  \"q.odd.5.element\": \"metal,wood,earth,fire,water\",\n  \"q.odd.6.text\": \"작은 가게를 연다면 손님을 반갑게 맞을 사람은 누구일까요?\",\n  \"q.odd.6.element\": \"earth,fire,water,wood,metal\",\n  \"q.odd.7.text\": \"숲속에서 길을 잃은 다람쥐를 만난다면 잘 도와줄 사람은 누구일까요?\",\n  \"q.odd.7.element\": \"wood,metal,water,earth,fire\",\n  \"q.same.2.text\": \"영화를 본다면 웃긴 영화와 감동적인 영화 가운데 어느 쪽이 좋아요?\",\n  \"q.same.2.element\": \"wood,earth,water,fire,metal\",\n  \"q.same.2.a0\": \"웃긴 영화가 좋아요.\",\n  \"q.same.2.a1\": \"감동적인 영화가 좋아요.\",\n  \"q.same.2.guess.wood\": \"0\",\n  \"q.same.2.guess.fire\": \"1\",\n  \"q.same.2.guess.earth\": \"1\",\n  \"q.same.2.guess.metal\": \"0\",\n  \"q.same.2.guess.water\": \"0\",\n  \"q.same.3.text\": \"여행을 갈 때 계획을 세우는 것과 그때그때 정하는 것 가운데 어느 쪽이 좋아요?\",\n  \"q.same.3.element\": \"metal,water,wood,earth,fire\",\n  \"q.same.3.a0\": \"계획을 세우는 것이 좋아요.\",\n  \"q.same.3.a1\": \"그때그때 정하는 것이 좋아요.\",\n  \"q.same.3.guess.wood\": \"1\",\n  \"q.same.3.guess.fire\": \"0\",\n  \"q.same.3.guess.earth\": \"0\",\n  \"q.same.3.guess.metal\": \"1\",\n  \"q.same.3.guess.water\": \"0\",\n  \"q.same.4.text\": \"비 오는 날에는 집에 있는 것과 밖에 나가는 것 가운데 어느 쪽이 좋아요?\",\n  \"q.same.4.element\": \"water,metal,fire,wood,earth\",\n  \"q.same.4.a0\": \"집에 있는 것이 좋아요.\",\n  \"q.same.4.a1\": \"밖에 나가는 것이 좋아요.\",\n  \"q.same.4.guess.wood\": \"1\",\n  \"q.same.4.guess.fire\": \"1\",\n  \"q.same.4.guess.earth\": \"0\",\n  \"q.same.4.guess.metal\": \"0\",\n  \"q.same.4.guess.water\": \"0\",\n  \"q.same.5.text\": \"만나면 걸으면서 이야기하는 것과 앉아서 이야기하는 것 가운데 어느 쪽이 좋아요?\",\n  \"q.same.5.element\": \"fire,earth,metal,wood,water\",\n  \"q.same.5.a0\": \"걸으면서 이야기하는 것이 좋아요.\",\n  \"q.same.5.a1\": \"앉아서 이야기하는 것이 좋아요.\",\n  \"q.same.5.guess.wood\": \"0\",\n  \"q.same.5.guess.fire\": \"0\",\n  \"q.same.5.guess.earth\": \"1\",\n  \"q.same.5.guess.metal\": \"1\",\n  \"q.same.5.guess.water\": \"1\",\n  \"q.same.6.text\": \"간식을 고른다면 단것과 짭짤한 것 가운데 어느 쪽이 좋아요?\",\n  \"q.same.6.element\": \"earth,wood,fire,water,metal\",\n  \"q.same.6.a0\": \"단것이 좋아요.\",\n  \"q.same.6.a1\": \"짭짤한 것이 좋아요.\",\n  \"q.same.6.guess.wood\": \"1\",\n  \"q.same.6.guess.fire\": \"0\",\n  \"q.same.6.guess.earth\": \"1\",\n  \"q.same.6.guess.metal\": \"0\",\n  \"q.same.6.guess.water\": \"1\",\n  \"q.same.7.text\": \"함께 논다면 몸을 움직이는 놀이와 앉아서 하는 놀이 가운데 어느 쪽이 좋아요?\",\n  \"q.same.7.element\": \"water,fire,earth,metal,wood\",\n  \"q.same.7.a0\": \"움직이는 놀이가 좋아요.\",\n  \"q.same.7.a1\": \"앉아서 하는 놀이가 좋아요.\",\n  \"q.same.7.guess.wood\": \"0\",\n  \"q.same.7.guess.fire\": \"0\",\n  \"q.same.7.guess.earth\": \"1\",\n  \"q.same.7.guess.metal\": \"1\",\n  \"q.same.7.guess.water\": \"0\",\n",
+        ""
+      ],
+      [
         "  \"note\": \"재미로 보는 짐작이에요. 사람의 성격이나 실제 답을 정하지 않아요.\",\n  \"countdown.3\": \"셋을 셀게요.\",\n  \"countdown.2\": \"둘을 셀게요.\",\n  \"countdown.1\": \"하나를 셀게요.\",\n  \"pair.title\": \"둘이 1분 동안 이야기해 봐요.\",\n  \"pair.pick\": \"이야기하고 싶은 두 분이 각자 자기 이름을 눌러 주세요.\",\n  \"pair.picked\": \"지금 {count}명이 골랐어요. 두 분을 고르면 시작할 수 있어요.\",\n  \"pair.start\": \"시작할게요.\",\n  \"pair.skip\": \"넘어갈게요.\",\n  \"pair.dice\": \"이름 아래의 버튼을 눌러 한 분씩 주사위를 굴려 주세요.\",\n  \"pair.roll\": \"주사위를 굴릴게요.\",\n  \"pair.waiting\": \"앞사람이 주사위를 굴리면 눌러 주세요.\",\n  \"pair.face\": \"주사위에 점이 {count}개 나왔어요.\",\n  \"pair.topic\": \"두 주사위로 고른 주제예요. 서로 번갈아 이야기해 주세요.\",\n  \"pair.timerStart\": \"1분을 시작할게요.\",\n  \"pair.seconds\": \"{seconds}초 남았어요.\",\n  \"pair.stop\": \"그만할게요.\",\n  \"pair.another\": \"다른 두 분이 해 볼게요.\",\n  \"pair.kinds\": \"다른 놀이를 고를게요.\",\n  \"pair.board\": \"모임 화면으로 돌아갈게요.\",\n  \"pair.note\": \"사주로 재미 삼아 보는 이야기예요. 실제 관계를 정하지 않아요.\",\n  \"pair.topic.0\": \"요즘 가장 웃겼던 일을 이야기해 주세요.\",\n  \"pair.topic.1\": \"좋아하는 계절과 그 까닭을 이야기해 주세요.\",\n  \"pair.topic.2\": \"최근에 재미있게 본 영상을 이야기해 주세요.\",\n  \"pair.topic.3\": \"쉬는 날 즐겨 하는 일을 이야기해 주세요.\",\n  \"pair.topic.4\": \"한 번 배워 보고 싶은 취미를 이야기해 주세요.\",\n  \"pair.topic.5\": \"좋아하는 동물과 그 까닭을 이야기해 주세요.\",\n  \"pair.close.generate\": \"두 분은 새로운 일을 시작할 때 서로 응원해 줄 수 있어요.\",\n  \"pair.close.same\": \"두 분은 비슷한 점을 찾으며 편하게 이야기할 수 있어요.\",\n  \"pair.close.control\": \"두 분은 서로 다른 점을 알아가며 도와줄 수 있어요.\",\n  \"pair.close.neutral\": \"두 분은 서로의 이야기를 들으며 더 알아갈 수 있어요.\"\n}\n",
         "  \"note\": \"재미로 보는 짐작이에요. 사람의 성격이나 실제 답을 정하지 않아요.\",\n  \"countdown.3\": \"셋을 셀게요.\",\n  \"countdown.2\": \"둘을 셀게요.\",\n  \"countdown.1\": \"하나를 셀게요.\"\n}\n"
       ]
     ],
-    "afterSha256": "68fa9d65aed2501e42a51e1f0a1d4146b0238ca636c137c488e20f36bcb280d0"
+    "afterSha256": "ca9e875be6a1224482852120677e97cd05cea5f45163e8e2baae52ddf04d4230"
   },
   "tools/copy-plain.baseline.json": {
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
+      [
+        "      \"/q.praise.3.text\": \"sentence\",\n      \"/q.praise.3.element\": \"schema\",\n      \"/q.praise.4.text\": \"sentence\",\n      \"/q.praise.4.element\": \"schema\",\n      \"/q.praise.5.text\": \"sentence\",\n      \"/q.praise.5.element\": \"schema\",\n      \"/q.praise.6.text\": \"sentence\",\n      \"/q.praise.6.element\": \"schema\",\n      \"/q.praise.7.text\": \"sentence\",\n      \"/q.praise.7.element\": \"schema\",\n      \"/q.habit.2.text\": \"sentence\",\n      \"/q.habit.2.element\": \"schema\",\n      \"/q.habit.3.text\": \"sentence\",\n      \"/q.habit.3.element\": \"schema\",\n      \"/q.habit.4.text\": \"sentence\",\n      \"/q.habit.4.element\": \"schema\",\n      \"/q.habit.5.text\": \"sentence\",\n      \"/q.habit.5.element\": \"schema\",\n      \"/q.habit.6.text\": \"sentence\",\n      \"/q.habit.6.element\": \"schema\",\n      \"/q.habit.7.text\": \"sentence\",\n      \"/q.habit.7.element\": \"schema\",\n      \"/q.odd.2.text\": \"sentence\",\n      \"/q.odd.2.element\": \"schema\",\n      \"/q.odd.3.text\": \"sentence\",\n      \"/q.odd.3.element\": \"schema\",\n      \"/q.odd.4.text\": \"sentence\",\n      \"/q.odd.4.element\": \"schema\",\n      \"/q.odd.5.text\": \"sentence\",\n      \"/q.odd.5.element\": \"schema\",\n      \"/q.odd.6.text\": \"sentence\",\n      \"/q.odd.6.element\": \"schema\",\n      \"/q.odd.7.text\": \"sentence\",\n      \"/q.odd.7.element\": \"schema\",\n      \"/q.same.2.text\": \"sentence\",\n      \"/q.same.2.element\": \"schema\",\n      \"/q.same.2.a0\": \"sentence\",\n      \"/q.same.2.a1\": \"sentence\",\n      \"/q.same.2.guess.wood\": \"schema\",\n      \"/q.same.2.guess.fire\": \"schema\",\n      \"/q.same.2.guess.earth\": \"schema\",\n      \"/q.same.2.guess.metal\": \"schema\",\n      \"/q.same.2.guess.water\": \"schema\",\n      \"/q.same.3.text\": \"sentence\",\n      \"/q.same.3.element\": \"schema\",\n      \"/q.same.3.a0\": \"sentence\",\n      \"/q.same.3.a1\": \"sentence\",\n      \"/q.same.3.guess.wood\": \"schema\",\n      \"/q.same.3.guess.fire\": \"schema\",\n      \"/q.same.3.guess.earth\": \"schema\",\n      \"/q.same.3.guess.metal\": \"schema\",\n      \"/q.same.3.guess.water\": \"schema\",\n      \"/q.same.4.text\": \"sentence\",\n      \"/q.same.4.element\": \"schema\",\n      \"/q.same.4.a0\": \"sentence\",\n      \"/q.same.4.a1\": \"sentence\",\n      \"/q.same.4.guess.wood\": \"schema\",\n      \"/q.same.4.guess.fire\": \"schema\",\n      \"/q.same.4.guess.earth\": \"schema\",\n      \"/q.same.4.guess.metal\": \"schema\",\n      \"/q.same.4.guess.water\": \"schema\",\n      \"/q.same.5.text\": \"sentence\",\n      \"/q.same.5.element\": \"schema\",\n      \"/q.same.5.a0\": \"sentence\",\n      \"/q.same.5.a1\": \"sentence\",\n      \"/q.same.5.guess.wood\": \"schema\",\n      \"/q.same.5.guess.fire\": \"schema\",\n      \"/q.same.5.guess.earth\": \"schema\",\n      \"/q.same.5.guess.metal\": \"schema\",\n      \"/q.same.5.guess.water\": \"schema\",\n      \"/q.same.6.text\": \"sentence\",\n      \"/q.same.6.element\": \"schema\",\n      \"/q.same.6.a0\": \"sentence\",\n      \"/q.same.6.a1\": \"sentence\",\n      \"/q.same.6.guess.wood\": \"schema\",\n      \"/q.same.6.guess.fire\": \"schema\",\n      \"/q.same.6.guess.earth\": \"schema\",\n      \"/q.same.6.guess.metal\": \"schema\",\n      \"/q.same.6.guess.water\": \"schema\",\n      \"/q.same.7.text\": \"sentence\",\n      \"/q.same.7.element\": \"schema\",\n      \"/q.same.7.a0\": \"sentence\",\n      \"/q.same.7.a1\": \"sentence\",\n      \"/q.same.7.guess.wood\": \"schema\",\n      \"/q.same.7.guess.fire\": \"schema\",\n      \"/q.same.7.guess.earth\": \"schema\",\n      \"/q.same.7.guess.metal\": \"schema\",\n      \"/q.same.7.guess.water\": \"schema\",\n",
+        ""
+      ],
+      [
+        "      \"/board/replay/emptyStart\": \"label\",\n",
+        ""
+      ],
       [
         "    },\n    \"content/ko/_talk/lover-talk.json\": {\n      \"/asked\": \"sentence\",\n      \"/set.a.question.often\": \"sentence\",\n      \"/set.a.want.heart.label\": \"sentence\",\n      \"/set.a.want.heart.reply\": \"sentence\",\n      \"/set.a.want.quarrel.label\": \"sentence\",\n      \"/set.a.want.quarrel.reply\": \"sentence\",\n      \"/set.a.want.future.label\": \"sentence\",\n      \"/set.a.want.future.reply\": \"sentence\",\n      \"/set.a.often.yes.reply\": \"sentence\",\n      \"/set.a.often.no.reply\": \"sentence\",\n      \"/set.a.often.unsure.reply\": \"sentence\",\n      \"/set.b.question.want\": \"sentence\",\n      \"/set.b.question.often\": \"sentence\",\n      \"/set.b.want.heart.label\": \"sentence\",\n      \"/set.b.want.heart.reply\": \"sentence\",\n      \"/set.b.want.quarrel.label\": \"sentence\",\n      \"/set.b.want.quarrel.reply\": \"sentence\",\n      \"/set.b.want.future.label\": \"sentence\",\n      \"/set.b.want.future.reply\": \"sentence\",\n      \"/set.b.often.yes.reply\": \"sentence\",\n      \"/set.b.often.no.reply\": \"sentence\",\n      \"/set.b.often.unsure.reply\": \"sentence\",\n      \"/guess.yes\": \"sentence\",\n      \"/guess.no\": \"sentence\",\n      \"/guess.unsure\": \"sentence\",\n      \"/tool.question\": \"sentence\",\n      \"/tool.pickMe\": \"sentence\",\n      \"/tool.pickYou\": \"sentence\",\n      \"/tool.flipMe\": \"sentence\",\n      \"/tool.flipYou\": \"sentence\",\n      \"/tool.done\": \"sentence\",\n      \"/tool.skip\": \"sentence\",\n      \"/card.0.pic\": \"sentence\",\n      \"/card.0.me\": \"sentence\",\n      \"/card.0.you\": \"sentence\",\n      \"/card.1.pic\": \"sentence\",\n      \"/card.1.me\": \"sentence\",\n      \"/card.1.you\": \"sentence\",\n      \"/card.2.pic\": \"sentence\",\n      \"/card.2.me\": \"sentence\",\n      \"/card.2.you\": \"sentence\",\n      \"/card.8.pic\": \"sentence\",\n      \"/card.8.me\": \"sentence\",\n      \"/card.8.you\": \"sentence\",\n      \"/card.9.pic\": \"sentence\",\n      \"/card.9.me\": \"sentence\",\n      \"/card.9.you\": \"sentence\",\n      \"/card.11.pic\": \"sentence\",\n      \"/card.11.me\": \"sentence\",\n      \"/card.11.you\": \"sentence\",\n      \"/card.14.pic\": \"sentence\",\n      \"/card.14.me\": \"sentence\",\n      \"/card.14.you\": \"sentence\",\n      \"/answer.heart\": \"sentence\",\n      \"/answer.quarrel\": \"sentence\",\n      \"/answer.future\": \"sentence\",\n      \"/why.heart\": \"sentence\",\n      \"/why.quarrel\": \"sentence\",\n      \"/why.future\": \"sentence\",\n      \"/pair.goGo\": \"sentence\",\n      \"/pair.goWait\": \"sentence\",\n      \"/pair.waitGo\": \"sentence\",\n      \"/pair.waitWait\": \"sentence\",\n      \"/todo.goGo\": \"sentence\",\n      \"/todo.goWait\": \"sentence\",\n      \"/todo.waitGo\": \"sentence\",\n      \"/todo.waitWait\": \"sentence\",\n      \"/todo.lowContact\": \"sentence\",\n      \"/scoreNote\": \"sentence\",\n      \"/scoreSeed\": \"sentence\",\n      \"/fixed\": \"sentence\"\n    },\n    \"content/ko/_talk/present-talk.json\": {\n      \"/asked\": \"sentence\",\n      \"/set.a.question.who\": \"sentence\",\n      \"/set.a.question.worry\": \"sentence\",\n      \"/set.a.question.when\": \"sentence\",\n      \"/set.a.question.ready\": \"sentence\",\n      \"/set.a.who.boss.label\": \"sentence\",\n      \"/set.a.who.boss.reply\": \"sentence\",\n      \"/set.a.who.team.label\": \"sentence\",\n      \"/set.a.who.team.reply\": \"sentence\",\n      \"/set.a.who.guest.label\": \"sentence\",\n      \"/set.a.who.guest.reply\": \"sentence\",\n      \"/set.a.worry.stuck.label\": \"sentence\",\n      \"/set.a.worry.stuck.reply\": \"sentence\",\n      \"/set.a.worry.ask.label\": \"sentence\",\n      \"/set.a.worry.ask.reply\": \"sentence\",\n      \"/set.a.worry.clock.label\": \"sentence\",\n      \"/set.a.worry.clock.reply\": \"sentence\",\n      \"/set.a.when.soon.reply\": \"sentence\",\n      \"/set.a.when.am.reply\": \"sentence\",\n      \"/set.a.when.pm.reply\": \"sentence\",\n      \"/set.a.when.eve.reply\": \"sentence\",\n      \"/set.a.ready.yes.reply\": \"sentence\",\n      \"/set.a.ready.no.reply\": \"sentence\",\n      \"/set.a.ready.unsure.reply\": \"sentence\",\n      \"/set.b.question.who\": \"sentence\",\n      \"/set.b.question.worry\": \"sentence\",\n      \"/set.b.question.when\": \"sentence\",\n      \"/set.b.question.ready\": \"sentence\",\n      \"/set.b.who.boss.label\": \"sentence\",\n      \"/set.b.who.boss.reply\": \"sentence\",\n      \"/set.b.who.team.label\": \"sentence\",\n      \"/set.b.who.team.reply\": \"sentence\",\n      \"/set.b.who.guest.label\": \"sentence\",\n      \"/set.b.who.guest.reply\": \"sentence\",\n      \"/set.b.worry.stuck.label\": \"sentence\",\n      \"/set.b.worry.stuck.reply\": \"sentence\",\n      \"/set.b.worry.ask.label\": \"sentence\",\n      \"/set.b.worry.ask.reply\": \"sentence\",\n      \"/set.b.worry.clock.label\": \"sentence\",\n      \"/set.b.worry.clock.reply\": \"sentence\",\n      \"/set.b.when.soon.reply\": \"sentence\",\n      \"/set.b.when.am.reply\": \"sentence\",\n      \"/set.b.when.pm.reply\": \"sentence\",\n      \"/set.b.when.eve.reply\": \"sentence\",\n      \"/set.b.ready.yes.reply\": \"sentence\",\n      \"/set.b.ready.no.reply\": \"sentence\",\n      \"/set.b.ready.unsure.reply\": \"sentence\",\n      \"/when.soon.label\": \"sentence\",\n      \"/when.am.label\": \"sentence\",\n      \"/when.pm.label\": \"sentence\",\n      \"/when.eve.label\": \"sentence\",\n      \"/guess.yes\": \"sentence\",\n      \"/guess.no\": \"sentence\",\n      \"/guess.unsure\": \"sentence\",\n      \"/tool.question\": \"sentence\",\n      \"/tool.shake.0\": \"sentence\",\n      \"/tool.shake.1\": \"sentence\",\n      \"/tool.shake.2\": \"sentence\",\n      \"/tool.shake.3\": \"sentence\",\n      \"/tool.pick\": \"sentence\",\n      \"/tool.open\": \"sentence\",\n      \"/tool.skip\": \"sentence\",\n      \"/slip.1.text\": \"sentence\",\n      \"/slip.1.use\": \"sentence\",\n      \"/slip.1.quick\": \"sentence\",\n      \"/slip.2.text\": \"sentence\",\n      \"/slip.2.use\": \"sentence\",\n      \"/slip.2.quick\": \"sentence\",\n      \"/slip.5.text\": \"sentence\",\n      \"/slip.5.use\": \"sentence\",\n      \"/slip.5.quick\": \"sentence\",\n      \"/slipLead\": \"sentence\",\n      \"/answer.soon\": \"sentence\",\n      \"/answer.am\": \"sentence\",\n      \"/answer.pm\": \"sentence\",\n      \"/answer.eve\": \"sentence\",\n      \"/answer.unknown\": \"sentence\",\n      \"/best.am\": \"sentence\",\n      \"/best.eve\": \"sentence\",\n      \"/rest.other\": \"sentence\",\n      \"/why.soon\": \"sentence\",\n      \"/why.am\": \"sentence\",\n      \"/why.pm\": \"sentence\",\n      \"/why.eve\": \"sentence\",\n      \"/word.ask.lead\": \"sentence\",\n      \"/word.ask.boss\": \"sentence\",\n      \"/word.ask.team\": \"sentence\",\n      \"/word.ask.guest\": \"sentence\",\n      \"/word.ask.close\": \"sentence\",\n      \"/word.stuck.lead\": \"sentence\",\n      \"/word.stuck.boss\": \"sentence\",\n      \"/word.stuck.team\": \"sentence\",\n      \"/word.stuck.guest\": \"sentence\",\n      \"/word.stuck.close\": \"sentence\",\n      \"/word.clock.lead\": \"sentence\",\n      \"/word.clock.boss\": \"sentence\",\n      \"/word.clock.team\": \"sentence\",\n      \"/word.clock.guest\": \"sentence\",\n      \"/word.clock.close\": \"sentence\",\n      \"/todo.soon\": \"sentence\",\n      \"/todo.later\": \"sentence\",\n      \"/scoreSeed\": \"sentence\",\n      \"/fixed\": \"sentence\"\n    },\n    \"content/ko/_talk/exam-talk.json\": {\n      \"/asked\": \"sentence\",\n      \"/set.a.question.kind\": \"sentence\",\n      \"/set.a.question.day\": \"sentence\",\n      \"/set.a.question.size\": \"sentence\",\n      \"/set.a.kind.memo.label\": \"sentence\",\n      \"/set.a.kind.memo.sub\": \"sentence\",\n      \"/set.a.kind.memo.reply\": \"sentence\",\n      \"/set.a.kind.solve.label\": \"sentence\",\n      \"/set.a.kind.solve.sub\": \"sentence\",\n      \"/set.a.kind.solve.reply\": \"sentence\",\n      \"/set.a.kind.write.label\": \"sentence\",\n      \"/set.a.kind.write.sub\": \"sentence\",\n      \"/set.a.kind.write.reply\": \"sentence\",\n      \"/set.a.day.today.reply\": \"sentence\",\n      \"/set.a.day.tomorrow.reply\": \"sentence\",\n      \"/set.a.day.week.reply\": \"sentence\",\n      \"/set.a.day.later.reply\": \"sentence\",\n      \"/set.a.size.big.reply\": \"sentence\",\n      \"/set.a.size.mid.reply\": \"sentence\",\n      \"/set.a.size.small.reply\": \"sentence\",\n      \"/set.b.question.kind\": \"sentence\",\n      \"/set.b.question.day\": \"sentence\",\n      \"/set.b.question.size\": \"sentence\",\n      \"/set.b.kind.memo.label\": \"sentence\",\n      \"/set.b.kind.memo.sub\": \"sentence\",\n      \"/set.b.kind.memo.reply\": \"sentence\",\n      \"/set.b.kind.solve.label\": \"sentence\",\n      \"/set.b.kind.solve.sub\": \"sentence\",\n      \"/set.b.kind.solve.reply\": \"sentence\",\n      \"/set.b.kind.write.label\": \"sentence\",\n      \"/set.b.kind.write.sub\": \"sentence\",\n      \"/set.b.kind.write.reply\": \"sentence\",\n      \"/set.b.day.today.reply\": \"sentence\",\n      \"/set.b.day.tomorrow.reply\": \"sentence\",\n      \"/set.b.day.week.reply\": \"sentence\",\n      \"/set.b.day.later.reply\": \"sentence\",\n      \"/set.b.size.big.reply\": \"sentence\",\n      \"/set.b.size.mid.reply\": \"sentence\",\n      \"/set.b.size.small.reply\": \"sentence\",\n      \"/day.today.label\": \"sentence\",\n      \"/day.tomorrow.label\": \"sentence\",\n      \"/day.week.label\": \"sentence\",\n      \"/day.later.label\": \"sentence\",\n      \"/day.today.said\": \"sentence\",\n      \"/day.tomorrow.said\": \"sentence\",\n      \"/day.week.said\": \"sentence\",\n      \"/day.later.said\": \"sentence\",\n      \"/size.1\": \"sentence\",\n      \"/size.2\": \"sentence\",\n      \"/size.3\": \"sentence\",\n      \"/size.4\": \"sentence\",\n      \"/size.5\": \"sentence\",\n      \"/tool.question\": \"sentence\",\n      \"/tool.hint\": \"sentence\",\n      \"/tool.left\": \"sentence\",\n      \"/tool.right\": \"sentence\",\n      \"/tool.rollingLeft\": \"sentence\",\n      \"/tool.rollingRight\": \"sentence\",\n      \"/tool.stopped\": \"sentence\",\n      \"/tool.skip\": \"sentence\",\n      \"/face.memo.0.name\": \"label\",\n      \"/face.memo.0.how\": \"sentence\",\n      \"/face.memo.1.name\": \"label\",\n      \"/face.memo.1.how\": \"sentence\",\n      \"/face.memo.2.name\": \"label\",\n      \"/face.memo.2.how\": \"sentence\",\n      \"/face.memo.3.name\": \"label\",\n      \"/face.memo.3.how\": \"sentence\",\n      \"/face.memo.4.name\": \"label\",\n      \"/face.memo.4.how\": \"sentence\",\n      \"/face.memo.5.name\": \"label\",\n      \"/face.memo.5.how\": \"sentence\",\n      \"/face.solve.0.name\": \"label\",\n      \"/face.solve.0.how\": \"sentence\",\n      \"/face.solve.1.name\": \"label\",\n      \"/face.solve.1.how\": \"sentence\",\n      \"/face.solve.2.name\": \"label\",\n      \"/face.solve.2.how\": \"sentence\",\n      \"/face.solve.3.name\": \"label\",\n      \"/face.solve.3.how\": \"sentence\",\n      \"/face.solve.4.name\": \"label\",\n      \"/face.solve.4.how\": \"sentence\",\n      \"/face.solve.5.name\": \"label\",\n      \"/face.solve.5.how\": \"sentence\",\n      \"/face.write.0.name\": \"label\",\n      \"/face.write.0.how\": \"sentence\",\n      \"/face.write.1.name\": \"label\",\n      \"/face.write.1.how\": \"sentence\",\n      \"/face.write.2.name\": \"label\",\n      \"/face.write.2.how\": \"sentence\",\n      \"/face.write.3.name\": \"label\",\n      \"/face.write.3.how\": \"sentence\",\n      \"/face.write.4.name\": \"label\",\n      \"/face.write.4.how\": \"sentence\",\n      \"/face.write.5.name\": \"label\",\n      \"/face.write.5.how\": \"sentence\",\n      \"/faceLead\": \"sentence\",\n      \"/answer.near\": \"sentence\",\n      \"/answer.far\": \"sentence\",\n      \"/why.today\": \"sentence\",\n      \"/why.tomorrow\": \"sentence\",\n      \"/why.week\": \"sentence\",\n      \"/why.later\": \"sentence\",\n      \"/best.am\": \"sentence\",\n      \"/best.pm\": \"sentence\",\n      \"/best.eve\": \"sentence\",\n      \"/rest.today\": \"sentence\",\n      \"/rest.other\": \"sentence\",\n      \"/word.big\": \"sentence\",\n      \"/word.mid\": \"sentence\",\n      \"/word.small\": \"sentence\",\n      \"/todo.today\": \"sentence\",\n      \"/todo.tomorrow\": \"sentence\",\n      \"/todo.later\": \"sentence\",\n      \"/scoreSeed\": \"sentence\",\n      \"/fixed\": \"sentence\"\n",
         ""
@@ -539,7 +583,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "463dff7614d6674c4fed7d3ca5ce267a00d7135d2b09db1e6198deb052a3aa89"
+    "afterSha256": "d540b46dbc7c5a966c2b0298df30351754de5bc194772f3349039440f43ab046"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -554,6 +598,18 @@
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
+      [
+        "/* A long relation label must not push the row's controls past the screen edge. */\n.save-person-row__controls, .save-person-row__rel { min-width: 0; max-width: 100%; }\n.save-person-row__select { min-width: 0; max-width: 100%; }\n",
+        ""
+      ],
+      [
+        ".save-person-row__controls {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--space-sm);\n",
+        ".save-person-row__controls {\n  display: flex;\n  align-items: center;\n  gap: var(--space-sm);\n"
+      ],
+      [
+        "/* 240px: the text drops under the number badge instead of squeezing to one word per line. */\n.board-queue__stack { flex-wrap: wrap; }\n.board-queue__stack-text { flex: 1 1 8rem; min-width: 0; }\n",
+        ""
+      ],
       [
         "/* Narrow phones: the action button drops below so name and relation keep the full row. */\n@media (max-width: 300px) {\n  .person-card { flex-wrap: wrap; }\n  .person-card__body { flex: 1 1 100%; }\n}\n",
         ""
@@ -619,7 +675,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "ad38ec842973b4a7c5ee8cd0588aa57e92a1323bdf4997f4503b61b94ebe4520"
+    "afterSha256": "e08840fe20a949521229287c908810b54c5c1b61ab874adb071c92532c66d912"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
@@ -709,8 +765,36 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "4ba44cfd4df6063d9cfaaf8a6e2481a588e485c1d808cca1746904602de9f2c5",
+    "afterSha256": "904df6b463421a5abb908608dcb7c299cec7ea2532476e40c97aa3a04bf21661",
     "reverse": [
+      [
+        "      await renderV2Guest(root, res.roomId, res.memberId);\n      // The form is gone, so keyboard focus moves to the new screen's heading instead of dropping to <body>.\n      if (document.activeElement === document.body) {\n        const heading = root.querySelector('.t-h2');   // not v2Slot(): that would replace the screen with an empty one\n        if (heading) { heading.setAttribute('tabindex', '-1'); heading.style.outline = 'none'; heading.focus({ preventScroll: true }); }\n      }\n",
+        "      renderV2Guest(root, res.roomId, res.memberId);\n"
+      ],
+      [
+        "\n    drawnBoardKey = boardKey();\n",
+        "\n    const pack = await loadEnginePack(getLanguage());\n    drawnBoardKey = boardKey();\n"
+      ],
+      [
+        "    if (boardLoading) return;\n    // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.\n    boardLoading = true;\n    const pack = await loadEnginePack(getLanguage());\n    boardLoading = false;\n    if (!boardSlot.isConnected || location.hash !== '#board') return;\n    packFailed = pack.chemistry.length === 0;\n    if (packFailed) { showPackMissing(); return; }\n    boardSlot.replaceChildren();\n",
+        ""
+      ],
+      [
+        "  function showPackMissing() {\n    const note = el('p', 'form-note', t('v2steps.packMissing'));\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n    retry.type = 'button';\n    retry.addEventListener('click', () => { retry.disabled = true; openBoard(); });\n    boardSlot.replaceChildren(note, retry);\n    boardSlot.hidden = false;\n    retry.focus();\n  }\n\n",
+        ""
+      ],
+      [
+        "      if (!boardOpen && !packFailed && location.hash === '#board' && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n",
+        "      if (!boardOpen && location.hash === '#board' && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n"
+      ],
+      [
+        "      if (!boardOpen && !leftBoard && !packFailed && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n",
+        "      if (!boardOpen && !leftBoard && room.openedAt && latestRoom.members.length >= MIN_BOARD_MEMBERS) {\n"
+      ],
+      [
+        "  let boardLoading = false;\n  let packFailed = false; // only the retry or the open button asks for the card pack again\n",
+        ""
+      ],
       [
         "    drawnBoardKey = boardKey();\n",
         ""
@@ -885,31 +969,43 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "      \"emptyStart\": \"모임 놀이 시작하기\",\n",
+        ""
+      ],
+      [
         "    \"editTitle\": \"저장한 사람 수정\",\n    \"editDuplicate\": \"이름과 생년월일이 같은 사람이 이미 저장되어 있어요. 이름이나 생년월일을 다르게 적어 주세요.\",\n",
         ""
       ]
     ],
-    "afterSha256": "00ff5245ee8b341a1036079af0cbff4995def06738b094edd522f7d46b366f58"
+    "afterSha256": "599e243987a3969e35c77e79674ddefee4a5b1f20a49136bfcae1e56a73ac713"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
     "reverse": [
       [
+        "      \"emptyStart\": \"Bắt đầu trò chơi nhóm\",\n",
+        ""
+      ],
+      [
         "    \"editTitle\": \"Sửa thông tin người đã lưu\",\n    \"editDuplicate\": \"Đã có một người được lưu với cùng tên và ngày sinh này. Bạn hãy nhập tên hoặc ngày sinh khác.\",\n",
         ""
       ]
     ],
-    "afterSha256": "3d34b8a479f51102d2d708359d3fa23a926db4503ac74ccfbec85f18505839c8"
+    "afterSha256": "ee0f03143c973ac17ac61bdfd53c96e386845c50c106a78aed534bb600b2da35"
   },
   "web/boardReplay.js": {
     "beforeSha256": "481c66887bea38dd2a256408a0b1e8c777f672007e51963cb0287849b59fcc7f",
     "reverse": [
       [
+        "    const start = mk('a', 'btn btn--primary tap', t('board.replay.emptyStart'));\n    start.setAttribute('href', '#/party');\n    empty.append(start);\n",
+        ""
+      ],
+      [
         "  // 수정 전 이름도 이미 저장한 사람으로 본다(이름을 고친 사람이 옛 이름으로 또 생기지 않게).\n  const have = new Set(listPeople().flatMap((p) => (p ? [p.nickname, ...(p.pastNames || [])] : [])).filter(Boolean));\n",
         "  const have = new Set(listPeople().map((p) => p && p.nickname).filter(Boolean));\n"
       ]
     ],
-    "afterSha256": "cd9e91b1586968a4f4140c67608bc50b461b50536831f615baa00499d14b2899"
+    "afterSha256": "f3ea06a1fa0958062869eefa947741440ad99d8beb478e46b1b26dfd82190b2d"
   },
   "web/savedPeople.js": {
     "beforeSha256": "58b5cd03c5907cd4f963e0efd3dd1a8225c631831a125a15f355f1343971d768",
@@ -1096,5 +1192,81 @@
       ]
     ],
     "afterSha256": "4b66c3211e1e7bf1e9703fc98728d8a71ff275574b82f032a216f4db33f05193"
+  },
+  "content/vi/_talk/group-talk.json": {
+    "beforeSha256": "eea58c3bf231f2ee4d7c27e561a5e9a406be13dc91b74e3e99affe0cf6e8f99d",
+    "reverse": [
+      [
+        "  \"q.praise.3.text\": \"Ai có thể là người lắng nghe bạn tâm sự đến cuối?\",\n  \"q.praise.3.element\": \"earth,metal,water,wood,fire\",\n  \"q.praise.4.text\": \"Khi bạn bắt đầu điều mới, ai có thể là người cổ vũ đầu tiên?\",\n  \"q.praise.4.element\": \"wood,fire,metal,earth,water\",\n  \"q.praise.5.text\": \"Ai có vẻ là người luôn đến đúng giờ?\",\n  \"q.praise.5.element\": \"metal,earth,water,wood,fire\",\n  \"q.praise.6.text\": \"Ai có thể làm không khí vui hẳn lên?\",\n  \"q.praise.6.element\": \"fire,water,wood,earth,metal\",\n  \"q.praise.7.text\": \"Ai có thể nhận ra cả những thay đổi nhỏ?\",\n  \"q.praise.7.element\": \"water,earth,wood,metal,fire\",\n  \"q.habit.2.text\": \"Ai có thể là người rủ cả nhóm chụp ảnh chung?\",\n  \"q.habit.2.element\": \"earth,wood,metal,water,fire\",\n  \"q.habit.3.text\": \"Khi chọn quán ăn, ai có thể là người tìm hiểu trước?\",\n  \"q.habit.3.element\": \"metal,water,earth,wood,fire\",\n  \"q.habit.4.text\": \"Ai có thể là người rủ đi thử quán mới mở trước tiên?\",\n  \"q.habit.4.element\": \"fire,wood,earth,water,metal\",\n  \"q.habit.5.text\": \"Ai có thể là người nhớ lâu những chuyện vui của cả nhóm?\",\n  \"q.habit.5.element\": \"water,earth,metal,fire,wood\",\n  \"q.habit.6.text\": \"Ai có thể là người giải thích luật chơi trước?\",\n  \"q.habit.6.element\": \"wood,fire,water,metal,earth\",\n  \"q.habit.7.text\": \"Ai có thể là người hỏi mọi người đã về đến nhà chưa?\",\n  \"q.habit.7.element\": \"earth,metal,fire,wood,water\",\n  \"q.odd.2.text\": \"Nếu bất ngờ làm hướng dẫn viên du lịch, ai sẽ làm tốt?\",\n  \"q.odd.2.element\": \"wood,fire,earth,metal,water\",\n  \"q.odd.3.text\": \"Nếu làm người dẫn chương trình một ngày, ai sẽ hợp nhất?\",\n  \"q.odd.3.element\": \"fire,water,metal,wood,earth\",\n  \"q.odd.4.text\": \"Nếu sống trong làng cổ tích, ai sẽ là người kể chuyện?\",\n  \"q.odd.4.element\": \"water,earth,fire,metal,wood\",\n  \"q.odd.5.text\": \"Nếu đi du hành vũ trụ, ai sẽ chuẩn bị hành lý chu đáo nhất?\",\n  \"q.odd.5.element\": \"metal,wood,earth,fire,water\",\n  \"q.odd.6.text\": \"Nếu mở một cửa tiệm nhỏ, ai sẽ niềm nở đón khách?\",\n  \"q.odd.6.element\": \"earth,fire,water,wood,metal\",\n  \"q.odd.7.text\": \"Nếu gặp một chú sóc lạc trong rừng, ai sẽ giúp nó giỏi nhất?\",\n  \"q.odd.7.element\": \"wood,metal,water,earth,fire\",\n  \"q.same.2.text\": \"Khi xem phim, bạn thích phim hài hay phim cảm động hơn?\",\n  \"q.same.2.element\": \"wood,earth,water,fire,metal\",\n  \"q.same.2.a0\": \"Mình thích phim hài hơn.\",\n  \"q.same.2.a1\": \"Mình thích phim cảm động hơn.\",\n  \"q.same.2.guess.wood\": \"0\",\n  \"q.same.2.guess.fire\": \"1\",\n  \"q.same.2.guess.earth\": \"1\",\n  \"q.same.2.guess.metal\": \"0\",\n  \"q.same.2.guess.water\": \"0\",\n  \"q.same.3.text\": \"Khi đi du lịch, bạn thích lên kế hoạch trước hay tới đâu tính tới đó?\",\n  \"q.same.3.element\": \"metal,water,wood,earth,fire\",\n  \"q.same.3.a0\": \"Mình thích lên kế hoạch trước.\",\n  \"q.same.3.a1\": \"Mình thích tới đâu tính tới đó.\",\n  \"q.same.3.guess.wood\": \"1\",\n  \"q.same.3.guess.fire\": \"0\",\n  \"q.same.3.guess.earth\": \"0\",\n  \"q.same.3.guess.metal\": \"1\",\n  \"q.same.3.guess.water\": \"0\",\n  \"q.same.4.text\": \"Ngày mưa, bạn thích ở nhà hay ra ngoài hơn?\",\n  \"q.same.4.element\": \"water,metal,fire,wood,earth\",\n  \"q.same.4.a0\": \"Mình thích ở nhà hơn.\",\n  \"q.same.4.a1\": \"Mình thích ra ngoài hơn.\",\n  \"q.same.4.guess.wood\": \"1\",\n  \"q.same.4.guess.fire\": \"1\",\n  \"q.same.4.guess.earth\": \"0\",\n  \"q.same.4.guess.metal\": \"0\",\n  \"q.same.4.guess.water\": \"0\",\n  \"q.same.5.text\": \"Khi gặp nhau, bạn thích vừa đi vừa nói chuyện hay ngồi một chỗ nói chuyện hơn?\",\n  \"q.same.5.element\": \"fire,earth,metal,wood,water\",\n  \"q.same.5.a0\": \"Mình thích đi bộ hơn.\",\n  \"q.same.5.a1\": \"Mình thích ngồi nói chuyện hơn.\",\n  \"q.same.5.guess.wood\": \"0\",\n  \"q.same.5.guess.fire\": \"0\",\n  \"q.same.5.guess.earth\": \"1\",\n  \"q.same.5.guess.metal\": \"1\",\n  \"q.same.5.guess.water\": \"1\",\n  \"q.same.6.text\": \"Khi chọn đồ ăn vặt, bạn thích vị ngọt hay vị mặn hơn?\",\n  \"q.same.6.element\": \"earth,wood,fire,water,metal\",\n  \"q.same.6.a0\": \"Mình thích vị ngọt hơn.\",\n  \"q.same.6.a1\": \"Mình thích vị mặn hơn.\",\n  \"q.same.6.guess.wood\": \"1\",\n  \"q.same.6.guess.fire\": \"0\",\n  \"q.same.6.guess.earth\": \"1\",\n  \"q.same.6.guess.metal\": \"0\",\n  \"q.same.6.guess.water\": \"1\",\n  \"q.same.7.text\": \"Khi chơi cùng nhau, bạn thích trò vận động hay trò ngồi một chỗ hơn?\",\n  \"q.same.7.element\": \"water,fire,earth,metal,wood\",\n  \"q.same.7.a0\": \"Mình thích trò vận động hơn.\",\n  \"q.same.7.a1\": \"Mình thích trò ngồi một chỗ hơn.\",\n  \"q.same.7.guess.wood\": \"0\",\n  \"q.same.7.guess.fire\": \"0\",\n  \"q.same.7.guess.earth\": \"1\",\n  \"q.same.7.guess.metal\": \"1\",\n  \"q.same.7.guess.water\": \"0\",\n",
+        ""
+      ]
+    ],
+    "afterSha256": "2f0cf52792a9b0cdf08751a6a8abb69319048caf6805018d31f6c12f535c9edf"
+  },
+  "public/assets/v2-board.css": {
+    "beforeSha256": "8ef9ce3ba06d1d92cfa47708f8eb2247ba8f7caab17b92b2a9a58ccc34d3f2c4",
+    "reverse": [
+      [
+        "/* 240px: three face tiles must fit inside the card instead of being clipped at its edges. */\n@media (max-width: 300px) {\n  .v2-board__faces { padding-inline: var(--v2-gap-8); }\n  .v2-board__face-row { gap: var(--v2-gap-8); }\n  .v2-board__member { min-width: 0; }\n  .v2-board__face { width: 50px; height: 50px; }\n  .v2-board__face-disc { width: 34px; height: 34px; }\n}\n",
+        ""
+      ]
+    ],
+    "afterSha256": "124c0daa76f450974232e96e869e1f2b533781703557fe8496423dcf34f75041"
+  },
+  "web/boardView.js": {
+    "beforeSha256": "bde90eac30605bcbc4714547d7656789ad5faec84daa89ab200268238784e412",
+    "reverse": [
+      [
+        "  return memo(key, () => withoutPayCards(generateBoard(boardRoom, pack, { closeFriends })));\n}\n\n/* The 12/21 plan forbids results that name who pays. Dropped here, after the engine draw, so no other card changes. */\nfunction withoutPayCards(board) {\n  return { ...board, cards: board.cards.filter((c) => c.kind !== 'whoPays') };\n",
+        "  return memo(key, () => generateBoard(boardRoom, pack, { closeFriends }));\n"
+      ]
+    ],
+    "afterSha256": "74ddedb9d09d1fb2c55d9b243cad3e0e94ebbf5224d048a8ea62c907c90535bb"
+  },
+  "web/groupTalk.js": {
+    "beforeSha256": "8bbfff7aa93b99e7343366cc2abe5ab6d162b7f2ba7affd40ee9c85436eb0a27",
+    "reverse": [
+      [
+        "const EIGHT = Object.freeze(['0', '1', '2', '3', '4', '5', '6', '7']);\nexport const QUESTIONS = Object.freeze({ praise: ['calm', ...EIGHT], habit: EIGHT, odd: EIGHT, same: EIGHT });\n",
+        "export const QUESTIONS = Object.freeze({ praise: ['calm', '0', '1', '2'], habit: ['0', '1'], odd: ['0', '1'], same: ['0', '1'] });\n"
+      ]
+    ],
+    "afterSha256": "04325a3da1d047d4f1b442b4db68cd5abcce1d3608b137a58134366890d52995"
+  },
+  "web/screens/v2-board-lenses.js": {
+    "beforeSha256": "3ce8c15e0bab34184c83cbaa17cd29f10ff787e45aa46ab7e684d40bfddafd5c",
+    "reverse": [
+      [
+        "      // The form is hidden now, so keyboard focus moves to the result heading instead of dropping to <body>.\n      focusStepHeading(ask);\n",
+        ""
+      ],
+      [
+        "      const ask = line('t-h2 v2-board__ask', t('v2steps.boardAsk'));\n      out.appendChild(ask);\n",
+        "      out.appendChild(line('t-h2 v2-board__ask', t('v2steps.boardAsk')));\n"
+      ],
+      [
+        "import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill, focusStepHeading } from './v2-skeleton-bits.js';\n",
+        "import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill } from './v2-skeleton-bits.js';\n"
+      ]
+    ],
+    "afterSha256": "2a9b2dcc0a62a2838d1548a8fb96666a4b9598accaac572ad443661b8708d667"
+  },
+  "web/ui/partyRoster.js": {
+    "beforeSha256": "21f4a6eaf80d50ae1eee971bcf9ad2793944653134896945bfe02903c8da70ec",
+    "reverse": [
+      [
+        "  return `<div class=\"party-roster__row\" data-role=\"member\"><span class=\"party-roster__avatar\" aria-hidden=\"true\" style=\"background:${bg};color:${fg};\">${esc(anonymous ? '·' : m?.initial)}</span><span class=\"party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}\" data-role=\"memberName\">${esc(String(m?.name ?? '').trim() ? m.name : t('party.anonymousMember'))}</span>${badge}</div>`;\n",
+        "  return `<div class=\"party-roster__row\" data-role=\"member\"><span class=\"party-roster__avatar\" aria-hidden=\"true\" style=\"background:${bg};color:${fg};\">${esc(anonymous ? '·' : m?.initial)}</span><span class=\"party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}\" data-role=\"memberName\">${esc(anonymous ? t('party.anonymousMember') : m?.name)}</span>${badge}</div>`;\n"
+      ],
+      [
+        "      name: !anonymous ? nickname : unnamed.length > 1 ? `${t('party.anonymousMember')} ${unnamed.indexOf(m?.id) + 1}` : t('party.anonymousMember'),\n",
+        "      name: anonymous ? t('party.anonymousMember') : nickname,\n"
+      ],
+      [
+        "  const list = Array.isArray(members) ? members : [];\n  // Same rule as the board (boardView withDisplayNames): number unnamed members in id order, only when there are several.\n  const unnamed = list.filter(m => !String(m?.nickname ?? '').trim()).map(m => m?.id).sort();\n  return list.map(m => {\n",
+        "  return (Array.isArray(members) ? members : []).map(m => {\n"
+      ]
+    ],
+    "afterSha256": "57fd61dd54141bff6aa4c60e6fba6f6337d3919162db465bde739b47d4aa7408"
   }
 }

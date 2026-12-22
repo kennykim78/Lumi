@@ -50,6 +50,7 @@ const WANT = {
   'board.replay.rowMeta': '{date} · 모임 궁합 · {n}명',
   'board.replay.emptyTitle': '아직 다시 볼 모임이 없어요',
   'board.replay.emptyHint': '함께한 모임이 여기 하나씩 쌓여요',
+  'board.replay.emptyStart': '모임 놀이 시작하기', // 12/21 plan §8: added after the 22i import
 };
 const flat = (o, p, out = {}) => { for (const [k, v] of Object.entries(o)) (typeof v === 'object' ? flat(v, `${p}.${k}`, out) : (out[`${p}.${k}`] = v)); return out; };
 
@@ -131,7 +132,9 @@ test('R3 ★꺼짐 = 보드 DOM 직렬화 sha = OFF_SHA_HEAD · 꺼짐 스냅샷
 test('R4 ★글자 = 반입본 22d · 22i 원문 · 새 ko 키 11 · vi 패리티 [VI-TODO] 11 · board.replay 아래 더 없다', () => {
   assert.deepEqual(flat(KO.board.replay, 'board.replay'), Object.fromEntries(Object.entries(WANT).map(([key,value])=>[key,afterW8Copy('i18n/ko.json',key,value)])));
   const vi = flat(VI.board.replay, 'board.replay');
-  assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).sort());
+  // emptyStart came later: the old-copy layer behind VI drops it, so read it from the file itself.
+  assert.deepEqual(Object.keys(vi).sort(), Object.keys(WANT).filter((k) => k !== 'board.replay.emptyStart').sort());
+  assert.ok(JSON.parse(read('i18n/vi.json')).board.replay.emptyStart);
   assert.equal(Object.values(vi).filter((v) => String(v).startsWith('[VI-TODO]')).length, 11);
   const c = read('_comp-import/incoming/RC32-V-board-fixes.dc.html');
   const d = c.slice(c.indexOf('id="22d"'), c.indexOf('id="22e"'));
@@ -142,7 +145,7 @@ test('R4 ★글자 = 반입본 22d · 22i 원문 · 새 ko 키 11 · vi 패리�
   for (const s of ['지난 모임 ›', '지난 모임', '케미 보드 · 5명', '아직 다시 볼 모임이 없어요', '함께한 모임이 여기 하나씩 쌓여요']) {
     assert.ok(i.includes(s), `반입본 22i 에 없는 글 — ${s}`);
   }
-  assert.equal(Object.keys(flat(KO.board.replay, 'board.replay')).length, 11);
+  assert.equal(Object.keys(flat(KO.board.replay, 'board.replay')).length, 12);
 });
 
 /* ── 스냅샷 · 영구 보존 ──────────────────────────────────────────────── */
@@ -354,6 +357,9 @@ test('R14 ★목록: 행 = 그날 대표 문장(집계 제목 · 없으면 「{n
   const empty = R.createReplayList(t, [], { dateLabel: (d) => d });
   assert.equal(byClass(empty, 'board-replay-row').length, 0);
   assert.equal(byClass(empty, 'board-replay-empty__title')[0]._text, '아직 다시 볼 모임이 없어요');
+  const start = byClass(empty, 'btn')[0];
+  assert.equal(start._text, t('board.replay.emptyStart'));
+  assert.equal(start.getAttribute('href'), '#/party');
   assert.equal(byClass(empty, 'board-replay-empty__hint')[0]._text, afterW8Copy('i18n/ko.json','board.replay.emptyHint','함께한 모임이 여기 하나씩 쌓여요'));
 });
 

@@ -28,6 +28,7 @@ test('0541 reverses only the two Vietnamese i18n subtrees without mutation', () 
   const expected = structuredClone(current);
   delete expected.people.editTitle;
   delete expected.people.editDuplicate;
+  delete expected.board.replay.emptyStart;
   for (const key of Object.keys(expected).filter(key => !['v2friendtalk', 'v2grouptalk'].includes(key))) assert.deepEqual(previous[key], expected[key], key);
 });
 

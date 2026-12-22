@@ -24,7 +24,7 @@ test('0542 turns the pair game on in kr only and adds Korean pair copy only', ()
   assert.notEqual(JSON.parse(read('locale/vn/config.json')).features.v2GroupPair, true);
   const file = 'content/ko/_talk/group-talk.json', current = JSON.parse(read(file)), old = JSON.parse(beforeGroupPair(file, read(file)));
   for (const [key, value] of Object.entries(old)) assert.equal(current[key], value, key);
-  assert.ok(Object.keys(current).filter(key => !Object.hasOwn(old, key)).every(key => key.startsWith('pair.')));
+  assert.ok(Object.keys(current).filter(key => !Object.hasOwn(old, key)).every(key => key.startsWith('pair.') || /^q\.(praise|habit|odd|same)\.\d\./.test(key))); // q.*: later group questions (web/groupTalk.test.js)
   const pairKeys = pack => Object.keys(pack).filter(key => key.startsWith('pair.')).sort();
   assert.deepEqual(pairKeys(JSON.parse(read('content/vi/_talk/group-talk.json'))), pairKeys(current));
   assert.match(read('web/flags.js'), /v2GroupPair: false/);

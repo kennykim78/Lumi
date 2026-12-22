@@ -2,11 +2,14 @@
 import { t } from '../i18nClient.js';
 
 export function toPartyRosterMembers(members, hostId, meId) {
-  return (Array.isArray(members) ? members : []).map(m => {
+  const list = Array.isArray(members) ? members : [];
+  // Same rule as the board (boardView withDisplayNames): number unnamed members in id order, only when there are several.
+  const unnamed = list.filter(m => !String(m?.nickname ?? '').trim()).map(m => m?.id).sort();
+  return list.map(m => {
     const nickname = String(m?.nickname ?? '');
     const anonymous = !nickname.trim();
     return {
-      name: anonymous ? t('party.anonymousMember') : nickname,
+      name: !anonymous ? nickname : unnamed.length > 1 ? `${t('party.anonymousMember')} ${unnamed.indexOf(m?.id) + 1}` : t('party.anonymousMember'),
       initial: anonymous ? '·' : Array.from(nickname.trim())[0],
       anonymous,
       isHost: !!hostId && m?.id === hostId,
@@ -29,5 +32,5 @@ export function partyRosterRow(m, i, labels) {
   const badge = m?.isHost
     ? `<span class="party-roster__host" data-role="hostBadge">${esc(labels.host)}</span>`
     : m?.isMe && labels.me ? `<span class="party-roster__me">${esc(labels.me)}</span>` : '';
-  return `<div class="party-roster__row" data-role="member"><span class="party-roster__avatar" aria-hidden="true" style="background:${bg};color:${fg};">${esc(anonymous ? '·' : m?.initial)}</span><span class="party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}" data-role="memberName">${esc(anonymous ? t('party.anonymousMember') : m?.name)}</span>${badge}</div>`;
+  return `<div class="party-roster__row" data-role="member"><span class="party-roster__avatar" aria-hidden="true" style="background:${bg};color:${fg};">${esc(anonymous ? '·' : m?.initial)}</span><span class="party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}" data-role="memberName">${esc(String(m?.name ?? '').trim() ? m.name : t('party.anonymousMember'))}</span>${badge}</div>`;
 }

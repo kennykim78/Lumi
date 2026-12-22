@@ -70,7 +70,8 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
     && pairDice(pairRoster.slice(0, 2).map(m => m.id), when) !== null;
   let picked = [], faces = null, rolled = 0, seconds = 60, deadline = null;
   let state = { mood: null, turns: {}, used: [], results: [] }, step = 'mood', q = null, result = null;
-  let timer = null, disposed = false;
+  let timer = null, disposed = false, topicKey = null;
+  const topics = new Map();
   const copy = (key, values = {}) => pack[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
   const root = text('', 'v2-group-talk', 'section');
   const style = text(STYLES, '', 'style'); root.appendChild(style);
@@ -101,7 +102,18 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
   function startPair() {
     if (disposed || step !== 'pick' || picked.length !== 2) return;
     faces = pairDice(picked, when); rolled = 0;
-    if (faces) go('dice');
+    if (faces) { pickTopic(); go('dice'); }
+  }
+  // One sitting only: a different pair moves on to a topic nobody has talked about yet.
+  function pickTopic() {
+    const pair = picked.map(String).sort().join('|');
+    let index = Number(pairTopic(faces).split('.').pop());
+    const taken = new Set(topics.values());
+    if (!topics.has(pair)) {
+      while (taken.has(index) && taken.size < 6) index = (index + 1) % 6;
+      topics.set(pair, index);
+    }
+    topicKey = `pair.topic.${topics.get(pair)}`;
   }
   function rollPair(index) {
     if (disposed || step !== 'dice' || index !== rolled) return;
@@ -161,7 +173,7 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
       bubble(copy('pair.dice')); pairDiceSlots();
     } else if (step === 'topic') {
       pairDiceSlots(); bubble(copy('pair.topic'));
-      const topic = text(copy(pairTopic(faces)), 'v2-group-talk__card v2-group-talk__question'); body.appendChild(topic);
+      const topic = text(copy(topicKey),'v2-group-talk__card v2-group-talk__question'); body.appendChild(topic);
       const live = text(copy('pair.seconds', { seconds }), 'v2-group-talk__count');
       live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true'); live.setAttribute('data-pair-seconds', ''); body.appendChild(live);
       body.appendChild(deadline === null
