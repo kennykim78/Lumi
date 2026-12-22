@@ -207,10 +207,14 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     });
     fill(); act.append(tones, blocks);
     const will = button(state.will ? frame.willDone : frame.will, () => {
+      const hadFocus = document.activeElement === will;
       state = { ...state, will: true }; save(); will.textContent = frame.willDone; will.disabled = true;
+      // A disabled button drops keyboard focus to the page: move it to the next control.
+      if (hadFocus) again.focus({ preventScroll: true });
     }, 'will', 'btn btn--primary');
     will.disabled = state.will;
-    act.append(will, button(frame.again, () => update({ view: 'again' }), 'again'), text(model.fixed, 'talk__note'));
+    const again = button(frame.again, () => update({ view: 'again' }), 'again');
+    act.append(will, again, text(model.fixed, 'talk__note'));
   }
   function paint(focus, motion = 'none') {
     root.setAttribute('data-talk-motion', motion); root.setAttribute('data-talk-view', state.view);
