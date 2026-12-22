@@ -680,6 +680,13 @@ test('long names: the header pictures keep their size, the result names stay cen
   assert.match(css, /@media \(max-width: 300px\) \{ \.play-root :is\(\.reveal, \.line6\) \{ grid-template-columns: 1fr 1fr; \} \}/);
 });
 
+test('the rules rows keep their gap after another game has loaded its sheet style', () => {
+  // gauge and nunchi style every `.sheet li` (two classes and a type) and their links stay in the page
+  const css = read('../../../public/assets/play-mafia.css');
+  assert.match(css, /^\.play-root \.sheet \.how li \{[^}]*gap: 14px;/m);
+  for (const other of ['gauge', 'nunchi']) assert.match(read(`../../../public/assets/play-${other}.css`), /^\.play-root \.sheet li \{/m);
+});
+
 test('no words or colours in the code; the style uses known tokens', () => {
   const code = ['mafia', 'mafia-day', 'mafia-end', 'mafia-art', 'mafia-day-art'].map(file => read(`./${file}.js`)).join('');
   assert.doesNotMatch(code, /[가-힣]/);
