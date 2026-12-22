@@ -1889,8 +1889,36 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "6613f7069ad39bc6edbfb1a306f0d80082062f80e72ff9297513c135e09d3bd9",
+    "afterSha256": "ef5327145f0c12078f3e948ad7e31dea73b810984d411b7ba6164481e85ee8a6",
     "reverse": [
+      [
+        "        if (plan.advance && finish) { resetPassState(); return void renderJoined(root, res.roomId); }\n",
+        ""
+      ],
+      [
+        "        // Typed code: a wrong digit must not throw the form away (\"room gone\" is for links).\n        if (!roomId && isRoomGone(res)) return void form.showCodeError(joinErrorMessage(res));\n",
+        ""
+      ],
+      [
+        "        const finish = finishing;\n",
+        ""
+      ],
+      [
+        "      onPassDone: (typed) => {\n        if (!typed) { resetPassState(); return void renderJoined(root, roomId); }\n        finishing = true;\n        host.querySelector('[data-act=\"join\"]').click(); // the handler below takes the flag at once\n        finishing = false; // a disabled button leaves it unused\n      },\n",
+        "      onPassDone: () => { resetPassState(); renderJoined(root, roomId); },\n"
+      ],
+      [
+        "        root.querySelector(`[data-mode=\"${_passMode}\"]`)?.focus({ preventScroll: true }); // the redraw dropped it\n",
+        ""
+      ],
+      [
+        "  let finishing = false; // \"done\" was tapped with a person still typed in\n",
+        ""
+      ],
+      [
+        "    retry.addEventListener('click', () => { retry.disabled = true; goToBoard(); }); // puts #board back if Back removed it\n",
+        "    retry.addEventListener('click', () => { retry.disabled = true; openBoard(); });\n"
+      ],
       [
         "          root.querySelector('[data-role=\"birth\"]')?.focus({ preventScroll: true }); // the redraw dropped the focus reset() set\n",
         ""
@@ -2281,6 +2309,10 @@
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
     "reverse": [
       [
+        "    doneBtn.addEventListener('click', () => {\n      // A typed, unsent person is handed over so that \"done\" does not drop them.\n      const typed = !!(birthInput?.value.trim() || nickInput?.value.trim());\n      handlers.onPassDone(typed);\n    });\n",
+        "    doneBtn.addEventListener('click', () => handlers.onPassDone());\n"
+      ],
+      [
         "  ensureLargeTextStyles();\n",
         ""
       ],
@@ -2313,7 +2345,7 @@
         "  const joinBtn = q('[data-act=\"join\"]');\n  let busy = false;\n"
       ]
     ],
-    "afterSha256": "33a25d80a4e540a7edff14a5c3efac31d6f6b4acbe9f5636944e7a806cdbee0a"
+    "afterSha256": "2dce8dd74ad530a0b541e15b7de430fade0a8d8d3f286fb477f6769f3908b238"
   },
   "web/screens/v2-couple-steps.js": {
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
@@ -2825,6 +2857,26 @@
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
     "reverse": [
       [
+        "  for (const field of [input, name]) {\n    field.addEventListener('keydown', (event) => {\n      if (event.key !== 'Enter' || event.isComposing) return;\n      event.preventDefault();\n      go.click(); // a disabled button ignores this, so a second Enter does not send twice\n    });\n  }\n",
+        ""
+      ],
+      [
+        "  root.replaceChildren(loadingLine());\n",
+        ""
+      ],
+      [
+        "function loadingLine() {\n  ensureRoomStyles(document);\n  const p = line('v2-room__note', t('common.loading'));\n  p.setAttribute('role', 'status');\n  return p;\n}\n\n",
+        ""
+      ],
+      [
+        "    if (shown !== null || (frame.firstChild && frame.firstChild !== loading)) return;\n",
+        "    if (shown !== null || frame.firstChild) return;\n"
+      ],
+      [
+        "  const loading = loadingLine(); // the first answer replaces it\n  frame.appendChild(loading);\n",
+        ""
+      ],
+      [
         "    busy: (on) => {\n      go.disabled = !!on;\n      // Disabling the button dropped focus to body; give it back once it is usable again.\n      if (!on && document.activeElement === document.body) go.focus({ preventScroll: true });\n    },\n",
         "    busy: (on) => { go.disabled = !!on; },\n"
       ],
@@ -2917,7 +2969,7 @@
         ""
       ]
     ],
-    "afterSha256": "0adc66e69e659699f2c3c6e3b7fa160b795d64c3fa514e375f365a7fb0790e3d"
+    "afterSha256": "0217c521f7f891d29e66668858c9139dee18708fab19736b1c03c230a5594719"
   },
   "web/screens/work.js": {
     "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",
@@ -4177,6 +4229,22 @@
     "beforeSha256": "27b89f357cff6da3779b46cd1e3072a79b96ea4aad2698c08d1fbd2176c21c02",
     "reverse": [
       [
+        "          const said = showPenalty();\n          said.setAttribute('tabindex', '-1'); // the pressed button is gone: move to the text so it is read out\n          focusIfLost(doc, said);\n",
+        "          showPenalty();\n"
+      ],
+      [
+        "          return said;\n",
+        ""
+      ],
+      [
+        "          const said = el('p', 'say', penalty);\n          add(body, said);\n",
+        "          add(body, el('p', 'say', penalty));\n"
+      ],
+      [
+        "import { focusIfLost } from './hold.js';\n",
+        ""
+      ],
+      [
         "          onMute?.(muted);\n",
         ""
       ],
@@ -4401,11 +4469,19 @@
         " * The end time lives in the round state alone: nothing about it is ever written to the screen. */\n"
       ]
     ],
-    "afterSha256": "d152d76ae28e63f25208050f1ba1beaccf12d348d961e89848f791a593dab405"
+    "afterSha256": "3724f979786e031a2a2c072560e785601cdf41ce9fd2a8df50971f4d10824d5b"
   },
   "web/play/screens/gauge.js": {
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",
     "reverse": [
+      [
+        "    const agree = match === null || best.includes(match);\n    // In a tie the scale names the compatibility partner too, so the two never contradict each other.\n    return { scale: best.includes(match) ? match : best[0], match, agree };\n",
+        "    return { scale, match, agree: match === null || summary(state).byPlayer[seat].best.includes(match) };\n"
+      ],
+      [
+        "    const { best } = summary(state).byPlayer[seat];\n",
+        "    const scale = summary(state).byPlayer[seat].best[0];\n"
+      ],
       [
         "  return { showStart: fresh, reopen };\n",
         "  return { showStart };\n"
@@ -4587,7 +4663,7 @@
         "  stay, summary, waiting } from '../rules/gauge.js';\n"
       ]
     ],
-    "afterSha256": "bd8a309a475d36f923c058073fc07937878e71ac56b0e034bbc9ca11f2cf33da"
+    "afterSha256": "65f53e75b58129466134cdcca4c6e0a1a1b435df63b176caee607b0e60a7aa8b"
   },
   "web/play/screens/handover.js": {
     "beforeSha256": "6d4bff5438ae71c0e55e888421ef1f0ea4e1da8343e54079884f42d450d99ab1",
@@ -4602,6 +4678,14 @@
   "web/play/screens/ideal-battle.js": {
     "beforeSha256": "a832f6a9ed534e0653f726343c099007505eead42217e3698d72d91b61f49b84",
     "reverse": [
+      [
+        "            focusIfLost(doc, cards[0]);\n",
+        ""
+      ],
+      [
+        "import { focusIfLost } from './hold.js';\n",
+        ""
+      ],
       [
         "    ended?.();\n",
         ""
@@ -4707,7 +4791,7 @@
         ""
       ]
     ],
-    "afterSha256": "9fdd962b84239041e755f7cc7367ac2297928ed737439524b78626b84a9b1fc0"
+    "afterSha256": "8309372ad8b1d5bd196ac082122373f6e08dbbf38c91bf2ccfeb4b41331fddbd"
   },
   "web/play/screens/ideal-type.js": {
     "beforeSha256": "c57ddd7a7d7051855bc1f45eaca8c66d2a3de44ed8c09b1c3c682cf0894930bf",
@@ -4845,6 +4929,14 @@
     "beforeSha256": "f379c1ffaeb96e22f11c535fd56eeff48cea6a765d65cbf2f2b8de17e01f603b",
     "reverse": [
       [
+        "        const box = clueBox();\n        add(body, box);\n        box.setAttribute('tabindex', '-1');\n        focusIfLost(doc, box);\n",
+        "        add(body, clueBox());\n"
+      ],
+      [
+        "import { focusIfLost } from './hold.js';\n",
+        ""
+      ],
+      [
         "    const sub = out === null ? t('nobody.sub') : mafia && !over ? t('out.left') : outLine(mafia, out);\n",
         "    const sub = out === null ? t('nobody.sub') : mafia && !over ? t('out.left') : line(mafia ? CAUGHT_LINES : WRONG_LINES, out);\n"
       ],
@@ -4881,7 +4973,7 @@
         "export const CAUGHT_LINES = [4, 5];\nexport const WRONG_LINES = [3, 6];\n"
       ]
     ],
-    "afterSha256": "183136055894dedabb0b8a28ff01dc9ec07bfe06573bd8d0e2bcba52508d65b9"
+    "afterSha256": "edf01838cc0ea724ac11d1ab22c5c2844f5f6c7f84780d2f128b2905c0bae1ef"
   },
   "web/play/screens/mafia-end.js": {
     "beforeSha256": "aeee978125f4426e4cf8d5e3666e31ed6f45c6ba050d7dac1eb02bf72f422a16",
