@@ -13,7 +13,7 @@ import { stampOf } from './selfStamp.js';
 import { pairDeckId } from '../engine/tarot2/spread.js';
 import { renderV2CoupleSteps, coupleStepTexts, judgeCouple } from './screens/v2-couple-steps.js';
 import { mountFriendTalk } from './screens/v2-friend-talk.js';
-import { throwDice, friendScore } from './friendTalk.js';
+import { throwDice, friendScore, friendSet, diceFaces } from './friendTalk.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
 import { beforeVietnameseTalk } from '../tools/measure/0541-vietnamese-talk.mjs';
 
@@ -268,6 +268,28 @@ test('malformed pack falls back before mounting; late pack cannot reopen a scree
     ? new Promise(resolve => { release = () => resolve({ ok: true, json: async () => disk('content/ko/_talk/friend-talk.json') }); }) : read(url, options);
   const root = await mount(); assert.ok(release); one(root, 'v2-steps__back').click(); release(); await flush();
   assert.equal(chat(root), undefined); assert.equal(saved().talk, undefined);
+});
+test('each day shows its wording set on re-entry; a record saved without a set keeps the first wording and jobs', async () => {
+  const pack = disk('content/ko/_talk/friend-talk.json');
+  for (const date of ['2026-12-21', '2026-12-22']) {
+    await env(); let root = await mount({ date });
+    const prefix = friendSet(date) === 'b' ? 'b.' : '';
+    assert.ok(chat(root).textContent.includes(pack[`${prefix}question.kind`]), date);
+    act(root, 'new').click(); act(root, 'ok').click();
+    assert.equal(act(root, 'no').textContent, prefix ? pack['b.answer.no'] : t('v2friendtalk.no'));
+    act(root, 'no').click(); act(root, 'throw').click();
+    const before = chat(root).textContent; root = await mount({ date });
+    assert.equal(chat(root).textContent, before); assert.equal(saved(date).talk.set, friendSet(date));
+  }
+  const date = ['2026-12-21', '2026-12-22'].find(d => friendSet(d) === 'b');
+  await env();
+  setScene('couple', date, { talk: { step: 'keep', kind: 'new', talk: 1, guess: 'no', dice: throwDice(pairId, date), keep: 0 } }, pairId, self);
+  const root = await mount({ date });
+  assert.ok(chat(root).textContent.includes(pack['question.keep']));
+  assert.ok(!chat(root).textContent.includes(pack['b.question.keep']));
+  const faces = diceFaces('new', null);
+  for (const [i, face] of saved(date).talk.dice.entries()) assert.equal(act(root, `keep-${i}`).textContent, pack[faces[face]]);
+  assert.equal(saved(date).talk.set, undefined);
 });
 test('share and tomorrow extras stay local and result-only; returning from legacy retains the chat', async () => {
   await env(); _setFlagsForTest({ v2Share: true, v2FriendTalk: true });

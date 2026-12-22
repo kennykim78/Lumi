@@ -2,6 +2,13 @@
 import { pairScore } from '../engine/relation-judgment.js';
 import { toBand } from '../engine/score.js';
 import { hashSeed, rng } from '../engine/seed.js';
+import { dayIndex } from '../engine/element.js';
+
+/** Two wordings of the same steps take turns by day. */
+const SETS = ['a', 'b'];
+export const friendSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
+/** Dice jobs `face.1` to `face.15`; five of them join the friend-kind job each day. */
+const JOBS = Array.from({ length: 15 }, (_, i) => i + 1);
 
 export const FRIEND_KINDS = Object.freeze(['often', 'longtime', 'new']);
 export const TALK_LEVELS = Object.freeze([0, 1, 2, 3, 4]);
@@ -16,7 +23,11 @@ const PACK_KEYS = [
   ...TALK_LEVELS.flatMap(level => ['label', 'reply'].map(key => `talk.${level}.${key}`)),
   ...GUESS.map(value => `guessReply.${value}`),
   ...[...DIRECTION_BANDS, 'unknown'].map(band => `guess.${band}`),
-  ...[1, 2, 3, 4, 5].map(face => `face.${face}`),
+  ...JOBS.map(face => `face.${face}`),
+  ...['kind', 'talk', 'guess', 'dice', 'keep'].map(step => `b.question.${step}`),
+  ...FRIEND_KINDS.flatMap(kind => ['label', 'sub', 'echo'].map(key => `b.kind.${kind}.${key}`)),
+  ...TALK_LEVELS.flatMap(level => ['label', 'reply'].map(key => `b.talk.${level}.${key}`)),
+  ...GUESS.flatMap(value => [`b.answer.${value}`, `b.guessReply.${value}`]),
   ...['natal', 'directional', 'unknown'].map(axis => `faceWhy.${axis}`),
   ...['lead', 'even', 'follow', 'unknown'].map(level => `talkLine.${level}`),
   ...['good', 'mid', 'caution', 'unknown'].map(band => `meaning.${band}`),
@@ -52,8 +63,17 @@ export function friendRules(answers = {}, paired) {
   };
 }
 
-export function diceFaces(kind, paired) {
-  return [`kind.${FRIEND_KINDS.includes(kind) ? kind : 'often'}.face1`, ...[1, 2, 3, 4, 5].map(i => `face.${i}`)];
+/** `daily` = { pairId, when }. Without it: the six jobs a record saved before the rotation showed. */
+export function diceFaces(kind, paired, daily) {
+  const jobs = [...JOBS];
+  if (daily) {
+    const random = rng(hashSeed(`friendJobs:${daily.pairId}:${daily.when}`));
+    for (let i = jobs.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [jobs[i], jobs[j]] = [jobs[j], jobs[i]];
+    }
+  }
+  return [`kind.${FRIEND_KINDS.includes(kind) ? kind : 'often'}.face1`, ...jobs.slice(0, 5).map(i => `face.${i}`)];
 }
 
 export function throwDice(pairId, when) {
@@ -73,6 +93,8 @@ export function restoreFriend(saved) {
     msg: [0, 1, 2].includes(s.msg) ? s.msg : null,
     // Where the chat was left for the result: "see now", or a skip on a dice step.
     ...(['now', 'dice', 'keep'].includes(s.left) ? { left: s.left } : {}),
+    // Wording set of this conversation. Absent in a record saved before the rotation.
+    ...(SETS.includes(s.set) ? { set: s.set } : {}),
   };
   if (state.step === 'keep' && !dice) state.step = 'dice';
   return state;

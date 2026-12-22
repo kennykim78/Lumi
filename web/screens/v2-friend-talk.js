@@ -1,6 +1,6 @@
 import { t } from '../i18nClient.js';
 import { readAction, setScene } from '../actionStore.js';
-import { FRIEND_KINDS, GUESS, diceFaces, friendPackReady, friendRules, friendScore, restoreFriend, throwDice } from '../friendTalk.js';
+import { FRIEND_KINDS, GUESS, diceFaces, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, throwDice } from '../friendTalk.js';
 import { balance, identities } from '../pairGroupResult.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
@@ -66,7 +66,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     onLegacy(); return null;
   }
   ensureV2Styles();
-  let state = restoreFriend(readAction('couple', when, pairId, self).talk);
+  const stored = readAction('couple', when, pairId, self).talk;
+  let state = restoreFriend(stored);
+  // A new conversation takes today's set. A saved one without a set keeps the wording it showed.
+  if (!stored) state.set = friendSet(when);
   // Stored dice are presentation data, never an authority over the daily seeded pair.
   if (state.dice) state.dice = throwDice(pairId, when);
   const root = text('', 'v2-friend-talk', 'section');
@@ -101,7 +104,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   function finish(motion, left) { roll(); state.keep ??= 0; advance('result', { left }, motion); }
   // Nameless friend: the label is the placeholder, so no sentence may address it.
   const named = () => labels.them !== t('v2steps.namePlaceholder');
-  const job = face => copy(diceFaces(state.kind, paired)[face]);
+  const job = face => copy(diceFaces(state.kind, paired, state.set && { pairId, when })[face]);
+  // Questions, option labels and replies of the second set live under `b.` in the pack.
+  const say = key => copy(state.set === 'b' ? `b.${key}` : key);
+  const guessLabel = guess => state.set === 'b' ? copy(`b.answer.${guess}`) : t(UI_KEYS[guess]);
   function pips(face) {
     const el = text('', 'v2-friend-talk__pip', 'span'); el.setAttribute('aria-hidden', 'true');
     for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][face]) {
@@ -128,24 +134,24 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const skipped = () => answer(t('v2friendtalk.skip'));
     bubble(named() ? copy('opening', { name: labels.them }) : copy('openingPlain'));
     if (passed('kind')) {
-      bubble(copy('question.kind'));
-      if (state.kind) { answer(copy(`kind.${state.kind}.label`)); bubble(copy(`kind.${state.kind}.echo`)); } else skipped();
+      bubble(say('question.kind'));
+      if (state.kind) { answer(say(`kind.${state.kind}.label`)); bubble(say(`kind.${state.kind}.echo`)); } else skipped();
     }
     if (passed('talk')) {
-      bubble(copy('question.talk'));
-      if (state.talk !== null) { answer(copy(`talk.${state.talk}.label`)); bubble(copy(`talk.${state.talk}.reply`)); } else skipped();
+      bubble(say('question.talk'));
+      if (state.talk !== null) { answer(say(`talk.${state.talk}.label`)); bubble(say(`talk.${state.talk}.reply`)); } else skipped();
     }
     if (passed('guess')) {
-      bubble(`${copy(model.guess)} ${copy('question.guess')}`);
-      if (state.guess) { answer(t(UI_KEYS[state.guess])); bubble(copy(model.guessReply)); } else skipped();
+      bubble(`${copy(model.guess)} ${say('question.guess')}`);
+      if (state.guess) { answer(guessLabel(state.guess)); bubble(say(model.guessReply)); } else skipped();
     }
     if (passed('dice')) {
-      bubble(copy('question.dice'));
+      bubble(say('question.dice'));
       if (state.left === 'dice') skipped();
       else {
         answer(t('v2friendtalk.throw'));
         if (passed('keep')) {
-          bubble(copy('question.keep'));
+          bubble(say('question.keep'));
           if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]) }));
         }
       }
@@ -222,23 +228,23 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       result(model);
     } else {
       replay(model);
-      bubble(state.step === 'guess' ? `${copy(model.guess)} ${copy('question.guess')}` : copy(`question.${state.step}`), active, true);
+      bubble(state.step === 'guess' ? `${copy(model.guess)} ${say('question.guess')}` : say(`question.${state.step}`), active, true);
       if (state.step === 'kind') {
         for (const kind of FRIEND_KINDS) {
-          const choice = button(copy(`kind.${kind}.label`), () => advance('talk', { kind }, 'say'), kind, 'v2-friend-talk__choice');
-          choice.appendChild(text(copy(`kind.${kind}.sub`), 'v2-friend-talk__note', 'span')); active.appendChild(choice);
+          const choice = button(say(`kind.${kind}.label`), () => advance('talk', { kind }, 'say'), kind, 'v2-friend-talk__choice');
+          choice.appendChild(text(say(`kind.${kind}.sub`), 'v2-friend-talk__note', 'span')); active.appendChild(choice);
         }
       } else if (state.step === 'talk') {
         const input = document.createElement('input'); input.type = 'range'; input.min = '0'; input.max = '4'; input.step = '1';
-        input.value = String(state.talk ?? 2); input.className = 'v2-friend-talk__slider'; input.setAttribute('aria-label', copy('question.talk'));
-        const output = text(copy(`talk.${input.value}.label`), 't-body', 'output');
+        input.value = String(state.talk ?? 2); input.className = 'v2-friend-talk__slider'; input.setAttribute('aria-label', say('question.talk'));
+        const output = text(say(`talk.${input.value}.label`), 't-body', 'output');
         input.setAttribute('aria-valuetext', output.textContent);
-        input.addEventListener('input', () => { state.talk = Number(input.value); save(); output.textContent = copy(`talk.${state.talk}.label`); input.setAttribute('aria-valuetext', output.textContent); });
+        input.addEventListener('input', () => { state.talk = Number(input.value); save(); output.textContent = say(`talk.${state.talk}.label`); input.setAttribute('aria-valuetext', output.textContent); });
         const ends = text('', 'v2-friend-talk__ends', 'div');
         for (const key of ['sliderMe', 'sliderEven', 'sliderFriend']) ends.appendChild(text(t(UI_KEYS[key]), '', 'span'));
         active.append(input, ends, output, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }, 'say'), 'ok', 'btn btn--primary'));
       } else if (state.step === 'guess') {
-        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }, 'say'), guess));
+        for (const guess of GUESS) active.appendChild(button(guessLabel(guess), () => advance('dice', { guess }, 'say'), guess));
       } else if (state.step === 'dice') {
         active.appendChild(text(t('v2friendtalk.diceNote')));
         const idle = text('', 'v2-friend-talk__dice', 'div');
