@@ -942,6 +942,8 @@
 
 /* RC40 QA2-TODAY-02 · 구현 메모. 오늘 면만 적용(공용 부품/궁합/홈 불변). */
 .v2-steps--today { padding: var(--space-xl); overflow-wrap: break-word; }
+/* Card readings reveal in stages; scroll anchoring on the button below would push the focused heading off screen. */
+.v2-steps--today .rc41-reader { overflow-anchor: none; }
 .v2-steps--today .v2-steps__body,
 .v2-steps--today .v2-step { gap: var(--space-lg); min-width: 0; }
 .v2-steps--today .v2-step__head {
