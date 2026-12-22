@@ -553,3 +553,5 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0542-group-pair.test.mjs` | Exact LF reversal, mutation rejection and dark rollout boundaries | current sources | source and copy checks | Chromium unavailable |
 | `0543-day-rotation.mjs` | work/school day-rotation lines in content/ko scenario pack (12 focus lists +3, school headline block); chained at the head of beforeCopy21 | fixtures/0543-day-rotation.json | registered lines only | no screen check |
 | `0543-day-rotation.test.mjs` | Exact reversal; rejects unregistered edits | current scenario pack | wording is not judged | |
+| `0544-band-core.mjs` | 9 friend band core lines in content/ko report pack no longer name an element/zodiac relation; reversed first by the 0543 helpers and the 0468-0474 test readers | fixtures/0544-band-core.json | registered lines only | no screen check |
+| `0544-band-core.test.mjs` | Exact reversal; rejects a partial change | current report pack | wording is not judged | |
