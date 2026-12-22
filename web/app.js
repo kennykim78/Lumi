@@ -2998,7 +2998,10 @@ function renderToday() {
           copyWithFeedback(event.currentTarget, workCtx._mentCopy);
           track('action_ment_copy', { category: 'work' });
         },
-        onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
+        onShare: () => {
+          if (workCtx.workDo) shareWorkCard(workCtx, workMode);
+          else if (sharePerson) shareTodayCard(sharePerson);
+        },
       });
       const save = soloSaveCta(); // getSelfBirth 없으면 null(선입력 강요 0) → append 가드 필요
       // ★ 3b 는 **리드 무접촉**이다 — `variant` 미전달 = base 풀(현행 경로 바이트 동일).
@@ -3472,6 +3475,27 @@ async function shareTodayCard(person) {
     shareText: t('today.shareSub'),
   });
   if (result === 'shared' || result === 'downloaded') track('today_share_done', { surface: 'today' });
+}
+
+/* Work result card: only the day's do / avoid lines. The headline is left out because it can name a coworker. */
+async function shareWorkCard(workCtx, mode) {
+  const title = mode === 'school' ? t('result.school.title') : t('result.work.title');
+  const data = buildSummonShareData({
+    summonType: null,
+    summonLabel: {
+      headline: workCtx.workDo,
+      sub: workCtx.workAvoid ? `${workCtx.workAvoidLabel}: ${workCtx.workAvoid}` : '',
+    },
+    brand: t('share.brand'),
+    title,
+    cta: t('share.cta'),
+    situation: 'work',
+  });
+  track('today_share', { surface: 'work' });
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+  const result = await shareOrDownload(canvas, { fileName: 'lumi-work.png', shareTitle: t('share.brand'), shareText: title });
+  if (result === 'shared' || result === 'downloaded') track('today_share_done', { surface: 'work' });
 }
 
 /* ── 6i 공유 시트(딥링크 /c/<code> + 9:16 카드) ─────────────────────────
