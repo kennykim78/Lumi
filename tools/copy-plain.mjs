@@ -231,6 +231,16 @@ function playCell(fields, row) {
     ? { kind: 'metadata', bucket, field }
     : { error: `분류 타입 변경: ${PLAY_META[field]} → ${row.type}` };
   if (row.key === '/game') return meta('game', '');
+  // 빈 buckets({}): 화면 문구만 있는 묶음. 표시 문자열이 없다.
+  if (row.key === '/buckets' && row.type === 'object') return { kind: 'metadata', bucket: '', field: 'buckets' };
+  // 화면 문구 /ui/{label|sentence}/{key}. 목록에는 ui/label, ui/sentence로 올린다.
+  const ui = /^\/ui\/([^/]+)\/[^/]+$/.exec(row.key);
+  if (ui) {
+    const name = `ui/${ui[1]}`;
+    if (!own(fields, name)) return { error: '미분류 field' };
+    if (row.type !== 'string') return { error: '분류 타입 변경' };
+    return { kind: fields[name], bucket: 'ui', field: ui[1] };
+  }
   const m = /^\/buckets\/([^/]+)\/(?:next|items\/\d+\/([^/]+)(\/\d+)?)$/.exec(row.key);
   if (!m) return { error: '미분류 키' };
   const [, bucket, field = 'next', index] = m;

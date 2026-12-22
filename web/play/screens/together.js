@@ -228,6 +228,10 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         });
         add(body, drawn('div', 'art', endArt('heart', pair.map(faceName))), head(t('tie.head'), t('tie.sub')),
           add(el('div', 'duo pick'), ...tiles));
+        add(foot, button(screen, 'quiet', t('tie.split'), () => {
+          state = settle(state, null, random);
+          showReveal();
+        }));
       },
     });
   }

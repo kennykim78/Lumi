@@ -20,8 +20,33 @@
    "boom/text": "sentence",
    "title/text": "label",
    "slot/text": "sentence",
-   "slot/g": "label"
+   "slot/g": "label",
+   "ui/label": "label",
+   "ui/sentence": "sentence"
   },
+  "content/ko/_play/ending.json": {"label/key":"label","label/text":"label","sentence/key":"label","sentence/text":"sentence"},
+  "content/ko/_play/gauge.json": {
+   "life/text": "sentence",
+   "life/options": "label",
+   "food/text": "sentence",
+   "food/options": "label",
+   "heart/text": "sentence",
+   "heart/options": "label",
+   "taste/text": "sentence",
+   "taste/options": "label",
+   "if/text": "sentence",
+   "if/options": "label",
+   "romance/text": "sentence",
+   "romance/options": "label",
+   "ui/label": "label",
+   "ui/sentence": "sentence"
+  },
+  "content/ko/_play/nunchi.json": {
+   "ui/label": "label",
+   "ui/sentence": "sentence"
+  },
+  "content/ko/_play/parts.json": {"label/key":"label","label/text":"label","sentence/key":"label","sentence/text":"sentence"},
+  "content/ko/_play/together-screens.json": {"label/key":"label","label/text":"label","sentence/key":"label","sentence/text":"sentence"},
   "content/ko/_play/guess-my-mind.close.json": {
    "close/text": "sentence",
    "close/options": "label"
@@ -40,7 +65,9 @@
    "number/text": "sentence",
    "number/options": "label",
    "result/text": "sentence",
-   "title/text": "label"
+   "title/text": "label",
+   "ui/label": "label",
+   "ui/sentence": "sentence"
   },
   "content/ko/_play/how-alike.close.json": {
    "close/text": "sentence",

@@ -1,7 +1,8 @@
 {
  "game": "together-screens",
  "buckets": {
-  "label": { "next": 33, "items": [
+  "label": { "next": 34, "items": [
+   {"n":33,"key":"tie.split","text":"두 분의 생각이 달라요"},
    {"n":32,"key":"noun.end","text":"기"},
    {"n":29,"key":"vs","text":"VS"},
    {"n":30,"key":"names.honored","text":" 님, "},
@@ -42,7 +43,7 @@
    {"n":4,"key":"how.drop","text":"빼자를 가장 많이 받은 카드는 떨어져요."},
    {"n":5,"key":"how.final","text":"남은 카드 가운데 두 장이 결승에 가요."},
    {"n":6,"key":"how.double","text":"내 카드가 결승에 못 가면 결승에서 두 표예요!"},
-   {"n":7,"key":"pick.head","text":"하고 싶은 것 하나,\n빼고 싶은 것 하나!"},
+   {"n":7,"key":"pick.head","text":"하고 싶은 것은요?\n빼고 싶은 것은요?"},
    {"n":8,"key":"drop.head","text":"{card}, 탈락!"},
    {"n":9,"key":"drop.sub","text":"{n}명이 빼자고 했어요."},
    {"n":10,"key":"drop.double","text":"{names} 님, 결승에서 두 표!"},
