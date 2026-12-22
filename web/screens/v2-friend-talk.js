@@ -200,6 +200,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       messages.appendChild(button(message, async () => {
         try {
           await globalThis.navigator.clipboard.writeText(message);
+          // Left the screen meanwhile: saving now would put the old conversation back.
+          if (root.isConnected === false) return;
           state.msg = index; save(); status.textContent = t('v2friendtalk.copied');
         } catch { status.textContent = t('v2friendtalk.copyFailed'); }
       }, `msg-${index}`, 'v2-friend-talk__choice'));

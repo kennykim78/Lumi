@@ -59,9 +59,11 @@ export function restoreTalkState(saved, play) {
   // Where "see now" was pressed after the last question: before the tool stopped, or after it.
   if (['tool', 'picked'].includes(s.cut)) state.cut = s.cut;
   // Answers of the earlier rounds of "read again with another worry".
+  // Every round after the first was opened by choosing a worry; a damaged one without it is dropped.
   const past = (Array.isArray(s.past) ? s.past : []).filter(row => row && typeof row === 'object').slice(-6)
-    .map(row => restoreTalkState({ answers: row }, play).answers);
-  if (past.length) state.past = past;
+    .map(row => restoreTalkState({ answers: row }, play).answers)
+    .filter((row, i) => i === 0 || play.worry in row);
+  if (past.length && play.worry in answers) state.past = past;
   return state;
 }
 
@@ -167,7 +169,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     // The tool's question stays on the screen until the meaning is opened.
     bubble(act, play.tool.question, speaker, true);
     if (state.pick === null) {
-      play.tool.mount(act, pick => { if (state.pick === null) update({ pick }); });
+      // A roll or shake that ends after the screen was left must not overwrite what was saved since.
+      play.tool.mount(act, pick => { if (root.isConnected !== false && state.pick === null) update({ pick }); });
     } else {
       act.append(play.tool.picked(state.pick), button(frame.meaning, () => update({ view: 'result' }), 'meaning', 'btn btn--primary'));
     }
