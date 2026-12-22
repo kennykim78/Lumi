@@ -189,7 +189,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const decide = setup => (games.decide ? () => games.decide(setup) : null);
     if (bombPack) {
       games.bomb = play(openBomb, setup => ({
-        pack: bombPack, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+        pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
       }));
     }
     if (nunchiPack && parts) games.noticeCard = play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));

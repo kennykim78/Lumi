@@ -1,9 +1,11 @@
 /* Bomb game screens, frames 20-24 and 26-29 of the approved mockup (frame 25: close-friend questions,
  * behind v2PlayClose). Memory only. All words come from content/ko/_play/bomb.json and penalty.json.
- * The end time lives in the round state alone: nothing about it is ever written to the screen. */
+ * The end time lives in the round state alone: nothing about it is ever written to the screen.
+ * The fuse burns only while its screen is up and the phone shows it. */
 import { createRound, isExploded, paceAt, pass, targets, tick, summary } from '../rules/bomb.js';
 import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
+import { lobbyText } from './lobby.js';
 
 /* The demo of frame 24: 16 s loop, slow until 6 s, fast until 10 s, slow again until 16 s. */
 export const DEMO_PACE = Object.freeze({ fastAt: Object.freeze([6000, 6000]), fastFor: Object.freeze([4000, 4000]) });
@@ -104,6 +106,7 @@ function ensureBombStyles(doc) {
  * @param {object} options
  * @param {object} options.shell mounted play shell
  * @param {object} options.pack loaded bomb pack
+ * @param {object} [options.parts] loaded parts pack; with it, a round left by Back can be taken up again
  * @param {object} [options.penaltyPack] without it frame 26 has no penalty draw
  * @param {{ name: string }[]} options.players 2 to 8
  * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)
@@ -117,7 +120,7 @@ function ensureBombStyles(doc) {
  * @param {() => void} [options.onOtherGame]
  * @param {() => void} [options.onDecide] opens the together game from frame 29; without it onOtherGame is offered
  */
-export function openBomb({ shell, pack, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
+export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
   ending = {}, onBack = null, onDecide = null, onOtherGame, pace = DEMO_PACE, loopMs = DEMO_LOOP_MS, random = Math.random,
   now = () => performance.now(), effects = deviceEffects(), storage, seed, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
@@ -132,7 +135,8 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
   let closeOn = canClose && close, muted = false;
   const drawOptions = { ...(storage && { storage }), ...(seed !== undefined && { seed }), romance: flags.v2PlayRomance === true };
   const draws = new Map();
-  let round = null, question = '', startedAt = 0, lastTick = 0;
+  /* burnt: ms of fuse already used; since: when it last began to burn, null while it stands still. */
+  let round = null, question = '', burnt = 0, since = null, lastTick = 0, left = false;
 
   ensureBombStyles(doc);
 
@@ -162,7 +166,8 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
 
   /* Frame 20. */
   function showStart() {
-    round = null;
+    const again = parts && left;
+    left = false;
     show(t('title'), {
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -187,7 +192,8 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           effects.setMuted(muted);
           sound.textContent = t(muted ? 'sound.on' : 'sound.off');
         });
-        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light), sound);
+        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),
+          ...(again ? [button(screen, 'quiet', lobbyText(parts)('resume'), showFuse)] : []), sound);
       },
     });
   }
@@ -207,13 +213,18 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
 
   function light() {
     round = createRound({ players: seats, starter: seats[0], pace }, random);
-    startedAt = now();
+    burnt = 0;
+    since = null;
     lastTick = 0;
     nextQuestion();
     showFuse();
   }
 
-  const elapsed = () => Math.max(0, now() - startedAt);
+  const elapsed = () => burnt + (since === null ? 0 : Math.max(0, now() - since));
+  const halt = () => { burnt = elapsed(); since = null; };
+  const burn = () => { if (since === null && doc.visibilityState !== 'hidden') since = now(); };
+  const seen = () => (doc.visibilityState === 'hidden' ? halt() : burn());
+  const leaveFuse = () => { halt(); left = true; showStart(); };
   /* The pace repeats as in the demo, so it says nothing about the end. */
   const phaseNow = ms => paceAt(round, ms % loopMs);
 
@@ -233,8 +244,10 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
     tag.setAttribute('aria-label', t('holding', { name: name(holder) }));
     add(tag, drawn('span', '', face(faceName(holder), { width: 24 })), el('span', '', name(holder)));
     show(t('title'), {
-      tag,
+      tag, back: leaveFuse,
       paint(body, foot, screen) {
+        burn();
+        doc.addEventListener?.('visibilitychange', seen);
         const bomb = labelled(drawn('div', 'bombs', bombArt(crowded ? 72 : 94, crowded ? 68 : 89)), t('art.bomb'));
         const dial = add(el('div', 'dial'), drawn('div', 'face', DIAL), bomb);
         const word = el('p', 'word');
@@ -280,7 +293,10 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           paintPhase(phaseNow(ms));
           if (ms - lastTick >= TICK_EVERY[phase]) { lastTick = ms; effects.tick(phase); }
         }, STEP_MS);
-        screen.onCleanup(() => effects.stop());
+        screen.onCleanup(() => {
+          doc.removeEventListener?.('visibilitychange', seen);
+          effects.stop();
+        });
       },
     });
   }
