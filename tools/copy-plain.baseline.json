@@ -21561,6 +21561,7 @@
       "/work/label": "label",
       "/work/desc": "sentence",
       "/work/resultTitle": "label",
+      "/partnerLine": "sentence",
       "/formLead": "sentence",
       "/birthLabel": "label",
       "/birthHelp": "sentence",

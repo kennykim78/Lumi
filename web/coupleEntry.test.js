@@ -6,6 +6,7 @@ import { initI18n } from './i18nClient.js';
 import { _setFlagsForTest, _resetFlags } from './flags.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { _resetMemory } from './actionStore.js';
+import { savePerson, clearPeople } from './savedPeople.js';
 import { renderV2CoupleSteps, REVEAL_DWELL_MS } from './screens/v2-couple-steps.js';
 import { beforeEntryScreensSource } from '../tools/measure/0495-entry-screens-copy.mjs';
 
@@ -280,4 +281,26 @@ test('new start keeps the two-person invite and the calendar day grid', async ()
   // The screen's style sheet must not hide the invite or the day grid (the grid itself is checked in a browser).
   const hidden = [...read('public/assets/entry-screens.css').matchAll(/([^{}]+)\{[^}]*display:\s*none[^}]*\}/g)].map(match => match[1]).join();
   assert.doesNotMatch(hidden, /birth-picker|v2-steps__entry/);
+});
+
+test('new start names the saved partner from the address, and drops the line once another birth is typed', async () => {
+  await env(true);
+  _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true });
+  clearPeople();
+  const saved = savePerson({ nickname: '민지', birth: '1985-12-24' });
+  globalThis.location = { hash: '#/v2/couple?p=' + encodeURIComponent(saved.id) };
+  const root = renderV2CoupleSteps(person, date, { partner: { birth: '1985-12-24', name: '민지' } });
+  await flush();
+  const line = one(root, 'entry-couple__who');
+  assert.equal(line.textContent, '이번에 함께 볼 사람은 민지님이에요.');
+  assert.ok(!line.hidden);
+  const input = one(root, 'v2-skeleton__target-input');
+  input.value = '1990.01.02';
+  input.dispatchEvent(new Event('input'));
+  assert.ok(line.hidden);
+  globalThis.location = { hash: '#/couple' };
+  const plain = renderV2CoupleSteps(person, date);
+  await flush();
+  assert.equal(byClass(plain, 'entry-couple__who').length, 0);
+  clearPeople();
 });
