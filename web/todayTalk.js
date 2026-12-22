@@ -3,7 +3,7 @@ import { toBand } from '../engine/score.js';
 
 export const TALK_TONES = Object.freeze(['gentle', 'honest', 'short']);
 export const TALK_TOPICS = Object.freeze(['people', 'work', 'money', 'body', 'rest']);
-export const TALK_STEPS = Object.freeze(['tone', 'topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result', 'legacy']);
+export const TALK_STEPS = Object.freeze(['topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result', 'legacy']);
 const ORDERS = Object.freeze({
   gentle: ['cards', 'answer', 'reason', 'obstacle', 'size', 'timeline', 'todo', 'why', 'unchanged', 'last'],
   honest: ['cards', 'answer', 'obstacle', 'reason', 'size', 'timeline', 'todo', 'why', 'unchanged', 'last'],
@@ -53,11 +53,14 @@ export function restoreTalk(saved, record, tone, timeline) {
     todo: [0, 1, 2].includes(state.todo) ? state.todo : null,
     again: state.again === true,
   };
-  if (!result.step) result.step = record.picks ? (record.progress?.step === 4 ? 'legacy' : 'read') : result.tone ? 'topic' : 'tone';
+  // Cards chosen in the fan but not confirmed yet. Only the fan reads them.
+  const staged = Array.isArray(state.staged) ? [...new Set(state.staged)].filter(n => Number.isInteger(n) && n >= 0 && n <= 6).slice(0, 3) : [];
+  if (staged.length) result.staged = staged;
+  if (!result.step) result.step = record.picks ? (record.progress?.step === 4 ? 'legacy' : 'read') : 'topic';
   // Reading again for another worry keeps the three cards and asks only the questions.
   const asking = result.again && ['topic', 'when', 'size'].includes(result.step);
   if (result.again && result.step === 'tool') result.step = record.picks ? 'result' : 'shuffle';
-  if (record.picks && !asking && ['tone', 'topic', 'when', 'size', 'tool', 'shuffle', 'pick'].includes(result.step)) result.step = 'read';
+  if (record.picks && !asking && ['topic', 'when', 'size', 'tool', 'shuffle', 'pick'].includes(result.step)) result.step = 'read';
   if (!record.picks && ['read', 'result'].includes(result.step)) result.step = 'pick';
   if (!record.picks && record.selection?.slots?.length) result.step = 'pick';
   // Finished on the earlier screen after leaving the talk: keep showing that result.

@@ -40,13 +40,13 @@ async function env({enabled=true,blocked=false,locale='ko'}={}) {
 async function mount(date=when, who=person) {
   const root=renderV2TodaySteps(who,date); await flush(); await flush(); return root;
 }
+function shuffle(root) { one(talk(root),'v2-talk__pile').click(); one(talk(root),'v2-talk__shuffled').click(); }
 function questions(root,{size=false}={}) {
-  attr(talk(root),'data-tone','gentle').click();
   attr(talk(root),'data-topic','work').click();
   attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click();
   if(size) one(talk(root),'btn--primary').click(); else one(talk(root),'v2-talk__skip-size').click();
   one(talk(root),'v2-talk__skip-tool').click();
-  one(talk(root),'v2-talk__shuffle').click();
+  shuffle(root);
 }
 function finish(root,ctx,onRead=()=>{}) {
   one(talk(root),'v2-talk__auto').click();
@@ -88,10 +88,10 @@ test('all four tools open by button or gesture, restore without replay and use c
 test('opened tool has its own result line, survives another worry and crosses both legacy paths', async ctx => {
   await env(); setScene('today',when,{talk:{step:'tool',topic:'work'},tool:{id:'dice',opened:true}},null,self);
   let root=await mount(); assert.equal(one(talk(root),'v2-talk__tool-next').hidden,false);
-  one(talk(root),'v2-talk__tool-next').click(); one(talk(root),'v2-talk__shuffle').click();
+  one(talk(root),'v2-talk__tool-next').click(); shuffle(root);
   ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
   const result=attr(talk(root),'data-block','tool').textContent, answer=attr(talk(root),'data-block','answer').textContent;
-  assert.equal(one(talk(root),'v2-talk__result').children.length,11);
+  assert.equal(one(talk(root),'v2-talk__result').children.length,12);
   one(talk(root),'v2-talk__again').click(); attr(talk(root),'data-topic','money').click();
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
@@ -100,7 +100,7 @@ test('opened tool has its own result line, survives another worry and crosses bo
   assert.equal(one(root,'v2-step__act').hidden,true); assert.equal(one(root,'v2-step__to3').hidden,false);
   // A skipped tool contributes no line and cannot change the reading direction.
   await env(); setScene('today',when,{talk:{step:'tool',topic:'work'}},null,self);
-  root=await mount(); one(talk(root),'v2-talk__skip-tool').click(); one(talk(root),'v2-talk__shuffle').click();
+  root=await mount(); one(talk(root),'v2-talk__skip-tool').click(); shuffle(root);
   ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
   assert.equal(attr(talk(root),'data-block','tool'),null); assert.equal(scene().tool,null);
   assert.equal(attr(talk(root),'data-block','answer').textContent,answer);
@@ -158,7 +158,8 @@ test('flag defaults off: no talk DOM, talk fetch or talk storage; original entry
 });
 
 test('real talk completes, retains reversed meanings and exposes all result blocks',async ctx=>{
-  await env(); const root=await mount(); assert.equal(step(root),'tone');
+  await env(); const root=await mount(); assert.equal(step(root),'topic');
+  assert.equal(attr(talk(root),'data-tone','gentle'),null,'no tone question before the result');
   const meanings=[];
   ctx.mock.timers.enable({apis:['setTimeout']}); questions(root,{size:true});
   finish(root,ctx,()=>meanings.push(one(talk(root),'v2-step__mean').textContent));
@@ -171,12 +172,14 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.notEqual(attr(talk(root),'data-block','obstacle').children[1].textContent,tarot[trace.tarot.positions[1].meaningKey],'motion advice must not be relabeled as an obstacle');
   assert.deepEqual(one(talk(root),'v2-talk__cards').all(n=>has(n,'rc41-card-image')).map(n=>n.getAttribute('data-reversed')),trace.tarot.positions.map(c=>String(c.reversed)));
   assert.equal(attr(talk(root),'data-chosen','true').getAttribute('data-slot'),'evening');
-  assert.equal(one(talk(root),'v2-talk__result').children.length,10);
-  assert.equal(readTalkTone(),'gentle');
+  assert.equal(one(talk(root),'v2-talk__result').children.length,11);
+  assert.equal(one(talk(root),'v2-talk__result').children[1].getAttribute('data-block'),'switch','tone switch sits above the text it changes');
+  assert.equal(attr(talk(root),'data-tone','gentle').getAttribute('aria-pressed'),'true');
+  assert.equal(readTalkTone(),null);
 });
 
 test('Vietnamese talk runs to the result with no Korean sentence left',async ctx=>{
-  await env({locale:'vi'}); const root=await mount(); assert.equal(step(root),'tone');
+  await env({locale:'vi'}); const root=await mount(); assert.equal(step(root),'topic');
   ctx.mock.timers.enable({apis:['setTimeout']}); questions(root,{size:true}); finish(root,ctx);
   assert.equal(step(root),'result');
   const text=talk(root).all(n=>!n.children.length).map(n=>n.textContent).join(' ');
@@ -186,15 +189,15 @@ test('Vietnamese talk runs to the result with no Korean sentence left',async ctx
 });
 
 test('every question, slider value and read index resumes; complete revisit shows result first',async ctx=>{
-  await env(); let root=await mount(); attr(talk(root),'data-tone','honest').click();
-  root=await mount(); assert.equal(step(root),'topic');
+  await env(); setScene('today',when,{talk:{step:'tone'}},null,self);
+  let root=await mount(); assert.equal(step(root),'topic','a saved opening tone step lands on the topic');
   attr(talk(root),'data-topic','people').click(); root=await mount(); assert.equal(step(root),'when');
   attr(one(talk(root),'v2-talk__strip'),'data-slot','morning').click();
   const input=one(talk(root),'v2-talk__size'); input.value='5'; input._listeners.input[0]();
   root=await mount(); assert.equal(step(root),'size'); assert.equal(one(talk(root),'v2-talk__size').value,'5');
   one(talk(root),'btn--primary').click(); root=await mount(); assert.equal(step(root),'tool');
   one(talk(root),'v2-talk__skip-tool').click(); root=await mount(); assert.equal(step(root),'shuffle');
-  one(talk(root),'v2-talk__shuffle').click(); root=await mount(); assert.equal(step(root),'pick');
+  shuffle(root); root=await mount(); assert.equal(step(root),'pick');
   ctx.mock.timers.enable({apis:['setTimeout']});
   one(talk(root),'v2-talk__auto').click(); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click();
   ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'read'); assert.equal(scene().talk.card,1);
@@ -206,21 +209,30 @@ test('every question, slider value and read index resumes; complete revisit show
 test('partial manual picks survive reload; auto fills remaining seats in fan order',async ctx=>{
   await env(); let root=await mount(); questions(root);
   attr(talk(root),'data-slot','4').click(); root=await mount();
-  assert.equal(step(root),'pick'); assert.deepEqual(scene().selection.slots,[4]);
+  assert.equal(step(root),'pick'); assert.deepEqual(scene().talk.staged,[4]);
+  assert.equal(attr(talk(root),'data-slot','4').getAttribute('aria-pressed'),'true');
   attr(talk(root),'data-slot','1').click(); root=await mount();
   ctx.mock.timers.enable({apis:['setTimeout']}); one(talk(root),'v2-talk__auto').click();
   assert.deepEqual(scene().selection.slots,[4,1,0]); assert.equal(scene().talk.topic,'work');
   assert.equal(scene().talk.size,null); assert.equal(step(root),'read');
 });
 
-test('third manual pick persists read before animation; stale completion cannot reopen skipped talk',async ctx=>{
+test('fan cards can be taken back; only the confirm button stores the three, and stale completion cannot reopen skipped talk',async ctx=>{
   await env(); const root=await mount(); questions(root);
   ctx.mock.timers.enable({apis:['setTimeout']});
-  for(const slot of ['4','1','6']) attr(talk(root),'data-slot',slot).click();
-  assert.equal(scene().talk.step,'read');
+  const confirm=one(talk(root),'v2-talk__picked'), card=slot=>attr(talk(root),'data-slot',slot);
+  assert.equal(confirm.disabled,true);
+  for(const slot of ['4','2','4','1','6','0']) card(slot).click();
+  assert.deepEqual(scene().talk.staged,[2,1,6]); assert.equal(scene().selection ?? null,null);
+  assert.deepEqual(['2','1','6','4','0'].map(slot=>one(card(slot),'rc41-back-number').textContent),['1','2','3','','']);
+  assert.equal(confirm.disabled,false); confirm.click();
+  assert.equal(scene().talk.step,'read'); assert.equal(scene().talk.staged ?? null,null);
+  assert.equal(one(talk(root),'rc41-read-title').textContent,'지금');
+  assert.ok(one(one(talk(root),'rc41-flip'),'rc41-name'),'card name sits on the card frame');
   one(talk(root),'v2-talk__skip').click(); ctx.mock.timers.tick(5000);
   assert.equal(talk(root).hidden,false); assert.equal(step(root),'result');
-  assert.equal(scene().talk.step,'result'); assert.deepEqual(scene().selection.slots,[4,1,6]);
+  assert.equal(scene().talk.step,'result'); assert.deepEqual(scene().selection.slots,[2,1,6]);
+  assert.deepEqual(one(talk(root),'v2-talk__cards').children.map(item=>item.children[0].textContent),['지금','걸림돌','해 볼 일']);
 });
 
 test('see now stays in the talk, goes to the card step without picking, and survives a reload',async()=>{
@@ -238,6 +250,7 @@ test('result tone controls change only order and last line, never cards or answe
     attr(talk(root),'data-tone',tone).click();
     const after=values(); delete after.last; const expected={...before}; delete expected.last;
     assert.deepEqual(after,expected); assert.deepEqual(scene().picks,picks); assert.equal(readTalkTone(),tone);
+    assert.equal(attr(talk(root),'data-tone',tone).getAttribute('aria-pressed'),'true');
   }
 });
 
@@ -278,7 +291,7 @@ test('opening and day strip use actual daily numbers; no fabricated timeline',as
   const daily=generateDaily({...person,mode:'general'},when,fortune);
   const best=daily.timeline.reduce((a,b)=>b.score>a.score?b:a);
   assert.ok(one(talk(root),'v2-talk__history').textContent.includes(t(`today.slot.${best.slot}`)));
-  attr(talk(root),'data-tone','short').click(); attr(talk(root),'data-topic','body').click();
+  attr(talk(root),'data-topic','body').click();
   assert.deepEqual(one(talk(root),'v2-talk__strip').children.map(n=>n.getAttribute('data-slot')),daily.timeline.map(n=>n.slot));
 });
 
@@ -324,6 +337,11 @@ test('reading again for another worry keeps the three cards and survives a reloa
   attr(talk(root),'data-topic','money').click(); root=await mount(); assert.equal(step(root),'when');
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.topic,'money');
+});
+
+test('a saved tone is the initial choice in the result',async ctx=>{
+  await env(); saveTalkTone('short'); const root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
+  assert.equal(attr(talk(root),'data-tone','short').getAttribute('aria-pressed'),'true');
 });
 
 test('Settings offers the saved talk tone, and no row when the talk is off',()=>{

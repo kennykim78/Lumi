@@ -9,7 +9,7 @@ import { deckOrder } from '../engine/tarot2/spread.js';
 const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json', import.meta.url), 'utf8'));
 
 test('tool follows size, precedes shuffle, restores only the matching record and is skipped on again', () => {
-  assert.deepEqual(TALK_STEPS.slice(3,6), ['size','tool','shuffle']);
+  assert.deepEqual(TALK_STEPS.slice(2,5), ['size','tool','shuffle']);
   for (const id of ['dice','pendulum','crystal','almanac']) {
     const record = {tool:{id,opened:true}};
     const state = restoreTalk({step:'tool'},record,null,[]);
@@ -78,14 +78,14 @@ test('tone changes only order and last sentence; cards stay first and no block i
 });
 
 test('scene restoration handles completion, partial picks, legacy results and invalid phone data', () => {
-  assert.equal(restoreTalk(null,{},null,daily(50).timeline).step,'tone');
+  assert.equal(restoreTalk(null,{},null,daily(50).timeline).step,'topic');
   assert.equal(restoreTalk(null,{},'honest',daily(50).timeline).step,'topic');
   assert.equal(restoreTalk({step:'result',topic:'work'},{picks:{}},'short',daily(50).timeline).step,'result');
   assert.equal(restoreTalk({step:'pick'},{picks:{}},null,[]).step,'read');
   assert.equal(restoreTalk(null,{selection:{slots:[4]}},null,[]).step,'pick');
   assert.equal(restoreTalk(null,{picks:{},progress:{step:4}},null,[]).step,'legacy');
   const restored = restoreTalk({step:'nonsense',tone:'bad',size:8,topic:'bad',card:99,slot:'bad'},{},null,[]);
-  assert.equal(restored.step,'tone'); assert.equal(restored.size,null); assert.equal(restored.card,2);
+  assert.equal(restored.step,'topic'); assert.equal(restored.size,null); assert.equal(restored.card,2);
   assert.equal(restored.topic,null); assert.equal(restored.slot,null);
 });
 
