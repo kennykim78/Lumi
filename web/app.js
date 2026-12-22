@@ -248,6 +248,7 @@ import { activeTabKey, nextOrigin } from './tabOrigin.js';
 const POLL_INTERVAL_MS = 2500;
 /** 보드 생성 최소 인원(엔진 안전 2~10). */
 const MIN_BOARD_MEMBERS = 2;
+const HOST_BOARD_PACK_WAIT_MS = 8000;
 /**
  * ★보드 생성 계측을 **방마다 한 번**으로 묶는 문서 세션 가드(2026-09-02 · 지시 0154 조건 1).
  * 보드가 라우트(`#/board`)가 되면서 새로고침·뒤로가기로 렌더가 반복될 수 있다 —
@@ -6599,13 +6600,23 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.
     boardLoading = true;
     roomWaiting.openBtn.disabled = true;
-    const pack = await loadEnginePack(getLanguage());
+    // The download can take seconds: say so, and give up after a limit so the retry appears.
+    const loadingNote = el('p', 't-body t-muted', t('common.loading'));
+    loadingNote.setAttribute('role', 'status');
+    boardSlot.replaceChildren(loadingNote);
+    slot.insertBefore(boardSlot, moduleHost); // above the room: the fixed bottom button would cover it
+    let timer;
+    const pack = await Promise.race([
+      loadEnginePack(getLanguage()),
+      new Promise((resolve) => { timer = setTimeout(resolve, HOST_BOARD_PACK_WAIT_MS, { chemistry: [] }); }),
+    ]);
+    clearTimeout(timer);
     boardLoading = false;
+    loadingNote.remove();
     if (!boardSlot.isConnected) return;
     packFailed = pack.chemistry.length === 0;
     if (packFailed) {
       roomWaiting.openBtn.disabled = false;
-      slot.insertBefore(boardSlot, moduleHost); // above the room: the fixed bottom button would cover it
       showScenarioMissing(boardSlot, openBoard);
       return;
     }

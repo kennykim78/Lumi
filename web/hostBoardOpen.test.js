@@ -137,3 +137,19 @@ test('a slow discovery file: the board is shown first and the block arrives in i
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('a card file that never answers: a loading line, then retry, then the board', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route('**/chemistry.json', async (route) => { await held; await route.continue().catch(() => {}); });
+  await page.locator('[data-act="openBoard"]').click();
+  await page.getByRole('status').filter({ hasText: KO.common.loading }).waitFor({ timeout: 3000 });
+  const retry = page.getByRole('button', { name: KO.common.retry });
+  await retry.waitFor({ timeout: 12000 });
+  release();
+  await retry.click();
+  await boardShown(page);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
