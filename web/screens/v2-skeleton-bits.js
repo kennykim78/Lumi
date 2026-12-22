@@ -131,6 +131,8 @@ export function targetForm(inputId, onGo, readBirth, helpKey) {
   go.textContent = t('v2steps.next');
   /* ⛔이름은 **두 번째 인자**로만 나간다 — 계산에 쓰는 자리(생일)와 **자리가 다르다**(제3조·03장). */
   go.addEventListener('click', () => onGo(input.value, name.value));
+  // Enter in the name field does what the button does (not while an IME is still composing).
+  name.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); onGo(input.value, name.value); } });
   form.appendChild(go);
 
   /* ★★안 읽힌 생일을 말하는 자리 = **그 생일 칸의 fieldError**(판정 0366 §16-2 1 · 1′ · design.md §10 계층 1 :314 · :324 form-note 흡수) —
