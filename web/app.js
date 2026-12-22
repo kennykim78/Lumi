@@ -6077,7 +6077,8 @@ function renderPartyResume() {
   const active = activeParty();
   const wrap = el('section', 'stack--loose stack');
   wrap.appendChild(screenHeader(t('party.title'), 'party'));
-  wrap.appendChild(el('p', 't-body t-muted', t('party.resumePrompt')));
+  const ask = el('p', 't-body t-muted', t('party.resumePrompt'));
+  wrap.appendChild(ask);
 
   const resumeBtn = el('button', 'btn btn--primary btn--block tap', t('party.resume'));
   resumeBtn.type = 'button';
@@ -6112,6 +6113,7 @@ function renderPartyResume() {
     // 유효 → 선택 UI 감추고 같은 방으로 호스트 UI 재마운트(폴링 재개).
     resumeBtn.hidden = true;
     newBtn.hidden = true;
+    ask.hidden = true;
     mountHostRoom(slot, active.roomId, active.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   });
