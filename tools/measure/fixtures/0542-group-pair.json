@@ -3,6 +3,66 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n",
+        ""
+      ],
+      [
+        "      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },\n",
+        "      onBack: () => { location.hash = '#/'; },\n"
+      ],
+      [
+        "// True once the app itself has moved between hashes, so a Back button has somewhere to return to.\nlet hasMovedInApp = false;\n\n",
+        ""
+      ],
+      [
+        "    box.append(inner, note);\n",
+        "    box.appendChild(inner);\n"
+      ],
+      [
+        "        note.textContent = t('feedback.saved');\n        note.hidden = false;\n",
+        ""
+      ],
+      [
+        "    const note = el('p', 'form-note');\n    note.setAttribute('role', 'status');\n    note.hidden = true;\n",
+        ""
+      ],
+      [
+        "      note.hidden = false; note.textContent = t('feedback.saved'); // not the birth-date message\n",
+        "      note.hidden = false; note.textContent = t('settings.selfBirthSaved');\n"
+      ],
+      [
+        "  box.append(qrBox, linkText, shareBtn, failNote, hint);\n",
+        "  box.append(qrBox, linkText, shareBtn, hint);\n"
+      ],
+      [
+        "  const failNote = el('p', 'form-note', t('signal.invite.copyFailed'));\n  failNote.setAttribute('role', 'alert');\n  failNote.hidden = true;\n",
+        ""
+      ],
+      [
+        "    const ok = await copyToClipboard(link);\n    failNote.hidden = ok;\n    if (ok) {\n      shareBtn.textContent = t('signal.invite.copied');\n      setTimeout(() => { shareBtn.textContent = t('signal.invite.shareLabel'); }, 2000);\n",
+        "    try {\n      if (typeof navigator !== 'undefined' && navigator.clipboard) {\n        await navigator.clipboard.writeText(link);\n        shareBtn.textContent = t('signal.invite.copied');\n        setTimeout(() => { shareBtn.textContent = t('signal.invite.shareLabel'); }, 2000);\n      }\n    } catch {\n      /* 무음 — 링크 텍스트로 수동 복사 가능 */\n"
+      ],
+      [
+        "    } catch (e) {\n      if (e && e.name === 'AbortError') return; // the person closed the sheet: copy nothing\n",
+        "    } catch {\n      /* 취소·미지원 → 복사 폴백 */\n"
+      ],
+      [
+        "  toast(t((await copyToClipboard(url)) ? 'signal.action.copied' : 'signal.invite.copyFailed'));\n",
+        ""
+      ],
+      [
+        "  } catch (e) {\n    if (e && e.name === 'AbortError') return; // the person closed the sheet: copy nothing\n",
+        "  } catch {\n    /* clipboard 실패도 무음(graceful) — 코드/QR 이 화면에 남아 수동 공유 가능. */\n"
+      ],
+      [
+        "      await navigator.share({ title, text: t('party.shareText'), url });\n      return;\n    }\n",
+        "      await navigator.share({ title, text: t('party.shareText'), url });\n      return; // 공유 성공/취소 모두 종료(취소는 catch 로 흡수).\n    }\n  } catch {\n    /* 공유 취소·미지원 → 복사 폴백(무음). */\n  }\n  try {\n    if (typeof navigator !== 'undefined' && navigator.clipboard) {\n      await navigator.clipboard.writeText(url);\n    }\n"
+      ],
+      [
+        " * navigator.share(딥링크) → 미지원/실패 시 clipboard 복사 + 알림. Closing the share sheet copies nothing.\n",
+        " * navigator.share(딥링크) → 미지원/실패 시 clipboard 복사(무음). 실패도 무음(코드·QR 이 화면에 남음).\n"
+      ],
+      [
         "    if (playOn) { // the group play takes the place of the group talk\n      const playBoardBtn = el('button', 'btn btn--ghost btn--block tap');\n      playBoardBtn.type = 'button';\n      playBoardBtn.hidden = true;\n      playBoardBtn.setAttribute('data-role', 'playEntry');\n      playBoardBtn.addEventListener('click', () => play?.then(p => p?.open([boardSlot], playBoardBtn)));\n      boardSlot.appendChild(playBoardBtn);\n      play?.then(p => p?.entry(playBoardBtn));\n    }\n    if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {\n",
         "    if (flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {\n"
       ],
@@ -647,7 +707,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "1cc17c266a45b38108bdc5584967d83b857fff43fd8e6c64f4fdaccdfcfff1b6"
+    "afterSha256": "84e18348f49576d8fa1a6e0666bd8d8ad89ac133c704a6593398cfeb33598bb2"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -831,6 +891,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/signal/invite/copyFailed\": \"sentence\",\n",
+        ""
+      ],
+      [
         "      \"/head.todo\": \"sentence\",\n      \"/differ.waitWait\": \"sentence\",\n      \"/todo.goGo.w2\": \"sentence\",\n      \"/todo.goGo.w3\": \"sentence\",\n      \"/todo.goWait.w2\": \"sentence\",\n      \"/todo.goWait.w3\": \"sentence\",\n      \"/todo.waitGo.w2\": \"sentence\",\n      \"/todo.waitGo.w3\": \"sentence\",\n      \"/todo.waitWait.w2\": \"sentence\",\n      \"/todo.waitWait.w3\": \"sentence\",\n      \"/todo.lowContact.w2\": \"sentence\",\n      \"/todo.lowContact.w3\": \"sentence\"\n",
         "      \"/head.todo\": \"sentence\"\n"
       ],
@@ -927,7 +991,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "515c25a45cdb468972a34dd91576e0cf68cd6fb7ef1059b9047185a9e4f7e41d"
+    "afterSha256": "521841e88be30124206596c01be03a363d59fa79a3072a7b866c757d27d7a852"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -2257,6 +2321,10 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "      \"copyFailed\": \"복사하지 못했어요. 화면에 있는 코드나 링크를 직접 전해 주세요.\",\n",
+        ""
+      ],
+      [
         "    \"closeFriendsLocked\": \"모임 궁합을 연 뒤에는 바꿀 수 없어요. 카드가 나올 때 「오늘은 넘길게요」를 누르면 뺄 수 있어요.\",\n",
         ""
       ],
@@ -2305,11 +2373,15 @@
         ""
       ]
     ],
-    "afterSha256": "cd38160d7621f01f7c49687f3d2531e1220eba78577777bd9a9e0bd411cb35cc"
+    "afterSha256": "368477a7a70917ebb2cc576e660b81d1692f41a52e4fa2d0f2ca49c3211f271a"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
     "reverse": [
+      [
+        "      \"copyFailed\": \"Chưa sao chép được. Bạn hãy tự gửi mã hoặc liên kết trên màn hình nhé.\",\n",
+        ""
+      ],
       [
         "    \"closeFriendsLocked\": \"Sau khi đã mở bảng, bạn không thể đổi mục này nữa.\",\n",
         ""
@@ -2335,7 +2407,7 @@
         ""
       ]
     ],
-    "afterSha256": "d1bb25201119a506679e76a2590f17cd9201f407948bd0d63c48f29f3cc23836"
+    "afterSha256": "c91663d2929e08c02fe07b33388f3bb344e6d0a3bad81019e00af6fba9dbc513"
   },
   "web/boardReplay.js": {
     "beforeSha256": "481c66887bea38dd2a256408a0b1e8c777f672007e51963cb0287849b59fcc7f",

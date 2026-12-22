@@ -43,7 +43,7 @@ async function session(t, lang = 'ko') {
     try {
       let body = readFileSync(BEFORE && existsSync(old) ? old : file);
       // 테스트 표면만 노출. 앱 동작·의존성은 실제 모듈을 쓴다.
-      if(u.pathname === '/web/app.js') body = body.toString() + '\nglobalThis.__B2 = { renderHistory, renderBoardRoute, renderReportArchive, personHourUpgrade, mountHostRoom, setActiveParty };';
+      if(u.pathname === '/web/app.js') body = body.toString() + '\nglobalThis.__B2 = { renderHistory, renderBoardRoute, renderReportArchive, personHourUpgrade, mountHostRoom, setActiveParty, shareInviteLink, mountInviteLink };';
       return route.fulfill({body:earlierTodayConfig(file,body),contentType:MIME[extname(file)] || 'application/octet-stream'});
     } catch { return route.fulfill({status:404,body:''}); }
   });
@@ -207,4 +207,62 @@ test('B2 4-10 대기실 통신 실패 12초 뒤에도 유지, 복구 뒤 폴링'
   const before=control.calls.length;control.offline=false;
   await page.waitForTimeout(3500);assert.ok(control.calls.length>before);
   await evidence(page,'offline-wait');
+});
+
+test('N3 closing the share sheet copies nothing; a failed copy says so', async t => {
+  const {page} = await session(t);
+  const run = (kind, shareError, copyFails) => page.evaluate(async ({kind,shareError,copyFails}) => {
+    const copies = [];
+    Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{ throw new DOMException('x',shareError); }});
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{ if(copyFails) throw new Error('no'); copies.push(v); }}});
+    document.execCommand = () => false;
+    document.querySelectorAll('.toast').forEach(e=>e.remove());
+    let box = null;
+    if (kind === 'room') await __B2.shareInviteLink('b2-room','title');
+    else {
+      document.getElementById('b2-fixture')?.remove();
+      box = document.createElement('div'); box.id='b2-fixture'; document.body.prepend(box);
+      __B2.mountInviteLink(box,'http://yeona.test/public/join.html?x=1');
+      box.querySelector('button').click();
+    }
+    await new Promise(r=>setTimeout(r,100));
+    return { copies: copies.length, failShown: kind === 'room' ? document.body.innerText.includes('복사하지 못했어요') : !box.querySelector('[role="alert"]').hidden, copiedShown: document.body.innerText.includes('복사됨') || document.body.innerText.includes('복사했') || document.body.innerText.includes('복사됐') };
+  }, {kind,shareError,copyFails});
+  for (const kind of ['room','link']) {
+    assert.deepEqual(await run(kind,'AbortError',false), {copies:0,failShown:false,copiedShown:false});
+    const failed = await run(kind,'NotAllowedError',true);
+    assert.equal(failed.failShown,true); assert.equal(failed.copiedShown,false);
+    assert.equal((await run(kind,'NotAllowedError',false)).copies,1);
+  }
+});
+test('N3 past gathering Back returns to where it was opened from', async t => {
+  const {page} = await session(t);
+  await page.evaluate(() => localStorage.setItem('lumi:history', JSON.stringify([{roomId:'b2-room',date:'2026-11-26',memberNicknames:['지수','민아'],topPairs:[]}])));
+  const back = page.locator('#app [data-act="back"], #app .history-back, #app button:has-text("‹")').first();
+  for (const origin of ['#/settings','#/people']) {
+    await page.evaluate(h => { location.hash = h; }, origin);
+    await page.waitForTimeout(200);
+    await page.evaluate(() => { location.hash = '#/history/b2-room'; });
+    await back.click();
+    await page.waitForFunction(h => location.hash === h, origin);
+  }
+  await page.goto('about:blank');
+  await page.goto('http://yeona.test/public/index.html#/history/b2-room');
+  await back.click();
+  await page.waitForFunction(() => location.hash === '#/');
+});
+
+test("N2 saving birth hour or gender shows the plain saved message", async t => {
+  const {page} = await session(t);
+  for (const row of ["hour","gender"]) {
+    await page.goto("http://yeona.test/public/index.html#/settings");
+    await page.reload(); await page.locator("[data-row=name]").waitFor();
+    await page.locator("[data-row=" + row + "]").click();
+    const save = row === "gender" ? page.locator("[data-act=gender-save]") : page.locator("#app .btn--ghost:visible").last();
+    await save.click();
+    const note = page.locator("#app .form-note:visible").last();
+    await note.waitFor();
+    const text = await note.textContent();
+    assert.ok(text.length > 0 && !text.includes("생년월일"), row + ": " + text);
+  }
 });
