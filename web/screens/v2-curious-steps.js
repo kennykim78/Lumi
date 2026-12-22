@@ -125,7 +125,24 @@ export function renderV2CuriousSteps(when) {
   const show = (who, name) => {
     title.textContent = t('v2steps.theirToday').replace('{name}', name);
     loadV2Pack(PACK).then((pack) => {
-      if (!pack) { out.appendChild(line('t-body', t('v2steps.packMissing'))); return; }
+      if (!pack) {
+        /* One message with a retry (failed packs are not cached). The retry reads the form again while it stands. */
+        const missing = line('t-body', t('v2steps.packMissing'));
+        missing.setAttribute('role', 'alert');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn--ghost tap';
+        retry.setAttribute('data-act', 'v2-pack-retry');
+        retry.textContent = t('common.retry');
+        retry.addEventListener('click', () => {
+          const go = form.hidden ? null : form.querySelector('.v2-skeleton__go');
+          if (go) { go.focus({ preventScroll: true }); go.click(); return; }
+          show(who, name);
+        });
+        out.replaceChildren(missing, retry);
+        retry.scrollIntoView?.({ block: 'center' });
+        return;
+      }
       const trace = judgeToday(who, {});
       const s0 = curiousSignal0(pack, trace);
       /* ★★**한 줄 화면**(컴프 7f) — 입력 칸과 **다른 장**이다 ⇒ 결과가 서면 칸을 숨긴다(보드 `24ea57f` 꼴). */
