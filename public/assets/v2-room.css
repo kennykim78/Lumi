@@ -237,6 +237,24 @@ a.v2-room__cta { display: flex; align-items: center; justify-content: center; te
   text-decoration: none;
 }
 
+/* A long step title leaves no room for the chip: it moves to the next line instead of scrolling the page. */
+.v2-steps__head--room { flex-wrap: wrap; }
+.v2-steps__head--room .v2-room__chip-wrap { flex: 1 1 9em; }
+
+/* Narrow phones (240px class, long vi labels): resume pill and join code drop below; the room chip takes its own line. */
+@media (max-width: 300px) {
+  .v2-steps__head--room .v2-steps__title { flex: 1 1 6em; min-width: 0; white-space: normal; }
+  .v2-room__resume { flex-wrap: wrap; }
+  .v2-room__resume-q { flex-basis: calc(100% - var(--v2-size-dot) - var(--v2-gap-10)); }
+  .v2-room__resume-go { margin-inline-start: auto; }
+  .v2-room__qr-row { flex-direction: column; }
+  .v2-room__code { align-items: center; text-align: center; }
+  .v2-room__code-value { white-space: nowrap; }
+  .v2-steps__head--room .v2-room__chip-wrap { flex-basis: 100%; }
+  .v2-room__chip { flex-wrap: wrap; white-space: normal; }
+  .v2-room__chip-pre { flex: 0 1 auto; min-width: 0; white-space: pre-wrap; }
+}
+
 /* ── 24b~24d 카드 같이 열기(판 RC34-X · 12-M · 플래그 v2PairReveal) — 걸음 ② 입구 ─────────────────────────
    오른쪽 틀에 뒷면 한 장(04 카드 뒷면 그대로 · 얼굴 표지 44) · 상태 한 줄 · 숫자 · 「혼자 먼저 열기」(아웃라인 · 전체 폭 · 19a 「초대 링크 공유」 꼴).
    색 · 그림자 · 반경은 전부 표 이름(⛔인라인 hex 0). 표에 이름 없는 px 값만 comp-literal 로 적는다. */

@@ -1366,6 +1366,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       if (stepLabel) stepLabel.hidden = true;
       bodyLine.hidden = true;
       s.setAttribute('data-rolled', '0');
+      let keyedRoll = false;   // the dice button had focus when pressed; it is hidden afterwards
       applyRolled = () => {
         const acted = coupleDiceShape('acted');
         if (typeof s.replaceChild === 'function') {           // 최소 DOM 대역(0278-walk)에는 없다 — 그 판은 흐름만 잰다
@@ -1380,8 +1381,10 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
         s.setAttribute('data-rolled', '1');
         const nx = s.querySelector(':scope > .v2-step__next');
         if (nx) nx.hidden = false;
+        if (keyedRoll) { focusStepHeading(card); card.scrollIntoView?.({ block: 'nearest' }); }
       };
       roll.addEventListener('click', () => {
+        keyedRoll = typeof document !== 'undefined' && document.activeElement === roll;
         if (flag('v2Art')) {
           // 저장은 누른 때에 한다 — 연출 중 새로고침·이탈에도 장면이 남고, 늦은 저장이 다른 탭 기록을 덮지 않는다.
           scene.save({rolled:true}); v2ArtRun(roll,die,'dice',applyRolled); return;
@@ -1507,6 +1510,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       syncTomorrow();
       onStep(i + 2, nodes.length);
       focusStepHeading(nodes[i + 1].querySelector('.v2-step__q'));
+      nodes[i + 1].querySelector('.v2-step__q')?.scrollIntoView?.({ block: 'nearest' });
     });
     s.appendChild(next);
   });

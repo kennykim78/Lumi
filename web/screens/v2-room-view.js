@@ -318,6 +318,8 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
  * @param {HTMLElement} root
  * @param {{roomId:string, memberId:string, homeHref:string, onLeave:()=>void, today?:()=>string}} p
  */
+let joinFocusPending = false;
+
 export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today = () => deviceToday() }) {
   const room = await getRoom(roomId).catch(() => null);
   if (!room) {
@@ -343,8 +345,16 @@ export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave
     retryLabel: t('offline.retry'),
     onRetry: () => { if (view && view.revealGate) view.revealGate.poke(); },
   });
+  /* Right after the join button: that button is gone, so focus moves to the first question (top first, as on the host). */
+  const fromJoin = joinFocusPending;
+  joinFocusPending = false;
   const view = roomStepsView({
     room, meId: memberId, today: today(), onLeave,
+    onPicker: fromJoin ? (q) => {
+      const se = document.scrollingElement || document.documentElement;
+      if (se) se.scrollTop = 0;
+      q.focus?.({ preventScroll: true });
+    } : undefined,
     onGone: () => { if (view && view.revealGate) view.revealGate.dispose(); root.replaceChildren(roomGoneView('gone', homeHref)); },
     onNet: (n) => { if (n >= REVEAL_OFFLINE_THRESHOLD) banner.show(); else banner.hide(); },
   });
@@ -480,6 +490,7 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
       else { showNote(''); revealFieldError(input); }   // ★피커 오류를 제출이 본 순간(0366 §19-2 D1′)
       return;
     }
+    joinFocusPending = true;
     onJoin({
       birth: read.birth,
       meta: read.meta || null,
