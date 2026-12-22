@@ -87,7 +87,7 @@ export function createRevealGate(deps) {
       retryId = null;
       Promise.resolve()
         .then(() => pick({ roomId, memberId: meId }))
-        .then(() => {}, () => resend(left - 1));
+        .then((res) => { if (res && res.error === 'db_error') resend(left - 1); }, () => resend(left - 1));
     }, REVEAL_POLL_MS);
   };
   const setOpened = () => { opened = true; openedMemory.add(memoryKey); };
@@ -152,6 +152,7 @@ export function createRevealGate(deps) {
           if (isErr(res)) {
             if (ROOM_GONE.has(res.error)) { gone(); return compute(); }
             forcedUnknown = true;                              // unknown_action · not_pair · 그 밖 = 서버가 비트를 모른다
+            if (res.error === 'db_error') resend(PICK_RETRY_MAX);   // 저장만 실패 — 망 실패처럼 다시 보낸다
           } else {
             takeMembers(res && res.members);
           }
