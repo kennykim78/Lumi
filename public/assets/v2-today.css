@@ -1433,6 +1433,10 @@
 .v2-group-result .board-card { max-width: 100%; min-width: 0; }
 .v2-group-result .seating-ring { min-width: 0; }
 .v2-group-result .seating-ring > svg { width: 100%; max-width: 240px; min-width: 0; }
+/* Friend chat result at 240px or large text: the two element columns stack and the zodiac chip shrinks. */
+.v2-friend-talk .v2-pair-result__element-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr)); }
+.v2-friend-talk .v2-relationship-result__zodiac { width: min(76px, 100%); height: auto; aspect-ratio: 1; }
+
 /* ── Friend talk motion (v2-friend-talk.js, this sheet because v2-couple.css allows no nested rules; sets data-friend-motion only after a tap). Reduced motion gets none of it, delays included. ⚠️Keep at the end of the file. ── */
 @property --v2-ft-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
 @media (prefers-reduced-motion: no-preference) {

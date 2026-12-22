@@ -23,6 +23,8 @@ const KNOWN_GAPS = {
   'relation-axes.json': 26, 'starsign.json': 12,
   // Day-rotation lines added in ko only (schoolLine + 12 focus lists); Vietnam paused 12/22.
   'scenario.json': 13,
+  // Day-rotation wordings (.w2/.w3) added in ko only; vi falls back to the base key.
+  '_talk/today-talk.json': 122,
 };
 // Places where Korean characters are expected: machine values, a placeholder name,
 // and the legal sections that still wait for translation.

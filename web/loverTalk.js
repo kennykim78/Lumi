@@ -24,8 +24,8 @@ const PACK_KEYS = [
   ...OFTEN.map(value => `guess.${value}`),
   ...['question', 'pickMe', 'pickYou', 'flipMe', 'flipYou', 'done', 'skip', 'deck', 'choose', 'turnMe', 'turnYou', 'emptyMe', 'emptyYou', 'me', 'you'].map(key => `tool.${key}`),
   ...CARDS.flatMap(n => ['name', 'pic', 'me', 'you'].map(part => `card.${n}.${part}`)),
-  ...[...WANT, 'none'].map(value => `answer.${value}`), ...WANT.map(value => `why.${value}`),
-  ...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait',
+  ...withWordings([...WANT, 'none'].map(value => `answer.${value}`)), ...WANT.map(value => `why.${value}`),
+  ...withWordings([...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait']),
   ...withWordings([...PAIRS.map(pair => `todo.${pair}`), 'todo.lowContact']),
   'head.answer', 'head.pair', 'head.score', 'head.todo', 'scoreNote', 'scoreSeed', 'fixed',
 ];
@@ -60,13 +60,14 @@ export function loverModel(answers = {}, pick, paired, when) {
   const pair = `${GOES.includes(me) ? 'go' : 'wait'}${GOES.includes(you) ? 'Go' : 'Wait'}`;
   const { value, band } = friendScore(paired);
   const todo = [`todo.${pair}`, ...(answers.often === 'no' ? ['todo.lowContact'] : [])];
+  const worded = key => (when ? dayWording(key, when) : key);
   return {
     me, you,
-    answer: `answer.${want || 'none'}`,
+    answer: worded(`answer.${want || 'none'}`),
     why: want ? `why.${want}` : null,
-    pair: `pair.${pair}`,
-    differ: pair === 'waitWait' && band === 'good' ? 'differ.waitWait' : null,
-    todo: when ? todo.map(key => dayWording(key, when)) : todo,
+    pair: worded(`pair.${pair}`),
+    differ: pair === 'waitWait' && band === 'good' ? worded('differ.waitWait') : null,
+    todo: todo.map(worded),
     score: value,
   };
 }

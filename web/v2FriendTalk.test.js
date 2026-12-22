@@ -210,6 +210,22 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   assert.equal(walk(root).find(n => n.getAttribute('href') === '#/party').tag, 'a');
   root = await mount({ date: '2026-12-22' }); assert.equal(step(root), 'kind');
 });
+test('same-day reload opens today\'s lover chat again, not for another relation or day', async () => {
+  const reload = async (date = when, opts = {}) => { const root = renderV2CoupleSteps(person, date, opts); await flush(); await flush(); await flush(); return root; };
+  const talking = root => walk(root).some(n => n.getAttribute('data-talk-action'));
+  for (const entry of [false, true]) {
+    await env({ entry }); _setFlagsForTest({ v2FriendTalk: true, v2LoverTalk: true, v2Category4: entry, v2EntryScreens: entry });
+    let root = await mount({ face: 'lover', entry });
+    if (!entry) { walk(root).find(n => n.getAttribute('data-face') === 'lover').click(); }
+    await flush(); await flush();
+    walk(root).find(n => /^(?!back)/.test(n.getAttribute('data-talk-action') || '') && n.getAttribute('data-talk-action')).click();
+    const talk = JSON.stringify(saved().progress.talk.lover);
+    root = await reload(); assert.ok(talking(root), 'lover chat reopens'); assert.equal(JSON.stringify(saved().progress.talk.lover), talk);
+    assert.ok(talking(await reload(when, { face: 'lover' })));
+    assert.equal(talking(await reload(when, { face: 'friend' })), false);
+    assert.equal(talking(await reload('2026-12-23')), false);
+  }
+});
 test('same-day reload without a partner opens today\'s chat first, mid-chat and finished; back still leads to the start', async () => {
   const reload = async (date = when, opts = {}) => { const root = renderV2CoupleSteps(person, date, opts); await flush(); await flush(); await flush(); return root; };
   for (const entry of [false, true]) {

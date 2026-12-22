@@ -34,11 +34,11 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(hash, pack, down = true) {
+async function open(hash, pack, down = true, extra = {}) {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ko-KR', reducedMotion: 'reduce', serviceWorkers: 'block' });
-  await ctx.addInitScript(() => {
-    for (const [k, v] of Object.entries({ introSeen: '1', ageConfirmed: '1', lang: 'ko', selfBirth: '1996-04-12' })) localStorage.setItem('lumi:' + k, v);
-  });
+  await ctx.addInitScript((more) => {
+    for (const [k, v] of Object.entries({ introSeen: '1', ageConfirmed: '1', lang: 'ko', selfBirth: '1996-04-12', ...more })) localStorage.setItem('lumi:' + k, v);
+  }, extra);
   const page = await ctx.newPage();
   page.setDefaultTimeout(10000);
   const net = { down }, errors = [];
@@ -108,6 +108,42 @@ test("their today: one message however often the form is sent, and retry keeps t
   assert.equal(await page.locator(RETRY).count(), 0);
   assert.equal(await page.getByText(KO.v2steps.packMissing).count(), 0);
   await page.waitForFunction(() => document.activeElement?.matches('.v2-step__signal0'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// With the form hidden the retry button is removed by the retry itself, so focus must be handed on.
+const focusOn = (page, sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
+async function failThenOpen(page, net, landing) {
+  await oneMessage(page);
+  await page.focus(RETRY);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(600);
+  await focusOn(page, RETRY);
+  net.down = false;
+  await page.keyboard.press('Enter');
+  await page.waitForSelector(landing);
+  await focusOn(page, landing);
+}
+
+test('their today with a handed-over person: focus goes to the new retry button, then to the result line', async () => {
+  const { ctx, page, net, errors } = await open('#/today?s=work', 'step');
+  await page.waitForSelector('[data-drawer]');
+  await page.evaluate(async () => {
+    const { holdCoupleScene } = await import('/web/v2CoupleHold.js');
+    holdCoupleScene('k', document.createElement('div'), '#/couple', '#/v2/curious', { birth: '1995-03-21' });
+    location.hash = '#/v2/curious';
+  });
+  await failThenOpen(page, net, '.v2-step__signal0');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('compatibility with a person from the address: focus goes to the new retry button, then to the result heading', async () => {
+  const people = JSON.stringify([{ id: 'p2', nickname: 'SY', birth: '1994-03-02', relation: 'friend' }]);
+  const { ctx, page, net, errors } = await open('#/v2/couple?p=p2', 'tarot', true, { people });
+  await page.click('.entry-couple__choice[data-face=work]');
+  await failThenOpen(page, net, '.v2-today-result__heading');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
