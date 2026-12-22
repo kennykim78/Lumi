@@ -6484,6 +6484,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     if (kept.locked) roomWaiting.lockSpicy();
   }
   function lockFriendChoice() {
+    applyFriendChoice(); // a stale tab takes the shared choice first
     rememberFriendChoice(roomId, spicyOn, true);
     applyFriendChoice();
   }
