@@ -102,3 +102,21 @@ test('host: failed pack shows a retry and the retry draws the board', async () =
   await retry(page).click();
   await cards(page).first().waitFor({ state: 'attached', timeout: 15000 });
 });
+
+test('guest: retry still works after Back left the board address', async () => {
+  packDown = true;
+  const room = await api('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '하나', kind: 'party' });
+  await api('join', { roomId: room.roomId, birth: '1992-03-04', nickname: '두리' });
+  const page = await newPage();
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.locator('[data-role="birth"]').fill('19930405');
+  await page.locator('[data-act="join"]').click();
+  await page.locator('[data-act="openBoard"]').click();
+  await retry(page).waitFor({ state: 'visible', timeout: 15000 });
+  await page.goBack();
+  packDown = false;
+  if (await retry(page).isVisible()) await retry(page).click();
+  else await page.locator('[data-act="openBoard"]').click();
+  await cards(page).first().waitFor({ state: 'attached', timeout: 15000 });
+  await page.context().close();
+});

@@ -657,7 +657,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     note.setAttribute('role', 'alert');
     const retry = el('button', 'btn btn--primary tap', t('common.retry'));
     retry.type = 'button';
-    retry.addEventListener('click', () => { retry.disabled = true; openBoard(); });
+    retry.addEventListener('click', () => { retry.disabled = true; goToBoard(); }); // puts #board back if Back removed it
     boardSlot.replaceChildren(note, retry);
     boardSlot.hidden = false;
     retry.focus();
