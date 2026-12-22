@@ -1,6 +1,6 @@
 // Exam chat with the pencil roll, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
-import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
+import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
 import { text, button, scoreBars, TALK_WOOD } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
@@ -155,14 +155,15 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
   function result(answers, n) {
     const model = examModel(answers, daily);
     const name = faceName(n);
-    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [copy(model.answer)] },
+    const say = (key, values) => copy(examKey(key, when), values);
+    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [say(model.answer)] },
       { k: 'use', title: copy('head.use'), parts: [copy('faceLead', { face: name }), copy(howKey(model.kind, n))] }];
     if (model.bars.length) {
       const bars = scoreBars(model.bars.map(row => ({ label: copy(`slot.${row.slot}`), score: row.score, best: row.best, scoreText: copy('slot.score', { score: row.score }) })));
-      blocks.push({ k: 'why', title: copy('head.why'), parts: [bars, copy(model.best), copy(model.rest), copy('scoreSeed')] });
+      blocks.push({ k: 'why', title: copy('head.why'), parts: [bars, say(model.best), say(model.rest), copy('scoreSeed')] });
     }
-    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: [copy(model.word)] });
-    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [copy(model.todo, { face: name })] });
+    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: [say(model.word)] });
+    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [say(model.todo, { face: name })] });
     return { why: model.why && copy(model.why), fixed: copy('fixed'), blocks };
   }
 

@@ -13,7 +13,7 @@ import { stampOf } from './selfStamp.js';
 import { pairDeckId } from '../engine/tarot2/spread.js';
 import { renderV2CoupleSteps, coupleStepTexts, judgeCouple } from './screens/v2-couple-steps.js';
 import { mountFriendTalk } from './screens/v2-friend-talk.js';
-import { throwDice, friendScore, friendSet, diceFaces } from './friendTalk.js';
+import { throwDice, friendScore, friendSet, diceFaces, friendKey } from './friendTalk.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
 import { beforeVietnameseTalk } from '../tools/measure/0541-vietnamese-talk.mjs';
 
@@ -109,7 +109,7 @@ test('a nameless friend gets copy sentences that do not address the placeholder'
   await flush(); one(root, 'v2-steps__face-start').click(); await flush(); await flush();
   act(root, 'seeNow').click();
   const pack = disk('content/ko/_talk/friend-talk.json');
-  for (const index of [0, 1, 2]) assert.equal(act(root, `msg-${index}`).textContent, pack[`msgPlain.${index}`]);
+  for (const index of [0, 1, 2]) assert.equal(act(root, `msg-${index}`).textContent, pack[friendKey(`msgPlain.${index}`, when)]);
 });
 test('flag off produces byte-identical DOM and action records to captured earlier source', async () => {
   const file = 'web/screens/v2-couple-steps.js';
@@ -154,7 +154,7 @@ test('Vietnamese friend mounts through both entries and has no Korean at any sta
     const pack = disk('content/vi/_talk/friend-talk.json');
     assert.ok(chat(root).textContent.includes(pack.disagree));
     for (const i of [0, 1, 2]) assert.equal(act(root, `msg-${i}`).textContent,
-      name ? pack[`msg.${i}`].replace('{name}', name) : pack[`msgPlain.${i}`]);
+      name ? pack[friendKey(`msg.${i}`, when)].replace('{name}', name) : pack[friendKey(`msgPlain.${i}`, when)]);
     assert.deepEqual(saved().talk.dice, throwDice(pairId, when));
     assert.equal(one(root, 'v2-friend-talk__ring').textContent, String(friendScore(judgeCouple(person, partner, when)).value));
   }
@@ -276,7 +276,7 @@ test('local state merges with tool, clipboard only, arbitrary names remain text,
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => copied.push(value) } });
   try {
     act(root, 'msg-0').click(); await flush();
-    assert.deepEqual(copied, ['지훈, 오늘 잠깐 이야기 나눌까요?']); assert.equal(saved().talk.msg, 0);
+    assert.deepEqual(copied, [disk('content/ko/_talk/friend-talk.json')[friendKey('msg.0', when)].replace('{name}', '지훈')]); assert.equal(saved().talk.msg, 0);
     assert.ok(chat(root).textContent.includes(t('v2friendtalk.copied')));
     navigator.clipboard.writeText = async () => { throw Error('denied'); };
     act(root, 'msg-1').click(); await flush(); assert.ok(chat(root).textContent.includes(t('v2friendtalk.copyFailed')));
