@@ -60,6 +60,18 @@ test('collab, decide and focus results keep their text after a reload', { skip: 
       await page.reload({ waitUntil: 'domcontentloaded' });
       await result.waitFor({ state: 'visible', timeout: 20000 });
       assert.equal(await result.innerText(), before, key);
+
+      // Back to the tab after midnight: the result is computed again for the new day.
+      await page.clock.setFixedTime(new Date('2026-12-24T08:00:00+09:00'));
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await page.waitForFunction((old) => {
+        const text = document.querySelector('.v2-work-result')?.innerText;
+        return text && text !== old;
+      }, before, { timeout: 20000 });
+      const nextDay = await result.innerText();
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await result.waitFor({ state: 'visible', timeout: 20000 });
+      assert.equal(await result.innerText(), nextDay, `${key}: next day`);
       await context.close();
     }
   } finally {
