@@ -174,6 +174,24 @@ test('ROOM-3 6b: 혼자 키보드/클릭 이동 0·설명 연결, 1→2→1 갱�
   writeFileSync(resolve(OUT, 'measurements.json'), JSON.stringify(raw, null, 2) + '\n');
 });
 
+test('ROOM-3b an unchanged room check keeps the roster rows; a join rebuilds them', async t => {
+  const { page } = await session(t, 'ko');
+  const out = await page.evaluate((members) => {
+    const host = room.mountRoomWaiting(document.querySelector('#surface'), { code: '482619', members: members.slice(0, 2) });
+    const list = document.querySelector('[data-region="roster"]');
+    const count = document.querySelector('[data-region="count"]');
+    const before = [...list.children], countText = count.firstChild;
+    host.update({ members: members.slice(0, 2) });
+    const same = before.every((row, i) => list.children[i] === row) && list.children.length === before.length && count.firstChild === countText;
+    host.update({ members: members.slice(0, 3) });
+    return { same, rows: list.children.length - before.length, newName: list.textContent.includes(members[2].name), count: count.textContent, want: room.t('party.rosterCount', { count: 3 }) };
+  }, members);
+  assert.equal(out.same, true);
+  assert.equal(out.rows, 1);
+  assert.equal(out.newName, true);
+  assert.equal(out.count, out.want);
+});
+
 test('ROOM-4 실제 호스트 함수: 첫 로딩부터 aria 잠금, 기존 2500ms·최소 2명·복귀 경로 보존', async t => {
   const { page } = await session(t, 'ko');
   for (const source of [app, readFileSync(resolve(ROOT, 'web/join.js'), 'utf8')]) {
