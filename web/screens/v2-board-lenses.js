@@ -20,7 +20,7 @@ import { flag, v2ArtRun } from '../flags.js';
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgePair } from '../../engine/judge.js';
-import { digitsToISO } from '../ui/birthField.js';
+import { digitsToISO, isEligibleBirth, birthReason, birthErrorKey, birthInvalidDayInfo } from '../ui/birthField.js';
 import { fieldError, revealFieldError } from '../ui/feedback/fieldError.js';
 /* ★부르는 이름 — 기기 안에만 · ⛔계산 인자로 안 간다(03장 한 줄). */
 import { saveCallName, callNameOf } from '../callName.js';
@@ -373,8 +373,15 @@ export function renderV2BoardLenses(person, when) {
 
   go.addEventListener('click', () => {
     const births = rows.map((r) => digitsToISO(r.birth.value));
-    rows.forEach((r, i) => { fieldError(r.birth, births[i] ? null : t('birth.fillAll')); });   // 줄마다 그 칸 · 읽힌 줄은 걷음
-    if (births.some((b) => !b)) { revealFieldError(rows[births.findIndex((b) => !b)].birth); return; }   // ★첫 오류 줄 칸을 창 안으로 · 포커스(0366 §17-2 1)
+    /* The couple screen's rule and sentences: a date that does not exist, is in the future or is under 10 is refused too. */
+    const refused = births.map((b) => {
+      if (!b) return t('birth.fillAll');
+      if (isEligibleBirth(b, { minAge: 10 })) return null;
+      const day = birthInvalidDayInfo(b);
+      return day ? t('birth.invalidDay', day) : t(birthErrorKey(birthReason(b, { minAge: 10 })));
+    });
+    rows.forEach((r, i) => { fieldError(r.birth, refused[i]); });   // 줄마다 그 칸 · 읽힌 줄은 걷음
+    if (refused.some(Boolean)) { revealFieldError(rows[refused.findIndex(Boolean)].birth); return; }   // ★첫 오류 줄 칸을 창 안으로 · 포커스(0366 §17-2 1)
     /* ★부르는 이름 — 기기 안에만 · ⛔아래 `allPairs` 는 **생일만** 받는다(03장 한 줄). */
     births.forEach((b, i) => saveCallName(b, rows[i].name.value));
     /* ★부를 말 — 비면 자리 글자 「사람 N」(7g · N = 나를 1 로 센 자리). 「나」는 늘 「나」다. */
