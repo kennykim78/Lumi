@@ -109,7 +109,7 @@ export function joinFormHtml(ctx) {
         <input class="join-form__code" data-role="code" inputmode="numeric" autocomplete="off" aria-label="${esc(t('join.codeInput'))}" aria-describedby="join-code-hint" placeholder="">
         <div class="join-form__code-hint" data-role="codeHint" id="join-code-hint">${esc(t('join.codeHint'))}</div>
       </div>`
-    : `<div class="join-form__code">${esc(c.code)}</div>`;
+    : `<div class="join-form__code" style="padding:0 var(--space-xs);">${esc(c.code)}</div>`;
   return `<div class="join-form" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div class="join-form__header">
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;">
