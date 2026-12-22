@@ -315,7 +315,8 @@
    "sum.person": "{name} 님",
    "sum.again": "새 눈금으로 한 번 더 할게요!",
    "sum.best.note": "마음도 가장 잘 맞혔어요!",
-   "sum.other": "이어서 할 일을 정할게요",
+   "sum.other": "다른 놀이를 고를게요",
+   "sum.decide": "이어서 할 일을 정할게요",
    "points": "{n}점"
   },
   "sentence": {

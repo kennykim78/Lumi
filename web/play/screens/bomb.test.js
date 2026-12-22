@@ -250,6 +250,17 @@ test('frame 29: one record per person, replay and another game', t => {
   assert.equal(s.heading(), '터지기 전에 넘기세요!');
 });
 
+test('frame 29 leads on to picking what to do when that game is there', t => {
+  let decided = 0;
+  const s = explode(t, { onDecide: () => decided++ });
+  s.tap('벌칙 없이 결과를 볼게요');
+  s.tap('내 궁합을 볼게요');
+  s.tap('다음 장을 볼게요');
+  assert.ok(!s.text(s.shell.root).includes('다른 놀이를 고를게요'));
+  s.tap('이어서 할 일을 정할게요');
+  assert.equal(decided, 1);
+});
+
 test('nothing passed: no made-up partner, the path card goes straight to the results', t => {
   const s = explode(t, { count: 2 }, []);
   assert.ok(s.text(s.shell.root).includes('한 번도 안 넘기고 터졌어요.'));
