@@ -233,6 +233,22 @@ test('flag on: the phone Back button steps back in the play, then leaves it for 
   assert.notEqual(page.url(), address);
 });
 
+test('flag on: a card file that never answers does not hold the list back', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  let held = 0;
+  await page.route(/\/content\/ko\/timeline\.json/, () => { held++; });
+  const button = page.locator('[data-act="play"]');
+  await button.click();
+  assert.equal(await button.getAttribute('aria-busy'), 'true');
+  await page.locator('.play-root .games').first().waitFor();
+  assert.equal(held, 1, 'the file really was held');
+  await page.locator('.play-root .back').click();
+  assert.equal(await button.getAttribute('aria-busy'), null);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: the bomb game ends in the shared ending',{ skip }, async t => {
   const s = await lobbyOfThree(t), { page } = s;
   await sit(page, '내마음 폭탄');
