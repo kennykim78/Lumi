@@ -12,11 +12,13 @@ const STYLES = `
 .talk .talk-lover__card { display:block; width:100%; min-width:0; padding:0; border:0; border-radius:8px; background:none; }
 .talk-lover__seats, .talk-lover__pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; width:100%; text-align:center; }
 .talk-lover__seat { display:flex; flex-direction:column; gap:8px; min-width:0; margin:0; }
-.talk-lover__slot { display:grid; align-items:center; width:100%; max-width:140px; margin:0 auto; aspect-ratio:200/336; }
+.talk-lover__slot { display:grid; align-items:center; width:100%; max-width:132px; margin:0 auto; aspect-ratio:200/336; }
 .talk-lover__slot[data-empty="true"] { border:1px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; }
+.talk-lover__seats[data-pick="true"] .talk-lover__slot { max-width:94px; }
 .talk-lover .v2-step__back, .talk-lover__pair .v2-step__back { width:100%; max-width:100%; height:auto; margin:0; aspect-ratio:200/336; overflow:hidden; border:1px solid var(--color-border-strong); border-radius:8px; background:var(--color-surface-alt); }
-.talk-lover .v2-step__back img, .talk-lover__slot img, .talk-lover__pair img { display:block; width:100%; height:100%; object-fit:cover; border-radius:8px; }
-.talk-lover__pair img { max-width:140px; height:auto; margin:0 auto; }
+.talk-lover .v2-art-card { overflow:clip; }
+.talk-lover__slot img:not(.v2-art-card-image), .talk-lover__pair img:not(.v2-art-card-image) { display:block; width:100%; height:100%; object-fit:cover; border-radius:8px; }
+.talk-lover__pair img { max-width:132px; height:auto; margin:0 auto; }
 @keyframes talk-flip { from { transform:perspective(700px) rotateY(-90deg); } }
 @keyframes talk-deal { from { opacity:0; transform:translateY(-16px); } }
 @media (prefers-reduced-motion:no-preference) {
@@ -72,6 +74,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     // Order of the approved mock: the two seats, the hint, the deck, skip.
     const fan = text('', 'talk-lover__deck', 'div'); fan.setAttribute('role', 'group'); fan.setAttribute('aria-label', copy('tool.deck'));
     const seats = text('', 'talk-lover__seats', 'div');
+    seats.setAttribute('data-pick', 'true');   // small seats while the deck is on screen
     const slots = ['me', 'you'].map((side, i) => {
       const seat = text('', 'talk-lover__seat', 'div');
       const slot = text(copy(`tool.empty${i ? 'You' : 'Me'}`), 'talk-lover__slot', 'div');
@@ -105,7 +108,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     }
 
     function turnStep() {
-      fan.remove(); skip.remove();
+      fan.remove(); skip.remove(); seats.setAttribute('data-pick', 'false');
       const flips = slots.map(({ slot, caption }, i) => {
         const flip = button('', () => open(), `flip-${i ? 'you' : 'me'}`, 'talk-lover__card');
         flip.setAttribute('aria-label', copy(`tool.turn${i ? 'You' : 'Me'}`));
@@ -128,8 +131,10 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
 
   function result(answers, pick) {
     const model = loverModel(answers, pick, paired, when);
+    // Only the first sentence is set large (the frame styles the first paragraph), as in the approved mock.
+    const answer = copy(model.answer), cut = answer.indexOf('. ') + 1;
     const blocks = [
-      { k: 'answer', title: copy('head.answer'), parts: [copy(model.answer)] },
+      { k: 'answer', title: copy('head.answer'), parts: cut ? [answer.slice(0, cut), answer.slice(cut + 1)] : [answer] },
       { k: 'pair', title: copy('head.pair'), parts: [copy(`card.${model.me}.me`), copy(`card.${model.you}.you`), copy(model.pair), ...(model.differ ? [copy(model.differ)] : [])] },
     ];
     if (model.score !== null) {
