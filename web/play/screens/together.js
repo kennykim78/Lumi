@@ -7,6 +7,7 @@ import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
+import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
 
@@ -151,7 +152,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
       paint(body, foot, screen) {
         middle(body);
         add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));
       },
     });
   }

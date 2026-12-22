@@ -2,12 +2,12 @@
  * Memory only. All words come from content/ko/_play/lobby.json. */
 import { face, prop, FACE_NAMES } from '../art/base.js';
 
-/* phones: 'one' and 'each' are never asked. maxOne: most players one phone can hold. mood: frame 5. */
+/* phones: 'one' and 'each' are never asked. mood: frame 5. */
 export const LOBBY_GAMES = Object.freeze([
   { id: 'bomb', min: 2, max: 8, phones: 'one' },
   { id: 'mafia', min: 4, max: 8 },
   { id: 'idealType', min: 3, max: 8 },
-  { id: 'noticeCard', min: 2, max: 8, maxOne: 5 },
+  { id: 'noticeCard', min: 2, max: 5, phones: 'one' }, // no own-phone play is built
   { id: 'mindGauge', min: 2, max: 8 },
   { id: 'surpriseBox', min: 3, max: 6 },
   { id: 'balloon', min: 2, max: 8, phones: 'each' },
@@ -80,9 +80,7 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
   function card(game) {
     // The balloon always needs own phones: while invite is off its card only says so (frame 134).
     const node = drawn('button', game.short ? 'game' : 'game game--top', prop(game.id));
-    const oneOnly = game.maxOne && (!invite || phonesChosen === 'one');
-    const max = oneOnly ? game.maxOne : game.max;
-    const limit = count < game.min ? t('limit.min', { n: game.min }) : count > max ? t('limit.max', { n: max }) : null;
+    const limit = count < game.min ? t('limit.min', { n: game.min }) : count > game.max ? t('limit.max', { n: game.max }) : null;
     add(node, el('b', '', t(`game.${game.id}`)), el('small', '', limit ?? t(`line.${game.id}`)),
       el('span', 'cnt', t('range', { min: game.min, max: game.max })));
     if (game.id === 'balloon') add(node, add(drawn('span', 'own', prop('phone')), el('span', '', t('own'))));
@@ -135,7 +133,6 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
     if (game.id === 'balloon' && !invite) return showOwnNeeded(game);
     if (game.phones) return seat(game, game.phones, showList);
     if (!invite) return seat(game, 'one', showList);
-    if (game.maxOne && count > game.maxOne) return seat(game, 'each', showList);
     if (phonesChosen) return seat(game, phonesChosen, showList);
     return showPhones(game);
   }

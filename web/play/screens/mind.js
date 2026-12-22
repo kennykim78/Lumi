@@ -9,6 +9,7 @@ import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { answers, equal, icon, party, spotlight } from '../art/mind.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
+import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
 
@@ -201,7 +202,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       paint(body, foot, screen) {
         middle(body);
         add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));
       },
     });
   }

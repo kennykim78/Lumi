@@ -87,9 +87,10 @@ test('frame 2: count limits per game', () => {
   assert.equal(two.cls('game').filter(c => c.disabled).length, 3);
   const seven = open({ count: 7 });
   assert.ok(seven.words(seven.card('깜짝 상자')).includes('6명까지 할 수 있어요'));
-  // One phone holds up to five players of this game, and invite is off.
+  // This game is played on one phone only, up to five players, with invite on as well.
   assert.ok(seven.words(seven.card('눈치 한 장')).includes('5명까지 할 수 있어요'));
-  assert.equal(open({ count: 7, flags: { v2PlayInvite: true } }).card('눈치 한 장').disabled, false);
+  assert.equal(open({ count: 6, flags: { v2PlayInvite: true } }).card('눈치 한 장').disabled, true);
+  assert.equal(open({ count: 5 }).card('눈치 한 장').disabled, false);
   assert.ok(open({ count: 9 }).cls('game').every(c => c.disabled));
 });
 
@@ -135,9 +136,9 @@ test('frame 3 with invite on: asked once, not for the bomb, own phones skip the 
   assert.deepEqual(s.started.map(x => [x.game, x.phones, x.order]), [['mindGauge', 'each', null]]);
   s.back(); s.card('내 안의 마피아').click();
   assert.equal(s.started[1].phones, 'each');
-  const many = open({ count: 7, flags: { v2PlayInvite: true } });
-  many.card('눈치 한 장').click();
-  assert.equal(many.started[0].phones, 'each');
+  // Own phones are never offered for the notice-card game.
+  s.card('눈치 한 장').click();
+  assert.notEqual(s.heading(), PHONES);
 });
 
 test('frame 4: the tap order is the seat order, asked once', () => {
