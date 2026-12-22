@@ -48,3 +48,13 @@ test('the pair meaning follows the two cards and the low-contact line follows th
   assert.equal(loverModel({}, '9-14', null).score, null);
   assert.equal(new Set([loverSet('2026-12-22'), loverSet('2026-12-23')]).size, 2);
 });
+
+test('the second paragraph needs two waiting cards and a good birth score; advice wording changes by day', () => {
+  const directional = band => ({ relation: { natal: {}, directional: { a: { band, value: 80 } } } });
+  assert.equal(loverModel({}, '9-14', directional('good')).differ, 'differ.waitWait');
+  assert.equal(loverModel({}, '9-14', directional('caution')).differ, null);
+  assert.equal(loverModel({}, '9-14', null).differ, null);
+  assert.equal(loverModel({}, '8-0', directional('good')).differ, null);
+  const week = Array.from({ length: 7 }, (_, i) => loverModel({ often: 'no' }, '9-14', null, `2026-12-${22 + i}`).todo);
+  for (let i = 1; i < 7; i += 1) week[i].forEach((key, n) => assert.notEqual(pack[key], pack[week[i - 1][n]]));
+});

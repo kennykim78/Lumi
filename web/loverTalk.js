@@ -2,7 +2,7 @@
 // show. Answers and cards never change the supplied score. No DOM, no text.
 import { hashSeed, rng } from '../engine/seed.js';
 import { dayIndex } from '../engine/element.js';
-import { friendScore } from './friendTalk.js';
+import { dayWording, friendScore, withWordings } from './friendTalk.js';
 
 export const WANT = Object.freeze(['heart', 'quarrel', 'future']);
 export const OFTEN = Object.freeze(['yes', 'no', 'unsure']);
@@ -25,7 +25,8 @@ const PACK_KEYS = [
   ...['question', 'pickMe', 'pickYou', 'flipMe', 'flipYou', 'done', 'skip', 'deck', 'choose', 'turnMe', 'turnYou', 'emptyMe', 'emptyYou', 'me', 'you'].map(key => `tool.${key}`),
   ...CARDS.flatMap(n => ['name', 'pic', 'me', 'you'].map(part => `card.${n}.${part}`)),
   ...[...WANT, 'none'].map(value => `answer.${value}`), ...WANT.map(value => `why.${value}`),
-  ...PAIRS.flatMap(pair => [`pair.${pair}`, `todo.${pair}`]), 'todo.lowContact',
+  ...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait',
+  ...withWordings([...PAIRS.map(pair => `todo.${pair}`), 'todo.lowContact']),
   'head.answer', 'head.pair', 'head.score', 'head.todo', 'scoreNote', 'scoreSeed', 'fixed',
 ];
 export const loverPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
@@ -49,17 +50,23 @@ export function autoPick(deck, chosen = []) {
   return [...chosen, ...deck.filter(card => !chosen.includes(card))].slice(0, 2).join('-');
 }
 
-/** Keys for the result. `paired` is the existing couple judgment; its score is shown unchanged. */
-export function loverModel(answers = {}, pick, paired) {
+/**
+ * Keys for the result. `paired` is the existing couple judgment; its score is shown unchanged.
+ * `differ` speaks only when the birth score is good but both cards wait. `when` picks the advice wording.
+ */
+export function loverModel(answers = {}, pick, paired, when) {
   const [me, you] = cardsOf(pick);
   const want = WANT.includes(answers.want) ? answers.want : null;
   const pair = `${GOES.includes(me) ? 'go' : 'wait'}${GOES.includes(you) ? 'Go' : 'Wait'}`;
+  const { value, band } = friendScore(paired);
+  const todo = [`todo.${pair}`, ...(answers.often === 'no' ? ['todo.lowContact'] : [])];
   return {
     me, you,
     answer: `answer.${want || 'none'}`,
     why: want ? `why.${want}` : null,
     pair: `pair.${pair}`,
-    todo: [`todo.${pair}`, ...(answers.often === 'no' ? ['todo.lowContact'] : [])],
-    score: friendScore(paired).value,
+    differ: pair === 'waitWait' && band === 'good' ? 'differ.waitWait' : null,
+    todo: when ? todo.map(key => dayWording(key, when)) : todo,
+    score: value,
   };
 }

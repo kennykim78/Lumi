@@ -127,10 +127,10 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
   }
 
   function result(answers, pick) {
-    const model = loverModel(answers, pick, paired);
+    const model = loverModel(answers, pick, paired, when);
     const blocks = [
       { k: 'answer', title: copy('head.answer'), parts: [copy(model.answer)] },
-      { k: 'pair', title: copy('head.pair'), parts: [copy(`card.${model.me}.me`), copy(`card.${model.you}.you`), copy(model.pair)] },
+      { k: 'pair', title: copy('head.pair'), parts: [copy(`card.${model.me}.me`), copy(`card.${model.you}.you`), copy(model.pair), ...(model.differ ? [copy(model.differ)] : [])] },
     ];
     if (model.score !== null) {
       const ring = text('', 'talk__ring', 'div'); ring.setAttribute('aria-hidden', 'true');
