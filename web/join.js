@@ -659,6 +659,12 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     retry.focus();
   }
 
+  /** The pressed button was in the now hidden waiting room: move keyboard focus to the board. No scrolling. */
+  const focusBoard = () => {
+    const active = document.activeElement;
+    if (active === document.body || moduleEl.contains(active)) focusHeading(boardSlot);
+  };
+
   async function openBoard() {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     const unchanged = boardKey() === drawnBoardKey;
@@ -667,6 +673,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       moduleEl.hidden = true;
       boardSlot.hidden = false;
       shareSlot.hidden = false;
+      focusBoard();
       return;
     }
     if (boardLoading) return;
@@ -777,19 +784,25 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
 
     // CW-C W-B(모임 3d · guest) — host 와 동일 근거(combo)·동일 seedKey → 같은 방·같은 날이면
     //   호스트와 게스트가 **같은 문장**을 본다(표면이 갈리지 않는다). 앵커는 보드 미적용.
-    const boardDiscovery = await loadDiscoveryPack(getLanguage());
+    // The two blocks are filled in when their file arrives; the share card and app button do not wait for it.
+    const discoverySlot = el('div', 'stack');
     const boardDate = todayStr();
-    boardSlot.append(
-      ...[
+    const roomKey = latestRoom.id;
+    boardSlot.append(discoverySlot);
+    loadDiscoveryPack(getLanguage()).then((boardDiscovery) => {
+      if (!discoverySlot.isConnected) return; // the board was drawn again or the screen was left
+      const blocks = [
         whyFoldFor({
           pack: boardDiscovery,
           source: BOARD_REASON_SOURCE,
-          seedKey: `board:${latestRoom.id}:${boardDate}`,
+          seedKey: `board:${roomKey}:${boardDate}`,
           slots: { ELEMENT: t(`element.${dayElement(boardDate)}`) },
         }),
         tomorrowNoteFor({ pack: boardDiscovery, date: boardDate }),
-      ].filter(Boolean)
-    );
+      ].filter(Boolean);
+      if (blocks.length) discoverySlot.replaceChildren(...blocks);
+      else discoverySlot.remove();
+    });
 
     // 게스트 9:16 공유카드(재초대 QR — 바이럴). join 문서는 라우터 없어 인라인 렌더.
     shareSlot.replaceChildren(guestShareSection(displayBoard, latestRoom.id));
@@ -807,6 +820,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     bridgeBtn.type = 'button';
     bridgeBtn.addEventListener('click', appBridge);
     shareSlot.appendChild(bridgeBtn);
+    focusBoard();
   }
 
   // 첫 get을 받았으면 그 스냅샷, 아직 못 받았으면 로딩(가짜 인원/행 0).

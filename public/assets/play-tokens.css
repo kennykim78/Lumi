@@ -1,0 +1,35 @@
+/* Group play colours, extracted from the approved mockup `:root` (2026-12-22_mock-group.html).
+ * The only play sheet that may hold hex. Scoped to .play-root: app tokens and dark theme stay as they are. */
+.play-root {
+  --mascot-moon-body: #C6BAE7; --mascot-moon-ink: #5B5570; --mascot-moon-cheek: #E7ADC3;
+  --mascot-cloud-body: #B7D1AB; --mascot-cloud-ink: #4A5942; --mascot-cloud-cheek: #8FB57F;
+  --mascot-cloud-plant-body: #CFE3C4; --mascot-cloud-plant-leaf: #5E7350;
+  --mascot-heart-body: #EBACC2; --mascot-heart-ink: #8A4A5C; --mascot-heart-cheek: #DE8AA6;
+  --mascot-block-body: #ABB4CB; --mascot-block-ink: #3E465C; --mascot-block-ray: #9AA3BD;
+  --mascot-sun-body: #EBB585; --mascot-sun-ray: #E3A878; --mascot-sun-ink: #8A5A34; --mascot-sun-cheek: #E39A6A;
+  --mascot-star: #C9A14B;
+  --illus-rose-light: #F0CDD9; --illus-rose-label: #B5738A;
+  --illus-number-frame: #C9BFE6; --illus-number-mark: #8B84C4; --illus-number-label: #7C74A8;
+  --illus-curry-body: #E3A878; --illus-curry-plate: #F0E4D2;
+  --share-mascot-partner-body: #93CBB6; --share-mascot-partner-ink: #2F5A4A; --share-mascot-partner-cheek: #5FA98D;
+
+  --bg: #FBFAF7; --primary: #5A6BC4; --tint: #F9E8D6; --primary-soft: #EEF0FA; --ok: #4F9A86;
+  --surface: #FFFFFF; --alt: #F3F1EC; --sunken: #F6F4EF; --border: #ECE8E1; --border-strong: #DED9D0;
+  --text: #2B2A28; --muted: #6E6A63; --on-primary: #FFFFFF; --party-ink: #8A5A34;
+  --sand-line: #E3D3A8; --wood: #E9C99A; --wood-dark: #C9A14B;
+  --a-t: #F6EFDD; --a-i: #80621C; --a-c: #F0DDB0;
+  --b-t: #F1EEF9; --b-i: #6B62A0; --b-c: var(--illus-number-frame);
+  --c-t: #EDF3EE; --c-i: #4B6C55; --c-c: #CFE0D3;
+  --d-t: #FAEDEF; --d-i: #8E4A61; --d-t2: var(--illus-rose-light);
+  --gold-body: var(--a-c); --gold-ink: var(--a-i);
+
+  /* Eight player colours, one per face of the mockup. */
+  --play-p1-body: var(--mascot-heart-body); --play-p1-ink: var(--mascot-heart-ink); --play-p1-cheek: var(--mascot-heart-cheek);
+  --play-p2-body: var(--mascot-cloud-body); --play-p2-ink: var(--mascot-cloud-ink); --play-p2-cheek: var(--mascot-cloud-cheek);
+  --play-p3-body: var(--mascot-block-body); --play-p3-ink: var(--mascot-block-ink); --play-p3-cheek: var(--mascot-block-ray);
+  --play-p4-body: var(--mascot-sun-body); --play-p4-ink: var(--mascot-sun-ink); --play-p4-cheek: var(--mascot-sun-cheek);
+  --play-p5-body: var(--gold-body); --play-p5-ink: var(--gold-ink); --play-p5-cheek: var(--mascot-sun-body);
+  --play-p6-body: var(--illus-rose-light); --play-p6-ink: var(--mascot-heart-ink); --play-p6-cheek: var(--illus-rose-label);
+  --play-p7-body: var(--illus-number-frame); --play-p7-ink: var(--mascot-moon-ink); --play-p7-cheek: var(--illus-number-mark);
+  --play-p8-body: var(--share-mascot-partner-body); --play-p8-ink: var(--share-mascot-partner-ink); --play-p8-cheek: var(--share-mascot-partner-cheek);
+}

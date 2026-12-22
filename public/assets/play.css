@@ -1,0 +1,202 @@
+/* Group play shell: the chrome of the approved mockup, scoped to .play-root.
+ * Colours come from play-tokens.css. Each game keeps its own rules in play-<game>.css. */
+.play-root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/24px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.play-root * { box-sizing: border-box; }
+.play-root :is(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
+.play-root :is(ul, ol) { list-style: none; padding: 0; }
+.play-root button { font: inherit; color: inherit; cursor: pointer; }
+.play-root svg { display: block; max-width: 100%; overflow: visible; }
+.play-root :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+/* The heading focused on a screen change is not a control: no ring around it. */
+.play-root [tabindex="-1"]:focus { outline: none; }
+
+.play-root .screen { flex: 1; display: flex; flex-direction: column; padding: 22px 20px 20px; background: linear-gradient(180deg, var(--tint) 0, transparent 200px); }
+.play-root .head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.play-root .head h2 { flex: 1; font-size: 16px; line-height: 24px; font-weight: 600; }
+.play-root .back { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 20px; line-height: 1; }
+.play-root .tag { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }
+.play-root .tag--who { padding: 4px 12px 4px 6px; }
+.play-root .body { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+.play-root .body--mid { justify-content: center; }
+.play-root .foot { display: flex; flex-direction: column; gap: 6px; padding-top: 20px; }
+.play-root .h { text-align: center; }
+.play-root .h h3 { font-size: 22px; line-height: 31px; font-weight: 600; }
+.play-root .h p { margin-top: 4px; color: var(--muted); }
+.play-root .btn { min-height: 52px; width: 100%; padding: 12px 16px; border: 1px solid var(--primary); border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 16px; line-height: 24px; font-weight: 500; }
+.play-root .btn--ghost { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.play-root .quiet { align-self: center; min-height: 44px; padding: 8px 14px; border: 0; background: none; color: var(--muted); font-size: 14px; line-height: 22px; text-decoration: underline; text-underline-offset: 4px; }
+
+.play-root.phone--night { background: var(--mascot-block-ink); color: var(--on-primary); }
+.play-root.phone--night .screen { background: none; }
+.play-root.phone--night .h p { color: var(--b-t); }
+.play-root.phone--night .h h3 { font-size: 24px; line-height: 34px; }
+.play-root.phone--night .quiet { color: var(--b-t); }
+.play-root.phone--night .back { border-color: transparent; background: var(--mascot-moon-ink); color: var(--on-primary); }
+.play-root.phone--night .tag { background: var(--mascot-moon-ink); color: var(--on-primary); }
+.play-root.phone--night .btn { border-color: var(--wood); background: var(--wood); color: var(--text); font-weight: 600; }
+.play-root .btn:disabled { cursor: default; opacity: .5; }
+
+/* Game list and setup (frames 1-5, 134). */
+.play-root .art { display: flex; justify-content: center; }
+.play-root .tier { margin: 4px 0 -8px; font-size: 17px; line-height: 26px; font-weight: 600; }
+.play-root .games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }
+.play-root .game b { margin-top: 4px; font-size: 16px; line-height: 23px; font-weight: 600; }
+.play-root .game small { color: var(--muted); font-size: 13px; line-height: 19px; }
+.play-root .game--top { background: var(--primary-soft); border-color: transparent; }
+.play-root .cnt { position: absolute; left: 8px; top: 8px; padding: 0 8px; border-radius: 999px; background: var(--alt); color: var(--muted); font-size: 12px; line-height: 20px; font-weight: 600; }
+.play-root .game--top .cnt { background: var(--surface); }
+.play-root .own { position: absolute; right: 8px; top: 8px; display: flex; align-items: center; gap: 3px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 12px; line-height: 20px; font-weight: 600; }
+.play-root .game:disabled { cursor: default; background: var(--alt); border-color: transparent; }
+.play-root .game:disabled > svg { opacity: .4; filter: grayscale(1); }
+.play-root .game:disabled b { color: var(--muted); }
+.play-root .game:disabled .cnt { display: none; }
+.play-root .wide { display: flex; flex-direction: column; gap: 12px; }
+.play-root .tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 170px; padding: 16px 10px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface); color: var(--text); }
+.play-root .tile b { font-size: 16px; font-weight: 600; }
+.play-root .names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .names > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+.play-root .name { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 112px; padding: 10px 6px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); color: var(--text); }
+.play-root .name b { font-weight: 600; }
+.play-root .name small { color: var(--primary); font-size: 13px; line-height: 18px; font-weight: 600; }
+.play-root .list { display: flex; flex-direction: column; gap: 10px; }
+.play-root .list button { display: flex; align-items: center; gap: 16px; min-height: 80px; padding: 12px 20px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); text-align: left; }
+.play-root .list b { font-size: 17px; font-weight: 600; }
+.play-root .spicy { align-self: stretch; display: flex; align-items: center; gap: 10px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.play-root .spicy b { flex: 1; font-weight: 600; }
+.play-root .togb { display: grid; place-items: center; min-width: 48px; min-height: 44px; padding: 0; border: 0; background: none; }
+.play-root .tog { display: block; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--border-strong); }
+.play-root .tog::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); }
+.play-root .tog.on { background: var(--primary); }
+.play-root .tog.on::after { left: auto; right: 3px; }
+
+/* Hold to see (frame 16). touch-action and user-select keep a long press from scrolling or selecting. */
+.play-root .hold { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 330px; padding: 24px 16px; border: 2px dashed var(--primary); border-radius: 26px; background: var(--primary-soft); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.play-root .hold b { font-size: 18px; line-height: 27px; font-weight: 600; }
+.play-root.phone--night .hold { border-color: var(--illus-number-mark); background: none; color: var(--on-primary); }
+.play-root .hold > svg { animation: play-float 3s ease-in-out infinite; }
+@keyframes play-float { 0%, 100% { transform: none; } 50% { transform: translateY(-5px) rotate(1.5deg); } }
+
+/* Answer tiles (frame 7). */
+.play-root .pics { display: grid; gap: 8px; }
+.play-root .pics--3 { grid-template-columns: repeat(3, 1fr); }
+.play-root .pics--2 { grid-template-columns: 1fr 1fr; gap: 10px; }
+.play-root .pics button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; min-height: 116px; padding: 14px 4px 10px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); font-size: 14px; line-height: 19px; }
+.play-root .pics--2 button { min-height: 118px; justify-content: center; font-size: 15px; }
+.play-root .pics button svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root .pics button:nth-child(2) svg { animation-delay: 1s; }
+.play-root .pics button:nth-child(3) svg { animation-delay: 2s; }
+.play-root .pics button:nth-child(4) svg { animation-delay: 3s; }
+.play-root .pics button:nth-child(5) svg { animation-delay: 4s; }
+.play-root .pics button:nth-child(6) svg { animation-delay: 5s; }
+
+/* Drum roll (frame 48). */
+.play-root :is(.tw, .st1, .st2) { transform-box: fill-box; }
+.play-root .tw { animation: play-tw 3.2s ease-in-out var(--d) infinite; }
+.play-root .st1 { transform-origin: 0 0; animation: play-stick .36s ease-in-out infinite alternate; }
+.play-root .st2 { transform-origin: 100% 0; animation: play-stick2 .36s ease-in-out -.36s infinite alternate; }
+@keyframes play-tw { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes play-stick { to { transform: rotate(-13deg); } }
+@keyframes play-stick2 { to { transform: rotate(13deg); } }
+
+/* Joint flip (frames 95, 96). */
+.play-root .four { display: flex; justify-content: center; gap: 12px; }
+.play-root .four svg { animation: play-float 2.4s ease-in-out infinite; }
+.play-root .four > :nth-child(2) svg { animation-delay: .2s; }
+.play-root .four > :nth-child(3) svg { animation-delay: .4s; }
+.play-root .four > :nth-child(4) svg { animation-delay: .6s; }
+.play-root .plays { display: flex; justify-content: center; gap: 14px; }
+.play-root .plays span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; }
+.play-root .plays b { font-weight: 600; }
+.play-root .plays .out svg { opacity: .35; filter: grayscale(1); }
+.play-root .plays .out b { color: var(--muted); text-decoration: line-through; }
+
+/* Wheel (frame 157). The mockup only rocks it; the turn to the picked slice is added. */
+.play-root .wheel { --turn: 0deg; }
+.play-root .wheel-turn { transform-box: view-box; transform-origin: 130px 140px; transition: transform 3s cubic-bezier(.2, .7, .2, 1); }
+.play-root .wheel--spin .wheel-turn { transform: rotate(var(--turn)); }
+.play-root .wheel--spin .rock { animation: none; }
+
+/* Idle motion of the art (art/base.js). `--d` staggers a piece; the art sets it inline. */
+.play-root { --d: 0s; }
+.play-root :is(.mv, .eye, .look, .hop, .flick, .beat, .spark, .rock, .spin, .wig, .turn) { transform-box: fill-box; }
+.play-root .mv { transform-origin: 50% 100%; animation: play-sway 3.8s ease-in-out var(--d) infinite; }
+.play-root .eye { transform-origin: center; animation: play-blink 4.3s linear var(--d) infinite; }
+.play-root .look { animation: play-look 5s ease-in-out infinite; }
+.play-root .hop { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out var(--d) infinite; }
+.play-root .flick { animation: play-flick 2.6s ease-in-out infinite; }
+.play-root .beat { transform-origin: center; animation: play-beat 1.5s ease-in-out var(--d) infinite; }
+.play-root .spark { transform-origin: center; animation: play-spark .5s ease-in-out infinite; }
+.play-root .rock { transform-origin: center; animation: play-rock 4.6s ease-in-out infinite; }
+.play-root .spin { transform-origin: center; animation: play-spin 24s linear infinite; }
+.play-root .wig { transform-origin: 50% 100%; animation: play-wig 2.8s ease-in-out infinite; }
+.play-root .turn { transform-origin: center; animation: play-turn 5s ease-in-out infinite; }
+.play-root .names .mv { animation-duration: 4.8s; }
+.play-root :is(.tile, .list button) > svg { animation: play-nudge 6s ease-in-out infinite; }
+.play-root :is(.tile, .list button):nth-child(2) > svg { animation-delay: 1s; }
+.play-root :is(.tile, .list button):nth-child(3) > svg { animation-delay: 2s; }
+
+@keyframes play-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg) translateY(-1px); } }
+@keyframes play-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes play-look { 0%, 30%, 100% { transform: none; } 38%, 55% { transform: translateX(-4px); } 63%, 85% { transform: translateX(3px); } }
+@keyframes play-hop { 0%, 55%, 100% { transform: none; } 10% { transform: scale(1.05, .94); } 28% { transform: translateY(-7px) scale(.98, 1.03); } 46% { transform: scale(1.03, .97); } }
+@keyframes play-flick { 0%, 100% { opacity: .3; } 45% { opacity: .2; } 55% { opacity: .38; } }
+@keyframes play-beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.13); } 35% { transform: scale(.98); } }
+@keyframes play-spark { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.35) rotate(22deg); } }
+@keyframes play-rock { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes play-spin { to { transform: rotate(360deg); } }
+@keyframes play-wig { 0%, 55%, 100% { transform: none; } 62%, 74% { transform: rotate(-7deg); } 68%, 80% { transform: rotate(7deg); } }
+@keyframes play-turn { 0%, 70% { transform: none; } 90%, 100% { transform: rotate(180deg); } }
+@keyframes play-nudge { 0%, 14%, 100% { transform: none; } 4% { transform: rotate(-7deg) scale(1.06); } 9% { transform: rotate(6deg) scale(1.06); } }
+
+/* Shared ending (frames 11-15, 18, 19) and the gathered page (frame 105). */
+.play-root .art > svg[viewBox="0 0 48 48"] { animation: play-rockabit 4s ease-in-out infinite; }
+.play-root .dots { display: flex; justify-content: center; gap: 7px; }
+.play-root .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+.play-root .dots .on { width: 20px; border-radius: 4px; background: var(--primary); }
+.play-root .secret { align-self: center; min-height: 48px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 999px; background: var(--surface); color: var(--primary); font-weight: 600; animation: play-peekbtn 5s ease-in-out infinite; }
+.play-root .sum { display: flex; flex-direction: column; gap: 14px; }
+.play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .whos [aria-pressed="true"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }
+.play-root .shead { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; }
+.play-root .shead svg { flex: none; }
+.play-root .shead h3 { font-size: 21px; line-height: 29px; font-weight: 600; }
+.play-root .shead p { color: var(--muted); line-height: 22px; }
+.play-root .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
+.play-root .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
+.play-root .rows { display: flex; flex-direction: column; }
+.play-root .rows li { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.play-root .rows li:first-child { border-top: 0; padding-top: 0; }
+.play-root .rows li:last-child { padding-bottom: 0; }
+.play-root .rows .pic { display: flex; justify-content: center; align-items: center; }
+.play-root .rows small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .rows strong { display: block; font-weight: 600; line-height: 23px; }
+.play-root .privy { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 16px; border: 1px dashed var(--primary); border-radius: 22px; background: var(--primary-soft); color: var(--text); text-align: left; }
+.play-root .privy b { display: block; font-weight: 600; }
+.play-root .privy > span:first-child { flex: none; display: flex; }
+.play-root .rows .pic--two svg { margin: 0 -4px; }
+.play-root .privy small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .say { padding: 14px; border-radius: 16px; background: var(--a-t); font-size: 17px; line-height: 26px; font-weight: 600; text-align: center; }
+.play-root .luck { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.play-root .luck > span { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--sunken); font-size: 13px; line-height: 18px; color: var(--muted); }
+.play-root .luck b { display: block; color: var(--text); font-size: 15px; line-height: 21px; font-weight: 600; }
+.play-root .luck i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 28px; }
+@keyframes play-rockabit { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes play-peekbtn { 0%, 80%, 100% { transform: none; } 86%, 94% { transform: rotate(-1.5deg); } 90% { transform: rotate(1.5deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
+}

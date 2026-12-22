@@ -1,0 +1,280 @@
+/* Wire-in of the group play (job W): the entry in the waiting room and on the board, behind v2Play.
+ * Observes: the real app in Chromium on the mock backend (tools/dev-server.mjs), ko, 390 wide, flag set per
+ * browser with lumi:flagOverrides. Does not observe: the real PHP server, real phones, sound, or vi. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { /* skipped below */ }
+const skip = chromium ? false : 'playwright is not installed';
+
+const freePort = () => new Promise((resolve, reject) => {
+  const server = createServer();
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
+});
+
+async function serve(t) {
+  const port = await freePort();
+  const child = spawn(process.execPath, ['tools/dev-server.mjs', '--port', String(port)],
+    { cwd: ROOT, env: { ...process.env, LUMI_MOCK_DETERMINISTIC: '1' }, stdio: 'ignore' });
+  t.after(() => child.kill());
+  const base = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 80; i++) {
+    try { if ((await fetch(`${base}/public/index.html`)).ok) return base; } catch { /* not up yet */ }
+    await new Promise(done => setTimeout(done, 250));
+  }
+  throw new Error('dev-server did not start');
+}
+
+async function host(t, on) {
+  const base = await serve(t);
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ko-KR', serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await context.addInitScript(flags => {
+    localStorage.setItem('lumi:flagOverrides', flags);
+    localStorage.setItem('lumi:anonId', 'anon_play_wire');
+    localStorage.setItem('lumi:ageConfirmed', '1');
+    localStorage.setItem('lumi:selfBirth', '1990-01-01');
+    localStorage.setItem('lumi:selfName', '지우');
+    localStorage.setItem('lumi:selfGender', 'male');
+  }, JSON.stringify({ v2Play: on }));
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  const requests = [], errors = [];
+  page.on('request', request => requests.push(new URL(request.url()).pathname));
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.goto(`${base}/public/index.html#/party`);
+  await page.click('[data-act="create"]');
+  await page.waitForSelector('[data-act="openBoard"]');
+  const { roomId } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lumi:activeParty')));
+  const join = async (birth, nickname) => {
+    await fetch(`${base}/api/room.php?action=join`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify({ roomId, birth, nickname }),
+    });
+  };
+  const roster = n => page.waitForFunction(count => document.querySelectorAll('[data-role="member"]').length === count, n);
+  return { page, requests, errors, join, roster };
+}
+const playRequests = requests => requests.filter(path => /\/web\/play\/|\/_play\/|\/assets\/play/.test(path));
+
+test('flag off: no entry, no play request, nothing added to the room', { skip }, async t => {
+  const s = await host(t, false);
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  assert.equal(await s.page.locator('[data-act="play"]').count(), 0);
+  assert.equal(await s.page.locator('.room-waiting__body').getAttribute('style'), 'padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;');
+  assert.equal(await s.page.locator('.room-waiting__dock > *').count(), 2);
+  await s.page.click('[data-act="openBoard"]');
+  await s.page.waitForSelector('[data-kind]', { state: 'attached' });
+  assert.equal(await s.page.locator('[data-role="playEntry"]').count(), 0);
+  assert.deepEqual(playRequests(s.requests), []);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: opens with two people, a room poll does not repaint the game, back returns to the room', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  const entry = page.locator('[data-act="play"]');
+  await s.roster(1);
+  assert.equal(await entry.isVisible(), false);
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await entry.waitFor({ state: 'visible' });
+  assert.equal(await entry.textContent(), '놀이를 고를게요!');
+  await entry.click();
+  await page.locator('.play-root button', { hasText: '내마음 폭탄' }).click();
+  await page.locator('.play-root button.name', { hasText: '지우' }).click();
+  await page.locator('.play-root button.name', { hasText: '서연' }).click();
+  await page.locator('.play-root button', { hasText: '이 순서가 맞아요' }).click();
+  await page.locator('.play-root button', { hasText: '지우 님부터 시작' }).waitFor();
+  const before = await page.evaluate(() => {
+    const node = document.querySelector('.play-root .screen');
+    window.__painted = 0;
+    new MutationObserver(list => { window.__painted += list.length; }).observe(node, { childList: true, subtree: true, characterData: true, attributes: true });
+    window.__node = node;
+    return node.innerHTML;
+  });
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  assert.deepEqual(await page.evaluate(() => [window.__painted, window.__node.isConnected, window.__node.innerHTML]), [0, true, before]);
+  assert.equal(await page.locator('.room-waiting').isVisible(), false);
+  await page.click('.play-root .back');
+  await page.click('.play-root .back');
+  await page.waitForSelector('.play-root', { state: 'detached' });
+  assert.equal(await page.locator('.room-waiting').isVisible(), true);
+  // Leaving the route ends the game.
+  await entry.click();
+  await page.waitForSelector('.play-root');
+  await page.evaluate(() => { location.hash = '#/'; });
+  await page.waitForSelector('.play-root', { state: 'detached' });
+  assert.deepEqual(s.errors, []);
+});
+
+/** Three people in the room, the lobby open, the seats not yet chosen. */
+async function lobbyOfThree(t) {
+  const s = await host(t, true);
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  await s.page.locator('[data-act="play"]').click();
+  await s.page.locator('.play-root .games').first().waitFor();
+  return s;
+}
+const tap = (page, text) => page.locator('.play-root button', { hasText: text }).click();
+async function sit(page, game) {
+  await tap(page, game);
+  for (const name of ['지우', '서연', '민호']) await page.locator('.play-root button.name', { hasText: name }).click();
+  await tap(page, '이 순서가 맞아요');
+}
+/** Plays with whatever the screen offers first, until the game's compatibility card. */
+async function playOut(page) {
+  for (let i = 0; i < 300; i++) {
+    const done = await page.evaluate(() => {
+      const root = document.querySelector('.play-root');
+      const buttons = [...root.querySelectorAll('button:not(.back)')];
+      if (buttons.some(b => b.textContent === '다음 장을 볼게요')) return true;
+      const main = root.querySelector('.foot .btn');
+      const next = (main && !main.disabled ? main : null)
+        ?? root.querySelector('.deck button:enabled, .last button:enabled, .lr button:enabled')
+        ?? [...root.querySelectorAll('.two .tile:enabled')].at(-1);
+      next.click();
+      return false;
+    });
+    if (done) return;
+  }
+  throw new Error('the game did not end');
+}
+const heading = page => page.locator('.play-root .head h2').textContent();
+const dots = page => page.locator('.play-root .dots').getAttribute('aria-label');
+
+/** From the game's first card through the shared cards to the gathered page, then back to the game's start. */
+async function sharedEnding(page, again) {
+  const who = await heading(page);
+  assert.match(who, /^(지우|서연|민호) 님의 궁합$/);
+  assert.equal(await dots(page), '5장 가운데 1번째');
+  await tap(page, '다음 장을 볼게요');
+  assert.equal(await dots(page), '5장 가운데 2번째');
+  assert.equal(await heading(page), who);
+  // Back returns to the game's own card.
+  await page.click('.play-root .back');
+  assert.equal(await dots(page), '5장 가운데 1번째');
+  await tap(page, '다음 장을 볼게요');
+  for (let n = 3; n <= 5; n++) {
+    await tap(page, '다음 장을 볼게요');
+    assert.equal(await dots(page), `5장 가운데 ${n}번째`);
+  }
+  await tap(page, '결과를 한눈에 볼게요!');
+  const sum = page.locator('.play-root .sum');
+  await sum.waitFor();
+  for (const title of ['사주로 보는 우리 사이', '오늘 운세']) assert.equal(await sum.locator('h4', { hasText: title }).count(), 1, title);
+  await page.locator('.play-root .whos button').nth(1).click();
+  assert.equal(await sum.locator('h4', { hasText: '사주로 보는 우리 사이' }).count(), 1);
+  await tap(page, again);
+  await page.locator('.play-root .art').waitFor();
+  assert.equal(await page.locator('.play-root .sum').count(), 0);
+}
+
+test('flag on: the list has the built games', { skip }, async t => {
+  const s = await lobbyOfThree(t);
+  // The last card is frame 134: it only says that everyone needs a phone, while invite is off.
+  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '눈치 한 장', '마음 눈금', '풍선 어디까지', '같이 할 일 정하기']);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the bomb game ends in the shared ending', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '내마음 폭탄');
+  await page.clock.install();
+  await tap(page, '지우 님부터 시작');
+  // There and back, so the one holding it at the end has passed it once.
+  await page.locator('.play-root .names button.name', { hasText: '서연' }).click();
+  await page.locator('.play-root .names button.name', { hasText: '지우' }).click();
+  await page.clock.fastForward(600000);
+  await tap(page, '벌칙 없이 결과를 볼게요');
+  await page.clock.resume();
+  await tap(page, '내 궁합을 볼게요');
+  await sharedEnding(page, '폭탄을 한 번 더 돌릴게요!');
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: picking what to do together is played to the end and into the shared ending', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  // LUMI_PLAY_SHOTS=<folder> keeps a picture of each screen, to lay beside frames 157-166.
+  const shot = async name => process.env.LUMI_PLAY_SHOTS && page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/${name}.png` });
+  await sit(page, '같이 할 일 정하기');
+  await shot('157');
+  await tap(page, '놀이 방법 보기');
+  await shot('158');
+  await tap(page, '알겠어요');
+  await tap(page, '네 장을 뽑을게요!');
+  const receive = () => page.locator('.play-root button', { hasText: '제가 ' }).click();
+  const cards = page.locator('.play-root .kindy button');
+  for (const [want, veto] of [[0, 3], [0, 3], [1, 3]]) {
+    await receive();
+    await cards.nth(want).click();
+    await cards.nth(veto).click();
+    await shot('159');
+    await tap(page, '몰래 낼게요!');
+  }
+  await shot('160');
+  await tap(page, '결승으로 갈게요!');
+  for (let i = 0; i < 3; i++) {
+    await receive();
+    await shot('161');
+    await page.locator('.play-root .vs .tile').first().click();
+  }
+  await shot('162');
+  await tap(page, '역할을 나눠 주세요!');
+  await shot('164');
+  await tap(page, '약속 카드를 볼게요!');
+  await shot('165');
+  await tap(page, '우리 궁합을 볼게요!');
+  await shot('cards');
+  // The promise card stands for the first card; the shared ones follow from the second.
+  assert.equal(await dots(page), '5장 가운데 2번째');
+  for (let n = 0; n < 3; n++) await tap(page, '다음 장을 볼게요');
+  await tap(page, '결과를 한눈에 볼게요!');
+  await page.locator('.play-root .sum .promise').waitFor();
+  await shot('166');
+  assert.equal(await page.locator('.play-root .sum h4', { hasText: '어떻게 정했나요?' }).count(), 1);
+  assert.equal(await page.locator('.play-root .sum h4', { hasText: '오늘 운세' }).count(), 1);
+  await tap(page, '다른 일도 정해 볼게요');
+  await page.locator('.play-root button', { hasText: '네 장을 뽑을게요!' }).waitFor();
+  assert.deepEqual(s.errors, []);
+});
+
+for (const [game, again] of [['눈치 한 장', '한 판 더 할게요!'], ['마음 눈금', '새 눈금으로 한 번 더 할게요!']]) {
+  test(`flag on: ${game} is played to the end and into the shared ending`, { skip }, async t => {
+    const s = await lobbyOfThree(t), { page } = s;
+    await sit(page, game);
+    await playOut(page);
+    await sharedEnding(page, again);
+    assert.deepEqual(s.errors, []);
+  });
+}
+
+test('flag on: the board offers the play in place of the old group talk', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  await page.click('[data-act="openBoard"]');
+  await page.waitForSelector('[data-kind]', { state: 'attached' });
+  const entry = page.locator('[data-role="playEntry"]');
+  await entry.waitFor({ state: 'attached' });
+  assert.equal(await page.getByText('누구일까 놀이', { exact: false }).count(), 0);
+  // Like the old talk, the entry stays out of sight while the card session is open (entry-screens.css).
+  await page.evaluate(() => document.querySelectorAll('.v2-group-result[data-session="open"]').forEach(node => node.removeAttribute('data-session')));
+  await entry.waitFor({ state: 'visible' });
+  await entry.click();
+  await page.waitForSelector('.play-root');
+  assert.equal(await entry.isVisible(), false);
+  await page.click('.play-root .back');
+  await entry.waitFor({ state: 'visible' });
+  assert.deepEqual(s.errors, []);
+});

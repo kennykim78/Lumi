@@ -184,13 +184,55 @@ test('입력 누락/손상 기준선/중복 기준선은 조용히 통과하지 
   assert.throws(() => run(f), /기준선 오류/);
 });
 
+const PACK = 'content/ko/_play/x.json';
+function playFixture() {
+  const f = fixture();
+  f.documents.push({ file: PACK, value: { game: 'x', buckets: { a: { next: 2, items: [{ n: 1, text: '오늘 할 일을 정해요.' }] } } } });
+  f.map = { files: { [PACK]: { 'a/text': 'sentence' } }, caps: [] };
+  f.item = f.documents[1].value.buckets.a.items[0];
+  f.audit = () => auditDocuments(f.documents, f.baseline, f.map);
+  return f;
+}
+
+test('놀이 파일: 정상 통과, 미분류 bucket 실패', () => {
+  const f = playFixture();
+  assert.equal(f.audit().ok, true);
+  f.documents[1].value.buckets.b = { next: 2, items: [{ n: 1, text: '확인해요.' }] };
+  assert.ok(f.audit().errors.some((e) => e.key === '/buckets/b/items/0/text' && e.error.startsWith('미분류 bucket')));
+});
+
+test('놀이 파일: 가운데점/화살표 주입 실패', () => {
+  for (const rule of ['dot', 'arrow']) {
+    const f = playFixture(); f.item.text = mutations[rule];
+    const result = f.audit();
+    assert.equal(result.ok, false, rule);
+    assert.ok(result.regressions.some((v) => v.file === PACK && v.rule === rule), rule);
+  }
+});
+
+test('놀이 파일: 지도에 있는 pack 누락 실패', () => {
+  const f = playFixture();
+  f.map.files['content/ko/_play/y.json'] = { 'a/text': 'sentence' };
+  assert.ok(f.audit().errors.some((e) => e.file === 'content/ko/_play/y.json' && e.error.startsWith('놀이 파일 누락')));
+});
+
+test('놀이 파일: 상한까지 통과, 상한 초과 실패', () => {
+  const f = playFixture(); f.item.text = '친구·동료와 이야기해요.';
+  f.map.caps = [{ file: PACK, bucket: 'a', field: 'text', rule: 'dot', count: 1 }];
+  assert.equal(f.audit().ok, true);
+  f.item.text = '친구·동료·가족과 이야기해요.';
+  const result = f.audit();
+  assert.equal(result.ok, false);
+  assert.ok(result.regressions.some((v) => v.rule === 'dot' && v.count === 2 && v.cap === 1));
+});
+
 test('실제 전량: 완전 분류, 기준선 증가 없음, 새 파일 LF', () => {
   const r = audit(readDocuments(), source);
   assert.equal(r.ok, true, JSON.stringify({ errors: r.errors, regressions: r.regressions }));
   assert.equal(r.counts.classified, r.counts.leaves);
   assert.ok(r.counts.files > 2);
   assert.ok(r.counts.sentence > 0 && r.counts.label > 0 && r.counts.metadata > 0);
-  for (const name of ['copy-plain.mjs', 'copy-plain.test.mjs', 'copy-plain.baseline.json']) {
+  for (const name of ['copy-plain.mjs', 'copy-plain.test.mjs', 'copy-plain.baseline.json', 'copy-plain.play.json']) {
     assert.equal(readFileSync(join(ROOT, 'tools', name)).includes(13), false, name);
   }
 });
