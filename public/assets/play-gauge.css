@@ -19,7 +19,7 @@
 .play-root .move b { color: var(--muted); font-weight: 400; font-size: 14px; }
 
 /* Hint and move or hold (frames 110, 111). */
-.play-root .lr { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.play-root .lr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(130px, 8.2em)), 1fr)); gap: 10px; }
 .play-root .lr button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 8px 6px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); font-weight: 600; }
 .play-root .lr button:disabled { cursor: default; border-color: var(--border); color: var(--muted); }
 .play-root .lr i { font-style: normal; color: var(--primary); font-size: 20px; }
@@ -35,8 +35,10 @@
 .play-root .tally > span { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 2px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 .play-root .tally small { font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .tally b { font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.play-root .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
+.play-root .tally em { position: absolute; right: -3px; bottom: calc(100% - 12px); padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
 .play-root .tally .hot { border-color: var(--primary); background: var(--primary-soft); }
+/* The score badge grows upward; large text makes room for it. */
+.play-root .tally { margin-top: max(0px, 2em - 32px); row-gap: max(6px, 2em - 26px); }
 
 /* One-screen result (frames 117, 118). */
 .play-root .dots { display: flex; justify-content: center; gap: 7px; }
@@ -69,7 +71,7 @@
 .play-root .say { white-space: pre-line; text-align: center; font-weight: 600; }
 
 /* Long nicknames (up to 20 letters) stay on one line beside their bar. */
-.play-root .bars.gg-bars > div { grid-template-columns: 34px 72px 1fr 40px; }
+.play-root .bars.gg-bars > div { grid-template-columns: 34px 72px 1fr minmax(40px, max-content); }
 .play-root .gg-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .play-root .gg-tally { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .play-root .gg-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

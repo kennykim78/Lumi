@@ -13,8 +13,10 @@
 .play-root .tally > span { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 2px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 .play-root .tally small { font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .tally b { font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.play-root .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
+.play-root .tally em { position: absolute; right: -3px; bottom: calc(100% - 12px); padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
 .play-root .tally .hot { border-color: var(--primary); background: var(--primary-soft); }
+/* The score badge grows upward; large text makes room for it. */
+.play-root .tally { margin-top: max(0px, 2em - 32px); row-gap: max(6px, 2em - 26px); }
 
 /* Cards in the hand (frames 94, 99, 101, 102). */
 .play-root .deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -71,7 +73,7 @@
 .play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
 
 /* Long nicknames (up to 20 letters) and narrow phones. */
-.play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr 36px; }
+.play-root .bars.nc-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }
 .play-root .nc-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .play-root .nc-tally { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .play-root .nc-tally small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
