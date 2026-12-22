@@ -61,7 +61,9 @@ try { await import('playwright'); } catch { SKIP = 'playwright 부재 — 실렌
    차이 = 그 네 칸뿐: HEAD 의 report.json·_versions.json 으로 같은 시험을 돌려 옛 상자를 덤프하니 해시가 옛 해시 270722a3… 와 같았고(실측), 옛·새 상자를 `>` 뒤 조각 460개로 대면 다른 조각이 정확히 2개다(주간 예보 본문 1조각 + 월간 예보 본문 1조각 — 칸 둘씩이 한 조각에 모인다). */
 /* 2026-12-14 갱신 13(옛 c5c66d23…): 0481 「케미」→「궁합」 — 상자 안 글자 세 곳(점수 줄 접근 이름 · 7일 점수 제목 · 곡선 접근 이름).
    차이 = 그 세 곳뿐: 새 상자에서 그 세 「궁합」만 「케미」로 되돌리면 옛 해시 c5c66d23… 와 같다(실측). */
-const HEAD_BC_BOX_SHA256 = '75c32036eb98b78d4cc9787d1f802aebec530aeba52f89396bf0a21f484673ec';
+/* 2026-12-23 re-pin 14 (old 75c32036…): 0544 — friend band core lines in report.json changed; it is the only product file changed, and these B/C tests pass with the old pack at HEAD. */
+/* 2026-12-23 re-pin 15 (old 40fa7ac5…): four 0544 core lines shortened to pass the copy length and wording rules; report.json is the only product file changed. */
+const HEAD_BC_BOX_SHA256 = 'e298553fbd0da6c95cc7b472ef06ce1072417d38a1d7878d2f7ddd24d6d0cbce';
 
 const SEED = {
   'lumi:anonId': 'anon_fixed_0329',

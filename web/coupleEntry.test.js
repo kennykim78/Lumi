@@ -215,6 +215,7 @@ test('06 category flag off keeps the birth form even when the entry flag is on',
 
 const choiceOf = (root, face) => byClass(root, 'entry-couple__choice').find(node => node.getAttribute('data-face') === face);
 test('new start stacks the choices over the form, and keeps each relation result and storage', async () => {
+  const panels = {};
   async function result(plain, face) {
     const storage = await env(true);
     _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: plain });
@@ -229,6 +230,13 @@ test('new start stacks the choices over the form, and keeps each relation result
     } else completeEntry(root, face);
     submitBirth(root, '1985.12.24');
     await flush();
+    // The new start adds one block of the chosen relation's own lines; the rest of the result is the old one.
+    if (plain) {
+      const [panel, extra] = byClass(root, 'entry-couple__face-result');
+      assert.ok(panel && !extra, 'one relation block');
+      panels[face] = JSON.stringify(serialize(panel));
+      panel.remove();
+    }
     const dom = serialize(one(root, 'v2-step--4'));
     if (plain) {
       assert.ok(!visible(one(root, 'entry-couple')), 'the result stands alone');
@@ -239,6 +247,7 @@ test('new start stacks the choices over the form, and keeps each relation result
     return { dom, storage: [...storage].filter(([key]) => key.startsWith('lumi:action:')) };
   }
   for (const face of ['friend', 'lover', 'work']) assert.deepEqual(await result(true, face), await result(false, face), face);
+  assert.equal(new Set(Object.values(panels)).size, 3, 'each relation reads differently in the result');
 });
 
 test('new start opens the preselected form, keeps a chosen relation, and starts a saved partner from the record', async () => {

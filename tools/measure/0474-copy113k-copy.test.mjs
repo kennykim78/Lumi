@@ -7,7 +7,8 @@ import {beforeCopy113j} from './0473-copy113j-copy.mjs';
 import {beforeCopy21} from './0456-copy21-copy.mjs';
 import {inspect} from '../copy-plain.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
-const json=p=>JSON.parse(read(p));
+import {beforeBandCore} from './0544-band-core.mjs';
+const json=p=>beforeBandCore(p,JSON.parse(read(p))); // 0544 report lines are reversed first.
 const VER='content/ko/_versions.json',RP='content/ko/report.json';
 const KEY='numPair.resonance.intro[0]';
 const holders=s=>[...s.matchAll(/\{[^{}]+\}/g)].map(m=>m[0]);

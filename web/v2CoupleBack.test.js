@@ -264,7 +264,7 @@ test('K4 browser Back from a couple step returns to the form with the input kept
     { hash: COUPLE_HASH, form: true, kept: TARGET.birth.replace(/-/g, '.'), steps: 0 });
 });
 
-test('K5 friend chat: the chat back button keeps keyboard focus', OPTS, async () => {
+test('K5 friend chat: browser Back brings the head and birth form back, and the chat back button keeps keyboard focus', OPTS, async () => {
   const { chromium } = await import('playwright');
   const { server, base } = await serve();
   const browser = await chromium.launch();
@@ -284,6 +284,12 @@ test('K5 friend chat: the chat back button keeps keyboard focus', OPTS, async ()
     await page.click('.v2-skeleton__go');
     await page.waitForSelector(chatBack);
     assert.equal(await vis(page, head), 0);
+    await page.goBack();
+    await page.waitForSelector(chatBack, { state: 'detached' });
+    assert.equal(await vis(page, head), 1, 'head row after browser Back');
+    assert.equal(await vis(page, '.v2-steps--couple .v2-skeleton__target'), 1, 'birth form after browser Back');
+    await page.click('.v2-skeleton__go');
+    await page.waitForSelector(chatBack);
     await page.focus(chatBack);
     await page.keyboard.press('Enter');
     await page.waitForSelector(chatBack, { state: 'detached' });

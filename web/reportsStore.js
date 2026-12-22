@@ -37,10 +37,12 @@ function safeStorage() {
 
 /** 전체 구매 이력 읽기(최신순). 파싱 실패/차단 → []. @returns {object[]} */
 function readAll() {
-  const store = safeStorage();
-  if (!store) return Array.isArray(_memory) ? _memory : [];
+  // A write that failed this session is newer than what the device holds.
+  if (Array.isArray(_memory)) return _memory;
+  // No write probe here: a full storage still reads.
   try {
-    const raw = store.getItem(KEY);
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(KEY);
     if (!raw) return [];
     const arr = JSON.parse(raw);
     return Array.isArray(arr) ? arr : [];
@@ -64,6 +66,7 @@ function writeAll(list) {
   }
   try {
     store.setItem(KEY, JSON.stringify(list));
+    _memory = null;
     return { saved: true, reason: null };
   } catch (e) {
     _memory = list;
@@ -110,6 +113,11 @@ export function saveReport(rec) {
   return writeAll(list.slice(0, MAX));
 }
 
+function isEmptyReport(answers) {
+  const sections = answers && answers.report && answers.report.sections;
+  return Array.isArray(sections) && sections.length === 0;
+}
+
 /**
  * ★0326 §3-① — **핀은 한 번만**(v2 `savePinOnce` 와 같은 규율 · 15장 §0 「리포트는 기록」).
  *   같은 `pairKey` 에 **답 있는** 레코드가 있으면 ⛔덮지 않는다(답·`when`·`ts`·순서 그대로 → `kept:true`).
@@ -122,6 +130,8 @@ export function pinReportOnce(rec) {
   if (rec && rec.pairKey && storedAnswers(getReportRecord(rec.pairKey))) {
     return { saved: true, reason: null, kept: true };
   }
+  // A failed pack load gives 0 sections: do not record it, the next open computes again.
+  if (isEmptyReport(rec && rec.answers)) return { saved: false, reason: 'empty report', kept: false };
   return { ...saveReport(rec), kept: false };
 }
 
@@ -132,7 +142,7 @@ export function pinReportOnce(rec) {
  */
 export function storedAnswers(rec) {
   const a = rec && rec.answers;
-  return a && typeof a === 'object' && a.report && typeof a.report === 'object' ? a : null;
+  return a && typeof a === 'object' && a.report && typeof a.report === 'object' && !isEmptyReport(a) ? a : null;
 }
 
 /** 최신순 구매 이력 목록. @returns {object[]} */
@@ -158,10 +168,9 @@ export function getReportRecord(pairKey) {
  */
 export function clearReports() {
   _memory = null;
-  const store = safeStorage();
-  if (!store) return;
+  // No write probe: removing must also work when the storage is full.
   try {
-    store.removeItem(KEY);
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(KEY);
   } catch {
     /* 삭제 실패 무음(부분 삭제라도 진행) */
   }

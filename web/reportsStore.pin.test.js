@@ -39,7 +39,7 @@ function fakeStorage() {
 const store = fakeStorage();
 globalThis.localStorage = store;
 
-const { saveReport, latestReport, listReports } = await import('./reportsStore.js');
+const { saveReport, latestReport, listReports, pinReportOnce, storedAnswers, getReportRecord } = await import('./reportsStore.js');
 
 const ANSWERS = {
   report: { score: 61, band: 'mid', sections: [{ key: 'summary', text: 'x' }] },
@@ -83,7 +83,6 @@ test('P4 답 없는 옛 레코드는 answers:null · when:null 로 읽힌다', (
 });
 
 /* ── 0326 P5·P6 — 새 입구(구조분해에 섞지 않는다: 없으면 `undefined` 로 P5·P6 만 빨갛다) ── */
-const { pinReportOnce } = await import('./reportsStore.js');
 const ANSWERS2 = {
   report: { score: 12, band: 'caution', sections: [{ key: 'summary', text: 'y' }] },
   forecastPoints: [{ value: 9 }],
@@ -110,4 +109,24 @@ test('P6 같은 키에 답 없는 옛 레코드만 있으면 덮는다', () => {
   assert.equal(same.length, 1, '그 키 1 건');
   assert.deepEqual(same[0].answers, ANSWERS, '새 답');
   assert.equal(same[0].when, '2026-09-30', '새 when');
+});
+
+/* P7: a failed pack load yields a report with 0 sections. It must not become the record of the day. */
+const EMPTY_ANSWERS = { ...ANSWERS, report: { score: 61, band: 'mid', sections: [] } };
+
+test('P7 pinReportOnce does not save a report with 0 sections', () => {
+  const before = store.raw.get('lumi:reports');
+  const r = pinReportOnce({ pairKey: 'pin-empty', answers: EMPTY_ANSWERS, when: '2026-12-23' });
+  assert.equal(r.saved, false);
+  assert.equal(r.kept, false);
+  assert.equal(typeof r.reason, 'string');
+  assert.equal(store.raw.get('lumi:reports'), before, 'storage untouched');
+});
+
+test('P8 an already saved 0-section record counts as no answers and is replaced', () => {
+  saveReport({ pairKey: 'pin-poisoned', answers: EMPTY_ANSWERS, when: '2026-12-22' });
+  assert.equal(storedAnswers(getReportRecord('pin-poisoned')), null);
+  const r = pinReportOnce({ pairKey: 'pin-poisoned', answers: ANSWERS, when: '2026-12-23' });
+  assert.deepEqual(r, { saved: true, reason: null, kept: false });
+  assert.deepEqual(getReportRecord('pin-poisoned').answers, ANSWERS);
 });

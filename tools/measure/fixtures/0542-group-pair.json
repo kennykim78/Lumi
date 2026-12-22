@@ -943,6 +943,18 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/work/resultTitle\": \"label\",\n",
+        ""
+      ],
+      [
+        "      \"/lover/resultTitle\": \"label\",\n",
+        ""
+      ],
+      [
+        "      \"/friend/resultTitle\": \"label\",\n",
+        ""
+      ],
+      [
         "      \"/card.intro\": \"sentence\",\n      \"/card.prompt\": \"sentence\",\n      \"/card.flipLabel\": \"label\",\n      \"/card.openedLabel\": \"label\",\n      \"/card.reading\": \"label\",\n      \"/card.nextReply\": \"label\",\n      \"/card.resultReply\": \"label\",\n      \"/card.allOpen\": \"sentence\",\n      \"/card.allOpenDay\": \"sentence\",\n",
         ""
       ],
@@ -1059,7 +1071,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "1dc9f333f83a86980ce8c73b0694f8166e4a8b0c12cdb6239ceeebb35d4e3522"
+    "afterSha256": "64f4ddcf5e661550eb34d2535c90ec915f0f3102e6986d72548cadce0b4694fe"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1205,6 +1217,14 @@
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
     "reverse": [
       [
+        "    : `<span style=\"font-size:14px;color:var(--color-text-muted);min-width:0;word-break:keep-all;overflow-wrap:break-word;\">${esc(c.greeting)}</span>`}\n",
+        "    : `<span style=\"font-size:14px;color:var(--color-text-muted);\">${esc(c.greeting)}</span>`}\n"
+      ],
+      [
+        "        <div style=\"position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;${c.todayLine ? 'align-items:flex-start' : 'align-items:center'};gap:var(--space-md);\">\n",
+        "        <div style=\"position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;${c.todayLine ? 'align-items:flex-start;gap:var(--space-md)' : 'align-items:center'};\">\n"
+      ],
+      [
         "              <div style=\"flex:1 1 9em;min-width:0;\">\n",
         "              <div style=\"flex:1;\">\n"
       ],
@@ -1217,11 +1237,15 @@
         "<div style=\"margin-top:18px;display:flex;align-items:center;gap:10px;\">"
       ]
     ],
-    "afterSha256": "47342345b7c72a87d6f6744d92af913a7c89856418dbb8154222a20ace4ecc34"
+    "afterSha256": "d454ffd39a239854106c63a636f8c5098a87c1aa6614a769486ba21ce310bf5e"
   },
   "web/screens/v2-friend-talk.js": {
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
+      [
+        "    // Browser Back removes the chat without its own button: the head row returns.\n    const onPop = () => setTimeout(() => {\n      if (root.isConnected) return;\n      window.removeEventListener('popstate', onPop);\n      showHead(true);\n    });\n    globalThis.window?.addEventListener?.('popstate', onPop);\n",
+        ""
+      ],
       [
         "        // Falls back to a textarea copy where the clipboard is missing or denied.\n        if (!await copyToClipboard(message)) { status.textContent = t('v2friendtalk.copyFailed'); return; }\n        // Left the screen meanwhile: saving now would put the old conversation back.\n        if (root.isConnected === false) return;\n        state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');\n",
         "        try {\n          await globalThis.navigator.clipboard.writeText(message);\n          // Left the screen meanwhile: saving now would put the old conversation back.\n          if (root.isConnected === false) return;\n          state.msg = index; save(); press(); status.textContent = t('v2friendtalk.copied');\n        } catch { status.textContent = t('v2friendtalk.copyFailed'); }\n"
@@ -1611,11 +1635,15 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "e581b1d2093ee3a70eb234a9943d14cdeabfc5a8f31d7bd74ef9b05823a8e440"
+    "afterSha256": "b6e4e386a2116bfbfe69140a0acc35bdf1bbf776e0acae1b87e2828f7e98047e"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
     "reverse": [
+      [
+        ".v2-talk__tones { display:flex; flex-wrap:wrap; gap:6px; }\n.v2-talk__tones button { flex:1 1 44px; min-width:max-content; padding:6px 2px; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); font-size:14px; }\n",
+        ".v2-talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }\n.v2-talk__tones button { min-width:0; padding:6px 2px; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); font-size:14px; }\n"
+      ],
       [
         "        prompt = part('rc41-prompt');\n",
         "        if (state.card) prompt = part('rc41-read-title');\n"
@@ -2017,7 +2045,7 @@
         "active.appendChild(mounted.toNext); }\n"
       ]
     ],
-    "afterSha256": "30d70fbe5b9391e6de115aa605da71110c341f274d5521c2d91489c4dc287f1c"
+    "afterSha256": "e0dabadde389b576e403e12f14dca4009cb64f19d0ccca5f14705294d9a7996c"
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
@@ -2861,6 +2889,18 @@
     "beforeSha256": "67279f871091655ee319ee8141b8943b5abefbed55125d80ec12d95891e4598c",
     "reverse": [
       [
+        "    '<div style=\"display:flex;flex-wrap:wrap;gap:12px;\">' +\n    `<a data-act=\"couple\" href=\"${esc(links.coupleHref)}\" style=\"flex:1 1 7em;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box;\">${t('personDetail.coupleLink')}</a>` +\n",
+        "    '<div style=\"display:flex;gap:12px;\">' +\n    `<a data-act=\"couple\" href=\"${esc(links.coupleHref)}\" style=\"flex:1;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box;\">${t('personDetail.coupleLink')}</a>` +\n"
+      ],
+      [
+        "    ? `<button data-act=\"report\" style=\"flex:1 1 7em;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('report.cta')}</button>`\n",
+        "    ? `<button data-act=\"report\" style=\"flex:1;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('report.cta')}</button>`\n"
+      ],
+      [
+        "          return `<a class=\"tap-hit tap-hit--row\" href=\"${esc(r.href)}\" style=\"display:flex;flex-wrap:wrap;align-items:center;gap:14px;color:inherit;text-decoration:none;\"><span style=\"width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;\"></span><span style=\"font-size:14px;flex:1;white-space:nowrap;\">${esc(r.title)}</span><span style=\"font-size:13px;color:var(--color-text-faint);flex:1 1 8em;min-width:0;text-align:end;overflow-wrap:anywhere;\">${esc(meta)}</span></a>`;\n",
+        "          return `<a class=\"tap-hit tap-hit--row\" href=\"${esc(r.href)}\" style=\"display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;\"><span style=\"width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;\"></span><span style=\"font-size:14px;flex:1;white-space:nowrap;\">${esc(r.title)}</span><span style=\"font-size:13px;color:var(--color-text-faint);min-width:0;overflow-wrap:anywhere;\">${esc(meta)}</span></a>`;\n"
+      ],
+      [
         "  wire('[data-act=\"retry\"]', handlers.onRetry);\n",
         ""
       ],
@@ -2873,7 +2913,7 @@
         ""
       ]
     ],
-    "afterSha256": "bc9b41c3dea6365df6204e0ebe6d9ed3d6255708afea0e4613c37dc2bf727790"
+    "afterSha256": "50f25bec3890124028cb1a49e2755aace5732b0f5c4d3e68b5589d0050f912e7"
   },
   "web/screens/history-detail.js": {
     "beforeSha256": "e0dba14cbe43b6b65aeee22968e146128774a51341ca3064d1a13839f7af882c",
@@ -4013,11 +4053,23 @@
     "beforeSha256": "cf400d4b0d74a362811a939837b658d454f36d0acfececd035dd273ebb218a5c",
     "reverse": [
       [
+        ".play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }\n.play-root .bm-bars em, .play-root .flow b { white-space: nowrap; }\n",
+        ".play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr 36px; }\n"
+      ],
+      [
+        ".play-root .rows li { display: grid; grid-template-columns: clamp(44px, calc(90px - 2em), 60px) 1fr auto; gap: clamp(6px, calc(40px - 2em), 10px); align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }\n",
+        ".play-root .rows li { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }\n"
+      ],
+      [
+        ".play-root .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), 1fr)); gap: 8px; }\n",
+        ".play-root .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\n"
+      ],
+      [
         "/* Long nicknames (up to 20 letters) and narrow phones. */\n.play-root .bm-who { flex: 0 1 auto; min-width: 0; max-width: 60%; }\n.play-root .bm-who > span:first-child { flex: none; }\n.play-root .bm-who > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr 36px; }\n.play-root .bm-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n@media (max-width: 300px) {\n  .play-root .bm-who { max-width: 40%; }\n  .play-root .bars.bm-bars > div { grid-template-columns: 34px 1fr auto; column-gap: 6px; row-gap: 2px; }\n  .play-root .bars.bm-bars i { grid-row: 2; grid-column: 2 / -1; }\n  .play-root .bars.bm-bars em { grid-row: 1; grid-column: 3; }\n  .play-root .shead.bm-shead { flex-direction: column; text-align: center; }\n  .play-root .names.bm-names { grid-template-columns: 1fr 1fr; }\n  .play-root .rows.bm-rows li { grid-template-columns: 1fr auto; }\n  .play-root .rows.bm-rows .pic { grid-column: 1 / -1; justify-content: flex-start; padding-left: 4px; }\n}\n\n/* Every picture reacts to its moment. */\n.play-root .slide { transform-box: fill-box; animation: play-look 1.3s ease-in-out infinite; }\n.play-root .bm-intro > svg { transform-origin: 50% 60%; animation: play-bomb-throb 2.6s ease-in-out infinite; }\n.play-root .bm-spicy > svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .bm-boom .eye { animation: play-bomb-shut 2.8s ease-in-out infinite; }\n.play-root .bm-pair .mv, .play-root .bm-hero .mv { animation: play-hop 1.9s ease-in-out infinite; }\n@keyframes play-bomb-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n\n",
         ""
       ]
     ],
-    "afterSha256": "bdaab082b2e7b44c0678f1824820d85d71bb9e8073740fb44e38933004bed2d6"
+    "afterSha256": "75f7a44226561d3013e4ca3c0c19d4b46fd5b5115b47ac0e16c8af4615048f95"
   },
   "public/assets/play-box.css": {
     "beforeSha256": "06a175272c7b64bf9ab4c5f87a3627ea3419587a11bd4e93122a27ea7261239d",
@@ -4095,6 +4147,26 @@
     "beforeSha256": "53650558c893635cd537396bd729d7edba3c279bb4235f3ea5e4d8f22f6215fb",
     "reverse": [
       [
+        ".play-root .ideal .traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(22%, calc(6em - 30px)), 1fr)); gap: 14px 4px; }\n",
+        ".play-root .ideal .traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(22%, 4em), 1fr)); gap: 14px 4px; }\n"
+      ],
+      [
+        ".play-root .ideal .box .rank li { grid-template-columns: clamp(54px, calc(92px - 2em), 62px) clamp(28px, calc(66px - 2em), 36px) 1fr auto; min-height: 52px; padding: 5px 0; }\n",
+        ".play-root .ideal .box .rank li { grid-template-columns: 62px 36px 1fr auto; min-height: 52px; padding: 5px 0; }\n"
+      ],
+      [
+        ".play-root .ideal .rank li { display: grid; grid-template-columns: clamp(54px, calc(92px - 2em), 62px) clamp(30px, calc(72px - 2em), 42px) 1fr auto; gap: clamp(6px, calc(40px - 2em), 10px); align-items: center; min-height: 62px; border-top: 1px solid var(--border); }\n",
+        ".play-root .ideal .rank li { display: grid; grid-template-columns: 62px 42px 1fr auto; gap: 10px; align-items: center; min-height: 62px; border-top: 1px solid var(--border); }\n"
+      ],
+      [
+        "/* Large text: the grown VS badge gets its own room above the pictures, and the cards grow wider. */\n.play-root .ideal .vs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, calc(42px - 2em), 12px); margin-inline: clamp(-14px, calc(15px - 1em), 0px); padding-top: clamp(0px, calc(6em - 90px), 84px); }\n.play-root .ideal .vs > i { position: absolute; left: 50%; top: clamp(40px, calc(104px - 4em), 44px);transform: translate(-50%, -50%); width: calc(40em / 14); height: calc(40em / 14); border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: calc(40em / 14); text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-ideal-vs 1.8s ease-in-out infinite; }\n.play-root .ideal .vcard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: clamp(4px, calc(23px - 1em), 8px); border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface); }\n.play-root .ideal .vcard > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 10px clamp(0px, calc(8px - .25em), 4px); border-radius: 14px; font-size: 14px; line-height: 20px; text-align: center; }\n",
+        ".play-root .ideal .vs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\n.play-root .ideal .vs > i { position: absolute; left: 50%; top: 44px; transform: translate(-50%, -50%); width: calc(40em / 14); height: calc(40em / 14); border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: calc(40em / 14); text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-ideal-vs 1.8s ease-in-out infinite; }\n.play-root .ideal .vcard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface); }\n.play-root .ideal .vcard > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 10px 4px; border-radius: 14px; font-size: 14px; line-height: 20px; text-align: center; }\n"
+      ],
+      [
+        "/* Large text: the grid takes some of the page margin and the buttons drop their side padding. */\n.play-root .ideal .pics { margin-inline: clamp(-14px, calc(15px - 1em), 0px); }\n.play-root .ideal .pics button { padding-inline: clamp(0px, calc(8px - .25em), 4px); }\n",
+        ""
+      ],
+      [
         ".play-root .ideal .traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(22%, 4em), 1fr)); gap: 14px 4px; }\n",
         ".play-root .ideal .traits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }\n"
       ],
@@ -4119,7 +4191,7 @@
         ""
       ]
     ],
-    "afterSha256": "b7032c4ffa6dfe2f2ccf534cacbda3b6e86b61781f86982ec23340a13c3dd407"
+    "afterSha256": "031068d11d3c72980e200bb568993c77ed6b074bf952df3e678695a7a5d2a06d"
   },
   "public/assets/play-mafia.css": {
     "beforeSha256": "032f6af105d2ee56aecb9493fc30f354de48e2ddd96dcc5aca75aef8758987c6",
@@ -4249,6 +4321,18 @@
     "beforeSha256": "652eb2c386d1d50192a71ecb30a60b26a2393937230db7df25109cad9a535fb2",
     "reverse": [
       [
+        "  .play-root .rows li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 6px; }\n",
+        ""
+      ],
+      [
+        ".play-root .luck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 8px; }\n",
+        ".play-root .luck { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n"
+      ],
+      [
+        ".play-root .rows li { display: grid; grid-template-columns: clamp(44px, calc(90px - 2em), 60px) 1fr auto; gap: clamp(6px, calc(40px - 2em), 10px); align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }\n",
+        ".play-root .rows li { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }\n"
+      ],
+      [
         ".play-root .luck i { flex: none; width: 2.16em; height: 2.16em; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 2.16em; }\n",
         ".play-root .luck i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 28px; }\n"
       ],
@@ -4273,7 +4357,7 @@
         ""
       ]
     ],
-    "afterSha256": "ff778603e368b4d7c5c096d5d86152b8a34446fe39930120339e193fbb84ea04"
+    "afterSha256": "3001d49f5a82c253a8abad38e168ffa6b92b83ee483bef203b1143a4f3c158e0"
   },
   "web/loverTalk.js": {
     "beforeSha256": "1ff11873df4ef7e42ca172fa26c729b46d7c2393d7e3ac05d915d4e554a73a72",
@@ -5943,6 +6027,14 @@
     "beforeSha256": "c4d411bd87f1ed899ba011edec2fbd60842e64514773efaf35d6ae6cecb126dd",
     "reverse": [
       [
+        "      takeBackEntry(win);\n",
+        "      win.addEventListener('popstate', event => { ownPop = event; }, { once: true });\n      history.back();\n"
+      ],
+      [
+        "/** history.back() of our own: the popstate it fires is nobody's press. */\nfunction takeBackEntry(win) {\n  win.addEventListener('popstate', event => { ownPop = event; }, { once: true });\n  win.history.back();\n}\n\n/** A reload during a play keeps the held entry, at the room's own address: left there, one Back press would\n * seem to do nothing. No play is up when this module loads, so such an entry is a leftover. */\nexport function dropLeftoverHold(win = globalThis.window) {\n  if (win?.history?.state?.lumiPlay) takeBackEntry(win);\n}\ndropLeftoverHold();\n\n",
+        ""
+      ],
+      [
         "  // The app root around us is aria-live=\"polite\": without this a screen reader reads a secret out by itself.\n  // Public changes (time up, result) are new screens, and their heading takes the focus.\n  root.setAttribute('aria-live', 'off');\n",
         ""
       ],
@@ -5963,7 +6055,7 @@
         "  let current = null, onBack = null, disposed = false;\n"
       ]
     ],
-    "afterSha256": "02edbce85741fa84e30804011f5d028ceee0eea9c229c6fefc88f1709a24b113"
+    "afterSha256": "1b8dec34241514466f4c7574ea44a3bc57c5706a871bdf66464814679aaf7bdf"
   },
   "web/screens/v2-lover-talk.js": {
     "beforeSha256": "b3cf092765856048bb385b08819b92a6ba53c6c63ea6f2f06d92f784cfe87db6",

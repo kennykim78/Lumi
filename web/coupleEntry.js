@@ -6,6 +6,7 @@ import { coupleDiceShape } from './screens/v2-shapes.js';
 import { focusStepHeading } from './screens/v2-skeleton-bits.js';
 import { ensureEntryStyles, entryHero } from './entryScreen.js';
 import { flag } from './flags.js';
+import { resultPanel } from './screens/v2-today-steps.js';
 
 const FACES = ['friend', 'lover', 'work'];
 const FACE_KEYS = { friend: 'entry.couple.friend', lover: 'entry.couple.lover', work: 'entry.couple.work' };
@@ -13,9 +14,13 @@ const SIDE_KEYS = { me: 'entry.couple.me', them: 'entry.couple.them' };
 
 const CHOICE_MASCOTS = { friend: 'cloud', lover: 'heart', work: 'block' };
 
+/** Set by the new start only: its words and the chosen relation, read when the result stands. */
+let start = null;
+
 /** Only presentation choices live here. Births, seeds and card picks remain in the existing flow. */
 export function coupleEntry(options) {
   ensureEntryStyles();
+  start = null;
   // New start (off by default · Korean only): stacked relation choices with the existing birth form below them.
   return flag('v2CoupleStart') === true && getLanguage() === 'ko' ? coupleStart(options) : diceEntry(options);
 }
@@ -52,6 +57,7 @@ function coupleStart({ face = null, onContinue }) {
     const injected = !!input.value;
     let opened = false;
     root.setAttribute('data-couple-start', 'inline');
+    start = { pack, face: () => chosen };
     dressForm(form, input, pack);
 
     block.appendChild(textNode('h2', 't-h2 entry-couple__question', pack.title));
@@ -96,11 +102,18 @@ function coupleStart({ face = null, onContinue }) {
     title.textContent = pack.head;
     if (chosen && !injected) { opened = true; form.hidden = false; }
     // Runs after the screen's own back handler, which closes the form and resets the title.
-    root.querySelector('.v2-steps__back').addEventListener('click', () => {
+    const restart = () => {
       if (block.hidden) return;
       title.textContent = pack.head;
       if (opened) form.hidden = false;
+    };
+    root.querySelector('.v2-steps__back').addEventListener('click', restart);
+    // Browser Back presses no button: look again once the screen's own popstate handler has run.
+    const onPop = () => setTimeout(() => {
+      if (!root.isConnected) window.removeEventListener('popstate', onPop);
+      else if (!el.hidden) restart();   // el stays hidden while steps show
     });
+    globalThis.window?.addEventListener?.('popstate', onPop);
   };
 
   loadCoupleStartPack().then((pack) => {
@@ -240,7 +253,34 @@ export function showCoupleEntryResult(nodes, { tails, shares, tailHidden, syncTo
     if (tails.has(node)) tails.get(node).hidden = tailHidden(node);
     if (shares.has(node)) shares.get(node).hidden = tailHidden(node);
   });
+  addFacePanel(nodes);
   syncTomorrow();
   onStep(nodes.length, nodes.length);
   if (nodes.length) focusStepHeading(nodes[nodes.length - 1].querySelector('.v2-step__q'));
+}
+
+/**
+ * The hidden steps already word the question and both cards for the chosen relation; the result alone did not
+ * show them. Copy those lines in: nothing is calculated or newly claimed here.
+ */
+function addFacePanel(nodes) {
+  const face = start?.face();
+  const why = face && nodes[nodes.length - 1]?.querySelector('.v2-relationship-result__why');
+  if (!why) return;
+  why.parentNode.querySelector('.entry-couple__face-result')?.remove();
+  const panel = resultPanel(start.pack[face].resultTitle, 'heart', 'entry-couple__face-result');
+  const question = nodes[0].querySelector('.v2-step__q');
+  if (question) panel.appendChild(textNode('p', 't-body', question.textContent));
+  for (const node of nodes) {
+    for (const frame of Array.from(node.querySelectorAll('.v2-step__pair-frame'))) {
+      const card = textNode('div', frame.className, '');
+      for (const line of Array.from(frame.children)) {
+        if (/v2-step__(position|card|reversed|upright|mean)(\s|$)/.test(line.className)) {
+          card.appendChild(textNode(line.tagName.toLowerCase(), line.className, line.textContent));
+        }
+      }
+      panel.appendChild(card);
+    }
+  }
+  why.parentNode.insertBefore(panel, why);
 }
