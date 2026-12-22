@@ -36,7 +36,7 @@
 .play-root .box-game .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .play-root .box-game .two--one { grid-template-columns: minmax(0, calc(50% - 5px)); justify-content: center; }
 .play-root .box-game .calls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.play-root .box-game .calls button { min-height: 56px; padding: 8px 4px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.play-root .box-game .calls button { min-height: 56px; padding: 8px 4px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .play-root .box-game .name > .pic { display: flex; align-items: center; justify-content: center; height: 60px; }
 
 /* The wins so far (frame 128). */
@@ -44,8 +44,10 @@
 .play-root .box-game .tally > span { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 10px 2px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 .play-root .box-game .tally small { color: var(--muted); font-size: 13px; line-height: 18px; text-align: center; }
 .play-root .box-game .tally b { font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.play-root .box-game .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
+.play-root .box-game .tally em { position: absolute; right: -3px; bottom: calc(100% - 12px); padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
 .play-root .box-game .tally .hot { border-color: var(--primary); background: var(--primary-soft); }
+/* The score badge grows upward; large text makes room for it. */
+.play-root .box-game .tally { margin-top: max(0px, 2em - 32px); row-gap: max(6px, 2em - 26px); }
 .play-root .box-game .crowns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .play-root .box-game .crowns > span { width: 30%; }
 .play-root .box-game .crowns svg { width: 100%; height: auto; }
@@ -69,6 +71,9 @@
   .play-root .box-game .rows .pic { grid-column: 1 / -1; justify-content: flex-start; padding-left: 4px; }
   .play-root .box-game .shead { flex-direction: column; text-align: center; }
   .play-root .box-game .calls button { padding: 8px 0; white-space: nowrap; }
+  .play-root .box-game .piles em { padding: 0 1px; white-space: nowrap; }
+  /* Two boxes to a row, so each stays wide enough to tap. */
+  .play-root .box-game .mybox button { flex-basis: calc((100% - 8px) / 2); }
 }
 
 /* Motion of the pictures. */

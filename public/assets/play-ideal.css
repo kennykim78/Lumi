@@ -15,7 +15,7 @@
 
 /* What is asked today (frames 61 and 62). */
 .play-root .ideal .kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 6px; }
-.play-root .ideal .kinds > span { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 74px; font-size: 13px; line-height: 18px; text-align: center; }
+.play-root .ideal .kinds > span { display: flex; flex-direction: column; align-items: center; gap: 5px; width: max(74px, 5.2em); font-size: 13px; line-height: 18px; text-align: center; }
 .play-root .ideal .kinds > span:nth-child(3n+1) svg { animation: play-nudge 6s ease-in-out infinite; }
 
 /* The pages of a card (frames 63-74). */
@@ -23,6 +23,8 @@
 .play-root .ideal .prog i { display: block; height: 100%; border-radius: 4px; background: var(--primary); }
 .play-root .ideal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .play-root .ideal .pics span { text-wrap: balance; }
+/* Three to a row; large text gets two, so words stay whole. */
+.play-root .ideal .pics--3 { grid-template-columns: repeat(auto-fill, minmax(max(30%, 4.8em), 1fr)); }
 .play-root .ideal .pics [aria-pressed=true] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); font-weight: 600; }
 .play-root .ideal .pics [aria-pressed=true]::after { content: ""; position: absolute; right: 7px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.500 10 3 3 6-6' fill='none' stroke='white' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .play-root .ideal .pics--photo button { min-height: 0; padding: 8px; }
@@ -30,7 +32,7 @@
 
 /* Two cards side by side (frames 76-78). */
 .play-root .ideal .vs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.play-root .ideal .vs > i { position: absolute; left: 50%; top: 44px; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: 40px; text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-ideal-vs 1.8s ease-in-out infinite; }
+.play-root .ideal .vs > i { position: absolute; left: 50%; top: 44px; transform: translate(-50%, -50%); width: calc(40em / 14); height: calc(40em / 14); border-radius: 50%; background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 700; font-size: 14px; line-height: calc(40em / 14); text-align: center; box-shadow: 0 0 0 4px var(--bg); animation: play-ideal-vs 1.8s ease-in-out infinite; }
 .play-root .ideal .vcard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface); }
 .play-root .ideal .vcard > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 10px 4px; border-radius: 14px; font-size: 14px; line-height: 20px; text-align: center; }
 .play-root .ideal .vcard > .cover { display: block; min-height: 0; padding: 0; }
@@ -39,7 +41,7 @@
 .play-root .ideal .vcard b { font-weight: 600; }
 .play-root .ideal .vcard > .good { background: var(--c-t); }
 .play-root .ideal .vcard > .weak { background: var(--d-t); }
-.play-root .ideal .vcard > .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 2px; align-items: start; padding: 10px 2px; background: var(--a-t); }
+.play-root .ideal .vcard > .mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(56px, 4em)), 1fr)); gap: 10px 2px; align-items: start; padding: 10px 2px; background: var(--a-t); }
 .play-root .ideal .mini > span { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font-size: 13px; line-height: 17px; text-align: center; }
 .play-root .ideal .vcard :is(.good, .weak, .mini) svg { animation: play-nudge 6s ease-in-out infinite; }
 .play-root .ideal .vcard .weak svg { animation-delay: 1s; }
@@ -61,7 +63,7 @@
 .play-root .ideal .box .rank li { grid-template-columns: 62px 36px 1fr auto; min-height: 52px; padding: 5px 0; }
 .play-root .ideal .box .rank .me { margin: 0 -8px; padding: 5px 8px; border-color: transparent; border-radius: 14px; background: var(--primary-soft); }
 .play-root .ideal .box .rank .me + li { border-color: transparent; }
-.play-root .ideal .traits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }
+.play-root .ideal .traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(22%, 4em), 1fr)); gap: 14px 4px; }
 .play-root .ideal .traits > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; font-size: 13px; line-height: 17px; text-align: center; }
 .play-root .ideal .sum .mv { animation-duration: 6s; }
 

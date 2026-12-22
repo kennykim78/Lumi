@@ -120,3 +120,15 @@ test('reload and browser Back still return to the joined room', async () => {
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('a wrong room code keeps the form and puts the message at the code field', async () => {
+  const { ctx, page, errors } = await open();
+  await enterByCode(page, '000000', '두리');
+  await page.waitForTimeout(800);
+  assert.equal(await page.locator('[data-role="code"]').count(), 1, 'the form stays');
+  assert.equal(await page.inputValue('[data-role="nick"]'), '두리');
+  assert.equal(await page.inputValue('[data-role="birth"]'), '1992.03.04');
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-role')), 'code');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

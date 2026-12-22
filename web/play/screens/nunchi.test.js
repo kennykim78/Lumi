@@ -317,3 +317,30 @@ test('opening again keeps only a paused game', () => {
   s.game.showStart();
   assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });
+
+/* A double round per entry: [star, cloud] values. Draws per round: rule, then kind and value of each prize. */
+const bothKinds = rounds => {
+  const draws = rounds.flatMap(([star, cloud]) => [0, 0.9, (star - 1) / 8, cloud ? 0.1 : 0.9, ((cloud || 1) - 1) / 8]);
+  let i = 0;
+  return () => draws[i++ % draws.length];
+};
+
+test('one player takes both the stars and the dark cloud: the stars won, then the stars lost', () => {
+  const art = s => s.cls('art')[0].innerHTML || s.dom();
+  for (const [star, cloud] of [[3, 5], [3, 3], [5, 2]]) {
+    const s = open({ mix: { cloud: 0.5, reverse: 0, double: 1 }, random: bothKinds([[4, 0], [star, cloud]]) });
+    s.tap('카드를 받을게요!');
+    playRound(s, [2, 2, 5, 2]); // the third player takes the stars of a round without a cloud
+    s.next();
+    s.next();
+    playRound(s, [6, 6, 4, 6]); // the third player is the only one left
+    s.next(); // past the clash screen
+    assert.equal(s.heading(), `현우 님이 별 ${star}개!`);
+    assert.match(art(s), new RegExp(`>\\+${star}<`), `badge for ${star} stars and ${cloud} clouds`);
+    s.tap('결과를 볼게요!');
+    assert.equal(s.heading(), '현우 님, 우산 없으세요?');
+    assert.match(s.body(), new RegExp(`별 ${cloud}개를 잃었어요`));
+    s.back();
+    assert.equal(s.heading(), `현우 님이 별 ${star}개!`);
+  }
+});

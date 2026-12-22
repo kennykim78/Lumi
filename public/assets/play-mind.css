@@ -36,6 +36,7 @@
 .play-root .mind .tally small { font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .mind .tally b { font-size: 20px; line-height: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .play-root .mind .tally em { position: absolute; right: -3px; top: -10px; padding: 0 8px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-style: normal; font-size: 13px; line-height: 22px; font-weight: 700; }
+.play-root .mind .tally > span:last-child em { right: 0; }
 .play-root .mind .tally .hot { border-color: var(--primary); background: var(--primary-soft); }
 
 /* The gathered page (frame 156). */
@@ -53,6 +54,13 @@
 .play-root .mind .bars > div:first-child i::before { background: var(--primary); }
 .play-root .mind .bars b { font-weight: 600; }
 .play-root .mind .bars em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Narrow phones and large text (the box is under 14 of its own letters): the bar gets a line of its own. */
+.play-root .mind .box { container-type: inline-size; }
+@container (max-width: 14em) {
+  .play-root .mind .bars > div { grid-template-columns: 34px 1fr auto; }
+  .play-root .mind .bars i { grid-row: 2; grid-column: 1 / -1; }
+}
 
 @keyframes play-mind-grow { from { transform: scaleX(0); } }
 @keyframes play-mind-fall { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }

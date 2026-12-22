@@ -295,6 +295,20 @@ test('opening and day strip use actual daily numbers; no fabricated timeline',as
   assert.deepEqual(one(talk(root),'v2-talk__strip').children.map(n=>n.getAttribute('data-slot')),daily.timeline.map(n=>n.slot));
 });
 
+test('the same answer reads differently on three days in a row, and the same on one day; Vietnamese keeps its base',async()=>{
+  const echo=async date=>{ const root=await mount(date); attr(talk(root),'data-topic','work').click(); return one(talk(root),'v2-talk__history').textContent; };
+  const said=async(locale,date)=>{ await env({locale}); return echo(date); };
+  const file=locale=>JSON.parse(readFileSync(new URL(`../content/${locale}/_talk/today-talk.json`,import.meta.url),'utf8'));
+  const ko=file('ko'), wordings=['echo.work','echo.work.w2','echo.work.w3'].map(key=>ko[key]), seen=[];
+  for(const date of ['2026-01-02','2026-01-03','2026-01-04']){
+    const text=await said('ko',date), shown=wordings.filter(sentence=>text.includes(sentence));
+    assert.equal(shown.length,1,date); seen.push(shown[0]);
+    assert.equal(await said('ko',date),text,date);
+    assert.ok((await said('vi',date)).includes(file('vi')['echo.work']),date);
+  }
+  assert.equal(new Set(seen).size,3);
+});
+
 test('the talk result shows share, tomorrow and calendar parts behind their flags',async ctx=>{
   await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
   assert.equal(one(talk(root),'v2-share-btn') ?? null,null); assert.ok(attr(talk(root),'data-role','tomorrow'));

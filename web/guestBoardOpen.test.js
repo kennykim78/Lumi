@@ -95,3 +95,34 @@ test('a stalled discovery file does not hold back the share card, the app button
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('a held card download says it is loading; Back and the answer take the line away', async () => {
+  const room = await api('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '하나', kind: 'party' });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await context.newPage();
+  await page.addInitScript(() => { for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1'); localStorage.setItem('lumi:lang', 'ko'); });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route((url) => url.pathname.endsWith('/chemistry.json'), async (route) => { await held; await route.continue(); });
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.locator('[data-role="birth"]').fill('19930405');
+  await page.locator('[data-act="join"]').click();
+
+  const open = page.locator('[data-act="openBoard"]:not([disabled])');
+  const loading = page.locator('[role="status"]', { hasText: KO.common.loading });
+  await open.click();
+  await loading.waitFor({ state: 'visible', timeout: 3000 });
+  await page.goBack();
+  await open.waitFor({ state: 'visible' });
+  assert.equal(await loading.isVisible(), false, 'Back hides the line at once');
+  release();
+  await loading.waitFor({ state: 'detached', timeout: 5000 });
+  assert.equal(await page.locator('[data-kind]').count(), 0, 'Back during the wait: no board opens');
+  await open.click();
+  await page.waitForSelector('[data-kind]', { state: 'attached' });
+  assert.equal(await loading.count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

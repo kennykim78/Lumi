@@ -1350,6 +1350,7 @@
       "button": "Tạo liên kết bổ sung",
       "failed": "Không tạo được liên kết. Vui lòng thử lại sau.",
       "shareLabel": "Chia sẻ liên kết",
+      "copyFailed": "Chưa sao chép được. Bạn hãy tự gửi mã hoặc liên kết trên màn hình nhé.",
       "shareTitle": "Bổ sung để xem độ hợp",
       "shareText": "Nhập ngày sinh để xem độ hợp của chúng ta.",
       "copied": "Đã sao chép",

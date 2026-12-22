@@ -255,6 +255,15 @@ a.v2-room__cta { display: flex; align-items: center; justify-content: center; te
   .v2-room__chip-pre { flex: 0 1 auto; min-width: 0; white-space: pre-wrap; }
 }
 
+/* Large text: "YYYY.MM.DD" at 30px does not fit a doubled-size field. The query is in em, so it follows the text size, not the screen. */
+.join-form__birth, .v2-room__field { container-type: inline-size; }
+@container (max-width: 10.7em) { .join-form [data-role="birth"] { font-size: 22px !important; } } /* beats the inline size */
+@container (max-width: 11.5em) { .v2-room .v2-skeleton__target-input { font-size: 22px; } }
+
+/* A join code never breaks between digits: it moves under the QR instead. */
+.v2-room__qr-row { flex-wrap: wrap; }
+.v2-room__code-value { white-space: nowrap; }
+
 /* ── 24b~24d 카드 같이 열기(판 RC34-X · 12-M · 플래그 v2PairReveal) — 걸음 ② 입구 ─────────────────────────
    오른쪽 틀에 뒷면 한 장(04 카드 뒷면 그대로 · 얼굴 표지 44) · 상태 한 줄 · 숫자 · 「혼자 먼저 열기」(아웃라인 · 전체 폭 · 19a 「초대 링크 공유」 꼴).
    색 · 그림자 · 반경은 전부 표 이름(⛔인라인 hex 0). 표에 이름 없는 px 값만 comp-literal 로 적는다. */

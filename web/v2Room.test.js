@@ -411,7 +411,7 @@ test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스�
     assert.ok((await text(G.page, '[data-role="roomChip"]'))[0].includes(KO.v2steps.namePlaceholder), '★19b 방 칩 = 호스트 자리 이름');
     await G.page.fill('#v2r-guest', '19940302');
     await G.page.fill('#v2r-guest-name', '가나');
-    await G.page.click('[data-role="enter"]');
+    await G.page.press('#v2r-guest-name', 'Enter'); // Enter sends, like the group form
     await G.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
     assert.equal(await count(G.page, KO.v2steps.storageNote), 0, '★19c DOM 에 storageNote 글자');
     assert.equal(await count(G.page, KO.party.ttlNotice), 1, '★19c DOM 에 ttlNotice 가 하나가 아니다');
@@ -1040,13 +1040,14 @@ test('B8 ★0366 L1 포인터 없는 기기가 #/v2/room?id=X → 호스트 마�
   } finally { await OFF.ctx.close(); }
 }));
 
-test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공유 창이 없거나 실패하면 복사하고 알린다 · 복사 실패는 알림 0', async (tc) => {
+test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공유 창이 없거나 실패하면 복사하고 알린다 · 복사를 못 하면 못 했다고 알린다', async (tc) => {
   const prior = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
-  tc.after(() => Object.defineProperty(globalThis, 'navigator', prior));
-  const run = async ({ share, writeFails = false }) => {
+  // Node 20 (CI) has no navigator at all, so there is nothing to put back.
+  tc.after(() => (prior ? Object.defineProperty(globalThis, 'navigator', prior) : delete globalThis.navigator));
+  const run = async ({ share, writeFails = false, noClipboard = false }) => {
     const copied = [], said = [];
     const clipboard = { writeText: async (u) => { if (writeFails) throw new Error('denied'); copied.push(u); } };
-    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard, ...(share ? { share } : {}) } });
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { ...(noClipboard ? {} : { clipboard }), ...(share ? { share } : {}) } });
     await shareInvite('u', (m) => said.push(m));
     return { copied, said };
   };
@@ -1056,5 +1057,97 @@ test('N12 초대 공유 — 공유 창을 닫으면(AbortError) 복사 0 · 공�
   assert.deepEqual(await run({ share: async () => {} }), { copied: [], said: [] });
   assert.deepEqual(await run({}), toasted);
   assert.deepEqual(await run({ share: fail('NotAllowedError') }), toasted);
-  assert.deepEqual(await run({ writeFails: true }), { copied: [], said: [] });
+  const failed = { copied: [], said: [t('signal.invite.copyFailed')] };
+  assert.deepEqual(await run({ writeFails: true }), failed);
+  assert.deepEqual(await run({ noClipboard: true }), failed);
 });
+
+test('host half: a failed step pack offers retry and keeps the invite', OPTS, () => withEnv(async () => {
+  const H = await device(HOST_SEED);
+  try {
+    let down = true;
+    await H.page.route('**/_v2/step.json', (route) => (down ? route.fulfill({ status: 500, body: '' }) : route.continue()));
+    await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await H.page.waitForSelector('[data-room-state="half"]');
+    const retry = H.page.locator('.v2-room__today [data-act="v2-pack-retry"]');
+    await retry.waitFor();
+    const code = await text(H.page, '[data-role="code"]');
+    down = false;
+    await retry.click();
+    await H.page.waitForFunction((missing) => {
+      const s = document.querySelector('.v2-room__today-signal').textContent;
+      return s.length > 0 && s !== missing;
+    }, KO.v2steps.packMissing);
+    assert.equal(await retry.count(), 0);
+    assert.deepEqual(await text(H.page, '[data-role="code"]'), code, 'the same room stays');
+    assert.equal(await H.page.evaluate(() => document.activeElement !== document.body), true, 'focus is not lost');
+    assert.deepEqual(H.errors, []);
+  } finally { await H.ctx.close(); }
+}));
+
+/* Text at 200%: every font size doubles while the screen stays 360 wide. */
+const birthFits = (page, field, input) => page.evaluate(([f, i]) => {
+  const box = document.querySelector(f), el = document.querySelector(i);
+  box.style.fontSize = `${parseFloat(getComputedStyle(box).fontSize) * 2}px`;
+  const c = getComputedStyle(el);                              // read after the field text grew
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = `${c.fontWeight} ${parseFloat(c.fontSize) * 2}px ${c.fontFamily}`;
+  const need = ctx.measureText(el.placeholder).width + (parseFloat(c.letterSpacing) || 0) * 2 * el.placeholder.length;
+  const have = el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+  return need <= have ? 'fits' : `needs ${Math.round(need)} of ${Math.round(have)}`;
+}, [field, input]);
+
+test('large text: the join form shows the whole birth date', OPTS, () => withEnv(async () => {
+  const G = await device({ 'lumi:anonId': 'anon_large_1' }, { width: 360, height: 720 });
+  try {
+    await G.page.goto(`${ENV.base}/public/join.html`);
+    await G.page.waitForSelector('.join-form [data-role="birth"]');
+    await G.page.waitForLoadState('networkidle');
+    await G.page.evaluate(() => document.fonts.ready);
+    assert.equal(await birthFits(G.page, '.join-form__birth', '.join-form [data-role="birth"]'), 'fits');
+  } finally { await G.ctx.close(); }
+}));
+
+test('large text: the two-person join form shows the whole birth date', OPTS, () => withEnv(async () => {
+  const { roomId } = await apiRoom(ENV.base, '');
+  const G = await device({ 'lumi:anonId': 'anon_large_2', 'lumi:flagOverrides': J({ v2Category4: false, v2PairReveal: false }) }, { width: 360, height: 720 });
+  try {
+    await G.page.goto(`${ENV.base}/public/join.html?room=${roomId}`);
+    await G.page.waitForSelector('[data-room-state="join"]');
+    await G.page.waitForLoadState('networkidle');
+    await G.page.evaluate(() => document.fonts.ready);
+    assert.equal(await birthFits(G.page, '.v2-room__field', '#v2r-guest'), 'fits');
+  } finally { await G.ctx.close(); }
+}));
+
+test('large text: the join code stays on one line', OPTS, () => withEnv(async () => {
+  const H = await device(HOST_SEED, { width: 360, height: 720 });
+  try {
+    await H.page.goto(`${ENV.base}/public/index.html#/v2/room`);
+    await H.page.waitForSelector('[data-room-state="half"]');
+    await H.page.waitForLoadState('networkidle');
+    const lines = await H.page.$eval('.v2-room__code-value', (el) => {
+      el.style.fontSize = `${parseFloat(getComputedStyle(el).fontSize) * 2}px`;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+    assert.equal(lines, 1);
+  } finally { await H.ctx.close(); }
+}));
+
+test('large text: the lines of the two-person done title do not overlap', OPTS, () => withEnv(async () => {
+  const G = await device({ 'lumi:anonId': 'anon_large_3' }, { width: 360, height: 720 });
+  try {
+    await G.page.goto(`${ENV.base}/public/join.html`);
+    await G.page.waitForSelector('.join-form');
+    const ratio = await G.page.evaluate(async () => {
+      const m = await import('/web/screens/join-pair.js');
+      const box = document.body.appendChild(document.createElement('div'));
+      m.mountJoinPair(box, {});
+      const c = getComputedStyle(box.querySelector('h1'));
+      return parseFloat(c.lineHeight) / parseFloat(c.fontSize);
+    });
+    assert.ok(ratio >= 1.2, `line height is ${ratio} of the font size`);
+  } finally { await G.ctx.close(); }
+}));

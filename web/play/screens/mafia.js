@@ -10,7 +10,7 @@ import { face, prop, FACE_NAMES } from '../art/base.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { whoTag } from './handover.js';
-import { HOLD_OPEN_MS } from './hold.js';
+import { focusIfLost, HOLD_OPEN_MS } from './hold.js';
 import { openSheet } from './sheet.js';
 import { dealArt, hidingScene, nightScene, roleArt, RULE_ART } from './mafia-art.js';
 import { openDay } from './mafia-day.js';
@@ -112,9 +112,8 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
     return text => {
       if (said) return;
       said = true;
-      const note = el('p', '', text);
-      note.setAttribute('role', 'status');
-      add(ask, note);
+      // no live role: the reason is private and must not be read out by itself
+      add(ask, el('p', '', text));
     };
   };
 
@@ -248,12 +247,14 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
         if (!isOpen) return;
         isOpen = false;
         paintClosed();
+        focusIfLost(doc, body.querySelector('button'));
       }
       function open() {
         if (!live() || isOpen) return false;
         isOpen = seen = true;
         body.replaceChildren(roleCard(seat));
         foot.replaceChildren(done);
+        focusIfLost(doc, body.querySelector('h3'));
         return true;
       }
       function paintClosed() {

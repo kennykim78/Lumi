@@ -21,7 +21,7 @@ class Node {
   getAttribute(name) { return this.attrs[name] ?? null; }
   addEventListener(type, fn) { this.listeners[type] = fn; }
   click() { if (!this.disabled) this.listeners.click?.(); }
-  focus() {}
+  focus() { this.doc.focused = this; }
   remove() { const p = this.parentNode; if (p) p.children = p.children.filter(c => c !== this); }
   all(fn) { return [...(fn(this) ? [this] : []), ...this.children.flatMap(c => c.all(fn))]; }
   querySelector(selector) { return this.all(n => n !== this && n.tagName === selector)[0] ?? null; }
@@ -312,6 +312,8 @@ test('frame 26: counted in words, one penalty draw, then the results', t => {
   assert.ok(s.text(s.shell.root).includes('열두 번 만에 터졌어요.'));
   assert.ok(s.button('벌칙 없이 결과를 볼게요'));
   s.tap('지우 님 벌칙을 뽑을게요!');
+  assert.equal(s.doc.focused.className, 'say', 'focus moves to the drawn penalty');
+  assert.equal(s.doc.focused.attrs.tabindex, '-1');
   const drawn = s.cls('say')[0].textContent;
   const allowed = ['body', 'act', 'sound', 'each-other', 'until-next', 'draw', 'talk'];
   assert.ok(allowed.some(k => penaltyPack.buckets[k].items.some(i => i.text === drawn)));
@@ -463,4 +465,12 @@ test('back from the results without a pass goes to the path', t => {
   s.tap('내 궁합을 볼게요');
   s.back();
   assert.equal(s.heading(), path);
+});
+
+test('opened with the sound off: it stays off, and a change is reported', t => {
+  const told = [];
+  const s = open(t, { muted: true, onMute: value => told.push(value) });
+  assert.deepEqual(s.log, ['muted:true']);
+  s.tap('소리와 떨림 켜기');
+  assert.deepEqual(told, [false]);
 });

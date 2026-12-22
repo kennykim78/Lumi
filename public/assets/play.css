@@ -207,14 +207,18 @@
 .play-root .luck { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .play-root .luck > span { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--sunken); font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .luck b { display: block; color: var(--text); font-size: 15px; line-height: 21px; font-weight: 600; }
-.play-root .luck i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 28px; }
+.play-root .luck i { flex: none; width: 2.16em; height: 2.16em; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 2.16em; }
 @media (max-width: 279px) { .play-root .luck { grid-template-columns: 1fr; } }
 @keyframes play-rockabit { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes play-peekbtn { 0%, 80%, 100% { transform: none; } 86%, 94% { transform: rotate(-1.5deg); } 90% { transform: rotate(1.5deg); } }
 
-/* Narrow phones: two columns would break the words letter by letter. */
+/* Narrow phones: two columns would break the words letter by letter. Beside the back button and the header tag
+ * the title would get two or three letters a line, so there it takes a row of its own under them. */
 @media (max-width: 300px) {
   .play-root .luck { grid-template-columns: 1fr; }
+  .play-root .head { flex-wrap: wrap; row-gap: 6px; }
+  .play-root .head h2:not(:last-child) { order: 1; flex-basis: 100%; }
+  .play-root .head .tag { margin-left: auto; }
 }
 
 /* The room's entry button while the play is loading; outside .play-root, which is not there yet. */

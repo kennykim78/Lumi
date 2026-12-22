@@ -41,8 +41,9 @@ export function lobbyText(pack) {
  *   setup = { game, phones: 'one'|'each', order: number[]|null (seat order), mood: string|null, close: boolean }
  * @param {{ v2PlayInvite?: boolean, v2PlayClose?: boolean }} [options.flags]
  * @param {() => void} [options.onInvite] without it frame 134 has no invite button
+ * @param {() => void} [options.onReturn] the person came back to the list; add to `games`, then call refresh()
  */
-export function openLobby({ shell, pack, players, games, flags = {}, onInvite, doc = document }) {
+export function openLobby({ shell, pack, players, games, flags = {}, onInvite, onReturn, doc = document }) {
   const t = lobbyText(pack);
   const invite = flags.v2PlayInvite === true;
   const count = players.length;
@@ -93,17 +94,41 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, d
     return press(node, () => start(game));
   }
 
+  /* The list on screen: its cards by game id, and one box for each tier. */
+  let list = null;
   function showList() {
-    const playable = LOBBY_GAMES.filter(game => games[game.id] || (game.id === 'balloon' && !invite));
-    show(t('title'), null, body => {
+    const returning = !!list;
+    show(t('title'), null, (body, foot, screen) => {
       add(body, heading('list.head'));
-      for (const short of [false, true]) {
-        const tier = playable.filter(game => !!game.short === short);
-        if (!tier.length) continue;
-        if (short) add(body, el('h4', 'tier', t('tier.short')));
-        add(body, add(el('div', 'games'), ...tier.map(card)));
-      }
+      list = { screen, body, cards: new Map(), tiers: [] };
+      refresh();
     });
+    if (returning) onReturn?.();
+  }
+
+  /** Adds the cards of games that arrived since the list was drawn. Nothing moves, so focus stays. */
+  function refresh() {
+    if (!list || shell.current !== list.screen) return;
+    const { body, cards, tiers } = list;
+    const playable = LOBBY_GAMES.filter(game => games[game.id] || (game.id === 'balloon' && !invite));
+    for (const short of [false, true]) {
+      const tier = playable.filter(game => !!game.short === short);
+      if (!tier.length) continue;
+      let at = tiers[Number(short)];
+      if (!at) {
+        const head = short ? el('h4', 'tier', t('tier.short')) : null;
+        at = tiers[Number(short)] = { head, box: el('div', 'games') };
+        const before = short ? null : tiers[1]?.head ?? null;
+        if (head) body.insertBefore(head, before);
+        body.insertBefore(at.box, before);
+      }
+      tier.forEach((game, index) => {
+        if (cards.has(game.id)) return;
+        const node = card(game);
+        cards.set(game.id, node);
+        at.box.insertBefore(node, tier.slice(index + 1).map(next => cards.get(next.id)).find(Boolean) ?? null);
+      });
+    }
   }
 
   function start(game) {
@@ -213,5 +238,5 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, d
   }
 
   showList();
-  return { showList };
+  return { showList, refresh };
 }

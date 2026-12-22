@@ -95,6 +95,9 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   ensurePlayStyles(doc);
   const root = el('div', 'play-root'), frame = el('div', 'screen');
   root.appendChild(frame);
+  // The app root around us is aria-live="polite": without this a screen reader reads a secret out by itself.
+  // Public changes (time up, result) are new screens, and their heading takes the focus.
+  root.setAttribute('aria-live', 'off');
   const session = scope();
   let current = null, onBack = null, uncover = null, disposed = false;
   session.onCleanup(hideTabBar(doc));

@@ -10,6 +10,7 @@ import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { answers, equal, icon, party, spotlight } from '../art/mind.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
 import { openSheet } from './sheet.js';
+import { keepAwake } from './awake.js';
 
 const BUCKETS = ['inner', 'seen', 'if', 'likes', 'number'];
 /* Frame 5's answers (lobby MOODS). Anything else, 'auto' included, prefers nothing. */
@@ -93,6 +94,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   let state = null, draw = null, drawn_ = [];
 
   ensureStyles(doc);
+  keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);

@@ -133,9 +133,29 @@ export function hostHalfView({ me, day, today, code, roomId, onBack }) {
   const sig = line('v2-room__today-signal', '');
   card.appendChild(sig);
   root.appendChild(card);
-  loadV2Pack(PACK).then((pack) => {
-    sig.textContent = pack ? signal0Of(pack, me, day) : t('v2steps.packMissing');
-  }).catch(() => { sig.textContent = t('v2steps.packMissing'); });
+  /* A failed read keeps the room as it is and offers a retry inside this card (failed packs are not cached). */
+  const offerRetry = () => {
+    sig.textContent = t('v2steps.packMissing');
+    sig.setAttribute('role', 'alert');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn--ghost tap';
+    retry.setAttribute('data-act', 'v2-pack-retry');
+    retry.textContent = t('common.retry');
+    retry.addEventListener('click', () => {
+      retry.remove();
+      sig.removeAttribute('role');
+      sig.tabIndex = -1;                                  // the button is gone, so focus stays on its line
+      sig.focus({ preventScroll: true });
+      loadSignal();
+    });
+    card.appendChild(retry);
+  };
+  const loadSignal = () => loadV2Pack(PACK).then((pack) => {
+    if (!pack) { offerRetry(); return; }
+    sig.textContent = signal0Of(pack, me, day);
+  }).catch(offerRetry);
+  loadSignal();
 
   root.appendChild(line('v2-room__locked', t('v2room.locked')));
   root.appendChild(line('v2-room__q', t('v2room.inviteQ')));
@@ -192,11 +212,9 @@ export async function shareInvite(url, say = toast) {
     if (e && e.name === 'AbortError') return;                 // 사람이 닫았다 — 복사하지 않는다
   }
   try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(url);
-      say(t('signal.action.copied'));
-    }
-  } catch { /* 코드 · QR 이 화면에 남는다 */ }
+    await navigator.clipboard.writeText(url);                 // no clipboard throws too
+    say(t('signal.action.copied'));
+  } catch { say(t('signal.invite.copyFailed')); }             // code and QR stay on screen
 }
 
 /**
@@ -258,6 +276,8 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
   });
   const frame = document.createElement('div');
   frame.className = 'v2-room__frame';
+  const loading = loadingLine(); // the first answer replaces it
+  frame.appendChild(loading);
   slot.replaceChildren(banner.el, frame);
 
   const end = (kind) => {
@@ -271,13 +291,8 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
 
   /* Nothing on screen yet and the read failed: retry (banner) plus a way home. A later good read replaces it. */
   const offerHome = () => {
-    if (shown !== null || frame.firstChild) return;
-    ensureRoomStyles(document);
-    const home = document.createElement('a');
-    home.className = 'v2-room__cta';
-    home.setAttribute('href', homeHref);
-    home.textContent = t('common.goHome');
-    frame.replaceChildren(home);
+    if (shown !== null || (frame.firstChild && frame.firstChild !== loading)) return;
+    frame.replaceChildren(homeLink(homeHref));
   };
   let errorAnswers = 0;              // server error answers in a row (the poller only counts thrown reads)
 
@@ -340,7 +355,24 @@ export function mountPairHostRoom(slot, { roomId, onLeave, homeHref, today = () 
  */
 let joinFocusPending = false;
 
+function loadingLine() {
+  ensureRoomStyles(document);
+  const p = line('v2-room__note', t('common.loading'));
+  p.setAttribute('role', 'status');
+  return p;
+}
+
+function homeLink(href) {
+  ensureRoomStyles(document);
+  const home = document.createElement('a');
+  home.className = 'v2-room__cta';
+  home.setAttribute('href', href);
+  home.textContent = t('common.goHome');
+  return home;
+}
+
 export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave, today = () => deviceToday() }) {
+  root.replaceChildren(loadingLine());
   const room = await getRoom(roomId).catch(() => null);
   if (!room || (isError(room) && !ROOM_GONE.has(room.error))) {
     /* 망 실패 — 「사라졌어요」가 아니다(거짓말 0). 연결 배너 + 다시 읽기(같은 손). */
@@ -356,7 +388,7 @@ export async function mountGuestRoom(root, { roomId, memberId, homeHref, onLeave
       },
     });
     banner.show();
-    root.replaceChildren(banner.el);
+    root.replaceChildren(banner.el, homeLink(homeHref));
     return 'offline';
   }
   if (isError(room)) {
@@ -523,11 +555,22 @@ export function guestJoinView({ hostName, today, pickerLabels, calendar = null, 
       nickname: String(name.value || '').trim().slice(0, NAME_MAX),
     });
   });
+  for (const field of [input, name]) {
+    field.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      go.click(); // a disabled button ignores this, so a second Enter does not send twice
+    });
+  }
 
   return {
     el: root,
     showNote,
-    busy: (on) => { go.disabled = !!on; },
+    busy: (on) => {
+      go.disabled = !!on;
+      // Disabling the button dropped focus to body; give it back once it is usable again.
+      if (!on && document.activeElement === document.body) go.focus({ preventScroll: true });
+    },
   };
 }
 

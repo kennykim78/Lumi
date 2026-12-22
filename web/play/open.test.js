@@ -273,6 +273,28 @@ test('flag on: when no game file loads the play says so, and a second try opens 
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: a game whose file failed once is on the list after coming back to it', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.join('1993-07-02', '현우');
+  await s.roster(3);
+  const entry = page.locator('[data-act="play"]');
+  await entry.waitFor({ state: 'visible' });
+  let failed = 0;
+  await page.route(/\/_play\/nunchi\.json/, route => (failed++ ? route.continue() : route.abort()));
+  await entry.click();
+  const card = page.locator('.play-root .games button b', { hasText: '눈치 한 장' });
+  await page.locator('.play-root .games').first().waitFor();
+  assert.equal(await card.count(), 0);
+  // Into another game and back: no tap on a retry, the card simply arrives.
+  await tap(page, '내마음 폭탄');
+  await page.click('.play-root .back');
+  await card.waitFor();
+  assert.equal(failed, 2);
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H3');
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: in a resumed room the play hides the page title above the room, and leaving brings it back', { skip }, async t => {
   const s = await host(t, true), { page } = s;
   await s.join('1995-03-15', '서연');
@@ -460,5 +482,15 @@ test('flag on: a paused game is still there after Back to the list', { skip }, a
   await tap(s.page, '눈치 한 장');
   await again.click();
   assert.equal(await s.page.locator('.play-root h3').textContent(), turn);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the bomb sound stays off when the game is opened from the list again', { skip }, async t => {
+  const s = await lobbyOfThree(t);
+  await sit(s.page, '내마음 폭탄');
+  await tap(s.page, '소리와 떨림 끄기');
+  await s.page.click('.play-root .back');
+  await tap(s.page, '내마음 폭탄');
+  await s.page.locator('.play-root button', { hasText: '소리와 떨림 켜기' }).waitFor({ timeout: 4000 });
   assert.deepEqual(s.errors, []);
 });

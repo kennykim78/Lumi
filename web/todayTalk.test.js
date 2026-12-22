@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { talkRules, sizeLevel, restoreTalk, todayToolOpened, TALK_STEPS, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
+import { dayWording, withWordings } from './friendTalk.js';
 import { generateDaily } from '../engine/fortune.js';
 import { judgeToday } from '../engine/judge.js';
 import { deckOrder } from '../engine/tarot2/spread.js';
@@ -24,12 +25,30 @@ test('tool follows size, precedes shuffle, restores only the matching record and
 
 test('talk content keys and placeholders match in Korean and Vietnamese', () => {
   const vi = JSON.parse(readFileSync(new URL('../content/vi/_talk/today-talk.json',import.meta.url),'utf8'));
-  assert.deepEqual(Object.keys(pack).sort(),Object.keys(vi).sort());
-  for (const key of Object.keys(pack)) {
+  // Day wordings are Korean only for now; Vietnamese shows the base sentence.
+  const bases = Object.keys(pack).filter(key => !/\.w[23]$/.test(key));
+  assert.deepEqual(bases.sort(),Object.keys(vi).filter(key => !/\.w[23]$/.test(key)).sort());
+  for (const key of bases) {
     assert.deepEqual([...pack[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(), [...vi[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(),key);
     if (key.startsWith('tool.')) { assert.match(pack[key],/[요까][.!?]$/); assert.match(vi[key],/[.!?]$/); }
   }
 });
+
+test('every varied Korean sentence differs on three days in a row and keeps its placeholders', () => {
+  const varied = /^(opening|day|echo|slot|answer|size|join|last|ask)\.|^(why|why\.none|unchanged|todo\.kept|again\.intro|tool\.(handover|echo|echoDay|signal|result|diceFixed)|shuffle\.(think|enough))$/;
+  const holders = text => [...text.matchAll(/\{\w+\}/g)].map(m => m[0]).sort();
+  const bases = Object.keys(pack).filter(key => !/\.w[23]$/.test(key) && varied.test(key));
+  assert.equal(bases.length, 61);
+  assert.deepEqual(Object.keys(pack).filter(key => /\.w[23]$/.test(key)).sort(), withWordings(bases).filter(key => !bases.includes(key)).sort());
+  for (const key of bases) {
+    // The run crosses a month end and a year end.
+    const days = ['2025-12-30', '2025-12-31', '2026-01-01', '2026-01-02'].map(when => pack[dayWording(key, when)]);
+    assert.equal(new Set(days.slice(0, 3)).size, 3, key);
+    assert.equal(new Set(days.slice(1)).size, 3, key);
+    for (const text of days) assert.deepEqual(holders(text), holders(pack[key]), key);
+  }
+});
+
 const daily = score => ({ scores: { overall: score }, timeline: [
   { slot: 'morning', score: 33 }, { slot: 'afternoon', score: 66 },
   { slot: 'evening', score: 67 }, { slot: 'night', score: 67 },

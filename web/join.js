@@ -139,6 +139,8 @@ const POLL_INTERVAL_MS = 2500;
 const MIN_BOARD_MEMBERS = 2;
 /** 파티 폴링 연속 실패 N회 → "연결 불안정" 배너 노출(O5 · 호스트와 동일 임계값). */
 const OFFLINE_FAIL_THRESHOLD = 3;
+/** A card download that has not answered by now counts as failed; the retry asks the same request again. */
+const BOARD_PACK_WAIT_MS = 8000;
 
 /** 게스트 화면의 활성 폴링 정리(언마운트 시 stop — 누수 0). */
 let _guestPoll = null;
@@ -506,6 +508,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   let leftBoard = false; // after a deliberate Back the opened flag must not pull the guest back
   let openedAtBack = null; // did the first read after that Back already see an opening (null = not read yet)
   let boardLoading = false;
+  let loadingNote = null; // the line shown while the first card download is running
   let packFailed = false; // only the retry or the open button asks for the card pack again
   const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${friendModeOn(latestRoom)}`;
   const meId = recallMember(roomId);
@@ -562,6 +565,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   const onHashChange = () => {
     if (location.hash === '#board') openBoard();
     else if (boardOpen) showWaiting();
+    else if (loadingNote) loadingNote.hidden = true; // Back before the board opened
   };
   // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.
   const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };
@@ -653,7 +657,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     note.setAttribute('role', 'alert');
     const retry = el('button', 'btn btn--primary tap', t('common.retry'));
     retry.type = 'button';
-    retry.addEventListener('click', () => { retry.disabled = true; openBoard(); });
+    retry.addEventListener('click', () => { retry.disabled = true; goToBoard(); }); // puts #board back if Back removed it
     boardSlot.replaceChildren(note, retry);
     boardSlot.hidden = false;
     retry.focus();
@@ -676,11 +680,22 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       focusBoard();
       return;
     }
-    if (boardLoading) return;
+    if (boardLoading) { if (loadingNote) loadingNote.hidden = false; return; } // tapped again after Back: show the wait again
     // Load the cards before leaving the waiting room: a failed download must not become an empty, saved board.
     boardLoading = true;
-    const pack = await loadEnginePack(getLanguage());
+    // With no board drawn yet the download can take seconds: say so instead of looking dead.
+    loadingNote = el('p', 't-body t-muted', t('common.loading'));
+    loadingNote.setAttribute('role', 'status');
+    if (!drawnBoardKey) { boardSlot.appendChild(loadingNote); boardSlot.hidden = false; }
+    let timer;
+    const pack = await Promise.race([
+      loadEnginePack(getLanguage()),
+      new Promise((resolve) => { timer = setTimeout(resolve, BOARD_PACK_WAIT_MS, { chemistry: [] }); }),
+    ]);
+    clearTimeout(timer);
     boardLoading = false;
+    loadingNote.remove();
+    loadingNote = null;
     if (!boardSlot.isConnected || location.hash !== '#board') return;
     packFailed = pack.chemistry.length === 0;
     if (packFailed) { showPackMissing(); return; }
@@ -926,6 +941,7 @@ function renderForm(root, roomId) {
   const host = el('div', 'screen-bleed'); // 컴프 풀블리드 합류 폼 → .app 거터 탈출(.stack flex 자식 stretch)
   wrap.appendChild(host);
   const pass = _passMode === 'pass';
+  let finishing = false; // "done" was tapped with a person still typed in
   const form = mountJoinForm(
     host,
     // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input.
@@ -938,10 +954,17 @@ function renderForm(root, roomId) {
         if (m === _passMode) return;
         _passMode = m === 'pass' ? 'pass' : 'code';
         renderForm(root, roomId);   // ★앞 단계를 안 늘린다 — 같은 화면을 다시 그린다
+        root.querySelector(`[data-mode="${_passMode}"]`)?.focus({ preventScroll: true }); // the redraw dropped it
       },
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
-      onPassDone: () => { resetPassState(); renderJoined(root, roomId); },
+      onPassDone: (typed) => {
+        if (!typed) { resetPassState(); return void renderJoined(root, roomId); }
+        finishing = true;
+        host.querySelector('[data-act="join"]').click(); // the handler below takes the flag at once
+        finishing = false; // a disabled button leaves it unused
+      },
       onJoin: async ({ code, birth: b, nickname, valid }) => {
+        const finish = finishing;
         if (!roomId && !code) return void form.showCodeError(t('join.needCode'));
         if (!b) return void form.showBirthError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(guestBirthErrorText(b))); // C199
@@ -973,6 +996,8 @@ function renderForm(root, roomId) {
          *   「방을 찾을 수 없어요」가 한 줄 뜬다 — 그런데 딥링크 폼에는 **코드 입력칸도 홈 링크도 없어서**
          *   거기서 갈 데가 없다(막다른 길). `renderRoomGone` 은 이미 있다(재입장 경로용) — **이어만 준다.**
          *   ⚠️`room_full` 은 여기 안 든다. 방은 **살아 있다** — 사라짐 화면으로 보내면 거짓말이다. */
+        // Typed code: a wrong digit must not throw the form away ("room gone" is for links).
+        if (!roomId && isRoomGone(res)) return void form.showCodeError(joinErrorMessage(res));
         if (isRoomGone(res)) return void renderRoomGone(root, roomId, res.error);
         if (isError(res) || !res || !res.roomId) {
           // 에러코드별 구분 메시지(room_full/room_not_found/room_expired/invalid_birth/network).
@@ -991,6 +1016,7 @@ function renderForm(root, roomId) {
 
         trackRoomJoin('web'); // ★ 저장/합류 신호(via: web 무설치)
         const plan = afterJoinPlan(pass ? 'pass' : 'code');
+        if (plan.advance && finish) { resetPassState(); return void renderJoined(root, res.roomId); }
         if (plan.advance) {
           /* ★★**돌려 쓰기 — 다음 사람에게 넘긴다.**
            *   ⚠️ `rememberMember` 를 **안 부른다**: 그 세션 키는 「이 기기가 누구인가」이고,
@@ -1000,6 +1026,7 @@ function renderForm(root, roomId) {
           _passOrdinal += 1;
           form.reset();                 // 화면에서 앞사람 값을 지운다
           renderForm(root, roomId);     // 순번 라벨 갱신(틀 값만 바뀐다)
+          root.querySelector('[data-role="birth"]')?.focus({ preventScroll: true }); // the redraw dropped the focus reset() set
           return;
         }
         // A3 dedup(P1): memberId 를 세션에 보존 → 새로고침·재스캔 시 재join 금지(중복 로스터 방지).

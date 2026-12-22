@@ -23,7 +23,7 @@ class Node {
   getAttribute(name) { return this.attrs[name] ?? null; }
   addEventListener(type, fn) { this.listeners[type] = fn; }
   click() { if (!this.disabled) this.listeners.click?.(); }
-  focus() {}
+  focus() { this.doc.focused = this; }
   remove() { const p = this.parentNode; if (p) p.children = p.children.filter(c => c !== this); }
   all(fn) { return [...(fn(this) ? [this] : []), ...this.children.flatMap(c => c.all(fn))]; }
   querySelector(selector) { return this.all(n => n !== this && n.tagName === selector)[0] ?? null; }
@@ -323,6 +323,7 @@ test('frames 76-79: two hidden cards, a tag that counts, Back undoes a pick, the
   assert.equal(s.heading(), '마지막이에요!');
   assert.equal(s.cls('vcard')[0].children.filter(n => n.className === 'good').length, 1);
   s.tap('앞에서 본 내용도 볼게요');
+  assert.equal(s.cls('vcard')[0].doc.focused?.className, 'vcard', 'focus moves to the card that got the lines');
   assert.equal(s.cls('vcard')[0].children.filter(n => n.className === 'good').length, 3);
   assert.ok(!s.button('앞에서 본 내용도 볼게요'));
   s.cls('vcard')[0].click();

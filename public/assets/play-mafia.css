@@ -17,8 +17,8 @@
 .play-root .mafia-game .how svg { animation: play-nudge 6s ease-in-out infinite; }
 .play-root .mafia-game .how li:nth-child(2) svg { animation-delay: 1s; }
 .play-root .mafia-game .how li:nth-child(3) svg { animation-delay: 2s; }
-.play-root .rolecount { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 14px 4px 10px; border-radius: 18px; background: var(--b-t); }
-.play-root .rolecount > span { display: flex; flex-direction: column; align-items: center; }
+.play-root .rolecount { display: flex; flex-wrap: wrap; padding: 14px 4px 10px; border-radius: 18px; background: var(--b-t); }
+.play-root .rolecount > span { flex: 1 1 3.5em; display: flex; flex-direction: column; align-items: center; }
 .play-root .rolecount b { margin-top: 4px; font-weight: 600; }
 .play-root .rolecount small { color: var(--muted); font-size: 13px; line-height: 18px; }
 
@@ -92,6 +92,7 @@
 .play-root :is(.shead, .box > h4) > span:first-child { flex: none; }
 .play-root :is(.reveal, .line6) > span { min-width: 0; text-align: center; }
 @media (max-width: 300px) { .play-root :is(.reveal, .line6) { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 300px) { .play-root .tl li { gap: 8px; } }
 
 @keyframes play-mafia-sleep { 0%, 68%, 92%, 100% { transform: scaleY(.15); } 74%, 86% { transform: scaleY(1); } }
 @keyframes play-mafia-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
