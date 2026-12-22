@@ -90,6 +90,8 @@ export function mountShell({ host, onExit, backLabel, doc = document, matchMedia
     const target = body.querySelector('h3') ?? heading;
     target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
+    // A new screen starts at its header, wherever the last one was scrolled to.
+    root.scrollIntoView?.({ block: 'start' });
   }
   /** The people count at the right of the header. */
   function countTag(count, label) {

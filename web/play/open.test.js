@@ -278,6 +278,8 @@ test('flag on: guess my mind is played by two, and its gathered page opens what 
   await tap(page, '이 순서가 맞아요');
   await tap(page, '연아가 골라 주세요');
   await page.locator('.play-root button', { hasText: '시작할게요!' }).waitFor();
+  // The tap before this scrolled the page; the new screen still starts at its header.
+  assert.ok(await page.locator('.play-root .head').evaluate(node => node.getBoundingClientRect().top) >= 0);
   if (process.env.LUMI_PLAY_SHOTS) await page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/145.png` });
   await playOut(page);
   if (process.env.LUMI_PLAY_SHOTS) await page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/155.png` });
