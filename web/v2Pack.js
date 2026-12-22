@@ -101,6 +101,23 @@ export function loadGroupTalkPack(locale) {
   return cached(`${lang}/groupTalk`, new URL(`../content/${lang}/_talk/group-talk.json`, import.meta.url));
 }
 
+/** Presentation, exam and lover chats and their shared frame. Korean only. */
+export function loadPresentTalkPack() {
+  return cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url));
+}
+
+export function loadExamTalkPack() {
+  return cached('ko/examTalk', new URL('../content/ko/_talk/exam-talk.json', import.meta.url));
+}
+
+export function loadLoverTalkPack() {
+  return cached('ko/loverTalk', new URL('../content/ko/_talk/lover-talk.json', import.meta.url));
+}
+
+export function loadFrameTalkPack() {
+  return cached('ko/frameTalk', new URL('../content/ko/_talk/frame-talk.json', import.meta.url));
+}
+
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
 function cached(key, url) {
   if (_cache.has(key)) return _cache.get(key);

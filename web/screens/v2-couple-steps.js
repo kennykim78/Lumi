@@ -32,8 +32,9 @@
 import { t, getLanguage } from '../i18nClient.js';
 import { tomorrowNoteFor } from '../discoveryBlocks.js';
 import { honorificTail } from '../../locale/ko/particles.js';
-import { loadV2Pack, loadTomorrowPack, loadFriendTalkPack } from '../v2Pack.js';
+import { loadV2Pack, loadTomorrowPack, loadFriendTalkPack, loadLoverTalkPack, loadFrameTalkPack } from '../v2Pack.js';
 import { mountFriendTalk } from './v2-friend-talk.js';
+import { mountLoverTalk } from './v2-lover-talk.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
@@ -742,6 +743,16 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
                 return [story ? v2ShareButton('couple', story, when) : null,
                   tomorrowNoteFor({ pack: discoveryPack, date: when })].filter(Boolean);
               } });
+          });
+        } else if (face === 'lover' && !room && flag('v2LoverTalk') === true && getLanguage() === 'ko') {
+          const loading = line('t-body', t('common.loading'));
+          steps.appendChild(loading);
+          Promise.all([loadLoverTalkPack(), loadFrameTalkPack()]).then(([loverPack, frame]) => {
+            if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
+            steps.removeChild(loading);
+            const mounted = loverPack && frame
+              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame });
+            if (!mounted) onLegacy();
           });
         } else onLegacy();
       };
