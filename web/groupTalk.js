@@ -4,7 +4,8 @@ import { topElementTally } from '../engine/aggregate.js';
 export const MOODS = Object.freeze(['calm', 'easy', 'loud', 'new']);
 export const GROUP_KINDS = Object.freeze(['praise', 'habit', 'odd', 'same']);
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
-export const QUESTIONS = Object.freeze({ praise: ['calm', '0', '1', '2'], habit: ['0', '1'], odd: ['0', '1'], same: ['0', '1'] });
+const EIGHT = Object.freeze(['0', '1', '2', '3', '4', '5', '6', '7']);
+export const QUESTIONS = Object.freeze({ praise: ['calm', ...EIGHT], habit: EIGHT, odd: EIGHT, same: EIGHT });
 const SENTENCES = ['open', 'count', 'pickMost', 'tie', 'raise', 'allDone', 'match', 'miss', 'sameMatch', 'sameMiss', 'soFar', 'next',
   'chooseKind', 'recommend', 'point', 'hands', 'unknown', 'groupAnswer', 'sajuAnswer', 'sajuGuess', 'votes', 'round', 'note',
   'countdown.3', 'countdown.2', 'countdown.1'];

@@ -293,6 +293,19 @@ test('early stop clears the timer, another pair starts empty, same pair reversed
   assert.equal(step(root), 'kind'); action(root, 'habit').click(); assert.equal(step(root), 'question'); root.dispose();
 });
 
+test('different pairs in one sitting never repeat a topic, and a repeated pair keeps its own', async context => {
+  const root = await pairMount(); mockPairClock(context); toPair(root, context);
+  const seen = [];
+  for (const pick of [[0, 1], [0, 2], [1, 2], [0, 1]]) {
+    toTopic(root, pick);
+    seen.push(Array.from({ length: 6 }, (_, i) => pack[`pair.topic.${i}`]).find(line => visibleText(root).includes(line)));
+    action(root, 'pair-timer-start').click(); action(root, 'pair-stop').click(); action(root, 'pair-another').click();
+  }
+  assert.equal(new Set(seen.slice(0, 3)).size, 3);
+  assert.equal(seen[3], seen[0]);
+  root.dispose();
+});
+
 test('pair missing copy fails closed for every key without hiding the original group', async context => {
   mockPairClock(context);
   const incomplete = Object.keys(pack).filter(key => key.startsWith('pair.')).map(key => ({ ...pack, [key]: '' }));
