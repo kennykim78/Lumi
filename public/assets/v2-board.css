@@ -245,3 +245,11 @@
 .v2-board__signal-label::before { background: var(--v2-board-accent); }
 .v2-board__interp-label { color: var(--v2-ink-secondary); }
 .v2-board__interp-label::before { background: var(--v2-ink-muted); }
+/* 240px: three face tiles must fit inside the card instead of being clipped at its edges. */
+@media (max-width: 300px) {
+  .v2-board__faces { padding-inline: var(--v2-gap-8); }
+  .v2-board__face-row { gap: var(--v2-gap-8); }
+  .v2-board__member { min-width: 0; }
+  .v2-board__face { width: 50px; height: 50px; }
+  .v2-board__face-disc { width: 34px; height: 34px; }
+}

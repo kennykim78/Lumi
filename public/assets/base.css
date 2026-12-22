@@ -1511,6 +1511,9 @@ html:has(.onboarding-profile .onb-dock) {
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
 }
+/* 240px: the text drops under the number badge instead of squeezing to one word per line. */
+.board-queue__stack { flex-wrap: wrap; }
+.board-queue__stack-text { flex: 1 1 8rem; min-width: 0; }
 .board-queue__stack[hidden], .board-queue__open[hidden], .board-queue__remaining[hidden], .board-queue__item[hidden], .board-queue__wrap[hidden] { display: none; }
 .board-queue__badge {
   flex: none;
@@ -2402,9 +2405,13 @@ html:has(.onboarding-profile .onb-dock) {
 }
 .save-person-row__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
 }
+/* A long relation label must not push the row's controls past the screen edge. */
+.save-person-row__controls, .save-person-row__rel { min-width: 0; max-width: 100%; }
+.save-person-row__select { min-width: 0; max-width: 100%; }
 .save-person-row__select {
   min-height: 44px; /* 터치 타깃 하한(design §7.5 · WCAG 2.5.5) */
   width: auto;
