@@ -8,6 +8,10 @@ export const KINDS = Object.freeze(['memo', 'solve', 'write']);
 export const DAYS = Object.freeze(['today', 'tomorrow', 'week', 'later']);
 export const SIZES = Object.freeze([1, 2, 3, 4, 5]);
 export const FACES = Object.freeze([0, 1, 2, 3, 4, 5]);
+// A pick is a face (0 to 5), plus 6 when the second way of doing it is shown.
+export const PICKS = Object.freeze(Array.from({ length: FACES.length * 2 }, (_, i) => i));
+export const faceOf = pick => pick % FACES.length;
+export const howKey = (kind, pick) => `face.${kind}.${faceOf(pick)}.${pick < FACES.length ? 'how' : 'how2'}`;
 export const BANDS = Object.freeze(['good', 'mid', 'caution']);
 const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
 const SETS = ['a', 'b'];
@@ -22,7 +26,7 @@ const PACK_KEYS = [
   ...DAYS.flatMap(day => [`day.${day}.label`, `day.${day}.said`, `why.${day}`]),
   ...SIZES.map(size => `size.${size}`), 'size.ok',
   'tool.question', 'tool.hint', 'tool.left', 'tool.right', 'tool.rollingLeft', 'tool.rollingRight', 'tool.stopped', 'tool.skip',
-  ...KINDS.flatMap(kind => FACES.flatMap(face => [`face.${kind}.${face}.name`, `face.${kind}.${face}.how`])),
+  ...KINDS.flatMap(kind => FACES.flatMap(face => [`face.${kind}.${face}.name`, `face.${kind}.${face}.how`, `face.${kind}.${face}.how2`])),
   'faceLead', 'answer.today', 'answer.near', 'answer.far', 'answer.care',
   ...['am', 'pm', 'eve', 'night', 'low'].map(value => `best.${value}`),
   'rest.today', 'rest.other', ...SIZE_WORDS.map(size => `word.${size}`),
@@ -34,9 +38,13 @@ export const examPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pac
 /** The two question sets take turns by day. */
 export const examSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
 
-/** The pencil face of the day: one per birth and day, however the pencil is rolled. */
+/**
+ * The pencil pick of the day, however the pencil is rolled. The face moves on by one each day from a
+ * starting place set by the birth; the second round of six days shows the second way.
+ */
 export function examFace(birth, when) {
-  return FACES[Math.floor(rng(hashSeed(`examFace:${birth}:${when}`))() * FACES.length)];
+  const start = Math.floor(rng(hashSeed(`examFace:${birth}`))() * PICKS.length);
+  return (((dayIndex(when) + start) % PICKS.length) + PICKS.length) % PICKS.length;
 }
 
 export const sizeWord = size => size > 3 ? 'big' : size < 3 ? 'small' : 'mid';

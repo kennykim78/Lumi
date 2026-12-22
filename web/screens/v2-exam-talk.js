@@ -1,6 +1,6 @@
 // Exam chat with the pencil roll, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
-import { KINDS, DAYS, FACES, examPackReady, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
+import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
 import { text, button, scoreBars } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
@@ -63,7 +63,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     const kind = readAction('work', when, null, self).progress?.talk?.exam?.answers?.kind;
     return KINDS.includes(kind) ? kind : KINDS[0];
   };
-  const faceName = n => copy(`face.${subject()}.${n}.name`);
+  const faceName = n => copy(`face.${subject()}.${faceOf(n)}.name`);
 
   function art(n) {
     const flat = styled(text('', 'talk-pencil talk-pencil__flat', 'div'));
@@ -100,7 +100,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
   function picked(face) {
     const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));
     const { desk, draw } = pencilDesk();
-    draw((360 - face * 60) % 360);
+    draw((360 - faceOf(face) * 60) % 360);
     stage.append(desk, text(copy('tool.stopped', { face: faceName(face) })));
     return stage;
   }
@@ -125,7 +125,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
       if (stage.contains?.(document.activeElement)) { tip.setAttribute('tabindex', '-1'); tip.focus({ preventScroll: true }); }
       dirs.remove(); skip.remove();
       const face = examFace(person.birth, when);
-      const target = (360 - face * 60) % 360 + 360 * direction;
+      const target = (360 - faceOf(face) * 60) % 360 + 360 * direction;
       const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));
       const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };
       if (calm() || typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face); return; }
@@ -151,7 +151,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     const model = examModel(answers, daily);
     const name = faceName(n);
     const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [copy(model.answer)] },
-      { k: 'use', title: copy('head.use'), parts: [copy('faceLead', { face: name }), copy(`face.${model.kind}.${n}.how`)] }];
+      { k: 'use', title: copy('head.use'), parts: [copy('faceLead', { face: name }), copy(howKey(model.kind, n))] }];
     if (model.bars.length) {
       const bars = scoreBars(model.bars.map(row => ({ label: copy(`slot.${row.slot}`), score: row.score, best: row.best, scoreText: copy('slot.score', { score: row.score }) })));
       blocks.push({ k: 'why', title: copy('head.why'), parts: [bars, copy(model.best), copy(model.rest), copy('scoreSeed')] });
@@ -185,7 +185,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
         say: size => copy(`size.${size}`), reply: size => copy(`${set}.size.${sizeWord(size)}.reply`),
       },
     ],
-    tool: { values: FACES, question: copy('tool.question'), auto: () => examFace(person.birth, when), art, picked, mount: mountPencil },
+    tool: { values: PICKS, question: copy('tool.question'), auto: () => examFace(person.birth, when), art, picked, mount: mountPencil },
     result,
   };
   return mountTalk({ body, play, frame, when, self, onBack });

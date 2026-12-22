@@ -76,6 +76,31 @@ test('question set and seeded slip are stable for a day', () => {
   }
 });
 
+test('sticks walk through all slips, three a day, with no repeat on the next day', () => {
+  assert.equal(SLIPS.length, 21);
+  const date = i => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10);
+  const orders = new Set();
+  for (const birth of ['1990-05-17', '1975-01-02', '2001-11-30']) {
+    const days = Array.from({ length: 60 }, (_, i) => daySticks(birth, date(i)));
+    orders.add(JSON.stringify(days.slice(0, 7)));
+    for (let i = 0; i < days.length; i += 1) {
+      if (i) assert.ok(days[i].every(n => !days[i - 1].includes(n)), `${birth} ${date(i)}`);
+      assert.ok(days[i].includes(autoSlip(birth, date(i))));
+      if (i + 7 < days.length) assert.deepEqual(days[i + 7], days[i]);
+    }
+    // Any seven days in one turn of the order show every slip once.
+    const turns = [0, 1, 2, 3, 4, 5, 6].filter(from => new Set(days.slice(from, from + 7).flat()).size === 21);
+    assert.ok(turns.length > 0, birth);
+  }
+  assert.equal(orders.size, 3);
+});
+
+test('a slip number saved before the slips grew keeps its sentence', () => {
+  assert.equal(pack['slip.1.text'], '첫 문장에 결론을 말해 보세요');
+  const play = { steps: [], tool: { values: SLIPS } };
+  for (const pick of [1, 7, 21]) assert.equal(restoreTalkState({ pick, view: 'result' }, play).pick, pick);
+});
+
 test('tone changes the order, never the set of blocks', () => {
   const blocks = ['answer', 'why', 'word', 'use', 'todo'].map(k => ({ k }));
   const order = tone => orderBlocks(blocks, tone).map(block => block.k);
@@ -88,7 +113,7 @@ test('a damaged saved record falls back to a safe place', () => {
   const play = { steps: [{ id: 'who', kind: 'choice', options: [{ value: 'boss' }] }, { id: 'size', kind: 'slider', min: 1, max: 5 },
     { id: 'ready', kind: 'choice', skip: true, options: [{ value: 'yes' }] }], tool: { values: SLIPS } };
   assert.deepEqual(restoreTalkState(null, play), { at: 0, answers: {}, pick: null, view: 'chat', will: false });
-  assert.deepEqual(restoreTalkState({ at: 99, answers: { who: null, size: 9, ready: null, x: 1 }, pick: 8, view: 'result', will: 1 }, play),
+  assert.deepEqual(restoreTalkState({ at: 99, answers: { who: null, size: 9, ready: null, x: 1 }, pick: 22, view: 'result', will: 1 }, play),
     { at: 3, answers: { ready: null }, pick: null, view: 'chat', will: false });
   assert.deepEqual(restoreTalkState({ at: 2, answers: { who: 'boss', size: 3 }, pick: 2, view: 'result', will: true }, play),
     { at: 2, answers: { who: 'boss', size: 3 }, pick: 2, view: 'result', will: true });
