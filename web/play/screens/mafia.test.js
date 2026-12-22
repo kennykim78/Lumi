@@ -593,6 +593,13 @@ test('plain copy, and a title for every night', () => {
   for (let n = 1; n <= MAX_ROUNDS; n++) assert.ok(pack.ui.label[`night.${n}`]);
 });
 
+test('long names: the header pictures keep their size, the result names stay centred, two columns at 240', () => {
+  const css = read('../../../public/assets/play-mafia.css');
+  assert.match(css, /:is\(\.shead, \.box > h4\) > span:first-child \{ flex: none; \}/);
+  assert.match(css, /:is\(\.reveal, \.line6\) > span \{ min-width: 0; text-align: center; \}/);
+  assert.match(css, /@media \(max-width: 300px\) \{ \.play-root :is\(\.reveal, \.line6\) \{ grid-template-columns: 1fr 1fr; \} \}/);
+});
+
 test('no words or colours in the code; the style uses known tokens', () => {
   const code = ['mafia', 'mafia-day', 'mafia-end', 'mafia-art', 'mafia-day-art'].map(file => read(`./${file}.js`)).join('');
   assert.doesNotMatch(code, /[가-힣]/);

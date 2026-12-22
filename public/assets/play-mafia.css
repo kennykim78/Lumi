@@ -88,6 +88,11 @@
 .play-root .tl small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .tl b { display: block; font-weight: 600; line-height: 21px; }
 
+/* Long names and narrow phones: pictures keep their size, names stay centred and get two columns. */
+.play-root :is(.shead, .box > h4) > span:first-child { flex: none; }
+.play-root :is(.reveal, .line6) > span { min-width: 0; text-align: center; }
+@media (max-width: 300px) { .play-root :is(.reveal, .line6) { grid-template-columns: 1fr 1fr; } }
+
 @keyframes play-mafia-sleep { 0%, 68%, 92%, 100% { transform: scaleY(.15); } 74%, 86% { transform: scaleY(1); } }
 @keyframes play-mafia-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
 @keyframes play-mafia-cf { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }
