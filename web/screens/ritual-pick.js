@@ -80,11 +80,21 @@ export function mountRitualPick(container, ctx, handlers = {}) {
   const c = { picked: 1, ...(ctx || {}) };
   let picked = c.picked;
   let artPicking = false;
+  // Narrow screens: wrap the deck instead of squeezing cards under their badge.
+  const fitDeck = (root) => {
+    const deck = root.querySelector?.('[data-slot="deck"]');
+    if (!deck?.style) return;
+    Object.assign(deck.style, { flexWrap: 'wrap', rowGap: '28px' });
+    for (const card of deck.querySelectorAll('[data-act="pick"]')) {
+      Object.assign(card.style, { width: 'calc((100% - 28px) / 3)', minWidth: '64px', maxWidth: '104px', flex: 'none' });
+    }
+  };
   const render = () => {
     container.innerHTML = ritualPickHtml({ ...c, picked });
     for (const el of container.querySelectorAll('[data-slot-mascot]')) {
       el.appendChild(Mascot({ kind: 'moon', size: 44 }));
     }
+    fitDeck(container);
   };
   render();
   container.addEventListener('click', (e) => {

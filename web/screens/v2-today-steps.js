@@ -772,6 +772,8 @@ export function renderV2TodaySteps(person, when, query = '') {
           heading.setAttribute('tabindex', '-1');
           heading.style.outline = 'none';
           heading.focus({ preventScroll: true });
+          // A heading above the viewport after advancing would leave the new step unseen.
+          if (heading.getBoundingClientRect?.().top < 0) heading.scrollIntoView?.({ block: 'start' });
         }
       }
       if (n === 4 && finalSeen) v2RevisitMark(when, finalSeen);   // ④ 에 닿았다 = 그날 문장을 봤다(플래그 꺼짐이면 쓰기 0)

@@ -2469,6 +2469,11 @@ html:has(.onboarding-profile .onb-dock) {
   padding: 0 var(--space-lg);
   flex: 0 0 auto;
 }
+/* Narrow phones: the action button drops below so name and relation keep the full row. */
+@media (max-width: 300px) {
+  .person-card { flex-wrap: wrap; }
+  .person-card__body { flex: 1 1 100%; }
+}
 /* "오늘의 사람"(홈 A1) — 세로 스택 카드(이름·밴드·라인). 로스터 행(.person-card,
    space-between)과 달리 열 배치라 한글 이름이 음절로 줄바꿈되지 않는다. 톤·radius 는 .card 상속. */
 .daily-person-card {

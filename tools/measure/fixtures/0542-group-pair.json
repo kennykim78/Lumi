@@ -3,6 +3,42 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "      focusResultHeading(wrap.querySelector?.('h1'));\n",
+        ""
+      ],
+      [
+        "/** The pressed button is gone after a view swap: hand keyboard focus to the new heading. */\nfunction focusResultHeading(heading) {\n  if (!heading?.focus || document.activeElement !== document.body) return;\n  heading.setAttribute('tabindex', '-1');\n  heading.style.outline = 'none';\n  scrollToTop();\n  heading.focus({ preventScroll: true });\n}\n\n",
+        ""
+      ],
+      [
+        "  Promise.resolve().then(scrollToTop); // after the route mounts: do not keep the previous screen's scroll\n",
+        ""
+      ],
+      [
+        "        loadDrawers();\n",
+        ""
+      ],
+      [
+        "          if (retried) focusScreen();\n",
+        ""
+      ],
+      [
+        "          formHost.replaceChildren();\n",
+        ""
+      ],
+      [
+        "        const loadDrawers = (retried) => loadScenarioPack(getLanguage()).then((scenarioPack) => {\n          if (!scenarioPack) { showScenarioMissing(formHost, () => loadDrawers(true)); return; }\n",
+        "        loadScenarioPack(getLanguage()).then((scenarioPack) => {\n"
+      ],
+      [
+        "      focusResultHeading(moduleEl.querySelector?.('[data-anchor=\"hero\"]'));\n",
+        ""
+      ],
+      [
+        "    if (situation === 'work' && !scenarioPack) {\n      showScenarioMissing(resultSlot, () => doReveal(focusTags));\n      return;\n    }\n",
+        ""
+      ],
+      [
         "  const title = el('h2', 't-h2', person ? t('people.editTitle') : t('people.addTitle'));\n",
         "  const title = el('h2', 't-h2', t(person ? 'people.editTitle' : 'people.addTitle'));\n"
       ],
@@ -431,7 +467,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "3c844b6ec2624aa0d9c0a17fc17dbd0917f4671cb3ac454360ec7d43aee8343a"
+    "afterSha256": "148048e954981ffb52979f92644a071f34617e082f3c2d99c9e43b34b147387b"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -491,6 +527,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "    },\n    \"content/ko/_talk/lover-talk.json\": {\n      \"/asked\": \"sentence\",\n      \"/set.a.question.often\": \"sentence\",\n      \"/set.a.want.heart.label\": \"sentence\",\n      \"/set.a.want.heart.reply\": \"sentence\",\n      \"/set.a.want.quarrel.label\": \"sentence\",\n      \"/set.a.want.quarrel.reply\": \"sentence\",\n      \"/set.a.want.future.label\": \"sentence\",\n      \"/set.a.want.future.reply\": \"sentence\",\n      \"/set.a.often.yes.reply\": \"sentence\",\n      \"/set.a.often.no.reply\": \"sentence\",\n      \"/set.a.often.unsure.reply\": \"sentence\",\n      \"/set.b.question.want\": \"sentence\",\n      \"/set.b.question.often\": \"sentence\",\n      \"/set.b.want.heart.label\": \"sentence\",\n      \"/set.b.want.heart.reply\": \"sentence\",\n      \"/set.b.want.quarrel.label\": \"sentence\",\n      \"/set.b.want.quarrel.reply\": \"sentence\",\n      \"/set.b.want.future.label\": \"sentence\",\n      \"/set.b.want.future.reply\": \"sentence\",\n      \"/set.b.often.yes.reply\": \"sentence\",\n      \"/set.b.often.no.reply\": \"sentence\",\n      \"/set.b.often.unsure.reply\": \"sentence\",\n      \"/guess.yes\": \"sentence\",\n      \"/guess.no\": \"sentence\",\n      \"/guess.unsure\": \"sentence\",\n      \"/tool.question\": \"sentence\",\n      \"/tool.pickMe\": \"sentence\",\n      \"/tool.pickYou\": \"sentence\",\n      \"/tool.flipMe\": \"sentence\",\n      \"/tool.flipYou\": \"sentence\",\n      \"/tool.done\": \"sentence\",\n      \"/tool.skip\": \"sentence\",\n      \"/card.0.pic\": \"sentence\",\n      \"/card.0.me\": \"sentence\",\n      \"/card.0.you\": \"sentence\",\n      \"/card.1.pic\": \"sentence\",\n      \"/card.1.me\": \"sentence\",\n      \"/card.1.you\": \"sentence\",\n      \"/card.2.pic\": \"sentence\",\n      \"/card.2.me\": \"sentence\",\n      \"/card.2.you\": \"sentence\",\n      \"/card.8.pic\": \"sentence\",\n      \"/card.8.me\": \"sentence\",\n      \"/card.8.you\": \"sentence\",\n      \"/card.9.pic\": \"sentence\",\n      \"/card.9.me\": \"sentence\",\n      \"/card.9.you\": \"sentence\",\n      \"/card.11.pic\": \"sentence\",\n      \"/card.11.me\": \"sentence\",\n      \"/card.11.you\": \"sentence\",\n      \"/card.14.pic\": \"sentence\",\n      \"/card.14.me\": \"sentence\",\n      \"/card.14.you\": \"sentence\",\n      \"/answer.heart\": \"sentence\",\n      \"/answer.quarrel\": \"sentence\",\n      \"/answer.future\": \"sentence\",\n      \"/why.heart\": \"sentence\",\n      \"/why.quarrel\": \"sentence\",\n      \"/why.future\": \"sentence\",\n      \"/pair.goGo\": \"sentence\",\n      \"/pair.goWait\": \"sentence\",\n      \"/pair.waitGo\": \"sentence\",\n      \"/pair.waitWait\": \"sentence\",\n      \"/todo.goGo\": \"sentence\",\n      \"/todo.goWait\": \"sentence\",\n      \"/todo.waitGo\": \"sentence\",\n      \"/todo.waitWait\": \"sentence\",\n      \"/todo.lowContact\": \"sentence\",\n      \"/scoreNote\": \"sentence\",\n      \"/scoreSeed\": \"sentence\",\n      \"/fixed\": \"sentence\"\n    },\n    \"content/ko/_talk/present-talk.json\": {\n      \"/asked\": \"sentence\",\n      \"/set.a.question.who\": \"sentence\",\n      \"/set.a.question.worry\": \"sentence\",\n      \"/set.a.question.when\": \"sentence\",\n      \"/set.a.question.ready\": \"sentence\",\n      \"/set.a.who.boss.label\": \"sentence\",\n      \"/set.a.who.boss.reply\": \"sentence\",\n      \"/set.a.who.team.label\": \"sentence\",\n      \"/set.a.who.team.reply\": \"sentence\",\n      \"/set.a.who.guest.label\": \"sentence\",\n      \"/set.a.who.guest.reply\": \"sentence\",\n      \"/set.a.worry.stuck.label\": \"sentence\",\n      \"/set.a.worry.stuck.reply\": \"sentence\",\n      \"/set.a.worry.ask.label\": \"sentence\",\n      \"/set.a.worry.ask.reply\": \"sentence\",\n      \"/set.a.worry.clock.label\": \"sentence\",\n      \"/set.a.worry.clock.reply\": \"sentence\",\n      \"/set.a.when.soon.reply\": \"sentence\",\n      \"/set.a.when.am.reply\": \"sentence\",\n      \"/set.a.when.pm.reply\": \"sentence\",\n      \"/set.a.when.eve.reply\": \"sentence\",\n      \"/set.a.ready.yes.reply\": \"sentence\",\n      \"/set.a.ready.no.reply\": \"sentence\",\n      \"/set.a.ready.unsure.reply\": \"sentence\",\n      \"/set.b.question.who\": \"sentence\",\n      \"/set.b.question.worry\": \"sentence\",\n      \"/set.b.question.when\": \"sentence\",\n      \"/set.b.question.ready\": \"sentence\",\n      \"/set.b.who.boss.label\": \"sentence\",\n      \"/set.b.who.boss.reply\": \"sentence\",\n      \"/set.b.who.team.label\": \"sentence\",\n      \"/set.b.who.team.reply\": \"sentence\",\n      \"/set.b.who.guest.label\": \"sentence\",\n      \"/set.b.who.guest.reply\": \"sentence\",\n      \"/set.b.worry.stuck.label\": \"sentence\",\n      \"/set.b.worry.stuck.reply\": \"sentence\",\n      \"/set.b.worry.ask.label\": \"sentence\",\n      \"/set.b.worry.ask.reply\": \"sentence\",\n      \"/set.b.worry.clock.label\": \"sentence\",\n      \"/set.b.worry.clock.reply\": \"sentence\",\n      \"/set.b.when.soon.reply\": \"sentence\",\n      \"/set.b.when.am.reply\": \"sentence\",\n      \"/set.b.when.pm.reply\": \"sentence\",\n      \"/set.b.when.eve.reply\": \"sentence\",\n      \"/set.b.ready.yes.reply\": \"sentence\",\n      \"/set.b.ready.no.reply\": \"sentence\",\n      \"/set.b.ready.unsure.reply\": \"sentence\",\n      \"/when.soon.label\": \"sentence\",\n      \"/when.am.label\": \"sentence\",\n      \"/when.pm.label\": \"sentence\",\n      \"/when.eve.label\": \"sentence\",\n      \"/guess.yes\": \"sentence\",\n      \"/guess.no\": \"sentence\",\n      \"/guess.unsure\": \"sentence\",\n      \"/tool.question\": \"sentence\",\n      \"/tool.shake.0\": \"sentence\",\n      \"/tool.shake.1\": \"sentence\",\n      \"/tool.shake.2\": \"sentence\",\n      \"/tool.shake.3\": \"sentence\",\n      \"/tool.pick\": \"sentence\",\n      \"/tool.open\": \"sentence\",\n      \"/tool.skip\": \"sentence\",\n      \"/slip.1.text\": \"sentence\",\n      \"/slip.1.use\": \"sentence\",\n      \"/slip.1.quick\": \"sentence\",\n      \"/slip.2.text\": \"sentence\",\n      \"/slip.2.use\": \"sentence\",\n      \"/slip.2.quick\": \"sentence\",\n      \"/slip.5.text\": \"sentence\",\n      \"/slip.5.use\": \"sentence\",\n      \"/slip.5.quick\": \"sentence\",\n      \"/slipLead\": \"sentence\",\n      \"/answer.soon\": \"sentence\",\n      \"/answer.am\": \"sentence\",\n      \"/answer.pm\": \"sentence\",\n      \"/answer.eve\": \"sentence\",\n      \"/answer.unknown\": \"sentence\",\n      \"/best.am\": \"sentence\",\n      \"/best.eve\": \"sentence\",\n      \"/rest.other\": \"sentence\",\n      \"/why.soon\": \"sentence\",\n      \"/why.am\": \"sentence\",\n      \"/why.pm\": \"sentence\",\n      \"/why.eve\": \"sentence\",\n      \"/word.ask.lead\": \"sentence\",\n      \"/word.ask.boss\": \"sentence\",\n      \"/word.ask.team\": \"sentence\",\n      \"/word.ask.guest\": \"sentence\",\n      \"/word.ask.close\": \"sentence\",\n      \"/word.stuck.lead\": \"sentence\",\n      \"/word.stuck.boss\": \"sentence\",\n      \"/word.stuck.team\": \"sentence\",\n      \"/word.stuck.guest\": \"sentence\",\n      \"/word.stuck.close\": \"sentence\",\n      \"/word.clock.lead\": \"sentence\",\n      \"/word.clock.boss\": \"sentence\",\n      \"/word.clock.team\": \"sentence\",\n      \"/word.clock.guest\": \"sentence\",\n      \"/word.clock.close\": \"sentence\",\n      \"/todo.soon\": \"sentence\",\n      \"/todo.later\": \"sentence\",\n      \"/scoreSeed\": \"sentence\",\n      \"/fixed\": \"sentence\"\n    },\n    \"content/ko/_talk/exam-talk.json\": {\n      \"/asked\": \"sentence\",\n      \"/set.a.question.kind\": \"sentence\",\n      \"/set.a.question.day\": \"sentence\",\n      \"/set.a.question.size\": \"sentence\",\n      \"/set.a.kind.memo.label\": \"sentence\",\n      \"/set.a.kind.memo.sub\": \"sentence\",\n      \"/set.a.kind.memo.reply\": \"sentence\",\n      \"/set.a.kind.solve.label\": \"sentence\",\n      \"/set.a.kind.solve.sub\": \"sentence\",\n      \"/set.a.kind.solve.reply\": \"sentence\",\n      \"/set.a.kind.write.label\": \"sentence\",\n      \"/set.a.kind.write.sub\": \"sentence\",\n      \"/set.a.kind.write.reply\": \"sentence\",\n      \"/set.a.day.today.reply\": \"sentence\",\n      \"/set.a.day.tomorrow.reply\": \"sentence\",\n      \"/set.a.day.week.reply\": \"sentence\",\n      \"/set.a.day.later.reply\": \"sentence\",\n      \"/set.a.size.big.reply\": \"sentence\",\n      \"/set.a.size.mid.reply\": \"sentence\",\n      \"/set.a.size.small.reply\": \"sentence\",\n      \"/set.b.question.kind\": \"sentence\",\n      \"/set.b.question.day\": \"sentence\",\n      \"/set.b.question.size\": \"sentence\",\n      \"/set.b.kind.memo.label\": \"sentence\",\n      \"/set.b.kind.memo.sub\": \"sentence\",\n      \"/set.b.kind.memo.reply\": \"sentence\",\n      \"/set.b.kind.solve.label\": \"sentence\",\n      \"/set.b.kind.solve.sub\": \"sentence\",\n      \"/set.b.kind.solve.reply\": \"sentence\",\n      \"/set.b.kind.write.label\": \"sentence\",\n      \"/set.b.kind.write.sub\": \"sentence\",\n      \"/set.b.kind.write.reply\": \"sentence\",\n      \"/set.b.day.today.reply\": \"sentence\",\n      \"/set.b.day.tomorrow.reply\": \"sentence\",\n      \"/set.b.day.week.reply\": \"sentence\",\n      \"/set.b.day.later.reply\": \"sentence\",\n      \"/set.b.size.big.reply\": \"sentence\",\n      \"/set.b.size.mid.reply\": \"sentence\",\n      \"/set.b.size.small.reply\": \"sentence\",\n      \"/day.today.label\": \"sentence\",\n      \"/day.tomorrow.label\": \"sentence\",\n      \"/day.week.label\": \"sentence\",\n      \"/day.later.label\": \"sentence\",\n      \"/day.today.said\": \"sentence\",\n      \"/day.tomorrow.said\": \"sentence\",\n      \"/day.week.said\": \"sentence\",\n      \"/day.later.said\": \"sentence\",\n      \"/size.1\": \"sentence\",\n      \"/size.2\": \"sentence\",\n      \"/size.3\": \"sentence\",\n      \"/size.4\": \"sentence\",\n      \"/size.5\": \"sentence\",\n      \"/tool.question\": \"sentence\",\n      \"/tool.hint\": \"sentence\",\n      \"/tool.left\": \"sentence\",\n      \"/tool.right\": \"sentence\",\n      \"/tool.rollingLeft\": \"sentence\",\n      \"/tool.rollingRight\": \"sentence\",\n      \"/tool.stopped\": \"sentence\",\n      \"/tool.skip\": \"sentence\",\n      \"/face.memo.0.name\": \"label\",\n      \"/face.memo.0.how\": \"sentence\",\n      \"/face.memo.1.name\": \"label\",\n      \"/face.memo.1.how\": \"sentence\",\n      \"/face.memo.2.name\": \"label\",\n      \"/face.memo.2.how\": \"sentence\",\n      \"/face.memo.3.name\": \"label\",\n      \"/face.memo.3.how\": \"sentence\",\n      \"/face.memo.4.name\": \"label\",\n      \"/face.memo.4.how\": \"sentence\",\n      \"/face.memo.5.name\": \"label\",\n      \"/face.memo.5.how\": \"sentence\",\n      \"/face.solve.0.name\": \"label\",\n      \"/face.solve.0.how\": \"sentence\",\n      \"/face.solve.1.name\": \"label\",\n      \"/face.solve.1.how\": \"sentence\",\n      \"/face.solve.2.name\": \"label\",\n      \"/face.solve.2.how\": \"sentence\",\n      \"/face.solve.3.name\": \"label\",\n      \"/face.solve.3.how\": \"sentence\",\n      \"/face.solve.4.name\": \"label\",\n      \"/face.solve.4.how\": \"sentence\",\n      \"/face.solve.5.name\": \"label\",\n      \"/face.solve.5.how\": \"sentence\",\n      \"/face.write.0.name\": \"label\",\n      \"/face.write.0.how\": \"sentence\",\n      \"/face.write.1.name\": \"label\",\n      \"/face.write.1.how\": \"sentence\",\n      \"/face.write.2.name\": \"label\",\n      \"/face.write.2.how\": \"sentence\",\n      \"/face.write.3.name\": \"label\",\n      \"/face.write.3.how\": \"sentence\",\n      \"/face.write.4.name\": \"label\",\n      \"/face.write.4.how\": \"sentence\",\n      \"/face.write.5.name\": \"label\",\n      \"/face.write.5.how\": \"sentence\",\n      \"/faceLead\": \"sentence\",\n      \"/answer.near\": \"sentence\",\n      \"/answer.far\": \"sentence\",\n      \"/why.today\": \"sentence\",\n      \"/why.tomorrow\": \"sentence\",\n      \"/why.week\": \"sentence\",\n      \"/why.later\": \"sentence\",\n      \"/best.am\": \"sentence\",\n      \"/best.pm\": \"sentence\",\n      \"/best.eve\": \"sentence\",\n      \"/rest.today\": \"sentence\",\n      \"/rest.other\": \"sentence\",\n      \"/word.big\": \"sentence\",\n      \"/word.mid\": \"sentence\",\n      \"/word.small\": \"sentence\",\n      \"/todo.today\": \"sentence\",\n      \"/todo.tomorrow\": \"sentence\",\n      \"/todo.later\": \"sentence\",\n      \"/scoreSeed\": \"sentence\",\n      \"/fixed\": \"sentence\"\n",
+        ""
+      ],
+      [
         "      \"/people/editTitle\": \"label\",\n      \"/people/editDuplicate\": \"sentence\",\n",
         ""
       ],
@@ -499,7 +539,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "a9f604eb14b247bb6695057c893d798c227c8df525c0654743fc2e9927dfd8f6"
+    "afterSha256": "463dff7614d6674c4fed7d3ca5ce267a00d7135d2b09db1e6198deb052a3aa89"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -514,6 +554,10 @@
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
     "reverse": [
+      [
+        "/* Narrow phones: the action button drops below so name and relation keep the full row. */\n@media (max-width: 300px) {\n  .person-card { flex-wrap: wrap; }\n  .person-card__body { flex: 1 1 100%; }\n}\n",
+        ""
+      ],
       [
         "/* 240px: the birth date gets its own line under the label, so it does not break mid-value. */\n@media (max-width: 279px) {\n  .settings-edit .settings-row[data-row=\"birth\"] { flex-wrap: wrap; }\n  .settings-edit .settings-row[data-row=\"birth\"] .settings-row__label { flex-basis: 100%; }\n  .settings-edit .settings-row[data-row=\"birth\"] .settings-row__value { max-width: calc(100% - var(--space-xl)); }\n}\n",
         ""
@@ -575,7 +619,7 @@
         ".party-roster__name { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
       ]
     ],
-    "afterSha256": "f48736b737d0331a9b2839893a1ac3f3deaa7a74aca136fe8c7934b49922bc95"
+    "afterSha256": "ad38ec842973b4a7c5ee8cd0588aa57e92a1323bdf4997f4503b61b94ebe4520"
   },
   "web/screens/home.js": {
     "beforeSha256": "9525f995cba2d98409a648d373c7524b9d104c7d08d879bd4d3c34c631eb4523",
@@ -599,6 +643,46 @@
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
       [
+        "        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary'));\n",
+        "        active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note'), button(t('v2friendtalk.keepOk'), finish, 'keepOk', 'btn btn--primary'));\n"
+      ],
+      [
+        "          const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__choice v2-friend-talk__die');\n",
+        "          const choice = button('', () => advance('keep', { keep: index }), `keep-${index}`, 'v2-friend-talk__choice v2-friend-talk__die');\n"
+      ],
+      [
+        "        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', {}, 'roll'); }, 'throw', 'btn btn--primary'));\n",
+        "        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep'); }, 'throw', 'btn btn--primary'));\n"
+      ],
+      [
+        "        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }, 'say'), guess));\n",
+        "        for (const guess of GUESS) active.appendChild(button(t(UI_KEYS[guess]), () => advance('dice', { guess }), guess));\n"
+      ],
+      [
+        "        active.append(input, ends, output, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }, 'say'), 'ok', 'btn btn--primary'));\n",
+        "        active.append(input, ends, output, button(t('v2friendtalk.ok'), () => advance('guess', { talk: Number(input.value) }), 'ok', 'btn btn--primary'));\n"
+      ],
+      [
+        "          const choice = button(copy(`kind.${kind}.label`), () => advance('talk', { kind }, 'say'), kind, 'v2-friend-talk__choice');\n",
+        "          const choice = button(copy(`kind.${kind}.label`), () => advance('talk', { kind }), kind, 'v2-friend-talk__choice');\n"
+      ],
+      [
+        "  function paint(focus = false, motion = 'none') {\n    root.setAttribute('data-friend-motion', motion);\n",
+        "  function paint(focus = false) {\n"
+      ],
+      [
+        "      talk.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind', {}, 'ask'), 'talkNow'));\n",
+        "      talk.appendChild(button(t('v2friendtalk.talkNow'), () => advance('kind'), 'talkNow'));\n"
+      ],
+      [
+        "  function finish(motion) { roll(); advance('result', {}, motion); }\n",
+        "  function finish() { roll(); advance('result'); }\n"
+      ],
+      [
+        "  // `motion` names what the tap made new (CSS in v2-couple.css). Skip, see-now and resume pass none.\n  function advance(step, patch = {}, motion) { state = { ...state, ...patch, step }; save(); paint(true, motion); }\n",
+        "  function advance(step, patch = {}) { state = { ...state, ...patch, step }; save(); paint(true); }\n"
+      ],
+      [
         "    onLegacy();\n    // This button is gone with the chat: keep keyboard focus on the screen it opened.\n    const heading = Array.from(body.querySelectorAll('.v2-today-result__heading')).find(el => !el.closest?.('[hidden]'));\n    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }\n  }, 'legacy'));\n",
         "    onLegacy();\n  }, 'legacy'));\n"
       ],
@@ -607,7 +691,7 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "5acfa5731860814d0e4a374132b96f5d679582068d92577d419db9d9ae5b86a5"
+    "afterSha256": "c931a0c44ff413e0c0cf6235a6ce38b5e1a185fda652daafeb21e2653d944577"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
@@ -731,6 +815,22 @@
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
     "reverse": [
       [
+        "      nodes[i + 1].querySelector('.v2-step__q')?.scrollIntoView?.({ block: 'nearest' });\n",
+        ""
+      ],
+      [
+        "        keyedRoll = typeof document !== 'undefined' && document.activeElement === roll;\n",
+        ""
+      ],
+      [
+        "        if (keyedRoll) { focusStepHeading(card); card.scrollIntoView?.({ block: 'nearest' }); }\n",
+        ""
+      ],
+      [
+        "      let keyedRoll = false;   // the dice button had focus when pressed; it is hidden afterwards\n",
+        ""
+      ],
+      [
         "      if (fromForm && !room) focusStepHeading(q);\n",
         ""
       ],
@@ -747,7 +847,7 @@
         ""
       ]
     ],
-    "afterSha256": "7897e7c78398060a297b4371651c89dac6093f636493997892086506387a94c8"
+    "afterSha256": "19afc7aa066eb59c17411d3c4e002d1e94328dc8eec5331773cb13d3efa58775"
   },
   "web/todayTool.js": {
     "beforeSha256": "151b893b1ed36ef7461f9d2b92635937ab15ef4d2a8cec2ae71cfe879e9f367a",
@@ -771,11 +871,15 @@
     "beforeSha256": "14c665829916a46c392a159545b76cdcbfd4a5739674ee23a4abd0e8a242ccb2",
     "reverse": [
       [
+        "          // A heading above the viewport after advancing would leave the new step unseen.\n          if (heading.getBoundingClientRect?.().top < 0) heading.scrollIntoView?.({ block: 'start' });\n",
+        ""
+      ],
+      [
         "      retry.addEventListener('click', () => {\n        body.replaceChildren();\n        mountSteps().then(() => {\n          const next = body.querySelector?.('[data-act=\"v2-pack-retry\"]') || head;\n          if (next === head) head.setAttribute('tabindex', '-1');\n          next.focus?.({ preventScroll: true });\n        });\n      });\n",
         "      retry.addEventListener('click', () => { body.replaceChildren(); mountSteps(); });\n"
       ]
     ],
-    "afterSha256": "dd4f19a67eda26fa973e7799f6060f08c15a43cca9a800afc9f37d74151cef21"
+    "afterSha256": "0de683cdbb0b033d975a1eab0572e35e389f775200bfac15f0dc894547806d1c"
   },
   "i18n/ko.json": {
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
@@ -882,5 +986,115 @@
       ]
     ],
     "afterSha256": "a4eb4089dc901e3896295a85ae69864b46835437a0d9903d866d9127ac4267f9"
+  },
+  "public/assets/entry-screens.css": {
+    "beforeSha256": "906d7ba91e010fc8c800c5161f325b384df023906da299a9575675f92742bcfe",
+    "reverse": [
+      [
+        "/* 360px class: one row, a long label wraps inside its own tab instead of stacking three rows. */\n@media (min-width: 301px) {\n  .entry-couple__tabs { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content; justify-content: center; }\n  .entry-couple__tabs .entry-couple__tab { padding-inline: var(--space-sm); }\n}\n",
+        ""
+      ]
+    ],
+    "afterSha256": "e43019c7674fda49e27043d877fee62d3c6d51a3244d78b4bfc735c3150822a6"
+  },
+  "public/assets/v2-room.css": {
+    "beforeSha256": "25be5728aae784caf98b458741ce2972d65be94e50a04ce15543fb9dfafc953b",
+    "reverse": [
+      [
+        "/* A long step title leaves no room for the chip: it moves to the next line instead of scrolling the page. */\n.v2-steps__head--room { flex-wrap: wrap; }\n.v2-steps__head--room .v2-room__chip-wrap { flex: 1 1 9em; }\n\n/* Narrow phones (240px class, long vi labels): resume pill and join code drop below; the room chip takes its own line. */\n@media (max-width: 300px) {\n  .v2-steps__head--room .v2-steps__title { flex: 1 1 6em; min-width: 0; white-space: normal; }\n  .v2-room__resume { flex-wrap: wrap; }\n  .v2-room__resume-q { flex-basis: calc(100% - var(--v2-size-dot) - var(--v2-gap-10)); }\n  .v2-room__resume-go { margin-inline-start: auto; }\n  .v2-room__qr-row { flex-direction: column; }\n  .v2-room__code { align-items: center; text-align: center; }\n  .v2-room__code-value { white-space: nowrap; }\n  .v2-steps__head--room .v2-room__chip-wrap { flex-basis: 100%; }\n  .v2-room__chip { flex-wrap: wrap; white-space: normal; }\n  .v2-room__chip-pre { flex: 0 1 auto; min-width: 0; white-space: pre-wrap; }\n}\n\n",
+        ""
+      ]
+    ],
+    "afterSha256": "da9c5949413c8b3437ef2ffb057bbd13901f976f3a0b915fb13f0a4c13ba03a7"
+  },
+  "public/assets/v2-today.css": {
+    "beforeSha256": "0ad2bcd7951e74395f15af9962806a2b6ba572fe319792abf024a4d45af2ba1a",
+    "reverse": [
+      [
+        "/* ── Friend talk motion (v2-friend-talk.js, this sheet because v2-couple.css allows no nested rules; sets data-friend-motion only after a tap). Reduced motion gets none of it, delays included. ⚠️Keep at the end of the file. ── */\n@property --v2-ft-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }\n@media (prefers-reduced-motion: no-preference) {\n  .v2-friend-talk :is(.v2-friend-talk__choice, .btn) { transition: transform 120ms ease-out; }\n  .v2-friend-talk :is(.v2-friend-talk__choice, .btn):active { transform: scale(.97); }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :nth-last-child(2) { animation: v2-ft-in 220ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__history > :last-child { animation: v2-ft-in 220ms 120ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"say\"] .v2-friend-talk__active > * { animation: v2-ft-in 220ms 260ms ease-out both; }\n  .v2-friend-talk:is([data-friend-motion=\"ask\"], [data-friend-motion=\"roll\"]) .v2-friend-talk__active > * { animation: v2-ft-in 220ms ease-out both; }\n  /* Same path as the approved dice throw in web/v2Art.js. */\n  .v2-friend-talk[data-friend-motion=\"roll\"] .v2-friend-talk__pip { animation: v2-ft-roll 800ms cubic-bezier(.22,.68,.2,1) both; }\n  .v2-friend-talk[data-friend-motion=\"roll\"] .v2-friend-talk__die + .v2-friend-talk__die .v2-friend-talk__pip { animation-delay: 90ms; }\n  .v2-friend-talk[data-friend-motion=\"keep\"] .v2-friend-talk__die[aria-pressed=\"true\"] { animation: v2-ft-press 200ms ease-out; }\n\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block { animation: v2-ft-in 260ms ease-out both; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(2) { animation-delay: 450ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(3) { animation-delay: 550ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(4) { animation-delay: 650ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(5) { animation-delay: 750ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__block:nth-child(n+6) { animation-delay: 850ms; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__ring { position: relative; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent var(--v2-ft-sweep), var(--color-border) 0); animation: v2-ft-sweep 700ms 120ms ease-in-out both; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-friend-talk__ring strong { position: relative; z-index: 1; }\n  .v2-friend-talk[data-friend-motion=\"result\"] .v2-today-result__meter > span { transform-origin: left center; animation: v2-ft-bar 450ms 850ms ease-out both; }\n}\n@keyframes v2-ft-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }\n@keyframes v2-ft-roll {\n  0% { transform: translateX(-1.875rem) rotate(-140deg); }\n  35% { transform: translate(1.125rem,-1.125rem) rotate(110deg); }\n  70% { transform: translate(-.5rem,-.25rem) rotate(280deg); }\n  100% { transform: translateX(0) rotate(360deg); }\n}\n@keyframes v2-ft-press { 40% { transform: scale(.95); } }\n@keyframes v2-ft-sweep { from { --v2-ft-sweep: 0deg; } to { --v2-ft-sweep: 360deg; } }\n@keyframes v2-ft-bar { from { transform: scaleX(0); } }\n",
+        ""
+      ],
+      [
+        "/* Narrow work result: drop to fewer columns so a score or slot name never splits mid-word. */\n.v2-work-result .v2-today-result__timeline--compact { grid-template-columns: repeat(auto-fit, minmax(3.75em, 1fr)); }\n.rc41-reader .rc41-next-card:disabled { opacity: .45; cursor: default; }\n",
+        ""
+      ],
+      [
+        "  flex: 1 1 10em;\n",
+        ""
+      ],
+      [
+        "  flex-wrap: wrap;\n  justify-content: center;\n",
+        ""
+      ]
+    ],
+    "afterSha256": "b20964f447bcdb1282f9f930746962977e429ad72a57eb42cd332c1d9173b2d1"
+  },
+  "web/screens/ritual-pick.js": {
+    "beforeSha256": "bc44469496aff09a1e47d9da401504b0720418481eb2db80ca6ab5f03d22d70b",
+    "reverse": [
+      [
+        "    fitDeck(container);\n",
+        ""
+      ],
+      [
+        "  // Narrow screens: wrap the deck instead of squeezing cards under their badge.\n  const fitDeck = (root) => {\n    const deck = root.querySelector?.('[data-slot=\"deck\"]');\n    if (!deck?.style) return;\n    Object.assign(deck.style, { flexWrap: 'wrap', rowGap: '28px' });\n    for (const card of deck.querySelectorAll('[data-act=\"pick\"]')) {\n      Object.assign(card.style, { width: 'calc((100% - 28px) / 3)', minWidth: '64px', maxWidth: '104px', flex: 'none' });\n    }\n  };\n",
+        ""
+      ]
+    ],
+    "afterSha256": "070b583d137b4d6f07d03082ed38a62091d087bcbe171e11903342273358fa18"
+  },
+  "web/screens/v2-curious-steps.js": {
+    "beforeSha256": "94f67c7bdbc14e6e5bd7a15dc6a2efd73a2921064bc16b17c038b39dcb0a63b9",
+    "reverse": [
+      [
+        "\n      /* Keyboard: the form that had focus is hidden, so focus moves to the result line. */\n      if (keyed) {\n        const result = step.querySelector('.v2-step__signal0');\n        focusStepHeading(result);\n        result?.scrollIntoView?.({ block: 'nearest' });\n      }\n",
+        ""
+      ],
+      [
+        "      const keyed = !!document.activeElement && !!form.contains?.(document.activeElement);\n",
+        ""
+      ],
+      [
+        "import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles, focusStepHeading } from './v2-skeleton-bits.js';\n",
+        "import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';\n"
+      ]
+    ],
+    "afterSha256": "e9fad7966db7d87d1a6727f63775975a13e8187b8002358ad0b52421df9f33b5"
+  },
+  "web/screens/v2-room-view.js": {
+    "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
+    "reverse": [
+      [
+        "    joinFocusPending = true;\n",
+        ""
+      ],
+      [
+        "    onPicker: fromJoin ? (q) => {\n      const se = document.scrollingElement || document.documentElement;\n      if (se) se.scrollTop = 0;\n      q.focus?.({ preventScroll: true });\n    } : undefined,\n",
+        ""
+      ],
+      [
+        "  /* Right after the join button: that button is gone, so focus moves to the first question (top first, as on the host). */\n  const fromJoin = joinFocusPending;\n  joinFocusPending = false;\n",
+        ""
+      ],
+      [
+        "let joinFocusPending = false;\n\n",
+        ""
+      ]
+    ],
+    "afterSha256": "d8711dc31140dc66d5ea0e8dd35cc6ffec3a321b6747320457ff97875a362c0f"
+  },
+  "web/screens/work.js": {
+    "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",
+    "reverse": [
+      [
+        "            <div style=\"flex:1 1 160px;min-width:0;\"><h1 data-anchor=\"hero\" style=\"font-size:21px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;\">${escLines(c.headline)}</h1></div>\n",
+        "            <h1 data-anchor=\"hero\" style=\"font-size:21px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;\">${escLines(c.headline)}</h1>\n"
+      ],
+      [
+        "          <div style=\"display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px;\">\n",
+        "          <div style=\"display:flex;align-items:center;gap:16px;margin-top:12px;\">\n"
+      ]
+    ],
+    "afterSha256": "4b66c3211e1e7bf1e9703fc98728d8a71ff275574b82f032a216f4db33f05193"
   }
 }

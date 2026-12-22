@@ -2924,6 +2924,10 @@ function renderToday() {
     // REQ-7(1d/3b): 애드혹 섹션 레시피(sectionFactory/TODAY_RECIPE) 폐기 — 오늘=컴프 1d fold(genericTodayFold),
     //   회사=work.js 모듈 전속. self Person 은 두 분기(today/work)가 공유.
     const self = personFromRaw({ id: user.id, birth });
+    if (situation === 'work' && !scenarioPack) {
+      showScenarioMissing(resultSlot, () => doReveal(focusTags));
+      return;
+    }
     if (situation === 'work') {
       // R3 개정3 · REQ-7(3b): work.js(컴프 3b·픽셀 0-diff) 바인드 모듈 — 랭킹표·2열·상사·행동을 모듈이 소유.
       //   ★ 범용 사주 오행·지수(coworker/workLuck) "더 보기" 제거(디자인 확정: 회사 결과에 범용 운세 금지).
@@ -2957,6 +2961,7 @@ function renderToday() {
       // 내일 예고 = 항상 최하단(컴프 11d).
       if (detailed) resultSlot.append(...[save].filter(Boolean));
       else resultSlot.append(...[recentNote, whyFold, save, tomorrowNote].filter(Boolean));
+      focusResultHeading(moduleEl.querySelector?.('[data-anchor="hero"]'));
     } else {
       // R3 개정3 · REQ-7(1d): today.js(컴프 1d·픽셀 0-diff) 바인드 모듈 — 히어로·오행도넛·만나면·방향칩·
       //   가지면 좋을 생각·럭키·행동·공유를 모듈이 소유. 그 뒤 "오늘의 다른 흐름 더 보기" fold =
@@ -3118,7 +3123,8 @@ function renderToday() {
       });
       // 플래그 v2Category4 — 서랍 속 문장은 결과 화면이 고르는 것과 같은 함수·같은 날짜로 뽑는다.
       if (flag('v2Category4') === true) {
-        loadScenarioPack(getLanguage()).then((scenarioPack) => {
+        const loadDrawers = (retried) => loadScenarioPack(getLanguage()).then((scenarioPack) => {
+          if (!scenarioPack) { showScenarioMissing(formHost, () => loadDrawers(true)); return; }
           const person = { birth: getSelfBirth() };
           const date = todayStr();
           const drawers = ['present', 'collab', 'decide', 'focus'].map((key) => {
@@ -3127,8 +3133,11 @@ function renderToday() {
           });
           const school = workDetailContext({ person, date, scenarioPack, mode: 'school' });
           drawers.push({ key: 'school', doText: school.workDo, avoidText: school.workAvoid });
+          formHost.replaceChildren();
           mountWork(drawers);
+          if (retried) focusScreen();
         }, () => mountWork(null));
+        loadDrawers();
       } else {
         mountWork(null);
       }
@@ -5534,6 +5543,7 @@ function reportReviewSection() {
  */
 function renderReportArchive() {
   const wrap = el('section', 'stack');
+  Promise.resolve().then(scrollToTop); // after the route mounts: do not keep the previous screen's scroll
   const latest = latestReport();
   const answers = storedAnswers(latest);
 
@@ -9045,6 +9055,15 @@ function parseQuery(queryStr) {
  * 하루 고정은 `ritualStore.setRitual` 이 소유한다(이미 있으면 덮어쓰지 않는다 = 재선택 불가).
  * 팩 404 → `#/today` 로 되돌린다(막다른 길 0).
  */
+/** The pressed button is gone after a view swap: hand keyboard focus to the new heading. */
+function focusResultHeading(heading) {
+  if (!heading?.focus || document.activeElement !== document.body) return;
+  heading.setAttribute('tabindex', '-1');
+  heading.style.outline = 'none';
+  scrollToTop();
+  heading.focus({ preventScroll: true });
+}
+
 function renderRitual(q) {
   // 0449 §5-3: 같은 날 카드 둘 금지. 이미 고른 리추얼은 13c 로 다시 볼 수 있다.
   if (homeTodayDone() && !(getRitual(todayStr())?.picked)) {
@@ -9064,6 +9083,7 @@ function renderRitual(q) {
       const lines = Array.isArray(card.lines) && card.lines.length ? card.lines : [''];
       const line = lines[drawLine(birth, date, card.id, slot, lines.length)];
       mountRitualCard(wrap, { name: card.name, line }, { onContinue: toToday });
+      focusResultHeading(wrap.querySelector?.('h1'));
     };
     const done = getRitual(date);
     // ★13f — 두 사람의 카드(상대 대기). **서버 무접촉**(결정 B): 상대 카드를 그리지 않는다.

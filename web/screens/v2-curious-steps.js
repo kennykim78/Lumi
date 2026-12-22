@@ -23,7 +23,7 @@ import { saveCallName, callNameOf } from '../callName.js';
 /* ★궁합 면이 넘긴 상대 — 왕복 손(메모리만 · 0336 §2-2 ①). */
 import { heldPartner } from '../v2CoupleHold.js';
 import { signal0KeyOf } from '../v2CuriousKeys.js';
-import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles } from './v2-skeleton-bits.js';
+import { SKELETON_ATTR, STEP_ATTR, line, targetForm, backButton, ensureV2Styles, focusStepHeading } from './v2-skeleton-bits.js';
 /* ★돌아갈 자리 — 문의 표가 든다(궁합 면 주소). */
 import { DOORS } from './v2-door.js';
 /* ★사람 상세에서 열었다는 표지(0394 §2-5) — 입구 갈래 모듈이 든다. */
@@ -129,6 +129,7 @@ export function renderV2CuriousSteps(when) {
       const trace = judgeToday(who, {});
       const s0 = curiousSignal0(pack, trace);
       /* ★★**한 줄 화면**(컴프 7f) — 입력 칸과 **다른 장**이다 ⇒ 결과가 서면 칸을 숨긴다(보드 `24ea57f` 꼴). */
+      const keyed = !!document.activeElement && !!form.contains?.(document.activeElement);
       form.hidden = true;
       out.replaceChildren();
 
@@ -154,6 +155,13 @@ export function renderV2CuriousSteps(when) {
         toCouple.textContent = t('v2steps.curiousBack');
         toCouple.addEventListener('click', () => { location.hash = backHash; });
         out.appendChild(toCouple);
+      }
+
+      /* Keyboard: the form that had focus is hidden, so focus moves to the result line. */
+      if (keyed) {
+        const result = step.querySelector('.v2-step__signal0');
+        focusStepHeading(result);
+        result?.scrollIntoView?.({ block: 'nearest' });
       }
     });
   };

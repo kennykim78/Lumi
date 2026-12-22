@@ -16,6 +16,11 @@
 .entry-today__view:disabled, .entry-couple__view:disabled, .entry-group__start:disabled { opacity: .45; cursor: default; }
 .entry-couple__tabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--space-sm); }
 .entry-couple__tab { word-break: keep-all; padding: var(--space-sm) var(--space-md); min-height: 44px; border-radius: var(--v2-radius-pill); border: 1px solid var(--v2-line-default); background: var(--v2-surface-card); color: inherit; font: inherit; }
+/* 360px class: one row, a long label wraps inside its own tab instead of stacking three rows. */
+@media (min-width: 301px) {
+  .entry-couple__tabs { display: grid; grid-template-columns: max-content minmax(0, max-content) max-content; justify-content: center; }
+  .entry-couple__tabs .entry-couple__tab { padding-inline: var(--space-sm); }
+}
 .entry-couple__tab[aria-pressed="true"] { background: var(--v2-accent-soft); border-color: var(--v2-accent-line-active); font-weight: 600; }
 .entry-couple__dice { align-self: center; border: 0; background: none; color: inherit; font: inherit; }
 .entry-couple__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); align-items: start; max-width: 260px; width: 100%; align-self: center; }
