@@ -15,6 +15,9 @@
 .play-root .mind .how { display: flex; flex-direction: column; gap: 14px; }
 .play-root .mind .how li { display: flex; align-items: center; gap: 14px; }
 .play-root .mind .how li > span:first-child { flex: none; display: flex; }
+.play-root .mind .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }
+.play-root .mind .how li:nth-child(2) svg { animation-delay: 1s; }
+.play-root .mind .how li:nth-child(3) svg { animation-delay: 2s; }
 
 /* The chosen answer (frames 147, 149) and the chosen friend (frame 151). */
 .play-root .mind .pics [aria-pressed="true"], .play-root .mind .names [aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }

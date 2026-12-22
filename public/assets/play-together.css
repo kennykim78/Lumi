@@ -8,6 +8,9 @@
 .play-root .together .how { display: flex; flex-direction: column; gap: 14px; }
 .play-root .together .how li { display: flex; align-items: center; gap: 14px; }
 .play-root .together .how li > span:first-child { flex: none; }
+.play-root .together .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }
+.play-root .together .how li:nth-child(2) svg { animation-delay: 1s; }
+.play-root .together .how li:nth-child(3) svg { animation-delay: 2s; }
 
 /* First vote (frame 159). */
 .play-root .together .h h3 { white-space: pre-line; }

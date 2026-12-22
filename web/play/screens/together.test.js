@@ -213,3 +213,9 @@ test('no words in the code, no hex colours', () => {
   assert.equal(/[가-힣]/.test(code.replace(/0xac00/g, '')), false);
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(read('../../../public/assets/play-together.css').replace(/\/\*[\s\S]*?\*\//g, '')), false);
 });
+
+test('the icons of the rules sheet nudge one after another, as in the mockup', () => {
+  const css = read('../../../public/assets/play-together.css');
+  assert.ok(css.includes('.play-root .together .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }'));
+  for (const [row, delay] of [[2, '1s'], [3, '2s']]) assert.ok(css.includes(`.how li:nth-child(${row}) svg { animation-delay: ${delay}; }`));
+});

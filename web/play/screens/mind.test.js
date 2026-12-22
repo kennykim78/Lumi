@@ -313,3 +313,9 @@ test('no words or colours in the code; the style uses known tokens', () => {
   const known = read('../../../public/assets/play-tokens.css') + css;
   for (const [, name] of (css + read('./mind.js')).matchAll(/var\((--[\w-]+)\)/g)) assert.ok(known.includes(`${name}:`), name);
 });
+
+test('the icons of the rules sheet nudge one after another, as in the mockup', () => {
+  const css = read('../../../public/assets/play-mind.css');
+  assert.ok(css.includes('.play-root .mind .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }'));
+  for (const [row, delay] of [[2, '1s'], [3, '2s']]) assert.ok(css.includes(`.how li:nth-child(${row}) svg { animation-delay: ${delay}; }`));
+});
