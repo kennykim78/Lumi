@@ -400,11 +400,26 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     });
   }
 
+  /* delta is the net of the round: one player may have taken the stars too. */
+  const lostToCloud = ({ starsTo, cloudTo, delta, prizes }) =>
+    (cloudTo === starsTo ? sum(prizes, 'star') : 0) - (delta[cloudTo] ?? 0);
+
+  /** Who took what, for the last line of a round in which only some cards were the same. */
+  function takenSentences(entry) {
+    const { starsTo, cloudTo } = entry;
+    const lines = [];
+    if (starsTo !== null) lines.push(t('final.star', { name: name(starsTo), n: sum(entry.prizes, 'star') }));
+    if (cloudTo !== null) {
+      const lost = lostToCloud(entry);
+      lines.push(t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(cloudTo), k: lost }));
+    }
+    return lines;
+  }
+
   /* Frame 100. */
   function showCloud(entry, extra, back) {
     const { starsTo, cloudTo, delta } = entry;
-    /* delta is the net of the round: one player may have taken the stars too. */
-    const lost = (cloudTo === starsTo ? sum(entry.prizes, 'star') : 0) - (delta[cloudTo] ?? 0);
+    const lost = lostToCloud(entry);
     resultScreen({
       art: rainArt(cloudTo),
       mood: 'nc-shut',
@@ -430,7 +445,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     }
     let sub = '';
     if (entry.clashed.length === seats.length) sub = t('final.allOut');
-    else if (entry.clashed.length) sub = clashSentence(entry.clashed);
+    else if (entry.clashed.length) sub = [clashSentence(entry.clashed), ...takenSentences(entry)].join(' ');
     else if (entry.starsTo !== null) {
       /* The card sentence has no name: it fits only when the title names the same player. */
       sub = winners.length === 1 && winners[0] === entry.starsTo
