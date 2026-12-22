@@ -3,6 +3,7 @@
 import { dayTargets, drawClue, morning, resolveVote } from '../rules/mafia.js';
 import { face } from '../art/base.js';
 import { showDrum } from './drum.js';
+import { focusIfLost } from './hold.js';
 import { CLUE_ART, doubtArt, goneScene, outArt, pairArt, safeScene, savedScene, trustArt } from './mafia-day-art.js';
 
 /* Which lines of the `day-out` bucket fit whom, by number. */
@@ -83,7 +84,10 @@ export function openDay(kit, start, { onNight, onOver }) {
       if (!clue) return;
       const again = button(screen, 'quiet', t('clue.again'), () => {
         again.remove();
-        add(body, clueBox());
+        const box = clueBox();
+        add(body, box);
+        box.setAttribute('tabindex', '-1');
+        focusIfLost(doc, box);
       });
       add(foot, again);
     }, place);

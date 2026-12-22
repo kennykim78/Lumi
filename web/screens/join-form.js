@@ -360,7 +360,11 @@ export function mountJoinForm(container, ctx, handlers = {}) {
     }
   }
   if (doneBtn && typeof handlers.onPassDone === 'function') {
-    doneBtn.addEventListener('click', () => handlers.onPassDone());
+    doneBtn.addEventListener('click', () => {
+      // A typed, unsent person is handed over so that "done" does not drop them.
+      const typed = !!(birthInput?.value.trim() || nickInput?.value.trim());
+      handlers.onPassDone(typed);
+    });
   }
   return api;
 }

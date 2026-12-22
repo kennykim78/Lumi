@@ -411,7 +411,7 @@ test('B1 ★호스트 19a → 게스트 19b · 19c → 호스트 해금(토스�
     assert.ok((await text(G.page, '[data-role="roomChip"]'))[0].includes(KO.v2steps.namePlaceholder), '★19b 방 칩 = 호스트 자리 이름');
     await G.page.fill('#v2r-guest', '19940302');
     await G.page.fill('#v2r-guest-name', '가나');
-    await G.page.click('[data-role="enter"]');
+    await G.page.press('#v2r-guest-name', 'Enter'); // Enter sends, like the group form
     await G.page.waitForSelector('[data-room-state="steps"] .v2-steps__face-start');
     assert.equal(await count(G.page, KO.v2steps.storageNote), 0, '★19c DOM 에 storageNote 글자');
     assert.equal(await count(G.page, KO.party.ttlNotice), 1, '★19c DOM 에 ttlNotice 가 하나가 아니다');

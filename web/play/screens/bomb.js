@@ -7,6 +7,7 @@ import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { keepAwake } from './awake.js';
+import { focusIfLost } from './hold.js';
 
 /* The demo of frame 24: 16 s loop, slow until 6 s, fast until 10 s, slow again until 16 s. */
 export const DEMO_PACE = Object.freeze({ fastAt: Object.freeze([6000, 6000]), fastFor: Object.freeze([4000, 4000]) });
@@ -340,8 +341,10 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         add(body, art, head(t('boom.head', { name: name(loser) }), sub));
         if (!penaltyPack) return void add(foot, button(screen, 'btn', t('penalty.done'), showPath));
         const showPenalty = () => {
-          add(body, el('p', 'say', penalty));
+          const said = el('p', 'say', penalty);
+          add(body, said);
           foot.replaceChildren(button(screen, 'btn', t('penalty.done'), showPath));
+          return said;
         };
         if (penalty) return void showPenalty();
         const drawButton = button(screen, 'btn', t('penalty.draw', { name: name(loser) }), () => {
@@ -349,7 +352,9 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
           const [item] = draw.pick(1);
           draw.mark(item);
           penalty = item.text;
-          showPenalty();
+          const said = showPenalty();
+          said.setAttribute('tabindex', '-1'); // the pressed button is gone: move to the text so it is read out
+          focusIfLost(doc, said);
         });
         add(foot, drawButton, button(screen, 'quiet', t('penalty.none'), showPath));
       },

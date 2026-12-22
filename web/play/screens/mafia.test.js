@@ -373,6 +373,7 @@ test('the same person twice, and the clue again', () => {
   s.tap('단서를 다시 볼게요');
   assert.equal(s.text(s.cls('clue')[0]), clue);
   assert.equal(s.foot(), '');
+  assert.equal(Node.focused, s.cls('clue')[0], 'focus moves to the clue');
   s.tap(names[1]);
   const chosen = s.cls('name')[0], before = JSON.stringify([chosen.attrs, chosen.className]);
   s.tap(names[1]);
