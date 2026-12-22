@@ -155,7 +155,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
       games.decide = play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
     }
     if (mindPack && parts) {
-      games.mindMatch = play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, onDecide: decide(setup) }));
+      games.mindMatch = play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));
     }
     if (mafiaPack && parts) games.mafia = play(openMafia, () => ({ pack: mafiaPack, parts }));
     if (idealPack && parts) {

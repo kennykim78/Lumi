@@ -11,6 +11,25 @@ import { equal, icon, party, spotlight } from '../art/mind.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
 
 const BUCKETS = ['inner', 'seen', 'if', 'likes', 'number'];
+/* Frame 5's answers (lobby MOODS). Anything else, 'auto' included, prefers nothing. */
+const MOOD_BUCKETS = { fun: ['likes', 'number'], tease: ['seen', 'if'], heart: ['inner', 'if'] };
+
+/**
+ * `count` questions, at least half of them (rounded up) from the mood's buckets. A preference only: the pool is
+ * many times the session, nothing outside `count` is marked, and the draw's own order is kept.
+ */
+export function pickForMood(draw, mood, count) {
+  const liked = MOOD_BUCKETS[mood];
+  if (!liked) return draw.pick(count);
+  const pool = draw.pick(count * 6);
+  const half = Math.ceil(count / 2);
+  const take = new Set([
+    ...pool.filter(item => liked.includes(item.bucket)).slice(0, half),
+    ...pool.filter(item => !liked.includes(item.bucket)).slice(0, count - half),
+  ]);
+  for (const item of pool) if (take.size < count) take.add(item);
+  return pool.filter(item => take.has(item));
+}
 
 /** The question buckets of this game: romance and close-friend ones only with their flags. */
 export function bucketsOf(pack, close, flags = {}) {
@@ -54,7 +73,7 @@ function ensureStyles(doc) {
  * @param {() => void} [options.onOtherGame]
  * @param {object} [options.storage] for the seen list; the phone's by default
  */
-export function openMind({ shell, pack, close = null, parts, players, order = null, flags = {},
+export function openMind({ shell, pack, close = null, parts, players, order = null, flags = {}, mood = null,
   ending = {}, onBack = null, onDecide = null, onOtherGame, random = Math.random, storage, doc = document }) {
   if (players.length < PLAYERS.min || players.length > PLAYERS.max) throw new RangeError('play mind: 2 to 8 players');
   const words = { ...pack.ui.label, ...pack.ui.sentence };
@@ -147,7 +166,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       pack: { game: pack.game, buckets }, buckets: Object.keys(buckets), storage,
       seed: Math.floor(random() * 0xffffffff), romance: flags.v2PlayRomance === true,
     });
-    drawn_ = draw.pick(players.length);
+    drawn_ = pickForMood(draw, mood, players.length);
     state = createGame({
       players: seats,
       questions: drawn_.map(entry => ({ kind: entry.bucket, id: entry.n })),
