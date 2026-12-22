@@ -5,7 +5,7 @@
   padding-bottom: calc(var(--space-3xl) + 56px + env(safe-area-inset-bottom));
 }
 .meet-calendar__nav { display: flex; align-items: center; gap: var(--v2-gap-8); margin-block: var(--v2-gap-16); }
-.meet-calendar__month { flex: 1; text-align: center; min-width: 0; white-space: nowrap; font-size: var(--v2-text-head-size); }
+.meet-calendar__month { flex: 1; text-align: center; min-width: 0; font-size: var(--v2-text-head-size); }
 .meet-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-xs); }
 .meet-calendar__weekday { text-align: center; color: var(--v2-ink-secondary); white-space: nowrap; }
 .meet-calendar__day {

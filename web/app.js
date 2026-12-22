@@ -3521,7 +3521,7 @@ function openShareSheet({ situation, partnerName, score }) {
   const close = () => {
     if (closed) return;
     closed = true;
-    host.remove();
+    api.close();
     document.removeEventListener('keydown', onKey);
   };
   const onKey = (e) => {
@@ -3809,6 +3809,9 @@ function restoreAfterAutoSwap(scrollBefore, heading) {
 async function softRevealFull(room, resultSlot, situation, opts = {}) {
   // 전환 전 상태 캡처 — replaceChildren 이 일어나기 **전**이어야 한다.
   const scrollBefore = Math.round(window.scrollY);
+  /* The packs load late: draw only if the screen that asked is still the one on display. */
+  const waiting = resultSlot.firstChild;
+  const left = () => !resultSlot.isConnected || resultSlot.firstChild !== waiting;
   const people = peopleFromRaw(room.members || []);
   let selfP = people.find((p) => p.id === room.hostId) || people[0];
   let partnerP = people.find((p) => selfP && p.id !== selfP.id) || people[1];
@@ -3824,6 +3827,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
   const pack = await loadPack(getLanguage(), 'chemistry');
   const enginePack = { chemistry: Array.isArray(pack) ? pack : [] };
   const axesPack = await loadRelationAxesPack(getLanguage());
+  if (left()) return;
   const ctx = todayStr();
   const sortedKey = [selfP.id, partnerP.id].sort().join('|');
   // WAVE B: 소프트잠금 해금도 situation 반영(캐시 키·엔진 인자) — renderCouple 과 동일 차등.
@@ -3852,6 +3856,7 @@ async function softRevealFull(room, resultSlot, situation, opts = {}) {
       partnerName: partnerP.nickname,
       signals: friendMentSignals(selfP, partnerP, ctx, pairwise.score), // O6: 행동 카드 조건 셀 신호
     });
+    if (left()) return;
     // ★③ A안(2026-07-29) — bond 도 컴프 6d 크롬(room-unlock)을 쓴다. **크롬만 공유**하고
     //   본문은 슬롯에 우정 섹션을 주입한다(모듈 안에 bond 전용 분기 0).
     //   왜: 이전엔 여기서 resultSlot 을 우정 섹션으로 통째 교체해 back 을 소유한 6c 모듈이 사라졌고,
