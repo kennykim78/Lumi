@@ -155,8 +155,8 @@ const STYLES = `
 .v2-talk__cards small { color:var(--color-text-muted); font-size:12px; }
 .v2-talk__switch { display:flex; flex-direction:column; gap:8px; }
 .v2-talk__switch > p { text-align:center; color:var(--color-text-muted); font-size:13px; }
-.v2-talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.v2-talk__tones button { min-width:0; padding:6px 2px; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); font-size:14px; }
+.v2-talk__tones { display:flex; flex-wrap:wrap; gap:6px; }
+.v2-talk__tones button { flex:1 1 44px; min-width:max-content; padding:6px 2px; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); font-size:14px; }
 .v2-talk .v2-talk__tones button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }
 .v2-talk__result [data-block="answer"] h2 { color:var(--color-text-muted); font-size:13px; font-weight:400; }
 .v2-talk__result [data-block="answer"] p { font-size:21px; font-weight:700; line-height:1.45; }

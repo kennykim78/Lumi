@@ -192,7 +192,7 @@
 .play-root .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
 .play-root .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
 .play-root .rows { display: flex; flex-direction: column; }
-.play-root .rows li { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.play-root .rows li { display: grid; grid-template-columns: clamp(44px, calc(90px - 2em), 60px) 1fr auto; gap: clamp(6px, calc(40px - 2em), 10px); align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
 .play-root .rows li:first-child { border-top: 0; padding-top: 0; }
 .play-root .rows li:last-child { padding-bottom: 0; }
 .play-root .rows .pic { display: flex; justify-content: center; align-items: center; }
@@ -204,7 +204,7 @@
 .play-root .rows .pic--two svg { margin: 0 -4px; }
 .play-root .privy small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .say { padding: 14px; border-radius: 16px; background: var(--a-t); font-size: 17px; line-height: 26px; font-weight: 600; text-align: center; }
-.play-root .luck { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.play-root .luck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 8px; }
 .play-root .luck > span { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--sunken); font-size: 13px; line-height: 18px; color: var(--muted); }
 .play-root .luck b { display: block; color: var(--text); font-size: 15px; line-height: 21px; font-weight: 600; }
 .play-root .luck i { flex: none; width: 2.16em; height: 2.16em; border-radius: 50%; background: var(--illus-number-frame); font-style: normal; font-weight: 700; color: var(--b-i); text-align: center; line-height: 2.16em; }
@@ -219,6 +219,7 @@
   .play-root .head { flex-wrap: wrap; row-gap: 6px; }
   .play-root .head h2:not(:last-child) { order: 1; flex-basis: 100%; }
   .play-root .head .tag { margin-left: auto; }
+  .play-root .rows li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 6px; }
 }
 
 /* The room's entry button while the play is loading; outside .play-root, which is not there yet. */

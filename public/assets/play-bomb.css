@@ -69,7 +69,7 @@
 .play-root .box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
 .play-root .box > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 26px; font-weight: 600; }
 .play-root .box h5 { margin: 4px 0 -4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--party-ink); }
-.play-root .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.play-root .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), 1fr)); gap: 8px; }
 .play-root .stats > span { display: flex; flex-direction: column; align-items: center; padding: 10px 2px 8px; border-radius: 16px; background: var(--b-t); font-size: 13px; line-height: 18px; color: var(--muted); text-align: center; }
 .play-root .stats b { font-size: 21px; line-height: 28px; font-weight: 700; color: var(--b-i); font-variant-numeric: tabular-nums; }
 .play-root .stats em { font-style: normal; }
@@ -81,7 +81,7 @@
 .play-root .bars b { font-weight: 600; }
 .play-root .bars em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .play-root .rows { display: flex; flex-direction: column; }
-.play-root .rows li { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.play-root .rows li { display: grid; grid-template-columns: clamp(44px, calc(90px - 2em), 60px) 1fr auto; gap: clamp(6px, calc(40px - 2em), 10px); align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
 .play-root .rows li:first-child { border-top: 0; padding-top: 0; }
 .play-root .rows li:last-child { padding-bottom: 0; }
 .play-root .rows .pic { display: flex; justify-content: center; align-items: center; }
@@ -105,7 +105,8 @@
 .play-root .bm-who { flex: 0 1 auto; min-width: 0; max-width: 60%; }
 .play-root .bm-who > span:first-child { flex: none; }
 .play-root .bm-who > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr 36px; }
+.play-root .bars.bm-bars > div { grid-template-columns: 34px 72px 1fr minmax(36px, max-content); }
+.play-root .bm-bars em, .play-root .flow b { white-space: nowrap; }
 .play-root .bm-bars b { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 300px) {
   .play-root .bm-who { max-width: 40%; }
