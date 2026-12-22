@@ -3,6 +3,30 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "            copyWithFeedback(event.currentTarget, ctx.signal.ment);\n",
+        "            const box = event.currentTarget.parentElement;\n            copyToClipboard(ctx.signal.ment).then((ok) => {\n              if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();\n              if (ok) return toast(t('signal.action.copied'));\n              // Shown in place: the failure text is too long for the two-line toast at 240px.\n              const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));\n              note.setAttribute('role', 'alert');\n              box.after(note);\n            });\n"
+      ],
+      [
+        "/* Copy a ment and say whether it worked. Focus stays on the button. */\nfunction copyWithFeedback(button, text) {\n  const box = button.parentElement; // read now: currentTarget is gone once the copy resolves\n  copyToClipboard(text).then((ok) => {\n    if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();\n    if (ok) return toast(t('signal.action.copied'));\n    // Shown in place: the failure text is too long for the two-line toast at 240px.\n    const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));\n    note.setAttribute('role', 'alert');\n    box.after(note);\n  });\n}\n\n",
+        ""
+      ],
+      [
+        "        onCopyMent: (event) => {\n          copyWithFeedback(event.currentTarget, friendCtx._mentCopy);\n",
+        "        onCopyMent: () => {\n          copyToClipboard(friendCtx._mentCopy);\n"
+      ],
+      [
+        "      onCopyMent: (event) => {\n        copyWithFeedback(event.currentTarget, friendCtx._mentCopy);\n",
+        "      onCopyMent: () => {\n        copyToClipboard(friendCtx._mentCopy);\n"
+      ],
+      [
+        "        onCopyMent: (event) => {\n          copyWithFeedback(event.currentTarget, todayCtx._mentCopy);\n",
+        "        onCopyMent: () => {\n          copyToClipboard(todayCtx._mentCopy);\n"
+      ],
+      [
+        "        onCopyMent: (event) => {\n          copyWithFeedback(event.currentTarget, workCtx._mentCopy);\n",
+        "        onCopyMent: () => {\n          copyToClipboard(workCtx._mentCopy);\n"
+      ],
+      [
         "            const box = event.currentTarget.parentElement;\n            copyToClipboard(ctx.signal.ment).then((ok) => {\n              if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();\n              if (ok) return toast(t('signal.action.copied'));\n              // Shown in place: the failure text is too long for the two-line toast at 240px.\n              const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));\n              note.setAttribute('role', 'alert');\n              box.after(note);\n            });\n",
         "            copyToClipboard(ctx.signal.ment);\n"
       ],
@@ -363,7 +387,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "a87375566e0f579c4beaaf95d03767a87ddb2d53cfa525ee023904765d281b68"
+    "afterSha256": "dacc652271f8e266d64e3d99b87226273c0f85246334e2573b4d195f731adafe"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",

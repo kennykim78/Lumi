@@ -2935,8 +2935,8 @@ function renderToday() {
       resultSlot.replaceChildren(moduleEl);
       mountWork(moduleEl, workCtx, {
         onBack: rv.back,
-        onCopyMent: () => {
-          copyToClipboard(workCtx._mentCopy);
+        onCopyMent: (event) => {
+          copyWithFeedback(event.currentTarget, workCtx._mentCopy);
           track('action_ment_copy', { category: 'work' });
         },
         onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
@@ -3014,8 +3014,8 @@ function renderToday() {
       resultSlot.replaceChildren(moduleEl);
       mountToday(moduleEl, todayCtx, {
         onBack: rv.back,
-        onCopyMent: () => {
-          copyToClipboard(todayCtx._mentCopy);
+        onCopyMent: (event) => {
+          copyWithFeedback(event.currentTarget, todayCtx._mentCopy);
           track('action_ment_copy', { category: 'bored' });
         },
         onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
@@ -3968,8 +3968,8 @@ async function revealCoupleEntry({
     };
     const friendHandlers = {
       onBack: rv.back,
-      onCopyMent: () => {
-        copyToClipboard(friendCtx._mentCopy);
+      onCopyMent: (event) => {
+        copyWithFeedback(event.currentTarget, friendCtx._mentCopy);
         track('action_ment_copy', { category: 'friend' });
       },
     };
@@ -4612,8 +4612,8 @@ function renderCouple(query = {}) {
       const friendMountCtx = { ...friendCtx, reportCtaLabel: friendCtx.reportCtaLabel };
       const friendHandlers = {
         onBack: rv.back,
-        onCopyMent: () => {
-          copyToClipboard(friendCtx._mentCopy);
+        onCopyMent: (event) => {
+          copyWithFeedback(event.currentTarget, friendCtx._mentCopy);
           track('action_ment_copy', { category: 'friend' });
         },
         onSummon: () => { location.hash = '#/party'; },
@@ -7214,6 +7214,19 @@ function personDeleteSection(id) {
   return section;
 }
 
+/* Copy a ment and say whether it worked. Focus stays on the button. */
+function copyWithFeedback(button, text) {
+  const box = button.parentElement; // read now: currentTarget is gone once the copy resolves
+  copyToClipboard(text).then((ok) => {
+    if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();
+    if (ok) return toast(t('signal.action.copied'));
+    // Shown in place: the failure text is too long for the two-line toast at 240px.
+    const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));
+    note.setAttribute('role', 'alert');
+    box.after(note);
+  });
+}
+
 /* R3 개정3 묶음2 step3 — people-detail.js(컴프 4d) 바인드 모듈이 self 있을 때의 해피패스
  * (헤더·오늘신호·스파크·모임·생년안내·CTA)를 소유. comp 미정의 상태(self 없음)는 100% 기존
  * 경로 그대로(모듈 미사용) — 사다리 잠금 표시·완성초대·성향태그는 self 유무 무관 모듈 "아래"에
@@ -7302,15 +7315,7 @@ function renderPersonDetail(id) {
         },
         onCopyMent: (event) => {
           if (ctx.signal && ctx.signal.tier === 'full' && ctx.signal.ment) {
-            const box = event.currentTarget.parentElement;
-            copyToClipboard(ctx.signal.ment).then((ok) => {
-              if (box.nextElementSibling?.matches('.form-note')) box.nextElementSibling.remove();
-              if (ok) return toast(t('signal.action.copied'));
-              // Shown in place: the failure text is too long for the two-line toast at 240px.
-              const note = el('p', 'form-note', t('v2friendtalk.copyFailed'));
-              note.setAttribute('role', 'alert');
-              box.after(note);
-            });
+            copyWithFeedback(event.currentTarget, ctx.signal.ment);
             track('action_ment_copy', { category: fresh.relation === 'work' ? 'work' : 'friend' });
           }
         },
