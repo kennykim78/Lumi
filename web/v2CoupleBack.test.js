@@ -264,6 +264,37 @@ test('K4 browser Back from a couple step returns to the form with the input kept
     { hash: COUPLE_HASH, form: true, kept: TARGET.birth.replace(/-/g, '.'), steps: 0 });
 });
 
+test('K5 friend chat: the chat back button keeps keyboard focus', OPTS, async () => {
+  const { chromium } = await import('playwright');
+  const { server, base } = await serve();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, locale: 'ko-KR', reducedMotion: 'reduce', serviceWorkers: 'block' });
+    await ctx.addInitScript(() => {
+      for (const [k, v] of Object.entries({ introSeen: '1', ageConfirmed: '1', lang: 'ko', selfBirth: '1990-05-17' })) localStorage.setItem('lumi:' + k, v);
+      localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2FriendTalk: true, v2Category4: true, v2EntryScreens: true }));
+    });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    await page.goto(`${base}/public/index.html#/couple`);
+    const head = '.v2-steps--couple .v2-steps__head .v2-steps__back';
+    const chatBack = '.v2-friend-talk__bar .v2-steps__back';
+    await page.click('.entry-couple__choice[data-face="friend"]');
+    await page.fill('.v2-skeleton__target-input', '19950321');
+    await page.click('.v2-skeleton__go');
+    await page.waitForSelector(chatBack);
+    assert.equal(await vis(page, head), 0);
+    await page.focus(chatBack);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(chatBack, { state: 'detached' });
+    assert.equal(await page.evaluate((s) => document.activeElement?.matches(s), head), true, 'focus after the chat back button');
+    await ctx.close();
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});
+
 test('Q1 ★★상대 보기 — 결과에서 입력 칸 안 보임 · 「궁합 걸음으로」 = 단추(7f 글자) → 궁합 면', OPTS, async () => {
   const { curious } = await walkAll();
   assert.equal(curious.result.form, false, '★결과 화면에 입력 칸이 같이 서 있다');

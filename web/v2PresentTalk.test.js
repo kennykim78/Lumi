@@ -94,8 +94,11 @@ test('tone sits above the text it changes and reorders it; will is kept', async 
   press(root, 'tone-short');
   assert.equal(act(root, 'tone-short').getAttribute('aria-pressed'), 'true');
   assert.equal(blocks(root)[1], 'todo'); assert.ok(words(root).includes(frame['tone.short.last']));
+  act(root, 'will').focus();
   press(root, 'will');
   assert.equal(act(root, 'will').textContent, frame.willDone); assert.equal(saved().will, true);
+  // The pressed button is now disabled: keyboard focus moves on instead of dropping to the page.
+  assert.equal(document.activeElement, act(root, 'again'));
 });
 
 test('reading again changes only the worry, never the slip', async () => {
