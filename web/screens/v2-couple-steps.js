@@ -641,7 +641,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   /* ★★상대가 정해진 뒤의 길 하나 — 폼 제출과 주입(?p= · 두 사람 방)이 **같은 손**을 쓴다(0364 §3 DD 상대 주입).
      them = judgeCouple 이 받는 꼴(partnerOf · partnerFromSaved) · labels = 틀 라벨(나 · 상대). ⛔이 안에서 저장하는 것은
      액션 키(picks · 장면)뿐이다 — 앞 판 그대로. 덱 시드 · 액션 키의 상대 자리 = them.birth(저장 양력 · 사람 id · L4 와 같은 규칙). */
-  const begin = (them, labels) => {
+  const begin = (them, labels, retried = false) => {
     const targetBirth = them.birth;
     current = them;                                     // ★「상대의 오늘 보기 ›」가 넘길 상대(메모리만 · 0336 §2-2 ①)
     currentName = labels.them;
@@ -668,9 +668,11 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           const go = form.hidden ? null : form.querySelector('.v2-skeleton__go');
           if (go) { go.focus({ preventScroll: true }); go.click(); return; }
           resumed = again;
-          begin(them, labels);
+          begin(them, labels, true);
         });
         steps.replaceChildren(missing, retry);
+        /* The pressed retry button is gone: with the form hidden, focus goes to the new one. */
+        if (retried) retry.focus({ preventScroll: true });
         retry.scrollIntoView?.({ block: 'center' });
         return;
       }
@@ -769,7 +771,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             ...(!room && calendarPair && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
               ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,
                 calculate: calendarPair.createMeetCalculator({ person, them, pack, altPack, pairId }) }) } : {}) });
-          if (fromForm || fromPicker) {
+          if (fromForm || fromPicker || retried) {
             const heading = ['.v2-today-result__heading', '.v2-step__q']
               .flatMap((sel) => Array.from(steps.querySelectorAll?.(sel) || []))
               .find((node) => !node.closest?.('[hidden]'));
@@ -871,7 +873,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       if (entryEnabled) { draw(entry.face); return; }
       if (resumeFace !== undefined) { draw(resumeFace); return; }
       picker.hidden = false;
-      if (fromForm && !room) focusStepHeading(q);
+      if ((fromForm && !room) || retried) focusStepHeading(q);
       /* ★방 안 — 관계 고르기가 선 순간을 알린다(해금 자동 전환: 위치 → 포커스(질문 줄) → 토스트 · 19d · 19d-2).
          포커스 착지는 실제 질문 줄이어야 한다(tabindex -1 · 비포커스 요소면 focus 가 조용히 실패한다). */
       if (room) {
