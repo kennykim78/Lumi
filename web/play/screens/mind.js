@@ -7,7 +7,7 @@ import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, o
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
-import { equal, icon, party, spotlight } from '../art/mind.js';
+import { answers, equal, icon, party, spotlight } from '../art/mind.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
 import { openSheet } from './sheet.js';
 
@@ -213,6 +213,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     const box = el('div', 'pics pics--2');
     const go = button(screen, 'btn', label, () => send(picked));
     go.disabled = true;
+    const pictures = answers(question.kind, question.id);
     const tiles = item(question).options.map((text, i) => {
       const tile = button(screen, '', '', () => {
         picked = i;
@@ -220,6 +221,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         go.disabled = false;
       });
       tile.setAttribute('aria-pressed', 'false');
+      if (pictures) tile.innerHTML = pictures[i];
       add(tile, el('span', '', text));
       add(box, tile);
       return tile;

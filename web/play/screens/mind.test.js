@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
 import { bucketsOf, openMind } from './mind.js';
+import { answers } from '../art/mind.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -318,4 +319,23 @@ test('the icons of the rules sheet nudge one after another, as in the mockup', (
   const css = read('../../../public/assets/play-mind.css');
   assert.ok(css.includes('.play-root .mind .how svg { flex: none; animation: play-nudge 6s ease-in-out infinite; }'));
   for (const [row, delay] of [[2, '1s'], [3, '2s']]) assert.ok(css.includes(`.how li:nth-child(${row}) svg { animation-delay: ${delay}; }`));
+});
+
+test('frames 147 and 149: the answers of a drawn question carry the same pictures when hiding and guessing', () => {
+  const [only, other] = pack.buckets.inner.items;
+  const two = { ...pack, buckets: { inner: { ...pack.buckets.inner, items: [only, other] } } };
+  const started = seed => {
+    const s = open({ count: 2, pack: two, random: () => seed });
+    s.tap(pack.ui.label['start.button']);
+    s.next();
+    return s;
+  };
+  const s = Array.from({ length: 20 }, (_, i) => started(i / 20)).find(game => game.heading() === only.text);
+  assert.ok(s, 'a seed that asks question 1 first');
+  const pictures = () => s.options().map(tile => tile.innerHTML);
+  const hidden = pictures();
+  assert.deepEqual(hidden, answers('inner', 1));
+  hide(s, 0);
+  s.next();
+  assert.deepEqual(pictures(), hidden);
 });
