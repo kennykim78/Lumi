@@ -443,6 +443,32 @@ test('board lenses: a date that cannot be a birth date is refused under its row'
   }
 });
 
+test('board lenses: an edit while the packs load drops the old answer', { skip: noBrowser, timeout: 120000 }, async () => {
+  const s = await boardPage();
+  const { page } = s;
+  try {
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route('**/_v2/board.json', async (route) => { await held; await route.continue(); });
+    await page.fill('#v2b-member1', '19920304');
+    await page.fill('#v2b-member2', '19881111');
+    await page.fill('#v2b-name1', 'mina');
+    await page.click('.v2-skeleton__go');
+    await page.fill('#v2b-name1', 'jun');
+    const answered = page.waitForResponse((r) => r.url().includes('_v2/board.json'));
+    release();
+    await answered;
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator('.v2-board__ask').count(), 0, 'no result for the old names');
+    await page.click('.v2-skeleton__go');
+    await page.waitForSelector('.v2-board__ask');
+    assert.match(await page.locator('.v2-board__faces').textContent(), /jun/);
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});
+
 test('board lenses: two people born on the same day keep their own names', { skip: noBrowser, timeout: 120000 }, async () => {
   const s = await boardPage();
   const { page } = s;

@@ -449,7 +449,8 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     return row;
   }
 
-  const topGain = entry => seats.reduce((best, seat) => (entry.points[seat] > entry.points[best] ? seat : best), seats[0]);
+  /* No one is highlighted when no one gained. */
+  const topGain = entry => seats.reduce((best, seat) => (entry.points[seat] > (entry.points[best] ?? 0) ? seat : best), null);
   const opened = (entry, extra = '') => art({ pins: guessPins(entry.pins), main: { seat: entry.main, step: entry.target } }, extra);
 
   /** Scores before the last turn; the winner that was last then. */

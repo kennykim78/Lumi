@@ -3,6 +3,38 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    connBanner.hide(); // nothing is read any more, so its retry could do nothing\n",
+        ""
+      ],
+      [
+        "      roomWaiting.openBtn.disabled = false;\n      showScenarioMissing(boardSlot, openBoard);\n",
+        "      roomWaiting.openBtn.disabled = false;\n      slot.insertBefore(boardSlot, moduleHost); // above the room: the fixed bottom button would cover it\n      showScenarioMissing(boardSlot, openBoard);\n"
+      ],
+      [
+        "    loadingNote.remove();\n",
+        ""
+      ],
+      [
+        "    // The download can take seconds: say so, and give up after a limit so the retry appears.\n    const loadingNote = el('p', 't-body t-muted', t('common.loading'));\n    loadingNote.setAttribute('role', 'status');\n    boardSlot.replaceChildren(loadingNote);\n    slot.insertBefore(boardSlot, moduleHost); // above the room: the fixed bottom button would cover it\n    let timer;\n    const pack = await Promise.race([\n      loadEnginePack(getLanguage()),\n      new Promise((resolve) => { timer = setTimeout(resolve, HOST_BOARD_PACK_WAIT_MS, { chemistry: [] }); }),\n    ]);\n    clearTimeout(timer);\n",
+        "    const pack = await loadEnginePack(getLanguage());\n"
+      ],
+      [
+        "    joinLink.hidden = true;\n    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume\n    mountHostRoom(slot, res.roomId, res.code);\n",
+        "    joinLink.hidden = true;\n    mountHostRoom(slot, res.roomId, res.code);\n"
+      ],
+      [
+        "    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume\n",
+        ""
+      ],
+      [
+        "    if (slot.isConnected === false) return; // left while the room was being read: no polling off screen\n",
+        ""
+      ],
+      [
+        "const HOST_BOARD_PACK_WAIT_MS = 8000;\n",
+        ""
+      ],
+      [
         "          if (!scenarioPack) { mountWorkEntry(formHost, { ...entryCtx, loadFailed: true }, { onBack: goHome, onEditInfo: goSettings, onRetry: () => loadDrawers(true) }); return; }\n",
         "          if (!scenarioPack) { showScenarioMissing(formHost, () => loadDrawers(true)); return; }\n"
       ],
@@ -727,7 +759,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "b0491515eaeb3e294815d42849622eeceaa5f9fac700529995e0e608af837be3"
+    "afterSha256": "b9e597abd28af2c0f4846167697939b126c59fdc11686a4d0c2ef9c39a0574ac"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -1945,8 +1977,28 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "ef5327145f0c12078f3e948ad7e31dea73b810984d411b7ba6164481e85ee8a6",
+    "afterSha256": "3ea77ae0f7a0e8e5a42604123690ebd1c330fb3e14ec6b0ffe442ee6e86ebe95",
     "reverse": [
+      [
+        "          roomFull = full;\n",
+        ""
+      ],
+      [
+        "        if (!typed || (roomFull && roomId)) { resetPassState(); return void renderJoined(root, roomId); }\n",
+        "        if (!typed) { resetPassState(); return void renderJoined(root, roomId); }\n"
+      ],
+      [
+        "  let roomFull = false; // that person cannot be added, so \"done\" no longer sends them\n",
+        ""
+      ],
+      [
+        "    connBanner.hide(); // nothing is read any more, so its retry could do nothing\n",
+        ""
+      ],
+      [
+        "      if (!boardOpen) { boardOpen = true; stopGuestPoll(); connBanner.hide(); renderWaiting(); }\n",
+        "      if (!boardOpen) { boardOpen = true; stopGuestPoll(); renderWaiting(); }\n"
+      ],
       [
         "        if (plan.advance && finish) { resetPassState(); return void renderJoined(root, res.roomId); }\n",
         ""
@@ -3117,6 +3169,18 @@
     "beforeSha256": "3ce8c15e0bab34184c83cbaa17cd29f10ff787e45aa46ab7e684d40bfddafd5c",
     "reverse": [
       [
+        "      if (tap !== taps || sent !== typedRows()) return;\n",
+        ""
+      ],
+      [
+        "    const tap = (taps += 1);\n    const sent = typedRows();\n",
+        ""
+      ],
+      [
+        "  /* The answer is for the form as it was sent: a later tap or an edit while the packs load drops it. */\n  let taps = 0;\n  const typedRows = () => JSON.stringify(rows.map((r) => [r.birth.value, r.name.value]));\n",
+        ""
+      ],
+      [
         "      ...typed.map((name, i) => name || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];\n",
         "      ...births.map((b, i) => callNameOf(b) || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];\n"
       ],
@@ -3157,7 +3221,7 @@
         "import { SKELETON_ATTR, STEP_ATTR, NAME_MAX, line, backButton, ensureV2Styles, wireNameRefill } from './v2-skeleton-bits.js';\n"
       ]
     ],
-    "afterSha256": "2258038443b259f4baf4d9d8ac7953d2d615a9dcd6ba4f7ead419b0c5398012c"
+    "afterSha256": "0c1db260982ecc636b1b473be832084dbe2479d6046050d5a9da18358e4cc6b4"
   },
   "web/ui/partyRoster.js": {
     "beforeSha256": "21f4a6eaf80d50ae1eee971bcf9ad2793944653134896945bfe02903c8da70ec",
@@ -4555,6 +4619,10 @@
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",
     "reverse": [
       [
+        "  /* No one is highlighted when no one gained. */\n  const topGain = entry => seats.reduce((best, seat) => (entry.points[seat] > (entry.points[best] ?? 0) ? seat : best), null);\n",
+        "  const topGain = entry => seats.reduce((best, seat) => (entry.points[seat] > entry.points[best] ? seat : best), seats[0]);\n"
+      ],
+      [
         "    const agree = match === null || best.includes(match);\n    // In a tie the scale names the compatibility partner too, so the two never contradict each other.\n    return { scale: best.includes(match) ? match : best[0], match, agree };\n",
         "    return { scale, match, agree: match === null || summary(state).byPlayer[seat].best.includes(match) };\n"
       ],
@@ -4743,7 +4811,7 @@
         "  stay, summary, waiting } from '../rules/gauge.js';\n"
       ]
     ],
-    "afterSha256": "65f53e75b58129466134cdcca4c6e0a1a1b435df63b176caee607b0e60a7aa8b"
+    "afterSha256": "0d27e8cfd8e1e6cc3be8d48791c5a5837c290b17cfc8efbb7d3b9637eef0bb6b"
   },
   "web/play/screens/handover.js": {
     "beforeSha256": "6d4bff5438ae71c0e55e888421ef1f0ea4e1da8343e54079884f42d450d99ab1",

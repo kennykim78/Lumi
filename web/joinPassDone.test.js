@@ -83,6 +83,17 @@ test('"done" is off while the last person is being sent, then keeps that person 
   await ctx.close();
 });
 
+test('a full room: the second "done" goes to the waiting room without sending again', async () => {
+  const { ctx, page, errors, joins, answer } = await submitHeld();
+  answer((route) => route.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"room_full"}' }));
+  await page.locator('[data-role="note"]').waitFor();
+  await page.click(DONE);
+  await page.locator('[data-role="roster"]').waitFor();
+  assert.equal(joins.length, 1, 'one request');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a failed send keeps the typed values, shows the message and turns "done" back on', async () => {
   const { ctx, page, errors, joins, answer } = await submitHeld();
   assert.equal(await page.locator(DONE).isDisabled(), true, '"done" must be off while the request is open');

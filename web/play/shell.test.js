@@ -121,6 +121,29 @@ test('back closes a sheet over the screen first, and a new screen forgets the sh
   assert.deepEqual([backs, exits.length], [3, 0]);
 });
 
+test('a sheet keeps Tab inside, closes on Escape, and lets go of the keyboard', () => {
+  const { doc, shell } = mount();
+  const keys = new Set();
+  doc.addEventListener = (type, fn) => keys.add(fn);
+  doc.removeEventListener = (type, fn) => keys.delete(fn);
+  const press = (key) => {
+    let stopped = false;
+    for (const fn of [...keys]) fn({ key, preventDefault: () => { stopped = true; } });
+    return stopped;
+  };
+  shell.show({ paint() {} });
+  const opener = doc.createElement('button');
+  openSheet({ shell, doc, body: byClass(shell.root, 'body'), opener, title: 'how', content: [], done: 'ok' });
+  assert.equal(press('Tab'), true);
+  assert.equal(doc.activeElement.textContent, 'ok');
+  assert.equal(press('a'), false);
+  assert.equal(press('Escape'), true);
+  assert.equal(byClass(shell.root, 'sheet'), null);
+  assert.equal(doc.activeElement, opener);
+  assert.equal(keys.size, 0);
+  assert.equal(press('Tab'), false);
+});
+
 test('focus moves to the screen heading, or to the title when there is none', () => {
   const { doc, shell } = mount();
   shell.show({ title: 'T', paint(body) { body.appendChild(doc.createElement('h3')); } });

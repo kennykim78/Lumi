@@ -63,7 +63,7 @@ test('GF3 게스트 폴링이 그 판정을 **실제로 쓴다**(소스 모양)'
 test('GF4 호스트가 개시를 **얹는다** — 그리고 새 요청을 만들지 않는다', () => {
   const i = APP.indexOf('const openBoard = async () => {');
   assert.ok(i > 0, '호스트 openBoard 를 못 찾았다');
-  const seg = APP.slice(i, i + 2000);
+  const seg = APP.slice(i, i + 3000); // 12/23: openBoard 에 내려받기 로딩·시간 제한이 더해져 창을 넓혔다
   assert.match(seg, /setRoomFlags\(\{[^}]*opened: true/, '★호스트가 개시를 안 남긴다');
   /* ★**요청 수**가 늘지 않았나 — 이미 부르던 호출에 얹었는지 본다.
    *   (늘었다면 폴링 판에서 요청이 배로 는다 — 그건 계약 변경이다.) */

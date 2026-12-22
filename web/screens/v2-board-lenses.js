@@ -371,7 +371,12 @@ export function renderV2BoardLenses(person, when) {
     location.hash = BOARD_BACK_HASH;
   });
 
+  /* The answer is for the form as it was sent: a later tap or an edit while the packs load drops it. */
+  let taps = 0;
+  const typedRows = () => JSON.stringify(rows.map((r) => [r.birth.value, r.name.value]));
   go.addEventListener('click', () => {
+    const tap = (taps += 1);
+    const sent = typedRows();
     const births = rows.map((r) => digitsToISO(r.birth.value));
     /* The couple screen's rule and sentences: a date that does not exist, is in the future or is under 10 is refused too. */
     const refused = births.map((b) => {
@@ -390,6 +395,7 @@ export function renderV2BoardLenses(person, when) {
     const label = [t('v2steps.boardMe'),
       ...typed.map((name, i) => name || t('v2steps.boardPerson').replace('{n}', String(i + 2)))];
     Promise.all([loadV2Pack(PACK), loadV2Pack(BOARD_PACK)]).then(([pack, boardPack]) => {
+      if (tap !== taps || sent !== typedRows()) return;
       out.replaceChildren();
       out.hidden = false;
       if (!pack || !boardPack) {
