@@ -83,17 +83,26 @@ test('school reuses work scores and existing copy, omits unsupported teacher and
   assert.ok(root.textContent.includes(t('result.school.whyBody')));
 });
 
-test('school summary uses the single existing good student cell; mid/caution stay absent', async () => {
+test('school summary covers all three bands; advice never repeats on the next day', async () => {
   const data = await env();
   const good = data.pack.fragments.filter(c => c.domain === 'work' && c.persona === 'student' && c.band === 'good');
   assert.equal(good.length, 1);
   const found = new Set();
+  let before = null;
   for (let day = 1; day <= 31; day++) {
     const when = `2026-12-${String(day).padStart(2, '0')}`;
     const daily = generateDaily(person, when, data.pack, undefined, 'work');
     const band = toBand(daily.scores.work);
     const ctx = workDetailContext({ ...data, daily, person, date: when, mode: 'school' });
-    assert.equal(ctx.headline, band === 'good' ? good[0].text : '');
+    const pool = [...(band === 'good' ? [good[0].text] : []), ...data.scenarioPack.work.schoolLine[band]];
+    assert.ok(pool.includes(ctx.headline));
+    const shown = [ctx.headline, ctx.preparation, ctx.workDo, ctx.workAvoid];
+    for (const focus of ['present', 'collab', 'decide', 'focus']) {
+      const picked = pickWorkFocusContent(person, when, data.scenarioPack, focus);
+      shown.push(`${focus} do ${picked.workDo}`, `${focus} avoid ${picked.workAvoid}`);
+    }
+    if (before) shown.forEach((text, n) => assert.notEqual(text, before[n], `${when} ${text}`));
+    before = shown;
     found.add(band);
   }
   assert.deepEqual([...found].sort(), ['caution', 'good', 'mid']);

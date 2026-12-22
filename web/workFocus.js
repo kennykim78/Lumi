@@ -74,6 +74,15 @@ function idxOf(seed, len) {
   return len > 0 ? ((seed % len) + len) % len : 0;
 }
 
+/**
+ * One step through the pool per day, so the same line never shows two days running
+ * (a pool of two or more distinct lines). The key keeps people and streams apart.
+ */
+export function dailyTurn(date, key, len) {
+  const day = Math.floor(Date.parse(`${date}T00:00:00Z`) / 864e5);
+  return idxOf((Number.isFinite(day) ? day : 0) + hashSeed(key), len);
+}
+
 /* focus 전용 풀(비어있지 않은 배열)만 반환 — 없으면 null → base 폴백. */
 function focusPool(block, primary) {
   if (!block || !primary) return null;
@@ -114,13 +123,12 @@ export function pickWorkFocusContent(person, date, scenarioPack, focusKey = '') 
   const avoidPool = focusPool(work && work.workAvoidFocus, primary) || avoidBase;
   const mentPool = focusPool(work && work.mentFocus, primary);
 
-  const doSeed = hashSeed(`work:focus:${focusKey}:do:${birth}:${date}`);
-  const avoidSeed = hashSeed(`work:focus:${focusKey}:avoid:${birth}:${date}`);
+  const turn = (part, len) => dailyTurn(date, `work:focus:${focusKey}:${part}:${birth}`, len);
   const mentSeed = hashSeed(`work:focus:${focusKey}:ment:${birth}:${date}`);
 
   return {
-    workDo: doPool.length ? doPool[idxOf(doSeed, doPool.length)] : '',
-    workAvoid: avoidPool.length ? avoidPool[idxOf(avoidSeed, avoidPool.length)] : '',
+    workDo: doPool.length ? doPool[turn('do', doPool.length)] : '',
+    workAvoid: avoidPool.length ? avoidPool[turn('avoid', avoidPool.length)] : '',
     // focus 전용 ment 풀은 base ment 와 동일 shape({line,copy}) → resolveMentText 경로 불변.
     // 풀 부재(vi 스텁·구팩)면 pickActionMentCell 로 base 풀에서 focus salt 픽(폴백·회귀 0).
     mentCell: mentPool
