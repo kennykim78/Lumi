@@ -6127,6 +6127,7 @@ function renderPartyResume() {
     resumeBtn.hidden = true;
     newBtn.hidden = true;
     ask.hidden = true;
+    if (slot.isConnected === false) return; // left while the room was being read: no polling off screen
     mountHostRoom(slot, active.roomId, active.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   });
@@ -6197,6 +6198,7 @@ function renderPartyCreateComp() {
     setActiveParty(res.roomId, res.code); // W7-1 ④: 재진입 [이어하기]
     trackRoomJoin('app'); // 호스트 방 생성 1회
     formHost.hidden = true; // 중복 생성 방지(호스트는 이미 member #1)
+    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume
     mountHostRoom(slot, res.roomId, res.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   };
@@ -6413,6 +6415,7 @@ function renderPartyCreate() {
     cta.hidden = true;
     joinPrompt.hidden = true;
     joinLink.hidden = true;
+    if (slot.isConnected === false) return; // left while creating: the saved handle offers Resume
     mountHostRoom(slot, res.roomId, res.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
   });

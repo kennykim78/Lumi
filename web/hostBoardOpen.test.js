@@ -138,6 +138,42 @@ test('a slow discovery file: the board is shown first and the block arrives in i
   await ctx.close();
 });
 
+test('leaving before the room is created or read: no polling off screen, Resume is offered', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.evaluate(() => sessionStorage.removeItem('lumi:activeParty'));
+  await page.goto(`${base}/public/index.html#/`);
+  await page.reload();
+  let polls = 0;
+  page.on('request', (r) => { if (r.url().includes('action=get')) polls++; });
+  const byAction = (name) => (url) => url.searchParams.get('action') === name;
+  const leaveWhileHeld = async (action, button) => {
+    let release, seen;
+    const held = new Promise((r) => { release = r; });
+    const asked = new Promise((r) => { seen = r; });
+    await page.route(byAction(action), async (route) => { seen(); await held; await route.continue(); });
+    await button.click();
+    await asked;
+    await page.evaluate(() => { location.hash = '#/'; });
+    await sleep(200);
+    const done = page.waitForResponse((r) => r.url().includes(`action=${action}`));
+    release();
+    await done;
+    const before = polls;
+    await sleep(3500);
+    assert.equal(polls, before, `${action}: the room is not polled after leaving`);
+    await page.unroute(byAction(action));
+    await page.evaluate(() => { location.hash = '#/party'; });
+  };
+  await page.evaluate(() => { location.hash = '#/party'; });
+  await leaveWhileHeld('create', page.locator('[data-act="create"]'));
+  const resume = page.getByRole('button', { name: KO.party.resume });
+  await resume.waitFor({ timeout: 5000 });
+  await leaveWhileHeld('get', resume);
+  await resume.waitFor({ timeout: 5000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a card file that never answers: a loading line, then retry, then the board', async () => {
   const { ctx, page, errors } = await hostRoom();
   let release;
