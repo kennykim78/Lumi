@@ -3,6 +3,22 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "      // A switch-off the server never got: send it again on each poll until the room agrees.\n      if (!spicyOn && room.closeFriends === true && recallFriendChoice(roomId) === false) {\n        setRoomFlags({ roomId, closeFriends: false }).catch(() => {});\n      }\n",
+        ""
+      ],
+      [
+        "        if (!spicyOptedOut && !spicyTouched && (recallFriendChoice(roomId) ?? room.closeFriends === true)) {\n",
+        "        if (!spicyOptedOut && !spicyTouched && room.closeFriends === true) {\n"
+      ],
+      [
+        "        rememberFriendChoice(roomId, spicyOn);\n",
+        ""
+      ],
+      [
+        "import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';\n",
+        "import { createRoom, getRoom, setRoomFlags, isError } from './roomClient.js';\n"
+      ],
+      [
         "          const talk = mode === 'school' ? 'v2ExamTalk' : tags[0] === 'present' ? 'v2PresentTalk' : null;\n          if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);\n",
         ""
       ],
@@ -519,7 +535,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "7244f7509ff01e21e0eb7286acea05407ebea3bfeb4632908050dd606b8183a4"
+    "afterSha256": "6dc4955c4d99e23f8c01b0c7269ab1bef78dfc81e08f334b19b072ad0d3cda7e"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -1145,8 +1161,28 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "904df6b463421a5abb908608dcb7c299cec7ea2532476e40c97aa3a04bf21661",
+    "afterSha256": "57b47c9332c33cb04b87bfd19674509704981022da8f14ee1c56a48680df8250",
     "reverse": [
+      [
+        "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: friendModeOn(latestRoom), anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n",
+        "          ...(flag('boardEvent') ? { event: { onSave: () => { saveHistory(buildSnapshot(latestRoom, board, { date: todayStr(), closeFriends: latestRoom.closeFriends === true, anonymousLabel: t('party.anonymousMember'), ...(flag('boardReplay') ? { replay: true, openedAt: openedAtMs } : {}) })); return keepHistory(latestRoom.id); }, keepState: keepState(latestRoom.id) } } : {}),\n"
+      ],
+      [
+        "        closeFriends: friendModeOn(latestRoom),\n",
+        "        closeFriends: latestRoom.closeFriends === true,\n"
+      ],
+      [
+        "      closeFriends: friendModeOn(latestRoom),\n",
+        "      closeFriends: latestRoom.closeFriends === true,\n"
+      ],
+      [
+        "  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${friendModeOn(latestRoom)}`;\n",
+        "  const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;\n"
+      ],
+      [
+        "  friendModeOn,\n",
+        ""
+      ],
       [
         "      await renderV2Guest(root, res.roomId, res.memberId);\n      // The form is gone, so keyboard focus moves to the new screen's heading instead of dropping to <body>.\n      if (document.activeElement === document.body) {\n        const heading = root.querySelector('.t-h2');   // not v2Slot(): that would replace the screen with an empty one\n        if (heading) { heading.setAttribute('tabindex', '-1'); heading.style.outline = 'none'; heading.focus({ preventScroll: true }); }\n      }\n",
         "      renderV2Guest(root, res.roomId, res.memberId);\n"
