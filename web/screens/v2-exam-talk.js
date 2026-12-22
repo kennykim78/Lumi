@@ -1,0 +1,175 @@
+// Exam chat with the pencil roll, on the shared frame (web/talkFrame.js).
+import { mountTalk } from '../talkFrame.js';
+import { KINDS, DAYS, FACES, examPackReady, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
+import { text, button, scoreBars } from '../ui/talkQuestions.js';
+import { selfStamp, stampOf } from '../selfStamp.js';
+import { readAction } from '../actionStore.js';
+
+const CALENDAR = 'M5 9h22v18H5ZM5 13h22M11 4v5M21 4v5';
+const DAY_ICONS = {
+  today: `${CALENDAR}M13 20a3 3 0 1 0 6 0a3 3 0 1 0-6 0`,
+  tomorrow: `${CALENDAR}M13 20h6M17 17l3 3-3 3`,
+  week: `${CALENDAR}M10 20h12`,
+  later: `${CALENDAR}M10 18h12M10 22h12`,
+};
+const RADIUS = 36; // half the width of the pencil seen from above
+
+// The pencil and the desk are mixed from existing tokens; no new colours.
+const STYLES = `
+.talk-pencil { --talk-body:color-mix(in srgb, var(--token-mid-fg) 55%, var(--color-surface)); --talk-wood:color-mix(in srgb, var(--token-mid-fg) 28%, var(--color-surface)); --talk-eraser:color-mix(in srgb, var(--mascot-sun-cheek) 55%, var(--color-surface)); --talk-metal:var(--mascot-block-body); --talk-lead:var(--color-text); }
+.talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }
+.talk-pencil__desk { position:relative; width:100%; height:262px; overflow:hidden; touch-action:pan-y; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface-alt); }
+.talk-pencil__roller { position:absolute; top:18px; left:50%; width:0; height:226px; }
+.talk-pencil__facet { position:absolute; top:0; height:226px; overflow:hidden; }
+.talk-pencil__facet i { position:absolute; left:0; right:0; }
+.talk-pencil__facet i:nth-child(1) { top:0; height:20px; background:var(--talk-eraser); }
+.talk-pencil__facet i:nth-child(2) { top:20px; height:14px; background:var(--talk-metal); }
+.talk-pencil__facet i:nth-child(3) { top:34px; height:148px; background:var(--talk-body); border-right:1px solid var(--token-mid-fg); }
+.talk-pencil__facet i:nth-child(4) { top:182px; height:44px; background:linear-gradient(180deg, var(--talk-wood) 0 62%, var(--talk-lead) 62%); }
+.talk-pencil__facet span { position:absolute; top:34px; height:148px; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }
+.talk-pencil__dirs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.talk .talk-pencil__dirs .btn { padding-left:6px; padding-right:6px; }
+.talk-pencil__flat { display:flex; align-items:center; width:100%; min-width:0; }
+.talk-pencil__flat i { flex:none; height:46px; }
+.talk-pencil__flat i:nth-of-type(1) { width:18px; border-radius:9px 0 0 9px; background:var(--talk-eraser); }
+.talk-pencil__flat i:nth-of-type(2) { width:12px; background:var(--talk-metal); }
+.talk-pencil__flat span { flex:1; min-width:0; min-height:46px; display:grid; place-items:center; padding:2px 6px; text-align:center; font-weight:600; background:var(--talk-body); }
+.talk-pencil__flat i:last-child { width:32px; background:linear-gradient(90deg, var(--talk-wood) 0 64%, var(--talk-lead) 64%); clip-path:polygon(0 0,100% 50%,0 100%); }
+@media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } .talk-pencil__flat i:last-child { width:24px; } }
+`;
+
+const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+
+function styled(node) {
+  const style = document.createElement('style'); style.textContent = STYLES; node.appendChild(style);
+  return node;
+}
+
+/**
+ * pack = content/ko/_talk/exam-talk.json · frame = content/ko/_talk/frame-talk.json
+ * daily = generateDaily(person, when, fortunePack), the same numbers as the today screen.
+ * Returns null when no play is offered (vi, or an incomplete pack).
+ */
+export function mountExamTalk({ body, person, when, daily, pack, frame }) {
+  if (!examPackReady(pack)) return null;
+  const copy = (key, values = {}) => {
+    if (typeof pack[key] !== 'string') throw new Error(`examTalk: missing sentence ${key}`);
+    return pack[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+  };
+  const set = `set.${examSet(when)}`;
+  const self = person.birth ? stampOf(person, person.cal) : selfStamp();
+  // The six faces follow the subject answer. The frame saves it before it paints the pencil.
+  const subject = () => {
+    const kind = readAction('work', when, null, self).progress?.talk?.exam?.answers?.kind;
+    return KINDS.includes(kind) ? kind : KINDS[0];
+  };
+  const faceName = n => copy(`face.${subject()}.${n}.name`);
+
+  function art(n) {
+    const flat = styled(text('', 'talk-pencil talk-pencil__flat', 'div'));
+    flat.setAttribute('role', 'img'); flat.setAttribute('aria-label', copy('faceLead', { face: faceName(n) }));
+    flat.append(document.createElement('i'), document.createElement('i'), text(faceName(n), '', 'span'), document.createElement('i'));
+    return flat;
+  }
+
+  function mountPencil(parent, onPick) {
+    const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));
+    const desk = text('', 'talk-pencil__desk', 'div'); desk.setAttribute('aria-hidden', 'true');
+    const roller = desk.appendChild(text('', 'talk-pencil__roller', 'div'));
+    const facets = FACES.map(n => {
+      const facet = roller.appendChild(text('', 'talk-pencil__facet', 'div'));
+      for (let part = 0; part < 4; part += 1) facet.appendChild(document.createElement('i'));
+      const label = facet.appendChild(text(faceName(n), '', 'span'));
+      return { facet, label };
+    });
+    // phi in degrees: face n is on top when n * 60 + phi is a full turn.
+    const draw = (phi, shift = 0) => {
+      roller.style.transform = `translateX(${shift}px)`;
+      facets.forEach(({ facet, label }, i) => {
+        const angle = (i * 60 + phi) * Math.PI / 180, edge = Math.PI / 6;
+        const left = RADIUS * Math.sin(angle - edge), width = RADIUS * Math.sin(angle + edge) - left;
+        facet.style.display = width > 0.3 && Math.cos(angle) > -0.001 ? '' : 'none';
+        facet.style.left = `${left}px`; facet.style.width = `${Math.max(0, width) + 0.4}px`;
+        label.style.transform = `scaleX(${Math.max(0, width / RADIUS)}) translateX(-50%)`;
+      });
+    };
+    draw(0);
+    const tip = text(copy('tool.hint')); tip.setAttribute('aria-live', 'polite');
+    const dirs = text('', 'talk-pencil__dirs', 'div');
+    dirs.append(button(copy('tool.left'), () => roll(-1), 'left', 'btn btn--primary'),
+      button(copy('tool.right'), () => roll(1), 'right', 'btn btn--primary'));
+    const skip = button(copy('tool.skip'), () => onPick(examFace(person.birth, when)), 'toolSkip');
+    // The buttons sit above the pencil they move.
+    stage.append(text(copy('tool.question'), 't-h2', 'h3'), tip, dirs, desk, skip);
+    parent.appendChild(stage);
+
+    let busy = false, startX = null;
+    function roll(direction) {
+      if (busy) return;
+      busy = true; dirs.remove(); skip.remove();
+      const face = examFace(person.birth, when);
+      const target = (360 - face * 60) % 360 + 360 * direction;
+      const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));
+      const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };
+      if (calm() || typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face); return; }
+      tip.textContent = copy(direction < 0 ? 'tool.rollingLeft' : 'tool.rollingRight');
+      let start = null;
+      const step = now => {
+        start ??= now;
+        const done = Math.min(1, (now - start) / 1600), eased = 1 - (1 - done) ** 2.2;
+        if (done < 1) { draw(target * eased, travel * eased); globalThis.requestAnimationFrame(step); return; }
+        stop(); setTimeout(() => onPick(face), 900);
+      };
+      globalThis.requestAnimationFrame(step);
+    }
+    desk.addEventListener('pointerdown', event => { startX = event.clientX; desk.setPointerCapture?.(event.pointerId); });
+    desk.addEventListener('pointermove', event => {
+      if (startX === null || Math.abs(event.clientX - startX) <= 28) return;
+      const direction = Math.sign(event.clientX - startX); startX = null; roll(direction);
+    });
+    for (const type of ['pointerup', 'pointercancel']) desk.addEventListener(type, () => { startX = null; });
+  }
+
+  function result(answers, n) {
+    const model = examModel(answers, daily);
+    const name = faceName(n);
+    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [copy(model.answer)] },
+      { k: 'use', title: copy('head.use'), parts: [copy('faceLead', { face: name }), copy(`face.${model.kind}.${n}.how`)] }];
+    if (model.bars.length) {
+      const bars = scoreBars(model.bars.map(row => ({ label: copy(`slot.${row.slot}`), score: row.score, best: row.best, scoreText: copy('slot.score', { score: row.score }) })));
+      blocks.push({ k: 'why', title: copy('head.why'), parts: [bars, copy(model.best), copy(model.rest), copy('scoreSeed')] });
+    }
+    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: [copy(model.word)] });
+    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [copy(model.todo, { face: name })] });
+    return { why: model.why && copy(model.why), fixed: copy('fixed'), blocks };
+  }
+
+  const opening = examModel({}, daily).opening;
+  const days = value => copy(`day.${value}.said`);
+  const play = {
+    id: 'exam', title: copy('title'), tag: copy('tag'), asked: copy('asked'), skipReply: copy('skipReply'),
+    opening: opening && copy(opening), worry: 'size',
+    steps: [
+      {
+        id: 'kind', kind: 'choice', question: copy(`${set}.question.kind`),
+        options: KINDS.map(value => ({ value, label: copy(`${set}.kind.${value}.label`), sub: copy(`${set}.kind.${value}.sub`) })),
+        say: value => copy(`${set}.kind.${value}.label`),
+        reply: value => copy(`${set}.kind.${value}.reply`),
+      },
+      {
+        id: 'day', kind: 'days', question: copy(`${set}.question.day`),
+        options: DAYS.map(value => ({ value, label: copy(`day.${value}.label`), icon: DAY_ICONS[value] })),
+        say: days, reply: value => copy(`${set}.day.${value}.reply`),
+      },
+      {
+        id: 'size', kind: 'slider', skip: true, min: 1, max: 5, initial: 3,
+        question: copy(`${set}.question.size`), again: copy('again.worry'),
+        ends: [1, 3, 5].map(size => copy(`size.${size}`)), valueText: size => copy(`size.${size}`), ok: copy('size.ok'),
+        say: size => copy(`size.${size}`), reply: size => copy(`${set}.size.${sizeWord(size)}.reply`),
+      },
+    ],
+    tool: { values: FACES, auto: () => examFace(person.birth, when), art, mount: mountPencil },
+    result,
+  };
+  return mountTalk({ body, play, frame, when, self });
+}

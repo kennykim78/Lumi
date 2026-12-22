@@ -1,0 +1,103 @@
+// Real event handlers on a small DOM stand-in. Layout and animation are not checked here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { FakeNode, walk } from './boardQueueHarness.js';
+import { initI18n } from './i18nClient.js';
+import { _resetMemory, readAction, setScene } from './actionStore.js';
+import { stampOf } from './selfStamp.js';
+import { loverDeck } from './loverTalk.js';
+import { mountLoverTalk } from './screens/v2-lover-talk.js';
+
+class Node extends FakeNode {
+  constructor(tag) { super(tag); this.value = ''; }
+  remove() {
+    if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+    this.parentNode = null;
+  }
+  appendChild(child) { child.remove?.(); return super.appendChild(child); }
+  append(...children) { for (const child of children) this.appendChild(child); }
+  removeAttribute(key) { delete this.attrs[key]; }
+  matches(selector) { return selector.startsWith('.') ? this.className.split(' ').includes(selector.slice(1)) : this.tag === selector; }
+  querySelector(selector) { return walk(this).slice(1).find(node => node.matches?.(selector)) || null; }
+}
+
+const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const pack = disk('content/ko/_talk/lover-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-22', pairId = 'a|b';
+const self = stampOf(person, person.cal);
+const deck = loverDeck(pairId, when);
+const saved = () => readAction('couple', when, pairId, self).progress?.talk?.lover;
+const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-action') === id);
+const words = root => walk(root).filter(node => node.tag !== 'style').map(node => node._text).join('\n');
+const blocks = root => walk(root).map(node => node.getAttribute('data-talk-block')).filter(Boolean);
+const images = root => walk(root).filter(node => node.tag === 'img' && node.className === 'rc41-card-image');
+
+async function env(locale = 'ko') {
+  installEnv();
+  document.createElement = tag => new Node(tag);
+  document.createElementNS = (_, tag) => new Node(tag);
+  _resetMemory();
+  await initI18n(locale);
+}
+const mount = () => mountLoverTalk({ body: new Node('div'), person, when, pairId, paired: null, pack, frame });
+const press = (root, ...ids) => { for (const id of ids) { const node = act(root, id); assert.ok(node, id); node.click(); } };
+
+test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {
+  await env('vi'); assert.equal(mount(), null); assert.equal(saved(), undefined);
+  await env(); assert.equal(mountLoverTalk({ body: new Node('div'), person, when, pairId, paired: null, pack: {}, frame }), null);
+});
+
+test('two questions, two cards out of seven, flipped in order, then the result', async () => {
+  await env(); const root = mount();
+  press(root, 'heart');
+  press(root, 'skip');
+  assert.ok(words(root).includes(pack.skipReply));
+  assert.equal(walk(root).filter(node => /^card-\d$/.test(node.getAttribute('data-talk-action') || '')).length, 7);
+  assert.equal(images(root).length, 0, 'no face is in the page before a flip');
+  press(root, 'card-3');
+  assert.ok(words(root).includes(pack['tool.pickYou']));
+  press(root, 'card-3');
+  assert.equal(act(root, 'flip-me'), undefined, 'the same card cannot fill both seats');
+  press(root, 'card-5');
+  assert.equal(act(root, 'toolSkip'), undefined);
+  assert.equal(act(root, 'flip-you').disabled, true);
+  press(root, 'flip-me');
+  assert.equal(images(root).length, 1);
+  press(root, 'flip-you');
+  assert.equal(saved().pick, `${deck[3]}-${deck[5]}`);
+  assert.equal(images(root).length, 2);
+  assert.ok(words(root).includes(pack['tool.done']));
+  press(root, 'meaning');
+  assert.equal(root.getAttribute('data-talk-view'), 'result');
+  assert.deepEqual(blocks(root), ['answer', 'pair', 'todo']);
+  for (const key of [`card.${deck[3]}.me`, `card.${deck[5]}.you`, 'why.heart', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
+  assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
+});
+
+test('asking for the result early keeps the card already chosen', async () => {
+  await env(); const root = mount();
+  press(root, 'future', 'yes', 'card-4', 'seeNow');
+  assert.equal(saved().pick, `${deck[4]}-${deck[0]}`);
+});
+
+test('reading again changes only the worry, and coming back shows the same cards', async () => {
+  await env(); const root = mount();
+  press(root, 'quarrel', 'no', 'toolSkip', 'flip-me', 'flip-you', 'meaning');
+  const pick = saved().pick;
+  assert.equal(pick, `${deck[0]}-${deck[1]}`);
+  assert.ok(words(root).includes(pack['todo.lowContact']));
+  press(root, 'again', 'future');
+  assert.deepEqual([saved().pick, saved().answers.want, saved().answers.often], [pick, 'future', 'no']);
+  assert.equal(mount().getAttribute('data-talk-view'), 'result');
+});
+
+test('the talk record keeps the other couple records of the day', async () => {
+  await env();
+  setScene('couple', when, { tool: { rolled: true }, talk: { step: 'kind' }, progress: { step: 2 } }, pairId, self);
+  press(mount(), 'heart');
+  const record = readAction('couple', when, pairId, self);
+  assert.deepEqual([record.tool.rolled, record.talk.step, record.progress.step], [true, 'kind', 2]);
+  assert.equal(record.progress.talk.lover.answers.want, 'heart');
+});

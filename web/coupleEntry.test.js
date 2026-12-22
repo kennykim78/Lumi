@@ -212,3 +212,26 @@ test('06 category flag off keeps the birth form even when the entry flag is on',
   assert.equal(byClass(root, 'entry-couple').length, 0);
   assert.ok(visible(one(root, 'v2-skeleton__target')));
 });
+
+test('new start drops the die and cards, and keeps each relation result and storage', async () => {
+  async function result(plain, face) {
+    const storage = await env(true);
+    _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: plain });
+    const root = renderV2CoupleSteps(person, date);
+    if (plain) {
+      for (const cls of ['entry-couple__dice', 'entry-couple__card', 'entry-couple__help']) assert.equal(byClass(root, cls).length, 0, cls);
+      assert.equal(byClass(root, 'entry-couple__tab').length, 3);
+      assert.ok(!visible(one(root, 'v2-skeleton__target')));
+      byClass(root, 'entry-couple__tab').find(node => node.getAttribute('data-face') === face).getAttribute('aria-pressed') === 'true'
+        || byClass(root, 'entry-couple__tab').find(node => node.getAttribute('data-face') === face).click();
+      one(root, 'entry-couple__view').click();
+      one(root, 'v2-steps__back').click();
+      assert.ok(visible(one(root, 'entry-couple')), 'back returns to the relation');
+      one(root, 'entry-couple__view').click();
+    } else completeEntry(root, face);
+    submitBirth(root, '1985.12.24');
+    await flush();
+    return { dom: serialize(one(root, 'v2-step--4')), storage: [...storage].filter(([key]) => key.startsWith('lumi:action:')) };
+  }
+  for (const face of ['friend', 'lover', 'work']) assert.deepEqual(await result(true, face), await result(false, face), face);
+});

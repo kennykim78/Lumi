@@ -8,7 +8,8 @@ export const TALK_STYLES = `
 .talk *, .talk *::before { box-sizing:border-box; }
 .talk [hidden] { display:none !important; }
 .talk p, .talk h2, .talk h3 { margin:0; line-height:1.6; }
-.talk button { min-height:48px; min-width:44px; font:inherit; color:var(--color-text); white-space:normal; cursor:pointer; }
+.talk button { min-height:48px; min-width:44px; font:inherit; white-space:normal; cursor:pointer; }
+:where(.talk) button { color:var(--color-text); }
 .talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
 .talk__bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
 .talk__bar h2 { font-size:18px; flex:1 1 140px; }
@@ -25,8 +26,11 @@ export const TALK_STYLES = `
 .talk__days { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .talk__pics .talk__choice, .talk__days .talk__choice { align-items:center; text-align:center; padding:12px 4px; font-size:14px; }
 .talk__icon { flex-shrink:0; fill:none; stroke:var(--color-primary); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-.talk__slider { width:100%; min-height:44px; accent-color:var(--color-primary); }
-.talk__ends { display:flex; justify-content:space-between; gap:8px; font-size:12px; }
+.talk__slider { width:100%; min-height:48px; accent-color:var(--color-primary); }
+.talk__ends { display:flex; justify-content:space-between; gap:4px; font-size:12px; }
+.talk__ends span { flex:1; min-width:0; text-align:center; }
+.talk__ends span:first-child { text-align:left; }
+.talk__ends span:last-child { text-align:right; }
 .talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .talk__tones .talk__choice { align-items:center; justify-content:center; text-align:center; padding:10px 2px; font-size:13px; }
 .talk__block { display:flex; flex-direction:column; gap:8px; padding:18px 14px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); min-width:0; }

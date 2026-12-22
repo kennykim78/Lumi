@@ -3,6 +3,7 @@ import { cardBack } from './rc41Cards.js';
 import { coupleDiceShape } from './screens/v2-shapes.js';
 import { focusStepHeading } from './screens/v2-skeleton-bits.js';
 import { ensureEntryStyles, entryHero } from './entryScreen.js';
+import { flag } from './flags.js';
 
 const FACES = ['friend', 'lover', 'work'];
 const FACE_KEYS = { friend: 'entry.couple.friend', lover: 'entry.couple.lover', work: 'entry.couple.work' };
@@ -11,6 +12,9 @@ const SIDE_KEYS = { me: 'entry.couple.me', them: 'entry.couple.them' };
 /** Only presentation choices live here. Births, seeds and card picks remain in the existing flow. */
 export function coupleEntry({ face = null, onContinue }) {
   ensureEntryStyles();
+  // New start (off by default): the relation only, without the die and cards every relation shared.
+  // It reports ready like the old one after its two taps, so the result and storage are the same.
+  const plain = flag('v2CoupleStart') === true;
   const el = document.createElement('div');
   el.className = 'entry-screen entry-couple';
   el.setAttribute('data-entry', 'couple');
@@ -35,7 +39,18 @@ export function coupleEntry({ face = null, onContinue }) {
     });
     tabs.appendChild(tab);
   }
+  // The old hero title asks for the die; the new start asks for the relation, above the tabs.
+  if (plain) el.appendChild(entryHero('heart', 'v2steps.faceQuestion'));
   el.appendChild(tabs);
+  if (plain) {
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'btn btn--primary entry-couple__view';
+    start.textContent = t('v2steps.coupleStart');
+    start.addEventListener('click', () => { el.hidden = true; onContinue(chosen); });
+    el.appendChild(start);
+    return { el, get face() { return chosen; }, ready: true };
+  }
   el.appendChild(entryHero('heart', 'entry.couple.title'));
   const die = document.createElement('button');
   die.type = 'button';
