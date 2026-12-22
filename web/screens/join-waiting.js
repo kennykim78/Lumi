@@ -84,7 +84,7 @@ export function mountJoinWaiting(container, ctx, handlers = {}) {
   const active = typeof document === 'undefined' ? null : document.activeElement;
   const act = active && container.contains?.(active) ? active.dataset?.act : null;
   container.innerHTML = container.renderedHtml = html;
-  if (act) container.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true });
+  if (act) [...container.querySelectorAll('[data-act]')].find((el) => el.dataset.act === act)?.focus({ preventScroll: true });
   const wire = (sel, fn) => {
     const el = container.querySelector(sel);
     if (el && typeof fn === 'function') el.addEventListener('click', fn);

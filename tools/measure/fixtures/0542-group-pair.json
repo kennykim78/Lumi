@@ -293,11 +293,15 @@
     "beforeSha256": "be7e416f76d622ea1645efab9fbf018b15afab3c8410c2f880645d0a33dc050a",
     "reverse": [
       [
+        "if (act) [...container.querySelectorAll('[data-act]')].find((el) => el.dataset.act === act)?.focus({ preventScroll: true });",
+        "if (act) container.querySelector(`[data-act=\"${act}\"]`)?.focus({ preventScroll: true });"
+      ],
+      [
         "  const html = joinWaitingHtml(ctx);\n  if (container.renderedHtml === html) return; // unchanged poll tick: keep the focused control\n  const active = typeof document === 'undefined' ? null : document.activeElement;\n  const act = active && container.contains?.(active) ? active.dataset?.act : null;\n  container.innerHTML = container.renderedHtml = html;\n  if (act) container.querySelector(`[data-act=\"${act}\"]`)?.focus({ preventScroll: true });\n  const wire",
         "  container.innerHTML = joinWaitingHtml(ctx);\n  const wire"
       ]
     ],
-    "afterSha256": "325709a6bf775c317ddb868c9245be0f60021cc788aa0e6aa60eb20ca4904fb5"
+    "afterSha256": "c9dd925f02c6c8c650321a82df93d67ad280ae9e456aee400994881611368ce4"
   },
   "web/screens/room-waiting.js": {
     "beforeSha256": "c99b03de7dac1f34fe26935d540750668660acbf1aa576d8ae4062ca55b396c1",
