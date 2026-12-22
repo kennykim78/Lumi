@@ -46,7 +46,7 @@ export function topPair(table) {
  * @param {() => void} [options.onBack] back on frame 119; without it the shell closes
  * @param {() => void} [options.onDecide] opens the together game from frame 131; without it onOtherGame is offered
  * @param {() => void} [options.onOtherGame] without it the shell closes
- * @param {() => number} [options.now] ms; a game ends after 15 minutes
+ * @param {() => number} [options.now] ms; a game ends after 15 minutes of play
  */
 export function openSurpriseBox({ shell, pack, parts, players, order = null, ending = {}, onBack = null, onDecide = null,
   onOtherGame, random = Math.random, now = Date.now, doc = document }) {
@@ -65,6 +65,19 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   ensureBoxStyles(doc);
   keepAwake(shell, doc);
+
+  /* The 15 minutes are play time: the clock stands on the start page, on any screen that is not this game's,
+   * and while the page is hidden. The rules get the play time as `now`. */
+  let spent = 0, since = null, playing = null;
+  const played = () => spent + (since === null ? 0 : now() - since);
+  const halt = () => { spent = played(); since = null; };
+  const run = () => { if (since === null && doc.visibilityState !== 'hidden') since = now(); };
+  const onVisibility = () => {
+    if (doc.visibilityState === 'hidden') halt();
+    else if (playing && shell.current === playing) run();
+  };
+  doc.addEventListener?.('visibilitychange', onVisibility);
+  shell.onCleanup(() => doc.removeEventListener?.('visibilitychange', onVisibility));
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);
@@ -90,11 +103,20 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   let resume = null, over = false;
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
-    const { title = t('title'), tag = countTag(), moment = '', paint, back = () => { resume = () => show(options); showStart(); } } = options;
+    const { title = t('title'), tag = countTag(), moment = '', paused = false, paint, back = () => { resume = () => show(options); showStart(); } } = options;
     shell.show({
       title, tag, onBack: back,
       /* data-moment picks how the pictures react (play-box.css); it never depends on what a box holds. */
-      paint(body, foot, screen) { body.className = 'body body--mid box-game'; body.setAttribute('data-moment', moment); paint(body, foot, screen); },
+      paint(body, foot, screen) {
+        if (!paused) {
+          playing = screen;
+          run();
+          screen.onCleanup(halt); // runs before the next screen is painted
+        }
+        body.className = 'body body--mid box-game';
+        body.setAttribute('data-moment', moment);
+        paint(body, foot, screen);
+      },
     });
   }
   function countTag() { return shell.countTag(players.length, t('people', { n: players.length })); }
@@ -109,7 +131,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   function showStart() {
     const again = resume;
     show({
-      back: onBack,
+      back: onBack, paused: true,
       paint(body, foot, screen) {
         add(body, labelled(art(coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));
         const how = button(screen, 'quiet', t('how.button'), () => {
@@ -124,7 +146,9 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   function begin() {
     over = false;
-    state = createGame({ players: seats }, random, now());
+    spent = 0;
+    since = null;
+    state = createGame({ players: seats }, random, played());
     showSpecial();
   }
 
@@ -277,7 +301,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   function open(seat, owner) {
     const { call, rounds } = state;
-    state = openBox(state, seat, owner, random, now());
+    state = openBox(state, seat, owner, random, played());
     if (state.phase === 'lose') return showBurst(seat, owner, false);
     if (state.rounds.length === rounds.length) return showOpen(owner === MIDDLE);
     if (state.rounds.at(-1).result === 'undone') return showBurst(seat, owner, true);
@@ -314,7 +338,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
         if (!own) add(body, art(face(faceName(loser), { width: 84, height: 84 })));
         add(body, own ? head(t('drop.head'), t('drop.sub')) : head(t('lose.head', { name: name(loser) }), t('lose.sub')),
           boxRow(screen, foot, nodes, t(own ? 'drop.go' : 'lose.go'), i => {
-            state = loseBox(state, chooser, i, random, now());
+            state = loseBox(state, chooser, i, random, played());
             if (state.phase !== 'over' && publicView(state).seats[loser].out) showGuess(loser);
             else nextRound();
           }));

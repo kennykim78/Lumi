@@ -27,20 +27,24 @@ class Node {
   all(fn) { return [...(fn(this) ? [this] : []), ...this.children.flatMap(c => c.all(fn))]; }
   querySelector(selector) { return this.all(n => n !== this && n.tagName === selector)[0] ?? null; }
 }
-const fakeDoc = () => ({ createElement: tag => new Node(tag), createElementNS: (_, tag) => new Node(tag) });
+const fakeDoc = () => ({
+  createElement: tag => new Node(tag), createElementNS: (_, tag) => new Node(tag), visibilityState: 'visible', heard: [],
+  addEventListener(type, fn) { this.heard.push(fn); }, removeEventListener() {},
+  see(state) { this.visibilityState = state; this.heard.forEach(fn => fn()); },
+});
 const NAMES = ['지우', '서연', '현우', '민호', '하린', '도윤'];
 
 /** random 0 draws the double box, .9 the undo box. */
 function open({ count = 3, random = () => 0, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div');
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => {} });
-  openSurpriseBox({ shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })), random, now: () => 0, ...options });
+  const game = openSurpriseBox({ shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })), random, now: () => 0, ...options });
   const root = () => shell.root;
   const cls = name => root().all(n => n.className.split(' ').includes(name));
   const text = node => node.all(() => true).map(n => n.textContent).filter(Boolean).join('|');
   const button = label => root().all(n => n.tagName === 'button').find(b => text(b).split('|').includes(label));
   const s = {
-    shell, cls, text, button,
+    doc, game, shell, cls, text, button,
     heading: () => root().querySelector('h3')?.textContent,
     sub: () => cls('h')[0].children[1]?.textContent,
     tap: label => { const b = button(label); assert.ok(b, `button ${label} on ${s.heading()}`); b.click(); },
@@ -313,6 +317,38 @@ test('several winners when the time is up; six players sit in rows of three', ()
   s.main();
   s.main();
   assert.match(s.text(s.cls('shead')[0]), /이 함께 우승이에요!/);
+});
+
+test('the 15 minutes count play time only: not the start page, another screen or a hidden page', () => {
+  const MIN = 60 * 1000;
+  let time = 1000;
+  const s = start({ now: () => time });
+  const wait = minutes => { time += minutes * MIN; };
+  s.first('깜짝', '선물', '선물');
+  s.call(1, 2);
+  s.cls('back')[0].click(); // paused on the start page
+  wait(16);
+  s.tap('하던 놀이를 이어서 할게요');
+  s.doc.see('hidden'); // the phone is locked
+  wait(16);
+  s.doc.see('visible');
+  s.shell.show({ paint() {} }); // left for the list of games
+  s.doc.see('hidden');
+  s.doc.see('visible');
+  wait(16);
+  assert.equal(s.game.reopen(), true);
+  s.tap('하던 놀이를 이어서 할게요');
+  s.tap('내 상자를 열게요!');
+  s.main();
+  s.main();
+  s.tap('이 상자를 버릴게요!');
+  assert.equal(s.heading(), '이번 판 특별 상자예요', 'the next round starts');
+
+  s.first('선물', '선물', '선물');
+  s.call(1, 2);
+  wait(15);
+  s.tap('내 상자를 열게요!');
+  assert.match(s.heading(), /우승/, '15 minutes of play end the game');
 });
 
 test('frames 121 and 128 with one or two boxes left: a shorter hand, then the comeback', () => {
