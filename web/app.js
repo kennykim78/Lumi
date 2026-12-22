@@ -5971,12 +5971,8 @@ function renderPartyResume() {
     const room = await getRoom(active.roomId).catch(() => ({ error: 'network' }));
     if (isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired')) {
       clearActiveParty();
-      note.hidden = false;
-      note.textContent = t('party.resumeExpired');
-      resumeBtn.hidden = true;
-      newBtn.hidden = true;
       // 만료 → 곧바로 생성 폼으로 교체(막다른 길 방지).
-      wrap.replaceWith(renderPartyCreate());
+      replaceWithExpiredRoom(wrap);
       return;
     }
     if (isError(room) || !room || !Array.isArray(room.members)) {
@@ -5984,6 +5980,7 @@ function renderPartyResume() {
       note.textContent = t('join.error.network');
       resumeBtn.disabled = false;
       newBtn.disabled = false;
+      resumeBtn.focus?.({ preventScroll: true });
       return;
     }
     // 유효 → 선택 UI 감추고 같은 방으로 호스트 UI 재마운트(폴링 재개).
@@ -6233,11 +6230,12 @@ function renderPartyCreate() {
       } catch {
         creating = false;
         syncGate();
+        cta.focus?.({ preventScroll: true });
         note.hidden = false;
         note.textContent = t('party.createFailed');
         return;
       }
-      if (ageNote) { creating = false; syncGate(); note.hidden = false; note.textContent = ageNote; return; }
+      if (ageNote) { creating = false; syncGate(); cta.focus?.({ preventScroll: true }); note.hidden = false; note.textContent = ageNote; return; }
     }
     note.hidden = true;
     cta.disabled = true;
@@ -6252,6 +6250,7 @@ function renderPartyCreate() {
     if (isError(res) || !res || !res.code || !res.roomId) {
       creating = false;
       syncGate();
+      cta.focus?.({ preventScroll: true });
       note.hidden = false;
       // 429 rate-limit → 재시도 안내(성공 진행 금지). 그 외는 일반 실패 문구.
       note.textContent =
@@ -6278,6 +6277,16 @@ function renderPartyCreate() {
   });
 
   return wrap;
+}
+
+/** Swaps a dead room screen for the create form, says why, and focuses its first control. */
+function replaceWithExpiredRoom(node) {
+  const next = renderPartyCreate();
+  const why = el('p', 'form-note', t('party.resumeExpired'));
+  why.setAttribute('role', 'alert');
+  next.prepend(why);
+  node.replaceWith(next);
+  next.querySelector?.('button, input, select, a[href]')?.focus({ preventScroll: true });
 }
 
 /**
@@ -6364,12 +6373,27 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   roomWaiting.setGate(false);
 
   // 폴링: 로스터 실시간 갱신. 이탈/reveal 시 stop(누수 0).
-  const handle = startPolling(() => getRoom(roomId), {
+  const handle = startPolling(async () => {
+    const room = await getRoom(roomId);
+    // A failed get counts toward the retry banner; only "room gone" ends the polling.
+    const gone = isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired');
+    if (!gone && (!room || isError(room) || !Array.isArray(room.members))) {
+      throw new Error('party: roster unavailable');
+    }
+    return room;
+  }, {
     intervalMs: POLL_INTERVAL_MS,
     onUpdate: (room) => {
       // 폴링 성공 = 네트워크 도달 → 불안정 배너 해제(자동 재개).
+      const retryHadFocus = typeof document !== 'undefined' && connBanner.el.contains?.(document.activeElement);
       connBanner.hide();
-      if (!room || isError(room) || !Array.isArray(room.members)) return;
+      if (isError(room)) { // only a gone room gets past the check above
+        handle.stop();
+        clearActiveParty();
+        replaceWithExpiredRoom(slot.closest?.('section') ?? slot);
+        return;
+      }
+      if (retryHadFocus) moduleHost.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
       latestRoom = room;
       if (!spicyHydrated) {
         spicyHydrated = true;

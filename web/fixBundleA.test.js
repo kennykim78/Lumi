@@ -41,6 +41,7 @@ function el(tag, cls = '', text = '') {
     style: {}, value: '',
     append(...ns) { this.children.push(...ns); },
     appendChild(n) { this.children.push(n); return n; },
+    prepend(n) { this.children.unshift(n); },
     addEventListener(k, f) { (this.handlers[k] ||= []).push(f); },
     setAttribute() {}, replaceWith(n) { this.replacement = n; },
     replaceChildren(...ns) { this.children = ns; },
@@ -63,6 +64,7 @@ for (const failure of ['network', 'parse', 'db_error', 'unknown', 'malformed', '
       },
       isError, clearActiveParty: () => clears++, renderPartyCreate: () => el('form'),
       mountHostRoom: () => mounts++,
+      replaceWithExpiredRoom: fn(app, 'replaceWithExpiredRoom', { el, t: x => x, renderPartyCreate: () => el('form') }),
     });
     const root = render(), [resume, fresh, note] = root.children.slice(2);
     await click(resume);

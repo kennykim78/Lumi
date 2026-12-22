@@ -304,6 +304,10 @@ export function mountJoinForm(container, ctx, handlers = {}) {
       busy = !!b;
       if (joinBtn) joinBtn.setAttribute('aria-busy', String(busy));
       syncJoinDisabled();
+      // Disabling the button dropped focus to body; give it back once it is usable again.
+      if (!busy && joinBtn && !joinBtn.disabled && typeof document !== 'undefined' && document.activeElement === document.body) {
+        joinBtn.focus({ preventScroll: true });
+      }
     },
     /**
      * ★★**넣은 값을 화면에서 지운다**(정본 `5a-2` 「넣은 값은 다음 사람에게 안 보여요」).
