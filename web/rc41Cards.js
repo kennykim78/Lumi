@@ -97,10 +97,54 @@ export function selectionView(initial, onPick, onComplete = () => {}) {
   paint(); return root;
 }
 
+/**
+ * Chat card turn: face down until tapped, then one sentence from the talk's speaker.
+ * `say(text, parent)` adds a speaker bubble and returns it; `copy` reads the talk pack.
+ */
+function tapView(c, keys, index, { animate, onNext, onReady, tap: { say, copy, position } }) {
+  const root=document.createElement('div'); root.className='rc41-reader rc41-reader--tap'; root.setAttribute('data-index',String(index));
+  say(copy('card.prompt',{position}),root).className+=' rc41-prompt';
+  root.appendChild(rc41Line('t-h2 rc41-read-title',position,'h2'));
+  const flip=document.createElement('button'); flip.type='button'; flip.className='rc41-flip';
+  const back=cardBack('rc41-large-back'); back.setAttribute('aria-hidden','true'); flip.appendChild(back);
+  const image=cardImage(c.cardId,t(keys.picture),c.reversed); flip.appendChild(image); root.appendChild(flip);
+  // The caller may move the name onto the card frame.
+  const name=rc41Line('rc41-name',c.reversed ? `${c.cardName} ${t('v2steps.rc41.reversed')}` : c.cardName,'span'); root.appendChild(name);
+  const next=document.createElement('button'); next.type='button'; next.className='btn btn--line rc41-next-card';
+  next.textContent=t('v2steps.rc41.nextCard'); next.hidden=true; next.disabled=true;
+  next.addEventListener('click',()=>{if(!next.disabled)onNext();});
+  let opened=false;
+  const open=()=>{
+    opened=true; back.hidden=true; image.hidden=false; name.hidden=false; flip.setAttribute('data-open','true');
+    flip.setAttribute('aria-disabled','true'); flip.setAttribute('aria-label',copy('card.openedLabel',{position,name:c.cardName}));
+  };
+  const tell=(live=false)=>{
+    const bubble=say(copy('card.reading',{name:c.cardName,picture:t(keys.picture),meaning:t(c.reversed ? keys.reversed : keys.upright),forMe:c.meaning}),root);
+    bubble.className+=' rc41-said';bubble.setAttribute('role','status');
+    // The sentence goes above the button that was waiting for it.
+    root.removeChild(next); root.appendChild(next); next.hidden=index===2; next.disabled=false;
+    root.setAttribute('aria-busy','false'); onReady();
+    // After a tap, bring the way forward into view; on the last card that is the caller's button after this reader.
+    if(live)(index===2 ? root.parentNode?.lastElementChild : next)?.scrollIntoView?.({block:'nearest'});
+  };
+  root.appendChild(next);
+  if(animate){
+    image.hidden=true; name.hidden=true; flip.setAttribute('aria-label',copy('card.flipLabel',{position}));
+    flip.addEventListener('click',()=>{
+      if(opened)return;
+      open(); flip.setAttribute('data-turned','true'); root.setAttribute('aria-busy','true');
+      setTimeout(()=>tell(true),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 180 : 700);
+    });
+  }else{open(); tell();}
+  return root;
+}
+
 /** One reading surface; the caller controls the monotone index and final-step button. */
-export function readingView(cards, index, { animate = true, onNext, onReady }) {
+export function readingView(cards, index, options) {
+  const { animate = true, onNext, onReady } = options;
   const c=cards[index]; const keys=CARD_COPY_KEYS[c.cardId];
   if(!keys)throw new TypeError(`RC41: missing card copy '${c.cardId}'`);
+  if(options.tap)return tapView(c,keys,index,{...options,animate});
   const root=document.createElement('div'); root.className='rc41-reader'; root.setAttribute('data-index',String(index));
   root.appendChild(rc41Line('t-caption',rc41Text('v2steps.rc41.reading',{n:index+1})));
   const title=rc41Line('t-h2 rc41-read-title',t(RC41_POSITION_KEYS[index]),'h2'); root.appendChild(title);
