@@ -484,3 +484,13 @@ test('flag on: a paused game is still there after Back to the list', { skip }, a
   assert.equal(await s.page.locator('.play-root h3').textContent(), turn);
   assert.deepEqual(s.errors, []);
 });
+
+test('flag on: the bomb sound stays off when the game is opened from the list again', { skip }, async t => {
+  const s = await lobbyOfThree(t);
+  await sit(s.page, '내마음 폭탄');
+  await tap(s.page, '소리와 떨림 끄기');
+  await s.page.click('.play-root .back');
+  await tap(s.page, '내마음 폭탄');
+  await s.page.locator('.play-root button', { hasText: '소리와 떨림 켜기' }).waitFor({ timeout: 4000 });
+  assert.deepEqual(s.errors, []);
+});

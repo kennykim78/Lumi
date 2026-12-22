@@ -131,11 +131,13 @@ function ensureBombStyles(doc) {
  *   onNext(loser, showSummary, showAgain) shows the other cards; paint(box, index, redo) adds the shared blocks to frame 29.
  * @param {() => void} [options.onBack] back on frame 20; without it the shell closes
  * @param {() => void} [options.onOtherGame]
+ * @param {boolean} [options.muted] sound and vibration off from the start
+ * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used
  * @param {() => void} [options.onDecide] opens the together game from frame 29; without it onOtherGame is offered
  */
 export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
   ending = {}, onBack = null, onDecide = null, onOtherGame, pace = DEMO_PACE, loopMs = DEMO_LOOP_MS, random = Math.random,
-  now = () => performance.now(), effects = deviceEffects(), storage, seed, doc = document }) {
+  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play bomb: no text "${key}"`);
@@ -145,7 +147,8 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = index => players[index].name;
   const canClose = flags.v2PlayClose === true && !!closePack;
-  let closeOn = canClose && close, muted = false;
+  let closeOn = canClose && close, muted = startMuted;
+  if (muted) effects.setMuted(true);
   const drawOptions = { ...(storage && { storage }), ...(seed !== undefined && { seed }), romance: flags.v2PlayRomance === true };
   const draws = new Map();
   /* burnt: ms of fuse already used; since: when it last began to burn, null while it stands still. */
@@ -206,6 +209,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         const sound = button(screen, 'quiet', t(muted ? 'sound.on' : 'sound.off'), () => {
           muted = !muted;
           effects.setMuted(muted);
+          onMute?.(muted);
           sound.textContent = t(muted ? 'sound.on' : 'sound.off');
         });
         add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),

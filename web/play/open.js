@@ -163,6 +163,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
     let lobby = null;
     /* One instance per game while this play is up, so a paused game is not lost on the way through the list. */
     const kept = {};
+    /* The bomb's sound switch outlives its instance, for as long as this play is up. */
+    let bombMuted = false;
     /** The two seats the board ranks highest (players with a birthday only), or null. */
     const bestPair = () => {
       const known = people.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
@@ -206,6 +208,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
       if (bombPack) {
         games.bomb ??= play(openBomb, setup => ({
           pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+          muted: bombMuted, onMute: value => { bombMuted = value; },
         }));
       }
       if (nunchiPack && parts) games.noticeCard ??= play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
