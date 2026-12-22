@@ -269,15 +269,17 @@ function addFacePanel(nodes) {
   if (!why) return;
   why.parentNode.querySelector('.entry-couple__face-result')?.remove();
   const panel = resultPanel(start.pack[face].resultTitle, 'heart', 'entry-couple__face-result');
-  const copy = (from) => {
-    if (from) panel.appendChild(textNode(from.tagName.toLowerCase(), from.className, from.textContent));
-  };
-  copy(nodes[0].querySelector('.v2-step__q'));
+  const question = nodes[0].querySelector('.v2-step__q');
+  if (question) panel.appendChild(textNode('p', 't-body', question.textContent));
   for (const node of nodes) {
     for (const frame of Array.from(node.querySelectorAll('.v2-step__pair-frame'))) {
+      const card = textNode('div', frame.className, '');
       for (const line of Array.from(frame.children)) {
-        if (/v2-step__(position|card|reversed|upright|mean)(\s|$)/.test(line.className)) copy(line);
+        if (/v2-step__(position|card|reversed|upright|mean)(\s|$)/.test(line.className)) {
+          card.appendChild(textNode(line.tagName.toLowerCase(), line.className, line.textContent));
+        }
       }
+      panel.appendChild(card);
     }
   }
   why.parentNode.insertBefore(panel, why);
