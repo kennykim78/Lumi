@@ -193,4 +193,6 @@ export const pictureArt = name => `<svg class="photo" viewBox="0 0 100 64" aria-
 export const coverArt = () => svg(300, 190, 300, 190, COVER);
 export const spicyArt = () => art48(SMALL.fire, 30);
 /* Frame 60: pick, compare, keep. */
+/** One small drawing by itself; the surprise box borrows the microphone and the gift. */
+export const smallArt = (name, size) => art48(SMALL[name], size);
 export const howArt = () => ['phone', 'cards', 'star'].map(name => art48(SMALL[name], 34));

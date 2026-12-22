@@ -80,6 +80,20 @@ const giftBox = (delay) => move('mv', delay,
   + '<path d="M-5-24H5V14H-5Z" fill="var(--wood)"/>'
   + round('M0-25q-13 0-10-9 7-1 10 9 3-10 10-9 3 9-10 9', 'wood-dark', '3.5'));
 
+/** The jumping jester in its open box, 80 wide and 108 high around (0, 0). */
+const jester = (delay) => '<path d="M-26-20 -40-34l10-7 16 18Z" fill="var(--illus-number-mark)"/>'
+  + move('hop', delay,
+    round('M-7-8 8-14-8-21 8-28-6-34', 'mascot-moon-ink', '3.5')
+    + disc(0, -49, 16, 'mascot-sun-body')
+    + '<path d="M-16-54Q-26-76-34-62q10-2 12 10ZM16-54q10-22 18-8-10-2-12 10ZM-16-56Q0-88 16-56 0-64-16-56Z" fill="var(--primary)"/>'
+    + disc(-34, -61, 4, 'wood') + disc(34, -61, 4, 'wood') + disc(0, -75, 4, 'wood')
+    + eyes('mascot-sun-ink', -50, -6, 6, '2.2')
+    + '<path d="M-6-43h12q-1 7-6 7t-6-7Z" fill="var(--d-i)"/>')
+  + '<rect x="-22" y="-14" width="44" height="28" rx="5" fill="var(--illus-number-frame)"/>'
+  + '<path d="M-5-14H5V14H-5Z" fill="var(--wood)"/>';
+/** Pieces of the surprise box game, drawn around (0, 0); surprise-box-art.js puts them together. */
+export const boxPieces = { giftBox, jester, starFace };
+
 const handset = (transform, screen) => at(transform,
   '<rect x="-17" y="-28" width="34" height="56" rx="7" fill="var(--mascot-moon-ink)"/>'
   + `<rect x="-13" y="-21" width="26" height="41" rx="3" fill="var(--${screen})"/>`);
@@ -146,17 +160,7 @@ const PROPS = {
   surpriseBox: [120, 90, 100, 75,
     at('translate(26 70) scale(0.85)', giftBox('1.90'))
     + at('translate(94 70) scale(0.85)', giftBox('2.63'))
-    + at('translate(60 72) scale(0.9)',
-      '<path d="M-26-20 -40-34l10-7 16 18Z" fill="var(--illus-number-mark)"/>'
-      + move('hop', '3.36',
-        round('M-7-8 8-14-8-21 8-28-6-34', 'mascot-moon-ink', '3.5')
-        + disc(0, -49, 16, 'mascot-sun-body')
-        + '<path d="M-16-54Q-26-76-34-62q10-2 12 10ZM16-54q10-22 18-8-10-2-12 10ZM-16-56Q0-88 16-56 0-64-16-56Z" fill="var(--primary)"/>'
-        + disc(-34, -61, 4, 'wood') + disc(34, -61, 4, 'wood') + disc(0, -75, 4, 'wood')
-        + eyes('mascot-sun-ink', -50, -6, 6, '2.2')
-        + '<path d="M-6-43h12q-1 7-6 7t-6-7Z" fill="var(--d-i)"/>')
-      + '<rect x="-22" y="-14" width="44" height="28" rx="5" fill="var(--illus-number-frame)"/>'
-      + '<path d="M-5-14H5V14H-5Z" fill="var(--wood)"/>')],
+    + at('translate(60 72) scale(0.9)', jester('3.36'))],
   balloon: [120, 90, 100, 75, at('translate(60 44) scale(.56)',
     at('translate(0 8) scale(1)', move('mv', '4.09',
       '<path d="M-62-62a62 62 0 0 1 124 0q0 38-36 66h-52q-36-28-36-66Z" fill="var(--mascot-heart-body)"/>'
