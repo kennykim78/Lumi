@@ -96,11 +96,18 @@ function coupleStart({ face = null, onContinue }) {
     title.textContent = pack.head;
     if (chosen && !injected) { opened = true; form.hidden = false; }
     // Runs after the screen's own back handler, which closes the form and resets the title.
-    root.querySelector('.v2-steps__back').addEventListener('click', () => {
+    const restart = () => {
       if (block.hidden) return;
       title.textContent = pack.head;
       if (opened) form.hidden = false;
+    };
+    root.querySelector('.v2-steps__back').addEventListener('click', restart);
+    // Browser Back presses no button: look again once the screen's own popstate handler has run.
+    const onPop = () => setTimeout(() => {
+      if (!root.isConnected) window.removeEventListener('popstate', onPop);
+      else if (!el.hidden) restart();   // el stays hidden while steps show
     });
+    globalThis.window?.addEventListener?.('popstate', onPop);
   };
 
   loadCoupleStartPack().then((pack) => {
