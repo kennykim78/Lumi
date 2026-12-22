@@ -7,7 +7,10 @@ export const TRAY = 6; // chips shown at a time
 export const EXTRAS = 4; // drawn categories next to strength and flaw
 export const COUNTS_FROM = 5; // below this, vote counts would tell who chose whom
 const EXTRA_POOL = Object.freeze(['habit', 'contact', 'friend', 'food', 'animal', 'hobby', 'dayoff', 'place',
-  'joy', 'season', 'music', 'flutter']);
+  'joy', 'season', 'music', 'flutter', 'either']);
+/** One question with two answers: chips 1 and 2 go together, then 3 and 4, and so on. */
+const PAIRED = 'either';
+const pairOf = chip => Math.ceil(chip.n / 2);
 const CLOSE = Object.freeze(['close-look', 'close-money', 'close-health']);
 /** How many chips one player takes from a tray. */
 const TAKE = Object.freeze({ strength: [3, 3], flaw: [0, 2], close: [0, 2] });
@@ -25,6 +28,14 @@ function shuffle(list, random) {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/** The order of a tray: as it is, except that the two answers of one question stay side by side. */
+export function trayOrder(category, chips) {
+  if (category !== PAIRED) return chips;
+  const pairs = new Map();
+  for (const chip of chips) pairs.set(pairOf(chip), [...(pairs.get(pairOf(chip)) ?? []), chip]);
+  return [...pairs.values()].filter(pair => pair.length === 2).flatMap(pair => pair.sort((a, b) => a.n - b.n));
 }
 
 /**
@@ -46,8 +57,9 @@ export function createGame({ players, bank, close = false, last = [] }, random) 
   const categories = ['strength', 'flaw', ...extras, ...(close ? ['close'] : [])];
   const trays = Object.fromEntries(categories.map(category => {
     const all = chips(category === 'close' ? CLOSE : [category]);
-    if (all.length < players.length * takeRange(category)[1] + TRAY) throw new TypeError(`too few chips: ${category}`);
-    return [category, shuffle(all, random)];
+    const used = category === PAIRED ? 2 : takeRange(category)[1]; // chips gone from the tray after one player
+    if (all.length < players.length * used + TRAY) throw new TypeError(`too few chips: ${category}`);
+    return [category, trayOrder(category, shuffle(all, random))];
   }));
   return {
     players: [...players],
@@ -70,12 +82,13 @@ function need(state, name, player) {
   if (!state.players.includes(player)) throw new TypeError('not a player');
 }
 
-/** The chips to show: untaken ones, TRAY at a time; `page` counts "show me others" and wraps. */
+/** The chips to show: untaken ones, TRAY at a time; `page` counts "show me others" and wraps. An answered pair is gone whole. */
 export function tray(state, category, page = 0) {
   const all = state.trays[category];
   if (!all) throw new TypeError('not a category of this game');
-  const taken = new Set(state.players.flatMap(id => (state.cards[id][category] ?? []).map(chip => chip.id)));
-  const open = all.filter(chip => !taken.has(chip.id));
+  const key = chip => (category === PAIRED ? pairOf(chip) : chip.id);
+  const taken = new Set(state.players.flatMap(id => (state.cards[id][category] ?? []).map(key)));
+  const open = all.filter(chip => !taken.has(key(chip)));
   const start = (page * TRAY) % open.length;
   return [...open.slice(start), ...open.slice(0, start)].slice(0, TRAY);
 }

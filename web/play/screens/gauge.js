@@ -8,6 +8,7 @@ import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
+import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
 
@@ -55,7 +56,7 @@ function levels(pins) {
 }
 
 /* The scale. pins: [{ who: 'own'|'guess', seat, step }]; main: { seat, step } only once it is opened. */
-function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '' }) {
+function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '', says = '' }) {
   const placed = levels(pins);
   const top = Math.max(91, 43 + 40 * Math.max(0, ...placed.map(p => p.level)));
   const height = top + (main ? 101 : 59);
@@ -87,7 +88,12 @@ function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '' }) 
     body += `<path d="M${x(avg)} ${top + 29}l8 13h-16Z" fill="var(--mascot-moon-ink)"/>`
       + `<text x="${x(avg)}" y="${top + 57}" font-size="13" font-weight="600" text-anchor="middle" fill="var(--muted)">${avgLabel}</text>`;
   }
-  return svg(320, height, body, `role="img" aria-label="${label}"`);
+  /* The one pin being moved, or the opened place, is told by its number. No live role: a place is private. */
+  const told = main ?? (pins.length === 1 && pins[0].who === 'own' ? pins[0] : null);
+  /* `says` carries player names, so it is escaped for the attribute. */
+  const spoken = says ? says.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+    : told ? `${label} ${told.step + 1}/${STEPS + 1}` : label;
+  return svg(320, height, body, `role="img" aria-label="${spoken}"`);
 }
 
 const HEART = '<path class="beat" d="M0 10C-14 1-12-9-6-9-3-9 0-7 0-4 0-7 3-9 6-9 12-9 14 1 0 10Z" fill="var(--mascot-heart-cheek)"/>';
@@ -247,6 +253,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       if (total !== players.length) key = 'turn.rounds';
     }
     const tag = el('span', 'tag tag--who');
+    tag.setAttribute('role', 'img');
     tag.setAttribute('aria-label', t(key, { name: name(seat), n, total }));
     return add(tag, faceSpan(seat, 24), el('span', '', `${n} / ${total}`));
   }
@@ -258,9 +265,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));
       },
     });
   }
@@ -457,7 +462,13 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
 
   /* No one is highlighted when no one gained. */
   const topGain = entry => seats.reduce((best, seat) => (entry.points[seat] > (entry.points[best] ?? 0) ? seat : best), null);
-  const opened = (entry, extra = '') => art({ pins: guessPins(entry.pins), main: { seat: entry.main, step: entry.target } }, extra);
+  /** The opened scale says in words what it draws: the true place, then every guess. */
+  const opened = (entry, extra = '') => {
+    const pins = guessPins(entry.pins);
+    const says = [t('opened.main', { name: name(entry.main), total: STEPS + 1, n: entry.target + 1 }),
+      ...pins.map(pin => t('opened.guess', { name: name(pin.seat), n: pin.step + 1 }))].join(' ');
+    return art({ pins, main: { seat: entry.main, step: entry.target }, says }, extra);
+  };
 
   /** Scores before the last turn; the winner that was last then. */
   function comeback(winner) {

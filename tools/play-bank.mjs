@@ -25,7 +25,7 @@ const BUCKETS = {
   'ideal-type': {
     '장점': 'strength', '귀여운 단점': 'flaw', '버릇': 'habit', '연락하는 방식': 'contact', '친구로서 나': 'friend',
     '좋아하는 음식': 'food', '닮은 동물': 'animal', '취미': 'hobby', '쉬는 날': 'dayoff', '가 보고 싶은 곳': 'place',
-    '작은 행복': 'joy', '계절과 날씨': 'season', '음악': 'music', '설레는 순간': 'flutter',
+    '작은 행복': 'joy', '계절과 날씨': 'season', '음악': 'music', '설레는 순간': 'flutter', '둘 중 하나': 'either',
     '친한친구: 겉모습과 몸': 'close-look', '친한친구: 돈': 'close-money', '친한친구: 건강': 'close-health',
     '순위 이름': null, '순위 이름/1위': 'rank-first', '순위 이름/가운데': 'rank-middle', '순위 이름/마지막이거나 0표': 'rank-last',
     '대결 화면 한 줄': 'duel',

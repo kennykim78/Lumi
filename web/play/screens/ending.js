@@ -92,7 +92,6 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
         people.forEach((person, seat) => {
           const node = drawn('button', 'name', face(faceName(seat), { delay: (2.74 + seat * 0.73).toFixed(2) }));
           node.type = 'button';
-          node.setAttribute('aria-pressed', 'false');
           add(node, el('b', '', person.name));
           node.addEventListener('click', () => showPerson(seat));
           add(names, node);

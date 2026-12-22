@@ -130,6 +130,8 @@
    "music/glyph": "label",
    "flutter/text": "label",
    "flutter/glyph": "label",
+   "either/text": "label",
+   "either/glyph": "label",
    "rank-first/text": "sentence",
    "rank-middle/text": "sentence",
    "rank-last/text": "sentence",

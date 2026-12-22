@@ -3,16 +3,25 @@
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 
-/** A name whose last syllable ends in a consonant takes the other form of the sentence. */
-const endsInConsonant = name => {
-  const code = name.charCodeAt(name.length - 1) - 0xac00;
-  return code >= 0 && code < 11172 && code % 28 !== 0;
-};
+/** Does the name, read aloud in Korean, end in a consonant? Spaces, marks and emoji at the end are not read. */
+function saysConsonant(name) {
+  const said = name.normalize('NFC').replace(/[^\p{L}\p{N}]+$/u, '');
+  const code = said.charCodeAt(said.length - 1) - 0xac00;
+  if (code >= 0 && code < 11172) return code % 28 !== 0;
+  if (/\d$/.test(said)) return /[013678]$/.test(said); // 영 일 삼 육 칠 팔, and 십 백 천 for a last 0
+  if (/[A-Z]$/.test(said)) return /[LMNR]$/.test(said); // letters said one by one: 엘 엠 엔 알
+  return /(?:[lmnbp]|ng|ck)$/.test(said); // a word such as Kim, Bob or Jack; others close on a vowel
+}
+
+/** The button the player who got the phone presses: "I am {name}", with the ending the name takes. */
+export const receiveText = (t, name) =>
+  t(saysConsonant(name) ? 'receive.consonant' : 'receive.vowel', { name: name.trim() });
 
 /** Whose turn it is, at the right of the header. `at` counts from 1. */
 export function whoTag({ doc, t, name, seat, at, total }) {
   const tag = doc.createElement('span');
   tag.className = 'tag tag--who';
+  tag.setAttribute('role', 'img');
   tag.setAttribute('aria-label', t('turn.label', { name, n: at, total }));
   const who = doc.createElement('span');
   who.innerHTML = face(FACE_NAMES[seat % FACE_NAMES.length], { width: 24 });
@@ -58,8 +67,8 @@ export function showHandover({ shell, pack, title, name, seat, at = seat + 1, to
       body.appendChild(words);
 
       let used = false;
-      const button = (className, key, fn) => {
-        const node = el('button', className, t(key, { name }));
+      const button = (className, text, fn) => {
+        const node = el('button', className, text);
         node.type = 'button';
         node.addEventListener('click', () => {
           if (used || shell.current !== screen) return;
@@ -68,8 +77,8 @@ export function showHandover({ shell, pack, title, name, seat, at = seat + 1, to
         });
         foot.appendChild(node);
       };
-      button('btn', endsInConsonant(name) ? 'receive.consonant' : 'receive.vowel', onReceive);
-      button('quiet', 'skip', onSkip);
+      button('btn', receiveText(t, name), onReceive);
+      button('quiet', t('skip'), onSkip);
     },
   });
 }

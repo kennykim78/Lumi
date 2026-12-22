@@ -89,8 +89,8 @@
   .play-root .ideal .vcard { padding: 4px; }
   .play-root .ideal .vcard > .mini { grid-template-columns: 1fr; }
   .play-root .ideal .traits { grid-template-columns: 1fr 1fr; }
-  .play-root .ideal .rank li { grid-template-columns: auto 32px 1fr; column-gap: 8px; row-gap: 2px; padding: 8px 0; }
-  .play-root .ideal .rank li > span:last-of-type { grid-row: 2; grid-column: 1 / -1; }
+  .play-root .ideal .rank li:has(small) { grid-template-columns: auto 32px 1fr; column-gap: 8px; row-gap: 2px; padding: 8px 0; }
+  .play-root .ideal .rank li > span:last-of-type:has(small) { grid-row: 2; grid-column: 1 / -1; }
   .play-root .ideal .rank li > em { grid-row: 1; grid-column: 3; justify-self: end; }
   .play-root .ideal .box .rank .me { padding: 8px; }
   .play-root .ideal .shead { flex-direction: column; text-align: center; }

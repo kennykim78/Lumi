@@ -1,12 +1,12 @@
 /* Ideal-type game, making the cards: frames 59-66 and 68-74 of the approved mockup (frame 67: the
  * close-friend card, behind v2PlayClose). Memory only; a photo never leaves the phone.
  * All words come from content/ko/_play/ideal-type.json and parts.json. */
-import { createGame, take, tray, TRAY } from '../rules/ideal-type.js';
+import { createGame, take, tray, trayOrder, TRAY } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
 import { FACE_NAMES, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
-import { whoTag } from './handover.js';
+import { receiveText, whoTag } from './handover.js';
 import { openSheet } from './sheet.js';
 import { openIdealBattle } from './ideal-battle.js';
 import { chipArt, coverArt, howArt, kindArt, pictureArt, spicyArt, PICTURE_NAMES } from './ideal-type-art.js';
@@ -172,7 +172,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         ...(storage && { storage }), ...(seed !== undefined && { seed }),
       });
       draws[category] = draw;
-      return [category, draw.pick(chips.size).map(item => chips.get(item.id))];
+      return [category, trayOrder(category, draw.pick(chips.size).map(item => chips.get(item.id)))];
     }));
     state = { ...game, trays };
   }
@@ -204,9 +204,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
       paint(body, foot, screen) {
         body.className = 'body body--mid ideal';
         add(body, drawn('div', 'art', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        const code = name(seat).charCodeAt(name(seat).length - 1) - 0xac00;
-        const consonant = code >= 0 && code < 11172 && code % 28 !== 0;
-        add(foot, button(screen, 'btn', part(consonant ? 'receive.consonant' : 'receive.vowel', { name: name(seat) }), start));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), start));
       },
     });
   }
@@ -246,8 +244,9 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         const forward = range && button(screen, 'btn', t('next'), () => next(picked));
         const ready = () => { if (forward) forward.disabled = picked.length < range[0] || picked.length > range[1]; };
         const has = chip => picked.some(item => item.id === chip.id);
-        /* "Show me others" keeps what is already picked in view. */
-        const deck = () => [...picked, ...tray(state, category, turn).filter(chip => !has(chip))].slice(0, shown);
+        /* "Show me others" keeps what is already picked in view; the two answers of one question never change places. */
+        const deck = () => (two ? tray(state, category)
+          : [...picked, ...tray(state, category, turn).filter(chip => !has(chip))]).slice(0, shown);
         const paintGrid = () => {
           grid.replaceChildren(...deck().map(chip => {
             draws[category].mark({ ...chip, bucket: bucketOf(chip) });

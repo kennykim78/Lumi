@@ -159,9 +159,16 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
     head.appendChild(heading);
     if (tag) head.appendChild(tag);
     const body = el('div', 'body'), foot = el('div', 'foot');
+    // Choosing another person on a gathered page repaints it: the focus stays on that row of people.
+    const onPeople = doc.activeElement?.closest?.('.whos');
     frame.replaceChildren(head, body, foot);
     paint(body, foot, screen);
     if (current !== screen || disposed) return;
+    const chosen = onPeople && body.querySelector('.whos [aria-pressed="true"]');
+    if (chosen) {
+      chosen.focus({ preventScroll: true });
+      return;
+    }
     const target = body.querySelector('h3') ?? heading;
     target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
@@ -180,6 +187,8 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
     icon.appendChild(torso);
     const number = doc.createElement('span');
     number.textContent = String(count);
+    // a name on a plain span is not exposed to screen readers
+    tag.setAttribute('role', 'img');
     tag.setAttribute('aria-label', label);
     tag.appendChild(icon);
     tag.appendChild(number);

@@ -1,4 +1,4 @@
-// Surprise box rules. Pure: random () => [0, 1) and the clock `now` (ms) are passed in.
+// Surprise box rules. Pure: random () => [0, 1) and the clock `now` (ms of play, pauses left out) are passed in.
 // State holds every hidden box. Only publicView() is for everyone.
 
 export const TIME_LIMIT_MS = 15 * 60 * 1000;

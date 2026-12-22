@@ -290,6 +290,23 @@ test('the last line names the winner of the stars when that player is not the on
   assert.doesNotMatch(s.body(), /8을 내서 가져갔어요/);
 });
 
+test('a last round with some cards the same says who took the stars and the dark cloud', () => {
+  for (const [options, taken] of [
+    [{}, /별 \d+개는 현우 님이 가져갔어요\./],
+    [{ mix: { cloud: 0.5, reverse: 0, double: 1 }, random: bothKinds([...Array(5).fill([4, 0]), [8, 2]]) },
+      /별 \d+개는 현우 님이 가져갔어요\. 민호 님은 먹구름 때문에 별 2개를 잃었어요\./],
+  ]) {
+    const s = open(options);
+    s.tap('카드를 받을게요!');
+    WALK.forEach((cards, i) => {
+      playRound(s, cards);
+      if (i < WALK.length - 1) while (!/차례예요/.test(s.heading())) s.next();
+    });
+    assert.match(s.body(), /지우 님과 서연 님은 꽝이에요\./);
+    assert.match(s.body(), taken);
+  }
+});
+
 test('a pile with no star in it does not say stars are piled up', () => {
   const s = open({ count: 2, mix: { cloud: 1, reverse: 0, double: 0 } });
   s.next();

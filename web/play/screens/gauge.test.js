@@ -122,6 +122,7 @@ test('arrow keys move the pin, stop at the ends and stop working on the next scr
   assert.deepEqual(s.pins(), [['own', 5]]);
   press(s, 'ArrowRight');
   assert.deepEqual(s.pins(), [['own', 6]]);
+  assert.match(s.dom(), /role="img" aria-label="[^"]+ 7\/11"/, 'the picture tells the place of the pin');
   press(s, 'ArrowLeft', 2);
   assert.deepEqual(s.pins(), [['own', 4]]);
   press(s, 'ArrowLeft', 9);
@@ -211,6 +212,7 @@ test('a game of four: the main pin is not in the DOM before frame 112; hint, mov
   assert.equal(s.heading(), '여기였어요!');
   assert.deepEqual(s.pins().filter(p => p[0] === 'main'), [['main', 9]]);
   assert.equal(s.cls('tally')[0].children.length, 4);
+  assert.match(s.dom(), /role="img" aria-label="11칸 가운데 지우 님은 10번째예요\. 서연 님은 3번째 칸에 핀을 꽂았어요\. 현우 님은 9번째 칸에 핀을 꽂았어요\. 민호 님은 6번째 칸에 핀을 꽂았어요\."/);
   s.tap('다음 주인공은 서연 님!');
   assert.equal(s.heading(), '서연 님은 길 잃은 나침반!');
   s.tap('다음에는 맞힐게요!');
