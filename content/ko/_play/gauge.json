@@ -338,6 +338,8 @@
    "stay.head": "버텨서 맞으면 두 배!",
    "drum.head": "{name} 님의 진짜 자리는?",
    "reveal.head": "여기였어요!",
+   "opened.main": "{total}칸 가운데 {name} 님은 {n}번째예요.",
+   "opened.guess": "{name} 님은 {n}번째 칸에 핀을 꽂았어요.",
    "reveal.held": "{name} 님은 버텨서 두 배예요!",
    "reveal.near": "{name} 님이 가장 가까웠어요!",
    "reveal.far": "이번에는 아무도 가까이 가지 못했어요.",

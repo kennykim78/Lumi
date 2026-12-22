@@ -56,7 +56,7 @@ function levels(pins) {
 }
 
 /* The scale. pins: [{ who: 'own'|'guess', seat, step }]; main: { seat, step } only once it is opened. */
-function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '' }) {
+function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '', says = '' }) {
   const placed = levels(pins);
   const top = Math.max(91, 43 + 40 * Math.max(0, ...placed.map(p => p.level)));
   const height = top + (main ? 101 : 59);
@@ -90,7 +90,9 @@ function scaleArt({ pins = [], main = null, avg = null, label, avgLabel = '' }) 
   }
   /* The one pin being moved, or the opened place, is told by its number. No live role: a place is private. */
   const told = main ?? (pins.length === 1 && pins[0].who === 'own' ? pins[0] : null);
-  const spoken = told ? `${label} ${told.step + 1}/${STEPS + 1}` : label;
+  /* `says` carries player names, so it is escaped for the attribute. */
+  const spoken = says ? says.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+    : told ? `${label} ${told.step + 1}/${STEPS + 1}` : label;
   return svg(320, height, body, `role="img" aria-label="${spoken}"`);
 }
 
@@ -454,7 +456,13 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
 
   /* No one is highlighted when no one gained. */
   const topGain = entry => seats.reduce((best, seat) => (entry.points[seat] > (entry.points[best] ?? 0) ? seat : best), null);
-  const opened = (entry, extra = '') => art({ pins: guessPins(entry.pins), main: { seat: entry.main, step: entry.target } }, extra);
+  /** The opened scale says in words what it draws: the true place, then every guess. */
+  const opened = (entry, extra = '') => {
+    const pins = guessPins(entry.pins);
+    const says = [t('opened.main', { name: name(entry.main), total: STEPS + 1, n: entry.target + 1 }),
+      ...pins.map(pin => t('opened.guess', { name: name(pin.seat), n: pin.step + 1 }))].join(' ');
+    return art({ pins, main: { seat: entry.main, step: entry.target }, says }, extra);
+  };
 
   /** Scores before the last turn; the winner that was last then. */
   function comeback(winner) {
