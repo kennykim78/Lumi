@@ -58,6 +58,7 @@ function coupleStart({ face = null, onContinue }) {
     // A saved partner already fills the birth cell: a choice then starts from the saved record.
     const injected = !!input.value;
     let opened = false;
+    loading.remove();
     root.setAttribute('data-couple-start', 'inline');
     start = { pack, face: () => chosen };
     dressForm(form, input, pack);
@@ -118,6 +119,10 @@ function coupleStart({ face = null, onContinue }) {
     });
     globalThis.window?.addEventListener?.('popstate', onPop);
   };
+
+  const loading = textNode('p', 't-body t-muted entry-couple__loading', t('common.loading'));
+  loading.setAttribute('role', 'status');
+  block.appendChild(loading);
 
   loadCoupleStartPack().then((pack) => {
     if (pack) { build(pack); return; }

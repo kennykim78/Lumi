@@ -304,3 +304,25 @@ test('new start names the saved partner from the address, and drops the line onc
   assert.equal(byClass(plain, 'entry-couple__who').length, 0);
   clearPeople();
 });
+
+test('new start shows one loading line until the start text settles', async () => {
+  for (const loads of [true, false]) {
+    await env(true);
+    _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true });
+    const real = globalThis.fetch;
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    globalThis.fetch = async (url) => {
+      if (!String(url).includes('couple-start')) return real(url);
+      await gate;
+      return loads ? real(url) : { ok: false, json: async () => null };
+    };
+    const root = renderV2CoupleSteps(person, date, { face: 'friend' });
+    await flush();
+    assert.equal(byClass(root, 'entry-couple__loading').length, 1);
+    assert.equal(one(root, 'entry-couple__loading').getAttribute('role'), 'status');
+    release();
+    await flush();
+    assert.equal(byClass(root, 'entry-couple__loading').length, 0, `loads=${loads}`);
+  }
+});
