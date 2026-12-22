@@ -132,8 +132,8 @@ function ensureStyles(doc) {
  * @param {{ v2PlayRomance?: boolean }} [options.flags]
  * @param {object} [options.ending] the shared ending (job A6), all optional:
  *   best(index) = the compatibility partner of that player (frames 117, 118);
- *   cards = number of cards (dots); onNext(index, showSummary) shows the other cards;
- *   paint(box, index) adds the shared blocks to frame 118.
+ *   cards = number of cards (dots), or cards(index); onNext(index, showSummary, showAgain) shows the other cards;
+ *   paint(box, index, redo) adds the shared blocks to frame 118.
  * @param {() => void} [options.onBack] back on frame 106; without it the shell closes
  * @param {() => void} [options.onOtherGame]
  */
@@ -511,17 +511,18 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     const title = match === null ? t('pair.scale', { name: name(shown) })
       : agree ? t('pair.agree', { name: name(shown) }) : t('pair.differ');
     const done = () => showSummary(main);
+    const cards = typeof ending.cards === 'function' ? ending.cards(main) : ending.cards;
     show({
       title: t('pair.title', { name: name(main) }),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', pairArt(main, shown)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));
-        if (ending.cards > 1) {
-          const dots = labelled(el('div', 'dots'), t('dots.label', { total: ending.cards, n: 1 }));
-          add(dots, ...Array.from({ length: ending.cards }, (_, i) => el('i', i ? '' : 'on')));
+        if (cards > 1) {
+          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
+          add(dots, ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on')));
           add(body, dots);
         }
-        add(foot, button(screen, 'btn', t('pair.button'), () => (ending.onNext ? ending.onNext(main, done) : done())));
+        add(foot, button(screen, 'btn', t('pair.button'), () => (ending.onNext ? ending.onNext(main, done, showPair) : done())));
       },
     });
   }
@@ -567,7 +568,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
             add(el('div', 'duo'), side('sum.scale.small', scale), side('sum.pair.small', match)),
             el('p', 'say', t(agree ? 'sum.agree' : 'sum.differ'))));
         }
-        ending.paint?.(page, selected);
+        ending.paint?.(page, selected, () => showSummary(selected));
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
           button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));

@@ -4,7 +4,14 @@ import { loadPlayPack } from './pack.js';
 import { mountShell } from './shell.js';
 import { openLobby, lobbyText } from './screens/lobby.js';
 import { openBomb } from './screens/bomb.js';
+import { openNunchi } from './screens/nunchi.js';
+import { openGauge } from './screens/gauge.js';
+import { openEnding } from './screens/ending.js';
+import { buildEnding } from './ending.js';
 import { toPartyRosterMembers } from '../ui/partyRoster.js';
+import { loadEnginePack, loadFortunePack } from '../contentClient.js';
+import { getLanguage } from '../i18nClient.js';
+import { todayISO } from '../ui/birthField.js';
 
 const MIN_PLAYERS = 2;
 
@@ -37,11 +44,21 @@ export function playEntry({ slot, room, flags, onInvite }) {
   async function open(cover, from) {
     if (disposed || opening || shell || players().length < MIN_PLAYERS) return;
     opening = true;
-    const [lobbyPack, bombPack, penaltyPack] = await Promise.all(['lobby', 'bomb', 'penalty'].map(name => loadPlayPack(name)));
+    const [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts], board, fortune] = await Promise.all([
+      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts'].map(name => loadPlayPack(name))),
+      loadEnginePack(getLanguage()),
+      loadFortunePack(getLanguage()),
+    ]);
     opening = false;
     // A pack that did not load leaves the room as it is; the next tap tries again.
     if (disposed || !lobbyPack || !bombPack || !from.isConnected) return;
-    const list = players();
+    // Who plays is fixed here: the games and the ending count the same people by the same index.
+    const { id, members, hostId } = room();
+    const people = toPartyRosterMembers(members, hostId)
+      .map(({ name }, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
+    const list = people.map(({ name }) => ({ name }));
+    // Without cards to draw from, a game ends on its own page. An empty board must not be computed: it is cached.
+    const canEnd = !!endingPack && !!parts && board.chemistry.length > 0 && fortune.fragments.length > 0;
     shown = cover.filter(node => !node.hidden);
     shown.forEach(node => { node.hidden = true; });
     const host = document.createElement('div');
@@ -53,11 +70,31 @@ export function playEntry({ slot, room, flags, onInvite }) {
     });
     current.onCleanup(() => host.remove());
     let lobby = null;
-    const bomb = setup => openBomb({
-      shell: current, pack: bombPack, penaltyPack, players: list, order: setup.order, close: setup.close, flags,
-      onBack: lobby.showList, onOtherGame: lobby.showList,
-    });
-    lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games: { bomb }, flags, onInvite });
+    /** Opens one game with the shared ending plugged into it. */
+    const play = (openGame, own) => setup => {
+      let game = null, ending = {};
+      if (canEnd) {
+        const data = buildEnding({ room: { id }, players: people, date: todayISO(), packs: { board, fortune }, order: setup.order });
+        const shared = openEnding({
+          shell: current, pack: endingPack, parts, ending: data, auto: false, again: { run: () => game.showStart() },
+        });
+        ending = {
+          cards: shared.count,
+          pairTitle: seat => lobbyText(endingPack)('person.title', { name: list[seat].name }),
+          onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
+          paint: shared.paint,
+          best: seat => data.people[seat].best?.seat ?? null,
+        };
+      }
+      game = openGame({
+        shell: current, players: list, order: setup.order, flags, ending,
+        onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
+      });
+    };
+    const games = { bomb: play(openBomb, setup => ({ pack: bombPack, penaltyPack, close: setup.close })) };
+    if (nunchiPack && parts) games.noticeCard = play(openNunchi, () => ({ pack: nunchiPack, parts }));
+    if (gaugePack && parts) games.mindGauge = play(openGauge, () => ({ pack: gaugePack, parts }));
+    lobby = openLobby({ shell: current, pack: lobbyPack, players: list, games, flags, onInvite });
   }
 
   function dispose() {

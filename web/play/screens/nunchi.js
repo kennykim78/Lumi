@@ -117,8 +117,8 @@ const sum = (prizes, kind) => prizes.reduce((total, p) => total + (p.kind === ki
  * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)
  * @param {{ cloud: number, reverse: number, double: number }} [options.mix]
  * @param {object} [options.ending] the shared ending (job A6), all optional:
- *   pairLine(a, b) headline of frame 104; cards = number of cards (dots);
- *   onNext(index, showSummary) shows the other cards; paint(box, index) adds the shared blocks to frame 105.
+ *   pairLine(a, b) headline and pairTitle(a) header of frame 104; cards = number of cards (dots), or cards(index);
+ *   onNext(index, showSummary, showAgain) shows the other cards; paint(box, index, redo) adds the shared blocks to frame 105.
  * @param {() => void} [options.onBack] back on frame 92; without it the shell closes
  * @param {() => void} [options.onOtherGame]
  */
@@ -160,7 +160,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     node.addEventListener('click', () => { if (shell.current === screen && !node.disabled) fn(); });
     return node;
   };
-  const show = ({ tag = null, back = showStart, paint }) => shell.show({ title: t('title'), tag, onBack: back, paint });
+  const show = ({ title = t('title'), tag = null, back = showStart, paint }) => shell.show({ title, tag, onBack: back, paint });
   const countTag = () => shell.countTag(players.length, String(players.length));
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
 
@@ -432,16 +432,18 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const [pair] = result.topPairs;
     if (!pair) return showSummary(result.winners[0]);
     const done = () => showSummary(result.winners[0]);
-    const next = () => (ending.onNext ? ending.onNext(pair.a, done) : done());
+    const next = () => (ending.onNext ? ending.onNext(pair.a, done, showPair) : done());
+    const cards = typeof ending.cards === 'function' ? ending.cards(pair.a) : ending.cards;
     show({
+      title: ending.pairTitle?.(pair.a),
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         const names = { a: name(pair.a), b: name(pair.b), n: countWord(pair.count) };
         add(body, drawn('div', 'art', pairArt(pair.a, pair.b)),
           head(ending.pairLine?.(pair.a, pair.b) ?? t('pair.head'), t(pair.count > 1 ? 'pair.sub' : 'pair.once', names)));
-        if (ending.cards > 1) {
-          const dots = labelled(el('div', 'dots'), t('dots.label', { total: ending.cards, n: 1 }));
-          add(dots, ...Array.from({ length: ending.cards }, (_, i) => el('i', i ? '' : 'on')));
+        if (cards > 1) {
+          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
+          add(dots, ...Array.from({ length: cards },(_, i) => el('i', i ? '' : 'on')));
           add(body, dots);
         }
         add(foot, button(screen, 'btn', t('pair.button'), next));
@@ -507,7 +509,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           add(page, add(el('section', 'box'), boxTitle(t('sum.pair.title')),
             add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: pair.count }))))));
         }
-        ending.paint?.(page, selected);
+        ending.paint?.(page, selected, () => showSummary(selected));
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
           button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));

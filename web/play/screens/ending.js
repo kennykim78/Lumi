@@ -18,8 +18,11 @@ import { showHold } from './hold.js';
  *   sections?: (box: object, seat: number) => void }} [options.game] the game's part of the gathered page
  * @param {(id: string) => void} [options.onBirthday] without it frame 19 has no birthday button
  * @param {() => void} [options.onBack] back from the first screen; the shell exits without it
+ * @param {boolean} [options.auto] false: nothing shows yet. A game with screens of its own then uses
+ *   count(seat) = cards including the game's first one; showCards(seat, { done, back }) = the cards after
+ *   that first one; paint(box, seat, redo) = the shared blocks of the game's gathered page.
  */
-export function openEnding({ shell, pack, parts, ending, again, next, lead, game = {}, onBirthday, onBack, doc = document }) {
+export function openEnding({ shell, pack, parts, ending, again, next, lead, game = {}, onBirthday, onBack, auto = true, doc = document }) {
   const t = lobbyText(pack);
   const { people, pair } = ending;
   const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
@@ -100,7 +103,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
 
   /* Frames 12-15 and 18: one picture and one sentence per card. */
   function showDeck(deck) {
-    const { cards, at, title, seat, first } = deck;
+    const { cards, at, title, seat, first, before = 0, done } = deck;
     const last = at === cards.length - 1;
     const back = at > 0 ? () => showDeck({ ...deck, at: at - 1 }) : first;
     shell.show({
@@ -109,12 +112,12 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
         body.className = 'body body--mid';
         const dots = el('div', 'dots');
         dots.setAttribute('role', 'img');
-        dots.setAttribute('aria-label', t('dots', { total: cards.length, n: at + 1 }));
-        cards.forEach((_, i) => add(dots, el('i', i === at ? 'on' : '')));
+        dots.setAttribute('aria-label', t('dots', { total: before + cards.length, n: before + at + 1 }));
+        Array.from({ length: before + cards.length }, (_, i) => add(dots, el('i', i === before + at ? 'on' : '')));
         add(body, ...picture(cards[at]), dots);
         if (!last) return add(foot, button('btn', t('next.card'), () => showDeck({ ...deck, at: at + 1 })));
         if (!pair && people[seat].distance) add(body, button('secret', t('secret.open'), () => showSecret(seat, () => showDeck(deck))));
-        add(foot, button('btn', t('next.sum'), () => showSum(seat)), button('quiet', t('again'), () => again.run()));
+        add(foot, button('btn', t('next.sum'), () => (done ? done() : showSum(seat))), button('quiet', t('again'), () => again.run()));
       },
     });
   }
@@ -188,6 +191,26 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     return box;
   }
 
+  /** What the birthdays say about one player; `redo` shows the same page again after the private card. */
+  function paint(box, seat, redo) {
+    if (people[seat].ready) return void add(box, sajuBox(seat, redo), fortuneBox(seat));
+    const ask = add(el('section', 'box'), drawn('div', 'art', cake()), el('p', 'say', t('birthday.head')));
+    if (onBirthday) add(ask, button('btn btn--ghost', t('birthday.add'), () => onBirthday(people[seat].id)));
+    add(box, ask);
+  }
+
+  /* The cards after a game's first one. */
+  function showCards(seat, { done, back }) {
+    const missing = pair ? people.findIndex(p => !p.ready) : (people[seat].ready ? -1 : seat);
+    if (missing >= 0) return showNoBirthday(missing, done, back);
+    const title = pair ? t('pair.title') : t('person.title', { name: people[seat].name });
+    showDeck({ cards: pair ? duoCards() : cardsOf(seat), at: 0, title, seat, first: back, before: 1, done });
+  }
+  function count(seat) {
+    if (pair) return people.every(p => p.ready) ? 1 + duoCards().length : 1;
+    return people[seat].ready ? 1 + cardsOf(seat).length : 1;
+  }
+
   function showSum(seat) {
     const back = pair ? () => start() : showPick;
     shell.show({
@@ -206,13 +229,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
         const head = game.head?.(seat);
         if (head) add(sum, add(drawn('div', 'shead', head.art), add(el('div'), el('h3', '', head.title), el('p', '', head.text))));
         game.sections?.(sum, seat);
-        if (people[seat].ready) {
-          add(sum, sajuBox(seat, () => showSum(seat)), fortuneBox(seat));
-        } else {
-          const box = add(el('section', 'box'), drawn('div', 'art', cake()), el('p', 'say', t('birthday.head')));
-          if (onBirthday) add(box, button('btn btn--ghost', t('birthday.add'), () => onBirthday(people[seat].id)));
-          add(sum, box);
-        }
+        paint(sum, seat, () => showSum(seat));
         add(body, sum);
         add(foot, button('btn', again.label, () => again.run()));
         if (next) add(foot, button('quiet', next.label, () => next.run()));
@@ -227,6 +244,6 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     showDeck({ cards: duoCards(), at: 0, title: t('pair.title'), seat: 0, first: onBack });
   }
 
-  start();
-  return { showSum };
+  if (auto) start();
+  return { showSum, showCards, count, paint };
 }

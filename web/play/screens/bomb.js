@@ -105,8 +105,8 @@ function ensureBombStyles(doc) {
  * @param {object} [options.closePack] bomb.close.json; used only with flags.v2PlayClose
  * @param {{ v2PlayClose?: boolean, v2PlayRomance?: boolean }} [options.flags]
  * @param {object} [options.ending] the shared ending (job A6), all optional:
- *   pairLine(a, b) headline of frame 28; cards = number of cards (dots);
- *   onNext(loser, showSummary) shows the other cards; paint(box, index) adds the shared blocks to frame 29.
+ *   pairLine(a, b) headline of frame 28; cards = number of cards (dots), or cards(index);
+ *   onNext(loser, showSummary, showAgain) shows the other cards; paint(box, index, redo) adds the shared blocks to frame 29.
  * @param {() => void} [options.onBack] back on frame 20; without it the shell closes
  * @param {() => void} [options.onOtherGame]
  */
@@ -331,17 +331,18 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
     const loser = round.loser, record = summary(round).byPlayer[loser];
     const [partner] = record.mostTo;
     const done = () => showSummary(loser);
-    const next = () => (ending.onNext ? ending.onNext(loser, done) : done());
+    const next = () => (ending.onNext ? ending.onNext(loser, done, partner === undefined ? showPath : showMatch) : done());
     if (partner === undefined) return next();
+    const cards = typeof ending.cards === 'function' ? ending.cards(loser) : ending.cards;
     show(t('match.title', { name: name(loser) }), {
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art', pairArt(loser, partner, SLIDE)),
           head(ending.pairLine?.(loser, partner) ?? t('match.head'),
             t('match.gave', { name: name(partner), n: count(record.to[partner]) })));
-        if (ending.cards > 1) {
-          const dots = labelled(el('div', 'dots'), t('dots.label', { total: ending.cards, n: 1 }));
-          add(dots, ...Array.from({ length: ending.cards }, (_, i) => el('i', i ? '' : 'on')));
+        if (cards > 1) {
+          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
+          add(dots, ...Array.from({ length: cards },(_, i) => el('i', i ? '' : 'on')));
           add(body, dots);
         }
         add(foot, button(screen, 'btn', t('match.next'), next));
@@ -395,7 +396,7 @@ export function openBomb({ shell, pack, penaltyPack = null, players, order = nul
           add(box, add(el('ul', 'rows'), add(el('li'), pics, lines, el('em', '', t('times', { n: top.count })))));
         }
         add(sum, whos, shead, box);
-        ending.paint?.(sum, selected);
+        ending.paint?.(sum, selected, () => showSummary(selected));
         add(body, sum);
         add(foot, button(screen, 'btn', t('sum.again'), showStart),
           button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));

@@ -26,9 +26,10 @@ const firstSentence = text => /^[^.!?]*[.!?]?/.exec(text.trim())[0].replace(/\.$
  * @param {{ id: string, name: string, birth?: string, birthHour?: number }[]} options.players in seat order
  * @param {string} options.date 'YYYY-MM-DD'
  * @param {{ board: object, fortune: object }} options.packs engine pack and fortune pack of the language
+ * @param {number[]|null} [options.order] who sits where, as player indexes; without it the list order
  * @returns {{ pair: boolean, people: object[], duo: object|null }} seats are indexes into `players`
  */
-export function buildEnding({ room, players, date, packs }) {
+export function buildEnding({ room, players, date, packs, order = null }) {
   const ready = players.map(p => BIRTH.test(p.birth ?? ''));
   const members = players.filter((_, i) => ready[i])
     .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));
@@ -55,7 +56,7 @@ export function buildEnding({ room, players, date, packs }) {
     }
     if (players.length >= DISTANCE_MIN && partners.length >= 2) person.distance = { seat: partners.at(-1) };
 
-    const next = (seat + 1) % players.length;
+    const next = order ? order[(order.indexOf(seat) + 1) % order.length] : (seat + 1) % players.length;
     if (next !== seat && ready[next]) person.neighbour = { seat: next, relation: relation(elements[seat], elements[next]) };
 
     const day = generateDaily({ id: player.id, birth: player.birth, mode: 'general' }, date, packs.fortune);

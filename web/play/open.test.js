@@ -115,6 +115,103 @@ test('flag on: opens with two people, a room poll does not repaint the game, bac
   assert.deepEqual(s.errors, []);
 });
 
+/** Three people in the room, the lobby open, the seats not yet chosen. */
+async function lobbyOfThree(t) {
+  const s = await host(t, true);
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  await s.page.locator('[data-act="play"]').click();
+  await s.page.locator('.play-root .games').first().waitFor();
+  return s;
+}
+const tap = (page, text) => page.locator('.play-root button', { hasText: text }).click();
+async function sit(page, game) {
+  await tap(page, game);
+  for (const name of ['지우', '서연', '민호']) await page.locator('.play-root button.name', { hasText: name }).click();
+  await tap(page, '이 순서가 맞아요');
+}
+/** Plays with whatever the screen offers first, until the game's compatibility card. */
+async function playOut(page) {
+  for (let i = 0; i < 300; i++) {
+    const done = await page.evaluate(() => {
+      const root = document.querySelector('.play-root');
+      const buttons = [...root.querySelectorAll('button:not(.back)')];
+      if (buttons.some(b => b.textContent === '다음 장을 볼게요')) return true;
+      const main = root.querySelector('.foot .btn');
+      const next = (main && !main.disabled ? main : null)
+        ?? root.querySelector('.deck button:enabled, .last button:enabled, .lr button:enabled')
+        ?? [...root.querySelectorAll('.two .tile:enabled')].at(-1);
+      next.click();
+      return false;
+    });
+    if (done) return;
+  }
+  throw new Error('the game did not end');
+}
+const heading = page => page.locator('.play-root .head h2').textContent();
+const dots = page => page.locator('.play-root .dots').getAttribute('aria-label');
+
+/** From the game's first card through the shared cards to the gathered page, then back to the game's start. */
+async function sharedEnding(page, again) {
+  const who = await heading(page);
+  assert.match(who, /^(지우|서연|민호) 님의 궁합$/);
+  assert.equal(await dots(page), '5장 가운데 1번째');
+  await tap(page, '다음 장을 볼게요');
+  assert.equal(await dots(page), '5장 가운데 2번째');
+  assert.equal(await heading(page), who);
+  // Back returns to the game's own card.
+  await page.click('.play-root .back');
+  assert.equal(await dots(page), '5장 가운데 1번째');
+  await tap(page, '다음 장을 볼게요');
+  for (let n = 3; n <= 5; n++) {
+    await tap(page, '다음 장을 볼게요');
+    assert.equal(await dots(page), `5장 가운데 ${n}번째`);
+  }
+  await tap(page, '결과를 한눈에 볼게요!');
+  const sum = page.locator('.play-root .sum');
+  await sum.waitFor();
+  for (const title of ['사주로 보는 우리 사이', '오늘 운세']) assert.equal(await sum.locator('h4', { hasText: title }).count(), 1, title);
+  await page.locator('.play-root .whos button').nth(1).click();
+  assert.equal(await sum.locator('h4', { hasText: '사주로 보는 우리 사이' }).count(), 1);
+  await tap(page, again);
+  await page.locator('.play-root .art').waitFor();
+  assert.equal(await page.locator('.play-root .sum').count(), 0);
+}
+
+test('flag on: the list has the three built games', { skip }, async t => {
+  const s = await lobbyOfThree(t);
+  // The last card is frame 134: it only says that everyone needs a phone, while invite is off.
+  assert.deepEqual(await s.page.locator('.play-root .games button b').allTextContents(), ['내마음 폭탄', '눈치 한 장', '마음 눈금', '풍선 어디까지']);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the bomb game ends in the shared ending', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '내마음 폭탄');
+  await page.clock.install();
+  await tap(page, '지우 님부터 시작');
+  // There and back, so the one holding it at the end has passed it once.
+  await page.locator('.play-root .names button.name', { hasText: '서연' }).click();
+  await page.locator('.play-root .names button.name', { hasText: '지우' }).click();
+  await page.clock.fastForward(600000);
+  await tap(page, '벌칙 없이 결과를 볼게요');
+  await page.clock.resume();
+  await tap(page, '내 궁합을 볼게요');
+  await sharedEnding(page, '폭탄을 한 번 더 돌릴게요!');
+  assert.deepEqual(s.errors, []);
+});
+
+for (const [game, again] of [['눈치 한 장', '한 판 더 할게요!'], ['마음 눈금', '한 판 더 할게요!']]) {
+  test(`flag on: ${game} is played to the end and into the shared ending`, { skip }, async t => {
+    const s = await lobbyOfThree(t), { page } = s;
+    await sit(page, game);
+    await playOut(page);
+    await sharedEnding(page, again);
+    assert.deepEqual(s.errors, []);
+  });
+}
+
 test('flag on: the board offers the play in place of the old group talk', { skip }, async t => {
   const s = await host(t, true), { page } = s;
   await s.join('1995-03-15', '서연');
