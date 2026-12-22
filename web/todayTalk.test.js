@@ -71,7 +71,7 @@ test('tone changes only order and last sentence; cards stay first and no block i
   }
   assert.equal(new Set(models.map(m=>m.last)).size,3);
   assert.equal(new Set(models.map(m=>m.order.join(','))).size,3);
-  assert.match(pack[talkRules({},daily(70),'align').join],/^그래서/);
+  assert.match(pack[talkRules({},daily(70),'align').join],/^카드의 조언도 점수와 비슷해요\.$/);
   assert.match(pack[talkRules({},daily(70),'cross').join],/^다만/);
   assert.throws(()=>talkRules({},daily(70),'other'));
   assert.throws(()=>talkRules({},null));

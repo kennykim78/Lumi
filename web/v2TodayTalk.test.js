@@ -232,7 +232,7 @@ test('fan cards can be taken back; only the confirm button stores the three, and
   one(talk(root),'v2-talk__skip').click(); ctx.mock.timers.tick(5000);
   assert.equal(talk(root).hidden,false); assert.equal(step(root),'result');
   assert.equal(scene().talk.step,'result'); assert.deepEqual(scene().selection.slots,[2,1,6]);
-  assert.deepEqual(one(talk(root),'v2-talk__cards').children.map(item=>item.children[0].textContent),['지금','걸림돌','해 볼 일']);
+  assert.deepEqual(one(talk(root),'v2-talk__cards').children.map(item=>item.children[0].textContent),['지금','조심할 점','해 볼 일']);
 });
 
 test('see now stays in the talk, goes to the card step without picking, and survives a reload',async()=>{

@@ -1573,6 +1573,14 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "    \"obstacle\": \"조심하면 좋은 점이에요\",\n",
+        "    \"obstacle\": \"함께 살펴볼 걸림돌이에요\",\n"
+      ],
+      [
+        "    \"sizeSkipReply\": \"이 질문은 건너뛸게요.\",\n    \"skipSize\": \"이 질문은 건너뛸래요\",\n",
+        "    \"sizeSkipReply\": \"걱정 크기는 고르지 않을게요.\",\n    \"skipSize\": \"크기는 고르지 않을래요\",\n"
+      ],
+      [
         "    \"shuffleQuestion\": \"카드 더미를 눌러서 섞어 주세요. 마음이 내키는 만큼 여러 번 눌러도 돼요.\",\n    \"shuffle\": \"카드 더미를 눌러 섞어요\",\n",
         "    \"shuffleQuestion\": \"이제 카드를 섞고 세 장을 골라 볼게요.\",\n    \"shuffle\": \"카드를 섞을게요\",\n"
       ],
@@ -1593,7 +1601,7 @@
         ""
       ]
     ],
-    "afterSha256": "ddae0298d27cfdc792b26b21d48f729983d5c48eac3af37c23db6f89be8ad737"
+    "afterSha256": "76c37882ca5f9e67189e9f61e516fac7b5b33299bdb9a9e1bb2e46f3efecdd33"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
