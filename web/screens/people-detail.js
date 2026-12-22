@@ -129,7 +129,7 @@ function meetupsCard(meetups) {
     ? rows
         .map((r) => {
           const meta = [r.dateLabel, r.scoreLabel].filter(Boolean).join(' · ');
-          return `<a class="tap-hit tap-hit--row" href="${esc(r.href)}" style="display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;"><span style="width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;"></span><span style="font-size:14px;flex:1;white-space:nowrap;">${esc(r.title)}</span><span style="font-size:13px;color:var(--color-text-faint);min-width:0;overflow-wrap:anywhere;">${esc(meta)}</span></a>`;
+          return `<a class="tap-hit tap-hit--row" href="${esc(r.href)}" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;color:inherit;text-decoration:none;"><span style="width:11px;height:11px;border-radius:50%;background:${bandFg(r.band || 'good')};flex:none;"></span><span style="font-size:14px;flex:1;white-space:nowrap;">${esc(r.title)}</span><span style="font-size:13px;color:var(--color-text-faint);flex:1 1 8em;min-width:0;text-align:end;overflow-wrap:anywhere;">${esc(meta)}</span></a>`;
         })
         .join('')
     : `<p style="font-size:14px;color:var(--color-text-muted);margin:0;">${esc(meetups.emptyLabel)}</p>`;
@@ -156,11 +156,11 @@ function zodiacHintCard(text) {
 function linksRow(links) {
   if (!links) return '';
   const report = links.reportEnabled
-    ? `<button data-act="report" style="flex:1;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${t('report.cta')}</button>`
+    ? `<button data-act="report" style="flex:1 1 7em;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${t('report.cta')}</button>`
     : '';
   return (
-    '<div style="display:flex;gap:12px;">' +
-    `<a data-act="couple" href="${esc(links.coupleHref)}" style="flex:1;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box;">${t('personDetail.coupleLink')}</a>` +
+    '<div style="display:flex;flex-wrap:wrap;gap:12px;">' +
+    `<a data-act="couple" href="${esc(links.coupleHref)}" style="flex:1 1 7em;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box;">${t('personDetail.coupleLink')}</a>` +
     report +
     '</div>'
   );
