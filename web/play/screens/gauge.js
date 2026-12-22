@@ -528,9 +528,11 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
 
   /** The closest guesser of a player by the scale, and the partner the compatibility names. */
   function partners(seat) {
-    const scale = summary(state).byPlayer[seat].best[0];
+    const { best } = summary(state).byPlayer[seat];
     const match = ending.best?.(seat) ?? null;
-    return { scale, match, agree: match === null || summary(state).byPlayer[seat].best.includes(match) };
+    const agree = match === null || best.includes(match);
+    // In a tie the scale names the compatibility partner too, so the two never contradict each other.
+    return { scale: best.includes(match) ? match : best[0], match, agree };
   }
 
   /* Frame 117. */

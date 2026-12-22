@@ -331,3 +331,18 @@ test('long nicknames: the score bars cut with an ellipsis', () => {
   const css = read('../../../public/assets/play-gauge.css');
   assert.match(css, /\.gg-bars b \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
 });
+
+test('a tie for closest: the summary names the same player as the compatibility', () => {
+  const s = open({ ending: { cards: 1, best: () => 2 } });
+  s.next();
+  for (let i = 0; i < 20 && !/마지막은|지우 님 차례/.test(s.heading()); i++) s.next();
+  for (const main of NAMES.slice(0, 4)) {
+    for (let i = 0; i < 6 && s.heading() !== `${main} 님 차례예요`; i++) s.next();
+    middleTurn(s, main);
+  }
+  for (let i = 0; i < 6 && !s.button('이제 궁합을 볼게요!'); i++) s.next();
+  s.tap('이제 궁합을 볼게요!');
+  assert.match(s.body(), /현우 님/);
+  s.tap('다음 장을 볼게요');
+  assert.equal(s.heading(), '지우 님 마음은\n현우 님이 잘 알아요');
+});
