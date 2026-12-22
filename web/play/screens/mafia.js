@@ -112,9 +112,8 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
     return text => {
       if (said) return;
       said = true;
-      const note = el('p', '', text);
-      note.setAttribute('role', 'status');
-      add(ask, note);
+      // no live role: the reason is private and must not be read out by itself
+      add(ask, el('p', '', text));
     };
   };
 

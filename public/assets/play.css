@@ -212,9 +212,13 @@
 @keyframes play-rockabit { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes play-peekbtn { 0%, 80%, 100% { transform: none; } 86%, 94% { transform: rotate(-1.5deg); } 90% { transform: rotate(1.5deg); } }
 
-/* Narrow phones: two columns would break the words letter by letter. */
+/* Narrow phones: two columns would break the words letter by letter. Beside the back button and the header tag
+ * the title would get two or three letters a line, so there it takes a row of its own under them. */
 @media (max-width: 300px) {
   .play-root .luck { grid-template-columns: 1fr; }
+  .play-root .head { flex-wrap: wrap; row-gap: 6px; }
+  .play-root .head h2:not(:last-child) { order: 1; flex-basis: 100%; }
+  .play-root .head .tag { margin-left: auto; }
 }
 
 /* The room's entry button while the play is loading; outside .play-root, which is not there yet. */
