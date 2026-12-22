@@ -66,3 +66,54 @@ test('back to waiting, late joiner appears, reopening recomputes the board witho
   }, null, { timeout: 15000 });
   assert.deepEqual(errors, []);
 });
+
+/** Two people in a party room, the second one on the guest page in the waiting room. */
+async function twoPersonGuest() {
+  const room = await api('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '하나', kind: 'party' });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await context.newPage();
+  await page.addInitScript(() => { for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1'); localStorage.setItem('lumi:lang', 'ko'); });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.locator('[data-role="birth"]').fill('19930405');
+  await page.locator('[data-act="join"]').click();
+  return { context, page, roomId: room.roomId, errors };
+}
+const nextRead = (page) => page.waitForResponse((r) => new URL(r.url()).searchParams.get('action') === 'get', { timeout: 15000 });
+
+test('a guest who looked early and went back still follows when the host opens later', async () => {
+  const { context, page, roomId, errors } = await twoPersonGuest();
+  const open = page.locator('[data-act="openBoard"]');
+  await open.click();
+  await page.waitForFunction(() => location.hash === '#board');
+  await page.waitForSelector('[data-kind]', { state: 'attached' });
+  await page.goBack();
+  await open.waitFor({ state: 'visible' });
+  await nextRead(page);
+  await api('join', { roomId, birth: '1988-11-23', nickname: '세찌' });
+  await page.waitForFunction(() => document.querySelector('[data-role="roster"]')?.textContent.includes('세찌'), null, { timeout: 15000 });
+  await api('update', { roomId, opened: true });
+  await page.waitForFunction(() => {
+    const copy = document.body.cloneNode(true);
+    copy.querySelectorAll('[data-role="roster"], script').forEach((n) => n.remove());
+    return location.hash === '#board' && copy.textContent.includes('세찌');
+  }, null, { timeout: 10000 });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('an opening that happened while the guest looked at the early board does not pull them back', async () => {
+  const { context, page, roomId, errors } = await twoPersonGuest();
+  const open = page.locator('[data-act="openBoard"]');
+  await open.click();
+  await page.waitForFunction(() => location.hash === '#board');
+  await page.waitForSelector('[data-kind]', { state: 'attached' });
+  await api('update', { roomId, opened: true });
+  await page.goBack();
+  await open.waitFor({ state: 'visible' });
+  for (let i = 0; i < 3; i++) await nextRead(page);
+  assert.equal(await page.evaluate(() => location.hash), '');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

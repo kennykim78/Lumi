@@ -503,6 +503,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   let boardOpen = false;
   let drawnBoardKey = null; // roster and friend mode of the board now in boardSlot
   let leftBoard = false; // after a deliberate Back the opened flag must not pull the guest back
+  let openedAtBack = null; // did the first read after that Back already see an opening (null = not read yet)
   let boardLoading = false;
   let packFailed = false; // only the retry or the open button asks for the card pack again
   const boardKey = () => `${latestRoom.members.map((m) => m.id).sort()}|${latestRoom.closeFriends === true}`;
@@ -551,6 +552,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     // People can still join: poll again so a reopened board includes them.
     boardOpen = false;
     leftBoard = true;
+    openedAtBack = null;
     startGuestPoll();
     renderWaiting();
     focusHeading(moduleEl);
@@ -612,6 +614,11 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       hasRoster = true;
       latestRoom = room;
       if (!boardOpen) renderWaiting();
+      // Back ignores only an opening that had already happened: one that arrives later is followed once.
+      if (leftBoard) {
+        if (openedAtBack === null) openedAtBack = !!room.openedAt;
+        else if (!openedAtBack && room.openedAt) leftBoard = false;
+      }
       /* ★★★0104 조건 1 — **게스트가 스스로 따라온다.**
        *   `0103` 실측: 호스트의 개시는 방 상태에 흔적을 **하나도** 안 남겼다(11 필드 전수) →
        *   게스트는 12초를 기다려도 안 따라왔고 **「케미 보드 열기」를 직접 눌러야** 했다.
