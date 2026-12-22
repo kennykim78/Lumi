@@ -136,7 +136,9 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   const drawOptions = { ...(storage && { storage }), ...(seed !== undefined && { seed }), romance: flags.v2PlayRomance === true };
   const draws = new Map();
   /* burnt: ms of fuse already used; since: when it last began to burn, null while it stands still. */
-  let round = null, question = '', burnt = 0, since = null, lastTick = 0, left = false;
+  let round = null, question = '', burnt = 0, since = null, lastTick = 0;
+  /* resume: the screen Back left, offered on frame 20; penalty: the one drawn this round. */
+  let resume = null, penalty = '';
 
   ensureBombStyles(doc);
 
@@ -163,11 +165,10 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   };
   const show = (title, { tag = null, back = showStart, paint }) => shell.show({ title, tag, onBack: back, paint });
   const countTag = () => shell.countTag(players.length, String(players.length));
+  const leave = again => () => { resume = again; showStart(); };
 
   /* Frame 20. */
   function showStart() {
-    const again = parts && left;
-    left = false;
     show(t('title'), {
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -193,7 +194,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
           sound.textContent = t(muted ? 'sound.on' : 'sound.off');
         });
         add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),
-          ...(again ? [button(screen, 'quiet', lobbyText(parts)('resume'), showFuse)] : []), sound);
+          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), resume)] : []), sound);
       },
     });
   }
@@ -212,6 +213,8 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   }
 
   function light() {
+    resume = null;
+    penalty = '';
     round = createRound({ players: seats, starter: seats[0], pace }, random);
     burnt = 0;
     since = null;
@@ -224,7 +227,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   const halt = () => { burnt = elapsed(); since = null; };
   const burn = () => { if (since === null && doc.visibilityState !== 'hidden') since = now(); };
   const seen = () => (doc.visibilityState === 'hidden' ? halt() : burn());
-  const leaveFuse = () => { halt(); left = true; showStart(); };
+  const leaveFuse = () => { halt(); leave(showFuse)(); };
   /* The pace repeats as in the demo, so it says nothing about the end. */
   const phaseNow = ms => paceAt(round, ms % loopMs);
 
@@ -234,6 +237,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
     if (!isExploded(round, ms)) return false;
     round = tick(round, ms);
     showBoom();
+    effects.bang();
     return true;
   }
 
@@ -301,27 +305,32 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
     });
   }
 
-  /* Frame 26. The bang sounds here and nowhere else: this screen is shown once a round. */
+  /* Frame 26. The bang is not here: coming back to this screen is silent. */
   function showBoom() {
     const loser = round.loser, total = round.passes.length;
     show(t('title'), {
+      back: leave(showBoom),
       paint(body, foot, screen) {
         body.className = 'body body--mid boom';
         const art = labelled(drawn('div', 'art bm-boom', boomArt(loser)), t('art.boom'));
         const sub = total ? t('boom.after', { n: count(total) }) : t('boom.none');
         add(body, art, head(t('boom.head', { name: name(loser) }), sub));
         if (!penaltyPack) return void add(foot, button(screen, 'btn', t('penalty.done'), showPath));
+        const showPenalty = () => {
+          add(body, el('p', 'say', penalty));
+          foot.replaceChildren(button(screen, 'btn', t('penalty.done'), showPath));
+        };
+        if (penalty) return void showPenalty();
         const drawButton = button(screen, 'btn', t('penalty.draw', { name: name(loser) }), () => {
           const draw = createDraw({ ...drawOptions, pack: penaltyPack, buckets: PENALTIES });
           const [item] = draw.pick(1);
           draw.mark(item);
-          add(body, el('p', 'say', item.text));
-          foot.replaceChildren(button(screen, 'btn', t('penalty.done'), showPath));
+          penalty = item.text;
+          showPenalty();
         });
         add(foot, drawButton, button(screen, 'quiet', t('penalty.none'), showPath));
       },
     });
-    effects.bang();
   }
 
   /* Frame 27. */
@@ -331,7 +340,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
       .map(to => ({ from, to, n: round.passes.filter(([f, x]) => f === from && x === to).length })))
       .filter(flow => flow.n > 0).sort((a, b) => b.n - a.n).slice(0, 3);
     show(t('path.title'), {
-      tag: countTag(),
+      tag: countTag(), back: leave(showPath),
       paint(body, foot, screen) {
         const [top] = topPairs;
         if (top) {
@@ -358,6 +367,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
     if (partner === undefined) return next();
     const cards = typeof ending.cards === 'function' ? ending.cards(loser) : ending.cards;
     show(t('match.title', { name: name(loser) }), {
+      back: showPath,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art bm-pair', pairArt(loser, partner, SLIDE)),
@@ -376,8 +386,9 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   /* Frame 29. */
   function showSummary(selected) {
     const result = summary(round), record = result.byPlayer[selected], out = selected === round.loser;
+    const paired = summary(round).byPlayer[round.loser].mostTo.length > 0;
     show(t('sum.title'), {
-      tag: countTag(),
+      tag: countTag(), back: paired ? showMatch : showPath,
       paint(body, foot, screen) {
         const sum = el('div', 'sum');
         const whos = el('div', 'whos');
@@ -422,7 +433,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         add(sum, whos, shead, box);
         ending.paint?.(sum, selected, () => showSummary(selected), { seats: record.mostTo, text: t('sum.best.note') });
         add(body, sum);
-        add(foot, button(screen, 'btn', t('sum.again'), showStart),
+        add(foot, button(screen, 'btn', t('sum.again'), () => { resume = null; showStart(); }),
           onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
             : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
@@ -430,5 +441,6 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   }
 
   showStart();
-  return { showStart };
+  /* From outside (the shared ending's "once more") it is a new game. */
+  return { showStart: () => { resume = null; showStart(); } };
 }

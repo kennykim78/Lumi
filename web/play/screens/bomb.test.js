@@ -383,3 +383,44 @@ test('long nicknames: the header tag and the bars cut with an ellipsis, narrow p
   assert.match(narrow, /\.names\.bm-names \{ grid-template-columns: 1fr 1fr; \}/);
   assert.match(narrow, /\.rows\.bm-rows li \{ grid-template-columns: 1fr auto; \}/);
 });
+
+test('back after the bang keeps the result; the bang and the penalty are not repeated', t => {
+  const again = '하던 놀이를 이어서 할게요';
+  const s = explode(t, { parts });
+  s.tap('지우 님 벌칙을 뽑을게요!');
+  const drawn = s.cls('say')[0].textContent;
+  s.back();
+  s.tap(again);
+  assert.equal(s.heading(), '펑! 지우 님, 걸렸어요');
+  assert.equal(s.cls('say')[0].textContent, drawn);
+  assert.equal(s.button('지우 님 벌칙을 뽑을게요!'), undefined);
+  assert.equal(s.bangs(), 1);
+  s.tap('결과를 볼게요');
+  const path = s.heading();
+  s.back();
+  s.tap(again);
+  assert.equal(s.heading(), path);
+  s.tap('내 궁합을 볼게요');
+  s.back();
+  assert.equal(s.heading(), path);
+  s.tap('내 궁합을 볼게요');
+  s.tap('다음 장을 볼게요');
+  s.back();
+  assert.equal(s.title(), '지우 님의 궁합');
+  s.tap('다음 장을 볼게요');
+  s.tap('폭탄을 한 번 더 돌릴게요!');
+  assert.equal(s.button(again), undefined, 'a finished round is not offered again');
+  begin(s);
+  s.back();
+  s.tap(again);
+  assert.equal(s.cls('tag--who')[0].getAttribute('aria-label'), '지우 님이 들고 있어요');
+});
+
+test('back from the results without a pass goes to the path', t => {
+  const s = explode(t, { count: 2 }, []);
+  s.tap('벌칙 없이 결과를 볼게요');
+  const path = s.heading();
+  s.tap('내 궁합을 볼게요');
+  s.back();
+  assert.equal(s.heading(), path);
+});
