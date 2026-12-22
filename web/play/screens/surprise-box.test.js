@@ -311,3 +311,8 @@ test('the words pass the copy rules; no words in the modules; styles use tokens 
   // --d is the delay in the art, --n the number of columns
   for (const [, name] of (css + art).matchAll(/var\((--[\w-]+)/g)) assert.ok(['--d', '--n'].includes(name) || tokens.includes(`${name}:`), name);
 });
+
+test('very narrow phones stack the special box, the record and the rows', () => {
+  const css = read('../../../public/assets/play-box.css').split('@media (max-width: 300px)')[1];
+  for (const part of ['.spec {', '.stats {', '.rows li {', '.shead {']) assert.ok(css.includes(part), part);
+});

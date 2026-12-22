@@ -235,6 +235,7 @@ test('frame 74 and the end: every card reaches the rules, no chip twice, photos 
   assert.equal(s.heading(), '카드에 넣을 그림을 골라 주세요');
   input.files = [{ type: 'image/png' }];
   input.listeners.change();
+  s.tap('이 사진을 넣을게요!');
   s.card();
   s.tap('이 그림으로 할게요');
   assert.equal(s.ready.length, 1);
@@ -398,4 +399,81 @@ test('the words pass the copy rules; no words in the modules; styles use tokens 
   for (const source of [read('./ideal-type.js'), read('./ideal-battle.js'), art]) assert.doesNotMatch(source, /[가-힣]/);
   assert.doesNotMatch(art, /(fill|stroke)="#/);
   for (const [, name] of (css + art).matchAll(/var\((--[\w-]+)/g)) assert.ok(name === '--d' || tokens.includes(`${name}:`), name); // --d is the delay in the art
+});
+
+test('Back from the first page of a card keeps the picked strengths', () => {
+  const s = open();
+  begin(s);
+  s.receive();
+  [0, 1].forEach(i => s.options()[i].click());
+  const picked = s.pressed();
+  s.back();
+  s.receive();
+  assert.deepEqual(s.pressed(), picked);
+});
+
+test('frame 75: with its words the photo is asked about first; another one lets the first go', () => {
+  const sentence = { ...pack.ui.sentence, 'photo.head': 'head', 'photo.sub': 'sub', 'photo.use': 'use', 'photo.other': 'other' };
+  const s = open({ pack: { ...pack, ui: { ...pack.ui, sentence } } });
+  begin(s);
+  s.card();
+  const choose = () => {
+    const input = s.shell.root.all(n => n.tagName === 'input')[0];
+    input.files = [{ type: 'image/png' }];
+    input.listeners.change();
+  };
+  choose();
+  assert.equal(s.heading(), 'head');
+  s.tap('other');
+  assert.deepEqual(s.revoked, ['blob:photo']);
+  choose();
+  s.shell.root.all(n => n.tagName === 'img')[0].listeners.error();
+  assert.equal(s.heading(), '카드에 넣을 그림을 골라 주세요');
+  assert.equal(s.revoked.length, 2);
+  choose();
+  s.back();
+  assert.equal(s.revoked.length, 3);
+  choose();
+  s.tap('use');
+  assert.equal(s.revoked.length, 3, 'a photo on a card stays');
+  assert.equal(s.heading(), '서연 님 차례예요');
+});
+
+test('a photo that cannot be shown leaves a drawn picture on the card', () => {
+  const s = open({ onReady: null });
+  begin(s);
+  for (let i = 0; i < 3; i += 1) {
+    s.card();
+    const input = s.shell.root.all(n => n.tagName === 'input')[0];
+    input.files = [{ type: 'image/png' }];
+    input.listeners.change();
+    s.tap('이 사진을 넣을게요!');
+  }
+  s.receive();
+  const [card] = s.cls('vcard'), photo = card.children[0];
+  assert.equal(photo.tagName, 'img');
+  photo.listeners.error();
+  assert.equal(card.children[0].className, 'cover');
+});
+
+test('Back on the ranking pages steps back and never starts the game over', () => {
+  const s = battles(3);
+  for (let seat = 0; seat < 3; seat += 1) { s.play(seat); s.leave(seat); }
+  while (s.heading() === '서로를 골랐어요!') s.cls('foot')[0].children[0].click();
+  const first = s.heading();
+  s.tap('열어 주세요!');
+  const opened = s.heading();
+  s.tap('다음 순위도 볼게요');
+  s.back();
+  assert.equal(s.heading(), opened);
+  s.back();
+  assert.equal(s.heading(), first);
+  s.tap('한꺼번에 볼게요');
+  s.back();
+  assert.equal(s.heading(), first);
+});
+
+test('very narrow phones have their own columns', () => {
+  const css = read('../../../public/assets/play-ideal.css');
+  assert.match(css, /@media \(max-width: 300px\)[\s\S]*\.pics--3 \{ grid-template-columns: 1fr 1fr/);
 });

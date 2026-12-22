@@ -7,7 +7,7 @@ import { endArt, face, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { crowned, podium } from '../art/stage.js';
 import { whoTag } from './handover.js';
-import { chipArt, pictureArt } from './ideal-type-art.js';
+import { chipArt, pictureArt, PICTURE_NAMES } from './ideal-type-art.js';
 
 export const PRESS_MS = 600;
 const PODIUM_FROM = 5;
@@ -53,8 +53,13 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
           const picture = pictures[owners[side]];
           if (picture.url) {
             const photo = el('img', 'photo');
-            photo.src = picture.url;
             photo.alt = '';
+            // a file that cannot be shown leaves a drawn picture in its place
+            photo.addEventListener('error', () => {
+              const cover = drawn('span', 'cover', pictureArt(PICTURE_NAMES[0]));
+              card.replaceChildren(...[...card.children].map(node => (node === photo ? cover : node)));
+            });
+            photo.src = picture.url;
             add(card, photo);
           } else add(card, drawn('span', 'cover', pictureArt(picture.name)));
           const small = el('span', 'mini');
@@ -145,7 +150,7 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
   /* Frame 82, once per pair. */
   function showMutual(pairs, i) {
     const rows = dealRanking(state, pack.buckets, random);
-    if (!pairs.length) return showRank(rows, 1, false);
+    const ranks = () => showRank(rows, 1, false, pairs.length ? () => page(pairs.length - 1) : showStart);
     const page = at => show({
       tag: countTag(), back: at ? () => page(at - 1) : showStart, moment: 'win',
       paint(body, foot, screen) {
@@ -153,34 +158,37 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
         add(body, drawn('div', 'art', endArt('heart', [faceName(a), faceName(b)])),
           head(t('mutual.head'), t('mutual.names', { a: name(a), b: name(b) })));
         add(foot, at + 1 < pairs.length ? button(screen, 'btn', t('mutual.next'), () => page(at + 1))
-          : button(screen, 'btn', t('mutual.rank'), () => showRank(rows, 1, false)));
+          : button(screen, 'btn', t('mutual.rank'), ranks));
       },
     });
-    page(i);
+    if (pairs.length) page(i);
+    else ranks();
   }
 
   /* Frame 83, from the bottom: first the question, then who it is. */
-  function showRank(rows, count, isOpen) {
+  function showRank(rows, count, isOpen, back) {
+    const here = () => showRank(rows, count, isOpen, back);
     const row = revealRanking(rows, count).at(-count);
     const rank = rankText(row, rows);
     show({
-      title: t('rank.title'), night: true, moment: isOpen ? 'win' : '',
+      title: t('rank.title'), night: true, back, moment: isOpen ? 'win' : '',
       paint(body, foot, screen) {
         add(body, labelled(drawn('div', 'art', drumArt(isOpen ? faceName(row.id) : 'disc')), part('drum.art')),
           isOpen ? head(t('rank.is', { rank, name: name(row.id) }), row.title.text) : head(t('rank.who', { rank })));
         const more = count < rows.length;
         add(foot, button(screen, 'btn', t(!isOpen ? 'rank.open' : more ? 'rank.next' : 'rank.all'),
-          () => (!isOpen ? showRank(rows, count, true) : more ? showRank(rows, count + 1, false) : showRanking(rows))));
-        if (!isOpen || more) add(foot, button(screen, 'quiet', t('rank.all'), () => showRanking(rows)));
+          () => (!isOpen ? showRank(rows, count, true, here) : more ? showRank(rows, count + 1, false, here) : showRanking(rows, here))));
+        if (!isOpen || more) add(foot, button(screen, 'quiet', t('rank.all'), () => showRanking(rows, here)));
       },
     });
   }
 
   /* Frames 84 and 85. */
-  function showRanking(rows) {
+  function showRanking(rows, back) {
+    const here = () => showRanking(rows, back);
     const told = seats.find(seat => gathered(state, seat, rows).told);
     show({
-      title: t('rank.title'), tag: countTag(), moment: 'win',
+      title: t('rank.title'), tag: countTag(), back, moment: 'win',
       paint(body, foot, screen) {
         body.className = 'body ideal';
         const top = rows.slice(0, 3);
@@ -188,19 +196,19 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random }) {
         const stage = total >= PODIUM_FROM || rows[1].rank === 1;
         add(body, stage ? labelled(drawn('div', 'art', podium(top.map(row => faceName(row.id)), top.map(row => row.rank))), t('art.podium'))
           : drawn('div', 'art', crowned(faceName(rows[0].id))), rankList(rows, { detail: true }));
-        add(foot, told === undefined ? button(screen, 'btn', t('sum.next'), () => showSummary(rows, seats[0], () => showRanking(rows)))
-          : button(screen, 'btn', t('rank.pair'), () => showPair(rows, told)));
+        add(foot, told === undefined ? button(screen, 'btn', t('sum.next'), () => showSummary(rows, seats[0], here))
+          : button(screen, 'btn', t('rank.pair'), () => showPair(rows, told, here)));
       },
     });
   }
 
   /* Frame 86: the first player who told everyone. */
-  function showPair(rows, seat) {
-    const other = winner(state, seat), here = () => showPair(rows, seat);
+  function showPair(rows, seat, back) {
+    const other = winner(state, seat), here = () => showPair(rows, seat, back);
     const cards = typeof ending.cards === 'function' ? ending.cards(seat) : ending.cards;
     const done = () => showSummary(rows, seat, here);
     show({
-      title: ending.pairTitle?.(seat) ?? t('pair.title', { name: name(seat) }), back: () => showRanking(rows), moment: 'win',
+      title: ending.pairTitle?.(seat) ?? t('pair.title', { name: name(seat) }), back, moment: 'win',
       paint(body, foot, screen) {
         const best = ending.best?.(seat) ?? null;
         add(body, drawn('div', 'art', endArt('heart', [faceName(seat),faceName(other)])),

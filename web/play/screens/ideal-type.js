@@ -58,7 +58,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   const faceName = index => FACE_NAMES[index % FACE_NAMES.length];
   const canClose = flags.v2PlayClose === true && !!closePack;
   let closeOn = canClose && close;
-  let state = null, draws = {}, pictures = {}, redrawn = false;
+  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;
 
   ensureIdealStyles(doc);
 
@@ -95,7 +95,14 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   });
   const countTag = () => shell.countTag(players.length, t('people', { n: players.length }));
 
+  /** Lets go of the photo that is chosen but not yet on a card. */
+  function dropPending() {
+    if (pending) urls.revokeObjectURL(pending);
+    pending = null;
+  }
+
   function dropPhotos() {
+    dropPending();
     Object.values(pictures).forEach(({ url }) => { if (url) urls.revokeObjectURL(url); });
     pictures = {};
   }
@@ -220,7 +227,11 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
       if (index + 1 < state.categories.length) showCategory(at, index + 1, all);
       else showPicture(at, all);
     };
-    const back = () => (index ? showCategory(at, index - 1, { ...answers, [category]: picked }) : showTurn(at));
+    const back = () => {
+      const kept = { ...answers, [category]: picked };
+      if (index) showCategory(at, index - 1, kept);
+      else showTurn(at, () => showCategory(at, 0, kept));
+    };
     show({
       title: t('card.title', { name: name(seat) }), back, moment: 'pick',
       paint(body, foot, screen) {
@@ -276,11 +287,34 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         file.addEventListener('change', () => {
           const [photo] = file.files ?? [];
           if (shell.current !== screen || !photo?.type.startsWith('image/')) return;
-          finish(at, answers, { url: urls.createObjectURL(photo) });
+          const url = urls.createObjectURL(photo);
+          // frame 75 asks first; a pack without its words takes the photo at once
+          if (!Object.hasOwn(words, 'photo.head')) return finish(at, answers, { url });
+          showPhoto(at, answers, url);
         });
         add(body, add(grid, ...nodes), file);
         add(foot, button(screen, 'btn', t('picture.done'), () => finish(at, answers, { name: choice })),
           button(screen, 'quiet', t('picture.own'), () => file.click()));
+      },
+    });
+  }
+
+  /* Frame 75: the chosen photo, before it goes on the card. */
+  function showPhoto(at, answers, url) {
+    const again = () => { dropPending(); showPicture(at, answers); };
+    pending = url;
+    show({
+      title: t('card.title', { name: name(seats[at]) }), back: again,
+      paint(body, foot, screen) {
+        body.className = 'body body--mid ideal';
+        const photo = el('img');
+        photo.alt = '';
+        // a file that cannot be shown goes back to the drawn pictures
+        photo.addEventListener('error', () => { if (shell.current === screen) again(); });
+        photo.src = url;
+        add(body, add(el('div', 'polaroid'), photo), head(t('photo.head'), t('photo.sub')));
+        add(foot, button(screen, 'btn', t('photo.use'), () => { pending = null; finish(at, answers, { url }); }),
+          button(screen, 'quiet', t('photo.other'), again));
       },
     });
   }

@@ -57,6 +57,18 @@
 .play-root .box-game .rows em { font-style: normal; font-weight: 700; color: var(--primary); }
 .play-root .box-game .sum .mv { animation-duration: 6s; }
 
+/* A long name stays in its own column of the gathered page. */
+.play-root .box-game .whos button { max-width: 84px; }
+
+/* Very narrow phones: rows stack, so words do not break letter by letter. */
+@media (max-width: 300px) {
+  .play-root .box-game .spec { flex-direction: column; gap: 8px; text-align: center; }
+  .play-root .box-game .stats { grid-template-columns: 1fr; }
+  .play-root .box-game .rows li { grid-template-columns: 1fr auto; row-gap: 4px; }
+  .play-root .box-game .rows .pic { grid-column: 1 / -1; justify-content: flex-start; padding-left: 4px; }
+  .play-root .box-game .shead { flex-direction: column; text-align: center; }
+}
+
 /* Motion of the pictures. */
 .play-root .box-game :is(.burst, .shk, .dance, .cf, .crownhop) { transform-box: fill-box; transform-origin: center; }
 .play-root .box-game .burst { animation: play-box-burst .7s ease-out infinite; }
