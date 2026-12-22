@@ -367,3 +367,13 @@ test('a game still open after the last round ends for the mafia', () => {
   assert.equal(next.phase, 'over');
   assert.equal(next.winner, 'mafia');
 });
+
+test('a saved target is not the doctor to the mafia who picked it', () => {
+  const roles = { a: 'mafia', b: 'mafia', c: 'doctor', d: 'detective', e: 'citizen', f: 'citizen', g: 'citizen' };
+  const base = dayState(roles, ['b', 'd', 'g']);
+  // alive a c e f: the doctor cannot protect themselves, so a saved f leaves c or e to the mafia
+  const night = { night: base.round, taps: { a: 'f', c: 'f', e: 'a', f: 'a' }, guesses: {}, out: null };
+  const named = listClues({ ...base, nights: [night] })
+    .filter((clue) => clue.kind === 'answered' && clue.ids.join(' ') === 'a e');
+  assert.deepEqual(named, [], 'that clue would leave only the doctor');
+});

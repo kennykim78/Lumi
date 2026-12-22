@@ -210,7 +210,14 @@ export function listClues(state) {
   const consistent = (table) => doctorIn(table) && earlier.every((fits) => fits(table));
   // with nothing heard yet, one statement alone cannot single anyone out for the town
   const town = earlier.length || quiet.length ? announcedTables(state).filter(consistent) : [];
-  const known = announcedTables(state, [players.filter(mafia)]).filter(consistent);
+  // the mafia also know their own pick: a shared pick that was saved is not the doctor,
+  // who cannot choose themselves
+  const spared = quiet.flatMap((n) => {
+    const picks = new Set(Object.keys(n.taps).filter(mafia).map((id) => n.taps[id]));
+    return picks.size === 1 ? [...picks] : [];
+  });
+  const known = announcedTables(state, [players.filter(mafia)])
+    .filter((table) => consistent(table) && spared.every((id) => table[id] !== 'doctor'));
   return fresh.filter((clue) => {
     const passes = fitting(state, { ...clue, round: state.round });
     return !singlesOut(alive, town, passes) && !singlesOut(alive, known, passes);
