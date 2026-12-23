@@ -2,7 +2,7 @@ import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
-import { TALK_FOLDED, TALK_TONES, TALK_TOPICS, restoreTalk, sizeLevel, talkRules, todayToolOpened } from '../todayTalk.js';
+import { TALK_TONES, TALK_TOPICS, restoreTalk, sizeLevel, talkRules, todayToolOpened, todayTodo } from '../todayTalk.js';
 import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
@@ -171,6 +171,18 @@ const STYLES = `
 .v2-talk__fold > summary { display:flex; align-items:center; justify-content:center; min-height:44px; color:var(--color-text-muted); font-size:15px; cursor:pointer; }
 .v2-talk__fold > summary:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
 .v2-talk__fold > div { display:flex; flex-direction:column; gap:12px; padding-top:8px; }
+.v2-talk__result .v2-talk__scene { display:flex; align-items:center; gap:14px; padding:8px 4px 12px; }
+.v2-talk__scene > svg { flex:none; overflow:visible; }
+.v2-talk__scene > div { min-width:0; }
+.v2-talk__result .v2-talk__scene h2 { margin:0; }
+.v2-talk__result .v2-talk__scene p { font-size:20px; }
+.v2-talk__result .v2-talk__switch--saju > .v2-talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.v2-talk__result .v2-talk__switch--saju .v2-talk__tones button { min-width:0; padding:4px; border-radius:22px; font-size:13px; line-height:1.35; }
+.v2-talk__result [data-block="todo"].v2-talk__one { display:flex; flex-direction:column; gap:8px; }
+.v2-talk__tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
+.v2-talk__job { font-size:17px; font-weight:700; line-height:1.45; }
+.v2-talk__fold--saju > summary { justify-content:flex-start; color:var(--color-primary); font-size:16px; font-weight:700; }
+.v2-talk__result .v2-talk__fold--saju [data-block="size"] { background:var(--color-surface); }
 .v2-talk__result [data-block="last"] { text-align:center; font-weight:700; }
 .v2-talk__todo, .v2-talk__reply { display:flex; flex-direction:column; gap:8px; }
 .v2-talk__todo button, .v2-talk__reply button { padding:12px 14px; border:2px solid transparent; border-radius:18px; background:var(--color-surface); text-align:left; line-height:1.5; }
@@ -292,13 +304,16 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     onLegacy(current.picks || null, current.selection || null);
   }
   // Sits above the text it changes: only the order and the last line follow the tone.
+  // With a birth date the order is fixed, so the app's own question and answers are used.
   function tones(parent, current) {
-    const box = line('', 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');
-    box.appendChild(line(copy('switch.label')));
+    const saju = !birthless;
+    const box = line('', saju ? 'v2-talk__switch v2-talk__switch--saju' : 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');
+    const asked = saju ? t('v2talk.toneQuestion') : copy('switch.label');
+    box.appendChild(line(asked));
     const choices = line('', 'v2-talk__tones', 'div');
-    choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', copy('switch.label'));
+    choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', asked);
     for (const tone of TALK_TONES) {
-      const choice = button(copy(`switch.${tone}`), () => {
+      const choice = button(saju ? t(`v2talk.tone.${tone}`) : copy(`switch.${tone}`), () => {
         saveTalkTone(tone); state = { ...state, tone }; persist(); paint();
         pressedTone?.focus({ preventScroll: true });
       }, '');
@@ -328,6 +343,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       return choice;
     });
     list.appendChild(note); parent.appendChild(list);
+  }
+  // With a birth date: one thing to try, as plain text (approved mock). Its tag waits for a pack line.
+  function oneTodo(parent, round) {
+    const third = cardPack ? reading.cards[2] : null;
+    const labels = third ? cardEntry(third.cardId).todo : [1, 2, 3].map(n => copy(`todo.${round.topic || 'none'}.${n}`));
+    parent.className = `${parent.className} v2-talk__one`;
+    if (third) parent.appendChild(line(cardLead('todoLeadOne', third)));
+    if (has('todo.tag')) parent.appendChild(line(copy('todo.tag'), 'v2-talk__tag', 'span'));
+    parent.appendChild(line(todayTodo(labels), 'v2-talk__job'));
   }
   // Asked once, on a later day, about the thing picked before. Either answer only gets a reply.
   function askAboutTodo() {
@@ -386,21 +410,22 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const result = line('', 'v2-talk__result', 'div');
     const text = {
       answer: copy(model.answer),
-      // Without a topic the answer already is the day sentence, so the reason does not repeat it.
-      reason: `${round.topic && model.day ?`${copy(model.day)} ` : ''}${copy(model.join)} ${reading.cards[0].meaning}`,
+      reason: `${copy(model.join)} ${reading.cards[0].meaning}`,
       obstacle: cardPack
         ? `${cardLead('obstacleLead', reading.cards[1])} ${cardEntry(reading.cards[1].cardId)[reading.cards[1].reversed ? 'rev' : 'up']}`
         : copy(model.obstacle),
       size: copy(model.size),
-      why: round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),
+      // Birthless: the topic and time. With a saju day: the day's basis, drawn once its line exists.
+      why: !model.noScore ? (has(model.why) ? copy(model.why) : null)
+        : round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),
       unchanged: copy(model.unchanged), last: copy(model.last),
     };
-    const folded = has('fold.more') ? TALK_FOLDED[model.tone] : [];
+    const folded = has('fold.more') ? model.folded : [];
     let rest = null;
     const place = name => {
       if (!folded.includes(name)) return result;
       if (!rest) {
-        const fold = line('', 'v2-talk__fold', 'details'); fold.setAttribute('data-block', 'fold');
+        const fold = line('', model.noScore ? 'v2-talk__fold' : 'v2-talk__fold v2-talk__fold--saju', 'details'); fold.setAttribute('data-block', 'fold');
         rest = line('', '', 'div');
         fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);
       }
@@ -420,16 +445,25 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         }
       } else if (name === 'why') {
         for (const part of ['why', 'unchanged']) {
+          if (text[part] === null) continue;
           const row = line('');
           row.appendChild(line(`${t(LABEL_KEYS[part])}: `, '', 'b')); row.appendChild(line(text[part], '', 'span'));
           block.appendChild(row);
         }
+      } else if (name === 'answer' && !model.noScore) {
+        // The moon stands beside the big answer; its face follows the saju verdict.
+        block.className = `${block.className} v2-talk__scene`;
+        block.appendChild(Mascot({ kind: 'moon', size: 88, face: model.face ?? undefined }));
+        const words = line('', '', 'div');
+        words.appendChild(line(t(round.topic ? 'v2talk.answer' : 'v2talk.answerDay'), 't-h2', 'h2'));
+        words.appendChild(line(text.answer));
+        block.appendChild(words);
       } else {
         const label = name === 'answer' && !round.topic ?'v2talk.answerDay' : LABEL_KEYS[name];
         if (label) block.appendChild(line(t(label), 't-h2', 'h2'));
         if (name === 'timeline' && noScore) emptyScores(block);
         else if (name === 'timeline') block.appendChild(chart(birthless ? talkRules(round, daily) : model));
-        else if (name === 'todo') todoList(block, round);
+        else if (name === 'todo') (model.noScore ? todoList : oneTodo)(block, round);
         else block.appendChild(line(text[name]));
       }
       place(name).appendChild(block);

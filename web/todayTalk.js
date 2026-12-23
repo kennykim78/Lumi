@@ -9,6 +9,13 @@ const ORDERS = Object.freeze({
   honest: ['cards', 'answer', 'obstacle', 'reason', 'timeline', 'size', 'todo', 'why', 'unchanged', 'last'],
   short: ['cards', 'answer', 'todo', 'timeline', 'reason', 'obstacle', 'size', 'why', 'unchanged', 'last'],
 });
+// With a birth date (approved mock 2026-12-23_result-today) every tone shows one order and one fold.
+const SAJU_ORDER = Object.freeze(['cards', 'answer', 'timeline', 'obstacle', 'why', 'unchanged', 'todo', 'reason', 'size', 'last']);
+const SAJU_FOLDED = Object.freeze(['reason', 'size']);
+// Good and smooth read as good, caution and hard as caution; the face follows the same word.
+const MOOD = Object.freeze({ good: 'good', smooth: 'good', neutral: 'mid', caution: 'caution', hard: 'caution' });
+const FACE = Object.freeze({ good: 'good', mid: 'normal', caution: 'caution' });
+
 // Blocks the short tone keeps behind one "read the rest" fold.
 export const TALK_FOLDED = Object.freeze({
   gentle: Object.freeze([]), honest: Object.freeze([]), short: Object.freeze(['reason', 'obstacle', 'size']),
@@ -25,6 +32,10 @@ export function talkRules(answers, daily, agree = 'open') {
   if (!daily || !Number.isFinite(daily.scores?.overall) || !daily.timeline?.length) {
     throw new TypeError('talk: daily numbers and timeline required');
   }
+  // daily.favor is the engine's today.favor; null means the saju gives no verdict.
+  if (daily.favor === undefined) throw new TypeError('talk: daily favor required');
+  if (daily.favor && !MOOD[daily.favor.band]) throw new TypeError(`talk: unknown favor band ${daily.favor.band}`);
+  const mood = daily.favor ? MOOD[daily.favor.band] : null;
   if (!['align', 'cross', 'open'].includes(agree)) throw new TypeError('talk: invalid agreement');
   const tone = TALK_TONES.includes(answers.tone) ? answers.tone : 'gentle';
   const topic = TALK_TOPICS.includes(answers.topic) ? answers.topic : null;
@@ -36,13 +47,20 @@ export function talkRules(answers, daily, agree = 'open') {
   return {
     tone, band, level, best: best.slot, chosen: chosen?.slot ?? null,
     opening: `opening.${band}`,
-    answer: topic ? `answer.${topic}.${band}` : `day.${band}`,
+    // No verdict: the advice-only sentences of the birthless result, never a "normal day" one.
+    answer: topic ? `answer.${topic}.${mood ?? 'mid'}` : mood ? `day.${mood}` : 'nobirth.day',
+    face: mood ? FACE[mood] : null,
     obstacle: topic ? `obstacle.${topic}.${band}` : 'obstacle.none',
-    day: `day.${band}`, join: `join.${agree}`,
+    join: `join.${agree}`,
     size: size ? `size.${size}.${level}` : 'size.none',
-    why: 'why', unchanged: 'unchanged', last: `last.${tone}`,
-    order: [...ORDERS[tone]],
+    why: 'why.saju', unchanged: 'unchanged', last: `last.${tone}`,
+    order: [...SAJU_ORDER], folded: SAJU_FOLDED,
   };
+}
+
+/** One thing to try is shown; which of the card's three is not decided yet, so it is the first. */
+export function todayTodo(labels) {
+  return labels[0];
 }
 
 /** No birth date: same conversation, and no sentence or key that claims a score. */
@@ -57,10 +75,10 @@ function noScoreRules(answers, daily) {
     // The .mid answer and obstacle sentences give advice only; they mention no score.
     answer: topic ? `answer.${topic}.mid` : 'nobirth.day',
     obstacle: topic ? `obstacle.${topic}.mid` : 'obstacle.none',
-    day: null, join: 'join.open',
+    join: 'join.open',
     size: size ? `nobirth.size.${size}` : 'nobirth.sizeNone',
     why: 'why', unchanged: 'nobirth.unchanged', last: `last.${tone}`,
-    order: [...ORDERS[tone]],
+    order: [...ORDERS[tone]], folded: TALK_FOLDED[tone],
   };
 }
 

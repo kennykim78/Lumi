@@ -97,7 +97,7 @@ test('opened tool has its own result line, survives another worry and crosses bo
   one(talk(root),'v2-talk__tool-next').click(); shuffle(root);
   ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
   const result=attr(talk(root),'data-block','tool').textContent, answer=attr(talk(root),'data-block','answer').textContent;
-  assert.equal(one(talk(root),'v2-talk__result').children.length,11);
+  assert.equal(one(talk(root),'v2-talk__result').children.length,10,'cards, tone, answer, tool line, hours, obstacle, unchanged, to-do, fold and last');
   one(talk(root),'v2-talk__again').click(); attr(talk(root),'data-topic','money').click();
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
@@ -145,7 +145,7 @@ test('favor-null reaction is almanac only, including when supplied to the talk h
   const ganji=JSON.parse(readFileSync(new URL('../content/ko/_v2/ganji.json',import.meta.url),'utf8'));
   for(const id of ['dice','pendulum','crystal']) assert.throws(()=>stepTwoReaction(pack,trace,id,ganji),/favor is null/);
   const reaction=stepTwoReaction(pack,trace,'almanac',ganji);
-  const daily=generateDaily({...person,mode:'general'},when,await loadFortunePack('ko'));
+  const daily={...generateDaily({...person,mode:'general'},when,await loadFortunePack('ko')),favor:null};
   setScene('today',when,{talk:{step:'tool'}},null,self);
   const root=mountTodayTalk({body:document.createElement('div'),steps:[],person,when,saved:scene(),daily,getReading:()=>{},
     tool:{id:'almanac',reaction,mount:(host,onOpened)=>buildTodayTool({host,instrument:'almanac',reaction,onOpened})}});
@@ -180,9 +180,20 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.deepEqual(one(talk(root),'v2-talk__cards').all(n=>has(n,'rc41-card-image')).map(n=>n.getAttribute('data-reversed')),trace.tarot.positions.map(c=>String(c.reversed)));
   assert.equal(attr(talk(root),'data-chosen','true').getAttribute('data-slot'),'evening');
   assert.deepEqual(one(talk(root),'v2-talk__result').children.map(n=>n.getAttribute('data-block')),
-    ['cards','switch','answer','reason','size','obstacle','timeline','todo','why','last'],'order of the approved mock');
+    ['cards','switch','answer','timeline','obstacle','why','todo','fold','last'],'order of the approved mock');
+  assert.deepEqual(one(talk(root),'v2-talk__fold').children[1].children.map(n=>n.getAttribute('data-block')),['reason','size']);
   const why=attr(talk(root),'data-block','why');
-  assert.deepEqual(why.children.map(row=>row.children[0].textContent),[`${t('v2talk.why')}: `,`${t('v2talk.unchanged')}: `],'one box holds both');
+  assert.deepEqual(why.children.map(row=>row.children[0].textContent),[`${t('v2talk.unchanged')}: `],'the basis line waits for approved words');
+  // The answer and the moon follow today.favor, not the score, and the score sentence is gone.
+  const favor=trace.today.favor.band, mood={good:'good',smooth:'good',neutral:'mid',caution:'caution',hard:'caution'}[favor];
+  const answer=attr(talk(root),'data-block','answer');
+  const words=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  assert.ok(['','.w2','.w3'].some(w=>answer.textContent.includes(words[`answer.work.${mood}${w}`])),'answer by saju verdict');
+  assert.ok(answer.children[0].innerHTML.includes('--mascot-moon-body'),'moon beside the answer');
+  assert.doesNotMatch(one(talk(root),'v2-talk__result').textContent,/전체 점수/);
+  assert.equal(one(talk(root),'v2-talk__todo')??null,null,'one thing to try, nothing to pick');
+  assert.equal(one(talk(root),'v2-talk__tag')??null,null,'the tag waits for approved words');
+  assert.deepEqual(attr(talk(root),'data-block','switch').children[1].children.map(n=>n.textContent),['gentle','honest','short'].map(tone=>t(`v2talk.tone.${tone}`)));
   const pack=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
   const said=one(talk(root),'v2-talk__history').textContent;
   assert.ok(said.includes(pack['sizeSay.3'])); assert.ok(said.includes(pack['sizeEcho.medium']),'Yeona answers the size');
@@ -270,7 +281,7 @@ test('see now goes straight to the result and survives a reload; start over keep
   root=await mount(); assert.equal(step(root),'topic');
 });
 
-test('result tone controls change only order and last line, never cards or answer content',async ctx=>{
+test('result tone controls change only the last line, never order, fold, cards or answer content',async ctx=>{
   await env(); const root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
   const fold=()=>one(talk(root),'v2-talk__fold');
   const blocks=()=>one(talk(root),'v2-talk__result').children.flatMap(n=>has(n,'v2-talk__fold')?n.children[1].children:[n]);
@@ -280,7 +291,8 @@ test('result tone controls change only order and last line, never cards or answe
     attr(talk(root),'data-tone',tone).click();
     const after=values(); delete after.last; const expected={...before}; delete expected.last;
     assert.deepEqual(after,expected); assert.deepEqual(scene().picks,picks); assert.equal(readTalkTone(),tone);
-    assert.deepEqual(fold()?.children[1].children.map(n=>n.getAttribute('data-block'))??[],tone==='short'?['reason','obstacle','size']:[],tone);
+    assert.deepEqual(fold().children[1].children.map(n=>n.getAttribute('data-block')),['reason','size'],tone);
+    assert.deepEqual(Object.keys(values()),Object.keys(before),tone);
     assert.equal(attr(talk(root),'data-tone',tone).getAttribute('aria-pressed'),'true');
   }
 });
@@ -357,17 +369,18 @@ test('a reopened talk result asks whether it was right',async ctx=>{
   root=await mount(); assert.equal(step(root),'result'); assert.ok(talk(root).textContent.includes(t('v2revisit.askQuestion')));
 });
 
-test('one thing to try is kept, asked about once on a later day, and deleted with settings',async ctx=>{
+test('one thing to try is the first of the third card; a kept one is still asked about once and deleted with settings',async ctx=>{
   await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx); ctx.mock.timers.reset();
   const cards=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-cards.json',import.meta.url),'utf8')).cards;
   const trace=judgeToday({...person,when},{tarot:{spread:'today-3',picks:scene().picks.cards}});
   const [,second,third]=trace.tarot.positions;
   assert.ok(attr(talk(root),'data-block','obstacle').children[1].textContent.endsWith(cards[second.card.id][second.reversed?'rev':'up']),'second card names the obstacle');
-  assert.equal(attr(talk(root),'data-todo','1').textContent,cards[third.card.id].todo[1],'third card names the choices');
-  attr(talk(root),'data-todo','1').click();
-  assert.equal(scene().talk.todo,1); assert.deepEqual(readTalkTodo(),{date:when,topic:'work',index:1,self,card:third.card.id});
-  root=await mount(); assert.equal(attr(talk(root),'data-todo','1').getAttribute('aria-pressed'),'true');
-  assert.equal(attr(talk(root),'data-reply','done')??null,null);
+  assert.equal(one(talk(root),'v2-talk__job').textContent,cards[third.card.id].todo[0],'first of the three');
+  const lead=attr(talk(root),'data-block','todo').textContent;
+  assert.ok(lead.includes('할 일이에요.') && !lead.includes('셋 가운데'),'no pick-one sentence');
+  assert.equal(readTalkTodo(),null,'showing it saves nothing');
+  // A to-do kept before this screen changed is still asked about.
+  localStorage.setItem('lumi:talk:todo',JSON.stringify({date:when,topic:'work',index:1,self,card:third.card.id}));
   root=await mount('2026-01-03'); assert.ok(talk(root).textContent.includes(cards[third.card.id].todo[1]),'later day asks about the card to-do');
   attr(talk(root),'data-reply','done').click();
   assert.equal(readTalkTodo(),null); assert.equal(attr(talk(root),'data-reply','notYet')??null,null);

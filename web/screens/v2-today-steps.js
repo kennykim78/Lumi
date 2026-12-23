@@ -1071,8 +1071,8 @@ export function renderV2TodaySteps(person, when, query = '') {
               && readAction('today', when, null, stampOf(person, person.cal)).tool?.opened === true,
           }),
         },
-        daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),
-        reloadDaily: async () => generateDaily({ ...person, mode: person.mode || 'general' }, when, await loadFortunePack(getLanguage())),
+        daily: { ...generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack), favor: trace.today.favor },
+        reloadDaily: async () => ({ ...generateDaily({ ...person, mode: person.mode || 'general' }, when, await loadFortunePack(getLanguage())), favor: trace.today.favor }),
         getReading: picks => {
           const full = judgeToday(judgeInput(person, when), { tarot: tarotPicks(picks) });
           return { agree: full.final.agree, final: stepFourTexts(pack, full).final, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };

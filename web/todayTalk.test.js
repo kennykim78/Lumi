@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { talkRules, sizeLevel, restoreTalk, todayToolOpened, TALK_STEPS, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
+import { talkRules, sizeLevel, restoreTalk, todayToolOpened, todayTodo, TALK_STEPS, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
 import { dayWording, withWordings } from './friendTalk.js';
 import { generateDaily } from '../engine/fortune.js';
 import { judgeToday } from '../engine/judge.js';
@@ -50,7 +50,7 @@ test('every varied Korean sentence differs on three days in a row and keeps its 
   }
 });
 
-const daily = score => ({ scores: { overall: score }, timeline: [
+const daily = (score, band = 'neutral') => ({ favor: band && { band }, scores: { overall: score }, timeline: [
   { slot: 'morning', score: 33 }, { slot: 'afternoon', score: 66 },
   { slot: 'evening', score: 67 }, { slot: 'night', score: 67 },
 ] });
@@ -60,8 +60,10 @@ test('all 15 topic/band answers and 9 size/level sentences exist; boundary score
   for (const topic of TALK_TOPICS) for (const score of [1,33,34,66,67,100]) {
     const model = talkRules({topic},daily(score)); answers.add(model.answer);
     assert.equal(model.band, score < 34 ? 'caution' : score < 67 ? 'mid' : 'good');
-    for (const key of [model.opening,model.answer,model.obstacle,model.day,model.join,model.size,model.why,model.unchanged,model.last]) assert.equal(typeof pack[key], 'string', key);
+    // why.saju is not in the pack yet: its words are not approved, so the line is not drawn.
+    for (const key of [model.opening,model.obstacle,model.join,model.size,model.unchanged,model.last]) assert.equal(typeof pack[key], 'string', key);
   }
+  for (const topic of TALK_TOPICS) for (const band of ['good','neutral','caution']) answers.add(talkRules({topic},daily(50,band)).answer);
   for (const size of [1,2,3,4,5]) for (const slot of ['morning','afternoon','evening']) {
     const model = talkRules({size,slot},daily(70)); sizes.add(model.size); assert.ok(pack[model.size]);
   }
@@ -80,17 +82,31 @@ test('best slot ties keep timeline order; chosen time changes only the size leve
   assert.equal(talkRules({slot:'invalid'},daily(70)).chosen,null);
 });
 
-test('tone changes only order and last sentence; cards stay first and no block is dropped', () => {
+test('answer and face follow the saju verdict, not the score; no verdict never reads as a normal day', () => {
+  for (const [band, mood, face] of [['good','good','good'],['smooth','good','good'],['neutral','mid','normal'],['caution','caution','caution'],['hard','caution','caution']]) {
+    for (const score of [10, 90]) {
+      const model = talkRules({topic:'people'},daily(score,band));
+      assert.equal(model.answer,`answer.people.${mood}`); assert.equal(model.face,face);
+      assert.equal(talkRules({},daily(score,band)).answer,`day.${mood}`);
+    }
+  }
+  const none = talkRules({},daily(50,null));
+  assert.equal(none.answer,'nobirth.day'); assert.equal(none.face,null);
+  assert.throws(()=>talkRules({},daily(50,'odd')),/unknown favor band/);
+  assert.throws(()=>talkRules({},{...daily(50),favor:undefined}),/favor required/);
+  assert.equal(todayTodo(['a','b','c']),'a');
+});
+
+test('with a birth date the tone changes only the last sentence; order and fold are fixed', () => {
   const models = TALK_TONES.map(tone=>talkRules({tone,topic:'work',size:3},daily(50),'cross'));
   for (const model of models) {
-    assert.equal(model.order[0],'cards');
-    assert.deepEqual([...model.order].sort(),[...models[0].order].sort());
-    const {tone,order,last,...content} = model;
-    const {tone:t0,order:o0,last:l0,...expected} = models[0];
+    const {tone,last,...content} = model;
+    const {tone:t0,last:l0,...expected} = models[0];
     assert.deepEqual(content,expected);
   }
+  assert.deepEqual(models[0].order,['cards','answer','timeline','obstacle','why','unchanged','todo','reason','size','last']);
+  assert.deepEqual([...models[0].folded],['reason','size']);
   assert.equal(new Set(models.map(m=>m.last)).size,3);
-  assert.equal(new Set(models.map(m=>m.order.join(','))).size,3);
   assert.match(pack[talkRules({},daily(70),'align').join],/^카드의 조언도 점수와 비슷해요\.$/);
   assert.match(pack[talkRules({},daily(70),'cross').join],/^다만/);
   assert.throws(()=>talkRules({},daily(70),'other'));
@@ -113,7 +129,7 @@ test('450 answer combinations preserve actual daily values, deck order and card 
   const disk = name => JSON.parse(readFileSync(new URL(`../content/ko/${name}.json`,import.meta.url),'utf8'));
   const fortune = { fragments:disk('fortune'), actions:disk('actions'), lucky:disk('lucky'), timeline:disk('timeline') };
   const person = {birth:'1990-05-17',hour:10}; const when = '2026-01-02';
-  const computed = generateDaily(person,when,fortune);
+  const computed = { ...generateDaily(person,when,fortune), favor: judgeToday({...person,when},{}).today.favor };
   const order = deckOrder('p:1990-05-17',when);
   const trace = judgeToday({...person,when},{tarot:{spread:'today-3',picks:order.slice(0,3)}});
   const before = JSON.stringify({computed,order,trace});
