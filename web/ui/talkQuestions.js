@@ -1,6 +1,7 @@
 // Widgets of the shared chat frame (web/talkFrame.js): bubbles, question styles, score bars, styles.
 // Question kinds: 'choice' (stacked, optional sub line), 'pics' (3 picture cards), 'days' (day strip),
-// 'slider' (worry size). No text lives here: every label is passed in.
+// 'slider' (worry size), and from the stage 6 mock: 'row' / 'two' (3 or 2 cards in a line), 'objs' (things on a
+// desk), 'fill' (word for a blank, then OK), 'dist' (slider with two faces). No text lives here.
 import { Mascot } from './mascot.js';
 
 // Wood and ink of the slip jar and the pencil: objects, so they stay on light paper in the dark theme too.
@@ -67,7 +68,28 @@ export const TALK_STYLES = `
 .talk__track b { display:block; height:100%; border-radius:5px; background:var(--mascot-block-body); }
 .talk__bars [data-best="true"] { font-weight:600; }
 .talk__bars [data-best="true"] b { background:var(--color-primary); }
+.talk__row, .talk__two, .talk__objs, .talk__fill { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.talk__two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.talk__row .talk__choice, .talk__two .talk__choice, .talk__fill .talk__choice { align-items:center; justify-content:center; text-align:center; gap:8px; padding:12px 6px; line-height:21px; overflow-wrap:normal; }
+.talk__two .talk__choice { min-height:88px; font-weight:500; }
+.talk__objs { padding:14px 10px 0; border:1px solid var(--talk-obj-line); border-radius:20px; background:linear-gradient(180deg, var(--talk-obj-sand) 0 64px, var(--talk-obj-wood) 64px 74px, var(--talk-obj-desk) 74px); }
+.talk .talk__objs .talk__obj { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:12px; min-height:120px; padding:0 2px 12px; border:0; border-radius:12px; background:none; color:var(--talk-obj-ink); font-size:14px; line-height:19px; }
+.talk .talk__objs .talk__obj[aria-pressed="true"] { background:none; }
+.talk__obj svg { flex:none; }
+.talk .talk__lv { min-height:24px; text-align:center; font-weight:600; }
+.talk__gap { position:relative; height:104px; overflow:hidden; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
+.talk__gap::before { content:""; position:absolute; left:44px; right:44px; top:42px; border-top:2px dashed var(--color-border-strong); }
+.talk__gap > span { position:absolute; top:18px; width:56px; text-align:center; font-size:12px; line-height:18px; }
+.talk__gap svg { display:block; margin:0 auto 4px; }
+.talk__gap [data-talk-face="me"] { left:12px; }
+.talk__gap [data-talk-face="you"] { left:calc(68px + (100% - 136px) * var(--p)); }
+.talk .talk__blank { padding:16px 12px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); font-size:17px; line-height:34px; text-align:center; }
+.talk__blank b { display:inline-block; min-width:96px; padding:0 6px; border-bottom:2px solid var(--color-primary); font-weight:600; color:var(--color-primary); }
 @media (max-width:300px) {
+  .talk__row, .talk__two, .talk__objs, .talk__fill { gap:6px; }
+  .talk__row .talk__choice, .talk__two .talk__choice, .talk__fill .talk__choice { padding:10px 2px; font-size:13px; line-height:19px; }
+  .talk__objs { padding-inline:4px; }
+  .talk .talk__objs .talk__obj { font-size:13px; }
   .talk__pics { grid-template-columns:minmax(0,1fr); }
   .talk__pics .talk__choice { flex-direction:row; text-align:left; padding:10px 14px; gap:10px; }
   .talk__days { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -80,6 +102,7 @@ export const TALK_STYLES = `
 }
 @keyframes talk-in { from { opacity:0; transform:translateY(8px); } }
 @media (prefers-reduced-motion:no-preference) {
+  .talk__gap [data-talk-face="you"] { transition:left 200ms ease-out; }
   .talk button { transition:transform 120ms ease-out; }
   .talk button:active:not(:disabled) { transform:scale(.97); }
   .talk[data-talk-motion="in"] .talk__act > *, .talk[data-talk-motion="in"] .talk__log > :last-child { animation:talk-in 240ms ease-out both; }
@@ -112,29 +135,71 @@ function icon(d) {
   return svg;
 }
 
+/** Two faces that stand as far apart as the slider says. who = [my name, their name, their mascot kind]. */
+function faces(who) {
+  const gap = text('', 'talk__gap', 'div'); gap.setAttribute('aria-hidden', 'true');
+  [['me', 'moon', who[0]], ['you', who[2], who[1]]].forEach(([side, kind, name]) => {
+    const face = text('', '', 'span'); face.setAttribute('data-talk-face', side);
+    face.append(Mascot({ kind, size: 44 }), text(name, '', 'span')); gap.appendChild(face);
+  });
+  return gap;
+}
+
+/** A sentence with one blank: fill(word) gives the sentence, and the word in it is underlined. */
+function fillControls(parent, step, label, onPick) {
+  const mark = String.fromCharCode(1), [before, after] = step.fill(mark).split(mark);
+  const group = text('', 'talk__fill', 'div'); group.setAttribute('role', 'group'); group.setAttribute('aria-label', label);
+  const blank = text('', 'talk__blank', 'p'), word = text(String.fromCharCode(160), '', 'b');
+  blank.setAttribute('aria-live', 'polite');
+  blank.append(text(before, '', 'span'), word, text(after, '', 'span'));
+  let picked = null;
+  const ok = button(step.ok, () => onPick(picked), 'ok', 'btn btn--primary'); ok.disabled = true;
+  const choices = step.options.map(option => {
+    const choice = button('', () => {
+      picked = option.value; word.textContent = option.label; ok.disabled = false;
+      choices.forEach((other, i) => other.setAttribute('aria-pressed', String(step.options[i].value === picked)));
+    }, String(option.value), 'talk__choice');
+    choice.setAttribute('aria-pressed', 'false');
+    choice.appendChild(text(option.label, '', 'span')); group.appendChild(choice);
+    return choice;
+  });
+  parent.append(group, blank, ok);
+}
+
 /**
- * step = { kind, options:[{value,label,sub?,icon?}] } or, for 'slider',
- * { kind, min, max, initial, ends:[left,middle,right], valueText(v), ok }.
+ * step = { kind, options:[{value,label,sub?,icon?,art?}] }; art() gives the drawing of an 'objs' thing.
+ * 'fill' adds { fill(word), ok }. 'slider' and 'dist' take { min, max, initial, ends:[left,middle,right],
+ * valueText(v), ok }, and 'dist' also who:[my name, their name, their mascot kind].
  */
 export function questionControls(parent, step, label, onPick) {
-  if (step.kind === 'slider') {
+  if (step.kind === 'fill') { fillControls(parent, step, label, onPick); return; }
+  if (step.kind === 'slider' || step.kind === 'dist') {
+    const dist = step.kind === 'dist';
     const input = document.createElement('input');
     input.type = 'range'; input.min = String(step.min); input.max = String(step.max); input.step = '1';
     input.value = String(step.initial); input.className = 'talk__slider'; input.setAttribute('aria-label', label);
-    const output = text(step.valueText(step.initial), 't-body', 'output');
+    const output = text(step.valueText(step.initial), dist ? 't-body talk__lv' : 't-body', 'output');
     input.setAttribute('aria-valuetext', output.textContent);
+    const gap = dist ? faces(step.who) : null;
+    const move = () => gap?.setAttribute('style', `--p:${(Number(input.value) - step.min) / (step.max - step.min)}`);
+    move();
     input.addEventListener('input', () => {
+      move();
       output.textContent = step.valueText(Number(input.value)); input.setAttribute('aria-valuetext', output.textContent);
     });
     const ends = text('', 'talk__ends', 'div');
     for (const end of step.ends) ends.appendChild(text(end, '', 'span'));
-    parent.append(input, ends, output, button(step.ok, () => onPick(Number(input.value)), 'ok', 'btn btn--primary'));
+    // With faces the scale words sit right under the slider, as drawn.
+    let scale = [input, ends];
+    if (gap) { const box = text('', '', 'div'); box.append(input, ends); scale = [box, gap]; }
+    parent.append(...scale, output, button(step.ok, () => onPick(Number(input.value)), 'ok', 'btn btn--primary'));
     return;
   }
   const group = text('', step.kind === 'choice' ? 'talk__act' : `talk__${step.kind}`, 'div');
   group.setAttribute('role', 'group'); group.setAttribute('aria-label', label);
   for (const option of step.options) {
-    const choice = button('', () => onPick(option.value), String(option.value), 'talk__choice');
+    const choice = button('', () => onPick(option.value), String(option.value), step.kind === 'objs' ? 'talk__obj' : 'talk__choice');
+    if (option.art) choice.appendChild(option.art());
     if (option.icon) choice.appendChild(icon(option.icon));
     choice.appendChild(text(option.label, '', 'span'));
     if (option.sub) choice.appendChild(text(option.sub, 'talk__note', 'span'));
