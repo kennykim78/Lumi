@@ -415,3 +415,32 @@ test('two players, the friend rests: no right or wrong page and no point', () =>
   }
   assert.equal(s.heading(), '오늘은 아무도 못 맞혔어요.');
 });
+
+test('three players, all guessers rest: no call page and no point', () => {
+  const s = open({ count: 3, ending: { best: () => null } });
+  s.next();
+  for (const [main, next] of [['지우', '서연'], ['서연', '현우'], ['현우', null]]) {
+    receive(s, main);
+    hide(s, 1);
+    for (const name of NAMES.slice(0, 3).filter(other => other !== main)) {
+      assert.equal(s.heading(), `${name} 님 차례예요`);
+      s.tap('이번에는 쉴게요');
+    }
+    assert.notEqual(s.heading(), '누가 내 마음을 맞혔을까요?');
+    assert.match(s.body(), /아무도 못 맞혔어요/);
+    assert.doesNotMatch(s.body(), /\+\d/);
+    s.tap(next ? `다음 주인공은 ${next} 님!` : '이제 오늘의 짝을 볼게요!');
+  }
+  assert.equal(s.heading(), '오늘은 아무도 못 맞혔어요.');
+});
+
+test('three players, one rests: the call page is still asked', () => {
+  const s = open({ count: 3, ending: { best: () => null } });
+  s.next();
+  receive(s, '지우');
+  hide(s, 1);
+  s.tap('이번에는 쉴게요');
+  answer(s, '현우', 1);
+  receive(s, '지우');
+  assert.equal(s.heading(), '누가 내 마음을 맞혔을까요?');
+});

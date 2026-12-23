@@ -151,3 +151,26 @@ test('two players and the friend rests: no right or wrong call, no point for any
   assert.equal(s.log.length, 1);
   assert.equal(phase(s), 'hide');
 });
+
+test('three players, all guessers rest: no call, no point for anyone, the game ends at 0', () => {
+  let s = createGame({ players: [0, 1, 2], questions: [1, 2, 3], partners: { 0: 2, 1: 0, 2: 1 } });
+  while (!isOver(s)) {
+    s = choose(s, 3);
+    for (const id of waiting(s)) s = rest(s, id);
+    assert.equal(noCall(s), true);
+    assert.equal(phase(s), 'reveal');
+    assert.deepEqual(callable(s), []);
+    assert.throws(() => pick(s, 1));
+    assert.deepEqual(steps(s), ['answer']);
+    s = reveal(s);
+  }
+  assert.deepEqual(s.scores, { 0: 0, 1: 0, 2: 0 });
+  assert.ok(s.log.every(entry => Object.values(entry.points).every(n => n === 0)));
+});
+
+test('three players, one rests: the call is still asked', () => {
+  let s = choose(createGame({ players: [0, 1, 2], questions: [1, 2, 3] }), 3);
+  s = guess(rest(s, 1), 2, 3);
+  assert.equal(noCall(s), false);
+  assert.equal(phase(s), 'counter');
+});
