@@ -81,20 +81,32 @@ test('two questions, a roll, one die kept, then it stays and the result can be o
   }
 });
 
-const open = (distance, worry) => {
-  const root = mount(); slide(root, distance); press(root, worry, 'toolSkip', `die-${dice[0]}`, 'keep', 'meaning');
+// A day whose two dice include the face that says to write the work down, so both faces can be kept.
+const day = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10))
+  .find(date => dayDice(stampOf(person, person.cal), date).includes(1));
+const [written, other] = [1, dayDice(stampOf(person, person.cal), day).find(n => n !== 1)];
+const open = (distance, worry, n) => {
+  const root = mountCollabTalk({ body: new Node('div'), person, when: day, pack, frame });
+  slide(root, distance); press(root, worry, 'toolSkip', `die-${n}`, 'keep', 'meaning');
   return walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
 };
+const DRAWN = ['result.duo.title', 'result.duo.mine', 'result.duo.ask', 'result.todo.job', 'result.todo.button',
+  'result.fold.title', 'result.fold.card'];
 
-test('the sharing worry gives the drawn boxes, the thing to say and its copy button', async () => {
-  await env(); const said = words(open(4, 'share'));
-  for (const key of ['result.duo.title', 'result.duo.mine', 'result.duo.ask', 'result.todo.job', 'result.todo.button',
-    'result.fold.far', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
-  assert.equal(said.includes(pack['result.fold.card']), dice[0] === 1);
+test('the sharing worry with the drawn die gives the boxes, the thing to say and the reread button', async () => {
+  await env(); const card = open(4, 'share', written), said = words(card);
+  for (const key of [...DRAWN, 'result.fold.far', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
+  assert.ok(act(card, 'again'));
+});
+
+test('another die face drops them, and the far line stands without the die heading', async () => {
+  await env(); const said = words(open(4, 'share', other));
+  for (const key of [...DRAWN, 'result.answer.caution']) assert.ok(!said.includes(pack[key]), key);
+  for (const key of ['result.fold.far', 'fold.more', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
 });
 
 test('another worry has none of the sentences written for sharing', async () => {
-  await env(); const said = words(open(2, 'talk'));
+  await env(); const said = words(open(2, 'talk', written));
   for (const key of ['result.answer.caution', 'result.duo.title', 'result.todo.job', 'result.fold.title']) {
     assert.ok(!said.includes(pack[key]), key);
   }

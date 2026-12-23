@@ -8,7 +8,7 @@ import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
-import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
+import { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';
 import { WORRIES, FACES, nearness, faceKey, dayDice, collabPackReady } from '../collabTalk.js';
 
 // Dice and tray of the mock. The die faces follow the surface colour, as drawn.
@@ -151,19 +151,22 @@ export function mountCollabTalk({ body, person = {}, when, pack, frame, onBack =
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
   let day;   // read once, when a result is first drawn
 
-  function result(answers, n) {
+  function result(answers, n, controls) {
     day ??= workDay(person, when);
-    // The big answer, the two boxes and the thing to say are written for the worry about sharing the work.
-    const share = answers.what === 'share';
-    const words = (key, vars) => (share || !key.startsWith('result.answer.') ? say(key, vars) : null);
-    const sides = share && duo([[say('result.duo.mine.title'), say('result.duo.mine')], [say('result.duo.ask.title'), say('result.duo.ask')]]);
-    const fold = [share && n === 1 && say('result.fold.card'), share && answers.dist > 3 && say('result.fold.far')].filter(Boolean).join(' ');
-    const job = share ? say('result.todo.job') : null;
+    // The big answer, the two boxes and the thing to say are written for one worry and the die face that
+    // says to write the work down (the second one).
+    const share = answers.what === 'share', written = share && n === 1;
+    const words = (key, vars) => (written || !key.startsWith('result.answer.') ? say(key, vars) : null);
+    const sides = written && duo([[say('result.duo.mine.title'), say('result.duo.mine')], [say('result.duo.ask.title'), say('result.duo.ask')]]);
+    const fold = [written && say('result.fold.card'), share && answers.dist > 3 && say('result.fold.far')].filter(Boolean).join(' ');
+    const job = written ? say('result.todo.job') : null;
     const card = workResultCard({ say: words, day, art: resultArt(n),
       topic: sides ? resultSection(say('result.duo.title'), [sides]) : null,
       todo: { title: say('result.todo.title'), tag: say('result.todo.tag'), job },
-      fold: { title: say('result.fold.title'), lines: [fold || null] } });
+      // The fold's title speaks of the line written on the die; the other line stands without it.
+      fold: { title: written ? say('result.fold.title') : false, lines: [fold || null] } });
     addCopy(card, say('result.todo.button'), job);
+    addAgain(card, frame.again, controls?.again);
     return { node: card };
   }
 

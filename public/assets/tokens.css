@@ -42,6 +42,7 @@
   --token-good-bg: #E3F1EC;
   --token-mid-fg: #C9A14B;
   --token-mid-bg: #F6EFDD;
+  --token-mid-border: #EBDDB8; /* to-do box line of the company result mock (2026-12-24 00:40) */
   --token-caution-fg: #B98BB0;
   --token-caution-bg: #F2E8F0;
   /* 정렬 막대 채움 전용 역할(charts.js sortedBars). 라이트 = band bg · 다크 두 블록 = band fg(새 색 0). */

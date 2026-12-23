@@ -38,7 +38,8 @@ const STYLES = `
 .talk-res { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }
 .talk-res p, .talk-res h3 { margin:0; }
 .talk-res h3 { font-size:15px; font-weight:700; line-height:1.5; }
-.talk-res__scene { display:flex; align-items:center; gap:10px; padding:8px 4px 12px; }
+.talk-res__scene { display:flex; align-items:center; gap:14px; padding:8px 4px 12px; }
+@media (max-width:340px) { .talk-res__scene { gap:10px; } }
 .talk-res__scene > svg { flex:none; overflow:visible; }
 .talk-res__scene > div { min-width:0; }
 .talk-res__scene small { display:block; font-size:13px; color:var(--color-text-muted); }
@@ -47,7 +48,7 @@ const STYLES = `
 .talk-res__figure > svg { display:block; max-width:100%; height:auto; margin:4px auto; overflow:visible; }
 .talk-res__why { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; line-height:1.6; }
 .talk-res__why b { color:var(--color-text); }
-.talk-res__sec--todo { background:var(--token-mid-bg); }
+.talk-res__sec--todo { background:var(--token-mid-bg); border-color:var(--token-mid-border); }
 .talk-res__tag { display:inline-block; align-self:flex-start;padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
 .talk-res .talk-res__job { font-size:17px; font-weight:700; line-height:1.45; }
 .talk-res__fold > summary { display:flex; align-items:center; min-height:44px; color:var(--color-primary); font-weight:700; cursor:pointer; }
@@ -137,7 +138,10 @@ export function workResultCard({ say, day, art, topic, todo, fold, whyFirst = da
   }
   if (why.children.length) card.appendChild(why);
   if (todo.job) add(card, resultSection(todo.title, [todo.tag && text(todo.tag, 'talk-res__tag', 'span'), text(todo.job, 'talk-res__job')], ' talk-res__sec--todo'));
-  const rest = resultSection(fold.title, fold.lines.map(line => paragraph(line)));
+  // title false: the lines stand without the heading drawn for another line.
+  const lines = fold.lines.map(line => paragraph(line));
+  const rest = fold.title === false
+    ? lines.some(Boolean) && add(box('talk-res__sec'), ...lines) : resultSection(fold.title, lines);
   const more = say('fold.more');
   if (rest && more) card.appendChild(add(box('talk-res__fold', 'details'), text(more, '', 'summary'), add(box(''), rest)));
   return card;

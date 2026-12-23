@@ -11,7 +11,7 @@ import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady, chartLi
 import { resultBasis } from '../resultBasis.js';
 import { Mascot } from '../ui/mascot.js';
 import { workResultCard, resultSection } from '../ui/workResultBlocks.js';
-import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
+import { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';
 import { CHART_STYLES, pairCharts, halfOrMore } from '../ui/pairBasisCharts.js';
 
 let packPromise = null;
@@ -42,11 +42,12 @@ const STYLES = `${ART_ROCK}
 .talk-weave__col[data-side="mine"] { --knot:var(--mascot-heart-ink); --on-knot:var(--color-surface); }
 .talk-weave__col[data-side="yours"] { --knot:var(--mascot-block-ink); --on-knot:var(--color-surface); }
 .talk .talk-thread__note { font-size:13px; line-height:20px; color:var(--color-text-muted); }
-.talk .talk-weave__head { margin:0 0 6px; font-size:14px; line-height:22px; font-weight:600; text-align:center; }
+.talk .talk-weave__head { margin:0 0 -4px; font-size:14px; line-height:22px; font-weight:600; text-align:center; }
 .talk .talk-weave--result .talk-knot[aria-pressed="false"] { opacity:.45; }
 .talk-coworker__top, .talk-coworker__stack { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .talk-coworker__faces { display:flex; flex:none; }
 .talk-coworker__faces svg { overflow:visible; }
+@media (max-width:340px) { .talk-weave { grid-template-columns:72px 1fr 72px; } }
 @media (max-width:300px) { .talk-weave { grid-template-columns:64px 1fr 64px; padding-inline:8px; } }
 `;
 
@@ -201,7 +202,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
 
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
 
-  function result(answers, tie) {
+  function result(answers, tie, controls) {
     const [mine, yours] = tie.split('-');
     const basis = resultBasis(when, 'friend'), half = halfOrMore(paired);
 
@@ -235,7 +236,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
     const tips = [lines([[true, 'result.fold.do'], [boss, 'result.fold.do.boss']]).join(' ')];
     const card = workResultCard({ say, day: null, whyFirst: basis === 'elements', art, topic: stack,
       todo: { title: say('result.todo.title'), tag: say('result.todo.tag'), job },
-      fold: { title: say(read.length ? 'result.fold.read.title' : 'result.fold.do.title'), lines: read.length ? read : tips } });
+      fold: { title: say(read.length ? 'result.fold.read.title' : 'result.fold.do.title'), lines: read.length ? [read.join(' ')] : tips } });
     if (read.length) {
       // The second drawn title of the fold goes under the first.
       const fold = [...card.children].find(node => node.className.includes('talk-res__fold'));
@@ -243,6 +244,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
       if (fold && more) fold.children[1].appendChild(more);
     }
     addCopy(card, say('result.todo.button'), job);
+    addAgain(card, frame.again, controls?.again);
     return { node: card };
   }
 

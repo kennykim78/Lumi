@@ -96,6 +96,7 @@ const openResult = async (date, rel, ...tie) => {
   press(root, 'meaning');
   const card = walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
   const charts = walk(card).map(node => node.getAttribute('data-chart')).filter(Boolean);
+  assert.ok(act(card, 'again'), 'reread button');
   return { card, charts, said: words(card) };
 };
 
@@ -105,6 +106,7 @@ test('an elements day with the drawn knots gives the whole drawn result', async 
   assert.deepEqual(charts, ['elements', 'need']);
   for (const key of Object.keys(pack).filter(key => key.startsWith('result.'))) assert.ok(said.includes(pack[key]), key);
   assert.ok(said.includes(full['need.both']));
+  assert.ok(said.includes(`${pack['result.fold.read.mine']} ${pack['result.fold.read.boss']}`), 'one paragraph');
 });
 
 test('other knots, relation and day drop the sentences written for the drawn ones', async () => {
