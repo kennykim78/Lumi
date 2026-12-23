@@ -92,7 +92,8 @@ import { mountCurious } from './screens/curious-result.js';
 // R3 step4 — 온보딩(컴프 4b) 바인드 모듈. host(renderOnboardingProfile)가 컨트롤·값·13+ 게이트를
 //   소유하고, 모듈은 마크업+data-act(display 행 + › 편집) 배선만.
 import { mountOnboarding } from './screens/onboarding.js';
-import { mountAgeOne } from './screens/ageOne.js';
+import { mountAgeOne, mountAgeNo } from './screens/ageOne.js';
+import { mountBirthYoung } from './screens/birthYoung.js';
 import { showIntro, introSeen } from './screens/intro.js';
 // R3 step4 — 진입 폼(컴프 8c/8c2/8d/room-create) 바인드 모듈. 라우터가 mount + 핸들러 주입.
 import { mountDatingEntry } from './screens/dating-entry.js';
@@ -985,6 +986,7 @@ function renderHome() {
           if (s) situationOnSelect(s)();
         },
         onAddBirth: () => {
+          if (flag('ageOneTap') === true) { location.hash = '#/birth'; return; }
           birthSlot.replaceChildren(
             curiousSelfGate(() => {
               birthSlot.hidden = true;
@@ -8624,9 +8626,10 @@ function takeJoinSelfPrefill() {
   } catch { return null; } // 저장소 차단/깨진 값 = 기존 빈 폼.
 }
 
-function renderOnboardingProfile(root, minAge, onDone) {
-  const prefill = _joinSelfPrefill;
-  _joinSelfPrefill = null;
+/** edit = the birth form reached later from today's result or home: {copy, onYoung}; no welcome page after it. */
+function renderOnboardingProfile(root, minAge, onDone, edit = null) {
+  const prefill = edit ? edit.prefill : _joinSelfPrefill;
+  if (!edit) _joinSelfPrefill = null;
   // R3 step4: 컴프 4b(내 정보) 바인드 모듈에 위임. host 가 컨트롤·값·게이트를 소유하고,
   //   모듈은 마크업+data-act(display 행 + › 편집) 배선만. 편집=기존 컨트롤을 리빌 슬롯에 노출
   //   (BirthInput·이름·성별·HourSelect 재사용·강요 0·불변 #5) → 완료 시 재마운트로 display 동기화.
@@ -8701,6 +8704,7 @@ function renderOnboardingProfile(root, minAge, onDone) {
     }
     // 연령 게이트 통합: 만 나이 < minAge → 차단(홈 진입 금지). minAge = getMinAge(country) KR 13 · VN 16.
     if (verdict === 'tooYoung') {
+      if (edit) { edit.onYoung(v.birth); return; }
       /* C199 — 하한(10) 미달은 칸 인라인이 이미 같은 나이 문장을 세웠다 → 노트 0 · 10~나라 하한은 인라인 0 → 노트. */
       if (form.validateBirth() === 'error') { note.hidden = true; form.focusBirth(); return; }
       showNote(t('onboarding.tooYoung', { age: minAge }));
@@ -8726,7 +8730,8 @@ function renderOnboardingProfile(root, minAge, onDone) {
     if (nm && nm !== t('me')) setSelfName(nm);
     confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
     // R8: 환영 안내를 읽고 다음 버튼으로 홈에 들어간다.
-    showWelcome(root, onDone);
+    if (edit) onDone();
+    else showWelcome(root, onDone);
   }
 
   // 컴프 4b 직접 입력 폼 마운트. 같은 탭 code 합류 값만 표시(수정·비움 자유 · 저장 0).
@@ -8737,8 +8742,9 @@ function renderOnboardingProfile(root, minAge, onDone) {
       minAge, // C199 — 「나」 칸 하한 미달 = 기존 나이 문장(onboarding.tooYoung)
       hourOptions: buildHourOptions().map((o) => ({ value: String(o.value), label: o.label })),
       calendar: selfBirthCalendar(prefill ? { cal: 'solar' } : null), // 원래 양력 그대로 · 추정 변환 0
+      copy: edit?.copy,
     },
-    { onStart }
+    { onStart, onLater: () => { location.hash = '#/'; } }
   );
 
   root.replaceChildren(wrap);
@@ -8777,15 +8783,44 @@ async function runOnboarding(root) {
   await new Promise((resolve) => (oneTap ? renderAgeOne : renderOnboardingProfile)(root, minAge, resolve));
 }
 
-function renderAgeOne(root, minAge, onDone) {
-  mountAgeOne(root, {
+function ageOneContext(minAge) {
+  return {
     minAge,
     logo: () => yeonaWordmark(),
     art: {
       ask: () => [Mascot({ kind: 'sun', size: 84 }), Mascot({ kind: 'cloud', size: 70 })],
       no: () => [Mascot({ kind: 'moon', size: 96 })],
     },
-  }, {
+  };
+}
+
+/** Today's talk can run without a birth date (four-category home, Korean). */
+function birthlessTalk() {
+  return flag('ageOneTap') === true && flag('v2TodayTalk') === true && getLanguage() === 'ko';
+}
+
+/** `#/birth` — the same input form, opened later from today's result or home, with "enter it later". */
+function renderBirthLater() {
+  const host = el('div', 'stack');
+  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).
+  getMinAge(getCountry()).then((minAge) => {
+    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {
+      prefill,
+      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },
+      onYoung: (typed) => young(typed, form),
+    });
+    const young = (typed) => mountBirthYoung(host, { minAge, typed }, {
+      onFix: () => { form(null); const input = host.querySelector('[data-role="birth"]'); input.value = typed; input.focus(); },
+      // Confirmed under age: same page as the first visit's "no". Nothing is stored.
+      onConfirm: () => mountAgeNo(host, ageOneContext(minAge), () => young(typed)),
+    });
+    form(null);
+  });
+  return host;
+}
+
+function renderAgeOne(root, minAge, onDone) {
+  mountAgeOne(root, ageOneContext(minAge), {
     onYes: () => { confirmAge(); onDone(); },
     // Routing is not active yet, so the policy opens in place and its back link returns here.
     onPrivacy: (back) => {
@@ -8835,13 +8870,16 @@ function renderBirthGate() {
 
 function renderV2TodayStepsRoute(queryStr = '') {
   const birth = getSelfBirth();
-  if (!birth) return renderBirthGate();
+  if (!birth && !birthlessTalk()) return renderBirthGate();
   const date = todayStr();
   _todayRendered = { hash: location.hash, date };
   const rawHour = getSelfBirthHour();
   const hour = typeof rawHour === 'number' ? rawHour : undefined;
   /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */
-  return bleedV2Face(renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr));
+  // Without a birth date there is no other day to read: today only.
+  return bleedV2Face(birth
+    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)
+    : renderV2TodaySteps({ anonId: getAnonId() }, date));
 }
 
 /**
@@ -9430,7 +9468,8 @@ function resolve(hash) {
         /* ★오늘 면 교체(판정 `0321` §4 · K-001 ①) — 갈래는 `todayShell`(주소 + 내 생일)이 가른다.
          *   v2 면 v1 이 소비하며 지우던 전역 셋을 **갈래가 먼저 지운다**(안 지우면 다음 라우트로 샌다).
          *   ⛔v1 갈래(회사 3b · 그 밖 `?s=` · 생일 없는 폼)는 아래 줄 그대로다. */
-        if (todayShell(q, !!getSelfBirth()) === 'v2') {
+        const hasBirth = !!getSelfBirth();
+        if (todayShell(q, hasBirth, !hasBirth && birthlessTalk()) === 'v2') {
           _situation = null;
           _todayEmphasis = null;
           _resultOpen = false;
@@ -9519,6 +9558,8 @@ function resolve(hash) {
       /* ★뼈대(`0282` §3) — `#/v2/board`. 렌즈 셋(09장 §1·§4) · ★액션 무관. */
       if (seg[1] === 'board') return () => renderV2BoardRoute();
       return () => renderNotFound();
+    case 'birth':
+      return () => (getSelfBirth() ? renderSettings() : renderBirthLater());
     case 'settings':
       return () => renderSettings();
     case 'legal':

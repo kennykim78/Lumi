@@ -64,6 +64,7 @@ async function round(browser, base) {
     sessionStorage.setItem('__seeded', '1');
   });
   await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
+  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), ageOneTap: false })); } catch { /* storage blocked */ } }); // the one-tap age screen has its own test
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];

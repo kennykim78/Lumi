@@ -9,6 +9,16 @@
     "splashTagline": "Hôm nay hợp với ai nhất?"
   },
   "me": "Tôi",
+  "birthLater": {
+    "title": "Nhập ngày sinh của tôi",
+    "intro": "Nhập ngày sinh để xem điểm theo buổi và độ hợp với người khác. Tên và giờ sinh có thể để trống.",
+    "cta": "Lưu và xem điểm",
+    "later": "Để sau",
+    "young": "Người sinh ngày này chưa đủ {age} tuổi. Yeona dành cho người từ {age} tuổi.",
+    "wrong": "Nếu bạn nhập sai ngày, hãy sửa lại.",
+    "fix": "Sửa ngày",
+    "isRight": "Ngày đã nhập là đúng"
+  },
   "ageOne": {
     "title": "Trước khi bắt đầu, hãy xác nhận độ tuổi",
     "intro": "Bạn có thể xem độ hợp của cả nhóm cùng bạn bè, hoặc xem vận hôm nay một mình. Chỉ cần nhập ngày sinh khi cần.",

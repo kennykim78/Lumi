@@ -39,7 +39,9 @@ test('W6 모든 셀 exact strict·위반 0, 기준선 감소 사슬, 위반 주�
 });
 test('W6 P0-2 연결: 다섯 생일 안내·명시적 환영 진행',()=>{
  const app=read('web/app.js'),welcome=app.slice(app.indexOf('function showWelcome('),app.indexOf('async function runOnboarding('));
- assert.equal((app.match(/if \(!birth\) return renderBirthGate\(\);/g)||[]).length,5);
+ // 2026-12-23: the today entry is open without a birth date, so its gate is conditional.
+ assert.equal((app.match(/if \(!birth\) return renderBirthGate\(\);/g)||[]).length,4);
+ assert.match(app,/if \(!birth && !birthlessTalk\(\)\) return renderBirthGate\(\);/);
  assert.match(welcome,/t\('common.next'\)/);assert.match(welcome,/addEventListener\('click', onDone/);assert.doesNotMatch(welcome,/setTimeout|onDone\(\)/);
 });
 test('W6 P1 별도 본문·선택 인자 연결과 vi 신규 키 대응',()=>{

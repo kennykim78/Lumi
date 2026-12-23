@@ -21,6 +21,7 @@ export function sizeLevel(size) {
 }
 
 export function talkRules(answers, daily, agree = 'open') {
+  if (daily?.noScore) return noScoreRules(answers, daily);
   if (!daily || !Number.isFinite(daily.scores?.overall) || !daily.timeline?.length) {
     throw new TypeError('talk: daily numbers and timeline required');
   }
@@ -40,6 +41,25 @@ export function talkRules(answers, daily, agree = 'open') {
     day: `day.${band}`, join: `join.${agree}`,
     size: size ? `size.${size}.${level}` : 'size.none',
     why: 'why', unchanged: 'unchanged', last: `last.${tone}`,
+    order: [...ORDERS[tone]],
+  };
+}
+
+/** No birth date: same conversation, and no sentence or key that claims a score. */
+function noScoreRules(answers, daily) {
+  const tone = TALK_TONES.includes(answers.tone) ? answers.tone : 'gentle';
+  const topic = TALK_TOPICS.includes(answers.topic) ? answers.topic : null;
+  const size = sizeLevel(answers.size);
+  return {
+    noScore: true, tone, band: null, level: null, best: null,
+    chosen: daily.timeline.find(item => item.slot === answers.slot)?.slot ?? null,
+    opening: 'nobirth.opening',
+    // The .mid answer and obstacle sentences give advice only; they mention no score.
+    answer: topic ? `answer.${topic}.mid` : 'nobirth.day',
+    obstacle: topic ? `obstacle.${topic}.mid` : 'obstacle.none',
+    day: null, join: 'join.open',
+    size: size ? `nobirth.size.${size}` : 'nobirth.sizeNone',
+    why: 'why', unchanged: 'nobirth.unchanged', last: `last.${tone}`,
     order: [...ORDERS[tone]],
   };
 }
@@ -73,6 +93,8 @@ export function restoreTalk(saved, record, tone, timeline) {
   if (state.cutRead === true) result.cutRead = true;
   // Went straight to the result: no card was turned in the conversation.
   if (state.direct === true) result.direct = true;
+  // The result was read without scores; a birth date entered later shows them once.
+  if (state.scoreless === true) result.scoreless = true;
   const asked = state.asked;
   if (asked && ['done', 'notYet'].includes(asked.answer) && [0, 1, 2].includes(asked.index)) result.asked = asked;
   // Earlier rounds of "read again with another worry".

@@ -64,6 +64,7 @@ const SURFACES = [
   { id: 'settings', url: '#/settings' },
   { id: 'legal-privacy', url: '#/legal/privacy' },
   { id: 'legal-terms', url: '#/legal/terms' },
+  { id: 'birth-later', url: '#/birth' },
   { id: 'notfound', url: '#/zzz-no-such-route' },
   { id: 'join', url: null, path: '/public/join.html' },
 ];

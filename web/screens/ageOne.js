@@ -69,20 +69,23 @@ export function mountAgeOne(root, ctx, handlers) {
     root.replaceChildren(screen);
   };
 
-  const refuse = () => {
-    const screen = node('section', SCREEN);
-    screen.dataset.screen = 'age-no';
-    const end = node('div', 'margin-top:auto;display:flex;flex-direction:column;gap:8px;');
-    end.append(node('p', FINE, t('ageOne.noAsk')), button(LINE, t('ageOne.noBack'), 'ageBack', ask));
-    screen.append(
-      ctx.logo(),
-      art(ctx.art.no()),
-      node('h3', H3, t('ageOne.noTitle')),
-      node('p', 'margin:0;font-size:16px;color:var(--color-text-muted);', t('ageOne.noBody', { age })),
-      end,
-    );
-    root.replaceChildren(screen);
-  };
+  const refuse = () => mountAgeNo(root, ctx, ask);
 
   ask();
+}
+
+/** The "come back later" page; also shown when a birth date entered later is confirmed to be under age. */
+export function mountAgeNo(root, ctx, onBack) {
+  const screen = node('section', SCREEN);
+  screen.dataset.screen = 'age-no';
+  const end = node('div', 'margin-top:auto;display:flex;flex-direction:column;gap:8px;');
+  end.append(node('p', FINE, t('ageOne.noAsk')), button(LINE, t('ageOne.noBack'), 'ageBack', onBack));
+  screen.append(
+    ctx.logo(),
+    art(ctx.art.no()),
+    node('h3', H3, t('ageOne.noTitle')),
+    node('p', 'margin:0;font-size:16px;color:var(--color-text-muted);', t('ageOne.noBody', { age: ctx.minAge })),
+    end,
+  );
+  root.replaceChildren(screen);
 }

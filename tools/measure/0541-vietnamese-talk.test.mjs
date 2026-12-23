@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeVietnameseTalk, vietnameseTalkRows, vietnameseTalkHash } from './0541-vietnamese-talk.mjs';
 import { beforeGroupPair } from './0542-group-pair.mjs';
+import { beforeNewHome } from './0546-new-home.mjs';
 import { _resetV2Cache, loadFriendTalkPack, loadGroupTalkPack } from '../../web/v2Pack.js';
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 
@@ -29,7 +30,7 @@ test('0541 reverses only the two Vietnamese i18n subtrees without mutation', () 
   assert.deepEqual(previous, JSON.parse(beforeVietnameseTalk('i18n/vi.json', source)));
   assert.deepEqual(current, snapshot);
   // Keys added after this layer are dropped by the 0542 layer before it.
-  const expected = structuredClone(current);
+  const expected = structuredClone(beforeNewHome('i18n/vi.json', current));
   delete expected.people.editTitle;
   delete expected.people.editDuplicate;
   delete expected.board.replay.emptyStart;

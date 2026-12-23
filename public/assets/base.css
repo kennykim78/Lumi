@@ -596,6 +596,9 @@ svg {
 html:has(.onboarding-profile .onb-dock) {
   scroll-padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
+body:has([data-birth-later]) .tabbar {
+  display: none;
+}
 .onb-content {
   padding: 28px 24px 24px; /* comp-literal 17c-r2 .ob */
 }

@@ -41,7 +41,7 @@ function dayHarness() {
     bleedV2Face: x => x, renderV2TodaySteps: (_p, date) => ({ date, step: 1 }),
     renderBirthGate: () => ({ gate: true }), renderToday: () => ({ v1: true }),
     renderSettings: () => ({ settings: true }), parseQuery: q => Object.fromEntries(new URLSearchParams(q)),
-    todayShell, situationEmphasis: () => null,
+    todayShell, situationEmphasis: () => null, birthlessTalk: () => false, getAnonId: () => 'anon',
     clearToasts() {}, runCleanup() {}, flushDropOff() {}, updateTabBar() {}, nextOrigin() {}, syncMeetCalendarRoute() {} };
   const source = `${between(app, 'let _homeRenderedDate', 'function mount()')}
     let _onboardingAfterDelete = false, _originTab, _prevTabPath, _situation, _todayEmphasis, _resultOpen;

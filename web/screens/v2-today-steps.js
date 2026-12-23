@@ -46,7 +46,8 @@ import { elementOf } from '../../engine/element.js';
 import { loadFortunePack } from '../contentClient.js';
 import { Mascot } from '../ui/mascot.js';
 import { sectionIcon } from '../ui/sectionIcon.js';
-import { deckOrder } from '../../engine/tarot2/spread.js';
+import { deckOrder, drawSpread } from '../../engine/tarot2/spread.js';
+import { luckPillarsAt } from '../../engine/luck.js';
 /* ★진행도(ⓒ)는 **장이 적어 둔 칸**이다(10장 §1 표: 「걸음 ②까지 봤다」 = 화면 상태 · `actionState` 만 ·
    §3: 「그날 · **장면 복원용**」) ⇒ ⛔새 저장 자리를 짓는 것이 아니라 **있는 칸을 채우는 일**이다. */
 import { setScene, readAction, appendTodayPick } from '../actionStore.js';
@@ -75,6 +76,40 @@ const TOOL_TITLE_KEYS = Object.freeze({
   pendulum: 'v2steps.rc41.tool.pendulum', crystal: 'v2steps.rc41.tool.crystal', almanac: 'v2steps.rc41.tool.almanac',
 });
 /** 사람 → `judgeToday` 입력 — 양력 사용자는 옛 `{birth, hour, when}` 그대로(음력 칸이 없다). */
+// Cards first picked without a birth date keep their own deck id, so a later birth date does not flip them.
+function tarotPicks(picks) {
+  return { spread: picks.spread, picks: picks.cards, ...(picks.deck ? { personId: picks.deck } : {}) };
+}
+
+/**
+ * Today's talk without a birth date: the die (its face comes from the date alone) and the three cards,
+ * with no score anywhere. A birth date entered later keeps both (actionStore re-stamps the record).
+ */
+function mountBirthlessTalk(body, person, when, pack, tarotPack) {
+  const branch = luckPillarsAt(when).day[1];
+  const signal = pack[FLOW_BY_BRANCH[branch]];
+  if (typeof signal !== 'string') throw new Error(`v2-today-steps: pack key missing '${FLOW_BY_BRANCH[branch]}'`);
+  const reaction = { instrument: 'dice', branch, signal, interp: signal, band: null };
+  const self = stampOf(person, person.cal);
+  const saved = readAction('today', when, null, self);
+  const saveTool = () => setScene('today', when, { tool: { id: 'dice', opened: true, birthless: reaction } }, null, self);
+  mountTodayTalk({ body, steps: [], person, when, saved,
+    tool: { id: 'dice', reaction,
+      mount: (host, onOpened) => buildTodayTool({ host, instrument: 'dice', reaction, saveTool, onOpened,
+        restoring: readAction('today', when, null, self).tool?.opened === true }),
+    },
+    daily: { noScore: true, timeline: ['morning', 'afternoon', 'evening', 'night'].map(slot => ({ slot })) },
+    getReading: picks => {
+      const tarot = drawSpread({ spread: picks.spread, picks: picks.cards, when, personId: picks.deck });
+      return { agree: 'open', final: signal,
+        cards: stepThreeTexts(pack, tarotPack, { tarot }).map((card, i) => ({ ...card, cardId: tarot.positions[i].card.id })) };
+    },
+    onLegacy: () => { location.hash = '#/'; },
+    onSeen: () => null,
+    resultExtras: final => [v2ShareButton('today', todayShareSentence(final), when), v2CalendarButton(when)].filter(Boolean),
+  });
+}
+
 function judgeInput(person, when) {
   const input = { birth: person.birth, hour: person.hour, when };
   for (const k of LUNAR_KEYS) if (person[k] !== undefined) input[k] = person[k];
@@ -628,6 +663,7 @@ export function renderV2TodaySteps(person, when, query = '') {
       body.appendChild(home);
       return;
     }
+    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack); return; }
     /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */
     if (paging && when !== paging.today) {
       pager.show(true);
@@ -805,7 +841,7 @@ export function renderV2TodaySteps(person, when, query = '') {
       if (cardsOpen) return;
       cardsOpen = true;
       const full = judgeToday(judgeInput(person, when),
-        { tarot: { spread: picks.spread, picks: picks.cards } });
+        { tarot: tarotPicks(picks) });
       /* ★★**카드 세 장은 한 줄에 선다**(컴프 `5a-1`) — 자리 라벨 위 · 카드 상자 · 방향 배지.
          ⛔글자를 더하거나 빼지 않는다: 자리 · 이름 · (역방향일 때만) 배지 — **차례도 그대로**다.
          바뀐 것은 **묶음**뿐이다(셋이 형제로 흩어져 있던 것을 카드마다 한 상자로). */
@@ -1009,6 +1045,10 @@ export function renderV2TodaySteps(person, when, query = '') {
     }            // 카드는 **고른 것이 사실**이다(첫 선택 고정)
     if (saved.tool?.id === texts.instrument && saved.tool.opened) revealTool(true);   // 도구를 이미 열었으면 그 장면 그대로(ⓑ)
     // Without daily numbers (birthday with two candidate dates) the earlier screen stays.
+    const rolled = readAction('today', when, null, stampOf(person, person.cal)).tool;
+    const kept = rolled?.opened === true && rolled.birthless ? rolled.birthless : null;
+    const talkTool = kept ? 'dice' : texts.instrument;
+    const talkReaction = kept || toolReaction;
     const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);
     if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {
       entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
@@ -1020,16 +1060,16 @@ export function renderV2TodaySteps(person, when, query = '') {
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
     if (talkOn) {
       mountTodayTalk({ body, steps: STEPS, person, when, saved,
-        tool: { id: texts.instrument, reaction: toolReaction,
-          mount: (host, onOpened) => buildTodayTool({ host, instrument: texts.instrument, reaction: toolReaction, saveTool, onOpened,
-            restoring: readAction('today', when, null, stampOf(person, person.cal)).tool?.id === texts.instrument
+        tool: { id: talkTool, reaction: talkReaction,
+          mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : saveTool, onOpened,
+            restoring: readAction('today', when, null, stampOf(person, person.cal)).tool?.id === talkTool
               && readAction('today', when, null, stampOf(person, person.cal)).tool?.opened === true,
           }),
         },
         daily: generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack),
         reloadDaily: async () => generateDaily({ ...person, mode: person.mode || 'general' }, when, await loadFortunePack(getLanguage())),
         getReading: picks => {
-          const full = judgeToday(judgeInput(person, when), { tarot: { spread: picks.spread, picks: picks.cards } });
+          const full = judgeToday(judgeInput(person, when), { tarot: tarotPicks(picks) });
           return { agree: full.final.agree, final: stepFourTexts(pack, full).final, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };
         },
         onLegacy: (picks, selection) => {

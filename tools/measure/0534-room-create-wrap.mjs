@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeNewHome } from './0546-new-home.mjs';
 
 export const roomCreateWrapHash = source => createHash('sha256').update(source).digest('hex');
 export const roomCreateWrapRows = JSON.parse(readFileSync(new URL('./fixtures/0534-room-create-wrap.json', import.meta.url), 'utf8'));
 
 export function beforeRoomCreateWrap(file, source, { ifCurrent = false } = {}) {
+  source = beforeNewHome(file, source); // base.css does not reach the 0542 head from here
   const row = roomCreateWrapRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = roomCreateWrapHash(source);

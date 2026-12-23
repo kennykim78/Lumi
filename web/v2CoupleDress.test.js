@@ -120,6 +120,7 @@ async function walk(browser, base) {
   await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
   /* 컴프 대조(주사위·카드 옛 그림) — 그림 층(v2Art)은 끈 화면에 고정한다. */
   await ctx.addInitScript(() => { try { localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Art: false, v2Category4: false })); } catch { /* 저장 불가 시험 */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), ageOneTap: false })); } catch { /* storage blocked */ } }); // the one-tap age screen has its own test
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   mkdirSync(SHOTS, { recursive: true });

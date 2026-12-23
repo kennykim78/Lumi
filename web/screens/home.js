@@ -134,7 +134,7 @@ function headerSparkles() {
 /* ye●na 워드마크(컴프 verbatim span 트릭 — 자기완결 인라인, 다른 R3 파일과 동일 원칙). */
 function wordmark() {
   return (
-    `<span role="img" aria-label="${esc(t('app.name'))}" style="font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--color-text);display:inline-flex;align-items:center;">` +
+    `<span role="img" aria-label="${esc(t('app.name'))}" style="font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--color-text);display:inline-flex;align-items:center;flex:none;">` +
     'ye<span aria-hidden="true" style="width:10px;height:10px;margin:0 1px;border-radius:50%;border:1.5px solid var(--color-text);box-shadow:inset -2.6px 0 0 var(--color-text);display:inline-block;"></span>na</span>'
   );
 }

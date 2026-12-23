@@ -126,7 +126,7 @@ function walk() {
       const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 1, locale: 'ko-KR' });
       const seed = { 'lumi:anonId': 'anon_fixed_harness', 'lumi:selfBirth': SELF.birth, ...extra };
       if (Number.isInteger(hour)) seed['lumi:selfBirthHour'] = String(hour);
-      await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false, v2FriendTalk: false })); } catch { /* 차단 */ } }, seed);
+      await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false, v2FriendTalk: false, ageOneTap: false })); } catch { /* 차단 */ } }, seed);
       const page = await ctx.newPage();
       page.setDefaultTimeout(20000);
       await page.clock.setFixedTime(new Date(`${WHEN}T09:00:00`));

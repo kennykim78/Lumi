@@ -144,6 +144,11 @@ export function readAction(face, when, pairId = null, self = selfStamp()) {
      ⛔키 꼴은 안 바꿨다(`0271`) · ⛔시계도 안 읽는다 — **열 때** 알아챈다.
      ★같은 값 재저장은 도장이 같아 **안 지워진다**(첫 선택 고정을 지킨다) ·
      ★상대만 바뀌면 그건 **다른 키**라 오늘 면 자리는 애초에 안 건드린다. */
+  // Today read without a birth date: entering one keeps the chosen cards and the rolled die.
+  if (face === 'today' && v && !isMine(v, self) && v[STAMP_FIELD] === stampOf({}) && self !== stampOf({})) {
+    v = { ...v, [STAMP_FIELD]: self };
+    writeRaw(face, when, v, pairId);
+  }
   if (v && !isMine(v, self)) { forget(key); v = null; }
   return {
     picks: v && v.picks ? v.picks : null,
@@ -162,10 +167,14 @@ export function appendTodayPick(person, when, slot) {
   if (cur.picks) return cur;
   const selection = cur.selection || { slots: [], cards: [] };
   if (selection.slots.includes(slot)) return cur;
-  const order = deckOrder(`p:${person.birth}`, when);
-  const next = { slots: [...selection.slots, slot], cards: [...selection.cards, order[slot]] };
+  // Without a birth date the deck is seeded by the anonymous id; that id stays with these three cards.
+  const deck = selection.deck || (person.birth ? null : `a:${person.anonId}`);
+  const order = deckOrder(person.birth ? `p:${person.birth}` : deck, when);
+  const card = selection.cards.includes(order[slot]) ? order.find(id => !selection.cards.includes(id)) : order[slot];
+  const own = deck ? { deck } : {};
+  const next = { slots: [...selection.slots, slot], cards: [...selection.cards, card], ...own };
   writeRaw('today', when, { ...cur, selection: next, [STAMP_FIELD]: self });
-  if (next.cards.length === 3) setPicksOnce('today', when, { spread: 'today-3', cards: next.cards }, null, self);
+  if (next.cards.length === 3) setPicksOnce('today', when, { spread: 'today-3', cards: next.cards, ...own }, null, self);
   return readAction('today', when, null, self);
 }
 

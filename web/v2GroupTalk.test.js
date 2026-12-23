@@ -11,6 +11,7 @@ import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
 import { pairDice, pairTopic, closingKey } from './groupPair.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { beforeGroupPair } from '../tools/measure/0542-group-pair.mjs';
+import { beforeNewHome } from '../tools/measure/0546-new-home.mjs';
 import { mountGroupTalk } from './screens/v2-group-talk.js';
 import { displayPeople } from './boardView.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
@@ -143,7 +144,7 @@ const delta = fragment(app).slice(anchor.length);
 test('only the single G2 hunk changes app source', () => {
   // Later registered changes outside the insertion (e.g. the saved-person screen) are reversed before comparing.
   const outside = groupPairRows['web/app.js'].reverse.reduce((source, [next, old]) =>
-    delta.includes(next) ? source : source.replace(next, () => old), app);
+    delta.includes(next) ? source : source.replace(next, () => old), beforeNewHome('web/app.js', app));
   assert.equal(outside.replace(fragment(outside).slice(anchor.length), ''), beforeG2());
 });
 async function entry({ enabled = true, pair = false, locale = 'ko', roster = raw, fail = false, defer = false, old = false } = {}) {

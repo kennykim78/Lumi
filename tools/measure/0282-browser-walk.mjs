@@ -145,9 +145,9 @@ async function walkOne(browser, base, sample, opts = {}) {
   const dir = join(opts.outDir || OUT, sample.instrument);
   mkdirSync(dir, { recursive: true });
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, locale: 'ko-KR' });
-  // Walk the legacy steps; only the entry-screen flag is pinned.
+  // Walk the legacy steps; only the entry-screen and one-tap age flags are pinned.
   await ctx.addInitScript(() => {
-    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2EntryScreens: false }));
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2EntryScreens: false, ageOneTap: false }));
   });
   const page = await ctx.newPage();
   const gotoLog = []; // ★`0323 §6-B ③` — 판마다 goto 판별 줄(늦음/안 보임)

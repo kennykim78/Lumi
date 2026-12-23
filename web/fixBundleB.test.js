@@ -120,6 +120,8 @@ async function session(t, width = 390) {
     sessionStorage.setItem('b1-seeded', '1');
   });
   await context.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 전용 시험이 본다
+  // This case reads the birth form after a full delete; the one-tap age screen has its own test.
+  await context.addInitScript(() => { try { localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ageOneTap: false })); } catch { /* 저장 불가 시험 */ } });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.goto(BASE + '#/people');

@@ -74,7 +74,7 @@ function serve() {
 
 /* ★0366 OF — v1 갈래 고정: 이 시험의 12 자리는 v1 폼이다. `v2CoupleDoor` 를 명시적으로 끈다(켠 판에선 `#/couple` 이 v2 로 갈음돼
    dating · friend* · couple 이 v1 폼을 못 만난다). VN 은 켠 뒤에도 v1 을 쓴다 → 어느 나라 설정에도 기대지 않는다. */
-const V1_PIN = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false }) };
+const V1_PIN = { 'lumi:flagOverrides': JSON.stringify({ v2CoupleDoor: false, ageOneTap: false }) };
 const SELF = { 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17', ...V1_PIN };
 const NOSELF = { 'lumi:ageConfirmed': '1', ...V1_PIN };
 const btn = (p, txt) => p.locator('button', { hasText: txt }).first();

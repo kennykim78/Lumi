@@ -94,7 +94,7 @@ async function open(browser, base, { w, h, seed, hash }) {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
-    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false, ageOneTap: false }));
     sessionStorage.setItem('__seeded', '1');
   }, seed);
   await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다

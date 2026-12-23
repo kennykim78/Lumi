@@ -78,6 +78,7 @@ async function open(browser,{width=1280,height=844,theme='light',lang='ko',path=
     const tick=()=>{sample();if(!s.done)requestAnimationFrame(tick);};requestAnimationFrame(tick);
   });
   await context.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 전용 시험이 본다
+  await context.addInitScript(() => { try { localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), ageOneTap: false })); } catch { /* storage blocked */ } }); // the one-tap age screen has its own test
   const page=await context.newPage();page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(45000);
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://desktop.test'+path,{waitUntil:hold?'commit':'load',timeout:45000});

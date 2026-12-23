@@ -112,8 +112,8 @@ export function onboardingHtml(ctx) {
 
   return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div class="onb-content" style="display:flex;flex-direction:column;gap:22px;">
-          <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${esc(t('onboarding.title'))}</h1>
-          <p class="t-body t-muted" data-copy-help="onboarding.intro">${esc(t('onboarding.intro'))}</p>
+          <h1 style="font-size:26px;font-weight:600;margin:0;letter-spacing:-0.02em;line-height:1.35;">${esc(c.copy?.title || t('onboarding.title'))}</h1>
+          <p class="t-body t-muted" data-copy-help="onboarding.intro">${c.copy ? esc(c.copy.intro) : esc(t('onboarding.intro'))}</p>
           <div class="onb-birth">
             <label class="onb-birth__label" for="onb-birth">${t('birth.label')}</label>
             <input id="onb-birth" data-role="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10"
@@ -140,7 +140,8 @@ export function onboardingHtml(ctx) {
           </div>
           <div class="onb-dock" data-role="dock">
             <div style="font-size:13px;line-height:normal;color:var(--color-text-faint);text-align:center;">${t('onboarding.trust')}</div>
-            <button data-act="start" type="button" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('onboarding.cta')}</button>
+            <button data-act="start" type="button" style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${c.copy ? esc(c.copy.cta) : t('onboarding.cta')}</button>
+            ${c.copy ? `<button data-act="later" type="button" style="width:100%;min-height:48px;background:none;border:none;color:var(--color-text-muted);font-size:15px;cursor:pointer;">${esc(c.copy.later)}</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -236,6 +237,8 @@ export function mountOnboarding(container, ctx, handlers = {}) {
 
   const start = container.querySelector('[data-act="start"]');
   if (start && typeof handlers.onStart === 'function') start.addEventListener('click', handlers.onStart);
+  const later = container.querySelector('[data-act="later"]');
+  if (later && typeof handlers.onLater === 'function') later.addEventListener('click', handlers.onLater);
 
   hideDockBehindKeyboard(container);
 

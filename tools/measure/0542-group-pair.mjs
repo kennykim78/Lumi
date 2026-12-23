@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeNewHome } from './0546-new-home.mjs';
 
 export const groupPairHash = source => createHash('sha256').update(source).digest('hex');
 export const groupPairRows = JSON.parse(readFileSync(new URL('./fixtures/0542-group-pair.json', import.meta.url), 'utf8'));
@@ -43,6 +44,7 @@ const ARCHIVE = Object.freeze({
 });
 
 export function beforeGroupPair(file, source, { ifCurrent = false } = {}) {
+  source = beforeNewHome(file, source);
   const row = groupPairRows[file];
   if (row && typeof source !== 'string' && /^i18n\//.test(file)) {
     // Older copy ledgers compare parsed JSON: drop the keys added after them and

@@ -280,6 +280,7 @@ test('D7 ★상대 보기 칸 v2cur-target — 19970715 → 1997.07.15 · 보기
     const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: 430, height: 932 } }));
     await fixClock(ctx);
     await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
+    await ctx.addInitScript(() => { try { localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), ageOneTap: false })); } catch { /* storage blocked */ } }); // the one-tap age screen has its own test
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
