@@ -483,6 +483,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     for (const name of model.order) {
       if (name === 'unchanged') continue; // Shares the box of "why".
       if (CHART_BLOCKS.includes(name)) {
+        // On the month-and-year day the three bars already stand in the first chart's place.
+        if (name === 'span' && daily.charts?.basis === 'monthYear') continue;
         const block = chartBlock(name);
         if (block) place(name).appendChild(block);
         continue;

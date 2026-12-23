@@ -54,7 +54,8 @@ test('the real pack draws only the blocks of the approved mock', async () => {
   for (const id of RESULT_BASES) {
     const root = await mount(dayOf(id), null);
     assert.equal(Boolean(block(root, 'basis')), ['saju', 'monthYear'].includes(id), id);
-    assert.ok(block(root, 'week') && block(root, 'span'), id);
+    assert.ok(block(root, 'week'), id);
+    assert.equal(Boolean(block(root, 'span')), id !== 'monthYear', id);
   }
 });
 
@@ -87,7 +88,8 @@ test('each basis puts its own chart in the first place and keeps the week and th
   for (const id of RESULT_BASES) {
     const root = await mount(dayOf(id), WORDS);
     assert.equal(block(root, 'basis').getAttribute('data-chart'), id);
-    assert.ok(block(root, 'week') && block(root, 'span'), id);
+    assert.ok(block(root, 'week'), id);
+    assert.equal(Boolean(block(root, 'span')), id !== 'monthYear', id);
   }
 });
 
