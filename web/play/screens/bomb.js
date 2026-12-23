@@ -128,10 +128,9 @@ function deviceEffects() {
  * @param {() => void} [options.onOtherGame]
  * @param {boolean} [options.muted] sound and vibration off from the start
  * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used
- * @param {() => void} [options.onDecide] opens the together game from frame 29; without it onOtherGame is offered
  */
 export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
-  ending = {}, onBack = null, onDecide = null, onOtherGame, pace = PACE, random = Math.random,
+  ending = {}, onBack = null, onOtherGame, pace = PACE, random = Math.random,
   now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -459,8 +458,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         ending.paint?.(sum, selected, () => showSummary(selected), { seats: record.mostTo, text: t('sum.best.note') });
         add(body, sum);
         add(foot, button(screen, 'btn', t('sum.again'), fresh),
-          onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
-            : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
+          button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));
       },
     });
   }

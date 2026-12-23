@@ -272,7 +272,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const addGames = () => {
       if (bombPack) {
         games.bomb ??= play(openBomb, setup => ({
-          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,
           muted: bombMuted, onMute: value => { bombMuted = value; },
         }), ['close']);
       }
