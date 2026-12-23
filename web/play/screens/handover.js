@@ -4,7 +4,7 @@ import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 
 /** Does the name, read aloud in Korean, end in a consonant? Spaces, marks and emoji at the end are not read. */
-function saysConsonant(name) {
+export function saysConsonant(name) {
   const said = name.normalize('NFC').replace(/[^\p{L}\p{N}]+$/u, '');
   const code = said.charCodeAt(said.length - 1) - 0xac00;
   if (code >= 0 && code < 11172) return code % 28 !== 0;

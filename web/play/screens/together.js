@@ -8,8 +8,8 @@ import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
-import { endsInConsonant, lobbyText } from './lobby.js';
-import { receiveText } from './handover.js';
+import { lobbyText } from './lobby.js';
+import { receiveText, saysConsonant } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
 
@@ -44,7 +44,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   const named = list => list.map(name).join(t('names.honored'));
   /** One name, or two joined with the particle that fits the first. */
   const bothNames = ([a, b]) => (b === undefined ? name(a)
-    : t(endsInConsonant(name(a)) ? 'names.and.consonant' : 'names.and.vowel', { a: name(a), b: name(b) }));
+    : t(saysConsonant(name(a)) ? 'names.and.consonant' : 'names.and.vowel', { a: name(a), b: name(b) }));
   const pair = ending.pair?.every(seat => seats.includes(seat)) ? [...ending.pair] : null;
   let state = null;
 
