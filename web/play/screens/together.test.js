@@ -27,9 +27,22 @@ class Node {
 
 const NAMES = ['지우', '서연', '현우', '민호'];
 
+/** Lets a fake document hear visibilitychange. hide() hides and shows again; hide.see(state) does one half. */
+function hider(doc) {
+  const heard = new Set(), add = doc.addEventListener, remove = doc.removeEventListener;
+  doc.visibilityState = 'visible';
+  doc.addEventListener = (type, fn) => { if (type === 'visibilitychange') heard.add(fn); add?.(type, fn); };
+  doc.removeEventListener = (type, fn) => { if (type === 'visibilitychange') heard.delete(fn); remove?.(type, fn); };
+  const see = state => { doc.visibilityState = state; [...heard].forEach(fn => fn()); };
+  const hide = () => { see('hidden'); see('visible'); };
+  hide.see = see;
+  return hide;
+}
+
 function open(options = {}) {
   const doc = { createElement: tag => new Node(tag), createElementNS: (_, tag) => new Node(tag) };
   const host = doc.createElement('div');
+  const hide = hider(doc);
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => {} });
   openTogether({ shell, doc, pack, words, parts, players: NAMES.map(name => ({ name })), random: () => 0, ...options });
   const text = node => node.all(() => true).map(n => n.textContent).filter(Boolean).join('|');
@@ -42,7 +55,7 @@ function open(options = {}) {
   };
   const tiles = () => all(n => n.className.includes('kindy'))[0].children;
   const send = () => buttons().find(b => b.textContent === '몰래 낼게요!');
-  return { shell, text: () => text(shell.root), tap, tiles, send, all, buttons };
+  return { hide, shell, text: () => text(shell.root), tap, tiles, send, all, buttons };
 }
 const receive = s => s.buttons().find(b => b.textContent.startsWith('제가 ')).click();
 function vote(s, want, veto) {
@@ -225,4 +238,16 @@ test('240px and large text: final cards stack and the score bar gets a line of i
   assert.ok(css.includes('.play-root .together .vs > button { flex: 1 1 8em; min-width: 0; }'));
   assert.ok(css.includes('.play-root .together .box { container-type: inline-size; }'));
   assert.match(css, /@container \(max-width: 14em\) \{\s*\.play-root \.together \.bars > div \{ grid-template-columns: 34px 1fr auto; \}/);
+});
+
+test('a hidden phone covers the secret pick of one player, who stays the one to pick', () => {
+  const s = open();
+  s.tap('네 장을 뽑을게요!');
+  receive(s);
+  s.tiles()[0].click();
+  s.tiles()[1].click();
+  s.hide();
+  assert.match(s.text(), /지우 님 차례예요/);
+  vote(s, 0, 1);
+  assert.match(s.text(), /서연 님 차례예요/);
 });

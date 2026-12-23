@@ -6,7 +6,7 @@ export const PLAYERS = Object.freeze({ min: 3, max: 8 });
 export const TRAY = 6; // chips shown at a time
 export const EXTRAS = 4; // drawn categories next to strength and flaw
 export const COUNTS_FROM = 5; // below this, vote counts would tell who chose whom
-const EXTRA_POOL = Object.freeze(['habit', 'contact', 'friend', 'food', 'animal', 'hobby', 'dayoff', 'place',
+export const EXTRA_POOL =Object.freeze(['habit', 'contact', 'friend', 'food', 'animal', 'hobby', 'dayoff', 'place',
   'joy', 'season', 'music', 'flutter', 'either']);
 /** One question with two answers: chips 1 and 2 go together, then 3 and 4, and so on. */
 const PAIRED = 'either';

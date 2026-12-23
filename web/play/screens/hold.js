@@ -121,3 +121,15 @@ export function showHold({ shell, pack, title, name, art, secret, onDone, onBack
     },
   });
 }
+
+/** Calls back on every hide and show of the page while `screen` is the one on show. */
+export function onVisibility(doc, shell, screen, fn) {
+  const seen = () => { if (shell.current === screen && !shell.disposed) fn(doc.visibilityState === 'hidden'); };
+  doc.addEventListener?.('visibilitychange', seen);
+  screen.onCleanup(() => doc.removeEventListener?.('visibilitychange', seen));
+}
+
+/** A private screen gives way to its pass-the-phone page when the phone is locked, called or put away. */
+export function coverOnHide(doc, shell, screen, cover) {
+  onVisibility(doc, shell, screen, hidden => { if (hidden) cover(); });
+}

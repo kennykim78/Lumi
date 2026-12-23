@@ -38,8 +38,21 @@ const memoryStore = () => { const map = new Map(); return { getItem: k => map.ge
 const NAMES = ['지우', '서연', '현', '민호', '하린', '도윤', '유나', '준'];
 const pseudo = (x = 7) => () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
 
+/** Lets a fake document hear visibilitychange. hide() hides and shows again; hide.see(state) does one half. */
+function hider(doc) {
+  const heard = new Set(), add = doc.addEventListener, remove = doc.removeEventListener;
+  doc.visibilityState = 'visible';
+  doc.addEventListener = (type, fn) => { if (type === 'visibilitychange') heard.add(fn); add?.(type, fn); };
+  doc.removeEventListener = (type, fn) => { if (type === 'visibilitychange') heard.delete(fn); remove?.(type, fn); };
+  const see = state => { doc.visibilityState = state; [...heard].forEach(fn => fn()); };
+  const hide = () => { see('hidden'); see('visible'); };
+  hide.see = see;
+  return hide;
+}
+
 function open({ count = 3, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), exits = [], ready = [], games = [], revoked = [];
+  const hide = hider(doc);
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => exits.push(1) });
   openIdealType({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })), storage: memoryStore(), seed: 5,
@@ -53,7 +66,7 @@ function open({ count = 3, ...options } = {}) {
   const button = label => root().all(n => n.tagName === 'button').find(b => text(b).split('|').includes(label));
   const heading = () => root().querySelector('h3')?.textContent;
   const s = {
-    shell, exits, ready, games, revoked, cls, text, button, heading,
+    hide, shell, exits, ready, games, revoked, cls, text, button, heading,
     tap: label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); },
     title: () => root().querySelector('h2').textContent,
     back: () => cls('back')[0].click(),
@@ -195,10 +208,11 @@ test('frames 65-73: flaws, one-tap categories, and Back with the answers kept', 
   const first = s.heading();
   assert.equal(s.button('다음'), undefined);
   const choice = s.text(s.options()[1]);
+  const two = s.options().length === 2; // the two-answer question marks no tile as pressed
   s.options()[1].click();
   assert.notEqual(s.heading(), first);
   s.back();
-  assert.deepEqual([s.heading(), s.pressed()], [first, [choice]]);
+  assert.deepEqual([s.heading(), s.pressed()], [first, two ? [] : [choice]]);
   s.tap('건너뛸게요');
   assert.notEqual(s.heading(), first);
 });
@@ -546,4 +560,37 @@ test('Back to the start keeps the game and its photos; a new game lets the photo
 test('very narrow phones have their own columns', () => {
   const css = read('../../../public/assets/play-ideal.css');
   assert.match(css, /@media \(max-width: 300px\)[\s\S]*\.pics--3 \{ grid-template-columns: 1fr 1fr/);
+});
+
+test('a hidden phone covers a card being made and keeps what was picked', () => {
+  const s = open();
+  begin(s);
+  s.receive();
+  s.options()[0].click();
+  const picked = s.pressed();
+  assert.equal(picked.length, 1);
+  s.hide();
+  assert.equal(s.heading(), '지우 님 차례예요');
+  s.receive();
+  assert.deepEqual(s.pressed(), picked);
+});
+
+test('a hidden phone covers an opened name and the own order, and a finger held then opens nothing', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const s = battles(3);
+  while (s.cls('vcard').length) s.cls('vcard')[0].click();
+  s.cls('hold')[0].listeners.pointerdown({ button: 0 });
+  s.hide();
+  t.mock.timers.tick(2000);
+  assert.equal(s.cls('hold').length, 1);
+  s.cls('hold')[0].click();
+  const opened = s.heading();
+  assert.match(opened, / 님이에요!$/);
+  s.hide();
+  assert.equal(s.cls('hold').length, 1);
+  s.cls('hold')[0].click();
+  assert.equal(s.heading(), opened);
+  s.tap('내가 고른 순서를 볼게요');
+  s.hide();
+  assert.equal(s.cls('hold').length, 1);
 });

@@ -3,12 +3,14 @@
  * content/ko/_play/guess-my-mind.json and parts.json.
  * The main player's answer and the others' guesses stay in the rules state: nothing marks an option
  * until the answer is opened. */
+import { coverOnHide } from './hold.js';
 import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, reveal,
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { answers, equal, icon, party, spotlight } from '../art/mind.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
+import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
 
@@ -201,7 +203,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       paint(body, foot, screen) {
         middle(body);
         add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));
       },
     });
   }
@@ -224,7 +226,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       });
       tile.setAttribute('aria-pressed', 'false');
       if (pictures) tile.innerHTML = pictures[i];
-      add(tile, el('span', '', text));
+      add(tile, el('span', '', text.replace(/\.$/, '')));
       add(box, tile);
       return tile;
     });
@@ -239,6 +241,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat), back: showMain,
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, showMain);
         add(body, big(seat, 'm-peek'), head(item(question).text, t('hide.sub', { name: name(seat) })));
         add(body, options(screen, foot, question, t('hide.button'), picked => {
           state = choose(state, picked);
@@ -273,6 +276,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat), back: () => hand(seat, showGuess),
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));
         add(body, big(main, 'm-hide'), head(item(question).text, t('guess.sub', { name: name(main) })));
         add(body, options(screen, foot, question, t('guess.button'), picked => {
           state = guess(state, seat, picked);

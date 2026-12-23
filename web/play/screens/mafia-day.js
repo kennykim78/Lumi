@@ -7,8 +7,8 @@ import { focusIfLost } from './hold.js';
 import { CLUE_ART, doubtArt, goneScene, outArt, pairArt, safeScene, savedScene, trustArt } from './mafia-day-art.js';
 
 /* Which lines of the `day-out` bucket fit whom, by number. */
-export const CAUGHT_LINES = [4, 5, 7, 8, 9, 10, 11];
-export const WRONG_LINES = [3, 6, 12, 13, 14, 15, 16, 17, 18, 19];
+export const CAUGHT_LINES = [4, 5, 7, 8, 9, 10, 11, 20, 21, 22, 23, 24, 25, 26];
+export const WRONG_LINES = [3, 6, 12, 13, 14, 15, 16, 17, 18, 19, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37];
 
 const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 

@@ -2,6 +2,7 @@
  * Memory only. All words come from content/ko/_play/gauge.json and parts.json.
  * The main player's pin stays in the rules state: nothing paints it between the screen where it is
  * placed and the screen that opens it. */
+import { coverOnHide } from './hold.js';
 import { PLAYERS, STEPS, average, createGame, currentTurn, giveHint, guess, isOver, move, phase, reveal, setTarget,
   stay, summary, turnCount, waiting } from '../rules/gauge.js';
 import { createDraw } from '../draw.js';
@@ -318,6 +319,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: turnTag(seat), back: showHide,
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, showHide);
         body.className = 'body body--mid';
         add(body, head(t('hide.head', { name: name(seat) }), t('hide.sub')), ends(turn.scale));
         const value = mover(screen, body, { seat, from: MIDDLE });
@@ -336,6 +338,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     show({
       tag: turnTag(seat), back: () => hand(seat, showGuess),
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));
         body.className = 'body body--mid';
         add(body, drawn('div', 'art m-hide', face(faceName(turn.main), { width: 84 })),
           head(t('guess.head', { name: name(turn.main) }), item(turn.scale).text), ends(turn.scale));

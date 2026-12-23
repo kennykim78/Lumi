@@ -1,7 +1,8 @@
 /* Ideal-type game, making the cards: frames 59-66 and 68-74 of the approved mockup (frame 67: the
  * close-friend card, behind v2PlayClose). Memory only; a photo never leaves the phone.
  * All words come from content/ko/_play/ideal-type.json and parts.json. */
-import { createGame, take, tray, trayOrder, TRAY } from '../rules/ideal-type.js';
+import { coverOnHide } from './hold.js';
+import { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
 import { FACE_NAMES, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
@@ -27,6 +28,22 @@ function ensureIdealStyles(doc) {
   link.href = new URL('../../../public/assets/play-ideal.css', import.meta.url).href;
   link.setAttribute('data-play-style', 'play-ideal.css');
   doc.head.appendChild(link);
+}
+
+/**
+ * The extra kinds of one game: those this phone has not had yet come first, never one of `last`.
+ * @returns {object} the bank with no other extra kind
+ */
+export function dealKinds(bank, { last = [], storage, seed } = {}) {
+  const items = EXTRA_POOL.map((text, i) => ({ n: i + 1, text })).filter(({ text }) => bank[text]?.items?.length);
+  const draw = createDraw({
+    pack: { game: 'ideal-type-kinds', buckets: { kinds: { items } } }, buckets: ['kinds'],
+    ...(storage && { storage }), ...(seed !== undefined && { seed }),
+  });
+  const chosen = draw.pick(items.length).filter(({ text }) => !last.includes(text)).slice(0, EXTRAS);
+  chosen.forEach(item => draw.mark(item));
+  const names = new Set(chosen.map(item => item.text));
+  return Object.fromEntries(Object.entries(bank).filter(([name]) => !EXTRA_POOL.includes(name) || names.has(name)));
 }
 
 /**
@@ -161,7 +178,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   /** A new set of categories. What this phone has not shown yet comes first in every tray. */
   function deal(last) {
     const bank = closeOn ? { ...pack.buckets, ...closePack.buckets } : pack.buckets;
-    const game = create({ players: seats, bank, close: closeOn, last }, random);
+    const game = create({ players: seats, bank: dealKinds(bank, { last, storage, seed }), close: closeOn, last }, random);
     draws = {};
     const trays = Object.fromEntries(game.categories.map(category => {
       const chips = new Map(game.trays[category].map(chip => [chip.id, chip]));
@@ -238,6 +255,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     show({
       title: t('card.title', { name: name(seat) }), back, moment: 'pick',
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, () => showTurn(at, () => showCategory(at, index, { ...answers, [category]: picked })));
         page(body, index + 1, t(`head.${category}`));
         const grid = el('div', two ? 'two' : wide ? 'pics pics--2' : 'pics pics--3');
         add(body, grid);

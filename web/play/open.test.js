@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 let chromium = null;
-try { ({ chromium } = await import('playwright')); } catch { /* skipped below */ }
+// PLAY_BROWSER=webkit runs the same walk on the iPhone engine.
+try { chromium = (await import('playwright'))[process.env.PLAY_BROWSER || 'chromium']; } catch { /* skipped below */ }
 const skip = chromium ? false : 'playwright is not installed';
 
 const freePort = () => new Promise((resolve, reject) => {

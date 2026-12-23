@@ -8,7 +8,7 @@ import { drumArt } from '../art/parts.js';
 import { crowned, podium } from '../art/stage.js';
 import { createLines } from '../lines.js';
 import { whoTag } from './handover.js';
-import { focusIfLost } from './hold.js';
+import { focusIfLost, coverOnHide, onVisibility } from './hold.js';
 import { chipArt, pictureArt, PICTURE_NAMES } from './ideal-type-art.js';
 
 export const PRESS_MS = 600;
@@ -107,6 +107,8 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random, stora
           screen.later(() => { if (mine === run) open(); }, PRESS_MS);
         });
         for (const type of ['pointerup', 'pointercancel', 'pointerleave']) press.addEventListener(type, () => { run++; });
+        // a finger that was down when the phone locked opens nothing
+        onVisibility(doc, shell, screen, () => { run++; });
         press.addEventListener('contextmenu', event => event.preventDefault());
         // a click without a pointer comes from the keyboard or a screen reader
         press.addEventListener('click', event => { if (!event?.detail && shell.current === screen) open(); });
@@ -122,10 +124,11 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random, stora
     show({
       back, moment: 'win',
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, back);
         add(body, drawn('div', 'art', crowned(faceName(id))), head(t('open.head', { name: name(id) }), t('open.sub', { name: name(seat) })));
         add(foot, button(screen, 'btn', t('open.tell'), () => { state = publish(state, seat); next(); }),
           button(screen, 'quiet', t('open.keep'), next),
-          button(screen, 'quiet', t('open.order'), () => showOrder(seat, () => showName(at, back))));
+          button(screen, 'quiet', t('open.order'), () => showOrder(seat, () => showName(at, back), back)));
       },
     });
   }
@@ -142,10 +145,11 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random, stora
   }
 
   /* Frame 81: this player's screen only. */
-  function showOrder(seat, back) {
+  function showOrder(seat, back, away) {
     show({
       title: t('order.title'), back, moment: 'win',
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, away);
         body.className = 'body ideal';
         add(body, rankList(myOrder(state, seat)));
         add(foot, button(screen, 'btn', t('order.back'), back));

@@ -1,6 +1,7 @@
 /* One-card guessing screens, frames 92-105 of the approved mockup, with one phone passed around.
  * Memory only. All words come from content/ko/_play/nunchi.json and parts.json.
  * A chosen card stays in the rules state: nothing paints it until the cards are turned. */
+import { coverOnHide } from './hold.js';
 import { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
@@ -265,6 +266,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     show({
       tag: turnTag(seat), back: showTurn,
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, showTurn);
         const { art, label } = prizeArt(prizes, carried || last);
         add(body, labelled(drawn('div', 'art nc-peek', art), label), head(heading, sub));
         if (last) add(body, tally({ hot: seat }));
