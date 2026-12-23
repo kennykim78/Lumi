@@ -320,6 +320,17 @@ test('a last round with some cards the same says who took the stars and the dark
   }
 });
 
+test('a last round with no same cards also says who lost stars to the dark cloud', () => {
+  const s = open({ mix: { cloud: 0.5, reverse: 0, double: 1 }, random: bothKinds([...Array(5).fill([4, 0]), [8, 2]]) });
+  s.tap('카드를 받을게요!');
+  [...WALK.slice(0, 5), [3, 5, 4, 6]].forEach((cards, i) => {
+    playRound(s, cards);
+    if (i < 5) while (!/차례예요/.test(s.heading())) s.next();
+  });
+  assert.doesNotMatch(s.body(), /꽝/);
+  assert.match(s.body(), /님은 먹구름 때문에 별 \d+개를 잃었어요\.|님이 먹구름을 가져갔지만 잃을 별이 없었어요\./);
+});
+
 test('a pile with no star in it does not say stars are piled up', () => {
   const s = open({ count: 2, mix: { cloud: 1, reverse: 0, double: 0 } });
   s.next();

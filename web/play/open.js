@@ -22,7 +22,6 @@ import { todayISO } from '../ui/birthField.js';
 
 const MIN_PLAYERS = 2;
 /* How many games fill() builds; fewer on the list means a file is still missing. */
-const BUILT_GAMES = 8;
 /* The two card files have no time limit of their own; after this the games run without the shared ending. */
 const CARD_WAIT_MS = 8000;
 /* The list does not wait longer than this for a sheet; a late one still applies when it arrives. */
@@ -38,7 +37,8 @@ const within = (load, fallback, ms) => new Promise(resolve => {
   load.then(resolve, () => resolve(fallback)).finally(() => clearTimeout(timer));
 });
 
-/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person. */
+/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person.
+ * A longer name takes its number in front, where an ellipsis cannot cut it off. */
 function seatNames(members, hostId) {
   const names = toPartyRosterMembers(members, hostId).map(({ name }) => name);
   const taken = new Set(names);
@@ -46,10 +46,11 @@ function seatNames(members, hostId) {
   for (const name of taken) {
     const seats = names.flatMap((n, i) => (n === name ? [i] : []));
     if (seats.length < 2) continue;
+    const numbered = n => (name.length > 3 ? `${n} ${name}` : `${name} ${n}`);
     let n = 0;
     for (const seat of seats.sort((a, b) => String(members[a].id).localeCompare(String(members[b].id)))) {
-      do n++; while (taken.has(`${name} ${n}`));
-      out[seat] = `${name} ${n}`;
+      do n++; while (taken.has(numbered(n)));
+      out[seat] = numbered(n);
     }
   }
   return out;
@@ -223,9 +224,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
       return top ? [top.aId, top.bId].map(memberId => people.findIndex(p => p.id === memberId)) : null;
     };
     /** Opens one game with the shared ending plugged into it. */
-    const play = (openGame, own) => setup => {
+    const play = (openGame, own, uses = []) => setup => {
       loadAllSheets(document); // asks again for one that failed
-      const key = JSON.stringify([setup.phones, setup.order, setup.mood, setup.close]);
+      const key = JSON.stringify([setup.phones, setup.order, ...uses.map(option => setup[option])]);
       const last = kept[openGame.name];
       if (last?.key === key && last.game.reopen()) {
         useSheet(last.sheet);
@@ -263,7 +264,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         games.bomb ??= play(openBomb, setup => ({
           pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
           muted: bombMuted, onMute: value => { bombMuted = value; },
-        }));
+        }), ['close']);
       }
       if (nunchiPack && parts) games.noticeCard ??= play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
       if (gaugePack && parts) games.mindGauge ??= play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));
@@ -271,11 +272,11 @@ export function playEntry({ slot, room, flags, onInvite }) {
         games.decide ??= play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
       }
       if (mindPack && parts) {
-        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));
+        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }), ['mood']);
       }
       if (mafiaPack && parts) games.mafia ??= play(openMafia, () => ({ pack: mafiaPack, parts }));
       if (idealPack && parts) {
-        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));
+        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }), ['close']);
       }
       if (boxPack && parts) {
         games.surpriseBox ??= play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));
@@ -287,9 +288,12 @@ export function playEntry({ slot, room, flags, onInvite }) {
       return;
     }
     /* Coming back to the list asks again for files that failed (loaded ones are kept); the list does not wait. */
+    const lacking = () => [lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords,
+      mindPack, mafiaPack, idealPack, boxPack, ...(flags.v2PlayClose ? [mindClose, idealClose, bombClose] : [])].some(pack => !pack)
+      || !board.chemistry.length || !fortune.fragments.length;
     let asking = false;
     const askAgain = async () => {
-      if (asking || Object.keys(games).length >= BUILT_GAMES) return;
+      if (asking || !lacking()) return;
       asking = true;
       const { early, all } = load();
       arrive(await early);

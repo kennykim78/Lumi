@@ -131,6 +131,19 @@ test('double vote turns the final, then roles, promise, shared cards and the gat
   assert.match(s.text(), /다음에 뭐 할까요\?/);
 });
 
+test('the promise card picks the particle by how the first name is read', () => {
+  const s = open({ players: ['민수 1', '서연', '현우', '민수 2'].map(name => ({ name })), ending: { pair: [0, 3], roles: [null, null, null, null] } });
+  s.tap('네 장을 뽑을게요!');
+  for (const [want, veto] of [[0, 3], [0, 3], [1, 3], [2, 3]]) vote(s, want, veto);
+  s.tap('결승으로 갈게요!');
+  for (const at of [0, 0, 1]) final(s, at);
+  receive(s);
+  s.all(n => n.className === 'tile tile--tall')[1].click();
+  s.tap('역할을 나눠 주세요!');
+  s.tap('약속 카드를 볼게요!');
+  assert.match(s.text(), /민수 1과 민수 2/);
+});
+
 test('a tie is settled by the best pair; without one by the wheel', () => {
   for (const [ending, expected] of [[{ pair: [0, 1] }, /똑같이 비겼어요!/], [{}, /돌림판이 골랐어요!/]]) {
     const s = open({ ending });
