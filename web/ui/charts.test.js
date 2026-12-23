@@ -5,7 +5,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { sortedBars, elementWheel, sparkline, seatingRing, elementDiagram, givingArrows } from './charts.js';
+import {
+  sortedBars, elementWheel, sparkline, seatingRing, elementDiagram, givingArrows,
+  valueBars, dayColumns, needCells, stepStair, nineCells, starCells, prepSteps,
+} from './charts.js';
 
 /* ── 공통 계약 헬퍼 ── */
 function assertSvgShell(svg, aria, { expectTokens = true } = {}) {
@@ -401,5 +404,109 @@ test('givingArrows: no arrow for zero or a missing value; long names are cut; la
   assert.doesNotMatch(give(0, null), /<path/);
   assert.match(give(1, 1, ['김수한무거북이', 'ab']), /김수한…/);
   assert.match(givingArrows({ left: { name: '<a', value: 1, label: '"' }, ariaLabel: 'A' }), /&lt;a[\s\S]*&quot;/);
+});
+
+/* ════════════════════════ result charts (mock 2026-12-23-2200) ════════════════════════ */
+
+// Words below are the mock's sample text, used as fixtures only.
+const bar = (value, max = 4, valueText = 'v') => ({ label: 'row', value, max, valueText });
+
+test('valueBars: the mock geometry for -2 and +2 of 2', () => {
+  const svg = valueBars({ rows: [bar(-2, 2, '−2'), bar(2, 2, '+2')], cautionLabel: 'c', goodLabel: 'g', ariaLabel: 'A' });
+  assertSvgShell(svg, 'A');
+  assert.match(svg, /viewBox="0 0 286 88"/);
+  assert.ok(svg.includes('<rect x="72" y="4" width="88" height="20" rx="6" fill="var(--token-caution-fg)"/>'));
+  assert.ok(svg.includes('<rect x="160" y="38" width="88" height="20" rx="6" fill="var(--token-good-fg)"/>'));
+});
+
+test('valueBars: three rows of 4; 0 is a dot; a missing value draws no row', () => {
+  const svg = valueBars({ rows: [bar(0), bar(-1), bar(2)], ariaLabel: 'A' });
+  assert.match(svg, /viewBox="0 0 286 122"/);
+  assert.ok(svg.includes('<circle cx="160" cy="14" r="6" fill="var(--token-mid-fg)"/>'));
+  assert.ok(svg.includes('x="138" y="38" width="22"') && svg.includes('x="160" y="72" width="44"'));
+  assert.doesNotMatch(valueBars({ rows: [bar(null), bar(1)], ariaLabel: 'A' }), /<circle/);
+  assert.equal(valueBars({ rows: [bar(null), bar(undefined)], ariaLabel: 'A' }), '');
+});
+
+test('dayColumns: above and below 0, today marked, missing day has no mark', () => {
+  const days = [0, -3, 0, 3, null, 0, 2].map((value, i) => ({ value, valueText: `t${i}`, date: `d${i}`, day: 'w', today: i === 0 }));
+  const svg = dayColumns({ days, ariaLabel: 'A' });
+  assertSvgShell(svg, 'A');
+  assert.match(svg, /viewBox="0 0 286 174"/);
+  assert.ok(svg.includes('y="66" width="22" height="39" rx="6" fill="var(--token-caution-fg)"'));
+  assert.ok(svg.includes('y="27" width="22" height="39" rx="6" fill="var(--token-good-fg)"'));
+  assert.equal(svg.match(/var\(--v2-accent-soft\)/g).length, 1);
+  assert.equal(svg.match(/<circle/g).length, 3);
+  assert.doesNotMatch(svg, />t4</);
+  assert.equal(dayColumns({ days: [{ value: null }], ariaLabel: 'A' }), '');
+});
+
+test('needCells: 6 or 8 cells, a real 0 shows empty cells, missing draws nothing', () => {
+  const filled = [{ element: 'fire', label: '불' }, { element: 'metal', label: '금' }];
+  const six = needCells({ filled, total: 6, ariaLabel: 'A' });
+  assertSvgShell(six, 'A');
+  assert.equal(six.match(/<rect/g).length, 6);
+  assert.equal(six.match(/stroke-dasharray/g).length, 4);
+  assert.ok(six.includes('var(--element-fire-text)') && six.includes('var(--element-metal-text)'));
+  assert.equal(needCells({ filled: [], total: 8, ariaLabel: 'A' }).match(/stroke-dasharray/g).length, 8);
+  assert.equal(needCells({ total: 6, ariaLabel: 'A' }), '');
+  assert.equal(needCells({ filled, ariaLabel: 'A' }), '');
+});
+
+const stair = (from, to) => stepStair({ stepLabels: ['a', 'b', 'c', 'd', 'e'], from, to, moveLabel: 'MOVE', ariaLabel: 'A' });
+
+test('stepStair: staying and one step up are the mock shapes', () => {
+  const stay = stair(1, 1);
+  assertSvgShell(stay, 'A');
+  assert.match(stay, /viewBox="0 0 286 142"/);
+  assert.ok(stay.includes('<circle cx="85.8" cy="60" r="8"') && stay.includes('x="85.8" y="44"'));
+  assert.doesNotMatch(stay, /<path/);
+  const up = stair(1, 2);
+  assert.ok(up.includes('<circle cx="85.8" cy="60" r="7"'));
+  assert.ok(up.includes('<circle cx="143" cy="47" r="8"'));
+  assert.match(stair(3, 2), /<path d="M200\.2 /);
+});
+
+test('stepStair: no `to` draws nothing, no `from` draws no move', () => {
+  assert.equal(stair(1, null), '');
+  assert.equal(stair(1, 5), '');
+  const only = stair(null, 2);
+  assert.doesNotMatch(only, /<path|MOVE/);
+});
+
+test('nineCells: two people; 11, 22 and a missing value get no cell', () => {
+  const two = nineCells({ people: [{ value: 3, label: 'me' }, { value: 1, label: 'you' }], ariaLabel: 'A' });
+  assertSvgShell(two, 'A');
+  assert.match(two, /viewBox="0 0 286 56"/);
+  assert.equal(two.match(/<rect/g).length, 9);
+  assert.ok(two.includes('var(--v2-accent-ink)') && two.includes('var(--v2-board-ink)'));
+  const one = nineCells({ people: [{ value: 11, label: 'me' }, { value: 1, label: 'you' }], ariaLabel: 'A' });
+  assert.ok(!one.includes('>me<') && !one.includes('var(--v2-accent-ink)'));
+  assert.equal(nineCells({ people: [{ value: 22, label: 'a' }, { value: null, label: 'b' }], ariaLabel: 'A' }), '');
+  const same = nineCells({ people: [{ value: 5, label: 'me' }, { value: 5, label: 'you' }], ariaLabel: 'A' });
+  assert.match(same, /viewBox="0 0 286 72"/);
+  assert.ok(same.includes('y="52"') && same.includes('y="68"'));
+});
+
+const starNames = { fire: 'F', earth: 'E', air: 'W', water: 'V' };
+
+test('starCells: the person cell is filled, wind is navy, missing draws nothing', () => {
+  const svg = starCells({ names: starNames, marks: [{ element: 'air', lines: ['sign'] }], ariaLabel: 'A' });
+  assertSvgShell(svg, 'A');
+  assert.match(svg, /viewBox="0 0 286 160"/);
+  assert.equal(svg.match(/var\(--v2-board-ink\)/g).length, 1);
+  assert.equal(svg.match(/stroke="var\(--v2-line-default\)"/g).length, 3);
+  const both = starCells({ names: starNames, marks: [{ element: 'fire', lines: ['a', 'b'] }, { element: 'fire', lines: ['c', 'd'] }], ariaLabel: 'A' });
+  assert.match(both, /viewBox="0 0 286 191\.2"/);
+  assert.equal(starCells({ names: starNames, marks: [{ element: null, lines: ['x'] }], ariaLabel: 'A' }), '');
+});
+
+test('prepSteps: numbered steps with a line between them, text escaped, empty draws nothing', () => {
+  const html = prepSteps({ steps: [{ title: '<t>', text: 'one' }, {}, { title: 'u', text: 'two' }], ariaLabel: 'A' });
+  assert.match(html, /^<ol class="lumi-chart" aria-label="A"/);
+  assert.equal(html.match(/<li /g).length, 2);
+  assert.equal(html.match(/<span /g).length, 1);
+  assert.ok(html.includes('&lt;t&gt;') && !html.includes('#'));
+  assert.equal(prepSteps({ steps: [], ariaLabel: 'A' }), '');
 });
 

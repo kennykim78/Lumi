@@ -529,5 +529,248 @@ export function givingArrows({ left, right, ariaLabel } = {}) {
   const body = givePerson(1, left?.name) + givePerson(231, right?.name)
     + giveText(143, 20, left?.label) + giveArrow(left?.value, 42, true)
     + giveArrow(right?.value, 76, false) + giveText(143, 106, right?.label);
-  return svgRoot({ w: 286, h: 116, ariaLabel, body });
+  return fitSvg(286, 116, ariaLabel, body);
+}
+
+/* ── Result charts ─────────────────────────────────────────────────────────
+ * Basis: APPROVED_DESIGNS 12/23 ~22:0x · yeona/approved-mocks/2026-12-23-2200_charts.html (1, 4, 5, 7).
+ * Words and numbers as text come from the caller. A missing value draws nothing. */
+
+/** A number only: null, '' and booleans are "missing", never 0. */
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** SVG at the mock width that shrinks on a 320 screen. */
+function fitSvg(w, h, ariaLabel, body) {
+  return svgRoot({ w, h, ariaLabel, body })
+    .replace('class="lumi-chart"', 'class="lumi-chart" style="display:block;max-width:100%;height:auto;margin:0 auto;overflow:visible;"');
+}
+
+/** Mock text styles: strong = 13px 600 primary ink · plain = 12px secondary ink. */
+function word(x, y, text, { strong = false, anchor = 'middle' } = {}) {
+  const look = strong
+    ? 'font-size="13" font-weight="600" fill="var(--v2-ink-primary)"'
+    : 'font-size="12" fill="var(--v2-ink-secondary)"';
+  return `<text x="${n(x)}" y="${n(y)}" text-anchor="${anchor}" ${look}>${esc(text)}</text>`;
+}
+
+function box(x, y, w, h, rx, fill, extra = '') {
+  return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${rx}" fill="${fill}"${extra}/>`;
+}
+
+function dot(cx, cy, r, fill) {
+  return `<circle cx="${n(cx)}" cy="${n(cy)}" r="${r}" fill="${fill}"/>`;
+}
+
+const toneFill = (v) => (v > 0 ? 'var(--token-good-fg)' : v < 0 ? 'var(--token-caution-fg)' : 'var(--token-mid-fg)');
+
+/**
+ * Mock 1: value bars with 0 in the centre.
+ * @param {object} o
+ * @param {Array<{label:string, value:number|null, max:2|4, valueText:string}>} o.rows  max = 2 for stem/branch, 4 for day/month/year
+ * @param {string} o.cautionLabel  under the left end
+ * @param {string} o.goodLabel     under the right end
+ * @returns {string} SVG, or '' when no row has a value
+ */
+export function valueBars({ rows, cautionLabel, goodLabel, ariaLabel } = {}) {
+  const list = (rows || []).filter((r) => num(r?.value) !== null && num(r?.max) > 0);
+  if (!list.length) return '';
+  const body = list.map((r, i) => {
+    const y = 4 + 34 * i;
+    const v = clamp(r.value, -r.max, r.max);
+    const len = (Math.abs(v) / r.max) * 88;
+    return word(0, y + 15, r.label, { strong: true, anchor: 'start' })
+      + box(72, y, 176, 20, 10, 'var(--v2-surface-sunken)')
+      + (v ? box(v < 0 ? 160 - len : 160, y, len, 20, 6, toneFill(v)) : dot(160, y + 10, 6, toneFill(0)))
+      + word(286, y + 15, r.valueText, { strong: true, anchor: 'end' });
+  }).join('');
+  const end = 34 * list.length;
+  return fitSvg(286, end + 20, ariaLabel, body
+    + `<line x1="160" x2="160" y1="0" y2="${end - 4}" stroke="var(--v2-ink-faint)" stroke-width="1.5"/>`
+    + word(72, end + 14, cautionLabel, { anchor: 'start' }) + word(248, end + 14, goodLabel, { anchor: 'end' }));
+}
+
+/**
+ * Mock 4: seven day columns around a 0 line.
+ * @param {object} o
+ * @param {Array<{value:number|null, valueText:string, date:string, day:string, today?:boolean}>} o.days  value -4..4
+ * @returns {string} SVG, or '' when no day has a value
+ */
+export function dayColumns({ days, ariaLabel } = {}) {
+  const list = (days || []).slice(0, 7);
+  if (!list.some((d) => num(d?.value) !== null)) return '';
+  const pitch = 286 / 7;
+  const zero = '<line x1="0" x2="286" y1="66" y2="66" stroke="var(--v2-ink-faint)" stroke-width="1.5"/>';
+  let back = '';
+  const body = list.map((d, i) => {
+    const cx = pitch * i + pitch / 2;
+    if (d?.today) back += box(pitch * i, 0, pitch, 174, 12, 'var(--v2-accent-soft)');
+    const v = num(d?.value) === null ? null : clamp(d.value, -4, 4);
+    const h = Math.abs(v) * 13;
+    let mark = '';
+    if (v === 0) mark = dot(cx, 66, 5, toneFill(0)) + word(cx, 54, d.valueText, { strong: true });
+    else if (v !== null) {
+      mark = box(cx - 11, v > 0 ? 66 - h : 66, 22, h, 6, toneFill(v))
+        + word(cx, v > 0 ? 60 - h : 82 + h, d.valueText, { strong: true });
+    }
+    return mark + word(cx, 152, d?.date, { strong: !!d?.today }) + word(cx, 168, d?.day);
+  }).join('');
+  return fitSvg(286, 174, ariaLabel, back + zero + body);
+}
+
+const ELEMENT_FILL = {
+  wood: 'var(--element-wood-text)',
+  fire: 'var(--element-fire-text)',
+  earth: 'var(--element-earth-text)',
+  metal: 'var(--element-metal-text)',
+  water: 'var(--element-water-text)',
+};
+
+/**
+ * Mock 5: needed-element cells. 6 cells, 8 when the other person's birth hour is known.
+ * The two lines above the cells are the caller's HTML.
+ * @param {object} o
+ * @param {Array<{element:string, label:string}>} o.filled  [] is a real 0; missing is not
+ * @param {6|8} o.total
+ * @returns {string} SVG, or '' when the value is missing
+ */
+export function needCells({ filled, total, ariaLabel } = {}) {
+  if (!Array.isArray(filled) || (total !== 6 && total !== 8)) return '';
+  const w = (286 - 5 * (total - 1)) / total;
+  const body = Array.from({ length: total }, (_, i) => {
+    const x = (w + 5) * i;
+    const cell = filled[i];
+    if (!cell || !ELEMENT_FILL[cell.element]) {
+      return box(x + 0.5, 0.5, w - 1, 35, 8, 'var(--v2-surface-sunken)', ' stroke="var(--v2-ink-faint)" stroke-dasharray="3 2"');
+    }
+    return box(x, 0, w, 36, 8, ELEMENT_FILL[cell.element])
+      + `<text x="${n(x + w / 2)}" y="23" text-anchor="middle" font-size="13" font-weight="600" `
+      + `fill="var(--v2-ink-on-accent)">${esc(cell.label)}</text>`;
+  }).join('');
+  return fitSvg(286, 36, ariaLabel, body);
+}
+
+/**
+ * Mock 7: five-step stair. Steps are 0..4, lowest first (engine FLOW_BAND_ORDER index).
+ * @param {object} o
+ * @param {string[]} o.stepLabels  five names, lowest first
+ * @param {number|null} o.from     yesterday's step; missing or same as `to` = no arrow
+ * @param {number|null} o.to       today's step
+ * @param {string} o.moveLabel     the "stays" word sits over the ball, a move name sits top left
+ * @returns {string} SVG, or '' when `to` is missing
+ */
+export function stepStair({ stepLabels, from, to, moveLabel, ariaLabel } = {}) {
+  const on = (s) => Number.isInteger(s) && s >= 0 && s <= 4;
+  if (!on(to)) return '';
+  const mid = (s) => 28.6 + 57.2 * s;
+  const ball = (s) => 73 - 13 * s;
+  const steps = [0, 1, 2, 3, 4].map((s) => (
+    box(2 + 57.2 * s, 98 - 13 * s, 53.2, 24 + 13 * s, 6, s === to ? 'var(--v2-accent-line-active)' : 'var(--v2-surface-muted)')
+    + word(mid(s), 138, stepLabels?.[s], { strong: s === to })
+  )).join('');
+  let move = '';
+  if (on(from) && from !== to) {
+    const dir = to > from ? 1 : -1;
+    const ex = mid(to) - 10 * dir;
+    const ey = ball(to) - 17;
+    move = `<circle cx="${n(mid(from))}" cy="${ball(from)}" r="7" fill="none" stroke="var(--v2-cta-bg)" stroke-width="1.5" stroke-dasharray="3 3"/>`
+      + `<path d="M${n(mid(from))} ${ball(from) - 12}Q${n((mid(from) + mid(to)) / 2 - 6 * dir)} ${Math.min(ball(from), ball(to)) - 30} ${n(ex)} ${ey}" fill="none" stroke="var(--v2-accent-ink)" stroke-width="2"/>`
+      + `<path d="M${n(ex - 3 * dir)} ${ey - 6}L${n(ex + 8 * dir)} ${ey + 6}L${n(ex - 6 * dir)} ${ey + 7}Z" fill="var(--v2-accent-ink)"/>`
+      + word(0, 20, moveLabel, { strong: true, anchor: 'start' });
+  } else if (from === to) {
+    move = word(mid(to), ball(to) - 16, moveLabel, { strong: true });
+  }
+  return fitSvg(286, 142, ariaLabel, steps + move + dot(mid(to), ball(to), 8, 'var(--v2-cta-bg)'));
+}
+
+const NINE_FILL = ['var(--v2-accent-ink)', 'var(--v2-board-ink)']; // first person, second person
+
+/**
+ * Mock 2: nine number cells for one or two people. Only 1..9 has a cell (11 and 22 are written by the screen).
+ * Two people on one number: the first person's colour and both labels stacked (the mock has no such case).
+ * @param {object} o
+ * @param {Array<{value:number|null, label:string}>} o.people  screen owner first
+ * @returns {string} SVG, or '' when nobody has a cell
+ */
+export function nineCells({ people, ariaLabel } = {}) {
+  const list = (people || []).slice(0, 2)
+    .map((p, i) => ({ ...p, fill: NINE_FILL[i] }))
+    .filter((p) => Number.isInteger(p.value) && p.value >= 1 && p.value <= 9);
+  if (!list.length) return '';
+  const w = (286 - 4 * 8) / 9;
+  let rows = 1;
+  const body = Array.from({ length: 9 }, (_, i) => {
+    const x = (w + 4) * i;
+    const on = list.filter((p) => p.value === i + 1);
+    rows = Math.max(rows, on.length);
+    return (on.length
+      ? box(x, 0, w, 36, 8, on[0].fill)
+      : box(x + 0.5, 0.5, w - 1, 35, 8, 'none', ' stroke="var(--v2-line-default)"'))
+      + `<text x="${n(x + w / 2)}" y="23" text-anchor="middle" font-size="14" font-weight="${on.length ? 700 : 500}" `
+      + `fill="${on.length ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)'}">${i + 1}</text>`
+      + on.map((p, j) => `<text x="${n(x + w / 2)}" y="${52 + 16 * j}" text-anchor="middle" font-size="12" `
+        + `font-weight="700" fill="var(--v2-ink-primary)">${esc(p.label)}</text>`).join('');
+  }).join('');
+  return fitSvg(286, 40 + 16 * rows, ariaLabel, body);
+}
+
+const STAR_ELEMENTS = ['fire', 'earth', 'air', 'water']; // engine/starsign.js signElement
+const STAR_FILL = {
+  fire: 'var(--element-fire-text)',
+  earth: 'var(--element-earth-text)',
+  air: 'var(--v2-board-ink)', // wind = the app navy (APPROVED_DESIGNS 12/23 ~20:4x)
+  water: 'var(--element-water-text)',
+};
+
+/**
+ * Mock 3: four star-sign cells.
+ * @param {object} o
+ * @param {{fire:string, earth:string, air:string, water:string}} o.names  cell titles
+ * @param {Array<{element:string|null, lines:string[]}>} o.marks  one per person, e.g. lines [name, sign]
+ * @returns {string} SVG, or '' when nobody has a known element
+ */
+export function starCells({ names, marks, ariaLabel } = {}) {
+  const known = (marks || []).filter((m) => STAR_FILL[m?.element]);
+  if (!known.length) return '';
+  const linesOf = (el) => known.filter((m) => m.element === el).flatMap((m) => m.lines || []);
+  const rowH = [0, 2].map((at) => Math.max(76, ...STAR_ELEMENTS.slice(at, at + 2).map((el) => 34.4 + 18.2 * linesOf(el).length)));
+  const body = STAR_ELEMENTS.map((el, i) => {
+    const x = i % 2 ? 147 : 0;
+    const row = i < 2 ? 0 : 1;
+    const y = row ? rowH[0] + 8 : 0;
+    const on = known.some((m) => m.element === el);
+    const lines = linesOf(el);
+    const top = y + (rowH[row] - 22.4 - 18.2 * lines.length) / 2;
+    const ink = on ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)';
+    const text = (at, value, size, weight) => `<text x="${x + 69.5}" y="${n(at)}" text-anchor="middle" `
+      + `font-size="${size}" font-weight="${weight}" fill="${ink}">${esc(value)}</text>`;
+    return (on
+      ? box(x, y, 139, rowH[row], 14, STAR_FILL[el])
+      : box(x + 0.5, y + 0.5, 138, rowH[row] - 1, 14, 'none', ' stroke="var(--v2-line-default)"'))
+      + text(top + 17, names?.[el], 16, 600)
+      + lines.map((line, j) => text(top + 36 + 18.2 * j, line, 13, 400)).join('');
+  }).join('');
+  return fitSvg(286, n(rowH[0] + rowH[1] + 8), ariaLabel, body);
+}
+
+/**
+ * Mock 8: preparation steps. A part only: no screen shows it (exam and presentation results are not approved).
+ * HTML, not SVG, because the sentences must wrap.
+ * @param {object} o
+ * @param {Array<{title:string, text:string}>} o.steps  a step without title and text is left out
+ * @returns {string} HTML, or '' when there is no step
+ */
+export function prepSteps({ steps, ariaLabel } = {}) {
+  const list = (steps || []).filter((s) => s?.title || s?.text);
+  if (!list.length) return '';
+  const items = list.map((s, i) => {
+    const last = i === list.length - 1;
+    const rail = last ? '' : '<span aria-hidden="true" style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--v2-accent-line);"></span>';
+    return `<li style="position:relative;display:flex;gap:var(--v2-gap-12);padding-bottom:${last ? '0' : 'var(--v2-gap-16)'};">${rail}`
+      + '<i aria-hidden="true" style="flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;'
+      + `font-weight:700;background:var(--v2-accent-soft);border:1.5px solid var(--v2-cta-bg);color:var(--v2-accent-ink);box-sizing:border-box;">${i + 1}</i>`
+      + '<div style="padding-top:3px;min-width:0;">'
+      + `<b style="display:block;font-size:var(--v2-text-final-size);font-weight:600;">${esc(s.title)}</b>`
+      + `<p style="margin:0;">${esc(s.text)}</p></div></li>`;
+  }).join('');
+  return `<ol class="lumi-chart" aria-label="${esc(ariaLabel)}" style="list-style:none;margin:0;padding:0;">${items}</ol>`;
 }
