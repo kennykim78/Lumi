@@ -72,7 +72,8 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
   const nth = n => copy(`nth.${n}`);
   // The frame saves each answer before it paints the tool.
-  const card = n => copy(cardKey(readAction('work', when, null, self).progress?.talk?.decide?.answers?.why, n));
+  const talk = () => readAction('work', when, null, self).progress?.talk?.decide;
+  const card = (n, why = talk()?.answers?.why) => copy(cardKey(why, n));
   const tipLine = value => { const line = text(value, 't-body'); line.setAttribute('aria-live', 'polite'); return line; };
 
   function mount(parent, onPick) {
@@ -121,16 +122,17 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
     }
   }
 
-  function cardTop(n) {
+  function cardTop(n, why) {
     const top = text('', 'talk-env__top', 'div'); top.setAttribute('role', 'img');
-    top.setAttribute('aria-label', copy('tool.cardAria', { nth: nth(n), card: card(n) }));
-    const rocking = text('', 'art-rock', 'span'); rocking.appendChild(envelope(card(n), true)); top.appendChild(rocking);
+    top.setAttribute('aria-label', copy('tool.cardAria', { nth: nth(n), card: card(n, why) }));
+    const rocking = text('', 'art-rock', 'span'); rocking.appendChild(envelope(card(n, why), true)); top.appendChild(rocking);
     return top;
   }
 
   function picked(n) {
     const stage = text('', 'talk-env__stage', 'div');
-    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n));
+    // In the conversation above a result, the card is the one of the first round's worry.
+    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n, talk()?.past?.[0]?.why));
     return stage;
   }
 
@@ -154,7 +156,7 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
     day ??= workDay(person, when);
     // The check list and the thing to try are written for one card at a time.
     const at = `${answers.why}.${n}`;
-    return { node: workResultCard({ say, day, art: cardTop(n), topic: checkList(`result.check.${at}`),
+    return { controls: true, node: workResultCard({ say, day, art: cardTop(n, answers.why), topic: checkList(`result.check.${at}`),
       todo: { title: say(`result.todo.${at}.title`), tag: say(`result.todo.${at}.tag`), job: say(`result.todo.${at}.job`) },
       fold: { title: say('result.fold.title'), lines: [say('result.fold.card', { nth: nth(n) }), say(`result.fold.${answers.why}`)] } }) };
   }

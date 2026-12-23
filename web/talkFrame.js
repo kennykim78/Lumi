@@ -8,7 +8,9 @@
 //     steps:[{ id, kind, question, again?, skip?, say(v), reply(v), options | slider fields }],  (ui/talkQuestions.js)
 //     tool:{ values, question, auto(), mount(parent, onPick), picked(pick), art(pick) },   pick is fixed for the day
 //     headless (the screen already shows back, title and tag) · onBack (the frame draws the back button)
-//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node } }
+//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node, controls? } }
+//   controls: a whole result also gets the tone choice and "read again". Children of node: data-talk-fixed stays
+//   on top, data-talk-block 'fold' stays at the bottom, the others follow the tone like blocks.
 //   Without result() the chat ends at the finished tool: no "see now" and no "meaning" button.
 //   Block k: 'answer' first; 'todo', 'why', 'score' are placed by tone. Unanswered = undefined or null.
 // Saved at readAction(face, when, pairId, self).progress.talk[play.id] (ids and values only). Not
@@ -175,7 +177,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   function pastResult(answers) {
     const box = text('', 'talk__past', 'div');
     const model = play.result(answers, state.pick);
-    if (model.node) box.appendChild(model.node); else blockList(box, model);
+    if (model.node) { if (model.controls) arrange(model.node)(); box.appendChild(model.node); } else blockList(box, model);
     box.querySelectorAll?.('button, input, select, textarea').forEach(control => { control.disabled = true; });
     log.appendChild(box);
   }
@@ -189,6 +191,38 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
       parent.appendChild(card);
     }
   }
+  // The same tone order for a result drawn whole (the gentle order is the drawn one). Returns the re-order.
+  function arrange(card) {
+    const drawn = [...card.children];
+    const fixed = drawn.filter(node => node.getAttribute('data-talk-fixed') != null);
+    const fold = drawn.filter(node => node.getAttribute('data-talk-block') === 'fold');
+    const blocks = drawn.filter(node => !fixed.includes(node) && !fold.includes(node))
+      .map(node => ({ k: node.getAttribute('data-talk-block') || 'rest', node }));
+    const last = text('', 'talk__last', 'div');
+    return () => {
+      last.textContent = ''; bubble(last, frame[`tone.${tone}.last`], speaker);
+      for (const node of [...fixed, ...orderBlocks(blocks, tone).map(block => block.node || last), ...fold]) card.appendChild(node);
+    };
+  }
+  // The tone control sits above the text it changes.
+  function toneChoice(fill, answerBox) {
+    act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
+    const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);
+    const choices = TALK_TONES.map(value => {
+      const choice = button(frame[`tone.${value}.label`], () => {
+        tone = value; saveTalkTone(value);
+        choices.forEach((other, i) => other.setAttribute('aria-pressed', String(TALK_TONES[i] === tone)));
+        fill();
+        // As the mock: go to the answer block and focus its heading.
+        focusAnswer(answerBox);
+        answerBox.scrollIntoView?.({ block: 'start', behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
+      }, `tone-${value}`, 'talk__choice');
+      choice.setAttribute('aria-pressed', String(value === tone)); tones.appendChild(choice);
+      return choice;
+    });
+    fill(); act.appendChild(tones);
+  }
+  const readAgain = () => button(frame.again, () => update({ view: 'again' }), 'again');
   function chat() {
     const step = play.steps[state.at];
     // Also after "continue" on an early result: the pick is already fixed, the questions are not done.
@@ -218,31 +252,21 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   }
   function result() {
     const model = play.result(state.answers, state.pick);
-    // A result drawn whole (model.node) holds its own picture and has no tone, "will" or "again" row.
+    // A result drawn whole (model.node) holds its own picture and has no "will" row.
     if (!model.node) act.appendChild(top(state.pick));
     // Left early with "see now": the same way back as the friend chat result.
     if (!state.past && state.at < play.steps.length) {
       act.appendChild(button(t('v2friendtalk.talkNow'), () => update({ view: 'chat', cut: undefined }), 'talkNow'));
     }
-    if (model.node) { act.appendChild(model.node); return; }
-    // The tone control sits above the text it changes.
-    act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
-    const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);
+    if (model.node) {
+      if (!model.controls) { act.appendChild(model.node); return; }
+      toneChoice(arrange(model.node), model.node);
+      act.append(model.node, readAgain());
+      return;
+    }
     const blocks = text('', 'talk__act', 'div');
-    const fill = () => { blocks.textContent = ''; blockList(blocks, model); };
-    const choices = TALK_TONES.map(value => {
-      const choice = button(frame[`tone.${value}.label`], () => {
-        tone = value; saveTalkTone(value);
-        choices.forEach((other, i) => other.setAttribute('aria-pressed', String(TALK_TONES[i] === tone)));
-        fill();
-        // As the mock: go to the answer block and focus its heading.
-        focusAnswer(blocks);
-        blocks.scrollIntoView?.({ block: 'start', behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
-      }, `tone-${value}`, 'talk__choice');
-      choice.setAttribute('aria-pressed', String(value === tone)); tones.appendChild(choice);
-      return choice;
-    });
-    fill(); act.append(tones, blocks);
+    toneChoice(() => { blocks.textContent = ''; blockList(blocks, model); }, blocks);
+    act.appendChild(blocks);
     const will = button(state.will ? frame.willDone : frame.will, () => {
       const hadFocus = document.activeElement === will;
       state = { ...state, will: true }; save(); will.textContent = frame.willDone; will.disabled = true;
@@ -250,7 +274,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
       if (hadFocus) again.focus({ preventScroll: true });
     }, 'will', 'btn btn--primary');
     will.disabled = state.will;
-    const again = button(frame.again, () => update({ view: 'again' }), 'again');
+    const again = readAgain();
     act.append(will, again, text(model.fixed, 'talk__note'));
   }
   function focusAnswer(box) {

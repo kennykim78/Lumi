@@ -10,6 +10,7 @@ import { _resetMemory, readAction } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountDecideTalk } from './screens/v2-decide-talk.js';
 import { cardKey, decidePackReady } from './decideTalk.js';
+import { resultBasis } from './resultBasis.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -108,8 +109,44 @@ test('the drawn day shows the whole result of the mock', async t => {
   for (const key of ['result.answer.caution', 'chart.saju.say.-1.0', 'result.check.money.1.question',
     'result.why', 'result.unchanged', 'result.todo.money.1.job', 'result.fold.money']) assert.ok(words(root).includes(pack[key]), key);
   assert.ok(words(root).includes('27일은 신경 쓸 것이 가장 많고, 29일은 도움 되는 것이 가장 많아요.'));
-  assert.ok(!words(root).includes(frame.toneQuestion), 'the mock draws no tone row');
-  assert.equal(act(root, 'again'), undefined);
+  // Not drawn but not removed: the frame's tone choice and "read again"; no "will" row and no share.
+  assert.ok(words(root).includes(frame.toneQuestion));
+  assert.ok(act(root, 'again'));
+  assert.equal(act(root, 'will'), undefined);
+});
+
+const order = root => find(root, 'data-talk-result')[0].children
+  .filter(node => node.getAttribute('data-talk-fixed') == null)
+  .map(node => node.getAttribute('data-talk-block') ?? (node.className === 'talk__last' ? 'last' : 'rest'));
+
+test('the tone re-orders the card; gentle keeps the drawn order and the fold stays last', async t => {
+  const root = await result(t, 'money', 1);
+  assert.deepEqual(order(root), ['answer', 'rest', 'rest', 'rest', 'why', 'todo', 'last', 'fold']);
+  press(root, 'tone-short');
+  assert.deepEqual(order(root), ['answer', 'todo', 'last', 'rest', 'rest', 'rest', 'why', 'fold']);
+  press(root, 'tone-honest');
+  assert.deepEqual(order(root), ['answer', 'why', 'todo', 'rest', 'rest', 'rest', 'last', 'fold']);
+  press(root, 'tone-gentle');
+});
+
+test('read again keeps the earlier result with its own card', async t => {
+  const root = await result(t, 'money', 1);
+  press(root, 'again', 'person', 'ok');
+  const cards = find(root, 'data-talk-result');
+  assert.equal(cards.length, 2);
+  assert.ok(words(cards[0]).includes(pack['card.money.1']));
+  assert.ok(words(cards[1]).includes(pack['card.person.1']));
+});
+
+test('number and star-sign days draw the titles and labels of the chart page', async t => {
+  for (const id of ['numbers', 'star']) {
+    const date = [...Array(14).keys()].map(i => `2026-12-${String(i + 10)}`).find(d => resultBasis(d, 'work') === id);
+    const root = await result(t, 'money', 1, drawn, date);
+    t.mock.timers.reset();
+    const chart = find(root, 'data-chart', id)[0];
+    assert.ok(chart, id);
+    assert.ok(words(chart).includes(pack[`chart.${id}.title`]));
+  }
 });
 
 test('a card the mock did not write has no check list and no thing to try', async t => {

@@ -32,11 +32,11 @@ const STYLES = `${ART_ROCK}
   .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button:nth-child(3) { animation-delay:120ms; }
 }
 .talk-glass__result { display:flex; align-items:center; justify-content:center; gap:20px; padding:8px 0; }
-.talk-glass__result b { font-size:18px; }
-.talk .talk-res button.btn { width:100%; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); color:var(--color-text); }
+.talk-glass__result b { font-size:18px; line-height:1.6; }
+.talk .talk-res button.btn { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); color:var(--color-text); }
 .talk-mins { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; text-align:center; }
 .talk-mins i { display:grid; place-items:center; height:40px; border-radius:8px; font-size:13px; font-style:normal; font-weight:600; }
-.talk-mins i[data-full="true"] { background:var(--talk-obj-pencil); color:var(--fixed-surface-ink); }
+.talk-mins i[data-full="true"] { background:var(--talk-obj-pencil); color:var(--talk-obj-ink); }
 .talk-mins i[data-full="false"] { background:var(--v2-surface-sunken); border:1px dashed var(--v2-ink-faint); }
 @media (prefers-reduced-motion:reduce) { .talk-glass__art { transition:none; } }
 `;
@@ -195,7 +195,7 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
     }
     let press = null;
     if (start) {
-      press = button(start, () => { press.textContent = frame.willDone; press.disabled = true; }, 'planStart', 'btn btn--line');
+      press = button(start, () => { press.disabled = true; }, 'planStart', 'btn btn--line');
     }
     return resultSection(say(`${key}.title`), [cells, note && text(note), press]);
   }
@@ -203,7 +203,7 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
   function result(answers, min) {
     day ??= workDay(person, when);
     const { time, thing } = answers;
-    return { node: workResultCard({ say, day, art: resultGlass(min), topic: plan(`result.plan.${time}.${min}`, min),
+    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(`result.plan.${time}.${min}`, min),
       todo: { title: say(`result.todo.${thing}.title`), tag: say(`result.todo.${thing}.tag`), job: say(`result.todo.${thing}.job`) },
       fold: { title: say('result.fold.title'), lines: [say(`result.fold.time.${time}`), say(`result.fold.thing.${thing}`)] } }) };
   }
