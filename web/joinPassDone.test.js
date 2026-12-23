@@ -83,6 +83,21 @@ test('"done" is off while the last person is being sent, then keeps that person 
   await ctx.close();
 });
 
+test('"done" with a too-young last person goes to the waiting room without sending them', async () => {
+  const { ctx, page, errors, joins, answer } = await submitHeld();
+  answer((route) => route.continue());
+  await page.waitForFunction(() => document.querySelector('[data-role="nick"]')?.value === ''
+    && document.querySelector('[data-act="pass-done"]')?.disabled === false);
+  await page.fill('[data-role="birth"]', `${new Date().getFullYear() - 11}0101`);
+  await page.fill('[data-role="nick"]', '꼬마');
+  assert.equal(await page.locator('[data-act="join"]').isDisabled(), true, 'the send button is off');
+  await page.click(DONE);
+  await page.locator('[data-role="roster"]').waitFor();
+  assert.equal(joins.length, 1, 'the young person is not sent');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a full room: the second "done" goes to the waiting room without sending again', async () => {
   const { ctx, page, errors, joins, answer } = await submitHeld();
   answer((route) => route.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"room_full"}' }));

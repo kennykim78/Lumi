@@ -977,7 +977,10 @@ function renderForm(root, roomId) {
       },
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
       onPassDone: (typed) => {
-        if (!typed || (roomFull && roomId)) { resetPassState(); return void renderJoined(root, roomId); }
+        // A too-young birthday keeps the send button off and already shows why, so that person cannot be added either.
+        const birth = form.read().birth;
+        const young = !!birth && selfBirthVerdict(birth, guestMinAgeNow()) === 'tooYoung';
+        if (!typed || young || (roomFull && roomId)) { resetPassState(); return void renderJoined(root, roomId); }
         finishing = true;
         host.querySelector('[data-act="join"]').click(); // the handler below takes the flag at once
         finishing = false; // a disabled button leaves it unused
