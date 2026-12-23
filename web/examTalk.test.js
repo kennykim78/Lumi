@@ -70,6 +70,20 @@ test('question set and pencil face are stable for a day and the face varies acro
   assert.equal(new Set(picks.slice(0, 6).map(faceOf)).size, FACES.length);
 });
 
+test('left and right differ and no face repeats within seven days, whatever is chosen', () => {
+  const date = i => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10);
+  for (const birth of ['1990-05-17', '2008-01-02']) for (const choose of [() => -1, () => 1, i => i % 2 ? 1 : -1, i => i % 3 ? -1 : 1]) {
+    const got = [];
+    for (let i = 0; i < 60; i += 1) {
+      const recent = got.slice(-6), left = examFace(birth, date(i), -1, recent), right = examFace(birth, date(i), 1, recent);
+      assert.notEqual(faceOf(left), faceOf(right), date(i));
+      const pick = choose(i) < 0 ? left : right;
+      assert.ok(PICKS.includes(pick) && !recent.includes(pick), date(i));
+      got.push(pick);
+    }
+  }
+});
+
 test('every pick has its own way, and a face saved before keeps its sentence', () => {
   for (const kind of KINDS) {
     assert.equal(new Set(PICKS.map(pick => pack[howKey(kind, pick)])).size, 12, kind);

@@ -86,11 +86,15 @@ test('the pencil carries the faces of the subject and the buttons sit below it',
   assert.ok(nodes.indexOf(act(root, 'left')) > nodes.findIndex(node => node.className === 'talk-pencil__desk'));
 });
 
-test('rolling either way stops on the face of the day, then the result follows the answers', async () => {
-  for (const direction of ['left', 'right']) {
+test('left and right stop on different faces, then the result follows the answers', async () => {
+  assert.notEqual(faceOf(examFace(person.birth, when, -1)), faceOf(examFace(person.birth, when, 1)));
+  for (const [direction, sign] of [['left', -1], ['right', 1]]) {
+    const face = examFace(person.birth, when, sign);
     await env(); const root = mount(); press(root, 'memo', 'today'); slide(root, 4);
     press(root, direction);
     assert.equal(saved().pick, face);
+    assert.equal(mount().getAttribute('data-talk-view') !== null, true);
+    assert.equal(saved().pick, face, 'a reload keeps the face');
     press(root, 'meaning');
     assert.equal(root.getAttribute('data-talk-view'), 'result');
     assert.deepEqual(blocks(root), ['answer', 'use', 'why', 'word', 'todo']);
@@ -158,6 +162,23 @@ test('continue after an early see-now asks the unasked questions and keeps the e
   press(root, 'meaning');
   assert.deepEqual(saved().answers, { kind: 'write', day: 'week', size: 4 });
   assert.equal(act(root, 'talkNow'), undefined, 'nothing is left to ask');
+});
+
+test('a face saved in the last six days does not come back, whichever way the pencil is rolled', async t => {
+  t.after(() => { delete globalThis.localStorage; });
+  for (const [direction, sign] of [['left', -1], ['right', 1]]) {
+    await env();
+    const stored = new Map();
+    globalThis.localStorage = { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)),
+      removeItem: key => stored.delete(key), key: i => [...stored.keys()][i] ?? null, get length() { return stored.size; } };
+    const used = examFace(person.birth, when, sign);
+    localStorage.setItem('lumi:examPicks', JSON.stringify({ '2026-12-15': 3, '2026-12-16': used }));
+    const root = mount(); press(root, 'memo', 'today'); slide(root, 3); press(root, direction);
+    assert.equal(saved().pick, examFace(person.birth, when, sign, [used]), direction);
+    assert.notEqual(saved().pick, used, direction);
+    // Only the last six days and today are kept.
+    assert.deepEqual(JSON.parse(localStorage.getItem('lumi:examPicks')), { '2026-12-16': used, [when]: saved().pick });
+  }
 });
 
 // Stage-5 mock: the pencil reaches the edge of the desk, rolls back, then settles left or right.

@@ -16,6 +16,18 @@ const DAY_ICONS = {
 };
 const RADIUS = 36; // half the width of the pencil seen from above
 
+const PICKS_KEY = 'lumi:examPicks'; // { date: pick }, removed with the other lumi:* keys by "delete my data"
+/** The picks of the six days before `when`, by date. */
+function recentPicks(when) {
+  let saved = {};
+  try { saved = JSON.parse(globalThis.localStorage.getItem(PICKS_KEY)) || {}; } catch { /* missing or broken: no history */ }
+  const today = Date.parse(`${when}T00:00:00Z`);
+  return Object.fromEntries(Object.entries(saved).filter(([date, pick]) => {
+    const back = (today - Date.parse(`${date}T00:00:00Z`)) / 86400000;
+    return back >= 1 && back <= 6 && Number.isInteger(pick);
+  }));
+}
+
 // Motion of the approved mock, as [ms, degrees past the resting turn, share of the resting distance]:
 // its 120 degree roll goes to 190 (the edge of the desk), back to 112, then settles at 120.
 const ROLL = [[1150, 70, 190 / 120], [620, -8, 112 / 120], [220, 0, 1]];
@@ -85,6 +97,14 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
     return KINDS.includes(kind) ? kind : KINDS[0];
   };
   const faceName = n => copy(`face.${subject()}.${faceOf(n)}.name`);
+  // The pick of this roll. It is kept apart from the talk record, which is swept the next day, so that a
+  // face does not come back within a week.
+  const faceFor = direction => {
+    const recent = recentPicks(when);
+    const face = examFace(person.birth, when, direction, Object.values(recent));
+    try { globalThis.localStorage.setItem(PICKS_KEY, JSON.stringify({ ...recent, [when]: face })); } catch { /* blocked storage: no history */ }
+    return face;
+  };
 
   function art(n) {
     const flat = styled(text('', 'talk-pencil talk-pencil__flat art-rock', 'div'));
@@ -138,7 +158,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
     const dirs = text('', 'talk-pencil__dirs', 'div');
     dirs.append(button(copy('tool.left'), () => roll(-1), 'left', 'btn btn--primary'),
       button(copy('tool.right'), () => roll(1), 'right', 'btn btn--primary'));
-    const skip = button(copy('tool.skip'), () => onPick(examFace(person.birth, when), -1), 'toolSkip');   // the mock skips by rolling left
+    const skip = button(copy('tool.skip'), () => onPick(faceFor(-1), -1), 'toolSkip');   // the mock skips by rolling left
     // Order of the approved mock: pencil, hint, the two buttons, skip.
     stage.append(desk, tip, dirs, skip);
     parent.appendChild(stage);
@@ -150,7 +170,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
       // The pressed button goes away: keep keyboard focus on the status line while the pencil rolls.
       if (stage.contains?.(document.activeElement)) { tip.setAttribute('tabindex', '-1'); tip.focus({ preventScroll: true }); }
       dirs.remove(); skip.remove();
-      const face = examFace(person.birth, when);
+      const face = faceFor(direction);
       const target = (360 - faceOf(face) * 60) % 360 + 360 * direction;
       const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));
       const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };
@@ -241,7 +261,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
         say: size => copy(`size.${size}`), reply: size => copy(`${set}.size.${sizeWord(size)}.reply`),
       },
     ],
-    tool: { values: PICKS, question: copy('tool.question'), auto: () => examFace(person.birth, when), art, picked, mount: mountPencil },
+    tool: { values: PICKS, question: copy('tool.question'), auto: () => faceFor(-1), art, picked, mount: mountPencil },
     result: designed ? pageResult : plainResult,
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
