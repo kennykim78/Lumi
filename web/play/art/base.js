@@ -41,6 +41,10 @@ const FACES = {
   cat: '<path d="M10 24 11 5l13 8ZM44 24 43 5l-13 8Z" fill="var(--gold-body)" stroke="var(--gold-body)" stroke-width="3" stroke-linejoin="round"/>'
     + disc(27, 31, 20, 'gold-body') + eyes('gold-ink', 30) + cheeks('mascot-sun-body', 36)
     + mouth('M23 35.500q2 3 4 0 2 3 4 0', 'gold-ink'),
+  bear: disc(14, 13, 7, 'share-mascot-partner-body') + disc(40, 13, 7, 'share-mascot-partner-body')
+    + disc(14, 13, 3, 'share-mascot-partner-cheek') + disc(40, 13, 3, 'share-mascot-partner-cheek')
+    + disc(27, 31, 20, 'share-mascot-partner-body') + eyes('share-mascot-partner-ink', 30)
+    + cheeks('share-mascot-partner-cheek', 36) + mouth('M23 36q4 5 8 0', 'share-mascot-partner-ink'),
   rose: disc(27, 7, 7, 'illus-rose-label') + disc(27, 31, 20, 'illus-rose-light')
     + '<path d="M8 26q19-2 27-14 4 9 11 13-5-16-19-15T8 26Z" fill="var(--illus-rose-label)"/>'
     + eyes('mascot-heart-ink', 32) + cheeks('mascot-heart-body', 38) + mouth('M23 38q4 5 8 0', 'mascot-heart-ink'),
@@ -48,10 +52,6 @@ const FACES = {
     + '<path d="M7 26q2-19 20-19t20 19Z" fill="var(--illus-number-mark)"/>'
     + '<path d="M36 24h15q1 5-6 5h-9Z" fill="var(--illus-number-label)"/>'
     + eyes('mascot-moon-ink', 33) + cheeks('mascot-moon-cheek', 39) + mouth('M23 39q4 5 8 0', 'mascot-moon-ink'),
-  bear: disc(14, 13, 7, 'share-mascot-partner-body') + disc(40, 13, 7, 'share-mascot-partner-body')
-    + disc(14, 13, 3, 'share-mascot-partner-cheek') + disc(40, 13, 3, 'share-mascot-partner-cheek')
-    + disc(27, 31, 20, 'share-mascot-partner-body') + eyes('share-mascot-partner-ink', 30)
-    + cheeks('share-mascot-partner-cheek', 36) + mouth('M23 36q4 5 8 0', 'share-mascot-partner-ink'),
 };
 
 /* Pieces that several props repeat. */
