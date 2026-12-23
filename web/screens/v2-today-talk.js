@@ -464,7 +464,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         : copy(model.obstacle),
       size: copy(model.size),
       // Birthless: the topic and time. With a saju day: the day's basis, drawn once its line exists.
-      why: !model.noScore ? (has(model.why) ? copy(model.why) : null)
+      // 「사주를 먼저 보는 날」 is true only on a saju-basis day.
+      why: !model.noScore ? (daily.charts?.basis === 'saju' && has(model.why) ? copy(model.why) : null)
         : round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),
       unchanged: copy(model.unchanged), last: copy(model.last),
     };
