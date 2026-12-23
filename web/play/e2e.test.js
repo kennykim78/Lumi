@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 let chromium = null;
-try { ({ chromium } = await import('playwright')); } catch { /* skipped below */ }
+// PLAY_BROWSER=webkit runs the same walk on the iPhone engine.
+try { chromium = (await import('playwright'))[process.env.PLAY_BROWSER || 'chromium']; } catch { /* skipped below */ }
 const skip = chromium ? false : 'playwright is not installed';
 
 const GAMES = ['내마음 폭탄', '내 안의 마피아', '우리 모두 이상형', '눈치 한 장', '마음 눈금', '깜짝 상자', '같이 할 일 정하기', '내 마음 맞히기'];
