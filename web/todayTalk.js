@@ -1,5 +1,9 @@
 // Presentation rules only. The supplied daily result and card judgment are never changed.
 import { toBand } from '../engine/score.js';
+import { dayNumber } from '../engine/element.js';
+import { personalDayNumber } from '../engine/numerology.js';
+import { signElement, starSign } from '../engine/starsign.js';
+import { resultBasis } from './resultBasis.js';
 
 export const TALK_TONES = Object.freeze(['gentle', 'honest', 'short']);
 export const TALK_TOPICS = Object.freeze(['people', 'work', 'money', 'body', 'rest']);
@@ -9,6 +13,13 @@ const ORDERS = Object.freeze({
   honest: ['cards', 'answer', 'obstacle', 'reason', 'timeline', 'size', 'todo', 'why', 'unchanged', 'last'],
   short: ['cards', 'answer', 'todo', 'timeline', 'reason', 'obstacle', 'size', 'why', 'unchanged', 'last'],
 });
+// With a birth date (approved mock 2026-12-23_result-today) every tone shows one order and one fold.
+const SAJU_ORDER = Object.freeze(['cards', 'answer', 'basis', 'week', 'timeline', 'obstacle', 'why', 'unchanged', 'todo', 'reason', 'span', 'size', 'last']);
+const SAJU_FOLDED = Object.freeze(['reason', 'span', 'size']);
+// Good and smooth read as good, caution and hard as caution; the face follows the same word.
+const MOOD = Object.freeze({ good: 'good', smooth: 'good', neutral: 'mid', caution: 'caution', hard: 'caution' });
+const FACE = Object.freeze({ good: 'good', mid: 'normal', caution: 'caution' });
+
 // Blocks the short tone keeps behind one "read the rest" fold.
 export const TALK_FOLDED = Object.freeze({
   gentle: Object.freeze([]), honest: Object.freeze([]), short: Object.freeze(['reason', 'obstacle', 'size']),
@@ -25,6 +36,10 @@ export function talkRules(answers, daily, agree = 'open') {
   if (!daily || !Number.isFinite(daily.scores?.overall) || !daily.timeline?.length) {
     throw new TypeError('talk: daily numbers and timeline required');
   }
+  // daily.favor is the engine's today.favor; null means the saju gives no verdict.
+  if (daily.favor === undefined) throw new TypeError('talk: daily favor required');
+  if (daily.favor && !MOOD[daily.favor.band]) throw new TypeError(`talk: unknown favor band ${daily.favor.band}`);
+  const mood = daily.favor ? MOOD[daily.favor.band] : null;
   if (!['align', 'cross', 'open'].includes(agree)) throw new TypeError('talk: invalid agreement');
   const tone = TALK_TONES.includes(answers.tone) ? answers.tone : 'gentle';
   const topic = TALK_TOPICS.includes(answers.topic) ? answers.topic : null;
@@ -36,13 +51,68 @@ export function talkRules(answers, daily, agree = 'open') {
   return {
     tone, band, level, best: best.slot, chosen: chosen?.slot ?? null,
     opening: `opening.${band}`,
-    answer: topic ? `answer.${topic}.${band}` : `day.${band}`,
+    // No verdict: the advice-only sentences of the birthless result, never a "normal day" one.
+    answer: topic ? `answer.${topic}.${mood ?? 'mid'}` : mood ? `day.${mood}` : 'nobirth.day',
+    face: mood ? FACE[mood] : null,
     obstacle: topic ? `obstacle.${topic}.${band}` : 'obstacle.none',
-    day: `day.${band}`, join: `join.${agree}`,
+    join: `join.${agree}`,
     size: size ? `size.${size}.${level}` : 'size.none',
-    why: 'why', unchanged: 'unchanged', last: `last.${tone}`,
-    order: [...ORDERS[tone]],
+    why: 'why.saju', unchanged: 'unchanged', last: `last.${tone}`,
+    order: [...SAJU_ORDER], folded: SAJU_FOLDED,
   };
+}
+
+/**
+ * What the charts of a birth-date result read. Engine outputs only; a missing verdict stays null.
+ * @param {object} trace judgeToday for `when`
+ * @param {Array<{date:string, favor:object|null}>} week the day itself and the six after it
+ */
+export function todayChartData(birth, when, trace, week) {
+  const sign = starSign(birth);
+  return {
+    basis: resultBasis(when, 'today'),
+    day: trace.today.favor, month: trace.flow.month.favor, year: trace.flow.year.favor,
+    week: week.map(({ date, favor }) => ({ date, value: favor?.value ?? null, weekday: (dayNumber(date) + 3) % 7 })), // 0 = Sunday
+    counts: trace.natal.elements?.counts ?? null,
+    number: personalDayNumber(birth, when),
+    sign, signElement: signElement(sign),
+  };
+}
+
+/**
+ * The sentence under a chart. The approved mock wrote one for one set of values, so it is shown only when
+ * it is literally true for the data; every other case has no sentence (null).
+ * @param {string} id chart id
+ * @param {ReturnType<typeof todayChartData>} data
+ * @returns {{key:string, values:object}|null}
+ */
+export function chartSentence(id, data) {
+  if (id === 'saju') {
+    // "Helpful and worrying are the same size, they add to 0, so today is normal."
+    const { day } = data;
+    const equal = day?.why.stemValue && day.why.stemValue + day.why.branchValue === 0;
+    return equal && day.value === 0 && day.band === 'neutral' ? { key: 'chart.saju.say', values: {} } : null;
+  }
+  if (id === 'week') {
+    // "One day has the most helpful, one day the most worrying": each must be a single day.
+    const values = data.week.map(day => day.value);
+    if (!values.every(Number.isFinite)) return null;
+    const only = (value) => values.filter(other => other === value).length === 1;
+    const high = Math.max(...values), low = Math.min(...values);
+    if (!(high > 0 && low < 0 && only(high) && only(low))) return null;
+    const dayNumberOf = value => String(Number(data.week[values.indexOf(value)].date.slice(8)));
+    return { key: 'chart.week.say', values: { good: dayNumberOf(high), care: dayNumberOf(low) } };
+  }
+  if (id === 'span' || id === 'monthYear') {
+    // "This year as a whole is rather smooth; be a little careful this month."
+    return data.year?.band === 'smooth' && data.month?.band === 'caution' ? { key: 'chart.span.say', values: {} } : null;
+  }
+  return null;
+}
+
+/** One thing to try is shown; which of the card's three is not decided yet, so it is the first. */
+export function todayTodo(labels) {
+  return labels[0];
 }
 
 /** No birth date: same conversation, and no sentence or key that claims a score. */
@@ -57,10 +127,10 @@ function noScoreRules(answers, daily) {
     // The .mid answer and obstacle sentences give advice only; they mention no score.
     answer: topic ? `answer.${topic}.mid` : 'nobirth.day',
     obstacle: topic ? `obstacle.${topic}.mid` : 'obstacle.none',
-    day: null, join: 'join.open',
+    join: 'join.open',
     size: size ? `nobirth.size.${size}` : 'nobirth.sizeNone',
     why: 'why', unchanged: 'nobirth.unchanged', last: `last.${tone}`,
-    order: [...ORDERS[tone]],
+    order: [...ORDERS[tone]], folded: TALK_FOLDED[tone],
   };
 }
 

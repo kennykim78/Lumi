@@ -2,11 +2,12 @@ import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
-import { TALK_FOLDED, TALK_TONES, TALK_TOPICS, restoreTalk, sizeLevel, talkRules, todayToolOpened } from '../todayTalk.js';
+import { TALK_TONES, TALK_TOPICS, chartSentence, restoreTalk, sizeLevel, talkRules, todayToolOpened, todayTodo } from '../todayTalk.js';
 import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
 import { Mascot } from '../ui/mascot.js';
+import { dayColumns, elementWheel, nineCells, starCells, valueBars } from '../ui/charts.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
 import { EVENTS, track } from '../analytics.js';
@@ -14,6 +15,11 @@ import { EVENTS, track } from '../analytics.js';
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
 const SLOT_KEYS = { morning: 'today.slot.morning', afternoon: 'today.slot.afternoon', evening: 'today.slot.evening', night: 'today.slot.night' };
 const LABEL_KEYS = { answer: 'v2talk.answer', reason: 'v2talk.reason', obstacle: 'v2talk.obstacle', size: 'v2talk.sizeTitle', timeline: 'v2talk.timeline', todo: 'v2talk.todoTitle', why: 'v2talk.why', unchanged: 'v2talk.unchanged' };
+// Blocks that hold one chart, and the order of the engine's elements and star-sign elements.
+const CHART_BLOCKS = ['basis', 'week', 'span'];
+const ELEMENT_IDS = ['wood', 'fire', 'earth', 'metal', 'water'];
+const STAR_IDS = ['fire', 'earth', 'air', 'water'];
+const signed = value => value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0';
 const DOTS = { topic: 2, when: 3, size: 4, tool: 4, shuffle: 5, pick: 5, read: 5, result: 6 };
 // No birth date (and the scores filled later): one more dot, the result is the seventh.
 const DOTS_SEVEN = { topic: 1, when: 2, size: 3, tool: 4, shuffle: 5, pick: 5, read: 6, result: 7 };
@@ -163,7 +169,10 @@ const STYLES = `
 .v2-talk .v2-talk__tones button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }
 .v2-talk__result [data-block="answer"] h2 { color:var(--color-text-muted); font-size:13px; font-weight:400; }
 .v2-talk__result [data-block="answer"] p { font-size:21px; font-weight:700; line-height:1.45; }
-.v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+.v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"], .v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+.v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding-left:11px; padding-right:11px; }
+.v2-talk__figure > svg { display:block; max-width:100%; margin:0 auto; }
+.v2-talk .v2-talk__chart-say { margin-top:8px; }
 .v2-talk__result [data-block="size"] { background:var(--situation-bond); }
 .v2-talk__result [data-block="obstacle"] { background:var(--situation-date); }
 .v2-talk__result [data-block="todo"] { background:var(--token-mid-bg); }
@@ -171,6 +180,17 @@ const STYLES = `
 .v2-talk__fold > summary { display:flex; align-items:center; justify-content:center; min-height:44px; color:var(--color-text-muted); font-size:15px; cursor:pointer; }
 .v2-talk__fold > summary:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
 .v2-talk__fold > div { display:flex; flex-direction:column; gap:12px; padding-top:8px; }
+.v2-talk__result .v2-talk__scene { display:flex; align-items:center; gap:14px; padding:8px 4px 12px; }
+.v2-talk__scene > svg { flex:none; overflow:visible; }
+.v2-talk__scene > div { min-width:0; }
+.v2-talk__result .v2-talk__scene h2 { margin:0; }
+.v2-talk__result .v2-talk__scene p { font-size:20px; }
+.v2-talk__result .v2-talk__switch--saju > .v2-talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.v2-talk__result .v2-talk__switch--saju .v2-talk__tones button { min-width:0; padding:4px; border-radius:22px; font-size:13px; line-height:1.35; }
+.v2-talk__result [data-block="todo"].v2-talk__one { display:flex; flex-direction:column; gap:8px; }
+.v2-talk__tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
+.v2-talk__fold--saju > summary { justify-content:flex-start; color:var(--color-primary); font-size:16px; font-weight:700; }
+.v2-talk__result .v2-talk__fold--saju [data-block="size"] { background:var(--color-surface); }
 .v2-talk__result [data-block="last"] { text-align:center; font-weight:700; }
 .v2-talk__todo, .v2-talk__reply { display:flex; flex-direction:column; gap:8px; }
 .v2-talk__todo button, .v2-talk__reply button { padding:12px 14px; border:2px solid transparent; border-radius:18px; background:var(--color-surface); text-align:left; line-height:1.5; }
@@ -292,13 +312,16 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     onLegacy(current.picks || null, current.selection || null);
   }
   // Sits above the text it changes: only the order and the last line follow the tone.
+  // With a birth date the order is fixed, so the app's own question and answers are used.
   function tones(parent, current) {
-    const box = line('', 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');
-    box.appendChild(line(copy('switch.label')));
+    const saju = !birthless;
+    const box = line('', saju ? 'v2-talk__switch v2-talk__switch--saju' : 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');
+    const asked = saju ? t('v2talk.toneQuestion') : copy('switch.label');
+    box.appendChild(line(asked));
     const choices = line('', 'v2-talk__tones', 'div');
-    choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', copy('switch.label'));
+    choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', asked);
     for (const tone of TALK_TONES) {
-      const choice = button(copy(`switch.${tone}`), () => {
+      const choice = button(saju ? t(`v2talk.tone.${tone}`) : copy(`switch.${tone}`), () => {
         saveTalkTone(tone); state = { ...state, tone }; persist(); paint();
         pressedTone?.focus({ preventScroll: true });
       }, '');
@@ -308,17 +331,21 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     box.appendChild(choices); parent.appendChild(box);
   }
-  function todoList(parent, round) {
+  // With a birth date only one thing to try is offered (approved mock); tapping it keeps it the same way.
+  function todoList(parent, round, one = false) {
     const topic = round.topic || 'none';
     // The third card names the three choices; languages without card sentences keep the topic list.
     const third = cardPack ? reading.cards[2] : null;
     const labels = third ? cardEntry(third.cardId).todo : [1, 2, 3].map(n => copy(`todo.${topic}.${n}`));
-    if (third) parent.appendChild(line(cardLead('todoLead', third)));
+    const shown = one ? [todayTodo(labels)] : labels.slice(0, 3);
+    if (one) parent.className = `${parent.className} v2-talk__one`;
+    if (third) parent.appendChild(line(cardLead(one ? 'todoLeadOne' : 'todoLead', third)));
+    if (one && has('todo.tag')) parent.appendChild(line(copy('todo.tag'), 'v2-talk__tag', 'span'));
     const list = line('', 'v2-talk__todo', 'div');
     list.setAttribute('role', 'group'); list.setAttribute('aria-label', t('v2talk.todoTitle'));
-    const note = line(round.todo === null ? '' : copy('todo.kept')); note.setAttribute('role', 'status');
-    const choices = [0, 1, 2].map(index => {
-      const choice = button(labels[index], () => {
+    const note = line(round.todo !== null && round.todo < shown.length ? copy('todo.kept') : ''); note.setAttribute('role', 'status');
+    const choices = shown.map((label, index) => {
+      const choice = button(label, () => {
         state.todo = index; persist(); saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });
         choices.forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
         note.textContent = copy('todo.kept');
@@ -364,6 +391,51 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     return chart;
   }
+  // Chart words come from the pack. While one is missing, that chart is not drawn; no verdict draws no value.
+  const words = keys => keys.every(has) ? keys.map(key => copy(key)) : null;
+  const bars = layers => {
+    const said = words([...layers.map(layer => layer.key), 'chart.end.caution', 'chart.end.good']);
+    if (!said) return '';
+    const rows = layers.map(({ favor, max }, i) => ({ label: said[i], max, value: favor, valueText: signed(favor) }));
+    return valueBars({ rows, cautionLabel: said[layers.length], goodLabel: said[layers.length + 1],
+      ariaLabel: rows.filter(row => Number.isFinite(row.value)).map(row => `${row.label} ${row.valueText}`).join(', ') });
+  };
+  const span = data => bars(['day', 'month', 'year'].map(layer => ({ key: `chart.span.${layer}`, favor: data[layer]?.value, max: 4 })));
+  const CHARTS = {
+    saju: data => bars(['stem', 'branch'].map(part => ({ key: `chart.saju.${part}`, favor: data.day?.why[`${part}Value`], max: 2 }))),
+    elements: (data, title) => data.counts ? elementWheel({ counts: data.counts, ariaLabel: title,
+      labels: Object.fromEntries(ELEMENT_IDS.map(id => [id, t(`element.${id}`)])) }) : '',
+    numbers: (data, title) => has('chart.numbers.mark')
+      ? nineCells({ people: [{ value: data.number, label: copy('chart.numbers.mark') }], ariaLabel: title }) : '',
+    star: (data, title) => {
+      const names = words(STAR_IDS.map(id => `chart.star.${id}`));
+      return names ? starCells({ names: Object.fromEntries(STAR_IDS.map((id, i) => [id, names[i]])), ariaLabel: title,
+        marks: [{ element: data.signElement, lines: [t(`sign.${data.sign}`)] }] }) : '';
+    },
+    monthYear: span,
+    week: (data, title) => dayColumns({ ariaLabel: title, days: data.week.map(({ date, value, weekday }, i) => ({
+      value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,
+      day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),
+    })) }),
+    span,
+  };
+  function chartBlock(name) {
+    const data = daily.charts;
+    if (!data) return null;
+    const id = name === 'basis' ? data.basis : name;
+    // On the month-and-year day the three bars stand in the first chart's place, under their own title.
+    const key = `chart.${id === 'monthYear' ? 'span' : id}.title`;
+    if (!has(key)) return null;
+    const title = copy(key);
+    const markup = CHARTS[id](data, title);
+    if (!markup) return null;
+    const block = line('', 'v2-talk__block', 'div'); block.setAttribute('data-block', name); block.setAttribute('data-chart', id);
+    block.appendChild(line(title, 't-h2', 'h2'));
+    const figure = line('', 'v2-talk__figure', 'div'); figure.innerHTML = markup; block.appendChild(figure);
+    const say = chartSentence(id, data);
+    if (say && has(say.key)) block.appendChild(line(copy(say.key, say.values), 'v2-talk__chart-say'));
+    return block;
+  }
   // Scores need a birth date: the four places stay empty, with the reason and the way to fill them.
   function emptyScores(parent) {
     const row = line('', 'v2-talk__chart', 'div');
@@ -386,21 +458,23 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const result = line('', 'v2-talk__result', 'div');
     const text = {
       answer: copy(model.answer),
-      // Without a topic the answer already is the day sentence, so the reason does not repeat it.
-      reason: `${round.topic && model.day ?`${copy(model.day)} ` : ''}${copy(model.join)} ${reading.cards[0].meaning}`,
+      reason: `${copy(model.join)} ${reading.cards[0].meaning}`,
       obstacle: cardPack
         ? `${cardLead('obstacleLead', reading.cards[1])} ${cardEntry(reading.cards[1].cardId)[reading.cards[1].reversed ? 'rev' : 'up']}`
         : copy(model.obstacle),
       size: copy(model.size),
-      why: round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),
+      // Birthless: the topic and time. With a saju day: the day's basis, drawn once its line exists.
+      // 「사주를 먼저 보는 날」 is true only on a saju-basis day.
+      why: !model.noScore ? (daily.charts?.basis === 'saju' && has(model.why) ? copy(model.why) : null)
+        : round.topic ? copy(model.why, { topic: t(TOPIC_KEYS[round.topic]), slot: round.slot ? slotName(round.slot) : t('v2talk.allDay') }) : copy('why.none'),
       unchanged: copy(model.unchanged), last: copy(model.last),
     };
-    const folded = has('fold.more') ? TALK_FOLDED[model.tone] : [];
+    const folded = has('fold.more') ? model.folded : [];
     let rest = null;
     const place = name => {
       if (!folded.includes(name)) return result;
       if (!rest) {
-        const fold = line('', 'v2-talk__fold', 'details'); fold.setAttribute('data-block', 'fold');
+        const fold = line('', model.noScore ? 'v2-talk__fold' : 'v2-talk__fold v2-talk__fold--saju', 'details'); fold.setAttribute('data-block', 'fold');
         rest = line('', '', 'div');
         fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);
       }
@@ -408,6 +482,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     };
     for (const name of model.order) {
       if (name === 'unchanged') continue; // Shares the box of "why".
+      if (CHART_BLOCKS.includes(name)) {
+        const block = chartBlock(name);
+        if (block) place(name).appendChild(block);
+        continue;
+      }
       const block = line('', name === 'cards' ? 'v2-talk__cards' : 'v2-talk__block', 'div'); block.setAttribute('data-block', name);
       if (name === 'cards') {
         for (const [index, card] of reading.cards.entries()) {
@@ -420,16 +499,25 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         }
       } else if (name === 'why') {
         for (const part of ['why', 'unchanged']) {
+          if (text[part] === null) continue;
           const row = line('');
           row.appendChild(line(`${t(LABEL_KEYS[part])}: `, '', 'b')); row.appendChild(line(text[part], '', 'span'));
           block.appendChild(row);
         }
+      } else if (name === 'answer' && !model.noScore) {
+        // The moon stands beside the big answer; its face follows the saju verdict.
+        block.className = `${block.className} v2-talk__scene`;
+        block.appendChild(Mascot({ kind: 'moon', size: 88, face: model.face ?? undefined }));
+        const words = line('', '', 'div');
+        words.appendChild(line(t(round.topic ? 'v2talk.answer' : 'v2talk.answerDay'), 't-h2', 'h2'));
+        words.appendChild(line(text.answer));
+        block.appendChild(words);
       } else {
         const label = name === 'answer' && !round.topic ?'v2talk.answerDay' : LABEL_KEYS[name];
         if (label) block.appendChild(line(t(label), 't-h2', 'h2'));
         if (name === 'timeline' && noScore) emptyScores(block);
         else if (name === 'timeline') block.appendChild(chart(birthless ? talkRules(round, daily) : model));
-        else if (name === 'todo') todoList(block, round);
+        else if (name === 'todo') todoList(block, round, !model.noScore);
         else block.appendChild(line(text[name]));
       }
       place(name).appendChild(block);
