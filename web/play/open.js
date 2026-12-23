@@ -37,7 +37,8 @@ const within = (load, fallback, ms) => new Promise(resolve => {
   load.then(resolve, () => resolve(fallback)).finally(() => clearTimeout(timer));
 });
 
-/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person. */
+/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person.
+ * A longer name takes its number in front, where an ellipsis cannot cut it off. */
 function seatNames(members, hostId) {
   const names = toPartyRosterMembers(members, hostId).map(({ name }) => name);
   const taken = new Set(names);
@@ -45,10 +46,11 @@ function seatNames(members, hostId) {
   for (const name of taken) {
     const seats = names.flatMap((n, i) => (n === name ? [i] : []));
     if (seats.length < 2) continue;
+    const numbered = n => (name.length > 3 ? `${n} ${name}` : `${name} ${n}`);
     let n = 0;
     for (const seat of seats.sort((a, b) => String(members[a].id).localeCompare(String(members[b].id)))) {
-      do n++; while (taken.has(`${name} ${n}`));
-      out[seat] = `${name} ${n}`;
+      do n++; while (taken.has(numbered(n)));
+      out[seat] = numbered(n);
     }
   }
   return out;
