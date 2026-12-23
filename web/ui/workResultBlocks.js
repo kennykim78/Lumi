@@ -116,7 +116,7 @@ function chart(id, data, say) {
  * @param {{title:string|null, tag:string|null, job:string|null}} o.todo
  * @param {{title:string|null, lines:Array<string|null>}} o.fold
  */
-export function workResultCard({ say, day, art, topic, todo, fold }) {
+export function workResultCard({ say, day, art, topic, todo, fold, whyFirst = day?.basis === 'saju' }) {
   const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');
   const style = document.createElement('style'); style.textContent = STYLES;
   add(card, style, art);
@@ -131,7 +131,7 @@ export function workResultCard({ say, day, art, topic, todo, fold }) {
   if (day) add(card, chart(day.basis, day, say), chart('week', day, say));
   add(card, topic);
   const why = box('talk-res__why');
-  for (const [label, line] of [[say('result.why.label'), day?.basis === 'saju' ? say('result.why') : null],
+  for (const [label, line] of [[say('result.why.label'), whyFirst ? say('result.why') : null],
     [say('result.unchanged.label'), say('result.unchanged')]]) {
     if (label && line) why.appendChild(add(box('', 'p'), text(`${label}: `, '', 'b'), text(line, '', 'span')));
   }
