@@ -540,7 +540,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
         loading: !hasRoster,
         canOpenBoard: hasRoster && latestRoom.members.length >= MIN_BOARD_MEMBERS,
       },
-      { onOpenBoard: goToBoard, onAppBridge: appBridge }
+      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry
     );
     if (!headingFocused && typeof document !== 'undefined' && document.activeElement === document.body) {
       headingFocused = true;

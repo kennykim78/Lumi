@@ -133,3 +133,15 @@ test('a board opened before the host opens is redrawn with late joiners, without
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the waiting-room arrow leaves even after Back from the board', async () => {
+  const { context, page, errors } = await twoPersonGuest();
+  const open = page.locator('[data-act="openBoard"]');
+  await open.click();
+  await page.waitForFunction(() => location.hash === '#board');
+  await page.goBack();
+  await open.waitFor({ state: 'visible' });
+  await page.locator('[data-act="back"]').click();
+  await page.waitForURL((url) => url.protocol === 'http:' && !url.pathname.endsWith('join.html'), { timeout: 10000 });
+  await context.close();
+});
