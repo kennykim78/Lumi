@@ -133,7 +133,8 @@ test('Q11 ★게스트의 「보드 열기」는 **주 동선이 아니라 탈�
   const line = src.slice(Math.max(0, i - 400), i + 400);
   assert.doesNotMatch(line, /background:var\(--color-primary\)/,
     '★게스트 버튼이 다시 가득 찬 원색이다 — 「따라간다」가 맞는데 「눌러라」로 읽힌다');
-  assert.match(line, /t\('party\.openBoard'\)/, '문구는 그대로여야 한다(새 문구 0)');
+  // While waiting, the words are the ones of approved mock-group frame 167 (c1645770).
+  assert.match(line, /t\(waiting \? 'join\.peekBoard' : 'party\.openBoard'\)/, '문구는 그대로여야 한다(새 문구 0)');
 });
 
 /* ══ 0158 — 자동채움은 지울 수 있어야 하고, 복원은 한 방식이어야 한다 ══════════ */

@@ -34,7 +34,7 @@ test('W8 360/430px: 대기 loading/1명/2명/복귀 버튼과 게이트 위치·
     assert.match(result.body,/아래의 동의 버튼/);assert.equal(result.accept,'우리 그런 사이예요');assert.equal(result.below,true);assert.equal(result.initialDisabled,true);assert.equal(result.skippedTotal,2);assert.equal(result.acceptedTotal,3);assert.equal(result.enabled,true);assert.equal(result.opened,true);assert.equal(result.nextHidden,true);
    }else{
     const disabled=['loading','one'].includes(scene);assert.equal(result.disabled,disabled);assert.equal(result.clicks,disabled?0:1);assert.equal(result.ariaDisabled,disabled?'true':null);assert.equal(result.ready,scene==='ready');
-    assert.match(result.text,scene==='ready'?/다시 열 수 있어요/:/두 명 이상이면/);
+    assert.match(result.text,scene==='ready'?/다시 열 수 있어요/:/꼴찌도 발표하니까/); // waiting words of mock-group frame 167
    }
    observations.push(result);
    if(process.env.W8_SCREENSHOTS){mkdirSync(process.env.W8_SCREENSHOTS,{recursive:true});await page.screenshot({path:process.env.W8_SCREENSHOTS+`/${scene}-${width}.png`,fullPage:true});}

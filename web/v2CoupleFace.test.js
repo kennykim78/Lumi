@@ -265,7 +265,15 @@ export function faceProblems(w) {
       const got = w.byFace[f];
       if (!got) continue;
       for (const step of COMPARE_STEPS) {
-        if (got[step] && none[step] && got[step].html !== none[step].html) p.push(`FA2 ${f} ${step}: DOM ≠ none`);
+        if (!got[step] || !none[step]) continue;
+        /* 3137b0d0(Kenny 12/23): friend · blind-date results draw the zodiac art in the two circles.
+           Exactly those two circles are read back as the name before comparing. */
+        let drawn = 0;
+        const html = got[step].html.replace(
+          /<div class="v2-relationship-result__zodiac" role="img" aria-label="([^"]*)"><img class="v2-art-image v2-art-face-circle"[^>]*><\/div>/g,
+          (_, name) => { drawn += 1; return `<p class="v2-relationship-result__zodiac">${name}</p>`; });
+        if (drawn !== (step === 'understand' ? 2 : 0)) p.push(`FA2 ${f} ${step}: zodiac art ${drawn}`);
+        if (html !== none[step].html) p.push(`FA2 ${f} ${step}: DOM ≠ none`);
       }
       if (got._score !== none._score) p.push(`FA2 ${f}: 배지 줄 ≠ none`);
     }
