@@ -1,0 +1,210 @@
+{
+ "rows": {
+  "content/ko/_talk/friend-talk.json": {
+   "before": "86df54c898972aa1b67c5f0039f86e69248d5aa89f4ebae48c25b561123c4593",
+   "after": "d326ae50d92fc127d665406714cfa3e5420f1145e955bb0d95b4295b64950b87",
+   "reverse": [
+    [
+     "  \"keptMine\": \"「{job}」를 남길게요\",\n  \"head.aToB\": \"{name}님이 나에게 주는 느낌이에요.\",\n  \"head.bToA\": \"내가 {name}님에게 주는 느낌이에요.\",\n  \"scoreNote\": \"100점 가운데 {score}점이에요. 점수는 좋은 친구인지 아닌지를 정하지 않아요.\",\n",
+     "  \"keptMine\": \"「{job}」를 남길게요\",\n  \"head.aToB\": \"내가 {name}님에게 주는 느낌이에요.\",\n  \"head.bToA\": \"{name}님이 나에게 주는 느낌이에요.\",\n  \"scoreNote\": \"100점 가운데 {score}점이에요. 점수는 좋은 친구인지 아닌지를 정하지 않아요.\",\n"
+    ]
+   ]
+  },
+  "content/vi/_talk/friend-talk.json": {
+   "before": "a09c419496d6b7cd014a1300b252cb7ee499196a67a7ead28a07c7d04e2057ca",
+   "after": "82000b48bee2851bda8bba9f57187876cb7b3b607fc5d1ae9aabc00c50897e6d",
+   "reverse": [
+    [
+     "  \"keptMine\": \"Mình giữ lại việc này: 「{job}」\",\n  \"head.aToB\": \"Cảm giác {name} mang đến cho bạn.\",\n  \"head.bToA\": \"Cảm giác bạn mang đến cho {name}.\",\n  \"scoreNote\": \"Điểm tham khảo là {score} trên 100. Điểm số không quyết định ai là một người bạn tốt.\",\n",
+     "  \"keptMine\": \"Mình giữ lại việc này: 「{job}」\",\n  \"head.aToB\": \"Cảm giác bạn mang đến cho {name}.\",\n  \"head.bToA\": \"Cảm giác {name} mang đến cho bạn.\",\n  \"scoreNote\": \"Điểm tham khảo là {score} trên 100. Điểm số không quyết định ai là một người bạn tốt.\",\n"
+    ]
+   ]
+  },
+  "i18n/ko.json": {
+   "before": "4fad30e24556bacf7809fcac037ad7d2b321498b64ef1ad76db475f14ff3a3bf",
+   "after": "49f72dc5c9a8129b39279b228d34e76953e1cdb9d91c55c83c545607a70616ee",
+   "reverse": [
+    [
+     "    \"talkTitle\": \"우리의 대화를 떠올려 봐요.\",\n    \"aToB\": \"친구가 나에게 주는 느낌이에요.\",\n    \"bToA\": \"내가 친구에게 주는 느낌이에요.\",\n    \"match\": \"어느 부분이 잘 맞는지 살펴봐요.\",\n",
+     "    \"talkTitle\": \"우리의 대화를 떠올려 봐요.\",\n    \"aToB\": \"내가 친구에게 주는 느낌이에요.\",\n    \"bToA\": \"친구가 나에게 주는 느낌이에요.\",\n    \"match\": \"어느 부분이 잘 맞는지 살펴봐요.\",\n"
+    ]
+   ]
+  },
+  "i18n/vi.json": {
+   "before": "ef84f94e8c746b271c4c125949cc3c3e2dfe26e369f47ca3bff3745e91bfef53",
+   "after": "f2ff0986fd4de0b5b19212762ec72622583f057691b1182897d7368e4b76e984",
+   "reverse": [
+    [
+     "    \"talkTitle\": \"Thử nhớ lại những cuộc trò chuyện của hai bạn nhé.\",\n    \"aToB\": \"Đây là gợi ý về cảm nhận của bạn khi ở bên người ấy.\",\n    \"bToA\": \"Đây là gợi ý về cảm nhận của người ấy khi ở bên bạn.\",\n    \"match\": \"Cùng tìm những điểm hợp nhau nhé.\",\n",
+     "    \"talkTitle\": \"Thử nhớ lại những cuộc trò chuyện của hai bạn nhé.\",\n    \"aToB\": \"Đây là gợi ý về cảm nhận của người ấy khi ở bên bạn.\",\n    \"bToA\": \"Đây là gợi ý về cảm nhận của bạn khi ở bên người ấy.\",\n    \"match\": \"Cùng tìm những điểm hợp nhau nhé.\",\n"
+    ]
+   ]
+  },
+  "web/friendTalk.js": {
+   "before": "01d2e40e833066afdd17ad65b5c771a8f057bfd7beb09717dfa87f29b8666f06",
+   "after": "6867690aef227d79c469bd01bd983ddd638dbf53fe5016f6704abf08b3073684",
+   "reverse": [
+    [
+     "  const axis = why ? (why.natalFill >= why.directionalSum ? 'natal' : 'directional') : 'unknown';\n  const band = paired?.relation?.directional?.aToB?.band;\n  // Today against the usual day, already judged by the engine. At the end of the scale it cannot move.\n",
+     "  const axis = why ? (why.natalFill >= why.directionalSum ? 'natal' : 'directional') : 'unknown';\n  const band = paired?.relation?.directional?.bToA?.band;\n  // Today against the usual day, already judged by the engine. At the end of the scale it cannot move.\n"
+    ],
+    [
+     "    faceWhy: `faceWhy.${axis}`,\n    // aToB = what the friend gives me, bToA = what I give (engine/relation-judgment.js). \"Me to friend\"\n    // first unless the friend talks more. A guess the visitor rejects goes last.\n    order: state.guess !== 'no' && state.talk > 2 ? ['aToB', 'bToA'] : ['bToA', 'aToB'],\n  };\n",
+     "    faceWhy: `faceWhy.${axis}`,\n    // \"Me to friend\" first unless the friend talks more. A guess the visitor rejects goes last.\n    order: state.guess !== 'no' && state.talk > 2 ? ['bToA', 'aToB'] : ['aToB', 'bToA'],\n  };\n"
+    ]
+   ]
+  },
+  "web/play/rules/mind.js": {
+   "before": "d203579d1488e6c8f67e6e5a9ff30854c3b1d7ad800e93cb0a12f3cae929c2ca",
+   "after": "c135e2642f81eb0dd65c0804e0b25b5f4599352ed7e6f3357952c352b1db1711",
+   "reverse": [
+    [
+     "\n/** Who the main player can call right: a rested guesser is left out, unless everyone rested. */\nexport function callable(state) {\n  const all = guessers(state);\n  const awake = all.filter(id => !state.rests.includes(id));\n  return awake.length ? awake : all;\n}\n\n/** The main player's counter: a guesser who was right, or with two players whether the friend was right. */\n",
+     "\n/** The main player's counter: a guesser who was right, or with two players whether the friend was right. */\n"
+    ],
+    [
+     "  const two = state.players.length === 2;\n  if (two ? typeof call !== 'boolean' : !callable(state).includes(call)) throw new TypeError('not a possible call');\n  return { ...state, call };\n",
+     "  const two = state.players.length === 2;\n  if (two ? typeof call !== 'boolean' : !guessers(state).includes(call)) throw new TypeError('not a possible call');\n  return { ...state, call };\n"
+    ]
+   ]
+  },
+  "web/play/screens/mind.js": {
+   "before": "87dd4e65380102579b12f01a7a53a5714aee321539daad77e0f6e77983a975f7",
+   "after": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
+   "reverse": [
+    [
+     "import { coverOnHide } from './hold.js';\nimport { PLAYERS, bet, callable, canBet, choose, createGame, currentTurn, guess, isOver, noCall, outcome, phase, pick, rest, reveal,\n  shown, summary, waiting } from '../rules/mind.js';\n",
+     "import { coverOnHide } from './hold.js';\nimport { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, noCall, outcome, phase, pick, rest, reveal,\n  shown, summary, waiting } from '../rules/mind.js';\n"
+    ],
+    [
+     "  function showCall(seat) {\n    const others = two ? seats.filter(other => other !== seat) : callable(state);\n    show({\n",
+     "  function showCall(seat) {\n    const others = seats.filter(other => other !== seat);\n    show({\n"
+    ]
+   ]
+  },
+  "web/screens/room-waiting.js": {
+   "before": "a098ebd3b1c6e7a2cc51e6e8a6eeaf18c6e7dd21f95c57b53de52512bc605b64",
+   "after": "1d583979f8fe202ebcd2c6b9e00c8d6ddb3dde30fbf00b8102bb11a3112afa21",
+   "reverse": [
+    [
+     "#app .room-waiting .room-waiting__code { font-size: 28px !important; }\n/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */\n@media (max-width: 359px) {\n  .room-waiting__card { padding: 18px 8px !important; }\n  .room-waiting__entry { gap: 8px; }\n  .room-waiting [data-region=\"qr\"] { padding: 8px !important; }\n  .room-waiting [data-region=\"qr\"] canvas { width: 100px !important; height: 100px !important; }\n  #app .room-waiting .room-waiting__code { letter-spacing: 0.08em !important; }\n}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }\n",
+     "#app .room-waiting .room-waiting__code { font-size: 28px !important; }\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }\n"
+    ]
+   ]
+  },
+  "web/screens/v2-exam-talk.js": {
+   "before": "ce288ec11e46c0e9004e4f1974fc6ebf54e181f4af82d971f3751e07a7c1f786",
+   "after": "28cf29b74141889736a2d5168e7913258b8e7f1ea37167671802e5935c587f37",
+   "reverse": [
+    [
+     "import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord } from '../examTalk.js';\nimport { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK } from '../ui/talkQuestions.js';\nimport { selfStamp, stampOf } from '../selfStamp.js';\n",
+     "import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord } from '../examTalk.js';\nimport { text, button, scoreBars, TALK_WOOD } from '../ui/talkQuestions.js';\nimport { selfStamp, stampOf } from '../selfStamp.js';\n"
+    ],
+    [
+     "// The pencil and the desk are mixed from existing tokens; no new colours.\nconst STYLES = `${ART_ROCK}\n.talk-pencil { ${TALK_WOOD} --talk-body:var(--talk-obj-pencil); --talk-body-light:var(--talk-obj-pencil-light); --talk-body-dark:var(--talk-obj-pencil-dark); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--talk-obj-metal); --talk-lead:var(--talk-obj-lead); --talk-tip:var(--talk-obj-tip); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }\n",
+     "// The pencil and the desk are mixed from existing tokens; no new colours.\nconst STYLES = `\n.talk-pencil { ${TALK_WOOD} --talk-body:var(--talk-obj-pencil); --talk-body-light:var(--talk-obj-pencil-light); --talk-body-dark:var(--talk-obj-pencil-dark); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--talk-obj-metal); --talk-lead:var(--talk-obj-lead); --talk-tip:var(--talk-obj-tip); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }\n"
+    ],
+    [
+     ".talk .talk-pencil__dirs .btn { padding-left:6px; padding-right:6px; }\n.talk-pencil__flat { position:relative; width:100%; min-width:0; }\n.talk-pencil__flat svg { display:block; width:100%; height:auto; }\n.talk-pencil__flat span { position:absolute; top:0; bottom:0; left:9.4%; right:12.5%; display:grid; place-items:center; text-align:center; font-weight:600; line-height:1.2; color:var(--talk-ink); }\n@media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } }\n`;\n",
+     ".talk .talk-pencil__dirs .btn { padding-left:6px; padding-right:6px; }\n.talk-pencil__flat { display:flex; align-items:center; width:100%; min-width:0; min-height:58px; filter:drop-shadow(0 5px 5px var(--talk-shadow)); }\n.talk-pencil__flat i { flex:none; height:46px; }\n.talk-pencil__flat i:nth-of-type(1) { width:18px; border-radius:9px 0 0 9px; background:var(--talk-eraser); }\n.talk-pencil__flat i:nth-of-type(2) { width:12px; background:var(--talk-metal); }\n.talk-pencil__flat span { flex:1; min-width:0; min-height:46px; display:grid; place-items:center; padding:2px 6px; text-align:center; font-weight:600; color:var(--talk-ink); background:linear-gradient(180deg, var(--talk-body-light) 0 22%, var(--talk-body) 22% 78%, var(--talk-body-dark) 78%); }\n.talk-pencil__flat i:last-child { width:36px; background:linear-gradient(90deg, var(--talk-tip) 0 64%, var(--talk-lead) 64%); clip-path:polygon(0 0,100% 50%,0 100%); }\n@media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } .talk-pencil__flat i:last-child { width:26px; } }\n`;\n"
+    ],
+    [
+     "  function art(n) {\n    const flat = styled(text('', 'talk-pencil talk-pencil__flat art-rock', 'div'));\n    flat.setAttribute('role', 'img'); flat.setAttribute('aria-label', copy('faceLead', { face: faceName(n) }));\n    flat.append(pencilDrawing(), text(faceName(n), '', 'span'));\n    return flat;\n",
+     "  function art(n) {\n    const flat = styled(text('', 'talk-pencil talk-pencil__flat', 'div'));\n    flat.setAttribute('role', 'img'); flat.setAttribute('aria-label', copy('faceLead', { face: faceName(n) }));\n    flat.append(document.createElement('i'), document.createElement('i'), text(faceName(n), '', 'span'), document.createElement('i'));\n    return flat;\n"
+    ]
+   ]
+  },
+  "web/screens/v2-friend-talk.js": {
+   "before": "fc5e3c8d963a72c5ec02216aa4e0904ed618ae09b3815ff8a50a3f6ae0ce9b54",
+   "after": "6817f2bac93c805e5e251c2b3569828ac84e2acddc4ab1f8763ff96e04880eee",
+   "reverse": [
+    [
+     "      el.appendChild(text(row.body));\n      if (direction === 'aToB' && state.guess === 'no') el.appendChild(text(copy('disagree')));\n      result.appendChild(el);\n",
+     "      el.appendChild(text(row.body));\n      if (direction === 'bToA' && state.guess === 'no') el.appendChild(text(copy('disagree')));\n      result.appendChild(el);\n"
+    ]
+   ]
+  },
+  "web/screens/v2-present-talk.js": {
+   "before": "6d600a47ae79bb47ac5b987f4b714a8745f7512b2ec07c2f439c05807a474036",
+   "after": "b23ee2d3fd87b5d70379db1f36b1cdacece9f0972613b263a5de7b905ef8461c",
+   "reverse": [
+    [
+     "import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';\nimport { text, button, scoreBars, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';\nimport { selfStamp, stampOf } from '../selfStamp.js';\n",
+     "import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';\nimport { text, button, scoreBars, TALK_WOOD } from '../ui/talkQuestions.js';\nimport { selfStamp, stampOf } from '../selfStamp.js';\n"
+    ],
+    [
+     "// Wood, jar and paper of the approved mock, mixed from existing tokens (TALK_WOOD); no new colours.\nconst STYLES = `${ART_ROCK}\n.talk-slip { ${TALK_WOOD} --talk-stick:linear-gradient(90deg, var(--talk-wood), var(--talk-wood-light) 50%, var(--talk-wood)); }\n.talk-slip__stage { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }\n",
+     "// Wood, jar and paper of the approved mock, mixed from existing tokens (TALK_WOOD); no new colours.\nconst STYLES = `\n.talk-slip { ${TALK_WOOD} --talk-stick:linear-gradient(90deg, var(--talk-wood), var(--talk-wood-light) 50%, var(--talk-wood)); --talk-sand:var(--talk-obj-sand); }\n.talk-slip__stage { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }\n"
+    ],
+    [
+     ".talk .talk-slip__jar { position:relative; width:190px; max-width:100%; height:236px; border:0; background:none; padding:0; touch-action:pan-y; }\n.talk-slip__jar > span, .talk-slip__jar svg { display:block; width:100%; height:100%; }\n.talk-slip__dots { display:flex; gap:8px; }\n",
+     ".talk .talk-slip__jar { position:relative; width:190px; max-width:100%; height:236px; border:0; background:none; padding:0; touch-action:pan-y; }\n.talk-slip__body { position:absolute; left:0; right:0; bottom:0; height:150px; display:grid; place-items:center; border:1px solid var(--talk-line); border-radius:18px 18px 54px 54px; background:linear-gradient(100deg, var(--talk-sand), var(--talk-obj-glass) 38%, var(--talk-sand) 72%, var(--talk-line)); color:var(--talk-ink); font-weight:600; }\n.talk-slip__lip { position:absolute; left:-3px; right:-3px; bottom:140px; height:16px; border:1px solid var(--talk-line); border-radius:10px; background:var(--talk-sand); }\n.talk-slip__sticks { position:absolute; left:18px; right:18px; top:0; height:120px; }\n.talk-slip__sticks i { position:absolute; bottom:0; width:15px; height:96px; border:1px solid var(--talk-line); border-radius:7px 7px 0 0; background:var(--talk-stick); }\n.talk-slip__dots { display:flex; gap:8px; }\n"
+    ],
+    [
+     ".talk-slip__stick span:first-child { font-size:24px; line-height:30px; font-weight:bolder; }\n.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; max-width:298px; min-width:0; margin-inline:auto; }\n.talk-slip__rock { flex:0 0 100px; width:100px; height:124px; }\n.talk-slip__rock svg { display:block; width:100%; height:100%; }\n.talk-slip__drawn { flex:none; min-width:38px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:15px; font-weight:600; }\n.talk-slip__paper { flex:1; min-width:0; text-align:center; border:1px solid var(--talk-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--talk-ink); }\n.talk .talk-slip__paper p { display:grid; place-items:center; min-height:62px; padding:10px 8px; font-size:15px; line-height:24px; font-weight:600; transform-origin:top; }\n.talk .talk-slip__paper p:first-child { min-height:44px; padding:8px; border-bottom:1px dashed var(--talk-line); font-size:14px; line-height:22px; }\n@media (max-width:300px) {\n  .talk-slip__art { gap:6px; }\n  .talk-slip__rock { flex-basis:64px; width:64px; height:80px; }\n}\n",
+     ".talk-slip__stick span:first-child { font-size:24px; line-height:30px; font-weight:bolder; }\n.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:16px; width:100%; min-width:0; }\n.talk-slip__drawn { flex:none; min-width:46px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:17px; font-weight:600; }\n.talk-slip__paper { flex:0 1 200px; min-width:0; text-align:center; border:1px solid var(--talk-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--talk-ink); }\n.talk .talk-slip__paper p { display:grid; place-items:center; min-height:62px; padding:14px; font-size:17px; line-height:26px; font-weight:600; transform-origin:top; }\n.talk .talk-slip__paper p:first-child { min-height:44px; padding:8px; border-bottom:1px dashed var(--talk-line); font-size:14px; line-height:22px; }\n@media (max-width:300px) {\n  .talk-slip__art { gap:8px; }\n  .talk-slip__drawn { min-width:38px; font-size:15px; }\n  .talk .talk-slip__paper p { padding:10px; font-size:15px; line-height:24px; }\n}\n"
+    ],
+    [
+     "    paper.append(text(copy('tool.paper', { num: n })), text(copy(`slip.${n}.text`)));\n    const jar = text('', 'talk-slip__rock art-rock', 'div'); jar.appendChild(slipJar(copy('tool.jar')).svg);\n    slip.append(jar, text(copy('tool.stick', { num: n }), 'talk-slip__drawn', 'div'), paper);\n    return slip;\n",
+     "    paper.append(text(copy('tool.paper', { num: n })), text(copy(`slip.${n}.text`)));\n    slip.append(text(copy('tool.stick', { num: n }), 'talk-slip__drawn', 'div'), paper);\n    return slip;\n"
+    ],
+    [
+     "    jar.setAttribute('aria-label', copy('tool.shakeAria'));\n    const drawing = slipJar(copy('tool.jar'));\n    const rocking = text('', 'art-rock', 'span'); rocking.appendChild(drawing.svg); jar.appendChild(rocking);\n    const dots = text('', 'talk-slip__dots', 'div'); dots.setAttribute('aria-hidden', 'true');\n",
+     "    jar.setAttribute('aria-label', copy('tool.shakeAria'));\n    const sticks = text('', 'talk-slip__sticks', 'span'); sticks.setAttribute('aria-hidden', 'true');\n    const rods = Array.from({ length: 8 }, () => sticks.appendChild(document.createElement('i')));\n    jar.append(sticks, text(copy('tool.jar'), 'talk-slip__body', 'span'), text('', 'talk-slip__lip', 'span'));\n    const dots = text('', 'talk-slip__dots', 'div'); dots.setAttribute('aria-hidden', 'true');\n"
+    ],
+    [
+     "    let count = 0, startX = null, swiped = false;\n    function shake() {\n      if (count >= 3) return;\n      count += 1; drawing.mix(count); marks[count - 1].setAttribute('data-on', 'true');\n      jar.setAttribute('data-shaking', 'false'); void jar.offsetWidth; jar.setAttribute('data-shaking', 'true');\n",
+     "    let count = 0, startX = null, swiped = false;\n    const mix = () => rods.forEach((rod, i) => {\n      rod.style.left = `${((i * 3 + count * 5) % 8) * 12}%`;\n      rod.style.transform = `translateY(${((i * 7 + count * 11) % 5) * -5 + 6}px) rotate(${((i * 5 + count * 3) % 5 - 2) * 3}deg)`;\n    });\n    mix();\n    function shake() {\n      if (count >= 3) return;\n      count += 1; mix(); marks[count - 1].setAttribute('data-on', 'true');\n      jar.setAttribute('data-shaking', 'false'); void jar.offsetWidth; jar.setAttribute('data-shaking', 'true');\n"
+    ]
+   ]
+  },
+  "web/ui/SavePersonRow.js": {
+   "before": "1778deebdaed6e6f068209705b16d008ac033e9a21ad1d11093d5e0baf85a301",
+   "after": "6b68181dec2de8d37de0cfa1250d4be7bb9a586d6949aabb72699688ade8783a",
+   "reverse": [
+    [
+     "\n  // 대상 표시명(동명이인 번호 붙은 이름이면 그것 · 저장은 nickname · 내부 id·생년 미노출).\n  const name = document.createElement('span');\n  name.className = 'save-person-row__name t-label';\n  const { nickname, displayName } = person || {};\n  const numbered = !!nickname && !!displayName && displayName.includes(nickname);\n  name.textContent = (numbered ? displayName : nickname || displayName) || '';\n  row.appendChild(name);\n",
+     "\n  // 대상 표시명(닉네임만 — 없으면 빈 문자열, 내부 id·생년 미노출).\n  const name = document.createElement('span');\n  name.className = 'save-person-row__name t-label';\n  name.textContent = (person && (person.nickname || person.displayName)) || '';\n  row.appendChild(name);\n"
+    ]
+   ]
+  },
+  "web/ui/charts.js": {
+   "before": "bf1b04bb6651e6af40f020d9017c9d1aaf7172f12f64a32c75fd9c50db2ad303",
+   "after": "323d5a1bad43d2a1682fa83cb698f9dac54468011fee9304111f6d5cf73e5b43",
+   "reverse": [
+    [
+     "}\n\n/* ── 두 방향 화살표 「서로에게 주는 기운」 ─────────────────────────────────\n * 근거: APPROVED_DESIGNS 12/23(두 사람 사이의 기운 = 화살표) · chart-mock.html 6번 첫째 모양.\n * 아직 어느 화면에도 놓지 않았다. 카드 제목·설명 문장은 놓는 화면이 pack 에서 넣는다. */\n\nconst GIVE_FILL = { good: 'var(--token-good-fg)', caution: 'var(--token-caution-fg)' };\nconst GIVE_NAME_MAX = 4; // 이름 칸 폭 54 에 드는 글자 수\n\nfunction giveArrow(value, cy, toRight) {\n  const size = clamp(Math.abs(Number(value) || 0), 0, 4);\n  if (!size) return ''; // 0·값 없음: 시안에 모양이 없어 화살표를 그리지 않는다\n  const fill = GIVE_FILL[value > 0 ? 'good' : 'caution'];\n  const h = n(2 + 4 * size), half = n(h / 2 + 6);\n  const [x, base, tip] = toRight ? [62, 209, 224] : [76, 77, 62];\n  return `<rect x=\"${x}\" y=\"${n(cy - h / 2)}\" width=\"148\" height=\"${h}\" fill=\"${fill}\"/>`\n    + `<path d=\"M${base} ${n(cy - half)}L${tip} ${cy}L${base} ${n(cy + half)}Z\" fill=\"${fill}\"/>`;\n}\n\nfunction giveText(x, y, text) {\n  return `<text x=\"${x}\" y=\"${y}\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" `\n    + `fill=\"var(--v2-ink-primary)\">${esc(text)}</text>`;\n}\n\nfunction givePerson(x, name) {\n  const chars = [...String(name == null ? '' : name)];\n  const shown = chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');\n  return `<rect x=\"${x}\" y=\"30\" width=\"54\" height=\"56\" rx=\"14\" fill=\"var(--v2-accent-soft)\" stroke=\"var(--v2-accent-line)\"/>`\n    + giveText(x + 27, 63, shown);\n}\n\n/**\n * 방향 주의: 엔진의 directional.aToB 는 「B 가 A 에게 주는 것」이다(engine/relation-judgment.js).\n * 왼쪽이 A 면 left.value = directional.bToA.value · right.value = directional.aToB.value.\n *\n * @param {object} o\n * @param {{name:string, value:number|null, label:string}} o.left   왼쪽 사람이 오른쪽에게 주는 값(-4..4)과 그 줄 문구\n * @param {{name:string, value:number|null, label:string}} o.right  오른쪽 사람이 왼쪽에게 주는 값과 그 줄 문구\n * @param {string} o.ariaLabel  호출자 제공 요약(t()).\n * @returns {string} SVG\n */\nexport function givingArrows({ left, right, ariaLabel } = {}) {\n  const body = givePerson(1, left?.name) + givePerson(231, right?.name)\n    + giveText(143, 20, left?.label) + giveArrow(left?.value, 42, true)\n    + giveArrow(right?.value, 76, false) + giveText(143, 106, right?.label);\n  return svgRoot({ w: 286, h: 116, ariaLabel, body });\n}\n",
+     "}\n"
+    ]
+   ]
+  },
+  "web/ui/mascot.js": {
+   "before": "4a73e0fbf5aa5d46d934e56ae1d8fd3c06a01cc8f9c979cabb9697c7e59a54b8",
+   "after": "86ff7809463c1473403b5246717c5f92b7ad41872e8101f9f466b247078faf1f",
+   "reverse": [
+    [
+     "\n/* Result faces (good / normal / caution), copied from approved mock 2026-12-23_art-characters.html.\n * Not placed on any screen yet. The heart keeps its position in all three. */\nconst FACE_SHAPES = {\n  moon: {\n    good:\n      '<rect x=\"46\" y=\"0\" width=\"8\" height=\"8\" rx=\"1.5\" transform=\"rotate(45 50 4)\" fill=\"var(--mascot-star)\"/>' +\n      '<circle cx=\"26\" cy=\"28\" r=\"21\" fill=\"var(--mascot-moon-body)\"/>' +\n      '<path d=\"M15 26.5 Q19 20.5 23 26.5\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M29 26.5 Q33 20.5 37 26.5\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<ellipse cx=\"14\" cy=\"32\" rx=\"3.8\" ry=\"2.2\" fill=\"var(--mascot-moon-cheek)\"/>' +\n      '<ellipse cx=\"38\" cy=\"32\" rx=\"3.8\" ry=\"2.2\" fill=\"var(--mascot-moon-cheek)\"/>' +\n      '<path d=\"M21 32.5 L31 32.5 C31 39.5 21 39.5 21 32.5 Z\" fill=\"var(--mascot-moon-ink)\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>',\n    normal:\n      '<rect x=\"46\" y=\"0\" width=\"8\" height=\"8\" rx=\"1.5\" transform=\"rotate(45 50 4)\" fill=\"var(--mascot-star)\"/>' +\n      '<circle cx=\"26\" cy=\"28\" r=\"21\" fill=\"var(--mascot-moon-body)\"/>' +\n      '<path d=\"M15 25 Q19 30 23 25\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M29 25 Q33 30 37 25\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<ellipse cx=\"14.5\" cy=\"33\" rx=\"3.5\" ry=\"2\" fill=\"var(--mascot-moon-cheek)\"/>' +\n      '<ellipse cx=\"37.5\" cy=\"33\" rx=\"3.5\" ry=\"2\" fill=\"var(--mascot-moon-cheek)\"/>' +\n      '<path d=\"M22 33 Q26 37.5 30 33\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>',\n    caution:\n      '<rect x=\"46\" y=\"0\" width=\"8\" height=\"8\" rx=\"1.5\" transform=\"rotate(45 50 4)\" fill=\"var(--mascot-star)\"/>' +\n      '<circle cx=\"26\" cy=\"28\" r=\"21\" fill=\"var(--mascot-moon-body)\"/>' +\n      '<path d=\"M15 22.5 Q18.5 22 21.5 19.5\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M37 22.5 Q33.5 22 30.5 19.5\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<circle cx=\"19\" cy=\"27.5\" r=\"2.3\" fill=\"var(--mascot-moon-ink)\"/>' +\n      '<circle cx=\"33\" cy=\"27.5\" r=\"2.3\" fill=\"var(--mascot-moon-ink)\"/>' +\n      '<ellipse cx=\"14.5\" cy=\"34\" rx=\"3.2\" ry=\"1.8\" fill=\"var(--mascot-moon-cheek)\" opacity=\"0.6\"/>' +\n      '<ellipse cx=\"37.5\" cy=\"34\" rx=\"3.2\" ry=\"1.8\" fill=\"var(--mascot-moon-cheek)\" opacity=\"0.6\"/>' +\n      '<path d=\"M22.5 36 C23.8 36 24.4 34.2 26 34.2 C27.6 34.2 28.2 36 29.5 36\" fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>',\n  },\n  cloud: {\n    good:\n      '<rect x=\"4\" y=\"20\" width=\"46\" height=\"24\" rx=\"12\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<circle cx=\"19\" cy=\"23\" r=\"11\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<circle cx=\"38\" cy=\"21\" r=\"12\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<path d=\"M17 29.5 Q20.5 23.5 24 29.5\" fill=\"none\" stroke=\"var(--mascot-cloud-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M31 29.5 Q34.5 23.5 38 29.5\" fill=\"none\" stroke=\"var(--mascot-cloud-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<ellipse cx=\"16\" cy=\"33\" rx=\"3.3\" ry=\"2.1\" fill=\"var(--mascot-cloud-cheek)\" opacity=\"0.85\"/>' +\n      '<ellipse cx=\"39\" cy=\"33\" rx=\"3.3\" ry=\"2.1\" fill=\"var(--mascot-cloud-cheek)\" opacity=\"0.85\"/>' +\n      '<path d=\"M22.5 32.5 L32.5 32.5 C32.5 39 22.5 39 22.5 32.5 Z\" fill=\"var(--mascot-cloud-ink)\" stroke=\"var(--mascot-cloud-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>',\n    normal:\n      '<rect x=\"4\" y=\"20\" width=\"46\" height=\"24\" rx=\"12\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<circle cx=\"19\" cy=\"23\" r=\"11\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<circle cx=\"38\" cy=\"21\" r=\"12\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<circle cx=\"20.5\" cy=\"28.5\" r=\"2.5\" fill=\"var(--mascot-cloud-ink)\"/>' +\n      '<circle cx=\"34.5\" cy=\"28.5\" r=\"2.5\" fill=\"var(--mascot-cloud-ink)\"/>' +\n      '<ellipse cx=\"17\" cy=\"33\" rx=\"3\" ry=\"2\" fill=\"var(--mascot-cloud-cheek)\" opacity=\"0.7\"/>' +\n      '<ellipse cx=\"38\" cy=\"33\" rx=\"3\" ry=\"2\" fill=\"var(--mascot-cloud-cheek)\" opacity=\"0.7\"/>' +\n      '<path d=\"M23 31 Q27.5 36 32 31\" fill=\"none\" stroke=\"var(--mascot-cloud-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>',\n    caution:\n      '<rect x=\"4\" y=\"20\" width=\"46\" height=\"24\" rx=\"12\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<circle cx=\"19\" cy=\"23\" r=\"11\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<circle cx=\"38\" cy=\"21\" r=\"12\" fill=\"var(--mascot-cloud-body)\"/>' +\n      '<path d=\"M16.5 24.5 Q20 24 23 21.5\" fill=\"none\" stroke=\"var(--mascot-cloud-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M38.5 24.5 Q35 24 32 21.5\" fill=\"none\" stroke=\"var(--mascot-cloud-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<circle cx=\"20.5\" cy=\"29.5\" r=\"2.4\" fill=\"var(--mascot-cloud-ink)\"/>' +\n      '<circle cx=\"34.5\" cy=\"29.5\" r=\"2.4\" fill=\"var(--mascot-cloud-ink)\"/>' +\n      '<ellipse cx=\"16.5\" cy=\"35\" rx=\"2.8\" ry=\"1.7\" fill=\"var(--mascot-cloud-cheek)\" opacity=\"0.45\"/>' +\n      '<ellipse cx=\"38.5\" cy=\"35\" rx=\"2.8\" ry=\"1.7\" fill=\"var(--mascot-cloud-cheek)\" opacity=\"0.45\"/>' +\n      '<path d=\"M24 36.5 C25.3 36.5 25.9 34.7 27.5 34.7 C29.1 34.7 29.7 36.5 31 36.5\" fill=\"none\" stroke=\"var(--mascot-cloud-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>',\n  },\n  heart: {\n    good:\n      '<circle cx=\"25\" cy=\"4\" r=\"3\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<circle cx=\"29\" cy=\"4\" r=\"3\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<rect x=\"24\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\" transform=\"rotate(45 27 7)\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<circle cx=\"27\" cy=\"32\" r=\"20\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<path d=\"M16 31.5 Q19.5 25.5 23 31.5\" fill=\"none\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M31 31.5 Q34.5 25.5 38 31.5\" fill=\"none\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<ellipse cx=\"14.5\" cy=\"35\" rx=\"4\" ry=\"2.5\" fill=\"var(--mascot-heart-cheek)\"/>' +\n      '<ellipse cx=\"39.5\" cy=\"35\" rx=\"4\" ry=\"2.5\" fill=\"var(--mascot-heart-cheek)\"/>' +\n      '<path d=\"M22 35.5 L32 35.5 C32 42.5 22 42.5 22 35.5 Z\" fill=\"var(--mascot-heart-ink)\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>',\n    normal:\n      '<circle cx=\"25\" cy=\"4\" r=\"3\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<circle cx=\"29\" cy=\"4\" r=\"3\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<rect x=\"24\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\" transform=\"rotate(45 27 7)\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<circle cx=\"27\" cy=\"32\" r=\"20\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<circle cx=\"19.5\" cy=\"30.5\" r=\"2.5\" fill=\"var(--mascot-heart-ink)\"/>' +\n      '<circle cx=\"34.5\" cy=\"30.5\" r=\"2.5\" fill=\"var(--mascot-heart-ink)\"/>' +\n      '<ellipse cx=\"15\" cy=\"35.5\" rx=\"4\" ry=\"2.5\" fill=\"var(--mascot-heart-cheek)\"/>' +\n      '<ellipse cx=\"39\" cy=\"35.5\" rx=\"4\" ry=\"2.5\" fill=\"var(--mascot-heart-cheek)\"/>' +\n      '<path d=\"M23 36 Q27 40 31 36\" fill=\"none\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>',\n    caution:\n      '<circle cx=\"25\" cy=\"4\" r=\"3\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<circle cx=\"29\" cy=\"4\" r=\"3\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<rect x=\"24\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\" transform=\"rotate(45 27 7)\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<circle cx=\"27\" cy=\"32\" r=\"20\" fill=\"var(--mascot-heart-body)\"/>' +\n      '<path d=\"M15.5 26.5 Q19 26 22 23.5\" fill=\"none\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M38.5 26.5 Q35 26 32 23.5\" fill=\"none\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<circle cx=\"19.5\" cy=\"31.5\" r=\"2.4\" fill=\"var(--mascot-heart-ink)\"/>' +\n      '<circle cx=\"34.5\" cy=\"31.5\" r=\"2.4\" fill=\"var(--mascot-heart-ink)\"/>' +\n      '<ellipse cx=\"15\" cy=\"37\" rx=\"3.5\" ry=\"2\" fill=\"var(--mascot-heart-cheek)\" opacity=\"0.6\"/>' +\n      '<ellipse cx=\"39\" cy=\"37\" rx=\"3.5\" ry=\"2\" fill=\"var(--mascot-heart-cheek)\" opacity=\"0.6\"/>' +\n      '<path d=\"M23.5 39 C24.8 39 25.4 37.2 27 37.2 C28.6 37.2 29.2 39 30.5 39\" fill=\"none\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>',\n  },\n  block: {\n    good:\n      '<rect x=\"26\" y=\"2\" width=\"2\" height=\"8\" fill=\"var(--mascot-block-body)\"/>' +\n      '<circle cx=\"27\" cy=\"4\" r=\"4\" fill=\"var(--mascot-star)\"/>' +\n      '<rect x=\"8\" y=\"11\" width=\"38\" height=\"38\" rx=\"13\" fill=\"var(--mascot-block-body)\"/>' +\n      '<path d=\"M17 28.5 Q20.5 22.5 24 28.5\" fill=\"none\" stroke=\"var(--mascot-block-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M30 28.5 Q33.5 22.5 37 28.5\" fill=\"none\" stroke=\"var(--mascot-block-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M22 33.5 L32 33.5 C32 40.5 22 40.5 22 33.5 Z\" fill=\"var(--mascot-block-ink)\" stroke=\"var(--mascot-block-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>',\n    normal:\n      '<rect x=\"26\" y=\"2\" width=\"2\" height=\"8\" fill=\"var(--mascot-block-body)\"/>' +\n      '<circle cx=\"27\" cy=\"4\" r=\"4\" fill=\"var(--mascot-star)\"/>' +\n      '<rect x=\"8\" y=\"11\" width=\"38\" height=\"38\" rx=\"13\" fill=\"var(--mascot-block-body)\"/>' +\n      '<circle cx=\"20.5\" cy=\"27.5\" r=\"2.5\" fill=\"var(--mascot-block-ink)\"/>' +\n      '<circle cx=\"33.5\" cy=\"27.5\" r=\"2.5\" fill=\"var(--mascot-block-ink)\"/>' +\n      '<rect x=\"22\" y=\"35\" width=\"10\" height=\"2\" rx=\"1\" fill=\"var(--mascot-block-ink)\"/>',\n    caution:\n      '<rect x=\"26\" y=\"2\" width=\"2\" height=\"8\" fill=\"var(--mascot-block-body)\"/>' +\n      '<circle cx=\"27\" cy=\"4\" r=\"4\" fill=\"var(--mascot-star)\"/>' +\n      '<rect x=\"8\" y=\"11\" width=\"38\" height=\"38\" rx=\"13\" fill=\"var(--mascot-block-body)\"/>' +\n      '<path d=\"M16.5 23.5 Q20 23 23 20.5\" fill=\"none\" stroke=\"var(--mascot-block-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<path d=\"M37.5 23.5 Q34 23 31 20.5\" fill=\"none\" stroke=\"var(--mascot-block-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>' +\n      '<circle cx=\"20.5\" cy=\"28.5\" r=\"2.4\" fill=\"var(--mascot-block-ink)\"/>' +\n      '<circle cx=\"33.5\" cy=\"28.5\" r=\"2.4\" fill=\"var(--mascot-block-ink)\"/>' +\n      '<path d=\"M23.5 36.5 C24.8 36.5 25.4 34.7 27 34.7 C28.6 34.7 29.2 36.5 30.5 36.5\" fill=\"none\" stroke=\"var(--mascot-block-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/>',\n  },\n};\n\n/**\n",
+     "\n/**\n"
+    ],
+    [
+     " * @param {string} [opts.label] t() 로 주입된 aria-label(없으면 장식 → aria-hidden)\n * @param {'good'|'normal'|'caution'} [opts.face] result face for moon, cloud, heart, block; omitted = the usual face\n * @returns {SVGElement|HTMLElement}\n */\nexport function Mascot({ kind, size = 54, label = '', face } = {}) {\n  const k = SHAPES[kind] ? kind : 'moon';\n",
+     " * @param {string} [opts.label] t() 로 주입된 aria-label(없으면 장식 → aria-hidden)\n * @returns {SVGElement|HTMLElement}\n */\nexport function Mascot({ kind, size = 54, label = '' } = {}) {\n  const k = SHAPES[kind] ? kind : 'moon';\n"
+    ],
+    [
+     "  }\n  svg.innerHTML = FACE_SHAPES[k]?.[face] || SHAPES[k];\n  return svg;\n",
+     "  }\n  svg.innerHTML = SHAPES[k];\n  return svg;\n"
+    ]
+   ]
+  },
+  "web/ui/talkQuestions.js": {
+   "before": "6179fb538ef72787842474fb70d8ea47daae8ee45e1c9e4480c0512f3b8736f0",
+   "after": "000125edf8b6388f01f5aa6c4b31e15e39fbc4668d7f2149ee08b524cf12a3bd",
+   "reverse": [
+    [
+     "}\n\n// Slip jar and pencil of the approved mock (approved-mocks/2026-12-23_art-school.html).\nfunction shape(tag, attrs, fill, stroke) {\n  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);\n  if (fill) node.setAttribute('fill', fill === 'none' ? fill : `var(--${fill})`);\n  if (stroke) node.setAttribute('stroke', `var(--${stroke})`);\n  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));\n  return node;\n}\n\n// The mock's idle rocking; it stays still under reduced motion.\nexport const ART_ROCK = `\n@keyframes art-rock { 0%,100% { rotate:-2.5deg; } 50% { rotate:2.5deg; } }\n@media (prefers-reduced-motion:no-preference) { .art-rock { animation:art-rock 4s ease-in-out infinite; } }\n`;\n\n// The eight rods as [x, y, height, tilt, fill, turn centre y].\nconst RODS = [\n  [22, 37, 72, -4, 'light'], [58, 34, 72, -1, 'light'], [115, 27, 78, 1.5, 'light'], [40, 29, 78, -2],\n  [77, 25, 82, 0.5], [96, 31, 76, -0.5], [134, 35, 72, 2.5], [152, 39, 70, 4],\n];\nconst JAR = 'M 23 86 H 167 A 18 18 0 0 1 185 104 V 181 A 54 54 0 0 1 131 235 H 59 A 54 54 0 0 1 5 181 V 104 A 18 18 0 0 1 23 86 Z';\n\n// mix(count) moves the rods after each shake; mix(0) is the drawing of the mock.\nexport function slipJar(label) {\n  const svg = shape('svg', { viewBox: '0 0 190 236', 'aria-hidden': 'true', focusable: 'false', overflow: 'visible' });\n  const rods = RODS.map(([x, y, height, tilt, tone]) => svg.appendChild(shape('rect',\n    { x, y, width: 15, height, rx: 7.5, 'stroke-width': 1, transform: `rotate(${tilt} ${x + 7.5} 95)` },\n    tone ? 'talk-obj-wood-light' : 'talk-obj-wood', 'talk-obj-wood-deep')));\n  const slots = RODS.map(rod => rod[0]).sort((a, b) => a - b);\n  const mix = count => {\n    if (!count) return;\n    rods.forEach((rod, i) => {\n      const x = slots[(i * 3 + count * 5) % 8];\n      rod.setAttribute('x', String(x));\n      rod.setAttribute('transform', `translate(0 ${((i * 7 + count * 11) % 5) * -5 + 6}) rotate(${((i * 5 + count * 3) % 5 - 2) * 3} ${x + 7.5} 95)`);\n    });\n  };\n  const words = shape('text', { x: 95, y: 168, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 600 }, 'talk-obj-ink');\n  words.textContent = label;\n  for (const node of [\n    shape('path', { d: JAR }, 'talk-obj-sand'),\n    shape('path', { d: 'M 157 96 H 183 A 18 18 0 0 1 184.5 104 V 181 A 53.5 53.5 0 0 1 131 234.5 H 98 C 135 234 162 214 162 178 V 104 C 162 99 160 96 157 96 Z', 'fill-opacity': 0.45 }, 'talk-obj-wood-light'),\n    shape('path', { d: 'M 7 96 H 183 A 18 18 0 0 1 184.5 102 H 5.5 A 18 18 0 0 1 7 96 Z', 'fill-opacity': 0.3 }, 'talk-obj-wood-light'),\n    shape('path', { d: 'M 21 112 V 181 A 38 38 0 0 0 30 205', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-opacity': 0.85 }, 'none', 'talk-obj-glass'),\n    shape('path', { d: JAR, 'stroke-width': 1 }, 'none', 'talk-obj-line'),\n    shape('rect', { x: 0.5, y: 80, width: 189, height: 16, rx: 10, 'stroke-width': 1 }, 'talk-obj-sand', 'talk-obj-line'),\n    shape('rect', { x: 12, y: 84, width: 46, height: 5, rx: 2.5, 'fill-opacity': 0.85 }, 'talk-obj-glass'),\n    words,\n  ]) svg.appendChild(node);\n  return { svg, mix };\n}\n\n// The pencil seen from above, tip to the right; the face name is HTML text laid over the body by the caller.\nexport function pencilDrawing() {\n  const svg = shape('svg', { viewBox: '0 0 320 58', 'aria-hidden': 'true', focusable: 'false', overflow: 'visible' });\n  const path = (d, fill, extra = {}) => shape('path', { d, ...extra }, fill);\n  const rect = (x, y, width, height, fill, extra = {}) => shape('rect', { x, y, width, height, ...extra }, fill);\n  for (const node of [\n    path('M 280 6 H 284 L 320 29 L 284 52 H 280 Z', 'talk-obj-tip'),\n    path('M 280 42 L 320 29 L 284 52 H 280 Z', 'talk-obj-wood', { 'fill-opacity': 0.3 }),\n    path('M 309 22 L 320 29 L 309 36 Q 307.5 29 309 22 Z', 'talk-obj-lead'),\n    path('M 30 6 H 284 Q 282 11 286 16 H 30 Z', 'talk-obj-pencil-light'),\n    path('M 30 16 H 286 Q 281 29 286 42 H 30 Z', 'talk-obj-pencil'),\n    path('M 30 42 H 286 Q 282 47 284 52 H 30 Z', 'talk-obj-pencil-dark'),\n    path('M 18 6 H 10 A 10 10 0 0 0 0 16 V 42 A 10 10 0 0 0 10 52 H 18 Z', 'mascot-moon-cheek'),\n    rect(4, 11, 10, 5, 'talk-obj-paper', { rx: 2.5, 'fill-opacity': 0.35 }),\n    rect(18, 6, 12, 46, 'talk-obj-metal'),\n    rect(18, 6, 12, 10, 'talk-obj-paper', { 'fill-opacity': 0.3 }),\n    rect(18, 42, 12, 10, 'talk-obj-ink', { 'fill-opacity': 0.12 }),\n    ...[22, 26].map(x => shape('line', { x1: x, y1: 9, x2: x, y2: 49, 'stroke-opacity': 0.22, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, null, 'talk-obj-ink')),\n  ]) svg.appendChild(node);\n  return svg;\n}\n",
+     "}\n"
+    ]
+   ]
+  }
+ }
+}

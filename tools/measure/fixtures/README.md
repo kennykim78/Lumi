@@ -206,3 +206,4 @@
 | `0550-birthless-form.json` | `0550-birthless-form.mjs` | before/after source hashes and [current, before] blocks for the 12/23 birthless result and later birth form | diff of worktree files against a1a21974, LF | `0550-birthless-form.test.mjs` |
 | `0551-zodiac-circle.json` | `0551-zodiac-circle.mjs` | before/after source hashes and [current, before] blocks for the 12/23 zodiac result circles | diff of worktree files against 21924837, LF | `0551-zodiac-circle.test.mjs` |
 | `0552-merge-1223.json` | `0552-merge-1223.mjs` | before/after source hashes and [current, before] blocks for the 12/23 evening lane merge | diff of merged files (0551 reversed) against 3a23de93, LF | `0552-merge-1223.test.mjs` |
+| `0553-late-1223.json` | `0553-late-1223.mjs` | before/after source hashes and [current, before] blocks for the 12/23 commits after the evening merge | diff of HEAD files against fac895a2, LF | `0553-late-1223.test.mjs` |

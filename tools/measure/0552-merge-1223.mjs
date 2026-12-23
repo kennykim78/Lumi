@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeLate1223 } from './0553-late-1223.mjs';
 
 export const merge1223Hash = source => createHash('sha256').update(source).digest('hex');
 export const merge1223 = JSON.parse(readFileSync(new URL('./fixtures/0552-merge-1223.json', import.meta.url), 'utf8'));
@@ -41,7 +42,7 @@ export function beforeMerge1223(file, source) {
     return apply(row, text) ?? source;
   }
   if (!file.endsWith('.json')) return source;
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = lf(beforeLate1223(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'))); // newer layers first
   if (merge1223Hash(current) !== row.after) return source;
   return reverse(source, JSON.parse(current), JSON.parse(apply(row, current)));
 }
