@@ -277,6 +277,22 @@ test('switching the join mode keeps focus on the chosen button, both ways', asyn
   await ctx.close();
 });
 
+test('switching the join mode keeps the typed birthday and nickname', async () => {
+  const { ctx, page, errors, answer } = await submitHeld();
+  answer((route) => route.continue());
+  await page.waitForFunction(() => document.querySelector('[data-mode="code"]')?.disabled === false);
+  await page.locator('[data-role="birth"]').fill('19930405');
+  await page.locator('[data-role="nick"]').fill('두리');
+  for (const mode of ['code', 'pass']) {
+    await page.locator(`[data-mode="${mode}"]`).click();
+    assert.equal((await page.locator('[data-role="birth"]').inputValue()).replace(/\D/g, ''), '19930405');
+    assert.equal(await page.locator('[data-role="nick"]').inputValue(), '두리');
+    assert.equal(await page.locator('[data-act="join"]').isDisabled(), false);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a two-person room that is full or gone keeps focus on the message, not on <body>', async () => {
   for (const [status, error, state] of [[409, 'room_full', 'full'], [404, 'room_not_found', 'gone']]) {
     const made = await fetch(`${base}/api/room.php?action=create`, {

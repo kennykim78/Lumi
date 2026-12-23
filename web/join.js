@@ -985,6 +985,7 @@ function renderForm(root, roomId) {
   wrap.appendChild(host);
   const pass = _passMode === 'pass';
   let finishing = false; // "done" was tapped with a person still typed in
+  let sending = false; // values already on their way are not carried to the other mode
   let roomFull = _roomAtCap; // that person cannot be added, so "done" no longer sends them
   const form = mountJoinForm(
     host,
@@ -997,7 +998,13 @@ function renderForm(root, roomId) {
       onMode: (m) => {
         if (m === _passMode) return;
         _passMode = m === 'pass' ? 'pass' : 'code';
+        // What is typed and not yet sent survives the switch (memory only).
+        const typed = (sending ? [] : ['nick', 'birth']).map((role) => [role, root.querySelector(`[data-role="${role}"]`)?.value]);
         renderForm(root, roomId);   // ★앞 단계를 안 늘린다 — 같은 화면을 다시 그린다
+        for (const [role, value] of typed) {
+          const input = value && root.querySelector(`[data-role="${role}"]`);
+          if (input) { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); }
+        }
         root.querySelector(`[data-mode="${_passMode}"]`)?.focus({ preventScroll: true }); // the redraw dropped it
       },
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
@@ -1016,15 +1023,17 @@ function renderForm(root, roomId) {
         if (!b) return void form.showBirthError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(guestBirthErrorText(b))); // C199
         form.busy(true);
+        sending = true;
         /* ★(180) E1 — 나라 하한 문(코드 길 resolve · 링크 길 join 둘 다의 앞 · 요청 0). 기다리는 동안 단추는 잠겨 있다(두 번 탭 0). */
         const young = await guestAgeNote(b);
-        if (young) { form.busy(false); return void form.showError(young); }
+        if (young) { sending = false; form.busy(false); return void form.showError(young); }
         let res;
         if (!roomId) {
           /* ★DR2b 코드 길 — 두 사람 방이면 링크 길과 같은 19b 로(v1 폼 생일 · 이름 = 초깃값 · 저장 0). 그 밖 = HEAD 길. */
           const routed = await codeJoinRoute({ code, birth: b, nickname });
           if (routed.route === 'v2') {
             form.busy(false);
+            sending = false;
             return void renderV2Join(root, routed.roomId, routed.room, { birth: b, nickname });
           }
           res = routed.res;
@@ -1038,6 +1047,7 @@ function renderForm(root, roomId) {
         }
         // Handing the phone on stays locked until the next person's form is drawn (the room is read first).
         if (!(pass && !finish && !isError(res) && res?.roomId)) form.busy(false);
+        sending = false;
 
         /* ★★**방이 사라진 것은 폼 안의 빨간 줄로 끝날 일이 아니다**(0103 조건 3ⓑ).
          *   실측: 만료된 딥링크로 들어오면 폼이 **정상으로 보이고**, 생일을 넣고 누른 뒤에야
