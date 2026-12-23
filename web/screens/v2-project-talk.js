@@ -21,6 +21,7 @@ const STYLES = `${ART_ROCK}
 .talk-lad { width:100%; }
 .talk-lad__top, .talk-lad__bot { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .talk .talk-lad__top :is(button, span) { display:grid; place-items:center; min-height:48px; padding:0; border:1px solid var(--color-border-strong); border-radius:14px; background:var(--color-surface); font-weight:600; }
+.talk .talk-lad__top span { min-height:44px; }
 .talk .talk-lad__top button:disabled { cursor:default; }
 .talk .talk-lad__top :is(button[aria-pressed="true"], span[data-on]) { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); }
 .talk .talk-lad__top button[aria-pressed="true"]:not(:focus-visible) { outline:0; }

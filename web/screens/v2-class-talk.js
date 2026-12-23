@@ -31,6 +31,7 @@ const STYLES = `${ART_ROCK}
 .talk .talk-book__tabs :is(button, span):nth-child(3) { background:var(--situation-work); }
 .talk .talk-book__tabs button:disabled { cursor:default; opacity:1; }
 .talk .talk-book__tabs :is(button[aria-pressed="true"], span[data-on]) { outline:2px solid var(--color-primary); outline-offset:-2px; }
+.talk .talk-book__tabs span[data-on] { font-weight:700; }
 .talk .talk-book__tabs span { display:grid; place-items:center; min-height:44px; }
 .talk .talk__top .talk-book__cover { height:130px; }
 .talk .talk__block .talk-book__spread { height:180px; }

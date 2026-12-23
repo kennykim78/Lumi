@@ -102,14 +102,15 @@ function chartMarkup(id, data, title, word) {
   }
   if (id === 'numbers') {
     const mark = word('chart.numbers.mark');
-    return mark ? nineCells({ people: [{ value: data.number, label: mark }], ariaLabel: title }) : '';
+    return mark ? nineCells({ people: [{ value: data.number, label: mark }], ariaLabel: `${title}. ${mark} ${data.number}` }) : '';
   }
   if (id === 'star') {
     const names = STARS.map(key => word(`chart.star.${key}`));
-    return names.every(Boolean) ? starCells({ names: Object.fromEntries(STARS.map((key, i) => [key, names[i]])), ariaLabel: title,
+    return names.every(Boolean) ? starCells({ names: Object.fromEntries(STARS.map((key, i) => [key, names[i]])), ariaLabel: `${title}. ${t(`sign.${data.sign}`)}`,
       marks: [{ element: data.signElement, lines: [t(`sign.${data.sign}`)] }] }) : '';
   }
-  return dayColumns({ ariaLabel: title, days: data.week.map(({ date, value, weekday }, i) => ({
+  return dayColumns({ ariaLabel: `${title}. ${data.week.filter(d => Number.isFinite(d.value))
+      .map(({ date, value }) => `${t('datePaging.date', { month: Number(date.slice(5, 7)), day: Number(date.slice(8)) })} ${signed(value)}`).join(', ')}`, days: data.week.map(({ date, value, weekday }, i) => ({
     value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,
     day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),
   })) });
@@ -202,12 +203,16 @@ ${at} .talk__block[data-talk-block="answer"] > .school-big { grid-area:2 / 2; al
 ${at} .school-bag__art { display:block; overflow:visible; }
 ${at} .school-figure svg { display:block; max-width:100%; height:auto; margin:0 auto; }
 ${at} .school-zodiac { display:flex; align-items:center; gap:12px; }
-${at} .school-zodiac__art { flex:none; border-radius:50%; background:var(--situation-party); }
+${at} .school-zodiac__art { flex:none; border-radius:50%; background:var(--situation-party); padding:11px; box-sizing:border-box; }
+${block('why')} { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border:0; border-radius:14px; background:var(--color-bg); font-size:14px; color:var(--color-text-muted); }
+${block('why')} .t-body { font-size:inherit; color:inherit; }
+${block('why')} b { color:var(--color-text); }
+${at} .school-todo > .t-body { font-size:17px; font-weight:700; line-height:1.45; }
 ${block('todo')} { padding:0; border:0; background:none; gap:12px; }
 ${at} .school-todo, ${at} .school-card { display:flex; flex-direction:column; gap:8px; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
 ${at} .school-todo { background:var(--token-mid-bg); }
 ${at} .school-tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); font-size:13px; font-weight:700; color:var(--v2-accent-ink); }
-${at} .school-fold summary { min-height:44px; padding:10px 4px; font-weight:700; cursor:pointer; }
+${at} .school-fold summary { min-height:44px; padding:10px 4px; font-weight:700; color:var(--color-primary); cursor:pointer; }
 @media (prefers-reduced-motion:no-preference) {
   ${at} .school-bag__art { transform-origin:50% 100%; animation:art-hop 2.6s ease-in-out infinite; }
   ${at} .school-bag__art circle { transform-box:fill-box; transform-origin:center; animation:art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite; }

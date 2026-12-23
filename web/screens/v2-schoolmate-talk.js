@@ -13,6 +13,7 @@ import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { DIST, WAYS, COOKIES, AUTO_COOKIE, nearOf, noteKey, schoolmatePackReady } from '../schoolmateTalk.js';
 import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
+import { copyToClipboard } from '../ui/ActionMentCard.js';
 
 // Cookie and note of the mock. The paper stays light in the dark theme, so its words use a fixed ink.
 const STYLES = `${ART_ROCK}
@@ -158,7 +159,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, pack, frame, shar
     const say = text('', 'talk-ck__say', 'div');
     say.append(cookie(true, true), text(line, ''));
     const keep = button(copy('result.copy'), async () => {
-      try { await globalThis.navigator?.clipboard?.writeText(line); } catch { /* no clipboard: the note stays on screen */ }
+      await copyToClipboard(line); // a failed copy is silent: the note stays on screen
     }, 'copyNote', 'talk-ck__copy');
     return {
       answer: pack[`result.answer.${answers.go}`],
