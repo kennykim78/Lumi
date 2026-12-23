@@ -286,6 +286,12 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     return kind && t(`best.${kind}`, { name: people[other].name });
   };
 
+  /** The sentence about the two of them (mafia frame 57); null without both birthdays. */
+  const bondLine = (seat, other) => {
+    const kind = ending.ties?.[seat]?.[other] ?? null;
+    return kind && `${t(`tie.${kind}`)}.`;
+  };
+
   if (auto) start();
-  return { showSum, showCards, count, paint, tieLine };
+  return { showSum, showCards, count, paint, tieLine, bondLine };
 }

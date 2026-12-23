@@ -253,6 +253,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
           onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
           paint: shared.paint,
           tieLine: shared.tieLine,
+          bondLine: shared.bondLine,
           best: seat => data.people[seat].best?.seat ?? null,
           roles: data.people.map(person => person.role),
           pair: bestPair(playing),

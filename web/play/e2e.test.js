@@ -157,6 +157,8 @@ test('eight games: room, game, back, reload, room and board without a dead end',
       if (!done) seen.push(at.text);
     }
     assert.ok(done, game + ' did not end; last screens: ' + [...new Set(seen.slice(-12))].join(' || '));
+    // Mockup frame 57: the sentence about the two of them, not the filler that stands in without it.
+    if (game === '내 안의 마피아') assert.match(await page.locator('.play-root').innerText(), /(분이에요|편이에요|사이예요)\./);
     await backToList(game);
   }
   await page.locator('.play-root .back').click();

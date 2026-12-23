@@ -555,7 +555,7 @@ test('frames 56-58: roles, the pair and the results; guesses of those who are ou
   const seen = [];
   const { s, names, mafia: [m1, m2], doctor, detective, citizens: [c1] } = dealt({
     onOtherGame: () => seen.push('other'),
-    ending: { cards: () => 5, pairTitle: seat => `제목 ${seat}`, pairLine: (a, b) => `사이 ${a} ${b}`,
+    ending: { cards: () => 5, pairTitle: seat => `제목 ${seat}`, bondLine: (a, b) => `사이 ${a} ${b}`,
       onNext: (seat, done, back) => { seen.push(['next', seat, typeof back]); done(); },
       paint: (_, seat, redo, mark) => seen.push(['paint', seat, mark]) },
   });
