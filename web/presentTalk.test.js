@@ -1,3 +1,4 @@
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +9,9 @@ import { orderBlocks, restoreTalkState, framePackReady, talkOffered } from './ta
 import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks, presentKey } from './presentTalk.js';
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/present-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const raw = disk('content/ko/_talk/present-talk.json');
+// A renamed key has to throw here instead of reading as undefined (silent-read S6).
+const pack = strictKeys(raw, Object.keys(raw), 'presentTalk: present-talk.ko'), frame = disk('content/ko/_talk/frame-talk.json');
 const daily = (overall, scores) => ({ scores: { overall }, timeline: scores.map((score, i) => ({ slot: ['morning', 'afternoon', 'evening', 'night'][i], score })) });
 
 test('plays are offered in Korean only', () => {
@@ -141,16 +144,51 @@ test('plan example 2: its answers give its sentences', () => {
   assert.equal(say(model.rest), '다만 준비가 반쯤이라고 하셨으니, 모든 것을 다 말하려 하기보다 꼭 전할 것 하나에 힘을 주는 편이 좋습니다.');
 });
 
-test('the copy check excuses only the three plan sentences Kenny had put in', () => {
+test('the copy check excuses only the recorded sentences, the three plan sentences Kenny had put in among them', () => {
   const { exceptions, lexicon } = loadBaseline();
   const file = 'content/ko/_talk/present-talk.json';
-  assert.deepEqual(exceptions.map(e => [e.file, e.key, e.rule, e.text]), [
+  const plan = exceptions.filter(e => e.file === file);
+  assert.deepEqual(plan.map(e => [e.file, e.key, e.rule, e.text]), [
     [file, '/slip.4.use', 'length', pack['slip.4.use']],
     [file, '/best.pm', 'metaphor', pack['best.pm']],
     [file, '/rest.ready', 'length', pack['rest.ready']],
   ]);
+  for (const e of plan) assert.equal(e.source, 'Kenny 12/23 16:58 「기획 그대로 넣기」');
+  // Every other exception is listed one by one with the record it rests on; a new one has to be added here too.
+  const mock = 'Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations';
+  const drawn = 'Drawn in approved-mocks 2200_result-today.html; Kenny 12/23 23:2x item 2';
+  const stage6 = 'Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock';
+  const week = 'Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock';
+  const air = 'Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock';
+  assert.deepEqual(exceptions.filter(e => e.file !== file).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]), [
+    ['friend-result.json', '/result.big', 'metaphor', mock],
+    ['friend-result.json', '/need.title', 'metaphor', mock],
+    ['friend-result.json', '/need.both', 'metaphor', mock],
+    ['friend-result.json', '/stair.line.same', 'metaphor', mock],
+    ['friend-result.json', '/arrows.title', 'metaphor', mock],
+    ['friend-result.json', '/arrows.line', 'metaphor', mock],
+    ['today-talk.json', '/chart.week.say', 'length', drawn],
+    ['collab-talk.json', '/opening', 'metaphor', stage6],
+    ['coworker-talk.json', '/question.rel', 'metaphor', stage6],
+    ['decide-talk.json', '/chart.week.say', 'length', week],
+    ['focus-talk.json', '/chart.week.say', 'length', week],
+    ['project-talk.json', '/question.stage', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.go.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.go.0', 'metaphor', stage6],
+    ['schoolmate-talk.json', '/note.near.go.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.go.2', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.wait.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.wait.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.wait.2', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.go.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.go.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.go.2', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.wait.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.wait.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.wait.2', 'ending', stage6],
+    ['today-talk.json', '/chart.star.air', 'metaphor', air],
+  ]);
   for (const e of exceptions) {
-    assert.equal(e.source, 'Kenny 12/23 16:58 「기획 그대로 넣기」');
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text), true);
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text + ' '), false);
     assert.equal(excused(exceptions, e.file, '/other', e.rule, e.text), false);

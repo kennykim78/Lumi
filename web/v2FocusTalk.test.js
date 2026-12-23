@@ -1,4 +1,5 @@
 // Real event handlers on a small DOM stand-in. Layout and animation are not checked here.
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,7 +24,9 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/focus-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const pack = disk('content/ko/_talk/focus-talk.json');
+// The screen probes optional keys, so only the test's own reads go through this view: a renamed key throws (silent-read S6).
+const written = strictKeys(pack, Object.keys(pack), 'v2FocusTalk: focus-talk.ko'), frame = disk('content/ko/_talk/frame-talk.json');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-23';
 const saved = () => readAction('work', when, null, stampOf(person, person.cal)).progress?.talk?.focus;
 const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-action') === id);
@@ -55,7 +58,7 @@ test('Vietnamese screens get no play', async () => {
 test('two questions, a size, the turn, then the glass stays with the meaning button', async t => {
   await env(); const root = mount();
   press(root, '25', 'phone');
-  assert.ok(words(root).includes(pack['tool.question']));
+  assert.ok(words(root).includes(written['tool.question']));
   assert.equal(act(root, 'glass').disabled, true);
   press(root, 'size-2');
   assert.equal(act(root, 'glass').disabled, false);
@@ -105,6 +108,6 @@ test('another time has no five cells and no unwritten sentences', async t => {
   const root = await result(t, '60', 'paper', 0);
   assert.equal(act(root, 'planStart'), undefined);
   assert.ok(!words(root).includes(pack['result.todo.phone.job']));
-  assert.ok(!words(root).includes(pack['result.fold.title']));
+  assert.ok(!words(root).includes(written['result.fold.title']));
   assert.ok(words(root).includes('15분 모래시계'));
 });

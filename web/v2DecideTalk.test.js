@@ -1,4 +1,5 @@
 // Real event handlers on a small DOM stand-in. Layout and animation are not checked here.
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,7 +24,9 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/decide-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const pack = disk('content/ko/_talk/decide-talk.json');
+// The screen probes optional keys, so only the test's own reads go through this view: a renamed key throws (silent-read S6).
+const written = strictKeys(pack, Object.keys(pack), 'v2DecideTalk: decide-talk.ko'), frame = disk('content/ko/_talk/frame-talk.json');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-23';
 const saved = () => readAction('work', when, null, stampOf(person, person.cal)).progress?.talk?.decide;
 const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-action') === id);
@@ -56,7 +59,7 @@ test('two questions, an envelope, the seal, then the card stays and the meaning 
   assert.equal(saved().answers.why, undefined, 'a word in the blank is not an answer before OK');
   press(root, 'ok');
   assert.ok(words(root).includes('돈 때문에 정하기 어려워요.'));
-  assert.ok(words(root).includes(pack['tool.question']));
+  assert.ok(words(root).includes(written['tool.question']));
   t.mock.timers.enable({ apis: ['setTimeout'] });
   press(root, 'env-1');
   await settle(260, t);
@@ -114,7 +117,7 @@ test('a card the mock did not write has no check list and no thing to try', asyn
   assert.ok(!words(root).includes(pack['result.check.money.1.question']));
   assert.ok(!words(root).includes(pack['result.todo.money.1.title']));
   assert.ok(!words(root).includes(pack['result.fold.money']));
-  assert.ok(words(root).includes(pack['result.fold.title']));
+  assert.ok(words(root).includes(written['result.fold.title']));
 });
 
 test('another basis day draws its chart and no saju reason', async t => {
