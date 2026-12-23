@@ -15,7 +15,7 @@ const STYLES = `
 .talk-lover__seats, .talk-lover__pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; width:100%; text-align:center; }
 .talk-lover__seat { display:flex; flex-direction:column; gap:8px; min-width:0; margin:0; }
 .talk-lover__slot { display:grid; align-items:center; width:100%; max-width:132px; margin:0 auto; aspect-ratio:200/336; }
-.talk-lover__slot[data-empty="true"] { aspect-ratio:auto; min-height:157.92px; border:2px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:13px; line-height:19px; background:var(--color-surface-sunken); color:var(--color-text-muted); }
+.talk-lover__slot[data-empty="true"] { aspect-ratio:auto; min-height:157.92px; border:2px dashed var(--color-border-strong); border-radius:12px; padding:0; font-size:13px; line-height:19px; background:var(--color-surface-sunken); color:var(--color-text-muted); }
 .talk-lover__seats[data-pick="true"] .talk-lover__slot { max-width:94px; }
 .talk-lover__seats, .talk-lover[data-picked] .talk-lover__pair { gap:16px; }
 .talk-lover__seats .talk-lover__seat, .talk-lover[data-picked] .talk-lover__seat { width:100%; max-width:132px; justify-self:center; }

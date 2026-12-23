@@ -60,11 +60,11 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk .v2-friend-talk__die p { font-size:14px; font-weight:500; line-height:1.4; }
 .v2-friend-talk .v2-friend-talk__die[aria-pressed="true"] { border-color:var(--color-primary); background:var(--ft-pick); }
 .v2-friend-talk .v2-friend-talk__idle { flex:none; padding:0; border:0; }
-.v2-friend-talk__pip { display:grid; flex:none; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); width:72px; height:72px; padding:12px; margin-bottom:5px; border-radius:18px; background:linear-gradient(150deg, var(--token-mid-bg), color-mix(in srgb, var(--mascot-sun-body) 30%, var(--situation-party))); box-shadow:0 5px 0 color-mix(in srgb, var(--mascot-sun-body) 70%, var(--color-border-strong)), 0 12px 16px color-mix(in srgb, var(--color-text) 10%, transparent); }
+.v2-friend-talk__pip { display:grid; flex:none; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); width:72px; height:72px; padding:12px; border-radius:18px; background:linear-gradient(150deg, var(--token-mid-bg), color-mix(in srgb, var(--mascot-sun-body) 30%, var(--situation-party))); box-shadow:0 5px 0 color-mix(in srgb, var(--mascot-sun-body) 70%, var(--color-border-strong)), 0 12px 16px color-mix(in srgb, var(--color-text) 10%, transparent); }
 .v2-friend-talk__pip i { place-self:center; width:10px; height:10px; border-radius:50%; background:var(--mascot-heart-ink); }
 .v2-friend-talk__card { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px;border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
 .v2-friend-talk__block { display:flex; flex-direction:column; gap:8px; min-width:0; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
-.v2-friend-talk__block h3 { margin:0; font-size:15px; line-height:1.5; }
+.v2-friend-talk__block h3 { margin:0; font-size:15px; font-weight:700; line-height:1.5; }
 .v2-friend-talk__block p { font-size:15px; }
 .v2-friend-talk__block p.v2-friend-talk__note { font-size:14px; }
 .v2-friend-talk__block[data-friend-block="score"] .v2-friend-talk__note { padding:10px 12px; border-radius:14px; background:var(--color-bg); }
@@ -78,7 +78,8 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__job { display:flex; align-items:center; gap:12px; }
 .v2-friend-talk__block .v2-friend-talk__tag { display:inline-block; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
 .v2-friend-talk__block .v2-friend-talk__job p { min-width:0; font-size:17px; font-weight:700; line-height:1.45; }
-.v2-friend-talk .v2-friend-talk__choice[data-friend-action^="msg-"] { padding:8px 14px; font-size:15px; }
+.v2-friend-talk .v2-friend-talk__choice[data-friend-action^="msg-"] { padding:8px 14px; font-size:15px; line-height:1.6; }
+.v2-friend-talk__choice .v2-friend-talk__note { line-height:1.4; }
 .v2-friend-talk .v2-friend-talk__choice[aria-pressed="true"] { border:2px solid var(--color-primary); background:var(--ft-pick); font-weight:700; }
 .v2-friend-talk__axes { display:flex; flex-direction:column; gap:8px; }
 .v2-friend-talk__axis { display:grid; grid-template-columns:76px minmax(20px,1fr) minmax(0,max-content); gap:8px; align-items:center; font-size:14px; }
@@ -96,8 +97,9 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__wheels { display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; }
 .v2-friend-talk__wheels svg { display:block; width:100%; height:auto; }
 .v2-friend-talk__wheels b { font-size:14px; }
-.v2-friend-talk__need b { display:block; font-size:14px; }
-.v2-friend-talk__need span { display:block; font-size:12px; color:var(--color-text-muted); margin-bottom:6px; }
+.v2-friend-talk__need + .v2-friend-talk__need { margin-top:8px; }
+.v2-friend-talk__need b { display:block; font-size:15px; font-weight:600; line-height:1.6; }
+.v2-friend-talk__need span { display:block; font-size:13px; line-height:1.6; color:var(--color-text-muted); margin-bottom:6px; }
 .v2-friend-talk__scene { display:flex; align-items:center; justify-content:center; gap:14px; padding:8px 4px 12px; }
 .v2-friend-talk__clouds { display:flex; flex:none; }
 .v2-friend-talk__scene svg { overflow:visible; }
