@@ -75,8 +75,9 @@ test('Korean pack is plain polite copy; name and score slots have no fixed parti
     ['today.up', 'today.even', 'today.even', 'today.down']);
   for (const key of Object.keys(pack)) assert.equal(friendPackReady({ ...pack, [key]: null }), false, key);
   for (const [key, sentence] of Object.entries(pack)) {
-    // The bar title and the three slider ends are short labels in the approved mock.
-    assert.deepEqual(inspect(sentence, key === 'title' || key.startsWith('end.') ? 'label' : 'sentence',loadBaseline().lexicon), [], key);
+    // Short labels in the approved mocks: bar title, slider ends, the fold title and the five element names.
+    const label = key === 'title' || key === 'fold.more' || /^(end|element)\./.test(key);
+    assert.deepEqual(inspect(sentence, label ? 'label' : 'sentence',loadBaseline().lexicon), [], key);
     assert.doesNotMatch(sentence, /\}(?:은|는|이|가|을|를|과|와)|·/);
   }
   for (const name of ['민수', '지훈', 'Alex', '7', '<img>']) for (const index of [0, 1, 2]) {
@@ -91,10 +92,13 @@ test('friend pack caches each locale, failed load retries without private URL fi
     globalThis.fetch = async url => { calls.push(String(url)); return { ok: true, json: async () => JSON.parse(readFileSync(url, 'utf8')) }; };
     const vi = await loadFriendTalkPack('vi');
     assert.equal(friendPackReady(vi), true); assert.notDeepEqual(vi, pack);
-    assert.deepEqual(await loadFriendTalkPack('ko'), pack); assert.equal(await loadFriendTalkPack('vi'), vi);
-    assert.equal(calls.length, 3);
-    assert.ok(calls[1].endsWith('/content/vi/_talk/friend-talk.json'));
-    assert.ok(calls[2].endsWith('/content/ko/_talk/friend-talk.json'));
+    // Korean also reads the result chart words (mock 2026-12-23-2200_result-friend).
+    const words = JSON.parse(readFileSync(new URL('../content/ko/_talk/friend-result.json', import.meta.url), 'utf8'));
+    assert.deepEqual(await loadFriendTalkPack('ko'), { ...words, ...pack }); assert.equal(await loadFriendTalkPack('vi'), vi);
+    assert.equal(calls.length, 5);
+    assert.ok(calls[2].endsWith('/content/vi/_talk/friend-talk.json'));
+    assert.ok(calls[3].endsWith('/content/ko/_talk/friend-talk.json'));
+    assert.ok(calls[4].endsWith('/content/ko/_talk/friend-result.json'));
     assert.ok(calls.every(url => !new URL(url).search));
   } finally { globalThis.fetch = original; _resetV2Cache(); }
 });

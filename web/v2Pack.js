@@ -98,7 +98,11 @@ export function loadTalkCardsPack(locale) {
 /** Friend chat in the screen language; answers never enter a URL. */
 export function loadFriendTalkPack(locale) {
   const lang = locale === 'vi' ? 'vi' : 'ko';
-  return cached(`${lang}/friendTalk`, new URL(`../content/${lang}/_talk/friend-talk.json`, import.meta.url));
+  const talk = cached(`${lang}/friendTalk`, new URL(`../content/${lang}/_talk/friend-talk.json`, import.meta.url));
+  if (lang === 'vi') return talk;
+  // Chart words of the result, Korean only. Without them the chat still runs and draws no chart.
+  const result = cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url));
+  return Promise.all([talk, result]).then(([words, extra]) => words && { ...extra, ...words });
 }
 
 /** Group chat in the screen language. Room data never enters the URL or cache key. */

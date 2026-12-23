@@ -4,6 +4,9 @@ import { toBand } from '../engine/score.js';
 import { hashSeed, rng } from '../engine/seed.js';
 import { dayIndex } from '../engine/element.js';
 
+/** A star-sign day takes turns: zodiac, then star signs (result-replan-1223.md: 24 December is a star-sign turn). */
+export const starTurn = when => Math.floor((dayIndex(when) + 1) / 5) % 2 !== 0;
+
 /** Two wordings of the same steps take turns by day. */
 const SETS = ['a', 'b'];
 export const friendSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
@@ -34,6 +37,7 @@ const DIRECTION_BANDS = ['good', 'smooth', 'neutral', 'caution', 'hard'];
 const MEANING_BANDS = { good: 'good', smooth: 'good', neutral: 'mid', mid: 'mid', caution: 'caution', hard: 'caution' };
 
 const PACK_KEYS = [
+  'fold.more', ...['wood', 'fire', 'earth', 'metal', 'water'].map(el => `element.${el}`),
   ...['kind', 'talk', 'guess', 'dice', 'keep'].map(step => `question.${step}`),
   ...FRIEND_KINDS.flatMap(kind => ['label', 'sub', 'echo', 'face1'].map(key => `kind.${kind}.${key}`)),
   ...TALK_LEVELS.flatMap(level => ['label', 'reply'].map(key => `talk.${level}.${key}`)),

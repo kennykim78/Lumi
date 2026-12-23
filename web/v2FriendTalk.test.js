@@ -15,6 +15,8 @@ import { pairDeckId } from '../engine/tarot2/spread.js';
 import { renderV2CoupleSteps, coupleStepTexts, judgeCouple } from './screens/v2-couple-steps.js';
 import { mountFriendTalk } from './screens/v2-friend-talk.js';
 import { throwDice, friendScore, friendSet, diceFaces, friendKey } from './friendTalk.js';
+import { loadFriendTalkPack } from './v2Pack.js';
+import { resultBasis } from './resultBasis.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
 import { beforeVietnameseTalk } from '../tools/measure/0541-vietnamese-talk.mjs';
 
@@ -199,7 +201,7 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   act(root, 'keepOk').click(); root = await mount(); assert.equal(step(root), 'result');
   assert.deepEqual(saved().picks, picks); assert.deepEqual(saved().talk.dice, dice);
   const blocks = walk(chat(root)).filter(n => n.getAttribute('data-friend-block')).map(n => n.getAttribute('data-friend-block'));
-  assert.deepEqual(blocks, ['dice', 'scene', 'score', 'kept', 'messages', 'bToA', 'aToB', 'talk', 'match', 'today']);
+  assert.deepEqual(blocks, ['dice', 'scene', 'score', 'chart-elements', 'need', ...(stays(when) ? ['stair'] : []), 'why', 'kept', 'messages', 'arrows', 'bToA', 'aToB', 'talk', 'match', 'today']);
   assert.ok(chat(root).textContent.includes(disk('content/ko/_talk/friend-talk.json').disagree));
   const paired = judgeCouple(person, partner, when), rows = coupleStepTexts(disk('content/ko/_v2/step.json'), paired.relation, null, null, 'friend',
     { alt: disk('content/ko/_v2/couplealt.json'), pairId, date: when });
@@ -390,33 +392,109 @@ test('friend result in the mock order: dice, clouds, score, to-do; messages and 
   for (const id of ['new', 'ok', 'no', 'throw', 'keep-1', 'keepOk']) act(root, id).click();
   await flush(); await flush();   // the fold's title comes with the today pack
   const card = one(root, 'v2-friend-talk__card');
-  assert.deepEqual(card.children.slice(0, 5).map(n => n.getAttribute('data-friend-block')), ['dice', 'scene', 'score', 'kept', 'messages']);
+  assert.deepEqual(card.children.map(n => n.getAttribute('data-friend-block')).filter(key => ['dice', 'scene', 'score', 'kept', 'messages'].includes(key)),
+    ['dice', 'scene', 'score', 'kept', 'messages']);
   const dice = blockOf(card, 'dice').children;
   assert.deepEqual(dice.map(n => n.getAttribute('data-die')), ['kept', 'other']);
   assert.deepEqual(dice.map(n => n.children.length), [saved().talk.dice[1] + 1, saved().talk.dice[0] + 1]);
   assert.equal(walk(blockOf(card, 'scene')).filter(n => String(n.getAttribute('class')).includes('mascot--cloud')).length, 2);
-  // Words that are not approved are not in the pack, so nothing stands in their place.
-  assert.equal(walk(blockOf(card, 'scene')).filter(n => n.tag === 'h3').length, 0);
-  assert.equal(blockOf(card, 'why'), undefined);
-  const messages = blockOf(card, 'messages'), fold = card.children[5];
+  const messages = blockOf(card, 'messages'), fold = card.children.find(n => n.className === 'v2-friend-talk__fold');
   for (const [el, title] of [[messages, t('v2friendtalk.messages')], [fold, disk('content/ko/_talk/today-talk.json')['fold.more']]]) {
     assert.equal(el.tag, 'details'); assert.ok(!el.open);
     assert.equal(el.children[0].tag, 'summary'); assert.equal(el.children[0].textContent, title);
   }
   assert.ok(blockOf(fold, 'talk').textContent.startsWith(t('v2friendtalk.talkTitle')));
 });
-test('friend result: the big answer and the two reason lines appear only when the pack has them', async () => {
-  await env(); const paired = judgeCouple(person, partner, when);
-  setScene('couple', when, { talk: { step: 'result' } }, pairId, self);
-  const body = document.createElement('div');
-  mountFriendTalk({ body, steps: [], paired, labels: { me: '나', them: '지훈' }, pairId, when, self, onLegacy() {},
-    pack: { ...disk('content/ko/_talk/friend-talk.json'), 'result.big': 'BIG', 'why.first': 'FIRST', 'why.same': 'SAME' } });
-  assert.equal(blockOf(body, 'scene').textContent, 'BIG');
-  for (const part of ['FIRST', 'SAME', t('v2talk.why'), t('v2talk.unchanged')]) assert.ok(blockOf(body, 'why').textContent.includes(part), part);
-  assert.ok(blockOf(body, 'match') && blockOf(body, 'today'));
+// ORDERS 12-23 23:25: the mock's titles and sentences are approved as written; they draw only where true.
+const RESULT = () => disk('content/ko/_talk/friend-result.json');
+const CHART_BLOCKS = ['chart-saju', 'chart-elements', 'chart-numbers', 'arrows', 'chart-zodiac', 'chart-star', 'need', 'stair'];
+async function charts(date, { drop = [], edit, them = '지훈', talk = { step: 'result' } } = {}) {
+  await env(); const paired = judgeCouple(person, partner, date); edit?.(paired);
+  setScene('couple', date, { talk }, pairId, self);
+  const body = document.createElement('div'), pack = { ...disk('content/ko/_talk/friend-talk.json'), ...RESULT() };
+  for (const key of drop) delete pack[key];
+  mountFriendTalk({ body, steps: [], paired, labels: { me: '나', them }, pairId, when: date, self, onLegacy() {}, pack });
+  const card = one(body, 'v2-friend-talk__card');
+  const drawn = walk(card).map(n => n.getAttribute('data-friend-block')).filter(key => CHART_BLOCKS.includes(key));
+  const svg = key => walk(blockOf(body, key)).map(n => n.innerHTML || '').join('');
+  return { body, card, paired, drawn, svg };
+}
+const DAYS = Array.from({ length: 80 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10));
+const flowOf = date => judgeCouple(person, partner, date).relation.flowStep;
+const dayWith = (basis, test = () => true) => DAYS.find(date => resultBasis(date, 'friend') === basis && test(date));
+const stays = date => flowOf(date).from === flowOf(date).to;
+const enough = p => [p.relation.natal.aToB, p.relation.natal.bToA].every(s => s.count * 2 >= s.total);
+
+test('friend result words: the approved mock sentences are in the pack and pass the copy check', async () => {
+  const words = RESULT();
+  for (const sentence of ['서로에게 필요한 기운을 두 사람이 가지고 있어요.', '두 사람의 오행', '필요한 기운을 상대가 얼마나 가졌나요',
+    '두 사람 모두 상대에게 필요한 기운을 절반 이상 가지고 있어요.', '서로에게 주는 기운', '화살표가 굵을수록 주는 기운이 커요.',
+    '오늘은 두 사람의 오행을 먼저 보는 날이에요.', '주사위를 바꾸어 남겨도 두 사람의 점수와 그래프는 바뀌지 않아요.', '시작하기']) {
+    assert.ok(Object.values(words).includes(sentence), sentence);
+  }
+  // Endings, length and the word list are the repository copy check's job (tools/copy-plain.mjs).
+  for (const [key, value] of Object.entries(words)) assert.doesNotMatch(value, /\}(?:은|는|이|가|을|를|과|와)|·/, key);
+  const merged = await (async () => { await env(); return loadFriendTalkPack('ko'); })();
+  for (const key of Object.keys(words)) assert.equal(merged[key], words[key], key);
 });
-test('friend result: without the fold sentence the rest of the reading stays open', async () => {
-  await env({ locale: 'vi' }); const root = await mount(); act(root, 'seeNow').click(); await flush(); await flush();
-  assert.equal(walk(chat(root)).filter(n => n.tag === 'details').length, 1);
-  assert.ok(blockOf(root, 'match') && blockOf(root, 'today'));
+test('friend charts: the elements day draws the answer, wheels, cells, stair, arrows, reasons and tag', async () => {
+  const date = dayWith('elements', d => stays(d));
+  const { body, card, paired, drawn, svg } = await charts(date);
+  assert.deepEqual(drawn, ['chart-elements', 'need', 'stair', 'arrows']);
+  assert.equal(blockOf(body, 'scene').textContent, enough(paired) ? RESULT()['result.big'] : '');
+  const line = blockOf(body, 'chart-elements').textContent;
+  assert.match(line, /나는 .+(이|가) 가장 많고, 지훈 님은 .+(이|가) 많아요\./);
+  assert.ok(blockOf(body, 'stair').textContent.startsWith('오늘의 움직임, 내가 지훈에게'));
+  assert.match(blockOf(body, 'stair').textContent, /내가 지훈 님에게 주는 기운은 오늘도 (어려움|주의|보통|순조|좋음) 칸에 그대로 있어요\./);
+  const need = blockOf(body, 'need').textContent;
+  assert.match(need, new RegExp(`지훈이 ${paired.relation.natal.aToB.count}칸 가지고 있어요`));
+  assert.match(need, new RegExp(`내가 ${paired.relation.natal.bToA.count}칸 가지고 있어요`));
+  assert.match(need, /나에게 필요한 (나무와|불과|흙과|금속과|물과) /);
+  assert.equal(need.includes(RESULT()['need.both']), enough(paired));
+  assert.ok(svg('arrows').includes('지훈이 나에게 ') && svg('arrows').includes('내가 지훈에게 '), svg('arrows'));
+  const why = blockOf(body, 'why').textContent;
+  for (const key of ['why.first.elements', 'why.same']) assert.ok(why.includes(RESULT()[key]), key);
+  assert.ok(blockOf(body, 'kept').textContent.includes('시작하기'));
+  const fold = walk(card).find(n => n.className === 'v2-friend-talk__fold');
+  assert.equal(fold.children[1].children[0].getAttribute('data-friend-block'), 'arrows');
+});
+test('friend charts: a sentence that would be false is left out', async () => {
+  // The step moved: the mock words only say that it stayed.
+  const moved = dayWith('elements', d => !stays(d));
+  assert.deepEqual((await charts(moved)).drawn, ['chart-elements', 'need', 'arrows'], moved);
+  // Less than half on one side: neither the big answer nor the both-sides line.
+  const date = dayWith('elements');
+  const short = await charts(date, { edit: p => { p.relation.natal.aToB = { ...p.relation.natal.aToB, count: 1 }; } });
+  assert.equal(blockOf(short.body, 'scene').textContent, '');
+  assert.ok(!blockOf(short.body, 'need').textContent.includes(RESULT()['need.both']));
+  // Other bases: no chart of theirs, no big answer, no first reason; need cells and arrows stay.
+  for (const basis of ['saju', 'numbers', 'star', 'monthYear']) {
+    const { body, drawn } = await charts(dayWith(basis, stays));
+    assert.deepEqual(drawn, basis === 'monthYear' ? ['arrows', 'need', 'stair'] : ['need', 'stair', 'arrows'], basis);
+    assert.equal(blockOf(body, 'scene').textContent, '', basis);
+    assert.ok(!blockOf(body, 'why').textContent.includes(t('v2talk.why')), basis);
+  }
+});
+test('friend charts: particles follow the name, a missing word or name leaves the block out', async () => {
+  const date = dayWith('elements', stays);
+  assert.match(blockOf((await charts(date, { them: '준호' })).body, 'need').textContent, /준호가 \d칸/);
+  assert.deepEqual((await charts(date, { drop: ['need.count'] })).drawn, ['chart-elements', 'stair', 'arrows']);
+  await env(); const placeholder = t('v2steps.namePlaceholder');
+  const nameless = await charts(date, { them: placeholder });
+  assert.deepEqual(nameless.drawn, []);
+});
+
+// Mock 2026-12-23-2200_result-friend: cream-yellow result dice, a gap above the first message, flat zodiac circles.
+test('friend result: dice colours, message gap and zodiac circles follow the mock through tokens', async () => {
+  const tokens = readFileSync(new URL('../public/assets/tokens.css', import.meta.url), 'utf8');
+  for (const [name, value] of [['face', 'FFF6E8'], ['shade', 'F6DDB8'], ['edge', 'DDB78A']]) assert.match(tokens, new RegExp(`--v2-die-${name}:\\s*#${value};`));
+  await env(); const root = await mount(); act(root, 'seeNow').click();
+  const style = walk(chat(root)).find(n => n.tag === 'style').textContent;
+  const rule = selector => style.split('\n').find(l => l.startsWith(selector + ' {')) || '';
+  const die = rule('.v2-friend-talk__result .v2-friend-talk__pip');
+  assert.match(die, /linear-gradient\(150deg, var\(--v2-die-face\), var\(--v2-die-shade\)\)/);
+  assert.match(die, /box-shadow:0 5px 0 var\(--v2-die-edge\);/);
+  assert.match(rule('.v2-friend-talk__block[data-friend-block="messages"] .v2-friend-talk__choices'), /margin-top:/);
+  assert.match(rule('.v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac'), /box-shadow:none;/);
+  assert.match(rule('.v2-friend-talk .v2-relationship-result__person > .t-label'), /font-weight:400;/);
 });
