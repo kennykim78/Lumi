@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lanes1224, lanes1224Hash, beforeLanes1224, beforeLoader1223 } from './0555-lanes-1224.mjs';
 import { beforeWire1224 } from './0554-wire-1224.mjs';
+import { beforeCopy1224 } from './0556-copy-mocks-1224.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeCopy1224(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n')); // 0556 is reversed first
 
 test('0555 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(lanes1224.rows)) {

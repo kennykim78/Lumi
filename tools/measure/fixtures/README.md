@@ -208,3 +208,5 @@
 | `0552-merge-1223.json` | `0552-merge-1223.mjs` | before/after source hashes and [current, before] blocks for the 12/23 evening lane merge | diff of merged files (0551 reversed) against 3a23de93, LF | `0552-merge-1223.test.mjs` |
 | `0553-late-1223.json` | `0553-late-1223.mjs` | before/after source hashes and [current, before] blocks for the 12/23 commits after the evening merge | diff of HEAD files against fac895a2, LF | `0553-late-1223.test.mjs` |
 | `0554-wire-1224.json` | `0554-wire-1224.mjs` | before/after source hashes and [current, before] blocks for the decide/focus chat wiring | diff of the wiring commit, LF | `0554-wire-1224.test.mjs` |
+| `0555-lanes-1224.json` | `0555-lanes-1224.mjs` | before/after source hashes and [current, before] blocks for the 12/24 lane commits, plus one loader gap | diff of the lane merges, LF | `0555-lanes-1224.test.mjs` |
+| `0556-copy-mocks-1224.json` | `0556-copy-mocks-1224.mjs` | before/after hashes and the [current, before] exception-list block for sentences drawn in approved mocks | diff of `tools/copy-plain.baseline.json`, LF | `0556-copy-mocks-1224.test.mjs` |

@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeCopy1224 } from './0556-copy-mocks-1224.mjs';
 
 export const lanes1224Hash = source => createHash('sha256').update(source).digest('hex');
 export const lanes1224 = JSON.parse(readFileSync(new URL('./fixtures/0555-lanes-1224.json', import.meta.url), 'utf8'));
@@ -43,6 +44,7 @@ export function beforeLoader1223(file, source) {
 }
 
 export function beforeLanes1224(file, source) {
+  source = beforeCopy1224(file, source); // 0556 (newer layer) is reversed first.
   const row = lanes1224.rows[file];
   if (!row) return source;
   if (typeof source === 'string') {
@@ -51,7 +53,7 @@ export function beforeLanes1224(file, source) {
     return apply(row, text) ?? source;
   }
   if (!file.endsWith('.json')) return source;
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = beforeCopy1224(file, lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8')));
   if (lanes1224Hash(current) !== row.after) return source;
   return reverse(source, JSON.parse(current), JSON.parse(apply(row, current)));
 }

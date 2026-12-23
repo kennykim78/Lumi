@@ -157,6 +157,9 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
   // Every other exception is listed one by one with the record it rests on; a new one has to be added here too.
   const mock = 'Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations';
   const drawn = 'Drawn in approved-mocks 2200_result-today.html; Kenny 12/23 23:2x item 2';
+  const stage6 = 'Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock';
+  const week = 'Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock';
+  const air = 'Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock';
   assert.deepEqual(exceptions.filter(e => e.file !== file).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]), [
     ['friend-result.json', '/result.big', 'metaphor', mock],
     ['friend-result.json', '/need.title', 'metaphor', mock],
@@ -165,6 +168,25 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['friend-result.json', '/arrows.title', 'metaphor', mock],
     ['friend-result.json', '/arrows.line', 'metaphor', mock],
     ['today-talk.json', '/chart.week.say', 'length', drawn],
+    ['collab-talk.json', '/opening', 'metaphor', stage6],
+    ['coworker-talk.json', '/question.rel', 'metaphor', stage6],
+    ['decide-talk.json', '/chart.week.say', 'length', week],
+    ['focus-talk.json', '/chart.week.say', 'length', week],
+    ['project-talk.json', '/question.stage', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.go.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.go.0', 'metaphor', stage6],
+    ['schoolmate-talk.json', '/note.near.go.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.go.2', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.wait.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.wait.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.near.wait.2', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.go.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.go.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.go.2', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.wait.0', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.wait.1', 'ending', stage6],
+    ['schoolmate-talk.json', '/note.far.wait.2', 'ending', stage6],
+    ['today-talk.json', '/chart.star.air', 'metaphor', air],
   ]);
   for (const e of exceptions) {
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text), true);
