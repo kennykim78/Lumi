@@ -222,9 +222,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
       return top ? [top.aId, top.bId].map(memberId => people.findIndex(p => p.id === memberId)) : null;
     };
     /** Opens one game with the shared ending plugged into it. */
-    const play = (openGame, own) => setup => {
+    const play = (openGame, own, uses = []) => setup => {
       loadAllSheets(document); // asks again for one that failed
-      const key = JSON.stringify([setup.phones, setup.order, setup.mood, setup.close]);
+      const key = JSON.stringify([setup.phones, setup.order, ...uses.map(option => setup[option])]);
       const last = kept[openGame.name];
       if (last?.key === key && last.game.reopen()) {
         useSheet(last.sheet);
@@ -262,7 +262,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         games.bomb ??= play(openBomb, setup => ({
           pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
           muted: bombMuted, onMute: value => { bombMuted = value; },
-        }));
+        }), ['close']);
       }
       if (nunchiPack && parts) games.noticeCard ??= play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));
       if (gaugePack && parts) games.mindGauge ??= play(openGauge, setup => ({ pack: gaugePack, parts, onDecide: decide(setup) }));
@@ -270,11 +270,11 @@ export function playEntry({ slot, room, flags, onInvite }) {
         games.decide ??= play(openTogether, () => ({ pack: togetherPack, words: togetherWords, parts }));
       }
       if (mindPack && parts) {
-        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));
+        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }), ['mood']);
       }
       if (mafiaPack && parts) games.mafia ??= play(openMafia, () => ({ pack: mafiaPack, parts }));
       if (idealPack && parts) {
-        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));
+        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }), ['close']);
       }
       if (boxPack && parts) {
         games.surpriseBox ??= play(openSurpriseBox, setup => ({ pack: boxPack, parts, onDecide: decide(setup) }));

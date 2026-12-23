@@ -462,8 +462,15 @@ test('flag on: guess my mind is played by two, and its gathered page opens what 
   if (process.env.LUMI_PLAY_SHOTS) await page.screenshot({ path: `${process.env.LUMI_PLAY_SHOTS}/156.png`, fullPage: true });
   await tap(page, '이어서 할 일을 정할게요');
   await page.locator('.play-root button', { hasText: '네 장을 뽑을게요!' }).waitFor();
+  // Paused here, it is still there when it is opened from the list.
+  await tap(page, '네 장을 뽑을게요!');
+  await page.click('.play-root .back');
+  const again = page.locator('.play-root button', { hasText: '하던 놀이를 이어서 할게요' });
+  await again.waitFor();
   await page.click('.play-root .back');
   await page.locator('.play-root .games').first().waitFor();
+  await tap(page, '같이 할 일 정하기');
+  await again.waitFor();
   assert.deepEqual(s.errors, []);
 });
 
