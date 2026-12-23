@@ -35,7 +35,7 @@ const STYLES = `${ART_ROCK}
 .talk-weave svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .talk-weave__col { display:flex; flex-direction:column; gap:10px; position:relative; }
 .talk-weave__col[data-side="yours"] { grid-column:3; }
-.talk .talk-knot { display:flex; align-items:center; justify-content:center; min-height:52px; border:2px solid var(--knot); border-radius:999px; background:var(--color-surface); padding:0 4px; font-weight:500; }
+.talk .talk-knot { display:flex; align-items:center; justify-content:center; min-height:52px; border:2px solid var(--knot); border-radius:999px; background:var(--color-surface); padding:0 4px; font-size:16px; font-weight:500; }
 .talk .talk-knot[aria-pressed="true"] { outline:0; background:var(--knot); color:var(--on-knot); }
 .talk .talk-knot:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
 .talk .talk-knot:disabled { cursor:default; }

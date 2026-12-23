@@ -38,7 +38,8 @@ const STYLES = `${ART_ROCK}
 .talk-dice__pair .talk-die[data-kept] { width:104px; height:104px; padding:18px; border-radius:26px; }
 .talk-dice__pair .talk-die i { width:10px; height:10px; background:var(--mascot-heart-ink); }
 .talk-dice__pair .talk-die[data-kept] i { width:14px; height:14px; }
-.talk-dice__result b { font-weight:600; }
+.talk-dice__result b { font-weight:600; font-size:16px; }
+@media (prefers-reduced-motion:no-preference) { .talk-dice__pair .talk-die:not([data-kept]) { animation:art-rock 4s ease-in-out infinite; } }
 @media (max-width:300px) {
   .talk-dice__tray { gap:16px; }
   .talk-dice__kept { gap:12px; padding:0; }
@@ -143,7 +144,8 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
     const art = text('', 'talk-dice__result', 'div'); art.setAttribute('role', 'img');
     art.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n, what) }));
     const pair = text('', 'talk-dice__pair', 'div');
-    for (const face of dice) {
+    // The kept die always comes first.
+    for (const face of [n, ...dice.filter(other => other !== n)]) {
       const die = dieArt(face);
       if (face !== n) { pair.appendChild(die); continue; }
       die.setAttribute('data-kept', ''); pair.appendChild(rock(die));
