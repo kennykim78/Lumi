@@ -2,7 +2,7 @@ import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
-import { TALK_TONES, TALK_TOPICS, restoreTalk, sizeLevel, talkRules, todayToolOpened, todayTodo } from '../todayTalk.js';
+import { TALK_TONES, TALK_TOPICS, chartSentence, restoreTalk, sizeLevel, talkRules, todayToolOpened, todayTodo } from '../todayTalk.js';
 import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
@@ -172,6 +172,7 @@ const STYLES = `
 .v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"], .v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
 .v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding-left:11px; padding-right:11px; }
 .v2-talk__figure > svg { display:block; max-width:100%; margin:0 auto; }
+.v2-talk .v2-talk__chart-say { margin-top:8px; }
 .v2-talk__result [data-block="size"] { background:var(--situation-bond); }
 .v2-talk__result [data-block="obstacle"] { background:var(--situation-date); }
 .v2-talk__result [data-block="todo"] { background:var(--token-mid-bg); }
@@ -431,6 +432,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const block = line('', 'v2-talk__block', 'div'); block.setAttribute('data-block', name); block.setAttribute('data-chart', id);
     block.appendChild(line(title, 't-h2', 'h2'));
     const figure = line('', 'v2-talk__figure', 'div'); figure.innerHTML = markup; block.appendChild(figure);
+    const say = chartSentence(id, data);
+    if (say && has(say.key)) block.appendChild(line(copy(say.key, say.values), 'v2-talk__chart-say'));
     return block;
   }
   // Scores need a birth date: the four places stay empty, with the reason and the way to fill them.

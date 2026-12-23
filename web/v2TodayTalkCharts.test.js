@@ -1,4 +1,4 @@
-// Charts of the birth-date result. The chart words are not approved yet, so these tests add fixture words.
+// Charts of the birth-date result. Only the words of the approved mock are in the pack; fixture words cover the rest.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
@@ -11,7 +11,7 @@ import { stampOf } from './selfStamp.js';
 import { judgeToday } from '../engine/judge.js';
 import { RESULT_BASES, resultBasis } from './resultBasis.js';
 import { shiftDate } from './datePaging.js';
-import { todayChartData } from './todayTalk.js';
+import { chartSentence, todayChartData } from './todayTalk.js';
 
 const person = { birth: '1990-05-17', hour: 10 }, self = stampOf(person, person.cal);
 const WORDS = Object.fromEntries(['saju.title', 'saju.stem', 'saju.branch', 'end.caution', 'end.good', 'week.title',
@@ -30,7 +30,9 @@ async function mount(when, words) {
   globalThis.fetch = async (url, ...rest) => {
     const response = await original(url, ...rest);
     if (!String(url).includes('today-talk.json')) return response;
-    const pack = { ...await response.json(), ...words };
+    // null keeps the real pack; otherwise the real chart words are replaced by the given ones.
+    const real = Object.entries(await response.json()).filter(([key]) => words === null || !key.startsWith('chart.'));
+    const pack = { ...Object.fromEntries(real), ...words };
     return { ok: true, status: 200, json: async () => pack };
   };
   setScene('today', when, { talk: { step: 'topic' } }, null, self);
@@ -46,6 +48,39 @@ test('without the pack words no chart block is drawn', async () => {
     assert.ok(block(root, 'timeline'), 'the result is shown');
     for (const name of ['basis', 'week', 'span']) assert.equal(block(root, name), null, `${id}: ${name}`);
   }
+});
+
+test('the real pack draws only the blocks of the approved mock', async () => {
+  for (const id of RESULT_BASES) {
+    const root = await mount(dayOf(id), null);
+    assert.equal(Boolean(block(root, 'basis')), ['saju', 'monthYear'].includes(id), id);
+    assert.ok(block(root, 'week') && block(root, 'span'), id);
+  }
+});
+
+test('the mock day shows the three mock sentences; other data shows none', () => {
+  const mock = { birth: '1988-07-02' }, when = '2026-12-26';
+  const dates = [0, 1, 2, 3, 4, 5, 6].map(n => shiftDate(when, n));
+  const trace = judgeToday({ ...mock, when }, {});
+  const data = todayChartData(mock.birth, when, trace,
+    dates.map(date => ({ date, favor: judgeToday({ ...mock, when: date }, {}).today.favor })));
+  assert.deepEqual(chartSentence('saju', data), { key: 'chart.saju.say', values: {} });
+  assert.deepEqual(chartSentence('week', data), { key: 'chart.week.say', values: { good: '29', care: '27' } });
+  assert.deepEqual(chartSentence('span', data), { key: 'chart.span.say', values: {} });
+  const day = (stemValue, branchValue, band) => ({ day: { value: stemValue + branchValue, band, why: { stemValue, branchValue } } });
+  assert.equal(chartSentence('saju', day(0, 0, 'neutral')), null);
+  assert.equal(chartSentence('saju', day(2, -1, 'smooth')), null);
+  assert.equal(chartSentence('saju', { day: null }), null);
+  const week = values => ({ week: values.map((value, i) => ({ date: dates[i], value })) });
+  assert.equal(chartSentence('week', week([3, 3, -1, 0, 0, 0, 0])), null, 'two best days');
+  assert.equal(chartSentence('week', week([3, -2, -2, 0, 0, 0, 0])), null, 'two worst days');
+  assert.equal(chartSentence('week', week([3, 1, 0, 0, 0, 0, 0])), null, 'no day to be careful');
+  assert.equal(chartSentence('week', week([0, -1, 0, 0, 0, 0, 0])), null, 'no helpful day');
+  assert.equal(chartSentence('week', week([3, -1, null, 0, 0, 0, 0])), null, 'a day without a value');
+  for (const [year, month] of [['good', 'caution'], ['smooth', 'hard'], ['smooth', 'neutral'], [null, 'caution']]) {
+    assert.equal(chartSentence('span', { year: year && { band: year }, month: { band: month } }), null, `${year}/${month}`);
+  }
+  assert.equal(chartSentence('elements', data), null);
 });
 
 test('each basis puts its own chart in the first place and keeps the week and the fold bars', async () => {

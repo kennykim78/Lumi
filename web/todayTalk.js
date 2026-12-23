@@ -79,6 +79,37 @@ export function todayChartData(birth, when, trace, week) {
   };
 }
 
+/**
+ * The sentence under a chart. The approved mock wrote one for one set of values, so it is shown only when
+ * it is literally true for the data; every other case has no sentence (null).
+ * @param {string} id chart id
+ * @param {ReturnType<typeof todayChartData>} data
+ * @returns {{key:string, values:object}|null}
+ */
+export function chartSentence(id, data) {
+  if (id === 'saju') {
+    // "Helpful and worrying are the same size, they add to 0, so today is normal."
+    const { day } = data;
+    const equal = day?.why.stemValue && day.why.stemValue + day.why.branchValue === 0;
+    return equal && day.value === 0 && day.band === 'neutral' ? { key: 'chart.saju.say', values: {} } : null;
+  }
+  if (id === 'week') {
+    // "One day has the most helpful, one day the most worrying": each must be a single day.
+    const values = data.week.map(day => day.value);
+    if (!values.every(Number.isFinite)) return null;
+    const only = (value) => values.filter(other => other === value).length === 1;
+    const high = Math.max(...values), low = Math.min(...values);
+    if (!(high > 0 && low < 0 && only(high) && only(low))) return null;
+    const dayNumberOf = value => String(Number(data.week[values.indexOf(value)].date.slice(8)));
+    return { key: 'chart.week.say', values: { good: dayNumberOf(high), care: dayNumberOf(low) } };
+  }
+  if (id === 'span' || id === 'monthYear') {
+    // "This year as a whole is rather smooth; be a little careful this month."
+    return data.year?.band === 'smooth' && data.month?.band === 'caution' ? { key: 'chart.span.say', values: {} } : null;
+  }
+  return null;
+}
+
 /** One thing to try is shown; which of the card's three is not decided yet, so it is the first. */
 export function todayTodo(labels) {
   return labels[0];
