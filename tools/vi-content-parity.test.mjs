@@ -10,7 +10,7 @@ const list = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).fla
     : entry.name.endsWith('.json') ? [dir + entry.name] : []);
 const allPacks = locale => list(locale + '/').map(path => path.slice(locale.length + 1)).sort();
 // Vietnam paused by Kenny 12/22; remove entries on resume.
-const KO_ONLY = ['_talk/couple-start.json', '_talk/exam-talk.json', '_talk/frame-talk.json', '_talk/today-cards.json', '_talk/lover-talk.json', '_talk/present-talk.json', '_talk/friend-result.json'];
+const KO_ONLY = ['_talk/couple-start.json', '_talk/exam-talk.json', '_talk/frame-talk.json', '_talk/today-cards.json', '_talk/lover-talk.json', '_talk/present-talk.json', '_talk/friend-result.json', '_talk/decide-talk.json', '_talk/focus-talk.json'];
 // Group play packs are shown in Korean only; the whole folder is Korean-only.
 const packs = locale => allPacks(locale).filter(name => !KO_ONLY.includes(name) && !name.startsWith('_play/'));
 const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
@@ -25,7 +25,8 @@ const KNOWN_GAPS = {
   'scenario.json': 13,
   // Day-rotation wordings (.w2/.w3) added in ko only; vi falls back to the base key.
   // Plus 15 approved-mock lines (sizeSay, sizeEcho, sizeDay, auto, fold): vi keeps the old screen.
-  '_talk/today-talk.json': 137,
+  // Plus 14 result chart lines (13 chart.* and why.saju), ko only; Vietnam paused 12/22.
+  '_talk/today-talk.json': 151,
 };
 // Places where Korean characters are expected: machine values, a placeholder name,
 // and the legal sections that still wait for translation.

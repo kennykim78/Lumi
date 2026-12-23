@@ -140,7 +140,10 @@
     {"file": "content/ko/_talk/friend-result.json", "key": "/need.both", "rule": "metaphor", "text": "두 사람 모두 상대에게 필요한 기운을 절반 이상 가지고 있어요.", "source": "Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations"},
     {"file": "content/ko/_talk/friend-result.json", "key": "/stair.line.same", "rule": "metaphor", "text": "내가 {them} 님에게 주는 기운은 오늘도 {step} 칸에 그대로 있어요.", "source": "Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations"},
     {"file": "content/ko/_talk/friend-result.json", "key": "/arrows.title", "rule": "metaphor", "text": "서로에게 주는 기운", "source": "Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations"},
-    {"file": "content/ko/_talk/friend-result.json", "key": "/arrows.line", "rule": "metaphor", "text": "화살표가 굵을수록 주는 기운이 커요.", "source": "Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations"}
+    {"file": "content/ko/_talk/friend-result.json", "key": "/arrows.line", "rule": "metaphor", "text": "화살표가 굵을수록 주는 기운이 커요.", "source": "Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations"},
+    {"file": "content/ko/_talk/today-talk.json", "key": "/chart.week.say", "rule": "length", "text": "{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.", "source": "Drawn in approved-mocks 2200_result-today.html; Kenny 12/23 23:2x item 2"},
+    {"file": "content/ko/_talk/decide-talk.json", "key": "/opening", "rule": "metaphor", "text": "오늘은 오후로 갈수록 기운이 조금씩 오르는 날이에요. 지금 마음에 걸리는 게 있으면 같이 봐요.", "source": "Drawn in approved-mocks 2203_mock-stage6.html (HELLO); Kenny 12/24 00:00 implement recommendations"},
+    {"file": "content/ko/_talk/focus-talk.json", "key": "/opening", "rule": "metaphor", "text": "오늘은 오후로 갈수록 기운이 조금씩 오르는 날이에요. 지금 마음에 걸리는 게 있으면 같이 봐요.", "source": "Drawn in approved-mocks 2203_mock-stage6.html (HELLO); Kenny 12/24 00:00 implement recommendations"}
   ],
   "strict": [
     {

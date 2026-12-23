@@ -93,6 +93,9 @@ const DEFAULT_FLAGS = Object.freeze({
   v2PresentTalk: false,
   v2ExamTalk: false,
   v2LoverTalk: false,
+  // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.
+  v2DecideTalk: false,
+  v2FocusTalk: false,
   /* ★2026-11-13(판정 `0428 §5` R5 · 장 09 §2-g) — v2 오늘 면 **다시 열기**(회수 · 주간 · 30일 · 판 RC33-W 23a~23c).
    *   **코드 기본 false**(설정 미로드 폴백) · 국가 설정 kr = true(2026-11-21 Kenny 「고지 없이 켜기」 · ○△× 는 기기 안 저장 · legal.json 손 안 댐) · vn = false(vi 값 `[VI-TODO]` 번역 전) — 되돌리기 = kr 의 이 키를 false.
    *   꺼지면 DOM 0 · journal 쓰기 0. 닿는 길 = v2 오늘 면뿐(옛 ritual 갈래 · 회사 3b · 생일 폼 0). */

@@ -1,0 +1,46 @@
+{
+ "rows": {
+  "web/app.js": {
+   "before": "43b415079683e9a9b4f15fd92e86a32f7d63e1a9a1b3ea57e71c70459e75dcbf",
+   "after": "9e390eb1317be266475406926c4240e4b7753f7b824a8be3b044ec01abce5e4d",
+   "reverse": [
+    [
+     "import { mountDecideTalk } from './screens/v2-decide-talk.js';\nimport { mountFocusTalk } from './screens/v2-focus-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack } from './v2Pack.js';\n",
+     "import { loadPresentTalkPack, loadExamTalkPack, loadFrameTalkPack } from './v2Pack.js';\n"
+    ],
+    [
+     "  // Presentation, exam, decision and focus chats (Korean only) stand in for the drawer result.\n",
+     "  // Presentation and exam chats (Korean only) stand in for the drawer result.\n"
+    ],
+    [
+     "    v2DecideTalk: { load: loadDecideTalkPack, mount: mountDecideTalk },\n    v2FocusTalk: { load: loadFocusTalkPack, mount: mountFocusTalk },\n  };\n  const DRAWER_TALKS = { present: 'v2PresentTalk', decide: 'v2DecideTalk', focus: 'v2FocusTalk' };\n",
+     "  };\n"
+    ],
+    [
+     "          const talk = mode === 'school' ? 'v2ExamTalk' : DRAWER_TALKS[tags[0]];\n",
+     "          const talk = mode === 'school' ? 'v2ExamTalk' : tags[0] === 'present' ? 'v2PresentTalk' : null;\n"
+    ]
+   ]
+  },
+  "web/flags.js": {
+   "before": "0a63d80dfa7c8abb84d7296b43ed4d50c1f1b29f0bd30df04a6118ef7999af7a",
+   "after": "3bc291daf00f849528283c13004ce8f3a67db7302ce6bae60bdf9a265dd71339",
+   "reverse": [
+    [
+     "  // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.\n  v2DecideTalk: false,\n  v2FocusTalk: false,\n",
+     ""
+    ]
+   ]
+  },
+  "web/v2Pack.js": {
+   "before": "d842535de9f63a4e03b740ba8e6919f2a632057bcf2305b0e9f06e1aa1f52b9f",
+   "after": "145063acdfeaafbd993f0dafc17f10d9d24f60245bb4a36a07cba4b7ffe60ee5",
+   "reverse": [
+    [
+     "export function loadDecideTalkPack() {\n  return cached('ko/decideTalk', new URL('../content/ko/_talk/decide-talk.json', import.meta.url));\n}\n\nexport function loadFocusTalkPack() {\n  return cached('ko/focusTalk', new URL('../content/ko/_talk/focus-talk.json', import.meta.url));\n}\n\n",
+     ""
+    ]
+   ]
+  }
+ }
+}
