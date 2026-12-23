@@ -9,6 +9,10 @@ const LOCK = '<svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"
   + '<path fill="none" stroke="var(--mascot-moon-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 22v-6q0-9 9-9t9 9v6"/>'
   + '<rect x="9" y="21" width="30" height="22" rx="6" fill="var(--wood)"/>'
   + '<path fill="none" stroke="var(--mascot-sun-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M24 29v5"/></svg>';
+/* The footsteps beside the thing to do today, as drawn in the gathered pages of the mockup. */
+const STEPS = '<svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><g fill="var(--mascot-cloud-ink)">'
+  + '<ellipse cx="16" cy="29" rx="6" ry="9" transform="rotate(-10 16 29)"/><ellipse cx="17" cy="42" rx="4" ry="3.500"/>'
+  + '<ellipse cx="32" cy="13" rx="6" ry="9" transform="rotate(10 32 13)"/><ellipse cx="31" cy="26" rx="4" ry="3.500"/></g></svg>';
 
 /**
  * @param {object} options
@@ -206,7 +210,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
   function fortuneBox(seat) {
     const { line, action, color, number } = people[seat].fortune;
     const box = add(boxOf(daySun(), 'box.fortune'), el('p', 'say', line));
-    const todo = add(el('li'), drawn('span', 'pic', prop('askDoor', { width: 44, height: 44 })),
+    const todo = add(el('li'), drawn('span', 'pic', STEPS),
       add(el('span'), el('small', '', t('fortune.do')), el('strong', '', action)));
     add(box, add(el('ul', 'rows'), todo));
     if (color !== null && number !== null) {
