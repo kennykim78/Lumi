@@ -276,6 +276,15 @@ export function listPeople() {
   return readAll().slice();
 }
 
+/** The stored relation of the entry `savePerson` would merge into, else 'friend'. */
+export function savedRelationOf(nickname, birth) {
+  const list = readAll();
+  const name = String(nickname || '');
+  const hit = list.find((p) => p.birth === birth && (p.nickname || '') === name)
+    || (name && list.find((p) => p.birth === birth && (p.pastNames || []).includes(name)));
+  return (hit && hit.relation) || 'friend';
+}
+
 /**
  * 사람 저장(공유·사용의 부산물 append). 동일 nickname+birth 는 멱등 병합
  * (기존 id 유지, relation 만 갱신). 로컬 우선 성공 후 best-effort 서버 백업(throw 0).

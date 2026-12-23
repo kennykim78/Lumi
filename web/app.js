@@ -125,7 +125,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';
@@ -3366,14 +3366,14 @@ function personRelationOptions() {
  * @param {string} [situation] W5-4 저장이 발생한 카테고리(귀속 계측 · 구조값만·PII 아님)
  * @returns {HTMLElement}
  */
-function saveRowFor(person, origin = 'result', situation = '') {
+function saveRowFor(person, origin = 'result', situation = '', relationNow = 'friend') {
   return SavePersonRow({
     person,
     saveLabel: t('save.person'),
     savedLabel: t('save.saved'),
     relationLabel: t('save.relationLabel'),
     relationOptions: personRelationOptions(),
-    defaultRelation: 'friend',
+    defaultRelation: relationNow,
     onSave: (relation) => {
       // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.
       savePerson({ nickname: person.nickname, birth: person.birth, relation });
@@ -6753,7 +6753,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     for (const m of latestRoom.members || []) {
       if (m && m.birth && m.id !== latestRoom.hostId) {
         sawSavable = true;
-        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth, displayName: saveNames.get(m.id) }, 'party', 'party'));
+        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth, displayName: saveNames.get(m.id) }, 'party', 'party', savedRelationOf(m.nickname, m.birth))); // a saved partner stays a partner
       }
     }
 

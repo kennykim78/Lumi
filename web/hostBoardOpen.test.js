@@ -230,3 +230,18 @@ test('the waiting room back arrow leaves the room, and a new meetup is offered w
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('a saved partner on the board stays a partner', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.evaluate(() => localStorage.setItem('lumi:people', JSON.stringify([{ id: 'p1', nickname: '둘째', birth: '1995-03-15', relation: 'partner' }])));
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  const row = (name) => page.locator('.save-person-row', { hasText: name });
+  await row('둘째').waitFor({ state: 'attached' }); // the save section is folded on first view
+  assert.equal(await row('둘째').locator('select').inputValue(), 'partner');
+  assert.equal(await row('셋째').locator('select').inputValue(), 'friend');
+  await row('둘째').locator('button').dispatchEvent('click');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lumi:people'))[0].relation), 'partner');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
