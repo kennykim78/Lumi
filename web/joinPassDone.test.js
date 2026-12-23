@@ -129,6 +129,39 @@ test('"done" with a typed last person sends that person first; a bad date keeps 
   await ctx.close();
 });
 
+test('the next person number follows how many the room holds', async () => {
+  const post = (action, body) => fetch(`${base}/api/room.php?action=${action}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const room = await (await post('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '가람', kind: 'party' })).json();
+  await post('join', { roomId: room.roomId, birth: '1991-01-02', nickname: '나리' });
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(10000);
+  await page.addInitScript(() => {
+    for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
+    localStorage.setItem('lumi:lang', 'ko');
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.click('[data-mode="pass"]');
+  await page.getByText('(3번째 사람)').waitFor(); // two are already in the room
+  const send = async () => {
+    await page.fill('[data-role="birth"]', '19920304');
+    await page.fill('[data-role="nick"]', '두리');
+    await page.click('[data-act="join"]');
+    await page.waitForFunction(() => document.querySelector('[data-role="nick"]')?.value === ''
+      && document.querySelector('[data-act="pass-done"]')?.disabled === false);
+  };
+  await send();
+  await page.getByText('(4번째 사람)').waitFor();
+  await send(); // the same person again adds nobody
+  await page.getByText('(4번째 사람)').waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('switching the join mode keeps focus on the chosen button, both ways', async () => {
   const { ctx, page, errors, answer } = await submitHeld();
   answer((route) => route.continue());

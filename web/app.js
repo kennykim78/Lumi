@@ -6830,7 +6830,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));
       reconveneBtn.type = 'button';
       reconveneBtn.addEventListener('click', () =>
-        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id)
+        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))
       );
       children.push(reconveneBtn);
     }
