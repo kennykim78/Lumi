@@ -129,6 +129,25 @@ test('"done" with a typed last person sends that person first; a bad date keeps 
   await ctx.close();
 });
 
+test('the form stays locked until the next person\'s form is drawn', async () => {
+  const { ctx, page, errors, answer } = await submitHeld();
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route((url) => url.searchParams.get('action') === 'get', async (route) => { await held; await route.continue(); });
+  const read = page.waitForRequest((q) => q.url().includes('action=get'));
+  answer((route) => route.continue());
+  await read;
+  assert.equal(await page.locator(DONE).isDisabled(), true);
+  assert.equal(await page.locator('[data-act="join"]').isDisabled(), true);
+  assert.deepEqual(await modesOff(page), [true, true]);
+  release();
+  await page.getByText('(3번째 사람)').waitFor();
+  assert.equal(await page.inputValue('[data-role="nick"]'), '');
+  assert.equal(await page.locator(DONE).isEnabled(), true);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('the next person number follows how many the room holds', async () => {
   const post = (action, body) => fetch(`${base}/api/room.php?action=${action}`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),

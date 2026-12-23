@@ -1008,7 +1008,8 @@ function renderForm(root, roomId) {
             nickname: nickname || undefined,
           }).catch(() => ({ error: 'network' }));
         }
-        form.busy(false);
+        // Handing the phone on stays locked until the next person's form is drawn (the room is read first).
+        if (!(pass && !finish && !isError(res) && res?.roomId)) form.busy(false);
 
         /* ★★**방이 사라진 것은 폼 안의 빨간 줄로 끝날 일이 아니다**(0103 조건 3ⓑ).
          *   실측: 만료된 딥링크로 들어오면 폼이 **정상으로 보이고**, 생일을 넣고 누른 뒤에야
