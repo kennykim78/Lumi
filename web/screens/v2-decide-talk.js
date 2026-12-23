@@ -13,16 +13,16 @@ const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="decide"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
 .talk-env__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-env__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
-.talk .talk-env__row button, .talk .talk-env__big { border:0; background:none; border-radius:12px; }
+.talk .talk-env__row button, .talk .talk-env__big { border:0; background:none; border-radius:0; }
 .talk .talk-env__row button { padding:6px 0; font-size:13px; line-height:20px; }
 .talk .talk-env__row .talk-env { margin:0 auto 8px; }
 .talk-env { position:relative; display:block; width:100%; max-width:var(--w,120px); aspect-ratio:3/2; }
 .talk-env > * { position:absolute; display:block; left:0; right:0; }
 .talk-env__bk { inset:0; border-radius:8px; background:var(--talk-obj-line); }
-.talk-env__cd { left:6%; right:6%; bottom:6%; height:86%; display:grid; place-items:center; padding:6px 8px 40px; border:1px solid var(--talk-obj-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--talk-obj-lead); text-align:center; font-weight:600; font-size:15px; line-height:22px; transition:transform 620ms cubic-bezier(.3,.8,.3,1); }
+.talk-env__cd { left:6%; right:6%; bottom:6%; height:86%; display:grid; place-items:center; padding:6px 8px 40px; border:1px solid var(--talk-obj-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--fixed-surface-ink); text-align:center; font-weight:600; font-size:15px; line-height:22px; transition:transform 620ms cubic-bezier(.3,.8,.3,1); }
 .talk-env__fr { inset:0; border:1px solid var(--talk-obj-line); border-radius:8px; background:var(--talk-obj-sand); clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%); }
-.talk-env__fl { top:0; height:62%; background:color-mix(in srgb, var(--talk-obj-line) 45%, var(--talk-obj-sand)); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform 380ms ease-in; }
-.talk-env > .talk-env__se { left:50%; right:auto; top:56%; width:22%; aspect-ratio:1; transform:translate(-50%,-50%); border:2px solid var(--talk-obj-paper); border-radius:50%; background:var(--mascot-heart-body); transition:opacity 200ms; }
+.talk-env__fl { top:0; height:62%; background:color-mix(in srgb, var(--talk-obj-pencil) 9%, color-mix(in srgb, var(--talk-obj-line) 37%, var(--talk-obj-sand))); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform 380ms ease-in; }
+.talk-env > .talk-env__se { left:50%; right:auto; top:56%; width:22%; aspect-ratio:1; transform:translate(-50%,-50%); border:2px solid var(--fixed-surface-paper); border-radius:50%; background:var(--mascot-heart-body); transition:opacity 200ms; }
 .talk-env[data-open] .talk-env__fl { transform:rotateX(180deg); z-index:0; }
 .talk-env[data-open] .talk-env__se { opacity:0; }
 .talk-env[data-out] .talk-env__cd { transform:translateY(-58%); }
@@ -32,6 +32,14 @@ const STYLES = `${ART_ROCK}
   .talk-env__cd { font-size:14px; line-height:20px; padding-bottom:30px; }
   .talk .talk-env__big, .talk-env__top { max-width:200px; --w:200px; }
   .talk .talk-env__big[data-up], .talk-env__top { padding-top:88px; }
+}
+/* As drawn: the envelopes come in one after another, the hint and the skip button do not move, and nothing comes in again once the card is out. */
+.talk[data-talk-motion="in"] .talk__act > .talk-env__stage { animation:none; }
+.talk[data-talk-motion="in"] .talk__act:has(.talk-env__top) > *, .talk[data-talk-motion="in"] .talk__log:has(+ .talk__act .talk-env__top) > :last-child { animation:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .talk[data-talk-motion="in"] .talk-env__row button, .talk[data-talk-motion="in"] .talk-env__big { animation:talk-in 240ms ease-out both; }
+  .talk[data-talk-motion="in"] .talk-env__row button:nth-child(2) { animation-delay:80ms; }
+  .talk[data-talk-motion="in"] .talk-env__row button:nth-child(3) { animation-delay:160ms; }
 }
 @media (prefers-reduced-motion:reduce) { .talk-env__cd, .talk-env__fl, .talk-env__se, .talk .talk-env__big { transition:none; } }
 `;

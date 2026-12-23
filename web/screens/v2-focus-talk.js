@@ -20,6 +20,14 @@ const STYLES = `${ART_ROCK}
 .talk-glass__art { overflow:visible; transition:width 260ms ease-out, height 260ms ease-out; }
 .talk-glass__turn { display:block; }
 @media (max-width:300px) { .talk .talk-glass__sizes button { padding:10px 2px; font-size:13px; line-height:19px; } .talk-glass__sizes { gap:6px; } }
+/* As drawn: the sizes come in one after another, the rest does not move, and nothing comes in again once the sand has run. */
+.talk[data-talk-motion="in"] .talk__act > .talk-glass__stage { animation:none; }
+.talk[data-talk-motion="in"] .talk__act:has(.talk-glass__done) > *, .talk[data-talk-motion="in"] .talk__log:has(+ .talk__act .talk-glass__done) > :last-child { animation:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button { animation:talk-in 240ms ease-out both; }
+  .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button:nth-child(2) { animation-delay:60ms; }
+  .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button:nth-child(3) { animation-delay:120ms; }
+}
 @media (prefers-reduced-motion:reduce) { .talk-glass__art { transition:none; } }
 `;
 

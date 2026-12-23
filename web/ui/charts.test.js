@@ -441,10 +441,17 @@ test('dayColumns: above and below 0, today marked, missing day has no mark', () 
   assert.equal(dayColumns({ days: [{ value: null }], ariaLabel: 'A' }), '');
 });
 
+/** Mock 2, 3, 5 are grids: a narrow screen makes the cells narrower and never scales height or letters. */
+function assertFixedHeight(svg, h) {
+  assert.ok(svg.includes(`width="286" height="${h}"`) && svg.includes(`width:100%;max-width:286px;height:${h}px;`));
+  assert.doesNotMatch(svg, /viewBox/);
+}
+
 test('needCells: 6 or 8 cells, a real 0 shows empty cells, missing draws nothing', () => {
   const filled = [{ element: 'fire', label: '불' }, { element: 'metal', label: '금' }];
   const six = needCells({ filled, total: 6, ariaLabel: 'A' });
   assertSvgShell(six, 'A');
+  assertFixedHeight(six, 36);
   assert.equal(six.match(/<rect/g).length, 6);
   assert.equal(six.match(/stroke-dasharray/g).length, 4);
   assert.ok(six.includes('var(--element-fire-text)') && six.includes('var(--element-metal-text)'));
@@ -459,11 +466,12 @@ test('stepStair: staying and one step up are the mock shapes', () => {
   const stay = stair(1, 1);
   assertSvgShell(stay, 'A');
   assert.match(stay, /viewBox="0 0 286 142"/);
-  assert.ok(stay.includes('<circle cx="85.8" cy="60" r="8"') && stay.includes('x="85.8" y="44"'));
+  assert.ok(stay.includes('<circle cx="85.8" cy="73" r="8"') && stay.includes('x="85.8" y="57"'));
   assert.doesNotMatch(stay, /<path/);
   const up = stair(1, 2);
-  assert.ok(up.includes('<circle cx="85.8" cy="60" r="7"'));
-  assert.ok(up.includes('<circle cx="143" cy="47" r="8"'));
+  assert.ok(up.includes('<circle cx="85.8" cy="73" r="7"'));
+  assert.ok(up.includes('<circle cx="143" cy="60" r="8"'));
+  assert.ok(up.includes('d="M85.8 61Q108.4 30 133 43"') && up.includes('d="M130 37L141 49L127 50Z"'));
   assert.match(stair(3, 2), /<path d="M200\.2 /);
 });
 
@@ -477,15 +485,15 @@ test('stepStair: no `to` draws nothing, no `from` draws no move', () => {
 test('nineCells: two people; 11, 22 and a missing value get no cell', () => {
   const two = nineCells({ people: [{ value: 3, label: 'me' }, { value: 1, label: 'you' }], ariaLabel: 'A' });
   assertSvgShell(two, 'A');
-  assert.match(two, /viewBox="0 0 286 56"/);
+  assertFixedHeight(two, 56);
   assert.equal(two.match(/<rect/g).length, 9);
   assert.ok(two.includes('var(--v2-accent-ink)') && two.includes('var(--v2-board-ink)'));
   const one = nineCells({ people: [{ value: 11, label: 'me' }, { value: 1, label: 'you' }], ariaLabel: 'A' });
   assert.ok(!one.includes('>me<') && !one.includes('var(--v2-accent-ink)'));
   assert.equal(nineCells({ people: [{ value: 22, label: 'a' }, { value: null, label: 'b' }], ariaLabel: 'A' }), '');
   const same = nineCells({ people: [{ value: 5, label: 'me' }, { value: 5, label: 'you' }], ariaLabel: 'A' });
-  assert.match(same, /viewBox="0 0 286 72"/);
-  assert.ok(same.includes('y="52"') && same.includes('y="68"'));
+  assertFixedHeight(same, 72);
+  assert.ok(same.includes('y="54"') && same.includes('y="70"'));
 });
 
 const starNames = { fire: 'F', earth: 'E', air: 'W', water: 'V' };
@@ -493,11 +501,11 @@ const starNames = { fire: 'F', earth: 'E', air: 'W', water: 'V' };
 test('starCells: the person cell is filled, wind is navy, missing draws nothing', () => {
   const svg = starCells({ names: starNames, marks: [{ element: 'air', lines: ['sign'] }], ariaLabel: 'A' });
   assertSvgShell(svg, 'A');
-  assert.match(svg, /viewBox="0 0 286 160"/);
+  assertFixedHeight(svg, 160);
   assert.equal(svg.match(/var\(--v2-board-ink\)/g).length, 1);
   assert.equal(svg.match(/stroke="var\(--v2-line-default\)"/g).length, 3);
   const both = starCells({ names: starNames, marks: [{ element: 'fire', lines: ['a', 'b'] }, { element: 'fire', lines: ['c', 'd'] }], ariaLabel: 'A' });
-  assert.match(both, /viewBox="0 0 286 191\.2"/);
+  assertFixedHeight(both, 191.2);
   assert.equal(starCells({ names: starNames, marks: [{ element: null, lines: ['x'] }], ariaLabel: 'A' }), '');
 });
 
