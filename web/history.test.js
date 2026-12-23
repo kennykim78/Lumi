@@ -76,7 +76,8 @@ test('saveHistory/listHistory: 최신 앞 + roomId dedupe + FIFO 20', () => {
   const after = listHistory();
   assert.equal(after.length, before, '중복 생성 안 함');
   assert.equal(after[0].roomId, 'room-24');
-  assert.equal(after[0].date, 'd2', '갱신됨');
+  assert.equal(after[0].date, 'd', '모인 날은 처음 값');
+  assert.deepEqual(after[0].memberNicknames, ['new'], '갱신됨');
   assert.equal(getHistory('room-24').closeFriends, true);
 });
 
@@ -94,4 +95,12 @@ test('pickDeltaLine: 결정론 선택 + 빈 팩 폴백', () => {
   assert.equal(pickDeltaLine(pack, 'rising', 4), 'b'); // 동일 seed → 동일
   assert.equal(pickDeltaLine(pack, 'falling', 1), ''); // 빈 셀
   assert.equal(pickDeltaLine(null, 'rising', 1), ''); // 팩 없음
+});
+
+test('saving the same room again keeps the day of the meetup and takes the new data', () => {
+  const save = (date, nick) => saveHistory(buildSnapshot({ id: 'keep-date', members: [{ id: 'aaa', nickname: nick }, { id: 'bbb', nickname: 'Lee' }] }, board2, { date, closeFriends: false, anonymousLabel: '익명' }));
+  save('2026-12-22', 'Kim');
+  save('2026-12-23', 'Park');
+  assert.equal(getHistory('keep-date').date, '2026-12-22');
+  assert.deepEqual(getHistory('keep-date').memberNicknames, ['Park', 'Lee']);
 });
