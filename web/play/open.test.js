@@ -7,6 +7,19 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
+// The shell drops a tap that follows another on the same spot within 350 ms, so scripted taps keep a human pace.
+function paceTaps(page) {
+  const press = page.click.bind(page);
+  page.click = async (...args) => { await page.waitForTimeout(360); return press(...args); };
+  const proto = Object.getPrototypeOf(page.locator('body'));
+  if (proto.paced) return;
+  const click = proto.click;
+  proto.paced = true;
+  proto.click = async function (...args) {
+    await this.page().waitForTimeout(360);
+    return click.apply(this, args);
+  };
+}
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 let chromium = null;
 // PLAY_BROWSER=webkit runs the same walk on the iPhone engine.
@@ -46,6 +59,7 @@ async function host(t, on) {
     localStorage.setItem('lumi:selfGender', 'male');
   }, JSON.stringify({ v2Play: on }));
   const page = await context.newPage();
+  paceTaps(page);
   page.setDefaultTimeout(15000);
   const requests = [], errors = [];
   page.on('request', request => requests.push(new URL(request.url()).pathname));
@@ -572,6 +586,28 @@ test('flag on: people with the same name are told apart, through one secret game
   await tap(page, '이 순서가 맞아요');
   await playOut(page);
   assert.deepEqual(s.errors, []);
+});
+
+test('flag on: a double tap on the pass page does not play the turn unseen', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '마음 눈금');
+  const handing = page.locator('.play-root .art.m-hide');
+  for (let i = 0; i < 4 && !await handing.count(); i++) {
+    await page.waitForTimeout(450);
+    await page.locator('.play-root .foot .btn').click();
+  }
+  await handing.waitFor();
+  await page.waitForTimeout(450);
+  const box = await page.locator('.play-root .foot .btn').boundingBox();
+  const at = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.click(...at);
+  await page.waitForTimeout(120);
+  await page.mouse.click(...at);
+  assert.equal(await handing.count(), 0, 'still on the first player, not passed on');
+  // A deliberate second tap still works.
+  await page.waitForTimeout(450);
+  await page.mouse.click(...at);
+  await handing.waitFor();
 });
 
 test('flag on: the bomb sound stays off when the game is opened from the list again', { skip }, async t => {

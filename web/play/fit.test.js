@@ -11,6 +11,19 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
+// The shell drops a tap that follows another on the same spot within 350 ms, so scripted taps keep a human pace.
+function paceTaps(page) {
+  const press = page.click.bind(page);
+  page.click = async (...args) => { await page.waitForTimeout(360); return press(...args); };
+  const proto = Object.getPrototypeOf(page.locator('body'));
+  if (proto.paced) return;
+  const click = proto.click;
+  proto.paced = true;
+  proto.click = async function (...args) {
+    await this.page().waitForTimeout(360);
+    return click.apply(this, args);
+  };
+}
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 let chromium = null;
 try { chromium = (await import('playwright'))[process.env.PLAY_BROWSER || 'chromium']; } catch { /* skipped below */ }
@@ -131,6 +144,7 @@ for (const size of SIZES.filter(s => only('PLAY_FIT_SIZES', s.id))) {
       localStorage.setItem('lumi:selfGender', 'male');
     }, NAMES[0]);
     const page = await context.newPage();
+  paceTaps(page);
     page.setDefaultTimeout(10000);
     const errors = [], found = new Map(), unfinished = [];
     page.on('pageerror', error => errors.push(String(error)));

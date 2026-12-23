@@ -4,6 +4,8 @@
 const BASE_SHEETS = ['play-tokens.css', 'play.css'];
 const SHEETS = [...BASE_SHEETS, ...['bomb', 'nunchi', 'gauge', 'together', 'mind', 'mafia', 'ideal', 'box'].map(name => `play-${name}.css`)];
 const SVG = 'http://www.w3.org/2000/svg';
+const DOUBLE_TAP_MS = 350;
+const DOUBLE_TAP_PX = 24;
 /* Game sheets reuse class names, so only the one of the game on screen applies; the rest wait, downloaded. */
 let gameSheet = null;
 const mediaOf = name => (BASE_SHEETS.includes(name) || name === gameSheet ? '' : 'not all');
@@ -147,6 +149,20 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   let current = null, onBack = null, uncover = null, disposed = false;
   session.onCleanup(hideTabBar(doc));
 
+  /* The second half of a double tap lands on the next screen's button, and could play a secret turn unseen.
+   * A tap that follows one which changed the screen, right away and on the same spot, is nobody's choice.
+   * Keyboard presses (detail 0) and repeated taps on one screen stay free. */
+  let screenNo = 0, lastTap = null, stray = false;
+  const swallow = event => { event.preventDefault(); event.stopPropagation(); };
+  root.addEventListener?.('pointerdown', event => {
+    const gap = lastTap ? event.timeStamp - lastTap.time : -1; // negative: the clock was reset, not a double tap
+    stray = gap >= 0 && gap < DOUBLE_TAP_MS && screenNo !== lastTap.screen
+      && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_PX;
+    if (stray) swallow(event);
+    else lastTap = { time: event.timeStamp, x: event.clientX, y: event.clientY, screen: screenNo };
+  }, true);
+  root.addEventListener?.('click', event => { if (stray && event.detail) swallow(event); }, true);
+
   /** What the arrow and the phone's Back both do. */
   const stepBack = () => { if (!disposed) (uncover ?? onBack ?? exit)(); };
   /** Something lies over the screen: Back runs `close` once instead of leaving. Returns the same closing. */
@@ -178,6 +194,7 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   function show({ title = '', tag = null, night = false, onBack: back = null, paint }) {
     if (disposed) return;
     current?.stop();
+    screenNo++;
     const screen = current = scope();
     onBack = back;
     uncover = null;
