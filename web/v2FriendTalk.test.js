@@ -209,7 +209,8 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
     assert.ok(walk(chat(root)).find(n => n.getAttribute('data-friend-block') === block).textContent.includes(rows.find(r => r.step === row).body));
   }
   // The heading must name the true direction: aToB is what the friend gives me.
-  const headings = disk('i18n/ko.json').v2friendtalk, names = disk('content/ko/_talk/friend-talk.json');
+  const headings = disk('i18n/ko.json').v2friendtalk, rawNames = disk('content/ko/_talk/friend-talk.json');
+  const names = strictKeys(rawNames, Object.keys(rawNames), 'v2FriendTalk: friend-talk.ko headings');
   assert.ok(names['head.aToB'].startsWith('{name}') && headings.bToA !== headings.aToB);
   assert.ok(!names['head.bToA'].startsWith('{name}'));
   assert.ok(one(root, 'v2-friend-talk__ring').textContent.includes(String(friendScore(paired).value)));

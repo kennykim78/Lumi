@@ -79,6 +79,6 @@ test('A3 solar users — the old almanac shape', () => {
 test('A4 the face judges the input the route gave (lunar keys reach every judgeToday call)', () => {
   const src = readFileSync(join(ROOT, 'web/screens/v2-today-steps.js'), 'utf8');
   const calls = src.match(/judgeToday\(([^)]*)/g) || [];
-  assert.equal(calls.length, 3, `judgeToday 호출 ${calls.length}`);
-  for (const c of calls) assert.ok(c.startsWith('judgeToday(judgeInput(person, when'), `음력 칸이 안 실린다: ${c}`);
+  /* The fourth call is the seven-day week chart (12/24): the same judgeInput, on each of the days ahead. */
+  assert.deepEqual(calls, ['when', 'when', 'date', 'when'].map(day => `judgeToday(judgeInput(person, ${day}`), '음력 칸이 안 실리거나 호출 자리가 바뀌었다');
 });

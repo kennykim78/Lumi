@@ -1,4 +1,5 @@
 // Real event handlers on a small DOM stand-in. Layout and animation are not checked here.
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,7 +24,9 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/class-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const raw = disk('content/ko/_talk/class-talk.json');
+// A renamed key has to throw here instead of reading as undefined (silent-read S6).
+const pack = strictKeys(raw, Object.keys(raw), 'v2ClassTalk: class-talk.ko'), frame = disk('content/ko/_talk/frame-talk.json');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-23';
 const saved = () => readAction('work', when, null, stampOf(person, person.cal)).progress?.talk?.class;
 const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-action') === id);
