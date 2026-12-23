@@ -113,7 +113,7 @@ import { mountClassTalk } from './screens/v2-class-talk.js';
 import { mountProjectTalk } from './screens/v2-project-talk.js';
 import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';
 import { mountCollabTalk } from './screens/v2-collab-talk.js';
-import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack } from './v2Pack.js';
+import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 /* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */
 import { mountReportArchive } from './screens/report-archive.js';
@@ -3203,8 +3203,11 @@ function renderToday() {
     rv.reveal();
     pushWorkStep('&talk=1'); // the chat has no `r=1`; this makes its address differ from the list
     try { sessionStorage.setItem('lumi:resume:work-talk', JSON.stringify({ name, tags })); } catch { /* no restore */ }
-    const [pack, frame, fortunePack] = await Promise.all([
+    // The three school results also need their shared words and the today screen's chart titles.
+    const school = Object.values(SCHOOL_TALKS).includes(name);
+    const [pack, frame, fortunePack, shared, chartPack] = await Promise.all([
       WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),
+      school ? loadSchoolResultPack() : undefined, school ? loadTalkPack(language) : undefined,
     ]);
     if (revision !== talkRevision || !rv.isRevealed()) return;
     const user = getSoloUser(birth, { language, country: getCountry(), today: date });
@@ -3220,6 +3223,8 @@ function renderToday() {
       daily: generateDaily(user, date, fortunePack),
       pack,
       frame,
+      shared,
+      chartPack,
       onBack: leave,
     });
     if (!mounted) return doReveal(tags);

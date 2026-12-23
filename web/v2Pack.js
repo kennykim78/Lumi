@@ -140,6 +140,10 @@ export function loadSchoolmateTalkPack() {
   return cached('ko/schoolmateTalk', new URL('../content/ko/_talk/schoolmate-talk.json', import.meta.url));
 }
 
+export function loadSchoolResultPack() {
+  return cached('ko/schoolResult', new URL('../content/ko/_talk/school-result.json', import.meta.url));
+}
+
 export function loadCollabTalkPack() {
   return cached('ko/collabTalk', new URL('../content/ko/_talk/collab-talk.json', import.meta.url));
 }
