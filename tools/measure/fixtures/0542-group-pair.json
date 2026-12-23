@@ -3,6 +3,34 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "  let decoded = '';\n  try { decoded = roomId ? decodeURIComponent(roomId) : ''; } catch { /* broken address: shown as not found below */ }\n  const snap = getHistory(decoded);\n",
+        "  const snap = getHistory(roomId ? decodeURIComponent(roomId) : '');\n"
+      ],
+      [
+        "  const create = (retried = false) => {\n    slot.replaceChildren(loadingSkeleton(2));             // the retry button goes with it, so a second tap has nothing to press\n    const day = deviceToday();\n    createRoom({\n      country: getCountry(), locale: getLanguage(), birth, nickname: '', kind: 'pair',\n      hour: pair.hour, cal: pair.cal, day,\n    }).catch(() => ({ error: 'network' })).then((res) => {\n      if (!slot.isConnected) return;                      // 그새 떠났다 — 아무것도 안 한다\n      if (isError(res) || !res || !res.roomId) {\n        /* 만들지 못했다(망 · 서버 거절 · 레이트 리밋) — 다시 시도 + 홈으로(19g 틀 · 글자 = 기존 party.createFailed).\n           ⚠️옛 서버(칸 없음)는 여기가 아니라 get 이 가른다(day 를 버리고 200 → 첫 get 에 키 없음 → 19g ③). */\n        slot.replaceChildren(roomGoneView('createFailed', '#/', () => create(true)));\n        if (retried) slot.querySelector('[data-act=\"retry\"]').focus({ preventScroll: true });\n        return;\n      }\n      trackRoomJoin('app');\n      rememberRoomPointer(res.roomId, { code: res.code, day });\n      try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }\n      open(res.roomId);\n    });\n  };\n  create();\n",
+        "  createRoom({\n    country: getCountry(), locale: getLanguage(), birth, nickname: '', kind: 'pair',\n    hour: pair.hour, cal: pair.cal, day,\n  }).catch(() => ({ error: 'network' })).then((res) => {\n    if (!slot.isConnected) return;                        // 그새 떠났다 — 아무것도 안 한다\n    if (isError(res) || !res || !res.roomId) {\n      /* 만들지 못했다(망 · 서버 거절 · 레이트 리밋) — 막다른 길 대신 홈으로(19g 틀 · 글자 = 기존 party.createFailed).\n         ⚠️옛 서버(칸 없음)는 여기가 아니라 get 이 가른다(day 를 버리고 200 → 첫 get 에 키 없음 → 19g ③). */\n      slot.replaceChildren(roomGoneView('createFailed', '#/'));\n      return;\n    }\n    trackRoomJoin('app');\n    rememberRoomPointer(res.roomId, { code: res.code, day });\n    try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }\n    open(res.roomId);\n  });\n"
+      ],
+      [
+        "  const rawHour = getSelfBirthHour();\n  const pair = pairBodyOf({ hour: typeof rawHour === 'number' ? rawHour : null, meta: getSelfBirthCal() });\n",
+        "  const rawHour = getSelfBirthHour();\n  const day = deviceToday();\n  const pair = pairBodyOf({ hour: typeof rawHour === 'number' ? rawHour : null, meta: getSelfBirthCal() });\n"
+      ],
+      [
+        "  }\n  const rawHour = getSelfBirthHour();\n",
+        "  }\n  slot.appendChild(loadingSkeleton(2));\n  const rawHour = getSelfBirthHour();\n"
+      ],
+      [
+        "  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));\n  enter.setAttribute('href', '#/settings');\n  wrap.appendChild(enter);\n",
+        ""
+      ],
+      [
+        "/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to settings (entry) and home. */\n",
+        "/** R8: 생일 없는 다섯 경로의 공통 안내. 계산·저장 없이 홈으로 연결한다. */\n"
+      ],
+      [
+        "  let decodedId = '';\n  try { decodedId = id ? decodeURIComponent(id) : ''; } catch { /* broken address: shown as not found below */ }\n",
+        "  const decodedId = id ? decodeURIComponent(id) : '';\n"
+      ],
+      [
         "  const face = renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr());\n  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { location.hash = '#/settings'; });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n  face.prepend(head);\n  return bleedV2Face(face);\n",
         "  return bleedV2Face(renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr()));\n"
       ],
@@ -859,7 +887,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "ab34a8f3a21c821bafe13916ac133a485343faa20eb30c87c250fd1936b001d2"
+    "afterSha256": "26e6d02719a8ed3980df1143fc2a3debf8709ad55ba8ccb4820996426aebe8ad"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -1043,6 +1071,22 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/answer.today.w4\": \"sentence\",\n      \"/answer.today.w5\": \"sentence\",\n      \"/answer.today.w6\": \"sentence\",\n      \"/answer.today.w7\": \"sentence\",\n      \"/answer.near.w4\": \"sentence\",\n      \"/answer.near.w5\": \"sentence\",\n      \"/answer.near.w6\": \"sentence\",\n      \"/answer.near.w7\": \"sentence\",\n      \"/answer.far.w4\": \"sentence\",\n      \"/answer.far.w5\": \"sentence\",\n      \"/answer.far.w6\": \"sentence\",\n      \"/answer.far.w7\": \"sentence\",\n      \"/answer.care.w4\": \"sentence\",\n      \"/answer.care.w5\": \"sentence\",\n      \"/answer.care.w6\": \"sentence\",\n      \"/answer.care.w7\": \"sentence\",\n      \"/best.low.w4\": \"sentence\",\n      \"/best.low.w5\": \"sentence\",\n      \"/best.low.w6\": \"sentence\",\n      \"/best.low.w7\": \"sentence\",\n      \"/rest.today.w4\": \"sentence\",\n      \"/rest.today.w5\": \"sentence\",\n      \"/rest.today.w6\": \"sentence\",\n      \"/rest.today.w7\": \"sentence\",\n      \"/rest.other.w4\": \"sentence\",\n      \"/rest.other.w5\": \"sentence\",\n      \"/rest.other.w6\": \"sentence\",\n      \"/rest.other.w7\": \"sentence\",\n      \"/word.big.w4\": \"sentence\",\n      \"/word.big.w5\": \"sentence\",\n      \"/word.big.w6\": \"sentence\",\n      \"/word.big.w7\": \"sentence\",\n      \"/word.mid.w4\": \"sentence\",\n      \"/word.mid.w5\": \"sentence\",\n      \"/word.mid.w6\": \"sentence\",\n      \"/word.mid.w7\": \"sentence\",\n      \"/word.small.w4\": \"sentence\",\n      \"/word.small.w5\": \"sentence\",\n      \"/word.small.w6\": \"sentence\",\n      \"/word.small.w7\": \"sentence\",\n      \"/todo.today.w4\": \"sentence\",\n      \"/todo.today.w5\": \"sentence\",\n      \"/todo.today.w6\": \"sentence\",\n      \"/todo.today.w7\": \"sentence\",\n      \"/todo.tomorrow.w4\": \"sentence\",\n      \"/todo.tomorrow.w5\": \"sentence\",\n      \"/todo.tomorrow.w6\": \"sentence\",\n      \"/todo.tomorrow.w7\": \"sentence\",\n      \"/todo.later.w4\": \"sentence\",\n      \"/todo.later.w5\": \"sentence\",\n      \"/todo.later.w6\": \"sentence\",\n      \"/todo.later.w7\": \"sentence\",\n",
+        ""
+      ],
+      [
+        "      \"/answer.soon.w4\": \"sentence\",\n      \"/answer.soon.w5\": \"sentence\",\n      \"/answer.soon.w6\": \"sentence\",\n      \"/answer.soon.w7\": \"sentence\",\n      \"/answer.am.w4\": \"sentence\",\n      \"/answer.am.w5\": \"sentence\",\n      \"/answer.am.w6\": \"sentence\",\n      \"/answer.am.w7\": \"sentence\",\n      \"/answer.pm.w4\": \"sentence\",\n      \"/answer.pm.w5\": \"sentence\",\n      \"/answer.pm.w6\": \"sentence\",\n      \"/answer.pm.w7\": \"sentence\",\n      \"/answer.eve.w4\": \"sentence\",\n      \"/answer.eve.w5\": \"sentence\",\n      \"/answer.eve.w6\": \"sentence\",\n      \"/answer.eve.w7\": \"sentence\",\n      \"/answer.unknown.w4\": \"sentence\",\n      \"/answer.unknown.w5\": \"sentence\",\n      \"/answer.unknown.w6\": \"sentence\",\n      \"/answer.unknown.w7\": \"sentence\",\n      \"/answer.care.w4\": \"sentence\",\n      \"/answer.care.w5\": \"sentence\",\n      \"/answer.care.w6\": \"sentence\",\n      \"/answer.care.w7\": \"sentence\",\n      \"/best.low.w4\": \"sentence\",\n      \"/best.low.w5\": \"sentence\",\n      \"/best.low.w6\": \"sentence\",\n      \"/best.low.w7\": \"sentence\",\n      \"/reason.am.w4\": \"sentence\",\n      \"/reason.am.w5\": \"sentence\",\n      \"/reason.am.w6\": \"sentence\",\n      \"/reason.am.w7\": \"sentence\",\n      \"/reason.eve.w4\": \"sentence\",\n      \"/reason.eve.w5\": \"sentence\",\n      \"/reason.eve.w6\": \"sentence\",\n      \"/reason.eve.w7\": \"sentence\",\n      \"/reason.soon.w4\": \"sentence\",\n      \"/reason.soon.w5\": \"sentence\",\n      \"/reason.soon.w6\": \"sentence\",\n      \"/reason.soon.w7\": \"sentence\",\n      \"/rest.other.w4\": \"sentence\",\n      \"/rest.other.w5\": \"sentence\",\n      \"/rest.other.w6\": \"sentence\",\n      \"/rest.other.w7\": \"sentence\",\n      \"/rest.ready.w4\": \"sentence\",\n      \"/rest.ready.w5\": \"sentence\",\n      \"/rest.ready.w6\": \"sentence\",\n      \"/rest.ready.w7\": \"sentence\",\n      \"/word.ask.boss.w4\": \"sentence\",\n      \"/word.ask.boss.w5\": \"sentence\",\n      \"/word.ask.boss.w6\": \"sentence\",\n      \"/word.ask.boss.w7\": \"sentence\",\n      \"/word.ask.team.w4\": \"sentence\",\n      \"/word.ask.team.w5\": \"sentence\",\n      \"/word.ask.team.w6\": \"sentence\",\n      \"/word.ask.team.w7\": \"sentence\",\n      \"/word.ask.guest.w4\": \"sentence\",\n      \"/word.ask.guest.w5\": \"sentence\",\n      \"/word.ask.guest.w6\": \"sentence\",\n      \"/word.ask.guest.w7\": \"sentence\",\n      \"/word.ask.close.w4\": \"sentence\",\n      \"/word.ask.close.w5\": \"sentence\",\n      \"/word.ask.close.w6\": \"sentence\",\n      \"/word.ask.close.w7\": \"sentence\",\n      \"/word.stuck.boss.w4\": \"sentence\",\n      \"/word.stuck.boss.w5\": \"sentence\",\n      \"/word.stuck.boss.w6\": \"sentence\",\n      \"/word.stuck.boss.w7\": \"sentence\",\n      \"/word.stuck.team.w4\": \"sentence\",\n      \"/word.stuck.team.w5\": \"sentence\",\n      \"/word.stuck.team.w6\": \"sentence\",\n      \"/word.stuck.team.w7\": \"sentence\",\n      \"/word.stuck.guest.w4\": \"sentence\",\n      \"/word.stuck.guest.w5\": \"sentence\",\n      \"/word.stuck.guest.w6\": \"sentence\",\n      \"/word.stuck.guest.w7\": \"sentence\",\n      \"/word.stuck.close.w4\": \"sentence\",\n      \"/word.stuck.close.w5\": \"sentence\",\n      \"/word.stuck.close.w6\": \"sentence\",\n      \"/word.stuck.close.w7\": \"sentence\",\n      \"/word.clock.boss.w4\": \"sentence\",\n      \"/word.clock.boss.w5\": \"sentence\",\n      \"/word.clock.boss.w6\": \"sentence\",\n      \"/word.clock.boss.w7\": \"sentence\",\n      \"/word.clock.team.w4\": \"sentence\",\n      \"/word.clock.team.w5\": \"sentence\",\n      \"/word.clock.team.w6\": \"sentence\",\n      \"/word.clock.team.w7\": \"sentence\",\n      \"/word.clock.guest.w4\": \"sentence\",\n      \"/word.clock.guest.w5\": \"sentence\",\n      \"/word.clock.guest.w6\": \"sentence\",\n      \"/word.clock.guest.w7\": \"sentence\",\n      \"/word.clock.close.w4\": \"sentence\",\n      \"/word.clock.close.w5\": \"sentence\",\n      \"/word.clock.close.w6\": \"sentence\",\n      \"/word.clock.close.w7\": \"sentence\",\n      \"/todo.soon.w4\": \"sentence\",\n      \"/todo.soon.w5\": \"sentence\",\n      \"/todo.soon.w6\": \"sentence\",\n      \"/todo.soon.w7\": \"sentence\",\n      \"/todo.later.w4\": \"sentence\",\n      \"/todo.later.w5\": \"sentence\",\n      \"/todo.later.w6\": \"sentence\",\n      \"/todo.later.w7\": \"sentence\",\n",
+        ""
+      ],
+      [
+        "      \"/meaning.good.w4\": \"sentence\",\n      \"/meaning.good.w5\": \"sentence\",\n      \"/meaning.good.w6\": \"sentence\",\n      \"/meaning.good.w7\": \"sentence\",\n      \"/meaning.mid.w4\": \"sentence\",\n      \"/meaning.mid.w5\": \"sentence\",\n      \"/meaning.mid.w6\": \"sentence\",\n      \"/meaning.mid.w7\": \"sentence\",\n      \"/meaning.caution.w4\": \"sentence\",\n      \"/meaning.caution.w5\": \"sentence\",\n      \"/meaning.caution.w6\": \"sentence\",\n      \"/meaning.caution.w7\": \"sentence\",\n      \"/talkLine.lead.w4\": \"sentence\",\n      \"/talkLine.lead.w5\": \"sentence\",\n      \"/talkLine.lead.w6\": \"sentence\",\n      \"/talkLine.lead.w7\": \"sentence\",\n      \"/talkLine.even.w4\": \"sentence\",\n      \"/talkLine.even.w5\": \"sentence\",\n      \"/talkLine.even.w6\": \"sentence\",\n      \"/talkLine.even.w7\": \"sentence\",\n      \"/talkLine.follow.w4\": \"sentence\",\n      \"/talkLine.follow.w5\": \"sentence\",\n      \"/talkLine.follow.w6\": \"sentence\",\n      \"/talkLine.follow.w7\": \"sentence\",\n      \"/today.up.w4\": \"sentence\",\n      \"/today.up.w5\": \"sentence\",\n      \"/today.up.w6\": \"sentence\",\n      \"/today.up.w7\": \"sentence\",\n      \"/today.even.w4\": \"sentence\",\n      \"/today.even.w5\": \"sentence\",\n      \"/today.even.w6\": \"sentence\",\n      \"/today.even.w7\": \"sentence\",\n      \"/today.down.w4\": \"sentence\",\n      \"/today.down.w5\": \"sentence\",\n      \"/today.down.w6\": \"sentence\",\n      \"/today.down.w7\": \"sentence\",\n      \"/msg.0.w4\": \"sentence\",\n      \"/msg.0.w5\": \"sentence\",\n      \"/msg.0.w6\": \"sentence\",\n      \"/msg.0.w7\": \"sentence\",\n      \"/msg.1.w4\": \"sentence\",\n      \"/msg.1.w5\": \"sentence\",\n      \"/msg.1.w6\": \"sentence\",\n      \"/msg.1.w7\": \"sentence\",\n      \"/msg.2.w4\": \"sentence\",\n      \"/msg.2.w5\": \"sentence\",\n      \"/msg.2.w6\": \"sentence\",\n      \"/msg.2.w7\": \"sentence\",\n      \"/msgPlain.0.w4\": \"sentence\",\n      \"/msgPlain.0.w5\": \"sentence\",\n      \"/msgPlain.0.w6\": \"sentence\",\n      \"/msgPlain.0.w7\": \"sentence\",\n      \"/msgPlain.1.w4\": \"sentence\",\n      \"/msgPlain.1.w5\": \"sentence\",\n      \"/msgPlain.1.w6\": \"sentence\",\n      \"/msgPlain.1.w7\": \"sentence\",\n      \"/msgPlain.2.w4\": \"sentence\",\n      \"/msgPlain.2.w5\": \"sentence\",\n      \"/msgPlain.2.w6\": \"sentence\",\n      \"/msgPlain.2.w7\": \"sentence\",\n      \"/kind.often.face1.w4\": \"sentence\",\n      \"/kind.often.face1.w5\": \"sentence\",\n      \"/kind.often.face1.w6\": \"sentence\",\n      \"/kind.often.face1.w7\": \"sentence\",\n      \"/kind.longtime.face1.w4\": \"sentence\",\n      \"/kind.longtime.face1.w5\": \"sentence\",\n      \"/kind.longtime.face1.w6\": \"sentence\",\n      \"/kind.longtime.face1.w7\": \"sentence\",\n      \"/kind.new.face1.w4\": \"sentence\",\n      \"/kind.new.face1.w5\": \"sentence\",\n      \"/kind.new.face1.w6\": \"sentence\",\n      \"/kind.new.face1.w7\": \"sentence\",\n",
+        ""
+      ],
+      [
+        "      \"/v2friendtalk/axisZodiac\": \"label\",\n      \"/v2friendtalk/axisElement\": \"label\",\n      \"/v2friendtalk/axisSaju\": \"label\",\n      \"/v2friendtalk/axisStar\": \"label\",\n      \"/v2friendtalk/fitGood\": \"label\",\n      \"/v2friendtalk/fitFill\": \"label\",\n      \"/v2friendtalk/fitMid\": \"label\",\n      \"/v2friendtalk/fitAdjust\": \"label\",\n",
+        ""
+      ],
+      [
         "      \"/partnerLine\": \"sentence\",\n",
         ""
       ],
@@ -1175,11 +1219,15 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "9151f0e7c19f08e4d7df87ac78d5244aa43649c1b1834a8a559cb54911583ede"
+    "afterSha256": "5dbb598acfcb09c11ae8acd6aed1c8e7def908f92554bdabbc6058a461039f99"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
     "reverse": [
+      [
+        "    \"v2GroupPair\": false,\n",
+        "    \"v2GroupPair\": true,\n"
+      ],
       [
         "    \"introCards\": false\n",
         "    \"introCards\": true\n"
@@ -1197,7 +1245,7 @@
         "    \"v2GroupTalk\": true,\n"
       ]
     ],
-    "afterSha256": "f87c69021ccd8c147fc4245d4de4eaa3fb41a4d1a3119c14bcc8d3b2d73e14ae"
+    "afterSha256": "38fa9d214c8ef3df5d180f5e8aec5fe3b3e5c25c117b80c03e42a9e49c1d3fca"
   },
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
@@ -1350,6 +1398,34 @@
   "web/screens/v2-friend-talk.js": {
     "beforeSha256": "a282ea79187b22fdba59c691d439fb3daa39400f633d63516e00ae28e1e4b11a",
     "reverse": [
+      [
+        "    if (bars && why) match.appendChild(text(why));\n",
+        ""
+      ],
+      [
+        "    const bars = fitBars(paired), why = steps.find(row => row.step === 'attract')?.body;\n",
+        "    const bars = balance(paired, labels, steps.find(row => row.step === 'attract')?.body);\n"
+      ],
+      [
+        "  const active = text('', 'v2-friend-talk__active', 'div'); chat.appendChild(active);\n  body.appendChild(root);\n",
+        "  const active = text('', 'v2-friend-talk__active', 'div'); chat.appendChild(active);\n  chat.appendChild(button(t('v2friendtalk.legacy'), () => {\n    root.hidden = true; showHead(true);\n    const tool = readAction('couple', when, pairId, self).tool;\n    scene.rolled = tool?.rolled === true; scene.revealed = tool?.revealed === true;\n    onLegacy();\n    // This button is gone with the chat: keep keyboard focus on the screen it opened.\n    const heading = Array.from(body.querySelectorAll('.v2-today-result__heading')).find(el => !el.closest?.('[hidden]'));\n    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }\n  }, 'legacy', 'btn btn--text'));\n  body.appendChild(root);\n"
+      ],
+      [
+        "export function mountFriendTalk({ body, steps, paired, labels, pairId, when, self, onLegacy, resultExtras, pack }) {\n",
+        "export function mountFriendTalk({ body, steps, paired, labels, pairId, when, self, scene, onLegacy, resultExtras, pack }) {\n"
+      ],
+      [
+        "/** The engine judges each axis as a kind, not a number: the bar length only shows up, flat or down. */\nconst FIT_WIDTH = { up: 85, flat: 60, down: 40 };\nconst AXIS_LABELS = { zodiac: 'v2friendtalk.axisZodiac', element: 'v2friendtalk.axisElement', saju: 'v2friendtalk.axisSaju', star: 'v2friendtalk.axisStar' };\nfunction fitBars(paired) {\n  const [a, b] = [paired.a, paired.b].map(trace => trace?.input);\n  // A birth date that is not settled (unknown leap month) gives no axes to show.\n  if (!a?.birthDate || !b?.birthDate) return null;\n  const [me, them] = [a, b].map(input => ({ birth: input.birthDate, birthHour: input.birthTime ?? undefined }));\n  const chart = text('', 'v2-friend-talk__axes', 'div');\n  for (const { axis, key } of relationAxisKeys(me, them)) {\n    if (!AXIS_LABELS[axis]) continue;\n    const direction = axisDirection(axis, key);\n    const fit = direction === 'down' ? 'v2friendtalk.fitAdjust' : direction === 'flat' ? 'v2friendtalk.fitMid'\n      : key === 'aFeedsB' || key === 'bFeedsA' ? 'v2friendtalk.fitFill' : 'v2friendtalk.fitGood';\n    const row = text('', 'v2-friend-talk__axis', 'div'); row.setAttribute('data-axis', axis);\n    const track = text('', 'v2-friend-talk__track', 'span'); track.setAttribute('aria-hidden', 'true');\n    const fill = document.createElement('i'); fill.style.width = `${FIT_WIDTH[direction]}%`; track.appendChild(fill);\n    row.append(text(t(AXIS_LABELS[axis]), '', 'span'), track, text(t(fit), 'v2-friend-talk__fit', 'span'));\n    chart.appendChild(row);\n  }\n  return chart;\n}\n\n",
+        ""
+      ],
+      [
+        ".v2-friend-talk__axes { display:flex; flex-direction:column; gap:8px; }\n.v2-friend-talk__axis { display:grid; grid-template-columns:88px minmax(20px,1fr) minmax(0,max-content); gap:8px; align-items:center; font-size:14px; }\n.v2-friend-talk__track { height:10px; border-radius:9px; background:var(--color-border); overflow:hidden; }\n.v2-friend-talk__track i { display:block; height:100%; border-radius:9px; background:var(--token-mid-fg); }\n.v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }\n",
+        ""
+      ],
+      [
+        "import { identities } from '../pairGroupResult.js';\nimport { axisDirection } from '../signal.js';\nimport { relationAxisKeys } from '../../engine/relationAxes.js';\n",
+        "import { balance, identities } from '../pairGroupResult.js';\n"
+      ],
       [
         "    // Browser Back removes the chat without its own button: the head row returns.\n    const onPop = () => setTimeout(() => {\n      if (root.isConnected) return;\n      window.removeEventListener('popstate', onPop);\n      showHead(true);\n    });\n    globalThis.window?.addEventListener?.('popstate', onPop);\n",
         ""
@@ -1743,7 +1819,7 @@
         "  paint();\n"
       ]
     ],
-    "afterSha256": "b6e4e386a2116bfbfe69140a0acc35bdf1bbf776e0acae1b87e2828f7e98047e"
+    "afterSha256": "87c346b9dad088c250133b85e5387a8562b7ca2f0959db707c3748c2fba2bb16"
   },
   "web/screens/v2-today-talk.js": {
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
@@ -2505,6 +2581,86 @@
     "beforeSha256": "be7e416f76d622ea1645efab9fbf018b15afab3c8410c2f880645d0a33dc050a",
     "reverse": [
       [
+        "  wire('[data-act=\"back\"]', handlers.onBack || (() => goBack('index.html')));\n",
+        "  wire('[data-act=\"appBridge\"]', handlers.onAppBridge);\n"
+      ],
+      [
+        "  if (heading) { const h1 = container.querySelector('h1'); h1.tabIndex = -1; h1.focus({ preventScroll: true }); }\n",
+        ""
+      ],
+      [
+        "  container.querySelector('[data-role=\"yeonaFace\"]')?.append(Mascot({ kind: 'moon', size: 40 }));\n",
+        ""
+      ],
+      [
+        "  const held = active && container.contains?.(active) ? active : null;\n  const act = held?.dataset?.act;\n  const heading = held?.tagName === 'H1';\n",
+        "  const act = active && container.contains?.(active) ? active.dataset?.act : null;\n"
+      ],
+      [
+        "  if (container.renderedHtml && patchWaiting(container, html)) { container.renderedHtml = html; return; }\n",
+        ""
+      ],
+      [
+        "  container.lineArgs = [ctx, handlers];\n  const html = joinWaitingHtml({ ...ctx, line: container.lineIndex });\n  if (!container.lineTimer && typeof document !== 'undefined') {\n    container.lineTimer = setInterval(() => {\n      if (!container.isConnected) { clearInterval(container.lineTimer); container.lineTimer = null; return; }\n      if (!container.querySelector('[data-role=\"joinStatus\"]')) return;\n      container.lineIndex = (container.lineIndex || 0) + 1;\n      mountJoinWaiting(container, ...container.lineArgs);\n    }, LINE_MS);\n  }\n",
+        "  const html = joinWaitingHtml(ctx);\n"
+      ],
+      [
+        " * @param {{onOpenBoard?:Function, onBack?:Function}} [handlers] one action button (mock 167); the app bridge sits under the opened board\n",
+        " * @param {{onOpenBoard?:Function,onAppBridge?:Function}} [handlers]\n"
+      ],
+      [
+        "/** A later room check changes only what moved, so focus and the other nodes stay. False = not drawn yet. */\nfunction patchWaiting(container, html) {\n  if (!container.querySelector?.('[data-role=\"roster\"]')) return false;\n  const next = container.ownerDocument.createElement('template');\n  next.innerHTML = html;\n  if (!next.content.querySelector('[data-role=\"roster\"]')) return false;\n  for (const sel of ['[data-role=\"yeonaLine\"]', '[data-role=\"rosterCount\"]', '.party-roster__list']) {\n    const old = container.querySelector(sel);\n    const fresh = next.content.querySelector(sel);\n    if (old.innerHTML !== fresh.innerHTML) old.innerHTML = fresh.innerHTML;\n  }\n  const button = container.querySelector('[data-act=\"openBoard\"]');\n  const locked = next.content.querySelector('[data-act=\"openBoard\"]').disabled;\n  button.disabled = locked;\n  if (locked) button.setAttribute('aria-disabled', 'true');\n  else button.removeAttribute('aria-disabled');\n  return true;\n}\n\n",
+        ""
+      ],
+      [
+        "          <button data-act=\"openBoard\"${canOpenBoard ? '' : ' disabled aria-disabled=\"true\"'} class=\"join-waiting__action\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n        </div>\n",
+        "          <button data-act=\"openBoard\"${canOpenBoard ? '' : ' disabled aria-disabled=\"true\"'} class=\"join-waiting__action\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n          <button data-act=\"appBridge\" class=\"join-waiting__action\" style=\"width:100%;background:var(--color-surface);color:var(--color-text);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('join.appBridge')}</button>\n        </div>\n"
+      ],
+      [
+        "          ${yeonaTalkHtml(waiting ? `<div data-role=\"joinStatus\" class=\"join-waiting__status\"><span>${t(LINES[(c.line || 0) % LINES.length])}</span></div>` : `<p class=\"join-waiting__status\" data-role=\"readyHelp\">${esc(t('join.readyHelp'))}</p>`)}\n          <div class=\"t-caption t-muted\" style=\"text-align:center;\">${t('join.ttlGeneral')}</div>\n",
+        ""
+      ],
+      [
+        "          ${c.loading ? `<div role=\"status\" class=\"t-caption t-muted\">${t('common.loading')}</div>` : `<div class=\"party-roster jw-seats\" data-role=\"roster\" role=\"group\" aria-label=\"${esc(t('party.rosterTitle'))}\">\n",
+        "          ${c.loading ? `<div role=\"status\" class=\"t-caption t-muted\">${t('common.loading')}</div>` : `${SEAT_CSS}<div class=\"party-roster jw-seats\" data-role=\"roster\">\n            <div class=\"party-roster__head\"><span style=\"font-size:15px;font-weight:600;\">${t('party.rosterTitle')}</span><span class=\"party-roster__count\" data-role=\"rosterCount\">${t('party.rosterCount', { count })}</span></div>\n"
+      ],
+      [
+        "        <div style=\"background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:0 0 8px;display:flex;flex-direction:column;gap:18px;\">\n          ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class=\"party-roster__count\" data-role=\"rosterCount\">${t('party.rosterCount', { count })}</span>`)}\n          <h1 style=\"font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;text-align:center;\">${t('join.joined')}</h1>\n",
+        "        <div style=\"background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:34px 24px 8px;display:flex;flex-direction:column;align-items:center;gap:14px;\">\n          <span style=\"position:relative;width:56px;height:56px;display:inline-block;\"><svg viewBox=\"0 0 54 54\" width=\"56\" height=\"56\"><line x1=\"27\" y1=\"10.5\" x2=\"27\" y2=\"3\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"38.67\" y1=\"15.33\" x2=\"43.97\" y2=\"10.03\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"43.5\" y1=\"27\" x2=\"51\" y2=\"27\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"38.67\" y1=\"38.67\" x2=\"43.97\" y2=\"43.97\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"27\" y1=\"43.5\" x2=\"27\" y2=\"51\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"15.33\" y1=\"38.67\" x2=\"10.03\" y2=\"43.97\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"10.5\" y1=\"27\" x2=\"3\" y2=\"27\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"15.33\" y1=\"15.33\" x2=\"10.03\" y2=\"10.03\" stroke=\"var(--illus-curry-body)\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"27\" cy=\"27\" r=\"16\" fill=\"var(--mascot-sun-body)\"/><circle cx=\"21.25\" cy=\"24.25\" r=\"2.25\" fill=\"var(--mascot-sun-ink)\"/><circle cx=\"32.25\" cy=\"24.25\" r=\"2.25\" fill=\"var(--mascot-sun-ink)\"/><ellipse cx=\"19\" cy=\"30\" rx=\"3\" ry=\"2\" fill=\"var(--mascot-sun-cheek)\"/><ellipse cx=\"35\" cy=\"30\" rx=\"3\" ry=\"2\" fill=\"var(--mascot-sun-cheek)\"/><path d=\"M22 27 Q27 33 32 27\" fill=\"none\" stroke=\"var(--mascot-sun-ink)\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span>\n          <div style=\"text-align:center;\"><div style=\"display:inline-flex;align-items:center;gap:8px;margin-bottom:6px;\"><span style=\"width:20px;height:20px;border-radius:50%;background:var(--element-wood);display:inline-flex;align-items:center;justify-content:center;\"><span style=\"width:8px;height:4px;border-left:2px solid var(--color-on-primary);border-bottom:2px solid var(--color-on-primary);transform:rotate(-45deg);margin-top:-2px;\"></span></span><h1 style=\"font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;\">${t('join.joined')}</h1></div>${waiting ? `<div data-role=\"joinStatus\" class=\"join-waiting__status\" role=\"status\" aria-live=\"polite\"><span class=\"room-state-dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span><span>${t('join.waiting')}</span></div>` : `<p class=\"t-body t-muted\" data-role=\"readyHelp\">${esc(t('join.readyHelp'))}</p>`}</div>\n"
+      ],
+      [
+        "  const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow() : '');\n",
+        "  const roster = members.map(joinRosterRow).join('') + (waiting ? waitingRow() : '');\n"
+      ],
+      [
+        "/** Yeona's waiting lines; the next one shows every 8 s. Not a live region, so it is not read out each time. */\nconst LINES = ['join.waiting', 'party.waitingMembers'];\nconst LINE_MS = 8000;\nconst yeonaTalkHtml = (body) => `<div style=\"display:flex;align-items:center;gap:12px;\">\n            <span data-role=\"yeonaFace\" style=\"flex:none;width:40px;height:40px;\"></span>\n            <div data-role=\"yeonaLine\" aria-live=\"off\" style=\"flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;\"><span class=\"t-caption t-muted\">${t('v2talk.yeona')}</span> ${body}</div>\n          </div>`;\n\n",
+        ""
+      ],
+      [
+        ".jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }\n@media (prefers-reduced-motion: no-preference) { .jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; } }\n",
+        ".jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }\n.jw-seats .party-roster__waiting span { max-width: 100%; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-muted); word-break: keep-all; overflow-wrap: anywhere; }\n@media (prefers-reduced-motion: no-preference) { .jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; } }\n"
+      ],
+      [
+        ".jw-seats .party-roster__avatar, .jw-seats .party-roster__waiting i { box-sizing: border-box; width: min(54px, 100%); height: auto; aspect-ratio: 1; flex: none; font-size: 24px; }\n.jw-seats .party-roster__avatar svg { width: 100%; height: 100%; }\n.jw-seats .party-roster__host.sr-only { width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; }\n",
+        ".jw-seats .party-roster__avatar, .jw-seats .party-roster__waiting i { box-sizing: border-box; width: min(54px, 100%); height: auto; aspect-ratio: 1; flex: none; font-size: 20px; }\n"
+      ],
+      [
+        ".jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }\n.jw-head > span { margin-left: auto; }\n.jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }\n",
+        ".jw-seats .party-roster__head { flex-wrap: wrap; padding: 0 10px; }\n"
+      ],
+      [
+        "export const waitingRow = () => `<div class=\"party-roster__waiting\" data-role=\"waitingRow\"><i aria-hidden=\"true\">+</i><span class=\"sr-only\">${t('party.waitingMembers')}</span></div>`;\n",
+        "export const waitingRow = () => `<div class=\"party-roster__waiting\" data-role=\"waitingRow\"><i aria-hidden=\"true\">+</i><span>${t('party.waitingMembers')}</span></div>`;\n"
+      ],
+      [
+        "/* Group play art in the mock's seat order (heart, sun, sprout). 'cat' needs play-only colors, so it is left out. */\nconst SEAT_FACES = ['heart', 'sun', 'cloud', ...FACE_NAMES.filter((name) => !['heart', 'sun', 'cloud', 'cat'].includes(name))];\n\n/** One seat (mock 167/168): a face, the name, \"(me)\". The host badge is read out but not drawn. */\nexport function seatRow(m, i, me = m?.isMe) {\n  const name = String(m?.name ?? '').trim();\n  const anonymous = m?.anonymous === true || !name;\n  const host = m?.isHost ? `<span class=\"party-roster__host sr-only\" data-role=\"hostBadge\">${esc(t('party.hostBadge'))}</span>` : '';\n  const label = esc(name || t('party.anonymousMember')) + (me ? ` (${esc(t('me'))})` : '');\n  return `<div class=\"party-roster__row\" data-role=\"member\"><span class=\"party-roster__avatar\" aria-hidden=\"true\">${face(SEAT_FACES[i % SEAT_FACES.length], { width: 54 })}</span><span class=\"party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}\" data-role=\"memberName\">${label}</span>${host}</div>`;\n}\n\n/** Top row: back and how many are in. The room title waits for its copy key. */\nexport function roomHeadHtml(count) {\n  return `<div class=\"jw-head\"><button type=\"button\" class=\"jw-back tap\" data-act=\"back\" aria-label=\"${esc(t('common.back'))}\">←</button>${count}</div>`;\n}\n\n/** Back = browser back; with nothing behind (opened straight from a link), the given page. */\nexport function goBack(fallback) {\n  if (history.length > 1) history.back();\n  else location.assign(fallback);\n",
+        "/** 로스터 한 행(호스트 배지 · \"나\" 배지). */\nfunction joinRosterRow(m, i) {\n  return partyRosterRow(m, i, { host: t('party.hostBadge'), me: t('me') });\n"
+      ],
+      [
+        "import { Mascot } from '../ui/mascot.js';\nimport { face, FACE_NAMES } from '../play/art/base.js';\n",
+        "import { partyRosterRow } from '../ui/partyRoster.js';\n"
+      ],
+      [
         ".jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }\n",
         ".jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 10px 4px; }\n"
       ],
@@ -2541,11 +2697,67 @@
         "  container.innerHTML = joinWaitingHtml(ctx);\n  const wire"
       ]
     ],
-    "afterSha256": "357122cf9a95d09a40c29cd85465d06254433523bc0f8f83d34639799c0739cb"
+    "afterSha256": "c4659099b2d79ceee6e45ca53191098c0cf702f554edd54a747c355bae76dca0"
   },
   "web/screens/room-waiting.js": {
     "beforeSha256": "c99b03de7dac1f34fe26935d540750668660acbf1aa576d8ae4062ca55b396c1",
     "reverse": [
+      [
+        "      if (hint) { hint.textContent = t('party.closeFriendsLocked'); hint.classList.remove('sr-only'); } // why it cannot change\n",
+        "      if (hint) hint.textContent = t('party.closeFriendsLocked');\n"
+      ],
+      [
+        "      if (summonHost && summonHost.renderedHtml !== summonHtml) {\n        const held = typeof document !== 'undefined' && summonHost.contains?.(document.activeElement);\n        summonHost.innerHTML = summonHost.renderedHtml = summonHtml;\n        if (held) summonHost.querySelector('[data-act=\"summon\"]')?.focus({ preventScroll: true });\n      }\n",
+        "      if (summonHost && summonHost.renderedHtml !== summonHtml) summonHost.innerHTML = summonHost.renderedHtml = summonHtml;\n"
+      ],
+      [
+        "    back: handlers.onBack || (() => goBack('#/')),\n",
+        ""
+      ],
+      [
+        "  if (summonHost) summonHost.renderedHtml = summonBlockHtml(ctx?.summon);\n",
+        ""
+      ],
+      [
+        "          <button type=\"button\" data-act=\"shareInvite\" class=\"room-waiting__share\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;\">${t('party.shareLink')}</button>\n",
+        ""
+      ],
+      [
+        "          <button type=\"button\" class=\"act-reset\" data-act=\"toggleSpicy\" role=\"switch\" aria-checked=\"false\" style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;\"><div style=\"flex:1;\"><div style=\"font-size:15px;font-weight:500;\">${t('party.closeFriends')}</div><div data-role=\"hint\" class=\"sr-only\" style=\"font-size:12px;color:var(--color-text-faint);margin-top:2px;\">${t('party.closeFriendsHint')}</div></div><span data-role=\"track\" style=\"width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;\"><span data-role=\"knob\" style=\"position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;\"></span></span></button>\n",
+        "          <button type=\"button\" class=\"act-reset\" data-act=\"toggleSpicy\" role=\"switch\" aria-checked=\"false\" style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;\"><div style=\"flex:1;\"><div style=\"font-size:15px;font-weight:500;\">${t('party.closeFriends')}</div><div data-role=\"hint\" style=\"font-size:12px;color:var(--color-text-faint);margin-top:2px;\">${t('party.closeFriendsHint')}</div></div><span data-role=\"track\" style=\"width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;\"><span data-role=\"knob\" style=\"position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;\"></span></span></button>\n"
+      ],
+      [
+        "          ${HOST_CSS}<div class=\"party-roster jw-seats\" data-role=\"roster\" role=\"group\" aria-label=\"${esc(t('party.rosterTitle'))}\">\n",
+        "          ${HOST_CSS}${SEAT_CSS}<div class=\"party-roster jw-seats\" data-role=\"roster\">\n            <div class=\"party-roster__head\"><span style=\"font-size:15px;font-weight:600;\">${t('party.rosterTitle')}</span><span data-region=\"count\" data-role=\"rosterCount\" class=\"party-roster__count\">${t('party.rosterCount', { count })}</span></div>\n"
+      ],
+      [
+        "            <div class=\"room-waiting__hint\" style=\"text-align:center;\">${t('party.ttlNotice')}</div>\n",
+        "            <button data-act=\"shareInvite\" class=\"room-waiting__share\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;\">${t('party.shareLink')}</button>\n            <div class=\"room-waiting__hint\" style=\"text-align:center;\">${t('party.qrHint')}<br>${t('party.ttlNotice')}</div>\n"
+      ],
+      [
+        "        ${SEAT_CSS}${roomHeadHtml(pill)}\n        <div class=\"room-waiting__body\" style=\"padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}\">\n          <h2 class=\"room-waiting__title\">${t('party.qrHint')}</h2>\n",
+        "        <div class=\"room-waiting__body\" style=\"padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${playPad}\">\n"
+      ],
+      [
+        "  const dockPad = `padding-bottom:${c.play ? 200 : 160}px !important;`; // room for the fixed dock\n  const pill = '<span data-region=\"count\" data-role=\"rosterCount\" class=\"party-roster__count\">' + t('party.rosterCount', { count }) + '</span>';\n",
+        "  const playPad = c.play ? 'padding-bottom:150px !important;' : '';\n"
+      ],
+      [
+        "const rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow();\n",
+        "const rosterOf = (members) => members.map(roomRosterRow).join('') + waitingRow();\n"
+      ],
+      [
+        ".room-waiting__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; word-break: keep-all; }\n#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }\n",
+        ""
+      ],
+      [
+        "\n/** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */\n",
+        "\n/** 로스터 한 행(아바타 + 이름 + 호스트 배지). */\nfunction roomRosterRow(m, i) {\n  return partyRosterRow(m, i, { host: t('party.hostBadge') });\n}\n\n/** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */\n"
+      ],
+      [
+        "import { SEAT_CSS, waitingRow, seatRow, roomHeadHtml, goBack } from './join-waiting.js';\n",
+        "import { partyRosterRow } from '../ui/partyRoster.js';\nimport { SEAT_CSS, waitingRow } from './join-waiting.js';\n"
+      ],
       [
         "      known = true;\n",
         ""
@@ -2667,7 +2879,7 @@
         "      if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);\n"
       ]
     ],
-    "afterSha256": "2d9d3c1df6c10be11502db0530cf6b8f2b018b07cbeff6ec76fb0685414af088"
+    "afterSha256": "7c508924bd4fa906dec38de434315dc70bbb076950863766145fc93d88c7ba59"
   },
   "web/screens/join-form.js": {
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
@@ -2945,6 +3157,14 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\",\n    \"axisZodiac\": \"띠\",\n    \"axisElement\": \"타고난 성질\",\n    \"axisSaju\": \"사주\",\n    \"axisStar\": \"별자리\",\n    \"fitGood\": \"잘 맞아요\",\n    \"fitFill\": \"서로 채워 줘요\",\n    \"fitMid\": \"보통이에요\",\n    \"fitAdjust\": \"맞춰 가면 돼요\"\n",
+        "    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\"\n"
+      ],
+      [
+        "    \"match\": \"어느 부분이 잘 맞는지 살펴봐요.\",\n",
+        "    \"match\": \"두 사람의 사주와 띠를 나란히 살펴봐요.\",\n"
+      ],
+      [
         "      \"emptyHint\": \"사람 화면에서 상대를 고르고 궁합 리포트를 열면 여기서 다시 볼 수 있어요. 기기를 바꾸면 이전 기록은 따라오지 않아요.\",\n      \"notKept\": \"이 리포트는 처음 연 모습 그대로 보관되지 않았어요. 사람 화면에서 상대를 고르고 리포트를 다시 열면 그때부터 그대로 보관해요.\",\n",
         "      \"emptyHint\": \"사람을 고르고 궁합에서 관계 리포트를 열면 여기서 다시 볼 수 있어요. 기기를 바꾸면 이전 기록은 따라오지 않아요.\",\n      \"notKept\": \"이 리포트는 처음 연 모습 그대로 보관되지 않았어요. 궁합에서 리포트를 다시 열면 그때부터 그대로 보관해요.\",\n"
       ],
@@ -3025,11 +3245,15 @@
         ""
       ]
     ],
-    "afterSha256": "05c30c871de5e0c3af24140dd3fe9f205df2fcc8afb203d47f324fe3c76b8554"
+    "afterSha256": "531151ac02ae61d5e8f3146a8fbdd68196a8f5114752f26f530cc1342b9c7051"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
     "reverse": [
+      [
+        "    \"copyFailed\": \"Chưa sao chép được. Bạn hãy nhấn giữ lời nhắn để sao chép nhé.\",\n    \"axisZodiac\": \"Con giáp\",\n    \"axisElement\": \"Khí chất bẩm sinh\",\n    \"axisSaju\": \"Tứ trụ\",\n    \"axisStar\": \"Cung hoàng đạo\",\n    \"fitGood\": \"Khá hợp\",\n    \"fitFill\": \"Bổ sung cho nhau\",\n    \"fitMid\": \"Ở mức vừa\",\n    \"fitAdjust\": \"Cần điều chỉnh cùng nhau\"\n",
+        "    \"copyFailed\": \"Chưa sao chép được. Bạn hãy nhấn giữ lời nhắn để sao chép nhé.\"\n"
+      ],
       [
         "      \"copyFailed\": \"Chưa sao chép được. Bạn hãy tự gửi mã hoặc liên kết trên màn hình nhé.\",\n",
         ""
@@ -3059,7 +3283,7 @@
         ""
       ]
     ],
-    "afterSha256": "c91663d2929e08c02fe07b33388f3bb344e6d0a3bad81019e00af6fba9dbc513"
+    "afterSha256": "bcf62362799a1aa5e5d75c10c6f152b6e2b36908fedeeca3def08fb0099412f9"
   },
   "web/boardReplay.js": {
     "beforeSha256": "481c66887bea38dd2a256408a0b1e8c777f672007e51963cb0287849b59fcc7f",
@@ -3105,6 +3329,14 @@
     "beforeSha256": "67279f871091655ee319ee8141b8943b5abefbed55125d80ec12d95891e4598c",
     "reverse": [
       [
+        "      // Grade word + bar (ScoreGauge classes); the number is not shown here.\n      `<div class=\"score-gauge\"><div class=\"score-gauge__track\" aria-hidden=\"true\"><div class=\"score-gauge__fill score-gauge__fill--${esc(s.band)}\" style=\"width:${Number(s.score) || 0}%\"></div></div></div>` +\n",
+        ""
+      ],
+      [
+        "      `<span class=\"band band--${esc(s.band)}\" data-role=\"grade\">${t(`band.${s.band}`)}</span>` +\n",
+        "      `<div style=\"display:flex;align-items:baseline;gap:7px;white-space:nowrap;\"><span style=\"width:9px;height:9px;border-radius:50%;background:${bandFg(s.band)};\"></span><span style=\"font-size:36px;font-weight:300;line-height:1;\">${esc(t('personDetail.todayScore', { score: s.score }))}</span></div>` +\n"
+      ],
+      [
         "    `<div data-role=\"days\" style=\"display:flex;flex-wrap:wrap;gap:0 4px;justify-content:space-between;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);margin-top:8px;\">${(spark.weekdayLabels || [])\n",
         "    `<div data-role=\"days\" style=\"display:flex;justify-content:space-between;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);margin-top:8px;\">${(spark.weekdayLabels || [])\n"
       ],
@@ -3133,7 +3365,7 @@
         ""
       ]
     ],
-    "afterSha256": "afc28dc7e1697ca0d3d244fab7dcc19969c0848a96fff182efdaa8bb37024fc3"
+    "afterSha256": "0028ab7195cad41692496bce9c5062ee4897db4c0c89152667d8f7e61ecba508"
   },
   "web/screens/history-detail.js": {
     "beforeSha256": "e0dba14cbe43b6b65aeee22968e146128774a51341ca3064d1a13839f7af882c",
@@ -3171,6 +3403,10 @@
     "beforeSha256": "906d7ba91e010fc8c800c5161f325b384df023906da299a9575675f92742bcfe",
     "reverse": [
       [
+        ".v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-title { font-size: 22px; line-height: 29px; }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-help { color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .entry-couple__choice { border-radius: 16px; }\n",
+        ".v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; color: var(--v2-ink-primary); }\n"
+      ],
+      [
         "/* Large text or a narrow screen: the words move under the number and mascot instead of a one-letter column. */\n.entry-couple__choice, .entry-group__option { flex-wrap: wrap; }\n.entry-couple__choice > .entry-couple__words, .entry-group__option > .entry-group__label { flex: 1 1 4em; word-break: keep-all; overflow-wrap: anywhere; }\n",
         ""
       ],
@@ -3187,7 +3423,7 @@
         ""
       ]
     ],
-    "afterSha256": "97d425cdf73bcf81d2d3572d7fad363a19e83c0e1fde4e6a0d564035c422eeec"
+    "afterSha256": "35ec5dda388ef06c152e3504f05087ada30e1166035d63509ca9207d85812f9a"
   },
   "public/assets/v2-room.css": {
     "beforeSha256": "25be5728aae784caf98b458741ce2972d65be94e50a04ce15543fb9dfafc953b",
@@ -3304,6 +3540,30 @@
   "web/screens/v2-room-view.js": {
     "beforeSha256": "92d8593b4e55fe16c31b2c2ac12239d34028331ee36775377cd2c30346d53c5b",
     "reverse": [
+      [
+        "  // Dotted like the other birth boxes. Must stay the first input listener so the picker reads the dotted text.\n  input.addEventListener('input', () => {\n    const masked = formatBirthDigits(input.value);\n    if (masked !== input.value) input.value = masked;\n  });\n",
+        ""
+      ],
+      [
+        "  home.className = onRetry ? 'btn btn--ghost btn--block tap' : 'v2-room__cta';\n",
+        "  home.className = 'v2-room__cta';\n"
+      ],
+      [
+        "  if (onRetry) {\n    const retry = document.createElement('button');\n    retry.type = 'button';\n    retry.className = 'v2-room__cta';\n    retry.setAttribute('data-act', 'retry');\n    retry.textContent = t('common.retry');\n    retry.addEventListener('click', () => { retry.disabled = true; onRetry(); });\n    root.appendChild(retry);\n  }\n",
+        ""
+      ],
+      [
+        "export function roomGoneView(kind, homeHref, onRetry) {\n",
+        "export function roomGoneView(kind, homeHref) {\n"
+      ],
+      [
+        " *   onRetry(방 만들기 실패만 준다) = 「다시 시도」가 채운 손잡이 · 「홈으로」는 아래 옅은 손잡이.\n",
+        ""
+      ],
+      [
+        "import { digitsToISO, formatBirthDigits, birthReason, birthErrorKey } from '../ui/birthField.js';\n",
+        "import { digitsToISO, birthReason, birthErrorKey } from '../ui/birthField.js';\n"
+      ],
       [
         "  const picker = BirthPicker({ input, labels: pickerLabels || {}, calendar: calOpt, foldOnDone: true });\n",
         "  const picker = BirthPicker({ input, labels: pickerLabels || {}, calendar: calOpt });\n"
@@ -3425,7 +3685,7 @@
         ""
       ]
     ],
-    "afterSha256": "db7bd5e8a0a0601d595e3205e20eebc036fb9ae48575c48c972b4679a3e7e531"
+    "afterSha256": "ceb2e68ccf9ef07f3620dadcfba4e55291014ac9d54c411e44e7d2838af4e14a"
   },
   "web/screens/work.js": {
     "beforeSha256": "1d37cf01d0620b329d0b9d3c7eac69dcbfac08d2a0058b142e0b09700a244a74",
@@ -3645,6 +3905,10 @@
     "beforeSha256": "809a49ea87a894a0460f9c0121bbfc174534fa3935320a1f5e40406f3dfa9cc4",
     "reverse": [
       [
+        "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n",
+        ""
+      ],
+      [
         "    <link rel=\"modulepreload\" href=\"../web/ui/leadBadge.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/OptionalFold.js\" />\n",
         "    <link rel=\"modulepreload\" href=\"../web/ui/leadBadge.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-skeleton-bits.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/OptionalFold.js\" />\n"
       ],
@@ -3697,47 +3961,287 @@
         ""
       ]
     ],
-    "afterSha256": "e49e388ce7c8051e6a33f8b6c860e81196b73af50dfc52f295101859afbc06da"
+    "afterSha256": "959d077a3f98973fe699812dd91e22d1c35a130b2baebf63925e152edb2cb85c"
   },
   "content/ko/_talk/exam-talk.json": {
     "beforeSha256": "96ce41842b90dc97b15faa6cdd6c23ed18624cdc5c35be55b624f264ea9f0d5a",
     "reverse": [
       [
+        "  \"todo.later.w3\": \"오늘은 「{face}」부터 15분만 해 보세요. 더 하고 싶으면 잠깐 쉰 다음 이어서 해 보세요.\",\n  \"todo.later.w4\": \"오늘은 시계를 15분에 맞추고 「{face}」를 해 보세요. 시간이 끝나면 멈춰도 괜찮아요.\",\n  \"todo.later.w5\": \"「{face}」를 오늘 15분만 해 보세요. 끝나면 기억에 남는 것을 한 줄로 적어 보세요.\",\n  \"todo.later.w6\": \"오늘 책을 펴면 먼저 15분 동안 「{face}」를 해 보세요. 그다음에는 쉬어도 괜찮아요.\",\n  \"todo.later.w7\": \"오늘 편한 시간을 골라 「{face}」를 15분만 해 보세요. 시작하는 시간은 언제든 괜찮아요.\"\n",
+        "  \"todo.later.w3\": \"오늘은 「{face}」부터 15분만 해 보세요. 더 하고 싶으면 잠깐 쉰 다음 이어서 해 보세요.\"\n"
+      ],
+      [
+        "  \"todo.tomorrow.w4\": \"오늘 시간이 날 때 전에 틀렸던 문제 세 개만 다시 풀어 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.tomorrow.w5\": \"오늘 시간이 날 때 직접 정리해 둔 내용을 15분만 읽어 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.tomorrow.w6\": \"오늘 시간이 날 때 꼭 외워야 할 것 다섯 개만 소리 내서 말해 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.tomorrow.w7\": \"오늘 시간이 날 때 책의 차례를 보면서 배운 내용을 15분만 떠올려 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"todo.today.w4\": \"시험을 보기 전에 지난번에 틀렸던 문제 세 개만 다시 풀어 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.today.w5\": \"시험을 보기 전에 직접 정리해 둔 내용을 15분만 읽어 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.today.w6\": \"시험을 보기 전에 꼭 외워야 할 것 다섯 개만 소리 내서 말해 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.today.w7\": \"시험을 보기 전에 책의 차례를 보면서 배운 내용을 15분만 떠올려 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.small.w4\": \"걱정이 크지 않다고 하셨어요. 지금처럼 정해 둔 순서를 따라가 보세요.\",\n  \"word.small.w5\": \"걱정이 크지 않다고 하셨어요. 자신 있는 부분도 한 번은 다시 확인해 보세요.\",\n  \"word.small.w6\": \"걱정이 크지 않다고 하셨어요. 여유가 있다면 어려운 문제 하나를 더 살펴보세요.\",\n  \"word.small.w7\": \"걱정이 크지 않다고 하셨어요. 공부를 마친 뒤에는 편하게 쉬어도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.mid.w4\": \"걱정이 보통이라고 하셨어요. 공부를 시작하기 전에 오늘의 순서를 짧게 적어 보세요.\",\n  \"word.mid.w5\": \"걱정이 보통이라고 하셨어요. 이미 끝낸 것을 확인하면 다음 할 일을 정하기 쉬워요.\",\n  \"word.mid.w6\": \"걱정이 보통이라고 하셨어요. 헷갈리는 것이 있으면 표시해 두고 하나씩 확인해 보세요.\",\n  \"word.mid.w7\": \"걱정이 보통이라고 하셨어요. 잠깐 일어나 걷고 돌아와서 이어 해도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.big.w4\": \"걱정이 크다고 하셨어요. 천천히 숨을 쉰 다음 할 일의 순서를 정해 보세요. 계속 힘들면 가족이나 선생님처럼 믿을 수 있는 사람에게 이야기해 보세요.\",\n  \"word.big.w5\": \"걱정이 크다고 하셨어요. 할 일을 작게 나누어 첫 번째 것만 먼저 해 보세요. 계속 힘들면 가족이나 선생님처럼 믿을 수 있는 사람에게 이야기해 보세요.\",\n  \"word.big.w6\": \"걱정이 크다고 하셨어요. 모든 범위를 한꺼번에 생각하지 말고 지금 볼 쪽만 펴 보세요. 계속 힘들면 가족이나 선생님처럼 믿을 수 있는 사람에게 이야기해 보세요.\",\n  \"word.big.w7\": \"걱정이 크다고 하셨어요. 오늘 다 하지 못해도 괜찮으니 아는 부분부터 살펴보세요. 계속 힘들면 가족이나 선생님처럼 믿을 수 있는 사람에게 이야기해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"rest.other.w4\": \"자기 전에 필요한 물건을 챙겨 두면 다음 날이 편해요.\",\n  \"rest.other.w5\": \"공부하는 중간에 물을 마시고 잠깐 눈을 쉬어 보세요.\",\n  \"rest.other.w6\": \"끼니를 거르지 말고 제때 챙겨 드세요.\",\n  \"rest.other.w7\": \"잠자리에 들기 전에는 휴대전화를 보지 않는 편이 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"rest.today.w4\": \"시험이 오늘이라고 하셨으니 시험 시간과 장소를 한 번 더 확인해 보세요.\",\n  \"rest.today.w5\": \"시험이 오늘이라고 하셨으니 물을 마시고 편하게 숨을 쉬어 보세요.\",\n  \"rest.today.w6\": \"시험이 오늘이라고 하셨으니 여유 있게 출발할 수 있게 준비해 보세요.\",\n  \"rest.today.w7\": \"시험이 오늘이라고 하셨으니 아는 것을 믿고 마음을 편하게 가져 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"best.low.w4\": \"오늘은 시간대와 상관없이 중간에 자주 쉬는 편이 좋아요.\",\n  \"best.low.w5\": \"오늘은 언제 시작하든 적은 양부터 하는 편이 좋아요.\",\n  \"best.low.w6\": \"오늘은 언제 공부하든 쉬운 내용부터 시작하는 편이 좋아요.\",\n  \"best.low.w7\": \"오늘은 어느 때에 책을 펴든 한 번에 한 가지만 보는 편이 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.care.w4\": \"오늘은 새로운 범위보다 전에 배운 것을 다시 살펴보세요.\",\n  \"answer.care.w5\": \"오늘은 짧은 시간만 정해서 공부를 시작해 보세요.\",\n  \"answer.care.w6\": \"오늘은 어려운 문제에 오래 머물지 말고 표시한 다음 넘어가 보세요.\",\n  \"answer.care.w7\": \"오늘은 다 끝내려고 서두르지 말고 한 부분씩 확인해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.far.w4\": \"오늘은 전에 공부한 것을 먼저 떠올려 보면 다음 내용을 이해하기 쉬워요.\",\n  \"answer.far.w5\": \"오늘은 어려운 부분 하나를 골라 차근차근 살펴보면 좋아요.\",\n  \"answer.far.w6\": \"오늘은 휴대전화를 멀리 두고 공부하면 집중하는 데 도움이 돼요.\",\n  \"answer.far.w7\": \"오늘은 공부한 내용을 마지막에 직접 말해 보면 기억하는 데 도움이 돼요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.near.w4\": \"시험이 내일이라면 전에 틀렸던 문제를 다시 확인하는 편이 좋아요.\",\n  \"answer.near.w5\": \"시험이 내일이라면 직접 적어 둔 내용을 천천히 읽어 보는 편이 좋아요.\",\n  \"answer.near.w6\": \"시험이 내일이라면 자주 헷갈리는 부분을 골라서 확인하는 편이 좋아요.\",\n  \"answer.near.w7\": \"시험이 내일이라면 공부할 범위를 더 늘리지 않고 아는 것을 정리하는 편이 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.today.w4\": \"시험이 오늘이라면 전에 틀렸던 문제를 다시 확인하는 편이 좋아요.\",\n  \"answer.today.w5\": \"시험이 오늘이라면 직접 적어 둔 내용을 천천히 읽어 보는 편이 좋아요.\",\n  \"answer.today.w6\": \"시험이 오늘이라면 자주 헷갈리는 부분을 골라서 확인하는 편이 좋아요.\",\n  \"answer.today.w7\": \"시험이 오늘이라면 공부할 범위를 더 늘리지 않고 아는 것을 정리하는 편이 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 시간대 점수는 따로 계산해요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n",
+        "  \"opening.good\": \"오늘은 하루 점수가 높은 편이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘은 하루 점수가 보통이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘은 하루 점수가 낮은 편이에요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n"
+      ],
+      [
         "  \"head.todo\": \"오늘 해 볼 공부 하나예요.\",\n  \"answer.today.w2\": \"시험이 오늘이라면 중요하다고 표시한 곳만 짧게 다시 보는 편이 좋아요.\",\n  \"answer.today.w3\": \"시험이 오늘이라면 자신 있는 것부터 한 번 더 보는 편이 좋아요.\",\n  \"answer.near.w2\": \"시험이 내일이라면 중요하다고 표시한 곳만 짧게 다시 보는 편이 좋아요.\",\n  \"answer.near.w3\": \"시험이 내일이라면 자신 있는 것부터 한 번 더 보는 편이 좋아요.\",\n  \"answer.far.w2\": \"오늘은 공부할 곳을 좁게 정하면 끝까지 하기 쉬워요.\",\n  \"answer.far.w3\": \"오늘은 공부를 시작할 시간과 끝낼 시간을 정하면 도움이 돼요.\",\n  \"answer.care.w2\": \"오늘은 공부할 양을 평소보다 조금 줄여도 괜찮아요.\",\n  \"answer.care.w3\": \"오늘은 쉬운 것부터 하나씩 해 보세요.\",\n  \"best.low.w2\": \"오늘은 한 번에 오래 하기보다 조금씩 하는 편이 좋아요.\",\n  \"best.low.w3\": \"오늘은 짧게 공부하고 쉬었다가 다시 하는 편이 좋아요.\",\n  \"rest.today.w2\": \"시험이 오늘이라고 하셨으니 시험 볼 때 필요한 것을 먼저 챙겨 보세요.\",\n  \"rest.today.w3\": \"시험이 오늘이라고 하셨으니 시작하기 전에 잠깐 쉬어 보세요.\",\n  \"rest.other.w2\": \"공부를 마치면 책을 덮고 편하게 쉬어 보세요.\",\n  \"rest.other.w3\": \"오래 앉아 있었다면 잠깐 일어나서 몸을 움직여 보세요.\",\n  \"word.big.w2\": \"걱정이 크다고 하셨어요. 걱정되는 것을 적고 지금 할 수 있는 것 하나만 골라 보세요. 계속 힘들면 가족이나 선생님처럼 믿을 수 있는 사람에게 이야기해 보세요.\",\n  \"word.big.w3\": \"걱정이 크다고 하셨어요. 잠깐 쉬었다가 쉬운 것 하나부터 시작해도 괜찮아요. 계속 힘들면 가족이나 선생님처럼 믿을 수 있는 사람에게 이야기해 보세요.\",\n  \"word.mid.w2\": \"걱정이 보통이라고 하셨어요. 가장 신경 쓰이는 것부터 조금만 살펴보세요.\",\n  \"word.mid.w3\": \"걱정이 보통이라고 하셨어요. 아는 것과 모르는 것을 나누어 적으면 도움이 돼요.\",\n  \"word.small.w2\": \"걱정이 크지 않다고 하셨어요. 평소에 하던 대로 공부해도 괜찮아요.\",\n  \"word.small.w3\": \"걱정이 크지 않다고 하셨어요. 전에 공부한 것이 기억나는지 한 번 확인해 보세요.\",\n  \"todo.today.w2\": \"시험을 보기 전에 자주 헷갈리는 것 세 개만 다시 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.today.w3\": \"시험을 보기 전에 중요하다고 표시한 곳을 15분만 읽어 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.tomorrow.w2\": \"오늘 시간이 날 때 자주 헷갈리는 것 세 개만 다시 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.tomorrow.w3\": \"오늘 시간이 날 때 중요하다고 표시한 곳을 15분만 읽어 보세요. 새로운 내용은 시작하지 않아도 괜찮아요.\",\n  \"todo.later.w2\": \"오늘 15분 동안 「{face}」를 해 보세요. 다 하지 못해도 괜찮아요.\",\n  \"todo.later.w3\": \"오늘은 「{face}」부터 15분만 해 보세요. 더 하고 싶으면 잠깐 쉰 다음 이어서 해 보세요.\"\n",
         "  \"head.todo\": \"오늘 해 볼 공부 하나예요.\"\n"
       ]
     ],
-    "afterSha256": "16f79323ec1289b713410f823bcf45cbc4f69ce74a7bf8e532dd569fa6c59e4b"
+    "afterSha256": "b9cd7e66f37796ec373c169983cf15c66088c5481e89492204da39a18c2e65c8"
   },
   "content/ko/_talk/friend-talk.json": {
     "beforeSha256": "eb68cf6288989399ad5ec1481ec7b3defeb7d3464102878b521e524f53af5102",
     "reverse": [
       [
+        "  \"kind.new.face1.w4\": \"가 보고 싶은 여행지를 서로 하나씩 말해 봐요.\",\n  \"kind.new.face1.w5\": \"요즘 즐겨 보는 방송이 무엇인지 서로 물어봐요.\",\n  \"kind.new.face1.w6\": \"산과 바다 가운데 어디를 더 좋아하는지 서로 물어봐요.\",\n  \"kind.new.face1.w7\": \"서로 어떻게 부르면 좋을지 함께 정해 봐요.\",\n",
+        ""
+      ],
+      [
+        "  \"kind.longtime.face1.w4\": \"예전에 함께 갔던 곳 가운데 기억나는 곳을 말해 봐요.\",\n  \"kind.longtime.face1.w5\": \"그동안 새로 생긴 취미가 있는지 물어봐요.\",\n  \"kind.longtime.face1.w6\": \"처음 친해졌을 때의 일을 서로 이야기해 봐요.\",\n  \"kind.longtime.face1.w7\": \"못 만난 동안 가장 기뻤던 일을 하나씩 말해 봐요.\",\n",
+        ""
+      ],
+      [
+        "  \"kind.often.face1.w4\": \"요즘 가장 많이 웃었던 일을 서로 말해 봐요.\",\n  \"kind.often.face1.w5\": \"다음에 만나면 먹고 싶은 음식을 같이 골라 봐요.\",\n  \"kind.often.face1.w6\": \"평소에는 묻지 않던 것을 하나씩 물어봐요.\",\n  \"kind.often.face1.w7\": \"지난번에 만났을 때 좋았던 일을 서로 말해 봐요.\",\n",
+        ""
+      ],
+      [
+        "  \"msgPlain.2.w4\": \"요즘 새로 시작한 일이 있나요?\",\n  \"msgPlain.2.w5\": \"요즘 가장 맛있게 먹은 음식이 뭔가요?\",\n  \"msgPlain.2.w6\": \"요즘 잠은 잘 자고 있나요?\",\n  \"msgPlain.2.w7\": \"요즘 자주 가는 곳이 있나요?\",\n",
+        ""
+      ],
+      [
+        "  \"msgPlain.1.w4\": \"다음에 같이 영화 봐요.\",\n  \"msgPlain.1.w5\": \"다음에 같이 빵집에 가요.\",\n  \"msgPlain.1.w6\": \"다음에 같이 서점에 가요.\",\n  \"msgPlain.1.w7\": \"다음에 같이 전시를 보러 가요.\",\n",
+        ""
+      ],
+      [
+        "  \"msgPlain.0.w4\": \"잠깐 통화할 수 있나요?\",\n  \"msgPlain.0.w5\": \"지금 이야기해도 괜찮나요?\",\n  \"msgPlain.0.w6\": \"저녁에 연락해도 될까요?\",\n  \"msgPlain.0.w7\": \"이따가 편할 때 이야기해요.\",\n",
+        ""
+      ],
+      [
+        "  \"msg.2.w4\": \"{name}, 요즘 새로 시작한 일이 있나요?\",\n  \"msg.2.w5\": \"{name}, 요즘 가장 맛있게 먹은 음식이 뭔가요?\",\n  \"msg.2.w6\": \"{name}, 요즘 잠은 잘 자고 있나요?\",\n  \"msg.2.w7\": \"{name}, 요즘 자주 가는 곳이 있나요?\",\n",
+        ""
+      ],
+      [
+        "  \"msg.1.w4\": \"{name}, 다음에 같이 영화 봐요.\",\n  \"msg.1.w5\": \"{name}, 다음에 같이 빵집에 가요.\",\n  \"msg.1.w6\": \"{name}, 다음에 같이 서점에 가요.\",\n  \"msg.1.w7\": \"{name}, 다음에 같이 전시를 보러 가요.\",\n",
+        ""
+      ],
+      [
+        "  \"msg.0.w4\": \"{name}, 잠깐 통화할 수 있나요?\",\n  \"msg.0.w5\": \"{name}, 지금 이야기해도 괜찮나요?\",\n  \"msg.0.w6\": \"{name}, 저녁에 연락해도 될까요?\",\n  \"msg.0.w7\": \"{name}, 이따가 편할 때 이야기해요.\",\n",
+        ""
+      ],
+      [
+        "  \"today.down.w4\": \"오늘 두 사람의 궁합은 평소보다 한 단계 낮아요. 말을 하기 전에 한 번 더 생각해 봐요.\",\n  \"today.down.w5\": \"오늘 두 사람의 궁합은 평소보다 한 단계 낮아요. 연락은 짧고 분명하게 하는 편이 좋아요.\",\n  \"today.down.w6\": \"오늘 두 사람의 궁합은 평소보다 한 단계 낮아요. 서운한 일이 생기면 바로 따지지 말고 이유를 물어봐요.\",\n  \"today.down.w7\": \"오늘 두 사람의 궁합은 평소보다 한 단계 낮아요. 약속은 한 번 더 확인해 두면 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"today.even.w4\": \"오늘 두 사람의 궁합은 평소와 비슷해요. 늘 하던 대로 인사를 건네 봐요.\",\n  \"today.even.w5\": \"오늘 두 사람의 궁합은 평소와 비슷해요. 오늘 있었던 일을 가볍게 말해 봐요.\",\n  \"today.even.w6\": \"오늘 두 사람의 궁합은 평소와 비슷해요. 특별한 계획 없이 잠깐 이야기해도 좋아요.\",\n  \"today.even.w7\": \"오늘 두 사람의 궁합은 평소와 비슷해요. 친구에게 밥은 먹었는지 물어봐요.\",\n",
+        ""
+      ],
+      [
+        "  \"today.up.w4\": \"오늘 두 사람의 궁합은 평소보다 한 단계 좋아요. 궁금했던 것을 물어보기 좋은 날이에요.\",\n  \"today.up.w5\": \"오늘 두 사람의 궁합은 평소보다 한 단계 좋아요. 함께 하고 싶었던 일을 말해 봐요.\",\n  \"today.up.w6\": \"오늘 두 사람의 궁합은 평소보다 한 단계 좋아요. 친구의 좋은 점을 직접 말해 줘도 좋아요.\",\n  \"today.up.w7\": \"오늘 두 사람의 궁합은 평소보다 한 단계 좋아요. 미뤄 둔 연락이 있다면 오늘 해 봐요.\",\n",
+        ""
+      ],
+      [
+        "  \"talkLine.follow.w4\": \"친구가 말하는 시간이 더 길다고 답했어요. 오늘은 내가 겪은 일을 먼저 말해 봐요.\",\n  \"talkLine.follow.w5\": \"나보다 친구가 이야기를 더 한다고 답했어요. 하고 싶은 말이 있으면 미루지 말고 해 봐요.\",\n  \"talkLine.follow.w6\": \"내가 주로 듣는 편이라고 답했어요. 친구에게 내 이야기도 들어 달라고 말해 봐요.\",\n  \"talkLine.follow.w7\": \"친구가 말을 더 많이 하는 편이라고 답했어요. 내가 좋아하는 것도 하나 알려 줘요.\",\n",
+        ""
+      ],
+      [
+        "  \"talkLine.even.w4\": \"서로 말하는 양이 비슷하다고 답했어요. 오늘은 요즘 좋았던 일을 서로 말해 봐요.\",\n  \"talkLine.even.w5\": \"두 사람이 비슷한 만큼 이야기한다고 답했어요. 다음에 함께 하고 싶은 일을 정해 봐요.\",\n  \"talkLine.even.w6\": \"어느 한쪽만 말하지 않는다고 답했어요. 지금처럼 서로의 말에 대답해 주면 돼요.\",\n  \"talkLine.even.w7\": \"두 사람 모두 고르게 말한다고 답했어요. 오늘은 궁금했던 것을 서로 하나씩 물어봐요.\",\n",
+        ""
+      ],
+      [
+        "  \"talkLine.lead.w4\": \"내 쪽에서 말을 더 많이 한다고 답했어요. 친구가 요즘 무슨 생각을 하는지 들어 봐요.\",\n  \"talkLine.lead.w5\": \"친구보다 내가 이야기를 더 한다고 답했어요. 이번에는 친구가 먼저 이야기를 시작하게 해 봐요.\",\n  \"talkLine.lead.w6\": \"대화에서 내가 말하는 시간이 더 길다고 답했어요. 친구의 대답을 천천히 기다려 봐요.\",\n  \"talkLine.lead.w7\": \"내가 주로 이야기하는 편이라고 답했어요. 친구가 한 말에 대해 더 물어봐요.\",\n",
+        ""
+      ],
+      [
+        "  \"meaning.caution.w4\": \"말하는 빠르기나 행동하는 순서가 다를 수 있어요. 서로 맞추어 갈 시간을 넉넉히 가지면 좋아요.\",\n  \"meaning.caution.w5\": \"같은 일을 서로 다르게 받아들일 수 있어요. 어떻게 생각하는지 직접 물어보면 좋아요.\",\n  \"meaning.caution.w6\": \"한 사람에게 편한 것이 다른 사람에게는 어려울 수 있어요. 미리 말해 주면 좋아요.\",\n  \"meaning.caution.w7\": \"처음에는 서로의 방식이 낯설 수 있어요. 급하게 정하지 말고 차분히 지내 보면 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"meaning.mid.w4\": \"잘 맞는 점도 있고 새로 알게 될 점도 있어요. 천천히 이야기를 나눠 보면 좋아요.\",\n  \"meaning.mid.w5\": \"어떤 것은 비슷하고 어떤 것은 달라요. 서로 무엇을 좋아하는지 물어보면 좋아요.\",\n  \"meaning.mid.w6\": \"편한 부분과 낯선 부분이 섞여 있어요. 궁금한 점을 하나씩 말해 보면 좋아요.\",\n  \"meaning.mid.w7\": \"서로를 더 알아 갈 부분이 남아 있어요. 함께 이야기하면서 확인해 보면 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"meaning.good.w4\": \"서로의 생각을 편하게 말할 수 있는 부분이 많은 편이에요.\",\n  \"meaning.good.w5\": \"같이 시간을 보낼 때 마음이 잘 맞는 부분이 많은 편이에요.\",\n  \"meaning.good.w6\": \"상대방이 하는 말을 이해하기 쉬운 부분이 많은 편이에요.\",\n  \"meaning.good.w7\": \"서로 크게 애쓰지 않아도 잘 지낼 수 있는 부분이 많은 편이에요.\",\n",
+        ""
+      ],
+      [
         "  \"again\": \"주사위는 하루에 한 번만 던질 수 있어요. 오늘 다시 오시면 이 결과부터 보여 드려요.\",\n  \"meaning.good.w2\": \"서로의 말과 행동을 편하게 받아들일 부분이 많은 편이에요.\",\n  \"meaning.good.w3\": \"함께 있을 때 편하다고 느낄 부분이 많은 편이에요.\",\n  \"meaning.mid.w2\": \"비슷한 부분도 있고 다른 부분도 있어요. 하나씩 알아 가면 좋아요.\",\n  \"meaning.mid.w3\": \"맞는 부분과 다른 부분이 함께 있어요. 궁금한 것은 직접 물어보면 좋아요.\",\n  \"meaning.caution.w2\": \"생각이나 행동이 서로 다를 수 있어요. 다른 점을 물어보면 이해하기 쉬워요.\",\n  \"meaning.caution.w3\": \"서로 편하게 느끼는 것이 다를 수 있어요. 서두르지 않고 알아 가면 좋아요.\",\n  \"talkLine.lead.w2\": \"내가 더 많이 말한다고 답했어요. 오늘은 친구에게 질문을 하나 해 봐요.\",\n  \"talkLine.lead.w3\": \"내가 더 많이 말한다고 답했어요. 친구가 말할 때 끝까지 들어 봐요.\",\n  \"talkLine.even.w2\": \"둘이 비슷하게 말한다고 답했어요. 오늘은 새로운 이야기를 하나씩 해 봐요.\",\n  \"talkLine.even.w3\": \"둘이 비슷하게 말한다고 답했어요. 평소처럼 편하게 이야기해 봐요.\",\n  \"talkLine.follow.w2\": \"친구가 더 많이 말한다고 답했어요. 오늘은 내 생각도 하나 말해 봐요.\",\n  \"talkLine.follow.w3\": \"친구가 더 많이 말한다고 답했어요. 내가 요즘 어떻게 지내는지도 알려 줘요.\",\n  \"today.up.w2\": \"오늘 두 사람의 궁합은 평소보다 한 단계 좋아요. 만날 약속을 정해 봐도 좋아요.\",\n  \"today.up.w3\": \"오늘 두 사람의 궁합은 평소보다 한 단계 좋아요. 고마웠던 일을 말해 봐도 좋아요.\",\n  \"today.even.w2\": \"오늘 두 사람의 궁합은 평소와 비슷해요. 짧게 안부를 물어봐요.\",\n  \"today.even.w3\": \"오늘 두 사람의 궁합은 평소와 비슷해요. 지난번에 하던 이야기를 이어서 해 봐요.\",\n  \"today.down.w2\": \"오늘 두 사람의 궁합은 평소보다 한 단계 낮아요. 부탁할 일이 있다면 자세히 말해 봐요.\",\n  \"today.down.w3\": \"오늘 두 사람의 궁합은 평소보다 한 단계 낮아요. 답이 늦게 와도 조금 기다려 봐요.\",\n  \"msg.0.w2\": \"{name}, 오늘 시간이 괜찮으면 연락 주세요.\",\n  \"msg.0.w3\": \"{name}, 오늘 하루는 어땠나요?\",\n  \"msg.1.w2\": \"{name}, 다음에 같이 밥 먹어요.\",\n  \"msg.1.w3\": \"{name}, 다음에 같이 차 마셔요.\",\n  \"msg.2.w2\": \"{name}, 요즘 재미있는 일이 있었나요?\",\n  \"msg.2.w3\": \"{name}, 요즘 자주 듣는 노래가 있나요?\",\n  \"msgPlain.0.w2\": \"오늘 시간이 괜찮으면 연락 주세요.\",\n  \"msgPlain.0.w3\": \"오늘 하루는 어땠나요?\",\n  \"msgPlain.1.w2\": \"다음에 같이 밥 먹어요.\",\n  \"msgPlain.1.w3\": \"다음에 같이 차 마셔요.\",\n  \"msgPlain.2.w2\": \"요즘 재미있는 일이 있었나요?\",\n  \"msgPlain.2.w3\": \"요즘 자주 듣는 노래가 있나요?\",\n  \"kind.often.face1.w2\": \"자주 가는 곳 말고 새로운 곳에 같이 가 봐요.\",\n  \"kind.often.face1.w3\": \"이번 주에 있었던 일을 서로 하나씩 말해 봐요.\",\n  \"kind.longtime.face1.w2\": \"마지막으로 만난 날에 무엇을 했는지 이야기해 봐요.\",\n  \"kind.longtime.face1.w3\": \"다음에 만날 날을 같이 정해 봐요.\",\n  \"kind.new.face1.w2\": \"쉬는 날에 무엇을 하며 지내는지 서로 물어봐요.\",\n  \"kind.new.face1.w3\": \"서로 좋아하는 영화를 하나씩 알려 줘요.\",\n  \"face.16\": \"간단한 음식을 하나 같이 만들어 봐요.\",\n  \"face.17\": \"서로 칭찬을 하나씩 해 봐요.\",\n  \"face.18\": \"가위바위보를 해서 이긴 사람이 먹을 것을 골라요.\",\n  \"face.19\": \"오늘 본 것 가운데 재미있던 것을 하나씩 말해 봐요.\",\n  \"face.20\": \"가까운 공원에 같이 가 봐요.\",\n  \"face.21\": \"요즘 배우고 싶은 것을 하나씩 말해 봐요.\",\n  \"face.22\": \"이번 달에 같이 하고 싶은 일을 하나씩 적어 봐요.\",\n  \"face.23\": \"처음 만났을 때 어떤 느낌이었는지 이야기해 봐요.\",\n  \"face.24\": \"짧은 영상을 하나 골라 함께 봐요.\",\n  \"face.25\": \"추천하고 싶은 음식점을 서로 하나씩 알려 줘요.\",\n  \"face.26\": \"10분 동안 휴대전화를 넣어 두고 이야기해 봐요.\",\n  \"face.27\": \"한 사람이 생각한 물건을 다른 사람이 질문해서 맞혀 봐요.\",\n  \"face.28\": \"요즘 고민하는 일이 있는지 서로 물어봐요.\",\n  \"face.29\": \"좋아하는 계절과 그 이유를 서로 물어봐요.\",\n  \"face.30\": \"좋아하는 운동이 있는지 서로 물어봐요.\",\n  \"face.31\": \"가 보지 않은 길로 함께 걸어 봐요.\",\n  \"face.32\": \"어릴 때 살던 동네 이야기를 해 봐요.\",\n  \"face.33\": \"아침에 일어나면 무엇부터 하는지 서로 물어봐요.\",\n  \"face.34\": \"서로에게 어울리는 색을 하나씩 골라 줘요.\",\n  \"face.35\": \"올해 가장 기억에 남는 일을 하나씩 말해 봐요.\"\n",
         "  \"again\": \"주사위는 하루에 한 번만 던질 수 있어요. 오늘 다시 오시면 이 결과부터 보여 드려요.\"\n"
       ]
     ],
-    "afterSha256": "92a6f33df256672369fdc8096565730599107efa6ce53b6ccbc4726d692bf14c"
+    "afterSha256": "67cb954b0fd4f74a338f6f0f8951cc9644c5936c915c1b21167e5e089e809591"
   },
   "content/ko/_talk/present-talk.json": {
     "beforeSha256": "c38a0ffb1a098e0b1717eeab81af9c6616bfa2653ddff05e733411a83941ba7a",
     "reverse": [
       [
+        "  \"todo.later.w3\": \"발표 전에 가장 어려운 부분만 소리 내서 한 번 말해 보세요. 3분이면 돼요.\",\n  \"todo.later.w4\": \"발표 전에 자료를 넘기며 각 장에서 할 말을 한 문장씩 말해 보세요. 3분이면 돼요.\",\n  \"todo.later.w5\": \"발표 전에 받을 것 같은 질문 하나에 소리 내서 대답해 보세요. 3분이면 돼요.\",\n  \"todo.later.w6\": \"발표 전에 첫 부분을 녹음해서 한 번 들어 보세요. 3분이면 돼요.\",\n  \"todo.later.w7\": \"발표 전에 꼭 전할 내용 세 가지를 소리 내서 말해 보세요. 3분이면 돼요.\"\n",
+        "  \"todo.later.w3\": \"발표 전에 가장 어려운 부분만 소리 내서 한 번 말해 보세요. 3분이면 돼요.\"\n"
+      ],
+      [
+        "  \"todo.soon.w4\": \"발표 전에 처음 할 인사말을 작은 소리로 한 번 말해 보세요. 1분이면 돼요.\",\n  \"todo.soon.w5\": \"발표 전에 말할 순서를 손가락으로 짚으며 확인해 보세요. 1분이면 돼요.\",\n  \"todo.soon.w6\": \"발표 전에 마지막 문장을 소리 내서 한 번 말해 보세요. 1분이면 돼요.\",\n  \"todo.soon.w7\": \"발표 전에 숨을 천천히 쉰 다음 첫 문장을 읽어 보세요. 1분이면 돼요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.clock.close.w4\": \"각 부분에 몇 분을 쓸지 미리 적어 두면 시간을 맞추기 쉬워요.\",\n  \"word.clock.close.w5\": \"시간이 얼마 남지 않았다면 마지막에 할 말로 바로 넘어가도 괜찮아요.\",\n  \"word.clock.close.w6\": \"한 번 소리 내서 말하며 시간을 재 보면 줄일 부분을 알 수 있어요.\",\n  \"word.clock.close.w7\": \"예정한 시간보다 조금 일찍 끝나게 준비하면 급하게 말하지 않아도 돼요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.clock.guest.w4\": \"손님에게는 발표가 얼마나 걸리는지 처음에 알려 주세요.\",\n  \"word.clock.guest.w5\": \"손님에게는 설명을 길게 하기보다 쉬운 예를 하나 보여 주세요.\",\n  \"word.clock.guest.w6\": \"손님에게는 회사 소개를 짧게 하고 바로 발표할 내용을 설명해 보세요.\",\n  \"word.clock.guest.w7\": \"손님에게 질문을 받을 시간을 정해 두고 발표해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.clock.team.w4\": \"같은 팀 사람들에게는 바뀐 내용부터 말해 보세요.\",\n  \"word.clock.team.w5\": \"같은 팀 사람들과 길게 의논할 일은 따로 시간을 정해도 괜찮아요.\",\n  \"word.clock.team.w6\": \"같은 팀 사람들에게는 부탁할 일을 먼저 말한 다음 이유를 설명해 보세요.\",\n  \"word.clock.team.w7\": \"같은 팀 사람들 가운데 한 명에게 남은 시간을 알려 달라고 부탁해도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.clock.boss.w4\": \"상사에게는 핵심 내용을 먼저 말하고 질문을 받을 시간을 남겨 두세요.\",\n  \"word.clock.boss.w5\": \"상사에게는 시간이 모자라면 어느 부분을 줄여도 되는지 미리 물어보세요.\",\n  \"word.clock.boss.w6\": \"상사에게는 자세한 자료를 따로 드리고 결과를 중심으로 말해 보세요.\",\n  \"word.clock.boss.w7\": \"상사에게는 주어진 시간이 몇 분인지 먼저 확인해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.stuck.close.w4\": \"말이 막히면 숨을 한 번 쉬고 적어 둔 순서를 확인해도 괜찮아요.\",\n  \"word.stuck.close.w5\": \"말이 막히면 지금까지 말한 내용을 짧게 정리해 보세요.\",\n  \"word.stuck.close.w6\": \"말이 막히면 잠깐 조용히 있어도 괜찮아요. 생각난 다음에 이어 가면 돼요.\",\n  \"word.stuck.close.w7\": \"말이 막히면 화면의 제목을 소리 내서 읽고 설명을 이어 가도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.stuck.guest.w4\": \"손님 앞에서는 처음 할 인사말을 외워 두면 시작하기 쉬워요.\",\n  \"word.stuck.guest.w5\": \"손님 앞에서 설명이 끊기면 실제 예를 하나 말하며 이어 가 보세요.\",\n  \"word.stuck.guest.w6\": \"손님 앞에서는 작은 종이에 순서를 적어 손에 들고 있어도 괜찮아요.\",\n  \"word.stuck.guest.w7\": \"손님 앞에서 말이 막히면 앞에서 한 설명을 쉬운 말로 다시 해도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.stuck.team.w4\": \"같은 팀 사람들 앞에서는 어디까지 말했는지 물어봐도 괜찮아요.\",\n  \"word.stuck.team.w5\": \"함께 준비한 발표라면 기억나지 않는 부분은 대신 말해 달라고 해도 괜찮아요.\",\n  \"word.stuck.team.w6\": \"같은 팀 사람들 앞에서는 순서를 바꾸어 아는 내용부터 말해도 괜찮아요.\",\n  \"word.stuck.team.w7\": \"같은 팀 사람들에게는 빠뜨린 내용을 나중에 글로 보내도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.stuck.boss.w4\": \"상사 앞에서 긴장되면 첫 문장을 종이에 적어 두고 읽으며 시작해도 괜찮아요.\",\n  \"word.stuck.boss.w5\": \"상사 앞에서는 중요한 내용 세 가지를 적어 두면 빠뜨렸는지 확인하기 쉬워요.\",\n  \"word.stuck.boss.w6\": \"상사 앞에서 다음 말이 생각나지 않으면 자료를 보고 말해도 괜찮아요.\",\n  \"word.stuck.boss.w7\": \"상사 앞에서는 잠깐 생각할 시간을 달라고 말해도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.ask.close.w4\": \"질문의 뜻이 분명하지 않으면 어떤 부분이 궁금한지 다시 물어봐도 괜찮아요.\",\n  \"word.ask.close.w5\": \"지금 답을 모르면 언제까지 알려 드릴지 말해도 괜찮아요.\",\n  \"word.ask.close.w6\": \"질문을 들은 다음 내용을 한 번 따라 말하고 대답해도 괜찮아요.\",\n  \"word.ask.close.w7\": \"긴 질문은 나누어서 하나씩 대답해도 괜찮아요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.ask.guest.w4\": \"손님은 언제부터 사용할 수 있는지 묻는 경우가 많아요. 시작하는 날짜를 확인해 두세요.\",\n  \"word.ask.guest.w5\": \"손님은 문제가 생기면 누구에게 연락하는지 묻는 경우가 많아요. 연락할 곳을 적어 두세요.\",\n  \"word.ask.guest.w6\": \"손님은 실제로 사용한 예가 있는지 묻는 경우가 많아요. 예를 하나 준비해 보세요.\",\n  \"word.ask.guest.w7\": \"손님은 자신에게 어떤 점이 좋은지 묻는 경우가 많아요. 좋은 점을 쉬운 말로 적어 두세요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.ask.team.w4\": \"같은 팀 사람들은 각자 맡을 일이 무엇인지 묻는 경우가 많아요. 나눌 일을 적어 두세요.\",\n  \"word.ask.team.w5\": \"같은 팀 사람들은 일정이 바뀌는지 묻는 경우가 많아요. 바뀌는 날짜를 확인해 두세요.\",\n  \"word.ask.team.w6\": \"같은 팀 사람들은 지금까지 어디까지 했는지 묻는 경우가 많아요. 끝낸 일을 정리해 두세요.\",\n  \"word.ask.team.w7\": \"같은 팀 사람들은 자기 일에 어떤 영향이 있는지 묻는 경우가 많아요. 달라지는 점을 말해 주세요.\",\n",
+        ""
+      ],
+      [
+        "  \"word.ask.boss.w4\": \"상사는 결과가 어떻게 될지 묻는 경우가 많아요. 예상하는 결과를 적어 두세요.\",\n  \"word.ask.boss.w5\": \"상사는 문제가 생기면 어떻게 할지 묻는 경우가 많아요. 대처할 방법을 하나 준비해 보세요.\",\n  \"word.ask.boss.w6\": \"상사는 언제 끝낼 수 있는지 묻는 경우가 많아요. 날짜를 미리 확인해 두세요.\",\n  \"word.ask.boss.w7\": \"상사는 무엇을 먼저 할지 묻는 경우가 많아요. 일의 순서를 정해 두세요.\",\n",
+        ""
+      ],
+      [
+        "  \"rest.ready.w4\": \"준비가 반쯤 되었다고 하셨어요. 남은 시간에는 말할 순서부터 정해 보세요.\",\n  \"rest.ready.w5\": \"준비가 반쯤 되었다고 하셨어요. 자료를 더 늘리기보다 있는 내용을 확인해 보세요.\",\n  \"rest.ready.w6\": \"준비가 반쯤 되었다고 하셨어요. 첫 문장을 먼저 정해 두면 시작하기 쉬워요.\",\n  \"rest.ready.w7\": \"준비가 반쯤 되었다고 하셨어요. 설명하기 어려운 부분을 한 번 더 살펴보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"rest.other.w4\": \"설명이 길어질 것 같으면 가장 중요한 내용 하나에 시간을 더 써 보세요.\",\n  \"rest.other.w5\": \"발표를 마치기 전에 꼭 전할 내용 하나를 한 번 더 말해 보세요.\",\n  \"rest.other.w6\": \"자료를 모두 읽기보다 핵심이 되는 내용 하나를 골라 설명해 보세요.\",\n  \"rest.other.w7\": \"무엇부터 말할지 고민된다면 듣는 사람에게 가장 필요한 내용 하나를 골라 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"reason.soon.w4\": \"곧 시작한다면 마지막에 할 말만 한 번 떠올려 보세요.\",\n  \"reason.soon.w5\": \"곧 시작한다면 새로 고치지 말고 자료를 그대로 두세요.\",\n  \"reason.soon.w6\": \"곧 시작한다면 어깨의 힘을 빼고 바르게 서 보세요.\",\n  \"reason.soon.w7\": \"곧 시작한다면 처음에 할 인사말을 작게 말해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"reason.eve.w4\": \"저녁 발표라면 그 전에 물을 마시고 목을 편하게 해 두세요.\",\n  \"reason.eve.w5\": \"저녁 발표라면 낮에 고친 내용이 자료에 들어갔는지 확인해 두세요.\",\n  \"reason.eve.w6\": \"저녁 발표라면 시작하기 전에 자리에서 일어나 어깨를 풀어 보세요.\",\n  \"reason.eve.w7\": \"저녁 발표라면 하던 일을 잠시 멈추고 발표할 내용만 다시 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"reason.am.w4\": \"오전 발표라면 시작하기 전에 물을 한 모금 마셔 두세요.\",\n  \"reason.am.w5\": \"오전 발표라면 말할 순서를 한 번 훑어보세요.\",\n  \"reason.am.w6\": \"오전 발표라면 처음 할 인사말을 정해 두세요.\",\n  \"reason.am.w7\": \"오전 발표라면 발표 장소의 화면이 잘 켜지는지 확인해 두세요.\",\n",
+        ""
+      ],
+      [
+        "  \"best.low.w4\": \"오늘은 어느 때에 발표하든 첫 부분에서 여유를 두는 편이 좋아요.\",\n  \"best.low.w5\": \"오늘은 시간대를 고르기보다 천천히 말하는 데 신경 쓰는 편이 좋아요.\",\n  \"best.low.w6\": \"오늘은 언제 시작하든 숨을 고른 다음 말하는 편이 좋아요.\",\n  \"best.low.w7\": \"오늘은 몇 시에 발표하든 한 문장을 말할 때마다 잠깐 쉬는 편이 좋아요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.care.w4\": \"오늘 발표에서는 중요한 말 앞에서 숨을 한 번 쉬어 보세요.\",\n  \"answer.care.w5\": \"오늘 발표에서는 숫자와 이름을 자료에서 확인하면서 말해 보세요.\",\n  \"answer.care.w6\": \"오늘 발표에서는 말이 틀리면 바로잡고 그대로 이어 가 보세요.\",\n  \"answer.care.w7\": \"오늘 발표에서는 듣는 사람이 이해했는지 살피면서 다음 내용으로 넘어가 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.unknown.w4\": \"오늘 발표에서는 결론이 무엇인지 분명하게 말해 보세요.\",\n  \"answer.unknown.w5\": \"오늘 발표에서는 듣는 사람을 보면서 평소 빠르기로 말해 보세요.\",\n  \"answer.unknown.w6\": \"오늘 발표에서는 잘 아는 내용부터 편하게 시작해 보세요.\",\n  \"answer.unknown.w7\": \"오늘 발표에서는 긴 문장은 둘로 나누어 짧게 말해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.eve.w4\": \"저녁 발표라면 결론이 무엇인지 분명하게 말해 보세요.\",\n  \"answer.eve.w5\": \"저녁 발표라면 듣는 사람을 보면서 평소 빠르기로 말해 보세요.\",\n  \"answer.eve.w6\": \"저녁 발표라면 잘 아는 내용부터 편하게 시작해 보세요.\",\n  \"answer.eve.w7\": \"저녁 발표라면 긴 문장은 둘로 나누어 짧게 말해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.pm.w4\": \"오후 발표라면 결론이 무엇인지 분명하게 말해 보세요.\",\n  \"answer.pm.w5\": \"오후 발표라면 듣는 사람을 보면서 평소 빠르기로 말해 보세요.\",\n  \"answer.pm.w6\": \"오후 발표라면 잘 아는 내용부터 편하게 시작해 보세요.\",\n  \"answer.pm.w7\": \"오후 발표라면 긴 문장은 둘로 나누어 짧게 말해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.am.w4\": \"오전 발표라면 결론이 무엇인지 분명하게 말해 보세요.\",\n  \"answer.am.w5\": \"오전 발표라면 듣는 사람을 보면서 평소 빠르기로 말해 보세요.\",\n  \"answer.am.w6\": \"오전 발표라면 잘 아는 내용부터 편하게 시작해 보세요.\",\n  \"answer.am.w7\": \"오전 발표라면 긴 문장은 둘로 나누어 짧게 말해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"answer.soon.w4\": \"곧 하는 발표라면 결론이 무엇인지 분명하게 말해 보세요.\",\n  \"answer.soon.w5\": \"곧 하는 발표라면 듣는 사람을 보면서 평소 빠르기로 말해 보세요.\",\n  \"answer.soon.w6\": \"곧 하는 발표라면 잘 아는 내용부터 편하게 시작해 보세요.\",\n  \"answer.soon.w7\": \"곧 하는 발표라면 긴 문장은 둘로 나누어 짧게 말해 보세요.\",\n",
+        ""
+      ],
+      [
+        "  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 시간대 점수는 따로 계산해요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n",
+        "  \"opening.good\": \"오늘은 하루 점수가 높은 편이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘은 하루 점수가 보통이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘은 하루 점수가 낮은 편이에요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n"
+      ],
+      [
         "  \"head.todo\": \"발표 전에 해 볼 일이에요.\",\n  \"answer.soon.w2\": \"곧 하는 발표라면 꼭 전할 내용부터 하나씩 말해 보세요.\",\n  \"answer.soon.w3\": \"곧 하는 발표라면 새 내용을 더 넣지 말고 준비한 대로 말해 보세요.\",\n  \"answer.am.w2\": \"오전 발표라면 꼭 전할 내용부터 하나씩 말해 보세요.\",\n  \"answer.am.w3\": \"오전 발표라면 새 내용을 더 넣지 말고 준비한 대로 말해 보세요.\",\n  \"answer.pm.w2\": \"오후 발표라면 꼭 전할 내용부터 하나씩 말해 보세요.\",\n  \"answer.pm.w3\": \"오후 발표라면 새 내용을 더 넣지 말고 준비한 대로 말해 보세요.\",\n  \"answer.eve.w2\": \"저녁 발표라면 꼭 전할 내용부터 하나씩 말해 보세요.\",\n  \"answer.eve.w3\": \"저녁 발표라면 새 내용을 더 넣지 말고 준비한 대로 말해 보세요.\",\n  \"answer.unknown.w2\": \"오늘 발표에서는 꼭 전할 내용부터 하나씩 말해 보세요.\",\n  \"answer.unknown.w3\": \"오늘 발표에서는 새 내용을 더 넣지 말고 준비한 대로 말해 보세요.\",\n  \"answer.care.w2\": \"오늘 발표에서는 한 문장을 끝까지 말한 다음 이어서 말해 보세요.\",\n  \"answer.care.w3\": \"오늘 발표에서는 말이 빨라지면 잠깐 멈추고 다시 시작해 보세요.\",\n  \"best.low.w2\": \"오늘은 어느 시간에 발표하든 서두르지 않는 편이 좋아요.\",\n  \"best.low.w3\": \"오늘은 발표 시간과 상관없이 첫 문장을 천천히 말하는 편이 좋아요.\",\n  \"reason.am.w2\": \"오전 발표라면 시작하기 전에 목소리를 한 번 내 보세요.\",\n  \"reason.am.w3\": \"오전 발표라면 자료를 조금 일찍 열어 두세요.\",\n  \"reason.eve.w2\": \"저녁 발표라면 시작하기 전에 잠깐 쉬어 보세요.\",\n  \"reason.eve.w3\": \"저녁 발표라면 낮에 말할 순서를 한 번 확인해 보세요.\",\n  \"reason.soon.w2\": \"곧 시작한다면 자료의 첫 장만 한 번 더 보세요.\",\n  \"reason.soon.w3\": \"곧 시작한다면 숨을 천천히 한 번 쉬고 시작해 보세요.\",\n  \"rest.other.w2\": \"내용이 많다면 꼭 전할 것 하나를 먼저 말해 보세요.\",\n  \"rest.other.w3\": \"듣는 사람이 기억했으면 하는 것 하나를 정해서 말해 보세요.\",\n  \"rest.ready.w2\": \"준비가 반쯤 되었다고 하셨어요. 이제 마지막 문장을 정해 보세요.\",\n  \"rest.ready.w3\": \"준비가 반쯤 되었다고 하셨어요. 준비한 내용부터 소리 내서 말해 보세요.\",\n  \"word.ask.boss.w2\": \"상사는 왜 그렇게 정했는지 묻는 경우가 많아요. 이유를 하나 준비해 보세요.\",\n  \"word.ask.boss.w3\": \"상사는 비용과 걸리는 시간을 묻는 경우가 많아요. 두 가지를 적어 두세요.\",\n  \"word.ask.team.w2\": \"같은 팀 사람들은 무엇을 도와야 하는지 묻는 경우가 많아요. 부탁할 일을 정해 두세요.\",\n  \"word.ask.team.w3\": \"같은 팀 사람들은 다음에 할 일을 묻는 경우가 많아요. 다음 일을 하나 적어 두세요.\",\n  \"word.ask.guest.w2\": \"손님은 가격이나 사용 방법을 묻는 경우가 많아요. 대답을 미리 적어 두세요.\",\n  \"word.ask.guest.w3\": \"손님은 다른 것과 무엇이 다른지 묻는 경우가 많아요. 다른 점을 하나 정해 두세요.\",\n  \"word.ask.close.w2\": \"질문이 잘 들리지 않으면 다시 말해 달라고 부탁해도 괜찮아요.\",\n  \"word.ask.close.w3\": \"바로 대답하기 어려우면 잠깐 생각한 다음 말해도 괜찮아요.\",\n  \"word.stuck.boss.w2\": \"상사 앞에서는 말할 순서를 종이에 적어 두면 다음 말을 찾기 쉬워요.\",\n  \"word.stuck.boss.w3\": \"상사 앞에서 말이 막히면 결론을 한 번 더 말하고 이어 가도 괜찮아요.\",\n  \"word.stuck.team.w2\": \"같은 팀 사람들 앞에서는 적어 둔 것을 보고 말해도 괜찮아요.\",\n  \"word.stuck.team.w3\": \"같은 팀 사람들에게는 보충할 말이 있는지 물어봐도 괜찮아요.\",\n  \"word.stuck.guest.w2\": \"손님 앞에서는 화면에 있는 제목을 읽으면 다음 말을 떠올리기 쉬워요.\",\n  \"word.stuck.guest.w3\": \"손님 앞에서는 궁금한 것이 있는지 먼저 물어봐도 괜찮아요.\",\n  \"word.stuck.close.w2\": \"말이 막히면 물을 한 모금 마시고 이어서 말해도 괜찮아요.\",\n  \"word.stuck.close.w3\": \"말이 막히면 다음 내용으로 넘어갔다가 나중에 다시 말해도 괜찮아요.\",\n  \"word.clock.boss.w2\": \"상사에게는 결론을 먼저 말하고 자세한 내용은 나중에 말해 보세요.\",\n  \"word.clock.boss.w3\": \"상사에게는 오늘 꼭 정해야 할 것부터 말해 보세요.\",\n  \"word.clock.team.w2\": \"같은 팀 사람들이 이미 아는 내용은 짧게 말해도 괜찮아요.\",\n  \"word.clock.team.w3\": \"같은 팀 사람들의 질문은 발표가 끝난 뒤에 받아도 괜찮아요.\",\n  \"word.clock.guest.w2\": \"손님에게 보여 줄 것은 세 가지가 넘지 않게 줄여 보세요.\",\n  \"word.clock.guest.w3\": \"손님에게는 자세한 설명을 자료로 따로 드려도 괜찮아요.\",\n  \"word.clock.close.w2\": \"시간이 모자라면 건너뛸 내용을 미리 하나 정해 두세요.\",\n  \"word.clock.close.w3\": \"말하면서 시간을 볼 수 있게 시계를 가까운 곳에 두세요.\",\n  \"todo.soon.w2\": \"발표 전에 자료의 첫 장을 보면서 첫 문장을 말해 보세요. 1분이면 돼요.\",\n  \"todo.soon.w3\": \"발표 전에 꼭 전할 내용을 한 문장으로 말해 보세요. 1분이면 돼요.\",\n  \"todo.later.w2\": \"발표 전에 말할 순서를 보지 않고 한 번 말해 보세요. 3분이면 돼요.\",\n  \"todo.later.w3\": \"발표 전에 가장 어려운 부분만 소리 내서 한 번 말해 보세요. 3분이면 돼요.\"\n",
         "  \"head.todo\": \"발표 전에 해 볼 일이에요.\"\n"
       ]
     ],
-    "afterSha256": "95d3cee0950e7931dea9206c0b711674cd4f7c8c688ba05f2983507d92121852"
+    "afterSha256": "899d0ab493d567d1c75a98bc825a5165b0fd1964f2e4c54a261f1153d09a2221"
   },
   "content/vi/_talk/friend-talk.json": {
     "beforeSha256": "a783da89c33cdde616d402509618f5749c387738d2c2e7a161790867aff67f00",
     "reverse": [
       [
+        "  \"meaning.good.w4\": \"Hai bạn có thể có nhiều điểm khiến nhau cảm thấy thoải mái.\",\n  \"meaning.good.w5\": \"Hai bạn có thể dễ đón nhận lời nói và cách làm của nhau.\",\n  \"meaning.good.w6\": \"Khi ở bên nhau, hai bạn có thể thấy thoải mái ở nhiều điểm.\",\n  \"meaning.good.w7\": \"Hai bạn có thể dễ đón nhận lời nói và cách làm của nhau.\",\n  \"meaning.mid.w4\": \"Hãy dần tìm hiểu nhau và khám phá những điểm hợp nhau nhé.\",\n  \"meaning.mid.w5\": \"Hai bạn có điểm giống và cả điểm khác. Cứ tìm hiểu từng chút một nhé.\",\n  \"meaning.mid.w6\": \"Có điểm hợp và có điểm khác. Điều gì tò mò thì cứ hỏi thẳng nhé.\",\n  \"meaning.mid.w7\": \"Hai bạn có điểm giống và cả điểm khác. Cứ tìm hiểu từng chút một nhé.\",\n  \"meaning.caution.w4\": \"Hãy từ từ tìm hiểu những khác biệt trong cách mỗi người thể hiện nhé.\",\n  \"meaning.caution.w5\": \"Hai bạn có thể nghĩ và làm khác nhau. Hỏi về điểm khác sẽ dễ hiểu nhau hơn.\",\n  \"meaning.caution.w6\": \"Điều khiến mỗi người thoải mái có thể khác nhau. Cứ từ từ tìm hiểu nhé.\",\n  \"meaning.caution.w7\": \"Hai bạn có thể nghĩ và làm khác nhau. Hỏi về điểm khác sẽ dễ hiểu nhau hơn.\",\n  \"talkLine.lead.w4\": \"Bạn nói mình thường nói nhiều hơn. Thử hỏi thêm về chuyện của người ấy nhé.\",\n  \"talkLine.lead.w5\": \"Bạn nói mình thường nói nhiều hơn. Hôm nay thử hỏi người ấy một câu nhé.\",\n  \"talkLine.lead.w6\": \"Bạn nói mình thường nói nhiều hơn. Khi người ấy nói, thử nghe đến hết nhé.\",\n  \"talkLine.lead.w7\": \"Bạn nói mình thường nói nhiều hơn. Hôm nay thử hỏi người ấy một câu nhé.\",\n  \"talkLine.even.w4\": \"Bạn nói hai người thường nói gần như ngang nhau. Hôm nay cũng cùng chia sẻ nhé.\",\n  \"talkLine.even.w5\": \"Bạn nói hai người nói gần như ngang nhau. Hôm nay mỗi người thử kể một chuyện mới nhé.\",\n  \"talkLine.even.w6\": \"Bạn nói hai người nói gần như ngang nhau. Cứ trò chuyện thoải mái như mọi khi nhé.\",\n  \"talkLine.even.w7\": \"Bạn nói hai người nói gần như ngang nhau. Hôm nay mỗi người thử kể một chuyện mới nhé.\",\n  \"talkLine.follow.w4\": \"Bạn nói người ấy thường nói nhiều hơn. Bạn cũng thử kể chuyện của mình nhé.\",\n  \"talkLine.follow.w5\": \"Bạn nói người ấy thường nói nhiều hơn. Hôm nay bạn cũng thử nói một suy nghĩ của mình nhé.\",\n  \"talkLine.follow.w6\": \"Bạn nói người ấy thường nói nhiều hơn. Thử kể dạo này bạn sống thế nào nhé.\",\n  \"talkLine.follow.w7\": \"Bạn nói người ấy thường nói nhiều hơn. Hôm nay bạn cũng thử nói một suy nghĩ của mình nhé.\",\n  \"today.up.w4\": \"Hôm nay hai bạn hợp nhau hơn thường ngày một bậc. Đây là ngày hợp để nhắn cho nhau, dù chỉ ngắn thôi.\",\n  \"today.up.w5\": \"Hôm nay hai bạn hợp nhau hơn thường ngày một bậc. Thử hẹn ngày gặp nhau cũng hay.\",\n  \"today.up.w6\": \"Hôm nay hai bạn hợp nhau hơn thường ngày một bậc. Thử nói một lời cảm ơn cũng hay.\",\n  \"today.up.w7\": \"Hôm nay hai bạn hợp nhau hơn thường ngày một bậc. Thử hẹn ngày gặp nhau cũng hay.\",\n  \"today.even.w4\": \"Hôm nay hai bạn hợp nhau gần như thường ngày. Cứ nhắn cho nhau thoải mái như mọi khi nhé.\",\n  \"today.even.w5\": \"Hôm nay hai bạn hợp nhau gần như thường ngày. Thử hỏi thăm một câu ngắn nhé.\",\n  \"today.even.w6\": \"Hôm nay hai bạn hợp nhau gần như thường ngày. Thử nói tiếp câu chuyện lần trước nhé.\",\n  \"today.even.w7\": \"Hôm nay hai bạn hợp nhau gần như thường ngày. Thử hỏi thăm một câu ngắn nhé.\",\n  \"today.down.w4\": \"Hôm nay hai bạn hợp nhau kém thường ngày một bậc. Chuyện quan trọng để hôm khác nói cũng được nhé.\",\n  \"today.down.w5\": \"Hôm nay hai bạn hợp nhau kém thường ngày một bậc. Nếu cần nhờ gì thì hãy nói rõ hơn nhé.\",\n  \"today.down.w6\": \"Hôm nay hai bạn hợp nhau kém thường ngày một bậc. Nếu trả lời chậm thì chờ một chút nhé.\",\n  \"today.down.w7\": \"Hôm nay hai bạn hợp nhau kém thường ngày một bậc. Nếu cần nhờ gì thì hãy nói rõ hơn nhé.\",\n  \"msg.0.w4\": \"{name}, hôm nay mình trò chuyện một chút nhé?\",\n  \"msg.0.w5\": \"{name}, hôm nay rảnh thì nhắn cho mình nhé.\",\n  \"msg.0.w6\": \"{name}, hôm nay của bạn thế nào?\",\n  \"msg.0.w7\": \"{name}, hôm nay rảnh thì nhắn cho mình nhé.\",\n  \"msg.1.w4\": \"{name}, lần sau mình cùng đi dạo nhé.\",\n  \"msg.1.w5\": \"{name}, lần sau mình cùng đi ăn nhé.\",\n  \"msg.1.w6\": \"{name}, lần sau mình cùng uống trà nhé.\",\n  \"msg.1.w7\": \"{name}, lần sau mình cùng đi ăn nhé.\",\n  \"msg.2.w4\": \"{name}, dạo này bạn thế nào? Mình muốn nghe bạn kể.\",\n  \"msg.2.w5\": \"{name}, dạo này bạn có chuyện gì vui không?\",\n  \"msg.2.w6\": \"{name}, dạo này bạn hay nghe bài hát nào?\",\n  \"msg.2.w7\": \"{name}, dạo này bạn có chuyện gì vui không?\",\n  \"msgPlain.0.w4\": \"Hôm nay mình trò chuyện một chút nhé?\",\n  \"msgPlain.0.w5\": \"Hôm nay rảnh thì nhắn cho mình nhé.\",\n  \"msgPlain.0.w6\": \"Hôm nay của bạn thế nào?\",\n  \"msgPlain.0.w7\": \"Hôm nay rảnh thì nhắn cho mình nhé.\",\n  \"msgPlain.1.w4\": \"Lần sau mình cùng đi dạo nhé.\",\n  \"msgPlain.1.w5\": \"Lần sau mình cùng đi ăn nhé.\",\n  \"msgPlain.1.w6\": \"Lần sau mình cùng uống trà nhé.\",\n  \"msgPlain.1.w7\": \"Lần sau mình cùng đi ăn nhé.\",\n  \"msgPlain.2.w4\": \"Dạo này bạn thế nào? Mình muốn nghe bạn kể.\",\n  \"msgPlain.2.w5\": \"Dạo này bạn có chuyện gì vui không?\",\n  \"msgPlain.2.w6\": \"Dạo này bạn hay nghe bài hát nào?\",\n  \"msgPlain.2.w7\": \"Dạo này bạn có chuyện gì vui không?\",\n  \"kind.often.face1.w4\": \"Cùng trò chuyện thoải mái ở một nơi quen thuộc nhé.\",\n  \"kind.often.face1.w5\": \"Thử cùng đến một nơi mới thay vì chỗ hay đến nhé.\",\n  \"kind.often.face1.w6\": \"Mỗi người thử kể một chuyện trong tuần này nhé.\",\n  \"kind.often.face1.w7\": \"Thử cùng đến một nơi mới thay vì chỗ hay đến nhé.\",\n  \"kind.longtime.face1.w4\": \"Thử hỏi thăm người ấy dạo này sống thế nào nhé.\",\n  \"kind.longtime.face1.w5\": \"Thử nhớ lại lần gặp gần nhất hai bạn đã làm gì nhé.\",\n  \"kind.longtime.face1.w6\": \"Cùng chọn ngày gặp lần sau nhé.\",\n  \"kind.longtime.face1.w7\": \"Thử nhớ lại lần gặp gần nhất hai bạn đã làm gì nhé.\",\n  \"kind.new.face1.w4\": \"Mỗi người thử kể một món ăn mình thích nhé.\",\n  \"kind.new.face1.w5\": \"Thử hỏi nhau ngày nghỉ thường làm gì nhé.\",\n  \"kind.new.face1.w6\": \"Mỗi người thử kể một bộ phim mình thích nhé.\",\n  \"kind.new.face1.w7\": \"Thử hỏi nhau ngày nghỉ thường làm gì nhé.\",\n",
+        ""
+      ],
+      [
         "  \"again\": \"Xúc xắc chỉ gieo được một lần mỗi ngày. Hôm nay bạn quay lại thì kết quả này sẽ hiện ra trước.\",\n  \"meaning.good.w2\": \"Hai bạn có thể dễ đón nhận lời nói và cách làm của nhau.\",\n  \"meaning.good.w3\": \"Khi ở bên nhau, hai bạn có thể thấy thoải mái ở nhiều điểm.\",\n  \"meaning.mid.w2\": \"Hai bạn có điểm giống và cả điểm khác. Cứ tìm hiểu từng chút một nhé.\",\n  \"meaning.mid.w3\": \"Có điểm hợp và có điểm khác. Điều gì tò mò thì cứ hỏi thẳng nhé.\",\n  \"meaning.caution.w2\": \"Hai bạn có thể nghĩ và làm khác nhau. Hỏi về điểm khác sẽ dễ hiểu nhau hơn.\",\n  \"meaning.caution.w3\": \"Điều khiến mỗi người thoải mái có thể khác nhau. Cứ từ từ tìm hiểu nhé.\",\n  \"talkLine.lead.w2\": \"Bạn nói mình thường nói nhiều hơn. Hôm nay thử hỏi người ấy một câu nhé.\",\n  \"talkLine.lead.w3\": \"Bạn nói mình thường nói nhiều hơn. Khi người ấy nói, thử nghe đến hết nhé.\",\n  \"talkLine.even.w2\": \"Bạn nói hai người nói gần như ngang nhau. Hôm nay mỗi người thử kể một chuyện mới nhé.\",\n  \"talkLine.even.w3\": \"Bạn nói hai người nói gần như ngang nhau. Cứ trò chuyện thoải mái như mọi khi nhé.\",\n  \"talkLine.follow.w2\": \"Bạn nói người ấy thường nói nhiều hơn. Hôm nay bạn cũng thử nói một suy nghĩ của mình nhé.\",\n  \"talkLine.follow.w3\": \"Bạn nói người ấy thường nói nhiều hơn. Thử kể dạo này bạn sống thế nào nhé.\",\n  \"today.up.w2\": \"Hôm nay hai bạn hợp nhau hơn thường ngày một bậc. Thử hẹn ngày gặp nhau cũng hay.\",\n  \"today.up.w3\": \"Hôm nay hai bạn hợp nhau hơn thường ngày một bậc. Thử nói một lời cảm ơn cũng hay.\",\n  \"today.even.w2\": \"Hôm nay hai bạn hợp nhau gần như thường ngày. Thử hỏi thăm một câu ngắn nhé.\",\n  \"today.even.w3\": \"Hôm nay hai bạn hợp nhau gần như thường ngày. Thử nói tiếp câu chuyện lần trước nhé.\",\n  \"today.down.w2\": \"Hôm nay hai bạn hợp nhau kém thường ngày một bậc. Nếu cần nhờ gì thì hãy nói rõ hơn nhé.\",\n  \"today.down.w3\": \"Hôm nay hai bạn hợp nhau kém thường ngày một bậc. Nếu trả lời chậm thì chờ một chút nhé.\",\n  \"msg.0.w2\": \"{name}, hôm nay rảnh thì nhắn cho mình nhé.\",\n  \"msg.0.w3\": \"{name}, hôm nay của bạn thế nào?\",\n  \"msg.1.w2\": \"{name}, lần sau mình cùng đi ăn nhé.\",\n  \"msg.1.w3\": \"{name}, lần sau mình cùng uống trà nhé.\",\n  \"msg.2.w2\": \"{name}, dạo này bạn có chuyện gì vui không?\",\n  \"msg.2.w3\": \"{name}, dạo này bạn hay nghe bài hát nào?\",\n  \"msgPlain.0.w2\": \"Hôm nay rảnh thì nhắn cho mình nhé.\",\n  \"msgPlain.0.w3\": \"Hôm nay của bạn thế nào?\",\n  \"msgPlain.1.w2\": \"Lần sau mình cùng đi ăn nhé.\",\n  \"msgPlain.1.w3\": \"Lần sau mình cùng uống trà nhé.\",\n  \"msgPlain.2.w2\": \"Dạo này bạn có chuyện gì vui không?\",\n  \"msgPlain.2.w3\": \"Dạo này bạn hay nghe bài hát nào?\",\n  \"kind.often.face1.w2\": \"Thử cùng đến một nơi mới thay vì chỗ hay đến nhé.\",\n  \"kind.often.face1.w3\": \"Mỗi người thử kể một chuyện trong tuần này nhé.\",\n  \"kind.longtime.face1.w2\": \"Thử nhớ lại lần gặp gần nhất hai bạn đã làm gì nhé.\",\n  \"kind.longtime.face1.w3\": \"Cùng chọn ngày gặp lần sau nhé.\",\n  \"kind.new.face1.w2\": \"Thử hỏi nhau ngày nghỉ thường làm gì nhé.\",\n  \"kind.new.face1.w3\": \"Mỗi người thử kể một bộ phim mình thích nhé.\",\n  \"face.16\": \"Cùng nấu một món đơn giản nhé.\",\n  \"face.17\": \"Mỗi người thử khen người kia một câu nhé.\",\n  \"face.18\": \"Chơi oẳn tù tì, ai thắng thì chọn món ăn nhé.\",\n  \"face.19\": \"Mỗi người thử kể một điều thú vị đã thấy hôm nay nhé.\",\n  \"face.20\": \"Cùng đến một công viên gần đây nhé.\",\n  \"face.21\": \"Mỗi người thử kể một điều dạo này muốn học nhé.\",\n  \"face.22\": \"Mỗi người thử viết một việc muốn cùng làm trong tháng này nhé.\",\n  \"face.23\": \"Thử kể cảm giác khi hai bạn gặp nhau lần đầu nhé.\",\n  \"face.24\": \"Cùng chọn và xem một video ngắn nhé.\",\n  \"face.25\": \"Mỗi người thử giới thiệu một quán ăn nhé.\",\n  \"face.26\": \"Cất điện thoại 10 phút và trò chuyện nhé.\",\n  \"face.27\": \"Một người nghĩ về một đồ vật, người kia hỏi để đoán nhé.\",\n  \"face.28\": \"Thử hỏi nhau dạo này có điều gì lo lắng không nhé.\",\n  \"face.29\": \"Thử hỏi nhau thích mùa nào và vì sao nhé.\",\n  \"face.30\": \"Thử hỏi nhau có thích môn thể thao nào không nhé.\",\n  \"face.31\": \"Cùng đi bộ trên một con đường chưa từng đi nhé.\",\n  \"face.32\": \"Thử kể về khu phố mình sống hồi nhỏ nhé.\",\n  \"face.33\": \"Thử hỏi nhau buổi sáng thức dậy làm gì trước tiên nhé.\",\n  \"face.34\": \"Thử chọn cho nhau một màu hợp với người kia nhé.\",\n  \"face.35\": \"Mỗi người thử kể một chuyện đáng nhớ nhất năm nay nhé.\"\n",
         "  \"again\": \"Xúc xắc chỉ gieo được một lần mỗi ngày. Hôm nay bạn quay lại thì kết quả này sẽ hiện ra trước.\"\n"
       ]
     ],
-    "afterSha256": "efdf2a602658d7a69bcda66d12fd730d3d14d92c775ce026d826e9f592cb9ded"
+    "afterSha256": "a09c419496d6b7cd014a1300b252cb7ee499196a67a7ead28a07c7d04e2057ca"
   },
   "public/assets/v2-report.css": {
     "beforeSha256": "a643f1323c361144a1f6b7bb56f8c933f22ccf5d1f6909d227b2b471707b3800",
@@ -3813,6 +4317,18 @@
     "beforeSha256": "6f64c88e35dbcd96257490bdc1881751fbcb09f2fe975dcffd890e50ff2f33a3",
     "reverse": [
       [
+        "/** The pack key to show on that day: advice has seven wordings, facts and labels have one. */\nexport const examKey = (key, when) => VARIED.includes(key) ? dayWording(key, when, WEEK) : key;\n",
+        "/** The pack key to show on that day: advice has three wordings, facts and labels have one. */\nexport const examKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;\n"
+      ],
+      [
+        "  ...withWordings(VARIED, WEEK),\n",
+        "  ...withWordings(VARIED),\n"
+      ],
+      [
+        "import { WEEK, dayWording, withWordings } from './friendTalk.js';\n",
+        "import { dayWording, withWordings } from './friendTalk.js';\n"
+      ],
+      [
         "/** The pack key to show on that day: advice has three wordings, facts and labels have one. */\nexport const examKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;\n",
         ""
       ],
@@ -3829,11 +4345,27 @@
         ""
       ]
     ],
-    "afterSha256": "35c1107b903f7975618156f2a35b566dd744b508791815424fa17b7a79481431"
+    "afterSha256": "030940c98c3d12ece58763e5676544eb74c083eb0feddb7790324118d4b223a2"
   },
   "web/friendTalk.js": {
     "beforeSha256": "9ae96b93b2c526c06c2083f39c54aae7df98cf58b035daa525a92f164f7b1bc1",
     "reverse": [
+      [
+        "  ...withWordings(VARIED, WEEK),\n",
+        "  ...withWordings(VARIED),\n"
+      ],
+      [
+        "export const friendKey = (key, when) => VARIED.includes(key) ? dayWording(key, when, WEEK) : key;\n",
+        "export const friendKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;\n"
+      ],
+      [
+        "export const WEEK = 7;\nconst wordings = (key, count) => Array.from({ length: count }, (_, i) => i ? `${key}.w${i + 1}` : key);\nexport const dayWording = (key, when, count = 3) => wordings(key, count)[((dayIndex(when) % count) + count) % count];\nexport const withWordings = (keys, count = 3) => keys.flatMap(key => wordings(key, count));\n",
+        "const wordings = key => [key, `${key}.w2`, `${key}.w3`];\nexport const dayWording = (key, when) => wordings(key)[((dayIndex(when) % 3) + 3) % 3];\nexport const withWordings = keys => keys.flatMap(wordings);\n"
+      ],
+      [
+        " * Advice sentences have several wordings: the key itself, then `.w2`, `.w3` and so on. The day picks\n * one, so the same answers do not bring the same advice again soon. Shared by the talk plays:\n * friend, presentation and exam have WEEK wordings, the lover chat has three.\n",
+        " * Advice sentences have three wordings: the key itself, `.w2` and `.w3`. The day picks one, so the\n * same answers do not bring the same advice two days in a row. Shared by the talk plays.\n"
+      ],
       [
         "  const first = `kind.${FRIEND_KINDS.includes(kind) ? kind : 'often'}.face1`;\n  return [daily ? friendKey(first, daily.when) : first, ...jobs.slice(start, start + 5).map(i => `face.${i}`)];\n",
         "  return [`kind.${FRIEND_KINDS.includes(kind) ? kind : 'often'}.face1`, ...jobs.slice(0, 5).map(i => `face.${i}`)];\n"
@@ -3867,11 +4399,23 @@
         "/** Dice jobs `face.1` to `face.15`; five of them join the friend-kind job each day. */\nconst JOBS = Array.from({ length: 15 }, (_, i) => i + 1);\n"
       ]
     ],
-    "afterSha256": "1e85763aeae2060741552d44ff9246dac5fa552ae260e2b48ee4f24ca740ba93"
+    "afterSha256": "01d2e40e833066afdd17ad65b5c771a8f057bfd7beb09717dfa87f29b8666f06"
   },
   "web/presentTalk.js": {
     "beforeSha256": "c4a1db0028330c5a4548c509bdf47f75d1d3a2b74e4a4c433347728028f958da",
     "reverse": [
+      [
+        "/** The pack key to show on that day: advice has seven wordings, facts and labels have one. */\nexport const presentKey = (key, when) => VARIED.includes(key) ? dayWording(key, when, WEEK) : key;\n",
+        "/** The pack key to show on that day: advice has three wordings, facts and labels have one. */\nexport const presentKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;\n"
+      ],
+      [
+        "  ...withWordings(VARIED, WEEK),\n",
+        "  ...withWordings(VARIED),\n"
+      ],
+      [
+        "import { WEEK, dayWording, withWordings } from './friendTalk.js';\n",
+        "import { dayWording, withWordings } from './friendTalk.js';\n"
+      ],
       [
         "/** The pack key to show on that day: advice has three wordings, facts and labels have one. */\nexport const presentKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;\n",
         ""
@@ -3889,7 +4433,7 @@
         ""
       ]
     ],
-    "afterSha256": "0ca3dd8adc72dec04ad8102acacb7fa7be10abac2e55ac7f2b4e15b99234eaa7"
+    "afterSha256": "d541b7a0abd21dc7e3a846c59aaa5ae338aba8647229c3d898884bd20df48fd9"
   },
   "web/screens/v2-exam-talk.js": {
     "beforeSha256": "88a4145ea3d1e1af80018bbba61c4e488bb39f0fbacd1e5d01577d40f6e02872",
@@ -4141,6 +4685,42 @@
     "beforeSha256": "3e98fcfa9e230096093e22cbff55ede7aad8fb1765776c75a94433ee54d87c67",
     "reverse": [
       [
+        "   \"start.head\": \"내 이상형이 이 안에 있어요\",\n",
+        "   \"start.head\":\"내 이상형이 이 안에 있어요\",\n"
+      ],
+      [
+        "   {\"n\":20,\"text\":\"오늘 함께 놀아 줘서 고마워요.\"},\n   {\"n\":21,\"text\":\"아직 알려지지 않은 매력이 많아요.\"},\n   {\"n\":22,\"text\":\"오늘은 친구들이 눈치를 너무 많이 봤어요.\"},\n   {\"n\":23,\"text\":\"다음 판의 주인공이 될 준비를 마쳤어요.\"},\n   {\"n\":24,\"text\":\"가까이에서 봐야 알 수 있는 매력이에요.\"},\n   {\"n\":25,\"text\":\"오늘의 순위는 잠깐의 기록일 뿐이에요.\"},\n   {\"n\":26,\"text\":\"카드를 만들어 줘서 분위기가 즐거워졌어요.\"},\n   {\"n\":27,\"text\":\"이 사람의 장점을 한 번 더 읽어 주세요.\"},\n   {\"n\":28,\"text\":\"반전 매력은 다음에 보여 줘도 좋아요.\"},\n   {\"n\":29,\"text\":\"친구들이 곧 진가를 알게 될 거예요.\"},\n   {\"n\":30,\"text\":\"오늘은 다 같이 응원해 주세요.\"},\n   {\"n\":31,\"text\":\"천천히 알아 가면 더 좋은 사람이에요.\"},\n   {\"n\":32,\"text\":\"이번에는 경쟁이 너무 치열했어요.\"},\n   {\"n\":33,\"text\":\"다음에는 다른 카드로 도전해 보세요.\"},\n   {\"n\":34,\"text\":\"웃으며 함께해 줘서 분위기가 살았어요.\"},\n   {\"n\":35,\"text\":\"이 사람의 좋은 점을 하나씩 말해 주세요.\"},\n   {\"n\":36,\"text\":\"진짜 매력은 놀이보다 오래 남아요.\"},\n   {\"n\":37,\"text\":\"오늘은 조용히 힘을 모으는 날이에요.\"},\n   {\"n\":38,\"text\":\"누구에게나 인기가 많은 날은 따로 있어요.\"},\n   {\"n\":39,\"text\":\"아직 첫 장만 보여 준 사람이에요.\"},\n   {\"n\":40,\"text\":\"친구들에게 직접 자랑해 보세요.\"},\n   {\"n\":41,\"text\":\"한 번 더 하면 결과가 달라질 수 있어요.\"},\n   {\"n\":42,\"text\":\"여유 있는 모습이 오히려 멋있었어요.\"},\n   {\"n\":43,\"text\":\"고르기 어려울 만큼 색다른 카드였어요.\"},\n   {\"n\":44,\"text\":\"이 사람과 이야기하면 생각이 바뀔 거예요.\"},\n   {\"n\":45,\"text\":\"다음 판을 기대하게 만드는 사람이에요.\"},\n   {\"n\":46,\"text\":\"오늘의 용기에 박수를 보내 주세요.\"},\n   {\"n\":47,\"text\":\"순위보다 함께한 시간이 더 소중해요.\"},\n   {\"n\":48,\"text\":\"친구들이 미안한 마음을 전해 주세요.\"},\n   {\"n\":49,\"text\":\"이 매력은 천천히 알려질 거예요.\"},\n   {\"n\":50,\"text\":\"끝까지 함께해 줘서 정말 고마워요.\"}\n",
+        "   {\"n\":20,\"text\":\"오늘 함께 놀아 줘서 고마워요.\"}\n"
+      ],
+      [
+        "  \"rank-last\": { \"next\": 51, \"items\": [\n",
+        "  \"rank-last\": { \"next\": 21, \"items\": [\n"
+      ],
+      [
+        "   {\"n\":21,\"text\":\"오래 친하게 지내고 싶은 사람이에요.\"},\n   {\"n\":22,\"text\":\"웃는 모습이 궁금해지는 사람이에요.\"},\n   {\"n\":23,\"text\":\"알고 보면 챙길 점이 많은 사람이에요.\"},\n   {\"n\":24,\"text\":\"이야기를 더 나눠 보고 싶은 사람이에요.\"},\n   {\"n\":25,\"text\":\"함께 있으면 마음이 편해지는 사람이에요.\"},\n   {\"n\":26,\"text\":\"은근히 눈길이 가는 사람이에요.\"},\n   {\"n\":27,\"text\":\"꾸준히 좋은 인상을 남긴 사람이에요.\"},\n   {\"n\":28,\"text\":\"다음 판에서 순위가 더 오를 것 같아요.\"},\n   {\"n\":29,\"text\":\"친해질수록 좋은 점이 늘어나는 사람이에요.\"},\n   {\"n\":30,\"text\":\"카드에 따뜻한 마음이 담겨 있었어요.\"},\n   {\"n\":31,\"text\":\"누군가는 이 카드를 오래 바라봤어요.\"},\n   {\"n\":32,\"text\":\"밥을 같이 먹고 싶은 사람이에요.\"},\n   {\"n\":33,\"text\":\"든든한 친구가 되어 줄 것 같아요.\"},\n   {\"n\":34,\"text\":\"조용하지만 분명한 매력이 있어요.\"},\n   {\"n\":35,\"text\":\"한 가지 말이 마음에 남는 사람이에요.\"},\n   {\"n\":36,\"text\":\"숨겨 둔 매력이 더 있을 것 같아요.\"},\n   {\"n\":37,\"text\":\"함께 걷기 좋은 사람이에요.\"},\n   {\"n\":38,\"text\":\"친구들이 다시 한번 돌아본 사람이에요.\"},\n   {\"n\":39,\"text\":\"오늘 분위기를 부드럽게 해 준 사람이에요.\"},\n   {\"n\":40,\"text\":\"새로운 모습을 더 보고 싶은 사람이에요.\"},\n   {\"n\":41,\"text\":\"솔직한 카드가 좋은 인상을 주었어요.\"},\n   {\"n\":42,\"text\":\"알아 갈수록 재미있을 것 같아요.\"},\n   {\"n\":43,\"text\":\"먼저 말을 걸어 보고 싶은 사람이에요.\"},\n   {\"n\":44,\"text\":\"오늘 좋은 선택지가 되어 주었어요.\"}\n",
+        "   {\"n\":21,\"text\":\"오래 친하게 지내고 싶은 사람이에요.\"}\n"
+      ],
+      [
+        "  \"rank-middle\": { \"next\": 45, \"items\": [\n",
+        "  \"rank-middle\": { \"next\": 22, \"items\": [\n"
+      ],
+      [
+        "   {\"n\":14,\"text\":\"다 함께 박수를 크게 쳐 주세요.\"},\n   {\"n\":15,\"text\":\"모두의 눈길이 여기에 모였어요.\"},\n   {\"n\":16,\"text\":\"오늘 이 방에서 가장 인기 있는 사람이에요.\"},\n   {\"n\":17,\"text\":\"이상형을 물으면 다들 이쪽을 볼 거예요.\"},\n   {\"n\":18,\"text\":\"1등 소감을 한마디 들려주세요.\"},\n   {\"n\":19,\"text\":\"오늘의 인기상은 이 사람에게 드려요.\"},\n   {\"n\":20,\"text\":\"친구들이 고른 최고의 카드예요.\"},\n   {\"n\":21,\"text\":\"이 카드에는 다들 마음이 흔들렸어요.\"},\n   {\"n\":22,\"text\":\"축하해요. 오늘 가장 인기가 많았어요.\"},\n   {\"n\":23,\"text\":\"이름이 나오면 박수를 보내 주세요.\"},\n   {\"n\":24,\"text\":\"오늘만큼은 어깨를 활짝 펴도 좋아요.\"},\n   {\"n\":25,\"text\":\"매력이 제대로 통한 하루예요.\"},\n   {\"n\":26,\"text\":\"다들 이 사람의 좋은 점을 알아봤어요.\"},\n   {\"n\":27,\"text\":\"고르는 사람마다 망설이지 않았어요.\"},\n   {\"n\":28,\"text\":\"이 방에서 가장 먼저 눈에 띄었어요.\"},\n   {\"n\":29,\"text\":\"1등 자리에 잘 어울리는 사람이에요.\"},\n   {\"n\":30,\"text\":\"오늘 간식을 먼저 고를 자격이 있어요.\"},\n   {\"n\":31,\"text\":\"이 기세라면 다음 판도 기대돼요.\"},\n   {\"n\":32,\"text\":\"친구들 마음을 한 번에 사로잡았어요.\"},\n   {\"n\":33,\"text\":\"오늘의 이상형은 바로 이 사람이에요.\"},\n   {\"n\":34,\"text\":\"어떤 점이 좋았는지 친구들에게 물어보세요.\"},\n   {\"n\":35,\"text\":\"자랑스러운 1등 카드가 나왔어요.\"},\n   {\"n\":36,\"text\":\"카드를 만든 솜씨가 정말 좋았어요.\"},\n   {\"n\":37,\"text\":\"이 사람 앞에서는 다들 솔직해졌어요.\"},\n   {\"n\":38,\"text\":\"오늘 가장 많이 웃게 될 사람이에요.\"},\n   {\"n\":39,\"text\":\"1등이 된 기분을 말해 주세요.\"},\n   {\"n\":40,\"text\":\"친구들이 마음을 모아 고른 사람이에요.\"},\n   {\"n\":41,\"text\":\"매력을 숨기려고 해도 다 보였어요.\"},\n   {\"n\":42,\"text\":\"이번 판의 가장 높은 자리에 올랐어요.\"},\n   {\"n\":43,\"text\":\"다음에도 만나고 싶은 1등이에요.\"},\n   {\"n\":44,\"text\":\"기념으로 다 같이 손뼉을 쳐 주세요.\"},\n   {\"n\":45,\"text\":\"이상형 자리를 당당하게 차지했어요.\"},\n   {\"n\":46,\"text\":\"오늘은 이 사람의 날이에요.\"},\n   {\"n\":47,\"text\":\"친구들의 칭찬을 마음껏 들어 보세요.\"},\n   {\"n\":48,\"text\":\"카드 한 장으로 모두를 설득했어요.\"},\n   {\"n\":49,\"text\":\"1등에게 궁금한 것을 물어보는 시간이에요.\"},\n   {\"n\":50,\"text\":\"오늘의 선택은 아주 분명했어요.\"},\n   {\"n\":51,\"text\":\"이 사람의 매력은 말이 필요 없었어요.\"},\n   {\"n\":52,\"text\":\"다들 고개를 끄덕일 만한 1등이에요.\"},\n   {\"n\":53,\"text\":\"행복한 1등의 웃음을 보여 주세요.\"},\n   {\"n\":54,\"text\":\"오늘 가장 든든한 인기를 얻었어요.\"},\n   {\"n\":55,\"text\":\"멋진 점이 많아서 1등이 되었어요.\"},\n   {\"n\":56,\"text\":\"이 순간을 오래 기억해 주세요.\"},\n   {\"n\":57,\"text\":\"오늘의 1등에게 큰 박수를 보내요.\"}\n",
+        "   {\"n\":14,\"text\":\"다 함께 박수를 크게 쳐 주세요.\"}\n"
+      ],
+      [
+        "  \"rank-first\": { \"next\": 58, \"items\": [\n",
+        "  \"rank-first\": { \"next\": 15, \"items\": [\n"
+      ],
+      [
+        "   {\"n\":40,\"text\":\"감자칩\",\"glyph\":\"fire\"},\n   {\"n\":41,\"text\":\"우동\",\"glyph\":\"bowl\"},\n   {\"n\":42,\"text\":\"라볶이\",\"glyph\":\"bowl\"},\n   {\"n\":43,\"text\":\"족발\",\"glyph\":\"fire\"},\n   {\"n\":44,\"text\":\"보쌈\",\"glyph\":\"bowl\"},\n   {\"n\":45,\"text\":\"갈비탕\",\"glyph\":\"bowl\"},\n   {\"n\":46,\"text\":\"설렁탕\",\"glyph\":\"bowl\"},\n   {\"n\":47,\"text\":\"핫도그\",\"glyph\":\"bread\"},\n   {\"n\":48,\"text\":\"토스트\",\"glyph\":\"bread\"},\n   {\"n\":49,\"text\":\"곱창\",\"glyph\":\"fire\"},\n   {\"n\":50,\"text\":\"막창\",\"glyph\":\"fire\"},\n   {\"n\":51,\"text\":\"푸딩\",\"glyph\":\"sweet\"},\n   {\"n\":52,\"text\":\"젤리\",\"glyph\":\"sweet\"},\n   {\"n\":53,\"text\":\"도넛\",\"glyph\":\"bread\"},\n   {\"n\":54,\"text\":\"크루아상\",\"glyph\":\"bread\"},\n   {\"n\":55,\"text\":\"잔치국수\",\"glyph\":\"bowl\"},\n   {\"n\":56,\"text\":\"비빔국수\",\"glyph\":\"bowl\"},\n   {\"n\":57,\"text\":\"타코야키\",\"glyph\":\"bread\"},\n   {\"n\":58,\"text\":\"계란빵\",\"glyph\":\"bread\"},\n   {\"n\":59,\"text\":\"치즈케이크\",\"glyph\":\"cake\"},\n   {\"n\":60,\"text\":\"초코케이크\",\"glyph\":\"cake\"}\n",
+        "   {\"n\":40,\"text\":\"감자칩\",\"glyph\":\"fire\"}\n"
+      ],
+      [
+        "  \"either\": { \"next\": 61, \"items\": [\n",
+        "  \"either\": { \"next\": 41, \"items\": [\n"
+      ],
+      [
         "  \"either\": { \"next\": 41, \"items\": [\n   {\"n\":1,\"text\":\"라면\",\"glyph\":\"bowl\"},\n   {\"n\":2,\"text\":\"떡볶이\",\"glyph\":\"bowl\"},\n   {\"n\":3,\"text\":\"밥\",\"glyph\":\"bowl\"},\n   {\"n\":4,\"text\":\"빵\",\"glyph\":\"bread\"},\n   {\"n\":5,\"text\":\"치킨\",\"glyph\":\"fire\"},\n   {\"n\":6,\"text\":\"초밥\",\"glyph\":\"bowl\"},\n   {\"n\":7,\"text\":\"김치찌개\",\"glyph\":\"bowl\"},\n   {\"n\":8,\"text\":\"국수\",\"glyph\":\"bowl\"},\n   {\"n\":9,\"text\":\"케이크\",\"glyph\":\"cake\"},\n   {\"n\":10,\"text\":\"아이스크림\",\"glyph\":\"sweet\"},\n   {\"n\":11,\"text\":\"감자튀김\",\"glyph\":\"fire\"},\n   {\"n\":12,\"text\":\"햄버거\",\"glyph\":\"bread\"},\n   {\"n\":13,\"text\":\"김밥\",\"glyph\":\"bowl\"},\n   {\"n\":14,\"text\":\"냉면\",\"glyph\":\"bowl\"},\n   {\"n\":15,\"text\":\"샌드위치\",\"glyph\":\"bread\"},\n   {\"n\":16,\"text\":\"비빔밥\",\"glyph\":\"bowl\"},\n   {\"n\":17,\"text\":\"짜장면\",\"glyph\":\"bowl\"},\n   {\"n\":18,\"text\":\"돈가스\",\"glyph\":\"fire\"},\n   {\"n\":19,\"text\":\"된장찌개\",\"glyph\":\"bowl\"},\n   {\"n\":20,\"text\":\"삼겹살\",\"glyph\":\"fire\"},\n   {\"n\":21,\"text\":\"팥빙수\",\"glyph\":\"sweet\"},\n   {\"n\":22,\"text\":\"호떡\",\"glyph\":\"bread\"},\n   {\"n\":23,\"text\":\"칼국수\",\"glyph\":\"bowl\"},\n   {\"n\":24,\"text\":\"만두\",\"glyph\":\"bowl\"},\n   {\"n\":25,\"text\":\"카레\",\"glyph\":\"bowl\"},\n   {\"n\":26,\"text\":\"파스타\",\"glyph\":\"bowl\"},\n   {\"n\":27,\"text\":\"마라탕\",\"glyph\":\"bowl\"},\n   {\"n\":28,\"text\":\"쌀국수\",\"glyph\":\"bowl\"},\n   {\"n\":29,\"text\":\"부대찌개\",\"glyph\":\"bowl\"},\n   {\"n\":30,\"text\":\"닭갈비\",\"glyph\":\"fire\"},\n   {\"n\":31,\"text\":\"순두부찌개\",\"glyph\":\"bowl\"},\n   {\"n\":32,\"text\":\"볶음밥\",\"glyph\":\"bowl\"},\n   {\"n\":33,\"text\":\"와플\",\"glyph\":\"bread\"},\n   {\"n\":34,\"text\":\"마카롱\",\"glyph\":\"cake\"},\n   {\"n\":35,\"text\":\"타코\",\"glyph\":\"bread\"},\n   {\"n\":36,\"text\":\"어묵\",\"glyph\":\"bowl\"},\n   {\"n\":37,\"text\":\"불고기\",\"glyph\":\"fire\"},\n   {\"n\":38,\"text\":\"잡채\",\"glyph\":\"bowl\"},\n   {\"n\":39,\"text\":\"붕어빵\",\"glyph\":\"bread\"},\n   {\"n\":40,\"text\":\"감자칩\",\"glyph\":\"fire\"}\n  ] },\n",
         ""
       ],
@@ -4173,7 +4753,7 @@
         "  \"rank-first\": { \"next\": 9, \"items\": [\n"
       ]
     ],
-    "afterSha256": "cc126eb6fe90160ddf65adfde037144453c872056bf3a95558261f5984a58d6a"
+    "afterSha256": "49190bc0aa969faa50e788bd9f4a2543385409b2fc63c8b683f149c93703e464"
   },
   "content/ko/_play/lobby.json": {
     "beforeSha256": "b0c4ca84e0b946ed406f63190f751a1053a18f6b6c3f9465e7038afdd2fb7309",
@@ -4193,6 +4773,14 @@
     "beforeSha256": "743fe9d8e5611271232cc85b15188591bd3da456479549ab5623d32c825a9160",
     "reverse": [
       [
+        "   {\"n\":19,\"text\":\"의심받은 {name} 님에게 다 같이 박수를 쳐 주세요.\"},\n   {\"n\":20,\"text\":\"숨어 있던 {name} 님을 마을이 찾아냈어요.\"},\n   {\"n\":21,\"text\":\"{name} 님, 이제 편하게 구경해 주세요.\"},\n   {\"n\":22,\"text\":\"{name} 님의 비밀이 드디어 밝혀졌어요.\"},\n   {\"n\":23,\"text\":\"마을 사람들의 눈이 정확했어요.\"},\n   {\"n\":24,\"text\":\"{name} 님, 속이느라 정말 애썼어요.\"},\n   {\"n\":25,\"text\":\"이번 추리는 아주 훌륭했어요.\"},\n   {\"n\":26,\"text\":\"{name} 님이 멋쩍게 웃으며 나가요.\"},\n   {\"n\":27,\"text\":\"{name} 님은 조용히 마을을 지키고 있었어요.\"},\n   {\"n\":28,\"text\":\"진짜 마피아는 다른 곳에 있어요.\"},\n   {\"n\":29,\"text\":\"{name} 님, 믿어 주지 못해서 미안해요.\"},\n   {\"n\":30,\"text\":\"{name} 님이 결백을 안고 떠났어요.\"},\n   {\"n\":31,\"text\":\"이번 추리는 아쉽게 빗나갔어요.\"},\n   {\"n\":32,\"text\":\"{name} 님에게 위로의 말을 건네 주세요.\"},\n   {\"n\":33,\"text\":\"마피아가 속으로 안심하고 있을지도 몰라요.\"},\n   {\"n\":34,\"text\":\"{name} 님의 빈자리가 벌써 크게 느껴져요.\"},\n   {\"n\":35,\"text\":\"다음에는 조금 더 천천히 골라 주세요.\"},\n   {\"n\":36,\"text\":\"{name} 님, 남은 판을 편하게 지켜봐 주세요.\"},\n   {\"n\":37,\"text\":\"마을은 다시 마피아를 찾아야 해요.\"}\n",
+        "   {\"n\":19,\"text\":\"의심받은 {name} 님에게 다 같이 박수를 쳐 주세요.\"}\n"
+      ],
+      [
+        "  \"day-out\": { \"next\": 38, \"items\": [\n",
+        "  \"day-out\": { \"next\": 20, \"items\": [\n"
+      ],
+      [
         "   {\"n\":6,\"text\":\"미안해요, {name} 님. 다들 눈빛이 수상하다고 했어요.\"},\n   {\"n\":7,\"text\":\"이번에는 마을 사람들의 생각이 맞았어요.\"},\n   {\"n\":8,\"text\":\"{name} 님은 이제 숨지 않아도 돼요.\"},\n   {\"n\":9,\"text\":\"{name} 님, 그동안 어떻게 속였는지 이야기해 주세요.\"},\n   {\"n\":10,\"text\":\"{name} 님은 마지막까지 잘 숨어 있었어요.\"},\n   {\"n\":11,\"text\":\"{name} 님도 잘했지만 마을 사람들이 더 잘 찾았어요.\"},\n   {\"n\":12,\"text\":\"{name} 님에게 미안하다고 말해 주세요.\"},\n   {\"n\":13,\"text\":\"{name} 님의 말이 맞았어요. 이번에는 잘못 골랐어요.\"},\n   {\"n\":14,\"text\":\"마피아는 아직 마을에 남아 있어요.\"},\n   {\"n\":15,\"text\":\"마피아는 지금 조용히 웃고 있을 거예요.\"},\n   {\"n\":16,\"text\":\"{name} 님은 마을 편이었어요.\"},\n   {\"n\":17,\"text\":\"이번에는 잘못이 없는 사람을 골랐어요.\"},\n   {\"n\":18,\"text\":\"다음에는 {name} 님의 말을 더 잘 들어 주세요.\"},\n   {\"n\":19,\"text\":\"의심받은 {name} 님에게 다 같이 박수를 쳐 주세요.\"}\n",
         "   {\"n\":6,\"text\":\"미안해요, {name} 님. 다들 눈빛이 수상하다고 했어요.\"}\n"
       ],
@@ -4209,7 +4797,7 @@
         "  \"first-night\": { \"next\": 5, \"items\": [\n"
       ]
     ],
-    "afterSha256": "9c4fbfe654d4dc4fb42cda593aa11139d84b3f169e2da8f06258caa612d53d1d"
+    "afterSha256": "25d667679ef29adfc754b1a6474e238da8f69159378b6d83c9f127166293ea5f"
   },
   "content/ko/_play/parts.json": {
     "beforeSha256": "6173c3b84a65674e6113236711e3fd8adde8570876c0b0db6c8fef130e6560fc",
@@ -4665,11 +5253,19 @@
     "beforeSha256": "6a3f2327103eb2ae2f4ed745f636299119e346ea91753def30999d195e4c54ed",
     "reverse": [
       [
+        "  'inner:3': [\n    '<path d=\"M5 10h38v24H22l-9 8v-8H5Z\" fill=\"var(--b-c)\" stroke=\"var(--b-c)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15 22h.1M24 22h.1M33 22h.1\"/>',\n    '<circle cx=\"24\" cy=\"25\" r=\"18\" fill=\"var(--mascot-heart-body)\"/><path fill=\"none\" stroke=\"var(--mascot-heart-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13 18l7 3M35 18l-7 3M19 35q5-5 10 0\"/><circle cx=\"17\" cy=\"25\" r=\"2\" fill=\"var(--mascot-heart-ink)\"/><circle cx=\"31\" cy=\"25\" r=\"2\" fill=\"var(--mascot-heart-ink)\"/>',\n    '<rect x=\"4\" y=\"25\" width=\"40\" height=\"14\" rx=\"5\" fill=\"var(--illus-number-mark)\"/><rect x=\"6\" y=\"19\" width=\"13\" height=\"9\" rx=\"4\" fill=\"var(--surface)\" stroke=\"var(--mascot-block-body)\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"22\" r=\"7\" fill=\"var(--mascot-heart-body)\"/><path fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M29 16h6l-6 6h6M38 6h5l-5 5h5\"/><path fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 39v4M42 39v4\"/>',\n    '<path d=\"M10 38l3-11L33 7l8 8-20 20Z\" fill=\"var(--primary)\"/><path d=\"M10 38l3-11 8 8Z\" fill=\"var(--wood)\"/><path fill=\"none\" stroke=\"var(--mascot-moon-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8 44h30\"/>',\n  ],\n",
+        ""
+      ],
+      [
+        "/* Answer pictures, in the order of the pack's options: inner 3 is the question of frames 147 and 149,\n * inner 1 the hard-day question. A question shows four pictures or none. */\n",
+        "/* The four answer pictures of frames 147 and 149, in the order of the pack's options. Only one question has\n * them in the mockup: a question shows four pictures or none. */\n"
+      ],
+      [
         "\n/* The four answer pictures of frames 147 and 149, in the order of the pack's options. Only one question has\n * them in the mockup: a question shows four pictures or none. */\nconst still = name => inside(face(name)).replace(/^<g class=\"mv\"[^>]*>|<\\/g>$/g, '');\nconst ANSWERS = {\n  'inner:1': [\n    at('translate(-1 8) scale(.56)', still('cloud')) + at('translate(19 8) scale(.56)', still('bear')),\n    '<path d=\"M5 26h38q-2 16-19 16T5 26Z\" fill=\"var(--mascot-block-body)\"/>'\n      + '<ellipse cx=\"24\" cy=\"26\" rx=\"19\" ry=\"7\" fill=\"var(--illus-rose-label)\"/>' + line('M14 25l8-2M26 27l9-2M20 29h5', 'surface', 6),\n    '<path d=\"M5 9h27v18H17l-6 6v-6H5Z\" fill=\"var(--mascot-heart-body)\"/><path d=\"M43 19H29v0 13H19v3h12l7 6v-6h5Z\" fill=\"var(--primary)\"/>',\n    '<path d=\"M12 43V7h22v36\" fill=\"var(--wood)\"/>' + line('M8 43h32', 'wood-dark', 3) + '<circle cx=\"29\" cy=\"25\" r=\"2.500\" fill=\"var(--mascot-sun-ink)\"/>',\n  ],\n};\n\n/** The pictures of a question's answers, or null when it has none. */\nexport const answers = (bucket, n) => ANSWERS[`${bucket}:${n}`]?.map(body => svg(48, 48, 52, 52, body)) ?? null;\n",
         ""
       ]
     ],
-    "afterSha256": "d80cd0c89e97a3189b6862dcbd83cac12f327c1a7ba8154ea83a129dc7fcd2ac"
+    "afterSha256": "b61cfd02191dfac4d92a0c535e3e7c6e5fb1f019d96e527a28766b3195210a99"
   },
   "web/play/open.js": {
     "beforeSha256": "5d8d016f3ae5a4974402f9733600bbd428b528c28195b1b8bfc686fd597c0941",
@@ -4792,6 +5388,10 @@
   "web/play/screens/bomb.js": {
     "beforeSha256": "27b89f357cff6da3779b46cd1e3072a79b96ea4aad2698c08d1fbd2176c21c02",
     "reverse": [
+      [
+        "      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, reducedMotion: shell.reducedMotion, freshFirst: true });\n",
+        "      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, reducedMotion: shell.reducedMotion });\n"
+      ],
       [
         "    tag.setAttribute('role', 'img');\n",
         ""
@@ -5037,11 +5637,23 @@
         " * The end time lives in the round state alone: nothing about it is ever written to the screen. */\n"
       ]
     ],
-    "afterSha256": "e8ec911d692816e8aa6ab870d92232b3bcda53dd58f9c381d15cde5367883dcf"
+    "afterSha256": "743bd5efcefce3035aba9299b9a3f629c1ead25b022287ac76ad14f1561c8bff"
   },
   "web/play/screens/gauge.js": {
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",
     "reverse": [
+      [
+        "        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));\n",
+        ""
+      ],
+      [
+        "        coverOnHide(doc, shell, screen, showHide);\n",
+        ""
+      ],
+      [
+        "import { coverOnHide } from './hold.js';\n",
+        ""
+      ],
       [
         "  /** The opened scale says in words what it draws: the true place, then every guess. */\n  const opened = (entry, extra = '') => {\n    const pins = guessPins(entry.pins);\n    const says = [t('opened.main', { name: name(entry.main), total: STEPS + 1, n: entry.target + 1 }),\n      ...pins.map(pin => t('opened.guess', { name: name(pin.seat), n: pin.step + 1 }))].join(' ');\n    return art({ pins, main: { seat: entry.main, step: entry.target }, says }, extra);\n  };\n",
         "  const opened = (entry, extra = '') => art({ pins: guessPins(entry.pins), main: { seat: entry.main, step: entry.target } }, extra);\n"
@@ -5271,7 +5883,7 @@
         "  stay, summary, waiting } from '../rules/gauge.js';\n"
       ]
     ],
-    "afterSha256": "1403b0bbe3c1c9f32c6ac92715e02ea9f2de70cb2646b3b85547ca01d685cad7"
+    "afterSha256": "deef74ba6b1a841258a4925a8aef04fc79589d06ea81427f3aa5b18001986916"
   },
   "web/play/screens/handover.js": {
     "beforeSha256": "6d4bff5438ae71c0e55e888421ef1f0ea4e1da8343e54079884f42d450d99ab1",
@@ -5302,6 +5914,30 @@
   "web/play/screens/ideal-battle.js": {
     "beforeSha256": "a832f6a9ed534e0653f726343c099007505eead42217e3698d72d91b61f49b84",
     "reverse": [
+      [
+        "        coverOnHide(doc, shell, screen, away);\n",
+        ""
+      ],
+      [
+        "  function showOrder(seat, back, away) {\n",
+        "  function showOrder(seat, back) {\n"
+      ],
+      [
+        "          button(screen, 'quiet', t('open.order'), () => showOrder(seat, () => showName(at, back), back)));\n",
+        "          button(screen, 'quiet', t('open.order'), () => showOrder(seat, () => showName(at, back))));\n"
+      ],
+      [
+        "        coverOnHide(doc, shell, screen, back);\n",
+        ""
+      ],
+      [
+        "        // a finger that was down when the phone locked opens nothing\n        onVisibility(doc, shell, screen, () => { run++; });\n",
+        ""
+      ],
+      [
+        "import { focusIfLost, coverOnHide, onVisibility } from './hold.js';\n",
+        "import { focusIfLost } from './hold.js';\n"
+      ],
       [
         "            focusIfLost(doc, cards[0]);\n",
         ""
@@ -5415,11 +6051,27 @@
         ""
       ]
     ],
-    "afterSha256": "8309372ad8b1d5bd196ac082122373f6e08dbbf38c91bf2ccfeb4b41331fddbd"
+    "afterSha256": "682edc177a4d005086f8874fa3ce8c4cffe3f69ad09a9ac746cbba06ec2bc1da"
   },
   "web/play/screens/ideal-type.js": {
     "beforeSha256": "c57ddd7a7d7051855bc1f45eaca8c66d2a3de44ed8c09b1c3c682cf0894930bf",
     "reverse": [
+      [
+        "        coverOnHide(doc, shell, screen, () => showTurn(at, () => showCategory(at, index, { ...answers, [category]: picked })));\n",
+        ""
+      ],
+      [
+        "    const game = create({ players: seats, bank: dealKinds(bank, { last, storage, seed }), close: closeOn, last }, random);\n",
+        "    const game = create({ players: seats, bank, close: closeOn, last }, random);\n"
+      ],
+      [
+        "/**\n * The extra kinds of one game: those this phone has not had yet come first, never one of `last`.\n * @returns {object} the bank with no other extra kind\n */\nexport function dealKinds(bank, { last = [], storage, seed } = {}) {\n  const items = EXTRA_POOL.map((text, i) => ({ n: i + 1, text })).filter(({ text }) => bank[text]?.items?.length);\n  const draw = createDraw({\n    pack: { game: 'ideal-type-kinds', buckets: { kinds: { items } } }, buckets: ['kinds'],\n    ...(storage && { storage }), ...(seed !== undefined && { seed }),\n  });\n  const chosen = draw.pick(items.length).filter(({ text }) => !last.includes(text)).slice(0, EXTRAS);\n  chosen.forEach(item => draw.mark(item));\n  const names = new Set(chosen.map(item => item.text));\n  return Object.fromEntries(Object.entries(bank).filter(([name]) => !EXTRA_POOL.includes(name) || names.has(name)));\n}\n\n",
+        ""
+      ],
+      [
+        "import { coverOnHide } from './hold.js';\nimport { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';\n",
+        "import { createGame, take, tray, trayOrder, TRAY } from '../rules/ideal-type.js';\n"
+      ],
       [
         "        /* \"Show me others\" keeps what is already picked in view; the two answers of one question never change places. */\n        const deck = () => (two ? tray(state, category)\n          : [...picked, ...tray(state, category, turn).filter(chip => !has(chip))]).slice(0, shown);\n",
         "        /* \"Show me others\" keeps what is already picked in view. */\n        const deck = () => [...picked, ...tray(state, category, turn).filter(chip => !has(chip))].slice(0, shown);\n"
@@ -5533,7 +6185,7 @@
         ""
       ]
     ],
-    "afterSha256": "f568a6fd7ec86d05537578091acf896408e591f0dac3c17ea8d3ec341fc9542a"
+    "afterSha256": "d4825bbed0ed0bbb4b2bb4d451150977a0049d07e2e216c9ef5182a84a752ac4"
   },
   "web/play/screens/mafia-day-art.js": {
     "beforeSha256": "2a15590d60302a98d49cddcad746265e2ffc43f856643d2028c4bc81e520ad57",
@@ -5572,6 +6224,10 @@
   "web/play/screens/mafia-day.js": {
     "beforeSha256": "f379c1ffaeb96e22f11c535fd56eeff48cea6a765d65cbf2f2b8de17e01f603b",
     "reverse": [
+      [
+        "export const CAUGHT_LINES = [4, 5, 7, 8, 9, 10, 11, 20, 21, 22, 23, 24, 25, 26];\nexport const WRONG_LINES = [3, 6, 12, 13, 14, 15, 16, 17, 18, 19, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37];\n",
+        "export const CAUGHT_LINES = [4, 5, 7, 8, 9, 10, 11];\nexport const WRONG_LINES = [3, 6, 12, 13, 14, 15, 16, 17, 18, 19];\n"
+      ],
       [
         "        const box = clueBox();\n        add(body, box);\n        box.setAttribute('tabindex', '-1');\n        focusIfLost(doc, box);\n",
         "        add(body, clueBox());\n"
@@ -5617,7 +6273,7 @@
         "export const CAUGHT_LINES = [4, 5];\nexport const WRONG_LINES = [3, 6];\n"
       ]
     ],
-    "afterSha256": "edf01838cc0ea724ac11d1ab22c5c2844f5f6c7f84780d2f128b2905c0bae1ef"
+    "afterSha256": "6e329151344f2403926d037cdb845d267800e7a51c057d52a290761c4fedf95b"
   },
   "web/play/screens/mafia-end.js": {
     "beforeSha256": "aeee978125f4426e4cf8d5e3666e31ed6f45c6ba050d7dac1eb02bf72f422a16",
@@ -5636,6 +6292,22 @@
   "web/play/screens/mafia.js": {
     "beforeSha256": "09da12b41e877114069c7a2be748c364e5e573475a0260599f9d40a945b5d96d",
     "reverse": [
+      [
+        "      coverOnHide(doc, shell, screen, () => passNight(at, '', () => showPicked(at, to)));\n",
+        ""
+      ],
+      [
+        "      coverOnHide(doc, shell, screen, () => passNight(at));\n",
+        ""
+      ],
+      [
+        "      // the scene waits while the phone is away and gets its full time again on return\n      let run = 0;\n      const arm = () => { const mine = ++run; screen.later(() => { if (mine === run) go(); }, SCENE_MS); };\n      onVisibility(doc, shell, screen, hidden => { if (hidden) run++; else arm(); });\n      arm();\n",
+        "      screen.later(go, SCENE_MS);\n"
+      ],
+      [
+        "import { focusIfLost, HOLD_OPEN_MS, coverOnHide, onVisibility } from './hold.js';\n",
+        "import { focusIfLost, HOLD_OPEN_MS } from './hold.js';\n"
+      ],
       [
         "    const choice = button(screen, 'name', '', fn);\n    choice.innerHTML = face(faceName(to), { width: crowded ? 52 : 60, delay: (2.67 + to * 0.73).toFixed(2) });\n",
         "    const choice = button(screen, 'name', '', fn);\n    choice.setAttribute('aria-pressed', 'false');\n    choice.innerHTML = face(faceName(to), { width: crowded ? 52 : 60, delay: (2.67 + to * 0.73).toFixed(2) });\n"
@@ -5789,11 +6461,35 @@
         ""
       ]
     ],
-    "afterSha256": "dc26f4bd18932c6c9811cd6eef4d06a4efb97498a5c766e08218387b421e2ba0"
+    "afterSha256": "665b8d6d6b328310c986f2133da56d5a6479dfc5013189c9da95f7455b43e66f"
   },
   "web/play/screens/mind.js": {
     "beforeSha256": "3ff77f7aab5f2d2e0016246fbe7c4b04d234f979f0d80f432f65e5f48150dbdd",
     "reverse": [
+      [
+        "        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));\n",
+        ""
+      ],
+      [
+        "        coverOnHide(doc, shell, screen, showMain);\n",
+        ""
+      ],
+      [
+        "      add(tile, el('span', '', text.replace(/\\.$/, '')));\n",
+        "      add(tile, el('span', '', text));\n"
+      ],
+      [
+        "        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));\n",
+        "        add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));\n"
+      ],
+      [
+        "import { receiveText } from './handover.js';\n",
+        ""
+      ],
+      [
+        "import { coverOnHide } from './hold.js';\n",
+        ""
+      ],
       [
         "  keepAwake(shell, doc);\n",
         ""
@@ -5943,11 +6639,19 @@
         "import { equal, icon, party, spotlight } from '../art/mind.js';\n"
       ]
     ],
-    "afterSha256": "5372e50319d6dad7dc3fa6aa1e398b6ee317b7293457d7a6563262258e151ce6"
+    "afterSha256": "03dacc1c4aae23adecb336eb0565f5d36cbb2e021e17c64ca418d73125a6f6a4"
   },
   "web/play/screens/nunchi.js": {
     "beforeSha256": "b1951048da16dd7710b4bb6eb2d304e51ed7829a3fa701d874c48f69acf70c70",
     "reverse": [
+      [
+        "        coverOnHide(doc, shell, screen, showTurn);\n",
+        ""
+      ],
+      [
+        "import { coverOnHide } from './hold.js';\n",
+        ""
+      ],
       [
         "    else if (entry.clashed.length) sub = [clashSentence(entry.clashed), ...takenSentences(entry)].join(' ');\n",
         "    else if (entry.clashed.length) sub = clashSentence(entry.clashed);\n"
@@ -6197,11 +6901,23 @@
         ""
       ]
     ],
-    "afterSha256": "3cdac146131ebe81881ff5b7952a23f4fb37540038ac712e313c0da67689d5b9"
+    "afterSha256": "6cd6f38dd2c641b7469e072795031705a348ecb940763c0a68ae6312165ec909"
   },
   "web/play/screens/surprise-box.js": {
     "beforeSha256": "26028c294c5d1e07a04bcbe67e0374f1732f1696b7069ce8368d4b257c041b45",
     "reverse": [
+      [
+        "        if (own) coverOnHide(doc, shell, screen, () => showHandover(chooser, tag, () => showLose(chooser, tag)));\n",
+        ""
+      ],
+      [
+        "        coverOnHide(doc, shell, screen, back);\n",
+        ""
+      ],
+      [
+        "import { coverOnHide } from './hold.js';\n",
+        ""
+      ],
       [
         "            state = loseBox(state, chooser, i, random, played());\n",
         "            state = loseBox(state, chooser, i, random, now());\n"
@@ -6339,11 +7055,27 @@
         ""
       ]
     ],
-    "afterSha256": "534254563c4be3a4d64ea79568fef4d3496ae4335a3520d8626bfe90df571b80"
+    "afterSha256": "eaa2f43c637c88d0a9e63b7db5ed95f822ec41672f4579c3134a738f965a4a3e"
   },
   "web/play/screens/together.js": {
     "beforeSha256": "9b9992a5927a8e7f76bf58826003129d9eb49bb0741059ec3c9eb7bbd7209006",
     "reverse": [
+      [
+        "        coverOnHide(doc, shell, screen, () => hand(seat, showPick));\n",
+        ""
+      ],
+      [
+        "        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));\n",
+        "        add(foot, button(screen, 'btn', part(endsInConsonant(name(seat)) ?'receive.consonant' : 'receive.vowel', { name: name(seat) }), () => next(seat)));\n"
+      ],
+      [
+        "import { receiveText } from './handover.js';\n",
+        ""
+      ],
+      [
+        "import { coverOnHide } from './hold.js';\n",
+        ""
+      ],
       [
         "  keepAwake(shell, doc);\n",
         ""
@@ -6433,7 +7165,7 @@
         ""
       ]
     ],
-    "afterSha256": "3b4ce7571ddc8e604089f02224f9510988dac85afb001d08aac3a6971482374d"
+    "afterSha256": "261900230be50083f674e94d308fcf55f184fb24bb0c2157ca511450ad261773"
   },
   "web/play/shell.js": {
     "beforeSha256": "c4d411bd87f1ed899ba011edec2fbd60842e64514773efaf35d6ae6cecb126dd",

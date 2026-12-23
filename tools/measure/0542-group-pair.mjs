@@ -53,8 +53,11 @@ export function beforeGroupPair(file, source, { ifCurrent = false } = {}) {
     if (source?.people?.editTitle === undefined && source?.people?.editDuplicate === undefined
       && source?.board?.replay?.emptyStart === undefined && source?.settings?.whereUsed === undefined
       && source?.party?.closeFriendsLocked === undefined && source?.signal?.invite?.copyFailed === undefined
+      && source?.v2friendtalk?.axisZodiac === undefined
       && !reworded.length && !moved.length) return source;
     const copy = structuredClone(source);
+    // Result chart words added after these layers (friend talk).
+    for (const key of ['axisZodiac', 'axisElement', 'axisSaju', 'axisStar', 'fitGood', 'fitFill', 'fitMid', 'fitAdjust']) delete copy.v2friendtalk?.[key];
     delete copy.signal?.invite?.copyFailed;
     for (const [key, [, before]] of reworded) copy.v2talk[key] = before;
     for (const [key, [, before]] of moved) copy.report.archive[key] = before;

@@ -23,3 +23,9 @@ test('vercel ignoreCommand: an empty diff exits 0 (skip)', () => {
   const out = execSync(cmd, { shell: 'bash', stdio: 'pipe' });
   assert.equal(out.length, 0); // exit 0 = no served-file change = Vercel skips the build
 });
+
+// Vercel clones 10 commits deep: the previous good sha can be missing. That must build (1), not fail (128).
+test('vercel ignoreCommand: an unknown previous sha exits 1 (build)', () => {
+  const cmd = cfg.ignoreCommand.replace(/\$\{VERCEL_GIT_PREVIOUS_SHA:-HEAD\^\}/, '0'.repeat(40));
+  assert.throws(() => execSync(cmd, { shell: 'bash', stdio: 'pipe' }), e => e.status === 1);
+});
