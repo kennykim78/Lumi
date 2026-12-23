@@ -5,7 +5,7 @@
  * until the answer is opened. */
 import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
-import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, rest, reveal,
+import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, noCall, outcome, phase, pick, rest, reveal,
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
@@ -265,7 +265,8 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   function afterGuesser() {
     if (phase(state) === 'guess') showNextGuess();
-    else hand(currentTurn(state).main, showCall);
+    else if (phase(state) === 'counter') hand(currentTurn(state).main, showCall);
+    else showAnswer();
   }
 
   /* Frame 149. */
@@ -348,7 +349,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   let lastCalled = null;
 
   /* Frame 152: first reveal. */
-  function showAnswer(turn = currentTurn(state), result = outcome(state)) {
+  function showAnswer(turn = currentTurn(state), result = outcome(state), unasked = noCall(state)) {
     openTo(turn, 1);
     const option = item(turn.question).options[result.answer];
     show({
@@ -358,7 +359,11 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
         add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));
         add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));
-        add(foot, result.partner === null
+        // nobody answered (two players): no right or wrong page, straight to what comes next
+        if (unasked) {
+          lastCalled = () => showAnswer(turn, result, true);
+          add(foot, onward(screen));
+        } else add(foot, result.partner === null
           ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))
           : button(screen, 'btn', t('match.button'), () => showMatch(turn, result)));
       },
@@ -394,6 +399,13 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     return row;
   }
 
+  /* The way on from a scored turn: the next main player, or the ending. */
+  function onward(screen) {
+    const final = isOver(state);
+    const label = final ? t('final.button') : t('next.button', { name: name(currentTurn(state).main) });
+    return button(screen, 'btn', label, final ? showPair : showMain);
+  }
+
   /* Frame 154: third reveal. */
   function showCalled(turn, result) {
     openTo(turn, Infinity);
@@ -401,7 +413,6 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     let sub;
     if (two) sub = t(!result.called ? 'called.sub.other' : result.call ? 'called.sub.right' : 'called.sub.wrong');
     else sub = t(result.called ? 'called.sub.pick' : 'called.sub.miss', { name: name(result.call) });
-    const final = isOver(state);
     const friend = two ? seats.find(seat => seat !== turn.main) : result.call;
     show({
       tag: countTag(), back: () => (result.partner === null ? showAnswer : showMatch)(turn, result),
@@ -410,8 +421,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         add(body, result.called ? faces(party, turn.main, friend) : faces((...list) => endArt('spark', list), turn.main, friend),
           head(result.called ? t('called.yes', { name: name(turn.main) }) : t('called.no'), sub),
           tally(result.points, turn.main));
-        const label = final ? t('final.button') : t('next.button', { name: name(currentTurn(state).main) });
-        add(foot, button(screen, 'btn', label, final ? showPair : showMain));
+        add(foot, onward(screen));
       },
     });
   }

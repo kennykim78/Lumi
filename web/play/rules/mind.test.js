@@ -1,7 +1,7 @@
 // 내 마음 맞히기 rules (job B7). Observes rules/mind.js only; no screens, no content.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bet, canBet, choose, createGame, guess, isOver, phase, pick, rest, reveal, shown, steps, summary, waiting } from './mind.js';
+import { bet, canBet, choose, createGame, guess, isOver, phase, noCall, pick, rest, reveal, shown, steps, summary, waiting } from './mind.js';
 
 test('resting: no guess, no bet, no score for that question', () => {
   let s = choose(createGame({ players: [0, 1, 2, 3], questions: [1, 2, 3, 4], partners: { 0: 2 } }), 3);
@@ -129,4 +129,17 @@ test('everyone is the main player once; today\'s pair prefers the named partner,
 test('2 to 8 players, one question each', () => {
   assert.throws(() => make([0]));
   assert.throws(() => createGame({ players: [0, 1], questions: [questions[0]] }));
+});
+
+test('two players and the friend rests: no right or wrong call, no point for anyone', () => {
+  let s = choose(createGame({ players: [0, 1], questions: [1, 2] }), 3);
+  s = rest(s, 1);
+  assert.equal(noCall(s), true);
+  assert.equal(phase(s), 'reveal');
+  assert.throws(() => pick(s, false));
+  assert.deepEqual(steps(s), ['answer']);
+  s = reveal(s);
+  assert.deepEqual(s.scores, { 0: 0, 1: 0 });
+  assert.equal(s.log.length, 1);
+  assert.equal(phase(s), 'hide');
 });

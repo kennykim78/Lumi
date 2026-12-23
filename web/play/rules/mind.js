@@ -60,8 +60,11 @@ export function phase(state) {
   if (isOver(state)) return 'over';
   if (state.answer === null) return 'hide';
   if (guessers(state).some(id => !done(state, id))) return 'guess';
-  return state.call === null ? 'counter' : 'reveal';
+  return state.call === null && !noCall(state) ? 'counter' : 'reveal';
 }
+
+/** Two players and the friend rested: there is nothing to call, and nobody gets a point. */
+export const noCall = state => state.players.length === 2 && state.rests.length === 1;
 
 export function waiting(state) {
   switch (phase(state)) {
@@ -117,7 +120,8 @@ export function pick(state, call) {
 }
 
 /** The reveals of the current turn, in order. */
-export const steps = state => (partnerIn(state) === null ? ['answer', 'counter'] : ['answer', 'match', 'counter']);
+export const steps = state => (noCall(state) ? ['answer']
+  : partnerIn(state) === null ? ['answer', 'counter'] : ['answer', 'match', 'counter']);
 
 /** The reveals already open. */
 export const shown = state => (isOver(state) ? [] : steps(state).slice(0, state.opened));

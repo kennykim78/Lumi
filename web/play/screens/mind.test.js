@@ -400,3 +400,18 @@ test('a hidden phone covers the answer of the main player and of a guesser', () 
   s.hide();
   answer(s, '서연', 1);
 });
+
+test('two players, the friend rests: no right or wrong page and no point', () => {
+  const s = open({ count: 2 });
+  s.next();
+  for (const [main, last] of [['지우', false], ['서연', true]]) {
+    receive(s, main);
+    hide(s, 1);
+    s.tap('이번에는 쉴게요');
+    assert.equal(s.button('맞혔을 거예요'), undefined);
+    assert.match(s.body(), /아무도 못 맞혔어요/);
+    assert.doesNotMatch(s.body(), /\+\d/);
+    s.tap(last ? '이제 오늘의 짝을 볼게요!' : '다음 주인공은 서연 님!');
+  }
+  assert.equal(s.heading(), '오늘은 아무도 못 맞혔어요.');
+});
