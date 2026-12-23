@@ -75,8 +75,9 @@ test('Korean pack is plain polite copy; name and score slots have no fixed parti
     ['today.up', 'today.even', 'today.even', 'today.down']);
   for (const key of Object.keys(pack)) assert.equal(friendPackReady({ ...pack, [key]: null }), false, key);
   for (const [key, sentence] of Object.entries(pack)) {
-    // The bar title and the three slider ends are short labels in the approved mock.
-    assert.deepEqual(inspect(sentence, key === 'title' || key.startsWith('end.') ? 'label' : 'sentence',loadBaseline().lexicon), [], key);
+    // Short labels in the approved mocks: bar title, slider ends, the fold title and the five element names.
+    const label = key === 'title' || key === 'fold.more' || /^(end|element)\./.test(key);
+    assert.deepEqual(inspect(sentence, label ? 'label' : 'sentence',loadBaseline().lexicon), [], key);
     assert.doesNotMatch(sentence, /\}(?:은|는|이|가|을|를|과|와)|·/);
   }
   for (const name of ['민수', '지훈', 'Alex', '7', '<img>']) for (const index of [0, 1, 2]) {

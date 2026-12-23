@@ -1,7 +1,11 @@
-import { getLanguage, t } from '../i18nClient.js';
-import { loadTalkPack } from '../v2Pack.js';
+import { t } from '../i18nClient.js';
+import { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';
+import { personalDayNumber } from '../../engine/numerology.js';
+import { signElement, starSign } from '../../engine/starsign.js';
+import { resultBasis } from '../resultBasis.js';
+import { elementWheel, givingArrows, needCells, nineCells, starCells, stepStair, valueBars } from '../ui/charts.js';
 import { readAction, setScene } from '../actionStore.js';
-import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, throwDice } from '../friendTalk.js';
+import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';
 import { identities } from '../pairGroupResult.js';
 import { axisDirection } from '../signal.js';
 import { relationAxisKeys } from '../../engine/relationAxes.js';
@@ -87,6 +91,11 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__block[data-friend-block="messages"] .v2-friend-talk__choices { margin-top:14px; }
 .v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }
 .v2-friend-talk .v2-relationship-result__person > .t-label { font-weight:400; }
+.v2-friend-talk__wheels { display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; }
+.v2-friend-talk__wheels svg { display:block; width:100%; height:auto; }
+.v2-friend-talk__wheels b { font-size:14px; }
+.v2-friend-talk__need b { display:block; font-size:14px; }
+.v2-friend-talk__need span { display:block; font-size:12px; color:var(--color-text-muted); margin-bottom:6px; }
 .v2-friend-talk__scene { display:flex; align-items:center; justify-content:center; gap:14px; padding:8px 4px 12px; }
 .v2-friend-talk__clouds { display:flex; flex:none; }
 .v2-friend-talk__scene svg { overflow:visible; }
@@ -122,6 +131,14 @@ function button(value, action, id, cls = 'btn btn--line') {
   el.addEventListener('click', () => { if (!el.disabled) action(); });
   return el;
 }
+
+const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
+/** The shared wheel at the mock's crop: words of 13px or more at 360, light words on the darker segments. */
+const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 166 166"').split('<path ').map(part => {
+  // 18.5 units are 13px in a wheel of this screen's width at 360.
+  const sized = part.replace(/font-size="11"/g, 'font-size="18.5" dy="-2"').replace(/font-size="12"/g, 'font-size="18.5" dy="2"');
+  return Number(/fill-opacity="([\d.]+)"/.exec(part)?.[1]) >= 0.61 ? sized.replace(/fill="var\(--color-text\)"/g, 'fill="var(--color-surface)"') : sized;
+}).join('<path ');
 
 /** The engine judges each axis as a kind, not a number: the bar length only shows up, flat or down. */
 const FIT_WIDTH = { up: 85, flat: 60, down: 40 };
@@ -264,6 +281,111 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       }
     }
   }
+  /* ── Result charts. A block is drawn only when every word it needs is in the pack. ── */
+  // A nameless friend's label is a placeholder, so a sentence that names a person is not drawn for them.
+  const words = (...keys) => keys.every(key => typeof pack[key] === 'string' && pack[key].trim()
+    && (named() || !/\{(them|name|from|to)\}/.test(pack[key])));
+  const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;
+  const elementName = el => pack[`element.${el}`];
+  function svgBox(svg, cls = 'v2-friend-talk__chart') {
+    const el = text('', cls, 'div'); el.innerHTML = svg; return el;
+  }
+  function chartBlock(key, title, parts, line) {
+    if (!parts.length) return null;
+    const el = block(key, title); el.append(...parts);
+    if (line) el.appendChild(text(line));
+    return el;
+  }
+  // The mock's sides: the friend on the left. `directional.aToB` is what the friend gives me.
+  function arrowChart() {
+    const { aToB, bToA } = paired.relation?.directional || {};
+    if (!(aToB || bToA) || !words('arrows.title', 'arrows.line', 'arrows.label', 'step.hard', 'step.caution', 'step.neutral', 'step.smooth', 'step.good')) return null;
+    const side = (name, to, favor) => ({ name, value: favor ? favor.value : null,
+      label: favor ? copy('arrows.label', { from: name, to, value: signed(favor.value), band: copy(`step.${favor.band}`) }) : '' });
+    const left = side(labels.them, labels.me, aToB), right = side(labels.me, labels.them, bToA);
+    const svg = givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') });
+    return chartBlock('arrows', copy('arrows.title'), [svgBox(svg)], copy('arrows.line'));
+  }
+  const people = () => [[paired.a, labels.me], [paired.b, labels.them]];
+  function wheelsChart() {
+    if (!words('wheels.title', 'wheels.line')) return null;
+    const sides = people().map(([trace, name]) => ({ name, counts: trace?.natal?.elements?.counts }));
+    const grid = text('', 'v2-friend-talk__wheels', 'div');
+    for (const { name, counts } of sides) {
+      if (!counts) continue;
+      const svg = elementWheel({ counts, labels: Object.fromEntries(ELEMENTS.map(el => [el, elementName(el)])),
+        ariaLabel: `${name}: ${ELEMENTS.map(el => `${elementName(el)} ${counts[el] || 0}`).join(', ')}` });
+      const cell = text('', '', 'div'); cell.append(svgBox(largeWheel(svg)), text(name, '', 'b')); grid.appendChild(cell);
+    }
+    const most = counts => ELEMENTS.filter(el => counts[el] === Math.max(...ELEMENTS.map(key => counts[key]))).map(elementName).join(', ');
+    const [me, them] = sides;
+    // The sentence compares two people, so one missing person leaves only the wheel.
+    const line = me.counts && them.counts
+      ? copy('wheels.line', { me: me.name, meElements: most(me.counts), them: them.name, themElements: most(them.counts) }) : '';
+    return chartBlock('chart-elements', copy('wheels.title'), grid.children.length ? [grid] : [], line);
+  }
+  function needChart() {
+    if (!words('need.title', 'need.label', 'need.count', 'need.both')) return null;
+    const { aToB, bToA } = paired.relation?.natal || {};
+    const rows = [[aToB, labels.me, labels.them], [bToA, labels.them, labels.me]].flatMap(([support, needer, giver]) => {
+      if (!support) return [];
+      const { el, yong, hee, heeCount } = support.detail;
+      const filled = [[el, yong], [hee, heeCount]].sort((x, y) => ELEMENTS.indexOf(x[0]) - ELEMENTS.indexOf(y[0]))
+        .flatMap(([element, n]) => Array.from({ length: n }, () => ({ element, label: elementName(element) })));
+      const count = copy('need.count', { name: giver, count: support.count });
+      const row = text('', 'v2-friend-talk__need', 'div');
+      row.append(text(copy('need.label', { name: needer, el: elementName(el), hee: elementName(hee) }), '', 'b'), text(count, '', 'span'),
+        svgBox(needCells({ filled, total: support.total, ariaLabel: count })));
+      return [row];
+    });
+    const half = [aToB, bToA].every(support => support && support.count * 2 >= support.total);
+    return chartBlock('need', copy('need.title'), rows, half ? copy('need.both') : '');
+  }
+  function stairChart() {
+    const step = paired.relation?.flowStep;
+    if (!step) return null;
+    const from = FLOW_BAND_ORDER.indexOf(step.from), to = FLOW_BAND_ORDER.indexOf(step.to);
+    const [move, way] = to > from ? ['up', 'up'] : to < from ? ['down', 'down'] : ['stays', 'same'];
+    const stepKeys = FLOW_BAND_ORDER.map(band => `step.${band}`);
+    if (!words('stair.title', `stair.${move}`, `stair.line.${way}`, ...stepKeys)) return null;
+    const values = { me: labels.me, them: labels.them, step: copy(`step.${step.to}`) };
+    const title = copy('stair.title', values);
+    const svg = stepStair({ stepLabels: stepKeys.map(key => copy(key)), from, to, moveLabel: copy(`stair.${move}`), ariaLabel: title });
+    return chartBlock('stair', title, [svgBox(svg)], copy(`stair.line.${way}`, values));
+  }
+  function basisChart(basis) {
+    if (basis === 'elements') return wheelsChart();
+    if (basis === 'saju') {
+      if (!words('bars.title', 'bars.line', 'bars.caution', 'bars.good')) return null;
+      const current = paired.relation?.current || {};
+      const rows = [[current.a, labels.me], [current.b, labels.them]].flatMap(([luck, label]) =>
+        luck ? [{ label, value: luck.value, max: 4, valueText: signed(luck.value) }] : []);
+      const svg = valueBars({ rows, cautionLabel: copy('bars.caution'), goodLabel: copy('bars.good'),
+        ariaLabel: rows.map(row => `${row.label} ${row.valueText}`).join(', ') });
+      return chartBlock('chart-saju', copy('bars.title'), svg ? [svgBox(svg)] : [], copy('bars.line'));
+    }
+    if (basis === 'numbers') {
+      if (!words('numbers.title', 'numbers.line')) return null;
+      const marks = people().map(([trace, label]) => ({ label, value: personalDayNumber(trace?.input?.birthDate, when) }));
+      const svg = nineCells({ people: marks, ariaLabel: marks.filter(m => m.value).map(m => `${m.label} ${m.value}`).join(', ') });
+      return chartBlock('chart-numbers', copy('numbers.title'), svg ? [svgBox(svg)] : [], copy('numbers.line'));
+    }
+    if (!starTurn(when)) {
+      if (!words('zodiac.title')) return null;
+      return chartBlock('chart-zodiac', copy('zodiac.title'), [zodiacPair()]);
+    }
+    const elements = ['fire', 'earth', 'air', 'water'];
+    if (!words('star.title', 'star.line', ...elements.map(el => `star.${el}`))) return null;
+    const marks = people().flatMap(([trace, name]) => {
+      if (!trace?.input?.birthDate) return [];
+      const sign = starSign(trace.input.birthDate);
+      return [{ element: signElement(sign), lines: [name, t(`sign.${sign}`)] }];
+    });
+    const svg = starCells({ names: Object.fromEntries(elements.map(el => [el, copy(`star.${el}`)])), marks,
+      ariaLabel: marks.map(mark => mark.lines.join(' ')).join(', ') });
+    return chartBlock('chart-star', copy('star.title'), svg ? [svgBox(svg)] : [], copy('star.line'));
+  }
+  const zodiacPair = () => identities(people().map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true });
   function result(model) {
     const score = friendScore(paired), result = text('', 'v2-friend-talk__result v2-friend-talk__card v2-relationship-result', 'div');
     // Both dice on top, the kept one first and larger; two clouds under them (usual face until the rule is decided).
@@ -295,8 +417,13 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     head.appendChild(grade);
     head.appendChild(text(copy(score.value === null ? 'scoreUnknown' : 'scoreNote', { score: score.value }), 'v2-friend-talk__note'));
     result.appendChild(head);
-    // The rest of the reading: folded under one title, or open when the screen has no title for it.
+    // Charts (mock 2026-12-23-2200_result-friend; other days: result-replan-1223.md table 3-0).
+    const basis = resultBasis(when, 'friend'), arrows = arrowChart();
+    const day = basis === 'monthYear' ? arrows : basisChart(basis);
+    for (const chart of [day, needChart(), stairChart()]) if (chart) result.appendChild(chart);
+    // The rest of the reading, folded under one title.
     const rest = text('', 'v2-friend-talk__body', 'div');
+    if (arrows && basis !== 'monthYear') rest.appendChild(arrows);
     for (const direction of model.order) {
       const row = steps.find(row => row.step === (direction === 'aToB' ? 'tension' : 'flow'));
       if (!row) continue;
@@ -312,7 +439,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const bars = fitBars(paired), about = steps.find(row => row.step === 'attract')?.body;
     if (bars) match.appendChild(bars);
     if (bars && about) match.appendChild(text(about));
-    match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true }));
+    match.appendChild(zodiacPair());
     rest.appendChild(match);
     if (model.today) {
       const today = block('today', copy('head.today')); today.appendChild(text(dayCopy(model.today))); rest.appendChild(today);
@@ -321,12 +448,13 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const face = state.dice[state.keep ?? 0], line = text('', 'v2-friend-talk__job', 'div');
     line.append(pips(face), text(job(face))); kept.appendChild(line);
     kept.appendChild(text(copy(model.faceWhy), 'v2-friend-talk__note'));
-    const why = ['first', 'same'].filter(key => pack[`why.${key}`]);
+    // The first reason names the day's basis, so it has one sentence per basis.
+    const why = [['v2talk.why', `why.first.${basis}`], ['v2talk.unchanged', 'why.same']].filter(([, key]) => pack[key]);
     if (why.length) {
       const reasons = text('', 'v2-friend-talk__why', 'div'); reasons.setAttribute('data-friend-block', 'why');
-      for (const key of why) {
+      for (const [label, key] of why) {
         const reason = text('', '', 'p');
-        reason.append(text(`${t(key === 'first' ? 'v2talk.why' : 'v2talk.unchanged')}: `, '', 'b'), text(copy(`why.${key}`), '', 'span'));
+        reason.append(text(`${t(label)}: `, '', 'b'), text(copy(key), '', 'span'));
         reasons.appendChild(reason);
       }
       result.appendChild(reasons);
@@ -352,14 +480,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     press();
     const choices = text('', 'v2-friend-talk__choices', 'div'); choices.append(...options);
     messages.append(choices, status); result.appendChild(messages);
-    result.appendChild(rest);
-    // The fold's title is the sentence the today result already uses (today-talk.json); without it, no fold.
-    loadTalkPack(getLanguage()).then(today => {
-      if (!today?.['fold.more'] || rest.parentNode !== result) return;
-      const fold = text('', 'v2-friend-talk__fold', 'details');
-      result.insertBefore(fold, rest);
-      fold.append(text(today['fold.more'], '', 'summary'), rest);
-    });
+    const fold = text('', 'v2-friend-talk__fold', 'details');
+    fold.append(text(copy('fold.more'), '', 'summary'), rest); result.appendChild(fold);
     result.appendChild(text(copy('again'), 'v2-friend-talk__note v2-friend-talk__note--mid v2-friend-talk__again'));
     const group = text(t('v2friendtalk.toGroup'), 'btn btn--line', 'a'); group.setAttribute('href', '#/party'); result.appendChild(group);
     active.appendChild(result);

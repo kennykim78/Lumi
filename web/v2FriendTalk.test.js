@@ -410,15 +410,65 @@ test('friend result: the big answer and the two reason lines appear only when th
   setScene('couple', when, { talk: { step: 'result' } }, pairId, self);
   const body = document.createElement('div');
   mountFriendTalk({ body, steps: [], paired, labels: { me: '나', them: '지훈' }, pairId, when, self, onLegacy() {},
-    pack: { ...disk('content/ko/_talk/friend-talk.json'), 'result.big': 'BIG', 'why.first': 'FIRST', 'why.same': 'SAME' } });
+    pack: { ...disk('content/ko/_talk/friend-talk.json'), 'result.big': 'BIG', 'why.first.elements': 'FIRST', 'why.same': 'SAME' } });
   assert.equal(blockOf(body, 'scene').textContent, 'BIG');
   for (const part of ['FIRST', 'SAME', t('v2talk.why'), t('v2talk.unchanged')]) assert.ok(blockOf(body, 'why').textContent.includes(part), part);
   assert.ok(blockOf(body, 'match') && blockOf(body, 'today'));
 });
-test('friend result: without the fold sentence the rest of the reading stays open', async () => {
-  await env({ locale: 'vi' }); const root = await mount(); act(root, 'seeNow').click(); await flush(); await flush();
-  assert.equal(walk(chat(root)).filter(n => n.tag === 'details').length, 1);
-  assert.ok(blockOf(root, 'match') && blockOf(root, 'today'));
+// ORDERS 12-23 22:10 job 2: one chart set per basis, drawn only from pack words; no words = no block.
+const CHART_KEYS = ['wheels.title', 'wheels.line', 'need.title', 'need.label', 'need.count', 'need.both',
+  'stair.title', 'stair.stays', 'stair.up', 'stair.down', 'stair.line.same', 'stair.line.up', 'stair.line.down',
+  'step.hard', 'step.caution', 'step.neutral', 'step.smooth', 'step.good', 'arrows.title', 'arrows.line', 'arrows.label',
+  'bars.title', 'bars.line', 'bars.caution', 'bars.good', 'numbers.title', 'numbers.line', 'zodiac.title',
+  'star.title', 'star.line', 'star.fire', 'star.earth', 'star.air', 'star.water'];
+const CHART_WORDS = Object.fromEntries(CHART_KEYS.map(key => [key, `[${key}]`]));
+CHART_WORDS['arrows.label'] = '{from}>{to} {value} {band}';
+const CHART_BLOCKS = ['chart-saju', 'chart-elements', 'chart-numbers', 'arrows', 'chart-zodiac', 'chart-star', 'need', 'stair'];
+async function charts(date, { extra = CHART_WORDS, edit, them = '지훈' } = {}) {
+  await env(); const paired = judgeCouple(person, partner, date); edit?.(paired);
+  setScene('couple', date, { talk: { step: 'result' } }, pairId, self);
+  const body = document.createElement('div');
+  mountFriendTalk({ body, steps: [], paired, labels: { me: '나', them }, pairId, when: date, self, onLegacy() {},
+    pack: { ...disk('content/ko/_talk/friend-talk.json'), ...extra } });
+  const card = one(body, 'v2-friend-talk__card');
+  const drawn = walk(card).map(n => n.getAttribute('data-friend-block')).filter(key => CHART_BLOCKS.includes(key));
+  const svg = key => walk(blockOf(body, key)).map(n => n.innerHTML || '').join('');
+  return { body, card, paired, drawn, svg };
+}
+test('friend charts: the pack carries none of the unapproved words, so no chart block is drawn', async () => {
+  const pack = disk('content/ko/_talk/friend-talk.json');
+  assert.deepEqual(CHART_KEYS.filter(key => key in pack), []);
+  for (let day = 24; day <= 29; day++) assert.deepEqual((await charts(`2026-12-${day}`, { extra: {} })).drawn, [], String(day));
+});
+test('friend charts: each day basis draws its table 3-0 chart, with need cells, stair and arrows', async () => {
+  const sets = { 24: 'chart-star', 25: 'chart-saju', 26: 'chart-elements', 27: 'chart-numbers', 29: 'chart-zodiac' };
+  for (const [day, chart] of Object.entries(sets)) assert.deepEqual((await charts(`2026-12-${day}`)).drawn, [chart, 'need', 'stair', 'arrows'], day);
+  // The month-and-year day shows the arrows in the wheels' place, once.
+  assert.deepEqual((await charts('2026-12-28')).drawn, ['arrows', 'need', 'stair']);
+  const { card } = await charts('2026-12-26');
+  const fold = walk(card).find(n => n.className === 'v2-friend-talk__fold');
+  assert.equal(fold.children[1].children[0].getAttribute('data-friend-block'), 'arrows');
+});
+test('friend charts: values and sides come from the relation; a missing value leaves only the other one', async () => {
+  const { paired, svg, body } = await charts('2026-12-26');
+  assert.equal((svg('chart-elements').match(/<svg/g) || []).length, 2);
+  assert.ok(svg('chart-elements').includes('viewBox="17 17 166 166"'));
+  assert.ok(svg('chart-elements').includes('나무'));
+  assert.equal((svg('need').match(/<svg/g) || []).length, 2);
+  const arrows = svg('arrows'), value = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
+  assert.ok(arrows.includes(`지훈&gt;나 ${value(paired.relation.directional.aToB.value)}`), arrows);
+  assert.ok(arrows.includes(`나&gt;지훈 ${value(paired.relation.directional.bToA.value)}`), arrows);
+  assert.ok(blockOf(body, 'stair') && svg('stair').includes('[step.neutral]'));
+  const half = await charts('2026-12-26', { edit: p => { p.relation.natal.aToB = null; } });
+  assert.equal((half.svg('need').match(/<svg/g) || []).length, 1);
+});
+test('friend charts: a block with one missing word is not drawn, and a nameless friend is never named', async () => {
+  const extra = { ...CHART_WORDS }; delete extra['need.count'];
+  assert.deepEqual((await charts('2026-12-26', { extra })).drawn, ['chart-elements', 'stair', 'arrows']);
+  await env(); const placeholder = t('v2steps.namePlaceholder');
+  const named = { ...CHART_WORDS, 'stair.title': '{them}', 'wheels.line': '{them}' };
+  const drawn = (await charts('2026-12-26', { extra: named, them: placeholder })).drawn;
+  assert.ok(!drawn.includes('stair') && !drawn.includes('chart-elements'), drawn.join());
 });
 
 // Mock 2026-12-23-2200_result-friend: cream-yellow result dice, a gap above the first message, flat zodiac circles.
