@@ -4,7 +4,7 @@
  *   T1 네이티브 `input[type=date]` 가 설정 화면 어디에도 없다(HEAD 에선 있었다 = 빨강).
  *   T2 타이핑 '1990.05.17' → 저장 → `lumi:selfBirth` = '1990-05-17'(이전과 같은 ISO 문자열) · 성공 문구 그대로.
  *   T3 피커(연 select + 월 select + 일 칸) 로 고른 날 → 저장 → 같은 ISO.
- *   T4 미래 → `birth.future` · 오늘·만 10세 미만 → `onboarding.tooYoung`{13}(「나」 칸 · C199) · 달력에 없는 날 → `birth.invalid`(전부 인라인) · 덜 적음 → `birth.fillAll`(0364 O2) ·
+ *   T4 미래 → `birth.future` · 오늘·만 10세 미만 → `onboarding.tooYoung`{15}(「나」 칸 · C199) · 달력에 없는 날 → `birth.invalid`(전부 인라인) · 덜 적음 → `birth.fillAll`(0364 O2) ·
  *      빈 값만 `today.needBirth` · 저장값 불변 (0334 B7 qa: 값이 보이는데 「넣어주세요」는 틀린 말이었다).
  *   T5 다른 행(이름·생시·언어·삭제)의 편집기·행 outerHTML = **부모 커밋 고정본** + 명시된 RC40 차이 각 1회
  *      (`settingsBirthInput.parent-rows.json` · 덤프는 `B7_DUMP` 가 있으면 파일로). 뮤테이션 M4(이름 placeholder 'MUT') = 빨강.
@@ -57,11 +57,11 @@ const OTHER_ROWS = ['name', 'hour', 'language', 'delete'];
 /* T4 [입력, 기대 문구] — 시계 고정 2026-08-05(harness-clock). 값이 보이게 들어 있으면 birth.invalid(0334 B7 qa). */
 const REJECTS = [
   /* C199(판정 0400 §6) — 옛 판은 넷 다 birth.invalid(「(미래 날짜는 넣을 수 없어요)」 꼬리)였다 = 오늘 · 만 10세 미만엔 거짓.
-     설정 = 「나」 칸 → 하한 미달은 기존 나이 문장 onboarding.tooYoung{age: KR 13}(T6a 와 같은 하한) · 미래 = birth.future. */
+     설정 = 「나」 칸 → 하한 미달은 기존 나이 문장 onboarding.tooYoung{age: KR 15}(T6a 와 같은 하한) · 미래 = birth.future. */
   ['2027.01.01', KO.birth.future], // 미래
-  ['2026.08.05', KO.onboarding.tooYoung.replace('{age}', '13')], // 오늘(만 10세 미만 · 「나」)
+  ['2026.08.05', KO.onboarding.tooYoung.replace('{age}', '15')],// 오늘(만 10세 미만 · 「나」)
   ['1990.02.31', KO.birth.invalidDay.replace('{year}', '1990').replace('{month}', '2').replace('{days}', '28')], // 달력에 없는 날 — 0443 UX #15 틀린 곳을 말한다(그해 2월 28일까지)
-  ['2020.01.01', KO.onboarding.tooYoung.replace('{age}', '13')], // 만 10세 미만(「나」)
+  ['2020.01.01', KO.onboarding.tooYoung.replace('{age}', '15')],// 만 10세 미만(「나」)
   ['1990.05', KO.birth.fillAll], // 덜 적음 — 0364 O2: 빈칸 · 덜 적음 = 한 문장(birth.fillAll)
   ['', KO.today.needBirth], // 빈 값
 ];
@@ -160,8 +160,8 @@ function walk() {
 }
 
 /* T6 국가별 최소연령 경계 — 실렌더(설정 편집기 클릭). 시계 고정 2026-08-05(harness-clock) → 경계는 FIXED_DATE 에서 유도.
- *   KR 13: 2013.08.05 정확 13세 ok · 2013.08.06 12세 거절. VN 16(lumi:lang=vi): 2010.08.05 ok · 2010.08.06·2013.08.05 거절.
- *   거절 문구 = t('onboarding.tooYoung',{age}) (온보딩과 같은 키 · 하한은 15가 아니라 국가 상수). */
+ *   KR 15: 2011.08.05 정확 15세 ok · 2011.08.06 14세 거절. VN 16(lumi:lang=vi): 2010.08.05 ok · 2010.08.06·2011.08.05 거절.
+ *   거절 문구 = t('onboarding.tooYoung',{age}) (온보딩과 같은 키 · 하한은 국가 상수). */
 const VI = JSON.parse(readFileSync(join(ROOT, 'i18n/vi.json'), 'utf8'));
 const tooYoungText = (dict, age) => dict.onboarding.tooYoung.replace('{age}', String(age));
 const dot = (iso) => iso.replaceAll('-', '.');
@@ -218,31 +218,31 @@ function boundaries(minAge) {
 }
 let kr = null; let vn = null;
 
-test('T6a ★설정 KR 하한 13 — 정확 13세 통과 · 하루 모자라면 거절 · 문구 = onboarding.tooYoung{age:13}', { skip: SKIP }, async () => {
+test('T6a ★설정 KR 하한 15 — 정확 15세 통과 · 하루 모자라면 거절 · 문구 = onboarding.tooYoung{age:15}', { skip: SKIP }, async () => {
   const { FIXED_DATE } = await import('../tools/harness-clock.mjs');
   FIXED_DATE_V = FIXED_DATE;
-  const b = boundaries(13);
-  assert.equal(b.ok, '2013-08-05');
+  const b = boundaries(15);
+  assert.equal(b.ok, '2011-08-05');
   kr ||= await walkMinAge(null, [b.ok, b.bad]);
   assert.deepEqual(kr.errors, []);
-  assert.equal(kr.out[0].stored, b.ok, 'KR 만 13세 정확이 거절됐다');
+  assert.equal(kr.out[0].stored, b.ok, 'KR 만 15세 정확이 거절됐다');
   assert.equal(kr.out[0].note, KO.settings.selfBirthSaved);
   assert.equal(kr.out[0].noteHidden, false);
   assert.deepEqual(kr.out[0].inline, []);
-  assert.equal(kr.out[1].stored, SEED_BIRTH, 'KR 만 12세가 저장됐다');
+  assert.equal(kr.out[1].stored, SEED_BIRTH, 'KR 만 14세가 저장됐다');
   // RC39 5-5: 거부 문구는 동일하며 표시 위치만 하단 note → 생일 인라인.
   assert.equal(kr.out[1].noteHidden, true);
   assert.equal(kr.out[1].note, '');
-  assert.deepEqual(kr.out[1].inline, [tooYoungText(KO, 13)]);
+  assert.deepEqual(kr.out[1].inline, [tooYoungText(KO, 15)]);
   assert.notEqual(kr.out[1].inline[0], KO.feedback.birthTooYoung, '거짓 문구(만 10세) 회귀');
 });
 
-test('T6b ★설정 VN 하한 16(lumi:lang=vi) — 2010.08.05 통과 · 2010.08.06·2013.08.05 거절 · 문구 vi onboarding.tooYoung{age:16}', { skip: SKIP }, async () => {
+test('T6b ★설정 VN 하한 16(lumi:lang=vi) — 2010.08.05 통과 · 2010.08.06·2011.08.05 거절 · 문구 vi onboarding.tooYoung{age:16}', { skip: SKIP }, async () => {
   const { FIXED_DATE } = await import('../tools/harness-clock.mjs');
   FIXED_DATE_V = FIXED_DATE;
   const b = boundaries(16);
   assert.equal(b.ok, '2010-08-05');
-  vn ||= await walkMinAge('vi', [b.ok, b.bad, '2013-08-05']);
+  vn ||= await walkMinAge('vi', [b.ok, b.bad, '2011-08-05']);
   assert.deepEqual(vn.errors, []);
   assert.equal(vn.out[0].stored, b.ok, 'VN 만 16세 정확이 거절됐다');
   assert.equal(vn.out[0].note, VI.settings.selfBirthSaved);

@@ -169,9 +169,9 @@ test('L3 birthErrorLabel — 2023 생 상대 = underMin 문장(「미래」 글�
   const text = BF.birthErrorLabel(L, reason);
   assert.equal(text, '만 10세 이상만 넣을 수 있어요');
   assert.ok(!text.includes('미래'));
-  const self = BF.birthErrorLabels(t, { selfMinAge: () => 13 });
+  const self = BF.birthErrorLabels(t, { selfMinAge: () => 15 });
   const r5 = BF.birthReason('2021-06-01', { asOf: ASOF });
-  assert.equal(BF.birthErrorLabel(self, r5), 'Yeona는 만 13세 이상만 이용할 수 있어요');
+  assert.equal(BF.birthErrorLabel(self, r5), 'Yeona는 만 15세 이상만 이용할 수 있어요');
 });
 
 test('L4 assertBirthErrorLabels — invalid 만 주고 future · underMin 이 없으면 던진다(모르면 터진다) · 셋 다 없으면 통과', () => {

@@ -100,7 +100,7 @@ test('B4-1 폼: 기존 키, 안내는 버튼 위, 입력 상자/버튼 터치 48
     for (const width of [360, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => {
-        window.form = b4.mountJoinForm(document.querySelector('#surface'), { showModes: true, selfMinAge: () => localStorage.getItem('lumi:lang') === 'vi' ? 16 : 13 }, {});
+        window.form = b4.mountJoinForm(document.querySelector('#surface'), { showModes: true, selfMinAge: () => localStorage.getItem('lumi:lang') === 'vi' ? 16 : 15 }, {});
       });
       assert.equal(await page.locator('[data-role="birth"]').getAttribute('placeholder'), d.birth.hintFormat);
       assert.equal(await page.locator('[data-role="nick"]').getAttribute('placeholder'), d.join.nameExample);
@@ -141,7 +141,7 @@ test('B4-1 폼: 기존 키, 안내는 버튼 위, 입력 상자/버튼 터치 48
       await page.evaluate(() => form.busy(false));
       await page.locator('[data-role="birth"]').fill('2015.05.05');
       assert.equal(await page.locator('[data-act="join"]').isDisabled(), true);
-      assert.equal(await page.locator('[data-role="note"]').textContent(), d.onboarding.tooYoung.replace('{age}', String(lang === 'vi' ? 16 : 13)));
+      assert.equal(await page.locator('[data-role="note"]').textContent(), d.onboarding.tooYoung.replace('{age}', String(lang === 'vi' ? 16 : 15)));
       await page.locator('[data-role="birth"]').fill('1997.03.15');
       assert.equal(await page.locator('[data-act="join"]').isDisabled(), false);
       await page.locator('[data-role="birth"]').fill('1997.02.30');

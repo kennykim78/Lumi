@@ -1229,6 +1229,10 @@
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
     "reverse": [
       [
+        "  \"minAge\": 15,\n",
+        "  \"minAge\": 13,\n"
+      ],
+      [
         "    \"v2GroupPair\": false,\n",
         "    \"v2GroupPair\": true,\n"
       ],
@@ -1249,7 +1253,7 @@
         "    \"v2GroupTalk\": true,\n"
       ]
     ],
-    "afterSha256": "38fa9d214c8ef3df5d180f5e8aec5fe3b3e5c25c117b80c03e42a9e49c1d3fca"
+    "afterSha256": "018ae361a556d0671a0f687caaaa7d2b72e0b3ddac7847dcc96cf3d078179788"
   },
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
@@ -3901,6 +3905,14 @@
     "beforeSha256": "899ba9caa4890e66fd808a5ca5dc2a0bb013bf0821d37c319f8a800faac96482",
     "reverse": [
       [
+        " *  - lumi:ageConfirmed  — 최초 진입 연령 동의(15+ / VN 16+). 1회 확인 후 재노출 안 함.\n",
+        " *  - lumi:ageConfirmed  — 최초 진입 연령 동의(13+ / VN 16+). 1회 확인 후 재노출 안 함.\n"
+      ],
+      [
+        "/** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 15(Kenny 12/22·12/23). */\nconst FALLBACK_MIN_AGE = { VN: 16 };\nconst DEFAULT_MIN_AGE = 15;\n",
+        "/** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 13. */\nconst FALLBACK_MIN_AGE = { VN: 16 };\nconst DEFAULT_MIN_AGE = 13;\n"
+      ],
+      [
         "      && (todo.card === undefined || typeof todo.card === 'string');\n",
         "      && (todo.card === undefined || /^[a-z_]+$/.test(todo.card));\n"
       ],
@@ -3913,7 +3925,7 @@
         "    const valid = todo && /^\\d{4}-\\d{2}-\\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index);\n"
       ]
     ],
-    "afterSha256": "aca29d70c9bb9e9e5e21d9a65aed2f56189a2a012d1b20ea838512768da54905"
+    "afterSha256": "14acbc3ef674b238a0b2b9f9953666e2893234af26ef0890c7ecff684086d943"
   },
   "web/v2Pack.js": {
     "beforeSha256": "7c8f6c87366e3548068969346e8ccd6cbe8ac3a2d579ba8d7494268631e3ac7a",

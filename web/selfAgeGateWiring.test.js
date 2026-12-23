@@ -1,5 +1,5 @@
 /**
- * Q2-207 / K-032 — 「나」 칸 나라 하한(KR 13 · VN 16) 배선 잠금(오늘 폼 · 혼자 궁금해요 · 방 호스트).
+ * Q2-207 / K-032 — 「나」 칸 나라 하한(KR 15 · VN 16) 배선 잠금(오늘 폼 · 혼자 궁금해요 · 방 호스트).
  *
  *   배경: 연령 문은 온보딩 · 설정 · 손님 길에만 있었고 위 세 입구의 「나」 칸은 위젯 하한(만 10)만 봤다 →
  *   `ageConfirmed=1` ∧ `selfBirth` 없음(옛 동의 이행 상태)에서 만 10~12 세가 결과 화면 · 방 생성까지 갔다(판정 0402 §3-5).
@@ -7,7 +7,7 @@
  *   W1 도우미 `selfAgeNote` — getMinAge(getCountry()) 를 읽고 selfBirthVerdict 로 판정하고 문구는 onboarding.tooYoung{age} (새 키 0).
  *   W2 입구 셋 각각 — 「나」 생일을 쓰는 동작(오늘: getSoloUser · 궁금해요: getSoloUser · 호스트: createRoom) **앞에** 도우미를 await 하고
  *      걸리면 return 한다. (소스 형태 잠금 — 실렌더는 selfAgeGateRender.test.js 가 본다.)
- *   W3 경계 — 같은 판정(selfBirthVerdict)으로 KR 정확 13 = ok · 하루 모자라면 tooYoung · VN 16 에서도(구현 베끼지 않고 날짜 산술로 다시 계산).
+ *   W3 경계 — 같은 판정(selfBirthVerdict)으로 KR 정확 15 = ok · 하루 모자라면 tooYoung · VN 16 에서도(구현 베끼지 않고 날짜 산술로 다시 계산).
  *
  * ⚠️ 안 보는 것: 실제 렌더 · 클릭 · 문구가 화면에 서는지(= selfAgeGateRender.test.js · 무겁다) · 손님 길 · 온보딩 · 설정(각자 기존 시험) ·
  *   peopleAdd · 상대 칸(「나」 아님 · 범위 밖).
@@ -72,7 +72,7 @@ const ASOF = '2026-08-05';
 const shiftYears = (iso, y) => `${Number(iso.slice(0, 4)) - y}${iso.slice(4)}`;
 const nextDay = (iso) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 
-for (const [country, min] of [['KR', 13], ['VN', 16]]) {
+for (const [country, min] of [['KR', 15], ['VN', 16]]) {
   test(`W3 ${country} 하한 ${min} — 정확 ${min} 세 통과 · 하루 모자라면 tooYoung`, () => {
     const ok = shiftYears(ASOF, min);
     const bad = nextDay(ok);
@@ -83,7 +83,7 @@ for (const [country, min] of [['KR', 13], ['VN', 16]]) {
   });
 }
 
-test('W3 대조군 — KR 13 에서 통과인 2013-08-05 는 VN 16 에서 tooYoung', () => {
-  assert.equal(selfBirthVerdict('2013-08-05', 13, ASOF), 'ok');
-  assert.equal(selfBirthVerdict('2013-08-05', 16, ASOF), 'tooYoung');
+test('W3 대조군 — KR 15 에서 통과인 2011-08-05 는 VN 16 에서 tooYoung', () => {
+  assert.equal(selfBirthVerdict('2011-08-05', 15, ASOF), 'ok');
+  assert.equal(selfBirthVerdict('2011-08-05', 16, ASOF), 'tooYoung');
 });

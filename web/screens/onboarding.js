@@ -5,7 +5,7 @@
 //   태어난 시간 select(선택) · 신뢰 카피 · [시작하기].
 //
 // 역할 경계: 이 모듈은 **입력 UI + 값 읽기(read())** 만 소유한다.
-//   검증(형식·미래 차단·min/max)·13+ 연령 게이트·저장 키(lumi:selfBirth/selfName/
+//   검증(형식·미래 차단·min/max)·연령 게이트·저장 키(lumi:selfBirth/selfName/
 //   selfBirthHour·lumi:ageConfirmed)는 전부 호스트(app.js renderOnboardingProfile)가 그대로 소유 —
 //   기존 계약 불변(회귀 0). 엔진 호출 0.
 //

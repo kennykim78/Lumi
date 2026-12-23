@@ -2,7 +2,7 @@
  * LUMI — 설정/동의 로컬 스토어 (web glue · 빌드리스 ESM) ★ T3
  *
  * 이 모듈이 다루는 로컬 플래그(진실원 = localStorage, throw 0):
- *  - lumi:ageConfirmed  — 최초 진입 연령 동의(13+ / VN 16+). 1회 확인 후 재노출 안 함.
+ *  - lumi:ageConfirmed  — 최초 진입 연령 동의(15+ / VN 16+). 1회 확인 후 재노출 안 함.
  *  - lumi:spicyOptOut   — 매운맛(closeFriends/villain) 전역 옵트아웃(기본 false=허용).
  *
  * 최소연령은 하드코딩하지 않는다(불변 #2 정신 · 국가 레이어): locale/{country}/config.json
@@ -55,9 +55,9 @@ export function clearTalkTodo() {
   try { localStorage.removeItem(TALK_TODO_KEY); } catch { /* Nothing was stored. */ }
 }
 
-/** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 13. */
+/** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 15(Kenny 12/22·12/23). */
 const FALLBACK_MIN_AGE = { VN: 16 };
-const DEFAULT_MIN_AGE = 13;
+const DEFAULT_MIN_AGE = 15;
 
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryAge = null;
