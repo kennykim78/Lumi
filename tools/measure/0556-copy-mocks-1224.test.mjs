@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { copy1224, copy1224Hash, beforeCopy1224 } from './0556-copy-mocks-1224.mjs';
+import { beforeChat1224 } from './0557-chat-wire-1224.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeChat1224(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n')); // 0557 is reversed first
 
 test('0556 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(copy1224.rows)) {

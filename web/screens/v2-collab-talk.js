@@ -1,8 +1,9 @@
 // Collaboration chat: how close the two are, what is in the way, then two dice are rolled and one is kept
 // (stage 6 mock 2026-12-23 22:03, diceTool). It ends at the kept die: the result screen is not approved.
-// mountCollabTalk({ body, person, when, pack, frame, onBack }) -> root | null
+// mountCollabTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/collab-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
+import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
@@ -57,7 +58,7 @@ function dieArt(n) {
 }
 const rock = node => { const box = text('', 'art-rock', 'span'); box.appendChild(node); return box; };
 
-export function mountCollabTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
   if (!collabPackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -125,7 +126,7 @@ export function mountCollabTalk({ body, person = {}, when, pack, frame, onBack =
 
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const play = {
-    id: 'collab', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    id: 'collab', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
     skipReply: '', worry: 'what',
     steps: [
       { id: 'dist', kind: 'dist', question: copy('question.dist'), min: 1, max: 5, initial: 3,

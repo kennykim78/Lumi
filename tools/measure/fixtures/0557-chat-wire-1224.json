@@ -1,0 +1,160 @@
+{
+ "rows": {
+  "web/app.js": {
+   "before": "9e390eb1317be266475406926c4240e4b7753f7b824a8be3b044ec01abce5e4d",
+   "after": "a5e53f18bfc50df972c8229ac97647fd90248a2f84544e3e7b878baf89deb74d",
+   "reverse": [
+    [
+     "import { mountFocusTalk } from './screens/v2-focus-talk.js';\nimport { mountClassTalk } from './screens/v2-class-talk.js';\nimport { mountProjectTalk } from './screens/v2-project-talk.js';\nimport { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n",
+     "import { mountFocusTalk } from './screens/v2-focus-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n"
+    ],
+    [
+     "\n  // Company and school drawer chats (Korean only) stand in for the drawer result.\n  // A missing pack or a null mount falls back to that result.\n",
+     "\n  // Presentation, exam, decision and focus chats (Korean only) stand in for the drawer result.\n  // A missing pack or a null mount falls back to that result.\n"
+    ],
+    [
+     "    v2FocusTalk: { load: loadFocusTalkPack, mount: mountFocusTalk },\n    v2ClassTalk: { load: loadClassTalkPack, mount: mountClassTalk },\n    v2ProjectTalk: { load: loadProjectTalkPack, mount: mountProjectTalk },\n    v2SchoolmateTalk: { load: loadSchoolmateTalkPack, mount: mountSchoolmateTalk },\n    v2CollabTalk: { load: loadCollabTalkPack, mount: mountCollabTalk },\n  };\n  const DRAWER_TALKS = { present: 'v2PresentTalk', collab: 'v2CollabTalk', decide: 'v2DecideTalk', focus: 'v2FocusTalk' };\n  // School drawers added beside the exam one. Each is listed only while its chat flag is on.\n  const SCHOOL_TALKS = { class: 'v2ClassTalk', project: 'v2ProjectTalk', schoolmate: 'v2SchoolmateTalk' };\n  let talkRevision = 0;\n",
+     "    v2FocusTalk: { load: loadFocusTalkPack, mount: mountFocusTalk },\n  };\n  const DRAWER_TALKS = { present: 'v2PresentTalk', decide: 'v2DecideTalk', focus: 'v2FocusTalk' };\n  let talkRevision = 0;\n"
+    ],
+    [
+     "          history.replaceState(null, '', `#/today?${params.toString()}`);\n          const talk = mode === 'school' ? SCHOOL_TALKS[tags[0]] || 'v2ExamTalk' : DRAWER_TALKS[tags[0]];\n          if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);\n",
+     "          history.replaceState(null, '', `#/today?${params.toString()}`);\n          const talk = mode === 'school' ? 'v2ExamTalk' : DRAWER_TALKS[tags[0]];\n          if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);\n"
+    ],
+    [
+     "          drawers.push({ key: 'school', doText: school.workDo, avoidText: school.workAvoid });\n          if (getLanguage() === 'ko') {\n            for (const [key, name] of Object.entries(SCHOOL_TALKS)) if (flag(name) === true) drawers.push({ key });\n          }\n          formHost.replaceChildren();\n",
+     "          drawers.push({ key: 'school', doText: school.workDo, avoidText: school.workAvoid });\n          formHost.replaceChildren();\n"
+    ]
+   ]
+  },
+  "web/flags.js": {
+   "before": "3bc291daf00f849528283c13004ce8f3a67db7302ce6bae60bdf9a265dd71339",
+   "after": "8cfbfd3cb621c2e30683e5ed2c86671e821f1279b80fd5c33b54d5da120835a0",
+   "reverse": [
+    [
+     "  v2FocusTalk: false,\n  // Class, group work, school friend, collaboration and work person chats (Korean only), same as above.\n  v2ClassTalk: false,\n  v2ProjectTalk: false,\n  v2SchoolmateTalk: false,\n  v2CollabTalk: false,\n  v2CoworkerTalk: false,\n  /* ★2026-11-13(판정 `0428 §5` R5 · 장 09 §2-g) — v2 오늘 면 **다시 열기**(회수 · 주간 · 30일 · 판 RC33-W 23a~23c).\n",
+     "  v2FocusTalk: false,\n  /* ★2026-11-13(판정 `0428 §5` R5 · 장 09 §2-g) — v2 오늘 면 **다시 열기**(회수 · 주간 · 30일 · 판 RC33-W 23a~23c).\n"
+    ]
+   ]
+  },
+  "web/v2Pack.js": {
+   "before": "145063acdfeaafbd993f0dafc17f10d9d24f60245bb4a36a07cba4b7ffe60ee5",
+   "after": "7eaf946e6923a5080b22c4fb5e00c9c641d2c15892e417a689bfd1166084f2da",
+   "reverse": [
+    [
+     "\nexport function loadClassTalkPack() {\n  return cached('ko/classTalk', new URL('../content/ko/_talk/class-talk.json', import.meta.url));\n}\n\nexport function loadProjectTalkPack() {\n  return cached('ko/projectTalk', new URL('../content/ko/_talk/project-talk.json', import.meta.url));\n}\n\nexport function loadSchoolmateTalkPack() {\n  return cached('ko/schoolmateTalk', new URL('../content/ko/_talk/schoolmate-talk.json', import.meta.url));\n}\n\nexport function loadCollabTalkPack() {\n  return cached('ko/collabTalk', new URL('../content/ko/_talk/collab-talk.json', import.meta.url));\n}\n\n/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */\n",
+     "\n/** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */\n"
+    ]
+   ]
+  },
+  "public/index.html": {
+   "before": "9af2352908f7b3b501ba6cdbc29f8c65605cd21fa83ac69e29f25df333528f29",
+   "after": "5b5de28ab92edc58ccbce17a412a8924a5e0993040d621b80df630d7caa6bc5e",
+   "reverse": [
+    [
+     "    <link rel=\"modulepreload\" href=\"../web/screens/v2-focus-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-class-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-project-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-schoolmate-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-collab-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Pack.js\" />\n",
+     "    <link rel=\"modulepreload\" href=\"../web/screens/v2-focus-talk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Pack.js\" />\n"
+    ],
+    [
+     "    <link rel=\"modulepreload\" href=\"../web/examTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/dayGreeting.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/workResultBlocks.js\" />\n    <link rel=\"modulepreload\" href=\"../web/decideTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/focusTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/classTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/projectTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/schoolmateTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/collabTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/lunar.js\" />\n",
+     "    <link rel=\"modulepreload\" href=\"../web/examTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/decideTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/focusTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/lunar.js\" />\n"
+    ]
+   ]
+  },
+  "web/screens/work-entry.js": {
+   "before": "320448fba638fd6821305c97557cadf7d55147177292a38ee1eb711084c70d14",
+   "after": "8dafacc7689a9d26c7bfe65065168dd03ecf6bcd9ebedcad28ec04f59d4ab49a",
+   "reverse": [
+    [
+     "const DRAWER_ICON = { present: 'report-dialog', collab: 'report-overview', decide: 'report-signals', focus: 'domain-work', school: 'report-record' };\n/* School drawers that open a chat (school entry mock 12/23 23:55). They carry one line instead of do/avoid. */\nconst SCHOOL_DRAWER = {\n  class: { tone: 'work', icon: 'report-overview', labelKey: 'scenario.drawer.classTitle' },\n  project: { tone: 'bored', icon: 'report-timeline', labelKey: 'scenario.drawer.projectTitle' },\n  schoolmate: { tone: 'date', icon: 'report-dialog', labelKey: 'scenario.drawer.schoolmateTitle' },\n};\nconst lineNote = (line) => `<div style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 16px;\"><p style=\"margin:0;font-size:14px;line-height:1.6;\">${esc(line)}</p></div>`;\nconst hasSchoolChats = (drawers) => drawers.some((d) => SCHOOL_DRAWER[d.key]);\nconst TAB_ON = 'background:var(--color-primary);border:1px solid var(--color-primary);color:var(--color-on-primary);';\n",
+     "const DRAWER_ICON = { present: 'report-dialog', collab: 'report-overview', decide: 'report-signals', focus: 'domain-work', school: 'report-record' };\nconst TAB_ON = 'background:var(--color-primary);border:1px solid var(--color-primary);color:var(--color-on-primary);';\n"
+    ],
+    [
+     "  const rows = drawers.map((d) => {\n    const added = SCHOOL_DRAWER[d.key];\n    const school = d.key === 'school' || !!added;\n    // The exam drawer takes the exam chat's title once a class drawer sits beside it.\n    const chip = added\n      || (school ? { labelKey: hasSchoolChats(drawers) ? 'scenario.drawer.examTitle' : 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key));\n    const notes = added\n      ? lineNote(t(`scenario.drawer.${d.key}Line`))\n      : `${drawerNote(t('scenario.drawer.doLabel'), d.doText)}\n                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}`;\n    return `<div data-drawer=\"${esc(d.key)}\" data-group=\"${school ? 'school' : 'work'}\"${school ? ' hidden' : ''}>\n              <button type=\"button\" class=\"act-reset\" data-role=\"face\" aria-expanded=\"false\" aria-controls=\"drawer-${esc(d.key)}\" style=\"width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;column-gap:clamp(6px,3.2vw,12px);min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${added ? added.tone : DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;\"><span data-icon=\"${added ? added.icon : DRAWER_ICON[d.key]}\" aria-hidden=\"true\" style=\"flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);\"></span><span style=\"flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;\">${t(chip.labelKey)}</span><span aria-hidden=\"true\" style=\"flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);\"></span></button>\n              <div id=\"drawer-${esc(d.key)}\" data-role=\"inside\" hidden>\n                <div style=\"display:flex;flex-direction:column;gap:8px;padding:14px 0 6px;\">\n                  ${notes}\n                  <button type=\"button\" class=\"act-reset\" data-more=\"${esc(d.key)}\" style=\"min-height:52px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;font-weight:600;text-align:center;cursor:pointer;\">${t('scenario.drawer.more')}</button>\n",
+     "  const rows = drawers.map((d) => {\n    const school = d.key === 'school';\n    const chip = school ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);\n    return `<div data-drawer=\"${esc(d.key)}\" data-group=\"${school ? 'school' : 'work'}\"${school ? ' hidden' : ''}>\n              <button type=\"button\" class=\"act-reset\" data-role=\"face\" aria-expanded=\"false\" aria-controls=\"drawer-${esc(d.key)}\" style=\"width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;column-gap:clamp(6px,3.2vw,12px);min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;\"><span data-icon=\"${DRAWER_ICON[d.key]}\" aria-hidden=\"true\" style=\"flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);\"></span><span style=\"flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;\">${t(chip.labelKey)}</span><span aria-hidden=\"true\" style=\"flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);\"></span></button>\n              <div id=\"drawer-${esc(d.key)}\" data-role=\"inside\" hidden>\n                <div style=\"display:flex;flex-direction:column;gap:8px;padding:14px 0 6px;\">\n                  ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}\n                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}\n                  <button type=\"button\" class=\"act-reset\" data-more=\"${esc(d.key)}\" style=\"min-height:52px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;font-weight:600;text-align:center;cursor:pointer;\">${t('scenario.drawer.more')}</button>\n"
+    ],
+    [
+     "  const intro = drawerFrame ? '' : `<div style=\"font-size:14px;color:var(--color-text-muted);line-height:1.5;\">${t('today.introWork')}</div>`;\n  // With the school chat drawers the school tab has its own help line; the work tab keeps this one.\n  const helpSwap = drawers && flag('v2Category4') && hasSchoolChats(drawers)\n    ? ` data-help-work=\"${esc(t('scenario.drawer.help'))}\" data-help-school=\"${esc(t('scenario.drawer.schoolHelp'))}\"` : '';\n  const help = failed ? '' : `<p class=\"t-body t-muted\" data-copy-help=\"${helpKey}\"${helpSwap}>${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p>`;\n  const body = failed\n",
+     "  const intro = drawerFrame ? '' : `<div style=\"font-size:14px;color:var(--color-text-muted);line-height:1.5;\">${t('today.introWork')}</div>`;\n  const help = failed ? '' : `<p class=\"t-body t-muted\" data-copy-help=\"${helpKey}\">${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p>`;\n  const body = failed\n"
+    ],
+    [
+     "        if (key === 'school') handlers.onSubmit(['focus'], 'school');\n        else if (SCHOOL_DRAWER[key]) handlers.onSubmit([key], 'school');\n        else handlers.onSubmit([key]);\n",
+     "        if (key === 'school') handlers.onSubmit(['focus'], 'school');\n        else handlers.onSubmit([key]);\n"
+    ],
+    [
+     "      const name = tab.getAttribute('data-tab');\n      const help = container.querySelector('[data-copy-help]');\n      const swapped = help?.getAttribute(`data-help-${name}`);\n      if (swapped) help.textContent = swapped;\n      tabs.forEach((other) => {\n",
+     "      const name = tab.getAttribute('data-tab');\n      tabs.forEach((other) => {\n"
+    ]
+   ]
+  },
+  "i18n/ko.json": {
+   "before": "49f72dc5c9a8129b39279b228d34e76953e1cdb9d91c55c83c545607a70616ee",
+   "after": "e01d33185f04a976ddc66c3e10987d9281d1f56c9495c682b1f2277a4b8429a2",
+   "reverse": [
+    [
+     "      \"tabWork\": \"회사나 직장\",\n      \"tabSchool\": \"학교\",\n      \"schoolHelp\": \"오늘 신경 쓰이는 일의 서랍을 하나 열어 주세요.\",\n      \"examTitle\": \"시험을 앞두고 있어요\",\n      \"classTitle\": \"오늘 수업이 신경 쓰여요\",\n      \"classLine\": \"책장을 넘겨 문장을 찾아요.\",\n      \"projectTitle\": \"조별 과제가 있어요\",\n      \"projectLine\": \"사다리로 맡을 일을 골라요.\",\n      \"schoolmateTitle\": \"학교 친구가 신경 쓰여요\",\n      \"schoolmateLine\": \"쿠키를 쪼개면 말이 나와요.\"\n    },\n",
+     "      \"tabWork\": \"회사나 직장\",\n      \"tabSchool\": \"학교\"\n    },\n"
+    ]
+   ]
+  },
+  "content/ko/_talk/collab-talk.json": {
+   "before": "d81c23facd1b81a9aaeb09ef091428ac91c006c1ba05b86f629ee874a10f6fd4",
+   "after": "5a30d36d60fd3bbd944c53ed423fedf4ff486f7a2c34dd6727baf0566fd3bca3",
+   "reverse": [
+    [
+     "  \"asked\": \"함께 일하는 사람이 신경 쓰여요.\",\n  \"opening.good\": \"오늘 전체 점수는 좋은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.good.w2\": \"오늘은 전체 점수가 좋은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.good.w3\": \"오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.mid\": \"오늘 전체 점수는 보통이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.mid.w2\": \"오늘은 전체 점수가 보통으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.mid.w3\": \"오늘 하루의 점수를 보니 전체로는 보통이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.caution\": \"오늘 전체 점수는 낮은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 부담을 줄일 방법을 함께 살펴볼게요.\",\n  \"opening.caution.w2\": \"오늘은 전체 점수가 낮은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 부담을 덜 수 있는 방법을 같이 찾아봐요.\",\n  \"opening.caution.w3\": \"오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.\",\n  \"question.dist\": \"같이 일하는 사람 때문에 신경 쓰이나요? 그 사람과 요즘 얼마나 가까운지 알려 주세요.\",\n",
+     "  \"asked\": \"함께 일하는 사람이 신경 쓰여요.\",\n  \"opening\": \"오늘은 오후로 갈수록 기운이 조금씩 오르는 날이에요. 지금 마음에 걸리는 게 있으면 같이 봐요.\",\n  \"question.dist\": \"같이 일하는 사람 때문에 신경 쓰이나요? 그 사람과 요즘 얼마나 가까운지 알려 주세요.\",\n"
+    ]
+   ]
+  },
+  "web/collabTalk.js": {
+   "before": "92b868f117be9411f654592eb8b78c2b11483990ea9b6b1575a29a0f5e480950",
+   "after": "b610ceae9a7f7482392f66cdbde07914034df806bc980d38f9ffa6966cb57c1a",
+   "reverse": [
+    [
+     "import { hashSeed, rng } from '../engine/seed.js';\nimport { GREETING_KEYS } from './dayGreeting.js';\n\n",
+     "import { hashSeed, rng } from '../engine/seed.js';\n\n"
+    ],
+    [
+     "const PACK_KEYS = [\n  'title', 'tag', 'asked', ...GREETING_KEYS,'question.dist', 'question.what', 'again.what', 'dist.me', 'dist.them', 'dist.ok',\n  ...[0, 1, 2].map(n => `dist.end.${n}`), ...[1, 2, 3, 4, 5].map(n => `dist.level.${n}`),\n",
+     "const PACK_KEYS = [\n  'title', 'tag', 'asked', 'opening', 'question.dist', 'question.what', 'again.what', 'dist.me', 'dist.them', 'dist.ok',\n  ...[0, 1, 2].map(n => `dist.end.${n}`), ...[1, 2, 3, 4, 5].map(n => `dist.level.${n}`),\n"
+    ]
+   ]
+  },
+  "web/screens/v2-collab-talk.js": {
+   "before": "5d4c435f92f946170fdc30695543ef1d809a4d0399a718193ec9fb2a17c2cb17",
+   "after": "e4d45c34287d5232de48e89047bab134bb9e86c208fd4c241efa77105606d599",
+   "reverse": [
+    [
+     "// (stage 6 mock 2026-12-23 22:03, diceTool). It ends at the kept die: the result screen is not approved.\n// mountCollabTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null\n//   pack = content/ko/_talk/collab-talk.json · frame = content/ko/_talk/frame-talk.json\nimport { mountTalk } from '../talkFrame.js';\nimport { dayGreeting } from '../dayGreeting.js';\nimport { readAction } from '../actionStore.js';\n",
+     "// (stage 6 mock 2026-12-23 22:03, diceTool). It ends at the kept die: the result screen is not approved.\n// mountCollabTalk({ body, person, when, pack, frame, onBack }) -> root | null\n//   pack = content/ko/_talk/collab-talk.json · frame = content/ko/_talk/frame-talk.json\nimport { mountTalk } from '../talkFrame.js';\nimport { readAction } from '../actionStore.js';\n"
+    ],
+    [
+     "\nexport function mountCollabTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {\n  if (!collabPackReady(pack)) return null;\n",
+     "\nexport function mountCollabTalk({ body, person = {}, when, pack, frame, onBack = null }) {\n  if (!collabPackReady(pack)) return null;\n"
+    ],
+    [
+     "  const play = {\n    id: 'collab', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),\n    skipReply: '', worry: 'what',\n",
+     "  const play = {\n    id: 'collab', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),\n    skipReply: '', worry: 'what',\n"
+    ]
+   ]
+  },
+  "tools/copy-plain.baseline.json": {
+   "before": "2ef43216f3f4ace9ac635f2d483af25be66eef42cba8b93fb648e06fcec0a193",
+   "after": "db96a12ec3c7b166b6cb6e1e7268d2e7700a09bb58813defcf98a4eab567a51a",
+   "reverse": [
+    [
+     "    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/arrows.line\", \"rule\": \"metaphor\", \"text\": \"화살표가 굵을수록 주는 기운이 커요.\", \"source\": \"Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations\"},\n    {\"file\": \"content/ko/_talk/today-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 2200_result-today.html; Kenny 12/23 23:2x item 2\"},\n    {\"file\": \"content/ko/_talk/coworker-talk.json\", \"key\": \"/question.rel\", \"rule\": \"metaphor\", \"text\": \"같이 일하는 사람과의 사이를 볼게요. 그분은 나에게 어떤 사람이에요?\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/decide-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n",
+     "    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/arrows.line\", \"rule\": \"metaphor\", \"text\": \"화살표가 굵을수록 주는 기운이 커요.\", \"source\": \"Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations\"},\n    {\"file\": \"content/ko/_talk/today-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 2200_result-today.html; Kenny 12/23 23:2x item 2\"},\n    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/opening\", \"rule\": \"metaphor\", \"text\": \"오늘은 오후로 갈수록 기운이 조금씩 오르는 날이에요. 지금 마음에 걸리는 게 있으면 같이 봐요.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/coworker-talk.json\", \"key\": \"/question.rel\", \"rule\": \"metaphor\", \"text\": \"같이 일하는 사람과의 사이를 볼게요. 그분은 나에게 어떤 사람이에요?\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/decide-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n"
+    ],
+    [
+     "      \"/tag\": \"label\",\n      \"/asked\": \"sentence\",\n      \"/opening.good\": \"sentence\",\n      \"/opening.good.w2\": \"sentence\",\n      \"/opening.good.w3\": \"sentence\",\n      \"/opening.mid\": \"sentence\",\n      \"/opening.mid.w2\": \"sentence\",\n      \"/opening.mid.w3\": \"sentence\",\n      \"/opening.caution\": \"sentence\",\n      \"/opening.caution.w2\": \"sentence\",\n      \"/opening.caution.w3\": \"sentence\",\n      \"/question.dist\": \"sentence\",\n      \"/dist.me\": \"label\",\n",
+     "      \"/tag\": \"label\",\n      \"/asked\": \"sentence\",\n      \"/opening\": \"sentence\",\n      \"/question.dist\": \"sentence\",\n      \"/dist.me\": \"label\",\n"
+    ],
+    [
+     "      \"/v2steps/toStep2\": \"label\",\n      \"/v2steps/instrumentLabel\": \"label\",\n      \"/scenario/drawer/schoolHelp\": \"sentence\",\n      \"/scenario/drawer/examTitle\": \"label\",\n      \"/scenario/drawer/classTitle\": \"label\",\n      \"/scenario/drawer/classLine\": \"sentence\",\n      \"/scenario/drawer/projectTitle\": \"label\",\n      \"/scenario/drawer/projectLine\": \"sentence\",\n      \"/scenario/drawer/schoolmateTitle\": \"label\",\n      \"/scenario/drawer/schoolmateLine\": \"sentence\",\n      \"/v2steps/instrumentName/dice\": \"label\",\n      \"/v2steps/instrumentName/pendulum\": \"label\",\n",
+     "      \"/v2steps/toStep2\": \"label\",\n      \"/v2steps/instrumentLabel\": \"label\",\n      \"/v2steps/instrumentName/dice\": \"label\",\n      \"/v2steps/instrumentName/pendulum\": \"label\",\n"
+    ]
+   ]
+  }
+ }
+}

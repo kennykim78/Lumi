@@ -776,7 +776,15 @@
       "avoidLabel": "조심할 점",
       "more": "자세히 보기",
       "tabWork": "회사나 직장",
-      "tabSchool": "학교"
+      "tabSchool": "학교",
+      "schoolHelp": "오늘 신경 쓰이는 일의 서랍을 하나 열어 주세요.",
+      "examTitle": "시험을 앞두고 있어요",
+      "classTitle": "오늘 수업이 신경 쓰여요",
+      "classLine": "책장을 넘겨 문장을 찾아요.",
+      "projectTitle": "조별 과제가 있어요",
+      "projectLine": "사다리로 맡을 일을 골라요.",
+      "schoolmateTitle": "학교 친구가 신경 쓰여요",
+      "schoolmateLine": "쿠키를 쪼개면 말이 나와요."
     },
     "bored": {
       "title": "심심한 오늘, 이렇게 보내요"

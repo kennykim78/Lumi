@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeChat1224 } from './0557-chat-wire-1224.mjs';
 
 export const copy1224Hash = source => createHash('sha256').update(source).digest('hex');
 export const copy1224 = JSON.parse(readFileSync(new URL('./fixtures/0556-copy-mocks-1224.json', import.meta.url), 'utf8'));
@@ -19,6 +20,7 @@ function apply(row, text) {
 }
 
 export function beforeCopy1224(file, source) {
+  source = beforeChat1224(file, source); // 0557 (newer layer) is reversed first.
   const row = copy1224.rows[file];
   if (!row) return source;
   if (typeof source === 'string') {
@@ -27,7 +29,7 @@ export function beforeCopy1224(file, source) {
     return apply(row, text) ?? source;
   }
   // Parsed JSON: only the exception list changed, and only the exact registered list is undone.
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = beforeChat1224(file, lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8')));
   if (copy1224Hash(current) !== row.after) return source;
   if (!isDeepStrictEqual(source.exceptions, JSON.parse(current).exceptions)) return source;
   return { ...source, exceptions: JSON.parse(apply(row, current)).exceptions };

@@ -10,7 +10,7 @@ const today = disk('today');
 const daily = overall => ({ scores: { overall }, timeline: [{ slot: 'morning', score: 10 }, { slot: 'evening', score: 90 }] });
 
 test('each chat greets with the today chat sentences, word for word', () => {
-  for (const name of ['decide', 'focus', 'class', 'project', 'schoolmate']) {
+  for (const name of ['decide', 'focus', 'class', 'project', 'schoolmate', 'collab']) {
     const pack = disk(name);
     assert.equal(pack.opening, undefined, name);
     for (const key of GREETING_KEYS) assert.equal(pack[key], today[key], `${name} ${key}`);

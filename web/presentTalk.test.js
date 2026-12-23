@@ -168,7 +168,6 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['friend-result.json', '/arrows.title', 'metaphor', mock],
     ['friend-result.json', '/arrows.line', 'metaphor', mock],
     ['today-talk.json', '/chart.week.say', 'length', drawn],
-    ['collab-talk.json', '/opening', 'metaphor', stage6],
     ['coworker-talk.json', '/question.rel', 'metaphor', stage6],
     ['decide-talk.json', '/chart.week.say', 'length', week],
     ['focus-talk.json', '/chart.week.say', 'length', week],

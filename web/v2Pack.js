@@ -128,6 +128,22 @@ export function loadFocusTalkPack() {
   return cached('ko/focusTalk', new URL('../content/ko/_talk/focus-talk.json', import.meta.url));
 }
 
+export function loadClassTalkPack() {
+  return cached('ko/classTalk', new URL('../content/ko/_talk/class-talk.json', import.meta.url));
+}
+
+export function loadProjectTalkPack() {
+  return cached('ko/projectTalk', new URL('../content/ko/_talk/project-talk.json', import.meta.url));
+}
+
+export function loadSchoolmateTalkPack() {
+  return cached('ko/schoolmateTalk', new URL('../content/ko/_talk/schoolmate-talk.json', import.meta.url));
+}
+
+export function loadCollabTalkPack() {
+  return cached('ko/collabTalk', new URL('../content/ko/_talk/collab-talk.json', import.meta.url));
+}
+
 /** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */
 export function loadCoupleStartPack() {
   return cached('ko/coupleStart', new URL('../content/ko/_talk/couple-start.json', import.meta.url));

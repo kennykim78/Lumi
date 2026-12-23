@@ -109,7 +109,11 @@ import { mountPresentTalk } from './screens/v2-present-talk.js';
 import { mountExamTalk } from './screens/v2-exam-talk.js';
 import { mountDecideTalk } from './screens/v2-decide-talk.js';
 import { mountFocusTalk } from './screens/v2-focus-talk.js';
-import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack } from './v2Pack.js';
+import { mountClassTalk } from './screens/v2-class-talk.js';
+import { mountProjectTalk } from './screens/v2-project-talk.js';
+import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';
+import { mountCollabTalk } from './screens/v2-collab-talk.js';
+import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack } from './v2Pack.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 /* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */
 import { mountReportArchive } from './screens/report-archive.js';
@@ -3170,15 +3174,21 @@ function renderToday() {
     return block;
   };
 
-  // Presentation, exam, decision and focus chats (Korean only) stand in for the drawer result.
+  // Company and school drawer chats (Korean only) stand in for the drawer result.
   // A missing pack or a null mount falls back to that result.
   const WORK_TALKS = {
     v2PresentTalk: { load: loadPresentTalkPack, mount: mountPresentTalk },
     v2ExamTalk: { load: loadExamTalkPack, mount: mountExamTalk },
     v2DecideTalk: { load: loadDecideTalkPack, mount: mountDecideTalk },
     v2FocusTalk: { load: loadFocusTalkPack, mount: mountFocusTalk },
+    v2ClassTalk: { load: loadClassTalkPack, mount: mountClassTalk },
+    v2ProjectTalk: { load: loadProjectTalkPack, mount: mountProjectTalk },
+    v2SchoolmateTalk: { load: loadSchoolmateTalkPack, mount: mountSchoolmateTalk },
+    v2CollabTalk: { load: loadCollabTalkPack, mount: mountCollabTalk },
   };
-  const DRAWER_TALKS = { present: 'v2PresentTalk', decide: 'v2DecideTalk', focus: 'v2FocusTalk' };
+  const DRAWER_TALKS = { present: 'v2PresentTalk', collab: 'v2CollabTalk', decide: 'v2DecideTalk', focus: 'v2FocusTalk' };
+  // School drawers added beside the exam one. Each is listed only while its chat flag is on.
+  const SCHOOL_TALKS = { class: 'v2ClassTalk', project: 'v2ProjectTalk', schoolmate: 'v2SchoolmateTalk' };
   let talkRevision = 0;
   const openWorkTalk = async (name, tags) => {
     const revision = ++talkRevision;
@@ -3244,7 +3254,7 @@ function renderToday() {
           else params.delete('mode');
           params.delete('talk'); // left over after a reload on a chat
           history.replaceState(null, '', `#/today?${params.toString()}`);
-          const talk = mode === 'school' ? 'v2ExamTalk' : DRAWER_TALKS[tags[0]];
+          const talk = mode === 'school' ? SCHOOL_TALKS[tags[0]] || 'v2ExamTalk' : DRAWER_TALKS[tags[0]];
           if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);
           return doReveal(tags);
         },
@@ -3261,6 +3271,9 @@ function renderToday() {
           });
           const school = workDetailContext({ person, date, scenarioPack, mode: 'school' });
           drawers.push({ key: 'school', doText: school.workDo, avoidText: school.workAvoid });
+          if (getLanguage() === 'ko') {
+            for (const [key, name] of Object.entries(SCHOOL_TALKS)) if (flag(name) === true) drawers.push({ key });
+          }
           formHost.replaceChildren();
           mountWork(drawers);
           if (retried) focusScreen();

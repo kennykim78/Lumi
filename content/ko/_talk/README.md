@@ -67,3 +67,10 @@ No pair state is persisted or requested; dispose clears the timer and selections
 covers the complete flow and flag-off serialized DOM equivalence through next.
 The module is reached through the existing dynamic group screen import; the
 preload generator excludes this lazy graph, so it adds no eager preload row.
+
+## Drawer and pair chats (stage 6, mock 2026-12-23 22:03)
+
+Flags, all default false, Korean only: `v2CollabTalk` (company drawer), `v2ClassTalk`,
+`v2ProjectTalk`, `v2SchoolmateTalk` (school drawers, mock 2026-12-23 23:55) and
+`v2CoworkerTalk` (work pair screen). A school drawer is listed only while its flag is on.
+With one listed, the exam drawer takes the exam title and the school tab its own help line.

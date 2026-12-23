@@ -53,6 +53,14 @@ function drawerNote(label, text) {
 
 /* 낮은 서랍 줄 + 회사/학교 탭(design_1215 04). 아이콘은 마운트 때 꽂는다. */
 const DRAWER_ICON = { present: 'report-dialog', collab: 'report-overview', decide: 'report-signals', focus: 'domain-work', school: 'report-record' };
+/* School drawers that open a chat (school entry mock 12/23 23:55). They carry one line instead of do/avoid. */
+const SCHOOL_DRAWER = {
+  class: { tone: 'work', icon: 'report-overview', labelKey: 'scenario.drawer.classTitle' },
+  project: { tone: 'bored', icon: 'report-timeline', labelKey: 'scenario.drawer.projectTitle' },
+  schoolmate: { tone: 'date', icon: 'report-dialog', labelKey: 'scenario.drawer.schoolmateTitle' },
+};
+const lineNote = (line) => `<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 16px;"><p style="margin:0;font-size:14px;line-height:1.6;">${esc(line)}</p></div>`;
+const hasSchoolChats = (drawers) => drawers.some((d) => SCHOOL_DRAWER[d.key]);
 const TAB_ON = 'background:var(--color-primary);border:1px solid var(--color-primary);color:var(--color-on-primary);';
 const TAB_OFF = 'background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);';
 const TAB_BASE = 'min-height:44px;padding:10px 18px;border-radius:999px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;';
@@ -64,14 +72,20 @@ function compactHtml(drawers) {
         .map(([tab, key], i) => `<button type="button" data-tab="${tab}" aria-pressed="${i === 0}" style="${TAB_BASE}${i === 0 ? TAB_ON : TAB_OFF}">${t(key)}</button>`).join('')}</div>`
     : '';
   const rows = drawers.map((d) => {
-    const school = d.key === 'school';
-    const chip = school ? { labelKey: 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key);
+    const added = SCHOOL_DRAWER[d.key];
+    const school = d.key === 'school' || !!added;
+    // The exam drawer takes the exam chat's title once a class drawer sits beside it.
+    const chip = added
+      || (school ? { labelKey: hasSchoolChats(drawers) ? 'scenario.drawer.examTitle' : 'result.school.entry' } : FOCUS_CHIPS.find((ch) => ch.key === d.key));
+    const notes = added
+      ? lineNote(t(`scenario.drawer.${d.key}Line`))
+      : `${drawerNote(t('scenario.drawer.doLabel'), d.doText)}
+                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}`;
     return `<div data-drawer="${esc(d.key)}" data-group="${school ? 'school' : 'work'}"${school ? ' hidden' : ''}>
-              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;column-gap:clamp(6px,3.2vw,12px);min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;"><span data-icon="${DRAWER_ICON[d.key]}" aria-hidden="true" style="flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);"></span><span style="flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
+              <button type="button" class="act-reset" data-role="face" aria-expanded="false" aria-controls="drawer-${esc(d.key)}" style="width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px;column-gap:clamp(6px,3.2vw,12px);min-height:60px;padding:10px 16px;border-radius:20px;background:var(--situation-${added ? added.tone : DRAWER_TONE[d.key]});box-shadow:0 5px 0 var(--color-border);cursor:pointer;"><span data-icon="${added ? added.icon : DRAWER_ICON[d.key]}" aria-hidden="true" style="flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--color-primary);"></span><span style="flex:1 1 4em;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:16px;font-weight:600;">${t(chip.labelKey)}</span><span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;background:var(--color-surface);border:1px solid var(--home-hero-border);"></span></button>
               <div id="drawer-${esc(d.key)}" data-role="inside" hidden>
                 <div style="display:flex;flex-direction:column;gap:8px;padding:14px 0 6px;">
-                  ${drawerNote(t('scenario.drawer.doLabel'), d.doText)}
-                  ${drawerNote(t('scenario.drawer.avoidLabel'), d.avoidText)}
+                  ${notes}
                   <button type="button" class="act-reset" data-more="${esc(d.key)}" style="min-height:52px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;font-weight:600;text-align:center;cursor:pointer;">${t('scenario.drawer.more')}</button>
                 </div>
               </div>
@@ -131,7 +145,10 @@ export function workEntryHtml(ctx) {
   const title = drawerFrame ? t('scenario.drawer.title') : t('entry.work.title');
   const helpKey = drawers ? 'scenario.drawer.help' : 'today.workEntryHelp';
   const intro = drawerFrame ? '' : `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${t('today.introWork')}</div>`;
-  const help = failed ? '' : `<p class="t-body t-muted" data-copy-help="${helpKey}">${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p>`;
+  // With the school chat drawers the school tab has its own help line; the work tab keeps this one.
+  const helpSwap = drawers && flag('v2Category4') && hasSchoolChats(drawers)
+    ? ` data-help-work="${esc(t('scenario.drawer.help'))}" data-help-school="${esc(t('scenario.drawer.schoolHelp'))}"` : '';
+  const help = failed ? '' : `<p class="t-body t-muted" data-copy-help="${helpKey}"${helpSwap}>${drawers ? esc(t('scenario.drawer.help')) : esc(t('today.workEntryHelp'))}</p>`;
   const body = failed
     ? `<p class="form-note" role="alert">${t('v2steps.packMissing')}</p>
           <button type="button" data-act="retry" class="btn btn--primary tap">${t('common.retry')}</button>`
@@ -235,6 +252,7 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
       if (typeof handlers.onSubmit === 'function') {
         const key = drawer.getAttribute('data-drawer');
         if (key === 'school') handlers.onSubmit(['focus'], 'school');
+        else if (SCHOOL_DRAWER[key]) handlers.onSubmit([key], 'school');
         else handlers.onSubmit([key]);
       }
     });
@@ -245,6 +263,9 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const name = tab.getAttribute('data-tab');
+      const help = container.querySelector('[data-copy-help]');
+      const swapped = help?.getAttribute(`data-help-${name}`);
+      if (swapped) help.textContent = swapped;
       tabs.forEach((other) => {
         const on = other === tab;
         other.setAttribute('aria-pressed', String(on));
