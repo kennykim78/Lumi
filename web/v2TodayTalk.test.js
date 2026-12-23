@@ -282,6 +282,16 @@ test('see now goes straight to the result and survives a reload; start over keep
   root=await mount(); assert.equal(step(root),'topic');
 });
 
+test('the top see-now button is hidden only while picking cards; the lower button stays', async () => {
+  for (const at of ['topic', 'when', 'size', 'tool', 'shuffle', 'pick']) {
+    await env(); setScene('today', when, { talk: { step: at, topic: 'work' } }, null, self);
+    const root = await mount();
+    assert.equal(step(root), at);
+    assert.equal(one(talk(root), 'v2-talk__skip').hidden, at === 'pick', at);
+    if (at === 'pick') assert.ok(one(talk(root), 'v2-talk__auto'));
+  }
+});
+
 test('result tone controls change only the last line, never order, fold, cards or answer content',async ctx=>{
   await env(); const root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
   const fold=()=>one(talk(root),'v2-talk__fold');

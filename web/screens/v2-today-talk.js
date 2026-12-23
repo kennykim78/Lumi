@@ -742,7 +742,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     let prompt = null;
     clear(history); clear(active);
     root.setAttribute('data-talk-step', state.step);
-    skip.hidden = state.step === 'result';
+    // While picking cards the lower "open for me" button does this job.
+    skip.hidden = state.step === 'result' || state.step === 'pick';
     birthless = noScore || (state.scoreless === true && state.step === 'result');
     const seven = birthless;
     [...dots.children].forEach((dot, i) => {
