@@ -32,10 +32,12 @@ export function SavePersonRow({
   const row = document.createElement('div');
   row.className = 'save-person-row';
 
-  // 대상 표시명(닉네임만 — 없으면 빈 문자열, 내부 id·생년 미노출).
+  // 대상 표시명(동명이인 번호 붙은 이름이면 그것 · 저장은 nickname · 내부 id·생년 미노출).
   const name = document.createElement('span');
   name.className = 'save-person-row__name t-label';
-  name.textContent = (person && (person.nickname || person.displayName)) || '';
+  const { nickname, displayName } = person || {};
+  const numbered = !!nickname && !!displayName && displayName.includes(nickname);
+  name.textContent = (numbered ? displayName : nickname || displayName) || '';
   row.appendChild(name);
 
   const controls = document.createElement('div');
