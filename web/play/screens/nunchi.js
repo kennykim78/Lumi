@@ -499,7 +499,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const low = Math.min(...earlier.map(([, score]) => score)), high = Math.max(...earlier.map(([, score]) => score));
     const comeback = result.winners.includes(selected) && low < high && Object.fromEntries(earlier)[selected] === low;
     show({
-      tag: countTag(), back: result.topPairs.length ? showPair : showFinal,
+      title: t('sum.title'), tag: countTag(), back: result.topPairs.length ? showPair : showFinal,
       paint(body, foot, screen) {
         const page = el('div', 'sum');
         const whos = el('div', 'whos');

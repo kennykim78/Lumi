@@ -3203,8 +3203,8 @@ function renderToday() {
     rv.reveal();
     pushWorkStep('&talk=1'); // the chat has no `r=1`; this makes its address differ from the list
     try { sessionStorage.setItem('lumi:resume:work-talk', JSON.stringify({ name, tags })); } catch { /* no restore */ }
-    // The three school results also need their shared words and the today screen's chart titles.
-    const school = Object.values(SCHOOL_TALKS).includes(name);
+    // The school results (exam included) also need their shared words and the today screen's chart titles.
+    const school = name === 'v2ExamTalk' || Object.values(SCHOOL_TALKS).includes(name);
     const [pack, frame, fortunePack, shared, chartPack] = await Promise.all([
       WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),
       school ? loadSchoolResultPack() : undefined, school ? loadTalkPack(language) : undefined,

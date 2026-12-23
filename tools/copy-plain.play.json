@@ -244,6 +244,7 @@
   { "file": "content/ko/_play/ending.json", "key": "/buckets/label/items/7/text", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
   { "file": "content/ko/_play/gauge.json", "key": "/ui/label/sum.title", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
   { "file": "content/ko/_play/gauge.json", "key": "/ui/label/sum.who", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
+  { "file": "content/ko/_play/nunchi.json", "key": "/ui/label/sum.title", "rule": "metaphor", "text": "한눈에 보는 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
   { "file": "content/ko/_play/nunchi.json", "key": "/ui/label/sum.who", "rule": "metaphor", "text": "{name} 님 결과", "why": "결과 is result, not the grain word the gyeol rule means; the lexicon comment excludes it" },
   { "file": "content/ko/_play/nunchi.json", "key": "/ui/label/pair.head", "rule": "metaphor", "text": "같은 생각을 한 사이예요", "why": "사이 is the plain word for how two people relate; approved mockup headline" },
   { "file": "content/ko/_play/nunchi.json", "key": "/ui/label/sum.pair.title", "rule": "metaphor", "text": "같은 생각을 한 사이", "why": "사이 is the plain word for how two people relate; approved mockup headline" },

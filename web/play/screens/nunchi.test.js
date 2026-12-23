@@ -271,7 +271,7 @@ test('the words pass the copy rules; no words in the module; styles use tokens o
   const hits = ['label', 'sentence'].flatMap(kind => Object.entries(pack.ui[kind])
     .flatMap(([key, value]) => inspect(value, kind, lexicon).map(hit => `${key}: ${hit.rule}`)));
   // Mockup wording the gate reports; to be registered as caps in tools/copy-plain.play.json, nothing else may hit.
-  assert.deepEqual(hits, ['pair.head: metaphor', 'sum.who: metaphor', 'sum.pair.title: metaphor']);
+  assert.deepEqual(hits, ['pair.head: metaphor', 'sum.title: metaphor', 'sum.who: metaphor', 'sum.pair.title: metaphor']);
   assert.doesNotMatch(read('./nunchi.js'), /[가-힣]/);
   const css = read('../../../public/assets/play-nunchi.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/);

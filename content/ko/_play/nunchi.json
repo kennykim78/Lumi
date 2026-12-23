@@ -32,6 +32,7 @@
       "dots.label": "{total}장 가운데 {n}번째",
       "points": "{n}개",
       "times": "{n}번",
+      "sum.title": "한눈에 보는 결과",
       "sum.who": "{name} 님 결과",
       "sum.first": "{name} 님이 1등이에요!",
       "sum.tie": "{name} 님이 공동 1등이에요!",

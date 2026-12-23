@@ -147,6 +147,7 @@
     {"file": "content/ko/_talk/coworker-talk.json", "key": "/question.rel", "rule": "metaphor", "text": "같이 일하는 사람과의 사이를 볼게요. 그분은 나에게 어떤 사람이에요?", "source": "Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/decide-talk.json", "key": "/chart.week.say", "rule": "length", "text": "{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.", "source": "Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/focus-talk.json", "key": "/chart.week.say", "rule": "length", "text": "{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.", "source": "Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/school-result.json", "key": "/chart.week.say", "rule": "length", "text": "{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.", "source": "Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/project-talk.json", "key": "/question.stage", "rule": "ending", "text": "조별 과제는 사람이 여럿이라 더 어렵죠. 지금 어느 단계예요?", "source": "Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/schoolmate-talk.json", "key": "/note.near.go.0", "rule": "ending", "text": "오늘 같이 집에 갈래?", "source": "Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/schoolmate-talk.json", "key": "/note.near.go.0", "rule": "metaphor", "text": "오늘 같이 집에 갈래?", "source": "Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock"},
@@ -11215,6 +11216,7 @@
   ],
   "files": {
     "content/ko/_talk/school-result.json": {
+      "/chart.week.say": "sentence",
       "/answer.title": "label",
       "/why.label": "label",
       "/unchanged.label": "label",
@@ -22310,6 +22312,12 @@
       "/submit": "sentence"
     },
     "content/ko/_talk/exam-talk.json": {
+      "/prep.1.title": "label",
+      "/prep.1.text": "sentence",
+      "/prep.2.title": "label",
+      "/prep.2.text": "sentence",
+      "/prep.3.title": "label",
+      "/prep.3.text": "sentence",
       "/answer.today.w4": "sentence",
       "/answer.today.w5": "sentence",
       "/answer.today.w6": "sentence",
