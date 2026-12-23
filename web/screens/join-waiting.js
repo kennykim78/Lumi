@@ -113,7 +113,7 @@ export function joinWaitingHtml(ctx) {
   const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow(count) : '');
   const host = String(members.find((m) => m?.isHost)?.name ?? '').trim();
   const hostLine = waiting && host ? esc(t('join.hostStarts', { name: host })) : '';
-  return `<div class="jw-screen" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+  return `<div class="jw-screen" style="background:linear-gradient(180deg,var(--situation-party) 0,transparent 200px),var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:0 0 8px;display:flex;flex-direction:column;gap:18px;">
           ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class="party-roster__count jw-count" data-role="rosterCount">${countInner(count)}</span>`)}
           <div style="text-align:center;padding:0 24px;">

@@ -90,7 +90,7 @@ export function roomWaitingHtml(ctx) {
   const roster = rosterOf(members);
   const dockPad = `padding-bottom:${c.play ? 240 : 160}px !important;`; // room for the fixed dock
   const pill = '<span data-region="count" data-role="rosterCount" class="party-roster__count jw-count">' + countInner(count) + '</span>';
-  return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+  return `<div class="room-waiting" style="background:linear-gradient(180deg,var(--situation-party) 0,transparent 200px),var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         ${SEAT_CSS}${roomHeadHtml(pill)}
         <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}">
           <h2 class="room-waiting__title">${t('party.inviteTitle')}</h2>
