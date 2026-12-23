@@ -258,7 +258,7 @@ export function mountJoinForm(container, ctx, handlers = {}) {
     read: () => {
       const birth = birthInput ? digitsToISO(birthInput.value) : '';
       return {
-        code: codeInput ? codeInput.value.trim() : String((ctx && ctx.code) || '').trim(),
+        code: codeInput ? codeInput.value.replace(/\D/g, '') :String((ctx && ctx.code) || '').trim(),
         birth, // 'YYYY-MM-DD'(엔진 계약) · 미완성 입력이면 ''
         nickname: nickInput ? nickInput.value.trim() : '',
         valid: isEligibleBirth(birth, { minAge: 10 }), // 형식·미래·연도·만10세 하한

@@ -109,6 +109,74 @@ test('a full room: the second "done" goes to the waiting room without sending ag
   await ctx.close();
 });
 
+test('after "done" a reload comes back to the room, also from the board, and sends nobody again', async () => {
+  const { ctx, page, errors, joins, answer } = await submitHeld();
+  answer((route) => route.continue());
+  await page.waitForFunction(() => document.querySelector('[data-role="nick"]')?.value === ''
+    && document.querySelector('[data-act="pass-done"]')?.disabled === false);
+  await page.click(DONE);
+  await page.locator('[data-role="roster"]').waitFor();
+  await page.reload();
+  await page.locator('[data-role="roster"]', { hasText: '두리' }).waitFor();
+  assert.equal(await page.locator('[data-role="birth"]').count(), 0, 'waiting room, no form');
+  const roomId = new URL(page.url()).searchParams.get('room');
+  await fetch(`${base}/api/room.php?action=update`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ roomId, opened: true }) });
+  await page.waitForURL(/#board$/, { timeout: 15000 }); // the guest follows the host onto the board
+  await page.reload();
+  await page.locator('[data-kind]').first().waitFor({ state: 'attached' });
+  assert.equal(await page.locator('[data-role="birth"]').count(), 0, 'board, no form');
+  assert.equal(joins.length, 1, 'one request');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a group room with no seat left says so before anyone types; one seat left says nothing', async () => {
+  const post = (action, body) => fetch(`${base}/api/room.php?action=${action}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const room = await (await post('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '가람', kind: 'party' })).json();
+  const seat = (n) => post('join', { roomId: room.roomId, birth: `1991-01-${String(n).padStart(2, '0')}`, nickname: `친구${n}` });
+  for (let n = 1; n <= 10; n++) await seat(n);
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(10000);
+  await page.addInitScript(() => {
+    for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
+    localStorage.setItem('lumi:lang', 'ko');
+  });
+  const note = page.locator('[data-role="note"]');
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.locator('[data-role="birth"]').waitFor();
+  assert.equal(await note.isVisible(), false, 'one seat left');
+  await seat(11);
+  await page.reload();
+  await note.waitFor();
+  assert.match(await note.textContent(), /가득/);
+  await page.fill('[data-role="birth"]', '19920304');
+  assert.equal(await note.isVisible(), true, 'typing does not hide the way out');
+  await ctx.close();
+});
+
+test('a room code pasted with spaces is sent as its digits', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(10000);
+  await page.addInitScript(() => {
+    for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
+    localStorage.setItem('lumi:lang', 'ko');
+  });
+  const asked = [];
+  page.on('request', (q) => { if (/action=(resolve|join)/.test(q.url())) asked.push(q.url() + ' ' + (q.postData() || '')); });
+  await page.goto(`${base}/public/join.html`);
+  await page.fill('[data-role="code"]', '482 619');
+  await page.fill('[data-role="birth"]', '19920304');
+  const sent = page.waitForRequest((q) => /action=(resolve|join)/.test(q.url()));
+  await page.click('[data-act="join"]');
+  await sent;
+  assert.match(asked[0], /482619/);
+  await ctx.close();
+});
+
 test('a failed send keeps the typed values, shows the message and turns "done" back on', async () => {
   const { ctx, page, errors, joins, answer } = await submitHeld();
   assert.equal(await page.locator(DONE).isDisabled(), true, '"done" must be off while the request is open');
