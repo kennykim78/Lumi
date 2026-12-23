@@ -96,7 +96,8 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }
 .v2-friend-talk .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }
 @media (prefers-reduced-motion:no-preference) { .v2-friend-talk__result .v2-friend-talk__pip, .v2-friend-talk .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }
-/* The mock leaves the middle column between the two zodiacs empty. */
+/* The mock leaves the middle column between the two zodiacs empty and adds no space above them. */
+.v2-friend-talk .v2-relationship-result__people { margin-top:0; }
 .v2-friend-talk .v2-relationship-result__people { gap:0; }
 .v2-friend-talk .v2-relationship-result__link { visibility:hidden; }
 .v2-friend-talk__wheels { display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; }
@@ -114,7 +115,7 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__why b { color:var(--color-text); }
 .v2-friend-talk summary { display:flex; align-items:center; min-height:44px; color:var(--color-primary); font-weight:700; cursor:pointer; }
 .v2-friend-talk details.v2-friend-talk__block > summary { font-size:15px; }
-.v2-friend-talk__fold[open], .v2-friend-talk__body { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.v2-friend-talk__body { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .v2-friend-talk p.v2-friend-talk__again { font-size:14px; }
 .v2-friend-talk .t-h2[tabindex="-1"]:focus-visible { outline:none; }
 @media (max-width: 340px) {
@@ -142,10 +143,9 @@ function button(value, action, id, cls = 'btn btn--line') {
 }
 
 const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
-/** The shared wheel at the mock's crop: words of 13px or more at 360, light words on the darker segments. */
+/** The shared wheel at the mock's crop and word size, light words on the darker segments. */
 const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 166 166"').split('<path ').map(part => {
-  // 18.5 units are 13px in a wheel of this screen's width at 360.
-  const sized = part.replace(/font-size="11"/g, 'font-size="18.5" dy="-2"').replace(/font-size="12"/g, 'font-size="18.5" dy="2"');
+  const sized = part.replace(/font-size="11"/g, 'font-size="16" dy="-2"').replace(/font-size="12"/g, 'font-size="16" dy="2"');
   return Number(/fill-opacity="([\d.]+)"/.exec(part)?.[1]) >= 0.61 ? sized.replace(/fill="var\(--color-text\)"/g, 'fill="var(--color-surface)"') : sized;
 }).join('<path ');
 

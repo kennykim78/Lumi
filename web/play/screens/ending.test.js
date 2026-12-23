@@ -198,6 +198,8 @@ test('gathered page: a face per player, the game part, the shared boxes and two 
     assert.ok(s.all().includes(word), word);
   }
   assert.equal(s.cls('privy').length, 1);
+  // the mockup draws footsteps (four ovals) beside the thing to do today
+  assert.equal(s.dom().match(/<ellipse cx="(16|17|32|31)" cy="(29|42|13|26)"/g)?.length, 4);
   s.cls('whos')[0].children[1].click();
   assert.ok(s.all().includes('HEAD 1') && s.all().includes('GAME 1') && !s.all().includes('GAME 0'));
   s.tap('AGAIN');

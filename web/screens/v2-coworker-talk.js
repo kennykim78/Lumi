@@ -45,6 +45,8 @@ const STYLES = `${ART_ROCK}
 .talk .talk-weave__head { margin:0 0 -4px; font-size:14px; line-height:22px; font-weight:600; text-align:center; }
 .talk .talk-weave--result .talk-knot[aria-pressed="false"] { opacity:.45; }
 .talk-coworker__top, .talk-coworker__stack { display:flex; flex-direction:column; gap:12px; min-width:0; }
+/* Ring words at the approved size; the shared chart draws them larger. */
+.talk-pair__wheels svg text { font-size:16px; }
 .talk-coworker__faces { display:flex; flex:none; }
 .talk-coworker__faces svg { overflow:visible; }
 @media (max-width:340px) { .talk-weave { grid-template-columns:72px 1fr 72px; } }
