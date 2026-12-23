@@ -16,7 +16,7 @@ const STYLES = `
 .v2-group-talk button { cursor:pointer; }
 .v2-group-talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
 .v2-group-talk__bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-.v2-group-talk__bar h2 { flex:1; min-width:0; margin:0; font-size:16px; }
+.v2-group-talk__bar h2 { flex:0 0 100%; min-width:0; margin:0; font-size:16px; }
 .v2-group-talk__dots { display:flex; gap:5px; }
 .v2-group-talk__dots i { width:7px; height:7px; border-radius:50%; background:var(--color-border); }
 .v2-group-talk__dots i[data-on] { background:var(--color-primary); }

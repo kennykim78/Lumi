@@ -1,5 +1,15 @@
 {
  "rows": {
+  "web/screens/v2-group-talk.js": {
+   "before": "bbb858044639eddbf106eedb8db9024f2c5d9626e81f482ab80bd8e2b7857b46",
+   "after": "2b0f32ae580a35139bb0f230d43b6d8b6ba363782d4bed354043020c24105ae3",
+   "reverse": [
+    [
+     ".v2-group-talk__bar h2 { flex:0 0 100%; min-width:0; margin:0; font-size:16px; }\n",
+     ".v2-group-talk__bar h2 { flex:1; min-width:0; margin:0; font-size:16px; }\n"
+    ]
+   ]
+  },
   "content/ko/_talk/friend-talk.json": {
    "before": "86df54c898972aa1b67c5f0039f86e69248d5aa89f4ebae48c25b561123c4593",
    "after": "d326ae50d92fc127d665406714cfa3e5420f1145e955bb0d95b4295b64950b87",
