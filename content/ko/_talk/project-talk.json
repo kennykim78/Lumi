@@ -41,5 +41,6 @@
   "tool.cover": "번호를 고르면 가려 둔 줄이 보여요.",
   "tool.skip": "번호를 대신 골라 주세요.",
   "tool.walking": "{n}번에서 내려가고 있어요.",
-  "tool.done": "「{job}」에 닿았어요."
+  "tool.done": "「{job}」에 닿았어요.",
+  "result.art": "사다리에서 {n}번을 골랐어요."
 }

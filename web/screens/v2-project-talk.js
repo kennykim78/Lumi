@@ -1,12 +1,18 @@
 // Group project chat: two questions, then one of four ladder starts is walked down to a job (stage 6 mock
-// 2026-12-23 22:03, ladderTool). It ends at the walked ladder: the result screen is not approved yet.
-// mountProjectTalk({ body, person, when, pack, frame, onBack }) -> root | null
+// 2026-12-23 22:03, ladderTool). The result (mock 2026-12-24 00:40 result-school) is offered when the
+// school words and the chart pack are both given; otherwise the chat ends at the walked ladder.
+// mountProjectTalk({ body, person, when, pack, frame, shared, chartPack, onBack }) -> root | null
 //   pack = content/ko/_talk/project-talk.json · frame = content/ko/_talk/frame-talk.json
+//   shared, chartPack: see web/schoolResult.js
+// Result sentences in pack that are not approved yet, each left out while missing: result.answer.<hard>,
+// result.pageTitle, result.page.<stage>.<box>, result.unchanged, result.todoTitle, result.todoTag,
+// result.todo.<hard>, result.methodTitle, result.method.<hard>, result.methodMore.
 import { mountTalk } from '../talkFrame.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { STAGES, HARDS, LANES, AUTO_LANE, RUNGS, trace, boxKeys, projectPackReady } from '../projectTalk.js';
+import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
 
 // The yellow of the reached box and the sand of the cover are objects: light in the dark theme too.
 const STYLES = `${ART_ROCK}
@@ -14,11 +20,12 @@ const STYLES = `${ART_ROCK}
 .talk-lad__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-lad { width:100%; }
 .talk-lad__top, .talk-lad__bot { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-.talk .talk-lad__top button { min-height:48px; padding:0; border:1px solid var(--color-border-strong); border-radius:14px; background:var(--color-surface); font-weight:600; }
+.talk .talk-lad__top :is(button, span) { display:grid; place-items:center; min-height:48px; padding:0; border:1px solid var(--color-border-strong); border-radius:14px; background:var(--color-surface); font-weight:600; }
 .talk .talk-lad__top button:disabled { cursor:default; }
-.talk .talk-lad__top button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); }
+.talk .talk-lad__top :is(button[aria-pressed="true"], span[data-on]) { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); }
 .talk .talk-lad__top button[aria-pressed="true"]:not(:focus-visible) { outline:0; }
 .talk-lad__mid { position:relative; height:172px; }
+.talk .talk__top .talk-lad__mid { height:84px; }
 .talk-lad__mid svg { display:block; width:100%; height:100%; }
 .talk .talk-lad__hide { position:absolute; inset:18px 0; display:grid; place-items:center; padding:8px; border:1px solid var(--talk-obj-line); border-radius:14px; background:var(--talk-obj-sand); color:var(--talk-obj-ink); text-align:center; font-size:14px; line-height:22px; transition:opacity 260ms; }
 .talk-lad__bot > span { display:grid; place-items:center; min-width:0; min-height:56px; padding:4px 2px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); text-align:center; font-size:14px; line-height:19px; transition:background 200ms; }
@@ -59,7 +66,7 @@ function partWay(points, wide, share) {
   return way(done);
 }
 
-export function mountProjectTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+export function mountProjectTalk({ body, person = {}, when, pack, frame, shared, chartPack, onBack = null }) {
   if (!projectPackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -67,11 +74,18 @@ export function mountProjectTalk({ body, person = {}, when, pack, frame, onBack 
   const jobs = () => boxKeys(readAction('work', when, null, self).progress?.talk?.project?.answers?.stage).map(key => copy(key));
   const tipLine = value => { const line = text(value, 't-body'); line.setAttribute('aria-live', 'polite'); return line; };
 
-  /** The ladder of the mock. n = the walked start, or null while the rungs are still covered. */
-  function ladder(n, onStart) {
+  /** The ladder of the mock. n = the walked start, or null while the rungs are still covered.
+   *  still = a result picture ('top' or 'page'): the starts are marks, not buttons; 'top' has no way. */
+  function ladder(n, onStart, still = '') {
     const box = text('', 'talk-lad', 'div');
     const top = text('', 'talk-lad__top', 'div');
     const starts = LANES.map(i => {
+      if (still) {
+        const mark = text(String(i + 1), '', 'span');
+        if (i === n) mark.setAttribute('data-on', '');
+        top.appendChild(mark);
+        return mark;
+      }
       const start = button(String(i + 1), () => onStart?.(i), `lane-${i}`, '');
       start.setAttribute('aria-label', copy('tool.startAria', { n: i + 1 }));
       start.setAttribute('aria-pressed', String(i === n));
@@ -83,7 +97,7 @@ export function mountProjectTalk({ body, person = {}, when, pack, frame, onBack 
     for (const i of LANES) svg.appendChild(stroke(`M${x(i)} 0V172`, wood, 4));
     for (const [left, height] of RUNGS) svg.appendChild(stroke(`M${x(left)} ${y(height)}H${x(left + 1)}`, wood, 4));
     const points = from => trace(from).pts.map(([line, height]) => [x(line), y(height)]);
-    if (n !== null) svg.appendChild(walked(way(points(n))));
+    if (n !== null && still !== 'top') svg.appendChild(walked(way(points(n))));
     const mid = text('', 'talk-lad__mid', 'div'); mid.appendChild(svg);
     let cover = null;
     if (n === null) { cover = text(copy('tool.cover'), 'talk-lad__hide art-rock', 'div'); mid.appendChild(cover); }
@@ -141,6 +155,29 @@ export function mountProjectTalk({ body, person = {}, when, pack, frame, onBack 
     return stage;
   }
 
+  /** The result's top picture: the low ladder with the chosen number only, no way and no jobs. */
+  function chosen(n) {
+    const { box, mid } = ladder(n, null, 'top');
+    const art = text('', 'talk-lad', 'div');
+    art.setAttribute('role', 'img'); art.setAttribute('aria-label', copy('result.art', { n: n + 1 }));
+    art.append(box.children[0], mid);
+    return art;
+  }
+
+  /** This game's own parts of the shared school result. */
+  function own({ stage, hard }, n) {
+    const lad = ladder(n, null, 'page'), { end } = trace(n);
+    lad.box.children[2].children[end].setAttribute('data-hit', '');
+    const line = [copy('tool.done', { job: jobs()[end] }), pack[`result.page.${stage}.${end}`]].filter(Boolean).join(' ');
+    return {
+      answer: pack[`result.answer.${hard}`],
+      page: { title: pack['result.pageTitle'], parts: [lad.box, text(line, 't-body')] },
+      unchanged: pack['result.unchanged'],
+      todo: { title: pack['result.todoTitle'], tag: pack['result.todoTag'], job: pack[`result.todo.${hard}`] },
+      method: { title: pack['result.methodTitle'], lines: [pack[`result.method.${hard}`], pack['result.methodMore']] },
+    };
+  }
+
   const fill = word => copy('hard.fill', { word });
   const play = {
     id: 'project', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
@@ -155,7 +192,16 @@ export function mountProjectTalk({ body, person = {}, when, pack, frame, onBack 
     ],
     tool: { values: LANES, question: copy('tool.question'), auto: () => AUTO_LANE, mount, picked },
   };
+  const hasResult = schoolWordsReady(shared) && !!chartPack;
+  if (hasResult) {
+    play.tool.art = chosen;
+    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers, n) });
+  }
   const root = mountTalk({ body, play, frame, when, self, onBack });
-  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  if (root) {
+    const style = document.createElement('style');
+    style.textContent = hasResult ? STYLES + schoolStyles(play.id) : STYLES;
+    root.appendChild(style);
+  }
   return root;
 }
