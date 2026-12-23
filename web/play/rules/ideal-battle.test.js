@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rng } from '../../../engine/seed.js';
 import { createGame, tray, take, phase } from './ideal-type.js';
-import { battleView, pick, openName, winner, publish, myOrder, mutualPairs, dealRanking,
+import { battleView, pick, openName, winner, publish, myOrder, mutualPairs, dealRanking, RANK_SKIP,
   revealRanking, gathered, shownBefore } from './ideal-battle.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../../../content/ko/_play/${name}.json`, import.meta.url), 'utf8')).buckets;
@@ -99,6 +99,7 @@ test('ranking: counts only with 5+, unique titles, bottom opens first, gathered 
       if (n < 5) assert.ok(rows.every(row => !row.title.text.includes('표')));
       assert.equal(new Set(rows.map(row => `${row.title.bucket}#${row.title.n}`)).size, n);
       assert.ok(rows.every(row => !['flaw', 'close'].includes(row.tease.category)));
+      assert.ok(rows.every(row => !RANK_SKIP[row.title.bucket]?.includes(row.title.n)));
       const shown = revealRanking(rows, 1);
       assert.equal(shown.at(-1).id, rows.at(-1).id);
       assert.deepEqual(shown[0], { rank: 1, open: false });

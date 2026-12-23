@@ -86,6 +86,9 @@ function draw(count, random) {
   return Math.floor(r * count);
 }
 
+/** Title lines that claim how many picked the person: the rank alone does not say that. */
+export const RANK_SKIP = Object.freeze({ 'rank-first': [6], 'rank-middle': [1, 3, 9] });
+
 /**
  * Frames 83-85: the ranking with a title line and one tease chip per person, dealt once per game.
  * bank: the pack buckets with rank-first, rank-middle and rank-last.
@@ -103,7 +106,7 @@ export function dealRanking(state, bank, random, pickLine = (_, items) => items[
     const bucket = row.rank === 1 ? 'rank-first'
       : row.votes === 0 || row.rank === bottom ? 'rank-last' : 'rank-middle';
     // A line that names a number of votes would give the hidden count away.
-    left[bucket] ??= (bank?.[bucket]?.items ?? []).filter(item => counts || !item.text.includes('표'));
+    left[bucket] ??= (bank?.[bucket]?.items ?? []).filter(item => !RANK_SKIP[bucket]?.includes(item.n) && (counts || !item.text.includes('표')));
     if (!left[bucket].length) throw new TypeError(`too few lines: ${bucket}`);
     const line = pickLine(bucket, left[bucket]);
     left[bucket] = left[bucket].filter(item => item.n !== line.n);
