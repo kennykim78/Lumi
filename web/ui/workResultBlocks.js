@@ -34,24 +34,27 @@ export function workDay(person, when) {
   return { ...todayChartData(person.birth, when, trace, week), basis: resultBasis(when, 'work') };
 }
 
+// The mock keeps 14px beside the card; the page has 24px, hence the -10px. At 14px the charts are drawn full size.
 const STYLES = `
-.talk-res { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }
+.talk-res { display:flex; flex-direction:column; gap:12px; min-width:0; margin-inline:-10px; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--fixed-surface-ink) 6%, transparent); }
 .talk-res p, .talk-res h3 { margin:0; }
 .talk-res h3 { font-size:15px; font-weight:700; line-height:1.5; }
-.talk-res__scene { display:flex; align-items:center; gap:10px; padding:8px 4px 12px; }
+.talk-res__scene { display:flex; align-items:center; gap:14px; padding:8px 4px 12px; }
 .talk-res__scene > svg { flex:none; overflow:visible; }
 .talk-res__scene > div { min-width:0; }
-.talk-res__scene small { display:block; font-size:13px; color:var(--color-text-muted); }
+.talk-res__scene small { display:block; font-size:13px; line-height:1.6; color:var(--color-text-muted); }
 .talk-res__scene h3 { font-size:20px; line-height:1.45; scroll-margin-top:80px; }
 .talk-res__sec { display:flex; flex-direction:column; gap:8px; min-width:0; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); font-size:15px; line-height:1.6; }
-.talk-res__figure > svg { display:block; max-width:100%; height:auto; margin:4px auto; overflow:visible; }
+.talk-res__figure { padding:4px 0; }
+.talk-res__figure > svg { display:block; max-width:100%; height:auto; overflow:visible; }
 .talk-res__why { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; line-height:1.6; }
 .talk-res__why b { color:var(--color-text); }
-.talk-res__sec--todo { background:var(--token-mid-bg); }
+.talk-res__sec--todo { background:var(--token-mid-bg); border-color:color-mix(in srgb, var(--token-mid-fg) 25%, var(--token-mid-bg)); }
 .talk-res__tag { display:inline-block; align-self:flex-start;padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
 .talk-res .talk-res__job { font-size:17px; font-weight:700; line-height:1.45; }
-.talk-res__fold > summary { display:flex; align-items:center; min-height:44px; color:var(--color-primary); font-weight:700; cursor:pointer; }
+.talk-res__fold > summary { display:flex; align-items:center; min-height:44px; font-size:16px; color:var(--color-primary); font-weight:700; cursor:pointer; }
 .talk-res__fold > div { display:flex; flex-direction:column; gap:12px; }
+@media (max-width:340px) { .talk-res__scene { gap:10px; } }
 `;
 
 const box = (cls, tag = 'div') => text('', cls, tag);

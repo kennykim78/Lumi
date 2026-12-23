@@ -99,6 +99,7 @@ test('25 minutes, the middle glass and the phone give the result of the mock', a
   const start = act(root, 'planStart');
   start.click();
   assert.equal(start.disabled, true);
+  assert.equal(start.textContent, pack['result.plan.25.15.button'], 'the press changes no words');
 });
 
 test('another time has no five cells and no unwritten sentences', async t => {
