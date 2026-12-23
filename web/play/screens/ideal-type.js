@@ -1,7 +1,8 @@
 /* Ideal-type game, making the cards: frames 59-66 and 68-74 of the approved mockup (frame 67: the
  * close-friend card, behind v2PlayClose). Memory only; a photo never leaves the phone.
  * All words come from content/ko/_play/ideal-type.json and parts.json. */
-import { coverOnHide } from './hold.js';
+import { useSheet } from '../shell.js';
+import { coverOnHide, onVisibility } from './hold.js';
 import { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
 import { FACE_NAMES, prop } from '../art/base.js';
@@ -20,15 +21,6 @@ const THREE = ['strength', 'flaw', 'close', 'food', 'animal', 'hobby', 'season',
 const TWO_SHOWN = 4;
 /* The extra categories of the last game, so the next one asks something else. */
 const lastGame = { extras: [] };
-
-function ensureIdealStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-ideal.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-ideal.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-ideal.css');
-  doc.head.appendChild(link);
-}
 
 /**
  * The extra kinds of one game: those this phone has not had yet come first, never one of `last`.
@@ -79,7 +71,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   let closeOn = canClose && close;
   let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;
 
-  ensureIdealStyles(doc);
+  useSheet('play-ideal.css', doc);
   keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
@@ -290,12 +282,18 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   }
 
   /* Frame 74. */
-  function showPicture(at, answers) {
+  function showPicture(at, answers, chosen = PICTURE_NAMES[0]) {
     const seat = seats[at], last = state.categories.length - 1;
-    let choice = PICTURE_NAMES[0];
+    let choice = chosen;
     show({
       title: t('card.title', { name: name(seat) }), back: () => showCategory(at, last, answers), moment: 'pick',
       paint(body, foot, screen) {
+        // the phone's own photo picker hides the page too: that must not throw the pick away
+        let picking = false;
+        onVisibility(doc, shell, screen, hidden => {
+          if (!hidden) picking = false;
+          else if (!picking) showTurn(at, () => showPicture(at, answers, choice));
+        });
         page(body, last + 2, t('picture.head'));
         const grid = el('div', 'pics pics--2 pics--photo');
         const nodes = PICTURE_NAMES.map(key => pictured(screen, pictureArt(key), t(`picture.${key}`), key === choice, () => {
@@ -308,15 +306,17 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         file.hidden = true;
         file.addEventListener('change', () => {
           const [photo] = file.files ?? [];
+          picking = false;
           if (shell.current !== screen || !photo?.type.startsWith('image/')) return;
           const url = urls.createObjectURL(photo);
           // frame 75 asks first; a pack without its words takes the photo at once
           if (!Object.hasOwn(words, 'photo.head')) return finish(at, answers, { url });
           showPhoto(at, answers, url);
         });
+        file.addEventListener('cancel', () => { picking = false; });
         add(body, add(grid, ...nodes), file);
         add(foot, button(screen, 'btn', t('picture.done'), () => finish(at, answers, { name: choice })),
-          button(screen, 'quiet', t('picture.own'), () => file.click()));
+          button(screen, 'quiet', t('picture.own'), () => { picking = true; file.click(); }));
       },
     });
   }
@@ -328,6 +328,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     show({
       title: t('card.title', { name: name(seats[at]) }), back: again,
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, () => showTurn(at, () => showPhoto(at, answers, url)));
         body.className = 'body body--mid ideal';
         const photo = el('img');
         photo.alt = '';

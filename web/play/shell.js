@@ -1,18 +1,53 @@
 /* Shell of the group play: header with back, body, foot. Owns the screen's timers and cleanups.
  * Memory only. All words come from the caller. */
-const SHEETS = ['play-tokens.css', 'play.css'];
+/* In cascade order: the two base sheets, then one per game. */
+const BASE_SHEETS = ['play-tokens.css', 'play.css'];
+const SHEETS = [...BASE_SHEETS, ...['bomb', 'nunchi', 'gauge', 'together', 'mind', 'mafia', 'ideal', 'box'].map(name => `play-${name}.css`)];
 const SVG = 'http://www.w3.org/2000/svg';
+const DOUBLE_TAP_MS = 350;
+const DOUBLE_TAP_PX = 24;
+/* Game sheets reuse class names, so only the one of the game on screen applies; the rest wait, downloaded. */
+let gameSheet = null;
+const mediaOf = name => (BASE_SHEETS.includes(name) || name === gameSheet ? '' : 'not all');
+
+/** Adds one play sheet once. A failed one is taken out again, so the next call asks anew. */
+export function loadSheet(name, doc = globalThis.document) {
+  if (!doc?.head || typeof doc.querySelector !== 'function') return Promise.resolve(false);
+  const find = sheet => doc.querySelector(`link[data-play-style="${sheet}"]`);
+  const old = find(name);
+  if (old) return old.sheetLoad ?? Promise.resolve(true);
+  const link = doc.createElement('link');
+  link.rel = 'stylesheet';
+  link.media = mediaOf(name);
+  link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;
+  link.setAttribute('data-play-style', name);
+  link.sheetLoad = new Promise(resolve => {
+    link.onload = () => resolve(true);
+    link.onerror = () => { link.remove(); resolve(false); };
+  });
+  // A sheet asked for again still goes before the sheets that override it.
+  const later = SHEETS.slice(SHEETS.indexOf(name) + 1).map(find).find(Boolean);
+  if (later) doc.head.insertBefore(link, later);
+  else doc.head.appendChild(link);
+  return link.sheetLoad;
+}
+
+export const gameSheetInUse = () => gameSheet;
+
+/** Switches to one game's sheet, asking for it if it is not here. */
+export function useSheet(name, doc = globalThis.document) {
+  gameSheet = name;
+  for (const link of doc?.head?.querySelectorAll?.('link[data-play-style]') ?? []) {
+    link.media = mediaOf(link.getAttribute('data-play-style'));
+  }
+  return loadSheet(name, doc);
+}
+
+export const loadAllSheets = doc => Promise.all(SHEETS.map(name => loadSheet(name, doc)));
 
 export function ensurePlayStyles(doc = document) {
   if (!doc?.head || typeof doc.querySelector !== 'function') return false;
-  for (const name of SHEETS) {
-    if (doc.querySelector(`link[data-play-style="${name}"]`)) continue;
-    const link = doc.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;
-    link.setAttribute('data-play-style', name);
-    doc.head.appendChild(link);
-  }
+  BASE_SHEETS.forEach(name => loadSheet(name, doc));
   return true;
 }
 
@@ -114,6 +149,20 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   let current = null, onBack = null, uncover = null, disposed = false;
   session.onCleanup(hideTabBar(doc));
 
+  /* The second half of a double tap lands on the next screen's button, and could play a secret turn unseen.
+   * A tap that follows one which changed the screen, right away and on the same spot, is nobody's choice.
+   * Keyboard presses (detail 0) and repeated taps on one screen stay free. */
+  let screenNo = 0, lastTap = null, stray = false;
+  const swallow = event => { event.preventDefault(); event.stopPropagation(); };
+  root.addEventListener?.('pointerdown', event => {
+    const gap = lastTap ? event.timeStamp - lastTap.time : -1; // negative: the clock was reset, not a double tap
+    stray = gap >= 0 && gap < DOUBLE_TAP_MS && screenNo !== lastTap.screen
+      && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_PX;
+    if (stray) swallow(event);
+    else lastTap = { time: event.timeStamp, x: event.clientX, y: event.clientY, screen: screenNo };
+  }, true);
+  root.addEventListener?.('click', event => { if (stray && event.detail) swallow(event); }, true);
+
   /** What the arrow and the phone's Back both do. */
   const stepBack = () => { if (!disposed) (uncover ?? onBack ?? exit)(); };
   /** Something lies over the screen: Back runs `close` once instead of leaving. Returns the same closing. */
@@ -145,6 +194,7 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   function show({ title = '', tag = null, night = false, onBack: back = null, paint }) {
     if (disposed) return;
     current?.stop();
+    screenNo++;
     const screen = current = scope();
     onBack = back;
     uncover = null;

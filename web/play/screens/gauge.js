@@ -2,6 +2,7 @@
  * Memory only. All words come from content/ko/_play/gauge.json and parts.json.
  * The main player's pin stays in the rules state: nothing paints it between the screen where it is
  * placed and the screen that opens it. */
+import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { PLAYERS, STEPS, average, createGame, currentTurn, giveHint, guess, isOver, move, phase, reveal, setTarget,
   stay, summary, turnCount, waiting } from '../rules/gauge.js';
@@ -140,15 +141,6 @@ const pairArt = (a, b, agree) => svg(280, 150,
   + at('translate(164 38) scale(1.75) rotate(5 27 27)', face(faceName(b), { width: 54 }))
   + (agree ? at('translate(140 42) scale(2.1)', HEART) : `<g class="beat">${line('M128 28h24M128 42h24', 'primary', 6)}</g>`));
 
-function ensureStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-gauge.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-gauge.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-gauge.css');
-  doc.head.appendChild(link);
-}
-
 /**
  * @param {object} options
  * @param {object} options.shell mounted play shell
@@ -178,7 +170,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   const item = scale => pack.buckets[scale.kind].items.find(entry => entry.n === scale.id);
   let state = null, deal = null;
 
-  ensureStyles(doc);
+  useSheet('play-gauge.css', doc);
   keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {

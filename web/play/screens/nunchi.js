@@ -1,6 +1,7 @@
 /* One-card guessing screens, frames 92-105 of the approved mockup, with one phone passed around.
  * Memory only. All words come from content/ko/_play/nunchi.json and parts.json.
  * A chosen card stays in the rules state: nothing paints it until the cards are turned. */
+import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
@@ -101,15 +102,6 @@ const pairArt = (a, b) => svg(280, 150,
   + faceAt('translate(164 38) rotate(5 47 47) scale(1.75)', b)
   + '<path class="beat" d="M128 28h24M128 42h24" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round"/>');
 
-function ensureStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-nunchi.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-nunchi.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-nunchi.css');
-  doc.head.appendChild(link);
-}
-
 const sum = (prizes, kind) => prizes.reduce((total, p) => total + (p.kind === kind ? p.value : 0), 0);
 
 /**
@@ -142,7 +134,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   const countWord = n => (Object.hasOwn(words, `count.${n}`) ? t(`count.${n}`) : String(n));
   let state = null;
 
-  ensureStyles(doc);
+  useSheet('play-nunchi.css', doc);
   keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {

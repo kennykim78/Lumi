@@ -2,6 +2,7 @@
  * behind v2PlayClose). Memory only. All words come from content/ko/_play/bomb.json and penalty.json.
  * The end time lives in the round state alone: nothing about it is ever written to the screen.
  * The fuse burns only while its screen is up and the phone shows it. */
+import { useSheet } from '../shell.js';
 import { createRound, isExploded, paceAt, pass, targets, tick, summary } from '../rules/bomb.js';
 import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
@@ -107,15 +108,6 @@ function deviceEffects() {
   };
 }
 
-function ensureBombStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-bomb.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-bomb.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-bomb.css');
-  doc.head.appendChild(link);
-}
-
 /**
  * @param {object} options
  * @param {object} options.shell mounted play shell
@@ -157,7 +149,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   /* resume: the screen Back left, offered on frame 20; penalty: the one drawn this round. */
   let resume = null, penalty = '', over = false;
 
-  ensureBombStyles(doc);
+  useSheet('play-bomb.css', doc);
   keepAwake(shell, doc);
   shell.onCleanup(() => effects.close?.());
 
