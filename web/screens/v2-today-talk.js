@@ -9,6 +9,7 @@ import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Car
 import { Mascot } from '../ui/mascot.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
+import { EVENTS, track } from '../analytics.js';
 
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
 const SLOT_KEYS = { morning: 'today.slot.morning', afternoon: 'today.slot.afternoon', evening: 'today.slot.evening', night: 'today.slot.night' };
@@ -209,11 +210,14 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const dots = line('', 'v2-talk__dots', 'span'); dots.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 6; i += 1) dots.appendChild(line('', '', 'i'));
   bar.appendChild(dots);
-  // Skips the remaining questions inside the talk; never picks a card and never steps back.
+  // Goes straight to the result: cards not chosen yet are taken in fan order.
   // Without sentences (loading or failed) the earlier screen is the only way through.
   const skip = button(t('v2talk.seeNow'), () => {
+    track(EVENTS.TODAY_TALK_SEE_NOW);
     if (!pack) { legacy(); return; }
-    advance(record().picks ? 'result' : 'pick', state.step === 'read' ? { cutRead: true } : { skippedAt: state.step });
+    const patch = state.step === 'read' ? { cutRead: true }
+      : { skippedAt: state.step, staged: null, direct: state.direct || !state.again };
+    ensurePicks(state.staged); advance('result', patch);
   }, 'btn btn--ghost v2-talk__skip');
   bar.appendChild(skip);
   root.appendChild(bar);
@@ -257,8 +261,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const mine = text => history.appendChild(line(text, 'v2-talk__me'));
   function advance(step, patch = {}) {
     state = { ...state, ...patch, step }; persist(); paint(true);
+    if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);
   }
-  function ensurePicks() {
+  // Chosen but unconfirmed cards come first, the rest follow in fan order.
+  function ensurePicks(chosen) {
+    for (const slot of chosen || []) if (!record().picks) appendTodayPick(person, when, slot);
     let current = record();
     for (let slot = 0; slot < 7 && !current.picks; slot += 1) {
       if (!current.selection?.slots.includes(slot)) current = appendTodayPick(person, when, slot);
@@ -414,16 +421,23 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
     active.appendChild(button(t('v2talk.again'), () => {
       const { topic, slot, size, todo, skippedAt } = state;
+      track(EVENTS.TODAY_TALK_START);
       advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null,
         past: [...(state.past || []), { topic, slot, size, todo, skippedAt }] });
     }, 'btn btn--line v2-talk__again'));
+    // Starts the questions over with an empty conversation; today's three cards stay.
+    active.appendChild(button(t('v2talk.restart'), () => {
+      track(EVENTS.TODAY_TALK_START);
+      advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null, past: [],
+        asked: undefined, shuffled: false, picked: false, auto: false, cutRead: false, direct: false });
+    }, 'btn btn--text v2-talk__restart'));
     const home = line(t('common.goHome'), 'v2-step__home-link v2-talk__home', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
   }
   // Offered on the shuffle and on the fan. What is already chosen stays; the rest is filled in fan order.
   function autoButton(chosen = []) {
     return button(t('v2talk.openForMe'), () => {
-      for (const slot of chosen) if (!record().picks) appendTodayPick(person, when, slot);
-      ensurePicks(); advance('read', { card: 0, staged: null, auto: true });
+      track(EVENTS.TODAY_TALK_SKIP);
+      ensurePicks(chosen); advance('result', { card: 0, staged: null, auto: true, direct: true });
     }, 'btn btn--text v2-talk__auto');
   }
   function shuffleStep() {
@@ -530,7 +544,10 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       mine(copy(opened ? 'tool.continue' : 'tool.skip'));
     }
     if (cut === 'shuffle') { bubble(t('v2talk.shuffleQuestion')); mine(t('v2talk.seeNow')); }
-    else if (state.shuffled && passed(step, 'shuffle')) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }
+    else if (cut === 'pick') {
+      if (state.shuffled) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }
+      bubble(t('v2talk.pickQuestion')); mine(t('v2talk.seeNow'));
+    } else if (state.shuffled && passed(step, 'shuffle')) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }
     if (passed(step, 'pick') && (state.picked || state.auto)) {
       // Opened from the shuffle: the fan was never shown.
       bubble(t(state.auto && !state.shuffled && !cut ? 'v2talk.shuffleQuestion' : 'v2talk.pickQuestion'));
@@ -540,7 +557,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   }
   // Card turns already opened: all three on the result, unless "see now" cut them short.
   function turned(step) {
-    if (!reading || !['read', 'result'].includes(step)) return;
+    if (!reading || !['read', 'result'].includes(step) || (step === 'result' && state.direct)) return;
     const count = step === 'result' && !state.cutRead ? 3 : state.card;
     bubble(copy('card.intro'));
     for (let index = 0; index < count; index += 1) {
@@ -597,7 +614,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     let prompt = null;
     clear(history); clear(active);
     root.setAttribute('data-talk-step', state.step);
-    skip.hidden = state.step === 'pick' || state.step === 'result';
+    skip.hidden = state.step === 'result';
     [...dots.children].forEach((dot, i) => dot.setAttribute('data-on', String(i < (DOTS[state.step] || 1))));
     if (state.step === 'legacy') { legacy(); return; }
     const current = record();
@@ -641,7 +658,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         const card = line('', 'v2-talk__sizecard', 'div');
         card.appendChild(value); card.appendChild(input); card.appendChild(ends); active.appendChild(card);
         const row = line('', 'v2-talk__row', 'div');
-        row.appendChild(button(t('v2talk.skipSize'), () => advance(state.again ? 'result' : 'tool', { size: null }), 'btn btn--line v2-talk__skip-size'));
+        row.appendChild(button(t('v2talk.skipSize'), () => { track(EVENTS.TODAY_TALK_SKIP); advance(state.again ? 'result' : 'tool', { size: null }); },'btn btn--line v2-talk__skip-size'));
         row.appendChild(button(t('v2talk.continue'), () => advance(state.again ? 'result' : 'tool', { size: Number(input.value) }), 'btn btn--primary'));
         active.appendChild(row);
       }
@@ -650,7 +667,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         const host = line('', 'v2-talk__tool', 'div'); active.appendChild(host);
         focusTarget = host;
         host.appendChild(toolEcho(state));
-        const pass = button(copy('tool.skip'), () => advance('shuffle'), 'btn btn--text v2-talk__skip-tool');
+        const pass = button(copy('tool.skip'), () => { track(EVENTS.TODAY_TALK_SKIP); advance('shuffle'); },'btn btn--text v2-talk__skip-tool');
         let mounted;
         let opened = false;
         const onOpened = reaction => {
@@ -702,6 +719,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
       if (root.hidden) return;
       paint();
+      if (!saved.talk && state.step === 'topic') track(EVENTS.TODAY_TALK_START);
       // A reopened talk starts where it stopped; the earlier turns are above.
       if (state.step !== 'topic') active.children[0]?.scrollIntoView?.({ block: 'start' });
     } catch {

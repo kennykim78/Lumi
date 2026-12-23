@@ -46,7 +46,7 @@ export function talkRules(answers, daily, agree = 'open') {
 
 /** The question at which "see now" was pressed, if it was. */
 function saidSoFar(state) {
-  return ['topic', 'when', 'size', 'tool', 'shuffle'].includes(state.skippedAt) ? { skippedAt: state.skippedAt } : {};
+  return ['topic', 'when', 'size', 'tool', 'shuffle', 'pick'].includes(state.skippedAt) ? { skippedAt: state.skippedAt } : {};
 }
 
 /** Only presentation fields survive restoration; old card records remain the authority. */
@@ -71,6 +71,8 @@ export function restoreTalk(saved, record, tone, timeline) {
   if (state.picked === true) result.picked = true;
   if (state.auto === true) result.auto = true;
   if (state.cutRead === true) result.cutRead = true;
+  // Went straight to the result: no card was turned in the conversation.
+  if (state.direct === true) result.direct = true;
   const asked = state.asked;
   if (asked && ['done', 'notYet'].includes(asked.answer) && [0, 1, 2].includes(asked.index)) result.asked = asked;
   // Earlier rounds of "read again with another worry".
