@@ -610,6 +610,25 @@ test('flag on: a double tap on the pass page does not play the turn unseen', { s
   await handing.waitFor();
 });
 
+test('flag on: one slow game file does not hold back the list; its card joins when it arrives', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  let release;
+  const held = new Promise(done => { release = done; });
+  await page.route('**/_play/nunchi.json', async route => { await held; await route.continue(); });
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.locator('[data-act="play"]').click();
+  const cards = page.locator('.play-root .games button b');
+  await cards.first().waitFor({ timeout: 6000 });
+  assert.equal((await cards.allTextContents()).includes('눈치 한 장'), false);
+  const focused = () => page.evaluate(() => document.activeElement?.tagName);
+  const before = await focused();
+  release();
+  await page.locator('.play-root .games button b', { hasText: '눈치 한 장' }).waitFor();
+  assert.equal(await focused(), before);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: the bomb sound stays off when the game is opened from the list again', { skip }, async t => {
   const s = await lobbyOfThree(t);
   await sit(s.page, '내마음 폭탄');
