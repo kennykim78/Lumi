@@ -1,6 +1,8 @@
 import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';
 import { mountTodayEntry } from '../todayEntry.js';
 import { mountTodayTalk } from './v2-today-talk.js';
+import { todayChartData } from '../todayTalk.js';
+import { shiftDate } from '../datePaging.js';
 import { flag, v2ArtFold } from '../flags.js';
 // 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2
 //
@@ -1064,6 +1066,11 @@ export function renderV2TodaySteps(person, when, query = '') {
     }
     showStep(Number.isInteger(at) && at >= 1 && at <= 4 ? at : 1);
     if (talkOn) {
+      const week = [0, 1, 2, 3, 4, 5, 6].map(ahead => {
+        const date = shiftDate(when, ahead);
+        return { date, favor: ahead ? judgeToday(judgeInput(person, date), {}).today.favor : trace.today.favor };
+      });
+      const charts = todayChartData(person.birth, when, trace, week);
       mountTodayTalk({ body, steps: STEPS, person, when, saved,
         tool: { id: talkTool, reaction: talkReaction,
           mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : saveTool, onOpened,
@@ -1071,8 +1078,8 @@ export function renderV2TodaySteps(person, when, query = '') {
               && readAction('today', when, null, stampOf(person, person.cal)).tool?.opened === true,
           }),
         },
-        daily: { ...generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack), favor: trace.today.favor },
-        reloadDaily: async () => ({ ...generateDaily({ ...person, mode: person.mode || 'general' }, when, await loadFortunePack(getLanguage())), favor: trace.today.favor }),
+        daily: { ...generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack), favor: trace.today.favor, charts },
+        reloadDaily: async () => ({ ...generateDaily({ ...person, mode: person.mode || 'general' }, when, await loadFortunePack(getLanguage())), favor: trace.today.favor, charts }),
         getReading: picks => {
           const full = judgeToday(judgeInput(person, when), { tarot: tarotPicks(picks) });
           return { agree: full.final.agree, final: stepFourTexts(pack, full).final, cards: stepThreeTexts(pack, tarotPack, full).map((card, i) => ({ ...card, cardId: full.tarot.positions[i].card.id })) };

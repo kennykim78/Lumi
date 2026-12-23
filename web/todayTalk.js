@@ -1,5 +1,9 @@
 // Presentation rules only. The supplied daily result and card judgment are never changed.
 import { toBand } from '../engine/score.js';
+import { dayNumber } from '../engine/element.js';
+import { personalDayNumber } from '../engine/numerology.js';
+import { signElement, starSign } from '../engine/starsign.js';
+import { resultBasis } from './resultBasis.js';
 
 export const TALK_TONES = Object.freeze(['gentle', 'honest', 'short']);
 export const TALK_TOPICS = Object.freeze(['people', 'work', 'money', 'body', 'rest']);
@@ -10,8 +14,8 @@ const ORDERS = Object.freeze({
   short: ['cards', 'answer', 'todo', 'timeline', 'reason', 'obstacle', 'size', 'why', 'unchanged', 'last'],
 });
 // With a birth date (approved mock 2026-12-23_result-today) every tone shows one order and one fold.
-const SAJU_ORDER = Object.freeze(['cards', 'answer', 'timeline', 'obstacle', 'why', 'unchanged', 'todo', 'reason', 'size', 'last']);
-const SAJU_FOLDED = Object.freeze(['reason', 'size']);
+const SAJU_ORDER = Object.freeze(['cards', 'answer', 'basis', 'week', 'timeline', 'obstacle', 'why', 'unchanged', 'todo', 'reason', 'span', 'size', 'last']);
+const SAJU_FOLDED = Object.freeze(['reason', 'span', 'size']);
 // Good and smooth read as good, caution and hard as caution; the face follows the same word.
 const MOOD = Object.freeze({ good: 'good', smooth: 'good', neutral: 'mid', caution: 'caution', hard: 'caution' });
 const FACE = Object.freeze({ good: 'good', mid: 'normal', caution: 'caution' });
@@ -55,6 +59,23 @@ export function talkRules(answers, daily, agree = 'open') {
     size: size ? `size.${size}.${level}` : 'size.none',
     why: 'why.saju', unchanged: 'unchanged', last: `last.${tone}`,
     order: [...SAJU_ORDER], folded: SAJU_FOLDED,
+  };
+}
+
+/**
+ * What the charts of a birth-date result read. Engine outputs only; a missing verdict stays null.
+ * @param {object} trace judgeToday for `when`
+ * @param {Array<{date:string, favor:object|null}>} week the day itself and the six after it
+ */
+export function todayChartData(birth, when, trace, week) {
+  const sign = starSign(birth);
+  return {
+    basis: resultBasis(when, 'today'),
+    day: trace.today.favor, month: trace.flow.month.favor, year: trace.flow.year.favor,
+    week: week.map(({ date, favor }) => ({ date, value: favor?.value ?? null, weekday: (dayNumber(date) + 3) % 7 })), // 0 = Sunday
+    counts: trace.natal.elements?.counts ?? null,
+    number: personalDayNumber(birth, when),
+    sign, signElement: signElement(sign),
   };
 }
 

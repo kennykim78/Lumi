@@ -7,6 +7,7 @@ import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
 import { Mascot } from '../ui/mascot.js';
+import { dayColumns, elementWheel, nineCells, starCells, valueBars } from '../ui/charts.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
 import { EVENTS, track } from '../analytics.js';
@@ -14,6 +15,11 @@ import { EVENTS, track } from '../analytics.js';
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
 const SLOT_KEYS = { morning: 'today.slot.morning', afternoon: 'today.slot.afternoon', evening: 'today.slot.evening', night: 'today.slot.night' };
 const LABEL_KEYS = { answer: 'v2talk.answer', reason: 'v2talk.reason', obstacle: 'v2talk.obstacle', size: 'v2talk.sizeTitle', timeline: 'v2talk.timeline', todo: 'v2talk.todoTitle', why: 'v2talk.why', unchanged: 'v2talk.unchanged' };
+// Blocks that hold one chart, and the order of the engine's elements and star-sign elements.
+const CHART_BLOCKS = ['basis', 'week', 'span'];
+const ELEMENT_IDS = ['wood', 'fire', 'earth', 'metal', 'water'];
+const STAR_IDS = ['fire', 'earth', 'air', 'water'];
+const signed = value => value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0';
 const DOTS = { topic: 2, when: 3, size: 4, tool: 4, shuffle: 5, pick: 5, read: 5, result: 6 };
 // No birth date (and the scores filled later): one more dot, the result is the seventh.
 const DOTS_SEVEN = { topic: 1, when: 2, size: 3, tool: 4, shuffle: 5, pick: 5, read: 6, result: 7 };
@@ -163,7 +169,9 @@ const STYLES = `
 .v2-talk .v2-talk__tones button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }
 .v2-talk__result [data-block="answer"] h2 { color:var(--color-text-muted); font-size:13px; font-weight:400; }
 .v2-talk__result [data-block="answer"] p { font-size:21px; font-weight:700; line-height:1.45; }
-.v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+.v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"], .v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+.v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding-left:11px; padding-right:11px; }
+.v2-talk__figure > svg { display:block; max-width:100%; margin:0 auto; }
 .v2-talk__result [data-block="size"] { background:var(--situation-bond); }
 .v2-talk__result [data-block="obstacle"] { background:var(--situation-date); }
 .v2-talk__result [data-block="todo"] { background:var(--token-mid-bg); }
@@ -388,6 +396,49 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     return chart;
   }
+  // Chart words come from the pack. While one is missing, that chart is not drawn; no verdict draws no value.
+  const words = keys => keys.every(has) ? keys.map(key => copy(key)) : null;
+  const bars = layers => {
+    const said = words([...layers.map(layer => layer.key), 'chart.end.caution', 'chart.end.good']);
+    if (!said) return '';
+    const rows = layers.map(({ favor, max }, i) => ({ label: said[i], max, value: favor, valueText: signed(favor) }));
+    return valueBars({ rows, cautionLabel: said[layers.length], goodLabel: said[layers.length + 1],
+      ariaLabel: rows.filter(row => Number.isFinite(row.value)).map(row => `${row.label} ${row.valueText}`).join(', ') });
+  };
+  const span = data => bars(['day', 'month', 'year'].map(layer => ({ key: `chart.span.${layer}`, favor: data[layer]?.value, max: 4 })));
+  const CHARTS = {
+    saju: data => bars(['stem', 'branch'].map(part => ({ key: `chart.saju.${part}`, favor: data.day?.why[`${part}Value`], max: 2 }))),
+    elements: (data, title) => data.counts ? elementWheel({ counts: data.counts, ariaLabel: title,
+      labels: Object.fromEntries(ELEMENT_IDS.map(id => [id, t(`element.${id}`)])) }) : '',
+    numbers: (data, title) => has('chart.numbers.mark')
+      ? nineCells({ people: [{ value: data.number, label: copy('chart.numbers.mark') }], ariaLabel: title }) : '',
+    star: (data, title) => {
+      const names = words(STAR_IDS.map(id => `chart.star.${id}`));
+      return names ? starCells({ names: Object.fromEntries(STAR_IDS.map((id, i) => [id, names[i]])), ariaLabel: title,
+        marks: [{ element: data.signElement, lines: [t(`sign.${data.sign}`)] }] }) : '';
+    },
+    monthYear: span,
+    week: (data, title) => dayColumns({ ariaLabel: title, days: data.week.map(({ date, value, weekday }, i) => ({
+      value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,
+      day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),
+    })) }),
+    span,
+  };
+  function chartBlock(name) {
+    const data = daily.charts;
+    if (!data) return null;
+    const id = name === 'basis' ? data.basis : name;
+    // On the month-and-year day the three bars stand in the first chart's place, under their own title.
+    const key = `chart.${id === 'monthYear' ? 'span' : id}.title`;
+    if (!has(key)) return null;
+    const title = copy(key);
+    const markup = CHARTS[id](data, title);
+    if (!markup) return null;
+    const block = line('', 'v2-talk__block', 'div'); block.setAttribute('data-block', name); block.setAttribute('data-chart', id);
+    block.appendChild(line(title, 't-h2', 'h2'));
+    const figure = line('', 'v2-talk__figure', 'div'); figure.innerHTML = markup; block.appendChild(figure);
+    return block;
+  }
   // Scores need a birth date: the four places stay empty, with the reason and the way to fill them.
   function emptyScores(parent) {
     const row = line('', 'v2-talk__chart', 'div');
@@ -433,6 +484,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     };
     for (const name of model.order) {
       if (name === 'unchanged') continue; // Shares the box of "why".
+      if (CHART_BLOCKS.includes(name)) {
+        const block = chartBlock(name);
+        if (block) place(name).appendChild(block);
+        continue;
+      }
       const block = line('', name === 'cards' ? 'v2-talk__cards' : 'v2-talk__block', 'div'); block.setAttribute('data-block', name);
       if (name === 'cards') {
         for (const [index, card] of reading.cards.entries()) {

@@ -104,8 +104,8 @@ test('with a birth date the tone changes only the last sentence; order and fold 
     const {tone:t0,last:l0,...expected} = models[0];
     assert.deepEqual(content,expected);
   }
-  assert.deepEqual(models[0].order,['cards','answer','timeline','obstacle','why','unchanged','todo','reason','size','last']);
-  assert.deepEqual([...models[0].folded],['reason','size']);
+  assert.deepEqual(models[0].order,['cards','answer','basis','week','timeline','obstacle','why','unchanged','todo','reason','span','size','last']);
+  assert.deepEqual([...models[0].folded],['reason','span','size']);
   assert.equal(new Set(models.map(m=>m.last)).size,3);
   assert.match(pack[talkRules({},daily(70),'align').join],/^카드의 조언도 점수와 비슷해요\.$/);
   assert.match(pack[talkRules({},daily(70),'cross').join],/^다만/);
