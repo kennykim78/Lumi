@@ -12,7 +12,11 @@ import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.j
 import { TIMES, THINGS, MINUTES, sizesFor, focusPackReady } from '../focusTalk.js';
 
 const STYLES = `${ART_ROCK}
-@media (prefers-reduced-motion:no-preference) { [data-talk-play="focus"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
+@media (prefers-reduced-motion:no-preference) { [data-talk-play="focus"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
+  /* base.css picks mascots by body colour, so it moved the phone and the screen by chance and left the paper still. */
+  [data-talk-play="focus"] .talk__obj > svg { transform-origin:center; animation:art-rock 4s ease-in-out infinite; } }
+/* The space in the app's font file is this much wider than in the drawing, which moved the line breaks. */
+[data-talk-play="focus"] .talk__bubble :is(h3,p) { word-spacing:-.054em; }
 .talk-glass__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-glass__sizes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .talk .talk-glass__sizes button { align-items:center; justify-content:center; text-align:center; gap:8px; padding:12px 6px; line-height:21px; }
@@ -221,7 +225,8 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
     tool: { values: MINUTES, question: copy('tool.question'), auto: () => sizes()[1], mount, picked, art: resultGlass },
     result,
   };
-  const root = mountTalk({ body, play, frame, when, self, onBack });
+  // As drawn, the button that opens this result has its own words.
+  const root = mountTalk({ body, play, frame: frame && { ...frame, meaning: copy('tool.toResult') }, when, self, onBack });
   if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
   return root;
 }

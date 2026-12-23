@@ -22647,6 +22647,7 @@
       "/tool.falling": "sentence",
       "/tool.done": "sentence",
       "/tool.skip": "sentence",
+      "/tool.toResult": "sentence",
       "/fold.more": "label",
       "/chart.saju.title": "label",
       "/chart.saju.stem": "label",
