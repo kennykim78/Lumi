@@ -75,7 +75,7 @@ function summonBlockHtml(summon) {
           </button>`;
 }
 
-const rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow();
+const rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow(members.length);
 
 /**
  * 컴프 room-waiting(호스트 대기실) 아트보드 마크업.

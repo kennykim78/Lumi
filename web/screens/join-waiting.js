@@ -60,7 +60,9 @@ export function goBack(fallback) {
 }
 
 /** 아직 합류 중 빈 자리 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */
-export const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><i aria-hidden="true">+</i><span class="party-roster__name t-muted">${t('party.seatWaiting')}</span></div>`;
+// ROOM_FULL = PARTY_MAX_MEMBERS in api/room.php; a full room has no open place.
+const ROOM_FULL = 12;
+export const waitingRow = (count = 0) => count >= ROOM_FULL ? '' : `<div class="party-roster__waiting" data-role="waitingRow"><i aria-hidden="true">+</i><span class="party-roster__name t-muted">${t('party.seatWaiting')}</span></div>`;
 
 // Mockup frame 167: four-column seats. Scoped here; the shared roster row markup is unchanged.
 export const SEAT_CSS = `<style>
@@ -108,7 +110,7 @@ export function joinWaitingHtml(ctx) {
   const count = members.length;
   const waiting = c.waiting !== false;
   const canOpenBoard = !c.loading && c.canOpenBoard === true;
-  const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow() : '');
+  const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow(count) : '');
   const host = String(members.find((m) => m?.isHost)?.name ?? '').trim();
   const hostLine = waiting && host ? esc(t('join.hostStarts', { name: host })) : '';
   return `<div class="jw-screen" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
