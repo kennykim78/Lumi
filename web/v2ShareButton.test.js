@@ -151,7 +151,7 @@ test('S4 일하는 동안 disabled + aria-busy · 두 번째 누름 무시 · �
   _resetFlags();
 });
 
-test('S5 실패 — 던져도 토스트 0 · 글자 그대로 · 다시 살아남 · 문서에 새 요소 0', async () => {
+test('S5 failure: one toast that says to retry (never the thrown text), same label, button alive again, no new element', async () => {
   on();
   for (const where of ['render', 'share', 'build']) {
     const log = spies('downloaded');
@@ -166,7 +166,7 @@ test('S5 실패 — 던져도 토스트 0 · 글자 그대로 · 다시 살아�
     const btn = v2ShareButton('today', '문장', DATE);
     const before = created.length;
     await btn.click();
-    assert.deepEqual(log.toast, [], `${where} 실패에 토스트가 떴다`);
+    assert.deepEqual(log.toast, ['share.failed'], `${where}: a silent failure leaves no next step`);
     assert.equal(btn.textContent, 'common.share');
     assert.equal(btn.disabled, false);
     assert.equal(btn.hasAttribute('aria-busy'), false);

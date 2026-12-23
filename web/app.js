@@ -7453,7 +7453,8 @@ function copyWithFeedback(button, text) {
  * append(today.js "더 보기" 트레일링 콘텐츠 보존 패턴 · 사용자 지시 "사다리 잠금 표시 유지" 충족).
  */
 function renderPersonDetail(id) {
-  const decodedId = id ? decodeURIComponent(id) : '';
+  let decodedId = '';
+  try { decodedId = id ? decodeURIComponent(id) : ''; } catch { /* broken address: shown as not found below */ }
   const wrap = el('section', 'stack--loose stack');
 
   const person0 = getPerson(decodedId);
@@ -8771,11 +8772,14 @@ function bleedV2Face(node) {
  * ⛔도구를 여기서 안 고른다 — `planStore.readPlan()` 이 **한 자리에서** 정한다(10장 §7-2).
  * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.
  */
-/** R8: 생일 없는 다섯 경로의 공통 안내. 계산·저장 없이 홈으로 연결한다. */
+/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to settings (entry) and home. */
 function renderBirthGate() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('flow.birthGateTitle')));
   wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));
+  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));
+  enter.setAttribute('href', '#/settings');
+  wrap.appendChild(enter);
   const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
   home.setAttribute('href', '#/');
   wrap.appendChild(home);
@@ -9111,7 +9115,9 @@ let hasMovedInApp = false;
 function renderHistory(roomId) {
   const wrap = el('section', 'stack--loose stack');
 
-  const snap = getHistory(roomId ? decodeURIComponent(roomId) : '');
+  let decoded = '';
+  try { decoded = roomId ? decodeURIComponent(roomId) : ''; } catch { /* broken address: shown as not found below */ }
+  const snap = getHistory(decoded);
   if (!snap) {
     // W7-3: 직접 진입·리로드·TTL 소멸로 스냅샷 부재 → 막다른 길 방지. 홈 링크 1개(다음 행동).
     wrap.appendChild(screenHeader(t('history.detailTitle')));
