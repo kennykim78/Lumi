@@ -114,6 +114,28 @@ test('leaving the board stops the repeats', async () => {
   await ctx.close();
 });
 
+test('phone Back closes the group talk and keeps the board; the next Back leaves it', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  const entry = page.locator('button', { hasText: COPY.groupEntry });
+  await entry.waitFor({ state: 'attached', timeout: 5000 });
+  const talk = page.locator('.v2-group-talk');
+  const open = async () => { await entry.evaluate((b) => b.click()); await talk.waitFor({ state: 'attached' }); };
+  await open();
+  await page.goBack();
+  await talk.waitFor({ state: 'detached' });
+  assert.equal(await page.locator('[data-kind]').count() > 0, true, 'the board is still there');
+  await open(); // closing with the talk's own button must not leave an extra Back behind
+  await page.locator('[data-group-action="back"]').evaluate((b) => b.click());
+  await talk.waitFor({ state: 'detached' });
+  await sleep(300);
+  await page.goBack();
+  await page.waitForSelector('[data-act="openBoard"]', { state: 'visible' });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a slow discovery file: the board is shown first and the block arrives in its place', async () => {
   const { ctx, page, errors } = await hostRoom();
   let release;

@@ -159,10 +159,12 @@ async function entry({ enabled = true, pair = false, locale = 'ko', roster = raw
   };
   const source = fragment(old ? beforeG2() : app).replace("import('./screens/v2-group-talk.js')", 'loadGroupModule()');
   // The same stretch also loads the board's "why" block (not under test) and checks the group-play switch.
-  new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', 'boardDate', 'loadDiscoveryPack', 'playOn', source)(
+  const guards = []; // history entries the talk pushed for the phone's Back
+  const backGuard = onClose => { const guard = { onClose, released: [] }; guards.push(guard); return keep => guard.released.push(!!keep); };
+  new Function('boardSlot', 'children', 'flag', 'getLanguage', 'latestRoom', 'el', 't', 'chainCleanup', 'displayPeople', 'loadGroupModule', 'boardDate', 'loadDiscoveryPack', 'playOn', 'focusScreen', 'backGuard', source)(
     boardSlot, children, () => enabled, () => locale, { members: roster, hostId: 'host' }, el, t, cb => cleanups.push(cb), displayPeople, loadGroupModule, '2026-12-22',
-    () => new Promise(() => {}), false);
-  return { boardSlot, board, hidden, cleanups, imports: () => imports, release: () => resolveLoad(), button: boardSlot.children[2] };
+    () => new Promise(() => {}), false, () => {}, backGuard);
+  return { boardSlot, board, hidden, cleanups, guards, imports: () => imports, release: () => resolveLoad(), button: boardSlot.children[2] };
 }
 test('actual board insertion: flag off is byte-identical; locale and birth gates make zero imports', async () => {
   for (const options of [{ enabled: false }, { enabled: false, locale: 'vi' }, { roster: raw.slice(0, 2) }, { roster: raw.map(m => ({ ...m, birth: null })) }]) {
@@ -241,6 +243,15 @@ test('actual entry hides/restores existing board; back starts fresh; load failur
   assert.equal(bad.button.textContent, t('v2grouptalk.unavailable')); bad.button.click(); await flush(); assert.equal(bad.imports(), 2);
   const left = await entry({ defer: true }); left.button.click(); left.cleanups.forEach(fn => fn()); left.release(); await flush();
   assert.equal(left.boardSlot.children.length, 3); assert.equal(left.board.hidden, false);
+});
+
+test('phone Back closes the talk and keeps the board; its own return and leaving the screen release the entry', async () => {
+  const e = await entry(); const open = async () => { e.button.click(); await flush(); return walk(e.boardSlot).find(n => n.className === 'v2-group-talk'); };
+  await open(); e.guards[0].onClose();
+  assert.equal(e.board.hidden, false); assert.equal(document.activeElement, e.button);
+  assert.equal(walk(e.boardSlot).some(n => n.className === 'v2-group-talk'), false);
+  action(await open(), 'back').click(); assert.deepEqual(e.guards[1].released, [false]);
+  await open(); e.cleanups.forEach(fn => fn()); assert.deepEqual(e.guards[2].released, [true]);
 });
 
 const DAY = '2026-12-22';

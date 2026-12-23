@@ -62,6 +62,7 @@ import { TodayCard } from './ui/TodayCard.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { SaveRowCard } from './ui/SaveRowCard.js';
+import { backGuard } from './ui/feedback/_overlay.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
@@ -6871,8 +6872,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {
       const groupEntry = el('button', 'btn btn--ghost btn--block tap', t('v2grouptalk.entry'));
       groupEntry.type = 'button';
-      let groupRoot = null, groupHost = null, groupClosed = false;
-      chainCleanup(() => { groupClosed = true; groupRoot?.dispose(); });
+      let groupRoot = null, groupHost = null, groupClosed = false, groupBack = null;
+      chainCleanup(() => { groupClosed = true; groupBack?.(true); groupRoot?.dispose(); });
       groupEntry.addEventListener('click', async () => {
         if (groupEntry.disabled || groupClosed) return;
         groupEntry.disabled = true;
@@ -6886,20 +6887,25 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           }));
           groupHost = el('div', 'stack');
           const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);
-          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: () => {
+          const close = () => {
+            groupBack?.(); groupBack = null;
             groupHost.remove(); groupHost = null; groupRoot = null;
             for (const [node, hidden] of previous) node.hidden = hidden;
             groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();
-          } });
+          };
+          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: close });
           if (groupClosed) { root?.dispose(); return; }
           if (!root) throw new Error('groupTalk: pack unavailable');
           groupRoot = root;
           for (const [node] of previous) node.hidden = true;
           boardSlot.appendChild(groupHost);
           root.setAttribute('tabindex', '-1'); root.focus();
+          // The phone's Back closes the talk and keeps the board.
+          groupBack = backGuard(() => { groupBack = null; root.dispose(); close(); });
         } catch {
           groupHost?.remove(); groupHost = null;
           groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.unavailable');
+          if (document.activeElement === document.body) groupEntry.focus(); // the disabled button dropped it
         }
       });
       boardSlot.appendChild(groupEntry);
