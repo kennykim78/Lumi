@@ -193,7 +193,7 @@ test('B4-2 공통 로스터: 원래 이름 폴백·ID 호스트·0명·긴 이�
         assert.equal(sample.overflow, false);
       }
       assert.ok(result.empty.includes(d.party.rosterCount.replace('{count}', '0')));
-      assert.ok(result.empty.includes(d.party.waitingMembers));
+      assert.ok(result.empty.includes(d.party.seatWaiting));
       writeFileSync(resolve(OUT, `roster-${lang}-${width}.json`), JSON.stringify(result, null, 2));
       for (const kind of ['host', 'guest']) {
         await page.evaluate(({ members, kind }) => { document.querySelector('#surface').innerHTML = kind === 'host' ? b4.roomWaitingHtml({ members }) : b4.joinWaitingHtml({ members, waiting: true }); }, { members: result.members, kind });
@@ -276,5 +276,5 @@ test('B4-5 첫 get 3회 실패(HTTP 오류 응답 포함): 로스터 대신 대�
   assert.equal(await page.locator('[data-role="rosterCount"]').textContent(), dict('ko').party.rosterCount.replace('{count}', '0'));
   assert.equal(await banner.isHidden(), true);
   assert.equal(await page.locator('[data-role="hostBadge"]').count(), 0);
-  assert.ok(await page.getByText(dict('ko').party.waitingMembers, { exact: true }).isVisible());
+  assert.ok(await page.getByText(dict('ko').party.seatWaiting, { exact: true }).isVisible());
 });

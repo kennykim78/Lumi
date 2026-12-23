@@ -48,9 +48,9 @@ const PERSON = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="tru
 /** The head-count pill (mock 167/168): a person and the number; the sentence is read out. */
 export const countInner = (count) => `${PERSON}<span aria-hidden="true" data-n="${count}"></span><span class="sr-only">${esc(t('party.rosterCount', { count }))}</span>`;
 
-/** Top row: back and how many are in. The room title waits for its copy key. */
+/** Top row: back, the room title and how many are in (mock 167/168). */
 export function roomHeadHtml(count) {
-  return `<div class="jw-head"><button type="button" class="jw-back tap" data-act="back" aria-label="${esc(t('common.back'))}">←</button>${count}</div>`;
+  return `<div class="jw-head"><button type="button" class="jw-back tap" data-act="back" aria-label="${esc(t('common.back'))}">←</button><span class="jw-title">${esc(t('party.roomTitle'))}</span>${count}</div>`;
 }
 
 /** Back = browser back; with nothing behind (opened straight from a link), the given page. */
@@ -60,14 +60,15 @@ export function goBack(fallback) {
 }
 
 /** 아직 합류 중 빈 자리 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */
-export const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><i aria-hidden="true">+</i><span class="sr-only">${t('party.waitingMembers')}</span></div>`;
+export const waitingRow = () => `<div class="party-roster__waiting" data-role="waitingRow"><i aria-hidden="true">+</i><span class="party-roster__name t-muted">${t('party.seatWaiting')}</span></div>`;
 
 // Mockup frame 167: four-column seats. Scoped here; the shared roster row markup is unchanged.
 export const SEAT_CSS = `<style>
 .jw-seats.party-roster { padding: 18px 8px; }
 .join-waiting__status[data-role="joinStatus"] { flex-wrap: wrap; justify-content: center; text-align: center; }
 .jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }
-.jw-head > span { margin-left: auto; }
+.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }
+.jw-head > .jw-count { margin-left: auto; }
 .jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }
 .jw-count [data-n]::after { content: attr(data-n); }
 .jw-talk { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; background: color-mix(in srgb, var(--mascot-moon-body) 24%, var(--color-surface)); }
@@ -89,7 +90,7 @@ export const SEAT_CSS = `<style>
 </style>`;
 
 /** Yeona's waiting lines; the next one shows every 8 s. Not a live region, so it is not read out each time. */
-const LINES = ['join.waiting', 'party.waitingMembers'];
+const LINES = ['join.tauntLine', 'party.waitingMembers'];
 const LINE_MS = 8000;
 const yeonaTalkHtml = (body) => `<div class="jw-talk">
             <span data-role="yeonaFace" style="flex:none;width:40px;height:40px;"></span>
@@ -108,10 +109,15 @@ export function joinWaitingHtml(ctx) {
   const waiting = c.waiting !== false;
   const canOpenBoard = !c.loading && c.canOpenBoard === true;
   const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow() : '');
+  const host = String(members.find((m) => m?.isHost)?.name ?? '').trim();
+  const hostLine = waiting && host ? esc(t('join.hostStarts', { name: host })) : '';
   return `<div class="jw-screen" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:0 0 8px;display:flex;flex-direction:column;gap:18px;">
           ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class="party-roster__count jw-count" data-role="rosterCount">${countInner(count)}</span>`)}
-          <h1 style="font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;text-align:center;">${t('join.joined')}</h1>
+          <div style="text-align:center;padding:0 24px;">
+            <h1 style="font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;">${t('join.joined')}</h1>
+            <p class="t-muted" data-role="hostStarts" style="margin:4px 0 0;word-break:keep-all;overflow-wrap:anywhere;">${hostLine}</p>
+          </div>
         </div>
         <div class="jw-body" style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;">
           ${c.loading ? `<div role="status" class="t-caption t-muted">${t('common.loading')}</div>` : `<div class="party-roster jw-seats" data-role="roster" role="group" aria-label="${esc(t('party.rosterTitle'))}">
@@ -122,8 +128,8 @@ export function joinWaitingHtml(ctx) {
           <!-- ★★0156 조건 5ⓔ(감독 판정: **게스트는 「따라간다」가 맞다**) — 호스트가 열면 폴링이
                스스로 보드를 연다(실측 1.4초). 그래서 이 버튼은 **주 동선이 아니라 탈출구**다:
                자동 추종이 안 왔을 때만 쓰는 자리 ⇒ **가득 찬 원색 → 조용한 테두리**로 낮춘다.
-               ⚠️**문구·자리·동작은 그대로**(새 문구 0 · 재배치 0) — 바뀐 것은 **무게**뿐이다. -->
-          <button data-act="openBoard"${canOpenBoard ? '' : ' disabled aria-disabled="true"'} class="join-waiting__action jw-foot" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
+               대기 중 문구는 확정 시안 167 의 것이다. -->
+          <button data-act="openBoard"${canOpenBoard ? '' : ' disabled aria-disabled="true"'} class="join-waiting__action jw-foot" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${t(waiting ? 'join.peekBoard' : 'party.openBoard')}</button>
         </div>
       </div>`;
 }
@@ -134,7 +140,7 @@ function patchWaiting(container, html) {
   const next = container.ownerDocument.createElement('template');
   next.innerHTML = html;
   if (!next.content.querySelector('[data-role="roster"]')) return false;
-  for (const sel of ['[data-role="yeonaLine"]', '[data-role="rosterCount"]', '.party-roster__list']) {
+  for (const sel of ['[data-role="hostStarts"]', '[data-role="yeonaLine"]', '[data-role="rosterCount"]', '.party-roster__list', '[data-act="openBoard"]']) {
     const old = container.querySelector(sel);
     const fresh = next.content.querySelector(sel);
     if (old.innerHTML !== fresh.innerHTML) old.innerHTML = fresh.innerHTML;

@@ -163,7 +163,7 @@ test('ROOM-3 6b: 혼자 키보드/클릭 이동 0·설명 연결, 1→2→1 갱�
           await page.evaluate(({ members, waiting }) => { document.querySelector('#surface').innerHTML = room.joinWaitingHtml({ members: members.slice(0, 2), waiting }); }, { members, waiting });
           const status = page.locator('[data-role="joinStatus"]');
           assert.equal(await status.count(), waiting ? 1 : 0);
-          if (waiting) { assert.equal(await status.getAttribute('role'), null); assert.equal(await status.evaluate(el => el.closest('[aria-live]').getAttribute('aria-live')), 'off'); assert.equal(await status.textContent(), d.join.waiting); }
+          if (waiting) { assert.equal(await status.getAttribute('role'), null); assert.equal(await status.evaluate(el => el.closest('[aria-live]').getAttribute('aria-live')), 'off'); assert.equal(await status.textContent(), d.join.tauntLine); }
           assert.ok((await page.locator('[data-act="openBoard"]').boundingBox()).height >= 52);
         }
       }

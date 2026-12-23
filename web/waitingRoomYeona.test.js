@@ -47,7 +47,7 @@ test('guest: one Yeona line; a room check keeps the focused heading and the same
     const h1 = host.querySelector('h1'); h1.tabIndex = -1; h1.focus();
     window.kept = [h1, host.querySelector('[data-role="yeonaLine"]'), host.querySelector('[data-act="openBoard"]')];
   });
-  assert.deepEqual(await page.evaluate(lineState), one(ko.join.waiting));
+  assert.deepEqual(await page.evaluate(lineState), one(ko.join.tauntLine));
   const after = await page.evaluate(() => {
     draw(['가', '나']);
     return {
@@ -85,7 +85,7 @@ test('guest: the line changes every 8 s without moving focus', { skip: SKIP }, (
   await page.evaluate(() => room.mountJoinWaiting(document.querySelector('#app'), { members: [{ name: '가', initial: '가' }, { name: '나', initial: '나' }, { name: '다', initial: '다' }], canOpenBoard: true }, {}));
   assert.deepEqual(await page.evaluate(lineState), one(ko.party.waitingMembers));
   await page.clock.runFor(8000);
-  assert.deepEqual(await page.evaluate(lineState), one(ko.join.waiting));
+  assert.deepEqual(await page.evaluate(lineState), one(ko.join.tauntLine));
 }));
 
 test('guest: one button and the 6-hour notice (mock 167)', { skip: SKIP }, () => withPage(async (page) => {
@@ -112,7 +112,7 @@ test('host: heading, code, seats, switch, play, then the invite link last (mock 
       text: host.textContent,
     };
   });
-  assert.deepEqual([seen.missing, seen.inOrder, seen.last, seen.heading, seen.lines], [[], true, 'shareInvite', ko.party.qrHint, 0]);
+  assert.deepEqual([seen.missing, seen.inOrder, seen.last, seen.heading, seen.lines], [[], true, 'shareInvite', ko.party.inviteTitle, 0]);
   assert.ok(seen.text.includes(ko.party.ttlNotice));
 }));
 
@@ -154,6 +154,6 @@ test('mock 167/168: back and count on top, faces in the seats, host badge and hi
     api.lockSpicy();
     return { guest, backs, hostNames: [...other.querySelectorAll('[data-role="memberName"]')].map((n) => n.textContent), hintBefore, hintLocked: shown(hint) };
   });
-  const guest = { back: ko.common.back, count: ko.party.rosterCount.replace('{count}', '2'), countInCard: false, faces: 2, badge: false, waiting: false, names: ['A', `B (${ko.me})`] };
+  const guest = { back: ko.common.back, count: ko.party.rosterCount.replace('{count}', '2'), countInCard: false, faces: 2, badge: false, waiting: true, names: ['A', `B (${ko.me})`] };
   assert.deepEqual(seen, { guest, backs: 2, hostNames: [`A (${ko.me})`, 'B'], hintBefore: false, hintLocked: true });
 }));

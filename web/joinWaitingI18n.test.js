@@ -1,5 +1,5 @@
 /**
- * `web/screens/join-waiting.js` — 게스트 대기실의 「아직 합류 중」 줄이 키 원문(`party.waitingMembers`)으로 찍히던 결함 잠금(0355 qa-flow P5).
+ * `web/screens/join-waiting.js` — 게스트 대기실의 「아직 합류 중」 줄이 키 원문(`party.seatWaiting`)으로 찍히던 결함 잠금(0355 qa-flow P5).
  *
  *   원인: 줄 마크업이 모듈 최상위 상수라 `t()` 가 **import 시점**(사전 적재 전)에 한 번 평가돼 키가 굳었다.
  *   잠금: 실제 앱 순서 그대로 — 모듈을 **먼저** import 하고, 그 뒤 사전을 적재하고, 그 뒤 그린다.
@@ -21,11 +21,11 @@ globalThis.fetch = async (url) => {
 for (const lang of ['ko', 'vi']) {
   test(`J1 ${lang} — 사전 적재 뒤 그린 대기 줄 = 사전 값 · 키 원문 0`, async () => {
     const dict = JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8'));
-    const want = dict.party.waitingMembers;
-    assert.ok(typeof want === 'string' && want.length > 0, `${lang} 사전에 party.waitingMembers 가 없다`);
+    const want = dict.party.seatWaiting;
+    assert.ok(typeof want === 'string' && want.length > 0, `${lang} 사전에 party.seatWaiting 가 없다`);
     await i18n.initI18n(lang);
     const html = joinWaitingHtml({ members: [], waiting: true });
-    assert.ok(!html.includes('party.waitingMembers'), `${lang}: 키 원문이 찍혔다`);
+    assert.ok(!html.includes('party.seatWaiting'), `${lang}: 키 원문이 찍혔다`);
     assert.ok(html.includes(want), `${lang}: 대기 줄 글자가 사전 값과 다르다`);
     assert.ok(!joinWaitingHtml({ members: [], waiting: false }).includes(want), `${lang}: waiting=false 인데 대기 줄이 있다`);
   });
