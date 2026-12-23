@@ -16,9 +16,10 @@ function checkRange(range) {
 }
 
 /**
- * players: ids in seat order (2-8). pace: { fastAt: [min, max], fastFor: [min, max] } in ms:
- * when the slow phase ends and how long the fast phase lasts.
- * The end time is drawn on its own: no pace value changes it.
+ * players: ids in seat order (2-8). pace: { fastAt: [min, max], fastFor: [min, max], againFor?: [min, max] }
+ * in ms: how long the slow phase, the fast phase and the slow-again phase last. With againFor the three
+ * follow one another, drawn anew each time, up to the longest possible end; without it "again" stays.
+ * The end time is drawn first and on its own: no pace value changes it, and the pace does not depend on it.
  */
 export function createRound({ players, starter, pace }, random) {
   if (!Array.isArray(players) || players.length < 2 || players.length > 8
@@ -31,9 +32,19 @@ export function createRound({ players, starter, pace }, random) {
   const endMs = draw(BOMB_END_MS, random);
   const fastAtMs = draw(pace.fastAt, random);
   const againAtMs = fastAtMs + draw(pace.fastFor, random);
+  /* The times at which the pace changes: slow, fast, again, slow, ... */
+  const changes = [fastAtMs, againAtMs];
+  if (pace.againFor) {
+    checkRange(pace.againFor);
+    if (pace.againFor[0] === 0) throw new TypeError('againFor must be longer than 0');
+    for (let i = 0, at = againAtMs; at < BOMB_END_MS[1]; i++) {
+      at += draw([pace.againFor, pace.fastAt, pace.fastFor][i % 3], random);
+      changes.push(at);
+    }
+  }
   return {
     players: [...players], holder: starter, passes: [],
-    endMs, fastAtMs, againAtMs, loser: null,
+    endMs, fastAtMs, againAtMs, changes, loser: null,
   };
 }
 
@@ -49,8 +60,7 @@ export function isExploded(state, elapsedMs) {
 /** 'slow' | 'fast' | 'again' (slow once more). Says nothing about the time left. */
 export function paceAt(state, elapsedMs) {
   checkElapsed(elapsedMs);
-  if (elapsedMs < state.fastAtMs) return 'slow';
-  return elapsedMs < state.againAtMs ? 'fast' : 'again';
+  return ['slow', 'fast', 'again'][state.changes.filter(at => at <= elapsedMs).length % 3];
 }
 
 /** Returns the same state until the end time; then the holder is the loser. */

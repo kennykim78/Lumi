@@ -239,7 +239,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     let key = 'turn.label', n, total;
     if (seat !== turn.main) {
       n = others().indexOf(seat) + 1;
-      total = players.length;
+      total = others().length; // mock frames 109/111: guessers are counted among guessers
     } else {
       n = turn.number;
       total = turn.total;

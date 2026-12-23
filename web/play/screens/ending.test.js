@@ -76,6 +76,20 @@ function open(players, extra = {}) {
 }
 const NEXT = '다음 장을 볼게요', SUM = '결과를 한눈에 볼게요!', SECRET = '쉿! 혼자 볼 것이 하나 더 있어요';
 
+test('frame 57: the sentence about two people, and null without a birthday', () => {
+  const of = players => {
+    const doc = fakeDoc(), data = build(players);
+    const shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });
+    return { data, ...openEnding({ shell, doc, pack, parts, ending: data, auto: false, again: { run() {} } }) };
+  };
+  const all = of(people(4));
+  for (const [seat, other] of [[0, 1], [1, 0], [2, 3]]) {
+    const item = pack.buckets.sentence.items.find(i => i.key === `tie.${all.data.ties[seat][other]}`);
+    assert.equal(all.bondLine(seat, other), `${item.text}.`);
+  }
+  assert.equal(of(people(4, [1])).bondLine(0, 1), null);
+});
+
 test('frames 11-15: pick a person, then one picture and one sentence per card', () => {
   const s = open(people(4));
   assert.equal(s.title(), '함께 보는 궁합');

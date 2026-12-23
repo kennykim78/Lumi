@@ -1,7 +1,36 @@
 // 내 마음 맞히기 rules (job B7). Observes rules/mind.js only; no screens, no content.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bet, canBet, choose, createGame, guess, isOver, phase, pick, reveal, shown, summary, waiting } from './mind.js';
+import { bet, canBet, choose, createGame, guess, isOver, phase, noCall, pick, rest, reveal, shown, steps, summary, waiting } from './mind.js';
+
+test('resting: no guess, no bet, no score for that question', () => {
+  let s = choose(createGame({ players: [0, 1, 2, 3], questions: [1, 2, 3, 4], partners: { 0: 2 } }), 3);
+  s = rest(s, 1);
+  assert.deepEqual(waiting(s), [2, 3]);
+  assert.throws(() => rest(s, 1));
+  assert.throws(() => guess(s, 1, 3), 'a rested player does not answer');
+  assert.throws(() => rest(s, 0), 'the main player never rests');
+  s = guess(s, 2, 3);
+  s = bet(guess(s, 3, 3), 3, true);
+  s = pick(s, 2);
+  while (phase(s) === 'reveal') s = reveal(s);
+  assert.deepEqual(s.log[0].right, [2, 3]);
+  assert.equal(s.scores[1], 0);
+});
+
+test('a resting partner: nobody is asked to bet, placed bets count for nothing, no match reveal', () => {
+  let s = choose(createGame({ players: [0, 1, 2, 3], questions: [1, 2, 3, 4], partners: { 0: 2 } }), 3);
+  s = bet(guess(s, 1, 0), 1, false);
+  s = rest(s, 2);
+  assert.equal(canBet(s, 3), false);
+  s = guess(s, 3, 3);
+  s = pick(s, 3);
+  assert.deepEqual(steps(s), ['answer', 'counter']);
+  while (phase(s) === 'reveal') s = reveal(s);
+  assert.equal(s.log[0].partner, null);
+  assert.equal(s.log[0].matched, null);
+  assert.deepEqual(s.scores, { 0: 2, 1: 0, 2: 0, 3: 1 });
+});
 
 const questions = [1, 2, 3, 4, 5, 6, 7, 8].map(id => ({ kind: 'inner', id }));
 const make = (players, partners = {}) => createGame({ players, questions, partners });
@@ -100,4 +129,17 @@ test('everyone is the main player once; today\'s pair prefers the named partner,
 test('2 to 8 players, one question each', () => {
   assert.throws(() => make([0]));
   assert.throws(() => createGame({ players: [0, 1], questions: [questions[0]] }));
+});
+
+test('two players and the friend rests: no right or wrong call, no point for anyone', () => {
+  let s = choose(createGame({ players: [0, 1], questions: [1, 2] }), 3);
+  s = rest(s, 1);
+  assert.equal(noCall(s), true);
+  assert.equal(phase(s), 'reveal');
+  assert.throws(() => pick(s, false));
+  assert.deepEqual(steps(s), ['answer']);
+  s = reveal(s);
+  assert.deepEqual(s.scores, { 0: 0, 1: 0 });
+  assert.equal(s.log.length, 1);
+  assert.equal(phase(s), 'hide');
 });

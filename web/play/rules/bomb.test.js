@@ -44,6 +44,32 @@ test('pace goes slow, fast, slow again', () => {
   assert.equal(paceAt(s, 89999), 'again');
 });
 
+test('with againFor the three paces follow one another, drawn anew, past the longest end', () => {
+  const pace = { fastAt: [4000, 9000], fastFor: [3000, 6000], againFor: [4000, 9000] };
+  const lit = seed => {
+    let n = seed;
+    const random = () => (n = (n * 48271) % 2147483647) / 2147483647;
+    return createRound({ players: ['a', 'b'], starter: 'a', pace }, random);
+  };
+  const a = lit(1), b = lit(2);
+  assert.notDeepEqual(a.changes, b.changes);
+  assert.ok(a.changes.at(-1) >= BOMB_END_MS[1]);
+  const lengths = a.changes.map((at, i) => at - (a.changes[i - 1] ?? 0));
+  lengths.forEach((length, i) => {
+    const [min, max] = [pace.fastAt, pace.fastFor, pace.againFor][i % 3];
+    assert.ok(length >= min && length <= max, `length ${i}`);
+  });
+  assert.ok(new Set(lengths.filter((_, i) => i % 3 === 1)).size > 1, 'the fast phase is not always as long');
+  a.changes.slice(0, 6).forEach((at, i) => assert.equal(paceAt(a, at), ['fast', 'again', 'slow'][i % 3]));
+  // The same pace whatever the end time is.
+  const same = first => {
+    let i = 0;
+    return createRound({ players: ['a', 'b'], starter: 'a', pace }, () => (i++ ? 0.5 : first)).changes;
+  };
+  assert.deepEqual(same(0), same(0.99));
+  assert.throws(() => round([0, 0, 0], undefined, 'a', { ...PACE, againFor: [0, 0] }), TypeError);
+});
+
 test('explodes at the end time in any pace, on the holder', () => {
   const s = round([0, 0, 0], undefined, 'a', { fastAt: [90000, 90000], fastFor: [5000, 5000] });
   assert.equal(isExploded(s, 59999), false);

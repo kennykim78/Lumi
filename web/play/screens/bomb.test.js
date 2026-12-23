@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
-import { openBomb, countWord, DEMO_PACE, DEMO_LOOP_MS } from './bomb.js';
+import { openBomb, countWord, PACE } from './bomb.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -52,7 +52,9 @@ function open(t, { count = 4, ...options } = {}) {
   openBomb({
     shell, doc, pack, penaltyPack, players: NAMES.slice(0, count).map(name => ({ name })),
     random: () => R_END, now: () => clock, effects, storage: memory(), seed: 7,
-    onBack: () => backs.push(1), ...options,
+    onBack: () => backs.push(1),
+    /* The times of the drawing's demo, so the walks below can name the second. */
+    pace: { fastAt: [6000, 6000], fastFor: [4000, 4000], againFor: [6000, 6000] }, ...options,
   });
   const root = () => shell.root;
   const cls = name => root().all(n => n.className.split(' ').includes(name));
@@ -150,7 +152,7 @@ test('frame 20: the close-friend switch with the flag and its pack', t => {
 });
 
 test('frames 21-24: holder, question, the others, and the three paces of the demo script', t => {
-  assert.deepEqual([DEMO_PACE, DEMO_LOOP_MS], [{ fastAt: [6000, 6000], fastFor: [4000, 4000] }, 16000]);
+  assert.deepEqual(PACE, { fastAt: [4000, 9000], fastFor: [3000, 6000], againFor: [4000, 9000] });
   const s = open(t);
   begin(s);
   assert.equal(s.cls('tag--who')[0].getAttribute('aria-label'), '지우 님이 들고 있어요');
@@ -384,15 +386,15 @@ test('frame 29: one record per person, replay and another game', t => {
   assert.equal(s.heading(), '터지기 전에 넘기세요!');
 });
 
-test('frame 29 leads on to picking what to do when that game is there', t => {
-  let decided = 0;
-  const s = explode(t, { onDecide: () => decided++ });
+test("frame 29: the second button goes to the game list", t => {
+  let listed = 0;
+  const s = explode(t, { onOtherGame: () => listed++ });
   s.tap('벌칙 없이 결과를 볼게요');
   s.tap('내 궁합을 볼게요');
   s.tap('다음 장을 볼게요');
-  assert.ok(!s.text(s.shell.root).includes('다른 놀이를 고를게요'));
-  s.tap('이어서 할 일을 정할게요');
-  assert.equal(decided, 1);
+  assert.ok(!s.text(s.shell.root).includes('이어서 할 일을 정할게요'));
+  s.tap('다른 놀이를 고를게요');
+  assert.equal(listed, 1);
 });
 
 test('nothing passed: no made-up partner, the path card goes straight to the results', t => {

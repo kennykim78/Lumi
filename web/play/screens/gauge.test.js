@@ -286,6 +286,21 @@ test('with no ending: frame 117 speaks of the scale only; two players count turn
   assert.match(s.dom(), /지우 님 차례, 4판 가운데 1번째 판/);
 });
 
+test('frames 109 and 111: a guesser is counted among the guessers', () => {
+  for (const count of [4, 2]) {
+    const s = open({ count });
+    const tag = () => [s.cls('tag--who')[0].getAttribute('aria-label'), s.cls('tag--who')[0].children[1].textContent];
+    s.next();
+    receive(s, '지우');
+    s.next();
+    for (const [i, name] of NAMES.slice(1, count).entries()) {
+      receive(s, name);
+      assert.deepEqual(tag(), [`${name} 님 차례, ${count - 1}명 가운데 ${i + 1}번째`, `${i + 1} / ${count - 1}`]);
+      s.next();
+    }
+  }
+});
+
 test('back: a private screen to its handover, a result to the one before, and the game can be taken up again', () => {
   const RESUME = '하던 놀이를 이어서 할게요';
   const s = open();

@@ -45,7 +45,7 @@ async function serve(t) {
   throw new Error('dev-server did not start');
 }
 
-async function host(t, on) {
+async function host(t, on, prepare) {
   const base = await serve(t);
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
@@ -64,6 +64,7 @@ async function host(t, on) {
   const requests = [], errors = [];
   page.on('request', request => requests.push(new URL(request.url()).pathname));
   page.on('pageerror', error => errors.push(String(error)));
+  await prepare?.(page);
   await page.goto(`${base}/public/index.html#/party`);
   await page.click('[data-act="create"]');
   await page.waitForSelector('[data-act="openBoard"]');
@@ -684,5 +685,67 @@ test('flag on: a failed ending file is asked for again on the way back, and the 
   await tap(page, '내 궁합을 볼게요');
   assert.match(await heading(page), /님의 궁합$/);
   assert.equal(asked, 2);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: in a room of nine only the people picked play, in the order picked, to the shared ending', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  const others = ['서연', '현우', '민호', '유진', '태오', '하나', '재민', '수아'];
+  for (const [i, name] of others.entries()) await s.join(`199${i}-03-15`, name);
+  await s.roster(9);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await tap(page, '마음 눈금');
+  for (const name of ['민호', '지우', '수아']) await page.locator('.play-root button.name', { hasText: name }).click();
+  await tap(page, '이 3명으로 할게요');
+  await playOut(page);
+  await tap(page, '다음 장을 볼게요');
+  for (let n = 3; n <= 5; n++) await tap(page, '다음 장을 볼게요');
+  await tap(page, '결과를 한눈에 볼게요!');
+  await page.locator('.play-root .sum').waitFor();
+  const faces = (await page.locator('.play-root .whos button').allTextContents()).map(text => text.trim());
+  assert.deepEqual(faces, ['민호', '지우', '수아']);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the play module that failed to load once is loaded on a later poll and the button works', { skip }, async t => {
+  let cut = 0;
+  const cutOnce = page => page.route(url => url.pathname === '/web/play/open.js', route => (cut++ ? route.continue() : route.abort()));
+  const s = await host(t, true, cutOnce), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  assert.ok(cut >= 2, `asked ${cut} times`);
+  assert.deepEqual(s.errors, []);
+});
+
+/** From now on every look at the room answers that it has expired. */
+const expireRoom = page => page.route(url => url.pathname.endsWith('.php') && url.searchParams.get('action') === 'get',
+  route => route.fulfill({ status: 410, contentType: 'application/json', body: '{"error":"room_expired"}' }));
+const EXPIRED = '#app [role="alert"].form-note';
+
+test('flag on: a room that expires with no game running shows the expired room at once', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await expireRoom(page);
+  await page.locator(EXPIRED).waitFor();
+  assert.equal(await page.locator('.play-root').count(), 0);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: a room that expires does not end a running game; the expired room comes when the game is left', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '마음 눈금');
+  const answered = page.waitForResponse(response => response.status() === 410);
+  await expireRoom(page);
+  await answered;
+  await playOut(page); // to the game's end, well after the room has gone
+  assert.equal(await page.locator(EXPIRED).count(), 0);
+  for (let i = 0; i < 8 && !await page.locator(EXPIRED).count(); i++) {
+    await page.waitForTimeout(450);
+    await page.locator('.play-root .back').click();
+  }
+  await page.locator(EXPIRED).waitFor();
+  assert.equal(await page.locator('.play-root').count(), 0);
   assert.deepEqual(s.errors, []);
 });

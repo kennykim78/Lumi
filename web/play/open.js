@@ -49,6 +49,8 @@ const seatNames = (members, hostId) => toPartyRosterMembers(members, hostId).map
  */
 export function playEntry({ slot, room, flags, onInvite }) {
   let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;
+  // A game is on from its start until the list is back; `ended` waits for that (the room expired).
+  let running = false, ended = null;
   const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));
   const restore = () => {
     shown.forEach(node => { node.hidden = false; });
@@ -144,7 +146,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
     slot.appendChild(host);
     const current = shell = mountShell({
       host, backLabel: lobbyText(words)('back'),
-      onExit: () => { host.remove(); restore(); from.focus(); },
+      onExit: () => { host.remove(); restore(); running = false; if (ended) finish(); else from.focus(); },
     });
     current.onCleanup(() => host.remove());
     const arrive = fill(current, { id, people, list }, loaded);
@@ -201,11 +203,11 @@ export function playEntry({ slot, room, flags, onInvite }) {
     /* The bomb's sound switch outlives its instance, for as long as this play is up. */
     let bombMuted = false;
     /** The two seats the board ranks highest (players with a birthday only), or null. */
-    const bestPair = () => {
-      const known = people.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
+    const bestPair = playing => {
+      const known = playing.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
         .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));
       const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;
-      return top ? [top.aId, top.bId].map(memberId => people.findIndex(p => p.id === memberId)) : null;
+      return top ? [top.aId, top.bId].map(memberId => playing.findIndex(p => p.id === memberId)) : null;
     };
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own, uses = []) => setup => {
@@ -214,31 +216,39 @@ export function playEntry({ slot, room, flags, onInvite }) {
       const last = kept[openGame.name];
       if (last?.key === key && last.game.reopen()) {
         useSheet(last.sheet);
+        running = true;
         return;
       }
       last?.game.discard?.();
+      // Fewer seats than people ("who plays"): the game and its ending know only them, in the order picked.
+      const some = setup.order && setup.order.length < people.length ? setup.order : null;
+      const playing = some ? some.map(i => people[i]) : people;
+      const names = some ? some.map(i => list[i]) : list;
+      const order = some ? some.map((_, i) => i) : setup.order;
       let game = null, ending = {};
       if (canEnd()) {
-        const data = buildEnding({ room: { id }, players: people, date: todayISO(), packs: { board, fortune }, order: setup.order });
+        const data = buildEnding({ room: { id }, players: playing, date: todayISO(), packs: { board, fortune }, order });
         const shared = openEnding({
           shell: current, pack: endingPack, parts, ending: data, auto: false, again: { run: () => game.showStart() },
         });
         ending = {
           cards: shared.count,
-          pairTitle: seat => lobbyText(endingPack)('person.title', { name: list[seat].name }),
+          pairTitle: seat => lobbyText(endingPack)('person.title', { name: names[seat].name }),
           onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
           paint: shared.paint,
           tieLine: shared.tieLine,
+          bondLine: shared.bondLine,
           best: seat => data.people[seat].best?.seat ?? null,
           roles: data.people.map(person => person.role),
-          pair: bestPair(),
+          pair: bestPair(playing),
         };
       }
       game = openGame({
-        shell: current, players: list, order: setup.order, flags, ending,
+        shell: current, players: names, order, flags, ending,
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
       kept[openGame.name] = { key, game, sheet: gameSheetInUse() };
+      running = true;
     };
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.
@@ -246,7 +256,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const addGames = () => {
       if (bombPack) {
         games.bomb ??= play(openBomb, setup => ({
-          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),
+          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,
           muted: bombMuted, onMute: value => { bombMuted = value; },
         }), ['close']);
       }
@@ -291,7 +301,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
       addGames();
       if (Object.keys(games).length > had) lobby.refresh();
     };
-    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onReturn: askAgain });
+    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,
+      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });
     return arrive;
   }
 
@@ -301,5 +312,18 @@ export function playEntry({ slot, room, flags, onInvite }) {
     restore();
   }
 
-  return { entry, open, dispose };
+  function finish() {
+    const then = ended;
+    ended = null;
+    dispose();
+    then();
+  }
+  /** The room is gone: `then` runs now, or once the running game has been left. */
+  function end(then) {
+    if (disposed) return;
+    ended = then;
+    if (!shell || !running) finish();
+  }
+
+  return { entry, open, dispose, end };
 }

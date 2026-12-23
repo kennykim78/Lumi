@@ -91,7 +91,7 @@ test('frame 2: count limits per game', () => {
   assert.ok(seven.words(seven.card('눈치 한 장')).includes('5명까지 할 수 있어요'));
   assert.equal(open({ count: 6, flags: { v2PlayInvite: true } }).card('눈치 한 장').disabled, true);
   assert.equal(open({ count: 5 }).card('눈치 한 장').disabled, false);
-  assert.ok(open({ count: 9 }).cls('game').every(c => c.disabled));
+  assert.ok(open({ count: 9 }).cls('game').every(c => !c.disabled)); // nine or more pick who plays
 });
 
 test('a game that is not built has no card, so it cannot be started', () => {
@@ -235,4 +235,38 @@ test('no words in the screen module; every motion class of the art has a rule', 
     assert.match(css, new RegExp(`\\.play-root \\.${name}\\s*\\{[^}]*animation:`), name);
   }
   assert.match(css, /prefers-reduced-motion: reduce\)\s*\{[^}]*animation: none !important/);
+});
+
+test('nine or more: who plays is tapped in seat order for each game; eight or fewer stay as they were', () => {
+  const s = open({ count: 9 });
+  assert.equal(s.card('내 안의 마피아').disabled, false);
+  s.card('내 안의 마피아').click();
+  const cards = () => s.cls('name');
+  const confirm = () => s.cls('btn')[0];
+  const tap = i => cards()[i].click();
+  assert.equal(s.heading(), '누가 할까요?');
+  assert.equal(confirm().disabled, true);
+  [2, 0, 1].forEach(tap);
+  assert.equal(confirm().textContent, '1명을 더 골라 주세요');
+  tap(0); // taken out again, the numbers behind it move up
+  assert.deepEqual(s.words(cards()[1]).slice(1), ['2번']);
+  [0, 3, 4, 5, 6, 7].forEach(tap);
+  assert.equal(confirm().textContent, '이 8명으로 할게요');
+  assert.equal(cards()[8].disabled, true);
+  confirm().click();
+  assert.deepEqual(s.started[0].order, [2, 1, 0, 3, 4, 5, 6, 7]);
+
+  s.shell.show({ title: '', paint() {} });
+  const again = open({ count: 9 });
+  again.card('내 안의 마피아').click();
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => again.cls('name')[i].click());
+  again.back();
+  again.card('깜짝 상자').click();
+  assert.equal(again.cls('btn')[0].textContent, '2명을 빼 주세요');
+  assert.equal(again.cls('btn')[0].disabled, true);
+  assert.equal(again.cls('name')[8].disabled, true);
+
+  const eight = open({ count: 8 });
+  eight.card('내 안의 마피아').click();
+  assert.equal(eight.heading(), '앉은 순서대로 눌러 주세요');
 });

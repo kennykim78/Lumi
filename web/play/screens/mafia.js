@@ -35,7 +35,7 @@ const cardArt = cardBack().replace('width="66" height="88"', 'width="178" height
  * @param {() => void} [options.onBack] back on frame 30; without it the shell closes
  * @param {() => void} [options.onOtherGame] "another game" on frame 58; without it the shell closes
  * @param {object} [options.ending] the shared ending (job A6), all optional: cards, pairTitle(seat),
- *   pairLine(seat, other), onNext(seat, done, back), paint(box, seat, redo, mark), as in bomb.js
+ *   bondLine(seat, other), onNext(seat, done, back), paint(box, seat, redo, mark), as in bomb.js
  */
 export function openMafia({ shell, pack, parts, players, order = null, onBack = null, onOtherGame = null, ending = {},
   random = Math.random, storage, seed, doc = document }) {

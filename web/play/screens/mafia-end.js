@@ -70,7 +70,7 @@ export function openMafiaEnd(kit, state, { ending, onOtherGame }) {
         const text = n === 0 ? t('pair.trust', { name: name(other) }) : n === 1 ? t('pair.suspect.1', { name: name(other) })
           : t('pair.suspect', { name: name(other), n: n <= 10 ? t(`times.${n}`) : n });
         add(body, labelled(drawn('div', 'art', pairArt(faceName(seat), faceName(other))), t('art.pair', { a: name(seat), b: name(other) })),
-          head(text, ending.pairLine?.(seat, other) ?? t(cards > 1 ? 'pair.more' : 'pair.only')));
+          head(text, ending.bondLine?.(seat, other) ?? t(cards > 1 ? 'pair.more' : 'pair.only')));
         if (cards > 1) {
           add(body, add(labelled(el('div', 'dots'), t('pair.dots', { total: cards })),
             ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on'))));

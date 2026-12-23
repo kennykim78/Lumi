@@ -28,7 +28,7 @@ export function createGame({ players, questions, partners = {} }) {
 }
 
 function fresh(state) {
-  return { ...state, answer: null, guesses: {}, bets: {}, call: null, opened: 0 };
+  return { ...state, answer: null, guesses: {}, bets: {}, rests: [], call: null, opened: 0 };
 }
 
 export const isOver = state => state.log.length >= state.turns.length;
@@ -41,21 +41,30 @@ export function currentTurn(state) {
 
 const guessers = state => state.players.filter(id => id !== currentTurn(state).main);
 
-/** Whether this guesser bets on the partner: never the partner, never the main player. */
+/** The partner of this question, null once the partner rests: then there is no bet and no match reveal. */
+const partnerIn = state => {
+  const { partner } = currentTurn(state);
+  return state.rests.includes(partner) ? null : partner;
+};
+
+/** Whether this guesser bets on the partner: never the partner, never the main player, never a resting one. */
 export function canBet(state, player) {
   const turn = currentTurn(state);
-  return !!turn && turn.partner !== null && player !== turn.main && player !== turn.partner && state.players.includes(player);
+  return !!turn && partnerIn(state) !== null && !state.rests.includes(player) && player !== turn.main && player !== turn.partner && state.players.includes(player);
 }
 
-const done = (state, id) => Object.hasOwn(state.guesses, id) && (!canBet(state, id) || Object.hasOwn(state.bets, id));
+const done = (state, id) => state.rests.includes(id) || Object.hasOwn(state.guesses, id) && (!canBet(state, id) || Object.hasOwn(state.bets, id));
 
 /** 'hide' -> 'guess' -> 'counter' -> 'reveal', then the next turn or 'over'. */
 export function phase(state) {
   if (isOver(state)) return 'over';
   if (state.answer === null) return 'hide';
   if (guessers(state).some(id => !done(state, id))) return 'guess';
-  return state.call === null ? 'counter' : 'reveal';
+  return state.call === null && !noCall(state) ? 'counter' : 'reveal';
 }
+
+/** Two players and the friend rested: there is nothing to call, and nobody gets a point. */
+export const noCall = state => state.players.length === 2 && state.rests.length === 1;
 
 export function waiting(state) {
   switch (phase(state)) {
@@ -80,9 +89,17 @@ export function choose(state, option) {
 export function guess(state, player, option) {
   need(state, 'guess');
   if (!guessers(state).includes(player)) throw new TypeError('not a guesser this turn');
-  if (Object.hasOwn(state.guesses, player)) throw new Error('this player has already answered');
+  if (Object.hasOwn(state.guesses, player) || state.rests.includes(player)) throw new Error('this player has already answered');
   if (!isOption(option)) throw new TypeError('no such option');
   return { ...state, guesses: { ...state.guesses, [player]: option } };
+}
+
+/** A guesser rests for this question: no answer, no bet, no score. */
+export function rest(state, player) {
+  need(state, 'guess');
+  if (!guessers(state).includes(player)) throw new TypeError('not a guesser this turn');
+  if (done(state, player) || Object.hasOwn(state.guesses, player)) throw new Error('this player has already answered');
+  return { ...state, rests: [...state.rests, player] };
 }
 
 /** right: the player says the partner will be right. */
@@ -103,7 +120,8 @@ export function pick(state, call) {
 }
 
 /** The reveals of the current turn, in order. */
-export const steps = state => (currentTurn(state).partner === null ? ['answer', 'counter'] : ['answer', 'match', 'counter']);
+export const steps = state => (noCall(state) ? ['answer']
+  : partnerIn(state) === null ? ['answer', 'counter'] : ['answer', 'match', 'counter']);
 
 /** The reveals already open. */
 export const shown = state => (isOver(state) ? [] : steps(state).slice(0, state.opened));
@@ -111,11 +129,12 @@ export const shown = state => (isOver(state) ? [] : steps(state).slice(0, state.
 /** What the turn comes to, once the call is in. */
 export function outcome(state) {
   need(state, 'reveal');
-  const { main, partner, question } = currentTurn(state);
+  const { main, question } = currentTurn(state);
+  const partner = partnerIn(state);
   const { answer, guesses, bets, call } = state;
   const right = guessers(state).filter(id => guesses[id] === answer);
   const matched = partner === null ? null : right.includes(partner);
-  const winners = Object.keys(bets).map(key => state.players.find(id => String(id) === key))
+  const winners = partner === null ? [] : Object.keys(bets).map(key => state.players.find(id => String(id) === key))
     .filter(id => bets[id] === matched);
   const called = state.players.length === 2 ? call === (right.length === 1) : right.includes(call);
   const points = Object.fromEntries(state.players.map(id => [id, id === main
