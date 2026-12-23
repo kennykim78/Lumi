@@ -1,0 +1,84 @@
+// Real event handlers on a small DOM stand-in. Layout and animation are not checked here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { FakeNode, walk } from './boardQueueHarness.js';
+import { initI18n } from './i18nClient.js';
+import { _resetMemory, readAction } from './actionStore.js';
+import { stampOf } from './selfStamp.js';
+import { mountClassTalk } from './screens/v2-class-talk.js';
+import { AUTO_PART, classPackReady } from './classTalk.js';
+
+class Node extends FakeNode {
+  constructor(tag) { super(tag); this.value = ''; }
+  remove() {
+    if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+    this.parentNode = null;
+  }
+  appendChild(child) { child.remove?.(); return super.appendChild(child); }
+  append(...children) { for (const child of children) this.appendChild(child); }
+  matches(selector) { return selector.startsWith('.') ? this.className.split(' ').includes(selector.slice(1)) : this.tag === selector; }
+  querySelector(selector) { return walk(this).slice(1).find(node => node.matches?.(selector)) || null; }
+}
+
+const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const pack = disk('content/ko/_talk/class-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-23';
+const saved = () => readAction('work', when, null, stampOf(person, person.cal)).progress?.talk?.class;
+const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-action') === id);
+const words = root => walk(root).filter(node => node.tag !== 'style').map(node => node._text).join('\n');
+const press = (root, ...ids) => { for (const id of ids) { const node = act(root, id); assert.ok(node, id); node.click(); } };
+const settle = async (ms, t) => { for (let done = 0; done < ms; done += 20) { t.mock.timers.tick(20); await Promise.resolve(); await Promise.resolve(); } };
+
+async function env(locale = 'ko') {
+  installEnv();
+  document.createElement = tag => new Node(tag);
+  document.createElementNS = (_, tag) => new Node(tag);
+  _resetMemory();
+  await initI18n(locale);
+}
+const mount = () => mountClassTalk({ body: new Node('div'), person, when, pack, frame });
+
+test('the pack is complete and a missing line is noticed', () => {
+  assert.equal(classPackReady(pack), true);
+  assert.equal(classPackReady({ ...pack, 'line.2': '' }), false);
+});
+
+test('Vietnamese screens get no play', async () => {
+  await env('vi');
+  assert.equal(mount(), null);
+});
+
+test('two questions, the back of the book, then the page stays and there is no result', async t => {
+  await env(); const root = mount();
+  press(root, 'sleepy', 'write');
+  assert.ok(words(root).includes(pack['care.sleepy.reply']));
+  assert.ok(words(root).includes(pack['tool.question']));
+  assert.ok(words(root).includes('오늘의 책'));
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  press(root, 'part-2');
+  assert.equal(act(root, 'toolSkip'), undefined);
+  assert.ok(words(root).includes('책장이 넘어가고 있어요.'));
+  assert.equal(saved().pick, null);
+  await settle(2300, t);
+  assert.equal(saved().pick, 2);
+  for (const node of [root, mount()]) {
+    assert.ok(words(node).includes(pack['line.2']));
+    assert.ok(words(node).includes('뒤쪽에서 멈추었어요. 밑줄 친 문장이 보여요.'));
+    assert.equal(act(node, 'part-2').getAttribute('aria-pressed'), 'true');
+    assert.equal(act(node, 'part-0').disabled, true);
+    assert.equal(act(node, 'meaning'), undefined);
+  }
+});
+
+test('the second question can be skipped and "open it for me" shows the middle page at once', async t => {
+  await env(); const root = mount();
+  press(root, 'hard', 'skip');
+  assert.ok(words(root).includes('괜찮아요. 그럼 책을 같이 펼쳐 봐요.'));
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  press(root, 'toolSkip');
+  await settle(40, t);
+  assert.equal(saved().pick, AUTO_PART);
+  assert.ok(words(root).includes(pack['line.1']));
+});
