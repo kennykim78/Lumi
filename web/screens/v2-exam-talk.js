@@ -1,7 +1,7 @@
 // Exam chat with the pencil roll, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
 import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
-import { text, button, scoreBars, TALK_WOOD } from '../ui/talkQuestions.js';
+import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
 
@@ -33,7 +33,7 @@ function rollPose(ms, { target, travel, direction, edge }) {
 
 // Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.
 // The pencil and the desk are mixed from existing tokens; no new colours.
-const STYLES = `
+const STYLES = `${ART_ROCK}
 .talk-pencil { ${TALK_WOOD} --talk-body:var(--talk-obj-pencil); --talk-body-light:var(--talk-obj-pencil-light); --talk-body-dark:var(--talk-obj-pencil-dark); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--talk-obj-metal); --talk-lead:var(--talk-obj-lead); --talk-tip:var(--talk-obj-tip); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }
 .talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }
 .talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, var(--talk-obj-desk) 0 40px, var(--talk-obj-desk-line) 40px 41px); }
@@ -49,13 +49,10 @@ const STYLES = `
 .talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:2.125em; height:9.25em; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }
 .talk-pencil__dirs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr)); gap:8px; }
 .talk .talk-pencil__dirs .btn { padding-left:6px; padding-right:6px; }
-.talk-pencil__flat { display:flex; align-items:center; width:100%; min-width:0; min-height:58px; filter:drop-shadow(0 5px 5px var(--talk-shadow)); }
-.talk-pencil__flat i { flex:none; height:46px; }
-.talk-pencil__flat i:nth-of-type(1) { width:18px; border-radius:9px 0 0 9px; background:var(--talk-eraser); }
-.talk-pencil__flat i:nth-of-type(2) { width:12px; background:var(--talk-metal); }
-.talk-pencil__flat span { flex:1; min-width:0; min-height:46px; display:grid; place-items:center; padding:2px 6px; text-align:center; font-weight:600; color:var(--talk-ink); background:linear-gradient(180deg, var(--talk-body-light) 0 22%, var(--talk-body) 22% 78%, var(--talk-body-dark) 78%); }
-.talk-pencil__flat i:last-child { width:36px; background:linear-gradient(90deg, var(--talk-tip) 0 64%, var(--talk-lead) 64%); clip-path:polygon(0 0,100% 50%,0 100%); }
-@media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } .talk-pencil__flat i:last-child { width:26px; } }
+.talk-pencil__flat { position:relative; width:100%; min-width:0; }
+.talk-pencil__flat svg { display:block; width:100%; height:auto; }
+.talk-pencil__flat span { position:absolute; top:0; bottom:0; left:9.4%; right:12.5%; display:grid; place-items:center; text-align:center; font-weight:600; line-height:1.2; color:var(--talk-ink); }
+@media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } }
 `;
 
 const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
@@ -86,9 +83,9 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
   const faceName = n => copy(`face.${subject()}.${faceOf(n)}.name`);
 
   function art(n) {
-    const flat = styled(text('', 'talk-pencil talk-pencil__flat', 'div'));
+    const flat = styled(text('', 'talk-pencil talk-pencil__flat art-rock', 'div'));
     flat.setAttribute('role', 'img'); flat.setAttribute('aria-label', copy('faceLead', { face: faceName(n) }));
-    flat.append(document.createElement('i'), document.createElement('i'), text(faceName(n), '', 'span'), document.createElement('i'));
+    flat.append(pencilDrawing(), text(faceName(n), '', 'span'));
     return flat;
   }
 
