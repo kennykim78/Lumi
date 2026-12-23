@@ -1,0 +1,43 @@
+{
+ "base": "a1a21974",
+ "rows": {
+  "public/assets/base.css": {
+   "before": "ed32f02ec29f019e94a0b1f079c9233712ff49a3988c25d6edfd7d00bb605372",
+   "after": "53d39b33606815ee9837c1746bbb53374863774d6f55f7410ee1faec99b8d646",
+   "reverse": [
+    [
+     "}\n/* The later birth form carries the privacy link inside the dock, so the dock is one row taller. */\n.onboarding-profile:has(.onb-dock > a) {\n  padding-bottom: calc(180px + env(safe-area-inset-bottom));\n}\nbody:has([data-birth-later]) .tabbar {\n",
+     "}\nbody:has([data-birth-later]) .tabbar {\n"
+    ]
+   ]
+  },
+  "web/app.js": {
+   "before": "92e8ee72abec1f316dd03baec2f68389554d0819c7a6ab3c715b6e6ab0d36e1b",
+   "after": "70d2418e00e35f8a7ef9a8d60faf6f939732a6bc708273c75ff17bf32ed1859a",
+   "reverse": [
+    [
+     "  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n  if (edit) moduleEl.querySelector('[data-role=\"dock\"]').appendChild(privacy);\n\n",
+     "  );\n\n"
+    ]
+   ]
+  },
+  "web/screens/v2-today-talk.js": {
+   "before": "e55caf9bcc00806a242bc25dbd67b62f5e48c0bba947fcda6a19240db2bb8c07",
+   "after": "ba2e072d7feb11d53e0b365e8e008c320f55c060719f8ac6b32e01cacdb111e6",
+   "reverse": [
+    [
+     ".v2-talk__slot p { line-height:1.35; }\n.v2-talk .v2-talk__invite { display:flex; flex-direction:column; gap:10px; }\n.v2-talk__add-birth { display:flex; align-items:center; justify-content:center; min-height:50px; text-decoration:none; }\n",
+     ".v2-talk__slot p { line-height:1.35; }\n.v2-talk__empty { display:block; height:64px; border:1.5px dashed var(--mascot-moon-body); border-radius:10px; background:transparent; }\n.v2-talk .v2-talk__invite { display:flex; flex-direction:column; gap:10px; background:var(--situation-bored); }\n.v2-talk__add-birth { display:flex; align-items:center; justify-content:center; min-height:50px; text-decoration:none; }\n"
+    ],
+    [
+     ".v2-talk__slot[data-chosen=\"true\"] .v2-talk__bar-fill { outline:2px solid var(--color-accent-warm); outline-offset:1px; }\n.v2-talk__slot .v2-talk__bar-fill--blank { box-sizing:border-box; height:64%; border:2px dashed var(--color-border-strong); border-bottom:0; background:transparent; opacity:1; }\n.v2-talk .v2-talk__home { align-self:center; display:flex; align-items:center; color:var(--color-text-muted); }\n",
+     ".v2-talk__slot[data-chosen=\"true\"] .v2-talk__bar-fill { outline:2px solid var(--color-accent-warm); outline-offset:1px; }\n.v2-talk .v2-talk__home { align-self:center; display:flex; align-items:center; color:var(--color-text-muted); }\n"
+    ],
+    [
+     "      const column = line('', 'v2-talk__slot', 'div');\n      const track = line('', 'v2-talk__bar-track', 'div'); track.setAttribute('aria-hidden', 'true');\n      track.appendChild(line('', 'v2-talk__bar-fill v2-talk__bar-fill--blank', 'span'));\n      column.appendChild(track); column.appendChild(line(slotName(item.slot)));\n      row.appendChild(column);\n",
+     "      const column = line('', 'v2-talk__slot', 'div');\n      column.appendChild(line('', 'v2-talk__empty', 'span')); column.appendChild(line(slotName(item.slot)));\n      row.appendChild(column);\n"
+    ]
+   ]
+  }
+ }
+}

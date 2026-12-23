@@ -3,11 +3,13 @@
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeBirthlessForm } from './0550-birthless-form.mjs';
 
 export const mockRestoreHash = source => createHash('sha256').update(source).digest('hex');
 export const mockRestore = JSON.parse(readFileSync(new URL('./fixtures/0549-mock-restore.json', import.meta.url), 'utf8'));
 
 export function beforeMockRestore(file, source) {
+  source = beforeBirthlessForm(file, source); // 0550 (newer layer) is reversed first.
   const row = mockRestore.rows[file];
   if (!row || typeof source !== 'string') return source;
   let text = source.replaceAll('\r\n', '\n');
