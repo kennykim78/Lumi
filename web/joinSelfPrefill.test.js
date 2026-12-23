@@ -96,7 +96,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
         };
       }
     }, { own, ageConfirmed, block, key: KEY });
-    await context.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
+    await context.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), ageOneTap: false })); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors = [], hrefs = [];

@@ -53,7 +53,7 @@ async function withPage({ width = 390, height = 844, store = null }, run) {
     const context = await browser.newContext({ viewport: { width, height }, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce', serviceWorkers: 'block' });
     // store null = the flag is forced on (the screens stay in the code); store {} = the disk config as shipped.
     const seed = store || { 'lumi:flagOverrides': JSON.stringify({ introCards: true }) };
-    await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, seed);
+    await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), ageOneTap: false })); }, seed); // birth-form first visit
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));

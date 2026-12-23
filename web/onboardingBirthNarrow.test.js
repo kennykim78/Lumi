@@ -38,7 +38,7 @@ test('the birth date hint is not cut at 240px', { skip: SKIP, timeout: 120000 },
   try {
     for (const width of [240, 360]) {
       const ctx = await browser.newContext({ viewport: { width, height: 700 }, serviceWorkers: 'block' });
-      await ctx.addInitScript(() => localStorage.setItem('lumi:introSeen', '1'));
+      await ctx.addInitScript(() => { localStorage.setItem('lumi:introSeen', '1'); localStorage.setItem('lumi:flagOverrides', '{"ageOneTap":false}'); });
       const page = await ctx.newPage();
       await page.goto(`${base}/public/index.html#/`);
       await page.waitForSelector('.onb-birth > input');

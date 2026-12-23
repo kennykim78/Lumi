@@ -71,7 +71,7 @@ async function open(browser, base, { w, h }) {
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
     sessionStorage.setItem('__seeded', '1');
   }, FRESH);
-  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
+  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); localStorage.setItem('lumi:flagOverrides', '{"ageOneTap":false}'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -277,7 +277,7 @@ async function n6Round(browser, base) {
     window.addEventListener = (type, fn, o) => { if (type === 'resize') { window.__rs.live.add(fn); window.__rs.add += 1; } return a(type, fn, o); };
     window.removeEventListener = (type, fn, o) => { if (type === 'resize') { window.__rs.live.delete(fn); window.__rs.del += 1; } return r(type, fn, o); };
   });
-  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
+  await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); localStorage.setItem('lumi:flagOverrides', '{"ageOneTap":false}'); } catch { /* 저장 불가 시험 */ } }); // 첫 소개 3장은 introCards.test.js 가 본다
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];

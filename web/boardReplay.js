@@ -176,7 +176,7 @@ export function createHistoryEntry(t) {
 }
 
 /**
- * 홈 배치 — 인사 머리 아래 · 케미 보드 위(본문 묶음의 첫 자식 · 19f 다시 열기 행과 같은 자리).
+ * 홈 배치 — 케미 보드(모임 궁합) 바로 아래(본문 묶음의 둘째 자식 · 19f 다시 열기 행보다 위). 큰 칸 위에는 인사만.
  * @param {{firstElementChild?: {children: ArrayLike<any>}|null}} container 홈 컨테이너(mountHome 뒤)
  * @param {{nodeType?: number, style?: object}|null} node
  * @returns {boolean} 끼웠는가
@@ -186,7 +186,7 @@ export function placeReplayRow(container, node) {
   const body = container && container.firstElementChild && container.firstElementChild.children[1];
   if (!body) return false;
   if (node.style) node.style.margin = '0';
-  body.insertBefore(node, body.firstElementChild);
+  body.insertBefore(node, body.children[1] || null);
   return true;
 }
 

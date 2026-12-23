@@ -373,13 +373,13 @@ test('R15 ★진입 = 사람 탭 머리 「지난 모임 ›」(0421 §3 항 5 �
   assert.match(app, /createHistoryEntry\(t\)/, '사람 탭 머리 배선이 없다');
   assert.match(read('web/boardReplay.js'), /setAttribute\('href', '#\/history'\)/, '진입 링크가 목록 라우트로 안 간다');
 });
-test('R16 ★홈 배치 · 사람 탭 머리 배치 도우미 — 인사 머리 아래(본문 묶음 첫 자식) · 「+」 왼쪽 같은 줄 묶음 · 노드가 없으면 아무 일 없음', () => {
+test('R16 ★홈 배치 · 사람 탭 머리 배치 도우미 — 모임 궁합 바로 아래(본문 묶음 둘째 자식) · 「+」 왼쪽 같은 줄 묶음 · 노드가 없으면 아무 일 없음', () => {
   const inserted = [];
-  const body = { insertBefore: (n, ref) => inserted.push([n, ref]), firstElementChild: 'FIRST' };
+  const body = { insertBefore: (n, ref) => inserted.push([n, ref]), children: ['HERO', 'SECOND'] };
   const container = { firstElementChild: { children: [{}, body] } };
   const node = { nodeType: 1, style: {} };
   assert.equal(R.placeReplayRow(container, node), true);
-  assert.deepEqual(inserted, [[node, 'FIRST']]);
+  assert.deepEqual(inserted, [[node, 'SECOND']]);
   assert.equal(R.placeReplayRow(container, null), false);
   assert.equal(R.placeReplayRow({ firstElementChild: null }, node), false);
   assert.equal(inserted.length, 1);

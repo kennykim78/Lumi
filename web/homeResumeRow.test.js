@@ -2,7 +2,7 @@
  * 홈 2a 의 19f 「이어서 보기」 행 — 판정 `0366 §18-4 RO` (판 `2a-2` · 근거 09장 §2-f 이동 ④ · 10장 방 포인터 행 · OPEN-1 (165)).
  *
  * 브라우저(playwright · 목 백엔드 · 없으면 건너뜀 · 날짜 = 실제 · 이름 · 생일 · anonId 고정 · 고정 상태 변수 목록 = 아래 STATE_FIXED):
- *   H1 ★켬 ∧ 살아 있는 포인터 → 홈에 [data-role=resume] 정확히 1 · 인사 머리 바로 다음 · 케미 보드 바로 앞 · href = roomHashOf(포인터) ·
+ *   H1 ★켬 ∧ 살아 있는 포인터 → 홈에 [data-role=resume] 정확히 1 · 케미 보드 바로 다음 · 작은 칸 앞(Duet 12/23) · href = roomHashOf(포인터) ·
  *      행 안 글자 = v2room.resumeQ + v2room.resumeCta 뿐(상대 이름 · 방 번호 · 남은 시간 0 — 포인터 코드/날짜가 문서에 0).
  *   H2 ★ⓐ 꺼짐 또는 포인터 0 또는 만료 또는 VN → 행 0 · #app 바이트 = 「꺼짐 · 포인터 없음」 판과 같음.
  *   H3 ★ⓒ 360 · 430 실렌더(N=3 같음) — 행 아래 끝 < 첫 화면 끝 · 행 높이 · 행 아래 형제가 밀린 거리 = 판 96 ± 2 · 행이 없는 쪽의 모든 형제는 x · 폭 · 높이 같음.
@@ -108,30 +108,28 @@ async function apiRoom(base) {
   return { roomId: c.roomId, day };
 }
 
-test('H1 ★켬 ∧ 살아 있는 포인터 = 행 1 · 인사 머리 다음 · 케미 보드 앞 · href = 방 주소 · 상대 정보 글자 0', OPTS, () => withEnv(async () => {
+test('H1 ★켬 ∧ 살아 있는 포인터 = 행 1 · 케미 보드 바로 다음 · 작은 칸 앞 · href = 방 주소 · 상대 정보 글자 0', OPTS, () => withEnv(async () => {
   const d = await device({ ...ON, ...ptr('abc') });
   try {
     await openHome(d);
     assert.equal(await rowCount(d), 1, '★홈에 다시 열기 행이 정확히 1 이 아니다');
     const at = await d.page.evaluate(() => {
       const row = document.querySelector('[data-role="resume"]');
-      /* 행은 본문 묶음(패딩 · 간격 26)의 첫 자식 — 그 묶음 바로 앞 형제가 인사 머리(워드마크 줄). */
+      /* 행은 본문 묶음의 둘째 자식 — 앞 형제는 케미 보드 하나, 그 묶음 바로 앞 형제가 인사 머리(워드마크 줄). */
       const head = row.parentElement.previousElementSibling;
-      const next = row.nextElementSibling;
+      const prev = row.previousElementSibling;
       return {
-        prevIsHeader: row.previousElementSibling === null && !!head && !head.querySelector('[data-act]') && head.textContent.includes('ye'),
-        nextHasBoard: !!next && !!next.querySelector('[data-act="createRoom"]'),
+        prevIsBoard: !!prev && !!prev.querySelector('[data-act="createRoom"]'),
+        onlyBoardAbove: !!prev && prev.previousElementSibling === null && !!head && !head.querySelector('[data-act]') && head.textContent.includes('ye'),
         beforeTiles: !!(row.compareDocumentPosition(document.querySelector('[data-act="category"]')) & Node.DOCUMENT_POSITION_FOLLOWING),
-        beforeBoardBtn: !!(row.compareDocumentPosition(document.querySelector('[data-act="createRoom"]')) & Node.DOCUMENT_POSITION_FOLLOWING),
         text: row.textContent,
         html: row.outerHTML,
         href: row.querySelector('a').getAttribute('href'),
       };
     });
-    assert.equal(at.beforeBoardBtn, true, '★행이 케미 보드 뒤에 섰다');
     assert.equal(at.beforeTiles, true, '★행이 상황 타일 뒤에 섰다');
-    assert.equal(at.nextHasBoard, true, '★행 바로 다음 형제가 케미 보드가 아니다');
-    assert.equal(at.prevIsHeader, true, '★행 바로 앞 형제가 인사 머리가 아니다');
+    assert.equal(at.prevIsBoard, true, '★행 바로 앞 형제가 케미 보드가 아니다');
+    assert.equal(at.onlyBoardAbove, true, '★케미 보드 위에 인사 머리 말고 다른 것이 있다');
     assert.equal(at.href, '#/v2/room?id=abc', `★href 가 roomHashOf(포인터) 가 아니다: ${at.href}`);
     assert.equal(at.text, KO.v2room.resumeQ + KO.v2room.resumeCta, `★행 글자가 새 글자를 든다: ${at.text}`);
     for (const leak of [PTR_CODE, '2026-10-23', 'abc']) {
@@ -213,7 +211,8 @@ test('H3 ★ⓒ 360 · 430 — 행 아래 끝 < 첫 화면 끝 · 행 아래 형
     tc.diagnostic(`${w}x${h} 행 y ${yes.row.y}..${rowBottom} (높이 ${yes.row.h}) · 첫 화면 끝 ${yes.vh} · 형제 민 거리 ${J(deltas)} · 행 쪽 ${yes.bodyKids} / 없는 쪽 ${no.bodyKids}`);
     assert.ok(rowBottom < yes.vh, `★${w} 행 아래 끝(${rowBottom})이 첫 화면 끝(${yes.vh}) 밖`);
     assert.ok(Math.abs(yes.row.h - 70) <= 2, `★${w} 행 높이 ${yes.row.h} ≠ 판 70 ± 2`);
-    for (const dlt of deltas) assert.ok(Math.abs(dlt - 96) <= 2, `★${w} 행 아래 형제 민 거리 ${dlt} ≠ 판 96 ± 2`);
+    assert.equal(deltas[0], 0, `★${w} 행 위의 케미 보드가 밀렸다`);
+    for (const dlt of deltas.slice(1)) assert.ok(Math.abs(dlt - 94) <= 2, `★${w} 행 아래 형제 민 거리 ${dlt} ≠ 판 94 ± 2(행 70 + 간격 24)`);
     yes.kids.forEach((k, i) => {
       assert.equal(k.x, no.kids[i].x, `★${w} 형제 ${i} x 달라짐`);
       assert.equal(k.w, no.kids[i].w, `★${w} 형제 ${i} 폭 달라짐`);

@@ -92,6 +92,7 @@ import { mountCurious } from './screens/curious-result.js';
 // R3 step4 — 온보딩(컴프 4b) 바인드 모듈. host(renderOnboardingProfile)가 컨트롤·값·13+ 게이트를
 //   소유하고, 모듈은 마크업+data-act(display 행 + › 편집) 배선만.
 import { mountOnboarding } from './screens/onboarding.js';
+import { mountAgeOne } from './screens/ageOne.js';
 import { showIntro, introSeen } from './screens/intro.js';
 // R3 step4 — 진입 폼(컴프 8c/8c2/8d/room-create) 바인드 모듈. 라우터가 mount + 핸들러 주입.
 import { mountDatingEntry } from './screens/dating-entry.js';
@@ -210,6 +211,7 @@ import { clearPartnerHours } from './partnerHour.js';
 import { clearCallNames } from './callName.js';
 /* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */
 import { clearActions, readAction } from './actionStore.js';
+import { todayContinueState } from './todayTalk.js';
 import { clearPlans } from './planStore.js';
 /* ★v2 궁합 면 상대 보기 왕복의 연 자리(상대 칸 값 = 제3자 생일 · 메모리) — 삭제가 같이 놓는다(0334 B4). */
 import { dropCoupleScene, holdCoupleScene } from './v2CoupleHold.js';
@@ -824,6 +826,17 @@ function homeTodayDone() {
   }
 }
 
+/**
+ * 새 홈 「이어서 하기」 — 그날 오늘의 운을 하다가 멈춘 상태의 키(home.cont.*). 시작 전이거나 결과를 봤으면 null. 읽기만.
+ */
+function homeTodayContinue() {
+  try {
+    return todayContinueState(readAction('today', todayStr()));
+  } catch {
+    return null;
+  }
+}
+
 /** RC42 시안 — 홈 「오늘 내 운」 한 줄의 밴드. 입력은 오늘 면(renderV2TodayStepsRoute)과 같다. 생일이 없거나 못 읽으면 null(줄 없음). */
 function homeTodayLine(fortunePack) {
   try {
@@ -878,10 +891,10 @@ function renderHome() {
   const people = listPeople();
   const self = getSelfPerson();
   const warm = people.length >= 2 && !!self;
-  // 플래그 v2Category4 — 아래 네 칸을 네 분류(오늘의 운 · 회사와 학교 · 한 사람 · 모임)로. 꺼지면 앞 판 그대로.
+  // 플래그 v2Category4 — 새 홈: 모임 궁합 큰 칸 + 작은 칸 셋(오늘의 운 · 회사와 학교 · 한 사람 궁합). 꺼지면 앞 판 그대로.
   const fourCategories = flag('v2Category4') === true;
   const categoryTiles = fourCategories
-    ? ['bored', 'work', 'date', 'party']
+    ? ['bored', 'work', 'date']
     : SITUATIONS.filter((s) => s.situation !== 'party').map((s) => s.situation);
 
   const greetingText = () => {
@@ -947,6 +960,8 @@ function renderHome() {
         resumeRow: homeResumeRow(),
         // RC38-UX 25b: 「오늘」 타일 봤음 표시 — 그날 장면 진행값 step 4(새 저장 0).
         todayDone: homeTodayDone(),
+        // 하던 오늘의 운이 있으면 그 칸 안에 상태와 「이어서 하기」(새 홈).
+        todayContinue: homeTodayContinue(),
         // RC42 시안: 인사 아래 「오늘 내 운」 한 줄(누르는 자리 아님).
         todayLine: homeTodayLine(fortunePack),
       },
@@ -992,7 +1007,7 @@ function renderHome() {
         },
       }
     );
-    // R6c(플래그 boardReplay · 기본 꺼짐) — 다음날이면 인사 머리 아래 · 케미 보드 위에 Replay 카드 1장(마운트 뒤 끼움 — 홈 마크업 바이트 불변).
+    // R6c(플래그 boardReplay · 기본 꺼짐) — 다음날이면 케미 보드 바로 아래에 Replay 카드 1장(마운트 뒤 끼움 — 홈 마크업 바이트 불변).
     if (flag('boardReplay')) placeReplayRow(moduleEl, buildReplayRow());
   };
 
@@ -8757,7 +8772,28 @@ async function runOnboarding(root) {
   const minAge = await getMinAge(getCountry());
   await showSplash(root);
   if (flag('introCards') && !introSeen()) await showIntro(root); // 첫 소개 3장(한 번만 · 건너뛰기) — 생일·나이 순서는 뒤 그대로
-  await new Promise((resolve) => renderOnboardingProfile(root, minAge, resolve));
+  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.
+  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;
+  await new Promise((resolve) => (oneTap ? renderAgeOne : renderOnboardingProfile)(root, minAge, resolve));
+}
+
+function renderAgeOne(root, minAge, onDone) {
+  mountAgeOne(root, {
+    minAge,
+    logo: () => yeonaWordmark(),
+    art: {
+      ask: () => [Mascot({ kind: 'sun', size: 84 }), Mascot({ kind: 'cloud', size: 70 })],
+      no: () => [Mascot({ kind: 'moon', size: 96 })],
+    },
+  }, {
+    onYes: () => { confirmAge(); onDone(); },
+    // Routing is not active yet, so the policy opens in place and its back link returns here.
+    onPrivacy: (back) => {
+      const page = renderPrivacyPolicy();
+      page.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); back(); });
+      root.replaceChildren(page);
+    },
+  });
 }
 
 /**

@@ -98,6 +98,23 @@ export function restoreTalk(saved, record, tone, timeline) {
   return result;
 }
 
+/**
+ * Where today's reading stopped, for the home tile: 'twoCards' | 'oneCard' | 'result' | 'partway', or null when
+ * nothing was started or the result was already seen. Reads the day's record only.
+ */
+export function todayContinueState(record) {
+  if (!record || record.progress?.step === 4) return null;
+  const talk = record.talk && typeof record.talk === 'object' ? record.talk : null;
+  const left = chosen => (chosen === 1 ? 'twoCards' : chosen === 2 ? 'oneCard' : 'partway');
+  if (record.picks) {
+    if (talk?.step !== 'read') return 'partway';
+    return talk.card === 2 ? 'result' : talk.card === 1 ? 'oneCard' : 'twoCards';
+  }
+  const chosen = new Set([...(record.selection?.slots || []), ...(Array.isArray(talk?.staged) ? talk.staged : [])]).size;
+  if (chosen) return left(chosen);
+  return talk?.step || record.tool?.opened || Number(record.progress?.step) > 1 ? 'partway' : null;
+}
+
 export function todayToolOpened(record, id) {
   return Boolean(id && record.tool?.id === id && record.tool.opened === true);
 }

@@ -30,7 +30,7 @@ async function openJoin(t, lang) {
     try { return route.fulfill({ body: readFileSync(file), contentType: MIME[extname(file)] || 'application/octet-stream' }); }
     catch { return route.fulfill({ status: 404, body: '' }); }
   });
-  await context.addInitScript((l) => { localStorage.setItem('lumi:lang', l); }, lang);
+  await context.addInitScript((l) => { localStorage.setItem('lumi:lang', l); localStorage.setItem('lumi:flagOverrides', '{"ageOneTap":false}'); }, lang); // birth-form first visit (age tap has its own test)
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   await page.goto('http://yeona.test/public/join.html?room=r1');

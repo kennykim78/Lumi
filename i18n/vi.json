@@ -9,6 +9,20 @@
     "splashTagline": "Hôm nay hợp với ai nhất?"
   },
   "me": "Tôi",
+  "ageOne": {
+    "title": "Trước khi bắt đầu, hãy xác nhận độ tuổi",
+    "intro": "Bạn có thể xem độ hợp của cả nhóm cùng bạn bè, hoặc xem vận hôm nay một mình. Chỉ cần nhập ngày sinh khi cần.",
+    "question": "Bạn đã đủ {age} tuổi chưa?",
+    "rule": "Yeona dành cho người từ {age} tuổi trở lên.",
+    "yes": "Rồi, mình đã đủ {age} tuổi",
+    "no": "Chưa, mình chưa đủ tuổi",
+    "saved": "Câu trả lời chỉ được lưu trên thiết bị này.",
+    "privacy": "Xem chính sách quyền riêng tư",
+    "noTitle": "Hẹn gặp lại khi bạn lớn hơn",
+    "noBody": "Yeona dành cho người từ {age} tuổi trở lên. Khi đủ {age} tuổi, hãy quay lại bất cứ lúc nào.",
+    "noAsk": "Bạn bấm nhầm?",
+    "noBack": "Quay lại màn hình trước"
+  },
   "onboarding": {
     "title": "Nhập ngày sinh của bạn",
     "nameLabel": "Tên",
@@ -123,6 +137,16 @@
       "work": "Cuộc họp"
     },
     "todayDone": "Đã xem hôm nay",
+    "tilesName": "Vận của riêng bạn và độ hợp hai người",
+    "emptyPeople": "Bạn chưa lưu ai.\nLưu từ 2 người trở lên để xem bảng xếp hạng độ hợp mỗi ngày.",
+    "emptyPeopleNeedsBirth": "Nhập ngày sinh của bạn rồi lưu từ 2 người trở lên để xem bảng xếp hạng độ hợp mỗi ngày.",
+    "cont": {
+      "action": "Xem tiếp",
+      "twoCards": "Còn hai lá bài",
+      "oneCard": "Còn một lá bài",
+      "result": "Chỉ còn phần kết quả",
+      "partway": "Bạn đang xem dở"
+    },
     "recentSection": "Buổi gặp trước",
     "savedSection": "Người đã lưu",
     "emptyRecent": "Kết thúc buổi gặp, ghi chép sẽ lưu ở đây",

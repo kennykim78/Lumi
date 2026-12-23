@@ -33,6 +33,7 @@ window.ready = true;
 async function open(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: 740 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem('lumi:flagOverrides', '{"ageOneTap":false}')); // birth-form first visit
   await page.addInitScript(() => {
     const RealDate = Date;
     globalThis.Date = class extends RealDate {

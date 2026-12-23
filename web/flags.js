@@ -66,6 +66,8 @@ const DEFAULT_FLAGS = Object.freeze({
   /* 12/15 design_1215(Kenny 답 · 총괄 12/15 09:0x) — 홈 아래 네 칸을 네 분류(오늘의 운 · 회사와 학교 · 한 사람 궁합 · 모임 궁합)로
    *   바꾸고 회사 입구를 「오늘의 서랍 열기」로 그린다. 코드 기본 false · kr/vn 설정 false. 꺼지면 앞 판 글자 그대로. */
   v2Category4: false,
+  // First visit = one age question, then home (no birth form). Off = the birth form as before.
+  ageOneTap: false,
   v2EntryScreens: false,
   v2TodayTalk: false,
   // F1/F2 stay dark in every locale; only the solo Korean friend face can mount.

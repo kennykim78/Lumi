@@ -15,12 +15,19 @@ test('v2Category4 는 코드 기본값과 vn 에서 꺼짐 · kr 만 켜짐 (Ken
   }
 });
 
-test('홈 — 켜면 네 분류 이름과 안내를 쓰고, 안 켜면 앞 판 이름을 쓴다', () => {
-  const tiles = ['bored', 'work', 'date', 'party'];
+test('홈 — 켜면 모임 궁합 큰 칸과 작은 칸 셋, 안 켜면 앞 판', () => {
+  const tiles = ['bored', 'work', 'date'];
   const on = homeHtml({ categoryTiles: tiles, fourCategories: true });
   for (const s of tiles) assert.ok(on.includes('home.four.' + s), s);
-  assert.ok(on.includes('data-copy-help="home.fourHelp"'));
+  assert.ok(!on.includes('home.four.party'), 'no duplicate tile');
+  assert.ok(!on.includes('home.categoryQuestion') && !on.includes('home.fourHelp'));
+  assert.ok(on.includes('role="group" aria-label="home.tilesName"'));
+  assert.ok(on.indexOf('data-act="createRoom"') < on.indexOf('data-act="category"'));
   assert.ok(!on.includes('home.tile.'));
+  assert.ok(!on.includes('todayContinue'));
+  const going = homeHtml({ categoryTiles: tiles, fourCategories: true, todayContinue: 'twoCards', todayDone: true });
+  assert.ok(going.includes('home.cont.twoCards') && going.includes('home.cont.action') && !going.includes('home.todayDone'));
+  assert.ok(homeHtml({ categoryTiles: tiles, fourCategories: true, coldNeedsSelf: true }).includes('home.emptyPeopleNeedsBirth'));
 
   const off = homeHtml({ categoryTiles: ['bored', 'bond', 'date', 'work'] });
   assert.ok(off.includes('home.tile.bond'));
