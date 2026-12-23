@@ -102,7 +102,7 @@ test('B2 2-7 짝 합류 이름은 선택 표시와 자연스러운 예시', asyn
     const {guestJoinView} = await import('/web/screens/v2-room-view.js');
     const {birthErrorLabels} = await import('/web/ui/birthField.js');
     const {t} = await import('/web/i18nClient.js');
-    const view = guestJoinView({hostName:'지수',today:'2026-11-27',pickerLabels:birthErrorLabels(t,{selfMinAge:()=>13}),onJoin(){}});
+    const view = guestJoinView({hostName:'지수',today:'2026-11-27',pickerLabels:birthErrorLabels(t,{selfMinAge:()=>15}),onJoin(){}});
     return {label:view.el.querySelector('#v2r-guest-name').getAttribute('aria-label'),hint:view.el.querySelector('#v2r-guest-name').placeholder};
   });
   assert.match(r.label,/선택/); assert.equal(r.hint,'예) 민아');
@@ -119,9 +119,9 @@ test('B2 2-4 미달 입력은 disabled, 연 선택은 빈칸 아님, 고치면 �
   assert.equal(await birth.inputValue(),'2019.01.01');
   await evidence(page,'under-age');
   await birth.fill('20140101'); assert.equal(await go.isDisabled(),true);
-  assert.match(await page.locator('#app').innerText(),/13세/);
-  await birth.fill('20131128'); assert.equal(await go.isDisabled(),true);
-  await birth.fill('20131127'); assert.equal(await go.isDisabled(),false);
+  assert.match(await page.locator('#app').innerText(),/15세/);
+  await birth.fill('20111128'); assert.equal(await go.isDisabled(),true);
+  await birth.fill('20111127'); assert.equal(await go.isDisabled(),false);
   await birth.fill('19910302'); assert.equal(await go.isDisabled(),false);
 });
 test('B2 1-1 6자리 입력 오류는 4자리 연도와 8자리 예시', async t => {

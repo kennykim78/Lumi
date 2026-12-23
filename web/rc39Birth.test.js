@@ -24,7 +24,7 @@ window.mount = async (lang, cal = 'solar') => {
   const calendar = {table:L.lunarTableFor('KR'), lunar:L, cal, labels:{
     group:t('onboarding.calendarGroup'), solar:t('onboarding.calendarSolar'), lunar:t('onboarding.calendarLunar'),
     lunarInvalid:t('onboarding.lunarInvalid'), lunarOutOfRange:t('onboarding.lunarOutOfRange')}};
-  window.form = mountOnboarding(document.querySelector('#root'), {minAge:13, calendar});
+  window.form = mountOnboarding(document.querySelector('#root'), {minAge:15, calendar});
   await document.fonts.ready;
 };
 window.ready = true;

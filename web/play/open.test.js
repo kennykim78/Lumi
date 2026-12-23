@@ -7,6 +7,19 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
+// The shell drops a tap that follows another on the same spot within 350 ms, so scripted taps keep a human pace.
+function paceTaps(page) {
+  const press = page.click.bind(page);
+  page.click = async (...args) => { await page.waitForTimeout(360); return press(...args); };
+  const proto = Object.getPrototypeOf(page.locator('body'));
+  if (proto.paced) return;
+  const click = proto.click;
+  proto.paced = true;
+  proto.click = async function (...args) {
+    await this.page().waitForTimeout(360);
+    return click.apply(this, args);
+  };
+}
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 let chromium = null;
 // PLAY_BROWSER=webkit runs the same walk on the iPhone engine.
@@ -46,6 +59,7 @@ async function host(t, on) {
     localStorage.setItem('lumi:selfGender', 'male');
   }, JSON.stringify({ v2Play: on }));
   const page = await context.newPage();
+  paceTaps(page);
   page.setDefaultTimeout(15000);
   const requests = [], errors = [];
   page.on('request', request => requests.push(new URL(request.url()).pathname));
@@ -486,6 +500,134 @@ test('flag on: a paused game is still there after Back to the list', { skip }, a
   await tap(s.page, '눈치 한 장');
   await again.click();
   assert.equal(await s.page.locator('.play-root h3').textContent(), turn);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: a lost network shows no banner over a running game; the room shows it after leaving', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  let failed = 0;
+  await page.route(url => url.pathname.endsWith('/api/room.php') && url.searchParams.get('action') === 'get',
+    route => { failed++; return route.abort(); });
+  // The poller backs off after each failure; the banner shows from the third one.
+  for (let i = 0; i < 240 && failed < 4; i++) await page.waitForTimeout(250);
+  assert.ok(failed >= 4, `polls failed: ${failed}`);
+  assert.equal(await page.locator('.conn-banner').isVisible(), false);
+  await page.click('.play-root .back');
+  await page.waitForSelector('.play-root', { state: 'detached' });
+  assert.equal(await page.locator('.conn-banner').isVisible(), true);
+});
+
+/** How many times each play sheet was asked for, with the first `fail` of one sheet cut. */
+async function sheetsOf(s, cut, fail = 1) {
+  const asked = {};
+  await s.page.route('**/assets/play*.css', route => {
+    const name = new URL(route.request().url()).pathname.split('/').pop();
+    asked[name] = (asked[name] ?? 0) + 1;
+    if (name !== cut || asked[name] > fail) return route.continue();
+    return fail === Infinity ? undefined : route.abort();
+  });
+  return asked;
+}
+const applied = page => page.evaluate(() => [...document.querySelectorAll('link[data-play-style]')]
+  .filter(link => link.sheet).map(link => link.getAttribute('data-play-style')));
+
+test('flag on: a sheet that failed is asked for again, and every game sheet is there before its game', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  const asked = await sheetsOf(s, 'play.css');
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await sit(page, '내마음 폭탄');
+  await page.waitForFunction(() => document.querySelector('link[data-play-style="play.css"]')?.sheet);
+  assert.equal(asked['play.css'], 2);
+  const sheets = await applied(page);
+  assert.equal(sheets.length, 10);
+  // The retried base sheet still comes before the sheets that override it.
+  assert.deepEqual(sheets.slice(0, 3), ['play-tokens.css', 'play.css', 'play-bomb.css']);
+  // Downloaded is not applied: of the game sheets only the one on screen is switched on.
+  const on = () => page.evaluate(() => [...document.querySelectorAll('link[data-play-style]')]
+    .filter(link => !link.media).map(link => link.getAttribute('data-play-style')));
+  assert.deepEqual(await on(), ['play-tokens.css', 'play.css', 'play-bomb.css']);
+  await tap(page, '지우 님부터 시작');
+  await page.click('.play-root .back');
+  await page.click('.play-root .back');
+  await tap(page, '눈치 한 장'); // the seats chosen for the bomb are kept
+  await page.waitForFunction(() => document.querySelector('link[data-play-style="play-bomb.css"]').media);
+  assert.deepEqual(await on(), ['play-tokens.css', 'play.css', 'play-nunchi.css']);
+  // A paused game gets its own sheet back.
+  await page.click('.play-root .back');
+  await tap(page, '내마음 폭탄');
+  await page.locator('.play-root button', { hasText: '하던 놀이를 이어서 할게요' }).click();
+  assert.deepEqual(await on(), ['play-tokens.css', 'play.css', 'play-bomb.css']);
+});
+
+test('flag on: a sheet that never answers does not keep the list away', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await sheetsOf(s, 'play-box.css', Infinity);
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor({ timeout: 8000 });
+});
+
+test('flag on: people with the same name are told apart, through one secret game to its end', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '지우'); // the host is 지우 too
+  await s.join('1990-08-21', '');
+  await s.join('1992-11-02', '');
+  await s.roster(4);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await tap(page, '마음 눈금');
+  const names = (await page.locator('.play-root button.name').allTextContents()).map(text => text.trim());
+  assert.equal(new Set(names).size, 4, names.join(', '));
+  assert.ok(names.some(name => name.includes('지우 1')) && names.some(name => name.includes('지우 2')), names.join(', '));
+  for (let i = 0; i < 4; i++) await page.locator('.play-root button.name').nth(i).click();
+  await tap(page, '이 순서가 맞아요');
+  await playOut(page);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: a double tap on the pass page does not play the turn unseen', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '마음 눈금');
+  const handing = page.locator('.play-root .art.m-hide');
+  for (let i = 0; i < 4 && !await handing.count(); i++) {
+    await page.waitForTimeout(450);
+    await page.locator('.play-root .foot .btn').click();
+  }
+  await handing.waitFor();
+  await page.waitForTimeout(450);
+  const box = await page.locator('.play-root .foot .btn').boundingBox();
+  const at = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.click(...at);
+  await page.waitForTimeout(120);
+  await page.mouse.click(...at);
+  assert.equal(await handing.count(), 0, 'still on the first player, not passed on');
+  // A deliberate second tap still works.
+  await page.waitForTimeout(450);
+  await page.mouse.click(...at);
+  await handing.waitFor();
+});
+
+test('flag on: one slow game file does not hold back the list; its card joins when it arrives', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  let release;
+  const held = new Promise(done => { release = done; });
+  await page.route('**/_play/nunchi.json', async route => { await held; await route.continue(); });
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.locator('[data-act="play"]').click();
+  const cards = page.locator('.play-root .games button b');
+  await cards.first().waitFor({ timeout: 6000 });
+  assert.equal((await cards.allTextContents()).includes('눈치 한 장'), false);
+  const focused = () => page.evaluate(() => document.activeElement?.tagName);
+  const before = await focused();
+  release();
+  await page.locator('.play-root .games button b', { hasText: '눈치 한 장' }).waitFor();
+  assert.equal(await focused(), before);
   assert.deepEqual(s.errors, []);
 });
 

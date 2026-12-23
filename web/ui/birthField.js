@@ -10,7 +10,7 @@
 
 /** 연도 하한(비정상 5자리 연도·오타 차단). */
 export const MIN_BIRTH_YEAR = 1900;
-/** 위젯 공통 최소 나이(만). 온보딩 self 는 config(13/16)로 더 엄격 — 여긴 하한만. */
+/** 위젯 공통 최소 나이(만). 온보딩 self 는 config(15/16)로 더 엄격 — 여긴 하한만. */
 export const DEFAULT_MIN_AGE = 10;
 
 /**
@@ -172,7 +172,7 @@ export function assertBirthErrorLabels(labels) {
 }
 
 /**
- * 내 생일(self) 판정 — 온보딩·설정·손님 공용(0336 A5). minAge 는 호출부가 getMinAge(country)(KR 13·VN 16)로 준다.
+ * 내 생일(self) 판정 — 온보딩·설정·손님 공용(0336 A5). minAge 는 호출부가 getMinAge(country)(KR 15·VN 16)로 준다.
  * 형식·실재·연도 하한 = 'invalid' · 미래 = 'future' · 위젯 하한(10) 미달도 국가 하한 미달도 = 'tooYoung'(C199 —
  * 옛 판은 10 미달을 'invalid' 로 돌려 5 세 「나」 가 「미래 날짜」 문장을 봤다).
  * @param {string} iso 'YYYY-MM-DD'

@@ -382,7 +382,7 @@ export const PROMISE_INSTRUMENTS = [
     instrument: 'web/deleteSync.test.js', measurable: true },
   { id: 'room-purge-again', needle: '방 유효기간이 지나면 파기됩니다', claim: '방 데이터는 유효기간 후 파기(§5 재진술)',
     instrument: 'tools/expiry-clock.test.mjs', measurable: true },
-  { id: 'age-13', needle: '만 13세 이상', claim: '만 13세 이상',
+  { id: 'age-13', needle: '만 15세 이상', claim: '만 15세 이상',
     instrument: 'web/ageGate.test.js', measurable: true },
   { id: 'age-16-vn', needle: '만 16세 이상', claim: '베트남은 만 16세 이상',
     instrument: 'web/ageGate.test.js', measurable: true,
@@ -439,7 +439,7 @@ export const PROMISE_PROBES = Object.freeze({
   'right-access': /삭제/,
   'delete-both': /ownerId/,
   'room-purge-again': /expires_at/,
-  'age-13': /\b13\b/,
+  'age-13': /\b15\b/,
   'age-16-vn': /\b16\b/,
   'legal-review-marker': /LEGAL-REVIEW/,
 });

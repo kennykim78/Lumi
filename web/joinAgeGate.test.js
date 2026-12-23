@@ -11,11 +11,11 @@
  *   E1 v1 합류 폼(코드 길 — codeJoinRoute: resolve → get → join) · E2 v2 두 사람 방 손님 폼(guestJoinView · 링크 길) ·
  *   E3 완성 초대(?complete= · upgradePersonBirth).
  *
- * 칸 = {ko · vi} × {E1 · E2 · E3} × {하한 하루 전(막힘) · 하한 정확(통과)} = 12 + 폴백 칸 2(config 404 → ko 13 · vi 16 그대로) = 14.
- *   나라 = 브라우저 언어 파생(i18nClient LOCALE_COUNTRY) — ko-KR → KR 13 · vi-VN → VN 16.
+ * 칸 = {ko · vi} × {E1 · E2 · E3} × {하한 하루 전(막힘) · 하한 정확(통과)} = 12 + 폴백 칸 2(config 404 → ko 15 · vi 16 그대로) = 14.
+ *   나라 = 브라우저 언어 파생(i18nClient LOCALE_COUNTRY) — ko-KR → KR 15 · vi-VN → VN 16.
  *   ★config.json 은 **제출 뒤에야 풀어 준다**(잡아 두고 클릭 뒤 release) — 하한이 늦게 와도 판정이 같은지를 본다.
  *   (정정 0395 T-JG: 문은 기다리지 않는다 — config 가 아직 안 왔으면 `settingsStore` 폴백 하한으로 판정한다(minAge=null 로 통과하지 않는다).
- *   폴백 하한 == config minAge(KR 13 · VN 16)라 「기다린다」와 「폴백으로 판정」은 이 칸의 결과로 못 가른다 — 갈라지면(config > 폴백) 빨강이 되도록
+ *   폴백 하한 == config minAge(KR 15 · VN 16)라 「기다린다」와 「폴백으로 판정」은 이 칸의 결과로 못 가른다 — 갈라지면(config > 폴백) 빨강이 되도록
  *   `joinAgeFallback.test.js` J2 가 「폴백 ≥ locale config minAge」 를 정의값으로 잠근다.) 폴백 칸은 잡았다가 404 로 푼다.
  *
  * 판이 둘이다(180 / 189 · 0391 행 LY):
@@ -51,7 +51,7 @@ const DICT = {
 };
 const FIXED_DAY = '2028-02-29';           // 고정 판 시계(윤일) — before 의 규칙 줄도 쓰므로 위에 둔다
 const RULE_LINES = 'web/ui/birthField.js:32-38 ageOf · :70-82 isEligibleBirth(:75-76 실재 역검증) · :92-95 selfBirthVerdict';
-const MIN = { ko: 13, vi: 16 };          // locale/kr|vn/config.json minAge = settingsStore 폴백 — 같은 수(폴백 칸이 둘 다 본다)
+const MIN = { ko: 15, vi: 16 };          // locale/kr|vn/config.json minAge = settingsStore 폴백 — 같은 수(폴백 칸이 둘 다 본다)
 const tooYoung = (lang) => DICT[lang].onboarding.tooYoung.replace('{age}', String(MIN[lang]));
 
 let SKIP = false;
@@ -103,7 +103,7 @@ async function makeRoom(lang, kind) {
 const isoUTC = (t) => new Date(t).toISOString().slice(0, 10);
 /**
  * 오늘(today · 페이지 시계) 기준 「하한 정확」 생일 = 제품 판정이 'ok' 인 **가장 늦은** 날. 후보는 (올해−age, 오늘 월·일) 에서 시작해
- * 제품 `selfBirthVerdict` 가 'ok' 가 될 때까지 하루씩 물러난다(윤일 후보 2015-02-29 는 UTC 산술로 3/1 이 되고 제품이 아직 아니라 하니 2/28 까지 물러난다).
+ * 제품 `selfBirthVerdict` 가 'ok' 가 될 때까지 하루씩 물러난다(윤일 후보 2013-02-29 는 UTC 산술로 3/1 이 되고 제품이 아직 아니라 하니 2/28 까지 물러난다).
  * 「하루 전」 = 그 다음 날 — 제품이 'tooYoung' 이어야 한다(아니면 장치 오류 · 던진다).
  */
 function passBirth(today, age) {
@@ -263,7 +263,7 @@ for (const lang of ['ko', 'vi']) {
 for (const lang of ['ko', 'vi']) {
   test(`join.ageGate 폴백 ${lang} config 404 → 하한 ${MIN[lang]} 그대로(E1 하루 전 막힘)`, OPTS, (t) => cell({ lang, entry: 'E1', shift: 1, config: '404' }, t));
 }
-// 고정 판(189) — 페이지 시계 2028-02-29 · ko 만(이유는 머리). 통과 칸은 제품이 윤일 후보(2015-02-29)를 거절해 2015-02-28 로 물러난 생일이다.
+// 고정 판(189) — 페이지 시계 2028-02-29 · ko 만(이유는 머리). 통과 칸은 제품이 윤일 후보(2013-02-29)를 거절해 2013-02-28 로 물러난 생일이다.
 for (const entry of ['E1', 'E2', 'E3']) {
   test(`join.ageGate 고정판 ${FIXED_DAY} ko ${entry} 하한 하루 전(만 ${MIN.ko - 1}) → 막힘 · 요청 0 · 멤버 0`, OPTS, (t) => cell({ lang: 'ko', entry, shift: 1, config: 'continue', clock: FIXED_DAY }, t));
   test(`join.ageGate 고정판 ${FIXED_DAY} ko ${entry} 하한 정확(만 ${MIN.ko}) → 통과 · 생일 요청 1`, OPTS, (t) => cell({ lang: 'ko', entry, shift: 0, config: 'continue', clock: FIXED_DAY }, t));

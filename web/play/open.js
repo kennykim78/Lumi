@@ -1,7 +1,7 @@
 /* Wire-in of the group play (job W). app.js imports this only when v2Play is on and the language is ko.
  * Owns the entry button's words and visibility, and one play screen over the room. Memory only. */
 import { loadPlayPack } from './pack.js';
-import { mountShell, ensurePlayStyles } from './shell.js';
+import { mountShell, ensurePlayStyles, loadAllSheets, useSheet, gameSheetInUse } from './shell.js';
 import { openLobby, lobbyText } from './screens/lobby.js';
 import { openBomb } from './screens/bomb.js';
 import { openNunchi } from './screens/nunchi.js';
@@ -25,12 +25,35 @@ const MIN_PLAYERS = 2;
 const BUILT_GAMES = 8;
 /* The two card files have no time limit of their own; after this the games run without the shared ending. */
 const CARD_WAIT_MS = 8000;
+/* The list does not wait longer than this for a sheet; a late one still applies when it arrives. */
+const SHEET_WAIT_MS = 3000;
+/* The list opens with what is here after this; a slower file joins it when it arrives. */
+const PACK_WAIT_MS = 3000;
+/* A game is there: the bomb alone, or the shared parts with any other game. */
+const hasGame = ([packs]) => !!packs[1] || (!!packs[6] && [3, 4, 7, 9, 10, 11, 12].some(i => packs[i]));
 const WORDS_RETRY_MS = [2000, 6000, 18000];
 
 const within = (load, fallback, ms) => new Promise(resolve => {
   const timer = setTimeout(() => resolve(fallback), ms);
   load.then(resolve, () => resolve(fallback)).finally(() => clearTimeout(timer));
 });
+
+/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person. */
+function seatNames(members, hostId) {
+  const names = toPartyRosterMembers(members, hostId).map(({ name }) => name);
+  const taken = new Set(names);
+  const out = [...names];
+  for (const name of taken) {
+    const seats = names.flatMap((n, i) => (n === name ? [i] : []));
+    if (seats.length < 2) continue;
+    let n = 0;
+    for (const seat of seats.sort((a, b) => String(members[a].id).localeCompare(String(members[b].id)))) {
+      do n++; while (taken.has(`${name} ${n}`));
+      out[seat] = `${name} ${n}`;
+    }
+  }
+  return out;
+}
 
 /**
  * @param {object} options
@@ -40,10 +63,12 @@ const within = (load, fallback, ms) => new Promise(resolve => {
  * @param {() => void} [options.onInvite]
  */
 export function playEntry({ slot, room, flags, onInvite }) {
-  let shell = null, shown = [], opening = false, disposed = false, words = null;
-  const players = () => toPartyRosterMembers(room().members, room().hostId).map(({ name }) => ({ name }));
+  let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;
+  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));
   const restore = () => {
     shown.forEach(node => { node.hidden = false; });
+    kept.forEach(([node, display]) => { node.style.display = display; });
+    kept = [];
     shown = [];
     shell = null;
   };
@@ -89,22 +114,38 @@ export function playEntry({ slot, room, flags, onInvite }) {
   function load() {
     // Close-friend files are asked for only when that switch can be shown at all.
     const closePack = name => (flags.v2PlayClose ? loadPlayPack(`${name}.close`) : null);
-    return Promise.all([
-      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name))),
-      Promise.all(['guess-my-mind', 'ideal-type', 'bomb'].map(closePack)),
+    // Every sheet now, so a game opened after the network is gone still has its own.
+    const sheets = within(loadAllSheets(document), false, SHEET_WAIT_MS);
+    const packs = ['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name));
+    const close = ['guess-my-mind', 'ideal-type', 'bomb'].map(closePack);
+    const cards = [
       within(loadEnginePack(getLanguage()), { chemistry: [] }, CARD_WAIT_MS),
       within(loadFortunePack(getLanguage()), { fragments: [] }, CARD_WAIT_MS),
-    ]);
+    ];
+    const soon = (request, fallback) => request && within(request, fallback, PACK_WAIT_MS);
+    return {
+      early: Promise.all([
+        Promise.all(packs.map(request => soon(request, null))),
+        Promise.all(close.map(request => soon(request, null))),
+        soon(cards[0], { chemistry: [] }),
+        soon(cards[1], { fragments: [] }),
+        sheets,
+      ]),
+      all: Promise.all([Promise.all(packs), Promise.all(close), ...cards, sheets]),
+    };
   }
 
   async function start(cover, from) {
-    const loaded = await load();
+    const { early, all } = load();
+    let loaded = await early;
+    // Nothing to play yet: a failure page is only right once every file has answered.
+    if (!hasGame(loaded)) loaded = await all;
     // `words` is the lobby pack; the entry button is hidden until it is here.
     if (disposed || !words || !from.isConnected) return;
     // Who plays is fixed here: the games and the ending count the same people by the same index.
     const { id, members, hostId } = room();
-    const people = toPartyRosterMembers(members, hostId)
-      .map(({ name }, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
+    const people = seatNames(members, hostId)
+      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
     const list = people.map(({ name }) => ({ name }));
     // A play screen is the whole page: what stands beside the room (the resumed room's title and prompt) goes too.
     const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot);
@@ -112,13 +153,17 @@ export function playEntry({ slot, room, flags, onInvite }) {
     shown.forEach(node => { node.hidden = true; });
     const host = document.createElement('div');
     host.className = 'screen-bleed';
+    // The rest of the room screen (the offline banner) toggles `hidden` itself while polling, so it is held by style.
+    kept = [...slot.children].map(node => [node, node.style.display]);
+    kept.forEach(([node]) => { node.style.display = 'none'; });
     slot.appendChild(host);
     const current = shell = mountShell({
       host, backLabel: lobbyText(words)('back'),
       onExit: () => { host.remove(); restore(); from.focus(); },
     });
     current.onCleanup(() => host.remove());
-    fill(current, { id, people, list }, loaded);
+    const arrive = fill(current, { id, people, list }, loaded);
+    all.then(arrive);
   }
 
   /** No game could be loaded: say so and offer another try. Back returns to the room. */
@@ -141,7 +186,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         again.textContent = t('offline.retry');
         again.addEventListener('click', async () => {
           again.disabled = true;
-          const loaded = await load();
+          const loaded = await load().all;
           if (shell.current === screen && !shell.disposed) fill(shell, table, loaded);
         });
         foot.append(again);
@@ -153,9 +198,14 @@ export function playEntry({ slot, room, flags, onInvite }) {
   function fill(current, { id, people, list }, loaded) {
     let lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords,
       mindPack, mafiaPack, idealPack, boxPack, mindClose, idealClose, bombClose, board, fortune;
-    const take = next => {
-      [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts,
-        togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune] = next;
+    // A file that is already here is never replaced by the gap a slower or failed one leaves.
+    const take = ([packs, close, nextBoard, nextFortune]) => {
+      const keep = (next, old) => next.map((pack, i) => pack ?? old[i]);
+      [lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack] =
+        keep(packs, [lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack]);
+      [mindClose, idealClose, bombClose] = keep(close, [mindClose, idealClose, bombClose]);
+      if (!board?.chemistry.length) board = nextBoard;
+      if (!fortune?.fragments.length) fortune = nextFortune;
     };
     take(loaded);
     // Without cards to draw from, a game ends on its own page. An empty board must not be computed: it is cached.
@@ -174,9 +224,13 @@ export function playEntry({ slot, room, flags, onInvite }) {
     };
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own) => setup => {
+      loadAllSheets(document); // asks again for one that failed
       const key = JSON.stringify([setup.phones, setup.order, setup.mood, setup.close]);
       const last = kept[openGame.name];
-      if (last?.key === key && last.game.reopen()) return;
+      if (last?.key === key && last.game.reopen()) {
+        useSheet(last.sheet);
+        return;
+      }
       last?.game.discard?.();
       let game = null, ending = {};
       if (canEnd()) {
@@ -199,7 +253,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         shell: current, players: list, order: setup.order, flags, ending,
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
-      kept[openGame.name] = { key, game };
+      kept[openGame.name] = { key, game, sheet: gameSheetInUse() };
     };
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.
@@ -237,14 +291,20 @@ export function playEntry({ slot, room, flags, onInvite }) {
     const askAgain = async () => {
       if (asking || Object.keys(games).length >= BUILT_GAMES) return;
       asking = true;
-      const next = await load();
+      const { early, all } = load();
+      arrive(await early);
       asking = false;
+      all.then(arrive);
+    };
+    const arrive = next => {
       if (current.disposed) return;
+      const had = Object.keys(games).length;
       take(next);
       addGames();
-      lobby.refresh();
+      if (Object.keys(games).length > had) lobby.refresh();
     };
     lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onReturn: askAgain });
+    return arrive;
   }
 
   function dispose() {

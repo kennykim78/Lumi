@@ -3,6 +3,66 @@
     "beforeSha256": "7822ca043d019499fd031dc451d69546ecfdf61503124558cbe612d4367678bd",
     "reverse": [
       [
+        "    toast(t('feedback.imageDownloaded'));\n",
+        ""
+      ],
+      [
+        "      toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded')); // as on the guest screen\n",
+        ""
+      ],
+      [
+        "          if (document.activeElement === document.body) groupEntry.focus(); // the disabled button dropped it\n",
+        ""
+      ],
+      [
+        "          // The phone's Back closes the talk and keeps the board.\n          groupBack = backGuard(() => { groupBack = null; root.dispose(); close(); });\n",
+        ""
+      ],
+      [
+        "          };\n          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: close });\n",
+        "          } });\n"
+      ],
+      [
+        "          const close = () => {\n            groupBack?.(); groupBack = null;\n",
+        "          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: () => {\n"
+      ],
+      [
+        "      let groupRoot = null, groupHost = null, groupClosed = false, groupBack = null;\n      chainCleanup(() => { groupClosed = true; groupBack?.(true); groupRoot?.dispose(); });\n",
+        "      let groupRoot = null, groupHost = null, groupClosed = false;\n      chainCleanup(() => { groupClosed = true; groupRoot?.dispose(); });\n"
+      ],
+      [
+        "    if (document.activeElement === document.body) focusScreen(); // the pressed retry or open button is gone\n",
+        ""
+      ],
+      [
+        "        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n",
+        "        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id)\n"
+      ],
+      [
+        "        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth, displayName: saveNames.get(m.id) }, 'party', 'party', savedRelationOf(m.nickname, m.birth))); // a saved partner stays a partner\n",
+        "        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth, displayName: saveNames.get(m.id) }, 'party', 'party'));\n"
+      ],
+      [
+        "      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },\n",
+        ""
+      ],
+      [
+        "    defaultRelation: relationNow,\n",
+        "    defaultRelation: 'friend',\n"
+      ],
+      [
+        "function saveRowFor(person, origin = 'result', situation = '', relationNow = 'friend') {\n",
+        "function saveRowFor(person, origin = 'result', situation = '') {\n"
+      ],
+      [
+        "import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf } from './savedPeople.js';\n",
+        "import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames } from './savedPeople.js';\n"
+      ],
+      [
+        "import { backGuard } from './ui/feedback/_overlay.js';\n",
+        ""
+      ],
+      [
         "  let decoded = '';\n  try { decoded = roomId ? decodeURIComponent(roomId) : ''; } catch { /* broken address: shown as not found below */ }\n  const snap = getHistory(decoded);\n",
         "  const snap = getHistory(roomId ? decodeURIComponent(roomId) : '');\n"
       ],
@@ -887,7 +947,7 @@
         "          const { mountGroupTalk } = await import('./screens/v2-group-talk.js');\n"
       ]
     ],
-    "afterSha256": "26e6d02719a8ed3980df1143fc2a3debf8709ad55ba8ccb4820996426aebe8ad"
+    "afterSha256": "96263555b06bad3279991d093da36a0db47336c74bccb7da85a43776e324a3c2"
   },
   "web/flags.js": {
     "beforeSha256": "ba0243dfdea8b813236e1ff378e2596148295ec3ba15231e31224aac28c6809f",
@@ -1229,6 +1289,10 @@
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
     "reverse": [
       [
+        "  \"minAge\": 15,\n",
+        "  \"minAge\": 13,\n"
+      ],
+      [
         "    \"v2GroupPair\": false,\n",
         "    \"v2GroupPair\": true,\n"
       ],
@@ -1249,7 +1313,7 @@
         "    \"v2GroupTalk\": true,\n"
       ]
     ],
-    "afterSha256": "38fa9d214c8ef3df5d180f5e8aec5fe3b3e5c25c117b80c03e42a9e49c1d3fca"
+    "afterSha256": "018ae361a556d0671a0f687caaaa7d2b72e0b3ddac7847dcc96cf3d078179788"
   },
   "public/assets/base.css": {
     "beforeSha256": "5801fee8e3573c7e08dc8e0dd13199ef11ff0e02dee24cd866da3e1eb26c84df",
@@ -2317,8 +2381,116 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "4a9eb166acd6e3b860715d70d26d9bd12d8dcfd8fb3a5f8af653843040222d61",
+    "afterSha256": "bfed7ce5c950208b7b9ee6317e309a9b83db5c825858458bd824211bc3b47f21",
     "reverse": [
+      [
+        "  if (roomId && (recallMember(roomId) || globalThis.history?.state?.lumiPassDone === roomId)) {\n",
+        "  if (roomId && recallMember(roomId)) {\n"
+      ],
+      [
+        "      const full = isError(res) && res.error === 'room_full';\n      if (full || isRoomGone(res)) {\n        const view = v2Slot(root).appendChild(roomGoneView(full ? 'full' : 'gone', v2Home()));\n        view.firstElementChild?.setAttribute('tabindex', '-1'); // the pressed button is gone: focus the message\n        return void view.firstElementChild?.focus({ preventScroll: true });\n      }\n",
+        "      if (isRoomGone(res)) return void v2Slot(root).appendChild(roomGoneView('gone', v2Home()));\n      if (isError(res) && res.error === 'room_full') return void v2Slot(root).appendChild(roomGoneView('full', v2Home()));\n"
+      ],
+      [
+        "  setPassOrdinal(room);\n",
+        ""
+      ],
+      [
+        "  if (_roomAtCap) form.showError(t('join.error.roomFull'), { href: appUrlFor('#/'), label: t('common.goHome') });\n",
+        "  void form;\n"
+      ],
+      [
+        "          setPassOrdinal(await getRoom(res.roomId).catch(() => null), _passOrdinal + 1); // a repeated person adds nobody\n",
+        "          _passOrdinal += 1;\n"
+      ],
+      [
+        "        if (plan.advance && finish) return void finishPass(root, res.roomId);\n",
+        "        if (plan.advance && finish) { resetPassState(); return void renderJoined(root, res.roomId); }\n"
+      ],
+      [
+        "        // Handing the phone on stays locked until the next person's form is drawn (the room is read first).\n        if (!(pass && !finish && !isError(res) && res?.roomId)) form.busy(false);\n        sending = false;\n",
+        "        form.busy(false);\n"
+      ],
+      [
+        "            sending = false;\n",
+        ""
+      ],
+      [
+        "        if (young) { sending = false; form.busy(false); return void form.showError(young); }\n",
+        "        if (young) { form.busy(false); return void form.showError(young); }\n"
+      ],
+      [
+        "        sending = true;\n",
+        ""
+      ],
+      [
+        "        // A too-young birthday keeps the send button off and already shows why, so that person cannot be added either.\n        const birth = form.read().birth;\n        const young = !!birth && selfBirthVerdict(birth, guestMinAgeNow()) === 'tooYoung';\n        if (!typed || young || (roomFull && roomId)) return void finishPass(root, roomId);\n",
+        "        if (!typed || (roomFull && roomId)) { resetPassState(); return void renderJoined(root, roomId); }\n"
+      ],
+      [
+        "        for (const [role, value] of typed) {\n          const input = value && root.querySelector(`[data-role=\"${role}\"]`);\n          if (input) { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); }\n        }\n",
+        ""
+      ],
+      [
+        "        // What is typed and not yet sent survives the switch (memory only).\n        const typed = (sending ? [] : ['nick', 'birth']).map((role) => [role, root.querySelector(`[data-role=\"${role}\"]`)?.value]);\n",
+        ""
+      ],
+      [
+        "  let sending = false; // values already on their way are not carried to the other mode\n  let roomFull = _roomAtCap; // that person cannot be added, so \"done\" no longer sends them\n",
+        "  let roomFull = false; // that person cannot be added, so \"done\" no longer sends them\n"
+      ],
+      [
+        "/** Leaving the pass-the-phone form: a reload must come back to the room, not to the form.\n *  The history entry remembers that; no memberId is kept, as this device is none of the people it was passed to. */\nfunction finishPass(root, roomId) {\n  resetPassState();\n  try { history.replaceState({ lumiPassDone: roomId }, ''); } catch { /* a reload shows the form */ }\n  renderJoined(root, roomId);\n}\n\n",
+        ""
+      ],
+      [
+        "  _roomAtCap = false;\n",
+        ""
+      ],
+      [
+        "let _roomAtCap = false; // no seat left; the form stays so that a member can get back in\n\n/** The next pass-the-phone person is one past whoever the room already holds. */\nfunction setPassOrdinal(room, fallback = _passOrdinal) {\n  const members = Array.isArray(room?.members) && !isError(room) ? room.members.length : null;\n  _passOrdinal = members === null ? fallback : Math.max(2, members + 1);\n  if (members !== null) _roomAtCap = members >= (room.kind === 'pair' ? 2 : 12); // the server's two caps\n}\n",
+        ""
+      ],
+      [
+        "    if (latestRoom.openedAt) stopGuestPoll(); // the host has opened: the roster is settled\n    connBanner.hide();\n",
+        "    stopGuestPoll(); // reveal 시 폴링 정지(로스터 확정).\n    connBanner.hide(); // nothing is read any more, so its retry could do nothing\n"
+      ],
+      [
+        "    if (packFailed) { if (!redraw) showPackMissing(); return; }\n",
+        "    if (packFailed) { showPackMissing(); return; }\n"
+      ],
+      [
+        "    if (!redraw && (boardOpen || unchanged)) { // same people: show the drawn board again, keeping card progress\n      if (!boardOpen) { boardOpen = true; if (latestRoom.openedAt) stopGuestPoll(); connBanner.hide(); renderWaiting(); }\n",
+        "    if (boardOpen || unchanged) { // same people: show the drawn board again, keeping card progress\n      if (!boardOpen) { boardOpen = true; stopGuestPoll(); connBanner.hide(); renderWaiting(); }\n"
+      ],
+      [
+        "  async function openBoard(redraw = false) {\n",
+        "  async function openBoard() {\n"
+      ],
+      [
+        "      renderWaiting();\n",
+        "      if (!boardOpen) renderWaiting();\n"
+      ],
+      [
+        "      // A board opened before the host's: keep reading until that opening, then draw it once with everyone.\n      if (boardOpen) {\n        if (!room.openedAt) return;\n        stopGuestPoll();\n        latestRoom = room;\n        if (boardKey() !== drawnBoardKey) openBoard(true);\n        return;\n      }\n",
+        ""
+      ],
+      [
+        "      if (boardOpen && isRoomGone(room)) { stopGuestPoll(); return; } // keep the board already on screen\n",
+        ""
+      ],
+      [
+        "  const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };\n",
+        "  const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };\n"
+      ],
+      [
+        "    else {\n      const state = globalThis.history?.state;\n      location.hash = '#board';\n      if (state?.lumiPassDone) history.replaceState(state, ''); // the board's new entry reloads to the room too\n    }\n",
+        "    else location.hash = '#board';\n"
+      ],
+      [
+        "      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry\n",
+        "      { onOpenBoard: goToBoard, onAppBridge: appBridge }\n"
+      ],
       [
         "  let result = null;\n  try {\n    result = await shareOrDownload(canvas, {\n      fileName: 'lumi-seating.png',\n      shareTitle: t('share.brand'),\n      shareText: t('seat.shareHeadline'),\n    });\n  } catch { return void toast(t('share.failed')); }\n  if (result === 'shared' || result === 'downloaded') {\n    trackShareComplete('seating', 'web');\n    toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded'));\n  }\n",
         "  const result = await shareOrDownload(canvas, {\n    fileName: 'lumi-seating.png',\n    shareTitle: t('share.brand'),\n    shareText: t('seat.shareHeadline'),\n  });\n  if (result === 'shared' || result === 'downloaded') trackShareComplete('seating', 'web');\n"
@@ -2645,6 +2817,38 @@
     "beforeSha256": "be7e416f76d622ea1645efab9fbf018b15afab3c8410c2f880645d0a33dc050a",
     "reverse": [
       [
+        "          <button data-act=\"openBoard\"${canOpenBoard ? '' : ' disabled aria-disabled=\"true\"'} class=\"join-waiting__action jw-foot\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n",
+        "          <button data-act=\"openBoard\"${canOpenBoard ? '' : ' disabled aria-disabled=\"true\"'} class=\"join-waiting__action\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n"
+      ],
+      [
+        "        <div class=\"jw-body\" style=\"padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;\">\n",
+        "        <div style=\"padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;\">\n"
+      ],
+      [
+        "          ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class=\"party-roster__count jw-count\" data-role=\"rosterCount\">${countInner(count)}</span>`)}\n",
+        "          ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class=\"party-roster__count\" data-role=\"rosterCount\">${t('party.rosterCount', { count })}</span>`)}\n"
+      ],
+      [
+        "  return `<div class=\"jw-screen\" style=\"background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);\">\n",
+        "  return `<div style=\"background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);\">\n"
+      ],
+      [
+        "            <div data-role=\"yeonaLine\" aria-live=\"off\" style=\"flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;\"><span class=\"sr-only\">${t('v2talk.yeona')}</span> ${body}</div>\n",
+        "            <div data-role=\"yeonaLine\" aria-live=\"off\" style=\"flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;\"><span class=\"t-caption t-muted\">${t('v2talk.yeona')}</span> ${body}</div>\n"
+      ],
+      [
+        "const yeonaTalkHtml = (body) => `<div class=\"jw-talk\">\n",
+        "const yeonaTalkHtml = (body) => `<div style=\"display:flex;align-items:center;gap:12px;\">\n"
+      ],
+      [
+        ".jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n.jw-count [data-n]::after { content: attr(data-n); }\n.jw-talk { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; background: color-mix(in srgb, var(--mascot-moon-body) 24%, var(--color-surface)); }\n.jw-talk { flex-wrap: wrap; }\n.jw-talk [data-role=\"yeonaLine\"] { flex: 1 1 8em !important; }\n.jw-talk .join-waiting__status { margin: 0; padding: 0; background: none; justify-content: flex-start; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }\n.jw-screen { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }\n.jw-body { flex: 1; }\n.jw-foot { margin-top: auto; }\n",
+        ""
+      ],
+      [
+        "const PERSON = '<svg viewBox=\"0 0 20 20\" width=\"15\" height=\"15\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"6\" r=\"4.2\" fill=\"currentColor\"/><path d=\"M2 19q0-8 8-8t8 8Z\" fill=\"currentColor\"/></svg>';\n\n/** The head-count pill (mock 167/168): a person and the number; the sentence is read out. */\nexport const countInner = (count) => `${PERSON}<span aria-hidden=\"true\" data-n=\"${count}\"></span><span class=\"sr-only\">${esc(t('party.rosterCount', { count }))}</span>`;\n\n",
+        ""
+      ],
+      [
         "  wire('[data-act=\"back\"]', handlers.onBack || (() => goBack('index.html')));\n",
         "  wire('[data-act=\"appBridge\"]', handlers.onAppBridge);\n"
       ],
@@ -2761,11 +2965,43 @@
         "  container.innerHTML = joinWaitingHtml(ctx);\n  const wire"
       ]
     ],
-    "afterSha256": "c4659099b2d79ceee6e45ca53191098c0cf702f554edd54a747c355bae76dca0"
+    "afterSha256": "6a994781d61069f44691a914c0677f37e932f63e13c2ea43affbc96070ae80f0"
   },
   "web/screens/room-waiting.js": {
     "beforeSha256": "c99b03de7dac1f34fe26935d540750668660acbf1aa576d8ae4062ca55b396c1",
     "reverse": [
+      [
+        "      if (countBadge && countBadge.renderedCount !== count) countBadge.innerHTML = countInner(countBadge.renderedCount = count);\n",
+        "      const countText = t('party.rosterCount', { count });\n      if (countBadge && countBadge.textContent !== countText) countBadge.textContent = countText;\n"
+      ],
+      [
+        "  if (countBadge && ctx?.members?.length) countBadge.renderedCount = ctx.members.length;\n",
+        ""
+      ],
+      [
+        "          <button type=\"button\" class=\"act-reset\" data-act=\"toggleSpicy\" role=\"switch\" aria-checked=\"false\" style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;\">${FLAME}<div style=\"flex:1;\"><div style=\"font-size:15px;font-weight:500;\">${t('party.closeFriends')}</div><div data-role=\"hint\" class=\"sr-only\" style=\"font-size:12px;color:var(--color-text-faint);margin-top:2px;\">${t('party.closeFriendsHint')}</div></div><span data-role=\"track\" style=\"width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;\"><span data-role=\"knob\" style=\"position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;\"></span></span></button>\n",
+        "          <button type=\"button\" class=\"act-reset\" data-act=\"toggleSpicy\" role=\"switch\" aria-checked=\"false\" style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;\"><div style=\"flex:1;\"><div style=\"font-size:15px;font-weight:500;\">${t('party.closeFriends')}</div><div data-role=\"hint\" class=\"sr-only\" style=\"font-size:12px;color:var(--color-text-faint);margin-top:2px;\">${t('party.closeFriendsHint')}</div></div><span data-role=\"track\" style=\"width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;\"><span data-role=\"knob\" style=\"position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;\"></span></span></button>\n"
+      ],
+      [
+        "            <div class=\"sr-only\">${t('party.codeLabel')}</div>\n",
+        "            <div style=\"font-size:13px;color:var(--color-text-muted);\">${t('party.codeLabel')}</div>\n"
+      ],
+      [
+        "  const dockPad = `padding-bottom:${c.play ? 240 : 160}px !important;`; // room for the fixed dock\n  const pill = '<span data-region=\"count\" data-role=\"rosterCount\" class=\"party-roster__count jw-count\">' + countInner(count) + '</span>';\n",
+        "  const dockPad = `padding-bottom:${c.play ? 200 : 160}px !important;`; // room for the fixed dock\n  const pill = '<span data-region=\"count\" data-role=\"rosterCount\" class=\"party-roster__count\">' + t('party.rosterCount', { count }) + '</span>';\n"
+      ],
+      [
+        ".room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }\n#app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }\n",
+        ".room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { background: var(--color-surface) !important; color: var(--color-text) !important; border: 1px solid var(--color-border) !important; }\n"
+      ],
+      [
+        "const FLAME = '<svg viewBox=\"0 0 48 48\" width=\"30\" height=\"30\" aria-hidden=\"true\" style=\"flex:none\"><path d=\"M24 4q14 13 14 25 0 14-14 14T10 29q0-7 5-12 2 5 5 5 5-7 4-18Z\" fill=\"var(--mascot-sun-cheek)\"/><path d=\"M24 24q7 7 7 12 0 6-7 6t-7-6q0-5 7-12Z\" fill=\"var(--wood)\"/></svg>';\n\n",
+        ""
+      ],
+      [
+        "import { SEAT_CSS, waitingRow, seatRow, roomHeadHtml, goBack, countInner } from './join-waiting.js';\n",
+        "import { SEAT_CSS, waitingRow, seatRow, roomHeadHtml, goBack } from './join-waiting.js';\n"
+      ],
       [
         "      if (hint) { hint.textContent = t('party.closeFriendsLocked'); hint.classList.remove('sr-only'); } // why it cannot change\n",
         "      if (hint) hint.textContent = t('party.closeFriendsLocked');\n"
@@ -2943,11 +3179,15 @@
         "      if (summonHost) summonHost.innerHTML = summonBlockHtml(next.summon);\n"
       ]
     ],
-    "afterSha256": "7c508924bd4fa906dec38de434315dc70bbb076950863766145fc93d88c7ba59"
+    "afterSha256": "40012b7360d84925bc217de524f31f06b5e5d19a38e54cdf2a53458415366e6c"
   },
   "web/screens/join-form.js": {
     "beforeSha256": "46a470209762ef778ba6dac4b639951224adb2229038a60f9046dea7db45167c",
     "reverse": [
+      [
+        "        code: codeInput ? codeInput.value.replace(/\\D/g, '') :String((ctx && ctx.code) || '').trim(),\n",
+        "        code: codeInput ? codeInput.value.trim() : String((ctx && ctx.code) || '').trim(),\n"
+      ],
       [
         "      foldOnDone: true, // a full valid date folds the calendar so the join button stays near\n",
         ""
@@ -3005,7 +3245,7 @@
         "  const joinBtn = q('[data-act=\"join\"]');\n  let busy = false;\n"
       ]
     ],
-    "afterSha256": "69a0c9f46050db8f707c8c62c7b802e2e4b2644b2f57abbd3021b94bf6a866f2"
+    "afterSha256": "35ed5acc9b21d544834ba338d6b3c53dff4100fbeb580c22eacff918ddf1b223"
   },
   "web/screens/v2-couple-steps.js": {
     "beforeSha256": "7d1ee29f68803ff9e430fa6098023ed9a8f9c037ffb01362c883b7b7a65f471f",
@@ -3375,6 +3615,10 @@
     "beforeSha256": "58b5cd03c5907cd4f963e0efd3dd1a8225c631831a125a15f355f1343971d768",
     "reverse": [
       [
+        "/** The stored relation of the entry `savePerson` would merge into, else 'friend'. */\nexport function savedRelationOf(nickname, birth) {\n  const list = readAll();\n  const name = String(nickname || '');\n  const hit = list.find((p) => p.birth === birth && (p.nickname || '') === name)\n    || (name && list.find((p) => p.birth === birth && (p.pastNames || []).includes(name)));\n  return (hit && hit.relation) || 'friend';\n}\n\n",
+        ""
+      ],
+      [
         "    // 수정 화면에서 지운 생일은 서버에 남아 있어도 되살리지 않는다.\n    if (hasFullBirth(server.birth) && !hasFullBirth(local.birth) && !(local.droppedBirths || []).includes(server.birth)) {\n",
         "    if (hasFullBirth(server.birth) && !hasFullBirth(local.birth)) {\n"
       ],
@@ -3395,7 +3639,7 @@
         "  const idx = list.findIndex((p) => `${p.nickname || ''} ${p.birth}` === key);\n"
       ]
     ],
-    "afterSha256": "6561e015cdb847cbdc290dd9b73061235e3e1c25aba70584ecba89a24b4fc59b"
+    "afterSha256": "054273b889d12df508d4a09c4e107d429b3b67119a4bda89eaef54eae054912b"
   },
   "web/screens/people-detail.js": {
     "beforeSha256": "67279f871091655ee319ee8141b8943b5abefbed55125d80ec12d95891e4598c",
@@ -3901,6 +4145,14 @@
     "beforeSha256": "899ba9caa4890e66fd808a5ca5dc2a0bb013bf0821d37c319f8a800faac96482",
     "reverse": [
       [
+        " *  - lumi:ageConfirmed  — 최초 진입 연령 동의(15+ / VN 16+). 1회 확인 후 재노출 안 함.\n",
+        " *  - lumi:ageConfirmed  — 최초 진입 연령 동의(13+ / VN 16+). 1회 확인 후 재노출 안 함.\n"
+      ],
+      [
+        "/** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 15(Kenny 12/22·12/23). */\nconst FALLBACK_MIN_AGE = { VN: 16 };\nconst DEFAULT_MIN_AGE = 15;\n",
+        "/** config.minAge 부재 시 country 폴백. VN 16 · 그 외 기본 13. */\nconst FALLBACK_MIN_AGE = { VN: 16 };\nconst DEFAULT_MIN_AGE = 13;\n"
+      ],
+      [
         "      && (todo.card === undefined || typeof todo.card === 'string');\n",
         "      && (todo.card === undefined || /^[a-z_]+$/.test(todo.card));\n"
       ],
@@ -3913,7 +4165,7 @@
         "    const valid = todo && /^\\d{4}-\\d{2}-\\d{2}$/.test(todo.date) && ['people', 'work', 'money', 'body', 'rest', 'none'].includes(todo.topic) && [0, 1, 2].includes(todo.index);\n"
       ]
     ],
-    "afterSha256": "aca29d70c9bb9e9e5e21d9a65aed2f56189a2a012d1b20ea838512768da54905"
+    "afterSha256": "14acbc3ef674b238a0b2b9f9953666e2893234af26ef0890c7ecff684086d943"
   },
   "web/v2Pack.js": {
     "beforeSha256": "7c8f6c87366e3548068969346e8ccd6cbe8ac3a2d579ba8d7494268631e3ac7a",
@@ -3977,6 +4229,14 @@
     "beforeSha256": "809a49ea87a894a0460f9c0121bbfc174534fa3935320a1f5e40406f3dfa9cc4",
     "reverse": [
       [
+        "    <link rel=\"modulepreload\" href=\"../web/ui/DomainCard.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/leadBadge.js\" />\n",
+        "    <link rel=\"modulepreload\" href=\"../web/ui/DomainCard.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/feedback/_overlay.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/leadBadge.js\" />\n"
+      ],
+      [
+        "    <link rel=\"modulepreload\" href=\"../web/ui/SaveRowCard.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/feedback/_overlay.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/PersonCard.js\" />\n",
+        "    <link rel=\"modulepreload\" href=\"../web/ui/SaveRowCard.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/PersonCard.js\" />\n"
+      ],
+      [
         "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n",
         ""
       ],
@@ -4033,7 +4293,7 @@
         ""
       ]
     ],
-    "afterSha256": "959d077a3f98973fe699812dd91e22d1c35a130b2baebf63925e152edb2cb85c"
+    "afterSha256": "ba8af8a5cd10af3db2e2c9ea3fcedfe500959f9b7ddfd7f83baf7af569392bb0"
   },
   "content/ko/_talk/exam-talk.json": {
     "beforeSha256": "96ce41842b90dc97b15faa6cdd6c23ed18624cdc5c35be55b624f264ea9f0d5a",
@@ -5343,6 +5603,90 @@
     "beforeSha256": "5d8d016f3ae5a4974402f9733600bbd428b528c28195b1b8bfc686fd597c0941",
     "reverse": [
       [
+        "    return arrive;\n",
+        ""
+      ],
+      [
+        "      if (Object.keys(games).length > had) lobby.refresh();\n",
+        "      lobby.refresh();\n"
+      ],
+      [
+        "      const had = Object.keys(games).length;\n",
+        ""
+      ],
+      [
+        "      all.then(arrive);\n    };\n    const arrive = next => {\n",
+        ""
+      ],
+      [
+        "      const { early, all } = load();\n      arrive(await early);\n",
+        "      const next = await load();\n"
+      ],
+      [
+        "      kept[openGame.name] = { key, game, sheet: gameSheetInUse() };\n",
+        "      kept[openGame.name] = { key, game };\n"
+      ],
+      [
+        "      if (last?.key === key && last.game.reopen()) {\n        useSheet(last.sheet);\n        return;\n      }\n",
+        "      if (last?.key === key && last.game.reopen()) return;\n"
+      ],
+      [
+        "      loadAllSheets(document); // asks again for one that failed\n",
+        ""
+      ],
+      [
+        "    // A file that is already here is never replaced by the gap a slower or failed one leaves.\n    const take = ([packs, close, nextBoard, nextFortune]) => {\n      const keep = (next, old) => next.map((pack, i) => pack ?? old[i]);\n      [lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack] =\n        keep(packs, [lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack]);\n      [mindClose, idealClose, bombClose] = keep(close, [mindClose, idealClose, bombClose]);\n      if (!board?.chemistry.length) board = nextBoard;\n      if (!fortune?.fragments.length) fortune = nextFortune;\n",
+        "    const take = next => {\n      [[lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts,\n        togetherPack, togetherWords, mindPack, mafiaPack, idealPack, boxPack], [mindClose, idealClose, bombClose], board, fortune] = next;\n"
+      ],
+      [
+        "          const loaded = await load().all;\n",
+        "          const loaded = await load();\n"
+      ],
+      [
+        "    const arrive = fill(current, { id, people, list }, loaded);\n    all.then(arrive);\n",
+        "    fill(current, { id, people, list }, loaded);\n"
+      ],
+      [
+        "    // The rest of the room screen (the offline banner) toggles `hidden` itself while polling, so it is held by style.\n    kept = [...slot.children].map(node => [node, node.style.display]);\n    kept.forEach(([node]) => { node.style.display = 'none'; });\n",
+        ""
+      ],
+      [
+        "    const people = seatNames(members, hostId)\n      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n",
+        "    const people = toPartyRosterMembers(members, hostId)\n      .map(({ name }, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n"
+      ],
+      [
+        "    const { early, all } = load();\n    let loaded = await early;\n    // Nothing to play yet: a failure page is only right once every file has answered.\n    if (!hasGame(loaded)) loaded = await all;\n",
+        "    const loaded = await load();\n"
+      ],
+      [
+        "    ];\n    const soon = (request, fallback) => request && within(request, fallback, PACK_WAIT_MS);\n    return {\n      early: Promise.all([\n        Promise.all(packs.map(request => soon(request, null))),\n        Promise.all(close.map(request => soon(request, null))),\n        soon(cards[0], { chemistry: [] }),\n        soon(cards[1], { fragments: [] }),\n        sheets,\n      ]),\n      all: Promise.all([Promise.all(packs), Promise.all(close), ...cards, sheets]),\n    };\n",
+        "    ]);\n"
+      ],
+      [
+        "    // Every sheet now, so a game opened after the network is gone still has its own.\n    const sheets = within(loadAllSheets(document), false, SHEET_WAIT_MS);\n    const packs = ['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name));\n    const close = ['guess-my-mind', 'ideal-type', 'bomb'].map(closePack);\n    const cards = [\n",
+        "    return Promise.all([\n      Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name))),\n      Promise.all(['guess-my-mind', 'ideal-type', 'bomb'].map(closePack)),\n"
+      ],
+      [
+        "    kept.forEach(([node, display]) => { node.style.display = display; });\n    kept = [];\n",
+        ""
+      ],
+      [
+        "  let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n",
+        "  let shell = null, shown = [], opening = false, disposed = false, words = null;\n  const players = () => toPartyRosterMembers(room().members, room().hostId).map(({ name }) => ({ name }));\n"
+      ],
+      [
+        "/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person. */\nfunction seatNames(members, hostId) {\n  const names = toPartyRosterMembers(members, hostId).map(({ name }) => name);\n  const taken = new Set(names);\n  const out = [...names];\n  for (const name of taken) {\n    const seats = names.flatMap((n, i) => (n === name ? [i] : []));\n    if (seats.length < 2) continue;\n    let n = 0;\n    for (const seat of seats.sort((a, b) => String(members[a].id).localeCompare(String(members[b].id)))) {\n      do n++; while (taken.has(`${name} ${n}`));\n      out[seat] = `${name} ${n}`;\n    }\n  }\n  return out;\n}\n\n",
+        ""
+      ],
+      [
+        "/* The list does not wait longer than this for a sheet; a late one still applies when it arrives. */\nconst SHEET_WAIT_MS = 3000;\n/* The list opens with what is here after this; a slower file joins it when it arrives. */\nconst PACK_WAIT_MS = 3000;\n/* A game is there: the bomb alone, or the shared parts with any other game. */\nconst hasGame = ([packs]) => !!packs[1] || (!!packs[6] && [3, 4, 7, 9, 10, 11, 12].some(i => packs[i]));\n",
+        ""
+      ],
+      [
+        "import { mountShell, ensurePlayStyles, loadAllSheets, useSheet, gameSheetInUse } from './shell.js';\n",
+        "import { mountShell, ensurePlayStyles } from './shell.js';\n"
+      ],
+      [
         "          muted: bombMuted, onMute: value => { bombMuted = value; },\n",
         ""
       ],
@@ -5423,7 +5767,7 @@
         "import { getLanguage } from '../i18nClient.js';\n"
       ]
     ],
-    "afterSha256": "6925cf4424930abc7b342b53f9ae29bb8232c793779d5121b1326aa2895cebfa"
+    "afterSha256": "a407dc3f12884993a9c492005ff309810b58a57b05231b6bd8c928363201d049"
   },
   "web/play/rules/gauge.js": {
     "beforeSha256": "e5b4ffc3d3498c518c6d2dc425eae3dfbc0b500e18568258715ad34ea63b9c41",
@@ -5460,6 +5804,18 @@
   "web/play/screens/bomb.js": {
     "beforeSha256": "27b89f357cff6da3779b46cd1e3072a79b96ea4aad2698c08d1fbd2176c21c02",
     "reverse": [
+      [
+        "  useSheet('play-bomb.css', doc);\n",
+        "  ensureBombStyles(doc);\n"
+      ],
+      [
+        "\n/**\n",
+        "\nfunction ensureBombStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-bomb.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-bomb.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-bomb.css');\n  doc.head.appendChild(link);\n}\n\n/**\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\n",
+        ""
+      ],
       [
         "      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, reducedMotion: shell.reducedMotion, freshFirst: true });\n",
         "      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, reducedMotion: shell.reducedMotion });\n"
@@ -5709,11 +6065,23 @@
         " * The end time lives in the round state alone: nothing about it is ever written to the screen. */\n"
       ]
     ],
-    "afterSha256": "743bd5efcefce3035aba9299b9a3f629c1ead25b022287ac76ad14f1561c8bff"
+    "afterSha256": "d75c2949430ddaffc79e81a126b8ef195399168ffc50cb46d9089338deb07272"
   },
   "web/play/screens/gauge.js": {
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",
     "reverse": [
+      [
+        "  useSheet('play-gauge.css', doc);\n",
+        "  ensureStyles(doc);\n"
+      ],
+      [
+        "  + (agree ? at('translate(140 42) scale(2.1)', HEART) : `<g class=\"beat\">${line('M128 28h24M128 42h24', 'primary', 6)}</g>`));\n\n/**\n * @param {object} options\n",
+        "  + (agree ? at('translate(140 42) scale(2.1)', HEART) : `<g class=\"beat\">${line('M128 28h24M128 42h24', 'primary', 6)}</g>`));\n\nfunction ensureStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-gauge.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-gauge.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-gauge.css');\n  doc.head.appendChild(link);\n}\n\n/**\n * @param {object} options\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\n",
+        ""
+      ],
       [
         "        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));\n",
         ""
@@ -5955,7 +6323,7 @@
         "  stay, summary, waiting } from '../rules/gauge.js';\n"
       ]
     ],
-    "afterSha256": "deef74ba6b1a841258a4925a8aef04fc79589d06ea81427f3aa5b18001986916"
+    "afterSha256": "b9148e5f88d576fb46223e3aaebb1ef554d9f106edacc7e6ce91f14f15aacdae"
   },
   "web/play/screens/handover.js": {
     "beforeSha256": "6d4bff5438ae71c0e55e888421ef1f0ea4e1da8343e54079884f42d450d99ab1",
@@ -6129,6 +6497,46 @@
     "beforeSha256": "c57ddd7a7d7051855bc1f45eaca8c66d2a3de44ed8c09b1c3c682cf0894930bf",
     "reverse": [
       [
+        "        coverOnHide(doc, shell, screen, () => showTurn(at, () => showPhoto(at, answers, url)));\n",
+        ""
+      ],
+      [
+        "          button(screen, 'quiet', t('picture.own'), () => { picking = true; file.click(); }));\n",
+        "          button(screen, 'quiet', t('picture.own'), () => file.click()));\n"
+      ],
+      [
+        "        file.addEventListener('cancel', () => { picking = false; });\n",
+        ""
+      ],
+      [
+        "          picking = false;\n",
+        ""
+      ],
+      [
+        "        // the phone's own photo picker hides the page too: that must not throw the pick away\n        let picking = false;\n        onVisibility(doc, shell, screen, hidden => {\n          if (!hidden) picking = false;\n          else if (!picking) showTurn(at, () => showPicture(at, answers, choice));\n        });\n",
+        ""
+      ],
+      [
+        "    let choice = chosen;\n",
+        "    let choice = PICTURE_NAMES[0];\n"
+      ],
+      [
+        "  function showPicture(at, answers, chosen = PICTURE_NAMES[0]) {\n",
+        "  function showPicture(at, answers) {\n"
+      ],
+      [
+        "  useSheet('play-ideal.css', doc);\n",
+        "  ensureIdealStyles(doc);\n"
+      ],
+      [
+        "const lastGame = { extras: [] };\n\n/**\n * The extra kinds of one game: those this phone has not had yet come first, never one of `last`.\n",
+        "const lastGame = { extras: [] };\n\nfunction ensureIdealStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-ideal.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-ideal.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-ideal.css');\n  doc.head.appendChild(link);\n}\n\n/**\n * The extra kinds of one game: those this phone has not had yet come first, never one of `last`.\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\nimport { coverOnHide, onVisibility } from './hold.js';\n",
+        "import { coverOnHide } from './hold.js';\n"
+      ],
+      [
         "        coverOnHide(doc, shell, screen, () => showTurn(at, () => showCategory(at, index, { ...answers, [category]: picked })));\n",
         ""
       ],
@@ -6257,7 +6665,7 @@
         ""
       ]
     ],
-    "afterSha256": "d4825bbed0ed0bbb4b2bb4d451150977a0049d07e2e216c9ef5182a84a752ac4"
+    "afterSha256": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4"
   },
   "web/play/screens/mafia-day-art.js": {
     "beforeSha256": "2a15590d60302a98d49cddcad746265e2ffc43f856643d2028c4bc81e520ad57",
@@ -6364,6 +6772,18 @@
   "web/play/screens/mafia.js": {
     "beforeSha256": "09da12b41e877114069c7a2be748c364e5e573475a0260599f9d40a945b5d96d",
     "reverse": [
+      [
+        "  useSheet('play-mafia.css', doc);\n",
+        "  ensureStyles(doc);\n"
+      ],
+      [
+        "const cardArt = cardBack().replace('width=\"66\" height=\"88\"', 'width=\"178\" height=\"237\"');\n/**\n",
+        "const cardArt = cardBack().replace('width=\"66\" height=\"88\"', 'width=\"178\" height=\"237\"');\nfunction ensureStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-mafia.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-mafia.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-mafia.css');\n  doc.head.appendChild(link);\n}\n\n/**\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\n",
+        ""
+      ],
       [
         "      coverOnHide(doc, shell, screen, () => passNight(at, '', () => showPicked(at, to)));\n",
         ""
@@ -6533,11 +6953,23 @@
         ""
       ]
     ],
-    "afterSha256": "665b8d6d6b328310c986f2133da56d5a6479dfc5013189c9da95f7455b43e66f"
+    "afterSha256": "dc94ec71c5445c5e19852edefcfea782995a1c94f6c6501dd10152902ccf303c"
   },
   "web/play/screens/mind.js": {
     "beforeSha256": "3ff77f7aab5f2d2e0016246fbe7c4b04d234f979f0d80f432f65e5f48150dbdd",
     "reverse": [
+      [
+        "  useSheet('play-mind.css', doc);\n",
+        "  ensureStyles(doc);\n"
+      ],
+      [
+        "const CROSS = mark('M13 13l22 22M35 13 13 35', 'mascot-moon-ink');\n\n/**\n * @param {object} options\n",
+        "const CROSS = mark('M13 13l22 22M35 13 13 35', 'mascot-moon-ink');\n\nfunction ensureStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-mind.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-mind.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-mind.css');\n  doc.head.appendChild(link);\n}\n\n/**\n * @param {object} options\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\n",
+        ""
+      ],
       [
         "        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));\n",
         ""
@@ -6711,11 +7143,23 @@
         "import { equal, icon, party, spotlight } from '../art/mind.js';\n"
       ]
     ],
-    "afterSha256": "03dacc1c4aae23adecb336eb0565f5d36cbb2e021e17c64ca418d73125a6f6a4"
+    "afterSha256": "bdfc881a6dd204eb52b88bb694d61763e3a1bf2c7b61417ce428c439a4c44121"
   },
   "web/play/screens/nunchi.js": {
     "beforeSha256": "b1951048da16dd7710b4bb6eb2d304e51ed7829a3fa701d874c48f69acf70c70",
     "reverse": [
+      [
+        "  useSheet('play-nunchi.css', doc);\n",
+        "  ensureStyles(doc);\n"
+      ],
+      [
+        "\nconst sum = (prizes, kind) => prizes.reduce((total, p) => total + (p.kind === kind ? p.value : 0), 0);\n",
+        "\nfunction ensureStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-nunchi.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-nunchi.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-nunchi.css');\n  doc.head.appendChild(link);\n}\n\nconst sum = (prizes, kind) => prizes.reduce((total, p) => total + (p.kind === kind ? p.value : 0), 0);\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\n",
+        ""
+      ],
       [
         "        coverOnHide(doc, shell, screen, showTurn);\n",
         ""
@@ -6973,11 +7417,23 @@
         ""
       ]
     ],
-    "afterSha256": "6cd6f38dd2c641b7469e072795031705a348ecb940763c0a68ae6312165ec909"
+    "afterSha256": "6ed199276024d5dee26ee2ce794c68e12481dc9f79755fdbab54ef9720a23676"
   },
   "web/play/screens/surprise-box.js": {
     "beforeSha256": "26028c294c5d1e07a04bcbe67e0374f1732f1696b7069ce8368d4b257c041b45",
     "reverse": [
+      [
+        "  useSheet('play-box.css', doc);\n",
+        "  ensureBoxStyles(doc);\n"
+      ],
+      [
+        "\n/** The largest entry of { from: { to: n } } as [from, to, n], or null. */\n",
+        "\nfunction ensureBoxStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-box.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-box.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-box.css');\n  doc.head.appendChild(link);\n}\n\n/** The largest entry of { from: { to: n } } as [from, to, n], or null. */\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\n",
+        ""
+      ],
       [
         "        if (own) coverOnHide(doc, shell, screen, () => showHandover(chooser, tag, () => showLose(chooser, tag)));\n",
         ""
@@ -7127,11 +7583,23 @@
         ""
       ]
     ],
-    "afterSha256": "eaa2f43c637c88d0a9e63b7db5ed95f822ec41672f4579c3134a738f965a4a3e"
+    "afterSha256": "73deb0265350557f1d5f900655284ecf07a1dab04e31635dd2a838b9fe6b8013"
   },
   "web/play/screens/together.js": {
     "beforeSha256": "9b9992a5927a8e7f76bf58826003129d9eb49bb0741059ec3c9eb7bbd7209006",
     "reverse": [
+      [
+        "  useSheet('play-together.css', doc);\n",
+        "  ensureStyles(doc);\n"
+      ],
+      [
+        "\n/**\n",
+        "\nfunction ensureStyles(doc) {\n  if (!doc?.head || doc.querySelector('link[data-play-style=\"play-together.css\"]')) return;\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.href = new URL('../../../public/assets/play-together.css', import.meta.url).href;\n  link.setAttribute('data-play-style', 'play-together.css');\n  doc.head.appendChild(link);\n}\n\n/**\n"
+      ],
+      [
+        "import { useSheet } from '../shell.js';\n",
+        ""
+      ],
       [
         "        coverOnHide(doc, shell, screen, () => hand(seat, showPick));\n",
         ""
@@ -7237,11 +7705,31 @@
         ""
       ]
     ],
-    "afterSha256": "261900230be50083f674e94d308fcf55f184fb24bb0c2157ca511450ad261773"
+    "afterSha256": "46daabd235ae919c1d323bf0f9689a2ab935795f3cfe904032ae501154db34c5"
   },
   "web/play/shell.js": {
     "beforeSha256": "c4d411bd87f1ed899ba011edec2fbd60842e64514773efaf35d6ae6cecb126dd",
     "reverse": [
+      [
+        "    screenNo++;\n",
+        ""
+      ],
+      [
+        "  /* The second half of a double tap lands on the next screen's button, and could play a secret turn unseen.\n   * A tap that follows one which changed the screen, right away and on the same spot, is nobody's choice.\n   * Keyboard presses (detail 0) and repeated taps on one screen stay free. */\n  let screenNo = 0, lastTap = null, stray = false;\n  const swallow = event => { event.preventDefault(); event.stopPropagation(); };\n  root.addEventListener?.('pointerdown', event => {\n    const gap = lastTap ? event.timeStamp - lastTap.time : -1; // negative: the clock was reset, not a double tap\n    stray = gap >= 0 && gap < DOUBLE_TAP_MS && screenNo !== lastTap.screen\n      && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_PX;\n    if (stray) swallow(event);\n    else lastTap = { time: event.timeStamp, x: event.clientX, y: event.clientY, screen: screenNo };\n  }, true);\n  root.addEventListener?.('click', event => { if (stray && event.detail) swallow(event); }, true);\n\n",
+        ""
+      ],
+      [
+        "  BASE_SHEETS.forEach(name => loadSheet(name, doc));\n",
+        "  for (const name of SHEETS) {\n    if (doc.querySelector(`link[data-play-style=\"${name}\"]`)) continue;\n    const link = doc.createElement('link');\n    link.rel = 'stylesheet';\n    link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;\n    link.setAttribute('data-play-style', name);\n    doc.head.appendChild(link);\n  }\n"
+      ],
+      [
+        "const DOUBLE_TAP_MS = 350;\nconst DOUBLE_TAP_PX = 24;\n/* Game sheets reuse class names, so only the one of the game on screen applies; the rest wait, downloaded. */\nlet gameSheet = null;\nconst mediaOf = name => (BASE_SHEETS.includes(name) || name === gameSheet ? '' : 'not all');\n\n/** Adds one play sheet once. A failed one is taken out again, so the next call asks anew. */\nexport function loadSheet(name, doc = globalThis.document) {\n  if (!doc?.head || typeof doc.querySelector !== 'function') return Promise.resolve(false);\n  const find = sheet => doc.querySelector(`link[data-play-style=\"${sheet}\"]`);\n  const old = find(name);\n  if (old) return old.sheetLoad ?? Promise.resolve(true);\n  const link = doc.createElement('link');\n  link.rel = 'stylesheet';\n  link.media = mediaOf(name);\n  link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;\n  link.setAttribute('data-play-style', name);\n  link.sheetLoad = new Promise(resolve => {\n    link.onload = () => resolve(true);\n    link.onerror = () => { link.remove(); resolve(false); };\n  });\n  // A sheet asked for again still goes before the sheets that override it.\n  const later = SHEETS.slice(SHEETS.indexOf(name) + 1).map(find).find(Boolean);\n  if (later) doc.head.insertBefore(link, later);\n  else doc.head.appendChild(link);\n  return link.sheetLoad;\n}\n\nexport const gameSheetInUse = () => gameSheet;\n\n/** Switches to one game's sheet, asking for it if it is not here. */\nexport function useSheet(name, doc = globalThis.document) {\n  gameSheet = name;\n  for (const link of doc?.head?.querySelectorAll?.('link[data-play-style]') ?? []) {\n    link.media = mediaOf(link.getAttribute('data-play-style'));\n  }\n  return loadSheet(name, doc);\n}\n\nexport const loadAllSheets = doc => Promise.all(SHEETS.map(name => loadSheet(name, doc)));\n",
+        ""
+      ],
+      [
+        "/* In cascade order: the two base sheets, then one per game. */\nconst BASE_SHEETS = ['play-tokens.css', 'play.css'];\nconst SHEETS = [...BASE_SHEETS, ...['bomb', 'nunchi', 'gauge', 'together', 'mind', 'mafia', 'ideal', 'box'].map(name => `play-${name}.css`)];\n",
+        "const SHEETS = ['play-tokens.css', 'play.css'];\n"
+      ],
       [
         "    // a name on a plain span is not exposed to screen readers\n    tag.setAttribute('role', 'img');\n",
         ""
@@ -7283,7 +7771,7 @@
         "  let current = null, onBack = null, disposed = false;\n"
       ]
     ],
-    "afterSha256": "1f018b1db6524c061095e04a8f85accc377f58d0532c4d20170cfea632afa071"
+    "afterSha256": "8d544ad0dd3a0173f1c421016fef48abff670e6718d389a9826a450ba9b639d1"
   },
   "web/screens/v2-lover-talk.js": {
     "beforeSha256": "b3cf092765856048bb385b08819b92a6ba53c6c63ea6f2f06d92f784cfe87db6",

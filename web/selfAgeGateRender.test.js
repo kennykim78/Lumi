@@ -2,8 +2,8 @@
  * Q2-207 / K-032 — 「나」 칸 나라 하한 실렌더 잠금(오늘 폼 · 혼자 궁금해요 · 방 호스트).
  *
  *   시드 = `ageConfirmed=1` ∧ `selfBirth` 없음(옛 동의 이행 상태 · 세 입구의 「나」 폼이 서는 유일한 길). 시계 고정(harness-clock 2026-08-05).
- *   입구마다 KR(13): 정확 13 세 = 통과 · 하루 모자라면 차단 + `onboarding.tooYoung{13}` 노트 + 결과/방/저장 0 ·
- *   VN(16 · `lumi:lang=vi`): 정확 16 = 통과 · 하루 모자라면 차단 + vi `onboarding.tooYoung{16}` · KR 에서 통과인 2013-08-05 도 VN 에선 차단.
+ *   입구마다 KR(15): 정확 15 세 = 통과 · 하루 모자라면 차단 + `onboarding.tooYoung{15}` 노트 + 결과/방/저장 0 ·
+ *   VN(16 · `lumi:lang=vi`): 정확 16 = 통과 · 하루 모자라면 차단 + vi `onboarding.tooYoung{16}` · KR 에서 통과인 2011-08-05 도 VN 에선 차단.
  *   기대 문장 = i18n 값의 {age} 치환(구현 호출 0).
  *   통과 판정 = 입구별 부작용: 오늘/궁금해요 = `lumi:selfBirth` 저장 · 호스트 = `room.php?action=create` 요청이 나감. 차단 = 둘 다 0.
  *
@@ -102,25 +102,25 @@ async function walk(entrance, lang, isos) {
 }
 
 for (const entrance of Object.keys(ENTRANCES)) {
-  test(`SR-${entrance} KR 하한 13 — 정확 13 세 통과 · 하루 모자라면 차단 + onboarding.tooYoung{13}`, { skip: SKIP }, async () => {
+  test(`SR-${entrance} KR 하한 15 — 정확 15 세 통과 · 하루 모자라면 차단 + onboarding.tooYoung{15}`, { skip: SKIP }, async () => {
     const { FIXED_DATE } = await import('../tools/harness-clock.mjs');
-    const ok = shiftYears(FIXED_DATE, 13);
+    const ok = shiftYears(FIXED_DATE, 15);
     const bad = nextDay(ok);
     const r = await walk(entrance, null, [ok, bad]);
     assert.deepEqual(r.errors, [], 'pageerror');
-    const want = tooYoung(KO, 13);
+    const want = tooYoung(KO, 15);
     const [pass, block] = r.out;
-    assert.ok(ENTRANCES[entrance].passes(pass), `★정확 13 세가 막혔다: ${JSON.stringify(pass)}`);
-    assert.ok(!pass.notes.includes(want), `★정확 13 세에 tooYoung 노트가 섰다: ${JSON.stringify(pass)}`);
-    assert.ok(!ENTRANCES[entrance].passes(block), `★하루 모자란 12 세가 통과했다(결과/방/저장): ${JSON.stringify(block)}`);
-    assert.ok(block.notes.includes(want), `★tooYoung{13} 노트가 안 선다: ${JSON.stringify(block)}`);
+    assert.ok(ENTRANCES[entrance].passes(pass), `★정확 15 세가 막혔다: ${JSON.stringify(pass)}`);
+    assert.ok(!pass.notes.includes(want), `★정확 15 세에 tooYoung 노트가 섰다: ${JSON.stringify(pass)}`);
+    assert.ok(!ENTRANCES[entrance].passes(block), `★하루 모자란 14 세가 통과했다(결과/방/저장): ${JSON.stringify(block)}`);
+    assert.ok(block.notes.includes(want), `★tooYoung{15} 노트가 안 선다: ${JSON.stringify(block)}`);
   });
 
-  test(`SR-${entrance} VN 하한 16(lumi:lang=vi) — 정확 16 통과 · 하루 모자라면·KR 통과 날짜(2013-08-05)도 차단 + vi onboarding.tooYoung{16}`, { skip: SKIP }, async () => {
+  test(`SR-${entrance} VN 하한 16(lumi:lang=vi) — 정확 16 통과 · 하루 모자라면·KR 통과 날짜(2011-08-05)도 차단 + vi onboarding.tooYoung{16}`, { skip: SKIP }, async () => {
     const { FIXED_DATE } = await import('../tools/harness-clock.mjs');
     const ok = shiftYears(FIXED_DATE, 16);
     const bad = nextDay(ok);
-    const r = await walk(entrance, 'vi', [ok, bad, shiftYears(FIXED_DATE, 13)]);
+    const r = await walk(entrance, 'vi', [ok, bad, shiftYears(FIXED_DATE, 15)]);
     assert.deepEqual(r.errors, [], 'pageerror');
     const want = tooYoung(VI, 16);
     const [pass, ...blocks] = r.out;

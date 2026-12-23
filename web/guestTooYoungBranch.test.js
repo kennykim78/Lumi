@@ -2,12 +2,12 @@
  * Q2-MU — 손님 길 tooYoung 갈래 잠금(MU-TL2b · qa-Q N1 · N2 · 판정 0403 §6 Q2-MU).
  *
  *   GT1 함수 단위: join.js 의 `guestBirthErrorText` 본문을 소스에서 뽑아(못 뽑으면 던진다) 실제 selfBirthVerdict/birthErrorKey 로 돌린다.
- *       만 5·11 세 → `onboarding.tooYoung`{하한 13}, 미래 → birth.future, 없는 날 → birth.invalid. 기대 문장 = i18n/ko.json 치환(구현 호출 0).
+ *       만 5·11 세 → `onboarding.tooYoung`{하한 15}, 미래 → birth.future, 없는 날 → birth.invalid. 기대 문장 = i18n/ko.json 치환(구현 호출 0).
  *       ★도달 판단: 이 함수의 tooYoung 갈래는 실 UI 에서 닿지 않는다 — 호출 둘(join.js `onJoin` !valid ∧ 인라인 0 · E3 cta !isValid ∧ validate()!=='error')은
  *       `valid=isEligibleBirth(minAge 10)` 거짓 = 만 10 미만/없는 날/미래인데, 만 10 미만은 피커 `refreshValidity`(BirthPicker.js:381)가 underMin 으로
  *       인라인 'error' 를 먼저 세워 호출이 막히고, 만 10~12 는 valid 참이라 이 함수에 안 온다(guestAgeNote 몫). 그래서 실렌더 대신 함수 단위로 잠근다.
  *   GT2 구조: 본문에 tooYoung 삼항 + onboarding.tooYoung + {age: minAge} 가 있다(소스 형태 잠금 · 문장 바꿈 N2 도 GT1 이 잡음).
- *   GT3 E1 실렌더 / GT4 E3 실렌더 — 만 11 세(시계 고정 2026-08-05 · 2015-03-02) 손님: 인라인 0 · 노트에 `onboarding.tooYoung`{KR 13}
+ *   GT3 E1 실렌더 / GT4 E3 실렌더 — 만 11 세(시계 고정 2026-08-05 · 2015-03-02) 손님: 인라인 0 · 노트에 `onboarding.tooYoung`{KR 15}
  *       (GT3은 join-form 입력 즉시 비활성/안내, GT4는 guestAgeNote의 제출 시 tooYoung 갈래).
  *
  * ⚠️ 안 보는 것: E2(v2 손님 폼) · vi/VN 16 · 실서버 · 소스 추출은 정규식(GT1 이 추출 실패를 던진다).
@@ -24,9 +24,9 @@ import { ageOf, selfBirthVerdict, birthErrorKey } from './ui/birthField.js';
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
 const J = (x) => JSON.stringify(x);
-const KR_MIN = 13;
+const KR_MIN = 15;
 const WANT = KO.onboarding.tooYoung.replace('{age}', String(KR_MIN));
-assert.match(WANT, /만 13세 이상만 이용할 수 있어요$/, `기대 문장이 감독 원문 꼴이 아니다: ${WANT}`);
+assert.match(WANT, /만 15세 이상만 이용할 수 있어요$/, `기대 문장이 감독 원문 꼴이 아니다: ${WANT}`);
 const WRONG = [KO.birth.future, KO.birth.invalid, KO.birth.underMin.replace('{age}', '10'), KO.birth.underMin.replace('{age}', String(KR_MIN))];
 
 /* ── GT1·GT2 — 함수 단위 + 구조 ───────────────────────────────────── */
@@ -158,7 +158,7 @@ test('GT0 guestBirthErrorText 정의가 주석·문자열 제외 정확히 1개 
 });
 
 
-test('GT1 guestBirthErrorText 단위 — 만 5·11 세 = onboarding.tooYoung{13} · 미래 = birth.future · 없는 날 = birth.invalid', () => {
+test('GT1 guestBirthErrorText 단위 — 만 5·11 세 = onboarding.tooYoung{15} · 미래 = birth.future · 없는 날 = birth.invalid', () => {
   const f = buildGuestBirthErrorText();
   const b5 = `${Y - 5}-01-01`;
   const b11 = `${Y - 11}-01-01`;
@@ -238,8 +238,8 @@ after(async () => {
   env.server.closeAllConnections(); // 만 11 세 판은 열린 요청이 남을 수 있다 — 안 끊으면 프로세스가 안 끝난다
   env.server.close();
 });
-  test('GT3 E1(v1 합류 폼 코드 길) 만 11 세 손님 — 노트 onboarding.tooYoung{KR 13} · 인라인 0', { skip: SKIP }, async () => {
-    const { ctx, page, errors } = await newPage();
+  test('GT3 E1(v1 합류 폼 코드 길) 만 11 세 손님 — 노트 onboarding.tooYoung{KR 15} · 인라인 0', { skip: SKIP }, async () => {
+const { ctx, page, errors } = await newPage();
     try {
       const r = await fetch(`${env.base}/api/${'room'}.php?action=create`, { method: 'POST', headers: { 'content-type': 'application/json' },
         body: J({ country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '', kind: 'party' }) });
@@ -254,8 +254,8 @@ after(async () => {
     } finally { await ctx.close(); }
   });
 
-  test('GT4 E3(완성 초대) 만 11 세 손님 — 노트 onboarding.tooYoung{KR 13} · 인라인 0', { skip: SKIP }, async () => {
-    const { ctx, page, errors } = await newPage();
+  test('GT4 E3(완성 초대) 만 11 세 손님 — 노트 onboarding.tooYoung{KR 15} · 인라인 0', { skip: SKIP }, async () => {
+const { ctx, page, errors } = await newPage();
     try {
       await page.goto(`${env.base}/public/join.html?complete=p1.tok1`, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('input[inputmode="numeric"]');

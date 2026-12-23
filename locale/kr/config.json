@@ -1,7 +1,7 @@
 {
   "timezone": "Asia/Seoul",
   "calendarDefault": "solar",
-  "minAge": 13,
+  "minAge": 15,
   "regFlags": {
     "forceLoginBanned": false,
     "skip5s": false,

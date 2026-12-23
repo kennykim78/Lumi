@@ -3,6 +3,7 @@
  * Memory only. Words come from content/ko/_play/mafia.json (`ui`) and parts.json.
  * The role table is read in two places only, both on a private screen: the holder's own role, and what
  * the detective learns about the one name they chose. Every role gets the same screens and taps. */
+import { useSheet } from '../shell.js';
 import { blocked, createGame, nightTargets, resolveNight, roleCounts } from '../rules/mafia.js';
 import { createDraw } from '../draw.js';
 import { createLines } from '../lines.js';
@@ -24,15 +25,6 @@ const QUESTIONS = ['trust', 'together', 'thanks', 'imagine', 'tonight'];
 
 const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const cardArt = cardBack().replace('width="66" height="88"', 'width="178" height="237"');
-function ensureStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-mafia.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-mafia.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-mafia.css');
-  doc.head.appendChild(link);
-}
-
 /**
  * @param {object} options
  * @param {object} options.shell mounted play shell
@@ -58,7 +50,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   const total = seats.length;
   let state = null, taps = {}, asked = {}, draw = null, lines = null;
 
-  ensureStyles(doc);
+  useSheet('play-mafia.css', doc);
   keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {

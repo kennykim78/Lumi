@@ -6,8 +6,8 @@
  *   시간 제한 = `FLAGS_FETCH_TIMEOUT_MS`(값 그대로) 이고 **본문 `res.json()` 까지** 그 안이다.
  *   실패 · 시간 초과면 각자 지금 폴백(`DEFAULT_FLAGS` · `fallbackMinAge`).
  * 시간 = node:test mock.timers(실제 3 초를 기다리지 않는다).
- * 기대값은 구현을 베끼지 않는다: 폴백 하한 = `fallbackMinAge`(정의값 잠금은 joinAgeFallback J1) + 숫자 13/16 을 따로 박는다 ·
- *   config 값 = 이 파일이 만든 가짜 config(합성 minAge 15 — 폴백 13/16 과 갈리는 값).
+ * 기대값은 구현을 베끼지 않는다: 폴백 하한 = `fallbackMinAge`(정의값 잠금은 joinAgeFallback J1) + 숫자 15/16 을 따로 박는다 ·
+ *   config 값 = 이 파일이 만든 가짜 config(합성 minAge 17 — 폴백 15/16 과 갈리는 값).
  * 못 보는 것: 실브라우저 요청 수 · 시작 시각 차 · 빈 화면 시간(A1~A6 = 브라우저 층 · `_workspace/0402/Q1-205b/`) ·
  *   join.html 부팅 순서(이 행 밖) · VN 실설정 파일 값.
  * 상한 3,500ms 의 근거(판정 0402 §3-1 · 총괄 §60 수락): 「3초 안」은 탐색 시작(사용자가 보는 빈 화면) 기준이다.
@@ -32,8 +32,8 @@ const abortable = (opts, onAbort) => {
   const s = opts && opts.signal;
   if (s) s.addEventListener('abort', onAbort);
 };
-/** 가짜 config(합성) — 폴백과 갈리게 minAge 15 · 문 켬. */
-const CFG = Object.freeze({ minAge: 15, features: { v2CoupleDoor: true } });
+/** 가짜 config(합성) — 폴백과 갈리게 minAge 17 · 문 켬. */
+const CFG = Object.freeze({ minAge: 17,features: { v2CoupleDoor: true } });
 const okRes = (cfg = CFG) => ({ ok: true, json: async () => cfg });
 
 /** fetch 를 갈아 끼우고 config 요청만 센다. */
@@ -102,7 +102,7 @@ test('S3 ★머리는 바로 · 본문이 4 초 늦으면 제한 시각(3 초)�
   assert.equal(await getMinAge('KR'), fallbackMinAge('KR'), '같은 약속 = 시간 초과 → 하한도 폴백');
 });
 
-for (const [country, want] of [['KR', 13], ['VN', 16]]) {
+for (const [country, want] of [['KR', 15], ['VN', 16]]) {
   test(`S4 ★시간 초과 뒤 getMinAge(${country}) = ${want}(폴백) · config 요청 추가 0`, CAP, async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const seen = withFetch(t, (u, opts) => hang(opts));
@@ -120,7 +120,7 @@ for (const [country, want] of [['KR', 13], ['VN', 16]]) {
 
 test('S5 정상 판 getMinAge 단독 = config 값 · 뒤 loadFlags 도 요청 추가 0', CAP, async (t) => {
   const seen = withFetch(t, () => Promise.resolve(okRes()));
-  assert.equal(await getMinAge('KR'), CFG.minAge, '★config minAge(15) — 폴백 13 이면 config 를 안 읽은 것');
+  assert.equal(await getMinAge('KR'), CFG.minAge, '★config minAge(17) — 폴백 15 면 config 를 안 읽은 것');
   const f = await loadFlags('KR');
   assert.equal(f.v2CoupleDoor, true);
   assert.equal(seen.length, 1);

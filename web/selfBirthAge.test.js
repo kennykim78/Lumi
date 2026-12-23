@@ -1,5 +1,5 @@
 /**
- * 0336 §3 A5 — 설정「내 생일」과 온보딩은 같은 연령 상수(KR 13 · VN 16)·같은 판정을 쓴다(결정 12(e)),
+ * 0336 §3 A5 — 설정「내 생일」과 온보딩은 같은 연령 상수(KR 15 · VN 16)·같은 판정을 쓴다(결정 12(e)),
  * 연령 미달 거절 문구는 설정도 온보딩과 같은 onboarding.tooYoung({age})(0336 A5 · 새 글자 0).
  * 관측 범위: 순수 판정 함수 경계(asOf 주입) + 두 호출부 소스 구조(같은 판정 함수·상수 정의처 수)
  *   + 상수 두 출처 — locale/{kr,vn}/config.json 의 minAge 와 settingsStore 폴백(fetch 실패 시 값)이 같은 말을 하는지.
@@ -24,21 +24,21 @@ const verdict = (...a) => {
   return birthField.selfBirthVerdict(...a);
 };
 
-// 경계: KR 13 → 2013-07-06 정확 13(ok) · 2013-07-07 12(tooYoung). VN 16 → 2010-07-06 ok · 2010-07-07 tooYoung.
+// 경계: KR 15 → 2011-07-06 정확 15(ok) · 2011-07-07 14(tooYoung). VN 16 → 2010-07-06 ok · 2010-07-07 tooYoung.
 const CASES = [
-  ['KR', 13, '2013-07-06', 'ok'],
-  ['KR', 13, '2013-07-07', 'tooYoung'],
-  ['KR', 13, '2015-01-01', 'tooYoung'],
+  ['KR', 15, '2011-07-06', 'ok'],
+  ['KR', 15, '2011-07-07', 'tooYoung'],
+  ['KR', 15, '2015-01-01', 'tooYoung'],
   ['VN', 16, '2010-07-06', 'ok'],
   ['VN', 16, '2010-07-07', 'tooYoung'],
-  ['VN', 16, '2013-07-06', 'tooYoung'], // KR 이면 ok 인 날짜가 VN 에선 거절
-  ['KR', 13, '2026-07-07', 'future'], // 미래 — C199(판정 0400 §7-2): selfBirthVerdict 가 미래를 제 갈래로 돌린다(옛 'invalid')
-  ['KR', 13, '2013-02-30', 'invalid'], // 없는 날
-  ['KR', 13, '', 'invalid'],
+  ['VN', 16, '2011-07-06', 'tooYoung'], // KR 이면 ok 인 날짜가 VN 에선 거절
+  ['KR', 15, '2026-07-07', 'future'], // 미래 — C199(판정 0400 §7-2): selfBirthVerdict 가 미래를 제 갈래로 돌린다(옛 'invalid')
+  ['KR', 15, '2013-02-30', 'invalid'], // 없는 날
+  ['KR', 15, '', 'invalid'],
 ];
 
-test('국가별 연령 상수 — getMinAge KR 13 · VN 16', async () => {
-  assert.equal(await getMinAge('KR'), 13);
+test('국가별 연령 상수 — getMinAge KR 15 · VN 16', async () => {
+  assert.equal(await getMinAge('KR'), 15);
   assert.equal(await getMinAge('VN'), 16);
 });
 
@@ -96,10 +96,10 @@ test('연령 상수 정의처 = 1 (web 비-테스트 소스에서 13/16 을 값�
       else if (/\.js$/.test(n) && !/\.test\.js$/.test(n)) files.push(p);
     }
   })(WEB);
-  const defRe = /(?:FALLBACK_MIN_AGE|DEFAULT_MIN_AGE)\s*=\s*(?:\{[^}]*\b(?:13|16)\b[^}]*\}|13|16)\s*;/;
+  const defRe = /(?:FALLBACK_MIN_AGE|DEFAULT_MIN_AGE)\s*=\s*(?:\{[^}]*\b(?:15|16)\b[^}]*\}|15|16)\s*;/;
   const hits = files.filter((f) => defRe.test(readFileSync(f, 'utf8')));
   assert.equal(hits.length, 1, `정의처 ${hits.length}곳: ${hits.join(', ')}`);
   assert.match(hits[0], /settingsStore\.js$/);
-  // 설정·온보딩 호출부에 13/16 리터럴 minAge 가 없다
-  assert.doesNotMatch(APP, /minAge:\s*(?:13|16)\b/);
+  // 설정·온보딩 호출부에 15/16 리터럴 minAge 가 없다
+  assert.doesNotMatch(APP, /minAge:\s*(?:13|15|16)\b/);
 });
