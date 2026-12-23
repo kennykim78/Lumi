@@ -3,6 +3,7 @@
  * content/ko/_play/guess-my-mind.json and parts.json.
  * The main player's answer and the others' guesses stay in the rules state: nothing marks an option
  * until the answer is opened. */
+import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, reveal,
   shown, summary, waiting } from '../rules/mind.js';
@@ -49,15 +50,6 @@ const mark = (d, color) => `<svg viewBox="0 0 48 48" width="56" height="56" aria
 const CHECK = mark('M10 25l10 10 19-21', 'primary');
 const CROSS = mark('M13 13l22 22M35 13 13 35', 'mascot-moon-ink');
 
-function ensureStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-mind.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-mind.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-mind.css');
-  doc.head.appendChild(link);
-}
-
 /**
  * @param {object} options
  * @param {object} options.shell mounted play shell
@@ -95,7 +87,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   const partnerOf = seat => (two ? null : ending.best?.(seat) ?? null);
   let state = null, draw = null, drawn_ = [];
 
-  ensureStyles(doc);
+  useSheet('play-mind.css', doc);
   keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {

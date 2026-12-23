@@ -2,6 +2,7 @@
  * What a closed box holds is on two screens only, both of the player holding the phone: choosing a box to put
  * down (frame 121) and choosing one's own box to lose. All other pages are painted from publicView().
  * All words come from content/ko/_play/surprise-box.json and parts.json. */
+import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { callNumber, callRange, createGame, guessWinner, hand, loseBox, MIDDLE, onTable, openBox, openedCount,
   openTargets, pass, placeBox, publicView, SPECIALS, summary } from '../rules/surprise-box.js';
@@ -17,15 +18,6 @@ import { keepAwake } from './awake.js';
 const COUNT_WORDS = 10;
 /* With this many boxes or fewer a win is a comeback (frame 128). */
 const FEW_BOXES = 2;
-
-function ensureBoxStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-box.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-box.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-box.css');
-  doc.head.appendChild(link);
-}
 
 /** The largest entry of { from: { to: n } } as [from, to, n], or null. */
 export function topPair(table) {
@@ -64,7 +56,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   const columns = seats.length > 4 ? 3 : seats.length;
   let state = null, called = {};
 
-  ensureBoxStyles(doc);
+  useSheet('play-box.css', doc);
   keepAwake(shell, doc);
 
   /* The 15 minutes are play time: the clock stands on the start page, on any screen that is not this game's,

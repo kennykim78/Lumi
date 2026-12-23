@@ -501,6 +501,61 @@ test('flag on: a lost network shows no banner over a running game; the room show
   assert.equal(await page.locator('.conn-banner').isVisible(), true);
 });
 
+/** How many times each play sheet was asked for, with the first `fail` of one sheet cut. */
+async function sheetsOf(s, cut, fail = 1) {
+  const asked = {};
+  await s.page.route('**/assets/play*.css', route => {
+    const name = new URL(route.request().url()).pathname.split('/').pop();
+    asked[name] = (asked[name] ?? 0) + 1;
+    if (name !== cut || asked[name] > fail) return route.continue();
+    return fail === Infinity ? undefined : route.abort();
+  });
+  return asked;
+}
+const applied = page => page.evaluate(() => [...document.querySelectorAll('link[data-play-style]')]
+  .filter(link => link.sheet).map(link => link.getAttribute('data-play-style')));
+
+test('flag on: a sheet that failed is asked for again, and every game sheet is there before its game', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  const asked = await sheetsOf(s, 'play.css');
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await sit(page, '내마음 폭탄');
+  await page.waitForFunction(() => document.querySelector('link[data-play-style="play.css"]')?.sheet);
+  assert.equal(asked['play.css'], 2);
+  const sheets = await applied(page);
+  assert.equal(sheets.length, 10);
+  // The retried base sheet still comes before the sheets that override it.
+  assert.deepEqual(sheets.slice(0, 3), ['play-tokens.css', 'play.css', 'play-bomb.css']);
+  // Downloaded is not applied: of the game sheets only the one on screen is switched on.
+  const on = () => page.evaluate(() => [...document.querySelectorAll('link[data-play-style]')]
+    .filter(link => !link.media).map(link => link.getAttribute('data-play-style')));
+  assert.deepEqual(await on(), ['play-tokens.css', 'play.css', 'play-bomb.css']);
+  await tap(page, '지우 님부터 시작');
+  await page.click('.play-root .back');
+  await page.click('.play-root .back');
+  await tap(page, '눈치 한 장'); // the seats chosen for the bomb are kept
+  await page.waitForFunction(() => document.querySelector('link[data-play-style="play-bomb.css"]').media);
+  assert.deepEqual(await on(), ['play-tokens.css', 'play.css', 'play-nunchi.css']);
+  // A paused game gets its own sheet back.
+  await page.click('.play-root .back');
+  await tap(page, '내마음 폭탄');
+  await page.locator('.play-root button', { hasText: '하던 놀이를 이어서 할게요' }).click();
+  assert.deepEqual(await on(), ['play-tokens.css', 'play.css', 'play-bomb.css']);
+});
+
+test('flag on: a sheet that never answers does not keep the list away', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await sheetsOf(s, 'play-box.css', Infinity);
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor({ timeout: 8000 });
+});
+
 test('flag on: the bomb sound stays off when the game is opened from the list again', { skip }, async t => {
   const s = await lobbyOfThree(t);
   await sit(s.page, '내마음 폭탄');

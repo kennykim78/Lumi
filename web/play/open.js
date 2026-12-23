@@ -1,7 +1,7 @@
 /* Wire-in of the group play (job W). app.js imports this only when v2Play is on and the language is ko.
  * Owns the entry button's words and visibility, and one play screen over the room. Memory only. */
 import { loadPlayPack } from './pack.js';
-import { mountShell, ensurePlayStyles } from './shell.js';
+import { mountShell, ensurePlayStyles, loadAllSheets, useSheet, gameSheetInUse } from './shell.js';
 import { openLobby, lobbyText } from './screens/lobby.js';
 import { openBomb } from './screens/bomb.js';
 import { openNunchi } from './screens/nunchi.js';
@@ -25,6 +25,8 @@ const MIN_PLAYERS = 2;
 const BUILT_GAMES = 8;
 /* The two card files have no time limit of their own; after this the games run without the shared ending. */
 const CARD_WAIT_MS = 8000;
+/* The list does not wait longer than this for a sheet; a late one still applies when it arrives. */
+const SHEET_WAIT_MS = 3000;
 const WORDS_RETRY_MS = [2000, 6000, 18000];
 
 const within = (load, fallback, ms) => new Promise(resolve => {
@@ -91,11 +93,14 @@ export function playEntry({ slot, room, flags, onInvite }) {
   function load() {
     // Close-friend files are asked for only when that switch can be shown at all.
     const closePack = name => (flags.v2PlayClose ? loadPlayPack(`${name}.close`) : null);
+    // Every sheet now, so a game opened after the network is gone still has its own.
+    const sheets = within(loadAllSheets(document), false, SHEET_WAIT_MS);
     return Promise.all([
       Promise.all(['lobby', 'bomb', 'penalty', 'nunchi', 'gauge', 'ending', 'parts', 'together', 'together-screens', 'guess-my-mind', 'mafia', 'ideal-type', 'surprise-box'].map(name => loadPlayPack(name))),
       Promise.all(['guess-my-mind', 'ideal-type', 'bomb'].map(closePack)),
       within(loadEnginePack(getLanguage()), { chemistry: [] }, CARD_WAIT_MS),
       within(loadFortunePack(getLanguage()), { fragments: [] }, CARD_WAIT_MS),
+      sheets,
     ]);
   }
 
@@ -179,9 +184,13 @@ export function playEntry({ slot, room, flags, onInvite }) {
     };
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own) => setup => {
+      loadAllSheets(document); // asks again for one that failed
       const key = JSON.stringify([setup.phones, setup.order, setup.mood, setup.close]);
       const last = kept[openGame.name];
-      if (last?.key === key && last.game.reopen()) return;
+      if (last?.key === key && last.game.reopen()) {
+        useSheet(last.sheet);
+        return;
+      }
       last?.game.discard?.();
       let game = null, ending = {};
       if (canEnd()) {
@@ -204,7 +213,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         shell: current, players: list, order: setup.order, flags, ending,
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
-      kept[openGame.name] = { key, game };
+      kept[openGame.name] = { key, game, sheet: gameSheetInUse() };
     };
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.

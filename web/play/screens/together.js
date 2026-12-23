@@ -1,6 +1,7 @@
 /* 같이 할 일 정하기 screens, frames 157-166 of the approved mockup, with one phone passed around.
  * Memory only. All words come from content/ko/_play/together-screens.json, together.json and parts.json.
  * A player's picks stay in the rules state and are never painted for the next one. */
+import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
 import { DECIDED_SKIP, KINDS, PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';
 import { createDraw } from '../draw.js';
@@ -19,15 +20,6 @@ const faceName = seat => FACE_NAMES[seat % FACE_NAMES.length];
 const kindArt = (kind, size = 52) => KIND_ART[kind](size);
 /** A card as a title: its sentence without the last full stop. */
 export const cardName = card => card.text.replace(/\.$/, '');
-
-function ensureStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-together.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-together.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-together.css');
-  doc.head.appendChild(link);
-}
 
 /**
  * @param {object} options
@@ -73,7 +65,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
     return bank;
   }
 
-  ensureStyles(doc);
+  useSheet('play-together.css', doc);
   keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {

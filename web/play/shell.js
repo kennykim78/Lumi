@@ -1,18 +1,51 @@
 /* Shell of the group play: header with back, body, foot. Owns the screen's timers and cleanups.
  * Memory only. All words come from the caller. */
-const SHEETS = ['play-tokens.css', 'play.css'];
+/* In cascade order: the two base sheets, then one per game. */
+const BASE_SHEETS = ['play-tokens.css', 'play.css'];
+const SHEETS = [...BASE_SHEETS, ...['bomb', 'nunchi', 'gauge', 'together', 'mind', 'mafia', 'ideal', 'box'].map(name => `play-${name}.css`)];
 const SVG = 'http://www.w3.org/2000/svg';
+/* Game sheets reuse class names, so only the one of the game on screen applies; the rest wait, downloaded. */
+let gameSheet = null;
+const mediaOf = name => (BASE_SHEETS.includes(name) || name === gameSheet ? '' : 'not all');
+
+/** Adds one play sheet once. A failed one is taken out again, so the next call asks anew. */
+export function loadSheet(name, doc = globalThis.document) {
+  if (!doc?.head || typeof doc.querySelector !== 'function') return Promise.resolve(false);
+  const find = sheet => doc.querySelector(`link[data-play-style="${sheet}"]`);
+  const old = find(name);
+  if (old) return old.sheetLoad ?? Promise.resolve(true);
+  const link = doc.createElement('link');
+  link.rel = 'stylesheet';
+  link.media = mediaOf(name);
+  link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;
+  link.setAttribute('data-play-style', name);
+  link.sheetLoad = new Promise(resolve => {
+    link.onload = () => resolve(true);
+    link.onerror = () => { link.remove(); resolve(false); };
+  });
+  // A sheet asked for again still goes before the sheets that override it.
+  const later = SHEETS.slice(SHEETS.indexOf(name) + 1).map(find).find(Boolean);
+  if (later) doc.head.insertBefore(link, later);
+  else doc.head.appendChild(link);
+  return link.sheetLoad;
+}
+
+export const gameSheetInUse = () => gameSheet;
+
+/** Switches to one game's sheet, asking for it if it is not here. */
+export function useSheet(name, doc = globalThis.document) {
+  gameSheet = name;
+  for (const link of doc?.head?.querySelectorAll?.('link[data-play-style]') ?? []) {
+    link.media = mediaOf(link.getAttribute('data-play-style'));
+  }
+  return loadSheet(name, doc);
+}
+
+export const loadAllSheets = doc => Promise.all(SHEETS.map(name => loadSheet(name, doc)));
 
 export function ensurePlayStyles(doc = document) {
   if (!doc?.head || typeof doc.querySelector !== 'function') return false;
-  for (const name of SHEETS) {
-    if (doc.querySelector(`link[data-play-style="${name}"]`)) continue;
-    const link = doc.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = new URL(`../../public/assets/${name}`, import.meta.url).href;
-    link.setAttribute('data-play-style', name);
-    doc.head.appendChild(link);
-  }
+  BASE_SHEETS.forEach(name => loadSheet(name, doc));
   return true;
 }
 

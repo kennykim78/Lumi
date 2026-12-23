@@ -1,6 +1,7 @@
 /* Ideal-type game, making the cards: frames 59-66 and 68-74 of the approved mockup (frame 67: the
  * close-friend card, behind v2PlayClose). Memory only; a photo never leaves the phone.
  * All words come from content/ko/_play/ideal-type.json and parts.json. */
+import { useSheet } from '../shell.js';
 import { coverOnHide, onVisibility } from './hold.js';
 import { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
@@ -20,15 +21,6 @@ const THREE = ['strength', 'flaw', 'close', 'food', 'animal', 'hobby', 'season',
 const TWO_SHOWN = 4;
 /* The extra categories of the last game, so the next one asks something else. */
 const lastGame = { extras: [] };
-
-function ensureIdealStyles(doc) {
-  if (!doc?.head || doc.querySelector('link[data-play-style="play-ideal.css"]')) return;
-  const link = doc.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = new URL('../../../public/assets/play-ideal.css', import.meta.url).href;
-  link.setAttribute('data-play-style', 'play-ideal.css');
-  doc.head.appendChild(link);
-}
 
 /**
  * The extra kinds of one game: those this phone has not had yet come first, never one of `last`.
@@ -79,7 +71,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   let closeOn = canClose && close;
   let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;
 
-  ensureIdealStyles(doc);
+  useSheet('play-ideal.css', doc);
   keepAwake(shell, doc);
 
   const el = (tag, className = '', text = '') => {
