@@ -245,3 +245,17 @@ test('a saved partner on the board stays a partner', async () => {
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('the host is told when the card image was saved', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  await page.locator('button', { hasText: KO.board.shareAll }).dispatchEvent('click'); // below the folded entry choices
+  const download = page.locator('.share-card button.btn--ghost');
+  const saved = page.waitForEvent('download');
+  await download.click();
+  await saved;
+  await page.getByText(KO.feedback.imageDownloaded).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

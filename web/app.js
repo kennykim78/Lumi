@@ -6975,12 +6975,14 @@ function renderShare() {
     } catch { return void shareFailed(); }
     if (result === 'shared' || result === 'downloaded') {
       trackShareComplete(shareKind, 'web');
+      toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded')); // as on the guest screen
     }
     // ★`cancelled`(사용자가 공유 시트를 닫음)는 실패가 아니다 — 아무 말도 안 하는 것이 맞다.
   };
   const onDownload = () => {
     try { downloadCard(canvas, 'lumi-card.png'); } catch { return void shareFailed(); }
     trackShareComplete(shareKind, 'web');
+    toast(t('feedback.imageDownloaded'));
   };
 
   wrap.appendChild(
