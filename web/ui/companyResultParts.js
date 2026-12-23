@@ -11,6 +11,10 @@ export const PAIR_STYLES = `
 .talk-duo b { display:block; margin-bottom:4px; font-size:14px; }
 .talk-duo p { font-weight:500; }
 .talk-res__sec--todo .btn { width:100%; min-height:48px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
+/* The page's side gutter is 14px in the mock; the app screen's is 24px. */
+[data-talk-play="collab"] .talk-res, [data-talk-play="coworker"] .talk-res { margin-inline:-10px; }
+/* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */
+[data-talk-play="collab"] .talk-res__scene h3:focus, [data-talk-play="coworker"] .talk-res__scene h3:focus { outline:none; }
 `;
 
 /** Two titled boxes; a box without both its title and line is left out, and with none there is no grid. */

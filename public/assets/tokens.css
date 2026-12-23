@@ -419,6 +419,7 @@
     --token-good-bg: var(--color-surface-alt);
     --token-mid-fg: #E3C57E;
     --token-mid-bg: var(--color-surface-alt);
+    --token-mid-border: var(--color-border);
     --token-caution-fg: #D8AFD0;
     --token-caution-bg: var(--color-surface-alt);
     /* 막대는 bg 가 바탕에 묻힌다 → 같은 band 의 fg. */
@@ -534,6 +535,7 @@
   --token-good-bg: var(--color-surface-alt);
   --token-mid-fg: #E3C57E;
   --token-mid-bg: var(--color-surface-alt);
+  --token-mid-border: var(--color-border);
   --token-caution-fg: #D8AFD0;
   --token-caution-bg: var(--color-surface-alt);
   --chart-bar-good: var(--token-good-fg);
