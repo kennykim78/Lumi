@@ -1,8 +1,9 @@
 /**
  * 첫 소개 3장 — 실렌더 시험(playwright · 목 백엔드 · 없으면 건너뜀).
- *   I1 플래그를 켰을 때 = 소개 1 → 2 → 3 → 생일 입력 · 다시 열면 소개 0 (출고 설정은 끔 · I3).
- *   I2 건너뛰기 = 바로 생일 입력 · 「봤다」 저장 · 390 과 320(낮은 화면)에서 가로 넘침 0 · 버튼이 한 화면 안.
- *   I3 플래그를 끄면 소개 0(생일 입력으로 곧장).
+ *   순서(Kenny 12/23 「다시 켜기」): 나이 확인 → 소개 3장 → 홈.
+ *   I1 = 나이 → 소개 1 → 2 → 3 → 홈 · 다시 열면 소개 0.
+ *   I2 건너뛰기 = 바로 홈 · 「봤다」 저장 · 390 과 320(낮은 화면)에서 가로 넘침 0 · 버튼이 한 화면 안.
+ *   I3 플래그를 끄면 소개 0.
  *   I4 설정 = kr 만 켬(vn 은 vi 문장이 번역 전이라 끔).
  * 못 보는 것: 실기기 · Safari · 낭독기 실물.
  */
@@ -51,9 +52,8 @@ async function withPage({ width = 390, height = 844, store = null }, run) {
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ viewport: { width, height }, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce', serviceWorkers: 'block' });
-    // store null = the flag is forced on (the screens stay in the code); store {} = the disk config as shipped.
-    const seed = store || { 'lumi:flagOverrides': JSON.stringify({ introCards: true }) };
-    await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), ageOneTap: false })); }, seed); // birth-form first visit
+    // store null = the disk config as shipped; store {...} = extra seeded keys.
+    await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, store || {});
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -66,10 +66,13 @@ async function withPage({ width = 390, height = 844, store = null }, run) {
   }
 }
 
+const passAge = (page) => page.click('[data-act="ageYes"]');
+const home = (page) => page.locator('[data-act="createRoom"]').waitFor();
 const seen = (page) => page.evaluate(() => localStorage.getItem('lumi:introSeen'));
 
-test('I1 first visit walks three intro pages into the birth form, once', OPTS, async () => {
+test('I1 first visit: age question, three intro pages, then home, once', OPTS, async () => {
   await withPage({}, async (page) => {
+    await passAge(page);
     const titles = [KO.intro.what.title, KO.intro.guide.title, KO.intro.try.title];
     for (let n = 1; n <= 3; n += 1) {
       await page.locator(`[data-intro-page="${n}"]`).waitFor();
@@ -78,17 +81,18 @@ test('I1 first visit walks three intro pages into the birth form, once', OPTS, a
       assert.equal(await seen(page), null);
       await page.locator('[data-act="intro-next"]').click();
     }
-    await page.locator('#onb-birth').waitFor();
+    await home(page);
     assert.equal(await seen(page), '1');
     await page.reload();
-    await page.locator('#onb-birth').waitFor();
+    await home(page);
     assert.equal(await page.locator('[data-intro-page]').count(), 0);
   });
 });
 
-test('I2 skip goes straight to the birth form; pages fit 390 and 320', OPTS, async () => {
+test('I2 skip goes straight home; pages fit 390 and 320', OPTS, async () => {
   for (const [width, height] of [[390, 844], [320, 568]]) {
     await withPage({ width, height }, async (page) => {
+      await passAge(page);
       for (let n = 1; n <= 3; n += 1) {
         await page.locator(`[data-intro-page="${n}"]`).waitFor();
         const m = await page.evaluate(() => ({
@@ -102,20 +106,21 @@ test('I2 skip goes straight to the birth form; pages fit 390 and 320', OPTS, asy
         if (n < 3) await page.locator('[data-act="intro-next"]').click();
       }
       await page.locator('[data-act="intro-skip"]').click();
-      await page.locator('#onb-birth').waitFor();
+      await home(page);
       assert.equal(await seen(page), '1');
     });
   }
 });
 
-test('I3 as shipped the first visit opens the birth form with no intro', OPTS, async () => {
-  await withPage({ store: {} }, async (page) => {
-    await page.locator('#onb-birth').waitFor();
+test('I3 with the flag off the age question leads straight home', OPTS, async () => {
+  await withPage({ store: { 'lumi:flagOverrides': JSON.stringify({ introCards: false }) } }, async (page) => {
+    await passAge(page);
+    await home(page);
     assert.equal(await page.locator('[data-intro-page]').count(), 0);
   });
 });
 
-test('I4 the flag is off for kr and vn', () => {
-  assert.equal(json('locale/kr/config.json').features.introCards, false);
+test('I4 the flag is on for kr only', () => {
+  assert.equal(json('locale/kr/config.json').features.introCards, true);
   assert.notEqual(json('locale/vn/config.json').features.introCards, true);
 });

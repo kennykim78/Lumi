@@ -556,5 +556,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0545-legal-age.mjs` | Legal text minimum-age wording reversal for the older content digests | content legal packs | registered lines only | no screen check |
 | `0546-new-home.mjs` | New home, one-tap age and birth-less today reversal at the head of beforeGroupPair; old bytes from git at the fixture's base commit | fixtures/0546-new-home.json | exact source bytes | no screen check; needs full git history |
 | `0546-new-home.test.mjs` | Exact reversal; an unregistered edit passes through to the older ledgers | current sources | source checks | |
+| `0547-meetup-day.mjs` | Removes exactly the two lines that keep a reopened meetup's first day, before the older byte ledgers (head of beforeCorruptReads) | web/history.js | registered lines only | no screen check |
+| `0548-kenny-copy.mjs` | Kenny 12/23 14:3x copy and legal-name reversal at the head of beforeNewHome and the 0545 legal-age reversal | fixtures/0548-kenny-copy.json | exact registered blocks | no screen check |
+| `0548-kenny-copy.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0544-band-core.mjs` | 9 friend band core lines in content/ko report pack no longer name an element/zodiac relation; reversed first by the 0543 helpers and the 0468-0474 test readers | fixtures/0544-band-core.json | registered lines only | no screen check |
 | `0544-band-core.test.mjs` | Exact reversal; rejects a partial change | current report pack | wording is not judged | |

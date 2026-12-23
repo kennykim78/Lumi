@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { beforeKennyCopy } from './0548-kenny-copy.mjs';
 
 export const newHomeHash = source => createHash('sha256').update(source).digest('hex');
 export const newHome = JSON.parse(readFileSync(new URL('./fixtures/0546-new-home.json', import.meta.url), 'utf8'));
@@ -14,6 +15,8 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const lf = text => text.replaceAll('\r\n', '\n');
 const isTree = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const cache = new Map(), patches = new Map();
+// The last commit holding this layer's registered state: the blocks below are its diff to base.
+const REGISTERED = '18a46344';
 
 function oldText(file) {
   if (!cache.has(file)) {
@@ -40,7 +43,7 @@ function reverse(value, now, old) {
 // The registered change as [current, before] blocks, each with three lines of context.
 function hunks(file) {
   if (!patches.has(file)) {
-    const diff = lf(execFileSync('git', ['diff', '--no-color', '--no-ext-diff', '-U3', newHome.base, '--', file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }));
+    const diff = lf(execFileSync('git', ['diff', '--no-color', '--no-ext-diff', '-U3', newHome.base, REGISTERED, '--', file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }));
     patches.set(file, diff.split(/^@@.*\n/m).slice(1).map(block => {
       let now = '', old = '';
       for (const row of block.split('\n')) {
@@ -54,6 +57,7 @@ function hunks(file) {
 }
 
 export function beforeNewHome(file, source) {
+  source = beforeKennyCopy(file, source); // 0548 (newer layer) is reversed first.
   const row = newHome.rows[file];
   if (!row) return source;
   if (typeof source === 'string') {
@@ -61,7 +65,7 @@ export function beforeNewHome(file, source) {
     if (newHomeHash(text) === row[1]) return oldText(file);
     if (newHomeHash(text) === row[0]) return source;
   } else if (!file.endsWith('.json')) return source;
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = lf(beforeKennyCopy(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8')));
   if (newHomeHash(current) !== row[1]) return source;
   if (typeof source !== 'string') return reverse(source, JSON.parse(current), JSON.parse(oldText(file)));
   // A test's in-memory edit elsewhere in the file stays in place for the older ledgers to judge;

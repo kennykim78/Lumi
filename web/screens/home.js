@@ -102,8 +102,9 @@ function coldSubline(c) {
 /* 콜드 카드 글 두 줄(앱 글자 크기). 새 홈의 저장 0명 문장은 「2명부터 순위」를 말하는 새 키를 쓴다. */
 function coldText(c, four) {
   const small = (s) => `<br><span style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${s}</span>`;
-  if (four && !coldSavedOne(c)) {
-    const [head, sub] = t(c.coldNeedsSelf === true ? 'home.emptyPeopleNeedsBirth' : 'home.emptyPeople').split('\n');
+  /* 생일이 없으면 앱의 원래 두 줄(Kenny 12/23 14:3x · 기준 시안) — 아래 공통 길. */
+  if (four && !coldSavedOne(c) && c.coldNeedsSelf !== true) {
+    const [head, sub] = t('home.emptyPeople').split('\n');
     return head + (sub ? small(sub) : '');
   }
   return coldHeadline(c) + small(coldSubline(c));
@@ -142,7 +143,7 @@ function headerSparkles() {
 }
 
 /* ye●na 워드마크(컴프 verbatim span 트릭 — 자기완결 인라인, 다른 R3 파일과 동일 원칙). */
-function wordmark() {
+export function wordmark() {
   return (
     `<span role="img" aria-label="${esc(t('app.name'))}" style="font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--color-text);display:inline-flex;align-items:center;flex:none;">` +
     'ye<span aria-hidden="true" style="width:10px;height:10px;margin:0 1px;border-radius:50%;border:1.5px solid var(--color-text);box-shadow:inset -2.6px 0 0 var(--color-text);display:inline-block;"></span>na</span>'

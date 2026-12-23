@@ -112,9 +112,10 @@ test('K4 ★같은 방을 다시 저장해도(재오픈 · 「이 결과 저장�
     H.clearHistory();
     H.saveHistory(snap('a'));
     H.keepHistory('a');
-    H.saveHistory(snap('a', '2026-11-15'));
+    H.saveHistory({ ...snap('a', '2026-11-15'), resaved: true });
     assert.equal(H.getHistory('a').kept, true, '재저장이 남김 표지를 지웠다');
-    assert.equal(H.getHistory('a').date, '2026-11-15');
+    assert.equal(H.getHistory('a').resaved, true);
+    assert.equal(H.getHistory('a').date, '2026-11-14', 'a reopened meetup keeps its first day (c8d5c4f5)');
     writes.length = 0;
     assert.equal(H.keepHistory('nope'), 'none');
     assert.deepEqual(writes.filter((k) => !k.startsWith('__')), [], '없는 방에 무엇을 썼다');   // `__lumi_hprobe__` = 저장소 가용성 탐침(history.js safeStorage) — 데이터 쓰기 아님

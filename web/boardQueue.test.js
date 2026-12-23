@@ -1,3 +1,4 @@
+import {beforeKennyCopy} from '../tools/measure/0548-kenny-copy.mjs'; // 0548 is reversed first
 import {beforeViFill} from '../tools/measure/0488-vi-fill-copy.mjs';
 /**
  * 옛 파티 보드 「3막 · 프로그레스 · Secret Queue · 게이트」 잠금(0429 §4 행 8 · R4-14a · 0415 §2-1).
@@ -24,7 +25,7 @@ import {
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const KO = JSON.parse(read('i18n/ko.json'));
+const KO = beforeKennyCopy('i18n/ko.json', JSON.parse(read('i18n/ko.json')));
 const VI = beforeViFill('i18n/vi.json', JSON.parse(read('i18n/vi.json')));
 const t = makeT(KO);
 

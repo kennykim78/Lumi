@@ -27,7 +27,8 @@ test('홈 — 켜면 모임 궁합 큰 칸과 작은 칸 셋, 안 켜면 앞 판
   assert.ok(!on.includes('todayContinue'));
   const going = homeHtml({ categoryTiles: tiles, fourCategories: true, todayContinue: 'twoCards', todayDone: true });
   assert.ok(going.includes('home.cont.twoCards') && going.includes('home.cont.action') && !going.includes('home.todayDone'));
-  assert.ok(homeHtml({ categoryTiles: tiles, fourCategories: true, coldNeedsSelf: true }).includes('home.emptyPeopleNeedsBirth'));
+  const noBirth = homeHtml({ categoryTiles: tiles, fourCategories: true, coldNeedsSelf: true }); // the app's two lines (Kenny 12/23)
+  assert.ok(noBirth.includes('people.empty') && noBirth.includes('people.todayEmpty') && !noBirth.includes('home.emptyPeople'));
 
   const off = homeHtml({ categoryTiles: ['bored', 'bond', 'date', 'work'] });
   assert.ok(off.includes('home.tile.bond'));

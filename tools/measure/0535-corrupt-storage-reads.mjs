@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeMeetupDay } from './0547-meetup-day.mjs';
 
 export const corruptReadsHash = source => createHash('sha256').update(source).digest('hex');
 export const corruptReadsRows = JSON.parse(readFileSync(new URL('./fixtures/0535-corrupt-storage-reads.json', import.meta.url), 'utf8'));
 
 export function beforeCorruptReads(file, source, { ifCurrent = false } = {}) {
+  source = beforeMeetupDay(file, source); // 0547 (newer layer) is reversed first.
   const row = corruptReadsRows[file];
   if (!row || typeof source !== 'string') return source;
   const digest = corruptReadsHash(source);

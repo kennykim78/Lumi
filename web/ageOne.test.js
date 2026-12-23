@@ -32,6 +32,7 @@ test('first visit asks the age once, then opens home', async () => {
 
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.click('[data-act="ageYes"]');
+    await page.click('[data-act="intro-skip"]'); // intro cards follow the age question (Kenny 12/23)
     await page.locator('[data-act="createRoom"]').waitFor();
     assert.notEqual(await page.evaluate(() => localStorage.getItem('lumi:ageConfirmed')), null);
 

@@ -1,6 +1,7 @@
 // 0489 번역 원본을 적용하는 재현 도구. 기존 생성기는 발견되지 않아 이번 회차에 추가했다.
 // --check: 생성 결과 비교만. --write: 승인된 17팩과 manifest/캐시 버전만 재생성.
 // 이전/현재 값만 허용하며 fixture나 기대 해시는 자동으로 갱신하지 않는다.
+import {beforeKennyCopy} from './0548-kenny-copy.mjs'; // 0548 is reversed first
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -20,7 +21,7 @@ export function buildViContent(){
  for(const [file,values] of Object.entries(translations)){
   const rows=viContentRows.filter(r=>r.file===file),path='content/vi/'+file;
   assert.equal(values.length,rows.length,file);
-  const obj=beforeViContent(path,JSON.parse(beforeViSajuZodiac(path,beforeViTimeline(path,beforeViDailyPeople(path,beforeViFortuneFix(path,read(path))))))),ko=json('content/ko/'+file);
+  const obj=beforeViContent(path,JSON.parse(beforeViSajuZodiac(path,beforeViTimeline(path,beforeViDailyPeople(path,beforeViFortuneFix(path,read(path))))))),ko=beforeKennyCopy('content/ko/'+file,json('content/ko/'+file));
   rows.forEach((r,i)=>{
    assert.equal(values[i],r.after,'0489 원본/잠금 불일치: '+file+' '+i);
    assert.equal(r.path.reduce((o,k)=>o?.[k],ko),r.ko,'0489 한국어 기준: '+file+' '+i);

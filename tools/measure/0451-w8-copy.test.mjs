@@ -1,3 +1,4 @@
+import {beforeKennyCopy} from './0548-kenny-copy.mjs'; // 0548 is reversed first
 import {beforeW10Copy} from './0451-w10-copy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import {buildSeated} from './0253-pack-seat.mjs';
 import {beforeDayRotation} from './0543-day-rotation.mjs';
 import {keyAmendRows,applyKeyAmend} from './0295-pack-amend.mjs';
 import {runGoldenLint} from '../../.claude/skills/lumi-qa/golden-lint.mjs';
-const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
+const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8'),json=p=>beforeKennyCopy(p,JSON.parse(read(p)));
 const get=(value,r)=>w8Path(r.file,r.key).reduce((o,k)=>o[k],value);
 test('W8 P0-1 22 + R9 23: 원문·확정본·전후표·생성 일치, 범위 밖·배열·자리표시자 보존',()=>{
  assert.deepEqual(['P0-1','R9'].map(g=>w8Rows.filter(r=>r.group===g).length),[22,23]);

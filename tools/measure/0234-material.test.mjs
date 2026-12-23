@@ -197,7 +197,7 @@ test('M17 ★★금지어 「질문 슬롯 수」가 **코드가 가진 곳에 0
   const files = [];
   const walk = (d) => {
     for (const e of readdirSync(d)) {
-      if (e === 'node_modules' || e === '.git') continue;
+      if (e === 'node_modules' || e === '.git' || e === 'worktrees') continue; // worktrees = other checkouts, not this tree
       const p = join(d, e);
       if (statSync(p).isDirectory()) walk(p);
       else if (/\.(mjs|js|md)$/.test(e)) files.push(p);

@@ -80,7 +80,7 @@ import { mountFriend } from './screens/friend.js';
 import { mountWork } from './screens/work.js';
 import { mountDating } from './screens/dating.js';
 // R3 개정3 묶음2 step3 — 홈/사람목록/사람상세/설정 바인드 모듈(컴프 2a·7a/4c/4d/4e).
-import { mountHome } from './screens/home.js';
+import { mountHome, wordmark as homeWordmark } from './screens/home.js';
 import { mountPeopleList, updatePeopleRows } from './screens/people-list.js';
 import { mountPeopleEmpty } from './screens/people-empty.js';
 import { mountPeopleDetail } from './screens/people-detail.js';
@@ -8735,8 +8735,8 @@ function renderOnboardingProfile(root, minAge, onDone, edit = null) {
     const nm = (v.name || '').trim();
     if (nm && nm !== t('me')) setSelfName(nm);
     confirmAge(); // 연령 게이트 통합 완료 표식(재방문 시 온보딩 재노출 방지 · 회귀 0)
-    // R8: 환영 안내를 읽고 다음 버튼으로 홈에 들어간다.
-    if (edit) onDone();
+    // R8: 환영 안내를 읽고 다음 버튼으로 홈에 들어간다. 나이 한 번 확인 흐름(ageOneTap)은 환영 화면 없음(12/21 계획 §8 · Kenny 12/23).
+    if (edit || flag('ageOneTap')) onDone();
     else showWelcome(root, onDone);
   }
 
@@ -8783,18 +8783,26 @@ function showWelcome(root, onDone) {
 async function runOnboarding(root) {
   const minAge = await getMinAge(getCountry());
   await showSplash(root);
-  if (flag('introCards') && !introSeen()) await showIntro(root); // 첫 소개 3장(한 번만 · 건너뛰기) — 생일·나이 순서는 뒤 그대로
   // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.
   const oneTap = flag('ageOneTap') && !_joinSelfPrefill;
   await new Promise((resolve) => (oneTap ? renderAgeOne : renderOnboardingProfile)(root, minAge, resolve));
+  // 첫 소개 3장(한 번만 · 건너뛰기) — 나이 확인 다음(Kenny 12/23 「다시 켜기」).
+  if (flag('introCards') && !introSeen()) await showIntro(root);
+}
+
+/** The home header's crescent-moon logo as a node (age screens use the same one as the home). */
+function homeWordmarkNode() {
+  const host = el('div');
+  host.innerHTML = homeWordmark();
+  return host.firstElementChild;
 }
 
 function ageOneContext(minAge) {
   return {
     minAge,
-    logo: () => yeonaWordmark(),
+    logo: () => homeWordmarkNode(),
     art: {
-      ask: () => [Mascot({ kind: 'sun', size: 84 }), Mascot({ kind: 'cloud', size: 70 })],
+      ask:() => [Mascot({ kind: 'sun', size: 84 }), Mascot({ kind: 'cloud', size: 70 })],
       no: () => [Mascot({ kind: 'moon', size: 96 })],
     },
   };

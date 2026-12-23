@@ -313,7 +313,7 @@ test('flag on: a game whose file failed once is on the list after coming back to
   assert.deepEqual(s.errors, []);
 });
 
-test('flag on: in a resumed room the play hides the page title above the room, and leaving brings it back', { skip }, async t => {
+test('flag on: in a resumed room the page title stays hidden, in play and after leaving', { skip }, async t => {
   const s = await host(t, true), { page } = s;
   await s.join('1995-03-15', '서연');
   await s.roster(2);
@@ -321,13 +321,13 @@ test('flag on: in a resumed room the play hides the page title above the room, a
   await page.locator('#app button.btn--primary').click();
   await s.roster(2);
   const title = page.locator('#app section h1, #app section h2').first();
-  assert.equal(await title.isVisible(), true);
+  assert.equal(await title.isVisible(), false); // bde7592f: the room has its own head
   await page.locator('[data-act="play"]').click();
   await page.locator('.play-root .games').first().waitFor();
   assert.equal(await title.isVisible(), false);
   await page.click('.play-root .back');
   await page.waitForSelector('.play-root', { state: 'detached' });
-  assert.equal(await title.isVisible(), true);
+  assert.equal(await title.isVisible(), false);
   assert.deepEqual(s.errors, []);
 });
 
