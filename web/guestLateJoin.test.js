@@ -145,3 +145,19 @@ test('the waiting-room arrow leaves even after Back from the board', async () =>
   await page.waitForURL((url) => url.protocol === 'http:' && !url.pathname.endsWith('join.html'), { timeout: 10000 });
   await context.close();
 });
+
+test('a full two-person link says so before anything is typed; a free seat does not', async () => {
+  const room = await api('create', { country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '하나', kind: 'pair', pair: true, day: new Date().toLocaleDateString('sv') });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await context.newPage();
+  await page.addInitScript(() => { for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1'); localStorage.setItem('lumi:lang', 'ko'); });
+  const full = page.locator('.v2-room__note');
+  await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+  await page.locator('#v2r-guest').waitFor();
+  assert.equal(await full.isVisible(), false);
+  await api('join', { roomId: room.roomId, birth: '1992-03-04', nickname: '두리', pair: true });
+  await page.reload();
+  await full.waitFor({ state: 'visible', timeout: 10000 });
+  assert.equal(await page.locator('#v2r-guest').isVisible(), true, 'a member can still get back in');
+  await context.close();
+});

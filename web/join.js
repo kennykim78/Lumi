@@ -1357,6 +1357,8 @@ function renderV2Join(root, roomId, room, init = null) {
     },
   });
   v2Slot(root).appendChild(form.el);
+  // Both seats taken: say so before anything is typed. The form stays so that a member can get back in.
+  if (Array.isArray(room.members) && room.members.length >= 2) form.showNote(t('join.error.roomFull'));
   if (init) {
     /* 초깃값 — 칸에 쓰고 input 이벤트로 피커를 맞춘다(텍스트 칸이 SoT · 저장소 쓰기 0). 시는 19b 가 묻는다. */
     const bi = form.el.querySelector('#v2r-guest');
