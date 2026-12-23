@@ -1,0 +1,172 @@
+// Focus chat: how much time, what is in the way, then an hourglass is sized and turned over (stage 6 mock
+// 2026-12-23 22:03, glassTool). It ends at the run sand: the result screen and its timer are not approved.
+// mountFocusTalk({ body, person, when, pack, frame, onBack }) -> root | null
+//   pack = content/ko/_talk/focus-talk.json · frame = content/ko/_talk/frame-talk.json
+import { mountTalk } from '../talkFrame.js';
+import { readAction } from '../actionStore.js';
+import { selfStamp, stampOf } from '../selfStamp.js';
+import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { TIMES, THINGS, MINUTES, sizesFor, focusPackReady } from '../focusTalk.js';
+
+const STYLES = `${ART_ROCK}
+@media (prefers-reduced-motion:no-preference) { [data-talk-play="focus"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
+.talk-glass__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.talk-glass__sizes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.talk .talk-glass__sizes button { align-items:center; justify-content:center; text-align:center; gap:8px; padding:12px 6px; line-height:21px; }
+.talk-glass__sizes small { display:block; font-size:13px; line-height:20px; color:var(--color-text-muted); }
+.talk .talk-glass__glass { align-self:center; display:grid; place-items:end center; height:206px; min-width:150px; padding:0; border:0; border-radius:16px; background:none; }
+.talk-glass__glass:disabled { cursor:default; }
+.talk-glass__done { display:grid; place-items:end center; height:206px; }
+.talk-glass__art { overflow:visible; transition:width 260ms ease-out, height 260ms ease-out; }
+.talk-glass__turn { display:block; }
+@media (max-width:300px) { .talk .talk-glass__sizes button { padding:10px 2px; font-size:13px; line-height:19px; } .talk-glass__sizes { gap:6px; } }
+@media (prefers-reduced-motion:reduce) { .talk-glass__art { transition:none; } }
+`;
+
+/** Glass height for the small, middle and large choice. */
+const HEIGHTS = [130, 164, 198];
+const GLASS = 'M24 20H100C100 62 74 78 66 100 74 122 100 138 100 180H24C24 138 50 122 58 100 50 78 24 62 24 20Z';
+const PINK = 'var(--mascot-heart-body)', INK = 'var(--mascot-block-ink)', SKY = 'var(--situation-work)', PAPER = 'var(--talk-obj-paper)',
+  METAL = 'var(--talk-obj-metal)', WOOD = 'var(--talk-obj-wood)', WOOD_DEEP = 'var(--talk-obj-wood-deep)', SAND = 'var(--talk-obj-pencil)';
+
+function shape(tag, attrs, children = []) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+  for (const child of children) node.appendChild(child);
+  return node;
+}
+const rect = (x, y, width, height, fill, rx = 0, extra = {}) => shape('rect', { x, y, width, height, rx, fill, ...extra });
+const path = (d, fill, extra = {}) => shape('path', { d, fill, ...extra });
+
+// The three things on the desk, as drawn.
+const THING_ART = {
+  phone: () => [rect(18, 4, 28, 54, INK, 6), rect(21, 10, 22, 40, SKY, 2), rect(24, 16, 16, 7, PINK, 3), rect(24, 26, 12, 5, PAPER, 2.5),
+    shape('circle', { cx: 32, cy: 54, r: 1.8, fill: METAL })],
+  paper: () => [shape('g', { fill: PAPER, stroke: WOOD_DEEP, 'stroke-width': 1.6 }, [
+    shape('rect', { x: 8, y: 50, width: 48, height: 8, rx: 1.5 }), shape('rect', { x: 11, y: 42, width: 47, height: 8, rx: 1.5 }),
+    shape('rect', { x: 6, y: 34, width: 48, height: 8, rx: 1.5 }), shape('rect', { x: 10, y: 26, width: 46, height: 8, rx: 1.5 }),
+    shape('path', { d: 'm12 26 6-12h34l4 12Z' })]),
+  path('M22 18h24M20 22h24', 'none', { stroke: METAL, 'stroke-width': 2 })],
+  screen: () => [rect(4, 10, 56, 38, INK, 5), rect(8, 14, 48, 30, SKY, 2), rect(11, 17, 26, 17, PAPER, 2),
+    rect(24, 24, 28, 17, 'var(--mascot-cloud-body)', 2), path('M26 48h12l2 9H24Z', METAL)],
+};
+const thingArt = thing => shape('svg', { viewBox: '0 0 64 64', width: 58, height: 58, 'aria-hidden': 'true', focusable: 'false' }, THING_ART[thing]());
+
+let ids = 0;
+/** share = the part of the sand still in the top half: 0 before the turn, then 1 running down to 0.5. */
+function glass(share, height) {
+  const id = `talk-glass-${ids++}`;
+  const top = rect(20, 0, 84, 0, SAND), bottom = rect(20, 0, 84, 0, SAND), stream = rect(60.5, 98, 3, 0, SAND);
+  const set = k => {
+    top.setAttribute('y', String(100 - 62 * k)); top.setAttribute('height', String(62 * k));
+    bottom.setAttribute('y', String(180 - 44 * (1 - k))); bottom.setAttribute('height', String(44 * (1 - k)));
+    stream.setAttribute('height', String(k > 0 && k < 1 ? 80 : 0));
+  };
+  set(share);
+  const wood = y => rect(14, y, 96, 15, WOOD, 7, { stroke: WOOD_DEEP, 'stroke-width': 1.5 });
+  const svg = shape('svg', { viewBox: '0 0 124 200', class: 'talk-glass__art', 'aria-hidden': 'true', focusable: 'false' }, [
+    shape('defs', {}, [shape('clipPath', { id }, [shape('path', { d: GLASS })])]),
+    path(GLASS, 'var(--color-surface)', { stroke: 'var(--color-border-strong)', 'stroke-width': 3 }),
+    shape('g', { 'clip-path': `url(#${id})` }, [top, bottom, stream]), wood(6), wood(179),
+  ]);
+  const size = h => svg.setAttribute('style', `height:${h}px;width:${h * 0.62}px`);
+  size(height);
+  return { svg, set, size };
+}
+
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+const SAND_MS = 3200;
+
+export function mountFocusTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+  if (!focusPackReady(pack)) return null;
+  const self = person.birth ? stampOf(person, person.cal) : selfStamp();
+  const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
+  // The frame saves each answer before it paints the tool.
+  const sizes = () => sizesFor(readAction('work', when, null, self).progress?.talk?.focus?.answers?.time);
+  const tipLine = value => { const line = text(value, 't-body'); line.setAttribute('aria-live', 'polite'); return line; };
+
+  function sizeRow(minutes, onChoose) {
+    const row = text('', 'talk-glass__sizes', 'div');
+    const choices = minutes.map((min, i) => {
+      const choice = button('', () => onChoose(i), `size-${i}`, 'talk__choice');
+      const label = text(copy(`tool.size.${i}`), '', 'span'); label.appendChild(text(copy('tool.minutes', { min }), '', 'small'));
+      choice.appendChild(label); choice.setAttribute('aria-pressed', 'false'); row.appendChild(choice);
+      return choice;
+    });
+    return { row, choices };
+  }
+
+  function mount(parent, onPick) {
+    const minutes = sizes();
+    let chosen = null, busy = false;
+    const stage = text('', 'talk-glass__stage', 'div'); parent.appendChild(stage);
+    const tip = tipLine(copy('tool.tip'));
+    const art = glass(0, HEIGHTS[1]);
+    const turner = button('', () => flip(), 'glass', 'talk-glass__glass'); turner.disabled = true;
+    turner.setAttribute('aria-label', copy('tool.flipAria'));
+    const rocking = text('', 'talk-glass__turn art-rock', 'span'); rocking.setAttribute('aria-hidden', 'true');
+    rocking.appendChild(art.svg); turner.appendChild(rocking);
+    const { row, choices } = sizeRow(minutes, i => { if (!busy) choose(i); });
+    // Skipping turns nothing: it takes the chosen size, or the middle one.
+    const skip = button(copy('tool.skip'), () => { if (!busy) onPick(chosen ?? minutes[1]); }, 'toolSkip');
+    stage.append(tip, row, turner, skip);
+
+    function choose(i) {
+      chosen = minutes[i];
+      choices.forEach((choice, j) => choice.setAttribute('aria-pressed', String(i === j)));
+      art.size(HEIGHTS[i]); turner.disabled = false; tip.textContent = copy('tool.ready');
+    }
+    async function flip() {
+      if (busy || chosen === null) return;
+      busy = true; turner.disabled = true; skip.remove(); rocking.className = 'talk-glass__turn';
+      choices.forEach(choice => { choice.disabled = true; });
+      if (!calm()) {
+        const turn = art.svg.animate?.([{ transform: 'none' }, { transform: 'rotate(180deg)' }], { duration: 620, easing: 'ease-in-out', fill: 'forwards' });
+        await wait(640); turn?.cancel();
+      }
+      tip.textContent = copy('tool.falling');
+      if (!calm()) await runSand(art.set);
+      art.set(0.5); tip.textContent = copy('tool.done', { min: chosen });
+      onPick(chosen);
+    }
+    // Leaving the screen stops the loop; the frame ignores a pick that arrives after that.
+    function runSand(set) {
+      if (!globalThis.requestAnimationFrame) return wait(SAND_MS);
+      const start = performance.now();
+      return new Promise(done => (function step(now) {
+        const k = Math.min(1, Math.max(0, (now - start) / SAND_MS));
+        set(1 - k * 0.5);
+        if (k < 1 && stage.isConnected !== false) requestAnimationFrame(step); else done();
+      })(start));
+    }
+  }
+
+  function picked(min) {
+    const stage = text('', 'talk-glass__stage', 'div');
+    const box = text('', 'talk-glass__done', 'div'); box.setAttribute('aria-hidden', 'true');
+    const rocking = text('', 'talk-glass__turn art-rock', 'span');
+    const minutes = sizes(), at = Math.max(0, minutes.indexOf(min));
+    rocking.appendChild(glass(0.5, HEIGHTS[at]).svg); box.appendChild(rocking);
+    const { row, choices } = sizeRow(minutes, () => {});
+    choices.forEach((choice, i) => { choice.disabled = true; choice.setAttribute('aria-pressed', String(i === at)); });
+    stage.append(tipLine(copy('tool.done', { min })), row, box);
+    return stage;
+  }
+
+  const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
+  const lines = step => ({ say: value => copy(`${step}.${value}.say`), reply: value => copy(`${step}.${value}.reply`) });
+  const play = {
+    id: 'focus', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    skipReply: '', worry: 'thing',
+    steps: [
+      { id: 'time', kind: 'row', question: copy('question.time'), options: options('time', TIMES), ...lines('time') },
+      { id: 'thing', kind: 'objs', question: copy('question.thing'), again: copy('again.thing'),
+        options: options('thing', THINGS).map(option => ({ ...option, art: () => thingArt(option.value) })), ...lines('thing') },
+    ],
+    tool: { values: MINUTES, question: copy('tool.question'), auto: () => sizes()[1], mount, picked },
+  };
+  const root = mountTalk({ body, play, frame, when, self, onBack });
+  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  return root;
+}
