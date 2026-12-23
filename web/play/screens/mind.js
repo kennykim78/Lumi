@@ -5,7 +5,7 @@
  * until the answer is opened. */
 import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
-import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, reveal,
+import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, rest, reveal,
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
@@ -188,20 +188,26 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     return add(tag, faceSpan(seat, 24), el('span', '', part('turn.count', { n, total })));
   }
 
-  /** Pass the phone before every private screen; then `next` paints it. */
-  function hand(seat, next) {
+  /** Pass the phone before every private screen; then `next` paints it. A guesser may `skip` there. */
+  function hand(seat, next, skip = null) {
     show({
       tag: turnTag(seat),
       paint(body, foot, screen) {
         middle(body);
         add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));
-        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));
+        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)),
+          ...(skip ? [button(screen, 'quiet', part('skip'), () => skip(seat))] : []));
       },
     });
   }
 
   const showMain = () => hand(currentTurn(state).main, showHide);
-  const showNextGuess = () => hand(waiting(state)[0], showGuess);
+  const handGuess = seat => hand(seat, showGuess, restGuesser);
+  const showNextGuess = () => handGuess(waiting(state)[0]);
+  function restGuesser(seat) {
+    state = rest(state, seat);
+    afterGuesser();
+  }
 
   /** The four answers as tiles; one tap picks, the button below sends. */
   function options(screen, foot, question, label, send) {
@@ -266,9 +272,9 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   function showGuess(seat) {
     const { main, question } = currentTurn(state);
     show({
-      tag: turnTag(seat), back: () => hand(seat, showGuess),
+      tag: turnTag(seat), back: () => handGuess(seat),
       paint(body, foot, screen) {
-        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));
+        coverOnHide(doc, shell, screen, () => handGuess(seat));
         add(body, big(main, 'm-hide'), head(item(question).text, t('guess.sub', { name: name(main) })));
         add(body, options(screen, foot, question, t('guess.button'), picked => {
           state = guess(state, seat, picked);
@@ -352,7 +358,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
         add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));
         add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));
-        add(foot, turn.partner === null
+        add(foot, result.partner === null
           ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))
           : button(screen, 'btn', t('match.button'), () => showMatch(turn, result)));
       },
@@ -398,7 +404,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     const final = isOver(state);
     const friend = two ? seats.find(seat => seat !== turn.main) : result.call;
     show({
-      tag: countTag(), back: () => (turn.partner === null ? showAnswer : showMatch)(turn, result),
+      tag: countTag(), back: () => (result.partner === null ? showAnswer : showMatch)(turn, result),
       paint(body, foot, screen) {
         middle(body);
         add(body, result.called ? faces(party, turn.main, friend) : faces((...list) => endArt('spark', list), turn.main, friend),

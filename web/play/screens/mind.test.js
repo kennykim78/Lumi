@@ -140,6 +140,30 @@ test('a turn of four: frames 147-154, three reveals in order', () => {
   assert.equal(s.cls('pics').length, 1);
 });
 
+test('frame 6: only a guesser can rest, and resting passes the phone on', () => {
+  const s = open({ ending: { best: () => 3 } });
+  s.next();
+  assert.equal(s.button('이번에는 쉴게요'), undefined, 'the main player cannot rest');
+  receive(s, '지우');
+  hide(s, 3);
+  s.next();
+  assert.equal(s.heading(), '서연 님 차례예요');
+  s.tap('이번에는 쉴게요');
+  assert.equal(s.heading(), '현우 님 차례예요');
+  answer(s, '현우', 3);
+  s.tap('맞힐 거예요');
+  assert.equal(s.heading(), '민호 님 차례예요');
+  s.tap('이번에는 쉴게요'); // the partner rests: the placed bet counts for nothing, no match reveal
+  assert.equal(s.heading(), '지우 님 차례예요');
+  assert.equal(s.button('이번에는 쉴게요'), undefined);
+  s.next();
+  s.tap('현우');
+  s.next();
+  assert.equal(s.button('궁합 짝은 맞혔을까요?'), undefined);
+  s.tap('지우 님의 예상은요?');
+  assert.equal(s.heading(), '지우 님은 다 알고 있었어요!');
+});
+
 test('two players: no partner screen and no bet; frames 155 and 156', () => {
   const painted = [], nexts = [];
   const s = open({
