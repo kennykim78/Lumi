@@ -50,8 +50,12 @@ function questions(root,{size=false}={}) {
   shuffle(root);
 }
 const flip = root => one(one(talk(root),'v2-talk__active'),'rc41-flip').click();
+function pickThree(root) {
+  for(const slot of ['0','1','2']) attr(talk(root),'data-slot',slot).click();
+  one(talk(root),'v2-talk__picked').click();
+}
 function finish(root,ctx,onRead=()=>{}) {
-  one(talk(root),'v2-talk__auto').click();
+  pickThree(root);
   for(let i=0;i<2;i++){ flip(root); ctx.mock.timers.tick(3000); onRead(); one(talk(root),'rc41-next-card').click(); }
   flip(root); ctx.mock.timers.tick(3000); onRead(); one(talk(root),'v2-talk__done').click();
 }
@@ -128,7 +132,7 @@ test('opening on the earlier screen is restored in talk; stale animation cannot 
   await env(); setScene('today',when,{talk:{step:'tool'}},null,self); root=await mount();
   ctx.mock.timers.enable({apis:['setTimeout']}); one(talk(root),'v2-step__act').click();
   one(talk(root),'v2-talk__skip').click(); ctx.mock.timers.tick(3000);
-  assert.equal(step(root),'pick'); assert.equal(attr(talk(root),'data-tool-reaction','dice'),null);
+  assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-tool-reaction','dice'),null);
 });
 
 test('favor-null reaction is almanac only, including when supplied to the talk hook', async () => {
@@ -208,7 +212,7 @@ test('every question, slider value and read index resumes; complete revisit show
   one(talk(root),'v2-talk__skip-tool').click(); root=await mount(); assert.equal(step(root),'shuffle');
   shuffle(root); root=await mount(); assert.equal(step(root),'pick');
   ctx.mock.timers.enable({apis:['setTimeout']});
-  one(talk(root),'v2-talk__auto').click(); flip(root); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click();
+  pickThree(root); flip(root); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click();
   ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'read'); assert.equal(scene().talk.card,1);
   ctx.mock.timers.enable({apis:['setTimeout']}); flip(root); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click(); flip(root); ctx.mock.timers.tick(3000); one(talk(root),'v2-talk__done').click();
   ctx.mock.timers.reset(); root=await mount(); assert.equal(step(root),'result'); assert.ok(one(talk(root),'v2-talk__history').children.length>0);
@@ -223,7 +227,7 @@ test('partial manual picks survive reload; auto fills remaining seats in fan ord
   attr(talk(root),'data-slot','1').click(); root=await mount();
   ctx.mock.timers.enable({apis:['setTimeout']}); one(talk(root),'v2-talk__auto').click();
   assert.deepEqual(scene().selection.slots,[4,1,0]); assert.equal(scene().talk.topic,'work');
-  assert.equal(scene().talk.size,null); assert.equal(step(root),'read');
+  assert.equal(scene().talk.size,null); assert.equal(step(root),'result');
 });
 
 test('fan cards can be taken back; only the confirm button stores the three, and stale completion cannot reopen skipped talk',async ctx=>{
@@ -247,19 +251,23 @@ test('fan cards can be taken back; only the confirm button stores the three, and
 test('the shuffle can be skipped with open now, and the conversation says so',async()=>{
   await env(); setScene('today',when,{talk:{step:'shuffle',topic:'work'}},null,self);
   let root=await mount(); one(talk(root),'v2-talk__auto').click();
-  assert.equal(step(root),'read'); assert.deepEqual(scene().selection.slots,[0,1,2]);
-  root=await mount(); const text=one(talk(root),'v2-talk__history').textContent;
+  assert.equal(step(root),'result'); assert.deepEqual(scene().selection.slots,[0,1,2]);
+  root=await mount(); assert.equal(step(root),'result'); const text=one(talk(root),'v2-talk__history').textContent;
   const raw=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
   const pack=strictKeys(raw,Object.keys(raw),'v2TodayTalk: see-now pack');
   for(const said of [t('v2talk.shuffleQuestion'),pack['auto.say'],pack['auto.done'],pack['sizeEcho.none']]) assert.ok(text.includes(said),said);
   assert.ok(!text.includes(t('v2talk.pickQuestion')),'the fan was never shown');
 });
 
-test('see now stays in the talk, goes to the card step without picking, and survives a reload',async()=>{
+test('see now goes straight to the result and survives a reload; start over keeps the cards',async()=>{
   await env(); let root=await mount(); one(talk(root),'v2-talk__skip').click();
-  assert.equal(talk(root).hidden,false); assert.equal(step(root),'pick'); assert.equal(one(talk(root),'v2-talk__skip').hidden,true);
-  assert.equal(scene()?.picks ?? null,null); assert.equal(scene()?.selection ?? null,null);
-  root=await mount(); assert.equal(step(root),'pick');
+  assert.equal(talk(root).hidden,false); assert.equal(step(root),'result'); assert.equal(one(talk(root),'v2-talk__skip').hidden,true);
+  assert.deepEqual(scene().selection.slots,[0,1,2]);
+  root=await mount(); assert.equal(step(root),'result');
+  const picks=scene().picks; one(talk(root),'v2-talk__restart').click();
+  assert.equal(step(root),'topic'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.past?.length ?? 0,0);
+  assert.ok(!one(talk(root),'v2-talk__history').textContent.includes(t('v2talk.seeNow')));
+  root=await mount(); assert.equal(step(root),'topic');
 });
 
 test('result tone controls change only order and last line, never cards or answer content',async ctx=>{
@@ -284,7 +292,9 @@ test('answers never reach analytics or any network payload during full flow and 
   try {
     const root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
     for(const tone of ['honest','short']) attr(talk(root),'data-tone',tone).click();
-    assert.deepEqual(calls,[]); assert.ok(requests.length>0);
+    // Counts only: each call is an event name with an empty payload.
+    assert.deepEqual(calls,['start','skip','skip','finish'].map(name=>['event',`today_talk_${name}`,{}]));
+    assert.ok(requests.length>0);
     assert.ok(requests.every(r=>new URL(r.url).protocol==='file:' && !r.options?.body && !new URL(r.url).search));
     assert.ok(requests.every(r=>!r.url.includes('/api/')));
   } finally { delete globalThis.window; }
@@ -409,7 +419,7 @@ test('every earlier turn stays above the result, also after a reload and a secon
 test('see now keeps what was already said',async()=>{
   await env(); let root=await mount();
   attr(talk(root),'data-topic','work').click(); one(talk(root),'v2-talk__skip').click();
-  root=await mount(); assert.equal(step(root),'pick');
+  root=await mount(); assert.equal(step(root),'result');
   const text=one(talk(root),'v2-talk__history').textContent;
   for(const key of ['v2talk.topicQuestion','v2talk.whenQuestion','v2talk.seeNow']) assert.ok(text.includes(t(key)),key);
   assert.doesNotMatch(text,new RegExp(t('v2talk.sizeSkipReply')));

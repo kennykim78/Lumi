@@ -34,6 +34,11 @@ export const EVENTS = Object.freeze({
   REPORT_SCROLL_DEPTH: 'report_scroll_depth',
   SECTION_EXPAND: 'section_expand', // (group, pair_key) W5-4 리포트 그룹 펼침
   PEOPLE_VIEW: 'people_view', // W5-4 사람(관계 대시보드) 목록 진입율
+  // Today chat: counts only, never an answer, card or step.
+  TODAY_TALK_START: 'today_talk_start',
+  TODAY_TALK_FINISH: 'today_talk_finish',
+  TODAY_TALK_SEE_NOW: 'today_talk_see_now',
+  TODAY_TALK_SKIP: 'today_talk_skip', // skipped one question, the tool, or hand picking
 });
 
 /** gtag 존재 여부(스니펫 미적재/CI 환경에서 안전). */
