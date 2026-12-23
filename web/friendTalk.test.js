@@ -92,10 +92,13 @@ test('friend pack caches each locale, failed load retries without private URL fi
     globalThis.fetch = async url => { calls.push(String(url)); return { ok: true, json: async () => JSON.parse(readFileSync(url, 'utf8')) }; };
     const vi = await loadFriendTalkPack('vi');
     assert.equal(friendPackReady(vi), true); assert.notDeepEqual(vi, pack);
-    assert.deepEqual(await loadFriendTalkPack('ko'), pack); assert.equal(await loadFriendTalkPack('vi'), vi);
-    assert.equal(calls.length, 3);
-    assert.ok(calls[1].endsWith('/content/vi/_talk/friend-talk.json'));
-    assert.ok(calls[2].endsWith('/content/ko/_talk/friend-talk.json'));
+    // Korean also reads the result chart words (mock 2026-12-23-2200_result-friend).
+    const words = JSON.parse(readFileSync(new URL('../content/ko/_talk/friend-result.json', import.meta.url), 'utf8'));
+    assert.deepEqual(await loadFriendTalkPack('ko'), { ...words, ...pack }); assert.equal(await loadFriendTalkPack('vi'), vi);
+    assert.equal(calls.length, 5);
+    assert.ok(calls[2].endsWith('/content/vi/_talk/friend-talk.json'));
+    assert.ok(calls[3].endsWith('/content/ko/_talk/friend-talk.json'));
+    assert.ok(calls[4].endsWith('/content/ko/_talk/friend-result.json'));
     assert.ok(calls.every(url => !new URL(url).search));
   } finally { globalThis.fetch = original; _resetV2Cache(); }
 });

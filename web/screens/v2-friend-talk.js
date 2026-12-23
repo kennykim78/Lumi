@@ -3,6 +3,7 @@ import { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';
 import { personalDayNumber } from '../../engine/numerology.js';
 import { signElement, starSign } from '../../engine/starsign.js';
 import { resultBasis } from '../resultBasis.js';
+import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
 import { elementWheel, givingArrows, needCells, nineCells, starCells, stepStair, valueBars } from '../ui/charts.js';
 import { readAction, setScene } from '../actionStore.js';
 import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';
@@ -75,6 +76,7 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:max(76px,4.75em); aspect-ratio:1; border-radius:50%; }
 .v2-friend-talk__ring strong { display:grid; place-items:center; width:calc(100% - 16px); aspect-ratio:1; border-radius:50%; background:var(--color-surface); font-size:22px; }
 .v2-friend-talk__job { display:flex; align-items:center; gap:12px; }
+.v2-friend-talk__block .v2-friend-talk__tag { display:inline-block; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
 .v2-friend-talk__block .v2-friend-talk__job p { min-width:0; font-size:17px; font-weight:700; line-height:1.45; }
 .v2-friend-talk .v2-friend-talk__choice[data-friend-action^="msg-"] { padding:8px 14px; font-size:15px; }
 .v2-friend-talk .v2-friend-talk__choice[aria-pressed="true"] { border:2px solid var(--color-primary); background:var(--ft-pick); font-weight:700; }
@@ -284,7 +286,11 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   /* ── Result charts. A block is drawn only when every word it needs is in the pack. ── */
   // A nameless friend's label is a placeholder, so a sentence that names a person is not drawn for them.
   const words = (...keys) => keys.every(key => typeof pack[key] === 'string' && pack[key].trim()
-    && (named() || !/\{(them|name|from|to)\}/.test(pack[key])));
+    && (named() || !/\{(them|name|from|to|giver)\}/.test(pack[key])));
+  // The particle follows the word (locale/ko/particles.js); my own label takes its pronoun form.
+  const subject = (name, mine) => resolveParticles(mine
+    ? fillSelfSlot(SELF_SLOT + pack['join.subject'], name) : name + pack['join.subject']);
+  const joined = names => [...names.slice(0, -1).map(name => resolveParticles(name + pack['join.and'])), names.at(-1)].join(' ');
   const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;
   const elementName = el => pack[`element.${el}`];
   function svgBox(svg, cls = 'v2-friend-talk__chart') {
@@ -299,10 +305,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   // The mock's sides: the friend on the left. `directional.aToB` is what the friend gives me.
   function arrowChart() {
     const { aToB, bToA } = paired.relation?.directional || {};
-    if (!(aToB || bToA) || !words('arrows.title', 'arrows.line', 'arrows.label', 'step.hard', 'step.caution', 'step.neutral', 'step.smooth', 'step.good')) return null;
-    const side = (name, to, favor) => ({ name, value: favor ? favor.value : null,
-      label: favor ? copy('arrows.label', { from: name, to, value: signed(favor.value), band: copy(`step.${favor.band}`) }) : '' });
-    const left = side(labels.them, labels.me, aToB), right = side(labels.me, labels.them, bToA);
+    if (!(aToB || bToA) || !words('arrows.title', 'arrows.line', 'arrows.label', 'join.subject', 'step.hard', 'step.caution', 'step.neutral', 'step.smooth', 'step.good')) return null;
+    const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
+      label: favor ? copy('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: copy(`step.${favor.band}`) }) : '' });
+    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
     const svg = givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') });
     return chartBlock('arrows', copy('arrows.title'), [svgBox(svg)], copy('arrows.line'));
   }
@@ -317,25 +323,27 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         ariaLabel: `${name}: ${ELEMENTS.map(el => `${elementName(el)} ${counts[el] || 0}`).join(', ')}` });
       const cell = text('', '', 'div'); cell.append(svgBox(largeWheel(svg)), text(name, '', 'b')); grid.appendChild(cell);
     }
-    const most = counts => ELEMENTS.filter(el => counts[el] === Math.max(...ELEMENTS.map(key => counts[key]))).map(elementName).join(', ');
+    const most = counts => subject(joined(ELEMENTS.filter(el => counts[el] === Math.max(...ELEMENTS.map(key => counts[key]))).map(elementName)));
     const [me, them] = sides;
     // The sentence compares two people, so one missing person leaves only the wheel.
-    const line = me.counts && them.counts
-      ? copy('wheels.line', { me: me.name, meElements: most(me.counts), them: them.name, themElements: most(them.counts) }) : '';
+    const line = me.counts && them.counts && words('join.subject', 'join.and')
+      ? copy('wheels.line', { mine: most(me.counts), them: them.name, theirs: most(them.counts) }) : '';
     return chartBlock('chart-elements', copy('wheels.title'), grid.children.length ? [grid] : [], line);
   }
   function needChart() {
-    if (!words('need.title', 'need.label', 'need.count', 'need.both')) return null;
+    if (!words('need.title', 'need.label', 'need.count', 'need.both', 'join.subject', 'join.and')) return null;
     const { aToB, bToA } = paired.relation?.natal || {};
-    const rows = [[aToB, labels.me, labels.them], [bToA, labels.them, labels.me]].flatMap(([support, needer, giver]) => {
+    const rows = [[aToB, labels.me, labels.them, false], [bToA, labels.them, labels.me, true]].flatMap(([support, needer, giver, mine]) => {
       if (!support) return [];
       const { el, yong, hee, heeCount } = support.detail;
       const filled = [[el, yong], [hee, heeCount]].sort((x, y) => ELEMENTS.indexOf(x[0]) - ELEMENTS.indexOf(y[0]))
         .flatMap(([element, n]) => Array.from({ length: n }, () => ({ element, label: elementName(element) })));
-      const count = copy('need.count', { name: giver, count: support.count });
+      const count = copy('need.count', { giver: subject(giver, mine), count: support.count });
       const row = text('', 'v2-friend-talk__need', 'div');
-      row.append(text(copy('need.label', { name: needer, el: elementName(el), hee: elementName(hee) }), '', 'b'), text(count, '', 'span'),
-        svgBox(needCells({ filled, total: support.total, ariaLabel: count })));
+      // The mock words the cells for six of them only.
+      const spoken = support.total === 6 && words('need.aria.6') ? copy('need.aria.6', { count: support.count }) : count;
+      row.append(text(copy('need.label', { name: needer, elements: joined([elementName(el), elementName(hee)]) }), '', 'b'), text(count, '', 'span'),
+        svgBox(needCells({ filled, total: support.total, ariaLabel: spoken })));
       return [row];
     });
     const half = [aToB, bToA].every(support => support && support.count * 2 >= support.total);
@@ -396,8 +404,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const scene = text('', 'v2-friend-talk__scene', 'div'); scene.setAttribute('data-friend-block', 'scene');
     const clouds = text('', 'v2-friend-talk__clouds', 'div');
     clouds.append(Mascot({ kind: 'cloud', size: 58 }), Mascot({ kind: 'cloud', size: 58 })); scene.appendChild(clouds);
-    // Sentences without approved wording are not in the pack yet: their place stays empty until they are.
-    if (pack['result.big']) scene.appendChild(text(copy('result.big'), '', 'h3'));
+    // The mock's answer belongs to the elements day and to a pair who each hold half or more of what the other needs.
+    const basis = resultBasis(when, 'friend'), natal = paired.relation?.natal || {};
+    if (basis === 'elements' && words('result.big')
+      && [natal.aToB, natal.bToA].every(support => support && support.count * 2 >= support.total)) scene.appendChild(text(copy('result.big'), '', 'h3'));
     result.append(pair, scene);
     if (state.kind === null || state.talk === null || state.guess === null) {
       const nudge = block('nudge');
@@ -418,7 +428,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     head.appendChild(text(copy(score.value === null ? 'scoreUnknown' : 'scoreNote', { score: score.value }), 'v2-friend-talk__note'));
     result.appendChild(head);
     // Charts (mock 2026-12-23-2200_result-friend; other days: result-replan-1223.md table 3-0).
-    const basis = resultBasis(when, 'friend'), arrows = arrowChart();
+    const arrows = arrowChart();
     const day = basis === 'monthYear' ? arrows : basisChart(basis);
     for (const chart of [day, needChart(), stairChart()]) if (chart) result.appendChild(chart);
     // The rest of the reading, folded under one title.
@@ -446,10 +456,15 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     }
     const kept = block('kept', t('v2friendtalk.kept'));
     const face = state.dice[state.keep ?? 0], line = text('', 'v2-friend-talk__job', 'div');
-    line.append(pips(face), text(job(face))); kept.appendChild(line);
+    line.append(pips(face), text(job(face)));
+    if (words('todo.tag')) {
+      const tag = text('', '', 'p'); tag.appendChild(text(copy('todo.tag'), 'v2-friend-talk__tag', 'span')); kept.appendChild(tag);
+    }
+    kept.appendChild(line);
     kept.appendChild(text(copy(model.faceWhy), 'v2-friend-talk__note'));
     // The first reason names the day's basis, so it has one sentence per basis.
-    const why = [['v2talk.why', `why.first.${basis}`], ['v2talk.unchanged', 'why.same']].filter(([, key]) => pack[key]);
+    // Without a score there is no score to leave unchanged.
+    const why = [['v2talk.why', `why.first.${basis}`], ['v2talk.unchanged', score.value === null ? '' : 'why.same']].filter(([, key]) => pack[key]);
     if (why.length) {
       const reasons = text('', 'v2-friend-talk__why', 'div'); reasons.setAttribute('data-friend-block', 'why');
       for (const [label, key] of why) {
