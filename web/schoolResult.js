@@ -193,13 +193,18 @@ export function schoolStyles(id) {
   const at = `.talk[data-talk-play="${id}"]`;
   const block = k => `${at} .talk__block[data-talk-block="${k}"]`;
   return `
+/* The mock's white card: 14px beside it, the app page has 24px, hence the -10px. */
+${at} .talk__act > .talk__act:has(> .talk__block), ${at} .talk__past { display:flex; flex-direction:column; gap:12px; min-width:0; margin-inline:-10px; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--fixed-surface-ink) 6%, transparent); }
+${at} .talk__top { margin-inline:-10px; border-radius:24px; }
+/* The answer takes focus for readers only; the mock draws no ring on it. Controls keep theirs. */
+${block('answer')}:focus, ${block('answer')} > h3:focus { outline:none; }
 ${at} .talk__block > h3:empty, ${at} .talk__note:empty { display:none; }
 ${at} .talk__block { padding:14px 11px; font-size:15px; }
 ${at} .talk__block h3, ${at} .school-todo h3, ${at} .school-card h3 { font-size:15px; font-weight:700; line-height:1.5; }
 ${block('answer')} { display:grid; grid-template-columns:88px minmax(0,1fr); column-gap:14px; row-gap:2px; align-items:center; align-content:center; padding:8px 4px 12px; border:0; background:none; }
-${block('answer')} > h3 { grid-area:1 / 2; align-self:end; font-size:13px; font-weight:500; color:var(--color-text-secondary); }
+${block('answer')} > h3 { grid-area:1 / 2; align-self:end; font-size:13px; font-weight:500; color:var(--color-text-muted); }
 ${block('answer')} > .school-bag { grid-column:1; grid-row:1 / span 2; }
-${at} .talk__block[data-talk-block="answer"] > .school-big { grid-area:2 / 2; align-self:start; font-size:20px; font-weight:700; line-height:1.5; }
+${at} .talk__block[data-talk-block="answer"] > .school-big { grid-area:2 / 2; align-self:start; font-size:20px; font-weight:700; line-height:1.45; }
 ${at} .school-bag__art { display:block; overflow:visible; }
 ${at} .school-figure svg { display:block; max-width:100%; height:auto; margin:0 auto; }
 ${at} .school-zodiac { display:flex; align-items:center; gap:12px; }
@@ -210,10 +215,14 @@ ${block('why')} b { color:var(--color-text); }
 ${at} .school-todo > .t-body { font-size:17px; font-weight:700; line-height:1.45; }
 ${block('todo')} { padding:0; border:0; background:none; gap:12px; }
 ${at} .school-todo, ${at} .school-card { display:flex; flex-direction:column; gap:8px; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
-${at} .school-todo { background:var(--token-mid-bg); }
+${at} .school-todo { border-color:var(--token-mid-border); background:var(--token-mid-bg); }
 ${at} .school-tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); font-size:13px; font-weight:700; color:var(--v2-accent-ink); }
-${at} .school-fold summary { min-height:44px; padding:10px 4px; font-weight:700; color:var(--color-primary); cursor:pointer; }
+${at} .school-fold summary { display:flex; align-items:center; min-height:44px; font-weight:700; color:var(--color-primary); cursor:pointer; }
+@media (max-width:340px) { ${block('answer')} { column-gap:10px; } }
 @media (prefers-reduced-motion:no-preference) {
+  /* As in the mock: the animal and the cookie move, the book and the ladder do not. */
+  ${at} .school-zodiac__art { animation:art-rock 2.8s ease-in-out infinite; }
+  ${block('page')} .talk-ck { animation:art-rock 4s ease-in-out infinite; }
   ${at} .school-bag__art { transform-origin:50% 100%; animation:art-hop 2.6s ease-in-out infinite; }
   ${at} .school-bag__art circle { transform-box:fill-box; transform-origin:center; animation:art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite; }
 }

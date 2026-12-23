@@ -19,6 +19,10 @@ import { copyToClipboard } from '../ui/ActionMentCard.js';
 // Cookie and note of the mock. The paper stays light in the dark theme, so its words use a fixed ink.
 const STYLES = `${ART_ROCK}
 @keyframes talk-ck-slip { from { opacity:0; transform:translateY(-36px) scale(.8); } }
+/* The served font's space is .28em, the mock's .224em. em must resolve on each element, hence *. */
+[data-talk-play="schoolmate"], [data-talk-play="schoolmate"] * { word-spacing:-.056em; }
+.talk[data-talk-play="schoolmate"] .talk__slider { height:44px; min-height:44px; margin:0; }
+.talk[data-talk-play="schoolmate"] .talk__ends { line-height:18px; }
 .talk-ck__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-ck__open { display:flex; flex-direction:column; align-items:center; gap:14px; min-width:0; }
 .talk-ck__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
@@ -29,7 +33,7 @@ const STYLES = `${ART_ROCK}
 :is(.talk-ck__big, .talk-ck__top) .talk-ck { max-width:210px; }
 .talk-ck [data-half] { transform-box:fill-box; transform-origin:50% 100%; }
 .talk-ck[data-open] [data-half] { transform:translate(-4px,2px) rotate(-9deg); }
-.talk-ck__note { position:relative; width:100%; max-width:270px; margin:-14px auto 0; padding:12px; border:1px solid var(--talk-obj-line); border-radius:4px; background:var(--talk-obj-paper); color:var(--talk-obj-lead); text-align:center; font-weight:600; font-size:17px; }
+.talk-ck__note { position:relative; width:100%; max-width:270px; margin:-14px auto 0; padding:12px; border:1px solid var(--talk-obj-line); border-radius:4px; background:var(--talk-obj-paper); color:var(--fixed-surface-ink); text-align:center; font-weight:600; font-size:17px; }
 .talk .talk-ck__note { line-height:26px; }
 .talk-ck__result { width:180px; max-width:100%; margin:0 auto; }
 .talk-ck__result .talk-ck { max-width:180px; margin:0 auto; }

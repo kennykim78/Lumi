@@ -18,6 +18,8 @@ import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js
 const STYLES = `${ART_ROCK}
 @keyframes talk-leaf { from { transform:rotateY(0); } to { transform:rotateY(-180deg); } }
 @keyframes talk-under { from { background-size:0 2px; } }
+/* The served font's space is .28em, the mock's .224em. em must resolve on each element, hence *. */
+[data-talk-play="class"], [data-talk-play="class"] * { word-spacing:-.056em; }
 @media (prefers-reduced-motion:no-preference) {
   [data-talk-play="class"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
   .talk-book__leaf { animation:talk-leaf 260ms var(--d,0ms) ease-in both; }
@@ -28,7 +30,7 @@ const STYLES = `${ART_ROCK}
 .talk-book__tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0 14px; }
 .talk .talk-book__tabs :is(button, span) { padding:4px 2px; border:1px solid var(--color-border-strong); border-bottom:0; border-radius:12px 12px 0 0; font-weight:500; }
 .talk .talk-book__tabs :is(button, span):nth-child(1) { background:var(--situation-date); }
-.talk .talk-book__tabs :is(button, span):nth-child(2) { background:var(--talk-obj-sand); color:var(--talk-obj-lead); }
+.talk .talk-book__tabs :is(button, span):nth-child(2) { background:var(--talk-obj-sand); color:var(--fixed-surface-ink); }
 .talk .talk-book__tabs :is(button, span):nth-child(3) { background:var(--situation-work); }
 .talk .talk-book__tabs button:disabled { cursor:default; opacity:1; }
 .talk .talk-book__tabs :is(button[aria-pressed="true"], span[data-on]) { outline:2px solid var(--color-primary); outline-offset:-2px; }
@@ -36,7 +38,7 @@ const STYLES = `${ART_ROCK}
 .talk .talk-book__tabs span { display:grid; place-items:center; min-height:44px; }
 .talk .talk__top .talk-book__cover { height:130px; }
 .talk .talk__block .talk-book__spread { height:180px; }
-.talk .talk-book__cover { display:grid; place-items:center; height:196px; border-left:16px solid var(--mascot-block-ink); border-radius:8px 14px 14px 8px; background:var(--mascot-block-body); box-shadow:0 5px 0 var(--color-surface), 0 6px 0 1px var(--color-border-strong); color:var(--talk-obj-lead); font-weight:600; }
+.talk .talk-book__cover { display:grid; place-items:center; height:196px; border-left:16px solid var(--mascot-block-ink); border-radius:8px 14px 14px 8px; background:var(--mascot-block-body); box-shadow:0 5px 0 var(--color-surface), 0 6px 0 1px var(--color-border-strong); color:var(--fixed-surface-ink); font-weight:600; }
 .talk-book__spread { position:relative; display:grid; grid-template-columns:1fr 1fr; height:196px; border:5px solid var(--mascot-block-body); border-radius:10px; background:var(--color-surface); perspective:900px; }
 .talk-book__page { min-width:0; padding:16px 12px; background:repeating-linear-gradient(180deg, transparent 0 21px, var(--color-border) 21px 22px) 0 14px / 100% 100%; }
 .talk-book__page:first-child { border-right:1px solid var(--color-border-strong); }
