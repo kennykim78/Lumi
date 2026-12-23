@@ -128,6 +128,18 @@ test('sound off: no context at all', t => {
   assert.equal(made.length, 0);
 });
 
+test('sound switched on after a muted start is ready as soon as the round is taken up again', t => {
+  const made = fakeAudio(t);
+  const s = open(t, { effects: undefined, muted: true, parts: JSON.parse(read('../../../content/ko/_play/parts.json')) });
+  begin(s);
+  s.back();
+  s.tap('소리와 떨림 켜기');
+  assert.deepEqual([made.length, made[0]?.state], [1, 'running']);
+  made[0].state = 'interrupted';
+  s.tap('하던 놀이를 이어서 할게요');
+  assert.deepEqual([made.length, made[0].state], [1, 'running']);
+});
+
 test('frame 20: the close-friend switch with the flag and its pack', t => {
   const closePack = JSON.parse(read('../../../content/ko/_play/bomb.close.json'));
   const s = open(t, { flags: { v2PlayClose: true }, closePack });

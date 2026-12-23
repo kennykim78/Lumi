@@ -202,11 +202,12 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         const sound = button(screen, 'quiet', t(muted ? 'sound.on' : 'sound.off'), () => {
           muted = !muted;
           effects.setMuted(muted);
+          effects.unlock?.(); // this tap may be the last one before the fuse burns
           onMute?.(muted);
           sound.textContent = t(muted ? 'sound.on' : 'sound.off');
         });
         add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),
-          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), resume)] : []), sound);
+          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);
       },
     });
   }
