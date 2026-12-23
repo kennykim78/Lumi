@@ -5,7 +5,7 @@
 import { t } from '../i18nClient.js';
 
 const BUTTON = 'width:100%;min-height:50px;padding:10px 16px;border-radius:999px;font-size:16px;line-height:1.4;text-align:center;cursor:pointer;';
-const MAIN = `${BUTTON}background:var(--color-primary);color:var(--color-on-primary);font-weight:700;`;
+const MAIN = `${BUTTON}background:var(--color-primary);color:var(--color-on-primary);font-weight:600;`;
 const LINE = `${BUTTON}background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);`;
 
 function node(tag, style, text) {

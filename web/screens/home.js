@@ -99,6 +99,16 @@ function coldSubline(c) {
     : c.coldNeedsSelf === true ? t('people.todayEmpty') : t('people.todayEmptyWithBirth');
 }
 
+/* 콜드 카드 글 두 줄(앱 글자 크기). 새 홈의 저장 0명 문장은 「2명부터 순위」를 말하는 새 키를 쓴다. */
+function coldText(c, four) {
+  const small = (s) => `<br><span style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${s}</span>`;
+  if (four && !coldSavedOne(c)) {
+    const [head, sub] = t(c.coldNeedsSelf === true ? 'home.emptyPeopleNeedsBirth' : 'home.emptyPeople').split('\n');
+    return head + (sub ? small(sub) : '');
+  }
+  return coldHeadline(c) + small(coldSubline(c));
+}
+
 function coldCta(c) {
   const needsSelf = c.coldNeedsSelf === true;
   const act = needsSelf ? 'addBirth' : 'addPerson';
@@ -246,7 +256,7 @@ function dailyCard(item, index) {
  */
 export function homeHtml(ctx) {
   const c = ctx || {};
-  if (c.fourCategories === true) return homeMainHtml(c);
+  const four = c.fourCategories === true; // 새 홈 — 배치만 다르고 머리·큰 칸·사람·지난 모임은 같은 부품이다
   const tiles = Array.isArray(c.categoryTiles) ? c.categoryTiles : [];
   const people = Array.isArray(c.dailyPeople) ? c.dailyPeople : null;
   const recent = c.recentMeetup || null;
@@ -297,7 +307,7 @@ export function homeHtml(ctx) {
     : `<div style="font-size:16px;font-weight:600;padding:0 2px;">${t('people.todayTitle')}</div>` +
       '<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">' +
       coldPeopleIllustration() +
-      `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${coldHeadline(c)}<br><span style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${coldSubline(c)}</span></div>` +
+      `<div style="font-size:14px;color:var(--color-text-muted);line-height:1.5;">${coldText(c, four)}</div>` +
       coldCta(c) +
       '</div>';
 
@@ -309,18 +319,15 @@ export function homeHtml(ctx) {
       '</button>'
     : `<div style="background:var(--color-surface-alt);border-radius:16px;padding:16px 18px;font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);">${t('home.emptyRecent')}</div>`;
 
-  return `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
-        <div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;${c.todayLine ? 'align-items:flex-start' : 'align-items:center'};gap:var(--space-md);">
+  const header = `<div style="position:relative;padding:34px 24px 0;display:flex;justify-content:space-between;${c.todayLine ? 'align-items:flex-start' : 'align-items:center'};gap:var(--space-md);">
           ${headerSparkles()}
           ${c.todayLine
     ? `<div style="display:flex;flex-direction:column;gap:var(--space-xs);min-width:0;"><span style="font-size:14px;color:var(--color-text-muted);">${esc(c.greeting)}</span><p style="margin:0;font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-text);word-break:keep-all;overflow-wrap:break-word;">${esc(t(`home.todayLine.${c.todayLine}`))}</p></div>`
     : `<span style="font-size:14px;color:var(--color-text-muted);min-width:0;word-break:keep-all;overflow-wrap:break-word;">${esc(c.greeting)}</span>`}
           ${wordmark()}
-        </div>
-        <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:26px;">
+        </div>`;
 
-          <!-- chemistry board hero -->
-          <div style="background:linear-gradient(140deg,var(--home-hero-grad-start),var(--home-hero-grad-end));border:1px solid var(--home-hero-border);border-radius:26px;padding:22px;position:relative;overflow:hidden;">
+  const hero = `<div style="background:linear-gradient(140deg,var(--home-hero-grad-start),var(--home-hero-grad-end));border:1px solid var(--home-hero-border);border-radius:26px;padding:22px;position:relative;overflow:hidden;">
             <span aria-hidden="true" style="position:absolute;right:26px;top:20px;width:6px;height:6px;background:var(--home-hero-cta-bg);transform:rotate(45deg);border-radius:1px;opacity:.5;"></span>
             <span aria-hidden="true" style="position:absolute;right:60px;top:34px;width:4px;height:4px;background:var(--home-hero-cta-bg);transform:rotate(45deg);border-radius:1px;opacity:.4;"></span>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
@@ -335,7 +342,35 @@ export function homeHtml(ctx) {
               <button type="button" class="act-reset" data-act="createRoom" style="flex:1;background:var(--home-hero-cta-bg);color:var(--color-on-primary);text-align:center;font-size:var(--action-label-on-pastel-size);font-weight:var(--action-label-on-pastel-weight);padding:13px 8px;white-space:nowrap;min-height:48px;border-radius:999px;cursor:pointer;">${t('party.create')}</button>
               <button type="button" class="act-reset" data-act="enterCode" style="background:var(--color-surface);color:var(--color-text);font-size:14px;font-weight:600;padding:13px 18px;min-height:48px;border-radius:999px;border:1px solid var(--home-hero-border);cursor:pointer;">${t('home.board.enterCode')}</button>
             </div>
+          </div>`;
+
+  const root = `      <div style="display:flex;flex-direction:column;color:var(--color-text);margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
+        ${header}
+        <div style="padding:20px 24px 26px;display:flex;flex-direction:column;gap:26px;">
+`;
+
+  /* ── 새 홈(플래그 v2Category4) — 배치만: 「모임 궁합」 큰 칸이 먼저, 그 아래 작은 칸 셋, 두 줄 안내 글은 없다 ── */
+  if (four) {
+    return `${root}
+          ${hero}
+          <div role="group" aria-label="${esc(t('home.tilesName'))}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+            ${tiles.map((s) => mainTile(s, c)).join('\n            ')}
           </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${peopleBody}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:16px;font-weight:600;padding:0 2px;">${t('home.recentSection')}</div>
+            ${recentBody}
+          </div>
+        </div>
+      </div>
+`;
+  }
+
+  return `${root}
+          <!-- chemistry board hero -->
+          ${hero}
 
           <!-- category grid -->
           <div style="display:flex;flex-direction:column;gap:12px;">
@@ -362,91 +397,28 @@ export function homeHtml(ctx) {
 `;
 }
 
-/* ── 새 홈(플래그 v2Category4) — 승인 시안 k1-mocks.html 의 홈 세 상태 ──
- * 인사 아래는 「모임 궁합」 큰 칸이 먼저이고, 그 아래 작은 칸 셋 · 오늘 잘 맞는 사람 · 지난 모임. 방 복귀 줄과 지난 모임 다시 보기 카드는
- * 마운트 뒤 큰 칸 바로 아래에 끼운다(afterHero). todayContinue = 하던 곳의 상태 키(home.cont.*) · todayDone = 그날 결과를 봄. */
-const MAIN_BUTTON = 'min-height:50px;padding:10px 16px;border-radius:999px;font-size:16px;line-height:1.4;text-align:center;cursor:pointer;';
-const CENTER = 'display:flex;align-items:center;justify-content:center;';
+/* 새 홈의 작은 칸 셋 — 앱 타일 모양 그대로(글자 크기 · ✓ 표시). todayContinue = 하던 곳의 상태 키(home.cont.*) · todayDone = 그날 결과를 봄. */
 function mainTile(s, c) {
   const today = s === 'bored';
   const cont = today && c.todayContinue ? c.todayContinue : null;
   const done = today && !cont && c.todayDone === true;
   const state = cont ? [`home.cont.${cont}`, 'todayContinue'] : done ? ['home.todayDone', 'todayDone'] : null;
+  const label = `<span style="font-size:var(--type-label-size);line-height:var(--type-label-line);font-weight:600;color:var(--color-text);">${t(`home.four.${s}`)}</span>`;
   return (
-    `<button type="button" class="act-reset" data-act="category" data-situation="${esc(s)}" style="min-width:0;background:var(--situation-${s});border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;">` +
+    `<button type="button" class="act-reset" data-act="category" data-situation="${esc(s)}" style="min-width:0;background:var(--situation-${s});border-radius:18px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;cursor:pointer;${done ? 'position:relative;' : ''}">` +
+    (done
+      ? `<span data-role="done-mark" aria-hidden="true" style="position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--palette-sage-tint);color:var(--palette-sage);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1;">${t('v2revisit.glyphDone')}</span>`
+      : '') +
     (TILE_ICON[s] || '') +
-    `<span style="font-size:14px;line-height:1.3;font-weight:600;color:var(--color-text);">${t(`home.four.${s}`)}</span>` +
-    (state ? `<span data-role="${state[1]}" style="font-size:13px;line-height:1.4;font-weight:400;color:var(--mascot-moon-ink);">${t(state[0])}</span>` : '') +
-    (cont ? `<span data-role="goOn" style="align-self:stretch;margin:0 4px;min-height:38px;padding:6px 4px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:14px;line-height:1.4;font-weight:700;${CENTER}">${t('home.cont.action')}</span>` : '') +
+    (state
+      ? '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-6px;">' + label +
+        `<span data-role="${state[1]}" style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--color-text-muted);text-align:center;">${t(state[0])}</span>` +
+        '</span>'
+      : label) +
+    (cont ? `<span data-role="goOn" style="align-self:stretch;margin:0 4px;min-height:38px;padding:6px 4px;border-radius:999px;background:var(--color-primary);color:var(--color-on-primary);font-size:14px;line-height:1.4;font-weight:700;display:flex;align-items:center;justify-content:center;">${t('home.cont.action')}</span>` : '') +
     '</button>'
   );
 }
-function mainEmptyPeople(c) {
-  const needsSelf = c.coldNeedsSelf === true;
-  const one = coldSavedOne(c);
-  const text = one ? `${t('people.oneSaved')}\n${t('dailyPeople.nudgeOne')}`
-    : needsSelf ? t('home.emptyPeopleNeedsBirth') : t('home.emptyPeople');
-  const label = needsSelf ? t('curious.selfGateCta') : one ? t('people.addMoreCta') : t('people.addFirstCta');
-  return (
-    '<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--color-text-muted);font-size:14px;">' +
-    `<p style="margin:0;white-space:pre-line;">${text}</p>` +
-    `<button type="button" class="act-reset" data-act="${needsSelf ? 'addBirth' : 'addPerson'}" style="${MAIN_BUTTON}font-size:15px;font-weight:700;background:var(--color-primary);color:var(--color-on-primary);">${label}</button>` +
-    '</div>'
-  );
-}
-function homeMainHtml(c) {
-  const tiles = Array.isArray(c.categoryTiles) ? c.categoryTiles : [];
-  const people = Array.isArray(c.dailyPeople) ? c.dailyPeople : null;
-  const heading = (text) => `<h3 style="margin:0 0 12px;font-size:16px;line-height:1.6;font-weight:600;">${text}</h3>`;
-  const peopleBody = people
-    ? '<div style="display:flex;align-items:center;justify-content:space-between;">' +
-      heading(t('dailyPeople.title')) +
-      `<button type="button" class="act-reset tap-hit" data-act="morePeople" style="font-size:var(--type-label-size);line-height:var(--type-label-line);color:var(--action-help-fg);cursor:pointer;">${t('dailyPeople.more')} ›</button>` +
-      '</div>' +
-      `<div style="font-size:var(--type-caption-size);line-height:var(--type-caption-line);color:var(--action-help-fg);">${t('people.scoreLabel')}</div>` +
-      `<div style="display:flex;gap:12px;overflow-x:auto;padding:8px 0 6px;">${people.map(dailyCard).join('')}</div>`
-    : heading(t('people.todayTitle')) + mainEmptyPeople(c);
-  return `<div style="display:flex;flex-direction:column;color:var(--color-text);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));">
-    <div style="padding:30px 22px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-      <div style="min-width:0;"><span style="display:block;font-size:14px;color:var(--color-text-muted);">${esc(c.greeting)}</span>${c.todayLine ? `<p style="margin:4px 0 0;font-size:15px;line-height:1.6;">${esc(t(`home.todayLine.${c.todayLine}`))}</p>` : ''}</div>
-      ${wordmark()}
-    </div>
-    <div style="padding:24px 22px 26px;display:flex;flex-direction:column;gap:24px;">
-      <div style="background:linear-gradient(140deg,var(--home-hero-grad-start),var(--home-hero-grad-end));border:1px solid var(--home-hero-border);border-radius:26px;padding:20px;">
-        <div style="display:flex;align-items:center;gap:14px;">
-          <span aria-hidden="true" style="width:66px;height:66px;flex:none;${CENTER}">${sunMascot60()}</span>
-          <div style="flex:1;min-width:0;">
-            <span style="display:block;font-size:13px;font-weight:700;color:var(--home-hero-desc);">${t('home.board.eyebrow')}</span>
-            <h3 style="margin:0;font-size:22px;line-height:1.3;letter-spacing:-0.02em;">${t('party.title')}</h3>
-            <p style="margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--home-hero-desc);">${t('party.intro')}</p>
-          </div>
-        </div>
-        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
-          <button type="button" class="act-reset" data-act="createRoom" style="${MAIN_BUTTON}flex:1 1 120px;background:var(--home-hero-cta-bg);color:var(--color-on-primary);font-size:19px;font-weight:700;">${t('party.create')}</button>
-          <button type="button" class="act-reset" data-act="enterCode" style="${MAIN_BUTTON}flex:1 1 120px;background:var(--color-surface);color:var(--color-text);font-weight:500;border:1px solid var(--color-border);">${t('home.board.enterCode')}</button>
-        </div>
-      </div>
-      <div role="group" aria-label="${esc(t('home.tilesName'))}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
-        ${tiles.map((s) => mainTile(s, c)).join('\n        ')}
-      </div>
-      <div>${peopleBody}</div>
-      <div>${heading(t('home.recentSection'))}${recentHtml(c.recentMeetup || null, 'padding:14px 16px;font-size:14px;line-height:1.6;')}</div>
-    </div>
-  </div>
-`;
-}
-
-/* 지난 모임 — 기록 한 줄(누르면 열림) 또는 빈 안내. */
-function recentHtml(recent, emptyType) {
-  return recent
-    ? '<button type="button" class="act-reset" data-act="openMeetup" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:15px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;">' +
-      `<div style="width:40px;height:40px;border-radius:12px;background:var(--situation-party);display:flex;align-items:center;justify-content:center;">${sunMiniIcon()}</div>` +
-      `<div style="flex:1;min-width:0;overflow-wrap:anywhere;"><div style="font-size:15px;font-weight:600;">${esc(recent.title)}</div><div style="font-size:12.5px;color:var(--color-text-faint);margin-top:2px;">${esc(recent.dateLabel)} · ${esc(recent.scoreLabel)}</div></div>` +
-      '<span style="color:var(--color-text-faint);font-size:18px;">›</span>' +
-      '</button>'
-    : `<div style="background:var(--color-surface-alt);border-radius:16px;color:var(--color-text-muted);${emptyType}">${t('home.emptyRecent')}</div>`;
-}
-
 /**
  * 컨테이너에 렌더 + 핸들러 배선.
  * (마스코트=컴프 2a/7a 인라인 span/svg를 homeHtml 안에 verbatim 보유 — 공용 Mascot() 미사용.

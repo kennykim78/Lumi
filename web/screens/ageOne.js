@@ -7,9 +7,9 @@ import { t } from '../i18nClient.js';
 
 const SCREEN = 'display:flex;flex-direction:column;gap:18px;padding:30px 22px 26px;min-height:100dvh;box-sizing:border-box;line-height:1.6;color:var(--color-text);word-break:keep-all;overflow-wrap:anywhere;margin-top:calc(-1 * var(--space-2xl));margin-inline:calc(-1 * var(--space-xl));';
 const BUTTON = 'width:100%;min-height:50px;padding:10px 16px;border-radius:999px;font-size:16px;line-height:1.4;text-align:center;cursor:pointer;';
-const YES = `${BUTTON}background:var(--color-primary);color:var(--color-on-primary);font-weight:700;`;
+const YES = `${BUTTON}background:var(--color-primary);color:var(--color-on-primary);font-weight:600;`;
 const LINE = `${BUTTON}background:var(--color-surface);color:var(--color-text);font-weight:500;border:1px solid var(--color-border);`;
-const H3 = 'margin:0;font-size:26px;line-height:1.35;letter-spacing:-0.02em;';
+const H3 = 'margin:0;font-size:26px;font-weight:600;line-height:1.35;letter-spacing:-0.02em;';
 const FINE = 'margin:0;font-size:14px;color:var(--color-text-muted);text-align:center;';
 
 function node(tag, style, text) {
@@ -48,7 +48,7 @@ export function mountAgeOne(root, ctx, handlers) {
     screen.dataset.screen = 'age-one';
     const box = node('div', 'display:flex;flex-direction:column;gap:10px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:18px 16px;');
     box.append(
-      node('h4', 'margin:0;font-size:20px;line-height:1.4;', t('ageOne.question', { age })),
+      node('h4', 'margin:0;font-size:20px;font-weight:600;line-height:1.4;', t('ageOne.question', { age })),
       node('p', 'margin:0;font-size:15px;color:var(--color-text-muted);', t('ageOne.rule', { age })),
       button(YES, t('ageOne.yes', { age }), 'ageYes', handlers.onYes),
       button(LINE, t('ageOne.no'), 'ageNo', refuse),
