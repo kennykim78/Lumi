@@ -6170,7 +6170,8 @@ function renderBoardRoute() {
 function renderPartyResume() {
   const active = activeParty();
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('party.title'), 'party'));
+  const header = screenHeader(t('party.title'), 'party');
+  wrap.appendChild(header);
   const ask = el('p', 't-body t-muted', t('party.resumePrompt'));
   wrap.appendChild(ask);
 
@@ -6208,6 +6209,7 @@ function renderPartyResume() {
     resumeBtn.hidden = true;
     newBtn.hidden = true;
     ask.hidden = true;
+    header.hidden = true; // the room has its own head
     if (slot.isConnected === false) return; // left while the room was being read: no polling off screen
     mountHostRoom(slot, active.roomId, active.code);
     slot.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });
@@ -6349,9 +6351,11 @@ function renderPartyCreate() {
   // R3 step4: self 프로필 보유 시 컴프 room-create 엔트리 모듈. 없으면(온보딩 미완) 기존 폼 폴백(회귀 0).
   if (getSelfBirth()) return renderPartyCreateComp();
   const wrap = el('section', 'stack--loose stack');
-  wrap.appendChild(screenHeader(t('party.title'), 'party')); // W5-1 헤더 무드(모임)
+  const header = screenHeader(t('party.title'), 'party');
+  wrap.appendChild(header); // W5-1 헤더 무드(모임)
 
-  wrap.appendChild(el('p', 't-body t-muted', t('party.intro')));
+  const intro = el('p', 't-body t-muted', t('party.intro'));
+  wrap.appendChild(intro);
 
   // 호스트 본인도 참가자다(실모임). 방 만들기 전에 호스트 생일을 받아 member #1 로 등록 →
   // 로스터·보드에 호스트 포함(couple/join 과 동일하게 정당한 본인 입력, 저마찰 유지).
@@ -6491,6 +6495,8 @@ function renderPartyCreate() {
     trackRoomJoin('app');
 
     // 방 생성 후 입력·CTA·합류 진입점 숨김(중복 생성 방지 · 호스트는 이미 member #1 로 등록됨).
+    header.hidden = true; // the room has its own head
+    intro.hidden = true;
     hostArea.hidden = true;
     hostHint.hidden = true;
     cta.hidden = true;
@@ -9258,6 +9264,15 @@ async function buildHistoryReplay(snap) {
   for (const p of people) {
     if (p && p.birth) for (const name of historyNames(p, people)) byNick.set(name, p);
   }
+  // My own pairs count too; a name that could mean two people gives no row.
+  const me = selfRealName();
+  const self = getSelfPerson();
+  if (me && self) {
+    if (byNick.has(me)) byNick.delete(me);
+    else byNick.set(me, self);
+  }
+  const inRoom = Array.isArray(snap.memberNicknames) ? snap.memberNicknames : [];
+  for (const name of inRoom) if (inRoom.indexOf(name) !== inRoom.lastIndexOf(name)) byNick.delete(name);
   const recomputable = (Array.isArray(snap.topPairs) ? snap.topPairs : []).filter(
     (p) => byNick.has(p.a) && byNick.has(p.b)
   );

@@ -142,6 +142,8 @@ export function saveHistory(snapshot) {
   if (prev && prev.seal && !snapshot.seal) snapshot = { ...snapshot, seal: prev.seal };
   // FX-D: 같은 방을 다시 열어도 「남겨 두기」 표지는 산다(남기지 않은 기록은 prev 에 이 키가 없어 무동작).
   if (prev && prev.kept === true && snapshot.kept !== true) snapshot = { ...snapshot, kept: true };
+  // The meetup keeps the day it was first held: reopening the board after midnight must not move it.
+  if (prev && prev.date) snapshot = { ...snapshot, date: prev.date };
   list.unshift(snapshot);
   writeAll(trimHistory(list));
 }
