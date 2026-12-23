@@ -1,8 +1,6 @@
 import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';
 import { mountTodayEntry } from '../todayEntry.js';
 import { mountTodayTalk } from './v2-today-talk.js';
-import { todayChartData } from '../todayTalk.js';
-import { shiftDate } from '../datePaging.js';
 import { flag, v2ArtFold } from '../flags.js';
 // 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2
 //
@@ -34,6 +32,8 @@ import { flag, v2ArtFold } from '../flags.js';
 //   crystalFrame — 겉/속 두 줄이 섰다: 겉 오늘의 결 / 속 그 층의 결 · 구 안은 글자 0.
 //   ⇒ 글자는 전부 i18n v2steps 에 있고, 그 값이 컴프 7h 와 같은지는 web/v2CompGlyphs.test.js 가 문다.
 
+import { todayChartData } from '../todayTalk.js';
+import { shiftDate } from '../datePaging.js';
 import { t, getLanguage } from '../i18nClient.js';
 import { dressTodayEntryHead } from '../todayEntry.js';
 import { tomorrowNoteFor } from '../discoveryBlocks.js';
