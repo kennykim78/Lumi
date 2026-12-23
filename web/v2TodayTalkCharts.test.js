@@ -50,10 +50,11 @@ test('without the pack words no chart block is drawn', async () => {
   }
 });
 
-test('the real pack draws only the blocks of the approved mock', async () => {
+// The approved chart page has no title for a one-person element chart, so that day stays without it.
+test('the real pack draws the blocks whose words are approved', async () => {
   for (const id of RESULT_BASES) {
     const root = await mount(dayOf(id), null);
-    assert.equal(Boolean(block(root, 'basis')), ['saju', 'monthYear'].includes(id), id);
+    assert.equal(Boolean(block(root, 'basis')), id !== 'elements', id);
     assert.ok(block(root, 'week'), id);
     assert.equal(Boolean(block(root, 'span')), id !== 'monthYear', id);
   }

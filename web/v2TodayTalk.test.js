@@ -97,7 +97,7 @@ test('opened tool has its own result line, survives another worry and crosses bo
   one(talk(root),'v2-talk__tool-next').click(); shuffle(root);
   ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
   const result=attr(talk(root),'data-block','tool').textContent, answer=attr(talk(root),'data-block','answer').textContent;
-  assert.equal(one(talk(root),'v2-talk__result').children.length,11,'cards, tone, answer, tool line, week, hours, obstacle, unchanged, to-do, fold and last');
+  assert.equal(one(talk(root),'v2-talk__result').children.length,12,'cards, tone, answer, tool line, day basis, week, hours, obstacle, unchanged, to-do, fold and last');
   one(talk(root),'v2-talk__again').click(); attr(talk(root),'data-topic','money').click();
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
@@ -192,8 +192,8 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.deepEqual(one(talk(root),'v2-talk__cards').all(n=>has(n,'rc41-card-image')).map(n=>n.getAttribute('data-reversed')),trace.tarot.positions.map(c=>String(c.reversed)));
   assert.equal(attr(talk(root),'data-chosen','true').getAttribute('data-slot'),'evening');
   assert.deepEqual(one(talk(root),'v2-talk__result').children.map(n=>n.getAttribute('data-block')),
-    // This day's basis (numbers) has no approved words, so its first chart is not drawn.
-    ['cards','switch','answer','week','timeline','obstacle','why','todo','fold','last'],'order of the approved mock');
+    // This day's basis is numbers: its chart takes the first place, titled as on the approved chart page.
+    ['cards','switch','answer','basis','week','timeline','obstacle','why','todo','fold','last'],'order of the approved mock');
   assert.deepEqual(one(talk(root),'v2-talk__fold').children[1].children.map(n=>n.getAttribute('data-block')),['reason','span','size']);
   const why=attr(talk(root),'data-block','why');
   assert.deepEqual(why.children.map(row=>row.children[0].textContent),[`${t('v2talk.unchanged')}: `],'the basis line waits for approved words');
