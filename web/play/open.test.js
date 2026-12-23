@@ -556,6 +556,24 @@ test('flag on: a sheet that never answers does not keep the list away', { skip }
   await page.locator('.play-root .games').first().waitFor({ timeout: 8000 });
 });
 
+test('flag on: people with the same name are told apart, through one secret game to its end', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '지우'); // the host is 지우 too
+  await s.join('1990-08-21', '');
+  await s.join('1992-11-02', '');
+  await s.roster(4);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await tap(page, '마음 눈금');
+  const names = (await page.locator('.play-root button.name').allTextContents()).map(text => text.trim());
+  assert.equal(new Set(names).size, 4, names.join(', '));
+  assert.ok(names.some(name => name.includes('지우 1')) && names.some(name => name.includes('지우 2')), names.join(', '));
+  for (let i = 0; i < 4; i++) await page.locator('.play-root button.name').nth(i).click();
+  await tap(page, '이 순서가 맞아요');
+  await playOut(page);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: the bomb sound stays off when the game is opened from the list again', { skip }, async t => {
   const s = await lobbyOfThree(t);
   await sit(s.page, '내마음 폭탄');

@@ -34,6 +34,23 @@ const within = (load, fallback, ms) => new Promise(resolve => {
   load.then(resolve, () => resolve(fallback)).finally(() => clearTimeout(timer));
 });
 
+/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person. */
+function seatNames(members, hostId) {
+  const names = toPartyRosterMembers(members, hostId).map(({ name }) => name);
+  const taken = new Set(names);
+  const out = [...names];
+  for (const name of taken) {
+    const seats = names.flatMap((n, i) => (n === name ? [i] : []));
+    if (seats.length < 2) continue;
+    let n = 0;
+    for (const seat of seats.sort((a, b) => String(members[a].id).localeCompare(String(members[b].id)))) {
+      do n++; while (taken.has(`${name} ${n}`));
+      out[seat] = `${name} ${n}`;
+    }
+  }
+  return out;
+}
+
 /**
  * @param {object} options
  * @param {HTMLElement} options.slot the room screen; the play is added to it
@@ -43,7 +60,7 @@ const within = (load, fallback, ms) => new Promise(resolve => {
  */
 export function playEntry({ slot, room, flags, onInvite }) {
   let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;
-  const players = () => toPartyRosterMembers(room().members, room().hostId).map(({ name }) => ({ name }));
+  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));
   const restore = () => {
     shown.forEach(node => { node.hidden = false; });
     kept.forEach(([node, display]) => { node.style.display = display; });
@@ -110,8 +127,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
     if (disposed || !words || !from.isConnected) return;
     // Who plays is fixed here: the games and the ending count the same people by the same index.
     const { id, members, hostId } = room();
-    const people = toPartyRosterMembers(members, hostId)
-      .map(({ name }, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
+    const people = seatNames(members, hostId)
+      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
     const list = people.map(({ name }) => ({ name }));
     // A play screen is the whole page: what stands beside the room (the resumed room's title and prompt) goes too.
     const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot);
