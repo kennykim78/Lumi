@@ -11,7 +11,7 @@ import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady, chartLi
 import { resultBasis } from '../resultBasis.js';
 import { Mascot } from '../ui/mascot.js';
 import { workResultCard, resultSection } from '../ui/workResultBlocks.js';
-import { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';
+import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
 import { CHART_STYLES, pairCharts, halfOrMore } from '../ui/pairBasisCharts.js';
 
 let packPromise = null;
@@ -35,7 +35,7 @@ const STYLES = `${ART_ROCK}
 .talk-weave svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .talk-weave__col { display:flex; flex-direction:column; gap:10px; position:relative; }
 .talk-weave__col[data-side="yours"] { grid-column:3; }
-.talk .talk-knot { display:flex; align-items:center; justify-content:center; min-height:52px; border:2px solid var(--knot); border-radius:999px; background:var(--color-surface); padding:0 4px; font-weight:500; }
+.talk .talk-knot { display:flex; align-items:center; justify-content:center; min-height:52px; border:2px solid var(--knot); border-radius:999px; background:var(--color-surface); padding:0 4px; font-size:16px; font-weight:500; }
 .talk .talk-knot[aria-pressed="true"] { outline:0; background:var(--knot); color:var(--on-knot); }
 .talk .talk-knot:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
 .talk .talk-knot:disabled { cursor:default; }
@@ -202,7 +202,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
 
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
 
-  function result(answers, tie, controls) {
+  function result(answers, tie) {
     const [mine, yours] = tie.split('-');
     const basis = resultBasis(when, 'friend'), half = halfOrMore(paired);
 
@@ -244,8 +244,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
       if (fold && more) fold.children[1].appendChild(more);
     }
     addCopy(card, say('result.todo.button'), job);
-    addAgain(card, frame.again, controls?.again);
-    return { node: card };
+    return { controls: true, node: card };
   }
 
   const level = value => copy(`diff.${value}`);

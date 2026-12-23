@@ -13,6 +13,11 @@ export const PAIR_STYLES = `
 .talk-res__sec--todo .btn { width:100%; min-height:48px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
 /* The page's side gutter is 14px in the mock; the app screen's is 24px. */
 [data-talk-play="collab"] .talk-res, [data-talk-play="coworker"] .talk-res { margin-inline:-10px; }
+/* Stage 6 mock (2026-12-23 22:03): a 44px slider over 18px end labels, on these two chats only. */
+[data-talk-play="collab"] .talk__slider, [data-talk-play="coworker"] .talk__slider { height:44px; min-height:44px; margin:0; }
+[data-talk-play="collab"] .talk__ends, [data-talk-play="coworker"] .talk__ends { line-height:18px; }
+/* The company page draws no last line under the card; the tone buttons still re-order the blocks. */
+[data-talk-play="collab"] .talk__last, [data-talk-play="coworker"] .talk__last { display:none; }
 /* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */
 [data-talk-play="collab"] .talk-res__scene h3:focus, [data-talk-play="coworker"] .talk-res__scene h3:focus { outline:none; }
 `;
@@ -27,11 +32,6 @@ export function duo(sides) {
     side.append(text(title, '', 'b'), text(line)); grid.appendChild(side);
   }
   return grid;
-}
-
-/** "Read again" at the foot of the card, with the frame's wording. A result kept in the chat log has none. */
-export function addAgain(card, label, press) {
-  if (label && press) card.appendChild(button(label, press, 'again'));
 }
 
 /** Puts the copy button under the thing to say. What is copied is the line without its 「」 marks. */

@@ -3,7 +3,7 @@ import { mountTalk } from '../talkFrame.js';
 import { WANT, OFTEN, PICKS, cardsOf, loverPackReady, loverSet, loverDeck, autoPick, loverModel } from '../loverTalk.js';
 import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
 import { cardBack, cardImage } from '../rc41Cards.js';
-import { text, button } from '../ui/talkQuestions.js';
+import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { stampOf } from '../selfStamp.js';
 import { t } from '../i18nClient.js';
 import { dayIndex } from '../../engine/element.js';
@@ -16,7 +16,7 @@ import { readTalkTone, saveTalkTone } from '../settingsStore.js';
 import { TALK_TONES } from '../todayTalk.js';
 import { Mascot } from '../ui/mascot.js';
 
-const STYLES = `
+const STYLES = `${ART_ROCK}
 .talk-lover { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-width:0; text-align:center; }
 .talk-lover__deck { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
 .talk .talk-lover__card { display:block; width:100%; min-width:0; padding:0; border:0; border-radius:8px; background:none; }
@@ -54,7 +54,7 @@ const STYLES = `
 .talk .talk-lover-res__muted { font-size:12px; color:var(--color-text-muted); }
 .talk .talk-lover-res__tonelab { font-size:13px; text-align:center; color:var(--color-text-muted); }
 .talk-lover-res__tone { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.talk .talk-lover-res__tone button { min-height:44px; padding:4px; border:1px solid var(--color-border); border-radius:22px; background:var(--color-surface); color:var(--color-text); font-size:13px; line-height:1.35; }
+.talk .talk-lover-res__tone button { min-height:44px; padding:4px; border:1px solid var(--color-border); border-radius:22px; background:var(--color-surface); color:var(--color-text); font-size:13px; font-weight:400; line-height:1.35; }
 .talk .talk-lover-res__tone button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; outline:none; }
 .talk .talk-lover-res__tone button:focus-visible { outline:2px solid var(--color-primary); }
 .talk-lover-res__scene { display:flex; align-items:center; gap:14px; min-height:168px; padding:8px 4px; }
@@ -75,7 +75,7 @@ const STYLES = `
 .talk-lover-res__why { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }
 .talk-lover-res__why b { color:var(--color-text); }
 .talk .talk-lover-res__job { font-size:17px; font-weight:700; line-height:1.45; }
-.talk-lover-res summary { display:flex; align-items:center; min-height:48px; cursor:pointer; color:var(--color-primary); font-weight:700; }
+.talk-lover-res summary { display:flex; align-items:center; min-height:44px; font-size:16px; cursor:pointer; color:var(--color-primary); font-weight:700; }
 .talk-lover-res details > div { display:flex; flex-direction:column; gap:12px; }
 .talk .talk-lover-res__note { font-size:14px; color:var(--color-text-muted); }
 .talk-lover-res__grade { display:flex; align-items:center; gap:14px; }
@@ -86,7 +86,11 @@ const STYLES = `
 .talk .talk-lover-res__scene h3:focus { outline:none; }
 .talk-lover-res .v2-relationship-result__link { visibility:hidden; }
 .talk-lover-res .v2-relationship-result__zodiac { display:grid; place-items:center; width:76px; height:76px; border-radius:50%; background:var(--situation-party); box-shadow:none; }
-.talk .talk-lover-res__last { text-align:center; font-weight:700; }
+.talk .talk-lover-res__last { text-align:center; font-size:16px; font-weight:700; }
+.talk .talk-lover-res [data-talk-action="again"] { font-size:16px; }
+.talk .talk-lover-res__sec .btn--primary { font-weight:700; }
+.talk-lover-res .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }
+@media (prefers-reduced-motion:no-preference) { .talk-lover-res__chosen img, .talk-lover-res__mean img, .talk-lover-res .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }
 .talk .talk-lover-res__fixed { text-align:center; }
 /* The page's side gutter is 14px (10px when narrow); the app screen's is 24px. */
 .talk-lover-res { margin-inline:-10px; }

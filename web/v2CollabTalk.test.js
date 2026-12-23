@@ -85,8 +85,9 @@ test('two questions, a roll, one die kept, then it stays and the result can be o
 const day = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10))
   .find(date => dayDice(stampOf(person, person.cal), date).includes(1));
 const [written, other] = [1, dayDice(stampOf(person, person.cal), day).find(n => n !== 1)];
+let root;
 const open = (distance, worry, n) => {
-  const root = mountCollabTalk({ body: new Node('div'), person, when: day, pack, frame });
+  root = mountCollabTalk({ body: new Node('div'), person, when: day, pack, frame });
   slide(root, distance); press(root, worry, 'toolSkip', `die-${n}`, 'keep', 'meaning');
   return walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
 };
@@ -96,7 +97,19 @@ const DRAWN = ['result.duo.title', 'result.duo.mine', 'result.duo.ask', 'result.
 test('the sharing worry with the drawn die gives the boxes, the thing to say and the reread button', async () => {
   await env(); const card = open(4, 'share', written), said = words(card);
   for (const key of [...DRAWN, 'result.fold.far', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
-  assert.ok(act(card, 'again'));
+  assert.ok(said.includes(frame.toneQuestion) === false && words(root).includes(frame.toneQuestion), 'tone row outside the card');
+  assert.ok(act(root, 'again'));
+  assert.equal(act(card, 'again'), undefined, 'the frame draws the only reread button');
+});
+
+test('read again keeps the earlier card with the method of its own worry', async () => {
+  await env(); open(4, 'share', written);
+  press(root, 'again', 'talk');
+  const cards = walk(root).filter(node => node.getAttribute('data-talk-result') === 'work');
+  assert.equal(cards.length, 2);
+  assert.ok(words(cards[0]).includes(pack[faceKey('share', written)]));
+  assert.ok(!words(cards[0]).includes(pack[faceKey('talk', written)]));
+  assert.ok(words(cards[1]).includes(pack[faceKey('talk', written)]));
 });
 
 test('another die face drops them, and the far line stands without the die heading', async () => {

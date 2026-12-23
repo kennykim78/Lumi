@@ -13,9 +13,10 @@ import { relationAxisKeys } from '../../engine/relationAxes.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
 import { copyToClipboard } from '../ui/ActionMentCard.js';
+import { ART_ROCK } from '../ui/talkQuestions.js';
 
 // Frame and look follow the approved mock (2026-12-21_mock-friend.html); all colors use existing tokens.
-const STYLES = `
+const STYLES = `${ART_ROCK}
 .v2-friend-talk { --ft-pick:color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }
 .v2-friend-talk *, .v2-friend-talk *::before { box-sizing:border-box; }
 .v2-friend-talk[hidden], .v2-friend-talk [hidden] { display:none !important; }
@@ -93,7 +94,8 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__result .v2-friend-talk__pip { background:linear-gradient(150deg, var(--v2-die-face), var(--v2-die-shade)); box-shadow:0 5px 0 var(--v2-die-edge); }
 .v2-friend-talk__block[data-friend-block="messages"] .v2-friend-talk__choices { margin-top:14px; }
 .v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }
-.v2-friend-talk .v2-relationship-result__person > .t-label { font-weight:400; }
+.v2-friend-talk .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }
+@media (prefers-reduced-motion:no-preference) { .v2-friend-talk__result .v2-friend-talk__pip, .v2-friend-talk .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }
 /* The mock leaves the middle column between the two zodiacs empty. */
 .v2-friend-talk .v2-relationship-result__people { gap:0; }
 .v2-friend-talk .v2-relationship-result__link { visibility:hidden; }

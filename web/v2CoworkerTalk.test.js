@@ -99,7 +99,9 @@ const openResult = async (date, rel, ...tie) => {
   press(root, 'meaning');
   const card = walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
   const charts = walk(card).map(node => node.getAttribute('data-chart')).filter(Boolean);
-  assert.ok(act(card, 'again'), 'reread button');
+  assert.ok(words(root).includes(frame.toneQuestion), 'tone row');
+  assert.ok(act(root, 'again'), 'reread button');
+  assert.equal(act(card, 'again'), undefined, 'the frame draws the only reread button');
   return { card, charts, said: words(card) };
 };
 
