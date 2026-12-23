@@ -40,10 +40,12 @@ const within = (load, fallback, ms) => new Promise(resolve => {
  * @param {() => void} [options.onInvite]
  */
 export function playEntry({ slot, room, flags, onInvite }) {
-  let shell = null, shown = [], opening = false, disposed = false, words = null;
+  let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;
   const players = () => toPartyRosterMembers(room().members, room().hostId).map(({ name }) => ({ name }));
   const restore = () => {
     shown.forEach(node => { node.hidden = false; });
+    kept.forEach(([node, display]) => { node.style.display = display; });
+    kept = [];
     shown = [];
     shell = null;
   };
@@ -112,6 +114,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
     shown.forEach(node => { node.hidden = true; });
     const host = document.createElement('div');
     host.className = 'screen-bleed';
+    // The rest of the room screen (the offline banner) toggles `hidden` itself while polling, so it is held by style.
+    kept = [...slot.children].map(node => [node, node.style.display]);
+    kept.forEach(([node]) => { node.style.display = 'none'; });
     slot.appendChild(host);
     const current = shell = mountShell({
       host, backLabel: lobbyText(words)('back'),

@@ -487,6 +487,20 @@ test('flag on: a paused game is still there after Back to the list', { skip }, a
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: a lost network shows no banner over a running game; the room shows it after leaving', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  let failed = 0;
+  await page.route(url => url.pathname.endsWith('/api/room.php') && url.searchParams.get('action') === 'get',
+    route => { failed++; return route.abort(); });
+  // The poller backs off after each failure; the banner shows from the third one.
+  for (let i = 0; i < 240 && failed < 4; i++) await page.waitForTimeout(250);
+  assert.ok(failed >= 4, `polls failed: ${failed}`);
+  assert.equal(await page.locator('.conn-banner').isVisible(), false);
+  await page.click('.play-root .back');
+  await page.waitForSelector('.play-root', { state: 'detached' });
+  assert.equal(await page.locator('.conn-banner').isVisible(), true);
+});
+
 test('flag on: the bomb sound stays off when the game is opened from the list again', { skip }, async t => {
   const s = await lobbyOfThree(t);
   await sit(s.page, '내마음 폭탄');
