@@ -191,7 +191,7 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.ok(['','.w2','.w3'].some(w=>answer.textContent.includes(words[`answer.work.${mood}${w}`])),'answer by saju verdict');
   assert.ok(answer.children[0].innerHTML.includes('--mascot-moon-body'),'moon beside the answer');
   assert.doesNotMatch(one(talk(root),'v2-talk__result').textContent,/전체 점수/);
-  assert.equal(one(talk(root),'v2-talk__todo')??null,null,'one thing to try, nothing to pick');
+  assert.equal(one(talk(root),'v2-talk__todo').all(n=>has(n,'v2-talk__todo-item')).length,1,'one thing to try');
   assert.equal(one(talk(root),'v2-talk__tag')??null,null,'the tag waits for approved words');
   assert.deepEqual(attr(talk(root),'data-block','switch').children[1].children.map(n=>n.textContent),['gentle','honest','short'].map(tone=>t(`v2talk.tone.${tone}`)));
   const pack=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
@@ -375,10 +375,18 @@ test('one thing to try is the first of the third card; a kept one is still asked
   const trace=judgeToday({...person,when},{tarot:{spread:'today-3',picks:scene().picks.cards}});
   const [,second,third]=trace.tarot.positions;
   assert.ok(attr(talk(root),'data-block','obstacle').children[1].textContent.endsWith(cards[second.card.id][second.reversed?'rev':'up']),'second card names the obstacle');
-  assert.equal(one(talk(root),'v2-talk__job').textContent,cards[third.card.id].todo[0],'first of the three');
+  const button1=attr(talk(root),'data-todo','0');
+  assert.equal(button1.textContent,cards[third.card.id].todo[0],'first of the three');
+  assert.equal(attr(talk(root),'data-todo','1')??null,null); assert.equal(button1.getAttribute('aria-pressed'),'false');
   const lead=attr(talk(root),'data-block','todo').textContent;
   assert.ok(lead.includes('할 일이에요.') && !lead.includes('셋 가운데'),'no pick-one sentence');
   assert.equal(readTalkTodo(),null,'showing it saves nothing');
+  button1.click();
+  assert.equal(button1.getAttribute('aria-pressed'),'true'); assert.equal(scene().talk.todo,0);
+  assert.deepEqual([readTalkTodo().index,readTalkTodo().card],[0,third.card.id]);
+  const kept=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
+  assert.ok(['','.w2','.w3'].some(w=>attr(talk(root),'data-block','todo').textContent.includes(kept[`todo.kept${w}`])));
+  root=await mount(); assert.equal(attr(talk(root),'data-todo','0').getAttribute('aria-pressed'),'true');
   // A to-do kept before this screen changed is still asked about.
   localStorage.setItem('lumi:talk:todo',JSON.stringify({date:when,topic:'work',index:1,self,card:third.card.id}));
   root=await mount('2026-01-03'); assert.ok(talk(root).textContent.includes(cards[third.card.id].todo[1]),'later day asks about the card to-do');

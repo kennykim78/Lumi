@@ -188,7 +188,6 @@ const STYLES = `
 .v2-talk__result .v2-talk__switch--saju .v2-talk__tones button { min-width:0; padding:4px; border-radius:22px; font-size:13px; line-height:1.35; }
 .v2-talk__result [data-block="todo"].v2-talk__one { display:flex; flex-direction:column; gap:8px; }
 .v2-talk__tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
-.v2-talk__job { font-size:17px; font-weight:700; line-height:1.45; }
 .v2-talk__fold--saju > summary { justify-content:flex-start; color:var(--color-primary); font-size:16px; font-weight:700; }
 .v2-talk__result .v2-talk__fold--saju [data-block="size"] { background:var(--color-surface); }
 .v2-talk__result [data-block="last"] { text-align:center; font-weight:700; }
@@ -331,17 +330,21 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     box.appendChild(choices); parent.appendChild(box);
   }
-  function todoList(parent, round) {
+  // With a birth date only one thing to try is offered (approved mock); tapping it keeps it the same way.
+  function todoList(parent, round, one = false) {
     const topic = round.topic || 'none';
     // The third card names the three choices; languages without card sentences keep the topic list.
     const third = cardPack ? reading.cards[2] : null;
     const labels = third ? cardEntry(third.cardId).todo : [1, 2, 3].map(n => copy(`todo.${topic}.${n}`));
-    if (third) parent.appendChild(line(cardLead('todoLead', third)));
+    const shown = one ? [todayTodo(labels)] : labels.slice(0, 3);
+    if (one) parent.className = `${parent.className} v2-talk__one`;
+    if (third) parent.appendChild(line(cardLead(one ? 'todoLeadOne' : 'todoLead', third)));
+    if (one && has('todo.tag')) parent.appendChild(line(copy('todo.tag'), 'v2-talk__tag', 'span'));
     const list = line('', 'v2-talk__todo', 'div');
     list.setAttribute('role', 'group'); list.setAttribute('aria-label', t('v2talk.todoTitle'));
-    const note = line(round.todo === null ? '' : copy('todo.kept')); note.setAttribute('role', 'status');
-    const choices = [0, 1, 2].map(index => {
-      const choice = button(labels[index], () => {
+    const note = line(round.todo !== null && round.todo < shown.length ? copy('todo.kept') : ''); note.setAttribute('role', 'status');
+    const choices = shown.map((label, index) => {
+      const choice = button(label, () => {
         state.todo = index; persist(); saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });
         choices.forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
         note.textContent = copy('todo.kept');
@@ -351,15 +354,6 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       return choice;
     });
     list.appendChild(note); parent.appendChild(list);
-  }
-  // With a birth date: one thing to try, as plain text (approved mock). Its tag waits for a pack line.
-  function oneTodo(parent, round) {
-    const third = cardPack ? reading.cards[2] : null;
-    const labels = third ? cardEntry(third.cardId).todo : [1, 2, 3].map(n => copy(`todo.${round.topic || 'none'}.${n}`));
-    parent.className = `${parent.className} v2-talk__one`;
-    if (third) parent.appendChild(line(cardLead('todoLeadOne', third)));
-    if (has('todo.tag')) parent.appendChild(line(copy('todo.tag'), 'v2-talk__tag', 'span'));
-    parent.appendChild(line(todayTodo(labels), 'v2-talk__job'));
   }
   // Asked once, on a later day, about the thing picked before. Either answer only gets a reply.
   function askAboutTodo() {
@@ -519,7 +513,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         if (label) block.appendChild(line(t(label), 't-h2', 'h2'));
         if (name === 'timeline' && noScore) emptyScores(block);
         else if (name === 'timeline') block.appendChild(chart(birthless ? talkRules(round, daily) : model));
-        else if (name === 'todo') (model.noScore ? todoList : oneTodo)(block, round);
+        else if (name === 'todo') todoList(block, round, !model.noScore);
         else block.appendChild(line(text[name]));
       }
       place(name).appendChild(block);
