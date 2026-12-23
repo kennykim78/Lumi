@@ -81,7 +81,7 @@ test('B2 2-9 손님 보드 주 버튼은 공유 동작을 설명', async t => {
   await page.goto('http://yeona.test/public/join.html?room=b2-room');
   await page.locator('[data-role="birth"]').fill('19910302');
   await page.locator('[data-act="join"]').click();
-  await page.getByRole('button',{name:'함께노는 궁합 열기',exact:true}).click();
+  await page.getByRole('button',{name:'기다리면서 함께노는 궁합 볼게요',exact:true}).click();
   await page.getByRole('button',{name:'결과 공유하기',exact:true}).waitFor().catch(async e => { await evidence(page,'guest-share-failed');throw e; });
   const s = await evidence(page,'guest-share');
   assert.ok(!s.buttons.some(x=>x.text==='우리도 해보기'));

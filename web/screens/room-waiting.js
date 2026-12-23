@@ -75,7 +75,7 @@ function summonBlockHtml(summon) {
           </button>`;
 }
 
-const rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow();
+const rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow(members.length);
 
 /**
  * 컴프 room-waiting(호스트 대기실) 아트보드 마크업.
@@ -90,10 +90,10 @@ export function roomWaitingHtml(ctx) {
   const roster = rosterOf(members);
   const dockPad = `padding-bottom:${c.play ? 240 : 160}px !important;`; // room for the fixed dock
   const pill = '<span data-region="count" data-role="rosterCount" class="party-roster__count jw-count">' + countInner(count) + '</span>';
-  return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+  return `<div class="room-waiting" style="background:linear-gradient(180deg,var(--situation-party) 0,transparent 200px),var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         ${SEAT_CSS}${roomHeadHtml(pill)}
         <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}">
-          <h2 class="room-waiting__title">${t('party.qrHint')}</h2>
+          <h2 class="room-waiting__title">${t('party.inviteTitle')}</h2>
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;" class="room-waiting__card">
             <div class="room-waiting__entry">
             <div data-region="qr" style="background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;">${QR_SVG}</div>
@@ -113,7 +113,7 @@ export function roomWaitingHtml(ctx) {
         <div class="room-waiting__dock" data-alone="${count < 2}">
           <p id="room-waiting-need-two" data-role="needTwo" class="room-waiting__reason" role="status" aria-live="polite" ${count >= 2 ? 'hidden' : ''}>${t('party.needTwo')}</p>
           ${c.play ? '<button type="button" data-act="play" class="room-waiting__open room-waiting__play" hidden></button>\n          ' : ''}<button type="button" data-act="openBoard" class="room-waiting__open" aria-disabled="${count < 2}" ${count < 2 ? 'aria-describedby="room-waiting-need-two"' : ''} style="width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
-          <button type="button" data-act="shareInvite" class="room-waiting__share" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.shareLink')}</button>
+          <button type="button" data-act="shareInvite" class="room-waiting__share" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;">${t('party.sendInvite')}</button>
         </div>
       </div>`;
 }

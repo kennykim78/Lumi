@@ -1,11 +1,34 @@
 // RC39 B4 · party 표시 전용 투영. 원래 이름으로 무명/이니셜을 정하고 생일 필드는 넘기지 않는다.
 import { t } from '../i18nClient.js';
 
+/**
+ * Display only: equal names in one room get numbers in member id order, so a person keeps one number on every screen.
+ * A longer name takes its number in front, where an ellipsis cannot cut it off.
+ * @param {{ id: string, name: string }[]} list everyone in the room
+ * @returns {string[]} the names to show, in list order
+ */
+export function numberSameNames(list) {
+  const names = list.map(({ name }) => name);
+  const taken = new Set(names);
+  const out = [...names];
+  for (const name of taken) {
+    const seats = names.flatMap((n, i) => (n && n === name ? [i] : []));
+    if (seats.length < 2) continue;
+    const numbered = n => (name.length > 3 ? `${n} ${name}` : `${name} ${n}`);
+    let n = 0;
+    for (const seat of seats.sort((a, b) => String(list[a].id).localeCompare(String(list[b].id)))) {
+      do n++; while (taken.has(numbered(n)));
+      out[seat] = numbered(n);
+    }
+  }
+  return out;
+}
+
 export function toPartyRosterMembers(members, hostId, meId) {
   const list = Array.isArray(members) ? members : [];
   // Same rule as the board (boardView withDisplayNames): number unnamed members in id order, only when there are several.
   const unnamed = list.filter(m => !String(m?.nickname ?? '').trim()).map(m => m?.id).sort();
-  return list.map(m => {
+  const roster = list.map(m => {
     const nickname = String(m?.nickname ?? '');
     const anonymous = !nickname.trim();
     return {
@@ -16,6 +39,8 @@ export function toPartyRosterMembers(members, hostId, meId) {
       isMe: !!meId && m?.id === meId,
     };
   });
+  const names = numberSameNames(roster.map(({ name }, i) => ({ id: list[i]?.id, name })));
+  return roster.map((m, i) => ({ ...m, name: names[i] }));
 }
 
 const AVATARS = [
