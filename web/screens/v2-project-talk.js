@@ -18,8 +18,9 @@ import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js
 // The yellow of the reached box and the sand of the cover are objects: light in the dark theme too.
 const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="project"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
-/* The served font's space is .28em, the mock's .224em. em must resolve on each element, hence *. */
-[data-talk-play="project"], [data-talk-play="project"] * { word-spacing:-.056em; }
+/* The served font's space is wider than the chat mock's. em must resolve on each element, hence *. The result mock has the served space. */
+[data-talk-play="project"], [data-talk-play="project"] * { word-spacing:-.054em; }
+[data-talk-play="project"] :is(.talk__act:has(> .talk__block), .talk__past), [data-talk-play="project"] :is(.talk__act:has(> .talk__block), .talk__past) * { word-spacing:0; }
 .talk-lad__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-lad { width:100%; }
 .talk-lad__top, .talk-lad__bot { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
