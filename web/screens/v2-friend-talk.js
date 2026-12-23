@@ -282,7 +282,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const bars = fitBars(paired), why = steps.find(row => row.step === 'attract')?.body;
     if (bars) match.appendChild(bars);
     if (bars && why) match.appendChild(text(why));
-    match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }))));
+    match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true }));
     result.appendChild(match);
     if (model.today) {
       const today = block('today', copy('head.today')); today.appendChild(text(dayCopy(model.today))); result.appendChild(today);

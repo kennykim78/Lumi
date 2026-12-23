@@ -358,3 +358,28 @@ test('entry flag off keeps the old pair and group flow while category results re
   assert.ok(one(result, 'v2-group-result__ranking'));
   assert.equal(one(result, 'v2-group-result__ranking').hidden, false);
 });
+
+test('zodiac circles show the existing art on friend and blind-date results only', async () => {
+  for (const [face, art] of [['friend', true], ['lover', true], ['none', false]]) {
+    await env();
+    _setFlagsForTest({ v2Category4: true, v2EntryScreens: true, v2Art: true });
+    const pairId = pairDeckId(`p:${person.birth}`, `p:${partner.birth}`);
+    const stamp = stampOf(person);
+    setPicksOnce('couple', date, { spread: 'pair-2', cards: pickTwo(person.birth, partner.birth, date) }, pairId, stamp);
+    setScene('couple', date, { tool: { rolled: true, revealed: true } }, pairId, stamp);
+    const root = renderV2CoupleSteps(person, date, { partner, room: { resumeFace: face, onLeave() {} } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    for (const step of walk(root).filter(n => n.getAttribute('data-couple-step')).slice(0, -1)) one(step, 'v2-step__next').click();
+    const circles = byClass(root, 'v2-relationship-result__zodiac');
+    assert.equal(circles.length, 2, face);
+    for (const circle of circles) {
+      const img = circle.children.find(n => n.tag === 'img');
+      assert.equal(!!img, art, face);
+      if (!art) { assert.ok(circle.textContent, face); continue; }
+      assert.match(img.getAttribute('src'), /v2-art\/zodiac-[a-z]+\.svg/);
+      assert.ok(!circle.textContent, 'the picture replaces the name');
+      assert.equal(circle.getAttribute('role'), 'img');
+      assert.ok(circle.getAttribute('aria-label'), 'the animal name stays readable');
+    }
+  }
+});
