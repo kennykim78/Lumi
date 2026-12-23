@@ -420,3 +420,18 @@ test('friend result: without the fold sentence the rest of the reading stays ope
   assert.equal(walk(chat(root)).filter(n => n.tag === 'details').length, 1);
   assert.ok(blockOf(root, 'match') && blockOf(root, 'today'));
 });
+
+// Mock 2026-12-23-2200_result-friend: cream-yellow result dice, a gap above the first message, flat zodiac circles.
+test('friend result: dice colours, message gap and zodiac circles follow the mock through tokens', async () => {
+  const tokens = readFileSync(new URL('../public/assets/tokens.css', import.meta.url), 'utf8');
+  for (const [name, value] of [['face', 'FFF6E8'], ['shade', 'F6DDB8'], ['edge', 'DDB78A']]) assert.match(tokens, new RegExp(`--v2-die-${name}:\\s*#${value};`));
+  await env(); const root = await mount(); act(root, 'seeNow').click();
+  const style = walk(chat(root)).find(n => n.tag === 'style').textContent;
+  const rule = selector => style.split('\n').find(l => l.startsWith(selector + ' {')) || '';
+  const die = rule('.v2-friend-talk__result .v2-friend-talk__pip');
+  assert.match(die, /linear-gradient\(150deg, var\(--v2-die-face\), var\(--v2-die-shade\)\)/);
+  assert.match(die, /box-shadow:0 5px 0 var\(--v2-die-edge\);/);
+  assert.match(rule('.v2-friend-talk__block[data-friend-block="messages"] .v2-friend-talk__choices'), /margin-top:/);
+  assert.match(rule('.v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac'), /box-shadow:none;/);
+  assert.match(rule('.v2-friend-talk .v2-relationship-result__person > .t-label'), /font-weight:400;/);
+});

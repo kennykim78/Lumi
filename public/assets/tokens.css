@@ -135,6 +135,8 @@
      의미가 다르다(§2.13 의미 → 의미 참조 금지 · `token-role-lint`). 점수 골드가 바뀔 때
      마스코트 별이 따라가면 안 된다. 값 동일 = 렌더 무변경. */
   --mascot-star:       #C9A14B;
+  /* friend result dice: cream-yellow face and edge (approved mock 2026-12-23-2200_result-friend) */
+  --v2-die-face: #FFF6E8; --v2-die-shade: #F6DDB8; --v2-die-edge: #DDB78A;
 
   /* ── §2.9 Element Wheel — 오행 도넛 5색 (컴프 1d 값) ───────────────
      역할 = 오행 밸런스 도넛/범례 전용(제4 역할). 컴프 5색(wood~water)을 그대로 전사.

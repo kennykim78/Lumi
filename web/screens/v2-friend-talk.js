@@ -83,7 +83,10 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__pair .v2-friend-talk__pip[data-die="kept"] { width:104px; height:104px; padding:18px; border-radius:26px; }
 .v2-friend-talk__pip[data-die="kept"] i { width:14px; height:14px; }
 .v2-friend-talk__pip[data-die="other"] { opacity:.6; }
-.v2-friend-talk__pair .v2-friend-talk__pip, .v2-friend-talk__block[data-friend-block="kept"] .v2-friend-talk__pip { box-shadow:0 5px 0 color-mix(in srgb, var(--mascot-sun-body) 70%, var(--color-border-strong)); }
+.v2-friend-talk__result .v2-friend-talk__pip { background:linear-gradient(150deg, var(--v2-die-face), var(--v2-die-shade)); box-shadow:0 5px 0 var(--v2-die-edge); }
+.v2-friend-talk__block[data-friend-block="messages"] .v2-friend-talk__choices { margin-top:14px; }
+.v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }
+.v2-friend-talk .v2-relationship-result__person > .t-label { font-weight:400; }
 .v2-friend-talk__scene { display:flex; align-items:center; justify-content:center; gap:14px; padding:8px 4px 12px; }
 .v2-friend-talk__clouds { display:flex; flex:none; }
 .v2-friend-talk__scene svg { overflow:visible; }
