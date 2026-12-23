@@ -217,11 +217,11 @@ export function playEntry({ slot, room, flags, onInvite }) {
     /* The bomb's sound switch outlives its instance, for as long as this play is up. */
     let bombMuted = false;
     /** The two seats the board ranks highest (players with a birthday only), or null. */
-    const bestPair = () => {
-      const known = people.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
+    const bestPair = playing => {
+      const known = playing.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
         .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));
       const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;
-      return top ? [top.aId, top.bId].map(memberId => people.findIndex(p => p.id === memberId)) : null;
+      return top ? [top.aId, top.bId].map(memberId => playing.findIndex(p => p.id === memberId)) : null;
     };
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own, uses = []) => setup => {
@@ -233,25 +233,30 @@ export function playEntry({ slot, room, flags, onInvite }) {
         return;
       }
       last?.game.discard?.();
+      // Fewer seats than people ("who plays"): the game and its ending know only them, in the order picked.
+      const some = setup.order && setup.order.length < people.length ? setup.order : null;
+      const playing = some ? some.map(i => people[i]) : people;
+      const names = some ? some.map(i => list[i]) : list;
+      const order = some ? some.map((_, i) => i) : setup.order;
       let game = null, ending = {};
       if (canEnd()) {
-        const data = buildEnding({ room: { id }, players: people, date: todayISO(), packs: { board, fortune }, order: setup.order });
+        const data = buildEnding({ room: { id }, players: playing, date: todayISO(), packs: { board, fortune }, order });
         const shared = openEnding({
           shell: current, pack: endingPack, parts, ending: data, auto: false, again: { run: () => game.showStart() },
         });
         ending = {
           cards: shared.count,
-          pairTitle: seat => lobbyText(endingPack)('person.title', { name: list[seat].name }),
+          pairTitle: seat => lobbyText(endingPack)('person.title', { name: names[seat].name }),
           onNext: (seat, done, back) => shared.showCards(seat, { done, back }),
           paint: shared.paint,
           tieLine: shared.tieLine,
           best: seat => data.people[seat].best?.seat ?? null,
           roles: data.people.map(person => person.role),
-          pair: bestPair(),
+          pair: bestPair(playing),
         };
       }
       game = openGame({
-        shell: current, players: list, order: setup.order, flags, ending,
+        shell: current, players: names, order, flags, ending,
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
       kept[openGame.name] = { key, game, sheet: gameSheetInUse() };

@@ -47,6 +47,8 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
   const t = lobbyText(pack);
   const invite = flags.v2PlayInvite === true;
   const count = players.length;
+  // Nine or more: nobody can all play, so who plays is picked for each game ("who plays" drawing 12/23).
+  const crowded = count > 8;
   let phonesChosen = null, order = null, picks = [], close = false;
 
   const el = (tag, className = '', text = '') => {
@@ -73,14 +75,14 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
     if (sub) add(box, el('p', '', t(sub)));
     return box;
   };
-  const show = (title, back, paint) => shell.show({
-    title, tag: shell.countTag(count, t('people', { n: count })), onBack: back, paint,
+  const show = (title, back, paint, tag = shell.countTag(count, t('people', { n: count }))) => shell.show({
+    title, tag, onBack: back, paint,
   });
 
   function card(game) {
     // The balloon always needs own phones: while invite is off its card only says so (frame 134).
     const node = drawn('button', game.short ? 'game' : 'game game--top', prop(game.id));
-    const limit = count < game.min ? t('limit.min', { n: game.min }) : count > game.max ? t('limit.max', { n: game.max }) : null;
+    const limit = count < game.min ? t('limit.min', { n: game.min }) : count > game.max && !crowded ? t('limit.max', { n: game.max }) : null;
     add(node, el('b', '', t(`game.${game.id}`)), el('small', '', limit ?? t(`line.${game.id}`)),
       el('span', 'cnt', t('range', { min: game.min, max: game.max })));
     if (game.id === 'balloon') add(node, add(drawn('span', 'own', prop('phone')), el('span', '', t('own'))));
@@ -137,6 +139,7 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
     return showPhones(game);
   }
   function seat(game, phones, back) {
+    if (crowded) return showWho(game, phones, back);
     if (phones === 'one' && !order) return showSeats(game, back);
     return mood(game, phones, back);
   }
@@ -144,7 +147,7 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
     return game.mood ? showMood(game, phones, back) : go(game, phones, null);
   }
   function go(game, phones, picked) {
-    games[game.id]({ game: game.id, phones, order: phones === 'one' ? [...order] : null, mood: picked, close });
+    games[game.id]({ game: game.id, phones, order: crowded ? [...picks] : phones === 'one' ? [...order] : null, mood: picked, close });
   }
 
   /* Frame 3, asked once. */
@@ -172,9 +175,7 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
         mood(game, 'one', () => showSeats(game, back));
       });
       const seats = players.map((player, index) => {
-        const node = drawn('button', 'name', face(FACE_NAMES[index % FACE_NAMES.length], { delay: (2.74 + index * 0.73).toFixed(2) }));
-        const number = el('small');
-        add(node, el('b', '', player.name), number);
+        const { node, number } = nameCard(player, index);
         press(node, () => {
           if (picks.includes(index)) return;
           picks.push(index);
@@ -194,6 +195,58 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
       add(body, heading('seats.head'), add(el('div', 'names'), ...seats.map(s => s.node)));
       add(foot, confirm, button('quiet', t('seats.again'), () => { picks = []; order = null; update(); }));
     });
+  }
+
+  /** A seat's face and name; the small line under it takes the number. */
+  function nameCard(player, index, width) {
+    const node = drawn('button', 'name', face(FACE_NAMES[index % FACE_NAMES.length], { width, delay: (2.74 + index * 0.73).toFixed(2) }));
+    const number = el('small');
+    add(node, el('b', '', player.name), number);
+    return { node, number };
+  }
+
+  /* Who plays, in a room of nine or more: tapped in seat order. The picks stay for the next game. */
+  function showWho(game, phones, back) {
+    const { min, max } = game;
+    const tag = shell.countTag(0, ''); // "picked / most", filled by update()
+    show(t(`game.${game.id}`), back, (body, foot) => {
+      const sub = el('p', 'who-sub'); // two lines
+      const confirm = button('btn', '', () => {
+        if (picks.length < min || picks.length > max) return;
+        mood(game, phones, () => showWho(game, phones, back));
+      });
+      const cards = players.map((player, index) => {
+        const card = nameCard(player, index, 52);
+        press(card.node, () => {
+          const at = picks.indexOf(index);
+          if (at >= 0) picks.splice(at, 1);
+          else if (picks.length < max) picks.push(index);
+          update();
+        });
+        return card;
+      });
+      function update() {
+        const n = picks.length;
+        cards.forEach(({ node, number }, index) => {
+          const at = picks.indexOf(index);
+          node.setAttribute('aria-pressed', String(at >= 0));
+          node.disabled = at < 0 && n >= max;
+          number.textContent = at >= 0 ? t('seats.number', { n: at + 1 }) : '';
+        });
+        tag.children[1].textContent = `${n} / ${max}`;
+        tag.setAttribute('aria-label', t('who.tag', { max, n }));
+        // 'who.full' is one sentence drawn on two lines: its only plain space is where the line breaks.
+        sub.textContent = n === max ? t('who.full').replace(' ', '\n') : t(n > max ? 'who.drop' : 'who.tap', { min, max });
+        confirm.textContent = n > max ? t('who.less', { n: n - max })
+          : n >= min ? t('who.go', { n })
+            : n ? t('who.more', { n: min - n }) : t('seats.confirm');
+        confirm.disabled = n < min || n > max;
+      }
+      const head = heading('who.head');
+      add(body, add(head, sub), add(el('div', 'names who'), ...cards.map(c => c.node)));
+      add(foot, confirm, button('quiet', t('seats.again'), () => { picks = []; update(); }));
+      update();
+    }, tag);
   }
 
   /* Frame 5, only for games that ask questions. */

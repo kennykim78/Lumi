@@ -686,3 +686,23 @@ test('flag on: a failed ending file is asked for again on the way back, and the 
   assert.equal(asked, 2);
   assert.deepEqual(s.errors, []);
 });
+
+test('flag on: in a room of nine only the people picked play, in the order picked, to the shared ending', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  const others = ['서연', '현우', '민호', '유진', '태오', '하나', '재민', '수아'];
+  for (const [i, name] of others.entries()) await s.join(`199${i}-03-15`, name);
+  await s.roster(9);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await tap(page, '마음 눈금');
+  for (const name of ['민호', '지우', '수아']) await page.locator('.play-root button.name', { hasText: name }).click();
+  await tap(page, '이 3명으로 할게요');
+  await playOut(page);
+  await tap(page, '다음 장을 볼게요');
+  for (let n = 3; n <= 5; n++) await tap(page, '다음 장을 볼게요');
+  await tap(page, '결과를 한눈에 볼게요!');
+  await page.locator('.play-root .sum').waitFor();
+  const faces = (await page.locator('.play-root .whos button').allTextContents()).map(text => text.trim());
+  assert.deepEqual(faces, ['민호', '지우', '수아']);
+  assert.deepEqual(s.errors, []);
+});
