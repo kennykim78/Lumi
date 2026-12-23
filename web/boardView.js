@@ -29,6 +29,7 @@ import { createSealCard, createReleasedSeal } from './boardSeal.js';
 import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';
 import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
 import { createGroupEntryOrder } from './groupEntryOrder.js';
+import { numberSameNames } from './ui/partyRoster.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
   bestMatch: 'card.bestMatch',
@@ -107,12 +108,14 @@ function withDisplayNames(people, anonymousLabel) {
     .map((p) => p.id)
     .sort();
   const single = anonIds.length <= 1;
-  return people.map((p) => {
+  const shown = people.map((p) => {
     if (p.nickname) return p;
     // 1명이면 순번 없이, 여러 명이면 "라벨 N"(정렬 순 인덱스+1)으로 구분.
     const nickname = single ? anonymousLabel : `${anonymousLabel} ${anonIds.indexOf(p.id) + 1}`;
     return { ...p, nickname };
   });
+  const names = numberSameNames(shown.map((p) => ({ id: p.id, name: p.nickname })));
+  return shown.map((p, i) => (names[i] === p.nickname ? p : { ...p, nickname: names[i] }));
 }
 
 /**
