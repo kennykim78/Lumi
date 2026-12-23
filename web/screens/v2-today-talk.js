@@ -185,6 +185,7 @@ const STYLES = `
 .v2-talk__scene > div { min-width:0; }
 .v2-talk__result .v2-talk__scene h2 { margin:0; }
 .v2-talk__result .v2-talk__scene p { font-size:20px; }
+.v2-talk__result [data-block="answer"] p.v2-talk__no-verdict { margin-top:6px; color:var(--color-text-muted); font-size:14px; font-weight:400; line-height:1.6; }
 .v2-talk__result .v2-talk__switch--saju > .v2-talk__tones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .v2-talk__result .v2-talk__switch--saju .v2-talk__tones button { min-width:0; padding:4px; border-radius:22px; font-size:13px; line-height:1.35; }
 .v2-talk__result [data-block="todo"].v2-talk__one { display:flex; flex-direction:column; gap:8px; }
@@ -513,6 +514,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         const words = line('', '', 'div');
         words.appendChild(line(t(round.topic ? 'v2talk.answer' : 'v2talk.answerDay'), 't-h2', 'h2'));
         words.appendChild(line(text.answer));
+        if (model.noVerdict && has(model.noVerdict)) words.appendChild(line(copy(model.noVerdict), 'v2-talk__no-verdict'));
         block.appendChild(words);
       } else {
         const label = name === 'answer' && !round.topic ?'v2talk.answerDay' : LABEL_KEYS[name];

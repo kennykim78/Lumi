@@ -154,6 +154,18 @@ test('favor-null reaction is almanac only, including when supplied to the talk h
   assert.equal(one(root,'v2-step__reaction').getAttribute('data-band'),null);
 });
 
+test('a birth date without a saju verdict says so beside the answer; a normal verdict does not', async () => {
+  const raw = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json', import.meta.url), 'utf8'));
+  // A birth date whose saju gives no verdict on the test day, and one that does.
+  for (const [who, none] of [[{ birth: '1970-02-04' }, true], [person, false]]) {
+    await env();
+    assert.equal(judgeToday({ ...who, when }, {}).today.favor === null, none);
+    const root = await mount(when, who); one(talk(root), 'v2-talk__skip').click();
+    assert.equal(step(root), 'result');
+    assert.equal(attr(talk(root), 'data-block', 'answer').textContent.includes(raw.noVerdict), none);
+  }
+});
+
 test('flag defaults off: no talk DOM, talk fetch or talk storage; original entry still mounts', async()=>{
   await env({enabled:false}); assert.equal(flag('v2TodayTalk'),false);
   const original=fetch, urls=[]; globalThis.fetch=async(...args)=>{urls.push(String(args[0]));return original(...args);};
