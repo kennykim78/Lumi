@@ -54,6 +54,8 @@ export function talkRules(answers, daily, agree = 'open') {
     // No verdict: the advice-only sentences of the birthless result, never a "normal day" one.
     answer: topic ? `answer.${topic}.${mood ?? 'mid'}` : mood ? `day.${mood}` : 'nobirth.day',
     face: mood ? FACE[mood] : null,
+    // Said beside the answer, so a missing verdict is never read as a normal day.
+    noVerdict: mood ? null : 'noVerdict',
     obstacle: topic ? `obstacle.${topic}.${band}` : 'obstacle.none',
     join: `join.${agree}`,
     size: size ? `size.${size}.${level}` : 'size.none',

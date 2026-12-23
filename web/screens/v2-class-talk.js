@@ -1,0 +1,148 @@
+// Class chat: two questions, then a book is opened at the front, middle or back and one underlined line
+// shows (stage 6 mock 2026-12-23 22:03, bookTool). It ends at the opened page: the result screen is not
+// approved yet.
+// mountClassTalk({ body, person, when, pack, frame, onBack }) -> root | null
+//   pack = content/ko/_talk/class-talk.json · frame = content/ko/_talk/frame-talk.json
+import { mountTalk } from '../talkFrame.js';
+import { selfStamp, stampOf } from '../selfStamp.js';
+import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { CARES, WAYS, PARTS, AUTO_PART, LEAVES, classPackReady } from '../classTalk.js';
+
+// Book of the mock. The middle tab and the cover stay light in the dark theme, so their words use a fixed ink.
+const STYLES = `${ART_ROCK}
+@keyframes talk-leaf { from { transform:rotateY(0); } to { transform:rotateY(-180deg); } }
+@keyframes talk-under { from { background-size:0 2px; } }
+@media (prefers-reduced-motion:no-preference) {
+  [data-talk-play="class"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
+  .talk-book__leaf { animation:talk-leaf 260ms var(--d,0ms) ease-in both; }
+  .talk-book__line[data-draw] span { animation:talk-under 700ms 200ms ease-out both; }
+}
+.talk-book__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.talk-book { width:100%; max-width:330px; margin:0 auto; }
+.talk-book__tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0 14px; }
+.talk .talk-book__tabs button { padding:4px 2px; border:1px solid var(--color-border-strong); border-bottom:0; border-radius:12px 12px 0 0; font-weight:500; }
+.talk .talk-book__tabs button:nth-child(1) { background:var(--situation-date); }
+.talk .talk-book__tabs button:nth-child(2) { background:var(--talk-obj-sand); color:var(--talk-obj-lead); }
+.talk .talk-book__tabs button:nth-child(3) { background:var(--situation-work); }
+.talk .talk-book__tabs button:disabled { cursor:default; opacity:1; }
+.talk .talk-book__tabs button[aria-pressed="true"] { outline:2px solid var(--color-primary); outline-offset:-2px; }
+.talk .talk-book__cover { display:grid; place-items:center; height:196px; border-left:16px solid var(--mascot-block-ink); border-radius:8px 14px 14px 8px; background:var(--mascot-block-body); box-shadow:0 5px 0 var(--color-surface), 0 6px 0 1px var(--color-border-strong); color:var(--talk-obj-lead); font-weight:600; }
+.talk-book__spread { position:relative; display:grid; grid-template-columns:1fr 1fr; height:196px; border:5px solid var(--mascot-block-body); border-radius:10px; background:var(--color-surface); perspective:900px; }
+.talk-book__page { min-width:0; padding:16px 12px; background:repeating-linear-gradient(180deg, transparent 0 21px, var(--color-border) 21px 22px) 0 14px / 100% 100%; }
+.talk-book__page:first-child { border-right:1px solid var(--color-border-strong); }
+.talk-book__lines { display:flex; flex-direction:column; gap:12px; padding-top:24px; background:none; }
+.talk-book__lines i { display:block; height:6px; border-radius:3px; background:var(--color-surface-alt); }
+.talk-book__line { display:flex; align-items:center; background:none; }
+.talk-book__line span { background:linear-gradient(var(--color-primary), var(--color-primary)) no-repeat 0 100% / 100% 2px; font-size:15px; font-weight:600; line-height:26px; }
+.talk-book__leaf { position:absolute; top:0; left:50%; width:50%; height:100%; border:1px solid var(--color-border-strong); background:var(--color-surface-sunken); transform-origin:left; }
+@media (max-width:300px) {
+  .talk-book__tabs { gap:5px; padding:0 6px; }
+  .talk .talk-book__tabs button { font-size:14px; }
+  .talk-book__page { padding-inline:8px; }
+  .talk-book__line span { font-size:14px; line-height:24px; }
+}
+`;
+
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+// Path data of the three drawn pictures (the mock's circles are written as arcs).
+const ICONS = {
+  turn: 'M11 9a5 5 0 1 0 10 0a5 5 0 1 0-10 0M6 28a10 10 0 0 1 20 0M25 5v6M28 8h-6',
+  sleepy: 'M22 21A10 10 0 1 1 13 7a8 8 0 0 0 9 14ZM20 5h7l-7 7h7',
+  hard: 'M4 7c5-2 9-1 12 2 3-3 7-4 12-2v18c-5-2-9-1-12 2-3-3-7-4-12-2ZM16 9v18',
+};
+
+export function mountClassTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+  if (!classPackReady(pack)) return null;
+  const self = person.birth ? stampOf(person, person.cal) : selfStamp();
+  const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
+  const tipLine = value => { const line = text(value, 't-body'); line.setAttribute('aria-live', 'polite'); return line; };
+  const stopped = n => copy('tool.stopped', { part: copy(`part.${n}`) });
+
+  /** The tabs, and under them the closed cover until a page is shown. */
+  function book(onPick) {
+    const box = text('', 'talk-book art-rock', 'div'), tabs = text('', 'talk-book__tabs', 'div'), pages = text('', '', 'div');
+    const buttons = PARTS.map(n => {
+      const tab = button(copy(`part.${n}`), () => onPick(n), `part-${n}`, '');
+      tab.setAttribute('aria-pressed', 'false'); tabs.appendChild(tab);
+      return tab;
+    });
+    pages.appendChild(text(copy('tool.cover'), 'talk-book__cover', 'div'));
+    box.append(tabs, pages);
+    const press = n => buttons.forEach((tab, i) => { tab.disabled = true; tab.setAttribute('aria-pressed', String(i === n)); });
+    const show = page => { pages.textContent = ''; pages.appendChild(page); };
+    return { box, press, show };
+  }
+
+  /** The open book: faint writing on the left, the underlined line on the right. draw = underline it now. */
+  function spread(n, draw) {
+    const open = text('', 'talk-book__spread', 'div');
+    const left = text('', 'talk-book__page talk-book__lines', 'div'); left.setAttribute('aria-hidden', 'true');
+    for (const width of [90, 100, 76, 94, 60]) {
+      const stroke = text('', '', 'i'); stroke.setAttribute('style', `width:${width}%`); left.appendChild(stroke);
+    }
+    const right = text('', 'talk-book__page talk-book__line', 'div');
+    if (draw) right.setAttribute('data-draw', '');
+    right.appendChild(text(copy(`line.${n}`), '', 'span'));
+    open.append(left, right);
+    return open;
+  }
+
+  function turning(n) {
+    const open = text('', 'talk-book__spread', 'div'); open.setAttribute('aria-hidden', 'true');
+    open.append(text('', 'talk-book__page', 'div'), text('', 'talk-book__page', 'div'));
+    for (let i = 0; i < LEAVES[n]; i++) {
+      const leaf = text('', 'talk-book__leaf', 'div'); leaf.setAttribute('style', `--d:${i * 170}ms; z-index:${LEAVES[n] - i}`);
+      open.appendChild(leaf);
+    }
+    return open;
+  }
+
+  function mount(parent, onPick) {
+    const stage = text('', 'talk-book__stage', 'div'); parent.appendChild(stage);
+    let chosen = false;
+    const tip = tipLine(copy('tool.tip'));
+    const { box, press, show } = book(n => open(n, false));
+    const skip = button(copy('tool.skip'), () => open(AUTO_PART, true), 'toolSkip');
+    stage.append(tip, box, skip);
+
+    async function open(n, quick) {
+      if (chosen) return;
+      chosen = true; skip.remove(); press(n);
+      if (!quick && !calm()) {
+        tip.textContent = copy('tool.turning');
+        show(turning(n));
+        await wait(LEAVES[n] * 170 + 160);
+      }
+      show(spread(n, !quick)); tip.textContent = stopped(n);
+      // Long enough for the underline to finish before the chat is painted again.
+      await wait(quick || calm() ? 0 : 900);
+      onPick(n);
+    }
+  }
+
+  function picked(n) {
+    const stage = text('', 'talk-book__stage', 'div');
+    const { box, press, show } = book(() => {});
+    press(n); show(spread(n, false));
+    stage.append(tipLine(stopped(n)), box);
+    return stage;
+  }
+
+  const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
+  const lines = step => ({ say: value => copy(`${step}.${value}.say`), reply: value => copy(`${step}.${value}.reply`) });
+  const play = {
+    id: 'class', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    skipReply: copy('way.skipReply'), worry: 'care',
+    steps: [
+      { id: 'care', kind: 'row', question: copy('question.care'), again: copy('again.care'),
+        options: options('care', CARES).map(option => ({ ...option, icon: ICONS[option.value] })), ...lines('care') },
+      { id: 'way', kind: 'two', skip: true, question: copy('question.way'), options: options('way', WAYS), ...lines('way') },
+    ],
+    tool: { values: PARTS, question: copy('tool.question'), auto: () => AUTO_PART, mount, picked },
+  };
+  const root = mountTalk({ body, play, frame, when, self, onBack });
+  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  return root;
+}

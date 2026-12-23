@@ -97,7 +97,7 @@ test('opened tool has its own result line, survives another worry and crosses bo
   one(talk(root),'v2-talk__tool-next').click(); shuffle(root);
   ctx.mock.timers.enable({apis:['setTimeout']}); finish(root,ctx); ctx.mock.timers.reset();
   const result=attr(talk(root),'data-block','tool').textContent, answer=attr(talk(root),'data-block','answer').textContent;
-  assert.equal(one(talk(root),'v2-talk__result').children.length,11,'cards, tone, answer, tool line, week, hours, obstacle, unchanged, to-do, fold and last');
+  assert.equal(one(talk(root),'v2-talk__result').children.length,12,'cards, tone, answer, tool line, day basis, week, hours, obstacle, unchanged, to-do, fold and last');
   one(talk(root),'v2-talk__again').click(); attr(talk(root),'data-topic','money').click();
   attr(one(talk(root),'v2-talk__strip'),'data-slot','night').click(); one(talk(root),'v2-talk__skip-size').click();
   assert.equal(step(root),'result'); assert.equal(attr(talk(root),'data-block','tool').textContent,result);
@@ -154,6 +154,18 @@ test('favor-null reaction is almanac only, including when supplied to the talk h
   assert.equal(one(root,'v2-step__reaction').getAttribute('data-band'),null);
 });
 
+test('a birth date without a saju verdict says so beside the answer; a normal verdict does not', async () => {
+  const raw = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json', import.meta.url), 'utf8'));
+  // A birth date whose saju gives no verdict on the test day, and one that does.
+  for (const [who, none] of [[{ birth: '1970-02-04' }, true], [person, false]]) {
+    await env();
+    assert.equal(judgeToday({ ...who, when }, {}).today.favor === null, none);
+    const root = await mount(when, who); one(talk(root), 'v2-talk__skip').click();
+    assert.equal(step(root), 'result');
+    assert.equal(attr(talk(root), 'data-block', 'answer').textContent.includes(raw.noVerdict), none);
+  }
+});
+
 test('flag defaults off: no talk DOM, talk fetch or talk storage; original entry still mounts', async()=>{
   await env({enabled:false}); assert.equal(flag('v2TodayTalk'),false);
   const original=fetch, urls=[]; globalThis.fetch=async(...args)=>{urls.push(String(args[0]));return original(...args);};
@@ -180,8 +192,8 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.deepEqual(one(talk(root),'v2-talk__cards').all(n=>has(n,'rc41-card-image')).map(n=>n.getAttribute('data-reversed')),trace.tarot.positions.map(c=>String(c.reversed)));
   assert.equal(attr(talk(root),'data-chosen','true').getAttribute('data-slot'),'evening');
   assert.deepEqual(one(talk(root),'v2-talk__result').children.map(n=>n.getAttribute('data-block')),
-    // This day's basis (numbers) has no approved words, so its first chart is not drawn.
-    ['cards','switch','answer','week','timeline','obstacle','why','todo','fold','last'],'order of the approved mock');
+    // This day's basis is numbers: its chart takes the first place, titled as on the approved chart page.
+    ['cards','switch','answer','basis','week','timeline','obstacle','why','todo','fold','last'],'order of the approved mock');
   assert.deepEqual(one(talk(root),'v2-talk__fold').children[1].children.map(n=>n.getAttribute('data-block')),['reason','span','size']);
   const why=attr(talk(root),'data-block','why');
   assert.deepEqual(why.children.map(row=>row.children[0].textContent),[`${t('v2talk.unchanged')}: `],'the basis line waits for approved words');
@@ -280,6 +292,16 @@ test('see now goes straight to the result and survives a reload; start over keep
   assert.equal(step(root),'topic'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.past?.length ?? 0,0);
   assert.ok(!one(talk(root),'v2-talk__history').textContent.includes(t('v2talk.seeNow')));
   root=await mount(); assert.equal(step(root),'topic');
+});
+
+test('the top see-now button is hidden only while picking cards; the lower button stays', async () => {
+  for (const at of ['topic', 'when', 'size', 'tool', 'shuffle', 'pick']) {
+    await env(); setScene('today', when, { talk: { step: at, topic: 'work' } }, null, self);
+    const root = await mount();
+    assert.equal(step(root), at);
+    assert.equal(one(talk(root), 'v2-talk__skip').hidden, at === 'pick', at);
+    if (at === 'pick') assert.ok(one(talk(root), 'v2-talk__auto'));
+  }
 });
 
 test('result tone controls change only the last line, never order, fold, cards or answer content',async ctx=>{

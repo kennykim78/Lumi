@@ -1,0 +1,152 @@
+// School friend chat: distance, go or wait, then one of three fortune cookies is picked and cracked
+// (stage 6 mock 2026-12-23 22:03, cookieTool). It ends at the cracked cookie and its note: the result
+// screen is not approved yet.
+// mountSchoolmateTalk({ body, person, when, pack, frame, onBack }) -> root | null
+//   pack = content/ko/_talk/schoolmate-talk.json · frame = content/ko/_talk/frame-talk.json
+import { mountTalk } from '../talkFrame.js';
+import { readAction } from '../actionStore.js';
+import { selfStamp, stampOf } from '../selfStamp.js';
+import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { DIST, WAYS, COOKIES, AUTO_COOKIE, nearOf, noteKey, schoolmatePackReady } from '../schoolmateTalk.js';
+
+// Cookie and note of the mock. The paper stays light in the dark theme, so its words use a fixed ink.
+const STYLES = `${ART_ROCK}
+@keyframes talk-ck-slip { from { opacity:0; transform:translateY(-36px) scale(.8); } }
+.talk-ck__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.talk-ck__open { display:flex; flex-direction:column; align-items:center; gap:14px; min-width:0; }
+.talk-ck__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
+.talk .talk-ck__row button, .talk .talk-ck__big { border:0; background:none; border-radius:12px; }
+.talk .talk-ck__row button { padding:8px 0; font-size:13px; line-height:20px; }
+.talk-ck { display:block; width:100%; max-width:110px; height:auto; overflow:visible; margin:0 auto 6px; }
+.talk .talk-ck__big, .talk-ck__top { width:210px; max-width:100%; padding:0; }
+:is(.talk-ck__big, .talk-ck__top) .talk-ck { max-width:210px; }
+.talk-ck [data-half] { transform-box:fill-box; transform-origin:50% 100%; }
+.talk-ck[data-open] [data-half] { transform:translate(-4px,2px) rotate(-9deg); }
+.talk-ck__note { position:relative; width:100%; max-width:270px; margin:-14px auto 0; padding:12px; border:1px solid var(--talk-obj-line); border-radius:4px; background:var(--talk-obj-paper); color:var(--talk-obj-lead); text-align:center; font-weight:600; font-size:17px; }
+.talk .talk-ck__note { line-height:26px; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-talk-play="schoolmate"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
+  .talk-ck [data-half] { transition:transform 460ms cubic-bezier(.3,.8,.3,1.1); }
+  .talk-ck__row button { animation:talk-in 240ms var(--d,0ms) ease-out both; }
+  .talk-ck__note[data-new] { animation:talk-ck-slip 460ms 200ms ease-out both; }
+}
+`;
+
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+// One half of the cookie; the other half is its mirror.
+const HALF = 'M60 12C30 11 6 30 4 58 3 72 16 80 29 74 41 68 50 58 60 55';
+function svg(tag, attrs) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  return node;
+}
+function half() {
+  const group = svg('g', { 'data-half': '' });
+  const line = (d, tone, width, extra = {}) => svg('path', { d, fill: 'none', stroke: `var(--talk-obj-${tone})`, 'stroke-width': width, 'stroke-linecap': 'round', ...extra });
+  group.append(
+    svg('path', { d: `${HALF}Z`, fill: 'var(--talk-obj-wood)' }),
+    // The middle has no edge line, whole or cracked (the closed outline of the mock is its result screen only).
+    line(HALF, 'wood-deep', '2', { 'stroke-linejoin': 'round' }),
+    line('M46 21C28 25 16 37 13 54', 'wood-light', '5'),
+    line('M60 55C57 46 51 40 43 38', 'wood-deep', '2', { opacity: '.6' }),
+  );
+  return group;
+}
+function cookie(open = false) {
+  const box = svg('svg', { class: 'talk-ck', viewBox: '0 0 120 84', 'aria-hidden': 'true', focusable: 'false' });
+  if (open) box.setAttribute('data-open', '');
+  const mirror = svg('g', { transform: 'translate(120 0) scale(-1 1)' });
+  mirror.appendChild(half());
+  box.append(half(), mirror);
+  return box;
+}
+const rocking = art => { const box = text('', 'art-rock', 'span'); box.setAttribute('aria-hidden', 'true'); box.appendChild(art); return box; };
+
+export function mountSchoolmateTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+  if (!schoolmatePackReady(pack)) return null;
+  const self = person.birth ? stampOf(person, person.cal) : selfStamp();
+  const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
+  const nth = n => copy(`nth.${n}`);
+  // The frame saves each answer before it paints the tool.
+  const note = n => {
+    const answers = readAction('work', when, null, self).progress?.talk?.schoolmate?.answers;
+    return copy(noteKey(answers?.dist, answers?.go, n));
+  };
+  const tipLine = value => { const line = text(value, 't-body'); line.setAttribute('aria-live', 'polite'); return line; };
+
+  function mount(parent, onPick) {
+    const stage = text('', 'talk-ck__stage', 'div'); parent.appendChild(stage);
+    const row = text('', 'talk-ck__row', 'div');
+    const skip = button(copy('tool.skip'), () => pick(AUTO_COOKIE, true), 'toolSkip');
+    let picked = false;
+    const choices = COOKIES.map(n => {
+      const choice = button('', () => pick(n, false), `cookie-${n}`, '');
+      choice.setAttribute('aria-label', copy('tool.pickAria', { nth: nth(n) }));
+      choice.setAttribute('style', `--d:${n * 80}ms`);
+      choice.append(rocking(cookie()), text(nth(n), '', 'span')); row.appendChild(choice);
+      return choice;
+    });
+    stage.append(tipLine(copy('tool.tip')), row, skip);
+
+    async function pick(n, quick) {
+      if (picked) return;
+      picked = true; skip.remove();
+      choices.forEach((choice, i) => {
+        choice.disabled = true;
+        if (i !== n && !calm()) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+      });
+      await wait(240);
+      const drawing = cookie(), tip = tipLine(copy('tool.picked', { nth: nth(n) }));
+      const big = button('', () => crack(), 'cookieCrack', 'talk-ck__big');
+      big.setAttribute('aria-label', copy('tool.openAria', { nth: nth(n) }));
+      const swing = rocking(drawing); big.appendChild(swing);
+      const open = text('', 'talk-ck__open', 'div'); open.appendChild(big);
+      stage.textContent = ''; stage.append(tip, open);
+      big.focus?.({ preventScroll: true });
+      stage.scrollIntoView?.({ block: 'nearest' });
+
+      async function crack() {
+        if (big.disabled) return;
+        big.disabled = true; swing.className = '';
+        if (!calm()) globalThis.navigator?.vibrate?.(30);
+        drawing.setAttribute('data-open', '');
+        await wait(300);
+        const paper = text(note(n), 'talk-ck__note'); paper.setAttribute('data-new', ''); open.appendChild(paper);
+        tip.textContent = copy('tool.out');
+        await wait(700);
+        onPick(n);
+      }
+      if (quick) crack();
+    }
+  }
+
+  function picked(n) {
+    const stage = text('', 'talk-ck__stage', 'div');
+    const top = text('', 'talk-ck__top', 'div'); top.setAttribute('role', 'img');
+    top.setAttribute('aria-label', copy('tool.noteAria', { note: note(n) }));
+    top.appendChild(rocking(cookie(true)));
+    const open = text('', 'talk-ck__open', 'div'); open.append(top, text(note(n), 'talk-ck__note'));
+    stage.append(tipLine(copy('tool.out')), open);
+    return stage;
+  }
+
+  const level = value => copy(`dist.level.${value}`);
+  const play = {
+    id: 'schoolmate', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    skipReply: '', worry: 'go',
+    steps: [
+      { id: 'dist', kind: 'dist', question: copy('question.dist'), min: DIST[0], max: DIST.at(-1), initial: 3,
+        ends: ['left', 'middle', 'right'].map(end => copy(`dist.end.${end}`)), valueText: level, ok: copy('dist.ok'),
+        who: [copy('who.me'), copy('who.friend'), 'cloud'], say: level, reply: value => copy(`dist.reply.${nearOf(value)}`) },
+      { id: 'go', kind: 'two', question: copy('question.go'), again: copy('again.go'),
+        options: WAYS.map(value => ({ value, label: copy(`go.${value}.label`) })),
+        say: value => copy(`go.${value}.label`), reply: value => copy(`go.${value}.reply`) },
+    ],
+    tool: { values: COOKIES, question: copy('tool.question'), auto: () => AUTO_COOKIE, mount, picked },
+  };
+  const root = mountTalk({ body, play, frame, when, self, onBack });
+  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  return root;
+}
