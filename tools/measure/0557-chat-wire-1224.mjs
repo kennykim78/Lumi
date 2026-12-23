@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeLanes1224b } from './0558-lane-results-1224.mjs';
 
 export const chat1224Hash = source => createHash('sha256').update(source).digest('hex');
 export const chat1224 = JSON.parse(readFileSync(new URL('./fixtures/0557-chat-wire-1224.json', import.meta.url), 'utf8'));
@@ -34,6 +35,7 @@ function reverse(value, now, old) {
 }
 
 export function beforeChat1224(file, source) {
+  source = beforeLanes1224b(file, source); // 0558 (newer layer) is reversed first.
   const row = chat1224.rows[file];
   if (!row) return source;
   if (typeof source === 'string') {
@@ -42,7 +44,7 @@ export function beforeChat1224(file, source) {
     return apply(row, text) ?? source;
   }
   if (!file.endsWith('.json')) return source;
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = beforeLanes1224b(file, lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8')));
   if (chat1224Hash(current) !== row.after) return source;
   return reverse(source, JSON.parse(current), JSON.parse(apply(row, current)));
 }

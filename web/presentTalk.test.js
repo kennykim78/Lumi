@@ -185,6 +185,15 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['schoolmate-talk.json', '/note.far.wait.0', 'ending', stage6],
     ['schoolmate-talk.json', '/note.far.wait.1', 'ending', stage6],
     ['schoolmate-talk.json', '/note.far.wait.2', 'ending', stage6],
+    // 12/24 lane result packs: the same approved mock words on the other talks.
+    ['decide-talk.json', '/chart.star.air', 'metaphor', air],
+    ['focus-talk.json', '/chart.star.air', 'metaphor', air],
+    ['collab-talk.json', '/chart.week.say', 'length', week],
+    ['collab-talk.json', '/chart.star.air', 'metaphor', air],
+    ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],
+    ['friend-result.json', '/star.air', 'metaphor', air],
+    ['lover-talk.json', '/feel.myEasy', 'length', 'Drawn in approved-mocks 0040_result-lover.html (drawn names as {them}); APPROVED_DESIGNS frozen mock'],
+    ['lover-talk.json', '/why.first', 'metaphor', 'Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock'],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
   ]);
   for (const e of exceptions) {

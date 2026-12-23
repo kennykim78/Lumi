@@ -571,5 +571,7 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0553-late-1223.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0554-wire-1224.mjs` | 12/24 wiring of the decision and focus chats behind off flags, reversed before 0553 | fixtures/0554-wire-1224.json | exact registered blocks | no screen check |
 | `0554-wire-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
+| `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0544-band-core.mjs` | 9 friend band core lines in content/ko report pack no longer name an element/zodiac relation; reversed first by the 0543 helpers and the 0468-0474 test readers | fixtures/0544-band-core.json | registered lines only | no screen check |
 | `0544-band-core.test.mjs` | Exact reversal; rejects a partial change | current report pack | wording is not judged | |

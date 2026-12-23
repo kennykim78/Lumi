@@ -159,6 +159,14 @@
     {"file": "content/ko/_talk/schoolmate-talk.json", "key": "/note.far.wait.0", "rule": "ending", "text": "안녕, 오늘 하루 잘 보내.", "source": "Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/schoolmate-talk.json", "key": "/note.far.wait.1", "rule": "ending", "text": "이야기하고 싶을 때 말해 줘.", "source": "Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/schoolmate-talk.json", "key": "/note.far.wait.2", "rule": "ending", "text": "천천히 대답해도 괜찮아.", "source": "Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/decide-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/focus-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/collab-talk.json", "key": "/chart.week.say", "rule": "length", "text": "{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.", "source": "Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/collab-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/coworker-talk.json", "key": "/result.big", "rule": "metaphor", "text": "서로에게 필요한 기운을 두 사람이 가지고 있어요.", "source": "Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/friend-result.json", "key": "/star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/lover-talk.json", "key": "/feel.myEasy", "rule": "length", "text": "나는 {them} 님을 편하게 느낄 수 있어요. {them} 님은 나를 조금 조심스럽게 느낄 수 있어요.", "source": "Drawn in approved-mocks 0040_result-lover.html (drawn names as {them}); APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/lover-talk.json", "key": "/why.first", "rule": "metaphor", "text": "오늘은 서로에게 주는 기운을 먼저 보는 날이에요.", "source": "Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/today-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"}
   ],
   "strict": [
@@ -11204,6 +11212,14 @@
     }
   ],
   "files": {
+    "content/ko/_talk/school-result.json": {
+      "/answer.title": "label",
+      "/why.label": "label",
+      "/unchanged.label": "label",
+      "/bag.good": "label",
+      "/bag.normal": "label",
+      "/bag.caution": "label"
+    },
     "content/ko/_talk/class-talk.json": {
       "/title": "sentence",
       "/tag": "label",
@@ -11247,7 +11263,8 @@
       "/tool.cover": "label",
       "/tool.turning": "sentence",
       "/tool.stopped": "sentence",
-      "/tool.skip": "sentence"
+      "/tool.skip": "sentence",
+      "/result.art": "sentence"
     },
     "content/ko/_talk/collab-talk.json": {
       "/title": "sentence",
@@ -11314,7 +11331,47 @@
       "/tool.two": "sentence",
       "/tool.chosen": "sentence",
       "/tool.keep": "sentence",
-      "/tool.keptAria": "label"
+      "/tool.keptAria": "label",
+      "/fold.more": "label",
+      "/chart.saju.title": "label",
+      "/chart.saju.stem": "label",
+      "/chart.saju.branch": "label",
+      "/chart.saju.say": "sentence",
+      "/chart.saju.say.-1.0": "sentence",
+      "/chart.end.caution": "label",
+      "/chart.end.good": "label",
+      "/chart.week.title": "label",
+      "/chart.week.say": "sentence",
+      "/chart.span.title": "label",
+      "/chart.span.day": "label",
+      "/chart.span.month": "label",
+      "/chart.span.year": "label",
+      "/chart.span.say": "sentence",
+      "/chart.numbers.title": "label",
+      "/chart.numbers.mark": "label",
+      "/chart.star.title": "label",
+      "/chart.star.fire": "label",
+      "/chart.star.earth": "label",
+      "/chart.star.air": "label",
+      "/chart.star.water": "label",
+      "/result.head": "sentence",
+      "/result.answer.caution": "sentence",
+      "/result.duo.title": "label",
+      "/result.duo.mine.title": "label",
+      "/result.duo.mine": "sentence",
+      "/result.duo.ask.title": "label",
+      "/result.duo.ask": "sentence",
+      "/result.why.label": "label",
+      "/result.why": "sentence",
+      "/result.unchanged.label": "label",
+      "/result.unchanged": "sentence",
+      "/result.todo.title": "label",
+      "/result.todo.tag": "label",
+      "/result.todo.job": "sentence",
+      "/result.todo.button": "label",
+      "/result.fold.title": "label",
+      "/result.fold.card": "sentence",
+      "/result.fold.far": "sentence"
     },
     "content/ko/_talk/coworker-talk.json": {
       "/title": "label",
@@ -11357,7 +11414,29 @@
       "/tool.next": "sentence",
       "/tool.first": "sentence",
       "/tool.done": "sentence",
-      "/tool.skip": "sentence"
+      "/tool.skip": "sentence",
+      "/fold.more": "label",
+      "/result.head": "sentence",
+      "/result.big": "sentence",
+      "/result.duo.title": "label",
+      "/result.duo.mine.title": "label",
+      "/result.duo.mine": "sentence",
+      "/result.duo.ask.title": "label",
+      "/result.duo.ask": "sentence",
+      "/result.why.label": "label",
+      "/result.why": "sentence",
+      "/result.unchanged.label": "label",
+      "/result.unchanged": "sentence",
+      "/result.todo.title": "label",
+      "/result.todo.tag": "label",
+      "/result.todo.job": "sentence",
+      "/result.todo.button": "label",
+      "/result.fold.read.title": "label",
+      "/result.fold.read.mine": "sentence",
+      "/result.fold.read.boss": "sentence",
+      "/result.fold.do.title": "label",
+      "/result.fold.do": "sentence",
+      "/result.fold.do.boss": "sentence"
     },
     "content/ko/_talk/project-talk.json": {
       "/title": "sentence",
@@ -11410,7 +11489,8 @@
       "/tool.cover": "sentence",
       "/tool.skip": "sentence",
       "/tool.walking": "sentence",
-      "/tool.done": "sentence"
+      "/tool.done": "sentence",
+      "/result.art": "sentence"
     },
     "content/ko/_talk/schoolmate-talk.json": {
       "/title": "sentence",
@@ -11468,7 +11548,9 @@
       "/tool.picked": "sentence",
       "/tool.openAria": "label",
       "/tool.out": "sentence",
-      "/tool.noteAria": "label"
+      "/tool.noteAria": "label",
+      "/result.art": "label",
+      "/result.copy": "sentence"
     },
     "content/ko/_v2/board.json": {
       "/board.pairNone": "sentence",
@@ -21205,7 +21287,20 @@
       "/why.same": "sentence",
       "/todo.tag": "label",
       "/join.subject": "label",
-      "/join.and": "label"
+      "/join.and": "label",
+      "/stair.date": "label",
+      "/stair.title.up": "label",
+      "/stair.up": "sentence",
+      "/stair.line.up": "sentence",
+      "/bars.title": "label",
+      "/bars.caution": "label",
+      "/bars.good": "label",
+      "/numbers.title": "label",
+      "/star.title": "label",
+      "/star.fire": "label",
+      "/star.earth": "label",
+      "/star.air": "label",
+      "/star.water": "label"
     },
     "content/ko/_talk/friend-talk.json": {
       "/fold.more": "label",
@@ -21788,7 +21883,11 @@
       "/pair.waitWait.w2": "sentence",
       "/pair.waitWait.w3": "sentence",
       "/differ.waitWait.w2": "sentence",
-      "/differ.waitWait.w3": "sentence"
+      "/differ.waitWait.w3": "sentence",
+      "/feel.myEasy": "sentence",
+      "/pair.tag.goWait": "label",
+      "/why.first": "sentence",
+      "/why.same": "sentence"
     },
     "content/ko/_talk/present-talk.json": {
       "/answer.soon.w4": "sentence",

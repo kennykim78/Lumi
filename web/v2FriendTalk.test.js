@@ -471,7 +471,8 @@ test('friend charts: a sentence that would be false is left out', async () => {
   assert.ok(!blockOf(short.body, 'need').textContent.includes(RESULT()['need.both']));
 });
 test('friend charts: the other four days draw charts and titles only', async () => {
-  const words = RESULT();
+  const raw = RESULT();
+  const words = strictKeys(raw, Object.keys(raw), 'v2FriendTalk: friend-result.ko');
   const days = [['saju', 'chart-saju'], ['numbers', 'chart-numbers'], ['monthYear', 'arrows'], ['star', 'chart-star'], ['star', 'chart-zodiac']];
   for (const [basis, chart] of days) {
     const date = dayWith(basis, d => stays(d) && (basis !== 'star' || starTurn(d) === (chart === 'chart-star')));

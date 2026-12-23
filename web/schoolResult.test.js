@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { FakeNode, walk } from './boardQueueHarness.js';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import { initI18n } from './i18nClient.js';
 import { orderBlocks } from './talkFrame.js';
 import { resultBasis } from './resultBasis.js';
@@ -14,6 +15,8 @@ class Node extends FakeNode {
 }
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const words = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+// The tests read the raw words through this: a missing key throws.
+const read = pack => strictKeys(pack, Object.keys(pack), 'schoolResult test pack');
 // The mock's person and day.
 const person = { birth: '1988-07-02', nickname: '민지' }, when = '2026-12-26';
 
@@ -46,9 +49,9 @@ test('mock day with no result sentences: pictures and app sentences only, nothin
   assert.deepEqual(model.blocks.map(row => row.k), ['answer', 'basis', 'week', 'page']);
   assert.equal(block(model, 'answer').title, '');
   assert.ok(html(block(model, 'answer')).includes('aria-label="책가방 모양 학교 캐릭터"'));
-  assert.equal(block(model, 'basis').title, chartPack['chart.star.title']);
+  assert.equal(block(model, 'basis').title, read(chartPack)['chart.star.title']);
   assert.ok(html(block(model, 'basis')).includes('게자리'));
-  assert.equal(block(model, 'week').title, chartPack['chart.week.title']);
+  assert.equal(block(model, 'week').title, read(chartPack)['chart.week.title']);
   assert.ok(said(block(model, 'week')).includes('27일'));
 });
 
@@ -60,9 +63,9 @@ test('given sentences are drawn in the mock order, one to-do before the fold', a
   };
   const model = schoolResult({ person, when, words: { ...words, 'why.star': 'W', 'zodiac.say': '{name} {animal}' }, chartPack, own });
   assert.deepEqual(orderBlocks(model.blocks, 'gentle').map(row => row.k), ['answer', 'basis', 'week', 'page', 'why', 'todo', 'last']);
-  assert.equal(block(model, 'answer').title, words['answer.title']);
+  assert.equal(block(model, 'answer').title, read(words)['answer.title']);
   assert.ok(said(block(model, 'week')).includes('민지 용'));
-  assert.ok(said(block(model, 'why')).includes(words['unchanged.label']));
+  assert.ok(said(block(model, 'why')).includes(read(words)['unchanged.label']));
   const [todo, fold] = block(model, 'todo').parts;
   assert.equal(todo.className, 'school-todo');
   assert.equal(fold.tag, 'details');

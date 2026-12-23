@@ -211,3 +211,4 @@
 | `0555-lanes-1224.json` | `0555-lanes-1224.mjs` | before/after source hashes and [current, before] blocks for the 12/24 lane commits, plus one loader gap | diff of the lane merges, LF | `0555-lanes-1224.test.mjs` |
 | `0556-copy-mocks-1224.json` | `0556-copy-mocks-1224.mjs` | before/after hashes and the [current, before] exception-list block for sentences drawn in approved mocks | diff of `tools/copy-plain.baseline.json`, LF | `0556-copy-mocks-1224.test.mjs` |
 | `0557-chat-wire-1224.json` | `0557-chat-wire-1224.mjs` | before/after hashes and exact [current, before] blocks for the five chat wirings and the school drawers | diff of the registered files against the commit before the wiring, LF | `0557-chat-wire-1224.test.mjs` |
+| `0558-lane-results-1224.json` | `0558-lane-results-1224.mjs` | before/after hashes and exact [current, before] blocks for the merged result lanes | diff of the registered files against 0af84bf2, LF | `0558-lane-results-1224.test.mjs` |
