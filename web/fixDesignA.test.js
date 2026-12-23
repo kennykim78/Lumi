@@ -178,7 +178,7 @@ test('5-5 설정 생일: 빈칸/미완성/미래/없는 날/국가 하한 전부
   const before = api.length;
   const cases = [['', KO.today.needBirth], ['1990.05', KO.birth.fillAll], ['2027.01.01', KO.birth.future],
     ['1990.02.31', KO.birth.invalidDay.replace('{year}', '1990').replace('{month}', '2').replace('{days}', '28')],
-    ['2020.01.01', KO.onboarding.tooYoung.replace('{age}', '13')], ['2014.08.05', KO.onboarding.tooYoung.replace('{age}', '13')]];
+    ['2020.01.01', KO.onboarding.tooYoung.replace('{age}', '15')], ['2014.08.05', KO.onboarding.tooYoung.replace('{age}', '15')]];
   for (const [i, [value, message]] of cases.entries()) {
     await input.fill(value);
     await save.click();
