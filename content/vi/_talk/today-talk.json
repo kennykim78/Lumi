@@ -119,6 +119,7 @@
   "nobirth.why": "Điểm theo buổi được tính từ ngày sinh. Bạn chưa nhập nên mình để trống.",
   "nobirth.add": "Nhập ngày sinh để xem điểm",
   "nobirth.fine": "Không nhập vẫn xem được kết quả bài và xúc xắc.",
+  "nobirth.scoreTitle": "Điểm trong ngày hôm nay",
   "filled.hello": "Cảm ơn bạn đã nhập ngày sinh. Mình đã điền điểm còn trống. Ba lá bài và xúc xắc vẫn như cũ.",
   "filled.best": "Hôm nay {slot} là tốt nhất với {score} điểm.",
   "filled.chosen": "Buổi bạn chọn, {slot}, được {score} điểm.",

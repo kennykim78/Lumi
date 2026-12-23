@@ -6,7 +6,15 @@ import { readFileSync } from 'node:fs';
 import { todayShell } from './todayShell.js';
 import { talkRules, restoreTalk } from './todayTalk.js';
 import { appendTodayPick, readAction, setScene } from './actionStore.js';
-import { stampOf } from './selfStamp.js';
+import { selfStamp, stampOf } from './selfStamp.js';
+import { setSelfBirthHour } from './identity.js';
+
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+};
 
 const when = '2026-12-23';
 const nobody = { anonId: 'anon-test-1' };
@@ -35,6 +43,18 @@ test('without a birth date every sentence key exists and none speaks of a score'
     }
   }
   assert.equal(restoreTalk({ step: 'result', scoreless: true }, { picks: {} }, null, daily.timeline).scoreless, true);
+});
+
+test('a birth hour saved without a date does not restart the day', () => {
+  const day = '2026-12-24';
+  setScene('today', day, { tool: { id: 'dice', opened: true } }, null, stampOf(nobody, undefined));
+  for (const slot of [1, 4, 6]) appendTodayPick(nobody, day, slot);
+  setSelfBirthHour(9);
+  assert.equal(selfStamp(), stampOf(nobody, undefined));
+  const seen = readAction('today', day); // home reads with the device stamp
+  assert.equal(seen.tool.opened, true);
+  assert.equal(seen.picks.cards.length, 3);
+  assert.deepEqual(readAction('today', day, null, stampOf(nobody, undefined)).picks, seen.picks);
 });
 
 test('a birth date entered later keeps the three cards and the rolled die', () => {

@@ -382,7 +382,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     bubble(copy('filled.hello'), active);
     const box = line('', 'v2-talk__result', 'div');
     const block = line('', 'v2-talk__block', 'div'); block.setAttribute('data-block', 'timeline');
-    block.appendChild(line(t(LABEL_KEYS.timeline), 't-h2', 'h2'));
+    block.appendChild(line(copy('nobirth.scoreTitle'), 't-h2', 'h2'));
     block.appendChild(chart(model));
     const score = slot => daily.timeline.find(item => item.slot === slot).score;
     const words = [copy('filled.best', { slot: slotName(model.best), score: score(model.best) })];
@@ -440,7 +440,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         }
       } else {
         const label = name === 'answer' && !round.topic ?'v2talk.answerDay' : LABEL_KEYS[name];
-        if (label) block.appendChild(line(t(label), 't-h2', 'h2'));
+        if (label) block.appendChild(line(name === 'timeline' && noScore ? copy('nobirth.scoreTitle') : t(label), 't-h2', 'h2'));
         if (name === 'timeline' && noScore) emptyScores(block);
         else if (name === 'timeline') block.appendChild(chart(model));
         else if (name === 'todo') todoList(block, round);

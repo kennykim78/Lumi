@@ -61,9 +61,11 @@ function lunarCell(cal) {
 
 /** 지금 기기의 「나」 도장 — `identity` 가 든 값 그대로(⛔여기서 고르지 않는다). */
 export function selfStamp() {
-  const hour = getSelfBirthHour();
+  const birth = getSelfBirth();
+  // An hour saved without a date changes no result, so it must not drop today's birthless state.
+  const hour = birth ? getSelfBirthHour() : null;
   /* 음력 메타 = 셋째 칸(D-6) — 양력 사용자는 메타가 없어 옛 두 칸 그대로(바이트 동일). */
-  return stampOf({ birth: getSelfBirth(), hour: Number.isInteger(hour) ? hour : undefined }, getSelfBirthCal());
+  return stampOf({ birth, hour: Number.isInteger(hour) ? hour : undefined }, getSelfBirthCal());
 }
 
 /**

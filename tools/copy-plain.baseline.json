@@ -20723,6 +20723,7 @@
       "/filled.chosen": "sentence",
       "/filled.tip": "sentence",
       "/filled.back": "label",
+      "/nobirth.scoreTitle": "label",
       "/opening.good.w2": "sentence",
       "/opening.good.w3": "sentence",
       "/opening.mid.w2": "sentence",

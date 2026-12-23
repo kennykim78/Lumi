@@ -139,6 +139,7 @@
   "filled.chosen": "고르신 {slot} 시간은 {score}점이에요.",
   "filled.tip": "중요한 이야기는 {slot}에 먼저 꺼내 보세요.",
   "filled.back": "앞 화면으로 돌아가기",
+  "nobirth.scoreTitle": "오늘 하루의 점수",
   "tile.people.name": "사람",
   "tile.people.sub": "사람 관계",
   "tile.work.name": "일",

@@ -215,7 +215,9 @@ export function mountOnboarding(container, ctx, handlers = {}) {
     //   양력·음력 고르기 · 음력 달 패널 · 윤달 줄은 calendar 옵션이 있을 때만(표 없는 나라 = 칸 없음).
     picker = mountBirthPicker(container.querySelector('[data-birth-picker="birth"]'), {
       input: birthEl,
-      open: 'collapsible',
+      // The later birth form (it has its own copy) starts with the calendar folded, as in the mock.
+      open: ctx && ctx.copy ? 'auto' : 'collapsible',
+      foldOnDone: !!(ctx && ctx.copy),
       labels: birthPickerLabels(ctx),
       calendar: (ctx && ctx.calendar) || null,
     });
