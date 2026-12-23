@@ -9,7 +9,7 @@ import { generateDaily } from '../engine/fortune.js';
 import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountExamTalk } from './screens/v2-exam-talk.js';
-import { examFace, examSet, faceOf, howKey } from './examTalk.js';
+import { examFace, examSet, faceOf, howKey, examKey } from './examTalk.js';
 import { strictKeys } from '../tools/_strict-keys.mjs';
 
 class Node extends FakeNode {
@@ -94,7 +94,7 @@ test('rolling either way stops on the face of the day, then the result follows t
     press(root, 'meaning');
     assert.equal(root.getAttribute('data-talk-view'), 'result');
     assert.deepEqual(blocks(root), ['answer', 'use', 'why', 'word', 'todo']);
-    for (const key of [howKey('memo', face), 'answer.today', 'why.today', 'rest.today', 'word.big', 'todo.today', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
+    for (const key of [howKey('memo', face), 'answer.today', 'why.today', 'rest.today', 'word.big', 'todo.today', 'fixed']) assert.ok(words(root).includes(pack[examKey(key, when)]), key);
     for (const row of daily.timeline) assert.ok(words(root).includes(pack['slot.score'].replace('{score}', row.score)));
     assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
   }
@@ -108,7 +108,7 @@ test('reading again changes only the worry, never the face', async () => {
   assert.ok(words(root).includes(pack['again.worry'])); assert.ok(words(root).includes(pack[`face.write.${faceOf(face)}.name`]));
   slide(root, 5);
   assert.deepEqual([saved().pick, saved().answers.size, saved().answers.kind, saved().answers.day], [face, 5, 'write', 'week']);
-  assert.ok(words(root).includes(pack['word.big']));
+  assert.ok(words(root).includes(pack[examKey('word.big', when)]));
   // A later visit reopens the result with the same subject face.
   const later = mount();
   assert.equal(later.getAttribute('data-talk-view'), 'result');
@@ -144,5 +144,18 @@ test('the whole conversation stays above the result, also after a reload and a s
   const later = mount();
   assert.deepEqual(said(later), [...first, frame.again, pack['size.5']]);
   const [past] = byCls(later, 'talk__past');
-  assert.ok(words(past).includes(pack['word.small'])); assert.equal(words(past).includes(pack['word.big']), false);
+  assert.ok(words(past).includes(pack[examKey('word.small', when)])); assert.equal(words(past).includes(pack[examKey('word.big', when)]), false);
+});
+
+test('continue after an early see-now asks the unasked questions and keeps the earlier answers', async () => {
+  await env(); const root = mount(); press(root, 'write', 'seeNow', 'talkNow');
+  assert.equal(root.getAttribute('data-talk-view'), 'chat');
+  assert.ok(act(root, 'week'), 'the second question is asked');
+  assert.equal(saved().answers.kind, 'write');
+  assert.ok(act(mount(), 'week'), 'also after a reload');
+  press(root, 'week'); slide(root, 4);
+  assert.equal(saved().pick, face, 'the face of the day is unchanged');
+  press(root, 'meaning');
+  assert.deepEqual(saved().answers, { kind: 'write', day: 'week', size: 4 });
+  assert.equal(act(root, 'talkNow'), undefined, 'nothing is left to ask');
 });

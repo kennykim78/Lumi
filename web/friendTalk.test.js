@@ -61,7 +61,7 @@ test('wording sets take turns by day; six dice jobs are stable for one day and p
     assert.equal(new Set(faces).size, 6); assert.equal(faces[0], friendKey('kind.new.face1', daily.when));
     for (const key of faces) { assert.ok(pack[key], key); seen.add(key); }
   }
-  assert.equal(seen.size, 38);
+  assert.equal(seen.size, 42);
   assert.equal(restoreFriend({ set: 'b' }).set, 'b');
   assert.equal('set' in restoreFriend({ set: 'z' }), false);
   for (const key of Object.keys(pack).filter(key => key.startsWith('b.') && !key.startsWith('b.answer.'))) {
