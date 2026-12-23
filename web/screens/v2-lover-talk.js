@@ -5,6 +5,16 @@ import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
 import { cardBack, cardImage } from '../rc41Cards.js';
 import { text, button } from '../ui/talkQuestions.js';
 import { stampOf } from '../selfStamp.js';
+import { t } from '../i18nClient.js';
+import { dayIndex } from '../../engine/element.js';
+import { isReversed } from '../../engine/tarot2/spread.js';
+import { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';
+import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
+import { givingArrows, stepStair } from '../ui/charts.js';
+import { identities } from '../pairGroupResult.js';
+import { readTalkTone, saveTalkTone } from '../settingsStore.js';
+import { TALK_TONES } from '../todayTalk.js';
+import { Mascot } from '../ui/mascot.js';
 
 const STYLES = `
 .talk-lover { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-width:0; text-align:center; }
@@ -35,15 +45,65 @@ const STYLES = `
   .talk-lover__slot[data-open="true"] img { animation:talk-flip 420ms ease-out both; }
   .talk-lover__slot[data-placed="true"] .v2-step__back { animation:talk-deal 320ms ease-out both; }
 }
+.talk-lover-res { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
+.talk-lover-res__chosen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; justify-items:center; text-align:center; font-size:13px; }
+.talk-lover-res__chosen > div { display:flex; flex-direction:column; gap:4px; width:100%; max-width:132px; min-width:0; }
+.talk-lover-res__chosen img { width:100%; height:auto; aspect-ratio:200/336; object-fit:cover; border-radius:8px; }
+.talk-lover-res img[data-reversed="true"] { transform:rotate(180deg); }
+.talk-lover-res__chosen b { font-size:14px; }
+.talk .talk-lover-res__muted { font-size:12px; color:var(--color-text-muted); }
+.talk .talk-lover-res__tonelab { font-size:13px; text-align:center; color:var(--color-text-muted); }
+.talk-lover-res__tone { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.talk .talk-lover-res__tone button { min-height:48px; padding:4px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); color:var(--color-text); font-size:13px; line-height:1.35; }
+.talk .talk-lover-res__tone button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; outline:none; }
+.talk .talk-lover-res__tone button:focus-visible { outline:2px solid var(--color-primary); }
+.talk-lover-res__scene { display:flex; align-items:center; gap:14px; min-height:168px; padding:8px 4px; }
+.talk-lover-res__face { display:flex; flex:none; align-self:flex-start; margin-top:28px; }
+.talk-lover-res__face svg { width:88px; height:88px; overflow:visible; }
+.talk-lover-res__scene > div:last-child { min-width:0; }
+.talk-lover-res__scene p { font-size:13px; color:var(--color-text-muted); }
+.talk .talk-lover-res__scene h3 { font-size:20px; font-weight:700; line-height:1.45; }
+.talk .talk-lover-res__soft { padding:10px 12px; border-radius:14px; background:var(--color-bg); font-size:14px; color:var(--color-text-muted); }
+.talk-lover-res__sec { display:flex; flex-direction:column; gap:8px; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); font-size:15px; }
+.talk .talk-lover-res__sec h3 { font-size:15px; font-weight:700; line-height:1.5; }
+.talk-lover-res__sec[data-lav] { background:var(--situation-bored); }
+.talk-lover-res__sec[data-todo] { border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
+.talk-lover-res__mean { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:center; }
+.talk-lover-res__mean img { width:44px; height:74px; object-fit:cover; border-radius:6px; }
+.talk .talk-lover-res__mean small { display:block; font-size:13px; color:var(--color-text-muted); }
+.talk .talk-lover-res__tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
+.talk-lover-res__why { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }
+.talk-lover-res__why b { color:var(--color-text); }
+.talk .talk-lover-res__job { font-size:17px; font-weight:700; line-height:1.45; }
+.talk-lover-res summary { display:flex; align-items:center; min-height:48px; cursor:pointer; color:var(--color-primary); font-weight:700; }
+.talk-lover-res details > div { display:flex; flex-direction:column; gap:12px; }
+.talk .talk-lover-res__note { font-size:14px; color:var(--color-text-muted); }
+.talk-lover-res__grade { display:flex; align-items:center; gap:14px; }
+.talk-lover-res__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; background:conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-border) 0); }
+.talk-lover-res__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; font-variant-numeric:tabular-nums; }
+.talk-lover-res .v2-relationship-result__people { display:flex; justify-content:space-around; gap:12px; }
+.talk-lover-res .v2-relationship-result__link { visibility:hidden; }
+.talk-lover-res .v2-relationship-result__zodiac { display:grid; place-items:center; width:76px; height:76px; border-radius:50%; background:var(--situation-party); box-shadow:none; }
+.talk .talk-lover-res__last { text-align:center; font-weight:700; }
+.talk .talk-lover-res__fixed { text-align:center; }
+@media (max-width:339px) {
+  .talk-lover-res { padding:14px 8px; }
+  .talk-lover-res__sec { padding:12px 9px; }
+  .talk-lover-res__scene { gap:10px; }
+  .talk-lover-res__face svg { width:76px; height:76px; }
+  .talk .talk-lover-res__scene h3 { font-size:18px; }
+}
 `;
 
 /**
  * pack = content/ko/_talk/lover-talk.json · frame = content/ko/_talk/frame-talk.json
  * paired = judgeCouple() of the same day, the same judgment as the couple result.
+ * tarot = content/{locale}/_v2/tarot.json (card names and meanings) · labels = { me, them }.
+ * shared = the friend chat pack: chart words the lover result reuses. Without it no chart is drawn.
  * Returns null when no play is offered (vi, or an incomplete pack).
  */
-export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame }) {
-  if (!loverPackReady(pack)) return null;
+export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame, tarot, labels, shared = {} }) {
+  if (!loverPackReady(pack) || !tarot || !labels) return null;
   const copy = (key, values = {}) => {
     if (typeof pack[key] !== 'string') throw new Error(`loverTalk: missing sentence ${key}`);
     return pack[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
@@ -141,23 +201,162 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     }
   }
 
-  function result(answers, pick) {
-    const model = loverModel(answers, pick, paired, when);
-    // Only the first sentence is set large (the frame styles the first paragraph), as in the approved mock.
-    const answer = copy(model.answer), cut = answer.indexOf('. ') + 1;
-    const blocks = [
-      { k: 'answer', title: copy('head.answer'), parts: cut ? [answer.slice(0, cut), answer.slice(cut + 1)] : [answer] },
-      { k: 'pair', title: copy('head.pair'), parts: [copy(`card.${model.me}.me`), copy(`card.${model.you}.you`), copy(model.pair), ...(model.differ ? [copy(model.differ)] : [])] },
-    ];
-    if (model.score !== null) {
-      const ring = text('', 'talk__ring', 'div'); ring.setAttribute('aria-hidden', 'true');
-      ring.style.setProperty?.('--talk-score', String(model.score));
-      ring.appendChild(text(String(model.score), '', 'span'));
-      blocks.push({ k: 'score', title: copy('head.score'), parts: [ring, copy('scoreNote', { score: model.score }), copy('scoreSeed')] });
-    }
-    blocks.push({ k: 'todo', title: copy('head.todo'), parts: model.todo.map(key => copy(key)) });
-    return { why: model.why && copy(model.why), fixed: copy('fixed'), blocks };
+  // Chart words from the friend pack. A nameless partner's label is a placeholder, so no sentence names them.
+  const named = () => labels.them !== t('v2steps.namePlaceholder');
+  const has = (...keys) => named() && keys.every(key => typeof shared[key] === 'string' && shared[key].trim());
+  const say = (key, values = {}) => shared[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+  const el = (cls, children = [], tag = 'div') => {
+    const node = text('', cls, tag); node.append(...children.filter(Boolean)); return node;
+  };
+  const block = (k, title, children, attrs = {}) => {
+    const node = el('talk-lover-res__sec', [text(title, '', 'h3'), ...children], 'section');
+    node.setAttribute('data-talk-block', k);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    return node;
+  };
+  const chart = (kind, title, svg, lines) => {
+    const box = el(''); box.innerHTML = svg;
+    const node = el('talk-lover-res__sec', [text(title, '', 'h3'), box, ...lines.map(line => text(line))], 'section');
+    node.setAttribute('data-lover-block', kind);
+    return node;
+  };
+  const toneOf = band => ['good', 'smooth'].includes(band) ? 'good' : ['caution', 'hard'].includes(band) ? 'caution' : 'normal';
+  // The heart follows the saju value on every day basis. One good side and one caution side is normal.
+  const heartFace = () => {
+    const sides = [paired?.relation?.directional?.aToB, paired?.relation?.directional?.bToA].map(row => toneOf(row?.band));
+    return sides[0] === sides[1] ? sides[0] : 'normal';
+  };
+  // Lover days run three steps after the today basis; the approved page draws the month-and-year day only.
+  const arrowsDay = () => (((dayIndex(when) + 3) % 5) + 5) % 5 === 3;
+  const bands = FLOW_BAND_ORDER.map(band => `step.${band}`);
+  const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;
+  const subject = (name, mine) => resolveParticles(mine
+    ? fillSelfSlot(SELF_SLOT + shared['join.subject'], name) : name + shared['join.subject']);
+
+  // The mock's sides: the partner on the left. `directional.aToB` is what the partner gives me.
+  function arrows() {
+    const { aToB, bToA } = paired?.relation?.directional || {};
+    if (!(aToB || bToA) || !has('arrows.title', 'arrows.label', 'arrows.line', 'join.subject', ...bands)) return null;
+    const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
+      label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });
+    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
+    const feel = aToB?.band === 'good' && bToA?.band === 'caution' ? 'feel.myEasy'
+      : aToB?.band === 'caution' && bToA?.band === 'good' ? 'feel.theirEasy' : null;
+    return chart('arrows', say('arrows.title'),
+      givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }),
+      [say('arrows.line'), ...(feel ? [copy(feel, { them: labels.them })] : [])]);
   }
+  function stair() {
+    const step = paired?.relation?.flowStep;
+    if (!step) return null;
+    const from = FLOW_BAND_ORDER.indexOf(step.from), to = FLOW_BAND_ORDER.indexOf(step.to);
+    // Only the "stays" words are approved, so a day that moves draws no stair.
+    if (from !== to || !has('stair.title', 'stair.stays', 'stair.line.same', ...bands)) return null;
+    const values = { me: labels.me, them: labels.them, step: say(`step.${step.to}`) };
+    const title = say('stair.title', values);
+    return chart('stair', title, stepStair({ stepLabels: bands.map(key => say(key)), from, to, moveLabel: say('stair.stays'), ariaLabel: title }),
+      [say('stair.line.same', values)]);
+  }
+
+  function resultView(answers, pick, controls) {
+    const model = loverModel(answers, pick, paired, when);
+    const cards = [['me', model.me, 'aToB'], ['you', model.you, 'bToA']].map(([side, n, seat]) => {
+      const id = MAJOR_IDS[n], reversed = isReversed(id, seat, when, pairId);
+      const name = tarot[`tarot.${id}.display.name`], way = reversed ? 'rev' : 'up';
+      return { side, id, name, reversed, meaning: tarot[`tarot.${id}.${way}.love`] ?? tarot[`tarot.${id}.${way}.core`] };
+    });
+    const [mine, theirs] = cards;
+    const picture = (card, alt) => cardImage(card.id, alt ? card.name : '', card.reversed);
+
+    const chosen = el('talk-lover-res__chosen', cards.map(card => el('', [
+      text(copy(`tool.${card.side}`)), picture(card, true), text(card.name, '', 'b'),
+      text(t(card.reversed ? 'v2steps.rc41.reversed' : 'v2steps.rc41.upright'), 'talk-lover-res__muted'),
+    ])));
+
+    // The answer set large is the partner's card meaning; today's answer sentences sit under it and in the fold.
+    const answer = copy(model.answer), cut = answer.indexOf('. ') + 1;
+    const first = cut ? answer.slice(0, cut) : answer, rest = cut ? answer.slice(cut + 1) : '';
+    const face = el('talk-lover-res__face', [Mascot({ kind: 'heart', size: 88, face: heartFace() })]);
+    const scene = el('talk-lover-res__scene', [face, el('', [text(copy('head.answer')), text(theirs.meaning, '', 'h3')])], 'section');
+    scene.setAttribute('data-talk-block', 'answer');
+
+    const pairKind = model.pair.split('.')[1];
+    const pair = block('pair', copy('head.pair'), [
+      ...cards.map(card => el('talk-lover-res__mean', [picture(card, false),
+        el('', [text(`${copy(`tool.${card.side}`)}, ${card.name}`, '', 'small'), text(card.meaning)])])),
+      pairKind === 'goWait' ? text(copy('pair.tag.goWait'), 'talk-lover-res__tag', 'span') : null,
+      text(copy(model.pair)),
+      model.differ ? text(copy(model.differ)) : null,
+    ], { 'data-lav': 'true' });
+
+    const charts = arrowsDay() ? [arrows(), stair()].filter(Boolean) : [];
+    // The reason box speaks of the arrows and graphs, so it stands only where they are drawn.
+    const why = charts.length ? el('talk-lover-res__why', [['v2talk.why', 'why.first'], ['v2talk.unchanged', 'why.same']].map(
+      ([label, key]) => el('', [text(`${t(label)}: `, '', 'b'), text(copy(key), '', 'span')], 'p'))) : null;
+
+    const [job, ...more] = model.todo.map(key => copy(key));
+    let will = null, again = null;
+    if (controls) {
+      again = button(frame.again, controls.again, 'again');
+      will = button(controls.will ? frame.willDone : frame.will, () => {
+        const hadFocus = document.activeElement === will;
+        controls.keep(); will.textContent = frame.willDone; will.disabled = true;
+        if (hadFocus) again.focus({ preventScroll: true });
+      }, 'will', 'btn btn--primary');
+      will.disabled = controls.will;
+    }
+    const todo = block('todo', copy('head.todo'), [
+      shared['todo.tag'] ? text(say('todo.tag'), 'talk-lover-res__tag', 'span') : null,
+      text(job, 'talk-lover-res__job'), ...more.map(line => text(line)), will,
+    ], { 'data-todo': 'true' });
+
+    const fold = el('', [], 'details');
+    const score = model.score === null ? null : (() => {
+      const ring = el('talk-lover-res__ring', [text(String(model.score), '', 'strong')]);
+      ring.setAttribute('aria-hidden', 'true'); ring.style.setProperty?.('--talk-score', String(model.score));
+      const people = [[paired.a, labels.me], [paired.b, labels.them]]
+        .map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }));
+      return block('score', copy('head.score'), [
+        el('talk-lover-res__grade', [ring, text(copy('scoreNote', { score: model.score }))]),
+        text(copy('scoreSeed'), 'talk-lover-res__note'), identities(people, { art: true }),
+      ]);
+    })();
+    const folded = (title, children, lav) => {
+      const node = el('talk-lover-res__sec', [text(title, '', 'h3'), ...children], 'section');
+      if (lav) node.setAttribute('data-lav', 'true');
+      return node;
+    };
+    fold.append(text(shared['fold.more'] || copy('head.answer'), '', 'summary'), el('', [
+      folded(copy('head.answer'), [text(first), model.why ? text(copy(model.why), 'talk-lover-res__note') : null]),
+      folded(copy('head.pair'), [text(copy(`card.${model.me}.me`)), text(copy(`card.${model.you}.you`))], true),
+      score,
+    ]));
+
+    let tone = readTalkTone() || TALK_TONES[0];
+    const last = text(frame[`tone.${tone}.last`], 'talk-lover-res__last'); last.setAttribute('aria-live', 'polite');
+    let toneRows = [];
+    if (controls) {
+      const group = el('talk-lover-res__tone');
+      group.setAttribute('role', 'group'); group.setAttribute('aria-label', frame.toneQuestion);
+      const choices = TALK_TONES.map(value => {
+        const choice = button(frame[`tone.${value}.label`], () => {
+          tone = value; saveTalkTone(value);
+          choices.forEach((other, i) => other.setAttribute('aria-pressed', String(TALK_TONES[i] === tone)));
+          last.textContent = frame[`tone.${tone}.last`];
+        }, `tone-${value}`);
+        choice.setAttribute('aria-pressed', String(value === tone)); group.appendChild(choice);
+        return choice;
+      });
+      toneRows = [text(frame.toneQuestion, 'talk-lover-res__tonelab'), group];
+    }
+
+    return styled(el('talk-lover-res', [
+      chosen, ...toneRows, scene, rest ? text(rest, 'talk-lover-res__soft') : null,
+      ...charts, pair, why, todo, fold, last, text(copy('fixed'), 'talk-lover-res__note talk-lover-res__fixed'), again,
+    ]));
+  }
+
+  const result = (answers, pick, controls) => ({ node: resultView(answers, pick, controls) });
 
   const options = (step, values, label) => values.map(value => ({ value, label: label(value) }));
   const steps = [

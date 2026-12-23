@@ -217,8 +217,10 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
       past: [...(state.past || []), state.answers], answers: { ...state.answers, [step.id]: value } }, control, true));
   }
   function result() {
-    const model = play.result(state.answers, state.pick);
-    // A result drawn whole (model.node) holds its own picture and has no tone, "will" or "again" row.
+    // A play that draws the whole result can put these rows where its design has them.
+    const model = play.result(state.answers, state.pick, { will: state.will,
+      keep: () => { state = { ...state, will: true }; save(); }, again: () => update({ view: 'again' }) });
+    // A result drawn whole (model.node) holds its own picture; the frame adds no tone, "will" or "again" row.
     if (!model.node) act.appendChild(top(state.pick));
     // Left early with "see now": the same way back as the friend chat result.
     if (!state.past && state.at < play.steps.length) {

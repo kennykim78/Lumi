@@ -9,6 +9,8 @@ import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { loverDeck } from './loverTalk.js';
 import { mountLoverTalk } from './screens/v2-lover-talk.js';
+import { judgeCouple } from './screens/v2-couple-steps.js';
+import { dayIndex } from '../engine/element.js';
 import { strictKeys } from '../tools/_strict-keys.mjs';
 
 class Node extends FakeNode {
@@ -43,12 +45,56 @@ async function env(locale = 'ko') {
   _resetMemory();
   await initI18n(locale);
 }
-const mount = () => mountLoverTalk({ body: new Node('div'), person, when, pairId, paired: null, pack, frame });
+const tarot = disk('content/ko/_v2/tarot.json');
+const shared = { ...disk('content/ko/_talk/friend-result.json'), ...disk('content/ko/_talk/friend-talk.json') };
+const labels = { me: '나', them: '준호' };
+const extra = { tarot, labels, shared };
+const mount = (more = {}) => mountLoverTalk({ body: new Node('div'), person, when, pairId, paired: null, pack, frame, ...extra, ...more });
 const press = (root, ...ids) => { for (const id of ids) { const node = act(root, id); assert.ok(node, id); node.click(); } };
 
 test('Vietnamese screens and incomplete packs get no play and save nothing', async () => {
   await env('vi'); assert.equal(mount(), null); assert.equal(saved(), undefined);
-  await env(); assert.equal(mountLoverTalk({ body: new Node('div'), person, when, pairId, paired: null, pack: {}, frame }), null);
+  await env(); assert.equal(mount({ pack: {} }), null);
+});
+
+// The approved sample: partner to me is good, me to partner is caution, and the step stays on caution.
+const judged = date => judgeCouple({ birth: '1988-07-02' }, { birth: '1995-11-23' }, date);
+const marked = (root, kind) => walk(root).filter(node => node.getAttribute('data-lover-block') === kind).length;
+const toResult = root => press(root, 'heart', 'skip', 'toolSkip', 'flip-me', 'flip-you', 'meaning');
+
+test('the month-and-year day draws arrows, the stair and the reason; other days draw none of them', async () => {
+  const day = date => (((dayIndex(date) + 3) % 5) + 5) % 5;
+  const chartDay = '2026-12-26';
+  assert.equal(day(chartDay), 3);
+  await env();
+  const root = mount({ when: chartDay, paired: judged(chartDay) }); toResult(root);
+  assert.deepEqual([marked(root, 'arrows'), marked(root, 'stair')], [1, 1]);
+  assert.ok(words(root).includes(pack['why.first']));
+  assert.ok(words(root).includes(pack['feel.myEasy'].replaceAll('{them}', labels.them)));
+  assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
+  _resetMemory();
+  const other = mount({ when: '2026-12-27', paired: judged('2026-12-27') }); toResult(other);
+  assert.deepEqual([marked(other, 'arrows'), marked(other, 'stair')], [0, 0]);
+  assert.ok(!words(other).includes(pack['why.first']));
+});
+
+test('a nameless partner gets no sentence with a name in it', async () => {
+  await env();
+  const root = mount({ when: '2026-12-26', paired: judged('2026-12-26'), labels: { me: '나', them: t('v2steps.namePlaceholder') } });
+  toResult(root);
+  assert.deepEqual([marked(root, 'arrows'), marked(root, 'stair')], [0, 0]);
+});
+
+test('tone changes only the last line, and the will button stays pressed after a reload', async () => {
+  await env(); const root = mount(); toResult(root);
+  press(root, 'tone-short');
+  assert.ok(words(root).includes(frame['tone.short.last']));
+  assert.ok(!words(root).includes(frame['tone.gentle.last']));
+  press(root, 'will');
+  assert.equal(act(root, 'will').disabled, true);
+  const again = mount();
+  assert.equal(act(again, 'will').disabled, true);
+  assert.ok(words(again).includes(frame.willDone));
 });
 
 test('two questions, two cards out of seven, flipped in order, then the result', async () => {
