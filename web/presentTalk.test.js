@@ -147,20 +147,22 @@ test('plan example 2: its answers give its sentences', () => {
 test('the copy check excuses only the recorded sentences, the three plan sentences Kenny had put in among them', () => {
   const { exceptions, lexicon } = loadBaseline();
   const file = 'content/ko/_talk/present-talk.json';
-  const plan = exceptions.filter(e => e.file === file);
+  const planSource = 'Kenny 12/23 16:58 「기획 그대로 넣기」';
+  const plan = exceptions.filter(e => e.file === file && e.source === planSource);
   assert.deepEqual(plan.map(e => [e.file, e.key, e.rule, e.text]), [
     [file, '/slip.4.use', 'length', pack['slip.4.use']],
     [file, '/best.pm', 'metaphor', pack['best.pm']],
     [file, '/rest.ready', 'length', pack['rest.ready']],
   ]);
-  for (const e of plan) assert.equal(e.source, 'Kenny 12/23 16:58 「기획 그대로 넣기」');
   // Every other exception is listed one by one with the record it rests on; a new one has to be added here too.
   const mock = 'Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations';
   const drawn = 'Drawn in approved-mocks 2200_result-today.html; Kenny 12/23 23:2x item 2';
   const stage6 = 'Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock';
   const week = 'Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock';
   const air = 'Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock';
-  assert.deepEqual(exceptions.filter(e => e.file !== file).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]), [
+  assert.deepEqual(exceptions.filter(e => !plan.includes(e)).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]), [
+    ['present-talk.json', '/chart.week.say', 'length', week],
+    ['present-talk.json', '/chart.star.air', 'metaphor', air],
     ['friend-result.json', '/result.big', 'metaphor', mock],
     ['friend-result.json', '/need.title', 'metaphor', mock],
     ['friend-result.json', '/need.both', 'metaphor', mock],

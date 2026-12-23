@@ -38,6 +38,11 @@ const act = (root, id) => walk(root).find(node => node.getAttribute('data-talk-a
 const words = root => walk(root).filter(node => node.tag !== 'style').map(node => node._text).join('\n');
 const blocks = root => walk(root).map(node => node.getAttribute('data-talk-block')).filter(Boolean);
 
+// The company card: the preparation steps are drawn for slip 2 only.
+const cardBlocks = slip => ['answer', ...(slip === 2 ? ['prep'] : []), 'why', 'todo', 'fold'];
+const slip2Day = () => Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10))
+  .find(day => daySticks(person.birth, day).includes(2));
+
 async function env(locale = 'ko') {
   installEnv();
   document.createElement = tag => new Node(tag);
@@ -71,10 +76,44 @@ test('four questions, three shakes, a stick, then the result', async () => {
   assert.equal(saved().pick, first);
   press(root, 'meaning');
   assert.equal(root.getAttribute('data-talk-view'), 'result');
-  assert.deepEqual(blocks(root), ['answer', 'why', 'word', 'use', 'todo']);
-  for (const key of ['word.ask.boss', `slip.${first}.use`,'todo.later', 'why.am', 'fixed']) assert.ok(words(root).includes(pack[presentKey(key, when)]), key);
-  for (const row of daily.timeline) assert.ok(words(root).includes(pack['slot.score'].replace('{score}', row.score)));
+  assert.deepEqual(blocks(root), cardBlocks(first));
+  for (const key of ['word.ask.boss', `slip.${first}.use`, 'todo.later', 'fixed']) assert.ok(words(root).includes(pack[presentKey(key, when)]), key);
   assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
+});
+
+test('the result has no time chart and keeps the worry in the fold', async () => {
+  await env(); const root = mount();
+  press(root, 'boss', 'stuck', 'pm', 'yes', 'toolSkip', `slip-${first}`, 'meaning');
+  for (const row of daily.timeline) assert.ok(!words(root).includes(pack['slot.score'].replace('{score}', row.score)));
+  for (const key of ['head.why', 'scoreSeed']) assert.ok(!words(root).includes(pack[key]), key);
+  const [fold] = walk(root).filter(node => node.getAttribute('data-talk-block') === 'fold');
+  for (const key of ['head.use', `slip.${first}.use`, 'head.word', 'word.stuck.boss']) assert.ok(words(fold).includes(pack[presentKey(key, when)]), key);
+  assert.deepEqual(walk(root).map(node => node.getAttribute('data-chart')).filter(Boolean).slice(-1), ['week']);
+});
+
+test('slip 2 has the three drawn steps, one step when the talk is in ten minutes', async () => {
+  const day = slip2Day(), today = generateDaily({ ...person, mode: 'general' }, day, fortune);
+  for (const [time, steps] of [['pm', 3], ['soon', 1]]) {
+    await env();
+    const root = mountPresentTalk({ body: new Node('div'), person, when: day, daily: today, pack, frame });
+    press(root, 'boss', 'stuck', time, 'yes', 'toolSkip', 'slip-2', 'meaning');
+    const [prep] = walk(root).filter(node => node.getAttribute('data-talk-block') === 'prep');
+    const [list] = walk(prep).filter(node => node.innerHTML);
+    assert.equal(list.innerHTML.match(/<li /g).length, steps, time);
+    assert.ok(words(prep).includes(pack['prep.2.note']));
+    if (time === 'soon') assert.ok(words(root).includes(pack['slip.2.quick']));
+  }
+});
+
+test('without a birth date the answer and the to-do still show', async () => {
+  await env();
+  const day = slip2Day();
+  const root = mountPresentTalk({ body: new Node('div'), person: {}, when: day, daily, pack, frame });
+  press(root, 'boss', 'stuck', 'pm', 'yes', 'toolSkip');
+  const stick = walk(root).find(node => node.getAttribute('data-talk-action')?.startsWith('slip-'));
+  stick.click(); press(root, 'meaning');
+  assert.ok(words(root).includes(pack[presentKey('answer.pm', day)]));
+  assert.ok(blocks(root).includes('todo'));
 });
 
 test('the fourth question is the only one that can be skipped, and resume keeps the place', async () => {
@@ -86,7 +125,7 @@ test('the fourth question is the only one that can be skipped, and resume keeps 
   press(again, 'soon'); assert.ok(act(again, 'skip'));
 });
 
-test('tone sits above the text it changes and reorders it; will is kept', async () => {
+test('tone sits above the text it changes and reorders it', async () => {
   await env(); const root = mount();
   press(root, 'seeNow');
   const ids = walk(root).map(node => node.getAttribute('data-talk-action') || node.getAttribute('data-talk-block')).filter(Boolean);
@@ -94,12 +133,7 @@ test('tone sits above the text it changes and reorders it; will is kept', async 
   press(root, 'tone-short');
   assert.equal(act(root, 'tone-short').getAttribute('aria-pressed'), 'true');
   assert.equal(blocks(root)[1], 'todo'); assert.ok(words(root).includes(frame['tone.short.last']));
-  act(root, 'will').focus();
-  press(root, 'will');
-  assert.equal(act(root, 'will').textContent, frame.willDone); assert.equal(saved().will, true);
-  // The pressed button is now disabled: keyboard focus moves on instead of dropping to the page.
-  assert.equal(document.activeElement, act(root, 'again'));
-});
+  });
 
 test('reading again changes only the worry, never the slip', async () => {
   await env(); const root = mount();
@@ -188,8 +222,7 @@ test('plan example 2 reaches slip 4 and the afternoon result', async () => {
   const root = mountPresentTalk({ body: new Node('div'), person, when: day, daily: today, pack, frame });
   press(root, 'boss', 'ask', 'pm', 'yes', 'jar', 'jar', 'jar', 'slip-4', 'meaning');
   assert.equal(root.getAttribute('data-talk-view'), 'result');
-  assert.deepEqual(blocks(root), ['answer', 'why', 'word', 'use', 'todo']);
-  const keys = ['opening.mid', 'answer.pm', 'why.pm', 'best.pm', 'rest.ready',
-    'word.ask.lead', 'word.ask.boss', 'word.ask.close', 'slip.4.text', 'slip.4.use', 'todo.later'];
+  assert.deepEqual(blocks(root), cardBlocks(4));
+  const keys = ['opening.mid', 'word.ask.lead', 'word.ask.boss', 'word.ask.close', 'slip.4.text', 'slip.4.use', 'todo.later'];
   for (const key of keys) assert.ok(words(root).includes(pack[presentKey(key, day)]), key);
 });
