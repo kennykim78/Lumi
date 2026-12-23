@@ -40,8 +40,12 @@
     },
     "tools/copy-plain.baseline.json": {
       "before": "db96a12ec3c7b166b6cb6e1e7268d2e7700a09bb58813defcf98a4eab567a51a",
-      "after": "44714aa76406ea01adaf051478cc88d59fed09824f6b746e692d45229debcbcc",
+      "after": "327e8772c5af70f59d4e4537a1ae616965eea1662999edd94a9c4b117a1f66e8",
       "reverse": [
+        [
+          "      \"/tool.skip\": \"sentence\",\n      \"/tool.toResult\": \"sentence\",\n      \"/fold.more\": \"label\",\n",
+          "      \"/tool.skip\": \"sentence\",\n      \"/fold.more\": \"label\",\n"
+        ],
         [
           "    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.go.1\", \"rule\": \"ending\", \"text\": \"오랜만에 인사하고 싶었어.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.go.2\", \"rule\": \"ending\", \"text\": \"이번 숙제 어디까지인지 알려 줄 수 있어?\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.wait.0\", \"rule\": \"ending\", \"text\": \"안녕, 오늘 하루 잘 보내.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.wait.1\", \"rule\": \"ending\", \"text\": \"이야기하고 싶을 때 말해 줘.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.wait.2\", \"rule\": \"ending\", \"text\": \"천천히 대답해도 괜찮아.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/decide-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/focus-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/collab-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/coworker-talk.json\", \"key\": \"/result.big\", \"rule\": \"metaphor\", \"text\": \"서로에게 필요한 기운을 두 사람이 가지고 있어요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/friend-result.json\", \"key\": \"/star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/feel.myEasy\", \"rule\": \"length\", \"text\": \"나는 {them} 님을 편하게 느낄 수 있어요. {them} 님은 나를 조금 조심스럽게 느낄 수 있어요.\", \"source\": \"Drawn in approved-mocks 0040_result-lover.html (drawn names as {them}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/why.first\", \"rule\": \"metaphor\", \"text\": \"오늘은 서로에게 주는 기운을 먼저 보는 날이에요.\", \"source\": \"Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/today-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"}\n  ],\n  \"strict\": [\n    {\n      \"file\": \"content/ko/_v2/step.json\",\n",
           "    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.go.1\", \"rule\": \"ending\", \"text\": \"오랜만에 인사하고 싶었어.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.go.2\", \"rule\": \"ending\", \"text\": \"이번 숙제 어디까지인지 알려 줄 수 있어?\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.wait.0\", \"rule\": \"ending\", \"text\": \"안녕, 오늘 하루 잘 보내.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.wait.1\", \"rule\": \"ending\", \"text\": \"이야기하고 싶을 때 말해 줘.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/schoolmate-talk.json\", \"key\": \"/note.far.wait.2\", \"rule\": \"ending\", \"text\": \"천천히 대답해도 괜찮아.\", \"source\": \"Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/today-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"}\n  ],\n  \"strict\": [\n    {\n      \"file\": \"content/ko/_v2/step.json\",\n"
@@ -118,8 +122,44 @@
     },
     "web/screens/v2-collab-talk.js": {
       "before": "e4d45c34287d5232de48e89047bab134bb9e86c208fd4c241efa77105606d599",
-      "after": "9886cdf2ead99dc9df4b26a209643eb834664d14329da3d0373cd0b4bbc14fea",
+      "after": "3375b232067c954dd2509e7b49057a3362073ada7e2da0da5fcea0c769d97db8",
       "reverse": [
+        [
+          "import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';\nimport { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';\nimport { WORRIES, FACES, nearness, faceKey, dayDice, collabPackReady } from '../collabTalk.js';\n",
+          "import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';\nimport { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';\nimport { WORRIES, FACES, nearness, faceKey, dayDice, collabPackReady } from '../collabTalk.js';\n"
+        ],
+        [
+          ".talk-dice__pair .talk-die[data-kept] i { width:14px; height:14px; }\n.talk-dice__result b { font-weight:600; font-size:16px; }\n@media (prefers-reduced-motion:no-preference) { .talk-dice__pair .talk-die:not([data-kept]) { animation:art-rock 4s ease-in-out infinite; } }\n@media (max-width:300px) {\n",
+          ".talk-dice__pair .talk-die[data-kept] i { width:14px; height:14px; }\n.talk-dice__result b { font-weight:600; }\n@media (max-width:300px) {\n"
+        ],
+        [
+          "  // The frame saves each answer before it paints the tool.\n  const talk = () => readAction('work', when, null, self).progress?.talk?.collab;\n  const method = (n, what = talk()?.answers?.what) => copy(faceKey(what, n));\n  const dice = dayDice(self, when);\n",
+          "  // The frame saves each answer before it paints the tool.\n  const method = n => copy(faceKey(readAction('work', when, null, self).progress?.talk?.collab?.answers?.what, n));\n  const dice = dayDice(self, when);\n"
+        ],
+        [
+          "    const box = text('', 'talk-dice__kept', 'div'); box.setAttribute('role', 'img');\n    // In the conversation above a result, the method is the one of the first round's worry.\n    const face = method(n, talk()?.past?.[0]?.what);\n    box.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face }));\n    box.append(rock(dieArt(n)), text(face, '', 'b'));\n    return box;\n",
+          "    const box = text('', 'talk-dice__kept', 'div'); box.setAttribute('role', 'img');\n    box.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n) }));\n    box.append(rock(dieArt(n)), text(method(n), '', 'b'));\n    return box;\n"
+        ],
+        [
+          "  /** Both dice of the day with the kept one large, and its method under them. */\n  function resultArt(n, what) {\n    const art = text('', 'talk-dice__result', 'div'); art.setAttribute('role', 'img');\n    art.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n, what) }));\n    const pair = text('', 'talk-dice__pair', 'div');\n    // The kept die always comes first.\n    for (const face of [n, ...dice.filter(other => other !== n)]) {\n      const die = dieArt(face);\n",
+          "  /** Both dice of the day with the kept one large, and its method under them. */\n  function resultArt(n) {\n    const art = text('', 'talk-dice__result', 'div'); art.setAttribute('role', 'img');\n    art.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n) }));\n    const pair = text('', 'talk-dice__pair', 'div');\n    for (const face of dice) {\n      const die = dieArt(face);\n"
+        ],
+        [
+          "    }\n    art.append(pair, text(method(n, what), '', 'b'));\n    return art;\n",
+          "    }\n    art.append(pair, text(method(n), '', 'b'));\n    return art;\n"
+        ],
+        [
+          "\n  function result(answers, n) {\n    day ??= workDay(person, when);\n",
+          "\n  function result(answers, n, controls) {\n    day ??= workDay(person, when);\n"
+        ],
+        [
+          "    const job = written ? say('result.todo.job') : null;\n    const card = workResultCard({ say: words, day, art: resultArt(n, answers.what),\n      topic: sides ? resultSection(say('result.duo.title'), [sides]) : null,\n",
+          "    const job = written ? say('result.todo.job') : null;\n    const card = workResultCard({ say: words, day, art: resultArt(n),\n      topic: sides ? resultSection(say('result.duo.title'), [sides]) : null,\n"
+        ],
+        [
+          "    addCopy(card, say('result.todo.button'), job);\n    return { controls: true, node: card };\n  }\n",
+          "    addCopy(card, say('result.todo.button'), job);\n    addAgain(card, frame.again, controls?.again);\n    return { node: card };\n  }\n"
+        ],
         [
           "// Collaboration chat: how close the two are, what is in the way, then two dice are rolled and one is kept\n// (stage 6 mock 2026-12-23 22:03, diceTool). The result is the company card of the 2026-12-24 00:40 mock\n// (ui/workResultBlocks.js).\n// mountCollabTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null\n",
           "// Collaboration chat: how close the two are, what is in the way, then two dice are rolled and one is kept\n// (stage 6 mock 2026-12-23 22:03, diceTool). It ends at the kept die: the result screen is not approved.\n// mountCollabTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null\n"
@@ -162,8 +202,16 @@
     },
     "web/screens/v2-friend-talk.js": {
       "before": "19210c306a07e053fa123ab7dce7b9f3efda63be72e286d8ecae9ffdb20fb838",
-      "after": "75ab80955c7786d629c0a2568b9b8853f69b1c215f609957582b7a695f3692bb",
+      "after": "c7e8bc0754cdac0ad7534b1ec22757fb87075f72f67877674c5a3cbf6d5a3b29",
       "reverse": [
+        [
+          "import { copyToClipboard } from '../ui/ActionMentCard.js';\nimport { ART_ROCK } from '../ui/talkQuestions.js';\n\n// Frame and look follow the approved mock (2026-12-21_mock-friend.html); all colors use existing tokens.\nconst STYLES = `${ART_ROCK}\n.v2-friend-talk { --ft-pick:color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }\n",
+          "import { copyToClipboard } from '../ui/ActionMentCard.js';\n\n// Frame and look follow the approved mock (2026-12-21_mock-friend.html); all colors use existing tokens.\nconst STYLES = `\n.v2-friend-talk { --ft-pick:color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); display:flex; flex-direction:column; min-width:0; margin:calc(-1 * var(--space-xl, 0px)); background:var(--color-bg); color:var(--color-text); font-size:16px; overflow-wrap:anywhere; word-break:keep-all; }\n"
+        ],
+        [
+          ".v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }\n.v2-friend-talk .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }\n@media (prefers-reduced-motion:no-preference) { .v2-friend-talk__result .v2-friend-talk__pip, .v2-friend-talk .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }\n/* The mock leaves the middle column between the two zodiacs empty. */\n",
+          ".v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }\n.v2-friend-talk .v2-relationship-result__person > .t-label { font-weight:400; }\n/* The mock leaves the middle column between the two zodiacs empty. */\n"
+        ],
         [
           ".v2-friend-talk .v2-relationship-result__person > .t-label { font-weight:400; }\n/* The mock leaves the middle column between the two zodiacs empty. */\n.v2-friend-talk .v2-relationship-result__people { gap:0; }\n.v2-friend-talk .v2-relationship-result__link { visibility:hidden; }\n.v2-friend-talk__wheels { display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; }\n",
           ".v2-friend-talk .v2-relationship-result__person > .t-label { font-weight:400; }\n.v2-friend-talk__wheels { display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; }\n"
@@ -216,8 +264,28 @@
     },
     "web/screens/v2-lover-talk.js": {
       "before": "4e30dddaf31f2845a388dbd463597c5664dc2527599483c2245a5c2b2f3669a7",
-      "after": "f5525d829c9b61246e7a6c9b0ff8a1680ba2df9921d2c9558379a19f9717b66b",
+      "after": "294b67e253e23260799a19d18d68c9863638e735de8c9f410bf427f333425c9c",
       "reverse": [
+        [
+          "import { cardBack, cardImage } from '../rc41Cards.js';\nimport { text, button, ART_ROCK } from '../ui/talkQuestions.js';\nimport { stampOf } from '../selfStamp.js';\n",
+          "import { cardBack, cardImage } from '../rc41Cards.js';\nimport { text, button } from '../ui/talkQuestions.js';\nimport { stampOf } from '../selfStamp.js';\n"
+        ],
+        [
+          "\nconst STYLES = `${ART_ROCK}\n.talk-lover { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-width:0; text-align:center; }\n",
+          "\nconst STYLES = `\n.talk-lover { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-width:0; text-align:center; }\n"
+        ],
+        [
+          ".talk-lover-res__tone { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }\n.talk .talk-lover-res__tone button { min-height:44px; padding:4px; border:1px solid var(--color-border); border-radius:22px; background:var(--color-surface); color:var(--color-text); font-size:13px; font-weight:400; line-height:1.35; }\n.talk .talk-lover-res__tone button[aria-pressed=\"true\"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; outline:none; }\n",
+          ".talk-lover-res__tone { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }\n.talk .talk-lover-res__tone button { min-height:44px; padding:4px; border:1px solid var(--color-border); border-radius:22px; background:var(--color-surface); color:var(--color-text); font-size:13px; line-height:1.35; }\n.talk .talk-lover-res__tone button[aria-pressed=\"true\"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; outline:none; }\n"
+        ],
+        [
+          ".talk .talk-lover-res__job { font-size:17px; font-weight:700; line-height:1.45; }\n.talk-lover-res summary { display:flex; align-items:center; min-height:44px; font-size:16px; cursor:pointer; color:var(--color-primary); font-weight:700; }\n.talk-lover-res details > div { display:flex; flex-direction:column; gap:12px; }\n",
+          ".talk .talk-lover-res__job { font-size:17px; font-weight:700; line-height:1.45; }\n.talk-lover-res summary { display:flex; align-items:center; min-height:48px; cursor:pointer; color:var(--color-primary); font-weight:700; }\n.talk-lover-res details > div { display:flex; flex-direction:column; gap:12px; }\n"
+        ],
+        [
+          ".talk-lover-res .v2-relationship-result__zodiac { display:grid; place-items:center; width:76px; height:76px; border-radius:50%; background:var(--situation-party); box-shadow:none; }\n.talk .talk-lover-res__last { text-align:center; font-size:16px; font-weight:700; }\n.talk .talk-lover-res [data-talk-action=\"again\"] { font-size:16px; }\n.talk .talk-lover-res__sec .btn--primary { font-weight:700; }\n.talk-lover-res .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }\n@media (prefers-reduced-motion:no-preference) { .talk-lover-res__chosen img, .talk-lover-res__mean img, .talk-lover-res .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }\n.talk .talk-lover-res__fixed { text-align:center; }\n",
+          ".talk-lover-res .v2-relationship-result__zodiac { display:grid; place-items:center; width:76px; height:76px; border-radius:50%; background:var(--situation-party); box-shadow:none; }\n.talk .talk-lover-res__last { text-align:center; font-weight:700; }\n.talk .talk-lover-res__fixed { text-align:center; }\n"
+        ],
         [
           "import { stampOf } from '../selfStamp.js';\nimport { t } from '../i18nClient.js';\nimport { dayIndex } from '../../engine/element.js';\nimport { isReversed } from '../../engine/tarot2/spread.js';\nimport { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';\nimport { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';\nimport { givingArrows, stepStair } from '../ui/charts.js';\nimport { identities } from '../pairGroupResult.js';\nimport { readTalkTone, saveTalkTone } from '../settingsStore.js';\nimport { TALK_TONES } from '../todayTalk.js';\nimport { Mascot } from '../ui/mascot.js';\n\n",
           "import { stampOf } from '../selfStamp.js';\n\n"
@@ -238,8 +306,12 @@
     },
     "web/screens/v2-today-talk.js": {
       "before": "0d71234a81a3200a64ed4bed62039b21a0a049d918951827590d94e922cfe7f3",
-      "after": "d68bba09034f7e383571abd46925c8387949953d93b8aa191d2e82e1565f0d17",
+      "after": "2544f90879065ad69cd43056d316bed484c286e20241fb2644494e7e681509df",
       "reverse": [
+        [
+          ".v2-talk__cards img[data-reversed=\"true\"] { transform:rotate(180deg); }\n@media (prefers-reduced-motion:no-preference) { .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; } }\n.v2-talk__cards p { font-size:13px; line-height:1.4; }\n",
+          ".v2-talk__cards img[data-reversed=\"true\"] { transform:rotate(180deg); }\n.v2-talk__cards p { font-size:13px; line-height:1.4; }\n"
+        ],
         [
           "    numbers: (data, title) => has('chart.numbers.mark')\n      ? nineCells({ people: [{ value: data.number, label: copy('chart.numbers.mark') }], ariaLabel: `${title}. ${copy('chart.numbers.mark')} ${data.number}` }) : '',\n    star: (data, title) => {\n      const names = words(STAR_IDS.map(id => `chart.star.${id}`));\n      return names ? starCells({ names: Object.fromEntries(STAR_IDS.map((id, i) => [id, names[i]])), ariaLabel: `${title}. ${t(`sign.${data.sign}`)}`,\n        marks: [{ element: data.signElement, lines: [t(`sign.${data.sign}`)] }] }) : '';\n",
           "    numbers: (data, title) => has('chart.numbers.mark')\n      ? nineCells({ people: [{ value: data.number, label: copy('chart.numbers.mark') }], ariaLabel: title }) : '',\n    star: (data, title) => {\n      const names = words(STAR_IDS.map(id => `chart.star.${id}`));\n      return names ? starCells({ names: Object.fromEntries(STAR_IDS.map((id, i) => [id, names[i]])), ariaLabel: title,\n        marks: [{ element: data.signElement, lines: [t(`sign.${data.sign}`)] }] }) : '';\n"
