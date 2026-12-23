@@ -52,7 +52,7 @@ test('Vietnamese screens get no play', async () => {
   assert.equal(mount(), null);
 });
 
-test('two questions, a size, the turn, then the glass stays and there is no result', async t => {
+test('two questions, a size, the turn, then the glass stays with the meaning button', async t => {
   await env(); const root = mount();
   press(root, '25', 'phone');
   assert.ok(words(root).includes(pack['tool.question']));
@@ -67,7 +67,7 @@ test('two questions, a size, the turn, then the glass stays and there is no resu
   assert.equal(saved().pick, 25);
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes('25분 동안 할 일을 골라 두었어요.'));
-    assert.equal(act(node, 'meaning'), undefined);
+    assert.ok(act(node, 'meaning'));
     assert.equal(act(node, 'glass'), undefined);
   }
 });
@@ -77,4 +77,34 @@ test('skipping the turn takes the middle size of the time there is', async () =>
   press(root, '60', 'paper', 'toolSkip');
   assert.equal(saved().pick, 30);
   assert.ok(words(root).includes('30분 동안 할 일을 골라 두었어요.'));
+});
+
+const result = async (t, time, thing, size) => {
+  await env();
+  const root = mountFocusTalk({ body: new Node('div'), person: { birth: '1970-02-06', hour: 10 }, when: '2026-12-24', pack, frame });
+  press(root, time, thing, `size-${size}`);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  press(root, 'glass');
+  await settle(4000, t);
+  press(root, 'meaning');
+  return root;
+};
+
+test('25 minutes, the middle glass and the phone give the result of the mock', async t => {
+  const root = await result(t, '25', 'phone', 1);
+  for (const key of ['result.answer.caution', 'result.plan.25.15.title', 'result.plan.25.15.note',
+    'result.todo.phone.job', 'result.fold.time.25', 'result.fold.thing.phone']) assert.ok(words(root).includes(pack[key]), key);
+  const cells = walk(root).filter(node => node.getAttribute('data-full') != null);
+  assert.deepEqual(cells.map(node => node.getAttribute('data-full')), ['true', 'true', 'true', 'false', 'false']);
+  const start = act(root, 'planStart');
+  start.click();
+  assert.equal(start.disabled, true);
+});
+
+test('another time has no five cells and no unwritten sentences', async t => {
+  const root = await result(t, '60', 'paper', 0);
+  assert.equal(act(root, 'planStart'), undefined);
+  assert.ok(!words(root).includes(pack['result.todo.phone.job']));
+  assert.ok(!words(root).includes(pack['result.fold.title']));
+  assert.ok(words(root).includes('15분 모래시계'));
 });

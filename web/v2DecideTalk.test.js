@@ -50,7 +50,7 @@ test('Vietnamese screens get no play', async () => {
   assert.equal(mount(), null);
 });
 
-test('two questions, an envelope, the seal, then the card stays and there is no result', async t => {
+test('two questions, an envelope, the seal, then the card stays and the meaning button opens the result', async t => {
   await env(); const root = mount();
   press(root, 'week', 'money');
   assert.equal(saved().answers.why, undefined, 'a word in the blank is not an answer before OK');
@@ -68,7 +68,7 @@ test('two questions, an envelope, the seal, then the card stays and there is no 
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes(pack['card.money.1']));
     assert.ok(words(node).includes('두 번째 봉투에서 카드가 나왔어요.'));
-    assert.equal(act(node, 'meaning'), undefined);
+    assert.ok(act(node, 'meaning'));
   }
 });
 
@@ -80,4 +80,53 @@ test('"choose for me" opens the first envelope with no more presses', async t =>
   await settle(1600, t);
   assert.equal(saved().pick, 0);
   assert.ok(words(root).includes(pack['card.person.0']));
+});
+
+// 1970-02-06 has the values drawn in the result mock: -1, -1, 0, -3, 0, +3, 0 from 24 December.
+const drawn = { birth: '1970-02-06', hour: 10 }, day = '2026-12-24';
+const result = async (t, why, envelope, who = drawn, date = day) => {
+  await env();
+  const root = mountDecideTalk({ body: new Node('div'), person: who, when: date, pack, frame });
+  press(root, 'week', why, 'ok');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  press(root, `env-${envelope}`);
+  await settle(260, t);
+  press(root, 'envOpen');
+  await settle(1200, t);
+  press(root, 'meaning');
+  return root;
+};
+const find = (root, name, value) => walk(root).filter(node => node.getAttribute(name) != null &&(value === undefined || node.getAttribute(name) === value));
+
+test('the drawn day shows the whole result of the mock', async t => {
+  const root = await result(t, 'money', 1);
+  assert.deepEqual(find(root, 'data-chart').map(node => node.getAttribute('data-chart')), ['saju', 'week']);
+  assert.equal(find(root, 'data-face', 'caution').length, 1);
+  for (const key of ['result.answer.caution', 'chart.saju.say.-1.0', 'result.check.money.1.question',
+    'result.why', 'result.unchanged', 'result.todo.money.1.job', 'result.fold.money']) assert.ok(words(root).includes(pack[key]), key);
+  assert.ok(words(root).includes('27일은 신경 쓸 것이 가장 많고, 29일은 도움 되는 것이 가장 많아요.'));
+  assert.ok(!words(root).includes(frame.toneQuestion), 'the mock draws no tone row');
+  assert.equal(act(root, 'again'), undefined);
+});
+
+test('a card the mock did not write has no check list and no thing to try', async t => {
+  const root = await result(t, 'time', 2);
+  assert.ok(!words(root).includes(pack['result.check.money.1.question']));
+  assert.ok(!words(root).includes(pack['result.todo.money.1.title']));
+  assert.ok(!words(root).includes(pack['result.fold.money']));
+  assert.ok(words(root).includes(pack['result.fold.title']));
+});
+
+test('another basis day draws its chart and no saju reason', async t => {
+  const root = await result(t, 'money', 1, drawn, '2026-12-25');
+  // 25 December rotates to the five elements; this pack has no title for that chart, so only the week is drawn.
+  assert.deepEqual(find(root, 'data-chart').map(node => node.getAttribute('data-chart')), ['week']);
+  assert.ok(!words(root).includes(pack['result.why']));
+});
+
+test('without a birth date there is no face and no chart', async t => {
+  const root = await result(t, 'money', 1, {});
+  assert.equal(find(root, 'data-chart').length, 0);
+  assert.equal(find(root, 'data-face').length, 0);
+  assert.ok(words(root).includes(pack['result.check.money.1.question']));
 });

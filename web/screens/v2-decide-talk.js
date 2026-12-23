@@ -1,11 +1,13 @@
 // Decision chat: two questions, then one of three envelopes is picked and its seal opened (stage 6 mock
-// 2026-12-23 22:03, envTool). It ends at the opened card: the result screen is not approved yet.
+// 2026-12-23 22:03, envTool). The result is the company card of the
+// 2026-12-24 00:40 mock (ui/workResultBlocks.js).
 // mountDecideTalk({ body, person, when, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/decide-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
 import { WHEN, WHY, ENVELOPES, AUTO_ENVELOPE, cardKey, decidePackReady } from '../decideTalk.js';
 
 // Envelope of the mock. Paper stays light in the dark theme, so its words use a fixed ink.
@@ -41,6 +43,11 @@ const STYLES = `${ART_ROCK}
   .talk[data-talk-motion="in"] .talk-env__row button:nth-child(2) { animation-delay:80ms; }
   .talk[data-talk-motion="in"] .talk-env__row button:nth-child(3) { animation-delay:160ms; }
 }
+.talk-res .talk-env__top { max-width:240px; --w:240px; margin:0 auto 6px; }
+.talk-check { border:1px solid var(--color-border); border-radius:14px; overflow:hidden; }
+.talk-check > p { padding:12px; background:var(--v2-accent-soft); font-weight:700; }
+.talk-check > div { display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 12px; border-top:1px solid var(--color-border); }
+.talk-check i { flex:none; width:22px; height:22px; border:2px solid var(--v2-ink-faint); border-radius:6px; }
 @media (prefers-reduced-motion:reduce) { .talk-env__cd, .talk-env__fl, .talk-env__se, .talk .talk-env__big { transition:none; } }
 `;
 
@@ -113,13 +120,42 @@ export function mountDecideTalk({ body, person = {}, when, pack, frame, onBack =
     }
   }
 
-  function picked(n) {
-    const stage = text('', 'talk-env__stage', 'div');
+  function cardTop(n) {
     const top = text('', 'talk-env__top', 'div'); top.setAttribute('role', 'img');
     top.setAttribute('aria-label', copy('tool.cardAria', { nth: nth(n), card: card(n) }));
     const rocking = text('', 'art-rock', 'span'); rocking.appendChild(envelope(card(n), true)); top.appendChild(rocking);
-    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), top);
+    return top;
+  }
+
+  function picked(n) {
+    const stage = text('', 'talk-env__stage', 'div');
+    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n));
     return stage;
+  }
+
+  const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
+  let day;   // read once, when a result is first drawn
+
+  function checkList(key) {
+    const list = text('', 'talk-check', 'div');
+    const [question, yes, no] = ['question', 'yes', 'no'].map(part => say(`${key}.${part}`));
+    if (!question || !yes || !no) return null;
+    list.appendChild(text(question));
+    for (const line of [yes, no]) {
+      const row = text('', '', 'div');
+      row.append(hidden(text('', '', 'i')), text(line, '', 'span')); list.appendChild(row);
+    }
+    const note = say(`${key}.note`);
+    return resultSection(say(`${key}.title`), [list, note && text(note)]);
+  }
+
+  function result(answers, n) {
+    day ??= workDay(person, when);
+    // The check list and the thing to try are written for one card at a time.
+    const at = `${answers.why}.${n}`;
+    return { node: workResultCard({ say, day, art: cardTop(n), topic: checkList(`result.check.${at}`),
+      todo: { title: say(`result.todo.${at}.title`), tag: say(`result.todo.${at}.tag`), job: say(`result.todo.${at}.job`) },
+      fold: { title: say('result.fold.title'), lines: [say('result.fold.card', { nth: nth(n) }), say(`result.fold.${answers.why}`)] } }) };
   }
 
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
@@ -133,7 +169,8 @@ export function mountDecideTalk({ body, person = {}, when, pack, frame, onBack =
       { id: 'why', kind: 'fill', question: copy('question.why'), again: copy('again.why'), options: options('why', WHY),
         fill, ok: copy('why.ok'), say: value => fill(copy(`why.${value}.label`)), reply: value => copy(`why.${value}.reply`) },
     ],
-    tool: { values: ENVELOPES, question: copy('tool.question'), auto: () => AUTO_ENVELOPE, mount, picked },
+    tool: { values: ENVELOPES, question: copy('tool.question'), auto: () => AUTO_ENVELOPE, mount, picked, art: cardTop },
+    result,
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
   if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }

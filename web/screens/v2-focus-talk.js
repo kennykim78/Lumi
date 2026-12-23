@@ -1,11 +1,13 @@
 // Focus chat: how much time, what is in the way, then an hourglass is sized and turned over (stage 6 mock
-// 2026-12-23 22:03, glassTool). It ends at the run sand: the result screen and its timer are not approved.
+// 2026-12-23 22:03, glassTool). The result is the company
+// card of the 2026-12-24 00:40 mock (ui/workResultBlocks.js). No timer is drawn there.
 // mountFocusTalk({ body, person, when, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/focus-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
 import { TIMES, THINGS, MINUTES, sizesFor, focusPackReady } from '../focusTalk.js';
 
 const STYLES = `${ART_ROCK}
@@ -28,6 +30,13 @@ const STYLES = `${ART_ROCK}
   .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button:nth-child(2) { animation-delay:60ms; }
   .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button:nth-child(3) { animation-delay:120ms; }
 }
+.talk-glass__result { display:flex; align-items:center; justify-content:center; gap:20px; padding:8px 0; }
+.talk-glass__result b { font-size:18px; }
+.talk .talk-res button.btn { width:100%; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); color:var(--color-text); }
+.talk-mins { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; text-align:center; }
+.talk-mins i { display:grid; place-items:center; height:40px; border-radius:8px; font-size:13px; font-style:normal; font-weight:600; }
+.talk-mins i[data-full="true"] { background:var(--talk-obj-pencil); color:var(--fixed-surface-ink); }
+.talk-mins i[data-full="false"] { background:var(--v2-surface-sunken); border:1px dashed var(--v2-ink-faint); }
 @media (prefers-reduced-motion:reduce) { .talk-glass__art { transition:none; } }
 `;
 
@@ -162,6 +171,42 @@ export function mountFocusTalk({ body, person = {}, when, pack, frame, onBack = 
     return stage;
   }
 
+  const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
+  let day;   // read once, when a result is first drawn
+
+  function resultGlass(min) {
+    const top = text('', 'talk-glass__result', 'div');
+    const rocking = text('', 'talk-glass__turn art-rock', 'span'); rocking.setAttribute('aria-hidden', 'true');
+    rocking.appendChild(glass(0.5, 120).svg); top.appendChild(rocking);
+    const name = say('result.glass', { min });
+    if (name) top.appendChild(text(name, '', 'b'));
+    return top;
+  }
+
+  // Five cells of five minutes, drawn for one time and glass; other pairs have no sentences and no block.
+  function plan(key, min) {
+    const [aria, work, rest, note, start] = [`${key}.aria`, 'result.plan.work', 'result.plan.rest', `${key}.note`, `${key}.button`].map(k => say(k));
+    if (!aria || !work || !rest) return null;
+    const cells = text('', 'talk-mins', 'div'); cells.setAttribute('role', 'img'); cells.setAttribute('aria-label', aria);
+    for (let i = 0; i < 5; i += 1) {
+      const full = i < min / 5, cell = text(full ? work : rest, '', 'i');
+      cell.setAttribute('data-full', String(full)); cells.appendChild(cell);
+    }
+    let press = null;
+    if (start) {
+      press = button(start, () => { press.textContent = frame.willDone; press.disabled = true; }, 'planStart', 'btn btn--line');
+    }
+    return resultSection(say(`${key}.title`), [cells, note && text(note), press]);
+  }
+
+  function result(answers, min) {
+    day ??= workDay(person, when);
+    const { time, thing } = answers;
+    return { node: workResultCard({ say, day, art: resultGlass(min), topic: plan(`result.plan.${time}.${min}`, min),
+      todo: { title: say(`result.todo.${thing}.title`), tag: say(`result.todo.${thing}.tag`), job: say(`result.todo.${thing}.job`) },
+      fold: { title: say('result.fold.title'), lines: [say(`result.fold.time.${time}`), say(`result.fold.thing.${thing}`)] } }) };
+  }
+
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const lines = step => ({ say: value => copy(`${step}.${value}.say`), reply: value => copy(`${step}.${value}.reply`) });
   const play = {
@@ -172,7 +217,8 @@ export function mountFocusTalk({ body, person = {}, when, pack, frame, onBack = 
       { id: 'thing', kind: 'objs', question: copy('question.thing'), again: copy('again.thing'),
         options: options('thing', THINGS).map(option => ({ ...option, art: () => thingArt(option.value) })), ...lines('thing') },
     ],
-    tool: { values: MINUTES, question: copy('tool.question'), auto: () => sizes()[1], mount, picked },
+    tool: { values: MINUTES, question: copy('tool.question'), auto: () => sizes()[1], mount, picked, art: resultGlass },
+    result,
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
   if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }

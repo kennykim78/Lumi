@@ -8,7 +8,7 @@
 //     steps:[{ id, kind, question, again?, skip?, say(v), reply(v), options | slider fields }],  (ui/talkQuestions.js)
 //     tool:{ values, question, auto(), mount(parent, onPick), picked(pick), art(pick) },   pick is fixed for the day
 //     headless (the screen already shows back, title and tag) · onBack (the frame draws the back button)
-//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } }
+//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node } }
 //   Without result() the chat ends at the finished tool: no "see now" and no "meaning" button.
 //   Block k: 'answer' first; 'todo', 'why', 'score' are placed by tone. Unanswered = undefined or null.
 // Saved at readAction(face, when, pairId, self).progress.talk[play.id] (ids and values only). Not
@@ -174,7 +174,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   // An earlier result stays readable, also to screen readers, and takes no input.
   function pastResult(answers) {
     const box = text('', 'talk__past', 'div');
-    blockList(box, play.result(answers, state.pick));
+    const model = play.result(answers, state.pick);
+    if (model.node) box.appendChild(model.node); else blockList(box, model);
     box.querySelectorAll?.('button, input, select, textarea').forEach(control => { control.disabled = true; });
     log.appendChild(box);
   }
@@ -217,11 +218,13 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   }
   function result() {
     const model = play.result(state.answers, state.pick);
-    act.appendChild(top(state.pick));
+    // A result drawn whole (model.node) holds its own picture and has no tone, "will" or "again" row.
+    if (!model.node) act.appendChild(top(state.pick));
     // Left early with "see now": the same way back as the friend chat result.
     if (!state.past && state.at < play.steps.length) {
       act.appendChild(button(t('v2friendtalk.talkNow'), () => update({ view: 'chat', cut: undefined }), 'talkNow'));
     }
+    if (model.node) { act.appendChild(model.node); return; }
     // The tone control sits above the text it changes.
     act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
     const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);

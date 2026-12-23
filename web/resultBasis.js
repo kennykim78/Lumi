@@ -6,11 +6,11 @@ import { dayIndex } from '../engine/element.js';
 
 /** 3 = month and year (pairs: energy given) · 4 = star sign (pairs: zodiac and star sign). */
 export const RESULT_BASES = Object.freeze(['saju', 'elements', 'numbers', 'monthYear', 'star']);
-export const BASIS_SHIFT = Object.freeze({ today: 0, friend: 1 });
+export const BASIS_SHIFT = Object.freeze({ today: 0, friend: 1, work: 2 });
 
 /**
  * @param {string} date 'YYYY-MM-DD'
- * @param {'today'|'friend'} relation
+ * @param {'today'|'friend'|'work'} relation
  */
 export function resultBasis(date, relation) {
   if (!Object.hasOwn(BASIS_SHIFT, relation)) throw new Error(`resultBasis: unknown relation '${relation}'`);
