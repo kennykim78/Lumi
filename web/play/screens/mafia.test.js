@@ -42,6 +42,18 @@ function dice(seed) {
   return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
 }
 
+/** Lets a fake document hear visibilitychange. hide() hides and shows again; hide.see(state) does one half. */
+function hider(doc) {
+  const heard = new Set(), add = doc.addEventListener, remove = doc.removeEventListener;
+  doc.visibilityState = 'visible';
+  doc.addEventListener = (type, fn) => { if (type === 'visibilitychange') heard.add(fn); add?.(type, fn); };
+  doc.removeEventListener = (type, fn) => { if (type === 'visibilitychange') heard.delete(fn); remove?.(type, fn); };
+  const see = state => { doc.visibilityState = state; [...heard].forEach(fn => fn()); };
+  const hide = () => { see('hidden'); see('visible'); };
+  hide.see = see;
+  return hide;
+}
+
 function open({ count = 6, seed = 7, ...options } = {}) {
   const heard = {};
   const doc = {
@@ -50,6 +62,7 @@ function open({ count = 6, seed = 7, ...options } = {}) {
     removeEventListener: (type, fn) => heard[type]?.delete(fn),
   };
   const backs = [], seen = new Map();
+  const hide = hider(doc);
   const shell = mountShell({ host: new Node('div'), doc, backLabel: '뒤로 가기', onExit: () => {} });
   openMafia({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })), random: dice(seed),
@@ -59,7 +72,7 @@ function open({ count = 6, seed = 7, ...options } = {}) {
   const cls = name => shell.root.all(n => n.className.split(' ').includes(name));
   const text = node => node.all(() => true).map(n => n.textContent).filter(Boolean).join('|');
   const s = {
-    shell, backs, cls, text, heard,
+    hide, shell, backs, cls, text, heard,
     heading: () => shell.root.querySelector('h3')?.textContent,
     title: () => shell.root.querySelector('h2').textContent,
     body: () => text(cls('body')[0]),
@@ -717,4 +730,35 @@ test('a role card: focus goes to the card on opening and back to the hold button
   assert.equal(Node.focused, s.shell.root.querySelector('h3'));
   s.release();
   assert.equal(Node.focused, s.cls('hold')[0]);
+});
+
+test('a hidden phone covers the night pick and what the pick showed', () => {
+  const s = open(), names = NAMES.slice(0, 6), roles = deal(s, names).map(c => c.role);
+  for (const [at, name] of names.entries()) {
+    receive(s, name);
+    const ask = s.heading();
+    s.hide();
+    receive(s, name);
+    assert.equal(s.heading(), ask);
+    s.cls('name')[0].click();
+    const shown = s.body();
+    s.hide();
+    receive(s, name);
+    assert.equal(s.body(), shown, roles[at]);
+    s.tap('다 봤어요');
+  }
+});
+
+test('a night scene waits while the phone is hidden', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const s = open();
+  s.tap('시작할게요!');
+  s.hide.see('hidden');
+  t.mock.timers.tick(SCENE_MS * 3);
+  assert.match(s.heading(), /^어두운 밤/);
+  s.hide.see('visible');
+  t.mock.timers.tick(SCENE_MS - 1);
+  assert.match(s.heading(), /^어두운 밤/);
+  t.mock.timers.tick(1);
+  assert.equal(s.heading(), '쉿!\n모두 숨으세요');
 });

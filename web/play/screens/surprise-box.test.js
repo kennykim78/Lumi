@@ -414,3 +414,14 @@ test('very narrow phones stack the special box, the record and the rows', () => 
   // a two-digit count and its unit stay on one line of a four-column number button
   assert.match(css, /\.calls button \{[^}]*white-space: nowrap;/);
 });
+
+test('a hidden phone covers the boxes of the player who is putting one down', () => {
+  const s = start();
+  s.main();
+  s.main();
+  assert.equal(s.cls('mybox').length, 1);
+  s.doc.see('hidden');
+  s.doc.see('visible');
+  assert.equal(s.cls('mybox').length, 0);
+  assert.equal(s.heading(), '지우 님 차례예요');
+});

@@ -1,6 +1,7 @@
 /* 같이 할 일 정하기 screens, frames 157-166 of the approved mockup, with one phone passed around.
  * Memory only. All words come from content/ko/_play/together-screens.json, together.json and parts.json.
  * A player's picks stay in the rules state and are never painted for the next one. */
+import { coverOnHide } from './hold.js';
 import { DECIDED_SKIP, KINDS, PLAYERS, choose, count, createGame, phase, pick, pickRoles, result, settle, votes, waiting } from '../rules/together.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
@@ -163,6 +164,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
     show({
       tag: turnTag(seat), back: () => hand(seat, showPick),
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, () => hand(seat, showPick));
         const send = button(screen, 'btn', t('pick.button'), () => {
           state = pick(state, seat, { want, veto }, random);
           if (phase(state) === 'pick') hand(waiting(state)[0], showPick);

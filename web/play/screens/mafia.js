@@ -10,7 +10,7 @@ import { face, prop, FACE_NAMES } from '../art/base.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 import { receiveText, whoTag } from './handover.js';
-import { focusIfLost, HOLD_OPEN_MS } from './hold.js';
+import { focusIfLost, HOLD_OPEN_MS, coverOnHide, onVisibility } from './hold.js';
 import { openSheet } from './sheet.js';
 import { dealArt, hidingScene, nightScene, roleArt, RULE_ART } from './mafia-art.js';
 import { openDay } from './mafia-day.js';
@@ -181,7 +181,11 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
       add(body, labelled(drawn('div', 'scene', art), t(`art.${key}`)), head(t(`scene.${key}`)));
       body.addEventListener('click', go);
       add(foot, button(screen, 'quiet', t('scene.skip'), showDeal));
-      screen.later(go, SCENE_MS);
+      // the scene waits while the phone is away and gets its full time again on return
+      let run = 0;
+      const arm = () => { const mine = ++run; screen.later(() => { if (mine === run) go(); }, SCENE_MS); };
+      onVisibility(doc, shell, screen, hidden => { if (hidden) run++; else arm(); });
+      arm();
     });
   }
 
@@ -319,6 +323,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   function showPick(at) {
     const seat = seats[at], targets = nightTargets(state, seat), crowded = targets.length > 4;
     showTurn(nightTitle(), seat, (body, foot, screen) => {
+      coverOnHide(doc, shell, screen, () => passNight(at));
       const art = el('div', 'art');
       if (isOut(seat)) art.innerHTML = face(faceName(seat), { width: 96 });
       else add(art, rolePicture(state.roles[seat], 'disc disc--s'));
@@ -337,6 +342,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   function showPicked(at, to) {
     const seat = seats[at], checks = !isOut(seat) && state.roles[seat] === 'detective';
     showTurn(nightTitle(), seat, (body, foot, screen) => {
+      coverOnHide(doc, shell, screen, () => passNight(at, '', () => showPicked(at, to)));
       body.className = 'body body--mid';
       const picture = drawn('span', '', face(faceName(to), { width: 120 }));
       add(body, checks

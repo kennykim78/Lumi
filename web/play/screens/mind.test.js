@@ -33,9 +33,22 @@ class Node {
 
 const NAMES = ['지우', '서연', '현우', '민호'];
 
+/** Lets a fake document hear visibilitychange. hide() hides and shows again; hide.see(state) does one half. */
+function hider(doc) {
+  const heard = new Set(), add = doc.addEventListener, remove = doc.removeEventListener;
+  doc.visibilityState = 'visible';
+  doc.addEventListener = (type, fn) => { if (type === 'visibilitychange') heard.add(fn); add?.(type, fn); };
+  doc.removeEventListener = (type, fn) => { if (type === 'visibilitychange') heard.delete(fn); remove?.(type, fn); };
+  const see = state => { doc.visibilityState = state; [...heard].forEach(fn => fn()); };
+  const hide = () => { see('hidden'); see('visible'); };
+  hide.see = see;
+  return hide;
+}
+
 function open({ count = 4, ...options } = {}) {
   const doc = { createElement: tag => new Node(tag), createElementNS: (_, tag) => new Node(tag) };
   const host = new Node('div'), backs = [];
+  const hide = hider(doc);
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => {} });
   const seen = new Map();
   openMind({
@@ -50,7 +63,7 @@ function open({ count = 4, ...options } = {}) {
   const button = label => buttons().find(b => b.getAttribute('aria-label') === label || text(b).split('|').includes(label));
   const tap = label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); };
   return {
-    shell, backs, cls, text, button, tap, seen,
+    hide, shell, backs, cls, text, button, tap, seen,
     heading: () => root().querySelector('h3')?.textContent,
     body: () => text(cls('body')[0]),
     options: () => cls('pics')[0].children,
@@ -348,4 +361,18 @@ test('frames 147 and 149: the answers of a drawn question carry the same picture
   hide(s, 0);
   s.next();
   assert.deepEqual(pictures(), hidden);
+});
+
+test('a hidden phone covers the answer of the main player and of a guesser', () => {
+  const s = open();
+  s.next();
+  receive(s, '지우');
+  s.options()[2].click();
+  s.hide();
+  receive(s, '지우');
+  hide(s, 2);
+  receive(s, '서연');
+  s.options()[1].click();
+  s.hide();
+  answer(s, '서연', 1);
 });

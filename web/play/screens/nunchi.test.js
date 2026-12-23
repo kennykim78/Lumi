@@ -44,8 +44,21 @@ const WALK = [
   [2, 2, 8, 7],
 ];
 
+/** Lets a fake document hear visibilitychange. hide() hides and shows again; hide.see(state) does one half. */
+function hider(doc) {
+  const heard = new Set(), add = doc.addEventListener, remove = doc.removeEventListener;
+  doc.visibilityState = 'visible';
+  doc.addEventListener = (type, fn) => { if (type === 'visibilitychange') heard.add(fn); add?.(type, fn); };
+  doc.removeEventListener = (type, fn) => { if (type === 'visibilitychange') heard.delete(fn); remove?.(type, fn); };
+  const see = state => { doc.visibilityState = state; [...heard].forEach(fn => fn()); };
+  const hide = () => { see('hidden'); see('visible'); };
+  hide.see = see;
+  return hide;
+}
+
 function open({ count = 4, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), exits = [], backs = [];
+  const hide = hider(doc);
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => exits.push(1) });
   const game = openNunchi({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })),
@@ -59,7 +72,7 @@ function open({ count = 4, ...options } = {}) {
   const tap = label => { const b = button(label); assert.ok(b, `button ${label}`); b.click(); };
   const dom = () => root().all(() => true).map(n => [n.className, n.textContent, n.innerHTML, ...Object.values(n.attrs)].join(' ')).join('\n');
   return {
-    game, shell, exits, backs, cls, text, button, tap, buttons, dom,
+    game, hide, shell, exits, backs, cls, text, button, tap, buttons, dom,
     heading: () => root().querySelector('h3')?.textContent,
     body: () => text(cls('body')[0]),
     primary: () => cls('btn')[0],
@@ -360,4 +373,14 @@ test('one player takes both the stars and the dark cloud: the stars won, then th
     s.back();
     assert.equal(s.heading(), `현우 님이 별 ${star}개!`);
   }
+});
+
+test('a hidden phone puts the hand of cards back behind the pass page of the same player', () => {
+  const s = open();
+  s.next();
+  s.next();
+  s.tap('4번 카드');
+  s.hide();
+  turn(s, '지우', 4);
+  assert.equal(s.heading(), '서연 님 차례예요');
 });

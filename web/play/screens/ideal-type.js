@@ -1,6 +1,7 @@
 /* Ideal-type game, making the cards: frames 59-66 and 68-74 of the approved mockup (frame 67: the
  * close-friend card, behind v2PlayClose). Memory only; a photo never leaves the phone.
  * All words come from content/ko/_play/ideal-type.json and parts.json. */
+import { coverOnHide } from './hold.js';
 import { createGame, take, tray, trayOrder, TRAY, EXTRAS, EXTRA_POOL } from '../rules/ideal-type.js';
 import { createDraw } from '../draw.js';
 import { FACE_NAMES, prop } from '../art/base.js';
@@ -254,6 +255,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     show({
       title: t('card.title', { name: name(seat) }), back, moment: 'pick',
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, () => showTurn(at, () => showCategory(at, index, { ...answers, [category]: picked })));
         page(body, index + 1, t(`head.${category}`));
         const grid = el('div', two ? 'two' : wide ? 'pics pics--2' : 'pics pics--3');
         add(body, grid);

@@ -2,6 +2,7 @@
  * What a closed box holds is on two screens only, both of the player holding the phone: choosing a box to put
  * down (frame 121) and choosing one's own box to lose. All other pages are painted from publicView().
  * All words come from content/ko/_play/surprise-box.json and parts.json. */
+import { coverOnHide } from './hold.js';
 import { callNumber, callRange, createGame, guessWinner, hand, loseBox, MIDDLE, onTable, openBox, openedCount,
   openTargets, pass, placeBox, publicView, SPECIALS, summary } from '../rules/surprise-box.js';
 import { endArt, face, FACE_NAMES, prop } from '../art/base.js';
@@ -211,6 +212,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     show({
       tag: seatTag(seat), back, moment: 'pick',
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, back);
         add(body, head(t('hand.head'), t('hand.sub')), boxRow(screen, foot, kinds.map(known), t('hand.go'), i => {
           state = placeBox(state, seat, kinds[i]);
           nextTurn();
@@ -331,6 +333,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
       // an own hand is private: Back passes the phone again
       ...(own && { back: () => showHandover(chooser, tag, () => showLose(chooser, tag)) }),
       paint(body, foot, screen) {
+        if (own) coverOnHide(doc, shell, screen, () => showHandover(chooser, tag, () => showLose(chooser, tag)));
         const nodes = boxes.map((kind, i) => (own ? known(kind, i) : drawn('button', '', closedBox(i))));
         if (!own) nodes.forEach((node, i) => node.setAttribute('aria-label', t('box.nth', { n: i + 1 })));
         if (!own) add(body, art(face(faceName(loser), { width: 84, height: 84 })));

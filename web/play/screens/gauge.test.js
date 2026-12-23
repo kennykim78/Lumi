@@ -42,8 +42,21 @@ function fakeDoc() {
 const NAMES = ['지우', '서연', '현우', '민호'];
 const memory = () => { const data = new Map(); return { data, getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
 
+/** Lets a fake document hear visibilitychange. hide() hides and shows again; hide.see(state) does one half. */
+function hider(doc) {
+  const heard = new Set(), add = doc.addEventListener, remove = doc.removeEventListener;
+  doc.visibilityState = 'visible';
+  doc.addEventListener = (type, fn) => { if (type === 'visibilitychange') heard.add(fn); add?.(type, fn); };
+  doc.removeEventListener = (type, fn) => { if (type === 'visibilitychange') heard.delete(fn); remove?.(type, fn); };
+  const see = state => { doc.visibilityState = state; [...heard].forEach(fn => fn()); };
+  const hide = () => { see('hidden'); see('visible'); };
+  hide.see = see;
+  return hide;
+}
+
 function open({ count = 4, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), backs = [];
+  const hide = hider(doc);
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => {} });
   openGauge({
     shell, doc, pack, parts, players: NAMES.slice(0, count).map(name => ({ name })),
@@ -59,7 +72,7 @@ function open({ count = 4, ...options } = {}) {
   /** Every pin in the picture as [who, step]. */
   const pins = () => [...dom().matchAll(/data-pin="(\w+)" data-step="(\d+)"/g)].map(m => [m[1], Number(m[2])]);
   return {
-    shell, doc, backs, cls, text, button, tap, buttons, dom, pins,
+    hide, shell, doc, backs, cls, text, button, tap, buttons, dom, pins,
     heading: () => root().querySelector('h3')?.textContent,
     body: () => text(cls('body')[0]),
     foot: () => cls('foot')[0],
@@ -364,4 +377,18 @@ test('a tie for closest: the summary names the same player as the compatibility'
   assert.match(s.body(), /현우 님/);
   s.tap('다음 장을 볼게요');
   assert.equal(s.heading(), '지우 님 마음은\n현우 님이 잘 알아요');
+});
+
+test('a hidden phone covers the pin of the main player and of a guesser', () => {
+  const s = open();
+  s.next();
+  receive(s, '지우');
+  press(s, 'ArrowRight', 2);
+  s.hide();
+  receive(s, '지우');
+  s.next();
+  receive(s, '서연');
+  press(s, 'ArrowLeft');
+  s.hide();
+  receive(s, '서연');
 });

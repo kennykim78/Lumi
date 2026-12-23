@@ -3,6 +3,7 @@
  * content/ko/_play/guess-my-mind.json and parts.json.
  * The main player's answer and the others' guesses stay in the rules state: nothing marks an option
  * until the answer is opened. */
+import { coverOnHide } from './hold.js';
 import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, reveal,
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
@@ -240,6 +241,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat), back: showMain,
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, showMain);
         add(body, big(seat, 'm-peek'), head(item(question).text, t('hide.sub', { name: name(seat) })));
         add(body, options(screen, foot, question, t('hide.button'), picked => {
           state = choose(state, picked);
@@ -274,6 +276,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     show({
       tag: turnTag(seat), back: () => hand(seat, showGuess),
       paint(body, foot, screen) {
+        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));
         add(body, big(main, 'm-hide'), head(item(question).text, t('guess.sub', { name: name(main) })));
         add(body, options(screen, foot, question, t('guess.button'), picked => {
           state = guess(state, seat, picked);
