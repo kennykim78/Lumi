@@ -63,8 +63,8 @@ export function phase(state) {
   return state.call === null && !noCall(state) ? 'counter' : 'reveal';
 }
 
-/** Two players and the friend rested: there is nothing to call, and nobody gets a point. */
-export const noCall = state => state.players.length === 2 && state.rests.length === 1;
+/** Every guesser rested: there is nothing to call, and nobody gets a point. */
+export const noCall = state => state.rests.length === state.players.length - 1;
 
 export function waiting(state) {
   switch (phase(state)) {
@@ -111,11 +111,9 @@ export function bet(state, player, right) {
   return { ...state, bets: { ...state.bets, [player]: right === true } };
 }
 
-/** Who the main player can call right: a rested guesser is left out, unless everyone rested. */
+/** Who the main player can call right: a rested guesser is left out. */
 export function callable(state) {
-  const all = guessers(state);
-  const awake = all.filter(id => !state.rests.includes(id));
-  return awake.length ? awake : all;
+  return guessers(state).filter(id => !state.rests.includes(id));
 }
 
 /** The main player's counter: a guesser who was right, or with two players whether the friend was right. */

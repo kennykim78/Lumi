@@ -1,11 +1,13 @@
 // Decision chat: two questions, then one of three envelopes is picked and its seal opened (stage 6 mock
-// 2026-12-23 22:03, envTool). It ends at the opened card: the result screen is not approved yet.
+// 2026-12-23 22:03, envTool). The result is the company card of the
+// 2026-12-24 00:40 mock (ui/workResultBlocks.js).
 // mountDecideTalk({ body, person, when, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/decide-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
 import { WHEN, WHY, ENVELOPES, AUTO_ENVELOPE, cardKey, decidePackReady } from '../decideTalk.js';
 
 // Envelope of the mock. Paper stays light in the dark theme, so its words use a fixed ink.
@@ -13,16 +15,16 @@ const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="decide"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
 .talk-env__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-env__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
-.talk .talk-env__row button, .talk .talk-env__big { border:0; background:none; border-radius:12px; }
+.talk .talk-env__row button, .talk .talk-env__big { border:0; background:none; border-radius:0; }
 .talk .talk-env__row button { padding:6px 0; font-size:13px; line-height:20px; }
 .talk .talk-env__row .talk-env { margin:0 auto 8px; }
 .talk-env { position:relative; display:block; width:100%; max-width:var(--w,120px); aspect-ratio:3/2; }
 .talk-env > * { position:absolute; display:block; left:0; right:0; }
 .talk-env__bk { inset:0; border-radius:8px; background:var(--talk-obj-line); }
-.talk-env__cd { left:6%; right:6%; bottom:6%; height:86%; display:grid; place-items:center; padding:6px 8px 40px; border:1px solid var(--talk-obj-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--talk-obj-lead); text-align:center; font-weight:600; font-size:15px; line-height:22px; transition:transform 620ms cubic-bezier(.3,.8,.3,1); }
+.talk-env__cd { left:6%; right:6%; bottom:6%; height:86%; display:grid; place-items:center; padding:6px 8px 40px; border:1px solid var(--talk-obj-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--fixed-surface-ink); text-align:center; font-weight:600; font-size:15px; line-height:22px; transition:transform 620ms cubic-bezier(.3,.8,.3,1); }
 .talk-env__fr { inset:0; border:1px solid var(--talk-obj-line); border-radius:8px; background:var(--talk-obj-sand); clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%); }
-.talk-env__fl { top:0; height:62%; background:color-mix(in srgb, var(--talk-obj-line) 45%, var(--talk-obj-sand)); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform 380ms ease-in; }
-.talk-env > .talk-env__se { left:50%; right:auto; top:56%; width:22%; aspect-ratio:1; transform:translate(-50%,-50%); border:2px solid var(--talk-obj-paper); border-radius:50%; background:var(--mascot-heart-body); transition:opacity 200ms; }
+.talk-env__fl { top:0; height:62%; background:color-mix(in srgb, var(--talk-obj-pencil) 9%, color-mix(in srgb, var(--talk-obj-line) 37%, var(--talk-obj-sand))); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform 380ms ease-in; }
+.talk-env > .talk-env__se { left:50%; right:auto; top:56%; width:22%; aspect-ratio:1; transform:translate(-50%,-50%); border:2px solid var(--fixed-surface-paper); border-radius:50%; background:var(--mascot-heart-body); transition:opacity 200ms; }
 .talk-env[data-open] .talk-env__fl { transform:rotateX(180deg); z-index:0; }
 .talk-env[data-open] .talk-env__se { opacity:0; }
 .talk-env[data-out] .talk-env__cd { transform:translateY(-58%); }
@@ -33,6 +35,19 @@ const STYLES = `${ART_ROCK}
   .talk .talk-env__big, .talk-env__top { max-width:200px; --w:200px; }
   .talk .talk-env__big[data-up], .talk-env__top { padding-top:88px; }
 }
+/* As drawn: the envelopes come in one after another, the hint and the skip button do not move, and nothing comes in again once the card is out. */
+.talk[data-talk-motion="in"] .talk__act > .talk-env__stage { animation:none; }
+.talk[data-talk-motion="in"] .talk__act:has(.talk-env__top) > *, .talk[data-talk-motion="in"] .talk__log:has(+ .talk__act .talk-env__top) > :last-child { animation:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .talk[data-talk-motion="in"] .talk-env__row button, .talk[data-talk-motion="in"] .talk-env__big { animation:talk-in 240ms ease-out both; }
+  .talk[data-talk-motion="in"] .talk-env__row button:nth-child(2) { animation-delay:80ms; }
+  .talk[data-talk-motion="in"] .talk-env__row button:nth-child(3) { animation-delay:160ms; }
+}
+.talk-res .talk-env__top { max-width:240px; --w:240px; margin:0 auto 6px; }
+.talk-check { border:1px solid var(--color-border); border-radius:14px; overflow:hidden; }
+.talk-check > p { padding:12px; background:var(--v2-accent-soft); font-weight:700; }
+.talk-check > div { display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 12px; border-top:1px solid var(--color-border); }
+.talk-check i { flex:none; width:22px; height:22px; border:2px solid var(--v2-ink-faint); border-radius:6px; }
 @media (prefers-reduced-motion:reduce) { .talk-env__cd, .talk-env__fl, .talk-env__se, .talk .talk-env__big { transition:none; } }
 `;
 
@@ -105,13 +120,42 @@ export function mountDecideTalk({ body, person = {}, when, pack, frame, onBack =
     }
   }
 
-  function picked(n) {
-    const stage = text('', 'talk-env__stage', 'div');
+  function cardTop(n) {
     const top = text('', 'talk-env__top', 'div'); top.setAttribute('role', 'img');
     top.setAttribute('aria-label', copy('tool.cardAria', { nth: nth(n), card: card(n) }));
     const rocking = text('', 'art-rock', 'span'); rocking.appendChild(envelope(card(n), true)); top.appendChild(rocking);
-    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), top);
+    return top;
+  }
+
+  function picked(n) {
+    const stage = text('', 'talk-env__stage', 'div');
+    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n));
     return stage;
+  }
+
+  const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
+  let day;   // read once, when a result is first drawn
+
+  function checkList(key) {
+    const list = text('', 'talk-check', 'div');
+    const [question, yes, no] = ['question', 'yes', 'no'].map(part => say(`${key}.${part}`));
+    if (!question || !yes || !no) return null;
+    list.appendChild(text(question));
+    for (const line of [yes, no]) {
+      const row = text('', '', 'div');
+      row.append(hidden(text('', '', 'i')), text(line, '', 'span')); list.appendChild(row);
+    }
+    const note = say(`${key}.note`);
+    return resultSection(say(`${key}.title`), [list, note && text(note)]);
+  }
+
+  function result(answers, n) {
+    day ??= workDay(person, when);
+    // The check list and the thing to try are written for one card at a time.
+    const at = `${answers.why}.${n}`;
+    return { node: workResultCard({ say, day, art: cardTop(n), topic: checkList(`result.check.${at}`),
+      todo: { title: say(`result.todo.${at}.title`), tag: say(`result.todo.${at}.tag`), job: say(`result.todo.${at}.job`) },
+      fold: { title: say('result.fold.title'), lines: [say('result.fold.card', { nth: nth(n) }), say(`result.fold.${answers.why}`)] } }) };
   }
 
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
@@ -125,7 +169,8 @@ export function mountDecideTalk({ body, person = {}, when, pack, frame, onBack =
       { id: 'why', kind: 'fill', question: copy('question.why'), again: copy('again.why'), options: options('why', WHY),
         fill, ok: copy('why.ok'), say: value => fill(copy(`why.${value}.label`)), reply: value => copy(`why.${value}.reply`) },
     ],
-    tool: { values: ENVELOPES, question: copy('tool.question'), auto: () => AUTO_ENVELOPE, mount, picked },
+    tool: { values: ENVELOPES, question: copy('tool.question'), auto: () => AUTO_ENVELOPE, mount, picked, art: cardTop },
+    result,
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
   if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }

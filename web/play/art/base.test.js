@@ -24,6 +24,10 @@ test('eight faces, one per player colour, all different', () => {
   assert.equal(new Set(FACE_NAMES.map((n) => face(n, { delay: '0' }))).size, 8);
 });
 
+test('player order is that of the full table', () => {
+  assert.deepEqual(FACE_NAMES, ['heart', 'cloud', 'block', 'sun', 'cat', 'bear', 'rose', 'cap']);
+});
+
 test('props of frames 1-19 are all there', () => {
   assert.deepEqual([...PROP_NAMES].sort(), [
     'bomb', 'mafia', 'idealType', 'noticeCard', 'mindGauge', 'surpriseBox', 'balloon', 'mindMatch', 'decide',

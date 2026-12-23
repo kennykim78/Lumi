@@ -545,6 +545,22 @@ function fitSvg(w, h, ariaLabel, body) {
     .replace('class="lumi-chart"', 'class="lumi-chart" style="display:block;max-width:100%;height:auto;margin:0 auto;overflow:visible;"');
 }
 
+/** SVG for the cell charts (mock 2, 3, 5): on a narrow screen the cells get narrower, height and letters stay. */
+function cellSvg(h, ariaLabel, body) {
+  return svgRoot({ w: 286, h, ariaLabel, body })
+    .replace(` viewBox="0 0 286 ${h}"`, '')
+    .replace('class="lumi-chart"', `class="lumi-chart" style="display:block;width:100%;max-width:286px;height:${h}px;margin:0 auto;overflow:visible;"`);
+}
+
+/** Cell `col` of `cols` with a fixed gap. `line` = drawn inside by half a pixel. Texts inside use x="50%". */
+function gridCell({ cols, col, gap, y = 0, h, rx, fill, line = '', texts = '' }) {
+  const cut = n(gap - gap / cols + (line ? 1 : 0));
+  const at = line ? 0.5 : 0;
+  return `<g transform="translate(${n(gap * col / cols)} ${n(y)})"><svg x="${n(100 * col / cols)}%" width="${n(100 / cols)}%" height="${n(h)}" overflow="visible">`
+    + `<rect x="${at}" y="${at}" height="${n(h - 2 * at)}" rx="${rx}" fill="${fill}"${line} style="width:calc(100% - ${cut}px)"/>`
+    + `<g transform="translate(${n((gap / cols - gap) / 2)} 0)">${texts}</g></svg></g>`;
+}
+
 /** Mock text styles: strong = 13px 600 primary ink · plain = 12px secondary ink. */
 function word(x, y, text, { strong = false, anchor = 'middle' } = {}) {
   const look = strong
@@ -635,18 +651,17 @@ const ELEMENT_FILL = {
  */
 export function needCells({ filled, total, ariaLabel } = {}) {
   if (!Array.isArray(filled) || (total !== 6 && total !== 8)) return '';
-  const w = (286 - 5 * (total - 1)) / total;
   const body = Array.from({ length: total }, (_, i) => {
-    const x = (w + 5) * i;
+    const place = { cols: total, col: i, gap: 5, h: 36, rx: 8 };
     const cell = filled[i];
     if (!cell || !ELEMENT_FILL[cell.element]) {
-      return box(x + 0.5, 0.5, w - 1, 35, 8, 'var(--v2-surface-sunken)', ' stroke="var(--v2-ink-faint)" stroke-dasharray="3 2"');
+      return gridCell({ ...place, fill: 'var(--v2-surface-sunken)', line: ' stroke="var(--v2-ink-faint)" stroke-dasharray="3 2"' });
     }
-    return box(x, 0, w, 36, 8, ELEMENT_FILL[cell.element])
-      + `<text x="${n(x + w / 2)}" y="23" text-anchor="middle" font-size="13" font-weight="600" `
-      + `fill="var(--v2-ink-on-accent)">${esc(cell.label)}</text>`;
+    return gridCell({ ...place, fill: ELEMENT_FILL[cell.element],
+      texts: '<text x="50%" y="23" text-anchor="middle" font-size="13" font-weight="600" '
+        + `fill="var(--v2-ink-on-accent)">${esc(cell.label)}</text>` });
   }).join('');
-  return fitSvg(286, 36, ariaLabel, body);
+  return cellSvg(36, ariaLabel, body);
 }
 
 /**
@@ -662,7 +677,7 @@ export function stepStair({ stepLabels, from, to, moveLabel, ariaLabel } = {}) {
   const on = (s) => Number.isInteger(s) && s >= 0 && s <= 4;
   if (!on(to)) return '';
   const mid = (s) => 28.6 + 57.2 * s;
-  const ball = (s) => 73 - 13 * s;
+  const ball = (s) => 86 - 13 * s;
   const steps = [0, 1, 2, 3, 4].map((s) => (
     box(2 + 57.2 * s, 98 - 13 * s, 53.2, 24 + 13 * s, 6, s === to ? 'var(--v2-accent-line-active)' : 'var(--v2-surface-muted)')
     + word(mid(s), 138, stepLabels?.[s], { strong: s === to })
@@ -696,21 +711,18 @@ export function nineCells({ people, ariaLabel } = {}) {
     .map((p, i) => ({ ...p, fill: NINE_FILL[i] }))
     .filter((p) => Number.isInteger(p.value) && p.value >= 1 && p.value <= 9);
   if (!list.length) return '';
-  const w = (286 - 4 * 8) / 9;
   let rows = 1;
   const body = Array.from({ length: 9 }, (_, i) => {
-    const x = (w + 4) * i;
     const on = list.filter((p) => p.value === i + 1);
     rows = Math.max(rows, on.length);
-    return (on.length
-      ? box(x, 0, w, 36, 8, on[0].fill)
-      : box(x + 0.5, 0.5, w - 1, 35, 8, 'none', ' stroke="var(--v2-line-default)"'))
-      + `<text x="${n(x + w / 2)}" y="23" text-anchor="middle" font-size="14" font-weight="${on.length ? 700 : 500}" `
-      + `fill="${on.length ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)'}">${i + 1}</text>`
-      + on.map((p, j) => `<text x="${n(x + w / 2)}" y="${52 + 16 * j}" text-anchor="middle" font-size="12" `
-        + `font-weight="700" fill="var(--v2-ink-primary)">${esc(p.label)}</text>`).join('');
+    return gridCell({ cols: 9, col: i, gap: 4, h: 36, rx: 8,
+      fill: on.length ? on[0].fill : 'none', line: on.length ? '' : ' stroke="var(--v2-line-default)"',
+      texts: `<text x="50%" y="24" text-anchor="middle" font-size="14" font-weight="${on.length ? 700 : 500}" `
+        + `fill="${on.length ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)'}">${i + 1}</text>`
+        + on.map((p, j) => `<text x="50%" y="${54 + 16 * j}" text-anchor="middle" font-size="12" `
+          + `font-weight="700" fill="var(--v2-ink-primary)">${esc(p.label)}</text>`).join('') });
   }).join('');
-  return fitSvg(286, 40 + 16 * rows, ariaLabel, body);
+  return cellSvg(40 + 16 * rows, ariaLabel, body);
 }
 
 const STAR_ELEMENTS = ['fire', 'earth', 'air', 'water']; // engine/starsign.js signElement
@@ -734,22 +746,20 @@ export function starCells({ names, marks, ariaLabel } = {}) {
   const linesOf = (el) => known.filter((m) => m.element === el).flatMap((m) => m.lines || []);
   const rowH = [0, 2].map((at) => Math.max(76, ...STAR_ELEMENTS.slice(at, at + 2).map((el) => 34.4 + 18.2 * linesOf(el).length)));
   const body = STAR_ELEMENTS.map((el, i) => {
-    const x = i % 2 ? 147 : 0;
     const row = i < 2 ? 0 : 1;
     const y = row ? rowH[0] + 8 : 0;
     const on = known.some((m) => m.element === el);
     const lines = linesOf(el);
-    const top = y + (rowH[row] - 22.4 - 18.2 * lines.length) / 2;
+    const top = (rowH[row] - 22.4 - 18.2 * lines.length) / 2;
     const ink = on ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)';
-    const text = (at, value, size, weight) => `<text x="${x + 69.5}" y="${n(at)}" text-anchor="middle" `
+    const text = (at, value, size, weight) => `<text x="50%" y="${n(at)}" text-anchor="middle" `
       + `font-size="${size}" font-weight="${weight}" fill="${ink}">${esc(value)}</text>`;
-    return (on
-      ? box(x, y, 139, rowH[row], 14, STAR_FILL[el])
-      : box(x + 0.5, y + 0.5, 138, rowH[row] - 1, 14, 'none', ' stroke="var(--v2-line-default)"'))
-      + text(top + 17, names?.[el], 16, 600)
-      + lines.map((line, j) => text(top + 36 + 18.2 * j, line, 13, 400)).join('');
+    return gridCell({ cols: 2, col: i % 2, gap: 8, y, h: rowH[row], rx: 14,
+      fill: on ? STAR_FILL[el] : 'none', line: on ? '' : ' stroke="var(--v2-line-default)"',
+      texts: text(top + 17, names?.[el], 16, 600)
+        + lines.map((line, j) => text(top + 36 + 18.2 * j, line, 13, 400)).join('') });
   }).join('');
-  return fitSvg(286, n(rowH[0] + rowH[1] + 8), ariaLabel, body);
+  return cellSvg(n(rowH[0] + rowH[1] + 8), ariaLabel, body);
 }
 
 /**

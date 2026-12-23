@@ -8,7 +8,7 @@
 //     steps:[{ id, kind, question, again?, skip?, say(v), reply(v), options | slider fields }],  (ui/talkQuestions.js)
 //     tool:{ values, question, auto(), mount(parent, onPick), picked(pick), art(pick) },   pick is fixed for the day
 //     headless (the screen already shows back, title and tag) · onBack (the frame draws the back button)
-//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } }
+//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node } }
 //   Without result() the chat ends at the finished tool: no "see now" and no "meaning" button.
 //   Block k: 'answer' first; 'todo', 'why', 'score' are placed by tone. Unanswered = undefined or null.
 // Saved at readAction(face, when, pairId, self).progress.talk[play.id] (ids and values only). Not
@@ -111,7 +111,27 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     return box;
   };
 
-  function update(patch) { state = { ...state, ...patch }; save(); paint(true, 'in'); }
+  // No matchMedia (no browser) counts as reduced motion: everything then happens at once.
+  const still = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches !== false;
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  let turn = 0;   // any newer tap or repaint drops the waits still running
+  function update(patch) { turn++; state = { ...state, ...patch }; save(); paint(true, 'in'); }
+  // The mock's turn: the press, then my line, then the reply, then the next question.
+  async function answered(step, value, patch, control, again = false) {
+    if (still()) { update(patch); return; }
+    const own = ++turn, left = () => own !== turn || root.isConnected === false;
+    state = { ...state, ...patch }; save();   // saved first: leaving in the middle loses nothing
+    act.querySelectorAll('button, input').forEach(node => { node.disabled = true; });
+    control.classList.add('hit'); if (step.kind !== 'slider' && step.kind !== 'dist' && step.kind !== 'fill') control.setAttribute('aria-pressed', 'true');
+    await wait(230); if (left()) return;
+    root.setAttribute('data-talk-motion', 'turn'); act.textContent = '';
+    mine(log, value === null ? t('v2friendtalk.skip') : step.say(value));
+    if (again) { await wait(300); if (!left()) paint(true, 'ask'); return; }
+    await wait(260); if (left()) return;
+    const line = value === null ? play.skipReply : step.reply(value);
+    if (line) bubble(log, line, speaker);
+    await wait(620); if (!left()) paint(true, 'ask');
+  }
   function reply(step, value) {
     mine(log, value === null ? t('v2friendtalk.skip') : step.say(value));
     const line = value === null ? play.skipReply : step.reply(value);
@@ -154,7 +174,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   // An earlier result stays readable, also to screen readers, and takes no input.
   function pastResult(answers) {
     const box = text('', 'talk__past', 'div');
-    blockList(box, play.result(answers, state.pick));
+    const model = play.result(answers, state.pick);
+    if (model.node) box.appendChild(model.node); else blockList(box, model);
     box.querySelectorAll?.('button, input, select, textarea').forEach(control => { control.disabled = true; });
     log.appendChild(box);
   }
@@ -172,9 +193,9 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const step = play.steps[state.at];
     // Also after "continue" on an early result: the pick is already fixed, the questions are not done.
     if (step) {
-      const answer = value => update({ at: state.at + 1, answers: { ...state.answers, [step.id]: value } });
+      const answer = (value, control) => answered(step, value, { at: state.at + 1, answers: { ...state.answers, [step.id]: value } }, control);
       ask(step, false, answer);
-      if (step.skip) act.appendChild(button(t('v2friendtalk.skip'), () => answer(null), 'skip'));
+      if (step.skip) { const skip = button(t('v2friendtalk.skip'), () => answer(null, skip), 'skip'); act.appendChild(skip); }
       return;
     }
     // The tool's question stays on the screen until the meaning is opened.
@@ -192,16 +213,18 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     act.appendChild(top(state.pick));
     mine(act, frame.again);
     // The new worry replaces only this answer; the pick of the day stays.
-    ask(step, true, value => update({ view: 'result', will: false,
-      past: [...(state.past || []), state.answers], answers: { ...state.answers, [step.id]: value } }));
+    ask(step, true, (value, control) => answered(step, value, { view: 'result', will: false,
+      past: [...(state.past || []), state.answers], answers: { ...state.answers, [step.id]: value } }, control, true));
   }
   function result() {
     const model = play.result(state.answers, state.pick);
-    act.appendChild(top(state.pick));
+    // A result drawn whole (model.node) holds its own picture and has no tone, "will" or "again" row.
+    if (!model.node) act.appendChild(top(state.pick));
     // Left early with "see now": the same way back as the friend chat result.
     if (!state.past && state.at < play.steps.length) {
       act.appendChild(button(t('v2friendtalk.talkNow'), () => update({ view: 'chat', cut: undefined }), 'talkNow'));
     }
+    if (model.node) { act.appendChild(model.node); return; }
     // The tone control sits above the text it changes.
     act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));
     const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);
@@ -241,10 +264,11 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     now.hidden = ends || state.view !== 'chat';
     conversation();
     ({ chat, again, result })[state.view]();
-    if (focus) reveal();
+    if (focus) reveal(motion);
   }
-  // Focus and scroll to what the tap made new. Instant scrolling, so reduced motion needs no branch.
-  function reveal() {
+  // Focus and scroll to what the tap made new. Smooth, except under reduced motion.
+  function reveal(motion) {
+    const smooth = still() ? {} : { behavior: 'smooth' };
     // Once the tool has stopped, the next thing to press is the "meaning" button.
     const meaning = state.view === 'chat' ? act.querySelector('[data-talk-action="meaning"]') : null;
     const heading = act.querySelector('h3');
@@ -255,8 +279,10 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     // The conversation stays above: bring the start of the result into view.
     if (state.view === 'result') { act.scrollIntoView?.({ block: 'start' }); return; }
     // "Read again" sits under a tall picture: put the question first so the answers follow it.
-    if (state.view === 'again') { heading?.parentElement?.scrollIntoView?.({ block: 'start' }); return; }
-    (meaning || act).scrollIntoView?.({ block: 'nearest' });   // same as the friend chat
+    if (state.view === 'again') { heading?.parentElement?.scrollIntoView?.({ block: 'start', ...smooth }); return; }
+    // After an answer the mock brings the next question to the top.
+    if (motion === 'ask' && !meaning && state.at > 0) { heading?.parentElement?.scrollIntoView?.({ block: 'start', ...smooth }); return; }
+    (meaning || act).scrollIntoView?.({ block: 'nearest', ...smooth });
   }
   paint(document.activeElement === document.body);
   return root;
