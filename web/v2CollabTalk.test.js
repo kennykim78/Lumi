@@ -60,7 +60,7 @@ test('Vietnamese screens get no play', async () => {
   assert.equal(mount(), null);
 });
 
-test('two questions, a roll, one die kept, then it stays and there is no result', async t => {
+test('two questions, a roll, one die kept, then it stays and the result can be opened', async t => {
   await env(); const root = mount();
   slide(root, 4);
   assert.ok(words(root).includes(pack['dist.reply.far']));
@@ -76,9 +76,29 @@ test('two questions, a roll, one die kept, then it stays and there is no result'
   assert.equal(saved().pick, dice[1]);
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes(pack[faceKey('speed', dice[1])]));
-    assert.equal(act(node, 'meaning'), undefined);
+    assert.ok(act(node, 'meaning'));
     assert.equal(act(node, 'roll'), undefined);
   }
+});
+
+const open = (distance, worry) => {
+  const root = mount(); slide(root, distance); press(root, worry, 'toolSkip', `die-${dice[0]}`, 'keep', 'meaning');
+  return walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
+};
+
+test('the sharing worry gives the drawn boxes, the thing to say and its copy button', async () => {
+  await env(); const said = words(open(4, 'share'));
+  for (const key of ['result.duo.title', 'result.duo.mine', 'result.duo.ask', 'result.todo.job', 'result.todo.button',
+    'result.fold.far', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
+  assert.equal(said.includes(pack['result.fold.card']), dice[0] === 1);
+});
+
+test('another worry has none of the sentences written for sharing', async () => {
+  await env(); const said = words(open(2, 'talk'));
+  for (const key of ['result.answer.caution', 'result.duo.title', 'result.todo.job', 'result.fold.title']) {
+    assert.ok(!said.includes(pack[key]), key);
+  }
+  assert.ok(said.includes(pack['result.unchanged']));
 });
 
 test('"choose without rolling" shows the two dice of the day at once', async () => {
