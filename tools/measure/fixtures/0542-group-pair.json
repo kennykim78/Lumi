@@ -2381,8 +2381,12 @@
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
-    "afterSha256": "bfed7ce5c950208b7b9ee6317e309a9b83db5c825858458bd824211bc3b47f21",
+    "afterSha256": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
     "reverse": [
+      [
+        "  // Both seats taken: say so before anything is typed. The form stays so that a member can get back in.\n  if (Array.isArray(room.members) && room.members.length >= 2) form.showNote(t('join.error.roomFull'));\n",
+        ""
+      ],
       [
         "  if (roomId && (recallMember(roomId) || globalThis.history?.state?.lumiPassDone === roomId)) {\n",
         "  if (roomId && recallMember(roomId)) {\n"
@@ -5603,6 +5607,50 @@
     "beforeSha256": "5d8d016f3ae5a4974402f9733600bbd428b528c28195b1b8bfc686fd597c0941",
     "reverse": [
       [
+        "      if (asking || !lacking()) return;\n",
+        "      if (asking || Object.keys(games).length >= BUILT_GAMES) return;\n"
+      ],
+      [
+        "    const lacking = () => [lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords,\n      mindPack, mafiaPack, idealPack, boxPack, ...(flags.v2PlayClose ? [mindClose, idealClose, bombClose] : [])].some(pack => !pack)\n      || !board.chemistry.length || !fortune.fragments.length;\n",
+        ""
+      ],
+      [
+        "        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }), ['close']);\n",
+        "        games.idealType ??= play(openIdealType, setup => ({ pack: idealPack, parts, close: setup.close, closePack: idealClose }));\n"
+      ],
+      [
+        "        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }), ['mood']);\n",
+        "        games.mindMatch ??= play(openMind, setup => ({ pack: mindPack, parts, close: mindClose, mood: setup.mood, onDecide: decide(setup) }));\n"
+      ],
+      [
+        "        }), ['close']);\n",
+        "        }));\n"
+      ],
+      [
+        "      const key = JSON.stringify([setup.phones, setup.order, ...uses.map(option => setup[option])]);\n",
+        "      const key = JSON.stringify([setup.phones, setup.order, setup.mood, setup.close]);\n"
+      ],
+      [
+        "    const play = (openGame, own, uses = []) => setup => {\n",
+        "    const play = (openGame, own) => setup => {\n"
+      ],
+      [
+        "      do n++; while (taken.has(numbered(n)));\n      out[seat] = numbered(n);\n",
+        "      do n++; while (taken.has(`${name} ${n}`));\n      out[seat] = `${name} ${n}`;\n"
+      ],
+      [
+        "    const numbered = n => (name.length > 3 ? `${n} ${name}` : `${name} ${n}`);\n",
+        ""
+      ],
+      [
+        "/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person.\n * A longer name takes its number in front, where an ellipsis cannot cut it off. */\n",
+        "/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person. */\n"
+      ],
+      [
+        "/* How many games fill() builds; fewer on the list means a file is still missing. */\n/* The two card files have no time limit of their own; after this the games run without the shared ending. */\n",
+        "/* How many games fill() builds; fewer on the list means a file is still missing. */\nconst BUILT_GAMES = 8;\n/* The two card files have no time limit of their own; after this the games run without the shared ending. */\n"
+      ],
+      [
         "    return arrive;\n",
         ""
       ],
@@ -5767,7 +5815,7 @@
         "import { getLanguage } from '../i18nClient.js';\n"
       ]
     ],
-    "afterSha256": "a407dc3f12884993a9c492005ff309810b58a57b05231b6bd8c928363201d049"
+    "afterSha256": "3d092f9fab015fd56416f98eccae65a2710919d9c7fb37d414636a0016755bdc"
   },
   "web/play/rules/gauge.js": {
     "beforeSha256": "e5b4ffc3d3498c518c6d2dc425eae3dfbc0b500e18568258715ad34ea63b9c41",
@@ -5787,6 +5835,14 @@
     "beforeSha256": "16bc1ceb356ea5c6ee87f43a7761c98f4440bdf12dfd2248263ff68c8394d0b2",
     "reverse": [
       [
+        "    left[bucket] ??= (bank?.[bucket]?.items ?? []).filter(item => !RANK_SKIP[bucket]?.includes(item.n) && (counts || !item.text.includes('표')));\n",
+        "    left[bucket] ??= (bank?.[bucket]?.items ?? []).filter(item => counts || !item.text.includes('표'));\n"
+      ],
+      [
+        "/** Title lines that claim how many picked the person: the rank alone does not say that. */\nexport const RANK_SKIP = Object.freeze({ 'rank-first': [6], 'rank-middle': [1, 3, 9] });\n\n",
+        ""
+      ],
+      [
         "    const line = pickLine(bucket, left[bucket]);\n    left[bucket] = left[bucket].filter(item => item.n !== line.n);\n",
         "    const [line] = left[bucket].splice(draw(left[bucket].length, random), 1);\n"
       ],
@@ -5799,11 +5855,19 @@
         ""
       ]
     ],
-    "afterSha256": "ca3a0cec78d79b68375747fbefeb9df65b0234fd9d5cedf6f4bd4de862b0f3c6"
+    "afterSha256": "4d3ee2901b33942dc91433a88f054a9d917ff80f5f0c8b8b1d7337e2e6361041"
   },
   "web/play/screens/bomb.js": {
     "beforeSha256": "27b89f357cff6da3779b46cd1e3072a79b96ea4aad2698c08d1fbd2176c21c02",
     "reverse": [
+      [
+        "          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n",
+        "          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), resume)] : []), sound);\n"
+      ],
+      [
+        "          effects.unlock?.(); // this tap may be the last one before the fuse burns\n",
+        ""
+      ],
       [
         "  useSheet('play-bomb.css', doc);\n",
         "  ensureBombStyles(doc);\n"
@@ -6065,7 +6129,7 @@
         " * The end time lives in the round state alone: nothing about it is ever written to the screen. */\n"
       ]
     ],
-    "afterSha256": "d75c2949430ddaffc79e81a126b8ef195399168ffc50cb46d9089338deb07272"
+    "afterSha256": "a39e38e9c7942e056a04ecdc5b62937c423119da8cf6968dc8ad1c1104a6406a"
   },
   "web/play/screens/gauge.js": {
     "beforeSha256": "3144171d8cae913191d34d402cae9f2325b116814c5cc982c1c0396ca08fcac6",
@@ -6329,6 +6393,10 @@
     "beforeSha256": "6d4bff5438ae71c0e55e888421ef1f0ea4e1da8343e54079884f42d450d99ab1",
     "reverse": [
       [
+        "export function saysConsonant(name) {\n",
+        "function saysConsonant(name) {\n"
+      ],
+      [
         "      button('btn', receiveText(t, name), onReceive);\n      button('quiet', t('skip'), onSkip);\n",
         "      button('btn', endsInConsonant(name) ? 'receive.consonant' : 'receive.vowel', onReceive);\n      button('quiet', 'skip', onSkip);\n"
       ],
@@ -6349,7 +6417,7 @@
         "      const art = el('div', 'art');\n"
       ]
     ],
-    "afterSha256": "7e59d8685623e0800c6c934f0a49d2a972f760492c6fa1aff3a739667e5610f3"
+    "afterSha256": "bb2ddd97715fb05e76bb81e70c3789acbe3f9b4b3f935209828bb4d9c5b8cf1c"
   },
   "web/play/screens/ideal-battle.js": {
     "beforeSha256": "a832f6a9ed534e0653f726343c099007505eead42217e3698d72d91b61f49b84",
@@ -7149,6 +7217,10 @@
     "beforeSha256": "b1951048da16dd7710b4bb6eb2d304e51ed7829a3fa701d874c48f69acf70c70",
     "reverse": [
       [
+        "    else {\n      let stars = '';\n      if (entry.starsTo !== null) {\n        /* The card sentence has no name: it fits only when the title names the same player. */\n        const n = entry.cards[entry.starsTo];\n        stars = winners.length === 1 && winners[0] === entry.starsTo\n          ? t(entry.rule === 'reverse' ? 'win.reverse' : n <= 4 ? 'win.low' : 'win.high', numbered(n))\n          : t('win.head', { name: name(entry.starsTo), n: sum(entry.prizes, 'star') });\n      }\n      sub = [stars, entry.cloudTo !== null && takenSentences(entry).at(-1)].filter(Boolean).join(' ');\n",
+        "    else if (entry.starsTo !== null) {\n      /* The card sentence has no name: it fits only when the title names the same player. */\n      sub = winners.length === 1 && winners[0] === entry.starsTo\n        ? t('win.high', numbered(entry.cards[entry.starsTo]))\n        : t('win.head', { name: name(entry.starsTo), n: sum(entry.prizes, 'star') });\n"
+      ],
+      [
         "  useSheet('play-nunchi.css', doc);\n",
         "  ensureStyles(doc);\n"
       ],
@@ -7417,7 +7489,7 @@
         ""
       ]
     ],
-    "afterSha256": "6ed199276024d5dee26ee2ce794c68e12481dc9f79755fdbab54ef9720a23676"
+    "afterSha256": "60f2acb535644a4198a7f45358019ab59fcbd210c71edff67d223d4524281eca"
   },
   "web/play/screens/surprise-box.js": {
     "beforeSha256": "26028c294c5d1e07a04bcbe67e0374f1732f1696b7069ce8368d4b257c041b45",
@@ -7589,6 +7661,14 @@
     "beforeSha256": "9b9992a5927a8e7f76bf58826003129d9eb49bb0741059ec3c9eb7bbd7209006",
     "reverse": [
       [
+        "    : t(saysConsonant(name(a)) ? 'names.and.consonant' : 'names.and.vowel', { a: name(a), b: name(b) }));\n",
+        "    : t(endsInConsonant(name(a)) ? 'names.and.consonant' : 'names.and.vowel', { a: name(a), b: name(b) }));\n"
+      ],
+      [
+        "import { lobbyText } from './lobby.js';\nimport { receiveText, saysConsonant } from './handover.js';\n",
+        "import { endsInConsonant, lobbyText } from './lobby.js';\nimport { receiveText } from './handover.js';\n"
+      ],
+      [
         "  useSheet('play-together.css', doc);\n",
         "  ensureStyles(doc);\n"
       ],
@@ -7705,7 +7785,7 @@
         ""
       ]
     ],
-    "afterSha256": "46daabd235ae919c1d323bf0f9689a2ab935795f3cfe904032ae501154db34c5"
+    "afterSha256": "f9181d5e99dfd04db14366b51c26e653b8746a3b7267a150c9f28d7f99f1b9b7"
   },
   "web/play/shell.js": {
     "beforeSha256": "c4d411bd87f1ed899ba011edec2fbd60842e64514773efaf35d6ae6cecb126dd",
