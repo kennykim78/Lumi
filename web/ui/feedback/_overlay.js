@@ -55,10 +55,10 @@ export function backGuard(onClose) {
     onClose();
   };
   window.addEventListener('popstate', handler);
-  return () => {
+  return (keepEntry) => {
     if (done) return;
     done = true;
     window.removeEventListener('popstate', handler);
-    history.back();
+    if (!keepEntry) history.back(); // keepEntry: the screen is already leaving
   };
 }

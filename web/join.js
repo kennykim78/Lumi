@@ -540,7 +540,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
         loading: !hasRoster,
         canOpenBoard: hasRoster && latestRoom.members.length >= MIN_BOARD_MEMBERS,
       },
-      { onOpenBoard: goToBoard, onAppBridge: appBridge }
+      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry
     );
     if (!headingFocused && typeof document !== 'undefined' && document.activeElement === document.body) {
       headingFocused = true;
@@ -557,7 +557,11 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
   const goToBoard = () => {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     if (location.hash === '#board') openBoard(); // 이미 그 주소면 해시 이벤트가 안 온다
-    else location.hash = '#board';
+    else {
+      const state = globalThis.history?.state;
+      location.hash = '#board';
+      if (state?.lumiPassDone) history.replaceState(state, ''); // the board's new entry reloads to the room too
+    }
   };
 
   /** 대기실로 되돌리기(뒤로 가기) — 보드를 지우지 않고 **숨긴다**(다시 앞으로 가면 그대로). */
@@ -580,7 +584,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     else if (loadingNote) loadingNote.hidden = true; // Back before the board opened
   };
   // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.
-  const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };
+  const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };
   const teardown = () => {
     stopGuestPoll();
     if (typeof window === 'undefined') return;
@@ -613,6 +617,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       // 방이 만료·삭제됨(resolve 된 종결 에러) → 무한 대기 막다른 길 방지:
       //   재입장 recall 정리 + 폴링 정지 + "방을 찾을 수 없어요/만료됐어요" 복구 화면.
       //   (일시적 네트워크 실패는 throw→onError→배너 재시도로 별도 처리 — 여기 도달 안 함.)
+      if (boardOpen && isRoomGone(room)) { stopGuestPoll(); return; } // keep the board already on screen
       if (isRoomGone(room)) {
         forgetMember(roomId);
         forgetActiveRoom();   // ★방이 사라졌다 — 다음 리로드가 죽은 방으로 안 데려가게(잔여 0)
@@ -628,9 +633,17 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
         renderJoinedRoom(root, roomId, room);
         return;
       }
+      // A board opened before the host's: keep reading until that opening, then draw it once with everyone.
+      if (boardOpen) {
+        if (!room.openedAt) return;
+        stopGuestPoll();
+        latestRoom = room;
+        if (boardKey() !== drawnBoardKey) openBoard(true);
+        return;
+      }
       hasRoster = true;
       latestRoom = room;
-      if (!boardOpen) renderWaiting();
+      renderWaiting();
       // Back ignores only an opening that had already happened: one that arrives later is followed once.
       if (leftBoard) {
         if (openedAtBack === null) openedAtBack = !!room.openedAt;
@@ -681,11 +694,11 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     if (active === document.body || moduleEl.contains(active)) focusHeading(boardSlot);
   };
 
-  async function openBoard() {
+  async function openBoard(redraw = false) {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     const unchanged = boardKey() === drawnBoardKey;
-    if (boardOpen || unchanged) { // same people: show the drawn board again, keeping card progress
-      if (!boardOpen) { boardOpen = true; stopGuestPoll(); connBanner.hide(); renderWaiting(); }
+    if (!redraw && (boardOpen || unchanged)) { // same people: show the drawn board again, keeping card progress
+      if (!boardOpen) { boardOpen = true; if (latestRoom.openedAt) stopGuestPoll(); connBanner.hide(); renderWaiting(); }
       moduleEl.hidden = true;
       boardSlot.hidden = false;
       shareSlot.hidden = false;
@@ -710,11 +723,11 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     loadingNote = null;
     if (!boardSlot.isConnected || location.hash !== '#board') return;
     packFailed = pack.chemistry.length === 0;
-    if (packFailed) { showPackMissing(); return; }
+    if (packFailed) { if (!redraw) showPackMissing(); return; }
     boardSlot.replaceChildren();
     boardOpen = true;
-    stopGuestPoll(); // reveal 시 폴링 정지(로스터 확정).
-    connBanner.hide(); // nothing is read any more, so its retry could do nothing
+    if (latestRoom.openedAt) stopGuestPoll(); // the host has opened: the roster is settled
+    connBanner.hide();
     renderWaiting(); // 펄스 행 제거(waiting=false) · 로스터 확정 반영.
     /* ★0154 조건 1ⓑ — **전환이다.** 대기실을 아래에 남겨 두지 않는다(주소가 그 자리를 기억한다). */
     moduleEl.hidden = true;
@@ -883,6 +896,14 @@ let _roomCode = '';
  *   (판을 리셋해도 방을 다시 읽을 이유는 없다).
  */
 let _roomProbed = false;
+let _roomAtCap = false; // no seat left; the form stays so that a member can get back in
+
+/** The next pass-the-phone person is one past whoever the room already holds. */
+function setPassOrdinal(room, fallback = _passOrdinal) {
+  const members = Array.isArray(room?.members) && !isError(room) ? room.members.length : null;
+  _passOrdinal = members === null ? fallback : Math.max(2, members + 1);
+  if (members !== null) _roomAtCap = members >= (room.kind === 'pair' ? 2 : 12); // the server's two caps
+}
 
 /** 판이 끝나거나 폼을 떠날 때 — ★잔여 0. 테스트가 이 함수를 부른다. */
 export function resetPassState() {
@@ -890,6 +911,7 @@ export function resetPassState() {
   _passOrdinal = 2;
   _roomSpicy = false;   // ★고지 상태도 판과 함께 사라진다(잔여 0)
   _roomCode = '';
+  _roomAtCap = false;
 }
 
 /** 지금 상태(읽기 전용) — 테스트가 「어디에 사는가」를 확인할 수 있게. */
@@ -945,6 +967,14 @@ function markCodeForm(on) {
   try { history.replaceState(on ? { lumiCodeForm: true } : null, ''); } catch { /* the form still works */ }
 }
 
+/** Leaving the pass-the-phone form: a reload must come back to the room, not to the form.
+ *  The history entry remembers that; no memberId is kept, as this device is none of the people it was passed to. */
+function finishPass(root, roomId) {
+  resetPassState();
+  try { history.replaceState({ lumiPassDone: roomId }, ''); } catch { /* a reload shows the form */ }
+  renderJoined(root, roomId);
+}
+
 /** 합류 폼: 딥링크(roomId) 있으면 코드 입력 생략, 없으면 코드 필드 노출. */
 function renderForm(root, roomId) {
   // R3(V6-6 배선): 컴프충실 join-form 모듈(5a) — 태양 마스코트 히어로·코드(수동=input/딥링크=생략)·
@@ -955,7 +985,8 @@ function renderForm(root, roomId) {
   wrap.appendChild(host);
   const pass = _passMode === 'pass';
   let finishing = false; // "done" was tapped with a person still typed in
-  let roomFull = false; // that person cannot be added, so "done" no longer sends them
+  let sending = false; // values already on their way are not carried to the other mode
+  let roomFull = _roomAtCap; // that person cannot be added, so "done" no longer sends them
   const form = mountJoinForm(
     host,
     // 딥링크(roomId)=코드 생략(roomId 로 join)·수동=코드 input.
@@ -967,12 +998,21 @@ function renderForm(root, roomId) {
       onMode: (m) => {
         if (m === _passMode) return;
         _passMode = m === 'pass' ? 'pass' : 'code';
+        // What is typed and not yet sent survives the switch (memory only).
+        const typed = (sending ? [] : ['nick', 'birth']).map((role) => [role, root.querySelector(`[data-role="${role}"]`)?.value]);
         renderForm(root, roomId);   // ★앞 단계를 안 늘린다 — 같은 화면을 다시 그린다
+        for (const [role, value] of typed) {
+          const input = value && root.querySelector(`[data-role="${role}"]`);
+          if (input) { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); }
+        }
         root.querySelector(`[data-mode="${_passMode}"]`)?.focus({ preventScroll: true }); // the redraw dropped it
       },
       // ★돌려 쓰기를 마쳤다 — 대기/보드로 넘어간다. 순번은 여기서 초기화한다(잔여 0).
       onPassDone: (typed) => {
-        if (!typed || (roomFull && roomId)) { resetPassState(); return void renderJoined(root, roomId); }
+        // A too-young birthday keeps the send button off and already shows why, so that person cannot be added either.
+        const birth = form.read().birth;
+        const young = !!birth && selfBirthVerdict(birth, guestMinAgeNow()) === 'tooYoung';
+        if (!typed || young || (roomFull && roomId)) return void finishPass(root, roomId);
         finishing = true;
         host.querySelector('[data-act="join"]').click(); // the handler below takes the flag at once
         finishing = false; // a disabled button leaves it unused
@@ -983,15 +1023,17 @@ function renderForm(root, roomId) {
         if (!b) return void form.showBirthError(t('birth.fillAll'));
         if (!valid) return void (form.birthInlineUp() || form.showError(guestBirthErrorText(b))); // C199
         form.busy(true);
+        sending = true;
         /* ★(180) E1 — 나라 하한 문(코드 길 resolve · 링크 길 join 둘 다의 앞 · 요청 0). 기다리는 동안 단추는 잠겨 있다(두 번 탭 0). */
         const young = await guestAgeNote(b);
-        if (young) { form.busy(false); return void form.showError(young); }
+        if (young) { sending = false; form.busy(false); return void form.showError(young); }
         let res;
         if (!roomId) {
           /* ★DR2b 코드 길 — 두 사람 방이면 링크 길과 같은 19b 로(v1 폼 생일 · 이름 = 초깃값 · 저장 0). 그 밖 = HEAD 길. */
           const routed = await codeJoinRoute({ code, birth: b, nickname });
           if (routed.route === 'v2') {
             form.busy(false);
+            sending = false;
             return void renderV2Join(root, routed.roomId, routed.room, { birth: b, nickname });
           }
           res = routed.res;
@@ -1003,7 +1045,9 @@ function renderForm(root, roomId) {
             nickname: nickname || undefined,
           }).catch(() => ({ error: 'network' }));
         }
-        form.busy(false);
+        // Handing the phone on stays locked until the next person's form is drawn (the room is read first).
+        if (!(pass && !finish && !isError(res) && res?.roomId)) form.busy(false);
+        sending = false;
 
         /* ★★**방이 사라진 것은 폼 안의 빨간 줄로 끝날 일이 아니다**(0103 조건 3ⓑ).
          *   실측: 만료된 딥링크로 들어오면 폼이 **정상으로 보이고**, 생일을 넣고 누른 뒤에야
@@ -1031,14 +1075,14 @@ function renderForm(root, roomId) {
 
         trackRoomJoin('web'); // ★ 저장/합류 신호(via: web 무설치)
         const plan = afterJoinPlan(pass ? 'pass' : 'code');
-        if (plan.advance && finish) { resetPassState(); return void renderJoined(root, res.roomId); }
+        if (plan.advance && finish) return void finishPass(root, res.roomId);
         if (plan.advance) {
           /* ★★**돌려 쓰기 — 다음 사람에게 넘긴다.**
            *   ⚠️ `rememberMember` 를 **안 부른다**: 그 세션 키는 「이 기기가 누구인가」이고,
            *   돌려 쓰기에서 방금 넣은 사람은 **이 기기의 정체가 아니다.** 덮어쓰면
            *   재입장 dedup 이 **마지막 사람**을 이 기기로 착각한다(A3 계약 위반).
            *   ★그리고 그것이 「넣은 값이 안 남는다」의 저장소 쪽 실행이기도 하다. */
-          _passOrdinal += 1;
+          setPassOrdinal(await getRoom(res.roomId).catch(() => null), _passOrdinal + 1); // a repeated person adds nobody
           form.reset();                 // 화면에서 앞사람 값을 지운다
           renderForm(root, roomId);     // 순번 라벨 갱신(틀 값만 바뀐다)
           root.querySelector('[data-role="birth"]')?.focus({ preventScroll: true }); // the redraw dropped the focus reset() set
@@ -1063,7 +1107,7 @@ function renderForm(root, roomId) {
       },
     }
   );
-  void form;
+  if (_roomAtCap) form.showError(t('join.error.roomFull'), { href: appUrlFor('#/'), label: t('common.goHome') });
   root.replaceChildren(wrap);
 
   /* ★매운맛 고지 — 방 상태를 **한 번 읽어** 참이면 다시 그린다(조건 3).
@@ -1239,6 +1283,7 @@ async function probeRoomThenRender(root, roomId) {
   /* ★두 사람 방 v2 → 19b 폼(v1 폼 0 · 같은 get 한 번 · 요청 수 그대로). */
   if (isV2Room(room)) return void renderV2Join(root, roomId, room);
   if (plan.spicy) _roomSpicy = true;
+  setPassOrdinal(room);
   _roomCode = room && !isError(room) && typeof room.code === 'string' ? room.code : '';
   renderForm(root, roomId);
 }
@@ -1292,8 +1337,12 @@ function renderV2Join(root, roomId, room, init = null) {
         roomId, birth, nickname: nickname || undefined, pair: true, hour: pair.hour, cal: pair.cal,
       }).catch(() => ({ error: 'network' }));
       form.busy(false);
-      if (isRoomGone(res)) return void v2Slot(root).appendChild(roomGoneView('gone', v2Home()));
-      if (isError(res) && res.error === 'room_full') return void v2Slot(root).appendChild(roomGoneView('full', v2Home()));
+      const full = isError(res) && res.error === 'room_full';
+      if (full || isRoomGone(res)) {
+        const view = v2Slot(root).appendChild(roomGoneView(full ? 'full' : 'gone', v2Home()));
+        view.firstElementChild?.setAttribute('tabindex', '-1'); // the pressed button is gone: focus the message
+        return void view.firstElementChild?.focus({ preventScroll: true });
+      }
       if (isError(res) || !res || !res.roomId) return void form.showNote(joinErrorMessage(res));
       trackRoomJoin('web');
       rememberMember(res.roomId, res.memberId);
@@ -1340,7 +1389,7 @@ export async function boot() {
   // A3 재입장 dedup(P1): 딥링크(?room=) 재진입 + 이미 이 방에 합류한 기록이 있으면
   //   join 을 다시 호출하지 않고(중복 member INSERT 방지) 로스터 폴링으로 직행.
   const roomId = parseRoomId();
-  if (roomId && recallMember(roomId)) {
+  if (roomId && (recallMember(roomId) || globalThis.history?.state?.lumiPassDone === roomId)) {
     renderJoined(root, roomId);
     return;
   }

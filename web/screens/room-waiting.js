@@ -32,7 +32,7 @@
 // ⚠️ i18n 갭(step4/i18n-agent 가 ko·vi 동시 추가): party.hostBadge = "호스트"
 
 import { t } from '../i18nClient.js';
-import { SEAT_CSS, waitingRow, seatRow, roomHeadHtml, goBack } from './join-waiting.js';
+import { SEAT_CSS, waitingRow, seatRow, roomHeadHtml, goBack, countInner } from './join-waiting.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -44,6 +44,8 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
+const FLAME = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" style="flex:none"><path d="M24 4q14 13 14 25 0 14-14 14T10 29q0-7 5-12 2 5 5 5 5-7 4-18Z" fill="var(--mascot-sun-cheek)"/><path d="M24 24q7 7 7 12 0 6-7 6t-7-6q0-5 7-12Z" fill="var(--wood)"/></svg>';
+
 /** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */
 const HOST_CSS = `<style>
 .room-waiting__card { padding: 18px 14px !important; }
@@ -53,7 +55,8 @@ const HOST_CSS = `<style>
 .room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }
 .room-waiting [data-region="qr"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }
 #app .room-waiting .room-waiting__code { font-size: 28px !important; }
-.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled="true"]) { background: var(--color-surface) !important; color: var(--color-text) !important; border: 1px solid var(--color-border) !important; }
+.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled="true"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }
+#app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }
 </style>`;
 
 /** 태양 마스코트(소환 카드용 · 컴프 verbatim). */
@@ -85,8 +88,8 @@ export function roomWaitingHtml(ctx) {
   const members = Array.isArray(c.members) ? c.members : [];
   const count = members.length;
   const roster = rosterOf(members);
-  const dockPad = `padding-bottom:${c.play ? 200 : 160}px !important;`; // room for the fixed dock
-  const pill = '<span data-region="count" data-role="rosterCount" class="party-roster__count">' + t('party.rosterCount', { count }) + '</span>';
+  const dockPad = `padding-bottom:${c.play ? 240 : 160}px !important;`; // room for the fixed dock
+  const pill = '<span data-region="count" data-role="rosterCount" class="party-roster__count jw-count">' + countInner(count) + '</span>';
   return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         ${SEAT_CSS}${roomHeadHtml(pill)}
         <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}">
@@ -95,7 +98,7 @@ export function roomWaitingHtml(ctx) {
             <div class="room-waiting__entry">
             <div data-region="qr" style="background:var(--color-surface);border:1px solid var(--room-qr-box-border);border-radius:16px;padding:10px;">${QR_SVG}</div>
             <div class="room-waiting__codes">
-            <div style="font-size:13px;color:var(--color-text-muted);">${t('party.codeLabel')}</div>
+            <div class="sr-only">${t('party.codeLabel')}</div>
             <div data-role="roomCode" class="room-waiting__code" style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:500;letter-spacing:0.16em;line-height:1;">${esc(c.code)}</div>
             </div>
             </div>
@@ -104,7 +107,7 @@ export function roomWaitingHtml(ctx) {
           ${HOST_CSS}<div class="party-roster jw-seats" data-role="roster" role="group" aria-label="${esc(t('party.rosterTitle'))}">
             <div data-region="roster" class="party-roster__list">${roster}</div>
           </div>
-          <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div data-role="hint" class="sr-only" style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
+          <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;">${FLAME}<div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div data-role="hint" class="sr-only" style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
           <div data-region="summon">${summonBlockHtml(c.summon)}</div>
         </div>
         <div class="room-waiting__dock" data-alone="${count < 2}">
@@ -133,6 +136,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
   // What the mount drew: an unchanged room check must not rebuild the rows (the page is a live region).
   if (rosterHost) rosterHost.renderedHtml = rosterOf(Array.isArray(ctx?.members) ? ctx.members : []);
   if (summonHost) summonHost.renderedHtml = summonBlockHtml(ctx?.summon);
+  if (countBadge && ctx?.members?.length) countBadge.renderedCount = ctx.members.length;
   const openBtn = q('[data-act="openBoard"]');
   const gateNote = q('[data-role="needTwo"]');
   const dock = q('.room-waiting__dock');
@@ -190,8 +194,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
       setGate(count >= 2);
       const rosterHtml = rosterOf(members);
       if (rosterHost && rosterHost.renderedHtml !== rosterHtml) rosterHost.innerHTML = rosterHost.renderedHtml = rosterHtml;
-      const countText = t('party.rosterCount', { count });
-      if (countBadge && countBadge.textContent !== countText) countBadge.textContent = countText;
+      if (countBadge && countBadge.renderedCount !== count) countBadge.innerHTML = countInner(countBadge.renderedCount = count);
       const summonHtml = summonBlockHtml(next.summon);
       if (summonHost && summonHost.renderedHtml !== summonHtml) {
         const held = typeof document !== 'undefined' && summonHost.contains?.(document.activeElement);

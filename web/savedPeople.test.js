@@ -17,6 +17,7 @@ import {
   setPersonLocalFields,
   getPerson,
   PERSON_TAGS,
+  savedRelationOf,
 } from './savedPeople.js';
 
 /* ── 전역 스텁 ─────────────────────────────────────────────────────── */
@@ -272,4 +273,12 @@ test('localStorage 차단 시 in-memory 폴백으로 save/list/delete 동작', (
   const removed = deletePerson(saved.id);
   assert.equal(removed, true);
   assert.equal(listPeople().length, 0);
+});
+
+test('savedRelationOf: the stored relation of the same person, else friend', () => {
+  globalThis.localStorage = makeWorkingStorage();
+  savePerson({ nickname: '둘째', birth: '1995-03-15', relation: 'partner' }, { local: true });
+  assert.equal(savedRelationOf('둘째', '1995-03-15'), 'partner');
+  assert.equal(savedRelationOf('둘째', '1995-03-16'), 'friend');
+  assert.equal(savedRelationOf('셋째', '1995-03-15'), 'friend');
 });

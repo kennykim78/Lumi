@@ -114,6 +114,28 @@ test('leaving the board stops the repeats', async () => {
   await ctx.close();
 });
 
+test('phone Back closes the group talk and keeps the board; the next Back leaves it', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  const entry = page.locator('button', { hasText: COPY.groupEntry });
+  await entry.waitFor({ state: 'attached', timeout: 5000 });
+  const talk = page.locator('.v2-group-talk');
+  const open = async () => { await entry.evaluate((b) => b.click()); await talk.waitFor({ state: 'attached' }); };
+  await open();
+  await page.goBack();
+  await talk.waitFor({ state: 'detached' });
+  assert.equal(await page.locator('[data-kind]').count() > 0, true, 'the board is still there');
+  await open(); // closing with the talk's own button must not leave an extra Back behind
+  await page.locator('[data-group-action="back"]').evaluate((b) => b.click());
+  await talk.waitFor({ state: 'detached' });
+  await sleep(300);
+  await page.goBack();
+  await page.waitForSelector('[data-act="openBoard"]', { state: 'visible' });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('a slow discovery file: the board is shown first and the block arrives in its place', async () => {
   const { ctx, page, errors } = await hostRoom();
   let release;
@@ -215,5 +237,47 @@ test('before the first room check the waiting room says it is loading, not "nobo
   release();
   await need.waitFor({ state: 'visible' });
   assert.equal(await count.textContent(), KO.party.rosterCount.replace('{count}', '1'));
+  await ctx.close();
+});
+
+test('the waiting room back arrow leaves the room, and a new meetup is offered without a reload', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  await page.evaluate(() => { location.hash = '#/party'; }); // the board's own back arrow
+  await page.locator('[data-act="back"]').click();
+  await page.waitForFunction(() => location.hash === '#/' || location.hash === '');
+  await page.evaluate(() => { location.hash = '#/party'; });
+  await page.waitForSelector('[data-act="toggleSpicy"]', { state: 'detached' });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a saved partner on the board stays a partner', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.evaluate(() => localStorage.setItem('lumi:people', JSON.stringify([{ id: 'p1', nickname: '둘째', birth: '1995-03-15', relation: 'partner' }])));
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  const row = (name) => page.locator('.save-person-row', { hasText: name });
+  await row('둘째').waitFor({ state: 'attached' }); // the save section is folded on first view
+  assert.equal(await row('둘째').locator('select').inputValue(), 'partner');
+  assert.equal(await row('셋째').locator('select').inputValue(), 'friend');
+  await row('둘째').locator('button').dispatchEvent('click');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lumi:people'))[0].relation), 'partner');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the host is told when the card image was saved', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  await page.locator('button', { hasText: KO.board.shareAll }).dispatchEvent('click'); // below the folded entry choices
+  const download = page.locator('.share-card button.btn--ghost');
+  const saved = page.waitForEvent('download');
+  await download.click();
+  await saved;
+  await page.getByText(KO.feedback.imageDownloaded).waitFor();
+  assert.deepEqual(errors, []);
   await ctx.close();
 });

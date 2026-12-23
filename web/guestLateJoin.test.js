@@ -117,3 +117,31 @@ test('an opening that happened while the guest looked at the early board does no
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('a board opened before the host opens is redrawn with late joiners, without Back', async () => {
+  const { context, page, roomId, errors } = await twoPersonGuest();
+  await page.locator('[data-act="openBoard"]').click();
+  await page.waitForFunction(() => location.hash === '#board');
+  await page.waitForSelector('[data-kind]', { state: 'attached' });
+  await api('join', { roomId, birth: '1988-11-23', nickname: '세찌' });
+  await api('update', { roomId, opened: true });
+  await page.waitForFunction(() => {
+    const copy = document.body.cloneNode(true);
+    copy.querySelectorAll('[data-role="roster"], script').forEach((n) => n.remove());
+    return location.hash === '#board' && copy.textContent.includes('세찌');
+  }, null, { timeout: 10000 });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the waiting-room arrow leaves even after Back from the board', async () => {
+  const { context, page, errors } = await twoPersonGuest();
+  const open = page.locator('[data-act="openBoard"]');
+  await open.click();
+  await page.waitForFunction(() => location.hash === '#board');
+  await page.goBack();
+  await open.waitFor({ state: 'visible' });
+  await page.locator('[data-act="back"]').click();
+  await page.waitForURL((url) => url.protocol === 'http:' && !url.pathname.endsWith('join.html'), { timeout: 10000 });
+  await context.close();
+});

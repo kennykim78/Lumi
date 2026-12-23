@@ -62,6 +62,7 @@ import { TodayCard } from './ui/TodayCard.js';
 import { ConnectionBanner } from './ui/ConnectionBanner.js';
 import { SavePersonRow } from './ui/SavePersonRow.js';
 import { SaveRowCard } from './ui/SaveRowCard.js';
+import { backGuard } from './ui/feedback/_overlay.js';
 import { PersonCard } from './ui/PersonCard.js';
 import { ScoreGauge } from './ui/ScoreGauge.js';
 import { sortedBars, elementWheel, sparkline } from './ui/charts.js';
@@ -125,7 +126,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';
@@ -3366,14 +3367,14 @@ function personRelationOptions() {
  * @param {string} [situation] W5-4 저장이 발생한 카테고리(귀속 계측 · 구조값만·PII 아님)
  * @returns {HTMLElement}
  */
-function saveRowFor(person, origin = 'result', situation = '') {
+function saveRowFor(person, origin = 'result', situation = '', relationNow = 'friend') {
   return SavePersonRow({
     person,
     saveLabel: t('save.person'),
     savedLabel: t('save.saved'),
     relationLabel: t('save.relationLabel'),
     relationOptions: personRelationOptions(),
-    defaultRelation: 'friend',
+    defaultRelation: relationNow,
     onSave: (relation) => {
       // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.
       savePerson({ nickname: person.nickname, birth: person.birth, relation });
@@ -6542,6 +6543,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     moduleHost,
     { code, members: [], count: 0 },
     {
+      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.
+      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },
       onShareInvite: () => shareInviteLink(roomId, t('party.title')),
       // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).
       onToggleSpicy: () => {
@@ -6751,7 +6754,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     for (const m of latestRoom.members || []) {
       if (m && m.birth && m.id !== latestRoom.hostId) {
         sawSavable = true;
-        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth, displayName: saveNames.get(m.id) }, 'party', 'party'));
+        savePeopleSection.appendChild(saveRowFor({ nickname: m.nickname, birth: m.birth, displayName: saveNames.get(m.id) }, 'party', 'party', savedRelationOf(m.nickname, m.birth))); // a saved partner stays a partner
       }
     }
 
@@ -6828,7 +6831,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));
       reconveneBtn.type = 'button';
       reconveneBtn.addEventListener('click', () =>
-        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id)
+        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))
       );
       children.push(reconveneBtn);
     }
@@ -6855,6 +6858,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       else discoverySlot.remove();
     });
     boardSlot.replaceChildren(...children.filter(Boolean));
+    if (document.activeElement === document.body) focusScreen(); // the pressed retry or open button is gone
     // G2: one gated entry; no new route, polling, storage or server fields.
     if (playOn) { // the group play takes the place of the group talk
       const playBoardBtn = el('button', 'btn btn--ghost btn--block tap');
@@ -6868,8 +6872,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {
       const groupEntry = el('button', 'btn btn--ghost btn--block tap', t('v2grouptalk.entry'));
       groupEntry.type = 'button';
-      let groupRoot = null, groupHost = null, groupClosed = false;
-      chainCleanup(() => { groupClosed = true; groupRoot?.dispose(); });
+      let groupRoot = null, groupHost = null, groupClosed = false, groupBack = null;
+      chainCleanup(() => { groupClosed = true; groupBack?.(true); groupRoot?.dispose(); });
       groupEntry.addEventListener('click', async () => {
         if (groupEntry.disabled || groupClosed) return;
         groupEntry.disabled = true;
@@ -6883,20 +6887,25 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           }));
           groupHost = el('div', 'stack');
           const previous = Array.from(boardSlot.children).map(node => [node, node.hidden]);
-          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: () => {
+          const close = () => {
+            groupBack?.(); groupBack = null;
             groupHost.remove(); groupHost = null; groupRoot = null;
             for (const [node, hidden] of previous) node.hidden = hidden;
             groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.entry'); groupEntry.focus();
-          } });
+          };
+          const root = await mountGroupTalk({ host: groupHost, members, when: boardDate, onBack: close });
           if (groupClosed) { root?.dispose(); return; }
           if (!root) throw new Error('groupTalk: pack unavailable');
           groupRoot = root;
           for (const [node] of previous) node.hidden = true;
           boardSlot.appendChild(groupHost);
           root.setAttribute('tabindex', '-1'); root.focus();
+          // The phone's Back closes the talk and keeps the board.
+          groupBack = backGuard(() => { groupBack = null; root.dispose(); close(); });
         } catch {
           groupHost?.remove(); groupHost = null;
           groupEntry.disabled = false; groupEntry.textContent = t('v2grouptalk.unavailable');
+          if (document.activeElement === document.body) groupEntry.focus(); // the disabled button dropped it
         }
       });
       boardSlot.appendChild(groupEntry);
@@ -6973,12 +6982,14 @@ function renderShare() {
     } catch { return void shareFailed(); }
     if (result === 'shared' || result === 'downloaded') {
       trackShareComplete(shareKind, 'web');
+      toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded')); // as on the guest screen
     }
     // ★`cancelled`(사용자가 공유 시트를 닫음)는 실패가 아니다 — 아무 말도 안 하는 것이 맞다.
   };
   const onDownload = () => {
     try { downloadCard(canvas, 'lumi-card.png'); } catch { return void shareFailed(); }
     trackShareComplete(shareKind, 'web');
+    toast(t('feedback.imageDownloaded'));
   };
 
   wrap.appendChild(
