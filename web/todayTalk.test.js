@@ -128,7 +128,10 @@ test('450 answer combinations preserve actual daily values, deck order and card 
 test('presentation sources add no clock/random/analytics and copy keys have Korean/Vietnamese parity', () => {
   for (const path of ['./todayTalk.js','./screens/v2-today-talk.js']) {
     const source = readFileSync(new URL(path,import.meta.url),'utf8');
-    assert.doesNotMatch(source,/Date\s*\(|Date\.now|performance\.now|Math\.random|sendBeacon|\bgtag\s*\(|from\s+['"][^'"]*analytics/);
+    assert.doesNotMatch(source,/Date\s*\(|Date\.now|performance\.now|Math\.random|sendBeacon|\bgtag\s*\(/);
+    // The screen may only count events: every call names an event and passes nothing else.
+    for (const call of source.match(/\btrack\w*\([^)]*\)/g) || []) assert.match(call,/^track\(EVENTS\.TODAY_TALK_[A-Z_]+\)$/);
+    if (path === './todayTalk.js') assert.doesNotMatch(source,/from\s+['"][^'"]*analytics/);
     assert.doesNotMatch(source,/#[0-9a-f]{3,8}\b|rgba?\s*\(/i);
   }
   const keys = value => Object.entries(value).flatMap(([key,val])=>typeof val==='object' ? keys(val).map(k=>`${key}.${k}`) : [key]).sort();
