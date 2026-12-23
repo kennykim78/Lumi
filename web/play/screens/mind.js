@@ -5,7 +5,7 @@
  * until the answer is opened. */
 import { useSheet } from '../shell.js';
 import { coverOnHide } from './hold.js';
-import { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, noCall, outcome, phase, pick, rest, reveal,
+import { PLAYERS, bet, callable, canBet, choose, createGame, currentTurn, guess, isOver, noCall, outcome, phase, pick, rest, reveal,
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
@@ -305,7 +305,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   /* Frame 151: the main player strikes back. */
   function showCall(seat) {
-    const others = seats.filter(other => other !== seat);
+    const others = two ? seats.filter(other => other !== seat) : callable(state);
     show({
       tag: turnTag(seat), back: () => hand(seat, showCall),
       paint(body, foot, screen) {
