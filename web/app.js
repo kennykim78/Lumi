@@ -6639,8 +6639,10 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       if (isError(room)) { // only a gone room gets past the check above
         handle.stop();
         clearActiveParty();
-        play?.then(p => p?.dispose());
-        replaceWithExpiredRoom(slot.closest?.('section') ?? slot);
+        // A running game is played on until it is left; the expired screen comes then.
+        const expire = () => replaceWithExpiredRoom(slot.closest?.('section') ?? slot);
+        if (play) play.then(p => (p ? p.end(expire) : expire()));
+        else expire();
         return;
       }
       if (retryHadFocus) moduleHost.querySelector?.('[data-act="shareInvite"]')?.focus({ preventScroll: true });

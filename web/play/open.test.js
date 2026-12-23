@@ -706,3 +706,33 @@ test('flag on: in a room of nine only the people picked play, in the order picke
   assert.deepEqual(faces, ['민호', '지우', '수아']);
   assert.deepEqual(s.errors, []);
 });
+
+/** From now on every look at the room answers that it has expired. */
+const expireRoom = page => page.route(url => url.pathname.endsWith('.php') && url.searchParams.get('action') === 'get',
+  route => route.fulfill({ status: 410, contentType: 'application/json', body: '{"error":"room_expired"}' }));
+const EXPIRED = '#app [role="alert"].form-note';
+
+test('flag on: a room that expires with no game running shows the expired room at once', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await expireRoom(page);
+  await page.locator(EXPIRED).waitFor();
+  assert.equal(await page.locator('.play-root').count(), 0);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: a room that expires does not end a running game; the expired room comes when the game is left', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '마음 눈금');
+  const answered = page.waitForResponse(response => response.status() === 410);
+  await expireRoom(page);
+  await answered;
+  await playOut(page); // to the game's end, well after the room has gone
+  assert.equal(await page.locator(EXPIRED).count(), 0);
+  for (let i = 0; i < 8 && !await page.locator(EXPIRED).count(); i++) {
+    await page.waitForTimeout(450);
+    await page.locator('.play-root .back').click();
+  }
+  await page.locator(EXPIRED).waitFor();
+  assert.equal(await page.locator('.play-root').count(), 0);
+  assert.deepEqual(s.errors, []);
+});

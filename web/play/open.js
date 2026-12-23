@@ -65,6 +65,8 @@ function seatNames(members, hostId) {
  */
 export function playEntry({ slot, room, flags, onInvite }) {
   let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;
+  // A game is on from its start until the list is back; `ended` waits for that (the room expired).
+  let running = false, ended = null;
   const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));
   const restore = () => {
     shown.forEach(node => { node.hidden = false; });
@@ -160,7 +162,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
     slot.appendChild(host);
     const current = shell = mountShell({
       host, backLabel: lobbyText(words)('back'),
-      onExit: () => { host.remove(); restore(); from.focus(); },
+      onExit: () => { host.remove(); restore(); running = false; if (ended) finish(); else from.focus(); },
     });
     current.onCleanup(() => host.remove());
     const arrive = fill(current, { id, people, list }, loaded);
@@ -230,6 +232,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
       const last = kept[openGame.name];
       if (last?.key === key && last.game.reopen()) {
         useSheet(last.sheet);
+        running = true;
         return;
       }
       last?.game.discard?.();
@@ -260,6 +263,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
         onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
       });
       kept[openGame.name] = { key, game, sheet: gameSheetInUse() };
+      running = true;
     };
     const games = {};
     // A gathered page leads on to picking what to do, with the same people in the same seats.
@@ -312,7 +316,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
       addGames();
       if (Object.keys(games).length > had) lobby.refresh();
     };
-    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onReturn: askAgain });
+    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,
+      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });
     return arrive;
   }
 
@@ -322,5 +327,18 @@ export function playEntry({ slot, room, flags, onInvite }) {
     restore();
   }
 
-  return { entry, open, dispose };
+  function finish() {
+    const then = ended;
+    ended = null;
+    dispose();
+    then();
+  }
+  /** The room is gone: `then` runs now, or once the running game has been left. */
+  function end(then) {
+    if (disposed) return;
+    ended = then;
+    if (!shell || !running) finish();
+  }
+
+  return { entry, open, dispose, end };
 }
