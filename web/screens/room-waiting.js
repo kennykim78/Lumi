@@ -55,6 +55,14 @@ const HOST_CSS = `<style>
 .room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }
 .room-waiting [data-region="qr"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }
 #app .room-waiting .room-waiting__code { font-size: 28px !important; }
+/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */
+@media (max-width: 359px) {
+  .room-waiting__card { padding: 18px 8px !important; }
+  .room-waiting__entry { gap: 8px; }
+  .room-waiting [data-region="qr"] { padding: 8px !important; }
+  .room-waiting [data-region="qr"] canvas { width: 100px !important; height: 100px !important; }
+  #app .room-waiting .room-waiting__code { letter-spacing: 0.08em !important; }
+}
 .room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled="true"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }
 #app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }
 </style>`;
