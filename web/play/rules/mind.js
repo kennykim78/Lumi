@@ -111,11 +111,18 @@ export function bet(state, player, right) {
   return { ...state, bets: { ...state.bets, [player]: right === true } };
 }
 
+/** Who the main player can call right: a rested guesser is left out, unless everyone rested. */
+export function callable(state) {
+  const all = guessers(state);
+  const awake = all.filter(id => !state.rests.includes(id));
+  return awake.length ? awake : all;
+}
+
 /** The main player's counter: a guesser who was right, or with two players whether the friend was right. */
 export function pick(state, call) {
   need(state, 'counter');
   const two = state.players.length === 2;
-  if (two ? typeof call !== 'boolean' : !guessers(state).includes(call)) throw new TypeError('not a possible call');
+  if (two ? typeof call !== 'boolean' : !callable(state).includes(call)) throw new TypeError('not a possible call');
   return { ...state, call };
 }
 
