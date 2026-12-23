@@ -6660,6 +6660,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
         summon = { zodiac: t('zodiac.' + type.zodiac), element: t('element.' + type.element) };
       }
       roomWaiting.update({ members: rosterMembers, count: room.members.length, summon });
+      loadPlay();
       play?.then(p => p?.entry(roomWaiting.playBtn));
       const enough = room.members.length >= MIN_BOARD_MEMBERS;
       // 보드가 아직 안 열렸을 때만 게이트 상태 반영.
@@ -6678,15 +6679,20 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
   });
   // 라우트 이탈 시 폴링 확실히 중단.
   setCleanup(() => handle.stop());
-  if (playOn) {
-    play = import('./play/open.js').then(m => m.playEntry({
+  // A load that failed is tried again on a later poll or when the board opens. A browser remembers a failed
+  // module by its address, so each try asks under a new one.
+  let playFailed = 0;
+  function loadPlay() {
+    if (!playOn || play || playFailed >= 5) return;
+    play = import(playFailed ? `./play/open.js?again=${playFailed}` : './play/open.js').then(m => m.playEntry({
       slot,
       room: () => latestRoom,
       flags: Object.fromEntries(['v2PlayRomance', 'v2PlayClose', 'v2PlayInvite'].map(name => [name, flag(name)])),
       onInvite: () => shareInviteLink(roomId, t('party.title')),
-    })).catch(() => null);
-    chainCleanup(() => { play.then(p => p?.dispose()); });
+    })).catch(() => { playFailed++; play = null; return null; });
   }
+  loadPlay();
+  chainCleanup(() => { play?.then(p => p?.dispose()); });
 
   const openBoard = async () => {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS || boardLoading) return;
@@ -6892,6 +6898,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       playBoardBtn.setAttribute('data-role', 'playEntry');
       playBoardBtn.addEventListener('click', () => play?.then(p => p?.open([boardSlot], playBoardBtn)));
       boardSlot.appendChild(playBoardBtn);
+      loadPlay();
       play?.then(p => p?.entry(playBoardBtn));
     }
     if (!playOn && flag('v2GroupTalk') === true && ['ko', 'vi'].includes(getLanguage()) && latestRoom.members.filter(m => m && m.birth).length >= 3) {

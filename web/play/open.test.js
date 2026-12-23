@@ -45,7 +45,7 @@ async function serve(t) {
   throw new Error('dev-server did not start');
 }
 
-async function host(t, on) {
+async function host(t, on, prepare) {
   const base = await serve(t);
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
@@ -64,6 +64,7 @@ async function host(t, on) {
   const requests = [], errors = [];
   page.on('request', request => requests.push(new URL(request.url()).pathname));
   page.on('pageerror', error => errors.push(String(error)));
+  await prepare?.(page);
   await page.goto(`${base}/public/index.html#/party`);
   await page.click('[data-act="create"]');
   await page.waitForSelector('[data-act="openBoard"]');
@@ -704,6 +705,18 @@ test('flag on: in a room of nine only the people picked play, in the order picke
   await page.locator('.play-root .sum').waitFor();
   const faces = (await page.locator('.play-root .whos button').allTextContents()).map(text => text.trim());
   assert.deepEqual(faces, ['민호', '지우', '수아']);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: the play module that failed to load once is loaded on a later poll and the button works', { skip }, async t => {
+  let cut = 0;
+  const cutOnce = page => page.route(url => url.pathname === '/web/play/open.js', route => (cut++ ? route.continue() : route.abort()));
+  const s = await host(t, true, cutOnce), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.roster(2);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  assert.ok(cut >= 2, `asked ${cut} times`);
   assert.deepEqual(s.errors, []);
 });
 
