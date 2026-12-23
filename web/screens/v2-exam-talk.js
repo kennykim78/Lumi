@@ -4,6 +4,8 @@ import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, exam
 import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
+import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
+import { prepSteps } from '../ui/charts.js';
 
 const CALENDAR = 'M5 9h22v18H5ZM5 13h22M11 4v5M21 4v5';
 const DAY_ICONS = {
@@ -13,6 +15,18 @@ const DAY_ICONS = {
   later: `${CALENDAR}M10 18h12M10 22h12`,
 };
 const RADIUS = 36; // half the width of the pencil seen from above
+
+const PICKS_KEY = 'lumi:examPicks'; // { date: pick }, removed with the other lumi:* keys by "delete my data"
+/** The picks of the six days before `when`, by date. */
+function recentPicks(when) {
+  let saved = {};
+  try { saved = JSON.parse(globalThis.localStorage.getItem(PICKS_KEY)) || {}; } catch { /* missing or broken: no history */ }
+  const today = Date.parse(`${when}T00:00:00Z`);
+  return Object.fromEntries(Object.entries(saved).filter(([date, pick]) => {
+    const back = (today - Date.parse(`${date}T00:00:00Z`)) / 86400000;
+    return back >= 1 && back <= 6 && Number.isInteger(pick);
+  }));
+}
 
 // Motion of the approved mock, as [ms, degrees past the resting turn, share of the resting distance]:
 // its 120 degree roll goes to 190 (the edge of the desk), back to 112, then settles at 120.
@@ -65,9 +79,11 @@ function styled(node) {
 /**
  * pack = content/ko/_talk/exam-talk.json · frame = content/ko/_talk/frame-talk.json
  * daily = generateDaily(person, when, fortunePack), the same numbers as the today screen.
+ * shared, chartPack: see web/schoolResult.js. With both, the result is the approved exam page (mock
+ * 2026-12-24 00:40 result-school); without them it stays the earlier list of blocks.
  * Returns null when no play is offered (vi, or an incomplete pack).
  */
-export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }) {
+export function mountExamTalk({ body, person, when, daily, pack, frame, shared, chartPack, onBack }) {
   if (!examPackReady(pack)) return null;
   const copy = (key, values = {}) => {
     if (typeof pack[key] !== 'string') throw new Error(`examTalk: missing sentence ${key}`);
@@ -81,6 +97,14 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     return KINDS.includes(kind) ? kind : KINDS[0];
   };
   const faceName = n => copy(`face.${subject()}.${faceOf(n)}.name`);
+  // The pick of this roll. It is kept apart from the talk record, which is swept the next day, so that a
+  // face does not come back within a week.
+  const faceFor = direction => {
+    const recent = recentPicks(when);
+    const face = examFace(person.birth, when, direction, Object.values(recent));
+    try { globalThis.localStorage.setItem(PICKS_KEY, JSON.stringify({ ...recent, [when]: face })); } catch { /* blocked storage: no history */ }
+    return face;
+  };
 
   function art(n) {
     const flat = styled(text('', 'talk-pencil talk-pencil__flat art-rock', 'div'));
@@ -134,7 +158,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     const dirs = text('', 'talk-pencil__dirs', 'div');
     dirs.append(button(copy('tool.left'), () => roll(-1), 'left', 'btn btn--primary'),
       button(copy('tool.right'), () => roll(1), 'right', 'btn btn--primary'));
-    const skip = button(copy('tool.skip'), () => onPick(examFace(person.birth, when), -1), 'toolSkip');   // the mock skips by rolling left
+    const skip = button(copy('tool.skip'), () => onPick(faceFor(-1), -1), 'toolSkip');   // the mock skips by rolling left
     // Order of the approved mock: pencil, hint, the two buttons, skip.
     stage.append(desk, tip, dirs, skip);
     parent.appendChild(stage);
@@ -146,7 +170,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
       // The pressed button goes away: keep keyboard focus on the status line while the pencil rolls.
       if (stage.contains?.(document.activeElement)) { tip.setAttribute('tabindex', '-1'); tip.focus({ preventScroll: true }); }
       dirs.remove(); skip.remove();
-      const face = examFace(person.birth, when);
+      const face = faceFor(direction);
       const target = (360 - faceOf(face) * 60) % 360 + 360 * direction;
       const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));
       const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };
@@ -169,7 +193,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     for (const type of ['pointerup', 'pointercancel']) desk.addEventListener(type, () => { startX = null; });
   }
 
-  function result(answers, n) {
+  function plainResult(answers, n) {
     const model = examModel(answers, daily);
     const name = faceName(n);
     const say = (key, values) => copy(examKey(key, when), values);
@@ -184,6 +208,35 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     return { why: model.why && copy(model.why), fixed: copy('fixed'), blocks };
   }
 
+  // The approved page: the parts of the school result, with this game's study steps, to-do and fold.
+  function pageResult(answers, n) {
+    const model = examModel(answers, daily);
+    const name = faceName(n);
+    const say = (key, values) => copy(examKey(key, when), values);
+    let page;
+    if (model.drawn) {
+      const steps = [1, 2, 3].map(step => ({ title: copy(`prep.${step}.title`), text: copy(`prep.${step}.text`) }));
+      const prep = text('', 'school-prep', 'div');
+      prep.innerHTML = prepSteps({ steps, ariaLabel: steps.map(step => step.title).join(', ') });
+      page = { title: '', parts: [prep] };
+    }
+    const out = schoolResult({ person, when, words: shared, chartPack, own: {
+      answer: say(model.answer), page, unchanged: copy('fixed'),
+      todo: { title: copy('head.todo'), job: say(model.todo, { face: name }) },
+      // Without a word about the worry, the rest line stays with the way the pencil showed.
+      method: { title: copy('head.use'), lines: [copy(howKey(model.kind, n)), !model.word && say(model.rest)] },
+    } });
+    // The mock's fold has a second card, about the worry.
+    const fold = out.blocks.at(-1).parts.find(node => node.className === 'school-fold');
+    if (fold && model.word) {
+      const card = text('', 'school-card', 'div');
+      card.append(text(copy('head.word'), '', 'h3'), text(say(model.word), 't-body'), text(say(model.rest), 't-body'));
+      fold.appendChild(card);
+    }
+    return out;
+  }
+
+  const designed = schoolWordsReady(shared) && !!chartPack;
   const opening = examModel({}, daily).opening;
   const days = value => copy(`day.${value}.said`);
   const play = {
@@ -208,8 +261,15 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
         say: size => copy(`size.${size}`), reply: size => copy(`${set}.size.${sizeWord(size)}.reply`),
       },
     ],
-    tool: { values: PICKS, question: copy('tool.question'), auto: () => examFace(person.birth, when), art, picked, mount: mountPencil },
-    result,
+    tool: { values: PICKS, question: copy('tool.question'), auto: () => faceFor(-1), art, picked, mount: mountPencil },
+    result: designed ? pageResult : plainResult,
   };
-  return mountTalk({ body, play, frame, when, self, onBack });
+  const root = mountTalk({ body, play, frame, when, self, onBack });
+  if (root && designed) {
+    const style = document.createElement('style');
+    // The mock keeps 12px between the two cards in the fold.
+    style.textContent = `${schoolStyles(play.id)}.talk[data-talk-play="${play.id}"] .school-card + .school-card { margin-top:12px; }`;
+    root.appendChild(style);
+  }
+  return root;
 }

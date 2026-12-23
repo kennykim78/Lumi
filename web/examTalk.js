@@ -37,6 +37,7 @@ const PACK_KEYS = [
   'rest.today', 'rest.other', ...SIZE_WORDS.map(size => `word.${size}`),
   'todo.today', 'todo.tomorrow', 'todo.later', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
   'head.answer', 'head.use', 'head.why', 'head.word', 'head.todo', 'scoreSeed', 'fixed',
+  ...[1, 2, 3].flatMap(step => [`prep.${step}.title`, `prep.${step}.text`]),
   ...withWordings(VARIED, WEEK),
 ];
 /** The pack key to show on that day: advice has seven wordings, facts and labels have one. */
@@ -47,12 +48,16 @@ export const examPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pac
 export const examSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
 
 /**
- * The pencil pick of the day, however the pencil is rolled. The face moves on by one each day from a
- * starting place set by the birth; the second round of six days shows the second way.
+ * The pencil pick of the day for a roll to the left (-1) or right (1). The starting place moves on by one
+ * each day from a place set by the birth. Left takes the first pick from there that was not among
+ * `recent` (the picks of the last six days); right takes the next such pick on another side of the pencil.
  */
-export function examFace(birth, when) {
+export function examFace(birth, when, direction = -1, recent = []) {
   const start = Math.floor(rng(hashSeed(`examFace:${birth}`))() * PICKS.length);
-  return (((dayIndex(when) + start) % PICKS.length) + PICKS.length) % PICKS.length;
+  const today = (((dayIndex(when) + start) % PICKS.length) + PICKS.length) % PICKS.length;
+  const open = PICKS.map(step => (today + step) % PICKS.length).filter(pick => !recent.includes(pick));
+  const left = open[0] ?? today;
+  return direction < 0 ? left : open.find(pick => faceOf(pick) !== faceOf(left)) ?? left;
 }
 
 export const sizeWord = size => size > 3 ? 'big' : size < 3 ? 'small' : 'mid';
@@ -78,5 +83,7 @@ export function examModel(answers = {}, daily) {
     rest: day === 'today' ? 'rest.today' : 'rest.other',
     word: SIZES.includes(answers.size) ? `word.${sizeWord(answers.size)}` : null,
     todo: near ? `todo.${day}` : 'todo.later',
+    // The only case the approved mock draws: its three study steps belong to it alone.
+    drawn: answers.kind === 'memo' && day === 'tomorrow',
   };
 }

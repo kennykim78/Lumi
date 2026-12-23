@@ -19,8 +19,9 @@ import { copyToClipboard } from '../ui/ActionMentCard.js';
 // Cookie and note of the mock. The paper stays light in the dark theme, so its words use a fixed ink.
 const STYLES = `${ART_ROCK}
 @keyframes talk-ck-slip { from { opacity:0; transform:translateY(-36px) scale(.8); } }
-/* The served font's space is .28em, the mock's .224em. em must resolve on each element, hence *. */
-[data-talk-play="schoolmate"], [data-talk-play="schoolmate"] * { word-spacing:-.056em; }
+/* The served font's space is wider than the chat mock's. em must resolve on each element, hence *. The result mock has the served space. */
+[data-talk-play="schoolmate"], [data-talk-play="schoolmate"] * { word-spacing:-.054em; }
+[data-talk-play="schoolmate"] :is(.talk__act:has(> .talk__block), .talk__past), [data-talk-play="schoolmate"] :is(.talk__act:has(> .talk__block), .talk__past) * { word-spacing:0; }
 .talk[data-talk-play="schoolmate"] .talk__slider { height:44px; min-height:44px; margin:0; }
 .talk[data-talk-play="schoolmate"] .talk__ends { line-height:18px; }
 .talk-ck__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }

@@ -18,8 +18,9 @@ import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js
 const STYLES = `${ART_ROCK}
 @keyframes talk-leaf { from { transform:rotateY(0); } to { transform:rotateY(-180deg); } }
 @keyframes talk-under { from { background-size:0 2px; } }
-/* The served font's space is .28em, the mock's .224em. em must resolve on each element, hence *. */
-[data-talk-play="class"], [data-talk-play="class"] * { word-spacing:-.056em; }
+/* The served font's space is wider than the chat mock's. em must resolve on each element, hence *. The result mock has the served space. */
+[data-talk-play="class"], [data-talk-play="class"] * { word-spacing:-.054em; }
+[data-talk-play="class"] :is(.talk__act:has(> .talk__block), .talk__past), [data-talk-play="class"] :is(.talk__act:has(> .talk__block), .talk__past) * { word-spacing:0; }
 @media (prefers-reduced-motion:no-preference) {
   [data-talk-play="class"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
   .talk-book__leaf { animation:talk-leaf 260ms var(--d,0ms) ease-in both; }

@@ -86,11 +86,15 @@ test('the pencil carries the faces of the subject and the buttons sit below it',
   assert.ok(nodes.indexOf(act(root, 'left')) > nodes.findIndex(node => node.className === 'talk-pencil__desk'));
 });
 
-test('rolling either way stops on the face of the day, then the result follows the answers', async () => {
-  for (const direction of ['left', 'right']) {
+test('left and right stop on different faces, then the result follows the answers', async () => {
+  assert.notEqual(faceOf(examFace(person.birth, when, -1)), faceOf(examFace(person.birth, when, 1)));
+  for (const [direction, sign] of [['left', -1], ['right', 1]]) {
+    const face = examFace(person.birth, when, sign);
     await env(); const root = mount(); press(root, 'memo', 'today'); slide(root, 4);
     press(root, direction);
     assert.equal(saved().pick, face);
+    assert.equal(mount().getAttribute('data-talk-view') !== null, true);
+    assert.equal(saved().pick, face, 'a reload keeps the face');
     press(root, 'meaning');
     assert.equal(root.getAttribute('data-talk-view'), 'result');
     assert.deepEqual(blocks(root), ['answer', 'use', 'why', 'word', 'todo']);
@@ -160,6 +164,23 @@ test('continue after an early see-now asks the unasked questions and keeps the e
   assert.equal(act(root, 'talkNow'), undefined, 'nothing is left to ask');
 });
 
+test('a face saved in the last six days does not come back, whichever way the pencil is rolled', async t => {
+  t.after(() => { delete globalThis.localStorage; });
+  for (const [direction, sign] of [['left', -1], ['right', 1]]) {
+    await env();
+    const stored = new Map();
+    globalThis.localStorage = { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)),
+      removeItem: key => stored.delete(key), key: i => [...stored.keys()][i] ?? null, get length() { return stored.size; } };
+    const used = examFace(person.birth, when, sign);
+    localStorage.setItem('lumi:examPicks', JSON.stringify({ '2026-12-15': 3, '2026-12-16': used }));
+    const root = mount(); press(root, 'memo', 'today'); slide(root, 3); press(root, direction);
+    assert.equal(saved().pick, examFace(person.birth, when, sign, [used]), direction);
+    assert.notEqual(saved().pick, used, direction);
+    // Only the last six days and today are kept.
+    assert.deepEqual(JSON.parse(localStorage.getItem('lumi:examPicks')), { '2026-12-16': used, [when]: saved().pick });
+  }
+});
+
 // Stage-5 mock: the pencil reaches the edge of the desk, rolls back, then settles left or right.
 test('the pencil rolls out to the edge, comes back and settles on the side it was pushed to', async t => {
   t.after(() => { delete globalThis.requestAnimationFrame; });
@@ -183,5 +204,29 @@ test('the pencil rolls out to the edge, comes back and settles on the side it wa
     assert.equal(Math.round(peak), 114, `${id}: reaches the edge first`);
     assert.equal(Math.round(dip), 67, `${id}: rolls back past the rest`);
     assert.ok(at.length >= 199 && at.length <= 202, `${id}: 1150 + 620 + 220 ms, got ${at.length} frames`);
+  }
+});
+
+// The approved exam page (mock 2026-12-24 00:40 result-school).
+const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+const page = () => mountExamTalk({ body: new Node('div'), person, when, daily, pack, frame, shared, chartPack });
+const markup = root => walk(root).map(node => node.innerHTML || '').join('');
+
+test('the page has no time chart; the drawn case shows the study steps and the fold', async () => {
+  await env(); const root = page(); press(root, 'memo', 'tomorrow'); slide(root, 3); press(root, 'left', 'meaning');
+  assert.deepEqual(blocks(root), ['answer', 'basis', 'week', 'page', 'why', 'todo']);
+  const seen = words(root);
+  for (const row of daily.timeline) assert.ok(!seen.includes(rawPack['slot.score'].replace('{score}', row.score)));
+  assert.ok(!seen.includes(rawPack['head.why']));
+  for (const step of [1, 2, 3]) assert.ok(markup(root).includes(pack[`prep.${step}.text`]), String(step));
+  for (const key of ['answer.near', 'todo.tomorrow', 'word.mid', 'rest.other']) assert.ok(seen.includes(pack[examKey(key, when)]), key);
+  for (const key of ['fixed', 'head.use', 'head.word', 'head.todo']) assert.ok(seen.includes(pack[key]), key);
+  assert.doesNotMatch(seen + markup(root), /\{\w+\}|undefined/);
+});
+
+test('days and subjects the mock does not draw get no study steps', async () => {
+  for (const [kind, day] of [['memo', 'today'], ['solve', 'tomorrow']]) {
+    await env(); const root = page(); press(root, kind, day); slide(root, 3); press(root, 'left', 'meaning');
+    assert.deepEqual(blocks(root), ['answer', 'basis', 'week', 'why', 'todo']);
   }
 });

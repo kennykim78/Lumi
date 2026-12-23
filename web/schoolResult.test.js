@@ -52,7 +52,9 @@ test('mock day with no result sentences: pictures and app sentences only, nothin
   assert.equal(block(model, 'basis').title, read(chartPack)['chart.star.title']);
   assert.ok(html(block(model, 'basis')).includes('게자리'));
   assert.equal(block(model, 'week').title, read(chartPack)['chart.week.title']);
-  assert.ok(said(block(model, 'week')).includes('27일'));
+  // The approved school mock says the careful day first; the today result keeps its own order.
+  assert.match(said(block(model, 'week')), /27일은 신경 쓸 것이 가장 많고, 29일은 도움 되는 것이 가장 많아요\./);
+  assert.notEqual(read(chartPack)['chart.week.say'], words['chart.week.say']);
 });
 
 test('given sentences are drawn in the mock order, one to-do before the fold', async () => {
