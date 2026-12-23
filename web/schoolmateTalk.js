@@ -20,5 +20,6 @@ const PACK_KEYS = [
   ...WAYS.flatMap(way => [`go.${way}.label`, `go.${way}.reply`, ...COOKIES.map(n => noteKey(1, way, n)), ...COOKIES.map(n => noteKey(5, way, n))]),
   ...COOKIES.map(n => `nth.${n}`),
   ...['question', 'tip', 'pickAria', 'skip', 'picked', 'openAria', 'out', 'noteAria'].map(key => `tool.${key}`),
+  'result.art', 'result.copy',
 ];
 export const schoolmatePackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());

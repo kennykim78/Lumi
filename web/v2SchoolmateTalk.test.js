@@ -55,7 +55,26 @@ test('Vietnamese screens get no play', async () => {
   assert.equal(mount(), null);
 });
 
-test('two questions, a cookie, the crack, then the note stays and there is no result', async t => {
+test('with the school words and the chart pack the cracked cookie leads to the result', async t => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  const root = mountSchoolmateTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+  slide(root, 4); press(root, 'wait');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  press(root, 'toolSkip');
+  await settle(1400, t);
+  press(root, 'meaning');
+  assert.ok(walk(root).some(node => node.getAttribute('aria-label') === pack['result.art']));
+  assert.ok(walk(root).some(node => node.getAttribute('data-talk-block') === 'page'));
+  assert.ok(words(root).includes(pack['note.far.wait.0']));
+  const copied = [], before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async line => copied.push(line) } } });
+  press(root, 'copyNote');
+  if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator;
+  assert.deepEqual(copied, [pack['note.far.wait.0']]);
+});
+
+test('two questions, a cookie, the crack, then the note stays; without the result words it ends there', async t => {
   await env(); const root = mount();
   slide(root, 4);
   assert.ok(words(root).includes(pack['dist.reply.far']));
