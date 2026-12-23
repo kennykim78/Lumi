@@ -681,3 +681,96 @@ export function stepStair({ stepLabels, from, to, moveLabel, ariaLabel } = {}) {
   }
   return fitSvg(286, 142, ariaLabel, steps + move + dot(mid(to), ball(to), 8, 'var(--v2-cta-bg)'));
 }
+
+const NINE_FILL = ['var(--v2-accent-ink)', 'var(--v2-board-ink)']; // first person, second person
+
+/**
+ * Mock 2: nine number cells for one or two people. Only 1..9 has a cell (11 and 22 are written by the screen).
+ * Two people on one number: the first person's colour and both labels stacked (the mock has no such case).
+ * @param {object} o
+ * @param {Array<{value:number|null, label:string}>} o.people  screen owner first
+ * @returns {string} SVG, or '' when nobody has a cell
+ */
+export function nineCells({ people, ariaLabel } = {}) {
+  const list = (people || []).slice(0, 2)
+    .map((p, i) => ({ ...p, fill: NINE_FILL[i] }))
+    .filter((p) => Number.isInteger(p.value) && p.value >= 1 && p.value <= 9);
+  if (!list.length) return '';
+  const w = (286 - 4 * 8) / 9;
+  let rows = 1;
+  const body = Array.from({ length: 9 }, (_, i) => {
+    const x = (w + 4) * i;
+    const on = list.filter((p) => p.value === i + 1);
+    rows = Math.max(rows, on.length);
+    return (on.length
+      ? box(x, 0, w, 36, 8, on[0].fill)
+      : box(x + 0.5, 0.5, w - 1, 35, 8, 'none', ' stroke="var(--v2-line-default)"'))
+      + `<text x="${n(x + w / 2)}" y="23" text-anchor="middle" font-size="14" font-weight="${on.length ? 700 : 500}" `
+      + `fill="${on.length ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)'}">${i + 1}</text>`
+      + on.map((p, j) => `<text x="${n(x + w / 2)}" y="${52 + 16 * j}" text-anchor="middle" font-size="12" `
+        + `font-weight="700" fill="var(--v2-ink-primary)">${esc(p.label)}</text>`).join('');
+  }).join('');
+  return fitSvg(286, 40 + 16 * rows, ariaLabel, body);
+}
+
+const STAR_ELEMENTS = ['fire', 'earth', 'air', 'water']; // engine/starsign.js signElement
+const STAR_FILL = {
+  fire: 'var(--element-fire-text)',
+  earth: 'var(--element-earth-text)',
+  air: 'var(--v2-board-ink)', // wind = the app navy (APPROVED_DESIGNS 12/23 ~20:4x)
+  water: 'var(--element-water-text)',
+};
+
+/**
+ * Mock 3: four star-sign cells.
+ * @param {object} o
+ * @param {{fire:string, earth:string, air:string, water:string}} o.names  cell titles
+ * @param {Array<{element:string|null, lines:string[]}>} o.marks  one per person, e.g. lines [name, sign]
+ * @returns {string} SVG, or '' when nobody has a known element
+ */
+export function starCells({ names, marks, ariaLabel } = {}) {
+  const known = (marks || []).filter((m) => STAR_FILL[m?.element]);
+  if (!known.length) return '';
+  const linesOf = (el) => known.filter((m) => m.element === el).flatMap((m) => m.lines || []);
+  const rowH = [0, 2].map((at) => Math.max(76, ...STAR_ELEMENTS.slice(at, at + 2).map((el) => 34.4 + 18.2 * linesOf(el).length)));
+  const body = STAR_ELEMENTS.map((el, i) => {
+    const x = i % 2 ? 147 : 0;
+    const row = i < 2 ? 0 : 1;
+    const y = row ? rowH[0] + 8 : 0;
+    const on = known.some((m) => m.element === el);
+    const lines = linesOf(el);
+    const top = y + (rowH[row] - 22.4 - 18.2 * lines.length) / 2;
+    const ink = on ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)';
+    const text = (at, value, size, weight) => `<text x="${x + 69.5}" y="${n(at)}" text-anchor="middle" `
+      + `font-size="${size}" font-weight="${weight}" fill="${ink}">${esc(value)}</text>`;
+    return (on
+      ? box(x, y, 139, rowH[row], 14, STAR_FILL[el])
+      : box(x + 0.5, y + 0.5, 138, rowH[row] - 1, 14, 'none', ' stroke="var(--v2-line-default)"'))
+      + text(top + 17, names?.[el], 16, 600)
+      + lines.map((line, j) => text(top + 36 + 18.2 * j, line, 13, 400)).join('');
+  }).join('');
+  return fitSvg(286, n(rowH[0] + rowH[1] + 8), ariaLabel, body);
+}
+
+/**
+ * Mock 8: preparation steps. A part only: no screen shows it (exam and presentation results are not approved).
+ * HTML, not SVG, because the sentences must wrap.
+ * @param {object} o
+ * @param {Array<{title:string, text:string}>} o.steps  a step without title and text is left out
+ * @returns {string} HTML, or '' when there is no step
+ */
+export function prepSteps({ steps, ariaLabel } = {}) {
+  const list = (steps || []).filter((s) => s?.title || s?.text);
+  if (!list.length) return '';
+  const items = list.map((s, i) => {
+    const last = i === list.length - 1;
+    const rail = last ? '' : '<span aria-hidden="true" style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--v2-accent-line);"></span>';
+    return `<li style="position:relative;display:flex;gap:var(--v2-gap-12);padding-bottom:${last ? '0' : 'var(--v2-gap-16)'};">${rail}`
+      + '<i aria-hidden="true" style="flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;'
+      + `font-weight:700;background:var(--v2-accent-soft);border:1.5px solid var(--v2-cta-bg);color:var(--v2-accent-ink);box-sizing:border-box;">${i + 1}</i>`
+      + '<div style="padding-top:3px;min-width:0;">'
+      + `<b style="display:block;font-size:var(--v2-text-final-size);font-weight:600;">${esc(s.title)}</b>`
+      + `<p style="margin:0;">${esc(s.text)}</p></div></li>`;
+  }).join('');
+  return `<ol class="lumi-chart" aria-label="${esc(ariaLabel)}" style="list-style:none;margin:0;padding:0;">${items}</ol>`;
+}
