@@ -1,4 +1,5 @@
-import { t } from '../i18nClient.js';
+import { getLanguage, t } from '../i18nClient.js';
+import { loadTalkPack } from '../v2Pack.js';
 import { readAction, setScene } from '../actionStore.js';
 import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, throwDice } from '../friendTalk.js';
 import { identities } from '../pairGroupResult.js';
@@ -56,20 +57,17 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk .v2-friend-talk__idle { flex:none; padding:0; border:0; }
 .v2-friend-talk__pip { display:grid; flex:none; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); width:72px; height:72px; padding:12px; margin-bottom:5px; border-radius:18px; background:linear-gradient(150deg, var(--token-mid-bg), color-mix(in srgb, var(--mascot-sun-body) 30%, var(--situation-party))); box-shadow:0 5px 0 color-mix(in srgb, var(--mascot-sun-body) 70%, var(--color-border-strong)), 0 12px 16px color-mix(in srgb, var(--color-text) 10%, transparent); }
 .v2-friend-talk__pip i { place-self:center; width:10px; height:10px; border-radius:50%; background:var(--mascot-heart-ink); }
-.v2-friend-talk__card { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 14px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
-.v2-friend-talk__block { display:flex; flex-direction:column; gap:6px; min-width:0; padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
-.v2-friend-talk__block h3 { margin:0; font-size:15px; line-height:1.6; }
+.v2-friend-talk__card { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px;border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
+.v2-friend-talk__block { display:flex; flex-direction:column; gap:8px; min-width:0; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+.v2-friend-talk__block h3 { margin:0; font-size:15px; line-height:1.5; }
 .v2-friend-talk__block p { font-size:15px; }
 .v2-friend-talk__block p.v2-friend-talk__note { font-size:14px; }
-.v2-friend-talk__block[data-friend-block="score"], .v2-friend-talk__block[data-friend-block="talk"] { gap:12px; padding:0; border:0; border-radius:0; }
-.v2-friend-talk__block[data-friend-block="talk"] p { font-size:16px; }
 .v2-friend-talk__block[data-friend-block="score"] .v2-friend-talk__note { padding:10px 12px; border-radius:14px; background:var(--color-bg); }
 .v2-friend-talk__block[data-friend-block="aToB"], .v2-friend-talk__block[data-friend-block="bToA"] { background:var(--situation-bored); }
 .v2-friend-talk__block[data-friend-block="today"] { background:var(--situation-bond); }
-.v2-friend-talk__block[data-friend-block="kept"], .v2-friend-talk__block[data-friend-block="nudge"] { gap:8px; border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
-.v2-friend-talk__block[data-friend-block="kept"] h3 { color:var(--color-accent-warm); font-size:13px; }
+.v2-friend-talk__block[data-friend-block="kept"], .v2-friend-talk__block[data-friend-block="nudge"] { border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
 .v2-friend-talk__grade { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
-.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 max(130px,6em); min-width:0; font-size:21px; font-weight:500; line-height:1.45; text-wrap:balance; }
+.v2-friend-talk__block .v2-friend-talk__verdict { flex:1 1 max(130px,6em); min-width:0; font-size:18px; font-weight:500; line-height:1.45; text-wrap:balance; }
 .v2-friend-talk__ring { display:grid; place-items:center; flex:none; width:max(76px,4.75em); aspect-ratio:1; border-radius:50%; }
 .v2-friend-talk__ring strong { display:grid; place-items:center; width:calc(100% - 16px); aspect-ratio:1; border-radius:50%; background:var(--color-surface); font-size:22px; }
 .v2-friend-talk__job { display:flex; align-items:center; gap:12px; }
@@ -77,10 +75,26 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk .v2-friend-talk__choice[data-friend-action^="msg-"] { padding:8px 14px; font-size:15px; }
 .v2-friend-talk .v2-friend-talk__choice[aria-pressed="true"] { border:2px solid var(--color-primary); background:var(--ft-pick); font-weight:700; }
 .v2-friend-talk__axes { display:flex; flex-direction:column; gap:8px; }
-.v2-friend-talk__axis { display:grid; grid-template-columns:88px minmax(20px,1fr) minmax(0,max-content); gap:8px; align-items:center; font-size:14px; }
+.v2-friend-talk__axis { display:grid; grid-template-columns:76px minmax(20px,1fr) minmax(0,max-content); gap:8px; align-items:center; font-size:14px; }
 .v2-friend-talk__track { height:10px; border-radius:9px; background:var(--color-border); overflow:hidden; }
 .v2-friend-talk__track i { display:block; height:100%; border-radius:9px; background:var(--token-mid-fg); }
 .v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }
+.v2-friend-talk__pair { display:flex; align-items:center; justify-content:center; gap:22px; padding:14px 0 10px; }
+.v2-friend-talk__pair .v2-friend-talk__pip[data-die="kept"] { width:104px; height:104px; padding:18px; border-radius:26px; }
+.v2-friend-talk__pip[data-die="kept"] i { width:14px; height:14px; }
+.v2-friend-talk__pip[data-die="other"] { opacity:.6; }
+.v2-friend-talk__pair .v2-friend-talk__pip, .v2-friend-talk__block[data-friend-block="kept"] .v2-friend-talk__pip { box-shadow:0 5px 0 color-mix(in srgb, var(--mascot-sun-body) 70%, var(--color-border-strong)); }
+.v2-friend-talk__scene { display:flex; align-items:center; justify-content:center; gap:14px; padding:8px 4px 12px; }
+.v2-friend-talk__clouds { display:flex; flex:none; }
+.v2-friend-talk__scene svg { overflow:visible; }
+.v2-friend-talk__scene h3 { flex:1; min-width:0; margin:0; font-size:20px; font-weight:700; line-height:1.45; }
+.v2-friend-talk__why { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); }
+.v2-friend-talk__why p { font-size:14px; }
+.v2-friend-talk__why b { color:var(--color-text); }
+.v2-friend-talk summary { display:flex; align-items:center; min-height:44px; color:var(--color-primary); font-weight:700; cursor:pointer; }
+.v2-friend-talk details.v2-friend-talk__block > summary { font-size:15px; }
+.v2-friend-talk__fold[open], .v2-friend-talk__body { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.v2-friend-talk p.v2-friend-talk__again { font-size:14px; }
 .v2-friend-talk .t-h2[tabindex="-1"]:focus-visible { outline:none; }
 @media (max-width: 340px) {
   .v2-friend-talk__bar { padding-left:10px; padding-right:10px; }
@@ -249,6 +263,17 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   }
   function result(model) {
     const score = friendScore(paired), result = text('', 'v2-friend-talk__result v2-friend-talk__card v2-relationship-result', 'div');
+    // Both dice on top, the kept one first and larger; two clouds under them (usual face until the rule is decided).
+    const keptDie = state.keep ?? 0, pair = text('', 'v2-friend-talk__pair', 'div'); pair.setAttribute('data-friend-block', 'dice');
+    for (const [die, index] of [['kept', keptDie], ['other', 1 - keptDie]]) {
+      const el = pips(state.dice[index]); el.setAttribute('data-die', die); pair.appendChild(el);
+    }
+    const scene = text('', 'v2-friend-talk__scene', 'div'); scene.setAttribute('data-friend-block', 'scene');
+    const clouds = text('', 'v2-friend-talk__clouds', 'div');
+    clouds.append(Mascot({ kind: 'cloud', size: 58 }), Mascot({ kind: 'cloud', size: 58 })); scene.appendChild(clouds);
+    // Sentences without approved wording are not in the pack yet: their place stays empty until they are.
+    if (pack['result.big']) scene.appendChild(text(copy('result.big'), '', 'h3'));
+    result.append(pair, scene);
     if (state.kind === null || state.talk === null || state.guess === null) {
       const nudge = block('nudge');
       nudge.appendChild(text(copy('nudge')));
@@ -267,31 +292,45 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     head.appendChild(grade);
     head.appendChild(text(copy(score.value === null ? 'scoreUnknown' : 'scoreNote', { score: score.value }), 'v2-friend-talk__note'));
     result.appendChild(head);
-    if (state.talk !== null) {
-      const talk = block('talk'); talk.appendChild(text(dayCopy(model.talkLine))); result.appendChild(talk);
-    }
+    // The rest of the reading: folded under one title, or open when the screen has no title for it.
+    const rest = text('', 'v2-friend-talk__body', 'div');
     for (const direction of model.order) {
       const row = steps.find(row => row.step === (direction === 'aToB' ? 'tension' : 'flow'));
       if (!row) continue;
       const el = block(direction, named() ? copy(`head.${direction}`, { name: labels.them }) : t(UI_KEYS[direction]));
       el.appendChild(text(row.body));
       if (direction === 'aToB' && state.guess === 'no') el.appendChild(text(copy('disagree')));
-      result.appendChild(el);
+      rest.appendChild(el);
+    }
+    if (state.talk !== null) {
+      const talk = block('talk', t('v2friendtalk.talkTitle')); talk.appendChild(text(dayCopy(model.talkLine))); rest.appendChild(talk);
     }
     const match = block('match', t('v2friendtalk.match'));
-    const bars = fitBars(paired), why = steps.find(row => row.step === 'attract')?.body;
+    const bars = fitBars(paired), about = steps.find(row => row.step === 'attract')?.body;
     if (bars) match.appendChild(bars);
-    if (bars && why) match.appendChild(text(why));
+    if (bars && about) match.appendChild(text(about));
     match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true }));
-    result.appendChild(match);
+    rest.appendChild(match);
     if (model.today) {
-      const today = block('today', copy('head.today')); today.appendChild(text(dayCopy(model.today))); result.appendChild(today);
+      const today = block('today', copy('head.today')); today.appendChild(text(dayCopy(model.today))); rest.appendChild(today);
     }
     const kept = block('kept', t('v2friendtalk.kept'));
     const face = state.dice[state.keep ?? 0], line = text('', 'v2-friend-talk__job', 'div');
     line.append(pips(face), text(job(face))); kept.appendChild(line);
-    kept.appendChild(text(copy(model.faceWhy), 'v2-friend-talk__note')); result.appendChild(kept);
-    const messages = block('messages', t('v2friendtalk.messages'));
+    kept.appendChild(text(copy(model.faceWhy), 'v2-friend-talk__note'));
+    const why = ['first', 'same'].filter(key => pack[`why.${key}`]);
+    if (why.length) {
+      const reasons = text('', 'v2-friend-talk__why', 'div'); reasons.setAttribute('data-friend-block', 'why');
+      for (const key of why) {
+        const reason = text('', '', 'p');
+        reason.append(text(`${t(key === 'first' ? 'v2talk.why' : 'v2talk.unchanged')}: `, '', 'b'), text(copy(`why.${key}`), '', 'span'));
+        reasons.appendChild(reason);
+      }
+      result.appendChild(reasons);
+    }
+    result.appendChild(kept);
+    const messages = text('', 'v2-friend-talk__block', 'details'); messages.setAttribute('data-friend-block', 'messages');
+    messages.appendChild(text(t('v2friendtalk.messages'), '', 'summary'));
     messages.appendChild(text(copy('messagesNote'), 'v2-friend-talk__note'));
     const status = text('', 'v2-friend-talk__note'); status.setAttribute('role', 'status');
     const options = [0, 1, 2].map(index => {
@@ -310,7 +349,15 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     press();
     const choices = text('', 'v2-friend-talk__choices', 'div'); choices.append(...options);
     messages.append(choices, status); result.appendChild(messages);
-    result.appendChild(text(copy('again'), 'v2-friend-talk__note v2-friend-talk__note--mid'));
+    result.appendChild(rest);
+    // The fold's title is the sentence the today result already uses (today-talk.json); without it, no fold.
+    loadTalkPack(getLanguage()).then(today => {
+      if (!today?.['fold.more'] || rest.parentNode !== result) return;
+      const fold = text('', 'v2-friend-talk__fold', 'details');
+      result.insertBefore(fold, rest);
+      fold.append(text(today['fold.more'], '', 'summary'), rest);
+    });
+    result.appendChild(text(copy('again'), 'v2-friend-talk__note v2-friend-talk__note--mid v2-friend-talk__again'));
     const group = text(t('v2friendtalk.toGroup'), 'btn btn--line', 'a'); group.setAttribute('href', '#/party'); result.appendChild(group);
     active.appendChild(result);
     for (const extra of resultExtras?.() || []) if (extra) active.appendChild(extra);
