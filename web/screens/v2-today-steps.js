@@ -85,7 +85,7 @@ function tarotPicks(picks) {
  * Today's talk without a birth date: the die (its face comes from the date alone) and the three cards,
  * with no score anywhere. A birth date entered later keeps both (actionStore re-stamps the record).
  */
-function mountBirthlessTalk(body, person, when, pack, tarotPack) {
+function mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) {
   const branch = luckPillarsAt(when).day[1];
   const signal = pack[FLOW_BY_BRANCH[branch]];
   if (typeof signal !== 'string') throw new Error(`v2-today-steps: pack key missing '${FLOW_BY_BRANCH[branch]}'`);
@@ -106,7 +106,12 @@ function mountBirthlessTalk(body, person, when, pack, tarotPack) {
     },
     onLegacy: () => { location.hash = '#/'; },
     onSeen: () => null,
-    resultExtras: final => [v2ShareButton('today', todayShareSentence(final), when), v2CalendarButton(when)].filter(Boolean),
+    // Same share, tomorrow and calendar parts as the scored result; the tomorrow line needs only the date.
+    resultExtras: final => {
+      const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
+      tomorrow?.setAttribute('data-role', 'tomorrow');
+      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);
+    },
   });
 }
 
@@ -663,7 +668,7 @@ export function renderV2TodaySteps(person, when, query = '') {
       body.appendChild(home);
       return;
     }
-    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack); return; }
+    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack); return; }
     /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */
     if (paging && when !== paging.today) {
       pager.show(true);

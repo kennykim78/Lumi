@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeMockRestore } from './0549-mock-restore.mjs';
 
 export const kennyCopyHash = source => createHash('sha256').update(source).digest('hex');
 export const kennyCopy = JSON.parse(readFileSync(new URL('./fixtures/0548-kenny-copy.json', import.meta.url), 'utf8'));
@@ -33,6 +34,7 @@ function reverse(value, now, old) {
 }
 
 export function beforeKennyCopy(file, source) {
+  source = beforeMockRestore(file, source); // 0549 (newer layer) is reversed first.
   const row = kennyCopy.rows[file];
   if (!row) return source;
   if (typeof source === 'string') {

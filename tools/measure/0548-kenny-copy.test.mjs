@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { kennyCopy, kennyCopyHash, beforeKennyCopy } from './0548-kenny-copy.mjs';
+import { beforeMockRestore } from './0549-mock-restore.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeMockRestore(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n')); // 0549 is reversed first
 
 test('0548 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(kennyCopy.rows)) {

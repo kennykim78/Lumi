@@ -180,10 +180,9 @@ const STYLES = `
 .v2-talk__slot { display:flex; flex-direction:column; gap:4px; min-width:0; text-align:center; font-size:13px; }
 .v2-talk__slot p { line-height:1.35; }
 .v2-talk__empty { display:block; height:64px; border:1.5px dashed var(--mascot-moon-body); border-radius:10px; background:transparent; }
-.v2-talk__tool-line b, .v2-talk__tool-line span { display:block; }
-.v2-talk .v2-talk__invite, .v2-talk .v2-talk__tool-line:has(b) { background:var(--situation-bored); }
-.v2-talk__add-birth { display:flex; align-items:center; justify-content:center; min-height:50px; margin-top:8px; text-decoration:none; }
-.v2-talk__fine { margin-top:6px; text-align:center; color:var(--color-text-muted); font-size:13px; }
+.v2-talk .v2-talk__invite { display:flex; flex-direction:column; gap:10px; background:var(--situation-bored); }
+.v2-talk__add-birth { display:flex; align-items:center; justify-content:center; min-height:50px; text-decoration:none; }
+.v2-talk__fine { text-align:center; color:var(--color-text-muted); font-size:13px; }
 .v2-talk__bar-track { height:100px; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--color-border); }
 .v2-talk__bar-fill { display:block; width:30px; max-width:100%; border-radius:8px 8px 0 0; background:var(--color-primary); opacity:.35; }
 .v2-talk__slot[data-best="true"] .v2-talk__bar-fill { opacity:1; }
@@ -203,6 +202,9 @@ function button(text, action, cls = 'btn btn--ghost') {
 export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadDaily, getReading, tool, onLegacy, onSeen, resultExtras }) {
   // No birth date: seven progress dots, its own sentences and an empty score box.
   const noScore = daily?.noScore === true;
+  // A result read without a date keeps its sentences after the date fills the scores.
+  let birthless = noScore;
+  const worded = () => birthless && !noScore ? { ...daily, noScore: true } : daily;
   ensureV2Styles();
   steps.forEach(step => { step.hidden = true; });
   // The talk has its own top bar, so the screen headline steps aside until the talk is left.
@@ -377,24 +379,6 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     parent.appendChild(line(copy('nobirth.fine'), 'v2-talk__fine'));
     parent.classList.add('v2-talk__invite');
   }
-  // Shown once after a birth date fills the scores of a result that was read without them.
-  function filled(model) {
-    bubble(copy('filled.hello'), active);
-    const box = line('', 'v2-talk__result', 'div');
-    const block = line('', 'v2-talk__block', 'div'); block.setAttribute('data-block', 'timeline');
-    block.appendChild(line(copy('nobirth.scoreTitle'), 't-h2', 'h2'));
-    block.appendChild(chart(model));
-    const score = slot => daily.timeline.find(item => item.slot === slot).score;
-    const words = [copy('filled.best', { slot: slotName(model.best), score: score(model.best) })];
-    if (model.chosen && model.chosen !== model.best) {
-      words.push(copy('filled.chosen', { slot: slotName(model.chosen), score: score(model.chosen) }),
-        copy('filled.tip', { slot: slotName(model.best) }));
-    }
-    block.appendChild(line(words.join(' ')));
-    box.appendChild(block); active.appendChild(box);
-    active.appendChild(button(copy('filled.back'), () => { delete state.scoreless; persist(); paint(true); }, 'btn btn--line v2-talk__filled-back'));
-    const home = line(t('common.goHome'), 'v2-step__home-link v2-talk__home', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
-  }
   // A past round (before "read again") stays in the conversation and takes no input.
   function result(model, round = state, past = false) {
     const result = line('', 'v2-talk__result', 'div');
@@ -440,18 +424,18 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         }
       } else {
         const label = name === 'answer' && !round.topic ?'v2talk.answerDay' : LABEL_KEYS[name];
-        if (label) block.appendChild(line(name === 'timeline' && noScore ? copy('nobirth.scoreTitle') : t(label), 't-h2', 'h2'));
+        if (label) block.appendChild(line(t(label), 't-h2', 'h2'));
         if (name === 'timeline' && noScore) emptyScores(block);
-        else if (name === 'timeline') block.appendChild(chart(model));
+        else if (name === 'timeline') block.appendChild(chart(birthless ? talkRules(round, daily) : model));
         else if (name === 'todo') todoList(block, round);
         else block.appendChild(line(text[name]));
       }
       place(name).appendChild(block);
       if (name === 'cards') tones(result, model.tone);
       if (name === 'answer' && todayToolOpened(record(), tool?.id)) {
-        const toolLine = line(noScore ? '' : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) }), 'v2-talk__tool-line');
-        if (noScore) toolLine.append(line(copy('nobirth.toolHead', { tool: todayToolName(tool.id) }), '', 'b'),
-          line(`${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`, '', 'span'));
+        const toolLine = line(birthless
+          ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`
+          : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) }), 'v2-talk__tool-line');
         toolLine.setAttribute('data-block', 'tool'); result.appendChild(toolLine);
       }
     }
@@ -467,11 +451,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     active.appendChild(button(t('v2talk.again'), () => {
       const { topic, slot, size, todo, skippedAt } = state;
       track(EVENTS.TODAY_TALK_START);
-      advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null,
+      advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null, scoreless: undefined,
         past: [...(state.past || []), { topic, slot, size, todo, skippedAt }] });
     }, 'btn btn--line v2-talk__again'));
     // Starts the questions over with an empty conversation; today's three cards stay.
-    active.appendChild(button(t('v2talk.restart'), () => {
+    if (!birthless) active.appendChild(button(t('v2talk.restart'), () => {
       track(EVENTS.TODAY_TALK_START);
       advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null, past: [],
         asked: undefined, shuffled: false, picked: false, auto: false, cutRead: false, direct: false });
@@ -560,9 +544,9 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   // The questions of one round as they were answered. "See now" ends them where it was pressed.
   function said(round, step) {
     const cut = round.skippedAt;
-    const model = talkRules({ ...round, tone: state.tone }, daily);
+    const model = talkRules({ ...round, tone: state.tone }, worded());
     if (round.topic) { bubble(t('v2talk.topicQuestion')); mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[round.topic]) })); bubble(copy(`echo.${round.topic}`)); }
-    if (round.slot) { bubble(t('v2talk.whenQuestion')); mine(rc41Text('v2talk.whenReply', { slot: slotName(round.slot) })); bubble(copy(noScore ? 'nobirth.slot' : `slot.${model.level}`, { slot: slotName(round.slot) })); }
+    if (round.slot) { bubble(t('v2talk.whenQuestion')); mine(rc41Text('v2talk.whenReply', { slot: slotName(round.slot) })); bubble(copy(birthless ? 'nobirth.slot' : `slot.${model.level}`, { slot: slotName(round.slot) })); }
     if (['topic', 'when', 'size'].includes(cut)) { bubble(t(PROMPT_KEYS[cut])); mine(t('v2talk.seeNow')); }
     else if (passed(step, 'size')) {
       const level = sizeLevel(round.size);
@@ -586,7 +570,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         toolReply(tool.reaction).forEach(text => bubble(text));
       }
       if (cut === 'tool') { mine(t('v2talk.seeNow')); return; }
-      mine(copy(!opened ? 'tool.skip' : noScore ? 'nobirth.toolContinue' : 'tool.continue'));
+      mine(copy(!opened ? 'tool.skip' : birthless ? 'nobirth.toolContinue' : 'tool.continue'));
     }
     if (cut === 'shuffle') { bubble(t('v2talk.shuffleQuestion')); mine(t('v2talk.seeNow')); }
     else if (cut === 'pick') {
@@ -625,10 +609,10 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   function toolEcho(round) {
     return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');
   }
-  function toolAsk() { return noScore ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }
+  function toolAsk() { return birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }
   // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).
   function toolReply(reaction) {
-    if (noScore) {
+    if (birthless) {
       return [`${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(reaction.branch) })} ${copy('tool.diceFixed')}`,
         `${copy('nobirth.toolTry')} ${todayToolSignal(reaction)}`, copy('nobirth.toolLater')];
     }
@@ -642,7 +626,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   function conversation(step) {
     const current = record();
     const rounds = [...(state.past || []), state];
-    const first = talkRules(rounds[0], daily);
+    const first = talkRules(rounds[0], worded());
     bubble(copy(first.opening, first.best ? { slot: slotName(first.best) } : {}));
     if (state.asked) {
       const { answer, topic, index, card } = state.asked;
@@ -657,7 +641,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       said(round, at);
       // A later round keeps the cards of the first one.
       if (!i && !(state.again && live)) { handled(round, at); turned(at); }
-      if (!live) result(talkRules({ ...round, tone: state.tone }, daily, reading?.agree || 'open'), round, true);
+      if (!live) result(talkRules({ ...round, tone: state.tone }, worded(), reading?.agree || 'open'), round, true);
     });
   }
   function paint(focus = false) {
@@ -667,7 +651,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     clear(history); clear(active);
     root.setAttribute('data-talk-step', state.step);
     skip.hidden = state.step === 'result';
-    const seven = noScore || (state.scoreless && state.step === 'result');
+    birthless = noScore || (state.scoreless === true && state.step === 'result');
+    const seven = birthless;
     [...dots.children].forEach((dot, i) => {
       dot.hidden = i === 6 && !seven;
       dot.setAttribute('data-on', String(i < ((seven ? DOTS_SEVEN : DOTS)[state.step] || 1)));
@@ -675,13 +660,14 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     if (state.step === 'legacy') { legacy(); return; }
     const current = record();
     if (current.picks) reading = getReading(current.picks);
-    const model = talkRules(state, daily, reading?.agree || 'open');
-    if (state.step === 'result' && state.scoreless && !noScore) { filled(model); return; }
+    const model = talkRules(state, worded(), reading?.agree || 'open');
     conversation(state.step);
     // Seeing the result completes today, the same mark the earlier screen leaves.
     if (state.step === 'result') {
       if (noScore && !state.scoreless) { state.scoreless = true; persist(); }
-      setScene('today', when, { progress: { step: 4 } }, null, self); result(model);
+      setScene('today', when, { progress: { step: 4 } }, null, self);
+      if (birthless && !noScore) bubble(copy('filled.hello'), active);
+      result(model);
     }
     else {
       // From the second card on, the card question is already part of the conversation above.
@@ -744,7 +730,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         mounted = tool.mount(host, onOpened);
         mounted.react.hidden = true;
         host.appendChild(pass);
-        mounted.toNext.textContent = copy(noScore ? 'nobirth.toolContinue' : 'tool.continue');
+        mounted.toNext.textContent = copy(birthless ? 'nobirth.toolContinue' : 'tool.continue');
         mounted.toNext.className = 'btn btn--primary v2-talk__tool-next';
         mounted.toNext.addEventListener('click', () => { if (turn === revision && opened) advance('shuffle'); });
         active.appendChild(mounted.toNext);

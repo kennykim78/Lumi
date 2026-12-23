@@ -8821,13 +8821,14 @@ function renderBirthLater() {
     const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {
       prefill,
       copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },
-      onYoung: (typed) => young(typed, [...host.childNodes]),
+      onYoung: () => young(),
     });
-    // "Fix the date" puts the same form back, so the calendar choice, name and hour survive.
-    const young = (typed, kept) => mountBirthYoung(host, { minAge, typed }, {
-      onFix: () => { host.replaceChildren(...kept); host.querySelector('[data-role="birth"]').focus(); },
-      // Confirmed under age: same page as the first visit's "no". Nothing is stored.
-      onConfirm: () => mountAgeNo(host, ageOneContext(minAge), () => young(typed, kept)),
+    // The form stays; "that date is right" opens the same page as the first visit's "no". Nothing is stored.
+    const young = () => mountBirthYoung(host, { minAge }, {
+      onConfirm: () => {
+        const kept = [...host.childNodes];
+        mountAgeNo(host, ageOneContext(minAge), () => host.replaceChildren(...kept));
+      },
     });
     form(null);
   });
