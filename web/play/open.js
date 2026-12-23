@@ -22,7 +22,6 @@ import { todayISO } from '../ui/birthField.js';
 
 const MIN_PLAYERS = 2;
 /* How many games fill() builds; fewer on the list means a file is still missing. */
-const BUILT_GAMES = 8;
 /* The two card files have no time limit of their own; after this the games run without the shared ending. */
 const CARD_WAIT_MS = 8000;
 /* The list does not wait longer than this for a sheet; a late one still applies when it arrives. */
@@ -287,9 +286,12 @@ export function playEntry({ slot, room, flags, onInvite }) {
       return;
     }
     /* Coming back to the list asks again for files that failed (loaded ones are kept); the list does not wait. */
+    const lacking = () => [lobbyPack, bombPack, penaltyPack, nunchiPack, gaugePack, endingPack, parts, togetherPack, togetherWords,
+      mindPack, mafiaPack, idealPack, boxPack, ...(flags.v2PlayClose ? [mindClose, idealClose, bombClose] : [])].some(pack => !pack)
+      || !board.chemistry.length || !fortune.fragments.length;
     let asking = false;
     const askAgain = async () => {
-      if (asking || Object.keys(games).length >= BUILT_GAMES) return;
+      if (asking || !lacking()) return;
       asking = true;
       const { early, all } = load();
       arrive(await early);

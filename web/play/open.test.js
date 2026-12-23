@@ -640,3 +640,29 @@ test('flag on: the bomb sound stays off when the game is opened from the list ag
   await s.page.locator('.play-root button', { hasText: '소리와 떨림 켜기' }).waitFor({ timeout: 4000 });
   assert.deepEqual(s.errors, []);
 });
+
+test('flag on: a failed ending file is asked for again on the way back, and the next game ends with the shared cards', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.roster(3);
+  let asked = 0;
+  await page.route('**/_play/ending.json', route => (asked++ ? route.continue() : route.abort()));
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  // Into a game and back: the list asks again.
+  await tap(page, '내마음 폭탄');
+  const again = page.waitForResponse('**/_play/ending.json');
+  await page.click('.play-root .back');
+  await (await again).finished();
+  await sit(page, '내마음 폭탄');
+  await page.clock.install();
+  await tap(page, '지우 님부터 시작');
+  await page.clock.fastForward(600000);
+  await tap(page, '벌칙 없이 결과를 볼게요');
+  await page.clock.resume();
+  await tap(page, '내 궁합을 볼게요');
+  assert.match(await heading(page), /님의 궁합$/);
+  assert.equal(asked, 2);
+  assert.deepEqual(s.errors, []);
+});
