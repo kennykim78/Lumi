@@ -32,8 +32,7 @@
 // ⚠️ i18n 갭(step4/i18n-agent 가 ko·vi 동시 추가): party.hostBadge = "호스트"
 
 import { t } from '../i18nClient.js';
-import { partyRosterRow } from '../ui/partyRoster.js';
-import { SEAT_CSS, waitingRow } from './join-waiting.js';
+import { SEAT_CSS, waitingRow, seatRow, roomHeadHtml, goBack } from './join-waiting.js';
 
 /* ── HTML 이스케이프(값 XSS 가드) ── */
 function esc(v) {
@@ -43,11 +42,6 @@ function esc(v) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-/** 로스터 한 행(아바타 + 이름 + 호스트 배지). */
-function roomRosterRow(m, i) {
-  return partyRosterRow(m, i, { host: t('party.hostBadge') });
 }
 
 /** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */
@@ -78,7 +72,7 @@ function summonBlockHtml(summon) {
           </button>`;
 }
 
-const rosterOf = (members) => members.map(roomRosterRow).join('') + waitingRow();
+const rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow();
 
 /**
  * 컴프 room-waiting(호스트 대기실) 아트보드 마크업.
@@ -92,7 +86,9 @@ export function roomWaitingHtml(ctx) {
   const count = members.length;
   const roster = rosterOf(members);
   const dockPad = `padding-bottom:${c.play ? 200 : 160}px !important;`; // room for the fixed dock
+  const pill = '<span data-region="count" data-role="rosterCount" class="party-roster__count">' + t('party.rosterCount', { count }) + '</span>';
   return `<div class="room-waiting" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+        ${SEAT_CSS}${roomHeadHtml(pill)}
         <div class="room-waiting__body" style="padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}">
           <h2 class="room-waiting__title">${t('party.qrHint')}</h2>
           <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;" class="room-waiting__card">
@@ -105,11 +101,10 @@ export function roomWaitingHtml(ctx) {
             </div>
             <div class="room-waiting__hint" style="text-align:center;">${t('party.ttlNotice')}</div>
           </div>
-          ${HOST_CSS}${SEAT_CSS}<div class="party-roster jw-seats" data-role="roster">
-            <div class="party-roster__head"><span style="font-size:15px;font-weight:600;">${t('party.rosterTitle')}</span><span data-region="count" data-role="rosterCount" class="party-roster__count">${t('party.rosterCount', { count })}</span></div>
+          ${HOST_CSS}<div class="party-roster jw-seats" data-role="roster" role="group" aria-label="${esc(t('party.rosterTitle'))}">
             <div data-region="roster" class="party-roster__list">${roster}</div>
           </div>
-          <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div data-role="hint" style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
+          <button type="button" class="act-reset" data-act="toggleSpicy" role="switch" aria-checked="false" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;"><div style="flex:1;"><div style="font-size:15px;font-weight:500;">${t('party.closeFriends')}</div><div data-role="hint" class="sr-only" style="font-size:12px;color:var(--color-text-faint);margin-top:2px;">${t('party.closeFriendsHint')}</div></div><span data-role="track" style="width:44px;height:26px;border-radius:999px;background:var(--color-surface-alt);position:relative;flex:none;transition:background 0.15s;"><span data-role="knob" style="position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--color-surface);box-shadow:0 1px 2px rgba(0,0,0,0.12);transition:left 0.15s;"></span></span></button>
           <div data-region="summon">${summonBlockHtml(c.summon)}</div>
         </div>
         <div class="room-waiting__dock" data-alone="${count < 2}">
@@ -163,6 +158,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
     openBoard: handlers.onOpenBoard,
     summon: handlers.onSummon,
     play: handlers.onPlay,
+    back: handlers.onBack || (() => goBack('#/')),
   };
   container.addEventListener('click', (e) => {
     const act = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
@@ -215,7 +211,7 @@ export function mountRoomWaiting(container, ctx, handlers = {}) {
       toggleEl.disabled = true;
       toggleEl.style.cursor = 'default';
       const hint = toggleEl.querySelector('[data-role="hint"]');
-      if (hint) hint.textContent = t('party.closeFriendsLocked');
+      if (hint) { hint.textContent = t('party.closeFriendsLocked'); hint.classList.remove('sr-only'); } // why it cannot change
     },
   };
 }

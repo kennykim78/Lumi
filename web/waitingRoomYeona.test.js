@@ -22,7 +22,7 @@ async function withPage(run) {
         import * as guest from '/web/screens/join-waiting.js';
         await initI18n('ko'); window.room = { ...host, ...guest };
       </script>` });
-      const type = { '.js': 'text/javascript', '.json': 'application/json' }[extname(url.pathname)];
+      const type = { '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' }[extname(url.pathname)];
       try { return route.fulfill({ body: readFileSync(resolve(ROOT, '.' + url.pathname)), contentType: type }); }
       catch { return route.fulfill({ status: 404, body: '' }); }
     });
@@ -94,7 +94,7 @@ test('guest: one button and the 6-hour notice (mock 167)', { skip: SKIP }, () =>
     room.mountJoinWaiting(host, { members: [{ name: '가', initial: '가' }], canOpenBoard: true }, {});
     return { buttons: [...host.querySelectorAll('button')].map((b) => b.dataset.act), text: host.textContent };
   });
-  assert.deepEqual(seen.buttons, ['openBoard']);
+  assert.deepEqual(seen.buttons, ['back', 'openBoard']);
   assert.ok(seen.text.includes(ko.join.ttlGeneral));
 }));
 
@@ -125,4 +125,35 @@ test('host: room checks keep the focused summon card', { skip: SKIP }, () => wit
     api.update({ members: [...members, { name: '나', initial: '나' }], summon: { zodiac: '뱀', element: '화' } });
   });
   assert.equal(await page.evaluate(() => document.activeElement?.dataset.act), 'summon');
+}));
+
+test('mock 167/168: back and count on top, faces in the seats, host badge and hints off screen', { skip: SKIP }, () => withPage(async (page) => {
+  await page.addStyleTag({ url: '/public/assets/base.css' });
+  const seen = await page.evaluate(() => {
+    const host = document.querySelector('#app');
+    const members = [{ name: 'A', initial: 'A', isHost: true }, { name: 'B', initial: 'B' }];
+    const shown = (node) => !!node && node.getBoundingClientRect().width > 1;
+    const read = () => ({
+      back: host.querySelector('[data-act="back"]')?.getAttribute('aria-label'),
+      count: host.querySelector('[data-role="rosterCount"]')?.textContent,
+      countInCard: !!host.querySelector('[data-role="roster"] [data-role="rosterCount"]'),
+      faces: host.querySelectorAll('.party-roster__avatar svg').length,
+      badge: shown(host.querySelector('[data-role="hostBadge"]')),
+      waiting: shown(host.querySelector('[data-role="waitingRow"] span')),
+      names: [...host.querySelectorAll('[data-role="memberName"]')].map((n) => n.textContent),
+    });
+    let backs = 0;
+    room.mountJoinWaiting(host, { members: [members[0], { ...members[1], isMe: true }] }, { onBack: () => { backs++; } });
+    host.querySelector('[data-act="back"]')?.click();
+    const guest = read();
+    const other = document.body.appendChild(document.createElement('div'));
+    const api = room.mountRoomWaiting(other, { code: '123456', members }, { onBack: () => { backs++; } });
+    other.querySelector('[data-act="back"]')?.click();
+    const hint = other.querySelector('[data-role="hint"]');
+    const hintBefore = shown(hint);
+    api.lockSpicy();
+    return { guest, backs, hostNames: [...other.querySelectorAll('[data-role="memberName"]')].map((n) => n.textContent), hintBefore, hintLocked: shown(hint) };
+  });
+  const guest = { back: ko.common.back, count: ko.party.rosterCount.replace('{count}', '2'), countInCard: false, faces: 2, badge: false, waiting: false, names: ['A', `B (${ko.me})`] };
+  assert.deepEqual(seen, { guest, backs: 2, hostNames: [`A (${ko.me})`, 'B'], hintBefore: false, hintLocked: true });
 }));
