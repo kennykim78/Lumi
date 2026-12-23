@@ -29,7 +29,7 @@ const STYLES = `${ART_ROCK}
 .talk-slip__risen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,3.5em),1fr)); gap:10px; width:100%; max-width:max(280px,17em); }
 .talk .talk-slip__stick { display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-height:176px; gap:8px; padding:12px 2px; border:1px solid var(--talk-line); border-radius:14px 14px 5px 5px; background:var(--talk-stick); color:var(--talk-ink); font-weight:600; font-variant-numeric:tabular-nums; }
 .talk-slip__stick span:first-child { font-size:24px; line-height:30px; font-weight:bolder; }
-.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-width:0; }
+.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; max-width:298px; min-width:0; margin-inline:auto; }
 .talk-slip__rock { flex:0 0 100px; width:100px; height:124px; }
 .talk-slip__rock svg { display:block; width:100%; height:100%; }
 .talk-slip__drawn { flex:none; min-width:38px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:15px; font-weight:600; }
