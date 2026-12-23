@@ -159,3 +159,29 @@ test('continue after an early see-now asks the unasked questions and keeps the e
   assert.deepEqual(saved().answers, { kind: 'write', day: 'week', size: 4 });
   assert.equal(act(root, 'talkNow'), undefined, 'nothing is left to ask');
 });
+
+// Stage-5 mock: the pencil reaches the edge of the desk, rolls back, then settles left or right.
+test('the pencil rolls out to the edge, comes back and settles on the side it was pushed to', async t => {
+  t.after(() => { delete globalThis.requestAnimationFrame; });
+  for (const [id, sign] of [['left', -1], ['right', 1]]) {
+    await env(); const root = mount(); press(root, 'memo', 'today'); slide(root, 3);
+    let next = null;
+    globalThis.requestAnimationFrame = frame => { next = frame; };
+    const desk = walk(root).find(node => node.className === 'talk-pencil__desk');
+    desk.clientWidth = 300;
+    const roller = walk(desk).find(node => node.className === 'talk-pencil__roller');
+    press(root, id);
+    const at = [];
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    for (let ms = 0; next && ms <= 3000; ms += 10) {
+      const frame = next; next = null; frame(ms);
+      at.push(sign * Number(/translateX\((-?[\d.]+)px\)/.exec(roller.style.transform)[1]));
+    }
+    t.mock.timers.reset();
+    const peak = Math.max(...at), top = at.indexOf(peak), dip = Math.min(...at.slice(top));
+    assert.equal(at.at(-1), 72, `${id}: rests two radii to that side`);
+    assert.equal(Math.round(peak), 114, `${id}: reaches the edge first`);
+    assert.equal(Math.round(dip), 67, `${id}: rolls back past the rest`);
+    assert.ok(at.length >= 199 && at.length <= 202, `${id}: 1150 + 620 + 220 ms, got ${at.length} frames`);
+  }
+});
