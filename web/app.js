@@ -6014,7 +6014,7 @@ async function shareSeatingCard(plan, nameOf, roomId, surface) {
     shareTitle: t('share.brand'),
     shareText: t('seat.shareHeadline'),
   });
-  if (result === 'shared' || result === 'downloaded') trackShareComplete('seating', surface);
+  if (result === 'shared' || result === 'downloaded') { trackShareComplete('seating', surface); toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded')); }
 }
 
 /**
@@ -6042,7 +6042,7 @@ async function shareSummonCard(hostPerson, roomId, surface) {
     shareTitle: t('share.brand'),
     shareText: t('summon.cta'),
   });
-  if (result === 'shared' || result === 'downloaded') track('summon_share_done', { surface });
+  if (result === 'shared' || result === 'downloaded') { track('summon_share_done', { surface }); toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded')); }
 }
 
 /**
@@ -6564,7 +6564,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       onSummon: () => {
         const first = latestRoom.members?.find(m => m && m.id === latestRoom.hostId);
         if (!first || !first.birth) return;
-        shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait');
+        shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait').catch(() => toast(t('share.failed')));
       },
       ...(playOn ? { onPlay: () => play?.then(p => p?.open([moduleHost], roomWaiting.playBtn)) } : {}),
     }
@@ -6777,7 +6777,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       nameOf: seatNameOf,
       // FP-V1 좌석맵 9:16 공유(host=app 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
       shareLabel: t('seat.share'),
-      onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app'),
+      onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app').catch(() => toast(t('share.failed'))),
     };
 
     const boardEl = BoardView(

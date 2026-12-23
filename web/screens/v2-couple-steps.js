@@ -1111,6 +1111,10 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     if (!entryEnabled || resumed) begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });
   } else if (resumed) {
     const { name, ...them } = last;
+    if (!room) {     // Back from the reopened chat keeps the other birth in the cell, like the address path above.
+      birthInput.value = isoToDisplay(them.birth);
+      birthInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     form.hidden = true;
     begin(them, { me: t('me'), them: name || t('v2steps.namePlaceholder') });
   }

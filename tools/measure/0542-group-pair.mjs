@@ -36,19 +36,28 @@ const REWORDED = Object.freeze({
   },
 });
 
+// Report archive points to the person screen (307fbe43): [current, before] under report.archive.
+const ARCHIVE = Object.freeze({
+  emptyHint: ['사람 화면에서 상대를 고르고 궁합 리포트를 열면 여기서 다시 볼 수 있어요. 기기를 바꾸면 이전 기록은 따라오지 않아요.', '사람을 고르고 궁합에서 관계 리포트를 열면 여기서 다시 볼 수 있어요. 기기를 바꾸면 이전 기록은 따라오지 않아요.'],
+  notKept: ['이 리포트는 처음 연 모습 그대로 보관되지 않았어요. 사람 화면에서 상대를 고르고 리포트를 다시 열면 그때부터 그대로 보관해요.', '이 리포트는 처음 연 모습 그대로 보관되지 않았어요. 궁합에서 리포트를 다시 열면 그때부터 그대로 보관해요.'],
+});
+
 export function beforeGroupPair(file, source, { ifCurrent = false } = {}) {
   const row = groupPairRows[file];
   if (row && typeof source !== 'string' && /^i18n\//.test(file)) {
     // Older copy ledgers compare parsed JSON: drop the keys added after them and
     // restore the strings reworded after them.
     const reworded = Object.entries(REWORDED[file] ?? {}).filter(([key, [now]]) => source?.v2talk?.[key] === now);
+    const moved = file === 'i18n/ko.json'
+      ? Object.entries(ARCHIVE).filter(([key, [now]]) => source?.report?.archive?.[key] === now) : [];
     if (source?.people?.editTitle === undefined && source?.people?.editDuplicate === undefined
       && source?.board?.replay?.emptyStart === undefined && source?.settings?.whereUsed === undefined
       && source?.party?.closeFriendsLocked === undefined && source?.signal?.invite?.copyFailed === undefined
-      && !reworded.length) return source;
+      && !reworded.length && !moved.length) return source;
     const copy = structuredClone(source);
     delete copy.signal?.invite?.copyFailed;
     for (const [key, [, before]] of reworded) copy.v2talk[key] = before;
+    for (const [key, [, before]] of moved) copy.report.archive[key] = before;
     delete copy.people?.editTitle;
     delete copy.people?.editDuplicate;
     delete copy.board?.replay?.emptyStart;

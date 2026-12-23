@@ -243,6 +243,7 @@ test('same-day reload without a partner opens today\'s chat first, mid-chat and 
     assert.deepEqual(kept.progress, { pairId });
     act(root, 'back').click(); assert.equal(chat(root), undefined);
     assert.equal(entry ? one(root, 'entry-screen').hidden : one(root, 'v2-skeleton__target').hidden, false);
+    assert.equal(one(root, 'v2-skeleton__target-input').value.replace(/\D/g, ''), pairId.split('|').find(id => id !== 'p:' + person.birth).slice(2).replaceAll('-', ''), 'the other birth survives reload + back');
     // Another person, another relation or another day does not open this chat.
     for (const opts of [{ face: 'lover' }, { partner: { birth: '1991-03-02' } }]) assert.equal(chat(await reload(when, opts)), undefined);
     assert.equal(chat(await reload('2026-12-22')), undefined);
