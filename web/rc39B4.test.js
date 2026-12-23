@@ -50,9 +50,9 @@ test('B4 로스터 스타일 잠금: base.css 카드·행·배지가 로컬 14h-
   assert.match(css.slice(css.indexOf('@media (max-width: 360px)', start)), /\.party-roster\s*\{\s*padding:\s*16px;/);
 });
 
-test('B4 PM 판정: 소환 캡션은 --color-text-muted 유지', () => {
+test('REC_BUILD_1224 B4: the waiting room draws no summon box', () => {
   const src = readFileSync(resolve(ROOT, 'web/screens/room-waiting.js'), 'utf8');
-  assert.match(src, /<div style="font-size:12px;color:var\(--color-text-muted\);margin-top:2px;">\$\{t\('summon\.line',/);
+  assert.doesNotMatch(src, /summon\.(line|waitCta)'|data-act="summon"/);
 });
 
 async function session(t, { lang = 'ko', path = '/__b4', api = async route => route.fulfill({ json: {} }) } = {}) {

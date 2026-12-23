@@ -145,7 +145,7 @@ test('ROOM-3 6b: 혼자 키보드/클릭 이동 0·설명 연결, 1→2→1 갱�
             const controls = [...document.querySelectorAll('#surface button')].filter(el => el.getBoundingClientRect().height > 0);
             const toggle = document.querySelector('[data-act="toggleSpicy"]').getBoundingClientRect();
             return { overflow: document.documentElement.scrollWidth > innerWidth, dock: { x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom },
-              lastBottom: Math.max(toggle.bottom, document.querySelector('[data-region="summon"]').getBoundingClientRect().bottom), buttonH:b.getBoundingClientRect().height, small:controls.filter(el=>el.getBoundingClientRect().height<48).map(el=>el.dataset.act),
+              lastBottom: toggle.bottom,buttonH:b.getBoundingClientRect().height, small:controls.filter(el=>el.getBoundingClientRect().height<48).map(el=>el.dataset.act),
               disabled:b.getAttribute('aria-disabled'), described:b.getAttribute('aria-describedby'), codeSize:getComputedStyle(document.querySelector('[data-role="roomCode"]')).fontSize };
           });
           rows.push({ width, n, ...row });

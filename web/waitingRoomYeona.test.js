@@ -116,15 +116,15 @@ test('host: heading, code, seats, switch, play, then the invite link last (mock 
   assert.ok(seen.text.includes(ko.party.ttlNotice));
 }));
 
-test('host: room checks keep the focused summon card', { skip: SKIP }, () => withPage(async (page) => {
-  await page.evaluate(() => {
+test('host: no summon box, even when the caller still passes one', { skip: SKIP }, () => withPage(async (page) => {
+  const found = await page.evaluate(() => {
     const host = document.querySelector('#app');
     const members = [{ name: '가', initial: '가', isHost: true }];
     window.api = room.mountRoomWaiting(host, { code: '123456', members, summon: { zodiac: '용', element: '목' } }, {});
-    host.querySelector('[data-act="summon"]').focus();
     api.update({ members: [...members, { name: '나', initial: '나' }], summon: { zodiac: '뱀', element: '화' } });
+    return host.querySelectorAll('[data-act="summon"], [data-region="summon"]').length;
   });
-  assert.equal(await page.evaluate(() => document.activeElement?.dataset.act), 'summon');
+  assert.equal(found, 0);
 }));
 
 test('mock 167/168: back and count on top, faces in the seats, host badge and hints off screen', { skip: SKIP }, () => withPage(async (page) => {
