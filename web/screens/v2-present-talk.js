@@ -1,8 +1,11 @@
-// Presentation chat with the slip shaker, on the shared frame (web/talkFrame.js).
+// Presentation chat with the slip shaker, on the shared frame (web/talkFrame.js). The result is the
+// company card of the 2026-12-24 00:40 mock, tab 발표 (ui/workResultBlocks.js).
 import { mountTalk } from '../talkFrame.js';
 import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';
-import { text, button, scoreBars, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';
+import { text, button, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
+import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
+import { prepSteps } from '../ui/charts.js';
 
 const WORRY_ICONS = {
   stuck: 'M5 7h22v14H15l-6 5v-5H5ZM11 14h.1M16 14h.1M21 14h.1',
@@ -39,6 +42,14 @@ const STYLES = `${ART_ROCK}
 @media (max-width:300px) {
   .talk-slip__art { gap:6px; }
   .talk-slip__rock { flex-basis:64px; width:64px; height:80px; }
+}
+/* The picked slip on the result card, at the sizes of the mock row. */
+.talk-res .talk-slip__art { max-width:none; padding:4px 2px 8px; }
+.talk-res .talk-slip__rock { flex-basis:92px; width:92px; height:115px; }
+.talk .talk-res .talk-slip__paper p:first-child { min-height:0; }
+@media (max-width:340px) {
+  .talk-res .talk-slip__art { gap:7px; }
+  .talk-res .talk-slip__rock { flex-basis:78px; width:78px; height:97px; }
 }
 @keyframes talk-jar { 15% { transform:translateX(-14px) rotate(-8deg); } 35% { transform:translateX(13px) rotate(8deg); } 55% { transform:translateX(-9px) rotate(-6deg); } 75% { transform:translateX(7px) rotate(4deg); } }
 @keyframes talk-rise { from { opacity:0; transform:translateY(90px); } }
@@ -132,19 +143,53 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     }
   }
 
+  const say = (key, vars) => (Object.hasOwn(pack, key) ? copy(key, vars) : null);
+  let day;   // read once, when a result is first drawn
+
+  /** The mock draws the steps for one slip; other slips have no steps. In ten minutes, only one step. */
+  function preparation(n, soon) {
+    const steps = (soon ? [1] : [1, 2, 3])
+      .map(i => ({ title: say(`prep.${n}.${i}.title`), text: say(`prep.${n}.${i}.text`) }))
+      .filter(step => step.title && step.text);
+    const title = say(`prep.${n}.title`);
+    if (!title || !steps.length) return null;
+    const list = text('', '', 'div'); list.innerHTML = prepSteps({ steps, ariaLabel: title });
+    const note = say(`prep.${n}.note`);
+    const section = resultSection(title, [list, note && text(note)]);
+    section.setAttribute('data-talk-block', 'prep');
+    return section;
+  }
+
   function result(answers, n) {
+    day ??= workDay(person, when);
     const model = presentModel(answers, daily);
-    const say = key => copy(presentKey(key, when));
-    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [say(model.answer)] }];
-    if (model.bars.length) {
-      const bars = scoreBars(model.bars.map(row => ({ label: copy(`slot.${row.slot}`), score: row.score, best: row.best, scoreText: copy('slot.score', { score: row.score }) })));
-      blocks.push({ k: 'why', title: copy('head.why'), parts: [bars, say(model.best),
-        ...(model.reason ? [say(model.reason)] : []), say(model.rest), copy('scoreSeed')] });
-    }
-    if (model.word) blocks.push({ k: 'word', title: copy('head.word'), parts: model.word.map(say) });
-    blocks.push({ k: 'use', title: copy('head.use'), parts: [copy('slipLead', { slip: copy(`slip.${n}.text`) }), copy(`slip.${n}.${model.use}`)] });
-    blocks.push({ k: 'todo', title: copy('head.todo'), parts: [say(model.todo)] });
-    return { why: model.why && copy(model.why), fixed: copy('fixed'), blocks };
+    const line = key => copy(presentKey(key, when));
+    const answer = face => line(face === 'caution' ? 'answer.care'
+      : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);
+    // The head, the big answer and the unchanged line are sentences this chat already had.
+    const words = (key, vars) => {
+      if (key.startsWith('result.answer.')) return answer(key.slice('result.answer.'.length));
+      if (key === 'result.head') return copy('head.answer');
+      if (key === 'result.unchanged') return copy('fixed');
+      return say(key, vars);
+    };
+    // The tag was drawn for one sentence only.
+    const todo = presentKey(model.todo, when);
+    // Without a birth date the card has no face: the answer keeps a box of its own.
+    const noFace = day ? null : resultSection(copy('head.answer'), [text(answer(null))]);
+    noFace?.setAttribute('data-talk-block', 'answer');
+    const prep = preparation(n, answers.when === 'soon');
+    const card = workResultCard({ say: words, day, art: styledArt(n), topic: noFace || prep,
+      todo: { title: copy('head.todo'), tag: say(`tag.${todo}`), job: copy(todo) },
+      fold: { title: copy('head.use'), lines: [copy(`slip.${n}.${model.use}`)] } });
+    const block = name => [...card.children].find(node => node.getAttribute('data-talk-block') === name);
+    // There the answer box takes the topic place, so the steps and what follows them are put after it.
+    if (noFace && prep) for (const node of [prep, block('why'), block('todo'), block('fold')]) if (node) card.appendChild(node);
+    // The fold of the mock has a second box, for the worry.
+    const worry = model.word && resultSection(copy('head.word'), [text(model.word.map(line).join(' '))]);
+    const fold = block('fold');
+    if (worry && fold) [...fold.children].at(-1).appendChild(worry);
+    return { controls: true, node: card };
   }
 
   const opening = presentModel({}, daily).opening;
