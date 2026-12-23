@@ -199,7 +199,7 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   act(root, 'keepOk').click(); root = await mount(); assert.equal(step(root), 'result');
   assert.deepEqual(saved().picks, picks); assert.deepEqual(saved().talk.dice, dice);
   const blocks = walk(chat(root)).filter(n => n.getAttribute('data-friend-block')).map(n => n.getAttribute('data-friend-block'));
-  assert.deepEqual(blocks, ['score', 'talk', 'bToA', 'aToB', 'match', 'today', 'kept', 'messages']);
+  assert.deepEqual(blocks, ['dice', 'scene', 'score', 'kept', 'messages', 'bToA', 'aToB', 'talk', 'match', 'today']);
   assert.ok(chat(root).textContent.includes(disk('content/ko/_talk/friend-talk.json').disagree));
   const paired = judgeCouple(person, partner, when), rows = coupleStepTexts(disk('content/ko/_v2/step.json'), paired.relation, null, null, 'friend',
     { alt: disk('content/ko/_v2/couplealt.json'), pairId, date: when });
@@ -382,4 +382,41 @@ test('friend result: both zodiac circles show the existing art of that birth yea
   const circles = byClass(chat(root), 'v2-relationship-result__zodiac');
   assert.deepEqual(circles.map(c => c.children[0]?.getAttribute('src').match(/zodiac-([a-z]+)\.svg/)[1]),
     [person, partner].map(p => V2_ART_ANIMALS[(Number(p.birth.slice(0, 4)) - 4) % 12]));
+});
+
+const blockOf = (from, key) => walk(from).find(n => n.getAttribute('data-friend-block') === key);
+test('friend result in the mock order: dice, clouds, score, to-do; messages and the rest open on a tap', async () => {
+  await env(); const root = await mount();
+  for (const id of ['new', 'ok', 'no', 'throw', 'keep-1', 'keepOk']) act(root, id).click();
+  await flush(); await flush();   // the fold's title comes with the today pack
+  const card = one(root, 'v2-friend-talk__card');
+  assert.deepEqual(card.children.slice(0, 5).map(n => n.getAttribute('data-friend-block')), ['dice', 'scene', 'score', 'kept', 'messages']);
+  const dice = blockOf(card, 'dice').children;
+  assert.deepEqual(dice.map(n => n.getAttribute('data-die')), ['kept', 'other']);
+  assert.deepEqual(dice.map(n => n.children.length), [saved().talk.dice[1] + 1, saved().talk.dice[0] + 1]);
+  assert.equal(walk(blockOf(card, 'scene')).filter(n => String(n.getAttribute('class')).includes('mascot--cloud')).length, 2);
+  // Words that are not approved are not in the pack, so nothing stands in their place.
+  assert.equal(walk(blockOf(card, 'scene')).filter(n => n.tag === 'h3').length, 0);
+  assert.equal(blockOf(card, 'why'), undefined);
+  const messages = blockOf(card, 'messages'), fold = card.children[5];
+  for (const [el, title] of [[messages, t('v2friendtalk.messages')], [fold, disk('content/ko/_talk/today-talk.json')['fold.more']]]) {
+    assert.equal(el.tag, 'details'); assert.ok(!el.open);
+    assert.equal(el.children[0].tag, 'summary'); assert.equal(el.children[0].textContent, title);
+  }
+  assert.ok(blockOf(fold, 'talk').textContent.startsWith(t('v2friendtalk.talkTitle')));
+});
+test('friend result: the big answer and the two reason lines appear only when the pack has them', async () => {
+  await env(); const paired = judgeCouple(person, partner, when);
+  setScene('couple', when, { talk: { step: 'result' } }, pairId, self);
+  const body = document.createElement('div');
+  mountFriendTalk({ body, steps: [], paired, labels: { me: '나', them: '지훈' }, pairId, when, self, onLegacy() {},
+    pack: { ...disk('content/ko/_talk/friend-talk.json'), 'result.big': 'BIG', 'why.first': 'FIRST', 'why.same': 'SAME' } });
+  assert.equal(blockOf(body, 'scene').textContent, 'BIG');
+  for (const part of ['FIRST', 'SAME', t('v2talk.why'), t('v2talk.unchanged')]) assert.ok(blockOf(body, 'why').textContent.includes(part), part);
+  assert.ok(blockOf(body, 'match') && blockOf(body, 'today'));
+});
+test('friend result: without the fold sentence the rest of the reading stays open', async () => {
+  await env({ locale: 'vi' }); const root = await mount(); act(root, 'seeNow').click(); await flush(); await flush();
+  assert.equal(walk(chat(root)).filter(n => n.tag === 'details').length, 1);
+  assert.ok(blockOf(root, 'match') && blockOf(root, 'today'));
 });
