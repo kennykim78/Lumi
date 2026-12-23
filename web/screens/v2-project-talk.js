@@ -1,8 +1,9 @@
 // Group project chat: two questions, then one of four ladder starts is walked down to a job (stage 6 mock
 // 2026-12-23 22:03, ladderTool). It ends at the walked ladder: the result screen is not approved yet.
-// mountProjectTalk({ body, person, when, pack, frame, onBack }) -> root | null
+// mountProjectTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/project-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
+import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
@@ -59,7 +60,7 @@ function partWay(points, wide, share) {
   return way(done);
 }
 
-export function mountProjectTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
   if (!projectPackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -143,7 +144,7 @@ export function mountProjectTalk({ body, person = {}, when, pack, frame, onBack 
 
   const fill = word => copy('hard.fill', { word });
   const play = {
-    id: 'project', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    id: 'project', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
     skipReply: '', worry: 'hard',
     steps: [
       { id: 'stage', kind: 'row', question: copy('question.stage'),

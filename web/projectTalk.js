@@ -1,5 +1,7 @@
 // Group project chat rules (stage 6, mock 2026-12-23 22:03): the two questions and the ladder. The four
 // jobs under the ladder are the drawn set for each stage; no day changes them yet. No DOM, no text.
+import { GREETING_KEYS } from './dayGreeting.js';
+
 export const STAGES = Object.freeze(['before', 'mid', 'late']);
 export const HARDS = Object.freeze(['speak', 'share', 'time']);
 export const LANES = Object.freeze([0, 1, 2, 3]);
@@ -25,7 +27,7 @@ export function trace(n) {
 export const boxKeys = stage => LANES.map(i => `box.${STAGES.includes(stage) ? stage : 'mid'}.${i}`);
 
 const PACK_KEYS = [
-  'title', 'tag', 'asked', 'opening', 'question.stage', 'question.hard', 'again.hard', 'hard.fill', 'hard.ok',
+  'title', 'tag', 'asked', ...GREETING_KEYS, 'question.stage', 'question.hard', 'again.hard', 'hard.fill', 'hard.ok',
   ...STAGES.flatMap(value => [...['label', 'say', 'reply'].map(part => `stage.${value}.${part}`), ...boxKeys(value)]),
   ...HARDS.flatMap(value => [`hard.${value}.label`, `hard.${value}.reply`]),
   ...['question', 'tip', 'startAria', 'cover', 'skip', 'walking', 'done'].map(key => `tool.${key}`),

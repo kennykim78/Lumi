@@ -1,9 +1,10 @@
 // Decision chat: two questions, then one of three envelopes is picked and its seal opened (stage 6 mock
 // 2026-12-23 22:03, envTool). The result is the company card of the
 // 2026-12-24 00:40 mock (ui/workResultBlocks.js).
-// mountDecideTalk({ body, person, when, pack, frame, onBack }) -> root | null
+// mountDecideTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/decide-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
+import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
@@ -65,7 +66,7 @@ function envelope(card = '', open = false) {
   return box;
 }
 
-export function mountDecideTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
   if (!decidePackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -161,7 +162,7 @@ export function mountDecideTalk({ body, person = {}, when, pack, frame, onBack =
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const fill = word => copy('why.fill', { word });
   const play = {
-    id: 'decide', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    id: 'decide', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
     skipReply: '', worry: 'why',
     steps: [
       { id: 'when', kind: 'row', question: copy('question.when'), options: options('when', WHEN),

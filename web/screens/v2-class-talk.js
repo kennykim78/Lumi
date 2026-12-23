@@ -1,9 +1,10 @@
 // Class chat: two questions, then a book is opened at the front, middle or back and one underlined line
 // shows (stage 6 mock 2026-12-23 22:03, bookTool). It ends at the opened page: the result screen is not
 // approved yet.
-// mountClassTalk({ body, person, when, pack, frame, onBack }) -> root | null
+// mountClassTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/class-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
+import { dayGreeting } from '../dayGreeting.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { CARES, WAYS, PARTS, AUTO_PART, LEAVES, classPackReady } from '../classTalk.js';
@@ -53,7 +54,7 @@ const ICONS = {
   hard: 'M4 7c5-2 9-1 12 2 3-3 7-4 12-2v18c-5-2-9-1-12 2-3-3-7-4-12-2ZM16 9v18',
 };
 
-export function mountClassTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+export function mountClassTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
   if (!classPackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -133,7 +134,7 @@ export function mountClassTalk({ body, person = {}, when, pack, frame, onBack = 
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const lines = step => ({ say: value => copy(`${step}.${value}.say`), reply: value => copy(`${step}.${value}.reply`) });
   const play = {
-    id: 'class', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    id: 'class', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
     skipReply: copy('way.skipReply'), worry: 'care',
     steps: [
       { id: 'care', kind: 'row', question: copy('question.care'), again: copy('again.care'),

@@ -1,5 +1,7 @@
 // School friend chat rules (stage 6, mock 2026-12-23 22:03): the distance and way questions, the three
 // cookies and the note inside each one. The notes are the drawn set; no day changes them yet. No DOM, no text.
+import { GREETING_KEYS } from './dayGreeting.js';
+
 export const DIST = Object.freeze([1, 2, 3, 4, 5]);
 export const WAYS = Object.freeze(['go', 'wait']);
 export const COOKIES = Object.freeze([0, 1, 2]);
@@ -13,7 +15,7 @@ export const nearOf = value => (value < 3 ? 'near' : value === 3 ? 'mid' : 'far'
 export const noteKey = (dist, way, n) => `note.${nearOf(dist) === 'far' ? 'far' : 'near'}.${WAYS.includes(way) ? way : 'go'}.${n}`;
 
 const PACK_KEYS = [
-  'title', 'tag', 'asked', 'opening', 'question.dist', 'question.go', 'again.go', 'dist.ok', 'who.me', 'who.friend',
+  'title', 'tag', 'asked', ...GREETING_KEYS, 'question.dist', 'question.go', 'again.go', 'dist.ok', 'who.me', 'who.friend',
   ...DIST.map(value => `dist.level.${value}`),
   ...['left', 'middle', 'right'].map(end => `dist.end.${end}`),
   ...['near', 'mid', 'far'].map(side => `dist.reply.${side}`),

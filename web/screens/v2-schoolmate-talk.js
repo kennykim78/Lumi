@@ -1,9 +1,10 @@
 // School friend chat: distance, go or wait, then one of three fortune cookies is picked and cracked
 // (stage 6 mock 2026-12-23 22:03, cookieTool). It ends at the cracked cookie and its note: the result
 // screen is not approved yet.
-// mountSchoolmateTalk({ body, person, when, pack, frame, onBack }) -> root | null
+// mountSchoolmateTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/schoolmate-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
+import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
@@ -64,7 +65,7 @@ function cookie(open = false) {
 }
 const rocking = art => { const box = text('', 'art-rock', 'span'); box.setAttribute('aria-hidden', 'true'); box.appendChild(art); return box; };
 
-export function mountSchoolmateTalk({ body, person = {}, when, pack, frame, onBack = null }) {
+export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
   if (!schoolmatePackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -134,7 +135,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, pack, frame, onBa
 
   const level = value => copy(`dist.level.${value}`);
   const play = {
-    id: 'schoolmate', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: copy('opening'),
+    id: 'schoolmate', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
     skipReply: '', worry: 'go',
     steps: [
       { id: 'dist', kind: 'dist', question: copy('question.dist'), min: DIST[0], max: DIST.at(-1), initial: 3,
