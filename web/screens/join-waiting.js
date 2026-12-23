@@ -43,6 +43,11 @@ export function seatRow(m, i, me = m?.isMe) {
   return `<div class="party-roster__row" data-role="member"><span class="party-roster__avatar" aria-hidden="true">${face(SEAT_FACES[i % SEAT_FACES.length], { width: 54 })}</span><span class="party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}" data-role="memberName">${label}</span>${host}</div>`;
 }
 
+const PERSON = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="10" cy="6" r="4.2" fill="currentColor"/><path d="M2 19q0-8 8-8t8 8Z" fill="currentColor"/></svg>';
+
+/** The head-count pill (mock 167/168): a person and the number; the sentence is read out. */
+export const countInner = (count) => `${PERSON}<span aria-hidden="true" data-n="${count}"></span><span class="sr-only">${esc(t('party.rosterCount', { count }))}</span>`;
+
 /** Top row: back and how many are in. The room title waits for its copy key. */
 export function roomHeadHtml(count) {
   return `<div class="jw-head"><button type="button" class="jw-back tap" data-act="back" aria-label="${esc(t('common.back'))}">←</button>${count}</div>`;
@@ -63,6 +68,15 @@ export const SEAT_CSS = `<style>
 .join-waiting__status[data-role="joinStatus"] { flex-wrap: wrap; justify-content: center; text-align: center; }
 .jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }
 .jw-head > span { margin-left: auto; }
+.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }
+.jw-count [data-n]::after { content: attr(data-n); }
+.jw-talk { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; background: color-mix(in srgb, var(--mascot-moon-body) 24%, var(--color-surface)); }
+.jw-talk { flex-wrap: wrap; }
+.jw-talk [data-role="yeonaLine"] { flex: 1 1 8em !important; }
+.jw-talk .join-waiting__status { margin: 0; padding: 0; background: none; justify-content: flex-start; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.jw-screen { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+.jw-body { flex: 1; }
+.jw-foot { margin-top: auto; }
 .jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }
 .jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }
 .jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }
@@ -77,9 +91,9 @@ export const SEAT_CSS = `<style>
 /** Yeona's waiting lines; the next one shows every 8 s. Not a live region, so it is not read out each time. */
 const LINES = ['join.waiting', 'party.waitingMembers'];
 const LINE_MS = 8000;
-const yeonaTalkHtml = (body) => `<div style="display:flex;align-items:center;gap:12px;">
+const yeonaTalkHtml = (body) => `<div class="jw-talk">
             <span data-role="yeonaFace" style="flex:none;width:40px;height:40px;"></span>
-            <div data-role="yeonaLine" aria-live="off" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;"><span class="t-caption t-muted">${t('v2talk.yeona')}</span> ${body}</div>
+            <div data-role="yeonaLine" aria-live="off" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;"><span class="sr-only">${t('v2talk.yeona')}</span> ${body}</div>
           </div>`;
 
 /**
@@ -94,12 +108,12 @@ export function joinWaitingHtml(ctx) {
   const waiting = c.waiting !== false;
   const canOpenBoard = !c.loading && c.canOpenBoard === true;
   const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow() : '');
-  return `<div style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
+  return `<div class="jw-screen" style="background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);">
         <div style="background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:0 0 8px;display:flex;flex-direction:column;gap:18px;">
-          ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class="party-roster__count" data-role="rosterCount">${t('party.rosterCount', { count })}</span>`)}
+          ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class="party-roster__count jw-count" data-role="rosterCount">${countInner(count)}</span>`)}
           <h1 style="font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;text-align:center;">${t('join.joined')}</h1>
         </div>
-        <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;">
+        <div class="jw-body" style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;">
           ${c.loading ? `<div role="status" class="t-caption t-muted">${t('common.loading')}</div>` : `<div class="party-roster jw-seats" data-role="roster" role="group" aria-label="${esc(t('party.rosterTitle'))}">
             <div class="party-roster__list">${roster}</div>
           </div>`}
@@ -109,7 +123,7 @@ export function joinWaitingHtml(ctx) {
                스스로 보드를 연다(실측 1.4초). 그래서 이 버튼은 **주 동선이 아니라 탈출구**다:
                자동 추종이 안 왔을 때만 쓰는 자리 ⇒ **가득 찬 원색 → 조용한 테두리**로 낮춘다.
                ⚠️**문구·자리·동작은 그대로**(새 문구 0 · 재배치 0) — 바뀐 것은 **무게**뿐이다. -->
-          <button data-act="openBoard"${canOpenBoard ? '' : ' disabled aria-disabled="true"'} class="join-waiting__action" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
+          <button data-act="openBoard"${canOpenBoard ? '' : ' disabled aria-disabled="true"'} class="join-waiting__action jw-foot" style="width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;">${t('party.openBoard')}</button>
         </div>
       </div>`;
 }

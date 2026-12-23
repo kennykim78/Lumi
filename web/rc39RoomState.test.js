@@ -298,12 +298,14 @@ test('ROOM-6 6b·5b 정본 계산 스타일·PC 독 폭·생성 진행 status·�
     },{members,n});
     assert.equal(row.dockWidth,row.frameWidth, '독과 탭바 폭 정합');
     for(const m of row.measurements) assert.deepEqual(m.actual,m.canonical,m.sel);
+    // Mock 167 (newer than the old status pill): the line sits in Yeona's own bubble, with no box of its own.
     const guest = await page.evaluate(() => {
       document.querySelector('#surface').innerHTML=room.joinWaitingHtml({members:[],waiting:true});
-      const keys=['backgroundColor','color','fontSize','lineHeight','borderRadius','paddingTop','paddingRight','paddingBottom','paddingLeft','columnGap','minHeight'], s=getComputedStyle(document.querySelector('[data-role="joinStatus"]'));
-      return {actual:Object.fromEntries(keys.map(k=>[k,s[k]])),canonical:canonCss('wst',keys)};
+      const bg = (sel) => getComputedStyle(document.querySelector(sel)).backgroundColor;
+      return { status: bg('[data-role="joinStatus"]'), bubble: bg('.jw-talk') };
     });
-    assert.deepEqual(guest.actual,guest.canonical);
+    assert.equal(guest.status,'rgba(0, 0, 0, 0)');
+    assert.notEqual(guest.bubble,'rgba(0, 0, 0, 0)');
   }
   await page.evaluate(()=>{document.querySelector('#surface').innerHTML=room.roomCreateHtml({creating:true});});
   assert.equal(await page.locator('[data-act="create"] [role="status"]').count(),1);

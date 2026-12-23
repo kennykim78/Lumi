@@ -62,15 +62,16 @@ async function host(t, on) {
   const roster = n => page.waitForFunction(count => document.querySelectorAll('[data-role="member"]').length === count, n);
   return { page, requests, errors, join, roster };
 }
-const playRequests = requests => requests.filter(path => /\/web\/play\/|\/_play\/|\/assets\/play/.test(path));
+// The waiting room seats draw their faces from play/art/base.js (mock 167/168): art, not the play feature.
+const playRequests = requests => requests.filter(path => path !== '/web/play/art/base.js' && /\/web\/play\/|\/_play\/|\/assets\/play/.test(path));
 
 test('flag off: no entry, no play request, nothing added to the room', { skip }, async t => {
   const s = await host(t, false);
   await s.join('1995-03-15', '서연');
   await s.roster(2);
   assert.equal(await s.page.locator('[data-act="play"]').count(), 0);
-  assert.equal(await s.page.locator('.room-waiting__body').getAttribute('style'), 'padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;');
-  assert.equal(await s.page.locator('.room-waiting__dock > *').count(), 2);
+  assert.equal(await s.page.locator('.room-waiting__body').getAttribute('style'), 'padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;padding-bottom:160px !important;');
+  assert.equal(await s.page.locator('.room-waiting__dock > button').count(), 2);
   await s.page.click('[data-act="openBoard"]');
   await s.page.waitForSelector('[data-kind]', { state: 'attached' });
   assert.equal(await s.page.locator('[data-role="playEntry"]').count(), 0);
