@@ -6857,6 +6857,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       else discoverySlot.remove();
     });
     boardSlot.replaceChildren(...children.filter(Boolean));
+    if (document.activeElement === document.body) focusScreen(); // the pressed retry or open button is gone
     // G2: one gated entry; no new route, polling, storage or server fields.
     if (playOn) { // the group play takes the place of the group talk
       const playBoardBtn = el('button', 'btn btn--ghost btn--block tap');

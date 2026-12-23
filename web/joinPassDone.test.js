@@ -193,3 +193,27 @@ test('switching the join mode keeps focus on the chosen button, both ways', asyn
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('a two-person room that is full or gone keeps focus on the message, not on <body>', async () => {
+  for (const [status, error, state] of [[409, 'room_full', 'full'], [404, 'room_not_found', 'gone']]) {
+    const made = await fetch(`${base}/api/room.php?action=create`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ country: 'KR', locale: 'ko', birth: '1990-05-17', nickname: '가람', kind: 'pair', pair: true, day: new Date().toLocaleDateString('sv') }),
+    });
+    const room = await made.json();
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(10000);
+    await page.addInitScript(() => {
+      for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
+      localStorage.setItem('lumi:lang', 'ko');
+    });
+    await page.route((url) => url.searchParams.get('action') === 'join', (route) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ error }) }));
+    await page.goto(`${base}/public/join.html?room=${room.roomId}`);
+    await page.locator('input[inputmode="numeric"]').first().fill('19920304');
+    await page.locator('.v2-room__cta, [data-act="join"], button.btn--primary').first().press('Enter');
+    await page.locator(`[data-room-state="${state}"]`).waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.className), 'v2-room__gone-line', state);
+    await ctx.close();
+  }
+});

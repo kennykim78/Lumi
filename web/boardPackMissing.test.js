@@ -101,6 +101,7 @@ test('host: failed pack shows a retry and the retry draws the board', async () =
   packDown = false;
   await retry(page).click();
   await cards(page).first().waitFor({ state: 'attached', timeout: 15000 });
+  assert.notEqual(await page.evaluate(() => document.activeElement.tagName), 'BODY', 'focus stays on the board screen');
 });
 
 test('guest: retry still works after Back left the board address', async () => {

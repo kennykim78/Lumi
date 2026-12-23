@@ -1299,8 +1299,12 @@ function renderV2Join(root, roomId, room, init = null) {
         roomId, birth, nickname: nickname || undefined, pair: true, hour: pair.hour, cal: pair.cal,
       }).catch(() => ({ error: 'network' }));
       form.busy(false);
-      if (isRoomGone(res)) return void v2Slot(root).appendChild(roomGoneView('gone', v2Home()));
-      if (isError(res) && res.error === 'room_full') return void v2Slot(root).appendChild(roomGoneView('full', v2Home()));
+      const full = isError(res) && res.error === 'room_full';
+      if (full || isRoomGone(res)) {
+        const view = v2Slot(root).appendChild(roomGoneView(full ? 'full' : 'gone', v2Home()));
+        view.firstElementChild?.setAttribute('tabindex', '-1'); // the pressed button is gone: focus the message
+        return void view.firstElementChild?.focus({ preventScroll: true });
+      }
       if (isError(res) || !res || !res.roomId) return void form.showNote(joinErrorMessage(res));
       trackRoomJoin('web');
       rememberMember(res.roomId, res.memberId);
