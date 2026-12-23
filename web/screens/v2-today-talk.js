@@ -159,6 +159,7 @@ const STYLES = `
 .v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
 .v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
+@media (prefers-reduced-motion:no-preference) { .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; } }
 .v2-talk__cards p { font-size:13px; line-height:1.4; }
 .v2-talk__cards b { font-size:14px; }
 .v2-talk__cards small { color:var(--color-text-muted); font-size:12px; }
