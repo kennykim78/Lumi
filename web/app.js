@@ -9030,11 +9030,19 @@ function renderV2BoardRoute() {
 
 function renderNotFound() {
   const wrap = el('section', 'stack');
+  // 계획 §8 「없는 주소」 행: 연아가 말하고, 다시 시도와 홈 버튼.
+  wrap.style.textAlign = 'center';
+  const face = Mascot({ kind: 'moon', size: 96 });
+  face.style.alignSelf = 'center';
+  wrap.appendChild(face);
   wrap.appendChild(screenHeader(t('error.notFound')));
-  // W7-3: 미상 라우트(직접 URL 편집·오래된 링크) → 막다른 길 방지. 홈 링크 1개(다음 행동).
-  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
+  const home = el('a', 'btn btn--primary btn--block tap', t('common.goHome'));
   home.setAttribute('href', '#/');
   wrap.appendChild(home);
+  const retry = el('button', 'btn btn--ghost btn--block tap', t('common.retry'));
+  retry.type = 'button';
+  retry.addEventListener('click', () => location.reload());
+  wrap.appendChild(retry);
   return wrap;
 }
 
