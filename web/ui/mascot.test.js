@@ -77,6 +77,19 @@ test('size 반영 · 미지의 kind 는 moon 폴백', () => {
   assert.ok(fallback.getAttribute('class').includes('mascot--moon'), '미지 kind → moon');
 });
 
+test('faces: moon, cloud, heart, block have three of their own · no face or unknown face = the usual one', () => {
+  for (const kind of ['moon', 'cloud', 'heart', 'block']) {
+    const usual = Mascot({ kind }).innerHTML;
+    const faces = ['good', 'normal', 'caution'].map((face) => Mascot({ kind, face }).innerHTML);
+    assert.equal(new Set(faces).size, 3, `${kind} faces differ from each other`);
+    assert.ok(faces.every((s) => s.includes(`var(--mascot-${kind}-body)`) && !HEX_RE.test(s)), `${kind} body colour, no hex`);
+    assert.notEqual(faces[0], usual);
+    assert.notEqual(faces[2], usual);
+    assert.equal(Mascot({ kind, face: 'nope' }).innerHTML, usual);
+  }
+  assert.equal(Mascot({ kind: 'sun', face: 'good' }).innerHTML, Mascot({ kind: 'sun' }).innerHTML, 'sun has no result faces');
+});
+
 test('mascotForSituation 매핑(bored→moon·bond→cloud·date→heart·work→block·party→sun)', () => {
   assert.equal(mascotForSituation('bored'), 'moon');
   assert.equal(mascotForSituation('bond'), 'cloud');
