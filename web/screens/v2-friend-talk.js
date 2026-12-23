@@ -94,6 +94,9 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__block[data-friend-block="messages"] .v2-friend-talk__choices { margin-top:14px; }
 .v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }
 .v2-friend-talk .v2-relationship-result__person > .t-label { font-weight:400; }
+/* The mock leaves the middle column between the two zodiacs empty. */
+.v2-friend-talk .v2-relationship-result__people { gap:0; }
+.v2-friend-talk .v2-relationship-result__link { visibility:hidden; }
 .v2-friend-talk__wheels { display:grid; grid-template-columns:1fr 1fr; gap:4px; text-align:center; }
 .v2-friend-talk__wheels svg { display:block; width:100%; height:auto; }
 .v2-friend-talk__wheels b { font-size:14px; }
@@ -359,13 +362,18 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const step = paired.relation?.flowStep;
     if (!step) return null;
     const from = FLOW_BAND_ORDER.indexOf(step.from), to = FLOW_BAND_ORDER.indexOf(step.to);
-    const [move, way] = to > from ? ['up', 'up'] : to < from ? ['down', 'down'] : ['stays', 'same'];
+    // Drawn moves: the same step, and one step up. Any other move draws no stair.
+    const up = to - from === 1;
+    if (!up && to !== from) return null;
+    const move = up ? 'up' : 'stays', titleKey = up ? 'stair.title.up' : 'stair.title';
     const stepKeys = FLOW_BAND_ORDER.map(band => `step.${band}`);
-    if (!words('stair.title', `stair.${move}`, ...stepKeys)) return null;
-    const values = { me: labels.me, them: labels.them, step: copy(`step.${step.to}`) };
-    const title = copy('stair.title', values);
+    if (!words(titleKey, `stair.${move}`, ...stepKeys, ...(up ? ['stair.date'] : []))) return null;
+    const values = { me: labels.me, them: labels.them, step: copy(`step.${step.to}`),
+      from: copy(`step.${step.from}`), to: copy(`step.${step.to}`),
+      date: up ? copy('stair.date', { month: Number(when.slice(5, 7)), day: Number(when.slice(8, 10)) }) : '' };
+    const title = copy(titleKey, values);
     const svg = stepStair({ stepLabels: stepKeys.map(key => copy(key)), from, to, moveLabel: copy(`stair.${move}`), ariaLabel: title });
-    return chartBlock('stair', title, [svgBox(svg)], explained(`stair.line.${way}`, values));
+    return chartBlock('stair', title, [svgBox(svg)], resolveParticles(explained(`stair.line.${up ? 'up' : 'same'}`, values)));
   }
   function basisChart(basis) {
     if (basis === 'elements') return wheelsChart();

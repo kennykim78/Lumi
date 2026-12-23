@@ -54,7 +54,7 @@ const STYLES = `
 .talk .talk-lover-res__muted { font-size:12px; color:var(--color-text-muted); }
 .talk .talk-lover-res__tonelab { font-size:13px; text-align:center; color:var(--color-text-muted); }
 .talk-lover-res__tone { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.talk .talk-lover-res__tone button { min-height:48px; padding:4px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); color:var(--color-text); font-size:13px; line-height:1.35; }
+.talk .talk-lover-res__tone button { min-height:44px; padding:4px; border:1px solid var(--color-border); border-radius:22px; background:var(--color-surface); color:var(--color-text); font-size:13px; line-height:1.35; }
 .talk .talk-lover-res__tone button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; outline:none; }
 .talk .talk-lover-res__tone button:focus-visible { outline:2px solid var(--color-primary); }
 .talk-lover-res__scene { display:flex; align-items:center; gap:14px; min-height:168px; padding:8px 4px; }
@@ -81,13 +81,17 @@ const STYLES = `
 .talk-lover-res__grade { display:flex; align-items:center; gap:14px; }
 .talk-lover-res__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; background:conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-border) 0); }
 .talk-lover-res__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; font-variant-numeric:tabular-nums; }
-.talk-lover-res .v2-relationship-result__people { display:flex; justify-content:space-around; gap:12px; }
+.talk-lover-res .v2-relationship-result__people { gap:0; }
+/* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */
+.talk .talk-lover-res__scene h3:focus { outline:none; }
 .talk-lover-res .v2-relationship-result__link { visibility:hidden; }
 .talk-lover-res .v2-relationship-result__zodiac { display:grid; place-items:center; width:76px; height:76px; border-radius:50%; background:var(--situation-party); box-shadow:none; }
 .talk .talk-lover-res__last { text-align:center; font-weight:700; }
 .talk .talk-lover-res__fixed { text-align:center; }
+/* The page's side gutter is 14px (10px when narrow); the app screen's is 24px. */
+.talk-lover-res { margin-inline:-10px; }
 @media (max-width:339px) {
-  .talk-lover-res { padding:14px 8px; }
+  .talk-lover-res { margin-inline:-14px; padding:14px 8px; }
   .talk-lover-res__sec { padding:12px 9px; }
   .talk-lover-res__scene { gap:10px; }
   .talk-lover-res__face svg { width:76px; height:76px; }
@@ -240,8 +244,8 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
       label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });
     const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
-    const feel = aToB?.band === 'good' && bToA?.band === 'caution' ? 'feel.myEasy'
-      : aToB?.band === 'caution' && bToA?.band === 'good' ? 'feel.theirEasy' : null;
+    // Only the drawn way round has a sentence: I receive good, the partner receives caution.
+    const feel = aToB?.band === 'good' && bToA?.band === 'caution' ? 'feel.myEasy' : null;
     return chart('arrows', say('arrows.title'),
       givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }),
       [say('arrows.line'), ...(feel ? [copy(feel, { them: labels.them })] : [])]);
@@ -250,12 +254,16 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     const step = paired?.relation?.flowStep;
     if (!step) return null;
     const from = FLOW_BAND_ORDER.indexOf(step.from), to = FLOW_BAND_ORDER.indexOf(step.to);
-    // Only the "stays" words are approved, so a day that moves draws no stair.
-    if (from !== to || !has('stair.title', 'stair.stays', 'stair.line.same', ...bands)) return null;
-    const values = { me: labels.me, them: labels.them, step: say(`step.${step.to}`) };
-    const title = say('stair.title', values);
-    return chart('stair', title, stepStair({ stepLabels: bands.map(key => say(key)), from, to, moveLabel: say('stair.stays'), ariaLabel: title }),
-      [say('stair.line.same', values)]);
+    // Drawn moves: the same step, and one step up. Any other move draws no stair.
+    const up = to - from === 1;
+    const keys = up ? ['stair.title.up', 'stair.up', 'stair.line.up'] : ['stair.title', 'stair.stays', 'stair.line.same'];
+    if ((!up && to !== from) || !has(...keys, ...bands, ...(up ? ['stair.date'] : []))) return null;
+    const values = { me: labels.me, them: labels.them, step: say(`step.${step.to}`),
+      from: say(`step.${step.from}`), to: say(`step.${step.to}`),
+      date: up ? say('stair.date', { month: Number(when.slice(5, 7)), day: Number(when.slice(8, 10)) }) : '' };
+    const [title, move, line] = keys.map(key => say(key, values));
+    return chart('stair', title, stepStair({ stepLabels: bands.map(key => say(key)), from, to, moveLabel: move, ariaLabel: title }),
+      [resolveParticles(line)]);
   }
 
   function resultView(answers, pick, controls) {

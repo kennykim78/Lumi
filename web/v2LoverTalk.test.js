@@ -78,6 +78,18 @@ test('the month-and-year day draws arrows, the stair and the reason; other days 
   assert.ok(!words(other).includes(pack['why.first']));
 });
 
+test('a step one up draws the stair with its date; any other move draws none', async () => {
+  await env();
+  const steps = ['hard', 'caution', 'neutral', 'smooth', 'good'];
+  const paired = (from, to) => ({ ...judged('2026-12-26'), relation: { ...judged('2026-12-26').relation, flowStep: { from, to } } });
+  const draw = (from, to) => { _resetMemory(); const root = mount({ when: '2026-12-26', paired: paired(from, to) }); toResult(root); return root; };
+  const up = draw('caution', 'neutral');
+  assert.equal(marked(up, 'stair'), 1);
+  assert.ok(words(up).includes('12월 26일에는 주의에서 보통으로 한 칸 올라가요.'));
+  assert.ok(words(draw('neutral', 'smooth')).includes('보통에서 순조로 한 칸'));
+  for (const [from, to] of [['neutral', 'caution'], [steps[1], steps[3]]]) assert.equal(marked(draw(from, to), 'stair'), 0);
+});
+
 test('a nameless partner gets no sentence with a name in it', async () => {
   await env();
   const root = mount({ when: '2026-12-26', paired: judged('2026-12-26'), labels: { me: '나', them: t('v2steps.namePlaceholder') } });

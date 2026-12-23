@@ -28,7 +28,7 @@ const PACK_KEYS = [
   ...withWordings([...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait']),
   ...withWordings([...PAIRS.map(pair => `todo.${pair}`), 'todo.lowContact']),
   'head.answer', 'head.pair', 'head.score', 'head.todo', 'scoreNote', 'scoreSeed', 'fixed',
-  'feel.myEasy', 'feel.theirEasy', 'pair.tag.goWait', 'why.first', 'why.same',
+  'feel.myEasy','pair.tag.goWait', 'why.first', 'why.same',
 ];
 export const loverPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
 
