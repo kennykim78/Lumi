@@ -21,6 +21,15 @@
   "why.first.elements": "오늘은 두 사람의 오행을 먼저 보는 날이에요.",
   "why.same": "주사위를 바꾸어 남겨도 두 사람의 점수와 그래프는 바뀌지 않아요.",
   "todo.tag": "시작하기",
+  "bars.title": "오늘의 사주",
+  "bars.caution": "신경 쓸 쪽",
+  "bars.good": "도움 되는 쪽",
+  "numbers.title": "두 사람의 오늘 숫자",
+  "star.title": "두 사람 별자리의 성질",
+  "star.fire": "불",
+  "star.earth": "흙",
+  "star.air": "바람",
+  "star.water": "물",
   "join.subject": "이/가",
   "join.and": "와/과"
 }

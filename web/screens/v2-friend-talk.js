@@ -298,6 +298,11 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   function svgBox(svg, cls = 'v2-friend-talk__chart') {
     const el = text('', cls, 'div'); el.innerHTML = svg; return el;
   }
+  // The approved mock draws an elements day. The other four days show charts and titles only.
+  const explained = (key, values) => resultBasis(when, 'friend') === 'elements' && words(key) ? copy(key, values) : '';
+  // "Half or more": both hold half or more of the energy the other needs.
+  const halfOrMore = () => [paired.relation?.natal?.aToB, paired.relation?.natal?.bToA]
+    .every(support => support && support.count * 2 >= support.total);
   function chartBlock(key, title, parts, line) {
     if (!parts.length) return null;
     const el = block(key, title); el.append(...parts);
@@ -307,12 +312,12 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   // The mock's sides: the friend on the left. `directional.aToB` is what the friend gives me.
   function arrowChart() {
     const { aToB, bToA } = paired.relation?.directional || {};
-    if (!(aToB || bToA) || !words('arrows.title', 'arrows.line', 'arrows.label', 'join.subject', 'step.hard', 'step.caution', 'step.neutral', 'step.smooth', 'step.good')) return null;
+    if (!(aToB || bToA) || !words('arrows.title', 'arrows.label', 'join.subject', 'step.hard', 'step.caution', 'step.neutral', 'step.smooth', 'step.good')) return null;
     const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
       label: favor ? copy('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: copy(`step.${favor.band}`) }) : '' });
     const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
     const svg = givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') });
-    return chartBlock('arrows', copy('arrows.title'), [svgBox(svg)], copy('arrows.line'));
+    return chartBlock('arrows', copy('arrows.title'), [svgBox(svg)], explained('arrows.line'));
   }
   const people = () => [[paired.a, labels.me], [paired.b, labels.them]];
   function wheelsChart() {
@@ -333,7 +338,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     return chartBlock('chart-elements', copy('wheels.title'), grid.children.length ? [grid] : [], line);
   }
   function needChart() {
-    if (!words('need.title', 'need.label', 'need.count', 'need.both', 'join.subject', 'join.and')) return null;
+    if (!words('need.title', 'need.label', 'need.count', 'join.subject', 'join.and')) return null;
     const { aToB, bToA } = paired.relation?.natal || {};
     const rows = [[aToB, labels.me, labels.them, false], [bToA, labels.them, labels.me, true]].flatMap(([support, needer, giver, mine]) => {
       if (!support) return [];
@@ -348,8 +353,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         svgBox(needCells({ filled, total: support.total, ariaLabel: spoken })));
       return [row];
     });
-    const half = [aToB, bToA].every(support => support && support.count * 2 >= support.total);
-    return chartBlock('need', copy('need.title'), rows, half ? copy('need.both') : '');
+    return chartBlock('need', copy('need.title'), rows, halfOrMore() ? explained('need.both') : '');
   }
   function stairChart() {
     const step = paired.relation?.flowStep;
@@ -357,35 +361,33 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const from = FLOW_BAND_ORDER.indexOf(step.from), to = FLOW_BAND_ORDER.indexOf(step.to);
     const [move, way] = to > from ? ['up', 'up'] : to < from ? ['down', 'down'] : ['stays', 'same'];
     const stepKeys = FLOW_BAND_ORDER.map(band => `step.${band}`);
-    if (!words('stair.title', `stair.${move}`, `stair.line.${way}`, ...stepKeys)) return null;
+    if (!words('stair.title', `stair.${move}`, ...stepKeys)) return null;
     const values = { me: labels.me, them: labels.them, step: copy(`step.${step.to}`) };
     const title = copy('stair.title', values);
     const svg = stepStair({ stepLabels: stepKeys.map(key => copy(key)), from, to, moveLabel: copy(`stair.${move}`), ariaLabel: title });
-    return chartBlock('stair', title, [svgBox(svg)], copy(`stair.line.${way}`, values));
+    return chartBlock('stair', title, [svgBox(svg)], explained(`stair.line.${way}`, values));
   }
   function basisChart(basis) {
     if (basis === 'elements') return wheelsChart();
     if (basis === 'saju') {
-      if (!words('bars.title', 'bars.line', 'bars.caution', 'bars.good')) return null;
+      if (!words('bars.title', 'bars.caution', 'bars.good')) return null;
       const current = paired.relation?.current || {};
       const rows = [[current.a, labels.me], [current.b, labels.them]].flatMap(([luck, label]) =>
         luck ? [{ label, value: luck.value, max: 4, valueText: signed(luck.value) }] : []);
       const svg = valueBars({ rows, cautionLabel: copy('bars.caution'), goodLabel: copy('bars.good'),
         ariaLabel: rows.map(row => `${row.label} ${row.valueText}`).join(', ') });
-      return chartBlock('chart-saju', copy('bars.title'), svg ? [svgBox(svg)] : [], copy('bars.line'));
+      return chartBlock('chart-saju', copy('bars.title'), svg ? [svgBox(svg)] : []);
     }
     if (basis === 'numbers') {
-      if (!words('numbers.title', 'numbers.line')) return null;
+      if (!words('numbers.title')) return null;
       const marks = people().map(([trace, label]) => ({ label, value: personalDayNumber(trace?.input?.birthDate, when) }));
       const svg = nineCells({ people: marks, ariaLabel: marks.filter(m => m.value).map(m => `${m.label} ${m.value}`).join(', ') });
-      return chartBlock('chart-numbers', copy('numbers.title'), svg ? [svgBox(svg)] : [], copy('numbers.line'));
+      return chartBlock('chart-numbers', copy('numbers.title'), svg ? [svgBox(svg)] : []);
     }
-    if (!starTurn(when)) {
-      if (!words('zodiac.title')) return null;
-      return chartBlock('chart-zodiac', copy('zodiac.title'), [zodiacPair()]);
-    }
+    // No approved page titles the zodiac pictures, so they stand without one.
+    if (!starTurn(when)) return chartBlock('chart-zodiac', '', [zodiacPair()]);
     const elements = ['fire', 'earth', 'air', 'water'];
-    if (!words('star.title', 'star.line', ...elements.map(el => `star.${el}`))) return null;
+    if (!words('star.title', ...elements.map(el => `star.${el}`))) return null;
     const marks = people().flatMap(([trace, name]) => {
       if (!trace?.input?.birthDate) return [];
       const sign = starSign(trace.input.birthDate);
@@ -393,23 +395,24 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     });
     const svg = starCells({ names: Object.fromEntries(elements.map(el => [el, copy(`star.${el}`)])), marks,
       ariaLabel: marks.map(mark => mark.lines.join(' ')).join(', ') });
-    return chartBlock('chart-star', copy('star.title'), svg ? [svgBox(svg)] : [], copy('star.line'));
+    return chartBlock('chart-star', copy('star.title'), svg ? [svgBox(svg)] : []);
   }
   const zodiacPair = () => identities(people().map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true });
   function result(model) {
     const score = friendScore(paired), result = text('', 'v2-friend-talk__result v2-friend-talk__card v2-relationship-result', 'div');
-    // Both dice on top, the kept one first and larger; two clouds under them (usual face until the rule is decided).
+    // Both dice on top, the kept one first and larger; two clouds under them. They smile at half or more
+    // on every day; no mock fixes the other two faces, so below half they keep the usual face.
     const keptDie = state.keep ?? 0, pair = text('', 'v2-friend-talk__pair', 'div'); pair.setAttribute('data-friend-block', 'dice');
     for (const [die, index] of [['kept', keptDie], ['other', 1 - keptDie]]) {
       const el = pips(state.dice[index]); el.setAttribute('data-die', die); pair.appendChild(el);
     }
     const scene = text('', 'v2-friend-talk__scene', 'div'); scene.setAttribute('data-friend-block', 'scene');
     const clouds = text('', 'v2-friend-talk__clouds', 'div');
-    clouds.append(Mascot({ kind: 'cloud', size: 58 }), Mascot({ kind: 'cloud', size: 58 })); scene.appendChild(clouds);
+    const cloudFace = halfOrMore() ? 'good' : undefined;
+    clouds.append(...[0, 1].map(() => Mascot({ kind: 'cloud', size: 58, face: cloudFace }))); scene.appendChild(clouds);
     // The mock's answer belongs to the elements day and to a pair who each hold half or more of what the other needs.
-    const basis = resultBasis(when, 'friend'), natal = paired.relation?.natal || {};
-    if (basis === 'elements' && words('result.big')
-      && [natal.aToB, natal.bToA].every(support => support && support.count * 2 >= support.total)) scene.appendChild(text(copy('result.big'), '', 'h3'));
+    const basis = resultBasis(when, 'friend');
+    if (basis === 'elements' && words('result.big') && halfOrMore()) scene.appendChild(text(copy('result.big'), '', 'h3'));
     result.append(pair, scene);
     if (state.kind === null || state.talk === null || state.guess === null) {
       const nudge = block('nudge');

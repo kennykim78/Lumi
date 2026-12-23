@@ -14,7 +14,8 @@ import { stampOf } from './selfStamp.js';
 import { pairDeckId } from '../engine/tarot2/spread.js';
 import { renderV2CoupleSteps, coupleStepTexts, judgeCouple } from './screens/v2-couple-steps.js';
 import { mountFriendTalk } from './screens/v2-friend-talk.js';
-import { throwDice, friendScore, friendSet, diceFaces, friendKey } from './friendTalk.js';
+import { throwDice, friendScore, friendSet, diceFaces, friendKey, starTurn } from './friendTalk.js';
+import { Mascot } from './ui/mascot.js';
 import { loadFriendTalkPack } from './v2Pack.js';
 import { resultBasis } from './resultBasis.js';
 import { beforeFriendGroupTalk } from '../tools/measure/0540-friend-group-talk.mjs';
@@ -467,12 +468,35 @@ test('friend charts: a sentence that would be false is left out', async () => {
   const short = await charts(date, { edit: p => { p.relation.natal.aToB = { ...p.relation.natal.aToB, count: 1 }; } });
   assert.equal(blockOf(short.body, 'scene').textContent, '');
   assert.ok(!blockOf(short.body, 'need').textContent.includes(RESULT()['need.both']));
-  // Other bases: no chart of theirs, no big answer, no first reason; need cells and arrows stay.
-  for (const basis of ['saju', 'numbers', 'star', 'monthYear']) {
-    const { body, drawn } = await charts(dayWith(basis, stays));
-    assert.deepEqual(drawn, basis === 'monthYear' ? ['arrows', 'need', 'stair'] : ['need', 'stair', 'arrows'], basis);
-    assert.equal(blockOf(body, 'scene').textContent, '', basis);
-    assert.ok(!blockOf(body, 'why').textContent.includes(t('v2talk.why')), basis);
+});
+test('friend charts: the other four days draw charts and titles only', async () => {
+  const words = RESULT();
+  const days = [['saju', 'chart-saju'], ['numbers', 'chart-numbers'], ['monthYear', 'arrows'], ['star', 'chart-star'], ['star', 'chart-zodiac']];
+  for (const [basis, chart] of days) {
+    const date = dayWith(basis, d => stays(d) && (basis !== 'star' || starTurn(d) === (chart === 'chart-star')));
+    const { body, drawn } = await charts(date);
+    assert.deepEqual(drawn, chart === 'arrows' ? ['arrows', 'need', 'stair'] : [chart, 'need', 'stair', 'arrows'], chart);
+    assert.equal(blockOf(body, 'scene').textContent, '', chart);
+    assert.ok(!blockOf(body, 'why').textContent.includes(t('v2talk.why')), chart);
+    const shown = drawn.map(name => blockOf(body, name).textContent).join(' ');
+    for (const sentence of [words['arrows.line'], words['need.both'], '칸에 그대로 있어요']) {
+      assert.ok(!shown.includes(sentence), `${chart}: ${sentence}`);
+    }
+    const title = { 'chart-saju': 'bars.title', 'chart-numbers': 'numbers.title', 'chart-star': 'star.title', arrows: 'arrows.title' }[chart];
+    if (title) assert.ok(blockOf(body, chart).textContent.startsWith(words[title]), chart);
+  }
+});
+test('friend result: the clouds smile at half or more on every day, else keep the usual face', async () => {
+  const faces = body => walk(blockOf(body, 'scene')).filter(n => String(n.getAttribute?.('class')).includes('mascot--cloud'))
+    .map(n => n.innerHTML);
+  const fill = count => p => { for (const side of ['aToB', 'bToA']) p.relation.natal[side] = { ...p.relation.natal[side], count, total: 6 }; };
+  for (const basis of ['saju', 'elements', 'numbers', 'monthYear', 'star']) {
+    const date = dayWith(basis);
+    const half = faces((await charts(date, { edit: fill(3) })).body), less = faces((await charts(date, { edit: fill(2) })).body);
+    await env();
+    const svg = face => Mascot({ kind: 'cloud', size: 58, face }).innerHTML;
+    assert.deepEqual(half, [svg('good'), svg('good')], basis);
+    assert.deepEqual(less, [svg(), svg()], basis);
   }
 });
 test('friend charts: particles follow the name, a missing word or name leaves the block out', async () => {
