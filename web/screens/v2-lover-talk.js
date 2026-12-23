@@ -15,8 +15,16 @@ const STYLES = `
 .talk-lover__seats, .talk-lover__pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; width:100%; text-align:center; }
 .talk-lover__seat { display:flex; flex-direction:column; gap:8px; min-width:0; margin:0; }
 .talk-lover__slot { display:grid; align-items:center; width:100%; max-width:132px; margin:0 auto; aspect-ratio:200/336; }
-.talk-lover__slot[data-empty="true"] { aspect-ratio:auto; min-height:157.92px; border:2px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:12px; line-height:19px; background:var(--color-surface-alt); color:var(--color-text-muted); }
+.talk-lover__slot[data-empty="true"] { aspect-ratio:auto; min-height:157.92px; border:2px dashed var(--color-border-strong); border-radius:12px; padding:6px; font-size:13px; line-height:19px; background:var(--color-surface-sunken); color:var(--color-text-muted); }
 .talk-lover__seats[data-pick="true"] .talk-lover__slot { max-width:94px; }
+.talk-lover__seats, .talk-lover[data-picked] .talk-lover__pair { gap:16px; }
+.talk-lover__seats .talk-lover__seat, .talk-lover[data-picked] .talk-lover__seat { width:100%; max-width:132px; justify-self:center; }
+.talk-lover__seats[data-pick="true"] .talk-lover__seat { max-width:94px; }
+.talk-lover__seats .talk-lover__seat strong, .talk-lover[data-picked] .talk-lover__seat strong { font-weight:600; }
+.talk-lover__seats .talk__note, .talk-lover[data-picked] .talk__note { margin-top:-8px; line-height:20px; color:var(--color-text-muted); }
+.talk-lover__slot:not([data-empty]) { padding:2px; }
+.talk-lover__slot[data-open="true"] img, .talk-lover[data-picked] .talk-lover__pair img { border-radius:12px; box-shadow:0 5px 12px rgb(91 85 112 / 18%); }
+.talk-lover[data-picked] .talk-lover__pair img { max-width:128px; margin:2px auto; }
 .talk-lover .v2-step__back, .talk-lover__pair .v2-step__back { width:100%; max-width:100%; height:auto; margin:0; aspect-ratio:200/336; overflow:hidden; border:1px solid var(--color-border-strong); border-radius:8px; background:var(--color-surface-alt); }
 .talk-lover .v2-art-card { overflow:clip; }
 .talk-lover__slot img:not(.v2-art-card-image), .talk-lover__pair img:not(.v2-art-card-image) { display:block; width:100%; height:100%; object-fit:cover; border-radius:8px; }
@@ -65,6 +73,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
 
   function picked(pick) {
     const box = art(pick, 'pic');
+    box.setAttribute('data-picked', 'true');   // the card step, not the result top
     box.appendChild(text(copy('tool.done')));
     return box;
   }
