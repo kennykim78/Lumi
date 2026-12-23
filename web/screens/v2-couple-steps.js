@@ -809,6 +809,29 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             const chip = head.querySelector?.('.v2-step__face-chip');
             if (chip) { chip.textContent = loverPack.tag; head.className += ' v2-steps__head--talk'; }
           });
+        } else if (face === 'work' && !room && flag('v2CoworkerTalk') === true && getLanguage() === 'ko') {
+          const loading = line('t-body', t('common.loading'));
+          steps.appendChild(loading);
+          /* Loaded on demand: with the flag off nothing more is requested. */
+          import('./v2-coworker-talk.js').then(async talk => {
+            const [talkPack, frame] = await Promise.all([talk.loadCoworkerTalkPack(), loadFrameTalkPack()]);
+            return { talk, talkPack, frame };
+          }).catch(() => null).then(loaded => {
+            if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
+            steps.removeChild(loading);
+            const mounted = loaded && loaded.talkPack && loaded.frame && loaded.talk.mountCoworkerTalk(
+              { body: steps, person, when, pairId, pack: loaded.talkPack, frame: loaded.frame });
+            if (!mounted) { onLegacy(); return; }
+            /* This screen's head row carries the drawn title and tag. */
+            const chip = head.querySelector?.('.v2-step__face-chip');
+            const title = head.querySelector?.('.v2-steps__title');
+            if (!chip || !title) return;
+            plainTitle = title.textContent;
+            title.textContent = loaded.talkPack.title;
+            chip.textContent = loaded.talkPack.tag;
+            chip.className += ' talk__tag';
+            head.className += ' v2-steps__head--talk';
+          });
         } else onLegacy();
       };
       /* ⛔뒤로 갔다 다시 「다음」을 누르면 이 자리가 또 불린다 — 고르는 자리를 **새로** 짓는다(쌓이지 않게). */
@@ -998,7 +1021,13 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   body.appendChild(form);
 
   /** 머리 오른쪽의 고른 면 칩 — 고르지 않은 길이면 칩 0. */
+  let plainTitle = null;                               // screen title replaced while the work person chat is open
   const setHeadChip = (face) => {
+    if (plainTitle !== null) {
+      head.querySelector('.v2-steps__title').textContent = plainTitle;
+      head.className = head.className.replace(' v2-steps__head--talk', '');
+      plainTitle = null;
+    }
     const old = head.querySelector('.v2-step__face-chip');
     if (old) old.remove();
     if (!face) return;
