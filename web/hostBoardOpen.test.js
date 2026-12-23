@@ -217,3 +217,16 @@ test('before the first room check the waiting room says it is loading, not "nobo
   assert.equal(await count.textContent(), KO.party.rosterCount.replace('{count}', '1'));
   await ctx.close();
 });
+
+test('the waiting room back arrow leaves the room, and a new meetup is offered without a reload', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  await page.evaluate(() => { location.hash = '#/party'; }); // the board's own back arrow
+  await page.locator('[data-act="back"]').click();
+  await page.waitForFunction(() => location.hash === '#/' || location.hash === '');
+  await page.evaluate(() => { location.hash = '#/party'; });
+  await page.waitForSelector('[data-act="toggleSpicy"]', { state: 'detached' });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -6542,6 +6542,8 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     moduleHost,
     { code, members: [], count: 0 },
     {
+      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.
+      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },
       onShareInvite: () => shareInviteLink(roomId, t('party.title')),
       // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).
       onToggleSpicy: () => {
