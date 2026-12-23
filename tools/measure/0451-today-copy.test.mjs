@@ -26,6 +26,8 @@ const LIVING_DOCS = new Set(['supervisor/KENNY.md', 'supervisor/STATE.md','lumi-
 
 // 0451(21번) 이후 도착하는 새 판정서(.Lumi_doc/supervisor/ 바로 아래 NNNN-order|report-*.md, 번호 ≥ 0451)는 원본이 아니라 새로 쌓이는 장부다.
 // 이미 보호하는(0450 이하) 판정서를 고치거나 지우면 지금처럼 빨강이다. 해시를 갱신하는 방식은 도착마다 다시 빨개져 택하지 않는다.
+// A local file excluded in .git/info/exclude: it exists only on this machine, so it is not part of the protected originals.
+const LOCAL_ONLY = new Set(['.Lumi_doc/yeona-plan-integrated.html']);
 const isNewVerdict = (path) => {
   const m = /^\.Lumi_doc\/supervisor\/(\d{4})-(order|report)-[^/]+\.md$/.exec(path);
   return !!m && Number(m[1]) >= 451;
@@ -38,7 +40,7 @@ function protectedHash(dir, root = ROOT) {
       const path = p + '/' + entry.name;
       // 이 위치의 하위 디렉터리만 */ 무시 대상이다. README·.gitignore와 다른 원본은 유지한다.
       if (p === '.Lumi_doc/design-handoff' && entry.isDirectory()) continue;
-      if (LIVING_DOCS.has(path)) continue;
+      if (LIVING_DOCS.has(path) || LOCAL_ONLY.has(path)) continue;
       if (isNewVerdict(path)) continue;
       if (entry.isSymbolicLink()) throw new Error('보호 범위의 심볼릭 링크: ' + path);
       if (entry.isDirectory()) walk(path);

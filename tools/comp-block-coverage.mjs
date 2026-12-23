@@ -254,7 +254,10 @@ export const COPY_1213_ANCHORS = [
 /** 0481 — 앞서 승인한 새 문장이 다시 바뀐 것. 근거(교정 표 줄)는 그대로 두고 「제품이 그릴 문장」만 옮긴다. */
 export const COPY_0481_RENAMES = new Map([
   // Job 132 (12/19): plain sentences instead of "·".
-  ['호스트인 나도 모임 궁합에 함께해요 · 방은 6시간 뒤 사라져요', '호스트인 나도 모임 궁합에 함께해요. 방은 6시간 뒤 사라져요.'], // party.hostTtlHint
+  ['호스트인 나도 모임 궁합에 함께해요 · 방은 6시간 뒤 사라져요', '호스트인 나도 함께노는 궁합에 함께해요. 방은 6시간 뒤 사라져요.'], // party.hostTtlHint
+  // Kenny 12/23 (c161dce7): the room game is now called 「함께노는 궁합」.
+  ['모임 궁합', '함께노는 궁합'], // party.title · party.boardTitle · board.title
+  ['모임 궁합 열기', '함께노는 궁합 열기'], // party.openBoard
   // Job 127 (12/19): plain sentences instead of "·".
   ['한 명 더 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요', '한 명 더 저장하면 매일 궁합 순위가 열려요. 생일을 넣은 사람만 순위에 들어가요.'], // dailyPeople.nudgeOne
   ['내 생일을 넣고 사람을 2명 이상 저장하면 매일 케미 순위가 열려요 · 생일을 넣은 사람만 순위에 들어가요', '내 생일을 넣고 사람을 2명 이상 저장하면 매일 궁합 순위가 열려요. 생일을 넣은 사람만 순위에 들어가요.'], // people.todayEmpty

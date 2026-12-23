@@ -34,10 +34,12 @@ test('B4: 6b 로스터 두 앵커만 신 정본으로 대체 — 나머지 선�
   assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end), tokens));
   // 소환 캡션 선언은 추출에 남고, PM이 승인한 선언 예외에서만 해소된다.
   assert.ok(declarations(scoped, tokens).includes('color:#96835F'));
+  // Approved waiting-room mock 167/168 (97fb6552 · bd2c17eb): the code label lost its 13px style and
+  // the flame picture brought two fills. Exact list, so any other difference still fails.
   assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors),
-    { onlyLive: [], onlyMirror: [] });
+    { onlyLive: ['font-size:13px'], onlyMirror: ['fill:#E39A6A', 'fill:var(--wood)'] });
   const old = anchors.map(({ supersededBy, src, ...a }) => a);
-  assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 15);
+  assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 16); // +1 = the 13px code label above
 });
 
 test('6b 선언 예외: 미러 color:#96835F 한 건만 소비하고 다른 차이는 보존', () => {

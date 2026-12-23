@@ -228,6 +228,10 @@ async function walkOne(browser, base, sample, opts = {}) {
       await welcomeNext.first().click();
       await page.waitForTimeout(300);
     }
+    /* Kenny 12/23 (c161dce7): 첫 소개 3장은 나이·환영 다음에 선다 — 사람처럼 「건너뛰기」를 누른다. */
+    const introAfter = page.locator('[data-act="intro-skip"]');
+    await introAfter.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    if (await introAfter.isVisible()) await introAfter.click();
 
     /* ── 문 뒤 라우트로 — ⚠️링크가 없어서 주소로 간다(사양 · `0275` ■2). ─────────── */
     await timedGoto(page, `${base}/public/index.html#/v2/today`, "#/v2/today", gotoLog);

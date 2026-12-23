@@ -154,7 +154,7 @@ export function classifyRegex(body, flags = '') {
 
 const walk = (dir, out = []) => {
   for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name === '.git') continue;
+    if (name === 'node_modules' || name === '.git' || name === 'worktrees') continue; // worktrees = other checkouts
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) walk(p, out);

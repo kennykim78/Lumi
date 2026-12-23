@@ -16,7 +16,7 @@ import { dirname, join, normalize, relative, sep } from 'node:path';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const SELF = fileURLToPath(import.meta.url); // 뮤테이션 재료 문자열이 자기를 잡지 않게 — 제외 1 파일(이 파일)
-const SKIP_DIRS = new Set(['node_modules', '_workspace', '.git', '_comp-import']);
+const SKIP_DIRS = new Set(['node_modules', '_workspace', '.git', '_comp-import', 'worktrees']); // worktrees = other checkouts (.claude/worktrees), not this tree
 const GUARD = /if\s*\(([^\n]*?(?:existsSync|\bskip\b|MISSING)[^\n]*?)\)\s*(?:\{[^\n]*)?\breturn;/;
 
 /** 한 파일의 본문에서 「입력 부재 → 조용한 return」 줄 번호 목록. `t.skip(` 가 같은 줄에 있으면 정직한 꼴이라 뺀다. */

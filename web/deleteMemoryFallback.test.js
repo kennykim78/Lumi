@@ -205,8 +205,7 @@ async function oneRun(browser, base) {
   await page.locator('.birth-picker__month').selectOption(String(month));
   await page.locator(`[data-day="${day}"]`).click();
   await page.locator('[data-act="start"]').click();
-  /* 0451③ 환영 안내는 「다음」을 눌러야 홈으로 넘어간다. */
-  await page.getByRole('button', { name: '다음', exact: true }).click();
+  /* 나이 한 번 확인 흐름에는 환영 안내가 없다(Kenny 12/23) — 시작하면 바로 홈. */
   await page.locator('.tabbar').waitFor();
   await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false })); }, seed);
   await enterCouple(page);
