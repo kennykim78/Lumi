@@ -10,9 +10,11 @@ import { lobbyText } from './lobby.js';
 import { keepAwake } from './awake.js';
 import { focusIfLost } from './hold.js';
 
-/* The demo of frame 24: 16 s loop, slow until 6 s, fast until 10 s, slow again until 16 s. */
-export const DEMO_PACE = Object.freeze({ fastAt: Object.freeze([6000, 6000]), fastFor: Object.freeze([4000, 4000]) });
-export const DEMO_LOOP_MS = 16000;
+/* Frame 24: the pace changes and the end differ every time and have nothing to do with each other.
+ * The ranges are our choice, around the drawing's 6 s slow, 4 s fast, 6 s slow again. */
+export const PACE = Object.freeze({
+  fastAt: Object.freeze([4000, 9000]), fastFor: Object.freeze([3000, 6000]), againFor: Object.freeze([4000, 9000]),
+});
 
 const STEP_MS = 100;
 const TICK_EVERY = { slow: 900, fast: 300, again: 1300 };
@@ -129,7 +131,7 @@ function deviceEffects() {
  * @param {() => void} [options.onDecide] opens the together game from frame 29; without it onOtherGame is offered
  */
 export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
-  ending = {}, onBack = null, onDecide = null, onOtherGame, pace = DEMO_PACE, loopMs = DEMO_LOOP_MS, random = Math.random,
+  ending = {}, onBack = null, onDecide = null, onOtherGame, pace = PACE, random = Math.random,
   now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -243,8 +245,8 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   const burn = () => { if (since === null && doc.visibilityState !== 'hidden') since = now(); };
   const seen = () => (doc.visibilityState === 'hidden' ? halt() : burn());
   const leaveFuse = () => { halt(); leave(showFuse)(); };
-  /* The pace repeats as in the demo, so it says nothing about the end. */
-  const phaseNow = ms => paceAt(round, ms % loopMs);
+  /* Drawn when the fuse was lit, apart from the end time. */
+  const phaseNow = ms => paceAt(round, ms);
 
   /* Goes off if the time is up. */
   function blown() {
