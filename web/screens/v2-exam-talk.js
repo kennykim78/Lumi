@@ -222,7 +222,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
     }
     const out = schoolResult({ person, when, words: shared, chartPack, own: {
       answer: say(model.answer), page, unchanged: copy('fixed'),
-      todo: { title: copy('head.todo'), tag: model.drawn ? copy('prep.tag') : '', job: say(model.todo, { face: name }) },
+      todo: { title: copy('head.todo'), job: say(model.todo, { face: name }) },
       // Without a word about the worry, the rest line stays with the way the pencil showed.
       method: { title: copy('head.use'), lines: [copy(howKey(model.kind, n)), !model.word && say(model.rest)] },
     } });
@@ -266,7 +266,9 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
   if (root && designed) {
-    const style = document.createElement('style'); style.textContent = schoolStyles(play.id);
+    const style = document.createElement('style');
+    // The mock keeps 12px between the two cards in the fold.
+    style.textContent = `${schoolStyles(play.id)}.talk[data-talk-play="${play.id}"] .school-card + .school-card { margin-top:12px; }`;
     root.appendChild(style);
   }
   return root;

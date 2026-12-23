@@ -37,7 +37,7 @@ const PACK_KEYS = [
   'rest.today', 'rest.other', ...SIZE_WORDS.map(size => `word.${size}`),
   'todo.today', 'todo.tomorrow', 'todo.later', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
   'head.answer', 'head.use', 'head.why', 'head.word', 'head.todo', 'scoreSeed', 'fixed',
-  ...[1, 2, 3].flatMap(step => [`prep.${step}.title`, `prep.${step}.text`]), 'prep.tag',
+  ...[1, 2, 3].flatMap(step => [`prep.${step}.title`, `prep.${step}.text`]),
   ...withWordings(VARIED, WEEK),
 ];
 /** The pack key to show on that day: advice has seven wordings, facts and labels have one. */
@@ -83,7 +83,7 @@ export function examModel(answers = {}, daily) {
     rest: day === 'today' ? 'rest.today' : 'rest.other',
     word: SIZES.includes(answers.size) ? `word.${sizeWord(answers.size)}` : null,
     todo: near ? `todo.${day}` : 'todo.later',
-    // The only case the approved mock draws: its three study steps and action tag belong to it alone.
+    // The only case the approved mock draws: its three study steps belong to it alone.
     drawn: answers.kind === 'memo' && day === 'tomorrow',
   };
 }
