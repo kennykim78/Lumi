@@ -275,7 +275,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       if (!row) continue;
       const el = block(direction, named() ? copy(`head.${direction}`, { name: labels.them }) : t(UI_KEYS[direction]));
       el.appendChild(text(row.body));
-      if (direction === 'bToA' && state.guess === 'no') el.appendChild(text(copy('disagree')));
+      if (direction === 'aToB' && state.guess === 'no') el.appendChild(text(copy('disagree')));
       result.appendChild(el);
     }
     const match = block('match', t('v2friendtalk.match'));

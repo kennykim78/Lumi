@@ -199,13 +199,17 @@ test('full flow restores every stage and keeps score/cards fixed; disagreement c
   act(root, 'keepOk').click(); root = await mount(); assert.equal(step(root), 'result');
   assert.deepEqual(saved().picks, picks); assert.deepEqual(saved().talk.dice, dice);
   const blocks = walk(chat(root)).filter(n => n.getAttribute('data-friend-block')).map(n => n.getAttribute('data-friend-block'));
-  assert.deepEqual(blocks, ['score', 'talk', 'aToB', 'bToA', 'match', 'today', 'kept', 'messages']);
+  assert.deepEqual(blocks, ['score', 'talk', 'bToA', 'aToB', 'match', 'today', 'kept', 'messages']);
   assert.ok(chat(root).textContent.includes(disk('content/ko/_talk/friend-talk.json').disagree));
   const paired = judgeCouple(person, partner, when), rows = coupleStepTexts(disk('content/ko/_v2/step.json'), paired.relation, null, null, 'friend',
     { alt: disk('content/ko/_v2/couplealt.json'), pairId, date: when });
   for (const [block, row] of [['aToB', 'tension'], ['bToA', 'flow']]) {
     assert.ok(walk(chat(root)).find(n => n.getAttribute('data-friend-block') === block).textContent.includes(rows.find(r => r.step === row).body));
   }
+  // The heading must name the true direction: aToB is what the friend gives me.
+  const headings = disk('i18n/ko.json').v2friendtalk, names = disk('content/ko/_talk/friend-talk.json');
+  assert.ok(names['head.aToB'].startsWith('{name}') && headings.bToA !== headings.aToB);
+  assert.ok(!names['head.bToA'].startsWith('{name}'));
   assert.ok(one(root, 'v2-friend-talk__ring').textContent.includes(String(friendScore(paired).value)));
   assert.equal(walk(root).find(n => n.getAttribute('href') === '#/party').tag, 'a');
   const axes = byClass(chat(root), 'v2-friend-talk__axis');

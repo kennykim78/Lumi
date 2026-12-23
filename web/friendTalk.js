@@ -69,7 +69,7 @@ export function friendRules(answers = {}, paired) {
   const score = friendScore(paired);
   const why = paired?.relation ? pairScore(paired.relation)?.why : null;
   const axis = why ? (why.natalFill >= why.directionalSum ? 'natal' : 'directional') : 'unknown';
-  const band = paired?.relation?.directional?.bToA?.band;
+  const band = paired?.relation?.directional?.aToB?.band;
   // Today against the usual day, already judged by the engine. At the end of the scale it cannot move.
   const flow = paired?.relation?.flowStep;
   const today = !flow ? null : flow.to === flow.from ? 'even' : flow.step > 0 ? 'up' : 'down';
@@ -80,8 +80,9 @@ export function friendRules(answers = {}, paired) {
     guessReply: state.guess ? `guessReply.${state.guess}` : null,
     talkLine: `talkLine.${state.talk === null ? 'unknown' : state.talk < 2 ? 'lead' : state.talk > 2 ? 'follow' : 'even'}`,
     faceWhy: `faceWhy.${axis}`,
-    // "Me to friend" first unless the friend talks more. A guess the visitor rejects goes last.
-    order: state.guess !== 'no' && state.talk > 2 ? ['bToA', 'aToB'] : ['aToB', 'bToA'],
+    // aToB = what the friend gives me, bToA = what I give (engine/relation-judgment.js). "Me to friend"
+    // first unless the friend talks more. A guess the visitor rejects goes last.
+    order: state.guess !== 'no' && state.talk > 2 ? ['aToB', 'bToA'] : ['bToA', 'aToB'],
   };
 }
 
