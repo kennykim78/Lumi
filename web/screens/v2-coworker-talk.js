@@ -11,7 +11,7 @@ import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady, chartLi
 import { resultBasis } from '../resultBasis.js';
 import { Mascot } from '../ui/mascot.js';
 import { workResultCard, resultSection } from '../ui/workResultBlocks.js';
-import { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';
+import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
 import { CHART_STYLES, pairCharts, halfOrMore } from '../ui/pairBasisCharts.js';
 
 let packPromise = null;
@@ -202,7 +202,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
 
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
 
-  function result(answers, tie, controls) {
+  function result(answers, tie) {
     const [mine, yours] = tie.split('-');
     const basis = resultBasis(when, 'friend'), half = halfOrMore(paired);
 
@@ -244,8 +244,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
       if (fold && more) fold.children[1].appendChild(more);
     }
     addCopy(card, say('result.todo.button'), job);
-    addAgain(card, frame.again, controls?.again);
-    return { node: card };
+    return { controls: true, node: card };
   }
 
   const level = value => copy(`diff.${value}`);

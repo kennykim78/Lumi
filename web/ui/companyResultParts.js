@@ -29,11 +29,6 @@ export function duo(sides) {
   return grid;
 }
 
-/** "Read again" at the foot of the card, with the frame's wording. A result kept in the chat log has none. */
-export function addAgain(card, label, press) {
-  if (label && press) card.appendChild(button(label, press, 'again'));
-}
-
 /** Puts the copy button under the thing to say. What is copied is the line without its 「」 marks. */
 export function addCopy(card, label, line) {
   const todo = [...card.children].find(node => node.className.includes('talk-res__sec--todo'));

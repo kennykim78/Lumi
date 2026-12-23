@@ -9,7 +9,7 @@ import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
-import { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';
+import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
 import { WORRIES, FACES, nearness, faceKey, dayDice, collabPackReady } from '../collabTalk.js';
 
 // Dice and tray of the mock. The die faces follow the surface colour, as drawn.
@@ -74,7 +74,8 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
   // The frame saves each answer before it paints the tool.
-  const method = n => copy(faceKey(readAction('work', when, null, self).progress?.talk?.collab?.answers?.what, n));
+  const talk = () => readAction('work', when, null, self).progress?.talk?.collab;
+  const method = (n, what = talk()?.answers?.what) => copy(faceKey(what, n));
   const dice = dayDice(self, when);
   const tipLine = value => { const line = text(value, 't-body'); line.setAttribute('aria-live', 'polite'); return line; };
 
@@ -130,29 +131,31 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
   /** The finished tool: the kept die with its method. */
   function picked(n) {
     const box = text('', 'talk-dice__kept', 'div'); box.setAttribute('role', 'img');
-    box.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n) }));
-    box.append(rock(dieArt(n)), text(method(n), '', 'b'));
+    // In the conversation above a result, the method is the one of the first round's worry.
+    const face = method(n, talk()?.past?.[0]?.what);
+    box.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face }));
+    box.append(rock(dieArt(n)), text(face, '', 'b'));
     return box;
   }
 
   /** Both dice of the day with the kept one large, and its method under them. */
-  function resultArt(n) {
+  function resultArt(n, what) {
     const art = text('', 'talk-dice__result', 'div'); art.setAttribute('role', 'img');
-    art.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n) }));
+    art.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n, what) }));
     const pair = text('', 'talk-dice__pair', 'div');
     for (const face of dice) {
       const die = dieArt(face);
       if (face !== n) { pair.appendChild(die); continue; }
       die.setAttribute('data-kept', ''); pair.appendChild(rock(die));
     }
-    art.append(pair, text(method(n), '', 'b'));
+    art.append(pair, text(method(n, what), '', 'b'));
     return art;
   }
 
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
   let day;   // read once, when a result is first drawn
 
-  function result(answers, n, controls) {
+  function result(answers, n) {
     day ??= workDay(person, when);
     // The big answer, the two boxes and the thing to say are written for one worry and the die face that
     // says to write the work down (the second one).
@@ -161,14 +164,13 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
     const sides = written && duo([[say('result.duo.mine.title'), say('result.duo.mine')], [say('result.duo.ask.title'), say('result.duo.ask')]]);
     const fold = [written && say('result.fold.card'), share && answers.dist > 3 && say('result.fold.far')].filter(Boolean).join(' ');
     const job = written ? say('result.todo.job') : null;
-    const card = workResultCard({ say: words, day, art: resultArt(n),
+    const card = workResultCard({ say: words, day, art: resultArt(n, answers.what),
       topic: sides ? resultSection(say('result.duo.title'), [sides]) : null,
       todo: { title: say('result.todo.title'), tag: say('result.todo.tag'), job },
       // The fold's title speaks of the line written on the die; the other line stands without it.
       fold: { title: written ? say('result.fold.title') : false, lines: [fold || null] } });
     addCopy(card, say('result.todo.button'), job);
-    addAgain(card, frame.again, controls?.again);
-    return { node: card };
+    return { controls: true, node: card };
   }
 
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
