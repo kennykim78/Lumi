@@ -13,6 +13,6 @@ const PACK_KEYS = [
   'title', 'tag', 'asked', ...GREETING_KEYS, 'question.time', 'question.thing', 'again.thing',
   ...TIMES.flatMap(value => ['label', 'say', 'reply'].map(part => `time.${value}.${part}`)),
   ...THINGS.flatMap(value => ['label', 'say', 'reply'].map(part => `thing.${value}.${part}`)),
-  ...['question', 'tip', 'size.0', 'size.1', 'size.2', 'minutes', 'flipAria', 'ready', 'falling', 'done', 'skip'].map(key => `tool.${key}`),
+  ...['question', 'tip', 'size.0', 'size.1', 'size.2', 'minutes', 'flipAria', 'ready', 'falling', 'done', 'skip', 'toResult'].map(key => `tool.${key}`),
 ];
 export const focusPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());

@@ -70,7 +70,10 @@ test('two questions, a size, the turn, then the glass stays with the meaning but
   assert.equal(saved().pick, 25);
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes('25분 동안 할 일을 골라 두었어요.'));
-    assert.ok(act(node, 'meaning'));
+    assert.equal(act(node, 'meaning').textContent, written['tool.toResult']);
+    // Every desk thing rocks, and only where motion is allowed.
+    const css = walk(node).filter(n => n.tag === 'style').map(n => n.textContent).join('\n');
+    assert.match(css, /no-preference\) \{[^@]*\.talk__obj > svg \{[^}]*animation:art-rock/);
     assert.equal(act(node, 'glass'), undefined);
   }
 });

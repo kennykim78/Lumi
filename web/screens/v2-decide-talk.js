@@ -14,6 +14,8 @@ import { WHEN, WHY, ENVELOPES, AUTO_ENVELOPE, cardKey, decidePackReady } from '.
 // Envelope of the mock. Paper stays light in the dark theme, so its words use a fixed ink.
 const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="decide"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
+/* The space in the app's font file is this much wider than in the drawing, which moved the line breaks. */
+[data-talk-play="decide"] .talk__bubble :is(h3,p) { word-spacing:-.054em; }
 .talk-env__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-env__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
 .talk .talk-env__row button, .talk .talk-env__big { border:0; background:none; border-radius:0; }
