@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { sortedBars, elementWheel, sparkline, seatingRing, elementDiagram } from './charts.js';
+import { sortedBars, elementWheel, sparkline, seatingRing, elementDiagram, givingArrows } from './charts.js';
 
 /* ── 공통 계약 헬퍼 ── */
 function assertSvgShell(svg, aria, { expectTokens = true } = {}) {
@@ -381,3 +381,25 @@ test('elementDiagram: 결정론(같은 입력→같은 출력)', () => {
   const a = { aToB: 'generate', bToA: 'control', labels: { a: '목', b: '금' }, ariaLabel: 'z' };
   assert.equal(elementDiagram(a), elementDiagram({ ...a, labels: { ...a.labels } }));
 });
+
+/* ════════════════════════ givingArrows ════════════════════════ */
+
+const give = (l, r, names = ['준호', '민지']) => givingArrows({
+  left: { name: names[0], value: l, label: 'L-label' }, right: { name: names[1], value: r, label: 'R-label' }, ariaLabel: 'A',
+});
+
+test('givingArrows: shell, and the two arrows of the approved mock (+3 good, -1 caution)', () => {
+  const svg = give(3, -1);
+  assertSvgShell(svg, 'A');
+  assert.match(svg, /viewBox="0 0 286 116"/);
+  assert.ok(svg.includes('<rect x="62" y="35" width="148" height="14" fill="var(--token-good-fg)"/><path d="M209 29L224 42L209 55Z"'));
+  assert.ok(svg.includes('<rect x="76" y="73" width="148" height="6" fill="var(--token-caution-fg)"/><path d="M77 67L62 76L77 85Z"'));
+  assert.ok(svg.indexOf('L-label') < svg.indexOf('R-label'));
+});
+
+test('givingArrows: no arrow for zero or a missing value; long names are cut; labels are escaped', () => {
+  assert.doesNotMatch(give(0, null), /<path/);
+  assert.match(give(1, 1, ['김수한무거북이', 'ab']), /김수한…/);
+  assert.match(givingArrows({ left: { name: '<a', value: 1, label: '"' }, ariaLabel: 'A' }), /&lt;a[\s\S]*&quot;/);
+});
+

@@ -485,3 +485,49 @@ export function elementDiagram({ aToB, bToA, labels = {}, ariaLabel } = {}) {
     + arrow('ab', relAB, labels.aToB) + arrow('ba', relBA, labels.bToA);
   return svgRoot({ w: W, h: H, ariaLabel, body });
 }
+
+/* ── 두 방향 화살표 「서로에게 주는 기운」 ─────────────────────────────────
+ * 근거: APPROVED_DESIGNS 12/23(두 사람 사이의 기운 = 화살표) · chart-mock.html 6번 첫째 모양.
+ * 아직 어느 화면에도 놓지 않았다. 카드 제목·설명 문장은 놓는 화면이 pack 에서 넣는다. */
+
+const GIVE_FILL = { good: 'var(--token-good-fg)', caution: 'var(--token-caution-fg)' };
+const GIVE_NAME_MAX = 4; // 이름 칸 폭 54 에 드는 글자 수
+
+function giveArrow(value, cy, toRight) {
+  const size = clamp(Math.abs(Number(value) || 0), 0, 4);
+  if (!size) return ''; // 0·값 없음: 시안에 모양이 없어 화살표를 그리지 않는다
+  const fill = GIVE_FILL[value > 0 ? 'good' : 'caution'];
+  const h = n(2 + 4 * size), half = n(h / 2 + 6);
+  const [x, base, tip] = toRight ? [62, 209, 224] : [76, 77, 62];
+  return `<rect x="${x}" y="${n(cy - h / 2)}" width="148" height="${h}" fill="${fill}"/>`
+    + `<path d="M${base} ${n(cy - half)}L${tip} ${cy}L${base} ${n(cy + half)}Z" fill="${fill}"/>`;
+}
+
+function giveText(x, y, text) {
+  return `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="600" `
+    + `fill="var(--v2-ink-primary)">${esc(text)}</text>`;
+}
+
+function givePerson(x, name) {
+  const chars = [...String(name == null ? '' : name)];
+  const shown = chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');
+  return `<rect x="${x}" y="30" width="54" height="56" rx="14" fill="var(--v2-accent-soft)" stroke="var(--v2-accent-line)"/>`
+    + giveText(x + 27, 63, shown);
+}
+
+/**
+ * 방향 주의: 엔진의 directional.aToB 는 「B 가 A 에게 주는 것」이다(engine/relation-judgment.js).
+ * 왼쪽이 A 면 left.value = directional.bToA.value · right.value = directional.aToB.value.
+ *
+ * @param {object} o
+ * @param {{name:string, value:number|null, label:string}} o.left   왼쪽 사람이 오른쪽에게 주는 값(-4..4)과 그 줄 문구
+ * @param {{name:string, value:number|null, label:string}} o.right  오른쪽 사람이 왼쪽에게 주는 값과 그 줄 문구
+ * @param {string} o.ariaLabel  호출자 제공 요약(t()).
+ * @returns {string} SVG
+ */
+export function givingArrows({ left, right, ariaLabel } = {}) {
+  const body = givePerson(1, left?.name) + givePerson(231, right?.name)
+    + giveText(143, 20, left?.label) + giveArrow(left?.value, 42, true)
+    + giveArrow(right?.value, 76, false) + giveText(143, 106, right?.label);
+  return svgRoot({ w: 286, h: 116, ariaLabel, body });
+}
