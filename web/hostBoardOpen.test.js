@@ -281,3 +281,32 @@ test('the host is told when the card image was saved', async () => {
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('a resumed meetup shows the room without the old title above it', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.reload();
+  await page.evaluate(() => { location.hash = '#/party'; });
+  await page.getByRole('button', { name: KO.party.resume }).click();
+  await page.locator('[data-act="shareInvite"]').waitFor();
+  assert.equal(await page.getByRole('heading', { name: KO.party.title, exact: true }).isVisible(), false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a past meetup compares my own pair with a saved person, and skips a name that means two people', async () => {
+  const { ctx, page, errors } = await hostRoom();
+  await page.evaluate(async () => {
+    const people = await import('/web/savedPeople.js');
+    const history = await import('/web/history.js');
+    people.savePerson({ nickname: '둘째', birth: '1995-03-15' });
+    const snap = (roomId, members) => history.saveHistory({ roomId, date: '2026-01-01', memberNicknames: members, topPairs: [{ a: '호스트', b: '둘째', score: 70, band: 'good' }], closeFriends: false });
+    snap('mine', ['호스트', '둘째']);
+    snap('twice', ['호스트', '호스트', '둘째']);
+  });
+  await page.evaluate(() => { location.hash = '#/history/mine'; });
+  await page.locator('[data-role="replay"]').filter({ hasText: '호스트 · 둘째' }).waitFor({ timeout: 8000 });
+  await page.evaluate(() => { location.hash = '#/history/twice'; });
+  await page.getByText(KO.history.replayEmpty).waitFor({ timeout: 8000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
