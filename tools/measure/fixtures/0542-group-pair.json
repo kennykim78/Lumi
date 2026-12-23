@@ -1071,6 +1071,10 @@
     "beforeSha256": "9423fdc08362e68196407d792e7e0e2c73043f9086b52b205c85034c523af2b6",
     "reverse": [
       [
+        "      \"/v2talk/restart\": \"label\",\n",
+        ""
+      ],
+      [
         "      \"/answer.today.w4\": \"sentence\",\n      \"/answer.today.w5\": \"sentence\",\n      \"/answer.today.w6\": \"sentence\",\n      \"/answer.today.w7\": \"sentence\",\n      \"/answer.near.w4\": \"sentence\",\n      \"/answer.near.w5\": \"sentence\",\n      \"/answer.near.w6\": \"sentence\",\n      \"/answer.near.w7\": \"sentence\",\n      \"/answer.far.w4\": \"sentence\",\n      \"/answer.far.w5\": \"sentence\",\n      \"/answer.far.w6\": \"sentence\",\n      \"/answer.far.w7\": \"sentence\",\n      \"/answer.care.w4\": \"sentence\",\n      \"/answer.care.w5\": \"sentence\",\n      \"/answer.care.w6\": \"sentence\",\n      \"/answer.care.w7\": \"sentence\",\n      \"/best.low.w4\": \"sentence\",\n      \"/best.low.w5\": \"sentence\",\n      \"/best.low.w6\": \"sentence\",\n      \"/best.low.w7\": \"sentence\",\n      \"/rest.today.w4\": \"sentence\",\n      \"/rest.today.w5\": \"sentence\",\n      \"/rest.today.w6\": \"sentence\",\n      \"/rest.today.w7\": \"sentence\",\n      \"/rest.other.w4\": \"sentence\",\n      \"/rest.other.w5\": \"sentence\",\n      \"/rest.other.w6\": \"sentence\",\n      \"/rest.other.w7\": \"sentence\",\n      \"/word.big.w4\": \"sentence\",\n      \"/word.big.w5\": \"sentence\",\n      \"/word.big.w6\": \"sentence\",\n      \"/word.big.w7\": \"sentence\",\n      \"/word.mid.w4\": \"sentence\",\n      \"/word.mid.w5\": \"sentence\",\n      \"/word.mid.w6\": \"sentence\",\n      \"/word.mid.w7\": \"sentence\",\n      \"/word.small.w4\": \"sentence\",\n      \"/word.small.w5\": \"sentence\",\n      \"/word.small.w6\": \"sentence\",\n      \"/word.small.w7\": \"sentence\",\n      \"/todo.today.w4\": \"sentence\",\n      \"/todo.today.w5\": \"sentence\",\n      \"/todo.today.w6\": \"sentence\",\n      \"/todo.today.w7\": \"sentence\",\n      \"/todo.tomorrow.w4\": \"sentence\",\n      \"/todo.tomorrow.w5\": \"sentence\",\n      \"/todo.tomorrow.w6\": \"sentence\",\n      \"/todo.tomorrow.w7\": \"sentence\",\n      \"/todo.later.w4\": \"sentence\",\n      \"/todo.later.w5\": \"sentence\",\n      \"/todo.later.w6\": \"sentence\",\n      \"/todo.later.w7\": \"sentence\",\n",
         ""
       ],
@@ -1219,7 +1223,7 @@
         "      \"/note\": \"sentence\",\n      \"/countdown.3\": \"sentence\",\n      \"/countdown.2\": \"sentence\",\n      \"/countdown.1\": \"sentence\"\n    }\n  },\n  \"violations\": [\n"
       ]
     ],
-    "afterSha256": "5dbb598acfcb09c11ae8acd6aed1c8e7def908f92554bdabbc6058a461039f99"
+    "afterSha256": "6e491757e9717b28916658ec5a873a9476282276ddacc9fd783c42369d8c1cdc"
   },
   "locale/kr/config.json": {
     "beforeSha256": "ca9be2790a870ba0cf93991267250386080830e2ed447b5928d9a8af3b44ec57",
@@ -1825,6 +1829,66 @@
     "beforeSha256": "83564cf6784e0a187163d4aad75397fc1a5bdc1da6188c01b746994d29c4768f",
     "reverse": [
       [
+        "      if (!saved.talk && state.step === 'topic') track(EVENTS.TODAY_TALK_START);\n",
+        ""
+      ],
+      [
+        "        const pass = button(copy('tool.skip'), () => { track(EVENTS.TODAY_TALK_SKIP); advance('shuffle'); },'btn btn--text v2-talk__skip-tool');\n",
+        "        const pass = button(copy('tool.skip'), () => advance('shuffle'), 'btn btn--text v2-talk__skip-tool');\n"
+      ],
+      [
+        "        row.appendChild(button(t('v2talk.skipSize'), () => { track(EVENTS.TODAY_TALK_SKIP); advance(state.again ? 'result' : 'tool', { size: null }); },'btn btn--line v2-talk__skip-size'));\n",
+        "        row.appendChild(button(t('v2talk.skipSize'), () => advance(state.again ? 'result' : 'tool', { size: null }), 'btn btn--line v2-talk__skip-size'));\n"
+      ],
+      [
+        "    skip.hidden = state.step === 'result';\n",
+        "    skip.hidden = state.step === 'pick' || state.step === 'result';\n"
+      ],
+      [
+        "    if (!reading || !['read', 'result'].includes(step) || (step === 'result' && state.direct)) return;\n",
+        "    if (!reading || !['read', 'result'].includes(step)) return;\n"
+      ],
+      [
+        "    else if (cut === 'pick') {\n      if (state.shuffled) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }\n      bubble(t('v2talk.pickQuestion')); mine(t('v2talk.seeNow'));\n    } else if (state.shuffled && passed(step, 'shuffle')) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }\n",
+        "    else if (state.shuffled && passed(step, 'shuffle')) { bubble(t('v2talk.shuffleQuestion')); mine(copy('shuffle.done')); }\n"
+      ],
+      [
+        "      track(EVENTS.TODAY_TALK_SKIP);\n      ensurePicks(chosen); advance('result', { card: 0, staged: null, auto: true, direct: true });\n",
+        "      for (const slot of chosen) if (!record().picks) appendTodayPick(person, when, slot);\n      ensurePicks(); advance('read', { card: 0, staged: null, auto: true });\n"
+      ],
+      [
+        "    // Starts the questions over with an empty conversation; today's three cards stay.\n    active.appendChild(button(t('v2talk.restart'), () => {\n      track(EVENTS.TODAY_TALK_START);\n      advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null, past: [],\n        asked: undefined, shuffled: false, picked: false, auto: false, cutRead: false, direct: false });\n    }, 'btn btn--text v2-talk__restart'));\n",
+        ""
+      ],
+      [
+        "      track(EVENTS.TODAY_TALK_START);\n",
+        ""
+      ],
+      [
+        "  // Chosen but unconfirmed cards come first, the rest follow in fan order.\n  function ensurePicks(chosen) {\n    for (const slot of chosen || []) if (!record().picks) appendTodayPick(person, when, slot);\n",
+        "  function ensurePicks() {\n"
+      ],
+      [
+        "    if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);\n",
+        ""
+      ],
+      [
+        "    const patch = state.step === 'read' ? { cutRead: true }\n      : { skippedAt: state.step, staged: null, direct: state.direct || !state.again };\n    ensurePicks(state.staged); advance('result', patch);\n",
+        "    advance(record().picks ? 'result' : 'pick', state.step === 'read' ? { cutRead: true } : { skippedAt: state.step });\n"
+      ],
+      [
+        "    track(EVENTS.TODAY_TALK_SEE_NOW);\n",
+        ""
+      ],
+      [
+        "  // Goes straight to the result: cards not chosen yet are taken in fan order.\n",
+        "  // Skips the remaining questions inside the talk; never picks a card and never steps back.\n"
+      ],
+      [
+        "import { EVENTS, track } from '../analytics.js';\n",
+        ""
+      ],
+      [
         "      active.appendChild(button(t('common.retry'), () => load(true)));\n",
         "      active.appendChild(button(t('common.retry'), load));\n"
       ],
@@ -2249,7 +2313,7 @@
         "active.appendChild(mounted.toNext); }\n"
       ]
     ],
-    "afterSha256": "716c07e7cfe74e0de200f2cb69fac1541b33efc70a8a8bf46c2e2fe0d89639e5"
+    "afterSha256": "cf56628343cacd869cf4a9a969546ffb1081731d540683d239a7293185d50488"
   },
   "web/join.js": {
     "beforeSha256": "086fb347cbb94d1a2f283388849ec4c81f44aab26178beb579bd05aa3f44db13",
@@ -3157,6 +3221,10 @@
     "beforeSha256": "f864be86897950d4c599da2d032e39f5f2b15ef211e7f3687aa21fa2d47594cc",
     "reverse": [
       [
+        "    \"restart\": \"처음부터 다시 해 보기\",\n",
+        ""
+      ],
+      [
         "    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\",\n    \"axisZodiac\": \"띠\",\n    \"axisElement\": \"타고난 성질\",\n    \"axisSaju\": \"사주\",\n    \"axisStar\": \"별자리\",\n    \"fitGood\": \"잘 맞아요\",\n    \"fitFill\": \"서로 채워 줘요\",\n    \"fitMid\": \"보통이에요\",\n    \"fitAdjust\": \"맞춰 가면 돼요\"\n",
         "    \"copyFailed\": \"복사하지 못했어요. 문장을 길게 눌러 복사해 주세요.\"\n"
       ],
@@ -3245,11 +3313,15 @@
         ""
       ]
     ],
-    "afterSha256": "531151ac02ae61d5e8f3146a8fbdd68196a8f5114752f26f530cc1342b9c7051"
+    "afterSha256": "b1658daf74d5cb1396eb0d4245057e685198118a8022d505740dc2c87ff151ed"
   },
   "i18n/vi.json": {
     "beforeSha256": "4a034f166edf1e9c998086e24f46a4f005bd3defc280fa75e14ec336b7d6e497",
     "reverse": [
+      [
+        "    \"restart\": \"Làm lại từ đầu\",\n",
+        ""
+      ],
       [
         "    \"copyFailed\": \"Chưa sao chép được. Bạn hãy nhấn giữ lời nhắn để sao chép nhé.\",\n    \"axisZodiac\": \"Con giáp\",\n    \"axisElement\": \"Khí chất bẩm sinh\",\n    \"axisSaju\": \"Tứ trụ\",\n    \"axisStar\": \"Cung hoàng đạo\",\n    \"fitGood\": \"Khá hợp\",\n    \"fitFill\": \"Bổ sung cho nhau\",\n    \"fitMid\": \"Ở mức vừa\",\n    \"fitAdjust\": \"Cần điều chỉnh cùng nhau\"\n",
         "    \"copyFailed\": \"Chưa sao chép được. Bạn hãy nhấn giữ lời nhắn để sao chép nhé.\"\n"
@@ -3283,7 +3355,7 @@
         ""
       ]
     ],
-    "afterSha256": "bcf62362799a1aa5e5d75c10c6f152b6e2b36908fedeeca3def08fb0099412f9"
+    "afterSha256": "b581fb57bc25af391adc6d12b541dde160e3c3a096018b6bb43b47e06cc480f1"
   },
   "web/boardReplay.js": {
     "beforeSha256": "481c66887bea38dd2a256408a0b1e8c777f672007e51963cb0287849b59fcc7f",

@@ -20070,6 +20070,7 @@
       "/v2talk/askNotYet": "label",
       "/v2talk/yeona": "label",
       "/v2talk/seeNow": "label",
+      "/v2talk/restart": "label",
       "/v2talk/toneQuestion": "sentence",
       "/v2talk/tone/gentle": "label",
       "/v2talk/tone/honest": "label",
