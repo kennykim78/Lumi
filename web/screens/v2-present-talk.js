@@ -46,7 +46,7 @@ const STYLES = `${ART_ROCK}
 /* The picked slip on the result card, at the sizes of the mock row. */
 .talk-res .talk-slip__art { max-width:none; padding:4px 2px 8px; }
 .talk-res .talk-slip__rock { flex-basis:92px; width:92px; height:115px; }
-.talk .talk-res .talk-slip__paper p:first-child { min-height:0; }
+.talk .talk-res .talk-slip__paper p:first-child { min-height:0; padding:10px 8px; }
 @media (max-width:340px) {
   .talk-res .talk-slip__art { gap:7px; }
   .talk-res .talk-slip__rock { flex-basis:78px; width:78px; height:97px; }
