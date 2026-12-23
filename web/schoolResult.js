@@ -220,9 +220,9 @@ ${at} .school-tag { align-self:flex-start; padding:2px 10px; border:1px solid va
 ${at} .school-fold summary { display:flex; align-items:center; min-height:44px; font-weight:700; color:var(--color-primary); cursor:pointer; }
 @media (max-width:340px) { ${block('answer')} { column-gap:10px; } }
 @media (prefers-reduced-motion:no-preference) {
-  /* Every character and tool moves a little (order 2204 point 4); the ladder stays, its picked places rock. */
+  /* As in the mock: the animal and the cookie move, the book and the ladder do not. */
   ${at} .school-zodiac__art { animation:art-rock 2.8s ease-in-out infinite; }
-  ${at} .talk__top .talk-book, ${block('page')} :is(.talk-book__spread, .talk-ck), ${at} .talk-lad__top span[data-on], ${block('page')} .talk-lad__bot > span[data-hit] { animation:art-rock 4s ease-in-out infinite; }
+  ${block('page')} .talk-ck { animation:art-rock 4s ease-in-out infinite; }
   ${at} .school-bag__art { transform-origin:50% 100%; animation:art-hop 2.6s ease-in-out infinite; }
   ${at} .school-bag__art circle { transform-box:fill-box; transform-origin:center; animation:art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite; }
 }
