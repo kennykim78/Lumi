@@ -49,7 +49,7 @@ const STYLES = `
 .talk-res__figure > svg { display:block; max-width:100%; height:auto; overflow:visible; }
 .talk-res__why { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; line-height:1.6; }
 .talk-res__why b { color:var(--color-text); }
-.talk-res__sec--todo { background:var(--token-mid-bg); border-color:color-mix(in srgb, var(--token-mid-fg) 25%, var(--token-mid-bg)); }
+.talk-res__sec--todo { background:var(--token-mid-bg); border-color:var(--token-mid-border); }
 .talk-res__tag { display:inline-block; align-self:flex-start;padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
 .talk-res .talk-res__job { font-size:17px; font-weight:700; line-height:1.45; }
 .talk-res__fold > summary { display:flex; align-items:center; min-height:44px; font-size:16px; color:var(--color-primary); font-weight:700; cursor:pointer; }
@@ -119,7 +119,7 @@ function chart(id, data, say) {
  * @param {{title:string|null, tag:string|null, job:string|null}} o.todo
  * @param {{title:string|null, lines:Array<string|null>}} o.fold
  */
-export function workResultCard({ say, day, art, topic, todo, fold }) {
+export function workResultCard({ say, day, art, topic, todo, fold, whyFirst = day?.basis === 'saju' }) {
   const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');
   const style = document.createElement('style'); style.textContent = STYLES;
   for (const node of [style, art]) node.setAttribute('data-talk-fixed', '');
@@ -135,14 +135,17 @@ export function workResultCard({ say, day, art, topic, todo, fold }) {
   if (day) add(card, chart(day.basis, day, say), chart('week', day, say));
   add(card, topic);
   const why = box('talk-res__why'); why.setAttribute('data-talk-block', 'why');
-  for (const [label, line] of [[say('result.why.label'), day?.basis === 'saju' ? say('result.why') : null],
+  for (const [label, line] of [[say('result.why.label'), whyFirst ? say('result.why') : null],
     [say('result.unchanged.label'), say('result.unchanged')]]) {
     if (label && line) why.appendChild(add(box('', 'p'), text(`${label}: `, '', 'b'), text(line, '', 'span')));
   }
   if (why.children.length) card.appendChild(why);
   const job = todo.job && resultSection(todo.title, [todo.tag && text(todo.tag, 'talk-res__tag', 'span'), text(todo.job, 'talk-res__job')], ' talk-res__sec--todo');
   if (job) { job.setAttribute('data-talk-block', 'todo'); card.appendChild(job); }
-  const rest = resultSection(fold.title, fold.lines.map(line => paragraph(line)));
+  // title false: the lines stand without the heading drawn for another line.
+  const lines = fold.lines.map(line => paragraph(line));
+  const rest = fold.title === false
+    ? lines.some(Boolean) && add(box('talk-res__sec'), ...lines) : resultSection(fold.title, lines);
   const more = say('fold.more');
   if (rest && more) {
     const folded = add(box('talk-res__fold', 'details'), text(more, '', 'summary'), add(box(''), rest));

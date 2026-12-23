@@ -251,8 +251,11 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
       past: [...(state.past || []), state.answers], answers: { ...state.answers, [step.id]: value } }, control, true));
   }
   function result() {
-    const model = play.result(state.answers, state.pick);
-    // A result drawn whole (model.node) holds its own picture and has no "will" row.
+    // A play that draws the whole result can put these rows where its design has them.
+    const model = play.result(state.answers, state.pick, { will: state.will,
+      keep: () => { state = { ...state, will: true }; save(); }, again: () => update({ view: 'again' }) });
+    // A result drawn whole (model.node) holds its own picture; the frame adds tone and "again" rows only
+    // when the play asks (model.controls), and never a "will" row.
     if (!model.node) act.appendChild(top(state.pick));
     // Left early with "see now": the same way back as the friend chat result.
     if (!state.past && state.at < play.steps.length) {
@@ -279,8 +282,10 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   }
   function focusAnswer(box) {
     const title = box.querySelector('[data-talk-block="answer"] h3');
-    if (title) { title.setAttribute('tabindex', '-1'); title.focus({ preventScroll: true }); }
-    return !!title;
+    // An empty answer heading is hidden and cannot take the focus: the answer block takes it.
+    const target = title && !title.textContent ? title.parentNode : title;
+    if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    return !!target;
   }
   function paint(focus, motion = 'none') {
     root.setAttribute('data-talk-motion', motion); root.setAttribute('data-talk-view', state.view);

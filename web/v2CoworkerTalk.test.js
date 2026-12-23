@@ -9,7 +9,9 @@ import { initI18n } from './i18nClient.js';
 import { _resetMemory, readAction } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountCoworkerTalk } from './screens/v2-coworker-talk.js';
-import { TIES, AUTO_TIE, coworkerPackReady } from './coworkerTalk.js';
+import { TIES, AUTO_TIE, coworkerPackReady, chartLines } from './coworkerTalk.js';
+import { judgeCouple } from './screens/v2-couple-steps.js';
+import { resultBasis } from './resultBasis.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -81,6 +83,48 @@ test('"tie it for me" ties the drawn pair, kept for that pair only', async () =>
   press(root, 'junior', 'ok', 'toolSkip');
   await Promise.resolve();
   assert.equal(saved('a|b').pick, AUTO_TIE);
+  assert.equal(act(root, 'meaning'), undefined, 'no result without the pair judgment');
   assert.equal(saved('c|d'), undefined);
   assert.equal(saved(), undefined);
+});
+
+const full = { ...chartLines(disk('content/ko/_talk/friend-talk.json'), disk('content/ko/_talk/friend-result.json')), ...pack };
+const openResult = async (date, rel, ...tie) => {
+  await env();
+  const paired = judgeCouple(person, { birth: '1970-01-03' }, date);
+  const root = mountCoworkerTalk({ body: new Node('div'), person, when: date, pairId: 'a|b', paired,
+    labels: { me: '나', them: '준호' }, pack: full, frame });
+  press(root, rel, 'ok', ...(tie.length ? tie : ['toolSkip']));
+  await Promise.resolve();
+  press(root, 'meaning');
+  const card = walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
+  const charts = walk(card).map(node => node.getAttribute('data-chart')).filter(Boolean);
+  assert.ok(act(card, 'again'), 'reread button');
+  return { card, charts, said: words(card) };
+};
+
+test('an elements day with the drawn knots gives the whole drawn result', async () => {
+  assert.equal(resultBasis('2026-12-26', 'friend'), 'elements');
+  const { charts, said } = await openResult('2026-12-26', 'boss');   // "for me" ties work to talk
+  assert.deepEqual(charts, ['elements', 'need']);
+  for (const key of Object.keys(pack).filter(key => key.startsWith('result.'))) assert.ok(said.includes(pack[key]), key);
+  assert.ok(said.includes(full['need.both']));
+  assert.ok(said.includes(`${pack['result.fold.read.mine']} ${pack['result.fold.read.boss']}`), 'one paragraph');
+});
+
+test('other knots, relation and day drop the sentences written for the drawn ones', async () => {
+  const { charts, said } = await openResult('2026-12-27', 'peer', 'mine-time', 'yours-time');
+  assert.deepEqual(charts, ['numbers', 'need']);
+  for (const key of ['result.big', 'result.duo.title', 'result.todo.job', 'result.why', 'result.fold.read.title',
+    'result.fold.do.boss']) assert.ok(!said.includes(pack[key]), key);
+  assert.ok(!said.includes(full['need.both']), 'only an elements day has chart sentences');
+  for (const key of ['result.fold.do', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
+});
+
+test('every day basis draws its chart and the needed energy', async () => {
+  for (const [date, chart] of [['2026-12-24', /star|zodiac/], ['2026-12-25', /saju/], ['2026-12-28', /arrows/]]) {
+    const { charts } = await openResult(date, 'junior');
+    assert.match(charts[0], chart, date);
+    assert.equal(charts[1], 'need', date);
+  }
 });

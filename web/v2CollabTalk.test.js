@@ -60,7 +60,7 @@ test('Vietnamese screens get no play', async () => {
   assert.equal(mount(), null);
 });
 
-test('two questions, a roll, one die kept, then it stays and there is no result', async t => {
+test('two questions, a roll, one die kept, then it stays and the result can be opened', async t => {
   await env(); const root = mount();
   slide(root, 4);
   assert.ok(words(root).includes(pack['dist.reply.far']));
@@ -76,9 +76,41 @@ test('two questions, a roll, one die kept, then it stays and there is no result'
   assert.equal(saved().pick, dice[1]);
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes(pack[faceKey('speed', dice[1])]));
-    assert.equal(act(node, 'meaning'), undefined);
+    assert.ok(act(node, 'meaning'));
     assert.equal(act(node, 'roll'), undefined);
   }
+});
+
+// A day whose two dice include the face that says to write the work down, so both faces can be kept.
+const day = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10))
+  .find(date => dayDice(stampOf(person, person.cal), date).includes(1));
+const [written, other] = [1, dayDice(stampOf(person, person.cal), day).find(n => n !== 1)];
+const open = (distance, worry, n) => {
+  const root = mountCollabTalk({ body: new Node('div'), person, when: day, pack, frame });
+  slide(root, distance); press(root, worry, 'toolSkip', `die-${n}`, 'keep', 'meaning');
+  return walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
+};
+const DRAWN = ['result.duo.title', 'result.duo.mine', 'result.duo.ask', 'result.todo.job', 'result.todo.button',
+  'result.fold.title', 'result.fold.card'];
+
+test('the sharing worry with the drawn die gives the boxes, the thing to say and the reread button', async () => {
+  await env(); const card = open(4, 'share', written), said = words(card);
+  for (const key of [...DRAWN, 'result.fold.far', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
+  assert.ok(act(card, 'again'));
+});
+
+test('another die face drops them, and the far line stands without the die heading', async () => {
+  await env(); const said = words(open(4, 'share', other));
+  for (const key of [...DRAWN, 'result.answer.caution']) assert.ok(!said.includes(pack[key]), key);
+  for (const key of ['result.fold.far', 'fold.more', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
+});
+
+test('another worry has none of the sentences written for sharing', async () => {
+  await env(); const said = words(open(2, 'talk', written));
+  for (const key of ['result.answer.caution', 'result.duo.title', 'result.todo.job', 'result.fold.title']) {
+    assert.ok(!said.includes(pack[key]), key);
+  }
+  assert.ok(said.includes(pack['result.unchanged']));
 });
 
 test('"choose without rolling" shows the two dice of the day at once', async () => {

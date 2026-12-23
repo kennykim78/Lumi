@@ -1,18 +1,26 @@
 // Work person chat: who they are, how differently the two work, then one knot on each thread is tied
-// (stage 6 mock 2026-12-23 22:03, threadTool). It ends at the tied thread: the result screen is not approved.
-// mountCoworkerTalk({ body, person, when, pairId, pack, frame, onBack }) -> root | null
-//   pack = content/ko/_talk/coworker-talk.json · frame = content/ko/_talk/frame-talk.json
+// (stage 6 mock 2026-12-23 22:03, threadTool). The result is the company card of the 2026-12-24 00:40 mock.
+// mountCoworkerTalk({ body, person, when, pairId, paired, labels, pack, frame, onBack }) -> root | null
+//   pack = loadCoworkerTalkPack() · frame = content/ko/_talk/frame-talk.json
+//   paired (judgePair) and labels {me, them} give the result; without them the chat ends at the tied thread.
 //   With pairId the couple screen already has the head row, and the answers are kept per pair.
 import { mountTalk } from '../talkFrame.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
-import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady } from '../coworkerTalk.js';
+import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady, chartLines } from '../coworkerTalk.js';
+import { resultBasis } from '../resultBasis.js';
+import { Mascot } from '../ui/mascot.js';
+import { workResultCard, resultSection } from '../ui/workResultBlocks.js';
+import { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';
+import { CHART_STYLES, pairCharts, halfOrMore } from '../ui/pairBasisCharts.js';
 
 let packPromise = null;
 /** Kept here, not in the shared pack loader, so nothing is requested while the flag is off. */
 export function loadCoworkerTalkPack() {
-  packPromise ||= fetch(new URL('../../content/ko/_talk/coworker-talk.json', import.meta.url))
-    .then(res => res.ok ? res.json() : null).catch(() => null)
+  const load = name => fetch(new URL(`../../content/ko/_talk/${name}.json`, import.meta.url))
+    .then(res => res.ok ? res.json() : null).catch(() => null);
+  packPromise ||= Promise.all(['coworker-talk', 'friend-talk', 'friend-result'].map(load))
+    .then(([own, friend, result]) => own && { ...chartLines(friend, result), ...own })
     .then(pack => { if (!pack) packPromise = null; return pack; });
   return packPromise;
 }
@@ -25,7 +33,6 @@ const STYLES = `${ART_ROCK}
 .talk-thread { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-weave { position:relative; display:grid; grid-template-columns:84px 1fr 84px; padding:14px 10px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); touch-action:none; }
 .talk-weave svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.talk .talk-weave h3 { font-size:14px; line-height:22px; font-weight:600; text-align:center; margin-bottom:6px; }
 .talk-weave__col { display:flex; flex-direction:column; gap:10px; position:relative; }
 .talk-weave__col[data-side="yours"] { grid-column:3; }
 .talk .talk-knot { display:flex; align-items:center; justify-content:center; min-height:52px; border:2px solid var(--knot); border-radius:999px; background:var(--color-surface); padding:0 4px; font-weight:500; }
@@ -35,6 +42,12 @@ const STYLES = `${ART_ROCK}
 .talk-weave__col[data-side="mine"] { --knot:var(--mascot-heart-ink); --on-knot:var(--color-surface); }
 .talk-weave__col[data-side="yours"] { --knot:var(--mascot-block-ink); --on-knot:var(--color-surface); }
 .talk .talk-thread__note { font-size:13px; line-height:20px; color:var(--color-text-muted); }
+.talk .talk-weave__head { margin:0 0 -4px; font-size:14px; line-height:22px; font-weight:600; text-align:center; }
+.talk .talk-weave--result .talk-knot[aria-pressed="false"] { opacity:.45; }
+.talk-coworker__top, .talk-coworker__stack { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.talk-coworker__faces { display:flex; flex:none; }
+.talk-coworker__faces svg { overflow:visible; }
+@media (max-width:340px) { .talk-weave { grid-template-columns:72px 1fr 72px; } }
 @media (max-width:300px) { .talk-weave { grid-template-columns:64px 1fr 64px; padding-inline:8px; } }
 `;
 
@@ -59,7 +72,7 @@ const ends = (mine, yours) => [
   (yours.parentNode.offsetTop || 0) + (yours.offsetTop || 0) + (yours.offsetHeight || 0) / 2,
 ];
 
-export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pack, frame, onBack = null }) {
+export function mountCoworkerTalk({ body, person = {}, when, pairId = null, paired = null, labels = null, pack, frame, onBack = null }) {
   if (!coworkerPackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((value, [name, word]) => value.replaceAll(`{${name}}`, word), pack[key]);
@@ -75,7 +88,8 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pack
     const knots = {};
     for (const side of ['mine', 'yours']) {
       const col = text('', 'talk-weave__col', 'div'); col.setAttribute('data-side', side);
-      col.appendChild(text(copy(`tool.${side}`), '', 'h3'));
+      // Not a heading: the result's first heading is its own answer or chart title.
+      col.appendChild(text(copy(`tool.${side}`), 'talk-weave__head'));
       knots[side] = KNOTS.map(knot => {
         const el = button(knotName(knot), () => press(side, knot), `${side}-${knot}`, 'talk-knot');
         el.setAttribute('aria-pressed', 'false');
@@ -164,21 +178,74 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pack
     for (const type of ['pointerup', 'pointerleave', 'pointercancel']) board.box.addEventListener(type, drop);
   }
 
-  // The tied thread as it stays: the same board, no input.
-  function picked(tie) {
+  // The board with its tied thread, no input.
+  function tied(tie, knotClass) {
     const [mine, yours] = tie.split('-');
-    const stage = text('', 'talk-thread', 'div');
     const board = weave(() => {});
-    board.all.forEach(knot => { knot.disabled = true; knot.className = 'talk-knot art-rock'; });
+    board.all.forEach(knot => { knot.disabled = true; knot.className = knotClass; });
     const from = board.knot('mine', mine), to = board.knot('yours', yours);
     from.setAttribute('aria-pressed', 'true'); to.setAttribute('aria-pressed', 'true');
-    stage.append(tipLine(doneLine(tie)), board.box, note());
     // The knots have a place only once the board is on the page; a width change moves them.
     const paint = () => board.draw(...line(curve(...ends(from, to))));
     paint();
     globalThis.requestAnimationFrame?.(paint);
     if (globalThis.ResizeObserver) new ResizeObserver(paint).observe(board.box);
+    return board.box;
+  }
+
+  // The tied thread as it stays in the chat.
+  function picked(tie) {
+    const stage = text('', 'talk-thread', 'div');
+    stage.append(tipLine(doneLine(tie)), tied(tie, 'talk-knot art-rock'), note());
     return stage;
+  }
+
+  const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
+
+  function result(answers, tie, controls) {
+    const [mine, yours] = tie.split('-');
+    const basis = resultBasis(when, 'friend'), half = halfOrMore(paired);
+
+    // The thread, the two of them, and the answer. The threads do not move here.
+    const art = text('', 'talk-coworker__top', 'div');
+    const board = tied(tie, 'talk-knot'); board.className += ' talk-weave--result';
+    const scene = text('', 'talk-res__scene', 'div'); scene.setAttribute('data-talk-block', 'answer');
+    const faces = text('', 'talk-coworker__faces', 'span');
+    // They smile at half or more; the mock fixes no other face.
+    const face = half ? 'good' : undefined;
+    faces.append(...[0, 1].map(() => Mascot({ kind: 'block', size: 58, face }))); scene.appendChild(faces);
+    // The drawn answer belongs to an elements day and a pair who each hold half or more.
+    if (basis === 'elements' && half && say('result.head') && say('result.big')) {
+      const answer = text('', '', 'div'); answer.append(text(say('result.head'), '', 'small'), text(say('result.big'), '', 'h3'));
+      scene.appendChild(answer);
+    }
+    art.append(board, scene);
+
+    const stack = text('', 'talk-coworker__stack', 'div');
+    stack.append(...pairCharts({ say, paired, labels, basis, when }));
+    // Each sentence below is drawn for one knot or relation and shows only with it.
+    const boxes = duo([[mine === 'work' && say('result.duo.mine.title'), say('result.duo.mine')],
+      [yours === 'talk' && say('result.duo.ask.title'), say('result.duo.ask')]]);
+    const together = boxes && resultSection(say('result.duo.title'), [boxes]);
+    if (together) stack.appendChild(together);
+
+    const boss = answers.rel === 'boss';
+    const job = boss && yours === 'talk' ? say('result.todo.job') : null;
+    const lines = keys => keys.map(([shown, key]) => (shown ? say(key) : null)).filter(Boolean);
+    const read = lines([[mine === 'work', 'result.fold.read.mine'], [boss && yours === 'talk', 'result.fold.read.boss']]);
+    const tips = [lines([[true, 'result.fold.do'], [boss, 'result.fold.do.boss']]).join(' ')];
+    const card = workResultCard({ say, day: null, whyFirst: basis === 'elements', art, topic: stack,
+      todo: { title: say('result.todo.title'), tag: say('result.todo.tag'), job },
+      fold: { title: say(read.length ? 'result.fold.read.title' : 'result.fold.do.title'), lines: read.length ? [read.join(' ')] : tips } });
+    if (read.length) {
+      // The second drawn title of the fold goes under the first.
+      const fold = [...card.children].find(node => node.className.includes('talk-res__fold'));
+      const more = resultSection(say('result.fold.do.title'), [text(tips[0])]);
+      if (fold && more) fold.children[1].appendChild(more);
+    }
+    addCopy(card, say('result.todo.button'), job);
+    addAgain(card, frame.again, controls?.again);
+    return { node: card };
   }
 
   const level = value => copy(`diff.${value}`);
@@ -194,8 +261,9 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pack
         say: level, reply: value => copy(`diff.reply.${diffBand(value)}`) },
     ],
     tool: { values: TIES, question: copy('tool.question'), auto: () => AUTO_TIE, mount, picked },
+    result: paired && labels ? result : undefined,
   };
   const root = mountTalk({ body, play, frame, when, self, face: pairId === null ? 'work' : 'couple', pairId, onBack });
-  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  if (root) { const style = document.createElement('style'); style.textContent = STYLES + PAIR_STYLES + CHART_STYLES; root.appendChild(style); }
   return root;
 }

@@ -20,7 +20,13 @@ class Node extends FakeNode {
   appendChild(child) { child.remove?.(); return super.appendChild(child); }
   append(...children) { for (const child of children) this.appendChild(child); }
   matches(selector) { return selector.startsWith('.') ? this.className.split(' ').includes(selector.slice(1)) : this.tag === selector; }
-  querySelector(selector) { return walk(this).slice(1).find(node => node.matches?.(selector)) || null; }
+  querySelector(selector) {
+    if (selector === '[data-talk-block="answer"] h3') {
+      const block = walk(this).find(node => node.getAttribute('data-talk-block') === 'answer');
+      return block?.querySelector('h3') || null;
+    }
+    return walk(this).slice(1).find(node => node.matches?.(selector)) || null;
+  }
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
@@ -67,6 +73,8 @@ test('with the school words and the chart pack the cracked cookie leads to the r
   press(root, 'toolSkip');
   await settle(1400, t);
   press(root, 'meaning');
+  const answer = walk(root).find(node => node.getAttribute('data-talk-block') === 'answer');
+  assert.equal(answer.getAttribute('tabindex'), '-1', 'no approved answer heading: the answer block takes the focus');
   assert.ok(walk(root).some(node => node.getAttribute('aria-label') === pack['result.art']));
   assert.ok(walk(root).some(node => node.getAttribute('data-talk-block') === 'page'));
   assert.ok(words(root).includes(pack['note.far.wait.0']));

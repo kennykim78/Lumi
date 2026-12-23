@@ -1,0 +1,46 @@
+// Parts of the company result mock (2026-12-24 00:40) that the shared card (workResultBlocks.js) does not
+// draw: the two boxes side by side and the copy button of the thing to say.
+import { t } from '../i18nClient.js';
+import { copyToClipboard } from './ActionMentCard.js';
+import { button, text } from './talkQuestions.js';
+
+export const PAIR_STYLES = `
+.talk-duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.talk-duo > div { min-width:0; padding:12px 10px; border:1px solid var(--v2-accent-line); border-radius:14px; background:var(--v2-accent-soft); }
+.talk-duo > div + div { background:var(--situation-work); border-color:var(--color-border-strong); }
+.talk-duo b { display:block; margin-bottom:4px; font-size:14px; }
+.talk-duo p { font-weight:500; }
+.talk-res__sec--todo .btn { width:100%; min-height:48px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
+/* The page's side gutter is 14px in the mock; the app screen's is 24px. */
+[data-talk-play="collab"] .talk-res, [data-talk-play="coworker"] .talk-res { margin-inline:-10px; }
+/* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */
+[data-talk-play="collab"] .talk-res__scene h3:focus, [data-talk-play="coworker"] .talk-res__scene h3:focus { outline:none; }
+`;
+
+/** Two titled boxes; a box without both its title and line is left out, and with none there is no grid. */
+export function duo(sides) {
+  const kept = sides.filter(([title, line]) => title && line);
+  if (!kept.length) return null;
+  const grid = text('', 'talk-duo', 'div');
+  for (const [title, line] of kept) {
+    const side = text('', '', 'div');
+    side.append(text(title, '', 'b'), text(line)); grid.appendChild(side);
+  }
+  return grid;
+}
+
+/** "Read again" at the foot of the card, with the frame's wording. A result kept in the chat log has none. */
+export function addAgain(card, label, press) {
+  if (label && press) card.appendChild(button(label, press, 'again'));
+}
+
+/** Puts the copy button under the thing to say. What is copied is the line without its 「」 marks. */
+export function addCopy(card, label, line) {
+  const todo = [...card.children].find(node => node.className.includes('talk-res__sec--todo'));
+  if (!todo || !label || !line) return;
+  const press = button(label, async () => {
+    const ok = await copyToClipboard(line.replace(/^「|」$/g, ''));
+    press.textContent = t(ok ? 'v2friendtalk.copied' : 'v2friendtalk.copyFailed');
+  }, 'copy', 'btn btn--line');
+  todo.appendChild(press);
+}

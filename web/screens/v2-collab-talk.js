@@ -1,5 +1,6 @@
 // Collaboration chat: how close the two are, what is in the way, then two dice are rolled and one is kept
-// (stage 6 mock 2026-12-23 22:03, diceTool). It ends at the kept die: the result screen is not approved.
+// (stage 6 mock 2026-12-23 22:03, diceTool). The result is the company card of the 2026-12-24 00:40 mock
+// (ui/workResultBlocks.js).
 // mountCollabTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/collab-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
@@ -7,6 +8,8 @@ import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
+import { PAIR_STYLES, duo, addCopy, addAgain } from '../ui/companyResultParts.js';
 import { WORRIES, FACES, nearness, faceKey, dayDice, collabPackReady } from '../collabTalk.js';
 
 // Dice and tray of the mock. The die faces follow the surface colour, as drawn.
@@ -28,6 +31,14 @@ const STYLES = `${ART_ROCK}
 .talk-dice__kept b { min-width:0; font-weight:600; font-size:17px; line-height:26px; }
 .talk-dice__kept .talk-die { width:78px; height:78px; }
 .talk-dice__kept .talk-die i { width:13px; height:13px; }
+.talk-dice__result { display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 0 10px; text-align:center; }
+.talk-dice__pair { display:flex; justify-content:center; align-items:center; gap:22px; }
+.talk-dice__pair .talk-die { width:72px; height:72px; padding:12px; border:0; border-radius:18px; background:linear-gradient(150deg,var(--v2-die-face),var(--v2-die-shade)); box-shadow:0 5px 0 var(--v2-die-edge); }
+.talk-dice__pair .talk-die:not([data-kept]) { opacity:.6; }
+.talk-dice__pair .talk-die[data-kept] { width:104px; height:104px; padding:18px; border-radius:26px; }
+.talk-dice__pair .talk-die i { width:10px; height:10px; background:var(--mascot-heart-ink); }
+.talk-dice__pair .talk-die[data-kept] i { width:14px; height:14px; }
+.talk-dice__result b { font-weight:600; }
 @media (max-width:300px) {
   .talk-dice__tray { gap:16px; }
   .talk-dice__kept { gap:12px; padding:0; }
@@ -124,6 +135,42 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
     return box;
   }
 
+  /** Both dice of the day with the kept one large, and its method under them. */
+  function resultArt(n) {
+    const art = text('', 'talk-dice__result', 'div'); art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face: method(n) }));
+    const pair = text('', 'talk-dice__pair', 'div');
+    for (const face of dice) {
+      const die = dieArt(face);
+      if (face !== n) { pair.appendChild(die); continue; }
+      die.setAttribute('data-kept', ''); pair.appendChild(rock(die));
+    }
+    art.append(pair, text(method(n), '', 'b'));
+    return art;
+  }
+
+  const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
+  let day;   // read once, when a result is first drawn
+
+  function result(answers, n, controls) {
+    day ??= workDay(person, when);
+    // The big answer, the two boxes and the thing to say are written for one worry and the die face that
+    // says to write the work down (the second one).
+    const share = answers.what === 'share', written = share && n === 1;
+    const words = (key, vars) => (written || !key.startsWith('result.answer.') ? say(key, vars) : null);
+    const sides = written && duo([[say('result.duo.mine.title'), say('result.duo.mine')], [say('result.duo.ask.title'), say('result.duo.ask')]]);
+    const fold = [written && say('result.fold.card'), share && answers.dist > 3 && say('result.fold.far')].filter(Boolean).join(' ');
+    const job = written ? say('result.todo.job') : null;
+    const card = workResultCard({ say: words, day, art: resultArt(n),
+      topic: sides ? resultSection(say('result.duo.title'), [sides]) : null,
+      todo: { title: say('result.todo.title'), tag: say('result.todo.tag'), job },
+      // The fold's title speaks of the line written on the die; the other line stands without it.
+      fold: { title: written ? say('result.fold.title') : false, lines: [fold || null] } });
+    addCopy(card, say('result.todo.button'), job);
+    addAgain(card, frame.again, controls?.again);
+    return { node: card };
+  }
+
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const play = {
     id: 'collab', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
@@ -136,9 +183,10 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
       { id: 'what', kind: 'row', question: copy('question.what'), again: copy('again.what'), options: options('what', WORRIES),
         say: value => copy(`what.${value}.say`), reply: value => copy(`what.${value}.reply`) },
     ],
-    tool: { values: FACES, question: copy('tool.question'), auto: () => dice[0], mount, picked, art: picked },
+    tool: { values: FACES, question: copy('tool.question'), auto: () => dice[0], mount, picked, art: resultArt },
+    result,
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
-  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  if (root) { const style = document.createElement('style'); style.textContent = STYLES + PAIR_STYLES; root.appendChild(style); }
   return root;
 }

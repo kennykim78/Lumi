@@ -799,11 +799,11 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
         } else if (face === 'lover' && !room && flag('v2LoverTalk') === true && getLanguage() === 'ko') {
           const loading = line('t-body', t('common.loading'));
           steps.appendChild(loading);
-          Promise.all([loadLoverTalkPack(), loadFrameTalkPack()]).then(([loverPack, frame]) => {
+          Promise.all([loadLoverTalkPack(), loadFrameTalkPack(), loadFriendTalkPack('ko')]).then(([loverPack, frame, shared]) => {
             if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
             steps.removeChild(loading);
             const mounted = loverPack && frame
-              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame });
+              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame, tarot: tarotPack, labels, shared: shared || {} });
             if (!mounted) { onLegacy(); return; }
             /* The chat uses this screen's head row (back, title, tag) instead of drawing a second one. */
             const chip = head.querySelector?.('.v2-step__face-chip');
@@ -820,7 +820,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
             steps.removeChild(loading);
             const mounted = loaded && loaded.talkPack && loaded.frame && loaded.talk.mountCoworkerTalk(
-              { body: steps, person, when, pairId, pack: loaded.talkPack, frame: loaded.frame });
+              { body: steps, person, when, pairId, paired, labels, pack: loaded.talkPack, frame: loaded.frame });
             if (!mounted) { onLegacy(); return; }
             /* This screen's head row carries the drawn title and tag. */
             const chip = head.querySelector?.('.v2-step__face-chip');

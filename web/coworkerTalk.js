@@ -18,4 +18,9 @@ const PACK_KEYS = [
   ...KNOTS.map(knot => `tool.knot.${knot}`),
   ...['question', 'tip', 'mine', 'yours', 'knotMine', 'knotYours', 'note', 'next', 'first', 'done', 'skip'].map(key => `tool.${key}`),
 ];
+// The result's charts speak with the friend result's approved lines, so those are read, not copied.
+const CHART_KEY = /^(wheels|need|arrows|step|bars|numbers|star|join|element)\./;
+/** The chart lines of the friend packs (friend-talk, friend-result). */
+export const chartLines = (...packs) => Object.fromEntries(packs.flatMap(pack => Object.entries(pack || {})).filter(([key]) => CHART_KEY.test(key)));
+
 export const coworkerPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
