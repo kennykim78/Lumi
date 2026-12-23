@@ -884,6 +884,11 @@ let _roomCode = '';
  */
 let _roomProbed = false;
 
+/** The next pass-the-phone person is one past whoever the room already holds. */
+function setPassOrdinal(room, fallback = _passOrdinal) {
+  _passOrdinal = Array.isArray(room?.members) && !isError(room) ? Math.max(2, room.members.length + 1) : fallback;
+}
+
 /** 판이 끝나거나 폼을 떠날 때 — ★잔여 0. 테스트가 이 함수를 부른다. */
 export function resetPassState() {
   _passMode = 'code';
@@ -1038,7 +1043,7 @@ function renderForm(root, roomId) {
            *   돌려 쓰기에서 방금 넣은 사람은 **이 기기의 정체가 아니다.** 덮어쓰면
            *   재입장 dedup 이 **마지막 사람**을 이 기기로 착각한다(A3 계약 위반).
            *   ★그리고 그것이 「넣은 값이 안 남는다」의 저장소 쪽 실행이기도 하다. */
-          _passOrdinal += 1;
+          setPassOrdinal(await getRoom(res.roomId).catch(() => null), _passOrdinal + 1); // a repeated person adds nobody
           form.reset();                 // 화면에서 앞사람 값을 지운다
           renderForm(root, roomId);     // 순번 라벨 갱신(틀 값만 바뀐다)
           root.querySelector('[data-role="birth"]')?.focus({ preventScroll: true }); // the redraw dropped the focus reset() set
@@ -1239,6 +1244,7 @@ async function probeRoomThenRender(root, roomId) {
   /* ★두 사람 방 v2 → 19b 폼(v1 폼 0 · 같은 get 한 번 · 요청 수 그대로). */
   if (isV2Room(room)) return void renderV2Join(root, roomId, room);
   if (plan.spicy) _roomSpicy = true;
+  setPassOrdinal(room);
   _roomCode = room && !isError(room) && typeof room.code === 'string' ? room.code : '';
   renderForm(root, roomId);
 }
