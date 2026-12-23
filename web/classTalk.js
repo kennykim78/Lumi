@@ -15,5 +15,6 @@ const PACK_KEYS = [
   ...WAYS.flatMap(value => ['label', 'say', 'reply'].map(part => `way.${value}.${part}`)),
   ...PARTS.flatMap(n => [`part.${n}`, `line.${n}`]),
   ...['question', 'tip', 'cover', 'turning', 'stopped', 'skip'].map(key => `tool.${key}`),
+  'result.art',
 ];
 export const classPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
