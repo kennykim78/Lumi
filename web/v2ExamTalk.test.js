@@ -185,3 +185,28 @@ test('the pencil rolls out to the edge, comes back and settles on the side it wa
     assert.ok(at.length >= 199 && at.length <= 202, `${id}: 1150 + 620 + 220 ms, got ${at.length} frames`);
   }
 });
+
+// The approved exam page (mock 2026-12-24 00:40 result-school).
+const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+const page = () => mountExamTalk({ body: new Node('div'), person, when, daily, pack, frame, shared, chartPack });
+const markup = root => walk(root).map(node => node.innerHTML || '').join('');
+
+test('the page has no time chart; the drawn case shows the study steps, the tag and the fold', async () => {
+  await env(); const root = page(); press(root, 'memo', 'tomorrow'); slide(root, 3); press(root, 'left', 'meaning');
+  assert.deepEqual(blocks(root), ['answer', 'basis', 'week', 'page', 'why', 'todo']);
+  const seen = words(root);
+  for (const row of daily.timeline) assert.ok(!seen.includes(rawPack['slot.score'].replace('{score}', row.score)));
+  assert.ok(!seen.includes(rawPack['head.why']));
+  for (const step of [1, 2, 3]) assert.ok(markup(root).includes(pack[`prep.${step}.text`]), String(step));
+  for (const key of ['answer.near', 'todo.tomorrow', 'word.mid', 'rest.other']) assert.ok(seen.includes(pack[examKey(key, when)]), key);
+  for (const key of ['prep.tag', 'fixed', 'head.use', 'head.word', 'head.todo']) assert.ok(seen.includes(pack[key]), key);
+  assert.doesNotMatch(seen + markup(root), /\{\w+\}|undefined/);
+});
+
+test('days and subjects the mock does not draw get no study steps and no tag', async () => {
+  for (const [kind, day] of [['memo', 'today'], ['solve', 'tomorrow']]) {
+    await env(); const root = page(); press(root, kind, day); slide(root, 3); press(root, 'left', 'meaning');
+    assert.deepEqual(blocks(root), ['answer', 'basis', 'week', 'why', 'todo']);
+    assert.ok(!words(root).includes(rawPack['prep.tag']));
+  }
+});

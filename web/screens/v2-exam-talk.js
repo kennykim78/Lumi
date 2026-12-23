@@ -4,6 +4,8 @@ import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, exam
 import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
+import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
+import { prepSteps } from '../ui/charts.js';
 
 const CALENDAR = 'M5 9h22v18H5ZM5 13h22M11 4v5M21 4v5';
 const DAY_ICONS = {
@@ -65,9 +67,11 @@ function styled(node) {
 /**
  * pack = content/ko/_talk/exam-talk.json · frame = content/ko/_talk/frame-talk.json
  * daily = generateDaily(person, when, fortunePack), the same numbers as the today screen.
+ * shared, chartPack: see web/schoolResult.js. With both, the result is the approved exam page (mock
+ * 2026-12-24 00:40 result-school); without them it stays the earlier list of blocks.
  * Returns null when no play is offered (vi, or an incomplete pack).
  */
-export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }) {
+export function mountExamTalk({ body, person, when, daily, pack, frame, shared, chartPack, onBack }) {
   if (!examPackReady(pack)) return null;
   const copy = (key, values = {}) => {
     if (typeof pack[key] !== 'string') throw new Error(`examTalk: missing sentence ${key}`);
@@ -169,7 +173,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     for (const type of ['pointerup', 'pointercancel']) desk.addEventListener(type, () => { startX = null; });
   }
 
-  function result(answers, n) {
+  function plainResult(answers, n) {
     const model = examModel(answers, daily);
     const name = faceName(n);
     const say = (key, values) => copy(examKey(key, when), values);
@@ -184,6 +188,35 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     return { why: model.why && copy(model.why), fixed: copy('fixed'), blocks };
   }
 
+  // The approved page: the parts of the school result, with this game's study steps, to-do and fold.
+  function pageResult(answers, n) {
+    const model = examModel(answers, daily);
+    const name = faceName(n);
+    const say = (key, values) => copy(examKey(key, when), values);
+    let page;
+    if (model.drawn) {
+      const steps = [1, 2, 3].map(step => ({ title: copy(`prep.${step}.title`), text: copy(`prep.${step}.text`) }));
+      const prep = text('', 'school-prep', 'div');
+      prep.innerHTML = prepSteps({ steps, ariaLabel: steps.map(step => step.title).join(', ') });
+      page = { title: '', parts: [prep] };
+    }
+    const out = schoolResult({ person, when, words: shared, chartPack, own: {
+      answer: say(model.answer), page, unchanged: copy('fixed'),
+      todo: { title: copy('head.todo'), tag: model.drawn ? copy('prep.tag') : '', job: say(model.todo, { face: name }) },
+      // Without a word about the worry, the rest line stays with the way the pencil showed.
+      method: { title: copy('head.use'), lines: [copy(howKey(model.kind, n)), !model.word && say(model.rest)] },
+    } });
+    // The mock's fold has a second card, about the worry.
+    const fold = out.blocks.at(-1).parts.find(node => node.className === 'school-fold');
+    if (fold && model.word) {
+      const card = text('', 'school-card', 'div');
+      card.append(text(copy('head.word'), '', 'h3'), text(say(model.word), 't-body'), text(say(model.rest), 't-body'));
+      fold.appendChild(card);
+    }
+    return out;
+  }
+
+  const designed = schoolWordsReady(shared) && !!chartPack;
   const opening = examModel({}, daily).opening;
   const days = value => copy(`day.${value}.said`);
   const play = {
@@ -209,7 +242,12 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
       },
     ],
     tool: { values: PICKS, question: copy('tool.question'), auto: () => examFace(person.birth, when), art, picked, mount: mountPencil },
-    result,
+    result: designed ? pageResult : plainResult,
   };
-  return mountTalk({ body, play, frame, when, self, onBack });
+  const root = mountTalk({ body, play, frame, when, self, onBack });
+  if (root && designed) {
+    const style = document.createElement('style'); style.textContent = schoolStyles(play.id);
+    root.appendChild(style);
+  }
+  return root;
 }
