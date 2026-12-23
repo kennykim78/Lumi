@@ -191,6 +191,11 @@ export function inspect(text, kind, lexicon) {
   return result.sort((a, b) => RULES.indexOf(a.rule) - RULES.indexOf(b.rule));
 }
 
+/** Exceptions recorded one by one: the same file, key, rule and whole text, nothing wider. */
+export function excused(exceptions, file, key, rule, text) {
+  return (exceptions ?? []).some((e) => e.file === file && e.key === key && e.rule === rule && e.text === text);
+}
+
 export function audit(documents, baseline, locks = loadLocks()) {
   validateBaseline(baseline);
   const errors = lockErrors(baseline, locks);
@@ -324,7 +329,9 @@ export function auditDocuments(documents, baseline, playMap) {
         if (scope.file === file && (scope.exact ? row.key === scope.keyPrefix : row.key.startsWith(scope.keyPrefix))) { strictMatches[i]++; return true; }
         return yes;
       }, false);
-      for (const hit of inspect(row.value, cls.kind, baseline.lexicon)) findings.push({ file, key: row.key, text: row.value, strict, ...hit });
+      for (const hit of inspect(row.value, cls.kind, baseline.lexicon)) {
+        if (!excused(baseline.exceptions, file, row.key, hit.rule, row.value)) findings.push({ file, key: row.key, text: row.value, strict, ...hit });
+      }
     }
   }
   for (const file of Object.keys(baseline.files)) if (!seenFiles.has(file)) errors.push({ file, error: '기준선 파일 누락' });
