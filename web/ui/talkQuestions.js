@@ -156,3 +156,77 @@ export function scoreBars(rows) {
   }
   return list;
 }
+
+// Slip jar and pencil of the approved mock (approved-mocks/2026-12-23_art-school.html).
+function shape(tag, attrs, fill, stroke) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  if (fill) node.setAttribute('fill', fill === 'none' ? fill : `var(--${fill})`);
+  if (stroke) node.setAttribute('stroke', `var(--${stroke})`);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+  return node;
+}
+
+// The mock's idle rocking; it stays still under reduced motion.
+export const ART_ROCK = `
+@keyframes art-rock { 0%,100% { rotate:-2.5deg; } 50% { rotate:2.5deg; } }
+@media (prefers-reduced-motion:no-preference) { .art-rock { animation:art-rock 4s ease-in-out infinite; } }
+`;
+
+// The eight rods as [x, y, height, tilt, fill, turn centre y].
+const RODS = [
+  [22, 37, 72, -4, 'light'], [58, 34, 72, -1, 'light'], [115, 27, 78, 1.5, 'light'], [40, 29, 78, -2],
+  [77, 25, 82, 0.5], [96, 31, 76, -0.5], [134, 35, 72, 2.5], [152, 39, 70, 4],
+];
+const JAR = 'M 23 86 H 167 A 18 18 0 0 1 185 104 V 181 A 54 54 0 0 1 131 235 H 59 A 54 54 0 0 1 5 181 V 104 A 18 18 0 0 1 23 86 Z';
+
+// mix(count) moves the rods after each shake; mix(0) is the drawing of the mock.
+export function slipJar(label) {
+  const svg = shape('svg', { viewBox: '0 0 190 236', 'aria-hidden': 'true', focusable: 'false', overflow: 'visible' });
+  const rods = RODS.map(([x, y, height, tilt, tone]) => svg.appendChild(shape('rect',
+    { x, y, width: 15, height, rx: 7.5, 'stroke-width': 1, transform: `rotate(${tilt} ${x + 7.5} 95)` },
+    tone ? 'talk-obj-wood-light' : 'talk-obj-wood', 'talk-obj-wood-deep')));
+  const slots = RODS.map(rod => rod[0]).sort((a, b) => a - b);
+  const mix = count => {
+    if (!count) return;
+    rods.forEach((rod, i) => {
+      const x = slots[(i * 3 + count * 5) % 8];
+      rod.setAttribute('x', String(x));
+      rod.setAttribute('transform', `translate(0 ${((i * 7 + count * 11) % 5) * -5 + 6}) rotate(${((i * 5 + count * 3) % 5 - 2) * 3} ${x + 7.5} 95)`);
+    });
+  };
+  const words = shape('text', { x: 95, y: 168, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 600 }, 'talk-obj-ink');
+  words.textContent = label;
+  for (const node of [
+    shape('path', { d: JAR }, 'talk-obj-sand'),
+    shape('path', { d: 'M 157 96 H 183 A 18 18 0 0 1 184.5 104 V 181 A 53.5 53.5 0 0 1 131 234.5 H 98 C 135 234 162 214 162 178 V 104 C 162 99 160 96 157 96 Z', 'fill-opacity': 0.45 }, 'talk-obj-wood-light'),
+    shape('path', { d: 'M 7 96 H 183 A 18 18 0 0 1 184.5 102 H 5.5 A 18 18 0 0 1 7 96 Z', 'fill-opacity': 0.3 }, 'talk-obj-wood-light'),
+    shape('path', { d: 'M 21 112 V 181 A 38 38 0 0 0 30 205', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-opacity': 0.85 }, 'none', 'talk-obj-glass'),
+    shape('path', { d: JAR, 'stroke-width': 1 }, 'none', 'talk-obj-line'),
+    shape('rect', { x: 0.5, y: 80, width: 189, height: 16, rx: 10, 'stroke-width': 1 }, 'talk-obj-sand', 'talk-obj-line'),
+    shape('rect', { x: 12, y: 84, width: 46, height: 5, rx: 2.5, 'fill-opacity': 0.85 }, 'talk-obj-glass'),
+    words,
+  ]) svg.appendChild(node);
+  return { svg, mix };
+}
+
+// The pencil seen from above, tip to the right; the face name is HTML text laid over the body by the caller.
+export function pencilDrawing() {
+  const svg = shape('svg', { viewBox: '0 0 320 58', 'aria-hidden': 'true', focusable: 'false', overflow: 'visible' });
+  const path = (d, fill, extra = {}) => shape('path', { d, ...extra }, fill);
+  const rect = (x, y, width, height, fill, extra = {}) => shape('rect', { x, y, width, height, ...extra }, fill);
+  for (const node of [
+    path('M 280 6 H 284 L 320 29 L 284 52 H 280 Z', 'talk-obj-tip'),
+    path('M 280 42 L 320 29 L 284 52 H 280 Z', 'talk-obj-wood', { 'fill-opacity': 0.3 }),
+    path('M 309 22 L 320 29 L 309 36 Q 307.5 29 309 22 Z', 'talk-obj-lead'),
+    path('M 30 6 H 284 Q 282 11 286 16 H 30 Z', 'talk-obj-pencil-light'),
+    path('M 30 16 H 286 Q 281 29 286 42 H 30 Z', 'talk-obj-pencil'),
+    path('M 30 42 H 286 Q 282 47 284 52 H 30 Z', 'talk-obj-pencil-dark'),
+    path('M 18 6 H 10 A 10 10 0 0 0 0 16 V 42 A 10 10 0 0 0 10 52 H 18 Z', 'mascot-moon-cheek'),
+    rect(4, 11, 10, 5, 'talk-obj-paper', { rx: 2.5, 'fill-opacity': 0.35 }),
+    rect(18, 6, 12, 46, 'talk-obj-metal'),
+    rect(18, 6, 12, 10, 'talk-obj-paper', { 'fill-opacity': 0.3 }),
+    rect(18, 42, 12, 10, 'talk-obj-ink', { 'fill-opacity': 0.12 }),
+    ...[22, 26].map(x => shape('line', { x1: x, y1: 9, x2: x, y2: 49, 'stroke-opacity': 0.22, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, null, 'talk-obj-ink')),
+  ]) svg.appendChild(node);
+  return svg;
+}

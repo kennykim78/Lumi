@@ -1,7 +1,7 @@
 // Presentation chat with the slip shaker, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
 import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';
-import { text, button, scoreBars, TALK_WOOD } from '../ui/talkQuestions.js';
+import { text, button, scoreBars, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 
 const WORRY_ICONS = {
@@ -17,30 +17,28 @@ const WHEN_ICONS = {
 };
 
 // Wood, jar and paper of the approved mock, mixed from existing tokens (TALK_WOOD); no new colours.
-const STYLES = `
-.talk-slip { ${TALK_WOOD} --talk-stick:linear-gradient(90deg, var(--talk-wood), var(--talk-wood-light) 50%, var(--talk-wood)); --talk-sand:var(--talk-obj-sand); }
+const STYLES = `${ART_ROCK}
+.talk-slip { ${TALK_WOOD} --talk-stick:linear-gradient(90deg, var(--talk-wood), var(--talk-wood-light) 50%, var(--talk-wood)); }
 .talk-slip__stage { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
 .talk-slip__stage > .btn { align-self:stretch; }
 .talk .talk-slip__jar { position:relative; width:190px; max-width:100%; height:236px; border:0; background:none; padding:0; touch-action:pan-y; }
-.talk-slip__body { position:absolute; left:0; right:0; bottom:0; height:150px; display:grid; place-items:center; border:1px solid var(--talk-line); border-radius:18px 18px 54px 54px; background:linear-gradient(100deg, var(--talk-sand), var(--talk-obj-glass) 38%, var(--talk-sand) 72%, var(--talk-line)); color:var(--talk-ink); font-weight:600; }
-.talk-slip__lip { position:absolute; left:-3px; right:-3px; bottom:140px; height:16px; border:1px solid var(--talk-line); border-radius:10px; background:var(--talk-sand); }
-.talk-slip__sticks { position:absolute; left:18px; right:18px; top:0; height:120px; }
-.talk-slip__sticks i { position:absolute; bottom:0; width:15px; height:96px; border:1px solid var(--talk-line); border-radius:7px 7px 0 0; background:var(--talk-stick); }
+.talk-slip__jar > span, .talk-slip__jar svg { display:block; width:100%; height:100%; }
 .talk-slip__dots { display:flex; gap:8px; }
 .talk-slip__dots i { width:12px; height:12px; border:2px solid var(--token-mid-fg); border-radius:50%; }
 .talk-slip__dots i[data-on="true"] { background:var(--token-mid-fg); }
 .talk-slip__risen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,3.5em),1fr)); gap:10px; width:100%; max-width:max(280px,17em); }
 .talk .talk-slip__stick { display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-height:176px; gap:8px; padding:12px 2px; border:1px solid var(--talk-line); border-radius:14px 14px 5px 5px; background:var(--talk-stick); color:var(--talk-ink); font-weight:600; font-variant-numeric:tabular-nums; }
 .talk-slip__stick span:first-child { font-size:24px; line-height:30px; font-weight:bolder; }
-.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:16px; width:100%; min-width:0; }
-.talk-slip__drawn { flex:none; min-width:46px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:17px; font-weight:600; }
-.talk-slip__paper { flex:0 1 200px; min-width:0; text-align:center; border:1px solid var(--talk-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--talk-ink); }
-.talk .talk-slip__paper p { display:grid; place-items:center; min-height:62px; padding:14px; font-size:17px; line-height:26px; font-weight:600; transform-origin:top; }
+.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-width:0; }
+.talk-slip__rock { flex:0 0 100px; width:100px; height:124px; }
+.talk-slip__rock svg { display:block; width:100%; height:100%; }
+.talk-slip__drawn { flex:none; min-width:38px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:15px; font-weight:600; }
+.talk-slip__paper { flex:1; min-width:0; text-align:center; border:1px solid var(--talk-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--talk-ink); }
+.talk .talk-slip__paper p { display:grid; place-items:center; min-height:62px; padding:10px 8px; font-size:15px; line-height:24px; font-weight:600; transform-origin:top; }
 .talk .talk-slip__paper p:first-child { min-height:44px; padding:8px; border-bottom:1px dashed var(--talk-line); font-size:14px; line-height:22px; }
 @media (max-width:300px) {
-  .talk-slip__art { gap:8px; }
-  .talk-slip__drawn { min-width:38px; font-size:15px; }
-  .talk .talk-slip__paper p { padding:10px; font-size:15px; line-height:24px; }
+  .talk-slip__art { gap:6px; }
+  .talk-slip__rock { flex-basis:64px; width:64px; height:80px; }
 }
 @keyframes talk-jar { 15% { transform:translateX(-14px) rotate(-8deg); } 35% { transform:translateX(13px) rotate(8deg); } 55% { transform:translateX(-9px) rotate(-6deg); } 75% { transform:translateX(7px) rotate(4deg); } }
 @keyframes talk-rise { from { opacity:0; transform:translateY(90px); } }
@@ -77,7 +75,8 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     slip.setAttribute('role', 'img'); slip.setAttribute('aria-label', `${copy('tool.art', { num: n })} ${copy(`slip.${n}.text`)}`);
     const paper = text('', 'talk-slip__paper', 'div');
     paper.append(text(copy('tool.paper', { num: n })), text(copy(`slip.${n}.text`)));
-    slip.append(text(copy('tool.stick', { num: n }), 'talk-slip__drawn', 'div'), paper);
+    const jar = text('', 'talk-slip__rock art-rock', 'div'); jar.appendChild(slipJar(copy('tool.jar')).svg);
+    slip.append(jar, text(copy('tool.stick', { num: n }), 'talk-slip__drawn', 'div'), paper);
     return slip;
   }
 
@@ -93,9 +92,8 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     const tip = text(copy('tool.shake.0')); tip.setAttribute('aria-live', 'polite');
     const jar = button('', () => { if (swiped) swiped = false; else shake(); }, 'jar', 'talk-slip__jar');
     jar.setAttribute('aria-label', copy('tool.shakeAria'));
-    const sticks = text('', 'talk-slip__sticks', 'span'); sticks.setAttribute('aria-hidden', 'true');
-    const rods = Array.from({ length: 8 }, () => sticks.appendChild(document.createElement('i')));
-    jar.append(sticks, text(copy('tool.jar'), 'talk-slip__body', 'span'), text('', 'talk-slip__lip', 'span'));
+    const drawing = slipJar(copy('tool.jar'));
+    const rocking = text('', 'art-rock', 'span'); rocking.appendChild(drawing.svg); jar.appendChild(rocking);
     const dots = text('', 'talk-slip__dots', 'div'); dots.setAttribute('aria-hidden', 'true');
     const marks = [0, 1, 2].map(() => dots.appendChild(document.createElement('i')));
     const skip = button(copy('tool.skip'), () => rise(), 'toolSkip');
@@ -103,14 +101,9 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     parent.appendChild(stage);
 
     let count = 0, startX = null, swiped = false;
-    const mix = () => rods.forEach((rod, i) => {
-      rod.style.left = `${((i * 3 + count * 5) % 8) * 12}%`;
-      rod.style.transform = `translateY(${((i * 7 + count * 11) % 5) * -5 + 6}px) rotate(${((i * 5 + count * 3) % 5 - 2) * 3}deg)`;
-    });
-    mix();
     function shake() {
       if (count >= 3) return;
-      count += 1; mix(); marks[count - 1].setAttribute('data-on', 'true');
+      count += 1; drawing.mix(count); marks[count - 1].setAttribute('data-on', 'true');
       jar.setAttribute('data-shaking', 'false'); void jar.offsetWidth; jar.setAttribute('data-shaking', 'true');
       if (!calm()) globalThis.navigator?.vibrate?.(30);
       tip.textContent = copy(`tool.shake.${count}`);
