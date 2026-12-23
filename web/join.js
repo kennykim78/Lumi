@@ -584,7 +584,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     else if (loadingNote) loadingNote.hidden = true; // Back before the board opened
   };
   // The browser may bring this page back from memory (Back): the poll stopped at pagehide must start again.
-  const onPageShow = (e) => { if (e.persisted && !boardOpen && moduleEl.isConnected) startGuestPoll(); };
+  const onPageShow = (e) => { if (e.persisted && !(boardOpen && latestRoom.openedAt) && moduleEl.isConnected) startGuestPoll(); };
   const teardown = () => {
     stopGuestPoll();
     if (typeof window === 'undefined') return;
@@ -617,6 +617,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
       // 방이 만료·삭제됨(resolve 된 종결 에러) → 무한 대기 막다른 길 방지:
       //   재입장 recall 정리 + 폴링 정지 + "방을 찾을 수 없어요/만료됐어요" 복구 화면.
       //   (일시적 네트워크 실패는 throw→onError→배너 재시도로 별도 처리 — 여기 도달 안 함.)
+      if (boardOpen && isRoomGone(room)) { stopGuestPoll(); return; } // keep the board already on screen
       if (isRoomGone(room)) {
         forgetMember(roomId);
         forgetActiveRoom();   // ★방이 사라졌다 — 다음 리로드가 죽은 방으로 안 데려가게(잔여 0)
@@ -632,9 +633,17 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
         renderJoinedRoom(root, roomId, room);
         return;
       }
+      // A board opened before the host's: keep reading until that opening, then draw it once with everyone.
+      if (boardOpen) {
+        if (!room.openedAt) return;
+        stopGuestPoll();
+        latestRoom = room;
+        if (boardKey() !== drawnBoardKey) openBoard(true);
+        return;
+      }
       hasRoster = true;
       latestRoom = room;
-      if (!boardOpen) renderWaiting();
+      renderWaiting();
       // Back ignores only an opening that had already happened: one that arrives later is followed once.
       if (leftBoard) {
         if (openedAtBack === null) openedAtBack = !!room.openedAt;
@@ -685,11 +694,11 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     if (active === document.body || moduleEl.contains(active)) focusHeading(boardSlot);
   };
 
-  async function openBoard() {
+  async function openBoard(redraw = false) {
     if (latestRoom.members.length < MIN_BOARD_MEMBERS) return;
     const unchanged = boardKey() === drawnBoardKey;
-    if (boardOpen || unchanged) { // same people: show the drawn board again, keeping card progress
-      if (!boardOpen) { boardOpen = true; stopGuestPoll(); connBanner.hide(); renderWaiting(); }
+    if (!redraw && (boardOpen || unchanged)) { // same people: show the drawn board again, keeping card progress
+      if (!boardOpen) { boardOpen = true; if (latestRoom.openedAt) stopGuestPoll(); connBanner.hide(); renderWaiting(); }
       moduleEl.hidden = true;
       boardSlot.hidden = false;
       shareSlot.hidden = false;
@@ -714,11 +723,11 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
     loadingNote = null;
     if (!boardSlot.isConnected || location.hash !== '#board') return;
     packFailed = pack.chemistry.length === 0;
-    if (packFailed) { showPackMissing(); return; }
+    if (packFailed) { if (!redraw) showPackMissing(); return; }
     boardSlot.replaceChildren();
     boardOpen = true;
-    stopGuestPoll(); // reveal 시 폴링 정지(로스터 확정).
-    connBanner.hide(); // nothing is read any more, so its retry could do nothing
+    if (latestRoom.openedAt) stopGuestPoll(); // the host has opened: the roster is settled
+    connBanner.hide();
     renderWaiting(); // 펄스 행 제거(waiting=false) · 로스터 확정 반영.
     /* ★0154 조건 1ⓑ — **전환이다.** 대기실을 아래에 남겨 두지 않는다(주소가 그 자리를 기억한다). */
     moduleEl.hidden = true;
