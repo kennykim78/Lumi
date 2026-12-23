@@ -17,9 +17,9 @@ const RADIUS = 36; // half the width of the pencil seen from above
 // Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.
 // The pencil and the desk are mixed from existing tokens; no new colours.
 const STYLES = `
-.talk-pencil { ${TALK_WOOD} --talk-body:var(--board-flip-confetti-yellow); --talk-body-light:color-mix(in srgb, var(--talk-body) 75%, var(--board-recital-ink)); --talk-body-dark:color-mix(in srgb, var(--talk-body) 50%, var(--token-mid-fg)); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--situation-work-border); --talk-lead:var(--board-recital-seg-todo); --talk-tip:color-mix(in srgb, var(--talk-wood) 75%, var(--board-recital-ink)); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }
+.talk-pencil { ${TALK_WOOD} --talk-body:var(--talk-obj-pencil); --talk-body-light:var(--talk-obj-pencil-light); --talk-body-dark:var(--talk-obj-pencil-dark); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--talk-obj-metal); --talk-lead:var(--talk-obj-lead); --talk-tip:var(--talk-obj-tip); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }
 .talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }
-.talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--talk-wood) 36%, var(--board-recital-ink)) 0 40px, color-mix(in srgb, var(--talk-wood) 54%, var(--board-recital-ink)) 40px 41px); }
+.talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, var(--talk-obj-desk) 0 40px, var(--talk-obj-desk-line) 40px 41px); }
 .talk-pencil__roller { position:absolute; top:1.125em; left:50%; width:0; height:14.125em; }
 .talk-pencil__shadow { position:absolute; top:.5em; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:13.125em; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }
 .talk-pencil__facet { position:absolute; top:0; height:14.125em; overflow:hidden; }
@@ -28,7 +28,7 @@ const STYLES = `
 .talk-pencil__facet i:nth-child(2) { top:1.25em; height:.875em; background:var(--talk-metal); }
 .talk-pencil__facet i:nth-child(3) { top:2.125em; height:9.25em; background:var(--talk-body); border-right:1px solid color-mix(in srgb, var(--talk-ink) 28%, transparent); }
 .talk-pencil__facet i:nth-child(4) { top:11.375em; height:2.75em; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }
-.talk-pencil__facet b { position:absolute; inset:0; background:var(--talk-ink); }
+.talk-pencil__facet b { position:absolute; inset:0; background:var(--talk-obj-shade); }
 .talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:2.125em; height:9.25em; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }
 .talk-pencil__dirs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr)); gap:8px; }
 .talk .talk-pencil__dirs .btn { padding-left:6px; padding-right:6px; }
@@ -100,13 +100,15 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
       });
     };
     draw(0);
-    return { desk, draw };
+    return { desk, draw, roller };
   }
 
-  function picked(face) {
+  // side: where the roll left the pencil (-1 left, 1 right); it stays there.
+  function picked(face, side = 0) {
     const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));
-    const { desk, draw } = pencilDesk();
+    const { desk, draw, roller } = pencilDesk();
     draw((360 - faceOf(face) * 60) % 360);
+    if (side) roller.style.left = `calc(50% ${side < 0 ? '-' : '+'} min(${2 * RADIUS}px, 50% - ${RADIUS + 8}px))`;
     stage.append(desk, text(copy('tool.stopped', { face: faceName(face) })));
     return stage;
   }
@@ -118,7 +120,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
     const dirs = text('', 'talk-pencil__dirs', 'div');
     dirs.append(button(copy('tool.left'), () => roll(-1), 'left', 'btn btn--primary'),
       button(copy('tool.right'), () => roll(1), 'right', 'btn btn--primary'));
-    const skip = button(copy('tool.skip'), () => onPick(examFace(person.birth, when)), 'toolSkip');
+    const skip = button(copy('tool.skip'), () => onPick(examFace(person.birth, when), -1), 'toolSkip');   // the mock skips by rolling left
     // Order of the approved mock: pencil, hint, the two buttons, skip.
     stage.append(desk, tip, dirs, skip);
     parent.appendChild(stage);
@@ -134,14 +136,14 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
       const target = (360 - faceOf(face) * 60) % 360 + 360 * direction;
       const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));
       const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };
-      if (calm() || typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face); return; }
+      if (calm() || typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face, direction); return; }
       tip.textContent = copy(direction < 0 ? 'tool.rollingLeft' : 'tool.rollingRight');
       let start = null;
       const step = now => {
         start ??= now;
         const done = Math.min(1, (now - start) / 1600), eased = 1 - (1 - done) ** 2.2;
         if (done < 1) { draw(target * eased, travel * eased); globalThis.requestAnimationFrame(step); return; }
-        stop(); setTimeout(() => onPick(face), 900);
+        stop(); setTimeout(() => onPick(face, direction), 900);
       };
       globalThis.requestAnimationFrame(step);
     }

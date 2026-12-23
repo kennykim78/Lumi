@@ -4,11 +4,11 @@
 import { Mascot } from './mascot.js';
 
 // Wood and ink of the slip jar and the pencil: objects, so they stay on light paper in the dark theme too.
-export const TALK_WOOD = `--talk-wood-deep:color-mix(in srgb, var(--token-mid-fg), var(--mascot-sun-body));
-  --talk-wood:color-mix(in srgb, var(--talk-wood-deep) 64%, var(--board-recital-ink));
-  --talk-wood-light:color-mix(in srgb, var(--talk-wood-deep) 32%, var(--board-recital-ink));
-  --talk-line:color-mix(in srgb, var(--token-mid-fg) 48%, var(--board-recital-ink));
-  --talk-ink:color-mix(in srgb, var(--mascot-sun-ink) 45%, var(--board-recital-seg-todo));`;
+export const TALK_WOOD = `--talk-wood-deep:var(--talk-obj-wood-deep);
+  --talk-wood:var(--talk-obj-wood);
+  --talk-wood-light:var(--talk-obj-wood-light);
+  --talk-line:var(--talk-obj-line);
+  --talk-ink:var(--talk-obj-ink);`;
 
 export const TALK_STYLES = `
 .talk { display:flex; flex-direction:column; gap:16px; min-width:0; color:var(--color-text); overflow-wrap:anywhere; word-break:keep-all; }
@@ -39,8 +39,8 @@ export const TALK_STYLES = `
 .talk__me { align-self:flex-end; max-width:90%; background:var(--color-surface-alt); }
 .talk__choice { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:13px 14px; text-align:left; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
 .talk [aria-pressed="true"] { outline:2px solid var(--color-primary); background:var(--color-surface-alt); }
-.talk__pics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6em),1fr)); gap:8px; }
-.talk__days { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5em),1fr)); gap:4px; }
+.talk__pics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.talk__days { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
 .talk__pics .talk__choice, .talk__days .talk__choice { align-items:center; text-align:center; padding:12px 4px; font-size:14px; }
 .talk__days .talk__choice { padding:12px 0; }
 .talk__icon { flex-shrink:0; fill:none; stroke:var(--color-primary); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }

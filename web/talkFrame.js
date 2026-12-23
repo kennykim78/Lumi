@@ -58,6 +58,8 @@ export function restoreTalkState(saved, play) {
   const state = { at, answers, pick, view, will: s.will === true };
   // Where "see now" was pressed after the last question: before the tool stopped, or after it.
   if (['tool', 'picked'].includes(s.cut)) state.cut = s.cut;
+  // Which side of the desk the rolled pencil stopped on (left -1, right 1).
+  if (s.side === -1 || s.side === 1) state.side = s.side;
   // Answers of the earlier rounds of "read again with another worry".
   // A long history keeps the first round (shown as the original conversation) and the latest five.
   // Every round after the first was opened by choosing a worry; a damaged one without it is dropped.
@@ -132,7 +134,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     bubble(log, cutAt ? cutAt.question : play.tool.question, speaker, true);
     if (cutAt || state.cut === 'tool') mine(log, t('v2friendtalk.seeNow'));
     else {
-      log.appendChild(play.tool.picked(state.pick));
+      log.appendChild(play.tool.picked(state.pick, state.side));
       mine(log, state.cut === 'picked' ? t('v2friendtalk.seeNow') : frame.meaning);
     }
     // Then every "another worry" turn, each after the result it followed.
@@ -176,9 +178,9 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     bubble(act, play.tool.question, speaker, true);
     if (state.pick === null) {
       // A roll or shake that ends after the screen was left must not overwrite what was saved since.
-      play.tool.mount(act, pick => { if (root.isConnected !== false && state.pick === null) update({ pick }); });
+      play.tool.mount(act, (pick, side) => { if (root.isConnected !== false && state.pick === null) update(side ? { pick, side } : { pick }); });
     } else {
-      act.append(play.tool.picked(state.pick), button(frame.meaning, () => update({ view: 'result' }), 'meaning', 'btn btn--primary'));
+      act.append(play.tool.picked(state.pick, state.side), button(frame.meaning, () => update({ view: 'result' }), 'meaning', 'btn btn--primary'));
     }
   }
   function again() {
@@ -206,6 +208,9 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
         tone = value; saveTalkTone(value);
         choices.forEach((other, i) => other.setAttribute('aria-pressed', String(TALK_TONES[i] === tone)));
         fill();
+        // As the mock: go to the answer block and focus its heading.
+        focusAnswer(blocks);
+        blocks.scrollIntoView?.({ block: 'start', behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
       }, `tone-${value}`, 'talk__choice');
       choice.setAttribute('aria-pressed', String(value === tone)); tones.appendChild(choice);
       return choice;
@@ -221,6 +226,11 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const again = button(frame.again, () => update({ view: 'again' }), 'again');
     act.append(will, again, text(model.fixed, 'talk__note'));
   }
+  function focusAnswer(box) {
+    const title = box.querySelector('[data-talk-block="answer"] h3');
+    if (title) { title.setAttribute('tabindex', '-1'); title.focus({ preventScroll: true }); }
+    return !!title;
+  }
   function paint(focus, motion = 'none') {
     root.setAttribute('data-talk-motion', motion); root.setAttribute('data-talk-view', state.view);
     log.textContent = ''; act.textContent = '';
@@ -235,6 +245,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const meaning = state.view === 'chat' ? act.querySelector('[data-talk-action="meaning"]') : null;
     const heading = act.querySelector('h3');
     const target = meaning || heading || act.querySelector('button') || bar.querySelector('h2');
+    // A result puts the focus on the answer heading, not on the tone question above it.
+    if (state.view === 'result' && focusAnswer(act)) { act.scrollIntoView?.({ block: 'start' }); return; }
     if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
     // The conversation stays above: bring the start of the result into view.
     if (state.view === 'result') { act.scrollIntoView?.({ block: 'start' }); return; }
