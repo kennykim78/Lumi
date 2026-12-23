@@ -53,7 +53,21 @@ test('Vietnamese screens get no play', async () => {
   assert.equal(mount(), null);
 });
 
-test('two questions, the back of the book, then the page stays and there is no result', async t => {
+test('with the school words and the chart pack the page leads to the result', async t => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  const root = mountClassTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+  press(root, 'sleepy', 'write');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  press(root, 'toolSkip');
+  await settle(40, t);
+  press(root, 'meaning');
+  assert.ok(walk(root).some(node => node.getAttribute('aria-label') === '책 가운데 표시를 골랐어요.'));
+  assert.ok(walk(root).some(node => node.getAttribute('data-talk-block') === 'page'));
+  assert.ok(words(root).includes(pack['line.1']));
+});
+
+test('two questions, the back of the book, then the page stays; without the result words it ends there', async t => {
   await env(); const root = mount();
   press(root, 'sleepy', 'write');
   assert.ok(words(root).includes(pack['care.sleepy.reply']));

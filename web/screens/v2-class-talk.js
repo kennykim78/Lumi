@@ -1,13 +1,18 @@
 // Class chat: two questions, then a book is opened at the front, middle or back and one underlined line
-// shows (stage 6 mock 2026-12-23 22:03, bookTool). It ends at the opened page: the result screen is not
-// approved yet.
-// mountClassTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
+// shows (stage 6 mock 2026-12-23 22:03, bookTool). The result (mock 2026-12-24 00:40 result-school) is
+// offered when the school words and the chart pack are both given; otherwise the chat ends at the page.
+// mountClassTalk({ body, person, when, daily, pack, frame, shared, chartPack, onBack }) -> root | null
 //   pack = content/ko/_talk/class-talk.json · frame = content/ko/_talk/frame-talk.json
+//   shared, chartPack: see web/schoolResult.js
+// Result sentences in pack that are not approved yet, each left out while missing: result.answer.<care>,
+// result.pageTitle, result.page.<part>, result.unchanged, result.todoTitle, result.todoTag,
+// result.todo.<care>, result.methodTitle, result.method.<care>, result.methodMore.
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting } from '../dayGreeting.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { CARES, WAYS, PARTS, AUTO_PART, LEAVES, classPackReady } from '../classTalk.js';
+import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
 
 // Book of the mock. The middle tab and the cover stay light in the dark theme, so their words use a fixed ink.
 const STYLES = `${ART_ROCK}
@@ -21,12 +26,16 @@ const STYLES = `${ART_ROCK}
 .talk-book__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-book { width:100%; max-width:330px; margin:0 auto; }
 .talk-book__tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0 14px; }
-.talk .talk-book__tabs button { padding:4px 2px; border:1px solid var(--color-border-strong); border-bottom:0; border-radius:12px 12px 0 0; font-weight:500; }
-.talk .talk-book__tabs button:nth-child(1) { background:var(--situation-date); }
-.talk .talk-book__tabs button:nth-child(2) { background:var(--talk-obj-sand); color:var(--talk-obj-lead); }
-.talk .talk-book__tabs button:nth-child(3) { background:var(--situation-work); }
+.talk .talk-book__tabs :is(button, span) { padding:4px 2px; border:1px solid var(--color-border-strong); border-bottom:0; border-radius:12px 12px 0 0; font-weight:500; }
+.talk .talk-book__tabs :is(button, span):nth-child(1) { background:var(--situation-date); }
+.talk .talk-book__tabs :is(button, span):nth-child(2) { background:var(--talk-obj-sand); color:var(--talk-obj-lead); }
+.talk .talk-book__tabs :is(button, span):nth-child(3) { background:var(--situation-work); }
 .talk .talk-book__tabs button:disabled { cursor:default; opacity:1; }
-.talk .talk-book__tabs button[aria-pressed="true"] { outline:2px solid var(--color-primary); outline-offset:-2px; }
+.talk .talk-book__tabs :is(button[aria-pressed="true"], span[data-on]) { outline:2px solid var(--color-primary); outline-offset:-2px; }
+.talk .talk-book__tabs span[data-on] { font-weight:700; }
+.talk .talk-book__tabs span { display:grid; place-items:center; min-height:44px; }
+.talk .talk__top .talk-book__cover { height:130px; }
+.talk .talk__block .talk-book__spread { height:180px; }
 .talk .talk-book__cover { display:grid; place-items:center; height:196px; border-left:16px solid var(--mascot-block-ink); border-radius:8px 14px 14px 8px; background:var(--mascot-block-body); box-shadow:0 5px 0 var(--color-surface), 0 6px 0 1px var(--color-border-strong); color:var(--talk-obj-lead); font-weight:600; }
 .talk-book__spread { position:relative; display:grid; grid-template-columns:1fr 1fr; height:196px; border:5px solid var(--mascot-block-body); border-radius:10px; background:var(--color-surface); perspective:900px; }
 .talk-book__page { min-width:0; padding:16px 12px; background:repeating-linear-gradient(180deg, transparent 0 21px, var(--color-border) 21px 22px) 0 14px / 100% 100%; }
@@ -38,7 +47,7 @@ const STYLES = `${ART_ROCK}
 .talk-book__leaf { position:absolute; top:0; left:50%; width:50%; height:100%; border:1px solid var(--color-border-strong); background:var(--color-surface-sunken); transform-origin:left; }
 @media (max-width:300px) {
   .talk-book__tabs { gap:5px; padding:0 6px; }
-  .talk .talk-book__tabs button { font-size:14px; }
+  .talk .talk-book__tabs :is(button, span) { font-size:14px; }
   .talk-book__page { padding-inline:8px; }
   .talk-book__line span { font-size:14px; line-height:24px; }
 }
@@ -54,7 +63,7 @@ const ICONS = {
   hard: 'M4 7c5-2 9-1 12 2 3-3 7-4 12-2v18c-5-2-9-1-12 2-3-3-7-4-12-2ZM16 9v18',
 };
 
-export function mountClassTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
+export function mountClassTalk({ body, person = {}, when, daily, pack, frame, shared, chartPack, onBack = null }) {
   if (!classPackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -131,7 +140,37 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, on
     return stage;
   }
 
-  const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
+  /** The result's top picture: the closed book with the chosen tab marked. */
+  function cover(n) {
+    const tabs = text('', 'talk-book__tabs', 'div');
+    for (const i of PARTS) {
+      const tab = text(copy(`part.${i}`), '', 'span');
+      if (i === n) tab.setAttribute('data-on', '');
+      tabs.appendChild(tab);
+    }
+    const art = text('', 'talk-book', 'div');
+    art.setAttribute('role', 'img'); art.setAttribute('aria-label', copy('result.art', { part: copy(`part.${n}`) }));
+    art.append(tabs, text(copy('tool.cover'), 'talk-book__cover', 'div'));
+    return art;
+  }
+
+  // Result sentences not approved yet are absent from the pack: read them only when present.
+  const unapproved = key => Object.hasOwn(pack, key) ? pack[key] : undefined;
+
+  /** This game's own parts of the shared school result. */
+  function own(care, n) {
+    const page = [spread(n, false)];
+    if (unapproved(`result.page.${n}`)) page.push(text(unapproved(`result.page.${n}`), 't-body'));
+    return {
+      answer: unapproved(`result.answer.${care}`),
+      page: { title: unapproved('result.pageTitle'), parts: page },
+      unchanged: unapproved('result.unchanged'),
+      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${care}`) },
+      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${care}`), unapproved('result.methodMore')] },
+    };
+  }
+
+  const options = (step, values) =>values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const lines = step => ({ say: value => copy(`${step}.${value}.say`), reply: value => copy(`${step}.${value}.reply`) });
   const play = {
     id: 'class', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
@@ -143,7 +182,16 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, on
     ],
     tool: { values: PARTS, question: copy('tool.question'), auto: () => AUTO_PART, mount, picked },
   };
+  const hasResult = schoolWordsReady(shared) && !!chartPack;
+  if (hasResult) {
+    play.tool.art = cover;
+    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, n) });
+  }
   const root = mountTalk({ body, play, frame, when, self, onBack });
-  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  if (root) {
+    const style = document.createElement('style');
+    style.textContent = hasResult ? STYLES + schoolStyles(play.id) : STYLES;
+    root.appendChild(style);
+  }
   return root;
 }

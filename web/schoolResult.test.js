@@ -1,0 +1,82 @@
+// The shared school result on a small DOM stand-in. Layout and motion are not checked here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { FakeNode, walk } from './boardQueueHarness.js';
+import { initI18n } from './i18nClient.js';
+import { orderBlocks } from './talkFrame.js';
+import { resultBasis } from './resultBasis.js';
+import { schoolResult, schoolWordsReady, schoolStyles, bagFace } from './schoolResult.js';
+
+class Node extends FakeNode {
+  append(...children) { for (const child of children) this.appendChild(child); }
+}
+const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const words = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+// The mock's person and day.
+const person = { birth: '1988-07-02', nickname: '민지' }, when = '2026-12-26';
+
+async function env() {
+  installEnv();
+  document.createElement = tag => new Node(tag);
+  await initI18n('ko');
+}
+const block = (model, k) => model.blocks.find(row => row.k === k);
+const all = row => row.parts.flatMap(part => walk(part));
+const said = row => all(row).map(node => node._text).join('\n');
+const html = row => all(row).map(node => node.innerHTML || '').join('');
+
+test('the school basis is the star day on the mock date', () => {
+  assert.equal(resultBasis(when, 'school'), 'star');
+});
+
+test('the face follows the sign of the saju value', () => {
+  assert.deepEqual([2, 0, -1, undefined].map(bagFace), ['good', 'normal', 'caution', 'normal']);
+});
+
+test('the words file is complete', () => {
+  assert.equal(schoolWordsReady(words), true);
+  assert.equal(schoolWordsReady({ ...words, 'why.label': '' }), false);
+});
+
+test('mock day with no result sentences: pictures and app sentences only, nothing made up', async () => {
+  await env();
+  const model = schoolResult({ person, when, words, chartPack, own: { page: { parts: [new Node('div')] } } });
+  assert.deepEqual(model.blocks.map(row => row.k), ['answer', 'basis', 'week', 'page']);
+  assert.equal(block(model, 'answer').title, '');
+  assert.ok(html(block(model, 'answer')).includes('aria-label="책가방 모양 학교 캐릭터"'));
+  assert.equal(block(model, 'basis').title, chartPack['chart.star.title']);
+  assert.ok(html(block(model, 'basis')).includes('게자리'));
+  assert.equal(block(model, 'week').title, chartPack['chart.week.title']);
+  assert.ok(said(block(model, 'week')).includes('27일'));
+});
+
+test('given sentences are drawn in the mock order, one to-do before the fold', async () => {
+  await env();
+  const own = {
+    answer: 'A', page: { title: 'P', parts: [new Node('div')] }, unchanged: 'U',
+    todo: { title: 'T', tag: 'G', job: 'J' }, method: { title: 'M', lines: ['L1', undefined, 'L2'] },
+  };
+  const model = schoolResult({ person, when, words: { ...words, 'why.star': 'W', 'zodiac.say': '{name} {animal}' }, chartPack, own });
+  assert.deepEqual(orderBlocks(model.blocks, 'gentle').map(row => row.k), ['answer', 'basis', 'week', 'page', 'why', 'todo', 'last']);
+  assert.equal(block(model, 'answer').title, words['answer.title']);
+  assert.ok(said(block(model, 'week')).includes('민지 용'));
+  assert.ok(said(block(model, 'why')).includes(words['unchanged.label']));
+  const [todo, fold] = block(model, 'todo').parts;
+  assert.equal(todo.className, 'school-todo');
+  assert.equal(fold.tag, 'details');
+  assert.deepEqual(walk(fold).map(node => node._text).filter(Boolean), ['나머지 풀이 펼쳐 보기', 'M', 'L1', 'L2']);
+});
+
+test('no birth date: no chart and no value-based face', async () => {
+  await env();
+  const model = schoolResult({ person: {}, when, words, chartPack });
+  assert.deepEqual(model.blocks.map(row => row.k), ['answer']);
+});
+
+test('shared styles are scoped to the game and stop with reduced motion', () => {
+  const css = schoolStyles('class');
+  assert.ok(css.includes('[data-talk-play="class"]'));
+  assert.ok(css.indexOf('animation:') > css.indexOf('prefers-reduced-motion:no-preference'));
+});

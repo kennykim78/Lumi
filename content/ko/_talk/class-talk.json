@@ -41,5 +41,6 @@
   "tool.cover": "오늘의 책",
   "tool.turning": "책장이 넘어가고 있어요.",
   "tool.stopped": "{part}에서 멈추었어요. 밑줄 친 문장이 보여요.",
-  "tool.skip": "책을 대신 펼쳐 주세요."
+  "tool.skip": "책을 대신 펼쳐 주세요.",
+  "result.art": "책 {part} 표시를 골랐어요."
 }

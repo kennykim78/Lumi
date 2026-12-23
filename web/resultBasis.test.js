@@ -13,6 +13,7 @@ test('resultBasis: five days go through the five bases in order, friend one ahea
   assert.deepEqual(days.map((d) => resultBasis(d, 'today')), [...RESULT_BASES]);
   assert.deepEqual(days.map((d) => resultBasis(d, 'friend')), [...RESULT_BASES.slice(1), 'saju']);
   assert.equal(resultBasis('2026-12-31', 'today'), 'saju');
+  assert.deepEqual(days.map((d) => resultBasis(d, 'school')), ['star', ...RESULT_BASES.slice(0, 4)]);
 });
 
 test('resultBasis: unknown relation or bad date throws', () => {

@@ -54,5 +54,7 @@
   "tool.picked": "{nth} 쿠키를 골랐어요. 쿠키를 눌러서 쪼개 주세요.",
   "tool.openAria": "{nth} 쿠키 쪼개기",
   "tool.out": "쿠키에서 쪽지가 나왔어요.",
-  "tool.noteAria": "쪼갠 쿠키와 쪽지, {note}"
+  "tool.noteAria": "쪼갠 쿠키와 쪽지, {note}",
+  "result.art": "쪼갠 쿠키",
+  "result.copy": "이 말을 복사할게요."
 }

@@ -59,7 +59,25 @@ test('Vietnamese screens get no play', async () => {
   assert.equal(mount(), null);
 });
 
-test('two questions, a start number, then the ladder stays with its job and there is no result', async t => {
+test('with the school words and the chart pack the ladder leads to the result', async t => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  const root = mountProjectTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+  press(root, 'late', 'time', 'ok');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  press(root, 'lane-0');
+  await settle(2600, t);
+  press(root, 'meaning');
+  const art = walk(root).find(node => node.getAttribute('aria-label') === '사다리에서 1번을 골랐어요.');
+  assert.ok(art);
+  assert.equal(walk(art).some(node => node.getAttribute('data-walked') === ''), false, 'the top picture has no way');
+  const page = walk(root).find(node => node.getAttribute('data-talk-block') === 'page');
+  assert.deepEqual(hit(page), [pack['box.late.3']]);
+  assert.ok(walk(page).some(node => node.getAttribute('data-walked') === ''));
+  assert.ok(words(page).includes('「파일 모으기」에 닿았어요.'));
+});
+
+test('two questions, a start number, then the ladder stays; without the result words it ends there', async t => {
   await env(); const root = mount();
   press(root, 'late', 'time');
   assert.equal(saved().answers.hard, undefined, 'a word in the blank is not an answer before OK');

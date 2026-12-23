@@ -1,14 +1,20 @@
 // School friend chat: distance, go or wait, then one of three fortune cookies is picked and cracked
-// (stage 6 mock 2026-12-23 22:03, cookieTool). It ends at the cracked cookie and its note: the result
-// screen is not approved yet.
-// mountSchoolmateTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
+// (stage 6 mock 2026-12-23 22:03, cookieTool). The result (mock 2026-12-24 00:40 result-school) is offered
+// when the school words and the chart pack are both given; otherwise the chat ends at the cracked cookie.
+// mountSchoolmateTalk({ body, person, when, daily, pack, frame, shared, chartPack, onBack }) -> root | null
 //   pack = content/ko/_talk/schoolmate-talk.json · frame = content/ko/_talk/frame-talk.json
+//   shared, chartPack: see web/schoolResult.js
+// Result sentences in pack that are not approved yet, each left out while missing: result.answer.<way>,
+// result.pageTitle, result.unchanged, result.todoTitle, result.todoTag, result.todo.<way>,
+// result.methodTitle, result.method.<way>, result.methodMore.
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { DIST, WAYS, COOKIES, AUTO_COOKIE, nearOf, noteKey, schoolmatePackReady } from '../schoolmateTalk.js';
+import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
+import { copyToClipboard } from '../ui/ActionMentCard.js';
 
 // Cookie and note of the mock. The paper stays light in the dark theme, so its words use a fixed ink.
 const STYLES = `${ART_ROCK}
@@ -25,6 +31,12 @@ const STYLES = `${ART_ROCK}
 .talk-ck[data-open] [data-half] { transform:translate(-4px,2px) rotate(-9deg); }
 .talk-ck__note { position:relative; width:100%; max-width:270px; margin:-14px auto 0; padding:12px; border:1px solid var(--talk-obj-line); border-radius:4px; background:var(--talk-obj-paper); color:var(--talk-obj-lead); text-align:center; font-weight:600; font-size:17px; }
 .talk .talk-ck__note { line-height:26px; }
+.talk-ck__result { width:180px; max-width:100%; margin:0 auto; }
+.talk-ck__result .talk-ck { max-width:180px; margin:0 auto; }
+.talk-ck__say { display:flex; align-items:flex-end; gap:10px; }
+.talk-ck__say .talk-ck { flex:0 0 66px; width:66px; margin:0; }
+.talk .talk-ck__say p { flex:1; min-width:0; padding:14px; border-radius:18px 18px 18px 4px; background:var(--situation-work); font-size:17px; font-weight:600; line-height:1.45; }
+.talk .talk__block .talk-ck__copy { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
 @media (prefers-reduced-motion:no-preference) {
   [data-talk-play="schoolmate"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
   .talk-ck [data-half] { transition:transform 460ms cubic-bezier(.3,.8,.3,1.1); }
@@ -43,29 +55,30 @@ function svg(tag, attrs) {
   for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
   return node;
 }
-function half() {
+// The result screen of the mock closes the outline of each half; the tool screens draw no middle edge.
+function half(closed = false) {
   const group = svg('g', { 'data-half': '' });
   const line = (d, tone, width, extra = {}) => svg('path', { d, fill: 'none', stroke: `var(--talk-obj-${tone})`, 'stroke-width': width, 'stroke-linecap': 'round', ...extra });
   group.append(
     svg('path', { d: `${HALF}Z`, fill: 'var(--talk-obj-wood)' }),
-    // The middle has no edge line, whole or cracked (the closed outline of the mock is its result screen only).
-    line(HALF, 'wood-deep', '2', { 'stroke-linejoin': 'round' }),
+    line(closed ? `${HALF}Z` : HALF,'wood-deep', '2', { 'stroke-linejoin': 'round' }),
     line('M46 21C28 25 16 37 13 54', 'wood-light', '5'),
     line('M60 55C57 46 51 40 43 38', 'wood-deep', '2', { opacity: '.6' }),
   );
   return group;
 }
-function cookie(open = false) {
-  const box = svg('svg', { class: 'talk-ck', viewBox: '0 0 120 84', 'aria-hidden': 'true', focusable: 'false' });
+function cookie(open = false, closed = false) {
+  // The result drawing has more room around the cracked halves.
+  const box = svg('svg', { class: 'talk-ck', viewBox: closed ? '-6 0 132 92' : '0 0 120 84', 'aria-hidden': 'true', focusable: 'false' });
   if (open) box.setAttribute('data-open', '');
   const mirror = svg('g', { transform: 'translate(120 0) scale(-1 1)' });
-  mirror.appendChild(half());
-  box.append(half(), mirror);
+  mirror.appendChild(half(closed));
+  box.append(half(closed), mirror);
   return box;
 }
 const rocking = art => { const box = text('', 'art-rock', 'span'); box.setAttribute('aria-hidden', 'true'); box.appendChild(art); return box; };
 
-export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
+export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, frame, shared, chartPack, onBack = null }) {
   if (!schoolmatePackReady(pack)) return null;
   const self = person.birth ? stampOf(person, person.cal) : selfStamp();
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
@@ -133,6 +146,34 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
     return stage;
   }
 
+  /** The result's top picture: the cracked cookie. */
+  function cracked() {
+    const art = text('', 'talk-ck__result', 'div');
+    art.setAttribute('role', 'img'); art.setAttribute('aria-label', copy('result.art'));
+    art.appendChild(rocking(cookie(true, true)));
+    return art;
+  }
+
+  // Result sentences not approved yet are absent from the pack: read them only when present.
+  const unapproved = key => Object.hasOwn(pack, key) ? pack[key] : undefined;
+
+  /** This game's own parts of the shared school result: the note said by the cookie, and its copy button. */
+  function own(answers, n) {
+    const line = copy(noteKey(answers.dist, answers.go, n));
+    const say = text('', 'talk-ck__say', 'div');
+    say.append(cookie(true, true), text(line, ''));
+    const keep = button(copy('result.copy'), async () => {
+      await copyToClipboard(line); // a failed copy is silent: the note stays on screen
+    }, 'copyNote', 'talk-ck__copy');
+    return {
+      answer: unapproved(`result.answer.${answers.go}`),
+      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },
+      unchanged: unapproved('result.unchanged'),
+      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },
+      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },
+    };
+  }
+
   const level = value => copy(`dist.level.${value}`);
   const play = {
     id: 'schoolmate', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
@@ -147,7 +188,16 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
     ],
     tool: { values: COOKIES, question: copy('tool.question'), auto: () => AUTO_COOKIE, mount, picked },
   };
+  const hasResult = schoolWordsReady(shared) && !!chartPack;
+  if (hasResult) {
+    play.tool.art = cracked;
+    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers, n) });
+  }
   const root = mountTalk({ body, play, frame, when, self, onBack });
-  if (root) { const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style); }
+  if (root) {
+    const style = document.createElement('style');
+    style.textContent = hasResult ? STYLES + schoolStyles(play.id) : STYLES;
+    root.appendChild(style);
+  }
   return root;
 }

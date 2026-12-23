@@ -407,14 +407,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     elements: (data, title) => data.counts ? elementWheel({ counts: data.counts, ariaLabel: title,
       labels: Object.fromEntries(ELEMENT_IDS.map(id => [id, t(`element.${id}`)])) }) : '',
     numbers: (data, title) => has('chart.numbers.mark')
-      ? nineCells({ people: [{ value: data.number, label: copy('chart.numbers.mark') }], ariaLabel: title }) : '',
+      ? nineCells({ people: [{ value: data.number, label: copy('chart.numbers.mark') }], ariaLabel: `${title}. ${copy('chart.numbers.mark')} ${data.number}` }) : '',
     star: (data, title) => {
       const names = words(STAR_IDS.map(id => `chart.star.${id}`));
-      return names ? starCells({ names: Object.fromEntries(STAR_IDS.map((id, i) => [id, names[i]])), ariaLabel: title,
+      return names ? starCells({ names: Object.fromEntries(STAR_IDS.map((id, i) => [id, names[i]])), ariaLabel: `${title}. ${t(`sign.${data.sign}`)}`,
         marks: [{ element: data.signElement, lines: [t(`sign.${data.sign}`)] }] }) : '';
     },
     monthYear: span,
-    week: (data, title) => dayColumns({ ariaLabel: title, days: data.week.map(({ date, value, weekday }, i) => ({
+    week: (data, title) => dayColumns({ ariaLabel: `${title}. ${data.week.filter(d => Number.isFinite(d.value))
+      .map(({ date, value }) => `${t('datePaging.date', { month: Number(date.slice(5, 7)), day: Number(date.slice(8)) })} ${signed(value)}`).join(', ')}`, days: data.week.map(({ date, value, weekday }, i) => ({
       value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,
       day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),
     })) }),

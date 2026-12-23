@@ -31,5 +31,6 @@ const PACK_KEYS = [
   ...STAGES.flatMap(value => [...['label', 'say', 'reply'].map(part => `stage.${value}.${part}`), ...boxKeys(value)]),
   ...HARDS.flatMap(value => [`hard.${value}.label`, `hard.${value}.reply`]),
   ...['question', 'tip', 'startAria', 'cover', 'skip', 'walking', 'done'].map(key => `tool.${key}`),
+  'result.art',
 ];
 export const projectPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
