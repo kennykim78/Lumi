@@ -97,7 +97,9 @@ test('SA2 ★묶음은 position:fixed(흐름 자리 0) ∧ 호스트 여백을 �
   assert.equal(dock[0].decl.position, 'fixed');
   assert.equal(dock[0].decl.bottom, '0');
   const hostLike = cssRules(BASE).concat(cssRules(COUPLE)).filter((r) => /\.onboarding-profile\b/.test(r.sel) && (r.decl['padding-bottom'] || r.decl.padding));
-  assert.equal(hostLike.length, 1, `.onboarding-profile 아래 여백 선언 규칙 ${hostLike.length}/1 — ${hostLike.map((r) => r.sel).join(' | ')}`);
+  // Kenny 12/23 (frozen page): only the later form carries the link inside the dock, with its own taller padding.
+  assert.deepEqual(hostLike.map((r) => r.sel), ['.onboarding-profile:has(.onb-dock)', '.onboarding-profile:has(.onb-dock > a)']);
+  assert.equal(px(/^calc\((\d+px) /.exec(hostLike[1].decl['padding-bottom'])[1]), 180);
   const app = stripComments(rd('web/app.js'), 'app.js');
   const i = app.indexOf("el('section', 'onboarding-profile");
   assert.ok(i > 0, '호스트 section.onboarding-profile 생성 줄');
@@ -112,7 +114,8 @@ test('SA2 ★묶음은 position:fixed(흐름 자리 0) ∧ 호스트 여백을 �
   const dockOpen = onb.indexOf('class="onb-dock"');
   assert.ok(dockOpen > 0, '묶음 마크업');
   assert.ok(!onb.slice(dockOpen).includes('legal/privacy'), '개인정보처리방침 링크는 묶음 안에 없다');
-  note(`# SA2 position:fixed 1/1 · 호스트 여백 선언 ${hostLike.length}/1 · 링크 순서 모듈 ${iMod} < 링크 ${iPriv}`);
+  assert.ok(app.includes('if (edit) moduleEl.querySelector(\'[data-role="dock"]\').appendChild(privacy);'), 'only the later form moves the link into the dock');
+  note(`# SA2 position:fixed 1/1 · 호스트 여백 선언 ${hostLike.length}/2 · 링크 순서 모듈 ${iMod} < 링크 ${iPriv}`);
 });
 
 /* ──────────────── SB — ② 묶음 바탕 = --color-bg ──────────────── */

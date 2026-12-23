@@ -8752,6 +8752,8 @@ function renderOnboardingProfile(root, minAge, onDone, edit = null) {
     },
     { onStart, onLater: () => { location.hash = '#/'; } }
   );
+  // The later form ends with the privacy link, below its two buttons (frozen reference page).
+  if (edit) moduleEl.querySelector('[data-role="dock"]').appendChild(privacy);
 
   root.replaceChildren(wrap);
 }

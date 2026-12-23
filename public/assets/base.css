@@ -596,6 +596,10 @@ svg {
 html:has(.onboarding-profile .onb-dock) {
   scroll-padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
+/* The later birth form carries the privacy link inside the dock, so the dock is one row taller. */
+.onboarding-profile:has(.onb-dock > a) {
+  padding-bottom: calc(180px + env(safe-area-inset-bottom));
+}
 body:has([data-birth-later]) .tabbar {
   display: none;
 }

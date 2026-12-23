@@ -179,14 +179,14 @@ const STYLES = `
 .v2-talk__chart { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .v2-talk__slot { display:flex; flex-direction:column; gap:4px; min-width:0; text-align:center; font-size:13px; }
 .v2-talk__slot p { line-height:1.35; }
-.v2-talk__empty { display:block; height:64px; border:1.5px dashed var(--mascot-moon-body); border-radius:10px; background:transparent; }
-.v2-talk .v2-talk__invite { display:flex; flex-direction:column; gap:10px; background:var(--situation-bored); }
+.v2-talk .v2-talk__invite { display:flex; flex-direction:column; gap:10px; }
 .v2-talk__add-birth { display:flex; align-items:center; justify-content:center; min-height:50px; text-decoration:none; }
 .v2-talk__fine { text-align:center; color:var(--color-text-muted); font-size:13px; }
 .v2-talk__bar-track { height:100px; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--color-border); }
 .v2-talk__bar-fill { display:block; width:30px; max-width:100%; border-radius:8px 8px 0 0; background:var(--color-primary); opacity:.35; }
 .v2-talk__slot[data-best="true"] .v2-talk__bar-fill { opacity:1; }
 .v2-talk__slot[data-chosen="true"] .v2-talk__bar-fill { outline:2px solid var(--color-accent-warm); outline-offset:1px; }
+.v2-talk__slot .v2-talk__bar-fill--blank { box-sizing:border-box; height:64%; border:2px dashed var(--color-border-strong); border-bottom:0; background:transparent; opacity:1; }
 .v2-talk .v2-talk__home { align-self:center; display:flex; align-items:center; color:var(--color-text-muted); }
 `;
 
@@ -369,7 +369,9 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const row = line('', 'v2-talk__chart', 'div');
     for (const item of daily.timeline) {
       const column = line('', 'v2-talk__slot', 'div');
-      column.appendChild(line('', 'v2-talk__empty', 'span')); column.appendChild(line(slotName(item.slot)));
+      const track = line('', 'v2-talk__bar-track', 'div'); track.setAttribute('aria-hidden', 'true');
+      track.appendChild(line('', 'v2-talk__bar-fill v2-talk__bar-fill--blank', 'span'));
+      column.appendChild(track); column.appendChild(line(slotName(item.slot)));
       row.appendChild(column);
     }
     parent.appendChild(row);
