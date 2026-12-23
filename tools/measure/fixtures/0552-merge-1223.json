@@ -1,0 +1,552 @@
+{
+ "rows": {
+  "content/ko/_play/lobby.json": {
+   "before": "8c84defb7708e0e0ce639165016c89aff2ac707a63abb9bac8a4a48d5c318ddb",
+   "after": "f74016896616bf5bfc294a05a94801ecc3a3a8cd5e249fbbaf9d261b16e401b4",
+   "reverse": [
+    [
+     "  ] },\n  \"sentence\": { \"next\": 14, \"items\": [\n   {\"n\":11,\"key\":\"who.tap\",\"text\":\"{min}명부터 {max}명까지 할 수 있어요.\\n앉은 순서대로 눌러 주세요.\"},\n   {\"n\":12,\"key\":\"who.full\",\"text\":\"다\\u00a0찼어요.\\u00a0바꾸고\\u00a0싶으면 고른\\u00a0사람을\\u00a0눌러\\u00a0빼\\u00a0주세요.\"},\n   {\"n\":13,\"key\":\"who.drop\",\"text\":\"{min}명부터 {max}명까지 할 수 있어요.\\n쉴 사람을 눌러 빼 주세요.\"},\n   {\"n\":1,\"key\":\"list.head\",\"text\":\"어떤 놀이를 할까요?\"},\n",
+     "  ] },\n  \"sentence\": { \"next\": 11, \"items\": [\n   {\"n\":1,\"key\":\"list.head\",\"text\":\"어떤 놀이를 할까요?\"},\n"
+    ],
+    [
+     "   {\"n\":36,\"key\":\"line.decide\",\"text\":\"다음에 뭐 할까요?\"},\n   {\"n\":37,\"key\":\"enter\",\"text\":\"놀이를 고를게요!\"},\n   {\"n\":38,\"key\":\"who.head\",\"text\":\"누가 할까요?\"},\n   {\"n\":39,\"key\":\"who.go\",\"text\":\"이 {n}명으로 할게요\"},\n   {\"n\":40,\"key\":\"who.more\",\"text\":\"{n}명을 더 골라 주세요\"},\n   {\"n\":41,\"key\":\"who.less\",\"text\":\"{n}명을 빼 주세요\"},\n   {\"n\":42,\"key\":\"who.tag\",\"text\":\"{max}명 가운데 {n}명을 골랐어요\"}\n  ] },\n",
+     "   {\"n\":36,\"key\":\"line.decide\",\"text\":\"다음에 뭐 할까요?\"},\n   {\"n\":37,\"key\":\"enter\",\"text\":\"놀이를 고를게요!\"}\n  ] },\n"
+    ],
+    [
+     " \"buckets\": {\n  \"label\": { \"next\": 43, \"items\": [\n   {\"n\":1,\"key\":\"back\",\"text\":\"뒤로 가기\"},\n",
+     " \"buckets\": {\n  \"label\": { \"next\": 38, \"items\": [\n   {\"n\":1,\"key\":\"back\",\"text\":\"뒤로 가기\"},\n"
+    ]
+   ]
+  },
+  "content/ko/_talk/friend-talk.json": {
+   "before": "67cb954b0fd4f74a338f6f0f8951cc9644c5936c915c1b21167e5e089e809591",
+   "after": "86df54c898972aa1b67c5f0039f86e69248d5aa89f4ebae48c25b561123c4593",
+   "reverse": [
+    [
+     "  \"resultIntro\": \"좋아요. 지금까지 나눈 이야기로 결과를 정리했어요.\",\n  \"keptMine\": \"「{job}」를 남길게요\",\n  \"head.aToB\": \"내가 {name}님에게 주는 느낌이에요.\",\n",
+     "  \"resultIntro\": \"좋아요. 지금까지 나눈 이야기로 결과를 정리했어요.\",\n  \"keptMine\": \"제가 남긴 일은 「{job}」예요.\",\n  \"head.aToB\": \"내가 {name}님에게 주는 느낌이에요.\",\n"
+    ]
+   ]
+  },
+  "content/ko/_talk/present-talk.json": {
+   "before": "899d0ab493d567d1c75a98bc825a5165b0fd1964f2e4c54a261f1153d09a2221",
+   "after": "2f94077db778a3c1967c2ee8c0e94d92f2a10496b58db494c5f9a0ac99579c63",
+   "reverse": [
+    [
+     "  \"reason.soon\": \"곧 시작한다면 첫 문장만 천천히 말해 보세요.\",\n  \"rest.ready\": \"다만 준비가 반쯤이라고 하셨으니, 모든 것을 다 말하려 하기보다 꼭 전할 것 하나에 힘을 주는 편이 좋습니다.\",\n  \"slot.am\": \"오전\",\n",
+     "  \"reason.soon\": \"곧 시작한다면 첫 문장만 천천히 말해 보세요.\",\n  \"rest.ready\": \"준비가 반쯤 되었다고 하셨어요. 꼭 전할 것 하나를 먼저 준비해 보세요.\",\n  \"slot.am\": \"오전\",\n"
+    ],
+    [
+     "  \"answer.care\": \"오늘 발표에서는 서두르지 말고 천천히 말해 보세요.\",\n  \"best.pm\": \"오늘은 오후에 말하는 기운이 좋은 날이에요.\",\n  \"best.night\": \"오늘은 하루 가운데 밤 점수가 가장 높아요.\",\n",
+     "  \"answer.care\": \"오늘 발표에서는 서두르지 말고 천천히 말해 보세요.\",\n  \"best.pm\": \"오늘은 하루 가운데 오후 점수가 가장 높아요.\",\n  \"best.night\": \"오늘은 하루 가운데 밤 점수가 가장 높아요.\",\n"
+    ],
+    [
+     "  \"todo.soon\": \"발표 전에 첫 문장만 소리 내서 한 번 말해 보세요. 1분이면 돼요.\",\n  \"todo.later\": \"발표 전에 첫 문장과 마지막 문장만 소리 내서 한 번 말해 보세요. 3분이면 됩니다.\",\n  \"scoreSeed\": \"점수는 대답과 상관없이 생일과 날짜로 계산했어요.\",\n",
+     "  \"todo.soon\": \"발표 전에 첫 문장만 소리 내서 한 번 말해 보세요. 1분이면 돼요.\",\n  \"todo.later\": \"발표 전에 첫 문장과 마지막 문장만 소리 내서 한 번 말해 보세요. 3분이면 돼요.\",\n  \"scoreSeed\": \"점수는 대답과 상관없이 생일과 날짜로 계산했어요.\",\n"
+    ],
+    [
+     "  \"word.ask.team\": \"같은 팀 사람들은 누가 언제까지 일을 하는지 묻는 경우가 많아요.\",\n  \"word.ask.guest\": \"손님 질문은 쓰임새를 묻는 경우가 많아요.\",\n  \"word.ask.close\": \"모르는 것은 「확인해서 오늘 안에 알려 드리겠습니다」라고 말해도 괜찮아요.\",\n  \"word.stuck.lead\": \"말이 막힐까 봐 걱정이라고 하셨어요.\",\n",
+     "  \"word.ask.team\": \"같은 팀 사람들은 누가 언제까지 일을 하는지 묻는 경우가 많아요.\",\n  \"word.ask.guest\": \"손님은 발표에서 소개한 것을 어디에 쓰는지 묻는 경우가 많아요.\",\n  \"word.ask.close\": \"모르는 것은 「확인한 뒤에 알려 드리겠습니다」라고 말해도 괜찮아요.\",\n  \"word.stuck.lead\": \"말이 막힐까 봐 걱정이라고 하셨어요.\",\n"
+    ],
+    [
+     "  \"word.ask.lead\": \"질문이 걱정이라고 하셨어요.\",\n  \"word.ask.boss\": \"상사의 질문은 대부분 숫자와 근거를 묻습니다.\",\n  \"word.ask.team\": \"같은 팀 사람들은 누가 언제까지 일을 하는지 묻는 경우가 많아요.\",\n",
+     "  \"word.ask.lead\": \"질문이 걱정이라고 하셨어요.\",\n  \"word.ask.boss\": \"상사는 숫자와 근거를 묻는 경우가 많아요.\",\n  \"word.ask.team\": \"같은 팀 사람들은 누가 언제까지 일을 하는지 묻는 경우가 많아요.\",\n"
+    ],
+    [
+     "  \"answer.am\": \"오전 발표라면 준비한 내용을 차근차근 전하는 데 집중해 보세요.\",\n  \"answer.pm\": \"오후 발표는 준비한 만큼은 충분히 전해지는 날이에요.\",\n  \"answer.eve\": \"저녁 발표라면 준비한 내용을 차근차근 전하는 데 집중해 보세요.\",\n",
+     "  \"answer.am\": \"오전 발표라면 준비한 내용을 차근차근 전하는 데 집중해 보세요.\",\n  \"answer.pm\": \"오후 발표라면 준비한 내용을 차근차근 전하는 데 집중해 보세요.\",\n  \"answer.eve\": \"저녁 발표라면 준비한 내용을 차근차근 전하는 데 집중해 보세요.\",\n"
+    ],
+    [
+     "  \"slip.3.quick\": \"가장 중요한 숫자 하나만 원래 자료와 같은지 확인해 보세요.\",\n  \"slip.4.text\": \"어려운 말 뒤에는 예를 하나 들어요\",\n  \"slip.4.use\": \"발표에서 가장 어려운 낱말 하나를 골라, 그 뒤에 실제 예를 한 문장 붙여 두세요.\",\n  \"slip.4.quick\": \"어려운 낱말 하나만 쉬운 말로 바꿔 말하세요.\",\n  \"slip.6.text\": \"중요한 문장을 말할 때 듣는 사람을 바라보세요\",\n",
+     "  \"slip.3.quick\": \"가장 중요한 숫자 하나만 원래 자료와 같은지 확인해 보세요.\",\n  \"slip.4.text\": \"어려운 말을 한 다음에는 예를 하나 들어 보세요\",\n  \"slip.4.use\": \"발표에서 가장 어려운 낱말 하나를 고르세요. 그 낱말을 쉽게 설명하는 예를 한 문장으로 적어 두세요.\",\n  \"slip.4.quick\": \"가장 어려운 낱말 하나만 골라 쉬운 예를 들어 설명하세요.\",\n  \"slip.6.text\": \"중요한 문장을 말할 때 듣는 사람을 바라보세요\",\n"
+    ]
+   ]
+  },
+  "i18n/ko.json": {
+   "before": "c37764b833d2cce7e4ed5393187a2b34444755ea23010825d55f3429b10f839a",
+   "after": "4fad30e24556bacf7809fcac037ad7d2b321498b64ef1ad76db475f14ff3a3bf",
+   "reverse": [
+    [
+     "    \"generic\": \"잠시 문제가 생겼어요\",\n    \"notFound\": \"찾는 화면이 없어요. 홈으로 갈까요?\",\n    \"roomNotFound\": \"방을 찾을 수 없어요\",\n",
+     "    \"generic\": \"잠시 문제가 생겼어요\",\n    \"notFound\": \"찾을 수 없는 화면이에요\",\n    \"roomNotFound\": \"방을 찾을 수 없어요\",\n"
+    ],
+    [
+     "    \"submit\": \"합류하기\",\n    \"joined\": \"모임에 들어왔어요!\",\n    \"hostStarts\": \"{name} 님이 곧 시작할 거예요.\",\n    \"tauntLine\": \"꼴찌도 발표하니까 각오하세요!\",\n    \"peekBoard\": \"기다리면서 함께노는 궁합 볼게요\",\n    \"waiting\": \"모임에 합류했어요. 두 명 이상이면 「함께노는 궁합 열기」를 눌러요.\",\n",
+     "    \"submit\": \"합류하기\",\n    \"joined\": \"합류 완료!\",\n    \"waiting\": \"모임에 합류했어요. 두 명 이상이면 「함께노는 궁합 열기」를 눌러요.\",\n"
+    ],
+    [
+     "    \"openBoard\": \"함께노는 궁합 열기\",\n    \"roomTitle\": \"모임 방\",\n    \"inviteTitle\": \"친구를 불러 주세요\",\n    \"seatWaiting\": \"기다려요\",\n    \"sendInvite\": \"초대 링크를 보낼게요\",\n    \"reopen\": \"보드 다시 열기\",\n",
+     "    \"openBoard\": \"함께노는 궁합 열기\",\n    \"reopen\": \"보드 다시 열기\",\n"
+    ]
+   ]
+  },
+  "public/assets/play.css": {
+   "before": "4f1cb38f384cac9ab0df0a6475d0a28e6dd960d9b6e01c7ade7a990a51fb8f00",
+   "after": "620dd0079255f59841eb0abb60fae46a1a79bb993d6b79c9d6c323a3d3a0da3c",
+   "reverse": [
+    [
+     ".play-root .name b { font-weight: 600; }\n/* \"Who plays\" (9+ people): three in a row, twelve on one screen. */\n.play-root .h p.who-sub { white-space: pre-line; }\n.play-root .names.who { grid-template-columns: repeat(3, 1fr); gap: 8px; }\n.play-root .names.who > :last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }\n.play-root .who .name { min-height: 100px; }\n.play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n.play-root .who .name:disabled { cursor: default; background: var(--alt); border-color: transparent; }\n.play-root .who .name:disabled > svg { opacity: .4; filter: grayscale(1); }\n.play-root .who .name:disabled b { color: var(--muted); }\n.play-root .name small { color: var(--primary); font-size: 13px; line-height: 18px; font-weight: 600; }\n",
+     ".play-root .name b { font-weight: 600; }\n.play-root .name small { color: var(--primary); font-size: 13px; line-height: 18px; font-weight: 600; }\n"
+    ]
+   ]
+  },
+  "public/assets/tokens.css": {
+   "before": "18714d5bdf9854a70acbdf34a1c629cefbcde0c5bd2e39c694b94f30ea06e977",
+   "after": "2ef15e184510c36c3796c07a63fb5a0c90a84b8be2829a68028ac07826319e4d",
+   "reverse": [
+    [
+     "  --board-flip-back-border:  #E9D6B9; /* 14b(r3) 카드 뒷면 1px 외곽 */\n\n  /* Objects of the presentation and exam chats (approved mock 2026-12-22_mock-stage5.html).\n     Paper and wood: the same values in the light and the dark theme. */\n  --talk-obj-wood: #E9C99A; --talk-obj-wood-light: #F8E4C4; --talk-obj-wood-deep: #C9A14B; --talk-obj-ink: #5A4310;\n  --talk-obj-sand: #F6EFDD; --talk-obj-line: #E3D3A8; --talk-obj-glass: #FFF9EA; --talk-obj-paper: #FFFDF5;\n  --talk-obj-pencil: #F0C75E; --talk-obj-pencil-light: #F7DB8E; --talk-obj-pencil-dark: #D9AE45;\n  --talk-obj-metal: #C9CCD4; --talk-obj-tip: #F3D9B0; --talk-obj-lead: #4A4540; --talk-obj-shade: #3A2A05;\n  --talk-obj-desk: #F4E7D2; --talk-obj-desk-line: #F0E0C6;\n  --board-flip-ring:         0 0 0 8px rgba(201,132,63,.10);    /* 14b(r3) 링 글로우 */\n",
+     "  --board-flip-back-border:  #E9D6B9; /* 14b(r3) 카드 뒷면 1px 외곽 */\n  --board-flip-ring:         0 0 0 8px rgba(201,132,63,.10);    /* 14b(r3) 링 글로우 */\n"
+    ]
+   ]
+  },
+  "tools/copy-plain.baseline.json": {
+   "before": "c15696f9c9ad72da6ae469476b0e6d1817fc7e2a50b036256d11d13bf33d8e22",
+   "after": "56984091f3ba7655ae4ac375fc13990a64c26eec9e649a394fa9ec29bb8eb5e5",
+   "reverse": [
+    [
+     "  ],\n  \"exceptions\": [\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/slip.4.use\", \"rule\": \"length\", \"text\": \"발표에서 가장 어려운 낱말 하나를 골라, 그 뒤에 실제 예를 한 문장 붙여 두세요.\", \"source\": \"Kenny 12/23 16:58 「기획 그대로 넣기」\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/best.pm\", \"rule\": \"metaphor\", \"text\": \"오늘은 오후에 말하는 기운이 좋은 날이에요.\", \"source\": \"Kenny 12/23 16:58 「기획 그대로 넣기」\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/rest.ready\", \"rule\": \"length\", \"text\": \"다만 준비가 반쯤이라고 하셨으니, 모든 것을 다 말하려 하기보다 꼭 전할 것 하나에 힘을 주는 편이 좋습니다.\", \"source\": \"Kenny 12/23 16:58 「기획 그대로 넣기」\"}\n  ],\n  \"strict\": [\n",
+     "  ],\n  \"strict\": [\n"
+    ]
+   ]
+  },
+  "tools/copy-plain.mjs": {
+   "before": "9ef2717ea181d8af4a01970650e6c1b918cb0f1431e41e9dc1a8d98869837cca",
+   "after": "4831bfc8f8d85366faa7b0b989b32dccd20ed34954ceffb1d72fd85915729cc0",
+   "reverse": [
+    [
+     "      }, false);\n      for (const hit of inspect(row.value, cls.kind, baseline.lexicon)) {\n        if (!excused(baseline.exceptions, file, row.key, hit.rule, row.value)) findings.push({ file, key: row.key, text: row.value, strict, ...hit });\n      }\n    }\n",
+     "      }, false);\n      for (const hit of inspect(row.value, cls.kind, baseline.lexicon)) findings.push({ file, key: row.key, text: row.value, strict, ...hit });\n    }\n"
+    ],
+    [
+     "\n/** Exceptions recorded one by one: the same file, key, rule and whole text, nothing wider. */\nexport function excused(exceptions, file, key, rule, text) {\n  return (exceptions ?? []).some((e) => e.file === file && e.key === key && e.rule === rule && e.text === text);\n}\n\nexport function audit(documents, baseline, locks = loadLocks()) {\n",
+     "\nexport function audit(documents, baseline, locks = loadLocks()) {\n"
+    ]
+   ]
+  },
+  "web/app.js": {
+   "before": "70d2418e00e35f8a7ef9a8d60faf6f939732a6bc708273c75ff17bf32ed1859a",
+   "after": "43b415079683e9a9b4f15fd92e86a32f7d63e1a9a1b3ea57e71c70459e75dcbf",
+   "reverse": [
+    [
+     "  wrap.appendChild(home);\n  const retry = el('button', 'btn btn--ghost btn--block tap', t('common.retry'));\n  retry.type = 'button';\n  retry.addEventListener('click', () => location.reload());\n  wrap.appendChild(retry);\n  return wrap;\n",
+     "  wrap.appendChild(home);\n  return wrap;\n"
+    ],
+    [
+     "  wrap.appendChild(screenHeader(t('error.notFound')));\n  const home = el('a', 'btn btn--primary btn--block tap', t('common.goHome'));\n  home.setAttribute('href', '#/');\n",
+     "  wrap.appendChild(screenHeader(t('error.notFound')));\n  // W7-3: 미상 라우트(직접 URL 편집·오래된 링크) → 막다른 길 방지. 홈 링크 1개(다음 행동).\n  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));\n  home.setAttribute('href', '#/');\n"
+    ],
+    [
+     "  const wrap = el('section', 'stack');\n  // 계획 §8 「없는 주소」 행: 연아가 말하고, 다시 시도와 홈 버튼.\n  wrap.style.textAlign = 'center';\n  const face = Mascot({ kind: 'moon', size: 96 });\n  face.style.alignSelf = 'center';\n  wrap.appendChild(face);\n  wrap.appendChild(screenHeader(t('error.notFound')));\n",
+     "  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t('error.notFound')));\n"
+    ],
+    [
+     "  /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */\n  const date = todayStr();\n  _todayRendered = { hash: location.hash, date }; // a couple or friend result also refreshes after midnight\n  return bleedV2Face(renderV2CoupleSteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, {\n    face: q.face,\n",
+     "  /* 음력 메타가 있으면 그 입력 그대로(v2PersonOf · §9 Q-4 · 양력 = {birth, hour} 바이트 동일). */\n  return bleedV2Face(renderV2CoupleSteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), todayStr(), {\n    face: q.face,\n"
+    ],
+    [
+     "      boardSlot.appendChild(playBoardBtn);\n      loadPlay();\n      play?.then(p => p?.entry(playBoardBtn));\n",
+     "      boardSlot.appendChild(playBoardBtn);\n      play?.then(p => p?.entry(playBoardBtn));\n"
+    ],
+    [
+     "  }\n  loadPlay();\n  chainCleanup(() => { play?.then(p => p?.dispose()); });\n\n",
+     "  }\n\n"
+    ],
+    [
+     "      onInvite: () => shareInviteLink(roomId, t('party.title')),\n    })).catch(() => { playFailed++; play = null; return null; });\n  }\n",
+     "      onInvite: () => shareInviteLink(roomId, t('party.title')),\n    })).catch(() => null);\n    chainCleanup(() => { play.then(p => p?.dispose()); });\n  }\n"
+    ],
+    [
+     "  setCleanup(() => handle.stop());\n  // A load that failed is tried again on a later poll or when the board opens. A browser remembers a failed\n  // module by its address, so each try asks under a new one.\n  let playFailed = 0;\n  function loadPlay() {\n    if (!playOn || play || playFailed >= 5) return;\n    play = import(playFailed ? `./play/open.js?again=${playFailed}` : './play/open.js').then(m => m.playEntry({\n      slot,\n",
+     "  setCleanup(() => handle.stop());\n  if (playOn) {\n    play = import('./play/open.js').then(m => m.playEntry({\n      slot,\n"
+    ],
+    [
+     "      roomWaiting.update({ members: rosterMembers, count: room.members.length, summon });\n      loadPlay();\n      play?.then(p => p?.entry(roomWaiting.playBtn));\n",
+     "      roomWaiting.update({ members: rosterMembers, count: room.members.length, summon });\n      play?.then(p => p?.entry(roomWaiting.playBtn));\n"
+    ],
+    [
+     "        clearActiveParty();\n        // A running game is played on until it is left; the expired screen comes then.\n        const expire = () => replaceWithExpiredRoom(slot.closest?.('section') ?? slot);\n        if (play) play.then(p => (p ? p.end(expire) : expire()));\n        else expire();\n        return;\n",
+     "        clearActiveParty();\n        play?.then(p => p?.dispose());\n        replaceWithExpiredRoom(slot.closest?.('section') ?? slot);\n        return;\n"
+    ]
+   ]
+  },
+  "web/boardView.js": {
+   "before": "74ddedb9d09d1fb2c55d9b243cad3e0e94ebbf5224d048a8ea62c907c90535bb",
+   "after": "79fce97998b1cfe05024eb9c348f4dee155d6415e2574a2adb0b50b38cefe52c",
+   "reverse": [
+    [
+     "  });\n  const names = numberSameNames(shown.map((p) => ({ id: p.id, name: p.nickname })));\n  return shown.map((p, i) => (names[i] === p.nickname ? p : { ...p, nickname: names[i] }));\n}\n",
+     "  });\n}\n"
+    ],
+    [
+     "  const single = anonIds.length <= 1;\n  const shown = people.map((p) => {\n    if (p.nickname) return p;\n",
+     "  const single = anonIds.length <= 1;\n  return people.map((p) => {\n    if (p.nickname) return p;\n"
+    ],
+    [
+     "import { createGroupEntryOrder } from './groupEntryOrder.js';\nimport { numberSameNames } from './ui/partyRoster.js';\n/** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */\n",
+     "import { createGroupEntryOrder } from './groupEntryOrder.js';\n/** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */\n"
+    ]
+   ]
+  },
+  "web/play/open.js": {
+   "before": "3d092f9fab015fd56416f98eccae65a2710919d9c7fb37d414636a0016755bdc",
+   "after": "14d78c71e1dd453c87152917c4afe99316a5bc637a601640dfc89fd4e4aa3786",
+   "reverse": [
+    [
+     "\n  function finish() {\n    const then = ended;\n    ended = null;\n    dispose();\n    then();\n  }\n  /** The room is gone: `then` runs now, or once the running game has been left. */\n  function end(then) {\n    if (disposed) return;\n    ended = then;\n    if (!shell || !running) finish();\n  }\n\n  return { entry, open, dispose, end };\n}\n",
+     "\n  return { entry, open, dispose };\n}\n"
+    ],
+    [
+     "    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,\n      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });\n    return arrive;\n",
+     "    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onReturn: askAgain });\n    return arrive;\n"
+    ],
+    [
+     "        games.bomb ??= play(openBomb, setup => ({\n          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted, onMute: value => { bombMuted = value; },\n",
+     "        games.bomb ??= play(openBomb, setup => ({\n          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose, onDecide: decide(setup),\n          muted: bombMuted, onMute: value => { bombMuted = value; },\n"
+    ],
+    [
+     "      kept[openGame.name] = { key, game, sheet: gameSheetInUse() };\n      running = true;\n    };\n",
+     "      kept[openGame.name] = { key, game, sheet: gameSheetInUse() };\n    };\n"
+    ],
+    [
+     "      game = openGame({\n        shell: current, players: names, order, flags, ending,\n        onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),\n",
+     "      game = openGame({\n        shell: current, players: list, order: setup.order, flags, ending,\n        onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),\n"
+    ],
+    [
+     "          roles: data.people.map(person => person.role),\n          pair: bestPair(playing),\n        };\n",
+     "          roles: data.people.map(person => person.role),\n          pair: bestPair(),\n        };\n"
+    ],
+    [
+     "          tieLine: shared.tieLine,\n          bondLine: shared.bondLine,\n          best: seat => data.people[seat].best?.seat ?? null,\n",
+     "          tieLine: shared.tieLine,\n          best: seat => data.people[seat].best?.seat ?? null,\n"
+    ],
+    [
+     "          cards: shared.count,\n          pairTitle: seat => lobbyText(endingPack)('person.title', { name: names[seat].name }),\n          onNext: (seat, done, back) => shared.showCards(seat, { done, back }),\n",
+     "          cards: shared.count,\n          pairTitle: seat => lobbyText(endingPack)('person.title', { name: list[seat].name }),\n          onNext: (seat, done, back) => shared.showCards(seat, { done, back }),\n"
+    ],
+    [
+     "      if (canEnd()) {\n        const data = buildEnding({ room: { id }, players: playing, date: todayISO(), packs: { board, fortune }, order });\n        const shared = openEnding({\n",
+     "      if (canEnd()) {\n        const data = buildEnding({ room: { id }, players: people, date: todayISO(), packs: { board, fortune }, order: setup.order });\n        const shared = openEnding({\n"
+    ],
+    [
+     "      last?.game.discard?.();\n      // Fewer seats than people (\"who plays\"): the game and its ending know only them, in the order picked.\n      const some = setup.order && setup.order.length < people.length ? setup.order : null;\n      const playing = some ? some.map(i => people[i]) : people;\n      const names = some ? some.map(i => list[i]) : list;\n      const order = some ? some.map((_, i) => i) : setup.order;\n      let game = null, ending = {};\n",
+     "      last?.game.discard?.();\n      let game = null, ending = {};\n"
+    ],
+    [
+     "        useSheet(last.sheet);\n        running = true;\n        return;\n",
+     "        useSheet(last.sheet);\n        return;\n"
+    ],
+    [
+     "      const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;\n      return top ? [top.aId, top.bId].map(memberId => playing.findIndex(p => p.id === memberId)) : null;\n    };\n",
+     "      const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;\n      return top ? [top.aId, top.bId].map(memberId => people.findIndex(p => p.id === memberId)) : null;\n    };\n"
+    ],
+    [
+     "    /** The two seats the board ranks highest (players with a birthday only), or null. */\n    const bestPair = playing => {\n      const known = playing.filter(p => /^\\d{4}-\\d{2}-\\d{2}$/.test(p.birth ?? ''))\n        .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));\n",
+     "    /** The two seats the board ranks highest (players with a birthday only), or null. */\n    const bestPair = () => {\n      const known = people.filter(p => /^\\d{4}-\\d{2}-\\d{2}$/.test(p.birth ?? ''))\n        .map(p => ({ id: p.id, nickname: p.name, birth: p.birth, ...(p.birthHour != null ? { birthHour: p.birthHour } : {}) }));\n"
+    ],
+    [
+     "      host, backLabel: lobbyText(words)('back'),\n      onExit: () => { host.remove(); restore(); running = false; if (ended) finish(); else from.focus(); },\n    });\n",
+     "      host, backLabel: lobbyText(words)('back'),\n      onExit: () => { host.remove(); restore(); from.focus(); },\n    });\n"
+    ],
+    [
+     "  let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;\n  // A game is on from its start until the list is back; `ended` waits for that (the room expired).\n  let running = false, ended = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n",
+     "  let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n"
+    ],
+    [
+     "\n/** The waiting rooms' names, equal ones numbered: a secret must reach the right person. */\nconst seatNames = (members, hostId) => toPartyRosterMembers(members, hostId).map(({ name }) => name);\n\n",
+     "\n/** Equal names get numbers in member id order, as unnamed ones do: a secret must reach the right person.\n * A longer name takes its number in front, where an ellipsis cannot cut it off. */\nfunction seatNames(members, hostId) {\n  const names = toPartyRosterMembers(members, hostId).map(({ name }) => name);\n  const taken = new Set(names);\n  const out = [...names];\n  for (const name of taken) {\n    const seats = names.flatMap((n, i) => (n === name ? [i] : []));\n    if (seats.length < 2) continue;\n    const numbered = n => (name.length > 3 ? `${n} ${name}` : `${name} ${n}`);\n    let n = 0;\n    for (const seat of seats.sort((a, b) => String(members[a].id).localeCompare(String(members[b].id)))) {\n      do n++; while (taken.has(numbered(n)));\n      out[seat] = numbered(n);\n    }\n  }\n  return out;\n}\n\n"
+    ]
+   ]
+  },
+  "web/play/screens/bomb.js": {
+   "before": "a39e38e9c7942e056a04ecdc5b62937c423119da8cf6968dc8ad1c1104a6406a",
+   "after": "e7ebf228a0d60cac517a6382af09e4831bb8e6715c574d9bbd13a071b5ceba21",
+   "reverse": [
+    [
+     "        add(foot, button(screen, 'btn', t('sum.again'), fresh),\n          button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));\n      },\n",
+     "        add(foot, button(screen, 'btn', t('sum.again'), fresh),\n          onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)\n            : button(screen, 'quiet', t('sum.other'), () => (onOtherGame ? onOtherGame() : shell.exit())));\n      },\n"
+    ],
+    [
+     "  const leaveFuse = () => { halt(); leave(showFuse)(); };\n  /* Drawn when the fuse was lit, apart from the end time. */\n  const phaseNow = ms => paceAt(round, ms);\n\n",
+     "  const leaveFuse = () => { halt(); leave(showFuse)(); };\n  /* The pace repeats as in the demo, so it says nothing about the end. */\n  const phaseNow = ms => paceAt(round, ms % loopMs);\n\n"
+    ],
+    [
+     "export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},\n  ending = {}, onBack = null, onOtherGame, pace = PACE, random = Math.random,\n  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {\n",
+     "export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},\n  ending = {}, onBack = null, onDecide = null, onOtherGame, pace = DEMO_PACE, loopMs = DEMO_LOOP_MS, random = Math.random,\n  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {\n"
+    ],
+    [
+     " * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used\n */\n",
+     " * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used\n * @param {() => void} [options.onDecide] opens the together game from frame 29; without it onOtherGame is offered\n */\n"
+    ],
+    [
+     "\n/* Frame 24: the pace changes and the end differ every time and have nothing to do with each other.\n * The ranges are our choice, around the drawing's 6 s slow, 4 s fast, 6 s slow again. */\nexport const PACE = Object.freeze({\n  fastAt: Object.freeze([4000, 9000]), fastFor: Object.freeze([3000, 6000]), againFor: Object.freeze([4000, 9000]),\n});\n\n",
+     "\n/* The demo of frame 24: 16 s loop, slow until 6 s, fast until 10 s, slow again until 16 s. */\nexport const DEMO_PACE = Object.freeze({ fastAt: Object.freeze([6000, 6000]), fastFor: Object.freeze([4000, 4000]) });\nexport const DEMO_LOOP_MS = 16000;\n\n"
+    ]
+   ]
+  },
+  "web/play/screens/gauge.js": {
+   "before": "b9148e5f88d576fb46223e3aaebb1ef554d9f106edacc7e6ce91f14f15aacdae",
+   "after": "7f888396b17827f0c202e79d48e0687da2621753a2a6e2753e6233d835856552",
+   "reverse": [
+    [
+     "      n = others().indexOf(seat) + 1;\n      total = others().length; // mock frames 109/111: guessers are counted among guessers\n    } else {\n",
+     "      n = others().indexOf(seat) + 1;\n      total = players.length;\n    } else {\n"
+    ]
+   ]
+  },
+  "web/play/screens/mafia-end.js": {
+   "before": "99da7b478547d322619e200a8d205c64d13f8160ba5a4563f4698199700215b1",
+   "after": "ac1b5f63ee6381304fbf7b8dce41dd9b83fb9efa5861baa432babfcda73432c1",
+   "reverse": [
+    [
+     "        add(body, labelled(drawn('div', 'art', pairArt(faceName(seat), faceName(other))), t('art.pair', { a: name(seat), b: name(other) })),\n          head(text, ending.bondLine?.(seat, other) ?? t(cards > 1 ? 'pair.more' : 'pair.only')));\n        if (cards > 1) {\n",
+     "        add(body, labelled(drawn('div', 'art', pairArt(faceName(seat), faceName(other))), t('art.pair', { a: name(seat), b: name(other) })),\n          head(text, ending.pairLine?.(seat, other) ?? t(cards > 1 ? 'pair.more' : 'pair.only')));\n        if (cards > 1) {\n"
+    ]
+   ]
+  },
+  "web/play/screens/mafia.js": {
+   "before": "dc94ec71c5445c5e19852edefcfea782995a1c94f6c6501dd10152902ccf303c",
+   "after": "483bcc00daa5ee3a80a5106fdf3bbfae76c694e3bcb1e0f8d62dde7491e37f4d",
+   "reverse": [
+    [
+     " * @param {object} [options.ending] the shared ending (job A6), all optional: cards, pairTitle(seat),\n *   bondLine(seat, other), onNext(seat, done, back), paint(box, seat, redo, mark), as in bomb.js\n */\n",
+     " * @param {object} [options.ending] the shared ending (job A6), all optional: cards, pairTitle(seat),\n *   pairLine(seat, other), onNext(seat, done, back), paint(box, seat, redo, mark), as in bomb.js\n */\n"
+    ]
+   ]
+  },
+  "web/play/screens/mind.js": {
+   "before": "bdfc881a6dd204eb52b88bb694d61763e3a1bf2c7b61417ce428c439a4c44121",
+   "after": "87dd4e65380102579b12f01a7a53a5714aee321539daad77e0f6e77983a975f7",
+   "reverse": [
+    [
+     "          tally(result.points, turn.main));\n        add(foot, onward(screen));\n      },\n",
+     "          tally(result.points, turn.main));\n        const label = final ? t('final.button') : t('next.button', { name: name(currentTurn(state).main) });\n        add(foot, button(screen, 'btn', label, final ? showPair : showMain));\n      },\n"
+    ],
+    [
+     "    show({\n      tag: countTag(), back: () => (result.partner === null ? showAnswer : showMatch)(turn, result),\n      paint(body, foot, screen) {\n",
+     "    show({\n      tag: countTag(), back: () => (turn.partner === null ? showAnswer : showMatch)(turn, result),\n      paint(body, foot, screen) {\n"
+    ],
+    [
+     "    else sub = t(result.called ? 'called.sub.pick' : 'called.sub.miss', { name: name(result.call) });\n    const friend = two ? seats.find(seat => seat !== turn.main) : result.call;\n",
+     "    else sub = t(result.called ? 'called.sub.pick' : 'called.sub.miss', { name: name(result.call) });\n    const final = isOver(state);\n    const friend = two ? seats.find(seat => seat !== turn.main) : result.call;\n"
+    ],
+    [
+     "\n  /* The way on from a scored turn: the next main player, or the ending. */\n  function onward(screen) {\n    const final = isOver(state);\n    const label = final ? t('final.button') : t('next.button', { name: name(currentTurn(state).main) });\n    return button(screen, 'btn', label, final ? showPair : showMain);\n  }\n\n  /* Frame 154: third reveal. */\n",
+     "\n  /* Frame 154: third reveal. */\n"
+    ],
+    [
+     "        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n        // nobody answered (two players): no right or wrong page, straight to what comes next\n        if (unasked) {\n          lastCalled = () => showAnswer(turn, result, true);\n          add(foot, onward(screen));\n        } else add(foot, result.partner === null\n          ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))\n",
+     "        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n        add(foot, turn.partner === null\n          ? button(screen, 'btn', t('call.open', { name: name(turn.main) }), () => showCalled(turn, result))\n"
+    ],
+    [
+     "  /* Frame 152: first reveal. */\n  function showAnswer(turn = currentTurn(state), result = outcome(state), unasked = noCall(state)) {\n    openTo(turn, 1);\n",
+     "  /* Frame 152: first reveal. */\n  function showAnswer(turn = currentTurn(state), result = outcome(state)) {\n    openTo(turn, 1);\n"
+    ],
+    [
+     "      paint(body, foot, screen) {\n        coverOnHide(doc, shell, screen, () => handGuess(seat));\n        add(body, big(main, 'm-hide'), head(item(question).text, t('guess.sub', { name: name(main) })));\n",
+     "      paint(body, foot, screen) {\n        coverOnHide(doc, shell, screen, () => hand(seat, showGuess));\n        add(body, big(main, 'm-hide'), head(item(question).text, t('guess.sub', { name: name(main) })));\n"
+    ],
+    [
+     "    show({\n      tag: turnTag(seat), back: () => handGuess(seat),\n      paint(body, foot, screen) {\n",
+     "    show({\n      tag: turnTag(seat), back: () => hand(seat, showGuess),\n      paint(body, foot, screen) {\n"
+    ],
+    [
+     "    if (phase(state) === 'guess') showNextGuess();\n    else if (phase(state) === 'counter') hand(currentTurn(state).main, showCall);\n    else showAnswer();\n  }\n",
+     "    if (phase(state) === 'guess') showNextGuess();\n    else hand(currentTurn(state).main, showCall);\n  }\n"
+    ],
+    [
+     "  const showMain = () => hand(currentTurn(state).main, showHide);\n  const handGuess = seat => hand(seat, showGuess, restGuesser);\n  const showNextGuess = () => handGuess(waiting(state)[0]);\n  function restGuesser(seat) {\n    state = rest(state, seat);\n    afterGuesser();\n  }\n\n",
+     "  const showMain = () => hand(currentTurn(state).main, showHide);\n  const showNextGuess = () => hand(waiting(state)[0], showGuess);\n\n"
+    ],
+    [
+     "        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));\n        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)),\n          ...(skip ? [button(screen, 'quiet', part('skip'), () => skip(seat))] : []));\n      },\n",
+     "        add(body, drawn('div', 'art m-hide', prop('handover')), head(part('turn.head', { name: name(seat) }), part('turn.give')));\n        add(foot, button(screen, 'btn', receiveText(part, name(seat)), () => next(seat)));\n      },\n"
+    ],
+    [
+     "\n  /** Pass the phone before every private screen; then `next` paints it. A guesser may `skip` there. */\n  function hand(seat, next, skip = null) {\n    show({\n",
+     "\n  /** Pass the phone before every private screen; then `next` paints it. */\n  function hand(seat, next) {\n    show({\n"
+    ],
+    [
+     "import { coverOnHide } from './hold.js';\nimport { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, noCall, outcome, phase, pick, rest, reveal,\n  shown, summary, waiting } from '../rules/mind.js';\n",
+     "import { coverOnHide } from './hold.js';\nimport { PLAYERS, bet, canBet, choose, createGame, currentTurn, guess, isOver, outcome, phase, pick, reveal,\n  shown, summary, waiting } from '../rules/mind.js';\n"
+    ]
+   ]
+  },
+  "web/screens/join-waiting.js": {
+   "before": "6a994781d61069f44691a914c0677f37e932f63e13c2ea43affbc96070ae80f0",
+   "after": "eb17d6668fbaf92a9b7042d49c63656eb18f9af52eb5ba0ecd30b096766489b9",
+   "reverse": [
+    [
+     "  if (!next.content.querySelector('[data-role=\"roster\"]')) return false;\n  for (const sel of ['[data-role=\"hostStarts\"]', '[data-role=\"yeonaLine\"]', '[data-role=\"rosterCount\"]', '.party-roster__list', '[data-act=\"openBoard\"]']) {\n    const old = container.querySelector(sel);\n",
+     "  if (!next.content.querySelector('[data-role=\"roster\"]')) return false;\n  for (const sel of ['[data-role=\"yeonaLine\"]', '[data-role=\"rosterCount\"]', '.party-roster__list']) {\n    const old = container.querySelector(sel);\n"
+    ],
+    [
+     "               자동 추종이 안 왔을 때만 쓰는 자리 ⇒ **가득 찬 원색 → 조용한 테두리**로 낮춘다.\n               대기 중 문구는 확정 시안 167 의 것이다. -->\n          <button data-act=\"openBoard\"${canOpenBoard ? '' : ' disabled aria-disabled=\"true\"'} class=\"join-waiting__action jw-foot\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t(waiting ? 'join.peekBoard' : 'party.openBoard')}</button>\n        </div>\n",
+     "               자동 추종이 안 왔을 때만 쓰는 자리 ⇒ **가득 찬 원색 → 조용한 테두리**로 낮춘다.\n               ⚠️**문구·자리·동작은 그대로**(새 문구 0 · 재배치 0) — 바뀐 것은 **무게**뿐이다. -->\n          <button data-act=\"openBoard\"${canOpenBoard ? '' : ' disabled aria-disabled=\"true\"'} class=\"join-waiting__action jw-foot\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n        </div>\n"
+    ],
+    [
+     "          ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class=\"party-roster__count jw-count\" data-role=\"rosterCount\">${countInner(count)}</span>`)}\n          <div style=\"text-align:center;padding:0 24px;\">\n            <h1 style=\"font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;\">${t('join.joined')}</h1>\n            <p class=\"t-muted\" data-role=\"hostStarts\" style=\"margin:4px 0 0;word-break:keep-all;overflow-wrap:anywhere;\">${hostLine}</p>\n          </div>\n        </div>\n",
+     "          ${SEAT_CSS}${roomHeadHtml(c.loading ? '' : `<span class=\"party-roster__count jw-count\" data-role=\"rosterCount\">${countInner(count)}</span>`)}\n          <h1 style=\"font-size:24px;font-weight:600;margin:0;letter-spacing:-0.02em;text-align:center;\">${t('join.joined')}</h1>\n        </div>\n"
+    ],
+    [
+     "  const canOpenBoard = !c.loading && c.canOpenBoard === true;\n  const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow(count) : '');\n  const host = String(members.find((m) => m?.isHost)?.name ?? '').trim();\n  const hostLine = waiting && host ? esc(t('join.hostStarts', { name: host })) : '';\n  return `<div class=\"jw-screen\" style=\"background:linear-gradient(180deg,var(--situation-party) 0,transparent 200px),var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);\">\n        <div style=\"background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:0 0 8px;display:flex;flex-direction:column;gap:18px;\">\n",
+     "  const canOpenBoard = !c.loading && c.canOpenBoard === true;\n  const roster = members.map((m, i) => seatRow(m, i)).join('') + (waiting ? waitingRow() : '');\n  return `<div class=\"jw-screen\" style=\"background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);\">\n        <div style=\"background:linear-gradient(var(--situation-party),rgba(249,232,214,0));padding:0 0 8px;display:flex;flex-direction:column;gap:18px;\">\n"
+    ],
+    [
+     "/** Yeona's waiting lines; the next one shows every 8 s. Not a live region, so it is not read out each time. */\nconst LINES = ['join.tauntLine', 'party.waitingMembers'];\nconst LINE_MS = 8000;\n",
+     "/** Yeona's waiting lines; the next one shows every 8 s. Not a live region, so it is not read out each time. */\nconst LINES = ['join.waiting', 'party.waitingMembers'];\nconst LINE_MS = 8000;\n"
+    ],
+    [
+     ".jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }\n.jw-title { font-size: 16px; font-weight: 600; min-width: 0; }\n.jw-head > .jw-count { margin-left: auto; }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n",
+     ".jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }\n.jw-head > span { margin-left: auto; }\n.jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }\n"
+    ],
+    [
+     "/** 아직 합류 중 빈 자리 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */\n// ROOM_FULL = PARTY_MAX_MEMBERS in api/room.php; a full room has no open place.\nconst ROOM_FULL = 12;\nexport const waitingRow = (count = 0) => count >= ROOM_FULL ? '' : `<div class=\"party-roster__waiting\" data-role=\"waitingRow\"><i aria-hidden=\"true\">+</i><span class=\"party-roster__name t-muted\">${t('party.seatWaiting')}</span></div>`;\n\n",
+     "/** 아직 합류 중 빈 자리 — 함수로 둔다: 최상위 상수면 t() 가 import 시점(사전 적재 전)에 굳어 키 원문이 찍힌다(0355 J1). */\nexport const waitingRow = () => `<div class=\"party-roster__waiting\" data-role=\"waitingRow\"><i aria-hidden=\"true\">+</i><span class=\"sr-only\">${t('party.waitingMembers')}</span></div>`;\n\n"
+    ],
+    [
+     "export function roomHeadHtml(count) {\n  return `<div class=\"jw-head\"><button type=\"button\" class=\"jw-back tap\" data-act=\"back\" aria-label=\"${esc(t('common.back'))}\">←</button><span class=\"jw-title\">${esc(t('party.roomTitle'))}</span>${count}</div>`;\n}\n",
+     "export function roomHeadHtml(count) {\n  return `<div class=\"jw-head\"><button type=\"button\" class=\"jw-back tap\" data-act=\"back\" aria-label=\"${esc(t('common.back'))}\">←</button>${count}</div>`;\n}\n"
+    ],
+    [
+     "\n/** Top row: back, the room title and how many are in (mock 167/168). */\nexport function roomHeadHtml(count) {\n",
+     "\n/** Top row: back and how many are in. The room title waits for its copy key. */\nexport function roomHeadHtml(count) {\n"
+    ]
+   ]
+  },
+  "web/screens/room-waiting.js": {
+   "before": "40012b7360d84925bc217de524f31f06b5e5d19a38e54cdf2a53458415366e6c",
+   "after": "a098ebd3b1c6e7a2cc51e6e8a6eeaf18c6e7dd21f95c57b53de52512bc605b64",
+   "reverse": [
+    [
+     "          ${c.play ? '<button type=\"button\" data-act=\"play\" class=\"room-waiting__open room-waiting__play\" hidden></button>\\n          ' : ''}<button type=\"button\" data-act=\"openBoard\" class=\"room-waiting__open\" aria-disabled=\"${count < 2}\" ${count < 2 ? 'aria-describedby=\"room-waiting-need-two\"' : ''} style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n          <button type=\"button\" data-act=\"shareInvite\" class=\"room-waiting__share\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;\">${t('party.sendInvite')}</button>\n        </div>\n",
+     "          ${c.play ? '<button type=\"button\" data-act=\"play\" class=\"room-waiting__open room-waiting__play\" hidden></button>\\n          ' : ''}<button type=\"button\" data-act=\"openBoard\" class=\"room-waiting__open\" aria-disabled=\"${count < 2}\" ${count < 2 ? 'aria-describedby=\"room-waiting-need-two\"' : ''} style=\"width:100%;background:var(--color-primary);border:none;color:var(--color-on-primary);font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;\">${t('party.openBoard')}</button>\n          <button type=\"button\" data-act=\"shareInvite\" class=\"room-waiting__share\" style=\"width:100%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer;\">${t('party.shareLink')}</button>\n        </div>\n"
+    ],
+    [
+     "        <div class=\"room-waiting__body\" style=\"padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}\">\n          <h2 class=\"room-waiting__title\">${t('party.inviteTitle')}</h2>\n          <div style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;\" class=\"room-waiting__card\">\n",
+     "        <div class=\"room-waiting__body\" style=\"padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;${dockPad}\">\n          <h2 class=\"room-waiting__title\">${t('party.qrHint')}</h2>\n          <div style=\"background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;\" class=\"room-waiting__card\">\n"
+    ],
+    [
+     "  const pill = '<span data-region=\"count\" data-role=\"rosterCount\" class=\"party-roster__count jw-count\">' + countInner(count) + '</span>';\n  return `<div class=\"room-waiting\" style=\"background:linear-gradient(180deg,var(--situation-party) 0,transparent 200px),var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);\">\n        ${SEAT_CSS}${roomHeadHtml(pill)}\n",
+     "  const pill = '<span data-region=\"count\" data-role=\"rosterCount\" class=\"party-roster__count jw-count\">' + countInner(count) + '</span>';\n  return `<div class=\"room-waiting\" style=\"background:var(--color-bg);display:flex;flex-direction:column;color:var(--color-text);\">\n        ${SEAT_CSS}${roomHeadHtml(pill)}\n"
+    ],
+    [
+     "\nconst rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow(members.length);\n\n",
+     "\nconst rosterOf = (members) => members.map((m, i) => seatRow(m, i, m?.isHost)).join('') + waitingRow();\n\n"
+    ]
+   ]
+  },
+  "web/screens/v2-exam-talk.js": {
+   "before": "f7e72e20f640c4574d18587f4ac9dddac957aaa6f60cbb8647d9fd3d18491e4b",
+   "after": "ce288ec11e46c0e9004e4f1974fc6ebf54e181f4af82d971f3751e07a7c1f786",
+   "reverse": [
+    [
+     "        start ??= now;\n        const pose = rollPose(now - start, { target, travel, direction, edge: Math.max(0, (desk.clientWidth || 0) / 2 - RADIUS) });\n        if (pose) { draw(...pose); globalThis.requestAnimationFrame(step); return; }\n        stop(); setTimeout(() => onPick(face, direction), 900);\n      };\n",
+     "        start ??= now;\n        const done = Math.min(1, (now - start) / 1600), eased = 1 - (1 - done) ** 2.2;\n        if (done < 1) { draw(target * eased, travel * eased); globalThis.requestAnimationFrame(step); return; }\n        stop(); setTimeout(() => onPick(face), 900);\n      };\n"
+    ],
+    [
+     "      const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };\n      if (calm() || typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face, direction); return; }\n      tip.textContent = copy(direction < 0 ? 'tool.rollingLeft' : 'tool.rollingRight');\n",
+     "      const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };\n      if (calm() || typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face); return; }\n      tip.textContent = copy(direction < 0 ? 'tool.rollingLeft' : 'tool.rollingRight');\n"
+    ],
+    [
+     "      button(copy('tool.right'), () => roll(1), 'right', 'btn btn--primary'));\n    const skip = button(copy('tool.skip'), () => onPick(examFace(person.birth, when), -1), 'toolSkip');   // the mock skips by rolling left\n    // Order of the approved mock: pencil, hint, the two buttons, skip.\n",
+     "      button(copy('tool.right'), () => roll(1), 'right', 'btn btn--primary'));\n    const skip = button(copy('tool.skip'), () => onPick(examFace(person.birth, when)), 'toolSkip');\n    // Order of the approved mock: pencil, hint, the two buttons, skip.\n"
+    ],
+    [
+     "    draw((360 - faceOf(face) * 60) % 360);\n    if (side) roller.style.left = `calc(50% ${side < 0 ? '-' : '+'} min(${2 * RADIUS}px, 50% - ${RADIUS + 8}px))`;\n    stage.append(desk, text(copy('tool.stopped', { face: faceName(face) })));\n",
+     "    draw((360 - faceOf(face) * 60) % 360);\n    stage.append(desk, text(copy('tool.stopped', { face: faceName(face) })));\n"
+    ],
+    [
+     "    const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));\n    const { desk, draw, roller } = pencilDesk();\n    draw((360 - faceOf(face) * 60) % 360);\n",
+     "    const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));\n    const { desk, draw } = pencilDesk();\n    draw((360 - faceOf(face) * 60) % 360);\n"
+    ],
+    [
+     "\n  // side: where the roll left the pencil (-1 left, 1 right); it stays there.\n  function picked(face, side = 0) {\n    const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));\n",
+     "\n  function picked(face) {\n    const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));\n"
+    ],
+    [
+     "    draw(0);\n    return { desk, draw, roller };\n  }\n",
+     "    draw(0);\n    return { desk, draw };\n  }\n"
+    ],
+    [
+     ".talk-pencil__facet i:nth-child(4) { top:11.375em; height:2.75em; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }\n.talk-pencil__facet b { position:absolute; inset:0; background:var(--talk-obj-shade); }\n.talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:2.125em; height:9.25em; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }\n",
+     ".talk-pencil__facet i:nth-child(4) { top:11.375em; height:2.75em; background:linear-gradient(180deg, var(--talk-tip) 0 62%, var(--talk-lead) 62%); }\n.talk-pencil__facet b { position:absolute; inset:0; background:var(--talk-ink); }\n.talk-pencil__facet span { color:var(--talk-ink); letter-spacing:.02em; position:absolute; top:2.125em; height:9.25em; left:50%; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; white-space:nowrap; font-size:16px; font-weight:600; transform-origin:0 50%; }\n"
+    ],
+    [
+     ".talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }\n.talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, var(--talk-obj-desk) 0 40px, var(--talk-obj-desk-line) 40px 41px); }\n.talk-pencil__roller { position:absolute; top:1.125em; left:50%; width:0; height:14.125em; }\n",
+     ".talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }\n.talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--talk-wood) 36%, var(--board-recital-ink)) 0 40px, color-mix(in srgb, var(--talk-wood) 54%, var(--board-recital-ink)) 40px 41px); }\n.talk-pencil__roller { position:absolute; top:1.125em; left:50%; width:0; height:14.125em; }\n"
+    ],
+    [
+     "const STYLES = `\n.talk-pencil { ${TALK_WOOD} --talk-body:var(--talk-obj-pencil); --talk-body-light:var(--talk-obj-pencil-light); --talk-body-dark:var(--talk-obj-pencil-dark); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--talk-obj-metal); --talk-lead:var(--talk-obj-lead); --talk-tip:var(--talk-obj-tip); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }\n.talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }\n",
+     "const STYLES = `\n.talk-pencil { ${TALK_WOOD} --talk-body:var(--board-flip-confetti-yellow); --talk-body-light:color-mix(in srgb, var(--talk-body) 75%, var(--board-recital-ink)); --talk-body-dark:color-mix(in srgb, var(--talk-body) 50%, var(--token-mid-fg)); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--situation-work-border); --talk-lead:var(--board-recital-seg-todo); --talk-tip:color-mix(in srgb, var(--talk-wood) 75%, var(--board-recital-ink)); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }\n.talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }\n"
+    ],
+    [
+     "\n// Motion of the approved mock, as [ms, degrees past the resting turn, share of the resting distance]:\n// its 120 degree roll goes to 190 (the edge of the desk), back to 112, then settles at 120.\nconst ROLL = [[1150, 70, 190 / 120], [620, -8, 112 / 120], [220, 0, 1]];\n// [phi, shift] of the pencil after ms of rolling, or null once it has stopped.\nfunction rollPose(ms, { target, travel, direction, edge }) {\n  let from = [0, 0];\n  for (const [length, past, share] of ROLL) {\n    const to = [target + past * direction, Math.max(-edge, Math.min(edge, travel * share))];\n    if (ms < length) {\n      const eased = 1 - (1 - Math.max(0, ms) / length) ** 2.2;\n      return from.map((value, i) => value + (to[i] - value) * eased);\n    }\n    ms -= length; from = to;\n  }\n  return null;\n}\n\n// Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.\n",
+     "\n// Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.\n"
+    ]
+   ]
+  },
+  "web/screens/v2-friend-talk.js": {
+   "before": "87c346b9dad088c250133b85e5387a8562b7ca2f0959db707c3748c2fba2bb16",
+   "after": "4d2508ff3fa48ac301f87f5583d96bb58119ad8309b94b3e3f15d2856cc89f71",
+   "reverse": [
+    [
+     "          bubble(say('question.keep'));\n          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]).replace(/\\.$/, '') }));\n        }\n",
+     "          bubble(say('question.keep'));\n          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]) }));\n        }\n"
+    ],
+    [
+     ".v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }\n.v2-friend-talk .t-h2[tabindex=\"-1\"]:focus-visible { outline:none; }\n@media (max-width: 340px) {\n  .v2-friend-talk__bar { padding-left:10px; padding-right:10px; }\n}\n@media (max-width: 279px) {\n",
+     ".v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }\n@media (max-width: 279px) {\n"
+    ],
+    [
+     ".v2-friend-talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }\n.v2-friend-talk__bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 14px 10px; border-bottom:1px solid var(--color-border); background:var(--color-bg); }\n/* The mock's 8px gap. base.css forces 10px !important on any row that starts with a back button. */\nsection.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }\n.v2-friend-talk__bar .v2-friend-talk__title { flex:1 1 auto; margin:0; font-size:16px; font-weight:700; }\n",
+     ".v2-friend-talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }\n.v2-friend-talk__bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 14px 10px; border-bottom:1px solid var(--color-border); background:var(--color-bg); }\n.v2-friend-talk__bar .v2-friend-talk__title { flex:1 1 auto; margin:0; font-size:16px; font-weight:700; }\n"
+    ]
+   ]
+  },
+  "web/screens/v2-present-talk.js": {
+   "before": "ad888e0523030da575b96eda6e7a1cd3ba7b8f8dc85eb5e895c5eabace1fe40c",
+   "after": "6d600a47ae79bb47ac5b987f4b714a8745f7512b2ec07c2f439c05807a474036",
+   "reverse": [
+    [
+     ".talk-slip__drawn { flex:none; min-width:46px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:17px; font-weight:600; }\n.talk-slip__paper { flex:0 1 200px; min-width:0; text-align:center; border:1px solid var(--talk-line); border-radius:6px; background:var(--talk-obj-paper); color:var(--talk-ink); }\n.talk .talk-slip__paper p { display:grid; place-items:center; min-height:62px; padding:14px; font-size:17px; line-height:26px; font-weight:600; transform-origin:top; }\n",
+     ".talk-slip__drawn { flex:none; min-width:46px; min-height:150px; padding:12px 3px 0; text-align:center; border:1px solid var(--talk-line); border-radius:14px 14px 4px 4px; background:var(--talk-stick); color:var(--talk-ink); font-size:17px; font-weight:600; }\n.talk-slip__paper { flex:0 1 200px; min-width:0; text-align:center; border:1px solid var(--talk-line); border-radius:6px; background:var(--board-recital-ink); color:var(--talk-ink); }\n.talk .talk-slip__paper p { display:grid; place-items:center; min-height:62px; padding:14px; font-size:17px; line-height:26px; font-weight:600; transform-origin:top; }\n"
+    ],
+    [
+     ".talk .talk-slip__stick { display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-height:176px; gap:8px; padding:12px 2px; border:1px solid var(--talk-line); border-radius:14px 14px 5px 5px; background:var(--talk-stick); color:var(--talk-ink); font-weight:600; font-variant-numeric:tabular-nums; }\n.talk-slip__stick span:first-child { font-size:24px; line-height:30px; font-weight:bolder; }\n.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:16px; width:100%; min-width:0; }\n",
+     ".talk .talk-slip__stick { display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-height:176px; gap:8px; padding:12px 2px; border:1px solid var(--talk-line); border-radius:14px 14px 5px 5px; background:var(--talk-stick); color:var(--talk-ink); font-weight:600; font-variant-numeric:tabular-nums; }\n.talk-slip__stick span:first-child { font-size:24px; line-height:30px; }\n.talk-slip__art { display:flex; align-items:center; justify-content:center; gap:16px; width:100%; min-width:0; }\n"
+    ],
+    [
+     ".talk .talk-slip__jar { position:relative; width:190px; max-width:100%; height:236px; border:0; background:none; padding:0; touch-action:pan-y; }\n.talk-slip__body { position:absolute; left:0; right:0; bottom:0; height:150px; display:grid; place-items:center; border:1px solid var(--talk-line); border-radius:18px 18px 54px 54px; background:linear-gradient(100deg, var(--talk-sand), var(--talk-obj-glass) 38%, var(--talk-sand) 72%, var(--talk-line)); color:var(--talk-ink); font-weight:600; }\n.talk-slip__lip { position:absolute; left:-3px; right:-3px; bottom:140px; height:16px; border:1px solid var(--talk-line); border-radius:10px; background:var(--talk-sand); }\n",
+     ".talk .talk-slip__jar { position:relative; width:190px; max-width:100%; height:236px; border:0; background:none; padding:0; touch-action:pan-y; }\n.talk-slip__body { position:absolute; left:0; right:0; bottom:0; height:150px; display:grid; place-items:center; border:1px solid var(--talk-line); border-radius:18px 18px 54px 54px; background:linear-gradient(100deg, var(--talk-sand), var(--board-recital-ink) 38%, var(--talk-sand) 72%, var(--talk-line)); color:var(--talk-ink); font-weight:600; }\n.talk-slip__lip { position:absolute; left:-3px; right:-3px; bottom:140px; height:16px; border:1px solid var(--talk-line); border-radius:10px; background:var(--talk-sand); }\n"
+    ],
+    [
+     ".talk-slip__stage { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }\n.talk-slip__stage > .btn { align-self:stretch; }\n.talk .talk-slip__jar { position:relative; width:190px; max-width:100%; height:236px; border:0; background:none; padding:0; touch-action:pan-y; }\n",
+     ".talk-slip__stage { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }\n.talk .talk-slip__jar { position:relative; width:190px; max-width:100%; height:236px; border:0; background:none; padding:0; touch-action:pan-y; }\n"
+    ],
+    [
+     "const STYLES = `\n.talk-slip { ${TALK_WOOD} --talk-stick:linear-gradient(90deg, var(--talk-wood), var(--talk-wood-light) 50%, var(--talk-wood)); --talk-sand:var(--talk-obj-sand); }\n.talk-slip__stage { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }\n",
+     "const STYLES = `\n.talk-slip { ${TALK_WOOD} --talk-stick:linear-gradient(90deg, var(--talk-wood), var(--talk-wood-light) 50%, var(--talk-wood)); --talk-sand:color-mix(in srgb, var(--token-mid-fg) 15%, var(--board-recital-ink)); }\n.talk-slip__stage { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }\n"
+    ]
+   ]
+  },
+  "web/ui/partyRoster.js": {
+   "before": "57fd61dd54141bff6aa4c60e6fba6f6337d3919162db465bde739b47d4aa7408",
+   "after": "69b2796364e4af14101c8dd3b7d3f547e7c62c5a04226dc44fd4ddd21edb3acd",
+   "reverse": [
+    [
+     "  });\n  const names = numberSameNames(roster.map(({ name }, i) => ({ id: list[i]?.id, name })));\n  return roster.map((m, i) => ({ ...m, name: names[i] }));\n}\n",
+     "  });\n}\n"
+    ],
+    [
+     "  const unnamed = list.filter(m => !String(m?.nickname ?? '').trim()).map(m => m?.id).sort();\n  const roster = list.map(m => {\n    const nickname = String(m?.nickname ?? '');\n",
+     "  const unnamed = list.filter(m => !String(m?.nickname ?? '').trim()).map(m => m?.id).sort();\n  return list.map(m => {\n    const nickname = String(m?.nickname ?? '');\n"
+    ],
+    [
+     "\n/**\n * Display only: equal names in one room get numbers in member id order, so a person keeps one number on every screen.\n * A longer name takes its number in front, where an ellipsis cannot cut it off.\n * @param {{ id: string, name: string }[]} list everyone in the room\n * @returns {string[]} the names to show, in list order\n */\nexport function numberSameNames(list) {\n  const names = list.map(({ name }) => name);\n  const taken = new Set(names);\n  const out = [...names];\n  for (const name of taken) {\n    const seats = names.flatMap((n, i) => (n && n === name ? [i] : []));\n    if (seats.length < 2) continue;\n    const numbered = n => (name.length > 3 ? `${n} ${name}` : `${name} ${n}`);\n    let n = 0;\n    for (const seat of seats.sort((a, b) => String(list[a].id).localeCompare(String(list[b].id)))) {\n      do n++; while (taken.has(numbered(n)));\n      out[seat] = numbered(n);\n    }\n  }\n  return out;\n}\n\nexport function toPartyRosterMembers(members, hostId, meId) {\n",
+     "\nexport function toPartyRosterMembers(members, hostId, meId) {\n"
+    ]
+   ]
+  }
+ }
+}

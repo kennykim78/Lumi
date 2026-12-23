@@ -45,7 +45,7 @@ export function beforeKennyCopy(file, source) {
     return apply(row, text) ?? source;
   }
   if (!file.endsWith('.json')) return source;
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = lf(beforeMockRestore(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8'))); // newer layers first
   if (kennyCopyHash(current) !== row.after) return source;
   return reverse(source, JSON.parse(current), JSON.parse(apply(row, current)));
 }

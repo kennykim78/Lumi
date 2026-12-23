@@ -563,5 +563,9 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0549-mock-restore.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0550-birthless-form.mjs` | 12/23 16:08 birthless chart and later birth form, reversed at the head of beforeMockRestore | fixtures/0550-birthless-form.json | exact registered blocks | no screen check |
 | `0550-birthless-form.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0551-zodiac-circle.mjs` | 12/23 17:40 zodiac art in the result circles, reversed at the head of beforeMockRestore | fixtures/0551-zodiac-circle.json | exact registered blocks | no screen check |
+| `0551-zodiac-circle.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0552-merge-1223.mjs` | 12/23 evening merge of lanes a, b, c, reversed after 0551 | fixtures/0552-merge-1223.json | exact registered blocks and parsed JSON values | no screen check |
+| `0552-merge-1223.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0544-band-core.mjs` | 9 friend band core lines in content/ko report pack no longer name an element/zodiac relation; reversed first by the 0543 helpers and the 0468-0474 test readers | fixtures/0544-band-core.json | registered lines only | no screen check |
 | `0544-band-core.test.mjs` | Exact reversal; rejects a partial change | current report pack | wording is not judged | |

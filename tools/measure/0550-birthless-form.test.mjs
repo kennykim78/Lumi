@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { birthlessForm, birthlessFormHash, beforeBirthlessForm } from './0550-birthless-form.mjs';
+import { beforeZodiacCircle } from './0551-zodiac-circle.mjs';
+import { beforeMerge1223 } from './0552-merge-1223.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeMerge1223(file, beforeZodiacCircle(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'))); // 0551, 0552 are reversed first
 
 test('0550 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(birthlessForm.rows)) {

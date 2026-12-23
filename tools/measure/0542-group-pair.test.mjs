@@ -3,11 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { groupPairRows, groupPairHash, beforeGroupPair } from './0542-group-pair.mjs';
+import { beforeNewHome } from './0546-new-home.mjs';
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 
 test('0542 restores registered LF source exactly and rejects unrelated edits', () => {
   for (const [file, row] of Object.entries(groupPairRows)) {
-    const source = read(file), old = beforeGroupPair(file, source);
+    const source = beforeNewHome(file, read(file)), old = beforeGroupPair(file, source); // newer layers are reversed first
     assert.ok(!source.includes('\r'), file);
     assert.equal(groupPairHash(old), row.beforeSha256, file);
     assert.equal(beforeGroupPair(file, old), old);
