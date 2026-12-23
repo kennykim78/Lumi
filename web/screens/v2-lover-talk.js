@@ -46,7 +46,8 @@ const STYLES = `${ART_ROCK}
   .talk-lover__slot[data-placed="true"] .v2-step__back { animation:talk-deal 320ms ease-out both; }
 }
 .talk-lover-res { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
-.talk-lover-res__chosen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; justify-items:center; text-align:center; font-size:13px; }
+.talk-lover-res__chosen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; justify-items:center; text-align:center; font-size:13px; line-height:1.4; }
+.talk .talk-lover-res__chosen p { line-height:1.4; }
 .talk-lover-res__chosen > div { display:flex; flex-direction:column; gap:4px; width:100%; max-width:132px; min-width:0; }
 .talk-lover-res__chosen img { width:100%; height:auto; aspect-ratio:200/336; object-fit:cover; border-radius:8px; }
 .talk-lover-res img[data-reversed="true"] { transform:rotate(180deg); }
@@ -70,7 +71,7 @@ const STYLES = `${ART_ROCK}
 .talk-lover-res__sec[data-todo] { border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
 .talk-lover-res__mean { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:center; }
 .talk-lover-res__mean img { width:44px; height:74px; object-fit:cover; border-radius:6px; }
-.talk .talk-lover-res__mean small { display:block; font-size:13px; color:var(--color-text-muted); }
+.talk .talk-lover-res__mean small { display:block; line-height:1.6; font-size:13px; color:var(--color-text-muted); }
 .talk .talk-lover-res__tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); color:var(--v2-accent-ink); font-size:13px; font-weight:700; }
 .talk-lover-res__why { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }
 .talk-lover-res__why b { color:var(--color-text); }
@@ -81,7 +82,7 @@ const STYLES = `${ART_ROCK}
 .talk-lover-res__grade { display:flex; align-items:center; gap:14px; }
 .talk-lover-res__ring { display:grid; place-items:center; flex:none; width:76px; height:76px; border-radius:50%; background:conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-border) 0); }
 .talk-lover-res__ring strong { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--color-surface); font-size:22px; font-variant-numeric:tabular-nums; }
-.talk-lover-res .v2-relationship-result__people { gap:0; }
+.talk-lover-res .v2-relationship-result__people { gap:0; margin-top:0; }
 /* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */
 .talk .talk-lover-res__scene h3:focus { outline:none; }
 .talk-lover-res .v2-relationship-result__link { visibility:hidden; }

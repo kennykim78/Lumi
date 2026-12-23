@@ -615,17 +615,18 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
   let currentName = null;
   /** 지금 걸음이 서 있는 면 — 'friend'|'lover'|'work'|FACE_NONE(고르지 않는 길). 방의 「상대의 오늘 보기 ›」 왕복이 이 글자를 들고 나간다(0366 RB · 저장 0). */
   let drawnFace = null;
-  /* Friend or lover chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.
-     Kept on this device under the friend face of the action store: the pair key it already has (and `lover`), gone the next day. */
+  /* Friend, lover or work chat, same day: the pair whose chat was open last, so a reload starts from that chat instead of an empty form.
+     Kept on this device under the friend face of the action store: the pair key it already has (and `lover` or `work`), gone the next day. */
   const talkOn = {
     friend: !room && flag('v2FriendTalk') === true && ['ko', 'vi'].includes(getLanguage()),
     lover: !room && flag('v2LoverTalk') === true && getLanguage() === 'ko',
+    work: !room && flag('v2CoworkerTalk') === true && getLanguage() === 'ko',
   };
   let resumed = null;                                   // face of the chat to reopen
   const lastTalk = () => readAction('friend', when, null, stampOf(person, person.cal)).progress ?? null;
   const keepTalkPair = (pairId, face) => {
-    if (!talkOn.friend && !talkOn.lover) return;
-    const last = lastTalk(), next = pairId ? { pairId, ...(face === 'lover' ? { face } : {}) } : null;
+    if (!talkOn.friend && !talkOn.lover && !talkOn.work) return;
+    const last = lastTalk(), next = pairId ? { pairId, ...(face !== 'friend' ? { face } : {}) } : null;
     if ((last?.pairId ?? null) === pairId && (!pairId || last.face === next.face)) return;
     try { setScene('friend', when, { progress: next }, null, stampOf(person, person.cal)); } catch { /* storage blocked: the chat still stands */ }
   };
@@ -633,7 +634,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
     const { pairId, face = 'friend' } = lastTalk() || {};
     if (!talkOn[face] || typeof pairId !== 'string') return null;
     const record = readAction('couple', when, pairId, stampOf(person, person.cal));
-    if (!(face === 'lover' ? record.progress?.talk?.lover : record.talk)) return null;
+    if (!(face === 'friend' ? record.talk : record.progress?.talk?.[face === 'work' ? 'coworker' : face])) return null;
     const mine = `p:${person.birth}`, [a, b] = pairId.split('|');
     const them = a === mine || b === mine ? partnerFromSaved({ birth: (a === mine ? b : a).slice(2) }) : null;
     return them && { face, them };
@@ -1112,9 +1113,9 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
      양력 상대(후보 없음)는 칸에 생일을 채워 둔다 — 뒤로 가면 같은 사람이 든 칸(입력 보존 꼴 · 시 · 이름은 칸의 다시 채우기가 읽는다).
      ⛔저장 0(saveCallName · savePartnerHour 를 안 부른다). 이름은 틀 라벨뿐. */
   const injected = opts.partner && typeof opts.partner.birth === 'string' && opts.partner.birth ? opts.partner : null;
-  /* Today's friend or lover chat stands first after a reload; an address that names another person or relation goes first. */
+  /* Today's friend, lover or work chat stands first after a reload; an address that names another person or relation goes first. */
   const found = talkToday();
-  const last = found && (found.face === 'lover' ? !initialFace || initialFace === 'lover' : initialFace !== 'lover') ? found.them : null;
+  const last = found && (found.face === 'lover' ? !initialFace || initialFace === 'lover' : found.face === 'work' ? !initialFace : initialFace !== 'lover') ? found.them : null;
   resumed = last && (!injected || injected.birth === last.birth && injected.birthCandidates === undefined) ? found.face : null;
   if (entryEnabled) {
     entry = coupleEntry({ face: resumed ? null : initialFace, onContinue: () => {
