@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { beforeWire1224 } from './0554-wire-1224.mjs';
+import { beforeLoader1223 } from './0555-lanes-1224.mjs';
 
 export const late1223Hash = source => createHash('sha256').update(source).digest('hex');
 export const late1223 = JSON.parse(readFileSync(new URL('./fixtures/0553-late-1223.json', import.meta.url), 'utf8'));
@@ -35,6 +36,7 @@ function reverse(value, now, old) {
 
 export function beforeLate1223(file, source) {
   source = beforeWire1224(file, source); // newer layer first
+  source = beforeLoader1223(file, source); // 0555 gap under 0554
   const row = late1223.rows[file];
   if (!row) return source;
   if (typeof source === 'string') {
