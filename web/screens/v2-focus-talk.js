@@ -202,7 +202,7 @@ export function mountFocusTalk({ body, person = {}, when, pack, frame, onBack = 
   function result(answers, min) {
     day ??= workDay(person, when);
     const { time, thing } = answers;
-    return { node: workResultCard({ say, day, art: resultGlass(min), topic: plan(`result.plan.${time}.${min}`, min),
+    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(`result.plan.${time}.${min}`, min),
       todo: { title: say(`result.todo.${thing}.title`), tag: say(`result.todo.${thing}.tag`), job: say(`result.todo.${thing}.job`) },
       fold: { title: say('result.fold.title'), lines: [say(`result.fold.time.${time}`), say(`result.fold.thing.${thing}`)] } }) };
   }

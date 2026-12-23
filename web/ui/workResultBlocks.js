@@ -122,6 +122,7 @@ function chart(id, data, say) {
 export function workResultCard({ say, day, art, topic, todo, fold }) {
   const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');
   const style = document.createElement('style'); style.textContent = STYLES;
+  for (const node of [style, art]) node.setAttribute('data-talk-fixed', '');
   add(card, style, art);
   const face = FACE[day?.day?.band];
   if (face) {
@@ -133,15 +134,19 @@ export function workResultCard({ say, day, art, topic, todo, fold }) {
   }
   if (day) add(card, chart(day.basis, day, say), chart('week', day, say));
   add(card, topic);
-  const why = box('talk-res__why');
+  const why = box('talk-res__why'); why.setAttribute('data-talk-block', 'why');
   for (const [label, line] of [[say('result.why.label'), day?.basis === 'saju' ? say('result.why') : null],
     [say('result.unchanged.label'), say('result.unchanged')]]) {
     if (label && line) why.appendChild(add(box('', 'p'), text(`${label}: `, '', 'b'), text(line, '', 'span')));
   }
   if (why.children.length) card.appendChild(why);
-  if (todo.job) add(card, resultSection(todo.title, [todo.tag && text(todo.tag, 'talk-res__tag', 'span'), text(todo.job, 'talk-res__job')], ' talk-res__sec--todo'));
+  const job = todo.job && resultSection(todo.title, [todo.tag && text(todo.tag, 'talk-res__tag', 'span'), text(todo.job, 'talk-res__job')], ' talk-res__sec--todo');
+  if (job) { job.setAttribute('data-talk-block', 'todo'); card.appendChild(job); }
   const rest = resultSection(fold.title, fold.lines.map(line => paragraph(line)));
   const more = say('fold.more');
-  if (rest && more) card.appendChild(add(box('talk-res__fold', 'details'), text(more, '', 'summary'), add(box(''), rest)));
+  if (rest && more) {
+    const folded = add(box('talk-res__fold', 'details'), text(more, '', 'summary'), add(box(''), rest));
+    folded.setAttribute('data-talk-block', 'fold'); card.appendChild(folded);
+  }
   return card;
 }
