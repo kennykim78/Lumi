@@ -79,6 +79,10 @@ const STYLES = `
 .v2-friend-talk__track { height:10px; border-radius:9px; background:var(--color-border); overflow:hidden; }
 .v2-friend-talk__track i { display:block; height:100%; border-radius:9px; background:var(--token-mid-fg); }
 .v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }
+.v2-friend-talk .t-h2[tabindex="-1"]:focus-visible { outline:none; }
+@media (max-width: 340px) {
+  .v2-friend-talk__bar { gap:6px; padding-left:10px; padding-right:10px; }
+}
 @media (max-width: 279px) {
   .v2-friend-talk__bar { gap:6px; padding:10px 12px; }
   .v2-friend-talk__chat { padding:12px 12px 40px; }
@@ -236,7 +240,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         answer(t('v2friendtalk.throw'));
         if (passed('keep')) {
           bubble(say('question.keep'));
-          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]) }));
+          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]).replace(/\.$/, '') }));
         }
       }
     }
