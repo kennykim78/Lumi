@@ -36,6 +36,7 @@ test('0541 reverses only the two Vietnamese i18n subtrees without mutation', () 
   delete expected.party.closeFriendsLocked;
   delete expected.signal.invite.copyFailed;
   for (const key of ['whereUsed', 'clearAnswers', 'clearAnswersAgain', 'clearAnswersDone']) delete expected.settings[key];
+  delete expected.v2talk.restart;
   // Strings reworded after this layer (today chat) come back as they were.
   Object.assign(expected.v2talk, { title: 'Cùng xem vận trình hôm nay', shuffleQuestion: 'Hãy xáo bài rồi chọn ba lá.', shuffle: 'Xáo bài' });
   for (const key of Object.keys(expected).filter(key => !['v2friendtalk', 'v2grouptalk'].includes(key))) assert.deepEqual(previous[key], expected[key], key);

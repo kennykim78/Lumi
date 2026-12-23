@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
 import { dealScales, openGauge } from './gauge.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
+import { strictKeys } from '../../../tools/_strict-keys.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const pack = JSON.parse(read('../../../content/ko/_play/gauge.json'));
@@ -147,6 +148,25 @@ test('arrow keys move the pin, stop at the ends and stop working on the next scr
   assert.deepEqual(s.pins(), [['own', 9]]);
   s.next();
   assert.equal(s.doc.keys.size, 0, 'no key listener survives the screen');
+});
+
+test('the scale is a slider that says where the pin is', () => {
+  const s = open();
+  s.next();
+  receive(s, '지우');
+  const slider = () => s.shell.root.all(n => n.attrs.role === 'slider');
+  assert.equal(slider().length, 1);
+  const [node] = slider();
+  const names = ['role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'];
+  const attrs = () => strictKeys(node.attrs, names, 'gauge.test slider');
+  const spoken = () => names.slice(3).map(a => attrs()[a]);
+  assert.equal(attrs().tabindex, '0');
+  assert.equal(attrs()['aria-label'], '눈금');
+  assert.deepEqual(spoken(), ['0', '10', '5', '5']);
+  press(s, 'ArrowRight');
+  assert.deepEqual(spoken(), ['0', '10', '6', '6']);
+  s.tap('핀을 왼쪽으로');
+  assert.deepEqual(spoken(), ['0', '10', '5', '5']);
 });
 
 test('a game of four: the main pin is not in the DOM before frame 112; hint, move, reveal, results', () => {

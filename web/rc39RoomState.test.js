@@ -127,8 +127,9 @@ test('ROOM-3 6b: 혼자 키보드/클릭 이동 0·설명 연결, 1→2→1 갱�
             window.host = room.mountRoomWaiting(surface, { code: '482619', members: members.slice(0, n), summon: { zodiac: '용', element: '목' } }, { onOpenBoard: () => window.opens = (window.opens || 0) + 1 });
             window.opens = 0;
             host.update({ members: members.slice(0, n), summon: { zodiac: '용', element: '목' } });
-            scrollTo(0, document.documentElement.scrollHeight);
           }, { members, n });
+          // The heading loads its own font subset; measure after that, so the three runs compare the same page.
+          await page.evaluate(async () => { document.body.offsetHeight; await document.fonts.ready; scrollTo(0, document.documentElement.scrollHeight); });
           const button = page.locator('[data-act="openBoard"]');
           assert.equal(await button.isDisabled(), n < 2);
           assert.equal(await button.evaluate(el => el.disabled), false, 'native disabled 금지');
@@ -162,8 +163,8 @@ test('ROOM-3 6b: 혼자 키보드/클릭 이동 0·설명 연결, 1→2→1 갱�
           await page.evaluate(({ members, waiting }) => { document.querySelector('#surface').innerHTML = room.joinWaitingHtml({ members: members.slice(0, 2), waiting }); }, { members, waiting });
           const status = page.locator('[data-role="joinStatus"]');
           assert.equal(await status.count(), waiting ? 1 : 0);
-          if (waiting) { assert.equal(await status.getAttribute('role'), 'status'); assert.equal(await status.getAttribute('aria-live'), 'polite'); assert.equal(await status.textContent(), d.join.waiting); }
-          for (const action of ['openBoard', 'appBridge']) assert.ok((await page.locator(`[data-act="${action}"]`).boundingBox()).height >= 52);
+          if (waiting) { assert.equal(await status.getAttribute('role'), null); assert.equal(await status.evaluate(el => el.closest('[aria-live]').getAttribute('aria-live')), 'off'); assert.equal(await status.textContent(), d.join.waiting); }
+          assert.ok((await page.locator('[data-act="openBoard"]').boundingBox()).height >= 52);
         }
       }
       runs.push(rows);

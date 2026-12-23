@@ -17,7 +17,8 @@ test('0540 restores all registered files exactly and rejects unregistered edits'
 test('0540 removes only its added i18n subtree without mutation', () => {
   for (const [file, keys] of Object.entries(FRIEND_GROUP_TALK_ADDED)) {
     const current = JSON.parse(read(file)), previous = beforeFriendGroupTalk(file, current);
-    assert.deepEqual({ ...previous, ...Object.fromEntries(keys.map(key => [key, current[key]])) }, beforeGroupPair(file, current));
+    const older = beforeGroupPair(file, current); // the later layer also drops friend-talk words added after it
+    assert.deepEqual({ ...previous, ...Object.fromEntries(keys.map(key => [key, older[key]])) }, older);
     assert.deepEqual(previous, JSON.parse(beforeFriendGroupTalk(file, read(file))));
   }
 });

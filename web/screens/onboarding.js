@@ -119,6 +119,7 @@ export function onboardingHtml(ctx) {
             <input id="onb-birth" data-role="birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10"
               value="${esc(c.birth)}" placeholder="${t('birth.hintFormat')}"
               style="${TEXT_INPUT}border:1.5px solid var(--color-primary);padding:18px 20px;padding-inline:min(20px,calc(50vw - 110px));font-size:30px;line-height:1.3;font-weight:300;letter-spacing:0.02em;">
+            <p class="t-caption t-muted" data-role="birthExample" style="margin:6px 0 0;">${esc(t('birth.hint'))}</p>
             <div data-birth-picker="birth"></div>
             ${c.calendar ? `<p class="t-body t-muted" data-copy-help="onboarding.calendarHelp">${esc(t('onboarding.calendarHelp'))}</p>` : ''}
           </div>

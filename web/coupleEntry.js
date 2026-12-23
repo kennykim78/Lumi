@@ -7,6 +7,8 @@ import { focusStepHeading } from './screens/v2-skeleton-bits.js';
 import { ensureEntryStyles, entryHero } from './entryScreen.js';
 import { flag } from './flags.js';
 import { resultPanel } from './screens/v2-today-steps.js';
+import { listPeople } from './savedPeople.js';
+import { callNameOf, trimName } from './callName.js';
 
 const FACES = ['friend', 'lover', 'work'];
 const FACE_KEYS = { friend: 'entry.couple.friend', lover: 'entry.couple.lover', work: 'entry.couple.work' };
@@ -56,12 +58,14 @@ function coupleStart({ face = null, onContinue }) {
     // A saved partner already fills the birth cell: a choice then starts from the saved record.
     const injected = !!input.value;
     let opened = false;
+    loading.remove();
     root.setAttribute('data-couple-start', 'inline');
     start = { pack, face: () => chosen };
     dressForm(form, input, pack);
 
     block.appendChild(textNode('h2', 't-h2 entry-couple__question', pack.title));
     block.appendChild(textNode('p', 't-body entry-couple__lead', pack.lead));
+    if (injected) nameSavedPartner(block, input, pack);
     const choices = document.createElement('div');
     choices.className = 'entry-couple__choices';
     choices.setAttribute('role', 'group');
@@ -116,6 +120,10 @@ function coupleStart({ face = null, onContinue }) {
     globalThis.window?.addEventListener?.('popstate', onPop);
   };
 
+  const loading = textNode('p', 't-body t-muted entry-couple__loading', t('common.loading'));
+  loading.setAttribute('role', 'status');
+  block.appendChild(loading);
+
   loadCoupleStartPack().then((pack) => {
     if (pack) { build(pack); return; }
     // The pack did not load: the old start stands in its place.
@@ -132,6 +140,19 @@ function coupleStart({ face = null, onContinue }) {
     get face() { return fallback ? fallback.face : chosen; },
     get ready() { return fallback ? fallback.ready : true; },
   };
+}
+
+/** A saved partner arrives by address (?p=): say who it is, until another birth is typed. */
+function nameSavedPartner(block, input, pack) {
+  const id = new URLSearchParams(String(globalThis.location?.hash || '').split('?')[1] || '').get('p');
+  const saved = id ? listPeople().find((p) => p && p.id === id) : null;
+  if (!saved) return;
+  const name = callNameOf(saved.birth) || trimName(saved.nickname);
+  if (!name) return;
+  const who = textNode('p', 't-body entry-couple__who', pack.partnerLine.replace('{name}', () => name));
+  const digits = (value) => String(value).replace(/\D/g, '');
+  input.addEventListener('input', () => { who.hidden = digits(input.value) !== digits(saved.birth); });
+  block.appendChild(who);
 }
 
 /** Words of the approved start on the existing partner form; the optional cells stand open. */

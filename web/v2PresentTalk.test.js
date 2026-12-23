@@ -9,7 +9,7 @@ import { generateDaily } from '../engine/fortune.js';
 import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountPresentTalk } from './screens/v2-present-talk.js';
-import { daySticks } from './presentTalk.js';
+import { daySticks, presentKey } from './presentTalk.js';
 import { strictKeys } from '../tools/_strict-keys.mjs';
 
 class Node extends FakeNode {
@@ -72,7 +72,7 @@ test('four questions, three shakes, a stick, then the result', async () => {
   press(root, 'meaning');
   assert.equal(root.getAttribute('data-talk-view'), 'result');
   assert.deepEqual(blocks(root), ['answer', 'why', 'word', 'use', 'todo']);
-  for (const key of ['word.ask.boss', `slip.${first}.use`,'todo.later', 'why.am', 'fixed']) assert.ok(words(root).includes(pack[key]), key);
+  for (const key of ['word.ask.boss', `slip.${first}.use`,'todo.later', 'why.am', 'fixed']) assert.ok(words(root).includes(pack[presentKey(key, when)]), key);
   for (const row of daily.timeline) assert.ok(words(root).includes(pack['slot.score'].replace('{score}', row.score)));
   assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
 });
@@ -108,7 +108,7 @@ test('reading again changes only the worry, never the slip', async () => {
   assert.equal(act(root, `slip-${second}`), undefined);
   press(root, 'clock');
   assert.deepEqual([saved().pick, saved().answers.worry, saved().answers.who], [second, 'clock', 'guest']);
-  assert.ok(words(root).includes(pack['word.clock.guest'])); assert.ok(words(root).includes(pack[`slip.${second}.use`]));
+  assert.ok(words(root).includes(pack[presentKey('word.clock.guest', when)]));assert.ok(words(root).includes(pack[`slip.${second}.use`]));
   assert.equal(mount().getAttribute('data-talk-view'), 'result');
 });
 
@@ -132,7 +132,7 @@ test('the whole conversation stays above the result, also after a reload and a s
   assert.equal(mineSaid.length, 6);
   assert.equal(mineSaid[0], pack.asked); assert.equal(mineSaid.at(-1), frame.meaning);
   const set = Object.keys(rawPack).find(key => key.endsWith('.question.who') && logText(root).includes(rawPack[key])).split('.question.')[0];
-  for (const key of [`${set}.question.who`, `${set}.question.worry`, `${set}.who.boss.reply`, 'tool.question']) assert.ok(logText(root).includes(pack[key]), key);
+  for (const key of [`${set}.question.who`, `${set}.question.worry`, `${set}.who.boss.reply`, 'tool.question']) assert.ok(logText(root).includes(pack[presentKey(key, when)]), key);
   assert.ok(logText(root).includes(pack[`slip.${first}.text`]), 'the drawn slip stays');
   const later = mount();
   assert.deepEqual(said(later), mineSaid); assert.equal(logText(later), logText(root));
@@ -146,10 +146,10 @@ test('the whole conversation stays above the result, also after a reload and a s
   assert.equal(past.getAttribute('inert') ?? null, null, 'screen readers can read an earlier result');
   assert.equal(past.getAttribute('aria-hidden') ?? null, null);
   assert.equal(walk(past).filter(node => ['input', 'select', 'textarea', 'a'].includes(node.tag)).length, 0);
-  assert.ok(words(past).includes(pack['word.ask.boss']), 'the first result keeps its own worry');
+  assert.ok(words(past).includes(pack[presentKey('word.ask.boss', when)]), 'the first result keeps its own worry');
   assert.equal(walk(past).filter(node => node.tag === 'button').length, 0);
   const current = again.children.find(node => node.className === 'talk__act');
-  assert.ok(words(current).includes(pack['word.clock.boss']));
+  assert.ok(words(current).includes(pack[presentKey('word.clock.boss', when)]));
 });
 
 test('see now keeps what was already said', async () => {
@@ -169,4 +169,27 @@ test('the result is brought into view and the conversation is above it', async (
     const kids = root.children.map(node => node.className);
     assert.ok(kids.indexOf('talk__log') < kids.indexOf('talk__act'));
   } finally { delete Node.prototype.scrollIntoView; }
+});
+
+test('continue after an early see-now returns to the first unasked question', async () => {
+  await env(); const root = mount(); press(root, 'team', 'seeNow');
+  const { pick } = saved();
+  press(root, 'talkNow');
+  assert.equal(root.getAttribute('data-talk-view'), 'chat');
+  assert.equal(saved().answers.who, 'team'); assert.equal(saved().pick, pick);
+  assert.equal(saved().at, 1); assert.equal(saved().cut, undefined);
+});
+
+// Mock plan example 2: boss, questions, afternoon, half ready, slip 4, middle day with the best afternoon.
+// Only the slip number, the flow and the line choice are pinned: most plan sentences are longer than the copy limits.
+test('plan example 2 reaches slip 4 and the afternoon result', async () => {
+  await env();
+  const day = '2027-01-06', today = generateDaily({ ...person, mode: 'general' }, day, fortune);
+  const root = mountPresentTalk({ body: new Node('div'), person, when: day, daily: today, pack, frame });
+  press(root, 'boss', 'ask', 'pm', 'yes', 'jar', 'jar', 'jar', 'slip-4', 'meaning');
+  assert.equal(root.getAttribute('data-talk-view'), 'result');
+  assert.deepEqual(blocks(root), ['answer', 'why', 'word', 'use', 'todo']);
+  const keys = ['opening.mid', 'answer.pm', 'why.pm', 'best.pm', 'rest.ready',
+    'word.ask.lead', 'word.ask.boss', 'word.ask.close', 'slip.4.text', 'slip.4.use', 'todo.later'];
+  for (const key of keys) assert.ok(words(root).includes(pack[presentKey(key, day)]), key);
 });

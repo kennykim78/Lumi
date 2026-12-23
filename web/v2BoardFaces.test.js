@@ -269,9 +269,9 @@ test('F6 ★뒤로 가는 손 = 공용 부품 · 머리 규칙 셋은 공용 층
     }
   }
   assert.ok(/\.v2-steps__back \{[\s\S]*?font-size: 22px;[\s\S]*?cursor: pointer;/.test(head), '★공용 뒤로가 단추 옷(22px · pointer)이 아니다');
-  /* ★머리 층을 **받는 면**이 정해져 있다 — 보드 · 궁합(상대 보기 포함). */
+  /* ★머리 층을 **받는 면**이 정해져 있다 — 보드 · 궁합(상대 보기 포함) · 리포트. */
   const bitsSrc = readFileSync(join(ROOT, 'web/screens/v2-skeleton-bits.js'), 'utf8');
-  assert.ok(bitsSrc.includes("HEAD_STYLE = 'v2-head.css'") && bitsSrc.includes("HEAD_FACES = Object.freeze(['couple', 'board'])"),
+  assert.ok(bitsSrc.includes("HEAD_STYLE = 'v2-head.css'") && bitsSrc.includes("HEAD_FACES = Object.freeze(['couple', 'board', 'report'])"),
     '★머리 공용 층을 받는 면 목록이 없다');
   /* ★★2026-09-28 `0311 §3 4-4` — 뒤로 가는 손이 **공용 부품**(`backButton` · v2-skeleton-bits)으로 올라갔다.
      ⇒ 면 화면 셋(보드 · 궁합 · 상대 보기)이 **그 부품을 부르는지**를 문다(⛔면마다 단추를 따로 짓지 않는다). */

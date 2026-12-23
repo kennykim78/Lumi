@@ -73,10 +73,11 @@ test('EN3 ⛔리포트 라우트 자체의 생일 없음 판(딥링크)은 그�
   };
   assert.match(fnBody('function renderV2ReportRoute()'), /if \(!birth\) return renderBirthGate\(\);/,
     '★라우트의 생일 없음 판이 바뀌었다(0394 §2-4 ⛔)');
-  /* 0451③ R8: 생일 없는 경로의 공통 안내(제목·설명이 더해짐). 손잡이는 여전히 「홈으로」 하나. */
+  /* 0451③ R8: shared notice for routes without a birth date. Next step first (settings, where the date is entered), home second. */
   const gate = fnBody('function renderBirthGate()');
+  assert.match(gate, /t\('intro\.toBirth'\)\);\s*enter\.setAttribute\('href', '#\/settings'\);/);
   assert.match(gate, /const home = el\('a', 'btn btn--ghost btn--block tap', t\('common\.goHome'\)\);\s*home\.setAttribute\('href', '#\/'\);/);
-  assert.equal([...gate.matchAll(/el\('(a|button|input|select)'|Button\(/g)].length, 1, '★손잡이가 하나가 아니다');
+  assert.equal([...gate.matchAll(/el\('(a|button|input|select)'|Button\(/g)].length, 2);
 });
 
 /* ── 21b 보드 입구 ───────────────────────────────────────────────── */

@@ -262,7 +262,7 @@ const mockPairClock = context => context.mock.timers.enable({ apis: ['setTimeout
 
 test('pair defaults off in code and is on in kr only', () => {
   _resetFlags(); assert.equal(flag('v2GroupPair'), false);
-  assert.equal(JSON.parse(read('locale/kr/config.json')).features.v2GroupPair, true);
+  assert.equal(JSON.parse(read('locale/kr/config.json')).features.v2GroupPair, false); // Kenny rejected this game 12/22
   assert.notEqual(JSON.parse(read('locale/vn/config.json')).features.v2GroupPair, true);
 });
 

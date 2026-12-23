@@ -279,10 +279,14 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   function mover(screen, body, { seat, from, min = 0, max = STEPS, avg = null, onChange = () => {} }) {
     let step = from;
     const picture = art({ pins: [{ who: 'own', seat, step }], avg });
+    for (const [key, value] of [['role', 'slider'], ['tabindex', '0'], ['aria-label', t('scale')], ['aria-valuemin', min], ['aria-valuemax', max]]) picture.setAttribute(key, value);
+    const speak = () => ['aria-valuenow', 'aria-valuetext'].forEach(key => picture.setAttribute(key, step));
+    speak();
     const set = next => {
       if (shell.current !== screen) return;
       step = Math.min(max, Math.max(min, next));
       picture.innerHTML = scaleArt({ pins: [{ who: 'own', seat, step }], avg, label: t('scale'), avgLabel: t('average') });
+      speak();
       onChange(step);
     };
     picture.addEventListener('click', event => {
@@ -290,7 +294,9 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       if (box?.width) set(Math.round(((event.clientX - box.left) / box.width * 320 - 24) / 27.2));
     });
     const onKey = event => {
-      const way = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+      const onSlider = event.target === picture; // up and down only there, so the page still scrolls
+      const way = event.key === 'ArrowLeft' || (onSlider && event.key === 'ArrowDown') ? -1
+        : event.key === 'ArrowRight' || (onSlider && event.key === 'ArrowUp') ? 1 : 0;
       if (!way) return;
       event.preventDefault();
       set(step + way);

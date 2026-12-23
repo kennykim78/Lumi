@@ -3,7 +3,7 @@
 import { toBand } from '../engine/score.js';
 import { hashSeed, rng } from '../engine/seed.js';
 import { dayIndex } from '../engine/element.js';
-import { dayWording, withWordings } from './friendTalk.js';
+import { WEEK, dayWording, withWordings } from './friendTalk.js';
 
 export const WHO = Object.freeze(['boss', 'team', 'guest']);
 export const WORRIES = Object.freeze(['stuck', 'ask', 'clock']);
@@ -33,10 +33,10 @@ const PACK_KEYS = [
   'rest.other', 'rest.ready', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
   ...WORRIES.flatMap(worry => ['lead', 'close', ...WHO].map(part => `word.${worry}.${part}`)),
   'head.answer', 'head.why', 'head.word', 'head.use', 'head.todo', 'todo.soon', 'todo.later', 'scoreSeed', 'fixed',
-  ...withWordings(VARIED),
+  ...withWordings(VARIED, WEEK),
 ];
-/** The pack key to show on that day: advice has three wordings, facts and labels have one. */
-export const presentKey = (key, when) => VARIED.includes(key) ? dayWording(key, when) : key;
+/** The pack key to show on that day: advice has seven wordings, facts and labels have one. */
+export const presentKey = (key, when) => VARIED.includes(key) ? dayWording(key, when, WEEK) : key;
 export const presentPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
 
 /** The two question sets take turns by day. */

@@ -172,8 +172,9 @@ test('B4-2 공통 로스터: 원래 이름 폴백·ID 호스트·0명·긴 이�
           const rows = [...card.querySelectorAll('[data-role="member"]')];
           const measurements = [];
           for (let n = 0; n < 3; n++) measurements.push(rows.map(row => ({ height: row.getBoundingClientRect().height, text: row.textContent, badge: row.querySelector('[data-role="hostBadge"]')?.textContent || null, initial: row.querySelector('[aria-hidden="true"]')?.textContent, nameWidth: row.querySelector('[data-role="memberName"]').clientWidth, ellipsis: getComputedStyle(row.querySelector('[data-role="memberName"]')).textOverflow })));
-          samples.push({ kind, measurements, text: card.textContent, html: card.innerHTML, overflow: document.documentElement.scrollWidth > innerWidth,
-            countColor: getComputedStyle(card.querySelector('[data-role="rosterCount"]')).color, badgeColor: getComputedStyle(card.querySelector('[data-role="hostBadge"]')).color });
+          // The count sits in the top row, outside the seat card (mock 167/168).
+          samples.push({ kind, measurements, text: surface.textContent, html: card.innerHTML, overflow: document.documentElement.scrollWidth > innerWidth,
+            countColor: getComputedStyle(surface.querySelector('[data-role="rosterCount"]')).color, badgeColor: getComputedStyle(card.querySelector('[data-role="hostBadge"]')).color });
         }
         surface.innerHTML = b4.joinWaitingHtml({ members: toPartyRosterMembers([], 'missing', 'guest'), waiting: true });
         return { members, samples, empty: surface.textContent, noHost: toPartyRosterMembers(raw, 'missing', 'guest') };
@@ -235,9 +236,8 @@ test('B4-4 합류 응답 뒤 첫 get 대기: 가짜 로스터 0, 성공 응답 �
   release();
   await page.locator('[data-role="rosterCount"]').waitFor();
   assert.equal(await page.locator('[data-role="rosterCount"]').textContent(), dict('ko').party.rosterCount.replace('{count}', '1'));
-  assert.equal(await page.locator('[data-role="memberName"]').textContent(), dict('ko').party.anonymousMember);
+  assert.equal(await page.locator('[data-role="memberName"]').textContent(), `${dict('ko').party.anonymousMember} (${dict('ko').me})`); // mock 167: "(me)" after the name
   assert.equal(await page.locator('[data-role="hostBadge"]').count(), 0);
-  assert.ok(await page.getByText(dict('ko').me, { exact: true }).isVisible());
   assert.ok(await page.locator('[data-act="openBoard"]').isVisible());
 });
 

@@ -189,3 +189,31 @@ test('a card file that never answers: a loading line, then retry, then the board
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('before the first room check the waiting room says it is loading, not "nobody is here"', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => {
+    for (const k of ['introSeen', 'ageConfirmed']) localStorage.setItem('lumi:' + k, '1');
+    localStorage.setItem('lumi:lang', 'ko');
+    localStorage.setItem('lumi:selfBirth', '1990-01-01'); localStorage.setItem('lumi:selfName', '호스트'); localStorage.setItem('lumi:selfGender', 'male');
+  });
+  const page = await ctx.newPage();
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route((url) => url.searchParams.get('action') === 'get', async (route) => { await held; await route.continue(); });
+  await page.goto(`${base}/public/index.html#/party`);
+  await page.locator('[data-act="create"]').click();
+  const open = page.locator('[data-act="openBoard"]');
+  await open.waitFor();
+  const count = page.locator('[data-role="rosterCount"]');
+  const need = page.locator('[data-role="needTwo"]');
+  assert.equal(await count.textContent(), KO.common.loading);
+  assert.equal(await need.isHidden(), true);
+  assert.equal(await open.getAttribute('aria-disabled'), 'true');
+  await open.evaluate((b) => b.click()); // inert, and no "need two" before anything was read
+  assert.equal(await need.isHidden(), true);
+  release();
+  await need.waitFor({ state: 'visible' });
+  assert.equal(await count.textContent(), KO.party.rosterCount.replace('{count}', '1'));
+  await ctx.close();
+});

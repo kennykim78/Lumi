@@ -234,6 +234,7 @@ import { renderV2CoupleSteps, coupleDoorHash, v2CoupleQueryOf, partnerFromSaved,
 import { renderMeetCalendarRoute, takeMeetCalendarResult, syncMeetCalendarRoute, dropMeetCalendar } from './screens/v2-couple-steps.js';
 import { renderV2CuriousSteps } from './screens/v2-curious-steps.js';
 import { renderV2ReportSections } from './screens/v2-report-sections.js';
+import { backButton } from './screens/v2-skeleton-bits.js';
 import { renderV2BoardLenses } from './screens/v2-board-lenses.js';
 /* ★문 하나(`0284` §3) — `#/v2`. ⛔v1 에서 링크 0(주소를 아는 사람만 온다). */
 import { renderV2Door, DOOR_HASH } from './screens/v2-door.js';
@@ -2337,7 +2338,7 @@ function markHashParam(name, value) {
   const params = new URLSearchParams(qs);
   if (params.get(name) === value) return; // 이미 그 값이면 아무것도 안 한다
   params.set(name, value);
-  history.replaceState(null, '', `#${path}?${params.toString()}`);
+  history.replaceState(history.state, '', `#${path}?${params.toString()}`);
 }
 
 /**
@@ -2799,7 +2800,10 @@ function renderToday() {
       if (isWork) {
         const q = new URLSearchParams(String(location.hash).split('?')[1] || '');
         q.delete('r');
+        q.delete('talk');
+        const pushed = history.state?.workStep === true;
         history.replaceState(null, '', `#/today?${q}`);
+        if (pushed) history.back(); // same address below, so the screen is not drawn again
       }
     },
     bareResult: true,
@@ -2820,6 +2824,14 @@ function renderToday() {
     chemistryLabel: t('today.chemistry'),
     timelineLabel: t('today.timeline'),
     slotLabel,
+  };
+
+  // An opened work result or chat is its own history step: phone Back returns to the drawer list.
+  // A restored result (`r=1` already there) has its step from before the reload.
+  const pushWorkStep = (mark = '') => {
+    const [, query = ''] = String(location.hash).split('?');
+    if (!isWork || !hasSelf || history.state?.workStep || ['r', 'talk'].some((key) => new URLSearchParams(query).has(key))) return;
+    history.pushState({ workStep: true }, '', `${location.hash}${mark}`);
   };
 
   // 8e: 진입 모듈이 넘긴 focus 태그(회사만) → 정규 focusKey. 폼 폴백/기타 카테고리 → ''(레거시).
@@ -2874,9 +2886,13 @@ function renderToday() {
     resultSlot.replaceChildren(loadingSkeleton());
     // v5 §B: 뷰 스왑 — 입력 폼을 결과 뷰로 전면 교체(같은 라우트). 요약 칩 = 나 · 카테고리.
     rv.reveal(`${selfDisplayName()} · ${situationLabel(situation) || t('today.title')}`);
+    pushWorkStep();
     // ★QA-011(0156 조건 5ⓑ) — 주소가 「열려 있음」을 기억한다 → 새로고침해도 결과로 돌아온다.
     //   ⚠️생일·이름은 안 싣는다(전부 로컬 프로필에서 다시 나온다).
     resumeSave('today'); // ★남길 입력이 없다 — 주소 표식만(공통 진입점)
+    // The work focus is not in the address: keep it in this tab so a reload gives the same lines.
+    if (isWork) resumeSave('work-focus', { tags: focusTags || [] });
+    _todayRendered = { hash: location.hash, date: todayStr() }; // an open result also refreshes after midnight
 
     // W1-4: 콘텐츠 팩을 Promise.all 로 병렬 로드(기존 순차 await 워터폴 제거). 각 도메인
     // 독립 graceful — 404/빈이면 엔진이 빈 fragment/분포/섹션으로 폴백(회귀 0). scenario 는
@@ -2982,7 +2998,10 @@ function renderToday() {
           copyWithFeedback(event.currentTarget, workCtx._mentCopy);
           track('action_ment_copy', { category: 'work' });
         },
-        onShare: () => { if (sharePerson) shareTodayCard(sharePerson); },
+        onShare: () => {
+          if (workCtx.workDo) shareWorkCard(workCtx, workMode);
+          else if (sharePerson) shareTodayCard(sharePerson);
+        },
       });
       const save = soloSaveCta(); // getSelfBirth 없으면 null(선입력 강요 0) → append 가드 필요
       // ★ 3b 는 **리드 무접촉**이다 — `variant` 미전달 = base 풀(현행 경로 바이트 동일).
@@ -3149,6 +3168,8 @@ function renderToday() {
     back.addEventListener('click', leave);
     resultSlot.replaceChildren(back, loadingSkeleton());
     rv.reveal();
+    pushWorkStep('&talk=1'); // the chat has no `r=1`; this makes its address differ from the list
+    try { sessionStorage.setItem('lumi:resume:work-talk', JSON.stringify({ name, tags })); } catch { /* no restore */ }
     const [pack, frame, fortunePack] = await Promise.all([
       WORK_TALKS[name].load(), loadFrameTalkPack(), loadFortunePack(language),
     ]);
@@ -3198,6 +3219,7 @@ function renderToday() {
           const params = new URLSearchParams(String(location.hash).split('?')[1] || '');
           if (workMode === 'school') params.set('mode', 'school');
           else params.delete('mode');
+          params.delete('talk'); // left over after a reload on a chat
           history.replaceState(null, '', `#/today?${params.toString()}`);
           const talk = mode === 'school' ? 'v2ExamTalk' : tags[0] === 'present' ? 'v2PresentTalk' : null;
           if (drawers && talk && flag(talk) === true && getLanguage() === 'ko') return openWorkTalk(talk, tags);
@@ -3283,7 +3305,12 @@ function renderToday() {
    *   ⚠️표식은 **1회 소비**한다(`_situation` 과 같은 형태) — 다음 라우트로 새지 않게. */
   const autoReveal = _resultOpen;
   _resultOpen = false;
-  if (autoReveal && hasSelf) doReveal();
+  const savedTags = autoReveal && isWork ? resumeLoad('work-focus')?.tags : null;
+  const onTalk = isWork && new URLSearchParams(String(location.hash).split('?')[1] || '').has('talk');
+  const talk = !autoReveal && onTalk ? resumeLoad('work-talk') : null;
+  if (hasSelf && WORK_TALKS[talk?.name] && flag(talk.name) === true && getLanguage() === 'ko') openWorkTalk(talk.name, talk.tags);
+  else if (hasSelf && savedTags?.length) doReveal(savedTags);
+  else if (autoReveal && hasSelf) doReveal();
 
   return wrap;
 }
@@ -3448,6 +3475,27 @@ async function shareTodayCard(person) {
     shareText: t('today.shareSub'),
   });
   if (result === 'shared' || result === 'downloaded') track('today_share_done', { surface: 'today' });
+}
+
+/* Work result card: only the day's do / avoid lines. The headline is left out because it can name a coworker. */
+async function shareWorkCard(workCtx, mode) {
+  const title = mode === 'school' ? t('result.school.title') : t('result.work.title');
+  const data = buildSummonShareData({
+    summonType: null,
+    summonLabel: {
+      headline: workCtx.workDo,
+      sub: workCtx.workAvoid ? `${workCtx.workAvoidLabel}: ${workCtx.workAvoid}` : '',
+    },
+    brand: t('share.brand'),
+    title,
+    cta: t('share.cta'),
+    situation: 'work',
+  });
+  track('today_share', { surface: 'work' });
+  const canvas = document.createElement('canvas');
+  renderShareCard(canvas, data);
+  const result = await shareOrDownload(canvas, { fileName: 'lumi-work.png', shareTitle: t('share.brand'), shareText: title });
+  if (result === 'shared' || result === 'downloaded') track('today_share_done', { surface: 'work' });
 }
 
 /* ── 6i 공유 시트(딥링크 /c/<code> + 9:16 카드) ─────────────────────────
@@ -5210,13 +5258,19 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
     view.setAttribute('data-pin', kept.kept ? 'kept' : 'fresh');
     if (!kept.saved) view.setAttribute('data-pin-unsaved', kept.reason || '1');
   };
+  let retryButton = null; // set while the last load failed
   box.__reportShown = () => {
     opener = typeof document === 'undefined' ? null : document.activeElement;
     shown = true;
+    if (retryButton) load();
     pinIfSeen();
   };
 
-  (async () => {
+  const load = async () => {
+    const hadFocus = Boolean(retryButton) && retryButton === document.activeElement;
+    if (retryButton) retryButton.remove();
+    retryButton = null;
+    status.hidden = true;
     try {
       const view = await reportResult(pair, previewCtx && previewCtx.eyebrow
         ? { eyebrow: previewCtx.eyebrow }
@@ -5229,11 +5283,19 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
         observeReportRead(view, pairKey);
         instrumentReportView(view, { pair_key: pairKey });
       }
+      if (hadFocus) back.focus({ preventScroll: true });
     } catch {
       status.hidden = false;
       status.textContent = t('report.placeholder');
+      retryButton = el('button', 'btn tap', t('common.retry'));
+      retryButton.type = 'button';
+      retryButton.dataset.act = 'report-retry';
+      retryButton.addEventListener('click', load);
+      status.after(retryButton);
+      if (hadFocus) retryButton.focus({ preventScroll: true });
     }
-  })();
+  };
+  load();
 
   return box;
 }
@@ -5254,8 +5316,9 @@ function reportCta(pairKey, pair, previewCtx, hooks) {
  */
 async function reportResult(pair, opts) {
   const language = getLanguage();
-  // pack.report 풀 로드(404/빈 → null → 엔진 sections:[] → ReportView empty 안내).
+  // pack.report 풀 로드(404/빈 → null → 여기서 던진다 · 상자가 안내 + 다시 시도를 띄운다).
   const pack = await loadReportPack(language);
+  if (!pack) throw new Error('report pack not loaded');
   // O7 결과 버전 스탬프(경량·web 가산 — 엔진 generateReport 출력은 미변경/freeze).
   const meta = currentReportMeta(language);
   // ★0324 — 답을 계산한 날짜: **한 번의 시계 읽기**(예보 7점의 기준일과 같다).
@@ -5951,7 +6014,7 @@ async function shareSeatingCard(plan, nameOf, roomId, surface) {
     shareTitle: t('share.brand'),
     shareText: t('seat.shareHeadline'),
   });
-  if (result === 'shared' || result === 'downloaded') trackShareComplete('seating', surface);
+  if (result === 'shared' || result === 'downloaded') { trackShareComplete('seating', surface); toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded')); }
 }
 
 /**
@@ -5979,7 +6042,7 @@ async function shareSummonCard(hostPerson, roomId, surface) {
     shareTitle: t('share.brand'),
     shareText: t('summon.cta'),
   });
-  if (result === 'shared' || result === 'downloaded') track('summon_share_done', { surface });
+  if (result === 'shared' || result === 'downloaded') { track('summon_share_done', { surface }); toast(t(result === 'shared' ? 'feedback.shared' : 'feedback.imageDownloaded')); }
 }
 
 /**
@@ -6501,7 +6564,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       onSummon: () => {
         const first = latestRoom.members?.find(m => m && m.id === latestRoom.hostId);
         if (!first || !first.birth) return;
-        shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait');
+        shareSummonCard(peopleFromRaw([first])[0], roomId, 'wait').catch(() => toast(t('share.failed')));
       },
       ...(playOn ? { onPlay: () => play?.then(p => p?.open([moduleHost], roomWaiting.playBtn)) } : {}),
     }
@@ -6714,7 +6777,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
       nameOf: seatNameOf,
       // FP-V1 좌석맵 9:16 공유(host=app 표면). 표시명만 캡처(제3자 최소 · id/생일 유입 0).
       shareLabel: t('seat.share'),
-      onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app'),
+      onShareSeating: (plan) => shareSeatingCard(plan, seatNameOf, latestRoom.id, 'app').catch(() => toast(t('share.failed'))),
     };
 
     const boardEl = BoardView(
@@ -7390,7 +7453,8 @@ function copyWithFeedback(button, text) {
  * append(today.js "더 보기" 트레일링 콘텐츠 보존 패턴 · 사용자 지시 "사다리 잠금 표시 유지" 충족).
  */
 function renderPersonDetail(id) {
-  const decodedId = id ? decodeURIComponent(id) : '';
+  let decodedId = '';
+  try { decodedId = id ? decodeURIComponent(id) : ''; } catch { /* broken address: shown as not found below */ }
   const wrap = el('section', 'stack--loose stack');
 
   const person0 = getPerson(decodedId);
@@ -8708,11 +8772,14 @@ function bleedV2Face(node) {
  * ⛔도구를 여기서 안 고른다 — `planStore.readPlan()` 이 **한 자리에서** 정한다(10장 §7-2).
  * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.
  */
-/** R8: 생일 없는 다섯 경로의 공통 안내. 계산·저장 없이 홈으로 연결한다. */
+/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to settings (entry) and home. */
 function renderBirthGate() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('flow.birthGateTitle')));
   wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));
+  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));
+  enter.setAttribute('href', '#/settings');
+  wrap.appendChild(enter);
   const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
   home.setAttribute('href', '#/');
   wrap.appendChild(home);
@@ -8802,26 +8869,30 @@ function renderV2RoomRoute(queryStr = '') {
     open(id);
     return bleedV2Face(slot);
   }
-  slot.appendChild(loadingSkeleton(2));
   const rawHour = getSelfBirthHour();
-  const day = deviceToday();
   const pair = pairBodyOf({ hour: typeof rawHour === 'number' ? rawHour : null, meta: getSelfBirthCal() });
-  createRoom({
-    country: getCountry(), locale: getLanguage(), birth, nickname: '', kind: 'pair',
-    hour: pair.hour, cal: pair.cal, day,
-  }).catch(() => ({ error: 'network' })).then((res) => {
-    if (!slot.isConnected) return;                        // 그새 떠났다 — 아무것도 안 한다
-    if (isError(res) || !res || !res.roomId) {
-      /* 만들지 못했다(망 · 서버 거절 · 레이트 리밋) — 막다른 길 대신 홈으로(19g 틀 · 글자 = 기존 party.createFailed).
-         ⚠️옛 서버(칸 없음)는 여기가 아니라 get 이 가른다(day 를 버리고 200 → 첫 get 에 키 없음 → 19g ③). */
-      slot.replaceChildren(roomGoneView('createFailed', '#/'));
-      return;
-    }
-    trackRoomJoin('app');
-    rememberRoomPointer(res.roomId, { code: res.code, day });
-    try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }
-    open(res.roomId);
-  });
+  const create = (retried = false) => {
+    slot.replaceChildren(loadingSkeleton(2));             // the retry button goes with it, so a second tap has nothing to press
+    const day = deviceToday();
+    createRoom({
+      country: getCountry(), locale: getLanguage(), birth, nickname: '', kind: 'pair',
+      hour: pair.hour, cal: pair.cal, day,
+    }).catch(() => ({ error: 'network' })).then((res) => {
+      if (!slot.isConnected) return;                      // 그새 떠났다 — 아무것도 안 한다
+      if (isError(res) || !res || !res.roomId) {
+        /* 만들지 못했다(망 · 서버 거절 · 레이트 리밋) — 다시 시도 + 홈으로(19g 틀 · 글자 = 기존 party.createFailed).
+           ⚠️옛 서버(칸 없음)는 여기가 아니라 get 이 가른다(day 를 버리고 200 → 첫 get 에 키 없음 → 19g ③). */
+        slot.replaceChildren(roomGoneView('createFailed', '#/', () => create(true)));
+        if (retried) slot.querySelector('[data-act="retry"]').focus({ preventScroll: true });
+        return;
+      }
+      trackRoomJoin('app');
+      rememberRoomPointer(res.roomId, { code: res.code, day });
+      try { history.replaceState(history.state, '', roomHashOf(res.roomId)); } catch { /* 주소만 옛 글자 */ }
+      open(res.roomId);
+    });
+  };
+  create();
   return bleedV2Face(slot);
 }
 
@@ -8836,7 +8907,14 @@ function renderV2ReportRoute() {
   const me = v2PersonOf({ birth, hour, cal: getSelfBirthCal() });
   /* ★「나」 성별(설정 21d · 이 기기 키만) → 대운 방향(0394 §3-3 EN ⓓ). 없음 = 사람 꼴 그대로(핀 키 · judge 입력 바이트 동일). */
   const gender = genderForJudge(getSelfGender());
-  return bleedV2Face(renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr()));
+  const face = renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr());
+  const back = backButton(); // inside the face: it stays the page root (gutter rule)
+  back.setAttribute('data-act', 'back');
+  back.addEventListener('click', () => { location.hash = '#/settings'; });
+  const head = el('div', 'v2-steps__head');
+  head.append(back);
+  face.prepend(head);
+  return bleedV2Face(face);
 }
 
 /** ★뼈대(`0282` §3) — `#/v2/board` 의 진입점. 입구 = 사람 탭 「오늘의 관계 ›」(0394 · 판 21b) + 문. 나를 **0 번**으로 넣는다. */
@@ -9037,7 +9115,9 @@ let hasMovedInApp = false;
 function renderHistory(roomId) {
   const wrap = el('section', 'stack--loose stack');
 
-  const snap = getHistory(roomId ? decodeURIComponent(roomId) : '');
+  let decoded = '';
+  try { decoded = roomId ? decodeURIComponent(roomId) : ''; } catch { /* broken address: shown as not found below */ }
+  const snap = getHistory(decoded);
   if (!snap) {
     // W7-3: 직접 진입·리로드·TTL 소멸로 스냅샷 부재 → 막다른 길 방지. 홈 링크 1개(다음 행동).
     wrap.appendChild(screenHeader(t('history.detailTitle')));

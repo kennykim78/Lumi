@@ -204,7 +204,7 @@ export const FACE_STYLES = Object.freeze({
  * 면 옷 **앞**에 붙는다(면 옷이 머리 위에 제 색을 얹을 수 있게).
  */
 export const HEAD_STYLE = 'v2-head.css';
-export const HEAD_FACES = Object.freeze(['couple', 'board']);
+export const HEAD_FACES = Object.freeze(['couple', 'board', 'report']);
 /**
  * @param {Document} doc
  * @param {string} [face] `FACE_STYLES` 의 열쇠 — 주면 그 면의 옷을 **한 장 더** 붙인다(머리 쓰는 면은 `HEAD_STYLE` 도).

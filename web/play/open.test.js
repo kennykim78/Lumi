@@ -69,12 +69,13 @@ test('flag off: no entry, no play request, nothing added to the room', { skip },
   await s.join('1995-03-15', '서연');
   await s.roster(2);
   assert.equal(await s.page.locator('[data-act="play"]').count(), 0);
-  assert.equal(await s.page.locator('.room-waiting__body').getAttribute('style'), 'padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;');
-  assert.equal(await s.page.locator('.room-waiting__dock > *').count(), 2);
+  assert.equal(await s.page.locator('.room-waiting__body').getAttribute('style'), 'padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px;padding-bottom:160px !important;');
+  assert.equal(await s.page.locator('.room-waiting__dock > *').count(), 3); // need-two line, open board, invite
   await s.page.click('[data-act="openBoard"]');
   await s.page.waitForSelector('[data-kind]', { state: 'attached' });
   assert.equal(await s.page.locator('[data-role="playEntry"]').count(), 0);
-  assert.deepEqual(playRequests(s.requests), []);
+  // The waiting rooms draw seat faces with the shared art file (mock 167); no game code or cards load.
+  assert.deepEqual(playRequests(s.requests).filter(path => path !== '/web/play/art/base.js'), []);
   assert.deepEqual(s.errors, []);
 });
 

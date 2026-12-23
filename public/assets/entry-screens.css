@@ -39,7 +39,10 @@
 .v2-steps--couple .v2-steps__head.v2-steps__head--talk:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 auto; }
 .v2-steps--couple[data-couple-start] .v2-skeleton__target-label,
 .v2-steps--couple[data-couple-start] .v2-skeleton__name-label,
-.v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target-title { font-size: 22px; line-height: 29px; }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target-help { color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .entry-couple__choice { border-radius: 16px; }
 .v2-steps--couple[data-couple-start] .v2-skeleton__target-input { border-color: var(--v2-line-default); min-height: 48px; padding-block: var(--space-sm); font-size: var(--type-body-size); line-height: var(--type-body-line); }
 .v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }
 .entry-couple__dice { align-self: center; border: 0; background: none; color: inherit; font: inherit; }
@@ -52,6 +55,9 @@
 .entry-group__option[aria-pressed="true"] { background: var(--v2-accent-soft); border-color: var(--v2-accent-line-active); }
 .entry-group__number { display: grid; place-items: center; flex: none; width: var(--space-2xl); height: var(--space-2xl); border-radius: var(--v2-radius-pill); border: 1px solid var(--v2-line-default); background: var(--v2-surface-card); font-weight: 600; }
 .entry-group__label { min-width: 0; }
+/* Large text or a narrow screen: the words move under the number and mascot instead of a one-letter column. */
+.entry-couple__choice, .entry-group__option { flex-wrap: wrap; }
+.entry-couple__choice > .entry-couple__words, .entry-group__option > .entry-group__label { flex: 1 1 4em; word-break: keep-all; overflow-wrap: anywhere; }
 .v2-steps--today .entry-today__head { align-items: center; gap: var(--space-md); }
 .v2-steps--today .entry-today__heading { margin: 0; font-size: var(--type-label-size); }
 .v2-steps--today .entry-today__tool .rc41-die-face { max-width: 88px; font-size: var(--type-caption-size); line-height: var(--type-caption-line); }

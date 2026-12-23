@@ -116,12 +116,14 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
     await page.locator('[data-act="join"]').click();
     if (pass) {
       await page.waitForFunction(() => document.querySelector('[data-role="birth"]')?.value === '');
-    } else await page.getByRole('button', { name: KO.join.appBridge, exact: true }).waitFor();
+    } else await page.locator('[data-act="openBoard"]:not([disabled])').waitFor();
     assert.equal(s.requests.filter(action => action === 'join').length, 1, '합류 요청 한 번');
     return page.evaluate(snapshot);
   }
   async function today(s, { clear = false, own = false, fallback = false } = {}) {
     if (clear) await s.page.evaluate(key => sessionStorage.removeItem(key), KEY);
+    // The waiting room has one button; the app bridge sits under the opened board.
+    await s.page.locator('[data-act="openBoard"]:not([disabled])').click();
     await s.page.getByRole('button', { name: KO.join.appBridge, exact: true }).click();
     if (own) await s.page.locator('.v2-step').first().waitFor();
     else if (fallback) await s.page.locator('.person-group input').first().waitFor();
@@ -256,7 +258,7 @@ test('0449 합류 프리필 — 관측 (a)~(e)와 달력/저장소 경계', asyn
       await s.page.locator('[data-act="mode"][data-mode="pass"]').evaluate(b => { b.disabled = false; b.click(); });
       assert.equal(await s.page.locator('[data-role="birth"]').inputValue(), '', '응답 전에 pass 폼으로 전환');
       release();
-      await s.page.getByRole('button', { name: KO.join.appBridge, exact: true }).waitFor();
+      await s.page.locator('[data-act="openBoard"]:not([disabled])').waitFor();
       const join = await s.page.evaluate(snapshot);
       assert.equal(s.requests.filter(action => action === 'join').length, 1, '합류 요청 한 번');
       assert.equal(join.audit.filter(row => row.store === 'session' && row.method === 'setItem' && row.key === KEY).length, 0, '지금 pass면 넘김 setItem 0');

@@ -1,7 +1,9 @@
 import { t } from '../i18nClient.js';
 import { readAction, setScene } from '../actionStore.js';
 import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, throwDice } from '../friendTalk.js';
-import { balance, identities } from '../pairGroupResult.js';
+import { identities } from '../pairGroupResult.js';
+import { axisDirection } from '../signal.js';
+import { relationAxisKeys } from '../../engine/relationAxes.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
 import { copyToClipboard } from '../ui/ActionMentCard.js';
@@ -72,6 +74,11 @@ const STYLES = `
 .v2-friend-talk__block .v2-friend-talk__job p { min-width:0; font-size:17px; font-weight:700; line-height:1.45; }
 .v2-friend-talk .v2-friend-talk__choice[data-friend-action^="msg-"] { padding:8px 14px; font-size:15px; }
 .v2-friend-talk .v2-friend-talk__choice[aria-pressed="true"] { border:2px solid var(--color-primary); background:var(--ft-pick); font-weight:700; }
+.v2-friend-talk__axes { display:flex; flex-direction:column; gap:8px; }
+.v2-friend-talk__axis { display:grid; grid-template-columns:88px minmax(20px,1fr) minmax(0,max-content); gap:8px; align-items:center; font-size:14px; }
+.v2-friend-talk__track { height:10px; border-radius:9px; background:var(--color-border); overflow:hidden; }
+.v2-friend-talk__track i { display:block; height:100%; border-radius:9px; background:var(--token-mid-fg); }
+.v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }
 @media (max-width: 279px) {
   .v2-friend-talk__bar { gap:6px; padding:10px 12px; }
   .v2-friend-talk__chat { padding:12px 12px 40px; }
@@ -93,8 +100,31 @@ function button(value, action, id, cls = 'btn btn--line') {
   return el;
 }
 
+/** The engine judges each axis as a kind, not a number: the bar length only shows up, flat or down. */
+const FIT_WIDTH = { up: 85, flat: 60, down: 40 };
+const AXIS_LABELS = { zodiac: 'v2friendtalk.axisZodiac', element: 'v2friendtalk.axisElement', saju: 'v2friendtalk.axisSaju', star: 'v2friendtalk.axisStar' };
+function fitBars(paired) {
+  const [a, b] = [paired.a, paired.b].map(trace => trace?.input);
+  // A birth date that is not settled (unknown leap month) gives no axes to show.
+  if (!a?.birthDate || !b?.birthDate) return null;
+  const [me, them] = [a, b].map(input => ({ birth: input.birthDate, birthHour: input.birthTime ?? undefined }));
+  const chart = text('', 'v2-friend-talk__axes', 'div');
+  for (const { axis, key } of relationAxisKeys(me, them)) {
+    if (!AXIS_LABELS[axis]) continue;
+    const direction = axisDirection(axis, key);
+    const fit = direction === 'down' ? 'v2friendtalk.fitAdjust' : direction === 'flat' ? 'v2friendtalk.fitMid'
+      : key === 'aFeedsB' || key === 'bFeedsA' ? 'v2friendtalk.fitFill' : 'v2friendtalk.fitGood';
+    const row = text('', 'v2-friend-talk__axis', 'div'); row.setAttribute('data-axis', axis);
+    const track = text('', 'v2-friend-talk__track', 'span'); track.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('i'); fill.style.width = `${FIT_WIDTH[direction]}%`; track.appendChild(fill);
+    row.append(text(t(AXIS_LABELS[axis]), '', 'span'), track, text(t(fit), 'v2-friend-talk__fit', 'span'));
+    chart.appendChild(row);
+  }
+  return chart;
+}
+
 /** Only local scene fields are written. Pack is loaded by the gated caller. */
-export function mountFriendTalk({ body, steps, paired, labels, pairId, when, self, scene, onLegacy, resultExtras, pack }) {
+export function mountFriendTalk({ body, steps, paired, labels, pairId, when, self, onLegacy, resultExtras, pack }) {
   if (!friendPackReady(pack)) {
     body.appendChild(text(t('v2friendtalk.unavailable'), 't-body'));
     onLegacy(); return null;
@@ -139,15 +169,6 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   const chat = text('', 'v2-friend-talk__chat', 'div'); root.appendChild(chat);
   const history = text('', 'v2-friend-talk__history', 'div'); chat.appendChild(history);
   const active = text('', 'v2-friend-talk__active', 'div'); chat.appendChild(active);
-  chat.appendChild(button(t('v2friendtalk.legacy'), () => {
-    root.hidden = true; showHead(true);
-    const tool = readAction('couple', when, pairId, self).tool;
-    scene.rolled = tool?.rolled === true; scene.revealed = tool?.revealed === true;
-    onLegacy();
-    // This button is gone with the chat: keep keyboard focus on the screen it opened.
-    const heading = Array.from(body.querySelectorAll('.v2-today-result__heading')).find(el => !el.closest?.('[hidden]'));
-    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
-  }, 'legacy', 'btn btn--text'));
   body.appendChild(root);
   const copy = (key, values = {}) => {
     if (typeof pack?.[key] !== 'string') throw new Error(`friendTalk: missing sentence ${key}`);
@@ -252,8 +273,9 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       result.appendChild(el);
     }
     const match = block('match', t('v2friendtalk.match'));
-    const bars = balance(paired, labels, steps.find(row => row.step === 'attract')?.body);
+    const bars = fitBars(paired), why = steps.find(row => row.step === 'attract')?.body;
     if (bars) match.appendChild(bars);
+    if (bars && why) match.appendChild(text(why));
     match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }))));
     result.appendChild(match);
     if (model.today) {

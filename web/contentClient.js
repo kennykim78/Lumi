@@ -152,6 +152,24 @@ function writeCache(key, data, version) {
   }
 }
 
+/** Same limit as the other requests (v2Pack, roomClient). */
+const FETCH_TIMEOUT_MS = 18000;
+
+/**
+ * GET a JSON file. A request or body that stalls is aborted (rejects); a non-OK status gives null.
+ * @param {URL} url
+ */
+async function _fetchJson(url) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { cache: 'no-cache', signal: abort.signal });
+    return res.ok ? await res.json() : null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * 로케일 버전 매니페스트 fetch. 정적 파일(Vercel same-origin) → content/{locale}/_versions.json.
  * 404/파싱/네트워크 실패 시 null(→ 버전 비교 생략, direct-fetch 폴백).
@@ -161,9 +179,7 @@ function writeCache(key, data, version) {
 async function _fetchManifest(locale) {
   try {
     const url = new URL(`../content/${locale}/_versions.json`, import.meta.url);
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) return null;
-    const json = await res.json();
+    const json = await _fetchJson(url);
     return json && typeof json === 'object' && !Array.isArray(json) ? json : null;
   } catch {
     return null;
@@ -495,9 +511,7 @@ export async function loadLeadPack(locale) {
 async function _fetchPack(locale, domain) {
   try {
     const url = new URL(`../content/${locale}/${domain}.json`, import.meta.url);
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) return null; // 404 등 → graceful null
-    return await res.json();
+    return await _fetchJson(url);
   } catch {
     return null; // 네트워크/파싱 실패 → graceful null
   }

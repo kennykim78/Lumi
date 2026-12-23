@@ -20,7 +20,7 @@ test('0542 restores registered LF source exactly and rejects unrelated edits', (
 });
 
 test('0542 turns the pair game on in kr only and adds Korean pair copy only', () => {
-  assert.equal(JSON.parse(read('locale/kr/config.json')).features.v2GroupPair, true);
+  assert.equal(JSON.parse(read('locale/kr/config.json')).features.v2GroupPair, false); // Kenny rejected this game 12/22
   assert.notEqual(JSON.parse(read('locale/vn/config.json')).features.v2GroupPair, true);
   const file = 'content/ko/_talk/group-talk.json', current = JSON.parse(read(file)), old = JSON.parse(beforeGroupPair(file, read(file)));
   for (const [key, value] of Object.entries(old)) assert.equal(current[key], value, key);

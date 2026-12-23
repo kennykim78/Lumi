@@ -483,6 +483,8 @@
   font-weight: var(--v2-text-input-date-weight);
   letter-spacing: var(--v2-text-input-date-tracking);
 }
+/* 240px screens: the date placeholder stays whole at 200% text. */
+@media (max-width: 300px) { .v2-steps .v2-skeleton__target-input { padding-inline: var(--space-sm); } }
 .v2-steps .v2-skeleton__name-help,
 .v2-steps .v2-skeleton__storage-note {
   margin: 0;

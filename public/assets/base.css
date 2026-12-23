@@ -716,6 +716,11 @@ html:has(.onboarding-profile .onb-dock) {
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
+/* 240px width or 200% text: keep the day number on one line and the typed room code inside its box. */
+@media (max-width: 280px) {
+  .birth-picker__day { white-space: nowrap; font-size: var(--type-caption-size); }
+  body .join-form__code { padding: 0 8px; font-size: 24px; } /* the base rule comes later in this file */
+}
 .birth-picker__day:disabled {
   color: var(--color-text-faint);
   cursor: default;

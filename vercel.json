@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- public web engine i18n content locale sw.js vercel.json",
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- public web engine i18n content locale sw.js vercel.json || exit 1",
   "installCommand": "echo no-deps",
   "buildCommand": "echo \"window.LUMI_CONFIG={apiBase:'${LUMI_API_BASE:-https://wemeetshop.mycafe24.com/lumi}',gaId:'${LUMI_GA_ID:-G-3KF4PRCDJH}'};\" > public/config.js",
   "outputDirectory": ".",
