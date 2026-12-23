@@ -17,7 +17,9 @@ const STYLES = `
 .v2-friend-talk button, .v2-friend-talk a, .v2-friend-talk input { min-height:44px; min-width:44px; font:inherit; }
 .v2-friend-talk button { white-space:normal; cursor:pointer; color:var(--color-text); }
 .v2-friend-talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
-.v2-friend-talk__bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 14px 10px; border-bottom:1px solid var(--color-border); background:var(--color-bg); }
+.v2-friend-talk__bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 14px 10px; border-bottom:1px solid var(--color-border); background:var(--color-bg); }
+/* The mock's 8px gap. base.css forces 10px !important on any row that starts with a back button. */
+section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__bar .v2-friend-talk__title { flex:1 1 auto; margin:0; font-size:16px; font-weight:700; }
 .v2-friend-talk__dots { display:flex; gap:5px; }
 .v2-friend-talk__dots i { width:7px; height:7px; border-radius:50%; background:var(--color-border); }
@@ -79,6 +81,10 @@ const STYLES = `
 .v2-friend-talk__track { height:10px; border-radius:9px; background:var(--color-border); overflow:hidden; }
 .v2-friend-talk__track i { display:block; height:100%; border-radius:9px; background:var(--token-mid-fg); }
 .v2-friend-talk__axis .v2-friend-talk__fit { font-size:13px; color:var(--color-text-muted); }
+.v2-friend-talk .t-h2[tabindex="-1"]:focus-visible { outline:none; }
+@media (max-width: 340px) {
+  .v2-friend-talk__bar { padding-left:10px; padding-right:10px; }
+}
 @media (max-width: 279px) {
   .v2-friend-talk__bar { gap:6px; padding:10px 12px; }
   .v2-friend-talk__chat { padding:12px 12px 40px; }
@@ -236,7 +242,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         answer(t('v2friendtalk.throw'));
         if (passed('keep')) {
           bubble(say('question.keep'));
-          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]) }));
+          if (state.left === 'keep') skipped(); else answer(copy('keptMine', { job: job(state.dice[state.keep]).replace(/\.$/, '') }));
         }
       }
     }
@@ -276,7 +282,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const bars = fitBars(paired), why = steps.find(row => row.step === 'attract')?.body;
     if (bars) match.appendChild(bars);
     if (bars && why) match.appendChild(text(why));
-    match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }))));
+    match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true }));
     result.appendChild(match);
     if (model.today) {
       const today = block('today', copy('head.today')); today.appendChild(text(dayCopy(model.today))); result.appendChild(today);

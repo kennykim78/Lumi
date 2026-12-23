@@ -131,6 +131,11 @@
       "comment": "0301 SHAPES 관계 뜻의 사이. ~와 ~ 사이 등 시간/공간 일상 용법도 적중하므로 사람이 검토한다."
     }
   ],
+  "exceptions": [
+    {"file": "content/ko/_talk/present-talk.json", "key": "/slip.4.use", "rule": "length", "text": "발표에서 가장 어려운 낱말 하나를 골라, 그 뒤에 실제 예를 한 문장 붙여 두세요.", "source": "Kenny 12/23 16:58 「기획 그대로 넣기」"},
+    {"file": "content/ko/_talk/present-talk.json", "key": "/best.pm", "rule": "metaphor", "text": "오늘은 오후에 말하는 기운이 좋은 날이에요.", "source": "Kenny 12/23 16:58 「기획 그대로 넣기」"},
+    {"file": "content/ko/_talk/present-talk.json", "key": "/rest.ready", "rule": "length", "text": "다만 준비가 반쯤이라고 하셨으니, 모든 것을 다 말하려 하기보다 꼭 전할 것 하나에 힘을 주는 편이 좋습니다.", "source": "Kenny 12/23 16:58 「기획 그대로 넣기」"}
+  ],
   "strict": [
     {
       "file": "content/ko/_v2/step.json",

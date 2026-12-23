@@ -126,16 +126,15 @@ try {
     await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch {} }); // 첫 소개 3장은 전용 시험이 본다
     const page = await newPageWithErrors(ctx, errors);
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
-    // 스플래시(≤1.2s) → 내 정보 온보딩(생일 입력 정확히 1개 노출 = 내 정보 화면).
-    //   BirthInput/온보딩은 datepicker 폐기 → 숫자 텍스트 입력(data-role="birth", 온보딩 전속).
-    await page.waitForSelector('[data-role="birth"]', { timeout: 10000 });
-    const birthOnOnboarding = await page.locator('[data-role="birth"]').count();
-    if (birthOnOnboarding !== 1) fail(`onboarding profile must have exactly 1 birth input, got ${birthOnOnboarding}`);
-    // 해시 우회 시도 → 온보딩 유지(hashchange 리스너 미등록 · 궁합 화면 미노출).
+    // First visit = one age question (ageOne.js), no birth input. A hashchange must not get past it.
+    await page.waitForSelector('[data-screen="age-one"]', { timeout: 10000 });
+    const birthOnAge = await page.locator('[data-role="birth"]').count();
+    if (birthOnAge !== 0) fail(`age question must not ask a birth date, got ${birthOnAge} birth inputs`);
     await page.evaluate(() => { location.hash = '#/couple'; });
     await page.waitForTimeout(1200);
-    const afterBypass = await page.locator('[data-role="birth"]').count();
-    if (afterBypass !== 1) fail(`onboarding BYPASSED via hashchange — couple screen rendered (onboarding birth inputs=${afterBypass})`);
+    const ageAfter = await page.locator('[data-screen="age-one"]').count();
+    const coupleAfter = await page.locator('[data-entry="couple"], .v2-skeleton__target-input').count();
+    if (ageAfter !== 1 || coupleAfter !== 0) fail(`age question BYPASSED via hashchange (age screens=${ageAfter}, couple nodes=${coupleAfter})`);
     ran.push('A');
     await ctx.close();
   }
@@ -146,12 +145,16 @@ try {
     await ctx.addInitScript(() => { try { localStorage.setItem('lumi:introSeen', '1'); } catch {} });
     const page = await newPageWithErrors(ctx, errors);
     await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForSelector('[data-role="birth"]', { timeout: 10000 }); // 내 정보 폼(numeric 텍스트)
-    await page.locator('[data-role="birth"]').first().fill('1996.04.12');
-    await page.locator('[data-act="start"]').first().click(); // 시작하기 → 저장·confirmAge
-    // 0451③ — 시작 직후 환영 화면(「다음」 하나)이 먼저 선다. 그 「다음」을 눌러야 홈이 열린다.
-    await page.getByRole('button', { name: '다음', exact: true }).click({ timeout: 10000 });
-    await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 }); // 홈 렌더(케미 보드 CTA · 온보딩 종료)
+    // Age "yes" opens home directly; the birth date is entered later on #/birth.
+    await page.locator('[data-act="ageYes"]').click({ timeout: 10000 });
+    await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
+    await page.evaluate(() => { location.hash = '#/birth'; });
+    await page.waitForSelector('[data-role="birth"]', { timeout: 10000 });
+    const birthInputs = await page.locator('[data-role="birth"]').count();
+    if (birthInputs !== 1) fail(`birth form must have exactly 1 birth input, got ${birthInputs}`);
+    await page.locator('[data-role="birth"]').fill('1996.04.12');
+    await page.locator('[data-act="start"]').first().click();
+    await page.waitForFunction(() => location.hash.startsWith('#/today'), null, { timeout: 10000 });
     // 궁합 진입 → 친목(bond) 엔트리 모듈(friend-entry.js): 내 정보 카드(재입력 0) + 친구 생일 단일 입력.
     //   무상황 #/couple = mapRelationToLens → bond, self 보유 → renderCoupleEntry('bond').
     //   KR 기본 길(COUPLE_DOOR_FLAG 켜짐): 앱이 `#/couple` 을 `#/v2/couple` 로 갈음 이동(web/app.js `case 'couple'`).
@@ -178,6 +181,7 @@ try {
     await page.waitForSelector('[data-act="createRoom"]', { timeout: 10000 });
     const splashAgain = await page.locator('.onboarding-splash').count();
     if (splashAgain !== 0) fail('returning user must skip onboarding (no splash on reload)');
+    if (await page.locator('[data-screen="age-one"]').count()) fail('returning user must not get the age question again');
     ran.push('C');
     await ctx.close();
   }

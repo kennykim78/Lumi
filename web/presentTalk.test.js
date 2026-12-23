@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { generateDaily } from '../engine/fortune.js';
 import { toBand } from '../engine/score.js';
-import { inspect, loadBaseline } from '../tools/copy-plain.mjs';
+import { inspect, loadBaseline, excused, LIMIT } from '../tools/copy-plain.mjs';
 import { orderBlocks, restoreTalkState, framePackReady, talkOffered } from './talkFrame.js';
-import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks } from './presentTalk.js';
+import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentSet, presentModel, autoSlip, daySticks, presentKey } from './presentTalk.js';
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const pack = disk('content/ko/_talk/present-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
@@ -30,13 +30,14 @@ test('the pack has every sentence the rules can ask for', () => {
 });
 
 test('every new sentence is classified and passes the plain copy rules', () => {
-  const { files, lexicon } = loadBaseline();
+  const { files, lexicon, exceptions } = loadBaseline();
   for (const [name, value] of [['present-talk', pack], ['frame-talk', frame]]) {
     const kinds = files[`content/ko/_talk/${name}.json`];
     for (const [key, sentence] of Object.entries(value)) {
       const kind = kinds[`/${key}`];
       assert.ok(kind === 'sentence' || kind === 'label', `${name} ${key} is not classified`);
-      assert.deepEqual(inspect(sentence, kind, lexicon), [], `${name} ${key}`);
+      const hits = inspect(sentence, kind, lexicon).filter(hit => !excused(exceptions, `content/ko/_talk/${name}.json`, `/${key}`, hit.rule, sentence));
+      assert.deepEqual(hits, [], `${name} ${key}`);
     }
   }
 });
@@ -117,4 +118,43 @@ test('a damaged saved record falls back to a safe place', () => {
     { at: 3, answers: { ready: null }, pick: null, view: 'chat', will: false });
   assert.deepEqual(restoreTalkState({ at: 2, answers: { who: 'boss', size: 3 }, pick: 2, view: 'result', will: true }, play),
     { at: 2, answers: { who: 'boss', size: 3 }, pick: 2, view: 'result', will: true });
+});
+
+// Source: .Lumi_doc/yeona-plan-integrated.html section 5, example 2 (company presentation).
+test('plan example 2: its answers give its sentences', () => {
+  let date = null;
+  for (let day = 1; day <= 14 && !date; day += 1) {
+    const d = `2026-12-${String(day).padStart(2, '0')}`;
+    if (presentKey('answer.pm', d) === 'answer.pm') date = d;
+  }
+  const say = key => pack[presentKey(key, date)];
+  const model = presentModel({ who: 'boss', worry: 'ask', ready: 'yes', when: 'pm' }, daily(55, [40, 60, 50, 30]));
+  assert.equal(say(model.answer), '오후 발표는 준비한 만큼은 충분히 전해지는 날이에요.');
+  assert.deepEqual(model.word.map(say), ['질문이 걱정이라고 하셨어요.', '상사의 질문은 대부분 숫자와 근거를 묻습니다.',
+    '모르는 것은 「확인해서 오늘 안에 알려 드리겠습니다」라고 말해도 괜찮아요.']);
+  assert.equal(pack.slipLead.replace('{slip}', pack['slip.4.text']), '뽑은 쪽지는 「어려운 말 뒤에는 예를 하나 들어요」예요.');
+  assert.equal(say(model.todo), '발표 전에 첫 문장과 마지막 문장만 소리 내서 한 번 말해 보세요. 3분이면 됩니다.');
+  assert.equal(pack['slip.4.quick'], '어려운 낱말 하나만 쉬운 말로 바꿔 말하세요.');
+  assert.equal(say('word.ask.guest'), '손님 질문은 쓰임새를 묻는 경우가 많아요.');
+  assert.equal(pack['slip.4.use'], '발표에서 가장 어려운 낱말 하나를 골라, 그 뒤에 실제 예를 한 문장 붙여 두세요.');
+  assert.equal(say(model.best), '오늘은 오후에 말하는 기운이 좋은 날이에요.');
+  assert.equal(say(model.rest), '다만 준비가 반쯤이라고 하셨으니, 모든 것을 다 말하려 하기보다 꼭 전할 것 하나에 힘을 주는 편이 좋습니다.');
+});
+
+test('the copy check excuses only the three plan sentences Kenny had put in', () => {
+  const { exceptions, lexicon } = loadBaseline();
+  const file = 'content/ko/_talk/present-talk.json';
+  assert.deepEqual(exceptions.map(e => [e.file, e.key, e.rule, e.text]), [
+    [file, '/slip.4.use', 'length', pack['slip.4.use']],
+    [file, '/best.pm', 'metaphor', pack['best.pm']],
+    [file, '/rest.ready', 'length', pack['rest.ready']],
+  ]);
+  for (const e of exceptions) {
+    assert.equal(e.source, 'Kenny 12/23 16:58 「기획 그대로 넣기」');
+    assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text), true);
+    assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text + ' '), false);
+    assert.equal(excused(exceptions, e.file, '/other', e.rule, e.text), false);
+  }
+  assert.equal(LIMIT, 45);
+  assert.ok(inspect(pack['best.pm'], 'sentence', lexicon).some(hit => hit.rule === 'metaphor'));
 });

@@ -1,5 +1,6 @@
 // Presentation only. Consume existing traces/cards; never calculate a new result.
-import { t } from './i18nClient.js';
+import { t, getLanguage } from './i18nClient.js';
+import { V2_ART_ANIMALS, v2ArtImage } from './flags.js';
 import { Mascot } from './ui/mascot.js';
 import { resultPanel, resultScore, resultAdvice } from './screens/v2-today-steps.js';
 import { line } from './screens/v2-skeleton-bits.js';
@@ -36,7 +37,23 @@ function hero(label, kind, sentence, score) {
   return card;
 }
 
-export function identities(people) {
+// The approved friend and blind-date circles hold the zodiac art; the animal name stays as the label.
+function zodiacCircle(branch, art) {
+  const name = animals()[branch];
+  // Vietnamese index 3 is a cat (Mão), not a rabbit.
+  const image = art && v2ArtImage(`zodiac-${getLanguage() === 'vi' && branch === 3 ? 'cat' : V2_ART_ANIMALS[branch]}.svg`, 56, 'v2-art-face-circle');
+  if (!image) return line('v2-relationship-result__zodiac', name);
+  // The friend chat circle can get narrower than the picture.
+  image.style.maxWidth = '74%';
+  image.style.height = 'auto';
+  const circle = node('div', 'v2-relationship-result__zodiac');
+  circle.setAttribute('role', 'img');
+  circle.setAttribute('aria-label', name);
+  circle.appendChild(image);
+  return circle;
+}
+
+export function identities(people, { art = false } = {}) {
   const row = node('div', 'v2-relationship-result__people');
   for (const [i, person] of people.entries()) {
     if (i) {
@@ -47,7 +64,7 @@ export function identities(people) {
     }
     const col = node('div', 'v2-relationship-result__person');
     if (Number.isInteger(person.zodiac) && person.zodiac >= 0 && person.zodiac < 12) {
-      col.appendChild(line('v2-relationship-result__zodiac', animals()[person.zodiac]));
+      col.appendChild(zodiacCircle(person.zodiac, art));
     }
     col.appendChild(line('t-label', person.nickname));
     const element = elements().find(([key]) => key === person.element);
@@ -99,7 +116,7 @@ export function balance(paired, labels, sentence) {
   return panel;
 }
 
-export function fillPairResult(card, paired, rows, labels) {
+export function fillPairResult(card, paired, rows, labels, { art = false } = {}) {
   const final = rows.find(row => row.step === 'understand');
   const support = rows.find(row => row.step === 'attract');
   const tension = rows.find(row => row.step === 'tension');
@@ -116,7 +133,7 @@ export function fillPairResult(card, paired, rows, labels) {
   }));
   if (people.some(person => Number.isInteger(person.zodiac))) {
     const zodiac = resultPanel(t('result.pair.zodiac'), 'report-record');
-    zodiac.appendChild(identities(people));
+    zodiac.appendChild(identities(people, { art }));
     card.appendChild(zodiac);
   }
   for (const panel of [

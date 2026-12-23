@@ -4,12 +4,14 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { beforeBirthlessForm } from './0550-birthless-form.mjs';
+import { beforeZodiacCircle } from './0551-zodiac-circle.mjs';
 
 export const mockRestoreHash = source => createHash('sha256').update(source).digest('hex');
 export const mockRestore = JSON.parse(readFileSync(new URL('./fixtures/0549-mock-restore.json', import.meta.url), 'utf8'));
 
 export function beforeMockRestore(file, source) {
-  source = beforeBirthlessForm(file, source); // 0550 (newer layer) is reversed first.
+  source = beforeZodiacCircle(file, source); // 0551 (newest layer) is reversed first.
+  source = beforeBirthlessForm(file, source); // 0550 is reversed next.
   const row = mockRestore.rows[file];
   if (!row || typeof source !== 'string') return source;
   let text = source.replaceAll('\r\n', '\n');

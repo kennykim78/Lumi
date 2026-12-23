@@ -1,0 +1,54 @@
+{
+ "rows": {
+  "web/pairGroupResult.js": {
+   "before": "99a130588a573e14b63ad31ba1ad8b99faab2cba77362cf927790a3a7b343db7",
+   "after": "022299697e1e97dc588dfaabdaccafdc9d03b6f10fd4f05442afe7f6827b2c20",
+   "reverse": [
+    [
+     "// Presentation only. Consume existing traces/cards; never calculate a new result.\nimport { t, getLanguage } from './i18nClient.js';\nimport { V2_ART_ANIMALS, v2ArtImage } from './flags.js';\nimport { Mascot } from './ui/mascot.js';\n",
+     "// Presentation only. Consume existing traces/cards; never calculate a new result.\nimport { t } from './i18nClient.js';\nimport { Mascot } from './ui/mascot.js';\n"
+    ],
+    [
+     "\n// The approved friend and blind-date circles hold the zodiac art; the animal name stays as the label.\nfunction zodiacCircle(branch, art) {\n  const name = animals()[branch];\n  // Vietnamese index 3 is a cat (Mão), not a rabbit.\n  const image = art && v2ArtImage(`zodiac-${getLanguage() === 'vi' && branch === 3 ? 'cat' : V2_ART_ANIMALS[branch]}.svg`, 56, 'v2-art-face-circle');\n  if (!image) return line('v2-relationship-result__zodiac', name);\n  // The friend chat circle can get narrower than the picture.\n  image.style.maxWidth = '74%';\n  image.style.height = 'auto';\n  const circle = node('div', 'v2-relationship-result__zodiac');\n  circle.setAttribute('role', 'img');\n  circle.setAttribute('aria-label', name);\n  circle.appendChild(image);\n  return circle;\n}\n\nexport function identities(people, { art = false } = {}) {\n  const row = node('div', 'v2-relationship-result__people');\n",
+     "\nexport function identities(people) {\n  const row = node('div', 'v2-relationship-result__people');\n"
+    ],
+    [
+     "    if (Number.isInteger(person.zodiac) && person.zodiac >= 0 && person.zodiac < 12) {\n      col.appendChild(zodiacCircle(person.zodiac, art));\n    }\n",
+     "    if (Number.isInteger(person.zodiac) && person.zodiac >= 0 && person.zodiac < 12) {\n      col.appendChild(line('v2-relationship-result__zodiac', animals()[person.zodiac]));\n    }\n"
+    ],
+    [
+     "\nexport function fillPairResult(card, paired, rows, labels, { art = false } = {}) {\n  const final = rows.find(row => row.step === 'understand');\n",
+     "\nexport function fillPairResult(card, paired, rows, labels) {\n  const final = rows.find(row => row.step === 'understand');\n"
+    ],
+    [
+     "    const zodiac = resultPanel(t('result.pair.zodiac'), 'report-record');\n    zodiac.appendChild(identities(people, { art }));\n    card.appendChild(zodiac);\n",
+     "    const zodiac = resultPanel(t('result.pair.zodiac'), 'report-record');\n    zodiac.appendChild(identities(people));\n    card.appendChild(zodiac);\n"
+    ]
+   ]
+  },
+  "web/screens/v2-friend-talk.js": {
+   "before": "4d2508ff3fa48ac301f87f5583d96bb58119ad8309b94b3e3f15d2856cc89f71",
+   "after": "fc5e3c8d963a72c5ec02216aa4e0904ed618ae09b3815ff8a50a3f6ae0ce9b54",
+   "reverse": [
+    [
+     "    if (bars && why) match.appendChild(text(why));\n    match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true }));\n    result.appendChild(match);\n",
+     "    if (bars && why) match.appendChild(text(why));\n    match.appendChild(identities([[paired.a, labels.me], [paired.b, labels.them]].map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }))));\n    result.appendChild(match);\n"
+    ]
+   ]
+  },
+  "web/screens/v2-couple-steps.js": {
+   "before": "79ee8e85837b0113b24c25269b08fc1f7a9ef582bd20255674a4318f9a74f18c",
+   "after": "7d0701ebf2a3510db1cc49b5ec9b59055212fea50cb387a6fe4e6bff0253f536",
+   "reverse": [
+    [
+     "            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired, face } : {}),\n            ...(entryEnabled && (again || entry.ready) ? { entryReady: true } : {}),\n",
+     "            : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),\n            ...(flag('v2Category4') === true ? { result: paired } : {}),\n            ...(entryEnabled && (again || entry.ready) ? { entryReady: true } : {}),\n"
+    ],
+    [
+     "      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels, { art: extra.face === 'friend' || extra.face === 'lover' });\n      if (extra.openCalendar) {\n",
+     "      s.setAttribute('data-pair-result', 'true');\n      fillPairResult(card, extra.result, rows, labels);\n      if (extra.openCalendar) {\n"
+    ]
+   ]
+  }
+ }
+}

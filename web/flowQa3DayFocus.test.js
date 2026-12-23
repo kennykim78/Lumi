@@ -42,11 +42,15 @@ function dayHarness() {
     renderBirthGate: () => ({ gate: true }), renderToday: () => ({ v1: true }),
     renderSettings: () => ({ settings: true }), parseQuery: q => Object.fromEntries(new URLSearchParams(q)),
     todayShell, situationEmphasis: () => null, birthlessTalk: () => false, getAnonId: () => 'anon',
-    clearToasts() {}, runCleanup() {}, flushDropOff() {}, updateTabBar() {}, nextOrigin() {}, syncMeetCalendarRoute() {} };
+    clearToasts() {}, runCleanup() {}, flushDropOff() {}, updateTabBar() {}, nextOrigin() {}, syncMeetCalendarRoute() {},
+    takeMeetCalendarResult: () => null, v2CoupleQueryOf: () => ({ face: null, p: null }), listPeople: () => [],
+    renderV2CoupleSteps: (_p, date) => ({ date, step: 1 }), partnerFromSaved: () => null,
+    selfBirthCalendar: () => null, buildBirthPickerLabels: () => ({}) };
   const source = `${between(app, 'let _homeRenderedDate', 'function mount()')}
     let _onboardingAfterDelete = false, _originTab, _prevTabPath, _situation, _todayEmphasis, _resultOpen;
     function renderHome() { _homeRenderedDate = todayStr(); return { home: true }; }
     ${fn(app, 'renderV2TodayStepsRoute')}
+    ${fn(app, 'renderV2CoupleStepsRoute')}
     ${fn(app, 'resolve')}
     ${fn(app, 'mount')}
     return { mount, installHomeDayRefresh };`;
@@ -65,6 +69,16 @@ for (const hash of ['#/today', '#/today?s=bored', '#/today?r=1', '#/v2/today', '
     h.day = '2026-12-04'; h.visible(); h.focus();
     assert.equal(h.renders, 2); assert.equal(h.root.node.date, '2026-12-04');
     h.day = '2026-12-05'; h.focus(); h.visible(); assert.equal(h.renders, 3);
+  });
+}
+
+// Source: yeona-plan-integrated.html section 5, a result uses today's date.
+for (const hash of ['#/v2/couple', '#/v2/couple?face=friend']) {
+  test(`날짜 복귀 ${hash}: 궁합 결과도 다음 날에는 그날로 다시 그린다`, () => {
+    const h = dayHarness(); h.go(hash); h.root.node.step = 3;
+    h.focus(); assert.equal(h.renders, 1);
+    h.day = '2026-12-04'; h.visible(); h.focus();
+    assert.equal(h.renders, 2); assert.equal(h.root.node.date, '2026-12-04');
   });
 }
 

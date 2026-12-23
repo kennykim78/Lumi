@@ -94,7 +94,7 @@
   "opening": "{name}님과 얼마나 잘 맞는지 같이 볼까요?",
   "openingPlain": "친구와 얼마나 잘 맞는지 같이 볼까요?",
   "resultIntro": "좋아요. 지금까지 나눈 이야기로 결과를 정리했어요.",
-  "keptMine": "제가 남긴 일은 「{job}」예요.",
+  "keptMine": "「{job}」를 남길게요",
   "head.aToB": "내가 {name}님에게 주는 느낌이에요.",
   "head.bToA": "{name}님이 나에게 주는 느낌이에요.",
   "scoreNote": "100점 가운데 {score}점이에요. 점수는 좋은 친구인지 아닌지를 정하지 않아요.",

@@ -7,7 +7,7 @@ import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { strictKeys } from '../tools/_strict-keys.mjs';
 import { FakeNode, walk, byClass, serialize } from './boardQueueHarness.js';
 import { initI18n, t } from './i18nClient.js';
-import { _resetFlags, _setFlagsForTest, flag } from './flags.js';
+import { _resetFlags, _setFlagsForTest, flag, V2_ART_ANIMALS } from './flags.js';
 import { _resetV2Cache } from './v2Pack.js';
 import { _resetMemory, setScene, readAction, clearActions } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
@@ -370,4 +370,12 @@ test('share and tomorrow extras stay local and result-only; opening again retain
   act(root, 'seeNow').click(); assert.ok(walk(chat(root)).some(n => n.getAttribute('data-role') === 'share'));
   root = await mount(); assert.equal(step(root), 'result');
   assert.ok(requests.every(r => !r.options?.body && !new URL(r.url).search));
+});
+
+test('friend result: both zodiac circles show the existing art of that birth year', async () => {
+  await env(); _setFlagsForTest({ v2FriendTalk: true, v2Art: true });
+  const root = await mount(); act(root, 'seeNow').click();
+  const circles = byClass(chat(root), 'v2-relationship-result__zodiac');
+  assert.deepEqual(circles.map(c => c.children[0]?.getAttribute('src').match(/zodiac-([a-z]+)\.svg/)[1]),
+    [person, partner].map(p => V2_ART_ANIMALS[(Number(p.birth.slice(0, 4)) - 4) % 12]));
 });

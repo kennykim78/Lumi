@@ -766,7 +766,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
           cardTexts(pack, tarotPack, paired.tarot), myBand, face, { alt: altPack, pairId, date: when }), labels, setRail, todays, scene,
           { ...(room ? { frame: room.frame || null, dayChip: room.dayChip || null, noLink: !room.curiousBack, reveal: room.reveal ? { gate: room.reveal, themName: labels.them } : null }
             : { tomorrow: tomorrowNoteFor({ pack: discoveryPack, date: when }) }),
-            ...(flag('v2Category4') === true ? { result: paired } : {}),
+            ...(flag('v2Category4') === true ? { result: paired, face } : {}),
             ...(entryEnabled && (again || entry.ready) ? { entryReady: true } : {}),
             ...(!room && calendarPair && flag('v2Category4') === true && flag('v2MeetCalendar') === true && paired.relation.flowStep
               ? { openCalendar: () => meetCalendarApi.openMeetCalendar({ result: root,
@@ -1507,7 +1507,7 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
     if (r.interp) card.appendChild(line('t-body v2-step__interp', r.interp));
     if (revealGate && extra.result) {
       s.setAttribute('data-pair-result', 'true');
-      fillPairResult(card, extra.result, rows, labels);
+      fillPairResult(card, extra.result, rows, labels, { art: extra.face === 'friend' || extra.face === 'lover' });
       if (extra.openCalendar) {
         const entry = meetCalendarApi.meetCalendarEntry(extra.result.relation.flowStep, extra.openCalendar);
         if (entry) card.appendChild(entry);
