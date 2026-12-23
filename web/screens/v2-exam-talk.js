@@ -14,6 +14,23 @@ const DAY_ICONS = {
 };
 const RADIUS = 36; // half the width of the pencil seen from above
 
+// Motion of the approved mock, as [ms, degrees past the resting turn, share of the resting distance]:
+// its 120 degree roll goes to 190 (the edge of the desk), back to 112, then settles at 120.
+const ROLL = [[1150, 70, 190 / 120], [620, -8, 112 / 120], [220, 0, 1]];
+// [phi, shift] of the pencil after ms of rolling, or null once it has stopped.
+function rollPose(ms, { target, travel, direction, edge }) {
+  let from = [0, 0];
+  for (const [length, past, share] of ROLL) {
+    const to = [target + past * direction, Math.max(-edge, Math.min(edge, travel * share))];
+    if (ms < length) {
+      const eased = 1 - (1 - Math.max(0, ms) / length) ** 2.2;
+      return from.map((value, i) => value + (to[i] - value) * eased);
+    }
+    ms -= length; from = to;
+  }
+  return null;
+}
+
 // Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.
 // The pencil and the desk are mixed from existing tokens; no new colours.
 const STYLES = `
@@ -139,8 +156,8 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, onBack }
       let start = null;
       const step = now => {
         start ??= now;
-        const done = Math.min(1, (now - start) / 1600), eased = 1 - (1 - done) ** 2.2;
-        if (done < 1) { draw(target * eased, travel * eased); globalThis.requestAnimationFrame(step); return; }
+        const pose = rollPose(now - start, { target, travel, direction, edge: Math.max(0, (desk.clientWidth || 0) / 2 - RADIUS) });
+        if (pose) { draw(...pose); globalThis.requestAnimationFrame(step); return; }
         stop(); setTimeout(() => onPick(face), 900);
       };
       globalThis.requestAnimationFrame(step);
