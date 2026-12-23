@@ -440,11 +440,16 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     let sub = '';
     if (entry.clashed.length === seats.length) sub = t('final.allOut');
     else if (entry.clashed.length) sub = [clashSentence(entry.clashed), ...takenSentences(entry)].join(' ');
-    else if (entry.starsTo !== null) {
-      /* The card sentence has no name: it fits only when the title names the same player. */
-      sub = winners.length === 1 && winners[0] === entry.starsTo
-        ? t('win.high', numbered(entry.cards[entry.starsTo]))
-        : t('win.head', { name: name(entry.starsTo), n: sum(entry.prizes, 'star') });
+    else {
+      let stars = '';
+      if (entry.starsTo !== null) {
+        /* The card sentence has no name: it fits only when the title names the same player. */
+        const n = entry.cards[entry.starsTo];
+        stars = winners.length === 1 && winners[0] === entry.starsTo
+          ? t(entry.rule === 'reverse' ? 'win.reverse' : n <= 4 ? 'win.low' : 'win.high', numbered(n))
+          : t('win.head', { name: name(entry.starsTo), n: sum(entry.prizes, 'star') });
+      }
+      sub = [stars, entry.cloudTo !== null && takenSentences(entry).at(-1)].filter(Boolean).join(' ');
     }
     resultScreen({
       art: crownArt(winners[0]), title, sub,
