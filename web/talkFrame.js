@@ -8,7 +8,8 @@
 //     steps:[{ id, kind, question, again?, skip?, say(v), reply(v), options | slider fields }],  (ui/talkQuestions.js)
 //     tool:{ values, question, auto(), mount(parent, onPick), picked(pick), art(pick) },   pick is fixed for the day
 //     headless (the screen already shows back, title and tag) · onBack (the frame draws the back button)
-//     result(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } }
+//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } }
+//   Without result() the chat ends at the finished tool: no "see now" and no "meaning" button.
 //   Block k: 'answer' first; 'todo', 'why', 'score' are placed by tone. Unanswered = undefined or null.
 // Saved at readAction(face, when, pairId, self).progress.talk[play.id] (ids and values only). Not
 // record.talk: the store does not return it for 'work', and friend chat replaces it on 'couple'.
@@ -39,7 +40,7 @@ export function orderBlocks(blocks, tone) {
   return [first, ...rest, ...todo, last];
 }
 
-const allowed = (step, value) => step.kind === 'slider'
+const allowed = (step, value) => step.kind === 'slider' || step.kind === 'dist'
   ? Number.isInteger(value) && value >= step.min && value <= step.max
   : step.options.some(option => option.value === value);
 
@@ -76,6 +77,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   ensureV2Styles();
   const progress = () => readAction(face, when, pairId, self).progress;
   let state = restoreTalkState(progress()?.talk?.[play.id], play);
+  const ends = typeof play.result !== 'function';   // the result screen is not there yet
+  if (ends) state.view = 'chat';
   let tone = readTalkTone() || TALK_TONES[0];
   const save = () => {
     const before = progress();
@@ -180,7 +183,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
       // A roll or shake that ends after the screen was left must not overwrite what was saved since.
       play.tool.mount(act, (pick, side) => { if (root.isConnected !== false && state.pick === null) update(side ? { pick, side } : { pick }); });
     } else {
-      act.append(play.tool.picked(state.pick, state.side), button(frame.meaning, () => update({ view: 'result' }), 'meaning', 'btn btn--primary'));
+      act.appendChild(play.tool.picked(state.pick, state.side));
+      if (!ends) act.appendChild(button(frame.meaning, () => update({ view: 'result' }), 'meaning', 'btn btn--primary'));
     }
   }
   function again() {
@@ -234,7 +238,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
   function paint(focus, motion = 'none') {
     root.setAttribute('data-talk-motion', motion); root.setAttribute('data-talk-view', state.view);
     log.textContent = ''; act.textContent = '';
-    now.hidden = state.view !== 'chat';
+    now.hidden = ends || state.view !== 'chat';
     conversation();
     ({ chat, again, result })[state.view]();
     if (focus) reveal();
