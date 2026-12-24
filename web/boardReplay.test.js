@@ -48,7 +48,7 @@ const WANT = {
   'board.replay.save': '이 멤버 저장',
   'board.replay.entry': '지난 모임 ›',
   'board.replay.listHead': '지난 모임',
-  'board.replay.rowMeta': '{date} · 모임 궁합 · {n}명',
+  'board.replay.rowMeta': '{date} · 함께노는 궁합 · {n}명',
   'board.replay.emptyTitle': '아직 다시 볼 모임이 없어요',
   'board.replay.emptyHint': '함께한 모임이 여기 하나씩 쌓여요',
   'board.replay.emptyStart': '모임 놀이 시작하기', // 12/21 plan §8: added after the 22i import
@@ -348,9 +348,9 @@ test('R14 ★목록: 행 = 그날 대표 문장(집계 제목 · 없으면 「{n
   assert.equal(rows[0].getAttribute('href'), `#/history/${encodeURIComponent('a/b')}`);
   // 0432 RB-9 개정: 14d 가 섰던 판(나무 + n≥2)의 행 제목 = 22f Event 제목 · 안 선 판은 집계 제목(web/boardFixedSurface.test.js RB9 가 값 전수를 본다).
   assert.equal(byClass(rows[0], 'board-replay-row__title')[0]._text, t('board.event.title.wood'));
-  assert.equal(byClass(rows[0], 'board-replay-row__meta')[0]._text, 'D(2026-08-01) · 모임 궁합 · 5명');
+  assert.equal(byClass(rows[0], 'board-replay-row__meta')[0]._text, 'D(2026-08-01) · 함께노는 궁합 · 5명');
   assert.equal(byClass(rows[1], 'board-replay-row__title')[0]._text, '4명 모임');
-  assert.equal(byClass(rows[1], 'board-replay-row__meta')[0]._text, 'D(2026-07-26) · 모임 궁합 · 4명');
+  assert.equal(byClass(rows[1], 'board-replay-row__meta')[0]._text, 'D(2026-07-26) · 함께노는 궁합 · 4명');
   assert.equal(byClass(view, 'board-replay-list__head')[0]._text, '지난 모임');
   const text = textOf(view);
   for (const name of NAMES) assert.equal(text.includes(name), false, `목록에 이름 ${name}`);
