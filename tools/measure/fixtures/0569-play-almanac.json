@@ -1,0 +1,272 @@
+{
+  "rows": {
+    "content/ko/_play/nunchi.json": {
+      "before": "257a92ce5307d8568f1e76bc3bc3ce74a8d052c4218ebf364aef1fc598c97ed0",
+      "after": "7856924c6fa825733df8374f91dc7f8e49bf97c80f07d1d97127c4fcc471194b",
+      "reverse": [
+        [
+          "      \"final.allOut\": \"마지막 판은 모두 꽝이에요.\",\n      \"final.clash\": \"{a} 님과 {b} 님은 {n}에서 겹쳤어요.\",\n      \"final.clashAgain\": \"{a} 님과 {b} 님은 {n}에서 또 겹쳤어요.\",\n      \"final.cloud\": \"{name} 님은 먹구름 때문에 별 {k}개를 잃었어요.\",\n",
+          "      \"final.allOut\": \"마지막 판은 모두 꽝이에요.\",\n      \"final.star\": \"별 {n}개는 {name} 님이 가져갔어요.\",\n      \"final.cloud\": \"{name} 님은 먹구름 때문에 별 {k}개를 잃었어요.\",\n"
+        ]
+      ]
+    },
+    "public/assets/base.css": {
+      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
+      "after": "8e65df746d654ccaff57fa8348a1bddab0318dced7817f3cd2c5de2b93936bf3",
+      "reverse": [
+        [
+          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
+          "}\n\n"
+        ]
+      ]
+    },
+    "public/assets/play-ideal.css": {
+      "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
+      "after": "a488e53909b8a1d9a506a2fc0f38415f966a5702eb886fcefb62e9649d0ec791",
+      "reverse": [
+        [
+          "\n/* The boast card and what goes on it (frames 88 and 90). */\n.play-root .ideal .switches { padding: 4px 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }\n.play-root .ideal .switches div { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }\n.play-root .ideal .switches div + div { border-top: 1px solid var(--border); }\n.play-root .ideal .switches b { font-weight: 600; }\n.play-root .ideal .ask-min { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 20px; background: var(--surface); color: var(--primary); }\n.play-root .ideal .ask-min b { font-weight: 600; }\n.play-root .ideal .share { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 16px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }\n.play-root .ideal .share .art svg { max-width: 100%; height: auto; }\n.play-root .ideal .share h3 { font-size: 21px; line-height: 30px; font-weight: 600; }\n.play-root .ideal .share .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }\n.play-root .ideal .share .mini svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .ideal .share b { font-weight: 600; }\n.play-root .ideal .share small { color: var(--muted); }\n\n/* A long name stays in its own column of the gathered page. */\n",
+          "\n/* A long name stays in its own column of the gathered page. */\n"
+        ]
+      ]
+    },
+    "public/assets/play-mafia.css": {
+      "before": "b2274c9ba51f0a7ccf5a3b0e4177713a94d82b2fb44f2bf17d95d1d50b59e4ea",
+      "after": "8a9a648497842d34bbd6d29335e45e7ba4cc7dab0b54e73b84b4be69c41397f7",
+      "reverse": [
+        [
+          ".play-root .scene--day { margin-top: 0; }\n/* The whole scene picture stays put and only its pieces move, as in the mockup: the mascot hop rule in base.css would\n * otherwise scale the full-width picture (the sun is painted in it) and the page would scroll sideways. */\n.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; animation: none; }\n.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }\n",
+          ".play-root .scene--day { margin-top: 0; }\n.play-root .scene > svg { width: 100%; height: auto; overflow: hidden; }\n.play-root .rows em { font-style: normal; font-weight: 700; color: var(--primary); }\n"
+        ]
+      ]
+    },
+    "public/assets/play-mind.css": {
+      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
+      "after": "95f38b745dd2badc11cf9ecde30281882eea096fea71b0fd0188c25ad48f954f",
+      "reverse": [
+        [
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 128px; height: 128px; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-together.css": {
+      "before": "46e6ca08a1f398acd7b1916a35559417fafd038ae83f1e78248b2b57d1f40b41",
+      "after": "fc142f50519bd573300d54ca8c677d44e13735df7576220af60bfc043b2740e6",
+      "reverse": [
+        [
+          ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n/* A long choice would fold into many lines in the narrow name column: the bar gets a line of its own. */\n.play-root .together .bars--long > div { grid-template-columns: 34px 1fr auto; }\n.play-root .together .bars--long i { grid-row: 2; grid-column: 2 / -1; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n",
+          ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n"
+        ]
+      ]
+    },
+    "web/flags.js": {
+      "before": "8d7f9525c0bb1af004974902ea03ec83bb16c7a400a11401bf4d2f88983a6a70",
+      "after": "bc521bbcf27e26a170b6c9a0f3610cafe52f5b544ec8ed1470ebef1ba4c7bd2a",
+      "reverse": [
+        [
+          "  v2P1Tools: false,\n  // The sixth tool, the old almanac, in that turn (needs v2P1Tools). Separate so the five can go on without it.\n  v2Almanac: false,\n  v2Sound: false,\n",
+          "  v2P1Tools: false,\n  v2Sound: false,\n"
+        ]
+      ]
+    },
+    "web/play/screens/bomb.js": {
+      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
+      "after": "408e90b7e42f7553642700c1989df86c06183494a95c4d09ccf557fc89583e1c",
+      "reverse": [
+        [
+          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
+          "    draw.mark(item);\n    question = item.text;\n  }\n"
+        ]
+      ]
+    },
+    "web/play/screens/gauge.js": {
+      "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
+      "after": "0ebd941d76980ba57cce26ad0243bd67c51f32e9930562dfa039fc2f804bb2c5",
+      "reverse": [
+        [
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n",
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n"
+        ]
+      ]
+    },
+    "web/play/screens/mind.js": {
+      "before": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
+      "after": "6139de5d05c4b1d6fbf3f2dea3380b80d2f56f05b0bcb38e94541d2c4ce72251",
+      "reverse": [
+        [
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n",
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { answers, equal, icon, party, spotlight } from '../art/mind.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "    go.disabled = true;\n    const pictures = answerPictures(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n",
+          "    go.disabled = true;\n    const pictures = answers(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n"
+        ],
+        [
+          "        }));\n        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7\n      },\n",
+          "        }));\n      },\n"
+        ],
+        [
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        // frame 152: the picture of the answer, large; a question without pictures keeps the face\n        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];\n        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),\n          head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n",
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n"
+        ]
+      ]
+    },
+    "web/play/screens/nunchi.js": {
+      "before": "ee9b3fa1d0c16d8dfb0973ab0620f7f8e16fe72b507fecde679e29c7f6f9551a",
+      "after": "3f0611735ddfbbaed17b2a9c16805d5fa85d1df0d48d36901a109c0baf15a7ac",
+      "reverse": [
+        [
+          " * @param {object} options.parts loaded parts pack (turn and flip words)\n * @param {{ name: string }[]} options.players 2 to 8 (one phone)\n * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)\n",
+          " * @param {object} options.parts loaded parts pack (turn and flip words)\n * @param {{ name: string }[]} options.players 2 to 5 (one phone)\n * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)\n"
+        ],
+        [
+          "    const row = el('div', 'tally nc-tally');\n    row.setAttribute('style', `--n:${seats.length > 5 ? 4 : seats.length}`); // six to eight go in two rows\n    for (const seat of seats) {\n",
+          "    const row = el('div', 'tally nc-tally');\n    row.setAttribute('style', `--n:${seats.length}`);\n    for (const seat of seats) {\n"
+        ],
+        [
+          "    if (entry.clashed.length === seats.length) return showAllOut(entry, clashedNumbers[0]);\n    if (!clashedNumbers.length) return showTaker(entry, []);\n    const [n] = clashedNumbers;\n",
+          "    if (entry.clashed.length === seats.length) return showAllOut(entry, clashedNumbers[0]);\n    if (!clashedNumbers.length) return showTaker(entry, [plays(entry)]);\n    const [n] = clashedNumbers;\n"
+        ],
+        [
+          "\n  function cloudSentence(entry) {\n    const lost = lostToCloud(entry);\n    return t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(entry.cloudTo), k: lost });\n  }\n\n  /** Frame 103: the last line of a round in which only some cards were the same. */\n  function lastClash(entry) {\n    const { clashed, cards } = entry;\n    if (clashed.length !== 2 || cards[clashed[0]] !== cards[clashed[1]]) return clashSentence(clashed);\n    const again = state.log.slice(0, -1).some(past => clashed.every(seat => past.clashed.includes(seat))\n      && past.cards[clashed[0]] === past.cards[clashed[1]]);\n    return t(again ? 'final.clashAgain' : 'final.clash',\n      { a: name(clashed[0]), b: name(clashed[1]), n: cards[clashed[0]] });\n  }\n",
+          "\n  /** Who took what, for the last line of a round in which only some cards were the same. */\n  function takenSentences(entry) {\n    const { starsTo, cloudTo } = entry;\n    const lines = [];\n    if (starsTo !== null) lines.push(t('final.star', { name: name(starsTo), n: sum(entry.prizes, 'star') }));\n    if (cloudTo !== null) {\n      const lost = lostToCloud(entry);\n      lines.push(t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(cloudTo), k: lost }));\n    }\n    return lines;\n  }\n"
+        ],
+        [
+          "    if (entry.clashed.length === seats.length) sub = t('final.allOut');\n    else if (entry.clashed.length) sub = lastClash(entry); // frame 103: one sentence\n    else {\n",
+          "    if (entry.clashed.length === seats.length) sub = t('final.allOut');\n    else if (entry.clashed.length) sub = [clashSentence(entry.clashed), ...takenSentences(entry)].join(' ');\n    else {\n"
+        ],
+        [
+          "      }\n      sub = [stars, entry.cloudTo !== null && cloudSentence(entry)].filter(Boolean).join(' ');\n    }\n",
+          "      }\n      sub = [stars, entry.cloudTo !== null && takenSentences(entry).at(-1)].filter(Boolean).join(' ');\n    }\n"
+        ],
+        [
+          "      art: crownArt(winners[0]), title, sub,\n      extra: [tally({ hot: winners[0], delta: entry.delta })],\n      label: t('final.button'), next: showPair,\n",
+          "      art: crownArt(winners[0]), title, sub,\n      extra: [tally({ hot: winners[0], delta: entry.delta }), plays(entry)],\n      label: t('final.button'), next: showPair,\n"
+        ]
+      ]
+    },
+    "web/play/screens/nunchi.test.js": {
+      "before": "49ccd52fddd172b00fe58bc9ee07a645110015a1afb01998c7dcb62d3ebe5a53",
+      "after": "6514bd02aa7f9d5539d0f6d3cced93517b8d7dfc7896dfb368033b9956750354",
+      "reverse": [
+        [
+          "  assert.equal(s.heading(), '지우 님이 별 16개!');\n  assert.equal(s.cls('plays').length, 0, 'frame 97 has no row of cards');\n  s.next();\n",
+          "  assert.equal(s.heading(), '지우 님이 별 16개!');\n  assert.equal(s.cls('plays').length, 1, 'without a clash the cards show here');\n  s.next();\n"
+        ],
+        [
+          "  assert.equal(s.heading(), '1등이 2명이에요!');\n  assert.match(s.body(), /지우 님과 서연 님은 2에서 또 겹쳤어요\\./);\n  s.tap('이제 궁합을 볼게요!');\n",
+          "  assert.equal(s.heading(), '1등이 2명이에요!');\n  assert.match(s.body(), /지우 님과 서연 님은 꽝이에요\\./);\n  s.tap('이제 궁합을 볼게요!');\n"
+        ],
+        [
+          "\nfor (const count of [2, 5, 6, 8]) {\n  test(`${count} players on one phone: six rounds through to the winner`, () => {\n    const names = [...NAMES, '수빈', '하준', '예린', '도윤'].slice(0, count);\n    const s = open({ players: names.map(name => ({ name })) });\n    s.next();\n    for (let round = 0; round < 6; round++) {\n      names.forEach((name, seat) => turn(s, name, 1 + (seat + round) % 8));\n      while (!/차례예요/.test(s.heading()) && !s.cls('sum').length && !/등/.test(s.heading())) {\n        const tally = s.cls('nc-tally')[0];\n        if (tally) assert.equal(tally.children.length, count);\n        s.next();\n      }\n    }\n    for (let step = 0; step < 4 && !/1등/.test(s.heading()); step++) s.next();\n    assert.match(s.heading(), /1등/);\n  });\n}\n\ntest('frame 105 without a game to go on to offers the other games', () => {\n",
+          "\ntest('frame 105 without a game to go on to offers the other games', () => {\n"
+        ],
+        [
+          "\ntest('a last round with some cards the same says one sentence about them (frame 103)', () => {\n  const s = open();\n  s.tap('카드를 받을게요!');\n  WALK.forEach((cards, i) => {\n    playRound(s, cards);\n    if (i < WALK.length - 1) while (!/차례예요/.test(s.heading())) s.next();\n  });\n  assert.match(s.body(), /지우 님과 서연 님은 \\d에서 (또 )?겹쳤어요\\./);\n  assert.doesNotMatch(s.body(), /가져갔어요/);\n  assert.equal(s.cls('plays').length, 0);\n});\n",
+          "\ntest('a last round with some cards the same says who took the stars and the dark cloud', () => {\n  for (const [options, taken] of [\n    [{}, /별 \\d+개는 현우 님이 가져갔어요\\./],\n    [{ mix: { cloud: 0.5, reverse: 0, double: 1 }, random: bothKinds([...Array(5).fill([4, 0]), [8, 2]]) },\n      /별 \\d+개는 현우 님이 가져갔어요\\. 민호 님은 먹구름 때문에 별 2개를 잃었어요\\./],\n  ]) {\n    const s = open(options);\n    s.tap('카드를 받을게요!');\n    WALK.forEach((cards, i) => {\n      playRound(s, cards);\n      if (i < WALK.length - 1) while (!/차례예요/.test(s.heading())) s.next();\n    });\n    assert.match(s.body(), /지우 님과 서연 님은 꽝이에요\\./);\n    assert.match(s.body(), taken);\n  }\n});\n"
+        ]
+      ]
+    },
+    "web/play/screens/together.js": {
+      "before": "4a4f8f929ff3f3a65eb3777011069881dafdcea58bb7fe625d51a022b8411105",
+      "after": "d2fbad75377907653834c1499e0727ed1ceb07517428b98fe0fe995c918f2645",
+      "reverse": [
+        [
+          "        const all = Math.max(1, state.finalists.reduce((sum, i) => sum + total[i], 0));\n        // The name column of the mockup holds about two short lines; anything longer takes the large-text layout.\n        const long = [out.winner, out.loser].some(i => cardName(state.cards[i]).length > 12);\n        const bars = el('div', long ? 'bars bars--wide bars--long' : 'bars bars--wide');\n        for (const i of [out.winner, out.loser]) {\n",
+          "        const all = Math.max(1, state.finalists.reduce((sum, i) => sum + total[i], 0));\n        const bars = el('div', 'bars bars--wide');\n        for (const i of [out.winner, out.loser]) {\n"
+        ]
+      ]
+    },
+    "web/screens/room-waiting.js": {
+      "before": "9a106b40bcc7b9cbe7203d28746a5b08945906696c26ed8f23ba9ded9eb8eaa7",
+      "after": "ff5606629bd55d5aa70ba52cdf750a9a4180ad716eeb7aee19a832a997b1f57c",
+      "reverse": [
+        [
+          "}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; width: auto !important; }\n/* The two text links share one line, so the fixed dock covers less of the room. */\n#app .room-waiting .room-waiting__dock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; padding-bottom: 8px; }\n.room-waiting__dock > .room-waiting__reason, .room-waiting__dock > .room-waiting__play { flex: 0 0 100%; }\n/* Short phones: tighter spacing keeps the close friends row above the dock with up to four people. */\n@media (max-height: 820px) {\n  #app .room-waiting .room-waiting__body { padding-top: 10px !important; gap: 10px !important; }\n  #app .room-waiting .room-waiting__card { padding-block: 12px !important; gap: 8px !important; }\n  #app .room-waiting .jw-seats.party-roster { padding-block: 10px; }\n}\n</style>`;\n",
+          "}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }\n#app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }\n</style>`;\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-steps.js": {
+      "before": "9071e6270b3e4fe803e2e5b74059429b2626fe2c20ed7d6faab9728f22759fda",
+      "after": "b3be33d42988c9c46790a568d1f7de26cfdb738c28ba434ed226a90cc2ccf72f",
+      "reverse": [
+        [
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const almanac = flag('v2Almanac') === true;\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n",
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n"
+        ],
+        [
+          "        const self = stampOf(person, person.cal);\n        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n",
+          "        const self = stampOf(person, person.cal);\n        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n"
+        ]
+      ]
+    },
+    "content/ko/_play/ideal-type.json": {
+      "before": "49190bc0aa969faa50e788bd9f4a2543385409b2fc63c8b683f149c93703e464",
+      "after": "a6e4294c1ad0f55d83d932e1e618c4961c85f26bdb03681471e44c02fa74eb58",
+      "reverse": [
+        [
+          "   \"pair.next\": \"다음 장을 볼게요\",\n   \"brag.button\": \"자랑 카드를 만들게요\",\n   \"brag.title\": \"자랑 카드\",\n   \"brag.what\": \"무엇을 넣을까요?\",\n   \"brag.name\": \"내 이름\",\n   \"brag.charms\": \"이상형의 장점\",\n   \"brag.flaws\": \"내 단점\",\n   \"brag.ask\": \"{name} 님 이름도 넣고 싶어요\",\n   \"brag.see\": \"카드를 볼게요\",\n   \"brag.other\": \"{name} 님 화면\",\n   \"brag.may\": \"자랑 카드에 이름을 넣어도 될까요?\",\n   \"brag.picked\": \"{name} 님의 이상형으로 뽑혔어요.\",\n   \"brag.yes\": \"좋아요!\",\n   \"brag.too\": \"단점까지 넣어도 돼요\",\n   \"brag.no\": \"비밀로 해 주세요\",\n   \"brag.secret\": \"{name} 님의 이상형은 비밀!\",\n   \"brag.secret.noname\": \"이상형은 비밀!\",\n   \"brag.is\": \"{name} 님의 이상형은 {other} 님!\",\n   \"brag.is.noname\": \"이상형은 {other} 님!\",\n   \"brag.who\": \"당신의 이상형은 누구인가요?\",\n   \"brag.brand\": \"연아\",\n   \"brag.send\": \"카드를 보낼게요!\",\n   \"brag.save\": \"사진으로 저장할게요\",\n   \"sum.title\": \"한눈에 보는 결과\",\n",
+          "   \"pair.next\": \"다음 장을 볼게요\",\n   \"sum.title\": \"한눈에 보는 결과\",\n"
+        ],
+        [
+          "   \"head.flaw\": \"나의 단점을 두 개 골라 주세요\",\n   \"head.close\": \"솔직히 이것도 나예요?\",\n   \"head.food\": \"무엇을 가장 좋아해요?\",\n",
+          "   \"head.flaw\": \"나의 단점을 두 개 골라 주세요\",\n   \"head.close\": \"친한 사이니까 솔직하게 골라 주세요\",\n   \"head.food\": \"무엇을 가장 좋아해요?\",\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
+      "after": "31082e2845227bd11783746bad1b9b87b3a128060e28ebdcfd35032327ee4d72",
+      "reverse": [
+        [
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
+        ],
+        [
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
+        ]
+      ]
+    },
+    "web/play/screens/ideal-battle.js": {
+      "before": "682edc177a4d005086f8874fa3ce8c4cffe3f69ad09a9ac746cbba06ec2bc1da",
+      "after": "900071cf7345e34bd53ebe3953200931090a0f56286d171ba634c7a3c4727b6e",
+      "reverse": [
+        [
+          "import { whoTag } from './handover.js';\nimport { openBragCard } from './brag-card.js';\nimport { focusIfLost, coverOnHide, onVisibility } from './hold.js';\n",
+          "import { whoTag } from './handover.js';\nimport { focusIfLost, coverOnHide, onVisibility } from './hold.js';\n"
+        ],
+        [
+          "        }\n        add(foot, button(screen, 'btn', t('pair.next'), () => (ending.onNext ? ending.onNext(seat, done, here) : done())),\n          button(screen, 'quiet', t('brag.button'), () => openBragCard({ ...kit, show }, state, seat, here)));\n      },\n",
+          "        }\n        add(foot, button(screen, 'btn', t('pair.next'), () => (ending.onNext ? ending.onNext(seat, done, here) : done())));\n      },\n"
+        ]
+      ]
+    },
+    "web/play/screens/ideal-type.js": {
+      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
+      "after": "fdb8a6d141d07f5ec090e3aa70cda1449e98176dab632b3cc8284139a71f7ce4",
+      "reverse": [
+        [
+          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
+          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
+        ]
+      ]
+    },
+    "web/play/screens/surprise-box.js": {
+      "before": "73deb0265350557f1d5f900655284ecf07a1dab04e31635dd2a838b9fe6b8013",
+      "after": "a919e3d457c7f1b9d735b50e191b7be56cadeb74cfe12aaea14d21c5c3a601c4",
+      "reverse": [
+        [
+          "    const here = () => showPair(result), done = () => showSummary(result, seat, here);\n    const line = ending.tieLine?.(seat, other) ?? '';\n    const sub = line && kind === 'trick' ? `${t('pair.still')} ${line}.` : line; // frame 130\n    const cards = typeof ending.cards === 'function' ? ending.cards(seat) : ending.cards;\n",
+          "    const here = () => showPair(result), done = () => showSummary(result, seat, here);\n    const cards = typeof ending.cards === 'function' ? ending.cards(seat) : ending.cards;\n"
+        ],
+        [
+          "      paint(body, foot, screen) {\n        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), sub));\n        if (cards > 1) {\n",
+          "      paint(body, foot, screen) {\n        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), ending.tieLine?.(seat, other) ?? ''));\n        if (cards > 1) {\n"
+        ]
+      ]
+    }
+  }
+}
