@@ -8341,7 +8341,11 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     }
     select.addEventListener('change', () => {
       if (select.value === getLanguage()) return;
-      setLanguage(select.value);
+      if (!setLanguage(select.value)) {
+        select.value = getLanguage();
+        toast(t('error.generic'));
+        return;
+      }
       if (typeof location !== 'undefined' && typeof location.reload === 'function') {
         location.hash = '#/settings';
         try { sessionStorage.setItem(FOCUS_LANGUAGE_KEY, '1'); } catch { /* focus is best-effort */ }
