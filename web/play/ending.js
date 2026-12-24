@@ -91,6 +91,8 @@ export function buildEnding({ room, players, date, packs, order = null }) {
   const relations = players.map((_, a) => players.map((__, b) => (a !== b && ready[a] && ready[b] ? relation(elements[a], elements[b]) : null)));
   // Kenny 12/24 10:35: a group gets along when half or more of its pairs are in the good band.
   const scores = board?.ranking ?? [];
-  const wellMatched = scores.length > 0 && scores.filter(r => toBand(r.score) === 'good').length * 2 >= scores.length;
+  // All pairs of players count: one without both birthdays is not a good pair.
+  const pairs = players.length * (players.length - 1) / 2;
+  const wellMatched = pairs > 0 && scores.filter(r => toBand(r.score) === 'good').length * 2 >= pairs;
   return { pair, people, duo, ties, relations, wellMatched };
 }

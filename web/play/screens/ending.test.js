@@ -280,6 +280,18 @@ test('frame 166: the group row only when half or more of the pairs are good', ()
   }
 });
 
+test('frame 166: a pair lacking a birthday counts as not good', () => {
+  const at = (room, players) => buildEnding({ room: { id: room }, players, date: '2026-12-22', packs });
+  const two = [{ id: 'p1', name: 'A', birth: BIRTHS[0] }, { id: 'p2', name: 'B', birth: BIRTHS[1] }];
+  let seen = 0;
+  for (let i = 0; i < 40; i++) {
+    if (!at(`room-${i}`, two).wellMatched) continue;
+    seen += 1;
+    assert.equal(at(`room-${i}`, [...two, { id: 'p3', name: 'C' }]).wellMatched, false, 'one good pair of three is under half');
+  }
+  assert.ok(seen > 0, 'some rooms give the two a good pair');
+});
+
 test('the far note does not stand under the sentence about filling each other in', () => {
   const ending = build(people(4));
   for (const relation of ['control', 'same']) {
