@@ -1,5 +1,5 @@
 /* Moments of the pictures (play.css): eyes shut, peek, hop, droop.
- * Only the mockup's own hop pieces and a decided side hop; votes, tallies, bars, ranks, chosen names and chosen
+ * Only the mockup's own hop pieces hop, a decided side leans; votes, tallies, bars, ranks, chosen names and chosen
  * pictures sway or nudge as frames 29, 64-68, 87, 97, 102, 105, 118 and 152 draw them.
  * Observes: the real style sheets on real faces in Chromium, with the reduce-motion setting off and on, and that a
  * reaction moves nothing around the picture. Does not observe: whether a person finds it fun, or real phones. */
@@ -64,7 +64,7 @@ for (const sheets of [[], ...GAMES.map(name => [name])]) {
       assert.equal(await motion(`${id} .mv`), 'play-sway', id);
     }
     assert.equal(await motion('#ipic > svg'), 'play-nudge');
-    assert.equal(await motion('#won > svg'), 'play-hop');
+    assert.equal(await motion('#won > svg'), 'play-rockabit'); // frame 162 is drawn still: a small lean (idle rule 12/23)
     assert.equal(await motion('#lost > svg'), 'play-droop');
     assert.equal(await motion('#b > svg'), 'play-nudge');
 

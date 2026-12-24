@@ -179,7 +179,7 @@
 .play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }
 .play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }
 .play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }
-.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }
+.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }
 .play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }
 @keyframes play-shut { 0%, 90%, 100% { transform: scaleY(.1); } 93%, 97% { transform: none; } }
 @keyframes play-peek { 0%, 40%, 92%, 100% { transform: scaleY(.1); } 48%, 58% { transform: translateX(-2px); } 68%, 84% { transform: translateX(2px); } }
