@@ -19,6 +19,8 @@ import { loadEnginePack, loadFortunePack } from '../contentClient.js';
 import { getLanguage, t } from '../i18nClient.js';
 import { face } from './art/base.js';
 import { todayISO } from '../ui/birthField.js';
+import { flag } from '../flags.js';
+import { isSoundOn } from '../settingsStore.js';
 
 const MIN_PLAYERS = 2;
 /* How many games fill() builds; fewer on the list means a file is still missing. */
@@ -201,7 +203,8 @@ export function playEntry({ slot, room, flags, onInvite }) {
     /* One instance per game while this play is up, so a paused game is not lost on the way through the list. */
     const kept = {};
     /* The bomb's sound switch outlives its instance, for as long as this play is up. */
-    let bombMuted = false;
+    /* Until the switch is used, the settings row (approved page p4, sound and vibration) decides. */
+    let bombMuted = null;
     /** The two seats the board ranks highest (players with a birthday only), or null. */
     const bestPair = playing => {
       const known = playing.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.birth ?? ''))
@@ -257,7 +260,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
       if (bombPack) {
         games.bomb ??= play(openBomb, setup => ({
           pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,
-          muted: bombMuted, onMute: value => { bombMuted = value; },
+          muted: bombMuted ?? (flag('v2Sound') === true && !isSoundOn()), onMute: value => { bombMuted = value; },
         }), ['close']);
       }
       if (nunchiPack && parts) games.noticeCard ??= play(openNunchi, setup => ({ pack: nunchiPack, parts, onDecide: decide(setup) }));

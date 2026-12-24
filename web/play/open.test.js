@@ -716,6 +716,14 @@ test('flag on: the bomb sound stays off when the game is opened from the list ag
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: with sound off in settings the bomb starts muted, and its own button turns it on', { skip }, async t => {
+  const s = await lobbyOfThree(t, page => page.addInitScript(() => localStorage.setItem('lumi:soundOff', '1')));
+  await sit(s.page, '내마음 폭탄');
+  await s.page.locator('.play-root button', { hasText: '소리와 떨림 켜기' }).click({ timeout: 4000 });
+  await s.page.locator('.play-root button', { hasText: '소리와 떨림 끄기' }).waitFor({ timeout: 4000 });
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: a failed ending file is asked for again on the way back, and the next game ends with the shared cards', { skip }, async t => {
   const s = await host(t, true), { page } = s;
   await s.join('1995-03-15', '서연');
