@@ -77,6 +77,17 @@ test('with the school words and the chart pack the ladder leads to the result', 
   assert.ok(words(page).includes('「파일 모으기」에 닿았어요.'));
 });
 
+test('seeing the result before any answer still answers, without the "you said" card', async () => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  const root = mountProjectTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+  press(root, 'seeNow');
+  const answer = walk(root).find(node => node.getAttribute('data-talk-block') === 'answer');
+  const lines = Object.keys(raw).filter(key => key === 'result.answer.share' || key.startsWith('result.answer.share.low.')).map(key => raw[key]);
+  assert.ok(lines.some(line => words(answer).includes(line)), 'answer');
+  assert.ok(!words(root).includes(raw['result.worry.share']));
+});
+
 test('two questions, a start number, then the ladder stays; without the result words it ends there', async t => {
   await env(); const root = mount();
   press(root, 'late', 'time');
