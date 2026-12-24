@@ -10,15 +10,23 @@ export const playAlmanacLayer = JSON.parse(readFileSync(new URL('./fixtures/0569
 
 const isTree = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
+// A key this layer took out goes back to its old place: older ledgers digest the order of keys too.
+function insertInOrder(tree, key, value, order) {
+  const before = order.slice(0, order.indexOf(key)).reverse().find(k => k in tree);
+  const entries = Object.entries(tree);
+  entries.splice(before === undefined ? 0 : entries.findIndex(([k]) => k === before) + 1, 0, [key, value]);
+  return Object.fromEntries(entries);
+}
+
 // Parsed JSON: undo only values that are exactly what this layer registered.
 function reverseTree(value, now, old) {
   if (!isTree(value) || !isTree(now) || !isTree(old)) return isDeepStrictEqual(value, now) ? structuredClone(old) : value;
-  const copy = { ...value };
+  let copy = { ...value };
   for (const key of new Set([...Object.keys(now), ...Object.keys(old)])) {
     if (isDeepStrictEqual(now[key], old[key])) continue;
     if (!(key in old)) { if (isDeepStrictEqual(copy[key], now[key])) delete copy[key]; }
     else if (key in copy) copy[key] = reverseTree(copy[key], now[key], old[key]);
-    else if (!(key in now)) copy[key] = structuredClone(old[key]);
+    else if (!(key in now)) copy = insertInOrder(copy, key, structuredClone(old[key]), Object.keys(old));
   }
   return copy;
 }
