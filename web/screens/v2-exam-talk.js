@@ -189,7 +189,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
         start ??= now;
         const pose = rollPose(now - start, { target, travel, direction, edge: Math.max(0, (desk.clientWidth || 0) / 2 - RADIUS) });
         if (pose) { draw(...pose); globalThis.requestAnimationFrame(step); return; }
-        stop(); setTimeout(() => onPick(face, direction), 900);
+        stop(); onPick(face, direction);   // as the mock: the button comes as soon as the pencil stops
       };
       globalThis.requestAnimationFrame(step);
     }
