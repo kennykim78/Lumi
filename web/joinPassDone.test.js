@@ -120,7 +120,7 @@ test('after "done" a reload comes back to the room, also from the board, and sen
   await page.locator('[data-role="roster"]', { hasText: '두리' }).waitFor();
   assert.equal(await page.locator('[data-role="birth"]').count(), 0, 'waiting room, no form');
   const roomId = new URL(page.url()).searchParams.get('room');
-  await fetch(`${base}/api/room.php?action=update`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ roomId, opened: true }) });
+  await fetch(`${base}/api/room.php?action=update`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ roomId, closeFriends: false, opened: true }) });
   await page.waitForURL(/#board$/, { timeout: 15000 }); // the guest follows the host onto the board
   await page.reload();
   await page.locator('[data-kind]').first().waitFor({ state: 'attached' });
