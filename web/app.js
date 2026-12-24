@@ -8678,7 +8678,7 @@ function renderOnboardingProfile(root, minAge, onDone, edit = null) {
     if (ev.target && ev.target.matches && ev.target.matches('[data-role="birth"]')) note.hidden = true;
   });
   // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).
-  const privacy = el('a', 't-caption t-muted', t('settings.privacy'));
+  const privacy = el('a', 't-caption t-muted tap-hit', t('settings.privacy'));
   privacy.href = '#/legal/privacy';
   wrap.appendChild(privacy);
 
@@ -8846,7 +8846,9 @@ function renderBirthLater() {
   host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).
   getMinAge(getCountry()).then((minAge) => {
     // replace: back from today returns to where the form was opened, not to the finished form.
-    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {
+    // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).
+    const saved = () => { if (window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };
+    const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {
       prefill,
       copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },
       onYoung: () => young(),
@@ -9742,7 +9744,13 @@ export async function boot() {
       window.history.replaceState({ ...window.history.state, lumiPlay: false }, '');
       window.history.back();
     }
+    // A reload on an intro card: the age is answered, so no intro follows; drop the entries held for its cards.
+    if (window.history.state?.lumiIntro) window.history.go(-window.history.state.lumiIntro);
     window.addEventListener('hashchange', () => { hasMovedInApp = true; });
+    // Marked on the history entry itself, so it survives a reload of the birth form (read by renderBirthLater).
+    window.addEventListener('hashchange', (e) => {
+      if (location.hash === '#/birth' && /#\/today(\?|$)/.test(e.oldURL)) window.history.replaceState({ ...window.history.state, birthFromToday: true }, '');
+    });
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
     pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only

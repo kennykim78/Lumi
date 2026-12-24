@@ -87,10 +87,21 @@ export function showIntro(root) {
   ensureV2Styles(document, 'intro');
   return new Promise((resolve) => {
     let done = false;
+    // One history entry per card after the first, so the phone Back shows the previous card.
+    let depth = 0;
+    const onPop = () => {
+      if (done) { window.removeEventListener('popstate', onPop); resolve(); return; }
+      depth = window.history.state?.lumiIntro || 0;
+      draw(depth);
+    };
+    window.addEventListener('popstate', onPop);
     const finish = () => {
       if (done) return;
       done = true;
       markSeen();
+      // Take the card entries away before the router starts.
+      if (depth > 0) { window.history.go(-depth); return; }
+      window.removeEventListener('popstate', onPop);
       resolve();
     };
 
@@ -113,8 +124,11 @@ export function showIntro(root) {
       next.type = 'button';
       next.setAttribute('data-act', 'intro-next');
       next.addEventListener('click', () => {
-        if (at + 1 < TOTAL) draw(at + 1);
-        else finish();
+        if (done) return;
+        if (at + 1 >= TOTAL) { finish(); return; }
+        depth = at + 1;
+        window.history.pushState({ ...window.history.state, lumiIntro: depth }, '');
+        draw(depth);
       });
 
       wrap.append(top, stepBar(at + 1, TOTAL), title, ...page.body(), node('div', 'v2-intro__fill'), next);

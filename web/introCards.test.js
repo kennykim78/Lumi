@@ -112,6 +112,36 @@ test('I2 skip goes straight home; pages fit 390 and 320', OPTS, async () => {
   }
 });
 
+test('I5 phone Back steps to the previous card, and the finished intro leaves no empty Back press', OPTS, async () => {
+  const card = (page, n) => page.locator(`[data-intro-page="${n}"]`).waitFor({ timeout: 5000 });
+  const next = (page) => page.locator('[data-act="intro-next"]').click();
+  const index = (page) => page.evaluate(() => navigation.currentEntry.index);
+  const atIndex = (page, n) => page.waitForFunction((i) => navigation.currentEntry.index === i, n, { timeout: 5000 });
+  for (const finish of ['intro-next', 'intro-skip']) {
+    await withPage({}, async (page) => {
+      const start = await index(page);
+      await passAge(page);
+      await card(page, 1); await next(page); await card(page, 2); await next(page); await card(page, 3);
+      await page.goBack(); await card(page, 2);
+      await page.goBack(); await card(page, 1);
+      await next(page); await card(page, 2); await next(page); await card(page, 3);
+      await page.locator(`[data-act="${finish}"]`).click();
+      await home(page);
+      // Home sits on the entry the visit started on: one more Back leaves the app, as before the intro.
+      await atIndex(page, start);
+    });
+  }
+  // A reload on card 3 goes on to home (the age is answered) and takes the card entries away too.
+  await withPage({}, async (page) => {
+    const start = await index(page);
+    await passAge(page);
+    await card(page, 1); await next(page); await card(page, 2); await next(page); await card(page, 3);
+    await page.reload();
+    await home(page);
+    await atIndex(page, start);
+  });
+});
+
 test('I3 with the flag off the age question leads straight home', OPTS, async () => {
   await withPage({ store: { 'lumi:flagOverrides': JSON.stringify({ introCards: false }) } }, async (page) => {
     await passAge(page);
