@@ -13,7 +13,13 @@ export const FACES = Object.freeze([0, 1, 2, 3, 4, 5]);
 export const PICKS = Object.freeze(Array.from({ length: FACES.length * 2 }, (_, i) => i));
 export const faceOf = pick => pick % FACES.length;
 export const howKey = (kind, pick) => `face.${kind}.${faceOf(pick)}.${pick < FACES.length ? 'how' : 'how2'}`;
-export const BANDS = Object.freeze(['good', 'mid', 'caution']);
+// Kenny 12/24, approved-mocks/2026-12-24-p5-group-parts.html part 5: one tag per pencil face, `<kind>.<face>`.
+export const FACE_TAGS = Object.freeze(Object.fromEntries(Object.entries({
+  memo: 'start keep keep less check check',
+  solve: 'start check check keep keep check',
+  write: 'start start start check keep less',
+}).flatMap(([kind, tags]) => tags.split(' ').map((tag, face) => [`${kind}.${face}`, tag]))));
+export const BANDS =Object.freeze(['good', 'mid', 'caution']);
 const SLOT_WORD = Object.freeze({ morning: 'am', afternoon: 'pm', evening: 'eve', night: 'night' });
 const SETS = ['a', 'b'];
 const SIZE_WORDS = ['big', 'mid', 'small'];

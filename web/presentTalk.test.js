@@ -194,6 +194,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
   const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);
   assert.deepEqual(exceptions.filter(e => !plan.includes(e)).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]).sort(byRow), [
     ['present-talk.json', '/chart.week.say', 'length', week],
+    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],
     ['present-talk.json', '/chart.star.air', 'metaphor', air],
     ['friend-result.json', '/result.big', 'metaphor', mock],
     ['friend-result.json', '/need.title', 'metaphor', mock],
