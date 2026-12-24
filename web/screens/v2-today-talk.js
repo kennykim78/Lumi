@@ -12,7 +12,6 @@ import { dayColumns, elementWheel, nineCells, starCells, valueBars } from '../ui
 import { animateCharts } from '../ui/chartMotion.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
-import { createExtras, loadExtrasPack, STYLES as EXTRA_STYLES } from './v2-today-extras.js';
 import { flag } from '../flags.js';
 import { EVENTS, track } from '../analytics.js';
 
@@ -244,7 +243,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const root = line('', 'v2-talk', 'section');
   const style = document.createElement('style'); root.appendChild(style);
   const extrasOn = flag('v2TodayExtras') && getLanguage() === 'ko';
-  style.textContent = extrasOn ? STYLES + EXTRA_STYLES : STYLES;
+  style.textContent = STYLES;
   const bar = line('', 'v2-talk__bar', 'div');
   const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');
   back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));
@@ -403,14 +402,14 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     history.appendChild(reply);
   }
-  // Asked the same evening about a to-do picked before six; the answer stays above the result.
-  function eveningAsk() {
+  // Asked the same evening about a to-do picked before six, once; the answer stays above the first result.
+  function eveningAsk(parent = active) {
     const last = state.eve || extras?.evening;
     if (!extras || !last) return;
     const todo = last.card ? cardPack?.cards[last.card]?.todo[last.index] : copy(`todo.${last.topic}.${last.index + 1}`);
     if (!todo) return;
-    bubble(extras.say('eve.ask', { todo }), active);
-    const reply = line('', 'v2-talk__reply', 'div'); active.appendChild(reply);
+    bubble(extras.say('eve.ask', { todo }), parent);
+    const reply = line('', 'v2-talk__reply', 'div'); parent.appendChild(reply);
     const show = answer => {
       clear(reply); reply.appendChild(line(t(ASK_KEYS[answer]), 'v2-talk__me')); bubble(copy(`ask.${answer}`), reply);
     };
@@ -860,6 +859,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       said(round, at, !i);
       // A later round keeps the cards of the first one.
       if (!i && !(state.again && live)) { handled(round, at); turned(at); }
+      // Read again: an answered question stays where it was asked and is not repeated below.
+      if (!i && !live && state.eve) eveningAsk(history);
       if (!live) result(talkRules({ ...round, tone: state.tone }, worded(), reading?.agree || 'open'), round, true);
     });
   }
@@ -892,7 +893,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (noScore && !state.scoreless) { state.scoreless = true; persist(); }
       setScene('today', when, { progress: { step: 4 } }, null, self);
       if (birthless && !noScore) bubble(copy('filled.hello'), active);
-      eveningAsk();
+      if (!state.past?.length) eveningAsk();
       result(model);
     }
     else {
@@ -987,12 +988,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       // The day's numbers were built from a pack that did not arrive: build them again.
       if (retried === true && !daily?.timeline?.length) daily = await reloadDaily?.();
       if (!daily?.timeline?.length) throw new Error('talk: daily unavailable');
-      let extraPack;
-      [pack, cardPack, extraPack] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()), extrasOn ? loadExtrasPack() : null]);
+      let added;
+      // The additions are fetched only with the flag on, beside the packs.
+      [pack, cardPack, added] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),
+        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })) : null]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
       if (root.hidden) return;
-      if (extraPack && !extras) {
-        extras = createExtras({ pack: extraPack, person, when, self, todo: readTalkTodo(), resultShown: state.step === 'result',
+      if (added?.words && !extras) {
+        style.textContent = STYLES + added.parts.STYLES;
+        extras = added.parts.createExtras({ pack: added.words, person, when, self, todo: readTalkTodo(), resultShown: state.step === 'result',
           ui: { line, button, bubble } });
       }
       paint();
