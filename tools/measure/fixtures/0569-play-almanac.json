@@ -438,86 +438,6 @@
         ]
       ]
     },
-    "web/play/screens/bomb.js": {
-      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
-      "after": "e8c225fcb77a82c3bbfdbfd00c8aab5504af282fd8af4e6880edaea138c1a183",
-      "reverse": [
-        [
-          "import { focusIfLost } from './hold.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
-          "import { focusIfLost } from './hold.js';\n\n"
-        ],
-        [
-          "  const name = index => players[index].name;\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n",
-          "  const name = index => players[index].name;\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n"
-        ],
-        [
-          "  let resume = null, penalty = '', over = false;\n  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */\n  let dropped = false;\n\n",
-          "  let resume = null, penalty = '', over = false;\n\n"
-        ],
-        [
-          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    show(t('title'), {\n",
-          "  function showStart() {\n    show(t('title'), {\n"
-        ],
-        [
-          "        add(body, art, head(t('start.head')));\n        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => {\n          if (closeOn && !canClose()) return showStart(); // opted out since this page was drawn\n          effects.unlock?.(); resume();\n        }) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; again?.remove(); }\n          });\n          const paintToggle = () => {\n",
-          "        add(body, art, head(t('start.head')));\n        if (canClose) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
-        ],
-        [
-          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(again ? [again] : []), sound);\n      },\n",
-          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n      },\n"
-        ],
-        [
-          "  function nextQuestion() {\n    const withClose = closeOn && canClose();\n    let draw = draws.get(withClose);\n    if (!draw) {\n      const source = withClose ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(withClose, draw);\n    }\n",
-          "  function nextQuestion() {\n    let draw = draws.get(closeOn);\n    if (!draw) {\n      const source = closeOn ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(closeOn, draw);\n    }\n"
-        ],
-        [
-          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
-          "    draw.mark(item);\n    question = item.text;\n  }\n"
-        ],
-        [
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
-        ]
-      ]
-    },
-    "web/play/screens/ideal-type.js": {
-      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
-      "after": "b49619eaf1e747ad1736b7d1d5cf480ca019787d48c621f9bf07c6821d24683f",
-      "reverse": [
-        [
-          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
-          "import { keepAwake } from './awake.js';\n\n"
-        ],
-        [
-          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n",
-          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n"
-        ],
-        [
-          "  let resume = null, over = false;\n  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */\n  let dropped = false;\n  /** Back to the start page, which then offers this same screen again. */\n",
-          "  let resume = null, over = false;\n  /** Back to the start page, which then offers this same screen again. */\n"
-        ],
-        [
-          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    const again = resume;\n",
-          "  function showStart() {\n    const again = resume;\n"
-        ],
-        [
-          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        // Opted out since this page was drawn: showStart drops the paused game.\n        const resumer = again ? button(screen, 'quiet', part('resume'), () => (closeOn && !canClose() ? showStart() : again())) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; resumer.remove(); }\n          });\n          const paintToggle = () => {\n",
-          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        if (canClose) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
-        ],
-        [
-          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(resumer ? [resumer] : []), how);\n      },\n",
-          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
-        ],
-        [
-          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
-          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
-        ],
-        [
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
-        ]
-      ]
-    },
     "web/screens/v2-group-talk.js": {
       "before": "2b0f32ae580a35139bb0f230d43b6d8b6ba363782d4bed354043020c24105ae3",
       "after": "52856fda95f07d3d3258eb6e337559deb19d94589cd54d34aecf8a8a9444185b",
@@ -1264,44 +1184,6 @@
         ]
       ]
     },
-    "web/play/open.js": {
-      "before": "5d94e159445c80e2cd21ab04537607bf1e1f64783fa7c4c94456bdad873afe18",
-      "after": "a7585a53e60945002af6225b312dcf44c0f40668376c4c3197d7b1c2c2cba7c0",
-      "reverse": [
-        [
-          "import { todayISO } from '../ui/birthField.js';\nimport { flag } from '../flags.js';\nimport { isSoundOn } from '../settingsStore.js';\n\n",
-          "import { todayISO } from '../ui/birthField.js';\n\n"
-        ],
-        [
-          "  let running = false, ended = null;\n  // Takes the room's current people into the list that is up (set by fill()).\n  let follow = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n  const seated = () => {\n    const { members, hostId } = room();\n    return seatNames(members, hostId)\n      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n  };\n  const restore = () => {\n",
-          "  let running = false, ended = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n  const restore = () => {\n"
-        ],
-        [
-          "\n  /** Call on every room update: it touches the button, and the game list while that is up. */\n  async function entry(button) {\n    follow?.();\n    words ??= await loadPlayPack('lobby');\n",
-          "\n  /** Call on every room update: it touches the button only. */\n  async function entry(button) {\n    words ??= await loadPlayPack('lobby');\n"
-        ],
-        [
-          "    if (disposed || !words || !from.isConnected) return;\n    // The games and the ending count the same people by the same index; only the list takes newcomers in.\n    const { id } = room();\n    const people = seated();\n    const list = people.map(({ name }) => ({ name }));\n",
-          "    if (disposed || !words || !from.isConnected) return;\n    // Who plays is fixed here: the games and the ending count the same people by the same index.\n    const { id, members, hostId } = room();\n    const people = seatNames(members, hostId)\n      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n    const list = people.map(({ name }) => ({ name }));\n"
-        ],
-        [
-          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    /* Until the switch is used, the settings row (approved page p4, sound and vibration) decides. */\n    let bombMuted = null;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n",
-          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    let bombMuted = false;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n"
-        ],
-        [
-          "      const some = setup.order && setup.order.length < people.length ? setup.order : null;\n      // Copies: a paused round keeps its own people when someone joins the room.\n      const playing = some ? some.map(i => people[i]) : [...people];\n      const names = some ? some.map(i => list[i]) : [...list];\n      const order = some ? some.map((_, i) => i) : setup.order;\n",
-          "      const some = setup.order && setup.order.length < people.length ? setup.order : null;\n      const playing = some ? some.map(i => people[i]) : people;\n      const names = some ? some.map(i => list[i]) : list;\n      const order = some ? some.map((_, i) => i) : setup.order;\n"
-        ],
-        [
-          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted ?? (flag('v2Sound') === true && !isSoundOn()), onMute: value => { bombMuted = value; },\n        }), ['close']);\n",
-          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted, onMute: value => { bombMuted = value; },\n        }), ['close']);\n"
-        ],
-        [
-          "    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,\n      onReturn: () => { running = false; if (ended) finish(); else { follow(); askAgain(); } } });\n    follow = () => {\n      if (current.disposed || !lobby.listed()) return;\n      const now = seated(), seat = new Map(now.map((person, i) => [person.id, i]));\n      if (now.length < MIN_PLAYERS || (now.length === people.length && people.every((person, i) => now[i].id === person.id))) return;\n      const at = people.map(person => seat.get(person.id) ?? -1);\n      people.splice(0, people.length, ...now);\n      list.splice(0, list.length, ...now.map(({ name }) => ({ name })));\n      lobby.reseat(at);\n    };\n    follow();\n    return arrive;\n",
-          "    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,\n      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });\n    return arrive;\n"
-        ]
-      ]
-    },
     "web/presentTalk.js": {
       "before": "d541b7a0abd21dc7e3a846c59aaa5ae338aba8647229c3d898884bd20df48fd9",
       "after": "2aeeae426ff259ebfbc64dd688f070663289ee406b86827efd43c773c26de234",
@@ -1539,6 +1421,162 @@
         [
           "\n/** The files of the work person chat: its own words, then the two friend files its chart lines come from. */\nexport function loadCoworkerTalkParts() {\n  return Promise.all([\n    cached('ko/coworkerTalk', new URL('../content/ko/_talk/coworker-talk.json', import.meta.url)),\n    cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url)),\n    cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url)),\n  ]);\n}\n\n/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */\nexport function loadKeepPack() {\n  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
           "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
+        ]
+      ]
+    },
+    "web/play/open.js": {
+      "before": "5d94e159445c80e2cd21ab04537607bf1e1f64783fa7c4c94456bdad873afe18",
+      "after": "41ae31d7d45b7c89d8f9b7e8cf17318afec32377350d8c1a0e85dced06a46f2e",
+      "reverse": [
+        [
+          "import { todayISO } from '../ui/birthField.js';\nimport { flag } from '../flags.js';\nimport { isSoundOn } from '../settingsStore.js';\n\n",
+          "import { todayISO } from '../ui/birthField.js';\n\n"
+        ],
+        [
+          "  let running = false, ended = null;\n  // Takes the room's current people into the list that is up (set by fill()).\n  let follow = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n  const seated = () => {\n    const { members, hostId } = room();\n    return seatNames(members, hostId)\n      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n  };\n  const restore = () => {\n",
+          "  let running = false, ended = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n  const restore = () => {\n"
+        ],
+        [
+          "\n  /** Call on every room update: it touches the button, and the game list while that is up. */\n  async function entry(button) {\n    follow?.();\n    words ??= await loadPlayPack('lobby');\n",
+          "\n  /** Call on every room update: it touches the button only. */\n  async function entry(button) {\n    words ??= await loadPlayPack('lobby');\n"
+        ],
+        [
+          "    if (disposed || !words || !from.isConnected) return;\n    // The games and the ending count the same people by the same index; only the list takes newcomers in.\n    const { id } = room();\n    const people = seated();\n    const list = people.map(({ name }) => ({ name }));\n",
+          "    if (disposed || !words || !from.isConnected) return;\n    // Who plays is fixed here: the games and the ending count the same people by the same index.\n    const { id, members, hostId } = room();\n    const people = seatNames(members, hostId)\n      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n    const list = people.map(({ name }) => ({ name }));\n"
+        ],
+        [
+          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    /* Until the switch is used, the settings row (approved page p4, sound and vibration) decides. */\n    let bombMuted = null;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n",
+          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    let bombMuted = false;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n"
+        ],
+        [
+          "    };\n    /* The close-friend mode is one for the evening: turned off anywhere, it is off in every game after that,\n     * and another game paused with those questions is not offered again. Turning it on stays where it was done. */\n    const closeOff = from => {\n      lobby.closeOff();\n      for (const [name, last] of Object.entries(kept)) {\n        if (name === from || !last.close) continue;\n        last.game.discard?.();\n        delete kept[name];\n      }\n    };\n    /** Opens one game with the shared ending plugged into it. */\n",
+          "    };\n    /** Opens one game with the shared ending plugged into it. */\n"
+        ],
+        [
+          "      loadAllSheets(document); // asks again for one that failed\n      const keyOf = chosen => JSON.stringify([chosen.phones, chosen.order, ...uses.map(option => chosen[option])]);\n      const key = keyOf(setup);\n      /* The game's own switch: its paused game stays its own under the lobby's new setting. */\n      const onClose = on => {\n        const mine = kept[openGame.name];\n        mine.close = on;\n        if (on) return;\n        mine.key = keyOf({ ...setup, close: false });\n        closeOff(openGame.name);\n      };\n      const last = kept[openGame.name];\n",
+          "      loadAllSheets(document); // asks again for one that failed\n      const key = JSON.stringify([setup.phones, setup.order, ...uses.map(option => setup[option])]);\n      const last = kept[openGame.name];\n"
+        ],
+        [
+          "      const some = setup.order && setup.order.length < people.length ? setup.order : null;\n      // Copies: a paused round keeps its own people when someone joins the room.\n      const playing = some ? some.map(i => people[i]) : [...people];\n      const names = some ? some.map(i => list[i]) : [...list];\n      const order = some ? some.map((_, i) => i) : setup.order;\n",
+          "      const some = setup.order && setup.order.length < people.length ? setup.order : null;\n      const playing = some ? some.map(i => people[i]) : people;\n      const names = some ? some.map(i => list[i]) : list;\n      const order = some ? some.map((_, i) => i) : setup.order;\n"
+        ],
+        [
+          "        shell: current, players: names, order, flags, ending,\n        onBack: lobby.showList, onOtherGame: lobby.showList, onClose, ...own(setup),\n      });\n      kept[openGame.name] = { key, game, sheet: gameSheetInUse(), close: uses.includes('close') && setup.close };\n      running = true;\n",
+          "        shell: current, players: names, order, flags, ending,\n        onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),\n      });\n      kept[openGame.name] = { key, game, sheet: gameSheetInUse() };\n      running = true;\n"
+        ],
+        [
+          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted ?? (flag('v2Sound') === true && !isSoundOn()), onMute: value => { bombMuted = value; },\n        }), ['close']);\n",
+          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted, onMute: value => { bombMuted = value; },\n        }), ['close']);\n"
+        ],
+        [
+          "    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onCloseOff: () => closeOff(),\n      onReturn: () => { running = false; if (ended) finish(); else { follow(); askAgain(); } } });\n    follow = () => {\n      if (current.disposed || !lobby.listed()) return;\n      const now = seated(), seat = new Map(now.map((person, i) => [person.id, i]));\n      if (now.length < MIN_PLAYERS || (now.length === people.length && people.every((person, i) => now[i].id === person.id))) return;\n      const at = people.map(person => seat.get(person.id) ?? -1);\n      people.splice(0, people.length, ...now);\n      list.splice(0, list.length, ...now.map(({ name }) => ({ name })));\n      lobby.reseat(at);\n    };\n    follow();\n    return arrive;\n",
+          "    };\n    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,\n      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });\n    return arrive;\n"
+        ]
+      ]
+    },
+    "web/play/screens/bomb.js": {
+      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
+      "after": "dd6a72beef8c8ebdb82b2a9a742e9984e17ea8f47a5f4dcb713dc2eddbcd1f68",
+      "reverse": [
+        [
+          "import { focusIfLost } from './hold.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { focusIfLost } from './hold.js';\n\n"
+        ],
+        [
+          " * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used\n * @param {(on: boolean) => void} [options.onClose] the close-friend switch on frame 20 was used\n */\n",
+          " * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used\n */\n"
+        ],
+        [
+          "  ending = {}, onBack = null, onOtherGame, pace = PACE, random = Math.random,\n  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, onClose = null, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n",
+          "  ending = {}, onBack = null, onOtherGame, pace = PACE, random = Math.random,\n  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n"
+        ],
+        [
+          "  const name = index => players[index].name;\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n",
+          "  const name = index => players[index].name;\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n"
+        ],
+        [
+          "  let resume = null, penalty = '', over = false;\n  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */\n  let dropped = false;\n\n",
+          "  let resume = null, penalty = '', over = false;\n\n"
+        ],
+        [
+          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    show(t('title'), {\n",
+          "  function showStart() {\n    show(t('title'), {\n"
+        ],
+        [
+          "        add(body, art, head(t('start.head')));\n        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => {\n          if (closeOn && !canClose()) return showStart(); // opted out since this page was drawn\n          effects.unlock?.(); resume();\n        }) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            onClose?.(closeOn);\n            if (resume) { resume = null; dropped = true; again?.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "        add(body, art, head(t('start.head')));\n        if (canClose) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(again ? [again] : []), sound);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n      },\n"
+        ],
+        [
+          "  function nextQuestion() {\n    const withClose = closeOn && canClose();\n    let draw = draws.get(withClose);\n    if (!draw) {\n      const source = withClose ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(withClose, draw);\n    }\n",
+          "  function nextQuestion() {\n    let draw = draws.get(closeOn);\n    if (!draw) {\n      const source = closeOn ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(closeOn, draw);\n    }\n"
+        ],
+        [
+          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
+          "    draw.mark(item);\n    question = item.text;\n  }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "web/play/screens/ideal-type.js": {
+      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
+      "after": "f6b4e8d3006781540d33270e09e0d6cca959e327af6bb0bca340dde7043032b1",
+      "reverse": [
+        [
+          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { keepAwake } from './awake.js';\n\n"
+        ],
+        [
+          " * @param {object} [options.ending] the shared ending, as in bomb.js plus tieLine(seat, other)\n * @param {(on: boolean) => void} [options.onClose] the close-friend switch on frame 59 was used\n * @param {() => void} [options.onBack] back on frame 59; without it the shell closes\n",
+          " * @param {object} [options.ending] the shared ending, as in bomb.js plus tieLine(seat, other)\n * @param {() => void} [options.onBack] back on frame 59; without it the shell closes\n"
+        ],
+        [
+          "  ending = {}, onReady = null, onBack = null, onOtherGame, random = Math.random, storage, seed, memory = lastGame,\n  create = createGame, urls = globalThis.URL, onClose = null, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n",
+          "  ending = {}, onReady = null, onBack = null, onOtherGame, random = Math.random, storage, seed, memory = lastGame,\n  create = createGame, urls = globalThis.URL, doc = document }) {\n  const words = { ...pack.ui.label, ...pack.ui.sentence };\n"
+        ],
+        [
+          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n",
+          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n"
+        ],
+        [
+          "  let resume = null, over = false;\n  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */\n  let dropped = false;\n  /** Back to the start page, which then offers this same screen again. */\n",
+          "  let resume = null, over = false;\n  /** Back to the start page, which then offers this same screen again. */\n"
+        ],
+        [
+          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    const again = resume;\n",
+          "  function showStart() {\n    const again = resume;\n"
+        ],
+        [
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        // Opted out since this page was drawn: showStart drops the paused game.\n        const resumer = again ? button(screen, 'quiet', part('resume'), () => (closeOn && !canClose() ? showStart() : again())) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            onClose?.(closeOn);\n            if (resume) { resume = null; dropped = true; resumer.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        if (canClose) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(resumer ? [resumer] : []), how);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
+        ],
+        [
+          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
+          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "web/play/shell.js": {
+      "before": "94ff23870bb83fa09e60ba249671fb87574ce05184a09930cef553d5a1fc4f60",
+      "after": "db19835d7f7dd97db52ede908ca9d3f0939a964ef5b780d7b3375e45c071e2fe",
+      "reverse": [
+        [
+          "    close(true);\n    guardPageBelow();\n    onExit?.();\n  }\n  /* A double tap on the way out: its second half would press whatever lies under the play, such as the room's\n   * own back arrow. The root is gone by then, so the page listens, only for as long as such a half can come. */\n  function guardPageBelow() {\n    if (!lastTap || !doc.addEventListener) return;\n    const spot = lastTap;\n    let below = false;\n    const down = event => {\n      const gap = event.timeStamp - spot.time;\n      below = gap >= 0 && gap < DOUBLE_TAP_MS && Math.hypot(event.clientX - spot.x, event.clientY - spot.y) < DOUBLE_TAP_PX;\n      if (below) swallow(event);\n    };\n    const click = event => { if (below && event.detail) swallow(event); };\n    doc.addEventListener('pointerdown', down, true);\n    doc.addEventListener('click', click, true);\n    win?.setTimeout(() => {\n      doc.removeEventListener('pointerdown', down, true);\n      doc.removeEventListener('click', click, true);\n    }, DOUBLE_TAP_MS * 2);\n  }\n  function show({ title = '', tag = null, night = false, onBack: back = null, paint }) {\n",
+          "    close(true);\n    onExit?.();\n  }\n  function show({ title = '', tag = null, night = false, onBack: back = null, paint }) {\n"
         ]
       ]
     }
