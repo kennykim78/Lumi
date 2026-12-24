@@ -366,6 +366,12 @@ test('frame 152: the answer picture is 140px', () => {
   assert.ok(css.includes('.play-root .mind .m-pic > svg { width: 140px; height: 140px; }'));
 });
 
+test('frame 152: the answer picture rocks, whatever grid it was drawn on', () => {
+  const css = read('../../../public/assets/play-mind.css');
+  assert.ok(css.includes('.play-root .mind .m-pic > svg { width: 140px; height: 140px; animation: play-rockabit 4s ease-in-out infinite; }')
+    || css.includes('.play-root .mind .m-pic > svg { animation: play-rockabit 4s ease-in-out infinite; }'));
+});
+
 test('frame 152: the first reveal sways, it does not hop', () => {
   assert.doesNotMatch(read('./mind.js'), /m-hop/);
 });
