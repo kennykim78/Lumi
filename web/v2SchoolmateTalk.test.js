@@ -10,6 +10,7 @@ import { _resetMemory, readAction } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';
 import { noteKey, schoolmatePackReady } from './schoolmateTalk.js';
+import { dayIndex } from '../engine/element.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -59,6 +60,13 @@ test('far distance picks the far notes; near and middle share the near notes', (
   assert.deepEqual([1, 2, 3, 4, 5].map(value => noteKey(value, 'wait', 1).split('.')[1]), ['near', 'near', 'near', 'far', 'far']);
 });
 
+test('the approved answers have seven good and seven low sentences, none twice', () => {
+  for (const [source, key] of [[pack, 'wait'], [disk('content/ko/_talk/project-talk.json'), 'speak'], [disk('content/ko/_talk/project-talk.json'), 'time']]) {
+    const lines = ['good', 'low'].flatMap(kind => [0, 1, 2, 3, 4, 5, 6].map(turn => source[`result.answer.${key}.${kind}.${turn}`]));
+    assert.equal(new Set(lines.filter(Boolean)).size, 14, key);
+  }
+});
+
 test('Vietnamese screens get no play', async () => {
   await env('vi');
   assert.equal(mount(), null);
@@ -74,7 +82,10 @@ test('with the school words and the chart pack the cracked cookie leads to the r
   await settle(1400, t);
   press(root, 'meaning');
   const answer = walk(root).find(node => node.getAttribute('data-talk-block') === 'answer');
-  assert.equal(answer.getAttribute('tabindex'), '-1', 'no approved answer heading: the answer block takes the focus');
+  assert.equal(answer.querySelector('h3').getAttribute('tabindex'), '-1', 'the answer heading takes the focus');
+  // One of the two approved sentences of this date (approved page 2026-12-24 school-other-picks).
+  const turn = dayIndex(when) % 7;
+  assert.ok([pack[`result.answer.wait.good.${turn}`], pack[`result.answer.wait.low.${turn}`]].some(line => words(root).includes(line)));
   assert.ok(walk(root).some(node => node.getAttribute('aria-label') === pack['result.art']));
   assert.ok(walk(root).some(node => node.getAttribute('data-talk-block') === 'page'));
   assert.ok(words(root).includes(pack['note.far.wait.0']));
