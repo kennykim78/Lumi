@@ -16,6 +16,10 @@ export const PAIR_STYLES = `
 /* Stage 6 mock (2026-12-23 22:03): a 44px slider over 18px end labels, on these two chats only. */
 [data-talk-play="collab"] .talk__slider, [data-talk-play="coworker"] .talk__slider { height:44px; min-height:44px; margin:0; }
 [data-talk-play="collab"] .talk__ends, [data-talk-play="coworker"] .talk__ends { line-height:18px; }
+/* Same mock: labels as wide as their words and 6px under the slider, the chosen step centred and bold. */
+[data-talk-play="collab"] .talk__ends span, [data-talk-play="coworker"] .talk__ends span { flex:none; }
+[data-talk-play="coworker"] .talk__slider + .talk__ends { margin-top:-10px; }
+[data-talk-play="coworker"] .talk__ends + output { min-height:24px; text-align:center; font-weight:600; }
 /* The company page draws no last line under the card; the tone buttons still re-order the blocks. */
 [data-talk-play="collab"] .talk__last, [data-talk-play="coworker"] .talk__last { display:none; }
 /* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */
