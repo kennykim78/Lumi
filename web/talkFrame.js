@@ -16,6 +16,7 @@
 // Saved at readAction(face, when, pairId, self).progress.talk[play.id] (ids and values only). Not
 // record.talk: the store does not return it for 'work', and friend chat replaces it on 'couple'.
 // The caller checks the play pack; answers never change a score or a seed.
+import { stillCharts } from './ui/chartMotion.js';
 import { t, getLanguage } from './i18nClient.js';
 import { readAction, setScene } from './actionStore.js';
 import { readTalkTone, saveTalkTone } from './settingsStore.js';
@@ -173,6 +174,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const box = text('', 'talk__past', 'div');
     const model = play.result(answers, state.pick);
     if (model.node) { if (model.controls) arrange(model.node)(); box.appendChild(model.node); } else blockList(box, model);
+    stillCharts(box); // its charts have played: a repaint shows them finished
     box.querySelectorAll?.('button, input, select, textarea').forEach(control => { control.disabled = true; });
     log.appendChild(box);
   }

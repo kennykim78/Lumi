@@ -395,8 +395,9 @@ test('givingArrows: shell, and the two arrows of the approved mock (+3 good, -1 
   const svg = give(3, -1);
   assertSvgShell(svg, 'A');
   assert.match(svg, /viewBox="0 0 286 116"/);
-  assert.ok(svg.includes('<rect x="62" y="35" width="148" height="14" fill="var(--token-good-fg)"/><path d="M209 29L224 42L209 55Z"'));
-  assert.ok(svg.includes('<rect x="76" y="73" width="148" height="6" fill="var(--token-caution-fg)"/><path d="M77 67L62 76L77 85Z"'));
+  const drawn = svg.replace(/<\/?g[^>]*>/g, ''); // without the motion groups
+  assert.ok(drawn.includes('<rect x="62" y="35" width="148" height="14" fill="var(--token-good-fg)"/><path d="M209 29L224 42L209 55Z"'));
+  assert.ok(drawn.includes('<rect x="76" y="73" width="148" height="6" fill="var(--token-caution-fg)"/><path d="M77 67L62 76L77 85Z"'));
   assert.ok(svg.indexOf('L-label') < svg.indexOf('R-label'));
 });
 
