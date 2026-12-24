@@ -176,11 +176,21 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
       { from: people[from].name, to: people[to].name }));
   }
 
+  /* Frame 166, the row of the whole group: the heart and the cloud together, as the mockup draws them. */
+  function groupRow() {
+    const pic = drawn('span', 'pic', '<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true">'
+      + `<g transform="translate(0 10) scale(.52)">${face('heart', { width: 54 })}</g>`
+      + `<g transform="translate(20 10) scale(.52)">${face('cloud', { width: 54 })}</g></svg>`);
+    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));
+  }
+
   function sajuBox(seat, mark) {
     const me = people[seat];
     const rows = el('ul', 'rows');
     if (mark?.pair) {
       add(rows, pairRow(mark.pair));
+      // Kenny 12/24 10:35: the group row only when half or more of the pairs are good.
+      if (ending.wellMatched) add(rows, groupRow());
       return add(boxOf(prop('moodLove', { width: 30, height: 30 }), 'box.saju'), rows);
     }
     // With two players the best fit and the neighbour are the same person.
@@ -192,7 +202,9 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     if (tie) add(rows, row([mark.doubt], t('doubt.head', { name: people[mark.doubt].name }), t(`tie.${tie}`)));
     const far = mark?.far?.seats.find(i => ending.relations?.[seat]?.[i]);
     if (far !== undefined) {
-      add(rows, row([far], t('far.head', { name: people[far].name }), t(`close.${ending.relations[seat][far]}`), mark.far.text));
+      add(rows, row([far], t('far.head', { name: people[far].name }), t(`close.${ending.relations[seat][far]}`),
+        // Kenny 12/24 10:35: the far note does not stand under the sentence about filling each other in.
+        ending.relations[seat][far] === 'control' ? '' : mark.far.text));
     } else if (me.neighbour) {
       const { seat: other, relation } = me.neighbour;
       add(rows, row([other], t('neighbour.sub', { name: people[other].name }), t(`close.${relation}`),

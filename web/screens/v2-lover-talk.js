@@ -252,7 +252,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     if (!(aToB || bToA) || !has('arrows.title', 'arrows.label', 'arrows.line', 'join.subject', ...bands)) return null;
     const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
       label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });
-    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
+    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, labels.me === t('me'));
     // Only the drawn way round has a sentence: I receive good, the partner receives caution.
     const feel = aToB?.band === 'good' && bToA?.band === 'caution' ? 'feel.myEasy' : null;
     return chart('arrows', say('arrows.title'),

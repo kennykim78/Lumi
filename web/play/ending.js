@@ -4,6 +4,7 @@
 import { computeBoard } from '../boardView.js';
 import { elementOf, elementDirection, relation } from '../../engine/element.js';
 import { generateDaily } from '../../engine/fortune.js';
+import { toBand } from '../../engine/score.js';
 
 const BIRTH = /^\d{4}-\d{2}-\d{2}$/;
 /** First match wins when a player holds several board cards. */
@@ -33,7 +34,7 @@ const firstSentence = text => /^[^.!?]*[.!?]?/.exec(text.trim())[0].replace(/\.$
  * @param {string} options.date 'YYYY-MM-DD'
  * @param {{ board: object, fortune: object }} options.packs engine pack and fortune pack of the language
  * @param {number[]|null} [options.order] who sits where, as player indexes; without it the list order
- * @returns {{ pair: boolean, people: object[], duo: object|null, ties: (string|null)[][], relations: (string|null)[][] }} seats are indexes into `players`
+ * @returns {{ pair: boolean, people: object[], duo: object|null, ties: (string|null)[][], relations: (string|null)[][], wellMatched: boolean }} seats are indexes into `players`
  */
 export function buildEnding({ room, players, date, packs, order = null }) {
   const ready = players.map(p => BIRTH.test(p.birth ?? ''));
@@ -88,5 +89,8 @@ export function buildEnding({ room, players, date, packs, order = null }) {
   const ties = players.map((_, a) => players.map((__, b) => (a !== b && ready[a] && ready[b] ? seenFrom(elements[a], elements[b]) : null)));
   // relations[a][b]: how the two stand, for someone a game names who may not sit next to a (frame 118).
   const relations = players.map((_, a) => players.map((__, b) => (a !== b && ready[a] && ready[b] ? relation(elements[a], elements[b]) : null)));
-  return { pair, people, duo, ties, relations };
+  // Kenny 12/24 10:35: a group gets along when half or more of its pairs are in the good band.
+  const scores = board?.ranking ?? [];
+  const wellMatched = scores.length > 0 && scores.filter(r => toBand(r.score) === 'good').length * 2 >= scores.length;
+  return { pair, people, duo, ties, relations, wellMatched };
 }

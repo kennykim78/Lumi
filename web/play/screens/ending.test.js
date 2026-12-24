@@ -269,6 +269,28 @@ test('frame 166: the top pair of the board replaces the rows of one seat', () =>
   assert.deepEqual(painted(people(3, [1, 2]), 0, { pair: [0, 1] }).rows, lone.rows, 'nobody to pair: the usual rows');
 });
 
+test('frame 166: the group row only when half or more of the pairs are good', () => {
+  for (const wellMatched of [true, false]) {
+    const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });
+    const ending = { ...build(people(3)), wellMatched };
+    const box = doc.createElement('div');
+    openEnding({ shell, doc, pack, parts, ending, auto: false, again: { run() {} } }).paint(box, 0, () => {}, { pair: [0, 1] });
+    const text = box.all(n => n.tagName === 'strong').map(n => n.textContent);
+    assert.equal(text.includes('누구와도 두루 잘 맞아요'), wellMatched);
+  }
+});
+
+test('the far note does not stand under the sentence about filling each other in', () => {
+  const ending = build(people(4));
+  for (const relation of ['control', 'same']) {
+    const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });
+    const data = { ...ending, relations: ending.relations.map(row => row.map(value => value && relation)) };
+    const box = doc.createElement('div');
+    openEnding({ shell, doc, pack, parts, ending: data, auto: false, again: { run() {} } }).paint(box, 0, () => {}, { far: { seats: [2], text: 'FAR' } });
+    assert.equal(box.all(n => n.textContent === 'FAR').length, relation === 'control' ? 0 : 1);
+  }
+});
+
 /* Words drawn in the approved mockup that the plain-copy word list also catches. Nothing else may hit. */
 const FROM_MOCKUP = ['sum.title: metaphor', 'whos: metaphor', 'box.saju: metaphor', 'close.generate: metaphor', 'tie.control: metaphor'];
 
