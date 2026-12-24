@@ -114,3 +114,20 @@ test('shared styles are scoped to the game and stop with reduced motion', () => 
   assert.ok(css.includes('[data-talk-play="class"]'));
   assert.ok(css.indexOf('animation:') > css.indexOf('prefers-reduced-motion:no-preference'));
 });
+
+// Approved page 2026-12-24 11:43 lowday-school: the low-day line takes the big answer's place.
+test('a low opening or a caution day takes the low-day answer', async () => {
+  await env();
+  const big = (date, lowOpening, lowAnswer = 'low line') => {
+    const model = schoolResult({ person, when: date, words, chartPack, own: { answer: 'good line', lowAnswer, lowOpening, upbeat: true } });
+    return said(block(model, 'answer'));
+  };
+  const days = Array.from({ length: 28 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+  const caution = days.find(date => !big(date, false, undefined).includes('good line'));
+  const calm = days.find(date => big(date, false, undefined).includes('good line'));
+  assert.ok(caution && calm);
+  assert.match(big(calm, false), /good line/);
+  assert.match(big(calm, true), /low line/);
+  assert.match(big(caution, false), /low line/);
+  assert.match(big(caution, true), /low line/);
+});

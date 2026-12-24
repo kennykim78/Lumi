@@ -6,6 +6,9 @@ import { t } from './i18nClient.js';
 
 export const GREETING_KEYS = Object.freeze(withWordings(['good', 'mid', 'caution'].map(band => `opening.${band}`)));
 
+/** True when the greeting of `daily` calls the day a low one. */
+export const lowDay = daily => Number.isFinite(daily?.scores?.overall) && toBand(daily.scores.overall) === 'caution';
+
 /**
  * `daily` is the generateDaily() result of `when`, the same numbers as the today screen.
  * @returns {string|null} null without them: no greeting is better than one that does not follow the day.

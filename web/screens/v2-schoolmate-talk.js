@@ -9,7 +9,8 @@
 // result.methodTitle.<way>, result.method.<way>, result.methodMore,
 // result.caption.<cookie> (under the top picture).
 import { mountTalk } from '../talkFrame.js';
-import { dayGreeting } from '../dayGreeting.js';
+import { dayGreeting, lowDay } from '../dayGreeting.js';
+import { dayIndex } from '../../engine/element.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
@@ -180,6 +181,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
     }, 'copyNote', 'talk-ck__copy');
     return {
       answer: unapproved(`result.answer.${answers.go}`), upbeat: true,
+      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),
       page: { title: unapproved('result.pageTitle'), parts: [say, keep] },
       unchanged: unapproved('result.unchanged'),
       todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },
