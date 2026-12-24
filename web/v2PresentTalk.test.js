@@ -11,6 +11,7 @@ import { stampOf } from './selfStamp.js';
 import { mountPresentTalk } from './screens/v2-present-talk.js';
 import { daySticks, presentKey } from './presentTalk.js';
 import { strictKeys } from '../tools/_strict-keys.mjs';
+import { workDay } from './ui/workResultBlocks.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -226,4 +227,17 @@ test('plan example 2 reaches slip 4 and the afternoon result', async () => {
   assert.deepEqual(blocks(root), cardBlocks(4));
   const keys = ['opening.mid', 'word.ask.lead', 'word.ask.boss', 'word.ask.close', 'slip.4.text', 'slip.4.use', 'todo.later'];
   for (const key of keys) assert.ok(words(root).includes(pack[presentKey(key, day)]), key);
+});
+
+// The card asks for 'result.answer.caution.<turn>': the care sentence has to answer that too.
+test('a caution day takes the care answer', async () => {
+  const day = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10))
+    .find(date => ['caution', 'hard'].includes(workDay(person, date).day.band));
+  assert.ok(day);
+  await env();
+  const today = generateDaily({ ...person, mode: 'general' }, day, fortune);
+  const root = mountPresentTalk({ body: new Node('div'), person, when: day, daily: today, pack, frame });
+  press(root, 'boss', 'ask', 'pm', 'yes', 'jar', 'jar', 'jar', `slip-${daySticks(person.birth, day)[0]}`, 'meaning');
+  const [answer] = walk(root).filter(node => node.getAttribute('data-talk-block') === 'answer');
+  assert.ok(words(answer).includes(pack[presentKey('answer.care', day)]));
 });
