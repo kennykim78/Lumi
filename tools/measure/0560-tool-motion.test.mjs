@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { toolMotionLayer, toolMotionHash, beforeToolMotion } from './0560-tool-motion.mjs';
+import { beforeLanesAb } from './0561-lanes-a-b.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeLanesAb(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n')); // 0561 is reversed first.
 
 test('0560 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(toolMotionLayer.rows)) {
