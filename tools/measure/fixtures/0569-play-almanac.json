@@ -326,48 +326,6 @@
         ]
       ]
     },
-    "web/screens/v2-today-steps.js": {
-      "before": "9071e6270b3e4fe803e2e5b74059429b2626fe2c20ed7d6faab9728f22759fda",
-      "after": "c8ee427125e15c57b692abba1ad12cb6edd4398088dff1e4872cefdc9e753170",
-      "reverse": [
-        [
-          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { friendArrivalNote, keepResultNodes, sameQuestionNode } from './v2-keep.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n",
-          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n"
-        ],
-        [
-          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query) {\n  const branch = luckPillarsAt(when).day[1];\n",
-          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) {\n  const branch = luckPillarsAt(when).day[1];\n"
-        ],
-        [
-          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  const friendPicked = !!readAction('today', when, null, self).picks?.cards?.length;\n  mountTodayTalk({ body, steps: [], person, when, saved,\n",
-          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  mountTodayTalk({ body, steps: [], person, when, saved,\n"
-        ],
-        [
-          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);\n    },\n  });\n  friendArrivalNote(body, query, friendPicked);\n}\n",
-          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n    },\n  });\n}\n"
-        ],
-        [
-          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n",
-          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n"
-        ],
-        [
-          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const almanac = flag('v2Almanac') === true;\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n",
-          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n"
-        ],
-        [
-          "      const charts = todayChartData(person.birth, when, trace, week);\n      const friendPicked = !!readAction('today', when, null, stampOf(person, person.cal)).picks?.cards?.length;\n      let own = null;\n",
-          "      const charts = todayChartData(person.birth, when, trace, week);\n      let own = null;\n"
-        ],
-        [
-          "        const self = stampOf(person, person.cal);\n        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n",
-          "        const self = stampOf(person, person.cal);\n        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n"
-        ],
-        [
-          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when),\n            ...keepResultNodes(when, stampOf(person, person.cal))].filter(Boolean);\n        },\n      });\n      friendArrivalNote(body, query, friendPicked);\n    }\n",
-          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n        },\n      });\n    }\n"
-        ]
-      ]
-    },
     "web/v2Pack.js": {
       "before": "e2a26a12691ba58168d40627ff122c2965110ea44fe329aeaccd3dfa5989c332",
       "after": "4da32850a8ebe16f2b80693d04fc30380fab0a5ec35d019f02d467ddfd7335be",
@@ -774,32 +732,6 @@
         ]
       ]
     },
-    "public/index.html": {
-      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
-      "after": "929229670e67f2ce71fb00756d4e73227fd7fffe6c791041312c6bf3a6fec05f",
-      "reverse": [
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
-        ]
-      ]
-    },
     "public/assets/play-gauge.css": {
       "before": "cd1bb24424de6102459bb1ee8d4e894baf42be3406f10ebeb004340fb1a90b53",
       "after": "8d29cbe2388a78cc83a0f3923da40c460dd1f1fab3f9b215ab37ae02efd0281a",
@@ -936,32 +868,6 @@
         ]
       ]
     },
-    "web/screens/v2-today-talk.js": {
-      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
-      "after": "f6e84a713cc5f2267fcb3bf53d2c3d546e2d537b46c8d813b81d32bf695d5650",
-      "reverse": [
-        [
-          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
-          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
-        ],
-        [
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
-        ],
-        [
-          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
-          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
-        ],
-        [
-          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
-          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
-        ],
-        [
-          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
-          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
-        ]
-      ]
-    },
     "public/assets/play-bomb.css": {
       "before": "e59d26a5cd37946d8c0f1c6ea333355d4eab341c27e4effd8bde47f9cee98797",
       "after": "22515a93c9e5edd735ec3e907398b38cf9a99cf2bdfa6470a355c2c3f1750ec6",
@@ -1038,80 +944,6 @@
         ]
       ]
     },
-    "web/app.js": {
-      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "770ab66dd77a8f58e7620de3f05ed312b969cc3c8700b1e59dbd83ff1883b530",
-      "reverse": [
-        [
-          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n",
-          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n"
-        ],
-        [
-          "import { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\n",
-          "import { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\n"
-        ],
-        [
-          "\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n",
-          "\n/** 단순 placeholder 화면(B3/B4에서 본문 대체). */\nfunction placeholderScreen(titleKey, bodyKey) {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t(titleKey)));\n  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));\n  wrap.appendChild(body);\n  return wrap;\n}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n"
-        ],
-        [
-          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n",
-          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n"
-        ],
-        [
-          "    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n",
-          "    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n"
-        ],
-        [
-          "  const root = document.getElementById('app');\n  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.\n  runOnboarding(root, { splash: false }).then(() => {\n    _onboardingAfterDelete = false;\n",
-          "  const root = document.getElementById('app');\n  const minAge = await getMinAge(getCountry());\n  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n"
-        ],
-        [
-          "  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n",
-          "  clearActions();\n  clearPlans();\n"
-        ],
-        [
-          "    },\n    { onStart, onLater: () => { location.replace('#/'); } }\n  );\n",
-          "    },\n    { onStart, onLater: () => { location.hash = '#/'; } }\n  );\n"
-        ],
-        [
-          " */\nasync function runOnboarding(root, { splash = true } = {}) {\n  const minAge = await getMinAge(getCountry());\n  if (splash) await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n",
-          " */\nasync function runOnboarding(root) {\n  const minAge = await getMinAge(getCountry());\n  await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n"
-        ],
-        [
-          "  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {\n      prefill,\n",
-          "  getMinAge(getCountry()).then((minAge) => {\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {\n      prefill,\n"
-        ],
-        [
-          "  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));\n  enter.setAttribute('href', '#/settings');\n",
-          "  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));\n  enter.setAttribute('href', '#/settings');\n"
-        ],
-        [
-          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n",
-          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n"
-        ],
-        [
-          "\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n",
-          "\n  const nodes = [];\n"
-        ],
-        [
-          "\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n",
-          "\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n"
-        ],
-        [
-          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n",
-          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n"
-        ],
-        [
-          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n",
-          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n"
-        ],
-        [
-          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n",
-          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n"
-        ]
-      ]
-    },
     "web/play/open.js": {
       "before": "5d94e159445c80e2cd21ab04537607bf1e1f64783fa7c4c94456bdad873afe18",
       "after": "f9ff2465ff385dde6e7d0dc8453831da671b36eb9ef897ea5e13800504f4095e",
@@ -1149,6 +981,296 @@
         [
           "      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));\n",
           "      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
+      "after": "b0506738af3013b6f4b0ba3bcfeba1100123362079d52d6b39ed33fb3c3fc40c",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/backTo.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
+        ]
+      ]
+    },
+    "web/screens/v2-board-lenses.js": {
+      "before": "0c1db260982ecc636b1b473be832084dbe2479d6046050d5a9da18358e4cc6b4",
+      "after": "e18e826cb758f8408b6fb22783635434c293121cbc9424603e1a13539dce3025",
+      "reverse": [
+        [
+          "import { backTo } from '../backTo.js';\nimport { flag, v2ArtRun } from '../flags.js';\n",
+          "import { flag, v2ArtRun } from '../flags.js';\n"
+        ],
+        [
+          "    }\n    backTo(BOARD_BACK_HASH);\n  });\n",
+          "    }\n    location.hash = BOARD_BACK_HASH;\n  });\n"
+        ]
+      ]
+    },
+    "web/screens/v2-couple-steps.js": {
+      "before": "d9ed8b4ad09e3c98afbd3f0f11dd0a43aa86fc0ad0794809b386da1a3f8c8261",
+      "after": "f857009b5312c3dccda4724f2baf7e8ba58400207d9da135465f74986ed7d4d8",
+      "reverse": [
+        [
+          "\nimport { backTo } from '../backTo.js';\nimport { t, getLanguage } from '../i18nClient.js';\n",
+          "\nimport { t, getLanguage } from '../i18nClient.js';\n"
+        ],
+        [
+          "    }\n    backTo(COUPLE_BACK_HASH);\n  });\n",
+          "    }\n    location.hash = COUPLE_BACK_HASH;\n  });\n"
+        ]
+      ]
+    },
+    "web/screens/v2-curious-steps.js": {
+      "before": "240760f2e53b484b8b234e4fc7eed9da060d2e0594e5386f5cfd85a4305d7e40",
+      "after": "0a4966b1469922f82c47845ad960eb545ca2fe18248ee0d6be1ee8cc6ffab855",
+      "reverse": [
+        [
+          "\nimport { backTo } from '../backTo.js';\nimport { t } from '../i18nClient.js';\n",
+          "\nimport { t } from '../i18nClient.js';\n"
+        ],
+        [
+          "  const back = backButton();\n  back.addEventListener('click', () => { backTo(backHash); });\n  head.appendChild(back);\n",
+          "  const back = backButton();\n  back.addEventListener('click', () => { location.hash = backHash; });\n  head.appendChild(back);\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-steps.js": {
+      "before": "9071e6270b3e4fe803e2e5b74059429b2626fe2c20ed7d6faab9728f22759fda",
+      "after": "c7242f76e5d13cbb7579a8dd6e4bb2d6f25716255c81b629dc578b1e8dc38cd6",
+      "reverse": [
+        [
+          "import { backTo } from '../backTo.js';\nimport { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';\n",
+          "import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';\n"
+        ],
+        [
+          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { friendArrivalNote, keepResultNodes, sameQuestionNode } from './v2-keep.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n",
+          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n"
+        ],
+        [
+          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query) {\n  const branch = luckPillarsAt(when).day[1];\n",
+          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) {\n  const branch = luckPillarsAt(when).day[1];\n"
+        ],
+        [
+          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  const friendPicked = !!readAction('today', when, null, self).picks?.cards?.length;\n  mountTodayTalk({ body, steps: [], person, when, saved,\n",
+          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  mountTodayTalk({ body, steps: [], person, when, saved,\n"
+        ],
+        [
+          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);\n    },\n  });\n  friendArrivalNote(body, query, friendPicked);\n}\n",
+          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n    },\n  });\n}\n"
+        ],
+        [
+          "  back.textContent = t('v2steps.back');\n  back.addEventListener('click', () => { backTo('#/'); });\n  headRow.appendChild(back);\n",
+          "  back.textContent = t('v2steps.back');\n  back.addEventListener('click', () => { location.hash = '#/'; });\n  headRow.appendChild(back);\n"
+        ],
+        [
+          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n",
+          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n"
+        ],
+        [
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const almanac = flag('v2Almanac') === true;\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n",
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n"
+        ],
+        [
+          "      const charts = todayChartData(person.birth, when, trace, week);\n      const friendPicked = !!readAction('today', when, null, stampOf(person, person.cal)).picks?.cards?.length;\n      let own = null;\n",
+          "      const charts = todayChartData(person.birth, when, trace, week);\n      let own = null;\n"
+        ],
+        [
+          "        const self = stampOf(person, person.cal);\n        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n",
+          "        const self = stampOf(person, person.cal);\n        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n"
+        ],
+        [
+          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when),\n            ...keepResultNodes(when, stampOf(person, person.cal))].filter(Boolean);\n        },\n      });\n      friendArrivalNote(body, query, friendPicked);\n    }\n",
+          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n        },\n      });\n    }\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
+      "after": "04571d0a1e58fecd9afe16ea9f17562fe660d328878d82f6232621650f5501a0",
+      "reverse": [
+        [
+          "import { backTo } from '../backTo.js';\nimport { t, getLanguage } from '../i18nClient.js';\n",
+          "import { t, getLanguage } from '../i18nClient.js';\n"
+        ],
+        [
+          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
+          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+        ],
+        [
+          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { backTo('#/'); }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n",
+          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n"
+        ],
+        [
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
+        ],
+        [
+          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
+          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
+        ],
+        [
+          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
+          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
+        ],
+        [
+          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
+          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
+      "after": "894675e48834e2b61358c4df82d517ca533b20d3d6b956056feb9d575ac49bad",
+      "reverse": [
+        [
+          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n",
+          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n"
+        ],
+        [
+          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n",
+          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n"
+        ],
+        [
+          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n",
+          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n"
+        ],
+        [
+          "}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n",
+          "}\n\n/** 단순 placeholder 화면(B3/B4에서 본문 대체). */\nfunction placeholderScreen(titleKey, bodyKey) {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t(titleKey)));\n  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));\n  wrap.appendChild(body);\n  return wrap;\n}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n"
+        ],
+        [
+          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { backTo('#/'); };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n",
+          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { location.hash = '#/'; };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n"
+        ],
+        [
+          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          backTo('#/');\n        },\n        onEditInfo: () => {\n",
+          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          location.hash = '#/';\n        },\n        onEditInfo: () => {\n"
+        ],
+        [
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n",
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n"
+        ],
+        [
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onEditInfo: () => {\n",
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onEditInfo: () => {\n"
+        ],
+        [
+          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n",
+          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n"
+        ],
+        [
+          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      onEditInfo: () => {\n",
+          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      onEditInfo: () => {\n"
+        ],
+        [
+          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; backTo('#/'); },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n",
+          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n"
+        ],
+        [
+          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { backTo('#/party'); } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n",
+          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n"
+        ],
+        [
+          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { backTo('#/people'); },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n",
+          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n"
+        ],
+        [
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n",
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n"
+        ],
+        [
+          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n",
+          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n"
+        ],
+        [
+          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.\n  runOnboarding(root, { splash: false }).then(() => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n",
+          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  const minAge = await getMinAge(getCountry());\n  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n"
+        ],
+        [
+          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n",
+          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n"
+        ],
+        [
+          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.replace('#/'); } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n",
+          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.hash = '#/'; } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n"
+        ],
+        [
+          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root, { splash = true } = {}) {\n  const minAge = await getMinAge(getCountry());\n  if (splash) await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n",
+          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root) {\n  const minAge = await getMinAge(getCountry());\n  await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n"
+        ],
+        [
+          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },\n",
+          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },\n"
+        ],
+        [
+          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => root.replaceChildren(renderPrivacyPolicy(back)),\n  });\n}\n",
+          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => {\n      const page = renderPrivacyPolicy();\n      page.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); back(); });\n      root.replaceChildren(page);\n    },\n  });\n}\n"
+        ],
+        [
+          "  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));\n  enter.setAttribute('href', '#/settings');\n  wrap.appendChild(enter);\n",
+          "  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));\n  enter.setAttribute('href', '#/settings');\n  wrap.appendChild(enter);\n"
+        ],
+        [
+          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n\n",
+          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n\n"
+        ],
+        [
+          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { backTo(DOOR_HASH); };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n",
+          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n"
+        ],
+        [
+          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { backTo('#/settings'); });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n",
+          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { location.hash = '#/settings'; });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n"
+        ],
+        [
+          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy(onBack = () => backTo('#/settings')) {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); onBack(); });\n  wrap.appendChild(back);\n\n",
+          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy() {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
+        ],
+        [
+          "  }\n\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n\n",
+          "  }\n\n  const nodes = [];\n\n"
+        ],
+        [
+          "  }\n\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n  }\n",
+          "  }\n\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n  }\n"
+        ],
+        [
+          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); backTo('#/settings'); });\n  wrap.appendChild(back);\n\n",
+          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
+        ],
+        [
+          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: () => { backTo('#/today'); },\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n",
+          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: toToday,\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n"
+        ],
+        [
+          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n",
+          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n"
+        ],
+        [
+          "    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n    mount();\n",
+          "    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n    mount();\n"
         ]
       ]
     }

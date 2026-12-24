@@ -8865,11 +8865,7 @@ function renderAgeOne(root, minAge, onDone) {
   mountAgeOne(root, ageOneContext(minAge), {
     onYes: () => { confirmAge(); onDone(); },
     // Routing is not active yet, so the policy opens in place and its back link returns here.
-    onPrivacy: (back) => {
-      const page = renderPrivacyPolicy();
-      page.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); back(); });
-      root.replaceChildren(page);
-    },
+    onPrivacy: (back) => root.replaceChildren(renderPrivacyPolicy(back)),
   });
 }
 
@@ -9083,12 +9079,12 @@ function renderNotFound() {
  * 스코프: 개인정보처리방침만. 화면 크롬은 t('legal.*') 키, 본문은 content legal 팩 경유
  * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.
  */
-function renderPrivacyPolicy() {
+function renderPrivacyPolicy(onBack = () => backTo('#/settings')) {
   const wrap = el('section', 'stack--loose stack');
 
   const back = el('a', 't-caption t-muted tap-hit', t('common.back'));
   back.href = '#/settings';
-  back.addEventListener('click', (e) => { e.preventDefault(); backTo('#/settings'); });
+  back.addEventListener('click', (e) => { e.preventDefault(); onBack(); });
   wrap.appendChild(back);
 
   wrap.appendChild(screenHeader(t('legal.privacyTitle')));

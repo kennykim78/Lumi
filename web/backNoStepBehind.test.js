@@ -52,10 +52,16 @@ const findBack = () => [...document.querySelectorAll('button,a,[data-act=back]')
 const hashIs = (page, want) => page.waitForFunction((h) => (location.hash || '#/') === h, want, { timeout: 5000 });
 
 async function pressBack(page, route) {
-  await page.waitForFunction(findBack, null, { timeout: 15000 });
-  const el = (await page.evaluateHandle(findBack)).asElement();
-  assert.ok(el, `${route}: no back button`);
-  await el.click();
+  // The loading frame has its own back button, and the finished screen replaces it: look the button up again for each try.
+  for (let left = 3; ; left -= 1) {
+    await page.waitForFunction(findBack, null, { timeout: 15000 });
+    const el = (await page.evaluateHandle(findBack)).asElement();
+    try {
+      assert.ok(el, `${route}: no back button`);
+      await el.click({ timeout: 4000 });
+      return;
+    } catch (e) { if (!left) throw e; }
+  }
 }
 
 test('back button: no screen left behind, direct entry stays in the app', { skip: SKIP, timeout: 240000 }, async () => {
