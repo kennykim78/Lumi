@@ -93,6 +93,16 @@ test('the result follows the worry, the listen or write answer and the page; a s
   }
 });
 
+test('seeing the result before any answer reads the drawn default: hard, listening', async () => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  const root = mountClassTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+  press(root, 'seeNow');
+  const seen = words(root), turn = dayIndex(when) % 7;
+  assert.ok(['good', 'low'].some(kind => seen.includes(raw[`result.answer.hard.${kind}.${turn}`])), 'answer');
+  for (const key of ['result.todo.hard', 'result.method.hard.listen']) assert.ok(seen.includes(raw[key]), key);
+});
+
 test('each worry has seven good and seven low sentences, none twice', () => {
   for (const care of ['turn', 'sleepy', 'hard']) {
     const lines = ['good', 'low'].flatMap(kind => [0, 1, 2, 3, 4, 5, 6].map(turn => raw[`result.answer.${care}.${kind}.${turn}`]));

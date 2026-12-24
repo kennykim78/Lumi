@@ -189,7 +189,8 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, sh
   const hasResult = schoolWordsReady(shared) && !!chartPack;
   if (hasResult) {
     play.tool.art = cover;
-    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, answers.way ?? 'listen', n) });
+    // 「바로 볼게요.」 before a question: as drawn (stage 6 mock), the worry reads as "hard", the way as listening.
+    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care ?? 'hard', answers.way ?? 'listen', n) });
   }
   const root = mountTalk({ body, play, frame, when, self, onBack });
   if (root) {
