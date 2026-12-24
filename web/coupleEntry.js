@@ -77,7 +77,8 @@ function coupleStart({ face = null, onContinue }) {
     for (const value of FACES) {
       const choice = document.createElement('button');
       choice.type = 'button';
-      choice.className = 'entry-couple__choice';
+      choice.className = 'entry-couple__choice is-in';
+      choice.style?.setProperty('--d', `${FACES.indexOf(value) * 60}ms`);
       choice.setAttribute('data-face', value);
       choice.appendChild(Mascot({ kind: CHOICE_MASCOTS[value], size: 44 }));
       const words = document.createElement('span');
@@ -89,6 +90,11 @@ function coupleStart({ face = null, onContinue }) {
         // A second tap on the chosen relation keeps it and returns to the form, as in the approved mock.
         chosen = value;
         press();
+        // The tapped one presses; its entrance is dropped first so it cannot play again later.
+        for (const node of choices.children) node.classList?.remove?.('hit');
+        choice.classList?.remove?.('is-in');
+        void choice.offsetWidth;
+        choice.classList?.add?.('hit');
         opened = !injected;
         onContinue(chosen);
         if (!form.hidden) {
