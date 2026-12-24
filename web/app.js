@@ -8896,7 +8896,11 @@ function renderBirthLater() {
     // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).
     // Opened from the birth notice, step back too: the entry below is the screen that asked for the date.
     const fromGate = window.history.state?.birthFromGate;
-    const saved = () => { if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };
+    const saved = () => {
+      // A date kept only in memory is said so — after the route's own toast clearing.
+      if (isSelfBirthUnsaved()) window.addEventListener('hashchange', () => toast(t('error.generic')), { once: true });
+      if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today');
+    };
     const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {
       prefill,
       copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t(fromGate ? 'common.save' : 'birthLater.cta'), later: t('birthLater.later') },

@@ -40,7 +40,7 @@ const SEED = {
   'lumi:selfName': '하늘', 'lumi:people': JSON.stringify([{ id: 'p_1', nickname: '저장친구', birth: '1991-03-04', relation: 'friend' }]),
 };
 
-async function withPage(run) {
+async function withPage(run, seeded = SEED) {
   const { server, base } = await serve();
   const browser = await chromium.launch();
   try {
@@ -50,7 +50,7 @@ async function withPage(run) {
       localStorage.clear();
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
       Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); };
-    }, SEED);
+    }, seeded);
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -76,6 +76,18 @@ test('full storage: saved people stay listed and a name change is not called sav
     await note.waitFor();
     assert.equal(await note.textContent(), KO.error.generic);
   });
+});
+
+test('full storage: a birth date from #/birth that was not stored is said so on the next screen', { skip: SKIP, timeout: 90000 }, async () => {
+  const { 'lumi:selfBirth': _birth, ...noBirth } = SEED;
+  await withPage(async (page, base) => {
+    await page.goto(`${base}/public/index.html#/birth`);
+    await page.locator('#onb-birth').fill('19900517');
+    await page.getByRole('button', { name: KO.birthLater.cta }).click();
+    await page.waitForURL(/#\/today/);
+    await page.waitForTimeout(800);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+  }, noBirth);
 });
 
 test('full storage: the notice for an added or retagged person stays on the screen it lands on', { skip: SKIP, timeout: 90000 }, async () => {

@@ -15,6 +15,7 @@
  */
 
 import { aggregateVerdict } from '../engine/aggregate.js';
+import { toast } from './ui/feedback/toast.js';
 
 const mk = (tag, cls, text) => {
   const el = document.createElement(tag);
@@ -92,6 +93,12 @@ export function createEventCard(t, agg, ctx = {}) {
     save.disabled = true;   // 한 번만 — 눌린 뒤 비활성
     saveHelp.hidden = true;
     const result = typeof ctx.onSave === 'function' ? ctx.onSave() : undefined;
+    if (result === 'failed') {   // not stored: say so and let the player press again
+      save.disabled = false;
+      saveHelp.hidden = false;
+      toast(t('error.generic'));
+      return;
+    }
     settle(result === 'full' ? 'full' : 'kept');
   });
   const cont = mk('button', 'board-event__continue tap', t('board.event.continue'));
