@@ -161,6 +161,14 @@ test('frame 18: two players get three cards about the pair', () => {
   assert.equal(s.title(), '한눈에 보는 결과');
 });
 
+test('two players: back from the overview returns to the card the user came from', () => {
+  const s = open(people(2));
+  s.tap(NEXT); s.tap(NEXT); s.tap(SUM);
+  s.back();
+  assert.equal(s.title(), '둘의 궁합');
+  assert.equal(s.dots(), '3장 가운데 3번째');
+});
+
 test('frame 19: no birthday gives one line, a birthday button and the next person', () => {
   const asked = [];
   const s = open(people(4, [2]), { onBirthday: id => asked.push(id) });
