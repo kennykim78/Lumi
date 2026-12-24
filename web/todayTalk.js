@@ -160,6 +160,15 @@ function saidSoFar(state) {
   return ['topic', 'when', 'size', 'tool', 'shuffle', 'pick'].includes(state.skippedAt) ? { skippedAt: state.skippedAt } : {};
 }
 
+/** What the talk additions remember inside the day's record; absent unless they ran. */
+const BACK_KEYS = ['why', 'how', 'must'];
+function askedBack(state) {
+  const back = (Array.isArray(state.back) ? state.back : []).filter(entry => BACK_KEYS.includes(entry?.k))
+    .filter((entry, i, all) => all.findIndex(other => other.k === entry.k) === i)
+    .map(({ k, i }) => (k === 'how' ? { k, i: [0, 1, 2].includes(i) ? i : null } : { k }));
+  return back.length ? { back } : {};
+}
+
 /** Only presentation fields survive restoration; old card records remain the authority. */
 export function restoreTalk(saved, record, tone, timeline) {
   const state = saved && typeof saved === 'object' ? saved : {};
@@ -188,6 +197,11 @@ export function restoreTalk(saved, record, tone, timeline) {
   if (state.scoreless === true) result.scoreless = true;
   const asked = state.asked;
   if (asked && ['done', 'notYet'].includes(asked.answer) && [0, 1, 2].includes(asked.index)) result.asked = asked;
+  if (['good', 'bad', 'none'].includes(state.guess)) result.guess = state.guess;
+  Object.assign(result, askedBack(state));
+  const eve = state.eve;
+  if (eve && ['done', 'notYet'].includes(eve.answer) && [0, 1, 2].includes(eve.index)) result.eve = eve;
+  if (state.drawer === true) result.drawer = true;
   // Earlier rounds of "read again with another worry".
   const rounds = (Array.isArray(state.past) ? state.past : []).filter(round => round && typeof round === 'object');
   // The first round stays: the conversation starts there.
@@ -196,7 +210,7 @@ export function restoreTalk(saved, record, tone, timeline) {
     slot: timeline.some(item => item.slot === round.slot) ? round.slot : null,
     size: Number.isInteger(round.size) && round.size >= 1 && round.size <= 5 ? round.size : null,
     todo: [0, 1, 2].includes(round.todo) ? round.todo : null,
-    ...saidSoFar(round),
+    ...saidSoFar(round), ...askedBack(round),
   }));
   if (past.length) result.past = past;
   if (!result.step) result.step = record.picks ? (record.progress?.step === 4 ? 'legacy' : 'read') : 'topic';
