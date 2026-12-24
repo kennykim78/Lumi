@@ -972,7 +972,8 @@ async function openQueueAll(page) {
   if (!(await q.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false))) return { clicks: 0, items: 0 };
   const accept = page.locator('.board-queue__gate-accept:visible').first();
   if (await accept.count()) await accept.click({ timeout: 2000 }).catch(() => {});
-  const openBtn = page.locator('.board-queue__open').first();
+  /* 이름 있는 보드는 「하나 열기」 대신 뒤집은 카드를 고른다(P5 2번) — 아직 안 연 뒷면도 같은 손. */
+  const openBtn = page.locator('.board-queue__open, .board-queue__back:not([data-opened])').first();
   let n = 0;
   for (let guard = 0; guard < 60; guard += 1) {
     /* ★대기 조건 명시(0438 11:1x · run2 첫 판 누름 3 의 원인 닫기): 눌린 직후 단추가 잠깐 안 보이거나 비활성인 순간(다음 항목 그리기·폴링 재그리기)에

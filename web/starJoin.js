@@ -28,10 +28,16 @@ const mk = (tag, cls, text) => {
  */
 export function createStarJoin(t, people, memoryKey) {
   const total = people.length;
+  // The approved circle holds eight stars at 360 px. Nine to twelve (the room limit) overlap on it,
+  // so larger groups use a taller oval with narrower stars.
+  const crowded = total > 8;
+  const [rx, ry, cy] = crowded ? [40, 41, 48] : [36, 36, 46];
   const at = people.map((p, i) => {
     const angle = i * 2 * Math.PI / total;
-    return { x: +(50 + 36 * Math.sin(angle)).toFixed(2), y: +(46 - 36 * Math.cos(angle)).toFixed(2) };
+    return { x: +(50 + rx * Math.sin(angle)).toFixed(2), y: +(cy - ry * Math.cos(angle)).toFixed(2) };
   });
+  const lineBox = crowded ? ' preserveAspectRatio="none"' : '';
+  const lineStroke = crowded ? 'stroke-width="3.5" vector-effect="non-scaling-stroke"' : 'stroke-width="1.2"';
   const known = new Set(people.map((p) => p.id));
   let chain = ((memoryKey != null && chains.get(memoryKey)) || []).filter((id) => known.has(id));
 
@@ -40,7 +46,7 @@ export function createStarJoin(t, people, memoryKey) {
   const say = mk('p', 'board-star__say');
   say.setAttribute('aria-live', 'polite');
   el.appendChild(say);
-  const sky = mk('div', 'board-star__sky');
+  const sky = mk('div', crowded ? 'board-star__sky board-star__sky--crowded' : 'board-star__sky');
   const lines = mk('div', 'board-star__lines');
   sky.appendChild(lines);
   const stars = people.map((person, i) => {
@@ -67,7 +73,7 @@ export function createStarJoin(t, people, memoryKey) {
 
   function update() {
     const points = chain.map((id) => { const p = at[people.findIndex((x) => x.id === id)]; return `${p.x},${p.y}`; }).join(' ');
-    lines.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="${points}" fill="none" stroke="var(--color-accent-warm)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    lines.innerHTML = `<svg viewBox="0 0 100 100"${lineBox} aria-hidden="true"><polyline points="${points}" fill="none" stroke="var(--color-accent-warm)" ${lineStroke} stroke-linejoin="round" stroke-linecap="round"/></svg>`;
     for (const star of stars) {
       const on = chain.includes(star.id);
       star.b.setAttribute('aria-pressed', String(on));
