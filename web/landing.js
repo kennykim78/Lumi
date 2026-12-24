@@ -147,9 +147,12 @@ export async function bootLanding() {
   if (isError(res)) {
     if (res.error === 'rate_limited') {
       root.replaceChildren(stateScreen('landing.busyTitle', 'landing.busyBody'));
-    } else {
+    } else if (res.error === 'not_found') {
       // not_found = 부재·만료·형식불량 동일(서버 계약) → 만료 안내 + 홈 CTA.
       root.replaceChildren(stateScreen('landing.notFoundTitle', 'landing.notFoundBody'));
+    } else {
+      // A server error says nothing about the card: do not claim it is gone.
+      root.replaceChildren(stateScreen('landing.errorTitle', 'landing.errorBody'));
     }
     return;
   }

@@ -45,6 +45,25 @@ async function parseJson(res, action) {
   return data;
 }
 
+const REQUEST_TIMEOUT_MS = 18000; // same limit as roomClient
+
+/** Fetch and body read under one time limit, so a silent server ends in a rejection. */
+async function request(url, init, action) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller && setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    let res;
+    try {
+      res = await fetch(url, controller ? { ...init, signal: controller.signal } : init);
+    } catch (e) {
+      throw new Error(`network_error: ${action}`, { cause: e });
+    }
+    return await parseJson(res, action);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * 공유 카드 생성 → 코드 발급. **표시명·점수·등급 4필드만** 전송(계약).
  * @param {{nameA?:string|null, nameB?:string|null, score:number, tier:string}} card
@@ -61,19 +80,13 @@ export async function createShare(card = {}) {
     score: Number(card.score),
     tier: String(card.tier || ''),
   };
-  let res;
-  try {
-    res = await fetch(endpoint('create'), {
-      method: 'POST',
-      // ★ 415 방지: application/json 필수(서버가 폼 단순요청을 거부 — drive-by 생성 차단).
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(payload),
-      cache: 'no-cache',
-    });
-  } catch (e) {
-    throw new Error('network_error: create', { cause: e });
-  }
-  return parseJson(res, 'create');
+  return request(endpoint('create'), {
+    method: 'POST',
+    // ★ 415 방지: application/json 필수(서버가 폼 단순요청을 거부 — drive-by 생성 차단).
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(payload),
+    cache: 'no-cache',
+  }, 'create');
 }
 
 /**
@@ -85,13 +98,7 @@ export async function createShare(card = {}) {
 export async function getShare(code) {
   const url = endpoint('get');
   url.searchParams.set('code', String(code || ''));
-  let res;
-  try {
-    res = await fetch(url, { method: 'GET', cache: 'no-cache' });
-  } catch (e) {
-    throw new Error('network_error: get', { cause: e });
-  }
-  return parseJson(res, 'get');
+  return request(url, { method: 'GET', cache: 'no-cache' }, 'get');
 }
 
 /**
