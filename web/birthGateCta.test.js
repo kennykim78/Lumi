@@ -43,6 +43,8 @@ test('birth notice: the button to the birth date says so, and only the home butt
     await enter.waitFor();
     assert.equal((await enter.textContent()).trim(), ko.curious.selfGateCta);
     assert.equal((await page.locator('#app a.btn--ghost[href="#/"]').textContent()).trim(), ko.common.goHome);
+    // MAIN 12/25: the button opens the birth form itself, so the body no longer sends people to home and settings.
+    assert.equal((await page.locator('#app [data-birth-gate] p.t-body').textContent()).trim(), '이 내용을 보려면 내 생일 정보가 필요해요.');
   } finally {
     await browser.close();
     server.close();
