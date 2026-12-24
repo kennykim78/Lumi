@@ -1,3 +1,4 @@
+import { backTo } from '../backTo.js';
 import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
@@ -245,7 +246,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const extrasOn = flag('v2TodayExtras') && getLanguage() === 'ko';
   style.textContent = STYLES;
   const bar = line('', 'v2-talk__bar', 'div');
-  const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');
+  const back = button(t('v2steps.back'), () => { backTo('#/'); }, 'tap-hit');
   back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));
   bar.appendChild(back);
   bar.appendChild(line(t('v2talk.title'), 'v2-talk__title', 'h2'));

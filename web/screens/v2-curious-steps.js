@@ -14,6 +14,7 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
+import { backTo } from '../backTo.js';
 import { t } from '../i18nClient.js';
 import { loadV2Pack } from '../v2Pack.js';
 import { judgeToday } from '../../engine/judge.js';
@@ -109,7 +110,7 @@ export function renderV2CuriousSteps(when) {
   const head = document.createElement('div');
   head.className = 'v2-steps__head';
   const back = backButton();
-  back.addEventListener('click', () => { location.hash = backHash; });
+  back.addEventListener('click', () => { backTo(backHash); });
   head.appendChild(back);
   const title = line('t-h2 v2-steps__title', t('v2steps.theirToday').replace('{name}', t('v2steps.namePlaceholder')));
   head.appendChild(title);

@@ -1,3 +1,4 @@
+import { backTo } from '../backTo.js';
 import { flag, v2ArtRun } from '../flags.js';
 // 뼈대 — 보드 면(n인) 렌즈 셋 · 판정 0282 §3 · 규칙 0278 §4
 //
@@ -368,7 +369,7 @@ export function renderV2BoardLenses(person, when) {
       out.hidden = true;
       return;
     }
-    location.hash = BOARD_BACK_HASH;
+    backTo(BOARD_BACK_HASH);
   });
 
   /* The answer is for the form as it was sent: a later tap or an edit while the packs load drops it. */

@@ -1,3 +1,4 @@
+import { backTo } from '../backTo.js';
 import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';
 import { mountTodayEntry } from '../todayEntry.js';
 import { mountTodayTalk } from './v2-today-talk.js';
@@ -634,7 +635,7 @@ export function renderV2TodaySteps(person, when, query = '') {
   back.setAttribute('data-act', 'back');
   back.setAttribute('aria-label', t('common.back'));
   back.textContent = t('v2steps.back');
-  back.addEventListener('click', () => { location.hash = '#/'; });
+  back.addEventListener('click', () => { backTo('#/'); });
   headRow.appendChild(back);
   headRow.appendChild(head);
   dressTodayEntryHead(head, headRow);

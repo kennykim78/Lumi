@@ -165,7 +165,8 @@ async function runAll() {
     const pathC = await withSeededPage(browser, {
       base,
       step: async (page) => {
-        await page.locator('[data-act="back"]').first().click();
+        // Not the on-screen back button: since backTo() it leaves no entry to come back to.
+        await page.evaluate(() => { location.hash = '#/people'; });
         await page.waitForTimeout(500);
         await page.goBack();
         await openDetail(page);
