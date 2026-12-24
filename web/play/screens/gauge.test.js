@@ -236,6 +236,10 @@ test('a game of four: the main pin is not in the DOM before frame 112; hint, mov
   s.next();
   assert.equal(s.heading(), '마지막은 모두 두 배!');
   assert.match(s.body(), /민호 님 자리를 맞혀 보세요/);
+  const scores = s.cls('tally')[0].children.map(cell => Number(cell.all(n => n.tagName === 'b')[0].textContent));
+  assert.equal(scores.filter(n => n === Math.max(...scores)).length, 1, 'this game has one leader');
+  assert.deepEqual(s.cls('tally')[0].children.map(cell => cell.className === 'hot'),
+    scores.map(n => n === Math.max(...scores)), 'frame 115 marks the leader');
   s.tap('마지막 판을 할게요!');
   middleTurn(s, '민호');
 
