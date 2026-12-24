@@ -60,14 +60,16 @@ function writeAll(list) {
   const store = safeStorage();
   if (!store) {
     _memory = list;
-    return;
+    return false;
   }
   try {
     store.setItem(KEY, JSON.stringify(list));
     _writeFailed = false;
+    return true;
   } catch {
     _memory = list;
     _writeFailed = true;
+    return false;
   }
 }
 
@@ -169,7 +171,7 @@ function trimHistory(list) {
  * ★FX-D(0431 §3 ⓔ) 「이 판을 남겨 두기」 — 그 방 `lumi:history` 기록에 `kept:true` 하나(새 키 0 · 이름 외 새 필드 0 · 내 데이터 삭제가 기록째 지운다).
  *   남겨 둔 기록은 20 개 밀림에서 빠지고, 남겨 둔 것끼리는 20 개까지. 이미 남긴 방 = `kept`(멱등) · 가득 = `full`(쓰기 0) · 기록 없음 = `none`(쓰기 0).
  * @param {string} roomId
- * @returns {'kept'|'full'|'none'}
+ * @returns {'kept'|'full'|'none'|'failed'} `failed` = the device did not store it (nothing is marked kept)
  */
 export function keepHistory(roomId) {
   const list = readAll();
@@ -177,9 +179,11 @@ export function keepHistory(roomId) {
   if (i < 0) return 'none';
   if (list[i].kept === true) return 'kept';
   if (list.filter((h) => h && h.kept === true).length >= KEPT_MAX) return 'full';
-  list[i] = { ...list[i], kept: true };
-  writeAll(list);
-  return 'kept';
+  const next = list.slice();
+  next[i] = { ...list[i], kept: true };
+  if (writeAll(next)) return 'kept';
+  _memory = list;
+  return 'failed';
 }
 
 /**
