@@ -190,7 +190,7 @@ export function elementWheel({ counts, ariaLabel, labels } = {}) {
     const ty = Number(mid[1]);
     const labelText = labels && labels[key] ? esc(labels[key]) : '';
     const labelEl = labelText
-      ? `<text x="${tx}" y="${n(ty - 5)}" font-size="11" text-anchor="middle" `
+      ? `<text x="${tx}" y="${n(ty - (key === 'earth' ? 3 : 5))}" font-size="11" text-anchor="middle" `
         + `dominant-baseline="middle" fill="var(--color-text)">${labelText}</text>`
       : '';
     const numEl = `<text x="${tx}" y="${n(ty + (labelText ? 9 : 0))}" font-size="12" `

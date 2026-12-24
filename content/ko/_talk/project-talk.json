@@ -51,6 +51,8 @@
   "tool.walking": "{n}번에서 내려가고 있어요.",
   "tool.done": "「{job}」에 닿았어요.",
   "result.art": "사다리에서 {n}번을 골랐어요.",
+  "result.answer.stage.before": "오늘은 내가 할 일 하나를 먼저 말하기 좋은 날이에요.",
+  "result.answer.stage.late": "오늘은 새로운 일보다 확인하는 일을 맡기 좋은 날이에요.",
   "result.answer.share": "오늘은 내가 맡을 일을 하나로 정하기 좋은 날이에요.",
   "result.answer.share.low.0": "오늘은 여러 일을 맡기보다 한 가지만 맡아 보세요.",
   "result.answer.share.low.1": "오늘은 내가 할 수 있는 만큼만 맡겠다고 말해 보세요.",
