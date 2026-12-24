@@ -8781,7 +8781,7 @@ function renderOnboardingProfile(root, minAge, onDone, edit = null) {
       calendar: selfBirthCalendar(prefill ? { cal: 'solar' } : null), // 원래 양력 그대로 · 추정 변환 0
       copy: edit?.copy,
     },
-    { onStart, onLater: () => { location.hash = '#/'; } }
+    { onStart, onLater: () => { location.replace('#/'); } }
   );
   // The later form ends with the privacy link, below its two buttons (frozen reference page).
   if (edit) moduleEl.querySelector('[data-role="dock"]').appendChild(privacy);
@@ -8851,7 +8851,8 @@ function renderBirthLater() {
   const host = el('div', 'stack');
   host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).
   getMinAge(getCountry()).then((minAge) => {
-    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {
+    // replace: back from today returns to where the form was opened, not to the finished form.
+    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {
       prefill,
       copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },
       onYoung: () => young(),
