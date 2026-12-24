@@ -260,16 +260,6 @@
         ]
       ]
     },
-    "web/v2Pack.js": {
-      "before": "e2a26a12691ba58168d40627ff122c2965110ea44fe329aeaccd3dfa5989c332",
-      "after": "4da32850a8ebe16f2b80693d04fc30380fab0a5ec35d019f02d467ddfd7335be",
-      "reverse": [
-        [
-          "\n/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */\nexport function loadKeepPack() {\n  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
-          "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
-        ]
-      ]
-    },
     "content/ko/chemistry.json": {
       "before": "6552766f61ab361af6a026ba60dba0d8d9d67de46171ef8eba61d9044fbbd567",
       "after": "c2c2d055ed1aec2389faed15b627a36e8db166a62e7d4ddec5097788112262fe",
@@ -1408,20 +1398,6 @@
         ]
       ]
     },
-    "web/screens/v2-friend-talk.js": {
-      "before": "dc7659f12beb1946933c097676aec1ae67573b03435676cd7ab3a23f7d307e86",
-      "after": "eb5b94d25d22210595f38e144612c046dc252ce9a2618e21dd9837fab75c263e",
-      "reverse": [
-        [
-          "    }\n    // Title from the approved P5 page, part 4.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', words('zodiac.title') ? copy('zodiac.title') : '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n",
-          "    }\n    // No approved page titles the zodiac pictures, so they stand without one.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n"
-        ],
-        [
-          "    // Without a score there is no score to leave unchanged.\n    // A day whose chart was not drawn (the wheels need the friend's name) does not say it comes first.\n    const why = [['v2talk.why', basis === 'elements' && !day ? '' : `why.first.${basis}`], ['v2talk.unchanged', score.value === null ? '' : 'why.same']].filter(([, key]) => pack[key]);\n    if (why.length) {\n",
-          "    // Without a score there is no score to leave unchanged.\n    const why = [['v2talk.why', `why.first.${basis}`], ['v2talk.unchanged', score.value === null ? '' : 'why.same']].filter(([, key]) => pack[key]);\n    if (why.length) {\n"
-        ]
-      ]
-    },
     "web/screens/v2-present-talk.js": {
       "before": "913f015d8be30493fce7134f264ee4d07d086ff2531493021369a8fe1f05c8a4",
       "after": "7b7cf5918eb2c9a50f319f030eb78dc20266774f77fa78fb9df0fc0c5a7449bf",
@@ -1511,6 +1487,58 @@
         [
           "    assert.equal(act(node, 'glass'), undefined);\n    assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 0, 'a finished hourglass stands still');\n  }\n  press(root, 'meaning');\n  // The approved result page rocks its own glass (.glassbox svg); the talk above it stays still.\n  for (const node of [root, mount()]) assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 1);\n});\n",
           "    assert.equal(act(node, 'glass'), undefined);\n  }\n});\n"
+        ]
+      ]
+    },
+    "web/screens/v2-coworker-talk.js": {
+      "before": "e4eaf3ac3bf66184720e06181f9b92b80c8aad85884674f79d9d46e53b63c22d",
+      "after": "dbd32d879e93a9630eb6f7f421fe8cf0fdccc8ea3d40584ccc8014d462fd0528",
+      "reverse": [
+        [
+          "import { t } from '../i18nClient.js';\nimport { loadCoworkerTalkParts } from '../v2Pack.js';\nimport { hasJongseong, resolveParticles } from '../../locale/ko/particles.js';\n",
+          "import { t } from '../i18nClient.js';\nimport { hasJongseong, resolveParticles } from '../../locale/ko/particles.js';\n"
+        ],
+        [
+          "\n/** The shared loader gives each file its time limit and reads a failed one again the next time. */\nexport function loadCoworkerTalkPack() {\n  return loadCoworkerTalkParts()\n    .then(([own, friend, result]) => own && { ...chartLines(friend, result), ...own });\n}\n",
+          "\nlet packPromise = null;\n/** Kept here, not in the shared pack loader, so nothing is requested while the flag is off. */\nexport function loadCoworkerTalkPack() {\n  const load = name => fetch(new URL(`../../content/ko/_talk/${name}.json`, import.meta.url))\n    .then(res => res.ok ? res.json() : null).catch(() => null);\n  packPromise ||= Promise.all(['coworker-talk', 'friend-talk', 'friend-result'].map(load))\n    .then(([own, friend, result]) => own && { ...chartLines(friend, result), ...own })\n    .then(pack => { if (!pack) packPromise = null; return pack; });\n  return packPromise;\n}\n"
+        ]
+      ]
+    },
+    "web/screens/v2-friend-talk.js": {
+      "before": "dc7659f12beb1946933c097676aec1ae67573b03435676cd7ab3a23f7d307e86",
+      "after": "d893702232443c0a681bcbce927f86ecdb517db7d5e3426e0e60e910ca91e7db",
+      "reverse": [
+        [
+          "    }\n    // Title from the approved P5 page, part 4.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', words('zodiac.title') ? copy('zodiac.title') : '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n",
+          "    }\n    // No approved page titles the zodiac pictures, so they stand without one.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n"
+        ],
+        [
+          "    const day = basis === 'monthYear' ? arrows : basisChart(basis);\n    const charts = [day, needChart(), stairChart()].filter(Boolean);\n    result.append(...charts);\n    // The rest of the reading, folded under one title.\n",
+          "    const day = basis === 'monthYear' ? arrows : basisChart(basis);\n    for (const chart of [day, needChart(), stairChart()]) if (chart) result.appendChild(chart);\n    // The rest of the reading, folded under one title.\n"
+        ],
+        [
+          "    // The first reason names the day's basis, so it has one sentence per basis.\n    // Without a score or without any graph (folded arrows count) there is nothing to leave unchanged.\n    // A day whose chart was not drawn (the wheels need the friend's name) does not say it comes first.\n    const graph = charts.length > 0 || arrows !== null;\n    const why = [['v2talk.why', basis === 'elements' && !day ? '' : `why.first.${basis}`], ['v2talk.unchanged', score.value === null || !graph ? '' : 'why.same']].filter(([, key]) => pack[key]);\n    if (why.length) {\n",
+          "    // The first reason names the day's basis, so it has one sentence per basis.\n    // Without a score there is no score to leave unchanged.\n    const why = [['v2talk.why', `why.first.${basis}`], ['v2talk.unchanged', score.value === null ? '' : 'why.same']].filter(([, key]) => pack[key]);\n    if (why.length) {\n"
+        ]
+      ]
+    },
+    "web/v2CoworkerTalk.test.js": {
+      "before": "2444d8f89b54bb3a542ff18a8c4d6efff1256f657da04868c61f33e196b15246",
+      "after": "f1eaec7ae201994164746bb47524fc269a1bca701a0559c05988e3332b7fcf3b",
+      "reverse": [
+        [
+          "});\n\ntest('a talk file that never answers ends the load at the shared time limit, and a later load succeeds', async context => {\n  const { loadCoworkerTalkPack } = await import('./screens/v2-coworker-talk.js');\n  const { loadFriendTalkPack, _resetV2Cache, V2_PACK_TIMEOUT_MS } = await import('./v2Pack.js');\n  const real = globalThis.fetch;\n  context.after(() => { globalThis.fetch = real; _resetV2Cache(); });\n  let hung = '';\n  globalThis.fetch = url => String(url).includes(`/${hung}.json`) ? new Promise(() => {})\n    : Promise.resolve({ ok: true, json: async () => disk(`content/ko/_talk/${String(url).split('/').pop()}`) });\n  context.mock.timers.enable({ apis: ['setTimeout'] });\n  const settle = async promise => {\n    let value = 'loading';\n    promise.then(done => { value = done; });\n    const turn = () => new Promise(done => setImmediate(done));\n    await turn();\n    context.mock.timers.tick(V2_PACK_TIMEOUT_MS);\n    await turn();\n    return value;\n  };\n  for (const name of ['coworker-talk', 'friend-talk', 'friend-result']) {\n    _resetV2Cache(); hung = name;\n    const first = await settle(loadCoworkerTalkPack());\n    assert.notEqual(first, 'loading', name);\n    // Without its own words there is no chat; the friend files only feed the chart lines.\n    assert.equal(first === null, name === 'coworker-talk', name);\n    hung = '';\n    const later = await settle(loadCoworkerTalkPack());\n    assert.deepEqual(later, { ...full }, name);\n  }\n  for (const name of ['friend-talk', 'friend-result']) {\n    _resetV2Cache(); hung = name;\n    assert.notEqual(await settle(loadFriendTalkPack('ko')), 'loading', name);\n    hung = '';\n    assert.ok((await settle(loadFriendTalkPack('ko')))['why.same'], name);\n  }\n});\n",
+          "});\n"
+        ]
+      ]
+    },
+    "web/v2Pack.js": {
+      "before": "e2a26a12691ba58168d40627ff122c2965110ea44fe329aeaccd3dfa5989c332",
+      "after": "66c17010177866fa408fcf967da722a9bdd11217e49ac6c58afdf499e98b0b31",
+      "reverse": [
+        [
+          "\n/** The files of the work person chat: its own words, then the two friend files its chart lines come from. */\nexport function loadCoworkerTalkParts() {\n  return Promise.all([\n    cached('ko/coworkerTalk', new URL('../content/ko/_talk/coworker-talk.json', import.meta.url)),\n    cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url)),\n    cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url)),\n  ]);\n}\n\n/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */\nexport function loadKeepPack() {\n  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
+          "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
         ]
       ]
     }
