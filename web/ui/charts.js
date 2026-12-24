@@ -553,12 +553,11 @@ function fitSvg(w, h, ariaLabel, body) {
     .replace('class="lumi-chart"', 'class="lumi-chart" style="display:block;max-width:100%;height:auto;margin:0 auto;overflow:visible;"');
 }
 
-/** SVG for the cell charts (mock 2, 3, 5): on a narrow screen the cells get narrower, height and letters stay.
- * `full` = no mock-width cap: the cells run over the whole card (mock 5). */
-function cellSvg(h, ariaLabel, body, { full = false } = {}) {
+/** SVG for the cell charts (mock 2, 3, 5): the cells run over the whole card, height and letters stay. */
+function cellSvg(h, ariaLabel, body) {
   return svgRoot({ w: 286, h, ariaLabel, body })
     .replace(` viewBox="0 0 286 ${h}"`, '')
-    .replace('class="lumi-chart"', `class="lumi-chart" style="display:block;width:100%;${full ? '' : 'max-width:286px;'}height:${h}px;margin:0 auto;overflow:visible;"`);
+    .replace('class="lumi-chart"', `class="lumi-chart" style="display:block;width:100%;height:${h}px;margin:0 auto;overflow:visible;"`);
 }
 
 /** Cell `col` of `cols` with a fixed gap. `line` = drawn inside by half a pixel. Texts inside use x="50%". */
@@ -671,7 +670,7 @@ export function needCells({ filled, total, ariaLabel } = {}) {
       texts: '<text x="50%" y="23" text-anchor="middle" font-size="13" font-weight="600" '
         + `fill="var(--v2-ink-on-accent)">${esc(cell.label)}</text>` });
   }).join('');
-  return cellSvg(36, ariaLabel, body, { full: true });
+  return cellSvg(36, ariaLabel, body);
 }
 
 /**
