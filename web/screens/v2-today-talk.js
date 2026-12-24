@@ -970,7 +970,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         mounted.toNext.addEventListener('click', () => { if (turn === revision && opened) advance('shuffle'); });
         active.appendChild(mounted.toNext);
       }
-      if (state.step === 'shuffle') shuffleStep();
+      if (state.step === 'shuffle') {
+        shuffleStep();
+        // The page offers another tool again once the tool is left, by its answer or past it.
+        tool.talk?.offer({ parent: active, stale: () => turn !== revision, pick: () => advance('tool') });
+      }
       if (state.step === 'pick') pickStep(current, turn);
       if (state.step === 'read') {
         const done = button(t('v2talk.showResult'), () => advance('result'), 'btn btn--primary v2-talk__done'); done.hidden = true;

@@ -151,6 +151,8 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
   let id = first;
   let words = pack[id];
   const choose = next => { id = next; words = pack[next]; };
+  // True from a change of tool until its answer is seen: the chosen tool starts fresh, as on the page.
+  let changed = false;
   // The other tools of the page's list: no die, and no pendulum on a day it has no answer.
   const others = () => P1_CYCLE.filter(name => name !== 'dice' && name !== id && (name !== 'pendulum' || verdict === 'good' || verdict === 'care'));
   const j = (kind, word) => josa(pack.josa, kind, word);
@@ -252,7 +254,7 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
   const stored = () => {
     const record = read();
     // What was last opened today is the tool on screen, also after coming back.
-    if (record?.opened === true && record.id !== 'dice' && P1_CYCLE.includes(record.id)) choose(record.id);
+    if (!changed && record?.opened === true && record.id !== 'dice' && P1_CYCLE.includes(record.id)) choose(record.id);
     return record?.id === id && record.opened === true ? outcome(record.picks) : null;
   };
 
@@ -283,6 +285,18 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
     parent.appendChild(style);
   };
 
+  // "Change to another tool", as the page draws it: it opens the list, a name starts that tool.
+  function offer({ parent, stale, pick }) {
+    if (!others().length) return;
+    const box = el('div', 'v2-talk__todo');
+    const list = add(el('div', 'v2-talk__row'), ...others().map(name => press('btn btn--line', pack[name].name, () => {
+      if (stale()) return;
+      choose(name); changed = true; pick();
+    })));
+    const open = press('btn btn--line v2-talk__tool-other', pack.other, () => { box.removeChild(open); box.appendChild(list); follow(box); });
+    parent.appendChild(add(box, open));
+  }
+
   /**
    * The questions, the tool and its answer, inside the talk's active part.
    * ctx: parent, say(text) = Yeona's bubble, art(topic) = the talk's line picture, stale(), done(), skip(),
@@ -305,24 +319,18 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
       lines.forEach(say);
       ask(press('btn btn--primary v2-talk__tool-see', pack.see, () => {
         if (ctx.stale()) return;
-        write(id, picks); me(pack.see);
+        write(id, picks); changed = false; me(pack.see);
         parent.appendChild(card(outcome(picks)));
         follow(next());
         switcher();
       }));
     };
-    // "Change to another tool" under the answer, as the page draws it: it opens the list, a name starts that tool.
     function switcher() {
-      if (!others().length) return;
-      const box = el('div', 'v2-talk__todo');
-      const list = add(el('div', 'v2-talk__row'), ...others().map(name => press('btn btn--line', pack[name].name, () => {
-        if (ctx.stale()) return;
-        choose(name); asked = []; host = null;
+      offer({ parent, stale: ctx.stale, pick: () => {
+        asked = []; host = null;
         [...parent.children].forEach(node => parent.removeChild(node));
         styled(parent); say(words.say); talks[id]();
-      })));
-      const open = press('btn btn--line v2-talk__tool-other', pack.other, () => { box.removeChild(open); box.appendChild(list); follow(box); });
-      parent.appendChild(add(box, open));
+      } });
     }
     // Picture tiles, the same tiles the topic question uses.
     const tiles = (items, pick, className = '') => {
@@ -539,7 +547,7 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
     }
 
     // Already seen today: the answer first.
-    const seen = stored();
+    const seen = changed ? null : stored();
     if (seen) { say(pack.again); parent.appendChild(card(seen)); next(); switcher(); return; }
     talks[id]();
   }
@@ -553,6 +561,7 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
     talk: {
       opened: () => stored() !== null,
       live,
+      offer,
       past(parent) {
         const result = stored();
         if (!result) return;

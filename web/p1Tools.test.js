@@ -216,3 +216,39 @@ test('the flag is off by default; off, the tool is the one it was', async () => 
   await env({ v2P1Tools: false });
   for (const when of Object.values(days)) assert.equal(toolOf(await open(person, when)), undefined);
 });
+
+for (const way of ['skipped', 'answered']) {
+  test(`another tool is offered after the tool is ${way}, and it starts from its own question`, async ctx => {
+    await env();
+    const when = days.coin;
+    const stamp = stampFor(person);
+    const root = await open(person, when);
+    if (way === 'answered') {
+      await PICKS.coin(root);
+      await use(ctx, root);
+      button(root, pack.see).click();
+      button(root, '카드를 고르러 갈게요.').click();
+    } else {
+      tiles(root)[0].click();
+      button(root, '이건 넘어갈게요.').click();
+    }
+    await settle();
+    assert.equal(talk(root).getAttribute('data-talk-step'), 'shuffle');
+    const before = readAction('today', when, null, stamp);
+    button(root, pack.other).click();
+    assert.ok(!button(root, pack.coin.name), 'not the tool just left');
+    button(root, pack.scratch.name).click();
+    await settle();
+    assert.equal(talk(root).getAttribute('data-talk-step'), 'tool');
+    assert.equal(all(root, 'v2-talk__result').length, 0);
+    assert.ok(talk(root).textContent.includes(pack.scratch.say));
+    const after = readAction('today', when, null, stamp);
+    assert.deepEqual([after.tool, after.picks, after.selection], [before.tool, before.picks, before.selection]);
+    tiles(root)[0].click();
+    button(root, '이건 넘어갈게요.').click();
+    await settle();
+    assert.equal(talk(root).getAttribute('data-talk-step'), 'shuffle');
+    assert.equal(all(root, 'v2-talk__result').length, 0, 'the tool passed is not answered by the earlier one');
+    assert.deepEqual(readAction('today', when, null, stamp).tool, before.tool);
+  });
+}
