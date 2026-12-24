@@ -158,3 +158,15 @@ test('every day basis draws its chart and the needed energy', async () => {
     assert.equal(charts[1], 'need', date);
   }
 });
+
+test('read again shows the kept threads and the question, also after reload', async () => {
+  const { paired } = await openResult('2026-12-26', 'boss');
+  const open = () => mountCoworkerTalk({ body: new Node('div'), person, when: '2026-12-26', pairId: 'a|b', paired,
+    labels: { me: '나', them: '준호' }, pack: full, frame });
+  const root = open();
+  press(root, 'again');
+  for (const screen of [root, open()]) {
+    assert.ok(walk(screen).some(node => String(node.className).includes('talk-weave--result')), 'tied threads');
+    assert.ok(act(screen, 'ok'), 'slider of the new worry');
+  }
+});

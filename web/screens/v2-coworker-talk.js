@@ -277,7 +277,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
 
     // The thread, the two of them, and the answer. The threads do not move here.
     const art = text('', 'talk-coworker__top', 'div');
-    const board = tied(tie, 'talk-knot'); board.className += ' talk-weave--result';
+    const board = keptThreads(tie);
     const scene = text('', 'talk-res__scene', 'div'); scene.setAttribute('data-talk-block', 'answer');
     const faces = text('', 'talk-coworker__faces', 'span');
     // They smile when both hold half or more, unless the day's answer says to take care.
@@ -318,6 +318,12 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
     return { controls: true, node: card };
   }
 
+  /** The day's tied threads as the result draws them; "read again" shows the same. */
+  function keptThreads(tie) {
+    const board = tied(tie, 'talk-knot'); board.className += ' talk-weave--result';
+    return board;
+  }
+
   const level = value => copy(`diff.${value}`);
   const play = {
     id: 'coworker', title: copy('title'), tag: copy('tag'), asked: copy('asked'), skipReply: '', worry: 'diff',
@@ -330,7 +336,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
         ends: [0, 1, 2].map(i => copy(`diff.end.${i}`)), valueText: level, ok: copy('diff.ok'),
         say: level, reply: value => copy(`diff.reply.${diffBand(value)}`) },
     ],
-    tool: { values: TIES, question: copy('tool.question'), auto: () => AUTO_TIE, mount, picked },
+    tool: { values: TIES, question: copy('tool.question'), auto: () => AUTO_TIE, mount, picked, art: keptThreads },
     result: paired && labels ? result : undefined,
   };
   const root = mountTalk({ body, play, frame, when, self, face: pairId === null ? 'work' : 'couple', pairId, onBack });
