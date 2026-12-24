@@ -44,7 +44,7 @@ export function createRevealGate(deps) {
   const onGone = typeof deps.onGone === 'function' ? deps.onGone : () => {};
   const onNet = typeof deps.onNet === 'function' ? deps.onNet : () => {};
   const onPickLost = typeof deps.onPickLost === 'function' ? deps.onPickLost : () => {};
-  const timer = deps.timer ||{ set: (f, ms) => setTimeout(f, ms), clear: (id) => clearTimeout(id) };
+  const timer = deps.timer || { set: (f, ms) => setTimeout(f, ms), clear: (id) => clearTimeout(id) };
   const memoryKey = `${roomId}|${meId}`;
 
   /* 방 꼴의 복사본 — 호출부 객체를 건드리지 않는다. picked 키가 없으면 복사본에도 없다(키 부재 = unknown). */
