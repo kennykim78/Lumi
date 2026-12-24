@@ -62,16 +62,19 @@ function frame(titleKey, backHash, draw) {
   const load = () => {
     root.ready = Promise.all([loadKeepPack(), loadV2Pack('tarot', 'ko')]).then(([pack, tarot]) => {
       screen.textContent = '';
+      const bar = node('div', 'v2-talk__bar');
+      const back = press(t('v2steps.back'), 'p3-back', () => backTo(backHash));
+      const chat = node('div', 'v2-talk__chat');
       if (!pack || !tarot) {
-        screen.appendChild(press(t('common.retry'), 'btn btn--line', load));
+        back.setAttribute('aria-label', t('common.back'));
+        bar.appendChild(back);
+        chat.append(node('p', 'v2-talk__fine', t('boot.loadFailed')), press(t('common.retry'), 'btn btn--line', load));
+        screen.append(bar, chat);
         return;
       }
       const copy = words(pack);
-      const bar = node('div', 'v2-talk__bar');
-      const back = press(t('v2steps.back'), 'p3-back', () => backTo(backHash));
       back.setAttribute('aria-label', copy('back'));
       bar.append(back, node('h2', 'v2-talk__title', copy(titleKey)));
-      const chat = node('div', 'v2-talk__chat');
       screen.append(bar, chat);
       return draw(chat, copy, tarot);
     });
@@ -427,7 +430,7 @@ function drawWeek(chat, copy, tarot, talk, when) {
 /** #/v2/week: what was picked over the last seven days, counted and nothing more. */
 export function renderKeepWeek(when) {
   return frame('cards.week', CARDS_HASH, (chat, copy, tarot) => loadTalkPack('ko').then(talk => {
-    if (!talk) { chat.appendChild(press(t('common.retry'), 'btn btn--line', () => location.reload())); return; }
+    if (!talk) { chat.append(node('p', 'v2-talk__fine', t('boot.loadFailed')), press(t('common.retry'), 'btn btn--line', () => location.reload())); return; }
     drawWeek(chat, copy, tarot, talk, when);
   }));
 }
