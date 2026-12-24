@@ -180,3 +180,39 @@ test('no read again button; a record saved while reading again opens the result'
   assert.equal(act(root, 'ok'), undefined, 'no slider');
   assert.equal(act(root, 'again'), undefined, 'no reread button');
 });
+
+test('a talk file that never answers ends the load at the shared time limit, and a later load succeeds', async context => {
+  const { loadCoworkerTalkPack } = await import('./screens/v2-coworker-talk.js');
+  const { loadFriendTalkPack, _resetV2Cache, V2_PACK_TIMEOUT_MS } = await import('./v2Pack.js');
+  const real = globalThis.fetch;
+  context.after(() => { globalThis.fetch = real; _resetV2Cache(); });
+  let hung = '';
+  globalThis.fetch = url => String(url).includes(`/${hung}.json`) ? new Promise(() => {})
+    : Promise.resolve({ ok: true, json: async () => disk(`content/ko/_talk/${String(url).split('/').pop()}`) });
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const settle = async promise => {
+    let value = 'loading';
+    promise.then(done => { value = done; });
+    const turn = () => new Promise(done => setImmediate(done));
+    await turn();
+    context.mock.timers.tick(V2_PACK_TIMEOUT_MS);
+    await turn();
+    return value;
+  };
+  for (const name of ['coworker-talk', 'friend-talk', 'friend-result']) {
+    _resetV2Cache(); hung = name;
+    const first = await settle(loadCoworkerTalkPack());
+    assert.notEqual(first, 'loading', name);
+    // Without its own words there is no chat; the friend files only feed the chart lines.
+    assert.equal(first === null, name === 'coworker-talk', name);
+    hung = '';
+    const later = await settle(loadCoworkerTalkPack());
+    assert.deepEqual(later, { ...full }, name);
+  }
+  for (const name of ['friend-talk', 'friend-result']) {
+    _resetV2Cache(); hung = name;
+    assert.notEqual(await settle(loadFriendTalkPack('ko')), 'loading', name);
+    hung = '';
+    assert.ok((await settle(loadFriendTalkPack('ko')))['why.same'], name);
+  }
+});
