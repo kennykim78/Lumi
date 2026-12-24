@@ -13,3 +13,11 @@ test('the waiting room flame centre colour is in tokens.css with the approved va
   assert.ok(approved);
   assert.equal(value(read('public/assets/tokens.css'), '--wood'), approved);
 });
+
+// approved frames 167/168 (2026-12-22_mock-group.html): `.tag{color:var(--party-ink)}`, the head count.
+test('the waiting room head count colour is in tokens.css with the approved value', () => {
+  assert.ok(read('web/screens/join-waiting.js').includes('color: var(--party-ink)'), 'the count is observed');
+  const approved = value(read('public/assets/play-tokens.css'), '--party-ink');
+  assert.ok(approved);
+  assert.equal(value(read('public/assets/tokens.css'), '--party-ink'), approved);
+});
