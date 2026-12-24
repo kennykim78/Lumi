@@ -810,36 +810,6 @@
         ]
       ]
     },
-    "web/screens/v2-today-talk.js": {
-      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
-      "after": "4be3e00f7fbdd1a9471b7605f452b47a4df39c759036193c0d4348eff26bdecd",
-      "reverse": [
-        [
-          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
-          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
-        ],
-        [
-          ".v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; }\n/* The die rocks before and after the throw (every tool moves); face-down cards lift while they wait. */\n  .v2-talk__tool .rc41-tool-surface .rc41-die { animation:art-rock 4s ease-in-out infinite; }\n  .v2-talk .rc41-pick[aria-pressed=\"false\"] .v2-step__back { animation:art-lift 3.6s ease-in-out infinite; }\n",
-          ".v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; }\n/* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */\n  .v2-talk__tool:not([inert]) .rc41-tool-surface:not(:disabled) .rc41-die { animation:art-rock 4s ease-in-out infinite; }\n  .v2-talk .rc41-pick[aria-pressed=\"false\"] .v2-step__back { animation:art-lift 3.6s ease-in-out infinite; }\n"
-        ],
-        [
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
-        ],
-        [
-          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
-          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
-        ],
-        [
-          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
-          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
-        ],
-        [
-          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
-          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
-        ]
-      ]
-    },
     "public/assets/play-gauge.css": {
       "before": "cd1bb24424de6102459bb1ee8d4e894baf42be3406f10ebeb004340fb1a90b53",
       "after": "8d29cbe2388a78cc83a0f3923da40c460dd1f1fab3f9b215ab37ae02efd0281a",
@@ -1065,6 +1035,32 @@
         [
           "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n",
           "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
+      "after": "f6e84a713cc5f2267fcb3bf53d2c3d546e2d537b46c8d813b81d32bf695d5650",
+      "reverse": [
+        [
+          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
+          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+        ],
+        [
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
+        ],
+        [
+          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
+          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
+        ],
+        [
+          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
+          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
+        ],
+        [
+          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
+          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
         ]
       ]
     }
