@@ -241,24 +241,32 @@ test('frame 58: the doubted one, between the best fit and the neighbour', () => 
   assert.deepEqual(painted(unknown, 0, { doubt: 2 }).rows, painted(unknown, 0).rows, 'no birthday, no row');
 });
 
-test('frame 166: the top pair of the board and the group line replace the rows of one seat', () => {
+test('frame 118: the farthest one takes the place of the neighbour, with the gauge note', () => {
+  const plain = painted(people(4), 0), { ending } = plain;
+  const s = painted(people(4), 0, { far: { seats: [2], text: 'FAR' } });
+  const word = pack.buckets.sentence.items.find(i => i.key === `close.${ending.relations[0][2]}`).text;
+  assert.deepEqual(s.rows[1], [`가장 멀리 꽂은 ${NAMES[2]} 님`, word, 'FAR']);
+  assert.equal(s.rows.length, plain.rows.length);
+  assert.deepEqual(painted(people(4), 0, { far: { seats: [], text: 'FAR' } }).rows, plain.rows, 'nobody was farthest');
+});
+
+test('frame 166: the top pair of the board replaces the rows of one seat', () => {
   for (const count of [2, 3, 4]) {
     const { ending: { people: seen } } = painted(people(count), 0);
     // The top pair is the one that is best for both.
     const pairs = seen.flatMap(p => (p.best && seen[p.best.seat].best.seat === p.seat && p.seat < p.best.seat ? [[p.seat, p.best.seat]] : []));
     const [pair] = pairs, [a, b] = pair;
-    const s = painted(people(count), 0, { pair, line: 'GROUP' });
-    assert.equal(s.rows.length, 2);
+    const s = painted(people(count), 0, { pair });
+    assert.equal(s.rows.length, 1);
     assert.equal(s.rows[0][0], '가장 잘 맞는 두 분');
     assert.ok(s.rows[0][1].includes(NAMES[a]) && s.rows[0][1].includes(NAMES[b]), s.rows[0][1]);
     const { kind } = seen[a].best;
     if (kind === 'toMe') assert.equal(s.rows[0][1], `${NAMES[b]} 님이 ${NAMES[a]} 님에게 힘을 보태 줘요`);
     if (kind === 'fromMe') assert.equal(s.rows[0][1], `${NAMES[a]} 님이 ${NAMES[b]} 님에게 힘을 보태 줘요`);
     if (/Me$/.test(kind)) assert.deepEqual(painted(people(count), 0, { pair: [b, a] }).rows[0], s.rows[0], 'who gives does not depend on the order');
-    assert.deepEqual(s.rows[1], ['우리 모임', 'GROUP']);
   }
   const lone = painted(people(3, [1, 2]), 0);
-  assert.deepEqual(painted(people(3, [1, 2]), 0, { pair: [0, 1], line: 'GROUP' }).rows, lone.rows, 'nobody to pair: the usual rows');
+  assert.deepEqual(painted(people(3, [1, 2]), 0, { pair: [0, 1] }).rows, lone.rows, 'nobody to pair: the usual rows');
 });
 
 /* Words drawn in the approved mockup that the plain-copy word list also catches. Nothing else may hit. */
