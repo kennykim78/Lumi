@@ -409,7 +409,9 @@ test('a tie for closest: the summary names the same player as the compatibility'
   }
   for (let i = 0; i < 6 && !s.button('이제 궁합을 볼게요!'); i++) s.next();
   s.tap('이제 궁합을 볼게요!');
-  assert.match(s.body(), /현우 님/);
+  assert.equal(s.heading(), '눈금도 궁합도 현우 님!');
+  assert.match(s.body(), /지우 님 마음을 가장 잘 알아요/); // frame 117
+  assert.doesNotMatch(s.body(), /현우 님이 지우 님 마음을/);
   s.tap('다음 장을 볼게요');
   assert.equal(s.heading(), '지우 님 마음은\n현우 님이 잘 알아요');
 });

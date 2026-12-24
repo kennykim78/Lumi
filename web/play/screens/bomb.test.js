@@ -49,7 +49,7 @@ function open(t, { count = 4, ...options } = {}) {
   const doc = fakeDoc(), host = doc.createElement('div'), exits = [], backs = [], log = [];
   const shell = mountShell({ host, doc, backLabel: '뒤로 가기', onExit: () => exits.push(1) });
   const effects = { tick: phase => log.push(`tick:${phase}`), bang: () => log.push('bang'), stop: () => log.push('stop'), setMuted: m => log.push(`muted:${m}`) };
-  openBomb({
+  const game = openBomb({
     shell, doc, pack, penaltyPack, players: NAMES.slice(0, count).map(name => ({ name })),
     random: () => R_END, now: () => clock, effects, storage: memory(), seed: 7,
     onBack: () => backs.push(1),
@@ -65,7 +65,7 @@ function open(t, { count = 4, ...options } = {}) {
   /** Moves the clock and the timers together. */
   const pass = ms => { for (let left = ms; left > 0; left -= 100) { clock += Math.min(100, left); t.mock.timers.tick(Math.min(100, left)); } };
   return {
-    shell, doc, exits, backs, log, cls, text, button, tap, pass, buttons,
+    game, shell, doc, exits, backs, log, cls, text, button, tap, pass, buttons,
     heading: () => root().querySelector('h3')?.textContent,
     title: () => root().querySelector('h2').textContent,
     back: () => cls('back')[0].click(),
@@ -160,6 +160,7 @@ test('frames 21-24: holder, question, the others, and the three paces of the dem
   assert.equal(s.cls('ask')[0].textContent, '누구에게 넘길까요?');
   const question = s.heading();
   assert.ok(Object.values(pack.buckets).some(b => b.items.some(i => i.text.replace(/\.$/, '') === question)));
+  assert.ok(!question.endsWith('.'));
   assert.equal(s.phase(), 'pc-slow');
   assert.equal(s.word(), '째깍… 째깍…');
   s.pass(6000);
@@ -487,4 +488,20 @@ test('opened with the sound off: it stays off, and a change is reported', t => {
   assert.deepEqual(s.log, ['muted:true']);
   s.tap('소리와 떨림 켜기');
   assert.deepEqual(told, [false]);
+});
+
+test('the close-friend switch changed after Back: the paused question is not offered again', t => {
+  const closePack = JSON.parse(read('../../../content/ko/_play/bomb.close.json'));
+  const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
+  const s = open(t, { flags: { v2PlayClose: true }, closePack, close: true, parts });
+  const toggle = () => s.shell.root.all(n => n.attrs.role === 'switch')[0];
+  begin(s);
+  s.back();
+  assert.ok(s.button('하던 놀이를 이어서 할게요'));
+  toggle().click();
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
+  // Opened again from the list: the same game, with the switch still off and still no offer.
+  assert.equal(s.game.reopen(), true);
+  assert.equal(toggle().getAttribute('aria-checked'), 'false');
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });

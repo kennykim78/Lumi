@@ -149,6 +149,8 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   let round = null, question = '', burnt = 0, since = null, lastTick = 0;
   /* resume: the screen Back left, offered on frame 20; penalty: the one drawn this round. */
   let resume = null, penalty = '', over = false;
+  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */
+  let dropped = false;
 
   useSheet('play-bomb.css', doc);
   keepAwake(shell, doc);
@@ -187,10 +189,15 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         body.className = 'body body--mid';
         const art = labelled(drawn('div', 'art bm-intro', bombArt(200, 189)), t('art.bomb'));
         add(body, art, head(t('start.head')));
+        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); }) : null;
         if (canClose) {
           const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));
           const knob = el('span');
-          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });
+          const toggle = button(screen, 'togb', '', () => {
+            closeOn = !closeOn;
+            paintToggle();
+            if (resume) { resume = null; dropped = true; again?.remove(); }
+          });
           const paintToggle = () => {
             knob.className = closeOn ? 'tog on' : 'tog';
             toggle.setAttribute('aria-checked', String(closeOn));
@@ -208,7 +215,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
           sound.textContent = t(muted ? 'sound.on' : 'sound.off');
         });
         add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),
-          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);
+          ...(again ? [again] : []), sound);
       },
     });
   }
@@ -464,10 +471,10 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   }
 
   /* From outside and from "once more" it is a new game. */
-  function fresh() { resume = null; showStart(); }
+  function fresh() { resume = null; dropped = false; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if ((!resume && !dropped) || over) return false;
     showStart();
     return true;
   }
