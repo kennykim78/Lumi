@@ -457,7 +457,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     // Charts (mock 2026-12-23-2200_result-friend; other days: result-replan-1223.md table 3-0).
     const arrows = arrowChart();
     const day = basis === 'monthYear' ? arrows : basisChart(basis);
-    for (const chart of [day, needChart(), stairChart()]) if (chart) result.appendChild(chart);
+    const charts = [day, needChart(), stairChart()].filter(Boolean);
+    result.append(...charts);
     // The rest of the reading, folded under one title.
     const rest = text('', 'v2-friend-talk__body', 'div');
     if (arrows && basis !== 'monthYear') rest.appendChild(arrows);
@@ -490,9 +491,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     kept.appendChild(line);
     kept.appendChild(text(copy(model.faceWhy), 'v2-friend-talk__note'));
     // The first reason names the day's basis, so it has one sentence per basis.
-    // Without a score there is no score to leave unchanged.
+    // Without a score or without any graph (folded arrows count) there is nothing to leave unchanged.
     // A day whose chart was not drawn (the wheels need the friend's name) does not say it comes first.
-    const why = [['v2talk.why', basis === 'elements' && !day ? '' : `why.first.${basis}`], ['v2talk.unchanged', score.value === null ? '' : 'why.same']].filter(([, key]) => pack[key]);
+    const graph = charts.length > 0 || arrows !== null;
+    const why = [['v2talk.why', basis === 'elements' && !day ? '' : `why.first.${basis}`], ['v2talk.unchanged', score.value === null || !graph ? '' : 'why.same']].filter(([, key]) => pack[key]);
     if (why.length) {
       const reasons = text('', 'v2-friend-talk__why', 'div'); reasons.setAttribute('data-friend-block', 'why');
       for (const [label, key] of why) {
