@@ -12,6 +12,7 @@ import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { equal, icon, party, spotlight } from '../art/mind.js';
 import { answerPictures } from './mind-picks.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
+import { carry } from './paused.js';
 import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
@@ -72,7 +73,7 @@ const CROSS = mark('M13 13l22 22M35 13 13 35', 'mascot-moon-ink');
  * @param {object} [options.storage] for the seen list; the phone's by default
  */
 export function openMind({ shell, pack, close = null, parts, players, order = null, flags = {}, mood = null,
-  ending = {}, onBack = null, onDecide = null, onOtherGame, random = Math.random, storage, doc = document }) {
+  ending = {}, earlier = null, onBack = null, onDecide = null, onOtherGame, random = Math.random, storage, doc = document }) {
   if (players.length < PLAYERS.min || players.length > PLAYERS.max) throw new RangeError('play mind: 2 to 8 players');
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -121,6 +122,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     return node;
   };
   let resume = null, over = false;
+  const held = carry(earlier, () => (resume && !over ? () => (dropClose() ? showStart() : resume()) : null));
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = null, paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -147,8 +149,9 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   /* Frames 145 and 146. */
   function showStart() {
+    if (held.moved()) return;
     dropClose();
-    const again = resume;
+    const again = held.paused();
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -176,6 +179,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     });
     drawn_ = pickForMood(draw, mood, players.length);
     over = false;
+    held.forget();
     state = createGame({
       players: seats,
       questions: drawn_.map(entry => ({ kind: entry.bucket, id: entry.n })),
@@ -528,11 +532,11 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   function fresh() { resume = null; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if (!held.paused()) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen };
+  return { showStart: fresh, reopen, handOff: held.handOff };
 }

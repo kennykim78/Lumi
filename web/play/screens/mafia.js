@@ -10,6 +10,7 @@ import { createLines } from '../lines.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
+import { carry } from './paused.js';
 import { receiveText, whoTag } from './handover.js';
 import { focusIfLost, HOLD_OPEN_MS, coverOnHide, onVisibility } from './hold.js';
 import { openSheet } from './sheet.js';
@@ -37,7 +38,7 @@ const cardArt = cardBack().replace('width="66" height="88"', 'width="178" height
  * @param {object} [options.ending] the shared ending (job A6), all optional: cards, pairTitle(seat),
  *   bondLine(seat, other), onNext(seat, done, back), paint(box, seat, redo, mark), as in bomb.js
  */
-export function openMafia({ shell, pack, parts, players, order = null, onBack = null, onOtherGame = null, ending = {},
+export function openMafia({ shell, pack, parts, players, order = null, onBack = null, onOtherGame = null, earlier = null, ending = {},
   random = Math.random, storage, seed, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -103,6 +104,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   };
 
   let resume = null, over = false;
+  const held = carry(earlier, () => (resume && !over ? resume : null));
   /** Back to the start page, which then offers this same screen again. */
   const leave = again => () => { resume = again; showStart(); };
 
@@ -123,7 +125,8 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
 
   /* Frames 30 and 31. */
   function showStart() {
-    const again = resume;
+    if (held.moved()) return;
+    const again = held.paused();
     shell.show({
       title: t('title'), tag: countTag(total), onBack,
       paint(body, foot, screen) {
@@ -158,6 +161,7 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
 
   function start() {
     over = false;
+    held.forget();
     state = createGame({ players: seats, onePhone: true }, random);
     draw = createDraw({ pack, buckets: QUESTIONS, ...(storage && { storage }), ...(seed !== undefined && { seed }) });
     lines = createLines({ game: pack.game, storage, seed });
@@ -358,11 +362,11 @@ export function openMafia({ shell, pack, parts, players, order = null, onBack = 
   function fresh() { resume = null; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if (!held.paused()) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen };
+  return { showStart: fresh, reopen, handOff: held.handOff };
 }

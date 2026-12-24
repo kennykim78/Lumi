@@ -81,16 +81,17 @@ export function playEntry({ slot, room, flags, onInvite }) {
     button.hidden = players().length < MIN_PLAYERS;
   }
 
-  /* The game board asks only once, so a failed load is asked for again here. One chain per button. */
+  /* The game board asks only once and reads the room no more, so a failed load is asked for again here,
+   * at the last interval until it loads or the button is gone. One chain per button. */
   function retry(button) {
     const chain = retrying.get(button) ?? { at: 0, waiting: false };
     retrying.set(button, chain);
-    if (chain.waiting || chain.at >= WORDS_RETRY_MS.length) return;
+    if (chain.waiting) return;
     chain.waiting = true;
     setTimeout(() => {
       chain.waiting = false;
       if (!disposed && button.isConnected) entry(button);
-    }, WORDS_RETRY_MS[chain.at++]);
+    }, WORDS_RETRY_MS[Math.min(chain.at++, WORDS_RETRY_MS.length - 1)]);
   }
 
   /** @param {HTMLElement[]} cover nodes hidden while the play is up */
@@ -232,7 +233,10 @@ export function playEntry({ slot, room, flags, onInvite }) {
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own, uses = []) => setup => {
       loadAllSheets(document); // asks again for one that failed
-      const keyOf = chosen => JSON.stringify([chosen.phones, chosen.order, ...uses.map(option => chosen[option])]);
+      // The ids in seat order: the same numbers can mean other people after someone joined or left.
+      const seating = (setup.order ?? people.map((_, i) => i)).map(i => people[i].id);
+      const present = JSON.stringify(people.map(person => person.id));
+      const keyOf = chosen => JSON.stringify([chosen.phones, seating, ...uses.map(option => chosen[option])]);
       const key = keyOf(setup);
       /* The game's own switch: its paused game stays its own under the lobby's new setting. */
       const onClose = on => {
@@ -248,7 +252,10 @@ export function playEntry({ slot, room, flags, onInvite }) {
         running = true;
         return;
       }
-      last?.game.discard?.();
+      // After a join or a leave a paused round stays on offer on the new start page, with its own people.
+      const earlier = last && last.present !== present ? last.game.handOff?.(() => game.showStart()) : null;
+      const carried = !!earlier?.();
+      if (!carried) last?.game.discard?.();
       // Fewer seats than people ("who plays"): the game and its ending know only them, in the order picked.
       const some = setup.order && setup.order.length < people.length ? setup.order : null;
       // Copies: a paused round keeps its own people when someone joins the room.
@@ -275,9 +282,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
       }
       game = openGame({
         shell: current, players: names, order, flags, ending,
-        onBack: lobby.showList, onOtherGame: lobby.showList, onClose, ...own(setup),
+        onBack: lobby.showList, onOtherGame: lobby.showList, onClose, earlier, ...own(setup),
       });
-      kept[openGame.name] = { key, game, sheet: gameSheetInUse(), close: uses.includes('close') && setup.close };
+      kept[openGame.name] = { key, present, game, sheet: gameSheetInUse(), close: (uses.includes('close') && setup.close) || (carried && last.close) };
       running = true;
     };
     const games = {};

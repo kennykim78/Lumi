@@ -8,6 +8,7 @@ import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { keepAwake } from './awake.js';
+import { carry } from './paused.js';
 import { focusIfLost } from './hold.js';
 import { isSpicyOptedOut } from '../../settingsStore.js';
 
@@ -133,7 +134,7 @@ function deviceEffects() {
  */
 export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
   ending = {}, onBack = null, onOtherGame, pace = PACE, random = Math.random,
-  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, onClose = null, doc = document }) {
+  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, onClose = null, earlier = null, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play bomb: no text "${key}"`);
@@ -152,6 +153,13 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   let round = null, question = '', burnt = 0, since = null, lastTick = 0;
   /* resume: the screen Back left, offered on frame 20; penalty: the one drawn this round. */
   let resume = null, penalty = '', over = false;
+  const held = carry(earlier, () => (resume && !over ? (quiet = muted) => {
+    if (closeOn && !canClose()) return showStart(); // opted out since it was paused
+    muted = quiet;
+    effects.setMuted(muted);
+    effects.unlock?.();
+    resume();
+  } : null));
   /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */
   let dropped = false;
 
@@ -186,6 +194,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
 
   /* Frame 20. */
   function showStart() {
+    if (held.moved()) return;
     if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }
     show(t('title'), {
       tag: countTag(), back: onBack,
@@ -193,9 +202,10 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         body.className = 'body body--mid';
         const art = labelled(drawn('div', 'art bm-intro', bombArt(200, 189)), t('art.bomb'));
         add(body, art, head(t('start.head')));
-        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => {
+        const earlierOrOwn = held.paused();
+        const again = parts && earlierOrOwn ? button(screen, 'quiet', lobbyText(parts)('resume'), () => {
           if (closeOn && !canClose()) return showStart(); // opted out since this page was drawn
-          effects.unlock?.(); resume();
+          earlierOrOwn(muted);
         }) : null;
         if (canClose()) {
           const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));
@@ -204,7 +214,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
             closeOn = !closeOn;
             paintToggle();
             onClose?.(closeOn);
-            if (resume) { resume = null; dropped = true; again?.remove(); }
+            if (held.paused()) { resume = null; dropped = true; held.forget(); again?.remove(); }
           });
           const paintToggle = () => {
             knob.className = closeOn ? 'tog on' : 'tog';
@@ -246,6 +256,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
     resume = null;
     penalty = '';
     over = false;
+    held.forget();
     effects.unlock?.();
     round = createRound({ players: seats, starter: seats[0], pace }, random);
     burnt = 0;
@@ -364,6 +375,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
           draw.mark(item);
           penalty = item.text;
           const said = showPenalty();
+          shell.repainted?.(); // the results button now lies under part of this one
           said.setAttribute('tabindex', '-1'); // the pressed button is gone: move to the text so it is read out
           focusIfLost(doc, said);
         });
@@ -483,11 +495,11 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   function fresh() { resume = null; dropped = false; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if ((!resume && !dropped) || over) return false;
+    if (!held.paused() && (!dropped || over)) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen };
+  return { showStart: fresh, reopen, handOff: held.handOff };
 }

@@ -9,6 +9,7 @@ import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
 import { icon, spotlight, torn } from '../art/mind.js';
 import { wheelArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
+import { carry } from './paused.js';
 import { receiveText, saysConsonant } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
@@ -34,7 +35,7 @@ export const cardName = card => card.text.replace(/\.$/, '');
  *   onNext(index, showSummary, showAgain) shows the compatibility cards; paint(box, index, redo).
  * @param {() => void} [options.onBack] back on frame 157; without it the shell closes
  */
-export function openTogether({ shell, pack, words, parts, players, order = null, ending = {},
+export function openTogether({ shell, pack, words, parts, players, order = null, ending = {}, earlier = null,
   onBack = null, random = Math.random, storage, doc = document }) {
   const t = lobbyText(words);
   const part = lobbyText(parts);
@@ -90,6 +91,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   };
   const countTag = () => shell.countTag(players.length, t('count', { n: players.length }));
   let resume = null, over = false;
+  const held = carry(earlier, () => (resume && !over ? resume : null));
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = countTag(), paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -105,7 +107,8 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   const faceSpan = (seat, width) => drawn('span', '', face(faceName(seat), { width }));
 
   function showStart() {
-    const again = resume;
+    if (held.moved()) return;
+    const again = held.paused();
     show({
       back: onBack,
       paint(body, foot, screen) {
@@ -123,6 +126,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         });
         add(foot, button(screen, 'btn', t('start.button'), () => {
           over = false;
+          held.forget();
           state = createGame({ players: seats, bank: freshBank(), pair }, random);
           hand(waiting(state)[0], showPick);
         }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
@@ -372,11 +376,11 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
   function fresh() { resume = null; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if (!held.paused()) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen };
+  return { showStart: fresh, reopen, handOff: held.handOff };
 }

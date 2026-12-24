@@ -10,6 +10,7 @@ import { createDraw } from '../draw.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
+import { carry } from './paused.js';
 import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
@@ -158,7 +159,7 @@ const pairArt = (a, b, agree) => svg(280, 150,
  * @param {() => void} [options.onDecide] opens the together game from frame 118; without it onOtherGame is offered
  */
 export function openGauge({ shell, pack, parts, players, order = null, flags = {}, ending = {},
-  onBack = null, onDecide = null, onOtherGame, random = Math.random, storage, seed, doc = document }) {
+  onBack = null, onDecide = null, onOtherGame, earlier = null, random = Math.random, storage, seed, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play gauge: no text "${key}"`);
@@ -195,6 +196,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     return node;
   };
   let resume = null, over = false;
+  const held = carry(earlier, () => (resume && !over ? resume : null));
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = null, night = false, paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -211,7 +213,8 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   const others = () => seats.filter(seat => seat !== currentTurn(state).main);
 
   function showStart() {
-    const again = resume;
+    if (held.moved()) return;
+    const again = held.paused();
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -226,6 +229,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
         add(foot, button(screen, 'btn', t('start.button'), () => {
           deal = dealScales(pack, turnCount(seats.length), { flags, storage, seed });
           over = false;
+          held.forget();
           state = createGame({ players: seats, scales: deal.scales }, random);
           showHide();
         }), ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
@@ -637,11 +641,11 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   function fresh() { resume = null; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if (!held.paused()) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen };
+  return { showStart: fresh, reopen, handOff: held.handOff };
 }

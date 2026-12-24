@@ -269,6 +269,8 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
   const entry = holdBack(win, () => { stepBack(); return !disposed; });
   return {
     root, show, cover, dispose, exit, countTag,
+    /** A screen swapped its buttons in place: a second tap on the same spot is as stray as on a new screen. */
+    repainted() { screenNo++; },
     later: session.later, every: session.every, onCleanup: session.onCleanup,
     get current() { return current; },
     get disposed() { return disposed; },

@@ -109,8 +109,12 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     showDeck({ cards: cardsOf(seat), at: 0, title: t('person.title', { name: people[seat].name }), seat, first: showPick });
   }
 
+  /* The card on screen last, so that Back from the pair's overview returns to it. */
+  let shown = null;
+
   /* Frames 12-15 and 18: one picture and one sentence per card. */
   function showDeck(deck) {
+    shown = deck;
     const { cards, at, title, seat, first, before = 0, done } = deck;
     const last = at === cards.length - 1;
     const back = at > 0 ? () => showDeck({ ...deck, at: at - 1 }) : first;
@@ -268,7 +272,7 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
   }
 
   function showSum(seat) {
-    const back = pair ? () => start() : showPick;
+    const back = !pair ? showPick : () => (shown ? showDeck(shown) : start());
     shell.show({
       title: t('sum.title'), tag: tag(), onBack: back,
       paint(body, foot) {
