@@ -8844,7 +8844,9 @@ function renderBirthLater() {
   host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).
   getMinAge(getCountry()).then((minAge) => {
     // replace: back from today returns to where the form was opened, not to the finished form.
-    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {
+    // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).
+    const saved = () => { if (window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };
+    const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {
       prefill,
       copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },
       onYoung: () => young(),
@@ -9741,6 +9743,10 @@ export async function boot() {
       window.history.back();
     }
     window.addEventListener('hashchange', () => { hasMovedInApp = true; });
+    // Marked on the history entry itself, so it survives a reload of the birth form (read by renderBirthLater).
+    window.addEventListener('hashchange', (e) => {
+      if (location.hash === '#/birth' && /#\/today(\?|$)/.test(e.oldURL)) window.history.replaceState({ ...window.history.state, birthFromToday: true }, '');
+    });
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
     pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only
