@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeToolMotion } from './0560-tool-motion.mjs';
 
 export const motionHash = source => createHash('sha256').update(source).digest('hex');
 export const chartMotionLayer = JSON.parse(readFileSync(new URL('./fixtures/0559-chart-motion.json', import.meta.url), 'utf8'));
@@ -24,6 +25,7 @@ function reverseTree(value, now, old) {
 }
 
 export function beforeChartMotion(file, source) {
+  source = beforeToolMotion(file, source); // 0560 (newer layer) is reversed first.
   const row = chartMotionLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {

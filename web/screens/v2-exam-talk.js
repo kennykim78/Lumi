@@ -1,7 +1,7 @@
 // Exam chat with the pencil roll, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
 import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
-import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK } from '../ui/talkQuestions.js';
+import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
 import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
@@ -47,10 +47,11 @@ function rollPose(ms, { target, travel, direction, edge }) {
 
 // Vertical sizes are in em (16px = 1em) so the pencil grows with large text and the label stays on its body.
 // The pencil and the desk are mixed from existing tokens; no new colours.
-const STYLES = `${ART_ROCK}
+const STYLES = `${ART_ROCK}${ART_LIFT}
 .talk-pencil { ${TALK_WOOD} --talk-body:var(--talk-obj-pencil); --talk-body-light:var(--talk-obj-pencil-light); --talk-body-dark:var(--talk-obj-pencil-dark); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--talk-obj-metal); --talk-lead:var(--talk-obj-lead); --talk-tip:var(--talk-obj-tip); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }
 .talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }
 .talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, var(--talk-obj-desk) 0 40px, var(--talk-obj-desk-line) 40px 41px); }
+@media (prefers-reduced-motion:no-preference) { .talk-pencil__stage[data-wait] .talk-pencil__roller { animation:art-lift 3.6s ease-in-out infinite; } }
 .talk-pencil__roller { position:absolute; top:1.125em; left:50%; width:0; height:14.125em; }
 .talk-pencil__shadow { position:absolute; top:.5em; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:13.125em; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }
 .talk-pencil__facet { position:absolute; top:0; height:14.125em; overflow:hidden; }
@@ -154,6 +155,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
   function mountPencil(parent, onPick) {
     const stage = styled(text('', 'talk-pencil talk-pencil__stage', 'div'));
     const { desk, draw } = pencilDesk();
+    stage.setAttribute('data-wait', '');   // the pencil and its shadow lift until it is rolled
     const tip = text(copy('tool.hint')); tip.setAttribute('aria-live', 'polite');
     const dirs = text('', 'talk-pencil__dirs', 'div');
     dirs.append(button(copy('tool.left'), () => roll(-1), 'left', 'btn btn--primary'),
@@ -170,6 +172,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
       // The pressed button goes away: keep keyboard focus on the status line while the pencil rolls.
       if (stage.contains?.(document.activeElement)) { tip.setAttribute('tabindex', '-1'); tip.focus({ preventScroll: true }); }
       dirs.remove(); skip.remove();
+      stage.removeAttribute?.('data-wait');
       const face = faceFor(direction);
       const target = (360 - faceOf(face) * 60) % 360 + 360 * direction;
       const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));

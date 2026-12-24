@@ -251,6 +251,12 @@ export const ART_ROCK = `
 @media (prefers-reduced-motion:no-preference) { .art-rock { animation:art-rock 4s ease-in-out infinite; } }
 `;
 
+// A tool that waits for a touch lifts 3px (confirmed motion, 12/24). Neighbours get their own delay.
+export const ART_LIFT = `
+@keyframes art-lift { 0%,100% { translate:0; } 50% { translate:0 -3px; } }
+@media (prefers-reduced-motion:no-preference) { .art-lift { animation:art-lift 3.6s ease-in-out infinite; } }
+`;
+
 // The eight rods as [x, y, height, tilt, fill, turn centre y].
 const RODS = [
   [22, 37, 72, -4, 'light'], [58, 34, 72, -1, 'light'], [115, 27, 78, 1.5, 'light'], [40, 29, 78, -2],
