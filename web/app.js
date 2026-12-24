@@ -2311,7 +2311,7 @@ const TODAY_RECIPE_DEFAULT = ['today', 'saju', 'numerology', 'zodiac', 'star', '
  * 불변 #5: 저장을 건드리지 않는다(표시·링크만). self 생일이 이미 저장돼 있을 때만 노출(없으면 null).
  * 하드코딩 0 — 라벨은 t(home.selfSaved)·t(home.editSelf), 구분자는 구조 문장부호. */
 function selfSavedHint() {
-  if (!getSelfBirth()) return null;
+  if (!getSelfBirth() || isSelfBirthUnsaved()) return null; // a birth date kept only in memory is not "saved"
   const p = el('p', 't-caption t-faint');
   p.appendChild(document.createTextNode(t('home.selfSaved') + ' · '));
   const link = el('a', 't-caption t-muted', t('home.editSelf'));
