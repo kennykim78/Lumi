@@ -357,7 +357,7 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
             add(el('span'), el('small', '', t('sum.turned')), el('strong', '', t('sum.two', { names: named(out.turned) }))))));
         }
         add(page, promiseCard(), box);
-        ending.paint?.(page, seats[0], showSummary, { pair, line: state.line });
+        ending.paint?.(page, seats[0], showSummary, { pair });
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.done'), () => shell.exit()),
           button(screen, 'quiet', t('sum.other'), fresh));

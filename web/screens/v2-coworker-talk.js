@@ -25,7 +25,7 @@ export function loadCoworkerTalkPack() {
   return packPromise;
 }
 
-// The knots sway a little, each on its own centre, so the targets hardly move. They stand still once one is pressed.
+// The knots lift a little (base.css tool-lift), so the targets hardly move. They stand still once one is pressed.
 const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="coworker"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
 .v2-steps.v2-steps--couple:has([data-talk-play="coworker"]) { background-image:linear-gradient(180deg, var(--situation-work), transparent 200px), none; }
@@ -112,7 +112,11 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
     const tip = tipLine(copy('tool.tip'));
     let mine = null, done = false, dragging = false;
     const board = weave((side, value) => side === 'mine' ? start(value) : end(value));
-    const sway = on => board.all.forEach(knot => { knot.className = on ? 'talk-knot art-rock' : 'talk-knot'; });
+    const sway = on => board.all.forEach((knot, i) => {
+      knot.className = on ? 'talk-knot tool-lift' : 'talk-knot';
+      // Knots next to each other, down and across, start at different moments.
+      knot.setAttribute('style', `--tool-delay:-${(i * 1.3 % 3.6).toFixed(1)}s`);
+    });
     sway(true);
     const skip = button(copy('tool.skip'), () => { if (done) return; const [m, y] = AUTO_TIE.split('-'); start(m); end(y); }, 'toolSkip');
     stage.append(tip, board.box, note(), skip);

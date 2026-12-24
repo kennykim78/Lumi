@@ -615,8 +615,11 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
             add(el('div', 'duo'), side('sum.scale.small', scale), side('sum.pair.small', match)),
             el('p', 'say', t(agree ? 'sum.agree' : 'sum.differ'))));
         }
-        ending.paint?.(page, selected, () => showSummary(selected),
-          { seats: result.byPlayer[selected].best, text: t('sum.best.note') });
+        const { best, worst } = result.byPlayer[selected];
+        // When every guess was as far as the closest one, nobody was the farthest.
+        // Every sentence about two people is a kind one, so it always differs from the farthest pin.
+        const far = { seats: worst.filter(seat => !best.includes(seat)), text: `${t('pair.differ')}.` };
+        ending.paint?.(page, selected, () => showSummary(selected), { seats: best, text: t('sum.best.note'), far });
         add(body, page);
         add(foot, button(screen, 'btn', t('sum.again'), fresh),
           onDecide ? button(screen, 'quiet', t('sum.decide'), onDecide)
