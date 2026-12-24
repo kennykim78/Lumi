@@ -175,7 +175,29 @@ test('evening question stands above the result and its answer is not asked again
   assert.equal(readAction('today', today, null, self).talk.eve.answer, 'done', 'starting over keeps the answer');
 });
 
-const addClassList = () => Object.defineProperty(Object.getPrototypeOf(document.createElement('div')), 'classList',
+test('reading again after the evening answer: the question stays once, above the first result', async ctx => {
+  const today = '2026-03-10';
+  ctx.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 2, 10, 12).getTime() });
+  await env(); let root = await mount(today); toPick(root);
+  ctx.mock.timers.reset();
+  ctx.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(2026, 2, 10, 12).getTime() });
+  finish(root, ctx);
+  attr(talk(root), 'data-todo', '0').click();
+  ctx.mock.timers.reset();
+  ctx.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 2, 10, 20).getTime() });
+  root = await mount(today);
+  attr(talk(root), 'data-reply', 'done').click();
+  one(talk(root), 'v2-talk__again').click();
+  const asked = () => said(root).split('오늘 고르신 일은').length - 1;
+  assert.equal(asked(), 1, 'while the second reading is asked');
+  one(talk(root), 'v2-talk__skip').click();
+  assert.equal(asked(), 1, 'with the second result');
+  const active = one(talk(root), 'v2-talk__active');
+  assert.equal(Array.from(active.children, node => node.className).includes('v2-talk__reply'), false);
+  assert.ok(one(talk(root), 'v2-talk__history').textContent.includes('오늘 고르신 일은'));
+});
+
+const addClassList = () =>Object.defineProperty(Object.getPrototypeOf(document.createElement('div')), 'classList',
   { configurable: true, get() { return { add: name => { this.className = `${this.className} ${name}`; } }; } });
 
 test('the candy and the key rock with the same motion as the letter', async () => {
