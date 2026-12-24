@@ -148,6 +148,15 @@ test('elementWheel: 라벨 인자 주입(호출자 로케일 해소)', () => {
   assert.ok(svg.includes('목'), '주입 라벨 렌더');
 });
 
+test('elementWheel: only the earth label sits 2 lower, inside the ring', () => {
+  const labels = { wood: '목', fire: '화', earth: '토', metal: '금', water: '수' };
+  const svg = elementWheel({ counts: { wood: 1, fire: 1, earth: 1, metal: 1, water: 1 }, labels, ariaLabel: 'x' });
+  // each label is drawn 14 above its number; the earth label (top left) is 12 above
+  const gaps = [...svg.matchAll(/y="([\d.]+)"[^>]*>(목|화|토|금|수)<\/text><text[^>]*?y="([\d.]+)"/g)]
+    .map(m => [m[2], Math.round((m[3] - m[1]) * 10) / 10]);
+  assert.deepEqual(gaps, [['목', 14], ['화', 14], ['토', 12], ['금', 14], ['수', 14]]);
+});
+
 test('elementWheel: 전부 0 graceful(크래시0)', () => {
   const svg = elementWheel({
     counts: { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 },
