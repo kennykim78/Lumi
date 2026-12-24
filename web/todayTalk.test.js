@@ -46,10 +46,13 @@ test('talk content keys and placeholders match in Korean and Vietnamese', () => 
 });
 
 test('every varied Korean sentence differs on three days in a row and keeps its placeholders', () => {
-  const varied = /^(opening|day|echo|slot|answer|size|join|last|ask)\.|^(why|why\.none|unchanged|todo\.kept|again\.intro|tool\.(handover|echo|echoDay|signal|result|diceFixed)|shuffle\.(think|enough))$/;
+  // day.* is not varied: Kenny approved one exact verdict line per value (order 12/24 09:56, item 2).
+  const varied = /^(opening|echo|slot|answer|size|join|last|ask)\.|^(why|why\.none|unchanged|todo\.kept|again\.intro|tool\.(handover|echo|echoDay|signal|result|diceFixed)|shuffle\.(think|enough))$/;
   const holders = text => [...text.matchAll(/\{\w+\}/g)].map(m => m[0]).sort();
   const bases = Object.keys(pack).filter(key => !/\.w[23]$/.test(key) && varied.test(key));
-  assert.equal(bases.length, 61);
+  assert.equal(bases.length, 58);
+  assert.deepEqual(['good', 'mid', 'caution'].map(band => pack[`day.${band}`]),
+    ['오늘은 좋은 편이에요.', '오늘은 보통이에요.', '오늘은 주의가 필요해요.']);
   assert.deepEqual(Object.keys(pack).filter(key => /\.w[23]$/.test(key)).sort(), withWordings(bases).filter(key => !bases.includes(key)).sort());
   for (const key of bases) {
     // The run crosses a month end and a year end.
