@@ -12556,6 +12556,8 @@
       "/tool.walking": "sentence",
       "/tool.done": "sentence",
       "/result.art": "sentence",
+      "/result.answer.stage.before": "sentence",
+      "/result.answer.stage.late": "sentence",
       "/result.answer.share": "sentence",
       "/result.answer.speak.good.0": "sentence",
       "/result.answer.speak.good.1": "sentence",
