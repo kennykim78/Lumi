@@ -8389,8 +8389,8 @@ async function restartAfterDataDeletion(cleared) {
   _originTab = null;
   _prevTabPath = null;
   const root = document.getElementById('app');
-  const minAge = await getMinAge(getCountry());
-  renderOnboardingProfile(root, minAge, () => {
+  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.
+  runOnboarding(root, { splash: false }).then(() => {
     _onboardingAfterDelete = false;
     history.replaceState(null, '', '#/');
     markOnboardedThisSession();
@@ -8813,9 +8813,9 @@ function showWelcome(root, onDone) {
  * @param {HTMLElement} root #app
  * @returns {Promise<void>} 내 정보 저장 완료 시 resolve
  */
-async function runOnboarding(root) {
+async function runOnboarding(root, { splash = true } = {}) {
   const minAge = await getMinAge(getCountry());
-  await showSplash(root);
+  if (splash) await showSplash(root);
   // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.
   const oneTap = flag('ageOneTap') && !_joinSelfPrefill;
   await new Promise((resolve) => (oneTap ? renderAgeOne : renderOnboardingProfile)(root, minAge, resolve));

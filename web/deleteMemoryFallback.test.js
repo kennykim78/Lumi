@@ -200,12 +200,9 @@ async function oneRun(browser, base) {
 
   /* 같은 「나」로 다시 선다(삭제가 생일을 지웠다) · ⛔다시 읽기 0. */
   /* 삭제 직후에는 온보딩만 열린다(주소 이동 차단) — 사용자처럼 마치고 들어간다. */
-  const [year, month, day] = SAMPLE.me.birth.split('-').map(Number);
-  await page.locator('.birth-picker__year').selectOption(String(year));
-  await page.locator('.birth-picker__month').selectOption(String(month));
-  await page.locator(`[data-day="${day}"]`).click();
-  await page.locator('[data-act="start"]').click();
-  /* 나이 한 번 확인 흐름에는 환영 안내가 없다(Kenny 12/23) — 시작하면 바로 홈. */
+  await page.locator('[data-act="ageYes"]').click();
+  await page.locator('[data-act="intro-skip"]').click();
+  /* 첫 방문과 같은 순서(나이 확인 → 소개 3장 건너뛰기) 뒤 바로 홈. */
   await page.locator('.tabbar').waitFor();
   await page.evaluate((sd) => { for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false })); }, seed);
   await enterCouple(page);

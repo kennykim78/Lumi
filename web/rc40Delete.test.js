@@ -59,7 +59,7 @@ async function session(browser, scope, {width=390, height=844, theme='light', la
   });
   await context.addInitScript(({lang, rows}) => {
     // This test locks the confirm wording without the card collection; v2Keep has its own wording and test.
-    const seed = {'lumi:flagOverrides':'{"v2Keep":false}', 'lumi:lang':lang,'lumi:anonId':'rc40-delete-fixed', 'lumi:ageConfirmed':'1', 'lumi:selfBirth':'1985-03-02', 'lumi:selfName':'미영', 'lumi:selfHour':'0', 'lumi:selfGender':'F', 'lumi:people':JSON.stringify(rows), 'other:keep':'untouched', 'lumiOther:keep':'untouched'};
+    const seed = {'lumi:flagOverrides':'{"v2Keep":false,"ageOneTap":false}','lumi:lang':lang,'lumi:anonId':'rc40-delete-fixed', 'lumi:ageConfirmed':'1', 'lumi:selfBirth':'1985-03-02', 'lumi:selfName':'미영', 'lumi:selfHour':'0', 'lumi:selfGender':'F', 'lumi:people':JSON.stringify(rows), 'other:keep':'untouched', 'lumiOther:keep':'untouched'};
     // 각 저장 가족 + 아직 모르는 lumi 키도 전체 삭제 범위에 속한다.
     for(const family of ['report','ritual','journal','history','pin','action','plan','partnerHour','callName','cache','unknown']) seed[`lumi:${family}:rc40-fixture`] = 'fixture';
     for(const [k,v] of Object.entries(seed)) localStorage.setItem(k,v);
