@@ -157,7 +157,7 @@ async function roundTrip(page, way) {
 async function walkOnce(browser, base) {
   const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, timezoneId: FIXED_TZ, locale: 'ko-KR' });
   await ctx.clock.setFixedTime(new Date(`${FIXED_DATE}T09:00:00+09:00`));
-  const seed = { 'lumi:flagOverrides': JSON.stringify({ v2Category4: false }), 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth,
+  const seed = { 'lumi:flagOverrides': JSON.stringify({ v2Category4: false, v2LoverTalk: false }), 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth,
     'lumi:selfBirthHour': String(SAMPLE.me.hour) };
   await ctx.addInitScript(({ sd, pre }) => {
     localStorage.clear();
@@ -349,7 +349,7 @@ const OTHER_SELF = '1991-01-01';
 async function g9Once(browser, base) {
   const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, timezoneId: FIXED_TZ, locale: 'ko-KR' });
   await ctx.clock.setFixedTime(new Date(`${FIXED_DATE}T09:00:00+09:00`));
-  const seed = { 'lumi:flagOverrides': JSON.stringify({ v2Category4: false }), 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth,
+  const seed = { 'lumi:flagOverrides': JSON.stringify({ v2Category4: false, v2LoverTalk: false }), 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth,
     'lumi:selfBirthHour': String(SAMPLE.me.hour) };
   await ctx.addInitScript(({ sd }) => {
     localStorage.clear();

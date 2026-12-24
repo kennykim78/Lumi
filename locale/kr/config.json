@@ -30,7 +30,7 @@
     "v2CollabTalk": true,
     "v2FocusTalk": true,
     "v2CoworkerTalk": true,
-    "v2LoverTalk": false,
+    "v2LoverTalk": true,
     "v2CoupleStart": true,
     "v2GroupPair": false,
     "v2Play": false,
