@@ -1,3 +1,4 @@
+import {beforePlayAlmanac} from './0569-play-almanac.mjs';
 import {beforeViFill} from './0488-vi-fill-copy.mjs';
 import {beforeW8Copy,w8Reductions} from './0451-w8-copy.mjs';
 import {afterW10Copy,w10Reductions} from './0451-w10-copy.mjs';
@@ -15,7 +16,7 @@ test('W6 확정 원본·전후표·생성 결과 일치, 범위 밖과 버전 �
  assert.deepEqual(beforeW6Copy('i18n/ko.json',json('i18n/ko.json')),before['i18n/ko.json']);
  for(const f of buildW6()){assert.equal(JSON.stringify(beforeW8Copy(f.path,json(f.path)),null,2)+'\n',f.body,f.path);assert.ok(!read(f.path).includes('\r'));}
  for(const r of w6Rows){
-  assert.equal(get(json(r.file),r.key),afterCopy21(r.key,afterW10Copy(r.file,r.key,r.after)),r.key);
+  assert.equal(get(beforePlayAlmanac(r.file,json(r.file)),r.key),afterCopy21(r.key,afterW10Copy(r.file,r.key,r.after)),r.key);
   assert.equal(afterW6Copy(r.key,r.before),r.after);
   assert.throws(()=>afterW6Copy(r.key,'오류'),/사슬/);
   const corrupt=json(r.file),parts=r.key.split('.'),last=parts.pop();parts.reduce((o,k)=>o[k],corrupt)[last]+=' 오류';
