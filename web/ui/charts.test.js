@@ -157,6 +157,13 @@ test('elementWheel: only the earth label sits 2 lower, inside the ring', () => {
   assert.deepEqual(gaps, [['목', 14], ['화', 14], ['토', 12], ['금', 14], ['수', 14]]);
 });
 
+test('elementWheel: no attribute is glued to the one before it (valid XML)', () => {
+  const svg = elementWheel({ counts: { wood: 1, earth: 1 }, labels: { wood: '목', earth: '토' }, ariaLabel: 'x' });
+  for (const [tag] of svg.matchAll(/<[a-z][^>]*>/gi)) {
+    assert.ok(!/="[^"]*"[^\s/>]/.test(tag.replace(/="[^"]*"(?=[\s/>])/g, '=""')), tag);
+  }
+});
+
 test('elementWheel: 전부 0 graceful(크래시0)', () => {
   const svg = elementWheel({
     counts: { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 },

@@ -185,7 +185,7 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
     const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn
     // 「바로 볼게요.」 after 「시작하기 전」 or 「마감 직전」 has its own drawn sentence (stage 6 page).
     const early = hard ? undefined : unapproved(`result.answer.stage.${stage}`);
-    const line = [copy('tool.done', { job: jobs()[end] }),unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');
+    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');
     const job = unapproved(`result.todo.${at}.${end}`);
     // 「바로 볼게요.」 before the second question: a recommendation, not drawn on a result page. It
     // reads the sharing sentences. The "you said" card below stays tied to a real answer.
