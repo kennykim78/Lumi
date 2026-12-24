@@ -17,14 +17,15 @@ const person = { birth: '1990-05-17', hour: 10 };
 const TOOLS = ['pendulum', 'crystal', 'coin', 'scratch', 'wheel'];
 
 test('one tool a day, never the same two days running, whatever the fortune is', () => {
-  const favors = [null, { value: 0 }, { value: 1 }, { value: -1 }, { value: 2 }];
+  const favors = [null, { value: 0 }, { value: 1 }, { value: -1 }, { value: 2 }, { value: -3 }, { value: 4 }];
   for (let i = 0; i < 60; i += 1) {
     const [a, b] = [shiftDate('2027-01-01', i), shiftDate('2027-01-01', i + 1)];
     for (const one of favors) {
       const first = p1ToolFor(a, one);
       assert.ok(P1_CYCLE.includes(first));
       if (!one) assert.notEqual(first, 'dice');
-      if (Math.abs(one?.value) !== 1) assert.notEqual(first, 'pendulum');
+      if (!one?.value) assert.notEqual(first, 'pendulum');
+      else assert.equal(first, p1ToolFor(a, { value: Math.sign(one.value) }), 'any good or care day answers like the plain one');
       for (const two of favors) assert.notEqual(first, p1ToolFor(b, two), `${a} ${one?.value} ${two?.value}`);
     }
   }
@@ -164,6 +165,7 @@ test('under the answer another tool can be chosen, and it is the one kept', asyn
   root = await mount(person, when);
   assert.ok(talk(root).textContent.includes(pack.coin.say));
   assert.equal(all(root, 'v2-talk__result').length, 1);
+
 });
 
 test('leaving past the tool saves nothing', async () => {

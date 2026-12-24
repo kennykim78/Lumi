@@ -22,7 +22,7 @@ const ELEMENT_TOKEN = Object.freeze({ wood: '--mascot-cloud-body', fire: '--masc
 export function p1ToolFor(when, favor) {
   const at = ((dayNumber(when) % P1_CYCLE.length) + P1_CYCLE.length) % P1_CYCLE.length;
   const id = P1_CYCLE[at];
-  const closed = (id === 'dice' && !favor) || (id === 'pendulum' && Math.abs(favor?.value) !== 1);
+  const closed = (id === 'dice' && !favor) || (id === 'pendulum' && !favor?.value);
   return closed ? P1_CYCLE[(at + 3) % P1_CYCLE.length] : id;
 }
 
