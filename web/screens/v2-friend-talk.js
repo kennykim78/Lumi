@@ -240,6 +240,11 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   // Questions, option labels and replies of the second set live under `b.` in the pack.
   const say = key => copy(state.set === 'b' ? `b.${key}` : key);
   const guessLabel = guess => state.set === 'b' ? copy(`b.answer.${guess}`) : t(UI_KEYS[guess]);
+  // A die that waits for a touch. The wrapper rocks, so the die's own throw stays as it is; rocking starts after it.
+  function waiting(die, i) {
+    const box = text('', 'tool-rock', 'span'); box.setAttribute('style', `--tool-delay:${(0.9 + i * 1.3).toFixed(1)}s`);
+    box.appendChild(die); return box;
+  }
   function pips(face) {
     const el = text('', 'v2-friend-talk__pip', 'span'); el.setAttribute('aria-hidden', 'true');
     for (const position of [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]][face]) {
@@ -556,7 +561,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       } else if (state.step === 'dice') {
         active.appendChild(text(t('v2friendtalk.diceNote'), 'v2-friend-talk__note v2-friend-talk__note--mid'));
         const idle = text('', 'v2-friend-talk__dice', 'div');
-        for (let i = 0; i < 2; i++) { const cell = text('', 'v2-friend-talk__die v2-friend-talk__idle', 'div'); cell.appendChild(pips(0)); idle.appendChild(cell); }
+        for (let i = 0; i < 2; i++) { const cell = text('', 'v2-friend-talk__die v2-friend-talk__idle', 'div'); cell.appendChild(waiting(pips(0), i)); idle.appendChild(cell); }
         active.appendChild(idle);
         // A new throw starts with no die selected.
         active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', { keep: null }, 'roll'); }, 'throw', 'btn btn--primary'));
@@ -565,7 +570,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         state.dice.forEach((face, index) => {
           const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__die');
           choice.setAttribute('aria-pressed', String(state.keep === index));
-          choice.append(pips(face), text(job(face))); dice.appendChild(choice);
+          choice.append(waiting(pips(face), index), text(job(face))); dice.appendChild(choice);
         });
         const ok = button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary');
         ok.disabled = state.keep === null;

@@ -69,6 +69,8 @@ function dieArt(n) {
   return die;
 }
 const rock = node => { const box = text('', 'art-rock', 'span'); box.appendChild(node); return box; };
+// A die that waits for a touch; the second one starts later.
+const waiting = (node, i) => { const box = rock(node); box.className = 'tool-rock'; box.setAttribute('style', `--tool-delay:-${i * 1.3}s`); return box; };
 
 export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
   if (!collabPackReady(pack)) return null;
@@ -88,7 +90,7 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
     const tray = text('', 'talk-dice__tray', 'div'); tray.setAttribute('aria-hidden', 'true');
     tray.setAttribute('data-talk-action', 'tray');
     const thrown = [dieArt(0), dieArt(5)];
-    for (const die of thrown) tray.appendChild(rock(die));
+    thrown.forEach((die, i) => tray.appendChild(waiting(die, i)));
     const skip = button(copy('tool.skip'), () => choose(), 'toolSkip');
     stage.append(tip, roll, tray, skip);
     let busy = false;
@@ -112,7 +114,7 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
       const line = tipLine(copy('tool.two')), row = text('', 'talk-dice__keep', 'div');
       let kept = null;
       const keep = button(copy('tool.keep'), () => onPick(kept), 'keep', 'btn btn--primary');
-      const choices = dice.map(n => {
+      const choices = dice.map((n, i) => {
         const choice = button('', () => {
           kept = n; line.textContent = copy('tool.chosen');
           choices.forEach((other, i) => other.setAttribute('aria-pressed', String(dice[i] === n)));
@@ -120,7 +122,7 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
           keep.scrollIntoView?.({ block: 'nearest' });
         }, `die-${n}`, 'talk__choice');
         choice.setAttribute('aria-pressed', 'false');
-        choice.append(rock(dieArt(n)), text(method(n), '', 'span')); row.appendChild(choice);
+        choice.append(waiting(dieArt(n), i), text(method(n), '', 'span')); row.appendChild(choice);
         return choice;
       });
       stage.append(line, row);

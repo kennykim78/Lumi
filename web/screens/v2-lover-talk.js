@@ -164,7 +164,8 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
       return { slot, caption };
     });
     const cards = deck.map((n, i) => {
-      const card = button('', () => take(n), `card-${i}`, 'talk-lover__card');
+      const card = button('', () => take(n), `card-${i}`, 'talk-lover__card tool-lift');
+      card.setAttribute('style', `--tool-delay:-${(i * 1.3 % 3.6).toFixed(1)}s`);
       card.setAttribute('aria-label', copy('tool.choose', { num: i + 1 }));
       const back = cardBack(); back.setAttribute('aria-hidden', 'true'); card.appendChild(back);
       fan.appendChild(card);
@@ -191,7 +192,8 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     function turnStep() {
       fan.remove(); skip.remove(); seats.setAttribute('data-pick', 'false');
       const flips = slots.map(({ slot, caption }, i) => {
-        const flip = button('', () => open(), `flip-${i ? 'you' : 'me'}`, 'talk-lover__card');
+        const flip = button('', () => open(), `flip-${i ? 'you' : 'me'}`, 'talk-lover__card tool-lift');
+        flip.setAttribute('style', `--tool-delay:-${i * 1.3}s`);
         flip.setAttribute('aria-label', copy(`tool.turn${i ? 'You' : 'Me'}`));
         const back = cardBack(); back.setAttribute('aria-hidden', 'true'); flip.appendChild(back);
         slot.textContent = ''; slot.appendChild(flip);
