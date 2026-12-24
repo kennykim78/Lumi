@@ -579,5 +579,7 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0560-tool-motion.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0561-lanes-a-b.mjs` | 12/24 lane A and lane B changes on top of lane C, reversed before 0560 | fixtures/0561-lanes-a-b.json | exact registered blocks | no screen check |
 | `0561-lanes-a-b.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0562-page1-decide-focus.mjs` | 12/24 approved page 1 and 1b (decide, focus, other days, caution answers, saju greetings) on top of lanes A and B, reversed before 0561 | fixtures/0562-page1-decide-focus.json | exact registered blocks | no screen check |
+| `0562-page1-decide-focus.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0544-band-core.mjs` | 9 friend band core lines in content/ko report pack no longer name an element/zodiac relation; reversed first by the 0543 helpers and the 0468-0474 test readers | fixtures/0544-band-core.json | registered lines only | no screen check |
 | `0544-band-core.test.mjs` | Exact reversal; rejects a partial change | current report pack | wording is not judged | |
