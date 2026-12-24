@@ -170,8 +170,19 @@ function dressForm(form, input, pack) {
   input.parentNode.insertBefore(textNode('p', 't-caption entry-couple__birth-help', pack.birthHelp), input.nextSibling);
   const name = form.querySelector('.v2-skeleton__name-input');
   if (name) name.placeholder = '';
+  input.placeholder = pack.birthExample;
   const calendar = form.querySelector('.birth-picker__calendar');
-  if (calendar) calendar.parentNode.insertBefore(textNode('p', 't-body entry-couple__calendar-label', pack.calendarLabel), calendar);
+  if (calendar) {
+    // Only this form puts the shared picker's calendar track under a legend (stage5 mock).
+    const group = document.createElement('fieldset');
+    group.className = 'v2c-cal';
+    const legend = document.createElement('legend');
+    legend.textContent = pack.calendarLabel;
+    calendar.setAttribute('aria-label', pack.calendarLabel);
+    calendar.parentNode.insertBefore(group, calendar);
+    group.appendChild(legend);
+    group.appendChild(calendar);
+  }
   const hour = form.querySelector('.v2-couple__hour');
   if (!hour) return;
   const select = hour.querySelector('.v2-couple__hour-select');

@@ -23663,6 +23663,7 @@
       "/formLead": "sentence",
       "/birthLabel": "label",
       "/birthHelp": "sentence",
+      "/birthExample": "label",
       "/calendarLabel": "label",
       "/nameLabel": "label",
       "/nameHelp": "sentence",

@@ -165,9 +165,9 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
   function picked(min) {
     const stage = text('', 'talk-glass__stage', 'div');
     const box = text('', 'talk-glass__done', 'div'); box.setAttribute('aria-hidden', 'true');
-    const rocking = text('', 'talk-glass__turn art-rock', 'span');
+    const turned = text('', 'talk-glass__turn', 'span');
     const minutes = sizes(), at = Math.max(0, minutes.indexOf(min));
-    rocking.appendChild(glass(0.5, HEIGHTS[at]).svg); box.appendChild(rocking);
+    turned.appendChild(glass(0.5, HEIGHTS[at]).svg); box.appendChild(turned);
     const { row, choices } = sizeRow(minutes, () => {});
     choices.forEach((choice, i) => { choice.disabled = true; choice.setAttribute('aria-pressed', String(i === at)); });
     stage.append(tipLine(copy('tool.done', { min })), row, box);

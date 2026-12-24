@@ -112,8 +112,6 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
     box.append(top, mid, bottom);
     const reach = end => {
       slots[end].setAttribute('data-hit', '');
-      const rocking = text(slots[end].textContent, 'art-rock', 'span');
-      slots[end].textContent = ''; slots[end].appendChild(rocking);
     };
     return { box, starts, svg, mid, cover, points, reach };
   }

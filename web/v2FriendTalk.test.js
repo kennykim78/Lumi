@@ -510,6 +510,19 @@ test('friend charts: particles follow the name, a missing word or name leaves th
   assert.deepEqual(nameless.drawn, []);
 });
 
+test('friend result: a nameless elements day draws no chart, so it never says the five elements come first', async () => {
+  const date = dayWith('elements', stays), first = RESULT()['why.first.elements'], same = RESULT()['why.same'];
+  await env(); const them = t('v2steps.namePlaceholder');
+  const nameless = await charts(date, { them });
+  const why = blockOf(nameless.body, 'why').textContent;
+  assert.ok(!why.includes(first), why);
+  assert.ok(!why.includes(t('v2talk.why')), why);
+  assert.ok(why.includes(same), why);
+  // Without a score there is no other reason left, so the block is not drawn at all.
+  const bare = await charts(date, { them, edit: p => { p.relation.natal.aToB = null; p.relation.natal.bToA = null; p.relation.directional = {}; p.relation.current = {}; } });
+  assert.ok(!walk(bare.card).some(n => n.getAttribute('data-friend-block') === 'why' && !n.textContent.trim()));
+});
+
 // Mock 2026-12-23-2200_result-friend: cream-yellow result dice, a gap above the first message, flat zodiac circles.
 test('friend result: dice colours, message gap and zodiac circles follow the mock through tokens', async () => {
   const tokens = readFileSync(new URL('../public/assets/tokens.css', import.meta.url), 'utf8');

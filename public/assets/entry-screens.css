@@ -34,7 +34,13 @@
 .entry-couple__choice[aria-pressed="true"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }
 .entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }
 .v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }
-.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }
+/* Calendar kind: legend and two radio cards, as in the 2026-12-22 stage5 mock. */
+.v2-steps--couple[data-couple-start] .v2c-cal { border: 0; margin: 0; padding: 0; min-width: 0; }
+.v2-steps--couple[data-couple-start] .v2c-cal legend { padding: 0; margin-bottom: var(--space-xs); font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }
+.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__track { gap: 8px; padding: 0; background: none; }
+.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px solid var(--color-border-strong); border-radius: 14px; background: var(--color-surface); color: var(--v2-ink-primary); font-weight: 400; }
+.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt::before { content: ''; box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--color-border-strong); border-radius: 50%; background: var(--color-surface); }
+.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt[aria-checked="true"]::before { border: 2px solid var(--color-primary); background: var(--color-primary); box-shadow: inset 0 0 0 3px var(--color-surface); }
 /* Lover chat: title and the longer tag share the head row, as in the approved mock. */
 .v2-steps--couple .v2-steps__head.v2-steps__head--talk:not(.v2-steps__head--room) .v2-steps__title { flex: 1 1 auto; }
 .v2-steps--couple[data-couple-start] .v2-skeleton__target-label,
