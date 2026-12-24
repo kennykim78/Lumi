@@ -123,6 +123,21 @@ test('pair uses exact natal counts and existing copy; no fabricated score or cou
   assert.equal(JSON.stringify(paired.a), JSON.stringify(JSON.parse(before).a));
 });
 
+test('the interpretation on the advice card is not printed again in the evidence view', async () => {
+  await env();
+  const paired = judgePair(person, partner, date);
+  const rows = coupleStepTexts(disk('content/ko/_v2/step.json'), paired.relation);
+  const { interp } = rows.at(-1);
+  const card = new Node('div'); card.className = 'v2-couple__card';
+  for (const [cls, text] of [['t-caption v2-step__interp-label', t('v2steps.interpLabel')], ['t-body v2-step__interp', interp]]) {
+    const line = new Node('p'); line.className = cls; line.textContent = text;
+    card.appendChild(line);
+  }
+  fillPairResult(card, paired, rows, { me: 'Self', them: 'Partner' });
+  assert.equal(walk(card).filter(n => n.textContent === interp && !n.hidden).length, 1);
+  assert.equal(one(card, 'v2-step__interp-label').hidden, true);
+});
+
 test('partial traces omit unknown facts and unavailable advice without fallback', async () => {
   await env();
   const card = new Node('div');

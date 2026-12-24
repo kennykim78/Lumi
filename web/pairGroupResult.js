@@ -122,7 +122,11 @@ export function fillPairResult(card, paired, rows, labels, { art = false } = {})
   const tension = rows.find(row => row.step === 'tension');
   const why = resultWhy();
   // Retain the old result classes/texts for disclosure and the existing share contract.
-  for (const child of Array.from(card.children)) why.appendChild(child);
+  for (const child of Array.from(card.children)) {
+    // The "do" card below prints this interpretation; showing it here too repeats the sentence.
+    if (final?.interp && /v2-step__interp/.test(child.className)) child.hidden = true;
+    why.appendChild(child);
+  }
   card.className += ' v2-relationship-result v2-pair-result';
   // The tension text is the verdict line, so it sits in the head card (design_1215 w390-15).
   card.appendChild(hero(t('result.pair.score'), 'cloud', tension?.body || final?.body));
