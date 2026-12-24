@@ -57,6 +57,22 @@ test('mock day with no result sentences: pictures and app sentences only, nothin
   assert.notEqual(read(chartPack)['chart.week.say'], words['chart.week.say']);
 });
 
+test('the saved name fills the two name sentences when the chat passes none', async () => {
+  await env();
+  const nameless = { ...person, nickname: undefined, name: undefined };
+  const lines = () => { const model = schoolResult({ person: nameless, when, words, chartPack, own: {} });
+    return said(block(model, 'basis')) + said(block(model, 'week')); };
+  const before = globalThis.localStorage;
+  const stored = value => { globalThis.localStorage = { getItem: () => value, setItem() {}, removeItem() {} }; };
+  try {
+    stored('민지');
+    assert.match(lines(), /민지 님은 게자리/);
+    assert.match(lines(), /민지 님은 용띠예요/);
+    stored('skip');
+    assert.doesNotMatch(lines(), /님은/);
+  } finally { globalThis.localStorage = before; }
+});
+
 test('a good-day answer is left out on a caution day only', async () => {
   await env();
   const titles = new Set();

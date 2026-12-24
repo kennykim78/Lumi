@@ -22,6 +22,7 @@ import { judgeToday } from '../engine/judge.js';
 import { resultBasis } from './resultBasis.js';
 import { todayChartData, chartSentence } from './todayTalk.js';
 import { t } from './i18nClient.js';
+import { getSelfName } from './identity.js';
 import { v2ArtImage, V2_ART_ANIMALS } from './flags.js';
 import { text } from './ui/talkQuestions.js';
 import { valueBars, dayColumns, elementWheel, nineCells, starCells } from './ui/charts.js';
@@ -131,7 +132,9 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
   blocks.push({ k: 'answer', title: said0 ? words['answer.title'] : '', parts: answer });
 
   if (data) {
-    const name = person.nickname || person.name;
+    // The chat's person carries no name: read the saved one (local only). 'skip' means none was given.
+    const saved = getSelfName();
+    const name = person.nickname || person.name || (saved !== 'skip' && saved) || '';
     // The month-and-year bars stand in the basis place under their own title.
     const titleId = data.basis === 'monthYear' ? 'span' : data.basis;
     const title = word(`chart.${titleId}.title`);
