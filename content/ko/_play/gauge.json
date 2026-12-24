@@ -357,6 +357,7 @@
    "pair.differ": "궁합은 다른 말을 해요",
    "pair.scale": "눈금으로는 {name} 님이에요.",
    "pair.sub": "{name} 님이 {main} 님 마음을 가장 잘 알아요.",
+   "pair.sub.named": "{main} 님 마음을 가장 잘 알아요.",
    "sum.knows": "{main} 님 마음은\n{name} 님이 잘 알아요",
    "sum.knew": "{main} 님 마음은\n{name} 님이 알았어요",
    "sum.exact": "한가운데를 딱 맞혔어요.",

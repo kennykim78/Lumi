@@ -46,10 +46,10 @@ export const closedBox = i => svg(80, 80, 62, 62, at('translate(40 54) scale(1.3
 /** The stack of one player: closed boxes, and on top those that were opened as gifts. */
 export const pileArt = (closed, open, seat) => {
   const count = closed + open;
-  // three boxes fit at the mockup's distance; a fourth moves them closer
-  const step = count > 3 ? 20 : 30;
-  return svg(66, 126, 58, 111, '<ellipse cx="33" cy="118" rx="30" ry="6" fill="var(--b-c)"/>'
-    + Array.from({ length: count }, (_, i) => at(`translate(33 ${102 - step * i}) scale(0.92)`,
+  // three boxes fit at the mockup's distance; from a fourth the picture grows upwards, so none overlap
+  const more = Math.max(0, count - 3) * 30, height = 126 + more;
+  return svg(66, height, 58, Math.round(111 * height / 126), `<ellipse cx="33" cy="${118 + more}" rx="30" ry="6" fill="var(--b-c)"/>`
+    + Array.from({ length: count }, (_, i) => at(`translate(33 ${102 + more - 30 * i}) scale(0.92)`,
       i < closed ? giftBox(wait(seat + i)) : starBox(seat + i))).join(''));
 };
 

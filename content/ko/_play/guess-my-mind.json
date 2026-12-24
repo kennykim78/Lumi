@@ -542,6 +542,7 @@
    "hide.button": "이걸로 숨길게요!",
    "partner.button": "제가 더 잘 알아요!",
    "guess.button": "이걸로 할게요!",
+   "skip.question": "이 질문은 넘어갈게요",
    "bet.yes": "맞힐 거예요",
    "bet.no": "틀릴 거예요",
    "call.button": "{name} 님일 거예요!",

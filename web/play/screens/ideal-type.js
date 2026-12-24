@@ -194,8 +194,9 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
       tag: countTag(),
       paint(body, foot, screen) {
         const kinds = el('div', 'kinds');
-        for (const category of state.categories) {
-          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));
+        /* Frame 61 shows no chip for the close-friend cards. */
+        for (const category of state.categories.filter(c => c !== 'close')) {
+          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));
         }
         add(body, labelled(drawn('div', 'art', drumArt()), part('drum.art')),
           head(t('kinds.head'), other ? t('kinds.other') : ''), kinds);
