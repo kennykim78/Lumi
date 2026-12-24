@@ -113,10 +113,27 @@ test('25 minutes, the middle glass and the phone give the result of the mock', a
     'result.todo.phone.job', 'result.fold.time.25', 'result.fold.thing.phone']) assert.ok(words(root).includes(pack[key]), key);
   assert.ok(words(root).includes('25분을 이렇게 써 보세요'));
   assert.deepEqual(cellsOf(root), full(3, 5));
-  const start = act(root, 'planStart');
+  assert.equal(act(root, 'planStart').textContent, '15분을 재면서 할게요.');
+});
+
+test('the timer counts down, stops, goes on and ends with the drawn sentences', async t => {
+  const root = await result(t, '25', 'phone', 1);
+  t.mock.timers.reset(); t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const start = act(root, 'planStart'), clock = () => walk(root).find(node => node.getAttribute('role') === 'timer');
+  assert.equal(clock().hidden, true);
   start.click();
-  assert.equal(start.disabled, true);
-  assert.equal(start.textContent, '15분을 재면서 할게요.', 'the press changes no words');
+  assert.equal(start.textContent, pack['result.plan.stop']);
+  assert.equal(clock().textContent, '15분 00초 남았어요.');
+  await settle(61000, t);
+  assert.equal(clock().textContent, '13분 59초 남았어요.');
+  start.click();
+  assert.equal(start.textContent, pack['result.plan.resume']);
+  await settle(5000, t);
+  assert.equal(clock().textContent, '13분 59초 남았어요.');
+  start.click();
+  await settle(840000, t);
+  assert.equal(clock().textContent, pack['result.plan.done']);
+  assert.equal(start.hidden, true);
 });
 
 for (const [name, time, size, on, count, min] of [['ten minutes are ten cells of one', '10', 0, 3, 10, 3],
