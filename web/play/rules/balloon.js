@@ -34,13 +34,14 @@ function step(state, random) {
   if (state.crows === 0) return { ...next, event: { kind: 'crow' }, crows: 1 };
   const lost = zero(state.players), carried = { ...state.carried };
   for (const id of state.riders) { lost[id] = carried[id]; carried[id] = 0; }
-  const popped = { ...next, event: { kind: 'crow' }, crows: 2, phase: 'pop', carried, lost,
+  return { ...next, event: { kind: 'crow' }, crows: 2, phase: 'pop', carried, lost,
     fallen: [...state.riders], riders: [], answered: [], saves: [] };
-  return state.players.some(id => canSave(popped, id)) ? popped : takeOff(popped, random);
 }
 
-/** A new balloon, or the end after the third. */
-function takeOff(state, random) {
+/** This balloon is done: a new one, or the end after the third. */
+function takeOff(ended, random) {
+  const state = { ...ended, history: [...ended.history,
+    { balloon: ended.balloon, bank: { ...ended.bank }, last: ended.fallen.length ? [] : ended.off }] };
   if (state.balloon >= BALLOONS) return { ...state, phase: 'over', riders: [] };
   return step({ ...state, balloon: state.balloon + 1, turn: 0, riders: [...state.players], crows: 0, left: 0,
     carried: zero(state.players), lost: zero(state.players), fallen: [], saves: [], answered: [] }, random);
@@ -62,12 +63,13 @@ function resolve(state, random) {
   if (!off.length) return step(state, random);
   const share = Math.floor(state.left / off.length);
   const bank = { ...state.bank }, carried = { ...state.carried }, gained = zero(state.players);
+  const took = carried[off[0]]; // all riders carry the same number
   for (const id of off) {
     bank[id] += carried[id] + share;
     carried[id] = 0;
     gained[id] = share;
   }
-  return { ...state, phase: 'moved', off, bank, carried, gained, left: state.left - share * off.length,
+  return { ...state, phase: 'moved', off, took, bank, carried, gained, left: state.left - share * off.length,
     riders: state.riders.filter(id => !off.includes(id)) };
 }
 
@@ -119,13 +121,11 @@ export function expire(state, random) {
   return state.phase === 'pop' ? close(state, random) : state;
 }
 
-/** Leaves the page that tells what happened (137, 140, 141). */
+/** Leaves the page that tells what happened (137, 138 when nobody can save, 140). */
 export function next(state, random) {
+  if (state.phase === 'pop') return state.players.some(id => canSave(state, id)) ? state : takeOff(state, random);
   if (state.phase !== 'moved' && state.phase !== 'saved') return state;
-  const history = state.riders.length ? state.history
-    : [...state.history, { balloon: state.balloon, bank: { ...state.bank }, last: state.fallen.length ? [] : state.off }];
-  if (state.phase === 'saved' || !state.riders.length) return takeOff({ ...state, history }, random);
-  return step(state, random);
+  return state.riders.length ? step(state, random) : takeOff(state, random);
 }
 
 /** What one phone may know: no choices of the others. */

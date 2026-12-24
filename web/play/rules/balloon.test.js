@@ -101,6 +101,26 @@ test('the window closes when every holder answered, or when the time is over', (
   assert.equal(next(saved, seq(stars(5))).balloon, 2);
 });
 
+test('the pop page stays even when nobody can save, and the popped balloon is in the history (138)', () => {
+  const r = seq(stars(8), CROW, CROW, stars(5), CROW, CROW, stars(6));
+  let s = createGame({ players: ['a', 'b'] }, r);
+  const ride = () => { for (const id of ['a', 'b']) s = choose(s, id, 'go', r); };
+  ride(); ride();
+  s = save(save(s, 'a', 'b', r), 'b', 'a', r); // both tickets used
+  s = next(s, r);
+  ride(); ride();
+  assert.deepEqual([s.phase, s.balloon, canSave(s, 'a'), canSave(s, 'b')], ['pop', 2, false, false]);
+  s = next(s, r);
+  assert.deepEqual([s.phase, s.balloon], ['choose', 3]);
+  assert.deepEqual(s.history.map(row => [row.balloon, row.last]), [[1, []], [2, []]]);
+});
+
+test('the value those who got off had carried is told (137)', () => {
+  let s = createGame({ players: IDS }, seq(stars(9)));
+  s = expire(choose(s, 'a', 'go', seq()), seq());
+  assert.deepEqual([s.took, s.gained.b, s.left], [2, 0, 1]);
+});
+
 test('three balloons, equal scores win together', () => {
   const r = seq();
   let s = createGame({ players: ['a', 'b'] }, r);
