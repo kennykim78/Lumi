@@ -1,0 +1,124 @@
+{
+  "rows": {
+    "public/index.html": {
+      "before": "b9b42d48c51c0033467ad228e2b9ae63a61f5f402504c47df2210b02696f13a9",
+      "after": "0c67f12ae742556aa68348c6087e751407f32a695f69817ffaa520a35be1c065",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n",
+          ""
+        ]
+      ]
+    },
+    "web/schoolResult.js": {
+      "before": "203e137643ce4992b8f5a7e14a98f120b514fe048f32a9e5b10bf9ec526b2850",
+      "after": "d0dbd2f5f7634716e7d6ccc278b9067062d72c146cfdeb416411b7b5b96cd328",
+      "reverse": [
+        [
+          "const drawn = (cls, markup) => { const node = text('', cls, 'div'); node.innerHTML = markup; return animateCharts(node); };\n",
+          "const drawn = (cls, markup) => { const node = text('', cls, 'div'); node.innerHTML = markup; return node; };\n"
+        ],
+        [
+          "import { animateCharts } from './ui/chartMotion.js';\n",
+          ""
+        ]
+      ]
+    },
+    "web/screens/v2-focus-talk.js": {
+      "before": "2bfcd54702001bb9dce7360a5af633a42d1e0fbcefeb5380046e42c1bbf66992",
+      "after": "f19a96ea5da5e475d27340b8f041a5eca3f853e5436d351c22e8704c614007af",
+      "reverse": [
+        [
+          "      cell.setAttribute('data-full', String(full));\n      cell.setAttribute('data-motion', 'show'); cell.setAttribute('data-step', String(i)); cells.appendChild(cell);\n",
+          "      cell.setAttribute('data-full', String(full)); cells.appendChild(cell);\n"
+        ],
+        [
+          "    const cells = text('', 'talk-mins', 'div'); cells.setAttribute('role', 'img'); cells.setAttribute('aria-label', aria); cells.setAttribute('data-motion-chart', '');\n",
+          "    const cells = text('', 'talk-mins', 'div'); cells.setAttribute('role', 'img'); cells.setAttribute('aria-label', aria);\n"
+        ]
+      ]
+    },
+    "web/talkFrame.js": {
+      "before": "e15b80d110c89bee6f3e2cae5f969b17e751aa213327fe0c61bafb6cf39e6e37",
+      "after": "b5d4778b1108c7188485458a7ad9d2094b94d4496a88cfe1e01f9c8ac1bfd377",
+      "reverse": [
+        [
+          "    stillCharts(box); // its charts have played: a repaint shows them finished\n",
+          ""
+        ],
+        [
+          "import { stillCharts } from './ui/chartMotion.js';\n",
+          ""
+        ]
+      ]
+    },
+    "web/ui/charts.js": {
+      "before": "8f35e6efdadbe5eeaf669beb2d03f320e0a60a0532ec777dc4a3b9c679072140",
+      "after": "a0ec409aac35f60edee894891710682d4ce1f8ce6784695379633292c71ed524",
+      "reverse": [
+        [
+          "    return gridCell({ cols: 2, col: i % 2, step: i, gap: 8, y, h: rowH[row], rx: 14,\n",
+          "    return gridCell({ cols: 2, col: i % 2, gap: 8, y, h: rowH[row], rx: 14,\n"
+        ],
+        [
+          "  return fitSvg(286, 142, ariaLabel, steps + motion('show', 10.5, move) + motion('drop', 7.2, dot(mid(to), ball(to), 8, 'var(--v2-cta-bg)')));\n",
+          "  return fitSvg(286, 142, ariaLabel, steps + move + dot(mid(to), ball(to), 8, 'var(--v2-cta-bg)'));\n"
+        ],
+        [
+          "    motion('show', s, box(2 + 57.2 * s, 98 - 13 * s, 53.2, 24 + 13 * s, 6, s === to ? 'var(--v2-accent-line-active)' : 'var(--v2-surface-muted)')\n      + word(mid(s), 138, stepLabels?.[s], { strong: s === to }))\n",
+          "    box(2 + 57.2 * s, 98 - 13 * s, 53.2, 24 + 13 * s, 6, s === to ? 'var(--v2-accent-line-active)' : 'var(--v2-surface-muted)')\n    + word(mid(s), 138, stepLabels?.[s], { strong: s === to })\n"
+        ],
+        [
+          "      mark = motion(v > 0 ? 'grow-up' : 'grow-down', i, box(cx - 11, v > 0 ? 66 - h : 66, 22, h, 6, toneFill(v)))\n        + motion('value', i, word(cx, v > 0 ? 60 - h : 82 + h, d.valueText, { strong: true }));\n",
+          "      mark = box(cx - 11, v > 0 ? 66 - h : 66, 22, h, 6, toneFill(v))\n        + word(cx, v > 0 ? 60 - h : 82 + h, d.valueText, { strong: true });\n"
+        ],
+        [
+          "    if (v === 0) mark = motion('pop', i, dot(cx, 66, 5, toneFill(0))) + motion('value', i, word(cx, 54, d.valueText, { strong: true }));\n",
+          "    if (v === 0) mark = dot(cx, 66, 5, toneFill(0)) + word(cx, 54, d.valueText, { strong: true });\n"
+        ],
+        [
+          "      + (v ? motion(v < 0 ? 'grow-left' : 'grow-right', i, box(v < 0 ? 160 - len : 160, y, len, 20, 6, toneFill(v)))\n        : motion('pop', i, dot(160, y + 10, 6, toneFill(0))))\n      + motion('value', i, word(286, y + 15, r.valueText, { strong: true, anchor: 'end' }));\n",
+          "      + (v ? box(v < 0 ? 160 - len : 160, y, len, 20, 6, toneFill(v)) : dot(160, y + 10, 6, toneFill(0)))\n      + word(286, y + 15, r.valueText, { strong: true, anchor: 'end' });\n"
+        ],
+        [
+          "  return `<g transform=\"translate(${n(gap * col / cols)} ${n(y)})\"><svg x=\"${n(100 * col / cols)}%\" width=\"${n(100 / cols)}%\" height=\"${n(h)}\" overflow=\"visible\" data-motion=\"show\" data-step=\"${step}\">`\n",
+          "  return `<g transform=\"translate(${n(gap * col / cols)} ${n(y)})\"><svg x=\"${n(100 * col / cols)}%\" width=\"${n(100 / cols)}%\" height=\"${n(h)}\" overflow=\"visible\">`\n"
+        ],
+        [
+          "function gridCell({ cols, col, gap, y = 0, h, rx, fill, line = '', texts = '', step = col }) {\n",
+          "function gridCell({ cols, col, gap, y = 0, h, rx, fill, line = '', texts = '' }) {\n"
+        ],
+        [
+          "    + motion('value', 0, giveText(143, 20, left?.label)) + giveArrow(left?.value, 42, true, 0)\n    + giveArrow(right?.value, 76, false, 5) + motion('value', 5, giveText(143, 106, right?.label));\n",
+          "    + giveText(143, 20, left?.label) + giveArrow(left?.value, 42, true)\n    + giveArrow(right?.value, 76, false) + giveText(143, 106, right?.label);\n"
+        ],
+        [
+          "  return motion(toRight ? 'grow-right' : 'grow-left', step, `<rect x=\"${x}\" y=\"${n(cy - h / 2)}\" width=\"148\" height=\"${h}\" fill=\"${fill}\"/>`)\n    + motion('value', step, `<path d=\"M${base} ${n(cy - half)}L${tip} ${cy}L${base} ${n(cy + half)}Z\" fill=\"${fill}\"/>`);\n",
+          "  return `<rect x=\"${x}\" y=\"${n(cy - h / 2)}\" width=\"148\" height=\"${h}\" fill=\"${fill}\"/>`\n    + `<path d=\"M${base} ${n(cy - half)}L${tip} ${cy}L${base} ${n(cy + half)}Z\" fill=\"${fill}\"/>`;\n"
+        ],
+        [
+          "/** Marks a piece for ui/chartMotion.js; the drawing itself is the end state. */\nconst motion = (kind, step, body) => (body ? `<g data-motion=\"${kind}\" data-step=\"${step}\">${body}</g>` : '');\n\nfunction giveArrow(value, cy, toRight, step) {\n",
+          "function giveArrow(value, cy, toRight) {\n"
+        ],
+        [
+          "    return `<g data-motion=\"show\" data-step=\"${i}\">${fill}${labelEl}${numEl}</g>`;\n",
+          "    return fill + labelEl + numEl;\n"
+        ]
+      ]
+    },
+    "web/ui/workResultBlocks.js": {
+      "before": "8b491112635ec4b94982390b5e3f7fb647cdfd53d3e320aadc8241dd489cfdc5",
+      "after": "407a687cfd03567a50d60f834c3cadfb72280a55459e10b514c95719af436b63",
+      "reverse": [
+        [
+          "  return animateCharts(card);\n",
+          "  return card;\n"
+        ],
+        [
+          "import { animateCharts } from './chartMotion.js';\n",
+          ""
+        ]
+      ]
+    }
+  }
+}

@@ -6,7 +6,7 @@
 //   shared, chartPack: see web/schoolResult.js
 // Result sentences in pack that are not approved yet, each left out while missing: result.answer.<care>,
 // result.pageTitle, result.page.<part>, result.unchanged, result.todoTitle, result.todoTag,
-// result.todo.<care>, result.methodTitle, result.method.<care>, result.methodMore.
+// result.todo.<care>, result.methodTitle, result.method.<care>, result.methodMore.<care>.
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting } from '../dayGreeting.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
@@ -169,7 +169,7 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, sh
       page: { title: unapproved('result.pageTitle'), parts: page },
       unchanged: unapproved('result.unchanged'),
       todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${care}`) },
-      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${care}`), unapproved('result.methodMore')] },
+      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${care}`), unapproved(`result.methodMore.${care}`)] },
     };
   }
 

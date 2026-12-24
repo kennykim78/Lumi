@@ -168,7 +168,7 @@
     {"file": "content/ko/_talk/collab-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/coworker-talk.json", "key": "/result.big", "rule": "metaphor", "text": "서로에게 필요한 기운을 두 사람이 가지고 있어요.", "source": "Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/friend-result.json", "key": "/star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
-    {"file": "content/ko/_talk/lover-talk.json", "key": "/feel.myEasy", "rule": "length", "text": "나는 {them} 님을 편하게 느낄 수 있어요. {them} 님은 나를 조금 조심스럽게 느낄 수 있어요.", "source": "Drawn in approved-mocks 0040_result-lover.html (drawn names as {them}); APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/lover-talk.json", "key": "/feel.myEasy", "rule": "length", "text": "나는 {them} 님을 편하게 느낄 수 있어요. {them} 님은 나를 조금 조심스럽게 느낄 수 있어요.", "source": "Drawn sentence of approved-mocks 0040_result-lover.html with 「나」 in place of the drawn name, the other drawn name as {them} (recorded difference); APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/lover-talk.json", "key": "/why.first", "rule": "metaphor", "text": "오늘은 서로에게 주는 기운을 먼저 보는 날이에요.", "source": "Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/today-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"}
   ],

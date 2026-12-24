@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeChartMotion } from './0559-chart-motion.mjs';
 
 export const lanes1224bHash = source => createHash('sha256').update(source).digest('hex');
 export const lanes1224b = JSON.parse(readFileSync(new URL('./fixtures/0558-lane-results-1224.json', import.meta.url), 'utf8'));
@@ -34,6 +35,7 @@ function reverse(value, now, old) {
 }
 
 export function beforeLanes1224b(file, source) {
+  source = beforeChartMotion(file, source); // 0559 (newer layer) is reversed first.
   const row = lanes1224b.rows[file];
   if (!row) return source;
   if (typeof source === 'string') {

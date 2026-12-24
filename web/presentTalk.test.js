@@ -105,12 +105,9 @@ test('a slip number saved before the slips grew keeps its sentence', () => {
   for (const pick of [1, 7, 21]) assert.equal(restoreTalkState({ pick, view: 'result' }, play).pick, pick);
 });
 
-test('tone changes the order, never the set of blocks', () => {
-  const blocks = ['answer', 'why', 'word', 'use', 'todo'].map(k => ({ k }));
-  const order = tone => orderBlocks(blocks, tone).map(block => block.k);
-  assert.deepEqual(order('gentle'), ['answer', 'why', 'word', 'use', 'todo', 'last']);
-  assert.deepEqual(order('honest'), ['answer', 'why', 'todo', 'word', 'use', 'last']);
-  assert.deepEqual(order('short'), ['answer', 'todo', 'last', 'why', 'word', 'use']);
+test('a tone never moves a block; the to-do and the last line close the result', () => {
+  const blocks = ['answer', 'why', 'todo', 'word', 'use'].map(k => ({ k }));
+  assert.deepEqual(orderBlocks(blocks).map(block => block.k), ['answer', 'why', 'word', 'use', 'todo', 'last']);
 });
 
 test('a damaged saved record falls back to a safe place', () => {
@@ -195,7 +192,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['collab-talk.json', '/chart.star.air', 'metaphor', air],
     ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],
     ['friend-result.json', '/star.air', 'metaphor', air],
-    ['lover-talk.json', '/feel.myEasy', 'length', 'Drawn in approved-mocks 0040_result-lover.html (drawn names as {them}); APPROVED_DESIGNS frozen mock'],
+    ['lover-talk.json', '/feel.myEasy', 'length', 'Drawn sentence of approved-mocks 0040_result-lover.html with 「나」 in place of the drawn name, the other drawn name as {them} (recorded difference); APPROVED_DESIGNS frozen mock'],
     ['lover-talk.json', '/why.first', 'metaphor', 'Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock'],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
   ]);

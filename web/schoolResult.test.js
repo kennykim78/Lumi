@@ -46,15 +46,44 @@ test('the words file is complete', () => {
 test('mock day with no result sentences: pictures and app sentences only, nothing made up', async () => {
   await env();
   const model = schoolResult({ person, when, words, chartPack, own: { page: { parts: [new Node('div')] } } });
-  assert.deepEqual(model.blocks.map(row => row.k), ['answer', 'basis', 'week', 'page']);
+  assert.deepEqual(model.blocks.map(row => row.k), ['answer', 'basis', 'week', 'page', 'why']);
   assert.equal(block(model, 'answer').title, '');
   assert.ok(html(block(model, 'answer')).includes('aria-label="책가방 모양 학교 캐릭터"'));
   assert.equal(block(model, 'basis').title, read(chartPack)['chart.star.title']);
   assert.ok(html(block(model, 'basis')).includes('게자리'));
-  assert.equal(block(model, 'week').title, read(chartPack)['chart.week.title']);
+  assert.equal(block(model, 'week').title, read(words)['chart.week.title']);
   // The approved school mock says the careful day first; the today result keeps its own order.
   assert.match(said(block(model, 'week')), /27일은 신경 쓸 것이 가장 많고, 29일은 도움 되는 것이 가장 많아요\./);
   assert.notEqual(read(chartPack)['chart.week.say'], words['chart.week.say']);
+});
+
+test('the saved name fills the two name sentences when the chat passes none', async () => {
+  await env();
+  const nameless = { ...person, nickname: undefined, name: undefined };
+  const lines = () => { const model = schoolResult({ person: nameless, when, words, chartPack, own: {} });
+    return said(block(model, 'basis')) + said(block(model, 'week')); };
+  const before = globalThis.localStorage;
+  const stored = value => { globalThis.localStorage = { getItem: () => value, setItem() {}, removeItem() {} }; };
+  try {
+    stored('민지');
+    assert.match(lines(), /민지 님은 게자리/);
+    assert.match(lines(), /민지 님은 용띠예요/);
+    stored('skip');
+    assert.doesNotMatch(lines(), /님은/);
+  } finally { globalThis.localStorage = before; }
+});
+
+test('a good-day answer is left out on a caution day only', async () => {
+  await env();
+  const titles = new Set();
+  for (let day = 1; day <= 28; day++) {
+    const date = `2026-12-${String(day).padStart(2, '0')}`;
+    const model = schoolResult({ person, when: date, words, chartPack, own: { answer: 'A', upbeat: true } });
+    const caution = html(block(model, 'answer')).includes(`aria-label="${read(words)['bag.caution']}"`);
+    assert.equal(block(model, 'answer').title === '', caution, date);
+    titles.add(caution);
+  }
+  assert.equal(titles.size, 2, 'both kinds of day were seen');
 });
 
 test('given sentences are drawn in the mock order, one to-do before the fold', async () => {
