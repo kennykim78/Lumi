@@ -12,8 +12,6 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-/* screen-bleed takes the app's top and side gutters; a play screen is the whole page, so the 32px bottom one too. */
-.screen-bleed:has(.play-root) { margin-bottom: -32px; }
 .play-root * { box-sizing: border-box; }
 .play-root :is(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
 .play-root :is(ul, ol) { list-style: none; padding: 0; }
