@@ -240,9 +240,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   // Questions, option labels and replies of the second set live under `b.` in the pack.
   const say = key => copy(state.set === 'b' ? `b.${key}` : key);
   const guessLabel = guess => state.set === 'b' ? copy(`b.answer.${guess}`) : t(UI_KEYS[guess]);
-  // A die that waits for a touch. The wrapper rocks, so the die's own throw stays as it is; rocking starts after it.
+  // A die that waits for a touch. The wrapper rocks, so the die's own throw stays as it is.
+  // -1s and -3s are the two level points of the rock: no still wait, no jump, and the two swing opposite ways.
   function waiting(die, i) {
-    const box = text('', 'tool-rock', 'span'); box.setAttribute('style', `--tool-delay:${(0.9 + i * 1.3).toFixed(1)}s`);
+    const box = text('', 'tool-rock', 'span'); box.setAttribute('style', `--tool-delay:-${1 + i * 2}s`);
     box.appendChild(die); return box;
   }
   function pips(face) {
