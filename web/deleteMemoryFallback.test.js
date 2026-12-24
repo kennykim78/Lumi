@@ -40,7 +40,7 @@ const SAMPLE = Object.freeze({ me: { birth: '1990-05-17', hour: 10 }, target: '1
 const RUNS = 3;
 const ANON = 'anon_fixed_0334gap2';
 /* ⚠️탐침 이름은 두 모듈의 `safeStorage()` 와 같아야 한다 — 다르면 폴백으로 안 몰려 이 자가 공허해진다(M1 이 「저장소 키 0」으로 든다). */
-const PROBES = ['__lumi_aprobe__', '__lumi_pprobe__', '__lumi_hprobe__', '__lumi_rprobe__'];
+const PROBES = ['lumi:action:', 'lumi:plan:', 'lumi:v2report:'];
 /* `savedPeople` 에는 탐침이 없다(가득 찬 저장소에서도 읽어야 한다) — 그 저장 키의 쓰기를
  *   저장한 사람을 **쓰고 읽는 순간에만** 막는다(`window.__lumiExtraBlock`). */
 const SHARED_PROBE = ['lumi:people', 'lumi:history'];
@@ -165,7 +165,7 @@ async function oneRun(browser, base) {
     const orig = Storage.prototype.setItem;
     window.__lumiExtraBlock = [];
     Storage.prototype.setItem = function (k, v) {
-      if (probes.includes(String(k)) || window.__lumiExtraBlock.includes(String(k))) throw new Error('blocked');
+      if (probes.some((p) => String(k).startsWith(p)) || window.__lumiExtraBlock.includes(String(k))) throw new Error('blocked');
       return orig.call(this, k, v);
     };
     localStorage.clear();
