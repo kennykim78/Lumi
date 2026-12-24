@@ -71,6 +71,7 @@ export const SEAT_CSS = `<style>
 .jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 22px 20px 0; }
 .jw-title { font-size: 16px; font-weight: 600; min-width: 0; }
 .jw-head > .jw-count { margin-left: auto; }
+@media (max-width: 220px) { .jw-head { flex-wrap: wrap; } .jw-title { white-space: nowrap; } }
 .jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }
 .jw-count [data-n]::after { content: attr(data-n); }
 .jw-talk { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 20px; background: color-mix(in srgb, var(--mascot-moon-body) 24%, var(--color-surface)); }
