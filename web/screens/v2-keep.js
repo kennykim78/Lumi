@@ -2,6 +2,7 @@
 // Basis: frozen mock approved-mocks/2026-12-24-p3-keep-share.html (flag v2Keep; code default false).
 // Korean only, like the other talk packs. Records are read from web/keepStore.js and stay on the device.
 
+import { backTo } from '../backTo.js';
 import { t } from '../i18nClient.js';
 import { v2ArtImage } from '../flags.js';
 import { Mascot } from '../ui/mascot.js';
@@ -67,7 +68,7 @@ function frame(titleKey, backHash, draw) {
       }
       const copy = words(pack);
       const bar = node('div', 'v2-talk__bar');
-      const back = press(t('v2steps.back'), 'p3-back', go(backHash));
+      const back = press(t('v2steps.back'), 'p3-back', () => backTo(backHash));
       back.setAttribute('aria-label', copy('back'));
       bar.append(back, node('h2', 'v2-talk__title', copy(titleKey)));
       const chat = node('div', 'v2-talk__chat');
@@ -176,7 +177,7 @@ function drawOne(chat, copy, tarot, id, card) {
     line.append(node('b', '', copy(label)), node('span', '', text));
     meaning.appendChild(line);
   }
-  chat.append(head, factsBlock, picture, meaning, press(copy('one.back'), 'btn btn--line', go(CARDS_HASH)));
+  chat.append(head, factsBlock, picture, meaning, press(copy('one.back'), 'btn btn--line', () => backTo(CARDS_HASH)));
 }
 
 /** #/v2/cards (the collection) and #/v2/cards?c=<id> (one card that has been met). */
@@ -419,7 +420,7 @@ function drawWeek(chat, copy, tarot, talk, when) {
 
   if (seen.length) chat.appendChild(node('p', 'v2-talk__fine', copy('week.counted')));
   chat.appendChild(node('p', 'v2-talk__fine', copy('week.device')));
-  chat.appendChild(press(copy('one.back'), 'btn btn--line', go(CARDS_HASH)));
+  chat.appendChild(press(copy('one.back'), 'btn btn--line', () => backTo(CARDS_HASH)));
   animateCharts(chat);
 }
 
