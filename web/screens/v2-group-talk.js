@@ -2,6 +2,7 @@ import { t, getLanguage } from '../i18nClient.js';
 import { loadGroupTalkPack } from '../v2Pack.js';
 import { MOODS, groupPackReady, kindOrder, nextQuestion, sajuAnswer, sameGuess, tally } from '../groupTalk.js';
 import { flag } from '../flags.js';
+import { SOUND_HZ, effect, unlockSound } from '../sound.js';
 import { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { Mascot } from '../ui/mascot.js';
@@ -174,6 +175,8 @@ export async function mountGroupTalk({ host, members, onBack, pack, when }) {
   function rollPair(index) {
     if (disposed || step !== 'dice' || index !== rolled) return;
     rolled += 1;
+    // The face shows at once, so the die has stopped now.
+    unlockSound(); effect(SOUND_HZ.die);
     if (rolled === 2) go('topic'); else paint(true);
   }
   function finishPair() {

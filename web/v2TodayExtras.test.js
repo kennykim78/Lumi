@@ -308,3 +308,16 @@ test('the to-do kept for later still works when nothing was picked today', () =>
   assert.equal(takeEveningAsk('2026-01-02', self, readTalkTodo(), new Date(2026, 0, 2, 20)), false);
   setScene('today', when, { talk: { step: 'topic' } }, null, self);
 });
+
+// P2 page "back": the three questions sit directly under the result card, before share and the rest.
+test('the ask-back questions come directly under the result', async ctx => {
+  await env(); const root = await mount(); toPick(root);
+  ctx.mock.timers.enable({ apis: ['setTimeout'] }); finish(root, ctx); ctx.mock.timers.reset();
+  const order = () => Array.from(one(talk(root), 'v2-talk__active').children);
+  const at = order().findIndex(node => has(node, 'v2-talk__result'));
+  assert.ok(at >= 0);
+  assert.ok(has(order()[at + 1], 'v2-talk__said'));
+  assert.ok(has(order()[at + 2], 'v2-talk__asks'));
+  attr(talk(root), 'data-ask', 'why').click();
+  assert.ok(order()[at + 1].textContent.includes(words['back.why']), 'the pressed question stays in place');
+});

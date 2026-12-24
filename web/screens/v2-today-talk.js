@@ -13,6 +13,7 @@ import { animateCharts } from '../ui/chartMotion.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
 import { flag } from '../flags.js';
+import { SEASON_TOOLS } from '../seasonTool.js';
 import { EVENTS, track } from '../analytics.js';
 
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
@@ -280,8 +281,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const record = () => readAction('today', when, null, self);
   const persist = () => setScene('today', when, { talk: { ...state } }, null, self);
   // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.
-  const copy = (key, values = {}) => {
-    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];
+  const copy = (key, values = {}, asApproved = false) => {
+    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];
     if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), sentence);
   };
@@ -621,15 +622,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       block.setAttribute('data-motion-key', key);
       if (!played.has(key)) animateCharts(block);
     });
-    const seen = reading ? onSeen?.(reading.final) : null;
-    if (seen) active.appendChild(seen);
-    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
     extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),
       onAsk: k => {
         const entry = k === 'how' ? { k, i: state.todo } : { k };
         state.back = [...(state.back || []), entry]; persist();
         return entry;
       } });
+    const seen = reading ? onSeen?.(reading.final) : null;
+    if (seen) active.appendChild(seen);
+    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
     active.appendChild(button(t('v2talk.again'), () => {
       const { topic, slot, size, todo, skippedAt, back } = state;
       track(EVENTS.TODAY_TALK_START);
@@ -825,10 +826,12 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     return { reader, part };
   }
+  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.
+  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);
   function toolEcho(round) {
-    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');
+    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');
   }
-  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }
+  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }
   // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).
   function toolReply(reaction) {
     if (tool.words) return tool.words.reply(birthless, copy);

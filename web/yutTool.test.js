@@ -124,3 +124,22 @@ test('a day without yut keeps the current tool', async () => {
   const root = await mount(person, '2027-01-03');
   assert.doesNotMatch(talk(root).textContent, /윷/);
 });
+
+// The season and yut pages give one ask and one echo sentence: no daily rewording on those days.
+test('season and yut days keep the approved ask and echo sentences on every date', async () => {
+  const echo = /오늘 마음에 걸리는 일을 떠올려 보세요\./;
+  const days = [
+    ['2027-01-02', /./], ['2027-02-06', /./], ['2027-02-07', /./], ['2027-09-14', /./], ['2027-09-16', /./],
+    ['2026-12-22', /오늘은 「동지 팥죽」 도구를 준비했어요\. 카드를 고르기 전에 써 보세요\. 건너뛰어도 괜찮아요\./],
+    ['2027-02-21', /오늘은 「보름달」 도구를 준비했어요\. 카드를 고르기 전에 써 보세요\. 건너뛰어도 괜찮아요\./],
+    ['2028-02-10', /오늘은 「보름달」 도구를 준비했어요\. 카드를 고르기 전에 써 보세요\. 건너뛰어도 괜찮아요\./],
+    ['2035-12-22', /오늘은 「동지 팥죽」 도구를 준비했어요\. 카드를 고르기 전에 써 보세요\. 건너뛰어도 괜찮아요\./],
+  ];
+  for (const [when, ask] of days) {
+    await talkEnv({ v2SeasonTool: true });
+    setScene('today', when, { talk: { step: 'tool' } }, null, stampOf(person, person.cal));
+    const said = one(talk(await mount(person, when)), 'v2-talk__chat').textContent;
+    assert.match(said, ask, when);
+    assert.match(said, echo, when);
+  }
+});
