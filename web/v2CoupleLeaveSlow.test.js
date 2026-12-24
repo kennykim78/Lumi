@@ -31,11 +31,7 @@ const seed = () => {
   localStorage.setItem('lumi:selfBirth', '1990-01-01');
 };
 
-// Todo until the one-line guard can land: holdBrowserBack in web/screens/v2-couple-steps.js needs
-// `if (root.isConnected === false) return;`, and any edit of that file needs a new lock-layer row (tools/measure).
-const TODO = 'fix waits for a lock-layer row';
-
-test('leaving the couple screen before its cards arrive adds no history entry', { skip: SKIP, todo: TODO, timeout: 120000 }, async () => {
+test('leaving the couple screen before its cards arrive adds no history entry', { skip: SKIP, timeout: 120000 }, async () => {
   const { chromium } = await import('playwright');
   const { server, base } = await serve();
   const browser = await chromium.launch();
