@@ -138,6 +138,7 @@ export function createQueuePanel(t, state, ctx) {
   const stackText = mk('div', 'board-queue__stack-text');
   const title = mk('p', 'board-queue__title t-h2');
   const names = ctx.names?.length ? ctx.names : null;
+  if (names) el.setAttribute('data-picks', '');
   const hint = mk('p', 'board-queue__hint t-caption t-muted', t(names ? 'board.pick.hint' : 'board.queue.hint'));
   stackText.append(title, hint);
   stack.append(badge, stackText);

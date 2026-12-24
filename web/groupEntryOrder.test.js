@@ -207,3 +207,17 @@ test('group entry: host end-of-session parts stay hidden until the last card is 
   const css = readFileSync(new URL('../public/assets/entry-screens.css', import.meta.url), 'utf8');
   assert.match(css, /\.v2-group-result\[data-session="open"\] ~ \* \{ display: none !important; \}/);
 });
+
+test('group entry: with face-down cards Start opens none; the first person picks one', async () => {
+  await env();
+  const board = generateBoard(roomOf(6, 'entry-group-pick'), PACK, { closeFriends: false });
+  const resultPeople = ['a', 'b', 'c'].map(id => ({ id, nickname: id }));
+  const root = BoardView(board, { ...offLabels(t), resultPeople, motion: { schedule: () => 1, cancel: () => {} } }, () => {});
+  choose(root, 'bestMatch');
+  one(root, 'entry-group__start').click();
+  const items = () => byClass(root, 'board-queue__item');
+  assert.ok(items().length > 0 && items().every(node => node.hidden));
+  byClass(root, 'board-queue__back')[0].click();
+  assert.equal(items().filter(node => !node.hidden).length, 1);
+  root.disposeQueue();
+});
