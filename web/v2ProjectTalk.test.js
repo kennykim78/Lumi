@@ -126,8 +126,10 @@ for (const stage of ['before', 'late']) {
     const root = mountProjectTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
     press(root, stage, 'seeNow');
     const block = name => walk(root).find(node => node.getAttribute('data-talk-block') === name);
-    const lines = Object.keys(raw).filter(key => /^result\.answer\.share(\.(good|low)\.\d)?$/.test(key)).map(key => raw[key]);
-    assert.ok(lines.some(line => words(block('answer')).includes(line)), 'no empty answer');
+    // approved-mocks/2026-12-23-2203_mock-stage6.html, the answer sentence of this stage; low days keep theirs
+    const mock = { before: '오늘은 내가 할 일 하나를 먼저 말하기 좋은 날이에요.', late: '오늘은 새로운 일보다 확인하는 일을 맡기 좋은 날이에요.' };
+    const lows = Object.keys(raw).filter(key => /^result\.answer\.share\.low\.\d$/.test(key)).map(key => raw[key]);
+    assert.ok([mock[stage], ...lows].some(line => words(block('answer')).includes(line)), 'the sentence of this stage');
     const ends = [0, 1, 2, 3];
     assert.ok(ends.some(end => words(block('page')).includes(raw[`result.page.${stage}.${end}`])), 'ladder of the stage');
     assert.ok(ends.some(end => words(root).includes(raw[`result.todo.${stage}.${end}`])), 'to-do of the stage');

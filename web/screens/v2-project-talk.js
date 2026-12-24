@@ -183,14 +183,16 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
     const lad = ladder(n, null, 'page'), { end } = trace(n);
     lad.box.children[2].children[end].setAttribute('data-hit', '');
     const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn
-    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');
+    // 「바로 볼게요.」 after 「시작하기 전」 or 「마감 직전」 has its own drawn sentence (stage 6 page).
+    const early = hard ? undefined : unapproved(`result.answer.stage.${stage}`);
+    const line = [copy('tool.done', { job: jobs()[end] }),unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');
     const job = unapproved(`result.todo.${at}.${end}`);
     // 「바로 볼게요.」 before the second question: a recommendation, not drawn on a result page. It
     // reads the sharing sentences. The "you said" card below stays tied to a real answer.
     const answered = hard ?? 'share';
     return {
       // Seven sentences by date, the same turn as the low ones: none repeats within seven days.
-      answer: unapproved(`result.answer.${answered}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answered}`), upbeat: true,
+      answer: early ?? unapproved(`result.answer.${answered}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answered}`), upbeat: true,
       lowAnswer: unapproved(`result.answer.${answered}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),
       page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },
       unchanged: unapproved('result.unchanged'),
