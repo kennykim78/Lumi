@@ -375,6 +375,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
           draw.mark(item);
           penalty = item.text;
           const said = showPenalty();
+          shell.repainted?.(); // the results button now lies under part of this one
           said.setAttribute('tabindex', '-1'); // the pressed button is gone: move to the text so it is read out
           focusIfLost(doc, said);
         });

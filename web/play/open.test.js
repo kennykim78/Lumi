@@ -979,6 +979,27 @@ test('flag on: a new round after a join drops the paused one, and "once more" af
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: a double tap on the bomb penalty draw does not pass the penalty unseen', { skip }, async t => {
+  const s = await lobbyOfThree(t, page => page.clock.install()), { page } = s;
+  await sit(page, '내마음 폭탄');
+  await tap(page, '님부터 시작');
+  const draw = page.locator('.play-root button', { hasText: '벌칙을 뽑을게요' });
+  for (let i = 0; i < 60 && !await draw.count(); i++) await page.clock.runFor(5000);
+  await page.waitForTimeout(400);
+  const box = await draw.boundingBox();
+  // Low on the button, the second tap a finger's drift lower: that is where the results button comes to lie.
+  const x = box.x + box.width / 2, low = box.y + box.height - 6;
+  await page.mouse.click(x, low);
+  await page.waitForTimeout(120);
+  await page.mouse.click(x, low + 10);
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('.play-root .say').count(), 1);
+  // A tap made later is the person's own.
+  await tap(page, '결과를 볼게요');
+  assert.equal(await page.locator('.play-root .say').count(), 0);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: the play module that failed to load once is loaded on a later poll and the button works', { skip }, async t => {
   let cut = 0;
   const cutOnce = page => page.route(url => url.pathname === '/web/play/open.js', route => (cut++ ? route.continue() : route.abort()));
