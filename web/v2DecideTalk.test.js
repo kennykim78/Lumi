@@ -25,7 +25,8 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/decide-talk.json');
+// As the app loads it: the shared sentences of the other days under the chat's own pack.
+const pack = { ...disk('content/ko/_talk/work-days.json'), ...disk('content/ko/_talk/decide-talk.json') };
 // The screen probes optional keys, so only the test's own reads go through this view: a renamed key throws (silent-read S6).
 const written = strictKeys(pack, Object.keys(pack), 'v2DecideTalk: decide-talk.ko'), frame = disk('content/ko/_talk/frame-talk.json');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-23';
@@ -148,19 +149,37 @@ test('number and star-sign days draw the titles and labels of the chart page', a
   }
 });
 
-test('a card the mock did not write has no check list and no thing to try', async t => {
+test('every card has its check list, thing to try, reason and daily line', async t => {
   const root = await result(t, 'time', 2);
+  for (const key of ['result.check.title', 'result.check.time.2.question', 'result.todo.title', 'result.todo.time.2.job',
+    'result.fold.time', 'result.daily.time.0']) assert.ok(words(root).includes(pack[key]), key);
   assert.ok(!words(root).includes(pack['result.check.money.1.question']));
-  assert.ok(!words(root).includes(pack['result.todo.money.1.title']));
-  assert.ok(!words(root).includes(pack['result.fold.money']));
-  assert.ok(words(root).includes(written['result.fold.title']));
 });
 
-test('another basis day draws its chart and no saju reason', async t => {
+// Page 1 mock 2026-12-24 11:30: every day has its basis block, the week and the reason.
+test('the next day draws the five elements in plain names with its own sentences', async t => {
   const root = await result(t, 'money', 1, drawn, '2026-12-25');
-  // 25 December rotates to the five elements; this pack has no title for that chart, so only the week is drawn.
-  assert.deepEqual(find(root, 'data-chart').map(node => node.getAttribute('data-chart')), ['week']);
-  assert.ok(!words(root).includes(pack['result.why']));
+  assert.equal(resultBasis('2026-12-25', 'work'), 'elements');
+  assert.deepEqual(find(root, 'data-chart').map(node => node.getAttribute('data-chart')), ['elements', 'week']);
+  assert.ok(words(root).includes(pack['chart.elements.title']));
+  assert.match(words(root), /오늘 날짜의 기운은 [^.]+\. 내가 타고난 기운에는 [^.]+\./);
+  assert.ok(words(root).includes(pack['day.why.elements.0']));
+  assert.ok(words(root).includes(pack['result.daily.money.1']));
+});
+
+test('a birth date without a saju verdict says so and draws no bars, face or week', async t => {
+  const root = await result(t, 'money', 1, { birth: '1961-07-07' });
+  assert.deepEqual(find(root, 'data-chart').map(node => node.getAttribute('data-chart')), ['saju']);
+  assert.ok(words(root).includes(pack['day.unknown']));
+  assert.match(words(root), /오늘 날짜의 기운은 /);
+  assert.equal(find(root, 'data-face').length, 0);
+});
+
+test('the second half of ten days uses the other wording', async t => {
+  const root = await result(t, 'money', 1, { birth: '1988-07-02' }, '2026-12-29');
+  assert.equal(resultBasis('2026-12-29', 'work'), 'saju');
+  assert.ok(words(root).includes(pack['day.why.saju.1']));
+  assert.match(words(root), /하늘 글자와 땅 글자를 더하면 /);
 });
 
 test('without a birth date there is no face and no chart', async t => {

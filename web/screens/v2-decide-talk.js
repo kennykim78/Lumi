@@ -4,11 +4,10 @@
 // mountDecideTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/decide-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
-import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
-import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
+import { workDay, workResultCard, sajuGreeting, resultSection, dayTurn } from '../ui/workResultBlocks.js';
 import { WHEN, WHY, ENVELOPES, AUTO_ENVELOPE, cardKey, decidePackReady } from '../decideTalk.js';
 
 // Envelope of the mock. Paper stays light in the dark theme, so its words use a fixed ink.
@@ -156,7 +155,7 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
       row.append(hidden(text('', '', 'i')), text(line, '', 'span')); list.appendChild(row);
     }
     const note = say(`${key}.note`);
-    return resultSection(say(`${key}.title`), [list, note && text(note)]);
+    return resultSection(say(`${key}.title`) ?? say('result.check.title'), [list, note && text(note)]);
   }
 
   function result(answers, n) {
@@ -164,14 +163,16 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
     // The check list and the thing to try are written for one card at a time.
     const at = `${answers.why}.${n}`;
     return { controls: true, node: workResultCard({ say, day, art: cardTop(n, answers.why), topic: checkList(`result.check.${at}`),
-      todo: { title: say(`result.todo.${at}.title`), tag: say(`result.todo.${at}.tag`), job: say(`result.todo.${at}.job`) },
-      fold: { title: say('result.fold.title'), lines: [say('result.fold.card', { nth: nth(n) }), say(`result.fold.${answers.why}`)] } }) };
+      todo: { title: say(`result.todo.${at}.title`) ?? say('result.todo.title'), tag: say(`result.todo.${at}.tag`) ?? say('result.todo.tag'),
+        job: say(`result.todo.${at}.job`) },
+      fold: { title: say('result.fold.title'), lines: [say('result.fold.card', { nth: nth(n) }), say(`result.fold.${answers.why}`),
+        say(`result.daily.${answers.why}.${dayTurn(when).ten}`)] } }) };
   }
 
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const fill = word => copy('why.fill', { word });
   const play = {
-    id: 'decide', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
+    id: 'decide', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: sajuGreeting(pack, person, when),
     skipReply: '', worry: 'why',
     steps: [
       { id: 'when', kind: 'row', question: copy('question.when'), options: options('when', WHEN),

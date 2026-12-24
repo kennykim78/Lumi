@@ -120,12 +120,18 @@ export function loadExamTalkPack() {
   return cached('ko/examTalk', new URL('../content/ko/_talk/exam-talk.json', import.meta.url));
 }
 
+/** The sentences of the other days that the company chats share. Without them a chat still runs with its own lines. */
+function withWorkDays(talk) {
+  const days = cached('ko/workDays', new URL('../content/ko/_talk/work-days.json', import.meta.url));
+  return Promise.all([talk, days]).then(([words, shared]) => words && { ...shared, ...words });
+}
+
 export function loadDecideTalkPack() {
-  return cached('ko/decideTalk', new URL('../content/ko/_talk/decide-talk.json', import.meta.url));
+  return withWorkDays(cached('ko/decideTalk', new URL('../content/ko/_talk/decide-talk.json', import.meta.url)));
 }
 
 export function loadFocusTalkPack() {
-  return cached('ko/focusTalk', new URL('../content/ko/_talk/focus-talk.json', import.meta.url));
+  return withWorkDays(cached('ko/focusTalk', new URL('../content/ko/_talk/focus-talk.json', import.meta.url)));
 }
 
 export function loadClassTalkPack() {
@@ -145,7 +151,7 @@ export function loadSchoolResultPack() {
 }
 
 export function loadCollabTalkPack() {
-  return cached('ko/collabTalk', new URL('../content/ko/_talk/collab-talk.json', import.meta.url));
+  return withWorkDays(cached('ko/collabTalk', new URL('../content/ko/_talk/collab-talk.json', import.meta.url)));
 }
 
 /** Relation choices and partner form of the new compatibility start (flag v2CoupleStart). Korean only. */

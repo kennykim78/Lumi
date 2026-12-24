@@ -23,7 +23,7 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/collab-talk.json'), frame = disk('content/ko/_talk/frame-talk.json');
+const pack = { ...disk('content/ko/_talk/work-days.json'), ...disk('content/ko/_talk/collab-talk.json') }, frame = disk('content/ko/_talk/frame-talk.json');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-23';
 const dice = dayDice(stampOf(person, person.cal), when);
 const saved = () => readAction('work', when, null, stampOf(person, person.cal)).progress?.talk?.collab;

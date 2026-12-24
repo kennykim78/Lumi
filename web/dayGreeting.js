@@ -1,10 +1,13 @@
-// The chat greeting that follows the day, shared by the decision, focus and school chats. The sentences
-// are the today chat's own greetings, copied into each pack, with the same three wordings taking turns.
+// The school chats' greeting that follows the day. The sentences are the today chat's own greetings,
+// copied into each pack, with the same three wordings taking turns. The decide, focus and collab chats
+// greet by the saju verdict instead (sajuGreeting in ui/workResultBlocks.js, lines in work-days.json).
 import { toBand } from '../engine/score.js';
 import { dayWording, withWordings } from './friendTalk.js';
 import { t } from './i18nClient.js';
 
 export const GREETING_KEYS = Object.freeze(withWordings(['good', 'mid', 'caution'].map(band => `opening.${band}`)));
+export const SAJU_GREETING_KEYS = Object.freeze(['good', 'normal', 'caution']
+  .flatMap(face => [0, 1, 2, 3, 4, 5, 6].map(day => `hello.${face}.${day}`)));
 
 /**
  * `daily` is the generateDaily() result of `when`, the same numbers as the today screen.
