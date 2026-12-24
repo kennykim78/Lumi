@@ -1,9 +1,10 @@
 // 12/24 lane C 942dd5cb (tone picker, 42 school answers) and lane B d03f9b49 (tool sounds, yut day tool, flag off).
-// Newest layer: reversed before 0564 and every older ledger, so their digests stay unchanged.
+// Reversed after 0566 and before 0564 and every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeMotionExtras } from './0566-motion-extras.mjs';
 
 export const toneYutHash = source => createHash('sha256').update(source).digest('hex');
 export const toneYutLayer = JSON.parse(readFileSync(new URL('./fixtures/0565-tone-yut.json', import.meta.url), 'utf8'));
@@ -24,11 +25,12 @@ function reverseTree(value, now, old) {
 }
 
 export function beforeToneYut(file, source) {
+  source = beforeMotionExtras(file, source); // 0566 (newer layer) is reversed first.
   const row = toneYutLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforeMotionExtras(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (toneYutHash(current) !== row.after) return source;
     return reverseTree(source, JSON.parse(current), JSON.parse(beforeToneYut(file, current)));
   }
