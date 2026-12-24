@@ -426,6 +426,7 @@ function renderJoined(root, roomId) {
   wait.appendChild(el('h1', 't-h1', t('join.joined')));
   wait.appendChild(el('p', 't-body-relaxed t-muted', t('common.loading')));
   root.replaceChildren(wait);
+  globalThis.scrollTo?.(0, 0); // the form was scrolled to its button: the joined screen starts at its head
 
   getRoom(roomId)
     .then((room) => {

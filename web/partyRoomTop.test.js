@@ -30,6 +30,37 @@ function serve() {
 }
 
 for (const width of [360, 390]) {
+  test(`${width}: the guest's waiting room starts at its top after joining`, { skip: SKIP, timeout: 90000 }, async () => {
+    const { chromium } = await import('playwright');
+    const { server, base } = await serve();
+    const browser = await chromium.launch();
+    try {
+      const made = await (await fetch(`${base}/api/room.php?action=create`, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ country: 'kr', locale: 'ko', birth: '1990-01-01', nickname: '지우', kind: 'party' }) })).json();
+      const ctx = await browser.newContext({ viewport: { width, height: width === 360 ? 740 : 844 }, locale: 'ko-KR', isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`${base}/public/join.html?room=${made.roomId}`);
+      await page.locator('[data-role="birth"]').fill('19950315');
+      await page.locator('[data-role="nick"]').fill('서연');
+      // tap() scrolls the button into view first, as the guest does.
+      await page.locator('[data-act="join"]').tap();
+      await page.waitForSelector('[data-act="openBoard"]');
+      await new Promise((r) => setTimeout(r, 500));
+      const back = await page.locator('[data-act="back"]').boundingBox();
+      assert.ok(back.y >= 0, `back button starts at ${back.y}`);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+}
+
+for (const width of [360, 390]) {
   test(`${width}: the new room starts at its top`, { skip: SKIP, timeout: 90000 }, async () => {
     const { chromium } = await import('playwright');
     const { server, base } = await serve();
