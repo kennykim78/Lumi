@@ -159,4 +159,6 @@ test('the public view keeps the choices of the others hidden', () => {
   assert.equal('choices' in view, false);
   assert.equal(view.mine, null);
   assert.equal(publicView(s, 'a').mine, 'off');
+  assert.equal(publicView(popped(), 'a').waiting, true);
+  assert.equal(view.waiting, false);
 });

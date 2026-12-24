@@ -131,7 +131,8 @@ export function next(state, random) {
 /** What one phone may know: no choices of the others. */
 export function publicView(state, me) {
   const { choices, together, tickets, answered, ...open } = state;
-  return { ...open, me, mine: choices?.[me] ?? null, tickets: tickets[me] ?? 0, targets: saveTargets(state, me) };
+  return { ...open, me, mine: choices?.[me] ?? null, tickets: tickets[me] ?? 0, targets: saveTargets(state, me),
+    waiting: state.players.some(id => canSave(state, id)) }; // somebody may still use a ticket
 }
 
 export function summary(state) {
