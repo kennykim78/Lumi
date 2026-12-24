@@ -42,10 +42,17 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
     '★팩 **경로**를 만지는 파일이 늘었다 — 로더 말고 또 누가 읽나(두 경로는 조용히 갈린다)');
   assert.deepEqual(m.consumerFiles, [
     'web/screens/v2-board-lenses.js', 'web/screens/v2-couple-steps.js',
-    'web/screens/v2-curious-steps.js', 'web/screens/v2-report-sections.js',
+    'web/screens/v2-curious-steps.js',
+    'web/screens/v2-keep.js', // P3 card collection (frozen mock 2026-12-24-p3-keep-share): card names from the tarot pack only
+    'web/screens/v2-report-sections.js',
     'web/screens/v2-room-view.js', // 여섯째 = 궁합 면 방 화면 19a · `0364 §20-4` · 같은 PACK · 같은 슬롯 함수
     'web/screens/v2-today-steps.js',
   ], '★`_v2` 팩 **소비자**가 달라졌다 — 새 소비자가 생겼으면 **판정을 받아라**(⛔목록만 늘리지 마라)');
+  // v2-keep reads one _v2 pack, the Korean tarot pack with the card names. Any other call shape fails here.
+  const keepCode = readFileSync(join(ROOT, 'web/screens/v2-keep.js'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '');
+  assert.deepEqual([...keepCode.matchAll(/\bloadV2Pack\(\s*([^)]*?)\s*\)/g)].map((x) => x[1]), ["'tarot', 'ko'"],
+    'v2-keep.js may load only the Korean tarot pack');
   /* ★T1 `0364 §20-4` — 여섯째를 등재한 같은 커밋의 울릴 것: `v2-room-view.js` 의 `loadV2Pack(` 인자는 전부 가져온 식별자 `PACK`
      (따옴표 팩 이름 0). 주석을 걷고 잰다(주석의 `loadV2Pack('x')` 예시는 호출이 아니다). 호출 0 이면 던진다(모르면 터진다). */
   const roomSrc = readFileSync(join(ROOT, 'web/screens/v2-room-view.js'), 'utf8');
