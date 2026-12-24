@@ -30,16 +30,6 @@
         ]
       ]
     },
-    "public/assets/play-mind.css": {
-      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
-      "after": "95f38b745dd2badc11cf9ecde30281882eea096fea71b0fd0188c25ad48f954f",
-      "reverse": [
-        [
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 128px; height: 128px; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
-        ]
-      ]
-    },
     "public/assets/play-together.css": {
       "before": "46e6ca08a1f398acd7b1916a35559417fafd038ae83f1e78248b2b57d1f40b41",
       "after": "fc142f50519bd573300d54ca8c677d44e13735df7576220af60bfc043b2740e6",
@@ -47,16 +37,6 @@
         [
           ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n/* A long choice would fold into many lines in the narrow name column: the bar gets a line of its own. */\n.play-root .together .bars--long > div { grid-template-columns: 34px 1fr auto; }\n.play-root .together .bars--long i { grid-row: 2; grid-column: 2 / -1; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n",
           ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n"
-        ]
-      ]
-    },
-    "web/play/screens/gauge.js": {
-      "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
-      "after": "0ebd941d76980ba57cce26ad0243bd67c51f32e9930562dfa039fc2f804bb2c5",
-      "reverse": [
-        [
-          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n",
-          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n"
         ]
       ]
     },
@@ -678,16 +658,6 @@
         ]
       ]
     },
-    "locale/kr/config.json": {
-      "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
-      "after": "e295b515b2e63bfd68866acc6f4d496a3609cd391e6938b564080fc0aa547b98",
-      "reverse": [
-        [
-          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2ClassTalk\": true,\n    \"v2ProjectTalk\": true,\n    \"v2SchoolmateTalk\": true,\n    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n    \"v2PlayClose\": true,\n    \"v2TodayExtras\": true,\n    \"v2SeasonTool\": true,\n    \"v2Revisit\": true,\n",
-          "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": false,\n    \"v2Revisit\": true,\n"
-        ]
-      ]
-    },
     "web/play/screens/bomb.js": {
       "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
       "after": "e8c225fcb77a82c3bbfdbfd00c8aab5504af282fd8af4e6880edaea138c1a183",
@@ -765,44 +735,6 @@
         [
           "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
           "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
-        ]
-      ]
-    },
-    "web/play/screens/mind.js": {
-      "before": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
-      "after": "ecd49129ac4f728965779efd55dc02beb176cdd58e8381bd1a3a4c5b6c26849d",
-      "reverse": [
-        [
-          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n",
-          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { answers, equal, icon, party, spotlight } from '../art/mind.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n"
-        ],
-        [
-          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
-          "import { keepAwake } from './awake.js';\n\n"
-        ],
-        [
-          "  const name = seat => players[seat].name;\n  let buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);\n  /* Asked each time: a paused game dealt with close questions is dropped after an opt-out. */\n  const dropClose = () => {\n    if (!buckets.close || !isSpicyOptedOut()) return false;\n    buckets = bucketsOf(pack, null, flags);\n    resume = null;\n    return true;\n  };\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n",
-          "  const name = seat => players[seat].name;\n  const buckets = bucketsOf(pack, close, flags);\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n"
-        ],
-        [
-          "  function showStart() {\n    dropClose();\n    const again = resume;\n",
-          "  function showStart() {\n    const again = resume;\n"
-        ],
-        [
-          "        add(foot, button(screen, 'btn', t('start.button'), start),\n          ...(again ? [button(screen, 'quiet', part('resume'), () => (dropClose() ? showStart() : again()))] : []), how);\n      },\n",
-          "        add(foot, button(screen, 'btn', t('start.button'), start),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
-        ],
-        [
-          "    go.disabled = true;\n    const pictures = answerPictures(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n",
-          "    go.disabled = true;\n    const pictures = answers(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n"
-        ],
-        [
-          "        }));\n        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7\n      },\n",
-          "        }));\n      },\n"
-        ],
-        [
-          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        // frame 152: the picture of the answer, large; a question without pictures keeps the face\n        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];\n        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),\n          head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n",
-          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n"
         ]
       ]
     },
@@ -983,6 +915,120 @@
         [
           "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
           "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
+        ]
+      ]
+    },
+    "public/assets/play-gauge.css": {
+      "before": "cd1bb24424de6102459bb1ee8d4e894baf42be3406f10ebeb004340fb1a90b53",
+      "after": "8d29cbe2388a78cc83a0f3923da40c460dd1f1fab3f9b215ab37ae02efd0281a",
+      "reverse": [
+        [
+          "/* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */\n.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 15px; }\n.play-root .box .ends { font-size: 14px; }\n.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 999px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }\n.play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }\n",
+          "/* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */\n.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 14px; }\n.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }\n.play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }\n"
+        ],
+        [
+          "\n/* Every picture reacts to its moment: peek on private turns, closed eyes when lost. Result faces only sway (frames 115, 117, 118). */\n.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }\n",
+          "\n/* Every picture reacts to its moment: peek on private turns, closed eyes when lost, a hop on results. */\n.play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }\n"
+        ],
+        [
+          ".play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }\n@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n",
+          ".play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }\n.play-root .gg-tally .hot svg .mv, .play-root .gg-pair .mv, .play-root .gg-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n@keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n"
+        ]
+      ]
+    },
+    "public/assets/play-mind.css": {
+      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
+      "after": "bf7f868c19728435dd90b8e01ba529fea9abdfac43859f58ce7ad7758032b1dc",
+      "reverse": [
+        [
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 140px; height: 140px; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
+        ]
+      ]
+    },
+    "public/assets/play.css": {
+      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
+      "after": "7f6d903e12102e3d6da9fc8edd3f667bf201f835681c7d0705614ec24468208b",
+      "reverse": [
+        [
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
+        ]
+      ]
+    },
+    "web/play/screens/ending.test.js": {
+      "before": "bf1ac49304917205212ddab62e1ddcf66848be6ae11f620fc2587f9be69011b0",
+      "after": "c37dcfcea6923fd3f4cb887a2993672e50a2d0011b7241097ff1784bebb08065",
+      "reverse": [
+        [
+          "});\n\ntest('long names: the who row of the results stays a row, each name in its own column', () => {\n  assert.match(read('../../../public/assets/play.css'), /\\.play-root \\.whos button \\{[^}]*max-width: 84px;/);\n});\n",
+          "});\n"
+        ]
+      ]
+    },
+    "web/play/screens/gauge.js": {
+      "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
+      "after": "8300a7172fd758f6070fd5060da478b253384bba80faed11016dd931e68f9c49",
+      "reverse": [
+        [
+          "\n  /* Frame 115: the leader is marked; a shared first place marks nobody. */\n  function showLast() {\n    const turn = currentTurn(state);\n    const top = Math.max(...seats.map(seat => state.scores[seat]));\n    const ahead = seats.filter(seat => state.scores[seat] === top);\n    const leader = ahead.length === 1 ? ahead[0] : null;\n    show({\n",
+          "\n  /* Frame 115. */\n  function showLast() {\n    const turn = currentTurn(state);\n    show({\n"
+        ],
+        [
+          "        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(leader, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n",
+          "        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(null, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n"
+        ],
+        [
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n",
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n"
+        ]
+      ]
+    },
+    "web/play/screens/mind.js": {
+      "before": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
+      "after": "ba0553a237fc6f1b7cf27386018ebc47aa20f17f7559d578f3ea1f73c765e4e0",
+      "reverse": [
+        [
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n",
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { answers, equal, icon, party, spotlight } from '../art/mind.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { keepAwake } from './awake.js';\n\n"
+        ],
+        [
+          "  const name = seat => players[seat].name;\n  let buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);\n  /* Asked each time: a paused game dealt with close questions is dropped after an opt-out. */\n  const dropClose = () => {\n    if (!buckets.close || !isSpicyOptedOut()) return false;\n    buckets = bucketsOf(pack, null, flags);\n    resume = null;\n    return true;\n  };\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n",
+          "  const name = seat => players[seat].name;\n  const buckets = bucketsOf(pack, close, flags);\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n"
+        ],
+        [
+          "  function showStart() {\n    dropClose();\n    const again = resume;\n",
+          "  function showStart() {\n    const again = resume;\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('start.button'), start),\n          ...(again ? [button(screen, 'quiet', part('resume'), () => (dropClose() ? showStart() : again()))] : []), how);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('start.button'), start),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
+        ],
+        [
+          "    go.disabled = true;\n    const pictures = answerPictures(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n",
+          "    go.disabled = true;\n    const pictures = answers(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n"
+        ],
+        [
+          "        }));\n        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7\n      },\n",
+          "        }));\n      },\n"
+        ],
+        [
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        // frame 152: the picture of the answer, large; a question without pictures keeps the face\n        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];\n        add(body, picture ? drawn('div', 'art m-pic', picture) : big(turn.main, ''),\n          head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n",
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n"
+        ]
+      ]
+    },
+    "locale/kr/config.json": {
+      "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
+      "after": "e1f970f8ce847b0999df8945bb8c5ccb1e81ad49d0616679085c7960e1517590",
+      "reverse": [
+        [
+          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2ClassTalk\": true,\n    \"v2ProjectTalk\": true,\n    \"v2SchoolmateTalk\": true,\n    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n    \"v2PlayClose\": true,\n    \"v2PlayRomance\": true,\n    \"v2TodayExtras\": true,\n    \"v2SeasonTool\": true,\n    \"v2Revisit\": true,\n",
+          "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": false,\n    \"v2Revisit\": true,\n"
         ]
       ]
     }
