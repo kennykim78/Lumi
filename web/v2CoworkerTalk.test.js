@@ -12,6 +12,7 @@ import { mountCoworkerTalk } from './screens/v2-coworker-talk.js';
 import { TIES, AUTO_TIE, coworkerPackReady, chartLines, pairFacts } from './coworkerTalk.js';
 import { judgeCouple } from './screens/v2-couple-steps.js';
 import { resultBasis } from './resultBasis.js';
+import { PAIR_STYLES } from './ui/companyResultParts.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -109,6 +110,12 @@ const openResult = async (date, rel, tie = [], them = '준호') => {
 
 const dates = count => Array.from({ length: count }, (_, i) => new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10));
 const line = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), pack[key]);
+
+// The tone buttons of 협업 and 회사 사람 change the last line only (APPROVED_DESIGNS 12/24 09:27 item 3),
+// so the company style sheet must not hide it.
+test('the last line of a company result is not hidden', () => {
+  assert.doesNotMatch(PAIR_STYLES, /talk__last[^{}]*\{[^}]*display:\s*none/);
+});
 
 test('an elements day with the drawn knots gives the whole drawn result', async () => {
   assert.equal(resultBasis('2026-12-26', 'friend'), 'elements');

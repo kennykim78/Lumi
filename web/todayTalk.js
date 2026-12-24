@@ -8,22 +8,14 @@ import { resultBasis } from './resultBasis.js';
 export const TALK_TONES = Object.freeze(['gentle', 'honest', 'short']);
 export const TALK_TOPICS = Object.freeze(['people', 'work', 'money', 'body', 'rest']);
 export const TALK_STEPS = Object.freeze(['topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result', 'legacy']);
-const ORDERS = Object.freeze({
-  gentle: ['cards', 'answer', 'reason', 'size', 'obstacle', 'timeline', 'todo', 'why', 'unchanged', 'last'],
-  honest: ['cards', 'answer', 'obstacle', 'reason', 'timeline', 'size', 'todo', 'why', 'unchanged', 'last'],
-  short: ['cards', 'answer', 'todo', 'timeline', 'reason', 'obstacle', 'size', 'why', 'unchanged', 'last'],
-});
+// Without a birth date too, tone buttons change the last line only (ORDERS 12/24 09:56 item 3).
+const NOBIRTH_ORDER = Object.freeze(['cards', 'answer', 'reason', 'size', 'obstacle', 'timeline', 'todo', 'why', 'unchanged', 'last']);
 // With a birth date (approved mock 2026-12-23_result-today) every tone shows one order and one fold.
 const SAJU_ORDER = Object.freeze(['cards', 'answer', 'basis', 'week', 'timeline', 'obstacle', 'why', 'unchanged', 'todo', 'reason', 'span', 'size', 'last']);
 const SAJU_FOLDED = Object.freeze(['reason', 'span', 'size']);
 // Good and smooth read as good, caution and hard as caution; the face follows the same word.
 const MOOD = Object.freeze({ good: 'good', smooth: 'good', neutral: 'mid', caution: 'caution', hard: 'caution' });
 const FACE = Object.freeze({ good: 'good', mid: 'normal', caution: 'caution' });
-
-// Blocks the short tone keeps behind one "read the rest" fold.
-export const TALK_FOLDED = Object.freeze({
-  gentle: Object.freeze([]), honest: Object.freeze([]), short: Object.freeze(['reason', 'obstacle', 'size']),
-});
 
 export function sizeLevel(size) {
   if (size === null || size === undefined) return null;
@@ -151,7 +143,7 @@ function noScoreRules(answers, daily) {
     join: 'join.open',
     size: size ? `nobirth.size.${size}` : 'nobirth.sizeNone',
     why: 'why', unchanged: 'nobirth.unchanged', last: `last.${tone}`,
-    order: [...ORDERS[tone]], folded: TALK_FOLDED[tone],
+    order: [...NOBIRTH_ORDER], folded: [],
   };
 }
 
