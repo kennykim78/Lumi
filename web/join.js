@@ -45,6 +45,7 @@ import { buildShareData, buildSeatingShareData, shareOrDownload, downloadCard } 
 import { renderShareCard, renderSeatingCard } from './capture.js';
 import { applyLocaleText } from './localeText.js';
 import { joinUrlFor, appUrlFor } from './urls.js';
+import { backTo } from './backTo.js';
 import { upgradePersonBirth } from './savedPeople.js';
 
 import { BirthInput } from './ui/BirthInput.js';
@@ -540,7 +541,7 @@ function renderJoinedParty(root, roomId, initialRoom = null) {
         loading: !hasRoster,
         canOpenBoard: hasRoster && latestRoom.members.length >= MIN_BOARD_MEMBERS,
       },
-      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry
+      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { backTo(appUrlFor('#/')); } } // history can hold only the forward #board entry, so never a bare history.back()
     );
     if (!headingFocused && typeof document !== 'undefined' && document.activeElement === document.body) {
       headingFocused = true;
