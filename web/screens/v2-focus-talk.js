@@ -11,9 +11,9 @@ import { workDay, workResultCard, sajuGreeting, resultSection, dayTurn } from '.
 import { TIMES, THINGS, MINUTES, PLAN_CELLS, sizesFor, focusPackReady } from '../focusTalk.js';
 
 const STYLES = `${ART_ROCK}
-@media (prefers-reduced-motion:no-preference) { [data-talk-play="focus"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
+ [data-talk-play="focus"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
   /* base.css picks mascots by body colour, so it moved the phone and the screen by chance and left the paper still. */
-  [data-talk-play="focus"] .talk__obj > svg { transform-origin:center; animation:art-rock 4s ease-in-out infinite; } }
+  [data-talk-play="focus"] .talk__obj > svg { transform-origin:center; animation:art-rock 4s ease-in-out infinite; } 
 /* The space in the app's font file is this much wider than in the drawing, which moved the line breaks. */
 [data-talk-play="focus"] .talk__bubble :is(h3,p) { word-spacing:-.054em; }
 .talk-glass__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
@@ -29,11 +29,9 @@ const STYLES = `${ART_ROCK}
 /* As drawn: the sizes come in one after another, the rest does not move, and nothing comes in again once the sand has run. */
 .talk[data-talk-motion="in"] .talk__act > .talk-glass__stage { animation:none; }
 .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__done) > *, .talk[data-talk-motion="in"] .talk__log:has(+ .talk__act .talk-glass__done) > :last-child { animation:none; }
-@media (prefers-reduced-motion:no-preference) {
   .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button { animation:talk-in 240ms ease-out both; }
   .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button:nth-child(2) { animation-delay:60ms; }
   .talk[data-talk-motion="in"] .talk__act:has(.talk-glass__glass) .talk-glass__sizes button:nth-child(3) { animation-delay:120ms; }
-}
 .talk-glass__result { display:flex; align-items:center; justify-content:center; gap:20px; padding:8px 0; }
 .talk-glass__result b { font-size:18px; line-height:1.6; }
 .talk .talk-res button.btn { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); color:var(--color-text); }
@@ -42,7 +40,6 @@ const STYLES = `${ART_ROCK}
 .talk-mins i { display:grid; place-items:center; height:40px; border-radius:8px; font-size:13px; font-style:normal; font-weight:600; }
 .talk-mins i[data-full="true"] { background:var(--talk-obj-pencil); color:var(--talk-obj-ink); }
 .talk-mins i[data-full="false"] { background:var(--v2-surface-sunken); border:1px dashed var(--v2-ink-faint); }
-@media (prefers-reduced-motion:reduce) { .talk-glass__art { transition:none; } }
 `;
 
 /** Glass height for the small, middle and large choice. */
@@ -97,7 +94,6 @@ function glass(share, height) {
 }
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 const SAND_MS = 3200;
 
 export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, onBack = null }) {
@@ -143,12 +139,12 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
       if (busy || chosen === null) return;
       busy = true; turner.disabled = true; skip.remove(); rocking.className = 'talk-glass__turn';
       choices.forEach(choice => { choice.disabled = true; });
-      if (!calm()) {
+      {
         const turn = art.svg.animate?.([{ transform: 'none' }, { transform: 'rotate(180deg)' }], { duration: 620, easing: 'ease-in-out', fill: 'forwards' });
         await wait(640); turn?.cancel();
       }
       tip.textContent = copy('tool.falling');
-      if (!calm()) await runSand(art.set);
+      await runSand(art.set);
       art.set(0.5); tip.textContent = copy('tool.done', { min: chosen });
       onPick(chosen);
     }

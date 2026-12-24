@@ -96,7 +96,7 @@ section.v2-friend-talk > div.v2-friend-talk__bar { gap:8px !important; }
 .v2-friend-talk__block[data-friend-block="messages"] .v2-friend-talk__choices { margin-top:14px; }
 .v2-friend-talk .v2-relationship-result__person .v2-relationship-result__zodiac { box-shadow:none; }
 .v2-friend-talk .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }
-@media (prefers-reduced-motion:no-preference) { .v2-friend-talk__result .v2-friend-talk__pip, .v2-friend-talk .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }
+.v2-friend-talk__result .v2-friend-talk__pip, .v2-friend-talk .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; }
 /* The mock leaves the middle column between the two zodiacs empty and adds no space above them. */
 .v2-friend-talk .v2-relationship-result__people { margin-top:0; }
 .v2-friend-talk .v2-relationship-result__people { gap:0; }

@@ -109,8 +109,8 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     return box;
   };
 
-  // No matchMedia (no browser) counts as reduced motion: everything then happens at once.
-  const still = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches !== false;
+  // Kenny 12/24: the phone's reduce-motion setting is not read. Without a browser (no matchMedia) everything happens at once.
+  const still = () => typeof globalThis.matchMedia !== 'function';
   const wait = ms => new Promise(done => setTimeout(done, ms));
   let turn = 0;   // any newer tap or repaint drops the waits still running
   function update(patch) { turn++; state = { ...state, ...patch }; save(); paint(true, 'in'); }
@@ -215,7 +215,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
         fill();
         // As the mock: go to the answer block and focus its heading.
         focusAnswer(answerBox);
-        answerBox.scrollIntoView?.({ block: 'start', behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
+        answerBox.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
       }, `tone-${value}`, 'talk__choice');
       choice.setAttribute('aria-pressed', String(value === tone)); tones.appendChild(choice);
       return choice;
@@ -295,7 +295,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     ({ chat, again, result })[state.view]();
     if (focus) reveal(motion);
   }
-  // Focus and scroll to what the tap made new. Smooth, except under reduced motion.
+  // Focus and scroll to what the tap made new. Smooth in a browser.
   function reveal(motion) {
     const smooth = still() ? {} : { behavior: 'smooth' };
     // Once the tool has stopped, the next thing to press is the "meaning" button.

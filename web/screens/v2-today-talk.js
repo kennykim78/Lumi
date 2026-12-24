@@ -72,7 +72,6 @@ const STYLES = `
 .v2-talk__bubble p { min-width:0; padding:10px 14px; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; background:var(--color-surface); }
 .v2-talk__active > .v2-talk__bubble { animation:v2-talk-pop .35s ease both; }
 @keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }
-@media (prefers-reduced-motion: reduce) { .v2-talk__active > .v2-talk__bubble { animation:none; } }
 .v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
 .v2-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }
 .v2-talk .btn--primary { color:var(--color-on-primary); font-weight:700; }
@@ -119,7 +118,6 @@ const STYLES = `
 .v2-talk__tool-line { padding:10px 14px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
 .v2-talk .v2-talk__pile { position:relative; align-self:center; width:200px; max-width:100%; height:180px; margin:0; padding:0; border:0; background:transparent; }
 .v2-talk__pile i { position:absolute; left:calc(50% - 32px); top:40px; width:64px; height:100px; border:2px solid var(--color-surface); border-radius:10px; background:linear-gradient(150deg, var(--situation-bored), var(--mascot-moon-body)); box-shadow:0 2px 6px var(--color-border-strong); transition:transform .3s; }
-@media (prefers-reduced-motion: reduce) { .v2-talk__pile i { transition:none; } }
 .v2-talk .v2-talk__hint { text-align:center; color:var(--color-text-muted); font-size:14px; }
 .v2-talk .btn:disabled { opacity:.45; cursor:default; }
 .v2-talk__pile i:nth-child(3n+1) { transform:rotate(-5deg); }
@@ -160,14 +158,12 @@ const STYLES = `
 .v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
 .v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
-@media (prefers-reduced-motion:no-preference) { .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; } }
+.v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; }
 /* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */
-@media (prefers-reduced-motion:no-preference) {
   .v2-talk__tool:not([inert]) .rc41-tool-surface:not(:disabled) .rc41-die { animation:art-rock 4s ease-in-out infinite; }
   .v2-talk .rc41-pick[aria-pressed="false"] .v2-step__back { animation:art-lift 3.6s ease-in-out infinite; }
   .v2-talk .rc41-pick:nth-child(3n+2) .v2-step__back { animation-delay:-1.2s; }
   .v2-talk .rc41-pick:nth-child(3n) .v2-step__back { animation-delay:-2.4s; }
-}
 @keyframes art-lift { 0%,100% { translate:0; } 50% { translate:0 -3px; } }
 .v2-talk__cards p { font-size:13px; line-height:1.4; }
 .v2-talk__cards b { font-size:14px; }
@@ -602,7 +598,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const hint = line(t('v2talk.shuffle'), 'v2-talk__hint'); hint.setAttribute('aria-live', 'polite');
     const done = button(copy('shuffle.done'), () => {
       advance('pick', { shuffled: true });
-      if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) active.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
+      active.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
     }, 'btn btn--primary v2-talk__shuffled');
     done.disabled = true;
     active.appendChild(pile); active.appendChild(hint); active.appendChild(done);

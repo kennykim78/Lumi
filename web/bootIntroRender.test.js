@@ -3,14 +3,14 @@
  * 설계 근거 = `_workspace/design/C1b-intro/NOTES.md` A 권고 · 정적·단위 짝 = `web/bootIntro.test.js`.
  *
  * 매 프레임(rAF) 표본 = `#app .mascot--moon` 의 노드 id · 사각형 · 조상까지 곱한 계산 opacity · 그 달을 품은 애니메이션 수.
- *   첫 방문(KO 390 · VI 390 · KO 1280 다크 · app.js 1.6초 지연 · reduced-motion):
+ *   첫 방문(KO 390 · VI 390 · KO 1280 다크 · app.js 1.6초 지연 · 동작 줄이기 설정 켬):
  *   P1 ★첫 프레임부터 달이 있다(앱보다 먼저 칠해졌는지는 기록만 — 찬 캐시는 브라우저가 앱 실행 뒤에 첫 칠을 고르기도 한다).
  *   P2 ★인계 동안 달 = **같은 노드 하나** · 사각형 변화 0(±0.01px) · opacity 항상 1 · 달을 품은 애니메이션 0(재페이드 0).
  *   P3 ★폼(.onboarding-profile)이 서는 시각 ≤ max(첫 칠 + 1200, 앱 첫 손) + 400 — 1.2초를 다시 기다리지 않는다 ·
  *      인계 글자가 섰다면 폼 ≥ 셈 시작 + 1100(셈 시작 = 이어받을 때 이미 칠했으면 첫 칠 · 아직이면 이어받은 때 = 옛 스플래시와 같은 셈).
  *   P4 인계 글자(.c1b-intro__copy)가 섰다면 로고 top = 달 top + 96 + 12 · 태그라인 = 그 언어 i18n `app.splashTagline`
  *      (옛 스플래시 흐름과 같은 자리 · HEAD 실측 390×844 달 284.03 · 로고 392.03 · 태그 448.03).
- *   P5 지연·reduced-motion = 인계 글자 0(남은 대기 0 → 곧바로 폼).
+ *   P5 지연 = 인계 글자 0(남은 대기 0 → 곧바로 폼) · 동작 줄이기 설정은 읽지 않는다(Kenny 12/24).
  *   다크 = 같은 단계 body 배경이 밝음과 같다(2026-12-14 늘 밝게 ·배경 값 자체는 토큰·리스킨 소관 · 여기서 안 잰다).
  * 그 밖 경로:
  *   R1 재방문(생일 저장) 홈 · R2 딥링크 #/settings · R3 게스트 #/party/:id → 정적 인트로가 사라지고 인계 글자 0 · 온보딩 폼 0.
@@ -197,7 +197,7 @@ test('P1~P5 ★첫 방문 인계 — 달 한 노드 · 이동 0 · 재페이드 
       ['VI 390', { locale: 'vi-VN' }, { tagline: TAG.vi }],
       ['KO 1280 다크', { width: 1280, height: 800, colorScheme: 'dark' }, { tagline: TAG.ko }],
       ['app.js 1.6초 지연', { route: (p) => p.route('**/web/app.js', async (r) => { await new Promise((ok) => setTimeout(ok, 1600)); await r.continue(); }) }, { expectCopy: false }],
-      ['reduced-motion', { reducedMotion: 'reduce' }, { expectCopy: false }],
+      ['동작 줄이기 설정 켬', { locale: 'ko-KR', reducedMotion: 'reduce' }, { tagline: TAG.ko }],
     ];
     let copyCases = 0;
     let paintedFirst = 0;

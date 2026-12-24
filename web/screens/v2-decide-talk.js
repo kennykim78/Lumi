@@ -12,7 +12,7 @@ import { WHEN, WHY, ENVELOPES, AUTO_ENVELOPE, cardKey, decidePackReady } from '.
 
 // Envelope of the mock. Paper stays light in the dark theme, so its words use a fixed ink.
 const STYLES = `${ART_ROCK}
-@media (prefers-reduced-motion:no-preference) { [data-talk-play="decide"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
+[data-talk-play="decide"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
 /* Basis: Kenny 12-24 09:47 (order 09:49 item 2): neighbouring tools start at different moments. */
 .talk-env__row button:nth-child(2) .art-rock { animation-delay:-1.3s; }
 .talk-env__row button:nth-child(3) .art-rock { animation-delay:-2.6s; }
@@ -43,21 +43,17 @@ const STYLES = `${ART_ROCK}
 /* As drawn: the envelopes come in one after another, the hint and the skip button do not move, and nothing comes in again once the card is out. */
 .talk[data-talk-motion="in"] .talk__act > .talk-env__stage { animation:none; }
 .talk[data-talk-motion="in"] .talk__act:has(.talk-env__top) > *, .talk[data-talk-motion="in"] .talk__log:has(+ .talk__act .talk-env__top) > :last-child { animation:none; }
-@media (prefers-reduced-motion:no-preference) {
   .talk[data-talk-motion="in"] .talk-env__row button, .talk[data-talk-motion="in"] .talk-env__big { animation:talk-in 240ms ease-out both; }
   .talk[data-talk-motion="in"] .talk-env__row button:nth-child(2) { animation-delay:80ms; }
   .talk[data-talk-motion="in"] .talk-env__row button:nth-child(3) { animation-delay:160ms; }
-}
 .talk-res .talk-env__top { max-width:240px; --w:240px; margin:0 auto 6px; }
 .talk-check { border:1px solid var(--color-border); border-radius:14px; overflow:hidden; }
 .talk-check > p { padding:12px; background:var(--v2-accent-soft); font-weight:700; }
 .talk-check > div { display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 12px; border-top:1px solid var(--color-border); }
 .talk-check i { flex:none; width:22px; height:22px; border:2px solid var(--v2-ink-faint); border-radius:6px; }
-@media (prefers-reduced-motion:reduce) { .talk-env__cd, .talk-env__fl, .talk-env__se, .talk .talk-env__big { transition:none; } }
 `;
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 const hidden = node => { node.setAttribute('aria-hidden', 'true'); return node; };
 const part = name => text('', `talk-env__${name}`, 'span');
 
@@ -101,7 +97,7 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
       choices.forEach((choice, i) => {
         choice.disabled = true;
         rocks[i].className = '';   // the rocking stops while the tool itself moves
-        if (i !== n && !calm()) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+        if (i !== n) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
       });
       await wait(240);
       const drawing = envelope(card(n)), tip = tipLine(copy('tool.picked', { nth: nth(n) }));

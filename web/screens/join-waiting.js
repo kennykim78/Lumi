@@ -88,7 +88,7 @@ export const SEAT_CSS = `<style>
 .jw-seats .party-roster__host.sr-only { width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; }
 .jw-seats .party-roster__name { flex: none; min-width: 0; max-width: 100%; font-size: var(--type-label-size); line-height: var(--type-label-line); white-space: normal; overflow-wrap: anywhere; }
 .jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }
-@media (prefers-reduced-motion: no-preference) { .jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; } }
+.jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }
 </style>`;
 
 /** Yeona's waiting lines; the next one shows every 8 s. Not a live region, so it is not read out each time. */

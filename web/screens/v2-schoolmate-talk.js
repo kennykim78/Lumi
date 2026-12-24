@@ -45,18 +45,15 @@ const STYLES = `${ART_ROCK}
 .talk .talk-ck__say p { flex:1; min-width:0; padding:14px; border-radius:18px 18px 18px 4px; background:var(--situation-work); font-size:17px; font-weight:600; line-height:1.45; }
 .talk .talk-ck__cap { margin-top:6px; text-align:center; font-weight:600; }
 .talk .talk__block .talk-ck__copy { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
-@media (prefers-reduced-motion:no-preference) {
   [data-talk-play="schoolmate"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
   .talk-ck [data-half] { transition:transform 460ms cubic-bezier(.3,.8,.3,1.1); }
   .talk-ck__row button { animation:talk-in 240ms var(--d,0ms) ease-out both; }
   .talk-ck__row button:nth-child(2) .art-rock { animation-delay:-1.3s; }
   .talk-ck__row button:nth-child(3) .art-rock { animation-delay:-2.6s; }
   .talk-ck__note[data-new] { animation:talk-ck-slip 460ms 200ms ease-out both; }
-}
 `;
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 // One half of the cookie; the other half is its mirror.
 const HALF = 'M60 12C30 11 6 30 4 58 3 72 16 80 29 74 41 68 50 58 60 55';
@@ -119,7 +116,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
       picked = true; skip.remove();
       choices.forEach((choice, i) => {
         choice.disabled = true; choice.querySelector?.('.art-rock')?.classList?.remove?.('art-rock');
-        if (i !== n && !calm()) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+        if (i !== n) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
       });
       await wait(240);
       const drawing = cookie(), tip = tipLine(copy('tool.picked', { nth: nth(n) }));
@@ -134,7 +131,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
       async function crack() {
         if (big.disabled) return;
         big.disabled = true; swing.className = '';
-        if (!calm()) globalThis.navigator?.vibrate?.(30);
+        globalThis.navigator?.vibrate?.(30);
         drawing.setAttribute('data-open', '');
         await wait(300);
         const paper = text(note(n), 'talk-ck__note'); paper.setAttribute('data-new', ''); open.appendChild(paper);

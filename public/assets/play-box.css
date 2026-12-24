@@ -102,6 +102,3 @@
 .play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }
 
 /* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
-@media (prefers-reduced-motion: reduce) {
-  .play-root .box-game :is(svg, .mv, .burst, .shk, .dance, .cf, .crownhop) { animation: none !important; }
-}

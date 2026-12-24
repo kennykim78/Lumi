@@ -1414,17 +1414,6 @@
   75% { transform: rotate(660deg) translate(-12px, -8px) scale(1.04); }
   100% { transform: rotate(720deg) translate(0, 0) scale(1); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .v2-steps--today .rc41-selection[data-selected="0"] .rc41-pick { animation: rc41-fade 180ms ease both; }
-  .v2-steps--today .rc41-seven[data-clearing="true"] { animation: rc41-fade-out 180ms ease both; }
-  .v2-steps--today .rc41-flip[data-phase] { animation: none; }
-  .v2-steps--today .rc41-flip > .rc41-card-image { animation: rc41-fade 180ms ease both; }
-  .v2-steps--today .rc41-flip[data-phase="settle"] > .rc41-large-back { animation: rc41-fade-out 180ms ease both; }
-  .v2-steps--today .rc41-tool-surface { transition: none; }
-  .v2-steps--today .rc41-tool-surface[data-held="true"] { transform: none; }
-  .v2-steps--today .rc41-tool-surface[data-rolling="true"] .rc41-die { animation: none; }
-  .v2-steps--today .rc41-tool-surface[data-rolling="false"] .rc41-die-face { animation: rc41-fade 180ms ease both; }
-}
 
 /* Jobs 28/31: names stay within the diagram; the group mascot heading gets a full row. */
 .v2-group-result .seating-ring > svg { max-width: 100%; height: auto; flex: none; }
@@ -1465,14 +1454,11 @@
 .v2-talk__active .rc41-next-card, .v2-talk__active .v2-talk__done { scroll-margin-bottom: 80px; }
 .v2-talk .rc41-reader--tap > .rc41-flip:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 .v2-talk .rc41-reader--tap > .rc41-next-card { width: 100%; color: var(--color-text); }
-@media (prefers-reduced-motion: no-preference) {
   .v2-talk .rc41-reader--tap > .rc41-flip[data-turned="true"] { animation: rc41-tap-turn 600ms ease both; }
-}
 @keyframes rc41-tap-turn { from { transform: perspective(700px) rotateY(-90deg); } to { transform: perspective(700px) rotateY(0deg); } }
 
-/* ── Friend talk motion (v2-friend-talk.js, this sheet because v2-couple.css allows no nested rules; sets data-friend-motion only after a tap). Reduced motion gets none of it, delays included. ⚠️Keep at the end of the file. ── */
+/* ── Friend talk motion (v2-friend-talk.js, this sheet because v2-couple.css allows no nested rules; sets data-friend-motion only after a tap). The phone's reduce-motion setting is not read (Kenny 12/24). ⚠️Keep at the end of the file. ── */
 @property --v2-ft-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
-@media (prefers-reduced-motion: no-preference) {
   .v2-friend-talk :is(.v2-friend-talk__choice, .btn) { transition: transform 120ms ease-out; }
   .v2-friend-talk :is(.v2-friend-talk__choice, .btn):active { transform: scale(.97); }
   .v2-friend-talk[data-friend-motion="say"] .v2-friend-talk__history > :nth-last-child(2) { animation: v2-ft-in 220ms ease-out both; }
@@ -1494,7 +1480,6 @@
   .v2-friend-talk[data-friend-motion="result"] .v2-friend-talk__ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent var(--v2-ft-sweep), var(--color-border) 0); animation: v2-ft-sweep 700ms 120ms ease-in-out both; }
   .v2-friend-talk[data-friend-motion="result"] .v2-friend-talk__ring strong { position: relative; z-index: 1; }
   .v2-friend-talk[data-friend-motion="result"] .v2-today-result__meter > span { transform-origin: left center; animation: v2-ft-bar 450ms 850ms ease-out both; }
-}
 @keyframes v2-ft-in { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }
 @keyframes v2-ft-roll {
   0% { transform: translateX(-1.875rem) rotate(-140deg); }

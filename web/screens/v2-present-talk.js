@@ -57,17 +57,14 @@ const STYLES = `${ART_ROCK}
 /* Idle tool motion, Kenny 12-24 09:47 (order 09:49 item 2): the jar stops rocking while it shakes; the
    risen sticks lift 3px after they are up, each from its own moment. */
 @keyframes talk-slip-lift { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }
-@media (prefers-reduced-motion:no-preference) {
   .talk-slip__jar[data-shaking="true"] { animation:talk-jar 520ms ease-in-out; }
   .talk-slip__jar[data-shaking="true"] .art-rock { animation:none; }
   .talk-slip__stick { animation:talk-rise 520ms ease-out both, talk-slip-lift 3.6s ease-in-out 520ms infinite; }
   .talk-slip__stick:nth-child(2) { animation-delay:0s, 1.72s; }
   .talk-slip__stick:nth-child(3) { animation-delay:0s, 2.92s; }
   .talk[data-talk-motion="in"] .talk-slip__paper p:last-child { animation:talk-unfold 620ms 300ms ease-out both; }
-}
 `;
 
-const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 
 /**
  * pack = content/ko/_talk/present-talk.json · frame = content/ko/_talk/frame-talk.json
@@ -122,7 +119,7 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
       if (count >= 3) return;
       count += 1; drawing.mix(count); marks[count - 1].setAttribute('data-on', 'true');
       jar.setAttribute('data-shaking', 'false'); void jar.offsetWidth; jar.setAttribute('data-shaking', 'true');
-      if (!calm()) globalThis.navigator?.vibrate?.(30);
+      globalThis.navigator?.vibrate?.(30);
       tip.textContent = copy(`tool.shake.${count}`);
       if (count === 3) rise();
     }

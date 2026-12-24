@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { stillPage } from '../stillHarness.js';
 
 // The shell drops a tap that follows another on the same spot within 350 ms, so scripted taps keep a human pace.
 function paceTaps(page) {
@@ -134,7 +135,8 @@ for (const size of SIZES.filter(s => only('PLAY_FIT_SIZES', s.id))) {
     }
     const browser = await chromium.launch({ headless: true });
     t.after(() => browser.close());
-    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, locale: 'ko-KR', serviceWorkers: 'block', reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, locale: 'ko-KR', serviceWorkers: 'block' });
+    await stillPage(context);
     await context.addInitScript(self => {
       localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Play: true }));
       localStorage.setItem('lumi:anonId', 'anon_play_fit');

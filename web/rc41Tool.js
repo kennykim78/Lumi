@@ -23,7 +23,7 @@ export function bindToolGesture(surface, { allowDrag = false, onAction, onState 
   surface.addEventListener('pointermove', event => {
     if(!press || press.id !== event.pointerId || !allowDrag)return;
     const x=event.clientX-press.x,y=event.clientY-press.y;
-    if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)surface.style.transform=`translate(${x}px,${y}px)`;
+    surface.style.transform=`translate(${x}px,${y}px)`;
   });
   surface.addEventListener('pointerup', event => {
     if(!press || press.id !== event.pointerId)return;

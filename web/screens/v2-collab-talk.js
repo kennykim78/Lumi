@@ -14,10 +14,8 @@ import { WORRIES, FACES, nearness, faceKey, dayTurn, methodOf, dayDice, collabPa
 // Dice and tray of the mock. The die faces follow the surface colour, as drawn.
 const STYLES = `${ART_ROCK}
 @keyframes talk-die-throw { 0% { transform:translate(-150px,-30px) rotate(-300deg); } 55% { transform:translate(20px,14px) rotate(24deg); } 78% { transform:translate(-6px,0) rotate(-8deg); } 100% { transform:none; } }
-@media (prefers-reduced-motion:no-preference) {
   [data-talk-play="collab"] .talk__bubble > :first-child, [data-talk-play="collab"] .talk__gap svg { animation:art-rock 4s ease-in-out infinite; }
   .talk-die[data-rolling] { animation:talk-die-throw 1000ms var(--d,0ms) cubic-bezier(.2,.7,.3,1) both; }
-}
 .talk-dice__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-dice__tray { display:flex; justify-content:center; align-items:center; gap:26px; min-height:148px; border:1px solid var(--talk-obj-line); border-radius:20px; background:var(--talk-obj-sand); overflow:hidden; cursor:pointer; }
 .talk-die { flex:none; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); width:64px; height:64px; padding:9px; border:1px solid var(--talk-obj-line); border-radius:15px; background:var(--color-surface); box-shadow:0 5px 10px color-mix(in srgb, var(--talk-obj-shade) 16%, transparent); }
@@ -38,7 +36,7 @@ const STYLES = `${ART_ROCK}
 .talk-dice__pair .talk-die i { width:10px; height:10px; background:var(--mascot-heart-ink); }
 .talk-dice__pair .talk-die[data-kept] i { width:14px; height:14px; }
 .talk-dice__result b { font-weight:600; font-size:16px; }
-@media (prefers-reduced-motion:no-preference) { .talk-dice__pair .talk-die:not([data-kept]) { animation:art-rock 4s ease-in-out infinite; } }
+.talk-dice__pair .talk-die:not([data-kept]) { animation:art-rock 4s ease-in-out infinite; }
 @media (max-width:300px) {
   .talk-dice__tray { gap:16px; }
   .talk-dice__kept { gap:12px; padding:0; }
@@ -46,13 +44,11 @@ const STYLES = `${ART_ROCK}
   .talk-dice__kept .talk-die i { width:10px; height:10px; }
   .talk-dice__kept b { font-size:15px; line-height:23px; }
 }
-@media (prefers-reduced-motion:reduce) { .talk .talk-dice__keep button, .talk-dice__keep .talk-die { transition:none; } }
 `;
 
 // Which of the nine cells hold a dot, for faces 0 (one) to 5 (six).
 const PIPS = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 function pips(die, n) {
   die.textContent = '';
@@ -98,7 +94,7 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
     async function throwDice() {
       if (busy) return;
       busy = true; roll.disabled = true; skip.remove(); tip.textContent = copy('tool.rolling');
-      if (!calm()) {
+      {
         thrown.forEach((die, i) => { die.parentNode.className = ''; die.setAttribute('style', `--d:${i * 140}ms`); die.setAttribute('data-rolling', ''); });
         for (let k = 0; k < 8; k++) { await wait(110); thrown.forEach((die, i) => pips(die, (k * (i ? 5 : 7) + i * 2 + 1) % 6)); }
       }

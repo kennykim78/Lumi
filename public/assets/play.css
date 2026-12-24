@@ -172,7 +172,7 @@
 @keyframes play-nudge { 0%, 14%, 100% { transform: none; } 4% { transform: rotate(-7deg) scale(1.06); } 9% { transform: rotate(6deg) scale(1.06); } }
 
 /* Moments: a picture reacts to what is happening on its screen. Only motion of the drawn pieces: no size, colour or
- * place changes, and under reduced motion the picture is the still one of the mockup. A moment belongs to the screen or
+ * place changes. A moment belongs to the screen or
  * to a choice the player can already see, never to a hidden answer.
  * m-hide = eyes shut while something is secret, m-peek = shut, then a quick look around, m-hop = glad. */
 .play-root :is(.m-hide, .hold, .game:disabled) .eye { animation: play-shut 7s linear infinite; }
@@ -237,6 +237,3 @@
 /* The room's entry button while the play is loading; outside .play-root, which is not there yet. */
 button[data-act="play"][aria-busy="true"], button[data-role="playEntry"][aria-busy="true"] { cursor: progress; opacity: 0.6; }
 
-@media (prefers-reduced-motion: reduce) {
-  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
-}

@@ -64,12 +64,18 @@ test('waits for a third of the chart, then plays once', () => {
   });
 });
 
-test('reduced motion: nothing is animated', () => {
-  withGlobals({ matchMedia: calm(true) }, () => {
-    const { log, node } = scene([['show', 0]]);
-    animateCharts(node);
-    assert.equal(log.length, 0);
-  });
+test('reduce-motion setting on: charts are animated all the same', () => {
+  const run = setting => {
+    let log;
+    withGlobals({ IntersectionObserver: undefined, matchMedia: calm(setting) }, () => {
+      const made = scene([['show', 0]]);
+      animateCharts(made.node);
+      log = made.log.map(a => a.state);
+    });
+    return log;
+  };
+  assert.deepEqual(run(true), ['played']);
+  assert.deepEqual(run(true), run(false));
 });
 
 test('without IntersectionObserver: plays at once, and in a closed section when it is opened', () => {

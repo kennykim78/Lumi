@@ -1,4 +1,4 @@
-/* Play shell (job A1): mount, back, focus, dispose, reduced motion, style tokens.
+/* Play shell (job A1): mount, back, focus, dispose, no still version, style tokens.
  * Observes: shell.js against a minimal DOM stand-in, and the text of public/assets/play*.css.
  * Does not observe: real layout or computed colours (captures cover those). */
 import test from 'node:test';
@@ -180,9 +180,8 @@ test('secret text is in no live region, and each new screen still focuses its he
   assert.deepEqual(focused(), ['h3', 'h']);
 });
 
-test('night screens, the header tag and reduced motion', () => {
-  const { shell } = mount({ matchMedia: query => ({ matches: query === '(prefers-reduced-motion: reduce)' }) });
-  assert.equal(shell.reducedMotion, true);
+test('night screens and the header tag', () => {
+  const { shell } = mount();
   shell.show({ night: true, tag: shell.countTag(4, 'four'), paint() {} });
   assert.match(shell.root.className, /phone--night/);
   const tag = byClass(shell.root, 'tag');
@@ -190,7 +189,6 @@ test('night screens, the header tag and reduced motion', () => {
   shell.show({ paint() {} });
   assert.doesNotMatch(shell.root.className, /phone--night/);
   assert.equal(byClass(shell.root, 'tag'), null);
-  assert.equal(mount().shell.reducedMotion, false);
 });
 
 test('the app tab bar is away while the play is up, and comes back on leaving', () => {
@@ -235,7 +233,7 @@ test('every CSS variable used by the play sheets is defined by the play sheets',
   for (let i = 1; i <= 8; i++) for (const part of ['body', 'ink', 'cheek']) assert.ok(declared.has(`--play-p${i}-${part}`), `player ${i} ${part}`);
 });
 
-test('no hex colour outside the token sheet, tokens stay scoped, motion can be turned off', () => {
+test('no hex colour outside the token sheet, tokens stay scoped, no sheet has a still version', () => {
   for (const [name, css] of sheets) {
     assert.doesNotMatch(css, /:root/, name);
     if (name !== 'play-tokens.css') assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, name);
@@ -243,5 +241,5 @@ test('no hex colour outside the token sheet, tokens stay scoped, motion can be t
   for (const file of readdirSync(new URL('./', import.meta.url), { recursive: true }).filter(n => n.endsWith('.js') && !n.endsWith('.test.js'))) {
     assert.doesNotMatch(readFileSync(new URL(file.replaceAll('\\', '/'), import.meta.url), 'utf8'), /['"`]#[0-9a-fA-F]{3,8}\b/, file);
   }
-  assert.match(sheets.find(([n]) => n === 'play.css')[1], /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  for (const [name, css] of sheets) assert.doesNotMatch(css, /prefers-reduced-motion/, name);
 });

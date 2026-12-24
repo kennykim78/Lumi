@@ -24,4 +24,3 @@
 .v2-art-cabinet.v2-art-drawer-open{margin-top:52px}
 .v2-art-drawer-label{text-align:center;font-size:16px;font-weight:600}
 .v2-art-drawer-front{width:100%;height:100%;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.v2-art-pick[aria-pressed="true"]{transform:none}.v2-art-fold summary::after,.v2-art-fold summary::before{transform:none!important;transition:none!important}}
