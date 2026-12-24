@@ -157,7 +157,26 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
   const stage6 = 'Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock';
   const week = 'Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock';
   const air = 'Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock';
-  assert.deepEqual(exceptions.filter(e => !plan.includes(e)).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]), [
+  // 12/24 page 2 (협업, 회사 사람), approved as written.
+  const page2Source = 'Approved page approved-mocks/2026-12-24-1130_page2-collab-coworker.html; APPROVED_DESIGNS 12/24 ~11:30/11:43';
+  const page2 = [
+    ['coworker-talk.json', 'metaphor', [
+      '/big.elements.both.0', '/big.elements.both.1', '/big.elements.them.0', '/big.elements.them.1',
+      '/big.elements.me.0', '/big.elements.me.1', '/big.elements.none.0', '/big.elements.none.1',
+      '/big.saju.gg.0', '/big.saju.gg.1', '/big.saju.gn.0', '/big.saju.gn.1', '/big.saju.ng.0', '/big.saju.ng.1',
+      '/big.saju.mixed.1', '/big.monthYear.gg.0', '/big.monthYear.gg.1', '/big.monthYear.nn.0',
+      '/big.monthYear.nn.1', '/big.monthYear.cc.0', '/big.monthYear.gn.0', '/big.monthYear.gn.1',
+      '/big.monthYear.ng.0', '/big.monthYear.ng.1', '/big.monthYear.cn.0', '/big.monthYear.cn.1',
+      '/big.monthYear.nc.0', '/big.monthYear.nc.1', '/big.monthYear.mixed.0', '/big.monthYear.mixed.1',
+      '/why.saju.1', '/why.monthYear.0', '/why.monthYear.1', '/cap.monthYear.nn.0', '/cap.monthYear.other.0',
+      '/cap.monthYear.other.1', '/gap.half.both', '/gap.half.them', '/gap.half.me', '/gap.half.none',
+      '/gap.theirs', '/gap.theirs.none', '/gap.mine', '/gap.mine.none']],
+    ['coworker-talk.json', 'length', [
+      '/cap.elements.1', '/cap.numbers.diff.1', '/cap.monthYear.other.1', '/cap.star.diff.0']],
+    ['coworker-talk.json', 'ending', ['/gap.theirs', '/gap.mine']],
+  ];
+  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);
+  assert.deepEqual(exceptions.filter(e => !plan.includes(e)).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]).sort(byRow), [
     ['present-talk.json', '/chart.week.say', 'length', week],
     ['present-talk.json', '/chart.star.air', 'metaphor', air],
     ['friend-result.json', '/result.big', 'metaphor', mock],
@@ -195,7 +214,9 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['lover-talk.json', '/feel.myEasy', 'length', 'Drawn sentence of approved-mocks 0040_result-lover.html with 「나」 in place of the drawn name, the other drawn name as {them} (recorded difference); APPROVED_DESIGNS frozen mock'],
     ['lover-talk.json', '/why.first', 'metaphor', 'Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock'],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
-  ]);
+    ['schoolmate-talk.json', '/result.methodMore', 'length', 'Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1'],
+    ...page2.flatMap(([file, rule, keys]) => keys.map(key => [file, key, rule, page2Source])),
+  ].sort(byRow));
   for (const e of exceptions) {
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text), true);
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text + ' '), false);
