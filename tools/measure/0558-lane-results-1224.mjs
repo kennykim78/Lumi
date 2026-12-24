@@ -44,7 +44,7 @@ export function beforeLanes1224b(file, source) {
     return apply(row, text) ?? source;
   }
   if (!file.endsWith('.json')) return source;
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = beforeChartMotion(file, lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'))); // same bytes 0558 saw
   if (lanes1224bHash(current) !== row.after) return source;
   return reverse(source, JSON.parse(current), JSON.parse(apply(row, current)));
 }

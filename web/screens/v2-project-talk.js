@@ -6,10 +6,11 @@
 //   shared, chartPack: see web/schoolResult.js
 // Result sentences in pack that are not approved yet, each left out while missing: result.answer.<hard>,
 // result.pageTitle, result.page.<stage>.<box>, result.unchanged, result.todoTitle, result.todoTag,
-// result.todo.<hard>, result.methodTitle, result.method.<hard>, result.methodMore.
+// result.todo.<stage>.<box>, result.copy, result.methodTitle, result.method, result.worryTitle, result.worry.<hard>.
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
+import { copyToClipboard } from '../ui/ActionMentCard.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { STAGES, HARDS, LANES, AUTO_LANE, RUNGS, trace, boxKeys, projectPackReady } from '../projectTalk.js';
@@ -23,6 +24,7 @@ const STYLES = `${ART_ROCK}
 [data-talk-play="project"] :is(.talk__act:has(> .talk__block), .talk__past), [data-talk-play="project"] :is(.talk__act:has(> .talk__block), .talk__past) * { word-spacing:0; }
 .talk-lad__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-lad { width:100%; }
+.talk .talk__block .talk-lad__copy { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
 .talk-lad__top, .talk-lad__bot { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .talk .talk-lad__top :is(button, span) { display:grid; place-items:center; min-height:48px; padding:0; border:1px solid var(--color-border-strong); border-radius:14px; background:var(--color-surface); font-weight:600; }
 .talk .talk-lad__top span { min-height:44px; }
@@ -172,17 +174,25 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
   // Result sentences not approved yet are absent from the pack: read them only when present.
   const unapproved = key => Object.hasOwn(pack, key) ? pack[key] : undefined;
 
+  // The words inside the brackets are what gets sent.
+  const copyButton = line => button(copy('result.copy'), async () => {
+    await copyToClipboard(line.replace(/^「|」$/g, '')); // a failed copy is silent: the sentence stays on screen
+  }, 'copyJob', 'talk-lad__copy');
+
   /** This game's own parts of the shared school result. */
   function own({ stage, hard }, n) {
     const lad = ladder(n, null, 'page'), { end } = trace(n);
     lad.box.children[2].children[end].setAttribute('data-hit', '');
-    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${stage}.${end}`)].filter(Boolean).join(' ');
+    const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn
+    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');
+    const job = unapproved(`result.todo.${at}.${end}`);
     return {
-      answer: unapproved(`result.answer.${hard}`),
-      page: { title: unapproved('result.pageTitle'), parts: [lad.box, text(line, 't-body')] },
+      answer: unapproved(`result.answer.${hard}`), upbeat: true,
+      page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },
       unchanged: unapproved('result.unchanged'),
-      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${hard}`) },
-      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${hard}`), unapproved('result.methodMore')] },
+      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job, extra: job && unapproved('result.copy') && copyButton(job) },
+      method: { title: unapproved('result.methodTitle'), lines: [unapproved('result.method')] },
+      worry: { title: unapproved('result.worryTitle'), line: unapproved(`result.worry.${hard}`) },
     };
   }
 

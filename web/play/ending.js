@@ -33,7 +33,7 @@ const firstSentence = text => /^[^.!?]*[.!?]?/.exec(text.trim())[0].replace(/\.$
  * @param {string} options.date 'YYYY-MM-DD'
  * @param {{ board: object, fortune: object }} options.packs engine pack and fortune pack of the language
  * @param {number[]|null} [options.order] who sits where, as player indexes; without it the list order
- * @returns {{ pair: boolean, people: object[], duo: object|null, ties: (string|null)[][] }} seats are indexes into `players`
+ * @returns {{ pair: boolean, people: object[], duo: object|null, ties: (string|null)[][], relations: (string|null)[][] }} seats are indexes into `players`
  */
 export function buildEnding({ room, players, date, packs, order = null }) {
   const ready = players.map(p => BIRTH.test(p.birth ?? ''));
@@ -86,5 +86,7 @@ export function buildEnding({ room, players, date, packs, order = null }) {
   }
   // ties[a][b]: what b is to a, for games that name a pair of their own (frames 86 and 130).
   const ties = players.map((_, a) => players.map((__, b) => (a !== b && ready[a] && ready[b] ? seenFrom(elements[a], elements[b]) : null)));
-  return { pair, people, duo, ties };
+  // relations[a][b]: how the two stand, for someone a game names who may not sit next to a (frame 118).
+  const relations = players.map((_, a) => players.map((__, b) => (a !== b && ready[a] && ready[b] ? relation(elements[a], elements[b]) : null)));
+  return { pair, people, duo, ties, relations };
 }

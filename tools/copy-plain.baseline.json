@@ -135,6 +135,7 @@
     {"file": "content/ko/_talk/present-talk.json", "key": "/slip.4.use", "rule": "length", "text": "발표에서 가장 어려운 낱말 하나를 골라, 그 뒤에 실제 예를 한 문장 붙여 두세요.", "source": "Kenny 12/23 16:58 「기획 그대로 넣기」"},
     {"file": "content/ko/_talk/present-talk.json", "key": "/best.pm", "rule": "metaphor", "text": "오늘은 오후에 말하는 기운이 좋은 날이에요.", "source": "Kenny 12/23 16:58 「기획 그대로 넣기」"},
     {"file": "content/ko/_talk/present-talk.json", "key": "/rest.ready", "rule": "length", "text": "다만 준비가 반쯤이라고 하셨으니, 모든 것을 다 말하려 하기보다 꼭 전할 것 하나에 힘을 주는 편이 좋습니다.", "source": "Kenny 12/23 16:58 「기획 그대로 넣기」"},
+    {"file": "content/ko/_talk/schoolmate-talk.json", "key": "/result.methodMore", "rule": "length", "text": "친구와 있을 때 무섭거나 싫은 일이 있었다면 혼자 참지 말고 부모님이나 선생님께 이야기하세요.", "source": "Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1"},
     {"file": "content/ko/_talk/present-talk.json", "key": "/chart.week.say", "rule": "length", "text": "{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.", "source": "Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/present-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/friend-result.json", "key": "/result.big", "rule": "metaphor", "text": "서로에게 필요한 기운을 두 사람이 가지고 있어요.", "source": "Kenny 12/23 23:2x mock words as written + 12/24 00:00 implement recommendations"},
@@ -168,7 +169,7 @@
     {"file": "content/ko/_talk/collab-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/coworker-talk.json", "key": "/result.big", "rule": "metaphor", "text": "서로에게 필요한 기운을 두 사람이 가지고 있어요.", "source": "Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/friend-result.json", "key": "/star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
-    {"file": "content/ko/_talk/lover-talk.json", "key": "/feel.myEasy", "rule": "length", "text": "나는 {them} 님을 편하게 느낄 수 있어요. {them} 님은 나를 조금 조심스럽게 느낄 수 있어요.", "source": "Drawn in approved-mocks 0040_result-lover.html (drawn names as {them}); APPROVED_DESIGNS frozen mock"},
+    {"file": "content/ko/_talk/lover-talk.json", "key": "/feel.myEasy", "rule": "length", "text": "나는 {them} 님을 편하게 느낄 수 있어요. {them} 님은 나를 조금 조심스럽게 느낄 수 있어요.", "source": "Drawn sentence of approved-mocks 0040_result-lover.html with 「나」 in place of the drawn name, the other drawn name as {them} (recorded difference); APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/lover-talk.json", "key": "/why.first", "rule": "metaphor", "text": "오늘은 서로에게 주는 기운을 먼저 보는 날이에요.", "source": "Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/today-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"}
   ],
@@ -11222,7 +11223,11 @@
       "/unchanged.label": "label",
       "/bag.good": "label",
       "/bag.normal": "label",
-      "/bag.caution": "label"
+      "/bag.caution": "label",
+      "/why.star": "sentence",
+      "/chart.week.title": "label",
+      "/star.say": "sentence",
+      "/zodiac.say": "sentence"
     },
     "content/ko/_talk/class-talk.json": {
       "/title": "sentence",
@@ -11268,7 +11273,17 @@
       "/tool.turning": "sentence",
       "/tool.stopped": "sentence",
       "/tool.skip": "sentence",
-      "/result.art": "sentence"
+      "/result.art": "sentence",
+      "/result.answer.sleepy": "sentence",
+      "/result.pageTitle": "sentence",
+      "/result.page.1": "sentence",
+      "/result.unchanged": "sentence",
+      "/result.todoTitle": "sentence",
+      "/result.todoTag": "label",
+      "/result.todo.sleepy": "sentence",
+      "/result.methodTitle": "sentence",
+      "/result.method.sleepy": "sentence",
+      "/result.methodMore.sleepy": "sentence"
     },
     "content/ko/_talk/collab-talk.json": {
       "/title": "sentence",
@@ -11494,7 +11509,19 @@
       "/tool.skip": "sentence",
       "/tool.walking": "sentence",
       "/tool.done": "sentence",
-      "/result.art": "sentence"
+      "/result.art": "sentence",
+      "/result.answer.share": "sentence",
+      "/result.pageTitle": "sentence",
+      "/result.page.mid.2": "sentence",
+      "/result.unchanged": "sentence",
+      "/result.todoTitle": "sentence",
+      "/result.todoTag": "label",
+      "/result.todo.mid.2": "label",
+      "/result.copy": "sentence",
+      "/result.methodTitle": "sentence",
+      "/result.method": "sentence",
+      "/result.worryTitle": "sentence",
+      "/result.worry.share": "sentence"
     },
     "content/ko/_talk/schoolmate-talk.json": {
       "/title": "sentence",
@@ -11554,7 +11581,17 @@
       "/tool.out": "sentence",
       "/tool.noteAria": "label",
       "/result.art": "label",
-      "/result.copy": "sentence"
+      "/result.copy": "sentence",
+      "/result.caption.0": "sentence",
+      "/result.answer.go": "sentence",
+      "/result.pageTitle": "sentence",
+      "/result.unchanged": "sentence",
+      "/result.todoTitle": "sentence",
+      "/result.todoTag": "label",
+      "/result.todo.go": "sentence",
+      "/result.methodTitle.go": "sentence",
+      "/result.method.go": "sentence",
+      "/result.methodMore": "sentence"
     },
     "content/ko/_v2/board.json": {
       "/board.pairNone": "sentence",
@@ -22551,7 +22588,10 @@
       "/todo.tomorrow.w2": "sentence",
       "/todo.tomorrow.w3": "sentence",
       "/todo.later.w2": "sentence",
-      "/todo.later.w3": "sentence"
+      "/todo.later.w3": "sentence",
+      "/prep.title": "sentence",
+      "/prep.total": "sentence",
+      "/result.todoTag": "label"
     },
     "content/ko/_talk/decide-talk.json": {
       "/title": "sentence",

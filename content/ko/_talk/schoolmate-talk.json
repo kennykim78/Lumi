@@ -56,5 +56,15 @@
   "tool.out": "쿠키에서 쪽지가 나왔어요.",
   "tool.noteAria": "쪼갠 쿠키와 쪽지, {note}",
   "result.art": "쪼갠 쿠키",
-  "result.copy": "이 말을 복사할게요."
+  "result.copy": "이 말을 복사할게요.",
+  "result.caption.0": "첫 번째 쿠키를 골랐어요.",
+  "result.answer.go": "오늘은 짧은 말로 먼저 인사하기 좋은 날이에요.",
+  "result.pageTitle": "쿠키에서 나온 말이에요",
+  "result.unchanged": "오늘 고른 쿠키는 오늘 하루 바뀌지 않아요. 내일 다시 고를 수 있어요.",
+  "result.todoTitle": "오늘 해 볼 일 하나예요.",
+  "result.todoTag": "시작하기",
+  "result.todo.go": "쿠키에서 나온 말을 친구에게 한 번만 건네 보세요.",
+  "result.methodTitle.go": "친구가 바로 대답하지 않을 수도 있어요.",
+  "result.method.go": "바쁘거나 생각할 시간이 필요할 수 있어요. 같은 말을 여러 번 보내지 않는 편이 좋아요.",
+  "result.methodMore": "친구와 있을 때 무섭거나 싫은 일이 있었다면 혼자 참지 말고 부모님이나 선생님께 이야기하세요."
 }

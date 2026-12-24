@@ -45,7 +45,7 @@ export function beforeLate1223(file, source) {
     return apply(row, text) ?? source;
   }
   if (!file.endsWith('.json')) return source;
-  const current = lf(readFileSync(new URL('../../' + file, import.meta.url), 'utf8'));
+  const current = lf(beforeLoader1223(file, beforeWire1224(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8')))); // newer layers first
   if (late1223Hash(current) !== row.after) return source;
   return reverse(source, JSON.parse(current), JSON.parse(apply(row, current)));
 }
