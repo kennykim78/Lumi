@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { P1_CYCLE, p1ToolFor } from './p1Tools.js';
+import { P1_CYCLE, bookSays, officerOf, p1ToolFor } from './p1Tools.js';
 import { flag, _resetFlags, _setFlagsForTest } from './flags.js';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { initI18n } from './i18nClient.js';
@@ -208,6 +208,110 @@ test('without a birth date the die only', async () => {
     const root = await open({ birth: null }, shiftDate('2027-03-01', i));
     assert.equal(toolOf(root), undefined);
   }
+});
+
+const [ESTABLISH, EVEN, DANGER, SUCCESS] = [0, 3, 7, 8];
+
+test('almanac: the officer of a day, the whole term day in the new month', () => {
+  assert.equal(officerOf('2026-12-24'), SUCCESS);
+  assert.equal(officerOf('2026-12-07'), EVEN);
+  assert.equal(officerOf('2027-01-05'), DANGER);
+  assert.equal(officerOf('2027-02-03'), ESTABLISH);
+  assert.equal(officerOf('2027-02-04'), ESTABLISH);
+});
+
+test('almanac: the book says good, avoid, nothing, or both', () => {
+  const said = when => Object.fromEntries(pack.almanac.things.map(thing => [thing.id, bookSays(pack.almanac.book[thing.id], when)]));
+  assert.deepEqual(said('2026-12-24'), { move: 'good', letter: 'silent', purse: 'good', shoes: 'good' });
+  assert.deepEqual(said('2026-12-07'), { move: 'avoid', letter: 'avoid', purse: 'avoid', shoes: 'avoid' });
+  assert.deepEqual(said('2027-01-05'), { move: 'silent', letter: 'silent', purse: 'silent', shoes: 'silent' });
+  assert.deepEqual(said('2027-02-03'), { move: 'silent', letter: 'avoid', purse: 'avoid', shoes: 'good' });
+  const receive = Array.from({ length: 30 }, (_, i) => shiftDate('2026-12-08', i)).find(when => officerOf(when) === 9);
+  assert.equal(said(receive).purse, 'both');
+});
+
+test('almanac: the turn and the change list are unchanged with the flag off', () => {
+  const favors = [null, { value: 0 }, { value: 1 }, { value: -1 }];
+  for (let i = 0; i < 60; i += 1) {
+    const when = shiftDate('2027-01-01', i);
+    for (const favor of favors) {
+      assert.equal(p1ToolFor(when, favor, false), p1ToolFor(when, favor));
+      assert.notEqual(p1ToolFor(when, favor), 'almanac');
+      for (const next of favors) assert.notEqual(p1ToolFor(when, favor, true), p1ToolFor(shiftDate(when, 1), next, true), when);
+    }
+  }
+});
+
+test('v2Almanac is off by default; off, no almanac in the turn or the list', async ctx => {
+  _resetFlags();
+  assert.equal(flag('v2Almanac'), false);
+  await env();
+  for (let i = 0; i < 14; i += 1) {
+    const root = await open(person, shiftDate('2027-01-04', i));
+    assert.ok(!talk(root).textContent.includes(pack.almanac.say));
+  }
+  const root = await open(person, days.crystal);
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  all(root, 'v2-talk__row')[0].children[0].click();
+  await use(ctx, root);
+  all(root, 'v2-talk__tool-see')[0].click();
+  button(root, pack.other).click();
+  assert.ok(button(root, pack.coin.name));
+  assert.ok(!button(root, pack.almanac.name));
+});
+
+// Opens the almanac on the first day from `from` that brings it and reads the result for one thing.
+async function almanacResult(ctx, from, thing) {
+  await env({ v2Almanac: true });
+  let when = from;
+  let root = await open(person, when);
+  for (let i = 0; i < 7 && !talk(root).textContent.includes(pack.almanac.say); i += 1) {
+    when = shiftDate(when, 1);
+    root = await open(person, when);
+  }
+  // Another tool is on the day itself: the stored record brings the almanac onto the asked day.
+  if (when !== from) {
+    when = from;
+    setScene('today', when, { tool: { id: 'almanac', opened: true, picks: null } }, null, stampFor(person));
+    root = await open(person, when);
+  }
+  assert.equal(readAction('today', when, null, stampFor(person)).tool?.picks ?? null, null);
+  tiles(root)[thing].click();
+  await use(ctx, root);
+  button(root, pack.see).click();
+  const card = all(root, 'v2-talk__result')[0];
+  const block = name => card.find(node => node.getAttribute?.('data-block') === name);
+  return { when, root, card, block };
+}
+
+for (const [name, from, thing] of [['good', '2026-12-24', 0], ['avoid', '2026-12-07', 0], ['silent', '2027-01-05', 0]]) {
+  test(`almanac ${name} day: answer, to-do, saved, and the same after coming back`, async ctx => {
+    const { when, card, block } = await almanacResult(ctx, from, thing);
+    const words = pack.almanac;
+    const { act } = words.things[thing];
+    const expected = { good: words.answerGood.replace('{act}', act), avoid: words.answerAvoid.replace('{act}', act), silent: words.silent }[name];
+    assert.ok(block('answer').textContent.includes(expected));
+    if (name === 'silent') {
+      assert.ok(!block('todo'), 'no to-do and no tag where the book is silent');
+    } else {
+      assert.ok(block('todo').textContent.includes(name === 'good' ? words.things[thing].start : words.things[thing].ready));
+      assert.ok(block('todo').textContent.includes(name === 'good' ? words.tagGood : words.tagAvoid));
+    }
+    assert.doesNotMatch(card.textContent, /[{}]|undefined|NaN/);
+    assert.deepEqual(readAction('today', when, null, stampFor(person)).tool, { id: 'almanac', opened: true, picks: { thing: 'move' } });
+    const said = card.textContent;
+    const root = await mount(person, when);
+    assert.match(talk(root).textContent, new RegExp(pack.again));
+    assert.equal(all(root, 'v2-talk__result')[0].textContent, said);
+  });
+}
+
+test('almanac: forbidden and allowed on the same day gives no answer and no to-do', async ctx => {
+  const receive = Array.from({ length: 30 }, (_, i) => shiftDate('2026-12-08', i)).find(when => officerOf(when) === 9);
+  const { card, block } = await almanacResult(ctx, receive, 2);
+  assert.ok(!block('answer'));
+  assert.ok(!block('todo'));
+  assert.ok(card.textContent.includes(pack.almanac.keep.replace('{name}', pack.almanac.things[2].name)));
 });
 
 test('the flag is off by default; off, the tool is the one it was', async () => {

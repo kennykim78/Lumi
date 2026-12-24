@@ -7,7 +7,7 @@
 | `group-talk.json` | `web/groupTalk.js`, `web/screens/v2-group-talk.js` | G1/G2 only. Korean host board with at least three births; `v2GroupTalk` false in code and every country config. |
 | `group-talk.json` (`pair.*`) | `web/groupPair.js`, `web/screens/v2-group-talk.js` | P1/P2 only. `v2GroupPair` defaults to false; no locale enablement or Vietnamese pair copy. |
 | `work-days.json` | `web/v2Pack.js`, `web/ui/workResultBlocks.js` | Lines of the other days on the decision, focus and collaboration results (page 1 mock 2026-12-24 11:30, items 11-15), and the saju greetings `hello.*` of the same three chats (page 1b mock 2026-12-24 11:43, items 13-35). Korean only. |
-| `p1-tools.json` | `web/p1Tools.js` | The five P1 today tools (page `2026-12-24-p1-today-tools.html`), behind `v2P1Tools` (off). Korean only. |
+| `p1-tools.json` | `web/p1Tools.js` | The five P1 today tools (page `2026-12-24-p1-today-tools.html`), behind `v2P1Tools` (off). `almanac.*` also needs `v2Almanac` (off). Korean only. |
 
 `v2friendtalk` is registered in both i18n files. The Vietnamese subtree is an
 intentional Korean placeholder pending **V1**; Vietnamese screens cannot enter

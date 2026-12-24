@@ -269,5 +269,46 @@
       { "name": "휴대폰 쉬기", "lines": ["휴대폰", "쉬기"], "todo": "휴대폰을 10분 동안 내려놓기", "tag": "줄이기" },
       { "name": "영수증 보기", "lines": ["영수증", "보기"], "todo": "오늘 쓴 돈을 한 번 확인하기", "tag": "확인하기" }
     ]
+  },
+  "almanac": {
+    "name": "책력 펼치기",
+    "say": "옛날 달력에는 날마다 하기 좋은 일과 피하면 좋은 일이 적혀 있었어요. 오늘은 무엇을 할 계획이에요?",
+    "me": "{does} 계획이 있어요.",
+    "picked": "{act}이군요. 오늘 쪽에서 같이 찾아봐요.",
+    "act": "책력 펼치기",
+    "help": "책력을 누르면 펼쳐져요.",
+    "oneMore": "한 번 더 누르면 오늘 쪽이 나와요.",
+    "turnAct": "오늘 쪽으로 넘기기",
+    "yesterday": "어제 쪽",
+    "dayOnly": "{day}일",
+    "date": "{month}월 {day}일",
+    "opened": "오늘 쪽이 나왔어요.",
+    "goodTitle": "하기 좋은 일",
+    "avoidTitle": "피하면 좋은 일",
+    "silent": "옛 책력에는 적혀 있지 않아요",
+    "keep": "고른 물건은 {name}",
+    "answerGood": "{act}은 오늘 하기 좋은 일이에요.",
+    "answerAvoid": "{act}은 오늘 피하면 좋은 일이에요.",
+    "pageTitle": "오늘 쪽",
+    "timeTitle": "좋은 시간과 방향",
+    "time": "오늘은 {slot} 시간이 가장 좋고, 방향은 {dir}이에요.",
+    "slots": { "morning": "아침", "afternoon": "낮", "evening": "저녁", "night": "밤" },
+    "dirs": { "east": "동쪽", "west": "서쪽", "south": "남쪽", "north": "북쪽", "center": "가까운 곳" },
+    "tagGood": "시작하기",
+    "tagAvoid": "확인하기",
+    "todoGood": "{slot}에 {start}",
+    "why": "{name}{object} 고르셔서 그 계획을 맨 앞에 보여 드렸어요.",
+    "things": [
+      { "id": "move", "topic": "work", "name": "이사 상자", "act": "짐을 옮기는 일", "does": "짐 옮기기", "start": "상자 하나부터 옮기기", "ready": "옮길 물건의 이름만 적어 두기" },
+      { "id": "letter", "topic": "people", "name": "편지", "act": "소식을 전하는 일", "does": "소식 전하기", "start": "안부 한 줄을 보내기", "ready": "보낼 말만 한 줄 적어 두기" },
+      { "id": "purse", "topic": "money", "name": "지갑", "act": "돈을 쓰는 일", "does": "돈 쓰기", "start": "사려던 것 하나만 사기", "ready": "사려던 것의 값만 알아보기" },
+      { "id": "shoes", "topic": "body", "name": "운동화", "act": "바깥에 나가는 일", "does": "바깥에 나가기", "start": "10분만 걷고 오기", "ready": "걸을 길만 먼저 찾아보기" }
+    ],
+    "book": {
+      "move": "---a--a-gaga",
+      "letter": "a-ga--a--aga",
+      "purse": "a-ga--a-gxga",
+      "shoes": "ggaa--a-gaga"
+    }
   }
 }
