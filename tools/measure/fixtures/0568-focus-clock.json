@@ -1,0 +1,166 @@
+{
+  "rows": {
+    "content/ko/_talk/focus-talk.json": {
+      "before": "045034a4cc4964963e225c3ce6254b1a9afc335de489100a479f1fa7e385c7bc",
+      "after": "e4b41a55dc9ebc628d1485bc7cdd40c447e62f068aeaa403da3da6a59ba4fcd5",
+      "reverse": [
+        [
+          "  \"result.plan.button\": \"{min}분을 재면서 할게요.\",\n  \"result.plan.stop\": \"시간 재기를 멈출게요.\",\n  \"result.plan.resume\": \"이어서 재 볼게요.\",\n  \"result.plan.left\": \"{m}분 {ss}초 남았어요.\",\n  \"result.plan.done\": \"시간이 다 되었어요. 잠깐 쉬어도 괜찮아요.\",\n  \"result.plan.10.3.note\": \"한 칸은 1분이에요. 세 칸 동안 금방 끝나는 일 하나를 해 보세요. 남은 일곱 칸은 쉬어도 괜찮아요.\",\n",
+          "  \"result.plan.button\": \"{min}분을 재면서 할게요.\",\n  \"result.plan.10.3.note\": \"한 칸은 1분이에요. 세 칸 동안 금방 끝나는 일 하나를 해 보세요. 남은 일곱 칸은 쉬어도 괜찮아요.\",\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/project-talk.json": {
+      "before": "5c859fb8a65e7136ea590ffdb50a46aaa1c8530179980cfefc635cd65a594940",
+      "after": "3fbe66a98bb518788423bacac8762b86634657a54c48093626a1a6a6994afae0",
+      "reverse": [
+        [
+          "  \"result.pageTitle\": \"{n}번에서 내려온 길이에요\",\n  \"result.page.before.0\": \"주제가 정해지면 서로 무엇을 할지 나누기 쉬워요.\",\n  \"result.page.before.1\": \"자료가 조금 있으면 주제를 고를 때 도움이 돼요.\",\n  \"result.page.before.2\": \"언제까지 무엇을 할지 적어 두면 서로 잊지 않기 쉬워요.\",\n  \"result.page.before.3\": \"모일 날을 먼저 정하면 이야기를 시작하기 쉬워요.\",\n  \"result.page.mid.0\": \"자료가 있으면 다른 조원이 글을 쓰기 쉬워요.\",\n  \"result.page.mid.1\": \"먼저 짧게라도 써 두면 함께 고치기 쉬워요.\",\n  \"result.page.mid.2\": \"그림이 있으면 듣는 사람이 내용을 알아보기 쉬워요.\",\n  \"result.page.mid.3\": \"발표할 사람이 정해지면 나머지 일을 나누기 쉬워요.\",\n  \"result.page.late.0\": \"틀린 글자를 고치면 보는 사람이 읽기 편해요.\",\n  \"result.page.late.1\": \"순서를 한 번 확인하면 빠진 내용을 찾기 쉬워요.\",\n  \"result.page.late.2\": \"소리 내어 한 번 읽어 보면 어려운 말을 미리 찾을 수 있어요.\",\n  \"result.page.late.3\": \"파일을 한곳에 모아 두면 빠뜨린 것을 바로 알 수 있어요.\",\n  \"result.unchanged\": \"오늘 고른 번호는 오늘 하루 바뀌지 않아요. 내일 다시 고를 수 있어요.\",\n",
+          "  \"result.pageTitle\": \"{n}번에서 내려온 길이에요\",\n  \"result.page.mid.2\": \"그림이 있으면 듣는 사람이 내용을 알아보기 쉬워요.\",\n  \"result.unchanged\": \"오늘 고른 번호는 오늘 하루 바뀌지 않아요. 내일 다시 고를 수 있어요.\",\n"
+        ],
+        [
+          "  \"result.todoTag\": \"시작하기\",\n  \"result.todo.before.0\": \"「내가 주제를 두세 개 찾아서 보여 줄게.」\",\n  \"result.todo.before.1\": \"「내가 먼저 자료를 찾아서 보내 줄게.」\",\n  \"result.todo.before.2\": \"「내가 해야 할 일과 날짜를 적어 볼게.」\",\n  \"result.todo.before.3\": \"「우리가 언제 모일 수 있는지 내가 물어볼게.」\",\n  \"result.todo.mid.0\": \"「내가 필요한 자료를 찾아서 보내 줄게.」\",\n  \"result.todo.mid.1\": \"「내가 먼저 짧게 써 볼 테니 같이 봐 줘.」\",\n  \"result.todo.mid.2\": \"「내가 그림을 찾아서 넣어 볼게.」\",\n  \"result.todo.mid.3\": \"「내가 발표를 맡아 볼게.」\",\n  \"result.todo.late.0\": \"「내가 틀린 글자가 있는지 읽어 볼게.」\",\n  \"result.todo.late.1\": \"「내가 순서가 맞는지 처음부터 확인해 볼게.」\",\n  \"result.todo.late.2\": \"「발표 연습을 한 번 같이 해 줄래?」\",\n  \"result.todo.late.3\": \"「내가 파일을 모을 테니 다 만든 것은 보내 줘.」\",\n  \"result.copy\": \"이 말을 복사할게요.\",\n",
+          "  \"result.todoTag\": \"시작하기\",\n  \"result.todo.mid.2\": \"「내가 그림을 찾아서 넣어 볼게.」\",\n  \"result.copy\": \"이 말을 복사할게요.\",\n"
+        ]
+      ]
+    },
+    "i18n/ko.json": {
+      "before": "1396d7c156032e699d862bb4d64e497fae492e15b5d4dbcc27028442e3350753",
+      "after": "dc51c410a4d83bb3c75f7ef450b32a3f40c10924861e97a409c7a8aa05497cee",
+      "reverse": [
+        [
+          "    \"shuffle\": \"카드 더미를 눌러 섞어요\",\n    \"pickQuestion\": \"일곱 장을 펼쳐 놓았어요. 마음이 가는 세 장을 차례로 골라 주세요. 처음 고른 카드는 「지금」, 두 번째는 「어려운 점」 자리에 놓여요. 세 번째는 「해 볼 일」 자리예요.\",\n    \"openForMe\": \"손으로 고르지 않고 바로 열기\",\n",
+          "    \"shuffle\": \"카드 더미를 눌러 섞어요\",\n    \"pickQuestion\": \"일곱 장을 펼쳐 놓았어요. 마음이 가는 세 장을 차례로 골라 주세요. 처음 고른 카드는 「지금」, 두 번째는 「걸림돌」 자리에 놓여요. 세 번째는 「해 볼 일」 자리예요.\",\n    \"openForMe\": \"손으로 고르지 않고 바로 열기\",\n"
+        ]
+      ]
+    },
+    "web/screens/v2-focus-talk.js": {
+      "before": "859ed8bc9eb53b474ea95bd3981d5a407d90868a10cdb51adaafb9f828d8c235",
+      "after": "b54b1e4c2560f18fac33b794148525483a8a497a119d147d64b2d56011a7ef42",
+      "reverse": [
+        [
+          "// 2026-12-23 22:03, glassTool). The result is the company\n// card of the 2026-12-24 00:40 mock (ui/workResultBlocks.js). The timer button and clock are the stage 6 ones.\n// mountFocusTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null\n",
+          "// 2026-12-23 22:03, glassTool). The result is the company\n// card of the 2026-12-24 00:40 mock (ui/workResultBlocks.js). No timer is drawn there.\n// mountFocusTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null\n"
+        ],
+        [
+          ".talk .talk-res button.btn { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); color:var(--color-text); }\n.talk .talk-res button.btn[hidden], .talk-clock[hidden] { display:none; }\n.talk-clock { font-size:32px; line-height:44px; font-weight:600; text-align:center; font-variant-numeric:tabular-nums; }\n.talk-mins { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; text-align:center; }\n",
+          ".talk .talk-res button.btn { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); color:var(--color-text); }\n.talk-mins { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; text-align:center; }\n"
+        ],
+        [
+          "  let day;   // read once, when a result is first drawn\n  // One timer per talk, kept by end time so a repaint of the same result goes on from where it was.\n  let timer = null; // { answers, total, left, end, on, id }\n  function stopTimer() { if (timer) clearTimeout(timer.id); timer = null; }\n\n  function clockButton(answers, min) {\n    const words = { start: say('result.plan.button', { min }), stop: say('result.plan.stop'),\n      resume: say('result.plan.resume'), done: say('result.plan.done') };\n    if (!words.start || !words.stop || !words.resume || !words.done || !say('result.plan.left')) return [];\n    if (timer?.answers !== answers || timer?.total !== min * 60) {\n      stopTimer();\n      timer = { answers, total: min * 60, left: min * 60, end: 0, on: false, id: 0 };\n    }\n    const own = timer;\n    clearTimeout(own.id);\n    const clock = text('', 'talk-clock', 'p'); clock.setAttribute('role', 'timer');\n    const press = button(words.start, () => {\n      if (own !== timer) return;\n      if (own.on) { own.left = remaining(); own.on = false; clearTimeout(own.id); }\n      else { own.on = true; own.end = Date.now() + own.left * 1000; }\n      draw(); wait();\n    }, 'planStart', 'btn btn--line');\n    const remaining = () => (own.on ? Math.max(0, Math.ceil((own.end - Date.now()) / 1000)) : own.left);\n    function draw() {\n      own.left = remaining();\n      if (!own.left) own.on = false;\n      press.hidden = !own.left;\n      press.textContent = own.on ? words.stop : own.left < own.total ? words.resume : words.start;\n      clock.hidden = !own.on && own.left === own.total;\n      clock.textContent = own.left\n        ? say('result.plan.left', { m: Math.floor(own.left / 60), ss: String(own.left % 60).padStart(2, '0') }) : words.done;\n    }\n    // Leaving the screen or starting again takes the clock out of the page, which ends the ticking.\n    function wait() {\n      clearTimeout(own.id);\n      if (own.on) own.id = setTimeout(() => {\n        if (own !== timer || clock.isConnected === false) { own.on = false; return; }\n        draw(); wait();\n      }, 500);\n    }\n    draw(); wait();\n    return [press, clock];\n  }\n\n",
+          "  let day;   // read once, when a result is first drawn\n\n"
+        ],
+        [
+          "  // The chosen time drawn as cells; a time and glass without a written note has no block.\n  function plan(answers, min, live) {\n    const { time } = answers;\n    if (!PLAN_CELLS[time]) return null; // \"see now\" before the time question: no cells to draw\n",
+          "  // The chosen time drawn as cells; a time and glass without a written note has no block.\n  function plan(time, min) {\n    if (!PLAN_CELLS[time]) return null; // \"see now\" before the time question: no cells to draw\n"
+        ],
+        [
+          "    }\n    // An earlier round keeps its button, which the frame disables, and has no clock.\n    const start = say('result.plan.button', { min });\n    const controls = live ? clockButton(answers, min) : start ? [button(start, () => {}, 'planStart', 'btn btn--line')] : [];\n    const daily = say(`result.daily.${dayTurn(when).ten}`);\n    return resultSection(say('result.plan.title', { time: copy(`time.${time}.label`) }), [cells, text(note), daily && text(daily), ...controls]);\n  }\n\n  function result(answers, min, live) {\n    day ??= workDay(person, when);\n    const { time, thing } = answers;\n    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(answers, min, live),\n      todo: { title: say(`result.todo.${thing}.title`), tag: say(`result.todo.${thing}.tag`), job: say(`result.todo.${thing}.job`) },\n",
+          "    }\n    let press = null;\n    const start = say('result.plan.button', { min });\n    if (start) {\n      press = button(start, () => { press.disabled = true; }, 'planStart', 'btn btn--line');\n    }\n    const daily = say(`result.daily.${dayTurn(when).ten}`);\n    return resultSection(say('result.plan.title', { time: copy(`time.${time}.label`) }), [cells, text(note), daily && text(daily), press]);\n  }\n\n  function result(answers, min) {\n    day ??= workDay(person, when);\n    const { time, thing } = answers;\n    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(time, min),\n      todo: { title: say(`result.todo.${thing}.title`), tag: say(`result.todo.${thing}.tag`), job: say(`result.todo.${thing}.job`) },\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "168bfcd0139bc315856573128dc3e27c4b3d83d6faf26b25d72fa7a18d917ae3",
+      "after": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
+      "reverse": [
+        [
+          "      if (name === 'cards') tones(result, model.tone);\n      if (name === 'answer') tool?.talk?.settle?.();\n      if (name === 'answer' && (tool?.talk ? tool.talk.opened() : todayToolOpened(record(), tool?.id))) {\n",
+          "      if (name === 'cards') tones(result, model.tone);\n      if (name === 'answer' && (tool?.talk ? tool.talk.opened() : todayToolOpened(record(), tool?.id))) {\n"
+        ],
+        [
+          "      }\n      if (state.step === 'shuffle') {\n        shuffleStep();\n        // The page offers another tool again once the tool is left, by its answer or past it.\n        tool.talk?.offer({ parent: active, stale: () => turn !== revision, pick: () => advance('tool') });\n      }\n      if (state.step === 'pick') pickStep(current, turn);\n",
+          "      }\n      if (state.step === 'shuffle') shuffleStep();\n      if (state.step === 'pick') pickStep(current, turn);\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "581eec176623622137d8cdda9329497fff60965b6c5753d74346dc46c97310b8",
+      "after": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
+      "reverse": [
+        [
+          "      \"/result.pageTitle\": \"sentence\",\n      \"/result.page.before.0\": \"sentence\",\n      \"/result.page.before.1\": \"sentence\",\n      \"/result.page.before.2\": \"sentence\",\n      \"/result.page.before.3\": \"sentence\",\n      \"/result.page.mid.0\": \"sentence\",\n      \"/result.page.mid.1\": \"sentence\",\n      \"/result.page.mid.2\": \"sentence\",\n      \"/result.page.mid.3\": \"sentence\",\n      \"/result.page.late.0\": \"sentence\",\n      \"/result.page.late.1\": \"sentence\",\n      \"/result.page.late.2\": \"sentence\",\n      \"/result.page.late.3\": \"sentence\",\n      \"/result.unchanged\": \"sentence\",\n",
+          "      \"/result.pageTitle\": \"sentence\",\n      \"/result.page.mid.2\": \"sentence\",\n      \"/result.unchanged\": \"sentence\",\n"
+        ],
+        [
+          "      \"/result.todoTag\": \"label\",\n      \"/result.todo.before.0\": \"label\",\n      \"/result.todo.before.1\": \"label\",\n      \"/result.todo.before.2\": \"label\",\n      \"/result.todo.before.3\": \"label\",\n      \"/result.todo.mid.0\": \"label\",\n      \"/result.todo.mid.1\": \"label\",\n      \"/result.todo.mid.2\": \"label\",\n      \"/result.todo.mid.3\": \"label\",\n      \"/result.todo.late.0\": \"label\",\n      \"/result.todo.late.1\": \"label\",\n      \"/result.todo.late.2\": \"label\",\n      \"/result.todo.late.3\": \"label\",\n      \"/result.copy\": \"sentence\",\n",
+          "      \"/result.todoTag\": \"label\",\n      \"/result.todo.mid.2\": \"label\",\n      \"/result.copy\": \"sentence\",\n"
+        ],
+        [
+          "      \"/result.plan.button\": \"sentence\",\n      \"/result.plan.stop\": \"sentence\",\n      \"/result.plan.resume\": \"sentence\",\n      \"/result.plan.left\": \"sentence\",\n      \"/result.plan.done\": \"sentence\",\n      \"/result.plan.10.3.note\": \"sentence\",\n",
+          "      \"/result.plan.button\": \"sentence\",\n      \"/result.plan.10.3.note\": \"sentence\",\n"
+        ]
+      ]
+    },
+    "web/v2FocusTalk.test.js": {
+      "before": "a664d51851ba51fb0036761d970b1f05a6ccf6cb686e458c3226a53b19e12339",
+      "after": "10999bba775b883bb910b240d596a455fa3584dc14421ab284666e01a132c9e5",
+      "reverse": [
+        [
+          "  assert.deepEqual(cellsOf(root), full(3, 5));\n  assert.equal(act(root, 'planStart').textContent, '15분을 재면서 할게요.');\n});\n\ntest('the timer counts down, stops, goes on and ends with the drawn sentences', async t => {\n  const root = await result(t, '25', 'phone', 1);\n  t.mock.timers.reset(); t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });\n  const start = act(root, 'planStart'), clock = () => walk(root).find(node => node.getAttribute('role') === 'timer');\n  assert.equal(clock().hidden, true);\n  start.click();\n  assert.equal(start.textContent, written['result.plan.stop']);\n  assert.equal(clock().textContent, '15분 00초 남았어요.');\n  await settle(61000, t);\n  assert.equal(clock().textContent, '13분 59초 남았어요.');\n  start.click();\n  assert.equal(start.textContent, written['result.plan.resume']);\n  await settle(5000, t);\n  assert.equal(clock().textContent, '13분 59초 남았어요.');\n  start.click();\n  await settle(840000, t);\n  assert.equal(clock().textContent, written['result.plan.done']);\n  assert.equal(start.hidden, true);\n});\n",
+          "  assert.deepEqual(cellsOf(root), full(3, 5));\n  const start = act(root, 'planStart');\n  start.click();\n  assert.equal(start.disabled, true);\n  assert.equal(start.textContent, '15분을 재면서 할게요.', 'the press changes no words');\n});\n"
+        ]
+      ]
+    },
+    "locale/kr/config.json": {
+      "before": "5c34d9e413730e3dda201ed278a8159a4856c2d582f5d965445b141cc5c4c5f3",
+      "after": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
+      "reverse": [
+        [
+          "    \"v2ExamTalk\": true,\n    \"v2DecideTalk\": true,\n    \"v2CollabTalk\": true,\n    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n",
+          "    \"v2ExamTalk\": true,\n    \"v2LoverTalk\": false,\n"
+        ],
+        [
+          "    \"v2TodayTalk\": true,\n    \"v2P1Tools\": true,\n    \"introCards\": true\n",
+          "    \"v2TodayTalk\": true,\n    \"introCards\": true\n"
+        ]
+      ]
+    },
+    "web/screens/v2-coworker-talk.js": {
+      "before": "84632a49ba9a580ce7df8941005fb2f0df19810c3c1509de4b8c3541b7d713aa",
+      "after": "e4eaf3ac3bf66184720e06181f9b92b80c8aad85884674f79d9d46e53b63c22d",
+      "reverse": [
+        [
+          "    headless: pairId !== null,\n    // Kenny 12/24 20:10: no \"read again\" here, because the slider does not change this result.\n    reread: false,\n    steps: [\n",
+          "    headless: pairId !== null,\n    steps: [\n"
+        ]
+      ]
+    },
+    "web/talkFrame.js": {
+      "before": "e7667e936695fb259d15f1f685554ad17b853b4461b0cacf4a8bc7680cf59faf",
+      "after": "e8e9ac274d5a040b3cd08073a21d1e5c7406d1e954b36f0c80a8950533ac1ce0",
+      "reverse": [
+        [
+          "//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node, controls? } }\n//   controls: a whole result also gets the tone choice and \"read again\" (not with play.reread false). Children of node: data-talk-fixed stays\n//   on top, data-talk-block 'fold' stays at the bottom; a tone changes the last line only.\n",
+          "//     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node, controls? } }\n//   controls: a whole result also gets the tone choice and \"read again\". Children of node: data-talk-fixed stays\n//   on top, data-talk-block 'fold' stays at the bottom; a tone changes the last line only.\n"
+        ],
+        [
+          "  let view = ['chat', 'result', 'again'].includes(s.view) ? s.view : 'chat';\n  if (view === 'again' && play.reread === false) view = 'result';\n  if (pick === null) view = 'chat';\n",
+          "  let view = ['chat', 'result', 'again'].includes(s.view) ? s.view : 'chat';\n  if (pick === null) view = 'chat';\n"
+        ],
+        [
+          "      toneChoice(arrange(model.node), model.node);\n      act.append(model.node, ...(play.reread === false ? [] : [readAgain()]));\n      return;\n",
+          "      toneChoice(arrange(model.node), model.node);\n      act.append(model.node, readAgain());\n      return;\n"
+        ]
+      ]
+    },
+    "web/v2CoworkerTalk.test.js": {
+      "before": "3d4dff4091413dc74fdb2e85252a20b27c7a244ca158022671772025ce162c5c",
+      "after": "2444d8f89b54bb3a542ff18a8c4d6efff1256f657da04868c61f33e196b15246",
+      "reverse": [
+        [
+          "import { initI18n, t } from './i18nClient.js';\nimport { _resetMemory, readAction, setScene } from './actionStore.js';\nimport { stampOf } from './selfStamp.js';\n",
+          "import { initI18n, t } from './i18nClient.js';\nimport { _resetMemory, readAction } from './actionStore.js';\nimport { stampOf } from './selfStamp.js';\n"
+        ],
+        [
+          "  assert.ok(words(root).includes(frame.toneQuestion), 'tone row');\n  assert.equal(act(root, 'again'), undefined, 'no reread button (Kenny 12/24 20:10)');\n  return { card, charts, said: words(card), paired };\n",
+          "  assert.ok(words(root).includes(frame.toneQuestion), 'tone row');\n  assert.ok(act(root, 'again'), 'reread button');\n  assert.equal(act(card, 'again'), undefined, 'the frame draws the only reread button');\n  return { card, charts, said: words(card), paired };\n"
+        ],
+        [
+          "\ntest('no read again button; a record saved while reading again opens the result', async () => {\n  const day = '2026-12-26', me = stampOf(person, person.cal);\n  const { paired } = await openResult(day, 'boss');\n  const before = readAction('couple', day, 'a|b', me).progress;\n  assert.equal(before.talk.coworker.view, 'result');\n  setScene('couple', day, { progress: { ...before, talk: { ...before.talk, coworker: { ...before.talk.coworker, view: 'again' } } } }, 'a|b', me);\n  assert.equal(readAction('couple', day, 'a|b', me).progress.talk.coworker.view, 'again', 'the old record is there');\n  const root = mountCoworkerTalk({ body: new Node('div'), person, when: day, pairId: 'a|b', paired,\n    labels: { me: '나', them: '준호' }, pack: full, frame });\n  assert.ok(walk(root).some(node => node.getAttribute('data-talk-result') === 'work'), 'result card');\n  assert.equal(act(root, 'ok'), undefined, 'no slider');\n  assert.equal(act(root, 'again'), undefined, 'no reread button');\n});\n",
+          "\ntest('read again shows the kept threads and the question, also after reload', async () => {\n  const { paired } = await openResult('2026-12-26', 'boss');\n  const open = () => mountCoworkerTalk({ body: new Node('div'), person, when: '2026-12-26', pairId: 'a|b', paired,\n    labels: { me: '나', them: '준호' }, pack: full, frame });\n  const root = open();\n  press(root, 'again');\n  for (const screen of [root, open()]) {\n    assert.ok(walk(screen).some(node => String(node.className).includes('talk-weave--result')), 'tied threads');\n    assert.ok(act(screen, 'ok'), 'slider of the new worry');\n  }\n});\n"
+        ]
+      ]
+    }
+  }
+}

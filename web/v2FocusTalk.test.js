@@ -122,17 +122,17 @@ test('the timer counts down, stops, goes on and ends with the drawn sentences', 
   const start = act(root, 'planStart'), clock = () => walk(root).find(node => node.getAttribute('role') === 'timer');
   assert.equal(clock().hidden, true);
   start.click();
-  assert.equal(start.textContent, pack['result.plan.stop']);
+  assert.equal(start.textContent, written['result.plan.stop']);
   assert.equal(clock().textContent, '15분 00초 남았어요.');
   await settle(61000, t);
   assert.equal(clock().textContent, '13분 59초 남았어요.');
   start.click();
-  assert.equal(start.textContent, pack['result.plan.resume']);
+  assert.equal(start.textContent, written['result.plan.resume']);
   await settle(5000, t);
   assert.equal(clock().textContent, '13분 59초 남았어요.');
   start.click();
   await settle(840000, t);
-  assert.equal(clock().textContent, pack['result.plan.done']);
+  assert.equal(clock().textContent, written['result.plan.done']);
   assert.equal(start.hidden, true);
 });
 

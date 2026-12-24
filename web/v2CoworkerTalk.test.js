@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { FakeNode, walk } from './boardQueueHarness.js';
 import { initI18n, t } from './i18nClient.js';
-import { _resetMemory, readAction } from './actionStore.js';
+import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountCoworkerTalk } from './screens/v2-coworker-talk.js';
 import { TIES, AUTO_TIE, coworkerPackReady, chartLines, pairFacts } from './coworkerTalk.js';
@@ -103,8 +103,7 @@ const openResult = async (date, rel, tie = [], them = '준호') => {
   const card = walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
   const charts = walk(card).map(node => node.getAttribute('data-chart')).filter(Boolean);
   assert.ok(words(root).includes(frame.toneQuestion), 'tone row');
-  assert.ok(act(root, 'again'), 'reread button');
-  assert.equal(act(card, 'again'), undefined, 'the frame draws the only reread button');
+  assert.equal(act(root, 'again'), undefined, 'no reread button (Kenny 12/24 20:10)');
   return { card, charts, said: words(card), paired };
 };
 
@@ -168,14 +167,16 @@ test('every day basis draws its chart and the needed energy', async () => {
   }
 });
 
-test('read again shows the kept threads and the question, also after reload', async () => {
-  const { paired } = await openResult('2026-12-26', 'boss');
-  const open = () => mountCoworkerTalk({ body: new Node('div'), person, when: '2026-12-26', pairId: 'a|b', paired,
+test('no read again button; a record saved while reading again opens the result', async () => {
+  const day = '2026-12-26', me = stampOf(person, person.cal);
+  const { paired } = await openResult(day, 'boss');
+  const before = readAction('couple', day, 'a|b', me).progress;
+  assert.equal(before.talk.coworker.view, 'result');
+  setScene('couple', day, { progress: { ...before, talk: { ...before.talk, coworker: { ...before.talk.coworker, view: 'again' } } } }, 'a|b', me);
+  assert.equal(readAction('couple', day, 'a|b', me).progress.talk.coworker.view, 'again', 'the old record is there');
+  const root = mountCoworkerTalk({ body: new Node('div'), person, when: day, pairId: 'a|b', paired,
     labels: { me: '나', them: '준호' }, pack: full, frame });
-  const root = open();
-  press(root, 'again');
-  for (const screen of [root, open()]) {
-    assert.ok(walk(screen).some(node => String(node.className).includes('talk-weave--result')), 'tied threads');
-    assert.ok(act(screen, 'ok'), 'slider of the new worry');
-  }
+  assert.ok(walk(root).some(node => node.getAttribute('data-talk-result') === 'work'), 'result card');
+  assert.equal(act(root, 'ok'), undefined, 'no slider');
+  assert.equal(act(root, 'again'), undefined, 'no reread button');
 });

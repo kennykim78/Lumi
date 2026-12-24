@@ -49,7 +49,7 @@ test('the shared card shows the work result of the day, not the generic card', {
       const fill = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) { window.__drawn.push(String(text)); return fill.call(this, text, ...rest); };
       Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
-    }, { ...SEED, "lumi:flagOverrides": JSON.stringify({ v2ExamTalk: false }) }); // the school drawer opens the exam chat when on
+    }, { ...SEED, "lumi:flagOverrides": JSON.stringify({ v2ExamTalk: false, v2CollabTalk: false }) }); // these drawers open a chat first when on
     const page = await context.newPage();
     for (const [mode, key, title] of [['', 'collab', '회사에서의 오늘'], ['&mode=school', 'school', '학교에서의 오늘']]) {
       await page.goto('about:blank');
