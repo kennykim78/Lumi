@@ -188,7 +188,8 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
     const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');
     const job = unapproved(`result.todo.${at}.${end}`);
     return {
-      answer: unapproved(`result.answer.${hard}`), upbeat: true,
+      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.
+      answer: unapproved(`result.answer.${hard}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${hard}`), upbeat: true,
       lowAnswer: unapproved(`result.answer.${hard}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),
       page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },
       unchanged: unapproved('result.unchanged'),
