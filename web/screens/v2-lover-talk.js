@@ -10,7 +10,7 @@ import { dayIndex } from '../../engine/element.js';
 import { isReversed } from '../../engine/tarot2/spread.js';
 import { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';
 import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
-import { givingArrows, stepStair } from '../ui/charts.js';
+import { givingArrows, stepStair, giveName } from '../ui/charts.js';
 import { identities } from '../pairGroupResult.js';
 import { readTalkTone, saveTalkTone } from '../settingsStore.js';
 import { TALK_TONES } from '../todayTalk.js';
@@ -250,13 +250,17 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
   function arrows() {
     const { aToB, bToA } = paired?.relation?.directional || {};
     if (!(aToB || bToA) || !has('arrows.title', 'arrows.label', 'arrows.line', 'join.subject', ...bands)) return null;
-    const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
-      label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });
-    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
+    // The drawn label cuts long names as the name boxes do; the particle follows the whole name, and the spoken label keeps it.
+    const drawn = (name, mine) => { const whole = subject(name, mine); return mine ? whole : giveName(name) + whole.slice(name.length); };
+    const side = (name, to, favor, mine) => {
+      const label = (from, target) => favor ? say('arrows.label', { from, to: target, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '';
+      return { name, value: favor ? favor.value : null, label: label(drawn(name, mine), giveName(to)), spoken: label(subject(name, mine), to) };
+    };
+    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, labels.me === t('me'));
     // Only the drawn way round has a sentence: I receive good, the partner receives caution.
     const feel = aToB?.band === 'good' && bToA?.band === 'caution' ? 'feel.myEasy' : null;
     return chart('arrows', say('arrows.title'),
-      givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }),
+      givingArrows({ left, right, ariaLabel: [left.spoken, right.spoken].filter(Boolean).join(', ') }),
       [say('arrows.line'), ...(feel ? [copy(feel, { them: labels.them })] : [])]);
   }
   function stair() {

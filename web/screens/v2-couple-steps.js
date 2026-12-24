@@ -38,6 +38,10 @@ import { mountLoverTalk } from './v2-lover-talk.js';
 import { judgePair } from '../../engine/judge.js';
 import { deckOrder, pairDeckId } from '../../engine/tarot2/spread.js';
 import { setPicksOnce, setScene, readAction } from '../actionStore.js';
+import { getSelfName } from '../identity.js';
+
+/* The saved own name, '' when none was saved or the question was skipped (lover result, Kenny 12/24 10:35). */
+const ownName = () => { const name = getSelfName(); return name && name !== 'skip' ? name : ''; };
 import { stampOf } from '../selfStamp.js';
 import { digitsToISO, isoToDisplay, isEligibleBirth, birthReason, birthErrorKey, birthInvalidDayInfo } from '../ui/birthField.js';
 /* ★상대 생일 칸의 달력 고르기(판정 0364 덧 ② · 0362 §9-4 D-h) — 「나」와 같은 피커 · 달력 옵션은 라우트가 준다(표 있는 나라만). */
@@ -804,7 +808,8 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
             if (revision !== friendRevision || !Array.from(steps.children).includes(loading)) return;
             steps.removeChild(loading);
             const mounted = loverPack && frame
-              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame, tarot: tarotPack, labels, shared: shared || {} });
+              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame, tarot: tarotPack,
+                labels: { ...labels, me: ownName() || labels.me }, shared: shared || {} });
             if (!mounted) { onLegacy(); return; }
             /* The chat uses this screen's head row (back, title, tag) instead of drawing a second one. */
             const chip = head.querySelector?.('.v2-step__face-chip');

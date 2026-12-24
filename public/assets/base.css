@@ -5350,6 +5350,9 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   .tool-rock, .tool-lift { --tool-delay: 0s; }
   .tool-rock { animation: art-rock 4s ease-in-out var(--tool-delay) infinite; }
   .tool-lift:not(:disabled) { animation: tool-lift 3.6s ease-in-out var(--tool-delay) infinite; }
+  /* Friend dice just thrown: still while they roll, then ease from level into the rock. */
+  .v2-friend-talk .v2-friend-talk__die .tool-rock-thrown { animation: tool-rock-in 1s ease-in .9s both, art-rock 4s ease-in-out 1.9s infinite; }
+  .v2-friend-talk .v2-friend-talk__die:nth-child(2) .tool-rock-thrown { animation-delay: 1.6s, 2.6s; }
   /* A dealt row keeps its entrance and then lifts. */
   #app .talk:is([data-talk-motion="in"], [data-talk-motion="ask"]) .talk__act [role="group"] > .tool-lift:not(:disabled) {
     animation: talk-in 240ms var(--d, 120ms) ease-out both, tool-lift 3.6s ease-in-out var(--tool-delay) infinite;
@@ -5357,6 +5360,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   /* Talk cards lift as a whole, so their picture does not rock as well. */
   #app .talk-lover__card .v2-art-card-image, #app .talk-lover__slot .v2-art-card-image { animation: none; }
 }
+@keyframes tool-rock-in { from { rotate: 0deg; } to { rotate: -2.5deg; } }
 @keyframes tool-lift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
 @keyframes art-rock { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
 @keyframes art-blink { 0%, 92%, 100% { scale: 1 1; } 96% { scale: 1 .1; } }

@@ -240,9 +240,10 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
   // Questions, option labels and replies of the second set live under `b.` in the pack.
   const say = key => copy(state.set === 'b' ? `b.${key}` : key);
   const guessLabel = guess => state.set === 'b' ? copy(`b.answer.${guess}`) : t(UI_KEYS[guess]);
-  // A die that waits for a touch. The wrapper rocks, so the die's own throw stays as it is; rocking starts after it.
-  function waiting(die, i) {
-    const box = text('', 'tool-rock', 'span'); box.setAttribute('style', `--tool-delay:${(0.9 + i * 1.3).toFixed(1)}s`);
+  // A die that waits for a touch. The wrapper rocks, so the die's own throw stays as it is.
+  // -1s and -3s are the two level points of the rock: no still wait, no jump, and the two swing opposite ways.
+  function waiting(die, i, thrown) {
+    const box = text('', thrown ? 'tool-rock tool-rock-thrown' : 'tool-rock', 'span'); box.setAttribute('style', `--tool-delay:-${1 + i * 2}s`);
     box.appendChild(die); return box;
   }
   function pips(face) {
@@ -568,12 +569,19 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       } else if (state.step === 'keep') {
         const dice = text('', 'v2-friend-talk__dice', 'div'); dice.setAttribute('role', 'group'); dice.setAttribute('aria-label', t('v2friendtalk.keep'));
         state.dice.forEach((face, index) => {
-          const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__die');
+          const choice = button('', () => choose(index), `keep-${index}`, 'v2-friend-talk__die');
           choice.setAttribute('aria-pressed', String(state.keep === index));
-          choice.append(waiting(pips(face), index), text(job(face))); dice.appendChild(choice);
+          choice.append(waiting(pips(face), index, motion === 'roll'), text(job(face))); dice.appendChild(choice);
         });
         const ok = button(t('v2friendtalk.keepOk'), () => finish('result'), 'keepOk', 'btn btn--primary');
         ok.disabled = state.keep === null;
+        // No repaint: new dice would restart the rock and jump.
+        function choose(index) {
+          state.keep = index; save();
+          Array.from(dice.children).forEach((die, i) => die.setAttribute('aria-pressed', String(i === index)));
+          ok.disabled = false;
+          root.setAttribute('data-friend-motion', 'none'); void root.offsetWidth; root.setAttribute('data-friend-motion', 'keep');
+        }
         active.append(dice, text(t('v2friendtalk.oncePerDay'), 'v2-friend-talk__note v2-friend-talk__note--mid'), ok);
       }
       // The three questions can be skipped. The dice steps have only their own button, as in the mock.
