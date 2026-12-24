@@ -219,10 +219,29 @@ export function playEntry({ slot, room, flags, onInvite }) {
       const top = known.length > 1 ? computeBoard({ id, members: known }, board).ranking[0] : null;
       return top ? [top.aId, top.bId].map(memberId => playing.findIndex(p => p.id === memberId)) : null;
     };
+    /* The close-friend mode is one for the evening: turned off anywhere, it is off in every game after that,
+     * and another game paused with those questions is not offered again. Turning it on stays where it was done. */
+    const closeOff = from => {
+      lobby.closeOff();
+      for (const [name, last] of Object.entries(kept)) {
+        if (name === from || !last.close) continue;
+        last.game.discard?.();
+        delete kept[name];
+      }
+    };
     /** Opens one game with the shared ending plugged into it. */
     const play = (openGame, own, uses = []) => setup => {
       loadAllSheets(document); // asks again for one that failed
-      const key = JSON.stringify([setup.phones, setup.order, ...uses.map(option => setup[option])]);
+      const keyOf = chosen => JSON.stringify([chosen.phones, chosen.order, ...uses.map(option => chosen[option])]);
+      const key = keyOf(setup);
+      /* The game's own switch: its paused game stays its own under the lobby's new setting. */
+      const onClose = on => {
+        const mine = kept[openGame.name];
+        mine.close = on;
+        if (on) return;
+        mine.key = keyOf({ ...setup, close: false });
+        closeOff(openGame.name);
+      };
       const last = kept[openGame.name];
       if (last?.key === key && last.game.reopen()) {
         useSheet(last.sheet);
@@ -256,9 +275,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
       }
       game = openGame({
         shell: current, players: names, order, flags, ending,
-        onBack: lobby.showList, onOtherGame: lobby.showList, ...own(setup),
+        onBack: lobby.showList, onOtherGame: lobby.showList, onClose, ...own(setup),
       });
-      kept[openGame.name] = { key, game, sheet: gameSheetInUse() };
+      kept[openGame.name] = { key, game, sheet: gameSheetInUse(), close: uses.includes('close') && setup.close };
       running = true;
     };
     const games = {};
@@ -312,7 +331,7 @@ export function playEntry({ slot, room, flags, onInvite }) {
       addGames();
       if (Object.keys(games).length > had) lobby.refresh();
     };
-    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,
+    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onCloseOff: () => closeOff(),
       onReturn: () => { running = false; if (ended) finish(); else { follow(); askAgain(); } } });
     follow = () => {
       if (current.disposed || !lobby.listed()) return;
