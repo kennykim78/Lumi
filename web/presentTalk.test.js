@@ -232,7 +232,6 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['focus-talk.json', '/chart.star.air', 'metaphor', air],
     ['collab-talk.json', '/chart.week.say', 'length', week],
     ['collab-talk.json', '/chart.star.air', 'metaphor', air],
-    ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],
     ['friend-result.json', '/star.air', 'metaphor', air],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
     ['today-talk.json', '/auto.done', 'length', 'Kenny 12/24 ~14:30 approved the 17 today lines as written; APPROVED_DESIGNS, yeonalanec/REPORT section 12/24 15:1x'],

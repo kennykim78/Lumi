@@ -183,7 +183,6 @@
     {"file": "content/ko/_talk/focus-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/collab-talk.json", "key": "/chart.week.say", "rule": "length", "text": "{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.", "source": "Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/collab-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
-    {"file": "content/ko/_talk/coworker-talk.json", "key": "/result.big", "rule": "metaphor", "text": "서로에게 필요한 기운을 두 사람이 가지고 있어요.", "source": "Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/friend-result.json", "key": "/star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/today-talk.json", "key": "/chart.star.air", "rule": "metaphor", "text": "바람", "source": "Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock"},
     {"file": "content/ko/_talk/coworker-talk.json", "key": "/big.elements.both.0", "rule": "metaphor", "text": "서로에게 필요한 기운을 두 사람이 가지고 있어요.", "source": "Approved page approved-mocks/2026-12-24-1130_page2-collab-coworker.html; APPROVED_DESIGNS 12/24 ~11:30/11:43"},
