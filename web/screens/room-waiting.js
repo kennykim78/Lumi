@@ -55,7 +55,7 @@ const HOST_CSS = `<style>
 .room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; max-width: 100%; }
 .room-waiting [data-region="qr"] { padding: 0 !important; border: 0 !important; }
 .room-waiting [data-region="qr"] canvas { display: block; width: 112px !important; height: 112px !important; max-width: 100%; }
-#app .room-waiting .room-waiting__code { font-size: 27px !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }
+#app .room-waiting .room-waiting__code { font-family: ui-monospace, Menlo, Consolas, monospace !important; font-size: 27px !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }
 .room-waiting [role="switch"] { min-height: 58px; padding: 6px 14px !important; gap: 10px !important; }
 .room-waiting [role="switch"] > div > div:first-child { font-weight: 600 !important; }
 .room-waiting [aria-checked="false"] [data-role="track"] { background: var(--color-border-strong) !important; }

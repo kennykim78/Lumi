@@ -202,6 +202,8 @@ test('frame 167 look: margins, heading, four seat columns and the ghost button',
   assert.deepEqual(await page.evaluate(css, asked), want.map(([sel, ...rest]) => [sel, ...rest.filter((_, i) => i % 2 === 1)]));
   // Three filled places and the open one still use a quarter of the row each.
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.party-roster__list')).gridTemplateColumns.split(' ').length), 4);
+  // The talk line uses the body size, as in the frame.
+  assert.deepEqual(await page.evaluate(css, [['.jw-talk .join-waiting__status', 'font-size', 'line-height']]), [['.jw-talk .join-waiting__status', '15px', '24px']]);
 }));
 
 test('frame 168 look: code card, close-friends row and the quiet link', { skip: SKIP }, () => withPage(async (page) => {
@@ -228,6 +230,7 @@ test('frame 168 look: code card, close-friends row and the quiet link', { skip: 
   ];
   const asked = want.map(([sel, ...rest]) => [sel, ...rest.filter((_, i) => i % 2 === 0)]);
   assert.deepEqual(await page.evaluate(css, asked), want.map(([sel, ...rest]) => [sel, ...rest.filter((_, i) => i % 2 === 1)]));
+  assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('.room-waiting__code')).fontFamily), /Consolas/);
 }));
 
 test('host on a short phone: four people and the open place stay on one row at 390', { skip: SKIP }, () => withPage(async (page) => {

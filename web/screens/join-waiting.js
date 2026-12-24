@@ -92,6 +92,7 @@ export const SEAT_CSS = `<style>
 .jw-seats .party-roster__waiting .party-roster__name { font-weight: 400; }
 /* Frames 167/168 spacing and type; the markup keeps the mirrored inline values. */
 .jw-screen > div:first-of-type { gap: 14px !important; padding-bottom: 0 !important; }
+.jw-screen .jw-talk .join-waiting__status { font-size: var(--type-body-size); line-height: var(--type-body-line); }
 .jw-screen h1 { font-size: 22px !important; line-height: 31px; }
 .jw-screen .jw-body { padding: 18px 20px 20px !important; gap: 18px !important; }
 .jw-screen .join-waiting__action { font-size: 16px !important; line-height: 24px; font-weight: 500 !important; padding: 12px 16px !important; }
