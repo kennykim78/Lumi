@@ -35,12 +35,13 @@ function esc(v) {
 const SEAT_FACES = ['heart', 'sun', 'cloud', ...FACE_NAMES.filter((name) => !['heart', 'sun', 'cloud', 'cat'].includes(name))];
 
 /** One seat (mock 167/168): a face, the name, "(me)". The host badge is read out but not drawn. */
-export function seatRow(m, i, me = m?.isMe) {
+// `from` is the mockup delay of the first seat (167: 2.77, 168: 0.69); each next seat is 0.73 later.
+export function seatRow(m, i, me = m?.isMe, from = 2.77) {
   const name = String(m?.name ?? '').trim();
   const anonymous = m?.anonymous === true || !name;
   const host = m?.isHost ? `<span class="party-roster__host sr-only" data-role="hostBadge">${esc(t('party.hostBadge'))}</span>` : '';
   const label = esc(name || t('party.anonymousMember')) + (me ? ` (${esc(t('me'))})` : '');
-  return `<div class="party-roster__row" data-role="member"><span class="party-roster__avatar" aria-hidden="true">${face(SEAT_FACES[i % SEAT_FACES.length], { width: 54 })}</span><span class="party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}" data-role="memberName">${label}</span>${host}</div>`;
+  return `<div class="party-roster__row" data-role="member"><span class="party-roster__avatar" aria-hidden="true">${face(SEAT_FACES[i % SEAT_FACES.length], { width: 54, delay: (from + i * 0.73).toFixed(2) })}</span><span class="party-roster__name${anonymous ? ' party-roster__name--anonymous' : ''}" data-role="memberName">${label}</span>${host}</div>`;
 }
 
 const PERSON = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="10" cy="6" r="4.2" fill="currentColor"/><path d="M2 19q0-8 8-8t8 8Z" fill="currentColor"/></svg>';
@@ -89,7 +90,10 @@ export const SEAT_CSS = `<style>
 .jw-seats .party-roster__host.sr-only { width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; }
 .jw-seats .party-roster__name { flex: none; min-width: 0; max-width: 100%; font-size: var(--type-label-size); line-height: var(--type-label-line); white-space: normal; overflow-wrap: anywhere; }
 .jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }
-.jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }
+.jw-seats .party-roster__waiting i { animation: jw-tw 1.8s ease-in-out infinite; }
+.jw-seats .party-roster__avatar .mv { transform-origin: 50% 100%; animation: jw-sway 3.8s ease-in-out var(--d, 0s) infinite; }
+@keyframes jw-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg) translateY(-1px); } }
+@keyframes jw-tw { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .jw-seats .party-roster__waiting .party-roster__name { font-weight: 400; }
 /* Frames 167/168 spacing and type; the markup keeps the mirrored inline values. */
 .jw-screen > div:first-of-type { gap: 14px !important; padding-bottom: 0 !important; }

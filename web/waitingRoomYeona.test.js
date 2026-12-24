@@ -242,3 +242,23 @@ test('host on a short phone: four people and the open place stay on one row at 3
   });
   assert.equal(tops, 1);
 }));
+
+test('mock 167/168 motion: each seat face sways on its own beat and the open place only fades', { skip: SKIP }, () => withPage(async (page) => {
+  const seen = await page.evaluate(() => {
+    const host = document.querySelector('#app');
+    const read = () => ({
+      faces: [...host.querySelectorAll('.party-roster__avatar .mv')].map((e) => {
+        const c = getComputedStyle(e);
+        return `${c.animationName} ${c.animationDuration} ${c.animationDelay} ${c.animationIterationCount}`;
+      }),
+      open: (({ animationName, animationDuration }) => `${animationName} ${animationDuration}`)(getComputedStyle(host.querySelector('.party-roster__waiting i'))),
+    });
+    room.mountJoinWaiting(host, { members: ['가', '나', '다'].map((name) => ({ name, initial: name })) }, {});
+    const guest = read();
+    room.mountRoomWaiting(host, { code: '123456', members: ['가', '나'].map((name) => ({ name, initial: name })) }, {});
+    return { guest, host: read() };
+  });
+  const sway = (delay) => `jw-sway 3.8s -${delay}s infinite`;
+  assert.deepEqual(seen.guest, { faces: ['2.77', '3.5', '4.23'].map(sway), open: 'jw-tw 1.8s' });
+  assert.deepEqual(seen.host, { faces: ['0.69', '1.42'].map(sway), open: 'jw-tw 1.8s' });
+}));
