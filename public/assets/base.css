@@ -603,6 +603,12 @@ html:has(.onboarding-profile .onb-dock) {
 body:has([data-birth-later]) .tabbar {
   display: none;
 }
+/* 200% zoom (under 240px wide): the whole date placeholder stays inside the field; the field's size is set inline. */
+@media (max-width: 240px) {
+  .onb-birth > input {
+    font-size: var(--type-h2-size) !important;
+  }
+}
 .onb-content {
   padding: 28px 24px 24px; /* comp-literal 17c-r2 .ob */
 }

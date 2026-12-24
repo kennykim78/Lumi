@@ -121,6 +121,7 @@ const STYLES = `
 .talk-res__fold > summary { display:flex; align-items:center; min-height:44px; font-size:16px; color:var(--color-primary); font-weight:700; cursor:pointer; }
 .talk-res__fold > div { display:flex; flex-direction:column; gap:12px; }
 @media (max-width:340px) { .talk-res__scene { gap:10px; } }
+@media (max-width:240px) { .talk-res__scene { flex-wrap:wrap; } .talk-res__scene > div { flex:1 1 100%; } }
 `;
 
 const box = (cls, tag = 'div') => text('', cls, tag);
