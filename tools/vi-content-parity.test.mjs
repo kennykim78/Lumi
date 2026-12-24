@@ -12,7 +12,7 @@ const allPacks = locale => list(locale + '/').map(path => path.slice(locale.leng
 // Vietnam paused by Kenny 12/22; remove entries on resume.
 const KO_ONLY = ['_talk/couple-start.json', '_talk/exam-talk.json', '_talk/frame-talk.json', '_talk/today-cards.json', '_talk/lover-talk.json', '_talk/present-talk.json', '_talk/friend-result.json', '_talk/decide-talk.json', '_talk/focus-talk.json',
   '_talk/class-talk.json', '_talk/project-talk.json', '_talk/schoolmate-talk.json', '_talk/collab-talk.json', '_talk/coworker-talk.json',
-  '_talk/school-result.json', '_talk/work-days.json'];
+  '_talk/school-result.json', '_talk/work-days.json', '_talk/p1-tools.json'];
 // Group play packs are shown in Korean only; the whole folder is Korean-only.
 const packs = locale => allPacks(locale).filter(name => !KO_ONLY.includes(name) && !name.startsWith('_play/'));
 const load = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));

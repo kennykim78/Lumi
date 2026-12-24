@@ -39,7 +39,7 @@ import { shiftDate } from '../datePaging.js';
 import { t, getLanguage, getCountry } from '../i18nClient.js';
 import { dressTodayEntryHead } from '../todayEntry.js';
 import { tomorrowNoteFor } from '../discoveryBlocks.js';
-import { loadV2Pack, loadTomorrowPack } from '../v2Pack.js';
+import { loadV2Pack, loadTomorrowPack, loadP1ToolsPack } from '../v2Pack.js';
 import { readPlan } from '../planStore.js';
 import { pendulumTilt } from '../../engine/plan.js';
 import { judgeToday } from '../../engine/judge.js';
@@ -648,7 +648,10 @@ export function renderV2TodaySteps(person, when, query = '') {
     loadTomorrowPack(getLanguage()),
     // 두 생일 후보를 지원하지 않는 fortune 엔진에는 임의의 한 후보를 넘기지 않는다.
     person.birth && !person.birthCandidates ? loadFortunePack(getLanguage()) : null,
-  ]).then(([pack, tarotPack, ganjiPack, discoveryPack, fortunePack]) => {
+    // Loaded only with the flag, so the first load of the app does not grow while it is off.
+    flag('v2P1Tools') === true && getLanguage() === 'ko' ? Promise.all([loadP1ToolsPack(), import('../p1Tools.js')]) : null,
+  ]).then(([pack, tarotPack, ganjiPack, discoveryPack, fortunePack, p1]) => {
+    const [p1Pack, p1Code] = p1 || [];
     if (!pack || (!tarotPack && (!paging || when === paging.today)) || !ganjiPack) {   // 팩을 못 실었다 — ⛔빈 화면으로 두지 않는다
       const missing = line('t-body', t('v2steps.packMissing'));
       missing.setAttribute('role', 'alert');
@@ -1071,9 +1074,12 @@ export function renderV2TodaySteps(person, when, query = '') {
     const yut = yutDay ? yutReaction({ when, day: yutDay, band: toolReaction.band, interp: toolReaction.interp,
       flow: pack[FLOW_BY_BRANCH[toolReaction.branch]] }) : kept?.instrument === YUT ? kept : null;
     const dayTool = yut ? YUT : season;
-    const talkTool = dayTool || (kept ? 'dice' : texts.instrument);
-    const talkReaction = yut || (season ? { instrument: season, band: toolReaction.band, interp: toolReaction.interp } : kept || toolReaction);
     const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);
+    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.
+    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;
+    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);
+    const talkReaction = yut || (season ? { instrument: season, band: toolReaction.band, interp: toolReaction.interp }
+      : kept || (turnTool === 'dice' ? { ...stepTwoReaction(pack, trace, 'dice', ganjiPack), branch: toolReaction.branch } : toolReaction));
     if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {
       entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
         ready: () => ({ cards: cardsOpen, tool: toolBuilder.opened }),
@@ -1088,9 +1094,23 @@ export function renderV2TodaySteps(person, when, query = '') {
         return { date, favor: ahead ? judgeToday(judgeInput(person, date), {}).today.favor : trace.today.favor };
       });
       const charts = todayChartData(person.birth, when, trace, week);
+      let own = null;
+      if (turnTool && turnTool !== 'dice') {
+        const self = stampOf(person, person.cal);
+        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);
+        const favor = trace.today.favor;
+        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,
+          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',
+          lucky: { color: lucky.colors[0], number: lucky.numbers[0], menu: lucky.menus[0] },
+          read: () => readAction('today', when, null, self).tool,
+          write: picks => {
+            try { setScene('today', when, { tool: { id: turnTool, opened: true, picks } }, null, self); } catch { /* Storage may be unavailable. */ }
+          },
+        });
+      }
       mountTodayTalk({ body, steps: STEPS, person, when, saved,
-        tool: { id: talkTool, reaction: talkReaction, ...(yut ? { words: yutWords(yut) } : {}),
-          mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : dayTool ? () => saveDayTool(dayTool) : saveTool, onOpened,
+        tool: { id: talkTool, reaction: talkReaction, ...(yut ? { words: yutWords(yut) } : {}), ...(own || {}),
+          mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : dayTool ? () => saveDayTool(dayTool) : turnTool ? () => saveDayTool(turnTool) : saveTool, onOpened,
             restoring: readAction('today', when, null, stampOf(person, person.cal)).tool?.id === talkTool
               && readAction('today', when, null, stampOf(person, person.cal)).tool?.opened === true,
           }),
