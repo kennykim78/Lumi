@@ -6773,10 +6773,23 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     // Final closeFriends sync, and the only write of `opened` (0104): guests follow this flag.
     // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.
     let left = false, retryTimer = null;
+    let openFail = null; // made only when every repeat failed: guests are still waiting, so say so
     const sendOpened = async (delays) => {
       const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));
-      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired' || !delays.length) return;
-      retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);
+      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired') return;
+      if (delays.length) {
+        retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);
+        return;
+      }
+      if (!openFail) {
+        openFail = ConnectionBanner({
+          message: t('error.generic'),
+          retryLabel: t('offline.retry'),
+          onRetry: () => { openFail.hide(); sendOpened([]); },
+        });
+        slot.prepend(openFail.el);
+      }
+      openFail.show();
     };
     chainCleanup(() => { left = true; clearTimeout(retryTimer); });
     sendOpened([2000, 5000, 10000]);
