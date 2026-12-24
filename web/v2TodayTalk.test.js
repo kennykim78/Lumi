@@ -462,6 +462,26 @@ test('only the newest answer and its reply pop in',async()=>{
   assert.ok(next.every(d=>d===next[0]) && next.length>1,'the question and its controls share a turn');
 });
 
+test('the tool, shuffle, pick and card turns also arrive one after another',async ctx=>{
+  await env(); const root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']});
+  const delay=n=>Number(/--d:(\d+)ms/.exec(n.getAttribute('style'))[1]);
+  const turn=()=>{
+    const said=one(talk(root),'v2-talk__history').children.filter(n=>n.getAttribute('data-new')!=null).map(delay);
+    const active=one(talk(root),'v2-talk__active').children.flatMap(n=>String(n.className).startsWith('rc41-reader')?[...n.children]:[n]);
+    const next=active.filter(n=>n.getAttribute('data-new')!=null).map(delay);
+    assert.ok(said.length && next.length>1,`${step(root)}: something arrives`);
+    assert.ok(said[0]<Math.min(...next),`${step(root)}: my answer first`);
+    assert.ok(active.every(n=>n.hidden||n.getAttribute('data-new')!=null),`${step(root)}: nothing shown stays still`);
+  };
+  attr(talk(root),'data-topic','work').click();
+  attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click();
+  one(talk(root),'btn--primary').click();
+  one(talk(root),'v2-talk__skip-tool').click(); turn();
+  shuffle(root); turn();
+  pickThree(root); turn();
+  flip(root); ctx.mock.timers.tick(3000); one(talk(root),'rc41-next-card').click(); turn();
+});
+
 test('every earlier turn stays above the result, also after a reload and a second worry',async ctx=>{
   await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']});
   const history=()=>one(talk(root),'v2-talk__history');

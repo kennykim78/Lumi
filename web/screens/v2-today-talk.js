@@ -78,8 +78,10 @@ const STYLES = `
 @keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }
 /* Approved mock 12/22: my answer, the reply, the next question and its controls pop in one after another (--d).
    A control is not there to press before its turn; a question stays focusable. */
-.v2-talk__history > [data-new], .v2-talk__active > .v2-talk__bubble[data-new] { animation:v2-talk-arrive .35s var(--d,0ms) ease-out both; }
-.v2-talk__active > [data-new]:not(.v2-talk__bubble) { animation:v2-talk-arrive-act .35s var(--d,0ms) ease-out both; }
+/* What a card says, and the button that follows a card or the day's tool, pop in as they appear. */
+.v2-talk__active .rc41-reader .v2-talk__bubble, .v2-talk__active .rc41-next-card, .v2-talk__done, .v2-talk__tool-next { animation:v2-talk-pop .35s ease both; }
+.v2-talk__history > [data-new], .v2-talk__active .v2-talk__bubble[data-new] { animation:v2-talk-arrive .35s var(--d,0ms) ease-out both; }
+.v2-talk__active [data-new]:not(.v2-talk__bubble) { animation:v2-talk-arrive-act .35s var(--d,0ms) ease-out both; }
 @keyframes v2-talk-arrive { from { opacity:0; transform:scale(.92); } }
 @keyframes v2-talk-arrive-act { from { opacity:0; transform:scale(.92); visibility:hidden; } }
 .v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
@@ -1013,9 +1015,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         active.appendChild(done);
       }
     }
-    if (['topic', 'when', 'size', 'tool'].includes(state.step)) {
+    if (state.step !== 'result' && (arriving || ['topic', 'when', 'size', 'tool'].includes(state.step))) {
+      // The card reader takes its turn part by part, so its question stays focusable.
+      const parts = [...active.children].flatMap(node => String(node.className).startsWith('rc41-reader') ? [...node.children] : [node]);
       // A hidden button is left alone: it would wait its turn again when it is shown.
-      [...active.children].forEach(node => { if (!node.hidden) arrive(node, wait); });
+      parts.forEach(node => { if (!node.hidden) arrive(node, wait); });
     }
     if (focus) {
       // A widget still waiting its turn cannot take focus: the tool's question takes it, as in the other steps.
