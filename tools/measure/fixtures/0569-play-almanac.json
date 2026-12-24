@@ -10,16 +10,6 @@
         ]
       ]
     },
-    "public/assets/play-ideal.css": {
-      "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
-      "after": "a488e53909b8a1d9a506a2fc0f38415f966a5702eb886fcefb62e9649d0ec791",
-      "reverse": [
-        [
-          "\n/* The boast card and what goes on it (frames 88 and 90). */\n.play-root .ideal .switches { padding: 4px 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }\n.play-root .ideal .switches div { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }\n.play-root .ideal .switches div + div { border-top: 1px solid var(--border); }\n.play-root .ideal .switches b { font-weight: 600; }\n.play-root .ideal .ask-min { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 20px; background: var(--surface); color: var(--primary); }\n.play-root .ideal .ask-min b { font-weight: 600; }\n.play-root .ideal .share { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 16px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }\n.play-root .ideal .share .art svg { max-width: 100%; height: auto; }\n.play-root .ideal .share h3 { font-size: 21px; line-height: 30px; font-weight: 600; }\n.play-root .ideal .share .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }\n.play-root .ideal .share .mini svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .ideal .share b { font-weight: 600; }\n.play-root .ideal .share small { color: var(--muted); }\n\n/* A long name stays in its own column of the gathered page. */\n",
-          "\n/* A long name stays in its own column of the gathered page. */\n"
-        ]
-      ]
-    },
     "public/assets/play-mafia.css": {
       "before": "b2274c9ba51f0a7ccf5a3b0e4177713a94d82b2fb44f2bf17d95d1d50b59e4ea",
       "after": "8a9a648497842d34bbd6d29335e45e7ba4cc7dab0b54e73b84b4be69c41397f7",
@@ -828,26 +818,6 @@
         ]
       ]
     },
-    "public/assets/play-mind.css": {
-      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
-      "after": "bf7f868c19728435dd90b8e01ba529fea9abdfac43859f58ce7ad7758032b1dc",
-      "reverse": [
-        [
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 140px; height: 140px; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
-        ]
-      ]
-    },
-    "public/assets/play.css": {
-      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
-      "after": "7f6d903e12102e3d6da9fc8edd3f667bf201f835681c7d0705614ec24468208b",
-      "reverse": [
-        [
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
-        ]
-      ]
-    },
     "web/play/screens/ending.test.js": {
       "before": "bf1ac49304917205212ddab62e1ddcf66848be6ae11f620fc2587f9be69011b0",
       "after": "c37dcfcea6923fd3f4cb887a2993672e50a2d0011b7241097ff1784bebb08065",
@@ -855,24 +825,6 @@
         [
           "});\n\ntest('long names: the who row of the results stays a row, each name in its own column', () => {\n  assert.match(read('../../../public/assets/play.css'), /\\.play-root \\.whos button \\{[^}]*max-width: 84px;/);\n});\n",
           "});\n"
-        ]
-      ]
-    },
-    "web/play/screens/gauge.js": {
-      "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
-      "after": "8300a7172fd758f6070fd5060da478b253384bba80faed11016dd931e68f9c49",
-      "reverse": [
-        [
-          "\n  /* Frame 115: the leader is marked; a shared first place marks nobody. */\n  function showLast() {\n    const turn = currentTurn(state);\n    const top = Math.max(...seats.map(seat => state.scores[seat]));\n    const ahead = seats.filter(seat => state.scores[seat] === top);\n    const leader = ahead.length === 1 ? ahead[0] : null;\n    show({\n",
-          "\n  /* Frame 115. */\n  function showLast() {\n    const turn = currentTurn(state);\n    show({\n"
-        ],
-        [
-          "        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(leader, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n",
-          "        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(null, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n"
-        ],
-        [
-          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n",
-          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n"
         ]
       ]
     },
@@ -984,9 +936,111 @@
         ]
       ]
     },
+    "web/screens/v2-today-talk.js": {
+      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
+      "after": "f6e84a713cc5f2267fcb3bf53d2c3d546e2d537b46c8d813b81d32bf695d5650",
+      "reverse": [
+        [
+          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
+          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+        ],
+        [
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
+        ],
+        [
+          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
+          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
+        ],
+        [
+          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
+          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
+        ],
+        [
+          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
+          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
+        ]
+      ]
+    },
+    "public/assets/play-bomb.css": {
+      "before": "e59d26a5cd37946d8c0f1c6ea333355d4eab341c27e4effd8bde47f9cee98797",
+      "after": "22515a93c9e5edd735ec3e907398b38cf9a99cf2bdfa6470a355c2c3f1750ec6",
+      "reverse": [
+        [
+          "/* Every picture reacts to its moment. */\n.play-root .slide { transform-box: fill-box; animation: play-bomb-slide 1.3s ease-in-out infinite; }\n@keyframes play-bomb-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }\n.play-root .bm-intro > svg { transform-origin: 50% 60%; animation: play-bomb-throb 2.6s ease-in-out infinite; }\n",
+          "/* Every picture reacts to its moment. */\n.play-root .slide { transform-box: fill-box; animation: play-look 1.3s ease-in-out infinite; }\n.play-root .bm-intro > svg { transform-origin: 50% 60%; animation: play-bomb-throb 2.6s ease-in-out infinite; }\n"
+        ],
+        [
+          ".play-root .bm-boom .eye { animation: play-bomb-shut 2.8s ease-in-out infinite; }\n@keyframes play-bomb-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n",
+          ".play-root .bm-boom .eye { animation: play-bomb-shut 2.8s ease-in-out infinite; }\n.play-root .bm-pair .mv, .play-root .bm-hero .mv { animation: play-hop 1.9s ease-in-out infinite; }\n@keyframes play-bomb-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n"
+        ]
+      ]
+    },
+    "public/assets/play-box.css": {
+      "before": "91e874a89cb0770a93d752b065518e985e95d826ce3fe4a8eb41bd69ee1cfac0",
+      "after": "3ab3014b211d97b7a28d05de588835c4933dea5103c9f954c97f24699757dc2c",
+      "reverse": [
+        [
+          ".play-root .box-game[data-moment=\"peek\"] .names .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }\n",
+          ".play-root .box-game[data-moment=\"peek\"] .names .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"peek\"] .piles .hot > svg + svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"win\"] :is(.art, .shead, .crowns, .whos [aria-pressed=\"true\"]) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .box-game[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .box-game[data-moment=\"win\"] .tally .hot > svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-ideal.css": {
+      "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
+      "after": "5a751aa6c9715b2d1dd84f5a38f1d6ef16f2bd946b2a30d34e014a24fb7fa282",
+      "reverse": [
+        [
+          "\n/* The boast card and what goes on it (frames 88 and 90). */\n.play-root .ideal .switches { padding: 4px 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }\n.play-root .ideal .switches div { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }\n.play-root .ideal .switches div + div { border-top: 1px solid var(--border); }\n.play-root .ideal .switches b { font-weight: 600; }\n.play-root .ideal .ask-min { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 20px; background: var(--surface); color: var(--primary); }\n.play-root .ideal .ask-min b { font-weight: 600; }\n.play-root .ideal .share { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 16px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }\n.play-root .ideal .share .art svg { max-width: 100%; height: auto; }\n.play-root .ideal .share h3 { font-size: 21px; line-height: 30px; font-weight: 600; }\n.play-root .ideal .share .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }\n.play-root .ideal .share .mini svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .ideal .share b { font-weight: 600; }\n.play-root .ideal .share small { color: var(--muted); }\n\n/* A long name stays in its own column of the gathered page. */\n",
+          "\n/* A long name stays in its own column of the gathered page. */\n"
+        ],
+        [
+          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n",
+          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"pick\"] .pics [aria-pressed=\"true\"] svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"win\"] :is(.art, .shead, .whos [aria-pressed=\"true\"], .rank li:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .ideal[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-mind.css": {
+      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
+      "after": "10872239feded066287a7ced723cf208c65514221390d92275a737bfbb3e7c67",
+      "reverse": [
+        [
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 140px; height: 140px; }\n.play-root .mind .m-pic > svg { animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-nunchi.css": {
+      "before": "2f89dd04bf2ec7405c204354590ceb33952e073e291248d5bbf6fb0c69a5e10c",
+      "after": "6f55810e42662aa4611c8c4a0dbc897cfd85ff3a3464a2569a1d8602b3c79282",
+      "reverse": [
+        [
+          ".play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n",
+          ".play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play.css": {
+      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
+      "after": "13faef4498c85f8bc5cfd03615f26ffb8db56691a1d981cb3edb7cfd6cf87e4c",
+      "reverse": [
+        [
+          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
+          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
+        ],
+        [
+          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
+          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
+        ],
+        [
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
+        ]
+      ]
+    },
     "web/app.js": {
       "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "aa0163dca6f4cf87cbacf96770ba06762f0b515e04fcfe0bd9fc8c681763940b",
+      "after": "770ab66dd77a8f58e7620de3f05ed312b969cc3c8700b1e59dbd83ff1883b530",
       "reverse": [
         [
           "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n",
@@ -1009,8 +1063,28 @@
           "    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n"
         ],
         [
+          "  const root = document.getElementById('app');\n  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.\n  runOnboarding(root, { splash: false }).then(() => {\n    _onboardingAfterDelete = false;\n",
+          "  const root = document.getElementById('app');\n  const minAge = await getMinAge(getCountry());\n  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n"
+        ],
+        [
           "  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n",
           "  clearActions();\n  clearPlans();\n"
+        ],
+        [
+          "    },\n    { onStart, onLater: () => { location.replace('#/'); } }\n  );\n",
+          "    },\n    { onStart, onLater: () => { location.hash = '#/'; } }\n  );\n"
+        ],
+        [
+          " */\nasync function runOnboarding(root, { splash = true } = {}) {\n  const minAge = await getMinAge(getCountry());\n  if (splash) await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n",
+          " */\nasync function runOnboarding(root) {\n  const minAge = await getMinAge(getCountry());\n  await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n"
+        ],
+        [
+          "  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {\n      prefill,\n",
+          "  getMinAge(getCountry()).then((minAge) => {\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {\n      prefill,\n"
+        ],
+        [
+          "  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));\n  enter.setAttribute('href', '#/settings');\n",
+          "  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));\n  enter.setAttribute('href', '#/settings');\n"
         ],
         [
           "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n",
@@ -1038,29 +1112,43 @@
         ]
       ]
     },
-    "web/screens/v2-today-talk.js": {
-      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
-      "after": "f6e84a713cc5f2267fcb3bf53d2c3d546e2d537b46c8d813b81d32bf695d5650",
+    "web/play/open.js": {
+      "before": "5d94e159445c80e2cd21ab04537607bf1e1f64783fa7c4c94456bdad873afe18",
+      "after": "f9ff2465ff385dde6e7d0dc8453831da671b36eb9ef897ea5e13800504f4095e",
       "reverse": [
         [
-          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
-          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+          "import { todayISO } from '../ui/birthField.js';\nimport { flag } from '../flags.js';\nimport { isSoundOn } from '../settingsStore.js';\n\n",
+          "import { todayISO } from '../ui/birthField.js';\n\n"
         ],
         [
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
+          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    /* Until the switch is used, the settings row (approved page p4, sound and vibration) decides. */\n    let bombMuted = null;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n",
+          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    let bombMuted = false;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n"
         ],
         [
-          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
-          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
+          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted ?? (flag('v2Sound') === true && !isSoundOn()), onMute: value => { bombMuted = value; },\n        }), ['close']);\n",
+          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted, onMute: value => { bombMuted = value; },\n        }), ['close']);\n"
+        ]
+      ]
+    },
+    "web/play/screens/gauge.js": {
+      "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
+      "after": "8a046ed1d5fe37acb1ef70c47fe887090cbff89172e5365c3358a1026fb76da7",
+      "reverse": [
+        [
+          "  function showLost(seat, main, onward) {\n    show({\n      tag: countTag(), back: showReveal,\n      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n",
+          "  function showLost(seat, main, onward) {\n    show({\n      back: showReveal,\n      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n"
         ],
         [
-          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
-          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
+          "  }\n\n  /* Frame 115: the leader is marked; a shared first place marks nobody. */\n  function showLast() {\n    const turn = currentTurn(state);\n    const top = Math.max(...seats.map(seat => state.scores[seat]));\n    const ahead = seats.filter(seat => state.scores[seat] === top);\n    const leader = ahead.length === 1 ? ahead[0] : null;\n    show({\n      tag: countTag(), back: showReveal,\n",
+          "  }\n\n  /* Frame 115. */\n  function showLast() {\n    const turn = currentTurn(state);\n    show({\n      tag: countTag(), back: showReveal,\n"
         ],
         [
-          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
-          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(leader, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n      },\n",
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(null, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n      },\n"
+        ],
+        [
+          "      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));\n",
+          "      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));\n"
         ]
       ]
     }
