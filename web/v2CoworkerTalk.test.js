@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
 import { FakeNode, walk } from './boardQueueHarness.js';
-import { initI18n } from './i18nClient.js';
+import { initI18n, t } from './i18nClient.js';
 import { _resetMemory, readAction } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountCoworkerTalk } from './screens/v2-coworker-talk.js';
-import { TIES, AUTO_TIE, coworkerPackReady, chartLines } from './coworkerTalk.js';
+import { TIES, AUTO_TIE, coworkerPackReady, chartLines, pairFacts } from './coworkerTalk.js';
 import { judgeCouple } from './screens/v2-couple-steps.js';
 import { resultBasis } from './resultBasis.js';
 
@@ -89,11 +89,11 @@ test('"tie it for me" ties the drawn pair, kept for that pair only', async () =>
 });
 
 const full = { ...chartLines(disk('content/ko/_talk/friend-talk.json'), disk('content/ko/_talk/friend-result.json')), ...pack };
-const openResult = async (date, rel, ...tie) => {
+const openResult = async (date, rel, tie = [], them = '준호') => {
   await env();
   const paired = judgeCouple(person, { birth: '1970-01-03' }, date);
   const root = mountCoworkerTalk({ body: new Node('div'), person, when: date, pairId: 'a|b', paired,
-    labels: { me: '나', them: '준호' }, pack: full, frame });
+    labels: { me: '나', them }, pack: full, frame });
   press(root, rel, 'ok', ...(tie.length ? tie : ['toolSkip']));
   await Promise.resolve();
   press(root, 'meaning');
@@ -102,25 +102,53 @@ const openResult = async (date, rel, ...tie) => {
   assert.ok(words(root).includes(frame.toneQuestion), 'tone row');
   assert.ok(act(root, 'again'), 'reread button');
   assert.equal(act(card, 'again'), undefined, 'the frame draws the only reread button');
-  return { card, charts, said: words(card) };
+  return { card, charts, said: words(card), paired };
 };
+
+const dates = count => Array.from({ length: count }, (_, i) => new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10));
+const line = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), pack[key]);
 
 test('an elements day with the drawn knots gives the whole drawn result', async () => {
   assert.equal(resultBasis('2026-12-26', 'friend'), 'elements');
-  const { charts, said } = await openResult('2026-12-26', 'boss');   // "for me" ties work to talk
+  const { charts, said, paired } = await openResult('2026-12-26', 'boss');   // "for me" ties work to talk
   assert.deepEqual(charts, ['elements', 'need']);
-  for (const key of Object.keys(pack).filter(key => key.startsWith('result.'))) assert.ok(said.includes(pack[key]), key);
-  assert.ok(said.includes(full['need.both']));
-  assert.ok(said.includes(`${pack['result.fold.read.mine']} ${pack['result.fold.read.boss']}`), 'one paragraph');
+  const facts = pairFacts(paired, '2026-12-26');
+  assert.equal(facts.turn, 0);
+  for (const key of [`big.elements.${facts.cls}.0`, `why.elements.0`, `gap.half.${facts.support}`, 'tell.work.0', 'ask.talk.0',
+    'job.boss.talk.0', 'read.work.0', 'do.all.0', 'do.boss.0', 'result.todo.title.boss', 'result.fold.read.title', 'result.fold.do.title']) {
+    assert.ok(said.includes(line(key, { topic: '준호 님은', subject: '준호 님이', to: '준호 님에게', of: '준호 님의' })), key);
+  }
 });
 
-test('other knots, relation and day drop the sentences written for the drawn ones', async () => {
-  const { charts, said } = await openResult('2026-12-27', 'peer', 'mine-time', 'yours-time');
-  assert.deepEqual(charts, ['numbers', 'need']);
-  for (const key of ['result.big', 'result.duo.title', 'result.todo.job', 'result.why', 'result.fold.read.title',
-    'result.fold.do.boss']) assert.ok(!said.includes(pack[key]), key);
-  assert.ok(!said.includes(full['need.both']), 'only an elements day has chart sentences');
-  for (const key of ['result.fold.do', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
+test('every day gives an answer, both boxes, the job, the fold and a line under each chart', async () => {
+  const seen = new Set();
+  for (const date of dates(35)) {
+    const { charts, said, paired, card } = await openResult(date, 'peer', ['mine-time', 'yours-time']);
+    const facts = pairFacts(paired, date);
+    seen.add(facts.basis);
+    assert.equal(charts[1], 'need', date);
+    const who = { topic: '준호 님은', subject: '준호 님이', to: '준호 님에게', of: '준호 님의' };
+    assert.ok(said.includes(line(`big.${facts.basis}.${facts.cls}.${raw[`big.${facts.basis}.${facts.cls}.${facts.alt}`] ? facts.alt : 0}`, who)), date);
+    for (const key of [`tell.time.${facts.turn}`, `ask.time.${facts.turn}`, `job.peer.time.${facts.turn}`, `read.time.${facts.turn}`,
+      `do.all.${facts.turn}`, `do.peer.${facts.turn}`, `daily.${facts.step}.${facts.turn}`, 'result.todo.title.peer']) {
+      assert.ok(said.includes(line(key, who)), `${date} ${key}`);
+    }
+    assert.doesNotMatch(said, /\{\w+\}/, date);
+    for (const section of walk(card).filter(node => node.getAttribute('data-chart'))) {
+      const caption = section.getAttribute('data-chart') === 'elements' || walk(section).some(node => node.className === 't-body' && node._text);
+      assert.ok(caption, `${date} ${section.getAttribute('data-chart')}`);
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['elements', 'monthYear', 'numbers', 'saju', 'star', 'zodiac'].sort().filter(basis => seen.has(basis)));
+});
+
+test('without a saved name the same pictures stand and the sentences say the other person', async () => {
+  for (const date of dates(5)) {
+    const named = await openResult(date, 'junior');
+    const bare = await openResult(date, 'junior', [], t('v2steps.namePlaceholder'));
+    assert.deepEqual(bare.charts, named.charts, date);
+    assert.doesNotMatch(bare.said, /준호|\{\w+\}| 님/, date);
+  }
 });
 
 test('every day basis draws its chart and the needed energy', async () => {

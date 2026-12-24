@@ -8,7 +8,7 @@ import { initI18n } from './i18nClient.js';
 import { _resetMemory, readAction } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { mountCollabTalk } from './screens/v2-collab-talk.js';
-import { FACES, dayDice, faceKey, collabPackReady } from './collabTalk.js';
+import { FACES, METHODS, dayDice, dayTurn, methodOf, faceKey, nearness, collabPackReady } from './collabTalk.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -75,60 +75,63 @@ test('two questions, a roll, one die kept, then it stays and the result can be o
   press(root, 'keep');
   assert.equal(saved().pick, dice[1]);
   for (const node of [root, mount()]) {
-    assert.ok(words(node).includes(pack[faceKey('speed', dice[1])]));
+    assert.ok(words(node).includes(pack[faceKey('speed', methodOf(dice[1], when))]));
     assert.ok(act(node, 'meaning'));
     assert.equal(act(node, 'roll'), undefined);
   }
 });
 
-// A day whose two dice include the face that says to write the work down, so both faces can be kept.
-const day = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10))
-  .find(date => dayDice(stampOf(person, person.cal), date).includes(1));
-const [written, other] = [1, dayDice(stampOf(person, person.cal), day).find(n => n !== 1)];
+const day = '2026-12-24';
+const [first, second] = dayDice(stampOf(person, person.cal), day);
 let root;
-const open = (distance, worry, n) => {
-  root = mountCollabTalk({ body: new Node('div'), person, when: day, pack, frame });
+const open = (distance, worry, n, date = day) => {
+  root = mountCollabTalk({ body: new Node('div'), person, when: date, pack, frame });
   slide(root, distance); press(root, worry, 'toolSkip', `die-${n}`, 'keep', 'meaning');
   return walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
 };
-const DRAWN = ['result.duo.title', 'result.duo.mine', 'result.duo.ask', 'result.todo.job', 'result.todo.button',
-  'result.fold.title', 'result.fold.card'];
+const sentences = (worry, n, date = day) => ['answer', 'mine', 'ask', 'job', 'reason'].map(part => pack[`${part}.${worry}.${methodOf(n, date)}`]);
 
-test('the sharing worry with the drawn die gives the boxes, the thing to say and the reread button', async () => {
-  await env(); const card = open(4, 'share', written), said = words(card);
-  for (const key of [...DRAWN, 'result.fold.far', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
-  assert.ok(said.includes(frame.toneQuestion) === false && words(root).includes(frame.toneQuestion), 'tone row outside the card');
-  assert.ok(act(root, 'again'));
-  assert.equal(act(card, 'again'), undefined, 'the frame draws the only reread button');
+test('the method of a die face moves on each day and comes back after seven', () => {
+  const dates = Array.from({ length: METHODS + 1 }, (_, i) => new Date(Date.UTC(2026, 11, 24 + i)).toISOString().slice(0, 10));
+  assert.deepEqual(dates.map(date => methodOf(0, date)), [0, 1, 2, 3, 4, 5, 6, 0]);
+  assert.equal(dayTurn('2026-12-23'), 6);
+});
+
+test('every sentence follows the worry and the method of the kept die', async () => {
+  for (const worry of ['talk', 'speed', 'share']) {
+    for (const n of [first, second]) {
+      await env(); const card = open(4, worry, n), said = words(card);
+      for (const line of sentences(worry, n)) assert.ok(line && said.includes(line), line);
+      assert.ok(said.includes(pack[faceKey(worry, methodOf(n, day))]));
+      for (const key of ['result.duo.title', 'result.todo.button', 'result.fold.title', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
+      assert.ok(said.includes(frame.toneQuestion) === false && words(root).includes(frame.toneQuestion), 'tone row outside the card');
+      assert.ok(act(root, 'again'));
+      assert.equal(act(card, 'again'), undefined, 'the frame draws the only reread button');
+    }
+  }
+});
+
+test('the folded tone follows the distance and the day', async () => {
+  for (const distance of [1, 3, 5]) {
+    await env();
+    assert.ok(words(open(distance, 'talk', first)).includes(pack[`tone.${nearness(distance)}.${dayTurn(day)}`]), String(distance));
+  }
 });
 
 test('read again keeps the earlier card with the method of its own worry', async () => {
-  await env(); open(4, 'share', written);
+  await env(); open(4, 'share', first);
   press(root, 'again', 'talk');
   const cards = walk(root).filter(node => node.getAttribute('data-talk-result') === 'work');
   assert.equal(cards.length, 2);
-  assert.ok(words(cards[0]).includes(pack[faceKey('share', written)]));
-  assert.ok(!words(cards[0]).includes(pack[faceKey('talk', written)]));
-  assert.ok(words(cards[1]).includes(pack[faceKey('talk', written)]));
-});
-
-test('another die face drops them, and the far line stands without the die heading', async () => {
-  await env(); const said = words(open(4, 'share', other));
-  for (const key of [...DRAWN, 'result.answer.caution']) assert.ok(!said.includes(pack[key]), key);
-  for (const key of ['result.fold.far', 'fold.more', 'result.unchanged']) assert.ok(said.includes(pack[key]), key);
-});
-
-test('another worry has none of the sentences written for sharing', async () => {
-  await env(); const said = words(open(2, 'talk', written));
-  for (const key of ['result.answer.caution', 'result.duo.title', 'result.todo.job', 'result.fold.title']) {
-    assert.ok(!said.includes(pack[key]), key);
-  }
-  assert.ok(said.includes(pack['result.unchanged']));
+  const at = methodOf(first, day);
+  assert.ok(words(cards[0]).includes(pack[faceKey('share', at)]));
+  assert.ok(!words(cards[0]).includes(pack[faceKey('talk', at)]));
+  assert.ok(words(cards[1]).includes(pack[faceKey('talk', at)]));
 });
 
 test('"choose without rolling" shows the two dice of the day at once', async () => {
   await env(); const root = mount();
   slide(root, 2);
   press(root, 'talk', 'toolSkip');
-  for (const n of dice) assert.ok(words(root).includes(pack[faceKey('talk', n)]));
+  for (const n of dice) assert.ok(words(root).includes(pack[faceKey('talk', methodOf(n, when))]));
 });

@@ -10,7 +10,7 @@ import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
 import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
-import { WORRIES, FACES, nearness, faceKey, dayDice, collabPackReady } from '../collabTalk.js';
+import { WORRIES, FACES, nearness, faceKey, dayTurn, methodOf, dayDice, collabPackReady } from '../collabTalk.js';
 
 // Dice and tray of the mock. The die faces follow the surface colour, as drawn.
 const STYLES = `${ART_ROCK}
@@ -78,7 +78,7 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
   const copy = (key, vars = {}) => Object.entries(vars).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pack[key]);
   // The frame saves each answer before it paints the tool.
   const talk = () => readAction('work', when, null, self).progress?.talk?.collab;
-  const method = (n, what = talk()?.answers?.what) => copy(faceKey(what, n));
+  const method = (n, what = talk()?.answers?.what) => copy(faceKey(what, methodOf(n, when)));
   const dice = dayDice(self, when);
   const tipLine = value => { const line = text(value, 't-body'); line.setAttribute('aria-live', 'polite'); return line; };
 
@@ -161,18 +161,23 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
 
   function result(answers, n) {
     day ??= workDay(person, when);
-    // The big answer, the two boxes and the thing to say are written for one worry and the die face that
-    // says to write the work down (the second one).
-    const share = answers.what === 'share', written = share && n === 1;
-    const words = (key, vars) => (written || !key.startsWith('result.answer.') ? say(key, vars) : null);
-    const sides = written && duo([[say('result.duo.mine.title'), say('result.duo.mine')], [say('result.duo.ask.title'), say('result.duo.ask')]]);
-    const fold = [written && say('result.fold.card'), share && answers.dist > 3 && say('result.fold.far')].filter(Boolean).join(' ');
-    const job = written ? say('result.todo.job') : null;
+    // Every sentence follows the worry and the method on the kept die (approved page 2, items 16-20); the
+    // big answer also follows the day's saju value and the folded tone the distance. No worry, no sentence.
+    const worry = WORRIES.includes(answers.what) ? answers.what : null;
+    const of = part => (worry ? say(`${part}.${worry}.${methodOf(n, when)}`) : null);
+    const words = (key, vars) => {
+      if (!key.startsWith('result.answer.')) return say(key, vars);
+      const lead = say(`lead.${key.slice('result.answer.'.length)}`), rest = of('answer');
+      return lead && rest ? `${lead} ${rest}` : null;
+    };
+    const sides = worry && duo([[say('result.duo.mine.title'), of('mine')], [say('result.duo.ask.title'), of('ask')]]);
+    const band = nearness(answers.dist);
+    const fold = [of('reason'), worry && band && say(`tone.${band}.${dayTurn(when)}`)].filter(Boolean).join(' ');
+    const job = of('job');
     const card = workResultCard({ say: words, day, art: resultArt(n, answers.what),
       topic: sides ? resultSection(say('result.duo.title'), [sides]) : null,
       todo: { title: say('result.todo.title'), tag: say('result.todo.tag'), job },
-      // The fold's title speaks of the line written on the die; the other line stands without it.
-      fold: { title: written ? say('result.fold.title') : false, lines: [fold || null] } });
+      fold: { title: say('result.fold.title'), lines: [fold || null] } });
     addCopy(card, say('result.todo.button'), job);
     return { controls: true, node: card };
   }
