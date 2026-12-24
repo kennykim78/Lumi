@@ -119,14 +119,13 @@ const order = root => find(root, 'data-talk-result')[0].children
   .filter(node => node.getAttribute('data-talk-fixed') == null)
   .map(node => node.getAttribute('data-talk-block') ?? (node.className === 'talk__last' ? 'last' : 'rest'));
 
-test('the tone re-orders the card; gentle keeps the drawn order and the fold stays last', async t => {
+test('a tone changes the last line only; no block moves and the fold stays last', async t => {
   const root = await result(t, 'money', 1);
-  assert.deepEqual(order(root), ['answer', 'rest', 'rest', 'rest', 'why', 'todo', 'last', 'fold']);
-  press(root, 'tone-short');
-  assert.deepEqual(order(root), ['answer', 'todo', 'last', 'rest', 'rest', 'rest', 'why', 'fold']);
-  press(root, 'tone-honest');
-  assert.deepEqual(order(root), ['answer', 'why', 'todo', 'rest', 'rest', 'rest', 'last', 'fold']);
-  press(root, 'tone-gentle');
+  const drawn = ['answer', 'rest', 'rest', 'rest', 'why', 'todo', 'last', 'fold'];
+  for (const tone of ['gentle', 'short', 'honest', 'gentle']) {
+    if (tone !== 'gentle') press(root, `tone-${tone}`);
+    assert.deepEqual(order(root), drawn, tone);
+  }
 });
 
 test('read again keeps the earlier result with its own card', async t => {

@@ -125,15 +125,16 @@ test('the fourth question is the only one that can be skipped, and resume keeps 
   press(again, 'soon'); assert.ok(act(again, 'skip'));
 });
 
-test('tone sits above the text it changes and reorders it', async () => {
+test('tone sits above the text it changes and changes the last line only', async () => {
   await env(); const root = mount();
   press(root, 'seeNow');
   const ids = walk(root).map(node => node.getAttribute('data-talk-action') || node.getAttribute('data-talk-block')).filter(Boolean);
   assert.ok(ids.indexOf('tone-short') < ids.indexOf('answer'));
+  const before = blocks(root);
   press(root, 'tone-short');
   assert.equal(act(root, 'tone-short').getAttribute('aria-pressed'), 'true');
-  assert.equal(blocks(root)[1], 'todo'); assert.ok(words(root).includes(frame['tone.short.last']));
-  });
+  assert.deepEqual(blocks(root), before); assert.ok(words(root).includes(frame['tone.short.last']));
+});
 
 test('reading again changes only the worry, never the slip', async () => {
   await env(); const root = mount();

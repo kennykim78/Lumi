@@ -23,6 +23,7 @@ import { t } from './i18nClient.js';
 import { v2ArtImage, V2_ART_ANIMALS } from './flags.js';
 import { text } from './ui/talkQuestions.js';
 import { valueBars, dayColumns, elementWheel, nineCells, starCells } from './ui/charts.js';
+import { animateCharts } from './ui/chartMotion.js';
 
 const LUNAR_KEYS = ['calendar', 'leapMonth', 'lunarDate', 'birthCandidates'];
 const STARS = ['fire', 'earth', 'air', 'water'];
@@ -60,7 +61,7 @@ const box = (cls, ...children) => {
   for (const child of children) node.appendChild(child);
   return node;
 };
-const drawn = (cls, markup) => { const node = text('', cls, 'div'); node.innerHTML = markup; return node; };
+const drawn = (cls, markup) => { const node = text('', cls, 'div'); node.innerHTML = markup; return animateCharts(node); };
 const signed = value => Number.isFinite(value) ? value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0' : '';
 
 /** The sentence with every {name} filled, or null while the sentence or one of its values is missing. */

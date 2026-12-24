@@ -196,7 +196,7 @@ export function elementWheel({ counts, ariaLabel, labels } = {}) {
     const numEl = `<text x="${tx}" y="${n(ty + (labelText ? 9 : 0))}" font-size="12" `
       + `text-anchor="middle" dominant-baseline="middle" fill="var(--color-text)" `
       + `style="font-variant-numeric:tabular-nums">${v}</text>`;
-    return fill + labelEl + numEl;
+    return `<g data-motion="show" data-step="${i}">${fill}${labelEl}${numEl}</g>`;
   }).join('');
 
   // 중앙 합계(수치 병기·합 반영).
@@ -493,14 +493,17 @@ export function elementDiagram({ aToB, bToA, labels = {}, ariaLabel } = {}) {
 const GIVE_FILL = { good: 'var(--token-good-fg)', caution: 'var(--token-caution-fg)' };
 const GIVE_NAME_MAX = 4; // 이름 칸 폭 54 에 드는 글자 수
 
-function giveArrow(value, cy, toRight) {
+/** Marks a piece for ui/chartMotion.js; the drawing itself is the end state. */
+const motion = (kind, step, body) => (body ? `<g data-motion="${kind}" data-step="${step}">${body}</g>` : '');
+
+function giveArrow(value, cy, toRight, step) {
   const size = clamp(Math.abs(Number(value) || 0), 0, 4);
   if (!size) return ''; // 0·값 없음: 시안에 모양이 없어 화살표를 그리지 않는다
   const fill = GIVE_FILL[value > 0 ? 'good' : 'caution'];
   const h = n(2 + 4 * size), half = n(h / 2 + 6);
   const [x, base, tip] = toRight ? [62, 209, 224] : [76, 77, 62];
-  return `<rect x="${x}" y="${n(cy - h / 2)}" width="148" height="${h}" fill="${fill}"/>`
-    + `<path d="M${base} ${n(cy - half)}L${tip} ${cy}L${base} ${n(cy + half)}Z" fill="${fill}"/>`;
+  return motion(toRight ? 'grow-right' : 'grow-left', step, `<rect x="${x}" y="${n(cy - h / 2)}" width="148" height="${h}" fill="${fill}"/>`)
+    + motion('value', step, `<path d="M${base} ${n(cy - half)}L${tip} ${cy}L${base} ${n(cy + half)}Z" fill="${fill}"/>`);
 }
 
 function giveText(x, y, text) {
@@ -527,8 +530,8 @@ function givePerson(x, name) {
  */
 export function givingArrows({ left, right, ariaLabel } = {}) {
   const body = givePerson(1, left?.name) + givePerson(231, right?.name)
-    + giveText(143, 20, left?.label) + giveArrow(left?.value, 42, true)
-    + giveArrow(right?.value, 76, false) + giveText(143, 106, right?.label);
+    + motion('value', 0, giveText(143, 20, left?.label)) + giveArrow(left?.value, 42, true, 0)
+    + giveArrow(right?.value, 76, false, 5) + motion('value', 5, giveText(143, 106, right?.label));
   return fitSvg(286, 116, ariaLabel, body);
 }
 
@@ -553,10 +556,10 @@ function cellSvg(h, ariaLabel, body) {
 }
 
 /** Cell `col` of `cols` with a fixed gap. `line` = drawn inside by half a pixel. Texts inside use x="50%". */
-function gridCell({ cols, col, gap, y = 0, h, rx, fill, line = '', texts = '' }) {
+function gridCell({ cols, col, gap, y = 0, h, rx, fill, line = '', texts = '', step = col }) {
   const cut = n(gap - gap / cols + (line ? 1 : 0));
   const at = line ? 0.5 : 0;
-  return `<g transform="translate(${n(gap * col / cols)} ${n(y)})"><svg x="${n(100 * col / cols)}%" width="${n(100 / cols)}%" height="${n(h)}" overflow="visible">`
+  return `<g transform="translate(${n(gap * col / cols)} ${n(y)})"><svg x="${n(100 * col / cols)}%" width="${n(100 / cols)}%" height="${n(h)}" overflow="visible" data-motion="show" data-step="${step}">`
     + `<rect x="${at}" y="${at}" height="${n(h - 2 * at)}" rx="${rx}" fill="${fill}"${line} style="width:calc(100% - ${cut}px)"/>`
     + `<g transform="translate(${n((gap / cols - gap) / 2)} 0)">${texts}</g></svg></g>`;
 }
@@ -596,8 +599,9 @@ export function valueBars({ rows, cautionLabel, goodLabel, ariaLabel } = {}) {
     const len = (Math.abs(v) / r.max) * 88;
     return word(0, y + 15, r.label, { strong: true, anchor: 'start' })
       + box(72, y, 176, 20, 10, 'var(--v2-surface-sunken)')
-      + (v ? box(v < 0 ? 160 - len : 160, y, len, 20, 6, toneFill(v)) : dot(160, y + 10, 6, toneFill(0)))
-      + word(286, y + 15, r.valueText, { strong: true, anchor: 'end' });
+      + (v ? motion(v < 0 ? 'grow-left' : 'grow-right', i, box(v < 0 ? 160 - len : 160, y, len, 20, 6, toneFill(v)))
+        : motion('pop', i, dot(160, y + 10, 6, toneFill(0))))
+      + motion('value', i, word(286, y + 15, r.valueText, { strong: true, anchor: 'end' }));
   }).join('');
   const end = 34 * list.length;
   return fitSvg(286, end + 20, ariaLabel, body
@@ -623,10 +627,10 @@ export function dayColumns({ days, ariaLabel } = {}) {
     const v = num(d?.value) === null ? null : clamp(d.value, -4, 4);
     const h = Math.abs(v) * 13;
     let mark = '';
-    if (v === 0) mark = dot(cx, 66, 5, toneFill(0)) + word(cx, 54, d.valueText, { strong: true });
+    if (v === 0) mark = motion('pop', i, dot(cx, 66, 5, toneFill(0))) + motion('value', i, word(cx, 54, d.valueText, { strong: true }));
     else if (v !== null) {
-      mark = box(cx - 11, v > 0 ? 66 - h : 66, 22, h, 6, toneFill(v))
-        + word(cx, v > 0 ? 60 - h : 82 + h, d.valueText, { strong: true });
+      mark = motion(v > 0 ? 'grow-up' : 'grow-down', i, box(cx - 11, v > 0 ? 66 - h : 66, 22, h, 6, toneFill(v)))
+        + motion('value', i, word(cx, v > 0 ? 60 - h : 82 + h, d.valueText, { strong: true }));
     }
     return mark + word(cx, 152, d?.date, { strong: !!d?.today }) + word(cx, 168, d?.day);
   }).join('');
@@ -679,8 +683,8 @@ export function stepStair({ stepLabels, from, to, moveLabel, ariaLabel } = {}) {
   const mid = (s) => 28.6 + 57.2 * s;
   const ball = (s) => 86 - 13 * s;
   const steps = [0, 1, 2, 3, 4].map((s) => (
-    box(2 + 57.2 * s, 98 - 13 * s, 53.2, 24 + 13 * s, 6, s === to ? 'var(--v2-accent-line-active)' : 'var(--v2-surface-muted)')
-    + word(mid(s), 138, stepLabels?.[s], { strong: s === to })
+    motion('show', s, box(2 + 57.2 * s, 98 - 13 * s, 53.2, 24 + 13 * s, 6, s === to ? 'var(--v2-accent-line-active)' : 'var(--v2-surface-muted)')
+      + word(mid(s), 138, stepLabels?.[s], { strong: s === to }))
   )).join('');
   let move = '';
   if (on(from) && from !== to) {
@@ -694,7 +698,7 @@ export function stepStair({ stepLabels, from, to, moveLabel, ariaLabel } = {}) {
   } else if (from === to) {
     move = word(mid(to), ball(to) - 16, moveLabel, { strong: true });
   }
-  return fitSvg(286, 142, ariaLabel, steps + move + dot(mid(to), ball(to), 8, 'var(--v2-cta-bg)'));
+  return fitSvg(286, 142, ariaLabel, steps + motion('show', 10.5, move) + motion('drop', 7.2, dot(mid(to), ball(to), 8, 'var(--v2-cta-bg)')));
 }
 
 const NINE_FILL = ['var(--v2-accent-ink)', 'var(--v2-board-ink)']; // first person, second person
@@ -754,7 +758,7 @@ export function starCells({ names, marks, ariaLabel } = {}) {
     const ink = on ? 'var(--v2-ink-on-accent)' : 'var(--v2-ink-secondary)';
     const text = (at, value, size, weight) => `<text x="50%" y="${n(at)}" text-anchor="middle" `
       + `font-size="${size}" font-weight="${weight}" fill="${ink}">${esc(value)}</text>`;
-    return gridCell({ cols: 2, col: i % 2, gap: 8, y, h: rowH[row], rx: 14,
+    return gridCell({ cols: 2, col: i % 2, step: i, gap: 8, y, h: rowH[row], rx: 14,
       fill: on ? STAR_FILL[el] : 'none', line: on ? '' : ' stroke="var(--v2-line-default)"',
       texts: text(top + 17, names?.[el], 16, 600)
         + lines.map((line, j) => text(top + 36 + 18.2 * j, line, 13, 400)).join('') });
