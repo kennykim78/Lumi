@@ -937,6 +937,19 @@ export function afterJoinPlan(mode) {
   return { remember: !pass, clearForm: pass, advance: pass, goJoined: !pass };
 }
 
+/* A busy or failing server gets one quiet second try before the fallback: without the room read, a
+ * two-person room is shown the old form and the guest is never asked for the birth hour and calendar. */
+const READ_RETRY_WAIT_MS = 1000;
+const PASSING_ERRORS = ['rate_limited', 'db_error', 'internal_error', 'db_connect_failed', 'config_missing', 'config_invalid', 'network'];
+async function readTwice(read) {
+  try {
+    const res = await read();
+    if (!(isError(res) && PASSING_ERRORS.includes(res.error))) return res;
+  } catch { /* cut connection: one more try */ }
+  await new Promise((resolve) => setTimeout(resolve, READ_RETRY_WAIT_MS));
+  return read();
+}
+
 /**
  * ★0364 §18-3 DR2b — 코드 합류 갈래 판정(roomId 없음 ∧ code 있음 · 기존 검증 셋 통과 뒤).
  *   resolve(code) → {roomId} → get(roomId) → isV2Room(kind==='pair' ∧ day 있음)이면 'v2'(호출부가 19b 로 바꿔 그린다 · 쓰기 0).
@@ -949,9 +962,9 @@ export function afterJoinPlan(mode) {
  */
 export async function codeJoinRoute({ code, birth, nickname }, api = { resolveCode, getRoom, joinRoom }) {
   try {
-    const found = await api.resolveCode(code);
+    const found = await readTwice(() => api.resolveCode(code));
     if (found && !isError(found) && typeof found.roomId === 'string' && found.roomId) {
-      const room = await api.getRoom(found.roomId);
+      const room = await readTwice(() => api.getRoom(found.roomId));
       if (room && !isError(room) && isV2Room(room)) return { route: 'v2', roomId: found.roomId, room };
     }
   } catch (_e) {
@@ -1281,7 +1294,7 @@ function renderProbing(root) {
  */
 async function probeRoomThenRender(root, roomId) {
   renderProbing(root);
-  const room = await getRoom(roomId).catch(() => null);
+  const room = await readTwice(() => getRoom(roomId)).catch(() => null);
   _roomProbed = true;
   const plan = probeVerdict(room);
   if (plan.screen === 'gone') return void renderRoomGone(root, roomId, room.error);

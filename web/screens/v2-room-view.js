@@ -240,12 +240,22 @@ export function roomStepsView({ room, meId, today, onLeave, onPicker, curiousBac
   if (!inputs || !inputs.them) return null;
   /* ★12-M(판 RC34-X) — 플래그 켜짐 ∧ 두 사람 방(roomStepsView 는 v2 pair 방만 부른다)일 때만 공개 문이 선다.
      꺼짐 = gate null → 아래 room 옵션에 reveal 도 onLeave 포장도 0(요청 본문 · 화면 바이트 동일). 파티 방은 이 함수에 안 온다. */
+  let view = null;
+  let pickFail = null;               // made only when every resend failed: the other person is still waiting
+  const onPickLost = (lost) => {
+    if (!pickFail) {
+      if (!lost) return;
+      pickFail = ConnectionBanner({ message: t('error.generic'), retryLabel: t('offline.retry'), onRetry: () => gate.resendPick() });
+      view.before(pickFail.el);
+    }
+    if (lost) pickFail.show(); else pickFail.hide();
+  };
   const gate = flag('v2PairReveal') === true && room.kind === 'pair'
-    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet })
+    ? createRevealGate({ roomId: room.id, meId, room, enabled: true, pick: pickRoom, fetchRoom: getRoom, poll: startPolling, onGone, onNet, onPickLost })
     : null;
   const themName = (inputs.themMember.nickname && String(inputs.themMember.nickname).trim()) || t('v2steps.namePlaceholder');
   const differs = dayDiffers(room.day, today);
-  const view = renderV2CoupleSteps(inputs.me, room.day, {
+  view = renderV2CoupleSteps(inputs.me, room.day, {
     partner: { ...inputs.them, name: themName },
     room: {
       chipName: themName,

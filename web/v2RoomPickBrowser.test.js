@@ -204,6 +204,26 @@ test('BR4 켜짐 + 서버가 비트를 모름 — pick 0 · 24e 같은 화면(�
   } finally { await H.ctx.close(); await G.ctx.close(); }
 }));
 
+test('BR6 켜짐 + pick 이 끝내 안 닿음 — 고른 사람에게 알리고, 다시 시도를 누르면 상대 화면에 닿는다', OPTS, () => withEnv(true, async (env) => {
+  const { H, G } = await seat(env, { v2PairReveal: true });
+  try {
+    let cut = true;
+    await H.page.route((url) => /action=pick/.test(url.href), (route) => (cut ? route.abort() : route.continue()));
+    await toStepTwo(H);
+    const note = H.page.getByRole('status').filter({ hasText: KO.error.generic });
+    await note.waitFor({ timeout: 25000 });                    // 다시 보내기 셋(2.5 s 간격) 뒤
+    assert.equal(pickCalls(H).length, 4);
+    cut = false;
+    await note.getByRole('button', { name: KO.offline.retry }).click();
+    await note.waitFor({ state: 'hidden' });
+    assert.equal(pickCalls(H).length, 5);
+    await toStepTwo(G);
+    const g = await stepTwo(G.page);
+    assert.equal(g.status, KO.v2room.revealBoth.replace('{name}', KO.v2steps.namePlaceholder), '다시 보낸 뒤에도 상대는 내가 고른 줄 모른다');
+    assert.deepEqual([...H.errors, ...G.errors], []);
+  } finally { await H.ctx.close(); await G.ctx.close(); }
+}));
+
 test('BR5 D-A1 켜짐 + pick 응답이 걸음 ② 진입보다 늦음 — 진입 때 앞면(24a) · 응답이 오면 공개 문 24b(뒷면 · 상태 줄 · 혼자 열기)', OPTS, async () => {
   PICK_DELAY_MS = 3000;
   try {

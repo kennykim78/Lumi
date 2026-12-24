@@ -101,6 +101,24 @@ for (const [name, fail] of [
   });
 }
 
+test('when every repeat fails the host is told, and a tap sends the flag again', async () => {
+  const { ctx, page, roomId, errors } = await hostRoom();
+  let calls = 0, cut = true;
+  await page.route(isUpdate, (route) => { calls++; return cut ? route.abort() : route.continue(); });
+  await page.locator('[data-act="openBoard"]').click();
+  await boardShown(page);
+  const note = page.getByRole('status').filter({ hasText: KO.error.generic });
+  await note.waitFor({ timeout: 25000 }); // repeats after about 2, 5 and 10 s
+  assert.equal(calls, 4);
+  cut = false;
+  await note.getByRole('button', { name: KO.offline.retry }).click();
+  assert.ok(await until(async () => (await openedAt(roomId)) != null, 8000), 'the room was never marked as opened');
+  await note.waitFor({ state: 'hidden' });
+  assert.equal(calls, 5);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('leaving the board stops the repeats', async () => {
   const { ctx, page, errors } = await hostRoom();
   let calls = 0;
