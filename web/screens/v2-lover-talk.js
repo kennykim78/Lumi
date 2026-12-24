@@ -336,6 +336,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     const score = model.score === null ? null : (() => {
       const ring = el('talk-lover-res__ring', [text(String(model.score), '', 'strong')]);
       ring.setAttribute('aria-hidden', 'true'); ring.style.setProperty?.('--talk-score', String(model.score));
+      ring.setAttribute('data-motion-chart', ''); ring.setAttribute('data-motion', 'ring');
       const people = [[paired.a, labels.me], [paired.b, labels.them]]
         .map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch }));
       return block('score', copy('head.score'), [

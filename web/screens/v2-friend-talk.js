@@ -443,7 +443,9 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     const grade = text('', 'v2-friend-talk__grade', 'div');
     if (score.value !== null) {
       const ring = text('', 'v2-friend-talk__ring', 'div');
-      ring.style.background = `conic-gradient(var(--color-primary) ${score.value}%, var(--color-border) 0)`;
+      ring.style.background = 'conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-border) 0)';
+      ring.style.setProperty?.('--talk-score', String(score.value));
+      ring.setAttribute('data-motion-chart', ''); ring.setAttribute('data-motion', 'ring');
       ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', t('v2friendtalk.score', { score: score.value }));
       ring.appendChild(text(String(score.value), '', 'strong')); grade.appendChild(ring);
     }
