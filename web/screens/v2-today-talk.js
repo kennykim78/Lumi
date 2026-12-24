@@ -596,6 +596,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       }
       place(name).appendChild(block);
       if (name === 'cards') tones(result, model.tone);
+      if (name === 'answer') tool?.talk?.settle?.();
       if (name === 'answer' && (tool?.talk ? tool.talk.opened() : todayToolOpened(record(), tool?.id))) {
         const toolLine = line(tool.words?.line() || (birthless
           ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`
@@ -972,7 +973,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         mounted.toNext.addEventListener('click', () => { if (turn === revision && opened) advance('shuffle'); });
         active.appendChild(mounted.toNext);
       }
-      if (state.step === 'shuffle') shuffleStep();
+      if (state.step === 'shuffle') {
+        shuffleStep();
+        // The page offers another tool again once the tool is left, by its answer or past it.
+        tool.talk?.offer({ parent: active, stale: () => turn !== revision, pick: () => advance('tool') });
+      }
       if (state.step === 'pick') pickStep(current, turn);
       if (state.step === 'read') {
         const done = button(t('v2talk.showResult'), () => advance('result'), 'btn btn--primary v2-talk__done'); done.hidden = true;
