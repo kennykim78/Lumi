@@ -337,6 +337,7 @@ AI/디자이너가 그래픽 에셋(아이콘·빈 화면 일러스트·카드 �
 | A4 | **포커스 가시성** | 모든 포커스 가능 요소에 `:focus-visible` 아웃라인. 전역 `:focus-visible{outline:2px solid var(--color-primary)}`(base.css)가 button·링크·칩·input 공통 커버. **`outline:none/0` 금지**(제거 시 대체 표시 필수). | grep `outline:none` = 0 확인 |
 | A5 | **차트/캔버스 aria** | 모든 `<svg>` 차트(`charts.js`: sortedBars·elementWheel·sparkline·seatingRing·elementDiagram)에 `role="img"`+`aria-label`(호출자 t() 주입). `ScoreGauge`는 시각 숫자+band 라벨 텍스트 동반(가능 시 `ariaLabel`). 캔버스 공유카드는 다운로드/공유 버튼에 접근명. | svgRoot `role`/`aria-label` 존재 확인 |
 | A6 | **reduced-motion** | 루핑/자동 애니메이션(스켈레톤 shimmer·splash fade)은 `@media (prefers-reduced-motion)` 가드 필수. 사용자 트리거 마이크로 트랜지션(≤240ms `scale 0.98`·게이지 fill)은 허용(비필수·단발). | `@media (prefers-reduced-motion)` 가드 확인 |
+| A6-1 | **2026-12-24 Kenny 결정 (A6 대체)** | 앱 전체에 적용: 폰의 움직임 줄이기 설정과 무관하게 모든 화면이 움직인다. 줄임 판은 그리지도, 보여주지도, 검사하지도 않는다. `prefers-reduced-motion` 분기를 두지 않는다. | `web/motionAlways.test.js` |
 | A7 | **색+숫자/기호 병기** | 색 단독 의미전달 금지 → band=색+숫자, trend=색+기호(▲■▼), 방향/상태는 텍스트 병기(§7.4·§8.1 라벨 병기). 아이콘 전용 버튼은 `aria-label`. | 시각 검수 + aria 확인 |
 
 - **적용 범위:** 온보딩 포함 전 화면. 신규 문자열은 하드코딩 0(§2.5·불변 #2) — aria-label도 `t()` 경유.
@@ -359,6 +360,7 @@ AI/디자이너가 그래픽 에셋(아이콘·빈 화면 일러스트·카드 �
 - **라벨 병기(계약 5·접근성):** 색 단독 의미전달 금지 → **모든 값에 수치 또는 방향 기호(▲■▼)를 텍스트로 병기**. 범주형 축은 키 라벨(t()) + 방향 기호.
 - **최소 크기:** 차트 최소 높이 `96px`, 정렬막대 1행 높이 `28px` 이상(터치·판독). 스파크라인 최소 `40×96`.
 - **접근성 필수:** 모든 `<svg>`에 `role="img"` + `aria-label`(수치 요약). 애니메이션은 `@media (prefers-reduced-motion: reduce)` 가드(정적 렌더 폴백).
+- **2026-12-24 Kenny 결정 (바로 윗줄의 reduced-motion 가드를 대체):** 앱 전체에서 폰의 움직임 줄이기 설정과 무관하게 애니메이션이 돈다. 가드를 새로 넣지 않는다.
 
 ### 8.2 band 색 매핑 (상태색)
 

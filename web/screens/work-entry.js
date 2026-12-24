@@ -243,7 +243,7 @@ export function mountWorkEntry(container, ctx, handlers = {}) {
         other.querySelector('[data-role="face"]').setAttribute('aria-expanded', on ? 'true' : 'false');
         const inside = other.querySelector('[data-role="inside"]');
         inside.hidden = !on;
-        if (on && flag('v2Category4') && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        if (on && flag('v2Category4')) {
           inside.animate?.([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], 220);
         }
       });

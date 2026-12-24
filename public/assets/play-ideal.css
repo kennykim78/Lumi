@@ -109,6 +109,3 @@
 .play-root .ideal .traits svg { animation: play-nudge 6s ease-in-out infinite; }
 
 /* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
-@media (prefers-reduced-motion: reduce) {
-  .play-root .ideal :is(svg, .cf, .crownhop, .mv, .vs > i) { animation: none !important; }
-}

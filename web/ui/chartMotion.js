@@ -2,7 +2,7 @@
  * The one shared part for chart motion. Basis: Kenny 12-24 09:47 (ORDERS 2026-12-24 09:49, item 1).
  * A chart plays once, when about a third of it is first in view (in a closed section: when it opens).
  * The end state is the drawing itself: nothing here changes values, texts, attributes or layout, so without
- * the Web Animations API, or with reduced motion, the chart is simply there.
+ * the Web Animations API the chart is simply there. It plays whatever the phone's reduce-motion setting says (Kenny 12/24).
  *
  * Hook: animateCharts(node) once on a built result node (attached or not).
  * Mark a piece: data-motion="grow-right|grow-left|grow-up|grow-down|value|show|pop|drop|ring"
@@ -48,7 +48,6 @@ function canCountScore() {
   return (counting = true);
 }
 
-const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 const waiting = new WeakMap(); // chart -> { animations, stop }
 
 function prepare(piece) {
@@ -99,7 +98,7 @@ const piecesOf = node => [
 
 /** Sets up every marked piece inside `node`. Calling it again for the same chart does nothing. */
 export function animateCharts(node) {
-  if (typeof node?.querySelectorAll !== 'function' || reduced()) return node;
+  if (typeof node?.querySelectorAll !== 'function') return node;
   const charts = new Map();
   for (const piece of piecesOf(node)) {
     const chart = piece.closest?.('[data-motion-chart], .lumi-chart') || node;

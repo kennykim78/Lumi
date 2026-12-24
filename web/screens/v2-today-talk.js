@@ -2,7 +2,8 @@ import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
-import { TALK_TONES, TALK_TOPICS, chartSentence, restoreTalk, sizeLevel, talkRules, todayToolOpened, todayTodo } from '../todayTalk.js';
+import { CARD_TODO_TAGS, TALK_TONES, TALK_TOPICS, TOPIC_TODO_TAGS, chartSentence, restoreTalk, sizeLevel, talkRules,
+  todayToolOpened, todayTodo, todoSide } from '../todayTalk.js';
 import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
@@ -11,6 +12,8 @@ import { dayColumns, elementWheel, nineCells, starCells, valueBars } from '../ui
 import { animateCharts } from '../ui/chartMotion.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { loadTalkPack, loadTalkCardsPack } from '../v2Pack.js';
+import { createExtras, loadExtrasPack, STYLES as EXTRA_STYLES } from './v2-today-extras.js';
+import { flag } from '../flags.js';
 import { EVENTS, track } from '../analytics.js';
 
 const TOPIC_KEYS = { people: 'v2talk.topic.people', work: 'v2talk.topic.work', money: 'v2talk.topic.money', body: 'v2talk.topic.body', rest: 'v2talk.topic.rest' };
@@ -72,7 +75,6 @@ const STYLES = `
 .v2-talk__bubble p { min-width:0; padding:10px 14px; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; background:var(--color-surface); }
 .v2-talk__active > .v2-talk__bubble { animation:v2-talk-pop .35s ease both; }
 @keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }
-@media (prefers-reduced-motion: reduce) { .v2-talk__active > .v2-talk__bubble { animation:none; } }
 .v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
 .v2-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }
 .v2-talk .btn--primary { color:var(--color-on-primary); font-weight:700; }
@@ -119,7 +121,6 @@ const STYLES = `
 .v2-talk__tool-line { padding:10px 14px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface); }
 .v2-talk .v2-talk__pile { position:relative; align-self:center; width:200px; max-width:100%; height:180px; margin:0; padding:0; border:0; background:transparent; }
 .v2-talk__pile i { position:absolute; left:calc(50% - 32px); top:40px; width:64px; height:100px; border:2px solid var(--color-surface); border-radius:10px; background:linear-gradient(150deg, var(--situation-bored), var(--mascot-moon-body)); box-shadow:0 2px 6px var(--color-border-strong); transition:transform .3s; }
-@media (prefers-reduced-motion: reduce) { .v2-talk__pile i { transition:none; } }
 .v2-talk .v2-talk__hint { text-align:center; color:var(--color-text-muted); font-size:14px; }
 .v2-talk .btn:disabled { opacity:.45; cursor:default; }
 .v2-talk__pile i:nth-child(3n+1) { transform:rotate(-5deg); }
@@ -160,14 +161,12 @@ const STYLES = `
 .v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
 .v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
-@media (prefers-reduced-motion:no-preference) { .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; } }
+.v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; }
 /* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */
-@media (prefers-reduced-motion:no-preference) {
   .v2-talk__tool:not([inert]) .rc41-tool-surface:not(:disabled) .rc41-die { animation:art-rock 4s ease-in-out infinite; }
   .v2-talk .rc41-pick[aria-pressed="false"] .v2-step__back { animation:art-lift 3.6s ease-in-out infinite; }
   .v2-talk .rc41-pick:nth-child(3n+2) .v2-step__back { animation-delay:-1.2s; }
   .v2-talk .rc41-pick:nth-child(3n) .v2-step__back { animation-delay:-2.4s; }
-}
 @keyframes art-lift { 0%,100% { translate:0; } 50% { translate:0 -3px; } }
 .v2-talk__cards p { font-size:13px; line-height:1.4; }
 .v2-talk__cards b { font-size:14px; }
@@ -243,7 +242,9 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const showHead = shown => { if (head) { head.hidden = !shown; head.style.display = shown ? '' : 'none'; } };
   showHead(false);
   const root = line('', 'v2-talk', 'section');
-  const style = document.createElement('style'); style.textContent = STYLES; root.appendChild(style);
+  const style = document.createElement('style'); root.appendChild(style);
+  const extrasOn = flag('v2TodayExtras') && getLanguage() === 'ko';
+  style.textContent = extrasOn ? STYLES + EXTRA_STYLES : STYLES;
   const bar = line('', 'v2-talk__bar', 'div');
   const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');
   back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));
@@ -274,6 +275,10 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   let reading = null;
   let revision = 0;
   let pressedTone = null;
+  // Set once the packs arrive, only with v2TodayExtras.
+  let extras = null;
+  // The kept note of the live to-do list, redrawn when the evening question is answered.
+  let redrawKept = null;
   const record = () => readAction('today', when, null, self);
   const persist = () => setScene('today', when, { talk: { ...state } }, null, self);
   // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.
@@ -301,6 +306,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     return node;
   };
   const mine = text => history.appendChild(line(text, 'v2-talk__me'));
+  const topicQuestion = first => (first && extras ? extras.firstQuestion() : t('v2talk.topicQuestion'));
   function advance(step, patch = {}) {
     state = { ...state, ...patch, step }; persist(); paint(true);
     if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);
@@ -342,24 +348,35 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     box.appendChild(choices); parent.appendChild(box);
   }
+  // The tag of the one to-do a birth-date result shows: its card's, or its topic's where cards have no sentences.
+  const shownTag = round => cardPack ? CARD_TODO_TAGS[reading.cards[2].cardId] : TOPIC_TODO_TAGS[`${round.topic || 'none'}.1`];
   // With a birth date only one thing to try is offered (approved mock); tapping it keeps it the same way.
+  // The third card names the three choices; languages without card sentences keep the topic list.
+  const todoLabels = round => cardPack ? cardEntry(reading.cards[2].cardId).todo : [1, 2, 3].map(n => copy(`todo.${round.topic || 'none'}.${n}`));
   function todoList(parent, round, one = false) {
     const topic = round.topic || 'none';
-    // The third card names the three choices; languages without card sentences keep the topic list.
     const third = cardPack ? reading.cards[2] : null;
-    const labels = third ? cardEntry(third.cardId).todo : [1, 2, 3].map(n => copy(`todo.${topic}.${n}`));
+    const labels = todoLabels(round);
     const shown = one ? [todayTodo(labels)] : labels.slice(0, 3);
     if (one) parent.className = `${parent.className} v2-talk__one`;
     if (third) parent.appendChild(line(cardLead(one ? 'todoLeadOne' : 'todoLead', third)));
-    if (one && has('todo.tag')) parent.appendChild(line(copy('todo.tag'), 'v2-talk__tag', 'span'));
+    const tag = one ? `todo.tag.${shownTag(round)}` : null;
+    if (tag && has(tag)) parent.appendChild(line(copy(tag), 'v2-talk__tag', 'span'));
     const list = line('', 'v2-talk__todo', 'div');
     list.setAttribute('role', 'group'); list.setAttribute('aria-label', t('v2talk.todoTitle'));
-    const note = line(round.todo !== null && round.todo < shown.length ? copy('todo.kept') : ''); note.setAttribute('role', 'status');
+    // Answered this evening: that to-do is not asked about again, so nothing is promised for it.
+    const answered = index => !!extras && !!state.eve && state.eve.index === index
+      && (third ? state.eve.card === third.cardId : state.eve.topic === topic);
+    const kept = index => (index === null || index >= shown.length || answered(index) ? '' : copy('todo.kept'));
+    const note = line(kept(round.todo)); note.setAttribute('role', 'status');
+    if (round === state) redrawKept = () => { note.textContent = kept(state.todo); };
     const choices = shown.map((label, index) => {
       const choice = button(label, () => {
-        state.todo = index; persist(); saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });
+        state.todo = index; persist(); extras?.notePick();
+        if (answered(index)) clearTalkTodo();
+        else saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });
         choices.forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
-        note.textContent = copy('todo.kept');
+        note.textContent = kept(index);
       }, 'v2-talk__todo-item');
       choice.setAttribute('data-todo', String(index)); choice.setAttribute('aria-pressed', String(round.todo === index));
       list.appendChild(choice);
@@ -385,6 +402,42 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       choice.setAttribute('data-reply', answer); reply.appendChild(choice);
     }
     history.appendChild(reply);
+  }
+  // Asked the same evening about a to-do picked before six; the answer stays above the result.
+  function eveningAsk() {
+    const last = state.eve || extras?.evening;
+    if (!extras || !last) return;
+    const todo = last.card ? cardPack?.cards[last.card]?.todo[last.index] : copy(`todo.${last.topic}.${last.index + 1}`);
+    if (!todo) return;
+    bubble(extras.say('eve.ask', { todo }), active);
+    const reply = line('', 'v2-talk__reply', 'div'); active.appendChild(reply);
+    const show = answer => {
+      clear(reply); reply.appendChild(line(t(ASK_KEYS[answer]), 'v2-talk__me')); bubble(copy(`ask.${answer}`), reply);
+    };
+    if (state.eve) { show(state.eve.answer); return; }
+    for (const [answer, label] of Object.entries(ASK_KEYS)) {
+      const choice = button(t(label), () => {
+        state.eve = { answer, topic: last.topic, index: last.index, card: last.card }; persist();
+        // A different to-do picked before answering stays saved for later.
+        const queued = readTalkTodo();
+        if (queued && queued.index === last.index && (last.card ? queued.card === last.card : queued.topic === last.topic)) clearTalkTodo();
+        redrawKept?.(); show(answer);
+      }, 'v2-talk__reply-item');
+      choice.setAttribute('data-reply', answer); reply.appendChild(choice);
+    }
+  }
+  // Answers to the three questions under the result; the lines were written before, the values decide which.
+  function backAnswer(entry, round, model) {
+    if (entry.k === 'must') return extras.say('back.mustSay');
+    if (entry.k === 'why') {
+      if (!round.topic) return extras.say('back.whyNone');
+      // Read without a birth date that has since been added: the reason must not say there is none.
+      if (birthless && !noScore) return extras.say('back.whyFilled');
+      return extras.say(model.noScore ? 'back.whyNo' : model.noVerdict ? 'back.whyOpen' : 'back.whySaju');
+    }
+    const labels = todoLabels(round);
+    const todo = model.noScore ? labels[entry.i] : todayTodo(labels);
+    return todo ? extras.say('back.howOne', { todo }) : extras.say('back.howThree');
   }
   function chart(model) {
     const chart = line('', 'v2-talk__chart', 'div');
@@ -434,7 +487,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     })) }),
     span,
   };
-  function chartBlock(name) {
+  function chartBlock(name, side) {
     const data = daily.charts;
     if (!data) return null;
     const id = name === 'basis' ? data.basis : name;
@@ -447,7 +500,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const block = line('', 'v2-talk__block', 'div'); block.setAttribute('data-block', name); block.setAttribute('data-chart', id);
     block.appendChild(line(title, 't-h2', 'h2'));
     const figure = line('', 'v2-talk__figure', 'div'); figure.innerHTML = markup; block.appendChild(figure);
-    const say = chartSentence(id, data);
+    const say = chartSentence(id, data, side);
     if (say && has(say.key)) block.appendChild(line(copy(say.key, say.values), 'v2-talk__chart-say'));
     return block;
   }
@@ -485,6 +538,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       unchanged: copy(model.unchanged), last: copy(model.last),
     };
     const folded = has('fold.more') ? model.folded : [];
+    // The shown to-do decides which side the chart sentences say first; no date, no sides.
+    const side = model.noScore ? undefined : todoSide(shownTag(round));
     let rest = null;
     const place = name => {
       if (!folded.includes(name)) return result;
@@ -500,7 +555,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (CHART_BLOCKS.includes(name)) {
         // On the month-and-year day the three bars already stand in the first chart's place.
         if (name === 'span' && daily.charts?.basis === 'monthYear') continue;
-        const block = chartBlock(name);
+        const block = chartBlock(name, side);
         if (block) place(name).appendChild(block);
         continue;
       }
@@ -550,8 +605,13 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     if (past) {
       // Readable by screen readers, takes no input.
       result.querySelectorAll?.('button, input, select, textarea').forEach(control => { control.disabled = true; });
-      history.appendChild(result); return;
+      history.appendChild(result);
+      for (const entry of (extras && round.back) || []) { mine(extras.say(`back.${entry.k}`)); bubble(backAnswer(entry, round, model)); }
+      return;
     }
+    // The end of the today result: later additions go after the drawer.
+    const drawer = extras?.drawer({ opened: state.drawer === true, onOpen: () => { state.drawer = true; persist(); } });
+    if (drawer) result.appendChild(drawer);
     active.appendChild(result);
     // Each chart plays once: a repaint of the same round shows the ones that already played as drawn.
     result.querySelectorAll?.('[data-block="timeline"], [data-chart]').forEach(block => {
@@ -562,11 +622,17 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const seen = reading ? onSeen?.(reading.final) : null;
     if (seen) active.appendChild(seen);
     for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
+    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),
+      onAsk: k => {
+        const entry = k === 'how' ? { k, i: state.todo } : { k };
+        state.back = [...(state.back || []), entry]; persist();
+        return entry;
+      } });
     active.appendChild(button(t('v2talk.again'), () => {
-      const { topic, slot, size, todo, skippedAt } = state;
+      const { topic, slot, size, todo, skippedAt, back } = state;
       track(EVENTS.TODAY_TALK_START);
       advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null, scoreless: undefined,
-        past: [...(state.past || []), { topic, slot, size, todo, skippedAt }] });
+        back: undefined, past: [...(state.past || []), { topic, slot, size, todo, skippedAt, back }] });
     }, 'btn btn--line v2-talk__again'));
     // Starts the questions over with an empty conversation; today's three cards stay.
     if (!birthless) active.appendChild(button(t('v2talk.restart'), () => {
@@ -574,7 +640,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       played.clear();
       active.querySelectorAll?.('[data-motion-key]').forEach(block => block.removeAttribute('data-motion-key'));
       advance('topic', { again: true, topic: null, slot: null, size: null, todo: null, skippedAt: null, past: [],
-        asked: undefined, shuffled: false, picked: false, auto: false, cutRead: false, direct: false });
+        asked: undefined, guess: undefined, back: undefined, shuffled: false, picked: false, auto: false, cutRead: false, direct: false });
     }, 'btn btn--text v2-talk__restart'));
     const home = line(t('common.goHome'), 'v2-step__home-link v2-talk__home', 'a'); home.setAttribute('href', '#/'); active.appendChild(home);
   }
@@ -602,7 +668,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const hint = line(t('v2talk.shuffle'), 'v2-talk__hint'); hint.setAttribute('aria-live', 'polite');
     const done = button(copy('shuffle.done'), () => {
       advance('pick', { shuffled: true });
-      if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) active.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
+      active.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
     }, 'btn btn--primary v2-talk__shuffled');
     done.disabled = true;
     active.appendChild(pile); active.appendChild(hint); active.appendChild(done);
@@ -658,12 +724,12 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   }
   const passed = (step, question) => STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(question);
   // The questions of one round as they were answered. "See now" ends them where it was pressed.
-  function said(round, step) {
+  function said(round, step, first) {
     const cut = round.skippedAt;
     const model = talkRules({ ...round, tone: state.tone }, worded());
-    if (round.topic) { bubble(t('v2talk.topicQuestion')); mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[round.topic]) })); bubble(copy(`echo.${round.topic}`)); }
+    if (round.topic) { bubble(topicQuestion(first)); mine(rc41Text('v2talk.topicReply', { topic: t(TOPIC_KEYS[round.topic]) })); bubble(copy(`echo.${round.topic}`)); }
     if (round.slot) { bubble(t('v2talk.whenQuestion')); mine(rc41Text('v2talk.whenReply', { slot: slotName(round.slot) })); bubble(copy(birthless ? 'nobirth.slot' : `slot.${model.level}`, { slot: slotName(round.slot) })); }
-    if (['topic', 'when', 'size'].includes(cut)) { bubble(t(PROMPT_KEYS[cut])); mine(t('v2talk.seeNow')); }
+    if (['topic', 'when', 'size'].includes(cut)) { bubble(cut === 'topic' ? topicQuestion(first) : t(PROMPT_KEYS[cut])); mine(t('v2talk.seeNow')); }
     else if (passed(step, 'size')) {
       const level = sizeLevel(round.size);
       bubble(t('v2talk.sizeQuestion')); mine(level ? sizeSay(round.size) : t('v2talk.sizeSkipReply'));
@@ -715,11 +781,45 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     if (step === 'result' && state.cutRead) mine(t('v2talk.seeNow'));
   }
   function cardTurn(index, options) {
-    const reader = readingView(reading.cards, index, { ...options, tap: { say: bubble, copy, position: copy(POSITION_COPY[index]) } });
+    // The first card asks for a guess before it is turned; a turned talk replays what was guessed.
+    const guessing = !!extras && index === 0 && (options.animate || !!state.guess);
+    if (guessing && !state.guess) { state.guess = 'none'; persist(); }
+    const chosen = () => ['good', 'bad'].includes(state.guess);
+    let calls = 0;
+    let slot = null;
+    const picked = () => {
+      clear(slot); slot.className = 'v2-talk__said';
+      slot.appendChild(line(extras.say(`guess.${state.guess}`), 'v2-talk__me'));
+      bubble(extras.say('guess.turn'), slot);
+    };
+    // The reader speaks twice: its prompt, then the card's meaning.
+    const say = !guessing ? bubble : (text, parent) => {
+      calls += 1;
+      if (calls > 1) {
+        if (chosen()) bubble(extras.say(`guess.${state.guess}Say`), parent);
+        return bubble(text, parent);
+      }
+      const node = bubble(extras.say('guess.ask'), parent);
+      if (chosen()) { slot = line('', '', 'div'); parent.appendChild(slot); picked(); }
+      else if (options.animate) {
+        slot = extras.guessButtons(answer => {
+          state.guess = answer; persist(); picked();
+          Array.from(parent.children).find(child => String(child.className).split(' ').includes('rc41-flip'))?.focus?.();
+        });
+        parent.appendChild(slot);
+      }
+      return node;
+    };
+    const reader = readingView(reading.cards, index, { ...options, tap: { say, copy, position: copy(POSITION_COPY[index]) } });
     // Card and name share one tinted frame, under this talk's own position name.
     const part = cls => Array.from(reader.children).find(node => String(node.className).split(' ').includes(cls));
     part('rc41-read-title').textContent = copy(POSITION_COPY[index]);
     const name = part('rc41-name'); reader.removeChild(name); part('rc41-flip').appendChild(name);
+    if (guessing && options.animate) {
+      const flip = part('rc41-flip'); flip.setAttribute('data-guess', '');
+      // Turned without a guess: the two choices leave.
+      flip.addEventListener('click', () => { if (slot && !chosen()) { clear(slot); slot.hidden = true; } });
+    }
     return { reader, part };
   }
   function toolEcho(round) {
@@ -744,6 +844,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const current = record();
     const rounds = [...(state.past || []), state];
     const first = talkRules(rounds[0], worded());
+    const greeting = extras?.greeting();
+    if (greeting) bubble(greeting);
     bubble(copy(first.opening, first.best ? { slot: slotName(first.best) } : {}));
     if (state.asked) {
       const { answer, topic, index, card } = state.asked;
@@ -755,7 +857,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (i) { mine(t('v2talk.again')); bubble(copy('again.intro')); }
       else if (state.again && live) bubble(copy('again.intro'));
       const at = live ? step : 'result';
-      said(round, at);
+      said(round, at, !i);
       // A later round keeps the cards of the first one.
       if (!i && !(state.again && live)) { handled(round, at); turned(at); }
       if (!live) result(talkRules({ ...round, tone: state.tone }, worded(), reading?.agree || 'open'), round, true);
@@ -790,11 +892,12 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (noScore && !state.scoreless) { state.scoreless = true; persist(); }
       setScene('today', when, { progress: { step: 4 } }, null, self);
       if (birthless && !noScore) bubble(copy('filled.hello'), active);
+      eveningAsk();
       result(model);
     }
     else {
       // From the second card on, the card question is already part of the conversation above.
-      if (state.step !== 'tool' && state.step !== 'read') prompt = bubble(t(PROMPT_KEYS[state.step]), active);
+      if (state.step !== 'tool' && state.step !== 'read') prompt = bubble(state.step === 'topic' ? topicQuestion(!state.past?.length) : t(PROMPT_KEYS[state.step]), active);
       if (state.step === 'topic') {
         const choices = line('', 'v2-talk__topics', 'div');
         for (const topic of TALK_TOPICS) {
@@ -884,9 +987,14 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       // The day's numbers were built from a pack that did not arrive: build them again.
       if (retried === true && !daily?.timeline?.length) daily = await reloadDaily?.();
       if (!daily?.timeline?.length) throw new Error('talk: daily unavailable');
-      [pack, cardPack] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage())]);
+      let extraPack;
+      [pack, cardPack, extraPack] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()), extrasOn ? loadExtrasPack() : null]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
       if (root.hidden) return;
+      if (extraPack && !extras) {
+        extras = createExtras({ pack: extraPack, person, when, self, todo: readTalkTodo(), resultShown: state.step === 'result',
+          ui: { line, button, bubble } });
+      }
       paint();
       if (!saved.talk && state.step === 'topic') track(EVENTS.TODAY_TALK_START);
       // A reopened talk starts where it stopped; the earlier turns are above.

@@ -10,6 +10,7 @@ import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
+import { stillPage } from './stillHarness.js';
 
 const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('_workspace/design/RC40/delete/', ROOT);
@@ -29,7 +30,8 @@ async function launch() {
   finally { for (const [k,v] of Object.entries(prev)) { if(v===undefined) delete process.env[k]; else process.env[k]=v; } }
 }
 async function session(browser, scope, {width=390, height=844, theme='light', lang='ko', name='민아'}={}) {
-  const context = await browser.newContext(fixedContextOptions({viewport:{width,height}, colorScheme:theme, reducedMotion:'reduce', serviceWorkers:'block'}));
+  const context = await browser.newContext(fixedContextOptions({viewport:{width,height}, colorScheme:theme, serviceWorkers:'block'}));
+  await stillPage(context);
   await fixClock(context);
   const api = [], errors = [];
   await context.route('**/*', async route => {

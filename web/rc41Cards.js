@@ -55,12 +55,11 @@ export function selectionView(initial, onPick, onComplete = () => {}) {
         const back=cardBack('rc41-chosen-back'); back.setAttribute('role','img');
         back.setAttribute('aria-label',rc41Text('v2steps.rc41.chosenBack',{position})); seat.appendChild(back);
         if (origin && i === selection.cards.length - 1 && typeof back.animate === 'function') {
-          const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
           const destination = back.getBoundingClientRect();
-          if (destination.width > 0 && origin.width > 0) back.animate(reduced ? [{opacity:0},{opacity:1}] : [
+          if (destination.width > 0 && origin.width > 0) back.animate([
             {transformOrigin:'top left',transform:`translate(${origin.x-destination.x}px, ${origin.y-destination.y}px) scale(${origin.width/destination.width})`},
             {transform:'none'},
-          ],{duration:reduced ? 180 : 400,easing:'ease'});
+          ],{duration:400,easing:'ease'});
         }
       }else seat.appendChild(rc41Line('t-caption rc41-empty',t('v2steps.rc41.empty')));
     }
@@ -84,8 +83,7 @@ export function selectionView(initial, onPick, onComplete = () => {}) {
           completing=true; root.setAttribute('aria-busy','true');
           deck.setAttribute('data-clearing','true');
           for(const child of deck.children)if(child.type==='button')child.disabled=true;
-          const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-          setTimeout(()=>onComplete(state.picks),reduced ? 180 : 500);
+          setTimeout(()=>onComplete(state.picks),500);
         }
       }); deck.appendChild(button);
     }
@@ -135,7 +133,7 @@ function tapView(c, keys, index, { animate, onNext, onReady, tap: { say, copy, p
       if(opened)return;
       open(); flip.setAttribute('data-turned','true'); root.setAttribute('aria-busy','true');
       unlockSound(); effect(SOUND_HZ.card);
-      setTimeout(()=>tell(true),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 180 : 700);
+      setTimeout(()=>tell(true),700);
     });
   }else{open(); tell();}
   return root;
@@ -172,16 +170,14 @@ export function readingView(cards, index, options) {
   if(animate){
     // The caller focuses the title; if that leaves it above the viewport (picker above it just removed), bring it back.
     queueMicrotask(()=>{ if(title.getBoundingClientRect?.().top<0 && globalThis.document?.activeElement===title)title.scrollIntoView?.({block:'start'}); });
-    const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     root.setAttribute('aria-busy','true'); stage.setAttribute('data-phase','tension');
     unlockSound();
     setTimeout(()=>stage.setAttribute('data-phase','turn'),600);
     // Left or skipped before the card turned: no sound on the next screen.
     const turnSound=()=>{if(root.isConnected!==false)effect(SOUND_HZ.card);};
-    if(!reduced)setTimeout(()=>{back.hidden=true; image.hidden=false; turnSound();},800);
+    setTimeout(()=>{back.hidden=true; image.hidden=false; turnSound();},800);
     setTimeout(()=>{
       stage.setAttribute('data-phase','settle');
-      if(reduced){ image.hidden=false; turnSound(); setTimeout(()=>{back.hidden=true;},180); }
     },1000);
     sections.forEach((section,i)=>setTimeout(()=>{section.hidden=false;},1500+[0,400,900,1400][i]));
     setTimeout(()=>{root.setAttribute('aria-busy','false'); next.disabled=false; onReady();},2900);

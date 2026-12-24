@@ -66,6 +66,3 @@
 @keyframes play-mind-fall { 0%, 100% { transform: translateY(-4px) rotate(0); } 50% { transform: translateY(9px) rotate(50deg); } }
 
 /* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
-@media (prefers-reduced-motion: reduce) {
-  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
-}

@@ -268,8 +268,7 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
       surface.setAttribute('aria-busy', 'true'); surface.setAttribute('data-rolling', 'true');
       toolLive.textContent = t('v2steps.rc41.rolling');
       const sequence = diceFaceSequence(reaction.branch);
-      const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced) sequence.slice(0,-1).forEach((face,i) => {
+      sequence.slice(0,-1).forEach((face,i) => {
         setTimeout(() => { die.face.textContent = diceAnimal(face); }, i * (1000 / 12));
       });
       unlockSound(); // still inside the press

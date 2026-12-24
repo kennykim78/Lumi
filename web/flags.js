@@ -70,6 +70,8 @@ const DEFAULT_FLAGS = Object.freeze({
   ageOneTap: false,
   v2EntryScreens: false,
   v2TodayTalk: false,
+  // Additions on top of the today talk (approved mock 2026-12-24 p2-today-extras), Korean only.
+  v2TodayExtras: false,
   // F1/F2 stay dark in every locale; only the solo Korean friend face can mount.
   v2FriendTalk: false,
   // G1/G2: memory-only group chat; every country stays off until G3.

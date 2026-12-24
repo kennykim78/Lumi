@@ -10,6 +10,7 @@ import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
+import { stillPage } from './stillHarness.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = process.env.RC40_SETTINGS_OUT ? resolve(ROOT, process.env.RC40_SETTINGS_OUT, 'existing-bootshare') : resolve(ROOT, '_workspace/design/RC39/bootshare');
@@ -24,7 +25,8 @@ async function session(t, { lang = 'ko', path = '/public/index.html', width = 39
   try { browser = await chromium.launch({ headless: true, downloadsPath: OUT }); }
   finally { for (const [k, v] of Object.entries(prior)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
   t.after(() => browser.close());
-  const context = await browser.newContext(fixedContextOptions({ viewport: { width, height: 844 }, locale: `${lang}-${lang === 'vi' ? 'VN' : 'KR'}`, serviceWorkers: 'block', reducedMotion: 'reduce', javaScriptEnabled: js }));
+  const context = await browser.newContext(fixedContextOptions({ viewport: { width, height: 844 }, locale: `${lang}-${lang === 'vi' ? 'VN' : 'KR'}`, serviceWorkers: 'block', javaScriptEnabled: js }));
+  await stillPage(context);
   await fixClock(context);
   let release;
   const held = new Promise(ok => { release = ok; });

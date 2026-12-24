@@ -79,19 +79,17 @@ test('A: third pick clears remaining backs before reading, locks input, then foc
   ctx.mock.timers.tick(2900);
 });
 
-test('A: reduced motion crossfades front and back at settling, not mid-turn', async ctx => {
+test('A: 12/24 Kenny 결정: the reduce-motion setting does not change the card turn', async ctx => {
   await env(true); ctx.mock.timers.enable({apis:['setTimeout']});
   const cards=[{cardId:'star',reversed:false,meaning:'meaning'}];
   const root=readingView(cards,0,{onNext(){},onReady(){}});
-  ctx.mock.timers.tick(800);
+  ctx.mock.timers.tick(799);
   assert.equal(one(root,'rc41-card-image').hidden,true);
   assert.equal(one(root,'rc41-large-back').hidden,false);
-  ctx.mock.timers.tick(200);
+  ctx.mock.timers.tick(1);
   assert.equal(one(root,'rc41-card-image').hidden,false);
-  assert.equal(one(root,'rc41-large-back').hidden,false,'both faces participate in the 180ms crossfade');
-  ctx.mock.timers.tick(180);
-  assert.equal(one(root,'rc41-large-back').hidden,true);
-  ctx.mock.timers.tick(1720);
+  assert.equal(one(root,'rc41-large-back').hidden,true,'the faces swap mid-turn, as with the setting off');
+  ctx.mock.timers.tick(2100);
 });
 
 test('B/D: all four tool surfaces execute long release once and preserve native button path', async ctx => {

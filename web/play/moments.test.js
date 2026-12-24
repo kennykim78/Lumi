@@ -1,5 +1,5 @@
 /* Moments of the pictures (play.css): eyes shut, peek, hop, droop.
- * Observes: the real style sheets on real faces in Chromium, with motion on and with reduced motion, and that a
+ * Observes: the real style sheets on real faces in Chromium, with the reduce-motion setting off and on, and that a
  * reaction moves nothing around the picture. Does not observe: whether a person finds it fun, or real phones. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -67,11 +67,13 @@ for (const sheets of [[], ...GAMES.map(name => [name])]) {
     assert.deepEqual(await boxes(), before, 'a reaction changes no place or size');
   });
 
-  test(`moments: under reduced motion every picture is the still one with ${sheets[0] ?? 'the shared sheet alone'}`, { skip }, async t => {
-    const { page } = await open(t, 'reduce', sheets);
-    const moving = await page.locator('.play-root, .play-root *').evaluateAll(nodes => nodes.filter(node => getComputedStyle(node).animationName !== 'none').length);
-    assert.equal(moving, 0);
-    const shut = await page.locator('.eye').evaluateAll(nodes => nodes.filter(node => getComputedStyle(node).transform !== 'none').length);
-    assert.equal(shut, 0, 'eyes are open, as drawn');
+  test(`moments: with the reduce-motion setting on every picture still moves with ${sheets[0] ?? 'the shared sheet alone'}`, { skip }, async t => {
+    const names = async setting => {
+      const { page } = await open(t, setting, sheets);
+      return page.locator('.play-root, .play-root *').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).animationName));
+    };
+    const on = await names('reduce');
+    assert.deepEqual(on, await names('no-preference'));
+    assert.ok(on.some(name => name !== 'none'));
   });
 }

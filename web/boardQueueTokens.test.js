@@ -123,7 +123,6 @@ const WIRING = [
   'from | transform | --board-flip-turn',
   '.board-flip__dot:nth-child(1) | background | --board-flip-confetti-yellow',
   '.board-flip__dot:nth-child(2) | background | --board-flip-confetti-red',
-  '.board-queue__item[data-flip="cheer"] > :not(.board-flip__confetti) | animation | --board-flip-fade',
   '.board-echo__dot | background | --board-echo-dot',
   '.board-echo__hint | font-size | --board-echo-hint-size',
   '.board-recital | background | --board-recital-bg',
@@ -139,7 +138,7 @@ const WIRING = [
   '.board-recital__close, .board-recital__back | border | --board-recital-soft',
 ];
 
-test('LB-4 ★셀렉터 ↔ 토큰 배선 27쌍이 정확히 같다(어느 셀렉터가 어느 토큰을 쓰는가 · LB-f 대응)', () => {
+test('LB-4 ★셀렉터 ↔ 토큰 배선 26쌍이 정확히 같다(어느 셀렉터가 어느 토큰을 쓰는가 · LB-f 대응)', () => {
   const css = stripComments(BASE);
   const got = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -150,7 +149,7 @@ test('LB-4 ★셀렉터 ↔ 토큰 배선 27쌍이 정확히 같다(어느 셀�
       if (mm) for (const v of mm[2].matchAll(/var\((--board-[\w-]+)\)/g)) got.push(`${sel} | ${mm[1]} | ${v[1]}`);
     }
   }
-  assert.equal(WIRING.length, 27);
+  assert.equal(WIRING.length, 26);
   assert.deepEqual(got.slice().sort(), WIRING.slice().sort(), '셀렉터 ↔ 토큰 배선이 기대와 다르다');
   // 대조군: 낭독 끝 안내 · 라벨의 토큰이 서로 바뀌면 이 비교가 빨개진다(비교가 이름을 실제로 본다는 증거). DS-1: 쪽 막대 셋(seg-*)과 muted 는 소비 0 이 되어 배선에서 빠졌다.
   const swapped = got.map((x) => (x.includes('__end |') ? x.replace('recital-soft', 'recital-accent') : x)).sort();
@@ -163,11 +162,12 @@ test('LB-4 ★셀렉터 ↔ 토큰 배선 27쌍이 정확히 같다(어느 셀�
    ★관측 범위: `tools/token-usage.mjs` 는 tokens.css 의 첫 `@media` 앞 :root 만 정의로 읽어 `--board-*` 22 개를 **원리적으로 못 본다**(그래서 거기에 등재하지 않고 여기서 센다).
    ★여기서도 안 보는 것: base.css 밖(web/ JS · 인라인 style)의 `var()` 참조. */
 const UNUSED_BOARD_TOKENS = Object.freeze({
+  '--board-flip-fade': '12/24 Kenny 결정 — 동작 줄이기용 크로스페이드가 없어졌다(쓰던 곳이 그 블록뿐)',
   '--board-recital-muted': '22c 개정 — 하단 안내 줄(「화면 아무 데나 탭」)이 없어졌다 · 끝 안내는 soft',
   '--board-recital-seg-done': '22c 개정 — 진행 막대(쪽 번호) 삭제',
   '--board-recital-seg-todo': '22c 개정 — 진행 막대(쪽 번호) 삭제',
 });
-test('LB-5 ★소비 0 인 --board-* 토큰 = 등재 3 개뿐(base.css 의 var() 참조를 센다)', () => {
+test('LB-5 ★소비 0 인 --board-* 토큰 = 등재 4 개뿐(base.css 의 var() 참조를 센다)', () => {
   const unused = Object.keys(FROM_COMP).filter((n) => !stripComments(BASE).includes(`var(${n})`));
   assert.deepEqual(unused.sort(), Object.keys(UNUSED_BOARD_TOKENS).sort(), '소비 0 토큰이 등재와 다르다');
 });

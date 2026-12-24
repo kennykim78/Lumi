@@ -81,19 +81,38 @@ export function todayChartData(birth, when, trace, week) {
   };
 }
 
+// Kenny 12/24, approved-mocks/2026-12-24-todo-tags.html: one tag per to-do, both tables as written.
+const tags = (words, ids) => Object.freeze(Object.fromEntries(words.split(' ').map((tag, i) => [ids[i], tag])));
+/** Table 1: the first to-do of each card. */
+export const CARD_TODO_TAGS = tags(
+  'start start check start check check check start less check check check keep less keep less check start check start keep keep',
+  ['fool', 'magician', 'high_priestess', 'empress', 'emperor', 'hierophant', 'lovers', 'chariot', 'strength', 'hermit', 'wheel',
+    'justice', 'hanged_man', 'death', 'temperance', 'devil', 'tower', 'star', 'moon', 'sun', 'judgement', 'world']);
+/** Table 2: the topic to-dos `todo.<topic>.<n>`. */
+export const TOPIC_TODO_TAGS = tags(
+  'check keep keep start keep keep check less check start start less less start less start start keep',
+  ['people', 'work', 'money', 'body', 'rest', 'none'].flatMap(topic => [1, 2, 3].map(n => `${topic}.${n}`)));
+
+/** Start and keep-going read the helpful side first; cut-down and check read the side to mind first. */
+export function todoSide(tag) {
+  return tag === 'less' || tag === 'check' ? 'care' : 'help';
+}
+
 /**
  * The sentence under a chart. The approved mock wrote one for one set of values, so it is shown only when
  * it is literally true for the data; every other case has no sentence (null).
  * @param {string} id chart id
  * @param {ReturnType<typeof todayChartData>} data
+ * @param {'help'|'care'} [side] which side the sentence says first; the facts are the same
  * @returns {{key:string, values:object}|null}
  */
-export function chartSentence(id, data) {
+export function chartSentence(id, data, side = 'help') {
+  const said = (key, values = {}) => ({ key: side === 'care' ? `${key}.care` : key, values });
   if (id === 'saju') {
     // "Helpful and worrying are the same size, they add to 0, so today is normal."
     const { day } = data;
     const equal = day?.why.stemValue && day.why.stemValue + day.why.branchValue === 0;
-    return equal && day.value === 0 && day.band === 'neutral' ? { key: 'chart.saju.say', values: {} } : null;
+    return equal && day.value === 0 && day.band === 'neutral' ? said('chart.saju.say') : null;
   }
   if (id === 'week') {
     // "One day has the most helpful, one day the most worrying": each must be a single day.
@@ -103,11 +122,11 @@ export function chartSentence(id, data) {
     const high = Math.max(...values), low = Math.min(...values);
     if (!(high > 0 && low < 0 && only(high) && only(low))) return null;
     const dayNumberOf = value => String(Number(data.week[values.indexOf(value)].date.slice(8)));
-    return { key: 'chart.week.say', values: { good: dayNumberOf(high), care: dayNumberOf(low) } };
+    return said('chart.week.say', { good: dayNumberOf(high), care: dayNumberOf(low) });
   }
   if (id === 'span' || id === 'monthYear') {
     // "This year as a whole is rather smooth; be a little careful this month."
-    return data.year?.band === 'smooth' && data.month?.band === 'caution' ? { key: 'chart.span.say', values: {} } : null;
+    return data.year?.band === 'smooth' && data.month?.band === 'caution' ? said('chart.span.say') : null;
   }
   return null;
 }
@@ -141,6 +160,15 @@ function saidSoFar(state) {
   return ['topic', 'when', 'size', 'tool', 'shuffle', 'pick'].includes(state.skippedAt) ? { skippedAt: state.skippedAt } : {};
 }
 
+/** What the talk additions remember inside the day's record; absent unless they ran. */
+const BACK_KEYS = ['why', 'how', 'must'];
+function askedBack(state) {
+  const back = (Array.isArray(state.back) ? state.back : []).filter(entry => BACK_KEYS.includes(entry?.k))
+    .filter((entry, i, all) => all.findIndex(other => other.k === entry.k) === i)
+    .map(({ k, i }) => (k === 'how' ? { k, i: [0, 1, 2].includes(i) ? i : null } : { k }));
+  return back.length ? { back } : {};
+}
+
 /** Only presentation fields survive restoration; old card records remain the authority. */
 export function restoreTalk(saved, record, tone, timeline) {
   const state = saved && typeof saved === 'object' ? saved : {};
@@ -169,6 +197,11 @@ export function restoreTalk(saved, record, tone, timeline) {
   if (state.scoreless === true) result.scoreless = true;
   const asked = state.asked;
   if (asked && ['done', 'notYet'].includes(asked.answer) && [0, 1, 2].includes(asked.index)) result.asked = asked;
+  if (['good', 'bad', 'none'].includes(state.guess)) result.guess = state.guess;
+  Object.assign(result, askedBack(state));
+  const eve = state.eve;
+  if (eve && ['done', 'notYet'].includes(eve.answer) && [0, 1, 2].includes(eve.index)) result.eve = eve;
+  if (state.drawer === true) result.drawer = true;
   // Earlier rounds of "read again with another worry".
   const rounds = (Array.isArray(state.past) ? state.past : []).filter(round => round && typeof round === 'object');
   // The first round stays: the conversation starts there.
@@ -177,7 +210,7 @@ export function restoreTalk(saved, record, tone, timeline) {
     slot: timeline.some(item => item.slot === round.slot) ? round.slot : null,
     size: Number.isInteger(round.size) && round.size >= 1 && round.size <= 5 ? round.size : null,
     todo: [0, 1, 2].includes(round.todo) ? round.todo : null,
-    ...saidSoFar(round),
+    ...saidSoFar(round), ...askedBack(round),
   }));
   if (past.length) result.past = past;
   if (!result.step) result.step = record.picks ? (record.progress?.step === 4 ? 'legacy' : 'read') : 'topic';

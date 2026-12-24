@@ -45,10 +45,8 @@ const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direc
 .talk-lover__pair img { max-width:132px; height:auto; margin:0 auto; }
 @keyframes talk-flip { from { transform:perspective(700px) rotateY(-90deg); } }
 @keyframes talk-deal { from { opacity:0; transform:translateY(-16px); } }
-@media (prefers-reduced-motion:no-preference) {
   .talk-lover__slot[data-open="true"] img { animation:talk-flip 420ms ease-out both; }
   .talk-lover__slot[data-placed="true"] .v2-step__back { animation:talk-deal 320ms ease-out both; }
-}
 .talk-lover-res { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
 .talk-lover-res__chosen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; justify-items:center; text-align:center; font-size:13px; line-height:1.4; }
 .talk .talk-lover-res__chosen p { line-height:1.4; }
@@ -98,7 +96,7 @@ const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direc
 .talk .talk-lover-res [data-talk-action="again"] { font-size:16px; }
 .talk .talk-lover-res__sec .btn--primary { font-weight:700; }
 .talk-lover-res .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }
-@media (prefers-reduced-motion:no-preference) { .talk-lover-res__chosen img, .talk-lover-res__mean img, .talk-lover-res .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }
+.talk-lover-res__chosen img, .talk-lover-res__mean img, .talk-lover-res .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; }
 .talk .talk-lover-res__fixed { text-align:center; }
 /* The page's side gutter is 14px (10px when narrow); the app screen's is 24px. */
 .talk-lover-res { margin-inline:-10px; }

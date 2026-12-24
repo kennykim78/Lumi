@@ -33,6 +33,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, extname } from 'node:path';
+import { stillPage } from './stillHarness.js';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KO = JSON.parse(await readFile(join(ROOT, 'i18n', 'ko.json'), 'utf8'));
@@ -293,6 +294,7 @@ function joinBirthOf(req) {
 async function openSurface(browser, s, w, h, lang = 'ko') {
   const { fixedContextOptions, fixClock, FIXED_DATE } = await import('../tools/harness-clock.mjs');
   const ctx = await browser.newContext(fixedContextOptions({ viewport: { width: w, height: h }, ...(lang === 'vi' ? { locale: 'vi-VN' } : {}) }));
+  await stillPage(ctx);
   await fixClock(ctx);
   await ctx.addInitScript((seed) => {
     if (sessionStorage.getItem('__seeded')) return;

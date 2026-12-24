@@ -39,11 +39,13 @@ async function env(locale = 'ko') {
   installEnv();
   document.createElement = tag => new Node(tag);
   document.createElementNS = (_, tag) => new Node(tag);
-  globalThis.matchMedia = () => ({ matches: true });
+  delete globalThis.matchMedia; // no browser motion here: the screen takes its immediate path
   _resetMemory();
   await initI18n(locale);
 }
 const mount = pairId => mountCoworkerTalk({ body: new Node('div'), person, when, pairId, pack, frame });
+// 12/24: the knot always draws for 600ms before the tie is kept.
+const tied = () => new Promise(done => setTimeout(done, 650));
 
 test('the pack is complete and a missing line is noticed', () => {
   assert.equal(coworkerPackReady(pack), true);
@@ -67,7 +69,7 @@ test('two questions, a knot on each thread, then the tie stays and there is no r
   press(root, 'mine-talk');
   assert.ok(words(root).includes(pack['tool.next']));
   press(root, 'yours-time');
-  await Promise.resolve();
+  await tied();
   assert.equal(saved().pick, 'talk-time');
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes('내 실의 「말」 매듭과 상대 실의 「시간」 매듭을 이었어요.'));
@@ -81,7 +83,7 @@ test('two questions, a knot on each thread, then the tie stays and there is no r
 test('"tie it for me" ties the drawn pair, kept for that pair only', async () => {
   await env(); const root = mount('a|b');
   press(root, 'junior', 'ok', 'toolSkip');
-  await Promise.resolve();
+  await tied();
   assert.equal(saved('a|b').pick, AUTO_TIE);
   assert.equal(act(root, 'meaning'), undefined, 'no result without the pair judgment');
   assert.equal(saved('c|d'), undefined);
@@ -95,7 +97,7 @@ const openResult = async (date, rel, tie = [], them = '준호') => {
   const root = mountCoworkerTalk({ body: new Node('div'), person, when: date, pairId: 'a|b', paired,
     labels: { me: '나', them }, pack: full, frame });
   press(root, rel, 'ok', ...(tie.length ? tie : ['toolSkip']));
-  await Promise.resolve();
+  await tied();
   press(root, 'meaning');
   const card = walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
   const charts = walk(card).map(node => node.getAttribute('data-chart')).filter(Boolean);

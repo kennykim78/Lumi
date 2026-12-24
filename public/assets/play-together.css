@@ -93,6 +93,3 @@
 }
 
 /* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */
-@media (prefers-reduced-motion: reduce) {
-  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
-}

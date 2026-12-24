@@ -11,7 +11,9 @@ import { stampOf } from './selfStamp.js';
 import { judgeToday } from '../engine/judge.js';
 import { RESULT_BASES, resultBasis } from './resultBasis.js';
 import { shiftDate } from './datePaging.js';
-import { chartSentence, todayChartData } from './todayTalk.js';
+import { CARD_TODO_TAGS, chartSentence, todayChartData, todoSide } from './todayTalk.js';
+import { appendTodayPick } from './actionStore.js';
+import { readFileSync } from 'node:fs';
 
 const person = { birth: '1990-05-17', hour: 10 }, self = stampOf(person, person.cal);
 const WORDS = Object.fromEntries(['saju.title', 'saju.stem', 'saju.branch', 'end.caution', 'end.good', 'week.title',
@@ -20,7 +22,7 @@ const WORDS = Object.fromEntries(['saju.title', 'saju.stem', 'saju.branch', 'end
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 const dayOf = id => [0, 1, 2, 3, 4].map(n => shiftDate('2026-01-02', n)).find(date => resultBasis(date, 'today') === id);
 
-async function mount(when, words) {
+async function mount(when, words, who = person, third = null) {
   installEnv();
   const map = new Map();
   globalThis.localStorage = { getItem: key => map.get(key) ?? null, setItem: (key, v) => map.set(key, String(v)), removeItem: key => map.delete(key) };
@@ -35,8 +37,11 @@ async function mount(when, words) {
     const pack = { ...Object.fromEntries(real), ...words };
     return { ok: true, status: 200, json: async () => pack };
   };
-  setScene('today', when, { talk: { step: 'topic' } }, null, self);
-  const root = renderV2TodaySteps(person, when); await flush(); await flush();
+  const stamp = stampOf(who, who.cal);
+  setScene('today', when, { talk: { step: 'topic' } }, null, stamp);
+  // Choosing the three cards first decides which card names the to-do.
+  if (third !== null) for (const slot of [...[0, 1, 2, 3].filter(n => n !== third).slice(0, 2), third]) appendTodayPick(who, when, slot);
+  const root = renderV2TodaySteps(who, when); await flush(); await flush();
   root.find(node => node.className?.split(' ').includes('v2-talk__skip')).click();
   return root;
 }
@@ -113,4 +118,32 @@ test('no saju verdict: no saju value reaches the charts, never a zero', () => {
   const data = todayChartData(person.birth, '2026-12-27', none, week);
   assert.equal(data.day, null); assert.equal(data.month, null); assert.equal(data.year, null);
   assert.deepEqual(data.week.map(d => [d.value, d.weekday]), [[null, 0], [null, 1]]);
+});
+
+test('the shown to-do decides which side the week sentence says first; the chart stays the same', async () => {
+  const read = name => JSON.parse(readFileSync(new URL(`../content/ko/_talk/${name}.json`, import.meta.url), 'utf8'));
+  const pack = read('today-talk'), cards = read('today-cards').cards, seen = new Map();
+  for (let third = 0; third < 7; third += 1) {
+    const root = await mount('2026-12-26', null, { birth: '1988-07-02' }, third);
+    const job = root.find(node => node.className?.split(' ').includes('v2-talk__todo-item')).textContent;
+    const tag = CARD_TODO_TAGS[Object.keys(cards).find(id => cards[id].todo[0] === job)];
+    const side = todoSide(tag), week = block(root, 'week');
+    const say = week.find(node => node.className?.includes('v2-talk__chart-say')).textContent;
+    const key = side === 'care' ? 'chart.week.say.care' : 'chart.week.say';
+    assert.equal(say, pack[key].replace('{good}', '29').replace('{care}', '27'), tag);
+    assert.equal(root.find(node => String(node.className) === 'v2-talk__tag').textContent, pack[`todo.tag.${tag}`]);
+    seen.set(side, week.find(node => String(node.className) === 'v2-talk__figure').innerHTML);
+  }
+  assert.deepEqual([...seen.keys()].sort(), ['care', 'help']);
+  assert.equal(seen.get('care'), seen.get('help'));
+});
+
+test('the care side of each chart sentence is its own pack line with the same values', () => {
+  const data = { day: { value: 0, band: 'neutral', why: { stemValue: -2, branchValue: 2 } },
+    year: { band: 'smooth' }, month: { band: 'caution' },
+    week: [2, -2, 0].map((value, i) => ({ date: `2026-12-2${6 + i}`, value })) };
+  for (const id of ['saju', 'week', 'span']) {
+    const help = chartSentence(id, data), care = chartSentence(id, data, 'care');
+    assert.deepEqual(care, { key: `${help.key}.care`, values: help.values });
+  }
 });
