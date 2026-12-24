@@ -43,8 +43,9 @@ export function lobbyText(pack) {
  * @param {{ v2PlayInvite?: boolean, v2PlayClose?: boolean }} [options.flags]
  * @param {() => void} [options.onInvite] without it frame 134 has no invite button
  * @param {() => void} [options.onReturn] the person came back to the list; add to `games`, then call refresh()
+ * @param {() => void} [options.onCloseOff] the close-friend switch was turned off here; a game calls closeOff()
  */
-export function openLobby({ shell, pack, players, games, flags = {}, onInvite, onReturn, doc = document }) {
+export function openLobby({ shell, pack, players, games, flags = {}, onInvite, onReturn, onCloseOff, doc = document }) {
   const t = lobbyText(pack);
   const invite = flags.v2PlayInvite === true;
   const count = players.length;
@@ -265,7 +266,7 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
       if (canClose()) {
         const row = drawn('div', 'spicy', prop('moodHot'));
         const knob = el('span');
-        const toggle = button('togb', '', () => { close = !close; paintToggle(); });
+        const toggle = button('togb', '', () => { close = !close; paintToggle(); if (!close) onCloseOff?.(); });
         const paintToggle = () => {
           knob.className = close ? 'tog on' : 'tog';
           toggle.setAttribute('aria-checked', String(close));
@@ -291,5 +292,5 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
   }
 
   showList();
-  return { showList, refresh };
+  return { showList, refresh, closeOff: () => { close = false; } };
 }

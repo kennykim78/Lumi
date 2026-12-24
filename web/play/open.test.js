@@ -529,6 +529,56 @@ export function openMind(options) {
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: the close-friend switch turned off in one game stays off in the games after it', { skip }, async t => {
+  const s = await lobbyOfThree(t, async page => {
+    await page.addInitScript(() => localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Play: true, v2PlayClose: true })));
+  }), { page } = s;
+  const toggle = page.locator('.play-root [role="switch"]');
+  const toList = async () => {
+    for (let i = 0; i < 4 && !await page.locator('.play-root .games').count(); i++) await tap(page, '←');
+  };
+  await sit(page, '내 마음 맞히기');
+  await toggle.click();
+  await toList();
+  await tap(page, '내마음 폭탄'); // the seats are remembered
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true'); // the evening's switch is on
+  await toggle.click();
+  await toList();
+  await tap(page, '내 마음 맞히기');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false', 'the lobby switch follows the bomb switch');
+  await toList();
+  await tap(page, '우리 모두 이상형');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false', 'ideal type starts with it off');
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: a paused game dealt with close questions is not offered again after the switch went off elsewhere', { skip }, async t => {
+  const s = await lobbyOfThree(t, async page => {
+    await page.addInitScript(() => localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Play: true, v2PlayClose: true })));
+  }), { page } = s;
+  const toggle = page.locator('.play-root [role="switch"]');
+  const again = page.locator('.play-root button', { hasText: '하던 놀이를 이어서 할게요' });
+  const toList = async () => {
+    for (let i = 0; i < 4 && !await page.locator('.play-root .games').count(); i++) await tap(page, '←');
+  };
+  await sit(page, '우리 모두 이상형');
+  await toggle.click(); // on in this game only
+  await tap(page, '내 카드를 만들게요!');
+  await toList();
+  await tap(page, '내마음 폭탄');
+  await toggle.click();
+  await toggle.click(); // on and off again: the person does not want it
+  await toList();
+  await tap(page, '우리 모두 이상형');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+  assert.equal(await again.count(), 0);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: the board offers the play in place of the old group talk', { skip }, async t => {
   const s = await host(t, true), { page } = s;
   await s.join('1995-03-15', '서연');
