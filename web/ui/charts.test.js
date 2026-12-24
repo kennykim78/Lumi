@@ -452,7 +452,9 @@ test('needCells: 6 or 8 cells, a real 0 shows empty cells, missing draws nothing
   const filled = [{ element: 'fire', label: '불' }, { element: 'metal', label: '금' }];
   const six = needCells({ filled, total: 6, ariaLabel: 'A' });
   assertSvgShell(six, 'A');
-  assertFixedHeight(six, 36);
+  // Approved charts page section 5: these cells sit on the same edges as the text, over the whole card.
+  assert.ok(six.includes('width:100%;height:36px;'));
+  assert.doesNotMatch(six, /max-width|viewBox/);
   assert.equal(six.match(/<rect/g).length, 6);
   assert.equal(six.match(/stroke-dasharray/g).length, 4);
   assert.ok(six.includes('var(--element-fire-text)') && six.includes('var(--element-metal-text)'));
