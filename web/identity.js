@@ -207,6 +207,11 @@ export function getSoloUser(birth, opts = {}) {
   return user;
 }
 
+/** 마지막 「나」 생일 저장이 저장소에 남지 않았다(화면은 「저장했다」고 말하지 않는다). */
+export function isSelfBirthUnsaved() {
+  return _unsaved.has(SELF_BIRTH_KEY);
+}
+
 /** "나"의 생일 로컬 저장(throw 0, 실패 시 메모리 폴백 · false). @param {string} birth 'YYYY-MM-DD' */
 function setSelfBirth(birth) {
   if (!birth) return false;

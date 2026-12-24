@@ -123,7 +123,7 @@ import { mountReportArchive } from './screens/report-archive.js';
 import { bandDot, axesToBarItems, directionCounts, axisDirection } from './signal.js';
 import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';
 import { memo, invalidate as invalidateEngineCache } from './engineCache.js';
-import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';
+import { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender, isSelfBirthUnsaved } from './identity.js';
 import { maskSelf, unmaskSelf, nameAnswers, reportSentencePair, reportSentenceAnswers } from './reportNames.js';
 /* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */
 import { readBirthEntry, lunarTableFor, lunarMonthView, calendarChoice, birthLabelOf, entryFromMeta, v2PersonOf, LUNAR_YEARS } from './lunarCalendar.js';
@@ -137,7 +137,7 @@ import { starSign } from '../engine/starsign.js';
 import { zodiacIndex } from '../engine/zodiac.js';
 import { zodiacHarmony } from '../engine/zodiacHarmony.js';
 import { drawTarot } from '../engine/tarot.js';
-import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf } from './savedPeople.js';
+import { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved } from './savedPeople.js';
 import { resolutionOf, levelRank } from './resolution.js';
 import { applyLocaleText, resolveSlots } from './localeText.js';
 import { createRoom, getRoom, setRoomFlags, isError, rememberFriendChoice, recallFriendChoice } from './roomClient.js';
@@ -3415,10 +3415,18 @@ function saveRowFor(person, origin = 'result', situation = '', relationNow = 'fr
     onSave: (relation) => {
       // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.
       savePerson({ nickname: person.nickname, birth: person.birth, relation });
+      if (!noteIfPeopleUnsaved()) return false; // 남지 않았으면 「저장됨」으로 잠그지 않는다
       trackPersonSave(relation, situation); // ★ 저장률 KPI + W5-4 카테고리 귀속
       if (origin === 'party') trackPartyToSave(relation); // ★ 북극성 퍼널: 파티→저장 (T6)
     },
   });
+}
+
+/** 사람 목록이 저장소에 남지 않았으면 말하고 false. */
+function noteIfPeopleUnsaved() {
+  if (!isPeopleUnsaved()) return true;
+  toast(t('error.generic'));
+  return false;
 }
 
 /**
@@ -3443,6 +3451,7 @@ function saveCardFor(person, situation) {
     defaultRelation,
     onSave: (relation) => {
       savePerson({ nickname: person.nickname, birth: person.birth, relation });
+      if (!noteIfPeopleUnsaved()) return false;
       trackPersonSave(relation, situation || ''); // 저장률 KPI + 카테고리 귀속(기존 스키마)
     },
   });
@@ -7364,6 +7373,7 @@ function peopleAddForm(onDone, opts = {}) {
         const hour = input.readHour();
         if (hourTouched) local.birthHour = typeof hour === 'number' ? hour : null;
         setPersonLocalFields(person.id, local);
+        noteIfPeopleUnsaved();
         invalidateEngineCache(); // 결과 memo 키는 id 기준이라 바뀐 생일·이름이 남지 않게 비운다.
         opts.onSaved(result.person);
       }
@@ -7378,6 +7388,7 @@ function peopleAddForm(onDone, opts = {}) {
     if (selectedTags.size > 0) patch.tags = [...selectedTags];
     if (typeof hourState === 'number') patch.birthHour = hourState;
     if (Object.keys(patch).length > 0) setPersonLocalFields(saved.id, patch);
+    noteIfPeopleUnsaved();
     trackPersonSave(saved.relation || 'friend', ''); // 저장률 KPI(situation 귀속 없음)
     // 폼 닫기 → 관계 대시보드(#/people/:id) 진입.
     //   ★ 시트 호출부(onSaved 주입)는 이동을 "닫힘 완료 후"로 미룬다 — backGuard 가 닫을 때
@@ -7502,6 +7513,7 @@ function personDeleteSection(id) {
     deletePerson(id);                // 로컬 진실원 삭제(서버 전파 포함) → 목록 복귀.
     history.replaceState(null, '', '#/people');
     mount();
+    noteIfPeopleUnsaved();           // 지움이 저장소에 안 남았으면 다시 열 때 돌아온다
     // ★서버 쪽 결과를 **본다**(0128 조건 2) — 화면은 먼저 넘기고, 실패했을 때만 말한다.
     await reportDeleteSync();
   });
@@ -7826,6 +7838,7 @@ function personHourUpgrade(person, onDone) {
     if (typeof h !== 'number') return;
     // 생시 추가 자리: 고른 숫자만 저장. ★ 로컬 전용 — bestEffortSync 미호출.
     setPersonLocalFields(person.id, { birthHour: h });
+    noteIfPeopleUnsaved();
     onDone();
   });
   box.appendChild(btn);
@@ -7934,6 +7947,7 @@ function personTagsSection(person, onChange) {
       else set.add(tag);
       // ★ 로컬 전용 저장 — 서버/공유/GA4/URL 미유입(제3자 주관 평가 격리).
       setPersonLocalFields(person.id, { tags: [...set] });
+      noteIfPeopleUnsaved();
       onChange(tag);
     });
     chips.appendChild(chip);
@@ -8205,7 +8219,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
       setSelfBirthCal(read.meta); // 음력이면 메타 · 양력이면 키를 지운다(로컬 · 서버 0)
       snapshot.birth = birth;
       snapshot.meta = read.meta;
-      note.hidden = false; note.textContent = t('settings.selfBirthSaved');
+      note.hidden = false; note.textContent = t(isSelfBirthUnsaved() ? 'error.generic' : 'settings.selfBirthSaved');
       refresh();
     });
     box.append(saveBtn, note);
@@ -8232,10 +8246,10 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     saveBtn.type = 'button';
     saveBtn.addEventListener('click', () => {
       const v = input.value.trim();
-      setSelfName(v && v !== t('me') ? v : null);
+      const stored = setSelfName(v && v !== t('me') ? v : null);
       snapshot.value = v && v !== t('me') ? v : null;
       note.hidden = false;
-      note.textContent = t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') });
+      note.textContent = stored ? t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') }) : t('error.generic');
       refresh();
     });
     box.append(saveBtn, note);
@@ -8258,9 +8272,9 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
     const saveBtn = el('button', 'btn btn--ghost tap', t('common.save'));
     saveBtn.type = 'button';
     saveBtn.addEventListener('click', () => {
-      setSelfBirthHour(hourCtl.read());
+      const stored = setSelfBirthHour(hourCtl.read());
       snapshot.value = hourCtl.read();
-      note.hidden = false; note.textContent = t('feedback.saved'); // not the birth-date message
+      note.hidden = false; note.textContent = t(stored ? 'feedback.saved' : 'error.generic'); // not the birth-date message
       refresh();
     });
     box.append(saveBtn, note);
@@ -8300,9 +8314,9 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
         return;
       }
       if (target && target.closest('[data-act="gender-save"]')) {
-        setSelfGender(picked);
-        snapshot.value = picked;
-        note.textContent = t('feedback.saved');
+        const stored = setSelfGender(picked);
+        if (stored) snapshot.value = picked;
+        note.textContent = t(stored ? 'feedback.saved' : 'error.generic');
         note.hidden = false;
         refresh();
       }
