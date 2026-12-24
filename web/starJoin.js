@@ -5,7 +5,8 @@
  * @module web/starJoin
  */
 const chains = new Map();
-export function _resetStarJoinForTest() { chains.clear(); }
+/** 「Delete my data」 and tests: every chain goes at once. */
+export function clearStarJoin() { chains.clear(); }
 
 const STAR = 'm0-20 6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2Z';
 const PRESSED = `<path d="${STAR}" fill="var(--talk-obj-wood)" stroke="var(--talk-obj-wood-deep)" stroke-width="2.500" stroke-linejoin="round"/>`

@@ -24,8 +24,7 @@
 import { dayIndex } from '../engine/element.js';
 import { selfStamp, stampOf, isMine, STAMP_FIELD } from './selfStamp.js';
 import { deckOrder } from '../engine/tarot2/spread.js';
-import { flag } from './flags.js';
-import { recordTodayState } from './keepStore.js';
+import { recordTodayState, keepOn } from './keepStore.js';
 
 /** 키 앞자리 — `lumi:action:<face>:<date>`(10장 §3). */
 export const KEY_PREFIX = 'lumi:action';
@@ -125,7 +124,7 @@ function readRaw(key) {
 
 function writeRaw(face, when, state, pairId = null) {
   // Today's cards and topics also go to the collection and the 7-day record (flag v2Keep).
-  if (face === 'today' && flag('v2Keep') === true) recordTodayState(when, state, state[STAMP_FIELD]);
+  if (face === 'today' && keepOn('v2Keep')) recordTodayState(when, state, state[STAMP_FIELD]);
   const raw = JSON.stringify(state);
   const store = safeStorage();
   if (store) {

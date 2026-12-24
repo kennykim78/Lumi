@@ -9,10 +9,15 @@
  */
 import { dayIndex } from '../engine/element.js';
 import { stampOf } from './selfStamp.js';
+import { flag } from './flags.js';
+import { getLanguage } from './i18nClient.js';
 
 const CARDS_KEY = 'lumi:keep:cards';
 const WEEK_KEY = 'lumi:keep:week';
 export const WEEK_DAYS = 7;
+
+/** A keep flag counts in Korean only: the privacy sentence that covers it exists only in Korean. */
+export const keepOn = name => flag(name) === true && getLanguage() === 'ko';
 
 /** Process-lifetime fallback for a blocked storage. */
 let _memory = new Map();
@@ -52,7 +57,7 @@ function freshDays(days, when) {
   const today = dayIndex(when);
   return Object.fromEntries(Object.entries(days || {}).filter(([date]) => {
     const age = today - dayIndex(date);
-    return age < WEEK_DAYS;
+    return age >= 0 && age < WEEK_DAYS; // a day ahead of the phone clock goes too
   }));
 }
 

@@ -3,7 +3,7 @@
 // Korean only, like the other talk packs. Records are read from web/keepStore.js and stay on the device.
 
 import { t } from '../i18nClient.js';
-import { flag, v2ArtImage } from '../flags.js';
+import { v2ArtImage } from '../flags.js';
 import { Mascot } from '../ui/mascot.js';
 import { cardImage, cardBack } from '../rc41Cards.js';
 import { CARD_COPY_KEYS } from '../rc41CopyKeys.js';
@@ -14,7 +14,7 @@ import { cardNameKey } from '../v2StepKeys.js';
 import { selfStamp } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
 import { copyToClipboard } from '../ui/ActionMentCard.js';
-import { readKeepCards, readKeepWeek, recordTodayState, markKeepShown } from '../keepStore.js';
+import { readKeepCards, readKeepWeek, recordTodayState, markKeepShown, keepOn } from '../keepStore.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { KEEP_CARDS_HASH, KEEP_SEND_HASH, KEEP_WEEK_HASH } from './v2-door.js';
 
@@ -201,7 +201,7 @@ function later(parts, apply) {
 
 /** The line and the button at the end of the today result. Empty while the flag is off. */
 export function keepResultNodes(when, self) {
-  if (flag(V2_KEEP_FLAG) !== true) return [];
+  if (!keepOn(V2_KEEP_FLAG)) return [];
   ensureKeepStyles();
   const state = readAction('today', when, null, self);
   // A result picked before the flag was on is added when it is opened again.
@@ -257,7 +257,7 @@ export function renderKeepSend() {
 
 /** The button under the share button on the today result. Null while the flag is off. */
 export function sameQuestionNode() {
-  if (flag(V2_SAME_QUESTION_FLAG) !== true) return null;
+  if (!keepOn(V2_SAME_QUESTION_FLAG)) return null;
   const button = press('', 'btn btn--line', go(KEEP_SEND_HASH));
   button.setAttribute('data-role', 'send-question');
   button.ready = later([button], copy => { button.textContent = copy('send.title'); });
@@ -266,7 +266,7 @@ export function sameQuestionNode() {
 
 /** A visit through a friend's link gets one line over the talk. Picks made earlier today say so. */
 export function friendArrivalNote(body, query, picked) {
-  if (flag(V2_SAME_QUESTION_FLAG) !== true) return null;
+  if (!keepOn(V2_SAME_QUESTION_FLAG)) return null;
   if (new URLSearchParams(query || '').get('from') !== 'friend') return null;
   const chat = body.querySelector('.v2-talk__chat');
   if (!chat) return null;

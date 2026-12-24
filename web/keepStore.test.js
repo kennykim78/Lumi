@@ -6,7 +6,28 @@ import { recordKeep, readKeepCards, readKeepWeek, pruneKeepWeek, markKeepShown, 
 import { setPicksOnce, setScene, clearActions } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { parseFeatures, _setFlagsForTest, _resetFlags } from './flags.js';
-import { collectionSentence } from './screens/v2-keep.js';
+import { collectionSentence, keepResultNodes, sameQuestionNode, friendArrivalNote } from './screens/v2-keep.js';
+import { keepOn } from './keepStore.js';
+import { initI18n } from './i18nClient.js';
+
+test('a day dated after the phone clock is dropped (clock set ahead and back)', () => {
+  recordKeep('2026-12-30', { topics: ['work'] }, me);
+  pruneKeepWeek('2026-12-24');
+  assert.deepEqual(readKeepWeek('2026-12-24', me), {});
+});
+
+test('outside Korean nothing is shown or saved, even with both flags on', async () => {
+  _setFlagsForTest({ v2Keep: true, v2SameQuestion: true });
+  await initI18n('vi');
+  try {
+    assert.equal(keepOn('v2Keep'), false);
+    assert.deepEqual(keepResultNodes('2026-12-24', me), []);
+    assert.equal(sameQuestionNode(), null);
+    assert.equal(friendArrivalNote(null, 'from=friend', false), null);
+    setPicksOnce('today', '2026-12-24', { spread: 'today-3', cards }, null, me);
+    assert.deepEqual(readKeepCards(), {});
+  } finally { await initI18n('ko'); }
+});
 import { strictKeys } from '../tools/_strict-keys.mjs';
 
 const data = new Map();

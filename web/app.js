@@ -220,7 +220,8 @@ import { clearPartnerHours } from './partnerHour.js';
 import { clearCallNames } from './callName.js';
 /* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */
 import { clearActions, readAction } from './actionStore.js';
-import { clearKeep, clearKeepWeek, pruneKeepWeek } from './keepStore.js';
+import { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';
+import { clearStarJoin } from './starJoin.js';
 import { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';
 import { todayContinueState } from './todayTalk.js';
 import { clearPlans } from './planStore.js';
@@ -8341,7 +8342,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
 async function confirmSettingsDeletion() {
   const ok = await confirmDialog({
     title: t('settings.deleteData'),
-    body: t(flag('v2Keep') === true ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),
+    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),
     confirmLabel: t('settings.deleteConfirmYes'),
     cancelLabel: t('common.cancel'),
     destructive: true,
@@ -8465,6 +8466,7 @@ function clearAllLocal() {
   //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.
   clearActions();
   clearKeep(); // P3: card collection and 7-day record (memory fallback included)
+  clearStarJoin(); // star chains carry member ids (memory only)
   clearPlans();
   // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):
   //   저장한 사람(제3자 생일) · 지난 모임(별명·페어 점수) · v2 리포트 핀(생일 키) · 연령 확인/매운맛 · 익명 id ·
@@ -8931,7 +8933,7 @@ function renderV2TodayStepsRoute(queryStr = '') {
 
 /** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */
 function friendOnlyQuery(queryStr) {
-  return flag('v2SameQuestion') === true && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';
+  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';
 }
 
 /**
@@ -9123,7 +9125,7 @@ async function renderPrivacyBody(slot) {
   }
 
   // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.
-  const keepPack = flag('v2Keep') === true && language === 'ko' ? await loadKeepPack() : null;
+  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;
 
   const nodes = [];
 
@@ -9624,9 +9626,9 @@ function resolve(hash) {
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);
       /* P3 card collection (flag v2Keep; off = notFound). */
-      if (seg[1] === 'cards' && flag('v2Keep') === true) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));
-      if (seg[1] === 'send' && flag('v2SameQuestion') === true) return () => bleedV2Face(renderKeepSend());
-      if (seg[1] === 'week' && flag('v2Keep') === true) return () => bleedV2Face(renderKeepWeek(todayStr()));
+      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));
+      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());
+      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));
       if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {
         history.replaceState(null, '', coupleDoorHash());
         return renderV2CoupleStepsRoute();
