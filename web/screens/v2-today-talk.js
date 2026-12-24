@@ -162,8 +162,8 @@ const STYLES = `
 .v2-talk .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
 .v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
 .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; }
-/* The die rocks before and after the throw (every tool moves); face-down cards lift while they wait. */
-  .v2-talk__tool .rc41-tool-surface .rc41-die { animation:art-rock 4s ease-in-out infinite; }
+/* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */
+  .v2-talk__tool:not([inert]) .rc41-tool-surface:not(:disabled) .rc41-die { animation:art-rock 4s ease-in-out infinite; }
   .v2-talk .rc41-pick[aria-pressed="false"] .v2-step__back { animation:art-lift 3.6s ease-in-out infinite; }
   .v2-talk .rc41-pick:nth-child(3n+2) .v2-step__back { animation-delay:-1.2s; }
   .v2-talk .rc41-pick:nth-child(3n) .v2-step__back { animation-delay:-2.4s; }
