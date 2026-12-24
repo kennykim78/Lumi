@@ -157,6 +157,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
   const stage6 = 'Drawn in approved-mocks 2203_mock-stage6.html; APPROVED_DESIGNS frozen mock';
   const week = 'Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock';
   const air = 'Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock';
+  const page1 = 'approved-mocks 2026-12-24-1130_page1-decide-focus.html as written; APPROVED_DESIGNS page 1';
   // 12/24 page 2 (협업, 회사 사람), approved as written.
   const page2Source = 'Approved page approved-mocks/2026-12-24-1130_page2-collab-coworker.html; APPROVED_DESIGNS 12/24 ~11:30/11:43';
   const page2 = [
@@ -185,6 +186,11 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['friend-result.json', '/stair.line.same', 'metaphor', mock],
     ['friend-result.json', '/arrows.title', 'metaphor', mock],
     ['friend-result.json', '/arrows.line', 'metaphor', mock],
+    ['decide-talk.json', '/result.fold.person', 'length', page1],
+    ...['has', 'none'].flatMap(kind => ['wood', 'fire', 'earth', 'metal', 'water']
+      .map(element => ['work-days.json', `/day.elements.${kind}.${element}`, 'metaphor', page1])),
+    ['work-days.json', '/day.week.one', 'length', page1],
+    ['work-days.json', '/day.week.many', 'length', page1],
     ['today-talk.json', '/chart.week.say', 'length', drawn],
     ['coworker-talk.json', '/question.rel', 'metaphor', stage6],
     ['decide-talk.json', '/chart.week.say', 'length', week],

@@ -2,7 +2,7 @@
 // and the method written on each face. No DOM, no text.
 import { hashSeed, rng } from '../engine/seed.js';
 import { dayIndex } from '../engine/element.js';
-import { GREETING_KEYS } from './dayGreeting.js';
+import { SAJU_GREETING_KEYS } from './dayGreeting.js';
 
 export const WORRIES = Object.freeze(['talk', 'speed', 'share']);
 export const FACES = Object.freeze([0, 1, 2, 3, 4, 5]);
@@ -27,7 +27,7 @@ export function dayDice(who, when) {
 }
 
 const PACK_KEYS = [
-  'title', 'tag', 'asked', ...GREETING_KEYS,'question.dist', 'question.what', 'again.what', 'dist.me', 'dist.them', 'dist.ok',
+  'title', 'tag', 'asked', ...SAJU_GREETING_KEYS,'question.dist', 'question.what', 'again.what', 'dist.me', 'dist.them', 'dist.ok',
   ...[0, 1, 2].map(n => `dist.end.${n}`), ...[1, 2, 3, 4, 5].map(n => `dist.level.${n}`),
   ...['near', 'mid', 'far'].map(value => `dist.reply.${value}`),
   ...WORRIES.flatMap(worry => [...['label', 'say', 'reply'].map(part => `what.${worry}.${part}`), ...Array.from({ length: METHODS }, (_, n) => faceKey(worry, n))]),

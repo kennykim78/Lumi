@@ -2,6 +2,7 @@
 // thing, the face and big answer, today's basis chart, the seven days, one topic block, why, the
 // thing to try and the folded rest. Every sentence comes from the screen's pack; a missing one draws
 // nothing. The screen hands the node to the chat frame as result().node.
+import { dayElement } from '../../engine/element.js';
 import { judgeToday } from '../../engine/judge.js';
 import { shiftDate } from '../datePaging.js';
 import { resultBasis } from '../resultBasis.js';
@@ -19,6 +20,63 @@ const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 const AIRS = ['fire', 'earth', 'air', 'water'];
 const signed = value => value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0';
 
+/**
+ * Which written line a date takes (page 1 mock 2026-12-24 11:30, counted from that day):
+ * seven big answers, ten daily lines, and the other wording of the reasons in the second half of ten.
+ */
+export function dayTurn(when) {
+  const gone = Math.round((Date.parse(`${when}T00:00Z`) - Date.UTC(2026, 11, 24)) / 864e5);
+  const mod = size => ((gone % size) + size) % size;
+  return { seven: mod(7), ten: mod(10), alt: mod(10) >= 5 ? 1 : 0 };
+}
+
+/** The same mock: how far a value leans, -2..2. */
+const level = value => value >= 3 ? 2 : value >= 1 ? 1 : value === 0 ? 0 : value >= -2 ? -1 : -2;
+
+/** "7일", "7일과 9일" or "7일, 9일, 11일". */
+function dates(days, say) {
+  const said = days.map(({ date }) => say('day.week.date', { day: Number(date.slice(8)) }));
+  return said.join(say(said.length === 2 ? 'day.week.two' : 'day.week.list'));
+}
+
+function weekLine(week, say) {
+  const values = week.map(day => day.value), high = Math.max(...values), low = Math.min(...values);
+  const good = week.filter(day => day.value === high), care = week.filter(day => day.value === low);
+  const named = { good: dates(good, say), care: dates(care, say) };
+  if (!(high > 0)) return say('day.week.noGood', named);
+  if (!(low < 0)) return say('day.week.noCare', named);
+  return say(good.length === 1 && care.length === 1 ? 'day.week.one' : 'day.week.many', named);
+}
+
+/** The element today and how many of it the birth date has. */
+function elementLine(data, say) {
+  if (!data.counts) return null;
+  const element = dayElement(data.when), count = data.counts[element];
+  return say(`day.elements.${count ? 'has' : 'none'}.${element}`, { count });
+}
+
+/** The sentences of one basis block, one per paragraph, as the page 1 mock writes them for every day. */
+function dayLines(id, data, say, unknown) {
+  if (unknown) return [say('day.unknown'), elementLine(data, say)];
+  const { alt } = dayTurn(data.when);
+  if (id === 'week') return [weekLine(data.week, say)];
+  if (id === 'saju') {
+    const why = data.day?.why;
+    if (!why) return [];
+    return [say(alt ? `day.saju.sum.${why.stemValue + why.branchValue}` : `day.saju.${why.stemValue}.${why.branchValue}`)];
+  }
+  if (id === 'monthYear') {
+    if (![data.year, data.month].every(layer => Number.isFinite(layer?.value))) return [];
+    const year = level(data.year.value), month = level(data.month.value);
+    const part = (form, value) => say(`day.span.${form}.${value}`);
+    return [say(`day.span.first.${alt}${year === month ? '.same' : ''}`, alt
+      ? { month: part('and', month), year: part('end', year) } : { year: part('and', year), month: part('end', month) })];
+  }
+  if (id === 'elements') return [elementLine(data, say)];
+  if (id === 'numbers') return [say(`day.numbers.${data.number}.${alt}`)];
+  return [say(`day.star.${alt}`, { sign: t(`sign.${data.sign}`), air: say(`chart.star.${data.signElement}`) })];
+}
+
 /** What the charts of a company day read; null without a birth date. */
 export function workDay(person, when) {
   if (!person?.birth) return null;
@@ -32,7 +90,14 @@ export function workDay(person, when) {
     const date = shiftDate(when, ahead);
     return { date, favor: (ahead ? judge(date) : trace).today.favor };
   });
-  return { ...todayChartData(person.birth, when, trace, week), basis: resultBasis(when, 'work') };
+  return { ...todayChartData(person.birth, when, trace, week), when, basis: resultBasis(when, 'work') };
+}
+
+// Page 1b, items 13-35: the first line of the decide, focus and collab chats follows the same saju
+// verdict as the result. Seven lines per verdict, one a day; no verdict (or no birth date) = no line.
+export function sajuGreeting(pack, person, when) {
+  const face = FACE[workDay(person, when)?.day?.band];
+  return face ? pack[`hello.${face}.${dayTurn(when).seven}`] : null;
 }
 
 // The mock keeps 14px beside the card; the page has 24px, hence the -10px. At 14px the charts are drawn full size.
@@ -74,6 +139,10 @@ function chart(id, data, say) {
   const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };
   const title = say(`chart.${id === 'monthYear' ? 'span' : id}.title`);
   if (!title) return null;
+  // A pack that carries the shared day sentences has a line for every day and every basis.
+  const written = say('day.unknown') !== null;
+  if (written && id === 'week' && !data.week.every(day => Number.isFinite(day.value))) return null;
+  const unknown = written && (id === 'saju' || id === 'monthYear') && !Number.isFinite(data.day?.value);
   const bars = rows => {
     const said = words([...rows.map(row => row.key), 'chart.end.caution', 'chart.end.good']);
     if (!said) return '';
@@ -86,28 +155,36 @@ function chart(id, data, say) {
     saju: () => bars(['stem', 'branch'].map(part => ({ key: `chart.saju.${part}`, value: why?.[`${part}Value`], max: 2 }))),
     monthYear: () => bars(['day', 'month', 'year'].map(layer => ({ key: `chart.span.${layer}`, value: data[layer]?.value, max: 4 }))),
     elements: () => data.counts ? elementWheel({ counts: data.counts, ariaLabel: title,
-      labels: Object.fromEntries(ELEMENTS.map(el => [el, t(`element.${el}`)])) }) : '',
+      labels: Object.fromEntries(ELEMENTS.map(el => [el, say(`chart.elements.name.${el}`) ?? t(`element.${el}`)])) }) : '',
     numbers: () => say('chart.numbers.mark')
-      ? nineCells({ people: [{ value: data.number, label: say('chart.numbers.mark') }], ariaLabel: title }) : '',
+      ? nineCells({ people: [{ value: data.number, label: say('chart.numbers.mark') }],
+        ariaLabel: say('day.numbers.aria', { number: data.number }) ?? title }) : '',
     star: () => {
       const names = words(AIRS.map(air => `chart.star.${air}`));
-      return names ? starCells({ names: Object.fromEntries(AIRS.map((air, i) => [air, names[i]])), ariaLabel: title,
-        marks: [{ element: data.signElement, lines: [t(`sign.${data.sign}`)] }] }) : '';
+      const sign = t(`sign.${data.sign}`);
+      return names ? starCells({ names: Object.fromEntries(AIRS.map((air, i) => [air, names[i]])),
+        ariaLabel: written ? `${sign}, ${names[AIRS.indexOf(data.signElement)]}` : title,
+        marks: [{ element: data.signElement, lines: [sign] }] }) : '';
     },
-    week: () => dayColumns({ ariaLabel: title, days: data.week.map(({ date, value, weekday }, i) => ({
+    week: () => dayColumns({ ariaLabel: say('day.week.aria') ?? title, days: data.week.map(({ date, value, weekday }, i) => ({
       value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,
       day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),
     })) }),
   }[id];
-  const markup = draw();
-  if (!markup) return null;
-  const figure = box('talk-res__figure'); figure.innerHTML = markup;
-  // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.
-  const known = chartSentence(id, data);
-  const under = id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)
-    : known && say(known.key, known.values);
-  const section = resultSection(title, [figure, paragraph(under)]);
-  section.setAttribute('data-chart', id);
+  const markup = unknown ? '' : draw();
+  if (!markup && !unknown) return null;
+  let figure = null;
+  if (markup) { figure = box('talk-res__figure'); figure.innerHTML = markup; }
+  let lines;
+  if (written) lines = dayLines(id, data, say, unknown);
+  else {
+    // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.
+    const known = chartSentence(id, data);
+    lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)
+      : known && say(known.key, known.values)];
+  }
+  const section = resultSection(title, [figure, ...lines.map(line => paragraph(line))]);
+  section?.setAttribute('data-chart', id);
   return section;
 }
 
@@ -129,14 +206,17 @@ export function workResultCard({ say, day, art, topic, todo, fold, whyFirst = da
   if (face) {
     const scene = box('talk-res__scene'); scene.setAttribute('data-talk-block', 'answer'); scene.setAttribute('data-face', face);
     scene.appendChild(Mascot({ kind: 'block', size: 88, face }));
-    const answer = say(`result.answer.${face}`), head = say('result.head');
+    // Seven days take turns. Caution's first day is the line without a number.
+    const answer = say(`result.answer.${face}.${dayTurn(day.when).seven}`) ?? say(`result.answer.${face}`);
+    const head = say('result.head');
     if (answer && head) scene.appendChild(add(box(''), text(head, '', 'small'), text(answer, '', 'h3')));
     card.appendChild(scene);
   }
   if (day) add(card, chart(day.basis, day, say), chart('week', day, say));
   add(card, topic);
   const why = box('talk-res__why'); why.setAttribute('data-talk-block', 'why');
-  for (const [label, line] of [[say('result.why.label'), whyFirst ? say('result.why') : null],
+  const basisWhy = day ? say(`day.why.${day.basis}.${dayTurn(day.when).alt}`) : null;
+  for (const [label, line] of [[say('result.why.label'), basisWhy ?? (whyFirst ? say('result.why') : null)],
     [say('result.unchanged.label'), say('result.unchanged')]]) {
     if (label && line) why.appendChild(add(box('', 'p'), text(`${label}: `, '', 'b'), text(line, '', 'span')));
   }

@@ -4,12 +4,11 @@
 // mountFocusTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/focus-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
-import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
-import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
-import { TIMES, THINGS, MINUTES, sizesFor, focusPackReady } from '../focusTalk.js';
+import { workDay, workResultCard, sajuGreeting, resultSection, dayTurn } from '../ui/workResultBlocks.js';
+import { TIMES, THINGS, MINUTES, PLAN_CELLS, sizesFor, focusPackReady } from '../focusTalk.js';
 
 const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="focus"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
@@ -39,6 +38,7 @@ const STYLES = `${ART_ROCK}
 .talk-glass__result b { font-size:18px; line-height:1.6; }
 .talk .talk-res button.btn { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); color:var(--color-text); }
 .talk-mins { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; text-align:center; }
+.talk-mins[data-cols="6"] { grid-template-columns:repeat(6,1fr); }
 .talk-mins i { display:grid; place-items:center; height:40px; border-radius:8px; font-size:13px; font-style:normal; font-weight:600; }
 .talk-mins i[data-full="true"] { background:var(--talk-obj-pencil); color:var(--talk-obj-ink); }
 .talk-mins i[data-full="false"] { background:var(--v2-surface-sunken); border:1px dashed var(--v2-ink-faint); }
@@ -188,27 +188,32 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
     return top;
   }
 
-  // Five cells of five minutes, drawn for one time and glass; other pairs have no sentences and no block.
-  function plan(key, min) {
-    const [aria, work, rest, note, start] = [`${key}.aria`, 'result.plan.work', 'result.plan.rest', `${key}.note`, `${key}.button`].map(k => say(k));
-    if (!aria || !work || !rest) return null;
+  // The chosen time drawn as cells; a time and glass without a written note has no block.
+  function plan(time, min) {
+    const { cells: count, each, cols } = PLAN_CELLS[time], on = min / each;
+    const aria = say(count > on ? 'result.plan.aria' : 'result.plan.aria.full', { cells: count, on, rest: count - on });
+    const [work, rest, note] = ['result.plan.work', 'result.plan.rest', `result.plan.${time}.${min}.note`].map(k => say(k));
+    if (!aria || !work || !rest || !note) return null;
     const cells = text('', 'talk-mins', 'div'); cells.setAttribute('role', 'img'); cells.setAttribute('aria-label', aria); cells.setAttribute('data-motion-chart', '');
-    for (let i = 0; i < 5; i += 1) {
-      const full = i < min / 5, cell = text(full ? work : rest, '', 'i');
+    cells.setAttribute('data-cols', String(cols));
+    for (let i = 0; i < count; i += 1) {
+      const full = i < on, cell = text(full ? work : rest, '', 'i');
       cell.setAttribute('data-full', String(full));
       cell.setAttribute('data-motion', 'show'); cell.setAttribute('data-step', String(i)); cells.appendChild(cell);
     }
     let press = null;
+    const start = say('result.plan.button', { min });
     if (start) {
       press = button(start, () => { press.disabled = true; }, 'planStart', 'btn btn--line');
     }
-    return resultSection(say(`${key}.title`), [cells, note && text(note), press]);
+    const daily = say(`result.daily.${dayTurn(when).ten}`);
+    return resultSection(say('result.plan.title', { time: copy(`time.${time}.label`) }), [cells, text(note), daily && text(daily), press]);
   }
 
   function result(answers, min) {
     day ??= workDay(person, when);
     const { time, thing } = answers;
-    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(`result.plan.${time}.${min}`, min),
+    return { controls: true, node: workResultCard({ say, day, art: resultGlass(min), topic: plan(time, min),
       todo: { title: say(`result.todo.${thing}.title`), tag: say(`result.todo.${thing}.tag`), job: say(`result.todo.${thing}.job`) },
       fold: { title: say('result.fold.title'), lines: [say(`result.fold.time.${time}`), say(`result.fold.thing.${thing}`)] } }) };
   }
@@ -216,7 +221,7 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const lines = step => ({ say: value => copy(`${step}.${value}.say`), reply: value => copy(`${step}.${value}.reply`) });
   const play = {
-    id: 'focus', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
+    id: 'focus', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: sajuGreeting(pack, person, when),
     skipReply: '', worry: 'thing',
     steps: [
       { id: 'time', kind: 'row', question: copy('question.time'), options: options('time', TIMES), ...lines('time') },

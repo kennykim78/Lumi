@@ -24,7 +24,7 @@ class Node extends FakeNode {
 }
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
-const pack = disk('content/ko/_talk/focus-talk.json');
+const pack = { ...disk('content/ko/_talk/work-days.json'), ...disk('content/ko/_talk/focus-talk.json') };
 // The screen probes optional keys, so only the test's own reads go through this view: a renamed key throws (silent-read S6).
 const written = strictKeys(pack, Object.keys(pack), 'v2FocusTalk: focus-talk.ko'), frame = disk('content/ko/_talk/frame-talk.json');
 const person = { birth: '1990-05-17', hour: 10 }, when = '2026-12-23';
@@ -96,22 +96,29 @@ const result = async (t, time, thing, size) => {
   return root;
 };
 
+const cellsOf = root => walk(root).filter(node => node.getAttribute('data-full') != null).map(node => node.getAttribute('data-full'));
+const full = (on, count) => Array.from({ length: count }, (_, i) => String(i < on));
+
 test('25 minutes, the middle glass and the phone give the result of the mock', async t => {
   const root = await result(t, '25', 'phone', 1);
-  for (const key of ['result.answer.caution', 'result.plan.25.15.title', 'result.plan.25.15.note',
+  for (const key of ['result.answer.caution', 'result.plan.25.15.note', 'result.daily.0',
     'result.todo.phone.job', 'result.fold.time.25', 'result.fold.thing.phone']) assert.ok(words(root).includes(pack[key]), key);
-  const cells = walk(root).filter(node => node.getAttribute('data-full') != null);
-  assert.deepEqual(cells.map(node => node.getAttribute('data-full')), ['true', 'true', 'true', 'false', 'false']);
+  assert.ok(words(root).includes('25분을 이렇게 써 보세요'));
+  assert.deepEqual(cellsOf(root), full(3, 5));
   const start = act(root, 'planStart');
   start.click();
   assert.equal(start.disabled, true);
-  assert.equal(start.textContent, pack['result.plan.25.15.button'], 'the press changes no words');
+  assert.equal(start.textContent, '15분을 재면서 할게요.', 'the press changes no words');
 });
 
-test('another time has no five cells and no unwritten sentences', async t => {
-  const root = await result(t, '60', 'paper', 0);
-  assert.equal(act(root, 'planStart'), undefined);
-  assert.ok(!words(root).includes(pack['result.todo.phone.job']));
-  assert.ok(!words(root).includes(written['result.fold.title']));
-  assert.ok(words(root).includes('15분 모래시계'));
-});
+for (const [name, time, size, on, count, min] of [['ten minutes are ten cells of one', '10', 0, 3, 10, 3],
+  ['one hour is twelve cells of five', '60', 2, 10, 12, 50]]) {
+  test(name, async t => {
+    const root = await result(t, time, 'paper', size);
+    assert.deepEqual(cellsOf(root), full(on, count));
+    for (const key of [`result.plan.${time}.${min}.note`, 'result.todo.paper.job', `result.fold.time.${time}`]) {
+      assert.ok(words(root).includes(pack[key]), key);
+    }
+    assert.ok(!words(root).includes(pack['result.todo.phone.job']));
+  });
+}

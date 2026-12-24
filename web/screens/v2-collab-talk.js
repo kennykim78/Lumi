@@ -4,11 +4,10 @@
 // mountCollabTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/collab-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
-import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
-import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
+import { workDay, workResultCard, sajuGreeting, resultSection } from '../ui/workResultBlocks.js';
 import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
 import { WORRIES, FACES, nearness, faceKey, dayTurn, methodOf, dayDice, collabPackReady } from '../collabTalk.js';
 
@@ -184,7 +183,7 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
 
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const play = {
-    id: 'collab', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: dayGreeting(pack, when, person.birth && daily),
+    id: 'collab', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: sajuGreeting(pack, person, when),
     skipReply: '', worry: 'what',
     steps: [
       { id: 'dist', kind: 'dist', question: copy('question.dist'), min: 1, max: 5, initial: 3,
