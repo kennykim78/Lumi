@@ -296,6 +296,16 @@
         ]
       ]
     },
+    "tools/silent-read.test.mjs": {
+      "before": "e8140b1bb76f842a3440b9be46fbc8104656bfcc8aeb721c84e19cc9d1ad0bf6",
+      "after": "eef30c144b85d1a09f10c5f157ba140c06803a5fbcd5e72efef64a7e5c6dd7db",
+      "reverse": [
+        [
+          "      'web/v2FocusTalk.test.js', 'web/v2ProjectTalk.test.js', 'web/v2SchoolmateTalk.test.js',\n      // 12/24 — the lover result reads two optional friend-pack words through strictKeys: an unlisted name throws.\n      'web/screens/v2-lover-talk.js'].sort(),\n",
+          "      'web/v2FocusTalk.test.js', 'web/v2ProjectTalk.test.js', 'web/v2SchoolmateTalk.test.js'].sort(),\n"
+        ]
+      ]
+    },
     "web/collabTalk.js": {
       "before": "981f1ffa9e2e7b1b2f2a6f92a5282ceb70e7a3fa709b2a2e4f6fad0be60ff2dd",
       "after": "2bf7b6089feceff8fcf66c2e2faf1f08f594fb312e49818222ef37f2b620c08d",
@@ -335,6 +345,20 @@
         [
           "/** True when the greeting of `daily` calls the day a low one. */\nexport const lowDay = daily => Number.isFinite(daily?.scores?.overall) && toBand(daily.scores.overall) === 'caution';\n\n",
           ""
+        ]
+      ]
+    },
+    "web/joinWaitingI18n.test.js": {
+      "before": "1d6388d5c9f564d9ce2793eda0e113da4d623db8e4d7808163507b4f7a1307fc",
+      "after": "5e47eb2a239a07ac435136a85bfef6455bf6594a406709d5ad58039677183dd1",
+      "reverse": [
+        [
+          "// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).\n// Exact keys, shown through the ko fallback; remove them on resume.\nconst KO_ONLY = ['party.seatWaiting'];\nconst read = lang => JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8'));\n\n",
+          ""
+        ],
+        [
+          "    const held = lang !== 'ko' && KO_ONLY.includes('party.seatWaiting');\n    if (held) assert.ok(!('seatWaiting' in read(lang).party), 'party.seatWaiting: listed as ko only');\n    const want = read(held ? 'ko' : lang).party.seatWaiting;\n",
+          "    const dict = JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8'));\n    const want = dict.party.seatWaiting;\n"
         ]
       ]
     },
@@ -389,6 +413,34 @@
         [
           "    ['schoolmate-talk.json', '/result.methodMore', 'length', 'Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1'],\n    ...page2.flatMap(([file, rule, keys]) => keys.map(key => [file, key, rule, page2Source])),\n    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n  ].sort(byRow));\n",
           "  ]);\n"
+        ]
+      ]
+    },
+    "web/rc39B4.test.js": {
+      "before": "871a895a768bb6b3d930039da7b7fcd47fb4d4ea775ffcaef208e05d9f23e9bd",
+      "after": "989a79e814ebc63f8808d59f2ddfca8227a1c6fefea3ee6b78b6333ec4256d74",
+      "reverse": [
+        [
+          "// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).\n// Exact keys, shown through the ko fallback; remove them on resume.\nconst KO_ONLY = ['party.seatWaiting'];\nconst shown = (lang, path) => {\n  const [group, name] = path.split('.');\n  if (lang === 'ko' || !KO_ONLY.includes(path)) return dict(lang)[group][name];\n  assert.ok(!(name in dict(lang)[group]), path + ': listed as ko only');\n  return dict('ko')[group][name];\n};\n",
+          ""
+        ],
+        [
+          "      assert.ok(result.empty.includes(shown(lang, 'party.seatWaiting')));\n",
+          "      assert.ok(result.empty.includes(d.party.seatWaiting));\n"
+        ]
+      ]
+    },
+    "web/rc39RoomState.test.js": {
+      "before": "f4bb5a90eb577d70eea72e9db86135670068473a3ff11d1b415ef7a441c2311f",
+      "after": "2089daac648dd824a513c59042f5d165a92432e98368cd6f2259c45befdf38db",
+      "reverse": [
+        [
+          "// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).\n// Exact keys, shown through the ko fallback; remove them on resume.\nconst KO_ONLY = ['join.tauntLine'];\nconst shown = (lang, path) => {\n  const [group, name] = path.split('.');\n  if (lang === 'ko' || !KO_ONLY.includes(path)) return dict(lang)[group][name];\n  assert.ok(!(name in dict(lang)[group]), path + ': listed as ko only');\n  return dict('ko')[group][name];\n};\n",
+          ""
+        ],
+        [
+          "          if (waiting) { assert.equal(await status.getAttribute('role'), null); assert.equal(await status.evaluate(el => el.closest('[aria-live]').getAttribute('aria-live')), 'off'); assert.equal(await status.textContent(), shown(lang, 'join.tauntLine')); }\n",
+          "          if (waiting) { assert.equal(await status.getAttribute('role'), null); assert.equal(await status.evaluate(el => el.closest('[aria-live]').getAttribute('aria-live')), 'off'); assert.equal(await status.textContent(), d.join.tauntLine); }\n"
         ]
       ]
     },
@@ -508,8 +560,12 @@
     },
     "web/screens/v2-focus-talk.js": {
       "before": "6a9f883873dab2fe34e3cb55e4f384305283a7c7bcf0ac2ca835c0bb8edbb439",
-      "after": "5d9ffe95d3249152c77b06f455b5730dc5566ebfb53d54d269a3de6ed06dcca2",
+      "after": "81563fd758c3e53fc01a928c34df76193c8509bbeef293952f730f60edb0f993",
       "reverse": [
+        [
+          "    if (!PLAN_CELLS[time]) return null; // \"see now\" before the time question: no cells to draw\n",
+          ""
+        ],
         [
           "    plainLast: true,\n",
           ""
@@ -544,7 +600,7 @@
     },
     "web/screens/v2-lover-talk.js": {
       "before": "bc084e0204f10abf33cc8fce13bac5b08fec27c3b87c11331e3448ce586dd6a1",
-      "after": "dba3f2f79689d066f41001eeb0d3b057788fff16439d2d34bf7ac3ae5d25fba6",
+      "after": "08c19d60165b05a2836216b5923b04531239f42840bb4c2c02cfaa35957e0333",
       "reverse": [
         [
           "import { WANT, OFTEN, PICKS, cardsOf, loverPackReady, loverSet, loverDeck, autoPick, loverModel, loverDay, loverWeek } from '../loverTalk.js';\n",
@@ -567,7 +623,15 @@
           ""
         ],
         [
+          "function strictKeys(words) {\n  return new Proxy(words, { get(target, key) {\n    if (!Object.hasOwn(target, key)) throw new Error(`loverTalk: unlisted shared word ${String(key)}`);\n    return target[key];\n  } });\n}\n\n",
+          ""
+        ],
+        [
           "  // labels.me is the saved own name, or the default 「나」 when none is saved.\n  const own = labels.me !== t('me');\n  const mineKey = (key, named = `${key}.named`) => own && typeof pack[named] === 'string' ? named : key;\n",
+          ""
+        ],
+        [
+          "  // The two friend-pack words read by name. An absent word stays undefined; a name not listed here throws.\n  const optional = strictKeys(Object.fromEntries(['join.subject', 'fold.more'].map(key => [key, shared[key]])));\n",
           ""
         ],
         [
@@ -587,7 +651,7 @@
           "      date: up ? say('stair.date', { month: Number(when.slice(5, 7)), day: Number(when.slice(8, 10)) }) : '' };\n    const [title, move, line] = keys.map(key => say(key, values));\n    return chart('stair', title, stepStair({ stepLabels: bands.map(key => say(key)), from, to, moveLabel: move, ariaLabel: title }),\n"
         ],
         [
-          "  // The sentence under the arrows: what the partner gives me first, then what I give the partner.\n  function feel(turn) {\n    const { aToB, bToA } = paired.relation?.directional || {};\n    if (!aToB || !bToA) return null;\n    return copy(mineKey(`feel.${toneOf(aToB.band)}.${toneOf(bToA.band)}${turn ? '.b' : ''}`), { me: labels.me, them: labels.them });\n  }\n  function numbersLine() {\n    const [mine, theirs] = [paired.a, paired.b].map(trace => personalDayNumber(trace?.input?.birthDate, when));\n    if (!mine || !theirs || (mine !== theirs && !named())) return null;\n    const end = [2, 4, 5, 9].includes(mine) ? 'yeyo' : 'ieyo'; // the Korean reading of the number\n    return copy(mineKey(`numbers.${mine === theirs ? 'same' : 'differ'}.${end}`), { me: labels.me, mine, theirs, them: labels.them });\n  }\n  function starLine() {\n    const [mine, theirs] = [paired.a, paired.b].map(trace => trace?.input?.birthDate\n      ? shared[`star.${signElement(starSign(trace.input.birthDate))}`] : null);\n    if (!mine || !theirs || (mine !== theirs && !named())) return null;\n    return copy(mineKey(`star.${mine === theirs ? 'same' : 'differ'}`), { me: labels.me, mine, theirs, them: labels.them });\n  }\n  // My own seven days only; the partner's days are not charted.\n  function week(turn) {\n    const days = workDay(person, when)?.week;\n    if (!days || !days.every(day => Number.isFinite(day.value))) return null;\n    const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;\n    const title = copy(mineKey('week.title'), { me: labels.me }), said = loverWeek(days, turn);\n    const spoken = days.map(({ date, value }) => copy('week.aria', { day: Number(date.slice(8)), value: signed(value) })).join(', ');\n    return chart('week', title, dayColumns({ ariaLabel: spoken, days: days.map(({ date, value, weekday }, i) => ({\n      value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,\n      day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),\n    })) }), said ? [copy(said.key, { day: said.day })] : []);\n  }\n\n  // The chart of the day (the company result's part) with the lover sentences under it.\n  function dayCharts({ basis, turn }) {\n    if (!paired || !shared['join.subject']) return [];\n    const words = (key, values = {}) => {\n      // Two sentences have a second wording of their own; the friend pack holds the other.\n      let raw = !turn && (key === 'wheels.line' || key === 'need.both') ? copy(key) : shared[key];\n      if (own && key === 'wheels.line') raw = copy(turn ? 'wheels.line.shared.named' : 'wheels.line.named');\n      if (typeof raw !== 'string' || !raw.trim()) return null;\n      const all = { me: labels.me, ...values };\n      return raw.replace(/\\{(\\w+)\\}/g, (match, name) => Object.hasOwn(all, name) ? String(all[name]) : match);\n    };\n    const sections = pairCharts({ say: words, paired, labels, basis, when, withNeed: basis === 'elements', needBoth: true,\n      starCellsDay: turn === 1, cutNames: true, namesNameless: false });\n    const under = (kind, lines) => {\n      const node = sections.find(section => section.getAttribute('data-chart') === kind);\n      node?.append(...lines.filter(Boolean).map(line => text(line)));\n    };\n    under('arrows', [shared['arrows.line'], feel(turn)]);\n    under('numbers', [numbersLine()]);\n    under('star', [starLine()]);\n    for (const node of sections) {\n      node.className = 'talk-lover-res__sec';\n      node.setAttribute('data-lover-block', node.getAttribute('data-chart'));\n    }\n    const extra = basis === 'monthYear' ? stair(turn) : basis === 'saju' ? week(turn) : null;\n    return [...sections, extra].filter(Boolean);\n  }\n\n",
+          "  // The sentence under the arrows: what the partner gives me first, then what I give the partner.\n  function feel(turn) {\n    const { aToB, bToA } = paired.relation?.directional || {};\n    if (!aToB || !bToA) return null;\n    return copy(mineKey(`feel.${toneOf(aToB.band)}.${toneOf(bToA.band)}${turn ? '.b' : ''}`), { me: labels.me, them: labels.them });\n  }\n  function numbersLine() {\n    const [mine, theirs] = [paired.a, paired.b].map(trace => personalDayNumber(trace?.input?.birthDate, when));\n    if (!mine || !theirs || (mine !== theirs && !named())) return null;\n    const end = [2, 4, 5, 9].includes(mine) ? 'yeyo' : 'ieyo'; // the Korean reading of the number\n    return copy(mineKey(`numbers.${mine === theirs ? 'same' : 'differ'}.${end}`), { me: labels.me, mine, theirs, them: labels.them });\n  }\n  function starLine() {\n    const [mine, theirs] = [paired.a, paired.b].map(trace => trace?.input?.birthDate\n      ? shared[`star.${signElement(starSign(trace.input.birthDate))}`] : null);\n    if (!mine || !theirs || (mine !== theirs && !named())) return null;\n    return copy(mineKey(`star.${mine === theirs ? 'same' : 'differ'}`), { me: labels.me, mine, theirs, them: labels.them });\n  }\n  // My own seven days only; the partner's days are not charted.\n  function week(turn) {\n    const days = workDay(person, when)?.week;\n    if (!days || !days.every(day => Number.isFinite(day.value))) return null;\n    const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;\n    const title = copy(mineKey('week.title'), { me: labels.me }), said = loverWeek(days, turn);\n    const spoken = days.map(({ date, value }) => copy('week.aria', { day: Number(date.slice(8)), value: signed(value) })).join(', ');\n    return chart('week', title, dayColumns({ ariaLabel: spoken, days: days.map(({ date, value, weekday }, i) => ({\n      value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,\n      day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),\n    })) }), said ? [copy(said.key, { day: said.day })] : []);\n  }\n\n  // The chart of the day (the company result's part) with the lover sentences under it.\n  function dayCharts({ basis, turn }) {\n    if (!paired || !optional['join.subject']) return [];\n    const words = (key, values = {}) => {\n      // Two sentences have a second wording of their own; the friend pack holds the other.\n      let raw = !turn && (key === 'wheels.line' || key === 'need.both') ? copy(key) : shared[key];\n      if (own && key === 'wheels.line') raw = copy(turn ? 'wheels.line.shared.named' : 'wheels.line.named');\n      if (typeof raw !== 'string' || !raw.trim()) return null;\n      const all = { me: labels.me, ...values };\n      return raw.replace(/\\{(\\w+)\\}/g, (match, name) => Object.hasOwn(all, name) ? String(all[name]) : match);\n    };\n    const sections = pairCharts({ say: words, paired, labels, basis, when, withNeed: basis === 'elements', needBoth: true,\n      starCellsDay: turn === 1, cutNames: true, namesNameless: false });\n    const under = (kind, lines) => {\n      const node = sections.find(section => section.getAttribute('data-chart') === kind);\n      node?.append(...lines.filter(Boolean).map(line => text(line)));\n    };\n    under('arrows', [shared['arrows.line'], feel(turn)]);\n    under('numbers', [numbersLine()]);\n    under('star', [starLine()]);\n    for (const node of sections) {\n      node.className = 'talk-lover-res__sec';\n      node.setAttribute('data-lover-block', node.getAttribute('data-chart'));\n    }\n    const extra = basis === 'monthYear' ? stair(turn) : basis === 'saju' ? week(turn) : null;\n    return [...sections, extra].filter(Boolean);\n  }\n\n",
           ""
         ],
         [
@@ -601,6 +665,10 @@
         [
           "      ring.setAttribute('data-motion-chart', ''); ring.setAttribute('data-motion', 'ring');\n",
           ""
+        ],
+        [
+          "    fold.append(text(optional['fold.more'] || copy('head.answer'), '', 'summary'), el('', [\n",
+          "    fold.append(text(shared['fold.more'] || copy('head.answer'), '', 'summary'), el('', [\n"
         ],
         [
           "    return animateCharts(styled(el('talk-lover-res', [\n",
@@ -657,6 +725,16 @@
         [
           "      last.textContent = '';\n      // 결정·집중 (approved page 1): the closing line is centred bold text, not a bubble.\n      if (play.plainLast) last.appendChild(text(frame[`tone.${tone}.last`], 'talk__plain'));\n      else bubble(last, frame[`tone.${tone}.last`], speaker);\n",
           "      last.textContent = ''; bubble(last, frame[`tone.${tone}.last`], speaker);\n"
+        ]
+      ]
+    },
+    "web/todayNoBirth.test.js": {
+      "before": "fd621ea0ca734f7ee1f3bb777541c5624d90936e6add876fb7d9bbfaee052bf4",
+      "after": "fdb7b57770ac7cfc6ef448ba994ff68f268beb017291630bf08a1818328c2db4",
+      "reverse": [
+        [
+          "      // No day verdict: no face, and only the advice sentences that claim none.\n      assert.equal(model.face, undefined);\n      assert.equal(model.answer, topic ? `answer.${topic}.mid` : 'nobirth.day');\n",
+          "      assert.equal(model.day, null);\n"
         ]
       ]
     },
@@ -844,6 +922,16 @@
       "reverse": [
         [
           "    const last = find(root, 'data-talk-result')[0].children.find(node => node.className === 'talk__last');\n    assert.deepEqual(last.children.map(node => node.className), ['talk__plain'], 'plain centred line, no bubble');\n",
+          ""
+        ]
+      ]
+    },
+    "web/v2FocusTalk.test.js": {
+      "before": "8ede00aedcc76e9699d2d4b1128d84410e047d7f0742fb042128c261ef5870e8",
+      "after": "a6b3ff04f6f8101a5d03f52a4a55da993ff409b95a0189b069d713cb206983ec",
+      "reverse": [
+        [
+          "test('see now before any answer draws the result without the cells', async () => {\n  await env(); const root = mount();\n  press(root, 'seeNow');\n  assert.ok(act(root, 'talkNow'));\n  assert.equal(walk(root).filter(node => node.className === 'talk-mins').length, 0);\n});\n\n",
           ""
         ]
       ]
