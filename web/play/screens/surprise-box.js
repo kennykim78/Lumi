@@ -10,6 +10,7 @@ import { endArt, face, FACE_NAMES, prop } from '../art/base.js';
 import { spotlight } from '../art/mind.js';
 import { crowned } from '../art/stage.js';
 import { lobbyText } from './lobby.js';
+import { carry } from './paused.js';
 import { receiveText, whoTag } from './handover.js';
 import { openSheet } from './sheet.js';
 import { boxIcon, burstArt, callIcon, closedBox, coverArt, howArt, knownBox, pileArt, specialArt, wonArt } from './surprise-box-art.js';
@@ -41,7 +42,7 @@ export function topPair(table) {
  * @param {() => void} [options.onOtherGame] without it the shell closes
  * @param {() => number} [options.now] ms; a game ends after 15 minutes of play
  */
-export function openSurpriseBox({ shell, pack, parts, players, order = null, ending = {}, onBack = null, onDecide = null,
+export function openSurpriseBox({ shell, pack, parts, players, order = null, ending = {}, earlier = null, onBack = null, onDecide = null,
   onOtherGame, random = Math.random, now = Date.now, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
@@ -94,6 +95,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   };
   const button = (screen, className, text, fn) => onTap(screen, el('button', className, text), fn);
   let resume = null, over = false;
+  const held = carry(earlier, () => (resume && !over ? resume : null));
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   function show(options) {
     const { title = t('title'), tag = countTag(), moment = '', paused = false, paint, back = () => { resume = () => show(options); showStart(); } } = options;
@@ -122,7 +124,8 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   /* Frames 119 and 120. */
   function showStart() {
-    const again = resume;
+    if (held.moved()) return;
+    const again = held.paused();
     show({
       back: onBack, paused: true,
       paint(body, foot, screen) {
@@ -139,6 +142,7 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
 
   function begin() {
     over = false;
+    held.forget();
     spent = 0;
     since = null;
     state = createGame({ players: seats }, random, played());
@@ -479,11 +483,11 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
   function fresh() { resume = null; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if (!held.paused()) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen };
+  return { showStart: fresh, reopen, handOff: held.handOff };
 }

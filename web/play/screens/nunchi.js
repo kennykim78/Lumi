@@ -6,6 +6,7 @@ import { coverOnHide } from './hold.js';
 import { CARDS, createGame, currentRound, isOver, play, reveal, summary, waiting } from '../rules/nunchi.js';
 import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
+import { carry } from './paused.js';
 import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { showFlip, playsRow } from './flip.js';
@@ -120,7 +121,7 @@ const sum = (prizes, kind) => prizes.reduce((total, p) => total + (p.kind === ki
  * @param {() => void} [options.onDecide] opens the together game from frame 105; without it onOtherGame is offered
  */
 export function openNunchi({ shell, pack, parts, players, order = null, mix = DEFAULT_MIX, ending = {},
-  onBack = null, onDecide = null, onOtherGame, random = Math.random, doc = document }) {
+  onBack = null, onDecide = null, onOtherGame, earlier = null, random = Math.random, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play nunchi: no text "${key}"`);
@@ -159,6 +160,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     return node;
   };
   let resume = null, over = false;
+  const held = carry(earlier, () => (resume && !over ? resume : null));
   /** Back from a screen without its own `back`: the start page, which then offers this same screen again. */
   const leave = again => () => { resume = again; showStart(); };
   function show(options) {
@@ -170,7 +172,8 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
 
   /* Frames 92 and 93. */
   function showStart() {
-    const again = resume;
+    if (held.moved()) return;
+    const again = held.paused();
     show({
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -191,6 +194,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
 
   function start() {
     over = false;
+    held.forget();
     state = createGame({ players: seats, phones: 'one', mix }, random);
     showTurn();
   }
@@ -559,11 +563,11 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   function fresh() { resume = null; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if (!held.paused()) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen };
+  return { showStart: fresh, reopen, handOff: held.handOff };
 }

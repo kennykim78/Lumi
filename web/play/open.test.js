@@ -878,6 +878,107 @@ test('flag on: a person who joins during a paused game does not enter that round
   assert.deepEqual(s.errors, []);
 });
 
+const RESUME = '하던 놀이를 이어서 할게요';
+const FOUR = ['지우', '서연', '민호', '현우'];
+// The header's count tag says the number; not every game's label spells it with 「명」.
+const counted = n => page => page.waitForFunction(count => document.querySelector('.play-root .tag')?.textContent === String(count), n);
+const inRound = page => page.evaluate(() => [...document.querySelectorAll('.play-root .head h2, .play-root .body h3')].map(n => n.textContent).join(' / '));
+const resumeButton = page => page.locator('.play-root button', { hasText: RESUME });
+
+/** Four people, `game` started and paused: the start page is up and offers the round again. */
+async function pausedGame(t, game, prepare) {
+  const s = await lobbyOfThree(t, prepare), { page } = s;
+  await toList(page);
+  await page.click('.play-root .back');
+  await s.join('1992-11-02', '현우');
+  await s.roster(4);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await seatAll(page, game, FOUR);
+  await page.locator('.play-root .foot .btn').click();
+  await page.locator('.play-root button', { hasText: '놀이 방법 보기' }).waitFor({ state: 'detached' });
+  const round = await inRound(page);
+  await pause(page);
+  await resumeButton(page).waitFor();
+  return { ...s, round };
+}
+/** The phone's Back: the arrow does the same, and some dark pages have no header. */
+async function pause(page) {
+  await page.waitForTimeout(360);
+  await page.goBack();
+}
+async function seatAll(page, game, names) {
+  await tap(page, game);
+  for (const name of names) {
+    const card = page.locator('.play-root button.name', { hasText: name });
+    if (await card.getAttribute('aria-pressed') !== 'true') await card.click();
+  }
+  await tap(page, '이 순서가 맞아요');
+  if (game === '내 마음 맞히기') await tap(page, '연아가 골라 주세요');
+}
+/** The start page for the people now in the room still offers the round, and the round is the same one. */
+async function resumesWith(s, game, names) {
+  const { page, round } = s;
+  await toList(page);
+  await counted(names.length)(page);
+  await seatAll(page, game, names);
+  assert.equal(await resumeButton(page).count(), 1);
+  // Seen again from the list without a new round, it is still offered.
+  await toList(page);
+  await tap(page, game);
+  if (game === '내 마음 맞히기') await tap(page, '연아가 골라 주세요');
+  await resumeButton(page).click();
+  assert.equal(await inRound(page), round);
+  // Paused again, the start page is the one for the people now here.
+  await pause(page);
+  await counted(names.length)(page);
+  assert.equal(await resumeButton(page).count(), 1);
+  await resumeButton(page).click();
+  assert.equal(await inRound(page), round);
+  assert.deepEqual(s.errors, []);
+}
+
+for (const game of ['내마음 폭탄', '눈치 한 장', '마음 눈금', '같이 할 일 정하기', '내 마음 맞히기', '내 안의 마피아', '우리 모두 이상형', '깜짝 상자']) {
+  test(`flag on: ${game} paused stays resumable after a person joins`, { skip }, async t => {
+    const s = await pausedGame(t, game);
+    await toList(s.page);
+    await s.join('1993-05-05', '도윤');
+    await resumesWith(s, game, [...FOUR, '도윤']);
+  });
+}
+
+test('flag on: a paused game stays resumable after a person leaves the room', { skip }, async t => {
+  let gone = null;
+  const s = await pausedGame(t, '마음 눈금', page => page.route(/room\.php\?action=get/, async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    if (gone && json.members) json.members = json.members.filter(member => member.nickname !== gone);
+    await route.fulfill({ response, json });
+  }));
+  await toList(s.page);
+  gone = '현우';
+  await resumesWith(s, '마음 눈금', ['지우', '서연', '민호']);
+});
+
+test('flag on: a new round after a join drops the paused one, and "once more" after it has the newcomer', { skip }, async t => {
+  const s = await pausedGame(t, '마음 눈금'), { page } = s;
+  await toList(page);
+  await s.join('1993-05-05', '도윤');
+  await counted(5)(page);
+  await seatAll(page, '마음 눈금', [...FOUR, '도윤']);
+  // The resumed round is played out: "once more" goes to the start page of the five.
+  await resumeButton(page).click();
+  await playOut(page);
+  await tap(page, '다음 장을 볼게요');
+  for (let n = 3; n <= 5; n++) await tap(page, '다음 장을 볼게요');
+  await tap(page, '결과를 한눈에 볼게요!');
+  await tap(page, '새 눈금으로 한 번 더 할게요!');
+  await page.locator('.play-root button', { hasText: '놀이 방법 보기' }).waitFor();
+  assert.match(await countTag(page), /5명/);
+  assert.equal(await resumeButton(page).count(), 0);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: the play module that failed to load once is loaded on a later poll and the button works', { skip }, async t => {
   let cut = 0;
   const cutOnce = page => page.route(url => url.pathname === '/web/play/open.js', route => (cut++ ? route.continue() : route.abort()));

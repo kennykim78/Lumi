@@ -8,6 +8,7 @@ import { createDraw } from '../draw.js';
 import { FACE_NAMES, prop } from '../art/base.js';
 import { drumArt } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
+import { carry } from './paused.js';
 import { receiveText, whoTag } from './handover.js';
 import { openSheet } from './sheet.js';
 import { openIdealBattle } from './ideal-battle.js';
@@ -59,7 +60,7 @@ export function dealKinds(bank, { last = [], storage, seed } = {}) {
  */
 export function openIdealType({ shell, pack, parts, players, order = null, close = false, closePack = null, flags = {},
   ending = {}, onReady = null, onBack = null, onOtherGame, random = Math.random, storage, seed, memory = lastGame,
-  create = createGame, urls = globalThis.URL, onClose = null, doc = document }) {
+  create = createGame, urls = globalThis.URL, onClose = null, earlier = null, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play ideal-type: no text "${key}"`);
@@ -104,6 +105,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     return add(node, el('span', '', text));
   };
   let resume = null, over = false;
+  const held = carry(earlier, () => (resume && !over ? () => (closeOn && !canClose() ? showStart() : resume()) : null));
   /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */
   let dropped = false;
   /** Back to the start page, which then offers this same screen again. */
@@ -133,8 +135,9 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
 
   /* Frames 59 and 60. */
   function showStart() {
+    if (held.moved()) return;
     if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }
-    const again = resume;
+    const again = held.paused();
     if (!again) dropPhotos();
     show({
       tag: countTag(), back: onBack,
@@ -150,7 +153,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
             closeOn = !closeOn;
             paintToggle();
             onClose?.(closeOn);
-            if (resume) { resume = null; dropped = true; resumer.remove(); }
+            if (held.paused()) { resume = null; dropped = true; held.forget(); resumer.remove(); }
           });
           const paintToggle = () => {
             knob.className = closeOn ? 'tog on' : 'tog';
@@ -164,7 +167,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         const how = button(screen, 'quiet', t('how.button'), () => openSheet({
           shell, doc, body, opener: how, title: t('how'), content: rules(), done: t('how.done'),
         }));
-        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),
+        add(foot, button(screen, 'btn', t('make'), () => { over = false; held.forget(); redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),
           ...(resumer ? [resumer] : []), how);
       },
     });
@@ -372,11 +375,11 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   function fresh() { resume = null; dropped = false; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if ((!resume && !dropped) || over) return false;
+    if (!held.paused() && (!dropped || over)) return false;
     showStart();
     return true;
   }
 
   showStart();
-  return { showStart: fresh, reopen, discard: dropPhotos };
+  return { showStart: fresh, reopen, discard: dropPhotos, handOff: held.handOff };
 }
