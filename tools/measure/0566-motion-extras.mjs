@@ -1,9 +1,10 @@
 // 12/24 lane A a48a4777 (motion, to-do tags, P2 off, verdict lines) and lane B 0772be27 (phone lines, P1 tools off).
-// Newest layer: reversed before 0565 and every older ledger, so their digests stay unchanged.
+// Reversed after 0567 and before 0565 and every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeResultClass } from './0567-result-class.mjs';
 
 export const motionExtrasHash = source => createHash('sha256').update(source).digest('hex');
 export const motionExtrasLayer = JSON.parse(readFileSync(new URL('./fixtures/0566-motion-extras.json', import.meta.url), 'utf8'));
@@ -24,11 +25,12 @@ function reverseTree(value, now, old) {
 }
 
 export function beforeMotionExtras(file, source) {
+  source = beforeResultClass(file, source); // 0567 (newer layer) is reversed first.
   const row = motionExtrasLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforeResultClass(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (motionExtrasHash(current) !== row.after) return source;
     return reverseTree(source, JSON.parse(current), JSON.parse(beforeMotionExtras(file, current)));
   }
