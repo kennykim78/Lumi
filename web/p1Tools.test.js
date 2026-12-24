@@ -145,6 +145,27 @@ for (const id of TOOLS) {
   });
 }
 
+test('under the answer another tool can be chosen, and it is the one kept', async (ctx) => {
+  await env();
+  const when = days.crystal;
+  let root = await open(person, when);
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  all(root, 'v2-talk__row')[0].children[0].click();
+  await use(ctx, root);
+  all(root, 'v2-talk__tool-see')[0].click();
+  button(root, pack.other).click();
+  assert.ok(!button(root, pack.crystal.name));
+  button(root, pack.coin.name).click();
+  assert.equal(all(root, 'v2-talk__result').length, 0);
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  await use(ctx, root);
+  all(root, 'v2-talk__tool-see')[0].click();
+  assert.equal(readAction('today', when, null, stampFor(person)).tool.id, 'coin');
+  root = await mount(person, when);
+  assert.ok(talk(root).textContent.includes(pack.coin.say));
+  assert.equal(all(root, 'v2-talk__result').length, 1);
+});
+
 test('leaving past the tool saves nothing', async () => {
   await env();
   const when = days.coin;

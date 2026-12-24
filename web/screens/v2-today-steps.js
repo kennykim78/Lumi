@@ -1103,8 +1103,8 @@ export function renderV2TodaySteps(person, when, query = '') {
           verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',
           lucky: { color: lucky.colors[0], number: lucky.numbers[0], menu: lucky.menus[0] },
           read: () => readAction('today', when, null, self).tool,
-          write: picks => {
-            try { setScene('today', when, { tool: { id: turnTool, opened: true, picks } }, null, self); } catch { /* Storage may be unavailable. */ }
+          write: (toolId, picks) => {
+            try { setScene('today', when, { tool: { id: toolId, opened: true, picks } }, null, self); } catch { /* Storage may be unavailable. */ }
           },
         });
       }
