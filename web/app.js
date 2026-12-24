@@ -115,7 +115,7 @@ import { mountClassTalk } from './screens/v2-class-talk.js';
 import { mountProjectTalk } from './screens/v2-project-talk.js';
 import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';
 import { mountCollabTalk } from './screens/v2-collab-talk.js';
-import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';
+import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 /* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */
 import { mountReportArchive } from './screens/report-archive.js';
@@ -9122,6 +9122,9 @@ async function renderPrivacyBody(slot) {
     return;
   }
 
+  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.
+  const keepPack = flag('v2Keep') === true && language === 'ko' ? await loadKeepPack() : null;
+
   const nodes = [];
 
   if (privacy.updatedAt) {
@@ -9134,11 +9137,13 @@ async function renderPrivacyBody(slot) {
     nodes.push(el('p', 't-body-relaxed', privacy.intro));
   }
 
-  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {
+  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {
     if (!s || typeof s !== 'object') continue;
     const sec = el('section', 'stack--tight stack');
     if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));
     if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));
+    // Section 4 is the retention and deletion section.
+    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));
     nodes.push(sec);
   }
 

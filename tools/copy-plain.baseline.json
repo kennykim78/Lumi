@@ -24231,7 +24231,8 @@
       "/week.again": "label",
       "/week.times": "label",
       "/week.counted": "sentence",
-      "/week.device": "sentence"
+      "/week.device": "sentence",
+      "/privacy.line": "sentence"
     },
     "content/ko/_talk/work-days.json": {
       "/day.unknown": "sentence",
