@@ -76,6 +76,8 @@ const STYLES = `
 .v2-talk__bubble p { min-width:0; padding:10px 14px; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; background:var(--color-surface); }
 .v2-talk__active > .v2-talk__bubble { animation:v2-talk-pop .35s ease both; }
 @keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }
+/* Approved mock 12/22: the answer bubble, the reply and the next answer buttons pop in too. */
+.v2-talk__history > [data-new], .v2-talk__active > .v2-talk__topics, .v2-talk__active > .v2-talk__strip, .v2-talk__active > .v2-talk__sizecard, .v2-talk__active > .v2-talk__row { animation:v2-talk-pop .35s ease both; }
 .v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
 .v2-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }
 .v2-talk .btn--primary { color:var(--color-on-primary); font-weight:700; }
@@ -873,6 +875,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     });
   }
   const played = new Set();
+  // How many history nodes the last paint showed: only later ones pop.
+  let shown = 0;
   function paint(focus = false) {
     const turn = ++revision;
     let focusTarget = null;
@@ -896,6 +900,13 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     if (current.picks) reading = getReading(current.picks);
     const model = talkRules(state, worded(), reading?.agree || 'open');
     conversation(state.step);
+    // From the newest answer on: the question before it was already on screen.
+    let answered = false;
+    [...history.children].slice(shown).forEach(node => {
+      answered ||= node.className === 'v2-talk__me';
+      if (answered && (node.className === 'v2-talk__me' || node.className === 'v2-talk__bubble')) node.setAttribute('data-new', '');
+    });
+    shown = history.children.length;
     // Seeing the result completes today, the same mark the earlier screen leaves.
     if (state.step === 'result') {
       if (noScore && !state.scoreless) { state.scoreless = true; persist(); }

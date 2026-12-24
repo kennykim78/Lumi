@@ -447,6 +447,15 @@ test('reading again for another worry keeps the three cards and survives a reloa
   assert.equal(step(root),'result'); assert.deepEqual(scene().picks,picks); assert.equal(scene().talk.topic,'money');
 });
 
+test('only the newest answer and its reply pop in',async()=>{
+  await env(); const root=await mount();
+  const fresh=()=>one(talk(root),'v2-talk__history').children.filter(n=>n.getAttribute('data-new')!=null).map(n=>n.className);
+  attr(talk(root),'data-topic','work').click();
+  assert.deepEqual(fresh(),['v2-talk__me','v2-talk__bubble']);
+  attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click();
+  assert.deepEqual(fresh(),['v2-talk__me','v2-talk__bubble']);
+});
+
 test('every earlier turn stays above the result, also after a reload and a second worry',async ctx=>{
   await env(); let root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']});
   const history=()=>one(talk(root),'v2-talk__history');
