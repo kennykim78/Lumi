@@ -1,4 +1,4 @@
-// The birth notice (a route that needs a birth date): its main button goes to settings, so it must not read "go home".
+// The birth notice (a route that needs a birth date): its main button goes to the birth form, so it must not read "go home".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -39,7 +39,7 @@ test('birth notice: the button to the birth date says so, and only the home butt
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     await page.goto(`${base}/public/index.html#/v2/couple`);
-    const enter = page.locator('#app a.btn--primary[href="#/settings"]');
+    const enter = page.locator('#app a.btn--primary[href="#/birth"]');
     await enter.waitFor();
     assert.equal((await enter.textContent()).trim(), ko.curious.selfGateCta);
     assert.equal((await page.locator('#app a.btn--ghost[href="#/"]').textContent()).trim(), ko.common.goHome);

@@ -8847,10 +8847,12 @@ function renderBirthLater() {
   getMinAge(getCountry()).then((minAge) => {
     // replace: back from today returns to where the form was opened, not to the finished form.
     // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).
-    const saved = () => { if (window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };
+    // Opened from the birth notice, step back too: the entry below is the screen that asked for the date.
+    const fromGate = window.history.state?.birthFromGate;
+    const saved = () => { if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };
     const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {
       prefill,
-      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },
+      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t(fromGate ? 'common.save' : 'birthLater.cta'), later: t('birthLater.later') },
       onYoung: () => young(),
     });
     // The form stays; "that date is right" opens the same page as the first visit's "no". Nothing is stored.
@@ -8901,8 +8903,9 @@ function renderBirthGate() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('flow.birthGateTitle')));
   wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));
+  wrap.dataset.birthGate = ''; // the hashchange below marks a birth form opened from here.
   const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));
-  enter.setAttribute('href', '#/settings');
+  enter.setAttribute('href', '#/birth');
   wrap.appendChild(enter);
   const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
   home.setAttribute('href', '#/');
@@ -9750,6 +9753,8 @@ export async function boot() {
     // Marked on the history entry itself, so it survives a reload of the birth form (read by renderBirthLater).
     window.addEventListener('hashchange', (e) => {
       if (location.hash === '#/birth' && /#\/today(\?|$)/.test(e.oldURL)) window.history.replaceState({ ...window.history.state, birthFromToday: true }, '');
+      // Runs before mount, so the screen being left is still in the page.
+      if (location.hash === '#/birth' && document.querySelector('[data-birth-gate]')) window.history.replaceState({ ...window.history.state, birthFromGate: true }, '');
     });
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)

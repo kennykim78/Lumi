@@ -104,7 +104,7 @@ test('W6 360/430px: P0/P1 본문·접힘·버튼·목적지와 가로 넘침',as
    if(process.env.W6_SCREENSHOTS){mkdirSync(process.env.W6_SCREENSHOTS,{recursive:true});await page.screenshot({path:process.env.W6_SCREENSHOTS+`/${scene}-${width}.png`,fullPage:true});}
    assert.equal(result.overflow,false,scene+' '+width);
    if(scene==='door'){assert.equal(result.links.length,5);assert.ok(result.links.every(([,label])=>!label.includes('[{')));assert.match(result.text,/보고 싶은 내용을 골라요/);}
-   if(scene==='birth'){assert.match(result.text,/내 생일 정보가 필요해요/);assert.equal(result.links[0][0],'#/settings');assert.ok(result.links.some(([href])=>href==='#/'));}
+   if(scene==='birth'){assert.match(result.text,/내 생일 정보가 필요해요/);assert.equal(result.links[0][0],'#/birth');/* MAIN 12/25: the notice opens the birth form itself */assert.ok(result.links.some(([href])=>href==='#/'));}
    if(scene==='welcome'){assert.equal(result.before,0);assert.equal(result.after,1);assert.match(result.text,/다음/);}
    if(scene==='waiting-one'){assert.equal(result.disabled,true);assert.equal(result.after,0);}
    if(scene==='waiting-two'){assert.equal(result.disabled,false);assert.equal(result.after,1);}

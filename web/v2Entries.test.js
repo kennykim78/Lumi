@@ -73,10 +73,11 @@ test('EN3 ⛔리포트 라우트 자체의 생일 없음 판(딥링크)은 그�
   };
   assert.match(fnBody('function renderV2ReportRoute()'), /if \(!birth\) return renderBirthGate\(\);/,
     '★라우트의 생일 없음 판이 바뀌었다(0394 §2-4 ⛔)');
-  /* 0451③ R8: shared notice for routes without a birth date. Next step first (settings, where the date is entered), home second. */
+  /* 0451③ R8: shared notice for routes without a birth date. Next step first, home second.
+     MAIN 12/25: the next step is the birth form itself (#/birth), and saving returns to the notice's screen. */
   const gate = fnBody('function renderBirthGate()');
   /* intro.toBirth became the intro's own 「홈으로 가기」 (c161dce7), so the notice reads its own birth label. */
-  assert.match(gate, /t\('curious\.selfGateCta'\)\);\s*enter\.setAttribute\('href', '#\/settings'\);/);
+  assert.match(gate, /t\('curious\.selfGateCta'\)\);\s*enter\.setAttribute\('href', '#\/birth'\);/);
   assert.match(gate, /const home = el\('a', 'btn btn--ghost btn--block tap', t\('common\.goHome'\)\);\s*home\.setAttribute\('href', '#\/'\);/);
   assert.equal([...gate.matchAll(/el\('(a|button|input|select)'|Button\(/g)].length, 2);
 });
