@@ -1,10 +1,11 @@
 // 12/24 lane B p4: season day tools (동지 porridge, 정월대보름 moon) and the sound/vibration setting,
 // both behind flags that are off (approved page drafts/2026-12-24-p4-season-sound.html).
-// Newest layer: reversed before 0563 and every older ledger, so their digests stay unchanged.
+// Reversed after 0565 and before 0563 and every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeToneYut } from './0565-tone-yut.mjs';
 
 export const seasonSoundHash = source => createHash('sha256').update(source).digest('hex');
 export const seasonSoundLayer = JSON.parse(readFileSync(new URL('./fixtures/0564-season-sound.json', import.meta.url), 'utf8'));
@@ -25,11 +26,12 @@ function reverseTree(value, now, old) {
 }
 
 export function beforeSeasonSound(file, source) {
+  source = beforeToneYut(file, source); // 0565 (newer layer) is reversed first.
   const row = seasonSoundLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforeToneYut(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (seasonSoundHash(current) !== row.after) return source;
     return reverseTree(source, JSON.parse(current), JSON.parse(beforeSeasonSound(file, current)));
   }

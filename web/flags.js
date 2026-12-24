@@ -94,6 +94,7 @@ const DEFAULT_FLAGS = Object.freeze({
   v2ExamTalk: false,
   v2LoverTalk: false,
   v2SeasonTool: false,
+  v2Yut: false,
   v2Sound: false,
   // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.
   v2DecideTalk: false,

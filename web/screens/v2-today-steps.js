@@ -3,6 +3,7 @@ import { mountTodayEntry } from '../todayEntry.js';
 import { mountTodayTalk } from './v2-today-talk.js';
 import { flag, v2ArtFold } from '../flags.js';
 import { seasonToolFor } from '../seasonTool.js';
+import { YUT, yutDayFor, yutReaction, yutWords } from '../yutTool.js';
 // 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2
 //
 // ★#/v2/today 와 #/today 둘 다 이 화면이다 — #/today 는 web/todayShell.js 가 가른다(판정 0321 §4):
@@ -92,14 +93,19 @@ function mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) 
   const branch = luckPillarsAt(when).day[1];
   const signal = pack[FLOW_BY_BRANCH[branch]];
   if (typeof signal !== 'string') throw new Error(`v2-today-steps: pack key missing '${FLOW_BY_BRANCH[branch]}'`);
-  const reaction = { instrument: 'dice', branch, signal, interp: signal, band: null };
   const self = stampOf(person, person.cal);
   const saved = readAction('today', when, null, self);
-  const saveTool = () => setScene('today', when, { tool: { id: 'dice', opened: true, birthless: reaction } }, null, self);
+  // A yut day shows yut, shaped by the date; every other day keeps the die.
+  const yutDay = flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;
+  const reaction = yutDay ? yutReaction({ when, day: yutDay, band: null, flow: signal })
+    : { instrument: 'dice', branch, signal, interp: signal, band: null };
+  const id = reaction.instrument;
+  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);
   mountTodayTalk({ body, steps: [], person, when, saved,
-    tool: { id: 'dice', reaction,
-      mount: (host, onOpened) => buildTodayTool({ host, instrument: 'dice', reaction, saveTool, onOpened,
-        restoring: readAction('today', when, null, self).tool?.opened === true }),
+    tool: { id, reaction, ...(yutDay ? { words: yutWords(reaction) } : {}),
+      mount: (host, onOpened) => buildTodayTool({ host, instrument: id, reaction, saveTool, onOpened,
+        restoring: readAction('today', when, null, self).tool?.id === id
+          && readAction('today', when, null, self).tool?.opened === true }),
     },
     daily: { noScore: true, timeline: ['morning', 'afternoon', 'evening', 'night'].map(slot => ({ slot })) },
     getReading: picks => {
@@ -735,7 +741,7 @@ export function renderV2TodaySteps(person, when, query = '') {
     const saveTool = () => {
       try { setScene('today', when, { tool: { id: texts.instrument, opened: true } }, null, stampOf(person, person.cal)); } catch { /* Storage may be unavailable. */ }
     };
-    const saveSeason = id => {
+    const saveDayTool = id => {
       try { setScene('today', when, { tool: { id, opened: true } }, null, stampOf(person, person.cal)); } catch { /* Storage may be unavailable. */ }
     };
     const toolBuilder = buildTodayTool({ host: s2, instrument: texts.instrument, reaction: toolReaction, saveTool,
@@ -1060,8 +1066,13 @@ export function renderV2TodaySteps(person, when, query = '') {
     const kept = rolled?.opened === true && rolled.birthless ? rolled.birthless : null;
     // A season day replaces the tool only when the day's fortune is set; otherwise the current tool stays.
     const season = !kept && toolReaction.band && flag('v2SeasonTool') === true ? seasonToolFor(when, getCountry()) : null;
-    const talkTool = season || (kept ? 'dice' : texts.instrument);
-    const talkReaction = season ? { instrument: season, band: toolReaction.band, interp: toolReaction.interp } : kept || toolReaction;
+    // Yut also shows without the day's fortune, shaped by the date.
+    const yutDay = !kept && flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;
+    const yut = yutDay ? yutReaction({ when, day: yutDay, band: toolReaction.band, interp: toolReaction.interp,
+      flow: pack[FLOW_BY_BRANCH[toolReaction.branch]] }) : kept?.instrument === YUT ? kept : null;
+    const dayTool = yut ? YUT : season;
+    const talkTool = dayTool || (kept ? 'dice' : texts.instrument);
+    const talkReaction = yut || (season ? { instrument: season, band: toolReaction.band, interp: toolReaction.interp } : kept || toolReaction);
     const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);
     if (!talkOn && flag('v2Category4') === true && flag('v2EntryScreens') === true) {
       entry = mountTodayEntry({ body, steps: STEPS, surface, act, react, status: toolLive, backs,
@@ -1078,8 +1089,8 @@ export function renderV2TodaySteps(person, when, query = '') {
       });
       const charts = todayChartData(person.birth, when, trace, week);
       mountTodayTalk({ body, steps: STEPS, person, when, saved,
-        tool: { id: talkTool, reaction: talkReaction,
-          mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : season ? () => saveSeason(season) : saveTool, onOpened,
+        tool: { id: talkTool, reaction: talkReaction, ...(yut ? { words: yutWords(yut) } : {}),
+          mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : dayTool ? () => saveDayTool(dayTool) : saveTool, onOpened,
             restoring: readAction('today', when, null, stampOf(person, person.cal)).tool?.id === talkTool
               && readAction('today', when, null, stampOf(person, person.cal)).tool?.opened === true,
           }),

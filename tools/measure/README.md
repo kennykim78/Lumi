@@ -581,6 +581,8 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0563-lanes-1224b.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0564-season-sound.mjs` | 12/24 merged lane B b27f4ddf (season day tools, sound and vibration setting, both flags off), reversed before 0563 | fixtures/0564-season-sound.json | exact registered blocks | no screen check |
 | `0564-season-sound.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0565-tone-yut.mjs` | 12/24 merged lane C 942dd5cb (tone picker, 42 school answers) and lane B d03f9b49 (tool sounds, yut day tool, flag off), reversed before 0564 | fixtures/0565-tone-yut.json | exact registered blocks | no screen check |
+| `0565-tone-yut.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |

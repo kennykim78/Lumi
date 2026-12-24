@@ -176,10 +176,12 @@ export function readingView(cards, index, options) {
     root.setAttribute('aria-busy','true'); stage.setAttribute('data-phase','tension');
     unlockSound();
     setTimeout(()=>stage.setAttribute('data-phase','turn'),600);
-    if(!reduced)setTimeout(()=>{back.hidden=true; image.hidden=false; effect(SOUND_HZ.card);},800);
+    // Left or skipped before the card turned: no sound on the next screen.
+    const turnSound=()=>{if(root.isConnected!==false)effect(SOUND_HZ.card);};
+    if(!reduced)setTimeout(()=>{back.hidden=true; image.hidden=false; turnSound();},800);
     setTimeout(()=>{
       stage.setAttribute('data-phase','settle');
-      if(reduced){ image.hidden=false; effect(SOUND_HZ.card); setTimeout(()=>{back.hidden=true;},180); }
+      if(reduced){ image.hidden=false; turnSound(); setTimeout(()=>{back.hidden=true;},180); }
     },1000);
     sections.forEach((section,i)=>setTimeout(()=>{section.hidden=false;},1500+[0,400,900,1400][i]));
     setTimeout(()=>{root.setAttribute('aria-busy','false'); next.disabled=false; onReady();},2900);

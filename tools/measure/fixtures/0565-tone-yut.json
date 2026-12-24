@@ -1,0 +1,238 @@
+{
+  "rows": {
+    "content/ko/_talk/project-talk.json": {
+      "before": "6e6cd448d771ef60f0201f0087ea8cc29623658abcc80cca0c84f92567fcb92b",
+      "after": "4c950f204001601e565e7aadbd17ab9aa92cff93053fb2aa0d86531e58aba065",
+      "reverse": [
+        [
+          "  \"result.answer.share.low.6\": \"오늘은 내가 맡은 일을 적어 두고 조원과 한 번 더 확인해 보세요.\",\n  \"result.answer.speak.good.0\": \"오늘은 내 의견을 한 문장으로 말하기 좋은 날이에요.\",\n  \"result.answer.speak.good.1\": \"오늘은 내 생각을 조원에게 먼저 말하기 좋은 날이에요.\",\n  \"result.answer.speak.good.2\": \"오늘은 의견과 그 이유를 함께 말하기 좋은 날이에요.\",\n  \"result.answer.speak.good.3\": \"오늘은 궁금한 점을 조원에게 물어보기 좋은 날이에요.\",\n  \"result.answer.speak.good.4\": \"오늘은 조원의 말을 듣고 내 생각을 덧붙이기 좋은 날이에요.\",\n  \"result.answer.speak.good.5\": \"오늘은 마음에 드는 의견에 찬성한다고 말하기 좋은 날이에요.\",\n  \"result.answer.speak.good.6\": \"오늘은 내가 하고 싶은 일을 조원에게 말하기 좋은 날이에요.\",\n  \"result.answer.speak.low.0\": \"오늘은 의견을 길게 설명하지 말고 짧게 말해 보세요.\",\n  \"result.answer.speak.low.1\": \"오늘은 말하기 전에 하고 싶은 말을 종이에 먼저 적어 보세요.\",\n  \"result.answer.speak.low.2\": \"오늘은 직접 말하기 부담스러우면 조원에게 의견을 글로 보내도 괜찮아요.\",\n  \"result.answer.speak.low.3\": \"오늘은 조원의 말을 끝까지 들은 다음 내 생각을 말해 보세요.\",\n  \"result.answer.speak.low.4\": \"오늘은 여러 명 앞에서 말하기 어려우면 조원 한 명에게 먼저 말해 보세요.\",\n  \"result.answer.speak.low.5\": \"오늘은 의견이 떠오르지 않으면 궁금한 점 하나만 물어봐도 괜찮아요.\",\n  \"result.answer.speak.low.6\": \"오늘은 생각할 시간이 필요하면 조금 뒤에 말하겠다고 해도 괜찮아요.\",\n  \"result.answer.time.good.0\": \"오늘은 조원과 만날 시간을 정하기 좋은 날이에요.\",\n  \"result.answer.time.good.1\": \"오늘은 내가 만날 수 있는 시간을 조원에게 먼저 알려 주기 좋은 날이에요.\",\n  \"result.answer.time.good.2\": \"오늘은 조원에게 언제 시간이 되는지 물어보기 좋은 날이에요.\",\n  \"result.answer.time.good.3\": \"오늘은 혼자 할 수 있는 일부터 시작하기 좋은 날이에요.\",\n  \"result.answer.time.good.4\": \"오늘은 언제까지 무엇을 할지 조원과 함께 정하기 좋은 날이에요.\",\n  \"result.answer.time.good.5\": \"오늘은 조원과 글로 이야기할 시간을 정하기 좋은 날이에요.\",\n  \"result.answer.time.good.6\": \"오늘은 조원과 만나서 할 이야기를 미리 적어 두기 좋은 날이에요.\",\n  \"result.answer.time.low.0\": \"오늘은 모두 모이기 어려우면 시간이 되는 조원끼리 먼저 이야기해 보세요.\",\n  \"result.answer.time.low.1\": \"오늘은 조원과 만나는 시간을 길게 잡지 말고 짧게 정해 보세요.\",\n  \"result.answer.time.low.2\": \"오늘은 시간이 서로 맞지 않으면 혼자 할 수 있는 일부터 해 보세요.\",\n  \"result.answer.time.low.3\": \"오늘은 내가 만날 수 없는 시간을 조원에게 먼저 알려 주세요.\",\n  \"result.answer.time.low.4\": \"오늘은 직접 만나기 어려우면 조원과 글로 이야기해도 괜찮아요.\",\n  \"result.answer.time.low.5\": \"오늘은 내가 만날 수 있는 시간을 두 개만 골라서 조원에게 괜찮은지 물어보세요.\",\n  \"result.answer.time.low.6\": \"오늘은 정한 시간에 맞추기 어려우면 조원에게 미리 말해 보세요.\",\n  \"result.pageTitle\": \"{n}번에서 내려온 길이에요\",\n",
+          "  \"result.answer.share.low.6\": \"오늘은 내가 맡은 일을 적어 두고 조원과 한 번 더 확인해 보세요.\",\n  \"result.pageTitle\": \"{n}번에서 내려온 길이에요\",\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/schoolmate-talk.json": {
+      "before": "fe8936a67f674c4b6c6fc4f18856538ac56426567338a49039b1f69a7fbf8107",
+      "after": "f130c64ab6d4557a8dab3e4c79810c24db9a9352a1bbf79ad8dde0a6948ce90e",
+      "reverse": [
+        [
+          "  \"result.answer.go.low.6\": \"오늘은 말이 잘 나오지 않으면 가볍게 인사만 해도 괜찮아요.\",\n  \"result.answer.wait.good.0\": \"오늘은 서두르지 않고 친구를 기다리기 좋은 날이에요.\",\n  \"result.answer.wait.good.1\": \"오늘은 친구에게 하고 싶은 말을 천천히 생각해 보기 좋은 날이에요.\",\n  \"result.answer.wait.good.2\": \"오늘은 친구를 만나면 가볍게 인사만 하기 좋은 날이에요.\",\n  \"result.answer.wait.good.3\": \"오늘은 친구에게 하고 싶은 말을 글로 적어 보기 좋은 날이에요.\",\n  \"result.answer.wait.good.4\": \"오늘은 친구가 이야기하면 끝까지 들어 주기 좋은 날이에요.\",\n  \"result.answer.wait.good.5\": \"오늘은 친구에게 언제 말을 걸지 미리 정해 두기 좋은 날이에요.\",\n  \"result.answer.wait.good.6\": \"오늘은 내가 좋아하는 일을 하면서 기다리기 좋은 날이에요.\",\n  \"result.answer.wait.low.0\": \"오늘은 먼저 말을 걸지 않아도 괜찮아요. 내일 다시 생각해 보세요.\",\n  \"result.answer.wait.low.1\": \"오늘은 친구와 눈이 마주치면 가볍게 인사만 해도 괜찮아요.\",\n  \"result.answer.wait.low.2\": \"오늘은 친구가 말이 없어도 이유를 혼자 짐작하지 말고 기다려 보세요.\",\n  \"result.answer.wait.low.3\": \"오늘은 하고 싶은 말이 있어도 바로 보내지 않고 글로 적어 두기만 해도 괜찮아요.\",\n  \"result.answer.wait.low.4\": \"오늘은 기다리기 힘들면 가족이나 다른 친구에게 이야기해 보세요.\",\n  \"result.answer.wait.low.5\": \"오늘은 친구 생각이 자꾸 나면 내가 좋아하는 일을 하면서 쉬어 보세요.\",\n  \"result.answer.wait.low.6\": \"오늘은 친구가 먼저 말을 걸면 짧게 대답해도 괜찮아요.\",\n  \"result.pageTitle\": \"쿠키에서 나온 말이에요\",\n",
+          "  \"result.answer.go.low.6\": \"오늘은 말이 잘 나오지 않으면 가볍게 인사만 해도 괜찮아요.\",\n  \"result.pageTitle\": \"쿠키에서 나온 말이에요\",\n"
+        ]
+      ]
+    },
+    "i18n/ko.json": {
+      "before": "7bf290119e9a6f9e3c349ea78eb7f196437961bf47513ce03969b893b49f4634",
+      "after": "1396d7c156032e699d862bb4d64e497fae492e15b5d4dbcc27028442e3350753",
+      "reverse": [
+        [
+          "  },\n  \"yut\": {\n    \"name\": \"윷\",\n    \"act\": \"윷 던지기\",\n    \"label\": \"윷 네 개\",\n    \"labelResult\": \"윷 네 개, {face}\",\n    \"face\": {\n      \"do\": \"도\",\n      \"gae\": \"개\",\n      \"geol\": \"걸\",\n      \"yut\": \"윷\",\n      \"mo\": \"모\"\n    },\n    \"came\": {\n      \"do\": \"「도」가 나왔어요.\",\n      \"gae\": \"「개」가 나왔어요.\",\n      \"geol\": \"「걸」이 나왔어요.\",\n      \"yut\": \"「윷」이 나왔어요.\",\n      \"mo\": \"「모」가 나왔어요.\"\n    },\n    \"ask\": {\n      \"saturday\": \"토요일마다 윷을 던질 수 있어요. 카드를 고르기 전에 써 보세요. 건너뛰어도 괜찮아요.\",\n      \"seol\": \"설 연휴라서 윷을 준비했어요. 카드를 고르기 전에 써 보세요. 건너뛰어도 괜찮아요.\",\n      \"chuseok\": \"추석 연휴라서 윷을 준비했어요. 카드를 고르기 전에 써 보세요. 건너뛰어도 괜찮아요.\"\n    },\n    \"fixedByFortune\": \"윷은 오늘 운에 따라 정해져서, 다시 던져도 같은 모양이 나와요.\",\n    \"fixedByDate\": \"윷은 오늘 날짜로 정해져서, 다시 던져도 같은 모양이 나와요.\",\n    \"try\": \"이렇게 해 보세요.\"\n  },\n  \"season\": {\n",
+          "  },\n  \"season\": {\n"
+        ]
+      ]
+    },
+    "i18n/vi.json": {
+      "before": "13f497a9cd13bbc256356ec0657d9700dafff51daf28f7808b1ab90a8d2db876",
+      "after": "d2ebf57988592e387cf328830042cf0d85d781e4f0ce9bd29c189bcfe528f73e",
+      "reverse": [
+        [
+          "  },\n  \"yut\": {\n    \"name\": \"Yut\",\n    \"act\": \"Ném thẻ yut\",\n    \"label\": \"Bốn thẻ yut\",\n    \"labelResult\": \"Bốn thẻ yut, {face}\",\n    \"face\": {\n      \"do\": \"Do\",\n      \"gae\": \"Gae\",\n      \"geol\": \"Geol\",\n      \"yut\": \"Yut\",\n      \"mo\": \"Mo\"\n    },\n    \"came\": {\n      \"do\": \"Bạn ném được「Do」.\",\n      \"gae\": \"Bạn ném được「Gae」.\",\n      \"geol\": \"Bạn ném được「Geol」.\",\n      \"yut\": \"Bạn ném được「Yut」.\",\n      \"mo\": \"Bạn ném được「Mo」.\"\n    },\n    \"ask\": {\n      \"saturday\": \"Thứ Bảy nào bạn cũng có thể ném thẻ yut. Hãy thử trước khi chọn bài. Bỏ qua cũng được.\",\n      \"seol\": \"Đang là kỳ nghỉ Tết Seollal nên mình chuẩn bị thẻ yut. Hãy thử trước khi chọn bài. Bỏ qua cũng được.\",\n      \"chuseok\": \"Đang là kỳ nghỉ Chuseok nên mình chuẩn bị thẻ yut. Hãy thử trước khi chọn bài. Bỏ qua cũng được.\"\n    },\n    \"fixedByFortune\": \"Hình thẻ được định theo vận hôm nay, nên ném lại vẫn ra như vậy.\",\n    \"fixedByDate\": \"Hình thẻ được định theo ngày hôm nay, nên ném lại vẫn ra như vậy.\",\n    \"try\": \"Bạn thử làm thế này nhé.\"\n  },\n  \"season\": {\n",
+          "  },\n  \"season\": {\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "aa0651d28427c024b7f65b2ed622dd20a4f280193200d5662bdb8455bc53df37",
+      "after": "22ac4be0b2a1c0b8c394577f9d0b6cf851e5cfb6f823ab369c51341b88f387a4",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/seasonTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/yutTool.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/seasonTool.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n"
+        ]
+      ]
+    },
+    "web/flags.js": {
+      "before": "8b503ea69b0b32bb0db4ec023ff00a20ab6c72f7ba264c4f0ee07ef909cdec75",
+      "after": "e4c5af6396686a41316dae07e13d13d4cc4c1474ff03756204bfb603943d2ec4",
+      "reverse": [
+        [
+          "  v2SeasonTool: false,\n  v2Yut: false,\n  v2Sound: false,\n",
+          "  v2SeasonTool: false,\n  v2Sound: false,\n"
+        ]
+      ]
+    },
+    "web/rc41Cards.js": {
+      "before": "bd4bd7577d68d1debcd7f5f0bc85b5ec21494f0da7f67d7483b5282ad5c07732",
+      "after": "3c4540e11e1be12311112c4e563c0c2f150bb60014e1bb1edcc20476c2e7c33c",
+      "reverse": [
+        [
+          "    setTimeout(()=>stage.setAttribute('data-phase','turn'),600);\n    // Left or skipped before the card turned: no sound on the next screen.\n    const turnSound=()=>{if(root.isConnected!==false)effect(SOUND_HZ.card);};\n    if(!reduced)setTimeout(()=>{back.hidden=true; image.hidden=false; turnSound();},800);\n    setTimeout(()=>{\n      stage.setAttribute('data-phase','settle');\n      if(reduced){ image.hidden=false; turnSound(); setTimeout(()=>{back.hidden=true;},180); }\n    },1000);\n",
+          "    setTimeout(()=>stage.setAttribute('data-phase','turn'),600);\n    if(!reduced)setTimeout(()=>{back.hidden=true; image.hidden=false; effect(SOUND_HZ.card);},800);\n    setTimeout(()=>{\n      stage.setAttribute('data-phase','settle');\n      if(reduced){ image.hidden=false; effect(SOUND_HZ.card); setTimeout(()=>{back.hidden=true;},180); }\n    },1000);\n"
+        ]
+      ]
+    },
+    "web/screens/v2-couple-steps.js": {
+      "before": "f2e51fd90f87855aa3c85b8d6e0080cc3c8a4ea5673d2f3d107010c549baf1a3",
+      "after": "d9ed8b4ad09e3c98afbd3f0f11dd0a43aa86fc0ad0794809b386da1a3f8c8261",
+      "reverse": [
+        [
+          "import { flag, v2ArtRun } from '../flags.js';\nimport { SOUND_HZ, effect, unlockSound } from '../sound.js';\nimport { ROOM_HASH } from './v2-room.js';\n",
+          "import { flag, v2ArtRun } from '../flags.js';\nimport { ROOM_HASH } from './v2-room.js';\n"
+        ],
+        [
+          "        keyedRoll = typeof document !== 'undefined' && document.activeElement === roll;\n        unlockSound();\n        const rolledLive = () => { applyRolled(); if (s.isConnected !== false) effect(SOUND_HZ.die); };   // 복원은 소리 0\n        if (flag('v2Art')) {\n          // 저장은 누른 때에 한다 — 연출 중 새로고침·이탈에도 장면이 남고, 늦은 저장이 다른 탭 기록을 덮지 않는다.\n          scene.save({rolled:true}); v2ArtRun(roll,die,'dice',rolledLive); return;\n        }\n        rolledLive();\n        scene.save({ rolled: true });                          // ★ⓑ 장면을 남긴다(같은 키 안 · 0334 §3 B1)\n",
+          "        keyedRoll = typeof document !== 'undefined' && document.activeElement === roll;\n        if (flag('v2Art')) {\n          // 저장은 누른 때에 한다 — 연출 중 새로고침·이탈에도 장면이 남고, 늦은 저장이 다른 탭 기록을 덮지 않는다.\n          scene.save({rolled:true}); v2ArtRun(roll,die,'dice',applyRolled); return;\n        }\n        applyRolled();\n        scene.save({ rolled: true });                          // ★ⓑ 장면을 남긴다(같은 키 안 · 0334 §3 B1)\n"
+        ]
+      ]
+    },
+    "web/screens/v2-friend-talk.js": {
+      "before": "24d081b5deb5b16aee2e460d49529b9990b6834bd505a3d402d811c7ee970445",
+      "after": "271b9a56c9317cc41cffda23d0fa5ba5edcb57cfa9010ca7ea985527652cc4db",
+      "reverse": [
+        [
+          "import { readAction, setScene } from '../actionStore.js';\nimport { SOUND_HZ, effect, unlockSound } from '../sound.js';\nimport { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';\n",
+          "import { readAction, setScene } from '../actionStore.js';\nimport { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';\n"
+        ],
+        [
+          "        // A new throw starts with no die selected.\n        active.appendChild(button(t('v2friendtalk.throw'), () => {\n          unlockSound(); roll(); advance('keep', { keep: null }, 'roll');\n          // Both dice stop with the roll in v2-today.css (800 ms, the second one 90 ms later).\n          setTimeout(() => { if (root.isConnected !== false) effect(SOUND_HZ.die); }, 890);\n        }, 'throw', 'btn btn--primary'));\n      } else if (state.step === 'keep') {\n",
+          "        // A new throw starts with no die selected.\n        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', { keep: null }, 'roll'); }, 'throw', 'btn btn--primary'));\n      } else if (state.step === 'keep') {\n"
+        ]
+      ]
+    },
+    "web/screens/v2-project-talk.js": {
+      "before": "b91b793dbbe310e828997956250ea2a0a73738009841dfba98aa44573233e370",
+      "after": "03539c60a9d8468996721540dff533f6e6187d9b5ceb0c3f9139321aec0a2e76",
+      "reverse": [
+        [
+          "    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${hard}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${hard}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${hard}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n",
+          "    return {\n      answer: unapproved(`result.answer.${hard}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${hard}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n"
+        ]
+      ]
+    },
+    "web/screens/v2-schoolmate-talk.js": {
+      "before": "00aee6bd7de6ada24f09340a49c1c29f53800abd9798845fd21b2c1b44580110",
+      "after": "713611fe767fa1ffede09d743a37224afe5240f81d4a48b32b7420dd22daebad",
+      "reverse": [
+        [
+          "    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n",
+          "    return {\n      answer: unapproved(`result.answer.${answers.go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-steps.js": {
+      "before": "4719e1fcbc13cd70243be23b32cb1887db6802ab2796905b4a938a69f18c77aa",
+      "after": "cfe81de08e0611c1faac5a398b928e9d4d6b60cf69b1a4bab8c16a9a7bdb698d",
+      "reverse": [
+        [
+          "import { seasonToolFor } from '../seasonTool.js';\nimport { YUT, yutDayFor, yutReaction, yutWords } from '../yutTool.js';\n// 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2\n",
+          "import { seasonToolFor } from '../seasonTool.js';\n// 걸음 B — 오늘 면의 걸음 ① + ②(컴프 4a · 4b~4d) · 판정 0275 ■2\n"
+        ],
+        [
+          "  if (typeof signal !== 'string') throw new Error(`v2-today-steps: pack key missing '${FLOW_BY_BRANCH[branch]}'`);\n  const self = stampOf(person, person.cal);\n  const saved = readAction('today', when, null, self);\n  // A yut day shows yut, shaped by the date; every other day keeps the die.\n  const yutDay = flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;\n  const reaction = yutDay ? yutReaction({ when, day: yutDay, band: null, flow: signal })\n    : { instrument: 'dice', branch, signal, interp: signal, band: null };\n  const id = reaction.instrument;\n  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  mountTodayTalk({ body, steps: [], person, when, saved,\n    tool: { id, reaction, ...(yutDay ? { words: yutWords(reaction) } : {}),\n      mount: (host, onOpened) => buildTodayTool({ host, instrument: id, reaction, saveTool, onOpened,\n        restoring: readAction('today', when, null, self).tool?.id === id\n          && readAction('today', when, null, self).tool?.opened === true }),\n    },\n",
+          "  if (typeof signal !== 'string') throw new Error(`v2-today-steps: pack key missing '${FLOW_BY_BRANCH[branch]}'`);\n  const reaction = { instrument: 'dice', branch, signal, interp: signal, band: null };\n  const self = stampOf(person, person.cal);\n  const saved = readAction('today', when, null, self);\n  const saveTool = () => setScene('today', when, { tool: { id: 'dice', opened: true, birthless: reaction } }, null, self);\n  mountTodayTalk({ body, steps: [], person, when, saved,\n    tool: { id: 'dice', reaction,\n      mount: (host, onOpened) => buildTodayTool({ host, instrument: 'dice', reaction, saveTool, onOpened,\n        restoring: readAction('today', when, null, self).tool?.opened === true }),\n    },\n"
+        ],
+        [
+          "    };\n    const saveDayTool = id => {\n      try { setScene('today', when, { tool: { id, opened: true } }, null, stampOf(person, person.cal)); } catch { /* Storage may be unavailable. */ }\n",
+          "    };\n    const saveSeason = id => {\n      try { setScene('today', when, { tool: { id, opened: true } }, null, stampOf(person, person.cal)); } catch { /* Storage may be unavailable. */ }\n"
+        ],
+        [
+          "    const season = !kept && toolReaction.band && flag('v2SeasonTool') === true ? seasonToolFor(when, getCountry()) : null;\n    // Yut also shows without the day's fortune, shaped by the date.\n    const yutDay = !kept && flag('v2Yut') === true ? yutDayFor(when, getCountry()) : null;\n    const yut = yutDay ? yutReaction({ when, day: yutDay, band: toolReaction.band, interp: toolReaction.interp,\n      flow: pack[FLOW_BY_BRANCH[toolReaction.branch]] }) : kept?.instrument === YUT ? kept : null;\n    const dayTool = yut ? YUT : season;\n    const talkTool = dayTool || (kept ? 'dice' : texts.instrument);\n    const talkReaction = yut || (season ? { instrument: season, band: toolReaction.band, interp: toolReaction.interp } : kept || toolReaction);\n    const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);\n",
+          "    const season = !kept && toolReaction.band && flag('v2SeasonTool') === true ? seasonToolFor(when, getCountry()) : null;\n    const talkTool = season || (kept ? 'dice' : texts.instrument);\n    const talkReaction = season ? { instrument: season, band: toolReaction.band, interp: toolReaction.interp } : kept || toolReaction;\n    const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);\n"
+        ],
+        [
+          "      mountTodayTalk({ body, steps: STEPS, person, when, saved,\n        tool: { id: talkTool, reaction: talkReaction, ...(yut ? { words: yutWords(yut) } : {}),\n          mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : dayTool ? () => saveDayTool(dayTool) : saveTool, onOpened,\n            restoring: readAction('today', when, null, stampOf(person, person.cal)).tool?.id === talkTool\n",
+          "      mountTodayTalk({ body, steps: STEPS, person, when, saved,\n        tool: { id: talkTool, reaction: talkReaction,\n          mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : season ? () => saveSeason(season) : saveTool, onOpened,\n            restoring: readAction('today', when, null, stampOf(person, person.cal)).tool?.id === talkTool\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "b890ae57693d54913ef69c2b2054fb4d155cd289e53ed305243680e998ad7e68",
+      "after": "7189e26aa0ee428adaf8ad588c91afb82756c2c546546588e387cf47d7529dd2",
+      "reverse": [
+        [
+          "      if (name === 'answer' && todayToolOpened(record(), tool?.id)) {\n        const toolLine = line(tool.words?.line() || (birthless\n          ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`\n          : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) })), 'v2-talk__tool-line');\n        toolLine.setAttribute('data-block', 'tool'); result.appendChild(toolLine);\n",
+          "      if (name === 'answer' && todayToolOpened(record(), tool?.id)) {\n        const toolLine = line(birthless\n          ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`\n          : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) }), 'v2-talk__tool-line');\n        toolLine.setAttribute('data-block', 'tool'); result.appendChild(toolLine);\n"
+        ],
+        [
+          "  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n  function toolReply(reaction) {\n    if (tool.words) return tool.words.reply(birthless, copy);\n    if (birthless) {\n",
+          "  }\n  function toolAsk() { return birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n  function toolReply(reaction) {\n    if (birthless) {\n"
+        ]
+      ]
+    },
+    "web/talkFrame.js": {
+      "before": "a2678be382165100a2689be777dc6cfb501b72b64b3ff35b5ab158a012dcdc5d",
+      "after": "733f885e104320f7cfe13af32b9bde75346bcf431585132614cf8e4f04e1a117",
+      "reverse": [
+        [
+          "  const root = text('', 'talk', 'section'); root.setAttribute('data-talk-play', play.id);\n  if (play.plainLast) root.setAttribute('data-talk-plain', '');\n  const style = document.createElement('style'); style.textContent = TALK_STYLES; root.appendChild(style);\n",
+          "  const root = text('', 'talk', 'section'); root.setAttribute('data-talk-play', play.id);\n  const style = document.createElement('style'); style.textContent = TALK_STYLES; root.appendChild(style);\n"
+        ],
+        [
+          "  function toneChoice(fill, answerBox) {\n    act.appendChild(text(frame.toneQuestion, 't-body talk__tonelab', 'h3'));\n    const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);\n",
+          "  function toneChoice(fill, answerBox) {\n    act.appendChild(text(frame.toneQuestion, 't-body', 'h3'));\n    const tones = text('', 'talk__tones', 'div'); tones.setAttribute('role', 'group'); tones.setAttribute('aria-label', frame.toneQuestion);\n"
+        ]
+      ]
+    },
+    "web/todayTool.js": {
+      "before": "1f75c49e86cbb077992e5371dcd606fe98b565792e926b542152638fc18b289d",
+      "after": "95a09f9e965e786f09b39b15799627f0866637ffffa416fa7fedd61b0cbe9ad9",
+      "reverse": [
+        [
+          "import { SOUND_HZ, effect, unlockSound } from './sound.js';\nimport { YUT, YUT_ACTION_MS, showYut, yutScene } from './yutTool.js';\n\n",
+          "import { SOUND_HZ, effect, unlockSound } from './sound.js';\n\n"
+        ],
+        [
+          "  if (SEASON_TOOLS.includes(id)) return t(`season.name.${id}`);\n  if (id === YUT) return t('yut.name');\n  if (!TOOL_NAME_KEYS[id]) throw new TypeError(`Unknown today tool: ${id}`);\n",
+          "  if (SEASON_TOOLS.includes(id)) return t(`season.name.${id}`);\n  if (!TOOL_NAME_KEYS[id]) throw new TypeError(`Unknown today tool: ${id}`);\n"
+        ],
+        [
+          "const TOOL_ACTION_KEYS = Object.freeze({\n  bowl: 'season.act.bowl', moon: 'season.act.moon', yut: 'yut.act',\n  pendulum: 'v2steps.rc41.toolAction.pendulum', crystal: 'v2steps.rc41.toolAction.crystal', almanac: 'v2steps.rc41.toolAction.almanac',\n",
+          "const TOOL_ACTION_KEYS = Object.freeze({\n  bowl: 'season.act.bowl', moon: 'season.act.moon',\n  pendulum: 'v2steps.rc41.toolAction.pendulum', crystal: 'v2steps.rc41.toolAction.crystal', almanac: 'v2steps.rc41.toolAction.almanac',\n"
+        ],
+        [
+          "    const isSeason = SEASON_TOOLS.includes(instrument);\n    const isYut = instrument === YUT;\n    const die = isDice ? diceShape() : null;\n    const shapeNow = isDice ? die.die : isSeason ? seasonScene(instrument) : isYut ? yutScene() : toolShape(instrument, 'idle');\n    const surface = document.createElement('button');\n    surface.type = 'button'; surface.className = 'rc41-tool-surface';\n    surface.setAttribute('aria-label', isSeason ? todayToolName(instrument)\n      : t(isDice ? 'v2steps.rc41.dieLabel' : isYut ? 'yut.label' : TOOL_ACTION_KEYS[instrument]));\n    surface.setAttribute('data-drag', isDice ? 'true' : 'false');\n",
+          "    const isSeason = SEASON_TOOLS.includes(instrument);\n    const die = isDice ? diceShape() : null;\n    const shapeNow = isDice ? die.die : isSeason ? seasonScene(instrument) : toolShape(instrument, 'idle');\n    const surface = document.createElement('button');\n    surface.type = 'button'; surface.className = 'rc41-tool-surface';\n    surface.setAttribute('aria-label', isSeason ? todayToolName(instrument) : t(isDice ? 'v2steps.rc41.dieLabel' : TOOL_ACTION_KEYS[instrument]));\n    surface.setAttribute('data-drag', isDice ? 'true' : 'false');\n"
+        ],
+        [
+          "      if (isSeason) shapeNow.setAttribute('data-phase', 'end');\n      else if (isYut) {\n        showYut(shapeNow, r.face, 'end');\n        surface.setAttribute('aria-label', rc41Text('yut.labelResult', { face: r.signal }));\n      } else if (!isDice && surface.parentNode === host) host.removeChild(surface);\n      surface.disabled = true;\n",
+          "      if (isSeason) shapeNow.setAttribute('data-phase', 'end');\n      else if (!isDice && surface.parentNode === host) host.removeChild(surface);\n      surface.disabled = true;\n"
+        ],
+        [
+          "      saveTool();\n      // Pressed means used (saved above), so Skip goes off for the rest of the animation.\n      const pass = Array.from(host.children ?? []).find(node => node.className?.includes('v2-talk__skip-tool'));\n      if (pass) pass.disabled = true;\n      if (isSeason || isYut) {\n        toolBusy = true; act.disabled = true; surface.disabled = true;\n        surface.setAttribute('aria-busy', 'true');\n        if (isYut) showYut(shapeNow, reaction.face, 'go');\n        else shapeNow.setAttribute('data-phase', 'go');\n        setTimeout(() => { revealTool(false, true); }, isYut ? YUT_ACTION_MS : SEASON_ACTION_MS);\n        return;\n",
+          "      saveTool();\n      if (isSeason) {\n        toolBusy = true; act.disabled = true; surface.disabled = true;\n        surface.setAttribute('aria-busy', 'true'); shapeNow.setAttribute('data-phase', 'go');\n        setTimeout(() => { revealTool(false, true); }, SEASON_ACTION_MS);\n        return;\n"
+        ],
+        [
+          "      unlockSound(); // still inside the press\n      setTimeout(() => { revealTool(false, true); if (host.isConnected !== false) effect(SOUND_HZ.die); }, 1000);\n    };\n",
+          "      unlockSound(); // still inside the press\n      setTimeout(() => { revealTool(false, true); effect(SOUND_HZ.die); }, 1000);\n    };\n"
+        ]
+      ]
+    },
+    "web/ui/talkQuestions.js": {
+      "before": "1cdbced10f3066b8028708723f18ee049bc5b0fc2c79e9115763a60fcb75789f",
+      "after": "2bc24fff52d0bd0a03c833ff5dc389fcbc4c5be2a298e67962a8637302416221",
+      "reverse": [
+        [
+          ".talk__note { font-size:13px; color:var(--color-text-secondary); }\n.talk .talk__plain { margin:0; text-align:center; font-size:16px; font-weight:700; }\n/* 결정·집중 tone picker (approved page 1): small grey centred question, three pills, the chosen one filled. */\n.talk[data-talk-plain] .talk__tonelab { margin:0; text-align:center; font-size:13px; font-weight:400; color:var(--color-text-muted); }\n.talk[data-talk-plain] .talk__tones { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-inline:-10px; }\n.talk[data-talk-plain] .talk__tones .talk__choice { border-radius:28px; font-size:13px; }\n.talk[data-talk-plain] .talk__tones .talk__choice[aria-pressed=\"true\"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }\n.talk[data-talk-plain] .talk__tones .talk__choice[aria-pressed=\"true\"]:not(:focus-visible) { outline:0; }\n.talk__ring { display:grid; place-items:center; width:112px; aspect-ratio:1; margin:0 auto; border-radius:50%; background:conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-surface-alt) 0); }\n",
+          ".talk__note { font-size:13px; color:var(--color-text-secondary); }\n.talk .talk__plain { margin:0; text-align:center; font-weight:700; }\n.talk__ring { display:grid; place-items:center; width:112px; aspect-ratio:1; margin:0 auto; border-radius:50%; background:conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-surface-alt) 0); }\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "9777c97fe1b30c243032fdcace1eef24c304dbd21a62bd6d85839a58755a40ed",
+      "after": "137358647f6cb66019dd6d0c9266f849b2494ea6b9161b0a0acdacc6ff9baac6",
+      "reverse": [
+        [
+          "      \"/result.answer.share\": \"sentence\",\n      \"/result.answer.speak.good.0\": \"sentence\",\n      \"/result.answer.speak.good.1\": \"sentence\",\n      \"/result.answer.speak.good.2\": \"sentence\",\n      \"/result.answer.speak.good.3\": \"sentence\",\n      \"/result.answer.speak.good.4\": \"sentence\",\n      \"/result.answer.speak.good.5\": \"sentence\",\n      \"/result.answer.speak.good.6\": \"sentence\",\n      \"/result.answer.speak.low.0\": \"sentence\",\n      \"/result.answer.speak.low.1\": \"sentence\",\n      \"/result.answer.speak.low.2\": \"sentence\",\n      \"/result.answer.speak.low.3\": \"sentence\",\n      \"/result.answer.speak.low.4\": \"sentence\",\n      \"/result.answer.speak.low.5\": \"sentence\",\n      \"/result.answer.speak.low.6\": \"sentence\",\n      \"/result.answer.time.good.0\": \"sentence\",\n      \"/result.answer.time.good.1\": \"sentence\",\n      \"/result.answer.time.good.2\": \"sentence\",\n      \"/result.answer.time.good.3\": \"sentence\",\n      \"/result.answer.time.good.4\": \"sentence\",\n      \"/result.answer.time.good.5\": \"sentence\",\n      \"/result.answer.time.good.6\": \"sentence\",\n      \"/result.answer.time.low.0\": \"sentence\",\n      \"/result.answer.time.low.1\": \"sentence\",\n      \"/result.answer.time.low.2\": \"sentence\",\n      \"/result.answer.time.low.3\": \"sentence\",\n      \"/result.answer.time.low.4\": \"sentence\",\n      \"/result.answer.time.low.5\": \"sentence\",\n      \"/result.answer.time.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
+          "      \"/result.answer.share\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
+        ],
+        [
+          "      \"/result.answer.go\": \"sentence\",\n      \"/result.answer.wait.good.0\": \"sentence\",\n      \"/result.answer.wait.good.1\": \"sentence\",\n      \"/result.answer.wait.good.2\": \"sentence\",\n      \"/result.answer.wait.good.3\": \"sentence\",\n      \"/result.answer.wait.good.4\": \"sentence\",\n      \"/result.answer.wait.good.5\": \"sentence\",\n      \"/result.answer.wait.good.6\": \"sentence\",\n      \"/result.answer.wait.low.0\": \"sentence\",\n      \"/result.answer.wait.low.1\": \"sentence\",\n      \"/result.answer.wait.low.2\": \"sentence\",\n      \"/result.answer.wait.low.3\": \"sentence\",\n      \"/result.answer.wait.low.4\": \"sentence\",\n      \"/result.answer.wait.low.5\": \"sentence\",\n      \"/result.answer.wait.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
+          "      \"/result.answer.go\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
+        ],
+        [
+          "      \"/season/act/moon\": \"label\",\n      \"/yut/name\": \"label\",\n      \"/yut/act\": \"label\",\n      \"/yut/label\": \"label\",\n      \"/yut/labelResult\": \"label\",\n      \"/yut/face/do\": \"label\",\n      \"/yut/face/gae\": \"label\",\n      \"/yut/face/geol\": \"label\",\n      \"/yut/face/yut\": \"label\",\n      \"/yut/face/mo\": \"label\",\n      \"/yut/came/do\": \"sentence\",\n      \"/yut/came/gae\": \"sentence\",\n      \"/yut/came/geol\": \"sentence\",\n      \"/yut/came/yut\": \"sentence\",\n      \"/yut/came/mo\": \"sentence\",\n      \"/yut/ask/saturday\": \"sentence\",\n      \"/yut/ask/seol\": \"sentence\",\n      \"/yut/ask/chuseok\": \"sentence\",\n      \"/yut/fixedByFortune\": \"sentence\",\n      \"/yut/fixedByDate\": \"sentence\",\n      \"/yut/try\": \"sentence\",\n      \"/settings/selfBirth\": \"label\",\n",
+          "      \"/season/act/moon\": \"label\",\n      \"/settings/selfBirth\": \"label\",\n"
+        ]
+      ]
+    }
+  }
+}

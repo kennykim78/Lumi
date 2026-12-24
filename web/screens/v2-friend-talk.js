@@ -7,6 +7,7 @@ import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/parti
 import { elementWheel, givingArrows, needCells, nineCells, starCells, stepStair, valueBars } from '../ui/charts.js';
 import { animateCharts } from '../ui/chartMotion.js';
 import { readAction, setScene } from '../actionStore.js';
+import { SOUND_HZ, effect, unlockSound } from '../sound.js';
 import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';
 import { identities } from '../pairGroupResult.js';
 import { axisDirection } from '../signal.js';
@@ -570,7 +571,11 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
         for (let i = 0; i < 2; i++) { const cell = text('', 'v2-friend-talk__die v2-friend-talk__idle', 'div'); cell.appendChild(waiting(pips(0), i)); idle.appendChild(cell); }
         active.appendChild(idle);
         // A new throw starts with no die selected.
-        active.appendChild(button(t('v2friendtalk.throw'), () => { roll(); advance('keep', { keep: null }, 'roll'); }, 'throw', 'btn btn--primary'));
+        active.appendChild(button(t('v2friendtalk.throw'), () => {
+          unlockSound(); roll(); advance('keep', { keep: null }, 'roll');
+          // Both dice stop with the roll in v2-today.css (800 ms, the second one 90 ms later).
+          setTimeout(() => { if (root.isConnected !== false) effect(SOUND_HZ.die); }, 890);
+        }, 'throw', 'btn btn--primary'));
       } else if (state.step === 'keep') {
         const dice = text('', 'v2-friend-talk__dice', 'div'); dice.setAttribute('role', 'group'); dice.setAttribute('aria-label', t('v2friendtalk.keep'));
         state.dice.forEach((face, index) => {

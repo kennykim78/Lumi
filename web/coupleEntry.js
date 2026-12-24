@@ -6,6 +6,7 @@ import { coupleDiceShape } from './screens/v2-shapes.js';
 import { focusStepHeading } from './screens/v2-skeleton-bits.js';
 import { ensureEntryStyles, entryHero } from './entryScreen.js';
 import { flag } from './flags.js';
+import { SOUND_HZ, effect, unlockSound } from './sound.js';
 import { resultPanel } from './screens/v2-today-steps.js';
 import { listPeople } from './savedPeople.js';
 import { callNameOf, trimName } from './callName.js';
@@ -252,6 +253,7 @@ function diceEntry({ face = null, onContinue }) {
     if (rolled) return;
     rolled = true;
     die.replaceChildren(coupleDiceShape('acted'));
+    unlockSound(); if (die.isConnected !== false) effect(SOUND_HZ.die);
     die.setAttribute('aria-pressed', 'true');
     for (const button of cards.children) button.disabled = false;
   });
