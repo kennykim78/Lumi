@@ -202,6 +202,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['work-days.json', '/day.week.one', 'length', page1],
     ['work-days.json', '/day.week.many', 'length', page1],
     ['today-talk.json', '/chart.week.say', 'length', drawn],
+    ['today-talk.json', '/chart.week.say.care', 'length', 'Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html; read first when the to-do tag says so (2026-12-24-todo-tags.html)'],
     ['coworker-talk.json', '/question.rel', 'metaphor', stage6],
     ['decide-talk.json', '/chart.week.say', 'length', week],
     ['focus-talk.json', '/chart.week.say', 'length', week],
