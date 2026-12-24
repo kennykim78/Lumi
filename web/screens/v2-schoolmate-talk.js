@@ -6,7 +6,8 @@
 //   shared, chartPack: see web/schoolResult.js
 // Result sentences in pack that are not approved yet, each left out while missing: result.answer.<way>,
 // result.pageTitle, result.unchanged, result.todoTitle, result.todoTag, result.todo.<way>,
-// result.methodTitle, result.method.<way>, result.methodMore.
+// result.methodTitle.<way>, result.method.<way>, result.methodMore,
+// result.caption.<cookie> (under the top picture).
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
@@ -41,6 +42,7 @@ const STYLES = `${ART_ROCK}
 .talk-ck__say { display:flex; align-items:flex-end; gap:10px; }
 .talk-ck__say .talk-ck { flex:0 0 66px; width:66px; margin:0; }
 .talk .talk-ck__say p { flex:1; min-width:0; padding:14px; border-radius:18px 18px 18px 4px; background:var(--situation-work); font-size:17px; font-weight:600; line-height:1.45; }
+.talk .talk-ck__cap { margin-top:6px; text-align:center; font-weight:600; }
 .talk .talk__block .talk-ck__copy { width:100%; min-height:48px; padding:10px 16px; border:1px solid var(--color-border); border-radius:28px; background:var(--color-surface); font-weight:500; }
 @media (prefers-reduced-motion:no-preference) {
   [data-talk-play="schoolmate"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
@@ -152,11 +154,15 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
   }
 
   /** The result's top picture: the cracked cookie. */
-  function cracked() {
+  function cracked(n) {
     const art = text('', 'talk-ck__result', 'div');
     art.setAttribute('role', 'img'); art.setAttribute('aria-label', copy('result.art'));
     art.appendChild(rocking(cookie(true, true)));
-    return art;
+    const caption = unapproved(`result.caption.${n}`);
+    if (!caption) return art;
+    const top = text('', '', 'div');
+    top.append(art, text(caption, 'talk-ck__cap'));
+    return top;
   }
 
   // Result sentences not approved yet are absent from the pack: read them only when present.
@@ -171,11 +177,11 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
       await copyToClipboard(line); // a failed copy is silent: the note stays on screen
     }, 'copyNote', 'talk-ck__copy');
     return {
-      answer: unapproved(`result.answer.${answers.go}`),
+      answer: unapproved(`result.answer.${answers.go}`), upbeat: true,
       page: { title: unapproved('result.pageTitle'), parts: [say, keep] },
       unchanged: unapproved('result.unchanged'),
       todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },
-      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },
+      method: { title: unapproved(`result.methodTitle.${answers.go}`), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },
     };
   }
 

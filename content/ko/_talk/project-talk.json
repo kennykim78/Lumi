@@ -50,5 +50,17 @@
   "tool.skip": "번호를 대신 골라 주세요.",
   "tool.walking": "{n}번에서 내려가고 있어요.",
   "tool.done": "「{job}」에 닿았어요.",
-  "result.art": "사다리에서 {n}번을 골랐어요."
+  "result.art": "사다리에서 {n}번을 골랐어요.",
+  "result.answer.share": "오늘은 내가 맡을 일을 하나로 정하기 좋은 날이에요.",
+  "result.pageTitle": "{n}번에서 내려온 길이에요",
+  "result.page.mid.2": "그림이 있으면 듣는 사람이 내용을 알아보기 쉬워요.",
+  "result.unchanged": "오늘 고른 번호는 오늘 하루 바뀌지 않아요. 내일 다시 고를 수 있어요.",
+  "result.todoTitle": "조원에게 보낼 수 있는 말이에요.",
+  "result.todoTag": "시작하기",
+  "result.todo.mid.2": "「내가 그림을 찾아서 넣어 볼게.」",
+  "result.copy": "이 말을 복사할게요.",
+  "result.methodTitle": "이미 맡은 사람이 있다면 이렇게 해 보세요.",
+  "result.method": "다른 사람이 이미 맡았다면 그 일을 도와도 괜찮아요.",
+  "result.worryTitle": "어려운 점에 대해 한마디 드려요.",
+  "result.worry.share": "할 일을 나누기 어렵다고 하셨어요. 한 번에 다 나누지 말고 오늘 할 일부터 나누어 보세요."
 }

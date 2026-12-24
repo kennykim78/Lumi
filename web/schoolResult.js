@@ -11,8 +11,10 @@
 //   root.appendChild(style with textContent = schoolStyles(play.id));
 //   shared    = content/ko/_talk/school-result.json
 //   chartPack = content/ko/_talk/today-talk.json (chart titles and sentences already in the app)
-//   own       = { answer, page: { title, parts: [Node] }, unchanged,
-//                 todo: { title, tag, job }, method: { title, lines: [string] } }
+//   own       = { answer, upbeat, page: { title, parts: [Node] }, unchanged,
+//                 todo: { title, tag, job, extra: Node }, method: { title, lines: [string] },
+//                 worry: { title, line } }   // worry: a second card in the fold
+// upbeat: the answer calls today a good day, so it is left out on a caution day.
 // Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys
 // that override chartPack (chart.<id>.title, why.<basis>) and star.say {name}{sign}{element},
 // zodiac.say {name}{animal}.
@@ -20,6 +22,7 @@ import { judgeToday } from '../engine/judge.js';
 import { resultBasis } from './resultBasis.js';
 import { todayChartData, chartSentence } from './todayTalk.js';
 import { t } from './i18nClient.js';
+import { getSelfName } from './identity.js';
 import { v2ArtImage, V2_ART_ANIMALS } from './flags.js';
 import { text } from './ui/talkQuestions.js';
 import { valueBars, dayColumns, elementWheel, nineCells, starCells } from './ui/charts.js';
@@ -125,11 +128,14 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
 
   const face = bagFace(data?.day?.value);
   const answer = [drawn('school-bag', bagSvg(face, words[`bag.${face}`]))];
-  if (own.answer) answer.push(text(own.answer, 'school-big'));
-  blocks.push({ k: 'answer', title: own.answer ? words['answer.title'] : '', parts: answer });
+  const said0 = own.upbeat && face === 'caution' ? '' : own.answer;
+  if (said0) answer.push(text(said0, 'school-big'));
+  blocks.push({ k: 'answer', title: said0 ? words['answer.title'] : '', parts: answer });
 
   if (data) {
-    const name = person.nickname || person.name;
+    // The chat's person carries no name: read the saved one (local only). 'skip' means none was given.
+    const saved = getSelfName();
+    const name = person.nickname || person.name || (saved !== 'skip' && saved) || '';
     // The month-and-year bars stand in the basis place under their own title.
     const titleId = data.basis === 'monthYear' ? 'span' : data.basis;
     const title = word(`chart.${titleId}.title`);
@@ -172,15 +178,16 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
 
   const rest = [];
   if (own.todo?.job) {
-    const { title, tag, job } = own.todo;
-    rest.push(box('school-todo', ...[title && text(title, '', 'h3'), tag && text(tag, 'school-tag'), text(job, 't-body')].filter(Boolean)));
+    const { title, tag, job, extra } = own.todo;
+    rest.push(box('school-todo', ...[title && text(title, '', 'h3'), tag && text(tag, 'school-tag'), text(job, 't-body'), extra].filter(Boolean)));
   }
   const lines = (own.method?.lines ?? []).filter(Boolean);
   const more = word('fold.more');
-  if (lines.length && more) {
+  const cards = [[own.method?.title, lines], [own.worry?.title, [own.worry?.line].filter(Boolean)]].filter(([, body]) => body.length);
+  if (cards.length && more) {
     const fold = text('', 'school-fold', 'details');
     fold.append(text(more, '', 'summary'),
-      box('school-card', ...[own.method.title && text(own.method.title, '', 'h3'), ...lines.map(paragraph)].filter(Boolean)));
+      ...cards.map(([title, body]) => box('school-card', ...[title && text(title, '', 'h3'), ...body.map(paragraph)].filter(Boolean))));
     rest.push(fold);
   }
   // One block, so the to-do and the fold stay together wherever the tone places the to-do.
@@ -216,6 +223,7 @@ ${block('why')} b { color:var(--color-text); }
 ${at} .school-todo > .t-body { font-size:17px; font-weight:700; line-height:1.45; }
 ${block('todo')} { padding:0; border:0; background:none; gap:12px; }
 ${at} .school-todo, ${at} .school-card { display:flex; flex-direction:column; gap:8px; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
+${at} .school-card + .school-card { margin-top:12px; }
 ${at} .school-todo { border-color:var(--token-mid-border); background:var(--token-mid-bg); }
 ${at} .school-tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); font-size:13px; font-weight:700; color:var(--v2-accent-ink); }
 ${at} .school-fold summary { display:flex; align-items:center; min-height:44px; font-weight:700; color:var(--color-primary); cursor:pointer; }
