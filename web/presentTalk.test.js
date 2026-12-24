@@ -229,6 +229,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],
     ['friend-result.json', '/star.air', 'metaphor', air],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
+    ['today-talk.json', '/auto.done', 'length', 'Kenny 12/24 ~14:30 approved the 17 today lines as written; APPROVED_DESIGNS, yeonalanec/REPORT section 12/24 15:1x'],
     ['schoolmate-talk.json', '/result.methodMore', 'length', 'Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1'],
     ...page2.flatMap(([file, rule, keys]) => keys.map(key => [file, key, rule, page2Source])),
     ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),
