@@ -63,6 +63,7 @@ export const TALK_STYLES = `
 .talk .talk__block[data-talk-block="answer"] p:first-of-type { font-size:19px; line-height:29px; font-weight:600; }
 .talk__block[data-talk-block="todo"] { background:var(--color-surface-sunken); }
 .talk__note { font-size:13px; color:var(--color-text-secondary); }
+.talk .talk__plain { margin:0; text-align:center; font-weight:700; }
 .talk__ring { display:grid; place-items:center; width:112px; aspect-ratio:1; margin:0 auto; border-radius:50%; background:conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-surface-alt) 0); }
 .talk__ring span { display:grid; place-items:center; width:92px; aspect-ratio:1; border-radius:50%; background:var(--color-surface); font-size:32px; font-weight:300; font-variant-numeric:tabular-nums; }
 .talk__bars { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; font-size:14px; font-variant-numeric:tabular-nums; }

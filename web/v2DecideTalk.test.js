@@ -126,6 +126,8 @@ test('a tone changes the last line only; no block moves and the fold stays last'
   for (const tone of ['gentle', 'short', 'honest', 'gentle']) {
     if (tone !== 'gentle') press(root, `tone-${tone}`);
     assert.deepEqual(order(root), drawn, tone);
+    const last = find(root, 'data-talk-result')[0].children.find(node => node.className === 'talk__last');
+    assert.deepEqual(last.children.map(node => node.className), ['talk__plain'], 'plain centred line, no bubble');
   }
 });
 
