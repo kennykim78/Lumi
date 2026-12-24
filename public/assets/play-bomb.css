@@ -120,7 +120,8 @@
 }
 
 /* Every picture reacts to its moment. */
-.play-root .slide { transform-box: fill-box; animation: play-look 1.3s ease-in-out infinite; }
+.play-root .slide { transform-box: fill-box; animation: play-bomb-slide 1.3s ease-in-out infinite; }
+@keyframes play-bomb-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
 .play-root .bm-intro > svg { transform-origin: 50% 60%; animation: play-bomb-throb 2.6s ease-in-out infinite; }
 .play-root .bm-spicy > svg { animation: play-nudge 6s ease-in-out infinite; }
 .play-root .bm-boom .eye { animation: play-bomb-shut 2.8s ease-in-out infinite; }

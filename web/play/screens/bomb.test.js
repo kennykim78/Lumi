@@ -429,6 +429,12 @@ test('the words pass the copy rules; no words in the module; styles use tokens o
   }
 });
 
+test('frames 27 and 28: the arrow slides as drawn (-2px to 5px), not with the glance of the eyes', () => {
+  const css = read('../../../public/assets/play-bomb.css');
+  assert.match(css, /\.play-root \.slide \{[^}]*animation: play-bomb-slide 1\.3s ease-in-out infinite;/);
+  assert.ok(css.includes('@keyframes play-bomb-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }'));
+});
+
 test('long nicknames: the header tag and the bars cut with an ellipsis, narrow phones get fewer columns', t => {
   const s = open(t, { count: 4 });
   begin(s);
