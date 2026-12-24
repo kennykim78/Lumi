@@ -5305,6 +5305,12 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   #app .join-form [data-role="birth"] { font-size: var(--type-h2-size) !important; }
 }
 
+/* 200% zoom on a small phone (180-200px): the date example fits, the friend-mode switch stays in its card. */
+@media (max-width: 220px) {
+  #app .join-form [data-role="birth"]::placeholder { font-size: var(--type-body-size); }
+  #app .room-waiting [role="switch"] { flex-wrap: wrap; justify-content: flex-end; padding-inline: var(--space-sm) !important; }
+}
+
 /* 그림의 작은 움직임(Kenny 12/22 · 본 = 모임 놀이 시안의 눈 깜박임·두리번·흔들림·폴짝·숨기).
    그림은 모두 --mascot-* 색 이름으로 그려져 있어 마크업을 고치지 않고 색 이름으로 눈·몸을 고른다.
    눈 = 잉크색 동그라미(달은 이미 감은 눈이라 꾸벅임). 움직임 줄이기 설정과 무관(Kenny 12/24). */
