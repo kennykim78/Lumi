@@ -116,6 +116,8 @@
   --situation-party: #F9E8D6; /* 🍺 모임 — 피치 앰버(들뜬 온기) */
   --situation-date:  #F8E3EA; /* ❤️ 소개팅 — 로즈 핑크(설렘) */
   --situation-work:  #E5E8F1; /* 💼 회사 — 슬레이트 블루그레이(집중) */
+  --party-ink: #8A5A34; /* 모임 방 머리의 인원 수(mock-group 167·168) · 값은 play-tokens.css 와 같다. */
+  --wood: #E9C99A;      /* 모임 방 불꽃 속(mock-group 168). 놀이 시트 없이도 필요하다 · 값은 play-tokens.css 와 같다. */
 
   /* 상황 보조색 — 카드/컴포넌트 경계·배경 변형 (컴프 V6-R3) */
   --situation-bond-surface: #D6E4CE; /* 세이지 보조 배경 */

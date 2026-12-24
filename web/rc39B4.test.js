@@ -195,7 +195,8 @@ test('B4-2 공통 로스터: 원래 이름 폴백·ID 호스트·0명·긴 이�
       for (const sample of result.samples) {
         assert.deepEqual(sample.measurements[0], sample.measurements[1]); assert.deepEqual(sample.measurements[0], sample.measurements[2]);
         assert.ok(sample.measurements[0].every(row => row.height >= 48 && row.ellipsis === 'ellipsis'));
-        assert.equal(sample.countColor, 'rgb(43, 42, 40)'); assert.equal(sample.badgeColor, sample.countColor);
+        // Head count = --party-ink (approved frames 167/168, 2026-12-22_mock-group.html `.tag`); the host badge keeps the text colour.
+        assert.equal(sample.countColor, 'rgb(138, 90, 52)'); assert.equal(sample.badgeColor, 'rgb(43, 42, 40)');
         assert.ok(sample.text.includes(d.party.rosterCount.replace('{count}', '3')));
         assert.doesNotMatch(sample.html, /1997|1990|LEAK|<img\b/i);
         assert.match(sample.html, /&lt;img src=x onerror=this\.dataset\.xss=1&gt;/);

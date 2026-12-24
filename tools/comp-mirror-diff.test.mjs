@@ -41,7 +41,7 @@ test('B4: 6b 로스터 두 앵커만 신 정본으로 대체 — 나머지 선�
     onlyLive: ['background:#FBFAF7', 'font-size:13px', 'color:#6E6A63',
       'background:#F9E8D6', 'padding:15px 18px', 'gap:12px', 'width:32px', 'height:32px', 'display:inline-block',
       'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],
-    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:var(--wood)'],
+    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:#E9C99A'], // --wood is in tokens.css now, so it resolves (mock-group 168)
   });
   const old = anchors.map(({ supersededBy, src, ...a }) => a);
   assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 31); // the 14 above + 17 of the old roster
