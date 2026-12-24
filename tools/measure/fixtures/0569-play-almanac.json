@@ -2259,6 +2259,20 @@
           "    btn.textContent = savedLabel;\n    if (typeof onSave === 'function') onSave(select.value);\n  });\n"
         ]
       ]
+    },
+    "web/boardEvent.js": {
+      "before": "b46d90f5f2b8fa163df8a4adaa293bff6a165728a4476a9e7e3c13d1b6fc6b56",
+      "after": "ddabb6a1263d354bd0d009dc439b7422d2cb810fea5ad8d578202022f011b2b4",
+      "reverse": [
+        [
+          "import { aggregateVerdict } from '../engine/aggregate.js';\nimport { toast } from './ui/feedback/toast.js';\n\n",
+          "import { aggregateVerdict } from '../engine/aggregate.js';\n\n"
+        ],
+        [
+          "    const result = typeof ctx.onSave === 'function' ? ctx.onSave() : undefined;\n    if (result === 'failed') {   // not stored: say so and let the player press again\n      save.disabled = false;\n      saveHelp.hidden = false;\n      toast(t('error.generic'));\n      return;\n    }\n    settle(result === 'full' ? 'full' : 'kept');\n",
+          "    const result = typeof ctx.onSave === 'function' ? ctx.onSave() : undefined;\n    settle(result === 'full' ? 'full' : 'kept');\n"
+        ]
+      ]
     }
   }
 }
