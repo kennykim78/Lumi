@@ -3,6 +3,7 @@ import { mountTalk } from '../talkFrame.js';
 import { WANT, OFTEN, PICKS, cardsOf, loverPackReady, loverSet, loverDeck, autoPick, loverModel, loverDay, loverWeek } from '../loverTalk.js';
 import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
 import { cardBack, cardImage } from '../rc41Cards.js';
+import { SOUND_HZ, effect, unlockSound } from '../sound.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { stampOf } from '../selfStamp.js';
 import { t } from '../i18nClient.js';
@@ -215,6 +216,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
         slot.textContent = ''; slot.appendChild(flip);
         flip.disabled = i === 1;
         function open() {
+          unlockSound(); effect(SOUND_HZ.card);
           if (i) { onPick(chosen.join('-')); return; }
           const n = chosen[0];
           slot.textContent = ''; slot.setAttribute('data-open', 'true'); slot.appendChild(image(n));

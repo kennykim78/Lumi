@@ -8,6 +8,7 @@
 // result.pageTitle, result.unchanged, result.todoTitle, result.todoTag, result.todo.<way>,
 // result.methodTitle.<way>, result.method.<way>, result.methodMore,
 // result.caption.<cookie> (under the top picture).
+import { buzz } from '../sound.js';
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting, lowDay } from '../dayGreeting.js';
 import { dayIndex } from '../../engine/element.js';
@@ -134,7 +135,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
       async function crack() {
         if (big.disabled) return;
         big.disabled = true; swing.className = '';
-        if (!calm()) globalThis.navigator?.vibrate?.(30);
+        if (!calm()) buzz(30);
         drawing.setAttribute('data-open', '');
         await wait(300);
         const paper = text(note(n), 'talk-ck__note'); paper.setAttribute('data-new', ''); open.appendChild(paper);
