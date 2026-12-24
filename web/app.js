@@ -8898,7 +8898,7 @@ function bleedV2Face(node) {
  * ⛔도구를 여기서 안 고른다 — `planStore.readPlan()` 이 **한 자리에서** 정한다(10장 §7-2).
  * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.
  */
-/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to settings (entry) and home. */
+/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to the birth form (#/birth) and home. */
 function renderBirthGate() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('flow.birthGateTitle')));
