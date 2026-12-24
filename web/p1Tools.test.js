@@ -176,6 +176,20 @@ test('under the answer another tool can be chosen, and it is the one kept', asyn
   assert.ok(answer.includes(toolLine.textContent));
 });
 
+test('the result screen says the crystal ball word in its sentence', async ctx => {
+  await env();
+  const root = await open(person, days.crystal);
+  await PICKS.crystal(root);
+  const word = all(root, 'p1-word')[0].textContent;
+  await use(ctx, root);
+  button(root, pack.see).click();
+  all(root, 'v2-talk__skip')[0].click();
+  await settle();
+  const toolLine = talk(root).find(node => node.getAttribute?.('data-block') === 'tool');
+  assert.ok(toolLine.textContent.startsWith(`「${word}」`));
+  assert.ok(toolLine.textContent.endsWith(' 낱말이 보여요.'));
+});
+
 test('leaving past the tool saves nothing', async () => {
   await env();
   const when = days.coin;

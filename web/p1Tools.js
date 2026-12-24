@@ -560,7 +560,11 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
     words: {
       ask: () => words.say,
       // The line on the result screen is the tool's own answer.
-      line: () => stored()?.answer || null,
+      line: () => {
+        const answer = stored()?.answer;
+        // The crystal ball's answer is one word, so it is said in the sentence that showed it.
+        return answer && id === 'crystal' ? fill(words.seen, { word: answer, quoted: j('quoted', answer) }) : answer || null;
+      },
     },
     talk: {
       opened: () => stored() !== null,
