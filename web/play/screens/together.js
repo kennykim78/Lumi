@@ -343,7 +343,9 @@ export function openTogether({ shell, pack, words, parts, players, order = null,
         const box = add(el('section', 'box'), add(el('h4'), drawn('span', '', prop('decide', { width: 42, height: 32 })), el('span', '', t('sum.how'))));
         const total = votes(state);
         const all = Math.max(1, state.finalists.reduce((sum, i) => sum + total[i], 0));
-        const bars = el('div', 'bars bars--wide');
+        // The name column of the mockup holds about two short lines; anything longer takes the large-text layout.
+        const long = [out.winner, out.loser].some(i => cardName(state.cards[i]).length > 12);
+        const bars = el('div', long ? 'bars bars--wide bars--long' : 'bars bars--wide');
         for (const i of [out.winner, out.loser]) {
           const fill = el('i');
           fill.setAttribute('style', `--w:${Math.round((total[i] / all) * 100)}%`);

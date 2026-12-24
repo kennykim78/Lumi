@@ -244,6 +244,8 @@ svg {
   margin-top: calc(-1 * var(--space-2xl));
   margin-inline: calc(-1 * var(--space-xl));
 }
+/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */
+.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }
 
 /* 세로 스택(기본 흐름). */
 .stack {
