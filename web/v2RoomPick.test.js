@@ -38,7 +38,7 @@ const roomOf = (me, them, extra = {}) => ({ id: 'r1', kind: 'pair', hostId: 'h',
 
 /** 가짜 서버 + 대역 묶음 — 요청 기록 · 폴러 시작/멈춤 수 · 타이머 큐. */
 function rig({ me = false, them = false, enabled = true, room, meId = 'h', pickImpl, fetchImpl } = {}) {
-  const log = { picks: [], gets: 0, started: 0, stopped: 0, goneCalls: 0, net: [] };
+  const log = { picks: [], gets: 0, started: 0, stopped: 0, goneCalls: 0, net: [], lost: [] };
   const server = { h: me, g: them };
   const members = () => [{ id: 'h', picked: server.h }, { id: 'g', picked: server.g }];
   let pollFn = null;
@@ -55,6 +55,7 @@ function rig({ me = false, them = false, enabled = true, room, meId = 'h', pickI
     },
     onGone: () => { log.goneCalls += 1; },
     onNet: (n) => log.net.push(n),
+    onPickLost: (lost) => log.lost.push(lost),
     timer: {
       set: (f, ms) => { timers.push({ f, ms, live: true }); return timers.length; },
       clear: (id) => { if (timers[id - 1]) timers[id - 1].live = false; },
@@ -476,4 +477,34 @@ test('CL10c db_error 로 답한 pick 도 다시 보낸다(재전송 답이 db_er
   assert.equal(await count([{ error: 'db_error' }, { error: 'db_error' }, { roomId: 'r1' }]), 3);
   assert.equal(await count([{ error: 'db_error' }]), 1 + PICK_RETRY_MAX);
   assert.equal(await count([{ error: 'unknown_action' }]), 1);
+});
+
+test('CL10d 다시 보내기까지 다 실패하면 알린다 · 누르면 다시 보낸다 · 닿으면 걷는다 · 그새 사라진 방은 사라짐', async () => {
+  const flush = () => new Promise((done) => setImmediate(done));
+  const drain = async (r) => { for (let n = 0; n < 10; n += 1) { r.runTimers(); await flush(); } };
+  resetRevealMemory();
+  let calls = 0;
+  let answer = { error: 'db_error' };
+  const r = rig({ pickImpl: async () => { calls += 1; return answer; } });
+  await r.gate.markPicked();
+  await drain(r);
+  assert.deepEqual(r.log.lost, [true], '다 실패했는데 알리지 않았다');
+  r.gate.resendPick();
+  await flush();
+  assert.equal(calls, 2 + PICK_RETRY_MAX);
+  assert.deepEqual(r.log.lost, [true, false, true], '누른 뒤 또 실패했는데 다시 알리지 않았다');
+  answer = { roomId: 'r1' };
+  r.gate.resendPick();
+  await flush();
+  assert.deepEqual(r.log.lost, [true, false, true, false]);
+  r.gate.resendPick();
+  await flush();
+  assert.equal(calls, 3 + PICK_RETRY_MAX, '닿은 뒤에도 또 보냈다');
+
+  resetRevealMemory();
+  let n = 0;
+  const gone = rig({ pickImpl: async () => { n += 1; if (n === 1) throw new Error('network_error'); return { error: 'room_expired' }; } });
+  await gone.gate.markPicked();
+  await drain(gone);
+  assert.equal(gone.log.goneCalls, 1, '다시 보낼 때 방이 없다는 답을 삼켰다');
 });

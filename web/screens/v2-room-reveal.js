@@ -35,7 +35,7 @@ export function resetRevealMemory() { openedMemory.clear(); }
  *   pick:(body:{roomId:string, memberId:string})=>Promise<object>,
  *   fetchRoom:(roomId:string)=>Promise<object>,
  *   poll:(fn:Function, opts:object)=>{stop:()=>void},
- *   onGone?:()=>void, onNet?:(failCount:number)=>void,
+ *   onGone?:()=>void, onNet?:(failCount:number)=>void, onPickLost?:(lost:boolean)=>void,
  *   timer?:{set:Function, clear:Function}
  * }} deps
  */
@@ -43,7 +43,8 @@ export function createRevealGate(deps) {
   const { roomId, meId, enabled = false, pick, fetchRoom, poll } = deps;
   const onGone = typeof deps.onGone === 'function' ? deps.onGone : () => {};
   const onNet = typeof deps.onNet === 'function' ? deps.onNet : () => {};
-  const timer = deps.timer || { set: (f, ms) => setTimeout(f, ms), clear: (id) => clearTimeout(id) };
+  const onPickLost = typeof deps.onPickLost === 'function' ? deps.onPickLost : () => {};
+  const timer = deps.timer ||{ set: (f, ms) => setTimeout(f, ms), clear: (id) => clearTimeout(id) };
   const memoryKey = `${roomId}|${meId}`;
 
   /* 방 꼴의 복사본 — 호출부 객체를 건드리지 않는다. picked 키가 없으면 복사본에도 없다(키 부재 = unknown). */
@@ -80,15 +81,23 @@ export function createRevealGate(deps) {
   const clearTimer = () => { if (timerId !== null) { timer.clear(timerId); timerId = null; } };
   const gone = () => { stopPoll(); clearTimer(); counting = false; if (!disposed) onGone(); };
   const clearRetry = () => { if (retryId !== null) { timer.clear(retryId); retryId = null; } };
-  /* 망 실패는 서버가 비트를 모른다는 뜻이 아니다 — 안 닿으면 상대가 계속 기다린다. 뒤에서 다시 보낸다(이 화면은 안 기다린다). */
+  /* 망 실패는 서버가 비트를 모른다는 뜻이 아니다 — 안 닿으면 상대가 계속 기다린다. 뒤에서 다시 보낸다(이 화면은 안 기다린다).
+     다 실패하면 알린다(onPickLost) — 안 알리면 고른 사람은 전해진 줄 안다. */
+  let lost = false;
+  const setLost = (v) => { if (lost !== v) { lost = v; onPickLost(v); } };
+  const send = (left) => {
+    Promise.resolve()
+      .then(() => pick({ roomId, memberId: meId }))
+      .then((res) => {
+        if (disposed) return;
+        if (res && ROOM_GONE.has(res.error)) gone();
+        else if (res && res.error === 'db_error') resend(left - 1);
+      }, () => resend(left - 1));
+  };
   const resend = (left) => {
-    if (disposed || left <= 0) return;
-    retryId = timer.set(() => {
-      retryId = null;
-      Promise.resolve()
-        .then(() => pick({ roomId, memberId: meId }))
-        .then((res) => { if (res && res.error === 'db_error') resend(left - 1); }, () => resend(left - 1));
-    }, REVEAL_POLL_MS);
+    if (disposed) return;
+    if (left <= 0) { setLost(true); return; }
+    retryId = timer.set(() => { retryId = null; send(left); }, REVEAL_POLL_MS);
   };
   const setOpened = () => { opened = true; openedMemory.add(memoryKey); };
 
@@ -208,6 +217,13 @@ export function createRevealGate(deps) {
 
     /** 연결 배너 「다시 시도」 — 돌고 있는 대기 폴러를 지금 한 번 읽게 한다(폴러가 poke 를 들고 있을 때만). */
     poke() { if (handle && typeof handle.poke === 'function') handle.poke(); },
+
+    /** 「다 실패」 알림의 「다시 시도」 — 한 번 더 보낸다. 또 실패하면 다시 알린다. */
+    resendPick() {
+      if (disposed || !lost) return;
+      setLost(false);
+      send(1);
+    },
 
     /** 화면 이탈 · 방 이동 — 폴러 · 타이머 · 구독을 전부 놓는다(누수 0). */
     dispose() {
