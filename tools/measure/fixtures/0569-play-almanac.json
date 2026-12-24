@@ -1742,9 +1742,19 @@
         ]
       ]
     },
+    "web/pairGroupResult.js": {
+      "before": "022299697e1e97dc588dfaabdaccafdc9d03b6f10fd4f05442afe7f6827b2c20",
+      "after": "646aaff38983def17c36d8e67f1c8bc3b9b3b712c8ed27ae9b37b6b3a57354d4",
+      "reverse": [
+        [
+          "  // Retain the old result classes/texts for disclosure and the existing share contract.\n  for (const child of Array.from(card.children)) {\n    // The \"do\" card below prints this interpretation; showing it here too repeats the sentence.\n    if (final?.interp && /v2-step__interp/.test(child.className)) child.hidden = true;\n    why.appendChild(child);\n  }\n  card.className += ' v2-relationship-result v2-pair-result';\n",
+          "  // Retain the old result classes/texts for disclosure and the existing share contract.\n  for (const child of Array.from(card.children)) why.appendChild(child);\n  card.className += ' v2-relationship-result v2-pair-result';\n"
+        ]
+      ]
+    },
     "web/app.js": {
       "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "adcdefbc0829b6c78832afb81117afcbb60d3e6a7d1b2357129af39a90b0c0b9",
+      "after": "15eea4bd3098655a4df85a37392c10f320e78940d0feca7c37cfdd9dad276141",
       "reverse": [
         [
           " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n",
@@ -1765,6 +1775,18 @@
         [
           "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { backTo('#/'); };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n",
           "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { location.hash = '#/'; };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n"
+        ],
+        [
+          "  }).catch(() => ({ error: 'network' }));\n\n  // No room to wait in (not made, or gone): say why, offer a new room and the way back to the form.\n  const showRoomFail = (message) => {\n    const note = el('p', 'form-note', message);\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n",
+          "  }).catch(() => ({ error: 'network' }));\n\n  if (isError(res) || !res || !res.roomId || !res.code) {\n    const note = el('p', 'form-note');\n    note.textContent =\n      isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n"
+        ],
+        [
+          "    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n    retry.focus();\n  };\n\n  if (isError(res) || !res || !res.roomId || !res.code) {\n    showRoomFail(isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed'));\n    return;\n  }\n",
+          "    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n    retry.focus();\n    return;\n  }\n"
+        ],
+        [
+          "    intervalMs: POLL_INTERVAL_MS,\n    onUpdate: (room) => {\n      if (isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired')) {\n        handle.stop();\n        showRoomFail(t('v2room.gone'));\n        return;\n      }\n      if (!room || isError(room) || !Array.isArray(room.members)) return;\n      if (room.members.length >= MIN_BOARD_MEMBERS) {\n",
+          "    intervalMs: POLL_INTERVAL_MS,\n    onUpdate: (room) => {\n      if (!room || isError(room) || !Array.isArray(room.members)) return;\n      if (room.members.length >= MIN_BOARD_MEMBERS) {\n"
         ],
         [
           "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          backTo('#/');\n        },\n        onEditInfo: () => {\n",
@@ -1801,6 +1823,10 @@
         [
           "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { backTo('#/party'); } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n",
           "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n"
+        ],
+        [
+          "    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 \"다음에 또\".\n    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.\n    // 방장은 hostId 로 찾는다(목록 순서는 1초 단위라 방장이 첫 줄이 아닐 수 있다). 맞는 사람이 없으면 첫 줄.\n    const reconveneHost = latestRoom.members?.find((m) => m && m.id === latestRoom.hostId) || latestRoom.members?.[0];\n    if (reconveneHost && reconveneHost.birth) {\n      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));\n      reconveneBtn.type = 'button';\n      reconveneBtn.addEventListener('click', () =>\n        shareReconveneCard(peopleFromRaw([reconveneHost])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n      );\n      children.push(reconveneBtn);\n",
+          "    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 \"다음에 또\".\n    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.\n    const hostFirst = latestRoom.members && latestRoom.members[0];\n    if (hostFirst && hostFirst.birth) {\n      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));\n      reconveneBtn.type = 'button';\n      reconveneBtn.addEventListener('click', () =>\n        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n      );\n      children.push(reconveneBtn);\n"
         ],
         [
           "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { backTo('#/people'); },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n",
@@ -1892,13 +1918,13 @@
         ]
       ]
     },
-    "web/pairGroupResult.js": {
-      "before": "022299697e1e97dc588dfaabdaccafdc9d03b6f10fd4f05442afe7f6827b2c20",
-      "after": "646aaff38983def17c36d8e67f1c8bc3b9b3b712c8ed27ae9b37b6b3a57354d4",
+    "web/roomClient.js": {
+      "before": "218c8bb09145e893002c29477a5f1f0f9644179178b846bc99762f8b6f317139",
+      "after": "56a70e8621c1268ad69984f2e15b1d2b5128d40decdc9b3722b8f8ec5afd4cb9",
       "reverse": [
         [
-          "  // Retain the old result classes/texts for disclosure and the existing share contract.\n  for (const child of Array.from(card.children)) {\n    // The \"do\" card below prints this interpretation; showing it here too repeats the sentence.\n    if (final?.interp && /v2-step__interp/.test(child.className)) child.hidden = true;\n    why.appendChild(child);\n  }\n  card.className += ' v2-relationship-result v2-pair-result';\n",
-          "  // Retain the old result classes/texts for disclosure and the existing share contract.\n  for (const child of Array.from(card.children)) why.appendChild(child);\n  card.className += ' v2-relationship-result v2-pair-result';\n"
+          "export function getRoom(roomId) {\n  return get('get', { roomId }).then(keepSeenOrder);\n}\n\n/* 서버 순서는 created_at(1초)이고 동점 규칙이 없어 폴링 사이에 두 사람이 자리를 바꿀 수 있다.\n * 게임 자리·로스터 색은 순서를 따르므로, 이 화면이 먼저 본 순서를 지키고 새 사람은 뒤에 붙인다. */\nconst seenOrder = new Map(); // room id → member ids, in the order first seen\n\nfunction keepSeenOrder(room) {\n  if (!room?.id || !Array.isArray(room.members)) return room;\n  const seen = seenOrder.get(room.id) ?? [];\n  for (const m of room.members) if (m?.id && !seen.includes(m.id)) seen.push(m.id);\n  seenOrder.set(room.id, seen);\n  const at = (m) => { const i = seen.indexOf(m?.id); return i < 0 ? seen.length : i; };\n  return { ...room, members: [...room.members].sort((a, b) => at(a) - at(b)) };\n}\n",
+          "export function getRoom(roomId) {\n  return get('get', { roomId });\n}\n"
         ]
       ]
     }
