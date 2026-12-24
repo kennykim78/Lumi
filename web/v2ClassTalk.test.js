@@ -67,6 +67,29 @@ test('with the school words and the chart pack the page leads to the result', as
   assert.ok(words(root).includes(pack['line.1']));
 });
 
+test('the result follows the worry, the listen or write answer and the page; a skipped answer means listening', async t => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  for (const care of ['turn', 'sleepy', 'hard']) {
+    for (const way of ['listen', 'write', 'skip']) {
+      for (const part of [0, 1, 2]) {
+        installEnv(); document.createElement = tag => new Node(tag); document.createElementNS = (_, tag) => new Node(tag);
+        _resetMemory();
+        const root = mountClassTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+        press(root, care, way, `part-${part}`);
+        await settle(2300, t);
+        press(root, 'meaning');
+        const seen = words(root), name = `${care} ${way} ${part}`;
+        for (const key of [`result.answer.${care}`, `result.page.${part}`, `result.todo.${care}`, 'result.todoTag',
+          `result.method.${care}.${way === 'write' ? 'write' : 'listen'}`]) assert.ok(seen.includes(raw[key]), `${name} ${key}`);
+        assert.ok(!seen.includes(raw[`result.method.${care}.${way === 'write' ? 'listen' : 'write'}`]), name);
+        assert.equal(seen.includes(raw['result.methodMore.sleepy']), care === 'sleepy', name);
+      }
+    }
+  }
+});
+
 test('two questions, the back of the book, then the page stays; without the result words it ends there', async t => {
   await env(); const root = mount();
   press(root, 'sleepy', 'write');

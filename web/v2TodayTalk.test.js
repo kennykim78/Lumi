@@ -1,5 +1,5 @@
 // Real handlers and storage with a mini DOM. Layout is tested separately in Chromium when available.
-import { CARD_TODO_TAGS } from './todayTalk.js';
+import { CARD_TODO_TAGS, talkRules } from './todayTalk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -322,6 +322,19 @@ test('result tone controls change only the last line, never order, fold, cards o
     assert.deepEqual(Object.keys(values()),Object.keys(before),tone);
     assert.equal(attr(talk(root),'data-tone',tone).getAttribute('aria-pressed'),'true');
   }
+});
+
+test('a fold opened on the result stays open through a tone tap',async ctx=>{
+  await env(); const root=await mount(); ctx.mock.timers.enable({apis:['setTimeout']}); questions(root); finish(root,ctx);
+  const fold=()=>one(talk(root),'v2-talk__fold');
+  fold().open=true;
+  attr(talk(root),'data-tone','short').click();
+  assert.equal(fold().open,true);
+});
+
+test('without a birth date the tones keep one order and fold nothing',()=>{
+  const daily={noScore:true,timeline:[]}, models=['gentle','honest','short'].map(tone=>talkRules({tone},daily));
+  for(const model of models) { assert.equal(model.noScore,true); assert.deepEqual(model.order,models[0].order); assert.deepEqual([...model.folded],[]); }
 });
 
 test('answers never reach analytics or any network payload during full flow and tone changes',async ctx=>{

@@ -1,0 +1,182 @@
+{
+  "rows": {
+    "content/ko/_talk/class-talk.json": {
+      "before": "63bf9b91a178ac155735264fe8a1bcec57bfc342c4ab50911dab68eab67e7600",
+      "after": "56fa3c99985781a81f597cf4816c53b1524097fcb1be6af3db5dd4359dffa166",
+      "reverse": [
+        [
+          "  \"asked\": \"오늘 수업이 신경 쓰여요.\",\n  \"opening.good\": \"오늘 전체 점수는 좋은 편이에요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.good.w2\": \"오늘은 전체 점수가 좋은 편으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.good.w3\": \"오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.mid\": \"오늘 전체 점수는 보통이에요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.mid.w2\": \"오늘은 전체 점수가 보통으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.mid.w3\": \"오늘 하루의 점수를 보니 전체로는 보통이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.caution\": \"오늘 전체 점수는 낮은 편이에요. 부담을 줄일 방법을 함께 살펴볼게요.\",\n  \"opening.caution.w2\": \"오늘은 전체 점수가 낮은 편으로 나왔어요. 부담을 덜 수 있는 방법을 같이 찾아봐요.\",\n  \"opening.caution.w3\": \"오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.\",\n  \"question.care\": \"오늘 수업에서 가장 신경 쓰이는 게 뭐예요?\",\n",
+          "  \"asked\": \"오늘 수업이 신경 쓰여요.\",\n  \"opening.good\": \"오늘 전체 점수는 좋은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.good.w2\": \"오늘은 전체 점수가 좋은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.good.w3\": \"오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.mid\": \"오늘 전체 점수는 보통이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.mid.w2\": \"오늘은 전체 점수가 보통으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.mid.w3\": \"오늘 하루의 점수를 보니 전체로는 보통이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.caution\": \"오늘 전체 점수는 낮은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 부담을 줄일 방법을 함께 살펴볼게요.\",\n  \"opening.caution.w2\": \"오늘은 전체 점수가 낮은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 부담을 덜 수 있는 방법을 같이 찾아봐요.\",\n  \"opening.caution.w3\": \"오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.\",\n  \"question.care\": \"오늘 수업에서 가장 신경 쓰이는 게 뭐예요?\",\n"
+        ],
+        [
+          "  \"result.art\": \"책 {part} 표시를 골랐어요.\",\n  \"result.answer.turn\": \"오늘 발표는 첫 문장만 정해 두면 시작하기 쉬워요.\",\n  \"result.answer.sleepy\": \"오늘 수업은 할 일을 하나 정해 두면 깨어 있기 쉬워요.\",\n  \"result.answer.hard\": \"오늘 수업은 모르는 것을 하나만 찾아도 충분해요.\",\n  \"result.pageTitle\": \"펼친 쪽에 밑줄 친 문장이에요\",\n  \"result.page.0\": \"모르는 낱말이 나오면 밑에 점 하나만 찍어 두세요. 수업이 끝난 다음 찾아봐도 괜찮아요.\",\n  \"result.page.1\": \"선생님이 두 번 말한 내용은 중요할 수 있어요. 한 줄로 짧게 적어 보세요.\",\n  \"result.page.2\": \"수업이 끝나기 전에 궁금한 것 하나를 적어 보세요. 바로 묻기 어려우면 나중에 찾아봐도 괜찮아요.\",\n  \"result.unchanged\": \"오늘 펼친 쪽은 오늘 하루 바뀌지 않아요. 내일 다시 펼칠 수 있어요.\",\n",
+          "  \"result.art\": \"책 {part} 표시를 골랐어요.\",\n  \"result.answer.sleepy\": \"오늘 수업은 할 일을 하나 정해 두면 깨어 있기 쉬워요.\",\n  \"result.pageTitle\": \"펼친 쪽에 밑줄 친 문장이에요\",\n  \"result.page.1\": \"선생님이 두 번 말한 내용은 중요할 수 있어요. 한 줄로 짧게 적어 보세요.\",\n  \"result.unchanged\": \"오늘 펼친 쪽은 오늘 하루 바뀌지 않아요. 내일 다시 펼칠 수 있어요.\",\n"
+        ],
+        [
+          "  \"result.todoTag\": \"시작하기\",\n  \"result.todo.turn\": \"내 차례가 오기 전에 첫 문장을 공책에 적어 보세요.\",\n  \"result.todo.sleepy\": \"수업이 시작되면 오늘 날짜와 제목을 먼저 적어 보세요.\",\n  \"result.todo.hard\": \"모르는 낱말 하나에 표시해 보세요.\",\n  \"result.methodTitle\": \"오늘 수업에서 써 볼 방법이에요.\",\n  \"result.method.turn.listen\": \"내 차례가 오기 전에 앞사람의 말을 들으면서 순서를 확인해 보세요. 첫 문장만 마음속으로 말해 두면 시작하기 쉬워요.\",\n  \"result.method.turn.write\": \"말할 내용을 낱말 세 개로 적어 두세요. 말이 막히면 적어 둔 낱말을 보면 돼요.\",\n  \"result.method.sleepy.listen\": \"허리를 펴고 앉아서 선생님이 묻는 말에 마음속으로 대답해 보세요.\",\n  \"result.method.sleepy.write\": \"들리는 낱말을 하나씩 적어 보세요. 손을 움직이면 잠을 깨는 데 도움이 될 수 있어요.\",\n  \"result.method.hard.listen\": \"모두 알아들으려고 하지 말고 예를 들어 설명하는 부분을 집중해서 들어 보세요.\",\n  \"result.method.hard.write\": \"아는 것과 모르는 것을 공책 양쪽에 나누어 적어 보세요.\",\n  \"result.methodMore.sleepy\": \"잠이 계속 모자라면 오늘은 일찍 자는 편이 좋아요.\"\n",
+          "  \"result.todoTag\": \"시작하기\",\n  \"result.todo.sleepy\": \"수업이 시작되면 오늘 날짜와 제목을 먼저 적어 보세요.\",\n  \"result.methodTitle\": \"오늘 수업에서 써 볼 방법이에요.\",\n  \"result.method.sleepy\": \"들리는 낱말을 하나씩 적어 보세요. 손을 움직이면 잠을 깨는 데 도움이 될 수 있어요.\",\n  \"result.methodMore.sleepy\": \"잠이 계속 모자라면 오늘은 일찍 자는 편이 좋아요.\"\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/project-talk.json": {
+      "before": "4c950f204001601e565e7aadbd17ab9aa92cff93053fb2aa0d86531e58aba065",
+      "after": "5c859fb8a65e7136ea590ffdb50a46aaa1c8530179980cfefc635cd65a594940",
+      "reverse": [
+        [
+          "  \"asked\": \"조별 과제가 있어요.\",\n  \"opening.good\": \"오늘 전체 점수는 좋은 편이에요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.good.w2\": \"오늘은 전체 점수가 좋은 편으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.good.w3\": \"오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.mid\": \"오늘 전체 점수는 보통이에요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.mid.w2\": \"오늘은 전체 점수가 보통으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.mid.w3\": \"오늘 하루의 점수를 보니 전체로는 보통이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.caution\": \"오늘 전체 점수는 낮은 편이에요. 부담을 줄일 방법을 함께 살펴볼게요.\",\n  \"opening.caution.w2\": \"오늘은 전체 점수가 낮은 편으로 나왔어요. 부담을 덜 수 있는 방법을 같이 찾아봐요.\",\n  \"opening.caution.w3\": \"오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.\",\n  \"question.stage\": \"조별 과제는 사람이 여럿이라 더 어렵죠. 지금 어느 단계예요?\",\n",
+          "  \"asked\": \"조별 과제가 있어요.\",\n  \"opening.good\": \"오늘 전체 점수는 좋은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.good.w2\": \"오늘은 전체 점수가 좋은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.good.w3\": \"오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.mid\": \"오늘 전체 점수는 보통이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.mid.w2\": \"오늘은 전체 점수가 보통으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.mid.w3\": \"오늘 하루의 점수를 보니 전체로는 보통이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.caution\": \"오늘 전체 점수는 낮은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 부담을 줄일 방법을 함께 살펴볼게요.\",\n  \"opening.caution.w2\": \"오늘은 전체 점수가 낮은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 부담을 덜 수 있는 방법을 같이 찾아봐요.\",\n  \"opening.caution.w3\": \"오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.\",\n  \"question.stage\": \"조별 과제는 사람이 여럿이라 더 어렵죠. 지금 어느 단계예요?\",\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/schoolmate-talk.json": {
+      "before": "f130c64ab6d4557a8dab3e4c79810c24db9a9352a1bbf79ad8dde0a6948ce90e",
+      "after": "3695c597024f088afcffc14095eebf3c6ddaf0ca8e44eabb0d9966e80c3c5824",
+      "reverse": [
+        [
+          "  \"asked\": \"학교 친구가 신경 쓰여요.\",\n  \"opening.good\": \"오늘 전체 점수는 좋은 편이에요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.good.w2\": \"오늘은 전체 점수가 좋은 편으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.good.w3\": \"오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.mid\": \"오늘 전체 점수는 보통이에요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.mid.w2\": \"오늘은 전체 점수가 보통으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.mid.w3\": \"오늘 하루의 점수를 보니 전체로는 보통이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.caution\": \"오늘 전체 점수는 낮은 편이에요. 부담을 줄일 방법을 함께 살펴볼게요.\",\n  \"opening.caution.w2\": \"오늘은 전체 점수가 낮은 편으로 나왔어요. 부담을 덜 수 있는 방법을 같이 찾아봐요.\",\n  \"opening.caution.w3\": \"오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.\",\n  \"question.dist\": \"학교 친구 일로 마음이 쓰이나요? 그 친구와 요즘 얼마나 가까운지 알려 주세요.\",\n",
+          "  \"asked\": \"학교 친구가 신경 쓰여요.\",\n  \"opening.good\": \"오늘 전체 점수는 좋은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.good.w2\": \"오늘은 전체 점수가 좋은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.good.w3\": \"오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.mid\": \"오늘 전체 점수는 보통이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 마음에 걸리는 일을 함께 살펴볼게요.\",\n  \"opening.mid.w2\": \"오늘은 전체 점수가 보통으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 신경 쓰이는 일이 있다면 같이 살펴봐요.\",\n  \"opening.mid.w3\": \"오늘 하루의 점수를 보니 전체로는 보통이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.\",\n  \"opening.caution\": \"오늘 전체 점수는 낮은 편이고, 시간대 중에서는 {slot} 점수가 가장 높아요. 부담을 줄일 방법을 함께 살펴볼게요.\",\n  \"opening.caution.w2\": \"오늘은 전체 점수가 낮은 편으로 나왔어요. 하루 중에는 {slot} 점수가 가장 높아요. 부담을 덜 수 있는 방법을 같이 찾아봐요.\",\n  \"opening.caution.w3\": \"오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 가장 점수가 높은 때는 {slot} 시간이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.\",\n  \"question.dist\": \"학교 친구 일로 마음이 쓰이나요? 그 친구와 요즘 얼마나 가까운지 알려 주세요.\",\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "dd34bcc0f98309fd128e409d02cdba7be0ac2bc21c22139e706b4bdf2a1b0dbc",
+      "after": "581eec176623622137d8cdda9329497fff60965b6c5753d74346dc46c97310b8",
+      "reverse": [
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n      \"/result.page.0\": \"sentence\",\n      \"/result.page.1\": \"sentence\",\n      \"/result.page.2\": \"sentence\",\n      \"/result.unchanged\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n      \"/result.page.1\": \"sentence\",\n      \"/result.unchanged\": \"sentence\",\n"
+        ],
+        [
+          "      \"/result.todoTag\": \"label\",\n      \"/result.todo.turn\": \"sentence\",\n      \"/result.todo.sleepy\": \"sentence\",\n      \"/result.todo.hard\": \"sentence\",\n      \"/result.methodTitle\": \"sentence\",\n      \"/result.method.turn.listen\": \"sentence\",\n      \"/result.method.turn.write\": \"sentence\",\n      \"/result.method.sleepy.listen\": \"sentence\",\n      \"/result.method.sleepy.write\": \"sentence\",\n      \"/result.method.hard.listen\": \"sentence\",\n      \"/result.method.hard.write\": \"sentence\",\n      \"/result.methodMore.sleepy\": \"sentence\"\n",
+          "      \"/result.todoTag\": \"label\",\n      \"/result.todo.sleepy\": \"sentence\",\n      \"/result.methodTitle\": \"sentence\",\n      \"/result.method.sleepy\": \"sentence\",\n      \"/result.methodMore.sleepy\": \"sentence\"\n"
+        ]
+      ]
+    },
+    "web/dayGreeting.js": {
+      "before": "17535f07841f3af4b39a49dd75ca4a0fd9d81486a7a42f7f38163d2d9c360611",
+      "after": "e38918cd266ffe46411fcc64aed3902bb13534407290b51486e926f69e877767",
+      "reverse": [
+        [
+          "// The school chats' greeting that follows the day. The sentences are the today chat's own greetings\n// without the time of day (Kenny 12/24), copied into each pack, with the same three wordings taking\n// turns. The {slot} below fills packs that do name one. The decide, focus and collab chats\n// greet by the saju verdict instead (sajuGreeting in ui/workResultBlocks.js, lines in work-days.json).\n",
+          "// The school chats' greeting that follows the day. The sentences are the today chat's own greetings,\n// copied into each pack, with the same three wordings taking turns. The decide, focus and collab chats\n// greet by the saju verdict instead (sajuGreeting in ui/workResultBlocks.js, lines in work-days.json).\n"
+        ]
+      ]
+    },
+    "web/dayGreeting.test.js": {
+      "before": "f598a759243628172fd631c5613417a67d190812e823e721069908ac0b9ed19d",
+      "after": "e1a1f7f7248c4c746a0e3f22ba08f6d8789eec5181614c98982523592d112152",
+      "reverse": [
+        [
+          "\n// Kenny 12/24 16:20 item 3: the school greetings name no time of day (page 2026-12-24 class-texts 12-20).\nconst SCHOOL = [\n  '오늘 전체 점수는 좋은 편이에요. 마음에 걸리는 일을 함께 살펴볼게요.',\n  '오늘은 전체 점수가 좋은 편으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.',\n  '오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.',\n  '오늘 전체 점수는 보통이에요. 마음에 걸리는 일을 함께 살펴볼게요.',\n  '오늘은 전체 점수가 보통으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.',\n  '오늘 하루의 점수를 보니 전체로는 보통이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.',\n  '오늘 전체 점수는 낮은 편이에요. 부담을 줄일 방법을 함께 살펴볼게요.',\n  '오늘은 전체 점수가 낮은 편으로 나왔어요. 부담을 덜 수 있는 방법을 같이 찾아봐요.',\n  '오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.',\n];\n\ntest('the three school chats greet with the approved sentences, word for word, with no time of day', () => {\n  for (const name of ['class', 'project', 'schoolmate']) {\n",
+          "\ntest('each school chat greets with the today chat sentences, word for word', () => {\n  for (const name of ['class', 'project', 'schoolmate']) {\n"
+        ],
+        [
+          "    assert.equal(pack.opening, undefined, name);\n    assert.deepEqual(GREETING_KEYS.map(key => pack[key]).sort(), [...SCHOOL].sort(), name);\n    for (const [i, band] of ['good', 'mid', 'caution'].entries()) {\n      assert.deepEqual(['', '.w2', '.w3'].map(end => pack[`opening.${band}${end}`]), SCHOOL.slice(i * 3, i * 3 + 3), `${name} ${band}`);\n    }\n  }\n",
+          "    assert.equal(pack.opening, undefined, name);\n    for (const key of GREETING_KEYS) assert.equal(pack[key], today[key], `${name} ${key}`);\n  }\n"
+        ]
+      ]
+    },
+    "web/screens/v2-class-talk.js": {
+      "before": "cb416ebb987723d15a589f7c0a9c8b78f23ec84d91a31a86c4a2d9e08807404b",
+      "after": "6ac944a78bcad3d9810abe32a74d6f4b56b69457956d53521ea4c791cc16a490",
+      "reverse": [
+        [
+          "//   shared, chartPack: see web/schoolResult.js\n// Result sentences in pack, each left out while missing: result.answer.<care>, result.pageTitle,\n// result.page.<part>, result.unchanged, result.todoTitle, result.todoTag, result.todo.<care>,\n// result.methodTitle, result.method.<care>.<way>, result.methodMore.<care> (page 2026-12-24 class-texts).\nimport { mountTalk } from '../talkFrame.js';\n",
+          "//   shared, chartPack: see web/schoolResult.js\n// Result sentences in pack that are not approved yet, each left out while missing: result.answer.<care>,\n// result.pageTitle, result.page.<part>, result.unchanged, result.todoTitle, result.todoTag,\n// result.todo.<care>, result.methodTitle, result.method.<care>, result.methodMore.<care>.\nimport { mountTalk } from '../talkFrame.js';\n"
+        ],
+        [
+          "\n  // Some result sentences exist for a few answers only (methodMore): read them only when present.\n  const optional = key => Object.hasOwn(pack, key) ? pack[key] : undefined;\n\n  /** This game's own parts of the shared school result. A skipped second question means listening. */\n  function own(care, way, n) {\n    const page = [spread(n, false)];\n    if (optional(`result.page.${n}`)) page.push(text(optional(`result.page.${n}`), 't-body'));\n    return {\n      answer: optional(`result.answer.${care}`),\n      page: { title: optional('result.pageTitle'), parts: page },\n      unchanged: optional('result.unchanged'),\n      todo: { title: optional('result.todoTitle'), tag: optional('result.todoTag'), job: optional(`result.todo.${care}`) },\n      method: { title: optional('result.methodTitle'), lines: [optional(`result.method.${care}.${way}`), optional(`result.methodMore.${care}`)] },\n    };\n",
+          "\n  // Result sentences not approved yet are absent from the pack: read them only when present.\n  const unapproved = key => Object.hasOwn(pack, key) ? pack[key] : undefined;\n\n  /** This game's own parts of the shared school result. */\n  function own(care, n) {\n    const page = [spread(n, false)];\n    if (unapproved(`result.page.${n}`)) page.push(text(unapproved(`result.page.${n}`), 't-body'));\n    return {\n      answer: unapproved(`result.answer.${care}`),\n      page: { title: unapproved('result.pageTitle'), parts: page },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${care}`) },\n      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${care}`), unapproved(`result.methodMore.${care}`)] },\n    };\n"
+        ],
+        [
+          "    play.tool.art = cover;\n    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, answers.way ?? 'listen', n) });\n  }\n",
+          "    play.tool.art = cover;\n    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, n) });\n  }\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "298a2f792e221fef817583d50fcfe4f88ec4702d59445fe5e19191478e1e671a",
+      "after": "168bfcd0139bc315856573128dc3e27c4b3d83d6faf26b25d72fa7a18d917ae3",
+      "reverse": [
+        [
+          ".v2-talk__history > .v2-talk__result { opacity:.75; }\n.v2-talk__result { display:flex; flex-direction:column; gap:12px; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }\n.v2-talk__result h2 { margin:0 0 6px; font-size:15px; font-weight:700; }\n",
+          ".v2-talk__history > .v2-talk__result { opacity:.75; }\n.v2-talk__result { display:flex; flex-direction:column; gap:12px; padding:16px 14px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }\n.v2-talk__result h2 { margin:0 0 6px; font-size:15px; font-weight:700; }\n"
+        ],
+        [
+          ".v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }\n.v2-talk .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }\n.v2-talk__cards img[data-reversed=\"true\"] { transform:rotate(180deg); }\n",
+          ".v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }\n.v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }\n.v2-talk__cards img[data-reversed=\"true\"] { transform:rotate(180deg); }\n"
+        ],
+        [
+          ".v2-talk__result [data-block=\"answer\"] p { font-size:21px; font-weight:700; line-height:1.45; }\n.v2-talk__result [data-block=\"reason\"], .v2-talk__result [data-block=\"size\"], .v2-talk__result [data-block=\"obstacle\"], .v2-talk__result [data-block=\"timeline\"], .v2-talk__result [data-block=\"todo\"], .v2-talk__result [data-block=\"basis\"], .v2-talk__result [data-block=\"week\"], .v2-talk__result [data-block=\"span\"] { padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }\n.v2-talk__figure > svg { display:block; max-width:100%; margin:0 auto; }\n",
+          ".v2-talk__result [data-block=\"answer\"] p { font-size:21px; font-weight:700; line-height:1.45; }\n.v2-talk__result [data-block=\"reason\"], .v2-talk__result [data-block=\"size\"], .v2-talk__result [data-block=\"obstacle\"], .v2-talk__result [data-block=\"timeline\"], .v2-talk__result [data-block=\"todo\"], .v2-talk__result [data-block=\"basis\"], .v2-talk__result [data-block=\"week\"], .v2-talk__result [data-block=\"span\"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }\n.v2-talk__result [data-block=\"basis\"], .v2-talk__result [data-block=\"week\"], .v2-talk__result [data-block=\"span\"] { padding-left:11px; padding-right:11px; }\n.v2-talk__figure > svg { display:block; max-width:100%; margin:0 auto; }\n"
+        ],
+        [
+          ".v2-talk__result [data-block=\"obstacle\"] { background:var(--situation-date); }\n.v2-talk__result [data-block=\"todo\"] { background:var(--token-mid-bg); border-color:var(--token-mid-border); }\n.v2-talk__result [data-block=\"why\"] { display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }\n",
+          ".v2-talk__result [data-block=\"obstacle\"] { background:var(--situation-date); }\n.v2-talk__result [data-block=\"todo\"] { background:var(--token-mid-bg); }\n.v2-talk__result [data-block=\"why\"] { display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }\n"
+        ],
+        [
+          "  let revision = 0;\n  let pressedTone = null, liveFold = null;\n  // Set once the packs arrive, only with v2TodayExtras.\n",
+          "  let revision = 0;\n  let pressedTone = null;\n  // Set once the packs arrive, only with v2TodayExtras.\n"
+        ],
+        [
+          "    const box = line('', saju ? 'v2-talk__switch v2-talk__switch--saju' : 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');\n    const asked = t('v2talk.toneQuestion');\n    box.appendChild(line(asked));\n",
+          "    const box = line('', saju ? 'v2-talk__switch v2-talk__switch--saju' : 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');\n    const asked = saju ? t('v2talk.toneQuestion') : copy('switch.label');\n    box.appendChild(line(asked));\n"
+        ],
+        [
+          "      const choice = button(saju ? t(`v2talk.tone.${tone}`) : copy(`switch.${tone}`), () => {\n        const opened = liveFold?.open === true; // The repaint builds a new fold.\n        saveTalkTone(tone); state = { ...state, tone }; persist(); paint();\n        if (opened && liveFold) liveFold.open = true;\n        pressedTone?.focus({ preventScroll: true });\n",
+          "      const choice = button(saju ? t(`v2talk.tone.${tone}`) : copy(`switch.${tone}`), () => {\n        saveTalkTone(tone); state = { ...state, tone }; persist(); paint();\n        pressedTone?.focus({ preventScroll: true });\n"
+        ],
+        [
+          "        rest = line('', '', 'div');\n        if (!past) liveFold = fold;\n        fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);\n",
+          "        rest = line('', '', 'div');\n        fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);\n"
+        ],
+        [
+          "      [pack, cardPack, added] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),\n        // Without them (module or words missing) the talk opens as it is with the flag off.\n        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })).catch(() => null) : null]);\n      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');\n",
+          "      [pack, cardPack, added] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),\n        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })) : null]);\n      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');\n"
+        ]
+      ]
+    },
+    "web/todayTalk.js": {
+      "before": "dadabf6f38623b9b6e69848b41a0df66c809c3d72b40481cb1a43c14c5a1530b",
+      "after": "8067a5f7e7d6883677aea0e188a8e98088c4d03591a4f76627eff51cfef29362",
+      "reverse": [
+        [
+          "export const TALK_STEPS = Object.freeze(['topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result', 'legacy']);\n// Without a birth date too, tone buttons change the last line only (ORDERS 12/24 09:56 item 3).\nconst NOBIRTH_ORDER = Object.freeze(['cards', 'answer', 'reason', 'size', 'obstacle', 'timeline', 'todo', 'why', 'unchanged', 'last']);\n// With a birth date (approved mock 2026-12-23_result-today) every tone shows one order and one fold.\n",
+          "export const TALK_STEPS = Object.freeze(['topic', 'when', 'size', 'tool', 'shuffle', 'pick', 'read', 'result', 'legacy']);\nconst ORDERS = Object.freeze({\n  gentle: ['cards', 'answer', 'reason', 'size', 'obstacle', 'timeline', 'todo', 'why', 'unchanged', 'last'],\n  honest: ['cards', 'answer', 'obstacle', 'reason', 'timeline', 'size', 'todo', 'why', 'unchanged', 'last'],\n  short: ['cards', 'answer', 'todo', 'timeline', 'reason', 'obstacle', 'size', 'why', 'unchanged', 'last'],\n});\n// With a birth date (approved mock 2026-12-23_result-today) every tone shows one order and one fold.\n"
+        ],
+        [
+          "\nexport function sizeLevel(size) {\n",
+          "\n// Blocks the short tone keeps behind one \"read the rest\" fold.\nexport const TALK_FOLDED = Object.freeze({\n  gentle: Object.freeze([]), honest: Object.freeze([]), short: Object.freeze(['reason', 'obstacle', 'size']),\n});\n\nexport function sizeLevel(size) {\n"
+        ],
+        [
+          "    why: 'why', unchanged: 'nobirth.unchanged', last: `last.${tone}`,\n    order: [...NOBIRTH_ORDER], folded: [],\n  };\n",
+          "    why: 'why', unchanged: 'nobirth.unchanged', last: `last.${tone}`,\n    order: [...ORDERS[tone]], folded: TALK_FOLDED[tone],\n  };\n"
+        ]
+      ]
+    },
+    "web/ui/companyResultParts.js": {
+      "before": "b16f98d42830d93843b04d6194718140fb5f96e44ee8aa7dde034e72a3bd17b2",
+      "after": "611b1caf90f9853561baf0cb19d5fb55ce7b2ba953dc0a034445d5f4166261d3",
+      "reverse": [
+        [
+          "[data-talk-play=\"coworker\"] .talk__ends + output { min-height:24px; text-align:center; font-weight:600; }\n/* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */\n",
+          "[data-talk-play=\"coworker\"] .talk__ends + output { min-height:24px; text-align:center; font-weight:600; }\n/* The company page draws no last line under the card; the tone buttons still re-order the blocks. */\n[data-talk-play=\"collab\"] .talk__last, [data-talk-play=\"coworker\"] .talk__last { display:none; }\n/* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */\n"
+        ]
+      ]
+    },
+    "web/v2CoworkerTalk.test.js": {
+      "before": "9df2277551648d6629a36765b6779705ccac4f1592c675fc3417150ac0245816",
+      "after": "3d4dff4091413dc74fdb2e85252a20b27c7a244ca158022671772025ce162c5c",
+      "reverse": [
+        [
+          "import { resultBasis } from './resultBasis.js';\nimport { PAIR_STYLES } from './ui/companyResultParts.js';\n\n",
+          "import { resultBasis } from './resultBasis.js';\n\n"
+        ],
+        [
+          "\n// The tone buttons of 협업 and 회사 사람 change the last line only (APPROVED_DESIGNS 12/24 09:27 item 3),\n// so the company style sheet must not hide it.\ntest('the last line of a company result is not hidden', () => {\n  assert.doesNotMatch(PAIR_STYLES, /talk__last[^{}]*\\{[^}]*display:\\s*none/);\n});\n\ntest('an elements day with the drawn knots gives the whole drawn result', async () => {\n",
+          "\ntest('an elements day with the drawn knots gives the whole drawn result', async () => {\n"
+        ]
+      ]
+    }
+  }
+}
