@@ -141,7 +141,7 @@ test('the waiting-room arrow leaves even after Back from the board', async () =>
   await page.waitForFunction(() => location.hash === '#board');
   await page.goBack();
   await open.waitFor({ state: 'visible' });
-  await page.locator('[data-act="back"]').click();
+  await page.locator('.jw-back').click(); // the hidden board has its own back button
   await page.waitForURL((url) => url.protocol === 'http:' && !url.pathname.endsWith('join.html'), { timeout: 10000 });
   await context.close();
 });
