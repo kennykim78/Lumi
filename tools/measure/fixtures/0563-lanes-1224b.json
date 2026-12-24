@@ -1,5 +1,15 @@
 {
   "rows": {
+    ".Lumi_doc/lumi-comp-extraction-incidents.md": {
+      "before": "926039ec6d5fbae2b5fefc33b13b7815daeecaf607c14f13c0b0c64aac85a2c5",
+      "after": "35491a205c325714824a050121bb69c6bb71b9b46b72f7f9faf87c486bbdf1a3",
+      "reverse": [
+        [
+          "\n## 2026-12-24 · 6b/5b after the approved waiting-room mock (mock-group 167/168) and REC_BUILD_1224 B4\n\n- `6b` 「호스트」: the badge moved from `web/ui/partyRoster.js` to `seatRow` in `web/screens/join-waiting.js`; `src` follows it (direct again).\n- `6b` 「초대 링크 공유」 and 「친구에게 링크·코드·QR을 공유해 초대하세요」: the new waiting room draws other words, the old keys still exist in i18n for other places, so both rows became undecidable (10 → 12, the cap stays 12). The old comp has not been redrawn.\n- `6b` 「아직 안 온 친구 소환하기」: removed from the product (e6a3c241) → `pending`. The `color:#96835F` exception existed only for its caption, so it is gone too.\n- `5b` 「합류 완료!」 → 「모임에 들어왔어요!」 (173b9756) in `COPY_1213_ANCHORS`.\n",
+          ""
+        ]
+      ]
+    },
     "content/ko/_talk/collab-talk.json": {
       "before": "c4fade59ebf7eda50a13f6d35545a00493f4b4ad11c0c7881f29eebb1c316289",
       "after": "11989f11c239e4fcb2d1768b3e14df960abf37b45ad58f2792e1b2fedaa247a4",
@@ -146,6 +156,98 @@
         ]
       ]
     },
+    "public/index.html": {
+      "before": "0c67f12ae742556aa68348c6087e751407f32a695f69817ffaa520a35be1c065",
+      "after": "cc6ba799af9720f1118dc2cc712aeb093ed6ab9490298c0b0bcedbc0174de9d6",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/schoolResult.js\" />\n    <link rel=\"modulepreload\" href=\"../web/decideTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/schoolResult.js\" />\n    <link rel=\"modulepreload\" href=\"../web/dayGreeting.js\" />\n    <link rel=\"modulepreload\" href=\"../web/decideTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/focusTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/dayGreeting.js\" />\n    <link rel=\"modulepreload\" href=\"../web/classTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/focusTalk.js\" />\n    <link rel=\"modulepreload\" href=\"../web/classTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/ui/pairBasisCharts.js\" />\n",
+          ""
+        ]
+      ]
+    },
+    "tools/comp-block-coverage.mjs": {
+      "before": "74fcd0d5b372b0f61ae749626b84516badadb17631f3892e2bfb57c548c87be6",
+      "after": "2e8086d0282c1075dda08ea322e77358d6209c8903fff6a4476fd73cf7b7711a",
+      "reverse": [
+        [
+          "  // Approved mock-group section 13, frames 167/168 (173b9756, 12/23).\n  ['5b', '합류 완료!', '모임에 들어왔어요!'], // join.joined\n",
+          ""
+        ]
+      ]
+    },
+    "tools/comp-block-coverage.test.mjs": {
+      "before": "69574dbabaa5aae30a951825199e95ae2b0dcf234b7fe7a74d764665b8ad3ce2",
+      "after": "b9136cebe6071202c0cdc70e1436580cd0aefd47ae387b9d0d2da87661a5ebc9",
+      "reverse": [
+        [
+          "  // The host badge is drawn by seatRow since mock-group 167/168.\n  const rows = __withSources({ 'web/screens/join-waiting.js': '' }, () => coverage(LIVE));\n",
+          "  const rows = __withSources({ 'web/ui/partyRoster.js': '' }, () => coverage(LIVE));\n"
+        ],
+        [
+          "  // 69 → 70 (2026-12-23 · 173b9756): 5b 「합류 완료!」 became 「모임에 들어왔어요!」 (approved mock-group 167/168).\n  assert.equal(counts['미일치'], 70);\n",
+          "  assert.equal(counts['미일치'], 69);\n"
+        ]
+      ]
+    },
+    "tools/comp-block-manifest.mjs": {
+      "before": "44fb2b14d6496348d6b47cb4f442f76680ad08f49dd688db97f771be95dfbdff",
+      "after": "d1efce86b0cc2f6347cc9dcb464a9a21adeb603a53a13025c8cbd268da0fa6eb",
+      "reverse": [
+        [
+          "  { art: '6b', anchor: '호스트', owner: 'bind', src: 'web/screens/join-waiting.js',supersededBy: 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html' },\n",
+          "  { art: '6b', anchor: '호스트', owner: 'bind', src: 'web/ui/partyRoster.js', supersededBy: 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html' },\n"
+        ],
+        [
+          "  { art: '6b', anchor: '아직 안 온 친구 소환하기', owner: 'pending' },  // removed from the product (REC_BUILD_1224 B4 · e6a3c241); the old comp still draws it. PENDING-BUT-SHIPPED cries if it comes back.\n",
+          "  { art: '6b', anchor: '아직 안 온 친구 소환하기', owner: 'bind' },  // bind\n"
+        ]
+      ]
+    },
+    "tools/comp-mirror-diff.mjs": {
+      "before": "4fa43dd5ff8fcd737a54e26655a2add4b6d3cfef61bb7160423b8ea60a8430fb",
+      "after": "66ade1497e407bfb7a82f922003110c6c573bbb4abe5c8d282bcc674e6bdfbb8",
+      "reverse": [
+        [
+          "\nexport function compareBind(mirrorPath, bindPath, tokens, anchors) {\n",
+          "\n/** 선언 예외는 방향·값 하나만 소비한다. 더 이상 차이가 없으면 stale로 실패한다. */\nexport function applyBindDeclarationExceptions(art, diff) {\n  if (art !== '6b') return diff;\n  // PM 2026-11-28: 소환 캡션은 2026-07(52d2d72)부터 --color-text-muted였다.\n  // 구 로스터의 보간 color가 속성 전체를 제외해 차이를 가렸다. #96835F 복원은\n  // --situation-party 대비를 4.49:1 → 3.07:1로 낮추며 B4도 이 배경에서 폐기했다.\n  // 제품은 유지하고 소환 카드 색은 다음 디자인 패스에서 재검토한다.\n  const declaration = 'color:#96835F';\n  const index = diff.onlyLive.indexOf(declaration); // compareBind의 onlyLive = 미러 측\n  if (index < 0) throw new Error(`stale declaration exception: ${art} mirror ${declaration}`);\n  return { ...diff, onlyLive: diff.onlyLive.filter((_, i) => i !== index) };\n}\n\nexport function compareBind(mirrorPath, bindPath, tokens, anchors) {\n"
+        ],
+        [
+          "  // The one 6b exception (summon caption colour) left with the summon box (REC_BUILD_1224 B4): no exceptions now.\n  return diffDecls(uniq(mirror), uniq(bindRaw));\n",
+          "  const diff = diffDecls(uniq(mirror), uniq(bindRaw));\n  const art = PAIRS.find(([, path]) => path === mirrorPath\n    && path.replace('.static.js', '.js') === bindPath)?.[0];\n  return applyBindDeclarationExceptions(art, diff);\n"
+        ]
+      ]
+    },
+    "tools/comp-mirror-diff.test.mjs": {
+      "before": "2b42a4bbe74507640a1a1ac09536c36a2f4a4b39fea72185843beb5916e616ef",
+      "after": "6c4c827b73693b0ed8b2167d71b2c42558f87821edbe5bac0dd4d89f31cc7b1c",
+      "reverse": [
+        [
+          "import { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind } from './comp-mirror-diff.mjs';\n",
+          "import { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind, applyBindDeclarationExceptions } from './comp-mirror-diff.mjs';\n"
+        ],
+        [
+          "  assert.equal(anchors.find(b => b.anchor === '호스트').src, 'web/screens/join-waiting.js'); // seatRow draws the badge since mock-group 167/168\n",
+          "  assert.equal(anchors.find(b => b.anchor === '호스트').src, 'web/ui/partyRoster.js');\n"
+        ],
+        [
+          "  // The summon words (pending = removed, REC_BUILD_1224 B4) leave the extraction from their own tag on; the box and its sun stay in it.\n  const gone = html.lastIndexOf('<div style=\"flex:1;\">', html.indexOf('아직 안 온 친구 소환하기'));\n  assert.ok(gone > end);\n  assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end, gone), tokens));\n  // Exact list, so any other difference still fails. Product side: the peach top tint (dc56f9eb) and the flame's two fills\n  // (bd2c17eb), both mock 167/168. Old comp side: the plain background, the code label (13px, muted), then the removed summon box and its sun (e6a3c241).\n  assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors), {\n    onlyLive: ['background:#FBFAF7', 'font-size:13px', 'color:#6E6A63',\n      'background:#F9E8D6', 'padding:15px 18px', 'gap:12px', 'width:32px', 'height:32px', 'display:inline-block',\n      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],\n    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:var(--wood)'],\n",
+          "  assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end), tokens));\n  // 소환 캡션 선언은 추출에 남고, PM이 승인한 선언 예외에서만 해소된다.\n  assert.ok(declarations(scoped, tokens).includes('color:#96835F'));\n  // Approved waiting-room mock 167/168 (97fb6552 · bd2c17eb): the code label lost its 13px style and\n  // the flame picture brought two fills. Exact list, so any other difference still fails.\n  assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors),\n    { onlyLive: ['font-size:13px'], onlyMirror: ['fill:#E39A6A', 'fill:var(--wood)'] });\n  const old = anchors.map(({ supersededBy, src, ...a }) => a);\n  assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 16); // +1 = the 13px code label above\n});\n\ntest('6b 선언 예외: 미러 color:#96835F 한 건만 소비하고 다른 차이는 보존', () => {\n  const diff = {\n    onlyLive: ['color:#96835F', 'color:#96835F', 'color:#123456', 'background:#96835F', 'padding:9px'],\n    onlyMirror: ['color:#96835F', 'color:#654321', 'gap:7px'],\n  };\n  const before = structuredClone(diff);\n  assert.deepEqual(applyBindDeclarationExceptions('6b', diff), {\n    onlyLive: diff.onlyLive.slice(1), onlyMirror: diff.onlyMirror,\n"
+        ],
+        [
+          "  const old = anchors.map(({ supersededBy, src, ...a }) => a);\n  assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 31); // the 14 above + 17 of the old roster\n",
+          "  assert.deepEqual(diff, before, '입력 불일치 목록을 변형하지 않는다');\n  for (const art of ['6c', '6d', '6b-2', undefined]) {\n    assert.deepEqual(applyBindDeclarationExceptions(art, diff), before, `${art}: 예외 적용 금지`);\n  }\n});\n\ntest('6b 선언 예외: 대상 불일치 소멸·색 변경·반대 방향은 stale 실패', () => {\n  for (const diff of [\n    { onlyLive: [], onlyMirror: [] },\n    { onlyLive: ['color:#968360'], onlyMirror: [] },\n    { onlyLive: ['padding:9px'], onlyMirror: ['color:#96835F'] },\n  ]) assert.throws(() => applyBindDeclarationExceptions('6b', diff), /stale declaration exception: 6b mirror color:#96835F/);\n"
+        ]
+      ]
+    },
     "tools/copy-plain.baseline.json": {
       "before": "87dea56ba1a50bcbdbc70761951b55426afcacbec2ea419a81ce6954cc05726f",
       "after": "6e4287d365b0707680dc0b217de41e62a72139961c2c0b5ecdc34bd6d45a4dd0",
@@ -177,6 +279,20 @@
         [
           "      \"/differ.waitWait.w3\": \"sentence\",\n      \"/pair.tag.goWait\": \"label\",\n      \"/why.same\": \"sentence\"\n",
           "      \"/differ.waitWait.w3\": \"sentence\",\n      \"/feel.myEasy\": \"sentence\",\n      \"/pair.tag.goWait\": \"label\",\n      \"/why.first\": \"sentence\",\n      \"/why.same\": \"sentence\"\n"
+        ]
+      ]
+    },
+    "tools/round-walk.mjs": {
+      "before": "2d4e8c3b98f53758521b6120c610022cde4eb17c632be2596acf71f25890734f",
+      "after": "d5c2eaac79a66f5f3006acc7873415dc914ffe3b12b434ddea2db68a407c56ba",
+      "reverse": [
+        [
+          "    const waited = await seesEither(page, ['모임에 들어왔어요', 5000], ['궁합을 완성했어요', 3000]);\n",
+          "    const waited = await seesEither(page, ['합류 완료', 5000], ['궁합을 완성했어요', 3000]);\n"
+        ],
+        [
+          "      const ok = await seesEither(guest, ['모임에 들어왔어요', 6000], ['궁합을 완성했어요', 4000]);\n",
+          "      const ok = await seesEither(guest, ['합류 완료', 6000], ['궁합을 완성했어요', 4000]);\n"
         ]
       ]
     },

@@ -27,7 +27,8 @@ test('B4: 구 스타일 대조 제외 후에도 로스터 제목/호스트의 �
   for (const anchor of ['지금 모인 사람', '호스트']) {
     assert.ok(ROWS.some(r => r.art === '6b' && r.anchor === anchor && r.owner === 'bind' && r.verdict === 'OK'));
   }
-  const rows = __withSources({ 'web/ui/partyRoster.js': '' }, () => coverage(LIVE));
+  // The host badge is drawn by seatRow since mock-group 167/168.
+  const rows = __withSources({ 'web/screens/join-waiting.js': '' }, () => coverage(LIVE));
   assert.ok(rows.some(r => r.art === '6b' && r.anchor === '호스트' && r.verdict === 'DECLARED-NOT-RENDERED'));
 });
 
@@ -48,7 +49,8 @@ test('베이스라인 — 정규화 3 · 느슨 1 · 미일치 39 · 합 = 앵�
   // 39 → 63 (2026-12-14 · 0481): 「케미」 낱말 정리가 컴프보다 먼저 나간 앵커 24 줄(COPY_0481_ANCHORS).
   // 63 → 68 (2026-12-16 · design_1213 시안 4건): 제품이 컴프보다 먼저 바꾼 앵커 5 줄(COPY_1213_ANCHORS).
   // 68 → 69 (2026-12-19 · job 131): the 6g device notice became two plain sentences before the comp.
-  assert.equal(counts['미일치'], 69);
+  // 69 → 70 (2026-12-23 · 173b9756): 5b 「합류 완료!」 became 「모임에 들어왔어요!」 (approved mock-group 167/168).
+  assert.equal(counts['미일치'], 70);
   // 네 버킷은 서로소이고 합이 모집단이다(합이 안 맞으면 분류가 틀린 것).
   assert.equal(counts['정확일치'] + counts['정규화일치'] + counts['느슨일치'] + counts['미일치'], counts['앵커총수']);
   assert.equal(LOOSE_ANCHOR_KNOWN.length, LOOSE_ANCHOR_MAX);

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize } from 'node:path';
-import { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind, applyBindDeclarationExceptions } from './comp-mirror-diff.mjs';
+import { extractArtboard, mapRows, MARGIN_WARN, artboardIds, bindOwnedHtml, mirrorHtml, declarations, loadTokens, compareBind } from './comp-mirror-diff.mjs';
 import { BLOCKS, appliesTo } from './comp-block-manifest.mjs';
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -24,45 +24,27 @@ test('B4: 6b 로스터 두 앵커만 신 정본으로 대체 — 나머지 선�
   const anchors = BLOCKS.filter(b => appliesTo(b, '6b'));
   assert.deepEqual(BLOCKS.filter(b => b.supersededBy).map(b => [b.art, b.anchor, b.owner, b.supersededBy]),
     ['지금 모인 사람', '호스트'].map(anchor => ['6b', anchor, 'bind', 'tests/fixtures/design/RC39/RC39-B4-birth-roster.dc.html']));
-  assert.equal(anchors.find(b => b.anchor === '호스트').src, 'web/ui/partyRoster.js');
+  assert.equal(anchors.find(b => b.anchor === '호스트').src, 'web/screens/join-waiting.js'); // seatRow draws the badge since mock-group 167/168
   const path = 'web/screens/room-waiting.static.js';
   const html = mirrorHtml(readFileSync(join(ROOT, path), 'utf8'));
   const tokens = loadTokens(readFileSync(join(ROOT, 'public/assets/tokens.css'), 'utf8'));
   const start = html.indexOf('<!-- 로스터 -->'), end = html.indexOf('<!-- 친한친구 토글 -->');
   assert.ok(start > 0 && end > start);
   const scoped = bindOwnedHtml(html, anchors, 'web/screens/room-waiting.js');
-  assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end), tokens));
-  // 소환 캡션 선언은 추출에 남고, PM이 승인한 선언 예외에서만 해소된다.
-  assert.ok(declarations(scoped, tokens).includes('color:#96835F'));
-  // Approved waiting-room mock 167/168 (97fb6552 · bd2c17eb): the code label lost its 13px style and
-  // the flame picture brought two fills. Exact list, so any other difference still fails.
-  assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors),
-    { onlyLive: ['font-size:13px'], onlyMirror: ['fill:#E39A6A', 'fill:var(--wood)'] });
-  const old = anchors.map(({ supersededBy, src, ...a }) => a);
-  assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 16); // +1 = the 13px code label above
-});
-
-test('6b 선언 예외: 미러 color:#96835F 한 건만 소비하고 다른 차이는 보존', () => {
-  const diff = {
-    onlyLive: ['color:#96835F', 'color:#96835F', 'color:#123456', 'background:#96835F', 'padding:9px'],
-    onlyMirror: ['color:#96835F', 'color:#654321', 'gap:7px'],
-  };
-  const before = structuredClone(diff);
-  assert.deepEqual(applyBindDeclarationExceptions('6b', diff), {
-    onlyLive: diff.onlyLive.slice(1), onlyMirror: diff.onlyMirror,
+  // The summon words (pending = removed, REC_BUILD_1224 B4) leave the extraction from their own tag on; the box and its sun stay in it.
+  const gone = html.lastIndexOf('<div style="flex:1;">', html.indexOf('아직 안 온 친구 소환하기'));
+  assert.ok(gone > end);
+  assert.deepEqual(declarations(scoped, tokens), declarations(html.slice(0, start) + html.slice(end, gone), tokens));
+  // Exact list, so any other difference still fails. Product side: the peach top tint (dc56f9eb) and the flame's two fills
+  // (bd2c17eb), both mock 167/168. Old comp side: the plain background, the code label (13px, muted), then the removed summon box and its sun (e6a3c241).
+  assert.deepEqual(compareBind(path, 'web/screens/room-waiting.js', tokens, anchors), {
+    onlyLive: ['background:#FBFAF7', 'font-size:13px', 'color:#6E6A63',
+      'background:#F9E8D6', 'padding:15px 18px', 'gap:12px', 'width:32px', 'height:32px', 'display:inline-block',
+      'stroke:#E3A878', 'fill:#EBB585', 'fill:#8A5A34', 'fill:none', 'stroke:#8A5A34'],
+    onlyMirror: ['background:linear-gradient(180deg,#F9E8D6 0,transparent 200px),#FBFAF7', 'fill:#E39A6A', 'fill:var(--wood)'],
   });
-  assert.deepEqual(diff, before, '입력 불일치 목록을 변형하지 않는다');
-  for (const art of ['6c', '6d', '6b-2', undefined]) {
-    assert.deepEqual(applyBindDeclarationExceptions(art, diff), before, `${art}: 예외 적용 금지`);
-  }
-});
-
-test('6b 선언 예외: 대상 불일치 소멸·색 변경·반대 방향은 stale 실패', () => {
-  for (const diff of [
-    { onlyLive: [], onlyMirror: [] },
-    { onlyLive: ['color:#968360'], onlyMirror: [] },
-    { onlyLive: ['padding:9px'], onlyMirror: ['color:#96835F'] },
-  ]) assert.throws(() => applyBindDeclarationExceptions('6b', diff), /stale declaration exception: 6b mirror color:#96835F/);
+  const old = anchors.map(({ supersededBy, src, ...a }) => a);
+  assert.equal(compareBind(path, 'web/screens/room-waiting.js', tokens, old).onlyLive.length, 31); // the 14 above + 17 of the old roster
 });
 
 test('B4: supersededBy는 소유/src를 바꾸지 않고 해당 구간만 제외하며 정본 부재는 실패', () => {
