@@ -32,6 +32,14 @@
 .entry-couple__label { display: block; }
 .entry-couple__desc { display: block; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--action-help-fg-on-light); }
 .entry-couple__choice[aria-pressed="true"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }
+/* Stage5 mock motion: choices and form come in, a tapped choice presses and its mascot hops. */
+@keyframes couple-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes couple-press { 40% { transform: scale(.95); } }
+@keyframes couple-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-7px) rotate(-3deg); } 70% { transform: translateY(0) rotate(2deg); } }
+.entry-couple__choice.is-in { animation: couple-in 240ms var(--d, 0ms) ease-out backwards; }
+.entry-couple__choice.hit { animation: couple-press 200ms ease-out; }
+.entry-couple__choice.hit svg { animation: couple-hop 260ms ease-out; }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target:not([hidden]) { animation: couple-in 240ms ease-out; }
 .entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }
 .v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }
 /* Calendar kind: legend and two radio cards, as in the 2026-12-22 stage5 mock. */
@@ -46,10 +54,16 @@
 .v2-steps--couple[data-couple-start] .v2-skeleton__target-label,
 .v2-steps--couple[data-couple-start] .v2-skeleton__name-label,
 .v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }
-.v2-steps--couple[data-couple-start] .v2-skeleton__target-title { font-size: 22px; line-height: 29px; }
+.v2-steps--couple[data-couple-start] .v2-skeleton__target-title { font-size: 22px; line-height: 29px; scroll-margin-top: var(--space-sm); }
 .v2-steps--couple[data-couple-start] .v2-skeleton__target-help { color: var(--v2-ink-primary); }
 .v2-steps--couple[data-couple-start] .entry-couple__choice { border-radius: 16px; }
-.v2-steps--couple[data-couple-start] .v2-skeleton__target-input { border-color: var(--v2-line-default); min-height: 48px; padding-block: var(--space-sm); font-size: var(--type-body-size); line-height: var(--type-body-line); }
+/* Fields and submit as in the 2026-12-22 stage5 mock (.field input/select, .btn). */
+#app .v2-steps--couple[data-couple-start] .v2-skeleton__target-input,
+#app .v2-steps--couple[data-couple-start] .v2-skeleton__name-input,
+#app .v2-steps--couple[data-couple-start] .v2-couple__hour-select { min-height: 48px; padding-block: 10px; padding-left: 14px; border: 1px solid var(--color-border-strong); border-radius: 14px; font-size: 16px; line-height: 24px; font-weight: 400; }
+#app .v2-steps--couple[data-couple-start] .v2-couple__hour-select { color: var(--v2-ink-primary); }
+#app .v2-steps--couple[data-couple-start] .v2-skeleton__target-input::placeholder { color: var(--color-text-muted); }
+#app .v2-steps--couple[data-couple-start] .v2-skeleton__go { min-height: 48px; padding: 11px 18px; border: 1px solid var(--color-primary); border-radius: var(--v2-radius-pill); font-size: 15px; line-height: 24px; font-weight: 500; }
 .v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }
 .entry-couple__dice { align-self: center; border: 0; background: none; color: inherit; font: inherit; }
 .entry-couple__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); align-items: start; max-width: 260px; width: 100%; align-self: center; }
