@@ -1,10 +1,11 @@
 // 12/24 approved page 1: decide, focus and the shared other days
 // (yeona/approved-mocks/2026-12-24-1130_page1-decide-focus.html, APPROVED_DESIGNS page 1).
-// Newest layer: reversed before 0561 and every older ledger, so their digests stay unchanged.
+// Reversed after 0563 and before 0561 and every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeLanes1224c } from './0563-lanes-1224b.mjs';
 
 export const page1Hash = source => createHash('sha256').update(source).digest('hex');
 export const page1Layer = JSON.parse(readFileSync(new URL('./fixtures/0562-page1-decide-focus.json', import.meta.url), 'utf8'));
@@ -25,11 +26,12 @@ function reverseTree(value, now, old) {
 }
 
 export function beforePage1(file, source) {
+  source = beforeLanes1224c(file, source); // 0563 (newer layer) is reversed first.
   const row = page1Layer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforeLanes1224c(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (page1Hash(current) !== row.after) return source;
     return reverseTree(source, JSON.parse(current), JSON.parse(beforePage1(file, current)));
   }

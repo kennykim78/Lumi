@@ -571,6 +571,14 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0553-late-1223.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0554-wire-1224.mjs` | 12/24 wiring of the decision and focus chats behind off flags, reversed before 0553 | fixtures/0554-wire-1224.json | exact registered blocks | no screen check |
 | `0554-wire-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0555-lanes-1224.mjs` | 12/23-12/24 lane commits that no ledger registered (stage 6 chats, mock matching, charts, REC_BUILD_1224), reversed before 0554 | fixtures/0555-lanes-1224.json | exact registered blocks | no screen check |
+| `0555-lanes-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0556-copy-mocks-1224.mjs` | 12/24 exact copy exceptions for sentences drawn in the approved mocks, reversed before 0555 | fixtures/0556-copy-mocks-1224.json | exact registered blocks | no screen check |
+| `0556-copy-mocks-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0557-chat-wire-1224.mjs` | 12/24 wiring of the class, group work, school friend, collaboration and work person chats and the four school drawers, reversed before 0556 | fixtures/0557-chat-wire-1224.json | exact registered blocks | no screen check |
+| `0557-chat-wire-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0563-lanes-1224b.mjs` | 12/24 merged lane A 571746da and lane B 5bdc6d1a (approved page 3, low-day school lines, kept coworker threads) on top of lane C 8a2cc00a, reversed before 0562 | fixtures/0563-lanes-1224b.json | exact registered blocks | no screen check |
+| `0563-lanes-1224b.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0558-lane-results-1224.mjs` | 12/24 merge of the school, friend, lover, collaboration and coworker results, reversed before 0557 | fixtures/0558-lane-results-1224.json | exact registered blocks | no screen check |
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |

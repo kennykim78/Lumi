@@ -61,7 +61,26 @@ test('N1 ★★3-a — **반증 기회가 없다**는 것을 분모와 함께 �
   /* ★「그 사람」 면(`0282` §3)이 서면서 지도가 **셋**이 됐다 — 전부 **지도 그 자체**다.
      ⚠️같은 회차에 이 자를 **따옴표 안**으로 좁혔다: `step` 이라는 **변수**를 쓰는 화면이
      「걸음 키를 읽는 곳」으로 잡히고 있었다(식별자 ≠ 문자열). 안 좁혔으면 여기 화면 둘이 섞인다. */
-  assert.deepEqual([...new Set(m.stepRead.map((h) => h.file))].sort(),
+  /* 12/24: the chats read flow band words of a _talk pack (`step.hard` .. `step.good`). Those are not v2 step map keys:
+     no v2 step key has that name. A line leaves this list only when every quoted `step.` text on it is a band word or a
+     whole `step.${band}` template, and its file never touches the v2 loader or key maps. Anything else still counts. */
+  const bandWords = Object.keys(JSON.parse(readFileSync(join(ROOT, 'content/ko/_talk/friend-result.json'), 'utf8')))
+    .filter((k) => k.startsWith('step.')).map((k) => k.slice('step.'.length));
+  const v2Step = JSON.parse(readFileSync(join(ROOT, 'content/ko/_v2/step.json'), 'utf8'));
+  assert.deepEqual([...bandWords].sort(), ['caution', 'good', 'hard', 'neutral', 'smooth']);
+  assert.deepEqual(bandWords.filter((w) => `step.${w}` in v2Step), [], 'a v2 step key now has a band word name');
+  const isBandLine = (text) => {
+    const literals = [...text.matchAll(/(['"`])step[.](.*?)\1/g)].map((x) => x[2]);
+    return literals.length > 0 && literals.length === text.split(/['"`]step[.]/).length - 1
+      && literals.every((x) => bandWords.includes(x) || /^[$][{](?:band|(?:favor|step)[.](?:band|from|to))[}]$/.test(x));
+  };
+  const usesV2 = (file) => /loadV2Pack|v2(?:Pack|StepKeys|BoardKeys|CoupleKeys|CuriousKeys)[.]js/.test(readFileSync(join(ROOT, file), 'utf8'));
+  assert.equal(isBandLine("say(`step.${favor.band}`)"), true);
+  assert.equal(isBandLine("say('step.hard') + say('step.score.1')"), false);
+  assert.equal(isBandLine("say(`step.${family}`)"), false);
+  assert.equal(isBandLine("const F = 'step.q1-q2-q3'"), false);
+  const mapRead = m.stepRead.filter((h) => !isBandLine(h.text) || usesV2(h.file));
+  assert.deepEqual([...new Set(mapRead.map((h) => h.file))].sort(),
     ['web/v2BoardKeys.js', 'web/v2CoupleKeys.js', 'web/v2CuriousKeys.js', 'web/v2StepKeys.js'],
     '★걸음 키를 읽는 파일이 달라졌다 — 지도 밖에서 키를 읽기 시작했으면 **판정을 받아라**');
   /* ★★**2026-09-21 `0280` — 반증 기회가 **열렸고 답했다**.**
