@@ -1228,16 +1228,6 @@
         ]
       ]
     },
-    "web/v2Pack.js": {
-      "before": "e2a26a12691ba58168d40627ff122c2965110ea44fe329aeaccd3dfa5989c332",
-      "after": "66c17010177866fa408fcf967da722a9bdd11217e49ac6c58afdf499e98b0b31",
-      "reverse": [
-        [
-          "\n/** The files of the work person chat: its own words, then the two friend files its chart lines come from. */\nexport function loadCoworkerTalkParts() {\n  return Promise.all([\n    cached('ko/coworkerTalk', new URL('../content/ko/_talk/coworker-talk.json', import.meta.url)),\n    cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url)),\n    cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url)),\n  ]);\n}\n\n/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */\nexport function loadKeepPack() {\n  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
-          "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
-        ]
-      ]
-    },
     "web/play/open.js": {
       "before": "5d94e159445c80e2cd21ab04537607bf1e1f64783fa7c4c94456bdad873afe18",
       "after": "41ae31d7d45b7c89d8f9b7e8cf17318afec32377350d8c1a0e85dced06a46f2e",
@@ -1620,12 +1610,30 @@
         ]
       ]
     },
-    "web/v2PresentTalk.test.js": {
-      "before": "3594f17d943308a4861c015c198987643d9b2a0a9cfdded2c120b5d1d33e74e7",
-      "after": "05186fed971c3f7a67fb689483b7e6d05cf81e95bda72cf1d3cd34e399067623",
+    "web/v2Pack.js": {
+      "before": "e2a26a12691ba58168d40627ff122c2965110ea44fe329aeaccd3dfa5989c332",
+      "after": "bd11e71fab9fa691fc48512a03634c07a182dd6ce1e7be1fc2f719abb22d6480",
       "reverse": [
         [
-          "});\n\n// No mock draws a ring on the answer: only someone who used the keyboard may see one.\ntest('a result opened on a fresh page draws no ring on the heading it focuses', async () => {\n  await env(); press(mount(), 'team', 'seeNow');\n  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');\n  const open = hasBeenActive => {\n    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userActivation: { hasBeenActive } } });\n    document.activeElement = document.body;\n    const root = mount(), focused = document.activeElement;\n    assert.ok(walk(root).includes(focused), 'the heading still takes focus');\n    return { root, quiet: focused.getAttribute('data-quiet-focus') != null };\n  };\n  try {\n    const fresh = open(false);\n    assert.equal(fresh.quiet, true);\n    assert.ok(walk(fresh.root).some(node => node.tag === 'style' && /\\[data-quiet-focus\\]:focus-visible\\s*\\{\\s*outline:\\s*none/.test(node._text)));\n    assert.equal(open(true).quiet, false);\n  } finally {\n    if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator;\n  }\n});\n",
+          "export function loadPresentTalkPack() {\n  // Its own mock has the chart sentences; only the reason line of the other days is shared.\n  return withWorkDays(cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url)), 'day.why.');\n}\n",
+          "export function loadPresentTalkPack() {\n  return cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url));\n}\n"
+        ],
+        [
+          "/** The sentences of the other days that the company chats share. Without them a chat still runs with its own lines. */\nfunction withWorkDays(talk, prefix = '') {\n  const days = cached('ko/workDays', new URL('../content/ko/_talk/work-days.json', import.meta.url));\n  return Promise.all([talk, days]).then(([words, shared]) => words\n    && { ...Object.fromEntries(Object.entries(shared ?? {}).filter(([key]) => key.startsWith(prefix))), ...words });\n}\n",
+          "/** The sentences of the other days that the company chats share. Without them a chat still runs with its own lines. */\nfunction withWorkDays(talk) {\n  const days = cached('ko/workDays', new URL('../content/ko/_talk/work-days.json', import.meta.url));\n  return Promise.all([talk, days]).then(([words, shared]) => words && { ...shared, ...words });\n}\n"
+        ],
+        [
+          "\n/** The files of the work person chat: its own words, then the two friend files its chart lines come from. */\nexport function loadCoworkerTalkParts() {\n  return Promise.all([\n    cached('ko/coworkerTalk', new URL('../content/ko/_talk/coworker-talk.json', import.meta.url)),\n    cached('ko/friendTalk', new URL('../content/ko/_talk/friend-talk.json', import.meta.url)),\n    cached('ko/friendResult', new URL('../content/ko/_talk/friend-result.json', import.meta.url)),\n  ]);\n}\n\n/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */\nexport function loadKeepPack() {\n  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
+          "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
+        ]
+      ]
+    },
+    "web/v2PresentTalk.test.js": {
+      "before": "3594f17d943308a4861c015c198987643d9b2a0a9cfdded2c120b5d1d33e74e7",
+      "after": "3521f4ff0d56dba71e1013f47cd6faba6d575b5add8c61dc379d50e6112b14d5",
+      "reverse": [
+        [
+          "});\n\n// The mock draws the reason line on every card; the other company chats have a sentence for each basis.\ntest('the reason line is there on every basis, and only that is added to the pack', async () => {\n  const { loadPresentTalkPack } = await import('./v2Pack.js');\n  const before = globalThis.fetch;\n  globalThis.fetch = async url => ({ ok: true, json: async () => JSON.parse(readFileSync(new URL(url), 'utf8')) });\n  let loaded;\n  try { loaded = await loadPresentTalkPack(); } finally { globalThis.fetch = before; }\n  const shared = disk('content/ko/_talk/work-days.json');\n  assert.deepEqual(Object.keys(loaded).filter(key => !(key in rawPack)), Object.keys(shared).filter(key => key.startsWith('day.why.')));\n  await env();\n  const seen = new Set();\n  for (let i = 0; i < 10; i++) {\n    const day = new Date(Date.UTC(2026, 11, 20 + i)).toISOString().slice(0, 10), { basis } = workDay(person, day);\n    const root = mountPresentTalk({ body: new Node('div'), person, when: day, pack: loaded, frame,\n      daily: generateDaily({ ...person, mode: 'general' }, day, fortune) });\n    press(root, 'boss', 'ask', 'pm', 'yes', 'jar', 'jar', 'jar', `slip-${daySticks(person.birth, day)[0]}`, 'meaning');\n    const [why] = walk(root).filter(node => node.getAttribute('data-talk-block') === 'why');\n    assert.ok([0, 1].some(turn => words(why).includes(shared[`day.why.${basis}.${turn}`])), `${day} ${basis}`);\n    seen.add(basis);\n  }\n  assert.equal(seen.size, 5);\n});\n\n// No mock draws a ring on the answer: only someone who used the keyboard may see one.\ntest('a result opened on a fresh page draws no ring on the heading it focuses', async () => {\n  await env(); press(mount(), 'team', 'seeNow');\n  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');\n  const open = hasBeenActive => {\n    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userActivation: { hasBeenActive } } });\n    document.activeElement = document.body;\n    const root = mount(), focused = document.activeElement;\n    assert.ok(walk(root).includes(focused), 'the heading still takes focus');\n    return { root, quiet: focused.getAttribute('data-quiet-focus') != null };\n  };\n  try {\n    const fresh = open(false);\n    assert.equal(fresh.quiet, true);\n    assert.ok(walk(fresh.root).some(node => node.tag === 'style' && /\\[data-quiet-focus\\]:focus-visible\\s*\\{\\s*outline:\\s*none/.test(node._text)));\n    assert.equal(open(true).quiet, false);\n  } finally {\n    if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator;\n  }\n});\n",
           "});\n"
         ]
       ]

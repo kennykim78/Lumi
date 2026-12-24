@@ -118,7 +118,8 @@ export function loadP1ToolsPack() {
 
 /** Presentation, exam and lover chats and their shared frame. Korean only. */
 export function loadPresentTalkPack() {
-  return cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url));
+  // Its own mock has the chart sentences; only the reason line of the other days is shared.
+  return withWorkDays(cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url)), 'day.why.');
 }
 
 export function loadExamTalkPack() {
@@ -126,9 +127,10 @@ export function loadExamTalkPack() {
 }
 
 /** The sentences of the other days that the company chats share. Without them a chat still runs with its own lines. */
-function withWorkDays(talk) {
+function withWorkDays(talk, prefix = '') {
   const days = cached('ko/workDays', new URL('../content/ko/_talk/work-days.json', import.meta.url));
-  return Promise.all([talk, days]).then(([words, shared]) => words && { ...shared, ...words });
+  return Promise.all([talk, days]).then(([words, shared]) => words
+    && { ...Object.fromEntries(Object.entries(shared ?? {}).filter(([key]) => key.startsWith(prefix))), ...words });
 }
 
 export function loadDecideTalkPack() {

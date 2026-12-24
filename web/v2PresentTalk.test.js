@@ -242,6 +242,29 @@ test('a caution day takes the care answer', async () => {
   assert.ok(words(answer).includes(pack[presentKey('answer.care', day)]));
 });
 
+// The mock draws the reason line on every card; the other company chats have a sentence for each basis.
+test('the reason line is there on every basis, and only that is added to the pack', async () => {
+  const { loadPresentTalkPack } = await import('./v2Pack.js');
+  const before = globalThis.fetch;
+  globalThis.fetch = async url => ({ ok: true, json: async () => JSON.parse(readFileSync(new URL(url), 'utf8')) });
+  let loaded;
+  try { loaded = await loadPresentTalkPack(); } finally { globalThis.fetch = before; }
+  const shared = disk('content/ko/_talk/work-days.json');
+  assert.deepEqual(Object.keys(loaded).filter(key => !(key in rawPack)), Object.keys(shared).filter(key => key.startsWith('day.why.')));
+  await env();
+  const seen = new Set();
+  for (let i = 0; i < 10; i++) {
+    const day = new Date(Date.UTC(2026, 11, 20 + i)).toISOString().slice(0, 10), { basis } = workDay(person, day);
+    const root = mountPresentTalk({ body: new Node('div'), person, when: day, pack: loaded, frame,
+      daily: generateDaily({ ...person, mode: 'general' }, day, fortune) });
+    press(root, 'boss', 'ask', 'pm', 'yes', 'jar', 'jar', 'jar', `slip-${daySticks(person.birth, day)[0]}`, 'meaning');
+    const [why] = walk(root).filter(node => node.getAttribute('data-talk-block') === 'why');
+    assert.ok([0, 1].some(turn => words(why).includes(shared[`day.why.${basis}.${turn}`])), `${day} ${basis}`);
+    seen.add(basis);
+  }
+  assert.equal(seen.size, 5);
+});
+
 // No mock draws a ring on the answer: only someone who used the keyboard may see one.
 test('a result opened on a fresh page draws no ring on the heading it focuses', async () => {
   await env(); press(mount(), 'team', 'seeNow');
