@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { strictKeys } from '../tools/_strict-keys.mjs';
 import { FakeNode, walk } from './boardQueueHarness.js';
 import { initI18n } from './i18nClient.js';
 import { generateDaily } from '../engine/fortune.js';
@@ -56,7 +57,7 @@ const hasWeek = date => !!chartSentence('week', facts(date));
 function weekLines(pack, date) {
   const { values } = chartSentence('week', facts(date));
   const fill = line => line.replace(/\{(\w+)\}/g, (_, key) => values[key]);
-  return { help: fill(today['chart.week.say']), care: fill(pack['chart.week.say']) };
+  return { help: fill(strictKeys(today, Object.keys(today), 'talkSides.today')['chart.week.say']), care: fill(strictKeys(pack, Object.keys(pack), 'talkSides.pack')['chart.week.say']) };
 }
 function assertSide(root, lines, side, message) {
   const seen = words(root);
