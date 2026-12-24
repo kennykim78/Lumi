@@ -157,3 +157,22 @@ test('mock 167/168: back and count on top, faces in the seats, host badge and hi
   const guest = { back: ko.common.back, count: ko.party.rosterCount.replace('{count}', '2'), countInCard: false, faces: 2, badge: false, waiting: true, names: ['A', `B (${ko.me})`] };
   assert.deepEqual(seen, { guest, backs: 2, hostNames: [`A (${ko.me})`, 'B'], hintBefore: false, hintLocked: true });
 }));
+
+/* Frames 167/168 do not draw these words; the app still says them (REC_BUILD_1224 B4 keeps the open button), so each has its own check. */
+for (const [name, sel, attr, want] of [
+  ['code label', '.room-waiting__codes .sr-only', null, ko.party.codeLabel],
+  ['roster label', '[data-role="roster"]', 'aria-label', ko.party.rosterTitle],
+  ['host badge', '[data-role="hostBadge"]', null, ko.party.hostBadge],
+  ['spicy hint', '[data-act="toggleSpicy"] [data-role="hint"]', null, ko.party.closeFriendsHint],
+  ['open button', '[data-act="openBoard"]', null, '함께노는 궁합 열기'],
+]) {
+  test(`host: the ${name} text is there`, { skip: SKIP }, () => withPage(async (page) => {
+    const seen = await page.evaluate(([sel, attr]) => {
+      const host = document.querySelector('#app');
+      room.mountRoomWaiting(host, { code: '123456', members: [{ name: '가', initial: '가', isHost: true }] }, {});
+      const node = host.querySelector(sel);
+      return (attr ? node?.getAttribute(attr) : node?.textContent) ?? null;
+    }, [sel, attr]);
+    assert.equal(seen, want);
+  }));
+}
