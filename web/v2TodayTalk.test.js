@@ -502,3 +502,10 @@ test('the result headings are not hidden under the sticky talk bar when they are
   const source=readFileSync(new URL('./screens/v2-today-talk.js',import.meta.url),'utf8');
   assert.match(source,/\.v2-talk__result \.t-h2[^{}]*\{ scroll-margin-top:80px; \}/);
 });
+
+test('the die keeps rocking after it is thrown (every tool has an idle motion)',()=>{
+  const source=readFileSync(new URL('./screens/v2-today-talk.js',import.meta.url),'utf8');
+  const rule=source.split('\n').find(row=>row.includes('.rc41-die {'));
+  assert.match(rule,/animation:art-rock 4s ease-in-out infinite/);
+  assert.doesNotMatch(rule,/:disabled|\[inert\]/);
+});
