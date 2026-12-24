@@ -1,5 +1,6 @@
-// The school chats' greeting that follows the day. The sentences are the today chat's own greetings,
-// copied into each pack, with the same three wordings taking turns. The decide, focus and collab chats
+// The school chats' greeting that follows the day. The sentences are the today chat's own greetings
+// without the time of day (Kenny 12/24), copied into each pack, with the same three wordings taking
+// turns. The {slot} below fills packs that do name one. The decide, focus and collab chats
 // greet by the saju verdict instead (sajuGreeting in ui/workResultBlocks.js, lines in work-days.json).
 import { toBand } from '../engine/score.js';
 import { dayWording, withWordings } from './friendTalk.js';
