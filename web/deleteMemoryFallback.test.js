@@ -41,9 +41,9 @@ const RUNS = 3;
 const ANON = 'anon_fixed_0334gap2';
 /* ⚠️탐침 이름은 두 모듈의 `safeStorage()` 와 같아야 한다 — 다르면 폴백으로 안 몰려 이 자가 공허해진다(M1 이 「저장소 키 0」으로 든다). */
 const PROBES = ['__lumi_aprobe__', '__lumi_pprobe__', '__lumi_hprobe__', '__lumi_rprobe__'];
-/* ★`savedPeople` 의 탐침은 `identity` 와 **같은 이름**(`__lumi_probe__`)이다 — 상시로 막으면 「나」의 생일까지 폴백으로 가
- *   오늘·궁합 면이 안 선다. ⇒ 저장한 사람을 **쓰고 읽는 순간에만** 막는다(`window.__lumiExtraBlock`). */
-const SHARED_PROBE = '__lumi_probe__';
+/* `savedPeople` 에는 탐침이 없다(가득 찬 저장소에서도 읽어야 한다) — 그 저장 키의 쓰기를
+ *   저장한 사람을 **쓰고 읽는 순간에만** 막는다(`window.__lumiExtraBlock`). */
+const SHARED_PROBE = 'lumi:people';
 /** 리포트 핀·지난 모임 표본(고정 · 사람 = 상대 생일). */
 const WHEN = '2026-01-15';
 const HISTORY_ROOM = 'room_fixed_0334mem';

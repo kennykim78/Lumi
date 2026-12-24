@@ -41,19 +41,21 @@ let _memoryPeople = null;
 let _peopleWriteFailed = false;
 
 /**
- * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.
+ * localStorage 객체. 쓰기 탐침을 하지 않는다 — 저장 공간이 가득 차도 저장한 사람은 읽혀야 한다
+ * (숨으면 「내 데이터 삭제」가 서버 삭제를 못 보낸다). 읽기·쓰기 예외는 호출부가 잡는다.
  * @returns {Storage|null}
  */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_probe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
+}
+
+/** 마지막 사람 목록 쓰기가 저장소에 남지 않았다(화면은 「저장했다」고 말하지 않는다). */
+export function isPeopleUnsaved() {
+  return _peopleWriteFailed;
 }
 
 /**
@@ -86,6 +88,7 @@ function writeAll(list) {
   const store = safeStorage();
   if (!store) {
     _memoryPeople = list;
+    _peopleWriteFailed = true;
     return;
   }
   try {

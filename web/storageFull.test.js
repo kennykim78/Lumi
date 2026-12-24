@@ -67,6 +67,25 @@ test('identity: a failed write says so and the new value wins over the old store
   });
 });
 
+test('saved people: full storage still lists stored people and reports a failed save', async () => {
+  const stored = JSON.stringify([{ id: 'p_1', nickname: '하늘', birth: '1990-05-17' }]);
+  const store = makeStore({ 'lumi:people': stored, 'lumi:anonId': 'anon_kept' });
+  store.state.full = true;
+  await withStore(store, async () => {
+    const people = await import('./savedPeople.js');
+    assert.deepEqual(people.listPeople().map((p) => p.id), ['p_1']);
+    assert.equal(people.isPeopleUnsaved(), false);
+    people.savePerson({ nickname: '바다', birth: '1991-01-01' }, { local: true });
+    assert.equal(people.isPeopleUnsaved(), true);
+    assert.equal(people.listPeople().length, 2);
+    store.state.full = false;
+    people.savePerson({ nickname: '들', birth: '1992-02-02' }, { local: true });
+    assert.equal(people.isPeopleUnsaved(), false);
+    assert.equal(JSON.parse(store.map.get('lumi:people')).length, 3);
+    people.clearPeople();
+  });
+});
+
 test('identity: blocked or full storage with no id keeps one anon id, and delete forgets it', async () => {
   for (const mode of ['blocked', 'full']) {
     const store = makeStore();
