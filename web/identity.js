@@ -52,23 +52,61 @@ const SELF_GENDER_KEY = 'lumi:selfGender';
 
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryId = null;
+/** 새 id 를 저장하지 못했다(차단·가득 참). 그동안은 같은 id 를 계속 쓴다. */
+let _anonUnsaved = false;
 
 /**
- * localStorage 안전 접근. 사생활 모드/차단 환경에서 getItem/setItem 이 throw 할 수 있어
- * try/catch 로 감싼다. 실패 시 null 반환(호출부가 in-memory 폴백).
- * @returns {Storage|null} 사용 가능한 localStorage 또는 null
+ * localStorage 객체. 쓰기 탐침을 하지 않는다 — 저장 공간이 가득 차면 쓰기만 실패하고
+ * 이미 저장한 값은 읽혀야 한다. 읽기·쓰기 예외는 호출부가 잡는다.
+ * @returns {Storage|null}
  */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    // 접근 자체가 throw 하는 브라우저 방어(권한 차단 시 getItem 호출에서 예외).
-    const probe = '__lumi_probe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
+}
+
+/** 저장 못 한 키 → 실패 때 저장소에 있던 값(undefined = 못 읽음). */
+const _unsaved = new Map();
+
+/** `write` 로 저장한다. 성공하면 true. 실패하면 그 키는 메모리 값이 우선한다. */
+function writeSelf(key, write) {
+  try {
+    const store = safeStorage();
+    if (!store) throw new Error('nostore');
+    write(store);
+    _unsaved.delete(key);
+    return true;
+  } catch {
+    _unsaved.set(key, peekStored(key));
+    return false;
+  }
+}
+
+/** 저장값 읽기. 저장 못 한 최신 값이 옛 저장값보다 우선한다(다른 탭이 바꾸면 그 값). */
+function readSelf(key, memory) {
+  const stored = peekStored(key);
+  if (_unsaved.has(key)) {
+    if (stored === undefined) return memory;
+    if (_unsaved.get(key) === undefined) _unsaved.set(key, stored);
+    if (stored === _unsaved.get(key)) return memory;
+    _unsaved.delete(key);
+    return stored; // 다른 탭의 저장·삭제가 저장 못 한 옛 입력보다 새것이다.
+  }
+  return stored == null ? memory : stored;
+}
+
+/** 쓰기 없는 저장값 읽기. 없으면 null · 접근/읽기 실패면 undefined. */
+function peekStored(key) {
+  try {
+    const store = safeStorage();
+    if (store) return store.getItem(key);
+  } catch {
+    /* 읽기 차단 */
+  }
+  return undefined;
 }
 
 /**
@@ -95,28 +133,20 @@ function makeAnonId() {
  * @returns {string} 안정적인 anon id
  */
 export function getAnonId() {
-  const store = safeStorage();
-  if (store) {
-    let id = null;
-    try {
-      id = store.getItem(ANON_ID_KEY);
-    } catch {
-      id = null;
-    }
-    if (id) return id;
-    id = makeAnonId();
-    try {
-      store.setItem(ANON_ID_KEY, id);
-    } catch {
-      /* 저장 실패 → 메모리 폴백으로 전환 */
-    }
-    // 저장 성공 여부와 무관하게 이번 세션 동안은 안정적으로 동일 값 사용.
-    _memoryId = id;
-    return id;
+  const stored = peekStored(ANON_ID_KEY);
+  if (stored) return stored;
+  if (_anonUnsaved && _memoryId) return _memoryId;
+  // 저장소가 아예 없거나 못 읽으면 프로세스 수명 폴백(리로드 전까지 동일).
+  if (stored === undefined && _memoryId) return _memoryId;
+  const id = makeAnonId();
+  _memoryId = id;
+  try {
+    safeStorage().setItem(ANON_ID_KEY, id);
+    _anonUnsaved = false;
+  } catch {
+    _anonUnsaved = true;
   }
-  // localStorage 불가: 프로세스 수명 폴백(리로드 전까지 동일).
-  if (!_memoryId) _memoryId = makeAnonId();
-  return _memoryId;
+  return id;
 }
 
 /**
@@ -124,6 +154,7 @@ export function getAnonId() {
  */
 export function resetAnonId() {
   _memoryId = null;
+  _anonUnsaved = false;
   const store = safeStorage();
   if (!store) return;
   try {
@@ -176,37 +207,15 @@ export function getSoloUser(birth, opts = {}) {
   return user;
 }
 
-/** "나"의 생일 로컬 저장(throw 0, 차단 시 메모리 폴백). @param {string} birth 'YYYY-MM-DD' */
+/** "나"의 생일 로컬 저장(throw 0, 실패 시 메모리 폴백 · false). @param {string} birth 'YYYY-MM-DD' */
 function setSelfBirth(birth) {
-  if (!birth) return;
+  if (!birth) return false;
   _memorySelfBirth = birth;
-  _selfBirthPending = true;
-  _selfBirthBase = peekStoredBirth();
-  const store = safeStorage();
-  if (!store) return;
-  try {
-    store.setItem(SELF_BIRTH_KEY, birth);
-    _selfBirthPending = false;
-  } catch {
-    /* 메모리 폴백 유지 */
-  }
+  return writeSelf(SELF_BIRTH_KEY, (store) => store.setItem(SELF_BIRTH_KEY, birth));
 }
 
 /** localStorage 차단 시 프로세스 수명 self-birth 폴백. */
 let _memorySelfBirth = null;
-/** 저장 실패한 최신 생일은 옛 저장값보다 우선한다. 성공/메모리 초기화 때 해제. */
-let _selfBirthPending = false;
-/** 저장 실패 때 저장소에 있던 값. 이 값이 달라지면 다른 탭이 바꾼·지운 것이다(undefined = 못 읽음). */
-let _selfBirthBase;
-/** 쓰기 없는 저장값 읽기. 없으면 null · 접근/읽기 실패면 undefined. */
-function peekStoredBirth() {
-  try {
-    if (typeof localStorage !== 'undefined') return localStorage.getItem(SELF_BIRTH_KEY);
-  } catch {
-    /* 읽기 차단 */
-  }
-  return undefined;
-}
 /** localStorage 차단 시 프로세스 수명 self-hour 폴백('0'..'23'|'unknown'|null). */
 let _memorySelfHour = null;
 /** localStorage 차단 시 프로세스 수명 self-name 폴백(문자열|'skip'|null). */
@@ -223,14 +232,10 @@ export function setSelfName(v) {
   else if (typeof v === 'string' && v.trim()) toStore = v.trim();
   else toStore = null; // 빈 문자열/그 외 → 저장값 제거(미질문 상태로 복귀)
   _memorySelfName = toStore;
-  const store = safeStorage();
-  if (!store) return;
-  try {
+  return writeSelf(SELF_NAME_KEY, (store) => {
     if (toStore == null) store.removeItem(SELF_NAME_KEY);
     else store.setItem(SELF_NAME_KEY, toStore);
-  } catch {
-    /* 메모리 폴백 유지 */
-  }
+  });
 }
 
 /**
@@ -239,18 +244,8 @@ export function setSelfName(v) {
  * @returns {string|'skip'|null}
  */
 export function getSelfName() {
-  const store = safeStorage();
-  let raw = null;
-  if (store) {
-    try {
-      raw = store.getItem(SELF_NAME_KEY);
-    } catch {
-      raw = null;
-    }
-  }
-  if (raw == null) raw = _memorySelfName;
-  if (raw == null) return null;
-  return raw === 'skip' ? 'skip' : raw;
+  const raw = readSelf(SELF_NAME_KEY, _memorySelfName);
+  return raw == null ? null : raw;
 }
 
 /**
@@ -285,12 +280,11 @@ const SELF_GENDER_V2_KEY = 'lumi:selfGenderV2';
  * @param {'F'|'M'|null} v
  */
 export function setSelfGender(v) {
-  const store = safeStorage();
-  if (!store) return;
   try {
-    if (v === 'F' || v === 'M') store.setItem(SELF_GENDER_V2_KEY, v);
-    else store.removeItem(SELF_GENDER_V2_KEY);
-  } catch { /* 저장소 차단 — 안 남긴다 */ }
+    if (v === 'F' || v === 'M') localStorage.setItem(SELF_GENDER_V2_KEY, v);
+    else localStorage.removeItem(SELF_GENDER_V2_KEY);
+    return true;
+  } catch { return false; /* 저장소 차단·가득 참 — 안 남긴다 */ }
 }
 
 /**
@@ -315,14 +309,10 @@ export function setSelfBirthHour(v) {
   else if (Number.isInteger(v) && v >= 0 && v <= 23) toStore = String(v);
   else toStore = null; // 그 외(미선택 등) → 저장값 제거
   _memorySelfHour = toStore;
-  const store = safeStorage();
-  if (!store) return;
-  try {
+  return writeSelf(SELF_HOUR_KEY, (store) => {
     if (toStore == null) store.removeItem(SELF_HOUR_KEY);
     else store.setItem(SELF_HOUR_KEY, toStore);
-  } catch {
-    /* 메모리 폴백 유지 */
-  }
+  });
 }
 
 /**
@@ -331,16 +321,7 @@ export function setSelfBirthHour(v) {
  * @returns {number|'unknown'|null}
  */
 export function getSelfBirthHour() {
-  const store = safeStorage();
-  let raw = null;
-  if (store) {
-    try {
-      raw = store.getItem(SELF_HOUR_KEY);
-    } catch {
-      raw = null;
-    }
-  }
-  if (raw == null) raw = _memorySelfHour;
+  const raw = readSelf(SELF_HOUR_KEY, _memorySelfHour);
   if (raw == null) return null;
   if (raw === 'unknown') return 'unknown';
   const n = parseInt(raw, 10);
@@ -361,14 +342,10 @@ export function getSelfBirth() {
   return sanePersonBirth(readSelfBirthRaw());
 }
 function readSelfBirthRaw() {
-  const stored = peekStoredBirth();
-  if (_selfBirthPending) {
-    if (stored === undefined) return _memorySelfBirth;
-    // 실패 때 못 읽었으면 첫 정상 읽기가 기준이다.
-    if (_selfBirthBase === undefined) _selfBirthBase = stored;
-    if (stored === _selfBirthBase) return _memorySelfBirth;
-    // 다른 탭의 저장·삭제가 저장 못 한 옛 입력보다 새것이다.
-    _selfBirthPending = false;
+  const stored = peekStored(SELF_BIRTH_KEY);
+  if (_unsaved.has(SELF_BIRTH_KEY)) {
+    const value = readSelf(SELF_BIRTH_KEY, _memorySelfBirth);
+    if (_unsaved.has(SELF_BIRTH_KEY)) return value;
   }
   // 읽은 값이 정본이다(없음 = 삭제). 못 읽을 때만 마지막으로 안 값.
   if (stored !== undefined) _memorySelfBirth = stored || null;
@@ -394,14 +371,10 @@ export function setSelfBirthCal(meta) {
   const ok = !!meta && typeof meta === 'object' && meta.cal === 'lunar';
   const toStore = ok ? JSON.stringify({ v: 1, cal: 'lunar', lunar: meta.lunar, leap: meta.leap, solar: meta.solar }) : null;
   _memorySelfCal = toStore;
-  const store = safeStorage();
-  if (!store) return;
-  try {
+  return writeSelf(SELF_CAL_KEY, (store) => {
     if (toStore == null) store.removeItem(SELF_CAL_KEY);
     else store.setItem(SELF_CAL_KEY, toStore);
-  } catch {
-    /* 메모리 폴백 유지 */
-  }
+  });
 }
 
 /**
@@ -410,16 +383,7 @@ export function setSelfBirthCal(meta) {
  * @returns {{v:1, cal:'lunar', lunar:string, leap:boolean|null, solar:string}|null}
  */
 export function getSelfBirthCal() {
-  const store = safeStorage();
-  let raw = null;
-  if (store) {
-    try {
-      raw = store.getItem(SELF_CAL_KEY);
-    } catch {
-      raw = null;
-    }
-  }
-  if (raw == null) raw = _memorySelfCal;
+  const raw = readSelf(SELF_CAL_KEY, _memorySelfCal);
   if (raw == null) return null;
   let meta;
   try { meta = JSON.parse(raw); } catch { return null; }
@@ -437,8 +401,8 @@ export function getSelfBirthCal() {
  */
 export function clearSelfMemory() {
   _memorySelfBirth = null;
-  _selfBirthPending = false;
-  _selfBirthBase = undefined;
+  _unsaved.clear();
+  if (_anonUnsaved) { _memoryId = null; _anonUnsaved = false; }
   _memorySelfHour = null;
   _memorySelfName = null;
   _memorySelfCal = null;

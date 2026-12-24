@@ -1,0 +1,84 @@
+// The phone storage is full (writes throw, reads work) or blocked (everything throws).
+// Saved data must stay visible, a failed write must not be reported as saved.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const quota = () => { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; };
+const denied = () => { throw new Error('blocked'); };
+
+/** Map-backed storage. `full` = setItem throws; `blocked` = every call throws. */
+function makeStore(seed = {}) {
+  const map = new Map(Object.entries(seed));
+  const state = { full: false, blocked: false };
+  const store = {
+    map,
+    state,
+    getItem(k) { if (state.blocked) denied(); return map.has(k) ? map.get(k) : null; },
+    setItem(k, v) { if (state.blocked) denied(); if (state.full) quota(); map.set(k, String(v)); },
+    removeItem(k) { if (state.blocked) denied(); map.delete(k); },
+    key(i) { if (state.blocked) denied(); return [...map.keys()][i] ?? null; },
+    get length() { if (state.blocked) denied(); return map.size; },
+  };
+  return store;
+}
+
+async function withStore(store, fn) {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: store });
+  try { return await fn(); } finally {
+    if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage;
+  }
+}
+
+test('identity: full storage keeps the stored anon id and self fields visible', async () => {
+  const store = makeStore({
+    'lumi:anonId': 'anon_kept', 'lumi:selfName': '하늘', 'lumi:selfBirthHour': '9',
+    'lumi:selfBirth': '1990-05-17', 'lumi:selfGenderV2': 'F',
+  });
+  store.state.full = true;
+  await withStore(store, async () => {
+    const id = await import('./identity.js');
+    id.clearSelfMemory();
+    assert.equal(id.getAnonId(), 'anon_kept');
+    assert.equal(id.getSelfName(), '하늘');
+    assert.equal(id.getSelfBirthHour(), 9);
+    assert.equal(id.getSelfGender(), 'F');
+  });
+});
+
+test('identity: a failed write says so and the new value wins over the old stored one', async () => {
+  const store = makeStore({ 'lumi:selfName': '하늘', 'lumi:selfBirthHour': '9', 'lumi:selfGenderV2': 'F' });
+  store.state.full = true;
+  await withStore(store, async () => {
+    const id = await import('./identity.js');
+    id.clearSelfMemory();
+    assert.equal(id.setSelfName('바다'), false);
+    assert.equal(id.setSelfBirthHour(11), false);
+    assert.equal(id.setSelfGender('M'), false);
+    assert.equal(id.getSelfName(), '바다');
+    assert.equal(id.getSelfBirthHour(), 11);
+    store.state.full = false;
+    assert.equal(id.setSelfName('들'), true);
+    assert.equal(id.setSelfBirthHour(13), true);
+    assert.equal(id.setSelfGender('M'), true);
+    assert.equal(id.getSelfName(), '들');
+    assert.equal(id.getSelfBirthHour(), 13);
+    id.clearSelfMemory();
+  });
+});
+
+test('identity: blocked or full storage with no id keeps one anon id, and delete forgets it', async () => {
+  for (const mode of ['blocked', 'full']) {
+    const store = makeStore();
+    store.state[mode] = true;
+    await withStore(store, async () => {
+      const id = await import('./identity.js');
+      id.resetAnonId();
+      const first = id.getAnonId();
+      assert.equal(id.getAnonId(), first, mode);
+      id.clearSelfMemory();
+      assert.notEqual(id.getAnonId(), first, mode);
+      id.resetAnonId();
+    });
+  }
+});
