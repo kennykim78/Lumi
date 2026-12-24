@@ -195,7 +195,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['collab-talk.json', '/chart.star.air', 'metaphor', air],
     ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],
     ['friend-result.json', '/star.air', 'metaphor', air],
-    ['lover-talk.json', '/feel.myEasy', 'length', 'Drawn in approved-mocks 0040_result-lover.html (drawn names as {them}); APPROVED_DESIGNS frozen mock'],
+    ['lover-talk.json', '/feel.myEasy', 'length', 'Drawn sentence of approved-mocks 0040_result-lover.html with 「나」 in place of the drawn name, the other drawn name as {them} (recorded difference); APPROVED_DESIGNS frozen mock'],
     ['lover-talk.json', '/why.first', 'metaphor', 'Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock'],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
   ]);
