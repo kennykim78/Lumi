@@ -110,6 +110,13 @@ const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direc
 }
 `;
 
+function strictKeys(words) {
+  return new Proxy(words, { get(target, key) {
+    if (!Object.hasOwn(target, key)) throw new Error(`loverTalk: unlisted shared word ${String(key)}`);
+    return target[key];
+  } });
+}
+
 /**
  * pack = content/ko/_talk/lover-talk.json · frame = content/ko/_talk/frame-talk.json
  * paired = judgeCouple() of the same day, the same judgment as the couple result.
@@ -225,6 +232,8 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
   const named = () => labels.them !== t('v2steps.namePlaceholder');
   const has = (...keys) => named() && keys.every(key => typeof shared[key] === 'string' && shared[key].trim());
   const say = (key, values = {}) => shared[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+  // The two friend-pack words read by name. An absent word stays undefined; a name not listed here throws.
+  const optional = strictKeys(Object.fromEntries(['join.subject', 'fold.more'].map(key => [key, shared[key]])));
   const el = (cls, children = [], tag = 'div') => {
     const node = text('', cls, tag); node.append(...children.filter(Boolean)); return node;
   };
@@ -302,7 +311,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
 
   // The chart of the day (the company result's part) with the lover sentences under it.
   function dayCharts({ basis, turn }) {
-    if (!paired || !shared['join.subject']) return [];
+    if (!paired || !optional['join.subject']) return [];
     const words = (key, values = {}) => {
       // Two sentences have a second wording of their own; the friend pack holds the other.
       let raw = !turn && (key === 'wheels.line' || key === 'need.both') ? copy(key) : shared[key];
@@ -400,7 +409,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
       if (lav) node.setAttribute('data-lav', 'true');
       return node;
     };
-    fold.append(text(shared['fold.more'] || copy('head.answer'), '', 'summary'), el('', [
+    fold.append(text(optional['fold.more'] || copy('head.answer'), '', 'summary'), el('', [
       folded(copy('head.answer'), [text(first), model.why ? text(copy(model.why), 'talk-lover-res__note') : null]),
       folded(copy('head.pair'), [text(copy(`card.${model.me}.me`)), text(copy(`card.${model.you}.you`))], true),
       score,
