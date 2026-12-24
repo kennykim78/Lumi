@@ -72,7 +72,7 @@ import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { v2ShareButton } from './v2-share-button.js';
 import { todayShareSentence } from '../v2Share.js';
 import { v2CalendarButton } from '../v2Calendar.js';
-import { keepResultNodes } from './v2-keep.js';
+import { friendArrivalNote, keepResultNodes, sameQuestionNode } from './v2-keep.js';
 import { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';
 
 /** 음력 칸 — 라우트가 `v2PersonOf` 로 실은 것만 `judgeToday` 로 넘긴다(`engine/plan.js planFor` 와 같은 칸 · 11장 §2 input 행). */
@@ -90,7 +90,7 @@ function tarotPicks(picks) {
  * Today's talk without a birth date: the die (its face comes from the date alone) and the three cards,
  * with no score anywhere. A birth date entered later keeps both (actionStore re-stamps the record).
  */
-function mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) {
+function mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query) {
   const branch = luckPillarsAt(when).day[1];
   const signal = pack[FLOW_BY_BRANCH[branch]];
   if (typeof signal !== 'string') throw new Error(`v2-today-steps: pack key missing '${FLOW_BY_BRANCH[branch]}'`);
@@ -102,6 +102,7 @@ function mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) 
     : { instrument: 'dice', branch, signal, interp: signal, band: null };
   const id = reaction.instrument;
   const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);
+  const friendPicked = !!readAction('today', when, null, self).picks?.cards?.length;
   mountTodayTalk({ body, steps: [], person, when, saved,
     tool: { id, reaction, ...(yutDay ? { words: yutWords(reaction) } : {}),
       mount: (host, onOpened) => buildTodayTool({ host, instrument: id, reaction, saveTool, onOpened,
@@ -120,9 +121,10 @@ function mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) 
     resultExtras: final => {
       const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
       tomorrow?.setAttribute('data-role', 'tomorrow');
-      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);
+      return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);
     },
   });
+  friendArrivalNote(body, query, friendPicked);
 }
 
 function judgeInput(person, when) {
@@ -678,7 +680,7 @@ export function renderV2TodaySteps(person, when, query = '') {
       body.appendChild(home);
       return;
     }
-    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack); return; }
+    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query); return; }
     /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */
     if (paging && when !== paging.today) {
       pager.show(true);
@@ -1089,6 +1091,7 @@ export function renderV2TodaySteps(person, when, query = '') {
         return { date, favor: ahead ? judgeToday(judgeInput(person, date), {}).today.favor : trace.today.favor };
       });
       const charts = todayChartData(person.birth, when, trace, week);
+      const friendPicked = !!readAction('today', when, null, stampOf(person, person.cal)).picks?.cards?.length;
       mountTodayTalk({ body, steps: STEPS, person, when, saved,
         tool: { id: talkTool, reaction: talkReaction, ...(yut ? { words: yutWords(yut) } : {}),
           mount: (host, onOpened) => buildTodayTool({ host, instrument: talkTool, reaction: talkReaction, saveTool: kept ? () => {} : dayTool ? () => saveDayTool(dayTool) : saveTool, onOpened,
@@ -1124,10 +1127,11 @@ export function renderV2TodaySteps(person, when, query = '') {
         resultExtras: final => {
           const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
           tomorrow?.setAttribute('data-role', 'tomorrow');
-          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when),
+          return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when),
             ...keepResultNodes(when, stampOf(person, person.cal))].filter(Boolean);
         },
       });
+      friendArrivalNote(body, query, friendPicked);
     }
   });
   mountSteps();

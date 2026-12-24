@@ -8,16 +8,19 @@ import { Mascot } from '../ui/mascot.js';
 import { cardImage, cardBack } from '../rc41Cards.js';
 import { CARD_COPY_KEYS } from '../rc41CopyKeys.js';
 import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
-import { loadKeepPack, loadV2Pack } from '../v2Pack.js';
+import { loadKeepPack, loadTalkPack, loadV2Pack } from '../v2Pack.js';
+import { animateCharts } from '../ui/chartMotion.js';
 import { cardNameKey } from '../v2StepKeys.js';
 import { selfStamp } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
+import { copyToClipboard } from '../ui/ActionMentCard.js';
 import { readKeepCards, readKeepWeek, recordTodayState, markKeepShown } from '../keepStore.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { KEEP_CARDS_HASH, KEEP_SEND_HASH, KEEP_WEEK_HASH } from './v2-door.js';
 
 export const V2_KEEP_FLAG = 'v2Keep';
 export const CARDS_HASH = KEEP_CARDS_HASH;
+export const V2_SAME_QUESTION_FLAG = 'v2SameQuestion';
 const TODAY_HASH = '#/today';
 
 const node = (tag, cls = '', text = '') => {
@@ -69,7 +72,7 @@ function frame(titleKey, backHash, draw) {
       bar.append(back, node('h2', 'v2-talk__title', copy(titleKey)));
       const chat = node('div', 'v2-talk__chat');
       screen.append(bar, chat);
-      draw(chat, copy, tarot);
+      return draw(chat, copy, tarot);
     });
   };
   load();
@@ -216,4 +219,210 @@ export function keepResultNodes(when, self) {
     open.textContent = copy('end.open');
   });
   return parts;
+}
+
+/** The link a friend opens: the today screen, with nothing about the sender in it. */
+export function sameQuestionLink() {
+  return `${location.origin}${location.pathname}#/today?from=friend`;
+}
+
+/** #/v2/send: only the question goes out, never the sender's choices, cards, name or birth date. */
+export function renderKeepSend() {
+  return frame('send.title', TODAY_HASH, (chat, copy) => {
+    const link = sameQuestionLink();
+    const message = copy('send.message');
+    const letter = node('div', 'p3-msg');
+    letter.append(node('p', '', message), node('p', 'p3-link', link));
+    const not = node('ul', 'p3-no');
+    for (const key of ['send.notTopic', 'send.notCard', 'send.notName']) not.appendChild(node('li', '', copy(key)));
+    const status = node('p', 'v2-talk__fine');
+    status.setAttribute('role', 'status');
+    const copyOut = async text => {
+      status.textContent = await copyToClipboard(text) ? t('party.linkCopied') : t('signal.invite.copyFailed');
+    };
+    const send = press(copy('send.go'), 'btn btn--primary', async () => {
+      if (typeof navigator.share !== 'function') { await copyOut(`${message}\n${link}`); return; }
+      try { await navigator.share({ text: message, url: link }); }
+      catch (error) { if (error?.name !== 'AbortError') await copyOut(`${message}\n${link}`); }
+    });
+    chat.append(bubble(copy('send.say')), node('h2', 't-h2', copy('send.letterHead')), letter,
+      node('h2', 't-h2', copy('send.notHead')), not, send,
+      press(copy('send.copy'), 'btn btn--line', () => copyOut(link)), status);
+  });
+}
+
+/** The button under the share button on the today result. Null while the flag is off. */
+export function sameQuestionNode() {
+  if (flag(V2_SAME_QUESTION_FLAG) !== true) return null;
+  const button = press('', 'btn btn--line', go(KEEP_SEND_HASH));
+  button.setAttribute('data-role', 'send-question');
+  button.ready = later([button], copy => { button.textContent = copy('send.title'); });
+  return button;
+}
+
+/** A visit through a friend's link gets one line over the talk. Picks made earlier today say so. */
+export function friendArrivalNote(body, query, picked) {
+  if (flag(V2_SAME_QUESTION_FLAG) !== true) return null;
+  if (new URLSearchParams(query || '').get('from') !== 'friend') return null;
+  const chat = body.querySelector('.v2-talk__chat');
+  if (!chat) return null;
+  ensureKeepStyles();
+  const row = bubble('');
+  row.setAttribute('data-role', 'friend-arrival');
+  row.ready = later([row], copy => { row.querySelector('p').textContent = copy(picked ? 'arrive.again' : 'arrive.first'); });
+  chat.insertBefore(row, chat.firstElementChild);
+  return row;
+}
+
+// Line pictures of the approved mock, the same as the topic tiles of the today talk.
+const art = paths => `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${paths}</svg>`;
+const TOPIC_ART = {
+  people: art('<circle cx="17" cy="15" r="6"/><circle cx="32" cy="17" r="5"/><path d="M5 39c0-7 5-12 12-12s12 5 12 12M26 39c1-6 3-10 7-10s8 4 9 10"/>'),
+  work: art('<rect x="7" y="16" width="34" height="22" rx="4"/><path d="M18 16v-4a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4M7 26h34"/>'),
+  money: art('<ellipse cx="24" cy="13" rx="13" ry="5"/><path d="M11 13v8c0 3 6 5 13 5s13-2 13-5v-8M11 21v8c0 3 6 5 13 5s13-2 13-5v-8"/>'),
+  body: art('<path d="M24 39S8 29 8 18a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 11-16 21-16 21z"/><path d="M13 24h6l3-5 4 9 3-4h6"/>'),
+  rest: art('<path d="M10 20h24v8a10 10 0 0 1-10 10h-4a10 10 0 0 1-10-10z"/><path d="M34 23h3a4 4 0 0 1 0 8h-4M17 7c-2 3 2 5 0 8M24 7c-2 3 2 5 0 8"/>'),
+};
+const TOPICS = Object.keys(TOPIC_ART);
+
+function topicTile(topic) {
+  const tile = node('span', 'p3-topic');
+  tile.setAttribute('data-topic', topic);
+  if (TOPIC_ART[topic]) {
+    const picture = node('span', 'v2-talk__art');
+    picture.innerHTML = TOPIC_ART[topic];
+    tile.appendChild(picture);
+  }
+  return tile;
+}
+
+const motion = (el, kind, step) => {
+  el.setAttribute('data-motion', kind);
+  el.setAttribute('data-step', String(step));
+  return el;
+};
+
+/** The seven dates ending on `when`, oldest first. */
+function weekDates(when) {
+  const [year, month, day] = when.split('-').map(Number);
+  return [6, 5, 4, 3, 2, 1, 0].map(back => new Date(Date.UTC(year, month - 1, day - back)).toISOString().slice(0, 10));
+}
+
+function weekSentence(copy, seen, when) {
+  if (!seen.length) return copy('week.none');
+  if (seen.length === 7) return copy('week.every');
+  if (seen.length === 1 && seen[0] === when) return copy('week.firstDay');
+  return copy('week.some', { days: copy('week.countWords').split(' ')[seen.length - 1] });
+}
+
+function drawWeek(chat, copy, tarot, talk, when) {
+  const week = readKeepWeek(when, selfStamp());
+  const dates = weekDates(when);
+  const seen = dates.filter(date => week[date]);
+  const weekdays = copy('week.weekdays').split(' ');
+  const countWords = copy('week.countWords').split(' ');
+  const weekday = date => weekdays[new Date(`${date}T00:00:00Z`).getUTCDay()];
+  const fullDate = date => copy('week.date', { date: monthDay(copy, date), weekday: weekday(date) });
+  const topicName = topic => {
+    const name = talk[`tile.${topic}.name`];
+    if (typeof name !== 'string') throw new Error(`v2-keep: pack key missing 'tile.${topic}.name'`);
+    return name;
+  };
+  const block = heading => {
+    const el = node('div', 'v2-talk__block');
+    el.appendChild(node('h2', 't-h2', heading));
+    return el;
+  };
+
+  chat.appendChild(bubble(weekSentence(copy, seen, when)));
+  if (!seen.length) chat.appendChild(press(copy('cards.pick'), 'btn btn--line', go(TODAY_HASH)));
+
+  const box = block(copy('week.head'));
+  box.className += ' p3-weekbox';
+  box.setAttribute('data-motion-chart', '');
+  const row = node('div', 'p3-week');
+  const status = node('p');
+  status.setAttribute('role', 'status');
+  const buttons = [];
+  const select = date => {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.getAttribute('data-day') === date));
+    status.textContent = '';
+    status.append(node('b', '', fullDate(date)), node('br'));
+    const day = week[date];
+    if (!day) { status.append(document.createTextNode(copy('week.unseen'))); return; }
+    const list = names => names.length ? names.join(', ') : copy('week.notPicked');
+    status.append(document.createTextNode(copy('week.topics', { list: list(day.topics.filter(topic => TOPIC_ART[topic]).map(topicName)) })), node('br'),
+      document.createTextNode(copy('week.cards', { list: list(day.cards.map(id => nameOf(tarot, id))) })));
+  };
+  dates.forEach((date, step) => {
+    const day = week[date];
+    const today = date === when;
+    const button = press('', '', () => select(date));
+    button.setAttribute('data-day', date);
+    button.setAttribute('data-today', String(today));
+    button.setAttribute('aria-label', fullDate(date));
+    const tiles = motion(node('span', 'p3-topics'), 'pop', step);
+    if (day) {
+      // Two tiles fit a column: the latest two, and the text below lists them all.
+      const topics = day.topics.filter(topic => TOPIC_ART[topic]).slice(-2);
+      for (const topic of topics.length ? topics : ['none']) tiles.appendChild(topicTile(topic));
+    }
+    const pile = motion(node('span', 'p3-pile'), 'grow-up', step);
+    if (day?.cards.length) for (const id of day.cards) pile.appendChild(cardImage(id, '', false));
+    else pile.append(node('i'), node('i'), node('i'));
+    button.append(tiles, pile, node('b', '', copy('week.day', { day: Number(date.slice(8)) })), node('small', '', today ? copy('week.today') : weekday(date)));
+    buttons.push(button);
+    row.appendChild(button);
+  });
+  select(when);
+  box.append(node('p', 'v2-talk__fine', copy('week.hint')), row, status);
+  chat.appendChild(box);
+
+  const picked = TOPICS.map(topic => ({ topic, days: seen.filter(date => week[date].topics.includes(topic)).length }))
+    .filter(entry => entry.days).sort((a, b) => b.days - a.days);
+  if (picked.length) {
+    const section = block(copy('week.byTopic'));
+    const bars = node('div', 'p3-bars');
+    bars.setAttribute('data-motion-chart', '');
+    picked.forEach(({ topic, days }, step) => {
+      const bar = node('div', 'p3-bar');
+      const track = node('span', 'p3-track');
+      const fillBar = motion(node('i'), 'grow-right', step);
+      fillBar.style.width = `${(days / 7) * 100}%`;
+      track.appendChild(fillBar);
+      bar.append(topicTile(topic), node('span', '', topicName(topic)), track, motion(node('em', '', countWords[days - 1]), 'value', step));
+      bars.appendChild(bar);
+    });
+    section.appendChild(bars);
+    chat.appendChild(section);
+  }
+
+  const counts = new Map();
+  for (const date of seen) for (const id of week[date].cards) counts.set(id, (counts.get(id) || 0) + 1);
+  const again = [...counts].filter(([, count]) => count > 1).sort((a, b) => b[1] - a[1]);
+  if (again.length) {
+    const section = block(copy('week.again'));
+    const grid = node('div', 'p3-again');
+    grid.setAttribute('data-motion-chart', '');
+    again.forEach(([id, count], step) => {
+      const item = motion(node('div'), 'show', step);
+      item.append(cardImage(id, '', false), node('b', '', nameOf(tarot, id)), node('small', '', copy('week.times', { count })));
+      grid.appendChild(item);
+    });
+    section.appendChild(grid);
+    chat.appendChild(section);
+  }
+
+  if (seen.length) chat.appendChild(node('p', 'v2-talk__fine', copy('week.counted')));
+  chat.appendChild(node('p', 'v2-talk__fine', copy('week.device')));
+  chat.appendChild(press(copy('one.back'), 'btn btn--line', go(CARDS_HASH)));
+  animateCharts(chat);
+}
+
+/** #/v2/week: what was picked over the last seven days, counted and nothing more. */
+export function renderKeepWeek(when) {
+  return frame('cards.week', CARDS_HASH, (chat, copy, tarot) => loadTalkPack('ko').then(talk => {
+    if (!talk) { chat.appendChild(press(t('common.retry'), 'btn btn--line', () => location.reload())); return; }
+    drawWeek(chat, copy, tarot, talk, when);
+  }));
 }

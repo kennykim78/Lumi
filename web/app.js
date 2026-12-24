@@ -221,7 +221,7 @@ import { clearCallNames } from './callName.js';
 /* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */
 import { clearActions, readAction } from './actionStore.js';
 import { clearKeep, clearKeepWeek, pruneKeepWeek } from './keepStore.js';
-import { renderKeepCards } from './screens/v2-keep.js';
+import { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';
 import { todayContinueState } from './todayTalk.js';
 import { clearPlans } from './planStore.js';
 /* ★v2 궁합 면 상대 보기 왕복의 연 자리(상대 칸 값 = 제3자 생일 · 메모리) — 삭제가 같이 놓는다(0334 B4). */
@@ -8936,7 +8936,7 @@ function renderV2TodayStepsRoute(queryStr = '') {
   // Without a birth date there is no other day to read: today only.
   return bleedV2Face(birth
     ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)
-    : renderV2TodaySteps({ anonId: getAnonId() }, date));
+    : renderV2TodaySteps({ anonId: getAnonId() }, date, queryStr));
 }
 
 /**
@@ -9625,6 +9625,8 @@ function resolve(hash) {
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);
       /* P3 card collection (flag v2Keep; off = notFound). */
       if (seg[1] === 'cards' && flag('v2Keep') === true) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));
+      if (seg[1] === 'send' && flag('v2SameQuestion') === true) return () => bleedV2Face(renderKeepSend());
+      if (seg[1] === 'week' && flag('v2Keep') === true) return () => bleedV2Face(renderKeepWeek(todayStr()));
       if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {
         history.replaceState(null, '', coupleDoorHash());
         return renderV2CoupleStepsRoute();
