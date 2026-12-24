@@ -160,6 +160,7 @@ test('frames 21-24: holder, question, the others, and the three paces of the dem
   assert.equal(s.cls('ask')[0].textContent, '누구에게 넘길까요?');
   const question = s.heading();
   assert.ok(Object.values(pack.buckets).some(b => b.items.some(i => i.text.replace(/\.$/, '') === question)));
+  assert.ok(!question.endsWith('.'));
   assert.equal(s.phase(), 'pc-slow');
   assert.equal(s.word(), '째깍… 째깍…');
   s.pass(6000);

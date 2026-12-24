@@ -475,6 +475,23 @@ test('flag on: guess my mind is played by two, and its gathered page opens what 
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: a play screen is as tall as the phone, with nothing to scroll under it', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  await s.join('2001-11-30', '현우');
+  await s.roster(4);
+  await page.locator('[data-act="play"]').click();
+  await tap(page, '내 안의 마피아');
+  for (const name of ['지우', '서연', '민호', '현우']) await page.locator('.play-root button.name', { hasText: name }).click();
+  await tap(page, '이 순서가 맞아요');
+  await page.locator('.play-root button', { hasText: '시작할게요' }).waitFor();
+  // The play sheets are asked for as the game opens.
+  await page.waitForFunction(() => document.scrollingElement.scrollHeight === innerHeight, null, { timeout: 5000 })
+    .catch(() => {});
+  assert.deepEqual(await page.evaluate(() => [document.scrollingElement.scrollHeight, innerHeight]), [844, 844]);
+});
+
 test('flag on: guess my mind gets the close-friend questions only while the lobby switch is on', { skip }, async t => {
   // The real game runs; the wrapper only notes which close pack it was opened with.
   const s = await lobbyOfThree(t, async page => {

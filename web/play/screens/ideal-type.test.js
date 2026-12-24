@@ -147,6 +147,10 @@ test('the close-friend card needs the flag, its pack and the switch', () => {
   assert.equal(toggle.getAttribute('aria-checked'), 'true');
   s.tap('내 카드를 만들게요!');
   assert.ok(s.games[0].categories.includes('close'));
+  // Frame 61 does not list the close-friend card; frame 67 asks it with its own heading.
+  assert.equal(s.cls('kinds')[0].children.length, s.games[0].categories.length - 1);
+  assert.ok(!s.text(s.cls('kinds')[0]).includes('친한친구 카드'));
+  assert.equal(pack.ui.sentence?.['head.close'] ?? pack.ui.label['head.close'], '솔직히 이것도 나예요?');
 });
 
 test('frames 61 and 62: the drawn categories, and other ones after a redraw or a game before', () => {
