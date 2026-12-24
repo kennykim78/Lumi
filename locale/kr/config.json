@@ -37,6 +37,7 @@
     "v2SchoolmateTalk": true,
     "v2Keep": true,
     "v2SameQuestion": true,
+    "v2Sound": true,
     "v2GroupParts": true,
     "v2GroupPair": false,
     "v2Play": false,
