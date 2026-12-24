@@ -87,6 +87,10 @@ test('with the school words and the chart pack the cracked cookie leads to the r
   const turn = dayIndex(when) % 7;
   assert.ok([pack[`result.answer.wait.good.${turn}`], pack[`result.answer.wait.low.${turn}`]].some(line => words(root).includes(line)));
   assert.ok(walk(root).some(node => node.getAttribute('aria-label') === pack['result.art']));
+  // The approved result page rocks its own cookie (.rockish); the cracked cookie in the talk stands still.
+  for (const node of [root, mountSchoolmateTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack })]) {
+    assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 1);
+  }
   assert.ok(walk(root).some(node => node.getAttribute('data-talk-block') === 'page'));
   assert.ok(words(root).includes(pack['note.far.wait.0']));
   const copied = [], before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');

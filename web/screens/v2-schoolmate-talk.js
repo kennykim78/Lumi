@@ -148,7 +148,8 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
     const stage = text('', 'talk-ck__stage', 'div');
     const top = text('', 'talk-ck__top', 'div'); top.setAttribute('role', 'img');
     top.setAttribute('aria-label', copy('tool.noteAria', { note: note(n) }));
-    top.appendChild(rocking(cookie(true)));
+    const cracked = rocking(cookie(true)); cracked.className = '';   // answered: it stands still
+    top.appendChild(cracked);
     const open = text('', 'talk-ck__open', 'div'); open.append(top, text(note(n), 'talk-ck__note'));
     stage.append(tipLine(copy('tool.out')), open);
     return stage;

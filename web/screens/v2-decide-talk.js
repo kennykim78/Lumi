@@ -124,17 +124,18 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
     }
   }
 
-  function cardTop(n, why) {
+  // The result page rocks its picture; in the talk the opened card stands still.
+  function cardTop(n, why, still = false) {
     const top = text('', 'talk-env__top', 'div'); top.setAttribute('role', 'img');
     top.setAttribute('aria-label', copy('tool.cardAria', { nth: nth(n), card: card(n, why) }));
-    const rocking = text('', 'art-rock', 'span'); rocking.appendChild(envelope(card(n, why), true)); top.appendChild(rocking);
+    const rocking = text('', still ? '' : 'art-rock', 'span'); rocking.appendChild(envelope(card(n, why), true)); top.appendChild(rocking);
     return top;
   }
 
   function picked(n) {
     const stage = text('', 'talk-env__stage', 'div');
     // In the conversation above a result, the card is the one of the first round's worry.
-    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n, talk()?.past?.[0]?.why));
+    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n, talk()?.past?.[0]?.why, true));
     return stage;
   }
 

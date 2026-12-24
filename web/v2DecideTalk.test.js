@@ -74,7 +74,11 @@ test('two questions, an envelope, the seal, then the card stays and the meaning 
     assert.ok(words(node).includes(pack['card.money.1']));
     assert.ok(words(node).includes('두 번째 봉투에서 카드가 나왔어요.'));
     assert.ok(act(node, 'meaning'));
+    assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 0, 'an answered envelope stands still');
   }
+  press(root, 'meaning');
+  // The approved result page rocks its own picture (.envtop); the talk above it stays still.
+  for (const node of [root, mount()]) assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 1);
 });
 
 test('"choose for me" opens the first envelope with no more presses', async t => {
