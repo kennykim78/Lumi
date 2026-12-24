@@ -8926,7 +8926,12 @@ function renderV2TodayStepsRoute(queryStr = '') {
   // Without a birth date there is no other day to read: today only.
   return bleedV2Face(birth
     ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)
-    : renderV2TodaySteps({ anonId: getAnonId() }, date, queryStr));
+    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));
+}
+
+/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */
+function friendOnlyQuery(queryStr) {
+  return flag('v2SameQuestion') === true && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';
 }
 
 /**

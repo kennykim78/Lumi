@@ -124,7 +124,7 @@ function drawGrid(chat, copy, tarot, when) {
   const kept = readKeepCards();
   const met = MAJOR_IDS.filter(id => kept[id]);
   chat.appendChild(bubble(collectionSentence(copy, tarot, kept, todayCards, when)));
-  if (!met.length) chat.appendChild(press(copy('cards.pick'), 'btn btn--line', go(TODAY_HASH)));
+  if (!met.length) chat.appendChild(press(copy('cards.pick'), 'btn btn--primary', go(TODAY_HASH)));
   else chat.appendChild(node('p', 'v2-talk__hint', copy('cards.hint')));
   const grid = node('ul', 'p3-grid is-first');
   const turned = [];
@@ -245,8 +245,12 @@ export function renderKeepSend() {
       try { await navigator.share({ text: message, url: link }); }
       catch (error) { if (error?.name !== 'AbortError') await copyOut(`${message}\n${link}`); }
     });
-    chat.append(bubble(copy('send.say')), node('h2', 't-h2', copy('send.letterHead')), letter,
-      node('h2', 't-h2', copy('send.notHead')), not, send,
+    const block = (heading, body) => {
+      const el = node('div', 'v2-talk__block');
+      el.append(node('h2', 't-h2', heading), body);
+      return el;
+    };
+    chat.append(bubble(copy('send.say')), block(copy('send.letterHead'), letter), block(copy('send.notHead'), not), send,
       press(copy('send.copy'), 'btn btn--line', () => copyOut(link)), status);
   });
 }
@@ -335,7 +339,7 @@ function drawWeek(chat, copy, tarot, talk, when) {
   };
 
   chat.appendChild(bubble(weekSentence(copy, seen, when)));
-  if (!seen.length) chat.appendChild(press(copy('cards.pick'), 'btn btn--line', go(TODAY_HASH)));
+  if (!seen.length) chat.appendChild(press(copy('cards.pick'), 'btn btn--primary', go(TODAY_HASH)));
 
   const box = block(copy('week.head'));
   box.className += ' p3-weekbox';

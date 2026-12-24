@@ -29,9 +29,7 @@
 .v2-keep .p3-grid button[data-new="true"] img { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .v2-keep .p3-grid button[data-new="true"] small { color: var(--color-primary); font-weight: 700; }
 /* The new card turns once, with the card turn of the today screen (rc41-tap-turn, v2-today.css). */
-@media (prefers-reduced-motion: no-preference) {
-  .v2-keep .p3-grid.is-first button[data-turn="true"] img { animation: rc41-tap-turn 600ms ease both; animation-delay: calc(400ms + var(--n, 0) * 300ms); }
-}
+.v2-keep .p3-grid.is-first button[data-turn="true"] img { animation: rc41-tap-turn 600ms ease both; animation-delay: calc(400ms + var(--n, 0) * 300ms); }
 
 /* One card */
 .v2-keep .p3-one { display: flex; flex-direction: column; align-items: center; gap: 10px; }
