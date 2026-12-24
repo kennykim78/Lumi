@@ -48,6 +48,7 @@ async function env(flags = {}) {
   proto.insertBefore = function insertBefore(node, before) {
     this.children.splice(this.children.indexOf(before), 0, node); node.parentNode = this; return node;
   };
+  proto.removeAttribute = function removeAttribute(name) { delete this.attrs[name]; };
   const map = new Map();
   globalThis.localStorage = { get length() { return map.size; }, key: i => [...map.keys()][i] ?? null, getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: k => map.delete(k) };
   _resetMemory(); _resetV2Cache(); _resetFlags(); _setFlagsForTest({ v2TodayTalk: true, v2P1Tools: true, ...flags });
@@ -173,6 +174,20 @@ test('under the answer another tool can be chosen, and it is the one kept', asyn
   const toolLine = talk(root).find(node => node.getAttribute?.('data-block') === 'tool');
   assert.ok(toolLine, 'the result keeps its tool line');
   assert.ok(answer.includes(toolLine.textContent));
+});
+
+test('the result screen says the crystal ball word in its sentence', async ctx => {
+  await env();
+  const root = await open(person, days.crystal);
+  await PICKS.crystal(root);
+  const word = all(root, 'p1-word')[0].textContent;
+  await use(ctx, root);
+  button(root, pack.see).click();
+  all(root, 'v2-talk__skip')[0].click();
+  await settle();
+  const toolLine = talk(root).find(node => node.getAttribute?.('data-block') === 'tool');
+  assert.ok(toolLine.textContent.startsWith(`「${word}」`));
+  assert.ok(toolLine.textContent.endsWith(' 낱말이 보여요.'));
 });
 
 test('leaving past the tool saves nothing', async () => {
@@ -319,4 +334,70 @@ test('the flag is off by default; off, the tool is the one it was', async () => 
   assert.equal(flag('v2P1Tools'), false);
   await env({ v2P1Tools: false });
   for (const when of Object.values(days)) assert.equal(toolOf(await open(person, when)), undefined);
+});
+
+for (const way of ['skipped', 'answered']) {
+  test(`another tool is offered after the tool is ${way}, and it starts from its own question`, async ctx => {
+    await env();
+    const when = days.coin;
+    const stamp = stampFor(person);
+    const root = await open(person, when);
+    if (way === 'answered') {
+      await PICKS.coin(root);
+      await use(ctx, root);
+      button(root, pack.see).click();
+      button(root, '카드를 고르러 갈게요.').click();
+    } else {
+      tiles(root)[0].click();
+      button(root, '이건 넘어갈게요.').click();
+    }
+    await settle();
+    assert.equal(talk(root).getAttribute('data-talk-step'), 'shuffle');
+    const before = readAction('today', when, null, stamp);
+    button(root, pack.other).click();
+    assert.ok(!button(root, pack.coin.name), 'not the tool just left');
+    button(root, pack.scratch.name).click();
+    await settle();
+    assert.equal(talk(root).getAttribute('data-talk-step'), 'tool');
+    assert.equal(all(root, 'v2-talk__result').length, 0);
+    assert.ok(talk(root).textContent.includes(pack.scratch.say));
+    const after = readAction('today', when, null, stamp);
+    assert.deepEqual([after.tool, after.picks, after.selection], [before.tool, before.picks, before.selection]);
+    tiles(root)[0].click();
+    button(root, '이건 넘어갈게요.').click();
+    await settle();
+    assert.equal(talk(root).getAttribute('data-talk-step'), 'shuffle');
+    assert.equal(all(root, 'v2-talk__result').length, 0, 'the tool passed is not answered by the earlier one');
+    assert.deepEqual(readAction('today', when, null, stamp).tool, before.tool);
+  });
+}
+
+test('the covered scratch value is not read out until it is scratched', async ctx => {
+  await env();
+  const root = await open(person, days.scratch);
+  await PICKS.scratch(root);
+  const value = all(root, 'p1-cell')[0].children[1];
+  assert.equal(value.getAttribute('aria-hidden'), 'true');
+  await use(ctx, root);
+  assert.ok(!value.getAttribute('aria-hidden'));
+});
+
+test('a tool chosen after the answer and then skipped leaves the earlier answer on the result', async (ctx) => {
+  await env();
+  const root = await open(person, days.crystal);
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  all(root, 'v2-talk__row')[0].children[0].click();
+  await use(ctx, root);
+  all(root, 'v2-talk__tool-see')[0].click();
+  const answer = all(root, 'v2-talk__result')[0].textContent;
+  button(root, pack.other).click();
+  button(root, pack.coin.name).click();
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  all(root, 'v2-talk__skip-tool')[0].click();
+  all(root, 'v2-talk__skip')[0].click();
+  await settle();
+  const toolLine = talk(root).find(node => node.getAttribute?.('data-block') === 'tool');
+  assert.ok(toolLine, 'the result keeps its tool line');
+  const word = toolLine.textContent.match(/「([^」]+)」/)[1];
+  assert.ok(answer.includes(word), `${toolLine.textContent} | ${answer}`);
 });

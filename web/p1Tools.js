@@ -206,6 +206,8 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
   let id = first;
   let words = pack[id];
   const choose = next => { id = next; words = pack[next]; };
+  // True from a change of tool until its answer is seen: the chosen tool starts fresh, as on the page.
+  let changed = false;
   // The other tools of the page's list: no die, and no pendulum on a day it has no answer.
   const others = () => cycle.filter(name => name !== 'dice' && name !== id && (name !== 'pendulum' || verdict === 'good' || verdict === 'care'));
   const j = (kind, word) => josa(pack.josa, kind, word);
@@ -344,7 +346,7 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
   const stored = () => {
     const record = read();
     // What was last opened today is the tool on screen, also after coming back.
-    if (record?.opened === true && record.id !== 'dice' && cycle.includes(record.id)) choose(record.id);
+    if (!changed && record?.opened === true && record.id !== 'dice' && cycle.includes(record.id)) choose(record.id);
     return record?.id === id && record.opened === true ? outcome(record.picks) : null;
   };
 
@@ -379,6 +381,18 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
     parent.appendChild(style);
   };
 
+  // "Change to another tool", as the page draws it: it opens the list, a name starts that tool.
+  function offer({ parent, stale, pick }) {
+    if (!others().length) return;
+    const box = el('div', 'v2-talk__todo');
+    const list = add(el('div', 'v2-talk__row'), ...others().map(name => press('btn btn--line', pack[name].name, () => {
+      if (stale()) return;
+      choose(name); changed = true; pick();
+    })));
+    const open = press('btn btn--line v2-talk__tool-other', pack.other, () => { box.removeChild(open); box.appendChild(list); follow(box); });
+    parent.appendChild(add(box, open));
+  }
+
   /**
    * The questions, the tool and its answer, inside the talk's active part.
    * ctx: parent, say(text) = Yeona's bubble, art(topic) = the talk's line picture, stale(), done(), skip(),
@@ -401,24 +415,18 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
       lines.forEach(say);
       ask(press('btn btn--primary v2-talk__tool-see', pack.see, () => {
         if (ctx.stale()) return;
-        write(id, picks); me(pack.see);
+        write(id, picks); changed = false; me(pack.see);
         parent.appendChild(card(outcome(picks)));
         follow(next());
         switcher();
       }));
     };
-    // "Change to another tool" under the answer, as the page draws it: it opens the list, a name starts that tool.
     function switcher() {
-      if (!others().length) return;
-      const box = el('div', 'v2-talk__todo');
-      const list = add(el('div', 'v2-talk__row'), ...others().map(name => press('btn btn--line', pack[name].name, () => {
-        if (ctx.stale()) return;
-        choose(name); asked = []; host = null;
+      offer({ parent, stale: ctx.stale, pick: () => {
+        asked = []; host = null;
         [...parent.children].forEach(node => parent.removeChild(node));
         styled(parent); say(words.say); talks[id]();
-      })));
-      const open = press('btn btn--line v2-talk__tool-other', pack.other, () => { box.removeChild(open); box.appendChild(list); follow(box); });
-      parent.appendChild(add(box, open));
+      } });
     }
     // Picture tiles, the same tiles the topic question uses.
     const tiles = (items, pick, className = '') => {
@@ -465,12 +473,15 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
       return stageApi;
     }
     // A covered thing is opened by rubbing it or by the button; both end here.
-    function covered({ thing, holder, token, label, help, picks, lines }) {
+    function covered({ thing, holder, token, label, help, picks, lines, secret }) {
       let wipe = null;
       const tool = stage({ thing, label, help, drag: true, act: () => wipe() });
+      // What the cover hides is not read out until it is open.
+      secret?.setAttribute('aria-hidden', 'true');
       const canvas = el('canvas'); canvas.setAttribute('aria-hidden', 'true'); holder.appendChild(canvas);
       wipe = cover(canvas, token, tool.rub, () => {
         if (gone()) return;
+        secret?.removeAttribute('aria-hidden');
         tool.node.classList.add('is-used'); tool.actButton.disabled = true;
         tool.pass.hidden = true;
         done(picks, lines);
@@ -532,8 +543,9 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
           me(kind.me);
           say(fill(words.hidden, { name: kind.name, object: j('object', kind.name) }));
           const value = lucky[kind.id];
-          const cell = add(el('span', 'p1-cell'), el('small', '', kind.title), el('b', '', String(value)));
-          covered({ thing: cell, holder: cell, token: '--talk-obj-wood', label: words.act, help: words.help,
+          const hidden = el('b', '', String(value));
+          const cell = add(el('span', 'p1-cell'), el('small', '', kind.title), hidden);
+          covered({ thing: cell, holder: cell, secret: hidden, token: '--talk-obj-wood', label: words.act, help: words.help,
             picks: { kind: kind.id },
             lines: [fill(words.shown, { title: kind.title, topic: j('topic', kind.title), value, copula: j('copula', value) })] });
         });
@@ -672,7 +684,7 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
     }
 
     // Already seen today: the answer first.
-    const seen = stored();
+    const seen = changed ? null : stored();
     if (seen) { say(pack.again); parent.appendChild(card(seen)); next(); switcher(); return; }
     talks[id]();
   }
@@ -681,12 +693,20 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
     words: {
       ask: () => words.say,
       // The line on the result screen is the tool's own answer.
-      // The almanac can be without an answer; then the line names the chosen thing.
-      line: () => { const result = stored(); return result?.answer || result?.keepText || null; },
+      line: () => {
+        const result = stored();
+        const answer = result?.answer;
+        // The crystal ball's answer is one word, so it is said in the sentence that showed it.
+        // The almanac can be without an answer; then the line names the chosen thing.
+        return answer && id === 'crystal' ? fill(words.seen, { word: answer, quoted: j('quoted', answer) }) : answer || result?.keepText || null;
+      },
     },
     talk: {
       opened: () => stored() !== null,
+      // The result screen: a tool chosen and then skipped has no answer, so the one opened today is the answer.
+      settle: () => { changed = false; },
       live,
+      offer,
       past(parent) {
         const result = stored();
         if (!result) return;
