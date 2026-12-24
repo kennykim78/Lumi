@@ -77,3 +77,20 @@ test('full storage: saved people stay listed and a name change is not called sav
     assert.equal(await note.textContent(), KO.error.generic);
   });
 });
+
+test('full storage: the notice for an added or retagged person stays on the screen it lands on', { skip: SKIP, timeout: 90000 }, async () => {
+  await withPage(async (page, base) => {
+    await page.goto(`${base}/public/index.html#/people`);
+    await page.getByText('저장친구').first().waitFor();
+    await page.getByText('사람 추가', { exact: true }).first().click();
+    await page.locator('.people-add-sheet input[type="text"]:visible').first().fill('새친구');
+    await page.locator('.people-add-sheet button:visible', { hasText: '추가하기' }).last().click();
+    await page.waitForURL(/#\/people\/.+/);
+    await page.waitForTimeout(800);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+    await page.evaluate(() => { location.hash = '#/people/p_1'; });
+    await page.locator('[data-tag]').first().click();
+    await page.waitForTimeout(800);
+    assert.deepEqual(await page.locator('.feedback-toast__msg').allTextContents(), [KO.error.generic]);
+  });
+});

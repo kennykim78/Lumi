@@ -7373,7 +7373,6 @@ function peopleAddForm(onDone, opts = {}) {
         const hour = input.readHour();
         if (hourTouched) local.birthHour = typeof hour === 'number' ? hour : null;
         setPersonLocalFields(person.id, local);
-        noteIfPeopleUnsaved();
         invalidateEngineCache(); // 결과 memo 키는 id 기준이라 바뀐 생일·이름이 남지 않게 비운다.
         opts.onSaved(result.person);
       }
@@ -7388,7 +7387,6 @@ function peopleAddForm(onDone, opts = {}) {
     if (selectedTags.size > 0) patch.tags = [...selectedTags];
     if (typeof hourState === 'number') patch.birthHour = hourState;
     if (Object.keys(patch).length > 0) setPersonLocalFields(saved.id, patch);
-    noteIfPeopleUnsaved();
     trackPersonSave(saved.relation || 'friend', ''); // 저장률 KPI(situation 귀속 없음)
     // 폼 닫기 → 관계 대시보드(#/people/:id) 진입.
     //   ★ 시트 호출부(onSaved 주입)는 이동을 "닫힘 완료 후"로 미룬다 — backGuard 가 닫을 때
@@ -7424,9 +7422,11 @@ function openAddPersonSheet(edit = null) {
       return form;
     },
     onClose: () => {
-      if (edit) { edit.onClose(!!savedId); return; }
+      // 저장 실패 알림은 화면이 다시 그려진 뒤에 띄운다 — mount() 가 토스트를 지운다.
+      if (edit) { edit.onClose(!!savedId); if (savedId) noteIfPeopleUnsaved(); return; }
       if (!savedId) return;
       focusAddedPerson = savedId;
+      window.addEventListener('hashchange', () => noteIfPeopleUnsaved(), { once: true });
       location.hash = `#/people/${encodeURIComponent(savedId)}`;
     },
   });
@@ -7838,8 +7838,8 @@ function personHourUpgrade(person, onDone) {
     if (typeof h !== 'number') return;
     // 생시 추가 자리: 고른 숫자만 저장. ★ 로컬 전용 — bestEffortSync 미호출.
     setPersonLocalFields(person.id, { birthHour: h });
-    noteIfPeopleUnsaved();
     onDone();
+    noteIfPeopleUnsaved();
   });
   box.appendChild(btn);
   return box;
@@ -7947,8 +7947,8 @@ function personTagsSection(person, onChange) {
       else set.add(tag);
       // ★ 로컬 전용 저장 — 서버/공유/GA4/URL 미유입(제3자 주관 평가 격리).
       setPersonLocalFields(person.id, { tags: [...set] });
-      noteIfPeopleUnsaved();
       onChange(tag);
+      noteIfPeopleUnsaved();
     });
     chips.appendChild(chip);
   }
