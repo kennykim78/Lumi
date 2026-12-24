@@ -53,7 +53,7 @@ const STYLES = `${ART_ROCK}
   .talk-res .talk-slip__art { gap:7px; }
   .talk-res .talk-slip__rock { flex-basis:78px; width:78px; height:97px; }
 }
-@keyframes talk-jar { 15% { transform:translateX(-14px) rotate(-8deg); } 35% { transform:translateX(13px) rotate(8deg); } 55% { transform:translateX(-9px) rotate(-6deg); } 75% { transform:translateX(7px) rotate(4deg); } }
+@keyframes talk-jar { 15% { transform:translateX(-16px) rotate(-8deg); } 35% { transform:translateX(15px) rotate(8deg); } 55% { transform:translateX(-11px) rotate(-6deg); } 75% { transform:translateX(9px) rotate(4deg); } }
 @keyframes talk-rise { from { opacity:0; transform:translateY(90px); } }
 @keyframes talk-unfold { from { transform:perspective(700px) rotateX(-92deg); } }
 /* Idle tool motion, Kenny 12-24 09:47 (order 09:49 item 2): the jar stops rocking while it shakes; the
@@ -116,14 +116,15 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     stage.append(jar, dots, tip, skip);
     parent.appendChild(stage);
 
-    let count = 0, startX = null, swiped = false;
+    let count = 0, startX = null, swiped = false, up = false;
     function shake() {
       if (count >= 3) return;
       count += 1; drawing.mix(count); marks[count - 1].setAttribute('data-on', 'true');
       jar.setAttribute('data-shaking', 'false'); void jar.offsetWidth; jar.setAttribute('data-shaking', 'true');
       buzz(30);
       tip.textContent = copy(`tool.shake.${count}`);
-      if (count === 3) rise();
+      // As the mock: the third shake is seen to its end before the sticks come up (at once without a browser).
+      if (count === 3) { if (typeof jar.animate === 'function') setTimeout(rise, 500); else rise(); }
     }
     jar.addEventListener('pointerdown', event => { startX = event.clientX; swiped = false; jar.setPointerCapture?.(event.pointerId); });
     jar.addEventListener('pointermove', event => {
@@ -137,6 +138,8 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     jar.addEventListener('animationend', event => { if (event.target === jar) jar.setAttribute('data-shaking', 'false'); });
 
     function rise() {
+      if (up) return;   // the skip button during the third shake already brought them up
+      up = true;
       for (const node of [jar, dots, skip]) node.remove();
       tip.textContent = copy('tool.pick');
       const risen = text('', 'talk-slip__risen', 'div');
