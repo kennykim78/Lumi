@@ -1,0 +1,41 @@
+/* P3 screens (web/screens/v2-keep.js). Basis: frozen mock 2026-12-24-p3-keep-share.
+   The frame rules repeat the today chat's, which live inside web/screens/v2-today-talk.js. */
+.v2-keep { display: flex; flex-direction: column; min-width: 0; margin: calc(-1 * var(--space-xl, 0px)); background: var(--color-bg); color: var(--color-text); font-size: 16px; overflow-wrap: anywhere; word-break: keep-all; }
+.v2-keep *, .v2-keep *::before, .v2-keep *::after { box-sizing: border-box; }
+.v2-keep p { margin: 0; line-height: 1.6; }
+.v2-keep button { min-height: 44px; min-width: 44px; font: inherit; white-space: normal; cursor: pointer; color: var(--color-text); }
+.v2-keep button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.v2-keep .v2-talk__bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 18px 10px; border-bottom: 1px solid var(--color-border); background: var(--color-bg); }
+.v2-keep .v2-talk__bar .v2-talk__title { flex: 1 1 auto; margin: 0; font-size: 16px; font-weight: 700; }
+.v2-keep .p3-back { border: 0; background: none; font-size: 24px; line-height: 1; }
+.v2-keep .v2-talk__chat { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px 16px 48px; }
+.v2-keep .v2-talk__bubble { display: flex; gap: 8px; align-items: flex-start; max-width: 94%; }
+.v2-keep .v2-talk__bubble svg { flex-shrink: 0; }
+.v2-keep .v2-talk__bubble p { min-width: 0; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 4px 18px 18px 18px; background: var(--color-surface); }
+.v2-keep .btn { width: 100%; min-height: 48px; margin: 0; padding: 10px 16px; border-radius: 999px; font-size: 16px; line-height: 1.4; }
+.v2-keep .btn--primary { color: var(--color-on-primary); font-weight: 700; }
+.v2-keep .btn--line { border: 1px solid var(--color-border); background: var(--color-surface); font-weight: 500; }
+.v2-keep .v2-talk__hint { text-align: center; color: var(--color-text-muted); font-size: 14px; }
+.v2-keep .v2-talk__fine { text-align: center; color: var(--color-text-muted); font-size: 13px; }
+
+/* Collection */
+.v2-keep .p3-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; margin: 0; padding: 0; list-style: none; }
+.v2-keep .p3-grid button, .v2-keep .p3-grid .p3-none { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: none; text-align: center; }
+.v2-keep .p3-grid .rc41-card-image, .v2-keep .p3-none .p3-face { width: 100%; height: auto; aspect-ratio: 200 / 336; object-fit: contain; border-radius: 8px; }
+.v2-keep .p3-none .p3-face { display: block; overflow: hidden; }
+.v2-keep .p3-none .p3-face > * { display: block; width: 100%; height: 100%; object-fit: contain; opacity: .55; transform: scale(1.5); }
+.v2-keep .p3-grid b { font-size: 13px; line-height: 1.35; }
+.v2-keep .p3-grid small { font-size: 12px; line-height: 1.35; color: var(--color-text-muted); }
+.v2-keep .p3-grid button[data-new="true"] img { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.v2-keep .p3-grid button[data-new="true"] small { color: var(--color-primary); font-weight: 700; }
+/* The new card turns once, with the card turn of the today screen (rc41-tap-turn, v2-today.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .v2-keep .p3-grid.is-first button[data-turn="true"] img { animation: rc41-tap-turn 600ms ease both; animation-delay: calc(400ms + var(--n, 0) * 300ms); }
+}
+
+/* One card */
+.v2-keep .p3-one { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.v2-keep .p3-one .rc41-card-image { width: 186px; max-width: 70%; height: auto; border-radius: 10px; }
+.v2-keep .p3-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.v2-keep .p3-facts dt { color: var(--color-text-muted); }
+.v2-keep .p3-facts dd { margin: 0; }

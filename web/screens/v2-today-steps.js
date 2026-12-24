@@ -72,6 +72,7 @@ import { pillarName, PACK as GANJI_PACK } from '../v2Ganji.js';
 import { v2ShareButton } from './v2-share-button.js';
 import { todayShareSentence } from '../v2Share.js';
 import { v2CalendarButton } from '../v2Calendar.js';
+import { keepResultNodes } from './v2-keep.js';
 import { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';
 
 /** 음력 칸 — 라우트가 `v2PersonOf` 로 실은 것만 `judgeToday` 로 넘긴다(`engine/plan.js planFor` 와 같은 칸 · 11장 §2 input 행). */
@@ -119,7 +120,7 @@ function mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) 
     resultExtras: final => {
       const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
       tomorrow?.setAttribute('data-role', 'tomorrow');
-      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);
+      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);
     },
   });
 }
@@ -1123,7 +1124,8 @@ export function renderV2TodaySteps(person, when, query = '') {
         resultExtras: final => {
           const tomorrow = tomorrowNoteFor({ pack: discoveryPack, date: when });
           tomorrow?.setAttribute('data-role', 'tomorrow');
-          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);
+          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when),
+            ...keepResultNodes(when, stampOf(person, person.cal))].filter(Boolean);
         },
       });
     }

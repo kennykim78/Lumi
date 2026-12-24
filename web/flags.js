@@ -70,6 +70,10 @@ const DEFAULT_FLAGS = Object.freeze({
   ageOneTap: false,
   v2EntryScreens: false,
   v2TodayTalk: false,
+  /* P3: card collection and 7-day look back, records kept on the device (web/keepStore.js). */
+  v2Keep: false,
+  /* P3: send the same question to a friend (the link carries only from=friend). */
+  v2SameQuestion: false,
   // F1/F2 stay dark in every locale; only the solo Korean friend face can mount.
   v2FriendTalk: false,
   // G1/G2: memory-only group chat; every country stays off until G3.

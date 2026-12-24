@@ -167,6 +167,11 @@ export function loadFrameTalkPack() {
   return cached('ko/frameTalk', new URL('../content/ko/_talk/frame-talk.json', import.meta.url));
 }
 
+/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */
+export function loadKeepPack() {
+  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));
+}
+
 /** 같은 키는 한 번만 읽는다 · 못 실으면 null. */
 function cached(key, url) {
   if (_cache.has(key)) return _cache.get(key);

@@ -25,6 +25,10 @@ export const DOOR_HASH = '#/v2';
 
 // Result-only destination; it is not a standalone door entry.
 export const MEET_CALENDAR_HASH = '#/v2/meet-calendar';
+// P3 keep and share: reached from the today result and from the collection; not door entries.
+export const KEEP_CARDS_HASH = '#/v2/cards';
+export const KEEP_WEEK_HASH = '#/v2/week';
+export const KEEP_SEND_HASH = '#/v2/send';
 
 /** ★바깥이 읽는 자리 — 문이 내놓는 링크(하네스가 이 이름으로 센다). */
 export const DOOR_LINK_ATTR = 'data-door';
