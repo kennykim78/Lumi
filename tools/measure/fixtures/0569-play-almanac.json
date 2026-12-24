@@ -1702,176 +1702,6 @@
         ]
       ]
     },
-    "web/app.js": {
-      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "8febbe50c8a75440e8e2632ba0eeec67295bbdb69e51dc57c45f2f5f348a0dc3",
-      "reverse": [
-        [
-          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n",
-          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n"
-        ],
-        [
-          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n",
-          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n"
-        ],
-        [
-          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n",
-          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n"
-        ],
-        [
-          "}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n",
-          "}\n\n/** 단순 placeholder 화면(B3/B4에서 본문 대체). */\nfunction placeholderScreen(titleKey, bodyKey) {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t(titleKey)));\n  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));\n  wrap.appendChild(body);\n  return wrap;\n}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n"
-        ],
-        [
-          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { backTo('#/'); };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n",
-          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { location.hash = '#/'; };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n"
-        ],
-        [
-          "  }).catch(() => ({ error: 'network' }));\n\n  // No room to wait in (not made, or gone): say why, offer a new room and the way back to the form.\n  const showRoomFail = (message) => {\n    const note = el('p', 'form-note', message);\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n",
-          "  }).catch(() => ({ error: 'network' }));\n\n  if (isError(res) || !res || !res.roomId || !res.code) {\n    const note = el('p', 'form-note');\n    note.textContent =\n      isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n"
-        ],
-        [
-          "    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n    retry.focus();\n  };\n\n  if (isError(res) || !res || !res.roomId || !res.code) {\n    showRoomFail(isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed'));\n    return;\n  }\n",
-          "    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n    retry.focus();\n    return;\n  }\n"
-        ],
-        [
-          "    intervalMs: POLL_INTERVAL_MS,\n    onUpdate: (room) => {\n      if (isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired')) {\n        handle.stop();\n        showRoomFail(t('v2room.gone'));\n        return;\n      }\n      if (!room || isError(room) || !Array.isArray(room.members)) return;\n      if (room.members.length >= MIN_BOARD_MEMBERS) {\n",
-          "    intervalMs: POLL_INTERVAL_MS,\n    onUpdate: (room) => {\n      if (!room || isError(room) || !Array.isArray(room.members)) return;\n      if (room.members.length >= MIN_BOARD_MEMBERS) {\n"
-        ],
-        [
-          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          backTo('#/');\n        },\n        onEditInfo: () => {\n",
-          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          location.hash = '#/';\n        },\n        onEditInfo: () => {\n"
-        ],
-        [
-          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n",
-          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n"
-        ],
-        [
-          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onEditInfo: () => {\n",
-          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onEditInfo: () => {\n"
-        ],
-        [
-          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n",
-          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n"
-        ],
-        [
-          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n    scrollToTop(); // the room replaces the form in place: start at its head\n  };\n\n",
-          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  };\n\n"
-        ],
-        [
-          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      onEditInfo: () => {\n",
-          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      onEditInfo: () => {\n"
-        ],
-        [
-          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n    scrollToTop(); // the room replaces the form in place: start at its head\n  });\n\n",
-          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n\n"
-        ],
-        [
-          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; backTo('#/'); },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n",
-          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n"
-        ],
-        [
-          "    // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.\n    let left = false, retryTimer = null;\n    let openFail = null; // made only when every repeat failed: guests are still waiting, so say so\n    const sendOpened = async (delays) => {\n      const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));\n      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired') return;\n      if (delays.length) {\n        retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);\n        return;\n      }\n      if (!openFail) {\n        openFail = ConnectionBanner({\n          message: t('error.generic'),\n          retryLabel: t('offline.retry'),\n          onRetry: () => { openFail.hide(); sendOpened([]); },\n        });\n        slot.prepend(openFail.el);\n      }\n      openFail.show();\n    };\n    chainCleanup(() => { left = true; clearTimeout(retryTimer); });\n",
-          "    // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.\n    let left = false, retryTimer = null;\n    const sendOpened = async (delays) => {\n      const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));\n      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired' || !delays.length) return;\n      retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);\n    };\n    chainCleanup(() => { left = true; clearTimeout(retryTimer); });\n"
-        ],
-        [
-          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { backTo('#/party'); } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n",
-          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n"
-        ],
-        [
-          "    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 \"다음에 또\".\n    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.\n    // 방장은 hostId 로 찾는다(목록 순서는 1초 단위라 방장이 첫 줄이 아닐 수 있다). 맞는 사람이 없으면 첫 줄.\n    const reconveneHost = latestRoom.members?.find((m) => m && m.id === latestRoom.hostId) || latestRoom.members?.[0];\n    if (reconveneHost && reconveneHost.birth) {\n      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));\n      reconveneBtn.type = 'button';\n      reconveneBtn.addEventListener('click', () =>\n        shareReconveneCard(peopleFromRaw([reconveneHost])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n      );\n      children.push(reconveneBtn);\n",
-          "    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 \"다음에 또\".\n    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.\n    const hostFirst = latestRoom.members && latestRoom.members[0];\n    if (hostFirst && hostFirst.birth) {\n      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));\n      reconveneBtn.type = 'button';\n      reconveneBtn.addEventListener('click', () =>\n        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n      );\n      children.push(reconveneBtn);\n"
-        ],
-        [
-          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { backTo('#/people'); },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n",
-          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n"
-        ],
-        [
-          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n",
-          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n"
-        ],
-        [
-          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n",
-          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n"
-        ],
-        [
-          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.\n  runOnboarding(root, { splash: false }).then(() => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n",
-          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  const minAge = await getMinAge(getCountry());\n  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n"
-        ],
-        [
-          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n",
-          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n"
-        ],
-        [
-          "  });\n  // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).\n  const privacy = el('a', 't-caption t-muted tap-hit', t('settings.privacy'));\n  privacy.href = '#/legal/privacy';\n  wrap.appendChild(privacy);\n",
-          "  });\n  // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).\n  const privacy = el('a', 't-caption t-muted', t('settings.privacy'));\n  privacy.href = '#/legal/privacy';\n  wrap.appendChild(privacy);\n"
-        ],
-        [
-          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.replace('#/'); } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n",
-          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.hash = '#/'; } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n"
-        ],
-        [
-          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root, { splash = true } = {}) {\n  const minAge = await getMinAge(getCountry());\n  if (splash) await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n",
-          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root) {\n  const minAge = await getMinAge(getCountry());\n  await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n"
-        ],
-        [
-          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).\n    // Opened from the birth notice, step back too: the entry below is the screen that asked for the date.\n    const fromGate = window.history.state?.birthFromGate;\n    const saved = () => { if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };\n    const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t(fromGate ? 'common.save' : 'birthLater.cta'), later: t('birthLater.later') },\n      onYoung: () => young(),\n    });\n",
-          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },\n      onYoung: () => young(),\n    });\n"
-        ],
-        [
-          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => root.replaceChildren(renderPrivacyPolicy(back)),\n  });\n}\n",
-          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => {\n      const page = renderPrivacyPolicy();\n      page.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); back(); });\n      root.replaceChildren(page);\n    },\n  });\n}\n"
-        ],
-        [
-          " * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.\n */\n/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to the birth form (#/birth) and home. */\nfunction renderBirthGate() {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  wrap.dataset.birthGate = ''; // the hashchange below marks a birth form opened from here.\n  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));\n  enter.setAttribute('href', '#/birth');\n  wrap.appendChild(enter);\n  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));\n",
-          " * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.\n */\n/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to settings (entry) and home. */\nfunction renderBirthGate() {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));\n  enter.setAttribute('href', '#/settings');\n  wrap.appendChild(enter);\n  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));\n"
-        ],
-        [
-          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n\n",
-          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n\n"
-        ],
-        [
-          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { backTo(DOOR_HASH); };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n",
-          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n"
-        ],
-        [
-          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { backTo('#/settings'); });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n",
-          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { location.hash = '#/settings'; });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n"
-        ],
-        [
-          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy(onBack = () => backTo('#/settings')) {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); onBack(); });\n  wrap.appendChild(back);\n\n",
-          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy() {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
-        ],
-        [
-          "  }\n\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n\n",
-          "  }\n\n  const nodes = [];\n\n"
-        ],
-        [
-          "  }\n\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n  }\n",
-          "  }\n\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n  }\n"
-        ],
-        [
-          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); backTo('#/settings'); });\n  wrap.appendChild(back);\n\n",
-          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
-        ],
-        [
-          "  const draw = (replay) => {\n    mountHistory(moduleEl, { ...baseCtx, replay }, {\n      onBack: () => { if (hasMovedInApp) window.history.back(); else backTo('#/'); },\n      onRetry: () => buildHistoryReplay(snap).then((next) => {\n        draw(next);\n",
-          "  const draw = (replay) => {\n    mountHistory(moduleEl, { ...baseCtx, replay }, {\n      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },\n      onRetry: () => buildHistoryReplay(snap).then((next) => {\n        draw(next);\n"
-        ],
-        [
-          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: () => { backTo('#/today'); },\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n",
-          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: toToday,\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n"
-        ],
-        [
-          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n",
-          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n"
-        ],
-        [
-          "  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.\n  const proceed = () => {\n    // A reload during a play keeps the entry held for Back (web/play/shell.js, loaded only with a room): drop it now,\n    // unmarked first so the shell does not step back a second time.\n    if (window.history.state?.lumiPlay) {\n      window.history.replaceState({ ...window.history.state, lumiPlay: false }, '');\n      window.history.back();\n    }\n    // A reload on an intro card: the age is answered, so no intro follows; drop the entries held for its cards.\n    if (window.history.state?.lumiIntro) window.history.go(-window.history.state.lumiIntro);\n    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n    // Marked on the history entry itself, so it survives a reload of the birth form (read by renderBirthLater).\n    window.addEventListener('hashchange', (e) => {\n      if (location.hash === '#/birth' && /#\\/today(\\?|$)/.test(e.oldURL)) window.history.replaceState({ ...window.history.state, birthFromToday: true }, '');\n      // Runs before mount, so the screen being left is still in the page.\n      if (location.hash === '#/birth' && document.querySelector('[data-birth-gate]')) window.history.replaceState({ ...window.history.state, birthFromGate: true }, '');\n    });\n    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n    mount();\n",
-          "  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.\n  const proceed = () => {\n    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n    mount();\n"
-        ]
-      ]
-    },
     "web/join.js": {
       "before": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
       "after": "e9a22b9d17bee4b64bb9637604949c31b5960b2fe9f1048c088a202fc073642b",
@@ -2015,6 +1845,176 @@
         [
           "  }\n  if (day) add(card, chart(day.basis, day, say, side), chart('week', day, say, side));\n  add(card, topic);\n",
           "  }\n  if (day) add(card, chart(day.basis, day, say), chart('week', day, say));\n  add(card, topic);\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
+      "after": "3879261e8d09a235425e8ee6fd22df2aa0c49c20281e2ba7541bea57cd65860e",
+      "reverse": [
+        [
+          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n",
+          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n"
+        ],
+        [
+          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n",
+          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n"
+        ],
+        [
+          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n",
+          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n"
+        ],
+        [
+          "}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n",
+          "}\n\n/** 단순 placeholder 화면(B3/B4에서 본문 대체). */\nfunction placeholderScreen(titleKey, bodyKey) {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t(titleKey)));\n  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));\n  wrap.appendChild(body);\n  return wrap;\n}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n"
+        ],
+        [
+          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { backTo('#/'); };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n",
+          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { location.hash = '#/'; };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n"
+        ],
+        [
+          "  }).catch(() => ({ error: 'network' }));\n\n  // No room to wait in (not made, or gone): say why, offer a new room and the way back to the form.\n  const showRoomFail = (message) => {\n    const note = el('p', 'form-note', message);\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n",
+          "  }).catch(() => ({ error: 'network' }));\n\n  if (isError(res) || !res || !res.roomId || !res.code) {\n    const note = el('p', 'form-note');\n    note.textContent =\n      isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n"
+        ],
+        [
+          "    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n    retry.focus();\n  };\n\n  if (isError(res) || !res || !res.roomId || !res.code) {\n    showRoomFail(isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed'));\n    return;\n  }\n",
+          "    resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));\n    retry.focus();\n    return;\n  }\n"
+        ],
+        [
+          "    intervalMs: POLL_INTERVAL_MS,\n    onUpdate: (room) => {\n      if (isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired')) {\n        handle.stop();\n        showRoomFail(t('v2room.gone'));\n        return;\n      }\n      if (!room || isError(room) || !Array.isArray(room.members)) return;\n      if (room.members.length >= MIN_BOARD_MEMBERS) {\n",
+          "    intervalMs: POLL_INTERVAL_MS,\n    onUpdate: (room) => {\n      if (!room || isError(room) || !Array.isArray(room.members)) return;\n      if (room.members.length >= MIN_BOARD_MEMBERS) {\n"
+        ],
+        [
+          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          backTo('#/');\n        },\n        onEditInfo: () => {\n",
+          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          location.hash = '#/';\n        },\n        onEditInfo: () => {\n"
+        ],
+        [
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n",
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n"
+        ],
+        [
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onEditInfo: () => {\n",
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onEditInfo: () => {\n"
+        ],
+        [
+          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n",
+          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n"
+        ],
+        [
+          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n    scrollToTop(); // the room replaces the form in place: start at its head\n  };\n\n",
+          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  };\n\n"
+        ],
+        [
+          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      onEditInfo: () => {\n",
+          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      onEditInfo: () => {\n"
+        ],
+        [
+          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n    scrollToTop(); // the room replaces the form in place: start at its head\n  });\n\n",
+          "    mountHostRoom(slot, res.roomId, res.code);\n    slot.querySelector?.('[data-act=\"shareInvite\"]')?.focus({ preventScroll: true });\n  });\n\n"
+        ],
+        [
+          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; backTo('#/'); },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n",
+          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n"
+        ],
+        [
+          "    // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.\n    let left = false, retryTimer = null;\n    let openFail = null; // made only when every repeat failed: guests are still waiting, so say so\n    const sendOpened = async (delays) => {\n      const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));\n      if (left || !isError(res)) return;\n      if (res.error === 'room_not_found' || res.error === 'room_expired') {\n        // Sending again cannot help: say the room is gone and leave the board as it is.\n        const goneNote = el('p', 't-body t-muted', t('v2room.gone'));\n        goneNote.setAttribute('role', 'status');\n        slot.prepend(goneNote);\n        return;\n      }\n      if (delays.length) {\n        retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);\n        return;\n      }\n      if (!openFail) {\n        openFail = ConnectionBanner({\n          message: t('error.generic'),\n          retryLabel: t('offline.retry'),\n          onRetry: () => { openFail.hide(); sendOpened([]); },\n        });\n        slot.prepend(openFail.el);\n      }\n      openFail.show();\n    };\n    chainCleanup(() => { left = true; clearTimeout(retryTimer); });\n",
+          "    // Not awaited: the board must not wait for the network. A failed send is repeated until the screen is left.\n    let left = false, retryTimer = null;\n    const sendOpened = async (delays) => {\n      const res = await setRoomFlags({ roomId, closeFriends: spicyOn, opened: true }).catch(() => ({ error: 'network' }));\n      if (left || !isError(res) || res.error === 'room_not_found' || res.error === 'room_expired' || !delays.length) return;\n      retryTimer = setTimeout(() => sendOpened(delays.slice(1)), delays[0]);\n    };\n    chainCleanup(() => { left = true; clearTimeout(retryTimer); });\n"
+        ],
+        [
+          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { backTo('#/party'); } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n",
+          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n"
+        ],
+        [
+          "    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 \"다음에 또\".\n    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.\n    // 방장은 hostId 로 찾는다(목록 순서는 1초 단위라 방장이 첫 줄이 아닐 수 있다). 맞는 사람이 없으면 첫 줄.\n    const reconveneHost = latestRoom.members?.find((m) => m && m.id === latestRoom.hostId) || latestRoom.members?.[0];\n    if (reconveneHost && reconveneHost.birth) {\n      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));\n      reconveneBtn.type = 'button';\n      reconveneBtn.addEventListener('click', () =>\n        shareReconveneCard(peopleFromRaw([reconveneHost])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n      );\n      children.push(reconveneBtn);\n",
+          "    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 \"다음에 또\".\n    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.\n    const hostFirst = latestRoom.members && latestRoom.members[0];\n    if (hostFirst && hostFirst.birth) {\n      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));\n      reconveneBtn.type = 'button';\n      reconveneBtn.addEventListener('click', () =>\n        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n      );\n      children.push(reconveneBtn);\n"
+        ],
+        [
+          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { backTo('#/people'); },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n",
+          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n"
+        ],
+        [
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n",
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n"
+        ],
+        [
+          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n",
+          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n"
+        ],
+        [
+          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.\n  runOnboarding(root, { splash: false }).then(() => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n",
+          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  const minAge = await getMinAge(getCountry());\n  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n"
+        ],
+        [
+          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n",
+          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n"
+        ],
+        [
+          "  });\n  // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).\n  const privacy = el('a', 't-caption t-muted tap-hit', t('settings.privacy'));\n  privacy.href = '#/legal/privacy';\n  wrap.appendChild(privacy);\n",
+          "  });\n  // 신뢰 카피는 모듈이 소유(trust) — 개인정보처리방침 링크는 컴프 밖 컴플라이언스 유지(하단).\n  const privacy = el('a', 't-caption t-muted', t('settings.privacy'));\n  privacy.href = '#/legal/privacy';\n  wrap.appendChild(privacy);\n"
+        ],
+        [
+          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.replace('#/'); } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n",
+          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.hash = '#/'; } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n"
+        ],
+        [
+          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root, { splash = true } = {}) {\n  const minAge = await getMinAge(getCountry());\n  if (splash) await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n",
+          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root) {\n  const minAge = await getMinAge(getCountry());\n  await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n"
+        ],
+        [
+          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).\n    // Opened from the birth notice, step back too: the entry below is the screen that asked for the date.\n    const fromGate = window.history.state?.birthFromGate;\n    const saved = () => { if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };\n    const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t(fromGate ? 'common.save' : 'birthLater.cta'), later: t('birthLater.later') },\n      onYoung: () => young(),\n    });\n",
+          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },\n      onYoung: () => young(),\n    });\n"
+        ],
+        [
+          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => root.replaceChildren(renderPrivacyPolicy(back)),\n  });\n}\n",
+          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => {\n      const page = renderPrivacyPolicy();\n      page.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); back(); });\n      root.replaceChildren(page);\n    },\n  });\n}\n"
+        ],
+        [
+          " * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.\n */\n/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to the birth form (#/birth) and home. */\nfunction renderBirthGate() {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  wrap.dataset.birthGate = ''; // the hashchange below marks a birth form opened from here.\n  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));\n  enter.setAttribute('href', '#/birth');\n  wrap.appendChild(enter);\n  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));\n",
+          " * ⚠️생일이 없으면 `plan` 을 못 만든다(엔진이 `birth` 를 받는다) ⇒ 막다른 길 대신 **홈 링크**.\n */\n/** R8: shared notice for routes without a birth date. Nothing is computed or saved; links to settings (entry) and home. */\nfunction renderBirthGate() {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));\n  enter.setAttribute('href', '#/settings');\n  wrap.appendChild(enter);\n  const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));\n"
+        ],
+        [
+          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n\n",
+          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n\n"
+        ],
+        [
+          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { backTo(DOOR_HASH); };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n",
+          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n"
+        ],
+        [
+          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { backTo('#/settings'); });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n",
+          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { location.hash = '#/settings'; });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n"
+        ],
+        [
+          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy(onBack = () => backTo('#/settings')) {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); onBack(); });\n  wrap.appendChild(back);\n\n",
+          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy() {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
+        ],
+        [
+          "  }\n\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n\n",
+          "  }\n\n  const nodes = [];\n\n"
+        ],
+        [
+          "  }\n\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n  }\n",
+          "  }\n\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n  }\n"
+        ],
+        [
+          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); backTo('#/settings'); });\n  wrap.appendChild(back);\n\n",
+          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
+        ],
+        [
+          "  const draw = (replay) => {\n    mountHistory(moduleEl, { ...baseCtx, replay }, {\n      onBack: () => { if (hasMovedInApp) window.history.back(); else backTo('#/'); },\n      onRetry: () => buildHistoryReplay(snap).then((next) => {\n        draw(next);\n",
+          "  const draw = (replay) => {\n    mountHistory(moduleEl, { ...baseCtx, replay }, {\n      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },\n      onRetry: () => buildHistoryReplay(snap).then((next) => {\n        draw(next);\n"
+        ],
+        [
+          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: () => { backTo('#/today'); },\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n",
+          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: toToday,\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n"
+        ],
+        [
+          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n",
+          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n"
+        ],
+        [
+          "  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.\n  const proceed = () => {\n    // A reload during a play keeps the entry held for Back (web/play/shell.js, loaded only with a room): drop it now,\n    // unmarked first so the shell does not step back a second time.\n    if (window.history.state?.lumiPlay) {\n      window.history.replaceState({ ...window.history.state, lumiPlay: false }, '');\n      window.history.back();\n    }\n    // A reload on an intro card: the age is answered, so no intro follows; drop the entries held for its cards.\n    if (window.history.state?.lumiIntro) window.history.go(-window.history.state.lumiIntro);\n    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n    // Marked on the history entry itself, so it survives a reload of the birth form (read by renderBirthLater).\n    window.addEventListener('hashchange', (e) => {\n      if (location.hash === '#/birth' && /#\\/today(\\?|$)/.test(e.oldURL)) window.history.replaceState({ ...window.history.state, birthFromToday: true }, '');\n      // Runs before mount, so the screen being left is still in the page.\n      if (location.hash === '#/birth' && document.querySelector('[data-birth-gate]')) window.history.replaceState({ ...window.history.state, birthFromGate: true }, '');\n    });\n    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n    mount();\n",
+          "  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.\n  const proceed = () => {\n    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n    mount();\n"
         ]
       ]
     }
