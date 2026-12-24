@@ -53,12 +53,13 @@ export function dealKinds(bank, { last = [], storage, seed } = {}) {
  *   takes over when every card is made: the state of the rules (phase "battle") and each player's picture, by player
  *   index. Without it frames 76-87 follow (ideal-battle.js)
  * @param {object} [options.ending] the shared ending, as in bomb.js plus tieLine(seat, other)
+ * @param {(on: boolean) => void} [options.onClose] the close-friend switch on frame 59 was used
  * @param {() => void} [options.onBack] back on frame 59; without it the shell closes
  * @param {() => void} [options.onOtherGame] the quiet button of frame 87; without it the shell closes
  */
 export function openIdealType({ shell, pack, parts, players, order = null, close = false, closePack = null, flags = {},
   ending = {}, onReady = null, onBack = null, onOtherGame, random = Math.random, storage, seed, memory = lastGame,
-  create = createGame, urls = globalThis.URL, doc = document }) {
+  create = createGame, urls = globalThis.URL, onClose = null, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play ideal-type: no text "${key}"`);
@@ -148,6 +149,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
           const toggle = button(screen, 'togb', '', () => {
             closeOn = !closeOn;
             paintToggle();
+            onClose?.(closeOn);
             if (resume) { resume = null; dropped = true; resumer.remove(); }
           });
           const paintToggle = () => {

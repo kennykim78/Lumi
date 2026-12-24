@@ -129,10 +129,11 @@ function deviceEffects() {
  * @param {() => void} [options.onOtherGame]
  * @param {boolean} [options.muted] sound and vibration off from the start
  * @param {(muted: boolean) => void} [options.onMute] the switch on frame 20 was used
+ * @param {(on: boolean) => void} [options.onClose] the close-friend switch on frame 20 was used
  */
 export function openBomb({ shell, pack, parts = null, penaltyPack = null, players, order = null, close = false, closePack = null, flags = {},
   ending = {}, onBack = null, onOtherGame, pace = PACE, random = Math.random,
-  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, doc = document }) {
+  now = () => performance.now(), effects = deviceEffects(), storage, seed, muted: startMuted = false, onMute = null, onClose = null, doc = document }) {
   const words = { ...pack.ui.label, ...pack.ui.sentence };
   const t = (key, vars = {}) => {
     if (!Object.hasOwn(words, key)) throw new Error(`play bomb: no text "${key}"`);
@@ -202,6 +203,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
           const toggle = button(screen, 'togb', '', () => {
             closeOn = !closeOn;
             paintToggle();
+            onClose?.(closeOn);
             if (resume) { resume = null; dropped = true; again?.remove(); }
           });
           const paintToggle = () => {
