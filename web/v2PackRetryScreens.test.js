@@ -37,7 +37,7 @@ after(async () => { await browser?.close(); server?.close(); });
 async function open(hash, pack, down = true, extra = {}) {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'ko-KR', reducedMotion: 'reduce', serviceWorkers: 'block' });
   await ctx.addInitScript((more) => {
-    for (const [k, v] of Object.entries({ introSeen: '1', ageConfirmed: '1', lang: 'ko', selfBirth: '1996-04-12', ...more })) localStorage.setItem('lumi:' + k, v);
+    for (const [k, v] of Object.entries({ introSeen: '1', ageConfirmed: '1', lang: 'ko', selfBirth: '1996-04-12', flagOverrides: '{"v2CoworkerTalk":false}', ...more })) localStorage.setItem('lumi:' + k, v);
   }, extra);
   const page = await ctx.newPage();
   page.setDefaultTimeout(10000);

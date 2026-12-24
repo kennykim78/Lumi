@@ -253,7 +253,7 @@ async function codeContext(browser, width) {
   await ctx.addInitScript((seed) => {
     localStorage.clear();
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
-    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));
+    localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false, v2CoworkerTalk: false, v2LoverTalk: false }));
   }, { 'lumi:anonId': ANON, 'lumi:ageConfirmed': '1', 'lumi:selfBirth': SAMPLE.me.birth, 'lumi:selfBirthHour': String(SAMPLE.me.hour) });
   return ctx;
 }
