@@ -14,6 +14,15 @@ import { beforeViRosterName } from '../tools/measure/0508-vi-roster-name.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = resolve(ROOT, '_workspace/design/RC39', process.env.B4_PHASE === 'red' ? 'b4-red' : 'b4-green');
 const dict = lang => JSON.parse(readFileSync(resolve(ROOT, `i18n/${lang}.json`), 'utf8'));
+// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).
+// Exact keys, shown through the ko fallback; remove them on resume.
+const KO_ONLY = ['party.seatWaiting'];
+const shown = (lang, path) => {
+  const [group, name] = path.split('.');
+  if (lang === 'ko' || !KO_ONLY.includes(path)) return dict(lang)[group][name];
+  assert.ok(!(name in dict(lang)[group]), path + ': listed as ko only');
+  return dict('ko')[group][name];
+};
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 mkdirSync(OUT, { recursive: true });
 
@@ -193,7 +202,7 @@ test('B4-2 공통 로스터: 원래 이름 폴백·ID 호스트·0명·긴 이�
         assert.equal(sample.overflow, false);
       }
       assert.ok(result.empty.includes(d.party.rosterCount.replace('{count}', '0')));
-      assert.ok(result.empty.includes(d.party.seatWaiting));
+      assert.ok(result.empty.includes(shown(lang, 'party.seatWaiting')));
       writeFileSync(resolve(OUT, `roster-${lang}-${width}.json`), JSON.stringify(result, null, 2));
       for (const kind of ['host', 'guest']) {
         await page.evaluate(({ members, kind }) => { document.querySelector('#surface').innerHTML = kind === 'host' ? b4.roomWaitingHtml({ members }) : b4.joinWaitingHtml({ members, waiting: true }); }, { members: result.members, kind });
