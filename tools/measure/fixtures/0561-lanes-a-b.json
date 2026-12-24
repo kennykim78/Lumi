@@ -1,0 +1,308 @@
+{
+ "rows": {
+  "public/assets/base.css": {
+   "before": "267dcbbe3a169e62598c6a19a0ea142994c3a868d458e4db7924a689621b1c78",
+   "after": "a462c2646be8dc7d2234b58e22c3a6398ee94e10934d878887889a38c0ee8a96",
+   "reverse": [
+    [
+     "  /* Friend dice just thrown: still while they roll, then ease from level into the rock. */\n  .v2-friend-talk .v2-friend-talk__die .tool-rock-thrown { animation: tool-rock-in 1s ease-in .9s both, art-rock 4s ease-in-out 1.9s infinite; }\n  .v2-friend-talk .v2-friend-talk__die:nth-child(2) .tool-rock-thrown { animation-delay: 1.6s, 2.6s; }\n",
+     ""
+    ],
+    [
+     "@keyframes tool-rock-in { from { rotate: 0deg; } to { rotate: -2.5deg; } }\n",
+     ""
+    ]
+   ]
+  },
+  "web/play/ending.js": {
+   "before": "a97cd63c935e85e3a0873722d781786ea148f69b876479911f453ad5e42ed826",
+   "after": "d08a8b6c2f4e21e1ead8d652ac3823cbc732adc3fc292a9d0a943a24344f1351",
+   "reverse": [
+    [
+     "import { toBand } from '../../engine/score.js';\n",
+     ""
+    ],
+    [
+     " * @returns {{ pair: boolean, people: object[], duo: object|null, ties: (string|null)[][], relations: (string|null)[][], wellMatched: boolean }} seats are indexes into `players`\n",
+     " * @returns {{ pair: boolean, people: object[], duo: object|null, ties: (string|null)[][], relations: (string|null)[][] }} seats are indexes into `players`\n"
+    ],
+    [
+     "  // Kenny 12/24 10:35: a group gets along when half or more of its pairs are in the good band.\n  const scores = board?.ranking ?? [];\n  // All pairs of players count: one without both birthdays is not a good pair.\n  const pairs = players.length * (players.length - 1) / 2;\n  const wellMatched = pairs > 0 && scores.filter(r => toBand(r.score) === 'good').length * 2 >= pairs;\n  return { pair, people, duo, ties, relations, wellMatched };\n",
+     "  return { pair, people, duo, ties, relations };\n"
+    ]
+   ]
+  },
+  "web/play/screens/ending.js": {
+   "before": "fa6fd9a6e8f82d9c0db6193e0007788db45ded91b9c5761d061ae63781dfb6c7",
+   "after": "228dcf5823717be5ab108cd5f014ef1d1c97b243b5313bddf373cdde6d7c5413",
+   "reverse": [
+    [
+     "  /* Frame 166, the row of the whole group: the heart and the cloud together, as the mockup draws them. */\n  function groupRow() {\n    const pic = drawn('span', 'pic', '<svg viewBox=\"0 0 48 48\" width=\"50\" height=\"50\" aria-hidden=\"true\">'\n      + `<g transform=\"translate(0 10) scale(.52)\">${face('heart', { width: 54 })}</g>`\n      + `<g transform=\"translate(20 10) scale(.52)\">${face('cloud', { width: 54 })}</g></svg>`);\n    return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));\n  }\n\n",
+     ""
+    ],
+    [
+     "      // Kenny 12/24 10:35: the group row only when half or more of the pairs are good.\n      if (ending.wellMatched) add(rows, groupRow());\n",
+     ""
+    ],
+    [
+     "      add(rows, row([far], t('far.head', { name: people[far].name }), t(`close.${ending.relations[seat][far]}`),\n        // Kenny 12/24 10:35: the far note does not stand under the sentence about filling each other in.\n        ending.relations[seat][far] === 'control' ? '' : mark.far.text));\n",
+     "      add(rows, row([far], t('far.head', { name: people[far].name }), t(`close.${ending.relations[seat][far]}`), mark.far.text));\n"
+    ]
+   ]
+  },
+  "web/play/screens/ending.test.js": {
+   "before": "e50bd9366aaa9f9a66dc1b2fde0d1fcb1e0a55ac980745e615db95ca43dc9a8d",
+   "after": "bf1ac49304917205212ddab62e1ddcf66848be6ae11f620fc2587f9be69011b0",
+   "reverse": [
+    [
+     "test('frame 166: the group row only when half or more of the pairs are good', () => {\n  for (const wellMatched of [true, false]) {\n    const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });\n    const ending = { ...build(people(3)), wellMatched };\n    const box = doc.createElement('div');\n    openEnding({ shell, doc, pack, parts, ending, auto: false, again: { run() {} } }).paint(box, 0, () => {}, { pair: [0, 1] });\n    const text = box.all(n => n.tagName === 'strong').map(n => n.textContent);\n    assert.equal(text.includes('누구와도 두루 잘 맞아요'), wellMatched);\n  }\n});\n\ntest('frame 166: a pair lacking a birthday counts as not good', () => {\n  const at = (room, players) => buildEnding({ room: { id: room }, players, date: '2026-12-22', packs });\n  const two = [{ id: 'p1', name: 'A', birth: BIRTHS[0] }, { id: 'p2', name: 'B', birth: BIRTHS[1] }];\n  let seen = 0;\n  for (let i = 0; i < 40; i++) {\n    if (!at(`room-${i}`, two).wellMatched) continue;\n    seen += 1;\n    assert.equal(at(`room-${i}`, [...two, { id: 'p3', name: 'C' }]).wellMatched, false, 'one good pair of three is under half');\n  }\n  assert.ok(seen > 0, 'some rooms give the two a good pair');\n});\n\ntest('the far note does not stand under the sentence about filling each other in', () => {\n  const ending = build(people(4));\n  for (const relation of ['control', 'same']) {\n    const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });\n    const data = { ...ending, relations: ending.relations.map(row => row.map(value => value && relation)) };\n    const box = doc.createElement('div');\n    openEnding({ shell, doc, pack, parts, ending: data, auto: false, again: { run() {} } }).paint(box, 0, () => {}, { far: { seats: [2], text: 'FAR' } });\n    assert.equal(box.all(n => n.textContent === 'FAR').length, relation === 'control' ? 0 : 1);\n  }\n});\n\n",
+     ""
+    ]
+   ]
+  },
+  "web/screens/v2-class-talk.js": {
+   "before": "fd6d9bca7acdf8e747d0c83f7b50308c54e397577ec39025cc85767040b8215e",
+   "after": "bbea93a5847eac53401234ccfc5fc9082ea97c3d99ddef9d07f747ec07fc03ac",
+   "reverse": [
+    [
+     "import { text, button, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';\n",
+     "import { text, button, ART_ROCK } from '../ui/talkQuestions.js';\n"
+    ],
+    [
+     "const STYLES = `${ART_ROCK}${ART_LIFT}\n",
+     "const STYLES = `${ART_ROCK}\n"
+    ],
+    [
+     "    const box = text('', 'talk-book', 'div'), tabs = text('', 'talk-book__tabs', 'div'), pages = text('', '', 'div');\n",
+     "    const box = text('', 'talk-book art-rock', 'div'), tabs = text('', 'talk-book__tabs', 'div'), pages = text('', '', 'div');\n"
+    ],
+    [
+     "    pages.appendChild(text(copy('tool.cover'), 'talk-book__cover art-lift', 'div'));\n",
+     "    pages.appendChild(text(copy('tool.cover'), 'talk-book__cover', 'div'));\n"
+    ]
+   ]
+  },
+  "web/screens/v2-collab-talk.js": {
+   "before": "ea2c694779282e22b57151f960af6fbdbb6b1c984c9a809c1eb78eab7981aed4",
+   "after": "7928364d9ca19100b0e97f3645ccad04fafbe5b44d6d6f452d5433b4f958e60e",
+   "reverse": [
+    [
+     "    box.append(dieArt(n), text(face, '', 'b'));\n",
+     "    box.append(rock(dieArt(n)), text(face, '', 'b'));\n"
+    ]
+   ]
+  },
+  "web/screens/v2-couple-steps.js": {
+   "before": "3e96fa774cb9ec0c44917224596070a8c15563407d26369d47a70cd3d2bc51a8",
+   "after": "f2e51fd90f87855aa3c85b8d6e0080cc3c8a4ea5673d2f3d107010c549baf1a3",
+   "reverse": [
+    [
+     "import { getSelfName } from '../identity.js';\n\n/* The saved own name, '' when none was saved or the question was skipped (lover result, Kenny 12/24 10:35). */\nconst ownName = () => { const name = getSelfName(); return name && name !== 'skip' ? name : ''; };\n",
+     ""
+    ],
+    [
+     "              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame, tarot: tarotPack,\n                labels: { ...labels, me: ownName() || labels.me }, shared: shared || {} });\n",
+     "              && mountLoverTalk({ body: steps, person, when, pairId, paired, pack: loverPack, frame, tarot: tarotPack, labels, shared: shared || {} });\n"
+    ]
+   ]
+  },
+  "web/screens/v2-coworker-talk.js": {
+   "before": "991fc938e794f13c76998a55ad0c56d81090b66c9eab6ab2b4f27b35e0274c44",
+   "after": "5415cf4d5d61a044cf807c066ebe176a1dae2cd6d4fa29ded8ce98ba509f0397",
+   "reverse": [
+    [
+     "// The knots lift a little (base.css tool-lift), so the targets hardly move. Once mine is pressed only theirs lift; all stand still once tied.\n",
+     "// The knots lift a little (base.css tool-lift), so the targets hardly move. They stand still once one is pressed.\n"
+    ],
+    [
+     "    const sway = waiting => board.all.forEach((knot, i) => {\n      knot.className = waiting(i) ? 'talk-knot tool-lift' : 'talk-knot';\n",
+     "    const sway = on => board.all.forEach((knot, i) => {\n      knot.className = on ? 'talk-knot tool-lift' : 'talk-knot';\n"
+    ],
+    [
+     "    sway(() => true);\n",
+     "    sway(true);\n"
+    ],
+    [
+     "      sway(i => i >= KNOTS.length); // my knot is chosen; theirs still wait\n",
+     "      sway(false);\n"
+    ],
+    [
+     "      sway(() => false);\n",
+     ""
+    ],
+    [
+     "    stage.append(tipLine(doneLine(tie)), tied(tie, 'talk-knot'), note());\n",
+     "    stage.append(tipLine(doneLine(tie)), tied(tie, 'talk-knot art-rock'), note());\n"
+    ]
+   ]
+  },
+  "web/screens/v2-exam-talk.js": {
+   "before": "af693dff3b7ef526fea5d4eebdca0c3a74f24d538bfa9b98bdcec4003f67ab01",
+   "after": "44140e12e9f47a5a47a4b8943adc003672455d0534622995e25f9814249b30f9",
+   "reverse": [
+    [
+     "import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';\n",
+     "import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK } from '../ui/talkQuestions.js';\n"
+    ],
+    [
+     "const STYLES = `${ART_ROCK}${ART_LIFT}\n",
+     "const STYLES = `${ART_ROCK}\n"
+    ],
+    [
+     "@media (prefers-reduced-motion:no-preference) { .talk-pencil__stage[data-wait] .talk-pencil__roller { animation:art-lift 3.6s ease-in-out infinite; } }\n",
+     ""
+    ],
+    [
+     "    stage.setAttribute('data-wait', '');   // the pencil and its shadow lift until it is rolled\n",
+     ""
+    ],
+    [
+     "      stage.removeAttribute?.('data-wait');\n",
+     ""
+    ]
+   ]
+  },
+  "web/screens/v2-friend-talk.js": {
+   "before": "df46a935185100b6ab7572c3df3ce0313f48b9bfaeaf447a2f46266ad8c351cd",
+   "after": "886d93a0ac5ef2e64f246ce4807fa998f286ce484203e26f2aa9651ff15482e0",
+   "reverse": [
+    [
+     "  // A die that waits for a touch. The wrapper rocks, so the die's own throw stays as it is.\n  // -1s and -3s are the two level points of the rock: no still wait, no jump, and the two swing opposite ways.\n  function waiting(die, i, thrown) {\n    const box = text('', thrown ? 'tool-rock tool-rock-thrown' : 'tool-rock', 'span'); box.setAttribute('style', `--tool-delay:-${1 + i * 2}s`);\n",
+     "  // A die that waits for a touch. The wrapper rocks, so the die's own throw stays as it is; rocking starts after it.\n  function waiting(die, i) {\n    const box = text('', 'tool-rock', 'span'); box.setAttribute('style', `--tool-delay:${(0.9 + i * 1.3).toFixed(1)}s`);\n"
+    ],
+    [
+     "          const choice = button('', () => choose(index), `keep-${index}`, 'v2-friend-talk__die');\n",
+     "          const choice = button('', () => advance('keep', { keep: index }, 'keep'), `keep-${index}`, 'v2-friend-talk__die');\n"
+    ],
+    [
+     "          choice.append(waiting(pips(face), index, motion === 'roll'), text(job(face))); dice.appendChild(choice);\n",
+     "          choice.append(waiting(pips(face), index), text(job(face))); dice.appendChild(choice);\n"
+    ],
+    [
+     "        // No repaint: new dice would restart the rock and jump.\n        function choose(index) {\n          state.keep = index; save();\n          Array.from(dice.children).forEach((die, i) => die.setAttribute('aria-pressed', String(i === index)));\n          ok.disabled = false;\n          root.setAttribute('data-friend-motion', 'none'); void root.offsetWidth; root.setAttribute('data-friend-motion', 'keep');\n        }\n",
+     ""
+    ]
+   ]
+  },
+  "web/screens/v2-lover-talk.js": {
+   "before": "9a40ad5e8713a87248e90fd14928b10e0df17e5ad97baef7d0f578e430322e20",
+   "after": "bc084e0204f10abf33cc8fce13bac5b08fec27c3b87c11331e3448ce586dd6a1",
+   "reverse": [
+    [
+     "import { givingArrows, stepStair, giveName } from '../ui/charts.js';\n",
+     "import { givingArrows, stepStair } from '../ui/charts.js';\n"
+    ],
+    [
+     "    // The drawn label cuts long names as the name boxes do; the particle follows the whole name, and the spoken label keeps it.\n    const drawn = (name, mine) => { const whole = subject(name, mine); return mine ? whole : giveName(name) + whole.slice(name.length); };\n    const side = (name, to, favor, mine) => {\n      const label = (from, target) => favor ? say('arrows.label', { from, to: target, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '';\n      return { name, value: favor ? favor.value : null, label: label(drawn(name, mine), giveName(to)), spoken: label(subject(name, mine), to) };\n    };\n    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, labels.me === t('me'));\n",
+     "    const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,\n      label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });\n    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);\n"
+    ],
+    [
+     "      givingArrows({ left, right, ariaLabel: [left.spoken, right.spoken].filter(Boolean).join(', ') }),\n",
+     "      givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }),\n"
+    ]
+   ]
+  },
+  "web/screens/v2-project-talk.js": {
+   "before": "684093d1fb8d02c4c54b34b647a3d7d818fdab561b71516c13f5f8991b846d9f",
+   "after": "823209b476d1e64f716633626672b8ec9491f0d5873ad22a7fe5e8e222b7fd7a",
+   "reverse": [
+    [
+     "import { text, button, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';\n",
+     "import { text, button, ART_ROCK } from '../ui/talkQuestions.js';\n"
+    ],
+    [
+     "const STYLES = `${ART_ROCK}${ART_LIFT}\n",
+     "const STYLES = `${ART_ROCK}\n"
+    ],
+    [
+     "    if (n === null) { cover = text(copy('tool.cover'), 'talk-lad__hide art-lift', 'div'); mid.appendChild(cover); }\n",
+     "    if (n === null) { cover = text(copy('tool.cover'), 'talk-lad__hide art-rock', 'div'); mid.appendChild(cover); }\n"
+    ],
+    [
+     "      lad.cover.classList?.remove?.('art-lift'); lad.cover.setAttribute('style', 'opacity:0');\n",
+     "      lad.cover.setAttribute('style', 'opacity:0');\n"
+    ]
+   ]
+  },
+  "web/screens/v2-schoolmate-talk.js": {
+   "before": "beb699c5f3ea2d71010160d2ebfc74fc3a5ae349131c6f86596d011ccdf9850c",
+   "after": "8096f40056c33ba7cce69bfd6879880ea7cb9372104236ef45b97af75c58c7ef",
+   "reverse": [
+    [
+     "  .talk-ck__row button:nth-child(2) .art-rock { animation-delay:-1.3s; }\n  .talk-ck__row button:nth-child(3) .art-rock { animation-delay:-2.6s; }\n",
+     ""
+    ],
+    [
+     "        choice.disabled = true; choice.querySelector?.('.art-rock')?.classList?.remove?.('art-rock');\n",
+     "        choice.disabled = true;\n"
+    ]
+   ]
+  },
+  "web/screens/v2-today-talk.js": {
+   "before": "2544f90879065ad69cd43056d316bed484c286e20241fb2644494e7e681509df",
+   "after": "b890ae57693d54913ef69c2b2054fb4d155cd289e53ed305243680e998ad7e68",
+   "reverse": [
+    [
+     "import { animateCharts } from '../ui/chartMotion.js';\n",
+     ""
+    ],
+    [
+     "/* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */\n@media (prefers-reduced-motion:no-preference) {\n  .v2-talk__tool:not([inert]) .rc41-tool-surface:not(:disabled) .rc41-die { animation:art-rock 4s ease-in-out infinite; }\n  .v2-talk .rc41-pick[aria-pressed=\"false\"] .v2-step__back { animation:art-lift 3.6s ease-in-out infinite; }\n  .v2-talk .rc41-pick:nth-child(3n+2) .v2-step__back { animation-delay:-1.2s; }\n  .v2-talk .rc41-pick:nth-child(3n) .v2-step__back { animation-delay:-2.4s; }\n}\n@keyframes art-lift { 0%,100% { translate:0; } 50% { translate:0 -3px; } }\n",
+     ""
+    ],
+    [
+     "    chart.setAttribute('data-motion-chart', '');\n    for (const [step, item] of daily.timeline.entries()) {\n",
+     "    for (const item of daily.timeline) {\n"
+    ],
+    [
+     "      fill.setAttribute('data-motion', 'grow-up'); fill.setAttribute('data-step', String(step));\n",
+     ""
+    ],
+    [
+     "      const value = column.appendChild(line(rc41Text('v2talk.score', { score: item.score })));\n      value.setAttribute?.('data-motion', 'value'); value.setAttribute?.('data-step', String(step));\n",
+     "      column.appendChild(line(rc41Text('v2talk.score', { score: item.score })));\n"
+    ],
+    [
+     "    // Each chart plays once: a repaint of the same round shows the ones that already played as drawn.\n    result.querySelectorAll?.('[data-block=\"timeline\"], [data-chart]').forEach(block => {\n      const key = `${(state.past || []).length}:${block.getAttribute('data-block')}`;\n      block.setAttribute('data-motion-key', key);\n      if (!played.has(key)) animateCharts(block);\n    });\n",
+     ""
+    ],
+    [
+     "      played.clear();\n      active.querySelectorAll?.('[data-motion-key]').forEach(block => block.removeAttribute('data-motion-key'));\n",
+     ""
+    ],
+    [
+     "  const played = new Set();\n",
+     ""
+    ],
+    [
+     "    // A chart with no paused animation left has played (or never had one).\n    active.querySelectorAll?.('[data-motion-key]').forEach(block => {\n      if (block.getAnimations && !block.getAnimations({ subtree: true }).some(a => a.playState === 'paused')) played.add(block.getAttribute('data-motion-key'));\n    });\n",
+     ""
+    ]
+   ]
+  },
+  "web/ui/charts.js": {
+   "before": "a0ec409aac35f60edee894891710682d4ce1f8ce6784695379633292c71ed524",
+   "after": "2aff2b5c8f074e8c2f68c270deedbf0b7862e0aef1d035c5277e033898c84d7c",
+   "reverse": [
+    [
+     "/** A name as the arrows chart shows it: a long one is cut with an ellipsis. */\nexport function giveName(name) {\n",
+     "function givePerson(x, name) {\n"
+    ],
+    [
+     "  return chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');\n}\n\nfunction givePerson(x, name) {\n  const shown = giveName(name);\n",
+     "  const shown = chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');\n"
+    ]
+   ]
+  },
+  "web/ui/talkQuestions.js": {
+   "before": "74feb20ecffda70580d4f0daa305cab24714e3cdecdc685fa7cbeeff040781a3",
+   "after": "2bbda29746cd5eadc40984093e5caa30a9f830b958eb7c326dad7a81fda52eb2",
+   "reverse": [
+    [
+     "// A tool that waits for a touch lifts 3px (confirmed motion, 12/24). Neighbours get their own delay.\nexport const ART_LIFT = `\n@keyframes art-lift { 0%,100% { translate:0; } 50% { translate:0 -3px; } }\n@media (prefers-reduced-motion:no-preference) { .art-lift { animation:art-lift 3.6s ease-in-out infinite; } }\n`;\n\n",
+     ""
+    ]
+   ]
+  }
+ }
+}

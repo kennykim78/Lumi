@@ -1,0 +1,40 @@
+{
+  "rows": {
+    "web/screens/v2-decide-talk.js": {
+      "before": "527f27c893188e972e57f2a69d3b4fb7225b5dc81c5a316441866c6d6aa1668b",
+      "after": "b7788c4f18c334f9bc99eb24af4bb919ea271974a5474c12c279f3fcb216f025",
+      "reverse": [
+        [
+          "@media (prefers-reduced-motion:no-preference) { [data-talk-play=\"decide\"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }\n/* Basis: Kenny 12-24 09:47 (order 09:49 item 2): neighbouring tools start at different moments. */\n.talk-env__row button:nth-child(2) .art-rock { animation-delay:-1.3s; }\n.talk-env__row button:nth-child(3) .art-rock { animation-delay:-2.6s; }\n/* The space in the app's font file is this much wider than in the drawing, which moved the line breaks. */\n",
+          "@media (prefers-reduced-motion:no-preference) { [data-talk-play=\"decide\"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }\n/* The space in the app's font file is this much wider than in the drawing, which moved the line breaks. */\n"
+        ],
+        [
+          "    let picked = false;\n    const rocks = [];\n    const choices = ENVELOPES.map(n => {\n",
+          "    let picked = false;\n    const choices = ENVELOPES.map(n => {\n"
+        ],
+        [
+          "      choice.setAttribute('aria-label', copy('tool.pickAria', { nth: nth(n) }));\n      const rocking = hidden(text('', 'art-rock', 'span')); rocking.appendChild(envelope()); rocks.push(rocking);\n      choice.append(rocking, text(nth(n), '', 'span')); row.appendChild(choice);\n",
+          "      choice.setAttribute('aria-label', copy('tool.pickAria', { nth: nth(n) }));\n      const rocking = hidden(text('', 'art-rock', 'span')); rocking.appendChild(envelope());\n      choice.append(rocking, text(nth(n), '', 'span')); row.appendChild(choice);\n"
+        ],
+        [
+          "        choice.disabled = true;\n        rocks[i].className = '';   // the rocking stops while the tool itself moves\n        if (i !== n && !calm()) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });\n",
+          "        choice.disabled = true;\n        if (i !== n && !calm()) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });\n"
+        ]
+      ]
+    },
+    "web/screens/v2-present-talk.js": {
+      "before": "7a5498bf6e899236167519e1bf714ab29ca816f45f6e400236c93b43c063e7ef",
+      "after": "57637fc57fa846d089a82fc3363042a6af11f17305d65a0189875a1517641845",
+      "reverse": [
+        [
+          "@keyframes talk-unfold { from { transform:perspective(700px) rotateX(-92deg); } }\n/* Idle tool motion, Kenny 12-24 09:47 (order 09:49 item 2): the jar stops rocking while it shakes; the\n   risen sticks lift 3px after they are up, each from its own moment. */\n@keyframes talk-slip-lift { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }\n@media (prefers-reduced-motion:no-preference) {\n  .talk-slip__jar[data-shaking=\"true\"] { animation:talk-jar 520ms ease-in-out; }\n  .talk-slip__jar[data-shaking=\"true\"] .art-rock { animation:none; }\n  .talk-slip__stick { animation:talk-rise 520ms ease-out both, talk-slip-lift 3.6s ease-in-out 520ms infinite; }\n  .talk-slip__stick:nth-child(2) { animation-delay:0s, 1.72s; }\n  .talk-slip__stick:nth-child(3) { animation-delay:0s, 2.92s; }\n  .talk[data-talk-motion=\"in\"] .talk-slip__paper p:last-child { animation:talk-unfold 620ms 300ms ease-out both; }\n",
+          "@keyframes talk-unfold { from { transform:perspective(700px) rotateX(-92deg); } }\n@media (prefers-reduced-motion:no-preference) {\n  .talk-slip__jar[data-shaking=\"true\"] { animation:talk-jar 520ms ease-in-out; }\n  .talk-slip__stick { animation:talk-rise 520ms ease-out both; }\n  .talk[data-talk-motion=\"in\"] .talk-slip__paper p:last-child { animation:talk-unfold 620ms 300ms ease-out both; }\n"
+        ],
+        [
+          "\n    // The shake is over: the jar waits for the next touch again.\n    jar.addEventListener('animationend', event => { if (event.target === jar) jar.setAttribute('data-shaking', 'false'); });\n\n    function rise() {\n",
+          "\n    function rise() {\n"
+        ]
+      ]
+    }
+  }
+}

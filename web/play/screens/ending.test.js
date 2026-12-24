@@ -269,6 +269,40 @@ test('frame 166: the top pair of the board replaces the rows of one seat', () =>
   assert.deepEqual(painted(people(3, [1, 2]), 0, { pair: [0, 1] }).rows, lone.rows, 'nobody to pair: the usual rows');
 });
 
+test('frame 166: the group row only when half or more of the pairs are good', () => {
+  for (const wellMatched of [true, false]) {
+    const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });
+    const ending = { ...build(people(3)), wellMatched };
+    const box = doc.createElement('div');
+    openEnding({ shell, doc, pack, parts, ending, auto: false, again: { run() {} } }).paint(box, 0, () => {}, { pair: [0, 1] });
+    const text = box.all(n => n.tagName === 'strong').map(n => n.textContent);
+    assert.equal(text.includes('누구와도 두루 잘 맞아요'), wellMatched);
+  }
+});
+
+test('frame 166: a pair lacking a birthday counts as not good', () => {
+  const at = (room, players) => buildEnding({ room: { id: room }, players, date: '2026-12-22', packs });
+  const two = [{ id: 'p1', name: 'A', birth: BIRTHS[0] }, { id: 'p2', name: 'B', birth: BIRTHS[1] }];
+  let seen = 0;
+  for (let i = 0; i < 40; i++) {
+    if (!at(`room-${i}`, two).wellMatched) continue;
+    seen += 1;
+    assert.equal(at(`room-${i}`, [...two, { id: 'p3', name: 'C' }]).wellMatched, false, 'one good pair of three is under half');
+  }
+  assert.ok(seen > 0, 'some rooms give the two a good pair');
+});
+
+test('the far note does not stand under the sentence about filling each other in', () => {
+  const ending = build(people(4));
+  for (const relation of ['control', 'same']) {
+    const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });
+    const data = { ...ending, relations: ending.relations.map(row => row.map(value => value && relation)) };
+    const box = doc.createElement('div');
+    openEnding({ shell, doc, pack, parts, ending: data, auto: false, again: { run() {} } }).paint(box, 0, () => {}, { far: { seats: [2], text: 'FAR' } });
+    assert.equal(box.all(n => n.textContent === 'FAR').length, relation === 'control' ? 0 : 1);
+  }
+});
+
 /* Words drawn in the approved mockup that the plain-copy word list also catches. Nothing else may hit. */
 const FROM_MOCKUP = ['sum.title: metaphor', 'whos: metaphor', 'box.saju: metaphor', 'close.generate: metaphor', 'tie.control: metaphor'];
 

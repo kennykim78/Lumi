@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chartMotionLayer, motionHash, beforeChartMotion } from './0559-chart-motion.mjs';
+import { beforeToolMotion } from './0560-tool-motion.mjs';
 
-const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const read = file => beforeToolMotion(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n')); // newer layers (0560, 0561) are reversed first.
 
 test('0559 restores exact prior bytes and rejects unregistered edits', () => {
   for (const [file, { before, after, reverse }] of Object.entries(chartMotionLayer.rows)) {

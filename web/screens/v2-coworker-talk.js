@@ -25,7 +25,7 @@ export function loadCoworkerTalkPack() {
   return packPromise;
 }
 
-// The knots lift a little (base.css tool-lift), so the targets hardly move. They stand still once one is pressed.
+// The knots lift a little (base.css tool-lift), so the targets hardly move. Once mine is pressed only theirs lift; all stand still once tied.
 const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="coworker"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
 .v2-steps.v2-steps--couple:has([data-talk-play="coworker"]) { background-image:linear-gradient(180deg, var(--situation-work), transparent 200px), none; }
@@ -112,18 +112,18 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
     const tip = tipLine(copy('tool.tip'));
     let mine = null, done = false, dragging = false;
     const board = weave((side, value) => side === 'mine' ? start(value) : end(value));
-    const sway = on => board.all.forEach((knot, i) => {
-      knot.className = on ? 'talk-knot tool-lift' : 'talk-knot';
+    const sway = waiting => board.all.forEach((knot, i) => {
+      knot.className = waiting(i) ? 'talk-knot tool-lift' : 'talk-knot';
       // Knots next to each other, down and across, start at different moments.
       knot.setAttribute('style', `--tool-delay:-${(i * 1.3 % 3.6).toFixed(1)}s`);
     });
-    sway(true);
+    sway(() => true);
     const skip = button(copy('tool.skip'), () => { if (done) return; const [m, y] = AUTO_TIE.split('-'); start(m); end(y); }, 'toolSkip');
     stage.append(tip, board.box, note(), skip);
 
     function start(value) {
       if (done) return;
-      sway(false);
+      sway(i => i >= KNOTS.length); // my knot is chosen; theirs still wait
       mine = value; board.draw();
       for (const knot of KNOTS) board.knot('mine', knot).setAttribute('aria-pressed', String(knot === value));
       tip.textContent = copy('tool.next');
@@ -132,6 +132,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
       if (done) return;
       if (mine === null) { tip.textContent = copy('tool.first'); return; }
       done = true;
+      sway(() => false);
       const from = board.knot('mine', mine), to = board.knot('yours', value), tie = `${mine}-${value}`;
       to.setAttribute('aria-pressed', 'true');
       board.all.forEach(knot => { knot.disabled = true; });
@@ -202,7 +203,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
   // The tied thread as it stays in the chat.
   function picked(tie) {
     const stage = text('', 'talk-thread', 'div');
-    stage.append(tipLine(doneLine(tie)), tied(tie, 'talk-knot art-rock'), note());
+    stage.append(tipLine(doneLine(tie)), tied(tie, 'talk-knot'), note());
     return stage;
   }
 

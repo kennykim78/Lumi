@@ -137,7 +137,7 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
     // In the conversation above a result, the method is the one of the first round's worry.
     const face = method(n, talk()?.past?.[0]?.what);
     box.setAttribute('aria-label', copy('tool.keptAria', { n: n + 1, face }));
-    box.append(rock(dieArt(n)), text(face, '', 'b'));
+    box.append(dieArt(n), text(face, '', 'b'));
     return box;
   }
 

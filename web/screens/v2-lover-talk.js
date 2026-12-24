@@ -122,6 +122,9 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     if (typeof pack[key] !== 'string') throw new Error(`loverTalk: missing sentence ${key}`);
     return pack[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
   };
+  // labels.me is the saved own name, or the default 「나」 when none is saved.
+  const own = labels.me !== t('me');
+  const mineKey = (key, named = `${key}.named`) => own && typeof pack[named] === 'string' ? named : key;
   const set = `set.${loverSet(when)}`;
   const deck = loverDeck(pairId, when);
   const image = n => cardImage(MAJOR_IDS[n], copy(`card.${n}.name`));
@@ -255,10 +258,12 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     const values = { me: labels.me, them: labels.them, step: say(`step.${step.to}`),
       from: say(`step.${step.from}`), to: say(`step.${step.to}`),
       date: move ? say('stair.date', { month: Number(when.slice(5, 7)), day: Number(when.slice(8, 10)) }) : '' };
-    const title = say(move ? 'stair.title.up' : 'stair.title', values);
+    const heading = move ? 'stair.title.up' : 'stair.title';
+    const title = own ? resolveParticles(copy(`${heading}.named`, values)) : say(heading, values);
     const label = move > 0 ? say('stair.up') : move < 0 ? copy('stair.down') : say('stair.stays');
     const line = move > 0 ? say('stair.line.up', values) : move < 0 ? copy('stair.line.down', values)
-      : turn ? copy('stair.line.same', values) : say('stair.line.same', values);
+      : turn ? copy(mineKey('stair.line.same'), values)
+        : own ? copy('stair.line.same.first.named', values) : say('stair.line.same', values);
     return chart('stair', title, stepStair({ stepLabels: bands.map(key => say(key)), from, to, moveLabel: label, ariaLabel: title }),
       [resolveParticles(line)]);
   }
@@ -267,27 +272,28 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
   function feel(turn) {
     const { aToB, bToA } = paired.relation?.directional || {};
     if (!aToB || !bToA) return null;
-    return copy(`feel.${toneOf(aToB.band)}.${toneOf(bToA.band)}${turn ? '.b' : ''}`, { them: labels.them });
+    return copy(mineKey(`feel.${toneOf(aToB.band)}.${toneOf(bToA.band)}${turn ? '.b' : ''}`), { me: labels.me, them: labels.them });
   }
   function numbersLine() {
     const [mine, theirs] = [paired.a, paired.b].map(trace => personalDayNumber(trace?.input?.birthDate, when));
     if (!mine || !theirs || (mine !== theirs && !named())) return null;
     const end = [2, 4, 5, 9].includes(mine) ? 'yeyo' : 'ieyo'; // the Korean reading of the number
-    return copy(`numbers.${mine === theirs ? 'same' : 'differ'}.${end}`, { mine, theirs, them: labels.them });
+    return copy(mineKey(`numbers.${mine === theirs ? 'same' : 'differ'}.${end}`), { me: labels.me, mine, theirs, them: labels.them });
   }
   function starLine() {
     const [mine, theirs] = [paired.a, paired.b].map(trace => trace?.input?.birthDate
       ? shared[`star.${signElement(starSign(trace.input.birthDate))}`] : null);
     if (!mine || !theirs || (mine !== theirs && !named())) return null;
-    return copy(`star.${mine === theirs ? 'same' : 'differ'}`, { mine, theirs, them: labels.them });
+    return copy(mineKey(`star.${mine === theirs ? 'same' : 'differ'}`), { me: labels.me, mine, theirs, them: labels.them });
   }
   // My own seven days only; the partner's days are not charted.
   function week(turn) {
     const days = workDay(person, when)?.week;
     if (!days || !days.every(day => Number.isFinite(day.value))) return null;
     const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;
-    const title = copy('week.title'), said = loverWeek(days, turn);
-    return chart('week', title, dayColumns({ ariaLabel: title, days: days.map(({ date, value, weekday }, i) => ({
+    const title = copy(mineKey('week.title'), { me: labels.me }), said = loverWeek(days, turn);
+    const spoken = days.map(({ date, value }) => copy('week.aria', { day: Number(date.slice(8)), value: signed(value) })).join(', ');
+    return chart('week', title, dayColumns({ ariaLabel: spoken, days: days.map(({ date, value, weekday }, i) => ({
       value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,
       day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),
     })) }), said ? [copy(said.key, { day: said.day })] : []);
@@ -298,11 +304,14 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     if (!paired || !shared['join.subject']) return [];
     const words = (key, values = {}) => {
       // Two sentences have a second wording of their own; the friend pack holds the other.
-      const raw = !turn && (key === 'wheels.line' || key === 'need.both') ? copy(key) : shared[key];
+      let raw = !turn && (key === 'wheels.line' || key === 'need.both') ? copy(key) : shared[key];
+      if (own && key === 'wheels.line') raw = copy(turn ? 'wheels.line.shared.named' : 'wheels.line.named');
       if (typeof raw !== 'string' || !raw.trim()) return null;
-      return raw.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+      const all = { me: labels.me, ...values };
+      return raw.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(all, name) ? String(all[name]) : match);
     };
-    const sections = pairCharts({ say: words, paired, labels, basis, when, withNeed: basis === 'elements', starCellsDay: turn === 1 });
+    const sections = pairCharts({ say: words, paired, labels, basis, when, withNeed: basis === 'elements', starCellsDay: turn === 1,
+      cutNames: true });
     const under = (kind, lines) => {
       const node = sections.find(section => section.getAttribute('data-chart') === kind);
       node?.append(...lines.filter(Boolean).map(line => text(line)));

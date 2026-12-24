@@ -209,3 +209,22 @@ test('the conversation and the two cards stay above the result after a reload', 
   assert.deepEqual(byCls(log, 'talk__me').map(node => node._text).slice(-2), [t('v2friendtalk.skip'), frame.meaning]);
   assert.equal(images(log).length, 2);
 });
+
+test('a saved own name replaces 나/내 in every result sentence; no name keeps them', async () => {
+  await env();
+  for (const me of ['민지', '지현']) {
+    for (let i = 0; i < 10; i++) {
+      const root = show(dated(i), { labels: { me, them: '준호' } });
+      const spoken = walk(root).flatMap(node => [...String(node.innerHTML || node._html || '').matchAll(/aria-label="([^"]*)"/g)].map(found => found[1])).join('\n');
+      const block = walk(root).filter(node => node.getAttribute('data-lover-block')).map(words).join('\n');
+      assert.doesNotMatch(block + '\n' + spoken, /(^|[\s,])(나는|나의|내가|나에게) |\{\w+\}/m, `${me} ${dated(i)}`);
+      if (i % 5 === 4) {
+        assert.match(spoken, /^\d+일 [+−-]?\d+(, \d+일 [+−-]?\d+){6}$/m, `${me} ${dated(i)}`);
+        says(root, `${me} 님의 앞으로 이레`);
+      }
+    }
+  }
+  const stair = show('2026-12-31', { labels: { me: '지현', them: '준호' },
+    paired: { ...judged('2026-12-31'), relation: { ...judged('2026-12-31').relation, flowStep: { from: 'caution', to: 'caution' } } } });
+  says(stair, '지현 님이 준호 님에게 주는 기운은 오늘 주의 칸에 머물러 있어요.');
+});

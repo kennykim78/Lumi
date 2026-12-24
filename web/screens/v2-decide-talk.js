@@ -14,6 +14,9 @@ import { WHEN, WHY, ENVELOPES, AUTO_ENVELOPE, cardKey, decidePackReady } from '.
 // Envelope of the mock. Paper stays light in the dark theme, so its words use a fixed ink.
 const STYLES = `${ART_ROCK}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="decide"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
+/* Basis: Kenny 12-24 09:47 (order 09:49 item 2): neighbouring tools start at different moments. */
+.talk-env__row button:nth-child(2) .art-rock { animation-delay:-1.3s; }
+.talk-env__row button:nth-child(3) .art-rock { animation-delay:-2.6s; }
 /* The space in the app's font file is this much wider than in the drawing, which moved the line breaks. */
 [data-talk-play="decide"] .talk__bubble :is(h3,p) { word-spacing:-.054em; }
 .talk-env__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
@@ -83,10 +86,11 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
     const row = text('', 'talk-env__row', 'div');
     const skip = button(copy('tool.skip'), () => pick(AUTO_ENVELOPE, true), 'toolSkip');
     let picked = false;
+    const rocks = [];
     const choices = ENVELOPES.map(n => {
       const choice = button('', () => pick(n, false), `env-${n}`, '');
       choice.setAttribute('aria-label', copy('tool.pickAria', { nth: nth(n) }));
-      const rocking = hidden(text('', 'art-rock', 'span')); rocking.appendChild(envelope());
+      const rocking = hidden(text('', 'art-rock', 'span')); rocking.appendChild(envelope()); rocks.push(rocking);
       choice.append(rocking, text(nth(n), '', 'span')); row.appendChild(choice);
       return choice;
     });
@@ -97,6 +101,7 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
       picked = true; skip.remove();
       choices.forEach((choice, i) => {
         choice.disabled = true;
+        rocks[i].className = '';   // the rocking stops while the tool itself moves
         if (i !== n && !calm()) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
       });
       await wait(240);

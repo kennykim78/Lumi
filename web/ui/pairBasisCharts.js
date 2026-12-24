@@ -7,7 +7,7 @@ import { signElement, starSign } from '../../engine/starsign.js';
 import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
 import { starTurn } from '../friendTalk.js';
 import { identities } from '../pairGroupResult.js';
-import { elementWheel, givingArrows, needCells, nineCells, starCells, valueBars } from './charts.js';
+import { elementWheel, givingArrows, needCells, nineCells, starCells, valueBars, giveName } from './charts.js';
 import { resultSection } from './workResultBlocks.js';
 import { text } from './talkQuestions.js';
 
@@ -36,7 +36,7 @@ const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 1
 
 /** @returns {Node[]} sections in the mock's order; a chart without its data or words is left out. */
 // withNeed and starCellsDay: the lover result shows the needed energy on elements days only, on its own turns.
-export function pairCharts({ say, paired, labels, basis, when, withNeed = true, starCellsDay = starTurn(when) }) {
+export function pairCharts({ say, paired, labels, basis, when, withNeed = true, starCellsDay = starTurn(when), cutNames = false }) {
   // A nameless person's label is a placeholder, so a sentence that names them is not drawn.
   const named = !!labels.them && labels.them !== t('v2steps.namePlaceholder');
   const line = (key, vars) => {
@@ -99,11 +99,19 @@ export function pairCharts({ say, paired, labels, basis, when, withNeed = true, 
     const { aToB, bToA } = paired.relation?.directional || {};
     if (!(aToB || bToA) || !line('arrows.label')) return null;
     // The mock's sides: the other person on the left. `directional.aToB` is what they give me.
-    const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
-      label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });
+    // cutNames: the drawn label cuts long names as the name boxes do; the spoken label keeps the whole name.
+    const drawn = (name, mine) => {
+      const whole = subject(name, mine);
+      return cutNames && !(mine && name === t('me')) ? giveName(name) + whole.slice(name.length) : whole;
+    };
+    const side = (name, to, favor, mine) => {
+      const label = (from, target) => favor ? say('arrows.label', { from, to: target, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '';
+      return { name, value: favor ? favor.value : null, label: label(drawn(name, mine), cutNames ? giveName(to) : to),
+        spoken: label(subject(name, mine), to) };
+    };
     const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
     return section('arrows', say('arrows.title'),
-      [figure(givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }))]);
+      [figure(givingArrows({ left, right, ariaLabel: [left.spoken, right.spoken].filter(Boolean).join(', ') }))]);
   }
 
   function saju() {

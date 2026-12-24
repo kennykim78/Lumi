@@ -54,9 +54,15 @@ const STYLES = `${ART_ROCK}
 @keyframes talk-jar { 15% { transform:translateX(-14px) rotate(-8deg); } 35% { transform:translateX(13px) rotate(8deg); } 55% { transform:translateX(-9px) rotate(-6deg); } 75% { transform:translateX(7px) rotate(4deg); } }
 @keyframes talk-rise { from { opacity:0; transform:translateY(90px); } }
 @keyframes talk-unfold { from { transform:perspective(700px) rotateX(-92deg); } }
+/* Idle tool motion, Kenny 12-24 09:47 (order 09:49 item 2): the jar stops rocking while it shakes; the
+   risen sticks lift 3px after they are up, each from its own moment. */
+@keyframes talk-slip-lift { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }
 @media (prefers-reduced-motion:no-preference) {
   .talk-slip__jar[data-shaking="true"] { animation:talk-jar 520ms ease-in-out; }
-  .talk-slip__stick { animation:talk-rise 520ms ease-out both; }
+  .talk-slip__jar[data-shaking="true"] .art-rock { animation:none; }
+  .talk-slip__stick { animation:talk-rise 520ms ease-out both, talk-slip-lift 3.6s ease-in-out 520ms infinite; }
+  .talk-slip__stick:nth-child(2) { animation-delay:0s, 1.72s; }
+  .talk-slip__stick:nth-child(3) { animation-delay:0s, 2.92s; }
   .talk[data-talk-motion="in"] .talk-slip__paper p:last-child { animation:talk-unfold 620ms 300ms ease-out both; }
 }
 `;
@@ -127,6 +133,9 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     });
     // The click that ends a swipe arrives right after pointerup; a later keyboard press must still count.
     for (const type of ['pointerup', 'pointercancel']) jar.addEventListener(type, () => { startX = null; setTimeout(() => { swiped = false; }, 0); });
+
+    // The shake is over: the jar waits for the next touch again.
+    jar.addEventListener('animationend', event => { if (event.target === jar) jar.setAttribute('data-shaking', 'false'); });
 
     function rise() {
       for (const node of [jar, dots, skip]) node.remove();

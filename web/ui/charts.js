@@ -511,9 +511,14 @@ function giveText(x, y, text) {
     + `fill="var(--v2-ink-primary)">${esc(text)}</text>`;
 }
 
-function givePerson(x, name) {
+/** A name as the arrows chart shows it: a long one is cut with an ellipsis. */
+export function giveName(name) {
   const chars = [...String(name == null ? '' : name)];
-  const shown = chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');
+  return chars.length > GIVE_NAME_MAX ? `${chars.slice(0, GIVE_NAME_MAX - 1).join('')}…` : chars.join('');
+}
+
+function givePerson(x, name) {
+  const shown = giveName(name);
   return `<rect x="${x}" y="30" width="54" height="56" rx="14" fill="var(--v2-accent-soft)" stroke="var(--v2-accent-line)"/>`
     + giveText(x + 27, 63, shown);
 }
