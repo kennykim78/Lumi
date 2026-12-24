@@ -176,6 +176,25 @@ test('data export: full storage still collects, blocked storage is not an empty 
   });
 });
 
+test('ritual, journal and language: full storage keeps the newest value and says when it is not stored', async () => {
+  const store = makeStore({ 'lumi:lang': 'vi' });
+  await withStore(store, async () => {
+    const ritual = await import('./ritualStore.js');
+    const i18n = await import('./i18nClient.js');
+    ritual.addJournal({ date: '2026-01-14', kind: 'revisit', text: 'old' });
+    store.state.full = true;
+    ritual.addJournal({ date: '2026-01-15', kind: 'revisit', text: 'new' });
+    assert.deepEqual(ritual.listJournal().map((e) => e.text), ['old', 'new']);
+    assert.equal(ritual.setRitual('2026-01-15', { picked: 'a' }), true);
+    assert.equal(ritual.getRitual('2026-01-15').picked, 'a');
+    assert.equal(i18n.setLanguage('ko'), false, 'a language that could not be stored is not reported as set');
+    store.state.full = false;
+    assert.equal(i18n.setLanguage('ko'), true);
+    ritual.clearRitual();
+    assert.deepEqual(ritual.listJournal(), []);
+  });
+});
+
 test('identity: blocked or full storage with no id keeps one anon id, and delete forgets it', async () => {
   for (const mode of ['blocked', 'full']) {
     const store = makeStore();
