@@ -525,15 +525,18 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
     });
   }
 
-  /* Frame 115. */
+  /* Frame 115: the leader is marked; a shared first place marks nobody. */
   function showLast() {
     const turn = currentTurn(state);
+    const top = Math.max(...seats.map(seat => state.scores[seat]));
+    const ahead = seats.filter(seat => state.scores[seat] === top);
+    const leader = ahead.length === 1 ? ahead[0] : null;
     show({
       tag: countTag(), back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),
-          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(null, null));
+          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(leader, null));
         add(foot, button(screen, 'btn', t('last.button'), showHide));
       },
     });
