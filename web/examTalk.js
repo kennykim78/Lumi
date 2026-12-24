@@ -36,7 +36,7 @@ const PACK_KEYS = [
   ...['am', 'pm', 'eve', 'night', 'low'].map(value => `best.${value}`),
   'rest.today', 'rest.other', ...SIZE_WORDS.map(size => `word.${size}`),
   'todo.today', 'todo.tomorrow', 'todo.later', 'slot.am', 'slot.pm', 'slot.eve', 'slot.night', 'slot.score',
-  'head.answer', 'head.use', 'head.why', 'head.word', 'head.todo', 'scoreSeed', 'fixed',
+  'head.answer', 'head.use', 'head.why', 'head.word', 'head.todo', 'scoreSeed', 'fixed', 'help.worry',
   ...[1, 2, 3].flatMap(step => [`prep.${step}.title`, `prep.${step}.text`]),
   ...withWordings(VARIED, WEEK),
 ];

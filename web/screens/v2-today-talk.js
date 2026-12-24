@@ -595,7 +595,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       }
       place(name).appendChild(block);
       if (name === 'cards') tones(result, model.tone);
-      if (name === 'answer' && todayToolOpened(record(), tool?.id)) {
+      if (name === 'answer' && (tool?.talk ? tool.talk.opened() : todayToolOpened(record(), tool?.id))) {
         const toolLine = line(tool.words?.line() || (birthless
           ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`
           : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) })), 'v2-talk__tool-line');
@@ -741,10 +741,11 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const cut = round.skippedAt;
     // "See now" on a question jumps to the cards: the tool and the shuffle never appeared.
     const jumped = ['topic', 'when', 'size'].includes(cut);
-    const opened = todayToolOpened(record(), tool?.id);
+    const opened = tool?.talk ? tool.talk.opened() : todayToolOpened(record(), tool?.id);
     if (!jumped && passed(step, 'tool')) {
       bubble(toolAsk());
-      if (opened) {
+      if (opened && tool.talk) tool.talk.past(history);
+      else if (opened) {
         // The opened tool stays on the screen, showing what it showed.
         const host = line('', 'v2-talk__tool', 'div'); host.setAttribute('inert', ''); history.appendChild(host);
         host.appendChild(toolEcho(round));
@@ -934,7 +935,14 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         row.appendChild(button(t('v2talk.continue'), () => advance(state.again ? 'result' : 'tool', { size: Number(input.value) }), 'btn btn--primary'));
         active.appendChild(row);
       }
-      if (state.step === 'tool') {
+      // A tool with its own questions and answer (web/p1Tools.js) takes the whole step.
+      if (state.step === 'tool' && tool.talk) {
+        bubble(toolAsk(), active);
+        tool.talk.live({ parent: active, say: text => bubble(text, active), art: topic => art(TOPIC_ART[topic]), stale: () => turn !== revision,
+          passText: copy('tool.skip'), nextText: copy('tool.continue'),
+          skip: () => { track(EVENTS.TODAY_TALK_SKIP); advance('shuffle'); }, done: () => advance('shuffle') });
+      }
+      if (state.step === 'tool' && !tool.talk) {
         bubble(toolAsk(), active);
         const host = line('', 'v2-talk__tool', 'div'); active.appendChild(host);
         focusTarget = host;

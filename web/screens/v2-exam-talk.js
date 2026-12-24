@@ -70,6 +70,11 @@ const STYLES = `${ART_ROCK}${ART_LIFT}
 @media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } }
 `;
 
+// grid-column: the designed answer block is a two-column grid.
+const HELP_STYLES = `
+.talk .talk__block > .talk-exam-help { grid-column:1 / -1; margin-top:10px; padding:12px 14px; border:1px solid var(--color-border-strong); border-radius:16px; background:var(--color-surface); font-size:15px; color:var(--color-text); }
+`;
+
 
 function styled(node) {
   const style = document.createElement('style'); style.textContent = STYLES; node.appendChild(style);
@@ -199,7 +204,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
     const model = examModel(answers, daily);
     const name = faceName(n);
     const say = (key, values) => copy(examKey(key, when), values);
-    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [say(model.answer)] },
+    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [say(model.answer), ...(model.word === 'word.big' ? [text(copy('help.worry'), 'talk-exam-help')] : [])] },
       { k: 'use', title: copy('head.use'), parts: [copy('faceLead', { face: name }), copy(howKey(model.kind, n))] }];
     if (model.bars.length) {
       const bars = scoreBars(model.bars.map(row => ({ label: copy(`slot.${row.slot}`), score: row.score, best: row.best, scoreText: copy('slot.score', { score: row.score }) })));
@@ -229,6 +234,9 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
       // Without a word about the worry, the rest line stays with the way the pencil showed.
       method: { title: copy('head.use'), lines: [copy(howKey(model.kind, n)), !model.word && say(model.rest)] },
     } });
+    // 「꽤」 and 「많이」 only (APPROVED_DESIGNS 12/24, counselling phone lines): under the answer, outside
+    // the fold. Plain text, no link.
+    if (model.word === 'word.big') out.blocks[0].parts.push(text(copy('help.worry'), 'talk-exam-help'));
     // The mock's fold has a second card, about the worry.
     const fold = out.blocks.at(-1).parts.find(node => node.className === 'school-fold');
     if (fold && model.word) {
@@ -268,9 +276,9 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
     result: designed ? pageResult : plainResult,
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
-  if (root && designed) {
+  if (root) {
     const style = document.createElement('style');
-    style.textContent = schoolStyles(play.id);
+    style.textContent = (designed ? schoolStyles(play.id) : '') + HELP_STYLES;
     root.appendChild(style);
   }
   return root;

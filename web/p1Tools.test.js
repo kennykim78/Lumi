@@ -1,0 +1,218 @@
+// The five P1 today tools: the daily turn, the talk with each tool, and what stays as it was.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { P1_CYCLE, p1ToolFor } from './p1Tools.js';
+import { flag, _resetFlags, _setFlagsForTest } from './flags.js';
+import { installEnv } from '../tools/measure/0278-walk.mjs';
+import { initI18n } from './i18nClient.js';
+import { _resetV2Cache } from './v2Pack.js';
+import { renderV2TodaySteps } from './screens/v2-today-steps.js';
+import { readAction, setScene, _resetMemory } from './actionStore.js';
+import { stampOf } from './selfStamp.js';
+import { shiftDate } from './datePaging.js';
+
+const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/p1-tools.json', import.meta.url), 'utf8'));
+const person = { birth: '1990-05-17', hour: 10 };
+const TOOLS = ['pendulum', 'crystal', 'coin', 'scratch', 'wheel'];
+
+test('one tool a day, never the same two days running, whatever the fortune is', () => {
+  const favors = [null, { value: 0 }, { value: 1 }, { value: -1 }, { value: 2 }, { value: -3 }, { value: 4 }];
+  for (let i = 0; i < 60; i += 1) {
+    const [a, b] = [shiftDate('2027-01-01', i), shiftDate('2027-01-01', i + 1)];
+    for (const one of favors) {
+      const first = p1ToolFor(a, one);
+      assert.ok(P1_CYCLE.includes(first));
+      if (!one) assert.notEqual(first, 'dice');
+      if (!one?.value) assert.notEqual(first, 'pendulum');
+      else assert.equal(first, p1ToolFor(a, { value: Math.sign(one.value) }), 'any good or care day answers like the plain one');
+      for (const two of favors) assert.notEqual(first, p1ToolFor(b, two), `${a} ${one?.value} ${two?.value}`);
+    }
+  }
+});
+
+async function env(flags = {}) {
+  installEnv();
+  // The mini DOM of the walk tool has no class list and no insertBefore.
+  const proto = Object.getPrototypeOf(document.createElement('div'));
+  Object.defineProperty(proto, 'classList', { configurable: true, get() {
+    const node = this;
+    const set = () => new Set(node.className.split(' ').filter(Boolean));
+    const keep = names => { node.className = [...names].join(' '); };
+    return {
+      add: name => keep(set().add(name)),
+      remove: name => { const names = set(); names.delete(name); keep(names); },
+      toggle: (name, on) => { const names = set(); if (on) names.add(name); else names.delete(name); keep(names); },
+    };
+  } });
+  proto.insertBefore = function insertBefore(node, before) {
+    this.children.splice(this.children.indexOf(before), 0, node); node.parentNode = this; return node;
+  };
+  const map = new Map();
+  globalThis.localStorage = { get length() { return map.size; }, key: i => [...map.keys()][i] ?? null, getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: k => map.delete(k) };
+  _resetMemory(); _resetV2Cache(); _resetFlags(); _setFlagsForTest({ v2TodayTalk: true, v2P1Tools: true, ...flags });
+  await initI18n('ko');
+}
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const settle = async () => { for (let i = 0; i < 6; i += 1) await flush(); };
+const has = (node, cls) => node.className?.split(' ').includes(cls);
+const talk = root => root.find(node => has(node, 'v2-talk'));
+const all = (root, cls) => talk(root).all(node => has(node, cls));
+const button = (root, text) => talk(root).find(node => node.tag === 'button' && node.textContent === text);
+async function mount(who, when) {
+  const root = renderV2TodaySteps(who, when);
+  for (let i = 0; i < 200 && !talk(root); i += 1) await flush();
+  await settle();
+  return root;
+}
+const stampFor = who => stampOf(who, who.cal);
+async function open(who, when) {
+  setScene('today', when, { talk: { step: 'tool' } }, null, stampFor(who));
+  return mount(who, when);
+}
+const toolOf = root => TOOLS.find(id => talk(root).textContent.includes(pack[id].say));
+
+// The first day each tool comes up for this birth date.
+const days = {};
+test('with the flag on the talk brings the five tools and the die in turn', async () => {
+  await env();
+  let before = null;
+  for (let i = 0; i < 36 && Object.keys(days).length < TOOLS.length; i += 1) {
+    const when = shiftDate('2027-01-04', i);
+    const root = await open(person, when);
+    const id = toolOf(root) || 'dice';
+    assert.notEqual(id, before, when);
+    before = id;
+    if (id !== 'dice') days[id] ??= when;
+  }
+  assert.deepEqual(Object.keys(days).sort(), [...TOOLS].sort());
+});
+
+// Presses the tool's own button until it has answered; the waits run on a mocked clock.
+async function use(ctx, root) {
+  const act = all(root, 'v2-step__act')[0];
+  ctx.mock.timers.enable({ apis: ['setTimeout'] });
+  for (let round = 0; round < 3 && !act.hidden; round += 1) {
+    act.click();
+    for (let i = 0; i < 4; i += 1) { ctx.mock.timers.tick(3100); await settle(); }
+  }
+  ctx.mock.timers.reset();
+  assert.equal(act.hidden, true, 'the tool finished');
+}
+const tiles = root => all(root, 'v2-talk__topics').at(-1).children;
+
+const PICKS = {
+  async pendulum(root) { tiles(root)[0].click(); all(root, 'v2-talk__reply')[0].children[1].click(); },
+  async crystal(root) { tiles(root)[1].click(); all(root, 'v2-talk__row')[0].children[0].click(); },
+  async coin(root) { tiles(root)[2].click(); },
+  async scratch(root) { tiles(root)[1].click(); },
+  async wheel(root) {
+    const nine = tiles(root);
+    assert.equal(nine.length, 9);
+    for (const tile of [nine[0], nine[1], nine[2], nine[3]]) tile.click();
+    assert.match(talk(root).textContent, new RegExp(pack.wheel.full));
+    button(root, pack.wheel.confirm).click();
+  },
+};
+
+for (const id of TOOLS) {
+  test(`${id}: questions, tool, answer, saved, and the same answer after coming back`, async ctx => {
+    await env();
+    const when = days[id];
+    const stamp = stampFor(person);
+    let root = await open(person, when);
+    await PICKS[id](root);
+    assert.equal(readAction('today', when, null, stamp).tool, null, 'nothing is saved before the answer is seen');
+    await use(ctx, root);
+    button(root, pack.see).click();
+    const card = all(root, 'v2-talk__result')[0];
+    assert.ok(card);
+    const shown = talk(root).all(node => node.tag !== 'style').map(node => node._text).join('\n');
+    assert.doesNotMatch(shown, /[{}]|undefined|NaN/);
+    const saved = readAction('today', when, null, stamp).tool;
+    assert.equal(saved.id, id);
+    assert.equal(saved.opened, true);
+    const said = card.textContent;
+
+    root = await mount(person, when);
+    assert.match(talk(root).textContent, new RegExp(pack.again));
+    assert.equal(all(root, 'v2-talk__result')[0].textContent, said);
+    assert.equal(all(root, 'v2-step__act').length, 0, 'the tool is not played twice');
+
+    button(root, '카드를 고르러 갈게요.').click();
+    await settle();
+    assert.equal(talk(root).getAttribute('data-talk-step'), 'shuffle');
+    assert.equal(all(root, 'v2-talk__result')[0].textContent, said, 'the answer stays in the talk history');
+  });
+}
+
+test('under the answer another tool can be chosen, and it is the one kept', async (ctx) => {
+  await env();
+  const when = days.crystal;
+  let root = await open(person, when);
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  all(root, 'v2-talk__row')[0].children[0].click();
+  await use(ctx, root);
+  all(root, 'v2-talk__tool-see')[0].click();
+  button(root, pack.other).click();
+  assert.ok(!button(root, pack.crystal.name));
+  button(root, pack.coin.name).click();
+  assert.equal(all(root, 'v2-talk__result').length, 0);
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  await use(ctx, root);
+  all(root, 'v2-talk__tool-see')[0].click();
+  assert.equal(readAction('today', when, null, stampFor(person)).tool.id, 'coin');
+  root = await mount(person, when);
+  assert.ok(talk(root).textContent.includes(pack.coin.say));
+  assert.equal(all(root, 'v2-talk__result').length, 1);
+
+  // On the result screen the tool line is the new tool's answer, not the day's first tool.
+  const answer = all(root, 'v2-talk__result')[0].textContent;
+  all(root, 'v2-talk__skip')[0].click();
+  await settle();
+  const toolLine = talk(root).find(node => node.getAttribute?.('data-block') === 'tool');
+  assert.ok(toolLine, 'the result keeps its tool line');
+  assert.ok(answer.includes(toolLine.textContent));
+});
+
+test('leaving past the tool saves nothing', async () => {
+  await env();
+  const when = days.coin;
+  const root = await open(person, when);
+  tiles(root)[0].click();
+  button(root, '이건 넘어갈게요.').click();
+  await settle();
+  assert.equal(talk(root).getAttribute('data-talk-step'), 'shuffle');
+  assert.equal(readAction('today', when, null, stampFor(person)).tool, null);
+});
+
+test('a tool opened without stored answers is asked again, not shown', async () => {
+  await env();
+  const when = days.pendulum;
+  setScene('today', when, { tool: { id: 'pendulum', opened: true } }, null, stampFor(person));
+  const root = await open(person, when);
+  assert.equal(all(root, 'v2-talk__result').length, 0);
+  assert.match(talk(root).textContent, new RegExp(pack.pendulum.ask.replace('?', '\\?')));
+});
+
+test('season and yut days keep their own tool', async () => {
+  await env({ v2Yut: true });
+  const root = await open(person, '2027-01-02');
+  assert.match(talk(root).textContent, /토요일마다 윷을 던질 수 있어요\./);
+  assert.equal(toolOf(root), undefined);
+});
+
+test('without a birth date the die only', async () => {
+  await env({ ageOneTap: true });
+  for (let i = 0; i < 6; i += 1) {
+    const root = await open({ birth: null }, shiftDate('2027-03-01', i));
+    assert.equal(toolOf(root), undefined);
+  }
+});
+
+test('the flag is off by default; off, the tool is the one it was', async () => {
+  _resetFlags();
+  assert.equal(flag('v2P1Tools'), false);
+  await env({ v2P1Tools: false });
+  for (const when of Object.values(days)) assert.equal(toolOf(await open(person, when)), undefined);
+});
