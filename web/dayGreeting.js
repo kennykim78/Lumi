@@ -9,6 +9,9 @@ export const GREETING_KEYS = Object.freeze(withWordings(['good', 'mid', 'caution
 export const SAJU_GREETING_KEYS = Object.freeze(['good', 'normal', 'caution']
   .flatMap(face => [0, 1, 2, 3, 4, 5, 6].map(day => `hello.${face}.${day}`)));
 
+/** True when the greeting of `daily` calls the day a low one. */
+export const lowDay = daily => Number.isFinite(daily?.scores?.overall) && toBand(daily.scores.overall) === 'caution';
+
 /**
  * `daily` is the generateDaily() result of `when`, the same numbers as the today screen.
  * @returns {string|null} null without them: no greeting is better than one that does not follow the day.

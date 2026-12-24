@@ -26,9 +26,9 @@ test('every new sentence is classified and passes the plain copy rules', () => {
   for (const [key, sentence] of Object.entries(pack)) {
     const kind = kinds[`/${key}`];
     assert.ok(kind === 'sentence' || kind === 'label', `${key} is not classified`);
-    // Only these two drawn lines may use their exception: the recorded string, matched exactly.
+    // Only a recorded string, matched exactly; presentTalk.test.js lists every exception one by one.
     const hits = inspect(sentence, kind, lexicon)
-      .filter(hit => !(['feel.myEasy', 'why.first'].includes(key) && excused(exceptions, file, `/${key}`, hit.rule, sentence)));
+      .filter(hit => !excused(exceptions, file, `/${key}`, hit.rule, sentence));
     assert.deepEqual(hits, [], key);
   }
 });

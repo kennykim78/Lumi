@@ -176,6 +176,16 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
       '/cap.elements.1', '/cap.numbers.diff.1', '/cap.monthYear.other.1', '/cap.star.diff.0']],
     ['coworker-talk.json', 'ending', ['/gap.theirs', '/gap.mine']],
   ];
+  // 12/24 page 3 (연인), approved as written; the drawn names became {them} and 「나」 or {me}.
+  const page3Source = 'Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43';
+  const feelings = ['caution.good', 'caution.normal', 'good.caution', 'good.normal', 'normal.caution', 'normal.good'];
+  const page3 = [
+    ['length', [...feelings.flatMap(pair => ['', '.b', '.named', '.b.named'].map(end => `/feel.${pair}${end}`)),
+      '/stair.line.same.named', '/stair.line.same.first.named', '/wheels.line', '/wheels.line.named']],
+    ['metaphor', ['/need.both', '/stair.line.same', '/stair.line.same.named', '/stair.line.same.first.named',
+      '/why.monthYear.first', '/why.monthYear.from']],
+    ['ending', ['/pair.tag.waitGo', '/stair.title.named', '/stair.title.up.named']],
+  ];
   const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);
   assert.deepEqual(exceptions.filter(e => !plan.includes(e)).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]).sort(byRow), [
     ['present-talk.json', '/chart.week.say', 'length', week],
@@ -217,11 +227,10 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['collab-talk.json', '/chart.star.air', 'metaphor', air],
     ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],
     ['friend-result.json', '/star.air', 'metaphor', air],
-    ['lover-talk.json', '/feel.myEasy', 'length', 'Drawn sentence of approved-mocks 0040_result-lover.html with 「나」 in place of the drawn name, the other drawn name as {them} (recorded difference); APPROVED_DESIGNS frozen mock'],
-    ['lover-talk.json', '/why.first', 'metaphor', 'Drawn in approved-mocks 0040_result-lover.html; APPROVED_DESIGNS frozen mock'],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
     ['schoolmate-talk.json', '/result.methodMore', 'length', 'Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1'],
     ...page2.flatMap(([file, rule, keys]) => keys.map(key => [file, key, rule, page2Source])),
+    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),
   ].sort(byRow));
   for (const e of exceptions) {
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text), true);

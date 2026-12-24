@@ -7,7 +7,7 @@ import { signElement, starSign } from '../../engine/starsign.js';
 import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
 import { starTurn } from '../friendTalk.js';
 import { identities } from '../pairGroupResult.js';
-import { elementWheel, givingArrows, needCells, nineCells, starCells, valueBars } from './charts.js';
+import { elementWheel, givingArrows, needCells, nineCells, starCells, valueBars, giveName } from './charts.js';
 import { resultSection } from './workResultBlocks.js';
 import { text } from './talkQuestions.js';
 
@@ -31,9 +31,17 @@ const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 1
 }).join('<path ');
 
 /** @returns {Node[]} sections in the mock's order; a chart without its data or words is left out. */
-export function pairCharts({ say, paired, labels, basis, when }) {
-  // A nameless person is shown by the placeholder label and every picture stays (page 2, item 25).
-  const sentence = (key, vars) => basis === 'elements' ? say(key, vars) : null;
+// The defaults are the company page (page 2). The lover page (page 3) sets the options: the needed energy on
+// elements days only and with its closing line, the star cells on its own turns, long names cut, and
+// namesNameless off, which leaves out a sentence that would name a person by the placeholder label.
+export function pairCharts({ say, paired, labels, basis, when, withNeed = true, needBoth = false,
+  starCellsDay = starTurn(when), cutNames = false, namesNameless = true }) {
+  const named = namesNameless || (!!labels.them && labels.them !== t('v2steps.namePlaceholder'));
+  const line = (key, vars) => {
+    const raw = say(key);
+    return raw && (named || !/\{(them|name|from|to|giver)\}/.test(raw)) ? say(key, vars) : null;
+  };
+  const sentence = (key, vars) => basis === 'elements' ? line(key, vars) : null;
   const subject = (name, mine) => resolveParticles(mine
     ? fillSelfSlot(SELF_SLOT + say('join.subject'), name) : name + say('join.subject'));
   const joined = names => [...names.slice(0, -1).map(name => resolveParticles(name + say('join.and'))), names.at(-1)].join(' ');
@@ -65,7 +73,7 @@ export function pairCharts({ say, paired, labels, basis, when }) {
   }
 
   function need() {
-    if (!say('need.count') || !say('need.label')) return null;
+    if (!line('need.count') || !say('need.label')) return null;
     const { aToB, bToA } = paired.relation?.natal || {};
     const rows = [[aToB, labels.me, labels.them, false], [bToA, labels.them, labels.me, true]].flatMap(([support, needer, giver, mine]) => {
       if (!support) return [];
@@ -81,18 +89,28 @@ export function pairCharts({ say, paired, labels, basis, when }) {
       return [row];
     });
     if (!rows.length) return null;
-    return section('need', say('need.title'), rows);
+    // Both hold half or more of the energy the other needs.
+    const both = needBoth && [aToB, bToA].every(support => support && support.count * 2 >= support.total) && sentence('need.both');
+    return section('need', say('need.title'), [...rows, both && text(both)]);
   }
 
   function arrows() {
     const { aToB, bToA } = paired.relation?.directional || {};
-    if (!(aToB || bToA) || !say('arrows.label')) return null;
+    if (!(aToB || bToA) || !line('arrows.label')) return null;
     // The mock's sides: the other person on the left. `directional.aToB` is what they give me.
-    const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
-      label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });
+    // cutNames: the drawn label cuts long names as the name boxes do; the spoken label keeps the whole name.
+    const drawn = (name, mine) => {
+      const whole = subject(name, mine);
+      return cutNames && !(mine && name === t('me')) ? giveName(name) + whole.slice(name.length) : whole;
+    };
+    const side = (name, to, favor, mine) => {
+      const label = (from, target) => favor ? say('arrows.label', { from, to: target, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '';
+      return { name, value: favor ? favor.value : null, label: label(drawn(name, mine), cutNames ? giveName(to) : to),
+        spoken: label(subject(name, mine), to) };
+    };
     const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
     return section('arrows', say('arrows.title'),
-      [figure(givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }))]);
+      [figure(givingArrows({ left, right, ariaLabel: [left.spoken, right.spoken].filter(Boolean).join(', ') }))]);
   }
 
   function saju() {
@@ -111,7 +129,7 @@ export function pairCharts({ say, paired, labels, basis, when }) {
   }
 
   function star() {
-    if (!starTurn(when)) {
+    if (!starCellsDay) {
       // No approved page titles the zodiac pictures, so they stand without one.
       const box = text('', 'talk-res__sec', 'div'); box.setAttribute('data-chart', 'zodiac');
       box.appendChild(identities(people.map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true }));
@@ -128,5 +146,5 @@ export function pairCharts({ say, paired, labels, basis, when }) {
   }
 
   const dayChart = { elements: wheels, saju, numbers, monthYear: arrows, star }[basis];
-  return [dayChart(), need()].filter(Boolean);
+  return [dayChart(), withNeed && need()].filter(Boolean);
 }

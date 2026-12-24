@@ -11,10 +11,12 @@
 //   root.appendChild(style with textContent = schoolStyles(play.id));
 //   shared    = content/ko/_talk/school-result.json
 //   chartPack = content/ko/_talk/today-talk.json (chart titles and sentences already in the app)
-//   own       = { answer, upbeat, page: { title, parts: [Node] }, unchanged,
+//   own       = { answer, lowAnswer, lowOpening, upbeat, page: { title, parts: [Node] }, unchanged,
 //                 todo: { title, tag, job, extra: Node }, method: { title, lines: [string] },
 //                 worry: { title, line } }   // worry: a second card in the fold
 // upbeat: the answer calls today a good day, so it is left out on a caution day.
+// lowAnswer: takes the answer's place when the chat opened on a low day (lowOpening), or on a caution
+// day where the upbeat answer is left out (approved page 2026-12-24 11:43 lowday-school).
 // Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys
 // that override chartPack (chart.<id>.title, why.<basis>) and star.say {name}{sign}{element},
 // zodiac.say {name}{animal}.
@@ -128,7 +130,8 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
 
   const face = bagFace(data?.day?.value);
   const answer = [drawn('school-bag', bagSvg(face, words[`bag.${face}`]))];
-  const said0 = own.upbeat && face === 'caution' ? '' : own.answer;
+  const careful = own.upbeat && face === 'caution';
+  const said0 = own.lowAnswer && (own.lowOpening || careful) ? own.lowAnswer : careful ? '' : own.answer;
   if (said0) answer.push(text(said0, 'school-big'));
   blocks.push({ k: 'answer', title: said0 ? words['answer.title'] : '', parts: answer });
 

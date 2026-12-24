@@ -3,6 +3,7 @@
 import { hashSeed, rng } from '../engine/seed.js';
 import { dayIndex } from '../engine/element.js';
 import { dayWording, friendScore, withWordings } from './friendTalk.js';
+import { RESULT_BASES } from './resultBasis.js';
 
 export const WANT = Object.freeze(['heart', 'quarrel', 'future']);
 export const OFTEN = Object.freeze(['yes', 'no', 'unsure']);
@@ -11,6 +12,7 @@ export const CARDS = Object.freeze([0, 1, 2, 8, 9, 11, 14]);
 /** Cards that start the talk; the others think first. */
 const GOES = Object.freeze([0, 1, 8]);
 const SETS = ['a', 'b'];
+const TONES = ['good', 'normal', 'caution'];
 /** Every ordered pair of different cards, as "mine-theirs". */
 export const PICKS = Object.freeze(CARDS.flatMap(me => CARDS.filter(you => you !== me).map(you => `${me}-${you}`)));
 export const cardsOf = pick => pick.split('-').map(Number);
@@ -28,12 +30,41 @@ const PACK_KEYS = [
   ...withWordings([...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait']),
   ...withWordings([...PAIRS.map(pair => `todo.${pair}`), 'todo.lowContact']),
   'head.answer', 'head.pair', 'head.score', 'head.todo', 'scoreNote', 'scoreSeed', 'fixed',
-  'feel.myEasy','pair.tag.goWait', 'why.first', 'why.same',
+  ...TONES.flatMap(a => TONES.flatMap(b => [`feel.${a}.${b}`, `feel.${a}.${b}.b`])),
+  ...PAIRS.map(pair => `pair.tag.${pair}`),
+  ...['saju', 'elements', 'numbers', 'monthYear'].flatMap(basis => [`why.${basis}.first`, `why.${basis}.from`]),
+  'why.zodiac', 'why.star', 'why.same', 'why.sameScore', 'wheels.line', 'need.both',
+  ...['differ', 'same'].flatMap(kind => [`numbers.${kind}.yeyo`, `numbers.${kind}.ieyo`]),
+  'star.differ', 'star.same', 'week.title',
+  ...['caution', 'good'].flatMap(kind => ['', '.among', '.today', '.today.among'].map(tail => `week.${kind}${tail}`)),
+  'stair.line.same', 'stair.down', 'stair.line.down',
 ];
 export const loverPackReady = pack => !!pack && PACK_KEYS.every(key => typeof pack[key] === 'string' && pack[key].trim());
 
 /** The two question sets take turns by day. */
 export const loverSet = when => SETS[Math.abs(dayIndex(when)) % SETS.length];
+
+/** The day's chart and its wording. Basis and turn follow the approved page (2026-12-24, items 27-34). */
+export function loverDay(when) {
+  const basis = RESULT_BASES[(((dayIndex(when) + 3) % 5) + 5) % 5]; // three steps after the today result
+  const turn = ((Math.floor((dayIndex(when) + 3) / 5) % 2) + 2) % 2;
+  // The arrows day takes the two forms of its reason in the other order. The sign day has one form each.
+  const why = basis === 'star' ? `why.${turn ? 'star' : 'zodiac'}`
+    : `why.${basis}.${(basis === 'monthYear') === (turn === 1) ? 'from' : 'first'}`;
+  return { basis, turn, why };
+}
+
+/** The one day of the next seven that stands out: the most worrying, else the most helpful; else null. */
+export function loverWeek(week = [], turn = 0) {
+  const values = week.map(day => day.value);
+  if (!values.length || !values.every(Number.isFinite)) return null;
+  const only = value => values.indexOf(value) === values.lastIndexOf(value);
+  const low = Math.min(...values), high = Math.max(...values);
+  const [kind, value] = low < 0 && only(low) ? ['caution', low] : high > 0 && only(high) ? ['good', high] : [null];
+  if (!kind) return null;
+  const at = values.indexOf(value);
+  return { key: `week.${kind}${at ? '' : '.today'}${turn ? '' : '.among'}`, day: Number(week[at].date.slice(8)) };
+}
 
 /** The face-down order for one pair and day. Its own seed name: no existing draw changes. */
 export function loverDeck(pairId, when) {
