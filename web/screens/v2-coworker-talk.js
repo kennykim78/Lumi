@@ -9,21 +9,17 @@ import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady, chartLines, pairFacts, heldElements } from '../coworkerTalk.js';
 import { t } from '../i18nClient.js';
+import { loadCoworkerTalkParts } from '../v2Pack.js';
 import { hasJongseong, resolveParticles } from '../../locale/ko/particles.js';
 import { Mascot } from '../ui/mascot.js';
 import { workResultCard, resultSection } from '../ui/workResultBlocks.js';
 import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
 import { CHART_STYLES, pairCharts } from '../ui/pairBasisCharts.js';
 
-let packPromise = null;
-/** Kept here, not in the shared pack loader, so nothing is requested while the flag is off. */
+/** The shared loader gives each file its time limit and reads a failed one again the next time. */
 export function loadCoworkerTalkPack() {
-  const load = name => fetch(new URL(`../../content/ko/_talk/${name}.json`, import.meta.url))
-    .then(res => res.ok ? res.json() : null).catch(() => null);
-  packPromise ||= Promise.all(['coworker-talk', 'friend-talk', 'friend-result'].map(load))
-    .then(([own, friend, result]) => own && { ...chartLines(friend, result), ...own })
-    .then(pack => { if (!pack) packPromise = null; return pack; });
-  return packPromise;
+  return loadCoworkerTalkParts()
+    .then(([own, friend, result]) => own && { ...chartLines(friend, result), ...own });
 }
 
 // The knots lift a little (base.css tool-lift), so the targets hardly move. Once mine is pressed only theirs lift; all stand still once tied.

@@ -514,13 +514,14 @@ test('friend result: a nameless elements day draws no chart, so it never says th
   const date = dayWith('elements', stays), first = RESULT()['why.first.elements'], same = RESULT()['why.same'];
   await env(); const them = t('v2steps.namePlaceholder');
   const nameless = await charts(date, { them });
-  const why = blockOf(nameless.body, 'why').textContent;
-  assert.ok(!why.includes(first), why);
-  assert.ok(!why.includes(t('v2talk.why')), why);
-  assert.ok(why.includes(same), why);
-  // Without a score there is no other reason left, so the block is not drawn at all.
-  const bare = await charts(date, { them, edit: p => { p.relation.natal.aToB = null; p.relation.natal.bToA = null; p.relation.directional = {}; p.relation.current = {}; } });
-  assert.ok(!walk(bare.card).some(n => n.getAttribute('data-friend-block') === 'why' && !n.textContent.trim()));
+  // No graph at all: neither reason is left, so the block is not drawn.
+  assert.deepEqual(nameless.drawn, []);
+  assert.equal(blockOf(nameless.body, 'why'), undefined);
+  // A nameless day that still draws a graph keeps the line about the score and the graph.
+  const other = await charts(dayWith('saju', stays), { them });
+  assert.ok(other.drawn.includes('chart-saju'), String(other.drawn));
+  const why = blockOf(other.body, 'why').textContent;
+  assert.ok(why.includes(same) && !why.includes(first), why);
 });
 
 // Mock 2026-12-23-2200_result-friend: cream-yellow result dice, a gap above the first message, flat zodiac circles.
