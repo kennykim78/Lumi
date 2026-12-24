@@ -119,6 +119,30 @@
           ""
         ]
       ]
+    },
+    "web/presentTalk.test.js": {
+      "before": "daba104a6a90fb6da8800b36dae1caa2420f0c9afe03f48b4435b9cfeac87496",
+      "after": "e41680efe11f1a37dd44ed03c1e7733c9af268987adc6d7987a42fa3440ecda6",
+      "reverse": [
+        [
+          "\ntest('a tone never moves a block; the to-do and the last line close the result', () => {\n  const blocks = ['answer', 'why', 'todo', 'word', 'use'].map(k => ({ k }));\n  assert.deepEqual(orderBlocks(blocks).map(block => block.k), ['answer', 'why', 'word', 'use', 'todo', 'last']);\n});\n",
+          "\ntest('tone changes the order, never the set of blocks', () => {\n  const blocks = ['answer', 'why', 'word', 'use', 'todo'].map(k => ({ k }));\n  const order = tone => orderBlocks(blocks, tone).map(block => block.k);\n  assert.deepEqual(order('gentle'), ['answer', 'why', 'word', 'use', 'todo', 'last']);\n  assert.deepEqual(order('honest'), ['answer', 'why', 'todo', 'word', 'use', 'last']);\n  assert.deepEqual(order('short'), ['answer', 'todo', 'last', 'why', 'word', 'use']);\n});\n"
+        ]
+      ]
+    },
+    "web/v2PresentTalk.test.js": {
+      "before": "ebdc99a4f3613461ff470b03f61a1b32cc28634f7e383b0885aad3feef9bf95c",
+      "after": "0c356338f56d4ad33ae59629de956f1381c8cf3a4c083cb28991052a699ab502",
+      "reverse": [
+        [
+          "\ntest('tone sits above the text it changes and changes the last line only', async () => {\n  await env(); const root = mount();\n",
+          "\ntest('tone sits above the text it changes and reorders it', async () => {\n  await env(); const root = mount();\n"
+        ],
+        [
+          "  assert.ok(ids.indexOf('tone-short') < ids.indexOf('answer'));\n  const before = blocks(root);\n  press(root, 'tone-short');\n  assert.equal(act(root, 'tone-short').getAttribute('aria-pressed'), 'true');\n  assert.deepEqual(blocks(root), before); assert.ok(words(root).includes(frame['tone.short.last']));\n});\n\n",
+          "  assert.ok(ids.indexOf('tone-short') < ids.indexOf('answer'));\n  press(root, 'tone-short');\n  assert.equal(act(root, 'tone-short').getAttribute('aria-pressed'), 'true');\n  assert.equal(blocks(root)[1], 'todo'); assert.ok(words(root).includes(frame['tone.short.last']));\n  });\n\n"
+        ]
+      ]
     }
   }
 }
