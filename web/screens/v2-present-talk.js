@@ -173,7 +173,8 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     day ??= workDay(person, when);
     const model = presentModel(answers, daily);
     const line = key => copy(presentKey(key, when));
-    const answer = face => line(face === 'caution' ? 'answer.care'
+    // The card also asks with a turn suffix ('caution.3').
+    const answer = face => line(face?.split('.')[0] === 'caution' ? 'answer.care'
       : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);
     // The head, the big answer and the unchanged line are sentences this chat already had.
     const words = (key, vars) => {
