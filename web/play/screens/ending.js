@@ -163,9 +163,13 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
   }
 
   /* ---- gathered page ---- */
+  // Frame s29: each face on the page sways 0.73 later than the one before (from 2.49, over 5 s).
+  let turn = 0;
+  const staggered = (name, width) => face(name, { width, delay: ((2.49 + turn++ * 0.73) % 5).toFixed(2) });
+
   const row = (seats, small, strong, note) => {
     const pic = el('span', seats.length > 1 ? 'pic pic--two' : 'pic');
-    for (const i of seats) add(pic, drawn('span', '', face(faceName(i), { width: seats.length > 1 ? 32 : 48 })));
+    for (const i of seats) add(pic, drawn('span', '', staggered(faceName(i), seats.length > 1 ? 32 : 48)));
     const words = add(el('span'), el('small', '', small), el('strong', '', strong));
     if (note) add(words, el('small', '', note));
     return add(el('li'), pic, words);
@@ -183,8 +187,8 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
   /* Frame 166, the row of the whole group: the heart and the cloud together, as the mockup draws them. */
   function groupRow() {
     const pic = drawn('span', 'pic', '<svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true">'
-      + `<g transform="translate(0 10) scale(.52)">${face('heart', { width: 54 })}</g>`
-      + `<g transform="translate(20 10) scale(.52)">${face('cloud', { width: 54 })}</g></svg>`);
+      + `<g transform="translate(0 10) scale(.52)">${staggered('heart', 54)}</g>`
+      + `<g transform="translate(20 10) scale(.52)">${staggered('cloud', 54)}</g></svg>`);
     return add(el('li'), pic, add(el('span'), el('small', '', t('group.all')), el('strong', '', t('role.mvp'))));
   }
 
@@ -276,11 +280,12 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     shell.show({
       title: t('sum.title'), tag: tag(), onBack: back,
       paint(body, foot) {
+        turn = 0;
         const sum = el('div', 'sum');
         const whos = el('div', 'whos');
         people.forEach((person, i) => {
           const node = button('', '', () => { if (i !== seat) showSum(i); });
-          node.innerHTML = face(faceName(i), { width: 36 });
+          node.innerHTML = staggered(faceName(i), 36);
           node.setAttribute('aria-pressed', String(i === seat));
           node.setAttribute('aria-label', t('whos', { name: person.name }));
           add(whos, add(node, el('span', '', person.name)));

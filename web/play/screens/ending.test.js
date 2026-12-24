@@ -215,6 +215,19 @@ test('gathered page: a face per player, the game part, the shared boxes and two 
   assert.deepEqual(s.ran, ['again', 'next']);
 });
 
+test('frame s29: every face on the gathered page sways on its own beat, 0.73 apart', () => {
+  const s = open(people(4));
+  s.tap('지우');
+  s.tap(NEXT); s.tap(NEXT); s.tap(NEXT);
+  s.tap(SUM);
+  const delays = () => [...s.dom().matchAll(/class="mv" style="--d:-([\d.]+)s"/g)].map(m => m[1]);
+  const seen = delays();
+  assert.ok(seen.length > 4, 'the chips and the row faces');
+  assert.deepEqual(seen, seen.map((_, i) => ((2.49 + i * 0.73) % 5).toFixed(2)));
+  s.cls('whos')[0].children[1].click();
+  assert.equal(delays()[0], '2.49', 'a repaint starts over');
+});
+
 /** The words of the rows a game's mark gives, painted on their own. */
 function painted(players, seat, mark) {
   const doc = fakeDoc(), shell = mountShell({ host: doc.createElement('div'), doc, backLabel: 'back' });
