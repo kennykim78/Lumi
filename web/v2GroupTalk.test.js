@@ -387,3 +387,19 @@ test('actual board passes its day, restores the board, and route cleanup stops a
   e.cleanups.forEach(fn => fn()); const snapshot = serialize(root); context.mock.timers.tick(70000);
   assert.deepEqual(serialize(root), snapshot);
 });
+
+// P4 sound page: every die that stops sounds, the group pair dice too.
+test('each pair die sounds and vibrates once when it stops, only with v2Sound on', async context => {
+  for (const sound of [true, false]) {
+    const root = await pairMount(); _setFlagsForTest({ v2GroupPair: true, v2Sound: sound });
+    const buzzes = [];
+    Object.defineProperty(globalThis.navigator, 'vibrate', { configurable: true, value: ms => buzzes.push(ms) });
+    mockPairClock(context); toPair(root, context);
+    action(root, 'pair-member-0').click(); action(root, 'pair-member-1').click(); action(root, 'pair-start').click();
+    action(root, 'pair-roll-0').click();
+    assert.equal(buzzes.length, sound ? 1 : 0, `sound ${sound}`);
+    action(root, 'pair-roll-1').click();
+    assert.equal(buzzes.length, sound ? 2 : 0, `sound ${sound}`);
+    delete globalThis.navigator.vibrate; context.mock.timers.reset();
+  }
+});
