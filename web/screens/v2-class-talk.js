@@ -10,12 +10,12 @@
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting } from '../dayGreeting.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
-import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { text, button, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';
 import { CARES, WAYS, PARTS, AUTO_PART, LEAVES, classPackReady } from '../classTalk.js';
 import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
 
 // Book of the mock. The middle tab and the cover stay light in the dark theme, so their words use a fixed ink.
-const STYLES = `${ART_ROCK}
+const STYLES = `${ART_ROCK}${ART_LIFT}
 @keyframes talk-leaf { from { transform:rotateY(0); } to { transform:rotateY(-180deg); } }
 @keyframes talk-under { from { background-size:0 2px; } }
 /* The served font's space is wider than the chat mock's. em must resolve on each element, hence *. The result mock has the served space. */
@@ -75,13 +75,13 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, sh
 
   /** The tabs, and under them the closed cover until a page is shown. */
   function book(onPick) {
-    const box = text('', 'talk-book art-rock', 'div'), tabs = text('', 'talk-book__tabs', 'div'), pages = text('', '', 'div');
+    const box = text('', 'talk-book', 'div'), tabs = text('', 'talk-book__tabs', 'div'), pages = text('', '', 'div');
     const buttons = PARTS.map(n => {
       const tab = button(copy(`part.${n}`), () => onPick(n), `part-${n}`, '');
       tab.setAttribute('aria-pressed', 'false'); tabs.appendChild(tab);
       return tab;
     });
-    pages.appendChild(text(copy('tool.cover'), 'talk-book__cover', 'div'));
+    pages.appendChild(text(copy('tool.cover'), 'talk-book__cover art-lift', 'div'));
     box.append(tabs, pages);
     const press = n => buttons.forEach((tab, i) => { tab.disabled = true; tab.setAttribute('aria-pressed', String(i === n)); });
     const show = page => { pages.textContent = ''; pages.appendChild(page); };

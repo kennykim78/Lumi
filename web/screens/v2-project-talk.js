@@ -12,12 +12,12 @@ import { dayGreeting } from '../dayGreeting.js';
 import { readAction } from '../actionStore.js';
 import { copyToClipboard } from '../ui/ActionMentCard.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
-import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
+import { text, button, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';
 import { STAGES, HARDS, LANES, AUTO_LANE, RUNGS, trace, boxKeys, projectPackReady } from '../projectTalk.js';
 import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js';
 
 // The yellow of the reached box and the sand of the cover are objects: light in the dark theme too.
-const STYLES = `${ART_ROCK}
+const STYLES = `${ART_ROCK}${ART_LIFT}
 @media (prefers-reduced-motion:no-preference) { [data-talk-play="project"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
 /* The served font's space is wider than the chat mock's. em must resolve on each element, hence *. The result mock has the served space. */
 [data-talk-play="project"], [data-talk-play="project"] * { word-spacing:-.054em; }
@@ -107,7 +107,7 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
     if (n !== null && still !== 'top') svg.appendChild(walked(way(points(n))));
     const mid = text('', 'talk-lad__mid', 'div'); mid.appendChild(svg);
     let cover = null;
-    if (n === null) { cover = text(copy('tool.cover'), 'talk-lad__hide art-rock', 'div'); mid.appendChild(cover); }
+    if (n === null) { cover = text(copy('tool.cover'), 'talk-lad__hide art-lift', 'div'); mid.appendChild(cover); }
     const bottom = text('', 'talk-lad__bot', 'div');
     const slots = jobs().map(job => { const slot = text(job, '', 'span'); bottom.appendChild(slot); return slot; });
     box.append(top, mid, bottom);
@@ -131,7 +131,7 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
       if (picked) return;
       picked = true; skip.remove();
       lad.starts.forEach((start, i) => { start.disabled = true; start.setAttribute('aria-pressed', String(i === n)); });
-      lad.cover.setAttribute('style', 'opacity:0');
+      lad.cover.classList?.remove?.('art-lift'); lad.cover.setAttribute('style', 'opacity:0');
       const { end } = trace(n), points = lad.points(n), path = walked(way(points));
       if (!quick && !calm()) {
         tip.textContent = copy('tool.walking', { n: n + 1 });
