@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { inspect, loadBaseline } from '../tools/copy-plain.mjs';
+import { inspect, loadBaseline, excused } from '../tools/copy-plain.mjs';
 import { WANT, OFTEN, CARDS, PICKS, loverPackReady, loverSet, loverDeck, autoPick, loverModel } from './loverTalk.js';
 
 const disk = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
@@ -20,12 +20,16 @@ test('the pack has every sentence the rules can ask for', () => {
 });
 
 test('every new sentence is classified and passes the plain copy rules', () => {
-  const { files, lexicon } = loadBaseline();
-  const kinds = files['content/ko/_talk/lover-talk.json'];
+  const { files, lexicon, exceptions } = loadBaseline();
+  const file = 'content/ko/_talk/lover-talk.json';
+  const kinds = files[file];
   for (const [key, sentence] of Object.entries(pack)) {
     const kind = kinds[`/${key}`];
     assert.ok(kind === 'sentence' || kind === 'label', `${key} is not classified`);
-    assert.deepEqual(inspect(sentence, kind, lexicon), [], key);
+    // Only these two drawn lines may use their exception: the recorded string, matched exactly.
+    const hits = inspect(sentence, kind, lexicon)
+      .filter(hit => !(['feel.myEasy', 'why.first'].includes(key) && excused(exceptions, file, `/${key}`, hit.rule, sentence)));
+    assert.deepEqual(hits, [], key);
   }
 });
 

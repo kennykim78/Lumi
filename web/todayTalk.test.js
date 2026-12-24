@@ -27,7 +27,15 @@ test('talk content keys and placeholders match in Korean and Vietnamese', () => 
   const vi = JSON.parse(readFileSync(new URL('../content/vi/_talk/today-talk.json',import.meta.url),'utf8'));
   // Day wordings are Korean only for now; Vietnamese shows the base sentence.
   // So are the approved-mock lines below; the screen skips them when the pack has none.
-  const bases = Object.keys(pack).filter(key => !/\.w[23]$|^(sizeSay|sizeEcho|sizeDay|auto|fold)\./.test(key));
+  // Known gap, as in tools/vi-content-parity.test.mjs: result chart lines added in ko only
+  // (Vietnam paused by Kenny 12/22). Exact keys; remove them on resume.
+  const KO_ONLY = ['chart.end.caution', 'chart.end.good', 'chart.numbers.mark', 'chart.numbers.title',
+    'chart.saju.branch', 'chart.saju.say', 'chart.saju.stem', 'chart.saju.title',
+    'chart.span.day', 'chart.span.month', 'chart.span.say', 'chart.span.title', 'chart.span.year',
+    'chart.star.air', 'chart.star.earth', 'chart.star.fire', 'chart.star.title', 'chart.star.water',
+    'chart.week.say', 'chart.week.title', 'noVerdict', 'why.saju'];
+  for (const key of KO_ONLY) assert.ok(key in pack && !(key in vi), `${key}: listed as ko only`);
+  const bases = Object.keys(pack).filter(key => !KO_ONLY.includes(key) && !/\.w[23]$|^(sizeSay|sizeEcho|sizeDay|auto|fold)\./.test(key));
   assert.deepEqual(bases.sort(),Object.keys(vi).filter(key => !/\.w[23]$/.test(key)).sort());
   for (const key of bases) {
     assert.deepEqual([...pack[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(), [...vi[key].matchAll(/\{\w+\}/g)].map(m=>m[0]).sort(),key);
