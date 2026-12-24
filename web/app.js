@@ -9742,6 +9742,8 @@ export async function boot() {
       window.history.replaceState({ ...window.history.state, lumiPlay: false }, '');
       window.history.back();
     }
+    // A reload on an intro card: the age is answered, so no intro follows; drop the entries held for its cards.
+    if (window.history.state?.lumiIntro) window.history.go(-window.history.state.lumiIntro);
     window.addEventListener('hashchange', () => { hasMovedInApp = true; });
     // Marked on the history entry itself, so it survives a reload of the birth form (read by renderBirthLater).
     window.addEventListener('hashchange', (e) => {
