@@ -8908,7 +8908,7 @@ function renderBirthGate() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('flow.birthGateTitle')));
   wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));
-  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));
+  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));
   enter.setAttribute('href', '#/settings');
   wrap.appendChild(enter);
   const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));
