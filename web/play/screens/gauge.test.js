@@ -11,6 +11,10 @@ import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 import { strictKeys } from '../../../tools/_strict-keys.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('frames 115, 117 and 118: the faces sway as everywhere else, no result hop', () => {
+  assert.doesNotMatch(read('../../../public/assets/play-gauge.css'), /\.mv[^{}]*\{[^}]*play-hop/);
+});
 const pack = JSON.parse(read('../../../content/ko/_play/gauge.json'));
 const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
 
@@ -236,6 +240,10 @@ test('a game of four: the main pin is not in the DOM before frame 112; hint, mov
   s.next();
   assert.equal(s.heading(), '마지막은 모두 두 배!');
   assert.match(s.body(), /민호 님 자리를 맞혀 보세요/);
+  const scores = s.cls('tally')[0].children.map(cell => Number(cell.all(n => n.tagName === 'b')[0].textContent));
+  assert.equal(scores.filter(n => n === Math.max(...scores)).length, 1, 'this game has one leader');
+  assert.deepEqual(s.cls('tally')[0].children.map(cell => cell.className === 'hot'),
+    scores.map(n => n === Math.max(...scores)), 'frame 115 marks the leader');
   s.tap('마지막 판을 할게요!');
   middleTurn(s, '민호');
 
@@ -397,6 +405,13 @@ test('long nicknames: the score bars cut with an ellipsis', () => {
   assert.match(read('./gauge.js'), /'bars gg-bars'/);
   const css = read('../../../public/assets/play-gauge.css');
   assert.match(css, /\.gg-bars b \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
+});
+
+test('frames 108-113: the two ends are 15px pills, 14px only inside a result box', () => {
+  const css = read('../../../public/assets/play-gauge.css');
+  assert.match(css, /\.play-root \.ends \{[^}]*font-size: 15px/);
+  assert.match(css, /\.play-root \.ends b \{[^}]*border-radius: 999px/);
+  assert.match(css, /\.play-root \.box \.ends \{[^}]*font-size: 14px/);
 });
 
 test('a tie for closest: the summary names the same player as the compatibility', () => {

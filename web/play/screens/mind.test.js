@@ -361,6 +361,15 @@ test('the icons of the rules sheet nudge one after another, as in the mockup', (
   for (const [row, delay] of [[2, '1s'], [3, '2s']]) assert.ok(css.includes(`.how li:nth-child(${row}) svg { animation-delay: ${delay}; }`));
 });
 
+test('frame 152: the answer picture is 140px', () => {
+  const css = read('../../../public/assets/play-mind.css');
+  assert.ok(css.includes('.play-root .mind .m-pic > svg { width: 140px; height: 140px; }'));
+});
+
+test('frame 152: the first reveal sways, it does not hop', () => {
+  assert.doesNotMatch(read('./mind.js'), /m-hop/);
+});
+
 test('240px and large text: the score bar gets a line of its own and the last badge stays inside', () => {
   const css = read('../../../public/assets/play-mind.css');
   assert.ok(css.includes('.play-root .mind .tally > span:last-child em { right: 0; }'));

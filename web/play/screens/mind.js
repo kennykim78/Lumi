@@ -370,7 +370,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
         const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
         // frame 152: the picture of the answer, large; a question without pictures keeps the face
         const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];
-        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),
+        add(body, picture ? drawn('div', 'art m-pic', picture) : big(turn.main, ''),
           head(said, t('answer.sub', { name: name(turn.main) })));
         add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));
         // nobody answered (two players): no right or wrong page, straight to what comes next

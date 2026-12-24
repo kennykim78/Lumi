@@ -9,8 +9,9 @@
 .play-root .gauge-game .sheet li > span:first-child { flex: none; }
 
 /* The two ends and the scale (frames 108-116, 118). Long pairs wrap. */
-.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 14px; }
-.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+.play-root .ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: -4px; font-size: 15px; }
+.play-root .box .ends { font-size: 14px; }
+.play-root .ends b { min-width: 0; max-width: 100%; padding: 4px 14px; border-radius: 999px; background: var(--b-c); color: var(--b-i); font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
 .play-root .ends b + b { margin-left: auto; background: var(--a-c); color: var(--a-i); text-align: right; }
 .play-root .art > svg[role="img"] { max-width: 100%; height: auto; }
 .play-root .slide { animation: play-gauge-slide 1.6s ease-in-out infinite; }
@@ -85,13 +86,12 @@
 @keyframes play-gauge-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }
 @keyframes play-gauge-grow { from { transform: scaleX(0); } }
 
-/* Every picture reacts to its moment: peek on private turns, closed eyes when lost, a hop on results. */
+/* Every picture reacts to its moment: peek on private turns, closed eyes when lost. Result faces only sway (frames 115, 117, 118). */
 .play-root .gg-peek .eye { animation: play-look 3s ease-in-out infinite; }
 .play-root .gg-shut .eye { animation: play-gauge-shut 2.8s ease-in-out infinite; }
 .play-root .gg-how svg, .play-root .gg-two svg { animation: play-nudge 6s ease-in-out infinite; }
 .play-root .gg-two > :disabled svg { animation: none; }
 .play-root .gg-clue svg { animation: play-rockabit 2.6s ease-in-out infinite; }
-.play-root .gg-tally .hot svg .mv, .play-root .gg-pair .mv, .play-root .gg-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
 @keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }
 
 /* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
