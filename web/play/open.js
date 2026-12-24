@@ -81,16 +81,17 @@ export function playEntry({ slot, room, flags, onInvite }) {
     button.hidden = players().length < MIN_PLAYERS;
   }
 
-  /* The game board asks only once, so a failed load is asked for again here. One chain per button. */
+  /* The game board asks only once and reads the room no more, so a failed load is asked for again here,
+   * at the last interval until it loads or the button is gone. One chain per button. */
   function retry(button) {
     const chain = retrying.get(button) ?? { at: 0, waiting: false };
     retrying.set(button, chain);
-    if (chain.waiting || chain.at >= WORDS_RETRY_MS.length) return;
+    if (chain.waiting) return;
     chain.waiting = true;
     setTimeout(() => {
       chain.waiting = false;
       if (!disposed && button.isConnected) entry(button);
-    }, WORDS_RETRY_MS[chain.at++]);
+    }, WORDS_RETRY_MS[Math.min(chain.at++, WORDS_RETRY_MS.length - 1)]);
   }
 
   /** @param {HTMLElement[]} cover nodes hidden while the play is up */

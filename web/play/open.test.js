@@ -1012,6 +1012,29 @@ test('flag on: the play module that failed to load once is loaded on a later pol
   assert.deepEqual(s.errors, []);
 });
 
+test('flag on: the board entry whose words failed every retry still shows once they load', { skip }, async t => {
+  let block = true;
+  const s = await host(t, true, async page => {
+    await page.clock.install();
+    await page.route(url => url.pathname.endsWith('/_play/lobby.json'), route => (block ? route.abort() : route.continue()));
+  });
+  const { page } = s;
+  await s.join('1995-03-15', '서연');
+  await s.join('1990-08-21', '민호');
+  const pass = async times => { for (let i = 0; i < times; i++) { await page.clock.runFor(2000); await page.waitForTimeout(60); } };
+  await s.roster(3);
+  await page.click('[data-act="openBoard"]');
+  const entry = page.locator('[data-role="playEntry"]');
+  for (let i = 0; i < 20 && !await entry.count(); i++) await pass(1);
+  await pass(20); // well past the three retries (2, 6 and 18 s)
+  assert.equal(await entry.evaluate(node => node.hidden), true);
+  block = false;
+  await pass(12); // no room update reaches the board: only the button's own slow retry
+  assert.equal(await entry.evaluate(node => node.hidden), false);
+  assert.ok((await entry.textContent()).trim());
+  assert.deepEqual(s.errors, []);
+});
+
 /** From now on every look at the room answers that it has expired. */
 const expireRoom = page => page.route(url => url.pathname.endsWith('.php') && url.searchParams.get('action') === 'get',
   route => route.fulfill({ status: 410, contentType: 'application/json', body: '{"error":"room_expired"}' }));
