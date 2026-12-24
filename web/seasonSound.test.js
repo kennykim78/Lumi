@@ -1,7 +1,7 @@
 // Season day tools (date rule) and the sound/vibration setting.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seasonToolFor } from './seasonTool.js';
+import { seasonToolFor, seasonScene } from './seasonTool.js';
 import { isSoundOn, setSoundOn, clearSettings } from './settingsStore.js';
 import { buzz, effect, unlockSound, SOUND_HZ } from './sound.js';
 import { flag } from './flags.js';
@@ -48,4 +48,14 @@ test('the settings row is drawn only when the caller passes a value (flag on)', 
   assert.doesNotMatch(settingsHtml({}), /toggle-sound/);
   assert.match(settingsHtml({ soundOn: true }), /data-act="toggle-sound"[^>]* checked>/);
   assert.doesNotMatch(settingsHtml({ soundOn: false }), /data-act="toggle-sound"[^>]* checked>/);
+});
+
+// The approved page shows the spoon and the jumping rice balls only: no splash drops.
+test('the porridge bowl draws no splash drops', t => {
+  const before = globalThis.document;
+  globalThis.document = { createElement: () => ({ appendChild() {} }) };
+  t.after(() => { globalThis.document = before; });
+  const box = seasonScene('bowl');
+  assert.match(box.innerHTML, /class="jump j1"/);
+  assert.doesNotMatch(box.innerHTML, /class="drop"/);
 });

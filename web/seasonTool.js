@@ -27,9 +27,7 @@ const ring = (deg, inner, cls) => `<g transform="rotate(${deg})">${place(40, 0, 
 
 function bowl() {
   const spoon = '<path d="M0 0L16-82" stroke="var(--color-accent-warm)" stroke-width="7" stroke-linecap="round"/><ellipse rx="11" ry="6" fill="var(--color-accent-warm)"/>';
-  const jumps = [[-14, 1], [4, 2], [18, 3]].map(([x, n]) => place(100 + x, 88, `<g class="jump j${n}" style="--x:${x}px">${EGG}</g>`)
-    + [[-16, -20], [-6, -30], [8, -28], [17, -18]].map(([dx, dy]) => place(100 + x * 2.6, 88,
-      `<circle class="drop" r="3" fill="var(--mascot-heart-ink)" style="--x:${dx}px;--y:${dy}px;animation-delay:${(2.14 + n * 0.28).toFixed(2)}s"/>`)).join('')).join('');
+  const jumps = [[-14, 1], [4, 2], [18, 3]].map(([x, n]) => place(100 + x, 88, `<g class="jump j${n}" style="--x:${x}px">${EGG}</g>`)).join('');
   const steam = [70, 100, 130].map(x => `<path d="M${x} 66q-9-9 0-18t0-18"/>`).join('');
   return '<svg viewBox="0 0 200 150" aria-hidden="true"><g class="bowl">'
     + '<path d="M80 136h40v10H80z" fill="var(--v2-accent-soft)" stroke="var(--v2-accent-line-active)" stroke-width="2"/>'
@@ -76,7 +74,7 @@ const STYLES = `
 .season-scene .steam path:nth-child(2) { animation-delay:-.8s; }
 .season-scene .steam path:nth-child(3) { animation-delay:-1.6s; }
 .season-scene .spoon { transform:translateY(-150px); }
-.season-scene .jump, .season-scene .drop { opacity:0; }
+.season-scene .jump { opacity:0; }
 .season-scene[data-phase="go"] .orbit, .season-scene[data-phase="go"] .back { animation-duration:.8s; }
 .season-scene[data-phase="go"] .bowl { animation:season-stir .4s ease-in-out 5,season-land .28s ease-out 2.42s 3; }
 .season-scene[data-phase="go"] .steam path { animation-duration:1s; }
@@ -85,7 +83,6 @@ const STYLES = `
 .season-scene[data-phase="go"] .j1 { animation-delay:1.7s; }
 .season-scene[data-phase="go"] .j2 { animation-delay:1.98s; }
 .season-scene[data-phase="go"] .j3 { animation-delay:2.26s; }
-.season-scene[data-phase="go"] .drop { animation:season-drop .5s ease-out; }
 @keyframes season-turn { to { transform:rotate(360deg); } }
 @keyframes season-bob { from { transform:translateY(-1.5px); } to { transform:translateY(2.5px); } }
 @keyframes season-sway { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(2deg); } }
@@ -94,7 +91,6 @@ const STYLES = `
 @keyframes season-steam { 0% { opacity:0; transform:translateY(16px); } 30% { opacity:.75; } 100% { opacity:0; transform:translateY(-34px); } }
 @keyframes season-spoon { 0% { transform:translateY(-150px); } 16%,82% { transform:translateY(0); } 100% { transform:translateY(-150px); } }
 @keyframes season-jump { 0% { opacity:1; transform:translate(0,0) scale(1); animation-timing-function:cubic-bezier(.2,.7,.4,1); } 45% { transform:translate(var(--x),-72px) scale(1.5,1.6); animation-timing-function:cubic-bezier(.6,0,.8,.4); } 96% { opacity:1; transform:translate(calc(var(--x)*1.6),0) scale(1); } 100% { opacity:0; transform:translate(calc(var(--x)*1.6),2px) scale(1); } }
-@keyframes season-drop { 0% { opacity:1; transform:translate(0,0); } 50% { opacity:1; transform:translate(var(--x),var(--y)); } 100% { opacity:0; transform:translate(calc(var(--x)*1.7),4px); } }
 .season-scene .rise { transform:translate(100px,118px); }
 .season-scene .rock { animation:season-peek 2.2s ease-in-out infinite; }
 .season-scene .rays { transform:scale(0); }
