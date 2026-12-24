@@ -2,6 +2,7 @@ import { flag, v2ArtImage } from './flags.js';
 import { t } from './i18nClient.js';
 import { MAJOR_IDS } from '../engine/tarot2/ontology.js';
 import { CARD_COPY_KEYS } from './rc41CopyKeys.js';
+import { SOUND_HZ, effect, unlockSound } from './sound.js';
 
 const POSITION_KEY_MAP = Object.freeze({
   now: 'v2steps.rc41.position.now', move: 'v2steps.rc41.position.move', next: 'v2steps.rc41.position.next',
@@ -133,6 +134,7 @@ function tapView(c, keys, index, { animate, onNext, onReady, tap: { say, copy, p
     flip.addEventListener('click',()=>{
       if(opened)return;
       open(); flip.setAttribute('data-turned','true'); root.setAttribute('aria-busy','true');
+      unlockSound(); effect(SOUND_HZ.card);
       setTimeout(()=>tell(true),globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 180 : 700);
     });
   }else{open(); tell();}
@@ -172,11 +174,12 @@ export function readingView(cards, index, options) {
     queueMicrotask(()=>{ if(title.getBoundingClientRect?.().top<0 && globalThis.document?.activeElement===title)title.scrollIntoView?.({block:'start'}); });
     const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     root.setAttribute('aria-busy','true'); stage.setAttribute('data-phase','tension');
+    unlockSound();
     setTimeout(()=>stage.setAttribute('data-phase','turn'),600);
-    if(!reduced)setTimeout(()=>{back.hidden=true; image.hidden=false;},800);
+    if(!reduced)setTimeout(()=>{back.hidden=true; image.hidden=false; effect(SOUND_HZ.card);},800);
     setTimeout(()=>{
       stage.setAttribute('data-phase','settle');
-      if(reduced){ image.hidden=false; setTimeout(()=>{back.hidden=true;},180); }
+      if(reduced){ image.hidden=false; effect(SOUND_HZ.card); setTimeout(()=>{back.hidden=true;},180); }
     },1000);
     sections.forEach((section,i)=>setTimeout(()=>{section.hidden=false;},1500+[0,400,900,1400][i]));
     setTimeout(()=>{root.setAttribute('aria-busy','false'); next.disabled=false; onReady();},2900);

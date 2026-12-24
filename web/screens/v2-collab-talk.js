@@ -4,6 +4,7 @@
 // mountCollabTalk({ body, person, when, daily, pack, frame, onBack }) -> root | null
 //   pack = content/ko/_talk/collab-talk.json · frame = content/ko/_talk/frame-talk.json
 import { mountTalk } from '../talkFrame.js';
+import { SOUND_HZ, effect, unlockSound } from '../sound.js';
 import { readAction } from '../actionStore.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
@@ -97,12 +98,13 @@ export function mountCollabTalk({ body, person = {}, when, daily, pack, frame, o
 
     async function throwDice() {
       if (busy) return;
-      busy = true; roll.disabled = true; skip.remove(); tip.textContent = copy('tool.rolling');
+      busy = true; roll.disabled = true; unlockSound(); skip.remove(); tip.textContent = copy('tool.rolling');
       if (!calm()) {
         thrown.forEach((die, i) => { die.parentNode.className = ''; die.setAttribute('style', `--d:${i * 140}ms`); die.setAttribute('data-rolling', ''); });
         for (let k = 0; k < 8; k++) { await wait(110); thrown.forEach((die, i) => pips(die, (k * (i ? 5 : 7) + i * 2 + 1) % 6)); }
       }
       thrown.forEach((die, i) => pips(die, dice[i]));
+      if (stage.isConnected !== false) effect(SOUND_HZ.die);
       await wait(620); choose();
     }
     function choose() {
