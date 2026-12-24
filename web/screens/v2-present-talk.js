@@ -2,7 +2,8 @@
 // company card of the 2026-12-24 00:40 mock, tab 발표 (ui/workResultBlocks.js).
 import { buzz } from '../sound.js';
 import { mountTalk } from '../talkFrame.js';
-import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';
+import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks, SLIP_TAGS } from '../presentTalk.js';
+import { todoSide } from '../todayTalk.js';
 import { text, button, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { workDay, workResultCard, resultSection } from '../ui/workResultBlocks.js';
@@ -188,7 +189,8 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
     const noFace = day ? null : resultSection(copy('head.answer'), [text(answer(null))]);
     noFace?.setAttribute('data-talk-block', 'answer');
     const prep = preparation(n, answers.when === 'soon');
-    const card = workResultCard({ say: words, day, art: styledArt(n), topic: noFace || prep,
+    // The slip's tag decides which side the chart sentences say first.
+    const card = workResultCard({ say: words, day, side: todoSide(SLIP_TAGS[n]), art: styledArt(n), topic: noFace || prep,
       todo: { title: copy('head.todo'), tag: say(`tag.${todo}`), job: copy(todo) },
       fold: { title: copy('head.use'), lines: [copy(`slip.${n}.${model.use}`)] } });
     const block = name => [...card.children].find(node => node.getAttribute('data-talk-block') === name);

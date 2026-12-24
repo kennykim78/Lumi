@@ -135,7 +135,7 @@ export function resultSection(title, parts, cls = '') {
 }
 
 /** say(key, vars) -> the pack sentence or null. */
-function chart(id, data, say) {
+function chart(id, data, say, side) {
   const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };
   const title = say(`chart.${id === 'monthYear' ? 'span' : id}.title`);
   if (!title) return null;
@@ -179,9 +179,10 @@ function chart(id, data, say) {
   if (written) lines = dayLines(id, data, say, unknown);
   else {
     // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.
-    const known = chartSentence(id, data);
+    const known = chartSentence(id, data, side);
     lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)
-      : known && say(known.key, known.values)];
+      // `.help` and `.care` are the other order of a pack's plain line; without one the plain line already reads that way.
+      : known && (say(side === 'help' ? `${known.key}.help` : known.key, known.values) ?? say(known.key.replace(/\.care$/, ''), known.values))];
   }
   const section = resultSection(title, [figure, ...lines.map(line => paragraph(line))]);
   section?.setAttribute('data-chart', id);
@@ -196,8 +197,9 @@ function chart(id, data, say) {
  * @param {Node|null} o.topic  the screen's own block (check list, five cells)
  * @param {{title:string|null, tag:string|null, job:string|null}} o.todo
  * @param {{title:string|null, lines:Array<string|null>}} o.fold
+ * @param {'help'|'care'} [o.side] which side the chart sentences say first
  */
-export function workResultCard({ say, day, art, topic, todo, fold, whyFirst = day?.basis === 'saju' }) {
+export function workResultCard({ say, day, art, topic, todo, fold, side, whyFirst = day?.basis === 'saju' }) {
   const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');
   const style = document.createElement('style'); style.textContent = STYLES;
   for (const node of [style, art]) node.setAttribute('data-talk-fixed', '');
@@ -212,7 +214,7 @@ export function workResultCard({ say, day, art, topic, todo, fold, whyFirst = da
     if (answer && head) scene.appendChild(add(box(''), text(head, '', 'small'), text(answer, '', 'h3')));
     card.appendChild(scene);
   }
-  if (day) add(card, chart(day.basis, day, say), chart('week', day, say));
+  if (day) add(card, chart(day.basis, day, say, side), chart('week', day, say, side));
   add(card, topic);
   const why = box('talk-res__why'); why.setAttribute('data-talk-block', 'why');
   const basisWhy = day ? say(`day.why.${day.basis}.${dayTurn(day.when).alt}`) : null;
