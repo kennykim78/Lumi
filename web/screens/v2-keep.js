@@ -15,7 +15,7 @@ import { cardNameKey } from '../v2StepKeys.js';
 import { selfStamp } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
 import { copyToClipboard } from '../ui/ActionMentCard.js';
-import { readKeepCards, readKeepWeek, recordTodayState, markKeepShown, keepOn } from '../keepStore.js';
+import { readKeepCards, readKeepWeek, recordTodayState, markKeepShown, keepOn, isKeptOnDevice } from '../keepStore.js';
 import { ensureV2Styles } from './v2-skeleton-bits.js';
 import { KEEP_CARDS_HASH, KEEP_SEND_HASH, KEEP_WEEK_HASH } from './v2-door.js';
 
@@ -213,7 +213,8 @@ export function keepResultNodes(when, self) {
   const cards = state.picks?.cards || [];
   const kept = readKeepCards();
   const added = cards.filter(id => kept[id]?.first === when).length;
-  const line = cards.length ? node('p', 'v2-talk__fine') : null;
+  // No "added"/"already there" line for a card the device did not store.
+  const line = cards.length && isKeptOnDevice(cards) ? node('p', 'v2-talk__fine') : null;
   line?.setAttribute('data-role', 'keep-line');
   const open = press('', 'btn btn--line', go(CARDS_HASH));
   open.setAttribute('data-role', 'keep-open');

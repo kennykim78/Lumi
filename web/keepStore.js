@@ -111,6 +111,14 @@ export function recordTodayState(when, state, self) {
 /** The collection: card id to { first, last, count }. */
 export function readKeepCards() { return read(CARDS_KEY); }
 
+/** True only when the device itself holds every one of these cards (memory does not count). */
+export function isKeptOnDevice(ids) {
+  try {
+    const stored = JSON.parse(safeStorage().getItem(CARDS_KEY));
+    return ids.every(id => !!stored[id]);
+  } catch { return false; }
+}
+
 /** The 7-day window ending on `when`: date to { topics, cards }. */
 export function readKeepWeek(when, self) { return currentWeek(when, self).days; }
 

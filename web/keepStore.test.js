@@ -92,6 +92,30 @@ test('the today action store feeds the record only while the flag is on', () => 
   assert.deepEqual(readKeepWeek('2026-12-24', me)['2026-12-24'], { topics: ['rest', 'work'], cards });
 });
 
+test('the end line does not call a card collected when the device did not store it', () => {
+  _setFlagsForTest({ v2Keep: true });
+  const el = () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {} });
+  const set = globalThis.localStorage.setItem;
+  const realFetch = globalThis.fetch;
+  globalThis.document = { createElement: el };
+  globalThis.fetch = async () => ({ ok: false, status: 404 });
+  const roles = () => keepResultNodes('2026-12-25', me).map(n => n.attrs['data-role']);
+  try {
+    setPicksOnce('today', '2026-12-25', { spread: 'today-3', cards }, null, me);
+    assert.deepEqual(roles(), ['keep-line', 'keep-open']);
+    globalThis.localStorage.setItem = () => { throw new Error('full'); };
+    // Stored earlier: only the new count fails to save, the cards are still on the device.
+    assert.deepEqual(roles(), ['keep-line', 'keep-open']);
+    data.delete('lumi:keep:cards');
+    clearKeep();
+    assert.deepEqual(roles(), ['keep-open']);
+  } finally {
+    globalThis.localStorage.setItem = set;
+    globalThis.fetch = realFetch;
+    delete globalThis.document;
+  }
+});
+
 test('the sentence over the grid follows the mock', () => {
   const raw = JSON.parse(readFileSync(new URL('../content/ko/_talk/keep.json', import.meta.url), 'utf8'));
   const pack = strictKeys(raw, Object.keys(raw), 'keepStore: keep.ko');
