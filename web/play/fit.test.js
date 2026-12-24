@@ -183,8 +183,10 @@ for (const size of SIZES.filter(s => only('PLAY_FIT_SIZES', s.id))) {
       // A card that is read by holding it also opens for 5 seconds with a press.
       const open = buttons.find(b => b.textContent.includes('5초만'));
       if (!main && open) { open.click(); return { wait: 6000 }; }
+      // In a mafia revote the holder's own tile is refused (frame 53: it only says so): then take the other one.
+      const refused = root.textContent.includes('나를 고를 수는 없어요');
       const given = root.querySelector('.deck button:enabled, .last button:enabled, .lr button:enabled')
-        ?? [...root.querySelectorAll('.two .tile:enabled')].at(-1);
+        ?? [...root.querySelectorAll('.two .tile:enabled')].at(refused ? 0 : -1);
       // Some names may not be picked: take a different one each time.
       const choices = [...root.querySelectorAll('.body button:enabled')].filter(b => b.getAttribute('aria-pressed') !== 'true');
       (main ?? given ?? choices[turn % Math.max(choices.length, 1)] ?? root.querySelector('.foot button:enabled'))?.click();
