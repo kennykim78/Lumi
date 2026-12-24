@@ -303,7 +303,9 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
       const color = words.colors.find(item => item.el === picks.color);
       if (!color) return null;
       const seen = word(color);
-      const values = { name: color.name, topic: j('topic', color.name), object: j('object', color.name),
+      const topic = j('topic', color.name);
+      // named and color hold the name with its particle, so the long sentences stay short in the pack.
+      const values = { name: color.name, topic, named: color.name + topic, color: color.name + j('object', color.name),
         element: words.elements[color.el], day: words.elements[todayElement] };
       return {
         keep: [swatch(color)], keepText: fill(words.keep, values),

@@ -11332,6 +11332,8 @@
       "/same": "sentence",
       "/josa/topic/0": "label",
       "/josa/topic/1": "label",
+      "/josa/subject/0": "label",
+      "/josa/subject/1": "label",
       "/josa/object/0": "label",
       "/josa/object/1": "label",
       "/josa/copula/0": "sentence",

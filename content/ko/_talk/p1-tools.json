@@ -111,9 +111,9 @@
     "keep": "고른 색은 {name}",
     "reasonTitle": "고른 색과 오늘",
     "same": "{name}{topic} {element}의 색이에요. 오늘은 {day}의 날이라 고른 색과 잘 맞아요.",
-    "differ": "{name}{topic} {element}의 색이고, 오늘은 {day}의 날이에요. 서로 다르지만 나쁘다는 뜻은 아니에요.",
+    "differ": "{named} {element}의 색이고, 오늘은 {day}의 날이에요. 서로 다르지만 나쁘다는 뜻은 아니에요.",
     "tag": "이어 가기",
-    "why": "{name}{object} 고르셔서 이 낱말을, 기분을 알려 주셔서 이 말투로 보여 드렸어요.",
+    "why": "{color} 고르셔서 이 낱말을, 기분을 알려 주셔서 이 말투로 보여 드렸어요.",
     "elements": {
       "wood": "나무",
       "fire": "불",
