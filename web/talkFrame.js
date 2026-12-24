@@ -9,7 +9,7 @@
 //     tool:{ values, question, auto(), mount(parent, onPick), picked(pick), art(pick) },   pick is fixed for the day
 //     headless (the screen already shows back, title and tag) · onBack (the frame draws the back button)
 //     result?(answers, pick) -> { why, fixed, blocks:[{ k, title, parts:[string|Node] }] } | { node, controls? } }
-//   controls: a whole result also gets the tone choice and "read again". Children of node: data-talk-fixed stays
+//   controls: a whole result also gets the tone choice and "read again" (not with play.reread false). Children of node: data-talk-fixed stays
 //   on top, data-talk-block 'fold' stays at the bottom; a tone changes the last line only.
 //   Without result() the chat ends at the finished tool: no "see now" and no "meaning" button.
 //   Block k: 'answer' first, 'todo' after the others. Unanswered = undefined or null.
@@ -53,6 +53,7 @@ export function restoreTalkState(saved, play) {
   const pick = play.tool.values.includes(s.pick) ? s.pick : null;
   const at = Number.isInteger(s.at) ? Math.max(0, Math.min(play.steps.length, s.at)) : 0;
   let view = ['chat', 'result', 'again'].includes(s.view) ? s.view : 'chat';
+  if (view === 'again' && play.reread === false) view = 'result';
   if (pick === null) view = 'chat';
   const state = { at, answers, pick, view, will: s.will === true };
   // Where "see now" was pressed after the last question: before the tool stopped, or after it.
@@ -265,7 +266,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     if (model.node) {
       if (!model.controls) { act.appendChild(model.node); return; }
       toneChoice(arrange(model.node), model.node);
-      act.append(model.node, readAgain());
+      act.append(model.node, ...(play.reread === false ? [] : [readAgain()]));
       return;
     }
     const blocks = text('', 'talk__act', 'div');

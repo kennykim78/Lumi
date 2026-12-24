@@ -1,9 +1,10 @@
 // 12/24 lane A 8c9ced28 (today result as drawn, company talk last line) and lane C 6f9d0bb4 (class texts, greetings).
-// Newest layer: reversed before 0566 and every older ledger, so their digests stay unchanged.
+// Reversed after 0568 and before 0566 and every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforeFocusClock } from './0568-focus-clock.mjs';
 
 export const resultClassHash = source => createHash('sha256').update(source).digest('hex');
 export const resultClassLayer = JSON.parse(readFileSync(new URL('./fixtures/0567-result-class.json', import.meta.url), 'utf8'));
@@ -24,11 +25,12 @@ function reverseTree(value, now, old) {
 }
 
 export function beforeResultClass(file, source) {
+  source = beforeFocusClock(file, source); // 0568 (newer layer) is reversed first.
   const row = resultClassLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforeFocusClock(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (resultClassHash(current) !== row.after) return source;
     return reverseTree(source, JSON.parse(current), JSON.parse(beforeResultClass(file, current)));
   }

@@ -28,6 +28,8 @@ function storage() {
 async function env(locale = 'ko', blocked = false) {
   installEnv();
   globalThis.localStorage = blocked ? { setItem() { throw Error('blocked'); } } : storage();
+  // These contracts use the die of the sample day; the P1 day tools would bring the coins on that date.
+  if (!blocked) localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2P1Tools: false }));
   actions._resetMemory(); _resetV2Cache();
   await initI18n(locale);
 }

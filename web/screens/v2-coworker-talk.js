@@ -327,6 +327,8 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
   const play = {
     id: 'coworker', title: copy('title'), tag: copy('tag'), asked: copy('asked'), skipReply: '', worry: 'diff',
     headless: pairId !== null,
+    // Kenny 12/24 20:10: no "read again" here, because the slider does not change this result.
+    reread: false,
     steps: [
       { id: 'rel', kind: 'row', question: copy('question.rel'),
         options: RELS.map(value => ({ value, label: copy(`rel.${value}.label`) })),
