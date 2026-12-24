@@ -250,36 +250,6 @@
         ]
       ]
     },
-    "public/index.html": {
-      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
-      "after": "696579c33e90c1598abb726ada73be0f5c00244480792b789379740547f980a2",
-      "reverse": [
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/groupEntryOrder.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/template.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/groupEntryOrder.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/template.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
-        ]
-      ]
-    },
     "tools/round-walk.mjs": {
       "before": "d5c2eaac79a66f5f3006acc7873415dc914ffe3b12b434ddea2db68a407c56ba",
       "after": "595841935c06c7524647354a54eb7b907a6c002fe49d48a5794fd870875ac4eb",
@@ -983,6 +953,32 @@
         [
           "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
           "    },\n    \"content/ko/_talk/work-days.json\": {\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
+      "after": "929229670e67f2ce71fb00756d4e73227fd7fffe6c791041312c6bf3a6fec05f",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
         ]
       ]
     }

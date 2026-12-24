@@ -19,7 +19,9 @@ const MIME = {
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
 };
 
-const SEED = { 'lumi:anonId': 'anon_fixed_work', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17' };
+const SEED = { 'lumi:anonId': 'anon_fixed_work', 'lumi:ageConfirmed': '1', 'lumi:selfBirth': '1990-05-17',
+  // These drawers open a chat first when on; this test covers the result page itself.
+  'lumi:flagOverrides': JSON.stringify({ v2CollabTalk: false, v2DecideTalk: false, v2FocusTalk: false }) };
 
 function serve() {
   const server = createServer(async (req, res) => {
