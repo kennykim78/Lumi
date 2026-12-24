@@ -92,7 +92,7 @@ test('given sentences are drawn in the mock order, one to-do before the fold', a
     answer: 'A', page: { title: 'P', parts: [new Node('div')] }, unchanged: 'U',
     todo: { title: 'T', tag: 'G', job: 'J' }, method: { title: 'M', lines: ['L1', undefined, 'L2'] },
   };
-  const model = schoolResult({ person, when, words: { ...words, 'why.star': 'W', 'zodiac.say': '{name} {animal}' }, chartPack, own });
+  const model = schoolResult({ person, when, words: { ...words, 'why.star.0': 'W', 'zodiac.say': '{name} {animal}' }, chartPack, own });
   assert.deepEqual(orderBlocks(model.blocks, 'gentle').map(row => row.k), ['answer', 'basis', 'week', 'page', 'why', 'todo', 'last']);
   assert.equal(block(model, 'answer').title, read(words)['answer.title']);
   assert.ok(said(block(model, 'week')).includes('민지 용'));
@@ -101,6 +101,24 @@ test('given sentences are drawn in the mock order, one to-do before the fold', a
   assert.equal(todo.className, 'school-todo');
   assert.equal(fold.tag, 'details');
   assert.deepEqual(walk(fold).map(node => node._text).filter(Boolean), ['나머지 풀이 펼쳐 보기', 'M', 'L1', 'L2']);
+});
+
+// Approved page 2026-12-24 class-days, sections 2 and 4-6: the ten days from 12/25 in order.
+test('every basis day says why, two wordings turning every ten days', async () => {
+  await env();
+  const expected = ['monthYear.0', 'star.0', 'saju.0', 'elements.0', 'numbers.1', 'monthYear.1', 'star.1', 'saju.1', 'elements.1', 'numbers.0'];
+  expected.forEach((key, i) => {
+    const date = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10);
+    const model = schoolResult({ person, when: date, words, chartPack });
+    assert.ok(said(block(model, 'why')).includes(read(words)[`why.${key}`]), `${date} ${key}`);
+  });
+});
+
+test('an element day draws the chart under its own title', async () => {
+  await env();
+  const model = schoolResult({ person, when: '2026-12-28', words, chartPack });
+  assert.equal(block(model, 'basis').title, '나의 오행');
+  assert.ok(html(block(model, 'basis')).includes('<svg'));
 });
 
 test('no birth date: no chart and no value-based face', async () => {
