@@ -60,28 +60,6 @@
         ]
       ]
     },
-    "web/play/screens/mind.js": {
-      "before": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
-      "after": "6139de5d05c4b1d6fbf3f2dea3380b80d2f56f05b0bcb38e94541d2c4ce72251",
-      "reverse": [
-        [
-          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n",
-          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { answers, equal, icon, party, spotlight } from '../art/mind.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n"
-        ],
-        [
-          "    go.disabled = true;\n    const pictures = answerPictures(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n",
-          "    go.disabled = true;\n    const pictures = answers(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n"
-        ],
-        [
-          "        }));\n        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7\n      },\n",
-          "        }));\n      },\n"
-        ],
-        [
-          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        // frame 152: the picture of the answer, large; a question without pictures keeps the face\n        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];\n        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),\n          head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n",
-          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n"
-        ]
-      ]
-    },
     "web/play/screens/nunchi.js": {
       "before": "ee9b3fa1d0c16d8dfb0973ab0620f7f8e16fe72b507fecde679e29c7f6f9551a",
       "after": "3f0611735ddfbbaed17b2a9c16805d5fa85d1df0d48d36901a109c0baf15a7ac",
@@ -197,66 +175,6 @@
         [
           "      paint(body, foot, screen) {\n        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), sub));\n        if (cards > 1) {\n",
           "      paint(body, foot, screen) {\n        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), ending.tieLine?.(seat, other) ?? ''));\n        if (cards > 1) {\n"
-        ]
-      ]
-    },
-    "web/play/screens/bomb.js": {
-      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
-      "after": "9991f740251d4222cc2face57add5d1fbd6a75764464cec173a5a3b52de25e02",
-      "reverse": [
-        [
-          "  let resume = null, penalty = '', over = false;\n  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */\n  let dropped = false;\n\n",
-          "  let resume = null, penalty = '', over = false;\n\n"
-        ],
-        [
-          "        add(body, art, head(t('start.head')));\n        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); }) : null;\n        if (canClose) {\n",
-          "        add(body, art, head(t('start.head')));\n        if (canClose) {\n"
-        ],
-        [
-          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; again?.remove(); }\n          });\n          const paintToggle = () => {\n",
-          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
-        ],
-        [
-          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(again ? [again] : []), sound);\n      },\n",
-          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n      },\n"
-        ],
-        [
-          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
-          "    draw.mark(item);\n    question = item.text;\n  }\n"
-        ],
-        [
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
-        ]
-      ]
-    },
-    "web/play/screens/ideal-type.js": {
-      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
-      "after": "c4505ac807bb8fff29fd5c67cb9615288f5b94bf143b59d6dd96c7b1d0bcdc0e",
-      "reverse": [
-        [
-          "  let resume = null, over = false;\n  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */\n  let dropped = false;\n  /** Back to the start page, which then offers this same screen again. */\n",
-          "  let resume = null, over = false;\n  /** Back to the start page, which then offers this same screen again. */\n"
-        ],
-        [
-          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        const resumer = again ? button(screen, 'quiet', part('resume'), again) : null;\n        if (canClose) {\n",
-          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        if (canClose) {\n"
-        ],
-        [
-          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; resumer.remove(); }\n          });\n          const paintToggle = () => {\n",
-          "          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
-        ],
-        [
-          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(resumer ? [resumer] : []), how);\n      },\n",
-          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
-        ],
-        [
-          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
-          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
-        ],
-        [
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
         ]
       ]
     },
@@ -732,16 +650,6 @@
         ]
       ]
     },
-    "locale/kr/config.json": {
-      "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
-      "after": "f0c183cd1c8d0719fde4d67bec2376874f0c86d3e0a6de83167d7bd4507c0a93",
-      "reverse": [
-        [
-          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n",
-          "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n"
-        ]
-      ]
-    },
     "public/assets/base.css": {
       "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
       "after": "9b21d1c43bd656a90a76c43aa7b542eca405a4bac319dba8ca56f18a57b43f6e",
@@ -839,6 +747,150 @@
         [
           "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${go}`) },\n      method: { title: unapproved(`result.methodTitle.${go}`), lines: [unapproved(`result.method.${go}`), unapproved('result.methodMore')] },\n    };\n",
           "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },\n      method: { title: unapproved(`result.methodTitle.${answers.go}`), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },\n    };\n"
+        ]
+      ]
+    },
+    "web/play/screens/bomb.js": {
+      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
+      "after": "bafade074757b752d4fdf3008f49565c32da9b943b6b1847fffae05320bacb30",
+      "reverse": [
+        [
+          "import { focusIfLost } from './hold.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { focusIfLost } from './hold.js';\n\n"
+        ],
+        [
+          "  const name = index => players[index].name;\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n",
+          "  const name = index => players[index].name;\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n"
+        ],
+        [
+          "  let resume = null, penalty = '', over = false;\n  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */\n  let dropped = false;\n\n",
+          "  let resume = null, penalty = '', over = false;\n\n"
+        ],
+        [
+          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    show(t('title'), {\n",
+          "  function showStart() {\n    show(t('title'), {\n"
+        ],
+        [
+          "        add(body, art, head(t('start.head')));\n        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); }) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; again?.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "        add(body, art, head(t('start.head')));\n        if (canClose) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(again ? [again] : []), sound);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n      },\n"
+        ],
+        [
+          "  function nextQuestion() {\n    const withClose = closeOn && canClose();\n    let draw = draws.get(withClose);\n    if (!draw) {\n      const source = withClose ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(withClose, draw);\n    }\n",
+          "  function nextQuestion() {\n    let draw = draws.get(closeOn);\n    if (!draw) {\n      const source = closeOn ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(closeOn, draw);\n    }\n"
+        ],
+        [
+          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
+          "    draw.mark(item);\n    question = item.text;\n  }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "web/play/screens/ideal-type.js": {
+      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
+      "after": "3a95c58a9f2497364768ac8f525dd24f71bf77f2fd71538a3e0ead68f4bbbfc3",
+      "reverse": [
+        [
+          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { keepAwake } from './awake.js';\n\n"
+        ],
+        [
+          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n",
+          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n"
+        ],
+        [
+          "  let resume = null, over = false;\n  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */\n  let dropped = false;\n  /** Back to the start page, which then offers this same screen again. */\n",
+          "  let resume = null, over = false;\n  /** Back to the start page, which then offers this same screen again. */\n"
+        ],
+        [
+          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    const again = resume;\n",
+          "  function showStart() {\n    const again = resume;\n"
+        ],
+        [
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        const resumer = again ? button(screen, 'quiet', part('resume'), again) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; resumer.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        if (canClose) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(resumer ? [resumer] : []), how);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
+        ],
+        [
+          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
+          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "web/play/screens/mind.js": {
+      "before": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
+      "after": "ab424ebad2ccbde1a2e3174c88165ea87876c978217122c97ee726ba11be9822",
+      "reverse": [
+        [
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n",
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { answers, equal, icon, party, spotlight } from '../art/mind.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { keepAwake } from './awake.js';\n\n"
+        ],
+        [
+          "  const name = seat => players[seat].name;\n  const buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n",
+          "  const name = seat => players[seat].name;\n  const buckets = bucketsOf(pack, close, flags);\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n"
+        ],
+        [
+          "    go.disabled = true;\n    const pictures = answerPictures(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n",
+          "    go.disabled = true;\n    const pictures = answers(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n"
+        ],
+        [
+          "        }));\n        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7\n      },\n",
+          "        }));\n      },\n"
+        ],
+        [
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        // frame 152: the picture of the answer, large; a question without pictures keeps the face\n        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];\n        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),\n          head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n",
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n"
+        ]
+      ]
+    },
+    "web/ui/charts.js": {
+      "before": "2aff2b5c8f074e8c2f68c270deedbf0b7862e0aef1d035c5277e033898c84d7c",
+      "after": "e0658dee4755dbf5f88b4dda881c4c0176eb4f98979bfccf180ab847ad8ce240",
+      "reverse": [
+        [
+          "\n/** SVG for the cell charts (mock 2, 3, 5): on a narrow screen the cells get narrower, height and letters stay.\n * `full` = no mock-width cap: the cells run over the whole card (mock 5). */\nfunction cellSvg(h, ariaLabel, body, { full = false } = {}) {\n  return svgRoot({ w: 286, h, ariaLabel, body })\n    .replace(` viewBox=\"0 0 286 ${h}\"`, '')\n    .replace('class=\"lumi-chart\"', `class=\"lumi-chart\" style=\"display:block;width:100%;${full ? '' : 'max-width:286px;'}height:${h}px;margin:0 auto;overflow:visible;\"`);\n}\n",
+          "\n/** SVG for the cell charts (mock 2, 3, 5): on a narrow screen the cells get narrower, height and letters stay. */\nfunction cellSvg(h, ariaLabel, body) {\n  return svgRoot({ w: 286, h, ariaLabel, body })\n    .replace(` viewBox=\"0 0 286 ${h}\"`, '')\n    .replace('class=\"lumi-chart\"', `class=\"lumi-chart\" style=\"display:block;width:100%;max-width:286px;height:${h}px;margin:0 auto;overflow:visible;\"`);\n}\n"
+        ],
+        [
+          "  }).join('');\n  return cellSvg(36, ariaLabel, body, { full: true });\n}\n",
+          "  }).join('');\n  return cellSvg(36, ariaLabel, body);\n}\n"
+        ]
+      ]
+    },
+    "web/ui/charts.test.js": {
+      "before": "68bd4a6abab2fddb9b010a26d5baf8151efaf2fc81e9048150bcdaad615855f7",
+      "after": "b43d80f08168f493ecfa3faaf3f644ceaae34ce6bebefdeca5c8f8fe2643afb2",
+      "reverse": [
+        [
+          "  assertSvgShell(six, 'A');\n  // Approved charts page section 5: these cells sit on the same edges as the text, over the whole card.\n  assert.ok(six.includes('width:100%;height:36px;'));\n  assert.doesNotMatch(six, /max-width|viewBox/);\n  assert.equal(six.match(/<rect/g).length, 6);\n",
+          "  assertSvgShell(six, 'A');\n  assertFixedHeight(six, 36);\n  assert.equal(six.match(/<rect/g).length, 6);\n"
+        ]
+      ]
+    },
+    "locale/kr/config.json": {
+      "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
+      "after": "75d5f868c63734bf3436552485130edc1408a6fd4f8ff8bf2623b04ba0ff838a",
+      "reverse": [
+        [
+          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n",
+          "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n    \"v2GroupPair\": false,\n"
         ]
       ]
     }

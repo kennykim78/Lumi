@@ -32,6 +32,7 @@
     "v2CoworkerTalk": true,
     "v2LoverTalk": true,
     "v2CoupleStart": true,
+    "v2GroupParts": true,
     "v2GroupPair": false,
     "v2Play": false,
     "v2Revisit": true,
