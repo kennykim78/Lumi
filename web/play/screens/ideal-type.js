@@ -13,6 +13,7 @@ import { openSheet } from './sheet.js';
 import { openIdealBattle } from './ideal-battle.js';
 import { chipArt, coverArt, howArt, kindArt, pictureArt, spicyArt, PICTURE_NAMES } from './ideal-type-art.js';
 import { keepAwake } from './awake.js';
+import { isSpicyOptedOut } from '../../settingsStore.js';
 
 /* [fewest, most] chips of the categories that need a "next" button; the others take one tap. */
 const SEVERAL = { strength: [3, 3], flaw: [1, 2], close: [1, 2] };
@@ -67,8 +68,9 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = index => players[index].name;
   const faceName = index => FACE_NAMES[index % FACE_NAMES.length];
-  const canClose = flags.v2PlayClose === true && !!closePack;
-  let closeOn = canClose && close;
+  // Asked each time: a paused game must not bring close content back after an opt-out.
+  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();
+  let closeOn = canClose() && close;
   let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;
 
   useSheet('play-ideal.css', doc);
@@ -130,6 +132,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
 
   /* Frames 59 and 60. */
   function showStart() {
+    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }
     const again = resume;
     if (!again) dropPhotos();
     show({
@@ -138,7 +141,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
         body.className = 'body body--mid ideal';
         add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));
         const resumer = again ? button(screen, 'quiet', part('resume'), again) : null;
-        if (canClose) {
+        if (canClose()) {
           const row = drawn('div', 'spicy', spicyArt());
           const knob = el('span');
           const toggle = button(screen, 'togb', '', () => {
