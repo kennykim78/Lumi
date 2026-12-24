@@ -6879,12 +6879,13 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     ];
     // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 "다음에 또".
     // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.
-    const hostFirst = latestRoom.members && latestRoom.members[0];
-    if (hostFirst && hostFirst.birth) {
+    // 방장은 hostId 로 찾는다(목록 순서는 1초 단위라 방장이 첫 줄이 아닐 수 있다). 맞는 사람이 없으면 첫 줄.
+    const reconveneHost = latestRoom.members?.find((m) => m && m.id === latestRoom.hostId) || latestRoom.members?.[0];
+    if (reconveneHost && reconveneHost.birth) {
       const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));
       reconveneBtn.type = 'button';
       reconveneBtn.addEventListener('click', () =>
-        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))
+        shareReconveneCard(peopleFromRaw([reconveneHost])[0], latestRoom.id).catch(() => toast(t('share.failed')))
       );
       children.push(reconveneBtn);
     }
