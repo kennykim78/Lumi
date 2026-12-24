@@ -269,7 +269,9 @@
     {"file": "content/ko/_talk/lover-talk.json", "key": "/stair.line.same.first.named", "rule": "metaphor", "text": "{me} 님이 {them} 님에게 주는 기운은 오늘도 {step} 칸에 그대로 있어요.", "source": "Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43"},
     {"file": "content/ko/_talk/lover-talk.json", "key": "/stair.line.same.first.named", "rule": "length", "text": "{me} 님이 {them} 님에게 주는 기운은 오늘도 {step} 칸에 그대로 있어요.", "source": "Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43"},
     {"file": "content/ko/_talk/lover-talk.json", "key": "/stair.title.named", "rule": "ending", "text": "오늘의 움직임, {me}이/가 {them}에게", "source": "Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43"},
-    {"file": "content/ko/_talk/lover-talk.json", "key": "/stair.title.up.named", "rule": "ending", "text": "{date}의 움직임, {me}이/가 {them}에게", "source": "Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43"}
+    {"file": "content/ko/_talk/lover-talk.json", "key": "/stair.title.up.named", "rule": "ending", "text": "{date}의 움직임, {me}이/가 {them}에게", "source": "Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43"},
+    {"file": "content/ko/_talk/keep.json", "key": "/send.message", "rule": "ending", "text": "너도 오늘 카드 뽑아 봐", "source": "Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)"},
+    {"file": "content/ko/_talk/keep.json", "key": "/send.notCard", "rule": "metaphor", "text": "내 카드와 결과", "source": "Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)"}
   ],
   "strict": [
     {

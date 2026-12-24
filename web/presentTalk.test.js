@@ -186,6 +186,10 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
       '/why.monthYear.first', '/why.monthYear.from']],
     ['ending', ['/pair.tag.waitGo', '/stair.title.named', '/stair.title.up.named']],
   ];
+  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.
+  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';
+  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';
+  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';
   const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);
   assert.deepEqual(exceptions.filter(e => !plan.includes(e)).map(e => [e.file.replace('content/ko/_talk/', ''), e.key, e.rule, e.source]).sort(byRow), [
     ['present-talk.json', '/chart.week.say', 'length', week],
@@ -231,6 +235,8 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['schoolmate-talk.json', '/result.methodMore', 'length', 'Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1'],
     ...page2.flatMap(([file, rule, keys]) => keys.map(key => [file, key, rule, page2Source])),
     ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),
+    ['keep.json', '/send.message', 'ending', keepLine],
+    ['keep.json', '/send.notCard', 'metaphor', keepShown],
   ].sort(byRow));
   for (const e of exceptions) {
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text), true);
