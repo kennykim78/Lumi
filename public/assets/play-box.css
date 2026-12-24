@@ -95,10 +95,6 @@
 .play-root .box-game[data-moment="hide"] .eye { animation: play-blink 1s linear -.96s infinite paused; }
 .play-root .box-game[data-moment="pick"] .mybox [aria-pressed="true"] > svg { animation: play-hop 1.9s ease-in-out infinite; }
 .play-root .box-game[data-moment="peek"] .names .eye { animation: play-look 5s ease-in-out infinite; }
-.play-root .box-game[data-moment="peek"] .piles .hot > svg + svg { animation: play-hop 1.9s ease-in-out infinite; }
-.play-root .box-game[data-moment="win"] :is(.art, .shead, .crowns, .whos [aria-pressed="true"]) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
-.play-root .box-game[data-moment="win"] .art .hop .mv { animation: none; }
-.play-root .box-game[data-moment="win"] .tally .hot > svg { animation: play-hop 1.9s ease-in-out infinite; }
 .play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }
 
 /* play.css turns animation off for elements; this repeats it for this sheet's higher specificity. */

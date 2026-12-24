@@ -12,7 +12,7 @@ let chromium = null;
 try { ({ chromium } = await import('playwright')); } catch { /* skipped below */ }
 const skip = chromium ? false : 'playwright is not installed';
 const css = name => readFileSync(new URL(`../../public/assets/${name}.css`, import.meta.url), 'utf8');
-const GAMES = ['play-bomb', 'play-nunchi', 'play-gauge', 'play-mind', 'play-together', 'play-ideal'];
+const GAMES = ['play-bomb', 'play-nunchi', 'play-gauge', 'play-mind', 'play-together', 'play-ideal', 'play-box'];
 
 const heart = face('heart', { width: 60 });
 const PAGE = `<div class="play-root"><div class="body mind together">
@@ -35,6 +35,10 @@ const PAGE = `<div class="play-root"><div class="body mind together">
   <div class="shead nc-hero" id="nhero">${heart}</div>
   <div class="ideal" data-moment="win"><div class="art" id="iart">${heart}</div><div class="shead" id="ihead">${heart}</div>
     <div class="whos"><button id="iwho" aria-pressed="true">${heart}</button></div><ul class="rank"><li id="irank">${heart}</li></ul></div>
+  <div class="box-game" data-moment="peek"><div class="piles"><span class="hot"><svg></svg><i id="pile">${heart}</i>${heart.replace('<svg', '<svg id="pileface"')}</span></div></div>
+  <div class="box-game" data-moment="win"><div class="art" id="xart">${heart}</div><div class="shead" id="xhead">${heart}</div>
+    <div class="crowns" id="xcrown">${heart}</div><div class="tally"><span class="hot" id="xhot">${heart}</span></div>
+    <div class="whos"><button id="xwho" aria-pressed="true">${heart}</button></div></div>
   <div class="ideal" data-moment="pick"><div class="pics"><button id="ipic" aria-pressed="true">${heart}</button></div></div>
 </div></div>`;
 
@@ -60,9 +64,12 @@ for (const sheets of [[], ...GAMES.map(name => [name])]) {
     assert.equal(await motion('#peek .eye'), 'play-peek');
     assert.equal(await motion('#plain .eye'), 'play-blink');
     assert.equal(await motion('#glad .mv'), 'play-hop');
-    for (const id of ['#none', '#plain', '#seat', '#scored', '#right', '#top', '#who', '#hot', '#bhero', '#bpair', '#nhero', '#iart', '#ihead', '#iwho', '#irank']) {
+    for (const id of ['#none', '#plain', '#seat', '#scored', '#right', '#top', '#who', '#hot', '#bhero', '#bpair', '#nhero', '#iart', '#xart', '#xhead', '#xcrown', '#xhot', '#xwho', '#ihead', '#iwho', '#irank']) {
       assert.equal(await motion(`${id} .mv`), 'play-sway', id);
     }
+    assert.equal(await motion('#pileface .mv'), 'play-sway');
+    assert.notEqual(await motion('#pileface'), 'play-hop', 'frames 122-124: the lit pile face sways');
+    assert.notEqual(await motion('#xhot > svg'), 'play-hop', 'frame 128: the winner in the tally sways');
     assert.equal(await motion('#ipic > svg'), 'play-nudge');
     assert.equal(await motion('#won > svg'), 'play-rockabit'); // frame 162 is drawn still: a small lean (idle rule 12/23)
     assert.equal(await motion('#lost > svg'), 'play-droop');
