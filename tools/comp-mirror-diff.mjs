@@ -408,19 +408,6 @@ export function bindOwnedHtml(html, anchors, bindPath) {
   return parts.join('');
 }
 
-/** 선언 예외는 방향·값 하나만 소비한다. 더 이상 차이가 없으면 stale로 실패한다. */
-export function applyBindDeclarationExceptions(art, diff) {
-  if (art !== '6b') return diff;
-  // PM 2026-11-28: 소환 캡션은 2026-07(52d2d72)부터 --color-text-muted였다.
-  // 구 로스터의 보간 color가 속성 전체를 제외해 차이를 가렸다. #96835F 복원은
-  // --situation-party 대비를 4.49:1 → 3.07:1로 낮추며 B4도 이 배경에서 폐기했다.
-  // 제품은 유지하고 소환 카드 색은 다음 디자인 패스에서 재검토한다.
-  const declaration = 'color:#96835F';
-  const index = diff.onlyLive.indexOf(declaration); // compareBind의 onlyLive = 미러 측
-  if (index < 0) throw new Error(`stale declaration exception: ${art} mirror ${declaration}`);
-  return { ...diff, onlyLive: diff.onlyLive.filter((_, i) => i !== index) };
-}
-
 export function compareBind(mirrorPath, bindPath, tokens, anchors) {
   // ★ 템플릿 리터럴을 **전부** 합친다. 가장 긴 블록 하나만 뽑았더니 바인드가 본문을 별도
   //   템플릿으로 조립하는 화면(6d)에서 본문 전체가 "제품 유실"로 잡혀 진짜 유실이 묻혔다.
@@ -454,10 +441,8 @@ export function compareBind(mirrorPath, bindPath, tokens, anchors) {
   //   둔갑한다(실측). 반복 횟수는 정적 소스로 알 수 없으니 애초에 재지 않는다.
   //   (개수 축은 라이브↔미러 대조에서만 유효하다 — 양쪽 다 펼쳐 쓴 정적 마크업이므로.)
   const uniq = (a) => [...new Set(a.filter(keep))];
-  const diff = diffDecls(uniq(mirror), uniq(bindRaw));
-  const art = PAIRS.find(([, path]) => path === mirrorPath
-    && path.replace('.static.js', '.js') === bindPath)?.[0];
-  return applyBindDeclarationExceptions(art, diff);
+  // The one 6b exception (summon caption colour) left with the summon box (REC_BUILD_1224 B4): no exceptions now.
+  return diffDecls(uniq(mirror), uniq(bindRaw));
 }
 
 /**

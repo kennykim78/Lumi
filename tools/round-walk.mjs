@@ -588,7 +588,7 @@ async function walk(browser, round, opt = {}) {
     done.push('합류');
 
     /* ── ③ 대기 — 합류 완료 화면(파티) 또는 완성 화면(페어) ── */
-    const waited = await seesEither(page, ['합류 완료', 5000], ['궁합을 완성했어요', 3000]);
+    const waited = await seesEither(page, ['모임에 들어왔어요', 5000], ['궁합을 완성했어요', 3000]);
     if (!waited) {
       stop('대기', '안이어짐', '합류 뒤 대기/완료 화면이 안 뜬다');
       return { ...round, done, stopAt, stopKind, stopWhy, errors, at: await snap(page) };
@@ -765,7 +765,7 @@ async function walkHost(browser, round, opt = {}) {
         stop('합류', '안이어짐', '[교차] 게스트가 합류 버튼을 못 눌렀다');
         return out({ guestAt: await snap(guest) });
       }
-      const ok = await seesEither(guest, ['합류 완료', 6000], ['궁합을 완성했어요', 4000]);
+      const ok = await seesEither(guest, ['모임에 들어왔어요', 6000], ['궁합을 완성했어요', 4000]);
       if (!ok) {
         stop('대기', '안이어짐', '[교차] 게스트가 합류 뒤 대기/완성 화면에 못 닿는다');
         return out({ guestAt: await snap(guest) });
