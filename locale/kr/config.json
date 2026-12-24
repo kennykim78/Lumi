@@ -40,6 +40,7 @@
     "boardSeal": true,
     "v2PairReveal": true,
     "v2TodayTalk": true,
+    "v2P1Tools": true,
     "introCards": true
   }
 }
