@@ -575,5 +575,7 @@ node tools/measure/0208-worktree-residue.mjs              # ★끝에 「고아 
 | `0558-lane-results-1224.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0559-chart-motion.mjs` | 12/24 chart motion marks and hooks, reversed before 0558 | fixtures/0559-chart-motion.json | exact registered blocks | no screen check |
 | `0559-chart-motion.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
+| `0560-tool-motion.mjs` | 12/24 tool motion in the decide and presentation talks, reversed before 0559 | fixtures/0560-tool-motion.json | exact registered blocks | no screen check |
+| `0560-tool-motion.test.mjs` | Exact reversal; an edit inside a registered block is left untouched | current sources | source checks | |
 | `0544-band-core.mjs` | 9 friend band core lines in content/ko report pack no longer name an element/zodiac relation; reversed first by the 0543 helpers and the 0468-0474 test readers | fixtures/0544-band-core.json | registered lines only | no screen check |
 | `0544-band-core.test.mjs` | Exact reversal; rejects a partial change | current report pack | wording is not judged | |

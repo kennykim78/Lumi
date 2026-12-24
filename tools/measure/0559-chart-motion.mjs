@@ -3,11 +3,13 @@
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { beforeToolMotion } from './0560-tool-motion.mjs';
 
 export const motionHash = source => createHash('sha256').update(source).digest('hex');
 export const chartMotionLayer = JSON.parse(readFileSync(new URL('./fixtures/0559-chart-motion.json', import.meta.url), 'utf8'));
 
 export function beforeChartMotion(file, source) {
+  source = beforeToolMotion(file, source); // 0560 (newer layer) is reversed first.
   const row = chartMotionLayer.rows[file];
   if (!row || typeof source !== 'string') return source;
   let text = source.replaceAll('\r\n', '\n');
