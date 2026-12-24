@@ -197,7 +197,10 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
       .map(node => ({ k: node.getAttribute('data-talk-block') || 'rest', node }));
     const last = text('', 'talk__last', 'div');
     return () => {
-      last.textContent = ''; bubble(last, frame[`tone.${tone}.last`], speaker);
+      last.textContent = '';
+      // 결정·집중 (approved page 1): the closing line is centred bold text, not a bubble.
+      if (play.plainLast) last.appendChild(text(frame[`tone.${tone}.last`], 'talk__plain'));
+      else bubble(last, frame[`tone.${tone}.last`], speaker);
       for (const node of [...fixed, ...orderBlocks(blocks, tone).map(block => block.node || last), ...fold]) card.appendChild(node);
     };
   }

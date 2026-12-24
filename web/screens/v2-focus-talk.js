@@ -221,6 +221,7 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const lines = step => ({ say: value => copy(`${step}.${value}.say`), reply: value => copy(`${step}.${value}.reply`) });
   const play = {
+    plainLast: true,
     id: 'focus', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: sajuGreeting(pack, person, when),
     skipReply: '', worry: 'thing',
     steps: [

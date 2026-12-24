@@ -172,6 +172,7 @@ export function mountDecideTalk({ body, person = {}, when, daily, pack, frame, o
   const options = (step, values) => values.map(value => ({ value, label: copy(`${step}.${value}.label`) }));
   const fill = word => copy('why.fill', { word });
   const play = {
+    plainLast: true,
     id: 'decide', title: copy('title'), tag: copy('tag'), asked: copy('asked'), opening: sajuGreeting(pack, person, when),
     skipReply: '', worry: 'why',
     steps: [
