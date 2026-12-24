@@ -268,7 +268,7 @@ test('Q12 ★새 ko 키는 정확히 13 · vi 패리티 13 전부 [VI-TODO] · �
     'board.queue.gate.body': '서로 편한 사이에서만 켜 주세요. 특정 사람을 콕 집는 이야기는 나오지 않아요.',
     'board.queue.gate.skip': '오늘은 넘길게요', 'board.queue.gate.accept': '우리 그런 사이예요',
     'board.queue.openOne': '하나 열기', 'board.queue.remaining': '{count}개 남았어요',
-    'board.queue.head': '함께노는 궁합 · {count}명', 'board.queue.step': '{n}단계 / 3',
+    'board.queue.head': '모임 궁합 · {count}명', 'board.queue.step': '{n}단계 / 3',
   };
   assert.deepEqual(Object.fromEntries(flat), Object.fromEntries(Object.entries(want).map(([key,value])=>[key,afterW8Copy('i18n/ko.json',key,value)])));
   const comp = read('_comp-import/live-Yeona-Redesign.dc.html');
