@@ -1,23 +1,25 @@
 // Lover chat with the seven-card pick, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
-import { WANT, OFTEN, PICKS, cardsOf, loverPackReady, loverSet, loverDeck, autoPick, loverModel } from '../loverTalk.js';
+import { WANT, OFTEN, PICKS, cardsOf, loverPackReady, loverSet, loverDeck, autoPick, loverModel, loverDay, loverWeek } from '../loverTalk.js';
 import { MAJOR_IDS } from '../../engine/tarot2/ontology.js';
 import { cardBack, cardImage } from '../rc41Cards.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
 import { stampOf } from '../selfStamp.js';
 import { t } from '../i18nClient.js';
-import { dayIndex } from '../../engine/element.js';
 import { isReversed } from '../../engine/tarot2/spread.js';
 import { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';
 import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
-import { givingArrows, stepStair } from '../ui/charts.js';
+import { dayColumns, stepStair } from '../ui/charts.js';
+import { CHART_STYLES, pairCharts } from '../ui/pairBasisCharts.js';
+import { workDay } from '../ui/workResultBlocks.js';
+import { personalDayNumber } from '../../engine/numerology.js';
+import { signElement, starSign } from '../../engine/starsign.js';
 import { identities } from '../pairGroupResult.js';
 import { readTalkTone, saveTalkTone } from '../settingsStore.js';
 import { TALK_TONES } from '../todayTalk.js';
 import { Mascot } from '../ui/mascot.js';
 
-const STYLES = `${ART_ROCK}
-.talk-lover { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-width:0; text-align:center; }
+const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-width:0; text-align:center; }
 .talk-lover__deck { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
 .talk .talk-lover__card { display:block; width:100%; min-width:0; padding:0; border:0; border-radius:8px; background:none; }
 .talk .talk-lover__deck .talk-lover__card { flex:0 0 calc((100% - 24px) / 4); }
@@ -70,6 +72,7 @@ const STYLES = `${ART_ROCK}
 .talk-lover-res__sec[data-lav] { background:var(--situation-bored); }
 /* The mock's 4px above and below each chart. It sits on the holder: the shared drawing sets its own margin inline. */
 .talk-lover-res__sec[data-lover-block] > div { margin-block:4px; }
+.talk-lover-res__sec .talk-res__figure > svg { display:block; max-width:100%; height:auto; overflow:visible; }
 .talk-lover-res__sec[data-todo] { border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
 .talk-lover-res__mean { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:center; }
 .talk-lover-res__mean img { width:44px; height:74px; object-fit:cover; border-radius:6px; }
@@ -239,40 +242,80 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     const sides = [paired?.relation?.directional?.aToB, paired?.relation?.directional?.bToA].map(row => toneOf(row?.band));
     return sides[0] === sides[1] ? sides[0] : 'normal';
   };
-  // Lover days run three steps after the today basis; the approved page draws the month-and-year day only.
-  const arrowsDay = () => (((dayIndex(when) + 3) % 5) + 5) % 5 === 3;
   const bands = FLOW_BAND_ORDER.map(band => `step.${band}`);
-  const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;
-  const subject = (name, mine) => resolveParticles(mine
-    ? fillSelfSlot(SELF_SLOT + shared['join.subject'], name) : name + shared['join.subject']);
 
-  // The mock's sides: the partner on the left. `directional.aToB` is what the partner gives me.
-  function arrows() {
-    const { aToB, bToA } = paired?.relation?.directional || {};
-    if (!(aToB || bToA) || !has('arrows.title', 'arrows.label', 'arrows.line', 'join.subject', ...bands)) return null;
-    const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
-      label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });
-    const left = side(labels.them, labels.me, aToB, false), right = side(labels.me, labels.them, bToA, true);
-    // Only the drawn way round has a sentence: I receive good, the partner receives caution.
-    const feel = aToB?.band === 'good' && bToA?.band === 'caution' ? 'feel.myEasy' : null;
-    return chart('arrows', say('arrows.title'),
-      givingArrows({ left, right, ariaLabel: [left.label, right.label].filter(Boolean).join(', ') }),
-      [say('arrows.line'), ...(feel ? [copy(feel, { them: labels.them })] : [])]);
-  }
-  function stair() {
+  function stair(turn) {
     const step = paired?.relation?.flowStep;
     if (!step) return null;
     const from = FLOW_BAND_ORDER.indexOf(step.from), to = FLOW_BAND_ORDER.indexOf(step.to);
-    // Drawn moves: the same step, and one step up. Any other move draws no stair.
-    const up = to - from === 1;
-    const keys = up ? ['stair.title.up', 'stair.up', 'stair.line.up'] : ['stair.title', 'stair.stays', 'stair.line.same'];
-    if ((!up && to !== from) || !has(...keys, ...bands, ...(up ? ['stair.date'] : []))) return null;
+    const move = to - from; // the engine moves one step at most
+    if (from < 0 || to < 0 || Math.abs(move) > 1) return null;
+    if (!has(...bands, ...(move ? ['stair.title.up', 'stair.date'] : ['stair.title', 'stair.stays', 'stair.line.same']),
+      ...(move > 0 ? ['stair.up', 'stair.line.up'] : []))) return null;
     const values = { me: labels.me, them: labels.them, step: say(`step.${step.to}`),
       from: say(`step.${step.from}`), to: say(`step.${step.to}`),
-      date: up ? say('stair.date', { month: Number(when.slice(5, 7)), day: Number(when.slice(8, 10)) }) : '' };
-    const [title, move, line] = keys.map(key => say(key, values));
-    return chart('stair', title, stepStair({ stepLabels: bands.map(key => say(key)), from, to, moveLabel: move, ariaLabel: title }),
+      date: move ? say('stair.date', { month: Number(when.slice(5, 7)), day: Number(when.slice(8, 10)) }) : '' };
+    const title = say(move ? 'stair.title.up' : 'stair.title', values);
+    const label = move > 0 ? say('stair.up') : move < 0 ? copy('stair.down') : say('stair.stays');
+    const line = move > 0 ? say('stair.line.up', values) : move < 0 ? copy('stair.line.down', values)
+      : turn ? copy('stair.line.same', values) : say('stair.line.same', values);
+    return chart('stair', title, stepStair({ stepLabels: bands.map(key => say(key)), from, to, moveLabel: label, ariaLabel: title }),
       [resolveParticles(line)]);
+  }
+
+  // The sentence under the arrows: what the partner gives me first, then what I give the partner.
+  function feel(turn) {
+    const { aToB, bToA } = paired.relation?.directional || {};
+    if (!aToB || !bToA) return null;
+    return copy(`feel.${toneOf(aToB.band)}.${toneOf(bToA.band)}${turn ? '.b' : ''}`, { them: labels.them });
+  }
+  function numbersLine() {
+    const [mine, theirs] = [paired.a, paired.b].map(trace => personalDayNumber(trace?.input?.birthDate, when));
+    if (!mine || !theirs || (mine !== theirs && !named())) return null;
+    const end = [2, 4, 5, 9].includes(mine) ? 'yeyo' : 'ieyo'; // the Korean reading of the number
+    return copy(`numbers.${mine === theirs ? 'same' : 'differ'}.${end}`, { mine, theirs, them: labels.them });
+  }
+  function starLine() {
+    const [mine, theirs] = [paired.a, paired.b].map(trace => trace?.input?.birthDate
+      ? shared[`star.${signElement(starSign(trace.input.birthDate))}`] : null);
+    if (!mine || !theirs || (mine !== theirs && !named())) return null;
+    return copy(`star.${mine === theirs ? 'same' : 'differ'}`, { mine, theirs, them: labels.them });
+  }
+  // My own seven days only; the partner's days are not charted.
+  function week(turn) {
+    const days = workDay(person, when)?.week;
+    if (!days || !days.every(day => Number.isFinite(day.value))) return null;
+    const signed = value => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}`;
+    const title = copy('week.title'), said = loverWeek(days, turn);
+    return chart('week', title, dayColumns({ ariaLabel: title, days: days.map(({ date, value, weekday }, i) => ({
+      value, valueText: signed(value), date: String(Number(date.slice(8))), today: i === 0,
+      day: i === 0 ? t('today.title') : t(`birth.weekday.${weekday}`),
+    })) }), said ? [copy(said.key, { day: said.day })] : []);
+  }
+
+  // The chart of the day (the company result's part) with the lover sentences under it.
+  function dayCharts({ basis, turn }) {
+    if (!paired || !shared['join.subject']) return [];
+    const words = (key, values = {}) => {
+      // Two sentences have a second wording of their own; the friend pack holds the other.
+      const raw = !turn && (key === 'wheels.line' || key === 'need.both') ? copy(key) : shared[key];
+      if (typeof raw !== 'string' || !raw.trim()) return null;
+      return raw.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+    };
+    const sections = pairCharts({ say: words, paired, labels, basis, when, withNeed: basis === 'elements', starCellsDay: turn === 1 });
+    const under = (kind, lines) => {
+      const node = sections.find(section => section.getAttribute('data-chart') === kind);
+      node?.append(...lines.filter(Boolean).map(line => text(line)));
+    };
+    under('arrows', [shared['arrows.line'], feel(turn)]);
+    under('numbers', [numbersLine()]);
+    under('star', [starLine()]);
+    for (const node of sections) {
+      node.className = 'talk-lover-res__sec';
+      node.setAttribute('data-lover-block', node.getAttribute('data-chart'));
+    }
+    const extra = basis === 'monthYear' ? stair(turn) : basis === 'saju' ? week(turn) : null;
+    return [...sections, extra].filter(Boolean);
   }
 
   function resultView(answers, pick, controls) {
@@ -301,14 +344,17 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     const pair = block('pair', copy('head.pair'), [
       ...cards.map(card => el('talk-lover-res__mean', [picture(card, false),
         el('', [text(`${copy(`tool.${card.side}`)}, ${card.name}`, '', 'small'), text(card.meaning)])])),
-      pairKind === 'goWait' ? text(copy('pair.tag.goWait'), 'talk-lover-res__tag', 'span') : null,
+      text(copy(`pair.tag.${pairKind}`), 'talk-lover-res__tag', 'span'),
       text(copy(model.pair)),
       model.differ ? text(copy(model.differ)) : null,
     ], { 'data-lav': 'true' });
 
-    const charts = arrowsDay() ? [arrows(), stair()].filter(Boolean) : [];
-    // The reason box speaks of the arrows and graphs, so it stands only where they are drawn.
-    const why = charts.length ? el('talk-lover-res__why', [['v2talk.why', 'why.first'], ['v2talk.unchanged', 'why.same']].map(
+    const day = loverDay(when);
+    const charts = dayCharts(day);
+    // Without a partner name the arrows day draws no chart: no reason line, and nothing about graphs.
+    const reasons = charts.length ? [['v2talk.why', day.why], ['v2talk.unchanged', 'why.same']]
+      : day.basis === 'monthYear' && paired && !named() ? [['v2talk.unchanged', 'why.sameScore']] : [];
+    const why = reasons.length ? el('talk-lover-res__why', reasons.map(
       ([label, key]) => el('', [text(`${t(label)}: `, '', 'b'), text(copy(key), '', 'span')], 'p'))) : null;
 
     const [job, ...more] = model.todo.map(key => copy(key));

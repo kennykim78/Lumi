@@ -7,7 +7,7 @@ import { FakeNode, walk } from './boardQueueHarness.js';
 import { initI18n, t } from './i18nClient.js';
 import { _resetMemory, readAction, setScene } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
-import { loverDeck } from './loverTalk.js';
+import { loverDeck, loverWeek } from './loverTalk.js';
 import { mountLoverTalk } from './screens/v2-lover-talk.js';
 import { judgeCouple } from './screens/v2-couple-steps.js';
 import { dayIndex } from '../engine/element.js';
@@ -62,39 +62,69 @@ const judged = date => judgeCouple({ birth: '1988-07-02' }, { birth: '1995-11-23
 const marked = (root, kind) => walk(root).filter(node => node.getAttribute('data-lover-block') === kind).length;
 const toResult = root => press(root, 'heart', 'skip', 'toolSkip', 'flip-me', 'flip-you', 'meaning');
 
-test('the month-and-year day draws arrows, the stair and the reason; other days draw none of them', async () => {
-  const day = date => (((dayIndex(date) + 3) % 5) + 5) % 5;
-  const chartDay = '2026-12-26';
-  assert.equal(day(chartDay), 3);
+const kinds = root => walk(root).map(node => node.getAttribute('data-lover-block')).filter(Boolean);
+const show = (when, more = {}) => { _resetMemory(); const root = mount({ when, paired: judged(when), ...more }); toResult(root); return root; };
+const dated = n => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10);
+const says = (root, line) => assert.ok(words(root).includes(line), line);
+const fill = key => pack[key].replaceAll('{them}', labels.them);
+
+test('ten days show the chart of each basis, its reason and the pair tag', async () => {
   await env();
-  const root = mount({ when: chartDay, paired: judged(chartDay) }); toResult(root);
-  assert.deepEqual([marked(root, 'arrows'), marked(root, 'stair')], [1, 1]);
-  assert.ok(words(root).includes(pack['why.first']));
-  assert.ok(words(root).includes(pack['feel.myEasy'].replaceAll('{them}', labels.them)));
-  assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
-  _resetMemory();
-  const other = mount({ when: '2026-12-27', paired: judged('2026-12-27') }); toResult(other);
-  assert.deepEqual([marked(other, 'arrows'), marked(other, 'stair')], [0, 0]);
-  assert.ok(!words(other).includes(pack['why.first']));
+  const want = [['elements', 'need'], ['numbers'], ['arrows', 'stair'], ['zodiac'], ['saju', 'week'],
+    ['elements', 'need'], ['numbers'], ['arrows', 'stair'], ['star'], ['saju', 'week']];
+  const why = ['why.elements.from', 'why.numbers.from', 'why.monthYear.first', 'why.zodiac', 'why.saju.first',
+    'why.elements.first', 'why.numbers.first', 'why.monthYear.from', 'why.star', 'why.saju.from'];
+  want.forEach((list, i) => {
+    const root = show(dated(i));
+    assert.deepEqual(kinds(root), list, dated(i));
+    says(root, pack[why[i]]); says(root, pack['why.same']);
+    assert.ok(Object.keys(rawPack).some(key => key.startsWith('pair.tag.') && words(root).includes(pack[key])));
+    assert.doesNotMatch(words(root), /\{\w+\}|v2\w+\./);
+  });
 });
 
-test('a step one up draws the stair with its date; any other move draws none', async () => {
+test('the arrows sentence follows the two tones and takes turns', async () => {
   await env();
-  const steps = ['hard', 'caution', 'neutral', 'smooth', 'good'];
+  for (const [when, tail] of [['2026-12-26', ''], ['2026-12-31', '.b']]) {
+    for (const [a, b] of [['good', 'good'], ['good', 'neutral'], ['neutral', 'caution'], ['hard', 'smooth'], ['caution', 'hard']]) {
+      const row = judged(when), tone = band => ({ smooth: 'good', neutral: 'normal', hard: 'caution' })[band] || band;
+      const directional = { aToB: { ...row.relation.directional.aToB, band: a }, bToA: { ...row.relation.directional.bToA, band: b } };
+      const root = show(when, { paired: { ...row, relation: { ...row.relation, directional } } });
+      says(root, fill(`feel.${tone(a)}.${tone(b)}${tail}`));
+    }
+  }
+});
+
+test('the stair draws the same step, one up and one down; a longer move draws none', async () => {
+  await env();
   const paired = (from, to) => ({ ...judged('2026-12-26'), relation: { ...judged('2026-12-26').relation, flowStep: { from, to } } });
-  const draw = (from, to) => { _resetMemory(); const root = mount({ when: '2026-12-26', paired: paired(from, to) }); toResult(root); return root; };
-  const up = draw('caution', 'neutral');
-  assert.equal(marked(up, 'stair'), 1);
-  assert.ok(words(up).includes('12월 26일에는 주의에서 보통으로 한 칸 올라가요.'));
-  assert.ok(words(draw('neutral', 'smooth')).includes('보통에서 순조로 한 칸'));
-  for (const [from, to] of [['neutral', 'caution'], [steps[1], steps[3]]]) assert.equal(marked(draw(from, to), 'stair'), 0);
+  const draw = (from, to, when = '2026-12-26') => show(when, { paired: paired(from, to) });
+  says(draw('caution', 'neutral'), '12월 26일에는 주의에서 보통으로 한 칸 올라가요.');
+  says(draw('neutral', 'caution'), '12월 26일에는 보통에서 주의로 한 칸 내려가요.');
+  says(draw('caution', 'caution'), '내가 준호 님에게 주는 기운은 오늘도 주의 칸에 그대로 있어요.');
+  says(draw('caution', 'caution', '2026-12-31'), '내가 준호 님에게 주는 기운은 오늘 주의 칸에 머물러 있어요.');
+  assert.equal(marked(draw('caution', 'smooth'), 'stair'), 0);
 });
 
-test('a nameless partner gets no sentence with a name in it', async () => {
+test('the seven days name at most one day, the worrying one first', () => {
+  const days = values => values.map((value, i) => ({ value, date: `2026-12-${24 + i}` }));
+  assert.deepEqual(loverWeek(days([0, 3, -1, 0, 0, 0, 0]), 1), { key: 'week.caution', day: 26 });
+  assert.deepEqual(loverWeek(days([0, 3, -1, -1, 0, 0, 0]), 0), { key: 'week.good.among', day: 25 });
+  assert.deepEqual(loverWeek(days([-2, 0, 0, 0, 0, 0, 0]), 1), { key: 'week.caution.today', day: 24 });
+  assert.equal(loverWeek(days([0, 1, 1, 0, 0, 0, 0]), 1), null);
+});
+
+test('a nameless partner gets no sentence with a name in it, on any day', async () => {
   await env();
-  const root = mount({ when: '2026-12-26', paired: judged('2026-12-26'), labels: { me: '나', them: t('v2steps.namePlaceholder') } });
-  toResult(root);
-  assert.deepEqual([marked(root, 'arrows'), marked(root, 'stair')], [0, 0]);
+  const nameless = { labels: { me: '나', them: t('v2steps.namePlaceholder') } };
+  for (let i = 0; i < 10; i++) {
+    const root = show(dated(i), nameless);
+    assert.doesNotMatch(words(root), /상대 님|\{\w+\}/, dated(i));
+  }
+  const arrowsDay = show('2026-12-26', nameless);
+  assert.deepEqual(kinds(arrowsDay), []);
+  says(arrowsDay, pack['why.sameScore']);
+  assert.ok(!words(arrowsDay).includes(pack['why.monthYear.first']));
 });
 
 test('tone changes only the last line, and the will button stays pressed after a reload', async () => {

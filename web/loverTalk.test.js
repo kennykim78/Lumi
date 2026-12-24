@@ -28,7 +28,7 @@ test('every new sentence is classified and passes the plain copy rules', () => {
     assert.ok(kind === 'sentence' || kind === 'label', `${key} is not classified`);
     // Only these two drawn lines may use their exception: the recorded string, matched exactly.
     const hits = inspect(sentence, kind, lexicon)
-      .filter(hit => !(['feel.myEasy', 'why.first'].includes(key) && excused(exceptions, file, `/${key}`, hit.rule, sentence)));
+      .filter(hit => !(['feel.good.caution', 'why.monthYear.first'].includes(key) && excused(exceptions, file, `/${key}`, hit.rule, sentence)));
     assert.deepEqual(hits, [], key);
   }
 });

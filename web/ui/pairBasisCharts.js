@@ -35,7 +35,8 @@ const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 1
 }).join('<path ');
 
 /** @returns {Node[]} sections in the mock's order; a chart without its data or words is left out. */
-export function pairCharts({ say, paired, labels, basis, when }) {
+// withNeed and starCellsDay: the lover result shows the needed energy on elements days only, on its own turns.
+export function pairCharts({ say, paired, labels, basis, when, withNeed = true, starCellsDay = starTurn(when) }) {
   // A nameless person's label is a placeholder, so a sentence that names them is not drawn.
   const named = !!labels.them && labels.them !== t('v2steps.namePlaceholder');
   const line = (key, vars) => {
@@ -121,7 +122,7 @@ export function pairCharts({ say, paired, labels, basis, when }) {
   }
 
   function star() {
-    if (!starTurn(when)) {
+    if (!starCellsDay) {
       // No approved page titles the zodiac pictures, so they stand without one.
       const box = text('', 'talk-res__sec', 'div'); box.setAttribute('data-chart', 'zodiac');
       box.appendChild(identities(people.map(([trace, nickname]) => ({ nickname, zodiac: trace?.calendar?.pillars?.year?.branch })), { art: true }));
@@ -138,5 +139,5 @@ export function pairCharts({ say, paired, labels, basis, when }) {
   }
 
   const dayChart = { elements: wheels, saju, numbers, monthYear: arrows, star }[basis];
-  return [dayChart(), need()].filter(Boolean);
+  return [dayChart(), withNeed && need()].filter(Boolean);
 }
