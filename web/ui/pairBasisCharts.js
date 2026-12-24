@@ -1,6 +1,6 @@
 // The two-person charts of the company-person result: the chart of the day's basis and the needed energy.
-// Same pictures and approved sentences as the friend result (screens/v2-friend-talk.js). As there, only an
-// elements day has sentences; the other days show charts and titles. say(key, vars) -> sentence or null.
+// Same pictures as the friend result (screens/v2-friend-talk.js). The elements wheels carry their approved
+// line; the company screen puts the day's captions under the others. say(key, vars) -> sentence or null.
 import { t } from '../i18nClient.js';
 import { personalDayNumber } from '../../engine/numerology.js';
 import { signElement, starSign } from '../../engine/starsign.js';
@@ -24,10 +24,6 @@ export const CHART_STYLES = `
 .talk-pair__need > span { display:block; margin-bottom:6px; font-size:13px; color:var(--color-text-muted); }
 `;
 
-/** Both hold half or more of the energy the other needs. */
-export const halfOrMore = paired => [paired?.relation?.natal?.aToB, paired?.relation?.natal?.bToA]
-  .every(support => support && support.count * 2 >= support.total);
-
 /** The wheel at the friend result's crop: larger words, light words on the darker parts. */
 const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 166 166"').split('<path ').map(part => {
   const sized = part.replace(/font-size="11"/g, 'font-size="18.5" dy="-2"').replace(/font-size="12"/g, 'font-size="18.5" dy="2"');
@@ -36,13 +32,8 @@ const largeWheel = svg => svg.replace('viewBox="0 0 200 200"', 'viewBox="17 17 1
 
 /** @returns {Node[]} sections in the mock's order; a chart without its data or words is left out. */
 export function pairCharts({ say, paired, labels, basis, when }) {
-  // A nameless person's label is a placeholder, so a sentence that names them is not drawn.
-  const named = !!labels.them && labels.them !== t('v2steps.namePlaceholder');
-  const line = (key, vars) => {
-    const raw = say(key);
-    return raw && (named || !/\{(them|name|from|to|giver)\}/.test(raw)) ? say(key, vars) : null;
-  };
-  const sentence = (key, vars) => basis === 'elements' ? line(key, vars) : null;
+  // A nameless person is shown by the placeholder label and every picture stays (page 2, item 25).
+  const sentence = (key, vars) => basis === 'elements' ? say(key, vars) : null;
   const subject = (name, mine) => resolveParticles(mine
     ? fillSelfSlot(SELF_SLOT + say('join.subject'), name) : name + say('join.subject'));
   const joined = names => [...names.slice(0, -1).map(name => resolveParticles(name + say('join.and'))), names.at(-1)].join(' ');
@@ -74,7 +65,7 @@ export function pairCharts({ say, paired, labels, basis, when }) {
   }
 
   function need() {
-    if (!line('need.count') || !say('need.label')) return null;
+    if (!say('need.count') || !say('need.label')) return null;
     const { aToB, bToA } = paired.relation?.natal || {};
     const rows = [[aToB, labels.me, labels.them, false], [bToA, labels.them, labels.me, true]].flatMap(([support, needer, giver, mine]) => {
       if (!support) return [];
@@ -90,13 +81,12 @@ export function pairCharts({ say, paired, labels, basis, when }) {
       return [row];
     });
     if (!rows.length) return null;
-    const both = halfOrMore(paired) && sentence('need.both');
-    return section('need', say('need.title'), [...rows, both && text(both)]);
+    return section('need', say('need.title'), rows);
   }
 
   function arrows() {
     const { aToB, bToA } = paired.relation?.directional || {};
-    if (!(aToB || bToA) || !line('arrows.label')) return null;
+    if (!(aToB || bToA) || !say('arrows.label')) return null;
     // The mock's sides: the other person on the left. `directional.aToB` is what they give me.
     const side = (name, to, favor, mine) => ({ name, value: favor ? favor.value : null,
       label: favor ? say('arrows.label', { from: subject(name, mine), to, value: signed(favor.value), band: say(`step.${favor.band}`) }) : '' });

@@ -37,6 +37,17 @@ export function motionTiming(kind, step = 0) {
   return { delay: Math.round((Number(step) || 0) * STEP) + (spec.after || 0), duration: spec.duration || DURATION };
 }
 
+// A score ring drawn in CSS (conic-gradient up to --talk-score %) moves by that number. The browser can
+// only count a property up once it is registered as a number.
+let counting = null;
+function canCountScore() {
+  if (counting !== null) return counting;
+  if (typeof globalThis.CSS?.registerProperty !== 'function') return (counting = false);
+  try { globalThis.CSS.registerProperty({ name: '--talk-score', syntax: '<number>', inherits: true, initialValue: '0' }); }
+  catch (error) { if (error?.name !== 'InvalidModificationError') return (counting = false); } // already registered
+  return (counting = true);
+}
+
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
 const waiting = new WeakMap(); // chart -> { animations, stop }
 
@@ -44,7 +55,11 @@ function prepare(piece) {
   const kind = piece.getAttribute('data-motion');
   const timing = motionTiming(kind, piece.getAttribute('data-step'));
   if (!timing || typeof piece.animate !== 'function') return null;
-  const { origin, frames } = KINDS[kind];
+  let { origin, frames } = KINDS[kind];
+  if (kind === 'ring' && !piece.ownerSVGElement) {
+    if (!canCountScore()) return null;
+    frames = [{ '--talk-score': 0, offset: 0 }];
+  }
   if (origin) {
     if (piece.ownerSVGElement) piece.style.transformBox = 'fill-box';
     piece.style.transformOrigin = origin;

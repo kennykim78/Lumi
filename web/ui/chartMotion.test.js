@@ -122,3 +122,16 @@ test('every result chart marks its pieces; marks change no value text or label',
   assert.deepEqual(marks(givingArrows({ left: { value: 2, name: 'a', label: 'l' }, right: { value: -1, name: 'b', label: 'r' }, ariaLabel: 'x' })),
     ['value@0', 'grow-right@0', 'value@0', 'grow-left@5', 'value@5', 'value@5']);
 });
+
+test('a ring drawn in CSS counts --talk-score up from 0; without registration it stays as drawn', () => {
+  const log = [], ring = piece('ring', 0, null, log);
+  delete ring.ownerSVGElement;
+  ring.closest = selector => selector === 'details' ? null : ring;
+  const registered = [];
+  withGlobals({ matchMedia: calm(false), IntersectionObserver: undefined, CSS: { registerProperty: rule => registered.push(rule.name) } }, () => {
+    animateCharts({ querySelectorAll: () => [ring] });
+  });
+  assert.deepEqual(registered, ['--talk-score']);
+  assert.deepEqual(log[0].frames, [{ '--talk-score': 0, offset: 0 }]);
+  assert.equal(log[0].state, 'played');
+});

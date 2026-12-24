@@ -7,12 +7,13 @@
 import { mountTalk } from '../talkFrame.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK } from '../ui/talkQuestions.js';
-import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady, chartLines } from '../coworkerTalk.js';
-import { resultBasis } from '../resultBasis.js';
+import { RELS, KNOTS, DIFF, TIES, AUTO_TIE, diffBand, coworkerPackReady, chartLines, pairFacts, heldElements } from '../coworkerTalk.js';
+import { t } from '../i18nClient.js';
+import { hasJongseong, resolveParticles } from '../../locale/ko/particles.js';
 import { Mascot } from '../ui/mascot.js';
 import { workResultCard, resultSection } from '../ui/workResultBlocks.js';
 import { PAIR_STYLES, duo, addCopy } from '../ui/companyResultParts.js';
-import { CHART_STYLES, pairCharts, halfOrMore } from '../ui/pairBasisCharts.js';
+import { CHART_STYLES, pairCharts } from '../ui/pairBasisCharts.js';
 
 let packPromise = null;
 /** Kept here, not in the shared pack loader, so nothing is requested while the flag is off. */
@@ -48,6 +49,7 @@ const STYLES = `${ART_ROCK}
 /* Ring words at the approved size; the shared chart draws them larger. */
 .talk-pair__wheels svg text { font-size:16px; }
 .talk-coworker__faces { display:flex; flex:none; }
+.talk-res__scene .talk-coworker__daily { margin-top:6px; font-size:15px; line-height:1.6; }
 .talk-coworker__faces svg { overflow:visible; }
 @media (max-width:340px) { .talk-weave { grid-template-columns:72px 1fr 72px; } }
 @media (max-width:300px) { .talk-weave { grid-template-columns:64px 1fr 64px; padding-inline:8px; } }
@@ -209,47 +211,109 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
 
   const say = (key, vars) => (typeof pack[key] === 'string' ? copy(key, vars) : null);
 
+  // How the other person is named in a sentence; without a saved name the placeholder wording stands.
+  function whoWords() {
+    const named = !!labels.them && labels.them !== t('v2steps.namePlaceholder');
+    return { named, ...Object.fromEntries(['topic', 'subject', 'to', 'of']
+      .map(part => [part, named ? copy(`who.${part}`, { them: labels.them }) : copy(`who.${part}.none`)])) };
+  }
+  const joined = words => [...words.slice(0, -1).map(word => resolveParticles(word + say('join.and'))), words.at(-1)].join(' ');
+  const elements = list => joined(list.map(el => say(`element.${el}`)));
+  const animal = branch => copy('animal', { v: t(`zodiac.${branch}`) });
+
+  // The caption under the day's chart. The first elements wording is the wheels' own line.
+  function caption(facts, who) {
+    const { basis, variant, alt } = facts;
+    if (basis === 'elements') {
+      return alt === 1 && facts.lows
+        ? say('cap.elements.1', { ...who, mineLow: resolveParticles(elements(facts.lows[0]) + say('join.subject')),
+          theirLow: resolveParticles(elements(facts.lows[1]) + say('join.subject')) })
+        : null;
+    }
+    if (!variant) return null;
+    const vars = { ...who };
+    if (facts.numbers) [vars.n, vars.m] = facts.numbers.map(String);
+    if (facts.stars) [vars.mine, vars.theirs] = facts.stars.map(el => say(`star.${el}`));
+    if (facts.branches) [vars.mine, vars.theirs] = facts.branches.map(animal);
+    return say(`cap.${basis}.${variant}.${alt}`, vars) ?? say(`cap.${basis}.${variant}.0`, vars);
+  }
+
+  // The line under the needed energy: a different one each day of the round.
+  function gapLine({ turn, support }, who) {
+    const { aToB, bToA } = paired.relation?.natal || {};
+    if (!aToB || !bToA) return null;
+    const c = String(aToB.count), d = String(bToA.count);
+    const held = (side, from) => {
+      const list = heldElements(from);
+      if (!list.length) return say(`gap.${side}.none`, who);
+      const word = elements(list);
+      return say(`gap.${side}`, { ...who, els: copy(hasJongseong(word.at(-1)) ? 'is.closed' : 'is.open', { v: word }) });
+    };
+    return [
+      () => say(`gap.half.${support}`, who),
+      () => say('gap.filled', { ...who, c, d }),
+      () => say(`gap.more.${aToB.count > bToA.count ? 'them' : aToB.count < bToA.count ? 'me' : 'same'}`, who),
+      () => held('theirs', aToB),
+      () => held('mine', bToA),
+      () => say('gap.empty', { ...who, c: String(aToB.total - aToB.count), d: String(bToA.total - bToA.count) }),
+      () => say('gap.sum', { c: String(aToB.count + bToA.count) }),
+    ][turn]();
+  }
+
   function result(answers, tie) {
     const [mine, yours] = tie.split('-');
-    const basis = resultBasis(when, 'friend'), half = halfOrMore(paired);
+    // Every sentence follows the case written on approved page 2, items 21-26.
+    const facts = pairFacts(paired, when), { basis, cls, turn, alt, step } = facts;
+    const who = whoWords();
+    const rel = RELS.includes(answers.rel) ? answers.rel : null;
+    const words = (key, vars) => {
+      if (key === 'result.why') return say(`why.${basis}.${alt}`) ?? say(`why.${basis}.0`);
+      if (key === 'wheels.line') {
+        if (basis !== 'elements' || alt === 1) return null;
+        return who.named ? say(key, vars) : say('cap.wheels.none', { ...vars, ...who });
+      }
+      return say(key, vars);
+    };
 
     // The thread, the two of them, and the answer. The threads do not move here.
     const art = text('', 'talk-coworker__top', 'div');
     const board = tied(tie, 'talk-knot'); board.className += ' talk-weave--result';
     const scene = text('', 'talk-res__scene', 'div'); scene.setAttribute('data-talk-block', 'answer');
     const faces = text('', 'talk-coworker__faces', 'span');
-    // They smile at half or more; the mock fixes no other face.
-    const face = half ? 'good' : undefined;
+    // They smile when both hold half or more, unless the day's answer says to take care.
+    const face = facts.smile ? 'good' : undefined;
     faces.append(...[0, 1].map(() => Mascot({ kind: 'block', size: 58, face }))); scene.appendChild(faces);
-    // The drawn answer belongs to an elements day and a pair who each hold half or more.
-    if (basis === 'elements' && half && say('result.head') && say('result.big')) {
-      const answer = text('', '', 'div'); answer.append(text(say('result.head'), '', 'small'), text(say('result.big'), '', 'h3'));
-      scene.appendChild(answer);
-    }
+    const big = cls && (say(`big.${basis}.${cls}.${alt}`, who) ?? say(`big.${basis}.${cls}.0`, who));
+    const daily = step && say(`daily.${step}.${turn}`);
+    const answer = text('', '', 'div'); answer.append(text(say('result.head'), '', 'small'));
+    if (big) answer.appendChild(text(big, '', 'h3'));
+    if (daily) answer.appendChild(text(daily, 'talk-coworker__daily'));
+    scene.appendChild(answer);
     art.append(board, scene);
 
     const stack = text('', 'talk-coworker__stack', 'div');
-    stack.append(...pairCharts({ say, paired, labels, basis, when }));
-    // Each sentence below is drawn for one knot or relation and shows only with it.
-    const boxes = duo([[mine === 'work' && say('result.duo.mine.title'), say('result.duo.mine')],
-      [yours === 'talk' && say('result.duo.ask.title'), say('result.duo.ask')]]);
+    const charts = pairCharts({ say: words, paired, labels, basis: basis === 'zodiac' ? 'star' : basis, when });
+    for (const section of charts) {
+      const under = section.getAttribute('data-chart') === 'need' ? gapLine(facts, who) : caption(facts, who);
+      if (under) section.appendChild(text(under));
+    }
+    stack.append(...charts);
+    const boxes = duo([[say('result.duo.mine.title'), say(`tell.${mine}.${turn}`)],
+      [say('result.duo.ask.title'), say(`ask.${yours}.${turn}`)]]);
     const together = boxes && resultSection(say('result.duo.title'), [boxes]);
     if (together) stack.appendChild(together);
 
-    const boss = answers.rel === 'boss';
-    const job = boss && yours === 'talk' ? say('result.todo.job') : null;
-    const lines = keys => keys.map(([shown, key]) => (shown ? say(key) : null)).filter(Boolean);
-    const read = lines([[mine === 'work', 'result.fold.read.mine'], [boss && yours === 'talk', 'result.fold.read.boss']]);
-    const tips = [lines([[true, 'result.fold.do'], [boss, 'result.fold.do.boss']]).join(' ')];
-    const card = workResultCard({ say, day: null, whyFirst: basis === 'elements', art, topic: stack,
-      todo: { title: say('result.todo.title'), tag: say('result.todo.tag'), job },
-      fold: { title: say(read.length ? 'result.fold.read.title' : 'result.fold.do.title'), lines: read.length ? [read.join(' ')] : tips } });
-    if (read.length) {
-      // The second drawn title of the fold goes under the first.
-      const fold = [...card.children].find(node => node.className.includes('talk-res__fold'));
-      const more = resultSection(say('result.fold.do.title'), [text(tips[0])]);
-      if (fold && more) fold.children[1].appendChild(more);
-    }
+    const job = rel ? say(`job.${rel}.${yours}.${turn}`) : null;
+    const theirs = rel && say(`theirs.rel.${rel}`, { line: say(`theirs.${yours}.${turn}`) });
+    const read = [say(`read.${mine}.${turn}`), theirs].filter(Boolean).join(' ');
+    const tip = [say(`do.all.${turn}`), rel && say(`do.${rel}.${turn}`)].filter(Boolean).join(' ');
+    const card = workResultCard({ say: words, day: null, whyFirst: true, art, topic: stack,
+      todo: { title: rel && say(`result.todo.title.${rel}`), tag: say('result.todo.tag'), job },
+      fold: { title: say('result.fold.read.title'), lines: [read] } });
+    // The second drawn title of the fold goes under the first.
+    const fold = [...card.children].find(node => node.className.includes('talk-res__fold'));
+    const more = resultSection(say('result.fold.do.title'), [text(tip)]);
+    if (fold && more) fold.children[1].appendChild(more);
     addCopy(card, say('result.todo.button'), job);
     return { controls: true, node: card };
   }
