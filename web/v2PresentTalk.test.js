@@ -241,3 +241,24 @@ test('a caution day takes the care answer', async () => {
   const [answer] = walk(root).filter(node => node.getAttribute('data-talk-block') === 'answer');
   assert.ok(words(answer).includes(pack[presentKey('answer.care', day)]));
 });
+
+// No mock draws a ring on the answer: only someone who used the keyboard may see one.
+test('a result opened on a fresh page draws no ring on the heading it focuses', async () => {
+  await env(); press(mount(), 'team', 'seeNow');
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const open = hasBeenActive => {
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userActivation: { hasBeenActive } } });
+    document.activeElement = document.body;
+    const root = mount(), focused = document.activeElement;
+    assert.ok(walk(root).includes(focused), 'the heading still takes focus');
+    return { root, quiet: focused.getAttribute('data-quiet-focus') != null };
+  };
+  try {
+    const fresh = open(false);
+    assert.equal(fresh.quiet, true);
+    assert.ok(walk(fresh.root).some(node => node.tag === 'style' && /\[data-quiet-focus\]:focus-visible\s*\{\s*outline:\s*none/.test(node._text)));
+    assert.equal(open(true).quiet, false);
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator;
+  }
+});
