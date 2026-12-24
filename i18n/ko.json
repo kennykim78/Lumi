@@ -1658,8 +1658,14 @@
     "todayScore": "{score}점"
   },
   "season": {
-    "name": { "bowl": "동지 팥죽", "moon": "보름달" },
-    "act": { "bowl": "팥죽 보기", "moon": "보름달 보기" }
+    "name": {
+      "bowl": "동지 팥죽",
+      "moon": "보름달"
+    },
+    "act": {
+      "bowl": "팥죽 보기",
+      "moon": "보름달 보기"
+    }
   },
   "settings": {
     "title": "설정",

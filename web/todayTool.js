@@ -237,6 +237,9 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
       if (toolBusy || toolOpened) return;
       keyboardRun = typeof document !== 'undefined' && [act, surface].includes(document.activeElement);
       saveTool();
+      // Pressed means used (saved above), so Skip goes off for the rest of the animation.
+      const pass = Array.from(host.children ?? []).find(node => node.className?.includes('v2-talk__skip-tool'));
+      if (pass) pass.disabled = true;
       if (isSeason) {
         toolBusy = true; act.disabled = true; surface.disabled = true;
         surface.setAttribute('aria-busy', 'true'); shapeNow.setAttribute('data-phase', 'go');
@@ -261,7 +264,7 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
         setTimeout(() => { die.face.textContent = diceAnimal(face); }, i * (1000 / 12));
       });
       unlockSound(); // still inside the press
-      setTimeout(() => { revealTool(false, true); effect(SOUND_HZ.die); }, 1000);
+      setTimeout(() => { revealTool(false, true); if (host.isConnected !== false) effect(SOUND_HZ.die); }, 1000);
     };
     bindToolGesture(surface, {
       allowDrag: isDice, onAction: runTool,

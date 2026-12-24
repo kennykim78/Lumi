@@ -1645,8 +1645,14 @@
     "todayScore": "{score} điểm"
   },
   "season": {
-    "name": { "bowl": "Cháo đậu đỏ Đông chí", "moon": "Trăng rằm" },
-    "act": { "bowl": "Xem bát cháo", "moon": "Xem trăng rằm" }
+    "name": {
+      "bowl": "Cháo đậu đỏ Đông chí",
+      "moon": "Trăng rằm"
+    },
+    "act": {
+      "bowl": "Xem bát cháo",
+      "moon": "Xem trăng rằm"
+    }
   },
   "settings": {
     "title": "Cài đặt",
