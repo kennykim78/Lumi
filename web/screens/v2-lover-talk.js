@@ -68,6 +68,8 @@ const STYLES = `${ART_ROCK}
 .talk-lover-res__sec { display:flex; flex-direction:column; gap:8px; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); font-size:15px; }
 .talk .talk-lover-res__sec h3 { font-size:15px; font-weight:700; line-height:1.5; }
 .talk-lover-res__sec[data-lav] { background:var(--situation-bored); }
+/* The mock's 4px above and below each chart. It sits on the holder: the shared drawing sets its own margin inline. */
+.talk-lover-res__sec[data-lover-block] > div { margin-block:4px; }
 .talk-lover-res__sec[data-todo] { border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
 .talk-lover-res__mean { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:center; }
 .talk-lover-res__mean img { width:44px; height:74px; object-fit:cover; border-radius:6px; }
