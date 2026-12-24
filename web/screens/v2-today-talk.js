@@ -991,7 +991,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       let added;
       // The additions are fetched only with the flag on, beside the packs.
       [pack, cardPack, added] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),
-        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })) : null]);
+        // Without them (module or words missing) the talk opens as it is with the flag off.
+        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })).catch(() => null) : null]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
       if (root.hidden) return;
       if (added?.words && !extras) {
