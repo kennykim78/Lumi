@@ -53,7 +53,14 @@ export function playEntry({ slot, room, flags, onInvite }) {
   let shell = null, shown = [], kept = [], opening = false, disposed = false, words = null;
   // A game is on from its start until the list is back; `ended` waits for that (the room expired).
   let running = false, ended = null;
+  // Takes the room's current people into the list that is up (set by fill()).
+  let follow = null;
   const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));
+  const seated = () => {
+    const { members, hostId } = room();
+    return seatNames(members, hostId)
+      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
+  };
   const restore = () => {
     shown.forEach(node => { node.hidden = false; });
     kept.forEach(([node, display]) => { node.style.display = display; });
@@ -64,8 +71,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
 
   const retrying = new WeakMap();
 
-  /** Call on every room update: it touches the button only. */
+  /** Call on every room update: it touches the button, and the game list while that is up. */
   async function entry(button) {
+    follow?.();
     words ??= await loadPlayPack('lobby');
     if (disposed) return;
     if (!words) return retry(button);
@@ -131,10 +139,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
     if (!hasGame(loaded)) loaded = await all;
     // `words` is the lobby pack; the entry button is hidden until it is here.
     if (disposed || !words || !from.isConnected) return;
-    // Who plays is fixed here: the games and the ending count the same people by the same index.
-    const { id, members, hostId } = room();
-    const people = seatNames(members, hostId)
-      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));
+    // The games and the ending count the same people by the same index; only the list takes newcomers in.
+    const { id } = room();
+    const people = seated();
     const list = people.map(({ name }) => ({ name }));
     // A play screen is the whole page: what stands beside the room (the resumed room's title and prompt) goes too.
     const beside = [...(slot.parentNode?.children ?? [])].filter(node => node !== slot);
@@ -244,8 +251,9 @@ export function playEntry({ slot, room, flags, onInvite }) {
       last?.game.discard?.();
       // Fewer seats than people ("who plays"): the game and its ending know only them, in the order picked.
       const some = setup.order && setup.order.length < people.length ? setup.order : null;
-      const playing = some ? some.map(i => people[i]) : people;
-      const names = some ? some.map(i => list[i]) : list;
+      // Copies: a paused round keeps its own people when someone joins the room.
+      const playing = some ? some.map(i => people[i]) : [...people];
+      const names = some ? some.map(i => list[i]) : [...list];
       const order = some ? some.map((_, i) => i) : setup.order;
       let game = null, ending = {};
       if (canEnd()) {
@@ -324,7 +332,17 @@ export function playEntry({ slot, room, flags, onInvite }) {
       if (Object.keys(games).length > had) lobby.refresh();
     };
     lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite, onCloseOff: () => closeOff(),
-      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });
+      onReturn: () => { running = false; if (ended) finish(); else { follow(); askAgain(); } } });
+    follow = () => {
+      if (current.disposed || !lobby.listed()) return;
+      const now = seated(), seat = new Map(now.map((person, i) => [person.id, i]));
+      if (now.length < MIN_PLAYERS || (now.length === people.length && people.every((person, i) => now[i].id === person.id))) return;
+      const at = people.map(person => seat.get(person.id) ?? -1);
+      people.splice(0, people.length, ...now);
+      list.splice(0, list.length, ...now.map(({ name }) => ({ name })));
+      lobby.reseat(at);
+    };
+    follow();
     return arrive;
   }
 

@@ -104,7 +104,8 @@ test('two questions, a start number, then the ladder stays; without the result w
   await settle(2600, t);
   assert.equal(saved().pick, 0);
   for (const node of [root, mount()]) {
-    assert.deepEqual(hit(node), ['\n' + pack['box.late.3']]);
+    assert.deepEqual(hit(node), [pack['box.late.3']]);
+    assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 0, 'the reached job stands still');
     assert.ok(words(node).includes('「파일 모으기」에 닿았어요.'));
     assert.ok(!words(node).includes(pack['tool.cover']));
     assert.equal(act(node, 'meaning'), undefined);

@@ -10,16 +10,6 @@
         ]
       ]
     },
-    "public/assets/play-ideal.css": {
-      "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
-      "after": "a488e53909b8a1d9a506a2fc0f38415f966a5702eb886fcefb62e9649d0ec791",
-      "reverse": [
-        [
-          "\n/* The boast card and what goes on it (frames 88 and 90). */\n.play-root .ideal .switches { padding: 4px 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }\n.play-root .ideal .switches div { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }\n.play-root .ideal .switches div + div { border-top: 1px solid var(--border); }\n.play-root .ideal .switches b { font-weight: 600; }\n.play-root .ideal .ask-min { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 20px; background: var(--surface); color: var(--primary); }\n.play-root .ideal .ask-min b { font-weight: 600; }\n.play-root .ideal .share { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 16px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }\n.play-root .ideal .share .art svg { max-width: 100%; height: auto; }\n.play-root .ideal .share h3 { font-size: 21px; line-height: 30px; font-weight: 600; }\n.play-root .ideal .share .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }\n.play-root .ideal .share .mini svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .ideal .share b { font-weight: 600; }\n.play-root .ideal .share small { color: var(--muted); }\n\n/* A long name stays in its own column of the gathered page. */\n",
-          "\n/* A long name stays in its own column of the gathered page. */\n"
-        ]
-      ]
-    },
     "public/assets/play-mafia.css": {
       "before": "b2274c9ba51f0a7ccf5a3b0e4177713a94d82b2fb44f2bf17d95d1d50b59e4ea",
       "after": "8a9a648497842d34bbd6d29335e45e7ba4cc7dab0b54e73b84b4be69c41397f7",
@@ -168,20 +158,6 @@
         ]
       ]
     },
-    "content/ko/_talk/present-talk.json": {
-      "before": "ce1c3bac92fffa62ff16273bda8bb17bb268059bdfb35f4a4435e021b4b267a5",
-      "after": "6f2ff4301ddd429e28df107503f9d374d33726813b0c76947934eaac16c7f4bf",
-      "reverse": [
-        [
-          "  \"again.worry\": \"그럼 다른 걱정은 무엇인가요?\",\n  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n  \"tool.jar\": \"쪽지 통\",\n",
-          "  \"again.worry\": \"그럼 다른 걱정은 무엇인가요?\",\n  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 시간대 점수는 따로 계산해요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n  \"tool.jar\": \"쪽지 통\",\n"
-        ],
-        [
-          "  \"prep.2.note\": \"한 걸음에 1분이면 돼요.\",\n  \"tag.todo.later\": \"줄이기\",\n  \"tag.slip.1\": \"시작하기\",\n  \"tag.slip.2\": \"줄이기\",\n  \"tag.slip.3\": \"확인하기\",\n  \"tag.slip.4\": \"이어 가기\",\n  \"tag.slip.5\": \"시작하기\",\n  \"tag.slip.6\": \"이어 가기\",\n  \"tag.slip.7\": \"시작하기\",\n  \"tag.slip.8\": \"확인하기\",\n  \"tag.slip.9\": \"시작하기\",\n  \"tag.slip.10\": \"줄이기\",\n  \"tag.slip.11\": \"줄이기\",\n  \"tag.slip.12\": \"줄이기\",\n  \"tag.slip.13\": \"이어 가기\",\n  \"tag.slip.14\": \"확인하기\",\n  \"tag.slip.15\": \"시작하기\",\n  \"tag.slip.16\": \"시작하기\",\n  \"tag.slip.17\": \"확인하기\",\n  \"tag.slip.18\": \"이어 가기\",\n  \"tag.slip.19\": \"줄이기\",\n  \"tag.slip.20\": \"확인하기\",\n  \"tag.slip.21\": \"이어 가기\"\n}\n",
-          "  \"prep.2.note\": \"한 걸음에 1분이면 돼요.\",\n  \"tag.todo.later\": \"줄이기\"\n}\n"
-        ]
-      ]
-    },
     "content/ko/_talk/school-result.json": {
       "before": "2539b1bf3bdd8b4c355f387007b23a338ed046ec01d0a81d6a77e4b40a10dc76",
       "after": "f54085b7d9e9229211b6f7b85408e9b2742979fc04c56590fe59cddba2612ec9",
@@ -270,38 +246,6 @@
         ]
       ]
     },
-    "web/presentTalk.test.js": {
-      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
-      "after": "765620495515552791250e567404aed0ff89cdf5caa32f7d8ea1b3d4e03bf143",
-      "reverse": [
-        [
-          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
-          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
-        ],
-        [
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/24 P1 day tools, approved as written (17:55).\n",
-          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
-        ]
-      ]
-    },
-    "web/schoolResult.js": {
-      "before": "16568a2812557580d48b6b51dae3cc2a9df1de48e0461c90d2757e3ced91ac3c",
-      "after": "77906b49895a0b4695000acb578db1bfdc8a6978657532e5a982072974d9c2f7",
-      "reverse": [
-        [
-          "// Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys\n// that override chartPack (chart.<id>.title) and star.say {name}{sign}{element}, zodiac.say\n// {name}{animal}. The why line is why.<basis>.<0|1> from `words` alone.\nimport { judgeToday } from '../engine/judge.js';\n",
-          "// Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys\n// that override chartPack (chart.<id>.title, why.<basis>) and star.say {name}{sign}{element},\n// zodiac.say {name}{animal}.\nimport { judgeToday } from '../engine/judge.js';\n"
-        ],
-        [
-          "import { animateCharts } from './ui/chartMotion.js';\nimport { dayTurn } from './ui/workResultBlocks.js';\n\n",
-          "import { animateCharts } from './ui/chartMotion.js';\n\n"
-        ],
-        [
-          "\n  // Two wordings per basis, turned as in the company results (page 2026-12-24 class-days).\n  const why = [[words['why.label'], data && words[`why.${data.basis}.${dayTurn(when).alt}`]],[words['unchanged.label'], own.unchanged]]\n    .filter(([, sentence]) => sentence)\n",
-          "\n  const why = [[words['why.label'], data && word(`why.${data.basis}`)], [words['unchanged.label'], own.unchanged]]\n    .filter(([, sentence]) => sentence)\n"
-        ]
-      ]
-    },
     "web/schoolResult.test.js": {
       "before": "3138e646d208742b61b9ed352524d11ea17775ca18870911eae41b351ef4f057",
       "after": "73a4b494017cf1861a6b994da70b915ac9b7ddeda0589bb1a96150d1e13c3d99",
@@ -313,68 +257,6 @@
         [
           "\n// Approved page 2026-12-24 class-days, sections 2 and 4-6: the ten days from 12/25 in order.\ntest('every basis day says why, two wordings turning every ten days', async () => {\n  await env();\n  const expected = ['monthYear.0', 'star.0', 'saju.0', 'elements.0', 'numbers.1', 'monthYear.1', 'star.1', 'saju.1', 'elements.1', 'numbers.0'];\n  expected.forEach((key, i) => {\n    const date = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10);\n    const model = schoolResult({ person, when: date, words, chartPack });\n    assert.ok(said(block(model, 'why')).includes(read(words)[`why.${key}`]), `${date} ${key}`);\n  });\n});\n\ntest('an element day draws the chart under its own title', async () => {\n  await env();\n  const model = schoolResult({ person, when: '2026-12-28', words, chartPack });\n  assert.equal(block(model, 'basis').title, '나의 오행');\n  assert.ok(html(block(model, 'basis')).includes('<svg'));\n});\n\ntest('no birth date: no chart and no value-based face', async () => {\n",
           "\ntest('no birth date: no chart and no value-based face', async () => {\n"
-        ]
-      ]
-    },
-    "web/screens/v2-friend-talk.js": {
-      "before": "dc7659f12beb1946933c097676aec1ae67573b03435676cd7ab3a23f7d307e86",
-      "after": "fdd622b5f8aea53bde26fbc7c75d7cb788db9dce82aa9c7181008303be7a0ba4",
-      "reverse": [
-        [
-          "    }\n    // Title from the approved P5 page, part 4.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', words('zodiac.title') ? copy('zodiac.title') : '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n",
-          "    }\n    // No approved page titles the zodiac pictures, so they stand without one.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n"
-        ]
-      ]
-    },
-    "web/screens/v2-present-talk.js": {
-      "before": "913f015d8be30493fce7134f264ee4d07d086ff2531493021369a8fe1f05c8a4",
-      "after": "6bd685629713b78954c20b1cf5fbb68cc6b85e8e74878cdf73d4bdf97cc0e2dd",
-      "reverse": [
-        [
-          "    // The card also asks with a turn suffix ('caution.3').\n    // A low opening day answers with care too (approved P5 page, part 3).\n    const answer = face => line(model.answer === 'answer.care' || face?.split('.')[0] === 'caution' ? 'answer.care'\n      : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);\n",
-          "    // The card also asks with a turn suffix ('caution.3').\n    const answer = face => line(face?.split('.')[0] === 'caution' ? 'answer.care'\n      : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);\n"
-        ]
-      ]
-    },
-    "web/screens/v2-today-steps.js": {
-      "before": "9071e6270b3e4fe803e2e5b74059429b2626fe2c20ed7d6faab9728f22759fda",
-      "after": "c8ee427125e15c57b692abba1ad12cb6edd4398088dff1e4872cefdc9e753170",
-      "reverse": [
-        [
-          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { friendArrivalNote, keepResultNodes, sameQuestionNode } from './v2-keep.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n",
-          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n"
-        ],
-        [
-          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query) {\n  const branch = luckPillarsAt(when).day[1];\n",
-          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) {\n  const branch = luckPillarsAt(when).day[1];\n"
-        ],
-        [
-          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  const friendPicked = !!readAction('today', when, null, self).picks?.cards?.length;\n  mountTodayTalk({ body, steps: [], person, when, saved,\n",
-          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  mountTodayTalk({ body, steps: [], person, when, saved,\n"
-        ],
-        [
-          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);\n    },\n  });\n  friendArrivalNote(body, query, friendPicked);\n}\n",
-          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n    },\n  });\n}\n"
-        ],
-        [
-          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n",
-          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n"
-        ],
-        [
-          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const almanac = flag('v2Almanac') === true;\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n",
-          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n"
-        ],
-        [
-          "      const charts = todayChartData(person.birth, when, trace, week);\n      const friendPicked = !!readAction('today', when, null, stampOf(person, person.cal)).picks?.cards?.length;\n      let own = null;\n",
-          "      const charts = todayChartData(person.birth, when, trace, week);\n      let own = null;\n"
-        ],
-        [
-          "        const self = stampOf(person, person.cal);\n        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n",
-          "        const self = stampOf(person, person.cal);\n        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n"
-        ],
-        [
-          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when),\n            ...keepResultNodes(when, stampOf(person, person.cal))].filter(Boolean);\n        },\n      });\n      friendArrivalNote(body, query, friendPicked);\n    }\n",
-          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n        },\n      });\n    }\n"
         ]
       ]
     },
@@ -538,20 +420,6 @@
         ]
       ]
     },
-    "web/screens/v2-schoolmate-talk.js": {
-      "before": "b3b0e5ad546aa9c016c1f94a6e57f8b32b8c33628aae76748cc84f985ea09927",
-      "after": "5c6593a34dd672ada91f17fb598a6418b6bc958025d8ebc9078d4951ccebee4b",
-      "reverse": [
-        [
-          "    const line = copy(noteKey(answers.dist, answers.go, n));\n    // 「바로 볼게요.」 before the second question: a recommendation, not drawn. It reads as \"go first\".\n    const go = answers.go ?? 'go';\n    const say = text('', 'talk-ck__say', 'div');\n",
-          "    const line = copy(noteKey(answers.dist, answers.go, n));\n    const say = text('', 'talk-ck__say', 'div');\n"
-        ],
-        [
-          "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${go}`) },\n      method: { title: unapproved(`result.methodTitle.${go}`), lines: [unapproved(`result.method.${go}`), unapproved('result.methodMore')] },\n    };\n",
-          "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },\n      method: { title: unapproved(`result.methodTitle.${answers.go}`), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },\n    };\n"
-        ]
-      ]
-    },
     "web/screens/join-waiting.js": {
       "before": "3229fd9128a0d5a701e65f793477e1cf37ce71896d2e71a114730f5fd3f46668",
       "after": "8286fa20ee65a366d26e1064fccd6784e116cd337694275c0866cc91c87e3bb9",
@@ -684,16 +552,6 @@
         ]
       ]
     },
-    "web/screens/v2-project-talk.js": {
-      "before": "867109efb733d0db1cc1ecf709b9c7d374c392e7e07cfe520840a6e7a0414baf",
-      "after": "e75842b1f563ac2259ff644835b3c03e94aa31865c65b9a79667c7dd3b274854",
-      "reverse": [
-        [
-          "    const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn\n    // 「바로 볼게요.」 after 「시작하기 전」 or 「마감 직전」 has its own drawn sentence (stage 6 page).\n    const early = hard ? undefined : unapproved(`result.answer.stage.${stage}`);\n    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');\n    const job = unapproved(`result.todo.${at}.${end}`);\n    // 「바로 볼게요.」 before the second question: a recommendation, not drawn on a result page. It\n    // reads the sharing sentences. The \"you said\" card below stays tied to a real answer.\n    const answered = hard ?? 'share';\n    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: early ?? unapproved(`result.answer.${answered}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answered}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answered}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },\n",
-          "    const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn\n    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');\n    const job = unapproved(`result.todo.${at}.${end}`);\n    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${hard}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${hard}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${hard}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },\n"
-        ]
-      ]
-    },
     "web/ui/charts.js": {
       "before": "2aff2b5c8f074e8c2f68c270deedbf0b7862e0aef1d035c5277e033898c84d7c",
       "after": "650d8a0e50140b6d3a7cd3e210e4364bc574963b8e483013ec1afd29211ffc4f",
@@ -730,86 +588,6 @@
         ]
       ]
     },
-    "tools/copy-plain.baseline.json": {
-      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
-      "after": "8e2903a1e7f48288acdfa73cdc3a7a8bb56aaeff977b0a6cbebd99858fbb93be",
-      "reverse": [
-        [
-          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.message\", \"rule\": \"ending\", \"text\": \"너도 오늘 카드 뽑아 봐\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.notCard\", \"rule\": \"metaphor\", \"text\": \"내 카드와 결과\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n",
-          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n"
-        ],
-        [
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
-        ],
-        [
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
-        ],
-        [
-          "      \"/bag.caution\": \"label\",\n      \"/why.saju.0\": \"sentence\",\n      \"/why.saju.1\": \"sentence\",\n      \"/why.elements.0\": \"sentence\",\n      \"/why.elements.1\": \"sentence\",\n      \"/why.numbers.0\": \"sentence\",\n      \"/why.numbers.1\": \"sentence\",\n      \"/why.monthYear.0\": \"sentence\",\n      \"/why.monthYear.1\": \"sentence\",\n      \"/why.star.0\": \"sentence\",\n      \"/why.star.1\": \"sentence\",\n      \"/chart.elements.title\": \"label\",\n      \"/chart.week.title\": \"label\",\n",
-          "      \"/bag.caution\": \"label\",\n      \"/why.star\": \"sentence\",\n      \"/chart.week.title\": \"label\",\n"
-        ],
-        [
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn.good.0\": \"sentence\",\n      \"/result.answer.turn.good.1\": \"sentence\",\n      \"/result.answer.turn.good.2\": \"sentence\",\n      \"/result.answer.turn.good.3\": \"sentence\",\n      \"/result.answer.turn.good.4\": \"sentence\",\n      \"/result.answer.turn.good.5\": \"sentence\",\n      \"/result.answer.turn.good.6\": \"sentence\",\n      \"/result.answer.turn.low.0\": \"sentence\",\n      \"/result.answer.turn.low.1\": \"sentence\",\n      \"/result.answer.turn.low.2\": \"sentence\",\n      \"/result.answer.turn.low.3\": \"sentence\",\n      \"/result.answer.turn.low.4\": \"sentence\",\n      \"/result.answer.turn.low.5\": \"sentence\",\n      \"/result.answer.turn.low.6\": \"sentence\",\n      \"/result.answer.sleepy.good.0\": \"sentence\",\n      \"/result.answer.sleepy.good.1\": \"sentence\",\n      \"/result.answer.sleepy.good.2\": \"sentence\",\n      \"/result.answer.sleepy.good.3\": \"sentence\",\n      \"/result.answer.sleepy.good.4\": \"sentence\",\n      \"/result.answer.sleepy.good.5\": \"sentence\",\n      \"/result.answer.sleepy.good.6\": \"sentence\",\n      \"/result.answer.sleepy.low.0\": \"sentence\",\n      \"/result.answer.sleepy.low.1\": \"sentence\",\n      \"/result.answer.sleepy.low.2\": \"sentence\",\n      \"/result.answer.sleepy.low.3\": \"sentence\",\n      \"/result.answer.sleepy.low.4\": \"sentence\",\n      \"/result.answer.sleepy.low.5\": \"sentence\",\n      \"/result.answer.sleepy.low.6\": \"sentence\",\n      \"/result.answer.hard.good.0\": \"sentence\",\n      \"/result.answer.hard.good.1\": \"sentence\",\n      \"/result.answer.hard.good.2\": \"sentence\",\n      \"/result.answer.hard.good.3\": \"sentence\",\n      \"/result.answer.hard.good.4\": \"sentence\",\n      \"/result.answer.hard.good.5\": \"sentence\",\n      \"/result.answer.hard.good.6\": \"sentence\",\n      \"/result.answer.hard.low.0\": \"sentence\",\n      \"/result.answer.hard.low.1\": \"sentence\",\n      \"/result.answer.hard.low.2\": \"sentence\",\n      \"/result.answer.hard.low.3\": \"sentence\",\n      \"/result.answer.hard.low.4\": \"sentence\",\n      \"/result.answer.hard.low.5\": \"sentence\",\n      \"/result.answer.hard.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
-        ],
-        [
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.stage.before\": \"sentence\",\n      \"/result.answer.stage.late\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n",
-          "      \"/result.art\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n"
-        ],
-        [
-          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/pick/title\": \"label\",\n      \"/board/pick/hint\": \"sentence\",\n      \"/board/pick/turn\": \"sentence\",\n      \"/board/pick/turnAgain\": \"sentence\",\n      \"/board/pick/back\": \"label\",\n      \"/board/starJoin/title\": \"label\",\n      \"/board/starJoin/none\": \"sentence\",\n      \"/board/starJoin/some\": \"sentence\",\n      \"/board/starJoin/done\": \"sentence\",\n      \"/board/starJoin/note\": \"sentence\",\n      \"/board/starJoin/again\": \"label\",\n      \"/board/recital/label\": \"label\",\n",
-          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/recital/label\": \"label\",\n"
-        ],
-        [
-          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmKeep\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n",
-          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n"
-        ],
-        [
-          "      \"/wheels.title\": \"label\",\n      \"/zodiac.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n",
-          "      \"/wheels.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n"
-        ],
-        [
-          "      \"/tag.todo.later\": \"label\",\n      \"/tag.slip.1\": \"label\",\n      \"/tag.slip.2\": \"label\",\n      \"/tag.slip.3\": \"label\",\n      \"/tag.slip.4\": \"label\",\n      \"/tag.slip.5\": \"label\",\n      \"/tag.slip.6\": \"label\",\n      \"/tag.slip.7\": \"label\",\n      \"/tag.slip.8\": \"label\",\n      \"/tag.slip.9\": \"label\",\n      \"/tag.slip.10\": \"label\",\n      \"/tag.slip.11\": \"label\",\n      \"/tag.slip.12\": \"label\",\n      \"/tag.slip.13\": \"label\",\n      \"/tag.slip.14\": \"label\",\n      \"/tag.slip.15\": \"label\",\n      \"/tag.slip.16\": \"label\",\n      \"/tag.slip.17\": \"label\",\n      \"/tag.slip.18\": \"label\",\n      \"/tag.slip.19\": \"label\",\n      \"/tag.slip.20\": \"label\",\n      \"/tag.slip.21\": \"label\",\n      \"/asked\": \"sentence\",\n",
-          "      \"/tag.todo.later\": \"label\",\n      \"/asked\": \"sentence\",\n"
-        ],
-        [
-          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/tag.face.memo.0\": \"label\",\n      \"/tag.face.memo.1\": \"label\",\n      \"/tag.face.memo.2\": \"label\",\n      \"/tag.face.memo.3\": \"label\",\n      \"/tag.face.memo.4\": \"label\",\n      \"/tag.face.memo.5\": \"label\",\n      \"/tag.face.solve.0\": \"label\",\n      \"/tag.face.solve.1\": \"label\",\n      \"/tag.face.solve.2\": \"label\",\n      \"/tag.face.solve.3\": \"label\",\n      \"/tag.face.solve.4\": \"label\",\n      \"/tag.face.solve.5\": \"label\",\n      \"/tag.face.write.0\": \"label\",\n      \"/tag.face.write.1\": \"label\",\n      \"/tag.face.write.2\": \"label\",\n      \"/tag.face.write.3\": \"label\",\n      \"/tag.face.write.4\": \"label\",\n      \"/tag.face.write.5\": \"label\",\n      \"/prep.1.title\": \"label\",\n",
-          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/prep.1.title\": \"label\",\n"
-        ],
-        [
-          "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
-          "    },\n    \"content/ko/_talk/work-days.json\": {\n"
-        ]
-      ]
-    },
-    "public/index.html": {
-      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
-      "after": "929229670e67f2ce71fb00756d4e73227fd7fffe6c791041312c6bf3a6fec05f",
-      "reverse": [
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
-        ],
-        [
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
-          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
-        ]
-      ]
-    },
     "public/assets/play-gauge.css": {
       "before": "cd1bb24424de6102459bb1ee8d4e894baf42be3406f10ebeb004340fb1a90b53",
       "after": "8d29cbe2388a78cc83a0f3923da40c460dd1f1fab3f9b215ab37ae02efd0281a",
@@ -828,26 +606,6 @@
         ]
       ]
     },
-    "public/assets/play-mind.css": {
-      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
-      "after": "bf7f868c19728435dd90b8e01ba529fea9abdfac43859f58ce7ad7758032b1dc",
-      "reverse": [
-        [
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 140px; height: 140px; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
-          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
-        ]
-      ]
-    },
-    "public/assets/play.css": {
-      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
-      "after": "7f6d903e12102e3d6da9fc8edd3f667bf201f835681c7d0705614ec24468208b",
-      "reverse": [
-        [
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
-          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
-        ]
-      ]
-    },
     "web/play/screens/ending.test.js": {
       "before": "bf1ac49304917205212ddab62e1ddcf66848be6ae11f620fc2587f9be69011b0",
       "after": "c37dcfcea6923fd3f4cb887a2993672e50a2d0011b7241097ff1784bebb08065",
@@ -855,24 +613,6 @@
         [
           "});\n\ntest('long names: the who row of the results stays a row, each name in its own column', () => {\n  assert.match(read('../../../public/assets/play.css'), /\\.play-root \\.whos button \\{[^}]*max-width: 84px;/);\n});\n",
           "});\n"
-        ]
-      ]
-    },
-    "web/play/screens/gauge.js": {
-      "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
-      "after": "8300a7172fd758f6070fd5060da478b253384bba80faed11016dd931e68f9c49",
-      "reverse": [
-        [
-          "\n  /* Frame 115: the leader is marked; a shared first place marks nobody. */\n  function showLast() {\n    const turn = currentTurn(state);\n    const top = Math.max(...seats.map(seat => state.scores[seat]));\n    const ahead = seats.filter(seat => state.scores[seat] === top);\n    const leader = ahead.length === 1 ? ahead[0] : null;\n    show({\n",
-          "\n  /* Frame 115. */\n  function showLast() {\n    const turn = currentTurn(state);\n    show({\n"
-        ],
-        [
-          "        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(leader, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n",
-          "        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(null, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n"
-        ],
-        [
-          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n",
-          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n"
         ]
       ]
     },
@@ -984,67 +724,241 @@
         ]
       ]
     },
-    "web/app.js": {
-      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "aa0163dca6f4cf87cbacf96770ba06762f0b515e04fcfe0bd9fc8c681763940b",
+    "public/assets/play-bomb.css": {
+      "before": "e59d26a5cd37946d8c0f1c6ea333355d4eab341c27e4effd8bde47f9cee98797",
+      "after": "22515a93c9e5edd735ec3e907398b38cf9a99cf2bdfa6470a355c2c3f1750ec6",
       "reverse": [
         [
-          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n",
-          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n"
+          "/* Every picture reacts to its moment. */\n.play-root .slide { transform-box: fill-box; animation: play-bomb-slide 1.3s ease-in-out infinite; }\n@keyframes play-bomb-slide { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(5px); } }\n.play-root .bm-intro > svg { transform-origin: 50% 60%; animation: play-bomb-throb 2.6s ease-in-out infinite; }\n",
+          "/* Every picture reacts to its moment. */\n.play-root .slide { transform-box: fill-box; animation: play-look 1.3s ease-in-out infinite; }\n.play-root .bm-intro > svg { transform-origin: 50% 60%; animation: play-bomb-throb 2.6s ease-in-out infinite; }\n"
         ],
         [
-          "import { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\n",
-          "import { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\n"
+          ".play-root .bm-boom .eye { animation: play-bomb-shut 2.8s ease-in-out infinite; }\n@keyframes play-bomb-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n",
+          ".play-root .bm-boom .eye { animation: play-bomb-shut 2.8s ease-in-out infinite; }\n.play-root .bm-pair .mv, .play-root .bm-hero .mv { animation: play-hop 1.9s ease-in-out infinite; }\n@keyframes play-bomb-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }\n"
+        ]
+      ]
+    },
+    "public/assets/play-box.css": {
+      "before": "91e874a89cb0770a93d752b065518e985e95d826ce3fe4a8eb41bd69ee1cfac0",
+      "after": "3ab3014b211d97b7a28d05de588835c4933dea5103c9f954c97f24699757dc2c",
+      "reverse": [
+        [
+          ".play-root .box-game[data-moment=\"peek\"] .names .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }\n",
+          ".play-root .box-game[data-moment=\"peek\"] .names .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"peek\"] .piles .hot > svg + svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game[data-moment=\"win\"] :is(.art, .shead, .crowns, .whos [aria-pressed=\"true\"]) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .box-game[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .box-game[data-moment=\"win\"] .tally .hot > svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .box-game .spec[data-on] .pic { animation: play-beat 1.5s ease-in-out infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-ideal.css": {
+      "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
+      "after": "5a751aa6c9715b2d1dd84f5a38f1d6ef16f2bd946b2a30d34e014a24fb7fa282",
+      "reverse": [
+        [
+          "\n/* The boast card and what goes on it (frames 88 and 90). */\n.play-root .ideal .switches { padding: 4px 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }\n.play-root .ideal .switches div { display: flex; align-items: center; justify-content: space-between; min-height: 62px; }\n.play-root .ideal .switches div + div { border-top: 1px solid var(--border); }\n.play-root .ideal .switches b { font-weight: 600; }\n.play-root .ideal .ask-min { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 18px; border: 1px dashed var(--primary); border-radius: 20px; background: var(--surface); color: var(--primary); }\n.play-root .ideal .ask-min b { font-weight: 600; }\n.play-root .ideal .share { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 16px; border: 1px solid var(--sand-line); border-radius: 26px; background: linear-gradient(180deg, var(--d-t), var(--surface)); text-align: center; }\n.play-root .ideal .share .art svg { max-width: 100%; height: auto; }\n.play-root .ideal .share h3 { font-size: 21px; line-height: 30px; font-weight: 600; }\n.play-root .ideal .share .mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }\n.play-root .ideal .share .mini svg { animation: play-nudge 6s ease-in-out infinite; }\n.play-root .ideal .share b { font-weight: 600; }\n.play-root .ideal .share small { color: var(--muted); }\n\n/* A long name stays in its own column of the gathered page. */\n",
+          "\n/* A long name stays in its own column of the gathered page. */\n"
         ],
         [
-          "\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n",
-          "\n/** 단순 placeholder 화면(B3/B4에서 본문 대체). */\nfunction placeholderScreen(titleKey, bodyKey) {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t(titleKey)));\n  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));\n  wrap.appendChild(body);\n  return wrap;\n}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n"
+          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n",
+          ".play-root .ideal[data-moment=\"hide\"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"pick\"] .pics [aria-pressed=\"true\"] svg { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .ideal[data-moment=\"win\"] :is(.art, .shead, .whos [aria-pressed=\"true\"], .rank li:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .ideal[data-moment=\"win\"] .art .hop .mv { animation: none; }\n.play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-mind.css": {
+      "before": "3422c396ec4be6528f7583fe72596ce5fbe87cc40b41f6cf9c185975f3cdfaf3",
+      "after": "10872239feded066287a7ced723cf208c65514221390d92275a737bfbb3e7c67",
+      "reverse": [
+        [
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .m-pic > svg { width: 140px; height: 140px; }\n.play-root .mind .m-pic > svg { animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n",
+          ".play-root .mind .art > svg { max-width: 100%; height: auto; }\n.play-root .mind .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }\n"
+        ]
+      ]
+    },
+    "public/assets/play-nunchi.css": {
+      "before": "2f89dd04bf2ec7405c204354590ceb33952e073e291248d5bbf6fb0c69a5e10c",
+      "after": "6f55810e42662aa4611c8c4a0dbc897cfd85ff3a3464a2569a1d8602b3c79282",
+      "reverse": [
+        [
+          ".play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n",
+          ".play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }\n.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }\n.play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }\n"
+        ]
+      ]
+    },
+    "public/assets/play.css": {
+      "before": "2ea0d9f6c746340b3b07cda7ebaf45a212a3a02f83de47a4b6fa5cd4f279576a",
+      "after": "13faef4498c85f8bc5cfd03615f26ffb8db56691a1d981cb3edb7cfd6cf87e4c",
+      "reverse": [
+        [
+          ".play-root .who .name b { text-align: center; }\n.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n",
+          ".play-root .who .name b { text-align: center; }\n.play-root .who [aria-pressed=\"true\"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }\n"
         ],
         [
-          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n",
-          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n"
+          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root .m-hop .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root .duo .won svg { transform-origin: 50% 100%; animation: play-rockabit 4s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n",
+          ".play-root .m-peek .eye { animation: play-peek 4.6s ease-in-out infinite; }\n.play-root :is(.m-hop, .votes, .tally > span:has(em), .bars > div:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d) infinite; }\n.play-root :is(.names, .whos) [aria-pressed=\"true\"] .mv { animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button[aria-pressed=\"true\"] svg, .play-root .duo .won svg { transform-origin: 50% 100%; animation: play-hop 1.9s ease-in-out infinite; }\n.play-root .pics button.no svg, .play-root .duo:has(.won) > :not(.won) svg, .play-root .plays .out svg { transform-origin: 50% 100%; animation: play-droop 3.4s ease-in-out infinite; }\n"
         ],
         [
-          "    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n",
-          "    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n"
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 84px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n",
+          ".play-root .whos { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }\n.play-root .whos button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; min-height: 62px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; background: none; font-size: 13px; line-height: 18px; color: var(--muted); }\n.play-root .whos [aria-pressed=\"true\"] { border-color: var(--primary); background: var(--surface); color: var(--text); font-weight: 600; }\n"
+        ]
+      ]
+    },
+    "web/play/screens/gauge.js": {
+      "before": "51840e5dcd9630f84de232be9bcc1afa784fec13360ead164404ccebfc2c2138",
+      "after": "8a046ed1d5fe37acb1ef70c47fe887090cbff89172e5365c3358a1026fb76da7",
+      "reverse": [
+        [
+          "  function showLost(seat, main, onward) {\n    show({\n      tag: countTag(), back: showReveal,\n      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n",
+          "  function showLost(seat, main, onward) {\n    show({\n      back: showReveal,\n      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n"
         ],
         [
-          "  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n",
-          "  clearActions();\n  clearPlans();\n"
+          "  }\n\n  /* Frame 115: the leader is marked; a shared first place marks nobody. */\n  function showLast() {\n    const turn = currentTurn(state);\n    const top = Math.max(...seats.map(seat => state.scores[seat]));\n    const ahead = seats.filter(seat => state.scores[seat] === top);\n    const leader = ahead.length === 1 ? ahead[0] : null;\n    show({\n      tag: countTag(), back: showReveal,\n",
+          "  }\n\n  /* Frame 115. */\n  function showLast() {\n    const turn = currentTurn(state);\n    show({\n      tag: countTag(), back: showReveal,\n"
         ],
         [
-          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n",
-          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n"
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(leader, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n      },\n",
+          "        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-peek', face(faceName(turn.main), { width: 96 })),\n          head(t('last.head'), t('last.sub', { name: name(turn.main) })), ends(turn.scale), tally(null, null));\n        add(foot, button(screen, 'btn', t('last.button'), showHide));\n      },\n"
         ],
         [
-          "\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n",
-          "\n  const nodes = [];\n"
+          "      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,\n          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));\n",
+          "      paint(body, foot, screen) {\n        body.className = 'body body--mid';\n        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));\n        if (cards > 1) {\n          const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
+      "after": "b0506738af3013b6f4b0ba3bcfeba1100123362079d52d6b39ed33fb3c3fc40c",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/backTo.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/app.js\" />\n    <link rel=\"modulepreload\" href=\"../web/firstChar.js\" />\n"
         ],
         [
-          "\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n",
-          "\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n"
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
         ],
         [
-          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n",
-          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n"
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
         ],
         [
-          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n",
-          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n"
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
         ],
         [
-          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n",
-          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n"
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
+        ]
+      ]
+    },
+    "web/screens/v2-board-lenses.js": {
+      "before": "0c1db260982ecc636b1b473be832084dbe2479d6046050d5a9da18358e4cc6b4",
+      "after": "e18e826cb758f8408b6fb22783635434c293121cbc9424603e1a13539dce3025",
+      "reverse": [
+        [
+          "import { backTo } from '../backTo.js';\nimport { flag, v2ArtRun } from '../flags.js';\n",
+          "import { flag, v2ArtRun } from '../flags.js';\n"
+        ],
+        [
+          "    }\n    backTo(BOARD_BACK_HASH);\n  });\n",
+          "    }\n    location.hash = BOARD_BACK_HASH;\n  });\n"
+        ]
+      ]
+    },
+    "web/screens/v2-couple-steps.js": {
+      "before": "d9ed8b4ad09e3c98afbd3f0f11dd0a43aa86fc0ad0794809b386da1a3f8c8261",
+      "after": "f857009b5312c3dccda4724f2baf7e8ba58400207d9da135465f74986ed7d4d8",
+      "reverse": [
+        [
+          "\nimport { backTo } from '../backTo.js';\nimport { t, getLanguage } from '../i18nClient.js';\n",
+          "\nimport { t, getLanguage } from '../i18nClient.js';\n"
+        ],
+        [
+          "    }\n    backTo(COUPLE_BACK_HASH);\n  });\n",
+          "    }\n    location.hash = COUPLE_BACK_HASH;\n  });\n"
+        ]
+      ]
+    },
+    "web/screens/v2-curious-steps.js": {
+      "before": "240760f2e53b484b8b234e4fc7eed9da060d2e0594e5386f5cfd85a4305d7e40",
+      "after": "0a4966b1469922f82c47845ad960eb545ca2fe18248ee0d6be1ee8cc6ffab855",
+      "reverse": [
+        [
+          "\nimport { backTo } from '../backTo.js';\nimport { t } from '../i18nClient.js';\n",
+          "\nimport { t } from '../i18nClient.js';\n"
+        ],
+        [
+          "  const back = backButton();\n  back.addEventListener('click', () => { backTo(backHash); });\n  head.appendChild(back);\n",
+          "  const back = backButton();\n  back.addEventListener('click', () => { location.hash = backHash; });\n  head.appendChild(back);\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-steps.js": {
+      "before": "9071e6270b3e4fe803e2e5b74059429b2626fe2c20ed7d6faab9728f22759fda",
+      "after": "c7242f76e5d13cbb7579a8dd6e4bb2d6f25716255c81b629dc578b1e8dc38cd6",
+      "reverse": [
+        [
+          "import { backTo } from '../backTo.js';\nimport { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';\n",
+          "import { datePaging, mountDatePaging, renderDateReading } from '../datePaging.js';\n"
+        ],
+        [
+          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { friendArrivalNote, keepResultNodes, sameQuestionNode } from './v2-keep.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n",
+          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n"
+        ],
+        [
+          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query) {\n  const branch = luckPillarsAt(when).day[1];\n",
+          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) {\n  const branch = luckPillarsAt(when).day[1];\n"
+        ],
+        [
+          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  const friendPicked = !!readAction('today', when, null, self).picks?.cards?.length;\n  mountTodayTalk({ body, steps: [], person, when, saved,\n",
+          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  mountTodayTalk({ body, steps: [], person, when, saved,\n"
+        ],
+        [
+          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);\n    },\n  });\n  friendArrivalNote(body, query, friendPicked);\n}\n",
+          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n    },\n  });\n}\n"
+        ],
+        [
+          "  back.textContent = t('v2steps.back');\n  back.addEventListener('click', () => { backTo('#/'); });\n  headRow.appendChild(back);\n",
+          "  back.textContent = t('v2steps.back');\n  back.addEventListener('click', () => { location.hash = '#/'; });\n  headRow.appendChild(back);\n"
+        ],
+        [
+          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n",
+          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n"
+        ],
+        [
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const almanac = flag('v2Almanac') === true;\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n",
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n"
+        ],
+        [
+          "      const charts = todayChartData(person.birth, when, trace, week);\n      const friendPicked = !!readAction('today', when, null, stampOf(person, person.cal)).picks?.cards?.length;\n      let own = null;\n",
+          "      const charts = todayChartData(person.birth, when, trace, week);\n      let own = null;\n"
+        ],
+        [
+          "        const self = stampOf(person, person.cal);\n        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n",
+          "        const self = stampOf(person, person.cal);\n        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n"
+        ],
+        [
+          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when),\n            ...keepResultNodes(when, stampOf(person, person.cal))].filter(Boolean);\n        },\n      });\n      friendArrivalNote(body, query, friendPicked);\n    }\n",
+          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n        },\n      });\n    }\n"
         ]
       ]
     },
     "web/screens/v2-today-talk.js": {
       "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
-      "after": "f6e84a713cc5f2267fcb3bf53d2c3d546e2d537b46c8d813b81d32bf695d5650",
+      "after": "04571d0a1e58fecd9afe16ea9f17562fe660d328878d82f6232621650f5501a0",
       "reverse": [
+        [
+          "import { backTo } from '../backTo.js';\nimport { t, getLanguage } from '../i18nClient.js';\n",
+          "import { t, getLanguage } from '../i18nClient.js';\n"
+        ],
         [
           "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
           "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+        ],
+        [
+          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { backTo('#/'); }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n",
+          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n"
         ],
         [
           "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
@@ -1061,6 +975,542 @@
         [
           "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
           "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/lover-talk.json": {
+      "before": "b0c5025a317dd0053de119c439b04bc806ca0d037bc037c9d1546e2525dc03c7",
+      "after": "49236aa3aa7afe83adf80a378abcb1bbe5ee7f382b96953fc7b7d6f4923540bc",
+      "reverse": [
+        [
+          "  \"tool.skip\": \"카드를 대신 골라 주세요.\",\n  \"card.0.pic\": \"광대 카드예요. 가벼운 짐을 들고 길을 나서는 그림이에요.\",\n  \"card.0.me\": \"오늘 나는 상대와 새로운 것을 해 보고 싶을 수 있어요.\",\n",
+          "  \"tool.skip\": \"카드를 대신 골라 주세요.\",\n  \"card.0.pic\": \"바보 카드예요. 가벼운 짐을 들고 길을 나서는 그림이에요.\",\n  \"card.0.me\": \"오늘 나는 상대와 새로운 것을 해 보고 싶을 수 있어요.\",\n"
+        ],
+        [
+          "  \"tool.turnYou\": \"상대 카드 뒤집기\",\n  \"card.0.name\": \"이 카드의 이름은 「광대」예요.\",\n  \"card.1.name\": \"이 카드의 이름은 「마법사」예요.\",\n",
+          "  \"tool.turnYou\": \"상대 카드 뒤집기\",\n  \"card.0.name\": \"이 카드의 이름은 「바보」예요.\",\n  \"card.1.name\": \"이 카드의 이름은 「마법사」예요.\",\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/present-talk.json": {
+      "before": "ce1c3bac92fffa62ff16273bda8bb17bb268059bdfb35f4a4435e021b4b267a5",
+      "after": "891766578ce48290b426dcca47a7844ff5b2cea9de872144f69aeee99facd8f0",
+      "reverse": [
+        [
+          "  \"again.worry\": \"그럼 다른 걱정은 무엇인가요?\",\n  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n  \"tool.jar\": \"쪽지 통\",\n",
+          "  \"again.worry\": \"그럼 다른 걱정은 무엇인가요?\",\n  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 시간대 점수는 따로 계산해요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n  \"tool.jar\": \"쪽지 통\",\n"
+        ],
+        [
+          "  \"chart.saju.say\": \"도움 되는 것과 신경 쓸 것의 크기가 같아요. 둘을 더하면 0이라 오늘은 보통이에요.\",\n  \"chart.saju.say.care\": \"신경 쓸 것과 도움 되는 것의 크기가 같아요. 둘을 더하면 0이라 오늘은 보통이에요.\",\n  \"chart.saju.say.-1.0\": \"신경 쓸 것이 조금 있는 날이에요. 둘을 더하면 −1이라 오늘은 주의가 필요해요.\",\n",
+          "  \"chart.saju.say\": \"도움 되는 것과 신경 쓸 것의 크기가 같아요. 둘을 더하면 0이라 오늘은 보통이에요.\",\n  \"chart.saju.say.-1.0\": \"신경 쓸 것이 조금 있는 날이에요. 둘을 더하면 −1이라 오늘은 주의가 필요해요.\",\n"
+        ],
+        [
+          "  \"chart.week.say\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\",\n  \"chart.week.say.help\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\",\n  \"chart.span.title\": \"오늘과 이달과 올해\",\n",
+          "  \"chart.week.say\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\",\n  \"chart.span.title\": \"오늘과 이달과 올해\",\n"
+        ],
+        [
+          "  \"chart.span.say\": \"올해 전체는 순조로운 편이고, 이달은 조금 조심하면 좋아요.\",\n  \"chart.span.say.care\": \"이달은 조금 조심하면 좋고, 올해 전체는 순조로운 편이에요.\",\n  \"chart.numbers.title\": \"오늘의 숫자\",\n",
+          "  \"chart.span.say\": \"올해 전체는 순조로운 편이고, 이달은 조금 조심하면 좋아요.\",\n  \"chart.numbers.title\": \"오늘의 숫자\",\n"
+        ],
+        [
+          "  \"prep.2.note\": \"한 걸음에 1분이면 돼요.\",\n  \"tag.todo.later\": \"줄이기\",\n  \"tag.slip.1\": \"시작하기\",\n  \"tag.slip.2\": \"줄이기\",\n  \"tag.slip.3\": \"확인하기\",\n  \"tag.slip.4\": \"이어 가기\",\n  \"tag.slip.5\": \"시작하기\",\n  \"tag.slip.6\": \"이어 가기\",\n  \"tag.slip.7\": \"시작하기\",\n  \"tag.slip.8\": \"확인하기\",\n  \"tag.slip.9\": \"시작하기\",\n  \"tag.slip.10\": \"줄이기\",\n  \"tag.slip.11\": \"줄이기\",\n  \"tag.slip.12\": \"줄이기\",\n  \"tag.slip.13\": \"이어 가기\",\n  \"tag.slip.14\": \"확인하기\",\n  \"tag.slip.15\": \"시작하기\",\n  \"tag.slip.16\": \"시작하기\",\n  \"tag.slip.17\": \"확인하기\",\n  \"tag.slip.18\": \"이어 가기\",\n  \"tag.slip.19\": \"줄이기\",\n  \"tag.slip.20\": \"확인하기\",\n  \"tag.slip.21\": \"이어 가기\"\n}\n",
+          "  \"prep.2.note\": \"한 걸음에 1분이면 돼요.\",\n  \"tag.todo.later\": \"줄이기\"\n}\n"
+        ]
+      ]
+    },
+    "public/assets/entry-screens.css": {
+      "before": "35ec5dda388ef06c152e3504f05087ada30e1166035d63509ca9207d85812f9a",
+      "after": "0992fb600e7231349f7a4d60e0944711dd928a536c2307df106e5f68a951f533",
+      "reverse": [
+        [
+          ".v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n/* Calendar kind: legend and two radio cards, as in the 2026-12-22 stage5 mock. */\n.v2-steps--couple[data-couple-start] .v2c-cal { border: 0; margin: 0; padding: 0; min-width: 0; }\n.v2-steps--couple[data-couple-start] .v2c-cal legend { padding: 0; margin-bottom: var(--space-xs); font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__track { gap: 8px; padding: 0; background: none; }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px solid var(--color-border-strong); border-radius: 14px; background: var(--color-surface); color: var(--v2-ink-primary); font-weight: 400; }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt::before { content: ''; box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--color-border-strong); border-radius: 50%; background: var(--color-surface); }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt[aria-checked=\"true\"]::before { border: 2px solid var(--color-primary); background: var(--color-primary); box-shadow: inset 0 0 0 3px var(--color-surface); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n",
+          ".v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
+      "after": "b9373a4aba0cfbf068688bcaa3bd85163449ae9895ac1d4d21f72687a9d8e7ff",
+      "reverse": [
+        [
+          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say.help\", \"rule\": \"length\", \"text\": \"{good}일은 도움 되는 것이 가장 많고, {care}일은 신경 쓸 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n",
+          "    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.week.say\", \"rule\": \"length\", \"text\": \"{care}일은 신경 쓸 것이 가장 많고, {good}일은 도움 되는 것이 가장 많아요.\", \"source\": \"Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html (drawn dates as {care}/{good}); APPROVED_DESIGNS frozen mock\"},\n    {\"file\": \"content/ko/_talk/present-talk.json\", \"key\": \"/chart.star.air\", \"rule\": \"metaphor\", \"text\": \"바람\", \"source\": \"Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock\"},\n"
+        ],
+        [
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.message\", \"rule\": \"ending\", \"text\": \"너도 오늘 카드 뽑아 봐\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.notCard\", \"rule\": \"metaphor\", \"text\": \"내 카드와 결과\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n",
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n"
+        ],
+        [
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
+        ],
+        [
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
+        ],
+        [
+          "      \"/bag.caution\": \"label\",\n      \"/why.saju.0\": \"sentence\",\n      \"/why.saju.1\": \"sentence\",\n      \"/why.elements.0\": \"sentence\",\n      \"/why.elements.1\": \"sentence\",\n      \"/why.numbers.0\": \"sentence\",\n      \"/why.numbers.1\": \"sentence\",\n      \"/why.monthYear.0\": \"sentence\",\n      \"/why.monthYear.1\": \"sentence\",\n      \"/why.star.0\": \"sentence\",\n      \"/why.star.1\": \"sentence\",\n      \"/chart.elements.title\": \"label\",\n      \"/chart.week.title\": \"label\",\n",
+          "      \"/bag.caution\": \"label\",\n      \"/why.star\": \"sentence\",\n      \"/chart.week.title\": \"label\",\n"
+        ],
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn.good.0\": \"sentence\",\n      \"/result.answer.turn.good.1\": \"sentence\",\n      \"/result.answer.turn.good.2\": \"sentence\",\n      \"/result.answer.turn.good.3\": \"sentence\",\n      \"/result.answer.turn.good.4\": \"sentence\",\n      \"/result.answer.turn.good.5\": \"sentence\",\n      \"/result.answer.turn.good.6\": \"sentence\",\n      \"/result.answer.turn.low.0\": \"sentence\",\n      \"/result.answer.turn.low.1\": \"sentence\",\n      \"/result.answer.turn.low.2\": \"sentence\",\n      \"/result.answer.turn.low.3\": \"sentence\",\n      \"/result.answer.turn.low.4\": \"sentence\",\n      \"/result.answer.turn.low.5\": \"sentence\",\n      \"/result.answer.turn.low.6\": \"sentence\",\n      \"/result.answer.sleepy.good.0\": \"sentence\",\n      \"/result.answer.sleepy.good.1\": \"sentence\",\n      \"/result.answer.sleepy.good.2\": \"sentence\",\n      \"/result.answer.sleepy.good.3\": \"sentence\",\n      \"/result.answer.sleepy.good.4\": \"sentence\",\n      \"/result.answer.sleepy.good.5\": \"sentence\",\n      \"/result.answer.sleepy.good.6\": \"sentence\",\n      \"/result.answer.sleepy.low.0\": \"sentence\",\n      \"/result.answer.sleepy.low.1\": \"sentence\",\n      \"/result.answer.sleepy.low.2\": \"sentence\",\n      \"/result.answer.sleepy.low.3\": \"sentence\",\n      \"/result.answer.sleepy.low.4\": \"sentence\",\n      \"/result.answer.sleepy.low.5\": \"sentence\",\n      \"/result.answer.sleepy.low.6\": \"sentence\",\n      \"/result.answer.hard.good.0\": \"sentence\",\n      \"/result.answer.hard.good.1\": \"sentence\",\n      \"/result.answer.hard.good.2\": \"sentence\",\n      \"/result.answer.hard.good.3\": \"sentence\",\n      \"/result.answer.hard.good.4\": \"sentence\",\n      \"/result.answer.hard.good.5\": \"sentence\",\n      \"/result.answer.hard.good.6\": \"sentence\",\n      \"/result.answer.hard.low.0\": \"sentence\",\n      \"/result.answer.hard.low.1\": \"sentence\",\n      \"/result.answer.hard.low.2\": \"sentence\",\n      \"/result.answer.hard.low.3\": \"sentence\",\n      \"/result.answer.hard.low.4\": \"sentence\",\n      \"/result.answer.hard.low.5\": \"sentence\",\n      \"/result.answer.hard.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
+        ],
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.stage.before\": \"sentence\",\n      \"/result.answer.stage.late\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.share\": \"sentence\",\n"
+        ],
+        [
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/pick/title\": \"label\",\n      \"/board/pick/hint\": \"sentence\",\n      \"/board/pick/turn\": \"sentence\",\n      \"/board/pick/turnAgain\": \"sentence\",\n      \"/board/pick/back\": \"label\",\n      \"/board/starJoin/title\": \"label\",\n      \"/board/starJoin/none\": \"sentence\",\n      \"/board/starJoin/some\": \"sentence\",\n      \"/board/starJoin/done\": \"sentence\",\n      \"/board/starJoin/note\": \"sentence\",\n      \"/board/starJoin/again\": \"label\",\n      \"/board/recital/label\": \"label\",\n",
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/recital/label\": \"label\",\n"
+        ],
+        [
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmKeep\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n",
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n"
+        ],
+        [
+          "      \"/wheels.title\": \"label\",\n      \"/zodiac.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n",
+          "      \"/wheels.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n"
+        ],
+        [
+          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.care\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n",
+          "      \"/chart.saju.say\": \"sentence\",\n      \"/chart.saju.say.-1.0\": \"sentence\",\n"
+        ],
+        [
+          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.week.say.help\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n",
+          "      \"/chart.week.say\": \"sentence\",\n      \"/chart.span.title\": \"label\",\n"
+        ],
+        [
+          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.span.say.care\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n",
+          "      \"/chart.span.say\": \"sentence\",\n      \"/chart.numbers.title\": \"label\",\n"
+        ],
+        [
+          "      \"/tag.todo.later\": \"label\",\n      \"/tag.slip.1\": \"label\",\n      \"/tag.slip.2\": \"label\",\n      \"/tag.slip.3\": \"label\",\n      \"/tag.slip.4\": \"label\",\n      \"/tag.slip.5\": \"label\",\n      \"/tag.slip.6\": \"label\",\n      \"/tag.slip.7\": \"label\",\n      \"/tag.slip.8\": \"label\",\n      \"/tag.slip.9\": \"label\",\n      \"/tag.slip.10\": \"label\",\n      \"/tag.slip.11\": \"label\",\n      \"/tag.slip.12\": \"label\",\n      \"/tag.slip.13\": \"label\",\n      \"/tag.slip.14\": \"label\",\n      \"/tag.slip.15\": \"label\",\n      \"/tag.slip.16\": \"label\",\n      \"/tag.slip.17\": \"label\",\n      \"/tag.slip.18\": \"label\",\n      \"/tag.slip.19\": \"label\",\n      \"/tag.slip.20\": \"label\",\n      \"/tag.slip.21\": \"label\",\n      \"/asked\": \"sentence\",\n",
+          "      \"/tag.todo.later\": \"label\",\n      \"/asked\": \"sentence\",\n"
+        ],
+        [
+          "      \"/birthHelp\": \"sentence\",\n      \"/birthExample\": \"label\",\n      \"/calendarLabel\": \"label\",\n",
+          "      \"/birthHelp\": \"sentence\",\n      \"/calendarLabel\": \"label\",\n"
+        ],
+        [
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/tag.face.memo.0\": \"label\",\n      \"/tag.face.memo.1\": \"label\",\n      \"/tag.face.memo.2\": \"label\",\n      \"/tag.face.memo.3\": \"label\",\n      \"/tag.face.memo.4\": \"label\",\n      \"/tag.face.memo.5\": \"label\",\n      \"/tag.face.solve.0\": \"label\",\n      \"/tag.face.solve.1\": \"label\",\n      \"/tag.face.solve.2\": \"label\",\n      \"/tag.face.solve.3\": \"label\",\n      \"/tag.face.solve.4\": \"label\",\n      \"/tag.face.solve.5\": \"label\",\n      \"/tag.face.write.0\": \"label\",\n      \"/tag.face.write.1\": \"label\",\n      \"/tag.face.write.2\": \"label\",\n      \"/tag.face.write.3\": \"label\",\n      \"/tag.face.write.4\": \"label\",\n      \"/tag.face.write.5\": \"label\",\n      \"/prep.1.title\": \"label\",\n",
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/prep.1.title\": \"label\",\n"
+        ],
+        [
+          "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
+          "    },\n    \"content/ko/_talk/work-days.json\": {\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
+      "after": "bae1c592148de1efdb13cb853395fd39ce433ccc9328b24da0d65a11d0076dff",
+      "reverse": [
+        [
+          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n",
+          " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n"
+        ],
+        [
+          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n",
+          "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n"
+        ],
+        [
+          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n",
+          "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n"
+        ],
+        [
+          "}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n",
+          "}\n\n/** 단순 placeholder 화면(B3/B4에서 본문 대체). */\nfunction placeholderScreen(titleKey, bodyKey) {\n  const wrap = el('section', 'stack');\n  wrap.appendChild(screenHeader(t(titleKey)));\n  const body = el('p', 't-body-relaxed t-muted', t(bodyKey));\n  wrap.appendChild(body);\n  return wrap;\n}\n\n/* ── 화면들 ─────────────────────────────────────────────────────── */\n\n"
+        ],
+        [
+          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { backTo('#/'); };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n",
+          "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { location.hash = '#/'; };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n"
+        ],
+        [
+          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          backTo('#/');\n        },\n        onEditInfo: () => {\n",
+          "        onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김\n        onBack: () => {\n          location.hash = '#/';\n        },\n        onEditInfo: () => {\n"
+        ],
+        [
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n",
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onModeSwitch: (m) => switchTo('pair', m),\n"
+        ],
+        [
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            backTo('#/');\n          },\n          onEditInfo: () => {\n",
+          "          onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김\n          onBack: () => {\n            location.hash = '#/';\n          },\n          onEditInfo: () => {\n"
+        ],
+        [
+          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n",
+          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).\n"
+        ],
+        [
+          "    {\n      onBack: () => {\n        backTo('#/');\n      },\n      onEditInfo: () => {\n",
+          "    {\n      onBack: () => {\n        location.hash = '#/';\n      },\n      onEditInfo: () => {\n"
+        ],
+        [
+          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; backTo('#/'); },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n",
+          "    {\n      // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.\n      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },\n      onShareInvite: () => shareInviteLink(roomId, t('party.title')),\n      // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).\n"
+        ],
+        [
+          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { backTo('#/party'); } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n",
+          "          title: t('board.title'),\n          shareAll: t('board.shareAll'),\n          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),\n          empty: t('board.empty'),\n          // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.\n"
+        ],
+        [
+          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { backTo('#/people'); },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n",
+          "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n"
+        ],
+        [
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n",
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n"
+        ],
+        [
+          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n",
+          "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n"
+        ],
+        [
+          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.\n  runOnboarding(root, { splash: false }).then(() => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n",
+          "  _prevTabPath = null;\n  const root = document.getElementById('app');\n  const minAge = await getMinAge(getCountry());\n  renderOnboardingProfile(root, minAge, () => {\n    _onboardingAfterDelete = false;\n    history.replaceState(null, '', '#/');\n"
+        ],
+        [
+          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n",
+          "  //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.\n  clearActions();\n  clearPlans();\n  // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):\n"
+        ],
+        [
+          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.replace('#/'); } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n",
+          "      copy: edit?.copy,\n    },\n    { onStart, onLater: () => { location.hash = '#/'; } }\n  );\n  // The later form ends with the privacy link, below its two buttons (frozen reference page).\n"
+        ],
+        [
+          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root, { splash = true } = {}) {\n  const minAge = await getMinAge(getCountry());\n  if (splash) await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n",
+          " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root) {\n  const minAge = await getMinAge(getCountry());\n  await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n"
+        ],
+        [
+          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },\n",
+          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },\n"
+        ],
+        [
+          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => root.replaceChildren(renderPrivacyPolicy(back)),\n  });\n}\n",
+          "    onYes: () => { confirmAge(); onDone(); },\n    // Routing is not active yet, so the policy opens in place and its back link returns here.\n    onPrivacy: (back) => {\n      const page = renderPrivacyPolicy();\n      page.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); back(); });\n      root.replaceChildren(page);\n    },\n  });\n}\n"
+        ],
+        [
+          "  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));\n  enter.setAttribute('href', '#/settings');\n  wrap.appendChild(enter);\n",
+          "  wrap.appendChild(screenHeader(t('flow.birthGateTitle')));\n  wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));\n  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));\n  enter.setAttribute('href', '#/settings');\n  wrap.appendChild(enter);\n"
+        ],
+        [
+          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n\n",
+          "  return bleedV2Face(birth\n    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n\n"
+        ],
+        [
+          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { backTo(DOOR_HASH); };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n",
+          "  if (!birth) return renderBirthGate();\n  const slot = el('div', 'v2-room__slot');\n  const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)\n  const open = (roomId) => {\n    const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });\n"
+        ],
+        [
+          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { backTo('#/settings'); });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n",
+          "  const back = backButton(); // inside the face: it stays the page root (gutter rule)\n  back.setAttribute('data-act', 'back');\n  back.addEventListener('click', () => { location.hash = '#/settings'; });\n  const head = el('div', 'v2-steps__head');\n  head.append(back);\n"
+        ],
+        [
+          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy(onBack = () => backTo('#/settings')) {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); onBack(); });\n  wrap.appendChild(back);\n\n",
+          " * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.\n */\nfunction renderPrivacyPolicy() {\n  const wrap = el('section', 'stack--loose stack');\n\n  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
+        ],
+        [
+          "  }\n\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n\n",
+          "  }\n\n  const nodes = [];\n\n"
+        ],
+        [
+          "  }\n\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n  }\n",
+          "  }\n\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n    const sec = el('section', 'stack--tight stack');\n    if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));\n    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n  }\n"
+        ],
+        [
+          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  back.addEventListener('click', (e) => { e.preventDefault(); backTo('#/settings'); });\n  wrap.appendChild(back);\n\n",
+          "  const back = el('a', 't-caption t-muted tap-hit', t('common.back'));\n  back.href = '#/settings';\n  wrap.appendChild(back);\n\n"
+        ],
+        [
+          "  const draw = (replay) => {\n    mountHistory(moduleEl, { ...baseCtx, replay }, {\n      onBack: () => { if (hasMovedInApp) window.history.back(); else backTo('#/'); },\n      onRetry: () => buildHistoryReplay(snap).then((next) => {\n        draw(next);\n",
+          "  const draw = (replay) => {\n    mountHistory(moduleEl, { ...baseCtx, replay }, {\n      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },\n      onRetry: () => buildHistoryReplay(snap).then((next) => {\n        draw(next);\n"
+        ],
+        [
+          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: () => { backTo('#/today'); },\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n",
+          "    const deck = drawDeck(birth, date, cards.length);\n    mountRitualPick(wrap, {}, {\n      onBack: toToday,\n      onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },\n      onOpen: (slot) => {\n"
+        ],
+        [
+          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n",
+          "       *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */\n      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n        history.replaceState(null, '', coupleDoorHash());\n"
+        ],
+        [
+          "    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n    mount();\n",
+          "    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n    mount();\n"
+        ]
+      ]
+    },
+    "web/examTalk.js": {
+      "before": "5e06560f21766e3219435ecc7f920b24224ceea0e83eb01fb43b59b5db29844c",
+      "after": "0b5d27fc11dca11b53d1983659a8c76b2cf5103d14e0c8faefbe59d28eb9adc4",
+      "reverse": [
+        [
+          "export const howKey = (kind, pick) => `face.${kind}.${faceOf(pick)}.${pick < FACES.length ? 'how' : 'how2'}`;\n// Kenny 12/24, approved-mocks/2026-12-24-p5-group-parts.html part 5: one tag per pencil face, `<kind>.<face>`.\nexport const FACE_TAGS = Object.freeze(Object.fromEntries(Object.entries({\n  memo: 'start keep keep less check check',\n  solve: 'start check check keep keep check',\n  write: 'start start start check keep less',\n}).flatMap(([kind, tags]) => tags.split(' ').map((tag, face) => [`${kind}.${face}`, tag]))));\nexport const BANDS = Object.freeze(['good', 'mid', 'caution']);\n",
+          "export const howKey = (kind, pick) => `face.${kind}.${faceOf(pick)}.${pick < FACES.length ? 'how' : 'how2'}`;\nexport const BANDS = Object.freeze(['good', 'mid', 'caution']);\n"
+        ]
+      ]
+    },
+    "web/join.js": {
+      "before": "3a484ad2e343f9317afe2c31f8f4d82eb8e7ea6b061f05c7b59c9fc530cb6e5b",
+      "after": "f57c0216d00ddc003801ac1761c8ce8cabaf3f7baa6727dd3326ffab3af73e58",
+      "reverse": [
+        [
+          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { backTo } from './backTo.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n",
+          "import { joinUrlFor, appUrlFor } from './urls.js';\nimport { upgradePersonBirth } from './savedPeople.js';\n"
+        ],
+        [
+          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { backTo(appUrlFor('#/')); } } // history can hold only the forward #board entry, so never a bare history.back()\n    );\n",
+          "      },\n      { onOpenBoard: goToBoard, onAppBridge: appBridge, onBack: () => { location.href = appUrlFor('#/'); } } // history can hold only the forward #board entry\n    );\n"
+        ]
+      ]
+    },
+    "web/loverTalk.test.js": {
+      "before": "c19f82a468e4fbc886df2ba375e66c39af657525153957a41433b19ebb066ed9",
+      "after": "b2965dd80ce8c6e73d7cc3d4ad9f37d5682d46afda1f76d3085e94669abbbe0b",
+      "reverse": [
+        [
+          "\ntest('one card, one name: the tool sentences name card 0 as the tarot pack does', () => {\n  const name = disk('content/ko/tarot.json').cards.fool.name;\n  assert.ok(pack['card.0.pic'].startsWith(`${name} 카드`), pack['card.0.pic']);\n  assert.ok(pack['card.0.name'].includes(`「${name}」`), pack['card.0.name']);\n});\n\ntest('the card order is fixed for one pair and day and holds each of the seven cards once', () => {\n",
+          "\ntest('the card order is fixed for one pair and day and holds each of the seven cards once', () => {\n"
+        ]
+      ]
+    },
+    "web/play/open.js": {
+      "before": "5d94e159445c80e2cd21ab04537607bf1e1f64783fa7c4c94456bdad873afe18",
+      "after": "a7585a53e60945002af6225b312dcf44c0f40668376c4c3197d7b1c2c2cba7c0",
+      "reverse": [
+        [
+          "import { todayISO } from '../ui/birthField.js';\nimport { flag } from '../flags.js';\nimport { isSoundOn } from '../settingsStore.js';\n\n",
+          "import { todayISO } from '../ui/birthField.js';\n\n"
+        ],
+        [
+          "  let running = false, ended = null;\n  // Takes the room's current people into the list that is up (set by fill()).\n  let follow = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n  const seated = () => {\n    const { members, hostId } = room();\n    return seatNames(members, hostId)\n      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n  };\n  const restore = () => {\n",
+          "  let running = false, ended = null;\n  const players = () => seatNames(room().members, room().hostId).map(name => ({ name }));\n  const restore = () => {\n"
+        ],
+        [
+          "\n  /** Call on every room update: it touches the button, and the game list while that is up. */\n  async function entry(button) {\n    follow?.();\n    words ??= await loadPlayPack('lobby');\n",
+          "\n  /** Call on every room update: it touches the button only. */\n  async function entry(button) {\n    words ??= await loadPlayPack('lobby');\n"
+        ],
+        [
+          "    if (disposed || !words || !from.isConnected) return;\n    // The games and the ending count the same people by the same index; only the list takes newcomers in.\n    const { id } = room();\n    const people = seated();\n    const list = people.map(({ name }) => ({ name }));\n",
+          "    if (disposed || !words || !from.isConnected) return;\n    // Who plays is fixed here: the games and the ending count the same people by the same index.\n    const { id, members, hostId } = room();\n    const people = seatNames(members, hostId)\n      .map((name, i) => ({ id: members[i].id, name, birth: members[i].birth, birthHour: members[i].birthHour }));\n    const list = people.map(({ name }) => ({ name }));\n"
+        ],
+        [
+          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    /* Until the switch is used, the settings row (approved page p4, sound and vibration) decides. */\n    let bombMuted = null;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n",
+          "    /* The bomb's sound switch outlives its instance, for as long as this play is up. */\n    let bombMuted = false;\n    /** The two seats the board ranks highest (players with a birthday only), or null. */\n"
+        ],
+        [
+          "      const some = setup.order && setup.order.length < people.length ? setup.order : null;\n      // Copies: a paused round keeps its own people when someone joins the room.\n      const playing = some ? some.map(i => people[i]) : [...people];\n      const names = some ? some.map(i => list[i]) : [...list];\n      const order = some ? some.map((_, i) => i) : setup.order;\n",
+          "      const some = setup.order && setup.order.length < people.length ? setup.order : null;\n      const playing = some ? some.map(i => people[i]) : people;\n      const names = some ? some.map(i => list[i]) : list;\n      const order = some ? some.map((_, i) => i) : setup.order;\n"
+        ],
+        [
+          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted ?? (flag('v2Sound') === true && !isSoundOn()), onMute: value => { bombMuted = value; },\n        }), ['close']);\n",
+          "          pack: bombPack, parts, penaltyPack, close: setup.close, closePack: bombClose,\n          muted: bombMuted, onMute: value => { bombMuted = value; },\n        }), ['close']);\n"
+        ],
+        [
+          "    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,\n      onReturn: () => { running = false; if (ended) finish(); else { follow(); askAgain(); } } });\n    follow = () => {\n      if (current.disposed || !lobby.listed()) return;\n      const now = seated(), seat = new Map(now.map((person, i) => [person.id, i]));\n      if (now.length < MIN_PLAYERS || (now.length === people.length && people.every((person, i) => now[i].id === person.id))) return;\n      const at = people.map(person => seat.get(person.id) ?? -1);\n      people.splice(0, people.length, ...now);\n      list.splice(0, list.length, ...now.map(({ name }) => ({ name })));\n      lobby.reseat(at);\n    };\n    follow();\n    return arrive;\n",
+          "    lobby = openLobby({ shell: current, pack: lobbyPack ?? words, players: list, games, flags, onInvite,\n      onReturn: () => { running = false; if (ended) finish(); else askAgain(); } });\n    return arrive;\n"
+        ]
+      ]
+    },
+    "web/presentTalk.js": {
+      "before": "d541b7a0abd21dc7e3a846c59aaa5ae338aba8647229c3d898884bd20df48fd9",
+      "after": "2aeeae426ff259ebfbc64dd688f070663289ee406b86827efd43c773c26de234",
+      "reverse": [
+        [
+          "export const SLIPS = Object.freeze(Array.from({ length: 21 }, (_, i) => i + 1));\n// Kenny 12/24, approved-mocks/2026-12-24-p5-group-parts.html part 5: one tag per slip, as the table.\nexport const SLIP_TAGS = Object.freeze(Object.fromEntries(\n  'start less check keep start keep start check start less less less keep check start start check keep less check keep'\n    .split(' ').map((tag, i) => [i + 1, tag])));\nexport const BANDS = Object.freeze(['good', 'mid', 'caution']);\n",
+          "export const SLIPS = Object.freeze(Array.from({ length: 21 }, (_, i) => i + 1));\nexport const BANDS = Object.freeze(['good', 'mid', 'caution']);\n"
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
+      "after": "acfdb6844a05ccd575a4118744d1aa01c03ac75d24cf3cc3a84659865e62fda0",
+      "reverse": [
+        [
+          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
+          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
+        ],
+        [
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.week.say.help', 'length', 'Drawn in approved-mocks 2200_result-today.html; read first when the slip tag says so (2026-12-24-p5-group-parts.html part 5)'],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n",
+          "    ['present-talk.json', '/chart.week.say', 'length', week],\n    ['present-talk.json', '/chart.star.air', 'metaphor', air],\n"
+        ],
+        [
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/24 P1 day tools, approved as written (17:55).\n",
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
+        ]
+      ]
+    },
+    "web/schoolResult.js": {
+      "before": "16568a2812557580d48b6b51dae3cc2a9df1de48e0461c90d2757e3ced91ac3c",
+      "after": "2d9f30f60bff82bf4675fe0574fc73564ed83f5c04a3f6af48ebbce9c0bcfd38",
+      "reverse": [
+        [
+          "// Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys\n// that override chartPack (chart.<id>.title) and star.say {name}{sign}{element}, zodiac.say\n// {name}{animal}. The why line is why.<basis>.<0|1> from `words` alone.\n// own.side ('help'|'care') says which side the chart sentences read first; 'help' takes chartPack's\n// order ahead of the one `words` overrides it with.\nimport { judgeToday } from '../engine/judge.js';\n",
+          "// Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys\n// that override chartPack (chart.<id>.title, why.<basis>) and star.say {name}{sign}{element},\n// zodiac.say {name}{animal}.\nimport { judgeToday } from '../engine/judge.js';\n"
+        ],
+        [
+          "import { animateCharts } from './ui/chartMotion.js';\nimport { dayTurn } from './ui/workResultBlocks.js';\n\n",
+          "import { animateCharts } from './ui/chartMotion.js';\n\n"
+        ],
+        [
+          "  const paragraph = value => text(value, 't-body');\n  const ordered = line => line && said((own.side === 'help' && chartPack[line.key]) || word(line.key), line.values);\n  const blocks = [];\n",
+          "  const paragraph = value => text(value, 't-body');\n  const blocks = [];\n"
+        ],
+        [
+          "      const parts = [drawn('school-figure', markup)];\n      const say = data.basis === 'star'\n        ? said(words['star.say'], { name, sign: t(`sign.${data.sign}`), element: word(`chart.star.${data.signElement}`) })\n        : ordered(chartSentence(data.basis, data, own.side));\n      if (say) parts.push(paragraph(say));\n",
+          "      const parts = [drawn('school-figure', markup)];\n      const sentence = chartSentence(data.basis, data);\n      const say = data.basis === 'star'\n        ? said(words['star.say'], { name, sign: t(`sign.${data.sign}`), element: word(`chart.star.${data.signElement}`) })\n        : sentence && said(word(sentence.key), sentence.values);\n      if (say) parts.push(paragraph(say));\n"
+        ],
+        [
+          "      parts.push(drawn('school-figure', chartMarkup('week', data, weekTitle, word)));\n      const say = ordered(chartSentence('week', data, own.side));\n      if (say) parts.push(paragraph(say));\n",
+          "      parts.push(drawn('school-figure', chartMarkup('week', data, weekTitle, word)));\n      const sentence = chartSentence('week', data);\n      const say = sentence && said(word(sentence.key), sentence.values);\n      if (say) parts.push(paragraph(say));\n"
+        ],
+        [
+          "\n  // Two wordings per basis, turned as in the company results (page 2026-12-24 class-days).\n  const why = [[words['why.label'], data && words[`why.${data.basis}.${dayTurn(when).alt}`]],[words['unchanged.label'], own.unchanged]]\n    .filter(([, sentence]) => sentence)\n",
+          "\n  const why = [[words['why.label'], data && word(`why.${data.basis}`)], [words['unchanged.label'], own.unchanged]]\n    .filter(([, sentence]) => sentence)\n"
+        ]
+      ]
+    },
+    "web/screens/v2-decide-talk.js": {
+      "before": "e0c586daf1caca60b07cd8156c049950c6b24ea5e911763377432a63e2b002b8",
+      "after": "51a52ae46fd4468c43a0c80d6f637d7e59e5c9f4ea9c7d7b11fdc31bc66a08b3",
+      "reverse": [
+        [
+          "\n  // The result page rocks its picture; in the talk the opened card stands still.\n  function cardTop(n, why, still = false) {\n    const top = text('', 'talk-env__top', 'div'); top.setAttribute('role', 'img');\n    top.setAttribute('aria-label', copy('tool.cardAria', { nth: nth(n), card: card(n, why) }));\n    const rocking = text('', still ? '' : 'art-rock', 'span'); rocking.appendChild(envelope(card(n, why), true)); top.appendChild(rocking);\n    return top;\n",
+          "\n  function cardTop(n, why) {\n    const top = text('', 'talk-env__top', 'div'); top.setAttribute('role', 'img');\n    top.setAttribute('aria-label', copy('tool.cardAria', { nth: nth(n), card: card(n, why) }));\n    const rocking = text('', 'art-rock', 'span'); rocking.appendChild(envelope(card(n, why), true)); top.appendChild(rocking);\n    return top;\n"
+        ],
+        [
+          "    // In the conversation above a result, the card is the one of the first round's worry.\n    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n, talk()?.past?.[0]?.why, true));\n    return stage;\n",
+          "    // In the conversation above a result, the card is the one of the first round's worry.\n    stage.append(tipLine(copy('tool.out', { nth: nth(n) })), cardTop(n, talk()?.past?.[0]?.why));\n    return stage;\n"
+        ]
+      ]
+    },
+    "web/screens/v2-exam-talk.js": {
+      "before": "54df6aed7f89dfbd7ac29a36079900c18a2d75356c9ed8059d063db4e11faf35",
+      "after": "219417ba40f683ab74d3c8410beed56f36ac202bc3d76fc19086a53537a18529",
+      "reverse": [
+        [
+          "import { mountTalk } from '../talkFrame.js';\nimport { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord, FACE_TAGS } from '../examTalk.js';\nimport { todoSide } from '../todayTalk.js';\nimport { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';\n",
+          "import { mountTalk } from '../talkFrame.js';\nimport { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord } from '../examTalk.js';\nimport { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';\n"
+        ],
+        [
+          "    const out = schoolResult({ person, when, words: shared, chartPack, own: {\n      // The face's tag decides which side the chart sentences say first.\n      side: todoSide(FACE_TAGS[`${model.kind}.${faceOf(n)}`]),\n      answer: say(model.answer), page, unchanged: copy('fixed'),\n",
+          "    const out = schoolResult({ person, when, words: shared, chartPack, own: {\n      answer: say(model.answer), page, unchanged: copy('fixed'),\n"
+        ]
+      ]
+    },
+    "web/screens/v2-focus-talk.js": {
+      "before": "b54b1e4c2560f18fac33b794148525483a8a497a119d147d64b2d56011a7ef42",
+      "after": "7b8af6ddaa455b3381a6ab532e5e91abd4a919c65b1be19f1d2cfa04668e4345",
+      "reverse": [
+        [
+          "    const box = text('', 'talk-glass__done', 'div'); box.setAttribute('aria-hidden', 'true');\n    const turned = text('', 'talk-glass__turn', 'span');\n    const minutes = sizes(), at = Math.max(0, minutes.indexOf(min));\n    turned.appendChild(glass(0.5, HEIGHTS[at]).svg); box.appendChild(turned);\n    const { row, choices } = sizeRow(minutes, () => {});\n",
+          "    const box = text('', 'talk-glass__done', 'div'); box.setAttribute('aria-hidden', 'true');\n    const rocking = text('', 'talk-glass__turn art-rock', 'span');\n    const minutes = sizes(), at = Math.max(0, minutes.indexOf(min));\n    rocking.appendChild(glass(0.5, HEIGHTS[at]).svg); box.appendChild(rocking);\n    const { row, choices } = sizeRow(minutes, () => {});\n"
+        ]
+      ]
+    },
+    "web/screens/v2-friend-talk.js": {
+      "before": "dc7659f12beb1946933c097676aec1ae67573b03435676cd7ab3a23f7d307e86",
+      "after": "eb5b94d25d22210595f38e144612c046dc252ce9a2618e21dd9837fab75c263e",
+      "reverse": [
+        [
+          "    }\n    // Title from the approved P5 page, part 4.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', words('zodiac.title') ? copy('zodiac.title') : '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n",
+          "    }\n    // No approved page titles the zodiac pictures, so they stand without one.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n"
+        ],
+        [
+          "    // Without a score there is no score to leave unchanged.\n    // A day whose chart was not drawn (the wheels need the friend's name) does not say it comes first.\n    const why = [['v2talk.why', basis === 'elements' && !day ? '' : `why.first.${basis}`], ['v2talk.unchanged', score.value === null ? '' : 'why.same']].filter(([, key]) => pack[key]);\n    if (why.length) {\n",
+          "    // Without a score there is no score to leave unchanged.\n    const why = [['v2talk.why', `why.first.${basis}`], ['v2talk.unchanged', score.value === null ? '' : 'why.same']].filter(([, key]) => pack[key]);\n    if (why.length) {\n"
+        ]
+      ]
+    },
+    "web/screens/v2-present-talk.js": {
+      "before": "913f015d8be30493fce7134f264ee4d07d086ff2531493021369a8fe1f05c8a4",
+      "after": "7b7cf5918eb2c9a50f319f030eb78dc20266774f77fa78fb9df0fc0c5a7449bf",
+      "reverse": [
+        [
+          "import { mountTalk } from '../talkFrame.js';\nimport { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks, SLIP_TAGS } from '../presentTalk.js';\nimport { todoSide } from '../todayTalk.js';\nimport { text, button, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';\n",
+          "import { mountTalk } from '../talkFrame.js';\nimport { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';\nimport { text, button, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';\n"
+        ],
+        [
+          "    // The card also asks with a turn suffix ('caution.3').\n    // A low opening day answers with care too (approved P5 page, part 3).\n    const answer = face => line(model.answer === 'answer.care' || face?.split('.')[0] === 'caution' ? 'answer.care'\n      : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);\n",
+          "    // The card also asks with a turn suffix ('caution.3').\n    const answer = face => line(face?.split('.')[0] === 'caution' ? 'answer.care'\n      : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);\n"
+        ],
+        [
+          "    const prep = preparation(n, answers.when === 'soon');\n    // The slip's tag decides which side the chart sentences say first.\n    const card = workResultCard({ say: words, day, side: todoSide(SLIP_TAGS[n]), art: styledArt(n), topic: noFace || prep,\n      todo: { title: copy('head.todo'), tag: say(`tag.${todo}`), job: copy(todo) },\n",
+          "    const prep = preparation(n, answers.when === 'soon');\n    const card = workResultCard({ say: words, day, art: styledArt(n), topic: noFace || prep,\n      todo: { title: copy('head.todo'), tag: say(`tag.${todo}`), job: copy(todo) },\n"
+        ]
+      ]
+    },
+    "web/screens/v2-project-talk.js": {
+      "before": "867109efb733d0db1cc1ecf709b9c7d374c392e7e07cfe520840a6e7a0414baf",
+      "after": "f8ecfeb7548a3cf6120fd66c3de06e6d73642b133aea34b6b31a0fa8a41ef2fd",
+      "reverse": [
+        [
+          "      slots[end].setAttribute('data-hit', '');\n    };\n",
+          "      slots[end].setAttribute('data-hit', '');\n      const rocking = text(slots[end].textContent, 'art-rock', 'span');\n      slots[end].textContent = ''; slots[end].appendChild(rocking);\n    };\n"
+        ],
+        [
+          "    const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn\n    // 「바로 볼게요.」 after 「시작하기 전」 or 「마감 직전」 has its own drawn sentence (stage 6 page).\n    const early = hard ? undefined : unapproved(`result.answer.stage.${stage}`);\n    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');\n    const job = unapproved(`result.todo.${at}.${end}`);\n    // 「바로 볼게요.」 before the second question: a recommendation, not drawn on a result page. It\n    // reads the sharing sentences. The \"you said\" card below stays tied to a real answer.\n    const answered = hard ?? 'share';\n    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: early ?? unapproved(`result.answer.${answered}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answered}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answered}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },\n",
+          "    const at = STAGES.includes(stage) ? stage : 'mid'; // the stage whose boxes are drawn\n    const line = [copy('tool.done', { job: jobs()[end] }), unapproved(`result.page.${at}.${end}`)].filter(Boolean).join(' ');\n    const job = unapproved(`result.todo.${at}.${end}`);\n    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${hard}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${hard}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${hard}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },\n"
+        ]
+      ]
+    },
+    "web/screens/v2-schoolmate-talk.js": {
+      "before": "b3b0e5ad546aa9c016c1f94a6e57f8b32b8c33628aae76748cc84f985ea09927",
+      "after": "2d2f7dde4ffe7743a07c608448df131c5419200a533ed1e95e506b323d628c0b",
+      "reverse": [
+        [
+          "    top.setAttribute('aria-label', copy('tool.noteAria', { note: note(n) }));\n    const cracked = rocking(cookie(true)); cracked.className = '';   // answered: it stands still\n    top.appendChild(cracked);\n    const open = text('', 'talk-ck__open', 'div'); open.append(top, text(note(n), 'talk-ck__note'));\n",
+          "    top.setAttribute('aria-label', copy('tool.noteAria', { note: note(n) }));\n    top.appendChild(rocking(cookie(true)));\n    const open = text('', 'talk-ck__open', 'div'); open.append(top, text(note(n), 'talk-ck__note'));\n"
+        ],
+        [
+          "    const line = copy(noteKey(answers.dist, answers.go, n));\n    // 「바로 볼게요.」 before the second question: a recommendation, not drawn. It reads as \"go first\".\n    const go = answers.go ?? 'go';\n    const say = text('', 'talk-ck__say', 'div');\n",
+          "    const line = copy(noteKey(answers.dist, answers.go, n));\n    const say = text('', 'talk-ck__say', 'div');\n"
+        ],
+        [
+          "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${go}`) },\n      method: { title: unapproved(`result.methodTitle.${go}`), lines: [unapproved(`result.method.${go}`), unapproved('result.methodMore')] },\n    };\n",
+          "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },\n      method: { title: unapproved(`result.methodTitle.${answers.go}`), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },\n    };\n"
+        ]
+      ]
+    },
+    "web/ui/workResultBlocks.js": {
+      "before": "f5c97f6a1bd6b7c787766b60954e8c028a5f382a352a1f950236f3fd079f03de",
+      "after": "d617c0f2cf2b402ca1dce9fa3a313078f1796ac958cc0f985b4d002ae9b0db6f",
+      "reverse": [
+        [
+          "/** say(key, vars) -> the pack sentence or null. */\nfunction chart(id, data, say, side) {\n  const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };\n",
+          "/** say(key, vars) -> the pack sentence or null. */\nfunction chart(id, data, say) {\n  const words = keys => { const said = keys.map(key => say(key)); return said.every(Boolean) ? said : null; };\n"
+        ],
+        [
+          "    // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.\n    const known = chartSentence(id, data, side);\n    lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)\n      // `.help` and `.care` are the other order of a pack's plain line; without one the plain line already reads that way.\n      : known && (say(side === 'help' ? `${known.key}.help` : known.key, known.values) ?? say(known.key.replace(/\\.care$/, ''), known.values))];\n  }\n",
+          "    // The saju sentence of this mock was drawn for one pair of letter values; other pairs have their own key or none.\n    const known = chartSentence(id, data);\n    lines = [id === 'saju' && !known && why ? say(`chart.saju.say.${why.stemValue}.${why.branchValue}`)\n      : known && say(known.key, known.values)];\n  }\n"
+        ],
+        [
+          " * @param {{title:string|null, lines:Array<string|null>}} o.fold\n * @param {'help'|'care'} [o.side] which side the chart sentences say first\n */\nexport function workResultCard({ say, day, art, topic, todo, fold, side, whyFirst = day?.basis === 'saju' }) {\n  const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');\n",
+          " * @param {{title:string|null, lines:Array<string|null>}} o.fold\n */\nexport function workResultCard({ say, day, art, topic, todo, fold, whyFirst = day?.basis === 'saju' }) {\n  const card = box('talk-res'); card.setAttribute('data-talk-result', 'work');\n"
+        ],
+        [
+          "  }\n  if (day) add(card, chart(day.basis, day, say, side), chart('week', day, say, side));\n  add(card, topic);\n",
+          "  }\n  if (day) add(card, chart(day.basis, day, say), chart('week', day, say));\n  add(card, topic);\n"
+        ]
+      ]
+    },
+    "web/v2DecideTalk.test.js": {
+      "before": "f80faa19af393295e4715ed8c427febefe7daba5077037370d4d2f9e486378c9",
+      "after": "c772d8314bf37ac286f27fa9546e2896e1b212ed01288badaa40322a290d6a58",
+      "reverse": [
+        [
+          "    assert.ok(act(node, 'meaning'));\n    assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 0, 'an answered envelope stands still');\n  }\n  press(root, 'meaning');\n  // The approved result page rocks its own picture (.envtop); the talk above it stays still.\n  for (const node of [root, mount()]) assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 1);\n});\n",
+          "    assert.ok(act(node, 'meaning'));\n  }\n});\n"
+        ]
+      ]
+    },
+    "web/v2FocusTalk.test.js": {
+      "before": "10999bba775b883bb910b240d596a455fa3584dc14421ab284666e01a132c9e5",
+      "after": "e6caefdcc05dec596a50edb52cae44a6e15a4c096fa2477e1e80940d5818c491",
+      "reverse": [
+        [
+          "    assert.equal(act(node, 'glass'), undefined);\n    assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 0, 'a finished hourglass stands still');\n  }\n  press(root, 'meaning');\n  // The approved result page rocks its own glass (.glassbox svg); the talk above it stays still.\n  for (const node of [root, mount()]) assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 1);\n});\n",
+          "    assert.equal(act(node, 'glass'), undefined);\n  }\n});\n"
         ]
       ]
     }

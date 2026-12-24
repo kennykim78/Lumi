@@ -157,7 +157,36 @@ function walk() {
       const mutPlaceholder = await page3.locator('#v2c-target').getAttribute('placeholder');
 
       await ctx.close();
-      return { comp, code, errors, fonts, platform, curious, mutPlaceholder };
+
+      /* C5 — the approved start (stage5 mock: choices above the partner form). */
+      const sctx = await browser.newContext(fixedContextOptions({ viewport: { width: 390, height: 844 } }));
+      await fixClock(sctx);
+      await sctx.addInitScript(() => {
+        localStorage.setItem('lumi:anonId', 'anon_fixed_0329b7');
+        localStorage.setItem('lumi:ageConfirmed', '1');
+        localStorage.setItem('lumi:selfBirth', '1990-05-17');
+        localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Category4: true, v2EntryScreens: true, v2CoupleStart: true }));
+      });
+      const spage = await sctx.newPage();
+      await spage.goto(`${base}/public/index.html#/v2/couple`, { waitUntil: 'domcontentloaded' });
+      await spage.locator('.entry-couple__choice[data-face="friend"]').click({ timeout: 20000 });
+      await spage.locator('#v2c-target').waitFor({ state: 'visible', timeout: 20000 });
+      const start = await spage.evaluate(() => {
+        const look = (el) => { if (!el) return null; const cs = getComputedStyle(el); return [cs.fontSize, cs.fontWeight, cs.color]; };
+        const set = document.querySelector('.v2-steps--couple fieldset.v2c-cal');
+        const cards = set ? [...set.querySelectorAll('[role="radiogroup"] [role="radio"]')].map((b) => {
+          const cs = getComputedStyle(b), mark = getComputedStyle(b, '::before');
+          return { text: b.textContent, checked: b.getAttribute('aria-checked'), height: b.getBoundingClientRect().height,
+            radius: cs.borderTopLeftRadius, border: cs.borderTopWidth, mark: mark.content !== 'none' && mark.width };
+        }) : [];
+        const toggle = document.querySelector('.birth-picker__toggle');
+        return { placeholder: document.getElementById('v2c-target').placeholder,
+          captions: set ? [...set.querySelectorAll('legend, p')].map((e) => e.textContent) : [],
+          legend: look(set && set.querySelector('legend')), label: look(document.querySelector('.v2-skeleton__target-label')),
+          cards, pickerToggle: !!toggle && !toggle.hidden };
+      });
+      await sctx.close();
+      return { comp, code, start, errors, fonts, platform, curious, mutPlaceholder };
     } finally {
       await browser.close();
       server.close();
@@ -216,4 +245,15 @@ test('G1 ★★「그 사람 보기」(curious) 부르는 이름 칸 자리표�
 test("G2 ★★생년월일 자리표시 글자 출처 = t('birth.hintFormat')(i18n 값을 바꾸면 화면도 따라간다 — 하드코딩이면 여기서 빨개진다)", { skip: SKIP }, async () => {
   const r = await walk();
   assert.equal(r.mutPlaceholder, G2_SENTINEL, '자리표시가 바뀐 i18n 값을 안 따라간다 — 하드코딩 의심(`0332 §3 B4` M4)');
+});
+
+test('C5 approved start: example date, calendar legend, two radio cards, picker line kept', { skip: SKIP }, async () => {
+  const { start } = await walk();
+  assert.equal(start.placeholder, '1974.03.15');
+  assert.deepEqual(start.captions, ['달력의 종류']);
+  assert.deepEqual(start.legend, start.label);
+  assert.deepEqual(start.cards.map((c) => [c.text, c.checked, c.radius, c.border, c.mark]),
+    [['양력', 'true', '14px', '1px', '18px'], ['음력', 'false', '14px', '1px', '18px']]);
+  for (const c of start.cards) assert.ok(c.height >= 48, `card height ${c.height}`);
+  assert.equal(start.pickerToggle, true);
 });

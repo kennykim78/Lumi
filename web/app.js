@@ -7,6 +7,7 @@
  *
  * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.
  */
+import { backTo } from './backTo.js';
 import { firstChar } from './firstChar.js';
 import { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';
 import {
@@ -3241,7 +3242,7 @@ function renderToday() {
     };
     const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출
     wrap.appendChild(formHost);
-    const goHome = () => { location.hash = '#/'; };
+    const goHome = () => { backTo('#/'); };
     const goSettings = () => { location.hash = '#/settings'; };
     if (isWork) {
       const mountWork = (drawers) => mountWorkEntry(formHost, { ...entryCtx, drawers }, {
@@ -4346,7 +4347,7 @@ function renderCoupleEntry(situation, query = {}) {
       {
         onBirthInput: () => { note.hidden = true; }, // 0361 L1 — 칸 입력 때 노트 숨김
         onBack: () => {
-          location.hash = '#/';
+          backTo('#/');
         },
         onEditInfo: () => {
           location.hash = '#/settings';
@@ -4414,7 +4415,7 @@ function renderCoupleEntry(situation, query = {}) {
         {
           onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김
           onBack: () => {
-            location.hash = '#/';
+            backTo('#/');
           },
           onModeSwitch: (m) => switchTo('pair', m),
           onPickSaved: () => {
@@ -4434,7 +4435,7 @@ function renderCoupleEntry(situation, query = {}) {
         {
           onBirthInput: () => { note.hidden = true; }, // 0362 F3 — 칸 입력 때 노트 숨김
           onBack: () => {
-            location.hash = '#/';
+            backTo('#/');
           },
           onEditInfo: () => {
             location.hash = '#/settings';
@@ -5759,7 +5760,7 @@ function renderReportArchive() {
     { shareable: true },
     {
       onBack: () => {
-        location.hash = '#/';
+        backTo('#/');
       },
       // REQ-4 공유 = 9:16 요약 카드(표시명·점수·등급·공간색만 · 본문·PII·토큰 미유입).
       // ★0324: 점수 = 저장된 답(재호출 0).
@@ -6314,7 +6315,7 @@ function renderPartyCreateComp() {
       hostBirth: selfBirth.replace(/-/g, '. '), creating, error: createError },
     {
       onBack: () => {
-        location.hash = '#/';
+        backTo('#/');
       },
       onEditInfo: () => {
         location.hash = '#/settings';
@@ -6586,7 +6587,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
     { code, members: [], count: 0 },
     {
       // Back leaves the room (history.back() would reopen the board); #/party then offers resume or a new meetup.
-      onBack: () => { _partyLiveRoom = null; location.hash = '#/'; },
+      onBack: () => { _partyLiveRoom = null; backTo('#/'); },
       onShareInvite: () => shareInviteLink(roomId, t('party.title')),
       // 친한친구 토글: 이 기기에만 기억한다. 서버에는 보드를 열 때 한 번에 보낸다(0454).
       onToggleSpicy: () => {
@@ -6839,7 +6840,7 @@ function mountHostRoom(slot, roomId, code, opts = {}) {
           t,
           title: t('board.title'),
           shareAll: t('board.shareAll'),
-          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { location.hash = '#/party'; } } : {}),
+          ...(flag('v2Category4') === true ? { resultPeople: displayPeople(latestRoom, t('party.anonymousMember')), onBack: () => { backTo('#/party'); } } : {}),
           empty: t('board.empty'),
           // ★0172 조건 1 — 빈 자리 카드의 인원 판 문구가 조사를 해소하려면 로케일이 필요하다.
           //   boardView 는 문자열도 로케일도 스스로 안 정한다(주입 규약 그대로).
@@ -7585,7 +7586,7 @@ function renderPersonDetail(id) {
     const paint = (retried = false) => buildPersonDetailCtx(self, fresh, decodedId, rank, displayName).then((ctx) => {
       if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };
       mountPeopleDetail(moduleEl, ctx, {
-        onBack: () => { location.hash = '#/people'; },
+        onBack: () => { backTo('#/people'); },
         onRetry: () => {
           const retry = moduleEl.querySelector('[data-act="retry"]');
           if (retry) retry.disabled = true;
@@ -8864,11 +8865,7 @@ function renderAgeOne(root, minAge, onDone) {
   mountAgeOne(root, ageOneContext(minAge), {
     onYes: () => { confirmAge(); onDone(); },
     // Routing is not active yet, so the policy opens in place and its back link returns here.
-    onPrivacy: (back) => {
-      const page = renderPrivacyPolicy();
-      page.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); back(); });
-      root.replaceChildren(page);
-    },
+    onPrivacy: (back) => root.replaceChildren(renderPrivacyPolicy(back)),
   });
 }
 
@@ -8993,7 +8990,7 @@ function renderV2RoomRoute(queryStr = '') {
   const birth = getSelfBirth();
   if (!birth) return renderBirthGate();
   const slot = el('div', 'v2-room__slot');
-  const onLeave = () => { location.hash = DOOR_HASH; };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)
+  const onLeave = () => { backTo(DOOR_HASH); };   // 방을 떠난다 = 문(다시 열기 행이 거기 선다)
   const open = (roomId) => {
     const h = mountPairHostRoom(slot, { roomId, onLeave, homeHref: '#/' });
     setCleanup(() => h.stop());
@@ -9043,7 +9040,7 @@ function renderV2ReportRoute() {
   const face = renderV2ReportSections(gender ? { ...me, gender: gender } : me, todayStr());
   const back = backButton(); // inside the face: it stays the page root (gutter rule)
   back.setAttribute('data-act', 'back');
-  back.addEventListener('click', () => { location.hash = '#/settings'; });
+  back.addEventListener('click', () => { backTo('#/settings'); });
   const head = el('div', 'v2-steps__head');
   head.append(back);
   face.prepend(head);
@@ -9082,11 +9079,12 @@ function renderNotFound() {
  * 스코프: 개인정보처리방침만. 화면 크롬은 t('legal.*') 키, 본문은 content legal 팩 경유
  * (하드코딩 0). renderHistory 처럼 동기 골격 + 비동기 슬롯 채움. 팩 부재 시 graceful 안내.
  */
-function renderPrivacyPolicy() {
+function renderPrivacyPolicy(onBack = () => backTo('#/settings')) {
   const wrap = el('section', 'stack--loose stack');
 
   const back = el('a', 't-caption t-muted tap-hit', t('common.back'));
   back.href = '#/settings';
+  back.addEventListener('click', (e) => { e.preventDefault(); onBack(); });
   wrap.appendChild(back);
 
   wrap.appendChild(screenHeader(t('legal.privacyTitle')));
@@ -9154,6 +9152,7 @@ function renderTerms() {
 
   const back = el('a', 't-caption t-muted tap-hit', t('common.back'));
   back.href = '#/settings';
+  back.addEventListener('click', (e) => { e.preventDefault(); backTo('#/settings'); });
   wrap.appendChild(back);
 
   wrap.appendChild(screenHeader(t('legal.termsTitle')));
@@ -9286,7 +9285,7 @@ function renderHistory(roomId) {
   const baseCtx = buildHistoryCtx(snap);
   const draw = (replay) => {
     mountHistory(moduleEl, { ...baseCtx, replay }, {
-      onBack: () => { if (hasMovedInApp) window.history.back(); else location.hash = '#/'; },
+      onBack: () => { if (hasMovedInApp) window.history.back(); else backTo('#/'); },
       onRetry: () => buildHistoryReplay(snap).then((next) => {
         draw(next);
         const retry = moduleEl.querySelector('[data-act="retry"]');
@@ -9508,7 +9507,7 @@ function renderRitual(q) {
     if (done && done.skipped) { toToday(); return; }   // 스킵한 날은 되돌아온다(막다른 길 0)
     const deck = drawDeck(birth, date, cards.length);
     mountRitualPick(wrap, {}, {
-      onBack: toToday,
+      onBack: () => { backTo('#/today'); },
       onSkip: () => { setRitual(date, { picked: '', slot: -1, skipped: true }); toToday(); },
       onOpen: (slot) => {
         const cardId = cards[deck[slot]].id;

@@ -1,6 +1,7 @@
 // Exam chat with the pencil roll, on the shared frame (web/talkFrame.js).
 import { mountTalk } from '../talkFrame.js';
-import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord } from '../examTalk.js';
+import { KINDS, DAYS, FACES, PICKS, faceOf, howKey, examPackReady, examKey, examSet, examModel, examFace, sizeWord, FACE_TAGS } from '../examTalk.js';
+import { todoSide } from '../todayTalk.js';
 import { text, button, scoreBars, TALK_WOOD, pencilDrawing, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { readAction } from '../actionStore.js';
@@ -228,6 +229,8 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
       page = { title: copy('prep.title'), parts: [prep, text(copy('prep.total'), 't-body')] };
     }
     const out = schoolResult({ person, when, words: shared, chartPack, own: {
+      // The face's tag decides which side the chart sentences say first.
+      side: todoSide(FACE_TAGS[`${model.kind}.${faceOf(n)}`]),
       answer: say(model.answer), page, unchanged: copy('fixed'),
       // The tag belongs to the job the mock draws: going on with what was studied.
       todo: { title: copy('head.todo'), tag: model.todo === 'todo.tomorrow' ? copy('result.todoTag') : '', job: say(model.todo, { face: name }) },

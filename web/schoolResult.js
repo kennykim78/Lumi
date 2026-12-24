@@ -20,6 +20,8 @@
 // Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys
 // that override chartPack (chart.<id>.title) and star.say {name}{sign}{element}, zodiac.say
 // {name}{animal}. The why line is why.<basis>.<0|1> from `words` alone.
+// own.side ('help'|'care') says which side the chart sentences read first; 'help' takes chartPack's
+// order ahead of the one `words` overrides it with.
 import { judgeToday } from '../engine/judge.js';
 import { resultBasis } from './resultBasis.js';
 import { todayChartData, chartSentence } from './todayTalk.js';
@@ -127,6 +129,7 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
   const word = key => words[key] ?? chartPack[key];
   const data = person.birth ? factsOf(person, when) : null;
   const paragraph = value => text(value, 't-body');
+  const ordered = line => line && said((own.side === 'help' && chartPack[line.key]) || word(line.key), line.values);
   const blocks = [];
 
   const face = bagFace(data?.day?.value);
@@ -146,10 +149,9 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
     const markup = title ? chartMarkup(data.basis, data, title, word) : '';
     if (markup) {
       const parts = [drawn('school-figure', markup)];
-      const sentence = chartSentence(data.basis, data);
       const say = data.basis === 'star'
         ? said(words['star.say'], { name, sign: t(`sign.${data.sign}`), element: word(`chart.star.${data.signElement}`) })
-        : sentence && said(word(sentence.key), sentence.values);
+        : ordered(chartSentence(data.basis, data, own.side));
       if (say) parts.push(paragraph(say));
       blocks.push({ k: 'basis', title, parts });
     }
@@ -162,8 +164,7 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
       if (image) { image.setAttribute('alt', animal); image.setAttribute('aria-hidden', 'false'); }
       if (image || zodiac) parts.push(box('school-zodiac', ...[image, zodiac && paragraph(zodiac)].filter(Boolean)));
       parts.push(drawn('school-figure', chartMarkup('week', data, weekTitle, word)));
-      const sentence = chartSentence('week', data);
-      const say = sentence && said(word(sentence.key), sentence.values);
+      const say = ordered(chartSentence('week', data, own.side));
       if (say) parts.push(paragraph(say));
       blocks.push({ k: 'week', title: weekTitle, parts });
     }

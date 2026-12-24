@@ -76,7 +76,11 @@ test('two questions, a size, the turn, then the glass stays with the meaning but
     assert.match(css, /\.talk__obj > svg \{[^}]*animation:art-rock/);
     assert.doesNotMatch(css, /prefers-reduced-motion/);
     assert.equal(act(node, 'glass'), undefined);
+    assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 0, 'a finished hourglass stands still');
   }
+  press(root, 'meaning');
+  // The approved result page rocks its own glass (.glassbox svg); the talk above it stays still.
+  for (const node of [root, mount()]) assert.equal(walk(node).filter(n => n.className?.split(' ').includes('art-rock')).length, 1);
 });
 
 test('skipping the turn takes the middle size of the time there is', async () => {

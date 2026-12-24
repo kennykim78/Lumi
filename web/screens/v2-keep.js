@@ -2,6 +2,7 @@
 // Basis: frozen mock approved-mocks/2026-12-24-p3-keep-share.html (flag v2Keep; code default false).
 // Korean only, like the other talk packs. Records are read from web/keepStore.js and stay on the device.
 
+import { backTo } from '../backTo.js';
 import { t } from '../i18nClient.js';
 import { v2ArtImage } from '../flags.js';
 import { Mascot } from '../ui/mascot.js';
@@ -61,16 +62,19 @@ function frame(titleKey, backHash, draw) {
   const load = () => {
     root.ready = Promise.all([loadKeepPack(), loadV2Pack('tarot', 'ko')]).then(([pack, tarot]) => {
       screen.textContent = '';
+      const bar = node('div', 'v2-talk__bar');
+      const back = press(t('v2steps.back'), 'p3-back', () => backTo(backHash));
+      const chat = node('div', 'v2-talk__chat');
       if (!pack || !tarot) {
-        screen.appendChild(press(t('common.retry'), 'btn btn--line', load));
+        back.setAttribute('aria-label', t('common.back'));
+        bar.appendChild(back);
+        chat.append(node('p', 'v2-talk__fine', t('boot.loadFailed')), press(t('common.retry'), 'btn btn--line', load));
+        screen.append(bar, chat);
         return;
       }
       const copy = words(pack);
-      const bar = node('div', 'v2-talk__bar');
-      const back = press(t('v2steps.back'), 'p3-back', go(backHash));
       back.setAttribute('aria-label', copy('back'));
       bar.append(back, node('h2', 'v2-talk__title', copy(titleKey)));
-      const chat = node('div', 'v2-talk__chat');
       screen.append(bar, chat);
       return draw(chat, copy, tarot);
     });
@@ -176,7 +180,7 @@ function drawOne(chat, copy, tarot, id, card) {
     line.append(node('b', '', copy(label)), node('span', '', text));
     meaning.appendChild(line);
   }
-  chat.append(head, factsBlock, picture, meaning, press(copy('one.back'), 'btn btn--line', go(CARDS_HASH)));
+  chat.append(head, factsBlock, picture, meaning, press(copy('one.back'), 'btn btn--line', () => backTo(CARDS_HASH)));
 }
 
 /** #/v2/cards (the collection) and #/v2/cards?c=<id> (one card that has been met). */
@@ -419,14 +423,14 @@ function drawWeek(chat, copy, tarot, talk, when) {
 
   if (seen.length) chat.appendChild(node('p', 'v2-talk__fine', copy('week.counted')));
   chat.appendChild(node('p', 'v2-talk__fine', copy('week.device')));
-  chat.appendChild(press(copy('one.back'), 'btn btn--line', go(CARDS_HASH)));
+  chat.appendChild(press(copy('one.back'), 'btn btn--line', () => backTo(CARDS_HASH)));
   animateCharts(chat);
 }
 
 /** #/v2/week: what was picked over the last seven days, counted and nothing more. */
 export function renderKeepWeek(when) {
   return frame('cards.week', CARDS_HASH, (chat, copy, tarot) => loadTalkPack('ko').then(talk => {
-    if (!talk) { chat.appendChild(press(t('common.retry'), 'btn btn--line', () => location.reload())); return; }
+    if (!talk) { chat.append(node('p', 'v2-talk__fine', t('boot.loadFailed')), press(t('common.retry'), 'btn btn--line', () => location.reload())); return; }
     drawWeek(chat, copy, tarot, talk, when);
   }));
 }

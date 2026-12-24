@@ -33,6 +33,12 @@ test('every new sentence is classified and passes the plain copy rules', () => {
   }
 });
 
+test('one card, one name: the tool sentences name card 0 as the tarot pack does', () => {
+  const name = disk('content/ko/tarot.json').cards.fool.name;
+  assert.ok(pack['card.0.pic'].startsWith(`${name} 카드`), pack['card.0.pic']);
+  assert.ok(pack['card.0.name'].includes(`「${name}」`), pack['card.0.name']);
+});
+
 test('the card order is fixed for one pair and day and holds each of the seven cards once', () => {
   const deck = loverDeck('a|b', '2026-12-22');
   assert.deepEqual(loverDeck('a|b', '2026-12-22'), deck);

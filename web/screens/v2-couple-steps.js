@@ -29,6 +29,7 @@
 // ⚠️★이 파일 주석에 backtick 을 안 쓴다 — qa-gate 의 screen literal 검사가
 //   backtick 을 문자열 구분자로 읽어서 주석 속 한글을 노출 리터럴로 센다.
 
+import { backTo } from '../backTo.js';
 import { t, getLanguage } from '../i18nClient.js';
 import { tomorrowNoteFor } from '../discoveryBlocks.js';
 import { honorificTail } from '../../locale/ko/particles.js';
@@ -1094,7 +1095,7 @@ export function renderV2CoupleSteps(person, when, opts = {}) {
       dropBrowserBack();
       return;
     }
-    location.hash = COUPLE_BACK_HASH;
+    backTo(COUPLE_BACK_HASH);
   });
 
   body.appendChild(picker);
