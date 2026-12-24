@@ -380,6 +380,26 @@
         ]
       ]
     },
+    "web/screens/v2-decide-talk.js": {
+      "before": "3d784cb855ef122b418f0065cb2b4ca723c5eb61da4deed62dfa5b03a1bd697c",
+      "after": "e42ac16a78ac23bb0ab30cb6a288beff453ecb44383763c643cb6057793f056c",
+      "reverse": [
+        [
+          "    plainLast: true,\n",
+          ""
+        ]
+      ]
+    },
+    "web/screens/v2-focus-talk.js": {
+      "before": "6a9f883873dab2fe34e3cb55e4f384305283a7c7bcf0ac2ca835c0bb8edbb439",
+      "after": "5d9ffe95d3249152c77b06f455b5730dc5566ebfb53d54d269a3de6ed06dcca2",
+      "reverse": [
+        [
+          "    plainLast: true,\n",
+          ""
+        ]
+      ]
+    },
     "web/screens/v2-friend-talk.js": {
       "before": "886d93a0ac5ef2e64f246ce4807fa998f286ce484203e26f2aa9651ff15482e0",
       "after": "24d081b5deb5b16aee2e460d49529b9990b6834bd505a3d402d811c7ee970445",
@@ -476,6 +496,16 @@
         ]
       ]
     },
+    "web/screens/v2-present-talk.js": {
+      "before": "57637fc57fa846d089a82fc3363042a6af11f17305d65a0189875a1517641845",
+      "after": "364025797840ccd7db062f87c1eaf47fb5b9cb80ffd965229df876896088bf10",
+      "reverse": [
+        [
+          "    // The card also asks with a turn suffix ('caution.3').\n    const answer = face => line(face?.split('.')[0] === 'caution' ? 'answer.care'\n",
+          "    const answer = face => line(face === 'caution' ? 'answer.care'\n"
+        ]
+      ]
+    },
     "web/screens/v2-project-talk.js": {
       "before": "823209b476d1e64f716633626672b8ec9491f0d5873ad22a7fe5e8e222b7fd7a",
       "after": "b91b793dbbe310e828997956250ea2a0a73738009841dfba98aa44573233e370",
@@ -504,6 +534,16 @@
         ]
       ]
     },
+    "web/talkFrame.js": {
+      "before": "b5d4778b1108c7188485458a7ad9d2094b94d4496a88cfe1e01f9c8ac1bfd377",
+      "after": "a2678be382165100a2689be777dc6cfb501b72b64b3ff35b5ab158a012dcdc5d",
+      "reverse": [
+        [
+          "      last.textContent = '';\n      // 결정·집중 (approved page 1): the closing line is centred bold text, not a bubble.\n      if (play.plainLast) last.appendChild(text(frame[`tone.${tone}.last`], 'talk__plain'));\n      else bubble(last, frame[`tone.${tone}.last`], speaker);\n",
+          "      last.textContent = ''; bubble(last, frame[`tone.${tone}.last`], speaker);\n"
+        ]
+      ]
+    },
     "web/ui/chartMotion.js": {
       "before": "a3d55188423a3095f198c12a93df8961d0459248d697966a067b6ee503c3102e",
       "after": "81f458dff2d4c87fde73135110cf79c9a679257db5ae8a8446591cb6e9f522aa",
@@ -524,6 +564,16 @@
       "reverse": [
         [
           "\ntest('a ring drawn in CSS counts --talk-score up from 0; without registration it stays as drawn', () => {\n  const log = [], ring = piece('ring', 0, null, log);\n  delete ring.ownerSVGElement;\n  ring.closest = selector => selector === 'details' ? null : ring;\n  const registered = [];\n  withGlobals({ matchMedia: calm(false), IntersectionObserver: undefined, CSS: { registerProperty: rule => registered.push(rule.name) } }, () => {\n    animateCharts({ querySelectorAll: () => [ring] });\n  });\n  assert.deepEqual(registered, ['--talk-score']);\n  assert.deepEqual(log[0].frames, [{ '--talk-score': 0, offset: 0 }]);\n  assert.equal(log[0].state, 'played');\n});\n",
+          ""
+        ]
+      ]
+    },
+    "web/ui/companyResultParts.js": {
+      "before": "817dd8cfdcca6eae95417a9c8cd824bdee5e618f7a5751dd3c57cd5d6a2474e1",
+      "after": "b16f98d42830d93843b04d6194718140fb5f96e44ee8aa7dde034e72a3bd17b2",
+      "reverse": [
+        [
+          "/* Same mock: labels as wide as their words and 6px under the slider, the chosen step centred and bold. */\n[data-talk-play=\"collab\"] .talk__ends span, [data-talk-play=\"coworker\"] .talk__ends span { flex:none; }\n[data-talk-play=\"coworker\"] .talk__slider + .talk__ends { margin-top:-10px; }\n[data-talk-play=\"coworker\"] .talk__ends + output { min-height:24px; text-align:center; font-weight:600; }\n",
           ""
         ]
       ]
@@ -567,6 +617,16 @@
         [
           "  return [dayChart(), withNeed && need()].filter(Boolean);\n",
           "  return [dayChart(), need()].filter(Boolean);\n"
+        ]
+      ]
+    },
+    "web/ui/talkQuestions.js": {
+      "before": "2bbda29746cd5eadc40984093e5caa30a9f830b958eb7c326dad7a81fda52eb2",
+      "after": "1cdbced10f3066b8028708723f18ee049bc5b0fc2c79e9115763a60fcb75789f",
+      "reverse": [
+        [
+          ".talk .talk__plain { margin:0; text-align:center; font-weight:700; }\n",
+          ""
         ]
       ]
     },
@@ -662,6 +722,16 @@
         ]
       ]
     },
+    "web/v2DecideTalk.test.js": {
+      "before": "a58de139330e045986de84a05073bfd8126a5421c82749f7829bce696425ba70",
+      "after": "f80faa19af393295e4715ed8c427febefe7daba5077037370d4d2f9e486378c9",
+      "reverse": [
+        [
+          "    const last = find(root, 'data-talk-result')[0].children.find(node => node.className === 'talk__last');\n    assert.deepEqual(last.children.map(node => node.className), ['talk__plain'], 'plain centred line, no bubble');\n",
+          ""
+        ]
+      ]
+    },
     "web/v2LoverTalk.test.js": {
       "before": "4dc69bddf308b784f9a6ae54b7ea0701636abf7cafe92d7c151bab498c18e14c",
       "after": "fc1abe63effa769a37f3d270f825048c87b61e683f2c8ff57eb4534bec9a99c0",
@@ -700,6 +770,20 @@
         ],
         [
           "\ntest('a saved own name replaces 나/내 in every result sentence; no name keeps them', async () => {\n  await env();\n  for (const me of ['민지', '지현']) {\n    for (let i = 0; i < 10; i++) {\n      const root = show(dated(i), { labels: { me, them: '준호' } });\n      const spoken = walk(root).flatMap(node => [...String(node.innerHTML || node._html || '').matchAll(/aria-label=\"([^\"]*)\"/g)].map(found => found[1])).join('\\n');\n      const block = walk(root).filter(node => node.getAttribute('data-lover-block')).map(words).join('\\n');\n      assert.doesNotMatch(block + '\\n' + spoken, /(^|[\\s,])(나는|나의|내가|나에게) |\\{\\w+\\}/m, `${me} ${dated(i)}`);\n      if (i % 5 === 4) {\n        assert.match(spoken, /^\\d+일 [+−-]?\\d+(, \\d+일 [+−-]?\\d+){6}$/m, `${me} ${dated(i)}`);\n        says(root, `${me} 님의 앞으로 이레`);\n      }\n    }\n  }\n  const stair = show('2026-12-31', { labels: { me: '지현', them: '준호' },\n    paired: { ...judged('2026-12-31'), relation: { ...judged('2026-12-31').relation, flowStep: { from: 'caution', to: 'caution' } } } });\n  says(stair, '지현 님이 준호 님에게 주는 기운은 오늘 주의 칸에 머물러 있어요.');\n});\n",
+          ""
+        ]
+      ]
+    },
+    "web/v2PresentTalk.test.js": {
+      "before": "0c356338f56d4ad33ae59629de956f1381c8cf3a4c083cb28991052a699ab502",
+      "after": "3594f17d943308a4861c015c198987643d9b2a0a9cfdded2c120b5d1d33e74e7",
+      "reverse": [
+        [
+          "import { workDay } from './ui/workResultBlocks.js';\n",
+          ""
+        ],
+        [
+          "\n// The card asks for 'result.answer.caution.<turn>': the care sentence has to answer that too.\ntest('a caution day takes the care answer', async () => {\n  const day = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10))\n    .find(date => ['caution', 'hard'].includes(workDay(person, date).day.band));\n  assert.ok(day);\n  await env();\n  const today = generateDaily({ ...person, mode: 'general' }, day, fortune);\n  const root = mountPresentTalk({ body: new Node('div'), person, when: day, daily: today, pack, frame });\n  press(root, 'boss', 'ask', 'pm', 'yes', 'jar', 'jar', 'jar', `slip-${daySticks(person.birth, day)[0]}`, 'meaning');\n  const [answer] = walk(root).filter(node => node.getAttribute('data-talk-block') === 'answer');\n  assert.ok(words(answer).includes(pack[presentKey('answer.care', day)]));\n});\n",
           ""
         ]
       ]

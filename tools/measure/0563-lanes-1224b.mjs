@@ -1,5 +1,6 @@
 // 12/24 lane A 571746da and lane B 5bdc6d1a (approved page 3, low-day school lines, kept coworker threads)
-// on top of lane C 8a2cc00a, as merged in main 71a3760c.
+// on top of lane C 8a2cc00a, as merged in main 71a3760c, plus the compare fixes merged after it:
+// lane A 72bf2360 (slider block), lane B 235f8e8d (caution day answer), lane C d7e3430f (closing line).
 // Newest layer: reversed before 0562 and every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
