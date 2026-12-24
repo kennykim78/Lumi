@@ -1644,6 +1644,34 @@
     "sparkBasis": "Những ngày trước khi lưu cũng được tính theo ngày sinh",
     "todayScore": "{score} điểm"
   },
+  "yut": {
+    "name": "Yut",
+    "act": "Ném thẻ yut",
+    "label": "Bốn thẻ yut",
+    "labelResult": "Bốn thẻ yut, {face}",
+    "face": {
+      "do": "Do",
+      "gae": "Gae",
+      "geol": "Geol",
+      "yut": "Yut",
+      "mo": "Mo"
+    },
+    "came": {
+      "do": "Bạn ném được「Do」.",
+      "gae": "Bạn ném được「Gae」.",
+      "geol": "Bạn ném được「Geol」.",
+      "yut": "Bạn ném được「Yut」.",
+      "mo": "Bạn ném được「Mo」."
+    },
+    "ask": {
+      "saturday": "Thứ Bảy nào bạn cũng có thể ném thẻ yut. Hãy thử trước khi chọn bài. Bỏ qua cũng được.",
+      "seol": "Đang là kỳ nghỉ Tết Seollal nên mình chuẩn bị thẻ yut. Hãy thử trước khi chọn bài. Bỏ qua cũng được.",
+      "chuseok": "Đang là kỳ nghỉ Chuseok nên mình chuẩn bị thẻ yut. Hãy thử trước khi chọn bài. Bỏ qua cũng được."
+    },
+    "fixedByFortune": "Hình thẻ được định theo vận hôm nay, nên ném lại vẫn ra như vậy.",
+    "fixedByDate": "Hình thẻ được định theo ngày hôm nay, nên ném lại vẫn ra như vậy.",
+    "try": "Bạn thử làm thế này nhé."
+  },
   "season": {
     "name": {
       "bowl": "Cháo đậu đỏ Đông chí",
