@@ -47,30 +47,36 @@ const FLAME = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true
 
 /** Frame 168: QR beside the code, seats like the guest screen, one primary button when play is shown. */
 const HOST_CSS = `<style>
-.room-waiting__card { padding: 18px 14px !important; }
-.room-waiting__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; word-break: keep-all; }
+.room-waiting__card { padding: 16px !important; }
+.room-waiting .room-waiting__body { padding-top: 14px !important; padding-inline: 20px !important; }
+.room-waiting__title { margin: 0; font-size: 22px; line-height: 31px; font-weight: 600; text-align: center; word-break: keep-all; }
 #app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }
 .room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }
-.room-waiting [data-region="qr"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }
-#app .room-waiting .room-waiting__code { font-size: 28px !important; }
+.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; max-width: 100%; }
+.room-waiting [data-region="qr"] { padding: 0 !important; border: 0 !important; }
+.room-waiting [data-region="qr"] canvas { display: block; width: 112px !important; height: 112px !important; max-width: 100%; }
+#app .room-waiting .room-waiting__code { font-family: ui-monospace, Menlo, Consolas, monospace !important; font-size: 27px !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }
+.room-waiting [role="switch"] { min-height: 58px; padding: 6px 14px !important; gap: 10px !important; }
+.room-waiting [role="switch"] > div > div:first-child { font-weight: 600 !important; }
+.room-waiting [aria-checked="false"] [data-role="track"] { background: var(--color-border-strong) !important; }
 /* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */
 @media (max-width: 359px) {
-  .room-waiting__card { padding: 18px 8px !important; }
+  .room-waiting__card { padding: 16px 8px !important; }
   .room-waiting__entry { gap: 8px; }
-  .room-waiting [data-region="qr"] { padding: 8px !important; }
   .room-waiting [data-region="qr"] canvas { width: 100px !important; height: 100px !important; }
-  #app .room-waiting .room-waiting__code { letter-spacing: 0.08em !important; }
 }
 .room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled="true"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; width: auto !important; }
 /* The two text links share one line, so the fixed dock covers less of the room. */
-#app .room-waiting .room-waiting__dock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; padding-bottom: 8px; }
+#app .room-waiting .room-waiting__dock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; padding-inline: 20px; padding-bottom: 8px; }
+#app .room-waiting .room-waiting__share { font-weight: 400 !important; }
 .room-waiting__dock > .room-waiting__reason, .room-waiting__dock > .room-waiting__play { flex: 0 0 100%; }
 /* Short phones: tighter spacing keeps the close friends row above the dock with up to four people. */
 @media (max-height: 820px) {
   #app .room-waiting .room-waiting__body { padding-top: 10px !important; gap: 10px !important; }
   #app .room-waiting .room-waiting__card { padding-block: 12px !important; gap: 8px !important; }
   #app .room-waiting .jw-seats.party-roster { padding-block: 10px; }
+  /* Four people and the open place keep one row where it fits, instead of a second row under the dock. */
+  #app .room-waiting .jw-seats .party-roster__list:has(> :nth-child(5):last-child) { grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); }
 }
 </style>`;
 
