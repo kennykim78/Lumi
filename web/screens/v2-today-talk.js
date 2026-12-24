@@ -2,7 +2,8 @@ import { t, getLanguage } from '../i18nClient.js';
 import { appendTodayPick, readAction, setScene } from '../actionStore.js';
 import { stampOf } from '../selfStamp.js';
 import { clearTalkTodo, readTalkTodo, readTalkTone, saveTalkTodo, saveTalkTone } from '../settingsStore.js';
-import { TALK_TONES, TALK_TOPICS, chartSentence, restoreTalk, sizeLevel, talkRules, todayToolOpened, todayTodo } from '../todayTalk.js';
+import { CARD_TODO_TAGS, TALK_TONES, TALK_TOPICS, TOPIC_TODO_TAGS, chartSentence, restoreTalk, sizeLevel, talkRules,
+  todayToolOpened, todayTodo, todoSide } from '../todayTalk.js';
 import { dayWording } from '../friendTalk.js';
 import { todayToolSignal, todayToolName, diceAnimal } from '../todayTool.js';
 import { cardBack, cardImage, readingView, rc41Line, rc41Text } from '../rc41Cards.js';
@@ -338,6 +339,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     }
     box.appendChild(choices); parent.appendChild(box);
   }
+  // The tag of the one to-do a birth-date result shows: its card's, or its topic's where cards have no sentences.
+  const shownTag = round => cardPack ? CARD_TODO_TAGS[reading.cards[2].cardId] : TOPIC_TODO_TAGS[`${round.topic || 'none'}.1`];
   // With a birth date only one thing to try is offered (approved mock); tapping it keeps it the same way.
   function todoList(parent, round, one = false) {
     const topic = round.topic || 'none';
@@ -347,7 +350,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const shown = one ? [todayTodo(labels)] : labels.slice(0, 3);
     if (one) parent.className = `${parent.className} v2-talk__one`;
     if (third) parent.appendChild(line(cardLead(one ? 'todoLeadOne' : 'todoLead', third)));
-    if (one && has('todo.tag')) parent.appendChild(line(copy('todo.tag'), 'v2-talk__tag', 'span'));
+    const tag = one ? `todo.tag.${shownTag(round)}` : null;
+    if (tag && has(tag)) parent.appendChild(line(copy(tag), 'v2-talk__tag', 'span'));
     const list = line('', 'v2-talk__todo', 'div');
     list.setAttribute('role', 'group'); list.setAttribute('aria-label', t('v2talk.todoTitle'));
     const note = line(round.todo !== null && round.todo < shown.length ? copy('todo.kept') : ''); note.setAttribute('role', 'status');
@@ -430,7 +434,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     })) }),
     span,
   };
-  function chartBlock(name) {
+  function chartBlock(name, side) {
     const data = daily.charts;
     if (!data) return null;
     const id = name === 'basis' ? data.basis : name;
@@ -443,7 +447,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     const block = line('', 'v2-talk__block', 'div'); block.setAttribute('data-block', name); block.setAttribute('data-chart', id);
     block.appendChild(line(title, 't-h2', 'h2'));
     const figure = line('', 'v2-talk__figure', 'div'); figure.innerHTML = markup; block.appendChild(figure);
-    const say = chartSentence(id, data);
+    const say = chartSentence(id, data, side);
     if (say && has(say.key)) block.appendChild(line(copy(say.key, say.values), 'v2-talk__chart-say'));
     return block;
   }
@@ -481,6 +485,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       unchanged: copy(model.unchanged), last: copy(model.last),
     };
     const folded = has('fold.more') ? model.folded : [];
+    // The shown to-do decides which side the chart sentences say first; no date, no sides.
+    const side = model.noScore ? undefined : todoSide(shownTag(round));
     let rest = null;
     const place = name => {
       if (!folded.includes(name)) return result;
@@ -496,7 +502,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (CHART_BLOCKS.includes(name)) {
         // On the month-and-year day the three bars already stand in the first chart's place.
         if (name === 'span' && daily.charts?.basis === 'monthYear') continue;
-        const block = chartBlock(name);
+        const block = chartBlock(name, side);
         if (block) place(name).appendChild(block);
         continue;
       }

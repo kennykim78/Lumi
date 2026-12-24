@@ -29,7 +29,8 @@ const KNOWN_GAPS = {
   // Plus 15 approved-mock lines (sizeSay, sizeEcho, sizeDay, auto, fold): vi keeps the old screen.
   // Plus 14 result chart lines (13 chart.* and why.saju), ko only; Vietnam paused 12/22.
   // Plus 8 today number and star chart lines (chart.numbers.*, chart.star.* and their titles), ko only.
-  '_talk/today-talk.json': 159,
+  // Plus 7 to-do tag lines (todo.tag.* and the care-first chart sentences), ko only.
+  '_talk/today-talk.json': 166,
 };
 // Places where Korean characters are expected: machine values, a placeholder name,
 // and the legal sections that still wait for translation.

@@ -1,4 +1,5 @@
 // Real handlers and storage with a mini DOM. Layout is tested separately in Chromium when available.
+import { CARD_TODO_TAGS } from './todayTalk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -205,7 +206,10 @@ test('real talk completes, retains reversed meanings and exposes all result bloc
   assert.ok(answer.children[0].innerHTML.includes('--mascot-moon-body'),'moon beside the answer');
   assert.doesNotMatch(one(talk(root),'v2-talk__result').textContent,/전체 점수/);
   assert.equal(one(talk(root),'v2-talk__todo').all(n=>has(n,'v2-talk__todo-item')).length,1,'one thing to try');
-  assert.equal(one(talk(root),'v2-talk__tag')??null,null,'the tag waits for approved words');
+  const job=one(talk(root),'v2-talk__todo-item').textContent;
+  const cards=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-cards.json',import.meta.url),'utf8')).cards;
+  const card=Object.keys(cards).find(id=>cards[id].todo[0]===job);
+  assert.equal(one(talk(root),'v2-talk__tag').textContent,words[`todo.tag.${CARD_TODO_TAGS[card]}`],'the tag of the shown to-do');
   assert.deepEqual(attr(talk(root),'data-block','switch').children[1].children.map(n=>n.textContent),['gentle','honest','short'].map(tone=>t(`v2talk.tone.${tone}`)));
   const pack=JSON.parse(readFileSync(new URL('../content/ko/_talk/today-talk.json',import.meta.url),'utf8'));
   const said=one(talk(root),'v2-talk__history').textContent;
