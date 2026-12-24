@@ -273,7 +273,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   let cardPack = null;
   let reading = null;
   let revision = 0;
-  let pressedTone = null;
+  let pressedTone = null, liveFold = null;
   // Set once the packs arrive, only with v2TodayExtras.
   let extras = null;
   // The kept note of the live to-do list, redrawn when the evening question is answered.
@@ -332,13 +332,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   function tones(parent, current) {
     const saju = !birthless;
     const box = line('', saju ? 'v2-talk__switch v2-talk__switch--saju' : 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');
-    const asked = saju ? t('v2talk.toneQuestion') : copy('switch.label');
+    const asked = t('v2talk.toneQuestion');
     box.appendChild(line(asked));
     const choices = line('', 'v2-talk__tones', 'div');
     choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', asked);
     for (const tone of TALK_TONES) {
       const choice = button(saju ? t(`v2talk.tone.${tone}`) : copy(`switch.${tone}`), () => {
+        const opened = liveFold?.open === true; // The repaint builds a new fold.
         saveTalkTone(tone); state = { ...state, tone }; persist(); paint();
+        if (opened && liveFold) liveFold.open = true;
         pressedTone?.focus({ preventScroll: true });
       }, '');
       choice.setAttribute('data-tone', tone); choice.setAttribute('aria-pressed', String(current === tone));
@@ -545,6 +547,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (!rest) {
         const fold = line('', model.noScore ? 'v2-talk__fold' : 'v2-talk__fold v2-talk__fold--saju', 'details'); fold.setAttribute('data-block', 'fold');
         rest = line('', '', 'div');
+        if (!past) liveFold = fold;
         fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);
       }
       return rest;
