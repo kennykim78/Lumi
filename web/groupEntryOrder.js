@@ -46,6 +46,9 @@ export function createGroupEntryOrder(t, items, wraps, memoryKey) {
     act: () => started ? queue.act() : 2,
     canOpen: () => started && queue.canOpen(),
     openNext: () => started ? queue.openNext() : null,
+    open: id => started ? queue.open(id) : null,
+    cards: () => queue.cards(),
+    picks: () => queue.picks(),
     isShown: id => started && queue.isShown(id),
   };
   const root = element('section', 'entry-group');
@@ -103,9 +106,11 @@ export function createGroupEntryOrder(t, items, wraps, memoryKey) {
         started = true;
         if (memoryKey != null) memory.set(memoryKey, { order: order(), started });
         update();
-        if (!isClosed()) state.openNext();
+        // With face-down cards the first person picks one (approved P5 page, part 2): Start opens none.
+        if (!isClosed() && controls[0]?.getAttribute?.('data-picks') !== '') state.openNext();
         sync();
-        controls[0]?.querySelector?.('.board-queue__open')?.focus();
+        (controls[0]?.querySelector?.('.board-queue__back:not([data-opened])')
+          || controls[0]?.querySelector?.('.board-queue__open'))?.focus();
       });
       update();
     },

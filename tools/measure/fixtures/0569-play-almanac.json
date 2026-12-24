@@ -10,16 +10,6 @@
         ]
       ]
     },
-    "public/assets/base.css": {
-      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
-      "after": "8e65df746d654ccaff57fa8348a1bddab0318dced7817f3cd2c5de2b93936bf3",
-      "reverse": [
-        [
-          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
-          "}\n\n"
-        ]
-      ]
-    },
     "public/assets/play-ideal.css": {
       "before": "d936a134f0bbc6d0842316448dccf4275746f5d5aa7accb7d1eb9c1d247e50d7",
       "after": "a488e53909b8a1d9a506a2fc0f38415f966a5702eb886fcefb62e9649d0ec791",
@@ -57,16 +47,6 @@
         [
           ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n/* A long choice would fold into many lines in the narrow name column: the bar gets a line of its own. */\n.play-root .together .bars--long > div { grid-template-columns: 34px 1fr auto; }\n.play-root .together .bars--long i { grid-row: 2; grid-column: 2 / -1; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n",
           ".play-root .together .bars > div { display: grid; grid-template-columns: 34px 78px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }\n.play-root .together .bars i { --w: 0%; display: block; height: 12px; border-radius: 6px; background: var(--alt); overflow: hidden; }\n"
-        ]
-      ]
-    },
-    "web/flags.js": {
-      "before": "8d7f9525c0bb1af004974902ea03ec83bb16c7a400a11401bf4d2f88983a6a70",
-      "after": "bc521bbcf27e26a170b6c9a0f3610cafe52f5b544ec8ed1470ebef1ba4c7bd2a",
-      "reverse": [
-        [
-          "  v2P1Tools: false,\n  // The sixth tool, the old almanac, in that turn (needs v2P1Tools). Separate so the five can go on without it.\n  v2Almanac: false,\n  v2Sound: false,\n",
-          "  v2P1Tools: false,\n  v2Sound: false,\n"
         ]
       ]
     },
@@ -178,20 +158,6 @@
         ]
       ]
     },
-    "web/screens/v2-today-steps.js": {
-      "before": "9071e6270b3e4fe803e2e5b74059429b2626fe2c20ed7d6faab9728f22759fda",
-      "after": "b3be33d42988c9c46790a568d1f7de26cfdb738c28ba434ed226a90cc2ccf72f",
-      "reverse": [
-        [
-          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const almanac = flag('v2Almanac') === true;\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n",
-          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n"
-        ],
-        [
-          "        const self = stampOf(person, person.cal);\n        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n",
-          "        const self = stampOf(person, person.cal);\n        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n"
-        ]
-      ]
-    },
     "content/ko/_play/ideal-type.json": {
       "before": "49190bc0aa969faa50e788bd9f4a2543385409b2fc63c8b683f149c93703e464",
       "after": "a6e4294c1ad0f55d83d932e1e618c4961c85f26bdb03681471e44c02fa74eb58",
@@ -203,20 +169,6 @@
         [
           "   \"head.flaw\": \"나의 단점을 두 개 골라 주세요\",\n   \"head.close\": \"솔직히 이것도 나예요?\",\n   \"head.food\": \"무엇을 가장 좋아해요?\",\n",
           "   \"head.flaw\": \"나의 단점을 두 개 골라 주세요\",\n   \"head.close\": \"친한 사이니까 솔직하게 골라 주세요\",\n   \"head.food\": \"무엇을 가장 좋아해요?\",\n"
-        ]
-      ]
-    },
-    "tools/copy-plain.baseline.json": {
-      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
-      "after": "31082e2845227bd11783746bad1b9b87b3a128060e28ebdcfd35032327ee4d72",
-      "reverse": [
-        [
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
-          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
-        ],
-        [
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
-          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
         ]
       ]
     },
@@ -315,6 +267,486 @@
         [
           "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
           "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/class-talk.json": {
+      "before": "56fa3c99985781a81f597cf4816c53b1524097fcb1be6af3db5dd4359dffa166",
+      "after": "dd7a1f4f0397fc812b16f94a5461b3f5943a2fa18ad69efacf7990703114ff46",
+      "reverse": [
+        [
+          "  \"result.art\": \"책 {part} 표시를 골랐어요.\",\n  \"result.answer.turn.good.0\": \"오늘 발표는 첫 문장만 정해 두면 시작하기 쉬워요.\",\n  \"result.answer.turn.good.1\": \"오늘은 발표할 내용을 미리 한 번 말해 보기 좋은 날이에요.\",\n  \"result.answer.turn.good.2\": \"오늘은 듣는 사람을 보면서 천천히 말하기 좋은 날이에요.\",\n  \"result.answer.turn.good.3\": \"오늘은 가장 하고 싶은 말을 앞부분에서 말하기 좋은 날이에요.\",\n  \"result.answer.turn.good.4\": \"오늘은 어려운 내용에 쉬운 예를 하나 넣어 말하기 좋은 날이에요.\",\n  \"result.answer.turn.good.5\": \"오늘은 친구 한 명에게 발표할 내용을 먼저 들려주기 좋은 날이에요.\",\n  \"result.answer.turn.good.6\": \"오늘은 발표를 마친 다음 질문이 있는지 물어보기 좋은 날이에요.\",\n  \"result.answer.turn.low.0\": \"오늘은 발표할 내용을 다 외우지 말고 종이를 보면서 말해도 괜찮아요.\",\n  \"result.answer.turn.low.1\": \"오늘은 떨리면 말을 시작하기 전에 숨을 한 번 천천히 쉬어 보세요.\",\n  \"result.answer.turn.low.2\": \"오늘은 말이 막히면 잠깐 멈추었다가 다시 말해도 괜찮아요.\",\n  \"result.answer.turn.low.3\": \"오늘은 길게 말하지 말고 꼭 해야 할 말부터 짧게 해 보세요.\",\n  \"result.answer.turn.low.4\": \"오늘은 서둘러 끝내려고 하지 말고 한 문장씩 천천히 말해 보세요.\",\n  \"result.answer.turn.low.5\": \"오늘은 질문에 바로 대답하기 어려우면 나중에 알려 주겠다고 해도 괜찮아요.\",\n  \"result.answer.turn.low.6\": \"오늘은 발표 준비가 덜 되었으면 선생님께 미리 말씀드려 보세요.\",\n  \"result.answer.sleepy.good.0\": \"오늘 수업은 할 일을 하나 정해 두면 깨어 있기 쉬워요.\",\n  \"result.answer.sleepy.good.1\": \"오늘은 선생님을 바라보면서 수업을 듣기 좋은 날이에요.\",\n  \"result.answer.sleepy.good.2\": \"오늘은 수업을 듣다가 궁금한 것을 선생님께 물어보기 좋은 날이에요.\",\n  \"result.answer.sleepy.good.3\": \"오늘은 수업에서 들은 내용을 간단한 그림으로 그려 보기 좋은 날이에요.\",\n  \"result.answer.sleepy.good.4\": \"오늘은 쉬는 시간에 자리에서 일어나 걸어 보기 좋은 날이에요.\",\n  \"result.answer.sleepy.good.5\": \"오늘은 중요한 말이 나올 때마다 공책에 표시하기 좋은 날이에요.\",\n  \"result.answer.sleepy.good.6\": \"오늘은 수업에서 배운 것을 친구에게 이야기해 보기 좋은 날이에요.\",\n  \"result.answer.sleepy.low.0\": \"오늘은 수업이 시작되기 전에 물을 조금 마셔 보세요.\",\n  \"result.answer.sleepy.low.1\": \"오늘은 졸리면 앉은 자세를 한 번 바꾸어 보세요.\",\n  \"result.answer.sleepy.low.2\": \"오늘은 졸다가 못 들은 내용이 있으면 친구에게 물어봐도 괜찮아요.\",\n  \"result.answer.sleepy.low.3\": \"오늘은 많이 졸리면 잠깐 서서 들어도 되는지 선생님께 여쭈어보세요.\",\n  \"result.answer.sleepy.low.4\": \"오늘은 쉬는 시간에 눈을 감고 잠깐 쉬어도 괜찮아요.\",\n  \"result.answer.sleepy.low.5\": \"오늘은 수업을 끝까지 듣기 힘들면 처음 10분만 먼저 집중해서 들어 보세요.\",\n  \"result.answer.sleepy.low.6\": \"오늘은 쉬는 시간에 손을 씻고 와서 다음 수업을 들어 보세요.\",\n  \"result.answer.hard.good.0\": \"오늘은 모르는 내용을 선생님께 물어보기 좋은 날이에요.\",\n  \"result.answer.hard.good.1\": \"오늘은 지난 수업에서 배운 내용을 먼저 읽어 보기 좋은 날이에요.\",\n  \"result.answer.hard.good.2\": \"오늘은 어려운 문제를 친구와 함께 풀어 보기 좋은 날이에요.\",\n  \"result.answer.hard.good.3\": \"오늘은 새로 배운 내용을 내가 아는 말로 바꾸어 적어 보기 좋은 날이에요.\",\n  \"result.answer.hard.good.4\": \"오늘은 책에 나온 예를 하나씩 따라 해 보기 좋은 날이에요.\",\n  \"result.answer.hard.good.5\": \"오늘은 이미 아는 내용이 무엇인지 먼저 찾아보기 좋은 날이에요.\",\n  \"result.answer.hard.good.6\": \"오늘은 수업이 끝난 다음 배운 내용을 한 번 더 읽어 보기 좋은 날이에요.\",\n  \"result.answer.hard.low.0\": \"오늘 수업은 모르는 것을 하나만 찾아도 충분해요.\",\n  \"result.answer.hard.low.1\": \"오늘은 수업을 다 이해하지 못해도 괜찮아요. 아는 부분부터 들어 보세요.\",\n  \"result.answer.hard.low.2\": \"오늘은 이해하지 못한 부분이 있어도 멈추지 말고 다음 설명을 들어 보세요.\",\n  \"result.answer.hard.low.3\": \"오늘은 혼자 이해하기 어려우면 친구에게 설명해 달라고 말해 보세요.\",\n  \"result.answer.hard.low.4\": \"오늘은 어려운 문제를 뒤로 미루고 쉬운 문제부터 풀어 보세요.\",\n  \"result.answer.hard.low.5\": \"오늘은 수업 중에 물어보기 어려우면 끝난 다음 선생님께 여쭈어보세요.\",\n  \"result.answer.hard.low.6\": \"오늘은 책을 다 읽기 부담스러우면 제목과 그림만 먼저 보아도 괜찮아요.\",\n  \"result.pageTitle\": \"펼친 쪽에 밑줄 친 문장이에요\",\n",
+          "  \"result.art\": \"책 {part} 표시를 골랐어요.\",\n  \"result.answer.turn\": \"오늘 발표는 첫 문장만 정해 두면 시작하기 쉬워요.\",\n  \"result.answer.sleepy\": \"오늘 수업은 할 일을 하나 정해 두면 깨어 있기 쉬워요.\",\n  \"result.answer.hard\": \"오늘 수업은 모르는 것을 하나만 찾아도 충분해요.\",\n  \"result.pageTitle\": \"펼친 쪽에 밑줄 친 문장이에요\",\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/exam-talk.json": {
+      "before": "5a4d18cb65420f474f6ddeb27282a0b07f1337e709d5f4ab181c522c7f7a5efe",
+      "after": "d7426ed1196564fe14e8451a0e870757fad24f40fb6f8e21bbef9f66baabb3c9",
+      "reverse": [
+        [
+          "  \"result.todoTag\": \"이어 가기\",\n  \"tag.face.memo.0\": \"시작하기\",\n  \"tag.face.memo.1\": \"이어 가기\",\n  \"tag.face.memo.2\": \"이어 가기\",\n  \"tag.face.memo.3\": \"줄이기\",\n  \"tag.face.memo.4\": \"확인하기\",\n  \"tag.face.memo.5\": \"확인하기\",\n  \"tag.face.solve.0\": \"시작하기\",\n  \"tag.face.solve.1\": \"확인하기\",\n  \"tag.face.solve.2\": \"확인하기\",\n  \"tag.face.solve.3\": \"이어 가기\",\n  \"tag.face.solve.4\": \"이어 가기\",\n  \"tag.face.solve.5\": \"확인하기\",\n  \"tag.face.write.0\": \"시작하기\",\n  \"tag.face.write.1\": \"시작하기\",\n  \"tag.face.write.2\": \"시작하기\",\n  \"tag.face.write.3\": \"확인하기\",\n  \"tag.face.write.4\": \"이어 가기\",\n  \"tag.face.write.5\": \"줄이기\",\n  \"help.worry\": \"걱정 때문에 너무 힘들면 청소년상담 1388에 전화해 이야기해 보세요. 24세까지 전화할 수 있고 밤에도 받아요. 휴대전화로는 지역번호를 먼저 누르고 1388을 누르세요. 죽고 싶은 마음이 들면 바로 109에 전화하세요.\"\n",
+          "  \"result.todoTag\": \"이어 가기\",\n  \"help.worry\": \"걱정 때문에 너무 힘들면 청소년상담 1388에 전화해 이야기해 보세요. 24세까지 전화할 수 있고 밤에도 받아요. 휴대전화로는 지역번호를 먼저 누르고 1388을 누르세요. 죽고 싶은 마음이 들면 바로 109에 전화하세요.\"\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/present-talk.json": {
+      "before": "ce1c3bac92fffa62ff16273bda8bb17bb268059bdfb35f4a4435e021b4b267a5",
+      "after": "6f2ff4301ddd429e28df107503f9d374d33726813b0c76947934eaac16c7f4bf",
+      "reverse": [
+        [
+          "  \"again.worry\": \"그럼 다른 걱정은 무엇인가요?\",\n  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n  \"tool.jar\": \"쪽지 통\",\n",
+          "  \"again.worry\": \"그럼 다른 걱정은 무엇인가요?\",\n  \"opening.good\": \"오늘 하루 전체 점수는 높은 편이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.mid\": \"오늘 하루 전체 점수는 보통이에요. 시간대 점수는 따로 계산해요. 걱정되는 것을 같이 봐요.\",\n  \"opening.caution\": \"오늘 하루 전체 점수는 낮은 편이에요. 시간대 점수는 따로 계산해요. 서두르지 말고 걱정되는 것을 같이 봐요.\",\n  \"tool.jar\": \"쪽지 통\",\n"
+        ],
+        [
+          "  \"prep.2.note\": \"한 걸음에 1분이면 돼요.\",\n  \"tag.todo.later\": \"줄이기\",\n  \"tag.slip.1\": \"시작하기\",\n  \"tag.slip.2\": \"줄이기\",\n  \"tag.slip.3\": \"확인하기\",\n  \"tag.slip.4\": \"이어 가기\",\n  \"tag.slip.5\": \"시작하기\",\n  \"tag.slip.6\": \"이어 가기\",\n  \"tag.slip.7\": \"시작하기\",\n  \"tag.slip.8\": \"확인하기\",\n  \"tag.slip.9\": \"시작하기\",\n  \"tag.slip.10\": \"줄이기\",\n  \"tag.slip.11\": \"줄이기\",\n  \"tag.slip.12\": \"줄이기\",\n  \"tag.slip.13\": \"이어 가기\",\n  \"tag.slip.14\": \"확인하기\",\n  \"tag.slip.15\": \"시작하기\",\n  \"tag.slip.16\": \"시작하기\",\n  \"tag.slip.17\": \"확인하기\",\n  \"tag.slip.18\": \"이어 가기\",\n  \"tag.slip.19\": \"줄이기\",\n  \"tag.slip.20\": \"확인하기\",\n  \"tag.slip.21\": \"이어 가기\"\n}\n",
+          "  \"prep.2.note\": \"한 걸음에 1분이면 돼요.\",\n  \"tag.todo.later\": \"줄이기\"\n}\n"
+        ]
+      ]
+    },
+    "content/ko/_talk/school-result.json": {
+      "before": "2539b1bf3bdd8b4c355f387007b23a338ed046ec01d0a81d6a77e4b40a10dc76",
+      "after": "f54085b7d9e9229211b6f7b85408e9b2742979fc04c56590fe59cddba2612ec9",
+      "reverse": [
+        [
+          "  \"bag.caution\": \"책가방 모양 학교 캐릭터, 주의 얼굴\",\n  \"why.saju.0\": \"오늘은 사주를 먼저 보는 날이에요.\",\n  \"why.saju.1\": \"다섯 가지를 하루에 하나씩 보여 드려요. 오늘은 사주 차례예요.\",\n  \"why.elements.0\": \"오늘은 오행을 먼저 보는 날이에요.\",\n  \"why.elements.1\": \"다섯 가지를 하루에 하나씩 보여 드려요. 오늘은 오행 차례예요.\",\n  \"why.numbers.0\": \"오늘은 숫자를 먼저 보는 날이에요.\",\n  \"why.numbers.1\": \"다섯 가지를 하루에 하나씩 보여 드려요. 오늘은 숫자 차례예요.\",\n  \"why.monthYear.0\": \"오늘은 이달과 올해를 먼저 보는 날이에요.\",\n  \"why.monthYear.1\": \"다섯 가지를 하루에 하나씩 보여 드려요. 오늘은 이달과 올해 차례예요.\",\n  \"why.star.0\": \"오늘은 별자리를 먼저 보는 날이에요.\",\n  \"why.star.1\": \"다섯 가지를 하루에 하나씩 보여 드려요. 오늘은 별자리 차례예요.\",\n  \"chart.elements.title\": \"나의 오행\",\n  \"chart.week.title\": \"내 띠와 앞으로 이레\",\n",
+          "  \"bag.caution\": \"책가방 모양 학교 캐릭터, 주의 얼굴\",\n  \"why.star\": \"오늘은 별자리를 먼저 보는 날이에요.\",\n  \"chart.week.title\": \"내 띠와 앞으로 이레\",\n"
+        ]
+      ]
+    },
+    "content/ko/_versions.json": {
+      "before": "f064febda0a813f8bd0f7f040b9332214569dc68ad2b0a85cf33fc9c3e36b9e3",
+      "after": "49bdc88b0bb309701a365842911eedf7019c875bec380c6de4b71460657456c8",
+      "reverse": [
+        [
+          "  \"fortune\": 9,\n  \"chemistry\": 10,\n  \"actions\": 1,\n",
+          "  \"fortune\": 9,\n  \"chemistry\": 9,\n  \"actions\": 1,\n"
+        ]
+      ]
+    },
+    "i18n/ko.json": {
+      "before": "dc51c410a4d83bb3c75f7ef450b32a3f40c10924861e97a409c7a8aa05497cee",
+      "after": "b98131da2c2c09c864d1d14cfb25e7e93fb967e755763d6e737ed7bd26e6bff7",
+      "reverse": [
+        [
+          "    },\n    \"pick\": {\n      \"title\": \"뒤집어 놓은 카드 {count}개 가운데 하나를 골라요\",\n      \"hint\": \"어떤 카드를 먼저 골라도 카드 내용은 바뀌지 않아요. 카드를 고른 사람이 적힌 일을 맡는 것은 아니에요.\",\n      \"turn\": \"{name}님이 고를 차례예요.\",\n      \"turnAgain\": \"모두 한 장씩 골랐어요. 남은 카드는 {name}님부터 다시 골라 주세요.\",\n      \"back\": \"뒤집어 놓은 카드 {i}번\"\n    },\n    \"starJoin\": {\n      \"title\": \"별 잇기\",\n      \"none\": \"자기 이름이 적힌 별을 한 사람씩 눌러 주세요. 누른 차례대로 별이 이어져요.\",\n      \"some\": \"별 {total}개 가운데 {n}개를 이었어요. 다음 사람이 자기 별을 눌러 주세요.\",\n      \"done\": \"오늘 모임의 별자리가 완성됐어요. {total}명이 함께 만들었어요.\",\n      \"note\": \"별을 누르는 차례는 자유롭게 정해도 돼요. 궁합 점수와 카드 내용은 바뀌지 않아요.\",\n      \"again\": \"다시 잇기\"\n    },\n    \"recital\": {\n",
+          "    },\n    \"recital\": {\n"
+        ],
+        [
+          "    \"deleteConfirm\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmKeep\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 카드 모음도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmYes\": \"모두 삭제\",\n",
+          "    \"deleteConfirm\": \"이 기기에 있는 내 생일, 이름, 태어난 시, 성별을 지워요. 저장한 사람, 모임 기록, 리포트 기록, 오늘의 카드 기록, 앱 설정도 지워요. 저장한 사람은 서버에도 지워 달라고 요청해요. 여기에서 지워도 서버에 있는 방과 리포트는 지워지지 않아요. 지우면 되돌릴 수 없어요\",\n    \"deleteConfirmYes\": \"모두 삭제\",\n"
+        ]
+      ]
+    },
+    "i18n/vi.json": {
+      "before": "d2ebf57988592e387cf328830042cf0d85d781e4f0ce9bd29c189bcfe528f73e",
+      "after": "5d990ac48ecab7d5ab1ebad6cccb90b73f324697b46d3ceea35c02a496c808e2",
+      "reverse": [
+        [
+          "    },\n    \"pick\": {\n      \"title\": \"Hãy chọn một trong {count} lá bài đang úp\",\n      \"hint\": \"Chọn lá nào trước thì nội dung lá bài cũng không đổi. Người chọn lá bài không nhất thiết là người làm việc được ghi trên đó.\",\n      \"turn\": \"Đến lượt {name} chọn.\",\n      \"turnAgain\": \"Mọi người đã chọn mỗi người một lá. Các lá còn lại, hãy chọn tiếp bắt đầu từ {name}.\",\n      \"back\": \"Lá bài úp số {i}\"\n    },\n    \"starJoin\": {\n      \"title\": \"Nối các ngôi sao\",\n      \"none\": \"Mỗi người lần lượt nhấn vào ngôi sao có tên mình. Các ngôi sao được nối theo thứ tự nhấn.\",\n      \"some\": \"Đã nối {n} trong {total} ngôi sao. Người tiếp theo hãy nhấn vào ngôi sao của mình.\",\n      \"done\": \"Chòm sao của buổi gặp hôm nay đã hoàn thành. {total} người đã cùng làm.\",\n      \"note\": \"Thứ tự nhấn sao có thể tùy chọn. Điểm hợp và nội dung lá bài không thay đổi.\",\n      \"again\": \"Nối lại\"\n    },\n    \"recital\": {\n",
+          "    },\n    \"recital\": {\n"
+        ],
+        [
+          "    \"deleteConfirm\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmKeep\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày, bộ sưu tập thẻ và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmYes\": \"Xóa tất cả\",\n",
+          "    \"deleteConfirm\": \"Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác\",\n    \"deleteConfirmYes\": \"Xóa tất cả\",\n"
+        ]
+      ]
+    },
+    "public/assets/base.css": {
+      "before": "8113ef8884d85099b44fa1a10cb7785f43c22d67e857198178c57b427aa37219",
+      "after": "b6b83445be7c377e4282364b524d1d3bcfd160a4163a43c79d5cf98a2d05e213",
+      "reverse": [
+        [
+          "}\n/* A play screen is the whole page (no tab bar): the bottom gutter goes too, or a light band shows under dark screens. */\n.screen-bleed:has(> .play-root) { margin-bottom: calc(-1 * var(--space-2xl)); }\n\n",
+          "}\n\n"
+        ],
+        [
+          ".board-queue__remaining { margin: 0; text-align: center; }\n/* Face-down cards (approved P5 page, part 2). */\n.board-queue__pick { display: flex; flex-direction: column; gap: 12px; }\n.board-queue__pick[hidden], .board-star[hidden] { display: none; }\n.board-queue__turn { margin: 0; font-size: 16px; font-weight: 700; }\n.board-queue__backs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.board-queue__back { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }\n.board-queue__back img { display: block; width: 100%; height: auto; }\n.board-queue__back[data-opened] { visibility: hidden; }\n.board-queue__back:disabled { opacity: .45; cursor: default; }\n/* Star joining (approved P5 page, part 1). */\n.board-star { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n.board-star__title, .board-star__say, .board-star__note { margin: 0; }\n.board-star__title { font-size: 18px; font-weight: 700; }\n.board-star__say, .board-star__note { font-size: 15px; }\n.board-star__sky { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 0 auto; }\n.board-star__sky--crowded { aspect-ratio: 5 / 8; }\n.board-star__sky--crowded .board-star__star { width: 52px; }\n.board-star__lines, .board-star__lines > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }\n.board-star__star { position: absolute; width: 64px; min-height: 64px; padding: 0; transform: translate(-50%, -26px); border: 0; background: none; color: var(--color-text); font: inherit; font-size: 14px; line-height: 1.3; text-align: center; cursor: pointer; }\n.board-star__art { display: block; }\n.board-star__star svg { display: block; width: 44px; height: 46px; margin: 0 auto; overflow: visible; }\n.board-star__star .f { fill: var(--color-surface); stroke: var(--talk-obj-wood-deep); stroke-width: 2; stroke-dasharray: 3, 3; }\n.board-star__name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; padding: 1px 6px; border-radius: 6px; background: var(--color-surface); }\n.board-star__star[aria-pressed=\"true\"] { font-weight: 700; cursor: default; }\n.board-star__star:focus-visible, .board-queue__back:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }\n/* R4-14b 플립 시작 */\n",
+          ".board-queue__remaining { margin: 0; text-align: center; }\n/* R4-14b 플립 시작 */\n"
+        ]
+      ]
+    },
+    "public/index.html": {
+      "before": "a748cf27653176e306eaf48f29b8a502ac82a94310ea7752ab3d3dd2f7b151c0",
+      "after": "696579c33e90c1598abb726ada73be0f5c00244480792b789379740547f980a2",
+      "reverse": [
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/keepStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/screens/v2-keep.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/actionStore.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/groupEntryOrder.js\" />\n    <link rel=\"modulepreload\" href=\"../web/starJoin.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/template.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/groupEntryOrder.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/template.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/tarot2/spread.js\" />\n    <link rel=\"modulepreload\" href=\"../web/resultBasis.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../engine/luck.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41CopyKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/rc41Cards.js\" />\n    <link rel=\"modulepreload\" href=\"../web/todayTool.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2StepKeys.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2Ganji.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/play/art/base.js\" />\n    <link rel=\"modulepreload\" href=\"../web/ui/chartMotion.js\" />\n    <link rel=\"modulepreload\" href=\"../web/friendTalk.js\" />\n"
+        ],
+        [
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n",
+          "    <link rel=\"modulepreload\" href=\"../web/entryScreen.js\" />\n    <link rel=\"modulepreload\" href=\"../engine/tarot2/ontology.js\" />\n    <link rel=\"modulepreload\" href=\"../web/v2ShareCard.js\" />\n"
+        ]
+      ]
+    },
+    "tools/copy-plain.baseline.json": {
+      "before": "571574a56a2d6e29cb88ff3890a1956efddfdb7dfdb5482ff5d8740befb0beba",
+      "after": "1fb425ba0b78ff252a0602f057a5bd8de8740dd8c1a2121975b7eb9a8fa7e50e",
+      "reverse": [
+        [
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.message\", \"rule\": \"ending\", \"text\": \"너도 오늘 카드 뽑아 봐\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; 12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/keep.json\", \"key\": \"/send.notCard\", \"rule\": \"metaphor\", \"text\": \"내 카드와 결과\", \"source\": \"Drawn in approved-mocks 2026-12-24-p3-keep-share.html; APPROVED_DESIGNS P3 (all recommendations)\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n",
+          "    {\"file\": \"content/ko/_talk/lover-talk.json\", \"key\": \"/stair.title.up.named\", \"rule\": \"ending\", \"text\": \"{date}의 움직임, {me}이/가 {them}에게\", \"source\": \"Approved page approved-mocks/2026-12-24-1130_page3-lover.html; APPROVED_DESIGNS 12/24 ~11:30/11:43\"},\n    {\"file\": \"content/ko/_talk/p1-tools.json\", \"key\": \"/pendulum/why\", \"rule\": \"length\", \"text\": \"{name}{object} 고르셔서 {name}에 맞는 설명을 먼저 보여 드렸어요.\", \"source\": \"Approved page approved-mocks/2026-12-24-p1-today-tools.html\"},\n"
+        ],
+        [
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/subject/0\": \"label\",\n      \"/josa/subject/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n",
+          "      \"/josa/topic/1\": \"label\",\n      \"/josa/object/0\": \"label\",\n"
+        ],
+        [
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\",\n      \"/almanac/name\": \"label\",\n      \"/almanac/say\": \"sentence\",\n      \"/almanac/me\": \"sentence\",\n      \"/almanac/picked\": \"sentence\",\n      \"/almanac/act\": \"label\",\n      \"/almanac/help\": \"sentence\",\n      \"/almanac/oneMore\": \"sentence\",\n      \"/almanac/turnAct\": \"label\",\n      \"/almanac/yesterday\": \"label\",\n      \"/almanac/dayOnly\": \"label\",\n      \"/almanac/date\": \"label\",\n      \"/almanac/opened\": \"sentence\",\n      \"/almanac/goodTitle\": \"label\",\n      \"/almanac/avoidTitle\": \"label\",\n      \"/almanac/silent\": \"sentence\",\n      \"/almanac/keep\": \"label\",\n      \"/almanac/answerGood\": \"sentence\",\n      \"/almanac/answerAvoid\": \"sentence\",\n      \"/almanac/pageTitle\": \"label\",\n      \"/almanac/timeTitle\": \"label\",\n      \"/almanac/time\": \"label\",\n      \"/almanac/slots/morning\": \"label\",\n      \"/almanac/slots/afternoon\": \"label\",\n      \"/almanac/slots/evening\": \"label\",\n      \"/almanac/slots/night\": \"label\",\n      \"/almanac/dirs/east\": \"label\",\n      \"/almanac/dirs/west\": \"label\",\n      \"/almanac/dirs/south\": \"label\",\n      \"/almanac/dirs/north\": \"label\",\n      \"/almanac/dirs/center\": \"label\",\n      \"/almanac/tagGood\": \"label\",\n      \"/almanac/tagAvoid\": \"label\",\n      \"/almanac/todoGood\": \"label\",\n      \"/almanac/why\": \"sentence\",\n      \"/almanac/things/0/id\": \"label\",\n      \"/almanac/things/0/topic\": \"label\",\n      \"/almanac/things/0/name\": \"label\",\n      \"/almanac/things/0/act\": \"label\",\n      \"/almanac/things/0/does\": \"label\",\n      \"/almanac/things/0/start\": \"label\",\n      \"/almanac/things/0/ready\": \"label\",\n      \"/almanac/things/1/id\": \"label\",\n      \"/almanac/things/1/topic\": \"label\",\n      \"/almanac/things/1/name\": \"label\",\n      \"/almanac/things/1/act\": \"label\",\n      \"/almanac/things/1/does\": \"label\",\n      \"/almanac/things/1/start\": \"label\",\n      \"/almanac/things/1/ready\": \"label\",\n      \"/almanac/things/2/id\": \"label\",\n      \"/almanac/things/2/topic\": \"label\",\n      \"/almanac/things/2/name\": \"label\",\n      \"/almanac/things/2/act\": \"label\",\n      \"/almanac/things/2/does\": \"label\",\n      \"/almanac/things/2/start\": \"label\",\n      \"/almanac/things/2/ready\": \"label\",\n      \"/almanac/things/3/id\": \"label\",\n      \"/almanac/things/3/topic\": \"label\",\n      \"/almanac/things/3/name\": \"label\",\n      \"/almanac/things/3/act\": \"label\",\n      \"/almanac/things/3/does\": \"label\",\n      \"/almanac/things/3/start\": \"label\",\n      \"/almanac/things/3/ready\": \"label\",\n      \"/almanac/book/move\": \"label\",\n      \"/almanac/book/letter\": \"label\",\n      \"/almanac/book/purse\": \"label\",\n      \"/almanac/book/shoes\": \"label\"\n    },\n",
+          "      \"/wheel/spins/17/todo\": \"label\",\n      \"/wheel/spins/17/tag\": \"label\"\n    },\n"
+        ],
+        [
+          "      \"/bag.caution\": \"label\",\n      \"/why.saju.0\": \"sentence\",\n      \"/why.saju.1\": \"sentence\",\n      \"/why.elements.0\": \"sentence\",\n      \"/why.elements.1\": \"sentence\",\n      \"/why.numbers.0\": \"sentence\",\n      \"/why.numbers.1\": \"sentence\",\n      \"/why.monthYear.0\": \"sentence\",\n      \"/why.monthYear.1\": \"sentence\",\n      \"/why.star.0\": \"sentence\",\n      \"/why.star.1\": \"sentence\",\n      \"/chart.elements.title\": \"label\",\n      \"/chart.week.title\": \"label\",\n",
+          "      \"/bag.caution\": \"label\",\n      \"/why.star\": \"sentence\",\n      \"/chart.week.title\": \"label\",\n"
+        ],
+        [
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn.good.0\": \"sentence\",\n      \"/result.answer.turn.good.1\": \"sentence\",\n      \"/result.answer.turn.good.2\": \"sentence\",\n      \"/result.answer.turn.good.3\": \"sentence\",\n      \"/result.answer.turn.good.4\": \"sentence\",\n      \"/result.answer.turn.good.5\": \"sentence\",\n      \"/result.answer.turn.good.6\": \"sentence\",\n      \"/result.answer.turn.low.0\": \"sentence\",\n      \"/result.answer.turn.low.1\": \"sentence\",\n      \"/result.answer.turn.low.2\": \"sentence\",\n      \"/result.answer.turn.low.3\": \"sentence\",\n      \"/result.answer.turn.low.4\": \"sentence\",\n      \"/result.answer.turn.low.5\": \"sentence\",\n      \"/result.answer.turn.low.6\": \"sentence\",\n      \"/result.answer.sleepy.good.0\": \"sentence\",\n      \"/result.answer.sleepy.good.1\": \"sentence\",\n      \"/result.answer.sleepy.good.2\": \"sentence\",\n      \"/result.answer.sleepy.good.3\": \"sentence\",\n      \"/result.answer.sleepy.good.4\": \"sentence\",\n      \"/result.answer.sleepy.good.5\": \"sentence\",\n      \"/result.answer.sleepy.good.6\": \"sentence\",\n      \"/result.answer.sleepy.low.0\": \"sentence\",\n      \"/result.answer.sleepy.low.1\": \"sentence\",\n      \"/result.answer.sleepy.low.2\": \"sentence\",\n      \"/result.answer.sleepy.low.3\": \"sentence\",\n      \"/result.answer.sleepy.low.4\": \"sentence\",\n      \"/result.answer.sleepy.low.5\": \"sentence\",\n      \"/result.answer.sleepy.low.6\": \"sentence\",\n      \"/result.answer.hard.good.0\": \"sentence\",\n      \"/result.answer.hard.good.1\": \"sentence\",\n      \"/result.answer.hard.good.2\": \"sentence\",\n      \"/result.answer.hard.good.3\": \"sentence\",\n      \"/result.answer.hard.good.4\": \"sentence\",\n      \"/result.answer.hard.good.5\": \"sentence\",\n      \"/result.answer.hard.good.6\": \"sentence\",\n      \"/result.answer.hard.low.0\": \"sentence\",\n      \"/result.answer.hard.low.1\": \"sentence\",\n      \"/result.answer.hard.low.2\": \"sentence\",\n      \"/result.answer.hard.low.3\": \"sentence\",\n      \"/result.answer.hard.low.4\": \"sentence\",\n      \"/result.answer.hard.low.5\": \"sentence\",\n      \"/result.answer.hard.low.6\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n",
+          "      \"/result.art\": \"sentence\",\n      \"/result.answer.turn\": \"sentence\",\n      \"/result.answer.sleepy\": \"sentence\",\n      \"/result.answer.hard\": \"sentence\",\n      \"/result.pageTitle\": \"sentence\",\n"
+        ],
+        [
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/pick/title\": \"label\",\n      \"/board/pick/hint\": \"sentence\",\n      \"/board/pick/turn\": \"sentence\",\n      \"/board/pick/turnAgain\": \"sentence\",\n      \"/board/pick/back\": \"label\",\n      \"/board/starJoin/title\": \"label\",\n      \"/board/starJoin/none\": \"sentence\",\n      \"/board/starJoin/some\": \"sentence\",\n      \"/board/starJoin/done\": \"sentence\",\n      \"/board/starJoin/note\": \"sentence\",\n      \"/board/starJoin/again\": \"label\",\n      \"/board/recital/label\": \"label\",\n",
+          "      \"/board/queue/remaining\": \"sentence\",\n      \"/board/recital/label\": \"label\",\n"
+        ],
+        [
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmKeep\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n",
+          "      \"/settings/deleteConfirm\": \"sentence\",\n      \"/settings/deleteConfirmYes\": \"label\",\n"
+        ],
+        [
+          "      \"/wheels.title\": \"label\",\n      \"/zodiac.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n",
+          "      \"/wheels.title\": \"label\",\n      \"/wheels.line\": \"sentence\",\n"
+        ],
+        [
+          "      \"/tag.todo.later\": \"label\",\n      \"/tag.slip.1\": \"label\",\n      \"/tag.slip.2\": \"label\",\n      \"/tag.slip.3\": \"label\",\n      \"/tag.slip.4\": \"label\",\n      \"/tag.slip.5\": \"label\",\n      \"/tag.slip.6\": \"label\",\n      \"/tag.slip.7\": \"label\",\n      \"/tag.slip.8\": \"label\",\n      \"/tag.slip.9\": \"label\",\n      \"/tag.slip.10\": \"label\",\n      \"/tag.slip.11\": \"label\",\n      \"/tag.slip.12\": \"label\",\n      \"/tag.slip.13\": \"label\",\n      \"/tag.slip.14\": \"label\",\n      \"/tag.slip.15\": \"label\",\n      \"/tag.slip.16\": \"label\",\n      \"/tag.slip.17\": \"label\",\n      \"/tag.slip.18\": \"label\",\n      \"/tag.slip.19\": \"label\",\n      \"/tag.slip.20\": \"label\",\n      \"/tag.slip.21\": \"label\",\n      \"/asked\": \"sentence\",\n",
+          "      \"/tag.todo.later\": \"label\",\n      \"/asked\": \"sentence\",\n"
+        ],
+        [
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/tag.face.memo.0\": \"label\",\n      \"/tag.face.memo.1\": \"label\",\n      \"/tag.face.memo.2\": \"label\",\n      \"/tag.face.memo.3\": \"label\",\n      \"/tag.face.memo.4\": \"label\",\n      \"/tag.face.memo.5\": \"label\",\n      \"/tag.face.solve.0\": \"label\",\n      \"/tag.face.solve.1\": \"label\",\n      \"/tag.face.solve.2\": \"label\",\n      \"/tag.face.solve.3\": \"label\",\n      \"/tag.face.solve.4\": \"label\",\n      \"/tag.face.solve.5\": \"label\",\n      \"/tag.face.write.0\": \"label\",\n      \"/tag.face.write.1\": \"label\",\n      \"/tag.face.write.2\": \"label\",\n      \"/tag.face.write.3\": \"label\",\n      \"/tag.face.write.4\": \"label\",\n      \"/tag.face.write.5\": \"label\",\n      \"/prep.1.title\": \"label\",\n",
+          "    \"content/ko/_talk/exam-talk.json\": {\n      \"/prep.1.title\": \"label\",\n"
+        ],
+        [
+          "    },\n    \"content/ko/_talk/keep.json\": {\n      \"/back\": \"label\",\n      \"/cards.title\": \"label\",\n      \"/cards.count\": \"sentence\",\n      \"/cards.newToday\": \"sentence\",\n      \"/cards.newName\": \"label\",\n      \"/cards.noneNew\": \"sentence\",\n      \"/cards.firstDay\": \"sentence\",\n      \"/cards.all\": \"sentence\",\n      \"/cards.empty\": \"sentence\",\n      \"/cards.pick\": \"label\",\n      \"/cards.hint\": \"sentence\",\n      \"/cards.times\": \"label\",\n      \"/cards.todayNew\": \"label\",\n      \"/cards.unmet\": \"label\",\n      \"/cards.week\": \"label\",\n      \"/cards.fine\": \"sentence\",\n      \"/one.first\": \"label\",\n      \"/one.total\": \"label\",\n      \"/one.picture\": \"label\",\n      \"/one.meaning\": \"label\",\n      \"/one.up\": \"label\",\n      \"/one.rev\": \"label\",\n      \"/one.back\": \"label\",\n      \"/date.monthDay\": \"label\",\n      \"/end.added\": \"sentence\",\n      \"/end.had\": \"sentence\",\n      \"/end.open\": \"label\",\n      \"/send.title\": \"label\",\n      \"/send.say\": \"sentence\",\n      \"/send.letterHead\": \"label\",\n      \"/send.message\": \"sentence\",\n      \"/send.notHead\": \"label\",\n      \"/send.notTopic\": \"label\",\n      \"/send.notCard\": \"label\",\n      \"/send.notName\": \"label\",\n      \"/send.go\": \"label\",\n      \"/send.copy\": \"label\",\n      \"/arrive.first\": \"sentence\",\n      \"/arrive.again\": \"sentence\",\n      \"/week.some\": \"sentence\",\n      \"/week.every\": \"sentence\",\n      \"/week.firstDay\": \"sentence\",\n      \"/week.none\": \"sentence\",\n      \"/week.countWords\": \"label\",\n      \"/week.head\": \"label\",\n      \"/week.hint\": \"sentence\",\n      \"/week.weekdays\": \"label\",\n      \"/week.date\": \"label\",\n      \"/week.day\": \"label\",\n      \"/week.today\": \"label\",\n      \"/week.topics\": \"label\",\n      \"/week.cards\": \"label\",\n      \"/week.notPicked\": \"label\",\n      \"/week.unseen\": \"sentence\",\n      \"/week.byTopic\": \"label\",\n      \"/week.again\": \"label\",\n      \"/week.times\": \"label\",\n      \"/week.counted\": \"sentence\",\n      \"/week.device\": \"sentence\",\n      \"/privacy.line\": \"sentence\"\n    },\n    \"content/ko/_talk/work-days.json\": {\n",
+          "    },\n    \"content/ko/_talk/work-days.json\": {\n"
+        ]
+      ]
+    },
+    "tools/round-walk.mjs": {
+      "before": "d5c2eaac79a66f5f3006acc7873415dc914ffe3b12b434ddea2db68a407c56ba",
+      "after": "595841935c06c7524647354a54eb7b907a6c002fe49d48a5794fd870875ac4eb",
+      "reverse": [
+        [
+          "  if (await accept.count()) await accept.click({ timeout: 2000 }).catch(() => {});\n  /* 이름 있는 보드는 「하나 열기」 대신 뒤집은 카드를 고른다(P5 2번) — 아직 안 연 뒷면도 같은 손. */\n  const openBtn = page.locator('.board-queue__open, .board-queue__back:not([data-opened])').first();\n  let n = 0;\n",
+          "  if (await accept.count()) await accept.click({ timeout: 2000 }).catch(() => {});\n  const openBtn = page.locator('.board-queue__open').first();\n  let n = 0;\n"
+        ]
+      ]
+    },
+    "tools/silent-read.test.mjs": {
+      "before": "eef30c144b85d1a09f10c5f157ba140c06803a5fbcd5e72efef64a7e5c6dd7db",
+      "after": "44dcbb4fa8db7b85a522f2069becc939b8f01038a154ece0698cc355f0fd68a9",
+      "reverse": [
+        [
+          "      'web/v2TodayTalk.test.js',\n      // 12/24 P3 keep: the keep pack is wrapped in strictKeys, so a missing key throws.\n      'web/keepStore.test.js',\n      /* 12/24 — the stage 6 and drawer chat tests index their pack by names the screens declare.\n",
+          "      'web/v2TodayTalk.test.js',\n      /* 12/24 — the stage 6 and drawer chat tests index their pack by names the screens declare.\n"
+        ]
+      ]
+    },
+    "tools/vi-content-parity.test.mjs": {
+      "before": "986155dd1d228343837de2a20a2f106aae0a7d8173d853078a41fa17db688d90",
+      "after": "c8bab5c86c740839310f403618610bb646db127effc6cae45f98fdd842179e66",
+      "reverse": [
+        [
+          "  '_talk/class-talk.json', '_talk/project-talk.json', '_talk/schoolmate-talk.json', '_talk/collab-talk.json', '_talk/coworker-talk.json',\n  '_talk/school-result.json', '_talk/work-days.json', '_talk/keep.json', '_talk/today-extras.json', '_talk/p1-tools.json'];\n// Group play packs are shown in Korean only; the whole folder is Korean-only.\n",
+          "  '_talk/class-talk.json', '_talk/project-talk.json', '_talk/schoolmate-talk.json', '_talk/collab-talk.json', '_talk/coworker-talk.json',\n  '_talk/school-result.json', '_talk/work-days.json', '_talk/today-extras.json', '_talk/p1-tools.json'];\n// Group play packs are shown in Korean only; the whole folder is Korean-only.\n"
+        ]
+      ]
+    },
+    "web/actionStore.js": {
+      "before": "c1b8e9f8161d1a9706803951a52e5373280fc4092841df4bbd49a1bab6e47167",
+      "after": "97e4a47d990acc61cde8945a25579e37646f9ebc252d7662c7e25b2017ae4011",
+      "reverse": [
+        [
+          "import { deckOrder } from '../engine/tarot2/spread.js';\nimport { recordTodayState, keepOn } from './keepStore.js';\n\n",
+          "import { deckOrder } from '../engine/tarot2/spread.js';\n\n"
+        ],
+        [
+          "function writeRaw(face, when, state, pairId = null) {\n  // Today's cards and topics also go to the collection and the 7-day record (flag v2Keep).\n  if (face === 'today' && keepOn('v2Keep')) recordTodayState(when, state, state[STAMP_FIELD]);\n  const raw = JSON.stringify(state);\n",
+          "function writeRaw(face, when, state, pairId = null) {\n  const raw = JSON.stringify(state);\n"
+        ]
+      ]
+    },
+    "web/app.js": {
+      "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
+      "after": "029656e5e2180c5ec0fcb295e6d62d658376bd95cac7a44ce77755f9ba11034f",
+      "reverse": [
+        [
+          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n",
+          "import { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n"
+        ],
+        [
+          "import { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\n",
+          "import { clearActions, readAction } from './actionStore.js';\nimport { todayContinueState } from './todayTalk.js';\n"
+        ],
+        [
+          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n",
+          "    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n"
+        ],
+        [
+          "    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n",
+          "    title: t('settings.deleteData'),\n    body: t('settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n"
+        ],
+        [
+          "  clearActions();\n  clearKeep(); // P3: card collection and 7-day record (memory fallback included)\n  clearStarJoin(); // star chains carry member ids (memory only)\n  clearPlans();\n",
+          "  clearActions();\n  clearPlans();\n"
+        ],
+        [
+          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));\n}\n\n/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */\nfunction friendOnlyQuery(queryStr) {\n  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';\n}\n",
+          "    ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)\n    : renderV2TodaySteps({ anonId: getAnonId() }, date));\n}\n"
+        ],
+        [
+          "\n  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.\n  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;\n\n  const nodes = [];\n",
+          "\n  const nodes = [];\n"
+        ],
+        [
+          "\n  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {\n    if (!s || typeof s !== 'object') continue;\n",
+          "\n  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {\n    if (!s || typeof s !== 'object') continue;\n"
+        ],
+        [
+          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    // Section 4 is the retention and deletion section.\n    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));\n    nodes.push(sec);\n",
+          "    if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));\n    nodes.push(sec);\n"
+        ],
+        [
+          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      /* P3 card collection (flag v2Keep; off = notFound). */\n      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));\n      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());\n      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n",
+          "      if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);\n      if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {\n"
+        ],
+        [
+          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n",
+          "    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n"
+        ]
+      ]
+    },
+    "web/boardView.js": {
+      "before": "79fce97998b1cfe05024eb9c348f4dee155d6415e2574a2adb0b50b38cefe52c",
+      "after": "550c7d3f92d5147cdfbb32155ee8b7b42e9f5c56fc9df53d6d8102a3389e419e",
+      "reverse": [
+        [
+          "import { createGroupEntryOrder } from './groupEntryOrder.js';\nimport { createStarJoin } from './starJoin.js';\nimport { numberSameNames } from './ui/partyRoster.js';\n",
+          "import { createGroupEntryOrder } from './groupEntryOrder.js';\nimport { numberSameNames } from './ui/partyRoster.js';\n"
+        ],
+        [
+          "    const sealedNow = () => !!(seal && seal.isSealed());\n    // Star joining sits at the very bottom of the board (approved P5 page, part 1); one phone, two people or more.\n    // Off with the card backs below until long names wrap as drawn.\n    const groupParts = flag('v2GroupParts') === true;\n    const star = groupParts && people.length > 1 ? createStarJoin(t, people, memKey) : null;\n    if (star) wrap.appendChild(star);\n    const sync = () => {\n",
+          "    const sealedNow = () => !!(seal && seal.isSealed());\n    const sync = () => {\n"
+        ],
+        [
+          "      for (const n of qWrap) n.hidden = entryOrder?.pending() || (state.act() !== 3 && !sealedNow());\n      if (star) star.hidden = !!entryOrder?.pending() || state.act() !== 3;   // every card opened; sealing is not enough\n      if (panel) panel.update();\n",
+          "      for (const n of qWrap) n.hidden = entryOrder?.pending() || (state.act() !== 3 && !sealedNow());\n      if (panel) panel.update();\n"
+        ],
+        [
+          "    }\n    panel = createQueuePanel(t, state, { memberCount, onChange: sync, ...(seal ? { isClosed: sealedNow } : {}), ...(groupParts ? { names: people.map((p) => p.nickname) } : {}) });\n    qSlot.appendChild(panel.el);\n",
+          "    }\n    panel = createQueuePanel(t, state, { memberCount, onChange: sync, ...(seal ? { isClosed: sealedNow } : {}) });\n    qSlot.appendChild(panel.el);\n"
+        ]
+      ]
+    },
+    "web/deleteData.test.js": {
+      "before": "7de1376248413b807ae63b6e6b80cc0f6f091d6e8d0ef8beb5f35920566373ab",
+      "after": "4b3df900d71187e58af2b6abf5cea239bb6f8146ab8d03061011d5e2fe635f53",
+      "reverse": [
+        [
+          " *   0360 O1: +1 `identity.js:_memorySelfCal`(「나」 음력 메타 · `clearSelfMemory` 가 비운다) = 18 (면제 2 · 훅 대상 16).\n *   p4: +1 `settingsStore.js:_memorySoundOff` (`clearSettings` 가 비운다) = 19 (면제 2 · 훅 대상 17).\n *   P3: +1 `keepStore.js:_memory` (card collection and 7-day record, emptied by `clearKeep`) = 20 with the line above (exempt 2, hooked 18). */\nconst INVENTORY_TOTAL = 20;\n\n",
+          " *   0360 O1: +1 `identity.js:_memorySelfCal`(「나」 음력 메타 · `clearSelfMemory` 가 비운다) = 18 (면제 2 · 훅 대상 16).\n *   p4: +1 `settingsStore.js:_memorySoundOff` (`clearSettings` 가 비운다) = 19 (면제 2 · 훅 대상 17). */\nconst INVENTORY_TOTAL = 19;\n\n"
+        ]
+      ]
+    },
+    "web/flags.js": {
+      "before": "8d7f9525c0bb1af004974902ea03ec83bb16c7a400a11401bf4d2f88983a6a70",
+      "after": "c8d3ef0a0ddf4d6c0e5e392241f014967bfedd0dd6bb2a1af781a46157399655",
+      "reverse": [
+        [
+          "  v2TodayTalk: false,\n  /* P3: card collection and 7-day look back, records kept on the device (web/keepStore.js). */\n  v2Keep: false,\n  /* P3: send the same question to a friend (the link carries only from=friend). */\n  v2SameQuestion: false,\n  /* P5: star joining and face-down cards to pick from on the group board. */\n  v2GroupParts: false,\n  // Additions on top of the today talk (approved mock 2026-12-24 p2-today-extras), Korean only.\n",
+          "  v2TodayTalk: false,\n  // Additions on top of the today talk (approved mock 2026-12-24 p2-today-extras), Korean only.\n"
+        ],
+        [
+          "  v2P1Tools: false,\n  // The sixth tool, the old almanac, in that turn (needs v2P1Tools). Separate so the five can go on without it.\n  v2Almanac: false,\n  v2Sound: false,\n",
+          "  v2P1Tools: false,\n  v2Sound: false,\n"
+        ]
+      ]
+    },
+    "web/presentTalk.test.js": {
+      "before": "66110ce7ff685a9c0ca0f200425c687e6ff301f057d838bcea7cf0c3cf201181",
+      "after": "765620495515552791250e567404aed0ff89cdf5caa32f7d8ea1b3d4e03bf143",
+      "reverse": [
+        [
+          "  ];\n  // 12/24 P3: the sentence sent to a friend and one line of what is not sent, as drawn.\n  const keepDrawn = 'Drawn in approved-mocks 2026-12-24-p3-keep-share.html; ';\n  const keepLine = keepDrawn + '12-21 plan line 551; APPROVED_DESIGNS P3 (all recommendations)';\n  const keepShown = keepDrawn + 'APPROVED_DESIGNS P3 (all recommendations)';\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n",
+          "  ];\n  const byRow = (a, b) => (a.join() < b.join() ? -1 : 1);\n"
+        ],
+        [
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    ['keep.json', '/send.message', 'ending', keepLine],\n    ['keep.json', '/send.notCard', 'metaphor', keepShown],\n    // 12/24 P1 day tools, approved as written (17:55).\n",
+          "    ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),\n    // 12/24 P1 day tools, approved as written (17:55).\n"
+        ]
+      ]
+    },
+    "web/schoolResult.js": {
+      "before": "16568a2812557580d48b6b51dae3cc2a9df1de48e0461c90d2757e3ced91ac3c",
+      "after": "77906b49895a0b4695000acb578db1bfdc8a6978657532e5a982072974d9c2f7",
+      "reverse": [
+        [
+          "// Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys\n// that override chartPack (chart.<id>.title) and star.say {name}{sign}{element}, zodiac.say\n// {name}{animal}. The why line is why.<basis>.<0|1> from `words` alone.\nimport { judgeToday } from '../engine/judge.js';\n",
+          "// Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys\n// that override chartPack (chart.<id>.title, why.<basis>) and star.say {name}{sign}{element},\n// zodiac.say {name}{animal}.\nimport { judgeToday } from '../engine/judge.js';\n"
+        ],
+        [
+          "import { animateCharts } from './ui/chartMotion.js';\nimport { dayTurn } from './ui/workResultBlocks.js';\n\n",
+          "import { animateCharts } from './ui/chartMotion.js';\n\n"
+        ],
+        [
+          "\n  // Two wordings per basis, turned as in the company results (page 2026-12-24 class-days).\n  const why = [[words['why.label'], data && words[`why.${data.basis}.${dayTurn(when).alt}`]],[words['unchanged.label'], own.unchanged]]\n    .filter(([, sentence]) => sentence)\n",
+          "\n  const why = [[words['why.label'], data && word(`why.${data.basis}`)], [words['unchanged.label'], own.unchanged]]\n    .filter(([, sentence]) => sentence)\n"
+        ]
+      ]
+    },
+    "web/schoolResult.test.js": {
+      "before": "3138e646d208742b61b9ed352524d11ea17775ca18870911eae41b351ef4f057",
+      "after": "73a4b494017cf1861a6b994da70b915ac9b7ddeda0589bb1a96150d1e13c3d99",
+      "reverse": [
+        [
+          "  };\n  const model = schoolResult({ person, when, words: { ...words, 'why.star.0': 'W', 'zodiac.say': '{name} {animal}' }, chartPack, own });\n  assert.deepEqual(orderBlocks(model.blocks, 'gentle').map(row => row.k), ['answer', 'basis', 'week', 'page', 'why', 'todo', 'last']);\n",
+          "  };\n  const model = schoolResult({ person, when, words: { ...words, 'why.star': 'W', 'zodiac.say': '{name} {animal}' }, chartPack, own });\n  assert.deepEqual(orderBlocks(model.blocks, 'gentle').map(row => row.k), ['answer', 'basis', 'week', 'page', 'why', 'todo', 'last']);\n"
+        ],
+        [
+          "\n// Approved page 2026-12-24 class-days, sections 2 and 4-6: the ten days from 12/25 in order.\ntest('every basis day says why, two wordings turning every ten days', async () => {\n  await env();\n  const expected = ['monthYear.0', 'star.0', 'saju.0', 'elements.0', 'numbers.1', 'monthYear.1', 'star.1', 'saju.1', 'elements.1', 'numbers.0'];\n  expected.forEach((key, i) => {\n    const date = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10);\n    const model = schoolResult({ person, when: date, words, chartPack });\n    assert.ok(said(block(model, 'why')).includes(read(words)[`why.${key}`]), `${date} ${key}`);\n  });\n});\n\ntest('an element day draws the chart under its own title', async () => {\n  await env();\n  const model = schoolResult({ person, when: '2026-12-28', words, chartPack });\n  assert.equal(block(model, 'basis').title, '나의 오행');\n  assert.ok(html(block(model, 'basis')).includes('<svg'));\n});\n\ntest('no birth date: no chart and no value-based face', async () => {\n",
+          "\ntest('no birth date: no chart and no value-based face', async () => {\n"
+        ]
+      ]
+    },
+    "web/screens/v2-class-talk.js": {
+      "before": "6ac944a78bcad3d9810abe32a74d6f4b56b69457956d53521ea4c791cc16a490",
+      "after": "ee224fd97bc16763017b0599cf3999a04b6ca30bd2f238fd3ef0842726c5e2da",
+      "reverse": [
+        [
+          "//   shared, chartPack: see web/schoolResult.js\n// Result sentences in pack, each left out while missing: result.answer.<care>.<good|low>.<0..6>, result.pageTitle,\n// result.page.<part>, result.unchanged, result.todoTitle, result.todoTag, result.todo.<care>,\n",
+          "//   shared, chartPack: see web/schoolResult.js\n// Result sentences in pack, each left out while missing: result.answer.<care>, result.pageTitle,\n// result.page.<part>, result.unchanged, result.todoTitle, result.todoTag, result.todo.<care>,\n"
+        ],
+        [
+          "import { mountTalk } from '../talkFrame.js';\nimport { dayGreeting, lowDay } from '../dayGreeting.js';\nimport { dayIndex } from '../../engine/element.js';\nimport { selfStamp, stampOf } from '../selfStamp.js';\n",
+          "import { mountTalk } from '../talkFrame.js';\nimport { dayGreeting } from '../dayGreeting.js';\nimport { selfStamp, stampOf } from '../selfStamp.js';\n"
+        ],
+        [
+          "    if (optional(`result.page.${n}`)) page.push(text(optional(`result.page.${n}`), 't-body'));\n    // Seven good and seven low sentences by date: none repeats within seven days.\n    const turn = dayIndex(when) % 7;\n    return {\n      answer: optional(`result.answer.${care}.good.${turn}`), upbeat: true,\n      lowAnswer: optional(`result.answer.${care}.low.${turn}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: optional('result.pageTitle'), parts: page },\n",
+          "    if (optional(`result.page.${n}`)) page.push(text(optional(`result.page.${n}`), 't-body'));\n    return {\n      answer: optional(`result.answer.${care}`),\n      page: { title: optional('result.pageTitle'), parts: page },\n"
+        ],
+        [
+          "    play.tool.art = cover;\n    // 「바로 볼게요.」 before a question: as drawn (stage 6 mock), the worry reads as \"hard\", the way as listening.\n    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care ?? 'hard', answers.way ?? 'listen', n) });\n  }\n",
+          "    play.tool.art = cover;\n    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, answers.way ?? 'listen', n) });\n  }\n"
+        ]
+      ]
+    },
+    "web/screens/v2-friend-talk.js": {
+      "before": "dc7659f12beb1946933c097676aec1ae67573b03435676cd7ab3a23f7d307e86",
+      "after": "fdd622b5f8aea53bde26fbc7c75d7cb788db9dce82aa9c7181008303be7a0ba4",
+      "reverse": [
+        [
+          "    }\n    // Title from the approved P5 page, part 4.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', words('zodiac.title') ? copy('zodiac.title') : '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n",
+          "    }\n    // No approved page titles the zodiac pictures, so they stand without one.\n    if (!starTurn(when)) return chartBlock('chart-zodiac', '', [zodiacPair()]);\n    const elements = ['fire', 'earth', 'air', 'water'];\n"
+        ]
+      ]
+    },
+    "web/screens/v2-present-talk.js": {
+      "before": "913f015d8be30493fce7134f264ee4d07d086ff2531493021369a8fe1f05c8a4",
+      "after": "6bd685629713b78954c20b1cf5fbb68cc6b85e8e74878cdf73d4bdf97cc0e2dd",
+      "reverse": [
+        [
+          "    // The card also asks with a turn suffix ('caution.3').\n    // A low opening day answers with care too (approved P5 page, part 3).\n    const answer = face => line(model.answer === 'answer.care' || face?.split('.')[0] === 'caution' ? 'answer.care'\n      : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);\n",
+          "    // The card also asks with a turn suffix ('caution.3').\n    const answer = face => line(face?.split('.')[0] === 'caution' ? 'answer.care'\n      : `answer.${WHEN.includes(answers.when) ? answers.when : 'unknown'}`);\n"
+        ]
+      ]
+    },
+    "web/screens/v2-project-talk.js": {
+      "before": "867109efb733d0db1cc1ecf709b9c7d374c392e7e07cfe520840a6e7a0414baf",
+      "after": "4f229048cdcaebae21914cee91d4b0f41b1d7e8ef2974d4198a87eaf8b2ef92f",
+      "reverse": [
+        [
+          "    const job = unapproved(`result.todo.${at}.${end}`);\n    // 「바로 볼게요.」 before the second question: the drawing keeps an answer on the sharing stage, so it\n    // reads the sharing sentences. The \"you said\" card below stays tied to a real answer.\n    const answered = hard ?? 'share';\n    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${answered}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answered}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answered}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },\n",
+          "    const job = unapproved(`result.todo.${at}.${end}`);\n    return {\n      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${hard}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${hard}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${hard}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle')?.replace('{n}', n + 1), parts: [lad.box, text(line, 't-body')] },\n"
+        ]
+      ]
+    },
+    "web/screens/v2-schoolmate-talk.js": {
+      "before": "b3b0e5ad546aa9c016c1f94a6e57f8b32b8c33628aae76748cc84f985ea09927",
+      "after": "4e6454bbe4d0f5390b43b642c465ca6aba2ee5cf10cf276a6019c29ad4eabd1d",
+      "reverse": [
+        [
+          "    const line = copy(noteKey(answers.dist, answers.go, n));\n    // 「바로 볼게요.」 before the second question: as drawn (stage 6 mock), it reads as \"go first\".\n    const go = answers.go ?? 'go';\n    const say = text('', 'talk-ck__say', 'div');\n",
+          "    const line = copy(noteKey(answers.dist, answers.go, n));\n    const say = text('', 'talk-ck__say', 'div');\n"
+        ],
+        [
+          "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${go}`) },\n      method: { title: unapproved(`result.methodTitle.${go}`), lines: [unapproved(`result.method.${go}`), unapproved('result.methodMore')] },\n    };\n",
+          "      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.\n      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,\n      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),\n      page: { title: unapproved('result.pageTitle'), parts: [say, keep] },\n      unchanged: unapproved('result.unchanged'),\n      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },\n      method: { title: unapproved(`result.methodTitle.${answers.go}`), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },\n    };\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-steps.js": {
+      "before": "9071e6270b3e4fe803e2e5b74059429b2626fe2c20ed7d6faab9728f22759fda",
+      "after": "c8ee427125e15c57b692abba1ad12cb6edd4398088dff1e4872cefdc9e753170",
+      "reverse": [
+        [
+          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { friendArrivalNote, keepResultNodes, sameQuestionNode } from './v2-keep.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n",
+          "import { v2CalendarButton } from '../v2Calendar.js';\nimport { v2RevisitCard, v2RevisitMark } from './v2-revisit-card.js';\n"
+        ],
+        [
+          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query) {\n  const branch = luckPillarsAt(when).day[1];\n",
+          " */\nfunction mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack) {\n  const branch = luckPillarsAt(when).day[1];\n"
+        ],
+        [
+          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  const friendPicked = !!readAction('today', when, null, self).picks?.cards?.length;\n  mountTodayTalk({ body, steps: [], person, when, saved,\n",
+          "  const saveTool = () => setScene('today', when, { tool: { id, opened: true, birthless: reaction } }, null, self);\n  mountTodayTalk({ body, steps: [], person, when, saved,\n"
+        ],
+        [
+          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when), ...keepResultNodes(when, self)].filter(Boolean);\n    },\n  });\n  friendArrivalNote(body, query, friendPicked);\n}\n",
+          "      tomorrow?.setAttribute('data-role', 'tomorrow');\n      return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n    },\n  });\n}\n"
+        ],
+        [
+          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack, query); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n",
+          "    }\n    if (!person.birth) { mountBirthlessTalk(body, person, when, pack, tarotPack, discoveryPack); return; }\n    /* ★도구는 한 자리에서 정해진다(저장 경유 · 같은 날 같은 도구 · 10장 §7-2). */\n"
+        ],
+        [
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const almanac = flag('v2Almanac') === true;\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n",
+          "    // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.\n    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;\n    const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);\n"
+        ],
+        [
+          "      const charts = todayChartData(person.birth, when, trace, week);\n      const friendPicked = !!readAction('today', when, null, stampOf(person, person.cal)).picks?.cards?.length;\n      let own = null;\n",
+          "      const charts = todayChartData(person.birth, when, trace, week);\n      let own = null;\n"
+        ],
+        [
+          "        const self = stampOf(person, person.cal);\n        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n",
+          "        const self = stampOf(person, person.cal);\n        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);\n        const favor = trace.today.favor;\n        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,\n          verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',\n"
+        ],
+        [
+          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), sameQuestionNode(), tomorrow, v2CalendarButton(when),\n            ...keepResultNodes(when, stampOf(person, person.cal))].filter(Boolean);\n        },\n      });\n      friendArrivalNote(body, query, friendPicked);\n    }\n",
+          "          tomorrow?.setAttribute('data-role', 'tomorrow');\n          return [v2ShareButton('today', todayShareSentence(final), when), tomorrow, v2CalendarButton(when)].filter(Boolean);\n        },\n      });\n    }\n"
+        ]
+      ]
+    },
+    "web/v2Pack.js": {
+      "before": "e2a26a12691ba58168d40627ff122c2965110ea44fe329aeaccd3dfa5989c332",
+      "after": "4da32850a8ebe16f2b80693d04fc30380fab0a5ec35d019f02d467ddfd7335be",
+      "reverse": [
+        [
+          "\n/** Card collection, same question and 7-day look back (flags v2Keep, v2SameQuestion). Korean only. */\nexport function loadKeepPack() {\n  return cached('ko/keep', new URL('../content/ko/_talk/keep.json', import.meta.url));\n}\n\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n",
+          "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
         ]
       ]
     }

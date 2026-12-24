@@ -96,6 +96,16 @@ test('with the school words and the chart pack the cracked cookie leads to the r
   assert.deepEqual(copied, [pack['note.far.wait.0']]);
 });
 
+test('seeing the result before any answer reads the drawn default: go first', async () => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  const root = mountSchoolmateTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+  press(root, 'seeNow');
+  const seen = words(root), turn = dayIndex(when) % 7;
+  assert.ok([raw['result.answer.go'], raw[`result.answer.go.low.${turn}`]].some(line => seen.includes(line)), 'answer');
+  for (const key of ['result.todo.go', 'result.method.go']) assert.ok(seen.includes(raw[key]), key);
+});
+
 test('two questions, a cookie, the crack, then the note stays; without the result words it ends there', async t => {
   await env(); const root = mount();
   slide(root, 4);

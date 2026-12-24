@@ -104,6 +104,8 @@ test('S6 전수 — 위험군은 **수입 동반 교차 파일**뿐이다(잣대
       'web/play/screens/mafia.test.js', 'web/play/screens/mind.test.js',
       // 2026-12-23 today chat: the see-now pack is wrapped in strictKeys.
       'web/v2TodayTalk.test.js',
+      // 12/24 P3 keep: the keep pack is wrapped in strictKeys, so a missing key throws.
+      'web/keepStore.test.js',
       /* 12/24 — the stage 6 and drawer chat tests index their pack by names the screens declare.
        * Each read goes through strictKeys(pack, Object.keys(pack), …), so a missing key throws. */
       'web/presentTalk.test.js', 'web/v2ClassTalk.test.js', 'web/v2CoworkerTalk.test.js', 'web/v2DecideTalk.test.js',

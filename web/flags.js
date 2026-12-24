@@ -70,6 +70,12 @@ const DEFAULT_FLAGS = Object.freeze({
   ageOneTap: false,
   v2EntryScreens: false,
   v2TodayTalk: false,
+  /* P3: card collection and 7-day look back, records kept on the device (web/keepStore.js). */
+  v2Keep: false,
+  /* P3: send the same question to a friend (the link carries only from=friend). */
+  v2SameQuestion: false,
+  /* P5: star joining and face-down cards to pick from on the group board. */
+  v2GroupParts: false,
   // Additions on top of the today talk (approved mock 2026-12-24 p2-today-extras), Korean only.
   v2TodayExtras: false,
   // F1/F2 stay dark in every locale; only the solo Korean friend face can mount.

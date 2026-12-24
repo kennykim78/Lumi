@@ -50,10 +50,21 @@ export function createQueueState(items, restored) {
     for (const id of restored.opened || []) if (list.some((i) => i.id === id)) opened.add(id);
     if (gate !== 'none' && (QUEUE_GATE_CHOICES.includes(restored.gate))) gate = restored.gate;
   }
+  let picks = Number.isInteger(restored?.picks) ? restored.picks : 0;   // cards a person picked (turn order)
   const live = () => list.filter((i) => !(i.spicy && gate === 'skipped'));
   const state = {
     get gate() { return gate; },
-    snapshot: () => ({ opened: [...opened], gate }),
+    snapshot: () => ({ opened: [...opened], gate, ...(picks ? { picks } : {}) }),
+    /** Live cards in list order, for the face-down grid. */
+    cards: () => live().map((i) => ({ id: i.id, opened: opened.has(i.id) })),
+    picks: () => picks,
+    /** Opens the picked card. */
+    open(id) {
+      if (!state.canOpen() || opened.has(id) || !live().some((i) => i.id === id)) return null;
+      opened.add(id);
+      picks += 1;
+      return id;
+    },
     /** 복원된 열린 카드 id(살아 있는 것만). */
     openedIds: () => live().filter((i) => opened.has(i.id)).map((i) => i.id),
     pick(choice) {
@@ -89,7 +100,8 @@ const mk = (tag, cls, text) => {
  * 큐 패널(막 프로그레스 · 덮인 더미 · 게이트 · 하나 열기 · 남은 개수). 상태가 바뀌면 `update()`.
  * @param {(key: string, vars?: object) => string} t
  * @param {ReturnType<typeof createQueueState>} state
- * @param {{memberCount: number, onChange: () => void, isClosed?: () => boolean}} ctx `isClosed` = 이 판이 봉인됐다(★FX-SEAL · 판정 0437 §4-2) —
+ * @param {{memberCount: number, names?: string[], onChange: () => void, isClosed?: () => boolean}} ctx `names` (members in join order) turns the one-open button
+ *   into face-down cards that the next person picks from (approved P5 page, part 2). `isClosed` = 이 판이 봉인됐다(★FX-SEAL · 판정 0437 §4-2) —
  *   참이면 남은 카드가 있어도 **이미 있는 「다 연」 상태**(3단계 마무리 · 열기 단추 숨김+비활성 · 남은 수 숨김 · 채움 끝)로 그리고 열기를 받지 않는다.
  *   새 글자 · 새 클래스 0(act 3 의 기존 모습 그대로). 없으면 예전 그대로.
  * @returns {{el: HTMLElement, update: () => void}}
@@ -125,7 +137,9 @@ export function createQueuePanel(t, state, ctx) {
   badge.setAttribute('aria-hidden', 'true');
   const stackText = mk('div', 'board-queue__stack-text');
   const title = mk('p', 'board-queue__title t-h2');
-  const hint = mk('p', 'board-queue__hint t-caption t-muted', t('board.queue.hint'));
+  const names = ctx.names?.length ? ctx.names : null;
+  if (names) el.setAttribute('data-picks', '');
+  const hint = mk('p', 'board-queue__hint t-caption t-muted', t(names ? 'board.pick.hint' : 'board.queue.hint'));
   stackText.append(title, hint);
   stack.append(badge, stackText);
   el.appendChild(stack);
@@ -154,11 +168,54 @@ export function createQueuePanel(t, state, ctx) {
     el.appendChild(gate);
   }
 
-  const openBtn = mk('button', 'btn btn--primary btn--block tap board-queue__open', t('board.queue.openOne'));
-  openBtn.type = 'button';
   const closed = () => typeof ctx.isClosed === 'function' && ctx.isClosed() === true;
-  openBtn.addEventListener('click', () => { if (closed()) return; if (state.openNext() != null) ctx.onChange(); });
+  let openBtn = null;
+  let turn = null;
+  let backs = null;
+  const backById = new Map();
+  if (names) {
+    openBtn = mk('div', 'board-queue__pick');   // takes the place of the one-open button
+    turn = mk('p', 'board-queue__turn');
+    turn.setAttribute('aria-live', 'polite');
+    backs = mk('div', 'board-queue__backs');
+    openBtn.append(turn, backs);
+  } else {
+    openBtn = mk('button', 'btn btn--primary btn--block tap board-queue__open', t('board.queue.openOne'));
+    openBtn.type = 'button';
+    openBtn.addEventListener('click', () => { if (closed()) return; if (state.openNext() != null) ctx.onChange(); });
+  }
   el.appendChild(openBtn);
+  const backFor = (id) => {
+    let b = backById.get(id);
+    if (b) return b;
+    b = mk('button', 'board-queue__back');
+    b.type = 'button';
+    b.setAttribute('data-back-id', id);
+    const img = mk('img', '');
+    img.setAttribute('alt', '');
+    img.setAttribute('src', new URL('../public/assets/v2-art/card-b.svg?v=20261216a', import.meta.url).href);
+    b.appendChild(img);
+    b.addEventListener('click', () => {
+      if (closed() || state.open(id) == null) return;
+      ctx.onChange();
+      [...backById.values()].find((x) => !x.disabled)?.focus?.({ preventScroll: true });
+    });
+    backById.set(id, b);
+    return b;
+  };
+  const drawBacks = (isClosed) => {
+    const picks = state.picks();
+    turn.textContent = picks === names.length
+      ? t('board.pick.turnAgain', { name: names[0] })
+      : t('board.pick.turn', { name: names[picks % names.length] });
+    backs.replaceChildren(...state.cards().map(({ id, opened }, i) => {
+      const b = backFor(id);
+      b.setAttribute('aria-label', t('board.pick.back', { i: i + 1 }));
+      if (opened) b.setAttribute('data-opened', ''); else b.removeAttribute('data-opened');
+      b.disabled = opened || isClosed || !state.canOpen();
+      return b;
+    }));
+  };
   const remaining = mk('p', 'board-queue__remaining t-caption t-faint');
   remaining.setAttribute('aria-live', 'polite');
   el.appendChild(remaining);
@@ -176,12 +233,13 @@ export function createQueuePanel(t, state, ctx) {
     const ratio = isClosed || total === 0 ? 1 : state.openedCount() / total;
     actEls[1].style.setProperty('--board-queue-fill', `${Math.round(ratio * 100)}%`);
     badge.textContent = String(state.remaining());
-    title.textContent = t('board.queue.title', { count: total });
+    title.textContent = t(names ? 'board.pick.title' : 'board.queue.title', { count: total });
     remaining.textContent = t('board.queue.remaining', { count: state.remaining() });
     stack.hidden = act === 3;
     openBtn.hidden = act === 3;
     remaining.hidden = act === 3;
-    openBtn.disabled = isClosed || !state.canOpen();
+    if (names) drawBacks(isClosed);
+    else openBtn.disabled = isClosed || !state.canOpen();
     if (skipBtn) {
       skipBtn.setAttribute('aria-pressed', String(state.gate === 'skipped'));
       acceptBtn.setAttribute('aria-pressed', String(state.gate === 'accepted'));

@@ -8,6 +8,7 @@ import { FakeNode, walk } from './boardQueueHarness.js';
 import { initI18n } from './i18nClient.js';
 import { _resetMemory, readAction } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
+import { dayIndex } from '../engine/element.js';
 import { mountClassTalk } from './screens/v2-class-talk.js';
 import { AUTO_PART, classPackReady } from './classTalk.js';
 
@@ -81,13 +82,51 @@ test('the result follows the worry, the listen or write answer and the page; a s
         await settle(2300, t);
         press(root, 'meaning');
         const seen = words(root), name = `${care} ${way} ${part}`;
-        for (const key of [`result.answer.${care}`, `result.page.${part}`, `result.todo.${care}`, 'result.todoTag',
+        const turn = dayIndex(when) % 7;
+        assert.ok(['good', 'low'].some(kind => seen.includes(raw[`result.answer.${care}.${kind}.${turn}`])), `${name} answer`);
+        for (const key of [`result.page.${part}`,`result.todo.${care}`, 'result.todoTag',
           `result.method.${care}.${way === 'write' ? 'write' : 'listen'}`]) assert.ok(seen.includes(raw[key]), `${name} ${key}`);
         assert.ok(!seen.includes(raw[`result.method.${care}.${way === 'write' ? 'listen' : 'write'}`]), name);
         assert.equal(seen.includes(raw['result.methodMore.sleepy']), care === 'sleepy', name);
       }
     }
   }
+});
+
+test('seeing the result before any answer reads the drawn default: hard, listening', async () => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  const root = mountClassTalk({ body: new Node('div'), person, when, pack, frame, shared, chartPack });
+  press(root, 'seeNow');
+  const seen = words(root), turn = dayIndex(when) % 7;
+  assert.ok(['good', 'low'].some(kind => seen.includes(raw[`result.answer.hard.${kind}.${turn}`])), 'answer');
+  for (const key of ['result.todo.hard', 'result.method.hard.listen']) assert.ok(seen.includes(raw[key]), key);
+});
+
+test('each worry has seven good and seven low sentences, none twice', () => {
+  for (const care of ['turn', 'sleepy', 'hard']) {
+    const lines = ['good', 'low'].flatMap(kind => [0, 1, 2, 3, 4, 5, 6].map(turn => raw[`result.answer.${care}.${kind}.${turn}`]));
+    assert.equal(new Set(lines).size, 14, care);
+  }
+});
+
+test('the answer turns with the date and takes the low set when the chat opened low', async t => {
+  await env();
+  const shared = disk('content/ko/_talk/school-result.json'), chartPack = disk('content/ko/_talk/today-talk.json');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const answerOn = async (date, options = {}) => {
+    installEnv(); document.createElement = tag => new Node(tag); document.createElementNS = (_, tag) => new Node(tag);
+    _resetMemory();
+    const root = mountClassTalk({ body: new Node('div'), person: {}, when: date, pack, frame, shared, chartPack, ...options });
+    press(root, 'hard', 'skip', 'part-1');
+    await settle(2300, t);
+    press(root, 'meaning');
+    return words(root);
+  };
+  // 2026-12-28 is a Monday: the first sentence. Without a birth date it is always the good set.
+  assert.ok((await answerOn('2026-12-28')).includes(raw['result.answer.hard.good.0']));
+  assert.ok((await answerOn('2026-12-29')).includes(raw['result.answer.hard.good.1']));
+  assert.ok((await answerOn('2026-12-28', { person, daily: { band: 'caution' } })).includes(raw['result.answer.hard.low.0']));
 });
 
 test('two questions, the back of the book, then the page stays; without the result words it ends there', async t => {

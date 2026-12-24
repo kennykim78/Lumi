@@ -172,6 +172,8 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
   /** This game's own parts of the shared school result: the note said by the cookie, and its copy button. */
   function own(answers, n) {
     const line = copy(noteKey(answers.dist, answers.go, n));
+    // 「바로 볼게요.」 before the second question: as drawn (stage 6 mock), it reads as "go first".
+    const go = answers.go ?? 'go';
     const say = text('', 'talk-ck__say', 'div');
     say.append(cookie(true, true), text(line, ''));
     const keep = button(copy('result.copy'), async () => {
@@ -179,12 +181,12 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
     }, 'copyNote', 'talk-ck__copy');
     return {
       // Seven sentences by date, the same turn as the low ones: none repeats within seven days.
-      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,
-      lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),
+      answer: unapproved(`result.answer.${go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${go}`), upbeat: true,
+      lowAnswer: unapproved(`result.answer.${go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),
       page: { title: unapproved('result.pageTitle'), parts: [say, keep] },
       unchanged: unapproved('result.unchanged'),
-      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${answers.go}`) },
-      method: { title: unapproved(`result.methodTitle.${answers.go}`), lines: [unapproved(`result.method.${answers.go}`), unapproved('result.methodMore')] },
+      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${go}`) },
+      method: { title: unapproved(`result.methodTitle.${go}`), lines: [unapproved(`result.method.${go}`), unapproved('result.methodMore')] },
     };
   }
 

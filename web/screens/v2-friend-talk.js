@@ -404,8 +404,8 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
       const svg = nineCells({ people: marks, ariaLabel: marks.filter(m => m.value).map(m => `${m.label} ${m.value}`).join(', ') });
       return chartBlock('chart-numbers', copy('numbers.title'), svg ? [svgBox(svg)] : []);
     }
-    // No approved page titles the zodiac pictures, so they stand without one.
-    if (!starTurn(when)) return chartBlock('chart-zodiac', '', [zodiacPair()]);
+    // Title from the approved P5 page, part 4.
+    if (!starTurn(when)) return chartBlock('chart-zodiac', words('zodiac.title') ? copy('zodiac.title') : '', [zodiacPair()]);
     const elements = ['fire', 'earth', 'air', 'water'];
     if (!words('star.title', ...elements.map(el => `star.${el}`))) return null;
     const marks = people().flatMap(([trace, name]) => {

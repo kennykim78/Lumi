@@ -115,7 +115,7 @@ import { mountClassTalk } from './screens/v2-class-talk.js';
 import { mountProjectTalk } from './screens/v2-project-talk.js';
 import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';
 import { mountCollabTalk } from './screens/v2-collab-talk.js';
-import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';
+import { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';
 import { mountTodayEntry } from './screens/today-entry.js';
 /* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */
 import { mountReportArchive } from './screens/report-archive.js';
@@ -220,6 +220,9 @@ import { clearPartnerHours } from './partnerHour.js';
 import { clearCallNames } from './callName.js';
 /* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */
 import { clearActions, readAction } from './actionStore.js';
+import { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';
+import { clearStarJoin } from './starJoin.js';
+import { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';
 import { todayContinueState } from './todayTalk.js';
 import { clearPlans } from './planStore.js';
 /* ★v2 궁합 면 상대 보기 왕복의 연 자리(상대 칸 값 = 제3자 생일 · 메모리) — 삭제가 같이 놓는다(0334 B4). */
@@ -8026,7 +8029,7 @@ function renderSettings() {
       openSettingsRow(moduleEl, act.openRow);
     },
     onTone: saveTalkTone,
-    onClearAnswers: () => { clearActions(); clearTalkTodo(); },
+    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },
     onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
     onToggleSound: (checked) => setSoundOn(checked),
     onExport: () => {
@@ -8339,7 +8342,7 @@ function settingsBuildEditor(rowKey, moduleEl, saved) {
 async function confirmSettingsDeletion() {
   const ok = await confirmDialog({
     title: t('settings.deleteData'),
-    body: t('settings.deleteConfirm'),
+    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),
     confirmLabel: t('settings.deleteConfirmYes'),
     cancelLabel: t('common.cancel'),
     destructive: true,
@@ -8462,6 +8465,8 @@ function clearAllLocal() {
   // v2 액션 장면(궁합 키에 상대 생일이 든다) · 그날 plan(도장 = 내 생일)도 같은 이유로 early return 앞에서 지운다(0334 B1/B2 qa) —
   //   안 지우면 저장소가 막힌 환경에서 같은 사람을 다시 열 때 굴린·드러낸 장면이 되살아난다.
   clearActions();
+  clearKeep(); // P3: card collection and 7-day record (memory fallback included)
+  clearStarJoin(); // star chains carry member ids (memory only)
   clearPlans();
   // ★0334 mem-clear — 인메모리 폴백 전수(`web/deleteData.test.js` DD3 가 `_memory*` 를 훑어 도출한다):
   //   저장한 사람(제3자 생일) · 지난 모임(별명·페어 점수) · v2 리포트 핀(생일 키) · 연령 확인/매운맛 · 익명 id ·
@@ -8923,7 +8928,12 @@ function renderV2TodayStepsRoute(queryStr = '') {
   // Without a birth date there is no other day to read: today only.
   return bleedV2Face(birth
     ? renderV2TodaySteps(v2PersonOf({ birth, hour, cal: getSelfBirthCal() }), date, queryStr)
-    : renderV2TodaySteps({ anonId: getAnonId() }, date));
+    : renderV2TodaySteps({ anonId: getAnonId() }, date, friendOnlyQuery(queryStr)));
+}
+
+/** Only the friend-link mark passes without a birth date: a day (`d`) in the address must not change today. */
+function friendOnlyQuery(queryStr) {
+  return keepOn('v2SameQuestion') && new URLSearchParams(queryStr).get('from') === 'friend' ? 'from=friend' : '';
 }
 
 /**
@@ -9114,6 +9124,9 @@ async function renderPrivacyBody(slot) {
     return;
   }
 
+  // The card collection sentence (Kenny 12/24) describes flag v2Keep: shown only while it is on. Korean only.
+  const keepPack = keepOn('v2Keep') ? await loadKeepPack() : null;
+
   const nodes = [];
 
   if (privacy.updatedAt) {
@@ -9126,11 +9139,13 @@ async function renderPrivacyBody(slot) {
     nodes.push(el('p', 't-body-relaxed', privacy.intro));
   }
 
-  for (const s of Array.isArray(privacy.sections) ? privacy.sections : []) {
+  for (const [index, s] of (Array.isArray(privacy.sections) ? privacy.sections : []).entries()) {
     if (!s || typeof s !== 'object') continue;
     const sec = el('section', 'stack--tight stack');
     if (s.heading) sec.appendChild(el('h2', 't-h2', s.heading));
     if (s.body) sec.appendChild(el('p', 't-body-relaxed', s.body));
+    // Section 4 is the retention and deletion section.
+    if (index === 3 && keepPack?.['privacy.line']) sec.appendChild(el('p', 't-body-relaxed', keepPack['privacy.line']));
     nodes.push(sec);
   }
 
@@ -9610,6 +9625,10 @@ function resolve(hash) {
       /* ★뼈대(`0282` §3) — `#/v2/couple`. 같은 문 뒤이고 ⛔v1 `#/couple` 무접촉.
        *   임시 일곱을 달고 선다(`web/skeletonTemp.js` 가 센다) — ⛔임시를 숨기지 않는다. */
       if (seg[1] === 'couple') return () => renderV2CoupleStepsRoute(queryStr);
+      /* P3 card collection (flag v2Keep; off = notFound). */
+      if (seg[1] === 'cards' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepCards(queryStr, todayStr()));
+      if (seg[1] === 'send' && keepOn('v2SameQuestion')) return () => bleedV2Face(renderKeepSend());
+      if (seg[1] === 'week' && keepOn('v2Keep')) return () => bleedV2Face(renderKeepWeek(todayStr()));
       if (seg[1] === 'meet-calendar') return () => bleedV2Face(renderMeetCalendarRoute(todayStr(), () => {
         history.replaceState(null, '', coupleDoorHash());
         return renderV2CoupleStepsRoute();
@@ -9727,6 +9746,7 @@ export async function boot() {
     window.addEventListener('hashchange', () => { hasMovedInApp = true; });
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
+    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only
     installHomeDayRefresh();
     mount();
   };

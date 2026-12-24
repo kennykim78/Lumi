@@ -35,7 +35,9 @@ class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; this.id = ''; }
   dispatchEvent(event) { for (const fn of this.listeners[event.type] || []) fn(event); return true; }
   remove() {
-    if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+    // replaceChildren empties the list first; a re-appended child must not splice out its sibling (index -1).
+    const at = this.parentNode ? this.parentNode.children.indexOf(this) : -1;
+    if (at >= 0) this.parentNode.children.splice(at, 1);
     this.parentNode = null;
   }
   appendChild(child) { child.remove?.(); return super.appendChild(child); }
@@ -82,7 +84,7 @@ async function env(on = true, locale = 'ko') {
   resetGroupEntryOrderForTest();
   await initI18n(locale);
   await loadFlags(locale === 'vi' ? 'VN' : 'KR');
-  _setFlagsForTest({ v2Category4: on, v2EntryScreens: on, ...(locale !== 'vi' ? { v2Share: true } : {}) });
+  _setFlagsForTest({ v2Category4: on, v2EntryScreens: on, v2GroupParts: on, ...(locale !== 'vi' ? { v2Share: true } : {}) });
 }
 
 test('new locale text retains Korean and Vietnamese Unicode characters', () => {
@@ -141,6 +143,9 @@ function group() {
   return { board, labels };
 }
 
+// Boards with named people open by picking a face-down card (approved P5 page, part 2).
+const nextBack = root => byClass(root, 'board-queue__back').find(n => !n.disabled);
+
 test('group follows approved order, preserves engine scores, names, seating and share payloads', async () => {
   await env();
   const { board, labels } = group();
@@ -149,7 +154,7 @@ test('group follows approved order, preserves engine scores, names, seating and 
   const root = BoardView(board, labels, (...args) => shared.push(args));
   byClass(root, 'entry-group__option')[0].click();
   one(root, 'entry-group__start').click();
-  for (let i = 0; i < 25 && one(root, 'v2-group-result__ranking').hidden; i++) one(root, 'board-queue__open').click();
+  for (let i = 0; i < 25 && one(root, 'v2-group-result__ranking').hidden; i++) nextBack(root).click();
   assert.deepEqual(byClass(root, 'board-card').filter(n => n.parentNode.className.includes('board-roles')).map(n => n.getAttribute('data-kind')),
     ['missionPair','leader','moodMaker','game','breaker','mvp','missionRole','whoPays']);
   assert.deepEqual(walk(root).filter(n => n.getAttribute('role') === 'meter').map(n => Number(n.getAttribute('aria-valuenow'))),
@@ -220,7 +225,7 @@ test('group queue still reveals activities before ranking and all-share; result 
   byClass(root, 'entry-group__option')[0].click();
   one(root, 'entry-group__start').click();
   for (let i = 0; i < 25 && one(root, 'v2-group-result__ranking').hidden; i++) {
-    const button = one(root, 'board-queue__open');
+    const button = nextBack(root);
     assert.ok(button, 'queue open control exists');
     button.click();
   }

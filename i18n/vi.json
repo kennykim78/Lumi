@@ -1076,6 +1076,21 @@
       "openOne": "Mở một lá",
       "remaining": "Còn {count} lá"
     },
+    "pick": {
+      "title": "Hãy chọn một trong {count} lá bài đang úp",
+      "hint": "Chọn lá nào trước thì nội dung lá bài cũng không đổi. Người chọn lá bài không nhất thiết là người làm việc được ghi trên đó.",
+      "turn": "Đến lượt {name} chọn.",
+      "turnAgain": "Mọi người đã chọn mỗi người một lá. Các lá còn lại, hãy chọn tiếp bắt đầu từ {name}.",
+      "back": "Lá bài úp số {i}"
+    },
+    "starJoin": {
+      "title": "Nối các ngôi sao",
+      "none": "Mỗi người lần lượt nhấn vào ngôi sao có tên mình. Các ngôi sao được nối theo thứ tự nhấn.",
+      "some": "Đã nối {n} trong {total} ngôi sao. Người tiếp theo hãy nhấn vào ngôi sao của mình.",
+      "done": "Chòm sao của buổi gặp hôm nay đã hoàn thành. {total} người đã cùng làm.",
+      "note": "Thứ tự nhấn sao có thể tùy chọn. Điểm hợp và nội dung lá bài không thay đổi.",
+      "again": "Nối lại"
+    },
     "recital": {
       "label": "Khuynh hướng của nhóm",
       "close": "Thu nhỏ",
@@ -1719,6 +1734,7 @@
     "deleteData": "Xóa dữ liệu của tôi",
     "deleteHint": "Tất cả người đã lưu và các ghi chép sẽ bị xóa",
     "deleteConfirm": "Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác",
+    "deleteConfirmKeep": "Thông tin của bạn (ngày sinh, tên, giờ sinh, giới tính), người đã lưu, lịch sử buổi gặp, báo cáo, hoạt động hằng ngày, bộ sưu tập thẻ và cài đặt ứng dụng trên thiết bị này sẽ bị xóa. Yêu cầu xóa người đã lưu cũng được gửi đến máy chủ. Thao tác này không xóa phòng và báo cáo trên máy chủ. Không thể hoàn tác",
     "deleteConfirmYes": "Xóa tất cả",
     "exportData": "Xuất dữ liệu",
     "exportHint": "Tải dữ liệu lưu trên thiết bị này thành tệp JSON. Dữ liệu không được gửi lên máy chủ.",
