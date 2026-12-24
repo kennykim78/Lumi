@@ -5,6 +5,7 @@ import { signElement, starSign } from '../../engine/starsign.js';
 import { resultBasis } from '../resultBasis.js';
 import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
 import { elementWheel, givingArrows, needCells, nineCells, starCells, stepStair, valueBars } from '../ui/charts.js';
+import { animateCharts } from '../ui/chartMotion.js';
 import { readAction, setScene } from '../actionStore.js';
 import { FRIEND_KINDS, GUESS, diceFaces, friendKey, friendPackReady, friendRules, friendScore, friendSet, restoreFriend, starTurn, throwDice } from '../friendTalk.js';
 import { identities } from '../pairGroupResult.js';
@@ -157,7 +158,8 @@ function fitBars(paired) {
   // A birth date that is not settled (unknown leap month) gives no axes to show.
   if (!a?.birthDate || !b?.birthDate) return null;
   const [me, them] = [a, b].map(input => ({ birth: input.birthDate, birthHour: input.birthTime ?? undefined }));
-  const chart = text('', 'v2-friend-talk__axes', 'div');
+  const chart = text('', 'v2-friend-talk__axes', 'div'); chart.setAttribute('data-motion-chart', '');
+  let step = 0;
   for (const { axis, key } of relationAxisKeys(me, them)) {
     if (!AXIS_LABELS[axis]) continue;
     const direction = axisDirection(axis, key);
@@ -165,7 +167,8 @@ function fitBars(paired) {
       : key === 'aFeedsB' || key === 'bFeedsA' ? 'v2friendtalk.fitFill' : 'v2friendtalk.fitGood';
     const row = text('', 'v2-friend-talk__axis', 'div'); row.setAttribute('data-axis', axis);
     const track = text('', 'v2-friend-talk__track', 'span'); track.setAttribute('aria-hidden', 'true');
-    const fill = document.createElement('i'); fill.style.width = `${FIT_WIDTH[direction]}%`; track.appendChild(fill);
+    const fill = document.createElement('i'); fill.style.width = `${FIT_WIDTH[direction]}%`;
+    fill.setAttribute('data-motion', 'grow-right'); fill.setAttribute('data-step', String(step++)); track.appendChild(fill);
     row.append(text(t(AXIS_LABELS[axis]), '', 'span'), track, text(t(fit), 'v2-friend-talk__fit', 'span'));
     chart.appendChild(row);
   }
@@ -520,7 +523,7 @@ export function mountFriendTalk({ body, steps, paired, labels, pairId, when, sel
     fold.append(text(copy('fold.more'), '', 'summary'), rest); result.appendChild(fold);
     result.appendChild(text(copy('again'), 'v2-friend-talk__note v2-friend-talk__note--mid v2-friend-talk__again'));
     const group = text(t('v2friendtalk.toGroup'), 'btn btn--line', 'a'); group.setAttribute('href', '#/party'); result.appendChild(group);
-    active.appendChild(result);
+    active.appendChild(animateCharts(result));
     for (const extra of resultExtras?.() || []) if (extra) active.appendChild(extra);
   }
   function paint(focus = false, motion = 'none') {

@@ -11,6 +11,7 @@ import { isReversed } from '../../engine/tarot2/spread.js';
 import { FLOW_BAND_ORDER } from '../../engine/relation-judgment.js';
 import { SELF_SLOT, fillSelfSlot, resolveParticles } from '../../locale/ko/particles.js';
 import { givingArrows, stepStair, giveName } from '../ui/charts.js';
+import { animateCharts } from '../ui/chartMotion.js';
 import { identities } from '../pairGroupResult.js';
 import { readTalkTone, saveTalkTone } from '../settingsStore.js';
 import { TALK_TONES } from '../todayTalk.js';
@@ -371,10 +372,10 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
       toneRows = [text(frame.toneQuestion, 'talk-lover-res__tonelab'), group];
     }
 
-    return styled(el('talk-lover-res', [
+    return animateCharts(styled(el('talk-lover-res', [
       chosen, ...toneRows, scene, rest ? text(rest, 'talk-lover-res__soft') : null,
       ...charts, pair, why, todo, fold, last, text(copy('fixed'), 'talk-lover-res__note talk-lover-res__fixed'), again,
-    ]));
+    ])));
   }
 
   const result = (answers, pick, controls) => ({ node: resultView(answers, pick, controls) });
