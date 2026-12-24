@@ -9744,8 +9744,8 @@ export async function boot() {
     window.addEventListener('hashchange', () => { hasMovedInApp = true; });
     window.addEventListener('hashchange', mount);
     mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)
-    installHomeDayRefresh();
     pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only
+    installHomeDayRefresh();
     mount();
   };
 
