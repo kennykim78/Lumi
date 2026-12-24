@@ -18,10 +18,16 @@ globalThis.fetch = async (url) => {
   return { ok: true, status: 200, json: async () => JSON.parse(body) };
 };
 
+// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).
+// Exact keys, shown through the ko fallback; remove them on resume.
+const KO_ONLY = ['party.seatWaiting'];
+const read = lang => JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8'));
+
 for (const lang of ['ko', 'vi']) {
   test(`J1 ${lang} — 사전 적재 뒤 그린 대기 줄 = 사전 값 · 키 원문 0`, async () => {
-    const dict = JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8'));
-    const want = dict.party.seatWaiting;
+    const held = lang !== 'ko' && KO_ONLY.includes('party.seatWaiting');
+    if (held) assert.ok(!('seatWaiting' in read(lang).party), 'party.seatWaiting: listed as ko only');
+    const want = read(held ? 'ko' : lang).party.seatWaiting;
     assert.ok(typeof want === 'string' && want.length > 0, `${lang} 사전에 party.seatWaiting 가 없다`);
     await i18n.initI18n(lang);
     const html = joinWaitingHtml({ members: [], waiting: true });

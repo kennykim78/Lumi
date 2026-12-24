@@ -14,6 +14,15 @@ import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = resolve(ROOT, '_workspace/design/RC39', process.env.ROOM_PHASE === 'red' ? 'room-red' : 'room-green');
 const dict = lang => JSON.parse(readFileSync(resolve(ROOT, `i18n/${lang}.json`), 'utf8'));
+// Approved waiting room words (mock-group frames 167/168) are Korean only: Vietnam paused (Kenny 12/22).
+// Exact keys, shown through the ko fallback; remove them on resume.
+const KO_ONLY = ['join.tauntLine'];
+const shown = (lang, path) => {
+  const [group, name] = path.split('.');
+  if (lang === 'ko' || !KO_ONLY.includes(path)) return dict(lang)[group][name];
+  assert.ok(!(name in dict(lang)[group]), path + ': listed as ko only');
+  return dict('ko')[group][name];
+};
 const app = readFileSync(resolve(ROOT, 'web/app.js'), 'utf8');
 function functionSource(name) {
   const start = `function ${name}(`, at = app.indexOf(start);
@@ -163,7 +172,7 @@ test('ROOM-3 6b: 혼자 키보드/클릭 이동 0·설명 연결, 1→2→1 갱�
           await page.evaluate(({ members, waiting }) => { document.querySelector('#surface').innerHTML = room.joinWaitingHtml({ members: members.slice(0, 2), waiting }); }, { members, waiting });
           const status = page.locator('[data-role="joinStatus"]');
           assert.equal(await status.count(), waiting ? 1 : 0);
-          if (waiting) { assert.equal(await status.getAttribute('role'), null); assert.equal(await status.evaluate(el => el.closest('[aria-live]').getAttribute('aria-live')), 'off'); assert.equal(await status.textContent(), d.join.tauntLine); }
+          if (waiting) { assert.equal(await status.getAttribute('role'), null); assert.equal(await status.evaluate(el => el.closest('[aria-live]').getAttribute('aria-live')), 'off'); assert.equal(await status.textContent(), shown(lang, 'join.tauntLine')); }
           assert.ok((await page.locator('[data-act="openBoard"]').boundingBox()).height >= 52);
         }
       }
