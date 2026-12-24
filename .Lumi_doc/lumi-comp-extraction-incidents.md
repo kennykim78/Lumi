@@ -3469,3 +3469,10 @@ R1 이후 이 세션에서 한 일: 파서 대장 · `isMain` 17곳 · CI 공백
 - 사전 유실 16개: `border-radius:20px`, `padding:18px 20px`, `justify-content:space-between`, `margin-bottom:14px`, `color:#96835F`, `padding:3px 10px`, `width:38px`, `height:38px`, `background:#F6EFDD`, `justify-content:center`, `padding:2px 8px`, `margin-left:4px`, `background:#E3F1EC`, `color:#4F9A86`, `background:#F2E8F0`, `color:#B98BB0`.
 - **로스터 밖 차이 1개 유지**: `color:#96835F`는 소환 카드 설명에도 있다(미러 `--party-muted-text` ↔ 구현 `--color-text-muted`). 로스터 제외로 15개만 해소된다. 이 색 차이의 정본 판정은 미확인으로 보고하며 숨기거나 옛 인라인 값을 복원하지 않는다.
 - 2026-11-28 후속 PM 판정: 제품 캡션 `--color-text-muted` 유지(2026-07 · 52d2d72부터 존재, 구 로스터 보간 color의 속성 전체 제외로 가려짐); #96835F 복원은 --situation-party 대비 4.49:1→3.07:1이며 B4도 폐기한 색이므로 다음 디자인 패스로 이관. 6b 미러 측 `color:#96835F` 한 선언만 명시적 예외로 소비하고 다른 불일치는 보존, 대상 소멸은 stale 실패로 잠근다.
+
+## 2026-12-24 · 6b/5b after the approved waiting-room mock (mock-group 167/168) and REC_BUILD_1224 B4
+
+- `6b` 「호스트」: the badge moved from `web/ui/partyRoster.js` to `seatRow` in `web/screens/join-waiting.js`; `src` follows it (direct again).
+- `6b` 「초대 링크 공유」 and 「친구에게 링크·코드·QR을 공유해 초대하세요」: the new waiting room draws other words, the old keys still exist in i18n for other places, so both rows became undecidable (10 → 12, the cap stays 12). The old comp has not been redrawn.
+- `6b` 「아직 안 온 친구 소환하기」: removed from the product (e6a3c241) → `pending`. The `color:#96835F` exception existed only for its caption, so it is gone too.
+- `5b` 「합류 완료!」 → 「모임에 들어왔어요!」 (173b9756) in `COPY_1213_ANCHORS`.
