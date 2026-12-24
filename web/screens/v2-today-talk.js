@@ -622,15 +622,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       block.setAttribute('data-motion-key', key);
       if (!played.has(key)) animateCharts(block);
     });
-    const seen = reading ? onSeen?.(reading.final) : null;
-    if (seen) active.appendChild(seen);
-    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
     extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),
       onAsk: k => {
         const entry = k === 'how' ? { k, i: state.todo } : { k };
         state.back = [...(state.back || []), entry]; persist();
         return entry;
       } });
+    const seen = reading ? onSeen?.(reading.final) : null;
+    if (seen) active.appendChild(seen);
+    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);
     active.appendChild(button(t('v2talk.again'), () => {
       const { topic, slot, size, todo, skippedAt, back } = state;
       track(EVENTS.TODAY_TALK_START);
