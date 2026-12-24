@@ -43,7 +43,7 @@ const ANON = 'anon_fixed_0334gap2';
 const PROBES = ['__lumi_aprobe__', '__lumi_pprobe__', '__lumi_hprobe__', '__lumi_rprobe__'];
 /* `savedPeople` 에는 탐침이 없다(가득 찬 저장소에서도 읽어야 한다) — 그 저장 키의 쓰기를
  *   저장한 사람을 **쓰고 읽는 순간에만** 막는다(`window.__lumiExtraBlock`). */
-const SHARED_PROBE = 'lumi:people';
+const SHARED_PROBE = ['lumi:people', 'lumi:history'];
 /** 리포트 핀·지난 모임 표본(고정 · 사람 = 상대 생일). */
 const WHEN = '2026-01-15';
 const HISTORY_ROOM = 'room_fixed_0334mem';
@@ -79,7 +79,7 @@ function memoryInPage(arg) {
   return Promise.all([import('/web/actionStore.js'), import('/web/planStore.js'), import('/web/savedPeople.js'),
     import('/web/history.js'), import('/web/v2ReportPin.js')])
     .then(([a, p, s, h, r]) => {
-      window.__lumiExtraBlock = [arg.shared];
+      window.__lumiExtraBlock = arg.shared;
       try {
         return {
           action: a._memoryKeys(), plan: p._memoryKeys(),
@@ -95,7 +95,7 @@ function memoryInPage(arg) {
 function seedOthersInPage(arg) {
   return Promise.all([import('/web/savedPeople.js'), import('/web/history.js'), import('/web/v2ReportPin.js')])
     .then(([s, h, r]) => {
-      window.__lumiExtraBlock = [arg.shared];
+      window.__lumiExtraBlock = arg.shared;
       try {
         s.savePerson({ nickname: 'P0334', birth: arg.target, relation: 'friend' });
         h.saveHistory({ roomId: arg.room, date: arg.when, memberNicknames: ['A', 'B'], topPairs: [], closeFriends: false });

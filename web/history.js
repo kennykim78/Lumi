@@ -24,6 +24,8 @@ const DELTA_THRESHOLD = 5;
 
 /** localStorage 차단(사생활 모드) 시 프로세스 수명 폴백. */
 let _memory = null;
+/** 마지막 쓰기가 저장소에 남지 않았다 — 메모리 목록이 최신이다. */
+let _writeFailed = false;
 
 /**
  * localStorage 안전 접근(savedPeople/identity 규약). 차단 시 null → in-memory 폴백.
@@ -31,11 +33,8 @@ let _memory = null;
  */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_hprobe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    // 쓰기 탐침 없음 — 가득 차도 저장한 기록은 읽혀야 한다.
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
@@ -43,6 +42,7 @@ function safeStorage() {
 
 /** 전체 히스토리 배열 읽기(최신순). 파싱 실패/차단 → []. @returns {object[]} */
 function readAll() {
+  if (_writeFailed) return _memory;
   const store = safeStorage();
   if (!store) return Array.isArray(_memory) ? _memory : [];
   try {
@@ -64,8 +64,10 @@ function writeAll(list) {
   }
   try {
     store.setItem(KEY, JSON.stringify(list));
+    _writeFailed = false;
   } catch {
     _memory = list;
+    _writeFailed = true;
   }
 }
 
@@ -200,6 +202,7 @@ export function keepState(roomId) {
  */
 export function clearHistory() {
   _memory = null;
+  _writeFailed = false;
   const store = safeStorage();
   if (!store) return;
   try {

@@ -86,6 +86,60 @@ test('saved people: full storage still lists stored people and reports a failed 
   });
 });
 
+test('settings: full storage keeps stored switches and holds a choice that could not be saved', async () => {
+  const store = makeStore({ 'lumi:spicyOptOut': '1', 'lumi:soundOff': '1' });
+  store.state.full = true;
+  await withStore(store, async () => {
+    const s = await import('./settingsStore.js');
+    assert.equal(s.isSpicyOptedOut(), true);
+    assert.equal(s.isSoundOn(), false);
+    // Turning a switch back only removes a key, which works on a full phone.
+    assert.equal(s.setSpicyOptOut(false), true);
+    assert.equal(s.isSpicyOptedOut(), false);
+    assert.equal(s.setSoundOn(true), true);
+    assert.equal(s.isSoundOn(), true);
+    assert.equal(s.setSpicyOptOut(true), false);
+    assert.equal(s.isSpicyOptedOut(), true);
+    assert.equal(s.setSoundOn(false), false);
+    assert.equal(s.isSoundOn(), false);
+    s.confirmAge();
+    assert.equal(s.isAgeConfirmed(), true, 'the age check does not come back in this page');
+    s.clearSettings();
+    store.state.full = false;
+    assert.equal(s.setSpicyOptOut(true), true);
+    assert.equal(s.setSoundOn(true), true);
+    s.clearSettings();
+  });
+});
+
+test('history, call name, partner hour: full storage keeps saved values and the newer unsaved value wins', async () => {
+  const store = makeStore({
+    'lumi:history': JSON.stringify([{ roomId: 'r1', date: '2026-01-01', memberNicknames: ['A'], topPairs: [] }]),
+    'lumi:v2name:1991-01-01': '바다', 'lumi:v2hour:1991-01-01': '3',
+  });
+  store.state.full = true;
+  await withStore(store, async () => {
+    const h = await import('./history.js');
+    const n = await import('./callName.js');
+    const p = await import('./partnerHour.js');
+    assert.deepEqual(h.listHistory().map((x) => x.roomId), ['r1']);
+    h.saveHistory({ roomId: 'r2', date: '2026-01-02', memberNicknames: ['B'], topPairs: [] });
+    assert.deepEqual(h.listHistory().map((x) => x.roomId), ['r2', 'r1']);
+    assert.equal(n.callNameOf('1991-01-01'), '바다');
+    assert.equal(p.partnerHourOf('1991-01-01'), 3);
+    n.saveCallName('1991-01-01', '들');
+    p.savePartnerHour('1991-01-01', 5);
+    assert.equal(n.callNameOf('1991-01-01'), '들');
+    assert.equal(p.partnerHourOf('1991-01-01'), 5);
+    store.state.full = false;
+    n.saveCallName('1991-01-01', '산');
+    p.savePartnerHour('1991-01-01', 7);
+    assert.equal(n.callNameOf('1991-01-01'), '산');
+    assert.equal(p.partnerHourOf('1991-01-01'), 7);
+    h.clearHistory(); n.clearCallNames(); p.clearPartnerHours();
+  });
+});
+
 test('identity: blocked or full storage with no id keeps one anon id, and delete forgets it', async () => {
   for (const mode of ['blocked', 'full']) {
     const store = makeStore();
