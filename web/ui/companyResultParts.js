@@ -20,8 +20,6 @@ export const PAIR_STYLES = `
 [data-talk-play="collab"] .talk__ends span, [data-talk-play="coworker"] .talk__ends span { flex:none; }
 [data-talk-play="coworker"] .talk__slider + .talk__ends { margin-top:-10px; }
 [data-talk-play="coworker"] .talk__ends + output { min-height:24px; text-align:center; font-weight:600; }
-/* The company page draws no last line under the card; the tone buttons still re-order the blocks. */
-[data-talk-play="collab"] .talk__last, [data-talk-play="coworker"] .talk__last { display:none; }
 /* The answer heading takes focus for readers only; the page draws no ring on it. Controls keep theirs. */
 [data-talk-play="collab"] .talk-res__scene h3:focus, [data-talk-play="coworker"] .talk-res__scene h3:focus { outline:none; }
 `;

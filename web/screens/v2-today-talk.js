@@ -154,11 +154,11 @@ const STYLES = `
 .v2-talk .rc41-read-part h3 { margin:0; }
 .v2-talk__active > *, .v2-talk__result, .v2-talk__result .t-h2 { scroll-margin-top:80px; }
 .v2-talk__history > .v2-talk__result { opacity:.75; }
-.v2-talk__result { display:flex; flex-direction:column; gap:12px; padding:16px 14px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }
+.v2-talk__result { display:flex; flex-direction:column; gap:12px; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px var(--color-border); }
 .v2-talk__result h2 { margin:0 0 6px; font-size:15px; font-weight:700; }
 .v2-talk__cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; text-align:center; }
 .v2-talk__cards > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
+.v2-talk .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
 .v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
 .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; }
 /* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */
@@ -177,13 +177,12 @@ const STYLES = `
 .v2-talk .v2-talk__tones button[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }
 .v2-talk__result [data-block="answer"] h2 { color:var(--color-text-muted); font-size:13px; font-weight:400; }
 .v2-talk__result [data-block="answer"] p { font-size:21px; font-weight:700; line-height:1.45; }
-.v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"], .v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding:14px 16px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
-.v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding-left:11px; padding-right:11px; }
+.v2-talk__result [data-block="reason"], .v2-talk__result [data-block="size"], .v2-talk__result [data-block="obstacle"], .v2-talk__result [data-block="timeline"], .v2-talk__result [data-block="todo"], .v2-talk__result [data-block="basis"], .v2-talk__result [data-block="week"], .v2-talk__result [data-block="span"] { padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); }
 .v2-talk__figure > svg { display:block; max-width:100%; margin:0 auto; }
 .v2-talk .v2-talk__chart-say { margin-top:8px; }
 .v2-talk__result [data-block="size"] { background:var(--situation-bond); }
 .v2-talk__result [data-block="obstacle"] { background:var(--situation-date); }
-.v2-talk__result [data-block="todo"] { background:var(--token-mid-bg); }
+.v2-talk__result [data-block="todo"] { background:var(--token-mid-bg); border-color:var(--token-mid-border); }
 .v2-talk__result [data-block="why"] { display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:14px; background:var(--color-bg); color:var(--color-text-muted); font-size:14px; }
 .v2-talk__fold > summary { display:flex; align-items:center; justify-content:center; min-height:44px; color:var(--color-text-muted); font-size:15px; cursor:pointer; }
 .v2-talk__fold > summary:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
@@ -273,7 +272,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   let cardPack = null;
   let reading = null;
   let revision = 0;
-  let pressedTone = null;
+  let pressedTone = null, liveFold = null;
   // Set once the packs arrive, only with v2TodayExtras.
   let extras = null;
   // The kept note of the live to-do list, redrawn when the evening question is answered.
@@ -332,13 +331,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   function tones(parent, current) {
     const saju = !birthless;
     const box = line('', saju ? 'v2-talk__switch v2-talk__switch--saju' : 'v2-talk__switch', 'div'); box.setAttribute('data-block', 'switch');
-    const asked = saju ? t('v2talk.toneQuestion') : copy('switch.label');
+    const asked = t('v2talk.toneQuestion');
     box.appendChild(line(asked));
     const choices = line('', 'v2-talk__tones', 'div');
     choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', asked);
     for (const tone of TALK_TONES) {
       const choice = button(saju ? t(`v2talk.tone.${tone}`) : copy(`switch.${tone}`), () => {
+        const opened = liveFold?.open === true; // The repaint builds a new fold.
         saveTalkTone(tone); state = { ...state, tone }; persist(); paint();
+        if (opened && liveFold) liveFold.open = true;
         pressedTone?.focus({ preventScroll: true });
       }, '');
       choice.setAttribute('data-tone', tone); choice.setAttribute('aria-pressed', String(current === tone));
@@ -545,6 +546,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       if (!rest) {
         const fold = line('', model.noScore ? 'v2-talk__fold' : 'v2-talk__fold v2-talk__fold--saju', 'details'); fold.setAttribute('data-block', 'fold');
         rest = line('', '', 'div');
+        if (!past) liveFold = fold;
         fold.appendChild(line(copy('fold.more'), '', 'summary')); fold.appendChild(rest); result.appendChild(fold);
       }
       return rest;
@@ -1004,7 +1006,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       let added;
       // The additions are fetched only with the flag on, beside the packs.
       [pack, cardPack, added] = await Promise.all([loadTalkPack(getLanguage()), loadTalkCardsPack(getLanguage()),
-        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })) : null]);
+        // Without them (module or words missing) the talk opens as it is with the flag off.
+        extrasOn ? import('./v2-today-extras.js').then(async parts => ({ parts, words: await parts.loadExtrasPack() })).catch(() => null) : null]);
       if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');
       if (root.hidden) return;
       if (added?.words && !extras) {
