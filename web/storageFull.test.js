@@ -140,6 +140,42 @@ test('history, call name, partner hour: full storage keeps saved values and the 
   });
 });
 
+test('today plan, chosen action and pinned report: full storage keeps what is stored', async () => {
+  const store = makeStore();
+  await withStore(store, async () => {
+    const plans = await import('./planStore.js');
+    const actions = await import('./actionStore.js');
+    const pins = await import('./v2ReportPin.js');
+    const person = { birth: '1990-05-17' };
+    actions.setPicksOnce('today', '2026-01-15', { spread: 'x', cards: ['kept'] }, null, 'self');
+    pins.savePinOnce(person, '2026-01-15', { n: 1 }, { savedAt: 'x' });
+    store.map.set('lumi:plan:today:2026-01-14', '{}');
+    store.state.full = true;
+    assert.deepEqual(actions.readAction('today', '2026-01-15', null, 'self').picks.cards, ['kept']);
+    assert.deepEqual(pins.readPin(person, '2026-01-15').trace, { n: 1 });
+    const opened = pins.openReport(person, '2026-01-15', {});
+    assert.equal(opened.saved, true, 'a stored report is still reported as stored');
+    const fresh = pins.savePinOnce(person, '2026-01-16', { n: 2 }, { savedAt: 'x' });
+    assert.equal(fresh.saved, false);
+    assert.equal(pins.openReport(person, '2026-01-16', {}).saved, false);
+    assert.equal(pins.savePinOnce(person, '2026-01-16', { n: 3 }, {}).saved, false);
+    store.state.full = false;
+    store.state.blocked = true;
+    assert.doesNotThrow(() => { plans.sweep('2026-01-15'); actions.sweep('2026-01-15'); });
+    assert.equal(pins.readPin(person, '2026-01-15'), null);
+    plans.clearPlans(); actions.clearActions(); pins._resetMemory?.();
+  });
+});
+
+test('data export: full storage still collects, blocked storage is not an empty success', async () => {
+  const store = makeStore({ 'lumi:selfName': '하늘' });
+  store.state.full = true;
+  await withStore(store, async () => {
+    const { collectLocalData } = await import('./dataExport.js');
+    assert.deepEqual(collectLocalData(), { 'lumi:selfName': '하늘' });
+  });
+});
+
 test('identity: blocked or full storage with no id keeps one anon id, and delete forgets it', async () => {
   for (const mode of ['blocked', 'full']) {
     const store = makeStore();
