@@ -175,6 +175,61 @@ test('evening question stands above the result and its answer is not asked again
   assert.equal(readAction('today', today, null, self).talk.eve.answer, 'done', 'starting over keeps the answer');
 });
 
+const addClassList = () => Object.defineProperty(Object.getPrototypeOf(document.createElement('div')), 'classList',
+  { configurable: true, get() { return { add: name => { this.className = `${this.className} ${name}`; } }; } });
+
+test('the candy and the key rock with the same motion as the letter', async () => {
+  const { STYLES } = await import('./screens/v2-today-extras.js');
+  const rule = start => STYLES.split('\n').find(row => row.startsWith(`${start} {`));
+  const motion = 'animation:art-rock 4s ease-in-out infinite';
+  assert.ok(rule('.v2-talk__thing .talk-env').includes(motion));
+  assert.ok(rule('.v2-talk__thing img').includes(motion));
+});
+
+test('after the evening answer the kept note and the saved to-do agree', async ctx => {
+  const today = '2026-03-10', at = hour => new Date(2026, 2, 10, hour).getTime();
+  // Without a birth date three to-dos are offered. "early" picks the second one before answering.
+  for (const early of [false, true]) {
+    ctx.mock.timers.enable({ apis: ['Date'], now: at(12) });
+    await env(); addClassList(); let root = await mount(today, {}); toPick(root);
+    ctx.mock.timers.reset();
+    ctx.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: at(12) });
+    finish(root, ctx);
+    attr(talk(root), 'data-todo', '0').click();
+    ctx.mock.timers.reset();
+    ctx.mock.timers.enable({ apis: ['Date'], now: at(20) });
+    root = await mount(today, {});
+    const note = () => attr(one(talk(root), 'v2-talk__todo'), 'role', 'status').textContent;
+    assert.notEqual(note(), '');
+    if (early) attr(talk(root), 'data-todo', '1').click();
+    attr(talk(root), 'data-reply', 'done').click();
+    if (!early) {
+      assert.equal(note(), '', 'nothing is promised for the answered to-do');
+      assert.equal(readTalkTodo(), null);
+      attr(talk(root), 'data-todo', '1').click();
+    }
+    assert.notEqual(note(), '');
+    assert.equal(readTalkTodo().index, 1, 'the other to-do is asked about later');
+    attr(talk(root), 'data-todo', '0').click();
+    assert.equal(note(), '');
+    assert.equal(readTalkTodo(), null);
+    root = await mount(today, {});
+    assert.equal(note(), '', 'still nothing promised after a reload');
+    ctx.mock.timers.reset();
+  }
+});
+
+test('a birth date added after the result: the reason no longer says there is none', async ctx => {
+  await env(); let root = await mount(when, {}); addClassList(); toPick(root);
+  ctx.mock.timers.enable({ apis: ['setTimeout'] }); finish(root, ctx); ctx.mock.timers.reset();
+  attr(talk(root), 'data-ask', 'why').click();
+  assert.ok(said(root).includes(words['back.whyNo']));
+  root = await mount(when, person);
+  assert.ok(said(root).includes(words['back.whyFilled']));
+  assert.equal(said(root).includes('생년월일이 없어서'), false);
+  assert.ok(words['back.whyNo'].startsWith(words['back.whyFilled']), 'no new wording');
+});
+
 test('special days: one extra line before the opening, birthday over seventh visit over solar term', async () => {
   assert.equal(termOn('2027-01-05'), 0);
   assert.equal(termOn('2027-01-06'), null);

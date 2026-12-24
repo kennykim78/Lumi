@@ -277,6 +277,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   let pressedTone = null;
   // Set once the packs arrive, only with v2TodayExtras.
   let extras = null;
+  // The kept note of the live to-do list, redrawn when the evening question is answered.
+  let redrawKept = null;
   const record = () => readAction('today', when, null, self);
   const persist = () => setScene('today', when, { talk: { ...state } }, null, self);
   // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.
@@ -362,14 +364,19 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     if (tag && has(tag)) parent.appendChild(line(copy(tag), 'v2-talk__tag', 'span'));
     const list = line('', 'v2-talk__todo', 'div');
     list.setAttribute('role', 'group'); list.setAttribute('aria-label', t('v2talk.todoTitle'));
-    const note = line(round.todo !== null && round.todo < shown.length ? copy('todo.kept') : ''); note.setAttribute('role', 'status');
+    // Answered this evening: that to-do is not asked about again, so nothing is promised for it.
+    const answered = index => !!extras && !!state.eve && state.eve.index === index
+      && (third ? state.eve.card === third.cardId : state.eve.topic === topic);
+    const kept = index => (index === null || index >= shown.length || answered(index) ? '' : copy('todo.kept'));
+    const note = line(kept(round.todo)); note.setAttribute('role', 'status');
+    if (round === state) redrawKept = () => { note.textContent = kept(state.todo); };
     const choices = shown.map((label, index) => {
       const choice = button(label, () => {
         state.todo = index; persist(); extras?.notePick();
-        // Answered this evening: the same to-do is not asked about again.
-        if (!state.eve) saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });
+        if (answered(index)) clearTalkTodo();
+        else saveTalkTodo({ date: when, topic, index, self, card: third?.cardId });
         choices.forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
-        note.textContent = copy('todo.kept');
+        note.textContent = kept(index);
       }, 'v2-talk__todo-item');
       choice.setAttribute('data-todo', String(index)); choice.setAttribute('aria-pressed', String(round.todo === index));
       list.appendChild(choice);
@@ -411,7 +418,10 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     for (const [answer, label] of Object.entries(ASK_KEYS)) {
       const choice = button(t(label), () => {
         state.eve = { answer, topic: last.topic, index: last.index, card: last.card }; persist();
-        clearTalkTodo(); show(answer);
+        // A different to-do picked before answering stays saved for later.
+        const queued = readTalkTodo();
+        if (queued && queued.index === last.index && (last.card ? queued.card === last.card : queued.topic === last.topic)) clearTalkTodo();
+        redrawKept?.(); show(answer);
       }, 'v2-talk__reply-item');
       choice.setAttribute('data-reply', answer); reply.appendChild(choice);
     }
@@ -421,6 +431,8 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     if (entry.k === 'must') return extras.say('back.mustSay');
     if (entry.k === 'why') {
       if (!round.topic) return extras.say('back.whyNone');
+      // Read without a birth date that has since been added: the reason must not say there is none.
+      if (birthless && !noScore) return extras.say('back.whyFilled');
       return extras.say(model.noScore ? 'back.whyNo' : model.noVerdict ? 'back.whyOpen' : 'back.whySaju');
     }
     const labels = todoLabels(round);

@@ -24,7 +24,7 @@ export const STYLES = `
 .v2-talk__drawer .ic { flex:none; width:36px; height:36px; display:grid; place-items:center; color:var(--color-primary); }
 .v2-talk__drawer .nm { flex:1; min-width:0; text-align:left; font-size:16px; font-weight:600; }
 .v2-talk__drawer .hd { flex:none; width:18px; height:18px; border-radius:50%; background:var(--color-surface); border:1px solid var(--color-border-strong); }
-.v2-talk__thing img { width:120px; height:120px; }
+.v2-talk__thing img { width:120px; height:120px; animation:art-rock 4s ease-in-out infinite; }
 .v2-talk__thing .talk-env__top { display:block; align-self:center; width:100%; max-width:264px; padding:114px 0 0; --w:264px; }
 .v2-talk__thing .talk-env { position:relative; display:block; width:100%; max-width:var(--w,120px); aspect-ratio:3/2; animation:art-rock 4s ease-in-out infinite; }
 .v2-talk__thing .talk-env > * { position:absolute; display:block; left:0; right:0; }
