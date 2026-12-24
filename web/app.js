@@ -8047,8 +8047,8 @@ function renderSettings() {
     },
     onTone: saveTalkTone,
     onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },
-    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
-    onToggleSound: (checked) => setSoundOn(checked),
+    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.generic')); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
+    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.generic')); },
     onExport: () => {
       const note = moduleEl.querySelector('[data-note="export"]');
       const ok = exportLocalData();

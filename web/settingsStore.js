@@ -64,18 +64,16 @@ const DEFAULT_MIN_AGE = 15;
 let _memoryAge = null;
 let _memorySpicy = null;
 let _memorySoundOff = null;
+/** 매운맛 선택을 저장하지 못했다(그동안은 메모리 값이 옛 저장값보다 우선). */
+let _spicyUnsaved = false;
 
 /**
- * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.
+ * localStorage 객체. 쓰기 탐침을 하지 않는다(가득 차도 저장한 값은 읽힌다). 예외는 호출부가 잡는다.
  * @returns {Storage|null}
  */
 function safeStorage() {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const probe = '__lumi_settings_probe__';
-    localStorage.setItem(probe, '1');
-    localStorage.removeItem(probe);
-    return localStorage;
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }
@@ -91,6 +89,7 @@ export function clearSettings() {
   _memoryAge = null;
   _memorySpicy = null;
   _memorySoundOff = null;
+  _spicyUnsaved = false;
   const store = safeStorage();
   if (!store) return;
   try {
@@ -111,7 +110,7 @@ export function isAgeConfirmed() {
   const store = safeStorage();
   if (!store) return _memoryAge === true;
   try {
-    return store.getItem(AGE_KEY) === '1';
+    return store.getItem(AGE_KEY) === '1' || _memoryAge === true;
   } catch {
     return _memoryAge === true;
   }
@@ -152,6 +151,7 @@ export async function getMinAge(country) {
 
 /** 매운맛(closeFriends/villain) 전역 옵트아웃 여부(기본 false=허용). @returns {boolean} */
 export function isSpicyOptedOut() {
+  if (_spicyUnsaved) return _memorySpicy === true;
   const store = safeStorage();
   if (!store) return _memorySpicy === true;
   try {
@@ -161,17 +161,18 @@ export function isSpicyOptedOut() {
   }
 }
 
-/** 매운맛 전역 옵트아웃 설정. @param {boolean} optedOut true=매운맛 숨김. throw 0. */
+/** 매운맛 전역 옵트아웃 설정. @param {boolean} optedOut true=매운맛 숨김. throw 0. 저장되면 true. */
 export function setSpicyOptOut(optedOut) {
   _memorySpicy = !!optedOut;
-  const store = safeStorage();
-  if (!store) return;
   try {
+    const store = safeStorage();
     if (optedOut) store.setItem(SPICY_OPT_OUT_KEY, '1');
     else store.removeItem(SPICY_OPT_OUT_KEY);
+    _spicyUnsaved = false;
   } catch {
-    /* 메모리 폴백 유지 */
+    _spicyUnsaved = true; /* 메모리 폴백 유지 */
   }
+  return !_spicyUnsaved;
 }
 
 /** Sound and vibration start on; only an explicit off is stored ('1'). */
@@ -184,8 +185,10 @@ export function setSoundOn(on) {
   _memorySoundOff = !on;
   try {
     const store = safeStorage();
-    if (on) store?.removeItem(SOUND_OFF_KEY);
-    else store?.setItem(SOUND_OFF_KEY, '1');
-    if (store) _memorySoundOff = null;
-  } catch { /* The choice stays for this page. */ }
+    if (!store) return false;
+    if (on) store.removeItem(SOUND_OFF_KEY);
+    else store.setItem(SOUND_OFF_KEY, '1');
+    _memorySoundOff = null;
+    return true;
+  } catch { return false; /* The choice stays for this page. */ }
 }
