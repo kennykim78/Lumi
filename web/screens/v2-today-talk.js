@@ -76,6 +76,12 @@ const STYLES = `
 .v2-talk__bubble p { min-width:0; padding:10px 14px; border:1px solid var(--color-border); border-radius:4px 18px 18px 18px; background:var(--color-surface); }
 .v2-talk__active > .v2-talk__bubble { animation:v2-talk-pop .35s ease both; }
 @keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }
+/* Approved mock 12/22: my answer, the reply, the next question and its controls pop in one after another (--d).
+   A control is not there to press before its turn; a question stays focusable. */
+.v2-talk__history > [data-new], .v2-talk__active > .v2-talk__bubble[data-new] { animation:v2-talk-arrive .35s var(--d,0ms) ease-out both; }
+.v2-talk__active > [data-new]:not(.v2-talk__bubble) { animation:v2-talk-arrive-act .35s var(--d,0ms) ease-out both; }
+@keyframes v2-talk-arrive { from { opacity:0; transform:scale(.92); } }
+@keyframes v2-talk-arrive-act { from { opacity:0; transform:scale(.92); visibility:hidden; } }
 .v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }
 .v2-talk .btn { width:100%; min-height:48px; margin:0; padding:10px 16px; border-radius:999px; font-size:16px; line-height:1.4; }
 .v2-talk .btn--primary { color:var(--color-on-primary); font-weight:700; }
@@ -308,7 +314,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   const mine = text => history.appendChild(line(text, 'v2-talk__me'));
   const topicQuestion = first => (first && extras ? extras.firstQuestion() : t('v2talk.topicQuestion'));
   function advance(step, patch = {}) {
-    state = { ...state, ...patch, step }; persist(); paint(true);
+    state = { ...state, ...patch, step }; persist(); paint(true, true);
     if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);
   }
   // Chosen but unconfirmed cards come first, the rest follow in fan order.
@@ -873,7 +879,9 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     });
   }
   const played = new Set();
-  function paint(focus = false) {
+  // How many history nodes the last paint showed: only later ones pop.
+  let shown = 0;
+  function paint(focus = false, arriving = false) {
     const turn = ++revision;
     let focusTarget = null;
     let prompt = null;
@@ -896,6 +904,15 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
     if (current.picks) reading = getReading(current.picks);
     const model = talkRules(state, worded(), reading?.agree || 'open');
     conversation(state.step);
+    // The mock's waits: my answer at once, the reply 420ms on, the next question and its controls 500ms after that.
+    let wait = 0;
+    const arrive = (node, delay) => { node.setAttribute('data-new', ''); node.setAttribute('style', `--d:${delay}ms`); };
+    // From the newest answer on: the question before it was already on screen.
+    if (arriving) [...history.children].slice(shown).forEach(node => {
+      if (node.className === 'v2-talk__me') { arrive(node, 0); wait = 420; }
+      else if (wait && node.className === 'v2-talk__bubble') { arrive(node, wait); wait += 500; }
+    });
+    shown = history.children.length;
     // Seeing the result completes today, the same mark the earlier screen leaves.
     if (state.step === 'result') {
       if (noScore && !state.scoreless) { state.scoreless = true; persist(); }
@@ -995,8 +1012,14 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
         active.appendChild(done);
       }
     }
+    if (['topic', 'when', 'size', 'tool'].includes(state.step)) {
+      // A hidden button is left alone: it would wait its turn again when it is shown.
+      [...active.children].forEach(node => { if (!node.hidden) arrive(node, wait); });
+    }
     if (focus) {
-      const heading = prompt || active.querySelector('.t-h2') || focusTarget;
+      // A widget still waiting its turn cannot take focus: the tool's question takes it, as in the other steps.
+      const heading = prompt || (arriving && state.step === 'tool' && [...active.children].find(node => node.className === 'v2-talk__bubble'))
+        || active.querySelector('.t-h2') || focusTarget;
       if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); heading.scrollIntoView?.({ block: 'start' }); }
     }
   }
