@@ -11,6 +11,10 @@ import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 import { strictKeys } from '../../../tools/_strict-keys.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('frames 115, 117 and 118: the faces sway as everywhere else, no result hop', () => {
+  assert.doesNotMatch(read('../../../public/assets/play-gauge.css'), /\.mv[^{}]*\{[^}]*play-hop/);
+});
 const pack = JSON.parse(read('../../../content/ko/_play/gauge.json'));
 const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
 
