@@ -454,6 +454,12 @@ test('only the newest answer and its reply pop in',async()=>{
   assert.deepEqual(fresh(),['v2-talk__me','v2-talk__bubble']);
   attr(one(talk(root),'v2-talk__strip'),'data-slot','evening').click();
   assert.deepEqual(fresh(),['v2-talk__me','v2-talk__bubble']);
+  // Arrival order: my answer, the reply, then the next question with its controls.
+  const delay=n=>Number(/--d:(\d+)ms/.exec(n.getAttribute('style'))[1]);
+  const [me,reply]=one(talk(root),'v2-talk__history').children.filter(n=>n.getAttribute('data-new')!=null).map(delay);
+  const next=one(talk(root),'v2-talk__active').children.map(delay);
+  assert.ok(me<reply && reply<next[0],'one after another');
+  assert.ok(next.every(d=>d===next[0]) && next.length>1,'the question and its controls share a turn');
 });
 
 test('every earlier turn stays above the result, also after a reload and a second worry',async ctx=>{
