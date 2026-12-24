@@ -154,17 +154,23 @@ test('group follows approved order, preserves engine scores, names, seating and 
   const root = BoardView(board, labels, (...args) => shared.push(args));
   byClass(root, 'entry-group__option')[0].click();
   one(root, 'entry-group__start').click();
-  for (let i = 0; i < 25 && one(root, 'v2-group-result__ranking').hidden; i++) nextBack(root).click();
-  assert.deepEqual(byClass(root, 'board-card').filter(n => n.parentNode.className.includes('board-roles')).map(n => n.getAttribute('data-kind')),
-    ['missionPair','leader','moodMaker','game','breaker','mvp','missionRole','whoPays']);
+  const listed = [];
+  for (let i = 0; i < 25 && one(root, 'v2-group-result__ranking').hidden; i++) {
+    nextBack(root).click();
+    listed.unshift(one(root, 'board-opened').children[0]);
+  }
+  // Approved P5 page, part 2: opened cards are listed newest first, also after the last one.
+  assert.deepEqual(one(root, 'board-opened').children, listed);
+  assert.deepEqual(byClass(one(root, 'board-opened'), 'board-card').map(n => n.getAttribute('data-kind')).filter(Boolean).sort(),
+    board.cards.map(c => c.kind).filter(k => k !== 'seating' && k !== 'bestMatch').sort());
+  assert.equal(byClass(one(root, 'board-opened'), 'board-hero').length, 1);
   assert.deepEqual(walk(root).filter(n => n.getAttribute('role') === 'meter').map(n => Number(n.getAttribute('aria-valuenow'))),
     [board.ranking[0].score, ...board.ranking.map(pair => pair.score)]);
-  assert.ok(root.children.indexOf(one(root, 'v2-group-result__ranking')) < root.children.indexOf(one(root, 'v2-group-result__seating')));
-  assert.ok(root.children.indexOf(one(root, 'v2-group-result__seating')) < root.children.indexOf(one(root, 'board-roles')));
+  assert.ok(byClass(one(root, 'board-opened'), 'v2-group-result__seating').length === 1);
   assert.ok(one(root, 'seating-ring').innerHTML.includes(labels.seating.nameOf(board.seatingPlan[0])));
   root.children.find(node => node.textContent === t('board.shareAll')).click();
   assert.equal(shared[0][0], board);
-  const activity = one(root, 'board-roles').children.find(n => n.getAttribute('data-kind') === 'game');
+  const activity = one(root, 'board-opened').children.find(n => n.getAttribute('data-kind') === 'game');
   activity.click();
   assert.equal(shared[1][0], board);
   assert.equal(shared[1][1], board.cards.find(c => c.kind === 'game'));

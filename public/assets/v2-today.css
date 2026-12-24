@@ -1373,7 +1373,7 @@
 .v2-group-result__title { margin: 0; padding: var(--space-md) 0; font-size: var(--type-label-size); }
 .v2-group-result .board-roles { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 .v2-group-result .board-card { border-radius: var(--v2-radius-card-l); box-shadow: var(--v2-shadow-object-s); padding: var(--v2-space-card); }
-.v2-group-result .board-roles > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }
+.v2-group-result :is(.board-roles, .board-opened) > .board-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-md); position: relative; }
 .v2-group-result .board-card__head { grid-column: 2; }
 .v2-group-result .board-card__emoji { position: absolute; inset-inline-start: var(--space-lg); top: var(--space-lg); width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--v2-radius-pill); background: var(--situation-bond); }
 .v2-group-result .board-card:nth-child(2n) .board-card__emoji { background: var(--situation-bored); }
