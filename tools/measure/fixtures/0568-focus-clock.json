@@ -101,6 +101,16 @@
           "  assert.deepEqual(cellsOf(root), full(3, 5));\n  const start = act(root, 'planStart');\n  start.click();\n  assert.equal(start.disabled, true);\n  assert.equal(start.textContent, '15분을 재면서 할게요.', 'the press changes no words');\n});\n"
         ]
       ]
+    },
+    "locale/kr/config.json": {
+      "before": "5c34d9e413730e3dda201ed278a8159a4856c2d582f5d965445b141cc5c4c5f3",
+      "after": "46e323fde04c86bc9535a98567d90604c9e5610ca347e8f0c0185421c7ce1c10",
+      "reverse": [
+        [
+          "    \"v2ExamTalk\": true,\n    \"v2DecideTalk\": true,\n    \"v2LoverTalk\": false,\n",
+          "    \"v2ExamTalk\": true,\n    \"v2LoverTalk\": false,\n"
+        ]
+      ]
     }
   }
 }

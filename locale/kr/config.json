@@ -26,6 +26,7 @@
     "v2GroupTalk": true,
     "v2PresentTalk": true,
     "v2ExamTalk": true,
+    "v2DecideTalk": true,
     "v2LoverTalk": false,
     "v2CoupleStart": true,
     "v2GroupPair": false,
