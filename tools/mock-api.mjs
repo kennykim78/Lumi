@@ -48,8 +48,12 @@ function freshCode() {
   } while (codeIndex.has(code));
   return code;
 }
+/** room.php valid_birth: shape, 1900..this year, and a date that exists. */
 function validBirth(s) {
-  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const that = new Date(y, m - 1, d);
+  return y >= 1900 && y <= new Date().getFullYear() && that.getMonth() === m - 1 && that.getDate() === d;
 }
 
 /* ── 0364 DB — 두 사람 방(v2) 칸 셋(hour · cal · day) — `api/room.php` 와 **같은 키 · 같은 검증** ──
@@ -131,7 +135,22 @@ function send(res, status, obj) {
 
 /* ─────────────────────────  room.php  ───────────────────────── */
 /** Same 40-character cut as api/room.php (mb_substr counts code points). */
-const cutNickname = (v) => (v ? Array.from(String(v)).slice(0, 40).join('') : null);
+const cutNickname = (v) => (v === undefined || v === null || typeof v === 'object'
+  ? null : Array.from(String(v)).slice(0, 40).join(''));
+/** room.php: create and get delete every expired room before they answer. */
+function sweepExpired() {
+  for (const r of rooms.values()) {
+    if (r.expiresAt < Date.now()) { rooms.delete(r.id); codeIndex.delete(r.code); }
+  }
+}
+/** room.php input_bool (PHP FILTER_VALIDATE_BOOLEAN): null = absent or unreadable. */
+function parseBool(v) {
+  if (typeof v === 'boolean') return v;
+  if (v === undefined || v === null || typeof v === 'object') return null;
+  const t = String(v).trim().toLowerCase();
+  if (['1', 'true', 'on', 'yes'].includes(t)) return true;
+  return ['0', 'false', 'off', 'no', ''].includes(t) ? false : null;
+}
 
 function roomCreate(inp, res) {
   const country = String(inp.country || 'KR').slice(0, 2).toUpperCase();
@@ -156,6 +175,7 @@ function roomCreate(inp, res) {
   if (!day.ok) return send(res, 400, { error: 'invalid_day' });
   const cols = !noPairCols();
 
+  sweepExpired();
   const now = Date.now();
   const roomId = genId();
   const hostId = genId();
@@ -208,7 +228,7 @@ function roomJoin(inp, res) {
     if (!cal.ok) return send(res, 400, { error: 'invalid_cal' });
   }
   // 멱등 재합류: 같은 (birth, nickname) 멤버가 있으면 기존 memberId 반환.
-  const existing = room.members.find((m) => m.birth === birth && (m.nickname || null) === nickname);
+  const existing = room.members.find((m) => m.birth === birth && m.nickname === nickname);
   if (existing) {
     // 0364 §15 MED-2 — 재합류는 쓰지 않는다(첫 값이 남는다 · room.php 와 같음).
     return send(res, 200, { roomId: room.id, memberId: existing.id });
@@ -246,15 +266,11 @@ function roomResolve(inp, res) {
 }
 
 function roomGet(inp, res) {
+  sweepExpired();
   const roomId = inp.roomId;
   if (!roomId) return send(res, 400, { error: 'missing_roomId' });
   const room = rooms.get(String(roomId));
   if (!room) return send(res, 404, { error: 'room_not_found' });
-  if (room.expiresAt < Date.now()) {
-    rooms.delete(room.id);
-    codeIndex.delete(room.code);
-    return send(res, 404, { error: 'room_not_found' });
-  }
   // 0364 — 세 키는 칸이 있을 때만(옛 서버 흉내면 셋 다 아예 안 싣는다 · room.php $hasPairCols 와 같음).
   // + 두 사람 방(kind='pair')에만(0364 §15 MED-1 c) — 파티 get 은 세 키 0.
   const cols = !noPairCols() && room.kind === 'pair';
@@ -309,16 +325,15 @@ function roomPick(inp, res) {
 function roomUpdate(inp, res) {
   const roomId = inp.roomId;
   if (!roomId) return send(res, 400, { error: 'missing_roomId' });
+  const flag = parseBool(inp.closeFriends);
+  if (flag === null) return send(res, 400, { error: 'invalid_closeFriends', message: 'closeFriends 는 불리언(0/1)만' });
   const room = rooms.get(String(roomId));
   if (!room) return send(res, 404, { error: 'room_not_found' });
-  const cf = inp.closeFriends;
-  const flag = cf === true || cf === 1 || cf === '1' || cf === 'true';
   room.closeFriends = flag;
   /* ★개시 표시 — **한 번 열리면 그 시각이 고정된다**(다시 눌러도 안 바뀐다).
    *   호스트는 보드를 열 때 이미 `update` 를 한 번 부른다(closeFriends 최종 동기화) →
    *   **새 요청을 안 만들고** 그 한 번에 얹는다. */
-  const op = inp.opened;
-  if (op === true || op === 1 || op === '1' || op === 'true') {
+  if (parseBool(inp.opened) === true) {
     room.openedAt = room.openedAt || Date.now();
   }
   /* ★옛 서버 흉내는 **응답 두 곳 다** 덮어야 한다 — `get` 만 껐더니 `update` 응답에서 갈라져

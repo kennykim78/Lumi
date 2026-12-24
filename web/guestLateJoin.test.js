@@ -46,7 +46,7 @@ test('back to waiting, late joiner appears, reopening recomputes the board witho
   await page.goto(`${base}/public/join.html?room=${room.roomId}`);
   await page.locator('[data-role="birth"]').fill('19930405');
   await page.locator('[data-act="join"]').click();
-  await api('update', { roomId: room.roomId, opened: true }); // host opened: guest follows by itself
+  await api('update', { roomId: room.roomId, closeFriends: false, opened: true }); // host opened: guest follows by itself
   await page.waitForSelector('.board-card, [class*="board"]', { state: 'visible', timeout: 15000 });
   await page.waitForFunction(() => location.hash === '#board');
 
@@ -93,7 +93,7 @@ test('a guest who looked early and went back still follows when the host opens l
   await nextRead(page);
   await api('join', { roomId, birth: '1988-11-23', nickname: '세찌' });
   await page.waitForFunction(() => document.querySelector('[data-role="roster"]')?.textContent.includes('세찌'), null, { timeout: 15000 });
-  await api('update', { roomId, opened: true });
+  await api('update', { roomId, closeFriends: false, opened: true });
   await page.waitForFunction(() => {
     const copy = document.body.cloneNode(true);
     copy.querySelectorAll('[data-role="roster"], script').forEach((n) => n.remove());
@@ -109,7 +109,7 @@ test('an opening that happened while the guest looked at the early board does no
   await open.click();
   await page.waitForFunction(() => location.hash === '#board');
   await page.waitForSelector('[data-kind]', { state: 'attached' });
-  await api('update', { roomId, opened: true });
+  await api('update', { roomId, closeFriends: false, opened: true });
   await page.goBack();
   await open.waitFor({ state: 'visible' });
   for (let i = 0; i < 3; i++) await nextRead(page);
@@ -124,7 +124,7 @@ test('a board opened before the host opens is redrawn with late joiners, without
   await page.waitForFunction(() => location.hash === '#board');
   await page.waitForSelector('[data-kind]', { state: 'attached' });
   await api('join', { roomId, birth: '1988-11-23', nickname: '세찌' });
-  await api('update', { roomId, opened: true });
+  await api('update', { roomId, closeFriends: false, opened: true });
   await page.waitForFunction(() => {
     const copy = document.body.cloneNode(true);
     copy.querySelectorAll('[data-role="roster"], script').forEach((n) => n.remove());

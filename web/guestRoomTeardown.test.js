@@ -76,7 +76,7 @@ test('a restored page showing the board stays quiet', async () => {
   const { ctx, page, errors } = await guestPage();
   await page.goto(`${base}/public/join.html?room=${room.roomId}`);
   await joinByForm(page);
-  await api('update', { roomId: room.roomId, opened: true });
+  await api('update', { roomId: room.roomId, closeFriends: false, opened: true });
   await page.waitForSelector('[data-kind]', { state: 'attached', timeout: 15000 });
   await transition(page, 'pagehide');
   let gets = 0;
