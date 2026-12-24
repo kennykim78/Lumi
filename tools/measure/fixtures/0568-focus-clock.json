@@ -104,10 +104,10 @@
     },
     "locale/kr/config.json": {
       "before": "5c34d9e413730e3dda201ed278a8159a4856c2d582f5d965445b141cc5c4c5f3",
-      "after": "46e323fde04c86bc9535a98567d90604c9e5610ca347e8f0c0185421c7ce1c10",
+      "after": "eeb7e7494036e68caec38b9d34ed2143672b29a6daf02bf47b82a59b5b8af1ad",
       "reverse": [
         [
-          "    \"v2ExamTalk\": true,\n    \"v2DecideTalk\": true,\n    \"v2LoverTalk\": false,\n",
+          "    \"v2ExamTalk\": true,\n    \"v2DecideTalk\": true,\n    \"v2CollabTalk\": true,\n    \"v2LoverTalk\": false,\n",
           "    \"v2ExamTalk\": true,\n    \"v2LoverTalk\": false,\n"
         ]
       ]
