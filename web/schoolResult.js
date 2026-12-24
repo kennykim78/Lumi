@@ -18,8 +18,8 @@
 // lowAnswer: takes the answer's place when the chat opened on a low day (lowOpening), or on a caution
 // day where the upbeat answer is left out (approved page 2026-12-24 11:43 lowday-school).
 // Every sentence is optional: a missing one is left out, never replaced. `words` may also carry keys
-// that override chartPack (chart.<id>.title, why.<basis>) and star.say {name}{sign}{element},
-// zodiac.say {name}{animal}.
+// that override chartPack (chart.<id>.title) and star.say {name}{sign}{element}, zodiac.say
+// {name}{animal}. The why line is why.<basis>.<0|1> from `words` alone.
 import { judgeToday } from '../engine/judge.js';
 import { resultBasis } from './resultBasis.js';
 import { todayChartData, chartSentence } from './todayTalk.js';
@@ -29,6 +29,7 @@ import { v2ArtImage, V2_ART_ANIMALS } from './flags.js';
 import { text } from './ui/talkQuestions.js';
 import { valueBars, dayColumns, elementWheel, nineCells, starCells } from './ui/charts.js';
 import { animateCharts } from './ui/chartMotion.js';
+import { dayTurn } from './ui/workResultBlocks.js';
 
 const LUNAR_KEYS = ['calendar', 'leapMonth', 'lunarDate', 'birthCandidates'];
 const STARS = ['fire', 'earth', 'air', 'water'];
@@ -170,7 +171,8 @@ export function schoolResult({ person = {}, when, words, chartPack, own = {} }) 
 
   if (own.page) blocks.push({ k: 'page', title: own.page.title ?? '', parts: own.page.parts });
 
-  const why = [[words['why.label'], data && word(`why.${data.basis}`)], [words['unchanged.label'], own.unchanged]]
+  // Two wordings per basis, turned as in the company results (page 2026-12-24 class-days).
+  const why = [[words['why.label'], data && words[`why.${data.basis}.${dayTurn(when).alt}`]],[words['unchanged.label'], own.unchanged]]
     .filter(([, sentence]) => sentence)
     .map(([label, sentence]) => {
       const p = text('', 't-body');

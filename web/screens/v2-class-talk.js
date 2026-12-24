@@ -4,11 +4,12 @@
 // mountClassTalk({ body, person, when, daily, pack, frame, shared, chartPack, onBack }) -> root | null
 //   pack = content/ko/_talk/class-talk.json · frame = content/ko/_talk/frame-talk.json
 //   shared, chartPack: see web/schoolResult.js
-// Result sentences in pack, each left out while missing: result.answer.<care>, result.pageTitle,
+// Result sentences in pack, each left out while missing: result.answer.<care>.<good|low>.<0..6>, result.pageTitle,
 // result.page.<part>, result.unchanged, result.todoTitle, result.todoTag, result.todo.<care>,
 // result.methodTitle, result.method.<care>.<way>, result.methodMore.<care> (page 2026-12-24 class-texts).
 import { mountTalk } from '../talkFrame.js';
-import { dayGreeting } from '../dayGreeting.js';
+import { dayGreeting, lowDay } from '../dayGreeting.js';
+import { dayIndex } from '../../engine/element.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
 import { text, button, ART_ROCK, ART_LIFT } from '../ui/talkQuestions.js';
 import { CARES, WAYS, PARTS, AUTO_PART, LEAVES, classPackReady } from '../classTalk.js';
@@ -161,8 +162,11 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, sh
   function own(care, way, n) {
     const page = [spread(n, false)];
     if (optional(`result.page.${n}`)) page.push(text(optional(`result.page.${n}`), 't-body'));
+    // Seven good and seven low sentences by date: none repeats within seven days.
+    const turn = dayIndex(when) % 7;
     return {
-      answer: optional(`result.answer.${care}`),
+      answer: optional(`result.answer.${care}.good.${turn}`), upbeat: true,
+      lowAnswer: optional(`result.answer.${care}.low.${turn}`), lowOpening: !!person.birth && lowDay(daily),
       page: { title: optional('result.pageTitle'), parts: page },
       unchanged: optional('result.unchanged'),
       todo: { title: optional('result.todoTitle'), tag: optional('result.todoTag'), job: optional(`result.todo.${care}`) },
