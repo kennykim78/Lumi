@@ -282,11 +282,19 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const again = readAgain();
     act.append(will, again, text(model.fixed, 'talk__note'));
   }
+  // A fresh page has had no touch or key, so the browser rings a script focus. No mock draws that ring.
+  function take(target) {
+    if (globalThis.navigator?.userActivation?.hasBeenActive === false) {
+      target.setAttribute('data-quiet-focus', '');
+      target.addEventListener('blur', () => target.removeAttribute('data-quiet-focus'), { once: true });
+    }
+    target.focus({ preventScroll: true });
+  }
   function focusAnswer(box) {
     const title = box.querySelector('[data-talk-block="answer"] h3');
     // An empty answer heading is hidden and cannot take the focus: the answer block takes it.
     const target = title && !title.textContent ? title.parentNode : title;
-    if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    if (target) { target.setAttribute('tabindex', '-1'); take(target); }
     return !!target;
   }
   function paint(focus, motion = 'none') {
@@ -306,7 +314,7 @@ export function mountTalk({ body, play, frame, when, self, face = 'work', pairId
     const target = meaning || heading || act.querySelector('button') || bar.querySelector('h2');
     // A result puts the focus on the answer heading, not on the tone question above it.
     if (state.view === 'result' && focusAnswer(act)) { act.scrollIntoView?.({ block: 'start' }); return; }
-    if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); take(target); }
     // The conversation stays above: bring the start of the result into view.
     if (state.view === 'result') { act.scrollIntoView?.({ block: 'start' }); return; }
     // "Read again" sits under a tall picture: put the question first so the answers follow it.

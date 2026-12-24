@@ -19,6 +19,7 @@ export const TALK_STYLES = `
 .talk button { min-height:48px; min-width:44px; font:inherit; white-space:normal; cursor:pointer; }
 :where(.talk) button { color:var(--color-text); }
 .talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
+.talk [data-quiet-focus]:focus-visible { outline:none; }
 /* The tinted top of the mock: full width of the app column (its padding is 32px 24px), fading out at 200px. */
 .talk[data-talk-tint] { position:relative; isolation:isolate; }
 .talk[data-talk-tint]::before { content:""; position:absolute; z-index:-1; top:-32px; left:-24px; right:-24px; height:200px; background:linear-gradient(180deg, var(--situation-work), transparent); pointer-events:none; }
