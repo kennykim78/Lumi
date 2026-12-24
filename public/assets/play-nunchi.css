@@ -101,7 +101,7 @@
 .play-root .nc-hand button:enabled[aria-pressed="true"] svg { animation: play-hop 1.9s ease-in-out infinite; }
 .play-root .nc-shut .eye { animation: play-nunchi-shut 2.8s ease-in-out infinite; }
 .play-root .nc-drop { animation: play-nunchi-fall 1.2s ease-in-out infinite; }
-.play-root .nc-joy .mv, .play-root .nc-tally .hot svg .mv, .play-root .nc-hero .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
+.play-root .nc-joy .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
 .play-root .nc-shut .mv { animation: play-sway 3.8s ease-in-out var(--d, 0s) infinite; }
 .play-root .plays svg { animation: play-nudge 6s ease-in-out infinite; }
 .play-root .plays .out svg { animation: play-nunchi-shake .3s linear infinite; }

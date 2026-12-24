@@ -516,7 +516,7 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
   /* Frame 114. */
   function showLost(seat, main, onward) {
     show({
-      back: showReveal,
+      tag: countTag(), back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
         add(body, drawn('div', 'art gg-shut', lostArt(seat)), head(t('lost.head', { name: name(seat) }), t('lost.sub', { name: name(main) })));

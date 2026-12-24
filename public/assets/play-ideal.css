@@ -114,9 +114,6 @@
 /* How the pictures react to the moment of the page (data-moment, set by the screens); keyframes of play.css. */
 .play-root .ideal[data-moment="hide"] .eye { animation: play-blink 1s linear -.96s infinite paused; }
 .play-root .ideal[data-moment="hide"] .hold:active .eye { animation: play-look 5s ease-in-out infinite; }
-.play-root .ideal[data-moment="pick"] .pics [aria-pressed="true"] svg { animation: play-hop 1.9s ease-in-out infinite; }
-.play-root .ideal[data-moment="win"] :is(.art, .shead, .whos [aria-pressed="true"], .rank li:first-child) .mv { animation: play-hop 1.9s ease-in-out var(--d, 0s) infinite; }
-.play-root .ideal[data-moment="win"] .art .hop .mv { animation: none; }
 .play-root .ideal .vcard .photo { animation-name: play-rockabit; animation-duration: 4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 .play-root .ideal .kinds > span:not(:nth-child(3n+1)) svg { animation: play-nudge 6s ease-in-out 2s infinite; }
 .play-root .ideal .spicy > svg { animation: play-beat 1.5s ease-in-out infinite; }

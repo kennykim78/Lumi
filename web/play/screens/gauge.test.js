@@ -232,6 +232,7 @@ test('a game of four: the main pin is not in the DOM before frame 112; hint, mov
   assert.match(s.dom(), /role="img" aria-label="11칸 가운데 지우 님은 10번째예요\. 서연 님은 3번째 칸에 핀을 꽂았어요\. 현우 님은 9번째 칸에 핀을 꽂았어요\. 민호 님은 6번째 칸에 핀을 꽂았어요\."/);
   s.tap('다음 주인공은 서연 님!');
   assert.equal(s.heading(), '서연 님은 길 잃은 나침반!');
+  assert.match(s.dom(), /4명/, 'frame 114 keeps the people tag');
   s.tap('다음에는 맞힐게요!');
 
   middleTurn(s, '서연');
