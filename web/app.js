@@ -3737,10 +3737,9 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay, opts = {}
     kind: 'pair', // W7-1 ②: 소프트잠금 방 = 2인 전용(상한 2·게스트가 pair UI로 착지 · 파티 로스터 미노출)
   }).catch(() => ({ error: 'network' }));
 
-  if (isError(res) || !res || !res.roomId || !res.code) {
-    const note = el('p', 'form-note');
-    note.textContent =
-      isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed');
+  // No room to wait in (not made, or gone): say why, offer a new room and the way back to the form.
+  const showRoomFail = (message) => {
+    const note = el('p', 'form-note', message);
     note.setAttribute('role', 'alert');
     const retry = el('button', 'btn btn--primary tap', t('common.retry'));
     retry.type = 'button';
@@ -3755,6 +3754,10 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay, opts = {}
     }
     resultSlot.replaceChildren(...[note, retry, back].filter(Boolean));
     retry.focus();
+  };
+
+  if (isError(res) || !res || !res.roomId || !res.code) {
+    showRoomFail(isError(res) && res.error === 'rate_limited' ? t('error.rateLimited') : t('party.createFailed'));
     return;
   }
   trackRoomJoin('app'); // 호스트 방 생성 1회(게스트 web join 은 join.js 가 'web')
@@ -3807,6 +3810,11 @@ async function startSoftLock(self, resultSlot, situation, selfDisplay, opts = {}
   const handle = startPolling(() => getRoom(roomId), {
     intervalMs: POLL_INTERVAL_MS,
     onUpdate: (room) => {
+      if (isError(room) && (room.error === 'room_not_found' || room.error === 'room_expired')) {
+        handle.stop();
+        showRoomFail(t('v2room.gone'));
+        return;
+      }
       if (!room || isError(room) || !Array.isArray(room.members)) return;
       if (room.members.length >= MIN_BOARD_MEMBERS) {
         handle.stop();
