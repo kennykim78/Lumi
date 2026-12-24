@@ -166,6 +166,13 @@ test('under the answer another tool can be chosen, and it is the one kept', asyn
   assert.ok(talk(root).textContent.includes(pack.coin.say));
   assert.equal(all(root, 'v2-talk__result').length, 1);
 
+  // On the result screen the tool line is the new tool's answer, not the day's first tool.
+  const answer = all(root, 'v2-talk__result')[0].textContent;
+  all(root, 'v2-talk__skip')[0].click();
+  await settle();
+  const toolLine = talk(root).find(node => node.getAttribute?.('data-block') === 'tool');
+  assert.ok(toolLine, 'the result keeps its tool line');
+  assert.ok(answer.includes(toolLine.textContent));
 });
 
 test('leaving past the tool saves nothing', async () => {

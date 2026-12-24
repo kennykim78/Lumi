@@ -540,7 +540,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       }
       place(name).appendChild(block);
       if (name === 'cards') tones(result, model.tone);
-      if (name === 'answer' && todayToolOpened(record(), tool?.id) && (!tool.talk || tool.talk.opened())) {
+      if (name === 'answer' && (tool?.talk ? tool.talk.opened() : todayToolOpened(record(), tool?.id))) {
         const toolLine = line(tool.words?.line() || (birthless
           ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`
           : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) })), 'v2-talk__tool-line');
