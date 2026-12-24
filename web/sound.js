@@ -1,0 +1,38 @@
+// Short sound and vibration for a card turning and the die stopping, behind the flag v2Sound.
+// Approved page: drafts/2026-12-24-p4-season-sound.html (starts on; one row in settings).
+// With the flag off nothing sounds and the older vibrations behave as before.
+import { flag } from './flags.js';
+import { isSoundOn } from './settingsStore.js';
+
+export const SOUND_HZ = Object.freeze({ die: 800, card: 1100 });
+let audio = null;
+const chosenOff = () => flag('v2Sound') === true && !isSoundOn();
+const enabled = () => flag('v2Sound') === true && isSoundOn();
+
+/** Call inside a press: a browser only lets sound start there. */
+export function unlockSound() {
+  const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (!enabled() || !Context || globalThis.navigator?.userActivation?.hasBeenActive === false) return;
+  try {
+    audio ??= new Context();
+    if (audio.state !== 'running') audio.resume()?.catch?.(() => {});
+  } catch { /* No audio on this device. */ }
+}
+
+/** A vibration the app already had (note box, cookie) and the new ones: the settings row turns them all off. */
+export function buzz(ms = 30) {
+  if (!chosenOff()) globalThis.navigator?.vibrate?.(ms);
+}
+
+/** The same tone maker as web/play/screens/bomb.js. */
+export function effect(hz) {
+  if (!enabled()) return;
+  if (globalThis.navigator?.userActivation?.hasBeenActive !== false) buzz(30);
+  if (!audio) return;
+  try {
+    const oscillator = audio.createOscillator(), gain = audio.createGain();
+    oscillator.frequency.value = hz; gain.gain.value = 0.08;
+    oscillator.connect(gain); gain.connect(audio.destination);
+    oscillator.start(); oscillator.stop(audio.currentTime + 0.04);
+  } catch { /* No audio on this device. */ }
+}

@@ -30,6 +30,7 @@
 //   rows.hour.valueText      string  태어난 시간 라벨(또는 "몰라요" 표시 텍스트)
 //   rows.hour.unset          boolean
 //   rows.language.valueText  string  "한국어" | "Tiếng Việt" (never unset)
+//   soundOn                  boolean|undefined 소리와 진동 (켬이 기본) · undefined 면 행 없음(플래그 v2Sound 꺼짐)
 //   spicyOptedOut            boolean 저장된 거부 여부(`lumi:spicyOptOut`) — 스위치는 반전 표시(켬 = 보임 = !spicyOptedOut · DS-2b1 ⑤)
 //   version                  string  settings.version {version} 치환값(ENGINE_VERSION)
 // [라벨 GAP: 없음 — settings.* 그룹/행 라벨 전부 기존 i18n 키로 정확 일치]
@@ -118,6 +119,17 @@ function group(titleKey, childrenHtml) {
  * @param {object} ctx 상단 ctx 계약 참조
  * @returns {string}
  */
+function soundRow(soundOn) {
+  if (soundOn === undefined) return '';
+  return `<label class="settings-row settings-row--toggle">` +
+    `<span class="settings-row__text">` +
+    `<span class="settings-row__label t-body">${t('settings.sound')}</span>` +
+    `<span class="settings-row__hint t-caption t-faint" id="settings-sound-hint">${t('settings.soundHint')}</span>` +
+    `</span>` +
+    `<input type="checkbox" role="switch" class="settings-switch" data-act="toggle-sound" aria-label="${esc(t('settings.sound'))}" aria-describedby="settings-sound-hint"${soundOn ? ' checked' : ''}>` +
+    `</label>`;
+}
+
 export function settingsHtml(ctx) {
   const c = ctx || {};
   const rows = c.rows || {};
@@ -152,7 +164,8 @@ export function settingsHtml(ctx) {
       `<span class="settings-row__hint t-caption t-faint" id="settings-spicy-hint">${t('settings.spicyShowHint')}</span>` +
       `</span>` +
       `<input type="checkbox" role="switch" class="settings-switch" data-act="toggle-spicy" aria-label="${esc(t('settings.spicyShow'))}" aria-describedby="settings-spicy-hint"${c.spicyOptedOut ? '' : ' checked'}>` +
-      `</label>`
+      `</label>` +
+      soundRow(c.soundOn)
   );
 
   const dataGroup = group(
@@ -216,6 +229,11 @@ export function mountSettings(container, ctx, handlers = {}) {
   const spicy = container.querySelector('[data-act="toggle-spicy"]');
   if (spicy && typeof handlers.onToggleSpicy === 'function') {
     spicy.addEventListener('change', () => handlers.onToggleSpicy(spicy.checked));
+  }
+
+  const sound = container.querySelector('[data-act="toggle-sound"]');
+  if (sound && typeof handlers.onToggleSound === 'function') {
+    sound.addEventListener('change', () => handlers.onToggleSound(sound.checked));
   }
 
   const tones = container.querySelectorAll('[data-tone]');

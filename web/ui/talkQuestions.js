@@ -63,7 +63,13 @@ export const TALK_STYLES = `
 .talk .talk__block[data-talk-block="answer"] p:first-of-type { font-size:19px; line-height:29px; font-weight:600; }
 .talk__block[data-talk-block="todo"] { background:var(--color-surface-sunken); }
 .talk__note { font-size:13px; color:var(--color-text-secondary); }
-.talk .talk__plain { margin:0; text-align:center; font-weight:700; }
+.talk .talk__plain { margin:0; text-align:center; font-size:16px; font-weight:700; }
+/* 결정·집중 tone picker (approved page 1): small grey centred question, three pills, the chosen one filled. */
+.talk[data-talk-plain] .talk__tonelab { margin:0; text-align:center; font-size:13px; font-weight:400; color:var(--color-text-muted); }
+.talk[data-talk-plain] .talk__tones { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-inline:-10px; }
+.talk[data-talk-plain] .talk__tones .talk__choice { border-radius:28px; font-size:13px; }
+.talk[data-talk-plain] .talk__tones .talk__choice[aria-pressed="true"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }
+.talk[data-talk-plain] .talk__tones .talk__choice[aria-pressed="true"]:not(:focus-visible) { outline:0; }
 .talk__ring { display:grid; place-items:center; width:112px; aspect-ratio:1; margin:0 auto; border-radius:50%; background:conic-gradient(var(--color-primary) calc(var(--talk-score) * 1%), var(--color-surface-alt) 0); }
 .talk__ring span { display:grid; place-items:center; width:92px; aspect-ratio:1; border-radius:50%; background:var(--color-surface); font-size:32px; font-weight:300; font-variant-numeric:tabular-nums; }
 .talk__bars { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; font-size:14px; font-variant-numeric:tabular-nums; }

@@ -1,5 +1,6 @@
 // Presentation chat with the slip shaker, on the shared frame (web/talkFrame.js). The result is the
 // company card of the 2026-12-24 00:40 mock, tab 발표 (ui/workResultBlocks.js).
+import { buzz } from '../sound.js';
 import { mountTalk } from '../talkFrame.js';
 import { WHO, WORRIES, WHEN, READY, SLIPS, presentPackReady, presentKey, presentSet, presentModel, autoSlip, daySticks } from '../presentTalk.js';
 import { text, button, TALK_WOOD, slipJar, ART_ROCK } from '../ui/talkQuestions.js';
@@ -119,7 +120,7 @@ export function mountPresentTalk({ body, person, when, daily, pack, frame, onBac
       if (count >= 3) return;
       count += 1; drawing.mix(count); marks[count - 1].setAttribute('data-on', 'true');
       jar.setAttribute('data-shaking', 'false'); void jar.offsetWidth; jar.setAttribute('data-shaking', 'true');
-      globalThis.navigator?.vibrate?.(30);
+      buzz(30);
       tip.textContent = copy(`tool.shake.${count}`);
       if (count === 3) rise();
     }

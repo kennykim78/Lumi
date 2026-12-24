@@ -73,6 +73,7 @@ import { v2ShareButton } from './v2-share-button.js';
 /* ★두 사람 방 진입 손잡이(0364 DR3 · 판 RC27-Q 19i) — 플래그 + 방 주소. v2-room.js 는 이 파일의 partnerOf 를 불러 서로 물린다 →
    ROOM_HASH 는 그리는 순간에만 읽는다(모듈 위쪽 0). */
 import { flag, v2ArtRun } from '../flags.js';
+import { SOUND_HZ, effect, unlockSound } from '../sound.js';
 import { ROOM_HASH } from './v2-room.js';
 /* ★12-M(판 RC34-X) — 걸음 ② 입구의 카드 같이 열기. room.reveal 이 있을 때만 닿는다(플래그 v2PairReveal 켜짐 ∧ 두 사람 방). */
 import { mountRevealStep } from './v2-room-reveal-view.js';
@@ -1520,11 +1521,13 @@ function renderSteps(host, rows, labels, onStep, todays, scene = { rolled: false
       };
       roll.addEventListener('click', () => {
         keyedRoll = typeof document !== 'undefined' && document.activeElement === roll;
+        unlockSound();
+        const rolledLive = () => { applyRolled(); if (s.isConnected !== false) effect(SOUND_HZ.die); };   // 복원은 소리 0
         if (flag('v2Art')) {
           // 저장은 누른 때에 한다 — 연출 중 새로고침·이탈에도 장면이 남고, 늦은 저장이 다른 탭 기록을 덮지 않는다.
-          scene.save({rolled:true}); v2ArtRun(roll,die,'dice',applyRolled); return;
+          scene.save({rolled:true}); v2ArtRun(roll,die,'dice',rolledLive); return;
         }
-        applyRolled();
+        rolledLive();
         scene.save({ rolled: true });                          // ★ⓑ 장면을 남긴다(같은 키 안 · 0334 §3 B1)
       });
     }

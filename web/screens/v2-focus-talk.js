@@ -186,6 +186,7 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
 
   // The chosen time drawn as cells; a time and glass without a written note has no block.
   function plan(time, min) {
+    if (!PLAN_CELLS[time]) return null; // "see now" before the time question: no cells to draw
     const { cells: count, each, cols } = PLAN_CELLS[time], on = min / each;
     const aria = say(count > on ? 'result.plan.aria' : 'result.plan.aria.full', { cells: count, on, rest: count - on });
     const [work, rest, note] = ['result.plan.work', 'result.plan.rest', `result.plan.${time}.${min}.note`].map(k => say(k));

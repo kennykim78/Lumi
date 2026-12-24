@@ -8,6 +8,7 @@
 // result.pageTitle, result.unchanged, result.todoTitle, result.todoTag, result.todo.<way>,
 // result.methodTitle.<way>, result.method.<way>, result.methodMore,
 // result.caption.<cookie> (under the top picture).
+import { buzz } from '../sound.js';
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting, lowDay } from '../dayGreeting.js';
 import { dayIndex } from '../../engine/element.js';
@@ -131,7 +132,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
       async function crack() {
         if (big.disabled) return;
         big.disabled = true; swing.className = '';
-        globalThis.navigator?.vibrate?.(30);
+        buzz(30);
         drawing.setAttribute('data-open', '');
         await wait(300);
         const paper = text(note(n), 'talk-ck__note'); paper.setAttribute('data-new', ''); open.appendChild(paper);
@@ -177,7 +178,8 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
       await copyToClipboard(line); // a failed copy is silent: the note stays on screen
     }, 'copyNote', 'talk-ck__copy');
     return {
-      answer: unapproved(`result.answer.${answers.go}`), upbeat: true,
+      // Seven sentences by date, the same turn as the low ones: none repeats within seven days.
+      answer: unapproved(`result.answer.${answers.go}.good.${dayIndex(when) % 7}`) ?? unapproved(`result.answer.${answers.go}`), upbeat: true,
       lowAnswer: unapproved(`result.answer.${answers.go}.low.${dayIndex(when) % 7}`), lowOpening: !!person.birth && lowDay(daily),
       page: { title: unapproved('result.pageTitle'), parts: [say, keep] },
       unchanged: unapproved('result.unchanged'),

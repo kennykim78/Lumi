@@ -16,6 +16,8 @@ import {
   fallbackMinAge,
   isSpicyOptedOut,
   setSpicyOptOut,
+  isSoundOn,
+  setSoundOn,
   clearSettings,
   readTalkTone,
   saveTalkTone,
@@ -8009,6 +8011,7 @@ function renderSettings() {
       language: settingsRowValue('language'),
     },
     spicyOptedOut: isSpicyOptedOut(),
+    ...(flag('v2Sound') === true ? { soundOn: isSoundOn() } : {}),
     ...(flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) ? { talkTone: readTalkTone() } : {}),
     version: ENGINE_VERSION,
   });
@@ -8025,6 +8028,7 @@ function renderSettings() {
     onTone: saveTalkTone,
     onClearAnswers: () => { clearActions(); clearTalkTodo(); },
     onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로
+    onToggleSound: (checked) => setSoundOn(checked),
     onExport: () => {
       const note = moduleEl.querySelector('[data-note="export"]');
       const ok = exportLocalData();

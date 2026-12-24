@@ -3,9 +3,14 @@ import { flag, V2_ART_ANIMALS, v2ArtImage, v2ArtRun } from './flags.js';
 import { bindToolGesture, diceShape, diceFaceSequence } from './rc41Tool.js';
 import { toolShape } from './screens/v2-shapes.js';
 import { rc41Text } from './rc41Cards.js';
+import { SEASON_ACTION_MS, SEASON_TOOLS, seasonScene } from './seasonTool.js';
+import { SOUND_HZ, effect, unlockSound } from './sound.js';
+import { YUT, YUT_ACTION_MS, showYut, yutScene } from './yutTool.js';
 
 const TOOL_NAME_KEYS = Object.freeze({ dice: 'v2steps.instrumentName.dice', pendulum: 'v2steps.instrumentName.pendulum', crystal: 'v2steps.instrumentName.crystal', almanac: 'v2steps.instrumentName.almanac' });
 export function todayToolName(id) {
+  if (SEASON_TOOLS.includes(id)) return t(`season.name.${id}`);
+  if (id === YUT) return t('yut.name');
   if (!TOOL_NAME_KEYS[id]) throw new TypeError(`Unknown today tool: ${id}`);
   return t(TOOL_NAME_KEYS[id]);
 }
@@ -23,6 +28,7 @@ export function diceAnimal(branch) {
   return t(DICE_ANIMAL_KEYS[branch]);
 }
 const TOOL_ACTION_KEYS = Object.freeze({
+  bowl: 'season.act.bowl', moon: 'season.act.moon', yut: 'yut.act',
   pendulum: 'v2steps.rc41.toolAction.pendulum', crystal: 'v2steps.rc41.toolAction.crystal', almanac: 'v2steps.rc41.toolAction.almanac',
 });
 
@@ -76,11 +82,14 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
   toNext.type = 'button'; toNext.className = 'btn btn--primary v2-step__to3';
   toNext.hidden = true; toNext.textContent = t('v2steps.rc41.toCards');
     const isDice = instrument === 'dice';
+    const isSeason = SEASON_TOOLS.includes(instrument);
+    const isYut = instrument === YUT;
     const die = isDice ? diceShape() : null;
-    const shapeNow = isDice ? die.die : toolShape(instrument, 'idle');
+    const shapeNow = isDice ? die.die : isSeason ? seasonScene(instrument) : isYut ? yutScene() : toolShape(instrument, 'idle');
     const surface = document.createElement('button');
     surface.type = 'button'; surface.className = 'rc41-tool-surface';
-    surface.setAttribute('aria-label', t(isDice ? 'v2steps.rc41.dieLabel' : TOOL_ACTION_KEYS[instrument]));
+    surface.setAttribute('aria-label', isSeason ? todayToolName(instrument)
+      : t(isDice ? 'v2steps.rc41.dieLabel' : isYut ? 'yut.label' : TOOL_ACTION_KEYS[instrument]));
     surface.setAttribute('data-drag', isDice ? 'true' : 'false');
     if (shapeNow) surface.appendChild(shapeNow);
     const toolHelp = line('t-body rc41-tool-help', t(isDice ? 'v2steps.rc41.diceHelp' : 'v2steps.rc41.toolHelp'));
@@ -200,7 +209,12 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
         react.appendChild(line('t-body v2-step__interp', r.interp));
       }
       // RC40 QA2-TODAY-02: remove decoration only; restore uses this same handler.
-      if (!isDice && surface.parentNode === host) host.removeChild(surface);
+      // The season picture stays, still moving, next to the result.
+      if (isSeason) shapeNow.setAttribute('data-phase', 'end');
+      else if (isYut) {
+        showYut(shapeNow, r.face, 'end');
+        surface.setAttribute('aria-label', rc41Text('yut.labelResult', { face: r.signal }));
+      } else if (!isDice && surface.parentNode === host) host.removeChild(surface);
       surface.disabled = true;
       surface.setAttribute('aria-busy', 'false');
       surface.setAttribute('data-rolling', 'false');
@@ -230,6 +244,17 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
       if (toolBusy || toolOpened) return;
       keyboardRun = typeof document !== 'undefined' && [act, surface].includes(document.activeElement);
       saveTool();
+      // Pressed means used (saved above), so Skip goes off for the rest of the animation.
+      const pass = Array.from(host.children ?? []).find(node => node.className?.includes('v2-talk__skip-tool'));
+      if (pass) pass.disabled = true;
+      if (isSeason || isYut) {
+        toolBusy = true; act.disabled = true; surface.disabled = true;
+        surface.setAttribute('aria-busy', 'true');
+        if (isYut) showYut(shapeNow, reaction.face, 'go');
+        else shapeNow.setAttribute('data-phase', 'go');
+        setTimeout(() => { revealTool(false, true); }, isYut ? YUT_ACTION_MS : SEASON_ACTION_MS);
+        return;
+      }
       if (!isDice) {
         if (flag('v2Art')) {
           toolBusy=true; act.disabled=true; surface.disabled=true;
@@ -246,7 +271,8 @@ export function buildTodayTool({ host, instrument, reaction, onOpened = () => {}
       sequence.slice(0,-1).forEach((face,i) => {
         setTimeout(() => { die.face.textContent = diceAnimal(face); }, i * (1000 / 12));
       });
-      setTimeout(() => { revealTool(false, true); }, 1000);
+      unlockSound(); // still inside the press
+      setTimeout(() => { revealTool(false, true); if (host.isConnected !== false) effect(SOUND_HZ.die); }, 1000);
     };
     bindToolGesture(surface, {
       allowDrag: isDice, onAction: runTool,

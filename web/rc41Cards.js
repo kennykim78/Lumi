@@ -2,6 +2,7 @@ import { flag, v2ArtImage } from './flags.js';
 import { t } from './i18nClient.js';
 import { MAJOR_IDS } from '../engine/tarot2/ontology.js';
 import { CARD_COPY_KEYS } from './rc41CopyKeys.js';
+import { SOUND_HZ, effect, unlockSound } from './sound.js';
 
 const POSITION_KEY_MAP = Object.freeze({
   now: 'v2steps.rc41.position.now', move: 'v2steps.rc41.position.move', next: 'v2steps.rc41.position.next',
@@ -131,6 +132,7 @@ function tapView(c, keys, index, { animate, onNext, onReady, tap: { say, copy, p
     flip.addEventListener('click',()=>{
       if(opened)return;
       open(); flip.setAttribute('data-turned','true'); root.setAttribute('aria-busy','true');
+      unlockSound(); effect(SOUND_HZ.card);
       setTimeout(()=>tell(true),700);
     });
   }else{open(); tell();}
@@ -169,8 +171,11 @@ export function readingView(cards, index, options) {
     // The caller focuses the title; if that leaves it above the viewport (picker above it just removed), bring it back.
     queueMicrotask(()=>{ if(title.getBoundingClientRect?.().top<0 && globalThis.document?.activeElement===title)title.scrollIntoView?.({block:'start'}); });
     root.setAttribute('aria-busy','true'); stage.setAttribute('data-phase','tension');
+    unlockSound();
     setTimeout(()=>stage.setAttribute('data-phase','turn'),600);
-    setTimeout(()=>{back.hidden=true; image.hidden=false;},800);
+    // Left or skipped before the card turned: no sound on the next screen.
+    const turnSound=()=>{if(root.isConnected!==false)effect(SOUND_HZ.card);};
+    setTimeout(()=>{back.hidden=true; image.hidden=false; turnSound();},800);
     setTimeout(()=>{
       stage.setAttribute('data-phase','settle');
     },1000);

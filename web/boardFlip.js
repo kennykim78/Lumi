@@ -1,4 +1,5 @@
 import { flag, v2ArtImage } from './flags.js';
+import { SOUND_HZ, effect, unlockSound } from './sound.js';
 /**
  * LUMI — 옛 파티 보드 「플립 3박자 + 환호」 (web glue · 빌드리스 ESM)
  * 정본 = live 컴프 `14b` + 반입본 `22a`(0429 §4 행 9 · 같은 플래그 `boardQueue` — 큐가 설 때만 불린다).
@@ -49,9 +50,11 @@ export function playFlip(el, ctx = {}) {
     if (artBack) { artBack.remove(); artBack=null; }
   };
 
+  unlockSound();
   el.dataset.flip = 'tension';
   handle = schedule(() => {
     el.dataset.flip = 'flip';
+    effect(SOUND_HZ.card);
     if (artBack) { artBack.remove(); artBack=null; }
     handle = schedule(() => {
       el.dataset.flip = 'cheer';

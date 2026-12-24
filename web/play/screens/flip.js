@@ -1,5 +1,6 @@
 /* Joint flip, frames 95 and 96 of the approved mockup. All cards turn on one press.
  * The screen is given only how many cards there are: the caller paints the faces from onFlip, with playsRow. */
+import { SOUND_HZ, effect, unlockSound } from '../../sound.js';
 import { cardBack } from '../art/parts.js';
 import { lobbyText } from './lobby.js';
 
@@ -49,7 +50,9 @@ export function showFlip({ shell, pack, title, tag = null, art, count, onFlip, o
       button.addEventListener('click', () => {
         if (used || shell.current !== screen) return;
         used = true;
+        unlockSound();
         onFlip();
+        effect(SOUND_HZ.card); // the faces are on screen now: onFlip paints them in the same press
       });
       foot.appendChild(button);
     },

@@ -86,6 +86,13 @@ test('skipping the turn takes the middle size of the time there is', async () =>
   assert.ok(words(root).includes('30분 동안 할 일을 골라 두었어요.'));
 });
 
+test('see now before any answer draws the result without the cells', async () => {
+  await env(); const root = mount();
+  press(root, 'seeNow');
+  assert.ok(act(root, 'talkNow'));
+  assert.equal(walk(root).filter(node => node.className === 'talk-mins').length, 0);
+});
+
 const result = async (t, time, thing, size) => {
   await env();
   const root = mountFocusTalk({ body: new Node('div'), person: { birth: '1970-02-06', hour: 10 }, when: '2026-12-24', pack, frame });

@@ -596,9 +596,9 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       place(name).appendChild(block);
       if (name === 'cards') tones(result, model.tone);
       if (name === 'answer' && todayToolOpened(record(), tool?.id)) {
-        const toolLine = line(birthless
+        const toolLine = line(tool.words?.line() || (birthless
           ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`
-          : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) }), 'v2-talk__tool-line');
+          : copy('tool.result', { tool: todayToolName(tool.id), signal: todayToolSignal(tool.reaction) })), 'v2-talk__tool-line');
         toolLine.setAttribute('data-block', 'tool'); result.appendChild(toolLine);
       }
     }
@@ -825,9 +825,10 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
   function toolEcho(round) {
     return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');
   }
-  function toolAsk() { return birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }
+  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }
   // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).
   function toolReply(reaction) {
+    if (tool.words) return tool.words.reply(birthless, copy);
     if (birthless) {
       return [`${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(reaction.branch) })} ${copy('tool.diceFixed')}`,
         `${copy('nobirth.toolTry')} ${todayToolSignal(reaction)}`, copy('nobirth.toolLater')];

@@ -22,6 +22,7 @@ const AGE_KEY = 'lumi:ageConfirmed';
 /** 매운맛 전역 옵트아웃 플래그 키(true=매운맛 숨김). */
 const SPICY_OPT_OUT_KEY = 'lumi:spicyOptOut';
 const TALK_TONE_KEY = 'lumi:talk:tone';
+const SOUND_OFF_KEY = 'lumi:soundOff';
 
 export function readTalkTone() {
   try {
@@ -62,6 +63,7 @@ const DEFAULT_MIN_AGE = 15;
 /** localStorage 차단 시 프로세스 수명 폴백(리로드 전까지만 안정). */
 let _memoryAge = null;
 let _memorySpicy = null;
+let _memorySoundOff = null;
 
 /**
  * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.
@@ -88,11 +90,13 @@ function safeStorage() {
 export function clearSettings() {
   _memoryAge = null;
   _memorySpicy = null;
+  _memorySoundOff = null;
   const store = safeStorage();
   if (!store) return;
   try {
     store.removeItem(AGE_KEY);
     store.removeItem(SPICY_OPT_OUT_KEY);
+    store.removeItem(SOUND_OFF_KEY);
     store.removeItem(TALK_TONE_KEY);
     store.removeItem(TALK_TODO_KEY);
   } catch {
@@ -168,4 +172,20 @@ export function setSpicyOptOut(optedOut) {
   } catch {
     /* 메모리 폴백 유지 */
   }
+}
+
+/** Sound and vibration start on; only an explicit off is stored ('1'). */
+export function isSoundOn() {
+  if (_memorySoundOff !== null) return !_memorySoundOff;
+  try { return safeStorage()?.getItem(SOUND_OFF_KEY) !== '1'; } catch { return true; }
+}
+
+export function setSoundOn(on) {
+  _memorySoundOff = !on;
+  try {
+    const store = safeStorage();
+    if (on) store?.removeItem(SOUND_OFF_KEY);
+    else store?.setItem(SOUND_OFF_KEY, '1');
+    if (store) _memorySoundOff = null;
+  } catch { /* The choice stays for this page. */ }
 }

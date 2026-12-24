@@ -38,7 +38,9 @@ test('without a birth date every sentence key exists and none speaks of a score'
         // Only the opening may name the score, to say it needs a birth date.
         if (key !== model.opening && !key.startsWith('join.')) assert.doesNotMatch(pack[key], /점수|[0-9]+점/, key);
       }
-      assert.equal(model.day, null);
+      // No day verdict: no face, and only the advice sentences that claim none.
+      assert.equal(model.face, undefined);
+      assert.equal(model.answer, topic ? `answer.${topic}.mid` : 'nobirth.day');
       assert.equal(model.band, null);
     }
   }
