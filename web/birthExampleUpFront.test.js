@@ -43,7 +43,13 @@ async function assertExample(page, input, text) {
   const example = page.locator('[data-role="birthExample"]');
   assert.equal(await example.count(), 1);
   assert.equal(await example.textContent(), text);
-  const [box, line] = [await page.locator(input).boundingBox(), await example.boundingBox()];
+  await page.locator(input).waitFor();
+  await example.waitFor();
+  // Both boxes in one call: two calls can straddle a layout change.
+  const [box, line] = await page.evaluate((sel) => [sel, '[data-role="birthExample"]'].map((s) => {
+    const { y, height } = document.querySelector(s).getBoundingClientRect();
+    return { y, height };
+  }), input);
   assert.ok(line.y >= box.y + box.height, 'under the box');
   assert.ok(line.y - (box.y + box.height) < 40, 'next to the box');
 }
