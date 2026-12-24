@@ -135,8 +135,8 @@ test('flag on: opens with two people, a room poll does not repaint the game, bac
 });
 
 /** Three people in the room, the lobby open, the seats not yet chosen. */
-async function lobbyOfThree(t) {
-  const s = await host(t, true);
+async function lobbyOfThree(t, prepare) {
+  const s = await host(t, true, prepare);
   await s.join('1995-03-15', '서연');
   await s.join('1990-08-21', '민호');
   await s.roster(3);
@@ -472,6 +472,43 @@ test('flag on: guess my mind is played by two, and its gathered page opens what 
   await page.locator('.play-root .games').first().waitFor();
   await tap(page, '같이 할 일 정하기');
   await again.waitFor();
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: guess my mind gets the close-friend questions only while the lobby switch is on', { skip }, async t => {
+  // The real game runs; the wrapper only notes which close pack it was opened with.
+  const s = await lobbyOfThree(t, async page => {
+    await page.addInitScript(() => localStorage.setItem('lumi:flagOverrides', JSON.stringify({ v2Play: true, v2PlayClose: true })));
+    await page.route('**/web/play/screens/mind.js*', async route => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const wrapped = source.replace('export function openMind(', 'function realOpenMind(');
+      assert.notEqual(wrapped, source);
+      await route.fulfill({ response, body: `${wrapped}
+export function openMind(options) {
+  (window.__closePacks ??= []).push(options.close?.buckets?.close?.items?.length > 0);
+  return realOpenMind(options);
+}` });
+    });
+  }), { page } = s;
+  const toggle = page.locator('.play-root [role="switch"]');
+  await sit(page, '내 마음 맞히기');
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+  await tap(page, '연아가 골라 주세요');
+  await tap(page, '시작할게요!');
+  await page.click('.play-root .back');
+  const again = page.locator('.play-root button', { hasText: '하던 놀이를 이어서 할게요' });
+  await again.waitFor();
+  await page.click('.play-root .back');
+  await page.locator('.play-root .games').first().waitFor();
+  // Same people (the seats are remembered), same mood: only the switch differs, so the paused game must not come back.
+  await tap(page, '내 마음 맞히기');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+  await tap(page, '연아가 골라 주세요');
+  await page.locator('.play-root button', { hasText: '시작할게요!' }).waitFor();
+  assert.equal(await again.count(), 0);
+  assert.deepEqual(await page.evaluate(() => window.__closePacks), [false, true]);
   assert.deepEqual(s.errors, []);
 });
 
