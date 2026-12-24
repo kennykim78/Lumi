@@ -1,6 +1,7 @@
 {
   "result.big": "서로에게 필요한 기운을 두 사람이 가지고 있어요.",
   "wheels.title": "두 사람의 오행",
+  "zodiac.title": "두 사람의 띠",
   "wheels.line": "나는 {mine} 가장 많고, {them} 님은 {theirs} 많아요.",
   "need.title": "필요한 기운을 상대가 얼마나 가졌나요",
   "need.label": "{name}에게 필요한 {elements}",

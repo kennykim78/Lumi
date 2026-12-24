@@ -29,6 +29,7 @@ import { createSealCard, createReleasedSeal } from './boardSeal.js';
 import { groupHero, groupRanking, groupLabels, groupPeopleChips, resultWhy } from './pairGroupResult.js';
 import { ensureV2Styles, backButton } from './screens/v2-skeleton-bits.js';
 import { createGroupEntryOrder } from './groupEntryOrder.js';
+import { createStarJoin } from './starJoin.js';
 import { numberSameNames } from './ui/partyRoster.js';
 /** 카드 kind → i18n 키(정적 매핑 — 템플릿 리터럴 키 회피, contract 정적 검증 가능). */
 const KIND_KEY = {
@@ -889,6 +890,9 @@ export function BoardView(board, labels, onShare) {
       ? createSealCard(t, { ...labels.seal, onSeal: (n) => { if (typeof labels.seal.onSeal === 'function') labels.seal.onSeal(n); sync(); } })
       : null;
     const sealedNow = () => !!(seal && seal.isSealed());
+    // Star joining sits at the very bottom of the board (approved P5 page, part 1); one phone, two people or more.
+    const star = people.length > 1 ? createStarJoin(t, people, memKey) : null;
+    if (star) wrap.appendChild(star);
     const sync = () => {
       for (const it of qItems) {
         const shown = state.isShown(it.id);
@@ -901,6 +905,7 @@ export function BoardView(board, labels, onShare) {
         }
       }
       for (const n of qWrap) n.hidden = entryOrder?.pending() || (state.act() !== 3 && !sealedNow());
+      if (star) star.hidden = !!entryOrder?.pending() || state.act() !== 3;   // every card opened; sealing is not enough
       if (panel) panel.update();
       /* ★S-1(0434 SEAL-TOP) 마지막 카드의 주인 — **공개된 카드만** 모아 엔진 순수 함수로 다시 센다(안 연 카드 = 봉인될 카드는 안 센다 · 집계 카드는 엔진 카드가 아니라 `card` 가 null).
        *   게이트로 가려진 카드(villain 「넘길게요」)도 isShown 이 거짓이라 안 센다. 계산은 엔진 · 이 줄은 모으기만 한다(타이브레이크 0 · rng 0). */
@@ -916,7 +921,7 @@ export function BoardView(board, labels, onShare) {
       try { relCard = renderAggregateCard({ shown: true, traitKey: rel.agg.traitKey, n: rel.agg.n, total: rel.agg.total, majority: rel.agg.majority }, t); } catch { relCard = null; }
       if (relCard) qSlot.appendChild(createReleasedSeal(t, { card: relCard, onOpen: rel.onOpen }).el);
     }
-    panel = createQueuePanel(t, state, { memberCount, onChange: sync, ...(seal ? { isClosed: sealedNow } : {}) });
+    panel = createQueuePanel(t, state, { memberCount, onChange: sync, ...(seal ? { isClosed: sealedNow } : {}), names: people.map((p) => p.nickname) });
     qSlot.appendChild(panel.el);
     if (echo) qSlot.appendChild(echo.el);
     if (seal) qSlot.appendChild(seal.el);

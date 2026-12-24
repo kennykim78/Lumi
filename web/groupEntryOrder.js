@@ -46,6 +46,9 @@ export function createGroupEntryOrder(t, items, wraps, memoryKey) {
     act: () => started ? queue.act() : 2,
     canOpen: () => started && queue.canOpen(),
     openNext: () => started ? queue.openNext() : null,
+    open: id => started ? queue.open(id) : null,
+    cards: () => queue.cards(),
+    picks: () => queue.picks(),
     isShown: id => started && queue.isShown(id),
   };
   const root = element('section', 'entry-group');
@@ -105,7 +108,8 @@ export function createGroupEntryOrder(t, items, wraps, memoryKey) {
         update();
         if (!isClosed()) state.openNext();
         sync();
-        controls[0]?.querySelector?.('.board-queue__open')?.focus();
+        (controls[0]?.querySelector?.('.board-queue__back:not([data-opened])')
+          || controls[0]?.querySelector?.('.board-queue__open'))?.focus();
       });
       update();
     },
