@@ -568,6 +568,8 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
     },
     talk: {
       opened: () => stored() !== null,
+      // The result screen: a tool chosen and then skipped has no answer, so the one opened today is the answer.
+      settle: () => { changed = false; },
       live,
       offer,
       past(parent) {

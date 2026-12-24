@@ -277,3 +277,23 @@ test('the covered scratch value is not read out until it is scratched', async ct
   await use(ctx, root);
   assert.ok(!value.getAttribute('aria-hidden'));
 });
+
+test('a tool chosen after the answer and then skipped leaves the earlier answer on the result', async (ctx) => {
+  await env();
+  const root = await open(person, days.crystal);
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  all(root, 'v2-talk__row')[0].children[0].click();
+  await use(ctx, root);
+  all(root, 'v2-talk__tool-see')[0].click();
+  const answer = all(root, 'v2-talk__result')[0].textContent;
+  button(root, pack.other).click();
+  button(root, pack.coin.name).click();
+  all(root, 'v2-talk__topics')[0].children[0].click();
+  all(root, 'v2-talk__skip-tool')[0].click();
+  all(root, 'v2-talk__skip')[0].click();
+  await settle();
+  const toolLine = talk(root).find(node => node.getAttribute?.('data-block') === 'tool');
+  assert.ok(toolLine, 'the result keeps its tool line');
+  const word = toolLine.textContent.match(/「([^」]+)」/)[1];
+  assert.ok(answer.includes(word), `${toolLine.textContent} | ${answer}`);
+});

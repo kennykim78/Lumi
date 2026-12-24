@@ -594,6 +594,7 @@ export function mountTodayTalk({ body, steps, person,when, saved, daily, reloadD
       }
       place(name).appendChild(block);
       if (name === 'cards') tones(result, model.tone);
+      if (name === 'answer') tool?.talk?.settle?.();
       if (name === 'answer' && (tool?.talk ? tool.talk.opened() : todayToolOpened(record(), tool?.id))) {
         const toolLine = line(tool.words?.line() || (birthless
           ? `${rc41Text('v2steps.rc41.diceResult', { animal: diceAnimal(tool.reaction.branch) })} ${todayToolSignal(tool.reaction)}`
