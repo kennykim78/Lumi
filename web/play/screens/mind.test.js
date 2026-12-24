@@ -457,3 +457,17 @@ test('opted out of spicy content: the close-friend questions are not taken', t =
   open({ flags: { v2PlayClose: true }, close: watched });
   assert.equal(reads, 0);
 });
+
+test('opted out on the start screen itself: resume does not bring the dealt close game back', t => {
+  t.after(() => setSpicyOptOut(false));
+  const RESUME = '하던 놀이를 이어서 할게요';
+  const s = open({ flags: { v2PlayClose: true }, close });
+  s.next();
+  receive(s, '지우');
+  hide(s, 1);
+  s.back();
+  setSpicyOptOut(true);
+  s.tap(RESUME);
+  assert.match(s.heading(), /우리가 맞을까요\?/);
+  assert.equal(s.button(RESUME), undefined);
+});

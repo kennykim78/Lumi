@@ -534,3 +534,17 @@ test('opted out while a game with the switch on is paused: its question is not o
   assert.equal(s.cls('spicy').length, 0);
   assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });
+
+test('opted out on the start screen itself: resume does not bring the close question back', t => {
+  t.after(() => setSpicyOptOut(false));
+  const closePack = JSON.parse(read('../../../content/ko/_play/bomb.close.json'));
+  const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
+  const s = open(t, { flags: { v2PlayClose: true }, closePack, close: true, parts });
+  begin(s);
+  s.back();
+  setSpicyOptOut(true);
+  s.tap('하던 놀이를 이어서 할게요');
+  assert.ok(s.button('지우 님부터 시작!'), 'still the start screen');
+  assert.equal(s.cls('spicy').length, 0);
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
+});

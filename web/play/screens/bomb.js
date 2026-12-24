@@ -192,7 +192,10 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         body.className = 'body body--mid';
         const art = labelled(drawn('div', 'art bm-intro', bombArt(200, 189)), t('art.bomb'));
         add(body, art, head(t('start.head')));
-        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); }) : null;
+        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => {
+          if (closeOn && !canClose()) return showStart(); // opted out since this page was drawn
+          effects.unlock?.(); resume();
+        }) : null;
         if (canClose()) {
           const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));
           const knob = el('span');

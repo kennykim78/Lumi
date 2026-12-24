@@ -84,7 +84,14 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   const seats = order ? [...order] : players.map((_, index) => index);
   const two = players.length === 2;
   const name = seat => players[seat].name;
-  const buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);
+  let buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);
+  /* Asked each time: a paused game dealt with close questions is dropped after an opt-out. */
+  const dropClose = () => {
+    if (!buckets.close || !isSpicyOptedOut()) return false;
+    buckets = bucketsOf(pack, null, flags);
+    resume = null;
+    return true;
+  };
   const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);
   const partnerOf = seat => (two ? null : ending.best?.(seat) ?? null);
   let state = null, draw = null, drawn_ = [];
@@ -140,6 +147,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
 
   /* Frames 145 and 146. */
   function showStart() {
+    dropClose();
     const again = resume;
     show({
       tag: countTag(), back: onBack,
@@ -156,7 +164,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
           openSheet({ shell, doc, body, opener: how, title: t('how'), content: [list], done: t('how.done') });
         });
         add(foot, button(screen, 'btn', t('start.button'), start),
-          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
+          ...(again ? [button(screen, 'quiet', part('resume'), () => (dropClose() ? showStart() : again()))] : []), how);
       },
     });
   }

@@ -140,7 +140,8 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
       paint(body, foot, screen) {
         body.className = 'body body--mid ideal';
         add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));
-        const resumer = again ? button(screen, 'quiet', part('resume'), again) : null;
+        // Opted out since this page was drawn: showStart drops the paused game.
+        const resumer = again ? button(screen, 'quiet', part('resume'), () => (closeOn && !canClose() ? showStart() : again())) : null;
         if (canClose()) {
           const row = drawn('div', 'spicy', spicyArt());
           const knob = el('span');
