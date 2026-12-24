@@ -48,6 +48,8 @@ const STYLES = `${ART_ROCK}
   [data-talk-play="schoolmate"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
   .talk-ck [data-half] { transition:transform 460ms cubic-bezier(.3,.8,.3,1.1); }
   .talk-ck__row button { animation:talk-in 240ms var(--d,0ms) ease-out both; }
+  .talk-ck__row button:nth-child(2) .art-rock { animation-delay:-1.3s; }
+  .talk-ck__row button:nth-child(3) .art-rock { animation-delay:-2.6s; }
   .talk-ck__note[data-new] { animation:talk-ck-slip 460ms 200ms ease-out both; }
 }
 `;
@@ -115,7 +117,7 @@ export function mountSchoolmateTalk({ body, person = {}, when, daily, pack, fram
       if (picked) return;
       picked = true; skip.remove();
       choices.forEach((choice, i) => {
-        choice.disabled = true;
+        choice.disabled = true; choice.querySelector?.('.art-rock')?.classList?.remove?.('art-rock');
         if (i !== n && !calm()) choice.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
       });
       await wait(240);

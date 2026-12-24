@@ -160,6 +160,14 @@ const STYLES = `
 .v2-talk__cards img { width:100%; height:118px; object-fit:contain; border-radius:8px; background:var(--token-mid-bg); }
 .v2-talk__cards img[data-reversed="true"] { transform:rotate(180deg); }
 @media (prefers-reduced-motion:no-preference) { .v2-talk__cards img { animation:art-rock 4s ease-in-out infinite; } }
+/* A tool that waits for a touch: the die rocks, the face-down cards lift (confirmed motion, 12/24). */
+@media (prefers-reduced-motion:no-preference) {
+  .v2-talk__tool:not([inert]) .rc41-tool-surface:not(:disabled) .rc41-die { animation:art-rock 4s ease-in-out infinite; }
+  .v2-talk .rc41-pick[aria-pressed="false"] .v2-step__back { animation:art-lift 3.6s ease-in-out infinite; }
+  .v2-talk .rc41-pick:nth-child(3n+2) .v2-step__back { animation-delay:-1.2s; }
+  .v2-talk .rc41-pick:nth-child(3n) .v2-step__back { animation-delay:-2.4s; }
+}
+@keyframes art-lift { 0%,100% { translate:0; } 50% { translate:0 -3px; } }
 .v2-talk__cards p { font-size:13px; line-height:1.4; }
 .v2-talk__cards b { font-size:14px; }
 .v2-talk__cards small { color:var(--color-text-muted); font-size:12px; }
