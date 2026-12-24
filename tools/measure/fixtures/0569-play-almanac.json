@@ -740,150 +740,6 @@
         ]
       ]
     },
-    "web/play/screens/bomb.js": {
-      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
-      "after": "bafade074757b752d4fdf3008f49565c32da9b943b6b1847fffae05320bacb30",
-      "reverse": [
-        [
-          "import { focusIfLost } from './hold.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
-          "import { focusIfLost } from './hold.js';\n\n"
-        ],
-        [
-          "  const name = index => players[index].name;\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n",
-          "  const name = index => players[index].name;\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n"
-        ],
-        [
-          "  let resume = null, penalty = '', over = false;\n  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */\n  let dropped = false;\n\n",
-          "  let resume = null, penalty = '', over = false;\n\n"
-        ],
-        [
-          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    show(t('title'), {\n",
-          "  function showStart() {\n    show(t('title'), {\n"
-        ],
-        [
-          "        add(body, art, head(t('start.head')));\n        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); }) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; again?.remove(); }\n          });\n          const paintToggle = () => {\n",
-          "        add(body, art, head(t('start.head')));\n        if (canClose) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
-        ],
-        [
-          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(again ? [again] : []), sound);\n      },\n",
-          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n      },\n"
-        ],
-        [
-          "  function nextQuestion() {\n    const withClose = closeOn && canClose();\n    let draw = draws.get(withClose);\n    if (!draw) {\n      const source = withClose ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(withClose, draw);\n    }\n",
-          "  function nextQuestion() {\n    let draw = draws.get(closeOn);\n    if (!draw) {\n      const source = closeOn ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(closeOn, draw);\n    }\n"
-        ],
-        [
-          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
-          "    draw.mark(item);\n    question = item.text;\n  }\n"
-        ],
-        [
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
-        ]
-      ]
-    },
-    "web/play/screens/ideal-type.js": {
-      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
-      "after": "3a95c58a9f2497364768ac8f525dd24f71bf77f2fd71538a3e0ead68f4bbbfc3",
-      "reverse": [
-        [
-          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
-          "import { keepAwake } from './awake.js';\n\n"
-        ],
-        [
-          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n",
-          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n"
-        ],
-        [
-          "  let resume = null, over = false;\n  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */\n  let dropped = false;\n  /** Back to the start page, which then offers this same screen again. */\n",
-          "  let resume = null, over = false;\n  /** Back to the start page, which then offers this same screen again. */\n"
-        ],
-        [
-          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    const again = resume;\n",
-          "  function showStart() {\n    const again = resume;\n"
-        ],
-        [
-          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        const resumer = again ? button(screen, 'quiet', part('resume'), again) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; resumer.remove(); }\n          });\n          const paintToggle = () => {\n",
-          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        if (canClose) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
-        ],
-        [
-          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(resumer ? [resumer] : []), how);\n      },\n",
-          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
-        ],
-        [
-          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
-          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
-        ],
-        [
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
-          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
-        ]
-      ]
-    },
-    "web/play/screens/mind.js": {
-      "before": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
-      "after": "ab424ebad2ccbde1a2e3174c88165ea87876c978217122c97ee726ba11be9822",
-      "reverse": [
-        [
-          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n",
-          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { answers, equal, icon, party, spotlight } from '../art/mind.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n"
-        ],
-        [
-          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
-          "import { keepAwake } from './awake.js';\n\n"
-        ],
-        [
-          "  const name = seat => players[seat].name;\n  const buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n",
-          "  const name = seat => players[seat].name;\n  const buckets = bucketsOf(pack, close, flags);\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n"
-        ],
-        [
-          "    go.disabled = true;\n    const pictures = answerPictures(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n",
-          "    go.disabled = true;\n    const pictures = answers(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n"
-        ],
-        [
-          "        }));\n        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7\n      },\n",
-          "        }));\n      },\n"
-        ],
-        [
-          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        // frame 152: the picture of the answer, large; a question without pictures keeps the face\n        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];\n        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),\n          head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n",
-          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n"
-        ]
-      ]
-    },
-    "web/ui/charts.js": {
-      "before": "2aff2b5c8f074e8c2f68c270deedbf0b7862e0aef1d035c5277e033898c84d7c",
-      "after": "e0658dee4755dbf5f88b4dda881c4c0176eb4f98979bfccf180ab847ad8ce240",
-      "reverse": [
-        [
-          "\n/** SVG for the cell charts (mock 2, 3, 5): on a narrow screen the cells get narrower, height and letters stay.\n * `full` = no mock-width cap: the cells run over the whole card (mock 5). */\nfunction cellSvg(h, ariaLabel, body, { full = false } = {}) {\n  return svgRoot({ w: 286, h, ariaLabel, body })\n    .replace(` viewBox=\"0 0 286 ${h}\"`, '')\n    .replace('class=\"lumi-chart\"', `class=\"lumi-chart\" style=\"display:block;width:100%;${full ? '' : 'max-width:286px;'}height:${h}px;margin:0 auto;overflow:visible;\"`);\n}\n",
-          "\n/** SVG for the cell charts (mock 2, 3, 5): on a narrow screen the cells get narrower, height and letters stay. */\nfunction cellSvg(h, ariaLabel, body) {\n  return svgRoot({ w: 286, h, ariaLabel, body })\n    .replace(` viewBox=\"0 0 286 ${h}\"`, '')\n    .replace('class=\"lumi-chart\"', `class=\"lumi-chart\" style=\"display:block;width:100%;max-width:286px;height:${h}px;margin:0 auto;overflow:visible;\"`);\n}\n"
-        ],
-        [
-          "  }).join('');\n  return cellSvg(36, ariaLabel, body, { full: true });\n}\n",
-          "  }).join('');\n  return cellSvg(36, ariaLabel, body);\n}\n"
-        ]
-      ]
-    },
-    "web/ui/charts.test.js": {
-      "before": "68bd4a6abab2fddb9b010a26d5baf8151efaf2fc81e9048150bcdaad615855f7",
-      "after": "b43d80f08168f493ecfa3faaf3f644ceaae34ce6bebefdeca5c8f8fe2643afb2",
-      "reverse": [
-        [
-          "  assertSvgShell(six, 'A');\n  // Approved charts page section 5: these cells sit on the same edges as the text, over the whole card.\n  assert.ok(six.includes('width:100%;height:36px;'));\n  assert.doesNotMatch(six, /max-width|viewBox/);\n  assert.equal(six.match(/<rect/g).length, 6);\n",
-          "  assertSvgShell(six, 'A');\n  assertFixedHeight(six, 36);\n  assert.equal(six.match(/<rect/g).length, 6);\n"
-        ]
-      ]
-    },
-    "locale/kr/config.json": {
-      "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
-      "after": "7bd569d33d812e3db4f1de5029778f09a7d5e19376b1bf57ea27a26ee41ec61b",
-      "reverse": [
-        [
-          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2ClassTalk\": true,\n    \"v2ProjectTalk\": true,\n    \"v2SchoolmateTalk\": true,\n    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n",
-          "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n    \"v2GroupPair\": false,\n"
-        ]
-      ]
-    },
     "web/screens/join-waiting.js": {
       "before": "3229fd9128a0d5a701e65f793477e1cf37ce71896d2e71a114730f5fd3f46668",
       "after": "8286fa20ee65a366d26e1064fccd6784e116cd337694275c0866cc91c87e3bb9",
@@ -909,6 +765,202 @@
         [
           "const HOST_CSS = `<style>\n.room-waiting__card { padding: 16px !important; }\n.room-waiting .room-waiting__body { padding-top: 14px !important; padding-inline: 20px !important; }\n.room-waiting__title { margin: 0; font-size: 22px; line-height: 31px; font-weight: 600; text-align: center; word-break: keep-all; }\n#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }\n.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; max-width: 100%; }\n.room-waiting [data-region=\"qr\"] { padding: 0 !important; border: 0 !important; }\n.room-waiting [data-region=\"qr\"] canvas { display: block; width: 112px !important; height: 112px !important; max-width: 100%; }\n#app .room-waiting .room-waiting__code { font-family: ui-monospace, Menlo, Consolas, monospace !important; font-size: 27px !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }\n.room-waiting [role=\"switch\"] { min-height: 58px; padding: 6px 14px !important; gap: 10px !important; }\n.room-waiting [role=\"switch\"] > div > div:first-child { font-weight: 600 !important; }\n.room-waiting [aria-checked=\"false\"] [data-role=\"track\"] { background: var(--color-border-strong) !important; }\n/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */\n@media (max-width: 359px) {\n  .room-waiting__card { padding: 16px 8px !important; }\n  .room-waiting__entry { gap: 8px; }\n  .room-waiting [data-region=\"qr\"] canvas { width: 100px !important; height: 100px !important; }\n}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; width: auto !important; }\n/* The two text links share one line, so the fixed dock covers less of the room. */\n#app .room-waiting .room-waiting__dock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; padding-inline: 20px; padding-bottom: 8px; }\n#app .room-waiting .room-waiting__share { font-weight: 400 !important; }\n.room-waiting__dock > .room-waiting__reason, .room-waiting__dock > .room-waiting__play { flex: 0 0 100%; }\n/* Short phones: tighter spacing keeps the close friends row above the dock with up to four people. */\n@media (max-height: 820px) {\n  #app .room-waiting .room-waiting__body { padding-top: 10px !important; gap: 10px !important; }\n  #app .room-waiting .room-waiting__card { padding-block: 12px !important; gap: 8px !important; }\n  #app .room-waiting .jw-seats.party-roster { padding-block: 10px; }\n  /* Four people and the open place keep one row where it fits, instead of a second row under the dock. */\n  #app .room-waiting .jw-seats .party-roster__list:has(> :nth-child(5):last-child) { grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); }\n}\n</style>`;\n",
           "const HOST_CSS = `<style>\n.room-waiting__card { padding: 18px 14px !important; }\n.room-waiting__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; word-break: keep-all; }\n#app .room-waiting .room-waiting__share { width: auto !important; align-self: center; border: 0 !important; background: none !important; color: var(--color-text-muted) !important; text-decoration: underline; }\n.room-waiting__codes { display: flex; flex-direction: column; align-items: center; gap: 8px; }\n.room-waiting__entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }\n.room-waiting [data-region=\"qr\"] canvas { display: block; width: 120px !important; height: 120px !important; max-width: 100%; }\n#app .room-waiting .room-waiting__code { font-size: 28px !important; }\n/* Narrower than 360: a smaller QR and tighter spacing keep the code beside it (mock-group frame 168). Too narrow still wraps. */\n@media (max-width: 359px) {\n  .room-waiting__card { padding: 18px 8px !important; }\n  .room-waiting__entry { gap: 8px; }\n  .room-waiting [data-region=\"qr\"] { padding: 8px !important; }\n  .room-waiting [data-region=\"qr\"] canvas { width: 100px !important; height: 100px !important; }\n  #app .room-waiting .room-waiting__code { letter-spacing: 0.08em !important; }\n}\n.room-waiting__play:not([hidden]) ~ .room-waiting__open:not([aria-disabled=\"true\"]) { min-height: 44px; padding: 8px 14px !important; background: none !important; color: var(--color-text-muted) !important; border: 0 !important; font-size: 14px !important; text-decoration: underline; text-underline-offset: 4px; }\n#app .room-waiting .room-waiting__dock { gap: 4px; padding-bottom: 8px; }\n</style>`;\n"
+        ]
+      ]
+    },
+    "locale/kr/config.json": {
+      "before": "95575676f7c79b293f378030c9d1888543198d1c2c0121f1aa81f8eea010a0b8",
+      "after": "e295b515b2e63bfd68866acc6f4d496a3609cd391e6938b564080fc0aa547b98",
+      "reverse": [
+        [
+          "    \"v2FocusTalk\": true,\n    \"v2CoworkerTalk\": true,\n    \"v2LoverTalk\": true,\n    \"v2CoupleStart\": true,\n    \"v2ClassTalk\": true,\n    \"v2ProjectTalk\": true,\n    \"v2SchoolmateTalk\": true,\n    \"v2Keep\": true,\n    \"v2SameQuestion\": true,\n    \"v2Sound\": true,\n    \"v2GroupParts\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": true,\n    \"v2PlayClose\": true,\n    \"v2TodayExtras\": true,\n    \"v2SeasonTool\": true,\n    \"v2Revisit\": true,\n",
+          "    \"v2FocusTalk\": true,\n    \"v2LoverTalk\": false,\n    \"v2CoupleStart\": true,\n    \"v2GroupPair\": false,\n    \"v2Play\": false,\n    \"v2Revisit\": true,\n"
+        ]
+      ]
+    },
+    "web/play/screens/bomb.js": {
+      "before": "6ed64733b589e6a0ed78c55cbc38f55ec5647e0be78a6b51e1681ef1c1e1ccde",
+      "after": "e8c225fcb77a82c3bbfdbfd00c8aab5504af282fd8af4e6880edaea138c1a183",
+      "reverse": [
+        [
+          "import { focusIfLost } from './hold.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { focusIfLost } from './hold.js';\n\n"
+        ],
+        [
+          "  const name = index => players[index].name;\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n",
+          "  const name = index => players[index].name;\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close, muted = startMuted;\n  if (muted) effects.setMuted(true);\n"
+        ],
+        [
+          "  let resume = null, penalty = '', over = false;\n  /* The switch was used on a paused game: its page may no longer fit, but the game is still this one. */\n  let dropped = false;\n\n",
+          "  let resume = null, penalty = '', over = false;\n\n"
+        ],
+        [
+          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    show(t('title'), {\n",
+          "  function showStart() {\n    show(t('title'), {\n"
+        ],
+        [
+          "        add(body, art, head(t('start.head')));\n        const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => {\n          if (closeOn && !canClose()) return showStart(); // opted out since this page was drawn\n          effects.unlock?.(); resume();\n        }) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; again?.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "        add(body, art, head(t('start.head')));\n        if (canClose) {\n          const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(again ? [again] : []), sound);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('start', { name: name(seats[0]) }), light),\n          ...(parts && resume ? [button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); })] : []), sound);\n      },\n"
+        ],
+        [
+          "  function nextQuestion() {\n    const withClose = closeOn && canClose();\n    let draw = draws.get(withClose);\n    if (!draw) {\n      const source = withClose ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(withClose, draw);\n    }\n",
+          "  function nextQuestion() {\n    let draw = draws.get(closeOn);\n    if (!draw) {\n      const source = closeOn ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;\n      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });\n      draws.set(closeOn, draw);\n    }\n"
+        ],
+        [
+          "    draw.mark(item);\n    question = item.text.replace(/\\.$/, ''); // frame 22: a question has no full stop\n  }\n",
+          "    draw.mark(item);\n    question = item.text;\n  }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "web/play/screens/ideal-type.js": {
+      "before": "197b7fcf6ea227366a8ec297fc157c835170b35605cf66228d8544ba35f327d4",
+      "after": "b49619eaf1e747ad1736b7d1d5cf480ca019787d48c621f9bf07c6821d24683f",
+      "reverse": [
+        [
+          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { keepAwake } from './awake.js';\n\n"
+        ],
+        [
+          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  // Asked each time: a paused game must not bring close content back after an opt-out.\n  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();\n  let closeOn = canClose() && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n",
+          "  const faceName = index => FACE_NAMES[index % FACE_NAMES.length];\n  const canClose = flags.v2PlayClose === true && !!closePack;\n  let closeOn = canClose && close;\n  let state = null, draws = {}, pictures = {}, redrawn = false, pending = null;\n"
+        ],
+        [
+          "  let resume = null, over = false;\n  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */\n  let dropped = false;\n  /** Back to the start page, which then offers this same screen again. */\n",
+          "  let resume = null, over = false;\n  /** Back to the start page, which then offers this same screen again. */\n"
+        ],
+        [
+          "  function showStart() {\n    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }\n    const again = resume;\n",
+          "  function showStart() {\n    const again = resume;\n"
+        ],
+        [
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        // Opted out since this page was drawn: showStart drops the paused game.\n        const resumer = again ? button(screen, 'quiet', part('resume'), () => (closeOn && !canClose() ? showStart() : again())) : null;\n        if (canClose()) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => {\n            closeOn = !closeOn;\n            paintToggle();\n            if (resume) { resume = null; dropped = true; resumer.remove(); }\n          });\n          const paintToggle = () => {\n",
+          "        add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));\n        if (canClose) {\n          const row = drawn('div', 'spicy', spicyArt());\n          const knob = el('span');\n          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });\n          const paintToggle = () => {\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(resumer ? [resumer] : []), how);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
+        ],
+        [
+          "        const kinds = el('div', 'kinds');\n        /* Frame 61 shows no chip for the close-friend cards. */\n        for (const category of state.categories.filter(c => c !== 'close')) {\n          add(kinds,add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n",
+          "        const kinds = el('div', 'kinds');\n        for (const category of state.categories) {\n          add(kinds, add(drawn('span', '', kindArt(category)), el('span', '', t(`kind.${category}`))));\n        }\n"
+        ],
+        [
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; dropped = false; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if ((!resume && !dropped) || over) return false;\n    showStart();\n",
+          "  /* From outside and from \"once more\" it is a new game. */\n  function fresh() { resume = null; showStart(); }\n  /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */\n  function reopen() {\n    if (!resume || over) return false;\n    showStart();\n"
+        ]
+      ]
+    },
+    "web/play/screens/mind.js": {
+      "before": "2e9c35a95bfd8e9517485d81aba99b9ef8c44d25221251c3d790c698e17e263a",
+      "after": "ecd49129ac4f728965779efd55dc02beb176cdd58e8381bd1a3a4c5b6c26849d",
+      "reverse": [
+        [
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { equal, icon, party, spotlight } from '../art/mind.js';\nimport { answerPictures } from './mind-picks.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n",
+          "import { face, prop, endArt, FACE_NAMES } from '../art/base.js';\nimport { answers, equal, icon, party, spotlight } from '../art/mind.js';\nimport { endsInConsonant, lobbyText } from './lobby.js';\n"
+        ],
+        [
+          "import { keepAwake } from './awake.js';\nimport { isSpicyOptedOut } from '../../settingsStore.js';\n\n",
+          "import { keepAwake } from './awake.js';\n\n"
+        ],
+        [
+          "  const name = seat => players[seat].name;\n  let buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);\n  /* Asked each time: a paused game dealt with close questions is dropped after an opt-out. */\n  const dropClose = () => {\n    if (!buckets.close || !isSpicyOptedOut()) return false;\n    buckets = bucketsOf(pack, null, flags);\n    resume = null;\n    return true;\n  };\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n",
+          "  const name = seat => players[seat].name;\n  const buckets = bucketsOf(pack, close, flags);\n  const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);\n"
+        ],
+        [
+          "  function showStart() {\n    dropClose();\n    const again = resume;\n",
+          "  function showStart() {\n    const again = resume;\n"
+        ],
+        [
+          "        add(foot, button(screen, 'btn', t('start.button'), start),\n          ...(again ? [button(screen, 'quiet', part('resume'), () => (dropClose() ? showStart() : again()))] : []), how);\n      },\n",
+          "        add(foot, button(screen, 'btn', t('start.button'), start),\n          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);\n      },\n"
+        ],
+        [
+          "    go.disabled = true;\n    const pictures = answerPictures(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n",
+          "    go.disabled = true;\n    const pictures = answers(question.kind, question.id);\n    const tiles = item(question).options.map((text, i) => {\n"
+        ],
+        [
+          "        }));\n        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7\n      },\n",
+          "        }));\n      },\n"
+        ],
+        [
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        // frame 152: the picture of the answer, large; a question without pictures keeps the face\n        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];\n        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),\n          head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n",
+          "        const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\\.$/, '') });\n        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));\n        add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));\n"
+        ]
+      ]
+    },
+    "web/screens/v2-group-talk.js": {
+      "before": "2b0f32ae580a35139bb0f230d43b6d8b6ba363782d4bed354043020c24105ae3",
+      "after": "52856fda95f07d3d3258eb6e337559deb19d94589cd54d34aecf8a8a9444185b",
+      "reverse": [
+        [
+          "import { flag } from '../flags.js';\nimport { SOUND_HZ, effect, unlockSound } from '../sound.js';\nimport { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';\n",
+          "import { flag } from '../flags.js';\nimport { pairDice, pairTopic, closingKey, pairPackReady } from '../groupPair.js';\n"
+        ],
+        [
+          "    rolled += 1;\n    // The face shows at once, so the die has stopped now.\n    unlockSound(); effect(SOUND_HZ.die);\n    if (rolled === 2) go('topic'); else paint(true);\n",
+          "    rolled += 1;\n    if (rolled === 2) go('topic'); else paint(true);\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
+      "after": "f6e84a713cc5f2267fcb3bf53d2c3d546e2d537b46c8d813b81d32bf695d5650",
+      "reverse": [
+        [
+          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
+          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+        ],
+        [
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
+        ],
+        [
+          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
+          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
+        ],
+        [
+          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
+          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
+        ],
+        [
+          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
+          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
+        ]
+      ]
+    },
+    "web/ui/charts.js": {
+      "before": "2aff2b5c8f074e8c2f68c270deedbf0b7862e0aef1d035c5277e033898c84d7c",
+      "after": "dd488e5ee0baed1fef2c233f842d0f4fc084eacdf613e628e2daa68b0cd8ef12",
+      "reverse": [
+        [
+          "\n/** SVG for the cell charts (mock 2, 3, 5): the cells run over the whole card, height and letters stay. */\nfunction cellSvg(h, ariaLabel, body) {\n",
+          "\n/** SVG for the cell charts (mock 2, 3, 5): on a narrow screen the cells get narrower, height and letters stay. */\nfunction cellSvg(h, ariaLabel, body) {\n"
+        ],
+        [
+          "    .replace(` viewBox=\"0 0 286 ${h}\"`, '')\n    .replace('class=\"lumi-chart\"', `class=\"lumi-chart\" style=\"display:block;width:100%;height:${h}px;margin:0 auto;overflow:visible;\"`);\n}\n",
+          "    .replace(` viewBox=\"0 0 286 ${h}\"`, '')\n    .replace('class=\"lumi-chart\"', `class=\"lumi-chart\" style=\"display:block;width:100%;max-width:286px;height:${h}px;margin:0 auto;overflow:visible;\"`);\n}\n"
+        ]
+      ]
+    },
+    "web/ui/charts.test.js": {
+      "before": "68bd4a6abab2fddb9b010a26d5baf8151efaf2fc81e9048150bcdaad615855f7",
+      "after": "472f3e48b143e6e020290c891a8b8e245111cf413a8c860bfbaf26eb7ff4b1f6",
+      "reverse": [
+        [
+          "function assertFixedHeight(svg, h) {\n  assert.ok(svg.includes(`width=\"286\" height=\"${h}\"`) && svg.includes(`width:100%;height:${h}px;`));\n  assert.doesNotMatch(svg, /max-width|viewBox/); // approved charts page: the cells run over the whole card\n}\n",
+          "function assertFixedHeight(svg, h) {\n  assert.ok(svg.includes(`width=\"286\" height=\"${h}\"`) && svg.includes(`width:100%;max-width:286px;height:${h}px;`));\n  assert.doesNotMatch(svg, /viewBox/);\n}\n"
+        ],
+        [
+          "  assertSvgShell(six, 'A');\n  // Approved charts page section 5: these cells sit on the same edges as the text, over the whole card.\n  assert.ok(six.includes('width:100%;height:36px;'));\n  assert.doesNotMatch(six, /max-width|viewBox/);\n  assert.equal(six.match(/<rect/g).length, 6);\n",
+          "  assertSvgShell(six, 'A');\n  assertFixedHeight(six, 36);\n  assert.equal(six.match(/<rect/g).length, 6);\n"
         ]
       ]
     }
