@@ -303,7 +303,8 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
       const color = words.colors.find(item => item.el === picks.color);
       if (!color) return null;
       const seen = word(color);
-      const values = { name: color.name, element: words.elements[color.el], day: words.elements[todayElement] };
+      const values = { name: color.name, topic: j('topic', color.name), object: j('object', color.name),
+        element: words.elements[color.el], day: words.elements[todayElement] };
       return {
         keep: [swatch(color)], keepText: fill(words.keep, values),
         answer: seen.word, sub: picks.mood === 'heavy' ? seen.heavy : seen.light,
@@ -514,8 +515,8 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, alm
       },
       crystal() {
         tiles(words.colors.map(color => ({ ...color, art: swatch(color) })), color => {
-          me(fill(words.me, { name: color.name }));
-          say(fill(words.askMood, { name: color.name, element: words.elements[color.el] }));
+          me(fill(words.me, { name: color.name, subject: j('subject', color.name) }));
+          say(fill(words.askMood, { name: color.name, topic: j('topic', color.name), element: words.elements[color.el] }));
           choices('v2-talk__row', 'btn btn--line', words.moods.map(mood => [mood.name, () => {
             me(mood.me); say(words.fog);
             const shape = toolShape('crystal', 'idle');

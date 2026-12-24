@@ -11,6 +11,7 @@ import { renderV2TodaySteps } from './screens/v2-today-steps.js';
 import { readAction, setScene, _resetMemory } from './actionStore.js';
 import { stampOf } from './selfStamp.js';
 import { shiftDate } from './datePaging.js';
+import { dayElement } from '../engine/element.js';
 
 const pack = JSON.parse(readFileSync(new URL('../content/ko/_talk/p1-tools.json', import.meta.url), 'utf8'));
 const person = { birth: '1990-05-17', hour: 10 };
@@ -400,4 +401,31 @@ test('a tool chosen after the answer and then skipped leaves the earlier answer 
   assert.ok(toolLine, 'the result keeps its tool line');
   const word = toolLine.textContent.match(/「([^」]+)」/)[1];
   assert.ok(answer.includes(word), `${toolLine.textContent} | ${answer}`);
+});
+
+// The five sentences as they read while the particle was fixed in the text. Every colour must keep them.
+const CRYSTAL_COLORS = [['초록', '나무', 'wood'], ['분홍', '불', 'fire'], ['노랑', '흙', 'earth'], ['하양', '금속', 'metal'], ['남색', '물', 'water']];
+const ELEMENT_NAMES = Object.fromEntries(CRYSTAL_COLORS.map(([, element, el]) => [el, element]));
+test('the crystal ball sentences read letter for letter as before for all five colours', async ctx => {
+  for (const [at, [name, element, el]] of CRYSTAL_COLORS.entries()) {
+    for (const same of [true, false]) {
+      await env();
+      let when = '2027-01-04';
+      while (p1ToolFor(when, null) !== 'crystal' || (dayElement(when) === el) !== same) when = shiftDate(when, 1);
+      const root = await open(person, when);
+      tiles(root)[at].click();
+      all(root, 'v2-talk__row')[0].children[0].click();
+      await use(ctx, root);
+      button(root, pack.see).click();
+      const day = ELEMENT_NAMES[dayElement(when)];
+      const lines = talk(root).all(node => node.tag !== 'style').map(node => node._text);
+      for (const line of [
+        `${name}이 마음에 들어요.`,
+        `${name}은 ${element}의 색이에요. 지금 기분은 어느 쪽에 가까운가요?`,
+        same ? `${name}은 ${element}의 색이에요. 오늘은 ${day}의 날이라 고른 색과 잘 맞아요.`
+          : `${name}은 ${element}의 색이고, 오늘은 ${day}의 날이에요. 서로 다르지만 나쁘다는 뜻은 아니에요.`,
+        `${name}을 고르셔서 이 낱말을, 기분을 알려 주셔서 이 말투로 보여 드렸어요.`,
+      ]) assert.ok(lines.some(text => text?.includes(line)), `${el} ${same}: ${line}`);
+    }
+  }
 });
