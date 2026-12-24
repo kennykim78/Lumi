@@ -187,14 +187,14 @@ test('dispose stops the five second timer and takes its listeners off the page',
   assert.equal(s.made.length, 1);
 });
 
-test('reduced motion: the same behaviour, and play.css stops every animation', t => {
+test('reduce-motion setting on: the same behaviour, and play.css has no still version', t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const s = hold({ matchMedia: () => ({ matches: true }) });
   s.cls('quiet').click();
   t.mock.timers.tick(HOLD_OPEN_MS);
   assert.ok(s.closed());
   const css = read('../../../public/assets/play.css');
-  assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.play-root, \.play-root \*[^{]*\{ animation: none !important/);
+  assert.doesNotMatch(css, /prefers-reduced-motion/);
   assert.match(css, /\.play-root \.hold \{[^}]*touch-action: none/);
 });
 
@@ -301,9 +301,12 @@ test('dispose during a spin: nothing is reported', t => {
   assert.deepEqual(s.done, []);
 });
 
-test('reduced motion: the wheel reports at once, and the parts add no animation the rule misses', () => {
+test('reduce-motion setting on: the wheel still spins before it reports, and the parts add no animation the rule misses', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const s = wheel({ matchMedia: () => ({ matches: true }) }, 3);
   s.cls('btn').click();
+  assert.deepEqual(s.done, []);
+  t.mock.timers.tick(SPIN_MS);
   assert.deepEqual(s.done, [3]);
   assert.doesNotMatch(read('../../../public/assets/play.css'), /animation[^;{}]*!important(?<!none !important)/);
 });

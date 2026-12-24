@@ -12,6 +12,7 @@ import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock, FIXED_TIME } from '../tools/harness-clock.mjs';
+import { stillPage } from './stillHarness.js';
 
 const ROOT = new URL('../', import.meta.url);
 const OUT = new URL(process.env.RC40_DESKTOP_OUT || '_workspace/design/RC40/desktop/', ROOT);
@@ -38,6 +39,7 @@ async function launch(t) {
 }
 async function open(browser,{width=1280,height=844,theme='light',lang='ko',path='/public/index.html#/settings',fresh=false,hold=false,motion='reduce',observe=false,bootClock=false}={}) {
   const context = await browser.newContext(fixedContextOptions({viewport:{width,height},colorScheme:theme,serviceWorkers:'block',reducedMotion:motion}));
+  if(motion==='reduce')await stillPage(context); // 'reduce' here means: measure the settled page
   await fixClock(context);
   if(bootClock)await context.clock.install({time:new Date(FIXED_TIME)});
   let release; const held = new Promise(ok=>{release=ok;});

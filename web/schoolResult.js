@@ -231,12 +231,10 @@ ${at} .school-todo { border-color:var(--token-mid-border); background:var(--toke
 ${at} .school-tag { align-self:flex-start; padding:2px 10px; border:1px solid var(--v2-accent-line-active); border-radius:999px; background:var(--color-surface); font-size:13px; font-weight:700; color:var(--v2-accent-ink); }
 ${at} .school-fold summary { display:flex; align-items:center; min-height:44px; font-weight:700; color:var(--color-primary); cursor:pointer; }
 @media (max-width:340px) { ${block('answer')} { column-gap:10px; } }
-@media (prefers-reduced-motion:no-preference) {
   /* As in the mock: the animal and the cookie move, the book and the ladder do not. */
   ${at} .school-zodiac__art { animation:art-rock 2.8s ease-in-out infinite; }
   ${block('page')} .talk-ck { animation:art-rock 4s ease-in-out infinite; }
   ${at} .school-bag__art { transform-origin:50% 100%; animation:art-hop 2.6s ease-in-out infinite; }
   ${at} .school-bag__art circle { transform-box:fill-box; transform-origin:center; animation:art-blink 4.3s linear infinite, art-look 5s ease-in-out infinite; }
-}
 `;
 }

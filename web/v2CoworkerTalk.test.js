@@ -12,6 +12,7 @@ import { mountCoworkerTalk } from './screens/v2-coworker-talk.js';
 import { TIES, AUTO_TIE, coworkerPackReady, chartLines, pairFacts } from './coworkerTalk.js';
 import { judgeCouple } from './screens/v2-couple-steps.js';
 import { resultBasis } from './resultBasis.js';
+import { PAIR_STYLES } from './ui/companyResultParts.js';
 
 class Node extends FakeNode {
   constructor(tag) { super(tag); this.value = ''; }
@@ -39,11 +40,13 @@ async function env(locale = 'ko') {
   installEnv();
   document.createElement = tag => new Node(tag);
   document.createElementNS = (_, tag) => new Node(tag);
-  globalThis.matchMedia = () => ({ matches: true });
+  delete globalThis.matchMedia; // no browser motion here: the screen takes its immediate path
   _resetMemory();
   await initI18n(locale);
 }
 const mount = pairId => mountCoworkerTalk({ body: new Node('div'), person, when, pairId, pack, frame });
+// 12/24: the knot always draws for 600ms before the tie is kept.
+const tied = () => new Promise(done => setTimeout(done, 650));
 
 test('the pack is complete and a missing line is noticed', () => {
   assert.equal(coworkerPackReady(pack), true);
@@ -67,7 +70,7 @@ test('two questions, a knot on each thread, then the tie stays and there is no r
   press(root, 'mine-talk');
   assert.ok(words(root).includes(pack['tool.next']));
   press(root, 'yours-time');
-  await Promise.resolve();
+  await tied();
   assert.equal(saved().pick, 'talk-time');
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes('내 실의 「말」 매듭과 상대 실의 「시간」 매듭을 이었어요.'));
@@ -81,7 +84,7 @@ test('two questions, a knot on each thread, then the tie stays and there is no r
 test('"tie it for me" ties the drawn pair, kept for that pair only', async () => {
   await env(); const root = mount('a|b');
   press(root, 'junior', 'ok', 'toolSkip');
-  await Promise.resolve();
+  await tied();
   assert.equal(saved('a|b').pick, AUTO_TIE);
   assert.equal(act(root, 'meaning'), undefined, 'no result without the pair judgment');
   assert.equal(saved('c|d'), undefined);
@@ -95,7 +98,7 @@ const openResult = async (date, rel, tie = [], them = '준호') => {
   const root = mountCoworkerTalk({ body: new Node('div'), person, when: date, pairId: 'a|b', paired,
     labels: { me: '나', them }, pack: full, frame });
   press(root, rel, 'ok', ...(tie.length ? tie : ['toolSkip']));
-  await Promise.resolve();
+  await tied();
   press(root, 'meaning');
   const card = walk(root).find(node => node.getAttribute('data-talk-result') === 'work');
   const charts = walk(card).map(node => node.getAttribute('data-chart')).filter(Boolean);
@@ -107,6 +110,12 @@ const openResult = async (date, rel, tie = [], them = '준호') => {
 
 const dates = count => Array.from({ length: count }, (_, i) => new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10));
 const line = (key, vars = {}) => Object.entries(vars).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), pack[key]);
+
+// The tone buttons of 협업 and 회사 사람 change the last line only (APPROVED_DESIGNS 12/24 09:27 item 3),
+// so the company style sheet must not hide it.
+test('the last line of a company result is not hidden', () => {
+  assert.doesNotMatch(PAIR_STYLES, /talk__last[^{}]*\{[^}]*display:\s*none/);
+});
 
 test('an elements day with the drawn knots gives the whole drawn result', async () => {
   assert.equal(resultBasis('2026-12-26', 'friend'), 'elements');

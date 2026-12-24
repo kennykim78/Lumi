@@ -4,6 +4,7 @@ import { browserTodayDriver, walkTodayCards } from '../tools/_today-walk.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import { stillPage } from './stillHarness.js';
 import { chromium } from 'playwright';
 const ROOT = new URL('../', import.meta.url);
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.woff2':'font/woff2' };
@@ -29,7 +30,8 @@ export async function ready(page, at=1) {
   await page.waitForFunction(()=>!!document.querySelector('link[data-v2-style="v2-today.css"]')?.sheet);
 }
 export async function openToday(browser, sample, width=390, lang='ko') {
-  const context=await browser.newContext({viewport:{width,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',reducedMotion:'reduce',serviceWorkers:'block'});
+  const context=await browser.newContext({viewport:{width,height:844},locale:'ko-KR',timezoneId:'Asia/Seoul',serviceWorkers:'block'});
+  await stillPage(context);
   await context.clock.setFixedTime(new Date(`${sample.when}T09:00:00+09:00`));
   await context.addInitScript(({sample,lang})=>{
     localStorage.setItem('lumi:flagOverrides', JSON.stringify({ ...JSON.parse(localStorage.getItem('lumi:flagOverrides') || '{}'), v2EntryScreens: false }));

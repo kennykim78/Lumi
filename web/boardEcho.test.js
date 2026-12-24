@@ -194,7 +194,7 @@ test('E9 ★꺼짐(queue 키 없음): Echo 노드 0 · 타이머 0', () => {
   assert.equal(s.tasks.length, 0);
 });
 
-test('E10 ★CSS: 14px 뮤트 한 줄 · 400ms 페이드인 · reduced 면 페이드 0 · 인라인 hex 0 · 쓰는 var 는 전부 선언', () => {
+test('E10 ★CSS: 14px 뮤트 한 줄 · 400ms 페이드인 · 동작 줄이기 분기 0(12/24) · 인라인 hex 0 · 쓰는 var 는 전부 선언', () => {
   const css = read('public/assets/base.css');
   const a = css.indexOf('/* R4-14c 에코 시작 */'); const b = css.indexOf('/* R4-14c 에코 끝 */');
   assert.ok(a >= 0 && b > a, '표지 없음');
@@ -202,7 +202,7 @@ test('E10 ★CSS: 14px 뮤트 한 줄 · 400ms 페이드인 · reduced 면 페�
   assert.match(blk, /\.board-echo\b[^{]*\{[^}]*animation:\s*board-echo-in 400ms/);
   assert.match(blk, /\.board-echo__text\s*\{[^}]*font-size:\s*var\(--type-label-size\)/);
   assert.match(blk, /\.board-echo__text\s*\{[^}]*color:\s*var\(--color-text-soft\)/);
-  assert.match(blk, /prefers-reduced-motion:\s*reduce[\s\S]*\.board-echo[^{]*\{[^}]*animation:\s*none/);
+  assert.doesNotMatch(blk, /prefers-reduced-motion/);
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(blk), false);
   assert.match(blk, /\.board-echo\[hidden\]\s*\{\s*display:\s*none/);
   const tok = read('public/assets/tokens.css') + css;

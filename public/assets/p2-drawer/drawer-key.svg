@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <g transform="translate(0 -4) rotate(-22 60 60)">
+    <rect x="80" y="61" width="10" height="17" rx="4" fill="#F0C75E"/>
+    <path d="M 86 67 H 90 V 74 A 4 4 0 0 1 86 78 H 85 C 85.6 77.2, 86 75.7, 86 74 Z" fill="#C9A14B"/>
+    <rect x="95" y="61" width="10" height="22" rx="4" fill="#F0C75E"/>
+    <path d="M 101 67 H 105 V 79 A 4 4 0 0 1 101 83 H 100 C 100.6 82.2, 101 80.7, 101 79 Z" fill="#C9A14B"/>
+    <rect x="49" y="53" width="62" height="14" rx="7" fill="#F0C75E"/>
+    <path d="M 49.5 57.5 A 7 7 0 0 1 56 53 H 104 A 7 7 0 0 1 110.5 57.5 Z" fill="#F7DB8E"/>
+    <path d="M 49.5 62.5 H 110.5 A 7 7 0 0 1 104 67 H 56 A 7 7 0 0 1 49.5 62.5 Z" fill="#C9A14B"/>
+    <path fill="#F0C75E" fill-rule="evenodd" d="M 31 37 A 23 23 0 1 0 31 83 A 23 23 0 1 0 31 37 Z M 31 49.5 A 10.5 10.5 0 1 0 31 70.5 A 10.5 10.5 0 1 0 31 49.5 Z"/>
+    <path d="M 53.2 66.0 A 23 23 0 0 1 12.2 73.2 L 16.7 70.0 A 17.5 17.5 0 0 0 47.9 64.5 Z" fill="#C9A14B"/>
+    <path d="M 10.2 50.3 A 23 23 0 0 1 47.3 43.7 L 43.4 47.6 A 17.5 17.5 0 0 0 15.1 52.6 Z" fill="#F7DB8E"/>
+  </g>
+</svg>

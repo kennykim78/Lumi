@@ -75,13 +75,19 @@ test('F2 ★playFlip: 긴장 → 뒤집힘 → 환호 → 끝 · 지연 600 / 40
   assert.equal(byClass(el, 'board-flip__dot').length, 0, '끝난 뒤 색종이가 남았다');
 });
 
-test('F3 ★reduced-motion: 박자 타이밍 유지 · 색종이 0', () => {
-  const s = scheduler();
-  const el = mkEl();
-  F.playFlip(el, { schedule: s.schedule, cancel: s.cancel, reduced: true });
-  do { assert.equal(byClass(el, 'board-flip__confetti').length, 0); } while (s.runNext());
-  assert.deepEqual(s.tasks.map((x) => x.ms), [600, 400, 500]);
-  assert.equal(el.dataset.flip, undefined);
+test('F3 ★12/24 Kenny 결정: 동작 줄이기 설정이 켜져 있어도 박자 · 색종이가 그대로', () => {
+  const had = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: true });
+  try {
+    const s = scheduler();
+    const el = mkEl();
+    F.playFlip(el, { schedule: s.schedule, cancel: s.cancel });
+    s.runNext(); s.runNext();
+    assert.equal(byClass(el, 'board-flip__confetti').length, 1);
+    s.runNext();
+    assert.deepEqual(s.tasks.map((x) => x.ms), [600, 400, 500]);
+    assert.equal(el.dataset.flip, undefined);
+  } finally { globalThis.matchMedia = had; }
 });
 
 test('F4 ★cancel: 도중에 끊으면 남은 박자가 안 돈다 · 흔적 0', () => {
@@ -143,8 +149,7 @@ test('F8 ★CSS: 반입본 값 그대로(scale 1.06 · rotateY 62deg · 180ms) �
   // LB: 1.06 · 62deg · 180ms 는 토큰 경유 — 값은 boardQueueTokens.test.js 가 컴프 원문과 대조한다.
   assert.match(blk, /scale\(var\(--board-flip-scale\)\)/);
   assert.match(blk, /rotateY\(var\(--board-flip-turn\)\)/);
-  assert.match(blk, /prefers-reduced-motion:\s*reduce/);
-  assert.match(blk, /var\(--board-flip-fade\)/);
+  assert.doesNotMatch(blk, /prefers-reduced-motion/);
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(blk), false, '새 블록에 hex 가 있다');
   assert.match(blk, /\.board-flip__confetti[^{]*\{[^}]*pointer-events:\s*none/);
   assert.equal((blk.match(/\.board-flip__dot:nth-child\(\d\)/g) || []).length, 3, '색종이 자리 3(컴프 그림 좌표 3 개 — 4~6 은 컴프에 없다)');

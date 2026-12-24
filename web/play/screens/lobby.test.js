@@ -234,7 +234,7 @@ test('no words in the screen module; every motion class of the art has a rule', 
   for (const name of ['mv', 'eye', 'hop', 'beat', 'rock', 'spin', 'turn', 'wig', 'flick', 'spark', 'look']) {
     assert.match(css, new RegExp(`\\.play-root \\.${name}\\s*\\{[^}]*animation:`), name);
   }
-  assert.match(css, /prefers-reduced-motion: reduce\)\s*\{[^}]*animation: none !important/);
+  assert.doesNotMatch(css, /prefers-reduced-motion/);
 });
 
 test('nine or more: who plays is tapped in seat order for each game; eight or fewer stay as they were', () => {

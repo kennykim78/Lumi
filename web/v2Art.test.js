@@ -173,12 +173,17 @@ test('A10 actual couple roll handler delays existing result, saves once, and res
   const restored=new Node('div');renderSteps(restored,rows,{me:'Me',them:'Them'},()=>{},()=>({me:'m',them:'t'}),{rolled:true,save:()=>saves++});
   assert.equal(restored.querySelector('.v2-couple__card').hidden,false);assert.equal(saves,1);
 });
-test('A11 reduced-motion uses only 140ms opacity for every action',async ctx=>{
-  enable();globalThis.matchMedia=()=>({matches:true});ctx.mock.timers.enable({apis:['setTimeout']});
+test('A11 12/24 Kenny 결정: every action moves the same with the reduce-motion setting on',async ctx=>{
+  enable();ctx.mock.timers.enable({apis:['setTimeout']});
   for(const kind of ['dice','stamp','drawer','pendulum','crystal','almanac','pick','fade']){
-    const el=new Node('span');const promise=playArt(el,kind,{open:true,duration:1200});
-    assert.deepEqual(el.calls[0].frames,[{opacity:0},{opacity:1}],kind);assert.equal(el.calls[0].options.duration,140);
-    ctx.mock.timers.tick(140);await promise;
+    const runs=[];
+    for(const setting of [false,true]){
+      globalThis.matchMedia=()=>({matches:setting});
+      const el=new Node('span');const promise=playArt(el,kind,{open:true,duration:1200});
+      ctx.mock.timers.tick(5000);await promise;
+      runs.push(el.calls.map(call=>({frames:call.frames,options:call.options})));
+    }
+    assert.deepEqual(runs[1],runs[0],kind);
   }
 });
 test('A12 seal remains immediate and one-shot while stamp is purely visual',async ctx=>{
@@ -239,7 +244,7 @@ test('A16 real today tool handlers: all four results match legacy, lock, and kee
         const tree=await mount(sample,true),act=tree.querySelector('.v2-step__act'),result=tree.querySelector('.v2-step__reaction');
         act.click();act.click();assert.equal(act.disabled,true);assert.equal(result.hidden,true);
         await flush();
-        const duration=sample.instrument==='dice'?1000:short?140:sample.instrument==='almanac'?400:600;
+        const duration=sample.instrument==='dice'?1000:sample.instrument==='almanac'?400:600;
         ctx.mock.timers.tick(duration-1);await flush();assert.equal(result.hidden,true);
         ctx.mock.timers.tick(1);await flush();assert.equal(result.hidden,false);assert.equal(result.textContent,expected);
         if(sample.instrument==='dice'){
@@ -261,10 +266,10 @@ test('A17 couple understanding keeps the full 1200ms dwell in both motion settin
     ctx.mock.timers.tick(1);await flush();assert.equal(scene.getAttribute('data-reveal'),'done');assert.equal(saves,1);
   }
 });
-test('A18 reduced drawer retains the approved open placement; actual button is its front',()=>{
+test('A18 the drawer keeps the approved open placement and has no still version; actual button is its front',()=>{
   enable();const html=workEntryHtml({drawers:[{key:'present',doText:'Do',avoidText:'Avoid'}]});
   assert.ok(html.includes('class="v2-art-drawer-front" data-role="face"'));
-  const css=read('public/assets/v2-art.css'),reduce=css.slice(css.indexOf('@media(prefers-reduced-motion:reduce)'));
+  const css=read('public/assets/v2-art.css');
   assert.ok(css.includes('.v2-art-drawer-open .v2-art-drawer-note{opacity:1;transform:translateY(-35px)}'));
-  assert.ok(!reduce.includes('.v2-art-drawer-note{transform:none}'));
+  assert.ok(!css.includes('prefers-reduced-motion'));
 });

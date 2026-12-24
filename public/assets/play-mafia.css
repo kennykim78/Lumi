@@ -102,6 +102,3 @@
 @keyframes play-mafia-peekup { 0%, 40%, 100% { transform: none; } 50%, 62% { transform: translateY(74px); } 74% { transform: translateY(30px) rotate(-7deg); } 86% { transform: translateY(-4px) rotate(3deg); } }
 
 /* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
-@media (prefers-reduced-motion: reduce) {
-  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
-}

@@ -159,6 +159,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
   const air = 'Drawn in approved-mocks 2200_charts.html; APPROVED_DESIGNS frozen mock';
   const page1 = 'approved-mocks 2026-12-24-1130_page1-decide-focus.html as written; APPROVED_DESIGNS page 1';
   // 12/24 page 2 (협업, 회사 사람), approved as written.
+  const p1Source = 'Approved page approved-mocks/2026-12-24-p1-today-tools.html';
   const page2Source = 'Approved page approved-mocks/2026-12-24-1130_page2-collab-coworker.html; APPROVED_DESIGNS 12/24 ~11:30/11:43';
   const page2 = [
     ['coworker-talk.json', 'metaphor', [
@@ -206,6 +207,7 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['work-days.json', '/day.week.one', 'length', page1],
     ['work-days.json', '/day.week.many', 'length', page1],
     ['today-talk.json', '/chart.week.say', 'length', drawn],
+    ['today-talk.json', '/chart.week.say.care', 'length', 'Drawn in approved-mocks 0040_result-company.html, 0040_result-school.html; read first when the to-do tag says so (2026-12-24-todo-tags.html)'],
     ['coworker-talk.json', '/question.rel', 'metaphor', stage6],
     ['decide-talk.json', '/chart.week.say', 'length', week],
     ['focus-talk.json', '/chart.week.say', 'length', week],
@@ -232,11 +234,16 @@ test('the copy check excuses only the recorded sentences, the three plan sentenc
     ['coworker-talk.json', '/result.big', 'metaphor', 'Drawn in approved-mocks 0040_result-company.html; APPROVED_DESIGNS frozen mock'],
     ['friend-result.json', '/star.air', 'metaphor', air],
     ['today-talk.json', '/chart.star.air', 'metaphor', air],
+    ['today-talk.json', '/auto.done', 'length', 'Kenny 12/24 ~14:30 approved the 17 today lines as written; APPROVED_DESIGNS, yeonalanec/REPORT section 12/24 15:1x'],
     ['schoolmate-talk.json', '/result.methodMore', 'length', 'Drawn in approved-mocks/2026-12-24-0040_result-school.html; Kenny 12/24 09:27 item 1'],
     ...page2.flatMap(([file, rule, keys]) => keys.map(key => [file, key, rule, page2Source])),
     ...page3.flatMap(([rule, keys]) => keys.map(key => ['lover-talk.json', key, rule, page3Source])),
     ['keep.json', '/send.message', 'ending', keepLine],
     ['keep.json', '/send.notCard', 'metaphor', keepShown],
+    // 12/24 P1 day tools, approved as written (17:55).
+    ['p1-tools.json', '/pendulum/why', 'length', p1Source],
+    ...['/crystal/colors/0/words/1/light', '/crystal/colors/0/words/1/heavy', '/wheel/spins/15/todo']
+      .map(key => ['p1-tools.json', key, 'metaphor', `${p1Source}; a real window, not a figure`]),
   ].sort(byRow));
   for (const e of exceptions) {
     assert.equal(excused(exceptions, e.file, e.key, e.rule, e.text), true);

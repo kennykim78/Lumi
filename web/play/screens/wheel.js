@@ -53,8 +53,7 @@ export function showWheel({ shell, pack, title, tag = null, heading, text, icons
         const middle = (pick + 0.5) * 360 / icons.length;
         art.className = 'art wheel wheel--spin';
         art.setAttribute('style', `--turn:${Math.round(TURNS * 360 + 360 - middle)}deg`);
-        if (shell.reducedMotion) onDone(pick);
-        else screen.later(() => onDone(pick), SPIN_MS);
+        screen.later(() => onDone(pick), SPIN_MS);
       });
       foot.appendChild(button);
     },

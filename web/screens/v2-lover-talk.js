@@ -45,10 +45,8 @@ const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direc
 .talk-lover__pair img { max-width:132px; height:auto; margin:0 auto; }
 @keyframes talk-flip { from { transform:perspective(700px) rotateY(-90deg); } }
 @keyframes talk-deal { from { opacity:0; transform:translateY(-16px); } }
-@media (prefers-reduced-motion:no-preference) {
   .talk-lover__slot[data-open="true"] img { animation:talk-flip 420ms ease-out both; }
   .talk-lover__slot[data-placed="true"] .v2-step__back { animation:talk-deal 320ms ease-out both; }
-}
 .talk-lover-res { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 10px; border:1px solid var(--color-border); border-radius:24px; background:var(--color-surface); box-shadow:0 6px 18px color-mix(in srgb, var(--color-text) 6%, transparent); }
 .talk-lover-res__chosen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; justify-items:center; text-align:center; font-size:13px; line-height:1.4; }
 .talk .talk-lover-res__chosen p { line-height:1.4; }
@@ -69,6 +67,7 @@ const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direc
 .talk-lover-res__scene p { font-size:13px; color:var(--color-text-muted); }
 .talk .talk-lover-res__scene h3 { font-size:20px; font-weight:700; line-height:1.45; }
 .talk .talk-lover-res__soft { padding:10px 12px; border-radius:14px; background:var(--color-bg); font-size:14px; color:var(--color-text-muted); }
+.talk .talk-lover-res__help { padding:12px 14px; border:1px solid var(--color-border-strong); border-radius:16px; background:var(--color-surface); font-size:15px; color:var(--color-text); }
 .talk-lover-res__sec { display:flex; flex-direction:column; gap:8px; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); font-size:15px; }
 .talk .talk-lover-res__sec h3 { font-size:15px; font-weight:700; line-height:1.5; }
 .talk-lover-res__sec[data-lav] { background:var(--situation-bored); }
@@ -98,7 +97,7 @@ const STYLES = `${ART_ROCK}${CHART_STYLES}.talk-lover { display:flex; flex-direc
 .talk .talk-lover-res [data-talk-action="again"] { font-size:16px; }
 .talk .talk-lover-res__sec .btn--primary { font-weight:700; }
 .talk-lover-res .v2-relationship-result__person > .t-label { font-size:14px; font-weight:400; }
-@media (prefers-reduced-motion:no-preference) { .talk-lover-res__chosen img, .talk-lover-res__mean img, .talk-lover-res .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; } }
+.talk-lover-res__chosen img, .talk-lover-res__mean img, .talk-lover-res .v2-relationship-result__zodiac { animation:art-rock 4s ease-in-out infinite; }
 .talk .talk-lover-res__fixed { text-align:center; }
 /* The page's side gutter is 14px (10px when narrow); the app screen's is 24px. */
 .talk-lover-res { margin-inline:-10px; }
@@ -323,7 +322,7 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
       return raw.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(all, name) ? String(all[name]) : match);
     };
     const sections = pairCharts({ say: words, paired, labels, basis, when, withNeed: basis === 'elements', needBoth: true,
-      starCellsDay: turn === 1, cutNames: true, namesNameless: false });
+      starCellsDay: turn === 1, cutNames: true, namesNameless: false, wheelLabel: 16 });
     const under = (kind, lines) => {
       const node = sections.find(section => section.getAttribute('data-chart') === kind);
       node?.append(...lines.filter(Boolean).map(line => text(line)));
@@ -437,6 +436,8 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
 
     return animateCharts(styled(el('talk-lover-res', [
       chosen, ...toneRows, scene, rest ? text(rest, 'talk-lover-res__soft') : null,
+      // Quarrel result only (APPROVED_DESIGNS 12/24, counselling phone lines). Plain text, no link.
+      answers.want === 'quarrel' ? text(copy('help.quarrel'), 'talk-lover-res__help') : null,
       ...charts, pair, why, todo, fold, last, text(copy('fixed'), 'talk-lover-res__note talk-lover-res__fixed'), again,
     ])));
   }

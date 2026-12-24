@@ -1,6 +1,5 @@
 // Approved motion: _workspace/design_1215b/motion.html. Loaded only by the v2Art gate.
 const fade = [{opacity:0},{opacity:1}];
-const reduced = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 export async function moveArt(element, frames, duration, delay = 0) {
   let animation;
   let timer;
@@ -14,8 +13,6 @@ export async function moveArt(element, frames, duration, delay = 0) {
   finally { clearTimeout(timer); try { animation?.cancel(); } catch { /* Optional visual effect. */ } }
 }
 export async function playArt(target, kind, options = {}) {
-  const short = reduced();
-  if (short) { await moveArt(target,kind === 'fadeOut' ? [...fade].reverse() : fade,140); return; }
   if (kind === 'dice') {
     const pips = [...target.querySelectorAll('.v2-art-pip')];
     const patterns = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};

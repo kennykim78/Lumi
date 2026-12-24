@@ -28,7 +28,7 @@ export function loadCoworkerTalkPack() {
 
 // The knots lift a little (base.css tool-lift), so the targets hardly move. Once mine is pressed only theirs lift; all stand still once tied.
 const STYLES = `${ART_ROCK}
-@media (prefers-reduced-motion:no-preference) { [data-talk-play="coworker"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
+[data-talk-play="coworker"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
 .v2-steps.v2-steps--couple:has([data-talk-play="coworker"]) { background-image:linear-gradient(180deg, var(--situation-work), transparent 200px), none; }
 [data-talk-play="coworker"] output { display:block; min-height:24px; text-align:center; font-weight:600; }
 .talk-thread { display:flex; flex-direction:column; gap:16px; min-width:0; }
@@ -56,7 +56,6 @@ const STYLES = `${ART_ROCK}
 `;
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 function shape(tag, attrs) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -141,7 +140,7 @@ export function mountCoworkerTalk({ body, person = {}, when, pairId = null, pair
       skip.remove();
       const [solid, dashed] = line(curve(...ends(from, to)));
       board.draw(solid, dashed);
-      if (!calm()) {
+      {
         const length = solid.getTotalLength?.();
         if (length) solid.animate?.([{ strokeDasharray: length, strokeDashoffset: length }, { strokeDasharray: length, strokeDashoffset: 0 }], { duration: 560, easing: 'ease-out' });
         dashed.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500, fill: 'backwards' });

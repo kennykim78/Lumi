@@ -217,7 +217,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
     let draw = draws.get(closeOn);
     if (!draw) {
       const source = closeOn ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;
-      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, reducedMotion: shell.reducedMotion, freshFirst: true });
+      draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });
       draws.set(closeOn, draw);
     }
     const [item] = draw.pick(1);

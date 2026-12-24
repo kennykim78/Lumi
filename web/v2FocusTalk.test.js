@@ -71,9 +71,10 @@ test('two questions, a size, the turn, then the glass stays with the meaning but
   for (const node of [root, mount()]) {
     assert.ok(words(node).includes('25분 동안 할 일을 골라 두었어요.'));
     assert.equal(act(node, 'meaning').textContent, written['tool.toResult']);
-    // Every desk thing rocks, and only where motion is allowed.
+    // Every desk thing rocks, whatever the reduce-motion setting says.
     const css = walk(node).filter(n => n.tag === 'style').map(n => n.textContent).join('\n');
-    assert.match(css, /no-preference\) \{[^@]*\.talk__obj > svg \{[^}]*animation:art-rock/);
+    assert.match(css, /\.talk__obj > svg \{[^}]*animation:art-rock/);
+    assert.doesNotMatch(css, /prefers-reduced-motion/);
     assert.equal(act(node, 'glass'), undefined);
   }
 });

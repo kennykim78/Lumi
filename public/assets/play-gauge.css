@@ -95,6 +95,3 @@
 @keyframes play-gauge-shut { 0%, 12%, 100% { transform: scaleY(1); } 25%, 88% { transform: scaleY(.12); } }
 
 /* play.css turns animation off for elements and pseudo-elements; this repeats it for this sheet's higher specificity. */
-@media (prefers-reduced-motion: reduce) {
-  .play-root, .play-root *, .play-root *::before, .play-root *::after { animation: none !important; transition: none !important; }
-}

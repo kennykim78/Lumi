@@ -8,13 +8,15 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { chromium } from 'playwright';
 import { fixedContextOptions, fixClock } from '../tools/harness-clock.mjs';
+import { stillPage } from './stillHarness.js';
 
 const ROOT = new URL('../', import.meta.url);
 const OUT = process.env.RC40_PEOPLE_OUT;
 const MIME = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const dict = Object.fromEntries(await Promise.all(['ko','vi'].map(async l => [l,JSON.parse(await readFile(new URL(`i18n/${l}.json`,ROOT),'utf8'))])));
 async function open(browser, width=390, lang='ko', empty=false) {
-  const context = await browser.newContext(fixedContextOptions({viewport:{width,height:844},reducedMotion:'reduce',serviceWorkers:'block'}));
+  const context = await browser.newContext(fixedContextOptions({viewport:{width,height:844},serviceWorkers:'block'}));
+  await stillPage(context);
   await fixClock(context);
   await context.addInitScript(({lang,empty}) => {
     localStorage.setItem('lumi:anonId','rc40-people-fixed');

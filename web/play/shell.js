@@ -137,7 +137,7 @@ function holdBack(win, press) {
  * `screen` has later / every / onCleanup, which end when the next screen shows.
  * The same three on the shell live until dispose.
  */
-export function mountShell({ host, onExit, backLabel, doc = document, win = doc.defaultView, matchMedia = globalThis.matchMedia?.bind(globalThis) }) {
+export function mountShell({ host, onExit, backLabel, doc = document, win = doc.defaultView }) {
   const el = (tag, className) => { const node = doc.createElement(tag); node.className = className; return node; };
   ensurePlayStyles(doc);
   const root = el('div', 'play-root'), frame = el('div', 'screen');
@@ -252,6 +252,5 @@ export function mountShell({ host, onExit, backLabel, doc = document, win = doc.
     later: session.later, every: session.every, onCleanup: session.onCleanup,
     get current() { return current; },
     get disposed() { return disposed; },
-    reducedMotion: matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
   };
 }

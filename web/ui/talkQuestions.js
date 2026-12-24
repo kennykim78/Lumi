@@ -112,7 +112,6 @@ export const TALK_STYLES = `
 @keyframes talk-in { from { opacity:0; transform:translateY(8px); } }
 @keyframes talk-press { 40% { transform:scale(.95); } }
 @keyframes talk-hop { 40% { transform:translateY(-7px) rotate(-3deg); } 70% { transform:translateY(0) rotate(2deg); } }
-@media (prefers-reduced-motion:no-preference) {
   .talk__gap [data-talk-face="you"] { transition:left 200ms ease-out; }
   .talk button { transition:transform 120ms ease-out; }
   .talk button:active:not(:disabled) { transform:scale(.97); }
@@ -122,7 +121,6 @@ export const TALK_STYLES = `
   .talk:is([data-talk-motion="in"],[data-talk-motion="ask"]) .talk__act [role="group"]:not(.talk__tones) > button { animation:talk-in 240ms var(--d,120ms) ease-out both; }
   .talk[data-talk-motion] .talk__act [role="group"] > button.talk__choice.hit, .talk[data-talk-motion] .talk__act button.btn.hit { animation:talk-press 200ms ease-out; }
   .talk[data-talk-motion] .talk__act [role="group"] > button.talk__choice.hit svg { animation:talk-hop 260ms ease-out; }
-}
 `;
 
 export function text(value, cls = 't-body', tag = 'p') {
@@ -252,16 +250,16 @@ function shape(tag, attrs, fill, stroke) {
   return node;
 }
 
-// The mock's idle rocking; it stays still under reduced motion.
+// The mock's idle rocking; the phone's reduce-motion setting is not read (Kenny 12/24).
 export const ART_ROCK = `
 @keyframes art-rock { 0%,100% { rotate:-2.5deg; } 50% { rotate:2.5deg; } }
-@media (prefers-reduced-motion:no-preference) { .art-rock { animation:art-rock 4s ease-in-out infinite; } }
+.art-rock { animation:art-rock 4s ease-in-out infinite; }
 `;
 
 // A tool that waits for a touch lifts 3px (confirmed motion, 12/24). Neighbours get their own delay.
 export const ART_LIFT = `
 @keyframes art-lift { 0%,100% { translate:0; } 50% { translate:0 -3px; } }
-@media (prefers-reduced-motion:no-preference) { .art-lift { animation:art-lift 3.6s ease-in-out infinite; } }
+.art-lift { animation:art-lift 3.6s ease-in-out infinite; }
 `;
 
 // The eight rods as [x, y, height, tilt, fill, turn centre y].

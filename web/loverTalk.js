@@ -29,7 +29,7 @@ const PACK_KEYS = [
   ...withWordings([...WANT, 'none'].map(value => `answer.${value}`)), ...WANT.map(value => `why.${value}`),
   ...withWordings([...PAIRS.map(pair => `pair.${pair}`), 'differ.waitWait']),
   ...withWordings([...PAIRS.map(pair => `todo.${pair}`), 'todo.lowContact']),
-  'head.answer', 'head.pair', 'head.score', 'head.todo', 'scoreNote', 'scoreSeed', 'fixed',
+  'head.answer', 'head.pair', 'head.score', 'head.todo', 'scoreNote', 'scoreSeed', 'fixed', 'help.quarrel',
   ...TONES.flatMap(a => TONES.flatMap(b => [`feel.${a}.${b}`, `feel.${a}.${b}.b`])),
   ...PAIRS.map(pair => `pair.tag.${pair}`),
   ...['saju', 'elements', 'numbers', 'monthYear'].flatMap(basis => [`why.${basis}.first`, `why.${basis}.from`]),

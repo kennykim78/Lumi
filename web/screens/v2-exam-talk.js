@@ -51,7 +51,7 @@ const STYLES = `${ART_ROCK}${ART_LIFT}
 .talk-pencil { ${TALK_WOOD} --talk-body:var(--talk-obj-pencil); --talk-body-light:var(--talk-obj-pencil-light); --talk-body-dark:var(--talk-obj-pencil-dark); --talk-eraser:var(--mascot-moon-cheek); --talk-metal:var(--talk-obj-metal); --talk-lead:var(--talk-obj-lead); --talk-tip:var(--talk-obj-tip); --talk-shadow:color-mix(in srgb, var(--talk-ink) 18%, transparent); }
 .talk-pencil__stage { display:flex; flex-direction:column; gap:14px; }
 .talk-pencil__desk { position:relative; width:100%; height:16.375em; font-size:16px; overflow:hidden; touch-action:pan-y; border:1px solid var(--talk-line); border-radius:20px; background:repeating-linear-gradient(0deg, var(--talk-obj-desk) 0 40px, var(--talk-obj-desk-line) 40px 41px); }
-@media (prefers-reduced-motion:no-preference) { .talk-pencil__stage[data-wait] .talk-pencil__roller { animation:art-lift 3.6s ease-in-out infinite; } }
+.talk-pencil__stage[data-wait] .talk-pencil__roller { animation:art-lift 3.6s ease-in-out infinite; }
 .talk-pencil__roller { position:absolute; top:1.125em; left:50%; width:0; height:14.125em; }
 .talk-pencil__shadow { position:absolute; top:.5em; left:${3 - RADIUS}px; width:${2 * RADIUS + 5}px; height:13.125em; border-radius:12px; background:var(--talk-shadow); filter:blur(5px); }
 .talk-pencil__facet { position:absolute; top:0; height:14.125em; overflow:hidden; }
@@ -70,7 +70,11 @@ const STYLES = `${ART_ROCK}${ART_LIFT}
 @media (max-width:300px) { .talk-pencil__flat span { font-size:14px; } }
 `;
 
-const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
+// grid-column: the designed answer block is a two-column grid.
+const HELP_STYLES = `
+.talk .talk__block > .talk-exam-help { grid-column:1 / -1; margin-top:10px; padding:12px 14px; border:1px solid var(--color-border-strong); border-radius:16px; background:var(--color-surface); font-size:15px; color:var(--color-text); }
+`;
+
 
 function styled(node) {
   const style = document.createElement('style'); style.textContent = STYLES; node.appendChild(style);
@@ -177,7 +181,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
       const target = (360 - faceOf(face) * 60) % 360 + 360 * direction;
       const travel = direction * Math.max(0, Math.min(2 * RADIUS, (desk.clientWidth || 0) / 2 - RADIUS - 8));
       const stop = () => { draw(target, travel); tip.textContent = copy('tool.stopped', { face: faceName(face) }); };
-      if (calm() || typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face, direction); return; }
+      if (typeof globalThis.requestAnimationFrame !== 'function') { stop(); onPick(face, direction); return; }
       tip.textContent = copy(direction < 0 ? 'tool.rollingLeft' : 'tool.rollingRight');
       let start = null;
       const step = now => {
@@ -200,7 +204,7 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
     const model = examModel(answers, daily);
     const name = faceName(n);
     const say = (key, values) => copy(examKey(key, when), values);
-    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [say(model.answer)] },
+    const blocks = [{ k: 'answer', title: copy('head.answer'), parts: [say(model.answer), ...(model.word === 'word.big' ? [text(copy('help.worry'), 'talk-exam-help')] : [])] },
       { k: 'use', title: copy('head.use'), parts: [copy('faceLead', { face: name }), copy(howKey(model.kind, n))] }];
     if (model.bars.length) {
       const bars = scoreBars(model.bars.map(row => ({ label: copy(`slot.${row.slot}`), score: row.score, best: row.best, scoreText: copy('slot.score', { score: row.score }) })));
@@ -230,6 +234,9 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
       // Without a word about the worry, the rest line stays with the way the pencil showed.
       method: { title: copy('head.use'), lines: [copy(howKey(model.kind, n)), !model.word && say(model.rest)] },
     } });
+    // 「꽤」 and 「많이」 only (APPROVED_DESIGNS 12/24, counselling phone lines): under the answer, outside
+    // the fold. Plain text, no link.
+    if (model.word === 'word.big') out.blocks[0].parts.push(text(copy('help.worry'), 'talk-exam-help'));
     // The mock's fold has a second card, about the worry.
     const fold = out.blocks.at(-1).parts.find(node => node.className === 'school-fold');
     if (fold && model.word) {
@@ -269,9 +276,9 @@ export function mountExamTalk({ body, person, when, daily, pack, frame, shared, 
     result: designed ? pageResult : plainResult,
   };
   const root = mountTalk({ body, play, frame, when, self, onBack });
-  if (root && designed) {
+  if (root) {
     const style = document.createElement('style');
-    style.textContent = schoolStyles(play.id);
+    style.textContent = (designed ? schoolStyles(play.id) : '') + HELP_STYLES;
     root.appendChild(style);
   }
   return root;

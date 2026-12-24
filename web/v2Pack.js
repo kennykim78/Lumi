@@ -111,6 +111,11 @@ export function loadGroupTalkPack(locale) {
   return cached(`${lang}/groupTalk`, new URL(`../content/${lang}/_talk/group-talk.json`, import.meta.url));
 }
 
+/** The five P1 today tools (flag v2P1Tools). Korean only. */
+export function loadP1ToolsPack() {
+  return cached('ko/p1Tools', new URL('../content/ko/_talk/p1-tools.json', import.meta.url));
+}
+
 /** Presentation, exam and lover chats and their shared frame. Korean only. */
 export function loadPresentTalkPack() {
   return cached('ko/presentTalk', new URL('../content/ko/_talk/present-talk.json', import.meta.url));

@@ -2,6 +2,7 @@ import { beforeW4Versions } from './0451-w4-copy.mjs';
 import { afterW3Copy } from './0451-w3-copy-expectations.mjs';
 import { beforeCoupleCopy } from './0451-couple-copy-expectations.mjs';
 import test from 'node:test';
+import { beforeLanes1224c } from './0563-lanes-1224b.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, mkdirSync, mkdtempSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,6 +28,7 @@ const LIVING_DOCS = new Set(['supervisor/KENNY.md', 'supervisor/STATE.md','lumi-
 // 0451(21번) 이후 도착하는 새 판정서(.Lumi_doc/supervisor/ 바로 아래 NNNN-order|report-*.md, 번호 ≥ 0451)는 원본이 아니라 새로 쌓이는 장부다.
 // 이미 보호하는(0450 이하) 판정서를 고치거나 지우면 지금처럼 빨강이다. 해시를 갱신하는 방식은 도착마다 다시 빨개져 택하지 않는다.
 // A local file excluded in .git/info/exclude: it exists only on this machine, so it is not part of the protected originals.
+const RECORDED_DOCS = new Set(['.Lumi_doc/design.md', '.Lumi_doc/lumi-comp-extraction-incidents.md']);
 const LOCAL_ONLY = new Set(['.Lumi_doc/yeona-plan-integrated.html']);
 const isNewVerdict = (path) => {
   const m = /^\.Lumi_doc\/supervisor\/(\d{4})-(order|report)-[^/]+\.md$/.exec(path);
@@ -44,7 +46,11 @@ function protectedHash(dir, root = ROOT) {
       if (isNewVerdict(path)) continue;
       if (entry.isSymbolicLink()) throw new Error('보호 범위의 심볼릭 링크: ' + path);
       if (entry.isDirectory()) walk(path);
-      else rows.push([path, createHash('sha256').update(readFileSync(join(root, path))).digest('hex')]);
+      else {
+        const bytes = readFileSync(join(root, path));
+        // 12/24 Kenny: two documents' recorded additions are undone by their exact registered blocks (0563, 0566); any other edit still shows.
+        rows.push([path, createHash('sha256').update(RECORDED_DOCS.has(path) ? beforeLanes1224c(path, bytes.toString('utf8')) : bytes).digest('hex')]);
+      }
     }
   };
   walk(dir);

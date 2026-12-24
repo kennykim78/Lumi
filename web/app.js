@@ -639,7 +639,7 @@ function buildResultMoodHead({ situation, backBtn, categoryLabel, mascotKind, ma
 /**
  * v5 §B: 결과 뷰 스왑 — 입력 뷰(폼·CTA·픽커)를 결과 뷰로 전면 교체(라우트 유지). couple·today·curious
  * 공통. reveal(요약) 성공 시 wrap 의 기존 자식(입력 노드)을 일괄 hidden + 결과 뷰 노출 + scrollTo(0,0)
- * + 페이드 1회(reduced-motion 가드=CSS .fade-in). "← 다시 보기"로 입력 복귀(값 보존 — 폼 DOM 은 파기
+ * + 페이드 1회. "← 다시 보기"로 입력 복귀(값 보존 — 폼 DOM 은 파기
  * 0, hidden 토글만) + 대상 요약 칩("나 × 민수 · 소개팅"). 결과는 rv.resultSlot 에 replaceChildren.
  * ★ 리로드 시 프리필 폼 복귀는 기존 캐시 동작 그대로(뷰 스왑은 표시 상태만 — 시드·캐시·엔진 무접촉).
  * @param {HTMLElement} wrap 화면 루트(결과 뷰를 여기에 append)
@@ -768,7 +768,7 @@ function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
       chip.hidden = true;
     }
     view.hidden = false;
-    // 페이드 1회(재적용 위해 리플로우). reduced-motion 은 CSS @media 가 애니메이션 제거.
+    // 페이드 1회(재적용 위해 리플로우).
     view.classList.remove('fade-in');
     void view.offsetWidth;
     view.classList.add('fade-in');
@@ -797,7 +797,7 @@ function createResultView(wrap, { situation, onBack, head, bareResult } = {}) {
 /**
  * W1-4 로딩 스켈레톤 — 결과 슬롯에 최종 레이아웃과 유사한 크기의 회색 박스(스피너 아님).
  * 레이아웃 시프트 방지 목적(정확 픽셀 일치 아님·근사). 애니메이션은 CSS에서
- * prefers-reduced-motion 가드. 순수 장식 → aria-hidden(스크린리더 무음).
+ * 순수 장식 → aria-hidden(스크린리더 무음).
  * @param {number} [rows=3] 히어로 아래 카드형 박스 개수
  * @returns {HTMLElement}
  */
@@ -8581,26 +8581,20 @@ function emptyIllustration() {
 }
 
 /**
- * 스플래시 — 로고+태그라인 1.2초(prefers-reduced-motion 시 즉시 전환). 로고는 yeona 워드마크
+ * 스플래시 — 로고+태그라인 1.2초(Kenny 12/24: 폰의 움직임 줄이기 설정과 무관). 로고는 yeona 워드마크
  * (에셋 교체 가능하게 .onboarding-splash__logo 로 분리). Promise 로 다음 단계와 순차 연결.
  * @param {HTMLElement} root #app
  * @returns {Promise<void>}
  */
 function showSplash(root) {
   return new Promise((resolve) => {
-    let reduce = false;
-    try {
-      reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch {
-      reduce = false;
-    }
     // C-1b A안: index.html 이 #app 에 정적 달(96px · 글자 0)을 이미 칠했으면 **그 노드를 그대로 이어받는다**
     //   — 옮기지 않고(앵커 고정) 다시 페이드하지 않고(달 노드엔 애니메이션 0) 1.2초를 처음부터 다시 세지 않는다.
     //   남은 대기가 있으면 같은 자리에 별·로고·태그라인만 겹쳐 띄운다(옛 스플래시 흐름과 같은 좌표 · base.css .c1b-intro__copy).
-    //   남은 대기 0(느린 회선) · reduced-motion = 글자 0 · 곧바로 다음 단계(폼이 replaceChildren 로 갈음).
+    //   남은 대기 0(느린 회선) = 글자 0 · 곧바로 다음 단계(폼이 replaceChildren 로 갈음).
     const intro = takeStaticIntro(root);
     if (intro) {
-      const remaining = reduce ? 0 : splashRemainingMs(1200, introVisibleMs(typeof performance === 'object' ? performance : null));
+      const remaining = splashRemainingMs(1200, introVisibleMs(typeof performance === 'object' ? performance : null));
       if (remaining <= 0) {
         resolve();
         return;
@@ -8635,10 +8629,6 @@ function showSplash(root) {
     wrap.appendChild(yeonaWordmark('yeona-logo--xl onboarding-splash__logo'));
     wrap.appendChild(el('p', 'onboarding-splash__tagline t-body t-muted', t('app.splashTagline')));
     root.replaceChildren(wrap);
-    if (reduce) {
-      resolve();
-      return;
-    }
     setTimeout(resolve, 1200);
   });
 }

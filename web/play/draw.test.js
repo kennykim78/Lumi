@@ -109,8 +109,9 @@ test('bomb mix: limits per form, no form twice in a row, body and romance rules,
     const frames = items.filter(i => i.bucket === 'slot').map(i => i.g);
     assert.equal(new Set(frames).size, frames.length);
   }
-  const plain = createDraw({ pack: source, buckets: all, storage: memory(), seed: 5, reducedMotion: true }).pick(100);
-  assert.ok(!plain.some(i => i.bucket === 'body' || i.bucket === 'romance'), 'no body when motion is reduced, no romance unless asked');
+  const plain = createDraw({ pack: source, buckets: all, storage: memory(), seed: 5 }).pick(100);
+  assert.ok(plain.some(i => i.bucket === 'body'), '12/24 Kenny 결정: body questions are asked whatever the phone says');
+  assert.ok(!plain.some(i => i.bucket === 'romance'), 'no romance unless asked');
 });
 
 test('the form that opened one of the last three sessions does not open the next', () => {

@@ -74,6 +74,8 @@ const DEFAULT_FLAGS = Object.freeze({
   v2Keep: false,
   /* P3: send the same question to a friend (the link carries only from=friend). */
   v2SameQuestion: false,
+  // Additions on top of the today talk (approved mock 2026-12-24 p2-today-extras), Korean only.
+  v2TodayExtras: false,
   // F1/F2 stay dark in every locale; only the solo Korean friend face can mount.
   v2FriendTalk: false,
   // G1/G2: memory-only group chat; every country stays off until G3.
@@ -99,6 +101,8 @@ const DEFAULT_FLAGS = Object.freeze({
   v2LoverTalk: false,
   v2SeasonTool: false,
   v2Yut: false,
+  // The five P1 today tools in a daily turn with the die (Korean only). Off = the current tool choice.
+  v2P1Tools: false,
   v2Sound: false,
   // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.
   v2DecideTalk: false,

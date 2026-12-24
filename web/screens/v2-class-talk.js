@@ -21,11 +21,9 @@ const STYLES = `${ART_ROCK}${ART_LIFT}
 /* The served font's space is wider than the chat mock's. em must resolve on each element, hence *. The result mock has the served space. */
 [data-talk-play="class"], [data-talk-play="class"] * { word-spacing:-.054em; }
 [data-talk-play="class"] :is(.talk__act:has(> .talk__block), .talk__past), [data-talk-play="class"] :is(.talk__act:has(> .talk__block), .talk__past) * { word-spacing:0; }
-@media (prefers-reduced-motion:no-preference) {
   [data-talk-play="class"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
   .talk-book__leaf { animation:talk-leaf 260ms var(--d,0ms) ease-in both; }
   .talk-book__line[data-draw] span { animation:talk-under 700ms 200ms ease-out both; }
-}
 .talk-book__stage { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .talk-book { width:100%; max-width:330px; margin:0 auto; }
 .talk-book__tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0 14px; }
@@ -57,7 +55,6 @@ const STYLES = `${ART_ROCK}${ART_LIFT}
 `;
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 // Path data of the three drawn pictures (the mock's circles are written as arcs).
 const ICONS = {
@@ -123,14 +120,14 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, sh
     async function open(n, quick) {
       if (chosen) return;
       chosen = true; skip.remove(); press(n);
-      if (!quick && !calm()) {
+      if (!quick) {
         tip.textContent = copy('tool.turning');
         show(turning(n));
         await wait(LEAVES[n] * 170 + 160);
       }
       show(spread(n, !quick)); tip.textContent = stopped(n);
       // Long enough for the underline to finish before the chat is painted again.
-      await wait(quick || calm() ? 0 : 900);
+      await wait(quick ? 0 : 900);
       onPick(n);
     }
   }

@@ -19,7 +19,7 @@ import { schoolResult, schoolStyles, schoolWordsReady } from '../schoolResult.js
 
 // The yellow of the reached box and the sand of the cover are objects: light in the dark theme too.
 const STYLES = `${ART_ROCK}${ART_LIFT}
-@media (prefers-reduced-motion:no-preference) { [data-talk-play="project"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; } }
+[data-talk-play="project"] .talk__bubble > :first-child { animation:art-rock 4s ease-in-out infinite; }
 /* The served font's space is wider than the chat mock's. em must resolve on each element, hence *. The result mock has the served space. */
 [data-talk-play="project"], [data-talk-play="project"] * { word-spacing:-.054em; }
 [data-talk-play="project"] :is(.talk__act:has(> .talk__block), .talk__past), [data-talk-play="project"] :is(.talk__act:has(> .talk__block), .talk__past) * { word-spacing:0; }
@@ -42,11 +42,9 @@ const STYLES = `${ART_ROCK}${ART_LIFT}
   .talk-lad__top, .talk-lad__bot { gap:4px; }
   .talk-lad__bot > span { font-size:12px; line-height:17px; }
 }
-@media (prefers-reduced-motion:reduce) { .talk .talk-lad__hide, .talk-lad__bot > span { transition:none; } }
 `;
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 const WALK_MS = 2200;
 const x = line => (12.5 + line * 25) * 4;
 const y = height => height * 172;
@@ -134,7 +132,7 @@ export function mountProjectTalk({ body, person = {}, when, daily, pack, frame, 
       lad.starts.forEach((start, i) => { start.disabled = true; start.setAttribute('aria-pressed', String(i === n)); });
       lad.cover.classList?.remove?.('art-lift'); lad.cover.setAttribute('style', 'opacity:0');
       const { end } = trace(n), points = lad.points(n), path = walked(way(points));
-      if (!quick && !calm()) {
+      if (!quick) {
         tip.textContent = copy('tool.walking', { n: n + 1 });
         await wait(300);
         path.setAttribute('d', way([points[0]])); lad.svg.appendChild(path);

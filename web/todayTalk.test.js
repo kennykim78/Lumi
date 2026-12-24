@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { talkRules, sizeLevel, restoreTalk, todayToolOpened, todayTodo, TALK_STEPS, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
+import { talkRules, sizeLevel, restoreTalk, todayToolOpened, todayTodo, todoSide, CARD_TODO_TAGS, TOPIC_TODO_TAGS, TALK_STEPS, TALK_TOPICS, TALK_TONES } from './todayTalk.js';
 import { dayWording, withWordings } from './friendTalk.js';
 import { generateDaily } from '../engine/fortune.js';
 import { judgeToday } from '../engine/judge.js';
@@ -33,7 +33,9 @@ test('talk content keys and placeholders match in Korean and Vietnamese', () => 
     'chart.saju.branch', 'chart.saju.say', 'chart.saju.stem', 'chart.saju.title',
     'chart.span.day', 'chart.span.month', 'chart.span.say', 'chart.span.title', 'chart.span.year',
     'chart.star.air', 'chart.star.earth', 'chart.star.fire', 'chart.star.title', 'chart.star.water',
-    'chart.week.say', 'chart.week.title', 'noVerdict', 'why.saju'];
+    'chart.week.say', 'chart.week.title', 'noVerdict', 'why.saju',
+    'chart.saju.say.care', 'chart.span.say.care', 'chart.week.say.care',
+    'todo.tag.check', 'todo.tag.keep', 'todo.tag.less', 'todo.tag.start'];
   for (const key of KO_ONLY) assert.ok(key in pack && !(key in vi), `${key}: listed as ko only`);
   const bases = Object.keys(pack).filter(key => !KO_ONLY.includes(key) && !/\.w[23]$|^(sizeSay|sizeEcho|sizeDay|auto|fold)\./.test(key));
   assert.deepEqual(bases.sort(),Object.keys(vi).filter(key => !/\.w[23]$/.test(key)).sort());
@@ -44,10 +46,13 @@ test('talk content keys and placeholders match in Korean and Vietnamese', () => 
 });
 
 test('every varied Korean sentence differs on three days in a row and keeps its placeholders', () => {
-  const varied = /^(opening|day|echo|slot|answer|size|join|last|ask)\.|^(why|why\.none|unchanged|todo\.kept|again\.intro|tool\.(handover|echo|echoDay|signal|result|diceFixed)|shuffle\.(think|enough))$/;
+  // day.* is not varied: Kenny approved one exact verdict line per value (order 12/24 09:56, item 2).
+  const varied = /^(opening|echo|slot|answer|size|join|last|ask)\.|^(why|why\.none|unchanged|todo\.kept|again\.intro|tool\.(handover|echo|echoDay|signal|result|diceFixed)|shuffle\.(think|enough))$/;
   const holders = text => [...text.matchAll(/\{\w+\}/g)].map(m => m[0]).sort();
   const bases = Object.keys(pack).filter(key => !/\.w[23]$/.test(key) && varied.test(key));
-  assert.equal(bases.length, 61);
+  assert.equal(bases.length, 58);
+  assert.deepEqual(['good', 'mid', 'caution'].map(band => pack[`day.${band}`]),
+    ['오늘은 좋은 편이에요.', '오늘은 보통이에요.', '오늘은 주의가 필요해요.']);
   assert.deepEqual(Object.keys(pack).filter(key => /\.w[23]$/.test(key)).sort(), withWordings(bases).filter(key => !bases.includes(key)).sort());
   for (const key of bases) {
     // The run crosses a month end and a year end.
@@ -163,4 +168,18 @@ test('presentation sources add no clock/random/analytics and copy keys have Kore
   const vi = JSON.parse(readFileSync(new URL('../i18n/vi.json',import.meta.url),'utf8')).v2talk;
   assert.deepEqual(keys(ko),keys(vi));
   assert.ok(Object.values(pack).every(text=>typeof text==='string' && !text.includes('·')));
+});
+
+test('every to-do carries the tag of approved tables 1 and 2, and the tag picks the side read first', () => {
+  const cards = JSON.parse(readFileSync(new URL('../content/ko/_talk/today-cards.json', import.meta.url), 'utf8')).cards;
+  assert.deepEqual(Object.keys(CARD_TODO_TAGS), Object.keys(cards));
+  assert.deepEqual(Object.keys(TOPIC_TODO_TAGS), Object.keys(pack).filter(key => /^todo\.[a-z]+\.\d$/.test(key)).map(key => key.slice(5)));
+  // Lines read off the approved table, one of each tag.
+  assert.deepEqual(['fool', 'high_priestess', 'strength', 'hanged_man', 'chariot', 'world'].map(id => CARD_TODO_TAGS[id]),
+    ['start', 'check', 'less', 'keep', 'start', 'keep']);
+  const count = map => ['start', 'keep', 'less', 'check'].map(tag => Object.values(map).filter(value => value === tag).length);
+  assert.deepEqual(count(CARD_TODO_TAGS), [6, 4, 3, 9]);
+  assert.deepEqual(count(TOPIC_TODO_TAGS), [6, 5, 4, 3]);
+  assert.deepEqual(['start', 'keep', 'less', 'check'].map(todoSide), ['help', 'help', 'care', 'care']);
+  assert.deepEqual(['start', 'keep', 'less', 'check'].map(tag => pack[`todo.tag.${tag}`]), ['시작하기', '이어 가기', '줄이기', '확인하기']);
 });
