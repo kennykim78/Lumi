@@ -99,6 +99,8 @@ const DEFAULT_FLAGS = Object.freeze({
   v2Yut: false,
   // The five P1 today tools in a daily turn with the die (Korean only). Off = the current tool choice.
   v2P1Tools: false,
+  // The sixth tool, the old almanac, in that turn (needs v2P1Tools). Separate so the five can go on without it.
+  v2Almanac: false,
   v2Sound: false,
   // Decision and focus chats (Korean only). They stop before a result screen. Off = the current screens.
   v2DecideTalk: false,
