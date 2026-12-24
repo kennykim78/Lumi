@@ -109,7 +109,7 @@ const sum = (prizes, kind) => prizes.reduce((total, p) => total + (p.kind === ki
  * @param {object} options.shell mounted play shell
  * @param {object} options.pack loaded nunchi pack
  * @param {object} options.parts loaded parts pack (turn and flip words)
- * @param {{ name: string }[]} options.players 2 to 5 (one phone)
+ * @param {{ name: string }[]} options.players 2 to 8 (one phone)
  * @param {number[]} [options.order] seat order as player indexes (lobby setup.order)
  * @param {{ cloud: number, reverse: number, double: number }} [options.mix]
  * @param {object} [options.ending] the shared ending (job A6), all optional:
@@ -233,7 +233,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
 
   function tally({ hot, delta = {} }) {
     const row = el('div', 'tally nc-tally');
-    row.setAttribute('style', `--n:${seats.length}`);
+    row.setAttribute('style', `--n:${seats.length > 5 ? 4 : seats.length}`); // six to eight go in two rows
     for (const seat of seats) {
       const cell = add(el('span', seat === hot ? 'hot' : ''), faceSpan(seat, 40), el('small', '', name(seat)),
         el('b', '', String(state.scores[seat])));
@@ -350,7 +350,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     const entry = lastEntry();
     const clashedNumbers = [...new Set(entry.clashed.map(seat => entry.cards[seat]))];
     if (entry.clashed.length === seats.length) return showAllOut(entry, clashedNumbers[0]);
-    if (!clashedNumbers.length) return showTaker(entry, [plays(entry)]);
+    if (!clashedNumbers.length) return showTaker(entry, []);
     const [n] = clashedNumbers;
     const pair = entry.clashed.filter(seat => entry.cards[seat] === n);
     resultScreen({
@@ -398,16 +398,19 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
   const lostToCloud = ({ starsTo, cloudTo, delta, prizes }) =>
     (cloudTo === starsTo ? sum(prizes, 'star') : 0) - (delta[cloudTo] ?? 0);
 
-  /** Who took what, for the last line of a round in which only some cards were the same. */
-  function takenSentences(entry) {
-    const { starsTo, cloudTo } = entry;
-    const lines = [];
-    if (starsTo !== null) lines.push(t('final.star', { name: name(starsTo), n: sum(entry.prizes, 'star') }));
-    if (cloudTo !== null) {
-      const lost = lostToCloud(entry);
-      lines.push(t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(cloudTo), k: lost }));
-    }
-    return lines;
+  function cloudSentence(entry) {
+    const lost = lostToCloud(entry);
+    return t(lost > 0 ? 'final.cloud' : 'final.cloud.none', { name: name(entry.cloudTo), k: lost });
+  }
+
+  /** Frame 103: the last line of a round in which only some cards were the same. */
+  function lastClash(entry) {
+    const { clashed, cards } = entry;
+    if (clashed.length !== 2 || cards[clashed[0]] !== cards[clashed[1]]) return clashSentence(clashed);
+    const again = state.log.slice(0, -1).some(past => clashed.every(seat => past.clashed.includes(seat))
+      && past.cards[clashed[0]] === past.cards[clashed[1]]);
+    return t(again ? 'final.clashAgain' : 'final.clash',
+      { a: name(clashed[0]), b: name(clashed[1]), n: cards[clashed[0]] });
   }
 
   /* Frame 100. */
@@ -439,7 +442,7 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
     }
     let sub = '';
     if (entry.clashed.length === seats.length) sub = t('final.allOut');
-    else if (entry.clashed.length) sub = [clashSentence(entry.clashed), ...takenSentences(entry)].join(' ');
+    else if (entry.clashed.length) sub = lastClash(entry); // frame 103: one sentence
     else {
       let stars = '';
       if (entry.starsTo !== null) {
@@ -449,11 +452,11 @@ export function openNunchi({ shell, pack, parts, players, order = null, mix = DE
           ? t(entry.rule === 'reverse' ? 'win.reverse' : n <= 4 ? 'win.low' : 'win.high', numbered(n))
           : t('win.head', { name: name(entry.starsTo), n: sum(entry.prizes, 'star') });
       }
-      sub = [stars, entry.cloudTo !== null && takenSentences(entry).at(-1)].filter(Boolean).join(' ');
+      sub = [stars, entry.cloudTo !== null && cloudSentence(entry)].filter(Boolean).join(' ');
     }
     resultScreen({
       art: crownArt(winners[0]), title, sub,
-      extra: [tally({ hot: winners[0], delta: entry.delta }), plays(entry)],
+      extra: [tally({ hot: winners[0], delta: entry.delta })],
       label: t('final.button'), next: showPair,
     });
   }

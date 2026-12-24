@@ -158,7 +158,7 @@ test('a walk of six rounds to the results', () => {
   WALK[2].forEach((card, seat) => { if (seat) turn(s, NAMES[seat], card); });
   s.tap('한꺼번에 뒤집을게요!');
   assert.equal(s.heading(), '지우 님이 별 16개!');
-  assert.equal(s.cls('plays').length, 1, 'without a clash the cards show here');
+  assert.equal(s.cls('plays').length, 0, 'frame 97 has no row of cards');
   s.next();
 
   playRound(s, WALK[3]);
@@ -181,7 +181,7 @@ test('a walk of six rounds to the results', () => {
   s.tap('한꺼번에 뒤집을게요!');
 
   assert.equal(s.heading(), '1등이 2명이에요!');
-  assert.match(s.body(), /지우 님과 서연 님은 꽝이에요\./);
+  assert.match(s.body(), /지우 님과 서연 님은 2에서 또 겹쳤어요\./);
   s.tap('이제 궁합을 볼게요!');
   assert.equal(s.heading(), '한 줄');
   assert.match(s.body(), /지우 님과 서연 님은 세 번이나 겹쳤어요\./);
@@ -201,6 +201,24 @@ test('a walk of six rounds to the results', () => {
   s.tap('이어서 할 일을 정할게요');
   assert.deepEqual([decided.length, s.exits.length], [1, 0]);
 });
+
+for (const count of [2, 5, 6, 8]) {
+  test(`${count} players on one phone: six rounds through to the winner`, () => {
+    const names = [...NAMES, '수빈', '하준', '예린', '도윤'].slice(0, count);
+    const s = open({ players: names.map(name => ({ name })) });
+    s.next();
+    for (let round = 0; round < 6; round++) {
+      names.forEach((name, seat) => turn(s, name, 1 + (seat + round) % 8));
+      while (!/차례예요/.test(s.heading()) && !s.cls('sum').length && !/등/.test(s.heading())) {
+        const tally = s.cls('nc-tally')[0];
+        if (tally) assert.equal(tally.children.length, count);
+        s.next();
+      }
+    }
+    for (let step = 0; step < 4 && !/1등/.test(s.heading()); step++) s.next();
+    assert.match(s.heading(), /1등/);
+  });
+}
 
 test('frame 105 without a game to go on to offers the other games', () => {
   const others = [], s = open({ count: 2, onOtherGame: () => others.push(1) });
@@ -303,21 +321,16 @@ test('the last line names the winner of the stars when that player is not the on
   assert.doesNotMatch(s.body(), /8을 내서 가져갔어요/);
 });
 
-test('a last round with some cards the same says who took the stars and the dark cloud', () => {
-  for (const [options, taken] of [
-    [{}, /별 \d+개는 현우 님이 가져갔어요\./],
-    [{ mix: { cloud: 0.5, reverse: 0, double: 1 }, random: bothKinds([...Array(5).fill([4, 0]), [8, 2]]) },
-      /별 \d+개는 현우 님이 가져갔어요\. 민호 님은 먹구름 때문에 별 2개를 잃었어요\./],
-  ]) {
-    const s = open(options);
-    s.tap('카드를 받을게요!');
-    WALK.forEach((cards, i) => {
-      playRound(s, cards);
-      if (i < WALK.length - 1) while (!/차례예요/.test(s.heading())) s.next();
-    });
-    assert.match(s.body(), /지우 님과 서연 님은 꽝이에요\./);
-    assert.match(s.body(), taken);
-  }
+test('a last round with some cards the same says one sentence about them (frame 103)', () => {
+  const s = open();
+  s.tap('카드를 받을게요!');
+  WALK.forEach((cards, i) => {
+    playRound(s, cards);
+    if (i < WALK.length - 1) while (!/차례예요/.test(s.heading())) s.next();
+  });
+  assert.match(s.body(), /지우 님과 서연 님은 \d에서 (또 )?겹쳤어요\./);
+  assert.doesNotMatch(s.body(), /가져갔어요/);
+  assert.equal(s.cls('plays').length, 0);
 });
 
 test('a last round with no same cards also says who lost stars to the dark cloud', () => {

@@ -8,6 +8,7 @@ import { drumArt } from '../art/parts.js';
 import { crowned, podium } from '../art/stage.js';
 import { createLines } from '../lines.js';
 import { whoTag } from './handover.js';
+import { openBragCard } from './brag-card.js';
 import { focusIfLost, coverOnHide, onVisibility } from './hold.js';
 import { chipArt, pictureArt, PICTURE_NAMES } from './ideal-type-art.js';
 
@@ -228,7 +229,8 @@ export function openIdealBattle(kit, state, { ending, onOtherGame, random, stora
           add(body, add(labelled(el('div', 'dots'), t('pair.dots', { total: cards })),
             ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on'))));
         }
-        add(foot, button(screen, 'btn', t('pair.next'), () => (ending.onNext ? ending.onNext(seat, done, here) : done())));
+        add(foot, button(screen, 'btn', t('pair.next'), () => (ending.onNext ? ending.onNext(seat, done, here) : done())),
+          button(screen, 'quiet', t('brag.button'), () => openBragCard({ ...kit, show }, state, seat, here)));
       },
     });
   }

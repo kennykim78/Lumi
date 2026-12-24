@@ -561,7 +561,8 @@ export function openGauge({ shell, pack, parts, players, order = null, flags = {
       title: t('pair.title', { name: name(main) }), back: showReveal,
       paint(body, foot, screen) {
         body.className = 'body body--mid';
-        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title, t('pair.sub', { name: name(shown), main: name(main) })));
+        add(body, drawn('div', 'art gg-pair', pairArt(main, shown, match !== null && agree)), head(title,
+          t(match !== null && !agree ? 'pair.sub' : 'pair.sub.named', { name: name(shown), main: name(main) })));
         if (cards > 1) {
           const dots = labelled(el('div', 'dots'), t('dots.label', { total: cards, n: 1 }));
           add(dots, ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on')));

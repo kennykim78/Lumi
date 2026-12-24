@@ -102,7 +102,7 @@ test('every chip of both packs resolves to a drawing made of known parts', () =>
   }
   assert.ok(chips > 1200);
   // These have no drawing in the mockup: the drawing of the kind stands in (frame 91).
-  assert.deepEqual([...without].sort(), ['broom', 'bug', 'calendar', 'fruit', 'hanger', 'loop', 'paw', 'plug', 'rocket', 'sock', 'trophy', 'umbrella', 'wheel', 'wrench']);
+  assert.deepEqual([...without].sort(), ['broom', 'bug', 'fruit', 'hanger', 'loop', 'paw', 'rocket', 'sock', 'wheel', 'wrench']);
 });
 
 test('every category of the rules and the mockup has a drawing, a label and a question', () => {

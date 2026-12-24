@@ -405,11 +405,13 @@ export function openSurpriseBox({ shell, pack, parts, players, order = null, end
     const [kind, picture, seat, other] = trick ? ['trick', 'spark', trick[1], trick[0]] : trust ? ['trust', 'heart', trust[0], trust[1]]
       : best !== null ? ['best', 'heart', winner, best] : ['any', 'heart', winner, seats.find(id => id !== winner)];
     const here = () => showPair(result), done = () => showSummary(result, seat, here);
+    const line = ending.tieLine?.(seat, other) ?? '';
+    const sub = line && kind === 'trick' ? `${t('pair.still')} ${line}.` : line; // frame 130
     const cards = typeof ending.cards === 'function' ? ending.cards(seat) : ending.cards;
     show({
       title: ending.pairTitle?.(seat) ?? t('pair.title', { name: name(seat) }), tag: null, back: showWinner, moment: 'win',
       paint(body, foot, screen) {
-        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), ending.tieLine?.(seat, other) ?? ''));
+        add(body, art(endArt(picture, [faceName(seat), faceName(other)])), head(t(`pair.${kind}`), sub));
         if (cards > 1) {
           add(body, add(labelled(el('div', 'dots'), t('pair.dots', { total: cards })),
             ...Array.from({ length: cards }, (_, i) => el('i', i ? '' : 'on'))));

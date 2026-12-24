@@ -125,6 +125,7 @@ const GLYPHS = {
   face: 'friends', heart: 'heart', note: 'note', bed: 'bed', menu: 'menu', leaf: 'leaf', alarm: 'clock', tv: 'tv',
   shoe: 'steps', sweet: 'ice', book: 'book', cup: 'cup', mirror: 'mirror', bread: 'bread', moon: 'moon', door: 'door',
   wave: 'wave', coin: 'wallet', cart: 'price', stairs: 'stairs', paw: 'dog', mountain: 'mountain',
+  trophy: 'star', calendar: 'note', plug: 'phone', umbrella: 'cloud',
 };
 /* The same glyph reads differently in some buckets; null is "use the kind drawing". */
 const IN_BUCKET = { flaw: { face: 'angry', alarm: 'alarm' }, animal: { paw: null } };
