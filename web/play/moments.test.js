@@ -31,7 +31,9 @@ const PAGE = `<div class="play-root"><div class="body mind together">
   <div class="bars"><div id="top">${heart}</div></div>
   <div class="whos"><button id="who" aria-pressed="true">${heart}</button></div>
   <div class="tally nc-tally"><span id="hot" class="hot">${heart}<em>+1</em></span></div>
-  <div class="ideal" data-moment="win"><div class="shead" id="ihead">${heart}</div>
+  <div class="shead"><span class="bm-hero" id="bhero">${heart}</span></div><div class="art bm-pair" id="bpair">${heart}</div>
+  <div class="shead nc-hero" id="nhero">${heart}</div>
+  <div class="ideal" data-moment="win"><div class="art" id="iart">${heart}</div><div class="shead" id="ihead">${heart}</div>
     <div class="whos"><button id="iwho" aria-pressed="true">${heart}</button></div><ul class="rank"><li id="irank">${heart}</li></ul></div>
   <div class="ideal" data-moment="pick"><div class="pics"><button id="ipic" aria-pressed="true">${heart}</button></div></div>
 </div></div>`;
@@ -58,7 +60,7 @@ for (const sheets of [[], ...GAMES.map(name => [name])]) {
     assert.equal(await motion('#peek .eye'), 'play-peek');
     assert.equal(await motion('#plain .eye'), 'play-blink');
     assert.equal(await motion('#glad .mv'), 'play-hop');
-    for (const id of ['#none', '#plain', '#seat', '#scored', '#right', '#top', '#who', '#hot', '#ihead', '#iwho', '#irank']) {
+    for (const id of ['#none', '#plain', '#seat', '#scored', '#right', '#top', '#who', '#hot', '#bhero', '#bpair', '#nhero', '#iart', '#ihead', '#iwho', '#irank']) {
       assert.equal(await motion(`${id} .mv`), 'play-sway', id);
     }
     assert.equal(await motion('#ipic > svg'), 'play-nudge');
