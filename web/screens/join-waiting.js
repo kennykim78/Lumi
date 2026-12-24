@@ -66,9 +66,9 @@ export const waitingRow = (count = 0) => count >= ROOM_FULL ? '' : `<div class="
 
 // Mockup frame 167: four-column seats. Scoped here; the shared roster row markup is unchanged.
 export const SEAT_CSS = `<style>
-.jw-seats.party-roster { padding: 18px 8px; }
+.jw-seats.party-roster { padding: 18px 8px; border-radius: 22px; }
 .join-waiting__status[data-role="joinStatus"] { flex-wrap: wrap; justify-content: center; text-align: center; }
-.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 16px 0; }
+.jw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 22px 20px 0; }
 .jw-title { font-size: 16px; font-weight: 600; min-width: 0; }
 .jw-head > .jw-count { margin-left: auto; }
 .jw-head > .jw-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--color-surface); color: var(--party-ink); font-size: 14px; line-height: 20px; font-weight: 600; }
@@ -81,7 +81,7 @@ export const SEAT_CSS = `<style>
 .jw-body { flex: 1; }
 .jw-foot { margin-top: auto; }
 .jw-back { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 20px; line-height: 1; cursor: pointer; }
-.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(3.9em, 100%), 1fr)); align-items: start; gap: 10px 4px; }
+.jw-seats .party-roster__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(max(3.9em, 23%), 100%), 1fr)); align-items: start; gap: 10px 4px; }
 .jw-seats .party-roster__row, .jw-seats .party-roster__waiting { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; text-align: center; }
 .jw-seats .party-roster__avatar, .jw-seats .party-roster__waiting i { box-sizing: border-box; width: min(54px, 100%); height: auto; aspect-ratio: 1; flex: none; font-size: 24px; }
 .jw-seats .party-roster__avatar svg { width: 100%; height: 100%; }
@@ -89,6 +89,13 @@ export const SEAT_CSS = `<style>
 .jw-seats .party-roster__name { flex: none; min-width: 0; max-width: 100%; font-size: var(--type-label-size); line-height: var(--type-label-line); white-space: normal; overflow-wrap: anywhere; }
 .jw-seats .party-roster__waiting i { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--color-border-strong); border-radius: 50%; color: var(--color-text-muted); font-style: normal; font-size: 24px; }
 .jw-seats .party-roster__waiting i { animation: yeonaPulse 1.8s ease-in-out infinite; }
+.jw-seats .party-roster__waiting .party-roster__name { font-weight: 400; }
+/* Frames 167/168 spacing and type; the markup keeps the mirrored inline values. */
+.jw-screen > div:first-of-type { gap: 14px !important; padding-bottom: 0 !important; }
+.jw-screen h1 { font-size: 22px !important; line-height: 31px; }
+.jw-screen .jw-body { padding: 18px 20px 20px !important; gap: 18px !important; }
+.jw-screen .join-waiting__action { font-size: 16px !important; line-height: 24px; font-weight: 500 !important; padding: 12px 16px !important; }
+.jw-screen .join-waiting__action:not(:disabled) { color: var(--color-text) !important; border-color: var(--color-border-strong) !important; }
 </style>`;
 
 /** Yeona's waiting lines; the next one shows every 8 s. Not a live region, so it is not read out each time. */

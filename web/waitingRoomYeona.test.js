@@ -176,3 +176,66 @@ for (const [name, sel, attr, want] of [
     assert.equal(seen, want);
   }));
 }
+
+/* Frames 167/168 as they look: computed styles with the app's own sheets. */
+const loadSheets = async (page) => {
+  for (const name of ['tokens', 'base']) await page.addStyleTag({ url: `/public/assets/${name}.css` });
+};
+const css = (pairs) => pairs.map(([sel, ...props]) => {
+  const node = document.querySelector(sel);
+  return node ? [sel, ...props.map((p) => getComputedStyle(node).getPropertyValue(p))] : [sel, 'missing'];
+});
+const rgb = { border: 'rgb(236, 232, 225)', strong: 'rgb(222, 217, 208)', text: 'rgb(43, 42, 40)', muted: 'rgb(110, 106, 99)' };
+
+test('frame 167 look: margins, heading, four seat columns and the ghost button', { skip: SKIP }, () => withPage(async (page) => {
+  await loadSheets(page);
+  await page.evaluate(() => room.mountJoinWaiting(document.querySelector('#app'), { members: [{ name: '가', initial: '가' }, { name: '나', initial: '나' }], canOpenBoard: true }, {}));
+  const want = [
+    ['.jw-head', 'padding-top', '22px', 'padding-left', '20px'],
+    ['.jw-screen h1', 'font-size', '22px', 'line-height', '31px'],
+    ['.jw-body', 'padding-left', '20px', 'row-gap', '18px', 'padding-bottom', '20px'],
+    ['.jw-seats', 'border-top-left-radius', '22px'],
+    ['.party-roster__waiting .party-roster__name', 'font-weight', '400'],
+    ['.join-waiting__action', 'color', rgb.text, 'border-top-color', rgb.strong, 'font-weight', '500', 'font-size', '16px', 'min-height', '52px', 'padding-top', '12px'],
+  ];
+  const asked = want.map(([sel, ...rest]) => [sel, ...rest.filter((_, i) => i % 2 === 0)]);
+  assert.deepEqual(await page.evaluate(css, asked), want.map(([sel, ...rest]) => [sel, ...rest.filter((_, i) => i % 2 === 1)]));
+  // Three filled places and the open one still use a quarter of the row each.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.party-roster__list')).gridTemplateColumns.split(' ').length), 4);
+}));
+
+test('frame 168 look: code card, close-friends row and the quiet link', { skip: SKIP }, () => withPage(async (page) => {
+  // Under 820px tall the host keeps its tighter spacing; the frame values apply above that.
+  await page.setViewportSize({ width: 360, height: 844 });
+  await loadSheets(page);
+  await page.evaluate(() => {
+    const api = room.mountRoomWaiting(document.querySelector('#app'), { code: '123456', members: [{ name: '가', initial: '가', isHost: true }, { name: '나', initial: '나' }] }, {});
+    api.qrHost.replaceChildren(document.createElement('canvas'));
+  });
+  const want = [
+    ['.jw-head', 'padding-top', '22px', 'padding-left', '20px'],
+    ['.room-waiting__title', 'font-size', '22px', 'line-height', '31px'],
+    ['.room-waiting__body', 'padding-left', '20px', 'row-gap', '18px'],
+    ['.room-waiting__card', 'padding-top', '16px'],
+    ['.room-waiting__entry', 'column-gap', '20px'],
+    ['.room-waiting [data-region="qr"]', 'padding-top', '0px', 'border-top-width', '0px'],
+    ['.room-waiting [data-region="qr"] canvas', 'width', '112px'],
+    ['.room-waiting__code', 'font-size', '27px', 'font-weight', '600'],
+    ['[data-act="toggleSpicy"]', 'padding-top', '6px', 'padding-left', '14px', 'column-gap', '10px'],
+    ['[data-act="toggleSpicy"] > div > div', 'font-weight', '600'],
+    ['[data-role="track"]', 'background-color', rgb.strong],
+    ['.room-waiting__share', 'font-weight', '400', 'color', rgb.muted],
+  ];
+  const asked = want.map(([sel, ...rest]) => [sel, ...rest.filter((_, i) => i % 2 === 0)]);
+  assert.deepEqual(await page.evaluate(css, asked), want.map(([sel, ...rest]) => [sel, ...rest.filter((_, i) => i % 2 === 1)]));
+}));
+
+test('host on a short phone: four people and the open place stay on one row at 390', { skip: SKIP }, () => withPage(async (page) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await loadSheets(page);
+  const tops = await page.evaluate(() => {
+    room.mountRoomWaiting(document.querySelector('#app'), { code: '123456', members: ['가', '나', '다', '라'].map((name, i) => ({ name, isHost: !i })) }, {});
+    return new Set([...document.querySelector('.party-roster__list').children].map((el) => Math.round(el.getBoundingClientRect().top))).size;
+  });
+  assert.equal(tops, 1);
+}));
