@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
 import { openBomb, countWord, PACE } from './bomb.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
+import { setSpicyOptOut } from '../../settingsStore.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const pack = JSON.parse(read('../../../content/ko/_play/bomb.json'));
@@ -503,5 +504,33 @@ test('the close-friend switch changed after Back: the paused question is not off
   // Opened again from the list: the same game, with the switch still off and still no offer.
   assert.equal(s.game.reopen(), true);
   assert.equal(toggle().getAttribute('aria-checked'), 'false');
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
+});
+
+test('opted out of spicy content: no close-friend switch and no close question', t => {
+  setSpicyOptOut(true);
+  t.after(() => setSpicyOptOut(false));
+  const closePack = JSON.parse(read('../../../content/ko/_play/bomb.close.json'));
+  const close = new Set(Object.values(closePack.buckets).flatMap(b => b.items.map(i => i.text.replace(/\.$/, ''))));
+  const s = open(t, { flags: { v2PlayClose: true }, closePack, close: true });
+  assert.equal(s.cls('spicy').length, 0);
+  begin(s);
+  for (let i = 0; i < 80; i += 1) {
+    assert.ok(!close.has(s.heading()), s.heading());
+    s.tap('다른 질문으로 바꿀게요');
+  }
+});
+
+test('opted out while a game with the switch on is paused: its question is not offered again', t => {
+  t.after(() => setSpicyOptOut(false));
+  const closePack = JSON.parse(read('../../../content/ko/_play/bomb.close.json'));
+  const parts = JSON.parse(read('../../../content/ko/_play/parts.json'));
+  const s = open(t, { flags: { v2PlayClose: true }, closePack, close: true, parts });
+  begin(s);
+  s.back();
+  assert.ok(s.button('하던 놀이를 이어서 할게요'));
+  setSpicyOptOut(true);
+  assert.equal(s.game.reopen(), true);
+  assert.equal(s.cls('spicy').length, 0);
   assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });

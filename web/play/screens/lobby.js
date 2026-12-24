@@ -1,6 +1,7 @@
 /* Game list and setup of the group play, frames 1-5 and 134 of the approved mockup.
  * Memory only. All words come from content/ko/_play/lobby.json. */
 import { face, prop, FACE_NAMES } from '../art/base.js';
+import { isSpicyOptedOut } from '../../settingsStore.js';
 
 /* phones: 'one' and 'each' are never asked. mood: frame 5. */
 export const LOBBY_GAMES = Object.freeze([
@@ -50,6 +51,8 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
   // Nine or more: nobody can all play, so who plays is picked for each game ("who plays" drawing 12/23).
   const crowded = count > 8;
   let phonesChosen = null, order = null, picks = [], close = false;
+  // Someone who opted out of spicy content gets no close-friend switch and no close content.
+  const canClose = () => flags.v2PlayClose === true && !isSpicyOptedOut();
 
   const el = (tag, className = '', text = '') => {
     const node = doc.createElement(tag);
@@ -147,7 +150,7 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
     return game.mood ? showMood(game, phones, back) : go(game, phones, null);
   }
   function go(game, phones, picked) {
-    games[game.id]({ game: game.id, phones, order: crowded ? [...picks] : phones === 'one' ? [...order] : null, mood: picked, close });
+    games[game.id]({ game: game.id, phones, order: crowded ? [...picks] : phones === 'one' ? [...order] : null, mood: picked, close: close && canClose() });
   }
 
   /* Frame 3, asked once. */
@@ -259,7 +262,7 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
         add(list, press(choice, () => go(game, phones, name)));
       }
       add(body, heading('mood.head'), list);
-      if (flags.v2PlayClose === true) {
+      if (canClose()) {
         const row = drawn('div', 'spicy', prop('moodHot'));
         const knob = el('span');
         const toggle = button('togb', '', () => { close = !close; paintToggle(); });

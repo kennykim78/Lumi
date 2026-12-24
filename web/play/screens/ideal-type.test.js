@@ -9,6 +9,7 @@ import { mountShell } from '../shell.js';
 import { openIdealType } from './ideal-type.js';
 import { chipArt, hasOwnDrawing, kindArt, pictureArt, KIND_NAMES, PICTURE_NAMES } from './ideal-type-art.js';
 import { createGame, phase } from '../rules/ideal-type.js';
+import { setSpicyOptOut } from '../../settingsStore.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -610,5 +611,26 @@ test('the close-friend switch changed after Back: the paused page is not offered
   // Opened again from the list: the same game, with the switch still off and still no offer.
   assert.equal(s.game.reopen(), true);
   assert.equal(toggle().getAttribute('aria-checked'), 'false');
+  assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
+});
+
+test('opted out of spicy content: no close-friend switch and no close-friend card', t => {
+  setSpicyOptOut(true);
+  t.after(() => setSpicyOptOut(false));
+  const s = open({ flags: { v2PlayClose: true }, closePack, close: true });
+  assert.equal(s.cls('spicy').length, 0);
+  s.tap('내 카드를 만들게요!');
+  assert.ok(!s.games[0].categories.includes('close'));
+});
+
+test('opted out while a game with the switch on is paused: its page is not offered again', t => {
+  t.after(() => setSpicyOptOut(false));
+  const s = open({ flags: { v2PlayClose: true }, closePack, close: true });
+  s.tap('내 카드를 만들게요!');
+  s.back();
+  assert.ok(s.button('하던 놀이를 이어서 할게요'));
+  setSpicyOptOut(true);
+  assert.equal(s.game.reopen(), true);
+  assert.equal(s.cls('spicy').length, 0);
   assert.equal(s.button('하던 놀이를 이어서 할게요'), undefined);
 });

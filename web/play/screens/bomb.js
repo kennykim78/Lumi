@@ -9,6 +9,7 @@ import { face, prop, FACE_NAMES } from '../art/base.js';
 import { lobbyText } from './lobby.js';
 import { keepAwake } from './awake.js';
 import { focusIfLost } from './hold.js';
+import { isSpicyOptedOut } from '../../settingsStore.js';
 
 /* Frame 24: the pace changes and the end differ every time and have nothing to do with each other.
  * The ranges are our choice, around the drawing's 6 s slow, 4 s fast, 6 s slow again. */
@@ -140,8 +141,9 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   const count = n => countWord(t, n);
   const seats = order ? [...order] : players.map((_, index) => index);
   const name = index => players[index].name;
-  const canClose = flags.v2PlayClose === true && !!closePack;
-  let closeOn = canClose && close, muted = startMuted;
+  // Asked each time: a paused game must not bring close content back after an opt-out.
+  const canClose = () => flags.v2PlayClose === true && !!closePack && !isSpicyOptedOut();
+  let closeOn = canClose() && close, muted = startMuted;
   if (muted) effects.setMuted(true);
   const drawOptions = { ...(storage && { storage }), ...(seed !== undefined && { seed }), romance: flags.v2PlayRomance === true };
   const draws = new Map();
@@ -183,6 +185,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
 
   /* Frame 20. */
   function showStart() {
+    if (closeOn && !canClose()) { closeOn = false; if (resume) { resume = null; dropped = true; } }
     show(t('title'), {
       tag: countTag(), back: onBack,
       paint(body, foot, screen) {
@@ -190,7 +193,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
         const art = labelled(drawn('div', 'art bm-intro', bombArt(200, 189)), t('art.bomb'));
         add(body, art, head(t('start.head')));
         const again = parts && resume ? button(screen, 'quiet', lobbyText(parts)('resume'), () => { effects.unlock?.(); resume(); }) : null;
-        if (canClose) {
+        if (canClose()) {
           const row = drawn('div', 'spicy bm-spicy', prop('moodHot'));
           const knob = el('span');
           const toggle = button(screen, 'togb', '', () => {
@@ -221,11 +224,12 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
   }
 
   function nextQuestion() {
-    let draw = draws.get(closeOn);
+    const withClose = closeOn && canClose();
+    let draw = draws.get(withClose);
     if (!draw) {
-      const source = closeOn ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;
+      const source = withClose ? { ...pack, buckets: { ...pack.buckets, ...closePack.buckets } } : pack;
       draw = createDraw({ ...drawOptions, pack: source, buckets: QUESTIONS, freshFirst: true });
-      draws.set(closeOn, draw);
+      draws.set(withClose, draw);
     }
     const [item] = draw.pick(1);
     if (!item) return; // every item of the session is used: the last question stays

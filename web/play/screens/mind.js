@@ -15,6 +15,7 @@ import { endsInConsonant, lobbyText } from './lobby.js';
 import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
 import { keepAwake } from './awake.js';
+import { isSpicyOptedOut } from '../../settingsStore.js';
 
 const BUCKETS = ['inner', 'seen', 'if', 'likes', 'number'];
 /* Frame 5's answers (lobby MOODS). Anything else, 'auto' included, prefers nothing. */
@@ -83,7 +84,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
   const seats = order ? [...order] : players.map((_, index) => index);
   const two = players.length === 2;
   const name = seat => players[seat].name;
-  const buckets = bucketsOf(pack, close, flags);
+  const buckets = bucketsOf(pack, isSpicyOptedOut() ? null : close, flags);
   const item = question => buckets[question.kind].items.find(entry => entry.n === question.id);
   const partnerOf = seat => (two ? null : ending.best?.(seat) ?? null);
   let state = null, draw = null, drawn_ = [];

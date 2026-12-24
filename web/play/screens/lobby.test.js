@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
 import { openLobby, lobbyText, LOBBY_GAMES } from './lobby.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
+import { setSpicyOptOut } from '../../settingsStore.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const pack = JSON.parse(read('../../../content/ko/_play/lobby.json'));
@@ -269,4 +270,28 @@ test('nine or more: who plays is tapped in seat order for each game; eight or fe
   const eight = open({ count: 8 });
   eight.card('내 안의 마피아').click();
   assert.equal(eight.heading(), '앉은 순서대로 눌러 주세요');
+});
+
+test('opted out of spicy content: no close-friend switch, and no game is opened with it on', t => {
+  t.after(() => setSpicyOptOut(false));
+  const s = open({ flags: { v2PlayClose: true, v2PlayInvite: false } });
+  const toMood = () => {
+    s.card('내 마음 맞히기').click();
+    if (s.heading() === SEATS) {
+      NAMES.slice(0, 4).forEach(name => s.tap(name));
+      s.tap('이 순서가 맞아요');
+    }
+    assert.equal(s.heading(), MOOD);
+  };
+  toMood();
+  s.cls('togb')[0].click();
+  setSpicyOptOut(true);
+  s.tap('연아가 골라 주세요');
+  assert.equal(s.started.at(-1).close, false, 'a switch turned on before the opt-out counts no more');
+  s.back(); // to the seats
+  s.back(); // to the list
+  toMood();
+  assert.equal(s.cls('spicy').length, 0);
+  s.tap('연아가 골라 주세요');
+  assert.equal(s.started.at(-1).close, false);
 });

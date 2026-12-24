@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mountShell } from '../shell.js';
 import { bucketsOf, openMind } from './mind.js';
+import { setSpicyOptOut } from '../../settingsStore.js';
 import { answers } from '../art/mind.js';
 import { inspect, loadBaseline } from '../../../tools/copy-plain.mjs';
 
@@ -443,4 +444,16 @@ test('three players, one rests: the call page is still asked', () => {
   answer(s, '현우', 1);
   receive(s, '지우');
   assert.equal(s.heading(), '누가 내 마음을 맞혔을까요?');
+});
+
+test('opted out of spicy content: the close-friend questions are not taken', t => {
+  t.after(() => setSpicyOptOut(false));
+  let reads = 0;
+  const watched = { get buckets() { reads += 1; return close.buckets; } };
+  open({ flags: { v2PlayClose: true }, close: watched });
+  assert.ok(reads > 0);
+  reads = 0;
+  setSpicyOptOut(true);
+  open({ flags: { v2PlayClose: true }, close: watched });
+  assert.equal(reads, 0);
 });
