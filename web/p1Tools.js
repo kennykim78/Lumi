@@ -377,12 +377,15 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
       return stageApi;
     }
     // A covered thing is opened by rubbing it or by the button; both end here.
-    function covered({ thing, holder, token, label, help, picks, lines }) {
+    function covered({ thing, holder, token, label, help, picks, lines, secret }) {
       let wipe = null;
       const tool = stage({ thing, label, help, drag: true, act: () => wipe() });
+      // What the cover hides is not read out until it is open.
+      secret?.setAttribute('aria-hidden', 'true');
       const canvas = el('canvas'); canvas.setAttribute('aria-hidden', 'true'); holder.appendChild(canvas);
       wipe = cover(canvas, token, tool.rub, () => {
         if (gone()) return;
+        secret?.removeAttribute('aria-hidden');
         tool.node.classList.add('is-used'); tool.actButton.disabled = true;
         tool.pass.hidden = true;
         done(picks, lines);
@@ -437,8 +440,9 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
           me(kind.me);
           say(fill(words.hidden, { name: kind.name, object: j('object', kind.name) }));
           const value = lucky[kind.id];
-          const cell = add(el('span', 'p1-cell'), el('small', '', kind.title), el('b', '', String(value)));
-          covered({ thing: cell, holder: cell, token: '--talk-obj-wood', label: words.act, help: words.help,
+          const hidden = el('b', '', String(value));
+          const cell = add(el('span', 'p1-cell'), el('small', '', kind.title), hidden);
+          covered({ thing: cell, holder: cell, secret: hidden, token: '--talk-obj-wood', label: words.act, help: words.help,
             picks: { kind: kind.id },
             lines: [fill(words.shown, { title: kind.title, topic: j('topic', kind.title), value, copula: j('copula', value) })] });
         });

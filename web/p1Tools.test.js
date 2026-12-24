@@ -48,6 +48,7 @@ async function env(flags = {}) {
   proto.insertBefore = function insertBefore(node, before) {
     this.children.splice(this.children.indexOf(before), 0, node); node.parentNode = this; return node;
   };
+  proto.removeAttribute = function removeAttribute(name) { delete this.attrs[name]; };
   const map = new Map();
   globalThis.localStorage = { get length() { return map.size; }, key: i => [...map.keys()][i] ?? null, getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: k => map.delete(k) };
   _resetMemory(); _resetV2Cache(); _resetFlags(); _setFlagsForTest({ v2TodayTalk: true, v2P1Tools: true, ...flags });
@@ -252,3 +253,13 @@ for (const way of ['skipped', 'answered']) {
     assert.deepEqual(readAction('today', when, null, stamp).tool, before.tool);
   });
 }
+
+test('the covered scratch value is not read out until it is scratched', async ctx => {
+  await env();
+  const root = await open(person, days.scratch);
+  await PICKS.scratch(root);
+  const value = all(root, 'p1-cell')[0].children[1];
+  assert.equal(value.getAttribute('aria-hidden'), 'true');
+  await use(ctx, root);
+  assert.ok(!value.getAttribute('aria-hidden'));
+});
