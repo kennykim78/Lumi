@@ -76,6 +76,7 @@
 .play-root .names.who > :last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
 .play-root .who .name { min-height: 100px; }
 .play-root .who .name b { text-align: center; }
+.play-root .who .name small:empty { display: none; } /* not picked: no gap for a number that is not there */
 .play-root .who [aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }
 .play-root .who .name:disabled { cursor: default; background: var(--alt); border-color: transparent; }
 .play-root .who .name:disabled > svg { opacity: .4; filter: grayscale(1); }
