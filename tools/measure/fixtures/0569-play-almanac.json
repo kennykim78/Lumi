@@ -749,6 +749,50 @@
           "\n/** 같은 키는 한 번만 읽는다 · 못 실으면 null. */\n"
         ]
       ]
+    },
+    "content/ko/chemistry.json": {
+      "before": "6552766f61ab361af6a026ba60dba0d8d9d67de46171ef8eba61d9044fbbd567",
+      "after": "c2c2d055ed1aec2389faed15b627a36e8db166a62e7d4ddec5097788112262fe",
+      "reverse": [
+        [
+          "  { \"id\": \"c_missionRole_spicy_02\", \"kind\": \"missionRole\", \"tone\": \"spicy\", \"situation\": \"party\", \"persona\": \"general\", \"template\": \"{A}님은 30분 동안 모두의 이름 뒤에 '님'을 붙여 불러 보세요. 원하지 않으면 건너뛰어도 괜찮아요.\" },\n  { \"id\": \"c_missionRole_spicy_03\", \"kind\": \"missionRole\", \"tone\": \"spicy\", \"situation\": \"party\", \"persona\": \"general\", \"template\": \"{A}님이 다음 게임에서 할 가벼운 규칙을 제안해 보세요. 규칙은 참여할 사람들이 모두 동의할 때만 정해 주세요.\" },\n\n",
+          "  { \"id\": \"c_missionRole_spicy_02\", \"kind\": \"missionRole\", \"tone\": \"spicy\", \"situation\": \"party\", \"persona\": \"general\", \"template\": \"{A}님은 30분 동안 모두의 이름 뒤에 '님'을 붙여 불러 보세요. 원하지 않으면 건너뛰어도 괜찮아요.\" },\n  { \"id\": \"c_missionRole_spicy_03\", \"kind\": \"missionRole\", \"tone\": \"spicy\", \"situation\": \"party\", \"persona\": \"general\", \"template\": \"{A}님이 다음 게임에서 할 가벼운 벌칙을 제안해 보세요. 벌칙은 참여할 사람들이 모두 동의할 때만 정해 주세요.\" },\n\n"
+        ]
+      ]
+    },
+    "web/boardQueue.js": {
+      "before": "c6a533efd011887bed02cfa52665055757dcd1eba9c8bc06c3f681eb48136ac9",
+      "after": "1baebd04203bb2ba36c55c48d83db2a9f0668589560482194c6c57cf569cdc82",
+      "reverse": [
+        [
+          "  }\n  let picks = Number.isInteger(restored?.picks) ? restored.picks : 0;   // cards a person picked (turn order)\n  const live = () => list.filter((i) => !(i.spicy && gate === 'skipped'));\n",
+          "  }\n  const live = () => list.filter((i) => !(i.spicy && gate === 'skipped'));\n"
+        ],
+        [
+          "    get gate() { return gate; },\n    snapshot: () => ({ opened: [...opened], gate, ...(picks ? { picks } : {}) }),\n    /** Live cards in list order, for the face-down grid. */\n    cards: () => live().map((i) => ({ id: i.id, opened: opened.has(i.id) })),\n    picks: () => picks,\n    /** Opens the picked card. */\n    open(id) {\n      if (!state.canOpen() || opened.has(id) || !live().some((i) => i.id === id)) return null;\n      opened.add(id);\n      picks += 1;\n      return id;\n    },\n    /** 복원된 열린 카드 id(살아 있는 것만). */\n",
+          "    get gate() { return gate; },\n    snapshot: () => ({ opened: [...opened], gate }),\n    /** 복원된 열린 카드 id(살아 있는 것만). */\n"
+        ],
+        [
+          " * @param {ReturnType<typeof createQueueState>} state\n * @param {{memberCount: number, names?: string[], onChange: () => void, isClosed?: () => boolean}} ctx `names` (members in join order) turns the one-open button\n *   into face-down cards that the next person picks from (approved P5 page, part 2). `isClosed` = 이 판이 봉인됐다(★FX-SEAL · 판정 0437 §4-2) —\n *   참이면 남은 카드가 있어도 **이미 있는 「다 연」 상태**(3단계 마무리 · 열기 단추 숨김+비활성 · 남은 수 숨김 · 채움 끝)로 그리고 열기를 받지 않는다.\n",
+          " * @param {ReturnType<typeof createQueueState>} state\n * @param {{memberCount: number, onChange: () => void, isClosed?: () => boolean}} ctx `isClosed` = 이 판이 봉인됐다(★FX-SEAL · 판정 0437 §4-2) —\n *   참이면 남은 카드가 있어도 **이미 있는 「다 연」 상태**(3단계 마무리 · 열기 단추 숨김+비활성 · 남은 수 숨김 · 채움 끝)로 그리고 열기를 받지 않는다.\n"
+        ],
+        [
+          "  const title = mk('p', 'board-queue__title t-h2');\n  const names = ctx.names?.length ? ctx.names : null;\n  if (names) el.setAttribute('data-picks', '');\n  const hint = mk('p', 'board-queue__hint t-caption t-muted', t(names ? 'board.pick.hint' : 'board.queue.hint'));\n  stackText.append(title, hint);\n",
+          "  const title = mk('p', 'board-queue__title t-h2');\n  const hint = mk('p', 'board-queue__hint t-caption t-muted', t('board.queue.hint'));\n  stackText.append(title, hint);\n"
+        ],
+        [
+          "\n  const closed = () => typeof ctx.isClosed === 'function' && ctx.isClosed() === true;\n  let openBtn = null;\n  let turn = null;\n  let backs = null;\n  const backById = new Map();\n  if (names) {\n    openBtn = mk('div', 'board-queue__pick');   // takes the place of the one-open button\n    turn = mk('p', 'board-queue__turn');\n    turn.setAttribute('aria-live', 'polite');\n    backs = mk('div', 'board-queue__backs');\n    openBtn.append(turn, backs);\n  } else {\n    openBtn = mk('button', 'btn btn--primary btn--block tap board-queue__open', t('board.queue.openOne'));\n    openBtn.type = 'button';\n    openBtn.addEventListener('click', () => { if (closed()) return; if (state.openNext() != null) ctx.onChange(); });\n  }\n  el.appendChild(openBtn);\n  const backFor = (id) => {\n    let b = backById.get(id);\n    if (b) return b;\n    b = mk('button', 'board-queue__back');\n    b.type = 'button';\n    b.setAttribute('data-back-id', id);\n    const img = mk('img', '');\n    img.setAttribute('alt', '');\n    img.setAttribute('src', new URL('../public/assets/v2-art/card-b.svg?v=20261216a', import.meta.url).href);\n    b.appendChild(img);\n    b.addEventListener('click', () => {\n      if (closed() || state.open(id) == null) return;\n      ctx.onChange();\n      [...backById.values()].find((x) => !x.disabled)?.focus?.({ preventScroll: true });\n    });\n    backById.set(id, b);\n    return b;\n  };\n  const drawBacks = (isClosed) => {\n    const picks = state.picks();\n    turn.textContent = picks === names.length\n      ? t('board.pick.turnAgain', { name: names[0] })\n      : t('board.pick.turn', { name: names[picks % names.length] });\n    backs.replaceChildren(...state.cards().map(({ id, opened }, i) => {\n      const b = backFor(id);\n      b.setAttribute('aria-label', t('board.pick.back', { i: i + 1 }));\n      if (opened) b.setAttribute('data-opened', ''); else b.removeAttribute('data-opened');\n      b.disabled = opened || isClosed || !state.canOpen();\n      return b;\n    }));\n  };\n  const remaining = mk('p', 'board-queue__remaining t-caption t-faint');\n",
+          "\n  const openBtn = mk('button', 'btn btn--primary btn--block tap board-queue__open', t('board.queue.openOne'));\n  openBtn.type = 'button';\n  const closed = () => typeof ctx.isClosed === 'function' && ctx.isClosed() === true;\n  openBtn.addEventListener('click', () => { if (closed()) return; if (state.openNext() != null) ctx.onChange(); });\n  el.appendChild(openBtn);\n  const remaining = mk('p', 'board-queue__remaining t-caption t-faint');\n"
+        ],
+        [
+          "    badge.textContent = String(state.remaining());\n    title.textContent = t(names ? 'board.pick.title' : 'board.queue.title', { count: total });\n    remaining.textContent = t('board.queue.remaining', { count: state.remaining() });\n",
+          "    badge.textContent = String(state.remaining());\n    title.textContent = t('board.queue.title', { count: total });\n    remaining.textContent = t('board.queue.remaining', { count: state.remaining() });\n"
+        ],
+        [
+          "    remaining.hidden = act === 3;\n    if (names) drawBacks(isClosed);\n    else openBtn.disabled = isClosed || !state.canOpen();\n    if (skipBtn) {\n",
+          "    remaining.hidden = act === 3;\n    openBtn.disabled = isClosed || !state.canOpen();\n    if (skipBtn) {\n"
+        ]
+      ]
     }
   }
 }
