@@ -11,11 +11,27 @@ const disk = name => load(`${name}-talk.json`);
 const today = disk('today'), shared = load('work-days.json');
 const daily = overall => ({ scores: { overall }, timeline: [{ slot: 'morning', score: 10 }, { slot: 'evening', score: 90 }] });
 
-test('each school chat greets with the today chat sentences, word for word', () => {
+// Kenny 12/24 16:20 item 3: the school greetings name no time of day (page 2026-12-24 class-texts 12-20).
+const SCHOOL = [
+  '오늘 전체 점수는 좋은 편이에요. 마음에 걸리는 일을 함께 살펴볼게요.',
+  '오늘은 전체 점수가 좋은 편으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.',
+  '오늘 하루의 점수를 보니 전체로는 좋은 편이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.',
+  '오늘 전체 점수는 보통이에요. 마음에 걸리는 일을 함께 살펴볼게요.',
+  '오늘은 전체 점수가 보통으로 나왔어요. 신경 쓰이는 일이 있다면 같이 살펴봐요.',
+  '오늘 하루의 점수를 보니 전체로는 보통이에요. 요즘 걱정되는 일을 함께 이야기해 봐요.',
+  '오늘 전체 점수는 낮은 편이에요. 부담을 줄일 방법을 함께 살펴볼게요.',
+  '오늘은 전체 점수가 낮은 편으로 나왔어요. 부담을 덜 수 있는 방법을 같이 찾아봐요.',
+  '오늘 하루의 점수를 보니 전체로는 낮은 편이에요. 어떻게 하면 덜 힘들지 함께 이야기해 봐요.',
+];
+
+test('the three school chats greet with the approved sentences, word for word, with no time of day', () => {
   for (const name of ['class', 'project', 'schoolmate']) {
     const pack = disk(name);
     assert.equal(pack.opening, undefined, name);
-    for (const key of GREETING_KEYS) assert.equal(pack[key], today[key], `${name} ${key}`);
+    assert.deepEqual(GREETING_KEYS.map(key => pack[key]).sort(), [...SCHOOL].sort(), name);
+    for (const [i, band] of ['good', 'mid', 'caution'].entries()) {
+      assert.deepEqual(['', '.w2', '.w3'].map(end => pack[`opening.${band}${end}`]), SCHOOL.slice(i * 3, i * 3 + 3), `${name} ${band}`);
+    }
   }
 });
 

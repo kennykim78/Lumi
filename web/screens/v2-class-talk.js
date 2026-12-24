@@ -4,9 +4,9 @@
 // mountClassTalk({ body, person, when, daily, pack, frame, shared, chartPack, onBack }) -> root | null
 //   pack = content/ko/_talk/class-talk.json · frame = content/ko/_talk/frame-talk.json
 //   shared, chartPack: see web/schoolResult.js
-// Result sentences in pack that are not approved yet, each left out while missing: result.answer.<care>,
-// result.pageTitle, result.page.<part>, result.unchanged, result.todoTitle, result.todoTag,
-// result.todo.<care>, result.methodTitle, result.method.<care>, result.methodMore.<care>.
+// Result sentences in pack, each left out while missing: result.answer.<care>, result.pageTitle,
+// result.page.<part>, result.unchanged, result.todoTitle, result.todoTag, result.todo.<care>,
+// result.methodTitle, result.method.<care>.<way>, result.methodMore.<care> (page 2026-12-24 class-texts).
 import { mountTalk } from '../talkFrame.js';
 import { dayGreeting } from '../dayGreeting.js';
 import { selfStamp, stampOf } from '../selfStamp.js';
@@ -154,19 +154,19 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, sh
     return art;
   }
 
-  // Result sentences not approved yet are absent from the pack: read them only when present.
-  const unapproved = key => Object.hasOwn(pack, key) ? pack[key] : undefined;
+  // Some result sentences exist for a few answers only (methodMore): read them only when present.
+  const optional = key => Object.hasOwn(pack, key) ? pack[key] : undefined;
 
-  /** This game's own parts of the shared school result. */
-  function own(care, n) {
+  /** This game's own parts of the shared school result. A skipped second question means listening. */
+  function own(care, way, n) {
     const page = [spread(n, false)];
-    if (unapproved(`result.page.${n}`)) page.push(text(unapproved(`result.page.${n}`), 't-body'));
+    if (optional(`result.page.${n}`)) page.push(text(optional(`result.page.${n}`), 't-body'));
     return {
-      answer: unapproved(`result.answer.${care}`),
-      page: { title: unapproved('result.pageTitle'), parts: page },
-      unchanged: unapproved('result.unchanged'),
-      todo: { title: unapproved('result.todoTitle'), tag: unapproved('result.todoTag'), job: unapproved(`result.todo.${care}`) },
-      method: { title: unapproved('result.methodTitle'), lines: [unapproved(`result.method.${care}`), unapproved(`result.methodMore.${care}`)] },
+      answer: optional(`result.answer.${care}`),
+      page: { title: optional('result.pageTitle'), parts: page },
+      unchanged: optional('result.unchanged'),
+      todo: { title: optional('result.todoTitle'), tag: optional('result.todoTag'), job: optional(`result.todo.${care}`) },
+      method: { title: optional('result.methodTitle'), lines: [optional(`result.method.${care}.${way}`), optional(`result.methodMore.${care}`)] },
     };
   }
 
@@ -185,7 +185,7 @@ export function mountClassTalk({ body, person = {}, when, daily, pack, frame, sh
   const hasResult = schoolWordsReady(shared) && !!chartPack;
   if (hasResult) {
     play.tool.art = cover;
-    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, n) });
+    play.result = (answers, n) => schoolResult({ person, when, words: shared, chartPack, own: own(answers.care, answers.way ?? 'listen', n) });
   }
   const root = mountTalk({ body, play, frame, when, self, onBack });
   if (root) {
