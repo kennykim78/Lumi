@@ -1079,7 +1079,8 @@ export function renderV2TodaySteps(person, when, query = '') {
     const dayTool = yut ? YUT : season;
     const talkOn = flag('v2TodayTalk') === true && ['ko', 'vi'].includes(getLanguage()) && Boolean(fortunePack);
     // The P1 tools take turns by date; a season day, a yut day and a die already thrown stay as they are.
-    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor) : null;
+    const almanac = flag('v2Almanac') === true;
+    const turnTool = p1Pack && talkOn && !kept && !dayTool ? p1Code.p1ToolFor(when, trace.today.favor, almanac) : null;
     const talkTool = dayTool || (kept ? 'dice' : turnTool || texts.instrument);
     const talkReaction = yut || (season ? { instrument: season, band: toolReaction.band, interp: toolReaction.interp }
       : kept || (turnTool === 'dice' ? { ...stepTwoReaction(pack, trace, 'dice', ganjiPack), branch: toolReaction.branch } : toolReaction));
@@ -1101,9 +1102,9 @@ export function renderV2TodaySteps(person, when, query = '') {
       let own = null;
       if (turnTool && turnTool !== 'dice') {
         const self = stampOf(person, person.cal);
-        const { lucky } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);
+        const { lucky, timeline } = generateDaily({ ...person, mode: person.mode || 'general' }, when, fortunePack);
         const favor = trace.today.favor;
-        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when,
+        own = p1Code.p1Talk({ pack: p1Pack, id: turnTool, when, almanac, person, timeline,
           verdict: !favor ? 'none' : favor.value > 0 ? 'good' : favor.value < 0 ? 'care' : 'mid',
           lucky: { color: lucky.colors[0], number: lucky.numbers[0], menu: lucky.menus[0] },
           read: () => readAction('today', when, null, self).tool,

@@ -2,7 +2,7 @@
 // Who has sealed which card is in state.sealed: screens must not show it before reveal().
 export const CARDS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
 export const ROUNDS = Object.freeze({ one: 6, each: 7 });
-export const MAX_PLAYERS = Object.freeze({ one: 5, each: 8 });
+export const MAX_PLAYERS = Object.freeze({ one: 8, each: 8 });
 export const PRIZE_VALUES = Object.freeze([1, 8]);
 
 const isChance = (n) => typeof n === 'number' && n >= 0 && n <= 1;

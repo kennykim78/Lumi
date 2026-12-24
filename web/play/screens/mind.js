@@ -9,7 +9,8 @@ import { PLAYERS, bet, callable, canBet, choose, createGame, currentTurn, guess,
   shown, summary, waiting } from '../rules/mind.js';
 import { createDraw } from '../draw.js';
 import { face, prop, endArt, FACE_NAMES } from '../art/base.js';
-import { answers, equal, icon, party, spotlight } from '../art/mind.js';
+import { equal, icon, party, spotlight } from '../art/mind.js';
+import { answerPictures } from './mind-picks.js';
 import { endsInConsonant, lobbyText } from './lobby.js';
 import { receiveText } from './handover.js';
 import { openSheet } from './sheet.js';
@@ -215,7 +216,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
     const box = el('div', 'pics pics--2');
     const go = button(screen, 'btn', label, () => send(picked));
     go.disabled = true;
-    const pictures = answers(question.kind, question.id);
+    const pictures = answerPictures(question.kind, question.id);
     const tiles = item(question).options.map((text, i) => {
       const tile = button(screen, '', '', () => {
         picked = i;
@@ -282,6 +283,7 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
           if (canBet(state, seat)) showBet(seat);
           else afterGuesser();
         }));
+        add(foot, button(screen, 'quiet', t('skip.question'), () => restGuesser(seat))); // frame 7
       },
     });
   }
@@ -357,7 +359,10 @@ export function openMind({ shell, pack, close = null, parts, players, order = nu
       paint(body, foot, screen) {
         middle(body);
         const said = /[!?]$/.test(option) ? option : t('answer.head', { option: option.replace(/\.$/, '') });
-        add(body, big(turn.main, 'm-hop'), head(said, t('answer.sub', { name: name(turn.main) })));
+        // frame 152: the picture of the answer, large; a question without pictures keeps the face
+        const picture = answerPictures(turn.question.kind, turn.question.id)?.[result.answer];
+        add(body, picture ? drawn('div', 'art m-hop m-pic', picture) : big(turn.main, 'm-hop'),
+          head(said, t('answer.sub', { name: name(turn.main) })));
         add(body, result.right.length ? votes(result.right, t('right'), 40) : el('p', 'say', t('answer.none')));
         // nobody answered (two players): no right or wrong page, straight to what comes next
         if (unasked) {

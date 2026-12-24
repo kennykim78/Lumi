@@ -1,8 +1,12 @@
 // The five P1 today tools behind the flag v2P1Tools: pendulum, crystal ball, three coins, scratch card, fortune wheel.
+// The sixth, the old almanac, also needs the flag v2Almanac.
 // Screens, order and words: approved-mocks/2026-12-24-p1-today-tools.html. The page draws no sound.
 // Motion always runs: there is no reduced-motion variant.
-import { dayElement, dayNumber } from '../engine/element.js';
+import { dayElement, dayIndex, dayNumber } from '../engine/element.js';
+import { goodDirection } from '../engine/scenario.js';
 import { hashSeed } from '../engine/seed.js';
+import { solarMonthAt } from '../engine/solarterms.js';
+import { shiftDate } from './datePaging.js';
 import { Mascot } from './ui/mascot.js';
 import { toolShape } from './screens/v2-shapes.js';
 import { wheelArt } from './play/art/parts.js';
@@ -14,17 +18,55 @@ const WHEEL_LABEL_TURN = 120;
 // The colour token of each crystal ball choice, as on the page.
 const ELEMENT_TOKEN = Object.freeze({ wood: '--mascot-cloud-body', fire: '--mascot-heart-body', earth: '--talk-obj-pencil', metal: '--color-surface', water: '--mascot-block-ink' });
 
+// With the almanac the turn has seven places, in the order of the page's tool list.
+const ALMANAC_CYCLE = Object.freeze(['dice', 'pendulum', 'crystal', 'almanac', 'coin', 'scratch', 'wheel']);
+export const p1Cycle = almanac => (almanac ? ALMANAC_CYCLE : P1_CYCLE);
+
 /**
  * The tool of the day. The die needs the day's fortune and the pendulum a yes or no day; without it
  * the turn goes to the tool three places on, which is never the tool of the day before or after.
  * @param {string} when 'YYYY-MM-DD' @param {{value:number}|null} favor
+ * @param {boolean} [almanac] the flag v2Almanac
  */
-export function p1ToolFor(when, favor) {
-  const at = ((dayNumber(when) % P1_CYCLE.length) + P1_CYCLE.length) % P1_CYCLE.length;
-  const id = P1_CYCLE[at];
+export function p1ToolFor(when, favor, almanac = false) {
+  const cycle = p1Cycle(almanac);
+  const at = ((dayNumber(when) % cycle.length) + cycle.length) % cycle.length;
+  const id = cycle[at];
   const closed = (id === 'dice' && !favor) || (id === 'pendulum' && !favor?.value);
-  return closed ? P1_CYCLE[(at + 3) % P1_CYCLE.length] : id;
+  return closed ? cycle[(at + 3) % cycle.length] : id;
 }
+
+/**
+ * The day's officer in the old almanac, 0 to 11: establish, remove, full, even, set, hold, break, danger,
+ * success, receive, open, close. It is the day branch counted from the solar month branch; the whole day a
+ * month starts counts in the new month.
+ * @param {string} when 'YYYY-MM-DD'
+ */
+export function officerOf(when) {
+  const [y, m, d] = when.split('-').map(Number);
+  return ((dayIndex(when) - solarMonthAt(y, m, d).branch) % 12 + 12) % 12;
+}
+
+/**
+ * What the book says about one thing that day. `row` has one mark per officer: g good, a avoid,
+ * - nothing written, x both forbidden and allowed (no answer is shown until that is decided).
+ */
+export function bookSays(row, when) {
+  return { g: 'good', a: 'avoid', '-': 'silent', x: 'both' }[row[officerOf(when)]];
+}
+
+// The line pictures of the four things, as on the page.
+const THING_ART = Object.freeze({
+  move: '<path d="M7 17l17-7 17 7v18l-17 7-17-7z"/><path d="M7 17l17 7 17-7M24 24v18M15 13l17 7v6"/>',
+  letter: '<rect x="6" y="12" width="36" height="25" rx="4"/><path d="M7 15l17 13 17-13"/>',
+  purse: '<rect x="6" y="14" width="36" height="24" rx="5"/><path d="M10 14l22-6 3 6M42 22H31a4 4 0 0 0 0 9h11"/>',
+  shoes: '<path d="M6 33V17c4 3 8 3 11 0l10 10c3 2 14 2 14 9H9a3 3 0 0 1-3-3z"/><path d="M6 31h34M19 20l-3 3M23 24l-3 3"/>',
+});
+const thingArt = id => {
+  const node = el('span', 'v2-talk__art');
+  node.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${THING_ART[id]}</svg>`;
+  return node;
+};
 
 /** Korean particle after a word; a pair is [after a final consonant, after a vowel]. */
 function josa(table, kind, word) {
@@ -99,6 +141,17 @@ const STYLES = `
 .p1t-crystal:not(.is-used) .v2-shape, .p1t-scratch:not(.is-used) .p1-cell { animation:p1-lift 3.6s ease-in-out infinite; }
 @keyframes p1-rock { 0%,100% { rotate:-2.5deg; } 50% { rotate:2.5deg; } }
 @keyframes p1-lift { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }
+.v2-talk .p1-two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.p1t-almanac:not(.is-used) .rc41-tool-surface > * { animation:p1-lift 3.6s ease-in-out infinite; }
+.p1-page { display:flex; flex-direction:column; gap:8px; width:100%; min-height:170px; padding:14px; border:1px solid var(--talk-obj-line); border-radius:14px; background:var(--talk-obj-paper); color:var(--color-text); text-align:left; }
+.p1-page > b { font-size:20px; text-align:center; }
+.p1-page > em { font-style:normal; text-align:center; }
+.p1-page--old { justify-content:center; text-align:center; }
+.p1-page small { color:var(--color-text-muted); font-size:13px; }
+.p1-cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.p1-cols ul { list-style:none; margin:4px 0 0; padding:0; font-size:15px; line-height:1.7; }
+.p1-cols li.on { font-weight:700; text-decoration:underline; text-decoration-color:var(--color-primary); text-decoration-thickness:3px; text-underline-offset:4px; }
+.p1-keep .v2-talk__art { color:var(--color-primary); }
 `;
 
 // A canvas over the hidden thing. Rubbing clears it; the button does the same.
@@ -145,8 +198,10 @@ function cover(canvas, token, onRub, onClear) {
  * One tool of one day, ready for the today talk.
  * @param {object} input pack = content/ko/_talk/p1-tools.json, verdict = 'good'|'mid'|'care'|'none',
  *   lucky = {color, number, menu} of the day, read() = the stored tool record, write(id, picks) stores it.
+ *   almanac = the flag v2Almanac; with it, person and timeline give the best time and the direction.
  */
-export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
+export function p1Talk({ pack, id: first, when, verdict, lucky, read, write, almanac = false, person, timeline }) {
+  const cycle = p1Cycle(almanac);
   // The tool of the day, until the reader changes to another one.
   let id = first;
   let words = pack[id];
@@ -154,11 +209,11 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
   // True from a change of tool until its answer is seen: the chosen tool starts fresh, as on the page.
   let changed = false;
   // The other tools of the page's list: no die, and no pendulum on a day it has no answer.
-  const others = () => P1_CYCLE.filter(name => name !== 'dice' && name !== id && (name !== 'pendulum' || verdict === 'good' || verdict === 'care'));
+  const others = () => cycle.filter(name => name !== 'dice' && name !== id && (name !== 'pendulum' || verdict === 'good' || verdict === 'care'));
   const j = (kind, word) => josa(pack.josa, kind, word);
   const day = dayNumber(when);
   // A tool comes every sixth day, so what changes per turn counts turns, not days.
-  const turn = Math.floor(day / P1_CYCLE.length);
+  const turn = Math.floor(day / cycle.length);
   const todayElement = dayElement(when);
   const worries = () => [0, 1, 2].map(i => pack.pendulum.worries[(turn + i * 2) % pack.pendulum.worries.length]);
   const spins = () => pack.wheel.spins.slice((turn % 2) * 9, (turn % 2) * 9 + 9);
@@ -190,9 +245,46 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
     return shape;
   };
 
+  const says = thing => bookSays(words.book[thing.id], when);
+  // Today's page: what the book calls good and bad today. A day it says nothing about shows one line.
+  function page(chosen) {
+    const [, month, date] = when.split('-').map(Number);
+    const node = el('span', 'p1-page');
+    node.appendChild(el('b', '', fill(words.date, { month, day: date })));
+    const cols = el('span', 'p1-cols');
+    for (const [kind, title] of [['good', words.goodTitle], ['avoid', words.avoidTitle]]) {
+      const things = words.things.filter(thing => says(thing) === kind);
+      if (!things.length) continue;
+      const list = add(el('ul'), ...things.map(thing => el('li', thing.id === chosen ? 'on' : '', thing.does)));
+      cols.appendChild(add(el('span'), el('small', '', title), list));
+    }
+    if (cols.children.length) node.appendChild(cols);
+    else if (words.things.every(thing => says(thing) === 'silent')) node.appendChild(el('em', '', words.silent));
+    return node;
+  }
+
   // What the result card shows. null = the stored picks do not belong to today's choices.
   function outcome(picks) {
     if (!picks) return null;
+    if (id === 'almanac') {
+      const thing = words.things.find(item => item.id === picks.thing);
+      if (!thing) return null;
+      const said = says(thing);
+      const slot = words.slots[timeline.reduce((a, b) => (b.score > a.score ? b : a)).slot];
+      const good = said === 'good';
+      const judged = good || said === 'avoid';
+      return {
+        keep: [thingArt(thing.id)], keepText: fill(words.keep, { name: thing.name }),
+        // Both forbidden and allowed: no answer. Nothing written: the one line, and no to-do.
+        answer: judged ? fill(good ? words.answerGood : words.answerAvoid, { act: thing.act })
+          : said === 'silent' ? words.silent : null,
+        blocks: [[words.pageTitle, page(thing.id)],
+          [words.timeTitle, fill(words.time, { slot, dir: words.dirs[goodDirection(person, when)] })]],
+        tag: judged ? (good ? words.tagGood : words.tagAvoid) : null,
+        todo: judged ? (good ? fill(words.todoGood, { slot, start: thing.start }) : thing.ready) : null,
+        why: fill(words.why, { name: thing.name, object: j('object', thing.name) }),
+      };
+    }
     if (id === 'pendulum') {
       const worry = worries().find(item => item.id === picks.worry);
       const good = verdict === 'good';
@@ -211,7 +303,10 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
       const color = words.colors.find(item => item.el === picks.color);
       if (!color) return null;
       const seen = word(color);
-      const values = { name: color.name, element: words.elements[color.el], day: words.elements[todayElement] };
+      const topic = j('topic', color.name);
+      // named and color hold the name with its particle, so the long sentences stay short in the pack.
+      const values = { name: color.name, topic, named: color.name + topic, color: color.name + j('object', color.name),
+        element: words.elements[color.el], day: words.elements[todayElement] };
       return {
         keep: [swatch(color)], keepText: fill(words.keep, values),
         answer: seen.word, sub: picks.mood === 'heavy' ? seen.heavy : seen.light,
@@ -254,7 +349,7 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
   const stored = () => {
     const record = read();
     // What was last opened today is the tool on screen, also after coming back.
-    if (!changed && record?.opened === true && record.id !== 'dice' && P1_CYCLE.includes(record.id)) choose(record.id);
+    if (!changed && record?.opened === true && record.id !== 'dice' && cycle.includes(record.id)) choose(record.id);
     return record?.id === id && record.opened === true ? outcome(record.picks) : null;
   };
 
@@ -267,12 +362,16 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
     };
     const heading = text => el('h2', 't-h2', text);
     if (result.keepText) box.appendChild(add(el('div', 'p1-keep'), ...(result.keep || []), el('p', '', result.keepText)));
-    const answer = block('answer', 'v2-talk__scene');
-    const text = add(el('div'), heading(pack.answerTitle), el('p', '', result.answer));
-    if (result.sub) text.appendChild(el('p', 'p1-sub', result.sub));
-    add(answer, Mascot({ kind: 'moon', size: 88, face: result.face }), text);
-    add(block('reason'), heading(result.reason[0]), el('p', '', result.reason[1]));
-    add(block('todo', 'v2-talk__one'), heading(pack.todoTitle), el('span', 'v2-talk__tag', result.tag), el('p', '', result.todo));
+    if (result.answer) {
+      const answer = block('answer', 'v2-talk__scene');
+      const text = add(el('div'), heading(pack.answerTitle), el('p', '', result.answer));
+      if (result.sub) text.appendChild(el('p', 'p1-sub', result.sub));
+      add(answer, Mascot({ kind: 'moon', size: 88, face: result.face }), text);
+    }
+    for (const [title, body] of result.blocks || [result.reason]) {
+      add(block('reason'), heading(title), typeof body === 'string' ? el('p', '', body) : body);
+    }
+    if (result.todo) add(block('todo', 'v2-talk__one'), heading(pack.todoTitle), el('span', 'v2-talk__tag', result.tag), el('p', '', result.todo));
     const why = block('why');
     for (const [label, sentence] of [[pack.whyLabel, result.why], [pack.sameLabel, result.same || pack.same]]) {
       add(why, add(el('p'), el('b', '', `${label}: `), el('span', '', sentence)));
@@ -409,10 +508,17 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
           }]));
         });
       },
+      almanac() {
+        tiles(words.things.map(thing => ({ ...thing, art: thingArt(thing.id) })), thing => {
+          me(fill(words.me, { does: thing.does }));
+          say(fill(words.picked, { act: thing.act }));
+          leaf(thing.id);
+        }, 'p1-two');
+      },
       crystal() {
         tiles(words.colors.map(color => ({ ...color, art: swatch(color) })), color => {
-          me(fill(words.me, { name: color.name }));
-          say(fill(words.askMood, { name: color.name, element: words.elements[color.el] }));
+          me(fill(words.me, { name: color.name, subject: j('subject', color.name) }));
+          say(fill(words.askMood, { name: color.name, topic: j('topic', color.name), element: words.elements[color.el] }));
           choices('v2-talk__row', 'btn btn--line', words.moods.map(mood => [mood.name, () => {
             me(mood.me); say(words.fog);
             const shape = toolShape('crystal', 'idle');
@@ -494,6 +600,36 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
       } });
     }
 
+    // The book opens on yesterday's page; a second press turns to today's.
+    function leaf(thing) {
+      let open = false;
+      stage({ thing: toolShape('almanac', 'idle'), label: words.act, help: words.help, act: async tool => {
+        const { surface } = tool;
+        if (!open) {
+          open = true;
+          const old = el('span', 'p1-page p1-page--old');
+          add(old, el('b', '', fill(words.dayOnly, { day: Number(shiftDate(when, -1).slice(8)) })), el('small', '', words.yesterday));
+          surface.removeChild(surface.children[0]); surface.appendChild(old);
+          old.animate?.([{ transform: 'scaleX(.94)' }, { transform: 'scaleX(1)' }], { duration: 400, easing: 'cubic-bezier(.22,.68,.2,1)' });
+          await wait(400);
+          if (gone()) return;
+          tool.help.textContent = words.oneMore; tool.actButton.textContent = words.turnAct;
+          surface.setAttribute('aria-label', words.turnAct);
+          tool.reopen();
+          return;
+        }
+        surface.children[0].animate?.([{ transform: 'scaleX(1)', transformOrigin: 'left' }, { transform: 'scaleX(.04)', transformOrigin: 'left' }], { duration: 400, easing: 'ease-in', fill: 'forwards' });
+        await wait(400);
+        if (gone()) return;
+        const today = page(thing);
+        surface.removeChild(surface.children[0]); surface.appendChild(today);
+        today.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+        await wait(400);
+        if (gone()) return;
+        done({ thing }, [words.opened]);
+      } });
+    }
+
     function toss(decision) {
       const { tails } = flips(decision);
       let thrown = 0;
@@ -561,9 +697,11 @@ export function p1Talk({ pack, id: first, when, verdict, lucky, read, write }) {
       ask: () => words.say,
       // The line on the result screen is the tool's own answer.
       line: () => {
-        const answer = stored()?.answer;
+        const result = stored();
+        const answer = result?.answer;
         // The crystal ball's answer is one word, so it is said in the sentence that showed it.
-        return answer && id === 'crystal' ? fill(words.seen, { word: answer, quoted: j('quoted', answer) }) : answer || null;
+        // The almanac can be without an answer; then the line names the chosen thing.
+        return answer && id === 'crystal' ? fill(words.seen, { word: answer, quoted: j('quoted', answer) }) : answer || result?.keepText || null;
       },
     },
     talk: {

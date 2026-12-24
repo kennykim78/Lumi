@@ -7,7 +7,7 @@ export const LOBBY_GAMES = Object.freeze([
   { id: 'bomb', min: 2, max: 8, phones: 'one' },
   { id: 'mafia', min: 4, max: 8 },
   { id: 'idealType', min: 3, max: 8 },
-  { id: 'noticeCard', min: 2, max: 5, phones: 'one' }, // no own-phone play is built
+  { id: 'noticeCard', min: 2, max: 8, phones: 'one' }, // no own-phone play is built
   { id: 'mindGauge', min: 2, max: 8 },
   { id: 'surpriseBox', min: 3, max: 6 },
   { id: 'balloon', min: 2, max: 8, phones: 'each' },

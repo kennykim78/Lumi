@@ -1,9 +1,10 @@
 // 12/24 lane A 7c5532bf (card word, focus clock, P1 tool fixes, group project sentences).
-// Newest layer: reversed before 0567 and every older ledger, so their digests stay unchanged.
+// Reversed after 0569 and before 0567 and every older ledger, so their digests stay unchanged.
 // Exact registered blocks only. No screen check.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { beforePlayAlmanac } from './0569-play-almanac.mjs';
 
 export const focusClockHash = source => createHash('sha256').update(source).digest('hex');
 export const focusClockLayer = JSON.parse(readFileSync(new URL('./fixtures/0568-focus-clock.json', import.meta.url), 'utf8'));
@@ -24,11 +25,12 @@ function reverseTree(value, now, old) {
 }
 
 export function beforeFocusClock(file, source) {
+  source = beforePlayAlmanac(file, source); // 0569 (newer layer) is reversed first.
   const row = focusClockLayer.rows[file];
   if (!row) return source;
   if (typeof source !== 'string') {
     if (!file.endsWith('.json')) return source;
-    const current = readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const current = beforePlayAlmanac(file, readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     if (focusClockHash(current) !== row.after) return source;
     return reverseTree(source, JSON.parse(current), JSON.parse(beforeFocusClock(file, current)));
   }

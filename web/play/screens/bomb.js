@@ -223,7 +223,7 @@ export function openBomb({ shell, pack, parts = null, penaltyPack = null, player
     const [item] = draw.pick(1);
     if (!item) return; // every item of the session is used: the last question stays
     draw.mark(item);
-    question = item.text;
+    question = item.text.replace(/\.$/, ''); // frame 22: a question has no full stop
   }
 
   function light() {
