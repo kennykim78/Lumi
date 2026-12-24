@@ -1591,6 +1591,44 @@
           "    } catch {\n      if (root.hidden) return;\n      clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);\n"
         ]
       ]
+    },
+    "web/talkFrame.js": {
+      "before": "e8e9ac274d5a040b3cd08073a21d1e5c7406d1e954b36f0c80a8950533ac1ce0",
+      "after": "d994aebe58965a0753a4d2861517f39f751ea7bf91d5df42a338338852518735",
+      "reverse": [
+        [
+          "  }\n  // A fresh page has had no touch or key, so the browser rings a script focus. No mock draws that ring.\n  function take(target) {\n    if (globalThis.navigator?.userActivation?.hasBeenActive === false) {\n      target.setAttribute('data-quiet-focus', '');\n      target.addEventListener('blur', () => target.removeAttribute('data-quiet-focus'), { once: true });\n    }\n    target.focus({ preventScroll: true });\n  }\n  function focusAnswer(box) {\n",
+          "  }\n  function focusAnswer(box) {\n"
+        ],
+        [
+          "    const target = title && !title.textContent ? title.parentNode : title;\n    if (target) { target.setAttribute('tabindex', '-1'); take(target); }\n    return !!target;\n",
+          "    const target = title && !title.textContent ? title.parentNode : title;\n    if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }\n    return !!target;\n"
+        ],
+        [
+          "    if (state.view === 'result' && focusAnswer(act)) { act.scrollIntoView?.({ block: 'start' }); return; }\n    if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); take(target); }\n    // The conversation stays above: bring the start of the result into view.\n",
+          "    if (state.view === 'result' && focusAnswer(act)) { act.scrollIntoView?.({ block: 'start' }); return; }\n    if (target) { if (target.tagName !== 'BUTTON') target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }\n    // The conversation stays above: bring the start of the result into view.\n"
+        ]
+      ]
+    },
+    "web/ui/talkQuestions.js": {
+      "before": "94c7e8f5a478da4607295de8f9155547d2371792ece81b5fd43db48281c2b97e",
+      "after": "bed97350fe5c50709238961c8a83e6f56341b0f073ae88fc4276cf9c94060f1b",
+      "reverse": [
+        [
+          ".talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }\n.talk [data-quiet-focus]:focus-visible { outline:none; }\n/* The tinted top of the mock: full width of the app column (its padding is 32px 24px), fading out at 200px. */\n",
+          ".talk :focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }\n/* The tinted top of the mock: full width of the app column (its padding is 32px 24px), fading out at 200px. */\n"
+        ]
+      ]
+    },
+    "web/v2PresentTalk.test.js": {
+      "before": "3594f17d943308a4861c015c198987643d9b2a0a9cfdded2c120b5d1d33e74e7",
+      "after": "05186fed971c3f7a67fb689483b7e6d05cf81e95bda72cf1d3cd34e399067623",
+      "reverse": [
+        [
+          "});\n\n// No mock draws a ring on the answer: only someone who used the keyboard may see one.\ntest('a result opened on a fresh page draws no ring on the heading it focuses', async () => {\n  await env(); press(mount(), 'team', 'seeNow');\n  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');\n  const open = hasBeenActive => {\n    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userActivation: { hasBeenActive } } });\n    document.activeElement = document.body;\n    const root = mount(), focused = document.activeElement;\n    assert.ok(walk(root).includes(focused), 'the heading still takes focus');\n    return { root, quiet: focused.getAttribute('data-quiet-focus') != null };\n  };\n  try {\n    const fresh = open(false);\n    assert.equal(fresh.quiet, true);\n    assert.ok(walk(fresh.root).some(node => node.tag === 'style' && /\\[data-quiet-focus\\]:focus-visible\\s*\\{\\s*outline:\\s*none/.test(node._text)));\n    assert.equal(open(true).quiet, false);\n  } finally {\n    if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator;\n  }\n});\n",
+          "});\n"
+        ]
+      ]
     }
   }
 }
