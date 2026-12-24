@@ -5345,7 +5345,19 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   /* 그림 파일·주사위·카드 뒷면. transform 은 뒤집기·굴리기가 쓰므로 rotate 만 건드린다. */
   #app .v2-art-die, #app .v2-art-card-image, #app .v2-art-board-back { animation: art-rock 4s ease-in-out infinite; }
   #app .v2-art-zodiac { animation: art-rock 2.8s ease-in-out infinite; }
+  /* Talk tools while they wait for a touch (Kenny 12/24 09:47): rock 2.5deg 4s, or lift 3px 3.6s.
+     --tool-delay sets neighbours apart. rotate/translate leave transform to the tool's own action. */
+  .tool-rock, .tool-lift { --tool-delay: 0s; }
+  .tool-rock { animation: art-rock 4s ease-in-out var(--tool-delay) infinite; }
+  .tool-lift:not(:disabled) { animation: tool-lift 3.6s ease-in-out var(--tool-delay) infinite; }
+  /* A dealt row keeps its entrance and then lifts. */
+  #app .talk:is([data-talk-motion="in"], [data-talk-motion="ask"]) .talk__act [role="group"] > .tool-lift:not(:disabled) {
+    animation: talk-in 240ms var(--d, 120ms) ease-out both, tool-lift 3.6s ease-in-out var(--tool-delay) infinite;
+  }
+  /* Talk cards lift as a whole, so their picture does not rock as well. */
+  #app .talk-lover__card .v2-art-card-image, #app .talk-lover__slot .v2-art-card-image { animation: none; }
 }
+@keyframes tool-lift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
 @keyframes art-rock { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
 @keyframes art-blink { 0%, 92%, 100% { scale: 1 1; } 96% { scale: 1 .1; } }
 @keyframes art-look { 0%, 30%, 100% { translate: 0; } 38%, 55% { translate: -2px; } 63%, 85% { translate: 1.5px; } }

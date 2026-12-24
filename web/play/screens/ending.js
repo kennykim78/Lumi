@@ -181,7 +181,6 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     const rows = el('ul', 'rows');
     if (mark?.pair) {
       add(rows, pairRow(mark.pair));
-      if (mark.line) add(rows, row(mark.pair, t('group.all'), mark.line));
       return add(boxOf(prop('moodLove', { width: 30, height: 30 }), 'box.saju'), rows);
     }
     // With two players the best fit and the neighbour are the same person.
@@ -191,7 +190,10 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
     }
     const tie = ending.ties?.[seat]?.[mark?.doubt];
     if (tie) add(rows, row([mark.doubt], t('doubt.head', { name: people[mark.doubt].name }), t(`tie.${tie}`)));
-    if (me.neighbour) {
+    const far = mark?.far?.seats.find(i => ending.relations?.[seat]?.[i]);
+    if (far !== undefined) {
+      add(rows, row([far], t('far.head', { name: people[far].name }), t(`close.${ending.relations[seat][far]}`), mark.far.text));
+    } else if (me.neighbour) {
       const { seat: other, relation } = me.neighbour;
       add(rows, row([other], t('neighbour.sub', { name: people[other].name }), t(`close.${relation}`),
         mark?.near?.seats.includes(other) ? mark.near.text : t(`note.${relation}`)));
@@ -225,8 +227,10 @@ export function openEnding({ shell, pack, parts, ending, again, next, lead, game
    *  { seats, text } = what the game saw, said under the best fit when that player is one of them;
    *  near: { seats, text } = the same under the neighbour (frame 156);
    *  doubt: a seat the game saw this player doubt, shown with what that one is to them (frame 58);
+   *  far: { seats, text } = who the game saw farthest from this player: the first of them takes the place of
+   *  the neighbour, with `text` under it (frame 118);
    *  pair: [a, b] = the page of the whole group (frame 166): the top pair of the board instead of the seat's own
-   *  rows, and `line` = what is said about the group. Both seats need a birthday, as open.js bestPair() gives them. */
+   *  rows. Both seats need a birthday, as open.js bestPair() gives them. */
   function paint(box, seat, redo, mark) {
     if (mark?.pair && !mark.pair.every(i => people[i].best)) mark = null;
     if (people[seat].ready) {

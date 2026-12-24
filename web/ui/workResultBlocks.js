@@ -10,6 +10,7 @@ import { t } from '../i18nClient.js';
 import { Mascot } from './mascot.js';
 import { dayColumns, elementWheel, nineCells, starCells, valueBars } from './charts.js';
 import { text } from './talkQuestions.js';
+import { animateCharts } from './chartMotion.js';
 
 const LUNAR_KEYS = ['calendar', 'leapMonth', 'lunarDate', 'birthCandidates'];
 /** The face follows the saju verdict, as on the today result. */
@@ -151,5 +152,5 @@ export function workResultCard({ say, day, art, topic, todo, fold, whyFirst = da
     const folded = add(box('talk-res__fold', 'details'), text(more, '', 'summary'), add(box(''), rest));
     folded.setAttribute('data-talk-block', 'fold'); card.appendChild(folded);
   }
-  return card;
+  return animateCharts(card);
 }

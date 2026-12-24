@@ -192,10 +192,11 @@ export function mountFocusTalk({ body, person = {}, when, daily, pack, frame, on
   function plan(key, min) {
     const [aria, work, rest, note, start] = [`${key}.aria`, 'result.plan.work', 'result.plan.rest', `${key}.note`, `${key}.button`].map(k => say(k));
     if (!aria || !work || !rest) return null;
-    const cells = text('', 'talk-mins', 'div'); cells.setAttribute('role', 'img'); cells.setAttribute('aria-label', aria);
+    const cells = text('', 'talk-mins', 'div'); cells.setAttribute('role', 'img'); cells.setAttribute('aria-label', aria); cells.setAttribute('data-motion-chart', '');
     for (let i = 0; i < 5; i += 1) {
       const full = i < min / 5, cell = text(full ? work : rest, '', 'i');
-      cell.setAttribute('data-full', String(full)); cells.appendChild(cell);
+      cell.setAttribute('data-full', String(full));
+      cell.setAttribute('data-motion', 'show'); cell.setAttribute('data-step', String(i)); cells.appendChild(cell);
     }
     let press = null;
     if (start) {

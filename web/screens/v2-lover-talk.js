@@ -68,6 +68,8 @@ const STYLES = `${ART_ROCK}
 .talk-lover-res__sec { display:flex; flex-direction:column; gap:8px; padding:14px 11px; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); font-size:15px; }
 .talk .talk-lover-res__sec h3 { font-size:15px; font-weight:700; line-height:1.5; }
 .talk-lover-res__sec[data-lav] { background:var(--situation-bored); }
+/* The mock's 4px above and below each chart. It sits on the holder: the shared drawing sets its own margin inline. */
+.talk-lover-res__sec[data-lover-block] > div { margin-block:4px; }
 .talk-lover-res__sec[data-todo] { border-color:color-mix(in srgb, var(--token-mid-fg) 35%, var(--color-border)); background:var(--token-mid-bg); }
 .talk-lover-res__mean { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:center; }
 .talk-lover-res__mean img { width:44px; height:74px; object-fit:cover; border-radius:6px; }
@@ -164,7 +166,8 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
       return { slot, caption };
     });
     const cards = deck.map((n, i) => {
-      const card = button('', () => take(n), `card-${i}`, 'talk-lover__card');
+      const card = button('', () => take(n), `card-${i}`, 'talk-lover__card tool-lift');
+      card.setAttribute('style', `--tool-delay:-${(i * 1.3 % 3.6).toFixed(1)}s`);
       card.setAttribute('aria-label', copy('tool.choose', { num: i + 1 }));
       const back = cardBack(); back.setAttribute('aria-hidden', 'true'); card.appendChild(back);
       fan.appendChild(card);
@@ -191,7 +194,8 @@ export function mountLoverTalk({ body, person, when, pairId, paired, pack, frame
     function turnStep() {
       fan.remove(); skip.remove(); seats.setAttribute('data-pick', 'false');
       const flips = slots.map(({ slot, caption }, i) => {
-        const flip = button('', () => open(), `flip-${i ? 'you' : 'me'}`, 'talk-lover__card');
+        const flip = button('', () => open(), `flip-${i ? 'you' : 'me'}`, 'talk-lover__card tool-lift');
+        flip.setAttribute('style', `--tool-delay:-${i * 1.3}s`);
         flip.setAttribute('aria-label', copy(`tool.turn${i ? 'You' : 'Me'}`));
         const back = cardBack(); back.setAttribute('aria-hidden', 'true'); flip.appendChild(back);
         slot.textContent = ''; slot.appendChild(flip);
