@@ -150,20 +150,6 @@
         ]
       ]
     },
-    "web/actionStore.js": {
-      "before": "c1b8e9f8161d1a9706803951a52e5373280fc4092841df4bbd49a1bab6e47167",
-      "after": "97e4a47d990acc61cde8945a25579e37646f9ebc252d7662c7e25b2017ae4011",
-      "reverse": [
-        [
-          "import { deckOrder } from '../engine/tarot2/spread.js';\nimport { recordTodayState, keepOn } from './keepStore.js';\n\n",
-          "import { deckOrder } from '../engine/tarot2/spread.js';\n\n"
-        ],
-        [
-          "function writeRaw(face, when, state, pairId = null) {\n  // Today's cards and topics also go to the collection and the 7-day record (flag v2Keep).\n  if (face === 'today' && keepOn('v2Keep')) recordTodayState(when, state, state[STAMP_FIELD]);\n  const raw = JSON.stringify(state);\n",
-          "function writeRaw(face, when, state, pairId = null) {\n  const raw = JSON.stringify(state);\n"
-        ]
-      ]
-    },
     "web/deleteData.test.js": {
       "before": "7de1376248413b807ae63b6e6b80cc0f6f091d6e8d0ef8beb5f35920566373ab",
       "after": "4b3df900d71187e58af2b6abf5cea239bb6f8146ab8d03061011d5e2fe635f53",
@@ -658,16 +644,6 @@
         ]
       ]
     },
-    "public/assets/entry-screens.css": {
-      "before": "35ec5dda388ef06c152e3504f05087ada30e1166035d63509ca9207d85812f9a",
-      "after": "0992fb600e7231349f7a4d60e0944711dd928a536c2307df106e5f68a951f533",
-      "reverse": [
-        [
-          ".v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n/* Calendar kind: legend and two radio cards, as in the 2026-12-22 stage5 mock. */\n.v2-steps--couple[data-couple-start] .v2c-cal { border: 0; margin: 0; padding: 0; min-width: 0; }\n.v2-steps--couple[data-couple-start] .v2c-cal legend { padding: 0; margin-bottom: var(--space-xs); font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__track { gap: 8px; padding: 0; background: none; }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px solid var(--color-border-strong); border-radius: 14px; background: var(--color-surface); color: var(--v2-ink-primary); font-weight: 400; }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt::before { content: ''; box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--color-border-strong); border-radius: 50%; background: var(--color-surface); }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt[aria-checked=\"true\"]::before { border: 2px solid var(--color-primary); background: var(--color-primary); box-shadow: inset 0 0 0 3px var(--color-surface); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n",
-          ".v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n"
-        ]
-      ]
-    },
     "web/examTalk.js": {
       "before": "5e06560f21766e3219435ecc7f920b24224ceea0e83eb01fb43b59b5db29844c",
       "after": "0b5d27fc11dca11b53d1983659a8c76b2cf5103d14e0c8faefbe59d28eb9adc4",
@@ -893,48 +869,6 @@
         [
           "    }\n    backTo(COUPLE_BACK_HASH);\n  });\n",
           "    }\n    location.hash = COUPLE_BACK_HASH;\n  });\n"
-        ]
-      ]
-    },
-    "web/screens/v2-today-talk.js": {
-      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
-      "after": "7c1328709e4b6f68c9392701f8c6eb4c8844852fc6e867446bdba27676f18c52",
-      "reverse": [
-        [
-          "import { backTo } from '../backTo.js';\nimport { t, getLanguage } from '../i18nClient.js';\n",
-          "import { t, getLanguage } from '../i18nClient.js';\n"
-        ],
-        [
-          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
-          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
-        ],
-        [
-          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { backTo('#/'); }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n",
-          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n"
-        ],
-        [
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
-          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
-        ],
-        [
-          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
-          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
-        ],
-        [
-          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
-          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
-        ],
-        [
-          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
-          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
-        ],
-        [
-          "      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');\n      if (root.hidden || root.isConnected === false) return;   // left for the earlier screen, or for another one\n      if (added?.words && !extras) {\n",
-          "      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');\n      if (root.hidden) return;\n      if (added?.words && !extras) {\n"
-        ],
-        [
-          "    } catch {\n      if (root.hidden || root.isConnected === false) return;\n      clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);\n",
-          "    } catch {\n      if (root.hidden) return;\n      clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);\n"
         ]
       ]
     },
@@ -1848,9 +1782,45 @@
         ]
       ]
     },
+    "public/assets/entry-screens.css": {
+      "before": "35ec5dda388ef06c152e3504f05087ada30e1166035d63509ca9207d85812f9a",
+      "after": "d5775afb5d0ac7f706f75ea9c8668105497ef2bcd9d6700097304d95712fe68c",
+      "reverse": [
+        [
+          ".entry-couple__choice[aria-pressed=\"true\"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }\n/* Stage5 mock motion: choices and form come in, a tapped choice presses and its mascot hops. */\n@keyframes couple-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }\n@keyframes couple-press { 40% { transform: scale(.95); } }\n@keyframes couple-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-7px) rotate(-3deg); } 70% { transform: translateY(0) rotate(2deg); } }\n.entry-couple__choice.is-in { animation: couple-in 240ms var(--d, 0ms) ease-out backwards; }\n.entry-couple__choice.hit { animation: couple-press 200ms ease-out; }\n.entry-couple__choice.hit svg { animation: couple-hop 260ms ease-out; }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target:not([hidden]) { animation: couple-in 240ms ease-out; }\n.entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }\n.v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n/* Calendar kind: legend and two radio cards, as in the 2026-12-22 stage5 mock. */\n.v2-steps--couple[data-couple-start] .v2c-cal { border: 0; margin: 0; padding: 0; min-width: 0; }\n.v2-steps--couple[data-couple-start] .v2c-cal legend { padding: 0; margin-bottom: var(--space-xs); font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__track { gap: 8px; padding: 0; background: none; }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px solid var(--color-border-strong); border-radius: 14px; background: var(--color-surface); color: var(--v2-ink-primary); font-weight: 400; }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt::before { content: ''; box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--color-border-strong); border-radius: 50%; background: var(--color-surface); }\n.v2-steps--couple[data-couple-start] .v2c-cal .birth-picker__opt[aria-checked=\"true\"]::before { border: 2px solid var(--color-primary); background: var(--color-primary); box-shadow: inset 0 0 0 3px var(--color-surface); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n",
+          ".entry-couple__choice[aria-pressed=\"true\"] { outline: 2px solid var(--color-primary); background: var(--color-surface-alt); }\n.entry-couple__birth-help, .entry-couple__hour-help { margin: 0; color: var(--action-help-fg-on-light); }\n.v2-steps--couple[data-couple-start] .v2-couple__hour-unknown { display: none; }\n.v2-steps--couple[data-couple-start] .entry-couple__calendar-label { font-weight: 600; color: var(--v2-ink-primary); }\n/* Lover chat: title and the longer tag share the head row, as in the approved mock. */\n"
+        ],
+        [
+          ".v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-title { font-size: 22px; line-height: 29px; scroll-margin-top: var(--space-sm); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-help { color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .entry-couple__choice { border-radius: 16px; }\n/* Fields and submit as in the 2026-12-22 stage5 mock (.field input/select, .btn). */\n#app .v2-steps--couple[data-couple-start] .v2-skeleton__target-input,\n#app .v2-steps--couple[data-couple-start] .v2-skeleton__name-input,\n#app .v2-steps--couple[data-couple-start] .v2-couple__hour-select { min-height: 48px; padding-block: 10px; padding-left: 14px; border: 1px solid var(--color-border-strong); border-radius: 14px; font-size: 16px; line-height: 24px; font-weight: 400; }\n#app .v2-steps--couple[data-couple-start] .v2-couple__hour-select { color: var(--v2-ink-primary); }\n#app .v2-steps--couple[data-couple-start] .v2-skeleton__target-input::placeholder { color: var(--color-text-muted); }\n#app .v2-steps--couple[data-couple-start] .v2-skeleton__go { min-height: 48px; padding: 11px 18px; border: 1px solid var(--color-primary); border-radius: var(--v2-radius-pill); font-size: 15px; line-height: 24px; font-weight: 500; }\n.v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }\n",
+          ".v2-steps--couple[data-couple-start] .v2-couple__hour-label { font-weight: 600; font-size: 14px; color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-title { font-size: 22px; line-height: 29px; }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-help { color: var(--v2-ink-primary); }\n.v2-steps--couple[data-couple-start] .entry-couple__choice { border-radius: 16px; }\n.v2-steps--couple[data-couple-start] .v2-skeleton__target-input { border-color: var(--v2-line-default); min-height: 48px; padding-block: var(--space-sm); font-size: var(--type-body-size); line-height: var(--type-body-line); }\n.v2-steps--couple[data-couple-start] .v2-skeleton__go { background: var(--color-primary); }\n"
+        ]
+      ]
+    },
+    "web/actionStore.js": {
+      "before": "c1b8e9f8161d1a9706803951a52e5373280fc4092841df4bbd49a1bab6e47167",
+      "after": "bd6f7928a4066bfca7ab528e27657a840e4d37a5943817d5d60ca22c38d30faf",
+      "reverse": [
+        [
+          "import { deckOrder } from '../engine/tarot2/spread.js';\nimport { recordTodayState, keepOn } from './keepStore.js';\n\n",
+          "import { deckOrder } from '../engine/tarot2/spread.js';\n\n"
+        ],
+        [
+          "  try {\n    // 쓰기 탐침 없음 — 가득 차도 저장한 값은 읽혀야 한다. 예외는 호출부가 잡는다.\n    return typeof localStorage === 'undefined' ? null : localStorage;\n  } catch {\n",
+          "  try {\n    if (typeof localStorage === 'undefined') return null;\n    const probe = '__lumi_aprobe__';\n    localStorage.setItem(probe, '1');\n    localStorage.removeItem(probe);\n    return localStorage;\n  } catch {\n"
+        ],
+        [
+          "  const store = safeStorage();\n  const old = (key) => { const p = parseKey(key); return !!p && dayIndex(p.date) < cutoff; };\n  const doomed = new Set([..._memory.keys()].filter(old));\n  for (const key of doomed) _memory.delete(key);\n  try {\n    const stored = [];\n    for (let i = 0; i < store.length; i += 1) stored.push(store.key(i));\n    for (const key of stored.filter(old)) { store.removeItem(key); doomed.add(key); }\n  } catch { /* 저장소 차단 — 청소는 다음에 */ }\n  return doomed.size;\n}\n",
+          "  const store = safeStorage();\n  if (!store) {\n    let n = 0;\n    for (const key of [..._memory.keys()]) {\n      const p = parseKey(key);\n      if (p && dayIndex(p.date) < cutoff) { _memory.delete(key); n += 1; }\n    }\n    return n;\n  }\n  const doomed = [];\n  for (let i = 0; i < store.length; i += 1) {\n    const key = store.key(i);\n    const p = parseKey(key);\n    if (p && dayIndex(p.date) < cutoff) doomed.push(key);\n  }\n  for (const key of doomed) store.removeItem(key);\n  return doomed.length;\n}\n"
+        ],
+        [
+          "function writeRaw(face, when, state, pairId = null) {\n  // Today's cards and topics also go to the collection and the 7-day record (flag v2Keep).\n  if (face === 'today' && keepOn('v2Keep')) recordTodayState(when, state, state[STAMP_FIELD]);\n  const raw = JSON.stringify(state);\n",
+          "function writeRaw(face, when, state, pairId = null) {\n  const raw = JSON.stringify(state);\n"
+        ]
+      ]
+    },
     "web/app.js": {
       "before": "08d33040882dc9cc78ca25509fc249444d9383f4e84314ef1e3dc7a4273f2b3b",
-      "after": "3879261e8d09a235425e8ee6fd22df2aa0c49c20281e2ba7541bea57cd65860e",
+      "after": "d06d56d56689bc375f7bd227ebe972e0fb5fd51757f3e0aadbc719b809595777",
       "reverse": [
         [
           " * 본문은 대부분 t() placeholder + // B3/B4 — 실제 엔진 배선은 후속 트랙.\n */\nimport { backTo } from './backTo.js';\nimport { firstChar } from './firstChar.js';\nimport { initI18n, isI18nReady, t, getLanguage, getCountry, setLanguage, LOCALE_TAG } from './i18nClient.js';\n",
@@ -1859,6 +1829,14 @@
         [
           "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack, loadKeepPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n",
           "import { mountSchoolmateTalk } from './screens/v2-schoolmate-talk.js';\nimport { mountCollabTalk } from './screens/v2-collab-talk.js';\nimport { loadPresentTalkPack, loadExamTalkPack, loadDecideTalkPack, loadFocusTalkPack, loadFrameTalkPack, loadClassTalkPack, loadProjectTalkPack, loadSchoolmateTalkPack, loadCollabTalkPack, loadSchoolResultPack, loadTalkPack } from './v2Pack.js';\nimport { mountTodayEntry } from './screens/today-entry.js';\n/* ⛔`report-preview`(결제 전 목차·가격 프리뷰) 미사용 — 모듈은 남긴다(위와 같은 이유). */\n"
+        ],
+        [
+          "import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';\nimport { memo, invalidate as invalidateEngineCache } from './engineCache.js';\nimport { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender, isSelfBirthUnsaved } from './identity.js';\nimport { maskSelf, unmaskSelf, nameAnswers, reportSentencePair, reportSentenceAnswers } from './reportNames.js';\n/* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */\n",
+          "import { loadPack, loadEnginePack, loadFortunePack, loadReportPack, loadDeltaPack, loadDailyPeoplePack, loadLegalPack, loadSajuPack, loadStarsignPack, loadZodiacPack, loadTarotPack, loadRelationAxesPack, loadNumerologyPack, loadScenarioPack, loadDiscoveryPack, loadLeadPack, loadRitualPack, getPackVersion } from './contentClient.js';\nimport { memo, invalidate as invalidateEngineCache } from './engineCache.js';\nimport { getSoloUser, getSelfPerson, getSelfBirth, getSelfBirthHour, setSelfBirthHour, setSelfName, getSelfName, clearSelfMemory, getAnonId, resetAnonId, getSelfBirthCal, setSelfBirthCal, getSelfGender, setSelfGender } from './identity.js';\nimport { maskSelf, unmaskSelf, nameAnswers, reportSentencePair, reportSentenceAnswers } from './reportNames.js';\n/* ★「나」 생일의 달력 갈래(판정 0360 O1) — 읽기 · 표시 · v2 입력을 이 모듈 하나로(호출부가 각자 조립하지 않는다). */\n"
+        ],
+        [
+          "import { zodiacHarmony } from '../engine/zodiacHarmony.js';\nimport { drawTarot } from '../engine/tarot.js';\nimport { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf, isPeopleUnsaved } from './savedPeople.js';\nimport { resolutionOf, levelRank } from './resolution.js';\nimport { applyLocaleText, resolveSlots } from './localeText.js';\n",
+          "import { zodiacHarmony } from '../engine/zodiacHarmony.js';\nimport { drawTarot } from '../engine/tarot.js';\nimport { listPeople, savePerson, deletePerson, getPerson, setPersonLocalFields, PERSON_TAGS, requestInviteToken, pullMergeBirths, flushDeleteSync, retryDeleteSync, deleteSyncNotice, clearPeople, updatePerson, historyNames, savedRelationOf } from './savedPeople.js';\nimport { resolutionOf, levelRank } from './resolution.js';\nimport { applyLocaleText, resolveSlots } from './localeText.js';\n"
         ],
         [
           "/* ★v2 액션 장면(궁합 키 = 상대 생일) · 그날 plan — 같은 이유로 인메모리 폴백까지 지운다(0334 B1/B2 qa). */\nimport { clearActions, readAction } from './actionStore.js';\nimport { clearKeep, clearKeepWeek, pruneKeepWeek, keepOn } from './keepStore.js';\nimport { clearStarJoin } from './starJoin.js';\nimport { renderKeepCards, renderKeepSend, renderKeepWeek } from './screens/v2-keep.js';\nimport { todayContinueState } from './todayTalk.js';\nimport { clearPlans } from './planStore.js';\n",
@@ -1871,6 +1849,18 @@
         [
           "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { backTo('#/'); };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n",
           "    const formHost = el('div', 'screen-bleed'); // 컴프 풀블리드 진입 모듈 → .app 거터 탈출\n    wrap.appendChild(formHost);\n    const goHome = () => { location.hash = '#/'; };\n    const goSettings = () => { location.hash = '#/settings'; };\n    if (isWork) {\n"
+        ],
+        [
+          "      // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.\n      savePerson({ nickname: person.nickname, birth: person.birth, relation });\n      if (!noteIfPeopleUnsaved()) return false; // 남지 않았으면 「저장됨」으로 잠그지 않는다\n      trackPersonSave(relation, situation); // ★ 저장률 KPI + W5-4 카테고리 귀속\n      if (origin === 'party') trackPartyToSave(relation); // ★ 북극성 퍼널: 파티→저장 (T6)\n",
+          "      // 로컬 우선 저장(부산물). relation 은 서버 enum 화이트리스트와 동일.\n      savePerson({ nickname: person.nickname, birth: person.birth, relation });\n      trackPersonSave(relation, situation); // ★ 저장률 KPI + W5-4 카테고리 귀속\n      if (origin === 'party') trackPartyToSave(relation); // ★ 북극성 퍼널: 파티→저장 (T6)\n"
+        ],
+        [
+          "}\n\n/** 사람 목록이 저장소에 남지 않았으면 말하고 false. */\nfunction noteIfPeopleUnsaved() {\n  if (!isPeopleUnsaved()) return true;\n  toast(t('error.generic'));\n  return false;\n}\n\n/**\n * 컴프 3a/3c 저장 행 카드(결과 하단 1행 = 상대만). saveRowFor 와 **동일 저장 경로**\n",
+          "}\n\n/**\n * 컴프 3a/3c 저장 행 카드(결과 하단 1행 = 상대만). saveRowFor 와 **동일 저장 경로**\n"
+        ],
+        [
+          "    onSave: (relation) => {\n      savePerson({ nickname: person.nickname, birth: person.birth, relation });\n      if (!noteIfPeopleUnsaved()) return false;\n      trackPersonSave(relation, situation || ''); // 저장률 KPI + 카테고리 귀속(기존 스키마)\n    },\n",
+          "    onSave: (relation) => {\n      savePerson({ nickname: person.nickname, birth: person.birth, relation });\n      trackPersonSave(relation, situation || ''); // 저장률 KPI + 카테고리 귀속(기존 스키마)\n    },\n"
         ],
         [
           "  }).catch(() => ({ error: 'network' }));\n\n  // No room to wait in (not made, or gone): say why, offer a new room and the way back to the form.\n  const showRoomFail = (message) => {\n    const note = el('p', 'form-note', message);\n    note.setAttribute('role', 'alert');\n    const retry = el('button', 'btn btn--primary tap', t('common.retry'));\n",
@@ -1929,12 +1919,48 @@
           "    // FP-V3 재소집 훅(호스트 전용 · 공유 섹션 인접): 방 QR + 재소집 문구로 \"다음에 또\".\n    // 익명이라 멤버 자동복원 불가 → 재입장 벡터(방 링크)만 제공(정직). host birth 없으면 숨김.\n    const hostFirst = latestRoom.members && latestRoom.members[0];\n    if (hostFirst && hostFirst.birth) {\n      const reconveneBtn = el('button', 'btn btn--ghost btn--block tap', t('party.reconvene'));\n      reconveneBtn.type = 'button';\n      reconveneBtn.addEventListener('click', () =>\n        shareReconveneCard(peopleFromRaw([hostFirst])[0], latestRoom.id).catch(() => toast(t('share.failed')))\n      );\n      children.push(reconveneBtn);\n"
         ],
         [
+          "    },\n    onClose: () => {\n      // 저장 실패 알림은 화면이 다시 그려진 뒤에 띄운다 — mount() 가 토스트를 지운다.\n      if (edit) { edit.onClose(!!savedId); if (savedId) noteIfPeopleUnsaved(); return; }\n      if (!savedId) return;\n      focusAddedPerson = savedId;\n      window.addEventListener('hashchange', () => noteIfPeopleUnsaved(), { once: true });\n      location.hash = `#/people/${encodeURIComponent(savedId)}`;\n    },\n",
+          "    },\n    onClose: () => {\n      if (edit) { edit.onClose(!!savedId); return; }\n      if (!savedId) return;\n      focusAddedPerson = savedId;\n      location.hash = `#/people/${encodeURIComponent(savedId)}`;\n    },\n"
+        ],
+        [
+          "    history.replaceState(null, '', '#/people');\n    mount();\n    noteIfPeopleUnsaved();           // 지움이 저장소에 안 남았으면 다시 열 때 돌아온다\n    // ★서버 쪽 결과를 **본다**(0128 조건 2) — 화면은 먼저 넘기고, 실패했을 때만 말한다.\n    await reportDeleteSync();\n",
+          "    history.replaceState(null, '', '#/people');\n    mount();\n    // ★서버 쪽 결과를 **본다**(0128 조건 2) — 화면은 먼저 넘기고, 실패했을 때만 말한다.\n    await reportDeleteSync();\n"
+        ],
+        [
           "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { backTo('#/people'); },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n",
           "      if (curiousHold) ctx.curious = { label: curiousEntryLabel(curiousHold.name, t) };\n      mountPeopleDetail(moduleEl, ctx, {\n        onBack: () => { location.hash = '#/people'; },\n        onRetry: () => {\n          const retry = moduleEl.querySelector('[data-act=\"retry\"]');\n"
         ],
         [
-          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n",
-          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n"
+          "    setPersonLocalFields(person.id, { birthHour: h });\n    onDone();\n    noteIfPeopleUnsaved();\n  });\n  box.appendChild(btn);\n",
+          "    setPersonLocalFields(person.id, { birthHour: h });\n    onDone();\n  });\n  box.appendChild(btn);\n"
+        ],
+        [
+          "      setPersonLocalFields(person.id, { tags: [...set] });\n      onChange(tag);\n      noteIfPeopleUnsaved();\n    });\n    chips.appendChild(chip);\n",
+          "      setPersonLocalFields(person.id, { tags: [...set] });\n      onChange(tag);\n    });\n    chips.appendChild(chip);\n"
+        ],
+        [
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); clearKeepWeek(); },\n    onToggleSpicy: (checked) => { if (!setSpicyOptOut(!checked)) toast(t('error.generic')); },   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => { if (!setSoundOn(checked)) toast(t('error.generic')); },\n    onExport: () => {\n      const note = moduleEl.querySelector('[data-note=\"export\"]');\n",
+          "    },\n    onTone: saveTalkTone,\n    onClearAnswers: () => { clearActions(); clearTalkTodo(); },\n    onToggleSpicy: (checked) => setSpicyOptOut(!checked),   // DS-2b1 ⑤ — 스위치 = 「보기」(켬 = 보임) · 저장은 옛 의미(거부 = true) 그대로\n    onToggleSound: (checked) => setSoundOn(checked),\n    onExport: () => {\n      const note = moduleEl.querySelector('[data-note=\"export\"]');\n"
+        ],
+        [
+          "      snapshot.birth = birth;\n      snapshot.meta = read.meta;\n      note.hidden = false; note.textContent = t(isSelfBirthUnsaved() ? 'error.generic' : 'settings.selfBirthSaved');\n      refresh();\n    });\n",
+          "      snapshot.birth = birth;\n      snapshot.meta = read.meta;\n      note.hidden = false; note.textContent = t('settings.selfBirthSaved');\n      refresh();\n    });\n"
+        ],
+        [
+          "    saveBtn.addEventListener('click', () => {\n      const v = input.value.trim();\n      const stored = setSelfName(v && v !== t('me') ? v : null);\n      snapshot.value = v && v !== t('me') ? v : null;\n      note.hidden = false;\n      note.textContent = stored ? t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') }) : t('error.generic');\n      refresh();\n    });\n",
+          "    saveBtn.addEventListener('click', () => {\n      const v = input.value.trim();\n      setSelfName(v && v !== t('me') ? v : null);\n      snapshot.value = v && v !== t('me') ? v : null;\n      note.hidden = false;\n      note.textContent = t(v && v !== t('me') ? 'settings.selfNameSaved' : 'feedback.selfNameCleared', { name: t('me') });\n      refresh();\n    });\n"
+        ],
+        [
+          "    saveBtn.type = 'button';\n    saveBtn.addEventListener('click', () => {\n      const stored = setSelfBirthHour(hourCtl.read());\n      snapshot.value = hourCtl.read();\n      note.hidden = false; note.textContent = t(stored ? 'feedback.saved' : 'error.generic'); // not the birth-date message\n      refresh();\n    });\n",
+          "    saveBtn.type = 'button';\n    saveBtn.addEventListener('click', () => {\n      setSelfBirthHour(hourCtl.read());\n      snapshot.value = hourCtl.read();\n      note.hidden = false; note.textContent = t('feedback.saved'); // not the birth-date message\n      refresh();\n    });\n"
+        ],
+        [
+          "      }\n      if (target && target.closest('[data-act=\"gender-save\"]')) {\n        const stored = setSelfGender(picked);\n        if (stored) snapshot.value = picked;\n        note.textContent = t(stored ? 'feedback.saved' : 'error.generic');\n        note.hidden = false;\n        refresh();\n",
+          "      }\n      if (target && target.closest('[data-act=\"gender-save\"]')) {\n        setSelfGender(picked);\n        snapshot.value = picked;\n        note.textContent = t('feedback.saved');\n        note.hidden = false;\n        refresh();\n"
+        ],
+        [
+          "    select.addEventListener('change', () => {\n      if (select.value === getLanguage()) return;\n      if (!setLanguage(select.value)) {\n        select.value = getLanguage();\n        toast(t('error.generic'));\n        return;\n      }\n      if (typeof location !== 'undefined' && typeof location.reload === 'function') {\n        location.hash = '#/settings';\n",
+          "    select.addEventListener('change', () => {\n      if (select.value === getLanguage()) return;\n      setLanguage(select.value);\n      if (typeof location !== 'undefined' && typeof location.reload === 'function') {\n        location.hash = '#/settings';\n"
         ],
         [
           "  const ok = await confirmDialog({\n    title: t('settings.deleteData'),\n    body: t(keepOn('v2Keep') ? 'settings.deleteConfirmKeep' : 'settings.deleteConfirm'),\n    confirmLabel: t('settings.deleteConfirmYes'),\n    cancelLabel: t('common.cancel'),\n",
@@ -1961,7 +1987,7 @@
           " * @returns {Promise<void>} 내 정보 저장 완료 시 resolve\n */\nasync function runOnboarding(root) {\n  const minAge = await getMinAge(getCountry());\n  await showSplash(root);\n  // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.\n  const oneTap = flag('ageOneTap') && !_joinSelfPrefill;\n"
         ],
         [
-          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).\n    // Opened from the birth notice, step back too: the entry below is the screen that asked for the date.\n    const fromGate = window.history.state?.birthFromGate;\n    const saved = () => { if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today'); };\n    const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t(fromGate ? 'common.save' : 'birthLater.cta'), later: t('birthLater.later') },\n      onYoung: () => young(),\n    });\n",
+          "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    // replace: back from today returns to where the form was opened, not to the finished form.\n    // Opened from today, step back instead: replacing would leave two today entries (a Back that changes nothing).\n    // Opened from the birth notice, step back too: the entry below is the screen that asked for the date.\n    const fromGate = window.history.state?.birthFromGate;\n    const saved = () => {\n      // A date kept only in memory is said so — after the route's own toast clearing.\n      if (isSelfBirthUnsaved()) window.addEventListener('hashchange', () => toast(t('error.generic')), { once: true });\n      if (fromGate || window.history.state?.birthFromToday) window.history.back(); else location.replace('#/today');\n    };\n    const form = (prefill) => renderOnboardingProfile(host, minAge, saved, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t(fromGate ? 'common.save' : 'birthLater.cta'), later: t('birthLater.later') },\n      onYoung: () => young(),\n    });\n",
           "  host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).\n  getMinAge(getCountry()).then((minAge) => {\n    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {\n      prefill,\n      copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },\n      onYoung: () => young(),\n    });\n"
         ],
         [
@@ -2015,6 +2041,222 @@
         [
           "  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.\n  const proceed = () => {\n    // A reload during a play keeps the entry held for Back (web/play/shell.js, loaded only with a room): drop it now,\n    // unmarked first so the shell does not step back a second time.\n    if (window.history.state?.lumiPlay) {\n      window.history.replaceState({ ...window.history.state, lumiPlay: false }, '');\n      window.history.back();\n    }\n    // A reload on an intro card: the age is answered, so no intro follows; drop the entries held for its cards.\n    if (window.history.state?.lumiIntro) window.history.go(-window.history.state.lumiIntro);\n    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n    // Marked on the history entry itself, so it survives a reload of the birth form (read by renderBirthLater).\n    window.addEventListener('hashchange', (e) => {\n      if (location.hash === '#/birth' && /#\\/today(\\?|$)/.test(e.oldURL)) window.history.replaceState({ ...window.history.state, birthFromToday: true }, '');\n      // Runs before mount, so the screen being left is still in the page.\n      if (location.hash === '#/birth' && document.querySelector('[data-birth-gate]')) window.history.replaceState({ ...window.history.state, birthFromGate: true }, '');\n    });\n    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    pruneKeepWeek(todayStr()); // P3: the 7-day record keeps topics for seven days only\n    installHomeDayRefresh();\n    mount();\n",
           "  //   해시 변경(딥링크·URL 편집)이 mount 를 호출해 온보딩을 우회한다 → 통과 후 등록.\n  const proceed = () => {\n    window.addEventListener('hashchange', () => { hasMovedInApp = true; });\n    window.addEventListener('hashchange', mount);\n    mountTabBar(); // W1-1: 온보딩 통과 후 상시 탭바 1회 마운트(온보딩 화면엔 미노출)\n    installHomeDayRefresh();\n    mount();\n"
+        ]
+      ]
+    },
+    "web/history.js": {
+      "before": "63996a38409f7488fd04f8937c2af9dceca3deedc65082749fec0a662af516e8",
+      "after": "886ac94714f9aa00b4069b656adee9b974a026ec11cf1a3add8dc72f55beef09",
+      "reverse": [
+        [
+          "let _memory = null;\n/** 마지막 쓰기가 저장소에 남지 않았다 — 메모리 목록이 최신이다. */\nlet _writeFailed = false;\n\n",
+          "let _memory = null;\n\n"
+        ],
+        [
+          "  try {\n    // 쓰기 탐침 없음 — 가득 차도 저장한 기록은 읽혀야 한다.\n    return typeof localStorage === 'undefined' ? null : localStorage;\n  } catch {\n",
+          "  try {\n    if (typeof localStorage === 'undefined') return null;\n    const probe = '__lumi_hprobe__';\n    localStorage.setItem(probe, '1');\n    localStorage.removeItem(probe);\n    return localStorage;\n  } catch {\n"
+        ],
+        [
+          "function readAll() {\n  if (_writeFailed) return _memory;\n  const store = safeStorage();\n",
+          "function readAll() {\n  const store = safeStorage();\n"
+        ],
+        [
+          "    _memory = list;\n    return false;\n  }\n",
+          "    _memory = list;\n    return;\n  }\n"
+        ],
+        [
+          "    store.setItem(KEY, JSON.stringify(list));\n    _writeFailed = false;\n    return true;\n  } catch {\n    _memory = list;\n    _writeFailed = true;\n    return false;\n  }\n",
+          "    store.setItem(KEY, JSON.stringify(list));\n  } catch {\n    _memory = list;\n  }\n"
+        ],
+        [
+          " * @param {string} roomId\n * @returns {'kept'|'full'|'none'|'failed'} `failed` = the device did not store it (nothing is marked kept)\n */\n",
+          " * @param {string} roomId\n * @returns {'kept'|'full'|'none'}\n */\n"
+        ],
+        [
+          "  if (list.filter((h) => h && h.kept === true).length >= KEPT_MAX) return 'full';\n  const next = list.slice();\n  next[i] = { ...list[i], kept: true };\n  if (writeAll(next)) return 'kept';\n  _memory = list;\n  return 'failed';\n}\n",
+          "  if (list.filter((h) => h && h.kept === true).length >= KEPT_MAX) return 'full';\n  list[i] = { ...list[i], kept: true };\n  writeAll(list);\n  return 'kept';\n}\n"
+        ],
+        [
+          "  _memory = null;\n  _writeFailed = false;\n  const store = safeStorage();\n",
+          "  _memory = null;\n  const store = safeStorage();\n"
+        ]
+      ]
+    },
+    "web/savedPeople.js": {
+      "before": "054273b889d12df508d4a09c4e107d429b3b67119a4bda89eaef54eae054912b",
+      "after": "154afe9c7dfd8bd31efce60de41497423f20839bc3eef049135089f20a6d6a79",
+      "reverse": [
+        [
+          "/**\n * localStorage 객체. 쓰기 탐침을 하지 않는다 — 저장 공간이 가득 차도 저장한 사람은 읽혀야 한다\n * (숨으면 「내 데이터 삭제」가 서버 삭제를 못 보낸다). 읽기·쓰기 예외는 호출부가 잡는다.\n * @returns {Storage|null}\n",
+          "/**\n * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.\n * @returns {Storage|null}\n"
+        ],
+        [
+          "  try {\n    return typeof localStorage === 'undefined' ? null : localStorage;\n  } catch {\n",
+          "  try {\n    if (typeof localStorage === 'undefined') return null;\n    const probe = '__lumi_probe__';\n    localStorage.setItem(probe, '1');\n    localStorage.removeItem(probe);\n    return localStorage;\n  } catch {\n"
+        ],
+        [
+          "\n/** 마지막 사람 목록 쓰기가 저장소에 남지 않았다(화면은 「저장했다」고 말하지 않는다). */\nexport function isPeopleUnsaved() {\n  return _peopleWriteFailed;\n}\n\n/**\n",
+          "\n/**\n"
+        ],
+        [
+          "    _memoryPeople = list;\n    _peopleWriteFailed = true;\n    return;\n",
+          "    _memoryPeople = list;\n    return;\n"
+        ],
+        [
+          "\n/*\n * api/save.php 의 create 는 **다른 id**(같은 주인·이름·생일의 옛 행)를 돌려줄 수 있다 — 지우기에 실패한\n * 사람을 다시 저장한 경우다. 그 id 를 `serverIds`(로컬 전용)에 적어 두고 삭제 때 함께 지운다.\n */\n\n/** 서버 delete 가 받는 id 형식(api/save.php valid_person_id). */\nconst SERVER_ID = /^(p_[0-9a-fA-F-]{36}|[a-f0-9]{8,32})$/;\n\n/** 이 화면에서 지운 id — create 응답이 삭제보다 늦게 올 수 있다. */\nconst _deletedIds = new Set();\n\n/**\n * best-effort 서버 create(fire-and-forget). 답의 id 만 챙긴다. 실패는 무음 — 로컬이 진실원이라\n * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).\n */\nfunction bestEffortSync(body) {\n  if (typeof fetch !== 'function') return;\n  try {\n    fetch(endpoint('create'), {\n      method: 'POST',\n",
+          "\n/**\n * best-effort 서버 동기(fire-and-forget). 성공/실패 모두 무음 — 로컬이 진실원이라\n * 절대 throw/reject 를 호출부로 전파하지 않는다(불변: 로컬 성공 유지).\n * @param {string} action create|delete\n * @param {object} body\n */\nfunction bestEffortSync(action, body) {\n  if (typeof fetch !== 'function') return;\n  try {\n    const p = fetch(endpoint(action), {\n      method: 'POST',\n"
+        ],
+        [
+          "      cache: 'no-cache',\n    })\n      .then(async (res) => noteServerId(body, (await res.json())?.id))\n      .then(() => {}, () => {});\n  } catch {\n",
+          "      cache: 'no-cache',\n    });\n    // 반환 Promise 를 삼킨다(unhandledRejection 방지).\n    if (p && typeof p.then === 'function') p.then(() => {}, () => {});\n  } catch {\n"
+        ],
+        [
+          "\n/**\n * 늦게 온 답은 `serverIds` 만 더한다(다른 필드·지운 사람은 되살리지 않는다).\n * 이미 지운 사람이면 그 서버 행을 지운다 — 삭제가 create 보다 먼저 닿았을 수 있다.\n * 기기에 남은 다른 사람이 그 id 를 갖고 있으면 그 사람을 지울 때 함께 지워진다.\n */\nfunction noteServerId({ ownerId, id }, serverId) {\n  if (typeof serverId !== 'string' || !SERVER_ID.test(serverId)) return;\n  const list = readAll().slice();\n  if (_deletedIds.has(id)) {\n    const held = list.some((p) => p.id === serverId || (p.serverIds || []).includes(serverId));\n    if (!held) syncDelete({ ownerId, id: serverId });\n    return;\n  }\n  if (serverId === id) return;\n  const idx = list.findIndex((p) => p.id === id);\n  if (idx < 0 || (list[idx].serverIds || []).includes(serverId)) return;\n  list[idx] = { ...list[idx], serverIds: [...(list[idx].serverIds || []), serverId] };\n  writeAll(list);\n}\n\n/**\n",
+          "\n/**\n"
+        ],
+        [
+          "  // best-effort 서버 백업(owner=anonId). 실패해도 로컬 성공 불변.\n  bestEffortSync({\n    ownerId: getAnonId(),\n",
+          "  // best-effort 서버 백업(owner=anonId). 실패해도 로컬 성공 불변.\n  bestEffortSync('create', {\n    ownerId: getAnonId(),\n"
+        ],
+        [
+          "  if (birth) {\n    bestEffortSync({ ownerId: getAnonId(), id, nickname, birth, relation: next.relation });\n  }\n",
+          "  if (birth) {\n    bestEffortSync('create', { ownerId: getAnonId(), id, nickname, birth, relation: next.relation });\n  }\n"
+        ],
+        [
+          "     결과만 붙잡는다. 호출부가 `flushDeleteSync()` 를 안 부르면 예전과 똑같이 조용하다(회귀 0). */\n  const serverIds = list.find((p) => p.id === id)?.serverIds || [];\n  _deletedIds.add(id);\n  const ownerId = getAnonId();\n  for (const sid of new Set([id, ...serverIds])) syncDelete({ ownerId, id: sid });\n\n",
+          "     결과만 붙잡는다. 호출부가 `flushDeleteSync()` 를 안 부르면 예전과 똑같이 조용하다(회귀 0). */\n  syncDelete({ ownerId: getAnonId(), id });\n\n"
+        ]
+      ]
+    },
+    "web/screens/v2-today-talk.js": {
+      "before": "272cfdde94bb73dc849d8838ee3fed8f5b45d66e37a684a13704ce3ca8bfd7fe",
+      "after": "1fc20cbffccad882a3b076f3ca86257fb99f60095e4cfb7b23a66bd3f622f570",
+      "reverse": [
+        [
+          "import { backTo } from '../backTo.js';\nimport { t, getLanguage } from '../i18nClient.js';\n",
+          "import { t, getLanguage } from '../i18nClient.js';\n"
+        ],
+        [
+          "import { flag } from '../flags.js';\nimport { SEASON_TOOLS } from '../seasonTool.js';\nimport { EVENTS, track } from '../analytics.js';\n",
+          "import { flag } from '../flags.js';\nimport { EVENTS, track } from '../analytics.js';\n"
+        ],
+        [
+          "@keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }\n/* Approved mock 12/22: my answer, the reply, the next question and its controls pop in one after another (--d).\n   A control is not there to press before its turn; a question stays focusable. */\n.v2-talk__history > [data-new], .v2-talk__active > .v2-talk__bubble[data-new] { animation:v2-talk-arrive .35s var(--d,0ms) ease-out both; }\n.v2-talk__active > [data-new]:not(.v2-talk__bubble) { animation:v2-talk-arrive-act .35s var(--d,0ms) ease-out both; }\n@keyframes v2-talk-arrive { from { opacity:0; transform:scale(.92); } }\n@keyframes v2-talk-arrive-act { from { opacity:0; transform:scale(.92); visibility:hidden; } }\n.v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }\n",
+          "@keyframes v2-talk-pop { from { opacity:.2; transform:scale(.92); } to { opacity:1; transform:none; } }\n.v2-talk__me { align-self:flex-end; max-width:80%; padding:9px 14px; border-radius:18px 18px 4px 18px; background:var(--color-primary); color:var(--color-on-primary); }\n"
+        ],
+        [
+          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { backTo('#/'); }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n",
+          "  const bar = line('', 'v2-talk__bar', 'div');\n  const back = button(t('v2steps.back'), () => { location.hash = '#/'; }, 'tap-hit');\n  back.setAttribute('data-act', 'back'); back.setAttribute('aria-label', t('common.back'));\n"
+        ],
+        [
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}, asApproved = false) => {\n    const sentence = (asApproved ? undefined : pack?.[dayWording(key, when)]) ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n",
+          "  // The day picks one of three wordings; a sentence without them (labels, Vietnamese) keeps its base.\n  const copy = (key, values = {}) => {\n    const sentence = pack?.[dayWording(key, when)] ?? pack?.[key];\n    if (typeof sentence !== 'string') throw new Error(`talk: missing sentence ${key}`);\n"
+        ],
+        [
+          "  function advance(step, patch = {}) {\n    state = { ...state, ...patch, step }; persist(); paint(true, true);\n    if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);\n",
+          "  function advance(step, patch = {}) {\n    state = { ...state, ...patch, step }; persist(); paint(true);\n    if (step === 'result') track(EVENTS.TODAY_TALK_FINISH);\n"
+        ],
+        [
+          "    });\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n",
+          "    });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    extras?.askBack({ parent: active, asked: state.back || [], answer: entry => backAnswer(entry, state, model),\n"
+        ],
+        [
+          "      } });\n    const seen = reading ? onSeen?.(reading.final) : null;\n    if (seen) active.appendChild(seen);\n    for (const node of resultExtras?.(reading.final) || []) active.appendChild(node);\n    active.appendChild(button(t('v2talk.again'), () => {\n",
+          "      } });\n    active.appendChild(button(t('v2talk.again'), () => {\n"
+        ],
+        [
+          "  }\n  // Season and yut days: the approved pages give one ask and one echo sentence, so no daily rewording.\n  const dayTool = () => tool.id === 'yut' || SEASON_TOOLS.includes(tool.id);\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }, dayTool()), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }, dayTool()); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n",
+          "  }\n  function toolEcho(round) {\n    return line(copy(round.topic ? 'tool.echo' : 'tool.echoDay', { topic: round.topic ? t(TOPIC_KEYS[round.topic]) : '' }), 'v2-talk__tool-echo');\n  }\n  function toolAsk() { return tool.words ? tool.words.ask() : birthless ? copy('nobirth.toolAsk') : copy('tool.handover', { tool: todayToolName(tool.id) }); }\n  // One bubble with a birth date; three without it (the face, what to try, why there is no verdict).\n"
+        ],
+        [
+          "  const played = new Set();\n  // How many history nodes the last paint showed: only later ones pop.\n  let shown = 0;\n  function paint(focus = false, arriving = false) {\n    const turn = ++revision;\n",
+          "  const played = new Set();\n  function paint(focus = false) {\n    const turn = ++revision;\n"
+        ],
+        [
+          "    conversation(state.step);\n    // The mock's waits: my answer at once, the reply 420ms on, the next question and its controls 500ms after that.\n    let wait = 0;\n    const arrive = (node, delay) => { node.setAttribute('data-new', ''); node.setAttribute('style', `--d:${delay}ms`); };\n    // From the newest answer on: the question before it was already on screen.\n    if (arriving) [...history.children].slice(shown).forEach(node => {\n      if (node.className === 'v2-talk__me') { arrive(node, 0); wait = 420; }\n      else if (wait && node.className === 'v2-talk__bubble') { arrive(node, wait); wait += 500; }\n    });\n    shown = history.children.length;\n    // Seeing the result completes today, the same mark the earlier screen leaves.\n",
+          "    conversation(state.step);\n    // Seeing the result completes today, the same mark the earlier screen leaves.\n"
+        ],
+        [
+          "    }\n    if (['topic', 'when', 'size', 'tool'].includes(state.step)) {\n      // A hidden button is left alone: it would wait its turn again when it is shown.\n      [...active.children].forEach(node => { if (!node.hidden) arrive(node, wait); });\n    }\n    if (focus) {\n      // A widget still waiting its turn cannot take focus: the tool's question takes it, as in the other steps.\n      const heading = prompt || (arriving && state.step === 'tool' && [...active.children].find(node => node.className === 'v2-talk__bubble'))\n        || active.querySelector('.t-h2') || focusTarget;\n      if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); heading.scrollIntoView?.({ block: 'start' }); }\n",
+          "    }\n    if (focus) {\n      const heading = prompt || active.querySelector('.t-h2') || focusTarget;\n      if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); heading.scrollIntoView?.({ block: 'start' }); }\n"
+        ],
+        [
+          "      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');\n      if (root.hidden || root.isConnected === false) return;   // left for the earlier screen, or for another one\n      if (added?.words && !extras) {\n",
+          "      if (!pack || (getLanguage() !== 'vi' && !cardPack)) throw new Error('talk: pack unavailable');\n      if (root.hidden) return;\n      if (added?.words && !extras) {\n"
+        ],
+        [
+          "    } catch {\n      if (root.hidden || root.isConnected === false) return;\n      clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);\n",
+          "    } catch {\n      if (root.hidden) return;\n      clear(active); const message = line(t('v2talk.unavailable')); message.setAttribute('role', 'status'); active.appendChild(message);\n"
+        ]
+      ]
+    },
+    "web/settingsStore.js": {
+      "before": "3a33a6c2f90ea8534e1bd99fb7ebac4f3ea53af2f96b1a89a93e531fb2aa1e07",
+      "after": "246e3947ca2f58b85ab744932fef6c1e07ec3f615121bc2bebc58bc1003c47cc",
+      "reverse": [
+        [
+          "let _memorySoundOff = null;\n/** 매운맛 선택을 저장하지 못했다(그동안은 메모리 값이 옛 저장값보다 우선). */\nlet _spicyUnsaved = false;\n\n/**\n * localStorage 객체. 쓰기 탐침을 하지 않는다(가득 차도 저장한 값은 읽힌다). 예외는 호출부가 잡는다.\n * @returns {Storage|null}\n",
+          "let _memorySoundOff = null;\n\n/**\n * localStorage 안전 접근(identity.safeStorage 와 동일 규약). 사생활 모드/차단 시 null.\n * @returns {Storage|null}\n"
+        ],
+        [
+          "  try {\n    return typeof localStorage === 'undefined' ? null : localStorage;\n  } catch {\n",
+          "  try {\n    if (typeof localStorage === 'undefined') return null;\n    const probe = '__lumi_settings_probe__';\n    localStorage.setItem(probe, '1');\n    localStorage.removeItem(probe);\n    return localStorage;\n  } catch {\n"
+        ],
+        [
+          "  _memorySoundOff = null;\n  _spicyUnsaved = false;\n  const store = safeStorage();\n",
+          "  _memorySoundOff = null;\n  const store = safeStorage();\n"
+        ],
+        [
+          "  try {\n    return store.getItem(AGE_KEY) === '1' || _memoryAge === true;\n  } catch {\n",
+          "  try {\n    return store.getItem(AGE_KEY) === '1';\n  } catch {\n"
+        ],
+        [
+          "export function isSpicyOptedOut() {\n  if (_spicyUnsaved) return _memorySpicy === true;\n  const store = safeStorage();\n",
+          "export function isSpicyOptedOut() {\n  const store = safeStorage();\n"
+        ],
+        [
+          "\n/** 매운맛 전역 옵트아웃 설정. @param {boolean} optedOut true=매운맛 숨김. throw 0. 저장되면 true. */\nexport function setSpicyOptOut(optedOut) {\n  _memorySpicy = !!optedOut;\n  try {\n    const store = safeStorage();\n    if (optedOut) store.setItem(SPICY_OPT_OUT_KEY, '1');\n    else store.removeItem(SPICY_OPT_OUT_KEY);\n    _spicyUnsaved = false;\n  } catch {\n    _spicyUnsaved = true; /* 메모리 폴백 유지 */\n  }\n  return !_spicyUnsaved;\n}\n",
+          "\n/** 매운맛 전역 옵트아웃 설정. @param {boolean} optedOut true=매운맛 숨김. throw 0. */\nexport function setSpicyOptOut(optedOut) {\n  _memorySpicy = !!optedOut;\n  const store = safeStorage();\n  if (!store) return;\n  try {\n    if (optedOut) store.setItem(SPICY_OPT_OUT_KEY, '1');\n    else store.removeItem(SPICY_OPT_OUT_KEY);\n  } catch {\n    /* 메모리 폴백 유지 */\n  }\n}\n"
+        ],
+        [
+          "    const store = safeStorage();\n    if (!store) return false;\n    if (on) store.removeItem(SOUND_OFF_KEY);\n    else store.setItem(SOUND_OFF_KEY, '1');\n    _memorySoundOff = null;\n    return true;\n  } catch { return false; /* The choice stays for this page. */ }\n}\n",
+          "    const store = safeStorage();\n    if (on) store?.removeItem(SOUND_OFF_KEY);\n    else store?.setItem(SOUND_OFF_KEY, '1');\n    if (store) _memorySoundOff = null;\n  } catch { /* The choice stays for this page. */ }\n}\n"
+        ]
+      ]
+    },
+    "web/ui/SavePersonRow.js": {
+      "before": "6b68181dec2de8d37de0cfa1250d4be7bb9a586d6949aabb72699688ade8783a",
+      "after": "9621ca9f6757a8730ed3a39e65f9855b5e0c60bc19521b065b0817de9bdb06da",
+      "reverse": [
+        [
+          " * @param {string} [opts.defaultRelation='friend'] 기본 relation\n * @param {(relation:string) => (boolean|void)} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)\n * @returns {HTMLElement}\n",
+          " * @param {string} [opts.defaultRelation='friend'] 기본 relation\n * @param {(relation:string) => void} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)\n * @returns {HTMLElement}\n"
+        ],
+        [
+          "    if (saved) return;\n    // false = 저장되지 않았다 → 버튼을 그대로 두어 다시 누를 수 있게 한다.\n    if (typeof onSave === 'function' && onSave(select.value) === false) return;\n    saved = true;\n",
+          "    if (saved) return;\n    saved = true;\n"
+        ],
+        [
+          "    btn.textContent = savedLabel;\n  });\n",
+          "    btn.textContent = savedLabel;\n    if (typeof onSave === 'function') onSave(select.value);\n  });\n"
+        ]
+      ]
+    },
+    "web/ui/SaveRowCard.js": {
+      "before": "a3aa8d2c25d7d67af324d76ef531fa415383de11054049e00cc2fe97c78d4826",
+      "after": "f91fa7287d8226af3db1568aa9a95f9870f5723e58959460ca6c4e49a125021f",
+      "reverse": [
+        [
+          " * @param {string} [opts.defaultRelation] 기본 relation(bond=friend · date=partner)\n * @param {(relation:string)=>(boolean|void)} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)\n * @returns {HTMLElement}\n",
+          " * @param {string} [opts.defaultRelation] 기본 relation(bond=friend · date=partner)\n * @param {(relation:string)=>void} opts.onSave 저장 실행(호출부가 savePerson+trackPersonSave)\n * @returns {HTMLElement}\n"
+        ],
+        [
+          "    if (saved) return;\n    // false = 저장되지 않았다 → 버튼을 그대로 두어 다시 누를 수 있게 한다.\n    if (typeof onSave === 'function' && onSave(select.value) === false) return;\n    saved = true;\n",
+          "    if (saved) return;\n    saved = true;\n"
+        ],
+        [
+          "    btn.textContent = savedLabel;\n  });\n",
+          "    btn.textContent = savedLabel;\n    if (typeof onSave === 'function') onSave(select.value);\n  });\n"
         ]
       ]
     }

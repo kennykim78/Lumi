@@ -25,8 +25,8 @@ async function open(hash, run) {
 }
 
 test('no birth date: the notice links to the place where it is entered', { skip: SKIP }, () => open('#/v2/couple', async (page) => {
-  await page.locator('#app a[href="#/settings"]').click({ timeout: 8000 });
-  await page.waitForFunction(() => location.hash === '#/settings' && document.querySelector('#app input'), null, { timeout: 8000 });
+  await page.locator('#app a[href="#/birth"]').click({ timeout: 8000 });
+  await page.waitForFunction(() => location.hash === '#/birth' && document.querySelector('#app input'), null, { timeout: 8000 });
 }));
 
 test('a broken past-meetup address is not a blank page', { skip: SKIP }, () => open('#/history/%E0%A4%A', async (page) => {
