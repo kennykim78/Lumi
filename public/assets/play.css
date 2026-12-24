@@ -52,6 +52,8 @@
 .play-root .tier { margin: 4px 0 -8px; font-size: 17px; line-height: 26px; font-weight: 600; }
 .play-root .games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .play-root .games > .game:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* 200% zoom: two cards a row would break the Korean names mid-phrase. */
+@media (max-width: 240px) { .play-root .games { grid-template-columns: minmax(0, 1fr); } }
 .play-root .game { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 10px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }
 .play-root .game b { margin-top: 4px; font-size: 16px; line-height: 23px; font-weight: 600; }
 .play-root .game small { color: var(--muted); font-size: 13px; line-height: 19px; }
