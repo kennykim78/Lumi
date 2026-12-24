@@ -120,6 +120,11 @@ async function readInput(req, url) {
   const merged = { ...q, ...body };
   /* pick 만 쓴다 — 쿼리를 섞지 않은 **몸만**(쿼리에 memberId 가 실리면 접근 로그 요청 줄에 남는다). 열거되지 않는다. */
   Object.defineProperty(merged, '__body', { value: body, enumerable: false });
+  /* share.php reads a JSON body only and caps its size, so keep that body and its byte length apart. */
+  let json = null;
+  try { json = JSON.parse(raw); } catch { /* not JSON */ }
+  Object.defineProperty(merged, '__json', { value: json && typeof json === 'object' ? json : {}, enumerable: false });
+  Object.defineProperty(merged, '__bytes', { value: Buffer.byteLength(raw), enumerable: false });
   return merged;
 }
 
@@ -384,22 +389,106 @@ function reportPrice(_inp, res) {
   return send(res, 200, { amount: REPORT_PRICE_KRW, currency: REPORT_CURRENCY });
 }
 
-/* ─────────────────────────  save.php (관대한 스텁)  ───────────────────────── */
+/* ─────────────────────────  save.php  ───────────────────────── */
+/* Same checks and answers as the PHP. Not copied: rate limits, the accent/case-blind DB collation. */
+const savedPeople = new Map(); // id -> { id, ownerId, birth, nickname, relation, token }
+const RELATIONS = ['friend', 'partner', 'work', 'group'];
+/** PHP (string) cast of a scalar; null for absent or object. */
+const scalarText = (v) => (v === undefined || v === null || typeof v === 'object' ? null : v === false ? '' : v === true ? '1' : String(v));
+/** PHP trim + 40 code points; empty becomes null. */
+function cutName(s) {
+  const t = String(s ?? '').replace(/^[ \t\n\r\0\x0B]+|[ \t\n\r\0\x0B]+$/g, '');
+  return t === '' ? null : Array.from(t).slice(0, 40).join('');
+}
+const validOwner = (s) => s !== null && /^[A-Za-z0-9_-]{8,64}$/.test(s);
+const validPersonId = (s) => s !== null && (/^p_[0-9a-fA-F-]{36}$/.test(s) || /^[a-f0-9]{8,32}$/.test(s));
+
 function saveHandle(action, inp, res) {
+  const get = (k) => scalarText(inp[k]);
+  const fail = (status, error) => send(res, status, { error });
+  const ownerId = get('ownerId');
+  const birth = get('birth');
   switch (action) {
-    case 'list':
-      return send(res, 200, { people: [] });
-    case 'create':
-      return send(res, 200, { ok: true, id: genId() });
-    case 'delete':
+    case 'create': {
+      let id = get('id');
+      const nickname = cutName(get('nickname'));
+      const relation = get('relation') || 'friend';
+      if (!validOwner(ownerId)) return fail(400, 'invalid_owner');
+      if (id && !validPersonId(id)) return fail(400, 'invalid_id');
+      id = id || genId();
+      if (!birth || !validBirth(birth)) return fail(400, 'invalid_birth');
+      if (!RELATIONS.includes(relation)) return fail(400, 'invalid_relation');
+      const same = (p) => p.ownerId === ownerId && nickname !== null && p.nickname === nickname && p.birth === birth;
+      const row = savedPeople.get(id) || [...savedPeople.values()].find(same);
+      if (!row) savedPeople.set(id, { id, ownerId, birth, nickname, relation, token: null });
+      else if (row.ownerId === ownerId) Object.assign(row, { birth, nickname, relation, token: null });
+      return send(res, 200, { id: row && row.ownerId === ownerId ? row.id : id });
+    }
+    case 'list': {
+      if (!validOwner(ownerId)) return fail(400, 'invalid_owner');
+      const people = [...savedPeople.values()].filter((p) => p.ownerId === ownerId).reverse()
+        .map(({ id, nickname, birth: b, relation }) => ({ id, nickname, birth: b, relation }));
+      return send(res, 200, { people });
+    }
+    case 'delete': {
+      const id = get('id');
+      if (!validOwner(ownerId)) return fail(400, 'invalid_owner');
+      if (!validPersonId(id)) return fail(400, 'invalid_id');
+      return send(res, 200, { deleted: savedPeople.get(id)?.ownerId === ownerId && savedPeople.delete(id) });
+    }
+    case 'invite': {
+      const personId = get('personId');
+      if (!validOwner(ownerId)) return fail(400, 'invalid_owner');
+      if (!validPersonId(personId)) return fail(400, 'invalid_id');
+      const row = savedPeople.get(personId);
+      if (!row || row.ownerId !== ownerId) return fail(404, 'not_found');
+      row.token = randomUUID().replace(/-/g, '');
+      return send(res, 200, { token: row.token });
+    }
+    case 'upgrade': {
+      const personId = get('personId');
+      const token = get('token');
+      if (!validPersonId(personId)) return fail(400, 'invalid_id');
+      if (token === null || !/^[a-f0-9]{32,64}$/.test(token)) return fail(400, 'invalid_token');
+      if (!birth || !validBirth(birth)) return fail(400, 'invalid_birth');
+      const row = savedPeople.get(personId);
+      if (!row || row.token !== token) return fail(403, 'forbidden');
+      Object.assign(row, { birth, token: null });
       return send(res, 200, { ok: true });
-    case 'invite':
-      return send(res, 200, { ok: true, token: genId() });
-    case 'upgrade':
-      return send(res, 200, { ok: true });
+    }
     default:
-      return send(res, 200, { ok: true });
+      return fail(400, 'unknown_action');
   }
+}
+
+/* ─────────────────────────  share.php  ───────────────────────── */
+/* Same checks and answers as the PHP. Not copied: rate limits, the 7-day TTL. */
+const shares = new Map(); // code -> { nameA, nameB, score, tier }
+const HIDDEN_CHARS = /[\x00-\x1F\x7F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u2028\u2029\uFEFF]/g;
+const shareName = (v) => cutName(cutName(scalarText(v))?.replace(HIDDEN_CHARS, ''));
+
+function shareHandle(action, req, inp, res) {
+  const fail = (status, error) => send(res, status, { error });
+  if (action === 'get') {
+    const card = shares.get(String(inp.code ?? ''));
+    return card ? send(res, 200, card) : fail(404, 'not_found');
+  }
+  if (action !== 'create') return fail(400, 'unknown_action');
+  if (req.method !== 'POST') return fail(405, 'method_not_allowed');
+  if (!String(req.headers?.['content-type'] ?? '').trim().toLowerCase().startsWith('application/json')) return fail(415, 'unsupported_media_type');
+  if (inp.__bytes > 4096) return fail(400, 'body_too_large');
+  const body = inp.__json;
+  const nameA = shareName(body.nameA);
+  const nameB = shareName(body.nameB);
+  const score = scalarText(body.score);
+  const tier = scalarText(body.tier);
+  if (score === null || !/^\d{1,3}$/.test(score) || Number(score) > 100) return fail(400, 'invalid_score');
+  if (tier === null || !/^[A-Za-z0-9_.-]{1,24}$/.test(tier)) return fail(400, 'invalid_tier');
+  if (nameA === null && nameB === null) return fail(400, 'invalid_name');
+  /* Hex digits are all inside the server alphabet; the server picks from a wider one. */
+  const code = genId().slice(-8);
+  shares.set(code, { nameA, nameB, score: Number(score), tier });
+  return send(res, 200, { code });
 }
 
 /**
@@ -439,7 +528,11 @@ export async function handleMockApi(req, res, url) {
       saveHandle(action, inp, res);
       return true;
     }
-    // 그 외 api(share·content 등) — 관대한 성공(로컬 흐름 차단 방지). content 는 정적 서빙이 우선.
+    if (file === 'share.php') {
+      shareHandle(action, req, inp, res);
+      return true;
+    }
+    // 그 외 api(content 등) — 관대한 성공(로컬 흐름 차단 방지). content 는 정적 서빙이 우선.
     send(res, 200, { ok: true });
     return true;
   } catch (e) {
