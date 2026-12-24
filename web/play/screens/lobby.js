@@ -47,9 +47,10 @@ export function lobbyText(pack) {
 export function openLobby({ shell, pack, players, games, flags = {}, onInvite, onReturn, doc = document }) {
   const t = lobbyText(pack);
   const invite = flags.v2PlayInvite === true;
-  const count = players.length;
+  let count, crowded;
   // Nine or more: nobody can all play, so who plays is picked for each game ("who plays" drawing 12/23).
-  const crowded = count > 8;
+  const recount = () => { count = players.length; crowded = count > 8; };
+  recount();
   let phonesChosen = null, order = null, picks = [], close = false;
   // Someone who opted out of spicy content gets no close-friend switch and no close content.
   const canClose = () => flags.v2PlayClose === true && !isSpicyOptedOut();
@@ -101,12 +102,29 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
   let list = null;
   function showList() {
     const returning = !!list;
+    drawList();
+    if (returning) onReturn?.();
+  }
+  function drawList() {
     show(t('title'), null, (body, foot, screen) => {
       add(body, heading('list.head'));
       list = { screen, body, cards: new Map(), tiers: [] };
       refresh();
     });
-    if (returning) onReturn?.();
+  }
+
+  /** True while the list itself is up, not a page under it or a game. */
+  const listed = () => !!list && shell.current === list.screen;
+
+  /**
+   * `players` now holds other people; `at[i]` is the new seat of old seat i, or -1.
+   * Seats already taken keep their numbers, and the order is asked again so a newcomer takes the last one.
+   */
+  function reseat(at) {
+    recount();
+    order = null;
+    picks = picks.map(i => at[i]).filter(i => i >= 0);
+    drawList();
   }
 
   /** Adds the cards of games that arrived since the list was drawn. Nothing moves, so focus stays. */
@@ -291,5 +309,5 @@ export function openLobby({ shell, pack, players, games, flags = {}, onInvite, o
   }
 
   showList();
-  return { showList, refresh };
+  return { showList, refresh, listed, reseat };
 }

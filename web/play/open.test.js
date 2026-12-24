@@ -770,6 +770,49 @@ test('flag on: in a room of nine only the people picked play, in the order picke
   assert.deepEqual(s.errors, []);
 });
 
+async function toList(page) {
+  for (let i = 0; i < 6 && !await page.locator('.play-root .games').count(); i++) await page.click('.play-root .back');
+  await page.locator('.play-root .games').first().waitFor();
+}
+const countTag = page => page.locator('.play-root .tag').getAttribute('aria-label');
+const seatNumbers = page => page.locator('.play-root button.name small').allTextContents();
+
+test('flag on: a person who joins while the list is up is counted and seated last in the next game', { skip }, async t => {
+  const s = await lobbyOfThree(t), { page } = s;
+  await sit(page, '마음 눈금');
+  await playOut(page);
+  await toList(page);
+  assert.match(await countTag(page), /3명/);
+  await s.join('1992-11-02', '현우');
+  await page.waitForFunction(() => /4명/.test(document.querySelector('.play-root .tag').getAttribute('aria-label')));
+  await tap(page, '마음 눈금');
+  // The seats taken before stay; the newcomer is tapped last.
+  assert.deepEqual((await seatNumbers(page)).map(text => text.replace(/\D/g, '')), ['1', '2', '3', '']);
+  await page.locator('.play-root button.name', { hasText: '현우' }).click();
+  await tap(page, '이 순서가 맞아요');
+  await playOut(page);
+  assert.deepEqual(s.errors, []);
+});
+
+test('flag on: a person who joins during a paused game does not enter that round', { skip }, async t => {
+  const s = await host(t, true), { page } = s;
+  const others = ['서연', '현우', '민호', '유진', '태오', '하나', '재민', '수아'];
+  for (const [i, name] of others.entries()) await s.join(`199${i}-03-15`, name);
+  await s.roster(9);
+  await page.locator('[data-act="play"]').click();
+  await page.locator('.play-root .games').first().waitFor();
+  await tap(page, '마음 눈금');
+  for (const name of ['민호', '지우', '수아']) await page.locator('.play-root button.name', { hasText: name }).click();
+  await tap(page, '이 3명으로 할게요');
+  await toList(page);
+  await s.join('1993-05-05', '도윤');
+  await page.waitForFunction(() => /10명/.test(document.querySelector('.play-root .tag').getAttribute('aria-label')));
+  await tap(page, '마음 눈금');
+  assert.equal(await page.locator('.play-root button.name').count(), 10);
+  assert.deepEqual((await seatNumbers(page)).filter(Boolean).length, 3);
+  assert.deepEqual(s.errors, []);
+});
+
 test('flag on: the play module that failed to load once is loaded on a later poll and the button works', { skip }, async t => {
   let cut = 0;
   const cutOnce = page => page.route(url => url.pathname === '/web/play/open.js', route => (cut++ ? route.continue() : route.abort()));
