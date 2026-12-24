@@ -1,4 +1,6 @@
 /* Moments of the pictures (play.css): eyes shut, peek, hop, droop.
+ * Only the mockup's own hop pieces and a decided side hop; votes, tallies, bars, ranks, chosen names and chosen
+ * pictures sway or nudge as frames 29, 64-68, 87, 97, 102, 105, 118 and 152 draw them.
  * Observes: the real style sheets on real faces in Chromium, with the reduce-motion setting off and on, and that a
  * reaction moves nothing around the picture. Does not observe: whether a person finds it fun, or real phones. */
 import test from 'node:test';
@@ -10,7 +12,7 @@ let chromium = null;
 try { ({ chromium } = await import('playwright')); } catch { /* skipped below */ }
 const skip = chromium ? false : 'playwright is not installed';
 const css = name => readFileSync(new URL(`../../public/assets/${name}.css`, import.meta.url), 'utf8');
-const GAMES = ['play-bomb', 'play-nunchi', 'play-gauge', 'play-mind', 'play-together'];
+const GAMES = ['play-bomb', 'play-nunchi', 'play-gauge', 'play-mind', 'play-together', 'play-ideal'];
 
 const heart = face('heart', { width: 60 });
 const PAGE = `<div class="play-root"><div class="body mind together">
@@ -26,6 +28,12 @@ const PAGE = `<div class="play-root"><div class="body mind together">
   <div class="tally"><span id="scored">${heart}<em>+1</em></span><span id="none">${heart}</span></div>
   <div class="votes"><span id="right">${heart}</span></div>
   <div class="duo"><span id="won" class="won">${heart}</span><span id="lost">${heart}</span></div>
+  <div class="bars"><div id="top">${heart}</div></div>
+  <div class="whos"><button id="who" aria-pressed="true">${heart}</button></div>
+  <div class="tally nc-tally"><span id="hot" class="hot">${heart}<em>+1</em></span></div>
+  <div class="ideal" data-moment="win"><div class="shead" id="ihead">${heart}</div>
+    <div class="whos"><button id="iwho" aria-pressed="true">${heart}</button></div><ul class="rank"><li id="irank">${heart}</li></ul></div>
+  <div class="ideal" data-moment="pick"><div class="pics"><button id="ipic" aria-pressed="true">${heart}</button></div></div>
 </div></div>`;
 
 async function open(t, reducedMotion, sheets) {
@@ -49,8 +57,11 @@ for (const sheets of [[], ...GAMES.map(name => [name])]) {
     for (const id of ['#hide', '#pass', '#held', '#asleep']) assert.equal(await motion(`${id} .eye`), 'play-shut', id);
     assert.equal(await motion('#peek .eye'), 'play-peek');
     assert.equal(await motion('#plain .eye'), 'play-blink');
-    for (const id of ['#glad', '#scored', '#right']) assert.equal(await motion(`${id} .mv`), 'play-hop', id);
-    for (const id of ['#none', '#plain', '#seat']) assert.equal(await motion(`${id} .mv`), 'play-sway', id);
+    assert.equal(await motion('#glad .mv'), 'play-hop');
+    for (const id of ['#none', '#plain', '#seat', '#scored', '#right', '#top', '#who', '#hot', '#ihead', '#iwho', '#irank']) {
+      assert.equal(await motion(`${id} .mv`), 'play-sway', id);
+    }
+    assert.equal(await motion('#ipic > svg'), 'play-nudge');
     assert.equal(await motion('#won > svg'), 'play-hop');
     assert.equal(await motion('#lost > svg'), 'play-droop');
     assert.equal(await motion('#b > svg'), 'play-nudge');
@@ -60,9 +71,8 @@ for (const sheets of [[], ...GAMES.map(name => [name])]) {
       for (const id of ['seat', 'b']) document.getElementById(id).setAttribute('aria-pressed', 'true');
       document.getElementById('a').className = 'no';
     });
-    assert.equal(await motion('#seat .mv'), 'play-hop');
-    assert.equal(await motion('#b > svg'), 'play-hop');
-    assert.equal(await page.locator('#b > svg').evaluate(node => getComputedStyle(node).animationDelay), '0s', 'reacts to the tap at once');
+    assert.equal(await motion('#seat .mv'), 'play-sway');
+    assert.equal(await motion('#b > svg'), 'play-nudge');
     assert.equal(await motion('#a > svg'), 'play-droop');
     assert.deepEqual(await boxes(), before, 'a reaction changes no place or size');
   });
