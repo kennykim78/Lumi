@@ -101,6 +101,8 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
     return add(node, el('span', '', text));
   };
   let resume = null, over = false;
+  /* The switch was used on a paused game: its deal may no longer fit, but the game is still this one. */
+  let dropped = false;
   /** Back to the start page, which then offers this same screen again. */
   const leave = again => () => { resume = again; showStart(); };
   function show(options) {
@@ -135,10 +137,15 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
       paint(body, foot, screen) {
         body.className = 'body body--mid ideal';
         add(body, labelled(drawn('div', 'art', coverArt()), t('art.cover')), head(t('start.head'), t('start.sub')));
+        const resumer = again ? button(screen, 'quiet', part('resume'), again) : null;
         if (canClose) {
           const row = drawn('div', 'spicy', spicyArt());
           const knob = el('span');
-          const toggle = button(screen, 'togb', '', () => { closeOn = !closeOn; paintToggle(); });
+          const toggle = button(screen, 'togb', '', () => {
+            closeOn = !closeOn;
+            paintToggle();
+            if (resume) { resume = null; dropped = true; resumer.remove(); }
+          });
           const paintToggle = () => {
             knob.className = closeOn ? 'tog on' : 'tog';
             toggle.setAttribute('aria-checked', String(closeOn));
@@ -152,7 +159,7 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
           shell, doc, body, opener: how, title: t('how'), content: rules(), done: t('how.done'),
         }));
         add(foot, button(screen, 'btn', t('make'), () => { over = false; redrawn = false; dropPhotos(); deal(memory.extras); showKinds(); }),
-          ...(again ? [button(screen, 'quiet', part('resume'), again)] : []), how);
+          ...(resumer ? [resumer] : []), how);
       },
     });
   }
@@ -356,10 +363,10 @@ export function openIdealType({ shell, pack, parts, players, order = null, close
   }
 
   /* From outside and from "once more" it is a new game. */
-  function fresh() { resume = null; showStart(); }
+  function fresh() { resume = null; dropped = false; showStart(); }
   /** Opened again from the list: true when a paused game was still here. A finished one is not offered. */
   function reopen() {
-    if (!resume || over) return false;
+    if ((!resume && !dropped) || over) return false;
     showStart();
     return true;
   }
