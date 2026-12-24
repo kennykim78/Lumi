@@ -8380,8 +8380,8 @@ async function restartAfterDataDeletion(cleared) {
   _originTab = null;
   _prevTabPath = null;
   const root = document.getElementById('app');
-  const minAge = await getMinAge(getCountry());
-  renderOnboardingProfile(root, minAge, () => {
+  // Same order as a first visit (age check, then the intro cards), without the splash wait. Not awaited: the toast shows now.
+  runOnboarding(root, { splash: false }).then(() => {
     _onboardingAfterDelete = false;
     history.replaceState(null, '', '#/');
     markOnboardedThisSession();
@@ -8772,7 +8772,7 @@ function renderOnboardingProfile(root, minAge, onDone, edit = null) {
       calendar: selfBirthCalendar(prefill ? { cal: 'solar' } : null), // 원래 양력 그대로 · 추정 변환 0
       copy: edit?.copy,
     },
-    { onStart, onLater: () => { location.hash = '#/'; } }
+    { onStart, onLater: () => { location.replace('#/'); } }
   );
   // The later form ends with the privacy link, below its two buttons (frozen reference page).
   if (edit) moduleEl.querySelector('[data-role="dock"]').appendChild(privacy);
@@ -8804,9 +8804,9 @@ function showWelcome(root, onDone) {
  * @param {HTMLElement} root #app
  * @returns {Promise<void>} 내 정보 저장 완료 시 resolve
  */
-async function runOnboarding(root) {
+async function runOnboarding(root, { splash = true } = {}) {
   const minAge = await getMinAge(getCountry());
-  await showSplash(root);
+  if (splash) await showSplash(root);
   // Four-category home: one age tap, then home. A join that carried a birth date keeps the filled form.
   const oneTap = flag('ageOneTap') && !_joinSelfPrefill;
   await new Promise((resolve) => (oneTap ? renderAgeOne : renderOnboardingProfile)(root, minAge, resolve));
@@ -8842,7 +8842,8 @@ function renderBirthLater() {
   const host = el('div', 'stack');
   host.dataset.birthLater = ''; // base.css hides the tab bar while this form is up (mock: no tab bar).
   getMinAge(getCountry()).then((minAge) => {
-    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.hash = '#/today'; }, {
+    // replace: back from today returns to where the form was opened, not to the finished form.
+    const form = (prefill) => renderOnboardingProfile(host, minAge, () => { location.replace('#/today'); }, {
       prefill,
       copy: { title: t('birthLater.title'), intro: t('birthLater.intro'), cta: t('birthLater.cta'), later: t('birthLater.later') },
       onYoung: () => young(),
@@ -8899,7 +8900,7 @@ function renderBirthGate() {
   const wrap = el('section', 'stack');
   wrap.appendChild(screenHeader(t('flow.birthGateTitle')));
   wrap.appendChild(el('p', 't-body t-muted', t('flow.birthGateBody')));
-  const enter = el('a', 'btn btn--primary btn--block tap', t('intro.toBirth'));
+  const enter = el('a', 'btn btn--primary btn--block tap', t('curious.selfGateCta'));
   enter.setAttribute('href', '#/settings');
   wrap.appendChild(enter);
   const home = el('a', 'btn btn--ghost btn--block tap', t('common.goHome'));

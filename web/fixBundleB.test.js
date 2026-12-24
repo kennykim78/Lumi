@@ -250,6 +250,7 @@ for (const width of [360, 390, 1280]) test(`B 5-15 ${width} 전체 삭제 직후
   await page.locator('[data-day="17"]').click();
   await page.locator('[data-act="start"]').click();
   await page.getByRole('button', { name: '다음', exact: true }).click(); // 0451③ 환영 안내는 눌러야 넘어간다
+  await page.locator('[data-act="intro-skip"]').click(); // 삭제 뒤에도 첫 방문처럼 소개 3장
   await page.locator('.tabbar').waitFor();
   assert.equal(await page.evaluate(() => location.hash), '#/');
   await page.locator('nav a[href="#/settings"]').click();
